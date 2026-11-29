@@ -971,21 +971,15 @@
   }
   const mNow = () => lensTween != null ? lensTween : S.lens;
 
-  /* A NEW NUMBER WHILE ZOOMED IN does not throw the zoom away (teacher
-     feedback 2026-11-30). strTween holds the string's overshoot D = n − pi
-     while it moves, as a float: D itself is small and exact enough, which
-     n − pi in floating point would not be. Three ways there:
-       - the new end is on screen at this magnification: slide the end there,
-         then zoom (in or out) to the new number's own magnification;
-       - it is off screen: zoom back out to the new number's magnification
-         first (the old gap closes up towards the start), then stretch the
-         string out to its new end. Doing both at once was tried: when the
-         end sits at the same place on the screen before and after, nothing
-         visibly moves at all, because a zoomed rim is a straight line;
-       - too far out to zoom on (more than about 1.5 diameters out): zoom all
-         the way out first, then the string grows or shrinks round the circle. */
+  /* A NEW NUMBER WHILE ZOOMED IN (teacher decision 2026-11-30): the camera
+     first zooms smoothly back out to the whole circle, still showing the OLD
+     string, and only then is the new string wrapped from the start mark, so
+     the class watches every number go round the same way and zooms in again
+     with the zoom button. strTween holds the old string's overshoot D = n − pi
+     (a float: D itself is exact enough, n − pi would not be) while S already
+     holds the new number. A version that kept the zoom and slid the end to
+     the new number was built and dropped the same morning in favour of this. */
   let strTween = null;
-  const FIT_PX = 560;
   function runPhases(phases, after){
     busy = true; anim = null;
     chain = { after:after };
@@ -1001,28 +995,6 @@
       else { strTween = null; lensTween = null; busy = false; chain = null; after && after(); render(); }
     })(t0);
   }
-  function morphTo(D0, m0, D1, m1, zoomable){
-    S.lens = m1;
-    const ph = [];
-    const hold = (D, m) => { strTween = { D:D }; lensTween = m; };
-    if(!zoomable){
-      if(m0 > 1.02) ph.push({ ms:clamp(1600 + 200*Math.log10(m0), 1800, 5000), f:e => hold(D0, m0 * Math.pow(1/m0, e)) });
-      ph.push({ ms:clamp(900 + 450*Math.abs(D1 - D0), 1100, 3200), f:e => hold(D0 + (D1 - D0)*e, 1) });
-    } else if(Math.abs(D1 * LU * m0) <= FIT_PX){
-      if(Math.abs((D1 - D0) * LU * m0) > 1.5) ph.push({ ms:1300, f:e => hold(D0 + (D1 - D0)*e, m0) });
-      if(Math.abs(Math.log10(m1/m0)) > 0.005)
-        ph.push({ ms:clamp(1800 + 320*Math.abs(Math.log10(m1/m0)), 2000, 6000), f:e => hold(D1, m0 * Math.pow(m1/m0, e)) });
-    } else {
-      /* the new end would be off the board: zoom back out (the old gap
-         closes up towards the start mark as we go), then stretch the
-         string out to the new end */
-      ph.push({ ms:clamp(1800 + 320*Math.abs(Math.log10(m1/m0)), 2000, 6000), f:e => hold(D0, m0 * Math.pow(m1/m0, e)) });
-      ph.push({ ms:1500, f:e => hold(D0 + (D1 - D0)*e, m1) });
-    }
-    if(!ph.length) ph.push({ ms:1, f:() => hold(D1, m1) });
-    runPhases(ph, () => { syncText(); syncNav(); syncFacts(); });
-  }
-
   /* ---------- the roll-out ----------
      The roll is the class's to make: S.roll (0..1 of one turn) is set
      by dragging the board, by the slider, or by "Roll it for me",
@@ -2201,30 +2173,34 @@
     const wasZoomed = S.n != null && mNow() > 1.02 && !(anim && anim.kind === "test");
     const D0 = strTween ? strTween.D : S.D, m0 = mNow();
     S.nStr = str; S.n = n; S.Dbig = minusKPi(str, 1); S.D = bigToNum(S.Dbig);
+    S.lens = 1;
+    S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
+    paintGuessMeta();
+    const wrap = () => {
+      lensTween = null; strTween = null;
+      syncText();
+      if(instant){ render(); syncNav(); syncFacts(); return; }
+      busy = true;
+      const t0 = performance.now(), ms = Math.min(2200, 420 + n*280);
+      cancelAnimationFrame(raf);
+      chain = { after:null };
+      (function frame(now){
+        const raw2 = Math.min(1, (now - t0)/ms);
+        anim = { kind:"test", p:raw2 };
+        render();
+        if(raw2 < 1) raf = requestAnimationFrame(frame);
+        else { anim = null; busy = false; chain = null; render(); syncNav(); syncFacts(); }
+      })(t0);
+      syncNav(); syncFacts();
+    };
     if(wasZoomed && !instant){
-      S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
-      paintGuessMeta();
-      const ok = canZoom();
-      morphTo(D0, m0, S.D, ok ? lensTarget() : 1, ok);
-      syncText(); syncNav(); syncFacts();
+      // back out to the whole circle with the old string, THEN wrap the new one
+      runPhases([{ ms:clamp(1600 + 250*Math.log10(m0), 1800, 5000),
+                   f:e => { strTween = { D:D0 }; lensTween = m0 * Math.pow(1/m0, e); } }], wrap);
+      syncNav(); syncFacts();
       return;
     }
-    S.lens = 1; lensTween = null; strTween = null;
-    S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
-    syncText(); paintGuessMeta();
-    if(instant){ render(); return; }
-    busy = true;
-    const t0 = performance.now(), ms = Math.min(2200, 420 + n*280);
-    cancelAnimationFrame(raf);
-    chain = { after:null };
-    (function frame(now){
-      const raw2 = Math.min(1, (now - t0)/ms);
-      anim = { kind:"test", p:raw2 };
-      render();
-      if(raw2 < 1) raf = requestAnimationFrame(frame);
-      else { anim = null; busy = false; chain = null; render(); syncNav(); syncFacts(); }
-    })(t0);
-    syncNav(); syncFacts();                        // the zoom button waits until the string has finished wrapping
+    wrap();                                        // the zoom button waits until the string has finished wrapping
   }
   /* a live count of decimal places under the box, so a class typing a long
      string of digits can see how far it has gone */

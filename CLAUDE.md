@@ -151,15 +151,12 @@
 >   (`drive` beat for the roll, then the drop reversed), and each zoom zooms back out — out of the first zoom the rolled
 >   wheel fades back in. Every reverse ends in `goTo(to)`, so it lands exactly where a jump would (checked for all 15 steps).
 >   A second press mid-move finishes it. `runBeats` beats now take `rev`, `start()` and `drive(p)`. `goTo` stays instant.
-> * **A new number while zoomed in keeps the zoom (2026-11-30, Test a number).** `wrapNumber` → `morphTo(D0, m0, D1, m1)`
->   instead of resetting to the whole circle. `strTween = {D}` carries the string's overshoot (n − π, a float, so it stays
->   exact enough at any depth) while it moves; `runPhases` plays the steps. New end on screen at this magnification
->   (≤ 560px): the end slides there, then the camera zooms to the new number's own target. Off screen: zoom back out
->   first (the old gap closes up towards the start), then the string stretches to its new end. Doing both at once was
->   tried and REJECTED: when the end sits at the same screen place before and after, nothing visibly moves, because a
->   zoomed rim is a straight line. Too far to zoom on (|D| > ~1.5 diameters): zoom all the way out, then the string
->   grows or shrinks round the circle. The gap label waits until the end lands. Every case lands byte-identical to
->   wrapping that number fresh and zooming (checked). Not zoomed in = the old wrap-from-zero, unchanged.
+> * **A new number while zoomed in zooms back out first (2026-11-30, Test a number, Jeff's call).** `wrapNumber`: if the
+>   camera is zoomed in, `runPhases` zooms smoothly back to the whole circle still showing the OLD string
+>   (`strTween = {D}` holds its overshoot n − pi as a float while `S` already holds the new number), then the new string
+>   is wrapped from the start mark exactly as a fresh wrap, and the zoom button comes back for the class to zoom in again.
+>   A version that kept the zoom and slid the end to the new number was built and dropped the same morning in favour of
+>   this. Lands identical to a fresh wrap (checked); pressing Wrap it again mid zoom-out carries on from where it is.
 >
 > **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
 > The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block
