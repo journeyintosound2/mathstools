@@ -188,8 +188,13 @@
     .dock{ display:flex; align-items:center; justify-content:center; gap:12px; padding-top:8px; flex-wrap:wrap; }
     .dock .dockCtl{ flex:1 1 auto; min-width:0; display:flex; justify-content:center; }
     .dock .ctl{ border:none; padding:0; margin:0; width:100%; max-width:760px; }
-    .dock .ctl .rollRow, .dock .ctl .testCtl{ flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; }
+    .dock .ctl .rollRow{ flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; }
     .dock .ctl .rollTop{ flex:1 1 320px; }
+    .dock .testCtl{ display:grid !important; grid-template-columns:minmax(260px,360px) minmax(0,1fr); grid-template-areas:"lab sqz" "row sqz" "meta sqz" "lens sqz"; column-gap:14px; row-gap:6px; align-items:start; }
+    .dock .guessLab{ grid-area:lab; } .dock .guessRow{ grid-area:row; } .dock .guessMeta{ grid-area:meta; } .dock .lensRow{ grid-area:lens; }
+    .dock .sqz{ grid-area:sqz; padding:7px 10px; gap:6px; }
+    .dock .sqzHist{ display:none; }
+    @media (max-width:760px){ .dock .testCtl{ grid-template-columns:1fr; grid-template-areas:"lab" "row" "meta" "lens" "sqz"; } }
     .miniSteps{ display:flex; gap:7px; flex:0 0 auto; margin-left:auto; }
     .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
 
@@ -235,7 +240,8 @@
     .sLine.done .m{ color:var(--purple); font-size:1.25rem; }
 
     /* the live controls */
-    .ctl{ display:grid; gap:9px; padding-top:10px; margin-top:6px; border-top:1px solid var(--border); }
+    .ctl{ display:grid; grid-template-columns:minmax(0,1fr); gap:9px; padding-top:10px; margin-top:6px; border-top:1px solid var(--border); }
+    .ctl > *{ min-width:0; }
     .predRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .predRow label{ font-weight:850; font-size:.86rem; color:var(--muted); }
     .numBox{
@@ -255,10 +261,48 @@
     .rollRange::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--purple); box-shadow:0 2px 6px rgba(15,23,42,.25); }
     .rollRange:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.25); }
     .rollBtns{ display:flex; gap:7px; }
+    /* ---------- test a number ---------- */
     .testCtl{ display:flex; flex-direction:column; gap:8px; }
-    .testCtl .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .testCtl label{ font-weight:850; font-size:.84rem; color:var(--muted); }
+    .guessLab{ font-weight:900; font-size:.84rem; color:var(--line); }
+    .guessRow{ display:flex; gap:8px; align-items:stretch; }
+    .guessBox{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; background:#fff7ed;
+      border:2px solid #fdba74; border-radius:14px; padding:0 12px; transition:.15s ease; }
+    .guessBox:focus-within{ border-color:var(--orange); box-shadow:0 0 0 4px rgba(249,115,22,.18); background:#fff; }
+    .guessIn{ flex:1 1 auto; width:100%; min-width:0; border:none; background:transparent; outline:none; padding:9px 0;
+      font-family:var(--mathFont); font-size:1.45rem; font-weight:700; color:var(--orange-dark); letter-spacing:.01em; }
+    .guessIn::placeholder{ font-family:var(--uiFont); font-size:1rem; font-weight:700; color:#fdba74; letter-spacing:0; }
+    .guessIn.bad{ color:var(--pink); }
+    .guessBox:has(.guessIn.bad){ border-color:var(--pink); background:var(--pink-soft); }
+    .guessUnit{ flex:0 0 auto; font-family:var(--mathFont); font-size:1.15rem; font-weight:700; color:#c2410c; opacity:.75; }
+    .wrapBtn{ flex:0 0 auto; appearance:none; border:none; border-radius:14px; padding:0 18px; cursor:pointer; font-weight:950; font-size:1rem;
+      color:#fff; background:linear-gradient(135deg,var(--orange),#ea580c); box-shadow:0 8px 20px rgba(249,115,22,.28); transition:.16s ease; }
+    .wrapBtn:hover{ transform:translateY(-1px); box-shadow:0 12px 26px rgba(249,115,22,.34); }
+    .wrapBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(249,115,22,.3); }
+    .guessMeta{ min-height:1em; margin-top:-3px; font-size:.72rem; font-weight:800; color:var(--line-soft); }
+    .guessMeta.warn{ color:var(--pink); }
+    .lensRow{ display:flex; gap:7px; flex-wrap:wrap; }
+    .num{ font-family:var(--mathFont); font-weight:700; word-break:break-all; }
 
+    .sqz{ border:1px solid var(--border); border-radius:14px; background:#f8fafc; padding:9px 11px 10px; display:grid; gap:8px; }
+    .sqzHead{ display:flex; justify-content:space-between; align-items:baseline; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .sqzCount{ letter-spacing:0; text-transform:none; font-size:.74rem; color:var(--line-soft); }
+    .sqzRow{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; }
+    .sqzEnd{ display:flex; flex-direction:column; align-items:center; gap:1px; border-radius:11px; padding:6px 6px 5px; min-width:0; text-align:center; }
+    .sqzEnd .sqzV{ font-family:var(--mathFont); font-weight:700; font-size:1.12rem; line-height:1.15; word-break:break-all; }
+    .sqzEnd small{ font-size:.64rem; font-weight:850; letter-spacing:.06em; text-transform:uppercase; opacity:.8; }
+    .sqzEnd.lo{ background:var(--pink-soft); color:var(--pink); border:1px solid #f9a8d4; }
+    .sqzEnd.hi{ background:#fff7ed; color:var(--orange-dark); border:1px solid #fdba74; }
+    .sqzEnd.empty{ background:#fff; border-style:dashed; opacity:.75; }
+    .app.testMode .storyScroll{ flex:0 1 auto; }
+    .sqzMid{ font-family:var(--mathFont); font-weight:700; font-size:1rem; color:var(--line); white-space:nowrap; }
+    .sqzPin{ font-size:.84rem; font-weight:800; color:var(--line); line-height:1.35; }
+    .sqzPin b{ color:var(--green-dark); font-size:1.12rem; }
+    .sqzPin small{ display:block; font-size:.72rem; font-weight:750; color:var(--muted); }
+    .sqzPin.dim{ color:var(--muted); font-weight:750; font-size:.8rem; }
+    .sqzHist{ display:flex; gap:5px; flex-wrap:wrap; }
+    .hint .verdict .scale{ display:block; margin-top:2px; font-size:.86em; font-weight:800; color:var(--line); }
+    .hint .verdict .num{ font-family:var(--mathFont); }
+    .zc{ font-family:var(--uiFont); font-size:.78em; font-weight:850; padding:0 .25em; border-radius:6px; background:rgba(15,23,42,.06); }
     .smallBtn{
       appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
       font-weight:900; font-size:.86rem; padding:8px 12px; border-radius:12px; cursor:pointer; transition:.16s ease; white-space:nowrap;
@@ -276,9 +320,10 @@
     .verdict .amt{ font-family:var(--mathFont); }
     .tries{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .tryChip{
-      display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
-      font-weight:900; font-size:.8rem; font-family:var(--mathFont); border:1px solid transparent;
+      appearance:none; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
+      font-weight:900; font-size:.8rem; font-family:var(--mathFont); border:1px solid transparent; transition:.14s ease;
     }
+    .tryChip:hover{ transform:translateY(-1px); filter:brightness(.97); }
     .tryChip.short{ background:var(--pink-soft); color:var(--pink); border-color:#f9a8d4; }
     .tryChip.over{ background:#fff7ed; color:var(--orange-dark); border-color:#fdba74; }
     .tryChip .ar{ font-family:var(--uiFont); font-size:.9em; }
@@ -469,16 +514,20 @@
               </div>
 
               <div class="testCtl" id="testCtl" hidden>
-                <div class="row">
-                  <label for="testBox">Diameters</label>
-                  <input class="numBox" id="testBox" inputmode="decimal" autocomplete="off" aria-label="How many diameters fit around the circumference" />
-                  <button class="smallBtn lock" id="wrapBtn" type="button">Wrap it</button>
+                <label class="guessLab" for="testBox">How many diameters fit around?</label>
+                <div class="guessRow">
+                  <div class="guessBox">
+                    <input class="guessIn" id="testBox" inputmode="decimal" autocomplete="off" spellcheck="false" size="1" placeholder="your guess" aria-label="How many diameters fit around the circumference" />
+                    <span class="guessUnit" aria-hidden="true">&#215; <i>d</i></span>
+                  </div>
+                  <button class="wrapBtn" id="wrapBtn" type="button">Wrap it</button>
                 </div>
-                <div class="row">
-                  <button class="smallBtn lens" id="lensBtn" type="button" hidden>Zoom to the join</button>
+                <div class="guessMeta" id="guessMeta" aria-live="polite"></div>
+                <div class="lensRow" id="lensRow" hidden>
+                  <button class="smallBtn lens" id="lensBtn" type="button">Zoom to the join</button>
                   <button class="smallBtn" id="lensMoreBtn" type="button" hidden>Closer still &#215;10</button>
                 </div>
-                <div class="tries" id="tries" hidden></div>
+                <div class="sqz" id="tries" hidden></div>
               </div>
             </div>
           </div>
@@ -536,7 +585,7 @@
     pred:null,
     mode:"demo",
     roll:0, rolled:false,                      // the roll-out: fraction of one turn, and whether a full turn has been made
-    n:null, lens:1, tries:[],                  // lens is a magnification: 1 = not zoomed
+    n:null, nStr:null, Dbig:0n, D:0, lens:1, tries:[],                  // lens is a magnification: 1 = not zoomed
     panel:true, fs:false
   };
 
@@ -553,6 +602,108 @@
   function bigNum(k){                     // the chip: "x10 000 000 000" does not fit and does not read
     if(k <= 5) return Math.pow(10,k).toLocaleString("en-AU");
     return `10<tspan dy="-7" font-size="12">${k}</tspan>`;
+  }
+
+  /* ============================================================
+     EXACT ARITHMETIC FOR TEST MODE.
+     A typed number is kept as the STRING the class typed and compared
+     with pi digit by digit (BigInt, scaled by 10^SC). Floating point
+     runs out at about 15 decimal places: 3.141592653589793 IS
+     Math.PI, so the old tool said that "overlaps by 0" — a lie about
+     exactly the thing the tool is for. With the gap known exactly,
+     the drawing needs only ONE exact number, the angle where the
+     string ends, and the camera can zoom as far as the digits go.
+     ============================================================ */
+  const PI_DIGITS = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095";
+  const MAX_DP = 100;                              // what the class may type; pi is held to 130
+  const SC = 130;
+  const TEN = 10n;
+  const POW = k => TEN ** BigInt(k);
+  const PI_BIG = BigInt(PI_DIGITS.replace(".", ""));       // pi × 10^130
+  function normNum(raw){                           // "03.1400" → "3.14"; null if not a number
+    const s = String(raw).trim().replace(/[\s,]/g, "");
+    if(!/^\d*\.?\d+$/.test(s) && !/^\d+\.$/.test(s)) return null;
+    let [ip, fp = ""] = s.split(".");
+    ip = ip.replace(/^0+(?=\d)/, "") || "0";
+    fp = fp.replace(/0+$/, "");
+    return fp ? ip + "." + fp : ip;
+  }
+  const dpOf = str => (str.split(".")[1] || "").length;
+  function bigOf(str){                             // str × 10^SC, exactly
+    const [ip, fp = ""] = str.split(".");
+    return BigInt(ip) * POW(SC) + BigInt((fp + "0".repeat(SC)).slice(0, SC) || "0");
+  }
+  const bigToNum = b => Number(b.toString() + "e-" + SC);
+  const minusKPi = (str, k) => bigOf(str) - BigInt(k) * PI_BIG;      // exact, × 10^SC
+  const cmpPi = str => { const d = minusKPi(str, 1); return d > 0n ? 1 : d < 0n ? -1 : 0; };
+  /* a size in diameters, written so a class can read it: 3 significant
+     figures, and a run of zeros written out in full (grouped in threes)
+     until it is too long to read, when it is counted instead */
+  function fmtExact(dBig){
+    let a = dBig < 0n ? -dBig : dBig;
+    if(a === 0n) return "0";
+    const s = a.toString();
+    const intLen = s.length - SC;                  // digits before the point
+    if(intLen > 0){
+      const v = Number(s.slice(0, Math.max(intLen, 1)) + "." + s.slice(intLen, intLen + 6));
+      return trim(v.toFixed(v >= 10 ? 1 : 3));
+    }
+    const zeros = -intLen;                         // zeros straight after the point
+    const sig = s.slice(0, 3).replace(/0+$/, "");
+    if(zeros <= 23){
+      const body = ("0".repeat(zeros) + sig).replace(/(\d{3})(?=\d)/g, "$1 ");
+      return "0." + body;
+    }
+    return `0.<span class="zc">(${zeros} zeros)</span>${sig}`;
+  }
+  /* digits of pi the class has PINNED DOWN with its own guesses: lo is
+     short, hi is too many, so pi lies between them and its first k
+     decimals are known once lo and hi agree on them */
+  function pinned(loStr, hiStr){
+    if(!loStr || !hiStr) return "";
+    const lo = bigOf(loStr), hi = bigOf(hiStr);
+    let k = 0, best = "";
+    for(k = 0; k <= MAX_DP; k++){
+      const p = POW(SC - k);
+      const f = lo / p, c = (hi + p - 1n) / p - 1n;   // floor(lo·10^k), ceil(hi·10^k) − 1
+      if(f !== c) break;
+      const t = f.toString();
+      best = k === 0 ? t : t.slice(0, t.length - k) + "." + t.slice(t.length - k);
+    }
+    return best;
+  }
+  /* how big the gap would be on a circle of a size a class can picture */
+  const SCALES = [
+    ["your " , null], ["a netball court", 30], ["Sydney Harbour", 2000],
+    ["Australia", 4.0e6], ["the Earth", 1.2742e7], ["the Moon's orbit", 7.7e8],
+    ["the Earth's orbit round the Sun", 3.0e11], ["the solar system", 9.0e12],
+    ["the Milky Way", 1.0e21], ["the observable universe", 8.8e26]
+  ];
+  function lenWords(m){
+    if(m >= 1000) return trim((m/1000).toPrecision(2)) + " km";
+    if(m >= 1) return trim(m.toPrecision(2)) + " m";
+    if(m >= 0.01) return trim((m*100).toPrecision(2)) + " cm";
+    return trim((m*1000).toPrecision(2)) + " mm";
+  }
+  function scaleStory(Dabs){                        // Dabs: the gap as a Number of diameters
+    for(const [name, size] of SCALES){
+      const m = size == null ? S.dcm / 100 : size;
+      const gap = Dabs * m;
+      if(gap >= 0.001){
+        const who = size == null ? `your ${S.dcm} cm circle` : `a circle as wide as ${name}`;
+        return size == null ? `On ${who} that is ${lenWords(gap)}.`
+                            : `Even on ${who}, the gap would be only about ${lenWords(gap)}.`;
+      }
+    }
+    return "Even on a circle as wide as the observable universe, the gap would be smaller than a millimetre. Smaller — but never zero.";
+  }
+  const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+  function magText(m){                             // ×1,020 — or ×6.8 × 10¹⁵ once it stops being readable
+    if(m < 1e7) return Math.round(m).toLocaleString("en-AU");
+    const e = Math.floor(Math.log10(m)), man = m / Math.pow(10, e);
+    const sup = String(e).split("").map(c => SUP[c]).join("");
+    const mm = trim(man.toFixed(1));
+    return (mm === "1" ? "" : mm + " × ") + "10" + sup;
   }
 
   /* ---------- points on the circle ----------
@@ -707,13 +858,21 @@
   }
 
   /* the window itself moves, so the zoom gets its own descriptor */
+  /* EVERY ZOOM IS ABOUT THE END OF THE CIRCUMFERENCE.
+     The width shrinks geometrically (each moment is the same ×-factor
+     closer), and pi's place ACROSS the line slides steadily from where
+     it is to where it lands. Moving the centre of the window steadily
+     instead is fine when both windows are centred on pi (every zoom
+     after the first), but from the whole line it throws pi off the
+     right-hand edge: measured, it reached 183% of the line's width
+     before swinging back — the jolt teachers saw on the first zoom. */
   let zoomTween = null;
   function runZoom(fromK, toK, ms, after){
     if(instant){ after && after(); render(); return; }
     busy = true;
     const a = win(fromK), b = win(toK);
-    const c0 = (a.lo+a.hi)/2, c1 = (b.lo+b.hi)/2;
-    const w0 = a.hi-a.lo, w1 = b.hi-b.lo;
+    const fa = (PI - a.lo) / a.w, fb = (PI - b.lo) / b.w;
+    const w0 = a.w, w1 = b.w;
     const t0 = performance.now();
     chain = { after:after };
     cancelAnimationFrame(raf);
@@ -721,8 +880,9 @@
       const raw = Math.min(1, (now - t0) / ms);
       const e = ease(raw);
       const wd = w0 * Math.pow(w1/w0, e);
-      const c  = c0 + (c1 - c0) * e;
-      zoomTween = { lo:c - wd/2, hi:c + wd/2, w:wd, from:a, to:b, e:e };
+      const f  = fa + (fb - fa) * e;
+      const lo = PI - f * wd;
+      zoomTween = { lo:lo, hi:lo + wd, w:wd, from:a, to:b, e:e };
       render();
       if(raw < 1) raf = requestAnimationFrame(frame);
       else { zoomTween = null; busy = false; chain = null; after && after(); render(); }
@@ -827,11 +987,17 @@
     if(S.mode !== "demo") return null;
     if(anim && anim.kind === "drop"){
       const p = anim.p;
-      return { x:CX + (LX - CX)*p, y:CY + (LY - R - CY)*p, a:-180*p, q:0, drop:p };
+      return { x:CX + (LX - CX)*p, y:CY + (LY - R - CY)*p, a:-180*p, q:0, drop:p, vis:1 };
+    }
+    // the first zoom carries the wheel with the end of the circumference while it fades
+    if(zoomTween && zoomTween.from.k === 0 && zoomTween.to.k > 0 && S.step === S_ZOOM0){
+      const vis = Math.max(0, 1 - zoomTween.e * 2.4);
+      if(vis <= 0) return null;
+      return { x:xOf(PI, winNow()), y:LY - R, a:180, q:1, drop:1, vis:vis };
     }
     if(S.step !== S_GAP || zoomTween) return null;
     const q = rollNow();
-    return { x:LX + q*PI*LU, y:LY - R, a:-180 + 360*q, q:q, drop:1 };
+    return { x:LX + q*PI*LU, y:LY - R, a:-180 + 360*q, q:q, drop:1, vis:1 };
   }
 
   function circleSvg(){
@@ -842,7 +1008,7 @@
     const wheel = wheelPose();
     const settled = animWrap ? animWrap.j : wraps;
 
-    const dim = wheel ? 1 - .88*wheel.drop : 1;
+    const dim = wheel ? 1 - .88*wheel.drop*wheel.vis : 1;
     g += `<g opacity="${dim.toFixed(3)}">`;
 
     g += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
@@ -905,6 +1071,7 @@
        past 3. */
     if(wheel){
       const dx = (wheel.x - CX).toFixed(2), dy = (wheel.y - CY).toFixed(2);
+      g += `<g opacity="${wheel.vis.toFixed(3)}">`;
       g += `<g class="wheel" transform="translate(${dx},${dy}) rotate(${wheel.a.toFixed(2)},${CX},${CY})">${rimContent()}</g>`;
       // a hub, so the turning reads even where the rim is one colour
       g += `<g transform="translate(${dx},${dy}) rotate(${wheel.a.toFixed(2)},${CX},${CY})" opacity=".55">`
@@ -927,6 +1094,7 @@
           g += `<text x="${wheel.x.toFixed(1)}" y="${(wheel.y - R - 18).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">one full turn</text>`;
         }
       }
+      g += `</g>`;
     }
 
     // the running count
@@ -955,11 +1123,15 @@
     return win(zoomLevel(S.step));
   }
 
-  function ticksFor(w, k, opacity){
+  /* numbers get their own fade: mid-zoom the incoming marks are still packed
+     tight, so their labels wait until the marks have spread out, and the old
+     labels leave early, or the two sets print on top of each other */
+  function ticksFor(w, k, opacity, labelOp){
     let g = "";
     const o = opacity === undefined ? 1 : opacity;
+    const lo = labelOp === undefined ? 1 : labelOp;
     if(o <= .01) return "";
-    const off = x => x < -300 || x > VBW + 300;
+    const off = x => x < LX - 1 || x > LX + LW + 1;
     /* A sub-mark FLANKS the band rather than crossing it: crossing puts a
        grey rule straight through the numeral written inside the band. */
     const flank = x => `<line x1="${x.toFixed(1)}" y1="${LY-27}" x2="${x.toFixed(1)}" y2="${LY-16}" stroke="#475569" stroke-width="2" opacity=".5"/>`
@@ -978,7 +1150,7 @@
         const x = xOf(i, w);
         if(off(x)) continue;
         g += `<line x1="${x.toFixed(1)}" y1="${LY-24}" x2="${x.toFixed(1)}" y2="${LY+24}" stroke="#475569" stroke-width="3"/>`;
-        g += `<text x="${x.toFixed(1)}" y="${LY+50}" text-anchor="middle" font-size="21" font-weight="900" fill="#334155">${i}</text>`;
+        g += `<text x="${x.toFixed(1)}" y="${LY+50}" text-anchor="middle" font-size="21" font-weight="900" fill="#334155" opacity="${lo.toFixed(3)}">${i}</text>`;
       }
       return `<g opacity="${o}">${g}</g>`;
     }
@@ -999,7 +1171,7 @@
       if(isBr) g += `<line x1="${x.toFixed(1)}" y1="${LY-24}" x2="${x.toFixed(1)}" y2="${LY+24}" stroke="#7c3aed" stroke-width="3.5"/>`;
       else g += flank(x);
       if(isBr || labelAll){
-        g += `<text class="mth" x="${x.toFixed(1)}" y="${LY+48}" text-anchor="middle" font-size="${fs}" font-weight="${isBr?900:750}" fill="${isBr?"#7c3aed":"#64748b"}">${v.toFixed(k+1)}</text>`;
+        g += `<text class="mth" x="${x.toFixed(1)}" y="${LY+48}" text-anchor="middle" font-size="${fs}" font-weight="${isBr?900:750}" fill="${isBr?"#7c3aed":"#64748b"}" opacity="${lo.toFixed(3)}">${v.toFixed(k+1)}</text>`;
       }
     }
     return `<g opacity="${o}">${g}</g>`;
@@ -1021,7 +1193,7 @@
     const wheel = wheelPose();
     let ref = 0, refOp = 0;
     if(wheel){
-      ref = 3; refOp = .95 - .67*wheel.drop;
+      ref = 3; refOp = .95 - .67*wheel.drop*wheel.vis;
       cov = wheel.drop < 1 ? 0 : wheel.q * PI;
     }
 
@@ -1038,8 +1210,9 @@
       pieces.forEach(pc => {
         if(pc[1] <= pc[0]) return;
         const rx0 = xOf(pc[0], w), rx1 = xOf(pc[1], w);
-        if(rx1 < -60 || rx0 > VBW + 60) return;
-        const x0 = Math.max(rx0, -60), x1 = Math.min(rx1, VBW + 60);
+        // the band stays on the line: clamped to its two ends, never into the margin
+        const x0 = Math.max(rx0, LX), x1 = Math.min(rx1, LX + LW);
+        if(x1 <= x0) return;
         g += `<rect x="${x0.toFixed(1)}" y="${bandY}" width="${(x1-x0).toFixed(1)}" height="${bandH}" fill="${pc[2]}" opacity="${op.toFixed(3)}" rx="3"/>`;
         if(!pc[3] || rx0 <= 0 || rx1 >= VBW) return;
         if(solid && rx1 - rx0 > 78){
@@ -1067,8 +1240,9 @@
     /* THE TICKS GO ON TOP OF THE BAND. Under it, the tenth mark the gap
        is being read against is the one thing on the line you cannot see. */
     if(zoomTween){
-      g += ticksFor(w, zoomTween.from.k, 1 - zoomTween.e);
-      g += ticksFor(w, zoomTween.to.k, zoomTween.e);
+      const e = zoomTween.e;
+      g += ticksFor(w, zoomTween.from.k, 1 - e, Math.max(0, 1 - e*2.2));
+      g += ticksFor(w, zoomTween.to.k, e, Math.max(0, (e - .72)/.28));
     } else {
       g += ticksFor(w, w.k, 1);
     }
@@ -1113,10 +1287,10 @@
 
   function lensTarget(){
     if(S.n == null) return 1;
-    const D = Math.abs(S.n - PI);
-    if(D < 1e-12) return 1e6;
-    return clamp(LENS_TARGET_PX / (D * LU), 0.02, 1e6);
+    const D = Math.abs(S.D);
+    return Math.max(0.02, LENS_TARGET_PX / (D * LU));
   }
+  const lensMax = () => lensTarget() * 100;      // two presses of "closer still" past the join
   const canZoom = () => S.n != null && lensTarget() > 1.05;
 
   /* material [0,A] cut into pieces that each sit in one half-turn of the
@@ -1146,7 +1320,11 @@
     const px = CX, py = PY0 + bias*(300 - PY0);
     const Rm = R * m;
     const dMax = Math.min(PI, 1250/Rm);
-    const P = (d, off) => { const r = Rm + (off||0); return [px + DIR*r*Math.sin(d), py + Rm - r*Math.cos(d)]; };
+    /* written so it still works a billion billion times closer: Rm − r·cos d
+       loses the 12px lap offset once Rm is ~10^17, so it is rearranged into
+       −off + 2r·sin²(d/2), which never subtracts two huge numbers */
+    const P = (d, off) => { off = off || 0; const r = Rm + off, h = Math.sin(d/2);
+      return [px + DIR*r*Math.sin(d), py - off + 2*r*h*h]; };
     const arcPts = (d0, d1, off) => {
       const a = Math.max(Math.min(d0,d1), -dMax), b = Math.min(Math.max(d0,d1), dMax);
       if(b <= a) return null;
@@ -1177,6 +1355,18 @@
     if(n != null){
       const A = n * RAD_PER_D * grow;
       const ps = strPieces(A);
+      /* the end of the string, EXACTLY. In floating point 2n − 2pi is wrong in its
+         16th digit, and a billion billion times closer that is the whole picture.
+         dEnd = 2(n − M·pi), with M the number of half-turns' worth of 2pi taken off */
+      let lapEnd = 0, dEnd = 0;
+      if(grow >= 1){
+        lapEnd = Math.max(0, Math.floor((A - 1e-9)/(2*PI)));
+        let dApprox = A - 2*PI*lapEnd, M = lapEnd;
+        if(dApprox >= PI){ dApprox -= 2*PI; M += 1; }
+        dEnd = 2 * bigToNum(minusKPi(S.nStr, M));
+        const last = ps[ps.length - 1];
+        if(last && Math.abs(last.d1 - dApprox) < 1e-6) last.d1 = dEnd;
+      }
       ps.forEach(pc => {
         const pl = arcPoly(pc.d0, pc.d1, pc.off);
         if(pl) g += `<polyline points="${pl}" fill="none" stroke="${LAPCOL[Math.min(pc.lap,3)]}" stroke-width="11" stroke-linecap="butt" opacity="${pc.lap===0?.95:.88}"/>`;
@@ -1192,10 +1382,7 @@
       }
 
       if(grow >= 1){
-        const D = n - PI;
-        const lapEnd = Math.max(0, Math.floor((A - 1e-9)/(2*PI)));
-        let dEnd = A - 2*PI*lapEnd;
-        if(dEnd >= PI) dEnd -= 2*PI;
+        const D = S.D;
         const offEnd = 12*Math.min(lapEnd,3);
 
         // the gap or the overlap, marked along the rim between the two ends
@@ -1214,18 +1401,24 @@
 
         // the two ends
         const s0 = P(0, 0), s1 = P(dEnd, offEnd);
-        const tick = (pt, c, lab) => {
-          let o = `<line x1="${pt[0].toFixed(1)}" y1="${(pt[1]-34).toFixed(1)}" x2="${pt[0].toFixed(1)}" y2="${(pt[1]+18).toFixed(1)}" stroke="${c}" stroke-width="3"/>`;
-          if(lab) o += `<text x="${pt[0].toFixed(1)}" y="${(pt[1]-42).toFixed(1)}" text-anchor="middle" font-size="${zoomed?18:15}" font-weight="900" fill="${c}">${lab}</text>`;
+        /* two ends close together (mid-zoom, or before zooming in) get their
+           labels pushed apart, each to its own side, rather than printed on top
+           of each other */
+        const close = zoomed && Math.abs(s1[0] - s0[0]) < 190;
+        const side = s1[0] >= s0[0] ? 1 : -1;
+        const tick = (pt, c, lab, anchor, dy) => {
+          let o = `<line x1="${pt[0].toFixed(1)}" y1="${(pt[1]-34-(dy||0)).toFixed(1)}" x2="${pt[0].toFixed(1)}" y2="${(pt[1]+18).toFixed(1)}" stroke="${c}" stroke-width="3"/>`;
+          const ax = anchor === "start" ? 6 : anchor === "end" ? -6 : 0;
+          if(lab) o += `<text x="${(pt[0]+ax).toFixed(1)}" y="${(pt[1]-42-(dy||0)).toFixed(1)}" text-anchor="${anchor||"middle"}" font-size="${zoomed?18:15}" font-weight="900" fill="${c}">${lab}</text>`;
           return o;
         };
-        g += tick(s0, "#0f172a", "start");
+        g += tick(s0, "#0f172a", "start", close ? (side > 0 ? "end" : "start") : "middle");
         if(zoomed){
-          g += tick(s1, col === "#f97316" ? "#c2410c" : col, "end of your string");
+          g += tick(s1, col === "#f97316" ? "#c2410c" : col, "end of your string", close ? (side > 0 ? "start" : "end") : "middle", close ? 26 : 0);
           // follow the rim: at low magnification it is still a real curve
           const mp = P(dEnd/2, offEnd);
           const mid = mp[0], ybase = mp[1] + 50;
-          g += `<text class="mth" x="${mid.toFixed(1)}" y="${ybase.toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="${col === "#f97316" ? "#c2410c" : col}">${D>0?"overlap":"gap"} = ${fmtAmt(D)} of a diameter</text>`;
+          g += `<text class="mth" x="${mid.toFixed(1)}" y="${ybase.toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="${col === "#f97316" ? "#c2410c" : col}">${D>0?"overlap":"gap"} = ${fmtExact(S.Dbig).replace(/<[^>]+>/g, "")} of a diameter</text>`;
         } else {
           const e0 = P(dEnd, offEnd-15), e1 = P(dEnd, offEnd+15);
           g += `<line x1="${e0[0].toFixed(1)}" y1="${e0[1].toFixed(1)}" x2="${e1[0].toFixed(1)}" y2="${e1[1].toFixed(1)}" stroke="#0f172a" stroke-width="3"/>`;
@@ -1258,10 +1451,10 @@
     }
     if(zoomed){
       const screens = LU * m / VBW;
-      g += `<text x="40" y="${VBH-18}" font-size="17" font-weight="900" fill="#92400e">magnified &#215;${Math.round(m).toLocaleString("en-AU")}</text>`;
+      g += `<text x="40" y="${VBH-18}" font-size="17" font-weight="900" fill="#92400e">magnified &#215;${magText(m)}</text>`;
       // "0.43 screens wide" is not a fact worth saying; it only lands once the
       // number is absurd
-      if(screens >= 3) g += `<text x="${VBW-40}" y="${VBH-18}" text-anchor="end" font-size="17" font-weight="800" fill="#92400e">the whole diameter would now be ${Math.round(screens).toLocaleString("en-AU")} screens wide</text>`;
+      if(screens >= 3) g += `<text x="${VBW-40}" y="${VBH-18}" text-anchor="end" font-size="17" font-weight="800" fill="#92400e">the whole diameter would now be ${screens < 1e7 ? Math.round(screens).toLocaleString("en-AU") : magText(screens)} screens wide</text>`;
     }
     return g;
   }
@@ -1327,37 +1520,58 @@
     };
   }
 
+  const showNum = str => `<bdi class="num">${str}</bdi>`;
   function testText(){
     if(S.n == null) return { p:"Type how many diameters you think fit around the circumference, then press Wrap it.", m:"" };
     const zoomed = S.lens > 1.02;
     let p = "The string is laid around the circle, one diameter at a time, from the start mark.";
     if(zoomed) p = "Zoomed right in on the join. The rim looks straight at this magnification &mdash; and the two ends still do not meet.";
     else if(!canZoom()) p = "That misses by more than a diameter, so there is nothing to zoom in on &mdash; you can see the difference from here.";
-    return { p:p, m:`${trim(String(S.n))} &#215; <em>d</em> &nbsp;against&nbsp; C` };
+    return { p:p, m:`${showNum(S.nStr)} &#215; <em>d</em> &nbsp;against&nbsp; C` };
   }
 
   function verdictHtml(){
     if(S.n == null) return "";
-    const n = S.n, D = n - PI;
-    if(D < 0) return `<span class="short">${trim(String(n))} diameters is <u>not enough</u> &mdash; it falls short of the start by <span class="amt">${fmtAmt(D)}</span> of a diameter.</span>`;
-    if(D > 0){
-      const laps = n > PI*1.2 ? ` That is ${trim((n/PI).toFixed(2))} times around.` : "";
-      return `<span class="over">${trim(String(n))} diameters is <u>too many</u> &mdash; it runs past the start by <span class="amt">${fmtAmt(D)}</span> of a diameter.${laps}</span>`;
+    const D = S.D, amt = `<span class="amt">${fmtExact(S.Dbig)}</span>`;
+    let v = "";
+    if(D < 0) v = `<span class="short">${showNum(S.nStr)} diameters is <u>not enough</u> &mdash; it falls short of the start by ${amt} of a diameter.</span>`;
+    else if(D > 0){
+      const laps = S.n > PI*1.2 ? ` That is ${trim((S.n/PI).toFixed(2))} times around.` : "";
+      v = `<span class="over">${showNum(S.nStr)} diameters is <u>too many</u> &mdash; it runs past the start by ${amt} of a diameter.${laps}</span>`;
     }
-    return "";
+    // past what anyone can picture, say how small it is in things they can
+    if(S.lens > 1.02 && Math.abs(D) < 1e-4) v += `<span class="scale">${scaleStory(Math.abs(D))}</span>`;
+    return v;
   }
 
-  function triesHtml(){
+  /* THE SQUEEZE. Every number tried is either too few or too many, so the
+     best of each is a bracket the answer is trapped in — the same hunt as
+     the zoom ladder, done by the class. The digits both ends agree on are
+     digits the class has PROVED, so they are shown as won, not given. */
+  const bigger = (x, y) => bigOf(x) > bigOf(y);
+  function squeezeHtml(){
     if(!S.tries.length) return "";
-    let g = S.tries.slice(-7).map(t => {
-      const over = t > PI;
-      return `<span class="tryChip ${over?"over":"short"}"><span class="ar">${over?"&#9650;":"&#9660;"}</span>${trim(String(t))}</span>`;
-    }).join("");
-    const below = S.tries.filter(t => t < PI), above = S.tries.filter(t => t > PI);
-    if(below.length && above.length){
-      const lo = Math.max.apply(null, below), hi = Math.min.apply(null, above);
-      g += `<span class="bracket"><span class="lab">so the answer is between</span> ${trim(String(lo))} <span class="lab">and</span> ${trim(String(hi))}</span>`;
+    const sh = S.tries.filter(t => cmpPi(t) < 0), ov = S.tries.filter(t => cmpPi(t) > 0);
+    const lo = sh.reduce((m, t) => !m || bigger(t, m) ? t : m, null);
+    const hi = ov.reduce((m, t) => !m || bigger(m, t) ? t : m, null);
+    const end = (v, cls, word) => `<span class="sqzEnd ${cls}${v ? "" : " empty"}"><span class="sqzV">${v ? showNum(v) : "?"}</span><small>${word}</small></span>`;
+    let g = `<div class="sqzHead"><span>Your squeeze</span><span class="sqzCount">${S.tries.length} ${S.tries.length === 1 ? "try" : "tries"}</span></div>`;
+    g += `<div class="sqzRow">${end(lo, "lo", "too few")}<span class="sqzMid">&lt;&nbsp;<i>C</i>&nbsp;&#247;&nbsp;<i>d</i>&nbsp;&lt;</span>${end(hi, "hi", "too many")}</div>`;
+    const pin = pinned(lo, hi);
+    if(pin && pin.indexOf(".") > 0){
+      const k = pin.split(".")[1].length;
+      g += `<div class="sqzPin">Pinned down: <b>${showNum(pin)}&hellip;</b> <small>${k} decimal place${k === 1 ? "" : "s"} you have proved</small></div>`;
+    } else if(lo && hi){
+      g += `<div class="sqzPin dim">Both ends start with ${showNum(pin || "3")}. Squeeze them closer to pin down a decimal place.</div>`;
+    } else {
+      g += `<div class="sqzPin dim">Find one number that is too few <b>and</b> one that is too many.</div>`;
     }
+    const chips = S.tries.slice().reverse().slice(0, 10).map(t => {
+      const over = cmpPi(t) > 0;
+      const short = t.length > 14 ? t.slice(0, 13) + "&hellip;" : t;
+      return `<button type="button" class="tryChip ${over ? "over" : "short"}" data-try="${t}" title="Wrap ${t} again"><span class="ar">${over ? "&#9650;" : "&#9660;"}</span><bdi class="num">${short}</bdi></button>`;
+    }).join("");
+    g += `<div class="sqzHist">${chips}</div>`;
     return g;
   }
 
@@ -1437,8 +1651,9 @@
     $("stepCount").textContent = test ? "" : `Step ${S.step + 1} of ${S_NAME + 1}`;
     if(test){
       const t = testText();
+      // the number itself is in the box and the verdict; the card only says what is happening
       const html = `<div class="sLine cur"><div class="lab"><span class="n">?</span><span>Wrap your own number</span></div>`
-                 + (t.m ? `<div class="m">${t.m}</div>` : "") + `<div class="tip">${t.p}</div></div>`;
+                 + `<div class="tip">${t.p}</div></div>`;
       if(html !== lastStory){ $("story").innerHTML = html; lastStory = html; }
     } else {
       const html = storyHtml();
@@ -1459,9 +1674,10 @@
     $("lensBtn").disabled = !zoomed && !canZoom();
     $("lensBtn").innerHTML = zoomed ? "Zoom back out" : "Zoom to the join";
     $("lensMoreBtn").hidden = !zoomed;
-    $("lensMoreBtn").disabled = S.lens >= 1e6;
+    $("lensMoreBtn").disabled = S.lens >= lensMax() / 1.01;
+    $("lensRow").hidden = S.n == null;
     $("tries").hidden = !S.tries.length;
-    $("tries").innerHTML = test ? triesHtml() : "";
+    $("tries").innerHTML = test ? squeezeHtml() : "";
     const ctlEmpty = $("predRow").hidden && $("rollRow").hidden && $("testCtl").hidden;
     $("ctl").hidden = ctlEmpty;
 
@@ -1582,18 +1798,23 @@
     sync();
   }
   function setMode(m){ if(m === S.mode) return; m === "test" ? enterTest() : exitTest(); }
-  function wrapNumber(){
-    const raw = $("testBox").value.trim().replace(/[\s,]/g, "");
-    const bad = msg => { $("testBox").classList.add("bad");
+  function wrapNumber(fromStr){
+    const box = $("testBox");
+    const raw = fromStr != null ? fromStr : box.value;
+    const bad = msg => { box.classList.add("bad");
       $("hint").innerHTML = `<span class="verdict"><span class="short">${msg}</span></span>`; };
-    if(!/^\d*\.?\d+$/.test(raw)){ bad("Type a number, like 3 or 3.14."); return; }
-    const n = Number(raw);
+    const str = normNum(raw);
+    if(str == null){ bad("Type a number of diameters, like 3 or 3.5."); return; }
+    if(dpOf(str) > MAX_DP){ bad(`That is ${dpOf(str)} decimal places. This tool can check up to ${MAX_DP}.`); return; }
+    const n = Number(str);
     if(!(n > 0)){ bad("Try a number bigger than zero."); return; }
     if(n > 20){ bad("That is more than six times around &mdash; try something under 20."); return; }
-    $("testBox").classList.remove("bad");
-    S.n = n; S.lens = 1; lensTween = null;
-    if(S.tries.indexOf(n) < 0) S.tries.push(n);
-    syncText();
+    box.classList.remove("bad");
+    if(fromStr != null) box.value = str;
+    S.nStr = str; S.n = n; S.Dbig = minusKPi(str, 1); S.D = bigToNum(S.Dbig);
+    S.lens = 1; lensTween = null;
+    S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
+    syncText(); paintGuessMeta();
     if(instant){ render(); return; }
     busy = true;
     const t0 = performance.now(), ms = Math.min(2200, 420 + n*280);
@@ -1607,15 +1828,26 @@
       else { anim = null; busy = false; chain = null; render(); }
     })(t0);
   }
+  /* a live count of decimal places under the box, so a class typing a long
+     string of digits can see how far it has gone */
+  function paintGuessMeta(){
+    const el = $("guessMeta"); if(!el) return;
+    const str = normNum($("testBox").value);
+    if(str == null){ el.textContent = ""; el.classList.remove("warn"); return; }
+    const k = dpOf(str);
+    el.textContent = k === 0 ? "a whole number" : `${k} decimal place${k === 1 ? "" : "s"}`;
+    el.classList.toggle("warn", k > MAX_DP);
+  }
   function lensToggle(){
     if(S.n == null) return;
     if(S.lens > 1.02){ runLens(S.lens, 1, 1200, syncText); return; }
     if(!canZoom()) return;
-    runLens(1, lensTarget(), 2000, syncText);
+    const t = lensTarget();
+    runLens(1, t, clamp(1200 + 180*Math.log10(t), 1400, 4200), syncText);
   }
   function lensMore(){
     if(S.lens <= 1.02) return;
-    runLens(S.lens, Math.min(1e6, S.lens * 10), 900, syncText);
+    runLens(S.lens, Math.min(lensMax(), S.lens * 10), 900, syncText);
   }
 
   /* ============================================================
@@ -1753,10 +1985,12 @@
   [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => goTo(S.step - 1)));
   [$("againBtn"), $("againIcon")].forEach(b => b.addEventListener("click", restart));
   $("genBtn").addEventListener("click", newCircle);
-  $("wrapBtn").addEventListener("click", wrapNumber);
+  $("wrapBtn").addEventListener("click", () => wrapNumber());
   $("lensBtn").addEventListener("click", lensToggle);
   $("lensMoreBtn").addEventListener("click", lensMore);
   $("testBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); wrapNumber(); } });
+  $("testBox").addEventListener("input", () => { $("testBox").classList.remove("bad"); paintGuessMeta(); });
+  $("tries").addEventListener("click", e => { const c = e.target.closest(".tryChip"); if(c) wrapNumber(c.dataset.try); });
 
   function lockPred(){
     const raw = $("predBox").value.trim().replace(/[\s,]/g,"");
@@ -1784,7 +2018,7 @@
   function fullReset(){
     cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; chain = null; drag = null;
     S.step = 0; S.dcm = 8; S.predict = false; S.meas = false; S.count = true; S.showLine = true;
-    S.pred = null; S.mode = "demo"; S.n = null; S.lens = 1; S.tries = []; S.roll = 0; S.rolled = false;
+    S.pred = null; S.mode = "demo"; S.n = null; S.nStr = null; S.Dbig = 0n; S.D = 0; S.lens = 1; S.tries = []; S.roll = 0; S.rolled = false;
     $("predToggle").checked = false; $("measToggle").checked = false;
     $("countToggle").checked = true; $("lineToggle").checked = true;
     $("predBox").value = ""; $("testBox").value = "";
@@ -1801,7 +2035,7 @@
     S:S, PI:PI, R:R, CX:CX, CY:CY, LU:LU, LX:LX, LW:LW, LY:LY, DOM0:DOM0, DIR:DIR,
     S_GAP:S_GAP, S_ZOOM0:S_ZOOM0, S_NAME:S_NAME, ZOOMS:ZOOMS,
     win:win, bracket:bracket, xOf:xOf, zoomLevel:zoomLevel, coveredAt:coveredAt,
-    rollPts:rollPts, fmtAmt:fmtAmt, wheelPose:wheelPose,
+    rollPts:rollPts, fmtAmt:fmtAmt, wheelPose:wheelPose, fmtExact:fmtExact, pinned:pinned, normNum:normNum, cmpPi:cmpPi, scaleStory:scaleStory, magText:magText, lensMax:lensMax,
     goTo:goTo, advance:advance, enterTest:enterTest, exitTest:exitTest,
     setRoll:setRoll, autoRoll:autoRoll, toggleFs:toggleFs,
     setPanel:function(on){ S.panel = !!on; applyPanel(); },

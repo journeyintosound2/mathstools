@@ -118,6 +118,19 @@
 >   1 line). The live controls (#ctl) MOVE onto the board's dock when the panel is hidden. localStorage `mmt.circumference.v2`
 >   = `{panel}`; with nothing saved, 980–1099 px wide starts with the panel hidden. Settings keeps only Running count and Number line.
 > * Geometry: R 160 (was 188), number line starts at x = R + 24 so the wheel on 0 is whole.
+> * **Zooms are anchored on pi (same day, later).** `runZoom` keeps the window width geometric and slides pi's place ACROSS the
+>   line steadily (`fa → fb`). The old one moved the window CENTRE steadily, which threw pi to 183% of the line's width during
+>   the first zoom (the jolt Jeff saw). The wheel rides with pi and fades during the first zoom; new tick labels wait until
+>   e > .72. Bands and ticks are clamped to the line (LX..LX+LW).
+> * **Test a number is EXACT.** The typed number is kept as a string (`S.nStr`) and compared with pi held to 130 decimals
+>   (`PI_DIGITS`, BigInt: `bigOf`, `minusKPi`, `cmpPi`). Up to 100 decimal places may be typed (`MAX_DP`). The drawing takes
+>   only ONE exact number, the end angle `dEnd = 2(n − M·pi)`, and the rim uses `y = py − off + 2r·sin²(d/2)` so it stays
+>   right at any magnification — there is no zoom cap now (it was ×1,000,000, which is why 3.141592654 "overlapped by 0").
+>   Beyond ~10⁻⁴ of a diameter the verdict adds `scaleStory()` ("even on a circle as wide as the solar system, the gap would
+>   be about 2.1 mm"). Gaps print with their zeros grouped (`fmtExact`), past 23 zeros as "0.(32 zeros)288".
+> * **Test UI:** big guess box (× d), live decimal-place count, "Your squeeze" card (best too-few < C ÷ d < best too-many,
+>   "Pinned down: 3.14159…" = digits the class has PROVED from its own guesses via `pinned()`, tries as chips that re-wrap).
+>   No example anywhere says 3.14 (the error line now says "like 3 or 3.5").
 >
 > **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
 > The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block
