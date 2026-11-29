@@ -915,7 +915,7 @@
   function finishNow(){
     cancelAnimationFrame(raf);
     const c = chain;
-    anim = null; chain = null; busy = false; zoomTween = null; lensTween = null; rollTween = null;
+    anim = null; chain = null; busy = false; zoomTween = null; lensTween = null; strTween = null; rollTween = null;
     if(c && c.after) c.after();
     render();
   }
@@ -970,6 +970,58 @@
     })(t0);
   }
   const mNow = () => lensTween != null ? lensTween : S.lens;
+
+  /* A NEW NUMBER WHILE ZOOMED IN does not throw the zoom away (teacher
+     feedback 2026-11-30). strTween holds the string's overshoot D = n − pi
+     while it moves, as a float: D itself is small and exact enough, which
+     n − pi in floating point would not be. Three ways there:
+       - the new end is on screen at this magnification: slide the end there,
+         then zoom (in or out) to the new number's own magnification;
+       - it is off screen: zoom back out to the new number's magnification
+         first (the old gap closes up towards the start), then stretch the
+         string out to its new end. Doing both at once was tried: when the
+         end sits at the same place on the screen before and after, nothing
+         visibly moves at all, because a zoomed rim is a straight line;
+       - too far out to zoom on (more than about 1.5 diameters out): zoom all
+         the way out first, then the string grows or shrinks round the circle. */
+  let strTween = null;
+  const FIT_PX = 560;
+  function runPhases(phases, after){
+    busy = true; anim = null;
+    chain = { after:after };
+    cancelAnimationFrame(raf);
+    let i = 0, t0 = performance.now();
+    (function frame(now){
+      const ph = phases[i];
+      const raw = Math.min(1, (now - t0) / ph.ms);
+      ph.f(ease(raw));
+      render();
+      if(raw < 1) raf = requestAnimationFrame(frame);
+      else if(++i < phases.length){ t0 = now; raf = requestAnimationFrame(frame); }
+      else { strTween = null; lensTween = null; busy = false; chain = null; after && after(); render(); }
+    })(t0);
+  }
+  function morphTo(D0, m0, D1, m1, zoomable){
+    S.lens = m1;
+    const ph = [];
+    const hold = (D, m) => { strTween = { D:D }; lensTween = m; };
+    if(!zoomable){
+      if(m0 > 1.02) ph.push({ ms:clamp(1600 + 200*Math.log10(m0), 1800, 5000), f:e => hold(D0, m0 * Math.pow(1/m0, e)) });
+      ph.push({ ms:clamp(900 + 450*Math.abs(D1 - D0), 1100, 3200), f:e => hold(D0 + (D1 - D0)*e, 1) });
+    } else if(Math.abs(D1 * LU * m0) <= FIT_PX){
+      if(Math.abs((D1 - D0) * LU * m0) > 1.5) ph.push({ ms:1300, f:e => hold(D0 + (D1 - D0)*e, m0) });
+      if(Math.abs(Math.log10(m1/m0)) > 0.005)
+        ph.push({ ms:clamp(1800 + 320*Math.abs(Math.log10(m1/m0)), 2000, 6000), f:e => hold(D1, m0 * Math.pow(m1/m0, e)) });
+    } else {
+      /* the new end would be off the board: zoom back out (the old gap
+         closes up towards the start mark as we go), then stretch the
+         string out to the new end */
+      ph.push({ ms:clamp(1800 + 320*Math.abs(Math.log10(m1/m0)), 2000, 6000), f:e => hold(D0, m0 * Math.pow(m1/m0, e)) });
+      ph.push({ ms:1500, f:e => hold(D0 + (D1 - D0)*e, m1) });
+    }
+    if(!ph.length) ph.push({ ms:1, f:() => hold(D1, m1) });
+    runPhases(ph, () => { syncText(); syncNav(); syncFacts(); });
+  }
 
   /* ---------- the roll-out ----------
      The roll is the class's to make: S.roll (0..1 of one turn) is set
@@ -1427,7 +1479,8 @@
   function testViewSvg(){
     const m = mNow();
     const zoomed = m > 1.02;
-    const n = S.n;
+    const Deff = strTween ? strTween.D : S.D;
+    const n = S.n == null ? null : (strTween ? PI + strTween.D : S.n);
     const grow = anim && anim.kind === "test" ? anim.p : 1;
     const bias = clamp(Math.log10(Math.max(1,m))/1.4, 0, 1);
     const PY0 = CY - R + 74;                       // the start mark, unzoomed
@@ -1477,7 +1530,7 @@
         lapEnd = Math.max(0, Math.floor((A - 1e-9)/(2*PI)));
         let dApprox = A - 2*PI*lapEnd, M = lapEnd;
         if(dApprox >= PI){ dApprox -= 2*PI; M += 1; }
-        dEnd = 2 * bigToNum(minusKPi(S.nStr, M));
+        dEnd = strTween ? 2*Deff - 2*(M - 1)*PI : 2 * bigToNum(minusKPi(S.nStr, M));
         const last = ps[ps.length - 1];
         if(last && Math.abs(last.d1 - dApprox) < 1e-6) last.d1 = dEnd;
       }
@@ -1496,7 +1549,7 @@
       }
 
       if(grow >= 1){
-        const D = S.D;
+        const D = Deff;
         const offEnd = 12*Math.min(lapEnd,3);
 
         // the gap or the overlap, marked along the rim between the two ends
@@ -1532,7 +1585,8 @@
           // follow the rim: at low magnification it is still a real curve
           const mp = P(dEnd/2, offEnd);
           const mid = mp[0], ybase = mp[1] + 50;
-          g += `<text class="mth" x="${mid.toFixed(1)}" y="${ybase.toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="${col === "#f97316" ? "#c2410c" : col}">${D>0?"overlap":"gap"} = ${fmtExact(S.Dbig).replace(/<[^>]+>/g, "")} of a diameter</text>`;
+          // a moving end has no settled size yet: the label comes back when it lands
+          if(!strTween) g += `<text class="mth" x="${mid.toFixed(1)}" y="${ybase.toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="${col === "#f97316" ? "#c2410c" : col}">${D>0?"overlap":"gap"} = ${fmtExact(S.Dbig).replace(/<[^>]+>/g, "")} of a diameter</text>`;
         } else {
           const e0 = P(dEnd, offEnd-15), e1 = P(dEnd, offEnd+15);
           g += `<line x1="${e0[0].toFixed(1)}" y1="${e0[1].toFixed(1)}" x2="${e1[0].toFixed(1)}" y2="${e1[1].toFixed(1)}" stroke="#0f172a" stroke-width="3"/>`;
@@ -1971,7 +2025,7 @@
      the zoom, in the place every class already looks for "what next", and it only
      appears once the string has finished wrapping (teacher feedback 2026-11-30:
      the zoom button was buried under the input). ◀ zooms back out. */
-  const lensBusy = () => !!(anim && anim.kind === "test") || lensTween != null;
+  const lensBusy = () => !!(anim && anim.kind === "test") || lensTween != null || strTween != null;
   function testNav(){
     const zoomed = S.lens > 1.02;
     const ready = S.n != null && !lensBusy();
@@ -2059,7 +2113,7 @@
   }
   function goTo(i){
     storyShown = Math.min(storyShown, CHAPTERS.filter(c => c.from <= clamp(i, 0, S_NAME)).length);
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; chain = null; drag = null;
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; strTween = null; rollTween = null; busy = false; chain = null; drag = null;
     S.step = clamp(i, 0, S_NAME);
     // coming back to the roll from further on, it is already rolled; going back past it, it is not
     if(S.step >= S_GAP){ S.roll = 1; S.rolled = true; } else { S.roll = 0; S.rolled = false; }
@@ -2118,14 +2172,14 @@
 
   /* ---------- test mode ---------- */
   function enterTest(){
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; drag = null;
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; strTween = null; rollTween = null; busy = false; drag = null;
     S.mode = "test"; S.lens = 1;
     if(S.step === S_GAP && S.roll < 1){ S.roll = 1; S.rolled = true; }
     sync();
     setTimeout(() => { const b = $("testBox"); if(b) b.focus(); }, 30);
   }
   function exitTest(){
-    cancelAnimationFrame(raf); anim = null; lensTween = null; busy = false;
+    cancelAnimationFrame(raf); anim = null; lensTween = null; strTween = null; busy = false;
     S.mode = "demo"; S.lens = 1;
     sync();
   }
@@ -2143,8 +2197,19 @@
     if(n > 20){ bad("That is more than six times around &mdash; try something under 20."); return; }
     box.classList.remove("bad");
     if(fromStr != null) box.value = str;
+    /* where the picture is NOW, before the new number replaces it */
+    const wasZoomed = S.n != null && mNow() > 1.02 && !(anim && anim.kind === "test");
+    const D0 = strTween ? strTween.D : S.D, m0 = mNow();
     S.nStr = str; S.n = n; S.Dbig = minusKPi(str, 1); S.D = bigToNum(S.Dbig);
-    S.lens = 1; lensTween = null;
+    if(wasZoomed && !instant){
+      S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
+      paintGuessMeta();
+      const ok = canZoom();
+      morphTo(D0, m0, S.D, ok ? lensTarget() : 1, ok);
+      syncText(); syncNav(); syncFacts();
+      return;
+    }
+    S.lens = 1; lensTween = null; strTween = null;
     S.tries = S.tries.filter(t => t !== str); S.tries.push(str);
     syncText(); paintGuessMeta();
     if(instant){ render(); return; }
@@ -2352,7 +2417,7 @@
   });
 
   function fullReset(){
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; chain = null; drag = null;
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; strTween = null; rollTween = null; busy = false; chain = null; drag = null;
     S.step = 0; S.dcm = 8; S.predict = false; S.meas = false; S.count = true; S.showLine = true;
     S.pred = null; S.mode = "demo"; S.n = null; S.nStr = null; S.Dbig = 0n; S.D = 0; S.lens = 1; S.tries = []; S.roll = 0; S.rolled = false;
     $("predToggle").checked = false; $("measToggle").checked = false;
@@ -2387,7 +2452,7 @@
     setInstant:function(v){ instant = !!v || reduceMotion; },
     setNumber:function(n){ $("testBox").value = String(n); wrapNumber(); },
     lensToggle:lensToggle, lensMore:lensMore, lensTarget:lensTarget, canZoom:canZoom,
-    mNow:mNow, zoomOut:zoomOut, strPieces:strPieces, render:render, sync:sync
+    mNow:mNow, zoomOut:zoomOut, strPieces:strPieces, render:render, sync:sync, lensBusy:() => lensBusy()
   };
 })();
 </script>
