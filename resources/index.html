@@ -317,6 +317,8 @@
     .copy-link svg{width:.9rem;height:.9rem}
     .copy-link:hover{background:#eff6ff;color:var(--brand)}
     .copy-link:focus-visible{outline:2px solid var(--brand-2);outline-offset:1px}
+    @keyframes resTarget{0%,45%{box-shadow:0 0 0 4px rgba(250,204,21,.75)}100%{box-shadow:0 0 0 2px rgba(250,204,21,.55)}}
+    .res-target{border-radius:12px;animation:resTarget 2.4s ease-out forwards;background:#fffbeb}
     @keyframes ideaFlash{0%,35%{box-shadow:0 0 0 4px rgba(250,204,21,.65)}100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}}
     .idea.flash{animation:ideaFlash 1.8s ease-out}
 
@@ -581,7 +583,7 @@
     Stage 4 and Stage 5 outcomes keep their own <span class="badge core">Core</span> or <span class="badge path">Path</span> badge,
     with NESA's pathway note (Stn = Standard, Adv = Advanced, Ext = Extension).
     Stages 1, 2 and 3 carry no badge — Part A and Part B are an earlier-year / later-year emphasis of the <em>same</em> outcomes, and K–6 has no Core/Path distinction; the small <span class="idea-part" style="display:inline-grid;vertical-align:middle">A</span> or <span class="idea-part" style="display:inline-grid;vertical-align:middle">B</span> beside a Stage 1, 2 or 3 content statement says which part it comes from. Teaching an older class? Open an earlier stage's tab to find the same idea at a lower level for students who need it.
-    <br><br>Pick a stage on the line at the top (or a year: it opens that year's stage). The stage you last chose on the homepage opens here too.
+    <br><br>Pick a stage on the line at the top (or a year: it opens that year's stage). The stage you choose here or on the homepage is kept while you move between the two, until the window is closed.
     <br><br>The content statements are NESA's, word for word, as listed in its <em>Record of learning and achievement using syllabus content</em> documents for Early Stage 1 to Stage 5. Where a Stage 1, 2 or 3 focus area lists several outcomes together, each statement sits under the outcome it serves. A resource that spans a whole outcome rather than one idea is listed under <em>Across the whole outcome</em>. Use <strong>Copy link to this idea</strong> to point a program or a Classroom post straight at one content statement.
   </section>
 
@@ -619,14 +621,42 @@
   var stuckPill = document.getElementById('stuckPill');
   var STAGE_NAME = { stage0:'Early Stage 1', stage1:'Stage 1', stage2:'Stage 2', stage3:'Stage 3', stage4:'Stage 4', stage5:'Stage 5' };
   var STAGE_YEARS = { stage0:'Kindergarten', stage1:'Years 1–2', stage2:'Years 3–4', stage3:'Years 5–6', stage4:'Years 7–8', stage5:'Years 9–10' };
-  /* the homepage remembers the stages a teacher picks (localStorage mmt.home.v1); this page shares it */
-  var HOME_KEY = 'mmt.home.v1';
-  function homeStore(){ try{ var v = JSON.parse(localStorage.getItem(HOME_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; }catch(e){ return {}; } }
+  /* The stage is remembered for THIS VISIT only, shared with the homepage (sessionStorage
+     mmt.home.session): back and forth between the pages keeps it; a new window starts clear. */
+  var SESSION_KEY = 'mmt.home.session';
+  function homeStore(){ try{ var v = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; }catch(e){ return {}; } }
   function rememberStage(stage){
     var n = +stage.replace('stage', ''), st = homeStore();
     if(Array.isArray(st.stages) && st.stages.indexOf(n) >= 0) return;
     st.stages = [n];
-    try{ localStorage.setItem(HOME_KEY, JSON.stringify(st)); }catch(e){}
+    try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify(st)); }catch(e){}
+  }
+  /* the address part of a link, the way the homepage writes it (?show=) */
+  function keyOf(href){
+    var h = String(href || '').trim();
+    if(/^https?:/i.test(h)){ var mm = h.match(/^https?:\/\/(?:www\.)?millsmathstools\.au(\/.*)?$/i); if(!mm){ try{ var u = new URL(h); if(u.origin !== location.origin) return h; h = u.pathname; }catch(e){ return h; } } else h = mm[1] || '/'; }
+    try{ h = decodeURIComponent(h); }catch(e){}
+    h = '/' + h.replace(/^(?:\.?\/)+/, '');
+    return h.split('#')[0].split('?')[0].replace(/\/index\.html$/i, '/').toLowerCase();
+  }
+  /* ?show=<key>: the resource the homepage sent this teacher to. Ring it (or the interactive whose
+     dropdown holds it) and bring it into view. */
+  function showResource(key){
+    var hit = null;
+    var links = Array.prototype.slice.call(out.querySelectorAll('.res-item > a, a.whole-quiz'));
+    links.forEach(function(a){ if(!hit && keyOf(a.getAttribute('href')) === key) hit = a; });
+    if(!hit){
+      Object.keys(FAMILIES).forEach(function(tool){
+        if(hit || !(FAMILIES[tool] || []).some(function(u){ return keyOf(u) === key; })) return;
+        links.forEach(function(a){ if(!hit && keyOf(a.getAttribute('href')) === keyOf(tool)) hit = a; });
+      });
+    }
+    if(!hit) return false;
+    var p = hit.parentNode; while(p && p !== out){ if(p.tagName === 'DETAILS') p.open = true; p = p.parentNode; }
+    var box = hit.classList.contains('whole-quiz') ? hit : hit.parentNode;
+    box.classList.add('res-target');
+    setTimeout(function(){ box.scrollIntoView({ behavior:'smooth', block:'center' }); }, 80);
+    return true;
   }
   var search  = document.getElementById('searchInput');
   var pills   = Array.prototype.slice.call(document.querySelectorAll('#pathFilter .pill'));
@@ -1317,8 +1347,13 @@
   selectStage(state.stage, { hash:false });
   syncPathPills();
   renderTypePills();
+  /* ?kind=quiz: open with that Show chip on (the homepage passes its kind) */
+  var params = new URLSearchParams(location.search), kind = params.get('kind');
+  if(kind && GROUP_BY_ID[kind]){ state.type = kind; renderTypePills(); }
   render(true);
   applyHash();
+  var showKey = params.get('show');
+  if(showKey) showResource(keyOf(showKey));
   /* ?q=words (optionally with #stage-N): search for it, and if that stage has nothing, open the first stage that has */
   var asked = new URLSearchParams(location.search).get('q');
   if(asked && /^(#stage-?[0-5])?$/i.test(location.hash)){

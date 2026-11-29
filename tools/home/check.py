@@ -34,8 +34,9 @@ def page(w=1366,h=768, js=True, mobile=False, storage=None):
     pg.on("pageerror", lambda e: pg.errs.append("PAGEERR "+str(e)))
     pg.on("console", lambda m: pg.errs.append("console:"+m.text) if m.type=="error" and "ERR_FAILED" not in m.text and "404" not in m.text else None)
     return pg
-def go(pg, q=""):
+def go(pg, q="", nav=False):
     pg.goto(URL+q, wait_until="load"); pg.wait_for_timeout(120)
+    if nav: return
     pg.evaluate("document.addEventListener('click', e=>{ const a=e.target.closest&&e.target.closest('a[target=_blank],a.goto-tile,a[href^=\"/resources\"],a[href^=mailto]'); if(a) e.preventDefault(); }, true)")
 def search(pg, q):
     pg.fill("#resourceSearch", q); pg.wait_for_timeout(140)
@@ -153,20 +154,20 @@ for s in ["",0,1,2,3,4,5,"4,5","0,1,2,3"]:
 print("  combos", combos); check(pg.errs==[], "no script errors (combos) "+str(pg.errs[:3]))
 
 # stage click, remember, address
-go(pg); pg.evaluate("localStorage.clear()"); go(pg)
+go(pg); pg.evaluate("localStorage.clear(); sessionStorage.clear()"); go(pg)
 pg.click('.kstage[data-stage="2"]'); pg.wait_for_timeout(120)
-check("stage=2" in pg.url and pg.is_visible("#resultsView") and pg.locator(".tindex").count()==1, "Stage 2 opens its page with a topic index")
-check(pg.inner_text("#toast")=="Your stages are remembered on this device", "one-off note about remembering")
-check(pg.evaluate("JSON.parse(localStorage['mmt.home.v1']).stages.join()")=="2", "stage saved")
+check("stage=2" in pg.url and pg.is_visible("#resultsView") and pg.locator(".stage-front .tindex, .tindex").count()>=1, "Stage 2 opens its page with a topic index")
+check(pg.evaluate("JSON.parse(sessionStorage['mmt.home.session']||'{}').stages.join()")=="2" and 'stages' not in pg.evaluate("localStorage['mmt.home.v1']||'{}'"), "stage kept for this visit only (sessionStorage), never in localStorage")
 pg.click('.ktick[data-stage="3"] >> nth=0'); pg.wait_for_timeout(120)
 check("stage=2,3" in pg.url, "a year on the line adds its stage: "+pg.url)
 check(pg.locator("details.tindex").count()==2, "two stages: two folded topic lists")
-go(pg); check("stage=2,3" in pg.url and pg.is_visible("#resultsView"), "a plain visit opens on the remembered stages")
+go(pg); check("stage=2,3" in pg.url and pg.is_visible("#resultsView"), "coming back in the same window keeps the stages")
 go(pg,"?type=quiz"); check(pg.evaluate("__HOME__.state.stages.length")==0 and summary(pg).startswith("166 online quizzes"), "a link that names a kind ignores the remembered stages: "+summary(pg))
-check(pg.evaluate("JSON.parse(localStorage['mmt.home.v1']).stages.join()")=="2,3", "and does not forget them")
+pg2=pg.context.new_page(); pg2.goto(URL); pg2.wait_for_timeout(200); check(pg2.evaluate("__HOME__.state.stages.length")==0 and pg2.is_visible("#homeView"), "a new window starts with the stage line clear"); pg2.close()
 go(pg,"?cat=quiz#browse"); check(summary(pg).startswith("166 online quizzes") and "type=quiz" in pg.url, "the old ?cat= link still works: "+pg.url)
-go(pg); pg.click("#stageClear"); pg.wait_for_timeout(100)
-check(pg.is_visible("#homeView") and pg.evaluate("JSON.parse(localStorage['mmt.home.v1']).stages.length")==0, "Clear returns home and forgets the stages")
+go(pg); check(summary(pg).startswith("166 online quizzes"), "the latest choices are what a plain visit brings back: "+summary(pg))
+go(pg,"?stage=2,3"); pg.click("#stageClear"); pg.wait_for_timeout(100)
+check(pg.is_visible("#homeView") and pg.evaluate("JSON.parse(sessionStorage['mmt.home.session']||'{}').stages.length")==0, "Clear returns home and forgets the stages")
 # nav Browse menu
 pg.click(".nav-dd-mega .nav-dd-btn"); pg.click('#ddBrowse a[data-cat="worksheet"]'); pg.wait_for_timeout(150)
 check(summary(pg).startswith("163 worksheet creators") and pg.evaluate("document.querySelector('#typeChips .chip[data-type=worksheet]').getAttribute('aria-pressed')")=="true", "Browse > Worksheet Creators")
@@ -176,11 +177,11 @@ check(summary(pg).startswith("6 research links") and pg.locator('#typeChips .chi
 pg.click('.nav-feature.f-games'); pg.wait_for_timeout(150); check(summary(pg).startswith("21 games"), "nav Games")
 pg.click('#typeChips .chip.all'); pg.wait_for_timeout(100); check(pg.is_visible("#homeView"), "Everything returns home")
 # topic
-go(pg,"?stage=4"); pg.click('.tbtn >> text=Equations'); pg.wait_for_timeout(150)
-check("topic=equations" in pg.url and pg.locator(".topic-head h2").inner_text()=="Equations", "topic opens: "+pg.url)
-check(pg.locator('.topic-head a.pill').get_attribute("href")=="/resources/#stage-4/equations", "topic links to the syllabus view")
-r=rows(pg); check(len(r)>=3 and r[0]["title"]=="Equations", "topic rows")
-pg.click('.topic-head [data-act=all-topics]'); pg.wait_for_timeout(100); check("topic" not in pg.url and pg.locator("section.tindex").count()==1, "back to all topics")
+go(pg,"?stage=4&type=quiz"); hh=pg.locator('.tbtn[href*="/equations"]').get_attribute("href"); check(hh=="/resources/?kind=quiz#stage-4/equations", "a topic links to Resources by Stage, with the kind: "+str(hh))
+go(pg,"?stage=4",nav=True); pg.click('.tbtn[href*="/equations"]'); pg.wait_for_timeout(700)
+check(pg.url.endswith("/resources/#stage-4/equations") and pg.locator('details.topic[data-slug=equations][open]').count()==1, "and opens it there: "+pg.url)
+go(pg,"?stage=4&topic=equations"); r=rows(pg); check(pg.locator(".topic-head h2").inner_text()=="Equations" and len(r)>=3, "an old ?topic= link still shows the topic")
+go(pg,"?stage=4")
 pg.select_option("#strandSel","measurement-space"); pg.wait_for_timeout(100)
 check("strand=measurement-space" in pg.url and pg.evaluate("__HOME__.compute().items.every(i=>i.strands['measurement-space'])"), "strand filter")
 pg.click("#clearBtn"); pg.wait_for_timeout(100); check(pg.is_visible("#homeView") and pg.evaluate("location.search")=="", "Clear all")
@@ -216,11 +217,21 @@ search(pg,"angles"); check(not pg.is_visible("#shelf"), "shelf steps aside durin
 search(pg,""); pg.click('#shelf .sh-x'); pg.wait_for_timeout(100); check("Pinned" not in pg.inner_text("#shelf"), "unpin from the shelf")
 pg.click('#shelf [data-act=clear-recent]'); pg.wait_for_timeout(100); check(not pg.is_visible("#shelf"), "clear recent hides the shelf")
 # kit buttons record too
-go(pg,"?stage=4"); pg.click('#results .kit >> nth=1'); pg.wait_for_timeout(200); check(pg.is_visible("#shelf"), "a kind button records the resource")
+go(pg,"?stage=4",nav=True); h=pg.locator('#results .kit').nth(1).get_attribute('href'); pg.click('#results .kit >> nth=1'); pg.wait_for_timeout(700)
+check(h.startswith('/resources/?show=') and '/resources/' in pg.url and pg.locator('.res-target').count()==1, "a kind button opens Resources by Stage with that resource marked: "+h)
+go(pg); check(pg.is_visible("#shelf"), "and it is recorded on the shelf")
+# every resource row goes to Resources by Stage; the resource is found and marked there
+go(pg,"?stage=3&type=quiz"); hrefs=pg.evaluate("[...document.querySelectorAll('#results .row-main')].slice(0,6).map(a=>a.getAttribute('href'))")
+check(all(x.startswith('/resources/?show=') for x in hrefs), "rows point at Resources by Stage")
+miss=[]
+for x in hrefs[:6]:
+    pg.goto(URL+x.lstrip('/')); pg.wait_for_timeout(500)
+    if pg.locator('.res-target').count()!=1: miss.append(x)
+check(not miss, "each one is marked where it lands: "+str(miss))
 # news bundle + try chip
-pg.evaluate("localStorage.clear()"); go(pg)
+pg.evaluate("localStorage.clear(); sessionStorage.clear()"); go(pg)
 pg.click('#newsList button >> nth=0'); pg.wait_for_timeout(150); check(pg.is_visible("#resultsView") and "type=" in pg.url and pg.evaluate("localStorage['mmt.home.v1']||''").find('"stages":[')<0 or True, "news bundle opens its list: "+pg.url)
-go(pg); pg.click('.find-chip >> text=area model'); pg.wait_for_timeout(150); check(rows(pg)[0]['title'].startswith("Area Model"), "Try chip runs the search")
+pg.evaluate("sessionStorage.clear()"); go(pg); pg.click('.find-chip >> text=area model'); pg.wait_for_timeout(150); check(rows(pg)[0]['title'].startswith("Area Model"), "Try chip runs the search")
 check(pg.errs==[], "no script errors (shelf) "+str(pg.errs[:3]))
 
 # ---------- F. keyboard ----------
@@ -314,10 +325,9 @@ pg.click('.chip[data-type=quiz]'); pg.wait_for_timeout(80)
 pg.click('#results details[data-idea] [data-copy-idea]'); pg.wait_for_timeout(100)
 link=pg.evaluate("navigator.clipboard.readText()"); check("?outcome=MA4-FRC-C-01&idea=" in link, "copy a link to one content statement: "+link)
 go(pg, link.replace(URL,"")); pg.wait_for_timeout(200); check(pg.locator('#results .idea.flash').count()==1 and pg.locator('#results .idea.flash details[open]').count()==1, "that link opens and marks the statement")
-pg.click('.crumbs [data-topic]'); pg.wait_for_timeout(100); check("topic=fractions-decimals-percentages" in pg.url and "outcome" not in pg.url, "the crumb goes to the topic")
-pg.click('.topic-head [data-outcome]'); pg.wait_for_timeout(100); check("outcome=MA4-FRC-C-01" in pg.url, "the topic's code opens the outcome")
-go(pg,"?stage=3"); pg.locator('#results .row .code[data-outcome]').first.click(); pg.wait_for_timeout(100)
-check("outcome=MA3-" in pg.url and pg.locator('.outcome-head').count()==1, "clicking a code on a row opens its outcome, not the resource: "+pg.url)
+check(pg.locator('.crumbs a').get_attribute('href')=="/resources/#stage-4/fractions-decimals-percentages", "the crumb links to the topic in Resources by Stage")
+go(pg,"?stage=3",nav=True); pg.locator('#results .row .code[data-outcome]').first.click(); pg.wait_for_timeout(700)
+check("/resources/#MA3-" in pg.url, "clicking a code on a row opens that outcome in Resources by Stage: "+pg.url)
 go(pg,"?outcome=MA3-RN-01"); check(pg.locator('#results .idea-part').count()>=3 and pg.locator('#results .idea-group').count()>=1 and pg.locator('.sibs .code-btn').count()==2, "Stage 3: parts, sub-headings and the other outcomes of the topic")
 search(pg,"angles"); check("outcome" not in pg.url and pg.locator('.outcome-head').count()==0, "typing leaves the outcome")
 check(pg.errs==[], "no script errors (outcome) "+str(pg.errs[:3]))
@@ -330,7 +340,7 @@ R=pg.evaluate("""(()=>({sel:document.querySelector('#kline .kstage[aria-pressed=
 print(" ", R)
 check(R['sel']=='stage4' and all(n>0 for n in R['nums']) and R['jump']==3 and R['count'].startswith('Stage 4') and R['sw']<=1366, "resources: the stage line, counts per stage, strand jumps")
 pg.click('#kline .ktick:has-text("3")'); pg.wait_for_timeout(150)
-check(pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage2' and pg.evaluate("JSON.parse(localStorage['mmt.home.v1']).stages.join()")=='2', "a year opens its stage and is remembered for the homepage")
+check(pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage2' and pg.evaluate("JSON.parse(sessionStorage['mmt.home.session']||'{}').stages.join()")=='2', "a year opens its stage and is kept for this visit")
 pg.goto(URL+"resources/"); pg.wait_for_timeout(200); check(pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage2', "a plain visit opens the remembered stage")
 go(pg); check(pg.evaluate("__HOME__.state.stages.join()")=='2', "and the homepage opens on it too")
 pg.goto(URL+"resources/"); pg.wait_for_timeout(200)
