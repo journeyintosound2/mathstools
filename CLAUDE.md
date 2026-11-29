@@ -103,6 +103,13 @@
 > §2 "TWO folders", §3 deploy paths and §5's `mathstools-main 2` heading below
 > describe the OLD layout — this block supersedes them.
 >
+> **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
+> The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block
+> (`outcomes` now holds only `{s: statement, t: "stage/slug"}`; build-home no longer loads contentStatements.js). An outcome code
+> typed on its own shows one card at the top of the results ("Open MA4-FRC-C-01 in Resources by Stage"); Enter goes there. An old
+> `?outcome=CODE&idea=id` link is sent on with `location.replace('/resources/#CODE/idea')`. Ignore the OUTCOME VIEW bullet in the
+> block two below. Tests: `tools/home/check.py` 341 checks.
+>
 > **NEW (2026-11-29, afternoon): THE HOMEPAGE IS A MAP, RESOURCES BY STAGE IS THE DOOR. GAME TILES GET PICTURES. STAGES FOR THIS VISIT ONLY.**
 > * **A resource clicked on the homepage opens in Resources by Stage**, under the outcome and content statement it is filed
 >   under: `/resources/?show=<key>#CODE/idea` (`spotOf()` in the finder; whole-topic items go to `#CODE`; the code chosen is the

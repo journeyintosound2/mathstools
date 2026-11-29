@@ -8,8 +8,8 @@ It drives the real page: the list the finder builds from the cards, the home scr
 (what should come first for ~30 searches), stage and kind words typed into the box, typo fixes, every
 stage x kind combination by URL, remembered stages, topic pages, the shelf (pin, recent, copy link),
 the keyboard, the sticky search bar, layout from 320px to 1920px, the page with scripts off, and what
-the MMT Screen launcher reads from the page, the games room, the outcome view
-(by content statement), and Resources by Stage.
+the MMT Screen launcher reads from the page, the games room, outcome codes leading
+to Resources by Stage, and Resources by Stage itself.
 
 SNAPSHOT NUMBERS: section A and a few later checks hold counts as at 28 November 2026 (446 items,
 410 cards, counts by kind, 260 whole-topic items, 71 topics, "166 online quizzes", the footer date,
@@ -96,7 +96,7 @@ for q,want,within in TOP:
     check(any(want.lower() in h.lower() for h in hay), "search %r: want %r in top %d, got %s"%(q,want,within,[x['title'] for x in r[:3]]))
 search(pg,"MA4-FRC-C-01"); n=int(summary(pg).split()[0]); r=rows(pg)
 check(n==27 and len(r)>5, "outcome code search: %d"%n)
-check(pg.locator(".outcome-head .crumbs").inner_text().endswith("Fractions, Decimals and Percentages") and pg.locator("#results details[data-idea]").count()==7, "a code typed on its own opens the outcome by content statement")
+check(pg.locator("#results .code-jump").count()==1 and pg.locator("#results .code-jump").get_attribute("href")=="/resources/#MA4-FRC-C-01", "a code typed on its own offers that outcome in Resources by Stage")
 search(pg,"year 3 time"); 
 check(pg.evaluate("[...document.querySelectorAll('.kstage[aria-pressed=true]')].map(b=>b.dataset.stage).join()")=="2", "year 3 lights Stage 2")
 check(rows(pg)[0]['title']=="Time", "year 3 time -> Time: "+rows(pg)[0]['title'])
@@ -310,26 +310,14 @@ search(pg,"coordinates"); check(any(x['title']=='Cartesian Connect 4' for x in r
 check(pg.errs==[], "no script errors (games) "+str(pg.errs[:3]))
 pg.context.close()
 
-# ---------- L. one outcome, by content statement ----------
-pg=page(); go(pg,"?outcome=MA4-FRC-C-01")
-O=pg.evaluate("""(()=>({n:+document.querySelector('#resSum b').textContent, stm:document.querySelectorAll('#results .idea:not(.across)').length,
-  open:document.querySelectorAll('#results details[data-idea][open]').length, has:document.querySelectorAll('#results details[data-idea]').length,
-  bands:document.querySelectorAll('.wband').length, head:document.querySelector('.outcome-head h2').textContent, sel:[...document.querySelectorAll('.kstage[aria-pressed=true]')].map(b=>b.dataset.stage).join()}))()""")
-print(" ", O)
-check(O['stm']==10 and O['has']==7 and O['bands']==2 and O['head'].startswith('A student represents') and O['sel']=='4', "outcome view: 10 content statements, 7 with resources, whole-topic bands, Stage 4 lit")
-check(O['open']==0, "a long outcome opens with its statements closed")
-pg.click('[data-act=ideas-all][data-want="1"]'); pg.wait_for_timeout(80); check(pg.locator('#results details[data-idea][open]').count()==7, "Open all")
-pg.click('.chip[data-type=quiz]'); pg.wait_for_timeout(80)
-check(pg.locator('#results details[data-idea]').count()>=1 and all('t-quiz' in x['cls'] for x in rows(pg)) and "outcome=MA4-FRC-C-01" in pg.url, "a kind narrows the outcome")
-pg.click('.chip[data-type=quiz]'); pg.wait_for_timeout(80)
-pg.click('#results details[data-idea] [data-copy-idea]'); pg.wait_for_timeout(100)
-link=pg.evaluate("navigator.clipboard.readText()"); check("?outcome=MA4-FRC-C-01&idea=" in link, "copy a link to one content statement: "+link)
-go(pg, link.replace(URL,"")); pg.wait_for_timeout(200); check(pg.locator('#results .idea.flash').count()==1 and pg.locator('#results .idea.flash details[open]').count()==1, "that link opens and marks the statement")
-check(pg.locator('.crumbs a').get_attribute('href')=="/resources/#stage-4/fractions-decimals-percentages", "the crumb links to the topic in Resources by Stage")
+# ---------- L. outcomes live in Resources by Stage ----------
+pg=page(); pg.goto(URL+"?outcome=MA4-FRC-C-01&idea=equivalence"); pg.wait_for_timeout(700)
+check("/resources/#MA4-FRC-C-01/equivalence" in pg.url, "an old ?outcome= link goes to Resources by Stage: "+pg.url)
+go(pg,nav=True); pg.fill("#resourceSearch","MA3-RN-01"); pg.wait_for_timeout(200)
+check("place value" in pg.inner_text("#results .code-jump") and pg.locator("#results .row").count()>=3, "typing a code shows the outcome card and its resources")
+pg.keyboard.press("Enter"); pg.wait_for_timeout(700); check(pg.url.endswith("/resources/#MA3-RN-01"), "Enter goes to it: "+pg.url)
 go(pg,"?stage=3",nav=True); pg.locator('#results .row .code[data-outcome]').first.click(); pg.wait_for_timeout(700)
 check("/resources/#MA3-" in pg.url, "clicking a code on a row opens that outcome in Resources by Stage: "+pg.url)
-go(pg,"?outcome=MA3-RN-01"); check(pg.locator('#results .idea-part').count()>=3 and pg.locator('#results .idea-group').count()>=1 and pg.locator('.sibs .code-btn').count()==2, "Stage 3: parts, sub-headings and the other outcomes of the topic")
-search(pg,"angles"); check("outcome" not in pg.url and pg.locator('.outcome-head').count()==0, "typing leaves the outcome")
 check(pg.errs==[], "no script errors (outcome) "+str(pg.errs[:3]))
 pg.context.close()
 
@@ -355,8 +343,8 @@ pg.context.close()
 for w,h in [(1366,768),(1024,768),(390,800),(320,640)]:
     pg=page(w,h,mobile=w<700); pg.goto(URL+"resources/"); pg.wait_for_timeout(200)
     check(pg.evaluate("document.documentElement.scrollWidth")<=w+1, "resources fits at %d"%w); pg.context.close()
-    pg=page(w,h,mobile=w<700); go(pg,"?type=game"); a=pg.evaluate("document.documentElement.scrollWidth"); go(pg,"?outcome=MA4-FRC-C-01"); b2=pg.evaluate("document.documentElement.scrollWidth")
-    check(a<=w+1 and b2<=w+1, "games room and outcome view fit at %d (%d, %d)"%(w,a,b2)); pg.context.close()
+    pg=page(w,h,mobile=w<700); go(pg,"?type=game"); a=pg.evaluate("document.documentElement.scrollWidth"); go(pg,"?q=MA4-FRC-C-01"); b2=pg.evaluate("document.documentElement.scrollWidth")
+    check(a<=w+1 and b2<=w+1, "games room and a typed code fit at %d (%d, %d)"%(w,a,b2)); pg.context.close()
 print("\n%d passed, %d failed"%(OK,len(BAD)))
 for x in BAD: print(" -",x)
 b.close(); p.stop()

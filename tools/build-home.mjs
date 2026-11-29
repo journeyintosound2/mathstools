@@ -22,15 +22,15 @@
                            of one outcome.
      data-whole            a whole-topic quiz or worksheet (one per outcome).
      data-ideas="MA4-FRC-C-01/equivalence …"   the content statements it is filed under
-                           (the `ideas` on its toolLinks / manifest rows), so the homepage can
-                           show an outcome by content statement.
+                           (the `ideas` on its toolLinks / manifest rows), so a homepage click
+                           can open Resources by Stage at that content statement.
      data-note="…"         a description for the compact cards that have none.
      data-added="…"        the day the card first appeared. Stamped ONCE, with today's date,
                            on any card that has none — that is what "New on the site" reads.
 
    and one block between <!-- mmt-home-data --> markers: the syllabus topics of every stage,
-   every outcome's statement and content statements (from resources/contentStatements.js), and
-   the resources that have no card (lesson plans, flash cards, uploaded PDFs and slides).
+   every outcome's statement and topic, and the resources that have no card (lesson plans,
+   flash cards, uploaded PDFs and slides).
 
    Nothing else in index.html is touched, and running it twice changes nothing. If anything
    looks wrong (a card count that does not add up, a data file that will not load) it stops
@@ -95,8 +95,6 @@ export async function buildHome(root, { dry = false, today } = {}) {
   const [DATA] = await loadData(root, 'resources/resourcesManifest.js', ['MMT_RESOURCES']);
   const [FAM, WQ, WW] = await loadData(root, 'resources/toolFamilies.js',
     ['MMT_TOOL_FAMILIES', 'MMT_WHOLE_TOPIC_QUIZZES', 'MMT_WHOLE_TOPIC_WORKSHEETS']);
-  const [CONTENT] = await loadData(root, 'resources/contentStatements.js', ['MMT_CONTENT']);
-  const STATEMENTS = CONTENT.statements || {};
   const day = today || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   if (!page.includes(START) || !page.includes(END)) throw new Error('index.html has no ' + START + ' block');
@@ -187,17 +185,8 @@ export async function buildHome(root, { dry = false, today } = {}) {
     for (const t of DATA[sk] || []) {
       topics.push({ s, g: t.slug, n: t.name, r: t.strand, c: (t.outcomes || []).map((o) => o.code), b: t.blurb || '' });
       for (const o of t.outcomes || []) {
-        /* the outcome and its content statements, for the homepage's outcome view */
-        const oc = { s: o.statement || '', t: s + '/' + t.slug };
-        if (o.path) oc.p = o.path;
-        if (o.pathway) oc.w = o.pathway;
-        oc.i = (STATEMENTS[o.code] || []).map((x) => {
-          const a = [x.id, x.text];
-          if (x.part || x.group) a.push(x.part || '');
-          if (x.group) a.push(x.group);
-          return a;
-        });
-        outcomes[String(o.code).toUpperCase()] = oc;
+        /* the outcome's statement and topic: the card that leads to it when a code is typed */
+        outcomes[String(o.code).toUpperCase()] = { s: o.statement || '', t: s + '/' + t.slug };
         for (const r of o.resources || []) {
           const ft = String(r.type || 'link').toLowerCase();
           const u = ft === 'link' ? r.url : (r.path || '/resources/' + sk.replace('stage', 'stage-') + '/' + t.slug + '/' + encodeURIComponent(r.file || ''));
