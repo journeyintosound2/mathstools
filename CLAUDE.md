@@ -103,6 +103,22 @@
 > §2 "TWO folders", §3 deploy paths and §5's `mathstools-main 2` heading below
 > describe the OLD layout — this block supersedes them.
 >
+> **NEW (2026-11-29, evening): CIRCUMFERENCE OF A CIRCLE — ROLL IT BY HAND, SPIN FIXED, BOARD + SIDE PANEL.**
+> `interactive-tools/stage-4/measurement-space/circumference-of-a-circle/index.html`, still one self-contained file.
+> Project doc `claude/circumference-tool-notes.md`. Test hook `window.__CIRC` (no test script in `tools/` yet).
+> * **The spin was wrong:** the old roll-out moved right while turning ANTICLOCKWISE (a wheel skidding at twice its speed).
+>   A wheel rolling right turns clockwise and lays down its rim anticlockwise from the start mark, so the diameters are now
+>   WOUND ON ANTICLOCKWISE (1 left, 2 bottom, 3 right, gap just right of start), in Test mode too. One constant: `DIR = -1`.
+>   Verified numerically: contact point always the right rim piece, zero slip, one turn ends exactly on π.
+> * **Roll it out is the class's:** the circle drops onto 0 (start mark on the line) and is rolled by dragging anywhere on the
+>   board (relative drag), the Roll slider, or Next/Space = "Roll it for me". The wrapped sticks stay faint; the wheel paints
+>   the circumference over them. Zooms unlock after one full turn. `goTo(S_GAP)` = already rolled (roll 1).
+> * **Shell like Area of a Trapezium:** mode tabs (Find the number / Test a number), New circle (R), Start again, panel (P),
+>   full screen (F; Esc leaves). Panel: diameter chips, Predict first, Show the measurements, story in 7 chapters (10 zooms =
+>   1 line). The live controls (#ctl) MOVE onto the board's dock when the panel is hidden. localStorage `mmt.circumference.v2`
+>   = `{panel}`; with nothing saved, 980–1099 px wide starts with the panel hidden. Settings keeps only Running count and Number line.
+> * Geometry: R 160 (was 188), number line starts at x = R + 24 so the wheel on 0 is whole.
+>
 > **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
 > The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block
 > (`outcomes` now holds only `{s: statement, t: "stage/slug"}`; build-home no longer loads contentStatements.js). An outcome code

@@ -27,11 +27,10 @@
       --pink-soft:#fce7f3;
       --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
       --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
-      --boardH:440px;
     }
 
     *{ box-sizing:border-box; }
-    html,body{ min-height:100%; }
+    html,body{ height:100%; }
     body{
       margin:0;
       font-family:var(--uiFont);
@@ -45,11 +44,11 @@
     button,input,select{ font:inherit; }
     [hidden]{ display:none !important; }
 
-    .app{ min-height:100dvh; display:flex; flex-direction:column; min-width:0; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    /* ---------- topbar ---------- */
+    /* ---------- topbar (shared MMT shell) ---------- */
     .mmtTopbar{
-      position:relative; z-index:40;
+      position:relative; z-index:40; flex:0 0 auto;
       background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
       color:white; padding:12px 22px;
       display:grid; grid-template-columns:minmax(190px,1fr) auto minmax(300px,1fr);
@@ -87,7 +86,6 @@
     .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
     .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
     .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
-    .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
 
     .menuWrap{ position:relative; display:inline-flex; }
     .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:252px; background:#fff; color:var(--ink);
@@ -104,40 +102,9 @@
     .toolLink.is-disabled:hover{ background:transparent; color:var(--line-soft); }
     .toolLink.is-disabled small{ color:var(--line-soft); }
 
-    /* NO overflow scroller here: the Circle submenu is absolutely positioned
-       outside this box, and any overflow value but visible clips it away. */
     .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:300px; }
     .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
     .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
-    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
-
-    .subWrap{ position:relative; }
-    .subRow{
-      display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-      appearance:none; border:1px solid transparent; background:transparent; cursor:pointer;
-      padding:9px 11px; border-radius:11px; font:inherit; font-weight:900; font-size:.92rem;
-      color:var(--ink); text-align:left; transition:background .16s ease; white-space:nowrap;
-    }
-    .subRow:hover,.subRow:focus-visible,.subWrap.open .subRow{ background:#eef2ff; color:#1d4ed8; outline:none; }
-    .subRow .val{ display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:.84rem; color:var(--muted); }
-    .subRow .val::after{ content:'\2039'; font-size:1.05rem; font-weight:1000; color:var(--blue); }
-    .subWrap.open .subRow .val{ color:var(--blue-dark); }
-    .subMenu{
-      position:absolute; top:-8px; right:calc(100% + 10px); min-width:236px;
-      background:#fff; border:1px solid rgba(226,232,240,.95); border-radius:14px;
-      box-shadow:0 18px 45px rgba(15,23,42,.22); padding:7px; display:none; z-index:130;
-    }
-    .subWrap:hover .subMenu, .subWrap.open .subMenu{ display:grid; gap:3px; }
-    .subOpt{
-      appearance:none; border:0; background:transparent; cursor:pointer; width:100%;
-      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
-      padding:9px 11px; border-radius:10px; font:inherit; text-align:left;
-      font-weight:900; font-size:.9rem; color:var(--ink);
-    }
-    .subOpt small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); margin-top:2px; }
-    .subOpt:hover:not(:disabled),.subOpt:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
-    .subOpt .tick{ color:var(--green); font-weight:1000; opacity:0; flex:0 0 auto; font-size:1.05rem; }
-    .subOpt.on .tick{ opacity:1; }
 
     .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.95rem; white-space:nowrap; }
     .sw input{ position:absolute; opacity:0; width:0; height:0; }
@@ -147,109 +114,169 @@
     .sw input:checked + .track::after{ transform:translateX(21px); }
     .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    /* ---------- layout ---------- */
-    .layout{
-      width:min(1240px, calc(100vw - 40px));
-      margin:16px auto 12px;
-      background:rgba(255,255,255,.94);
-      border:1px solid rgba(226,232,240,.9);
-      border-radius:24px; box-shadow:var(--shadow); overflow:hidden;
-      display:block; position:relative;
-    }
-    .stage{ padding:14px clamp(12px,2.6vw,28px) 18px; display:flex; flex-direction:column; gap:11px; min-width:0; }
+    /* ---------- layout: the board, and a panel beside it ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    /* the slim header strip */
-    .eqCard{
-      position:relative;
-      background:white; border:1px solid var(--border); border-radius:18px;
-      padding:10px 16px; display:flex; align-items:center; justify-content:center;
-      gap:10px 16px; flex-wrap:wrap; min-height:56px;
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+
+    /* ---------- board card ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 10px; position:relative; overflow:hidden; }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--purple); color:#fff; }
+    .modeBtn[data-mode="test"][aria-selected="true"] .sym{ background:var(--orange); }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .genBtn{
+      appearance:none; border:1px solid #ddd6fe; background:#f5f3ff; color:#5b21b6;
+      font-weight:900; font-size:.86rem; padding:9px 14px; border-radius:13px; cursor:pointer;
+      transition:.16s ease; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; height:42px;
     }
+    .genBtn:hover{ background:#ede9fe; border-color:#c4b5fd; transform:translateY(-1px); }
+    .genBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.22); }
+    .genBtn .dVal{ font-family:var(--mathFont); font-weight:800; color:#6d28d9; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn:disabled{ opacity:.38; cursor:not-allowed; }
+
+    .stmt{ display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:.2em .7em; margin:8px 0 0; text-align:center; }
     .questChip{
-      display:inline-flex; align-items:baseline; gap:.4em; text-align:center;
       font-weight:900; color:var(--blue-dark);
-      font-size:clamp(1.02rem,2.1vw,1.34rem); letter-spacing:-.01em;
+      font-size:clamp(1.05rem,2vw,1.5rem); letter-spacing:-.01em;
     }
     .questChip .mth{ font-family:var(--mathFont); font-weight:800; }
     .questChip .pi{ font-family:var(--mathFont); font-style:italic; color:var(--purple); }
-    .measNote{ font-size:.82rem; font-weight:800; color:var(--muted); font-family:var(--mathFont); }
-    .eqSide{ position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; gap:8px; align-items:center; }
-    .eqLeft{ position:absolute; left:12px; top:50%; transform:translateY(-50%); display:flex; gap:8px; align-items:center; }
-    .genBtn{
-      appearance:none; border:1px solid #ddd6fe; background:#f5f3ff; color:#5b21b6;
-      font-weight:850; font-size:.8rem; padding:7px 13px; border-radius:999px; cursor:pointer;
-      transition:.16s ease; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
-    }
-    .genBtn:hover{ background:#ede9fe; border-color:#c4b5fd; }
-    .genBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.22); }
-    .testBtn{
-      appearance:none; border:1px solid #fed7aa; background:#fff7ed; color:var(--orange-dark);
-      font-weight:900; font-size:.8rem; padding:7px 13px; border-radius:999px; cursor:pointer;
-      transition:.16s ease; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
-    }
-    .testBtn:hover{ background:#ffedd5; border-color:#fdba74; }
-    .testBtn.on{ background:var(--orange); border-color:var(--orange); color:#fff; }
+    .app.fs .questChip{ font-size:clamp(1.3rem,2.4vw,2rem); }
+    .measNote{ font-size:.92rem; font-weight:800; color:var(--muted); font-family:var(--mathFont); }
 
-    /* the board */
-    .boardCard{ background:white; border:1px solid var(--border); border-radius:20px; padding:6px clamp(6px,1.6vw,14px) 4px; display:flex; justify-content:center; }
-    .board{ display:block; height:var(--boardH); width:auto; max-width:100%; user-select:none; -webkit-user-select:none; }
-    .board text{ font-family:var(--uiFont); }
-    .board .mth{ font-family:var(--mathFont); }
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:4px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; }
+    #board text{ font-family:var(--uiFont); pointer-events:none; }
+    #board .mth{ font-family:var(--mathFont); }
+    #board.canRoll{ cursor:grab; touch-action:none; }
+    #board.canRoll.grabbing{ cursor:grabbing; }
 
-    /* narration */
-    .narrate{
-      background:white; border:1px solid var(--border); border-radius:18px;
-      padding:11px 16px; display:flex; flex-direction:column; gap:5px; align-items:center; text-align:center;
-    }
-    .stepCount{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
-    .stepPrompt{ font-size:clamp(.98rem,1.9vw,1.14rem); font-weight:800; color:var(--line); line-height:1.35; min-height:1.3em; }
-    .stepMaths{
-      font-family:var(--mathFont); font-size:clamp(1.1rem,2.3vw,1.56rem); font-weight:700; color:var(--purple);
-      line-height:1.25; min-height:1.3em; display:flex; align-items:center; justify-content:center; gap:.3em; flex-wrap:wrap;
-    }
-    .stepMaths .u{ font-family:var(--uiFont); font-weight:900; font-size:.6em; color:var(--purple); opacity:.85; }
-    .stepMaths em{ font-style:italic; }
-    .navRow{ display:flex; gap:9px; justify-content:center; align-items:center; flex-wrap:wrap; }
-    .navBtn{
-      appearance:none; border:1px solid var(--border); background:#fff; color:var(--line);
-      font-weight:900; font-size:.92rem; padding:9px 15px; border-radius:13px; cursor:pointer;
-      transition:.16s ease; box-shadow:0 6px 16px rgba(15,23,42,.08);
-    }
-    .navBtn:hover:not(:disabled){ transform:translateY(-1px); background:#f8fafc; }
-    .navBtn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
-    .navBtn.next{ background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 8px 20px rgba(124,58,237,.24); min-width:148px; }
-    .navBtn.next:hover:not(:disabled){ background:#6d28d9; }
-    .navBtn.zoomout{ background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 8px 20px rgba(124,58,237,.24); min-width:170px; }
-    .navBtn.zoomout:hover:not(:disabled){ background:#6d28d9; }
-    .navBtn.lens{ background:#fff7ed; border-color:#fdba74; color:var(--orange-dark); }
-    .navBtn.lens:hover:not(:disabled){ background:#ffedd5; }
-    .navBtn.lock{ background:var(--orange); border-color:var(--orange); color:#fff; box-shadow:0 8px 20px rgba(249,115,22,.24); }
-    .navBtn.lock:hover:not(:disabled){ background:#ea580c; }
-    .hint{ margin:1px 0 0; font-size:.74rem; font-weight:700; color:var(--line-soft); }
+    .hint{ flex:0 0 auto; min-height:1.6em; text-align:center; font-size:1rem; font-weight:750; color:var(--muted); padding:4px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .pr{ color:var(--line); font-weight:800; }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.3em; color:var(--purple); white-space:nowrap; }
+    .hint .eq em{ font-style:italic; }
+    .hint .w{ font-size:.92em; }
+    .piSym{ font-family:var(--mathFont); font-style:italic; color:var(--purple); }
+    .app.fs .hint{ font-size:1.2rem; }
 
-    /* predict + test rows */
-    .predRow{ display:flex; align-items:center; justify-content:center; gap:9px; flex-wrap:wrap; }
-    .predRow label{ font-weight:850; font-size:.88rem; color:var(--muted); }
+    /* the dock: the panel's live controls, on the board when the panel is away */
+    .dock{ display:flex; align-items:center; justify-content:center; gap:12px; padding-top:8px; flex-wrap:wrap; }
+    .dock .dockCtl{ flex:1 1 auto; min-width:0; display:flex; justify-content:center; }
+    .dock .ctl{ border:none; padding:0; margin:0; width:100%; max-width:760px; }
+    .dock .ctl .rollRow, .dock .ctl .testCtl{ flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; }
+    .dock .ctl .rollTop{ flex:1 1 320px; }
+    .miniSteps{ display:flex; gap:7px; flex:0 0 auto; margin-left:auto; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pTitle .lc{ text-transform:none; font-family:var(--mathFont); font-style:italic; font-size:1.25em; letter-spacing:0; }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .sizeRow{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .sizeChip{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:7px 4px 6px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:1px; font-weight:900; font-size:.95rem; color:var(--line); }
+    .sizeChip small{ font-size:.68rem; font-weight:750; color:var(--line-soft); }
+    .sizeChip:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .sizeChip[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .sizeChip:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .pNote{ margin:8px 0 0; font-size:.74rem; font-weight:700; color:var(--muted); line-height:1.4; }
+    .pSwitches{ display:grid; gap:9px; margin-top:11px; padding-top:11px; border-top:1px solid var(--border); }
+    .pSwitches .sw{ font-size:.9rem; }
+    .pSwitches .sw .track{ width:44px; height:25px; }
+    .pSwitches .sw .track::after{ width:19px; height:19px; }
+    .pSwitches .sw input:checked + .track::after{ transform:translateX(19px); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; }
+    .sLine.new{ animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab .zk{ font-size:.7rem; font-weight:850; color:var(--purple); background:#f5f3ff; border-radius:999px; padding:1px 7px; margin-left:3px; }
+    .sLine .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.08rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m em{ font-style:italic; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.74rem; font-weight:750; color:var(--muted); }
+    .sLine .m .liveTouch{ font-family:var(--uiFont); font-size:.84rem; font-weight:750; color:var(--muted); }
+    .sLine .tip{ font-size:.86rem; font-weight:750; color:var(--line); margin-top:5px; line-height:1.4; }
+    .sLine .tip .pv{ display:block; margin-top:4px; color:var(--orange-dark); font-weight:850; }
+    .sLine.cur{ background:#fff; border-color:rgba(124,58,237,.45); box-shadow:0 0 0 3px rgba(124,58,237,.08); }
+    .sLine.cur .n{ background:var(--purple); }
+    .sLine.cur .m{ color:var(--purple); font-size:1.2rem; }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .n{ background:var(--green-dark); }
+    .sLine.done .m{ color:var(--purple); font-size:1.25rem; }
+
+    /* the live controls */
+    .ctl{ display:grid; gap:9px; padding-top:10px; margin-top:6px; border-top:1px solid var(--border); }
+    .predRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .predRow label{ font-weight:850; font-size:.86rem; color:var(--muted); }
     .numBox{
-      width:118px; text-align:center; border:2px solid var(--orange); border-radius:12px;
+      width:104px; text-align:center; border:2px solid var(--orange); border-radius:12px;
       padding:6px 10px; background:#fff7ed; color:var(--orange-dark); font-family:var(--mathFont);
       font-size:1.16rem; font-weight:800;
     }
     .numBox:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(249,115,22,.24); }
     .numBox.bad{ border-color:var(--pink); background:var(--pink-soft); color:var(--pink); }
-    .predBack{ font-size:.82rem; font-weight:800; color:var(--orange-dark); min-height:1.1em; }
+    .rollRow{ display:flex; flex-direction:column; gap:8px; }
+    .rollTop{ display:flex; align-items:center; gap:10px; }
+    .rollTop label{ font-weight:900; font-size:.86rem; color:var(--line); }
+    .rollOut{ font-weight:850; font-size:.8rem; color:var(--purple); white-space:nowrap; min-width:8.4em; text-align:right; }
+    .rollRange{ -webkit-appearance:none; appearance:none; flex:1 1 auto; min-width:120px; height:10px; border-radius:999px; cursor:pointer;
+      background:linear-gradient(90deg,var(--purple) var(--fill,0%),#e2e8f0 var(--fill,0%)); }
+    .rollRange::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:#fff; border:3px solid var(--purple); box-shadow:0 2px 6px rgba(15,23,42,.25); }
+    .rollRange::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--purple); box-shadow:0 2px 6px rgba(15,23,42,.25); }
+    .rollRange:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.25); }
+    .rollBtns{ display:flex; gap:7px; }
+    .testCtl{ display:flex; flex-direction:column; gap:8px; }
+    .testCtl .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .testCtl label{ font-weight:850; font-size:.84rem; color:var(--muted); }
 
-    .verdict{
-      font-size:clamp(.98rem,2vw,1.16rem); font-weight:900; line-height:1.35;
-      display:flex; align-items:center; justify-content:center; gap:.45em; flex-wrap:wrap; min-height:1.3em;
+    .smallBtn{
+      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      font-weight:900; font-size:.86rem; padding:8px 12px; border-radius:12px; cursor:pointer; transition:.16s ease; white-space:nowrap;
     }
-    .verdict.short{ color:var(--pink); }
-    .verdict.over{ color:var(--orange-dark); }
-    .verdict .amt{ font-family:var(--mathFont); }
+    .smallBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .smallBtn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+    .smallBtn.lock{ background:var(--orange); border-color:var(--orange); color:#fff; }
+    .smallBtn.lock:hover:not(:disabled){ background:#ea580c; border-color:#ea580c; color:#fff; }
+    .smallBtn.lens{ background:#fff7ed; border-color:#fdba74; color:var(--orange-dark); }
+    .smallBtn.roll{ background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6; }
 
-    .tries{ display:flex; gap:7px; justify-content:center; align-items:center; flex-wrap:wrap; min-height:1.2em; }
+    .verdict{ font-weight:900; line-height:1.35; }
+    .verdict .short{ color:var(--pink); }
+    .verdict .over{ color:var(--orange-dark); }
+    .verdict .amt{ font-family:var(--mathFont); }
+    .tries{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .tryChip{
-      display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px;
+      display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
       font-weight:900; font-size:.8rem; font-family:var(--mathFont); border:1px solid transparent;
     }
     .tryChip.short{ background:var(--pink-soft); color:var(--pink); border-color:#f9a8d4; }
@@ -258,22 +285,56 @@
     .bracket{ font-size:.86rem; font-weight:900; color:var(--line); font-family:var(--mathFont); }
     .bracket .lab{ font-family:var(--uiFont); font-weight:800; color:var(--muted); font-size:.9em; }
 
-    @media (max-height:820px){
-      .layout{ margin-top:10px; }
-      .hint{ display:none; }
-      .stage{ gap:9px; padding-bottom:12px; }
-      .eqCard{ min-height:50px; padding:8px 14px; }
-    }
-    /* the test row carries five controls; under this width it wraps to two
-       lines and the card grows past the fold on a 768-high screen */
-    @media (max-width:1200px){
-      #testRow label{ display:none; }
-    }
-    @media (max-width:1120px){
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .app.testMode .stepRow{ display:none; }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+    .nextBtn.fin:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); opacity:.92; cursor:default; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; line-height:1.6; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 330px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){ .genBtn .gTxt{ display:none; } .genBtn{ width:42px; justify-content:center; padding:0; font-size:1.1rem; } .modeBtn{ padding:6px 12px 6px 6px; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
       .mmtBrandText{ display:none; }
-      .eqLeft,.eqSide{ position:static; transform:none; }
-      .eqCard{ justify-content:center; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
     }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; aspect-ratio:7/3; height:auto; }
+      .app.fs .boardWrap{ flex:1 1 auto; aspect-ratio:auto; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:1fr 1fr; width:100%; }
+      .modeBtn{ justify-content:center; }
+      .topRight{ justify-content:center; }
+      .hint{ font-size:.9rem; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.iconGroup,.dock{ display:none; } }
   </style>
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
@@ -287,7 +348,7 @@
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <header class="mmtTopbar">
       <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
         <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
@@ -298,35 +359,10 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
-            <div class="settingsHead">The circle</div>
-            <div class="subWrap" id="sizeWrap">
-              <button class="subRow" id="sizeRow" type="button" aria-haspopup="true" aria-expanded="false">
-                <span>Diameter</span>
-                <span class="val" id="sizeVal">8 cm</span>
-              </button>
-              <div class="subMenu" id="sizeMenu" role="menu" aria-label="Circle size">
-                <button class="subOpt" type="button" role="menuitemradio" data-d="5">
-                  <span>5 cm<small>A jar lid</small></span><span class="tick" aria-hidden="true">&#10003;</span>
-                </button>
-                <button class="subOpt on" type="button" role="menuitemradio" data-d="8">
-                  <span>8 cm<small>A mug</small></span><span class="tick" aria-hidden="true">&#10003;</span>
-                </button>
-                <button class="subOpt" type="button" role="menuitemradio" data-d="12">
-                  <span>12 cm<small>A dinner plate is bigger still</small></span><span class="tick" aria-hidden="true">&#10003;</span>
-                </button>
-                <button class="subOpt" type="button" role="menuitemradio" data-d="20">
-                  <span>20 cm<small>A bike wheel is about three times this</small></span><span class="tick" aria-hidden="true">&#10003;</span>
-                </button>
-              </div>
-            </div>
-            <p class="settingsNote">The drawn circle never changes size &mdash; only the measurement written on it. That is the point: the answer comes out the same either way.</p>
-
-            <div class="settingsRule" role="separator"></div>
-            <div class="settingsHead">Display</div>
-            <label class="sw"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
-            <label class="sw"><input type="checkbox" id="measToggle"><span class="track"></span><span>Show the measurements</span></label>
+            <div class="settingsHead">On the board</div>
             <label class="sw"><input type="checkbox" id="countToggle" checked><span class="track"></span><span>Running count</span></label>
             <label class="sw"><input type="checkbox" id="lineToggle" checked><span class="track"></span><span>Unrolled number line</span></label>
+            <p class="settingsNote">The circle&rsquo;s size, <b>Predict first</b> and <b>Show the measurements</b> are in the side panel.</p>
           </nav>
         </div>
         <div class="menuWrap">
@@ -343,61 +379,118 @@
     </header>
 
     <main class="layout">
-      <section class="stage" id="stage">
-
-        <div class="eqCard">
-          <div class="eqLeft">
-            <button class="genBtn" id="genBtn" type="button" title="Draw a different circle">
-              <span class="dice" aria-hidden="true">&#9860;</span><span>New circle</span>
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What are we doing?">
+            <button class="modeBtn" data-mode="demo" role="tab" aria-selected="true" type="button" title="Wrap diameters round, roll it out, zoom in">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="10" r="6"/><path d="M9 4v12" stroke-dasharray="2 2.4"/><path d="M2 20h20"/><path d="M17 15.5l3 0M18.5 14l1.5 1.5-1.5 1.5"/></svg></span>
+              <span class="txt">Find the number<small>wrap, roll, zoom</small></span>
+            </button>
+            <button class="modeBtn" data-mode="test" role="tab" aria-selected="false" type="button" title="Wrap any number of diameters round the circle (T)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></span>
+              <span class="txt">Test a number<small>is it 3? 3.1? 3.2?</small></span>
             </button>
           </div>
+          <div class="topRight">
+            <button class="genBtn" id="genBtn" type="button" title="A different size of circle (R)"><span aria-hidden="true">&#9860;</span><span class="gTxt">New circle</span></button>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Start again" aria-label="Start again">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stmt">
           <div class="questChip" id="questChip" aria-live="polite">How many diameters fit around the circumference?</div>
           <span class="measNote" id="measNote" hidden></span>
-          <div class="eqSide">
-            <button class="testBtn" id="testBtn" type="button">&#9678; Test a number</button>
-          </div>
         </div>
 
-        <div class="boardCard">
-          <svg class="board" id="board" viewBox="0 0 1400 600" role="img"
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" viewBox="0 0 1400 600" role="img"
                aria-label="A circle with its diameter, and the circumference unrolled onto a number line measured in diameters"></svg>
         </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
 
-        <div class="narrate">
-          <div class="navRow" id="navRow">
-            <button class="navBtn" id="backBtn" type="button">&#9664; Back</button>
-            <button class="navBtn next" id="nextBtn" type="button">Next &#9654;</button>
-            <button class="navBtn zoomout" id="zoomOutBtn" type="button" hidden>Zoom all the way out &#9654;</button>
-            <button class="navBtn" id="restartBtn" type="button">Start again</button>
+        <div class="dock" id="dock" hidden>
+          <div class="dockCtl" id="dockCtl"></div>
+          <div class="miniSteps" id="miniSteps">
+            <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
           </div>
-
-          <div class="navRow" id="testRow" hidden>
-            <label for="testBox" style="font-weight:850;font-size:.9rem;color:var(--muted)">Diameters around the circumference</label>
-            <input class="numBox" id="testBox" inputmode="decimal" autocomplete="off" aria-label="How many diameters fit around the circumference" />
-            <button class="navBtn lock" id="wrapBtn" type="button">Wrap it</button>
-            <button class="navBtn lens" id="lensBtn" type="button" hidden>Zoom to the join</button>
-            <button class="navBtn" id="lensMoreBtn" type="button" hidden>Closer still &#10005;10</button>
-            <button class="navBtn" id="exitTestBtn" type="button">Back to the demonstration</button>
-          </div>
-
-          <div class="stepCount" id="stepCount">Step 1</div>
-          <div class="stepPrompt" id="stepPrompt"></div>
-          <div class="stepMaths" id="stepMaths"></div>
-          <div class="verdict" id="verdict" hidden></div>
-          <div class="tries" id="tries" hidden></div>
-
-          <div class="predRow" id="predRow" hidden>
-            <label for="predBox">Your prediction</label>
-            <input class="numBox" id="predBox" inputmode="decimal" autocomplete="off" aria-label="Your prediction" />
-            <span style="font-weight:800;color:var(--muted);font-size:.86rem">diameters</span>
-            <button class="navBtn lock" id="predLockBtn" type="button">Lock it in</button>
-          </div>
-          <div class="predBack" id="predBack"></div>
-
-          <p class="hint" id="hint">Space or &rarr; for the next step, &larr; to go back, T to test a number, R for a new circle.</p>
         </div>
-
       </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The circle">
+          <div class="pHead"><span class="pTitle">The circle</span><span class="pCount">diameter</span></div>
+          <div class="sizeRow" role="group" aria-label="Diameter of the circle">
+            <button class="sizeChip" type="button" data-d="5">5 cm<small>jar lid</small></button>
+            <button class="sizeChip" type="button" data-d="8" aria-pressed="true">8 cm<small>mug</small></button>
+            <button class="sizeChip" type="button" data-d="12">12 cm<small>bowl</small></button>
+            <button class="sizeChip" type="button" data-d="20">20 cm<small>plate</small></button>
+          </div>
+          <p class="pNote">The drawn circle never changes size &mdash; only the measurement written on it. That is the point: the answer comes out the same every time.</p>
+          <div class="pSwitches">
+            <label class="sw"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw"><input type="checkbox" id="measToggle"><span class="track"></span><span>Show the measurements</span></label>
+          </div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="Where the number comes from">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Where does <span class="lc">&#960;</span> come from?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+
+          <div id="ctlSlot">
+            <div class="ctl" id="ctl">
+              <div class="predRow" id="predRow" hidden>
+                <label for="predBox">Your prediction</label>
+                <input class="numBox" id="predBox" inputmode="decimal" autocomplete="off" aria-label="Your prediction, in diameters" />
+                <button class="smallBtn lock" id="predLockBtn" type="button">Lock it in</button>
+              </div>
+
+              <div class="rollRow" id="rollRow" hidden>
+                <div class="rollTop">
+                  <label for="rollRange">Roll</label>
+                  <input class="rollRange" id="rollRange" type="range" min="0" max="1000" step="1" value="0" aria-label="How far the circle has rolled, as a fraction of one turn" />
+                  <span class="rollOut" id="rollOut">0% of a turn</span>
+                </div>
+                <div class="rollBtns">
+                  <button class="smallBtn roll" id="rollAuto" type="button">Roll it for me</button>
+                  <button class="smallBtn" id="rollReset" type="button">Back to 0</button>
+                </div>
+              </div>
+
+              <div class="testCtl" id="testCtl" hidden>
+                <div class="row">
+                  <label for="testBox">Diameters</label>
+                  <input class="numBox" id="testBox" inputmode="decimal" autocomplete="off" aria-label="How many diameters fit around the circumference" />
+                  <button class="smallBtn lock" id="wrapBtn" type="button">Wrap it</button>
+                </div>
+                <div class="row">
+                  <button class="smallBtn lens" id="lensBtn" type="button" hidden>Zoom to the join</button>
+                  <button class="smallBtn" id="lensMoreBtn" type="button" hidden>Closer still &#215;10</button>
+                </div>
+                <div class="tries" id="tries" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Start again" aria-label="Start again">&#8634;</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr; or Space)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>Space</kbd> next &middot; <kbd>&larr;</kbd> back &middot; <kbd>T</kbd> test a number &middot; <kbd>R</kbd> new circle &middot; <kbd>P</kbd> panel &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
     </main>
   </div>
 <script>
@@ -417,12 +510,17 @@
      land exactly on the answer. Everything else is forced by that:
      the line has to reach past 3.14 diameters inside LW, so R can
      never be more than LW/7.
+
+     The line starts one radius in from the left edge (LX = R + 24)
+     so the wheel sitting on 0 is whole, not half off the board:
+     the class has to be able to grab it and see the start mark.
      ============================================================ */
   const VBW = 1400, VBH = 600;
-  const CX = 700, CY = 232, R = 188;          // the circle
-  const LX = 40, LW = 1320, LY = 512;         // the number line
+  const CX = 700, CY = 232, R = 160;          // the circle
+  const LX = R + 24, LY = 512;                 // the number line
+  const LW = VBW - LX - 40;
   const LU = 2 * R;                            // one diameter, in board units
-  const DOM0 = LW / LU;                        // 3.5 diameters visible unzoomed
+  const DOM0 = LW / LU;                        // about 3.7 diameters visible unzoomed
   const PI = Math.PI;
   const ZOOMS = 10;                            // zoom presses after the gap lands
   const S_GAP = 4, S_ZOOM0 = 5, S_NAME = S_ZOOM0 + ZOOMS;   // 4, 5, 15
@@ -437,7 +535,9 @@
     predict:false, meas:false, count:true, showLine:true,
     pred:null,
     mode:"demo",
-    n:null, lens:1, tries:[]                   // lens is a magnification: 1 = not zoomed
+    roll:0, rolled:false,                      // the roll-out: fraction of one turn, and whether a full turn has been made
+    n:null, lens:1, tries:[],                  // lens is a magnification: 1 = not zoomed
+    panel:true, fs:false
   };
 
   /* ---------- small helpers ---------- */
@@ -456,20 +556,31 @@
   }
 
   /* ---------- points on the circle ----------
-     t is radians CLOCKWISE from the top, which is where the
+     t is radians ANTICLOCKWISE from the top, which is where the
      wrapping starts. One diameter of string covers exactly 2
      radians of arc, because arc = r*t and the diameter is 2r —
-     that single fact is what makes three diameters fall short. */
-  const PX = t => CX + R * Math.sin(t);
+     that single fact is what makes three diameters fall short.
+
+     WHY ANTICLOCKWISE. A wheel rolling to the RIGHT turns CLOCKWISE,
+     and the rim it puts down on the line is the rim just ahead of
+     the contact point: going ANTICLOCKWISE round the wheel from the
+     start mark. So for the roll to lay diameter 1, 2, 3 and then the
+     gap from left to right — matching the number line — the
+     diameters have to be wound on anticlockwise. The first version
+     wound them clockwise and then had to spin the wheel the wrong
+     way (anticlockwise while moving right) to keep the colours in
+     order: a wheel skidding at twice its speed. DIR is that choice. */
+  const DIR = -1;                              // -1 anticlockwise, +1 clockwise
+  const PX = t => CX + DIR * R * Math.sin(t);
   const PY = t => CY - R * Math.cos(t);
   const RAD_PER_D = 2;
 
   function arcPath(t0, t1, r){
     r = r || R;
-    const x0 = CX + r*Math.sin(t0), y0 = CY - r*Math.cos(t0);
-    const x1 = CX + r*Math.sin(t1), y1 = CY - r*Math.cos(t1);
+    const x0 = CX + DIR*r*Math.sin(t0), y0 = CY - r*Math.cos(t0);
+    const x1 = CX + DIR*r*Math.sin(t1), y1 = CY - r*Math.cos(t1);
     const laf = (t1 - t0) > PI ? 1 : 0;
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${laf} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${laf} ${DIR > 0 ? 1 : 0} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
 
   /* ---------- the wrapping map ----------
@@ -490,7 +601,7 @@
     const out = [];
     const wrapped = p * L;
     const tEnd = t0 + wrapped / R;
-    const bx = PX(tEnd), by = PY(tEnd), dx = Math.cos(tEnd), dy = Math.sin(tEnd);
+    const bx = PX(tEnd), by = PY(tEnd), dx = DIR*Math.cos(tEnd), dy = Math.sin(tEnd);
     for(let i = 0; i <= n; i++){
       const s = L * i / n;
       if(s <= wrapped){ out.push([PX(t0 + s/R), PY(t0 + s/R)]); }
@@ -499,7 +610,7 @@
         const k = s - wrapped;
         const r = R + LOOSE * Math.min(1, k/46);
         const a = tEnd + k / (R + LOOSE);
-        out.push([CX + r*Math.sin(a), CY - r*Math.cos(a)]);
+        out.push([CX + DIR*r*Math.sin(a), CY - r*Math.cos(a)]);
       }
     }
     return out;
@@ -590,7 +701,7 @@
   function finishNow(){
     cancelAnimationFrame(raf);
     const c = chain;
-    anim = null; chain = null; busy = false; zoomTween = null; lensTween = null;
+    anim = null; chain = null; busy = false; zoomTween = null; lensTween = null; rollTween = null;
     if(c && c.after) c.after();
     render();
   }
@@ -637,6 +748,45 @@
   }
   const mNow = () => lensTween != null ? lensTween : S.lens;
 
+  /* ---------- the roll-out ----------
+     The roll is the class's to make: S.roll (0..1 of one turn) is set
+     by dragging the board, by the slider, or by "Roll it for me",
+     which only tweens S.roll — the picture is the same code path
+     whichever way it moves. */
+  let rollTween = null, drag = null;
+  const rollNow = () => S.roll;
+  function setRoll(q, quiet){
+    q = clamp(q, 0, 1);
+    if(q > .9985) q = 1;                         // a full turn is a full turn
+    S.roll = q;
+    const first = q === 1 && !S.rolled;
+    if(first) S.rolled = true;
+    if(first || !quiet) syncText(); else syncRollUi();
+    render();
+  }
+  function autoRoll(){
+    if(S.roll >= 1){ setRoll(1); return; }
+    if(instant){ setRoll(1); return; }
+    const from = S.roll, ms = Math.max(500, (1 - from) * 3600);
+    const t0 = performance.now();
+    busy = true;
+    chain = { after:() => { rollTween = null; setRoll(1); } };
+    rollTween = { from:from };
+    cancelAnimationFrame(raf);
+    syncNav();
+    (function frame(now){
+      const raw = Math.min(1, (now - t0)/ms);
+      // gentle in, steady through the middle, gentle out: a wheel being pushed
+      setRoll(from + (1 - from)*ease(raw), true);
+      if(raw < 1) raf = requestAnimationFrame(frame);
+      else { busy = false; const c = chain; chain = null; rollTween = null; c && c.after(); }
+    })(t0);
+  }
+  function stopRollTween(){
+    if(!rollTween) return;
+    cancelAnimationFrame(raf); rollTween = null; busy = false; chain = null;
+  }
+
   /* ============================================================
      RENDER — the circle
      ============================================================ */
@@ -645,8 +795,9 @@
   /* A label on a short arc has to be led away from it: the gap and the
      overshoot both sit within a few degrees of the start mark, so a
      label placed against the arc lands on top of "start". */
-  function callout(t, text, col, lx, ly){
-    const px = CX + (R+13)*Math.sin(t), py = CY - (R+13)*Math.cos(t);
+  function callout(t, text, col, lx, ly, ccx, ccy){
+    ccx = ccx == null ? CX : ccx; ccy = ccy == null ? CY : ccy;
+    const px = ccx + DIR*(R+13)*Math.sin(t), py = ccy - (R+13)*Math.cos(t);
     const anchor = lx < px ? "end" : "start";
     const tx = lx + (anchor === "end" ? -9 : 9);
     return `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${lx}" y2="${ly}" stroke="${col}" stroke-width="2" stroke-dasharray="4 4" opacity=".65"/>`
@@ -665,16 +816,34 @@
     return g;
   }
 
+  /* ---------- where the wheel is ----------
+     null when there is no wheel on the board. During the drop the
+     circle lifts off its place and lands on 0 turning half a turn,
+     so the start mark ends up touching the line. After that the
+     pose is nothing but S.roll: the centre has moved q*pi
+     diameters, which is 2*pi*q*R, so the wheel has turned exactly
+     2*pi*q radians — rolling, not skidding. */
+  function wheelPose(){
+    if(S.mode !== "demo") return null;
+    if(anim && anim.kind === "drop"){
+      const p = anim.p;
+      return { x:CX + (LX - CX)*p, y:CY + (LY - R - CY)*p, a:-180*p, q:0, drop:p };
+    }
+    if(S.step !== S_GAP || zoomTween) return null;
+    const q = rollNow();
+    return { x:LX + q*PI*LU, y:LY - R, a:-180 + 360*q, q:q, drop:1 };
+  }
+
   function circleSvg(){
     const step = S.step;
     let g = "";
     const wraps = Math.min(3, step);
     const animWrap = anim && (anim.kind === "lift" || anim.kind === "roll") ? anim : null;
-    const rolling = anim && anim.kind === "rollout" ? anim.p : null;
+    const wheel = wheelPose();
     const settled = animWrap ? animWrap.j : wraps;
 
-    const dim = rolling != null ? .10 : 1;
-    g += `<g opacity="${dim}">`;
+    const dim = wheel ? 1 - .88*wheel.drop : 1;
+    g += `<g opacity="${dim.toFixed(3)}">`;
 
     g += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>`;
     g += `<circle cx="${CX}" cy="${CY}" r="2.5" fill="#94a3b8"/>`;
@@ -691,20 +860,20 @@
     // the diameters already wound on
     for(let j = 0; j < settled; j++){
       g += `<path d="${arcPath(j*RAD_PER_D, (j+1)*RAD_PER_D)}" fill="none" stroke="${COL[j]}" stroke-width="13" stroke-linecap="butt"/>`;
-      if(rolling == null){
+      if(!wheel){
         const tm = (j + .5) * RAD_PER_D;
-        const lx = CX + (R+30)*Math.sin(tm), ly = CY - (R+30)*Math.cos(tm);
+        const lx = CX + DIR*(R+30)*Math.sin(tm), ly = CY - (R+30)*Math.cos(tm);
         g += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="14" fill="#fff" stroke="${COL[j]}" stroke-width="2.5"/>`;
         g += `<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="${COL[j]}">${j+1}</text>`;
       }
     }
 
-    // the one in flight
+    // the one in flight: the stick lifts, its far end swings to the start mark, and it bends on
     if(animWrap){
       const j = animWrap.j, t0 = j*RAD_PER_D, L = 2*R;
       let pts;
       if(animWrap.kind === "lift"){
-        pts = lerpPts(segPts(CX-R, CY, CX+R, CY), rollPts(t0, L, 0), animWrap.p);
+        pts = lerpPts(segPts(CX - DIR*R, CY, CX + DIR*R, CY), rollPts(t0, L, 0), animWrap.p);
       } else {
         pts = rollPts(t0, L, animWrap.p);
       }
@@ -713,38 +882,55 @@
 
     // the gap
     const gapShown = step >= 3 && !(anim && anim.kind === "roll" && anim.j === 2);
-    if(gapShown && step < S_GAP && rolling == null){
+    if(gapShown && step < S_GAP && !wheel){
       g += `<path d="${arcPath(3*RAD_PER_D, 2*PI)}" fill="none" stroke="#db2777" stroke-width="15" stroke-linecap="butt">`;
-      g += `<animate attributeName="stroke-width" values="15;22;15" dur="1.6s" repeatCount="indefinite"/></path>`;
-      g += callout((3*RAD_PER_D + 2*PI)/2, "the gap", "#db2777", CX - 262, CY - R - 22);
-    } else if(step >= S_GAP || rolling != null){
+      if(!instant) g += `<animate attributeName="stroke-width" values="15;22;15" dur="1.6s" repeatCount="indefinite"/>`;
+      g += `</path>`;
+      g += callout((3*RAD_PER_D + 2*PI)/2, "the gap", "#db2777", CX - DIR*262, CY - R - 22);
+    } else if(step >= S_GAP || wheel){
       g += `<path d="${arcPath(3*RAD_PER_D, 2*PI)}" fill="none" stroke="#db2777" stroke-width="13" stroke-linecap="butt"/>`;
     }
 
     // the start mark — every wrap begins here
     g += `<line x1="${CX}" y1="${CY-R-16}" x2="${CX}" y2="${CY-R+16}" stroke="#0f172a" stroke-width="3"/>`;
-    if(rolling == null)
+    if(!wheel)
       g += `<text x="${CX}" y="${CY-R-24}" text-anchor="middle" font-size="15" font-weight="800" fill="#475569">start</text>`;
     g += `</g>`;
 
-    /* THE WHOLE CIRCLE ROLLED OUT ALONG THE LINE.
-       One turn of a wheel of radius R covers 2*pi*R, and the line's
-       unit is 2R, so the wheel comes to rest at exactly pi — which is
-       where the end of the circumference came from. The wheel is the
-       same rim, rotated: at progress q the material at angle 2*pi*q is
-       the part touching the line. */
-    if(rolling != null){
-      const q = rolling;
-      const w = winNow();
-      const cxq = xOf(0, w) + q * PI * LU;
-      const dx = (cxq - CX).toFixed(2), dy = (LY - R - CY).toFixed(2);
-      const a = (180 - 360*q).toFixed(2);
-      g += `<g opacity="${Math.min(1, q*14).toFixed(2)}" transform="translate(${dx},${dy}) rotate(${a},${CX},${CY})">${rimContent()}</g>`;
-      g += `<circle cx="${cxq.toFixed(1)}" cy="${LY}" r="5" fill="#0f172a"/>`;
+    /* THE WHOLE CIRCLE ROLLED ALONG THE LINE.
+       The wheel is the same rim, moved and turned (see wheelPose). It
+       turns CLOCKWISE as it moves right, and the rim touching the line
+       at progress q is the rim at 2*pi*q round from the start mark:
+       diameter 1 lands on stick 1, 2 on 2, 3 on 3, and the gap lands
+       past 3. */
+    if(wheel){
+      const dx = (wheel.x - CX).toFixed(2), dy = (wheel.y - CY).toFixed(2);
+      g += `<g class="wheel" transform="translate(${dx},${dy}) rotate(${wheel.a.toFixed(2)},${CX},${CY})">${rimContent()}</g>`;
+      // a hub, so the turning reads even where the rim is one colour
+      g += `<g transform="translate(${dx},${dy}) rotate(${wheel.a.toFixed(2)},${CX},${CY})" opacity=".55">`
+         + `<line x1="${CX}" y1="${CY-R+22}" x2="${CX}" y2="${CY+R-22}" stroke="#94a3b8" stroke-width="3"/>`
+         + `<line x1="${CX-R+22}" y1="${CY}" x2="${CX+R-22}" y2="${CY}" stroke="#94a3b8" stroke-width="3"/>`
+         + `<circle cx="${CX}" cy="${CY}" r="7" fill="#fff" stroke="#94a3b8" stroke-width="3"/></g>`;
+      if(wheel.drop >= 1){
+        g += `<circle cx="${wheel.x.toFixed(1)}" cy="${LY}" r="6" fill="#0f172a"/>`;
+        if(!S.rolled && wheel.q < .015 && !drag && !rollTween){
+          // the cue: this one is yours to move
+          const ax = wheel.x + R + 26, ay = wheel.y;
+          g += `<g class="dragCue">`;
+          g += `<g>${instant ? "" : `<animateTransform attributeName="transform" type="translate" values="0 0;16 0;0 0" dur="1.4s" repeatCount="indefinite"/>`}`;
+          g += `<path d="M ${ax} ${ay} h 70 m -16 -14 l 16 14 l -16 14" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+          g += `</g>`;
+          g += `<text x="${ax}" y="${ay - 26}" font-size="20" font-weight="900" fill="#7c3aed">drag to roll</text>`;
+          g += `</g>`;
+        }
+        if(S.rolled && wheel.q > .999){
+          g += `<text x="${wheel.x.toFixed(1)}" y="${(wheel.y - R - 18).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">one full turn</text>`;
+        }
+      }
     }
 
     // the running count
-    if(S.count && (settled > 0 || animWrap) && rolling == null){
+    if(S.count && (settled > 0 || animWrap) && !wheel){
       const shown = animWrap && animWrap.kind === "roll" ? animWrap.j + 1 : settled;
       const word = shown === 1 ? "diameter" : "diameters";
       g += `<g transform="translate(40,26)">`;
@@ -752,7 +938,7 @@
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#1d4ed8">${shown} ${word} so far</text>`;
       g += `</g>`;
     }
-    if(S.meas && S.step >= S_GAP && rolling == null){
+    if(S.meas && S.step >= S_GAP && !wheel){
       g += `<g transform="translate(${VBW-236},26)">`;
       g += `<rect x="0" y="0" width="196" height="44" rx="14" fill="#faf5ff" stroke="#e9d5ff"/>`;
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#6d28d9">C = ${(PI*S.dcm).toFixed(2)} cm</text>`;
@@ -779,7 +965,7 @@
     const flank = x => `<line x1="${x.toFixed(1)}" y1="${LY-27}" x2="${x.toFixed(1)}" y2="${LY-16}" stroke="#475569" stroke-width="2" opacity=".5"/>`
                      + `<line x1="${x.toFixed(1)}" y1="${LY+16}" x2="${x.toFixed(1)}" y2="${LY+27}" stroke="#475569" stroke-width="2" opacity=".5"/>`;
     if(k === 0){
-      if(S.step >= S_GAP || (anim && anim.kind === "rollout")){
+      if(S.step >= S_GAP || (anim && anim.kind === "drop")){
         for(let i = 0; i <= Math.floor(DOM0*10); i++){
           const v = i/10;
           if(Math.abs(v - Math.round(v)) < 1e-9) continue;
@@ -827,26 +1013,56 @@
     // how much of the circumference is on the line
     let cov = coveredAt(S.step);
     if(anim && (anim.kind === "lift" || anim.kind === "roll")) cov = anim.j + (anim.kind === "roll" ? anim.p : 0);
-    if(anim && anim.kind === "rollout") cov = Math.max(3, anim.p * PI);
+
+    /* While the wheel is out, the three diameters laid down by the
+       wrapping stay on the line FAINTLY, and the wheel paints the
+       circumference over them as it rolls: rim 1 lands on stick 1, 2
+       on 2, 3 on 3, and the pink gap runs on past the end of them. */
+    const wheel = wheelPose();
+    let ref = 0, refOp = 0;
+    if(wheel){
+      ref = 3; refOp = .95 - .67*wheel.drop;
+      cov = wheel.drop < 1 ? 0 : wheel.q * PI;
+    }
 
     /* ONE band routine at every zoom level, clamped to the board rather
        than switched for a narrow window: switching drawing styles part
        way through a zoom makes the bar visibly jump colour mid-flight. */
     const bandY = LY - 15, bandH = 30;
     let numerals = "";
-    const pieces = [];
-    for(let j = 0; j < 3; j++) pieces.push([j, Math.min(cov, j+1), COL[j], String(j+1)]);
-    if(cov > 3) pieces.push([3, cov, "#db2777", ""]);
-    pieces.forEach(pc => {
-      if(pc[1] <= pc[0]) return;
-      const rx0 = xOf(pc[0], w), rx1 = xOf(pc[1], w);
-      if(rx1 < -60 || rx0 > VBW + 60) return;
-      const x0 = Math.max(rx0, -60), x1 = Math.min(rx1, VBW + 60);
-      g += `<rect x="${x0.toFixed(1)}" y="${bandY}" width="${(x1-x0).toFixed(1)}" height="${bandH}" fill="${pc[2]}" opacity=".95" rx="3"/>`;
-      if(pc[3] && rx1 - rx0 > 78 && rx0 > 0 && rx1 < VBW){
-        numerals += `<text x="${((rx0+rx1)/2).toFixed(1)}" y="${(LY+7).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${pc[3]}</text>`;
-      }
-    });
+    const solidNum = new Set();
+    function band(c, op, solid){
+      const pieces = [];
+      for(let j = 0; j < 3; j++) pieces.push([j, Math.min(c, j+1), COL[j], String(j+1)]);
+      if(c > 3) pieces.push([3, c, "#db2777", ""]);
+      pieces.forEach(pc => {
+        if(pc[1] <= pc[0]) return;
+        const rx0 = xOf(pc[0], w), rx1 = xOf(pc[1], w);
+        if(rx1 < -60 || rx0 > VBW + 60) return;
+        const x0 = Math.max(rx0, -60), x1 = Math.min(rx1, VBW + 60);
+        g += `<rect x="${x0.toFixed(1)}" y="${bandY}" width="${(x1-x0).toFixed(1)}" height="${bandH}" fill="${pc[2]}" opacity="${op.toFixed(3)}" rx="3"/>`;
+        if(!pc[3] || rx0 <= 0 || rx1 >= VBW) return;
+        if(solid && rx1 - rx0 > 78){
+          solidNum.add(pc[0]);
+          numerals += `<text x="${((rx0+rx1)/2).toFixed(1)}" y="${(LY+7).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${pc[3]}</text>`;
+        } else if(!solid && !solidNum.has(pc[0])){
+          numerals += `<text x="${((rx0+rx1)/2).toFixed(1)}" y="${(LY+7).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#1d4ed8" opacity="${(refOp*.7).toFixed(3)}">${pc[3]}</text>`;
+        }
+      });
+    }
+    /* the solid band is worked out first so the faint numeral under it can
+       step aside, then the faint band is drawn underneath */
+    if(ref > 0){
+      const top0 = g; g = "";
+      band(cov, .95, true);
+      const solidSvg = g, solidNums = numerals;
+      g = ""; numerals = "";
+      band(ref, refOp, false);
+      g = top0 + g + solidSvg;
+      numerals = numerals + solidNums;
+    } else {
+      band(cov, .95, true);
+    }
 
     /* THE TICKS GO ON TOP OF THE BAND. Under it, the tenth mark the gap
        is being read against is the one thing on the line you cannot see. */
@@ -863,7 +1079,7 @@
       const xe = xOf(cov, w);
       if(xe >= LX-2 && xe <= LX+LW+2){
         g += `<line x1="${xe.toFixed(1)}" y1="${LY-46}" x2="${xe.toFixed(1)}" y2="${LY+20}" stroke="#0f172a" stroke-width="3"/>`;
-        if(S.step >= S_GAP && !(anim && anim.kind === "rollout")){
+        if(S.step >= S_GAP && !wheel){
           const anchor = xe > LX + LW - 200 ? "end" : xe < 200 ? "start" : "middle";
           const dx = anchor === "end" ? -10 : anchor === "start" ? 10 : 0;
           g += `<text x="${(xe+dx).toFixed(1)}" y="${LY-52}" text-anchor="${anchor}" font-size="17" font-weight="900" fill="#0f172a">end of the circumference</text>`;
@@ -930,7 +1146,7 @@
     const px = CX, py = PY0 + bias*(300 - PY0);
     const Rm = R * m;
     const dMax = Math.min(PI, 1250/Rm);
-    const P = (d, off) => { const r = Rm + (off||0); return [px + r*Math.sin(d), py + Rm - r*Math.cos(d)]; };
+    const P = (d, off) => { const r = Rm + (off||0); return [px + DIR*r*Math.sin(d), py + Rm - r*Math.cos(d)]; };
     const arcPts = (d0, d1, off) => {
       const a = Math.max(Math.min(d0,d1), -dMax), b = Math.min(Math.max(d0,d1), dMax);
       if(b <= a) return null;
@@ -989,10 +1205,11 @@
         if(band) g += `<polyline points="${band}" fill="none" stroke="${col}" stroke-width="${zoomed?34:20}" opacity=".22" stroke-linecap="butt"/>`;
 
         if(!zoomed){
-          if(D < 0) g += callout((A + 2*PI)/2, "still short", "#db2777", CX - 262, CY - R - 22);
+          // the test circle sits 74 lower than the demonstration one: point at the rim actually drawn
+          if(D < 0) g += callout((A + 2*PI)/2, "still short", "#db2777", CX - DIR*262, py - 56, px, py + Rm);
           // past a whole extra lap the callout has nothing to point at; the
           // "times around" chip is what says it then
-          else if(D > 0 && D < PI) g += callout((A - 2*PI)/2, "past the start", "#c2410c", CX + 262, CY - R - 22);
+          else if(D > 0 && D < PI) g += callout((A - 2*PI)/2, "past the start", "#c2410c", CX + DIR*262, py - 56, px, py + Rm);
         }
 
         // the two ends
@@ -1010,7 +1227,8 @@
           const mid = mp[0], ybase = mp[1] + 50;
           g += `<text class="mth" x="${mid.toFixed(1)}" y="${ybase.toFixed(1)}" text-anchor="middle" font-size="21" font-weight="900" fill="${col === "#f97316" ? "#c2410c" : col}">${D>0?"overlap":"gap"} = ${fmtAmt(D)} of a diameter</text>`;
         } else {
-          g += `<line x1="${(px + (Rm+offEnd-15)*Math.sin(dEnd)).toFixed(1)}" y1="${(py + Rm - (Rm+offEnd-15)*Math.cos(dEnd)).toFixed(1)}" x2="${(px + (Rm+offEnd+15)*Math.sin(dEnd)).toFixed(1)}" y2="${(py + Rm - (Rm+offEnd+15)*Math.cos(dEnd)).toFixed(1)}" stroke="#0f172a" stroke-width="3"/>`;
+          const e0 = P(dEnd, offEnd-15), e1 = P(dEnd, offEnd+15);
+          g += `<line x1="${e0[0].toFixed(1)}" y1="${e0[1].toFixed(1)}" x2="${e1[0].toFixed(1)}" y2="${e1[1].toFixed(1)}" stroke="#0f172a" stroke-width="3"/>`;
         }
       }
 
@@ -1031,8 +1249,8 @@
         g += `<circle cx="${ix}" cy="${iy}" r="${ir}" fill="none" stroke="${LAPCOL[0]}" stroke-width="6"/>`;
       } else {
         const x0 = ix, y0 = iy - ir;
-        const x1 = ix + ir*Math.sin(A2), y1 = iy - ir*Math.cos(A2);
-        g += `<path d="M ${x0} ${y0} A ${ir} ${ir} 0 ${A2>PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${LAPCOL[0]}" stroke-width="6"/>`;
+        const x1 = ix + DIR*ir*Math.sin(A2), y1 = iy - ir*Math.cos(A2);
+        g += `<path d="M ${x0} ${y0} A ${ir} ${ir} 0 ${A2>PI?1:0} ${DIR > 0 ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${LAPCOL[0]}" stroke-width="6"/>`;
       }
       g += `<circle cx="${ix}" cy="${iy-ir}" r="6" fill="#0f172a"/>`;
       g += `<line x1="${ix+10}" y1="${iy-ir-4}" x2="${ix+96}" y2="${iy-ir-26}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>`;
@@ -1059,32 +1277,44 @@
   /* ============================================================
      WORDS
      ============================================================ */
-  function demoText(){
-    const st = S.step, k = zoomLevel(st);
-    const of = " of " + (S_NAME+1);
+  const PI_HTML = `<span class="piSym">&#960;</span>`;
+  const PIECE = ["diameter 1", "diameter 2", "diameter 3", "the gap"];
+  function touchingHtml(){
+    const q = S.roll;
+    if(q <= 0) return `the start mark is on <b>0</b>`;
+    if(q >= 1) return `the start mark is back on the line &mdash; one full turn`;
+    const i = Math.min(3, Math.floor(PI*q + 1e-9));
+    const col = i === 3 ? "#db2777" : COL[Math.max(1, i)];
+    return `touching the line: <b style="color:${col}">${PIECE[i]}</b>`;
+  }
+
+  function demoText(st){
+    st = st == null ? S.step : st;
+    const k = zoomLevel(st);
     if(st === 0) return {
-      c:"Step 1" + of,
       p:"This is the diameter. How many of them do you think will fit around the outside?",
-      m: S.meas ? `<em>d</em> = ${S.dcm} cm` : ""
+      m: S.meas ? `<em>d</em> = ${S.dcm} cm` : "one diameter"
     };
     if(st <= 3){
       const w = ["One diameter, bent around the edge. Not even a third of the way.",
                  "Two. Still a long way from closed.",
                  "Three fit &mdash; and they do not close it. There is a gap left."][st-1];
-      return { c:`Step ${st+1}${of}`, p:w,
-               m: st < 3 ? `${st} ${st===1?"diameter":"diameters"} so far`
-                         : `circumference = 3 diameters + a gap` };
+      return { p:w, m: st < 3 ? `${st} ${st===1?"diameter":"diameters"} so far` : `circumference = 3 diameters + a gap` };
     }
-    if(st === S_GAP) return {
-      c:`Step ${st+1}${of}`,
-      p:"The whole circle is rolled out along the line. One turn lands past 3 &mdash; and that last pink stretch is the gap.",
-      m:"the circumference is between 3.1 and 3.2 diameters"
-    };
+    if(st === S_GAP){
+      if(S.step === S_GAP && S.roll < 1) return {
+        p:"The circle stands on the line with its start mark on 0. Roll it one full turn, at your own pace, and see where the start mark comes back down.",
+        m:`<span class="liveTouch"></span>`, live:true
+      };
+      return {
+        p:"One full turn lands past 3. Each diameter on the rim fell on its own stick, and the pink gap ran on past the end of them.",
+        m:"the circumference is between 3.1 and 3.2 diameters"
+      };
+    }
     if(k > 0){
       const br = bracket(k);
       const last = k === ZOOMS;
       return {
-        c:`Step ${st+1}${of}`,
         p: last ? "Ten zooms in, and the end still lands on no mark at all. There is always another zoom."
                 : (k === 1 ? "Zoom in ten times, holding the end of the circumference still. Now we can see which hundredth it lands in."
                            : "Ten times closer again. One more digit is pinned down, and the end still misses every mark."),
@@ -1092,19 +1322,18 @@
       };
     }
     return {
-      c:`Step ${st+1}${of}`,
-      p:"Every circle gives this same number, whatever its size. It never stops and never repeats, so it is given a name: <span style='font-family:var(--mathFont);font-style:italic;color:var(--purple)'>&#960;</span>, said &ldquo;pie&rdquo;.",
-      m:`C = <span style="font-family:var(--mathFont);font-style:italic">&#960;</span> &#215; <em>d</em> &nbsp; where <span style="font-family:var(--mathFont);font-style:italic">&#960;</span> &#8776; 3.14159&hellip;`
+      p:`Every circle gives this same number, whatever its size. It never stops and never repeats, so it is given a name: ${PI_HTML}, said &ldquo;pie&rdquo;.`,
+      m:`C = ${PI_HTML} &#215; <em>d</em> &nbsp; where ${PI_HTML} &#8776; 3.14159&hellip;`
     };
   }
 
   function testText(){
-    if(S.n == null) return { c:"Test a number", p:"Type how many diameters you think fit around the circumference, then press Wrap it.", m:"" };
+    if(S.n == null) return { p:"Type how many diameters you think fit around the circumference, then press Wrap it.", m:"" };
     const zoomed = S.lens > 1.02;
     let p = "The string is laid around the circle, one diameter at a time, from the start mark.";
     if(zoomed) p = "Zoomed right in on the join. The rim looks straight at this magnification &mdash; and the two ends still do not meet.";
     else if(!canZoom()) p = "That misses by more than a diameter, so there is nothing to zoom in on &mdash; you can see the difference from here.";
-    return { c:"Test a number", p:p, m:`${trim(String(S.n))} &#215; <em>d</em> &nbsp;against&nbsp; C` };
+    return { p:p, m:`${trim(String(S.n))} &#215; <em>d</em> &nbsp;against&nbsp; C` };
   }
 
   function verdictHtml(){
@@ -1132,31 +1361,66 @@
     return g;
   }
 
+  /* ---------- the story in the side panel ----------
+     Sixteen steps read as seven chapters: the ten zooms are one idea,
+     so they are one line that keeps updating, not ten lines. Earlier
+     chapters stay on screen with their result, so the class can see
+     the argument build: 3 + a gap, between 3.1 and 3.2, ... pi. */
+  const CHAPTERS = [
+    { from:0,  to:0,  t:"The measuring stick" },
+    { from:1,  to:1,  t:"Wrap one diameter round" },
+    { from:2,  to:2,  t:"Wrap a second" },
+    { from:3,  to:3,  t:"Wrap a third" },
+    { from:S_GAP, to:S_GAP, t:"Roll it out" },
+    { from:S_ZOOM0, to:S_NAME-1, t:"Zoom in on the end" },
+    { from:S_NAME, to:S_NAME, t:"Give it a name", fin:true }
+  ];
+  let storyShown = 0;                          // chapters already on screen: only a new one fades in
+  function storyHtml(){
+    const st = S.step;
+    return CHAPTERS.filter(c => c.from <= st).map((c, i) => {
+      const cur = st >= c.from && st <= c.to;
+      const at = cur ? st : c.to;
+      const tx = demoText(at);
+      let title = c.t;
+      if(c.from === S_ZOOM0){
+        const k = zoomLevel(at);
+        title += ` <span class="zk">${k} of ${ZOOMS}</span>`;
+      }
+      let m = tx.m;
+      if(c.from === 0 && S.pred != null) m += ` <span class="w">&middot; you predicted ${trim(String(S.pred))}</span>`;
+      let tip = cur ? tx.p : "";
+      if(c.fin && S.pred != null) tip += ` <span class="pv">You predicted ${trim(String(S.pred))}. The answer is 3.14159&hellip;</span>`;
+      const cls = (cur ? (c.fin ? " done" : " cur") : "") + (i >= storyShown ? " new" : "");
+      return `<div class="sLine${cls}"><div class="lab"><span class="n">${i+1}</span><span>${title}</span></div>`
+           + `<div class="m">${m}</div>${tip ? `<div class="tip">${tip}</div>` : ""}</div>`;
+    }).join("");
+  }
+
   /* ============================================================
      SYNC
      ============================================================ */
+  const panelShown = () => S.panel && !S.fs;
+  let lastStory = "", scrollStory = false;
+
+  function syncRollUi(){
+    const r = $("rollRange");
+    if(r && document.activeElement !== r) r.value = String(Math.round(S.roll * 1000));
+    if(r) r.style.setProperty("--fill", (S.roll*100).toFixed(1) + "%");
+    $("rollOut").textContent = S.roll >= 1 ? "one full turn" : `${Math.round(S.roll*100)}% of a turn`;
+    $("rollAuto").textContent = "Roll it again";
+    $("rollAuto").hidden = S.roll < 1;          // before that, the big Next button already says "Roll it for me"
+    $("rollReset").disabled = S.roll <= 0;
+    const html = touchingHtml();
+    document.querySelectorAll(".liveTouch").forEach(el => { el.innerHTML = html; });
+  }
+
   function syncText(){
-    const t = S.mode === "test" ? testText() : demoText();
-    $("stepCount").innerHTML = t.c;
-    $("stepPrompt").innerHTML = t.p;
-    $("stepMaths").innerHTML = t.m;
-
     const test = S.mode === "test";
-    const zoomed = S.lens > 1.02;
-    $("navRow").hidden = test;
-    $("testRow").hidden = !test;
-    $("verdict").hidden = !test || S.n == null;
-    $("verdict").innerHTML = test ? verdictHtml() : "";
-    $("tries").hidden = !test || !S.tries.length;
-    $("tries").innerHTML = test ? triesHtml() : "";
-    $("lensBtn").hidden = !test || S.n == null;
-    $("lensBtn").disabled = !zoomed && !canZoom();
-    $("lensBtn").innerHTML = zoomed ? "Zoom back out" : "Zoom to the join";
-    $("lensMoreBtn").hidden = !test || !zoomed;
-    $("lensMoreBtn").disabled = S.lens >= 1e6;
-    $("testBtn").classList.toggle("on", test);
-    $("testBtn").innerHTML = test ? "&#9678; Demonstration" : "&#9678; Test a number";
+    const app = $("app");
+    app.classList.toggle("testMode", test);
 
+    // the statement above the board
     $("questChip").innerHTML = (!test && S.step >= S_NAME)
       ? `C = <span class="pi">&#960;</span> &#215; <span class="mth"><em>d</em></span>`
       : "How many diameters fit around the circumference?";
@@ -1164,60 +1428,104 @@
     mn.hidden = !S.meas || test;
     if(S.meas && !test){
       mn.innerHTML = S.step >= S_NAME
-        ? `d = ${S.dcm} cm, C = ${(PI*S.dcm).toFixed(2)} cm, so C &#247; d = ${(PI).toFixed(2)}`
-        : `d = ${S.dcm} cm`;
+        ? `<em>d</em> = ${S.dcm} cm, C = ${(PI*S.dcm).toFixed(2)} cm, so C &#247; <em>d</em> = ${(PI).toFixed(2)}`
+        : `<em>d</em> = ${S.dcm} cm`;
     }
 
+    // the panel
+    $("storyTitle").innerHTML = test ? "Test a number" : `Where does <span class="lc">&#960;</span> come from?`;
+    $("stepCount").textContent = test ? "" : `Step ${S.step + 1} of ${S_NAME + 1}`;
+    if(test){
+      const t = testText();
+      const html = `<div class="sLine cur"><div class="lab"><span class="n">?</span><span>Wrap your own number</span></div>`
+                 + (t.m ? `<div class="m">${t.m}</div>` : "") + `<div class="tip">${t.p}</div></div>`;
+      if(html !== lastStory){ $("story").innerHTML = html; lastStory = html; }
+    } else {
+      const html = storyHtml();
+      if(html !== lastStory){
+        $("story").innerHTML = html; lastStory = html;
+        storyShown = CHAPTERS.filter(c => c.from <= S.step).length;
+        scrollStory = true;
+      }
+    }
+
+    // the controls that come and go
     const wantPred = !test && S.predict && S.step === 0 && S.pred == null;
     $("predRow").hidden = !wantPred;
-    $("predBack").textContent = (!test && S.pred != null)
-      ? (S.step >= S_NAME
-          ? `You predicted ${trim(String(S.pred))}. The answer is 3.14159…`
-          : `Your prediction: ${trim(String(S.pred))} diameters`)
-      : "";
+    $("rollRow").hidden = test || S.step !== S_GAP;
+    $("testCtl").hidden = !test;
+    const zoomed = S.lens > 1.02;
+    $("lensBtn").hidden = S.n == null;
+    $("lensBtn").disabled = !zoomed && !canZoom();
+    $("lensBtn").innerHTML = zoomed ? "Zoom back out" : "Zoom to the join";
+    $("lensMoreBtn").hidden = !zoomed;
+    $("lensMoreBtn").disabled = S.lens >= 1e6;
+    $("tries").hidden = !S.tries.length;
+    $("tries").innerHTML = test ? triesHtml() : "";
+    const ctlEmpty = $("predRow").hidden && $("rollRow").hidden && $("testCtl").hidden;
+    $("ctl").hidden = ctlEmpty;
+
+    // the line under the board: what the class reads from the back
+    const hint = $("hint");
+    if(test){
+      const v = verdictHtml();
+      hint.innerHTML = v ? `<span class="verdict">${v}</span>` : (panelShown() ? "" : testText().p);
+    } else {
+      const t = demoText();
+      if(S.step === S_GAP && S.roll < 1){
+        hint.innerHTML = `<b>Drag the circle along the line to roll it</b> &mdash; or press <b>Roll it for me</b>. <span class="w"><span class="liveTouch"></span></span>`;
+      } else if(panelShown()){
+        // the result worth reading from the back of the room; the early steps have the count chip
+        hint.innerHTML = S.step >= 3 ? `<span class="eq">${t.m}</span>` : "";
+      } else {
+        hint.innerHTML = `<span class="pr">${t.p}</span> <span class="eq">${t.m}</span>`;
+      }
+    }
+
+    // mode tabs, size chips
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    document.querySelectorAll(".sizeChip").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === S.dcm)));
+    $("board").classList.toggle("canRoll", canRollNow());
+    syncRollUi();
     syncNav();
-    fitBoard();
+    // after the controls under the story have come and gone, so the newest line is not left half hidden
+    if(scrollStory){ const sc = $("storyScroll"); sc.scrollTop = sc.scrollHeight; scrollStory = false; }
+  }
+
+  function nextLabel(){
+    if(S.step === 0) return "Wrap one diameter &#9656;";
+    if(S.step < 3) return "Wrap the next one &#9656;";
+    if(S.step === 3) return "Roll it out &#9656;";
+    if(S.step === S_GAP && !S.rolled) return rollTween ? "Rolling&hellip;" : "Roll it for me &#9656;";
+    if(S.step >= S_NAME) return "Done &#10003;";
+    if(zoomLevel(S.step) === ZOOMS) return "Zoom all the way out &#9656;";
+    return "Zoom in &#215;10 &#9656;";
   }
   function syncNav(){
-    const lastZoom = zoomLevel(S.step) === ZOOMS;
-    $("backBtn").disabled = S.step <= 0;
     const blocked = S.predict && S.step === 0 && S.pred == null;
-    $("nextBtn").disabled = S.step >= S_NAME || blocked || lastZoom;
-    $("nextBtn").innerHTML = S.step === 0 ? "Wrap one diameter &#9654;"
-                          : S.step < 3 ? "Wrap the next one &#9654;"
-                          : S.step === 3 ? "Roll it out &#9654;"
-                          : S.step >= S_NAME ? "Finished"
-                          : "Zoom in &#10005;10 &#9654;";
-    $("zoomOutBtn").hidden = !lastZoom;
-    $("restartBtn").disabled = S.step === 0;
+    const done = S.step >= S_NAME;
+    [$("nextBtn"), $("miniNext")].forEach(b => {
+      b.disabled = done || blocked;
+      b.classList.toggle("fin", done);
+      b.innerHTML = nextLabel();
+    });
+    [$("backBtn"), $("miniBack")].forEach(b => b.disabled = S.step <= 0);
+    $("againBtn").disabled = S.step === 0;
+    $("againIcon").disabled = S.mode === "demo" && S.step === 0;
+    $("miniSteps").hidden = S.mode === "test";
   }
   function sync(){ syncText(); render(); }
-
-  /* ---------- the board is sized against the real page ----------
-     Guessing a vh cap leaves a third of a 1366x768 screen empty on
-     one layout and pushes the buttons under the fold on another. */
-  function fitBoard(){
-    const stage = $("stage");
-    if(!stage) return;
-    const cs = getComputedStyle(stage);
-    const gap = parseFloat(cs.rowGap || cs.gap || 11) || 11;
-    const used = document.querySelector(".mmtTopbar").getBoundingClientRect().height
-               + document.querySelector(".eqCard").getBoundingClientRect().height
-               + document.querySelector(".narrate").getBoundingClientRect().height
-               + gap*2 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 46;
-    let h = clamp(window.innerHeight - used, 215, 640);
-    const cw = document.querySelector(".boardCard").clientWidth - 26;
-    if(cw > 0) h = Math.min(h, cw * VBH / VBW);
-    document.documentElement.style.setProperty("--boardH", Math.round(h) + "px");
-  }
 
   /* ============================================================
      MOVES
      ============================================================ */
+  const canRollNow = () => S.mode === "demo" && S.step === S_GAP && !anim && !zoomTween;
+
   function advance(){
     if(busy){ finishNow(); return; }
     if(S.mode !== "demo") return;
     if(S.predict && S.step === 0 && S.pred == null) return;
+    if(S.step === S_GAP && !S.rolled){ autoRoll(); return; }
     if(zoomLevel(S.step) === ZOOMS){ zoomOut(); return; }
     const to = S.step + 1;
     if(to > S_NAME) return;
@@ -1225,8 +1533,11 @@
       const j = to - 1;
       runBeats([{kind:"lift", j:j, ms:420},{kind:"roll", j:j, ms:900}], () => { S.step = to; syncText(); });
     } else if(to === S_GAP){
-      runBeats([{kind:"rollout", ms:2600}], () => { S.step = to; syncText(); });
+      // the circle lifts off and stands on 0; the rolling is theirs
+      S.roll = 0; S.rolled = false;
+      runBeats([{kind:"drop", ms:1300}], () => { S.step = to; syncText(); });
     } else {
+      S.roll = 1;
       const from = zoomLevel(S.step);
       S.step = to; syncText();
       runZoom(from, zoomLevel(to), 720, null);
@@ -1239,24 +1550,29 @@
     runZoom(from, 0, 2000, null);
   }
   function goTo(i){
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; busy = false; chain = null;
+    storyShown = Math.min(storyShown, CHAPTERS.filter(c => c.from <= clamp(i, 0, S_NAME)).length);
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; chain = null; drag = null;
     S.step = clamp(i, 0, S_NAME);
+    // coming back to the roll from further on, it is already rolled; going back past it, it is not
+    if(S.step >= S_GAP){ S.roll = 1; S.rolled = true; } else { S.roll = 0; S.rolled = false; }
     sync();
   }
-  function restart(){ goTo(0); }
+  function restart(){ if(S.mode === "test") exitTest(); goTo(0); }
 
+  function setSize(d){
+    S.dcm = d;
+    sync();
+  }
   function newCircle(){
     const sizes = [5, 8, 12, 20];
-    S.dcm = sizes[(sizes.indexOf(S.dcm) + 1) % sizes.length];
-    document.querySelectorAll("#sizeMenu .subOpt").forEach(b => b.classList.toggle("on", +b.dataset.d === S.dcm));
-    $("sizeVal").textContent = S.dcm + " cm";
-    sync();
+    setSize(sizes[(sizes.indexOf(S.dcm) + 1) % sizes.length]);
   }
 
   /* ---------- test mode ---------- */
   function enterTest(){
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; busy = false;
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; drag = null;
     S.mode = "test"; S.lens = 1;
+    if(S.step === S_GAP && S.roll < 1){ S.roll = 1; S.rolled = true; }
     sync();
     setTimeout(() => { const b = $("testBox"); if(b) b.focus(); }, 30);
   }
@@ -1265,14 +1581,15 @@
     S.mode = "demo"; S.lens = 1;
     sync();
   }
+  function setMode(m){ if(m === S.mode) return; m === "test" ? enterTest() : exitTest(); }
   function wrapNumber(){
     const raw = $("testBox").value.trim().replace(/[\s,]/g, "");
-    const bad = msg => { $("testBox").classList.add("bad"); $("verdict").hidden = false;
-      $("verdict").innerHTML = `<span class="short">${msg}</span>`; };
+    const bad = msg => { $("testBox").classList.add("bad");
+      $("hint").innerHTML = `<span class="verdict"><span class="short">${msg}</span></span>`; };
     if(!/^\d*\.?\d+$/.test(raw)){ bad("Type a number, like 3 or 3.14."); return; }
     const n = Number(raw);
     if(!(n > 0)){ bad("Try a number bigger than zero."); return; }
-    if(n > 20){ bad("That is more than three times around &mdash; try something under 20."); return; }
+    if(n > 20){ bad("That is more than six times around &mdash; try something under 20."); return; }
     $("testBox").classList.remove("bad");
     S.n = n; S.lens = 1; lensTween = null;
     if(S.tries.indexOf(n) < 0) S.tries.push(n);
@@ -1302,12 +1619,109 @@
   }
 
   /* ============================================================
+     ROLLING BY HAND
+     The drag is relative: wherever the board is grabbed, moving the
+     pointer right by one circumference's worth of board rolls one
+     full turn. So a grab never makes the wheel jump, and a big
+     interactive whiteboard can be dragged from anywhere near it.
+     ============================================================ */
+  const board = $("board");
+  function toBoard(e){
+    const m = board.getScreenCTM();
+    if(!m) return { x:0, y:0 };
+    const pt = board.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(m.inverse());
+  }
+  board.addEventListener("pointerdown", e => {
+    if(!canRollNow()) return;
+    if(e.button !== undefined && e.button !== 0) return;
+    stopRollTween();
+    const p = toBoard(e);
+    drag = { x0:p.x, q0:S.roll, id:e.pointerId };
+    try { board.setPointerCapture(e.pointerId); } catch(err){}
+    board.classList.add("grabbing");
+    e.preventDefault();
+    syncNav(); render();
+  });
+  board.addEventListener("pointermove", e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const p = toBoard(e);
+    setRoll(drag.q0 + (p.x - drag.x0) / (PI * LU), true);
+  });
+  function endDrag(e){
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+    board.classList.remove("grabbing");
+    syncText(); render();
+  }
+  board.addEventListener("pointerup", endDrag);
+  board.addEventListener("pointercancel", endDrag);
+  board.addEventListener("lostpointercapture", endDrag);
+
+  $("rollRange").addEventListener("input", e => { stopRollTween(); setRoll(+e.target.value / 1000, true); });
+  $("rollRange").addEventListener("change", () => syncText());
+  $("rollAuto").addEventListener("click", () => { stopRollTween(); if(S.roll >= 1) setRoll(0, true); autoRoll(); });
+  $("rollReset").addEventListener("click", () => { stopRollTween(); setRoll(0); });
+
+  /* ============================================================
+     PANEL AND FULL SCREEN
+     The controls that belong to the moment (predict, the roll
+     slider, the test box) live in ONE block that moves: into the
+     side panel when it is open, onto the board when it is not.
+     Moving the node keeps every listener on it.
+     ============================================================ */
+  const STORE = "mmt.circumference.v2";
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify({ panel:S.panel })); } catch(e){} }
+  /* with no saved choice, a narrow screen (a 1024-wide projector, say) starts with the board to itself */
+  S.panel = window.innerWidth >= 1100 || window.innerWidth < 980;
+  try { const saved = JSON.parse(localStorage.getItem(STORE) || "null"); if(saved && typeof saved.panel === "boolean") S.panel = saved.panel; } catch(e){}
+
+  function placeCtl(){
+    const ctl = $("ctl");
+    const home = panelShown() ? $("ctlSlot") : $("dockCtl");
+    if(ctl.parentNode !== home) home.appendChild(ctl);
+    $("dock").hidden = panelShown();
+  }
+  function applyPanel(){
+    $("app").classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn");
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+    placeCtl(); sync();
+  }
+  function togglePanel(){ S.panel = !S.panel; save(); applyPanel(); }
+  $("panelBtn").addEventListener("click", togglePanel);
+
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; $("app").classList.toggle("fs", on);
+    $("fsBtn").querySelector(".fsIn").toggleAttribute("hidden", on);
+    $("fsBtn").querySelector(".fsOut").toggleAttribute("hidden", !on);
+    $("fsBtn").title = on ? "Leave full screen (F)" : "Full screen (F)";
+    closeMenus(null); placeCtl(); sync();
+  }
+  function toggleFs(){
+    if(!S.fs){
+      setFs(true);
+      const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} }
+    } else {
+      if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} }
+      setFs(false);
+    }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  $("fsBtn").addEventListener("click", toggleFs);
+
+  /* ============================================================
      WIRING
      ============================================================ */
   function closeMenus(except){
     ["settingsMenu","toolsMenu"].forEach(id => { if(id !== except) $(id).classList.remove("open"); });
     ["settingsBtn","toolsBtn"].forEach(id => $(id).setAttribute("aria-expanded","false"));
-    $("sizeWrap").classList.remove("open");
     if(except){
       const b = except === "settingsMenu" ? "settingsBtn" : "toolsBtn";
       $(b).setAttribute("aria-expanded", $(except).classList.contains("open") ? "true" : "false");
@@ -1327,34 +1741,18 @@
   document.addEventListener("click", e => { if(!e.target.closest(".menuWrap")) closeMenus(null); });
   $("settingsMenu").addEventListener("click", e => e.stopPropagation());
 
-  $("sizeRow").addEventListener("click", e => {
-    e.stopPropagation();
-    const open = $("sizeWrap").classList.toggle("open");
-    $("sizeRow").setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  document.querySelectorAll("#sizeMenu .subOpt").forEach(b => {
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      S.dcm = +b.dataset.d;
-      document.querySelectorAll("#sizeMenu .subOpt").forEach(o => o.classList.toggle("on", o === b));
-      $("sizeVal").textContent = S.dcm + " cm";
-      $("sizeWrap").classList.remove("open");
-      sync();
-    });
-  });
+  document.querySelectorAll(".sizeChip").forEach(b => b.addEventListener("click", () => setSize(+b.dataset.d)));
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
   $("predToggle").addEventListener("change", e => { S.predict = e.target.checked; S.pred = null; sync(); });
   $("measToggle").addEventListener("change", e => { S.meas  = e.target.checked; sync(); });
   $("countToggle").addEventListener("change", e => { S.count = e.target.checked; sync(); });
   $("lineToggle").addEventListener("change", e => { S.showLine = e.target.checked; sync(); });
 
-  $("nextBtn").addEventListener("click", advance);
-  $("zoomOutBtn").addEventListener("click", zoomOut);
-  $("backBtn").addEventListener("click", () => goTo(S.step - 1));
-  $("restartBtn").addEventListener("click", restart);
+  [$("nextBtn"), $("miniNext")].forEach(b => b.addEventListener("click", advance));
+  [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => goTo(S.step - 1)));
+  [$("againBtn"), $("againIcon")].forEach(b => b.addEventListener("click", restart));
   $("genBtn").addEventListener("click", newCircle);
-  $("testBtn").addEventListener("click", () => S.mode === "test" ? exitTest() : enterTest());
-  $("exitTestBtn").addEventListener("click", exitTest);
   $("wrapBtn").addEventListener("click", wrapNumber);
   $("lensBtn").addEventListener("click", lensToggle);
   $("lensMoreBtn").addEventListener("click", lensMore);
@@ -1371,41 +1769,42 @@
   $("predBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); lockPred(); } });
 
   document.addEventListener("keydown", e => {
+    if(e.key === "Escape"){ closeMenus(null); if(S.fs && !fsActive()) setFs(false); return; }
     if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.target && e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
     if(e.key === " " || e.key === "ArrowRight"){ e.preventDefault(); if(S.mode === "demo") advance(); }
     else if(e.key === "ArrowLeft"){ e.preventDefault(); if(S.mode === "demo") goTo(S.step - 1); }
     else if(e.key === "r" || e.key === "R"){ e.preventDefault(); newCircle(); }
     else if(e.key === "t" || e.key === "T"){ e.preventDefault(); S.mode === "test" ? exitTest() : enterTest(); }
+    else if(e.key === "f" || e.key === "F"){ e.preventDefault(); toggleFs(); }
+    else if(e.key === "p" || e.key === "P"){ e.preventDefault(); if(!S.fs) togglePanel(); }
   });
 
-  let rz = 0;
-  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { fitBoard(); render(); }, 120); });
-
   function fullReset(){
-    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; busy = false; chain = null;
+    cancelAnimationFrame(raf); anim = null; zoomTween = null; lensTween = null; rollTween = null; busy = false; chain = null; drag = null;
     S.step = 0; S.dcm = 8; S.predict = false; S.meas = false; S.count = true; S.showLine = true;
-    S.pred = null; S.mode = "demo"; S.n = null; S.lens = 1; S.tries = [];
+    S.pred = null; S.mode = "demo"; S.n = null; S.lens = 1; S.tries = []; S.roll = 0; S.rolled = false;
     $("predToggle").checked = false; $("measToggle").checked = false;
     $("countToggle").checked = true; $("lineToggle").checked = true;
     $("predBox").value = ""; $("testBox").value = "";
     $("predBox").classList.remove("bad"); $("testBox").classList.remove("bad");
-    document.querySelectorAll("#sizeMenu .subOpt").forEach(o => o.classList.toggle("on", +o.dataset.d === 8));
-    $("sizeVal").textContent = "8 cm";
     sync();
   }
   $("resetBtn").addEventListener("click", fullReset);
 
   /* ---- boot ---- */
-  sync();
-  window.addEventListener("load", () => { fitBoard(); render(); });
+  applyPanel();
 
   /* exposed for the headless harness only */
   window.__CIRC = {
-    S:S, PI:PI, R:R, CX:CX, CY:CY, LU:LU, LX:LX, LW:LW, LY:LY, DOM0:DOM0,
+    S:S, PI:PI, R:R, CX:CX, CY:CY, LU:LU, LX:LX, LW:LW, LY:LY, DOM0:DOM0, DIR:DIR,
     S_GAP:S_GAP, S_ZOOM0:S_ZOOM0, S_NAME:S_NAME, ZOOMS:ZOOMS,
     win:win, bracket:bracket, xOf:xOf, zoomLevel:zoomLevel, coveredAt:coveredAt,
-    rollPts:rollPts, fmtAmt:fmtAmt,
+    rollPts:rollPts, fmtAmt:fmtAmt, wheelPose:wheelPose,
     goTo:goTo, advance:advance, enterTest:enterTest, exitTest:exitTest,
+    setRoll:setRoll, autoRoll:autoRoll, toggleFs:toggleFs,
+    setPanel:function(on){ S.panel = !!on; applyPanel(); },
     setInstant:function(v){ instant = !!v || reduceMotion; },
     setNumber:function(n){ $("testBox").value = String(n); wrapNumber(); },
     lensToggle:lensToggle, lensMore:lensMore, lensTarget:lensTarget, canZoom:canZoom,
