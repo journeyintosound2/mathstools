@@ -131,6 +131,21 @@
 > * **Test UI:** big guess box (× d), live decimal-place count, "Your squeeze" card (best too-few < C ÷ d < best too-many,
 >   "Pinned down: 3.14159…" = digits the class has PROVED from its own guesses via `pinned()`, tries as chips that re-wrap).
 >   No example anywhere says 3.14 (the error line now says "like 3 or 3.5").
+> * **2026-11-30 feedback round.** (1) **The board never changes height** within a mode: `.hint` is a FIXED strip (3.3em; 4.6em
+>   with the panel away) whose content sits in one `.hIn` wrapper (`setHint()`), `.dock` is a fixed 66px, and the statement's
+>   maths can't grow its line. Before: 582 → 496 → 467 → 582 px through drop, roll and first zoom (the "snap" and the "cut").
+>   Also fixed: `.dock .testCtl{display:grid !important}` beat `[hidden]`, so Test-a-number's box showed in the demonstration.
+>   (2) **Pops:** passing each whole diameter while rolling flashes that stretch, bursts a ring and pops "1 diameter" /
+>   "2 diameters" / "3 diameters" (`pops`, `popsSvg`, own rAF `popTick`). (3) The rolled-out sentence is gone (maths only).
+>   (4) **Zooms slower and seamless:** first zoom 3.2 s, others 2 s, all the way out 4.5 s; badges, start label, chips and the
+>   end label fade in as the wheel fades (`lift = 1 − wheel.vis`); the "zoomed in ×10" chip no longer blinks off mid-zoom.
+>   (5) **Test a number:** the zoom is the big Next button (orange, "🔍 Zoom to the join ▸" → "Closer still ×10 ▸", ◀ "Zoom
+>   out"; →/Space/← work), shown only after the wrap finishes. The squeeze card and the on-board "magnified" lines are gone.
+>   (6) **"Interesting facts!"** button (key I) beside New circle: `demoFacts()` / `testFacts()` build the facts for what is
+>   on screen (zoom factor, screens wide, mark spacing or miss as a real size with hair/blood cell/virus/atom comparisons,
+>   giant-circle story, digits proved, Archimedes, NASA 15 dp, ~40 dp for the universe, Jones 1706/Euler 1737, Zu Chongzhi
+>   355/113, Lambert 1761, Pi Day). List popover → big card over the board (◀ ▶, Esc). π history only from the naming step.
+>   Sources are listed in the code comment. A count badge waves when new facts arrive.
 >
 > **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
 > The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block

@@ -163,6 +163,8 @@
       font-weight:900; color:var(--blue-dark);
       font-size:clamp(1.05rem,2vw,1.5rem); letter-spacing:-.01em;
     }
+    .questChip{ line-height:1.3; }
+    .questChip .mth, .questChip .pi{ line-height:1; }   /* the maths font must not make the line taller (the board would shrink at the last step) */
     .questChip .mth{ font-family:var(--mathFont); font-weight:800; }
     .questChip .pi{ font-family:var(--mathFont); font-style:italic; color:var(--purple); }
     .app.fs .questChip{ font-size:clamp(1.3rem,2.4vw,2rem); }
@@ -175,7 +177,12 @@
     #board.canRoll{ cursor:grab; touch-action:none; }
     #board.canRoll.grabbing{ cursor:grabbing; }
 
-    .hint{ flex:0 0 auto; min-height:1.6em; text-align:center; font-size:1rem; font-weight:750; color:var(--muted); padding:4px 8px 0; line-height:1.4; }
+    /* FIXED height (teacher feedback 2026-11-30): when this line wrapped to a second
+       line, or the strip below it changed, the board shrank and the whole picture
+       rescaled with a visible snap. Content sits centred in the strip. */
+    .hint{ flex:0 0 auto; height:3.3em; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1rem; font-weight:750; color:var(--muted); padding:2px 8px 0; line-height:1.35; overflow:hidden; }
+    .hint .hIn{ max-width:100%; }
+    .app.noPanel .hint, .app.fs .hint{ height:4.6em; }
     .hint b{ color:var(--line); }
     .hint .pr{ color:var(--line); font-weight:800; }
     .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.3em; color:var(--purple); white-space:nowrap; }
@@ -185,16 +192,16 @@
     .app.fs .hint{ font-size:1.2rem; }
 
     /* the dock: the panel's live controls, on the board when the panel is away */
-    .dock{ display:flex; align-items:center; justify-content:center; gap:12px; padding-top:8px; flex-wrap:wrap; }
+    .dock{ display:flex; align-items:center; justify-content:center; gap:12px; padding-top:6px; flex-wrap:nowrap; height:66px; }
     .dock .dockCtl{ flex:1 1 auto; min-width:0; display:flex; justify-content:center; }
     .dock .ctl{ border:none; padding:0; margin:0; width:100%; max-width:760px; }
-    .dock .ctl .rollRow{ flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; }
+    .dock .ctl .rollRow{ flex-direction:row; flex-wrap:nowrap; justify-content:center; align-items:center; }
     .dock .ctl .rollTop{ flex:1 1 320px; }
-    .dock .testCtl{ display:grid !important; grid-template-columns:minmax(260px,360px) minmax(0,1fr); grid-template-areas:"lab sqz" "row sqz" "meta sqz" "lens sqz"; column-gap:14px; row-gap:6px; align-items:start; }
-    .dock .guessLab{ grid-area:lab; } .dock .guessRow{ grid-area:row; } .dock .guessMeta{ grid-area:meta; } .dock .lensRow{ grid-area:lens; }
-    .dock .sqz{ grid-area:sqz; padding:7px 10px; gap:6px; }
-    .dock .sqzHist{ display:none; }
-    @media (max-width:760px){ .dock .testCtl{ grid-template-columns:1fr; grid-template-areas:"lab" "row" "meta" "lens" "sqz"; } }
+    /* in the dock the guess is one row: box, Wrap it, and the decimal-place count beside it */
+    .dock .testCtl{ flex-direction:row; align-items:center; justify-content:center; gap:12px; }
+    .dock .guessLab{ display:none; }
+    .dock .guessRow{ flex:0 1 460px; min-width:240px; }
+    .dock .guessMeta{ margin:0; min-width:7em; }
     .miniSteps{ display:flex; gap:7px; flex:0 0 auto; margin-left:auto; }
     .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
 
@@ -280,26 +287,8 @@
     .wrapBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(249,115,22,.3); }
     .guessMeta{ min-height:1em; margin-top:-3px; font-size:.72rem; font-weight:800; color:var(--line-soft); }
     .guessMeta.warn{ color:var(--pink); }
-    .lensRow{ display:flex; gap:7px; flex-wrap:wrap; }
     .num{ font-family:var(--mathFont); font-weight:700; word-break:break-all; }
 
-    .sqz{ border:1px solid var(--border); border-radius:14px; background:#f8fafc; padding:9px 11px 10px; display:grid; gap:8px; }
-    .sqzHead{ display:flex; justify-content:space-between; align-items:baseline; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--muted); }
-    .sqzCount{ letter-spacing:0; text-transform:none; font-size:.74rem; color:var(--line-soft); }
-    .sqzRow{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; }
-    .sqzEnd{ display:flex; flex-direction:column; align-items:center; gap:1px; border-radius:11px; padding:6px 6px 5px; min-width:0; text-align:center; }
-    .sqzEnd .sqzV{ font-family:var(--mathFont); font-weight:700; font-size:1.12rem; line-height:1.15; word-break:break-all; }
-    .sqzEnd small{ font-size:.64rem; font-weight:850; letter-spacing:.06em; text-transform:uppercase; opacity:.8; }
-    .sqzEnd.lo{ background:var(--pink-soft); color:var(--pink); border:1px solid #f9a8d4; }
-    .sqzEnd.hi{ background:#fff7ed; color:var(--orange-dark); border:1px solid #fdba74; }
-    .sqzEnd.empty{ background:#fff; border-style:dashed; opacity:.75; }
-    .app.testMode .storyScroll{ flex:0 1 auto; }
-    .sqzMid{ font-family:var(--mathFont); font-weight:700; font-size:1rem; color:var(--line); white-space:nowrap; }
-    .sqzPin{ font-size:.84rem; font-weight:800; color:var(--line); line-height:1.35; }
-    .sqzPin b{ color:var(--green-dark); font-size:1.12rem; }
-    .sqzPin small{ display:block; font-size:.72rem; font-weight:750; color:var(--muted); }
-    .sqzPin.dim{ color:var(--muted); font-weight:750; font-size:.8rem; }
-    .sqzHist{ display:flex; gap:5px; flex-wrap:wrap; }
     .hint .verdict .scale{ display:block; margin-top:2px; font-size:.86em; font-weight:800; color:var(--line); }
     .hint .verdict .num{ font-family:var(--mathFont); }
     .zc{ font-family:var(--uiFont); font-size:.78em; font-weight:850; padding:0 .25em; border-radius:6px; background:rgba(15,23,42,.06); }
@@ -331,7 +320,11 @@
     .bracket .lab{ font-family:var(--uiFont); font-weight:800; color:var(--muted); font-size:.9em; }
 
     .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
-    .app.testMode .stepRow{ display:none; }
+    .stepRow.empty{ display:none; }
+    .stepBtn.icon.wide{ width:auto; padding:11px 14px; font-size:.92rem; flex:0 0 auto; }
+    .nextBtn.zoomGo{ background:linear-gradient(135deg,var(--orange),#ea580c); box-shadow:0 10px 24px rgba(249,115,22,.32); }
+    .nextBtn.zoomGo:hover:not(:disabled){ box-shadow:0 14px 30px rgba(249,115,22,.4); }
+    .nextBtn .mag{ font-size:.95em; margin-right:.15em; }
     .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
       font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
     .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
@@ -347,12 +340,59 @@
     .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
       border-radius:6px; padding:0 5px; background:#f8fafc; }
 
+    /* ---------- interesting facts ---------- */
+    .factsWrap{ position:relative; }
+    .factsBtn{ appearance:none; height:42px; display:inline-flex; align-items:center; gap:8px; padding:0 8px 0 13px; border-radius:13px; cursor:pointer;
+      border:1.5px solid #fcd34d; background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#92400e; font-weight:950; font-size:.9rem; transition:.16s ease; white-space:nowrap; }
+    .factsBtn:hover:not(:disabled){ transform:translateY(-1px); border-color:#f59e0b; box-shadow:0 8px 18px rgba(245,158,11,.25); }
+    .factsBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(245,158,11,.3); }
+    .factsBtn:disabled{ opacity:.45; cursor:default; }
+    .factsBtn .fx{ font-size:1.1rem; }
+    .factsBtn .fCount{ min-width:24px; height:24px; padding:0 6px; border-radius:999px; background:#f59e0b; color:#fff; display:inline-grid; place-items:center; font-size:.78rem; }
+    .factsBtn.hasNew .fCount{ background:#ea580c; box-shadow:0 0 0 3px rgba(234,88,12,.2); }
+    .factsBtn.ping{ animation:factPing .9s ease 2; }
+    @keyframes factPing{ 0%,100%{ transform:none; } 20%{ transform:rotate(-4deg) scale(1.06); } 40%{ transform:rotate(4deg) scale(1.06); } 60%{ transform:rotate(-2deg); } }
+    .factsPop{ position:absolute; top:calc(100% + 8px); right:0; width:min(360px,86vw); max-height:min(70vh,520px); overflow:auto; z-index:60; background:#fff;
+      border:1px solid var(--border); border-radius:16px; box-shadow:0 22px 50px rgba(15,23,42,.24); padding:8px; display:grid; gap:4px; }
+    .fpHead{ display:flex; justify-content:space-between; align-items:center; padding:6px 8px 8px; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .fpHead span{ letter-spacing:0; color:#b45309; }
+    .fpItem{ appearance:none; border:1px solid transparent; background:#fff; border-radius:12px; padding:9px 10px; display:flex; align-items:center; gap:11px; text-align:left; cursor:pointer; transition:.14s ease; font:inherit; }
+    .fpItem:hover, .fpItem:focus-visible{ background:#fffbeb; border-color:#fde68a; outline:none; }
+    .fpIcon{ width:38px; height:38px; border-radius:11px; background:#fef3c7; display:grid; place-items:center; font-size:1.2rem; flex:0 0 auto; font-family:var(--mathFont); font-weight:700; color:#92400e; }
+    .fpTxt{ flex:1 1 auto; min-width:0; display:grid; gap:1px; }
+    .fpTxt b{ font-size:.9rem; font-weight:900; color:var(--ink); }
+    .fpTxt small{ font-size:.78rem; font-weight:800; color:#b45309; }
+    .fpGo{ color:#d97706; font-size:1.4rem; font-weight:900; }
+
+    .factCard{ position:absolute; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:rgba(248,250,252,.72); backdrop-filter:blur(6px);
+      opacity:0; transition:opacity .22s ease; }
+    .factCard.on{ opacity:1; }
+    .fcInner{ position:relative; width:min(660px,100%); background:#fff; border-radius:24px; border:1px solid #fde68a; box-shadow:0 30px 70px rgba(15,23,42,.25);
+      padding:26px 30px 22px; transform:translateY(10px) scale(.97); transition:transform .25s cubic-bezier(.2,.9,.3,1.2); }
+    .factCard.on .fcInner{ transform:none; }
+    .fcClose{ position:absolute; top:12px; right:12px; width:38px; height:38px; border-radius:12px; border:1.5px solid var(--border); background:#fff; font-size:1.4rem; font-weight:700; color:var(--line); cursor:pointer; }
+    .fcClose:hover{ border-color:var(--blue); color:var(--blue-dark); }
+    .fcTop{ display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    .fcIcon{ width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,#fef3c7,#fde68a); display:grid; place-items:center; font-size:1.7rem; font-family:var(--mathFont); font-weight:700; color:#92400e; }
+    .fcCount{ font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:#b45309; }
+    .fcTitle{ margin:6px 0 4px; font-size:1.45rem; font-weight:950; letter-spacing:-.01em; color:var(--ink); }
+    .fcBig{ margin:10px 0 12px; font-family:var(--mathFont); font-weight:700; font-size:clamp(2rem,4.4vw,3.2rem); line-height:1.1; color:#c2410c; word-break:break-word; }
+    .fcBig sup, .fcBig sub{ font-size:.55em; }
+    .fcText{ margin:0; font-size:1.12rem; font-weight:650; color:var(--line); line-height:1.5; }
+    .fcText .num{ font-weight:700; }
+    .fcBody.swap{ animation:fadeUp .28s ease; }
+    .fcNav{ display:flex; gap:8px; justify-content:space-between; margin-top:20px; }
+    .fcNav .stepBtn{ width:auto; }
+    .fcNav .nextBtn{ flex:0 1 auto; }
+    .app.fs .fcBig{ font-size:clamp(2.4rem,5vw,4rem); }
+    .app.fs .fcText{ font-size:1.3rem; }
+
     @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
     @media (prefers-reduced-motion:reduce){ .sLine{ animation:none !important; } }
 
     /* ---------- responsive ---------- */
     @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 330px; } .modeBtn small{ display:none; } }
-    @media (max-width:1180px){ .genBtn .gTxt{ display:none; } .genBtn{ width:42px; justify-content:center; padding:0; font-size:1.1rem; } .modeBtn{ padding:6px 12px 6px 6px; } }
+    @media (max-width:1180px){ .factsBtn .fTxt{ display:none; } .genBtn .gTxt{ display:none; } .genBtn{ width:42px; justify-content:center; padding:0; font-size:1.1rem; } .modeBtn{ padding:6px 12px 6px 6px; } }
     @media (max-width:1180px){
       .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
       .mmtBrandText{ display:none; }
@@ -437,6 +477,12 @@
             </button>
           </div>
           <div class="topRight">
+            <div class="factsWrap">
+              <button class="factsBtn" id="factsBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Interesting facts about what is on the board (I)">
+                <span class="fx" aria-hidden="true">&#10024;</span><span class="fTxt">Interesting facts!</span><span class="fCount" id="factsCount">0</span>
+              </button>
+              <div class="factsPop" id="factsPop" hidden></div>
+            </div>
             <button class="genBtn" id="genBtn" type="button" title="A different size of circle (R)"><span aria-hidden="true">&#9860;</span><span class="gTxt">New circle</span></button>
             <div class="iconGroup">
               <button class="iconBtn" id="againIcon" type="button" title="Start again" aria-label="Start again">
@@ -463,6 +509,22 @@
                aria-label="A circle with its diameter, and the circumference unrolled onto a number line measured in diameters"></svg>
         </div>
         <div class="hint" id="hint" aria-live="polite"></div>
+
+        <div class="factCard" id="factCard" hidden role="dialog" aria-modal="true" aria-labelledby="fcTitle">
+          <div class="fcInner">
+            <button class="fcClose" id="fcClose" type="button" aria-label="Close">&#215;</button>
+            <div class="fcBody" id="fcBody">
+              <div class="fcTop"><span class="fcIcon" id="fcIcon" aria-hidden="true"></span><span class="fcCount" id="fcCount"></span></div>
+              <h2 class="fcTitle" id="fcTitle"></h2>
+              <div class="fcBig" id="fcBig"></div>
+              <p class="fcText" id="fcText"></p>
+            </div>
+            <div class="fcNav">
+              <button class="stepBtn" id="fcPrev" type="button">&#9664; Previous</button>
+              <button class="nextBtn" id="fcNext" type="button">Next fact &#9656;</button>
+            </div>
+          </div>
+        </div>
 
         <div class="dock" id="dock" hidden>
           <div class="dockCtl" id="dockCtl"></div>
@@ -523,21 +585,16 @@
                   <button class="wrapBtn" id="wrapBtn" type="button">Wrap it</button>
                 </div>
                 <div class="guessMeta" id="guessMeta" aria-live="polite"></div>
-                <div class="lensRow" id="lensRow" hidden>
-                  <button class="smallBtn lens" id="lensBtn" type="button">Zoom to the join</button>
-                  <button class="smallBtn" id="lensMoreBtn" type="button" hidden>Closer still &#215;10</button>
-                </div>
-                <div class="sqz" id="tries" hidden></div>
               </div>
             </div>
           </div>
 
-          <div class="stepRow">
+          <div class="stepRow" id="stepRow">
             <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
             <button class="stepBtn icon" id="againBtn" type="button" title="Start again" aria-label="Start again">&#8634;</button>
             <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr; or Space)">Next &#9656;</button>
           </div>
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>Space</kbd> next &middot; <kbd>&larr;</kbd> back &middot; <kbd>T</kbd> test a number &middot; <kbd>R</kbd> new circle &middot; <kbd>P</kbd> panel &middot; <kbd>F</kbd> full screen</div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>Space</kbd> next &middot; <kbd>&larr;</kbd> back &middot; <kbd>T</kbd> test a number &middot; <kbd>R</kbd> new circle &middot; <kbd>P</kbd> panel &middot; <kbd>F</kbd> full screen &middot; <kbd>I</kbd> facts</div>
         </section>
       </aside>
     </main>
@@ -915,9 +972,48 @@
      whichever way it moves. */
   let rollTween = null, drag = null;
   const rollNow = () => S.roll;
+  /* As the rolling wheel lays down each whole diameter, that stretch of the band
+     flashes and a label pops up out of it and floats away (teacher request
+     2026-11-30). Forward only; rolling back and forward again pops it again. */
+  const pops = [];
+  let popRaf = 0;
+  const POP_MS = 1500;
+  function popTick(){
+    const now = performance.now();
+    for(let i = pops.length - 1; i >= 0; i--) if(now - pops[i].t > POP_MS) pops.splice(i, 1);
+    render();
+    popRaf = pops.length ? requestAnimationFrame(popTick) : 0;
+  }
+  function popsSvg(w){
+    if(!pops.length || S.mode !== "demo" || S.step !== S_GAP) return "";
+    const now = performance.now();
+    let g = "";
+    pops.forEach(p => {
+      const a = clamp((now - p.t) / POP_MS, 0, 1);
+      const col = COL[p.k - 1];
+      const cx = xOf(p.k - .5, w), tx = xOf(p.k, w);
+      // the stretch just laid down flashes
+      g += `<rect x="${xOf(p.k - 1, w).toFixed(1)}" y="${LY-15}" width="${(tx - xOf(p.k - 1, w)).toFixed(1)}" height="30" rx="3" fill="#fff" opacity="${(.55*(1-a)*(1-a)).toFixed(3)}"/>`;
+      // a ring bursts from the mark it reached
+      g += `<circle cx="${tx.toFixed(1)}" cy="${LY}" r="${(10 + 46*a).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(5*(1-a)+1).toFixed(2)}" opacity="${(.85*(1-a)).toFixed(3)}"/>`;
+      // the label pops (overshoots, settles), rises and fades
+      const sc = a < .16 ? (a/.16)*1.18 : a < .28 ? 1.18 - .18*(a-.16)/.12 : 1;
+      const op = a < .72 ? 1 : (1 - a)/.28;
+      const y = LY - 8 - 30*(1 - Math.pow(1 - a, 3));
+      const word = p.k === 1 ? "1 diameter" : `${p.k} diameters`;
+      g += `<g transform="translate(${cx.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(3)})" opacity="${op.toFixed(3)}">`;
+      g += `<rect x="-70" y="-20" width="140" height="40" rx="20" fill="${col}" stroke="#fff" stroke-width="3"/>`;
+      g += `<text x="0" y="7" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${word}</text></g>`;
+    });
+    return g;
+  }
   function setRoll(q, quiet){
     q = clamp(q, 0, 1);
     if(q > .9985) q = 1;                         // a full turn is a full turn
+    const before = S.roll * PI, after = q * PI;
+    if(!instant) for(let k = 1; k <= 3; k++){
+      if(before < k - 1e-9 && after >= k - 1e-9){ pops.push({ k:k, t:performance.now() }); if(!popRaf) popRaf = requestAnimationFrame(popTick); }
+    }
     S.roll = q;
     const first = q === 1 && !S.rolled;
     if(first) S.rolled = true;
@@ -991,7 +1087,7 @@
     }
     // the first zoom carries the wheel with the end of the circumference while it fades
     if(zoomTween && zoomTween.from.k === 0 && zoomTween.to.k > 0 && S.step === S_ZOOM0){
-      const vis = Math.max(0, 1 - zoomTween.e * 2.4);
+      const vis = Math.max(0, 1 - zoomTween.e * 2.2);
       if(vis <= 0) return null;
       return { x:xOf(PI, winNow()), y:LY - R, a:180, q:1, drop:1, vis:vis };
     }
@@ -1007,6 +1103,7 @@
     const animWrap = anim && (anim.kind === "lift" || anim.kind === "roll") ? anim : null;
     const wheel = wheelPose();
     const settled = animWrap ? animWrap.j : wraps;
+    const lift = wheel ? 1 - wheel.vis : 1;          // 0 while the wheel is out, 1 without it
 
     const dim = wheel ? 1 - .88*wheel.drop*wheel.vis : 1;
     g += `<g opacity="${dim.toFixed(3)}">`;
@@ -1026,11 +1123,11 @@
     // the diameters already wound on
     for(let j = 0; j < settled; j++){
       g += `<path d="${arcPath(j*RAD_PER_D, (j+1)*RAD_PER_D)}" fill="none" stroke="${COL[j]}" stroke-width="13" stroke-linecap="butt"/>`;
-      if(!wheel){
+      if(lift > 0){
         const tm = (j + .5) * RAD_PER_D;
         const lx = CX + DIR*(R+30)*Math.sin(tm), ly = CY - (R+30)*Math.cos(tm);
-        g += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="14" fill="#fff" stroke="${COL[j]}" stroke-width="2.5"/>`;
-        g += `<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="${COL[j]}">${j+1}</text>`;
+        g += `<g opacity="${lift.toFixed(3)}"><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="14" fill="#fff" stroke="${COL[j]}" stroke-width="2.5"/>`;
+        g += `<text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="${COL[j]}">${j+1}</text></g>`;
       }
     }
 
@@ -1059,8 +1156,8 @@
 
     // the start mark — every wrap begins here
     g += `<line x1="${CX}" y1="${CY-R-16}" x2="${CX}" y2="${CY-R+16}" stroke="#0f172a" stroke-width="3"/>`;
-    if(!wheel)
-      g += `<text x="${CX}" y="${CY-R-24}" text-anchor="middle" font-size="15" font-weight="800" fill="#475569">start</text>`;
+    if(lift > 0)
+      g += `<text x="${CX}" y="${CY-R-24}" text-anchor="middle" font-size="15" font-weight="800" fill="#475569" opacity="${lift.toFixed(3)}">start</text>`;
     g += `</g>`;
 
     /* THE WHOLE CIRCLE ROLLED ALONG THE LINE.
@@ -1098,16 +1195,16 @@
     }
 
     // the running count
-    if(S.count && (settled > 0 || animWrap) && !wheel){
+    if(S.count && (settled > 0 || animWrap) && lift > 0){
       const shown = animWrap && animWrap.kind === "roll" ? animWrap.j + 1 : settled;
       const word = shown === 1 ? "diameter" : "diameters";
-      g += `<g transform="translate(40,26)">`;
+      g += `<g transform="translate(40,26)" opacity="${lift.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="196" height="44" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>`;
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#1d4ed8">${shown} ${word} so far</text>`;
       g += `</g>`;
     }
-    if(S.meas && S.step >= S_GAP && !wheel){
-      g += `<g transform="translate(${VBW-236},26)">`;
+    if(S.meas && S.step >= S_GAP && lift > 0){
+      g += `<g transform="translate(${VBW-236},26)" opacity="${lift.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="196" height="44" rx="14" fill="#faf5ff" stroke="#e9d5ff"/>`;
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#6d28d9">C = ${(PI*S.dcm).toFixed(2)} cm</text>`;
       g += `</g>`;
@@ -1253,21 +1350,30 @@
       const xe = xOf(cov, w);
       if(xe >= LX-2 && xe <= LX+LW+2){
         g += `<line x1="${xe.toFixed(1)}" y1="${LY-46}" x2="${xe.toFixed(1)}" y2="${LY+20}" stroke="#0f172a" stroke-width="3"/>`;
-        if(S.step >= S_GAP && !wheel){
+        const lift = wheel ? 1 - wheel.vis : 1;
+        if(S.step >= S_GAP && lift > 0){
           const anchor = xe > LX + LW - 200 ? "end" : xe < 200 ? "start" : "middle";
           const dx = anchor === "end" ? -10 : anchor === "start" ? 10 : 0;
-          g += `<text x="${(xe+dx).toFixed(1)}" y="${LY-52}" text-anchor="${anchor}" font-size="17" font-weight="900" fill="#0f172a">end of the circumference</text>`;
+          g += `<text x="${(xe+dx).toFixed(1)}" y="${LY-52}" text-anchor="${anchor}" font-size="17" font-weight="900" fill="#0f172a" opacity="${lift.toFixed(3)}">end of the circumference</text>`;
         }
       }
     }
 
-    // how far in we are
-    if(w.k > 0 && !zoomTween){
-      g += `<g transform="translate(40,80)">`;
+    // how far in we are — kept on screen through a zoom (it used to blink off and
+    // back on every time); it fades in on the first zoom and out on the last
+    let chipK = w.k, chipOp = 1;
+    if(zoomTween){
+      const e = zoomTween.e, fk = zoomTween.from.k, tk = zoomTween.to.k;
+      chipK = tk > 0 ? tk : fk;
+      chipOp = fk === 0 ? e : tk === 0 ? 1 - e : 1;
+    }
+    if(chipK > 0 && chipOp > .01){
+      g += `<g transform="translate(40,80)" opacity="${chipOp.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="214" height="38" rx="12" fill="#faf5ff" stroke="#e9d5ff"/>`;
-      g += `<text x="107" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#6d28d9">zoomed in &#215;${bigNum(w.k)}</text>`;
+      g += `<text x="107" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#6d28d9">zoomed in &#215;${bigNum(chipK)}</text>`;
       g += `</g>`;
     }
+    g += popsSvg(w);
     return g;
   }
 
@@ -1449,13 +1555,8 @@
       g += `<line x1="${ix+10}" y1="${iy-ir-4}" x2="${ix+96}" y2="${iy-ir-26}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>`;
       g += `<text x="${ix+102}" y="${iy-ir-22}" font-size="15" font-weight="800" fill="#64748b">this is the bit we are looking at</text>`;
     }
-    if(zoomed){
-      const screens = LU * m / VBW;
-      g += `<text x="40" y="${VBH-18}" font-size="17" font-weight="900" fill="#92400e">magnified &#215;${magText(m)}</text>`;
-      // "0.43 screens wide" is not a fact worth saying; it only lands once the
-      // number is absurd
-      if(screens >= 3) g += `<text x="${VBW-40}" y="${VBH-18}" text-anchor="end" font-size="17" font-weight="800" fill="#92400e">the whole diameter would now be ${screens < 1e7 ? Math.round(screens).toLocaleString("en-AU") : magText(screens)} screens wide</text>`;
-    }
+    // how far we have zoomed, and what that means, live in "Interesting facts!" now:
+    // on the board they were competing with the gap itself (teacher feedback 2026-11-30)
     return g;
   }
 
@@ -1499,10 +1600,7 @@
         p:"The circle stands on the line with its start mark on 0. Roll it one full turn, at your own pace, and see where the start mark comes back down.",
         m:`<span class="liveTouch"></span>`, live:true
       };
-      return {
-        p:"One full turn lands past 3. Each diameter on the rim fell on its own stick, and the pink gap ran on past the end of them.",
-        m:"the circumference is between 3.1 and 3.2 diameters"
-      };
+      return { p:"", m:"the circumference is between 3.1 and 3.2 diameters" };
     }
     if(k > 0){
       const br = bracket(k);
@@ -1539,40 +1637,16 @@
       const laps = S.n > PI*1.2 ? ` That is ${trim((S.n/PI).toFixed(2))} times around.` : "";
       v = `<span class="over">${showNum(S.nStr)} diameters is <u>too many</u> &mdash; it runs past the start by ${amt} of a diameter.${laps}</span>`;
     }
-    // past what anyone can picture, say how small it is in things they can
-    if(S.lens > 1.02 && Math.abs(D) < 1e-4) v += `<span class="scale">${scaleStory(Math.abs(D))}</span>`;
     return v;
   }
 
-  /* THE SQUEEZE. Every number tried is either too few or too many, so the
-     best of each is a bracket the answer is trapped in — the same hunt as
-     the zoom ladder, done by the class. The digits both ends agree on are
-     digits the class has PROVED, so they are shown as won, not given. */
+  /* the class's best guess each side: too few and too many. The digits both
+     agree on are digits the class has PROVED (shown as a fact, not a card). */
   const bigger = (x, y) => bigOf(x) > bigOf(y);
-  function squeezeHtml(){
-    if(!S.tries.length) return "";
+  function bracketOf(){
     const sh = S.tries.filter(t => cmpPi(t) < 0), ov = S.tries.filter(t => cmpPi(t) > 0);
-    const lo = sh.reduce((m, t) => !m || bigger(t, m) ? t : m, null);
-    const hi = ov.reduce((m, t) => !m || bigger(m, t) ? t : m, null);
-    const end = (v, cls, word) => `<span class="sqzEnd ${cls}${v ? "" : " empty"}"><span class="sqzV">${v ? showNum(v) : "?"}</span><small>${word}</small></span>`;
-    let g = `<div class="sqzHead"><span>Your squeeze</span><span class="sqzCount">${S.tries.length} ${S.tries.length === 1 ? "try" : "tries"}</span></div>`;
-    g += `<div class="sqzRow">${end(lo, "lo", "too few")}<span class="sqzMid">&lt;&nbsp;<i>C</i>&nbsp;&#247;&nbsp;<i>d</i>&nbsp;&lt;</span>${end(hi, "hi", "too many")}</div>`;
-    const pin = pinned(lo, hi);
-    if(pin && pin.indexOf(".") > 0){
-      const k = pin.split(".")[1].length;
-      g += `<div class="sqzPin">Pinned down: <b>${showNum(pin)}&hellip;</b> <small>${k} decimal place${k === 1 ? "" : "s"} you have proved</small></div>`;
-    } else if(lo && hi){
-      g += `<div class="sqzPin dim">Both ends start with ${showNum(pin || "3")}. Squeeze them closer to pin down a decimal place.</div>`;
-    } else {
-      g += `<div class="sqzPin dim">Find one number that is too few <b>and</b> one that is too many.</div>`;
-    }
-    const chips = S.tries.slice().reverse().slice(0, 10).map(t => {
-      const over = cmpPi(t) > 0;
-      const short = t.length > 14 ? t.slice(0, 13) + "&hellip;" : t;
-      return `<button type="button" class="tryChip ${over ? "over" : "short"}" data-try="${t}" title="Wrap ${t} again"><span class="ar">${over ? "&#9650;" : "&#9660;"}</span><bdi class="num">${short}</bdi></button>`;
-    }).join("");
-    g += `<div class="sqzHist">${chips}</div>`;
-    return g;
+    return { lo: sh.reduce((m, t) => !m || bigger(t, m) ? t : m, null),
+             hi: ov.reduce((m, t) => !m || bigger(m, t) ? t : m, null) };
   }
 
   /* ---------- the story in the side panel ----------
@@ -1609,6 +1683,181 @@
       return `<div class="sLine${cls}"><div class="lab"><span class="n">${i+1}</span><span>${title}</span></div>`
            + `<div class="m">${m}</div>${tip ? `<div class="tip">${tip}</div>` : ""}</div>`;
     }).join("");
+  }
+
+  /* ============================================================
+     INTERESTING FACTS
+     A button that collects the facts worth saying about what is on the
+     board RIGHT NOW, and opens each one as a big card. They used to be
+     printed round the edges of the board, where they added load and the
+     good ones were missed (teacher feedback 2026-11-30).
+     Every fact here is either worked out from the board, or sourced:
+       NASA JPL, "How many decimals of pi do we really need?" (15 decimal
+       places; 39–40 for the observable universe to a hydrogen atom);
+       MacTutor, "A history of Pi" (William Jones 1706, Euler 1737);
+       Archimedes, Measurement of a Circle (3 10/71 < pi < 3 1/7, 96-gons);
+       Zu Chongzhi (5th century: 3.1415926 < pi < 3.1415927, 355/113);
+       Lambert (1761, pi is irrational).
+     Sizes compared with things are rough on purpose ("about").
+     ============================================================ */
+  const groupDigits = n => Math.round(n).toLocaleString("en-AU");
+  const pow10Text = k => k <= 6 ? groupDigits(Math.pow(10, k)) : "10" + String(k).split("").map(c => SUP[c]).join("");
+  function sizeOf(m){                              // a length in metres → words + something to picture
+    const units = m >= 1000 ? [m/1000, "km"] : m >= 1 ? [m, "m"] : m >= .01 ? [m*100, "cm"] : m >= 1e-4 ? [m*1000, "mm"]
+                : m >= 1e-6 ? [m*1e6, "micrometres"] : m >= .05e-9 ? [m*1e9, "nanometres"] : null;
+    const n2 = v => v >= 100 ? groupDigits(v) : trim(v.toPrecision(2));
+    const txt = units ? `${n2(units[0])} ${units[1]}` : "";
+    let like = "";
+    if(m >= .04e-3 && m <= .15e-3) like = "about the thickness of a human hair";
+    else if(m >= 5e-6 && m <= 10e-6) like = "about the width of a red blood cell";
+    else if(m >= .7e-6 && m <= 3e-6) like = "about the size of a bacterium";
+    else if(m >= 30e-9 && m <= 300e-9) like = "about the size of a virus";
+    else if(m >= .05e-9 && m <= .5e-9) like = "about the width of an atom";
+    else if(m < 1e-3 && m >= .05e-9) like = "too small to see without a microscope";
+    return { txt: units ? txt : "less than the width of an atom", like: like };
+  }
+  function demoFacts(){
+    const F = [], k = zoomLevel(S.step);
+    if(S.step <= 3) F.push({ id:"any", icon:"&#11093;", title:"Any circle at all", teaser:"5 cm or 20 cm, same answer",
+      big:"Same for every circle",
+      text:"Press <b>New circle</b>: the picture stays exactly the same and only the measurement changes. However big or small a circle is, it takes the same number of diameters to go round it." });
+    if(S.step === S_GAP && S.rolled){
+      F.push({ id:"bike", icon:"&#128690;", title:"How a bike computer measures distance", teaser:"1 turn = 1 circumference",
+        big:"1 turn = 1 circumference",
+        text:"A bike computer, like a car's odometer, counts how many times the wheel goes round. Each full turn moves the bike one circumference along the road &mdash; exactly what your circle just did." });
+      F.push({ id:"rolled", icon:"&#128207;", title:"How far did your circle roll?", teaser:`${S.dcm === 8 || S.dcm === 11 || S.dcm === 18 ? "an" : "a"} ${S.dcm} cm circle`,
+        big:`a bit more than ${3*S.dcm} cm`,
+        text:`Your circle is ${S.dcm} cm across. In one full turn it rolled three of its diameters (3 &#215; ${S.dcm} = ${3*S.dcm} cm) and then a little bit more &mdash; the pink stretch.` });
+    }
+    if(k > 0){
+      const screens = LW * Math.pow(10, k) / VBW;
+      const mark = sizeOf(Math.pow(10, -(k+1)) * S.dcm / 100);
+      F.push({ id:"mag", icon:"&#128269;", title:"How far have we zoomed in?", teaser:`&#215;${pow10Text(k)}`,
+        big:`&#215; ${pow10Text(k)}`,
+        text:`The number line is now drawn ${pow10Text(k)} times bigger than at the start. Every zoom makes it ten times bigger again.` });
+      F.push({ id:"screens", icon:"&#128421;&#65039;", title:"How wide is one diameter now?", teaser:`${screens < 1e7 ? groupDigits(screens) : magText(screens)} screens`,
+        big:`${screens < 1e7 ? groupDigits(screens) : magText(screens)} screens`,
+        text:"At this zoom, just ONE diameter of the circle would stretch across this many screens laid side by side." });
+      F.push({ id:"marks", icon:"&#128208;", title:"How far apart are the marks?", teaser:mark.txt,
+        big:mark.txt,
+        text:`On your ${S.dcm} cm circle, the marks on this number line would be ${mark.txt} apart${mark.like ? " &mdash; " + mark.like : ""}. And the end of the circumference still does not land on one.` });
+    }
+    if(S.step >= S_NAME){
+      F.push({ id:"name", icon:"&#960;", title:"Who named it &pi;?", teaser:"1706",
+        big:"1706",
+        text:"The Welsh mathematician <b>William Jones</b> first used the symbol &pi; for this number in 1706. <b>Leonhard Euler</b> took it up in 1737, and after that everyone did." });
+      F.push({ id:"arch", icon:"&#127963;&#65039;", title:"Archimedes' squeeze", teaser:"more than 2,200 years ago",
+        big:"3&#8201;<sup>10</sup>&#8260;<sub>71</sub> &lt; &pi; &lt; 3&#8201;<sup>1</sup>&#8260;<sub>7</sub>",
+        text:"More than 2,200 years ago, <b>Archimedes</b> drew shapes with 96 sides inside and outside a circle and trapped &pi; between these two numbers &mdash; a squeeze, like the zooms on this board." });
+      F.push({ id:"zu", icon:"&#128220;", title:"A fraction that is nearly right", teaser:"355 &#247; 113",
+        big:"<sup>355</sup>&#8260;<sub>113</sub>",
+        text:"In the 400s, the Chinese mathematician <b>Zu Chongzhi</b> showed &pi; is between 3.1415926 and 3.1415927, and gave 355&#8260;113 as a fraction for it. Try 355 &#247; 113 on a calculator." });
+      F.push({ id:"nasa", icon:"&#128640;", title:"How many digits does NASA use?", teaser:"15 decimal places",
+        big:"15 decimal places",
+        text:"For its most accurate calculations &mdash; steering spacecraft between the planets &mdash; NASA's Jet Propulsion Laboratory uses &pi; to 15 decimal places: <span class='num'>3.141592653589793</span>." });
+      F.push({ id:"universe", icon:"&#127756;", title:"Enough for the whole universe", teaser:"about 40 decimal places",
+        big:"about 40 decimal places",
+        text:"With &pi; to about 40 decimal places you could work out the circumference of a circle as wide as the observable universe, and be out by less than the width of one hydrogen atom." });
+      F.push({ id:"irr", icon:"&#9854;&#65039;", title:"It never ends", teaser:"and never repeats",
+        big:"never ends, never repeats",
+        text:"&pi; cannot be written as one whole number divided by another, so its decimals go on forever without ever falling into a repeating pattern. Johann Lambert proved this in 1761." });
+      F.push({ id:"piday", icon:"&#128197;", title:"Pi Day", teaser:"14 March",
+        big:"14 March",
+        text:"Pi Day is celebrated on 14 March, because in the United States that date is written 3/14." });
+    }
+    return F;
+  }
+  function testFacts(){
+    const F = [];
+    if(S.n == null || (anim && anim.kind === "test")) return F;
+    const Dabs = Math.abs(S.D), zoomed = S.lens > 1.02 && lensTween == null;
+    // how many decimals of the typed number agree with the real one
+    const dec = (S.nStr.split(".")[1] || ""), real = PI_DIGITS.split(".")[1];
+    let same = 0;
+    if(S.nStr.split(".")[0] === "3") while(same < dec.length && dec[same] === real[same]) same++;
+    const miss = sizeOf(Dabs * S.dcm / 100);
+    F.push({ id:"miss", icon:"&#128207;", title:"Your miss on a real circle", teaser:miss.txt,
+      big:miss.txt,
+      text:`On a ${S.dcm} cm circle, ${showNum(S.nStr)} diameters ${S.D < 0 ? "falls short of the start" : "runs past the start"} by ${miss.txt}${miss.like ? " &mdash; " + miss.like : ""}.` });
+    if(zoomed){
+      const m = S.lens, screens = LU * m / VBW;
+      F.push({ id:"mag", icon:"&#128269;", title:"How far have we zoomed in?", teaser:`&#215;${magText(m)}`,
+        big:`&#215; ${magText(m)}`,
+        text:"Everything on the board is now drawn this many times bigger than the circle you started with. The rim looks straight because you are seeing such a tiny piece of it." });
+      if(screens >= 3) F.push({ id:"screens", icon:"&#128421;&#65039;", title:"How wide is one diameter now?", teaser:`${screens < 1e7 ? groupDigits(screens) : magText(screens)} screens`,
+        big:`${screens < 1e7 ? groupDigits(screens) : magText(screens)} screens`,
+        text:"At this magnification, just ONE diameter of the circle would stretch across this many screens laid side by side." });
+    }
+    if(Dabs < 1e-4){
+      const st = scaleStory(Dabs), m = st.match(/about ([\d.]+ (?:mm|cm|m|km))/);
+      F.push({ id:"giant", icon:"&#127759;", title:"Picture it on a giant circle", teaser:m ? m[1] : "still not zero",
+        big:m ? m[1] : "still not zero", text:st });
+    }
+    const br = bracketOf(), pin = pinned(br.lo, br.hi);
+    if(pin && pin.indexOf(".") > 0){
+      const k = pin.split(".")[1].length;
+      F.push({ id:"proved", icon:"&#128274;", title:"Digits you have proved", teaser:`${k} decimal place${k === 1 ? "" : "s"}`,
+        big:`${showNum(pin)}&hellip;`,
+        text:`Your best guess that is too few (${showNum(br.lo)}) and your best guess that is too many (${showNum(br.hi)}) both start like this &mdash; so the real number must start like this too.` });
+    }
+    if(Dabs < .01) F.push({ id:"arch", icon:"&#127963;&#65039;", title:"Archimedes was here too", teaser:"more than 2,200 years ago",
+      big:"3&#8201;<sup>10</sup>&#8260;<sub>71</sub> and 3&#8201;<sup>1</sup>&#8260;<sub>7</sub>",
+      text:"More than 2,200 years ago, Archimedes trapped this number between 3&#8201;10&#8260;71 (about 3.1408) and 3&#8201;1&#8260;7 (about 3.1429) by drawing shapes with 96 sides inside and outside a circle." });
+    if(same >= 15) F.push({ id:"nasa", icon:"&#128640;", title:"As good as NASA", teaser:`${same} decimal places right`,
+      big:`${same} decimal places`,
+      text:`Your number matches the real one for ${same} decimal places. NASA's Jet Propulsion Laboratory uses 15 for its most accurate calculations, steering spacecraft between the planets.` });
+    if(same >= 40) F.push({ id:"universe", icon:"&#127756;", title:"Enough for the whole universe", teaser:"40 decimal places",
+      big:"enough for the universe",
+      text:"With about 40 correct decimal places you could work out the circumference of a circle as wide as the observable universe, and be out by less than the width of one hydrogen atom." });
+    return F;
+  }
+  let facts = [], factsSeen = new Set(), factIdx = 0;
+  const factsNow = () => S.mode === "test" ? testFacts() : demoFacts();
+  function syncFacts(){
+    facts = factsNow();
+    const btn = $("factsBtn"); if(!btn) return;
+    $("factsCount").textContent = facts.length;
+    btn.disabled = !facts.length;
+    // something new to look at: the button gives a little wave
+    const fresh = facts.some(f => !factsSeen.has(S.mode + f.id + f.teaser));
+    btn.classList.toggle("hasNew", fresh);
+    if(fresh && !instant){ btn.classList.remove("ping"); void btn.offsetWidth; btn.classList.add("ping"); }
+    if(!$("factsPop").hidden) paintFactsPop();
+  }
+  function paintFactsPop(){
+    $("factsPop").innerHTML = `<div class="fpHead">Interesting facts <span>${facts.length}</span></div>` + facts.map((f, i) =>
+      `<button type="button" class="fpItem" data-i="${i}"><span class="fpIcon" aria-hidden="true">${f.icon}</span><span class="fpTxt"><b>${f.title}</b><small>${f.teaser}</small></span><span class="fpGo" aria-hidden="true">&#8250;</span></button>`).join("");
+  }
+  function openFactsPop(){
+    if(!facts.length) return;
+    paintFactsPop();
+    $("factsPop").hidden = false;
+    $("factsBtn").setAttribute("aria-expanded", "true");
+    facts.forEach(f => factsSeen.add(S.mode + f.id + f.teaser));
+    $("factsBtn").classList.remove("hasNew", "ping");
+  }
+  function closeFactsPop(){ $("factsPop").hidden = true; $("factsBtn").setAttribute("aria-expanded", "false"); }
+  function showFact(i){
+    if(!facts.length) return;
+    factIdx = (i + facts.length) % facts.length;
+    const f = facts[factIdx];
+    $("fcIcon").innerHTML = f.icon;
+    $("fcCount").textContent = `Interesting fact ${factIdx + 1} of ${facts.length}`;
+    $("fcTitle").innerHTML = f.title;
+    $("fcBig").innerHTML = f.big;
+    $("fcText").innerHTML = f.text;
+    $("fcPrev").disabled = $("fcNext").disabled = facts.length < 2;
+    const card = $("factCard");
+    if(card.hidden){ card.hidden = false; requestAnimationFrame(() => card.classList.add("on")); }
+    else { const b = $("fcBody"); b.classList.remove("swap"); void b.offsetWidth; b.classList.add("swap"); }
+    closeFactsPop();
+    setTimeout(() => $("fcNext").focus(), 30);
+  }
+  function closeFacts(){                           // true if something was open
+    let was = false;
+    if(!$("factCard").hidden){ $("factCard").classList.remove("on"); $("factCard").hidden = true; was = true; $("factsBtn").focus(); }
+    if(!$("factsPop").hidden){ closeFactsPop(); was = true; }
+    return was;
   }
 
   /* ============================================================
@@ -1669,34 +1918,27 @@
     $("predRow").hidden = !wantPred;
     $("rollRow").hidden = test || S.step !== S_GAP;
     $("testCtl").hidden = !test;
-    const zoomed = S.lens > 1.02;
-    $("lensBtn").hidden = S.n == null;
-    $("lensBtn").disabled = !zoomed && !canZoom();
-    $("lensBtn").innerHTML = zoomed ? "Zoom back out" : "Zoom to the join";
-    $("lensMoreBtn").hidden = !zoomed;
-    $("lensMoreBtn").disabled = S.lens >= lensMax() / 1.01;
-    $("lensRow").hidden = S.n == null;
-    $("tries").hidden = !S.tries.length;
-    $("tries").innerHTML = test ? squeezeHtml() : "";
     const ctlEmpty = $("predRow").hidden && $("rollRow").hidden && $("testCtl").hidden;
     $("ctl").hidden = ctlEmpty;
 
     // the line under the board: what the class reads from the back
-    const hint = $("hint");
+    let hh = "";
     if(test){
       const v = verdictHtml();
-      hint.innerHTML = v ? `<span class="verdict">${v}</span>` : (panelShown() ? "" : testText().p);
+      hh = v ? `<span class="verdict">${v}</span>` : (panelShown() ? "" : testText().p);
     } else {
       const t = demoText();
       if(S.step === S_GAP && S.roll < 1){
-        hint.innerHTML = `<b>Drag the circle along the line to roll it</b> &mdash; or press <b>Roll it for me</b>. <span class="w"><span class="liveTouch"></span></span>`;
+        hh = `<b>Drag the circle along the line to roll it</b> &mdash; or press <b>Roll it for me</b>. <span class="w"><span class="liveTouch"></span></span>`;
       } else if(panelShown()){
         // the result worth reading from the back of the room; the early steps have the count chip
-        hint.innerHTML = S.step >= 3 ? `<span class="eq">${t.m}</span>` : "";
+        hh = S.step >= 3 ? `<span class="eq">${t.m}</span>` : "";
       } else {
-        hint.innerHTML = `<span class="pr">${t.p}</span> <span class="eq">${t.m}</span>`;
+        hh = (t.p ? `<span class="pr">${t.p}</span> ` : "") + `<span class="eq">${t.m}</span>`;
       }
     }
+    setHint(hh);
+    syncFacts();
 
     // mode tabs, size chips
     document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
@@ -1717,20 +1959,61 @@
     if(zoomLevel(S.step) === ZOOMS) return "Zoom all the way out &#9656;";
     return "Zoom in &#215;10 &#9656;";
   }
+  /* TEST A NUMBER uses the same two buttons as the demonstration: the big one is
+     the zoom, in the place every class already looks for "what next", and it only
+     appears once the string has finished wrapping (teacher feedback 2026-11-30:
+     the zoom button was buried under the input). ◀ zooms back out. */
+  const lensBusy = () => !!(anim && anim.kind === "test") || lensTween != null;
+  function testNav(){
+    const zoomed = S.lens > 1.02;
+    const ready = S.n != null && !lensBusy();
+    let show = ready && (zoomed || canZoom()), label = "", dis = false;
+    if(zoomed){ label = "Closer still &#215;10 &#9656;"; dis = S.lens >= lensMax() / 1.01; }
+    else label = `<span class="mag" aria-hidden="true">&#128269;</span> Zoom to the join &#9656;`;
+    return { show:show, label:label, dis:dis, back:ready && zoomed };
+  }
   function syncNav(){
+    const test = S.mode === "test";
+    if(test){
+      const t = testNav();
+      [$("nextBtn"), $("miniNext")].forEach(b => {
+        b.hidden = !t.show; b.disabled = t.dis; b.classList.remove("fin"); b.classList.add("zoomGo"); b.innerHTML = t.label;
+      });
+      [$("backBtn"), $("miniBack")].forEach(b => {
+        b.hidden = !t.back; b.disabled = false; b.classList.add("wide"); b.innerHTML = "&#9664; Zoom out"; b.title = "Zoom back out (←)";
+      });
+      $("againBtn").hidden = true;
+      $("againIcon").disabled = false;
+      $("miniSteps").hidden = false;
+      $("stepRow").classList.toggle("empty", !t.show && !t.back);
+      return;
+    }
     const blocked = S.predict && S.step === 0 && S.pred == null;
     const done = S.step >= S_NAME;
     [$("nextBtn"), $("miniNext")].forEach(b => {
+      b.hidden = false; b.classList.remove("zoomGo");
       b.disabled = done || blocked;
       b.classList.toggle("fin", done);
       b.innerHTML = nextLabel();
     });
-    [$("backBtn"), $("miniBack")].forEach(b => b.disabled = S.step <= 0);
+    [$("backBtn"), $("miniBack")].forEach(b => { b.hidden = false; b.classList.remove("wide"); b.innerHTML = "&#9664;"; b.title = "Back a step (←)"; b.disabled = S.step <= 0; });
+    $("againBtn").hidden = false;
     $("againBtn").disabled = S.step === 0;
     $("againIcon").disabled = S.mode === "demo" && S.step === 0;
-    $("miniSteps").hidden = S.mode === "test";
+    $("miniSteps").hidden = false;
+    $("stepRow").classList.remove("empty");
   }
+  function testForward(){
+    if(lensBusy()) return;
+    if(S.lens > 1.02) lensMore(); else lensToggle();
+    syncNav();
+  }
+  function testBack(){ if(!lensBusy() && S.lens > 1.02){ lensToggle(); syncNav(); } }
   function sync(){ syncText(); render(); }
+  /* the strip under the board has a FIXED height (see .hint in the CSS): a sentence
+     that wraps to a second line must not shrink the board, or the whole picture
+     rescales with a visible snap. One wrapper so it can be centred in that strip. */
+  function setHint(html){ $("hint").innerHTML = html ? `<div class="hIn">${html}</div>` : ""; }
 
   /* ============================================================
      MOVES
@@ -1756,14 +2039,15 @@
       S.roll = 1;
       const from = zoomLevel(S.step);
       S.step = to; syncText();
-      runZoom(from, zoomLevel(to), 720, null);
+      // the first zoom leaves the rolled-out picture, so it gets longer to breathe
+      runZoom(from, zoomLevel(to), from === 0 ? 3200 : 2000, null);
     }
   }
   function zoomOut(){
     if(S.step >= S_NAME) return;
     const from = zoomLevel(S.step);
     S.step = S_NAME; syncText();
-    runZoom(from, 0, 2000, null);
+    runZoom(from, 0, 4500, null);
   }
   function goTo(i){
     storyShown = Math.min(storyShown, CHAPTERS.filter(c => c.from <= clamp(i, 0, S_NAME)).length);
@@ -1802,7 +2086,7 @@
     const box = $("testBox");
     const raw = fromStr != null ? fromStr : box.value;
     const bad = msg => { box.classList.add("bad");
-      $("hint").innerHTML = `<span class="verdict"><span class="short">${msg}</span></span>`; };
+      setHint(`<span class="verdict"><span class="short">${msg}</span></span>`); };
     const str = normNum(raw);
     if(str == null){ bad("Type a number of diameters, like 3 or 3.5."); return; }
     if(dpOf(str) > MAX_DP){ bad(`That is ${dpOf(str)} decimal places. This tool can check up to ${MAX_DP}.`); return; }
@@ -1825,8 +2109,9 @@
       anim = { kind:"test", p:raw2 };
       render();
       if(raw2 < 1) raf = requestAnimationFrame(frame);
-      else { anim = null; busy = false; chain = null; render(); }
+      else { anim = null; busy = false; chain = null; render(); syncNav(); syncFacts(); }
     })(t0);
+    syncNav(); syncFacts();                        // the zoom button waits until the string has finished wrapping
   }
   /* a live count of decimal places under the box, so a class typing a long
      string of digits can see how far it has gone */
@@ -1840,14 +2125,14 @@
   }
   function lensToggle(){
     if(S.n == null) return;
-    if(S.lens > 1.02){ runLens(S.lens, 1, 1200, syncText); return; }
+    if(S.lens > 1.02){ runLens(S.lens, 1, clamp(1600 + 200*Math.log10(S.lens), 1800, 5000), syncText); return; }
     if(!canZoom()) return;
     const t = lensTarget();
-    runLens(1, t, clamp(1200 + 180*Math.log10(t), 1400, 4200), syncText);
+    runLens(1, t, clamp(2000 + 300*Math.log10(t), 2400, 6500), syncText);
   }
   function lensMore(){
     if(S.lens <= 1.02) return;
-    runLens(S.lens, Math.min(lensMax(), S.lens * 10), 900, syncText);
+    runLens(S.lens, Math.min(lensMax(), S.lens * 10), 1600, syncText);
   }
 
   /* ============================================================
@@ -1981,16 +2266,13 @@
   $("countToggle").addEventListener("change", e => { S.count = e.target.checked; sync(); });
   $("lineToggle").addEventListener("change", e => { S.showLine = e.target.checked; sync(); });
 
-  [$("nextBtn"), $("miniNext")].forEach(b => b.addEventListener("click", advance));
-  [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => goTo(S.step - 1)));
+  [$("nextBtn"), $("miniNext")].forEach(b => b.addEventListener("click", () => S.mode === "test" ? testForward() : advance()));
+  [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => S.mode === "test" ? testBack() : goTo(S.step - 1)));
   [$("againBtn"), $("againIcon")].forEach(b => b.addEventListener("click", restart));
   $("genBtn").addEventListener("click", newCircle);
   $("wrapBtn").addEventListener("click", () => wrapNumber());
-  $("lensBtn").addEventListener("click", lensToggle);
-  $("lensMoreBtn").addEventListener("click", lensMore);
   $("testBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); wrapNumber(); } });
   $("testBox").addEventListener("input", () => { $("testBox").classList.remove("bad"); paintGuessMeta(); });
-  $("tries").addEventListener("click", e => { const c = e.target.closest(".tryChip"); if(c) wrapNumber(c.dataset.try); });
 
   function lockPred(){
     const raw = $("predBox").value.trim().replace(/[\s,]/g,"");
@@ -2003,16 +2285,22 @@
   $("predBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); lockPred(); } });
 
   document.addEventListener("keydown", e => {
-    if(e.key === "Escape"){ closeMenus(null); if(S.fs && !fsActive()) setFs(false); return; }
+    if(e.key === "Escape"){ if(closeFacts()) return; closeMenus(null); if(S.fs && !fsActive()) setFs(false); return; }
     if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(!$("factCard").hidden){
+      if(e.key === "ArrowRight"){ e.preventDefault(); showFact(factIdx + 1); }
+      else if(e.key === "ArrowLeft"){ e.preventDefault(); showFact(factIdx - 1); }
+      return;
+    }
     if(e.target && e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
-    if(e.key === " " || e.key === "ArrowRight"){ e.preventDefault(); if(S.mode === "demo") advance(); }
-    else if(e.key === "ArrowLeft"){ e.preventDefault(); if(S.mode === "demo") goTo(S.step - 1); }
+    if(e.key === " " || e.key === "ArrowRight"){ e.preventDefault(); S.mode === "demo" ? advance() : testForward(); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); S.mode === "demo" ? goTo(S.step - 1) : testBack(); }
     else if(e.key === "r" || e.key === "R"){ e.preventDefault(); newCircle(); }
     else if(e.key === "t" || e.key === "T"){ e.preventDefault(); S.mode === "test" ? exitTest() : enterTest(); }
     else if(e.key === "f" || e.key === "F"){ e.preventDefault(); toggleFs(); }
     else if(e.key === "p" || e.key === "P"){ e.preventDefault(); if(!S.fs) togglePanel(); }
+    else if(e.key === "i" || e.key === "I"){ e.preventDefault(); $("factsPop").hidden ? openFactsPop() : closeFactsPop(); }
   });
 
   function fullReset(){
@@ -2027,6 +2315,15 @@
   }
   $("resetBtn").addEventListener("click", fullReset);
 
+  /* ---- facts: button → list → big card ---- */
+  $("factsBtn").addEventListener("click", e => { e.stopPropagation(); $("factsPop").hidden ? openFactsPop() : closeFactsPop(); });
+  $("factsPop").addEventListener("click", e => { e.stopPropagation(); const it = e.target.closest(".fpItem"); if(it) showFact(+it.dataset.i); });
+  $("fcPrev").addEventListener("click", () => showFact(factIdx - 1));
+  $("fcNext").addEventListener("click", () => showFact(factIdx + 1));
+  $("fcClose").addEventListener("click", closeFacts);
+  $("factCard").addEventListener("click", e => { if(e.target === $("factCard")) closeFacts(); });
+  document.addEventListener("click", e => { if(!$("factsPop").hidden && !e.target.closest(".factsWrap")) closeFactsPop(); });
+
   /* ---- boot ---- */
   applyPanel();
 
@@ -2037,7 +2334,7 @@
     win:win, bracket:bracket, xOf:xOf, zoomLevel:zoomLevel, coveredAt:coveredAt,
     rollPts:rollPts, fmtAmt:fmtAmt, wheelPose:wheelPose, fmtExact:fmtExact, pinned:pinned, normNum:normNum, cmpPi:cmpPi, scaleStory:scaleStory, magText:magText, lensMax:lensMax,
     goTo:goTo, advance:advance, enterTest:enterTest, exitTest:exitTest,
-    setRoll:setRoll, autoRoll:autoRoll, toggleFs:toggleFs,
+    setRoll:setRoll, autoRoll:autoRoll, toggleFs:toggleFs, factsNow:factsNow, showFact:showFact, closeFacts:closeFacts, sizeOf:sizeOf,
     setPanel:function(on){ S.panel = !!on; applyPanel(); },
     setInstant:function(v){ instant = !!v || reduceMotion; },
     setNumber:function(n){ $("testBox").value = String(n); wrapNumber(); },
