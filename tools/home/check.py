@@ -8,7 +8,8 @@ It drives the real page: the list the finder builds from the cards, the home scr
 (what should come first for ~30 searches), stage and kind words typed into the box, typo fixes, every
 stage x kind combination by URL, remembered stages, topic pages, the shelf (pin, recent, copy link),
 the keyboard, the sticky search bar, layout from 320px to 1920px, the page with scripts off, and what
-the MMT Screen launcher reads from the page.
+the MMT Screen launcher reads from the page, the games room, the outcome view
+(by content statement), and Resources by Stage.
 
 SNAPSHOT NUMBERS: section A and a few later checks hold counts as at 28 November 2026 (446 items,
 410 cards, counts by kind, 260 whole-topic items, 71 topics, "166 online quizzes", the footer date,
@@ -38,7 +39,7 @@ def go(pg, q=""):
     pg.evaluate("document.addEventListener('click', e=>{ const a=e.target.closest&&e.target.closest('a[target=_blank],a.goto-tile,a[href^=\"/resources\"],a[href^=mailto]'); if(a) e.preventDefault(); }, true)")
 def search(pg, q):
     pg.fill("#resourceSearch", q); pg.wait_for_timeout(140)
-def rows(pg): return pg.evaluate("[...document.querySelectorAll('#results .row')].map(r=>({title:r.querySelector('.row-title').textContent, cls:r.className, kit:[...r.querySelectorAll('.kit')].map(k=>k.textContent), meta:r.querySelector('.row-meta').textContent, href:r.querySelector('.row-main').getAttribute('href')}))")
+def rows(pg): return pg.evaluate("[...document.querySelectorAll('#results .row, #results .gtile')].map(r=>({title:(r.querySelector('.row-title')||r.querySelector('.gt-title')).textContent, cls:r.className, kit:[...r.querySelectorAll('.kit')].map(k=>k.textContent), meta:(r.querySelector('.row-meta')||r.querySelector('.gt-foot')).textContent, href:(r.querySelector('.row-main')||r.querySelector('.gt-main')).getAttribute('href')}))")
 def summary(pg): return pg.inner_text("#resSum")
 
 # ---------- A. the list ----------
@@ -94,7 +95,7 @@ for q,want,within in TOP:
     check(any(want.lower() in h.lower() for h in hay), "search %r: want %r in top %d, got %s"%(q,want,within,[x['title'] for x in r[:3]]))
 search(pg,"MA4-FRC-C-01"); n=int(summary(pg).split()[0]); r=rows(pg)
 check(n==27 and len(r)>5, "outcome code search: %d"%n)
-check(pg.locator(".topic-jump .pill").first.inner_text()=="Stage 4: Fractions, Decimals and Percentages", "code search offers its topic")
+check(pg.locator(".outcome-head .crumbs").inner_text().endswith("Fractions, Decimals and Percentages") and pg.locator("#results details[data-idea]").count()==7, "a code typed on its own opens the outcome by content statement")
 search(pg,"year 3 time"); 
 check(pg.evaluate("[...document.querySelectorAll('.kstage[aria-pressed=true]')].map(b=>b.dataset.stage).join()")=="2", "year 3 lights Stage 2")
 check(rows(pg)[0]['title']=="Time", "year 3 time -> Time: "+rows(pg)[0]['title'])
@@ -106,7 +107,7 @@ search(pg,"eald fractions"); r=rows(pg); check(len(r)>0 and all('Arabic' in x['m
 search(pg,"fractions quiz"); r=rows(pg); check(len(r)>3 and all('t-quiz' in x['cls'] for x in r) and "online quizzes match" in summary(pg), "fractions quiz lists quizzes only: "+summary(pg))
 check(pg.evaluate("document.querySelector('#typeChips .chip[data-type=quiz]').getAttribute('aria-pressed')")=="true", "a kind named in the search lights its chip")
 search(pg,"stage 4 quizzes"); check(summary(pg)=="47 online quizzes for Stage 4", "stage 4 quizzes: "+summary(pg))
-search(pg,"year 4 games"); check(summary(pg).endswith("games for Stage 2"), "year 4 games: "+summary(pg))
+search(pg,"year 4 games"); check(summary(pg).startswith("21 games"), "year 4 games opens the games room (games have no stage): "+summary(pg))
 search(pg,"bin toss worksheet"); r=rows(pg); check(len(r)>=1 and any('Bin Toss' in x['title'] for x in r), "no worksheet creator for it, so the word is read plainly: "+str([x['title'] for x in r[:3]]))
 search(pg,"lesson plans"); check(summary(pg)=="8 lesson plans", "lesson plans: "+summary(pg))
 search(pg,"fractions quiz"); pg.click('#typeChips .chip[data-type="worksheet"]'); pg.wait_for_timeout(120)
@@ -137,7 +138,7 @@ for s in ["",0,1,2,3,4,5,"4,5","0,1,2,3"]:
         if q=="?": continue
         go(pg,q); combos+=1
         d=pg.evaluate("""(()=>{const c=__HOME__.compute(); const idea=!__HOME__.state.type;
-           const shown=document.querySelectorAll('#results .row').length, capped=document.querySelectorAll('#results [data-open]').length;
+           const shown=document.querySelectorAll('#results .row, #results .gtile').length, capped=document.querySelectorAll('#results [data-open]').length;
            const fam=new Set(c.items.map(i=>i.root)).size;
            const stageBtn=[...document.querySelectorAll('.kstage[aria-pressed=true] .n')].map(n=>+n.textContent);
            return {n:c.items.length, sum:document.querySelector('#resSum').textContent, shown, capped, fam, empty:document.querySelectorAll('.empty').length,
@@ -147,6 +148,7 @@ for s in ["",0,1,2,3,4,5,"4,5","0,1,2,3"]:
         if t: ok = ok and d['shown']==d['n'] and (d['chip'] is None or int(d['chip'])==d['n'])
         else: ok = ok and (d['capped']>0 or d['shown']==d['fam'])
         if isinstance(s,int) and not t: ok = ok and d['stageBtn']==[d['n']]
+        if t=='game': ok = ok and d['n']==21 and d['sum'].startswith('21 games')
         check(ok, "combo %s -> %s"%(q,d))
 print("  combos", combos); check(pg.errs==[], "no script errors (combos) "+str(pg.errs[:3]))
 
@@ -203,11 +205,11 @@ check(pg.errs==[], "no script errors (filters) "+str(pg.errs[:3]))
 # ---------- E. shelf ----------
 go(pg); pg.evaluate("localStorage.clear()"); go(pg,"?type=game")
 check(not pg.is_visible("#shelf"), "no shelf until something is pinned or opened")
-pg.click('#results .row:has-text("Sudoku") .pin'); pg.wait_for_timeout(100)
+pg.click('#results .gtile:has-text("Sudoku") .pin'); pg.wait_for_timeout(100)
 check(pg.is_visible("#shelf") and "Sudoku" in pg.inner_text("#shelf") and pg.locator('#results .pin[aria-pressed=true]').count()==1, "pin shows on the shelf")
-pg.click('#results .row:has-text("Greedy Pig") .row-main'); pg.wait_for_timeout(200)
+pg.click('#results .gtile:has-text("Greedy Pig") .gt-main'); pg.wait_for_timeout(200)
 check("Greedy Pig" in pg.inner_text("#shelf") and "Recently opened" in pg.inner_text("#shelf"), "opening a resource adds it to Recently opened")
-pg.click('#results .row:has-text("Chess") .copy'); pg.wait_for_timeout(100)
+go(pg,"?q=chess"); pg.click('#results .row:has-text("Chess") .copy'); pg.wait_for_timeout(100)
 check(pg.evaluate("navigator.clipboard.readText()")==URL+"games/chess.html", "copy a resource link: "+pg.evaluate("navigator.clipboard.readText()"))
 go(pg); check(pg.is_visible("#shelf") and "Sudoku" in pg.inner_text("#shelf") and "Greedy Pig" in pg.inner_text("#shelf"), "shelf survives a reload and shows on the home page")
 search(pg,"angles"); check(not pg.is_visible("#shelf"), "shelf steps aside during a search")
@@ -272,6 +274,79 @@ L=pg.evaluate("""fetch('/index.html').then(r=>r.text()).then(html=>{const doc=ne
 print(L)
 check(L['cards']==410 and L['noSearch']==0 and L['places']==['Revision Generator','Resources by Stage','Adventure','Student Dashboard','Teacher Dashboard'], "launcher still reads 410 cards and the same places")
 pg.context.close()
+
+# ---------- K. the games room ----------
+pg=page(); go(pg,"?type=game")
+G=pg.evaluate("""(()=>({tiles:document.querySelectorAll('#results .gtile').length, shelves:[...document.querySelectorAll('.gshelf h2')].map(h=>h.textContent),
+  who:[...document.querySelectorAll('.who')].map(b=>b.textContent.replace(/\\s+/g,' ').trim()), stageTags:[...document.querySelectorAll('#results .gtile .tag')].filter(t=>/Stage/.test(t.textContent)).length,
+  paper:[...document.querySelectorAll('.gt-paper')].map(a=>a.getAttribute('href')), resting:document.querySelector('.facet').classList.contains('resting'),
+  noPlay:__HOME__.items.filter(i=>i.type==='game'&&(!i.play.length||!i.skill)).map(i=>i.title), staged:__HOME__.items.filter(i=>i.type==='game'&&i.stages.length).length}))()""")
+print(" ", G['shelves'], G['who'])
+check(G['tiles']==21 and len(G['shelves'])==6 and G['stageTags']==0 and G['staged']==0, "games room: 21 tiles on 6 shelves, no stage anywhere")
+check(G['noPlay']==[] and len(G['paper'])==7 and G['resting'], "every game says who plays and what it practises; 7 paper versions; the stage line rests")
+pg.click('.who[data-play=class]'); pg.wait_for_timeout(80)
+names=[x['title'] for x in rows(pg)]
+check(sorted(names)==sorted(['Greedy Pig','Taxed by the King','The Nasty Game','Crack the Equation']) and "play=class" in pg.url, "whole class: %s"%names)
+pg.click('.skill-row [data-skill=chance]'); pg.wait_for_timeout(80)
+check(len(rows(pg))==2 and "skill=chance" in pg.url, "whole class + chance")
+pg.click('.skill-row [data-skill=chance]'); pg.wait_for_timeout(80); check("skill=" not in pg.url and len(rows(pg))==4, "a skill clicked again lets go")
+go(pg,"?type=game&play=solo&skill=logic"); check(len(rows(pg))==5 and pg.locator('.who.on').inner_text().startswith("On your own"), "the address opens the room as it was")
+pg.click('.kstage[data-stage="3"]'); pg.wait_for_timeout(100)
+check("type=game" not in pg.url and pg.locator('#results .gtile').count()==0 and pg.locator('.games-note').count()==1, "picking a stage leaves the room; the stage list points back to it")
+pg.click('.games-note'); pg.wait_for_timeout(100); check("type=game" in pg.url and pg.locator('#results .gtile').count()==21, "the note opens the games room")
+go(pg,"?stage=3"); check(not any('t-game' in x['cls'] for x in rows(pg)) and not any('/puzzles/' in (x['href'] or '') for x in rows(pg)), "no games or puzzle papers in a stage list")
+search(pg,"coordinates"); check(any(x['title']=='Cartesian Connect 4' for x in rows(pg)), "a search still finds games")
+check(pg.errs==[], "no script errors (games) "+str(pg.errs[:3]))
+pg.context.close()
+
+# ---------- L. one outcome, by content statement ----------
+pg=page(); go(pg,"?outcome=MA4-FRC-C-01")
+O=pg.evaluate("""(()=>({n:+document.querySelector('#resSum b').textContent, stm:document.querySelectorAll('#results .idea:not(.across)').length,
+  open:document.querySelectorAll('#results details[data-idea][open]').length, has:document.querySelectorAll('#results details[data-idea]').length,
+  bands:document.querySelectorAll('.wband').length, head:document.querySelector('.outcome-head h2').textContent, sel:[...document.querySelectorAll('.kstage[aria-pressed=true]')].map(b=>b.dataset.stage).join()}))()""")
+print(" ", O)
+check(O['stm']==10 and O['has']==7 and O['bands']==2 and O['head'].startswith('A student represents') and O['sel']=='4', "outcome view: 10 content statements, 7 with resources, whole-topic bands, Stage 4 lit")
+check(O['open']==0, "a long outcome opens with its statements closed")
+pg.click('[data-act=ideas-all][data-want="1"]'); pg.wait_for_timeout(80); check(pg.locator('#results details[data-idea][open]').count()==7, "Open all")
+pg.click('.chip[data-type=quiz]'); pg.wait_for_timeout(80)
+check(pg.locator('#results details[data-idea]').count()>=1 and all('t-quiz' in x['cls'] for x in rows(pg)) and "outcome=MA4-FRC-C-01" in pg.url, "a kind narrows the outcome")
+pg.click('.chip[data-type=quiz]'); pg.wait_for_timeout(80)
+pg.click('#results details[data-idea] [data-copy-idea]'); pg.wait_for_timeout(100)
+link=pg.evaluate("navigator.clipboard.readText()"); check("?outcome=MA4-FRC-C-01&idea=" in link, "copy a link to one content statement: "+link)
+go(pg, link.replace(URL,"")); pg.wait_for_timeout(200); check(pg.locator('#results .idea.flash').count()==1 and pg.locator('#results .idea.flash details[open]').count()==1, "that link opens and marks the statement")
+pg.click('.crumbs [data-topic]'); pg.wait_for_timeout(100); check("topic=fractions-decimals-percentages" in pg.url and "outcome" not in pg.url, "the crumb goes to the topic")
+pg.click('.topic-head [data-outcome]'); pg.wait_for_timeout(100); check("outcome=MA4-FRC-C-01" in pg.url, "the topic's code opens the outcome")
+go(pg,"?stage=3"); pg.locator('#results .row .code[data-outcome]').first.click(); pg.wait_for_timeout(100)
+check("outcome=MA3-" in pg.url and pg.locator('.outcome-head').count()==1, "clicking a code on a row opens its outcome, not the resource: "+pg.url)
+go(pg,"?outcome=MA3-RN-01"); check(pg.locator('#results .idea-part').count()>=3 and pg.locator('#results .idea-group').count()>=1 and pg.locator('.sibs .code-btn').count()==2, "Stage 3: parts, sub-headings and the other outcomes of the topic")
+search(pg,"angles"); check("outcome" not in pg.url and pg.locator('.outcome-head').count()==0, "typing leaves the outcome")
+check(pg.errs==[], "no script errors (outcome) "+str(pg.errs[:3]))
+pg.context.close()
+
+# ---------- M. Resources by Stage ----------
+pg=page(); pg.goto(URL+"resources/"); pg.wait_for_timeout(300)
+R=pg.evaluate("""(()=>({sel:document.querySelector('#kline .kstage[aria-pressed=true]').dataset.stage, nums:[...document.querySelectorAll('#kline .kstage .n')].map(n=>+n.textContent),
+  jump:document.querySelectorAll('#strandJump a').length, count:document.querySelector('#resultCount').textContent, sw:document.documentElement.scrollWidth}))()""")
+print(" ", R)
+check(R['sel']=='stage4' and all(n>0 for n in R['nums']) and R['jump']==3 and R['count'].startswith('Stage 4') and R['sw']<=1366, "resources: the stage line, counts per stage, strand jumps")
+pg.click('#kline .ktick:has-text("3")'); pg.wait_for_timeout(150)
+check(pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage2' and pg.evaluate("JSON.parse(localStorage['mmt.home.v1']).stages.join()")=='2', "a year opens its stage and is remembered for the homepage")
+pg.goto(URL+"resources/"); pg.wait_for_timeout(200); check(pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage2', "a plain visit opens the remembered stage")
+go(pg); check(pg.evaluate("__HOME__.state.stages.join()")=='2', "and the homepage opens on it too")
+pg.goto(URL+"resources/"); pg.wait_for_timeout(200)
+pg.keyboard.press("/"); check(pg.evaluate("document.activeElement.id")=="searchInput", "/ focuses the search")
+pg.keyboard.type("time"); pg.wait_for_timeout(300); check(pg.is_visible("#searchClear") and pg.locator('details.topic').count()>=1, "search and its clear button")
+pg.click("#searchClear"); pg.wait_for_timeout(200); check(pg.input_value("#searchInput")=="" and not pg.is_visible("#searchClear"), "clear")
+pg.goto(URL+"resources/#stage-5/trigonometry"); pg.wait_for_timeout(500)
+check(pg.locator('details.topic[data-slug=trigonometry]').get_attribute('open') is not None and pg.locator('#kline .kstage[aria-pressed=true]').get_attribute('data-stage')=='stage5', "topic deep link")
+pg.evaluate("window.scrollTo(0,1200)"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('findbar').classList.contains('stuck')") and pg.inner_text('#stuckPill')=='Stage 5', "the search sticks and says the stage")
+check(pg.errs==[], "no script errors (resources) "+str(pg.errs[:3]))
+pg.context.close()
+for w,h in [(1366,768),(1024,768),(390,800),(320,640)]:
+    pg=page(w,h,mobile=w<700); pg.goto(URL+"resources/"); pg.wait_for_timeout(200)
+    check(pg.evaluate("document.documentElement.scrollWidth")<=w+1, "resources fits at %d"%w); pg.context.close()
+    pg=page(w,h,mobile=w<700); go(pg,"?type=game"); a=pg.evaluate("document.documentElement.scrollWidth"); go(pg,"?outcome=MA4-FRC-C-01"); b2=pg.evaluate("document.documentElement.scrollWidth")
+    check(a<=w+1 and b2<=w+1, "games room and outcome view fit at %d (%d, %d)"%(w,a,b2)); pg.context.close()
 print("\n%d passed, %d failed"%(OK,len(BAD)))
 for x in BAD: print(" -",x)
 b.close(); p.stop()

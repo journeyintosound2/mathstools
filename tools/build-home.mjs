@@ -11,7 +11,8 @@
 
      data-stages="2 3 4"   every stage the resource serves (0 = Early Stage 1). From the card's
                            own folder and data-stage, plus every outcome it is listed under in
-                           resources/toolLinks.js. "" = any stage (chess, dashboards).
+                           resources/toolLinks.js. "" = any stage (dashboards). GAMES ARE NEVER
+                           GIVEN A STAGE: the homepage keeps them in their own games room.
                            To set it by hand, put data-for-stages="2 3" on the card: the script
                            copies that and works nothing out.
      data-codes="MA4-…"    its syllabus outcomes, own stage first.
@@ -20,12 +21,16 @@
                            (resources/toolFamilies.js), and the whole-topic quiz and worksheet
                            of one outcome.
      data-whole            a whole-topic quiz or worksheet (one per outcome).
+     data-ideas="MA4-FRC-C-01/equivalence …"   the content statements it is filed under
+                           (the `ideas` on its toolLinks / manifest rows), so the homepage can
+                           show an outcome by content statement.
      data-note="…"         a description for the compact cards that have none.
      data-added="…"        the day the card first appeared. Stamped ONCE, with today's date,
                            on any card that has none — that is what "New on the site" reads.
 
-   and one block between <!-- mmt-home-data --> markers: the syllabus topics of every stage
-   and the resources that have no card (lesson plans, flash cards, uploaded PDFs and slides).
+   and one block between <!-- mmt-home-data --> markers: the syllabus topics of every stage,
+   every outcome's statement and content statements (from resources/contentStatements.js), and
+   the resources that have no card (lesson plans, flash cards, uploaded PDFs and slides).
 
    Nothing else in index.html is touched, and running it twice changes nothing. If anything
    looks wrong (a card count that does not add up, a data file that will not load) it stops
@@ -42,7 +47,7 @@ const KIND_TYPE = {
   'Worksheet creator': 'worksheet', 'Lesson plan': 'lesson', 'Flash cards': 'flip',
   'Flip cards': 'flip', 'Game': 'game',
 };
-const OWN = ['data-stages', 'data-codes', 'data-fam', 'data-family', 'data-whole', 'data-note'];
+const OWN = ['data-stages', 'data-codes', 'data-fam', 'data-family', 'data-whole', 'data-note', 'data-ideas'];
 const CARD_TAG = /<a class="resource-card[^"]*"(?:\s+[a-zA-Z_:][-\w:.]*(?:="[^"]*")?)*\s*>/g;
 const START = '<!-- mmt-home-data -->', END = '<!-- /mmt-home-data -->';
 const CAT_START = '<!-- mmt-catalogue -->', CAT_END = '<!-- /mmt-catalogue -->';
@@ -90,6 +95,8 @@ export async function buildHome(root, { dry = false, today } = {}) {
   const [DATA] = await loadData(root, 'resources/resourcesManifest.js', ['MMT_RESOURCES']);
   const [FAM, WQ, WW] = await loadData(root, 'resources/toolFamilies.js',
     ['MMT_TOOL_FAMILIES', 'MMT_WHOLE_TOPIC_QUIZZES', 'MMT_WHOLE_TOPIC_WORKSHEETS']);
+  const [CONTENT] = await loadData(root, 'resources/contentStatements.js', ['MMT_CONTENT']);
+  const STATEMENTS = CONTENT.statements || {};
   const day = today || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   if (!page.includes(START) || !page.includes(END)) throw new Error('index.html has no ' + START + ' block');
@@ -105,6 +112,12 @@ export async function buildHome(root, { dry = false, today } = {}) {
   /* ---- what the syllabus files say about each page ---- */
   const codesOf = new Map();          // key -> Set(outcome codes it is listed under)
   const linkRow = new Map();          // key -> first toolLinks row
+  const ideasOf = new Map();          // key -> Set("CODE/idea")
+  const addIdeas = (k, code, ids) => {
+    if (!Array.isArray(ids) || !ids.length) return;
+    if (!ideasOf.has(k)) ideasOf.set(k, new Set());
+    ids.forEach((id) => ideasOf.get(k).add(code.toUpperCase() + '/' + id));
+  };
   for (const code of Object.keys(LINKS)) {
     for (const r of LINKS[code] || []) {
       if (!r || !r.url) continue;
@@ -112,6 +125,7 @@ export async function buildHome(root, { dry = false, today } = {}) {
       if (!codesOf.has(k)) codesOf.set(k, new Set());
       codesOf.get(k).add(code.toUpperCase());
       if (!linkRow.has(k)) linkRow.set(k, r);
+      addIdeas(k, code, r.ideas);
     }
   }
   const whole = new Set([...Object.keys(WQ), ...Object.keys(WW)].map(keyOf));
@@ -136,7 +150,7 @@ export async function buildHome(root, { dry = false, today } = {}) {
       .filter((c) => valid.has(c)));
 
     const stages = new Set();
-    const general = type === 'dashboard' || type === 'research' || /\/puzzles\//.test(key);
+    const general = type === 'dashboard' || type === 'research' || type === 'game' || /\/puzzles\//.test(key);
     const byHand = getAttr(tag, 'data-for-stages');
     if (byHand != null) byHand.split(/\s+/).filter((n) => /^[0-5]$/.test(n)).forEach((n) => stages.add(+n));
     else if (type === 'assessment') [1, 2, 3, 4, 5].forEach((n) => stages.add(n));
@@ -168,16 +182,28 @@ export async function buildHome(root, { dry = false, today } = {}) {
     extras.set(k, { u: r.url, t: r.title, ty: KIND_TYPE[r.kind] || 'interactive', k: r.kind, n: r.note || '',
       s: [...new Set(cs.map(stageOfCode))].sort(), c: cs, g: (r.tags || []).join(' ') });
   }
-  const topics = [];
+  const topics = [], outcomes = {};
   STAGE_KEYS.forEach((sk, s) => {
     for (const t of DATA[sk] || []) {
       topics.push({ s, g: t.slug, n: t.name, r: t.strand, c: (t.outcomes || []).map((o) => o.code), b: t.blurb || '' });
       for (const o of t.outcomes || []) {
+        /* the outcome and its content statements, for the homepage's outcome view */
+        const oc = { s: o.statement || '', t: s + '/' + t.slug };
+        if (o.path) oc.p = o.path;
+        if (o.pathway) oc.w = o.pathway;
+        oc.i = (STATEMENTS[o.code] || []).map((x) => {
+          const a = [x.id, x.text];
+          if (x.part || x.group) a.push(x.part || '');
+          if (x.group) a.push(x.group);
+          return a;
+        });
+        outcomes[String(o.code).toUpperCase()] = oc;
         for (const r of o.resources || []) {
           const ft = String(r.type || 'link').toLowerCase();
           const u = ft === 'link' ? r.url : (r.path || '/resources/' + sk.replace('stage', 'stage-') + '/' + t.slug + '/' + encodeURIComponent(r.file || ''));
           if (!u) continue;
           const k = keyOf(u);
+          addIdeas(k, o.code, r.ideas);
           if (cardKeys.has(k)) continue;
           const e = extras.get(k) || { u, t: r.title, ty: 'file', ft, n: r.note || '', y: r.year || '', s: [], c: [], g: (r.tags || []).join(' ') };
           if (!e.s.includes(s)) e.s.push(s);
@@ -226,6 +252,7 @@ export async function buildHome(root, { dry = false, today } = {}) {
     let add = ' data-stages="' + [...c.stages].sort().join(' ') + '"';
     if (codes.length) add += ' data-codes="' + codes.join(' ') + '"';
     if (famId.has(c.key)) add += ' data-fam="' + famId.get(c.key) + '"';
+    if (ideasOf.has(c.key)) add += ' data-ideas="' + [...ideasOf.get(c.key)].sort().join(' ') + '"';
     if (whole.has(c.key)) add += ' data-whole';
     const row = linkRow.get(c.key);
     if (row && row.note && !/<p[\s>]/.test(c.inner)) add += ' data-note="' + attrEsc(row.note) + '"';
@@ -245,9 +272,10 @@ export async function buildHome(root, { dry = false, today } = {}) {
     if (e.y) o.y = e.y;
     if (e.g) o.g = e.g;
     if (famId.has(k)) o.f = famId.get(k);
+    if (ideasOf.has(k)) o.i = [...ideasOf.get(k)].sort();
     return o;
   }).sort((a, b) => a.ty.localeCompare(b.ty) || a.t.localeCompare(b.t));
-  const json = JSON.stringify({ topics, extras: list }).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
+  const json = JSON.stringify({ topics, outcomes, extras: list }).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
   const block = START + '\n<script type="application/json" id="mmtHomeData">' + json + '</script>\n' + END;
   const after = (out.match(CARD_TAG) || []).length;
   if (after !== tags.length) throw new Error('card count changed (' + tags.length + ' -> ' + after + '); nothing written');
