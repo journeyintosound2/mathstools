@@ -146,6 +146,11 @@
 >   giant-circle story, digits proved, Archimedes, NASA 15 dp, ~40 dp for the universe, Jones 1706/Euler 1737, Zu Chongzhi
 >   355/113, Lambert 1761, Pi Day). List popover → big card over the board (◀ ▶, Esc). π history only from the naming step.
 >   Sources are listed in the code comment. A count badge waves when new facts arrive.
+> * **Back plays every step in reverse (2026-11-30).** `back()` (Back buttons, ←): a diameter unwinds off the rim and lies
+>   back down as the stick (the same lift/roll beats with `rev:true`), the circle rolls back to 0 and lifts off the line
+>   (`drive` beat for the roll, then the drop reversed), and each zoom zooms back out — out of the first zoom the rolled
+>   wheel fades back in. Every reverse ends in `goTo(to)`, so it lands exactly where a jump would (checked for all 15 steps).
+>   A second press mid-move finishes it. `runBeats` beats now take `rev`, `start()` and `drive(p)`. `goTo` stays instant.
 >
 > **NEW (2026-11-29, later): HOMEPAGE OUTCOME VIEW REMOVED (Jeff).** Every outcome now has one home, Resources by Stage.
 > The finder's `matchOutcome` / `drawOutcome` / outcome CSS are gone, and so is the content-statement text in the JSON block

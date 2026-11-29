@@ -893,13 +893,19 @@
       if(i >= beats.length){ busy = false; anim = null; chain = null; after && after(); render(); return; }
       const b = beats[i++];
       if(instant){ anim = null; nextBeat(); return; }
+      if(b.start) b.start();
       const t0 = performance.now();
-      anim = { kind:b.kind, j:b.j, p:0 };
+      /* rev plays the same beat backwards (p from 1 to 0) — that is all Back needs,
+         because every picture here is drawn from p alone. A beat with drive() has
+         no anim of its own: it moves some other value (the roll) frame by frame. */
+      anim = b.drive ? null : { kind:b.kind, j:b.j, p:b.rev ? 1 : 0 };
       chain = { beats:beats, after:after };
       cancelAnimationFrame(raf);
       (function frame(now){
         const raw = Math.min(1, (now - t0) / b.ms);
-        anim.p = ease(raw);
+        const e = ease(raw);
+        if(b.drive) b.drive(b.rev ? 1 - e : e);
+        else anim.p = b.rev ? 1 - e : e;
         render();
         if(raw < 1) raf = requestAnimationFrame(frame);
         else nextBeat();
@@ -1086,8 +1092,10 @@
       return { x:CX + (LX - CX)*p, y:CY + (LY - R - CY)*p, a:-180*p, q:0, drop:p, vis:1 };
     }
     // the first zoom carries the wheel with the end of the circumference while it fades
-    if(zoomTween && zoomTween.from.k === 0 && zoomTween.to.k > 0 && S.step === S_ZOOM0){
-      const vis = Math.max(0, 1 - zoomTween.e * 2.2);
+    const fk = zoomTween ? zoomTween.from.k : -1, tk = zoomTween ? zoomTween.to.k : -1;
+    if(zoomTween && (S.step === S_ZOOM0 || S.step === S_GAP) && ((fk === 0 && tk === 1) || (fk === 1 && tk === 0))){
+      const into = fk === 0 ? zoomTween.e : 1 - zoomTween.e;     // how far into the zoom we are
+      const vis = Math.max(0, 1 - into * 2.2);
       if(vis <= 0) return null;
       return { x:xOf(PI, winNow()), y:LY - R, a:180, q:1, drop:1, vis:vis };
     }
@@ -2057,6 +2065,46 @@
     if(S.step >= S_GAP){ S.roll = 1; S.rolled = true; } else { S.roll = 0; S.rolled = false; }
     sync();
   }
+  /* BACK PLAYS THE STEP BACKWARDS (teacher request 2026-11-30): the diameter
+     unwinds off the rim and lies back down as the stick; the circle rolls back
+     to 0 and lifts off the line into its place; a zoom zooms back out. Every
+     reverse ends in goTo(), so where it lands is exactly where a jump would. */
+  function back(){
+    if(S.mode !== "demo") return;
+    if(busy){ finishNow(); return; }               // a second press finishes the move, as Next does
+    const from = S.step, to = from - 1;
+    if(from <= 0) return;
+    if(instant){ goTo(to); return; }
+    const land = () => goTo(to);
+    storyShown = Math.min(storyShown, CHAPTERS.filter(c => c.from <= to).length);
+    if(from <= 3){                                  // unwind diameter `to`, then lay the stick back down
+      const j = to;
+      runBeats([
+        { kind:"roll", j:j, ms:900, rev:true, start:() => { S.step = to; syncText(); } },
+        { kind:"lift", j:j, ms:420, rev:true }
+      ], land);
+      return;
+    }
+    if(from === S_GAP){                             // roll back to 0, then lift off the line into place
+      const beats = [];
+      const q0 = S.roll;
+      // the roll runs backwards: rev makes p go 1 → 0, so the roll goes q0 → 0
+      if(q0 > 0) beats.push({ ms:Math.max(500, q0 * 2600), drive:p => setRoll(q0 * p, true), rev:true });
+      beats.push({ kind:"drop", ms:1300, rev:true, start:() => { S.step = to; S.roll = 0; S.rolled = false; syncText(); } });
+      runBeats(beats, land);
+      return;
+    }
+    if(from === S_NAME){                            // from the whole picture back down to the tenth zoom
+      S.step = to; syncText();
+      runZoom(0, ZOOMS, 4500, land);
+      return;
+    }
+    // a zoom, backwards. Out of the first one the rolled wheel fades back in.
+    const fromK = zoomLevel(from), toK = zoomLevel(to);
+    if(to === S_GAP){ S.roll = 1; S.rolled = true; }
+    S.step = to; syncText();
+    runZoom(fromK, toK, toK === 0 ? 3200 : 2000, land);
+  }
   function restart(){ if(S.mode === "test") exitTest(); goTo(0); }
 
   function setSize(d){
@@ -2267,7 +2315,7 @@
   $("lineToggle").addEventListener("change", e => { S.showLine = e.target.checked; sync(); });
 
   [$("nextBtn"), $("miniNext")].forEach(b => b.addEventListener("click", () => S.mode === "test" ? testForward() : advance()));
-  [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => S.mode === "test" ? testBack() : goTo(S.step - 1)));
+  [$("backBtn"), $("miniBack")].forEach(b => b.addEventListener("click", () => S.mode === "test" ? testBack() : back()));
   [$("againBtn"), $("againIcon")].forEach(b => b.addEventListener("click", restart));
   $("genBtn").addEventListener("click", newCircle);
   $("wrapBtn").addEventListener("click", () => wrapNumber());
@@ -2295,7 +2343,7 @@
     }
     if(e.target && e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
     if(e.key === " " || e.key === "ArrowRight"){ e.preventDefault(); S.mode === "demo" ? advance() : testForward(); }
-    else if(e.key === "ArrowLeft"){ e.preventDefault(); S.mode === "demo" ? goTo(S.step - 1) : testBack(); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); S.mode === "demo" ? back() : testBack(); }
     else if(e.key === "r" || e.key === "R"){ e.preventDefault(); newCircle(); }
     else if(e.key === "t" || e.key === "T"){ e.preventDefault(); S.mode === "test" ? exitTest() : enterTest(); }
     else if(e.key === "f" || e.key === "F"){ e.preventDefault(); toggleFs(); }
@@ -2333,7 +2381,7 @@
     S_GAP:S_GAP, S_ZOOM0:S_ZOOM0, S_NAME:S_NAME, ZOOMS:ZOOMS,
     win:win, bracket:bracket, xOf:xOf, zoomLevel:zoomLevel, coveredAt:coveredAt,
     rollPts:rollPts, fmtAmt:fmtAmt, wheelPose:wheelPose, fmtExact:fmtExact, pinned:pinned, normNum:normNum, cmpPi:cmpPi, scaleStory:scaleStory, magText:magText, lensMax:lensMax,
-    goTo:goTo, advance:advance, enterTest:enterTest, exitTest:exitTest,
+    goTo:goTo, advance:advance, back:back, enterTest:enterTest, exitTest:exitTest,
     setRoll:setRoll, autoRoll:autoRoll, toggleFs:toggleFs, factsNow:factsNow, showFact:showFact, closeFacts:closeFacts, sizeOf:sizeOf,
     setPanel:function(on){ S.panel = !!on; applyPanel(); },
     setInstant:function(v){ instant = !!v || reduceMotion; },
