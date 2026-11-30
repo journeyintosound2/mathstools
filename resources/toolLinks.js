@@ -3015,6 +3015,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "circumference", "circle", "perimeter", "arc length", "sector", "semicircle", "quadrant", "parts of a circle", "radius", "diameter", "chord", "tangent", "pi", "in terms of pi", "3.14", "running track", "composite shapes", "spot the mistake", "differentiated", "answer key"]
     },
     {
+      title: "Circumference and Sectors (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/circumference.html",
+      ideas: ["circles"],
+      note: "Ten questions, Sweet to Spicy: name the parts of a circle, radius and diameter, wrap and roll a circle along a ruler, circumference with \u03c0 \u2248 3.14, then the \u03c0 button and rounding, answers in terms of \u03c0, working backwards and wheels; Spicy is arc length and the perimeter of semicircles, quadrants, sectors and a running track. A circle to roll and wrap on Sweet and Mild, walk round the edge on Spicy, and a built-in calculator with a \u03c0 key. Saves to the student dashboard.",
+      tags: ["quiz", "circumference", "circle", "parts of a circle", "radius", "diameter", "pi", "calculator", "rounding", "in terms of pi", "arc length", "perimeter", "sector", "semicircle", "quadrant", "differentiated"]
+    },
+    {
       title: "Perimeter of Plane Shapes",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",

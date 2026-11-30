@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "24ccc1e83b",
+ "version": "6507db1836",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1130,6 +1130,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-4/measurement-space/area-of-a-triangle-quiz/quiz.js",
   "online-quizzes/stage-4/measurement-space/area-of-a-triangle.html",
   "online-quizzes/stage-4/measurement-space/area.html",
+  "online-quizzes/stage-4/measurement-space/circumference-quiz/quiz.css",
+  "online-quizzes/stage-4/measurement-space/circumference-quiz/quiz.js",
+  "online-quizzes/stage-4/measurement-space/circumference.html",
   "online-quizzes/stage-4/measurement-space/length.html",
   "online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html",
   "online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html",

@@ -121,6 +121,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "NEW 2026-11-16 on the triangle quiz pattern (engine online-quizzes/stage-4/measurement-space/area-of-a-trapezium-quiz/quiz.js). 10 questions, ONE answer each. Sweet/Mild: the panel is the teaching tool's model (Average base or Two copies, student can switch), stepped with Show me, never marked, never showing the answer. Medium/Spicy: plain diagram, sloping-side distractors, turned trapeziums, halves; Spicy missing height or parallel side. Only the FIRST check scores. types[]: trap-avg/trap-para/trap-area/trap-missing/trap-mistake as right/total + level:x. No typed answers saved. masteryTopic area-of-a-trapezium.",
   },
   {
+    toolId: "circumference-quiz", title: "Circumference and Sectors — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "circumference-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/circumference.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: false,
+    notes: "NEW 2026-11-30 on the trapezium quiz pattern (engine online-quizzes/stage-4/measurement-space/circumference-quiz/quiz.js). 10 questions, ONE answer each. Sweet: parts of a circle, radius/diameter, wrap and roll the circle, C with pi ~ 3.14. Mild: pi button to 1 dp, answers in terms of pi, parts, a mistake. Medium: no model, 2 dp, work backwards, wheels. Spicy: arc length and the perimeter of semicircles, quadrants, 3/4 circles, sectors and a running track. Sweet/Mild panel = roll it / wrap it model; Spicy = walk round the edge. Built-in calculator with a pi key. Only the FIRST check scores; unrounded, 3.14-for-pi and decimal-for-exact answers are free nudges. types[] object shape c-* + level:x. masteryTopic circumference. No typed answers saved.",
+  },
+  {
     toolId: "area-of-a-parallelogram-quiz", title: "Area of a Parallelogram & Rhombus — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "area-of-a-parallelogram-student-quiz", topics: ["measurement-space"], stage: "Stage 4",

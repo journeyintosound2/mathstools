@@ -157,7 +157,8 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html"
   ],
   "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": [
-    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html"
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/circumference.html"
   ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-triangle.html",
