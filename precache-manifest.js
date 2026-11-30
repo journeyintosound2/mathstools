@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "6507db1836",
+ "version": "fa18275e35",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -200,6 +200,7 @@ self.MMT_PRECACHE = {
   "dashboards/teacher/index.html",
   "dashboards/teacher/teacher-dashboard.html",
   "dashboards/teacher/teacher-facing.html",
+  "day-book/index.html",
   "flip-cards/Angles-parallel-lines/1.png",
   "flip-cards/Angles-parallel-lines/10.png",
   "flip-cards/Angles-parallel-lines/11.png",

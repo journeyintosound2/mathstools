@@ -187,6 +187,37 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isTeacher() && myTeacher() == teacherCode);
     }
 
+    // Day Book (2026-11-30): a teacher's own lesson planner (/day-book/), saved
+    // to their account so it is the same on every computer they sign in on.
+    // Written DIRECTLY BY THE CLIENT, like MMT Screen's boards: it is the
+    // teacher's own planning, not identity and not student results. ONE
+    // DOCUMENT PER TEACHER, KEYED BY THE TEACHER CODE, with one document per
+    // lesson underneath it (so a save writes only the lessons that changed).
+    // The path IS the scoping: a teacher can only address their own day book.
+    // Nothing lists day books. Lessons hold no student data; the settings hold
+    // class names, rooms, bell times and term dates.
+    match /dayBooks/{teacherCode} {
+      allow get:    if isAdmin() || (isTeacher() && myTeacher() == teacherCode);
+      allow list:   if false;
+      allow create, update: if isTeacher() && myTeacher() == teacherCode
+                       && request.resource.data.keys().hasOnly(['teacherCode', 'version', 'settingsJson', 'updatedAt'])
+                       && request.resource.data.teacherCode == myTeacher()
+                       && request.resource.data.settingsJson is string
+                       && request.resource.data.settingsJson.size() < 900000;
+      allow delete: if isTeacher() && myTeacher() == teacherCode;
+
+      match /lessons/{lessonId} {
+        allow read:   if isAdmin() || (isTeacher() && myTeacher() == teacherCode);
+        allow create, update: if isTeacher() && myTeacher() == teacherCode
+                         && lessonId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]$')
+                         && request.resource.data.keys().hasOnly(['key', 'json', 'updatedAt'])
+                         && request.resource.data.key is string
+                         && request.resource.data.json is string
+                         && request.resource.data.json.size() < 100000;
+        allow delete: if isTeacher() && myTeacher() == teacherCode;
+      }
+    }
+
     // Email log (2026-10-24): one doc per email sent from the admin console's
     // Email page. Written ONLY by the sendAdminEmail Cloud Function (Admin SDK);
     // the admin reads it to show "Sent emails". Holds teacher names + addresses,

@@ -103,6 +103,24 @@
 > §2 "TWO folders", §3 deploy paths and §5's `mathstools-main 2` heading below
 > describe the OLD layout — this block supersedes them.
 >
+> **NEW (2026-11-30): DAY BOOK — A LESSON PLANNER FOR ONE TEACHER (prototype, local only).** `day-book/index.html`, one
+> self-contained file, noindex, NOT linked from anywhere yet (Jeff is testing it for himself). No Firebase: everything is in
+> localStorage `mmt.dayBook.v1`, with Download/Load backup (.json). Test hook `window.__DB__`. Works from file:// too.
+> * Reads `../resources/resourcesManifest.js`, `contentStatements.js`, `toolLinks.js` (plain script tags, no `?v=` yet):
+>   lessons are tagged with content statements (`"CODE/id"`), and the Mills Maths Tools resources filed under those statements
+>   (toolLinks rows whose `ideas` match, plus manifest files) are suggested in the lesson editor.
+> * Setup wizard: term dates (presets = NSW public Eastern Division 2026/2027 from education.nsw.gov.au, with the public
+>   holidays that fall in term), bell times (3–8 periods, default 4), classes (year level → stage), and a 10-day A/B fortnight
+>   painted onto a grid. Week 1 of each term is Week A or B per term; the fortnight follows calendar weeks.
+> * Lessons are keyed by `date|period`; a class's ordered slots are derived from the timetable (`slots()`), so "Lesson n" is a
+>   slot number. Push forward / pull back shift a class's lessons along its available slots; days off and "no lesson this
+>   period" can push lessons forward when set and pull them back when removed. Anything pushed past the year's last lesson goes to
+>   `overflow`. Every change is undoable (Ctrl+Z, 40 steps).
+> * Views: Week (grid; phone = day list), Class program (per term), Syllabus coverage (per class, statements planned/taught).
+>   Prints: week (A4 landscape), a lesson or a day's lessons (A4 portrait), class program.
+> * Before publishing: run `node tools/build-pwa.mjs --inject` (PWA tags), add `?v=` to the three data scripts, and decide
+>   where it is linked from. Next ideas: unit/program templates, copy a term to next year, Teacher Platform sync.
+>
 > **NEW (2026-11-29, evening): CIRCUMFERENCE OF A CIRCLE — ROLL IT BY HAND, SPIN FIXED, BOARD + SIDE PANEL.**
 > `interactive-tools/stage-4/measurement-space/circumference-of-a-circle/index.html`, still one self-contained file.
 > Project doc `claude/circumference-tool-notes.md`. Test hook `window.__CIRC` (no test script in `tools/` yet).
