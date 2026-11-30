@@ -3007,6 +3007,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["circumference", "circle", "diameter", "pi", "constant ratio", "3.14", "number line", "zoom", "recurring decimal", "irrational", "measurement", "whole-class teaching"]
     },
     {
+      title: "Circumference and Sectors \u2014 Worksheet Generator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+      ideas: ["circles"],
+      note: "Differentiated A4 sheets from the circumference teaching tool: name the parts of a circle, C \u00f7 d is always \u03c0 from measured objects, circumference from the diameter or the radius, arc length, the perimeter of semicircles, quadrants, three-quarter circles and sectors, work backwards, spot the mistake, problems in context and composite shapes. Exact (in terms of \u03c0), \u03c0 \u2248 3.14, \u03c0 \u2248 3 or calculator \u03c0 for the same questions; fill-in steps, estimate first, Sweet to Spicy, answer key with working.",
+      tags: ["worksheet generator", "printable", "circumference", "circle", "perimeter", "arc length", "sector", "semicircle", "quadrant", "parts of a circle", "radius", "diameter", "chord", "tangent", "pi", "in terms of pi", "3.14", "running track", "composite shapes", "spot the mistake", "differentiated", "answer key"]
+    },
+    {
       title: "Perimeter of Plane Shapes",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",

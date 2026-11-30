@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Circumference and Sectors — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets on circles for Stage 4 length: the parts of a circle, C ÷ d is always π, circumference from the diameter or radius, arc length, the perimeter of semicircles, quadrants and sectors, working backwards, spot the mistake, problems in context and composite shapes — exact in terms of π, with π ≈ 3.14, π ≈ 3 or calculator π, with an answer key.">
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --shadow:0 14px 40px rgba(0,0,0,.10);
+      --radius:18px;
+      --blue:#2563eb;
+      --green:#16a34a;
+      --red:#dc2626;
+      --sweet1:#4ade80;  --sweet2:#16a34a;
+      --mild1:#facc15;   --mild2:#d97706;
+      --medium1:#fb923c; --medium2:#ea580c;
+      --spicy1:#f87171;  --spicy2:#b91c1c;
+      --footer-h:44px;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+      --uiFont:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--uiFont); padding-bottom:var(--footer-h); }
+    .wrap{ max-width:1280px; margin:14px auto 32px; padding:0 14px; }
+    .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; }
+    .title{ margin:0 0 4px; font-size:28px; font-weight:1000; letter-spacing:.2px; }
+    .subtitle{ margin:0 0 14px; color:var(--muted); font-weight:850; font-size:15px; line-height:1.4; }
+    .subtitle a{ color:var(--blue); text-decoration:none; font-weight:1000; }
+
+    .controls{ display:grid; gap:10px; }
+    .band{ border:1px solid var(--border); border-radius:18px; padding:12px 14px; background:linear-gradient(180deg,#ffffff,#f9fafb); }
+    .bandHead{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:1000; color:var(--muted); margin:0 0 9px; }
+    .bandGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; align-items:end; }
+    .bandRow{ display:flex; gap:16px 22px; flex-wrap:wrap; align-items:center; }
+    label{ display:block; margin:0 0 7px; font-size:15px; font-weight:950; }
+    select, input[type="number"]{ border:2px solid #e5e7eb; border-radius:14px; padding:12px 13px; font-size:15px; font-weight:900; width:100%; background:#fff; color:var(--ink); font-family:inherit; }
+    select:focus, input:focus{ outline:none; border-color:var(--blue); }
+    .sw{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; user-select:none; font-weight:900; font-size:14.5px; margin:0; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:46px; height:27px; border-radius:999px; background:#cbd5e1; transition:.16s ease; flex:0 0 auto; }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.28); transition:.16s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(19px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .sw input:disabled + .track{ opacity:.45; }
+
+    /* what we're practising: area, perimeter or both */
+    .seg{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .seg button{ appearance:none; border:none; background:transparent; border-radius:11px; padding:10px 16px; font:inherit; font-weight:950; font-size:15px; color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; }
+    .seg button .sym{ font-family:var(--mathFont); font-size:20px; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:#e2e8f0; color:#334155; }
+    .seg button[aria-pressed="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .seg button[aria-pressed="true"] .sym{ background:var(--blue); color:#fff; }
+    .seg button[data-focus="perim"][aria-pressed="true"] .sym{ background:#7c3aed; }
+    .seg button[data-focus="both"][aria-pressed="true"] .sym{ background:linear-gradient(135deg,var(--blue),#7c3aed); }
+
+    /* levels: tick one or several; each section climbs through the ticked ones */
+    .lvChips{ display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:8px; }
+    .lvChip{ position:relative; display:flex; align-items:center; gap:10px; margin:0; border:1.5px solid var(--border); border-radius:14px; padding:9px 11px; cursor:pointer; background:#fff; transition:.14s ease; }
+    .lvChip input{ position:absolute; opacity:0; width:0; height:0; }
+    .lvChip .dot{ width:22px; height:22px; border-radius:7px; border:2px solid #cbd5e1; display:grid; place-items:center; flex:0 0 auto; color:#fff; font-size:13px; font-weight:1000; }
+    .lvChip .txt{ font-size:14px; font-weight:950; line-height:1.2; }
+    .lvChip small{ display:block; font-family:var(--mathFont); font-size:15px; font-weight:600; color:var(--muted); }
+    .lvChip input:checked ~ .dot{ background:var(--lc); border-color:var(--lc); }
+    .lvChip input:checked ~ .dot::after{ content:"\2713"; }
+    .lvChip:has(input:checked){ border-color:var(--lc); box-shadow:inset 4px 0 0 var(--lc); }
+    .lvChip input:focus-visible ~ .dot{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .quick{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px; font-size:13px; font-weight:900; color:var(--muted); }
+    .quick button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-weight:950; font-size:13px; color:#334155; cursor:pointer; }
+    .quick button:hover{ border-color:var(--blue); color:var(--blue); }
+
+    /* the problem types: a checkbox, what it asks, and what it looks like */
+    .typeGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; }
+    .typeOpt{ border:1.5px solid var(--border); border-radius:16px; padding:11px 13px 12px; background:#fff; display:flex; flex-direction:column; gap:7px; transition:.15s ease; }
+    .typeOpt.on{ border-color:var(--tc); box-shadow:inset 4px 0 0 var(--tc); }
+    .typeOpt.na{ opacity:.45; }
+    .typeTop{ display:flex; align-items:center; gap:10px; }
+    .typeTop .sw{ font-size:15px; }
+    .typeLetter{ width:26px; height:26px; border-radius:8px; background:var(--tc); color:#fff; font-weight:1000; display:grid; place-items:center; font-size:14px; flex:0 0 auto; }
+    .typeTag{ margin-left:auto; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:1000; border-radius:999px; padding:3px 8px; flex:0 0 auto; }
+    .typeTag.area{ background:#eff6ff; color:#1d4ed8; }
+    .typeTag.perim{ background:#f5f3ff; color:#6d28d9; }
+    .typeTag.both{ background:#f1f5f9; color:#334155; }
+    .typeDesc{ font-size:13px; font-weight:800; color:var(--muted); line-height:1.4; margin:0; }
+    .typeEx{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:11px; padding:7px 10px; font-size:13.5px; font-weight:850; }
+    .typeEx .exLab{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:1000; color:var(--muted); }
+    .typeEx .m{ font-family:var(--mathFont); font-size:17px; font-weight:600; white-space:nowrap; }
+    .typeEx .arrow{ color:#94a3b8; font-weight:1000; }
+    .typeEx svg{ height:46px; width:auto; display:block; }
+    .cntRow{ display:flex; align-items:center; gap:10px; }
+    .cntRow label{ margin:0; font-size:13px; color:var(--muted); white-space:nowrap; }
+    .cntRow input{ width:78px; padding:8px 10px; }
+    .totalRow{ display:flex; align-items:center; gap:10px; margin-top:10px; font-weight:950; font-size:14px; flex-wrap:wrap; }
+    .pill{ background:#eef2ff; color:#1d4ed8; border-radius:999px; padding:5px 12px; font-weight:1000; font-size:13px; }
+    .note{ margin:9px 0 0; font-size:12.6px; font-weight:800; color:var(--muted); line-height:1.5; }
+    .note b{ color:var(--ink); }
+    .note a{ color:var(--blue); font-weight:1000; text-decoration:none; }
+    .note.warn{ color:#991b1b; font-size:14px; }
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
+    button.primary, button.ghost, button.danger{ border-radius:14px; padding:13px 18px; font-size:15px; font-weight:1000; cursor:pointer; border:2px solid transparent; font-family:inherit; }
+    button.primary{ background:var(--blue); color:#fff; }
+    button.primary:hover{ background:#1d4ed8; }
+    button.ghost{ background:#fff; color:var(--ink); border-color:var(--border); }
+    button.ghost:hover{ border-color:#c7ccd4; }
+    button.danger{ background:#fff; color:var(--red); border-color:#fecaca; }
+    button.danger:hover{ background:#fef2f2; }
+    .outWrap{ margin-top:8px; }
+
+    /* =====================================================================
+       THE PAPER — 196 × 281 mm on screen AND in print (the printable area of
+       A4 at the print margins), so what the preview shows is what prints.
+       ===================================================================== */
+    .page{
+      margin:14px auto 0; background:#fff; border:1px solid var(--border);
+      border-radius:14px; box-shadow:0 10px 26px rgba(15,23,42,.08); overflow:hidden;
+      width:196mm; height:281mm; display:flex; flex-direction:column;
+      --fs:1; --lineH:10mm;
+    }
+    .page.d-roomy{ --fs:1.16; --lineH:11.5mm; }
+    .page.d-normal{ --fs:1; --lineH:9.5mm; }
+    .page.d-tight{ --fs:.88; --lineH:8mm; }
+    .pageHeader{ padding:4mm 5mm 2.6mm; border-bottom:2.2px solid #111827; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .hdrTitle{ font-weight:1000; font-size:16px; line-height:1.1; }
+    .hdrSub{ color:var(--muted); font-weight:850; font-size:11px; margin-top:2px; white-space:nowrap; }
+    .nameDate{ display:flex; gap:8px; align-items:flex-end; }
+    .lineField{ display:flex; flex-direction:column; gap:3px; width:34mm; }
+    .lineLabel{ font-size:10px; font-weight:950; color:var(--muted); }
+    .lineBox{ height:6mm; border-bottom:1.6px solid #111827; }
+    .sheet{ padding:3.2mm 5mm 2mm; flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+
+    /* worked example, page 1 */
+    .exStrip{ display:flex; gap:4mm; align-items:center; border:1.5px solid #c7d2fe; background:#f5f7ff; border-radius:3.4mm; padding:2mm 3mm; margin-bottom:3mm; }
+    .exStrip .exHead{ font-size:calc(10.5px * var(--fs)); font-weight:1000; letter-spacing:.1em; text-transform:uppercase; color:#3730a3; }
+    .exStrip .exBody{ display:flex; flex-direction:column; gap:1.2mm; min-width:0; }
+    .exStrip .exLine{ font-family:var(--mathFont); font-weight:700; font-size:calc(15.5px * var(--fs)); line-height:1.25; }
+    .exStrip .exLine .k{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.04em; margin-right:1.5mm; }
+    .exStrip svg{ flex:0 0 auto; display:block; }
+    .bw .exStrip{ background:#fff; border-color:#9ca3af; }
+    .bw .exStrip .exHead{ color:#111827; }
+
+    .section{ margin-bottom:3mm; }
+    .secHead{ display:flex; align-items:center; gap:2.4mm; padding:1.6mm 2.4mm; margin-bottom:2.2mm; border-radius:3mm; background:var(--sc-bg); border:1.4px solid var(--sc); }
+    .secLetter{ font-weight:1000; font-size:calc(14px * var(--fs)); background:var(--sc); color:#fff; border-radius:2mm; padding:.6mm 2.2mm; flex:0 0 auto; }
+    .secText{ font-weight:950; font-size:calc(13.4px * var(--fs)); color:#111827; line-height:1.3; }
+    .secCont{ margin-left:auto; font-size:11px; font-weight:900; color:var(--muted); flex:0 0 auto; }
+
+    .qGrid{ display:grid; gap:3mm; grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); margin-bottom:3mm; }
+    .qCard{ border:1.4px solid #d7dce3; border-radius:3.4mm; padding:2.4mm 3mm 3mm; display:flex; flex-direction:column; gap:1.8mm; break-inside:avoid; background:#fff; min-width:0; }
+    .qCard.full{ grid-column:1 / -1; }
+    .qTop{ display:flex; align-items:center; gap:2.2mm; width:100%; min-width:0; overflow:hidden; }
+    .qNum{ width:calc(22px * var(--fs)); height:calc(22px * var(--fs)); border-radius:999px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:calc(11.5px * var(--fs)); font-weight:1000; flex:0 0 auto; }
+    .qNum.sweet{ background:linear-gradient(180deg,var(--sweet1),var(--sweet2)); }
+    .qNum.mild{ background:linear-gradient(180deg,var(--mild1),var(--mild2)); }
+    .qNum.medium{ background:linear-gradient(180deg,var(--medium1),var(--medium2)); }
+    .qNum.spicy{ background:linear-gradient(180deg,var(--spicy1),var(--spicy2)); }
+    .expr{ font-family:var(--mathFont); font-weight:600; font-size:calc(21px * var(--fs)); line-height:1.15; white-space:nowrap; }
+    .expr .x{ color:#1d4ed8; } .expr .y{ color:#c2410c; }
+    .bw .expr .x, .bw .expr .y{ color:inherit; }
+    .qTop .ln{ flex:1 1 auto; min-width:12mm; max-width:34mm; height:calc(var(--lineH) * .8); border-bottom:1.6px solid #111827; }
+    .qTop .unit{ font-family:var(--mathFont); font-weight:600; font-size:calc(17px * var(--fs)); }
+    .qTop .word{ font-weight:950; font-size:calc(13.5px * var(--fs)); white-space:nowrap; }
+    .pic{ display:flex; justify-content:center; }
+    .pic svg{ display:block; overflow:visible; }
+    .picPair{ display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+    .picBox{ border:1.2px dashed #cbd5e1; border-radius:3mm; padding:1.4mm; display:flex; flex-direction:column; gap:1.4mm; }
+    .picCap{ font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-align:center; letter-spacing:.06em; text-transform:uppercase; }
+
+    .ansLine{ display:flex; align-items:flex-end; gap:2mm; font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); }
+    .ansLine .ln{ flex:1 1 auto; height:var(--lineH); border-bottom:1.6px solid #111827; }
+    .ansLine .ln.sm{ flex:0 0 20%; }
+    .ansLine .ln.xs{ flex:0 0 13%; }
+    .ansLine .lab{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; align-self:center; white-space:nowrap; }
+    .ansLine .u{ font-size:.85em; }
+    .ticks{ display:flex; flex-wrap:wrap; align-items:center; gap:1.5mm 3mm; font-weight:900; font-size:calc(12px * var(--fs)); color:#374151; padding-top:1mm; }
+    .ticks .tb{ display:inline-block; width:3.6mm; height:3.6mm; border:1.5px solid #111827; border-radius:.8mm; vertical-align:-.5mm; margin-right:1mm; }
+    .say{ display:flex; flex-direction:column; }
+    .wl{ height:var(--lineH); border-bottom:1.5px solid #9aa3af; }
+    .workHead{ font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+    .work{ border:1.4px dashed #9aa3af; border-radius:3mm; padding:1mm 2.4mm 0; }
+    .qCard.flu{ padding:2.2mm 3mm; }
+    .qCard.flu .qTop{ align-items:flex-end; }
+    .qCard.flu .qNum{ align-self:center; }
+    .qCard.flu .qTop .ln{ max-width:none; }
+    .qCard.flu .fluAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(19px * var(--fs)); color:#15803d; white-space:nowrap; }
+
+    /* whatever a page leaves is a question the student makes for themselves */
+    .yourTurn{ border:1.8px dashed #c4b5fd; border-radius:3.4mm; padding:2.4mm 3mm 3mm; background:#fdfcff; display:flex; flex-direction:column; gap:2mm; margin-bottom:3mm; }
+    .ytHead{ display:flex; align-items:center; gap:2mm; font-weight:1000; font-size:calc(13.5px * var(--fs)); color:#6d28d9; }
+    .ytHead .star{ font-size:1.2em; }
+    .ytText{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.35; }
+    .drawBox{ border:1.8px dashed #9aa3af; border-radius:3mm; height:var(--drawH,42mm); background-image:linear-gradient(#e5e7eb 1px, transparent 1px),linear-gradient(90deg,#e5e7eb 1px, transparent 1px); background-size:5mm 5mm; background-position:-1px -1px; }
+    .bw .yourTurn{ background:#fff; border-color:#9ca3af; }
+    .bw .ytHead{ color:#111827; }
+
+    /* answer key */
+    .isKey .qCard{ border-color:#bbf7d0; background:#f7fdf9; }
+    .keyAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(16.5px * var(--fs)); color:#15803d; line-height:1.35; }
+    .keyAns .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:#166534; letter-spacing:.05em; text-transform:uppercase; margin-right:1.4mm; }
+    .keyWhy{ font-size:calc(11.2px * var(--fs)); font-weight:850; color:#374151; line-height:1.4; }
+
+    /* black and white, for the photocopier */
+    .bw .secHead{ background:#fff !important; border-color:#111827 !important; }
+    .bw .secLetter{ background:#111827 !important; }
+    .bw .qNum{ background:#111827 !important; }
+    .bw .isKey .qCard, .isKey.bw .qCard{ background:#fff; border-color:#9ca3af; }
+
+    .pageFooter{ padding:1.4mm 5mm 2mm; border-top:1px solid rgba(229,231,235,.95); display:flex; align-items:center; justify-content:space-between; font-weight:900; color:var(--muted); font-size:10px; }
+    .pageFooter a{ color:#2563eb; text-decoration:none; font-weight:1000; }
+    .measure{ position:absolute; left:-10000px; top:0; visibility:hidden; }
+    .mmtFooter{ position:fixed; left:0; right:0; bottom:0; height:var(--footer-h); display:flex; align-items:center; justify-content:center; padding:0 12px; background:rgba(255,255,255,.92); border-top:1px solid rgba(229,231,235,.95); backdrop-filter:blur(8px); z-index:500; font-weight:900; color:#111827; text-align:center; font-size:13px; }
+    .mmtFooter a{ color:#2563eb; text-decoration:none; font-weight:950; }
+
+    @media print{
+      @page{ size:A4; margin:8mm 7mm; }
+      html, body{ width:196mm; height:auto; }
+      body{ background:#fff; padding-bottom:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .wrap{ max-width:none; margin:0; padding:0; }
+      .card{ box-shadow:none; border-radius:0; padding:0; }
+      .controls, .title, .subtitle, .mmtFooter{ display:none !important; }
+      .outWrap{ margin:0; }
+      .page{ height:280.5mm; }
+      .page{ margin:0; border:none; border-radius:0; box-shadow:none; page-break-after:always; }
+      .page:last-child{ page-break-after:auto; }
+    }
+    /* ---------- shared generator pieces ---------- */
+    .kSub{ display:block; font-size:12px; font-weight:800; color:var(--muted); }
+    .typeEx svg{ height:58px; }
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qText{ font-weight:850; font-size:calc(13px * var(--fs)); line-height:1.4; color:#1f2937; }
+    .qText b{ font-weight:1000; }
+    .split{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4mm; align-items:center; }
+    .split .side{ display:flex; flex-direction:column; gap:1.8mm; min-width:0; }
+    .said{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.4; }
+    .saidM{ font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); color:#111827; margin-top:1mm; padding:1.2mm 2.4mm; border:1.2px dashed #cbd5e1; border-radius:2.4mm; display:inline-block; }
+    .ticks .tb{ font-style:normal; }
+    .qCard.full .pic{ justify-content:flex-start; }
+    .ansLine .lab.big{ text-transform:none; letter-spacing:0; font-size:calc(13.5px * var(--fs)); font-weight:950; color:#111827; }
+    /* ---------- the circle generator's own pieces ---------- */
+    .seg button .sym{ width:auto; min-width:28px; padding:0 6px; font-size:16px; }
+    select:disabled{ opacity:.5; background:#f3f4f6; }
+    .ansLine .t{ white-space:nowrap; }
+    .ansLine .ln.xs{ flex:0 0 15%; min-width:9mm; }
+    .ansLine .ln.sm{ flex:0 0 24%; min-width:12mm; }
+    .ansLine + .ansLine{ margin-top:-1mm; }
+    .keyAns{ overflow-wrap:anywhere; }
+    .typeEx svg{ height:52px; }
+    .keyAns .lab.mth{ font-family:var(--mathFont); text-transform:none; letter-spacing:0; font-size:calc(15px * var(--fs)); font-weight:700; color:#166534; }
+    .rt{ font-family:var(--uiFont); font-weight:800; margin-right:.5px; }
+    /* ---------- circumference generator ---------- */
+    .bank{ display:flex; flex-wrap:wrap; gap:1.2mm 2mm; font-size:calc(11px * var(--fs)); font-weight:900; color:#374151; }
+    .bank span{ border:1.2px solid #cbd5e1; border-radius:999px; padding:.4mm 2.2mm; }
+    .partRows{ display:grid; grid-template-columns:1fr 1fr; gap:0 4mm; }
+    .partRows .ansLine{ font-family:var(--uiFont); min-height:var(--lineH); }
+    .partRows .kName{ color:#15803d; font-weight:900; }
+    .partRows .ansLine .tag{ font-family:var(--uiFont); font-weight:1000; font-size:calc(13px * var(--fs)); color:#fff; background:#7c3aed; border-radius:999px; width:calc(19px * var(--fs)); height:calc(19px * var(--fs)); display:inline-grid; place-items:center; align-self:center; flex:0 0 auto; }
+    .bw .partRows .ansLine .tag{ background:#111827; }
+    table.meas{ border-collapse:collapse; width:100%; font-size:calc(12.5px * var(--fs)); font-weight:850; }
+    table.meas th, table.meas td{ border:1.3px solid #9aa3af; padding:1.4mm 2mm; text-align:center; }
+    table.meas th{ background:#f1f5f9; font-weight:1000; font-size:calc(11.5px * var(--fs)); }
+    table.meas td:first-child, table.meas th:first-child{ text-align:left; }
+    table.meas td.m{ font-family:var(--mathFont); font-weight:700; font-size:calc(15px * var(--fs)); }
+    table.meas td.k{ color:#15803d; font-family:var(--mathFont); font-weight:700; font-size:calc(15px * var(--fs)); }
+    .bw table.meas th{ background:#fff; }
+  </style>
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Circumference and Sectors &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/">Circumference of a Circle</a> teaching tool. Three diameters fit around a circle and do not quite close it: <b>C = &pi;d = 2&pi;r</b>. Then the parts of a circle, arcs as a fraction of the circumference, the <b>perimeter of semicircles, quadrants and sectors</b> (the curved part <b>plus the straight edges</b>), working backwards, mistakes, real problems and composite shapes.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Getting started</button>
+            <button type="button" data-quick="mild,medium">Core Stage 4</button>
+            <button type="button" data-quick="medium,spicy">Extension</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note">One level ticked: every question is that size. Several ticked: each section climbs through them, easiest first. <b>Medium</b> adds three-quarter circles; <b>Spicy</b> uses decimal lengths (4.5, 3.6) and sectors with an angle. Working backwards always comes out to a whole-number diameter.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Pi and the answers</p>
+          <div class="seg" id="piSeg" role="group" aria-label="How to use pi">
+            <button type="button" data-pi="exact" aria-pressed="false"><span class="sym">&pi;</span>Exact &mdash; in terms of &pi;</button>
+            <button type="button" data-pi="p314" aria-pressed="true"><span class="sym">3.14</span>&pi; &asymp; 3.14</button>
+            <button type="button" data-pi="p3" aria-pressed="false"><span class="sym">3</span>&pi; &asymp; 3</button>
+            <button type="button" data-pi="calc" aria-pressed="false"><span class="sym">&pi;&#8202;=</span>Calculator &pi;</button>
+          </div>
+          <div class="bandGrid" style="margin-top:12px">
+            <div>
+              <label for="dpSel">Round decimal answers to</label>
+              <select id="dpSel">
+                <option value="0">The nearest whole number</option>
+                <option value="1">1 decimal place</option>
+                <option value="2" selected>2 decimal places</option>
+              </select>
+            </div>
+            <div>
+              <label for="workSel">Answer space in C to F</label>
+              <select id="workSel">
+                <option value="frame" selected>Fill-in steps &mdash; C = &pi; &times; __</option>
+                <option value="lines">Working lines, then the answer line</option>
+                <option value="answer">The answer line only</option>
+              </select>
+            </div>
+            <div>
+              <label for="unitSel">Units on the diagrams</label>
+              <select id="unitSel">
+                <option value="cm" selected>cm</option>
+                <option value="mm">mm</option>
+                <option value="m">m</option>
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="estToggle" /><span class="track"></span><span>Estimate first with &pi; &asymp; 3 <small class="kSub">an &ldquo;Estimate&rdquo; line before each answer</small></span></label>
+            <label class="sw"><input type="checkbox" id="namesToggle" checked /><span class="track"></span><span>Name the lengths <small class="kSub">r = 5 cm, d = 10 cm &mdash; off: just 5 cm</small></span></label>
+            <label class="sw"><input type="checkbox" id="bankToggle" checked /><span class="track"></span><span>Word bank in A <small class="kSub">the names of the parts to choose from</small></span></label>
+          </div>
+          <p class="note" id="piNote"></p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the lesson: <b>the parts of a circle</b>, <b>C &divide; d is always &pi;</b> (measured, as in the teaching tool), circumference from the <b>diameter</b> then the <b>radius</b>, <b>arcs</b> as a fraction of the circumference, the <b>perimeter of sectors</b> (curved part + straight edges), <b>work backwards</b>, <b>spot the mistake</b>, then <b>problems in context</b>. <b>J Composite shapes</b> and <b>K Fluency</b> are off until you tick them.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large diagrams and print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; three to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; green shapes, the curved part in purple</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="formulaToggle" checked /><span class="track"></span><span>Show C = &pi;d = 2&pi;r in the example</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">Turn the <b>formula</b> off while the class is still discovering it &mdash; the example then shows the circumference unrolled as three diameters and a bit, without &ldquo;C = &pi;d&rdquo;. <b>Changing &pi;, rounding, units or the answer space keeps the same questions</b>, so you can print one set with &pi; &asymp; 3 and an identical set in exact form for different groups. The answer key shows the working, so it can be handed to a student.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+
+  <div class="mmtFooter">
+    This tool and more can be found at&nbsp;
+    <a href="https://www.millsmathstools.au">www.millsmathstools.au</a>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     CIRCUMFERENCE AND SECTORS — WORKSHEET GENERATOR (2026-11-30)
+     Built on the Area of a Circle generator's frame (itself the
+     parallelogram / trapezium frame): bands of settings, lettered problem
+     types with counts, rows MEASURED then packed into A4 pages, a
+     "Your turn" box in whatever a page leaves, and an answer key.
+
+     The story from the Circumference of a Circle teaching tool: three
+     diameters wound round the rim do not close it, so C = πd = 2πr.
+       A  Parts of a circle      — name the lettered parts, radius ↔ diameter
+       B  C ÷ d is always π      — measured objects, divide, notice
+       C  From the diameter      — C = π × d
+       D  From the radius        — C = 2 × π × r (double it first)
+       E  Arc length             — a fraction of the circumference
+       F  Perimeter of a sector  — the curved part PLUS the straight edges
+       G  Work backwards         — circumference given: ÷ π, then halve
+       H  Spot the mistake       — r for d, πr² for C, only the arc, one radius
+       I  In context             — wheels, ponds, clocks, garden beds
+       J  Composite shapes       — a running track, a rectangle and a semicircle (off)
+       K  Fluency                — no diagram (off)
+
+     π is a RENDER setting, not a question setting: the same lengths print
+     exact (10π, 10 + 5π), with 3.14, with 3, or with the calculator's π.
+     Every answer is c + kπ and goes through val(c, k, o).
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const SITE = "https://www.millsmathstools.au";
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const fmt = n => String(Math.round(n * 1e6) / 1e6);
+  const isInt = v => Math.abs(v - Math.round(v)) < 1e-9;
+  const PX_MM = 96 / 25.4;
+  const X = "×";
+
+  /* ---------------------------------------------------------- levels (sizes of the RADIUS) */
+  const LV = [
+    { k:"sweet",  name:"Sweet",  ex:"radius 2 to 10, whole",    cls:"sweet",  col:"#16a34a", lo:2, hi:10, dec:false },
+    { k:"mild",   name:"Mild",   ex:"radius 2 to 12, whole",    cls:"mild",   col:"#d97706", lo:2, hi:12, dec:false },
+    { k:"medium", name:"Medium", ex:"radius 5 to 20, ¾ circles", cls:"medium", col:"#ea580c", lo:5, hi:20, dec:false },
+    { k:"spicy",  name:"Spicy",  ex:"decimals, sectors with θ", cls:"spicy",  col:"#b91c1c", lo:6, hi:25, dec:true }
+  ];
+  const LVK = Object.fromEntries(LV.map(l => [l.k, l]));
+  const LVI = k => LV.findIndex(l => l.k === k);
+  function levelAt(levels, i, n){ return levels[Math.min(levels.length - 1, Math.floor(i * levels.length / Math.max(1, n)))]; }
+
+  /* ---------------------------------------------------------- π */
+  const PI_MODES = {
+    exact:{ lab:"exact, in terms of π" }, p314:{ lab:"π ≈ 3.14" }, p3:{ lab:"π ≈ 3" }, calc:{ lab:"calculator π" }
+  };
+  const PV = o => o.pi === "p314" ? 3.14 : o.pi === "p3" ? 3 : Math.PI;
+  const PT = o => o.pi === "p314" ? "3.14" : o.pi === "p3" ? "3" : "π";
+  const piK = k => (Math.abs(k - 1) < 1e-9 ? "" : fmt(k)) + "π";
+  const dpWords = dp => dp === 0 ? "to the nearest whole number" : `to ${dp} decimal place${dp === 1 ? "" : "s"}`;
+  function numA(v, o, irrational){
+    const dp = (o.pi === "p314" || o.pi === "calc") ? o.dp : 6, f = Math.pow(10, dp), r = Math.round(v * f) / f;
+    const exact = !irrational && Math.abs(r - v) < 1e-9;
+    return { t:exact ? fmt(v) : r.toFixed(dp), eq:exact ? "=" : "≈" };
+  }
+  /* an answer c + kπ in the mode chosen */
+  function val(c, k, o){
+    if(o.pi === "exact"){
+      if(Math.abs(k) < 1e-12) return { t:fmt(c), eq:"=" };
+      if(Math.abs(c) < 1e-12) return { t:piK(k), eq:"=" };
+      return { t:k < 0 ? `${fmt(c)} − ${piK(-k)}` : `${fmt(c)} + ${piK(k)}`, eq:"=" };
+    }
+    return numA(c + PV(o) * k, o, o.pi === "calc" && Math.abs(k) > 1e-12);
+  }
+  function piPhrase(o){
+    if(o.pi === "exact") return "Give answers in terms of π.";
+    if(o.pi === "p3") return "Use π ≈ 3.";
+    if(o.pi === "p314") return "Use π ≈ 3.14." + (o.levels.includes("spicy") ? ` Round ${dpWords(o.dp)} where needed.` : "");
+    return `Use the π key on your calculator. Round ${dpWords(o.dp)}.`;
+  }
+  /* the fraction of a whole circle */
+  const FR = {
+    whole:  { v:1,   t:"",  name:"circle",               word:"the whole circumference" },
+    semi:   { v:.5,  t:"½", name:"semicircle",           word:"half the circumference" },
+    quarter:{ v:.25, t:"¼", name:"quadrant",             word:"a quarter of the circumference" },
+    three:  { v:.75, t:"¾", name:"three-quarter circle", word:"three quarters of the circumference" }
+  };
+  const sectorFr = th => ({ v:th / 360, t:`${th}/360`, name:`sector (${th}°)`, word:`${th}/360 of the circumference` });
+  const frOf = s => s.kind === "sector" ? sectorFr(s.th) : FR[s.kind === "circle" ? "whole" : s.kind];
+  /* the straight edges of each shape, in radii: a semicircle has a diameter, the others two radii */
+  const straightOf = s => s.kind === "semi" ? 2 : s.kind === "circle" ? 0 : 2;
+
+  /* working for a fraction of the circumference of a circle of diameter d: fr × π × d */
+  function arcWork(d, o, fr){
+    const f = fr ? fr.v : 1, ft = fr && fr.t ? fr.t + " " + X + " " : "", a = val(0, d * f, o);
+    if(o.pi === "exact") return ft ? `${ft}π ${X} ${fmt(d)} = ${ft}${piK(d)} = ${a.t}` : `π ${X} ${fmt(d)} = ${a.t}`;
+    if(o.pi === "calc") return `${ft}π ${X} ${fmt(d)} ${a.eq} ${a.t}`;
+    const P = PT(o), whole = PV(o) * d;
+    return ft ? `${ft}${P} ${X} ${fmt(d)} = ${ft}${fmt(whole)} ${a.eq} ${a.t}` : `${P} ${X} ${fmt(d)} ${a.eq} ${a.t}`;
+  }
+  /* the same, from the radius: 2 × π × r */
+  function radWork(r, o){
+    const a = val(0, 2 * r, o);
+    if(o.pi === "exact") return `2 ${X} π ${X} ${fmt(r)} = ${a.t}`;
+    if(o.pi === "calc") return `2 ${X} π ${X} ${fmt(r)} ${a.eq} ${a.t}`;
+    return `2 ${X} ${PT(o)} ${X} ${fmt(r)} = ${PT(o)} ${X} ${fmt(2 * r)} ${a.eq} ${a.t}`;
+  }
+  const estWork = (d, fr) => fr && fr.t ? `${fr.t} ${X} 3 ${X} ${fmt(d)} = ${fmt(3 * d * fr.v)}` : `3 ${X} ${fmt(d)} = ${fmt(3 * d)}`;
+
+  /* ---------------------------------------------------------- making numbers */
+  function makeR(level, used, o){
+    o = o || {};
+    const L = LVK[level];
+    for(let t = 0; t < 500; t++){
+      let r;
+      const lo = o.lo != null ? o.lo : L.lo, hi = o.hi != null ? o.hi : L.hi;
+      if(L.dec && !o.whole){
+        r = Math.random() < .55 ? R(Math.max(1, Math.floor(lo / 2)), Math.min(12, hi)) + .5 : R(11, Math.min(99, hi * 10)) / 10;
+        if(isInt(r)) continue;
+      } else r = R(Math.max(1, Math.ceil(lo)), Math.max(Math.ceil(lo), Math.floor(hi)));
+      if(o.ok && !o.ok(r)) continue;
+      const key = (o.tag || "") + r;
+      if(used.has(key) && t < 400) continue;
+      used.add(key);
+      return r;
+    }
+    return 5;
+  }
+  const tidy = k => isInt(k * 1000);   /* an exact coefficient with at most 3 decimals */
+  const SECTOR_TH = [30, 40, 45, 60, 72, 80, 100, 120, 135, 150, 200, 240, 270, 300];
+
+  /* ---------------------------------------------------------- the problem types */
+  const TYPES = [
+    { k:"A", col:"#7c3aed", bg:"#faf5ff", n:2, title:"Parts of a circle",
+      desc:"A circle with three parts lettered — radius, diameter, chord, arc, sector, segment, tangent or centre. Name them, then a radius ↔ diameter line.",
+      ex:() => exParts() + '<span class="arrow">→</span><span class="m">a = chord</span>' },
+    { k:"B", col:"#0f766e", bg:"#f0fdfa", n:1, title:"C ÷ d is always π",
+      desc:"A table of round objects that were measured. Divide the circumference by the diameter for each, then say what you notice — the teaching tool's discovery, on paper.",
+      ex:() => '<span class="m">mug: 25.1 ÷ 8 ≈ 3.14</span>' },
+    { k:"C", col:"#2563eb", bg:"#eff6ff", n:3, title:"Circumference from the diameter",
+      desc:"Circles with the diameter marked. With fill-in steps the answer space reads C = π × __ = …",
+      ex:() => exGeo({ kind:"circle", r:5, show:"d", em:"perim" }) + '<span class="arrow">→</span><span class="m">π × 10 = 10π</span>' },
+    { k:"D", col:"#1d4ed8", bg:"#eef2ff", n:3, title:"Circumference from the radius",
+      desc:"The radius is marked, so double it first (or use C = 2πr). Forgetting to double is the most common slip — worth its own section.",
+      ex:() => exGeo({ kind:"circle", r:5, show:"r", em:"perim" }) + '<span class="arrow">→</span><span class="m">2 × π × 5 = 10π</span>' },
+    { k:"E", col:"#9333ea", bg:"#faf5ff", n:2, title:"Arc length",
+      desc:"Only the curved part: half, a quarter, three quarters (Medium) or θ/360 (Spicy) of the circumference. Whole circumference first, then the fraction.",
+      ex:() => exGeo({ kind:"quarter", r:4, show:"r", em:"arc" }) + '<span class="arrow">→</span><span class="m">¼ × π × 8 = 2π</span>' },
+    { k:"F", col:"#c026d3", bg:"#fdf4ff", n:4, title:"Perimeter of semicircles, quadrants and sectors",
+      desc:"The whole way round: the curved part PLUS the straight edges (the diameter, or two radii). Three-quarter circles from Medium, sectors with an angle on Spicy.",
+      ex:() => exGeo({ kind:"semi", r:5, show:"d", em:"perim" }) + '<span class="arrow">→</span><span class="m">5π + 10</span>' },
+    { k:"G", col:"#0d9488", bg:"#f0fdfa", n:2, title:"Work backwards",
+      desc:"The circumference is given; find the diameter (÷ π), and from Medium the radius as well. Every answer is a whole number.",
+      ex:() => '<span class="m">C = 12π → d = 12 → r = 6</span>' },
+    { k:"H", col:"#db2777", bg:"#fdf2f8", n:1, title:"Spot the mistake",
+      desc:"A worked answer with a classic error: the radius used as the diameter, πr² instead of the circumference, a semicircle without its diameter, a quadrant with one radius. Explain, then fix.",
+      ex:() => '<span class="m">½ × π × 10 = 5π</span><span class="arrow">→</span><span class="m">+ 10: 5π + 10</span>' },
+    { k:"I", col:"#ea580c", bg:"#fff7ed", n:2, title:"In context",
+      desc:"Wheels, ponds, cakes, clocks, Ferris wheels and garden beds. Is the length a radius or a diameter — and is it the curve only, or all the way round?",
+      ex:() => '<span class="m">a wheel 60 cm across → 60π cm a turn</span>' },
+    { k:"J", col:"#b45309", bg:"#fffbeb", n:2, off:true, title:"Composite shapes",
+      desc:"A running track (two semicircles and two straights) and a rectangle with a semicircle on the end. Add the curved parts to the straight sides — and leave out the joins.",
+      ex:() => exGeo({ kind:"stadium", r:3, L:8, em:"perim" }) + '<span class="arrow">→</span><span class="m">2 × 8 + 6π</span>' },
+    { k:"K", col:"#475569", bg:"#f8fafc", n:12, off:true, title:"Fluency — no diagram",
+      desc:"Diameter or radius in words, no pictures; semicircle perimeters from Mild, a missing diameter from Medium. Tick it on its own for a warm-up.",
+      ex:() => '<span class="m">circle, radius 4 → C =</span><span style="display:inline-block;width:2.2em;border-bottom:1.6px solid currentColor"></span>' }
+  ];
+  function headFor(T, o, g){
+    const pp = " " + piPhrase(o);
+    switch(T.k){
+      case "A": return "Parts of a circle. Name each lettered part, then answer the question underneath.";
+      case "B": return "C ÷ d. Some students measured round objects. Use a calculator to divide each circumference by its diameter (to 2 decimal places). What do you notice?";
+      case "C": return "Find the circumference of each circle. The diameter is marked: C = π × d." + pp;
+      case "D": return "Find the circumference of each circle. The radius is marked — double it to get the diameter first." + pp;
+      case "E": return "Arc length. Find the length of the curved part only: work out the whole circumference, then take the fraction you need." + pp;
+      case "F": return "Perimeter. Find the distance all the way round each shape: the curved part PLUS the straight edges." + pp;
+      case "G": return `Work backwards. The circumference is given. Find the diameter${g && g.qs.some(q => q.ask === "r") ? " and the radius" : ""}: ${o.pi === "exact" ? "divide by π" : "divide by " + PT(o)}.`;
+      case "H": return "Spot the mistake. Explain what went wrong, then find the correct answer." + pp;
+      case "I": return "Problems in context. Is the length a radius or a diameter? Do you need the curved part only, or all the way round?" + pp;
+      case "J": return "Composite shapes. Find the perimeter: add the curved parts and the straight sides, but not the dotted joins." + pp;
+      case "K": return "Fluency. Find the circumference or perimeter, or the missing length." + pp;
+    }
+  }
+
+  /* ---------------------------------------------------------- the parts of a circle */
+  const PART_NAMES = { centre:"centre", radius:"radius", diameter:"diameter", chord:"chord", arc:"arc", sector:"sector", segment:"segment", tangent:"tangent" };
+  const PART_BANK = ["centre", "radius", "diameter", "chord", "arc", "sector", "segment", "tangent"];
+  const SLOT_FEATURES = ["radius", "chord", "arc", "sector", "segment", "tangent"];
+  function makeParts(used){
+    const pair = f => f === "centre" || f === "diameter";
+    if(!used.partDeck || used.partDeck.length < 3) used.partDeck = shuffle(SLOT_FEATURES.concat(["centre", "diameter"]));
+    const out = [];
+    for(let k = used.partDeck.length - 1; k >= 0 && out.length < 3; k--){
+      const f = used.partDeck[k];
+      if(pair(f) && out.some(pair)) continue;
+      out.push(f); used.partDeck.splice(k, 1);
+    }
+    while(out.length < 3) out.push(pick(SLOT_FEATURES.filter(x => !out.includes(x))));
+    return shuffle(out);
+  }
+
+  /* measured objects for B: realistic diameters in cm */
+  const OBJ = [
+    { n:"coin", lo:2, hi:3, dp:1 }, { n:"mug", lo:7, hi:9, dp:1 }, { n:"jar lid", lo:6, hi:9, dp:1 }, { n:"tin can", lo:6.5, hi:8.5, dp:1 },
+    { n:"roll of tape", lo:5, hi:7, dp:1 }, { n:"CD", lo:12, hi:12, dp:0 }, { n:"dinner plate", lo:24, hi:28, dp:0 }, { n:"wall clock", lo:25, hi:35, dp:0 },
+    { n:"bin lid", lo:35, hi:45, dp:0 }, { n:"bike wheel", lo:60, hi:70, dp:0 }, { n:"hula hoop", lo:70, hi:90, dp:0 }, { n:"frisbee", lo:22, hi:27, dp:0 }
+  ];
+
+  /* contexts: the length in words, with their own units and sizes */
+  const CTX = [
+    { id:"wheel",  u:"cm", lo:25, hi:35, d:true,  t:v => `A bike wheel has a diameter of <b>${v} cm</b>. How far does the bike travel in one full turn of the wheel?` },
+    { id:"pond",   u:"m",  lo:1,  hi:6,  d:true,  t:v => `A circular pond is <b>${v} m</b> across. How much fencing is needed to go all the way around it?` },
+    { id:"cake",   u:"cm", lo:8,  hi:14, d:true,  t:v => `A round cake has a diameter of <b>${v} cm</b>. How long a ribbon is needed to wrap once around its side?` },
+    { id:"hoop",   u:"cm", lo:30, hi:45, d:false, t:v => `A hula hoop has a radius of <b>${v} cm</b>. How long is the tube it is made from?` },
+    { id:"ferris", u:"m",  lo:8,  hi:25, d:false, t:v => `A Ferris wheel has a radius of <b>${v} m</b>. How far does a gondola travel in one full turn?` },
+    { id:"clock",  u:"cm", lo:4,  hi:12, d:false, t:v => `The minute hand of a clock is <b>${v} cm</b> long. How far does its tip travel in one hour?` },
+    { id:"pizza",  u:"cm", lo:12, hi:18, d:false, t:v => `A pizza has a radius of <b>${v} cm</b>. How long is the crust around its edge?` },
+    { id:"clock15",u:"cm", lo:4,  hi:12, d:false, part:"quarter", arc:true, minLv:2, t:v => `The minute hand of a clock is <b>${v} cm</b> long. How far does its tip travel in 15 minutes?` },
+    { id:"bed",    u:"m",  lo:1,  hi:4,  d:true,  part:"semi", minLv:1, t:v => `A garden bed is a semicircle with a straight edge <b>${v} m</b> long. How much edging is needed to go all the way around it?` },
+    { id:"sandpit",u:"m",  lo:1,  hi:4,  d:false, part:"quarter", minLv:2, t:v => `A sandpit in the corner of a yard is a quadrant with a radius of <b>${v} m</b>. How much timber edging is needed to go all the way around it?` },
+    { id:"turns",  u:"cm", lo:25, hi:35, d:true,  turns:true, minLv:2, t:(v, n) => `A wheel has a diameter of <b>${v} cm</b>. How far does it roll in <b>${n} full turns</b>? Give your answer in metres.` }
+  ];
+
+  /* ---------------------------------------------------------- making questions */
+  const NAMES = ["Mia","Sam","Noah","Zara","Kai","Lily","Jai","Ava","Leo","Ruby","Omar","Tia"];
+  function partKind(T, lv, i){
+    const kinds = ["semi", "quarter"].concat(lv >= 2 ? ["three"] : [], lv >= 3 ? ["sector"] : []);
+    return kinds[(i + R(0, kinds.length - 1)) % kinds.length];
+  }
+  function makeQ(T, level, i, n, opts, used){
+    const q = { type:T.k, level, cls:LVK[level].cls };
+    const lv = LVI(level), L = LVK[level];
+    if(T.k === "A"){
+      q.parts = makeParts(used);
+      q.rel = i % 2 ? "d" : "r";
+      q.r = makeR(level, used, { tag:"A", hi:Math.min(L.hi, 15) });
+      return q;
+    }
+    if(T.k === "B"){
+      const objs = shuffle(OBJ).slice(0, 4).sort((a, b) => a.lo - b.lo);
+      q.rows = objs.map(ob => {
+        const d = ob.lo === ob.hi ? ob.lo : (ob.dp ? R(ob.lo * 10, ob.hi * 10) / 10 : R(ob.lo, ob.hi));
+        /* a real measurement is a little off: up to about 1% either way */
+        const C = Math.round(Math.PI * d * (1 + (Math.random() - .5) * .018) * 10) / 10;
+        return { n:ob.n, d, C };
+      });
+      return q;
+    }
+    if(T.k === "C"){ q.s = { kind:"circle", r:makeR(level, used, { tag:"C", ok:r => isInt(2 * r * 10) }), show:"d", em:"perim" }; return q; }
+    if(T.k === "D"){ q.s = { kind:"circle", r:makeR(level, used, { tag:"D" }), show:"r", em:"perim" }; return q; }
+    if(T.k === "E" || T.k === "F"){
+      const kind = partKind(T, lv, i);
+      const th = kind === "sector" ? pick(SECTOR_TH) : 0;
+      const fv = kind === "sector" ? th / 360 : FR[kind].v;
+      const r = makeR(level, used, { tag:T.k + kind, whole:kind === "sector", ok:r => tidy(2 * r * fv) });
+      q.s = { kind, r, th, show:kind === "semi" ? (T.k === "F" || i % 2 ? "d" : "r") : "r", em:T.k === "E" ? "arc" : "perim" };
+      return q;
+    }
+    if(T.k === "G"){
+      /* the diameter comes out whole; from Medium the radius as well */
+      q.ask = lv >= 2 ? "r" : "d";
+      q.d = q.ask === "r" ? 2 * makeR(level, used, { whole:true, tag:"G" }) : makeR(level, used, { whole:true, lo:Math.max(3, L.lo), hi:2 * L.hi, tag:"G" });
+      q.s = { kind:"circle", r:q.d / 2, show:"d", missing:true, em:"perim" };
+      return q;
+    }
+    if(T.k === "H"){
+      const kinds = ["rad", "area", "dbl"].concat(lv >= 1 ? ["semi"] : [], lv >= 2 ? ["quart"] : []);
+      q.mk = kinds[(i + R(0, kinds.length - 1)) % kinds.length];
+      const r = makeR(level, used, { whole:lv < 3, tag:"H" });
+      q.s = q.mk === "semi" ? { kind:"semi", r, show:"d", em:"perim" } : q.mk === "quart" ? { kind:"quarter", r, show:"r", em:"perim" }
+        : { kind:"circle", r, show:q.mk === "dbl" ? "d" : "r", em:"perim" };
+      if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+      q.name = used.names.pop();
+      return q;
+    }
+    if(T.k === "I"){
+      const pool = CTX.filter(c => !(c.minLv > lv) && !used.has("I" + c.id));
+      const c = pool.length ? pick(pool) : pick(CTX.filter(c => !(c.minLv > lv)));
+      used.add("I" + c.id);
+      q.c = c;
+      /* the context sets the size; the level sets whole or decimal */
+      let v;
+      if(L.dec && c.hi - c.lo >= 2) v = R(c.lo * 2, c.hi * 2) / 2;
+      else v = R(Math.ceil(c.lo), Math.floor(c.hi));
+      q.v = v;
+      if(c.turns) q.turns = pick([10, 20, 50, 100]);
+      return q;
+    }
+    if(T.k === "J"){
+      const kinds = ["stadium", "rectsemi"];
+      const kind = kinds[(i + R(0, 1)) % 2];
+      const r = makeR(level, used, { whole:true, hi:Math.min(L.hi, 12), tag:"J" + kind });
+      q.s = { kind, r, L:R(Math.max(4, r + 2), Math.max(r + 4, Math.min(40, 3 * r + 4))), em:"perim" };
+      return q;
+    }
+    /* K fluency */
+    const kinds = ["d", "r"].concat(lv >= 1 ? ["semi"] : [], lv >= 2 ? ["back"] : []);
+    q.fk = kinds[i % kinds.length];
+    q.r = makeR(level, used, { whole:q.fk === "back", tag:"K" + q.fk });
+    return q;
+  }
+
+  /* ---------------------------------------------------------- drawing (sizes in mm) */
+  const tw = (s, fs) => String(s).length * fs * .58;
+  const arcPts = (cx, cy, rad, a0, a1, n) => { const out = []; n = n || Math.max(8, Math.ceil(Math.abs(a1 - a0) / 5)); for(let i = 0; i <= n; i++){ const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]); } return out; };
+  function palette(bw){
+    return { fill:bw ? "#e5e7eb" : "rgba(22,163,74,.26)", fill2:bw ? "#d1d5db" : "rgba(124,58,237,.30)", edge:bw ? "#111827" : "#14532d",
+      hl:bw ? "#111827" : "#c2410c", dia:bw ? "#111827" : "#1d4ed8", lab:bw ? "#111827" : "#1f2937", key:"#15803d", ghost:bw ? "#6b7280" : "#64748b",
+      arc:bw ? "#111827" : "#7c3aed", hlPatch:bw ? "#111827" : "#fdba74", diaPatch:bw ? "#111827" : "#93c5fd", tag:bw ? "#111827" : "#7c3aed" };
+  }
+  function frame(o, bb, labs){
+    const lw = Math.max(0, ...labs.map(t => tw(t, o.fs)));
+    /* a radius labelled beyond the rim needs room on the RIGHT only: the shape and its label are centred together */
+    const mx = Math.max(o.fs * 1.4, Math.min(o.w * .3, lw * .62 + 2)), myB = o.below === false ? o.fs * .7 : o.fs * 2.3, myT = o.fs * 1.3;
+    const side = o.sideLab ? Math.min(o.w * .5, lw + 2.8) : 0, mL = o.sideLab ? o.fs * 1.2 : mx, mR = o.sideLab ? side : mx;
+    const sc = Math.min((o.w - mL - mR) / Math.max(.01, bb[2] - bb[0]), (o.h - myB - myT) / Math.max(.01, bb[3] - bb[1]), o.maxS || 1e9);
+    const ox = o.sideLab ? (o.w - (bb[2] - bb[0]) * sc - side) / 2 - bb[0] * sc : (o.w - (bb[2] - bb[0]) * sc) / 2 - bb[0] * sc;
+    const oy = myT + (o.h - myB - myT - (bb[3] - bb[1]) * sc) / 2 + bb[3] * sc;
+    const S = p => [ox + p[0] * sc, oy - p[1] * sc];
+    const pts = A => A.map(p => S(p).map(v => v.toFixed(2)).join(",")).join(" ");
+    const dPath = A => "M" + A.map(p => S(p).map(v => v.toFixed(2)).join(" ")).join("L") + "Z";
+    const ln = (p, q, st) => { const A = S(p), B = S(q); return `<line x1="${A[0].toFixed(2)}" y1="${A[1].toFixed(2)}" x2="${B[0].toFixed(2)}" y2="${B[1].toFixed(2)}" ${st}/>`; };
+    const textAt = (xy, text, fill, weight, size) => `<text x="${xy[0].toFixed(2)}" y="${xy[1].toFixed(2)}" font-size="${(size || o.fs).toFixed(2)}" fill="${fill}" font-weight="${weight || 600}" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#fff" stroke-width="${((size || o.fs) * .3).toFixed(2)}" stroke-linejoin="round">${esc(text)}</text>`;
+    const outside = (p, q, cen, text, fill, weight) => {
+      const A = S(p), B = S(q), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], C = S(cen);
+      const dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy) || 1;
+      let nx = -dy / dl, ny = dx / dl;
+      if(nx * (M[0] - C[0]) + ny * (M[1] - C[1]) < 0){ nx = -nx; ny = -ny; }
+      const off = Math.abs(nx) * tw(text, o.fs) / 2 + Math.abs(ny) * o.fs * .6 + 1.2;
+      return textAt([M[0] + nx * off, M[1] + ny * off], text, fill, weight);
+    };
+    const above = (p, q, text, fill, weight) => {
+      const A = S(p), B = S(q), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy) || 1;
+      let nx = -dy / dl, ny = dx / dl; if(ny > 0 || (Math.abs(ny) < 1e-6 && nx > 0)){ nx = -nx; ny = -ny; }
+      const off = Math.abs(nx) * tw(text, o.fs) / 2 + Math.abs(ny) * o.fs * .62 + .9;
+      return textAt([M[0] + nx * off, M[1] + ny * off], text, fill, weight);
+    };
+    const dot = (p, rr) => { const A = S(p); return `<circle cx="${A[0].toFixed(2)}" cy="${A[1].toFixed(2)}" r="${rr || .6}" fill="${palette(o.bw).edge}"/>`; };
+    const tag = (xy, t) => { const rr = o.fs * .78; return `<circle cx="${xy[0].toFixed(2)}" cy="${xy[1].toFixed(2)}" r="${rr.toFixed(2)}" fill="${palette(o.bw).tag}"/>`
+      + `<text x="${xy[0].toFixed(2)}" y="${(xy[1] + .05).toFixed(2)}" font-size="${(o.fs * 1.02).toFixed(2)}" fill="#fff" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Inter, Arial, sans-serif">${t}</text>`; };
+    /* a label just outside the rim, carrying on from a radius that ends there (the rim is drawn thick,
+       so a label laid along the radius would sit on top of it) */
+    const beyond = (E, text, fill, weight) => {
+      const A = S(E), C = S([0, 0]), dx = A[0] - C[0], dy = A[1] - C[1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+      const off = Math.abs(ux) * tw(text, o.fs) / 2 + Math.abs(uy) * o.fs * .62 + 1.6;
+      return textAt([A[0] + ux * off, A[1] + uy * off], text, fill, weight);
+    };
+    return { S, pts, dPath, ln, textAt, outside, above, beyond, dot, tag, sc };
+  }
+  function wrapSVG(o, g){ return `<svg viewBox="0 0 ${o.w.toFixed(2)} ${o.h.toFixed(2)}" width="${o.w.toFixed(2)}mm" height="${o.h.toFixed(2)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`; }
+
+  /* the outline of each shape, as points (y up), and the curved part on its own */
+  function outline(s){
+    const r = s.r;
+    switch(s.kind){
+      case "circle":  return { P:arcPts(0, 0, r, 0, 360, 90), arcs:[arcPts(0, 0, r, 0, 360, 90)], closed:true };
+      case "semi":    return { P:arcPts(0, 0, r, 0, 180, 48), arcs:[arcPts(0, 0, r, 0, 180, 48)], straights:[[[-r, 0], [r, 0]]] };
+      case "quarter": return { P:[[0, 0]].concat(arcPts(0, 0, r, 0, 90, 30)), arcs:[arcPts(0, 0, r, 0, 90, 30)], straights:[[[0, 0], [r, 0]], [[0, 0], [0, r]]] };
+      case "three":   return { P:[[0, 0]].concat(arcPts(0, 0, r, 0, -270, 80)), arcs:[arcPts(0, 0, r, 0, -270, 80)], straights:[[[0, 0], [r, 0]], [[0, 0], [0, r]]] };
+      case "sector":  { const a0 = 90 - s.th / 2, a1 = 90 + s.th / 2, A = arcPts(0, 0, r, a0, a1, 48);
+                        return { P:[[0, 0]].concat(A), arcs:[A], straights:[[[0, 0], A[0]], [[0, 0], A[A.length - 1]]] }; }
+      case "stadium": { const h = s.L / 2, Rt = arcPts(h, 0, r, -90, 90, 40), Lt = arcPts(-h, 0, r, 90, 270, 40);
+                        return { P:Rt.concat(Lt), arcs:[Rt, Lt], straights:[[[-h, r], [h, r]], [[-h, -r], [h, -r]]], joins:[[[h, -r], [h, r]], [[-h, -r], [-h, r]]] }; }
+      case "rectsemi":{ const Rt = arcPts(0, 0, r, -90, 90, 48);
+                        return { P:[[-s.L, -r], [0, -r]].concat(Rt).concat([[-s.L, r]]), arcs:[Rt], straights:[[[-s.L, -r], [0, -r]], [[-s.L, r], [0, r]], [[-s.L, -r], [-s.L, r]]], joins:[[[0, -r], [0, r]]] }; }
+    }
+  }
+  const bboxOf = P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))];
+
+  function geoSVG(s, o){
+    const col = palette(o.bw), U = o.unit ? " " + o.unit : "";
+    const lab = (name, v, miss) => { const t = miss ? (o.key ? fmt(v) + U : "?") : fmt(v) + U; return o.names && name ? `${name} = ${t}` : t; };
+    const mFill = (miss, normal) => miss ? (o.key ? col.key : "#6b7280") : normal;
+    const W = miss => miss ? 800 : 600;
+    const strong = c => `stroke="${c}" stroke-width="0.55" stroke-linecap="round"`;
+    const r = s.r, shp = outline(s);
+    const bb = bboxOf(shp.P);
+    let labs = [];
+    if(s.kind === "stadium" || s.kind === "rectsemi") labs = [lab("", s.L), lab("", 2 * r)];
+    else labs = [lab("r", r)];
+    const below = s.kind !== "circle";
+    const sideLab = ((s.kind === "circle" || s.kind === "semi") && s.show === "r") || s.kind === "three";
+    const F = frame(Object.assign({}, o, { below, sideLab }), bb, labs), { S, pts, ln, outside, above, beyond, dot, textAt } = F;
+    const thin = `fill="${col.fill}" stroke="${col.edge}" stroke-width="0.4" stroke-linejoin="round"`;
+    let g = `<polygon points="${pts(shp.P)}" ${thin}/>`;
+    /* what is being measured is drawn thick: the curved part only (purple), or all the way round */
+    const curveSt = `fill="none" stroke="${col.arc}" stroke-width="${o.bw ? 1.1 : 1.05}" stroke-linecap="round" stroke-linejoin="round"`;
+    const edgeSt = `stroke="${col.edge}" stroke-width="0.95" stroke-linecap="round"`;
+    if(s.em === "arc" || s.em === "perim") shp.arcs.forEach(A => { g += `<polyline points="${pts(A)}" ${curveSt}/>`; });
+    if(s.em === "perim" && shp.straights) shp.straights.forEach(e => { g += ln(e[0], e[1], edgeSt); });
+    if(shp.joins) shp.joins.forEach(e => { g += ln(e[0], e[1], `stroke="${col.ghost}" stroke-width="0.35" stroke-dasharray="1.2 0.9"`); });
+    if(s.kind === "circle"){
+      if(s.show === "d"){
+        g += ln([-r, 0], [r, 0], strong(col.dia)) + dot([-r, 0]) + dot([r, 0]);
+        g += above([-r, 0], [r, 0], lab("d", 2 * r, s.missing), mFill(s.missing, col.dia), W(s.missing));
+      } else {
+        g += ln([0, 0], [r, 0], strong(col.hl)) + dot([0, 0]);
+        g += beyond([r, 0], lab("r", r, s.missing), mFill(s.missing, col.hl), W(s.missing));
+      }
+    } else if(s.kind === "semi"){
+      if(s.show === "d"){
+        g += ln([-r, 0], [r, 0], strong(col.dia));
+        g += outside([-r, 0], [r, 0], [0, r / 2], lab("d", 2 * r), col.dia);
+      } else {
+        const a = 25 * Math.PI / 180, E = [r * Math.cos(a), r * Math.sin(a)];
+        g += ln([0, 0], E, strong(col.hl)) + dot([0, 0]);
+        g += beyond(E, lab("r", r), col.hl);
+      }
+    } else if(s.kind === "quarter" || s.kind === "three" || s.kind === "sector"){
+      const edge = shp.straights[0];
+      /* the three-quarter circle's radius is labelled on the inside, not in the missing quarter */
+      const cen = s.kind === "quarter" ? [r * .42, r * .42] : s.kind === "three" ? [r * .5, r * .5] : (s.th > 180 ? [0, -r * .3] : [0, r * .6]);
+      g += ln(edge[0], edge[1], strong(col.hl));
+      g += s.kind === "three" ? beyond(edge[1], lab("r", r), col.hl) : outside(edge[0], edge[1], cen, lab("r", r), col.hl);
+      const O = S([0, 0]), m = Math.min(2, F.sc * r * .12);
+      if(s.kind === "sector"){
+        const a0 = 90 - s.th / 2, a1 = 90 + s.th / 2, rr = Math.min(r * .2, 4 / F.sc);
+        g += `<polyline points="${pts(arcPts(0, 0, rr, a0, a1, 24))}" fill="none" stroke="${col.edge}" stroke-width="0.3"/>`;
+        const T = S([0, (s.th > 180 ? -1 : 1) * (rr + o.fs * .75 / F.sc)]);
+        g += textAt(T, s.th + "°", col.lab, 700);
+      } else {
+        g += `<polyline points="${(O[0] + m).toFixed(2)},${O[1].toFixed(2)} ${(O[0] + m).toFixed(2)},${(O[1] - m).toFixed(2)} ${O[0].toFixed(2)},${(O[1] - m).toFixed(2)}" fill="none" stroke="${col.edge}" stroke-width="0.3"/>`;
+      }
+    } else if(s.kind === "stadium"){
+      const h = s.L / 2;
+      g += outside([-h, r], [h, r], [0, 0], lab("", s.L), col.lab);
+      /* the width sits inside, beside the dotted join: outside it would land on the curved end */
+      g += outside([-h, -r], [-h, r], [-h - r, 0], lab("", 2 * r), col.dia);
+    } else if(s.kind === "rectsemi"){
+      g += outside([-s.L, r], [0, r], [-s.L / 2, 0], lab("", s.L), col.lab);
+      g += outside([-s.L, -r], [-s.L, r], [0, 0], lab("", 2 * r), col.dia);
+    }
+    return wrapSVG(o, g);
+  }
+
+  /* three lettered parts of a circle, each in its own part of the picture */
+  const SLOTS = [50, 145, 270];
+  function partsSVG(q, o){
+    const col = palette(o.bw), r = 1, letters = ["a", "b", "c"];
+    const deg = a => a * Math.PI / 180, at = (a, rad) => [rad * Math.cos(deg(a)), rad * Math.sin(deg(a))];
+    let extra = [];
+    q.parts.forEach((f, i) => { if(f === "tangent"){ const m = SLOTS[i], T = at(m, 1), u = [-Math.sin(deg(m)), Math.cos(deg(m))]; extra.push([T[0] + u[0] * .8, T[1] + u[1] * .8], [T[0] - u[0] * .8, T[1] - u[1] * .8]); } });
+    const bb = bboxOf(arcPts(0, 0, 1.2, 0, 360, 36).concat(extra));
+    const F = frame(Object.assign({}, o, { below:false }), bb, []), { S, pts, ln, dot, tag } = F;
+    let g = `<polygon points="${pts(arcPts(0, 0, r, 0, 360, 90))}" fill="${o.bw ? "#f9fafb" : "rgba(22,163,74,.10)"}" stroke="${col.edge}" stroke-width="0.45"/>`;
+    let tags = "";
+    const feat = `stroke="${col.arc}" stroke-width="0.8" stroke-linecap="round"`;
+    q.parts.forEach((f, i) => {
+      const m = SLOTS[i], L = letters[i];
+      let tp;
+      if(f === "radius"){ g += ln([0, 0], at(m, 1), feat); tp = at(m + 12, .62); }
+      else if(f === "chord"){ const A = at(m - 38, 1), B = at(m + 38, 1); g += ln(A, B, feat); tp = at(m, .58); }
+      else if(f === "arc"){ g += `<polyline points="${pts(arcPts(0, 0, 1, m - 32, m + 32, 30))}" fill="none" stroke="${col.arc}" stroke-width="1.1" stroke-linecap="round"/>`; tp = at(m, 1.2); }
+      else if(f === "sector"){ g += `<polygon points="${pts([[0, 0]].concat(arcPts(0, 0, 1, m - 30, m + 30, 30)))}" fill="${col.fill2}" stroke="${col.arc}" stroke-width="0.4"/>`; tp = at(m, .6); }
+      else if(f === "segment"){ g += `<polygon points="${pts(arcPts(0, 0, 1, m - 48, m + 48, 40))}" fill="${col.fill2}" stroke="${col.arc}" stroke-width="0.4"/>`; tp = at(m, .84); }
+      else if(f === "tangent"){ const T = at(m, 1), u = [-Math.sin(deg(m)), Math.cos(deg(m))]; g += ln([T[0] + u[0] * .8, T[1] + u[1] * .8], [T[0] - u[0] * .8, T[1] - u[1] * .8], feat) + dot(T, .55); tp = [T[0] + u[0] * .62 + Math.cos(deg(m)) * .17, T[1] + u[1] * .62 + Math.sin(deg(m)) * .17]; }
+      else if(f === "diameter"){ g += ln([-1, 0], [1, 0], feat); tp = [-.62, -.17]; }
+      else { tp = at(340, .3); }
+      if(f === "centre") g += dot([0, 0], .9);
+      tags += tag(S(tp), L);
+    });
+    if(!q.parts.includes("centre")) g += dot([0, 0], .55);
+    return wrapSVG(o, g + tags);
+  }
+
+  /* page 1's picture: the circumference unrolled is three diameters and a bit */
+  function unrollSVG(o){
+    const col = palette(o.bw), u = 2 * .56, x0 = 1.55, y = -.15;   /* one diameter on the line is u long */
+    const bb = [-1, -1, x0 + Math.PI * u + .15, 1];
+    const F = frame(Object.assign({}, o, { below:false }), bb, []), { S, pts, ln, textAt, dot } = F;
+    let g = `<polygon points="${pts(arcPts(0, 0, 1, 0, 360, 90))}" fill="${col.fill}" stroke="${col.arc}" stroke-width="0.9"/>`;
+    g += ln([-1, 0], [1, 0], `stroke="${col.dia}" stroke-width="0.55"`) + dot([-1, 0]) + dot([1, 0]);
+    g += textAt(S([0, .24]), "d", col.dia, 700);
+    g += ln([x0, y], [x0 + Math.PI * u, y], `stroke="${col.arc}" stroke-width="0.9"`);
+    for(let k = 0; k <= 3; k++) g += ln([x0 + k * u, y - .1], [x0 + k * u, y + .1], `stroke="${col.dia}" stroke-width="0.4"`);
+    for(let k = 0; k < 3; k++) g += textAt(S([x0 + (k + .5) * u, y - .3]), "d", col.dia, 700);
+    g += textAt(S([x0 + (3 + (Math.PI - 3) / 2) * u + .12, y - .3]), "a bit", col.hl, 800, o.fs * .72);
+    g += textAt(S([x0 + Math.PI * u / 2, y + .42]), "C, unrolled", col.arc, 700, o.fs * .9);
+    return wrapSVG(o, g);
+  }
+  function exGeo(s){ return geoSVG(s, { w:34, h:19, fs:2.3, unit:"", names:false }).replace(/width="[^"]*mm" height="[^"]*mm"/, ""); }
+  function exParts(){ return partsSVG({ parts:["chord", "sector", "tangent"] }, { w:26, h:19, fs:2.3 }).replace(/width="[^"]*mm" height="[^"]*mm"/, ""); }
+
+  /* ---------------------------------------------------------- sizes */
+  const COLS = { roomy:2, normal:2, tight:3 };
+  const DIAGH = { roomy:44, normal:32, tight:26 };
+  const FS = { roomy:4.2, normal:3.6, tight:3.1 };
+  const FLU_COLS = { roomy:2, normal:2, tight:2 };
+  const colsFor = (t, o) => t === "K" ? FLU_COLS[o.density] : (t === "H" || t === "B") ? 1 : (t === "A" || t === "I" || t === "J") ? Math.min(2, o.cols) : o.cols;
+  const cardInner = cols => (186 - 3 * (cols - 1)) / cols - 6.6;
+
+  /* ---------------------------------------------------------- cards */
+  const uu = (o, unit) => { const u = unit !== undefined ? unit : o.units; return u ? `<span class="u"> ${u}</span>` : '<span class="u"> units</span>'; };
+  const uT = (o, unit) => { const u = unit !== undefined ? unit : o.units; return u ? " " + u : " units"; };
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab${/=/.test(lab) ? " mth" : ""}">${lab}</span>` : ""}${txt}</div>`;
+  const keyWhy = txt => `<div class="keyWhy">${txt}</div>`;
+  const bl = c => `<span class="ln${c ? " " + c : ""}"></span>`;
+  const tx = s => `<span class="t">${s}</span>`;
+  const row = (...parts) => `<div class="ansLine">${parts.join("")}</div>`;
+  const ansLine = (lab, o, unit) => row(`<span class="lab big">${lab}</span>`, bl(), uu(o, unit));
+  function pic(s, o, w, key){ return `<div class="pic">${geoSVG(s, { w, h:DIAGH[o.density], fs:FS[o.density], bw:o.bw, unit:o.units, key, names:o.names })}</div>`; }
+  const est = o => o.est && o.pi !== "p3";
+  const eqT = o => o.pi === "calc" ? "≈" : "=";
+  /* the fill-in steps for "circumference of a circle of diameter __" */
+  function cFrame(o, fromR, unit){
+    const P = PT(o), u = uu(o, unit);
+    if(fromR) return row(tx("d = 2 ×"), bl("xs"), tx("="), bl("sm"), uu(o, unit)) + row(tx(`C = ${P} ×`), bl("sm"), tx(eqT(o)), bl(), u);
+    return row(tx(`C = ${P} ×`), bl("sm"), tx(eqT(o)), bl(), u);
+  }
+  const estRow = (o, unit) => row(`<span class="lab">Estimate</span>`, tx("3 ×"), bl("xs"), tx("="), bl(), uu(o, unit));
+  function answerSpace(o, frameHTML, lab, unit){
+    if(o.work === "frame") return frameHTML;
+    if(o.work === "lines") return lines(2) + ansLine(lab || "C =", o, unit);
+    return ansLine(lab || "C =", o, unit);
+  }
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  /* the key line for the perimeter of a part-circle: curved + straight */
+  function perimKey(s, o, unit){
+    const r = s.r, d = 2 * r, fr = frOf(s), str = straightOf(s) * r, U = uT(o, unit);
+    const P = val(str, d * fr.v, o), curve = val(0, d * fr.v, o);
+    const sWord = s.kind === "semi" ? `the diameter, ${fmt(d)}` : `two radii, 2 ${X} ${fmt(r)} = ${fmt(str)}`;
+    let tot;
+    if(o.pi === "exact") tot = `${curve.t} + ${fmt(str)} = ${P.t}`;
+    else tot = `${curve.t} + ${fmt(str)} ${P.eq} ${P.t}`;
+    return keyLine("Curved part", arcWork(d, o, fr) + U) + keyLine("Straight", sWord + U) + keyLine("P =", tot + U);
+  }
+
+  function cardHTML(q, n, o, key){
+    const cols = colsFor(q.type, o), w = cardInner(cols), s = q.s;
+    if(q.type === "A"){
+      const svg = `<div class="pic">${partsSVG(q, { w:Math.min(w * .9, 66), h:Math.max(36, DIAGH[o.density] * 1.2), fs:Math.max(3.4, FS[o.density]), bw:o.bw })}</div>`;
+      const bank = !key && o.bank ? `<div class="bank">${PART_BANK.map(x => `<span>${x}</span>`).join("")}</div>` : "";
+      const names = ["a", "b", "c"].map((L, i) => key
+        ? `<div class="ansLine"><span class="tag">${L}</span>${tx(`<span class="kName">${PART_NAMES[q.parts[i]]}</span>`)}</div>`
+        : `<div class="ansLine"><span class="tag">${L}</span>${bl()}</div>`).join("");
+      const U = uT(o), r = q.r;
+      const rel = q.rel === "r"
+        ? (key ? keyLine("", `Radius ${fmt(r)}${U}, so the diameter is 2 ${X} ${fmt(r)} = ${fmt(2 * r)}${U}.`) : row(tx(`Radius ${fmt(r)}${U}. Diameter =`), bl(), uu(o)))
+        : (key ? keyLine("", `Diameter ${fmt(2 * r)}${U}, so the radius is ${fmt(2 * r)} ÷ 2 = ${fmt(r)}${U}.`) : row(tx(`Diameter ${fmt(2 * r)}${U}. Radius =`), bl(), uu(o)));
+      return `<div class="qCard">${top(q, n, '<span class="word">Name the parts</span>')}${svg}${bank}<div class="partRows">${names}</div>${rel}</div>`;
+    }
+    if(q.type === "B"){
+      const body = q.rows.map(rw => `<tr><td>${esc(rw.n)}</td><td class="m">${fmt(rw.C)} cm</td><td class="m">${fmt(rw.d)} cm</td>`
+        + (key ? `<td class="k">${fmt(rw.C)} ÷ ${fmt(rw.d)} ≈ ${(rw.C / rw.d).toFixed(2)}</td>` : "<td></td>") + "</tr>").join("");
+      const tbl = `<table class="meas"><thead><tr><th>Object</th><th>Circumference C</th><th>Diameter d</th><th>C ÷ d</th></tr></thead><tbody>${body}</tbody></table>`;
+      const after = key ? keyLine("", "Every answer is close to 3.14. C ÷ d is the same for every circle: it is π. The small differences come from measuring.")
+        : `<div class="workHead">What do you notice? Why aren't they all exactly the same?</div>${lines(2)}`;
+      return `<div class="qCard">${top(q, n, '<span class="word">Measured circles</span>')}${tbl}${after}</div>`;
+    }
+    if(q.type === "C" || q.type === "D"){
+      const r = s.r, d = 2 * r;
+      let body;
+      if(key){
+        body = (q.type === "D" ? keyLine("d =", `2 ${X} ${fmt(r)} = ${fmt(d)}${uT(o)}`) : "")
+          + (est(o) ? keyLine("Estimate", estWork(d) + uT(o)) : "")
+          + keyLine("C =", arcWork(d, o) + uT(o))
+          + (q.type === "D" && o.pi !== "exact" ? keyWhy(`Or C = 2πr: ${radWork(r, o)}.`) : "");
+      } else {
+        body = (est(o) ? estRow(o) : "") + answerSpace(o, cFrame(o, q.type === "D"));
+        if(q.type === "D" && o.work !== "frame" && o.work !== "answer") body = row(tx("d ="), bl("sm"), uu(o)) + body;
+      }
+      return `<div class="qCard">${top(q, n, `<span class="word">Circle</span>`)}${pic(s, o, w, key)}${body}</div>`;
+    }
+    if(q.type === "E"){
+      const r = s.r, d = 2 * r, fr = frOf(s), A = val(0, d * fr.v, o);
+      let body;
+      if(key){
+        body = (s.show === "r" ? keyLine("d =", `2 ${X} ${fmt(r)} = ${fmt(d)}${uT(o)}`) : "")
+          + (est(o) ? keyLine("Estimate", estWork(d, fr) + uT(o)) : "")
+          + keyLine("Arc =", arcWork(d, o, fr) + uT(o))
+          + keyWhy(`The arc of a ${fr.name} is ${fr.word}.`);
+      } else {
+        const fd = row(`<span class="lab">Fraction of the circle</span>`, bl("sm"))
+          + row(`<span class="lab">Whole circumference</span>`, bl(), uu(o))
+          + row(`<span class="lab big">Arc =</span>`, bl(), uu(o));
+        body = (est(o) ? estRow(o) : "") + (o.work === "frame" ? fd : answerSpace(o, "", "Arc ="));
+      }
+      return `<div class="qCard">${top(q, n, `<span class="word">${cap(fr.name)} — the arc</span>`)}${pic(s, o, w, key)}${body}</div>`;
+    }
+    if(q.type === "F"){
+      const fr = frOf(s);
+      let body;
+      if(key) body = perimKey(s, o) + keyWhy(`Curved part + ${s.kind === "semi" ? "the diameter" : "two radii"}.`);
+      else {
+        const fd = row(`<span class="lab">Curved part</span>`, bl(), uu(o))
+          + row(`<span class="lab">Straight edges</span>`, bl(), uu(o))
+          + row(`<span class="lab big">Perimeter =</span>`, bl(), uu(o));
+        body = (est(o) ? estRow(o) : "") + (o.work === "frame" ? fd : answerSpace(o, "", "Perimeter ="));
+      }
+      return `<div class="qCard">${top(q, n, `<span class="word">${cap(fr.name)}</span>`)}${pic(s, o, w, key)}${body}</div>`;
+    }
+    if(q.type === "G"){
+      const d = q.d, Cg = o.pi === "exact" ? piK(d) : o.pi === "calc" ? (Math.PI * d).toFixed(2) : fmt(PV(o) * d);
+      const head = `<span class="expr">C = ${Cg}${uT(o)}</span>`;
+      let body;
+      if(key){
+        const step = o.pi === "exact" ? `${Cg} ÷ π = ${fmt(d)}` : o.pi === "calc" ? `${Cg} ÷ π ≈ ${(+Cg / Math.PI).toFixed(2)}, so ${fmt(d)}` : `${Cg} ÷ ${PT(o)} = ${fmt(d)}`;
+        body = keyLine("d =", step + uT(o)) + (q.ask === "r" ? keyLine("r =", `${fmt(d)} ÷ 2 = ${fmt(d / 2)}${uT(o)}`) : "");
+      } else {
+        body = row(tx("d ="), bl(), uu(o)) + (q.ask === "r" ? row(tx("r ="), bl(), uu(o)) : "");
+      }
+      return `<div class="qCard">${top(q, n, head)}${pic(s, o, w, key)}${body}</div>`;
+    }
+    if(q.type === "H"){
+      const r = s.r, d = 2 * r, U = uT(o), P = PT(o);
+      let work, what, right, what2 = "Correct circumference";
+      if(q.mk === "rad"){
+        const Aw = val(0, r, o);
+        work = o.pi === "exact" ? `π ${X} ${fmt(r)} = ${Aw.t}` : `${P} ${X} ${fmt(r)} ${Aw.eq} ${Aw.t}`;
+        what = `Used the radius (${fmt(r)}) as the diameter. C = π × d, and the diameter is 2 ${X} ${fmt(r)} = ${fmt(d)}.`;
+        right = arcWork(d, o);
+      } else if(q.mk === "area"){
+        const Aw = val(0, r * r, o);
+        work = o.pi === "exact" ? `π ${X} ${fmt(r)}² = ${Aw.t}` : `${P} ${X} ${fmt(r)}² ${Aw.eq} ${Aw.t}`;
+        what = `Used πr², which is the AREA (the inside). The circumference is the distance around: π ${X} d.`;
+        right = arcWork(d, o);
+      } else if(q.mk === "dbl"){
+        const Aw = val(0, 2 * d, o);
+        work = o.pi === "exact" ? `2 ${X} π ${X} ${fmt(d)} = ${Aw.t}` : `2 ${X} ${P} ${X} ${fmt(d)} ${Aw.eq} ${Aw.t}`;
+        what = `Doubled the diameter. C = 2πr uses the RADIUS; with the diameter it is just π ${X} ${fmt(d)}.`;
+        right = arcWork(d, o);
+      } else if(q.mk === "semi"){
+        const Aw = val(0, d / 2, o);
+        work = o.pi === "exact" ? `½ ${X} π ${X} ${fmt(d)} = ${Aw.t}` : `½ ${X} ${P} ${X} ${fmt(d)} ${Aw.eq} ${Aw.t}`;
+        what = `That is only the curved part. The perimeter goes all the way round, so add the diameter, ${fmt(d)}.`;
+        right = (() => { const v = val(d, d / 2, o); return `${Aw.t} + ${fmt(d)} ${v.eq} ${v.t}`; })();
+        what2 = "Correct perimeter";
+      } else {
+        const Aw = val(0, d / 4, o), half = val(r, d / 4, o), v = val(2 * r, d / 4, o);
+        work = `¼ ${X} ${o.pi === "exact" ? "π" : P} ${X} ${fmt(d)} + ${fmt(r)} ${half.eq} ${half.t}`;
+        what = `Added only one radius. A quadrant has two straight edges, both radii: ${fmt(r)} + ${fmt(r)} = ${fmt(2 * r)}.`;
+        right = `${Aw.t} + ${fmt(2 * r)} ${v.eq} ${v.t}`;
+        what2 = "Correct perimeter";
+      }
+      const shapeName = s.kind === "semi" ? "perimeter of the semicircle" : s.kind === "quarter" ? "perimeter of the quadrant" : "circumference of the circle";
+      const side = `<div class="said"><b>${esc(q.name)}</b> worked out the ${shapeName}:<div class="saidM">${work}${U}</div></div>`
+        + (key ? keyLine("", what) + keyLine(what2, right + U)
+               : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine(what2 + " =", o)}`);
+      return `<div class="qCard full">${top(q, n, '<span class="word">Spot the mistake</span>')}<div class="split">${pic(s, o, Math.min(56, w * .36), key)}<div class="side">${side}</div></div></div>`;
+    }
+    if(q.type === "I"){
+      const c = q.c, v = q.v, U = " " + c.u;
+      const d = c.d ? v : 2 * v, r = d / 2, fr = c.part ? FR[c.part] : null;
+      let body, txt = c.turns ? c.t(fmt(v), q.turns) : c.t(fmt(v));
+      if(key){
+        const first = c.d ? keyWhy(`${fmt(v)} ${c.u} is the diameter.`) : keyLine("d =", `2 ${X} ${fmt(v)} = ${fmt(d)}${U}`);
+        if(c.turns){
+          const cm = val(0, d * q.turns, o), m = val(0, d * q.turns / 100, o);
+          body = first + keyLine("One turn", arcWork(d, o) + U)
+            + keyLine(`${q.turns} turns`, o.pi === "exact" ? `${q.turns} ${X} ${piK(d)} = ${cm.t} cm = ${m.t} m`
+                                                           : `${q.turns} ${X} ${PT(o)} ${X} ${fmt(d)} ${cm.eq} ${cm.t} cm ${m.eq} ${m.t} m`)
+            + keyWhy("100 cm = 1 m, so divide by 100.");
+        } else if(fr && c.arc){
+          body = first + keyLine("Arc =", arcWork(d, o, fr) + U) + keyWhy(`15 minutes is a quarter of a turn.`);
+        } else if(fr){
+          body = first + perimKey({ kind:c.part, r }, o, c.u);
+        } else body = first + keyLine("C =", arcWork(d, o) + U);
+      } else {
+        const lab = fr && !c.arc ? "Perimeter =" : c.turns ? "Distance =" : "Answer =";
+        body = (o.work === "answer" ? "" : lines(o.work === "frame" ? 2 : 2)) + (est(o) && !c.turns ? estRow(o, c.u) : "") + ansLine(lab, o, c.turns ? "m" : c.u);
+      }
+      return `<div class="qCard">${top(q, n, "")}<div class="qText">${txt}</div>${body}</div>`;
+    }
+    if(q.type === "J"){
+      const r = s.r, d = 2 * r, U = uT(o);
+      let body;
+      if(s.kind === "stadium"){
+        const P = val(2 * s.L, d, o), curve = val(0, d, o);
+        body = key ? keyLine("Curved", `two semicircles make one circle: ${arcWork(d, o)}${U}`) + keyLine("Straight", `2 ${X} ${fmt(s.L)} = ${fmt(2 * s.L)}${U}`) + keyLine("P =", `${curve.t} + ${fmt(2 * s.L)} ${P.eq} ${P.t}${U}`)
+          : (o.work === "frame" ? row(`<span class="lab">Curved parts</span>`, bl(), uu(o)) + row(`<span class="lab">Straight sides</span>`, bl(), uu(o)) + ansLine("Perimeter =", o) : answerSpace(o, "", "Perimeter ="));
+      } else {
+        const P = val(2 * s.L + d, d / 2, o), curve = val(0, d / 2, o), st = 2 * s.L + d;
+        body = key ? keyLine("Curved", `${arcWork(d, o, FR.semi)}${U}`) + keyLine("Straight", `${fmt(s.L)} + ${fmt(s.L)} + ${fmt(d)} = ${fmt(st)}${U}`) + keyLine("P =", `${curve.t} + ${fmt(st)} ${P.eq} ${P.t}${U}`)
+            + keyWhy("The dotted join is inside the shape, so it is not part of the perimeter.")
+          : (o.work === "frame" ? row(`<span class="lab">Curved part</span>`, bl(), uu(o)) + row(`<span class="lab">Straight sides</span>`, bl(), uu(o)) + ansLine("Perimeter =", o) : answerSpace(o, "", "Perimeter ="));
+      }
+      return `<div class="qCard">${top(q, n, `<span class="word">${s.kind === "stadium" ? "Running track" : "Rectangle and semicircle"}</span>`)}${pic(s, o, w, key)}${body}</div>`;
+    }
+    /* K fluency */
+    const r = q.r, U1 = uT(o);
+    let ask, ans;
+    if(q.fk === "d"){ ask = `circle, diameter ${fmt(2 * r)}${U1}. C =`; ans = val(0, 2 * r, o); }
+    else if(q.fk === "r"){ ask = `circle, radius ${fmt(r)}${U1}. C =`; ans = val(0, 2 * r, o); }
+    else if(q.fk === "semi"){ ask = `semicircle, diameter ${fmt(2 * r)}${U1}. Perimeter =`; ans = val(2 * r, r, o); }
+    else {
+      const Cg = o.pi === "exact" ? piK(2 * r) : o.pi === "calc" ? (Math.PI * 2 * r).toFixed(2) : fmt(PV(o) * 2 * r);
+      ask = `circumference ${Cg}${U1}. Diameter =`; ans = { t:fmt(2 * r), eq:"=" };
+      return `<div class="qCard flu">${top(q, n, `<span class="word">${ask}</span>` + (key ? `<span class="fluAns">${ans.t}${U1}</span>` : '<span class="ln"></span>'))}</div>`;
+    }
+    return `<div class="qCard flu">${top(q, n, `<span class="word">${ask}</span>` + (key ? `<span class="fluAns">${ans.eq === "≈" ? "≈ " : ""}${ans.t}</span>` : '<span class="ln"></span>'))}</div>`;
+  }
+
+  /* ---------------------------------------------------------- page furniture */
+  function exampleHTML(o){
+    const svg = unrollSVG({ w:66, h:26, fs:3, bw:o.bw });
+    const U = uT(o);
+    let l = `<div class="exLine"><span class="k">UNROLLED</span>three diameters and a bit: the circumference is π diameters</div>`;
+    if(o.formula) l += `<div class="exLine"><span class="k">SO</span>C = πd = 2πr</div>`;
+    l += `<div class="exLine"><span class="k">DIAMETER 10</span>C = ${arcWork(10, o)}${U}</div>`;
+    if($("kD").checked || $("kI").checked) l += `<div class="exLine"><span class="k">RADIUS?</span>Double it first: r = 5, so d = 10</div>`;
+    if($("kF").checked || $("kJ").checked){ const P = val(10, 5, o); l += `<div class="exLine"><span class="k">SEMICIRCLE</span>curved part + diameter: ½ ${X} ${o.pi === "exact" ? "π" : PT(o)} ${X} 10 + 10 ${P.eq} ${P.t}${U}</div>`; }
+    return `<div class="exStrip">${svg}<div class="exBody"><div class="exHead">Worked example — the circumference</div>${l}</div></div>`;
+  }
+  function secHeadHTML(g, cont, o){
+    return `<div class="secHead" style="--sc:${g.T.col};--sc-bg:${g.T.bg}"><span class="secLetter">${g.T.k}</span>`
+      + `<span class="secText">${esc(headFor(g.T, o, g))}</span>${cont ? '<span class="secCont">continued</span>' : ""}</div>`;
+  }
+  const levelLabel = o => o.levels.map(k => LVK[k].name).join(" → ");
+  function pageHTML(inner, o, key, no, total){
+    return `<section class="page d-${o.density}${o.bw ? " bw" : ""}${key ? " isKey" : ""}">`
+      + '<div class="pageHeader"><div>'
+      + `<div class="hdrTitle">Circumference and Sectors${key ? " — ANSWERS" : ""}</div>`
+      + `<div class="hdrSub">${key ? "Answer key · " : ""}${esc(levelLabel(o))} · ${esc(PI_MODES[o.pi].lab)} · MA4-LEN-C-01 · diagrams not to scale</div></div>`
+      + (!key && o.name ? '<div class="nameDate"><div class="lineField"><span class="lineLabel">Name</span><span class="lineBox"></span></div>'
+        + '<div class="lineField"><span class="lineLabel">Date</span><span class="lineBox"></span></div></div>' : "")
+      + `</div><div class="sheet">${inner}</div>`
+      + `<div class="pageFooter"><span>Page ${no} of ${total}</span><span><a href="${SITE}">www.millsmathstools.au</a></span></div></section>`;
+  }
+
+  /* ---------------------------------------------------------- build */
+  let PI = "p314";
+  function readOpts(){
+    const density = $("densitySel").value;
+    const levels = LV.map(l => l.k).filter(k => $("lv" + k).checked);
+    return {
+      levels:levels.length ? levels : ["mild"], density, cols:COLS[density], bw:$("colourSel").value === "bw",
+      pi:PI, dp:parseInt($("dpSel").value, 10), work:$("workSel").value, units:$("unitSel").value,
+      est:$("estToggle").checked, names:$("namesToggle").checked, bank:$("bankToggle").checked,
+      example:$("exToggle").checked, formula:$("formulaToggle").checked, name:$("nameToggle").checked, key:$("keyToggle").checked
+    };
+  }
+  function buildQuestions(o){
+    const used = new Set(), groups = [];
+    let num = 0, total = 0;
+    TYPES.forEach(T => {
+      if(!$("k" + T.k).checked) return;
+      const n = Math.max(0, Math.min(30, parseInt($("n" + T.k).value, 10) || 0));
+      if(!n) return;
+      const qs = [];
+      for(let i = 0; i < n; i++){ const q = makeQ(T, levelAt(o.levels, i, n), i, n, o, used); if(q) qs.push(q); }
+      total += qs.length;
+      groups.push({ T, qs });
+    });
+    if(!total) return { error:"Tick at least one problem type and give it a number of questions." };
+    groups.forEach(g => g.qs.forEach(q => { q.n = ++num; }));
+    return { groups };
+  }
+  /* MEASURED, THEN PACKED: every row of cards is drawn into a real page off screen and its height read back */
+  function measureAndPack(groups, o, key){
+    const m = $("measure");
+    m.innerHTML = pageHTML("", o, key, 1, 1);
+    const sheet = m.querySelector(".sheet");
+    const cs = getComputedStyle(sheet);
+    const room = sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    let stripH = 0;
+    if(o.example && !key){ sheet.innerHTML = exampleHTML(o); stripH = sheet.firstElementChild.getBoundingClientRect().height + 3 * PX_MM; sheet.innerHTML = ""; }
+    const units = [];
+    groups.forEach(g => {
+      const sec = document.createElement("div"); sec.className = "section";
+      sec.innerHTML = secHeadHTML(g, true, o);
+      sheet.appendChild(sec);
+      const headH = sec.getBoundingClientRect().height + 3 * PX_MM;
+      const gc = colsFor(g.T.k, o), rows = [];
+      for(let i = 0; i < g.qs.length; i += gc) rows.push(g.qs.slice(i, i + gc));
+      rows.forEach(r => {
+        const grid = document.createElement("div");
+        grid.className = "qGrid"; grid.style.setProperty("--cols", gc);
+        grid.innerHTML = r.map(q => cardHTML(q, q.n, o, key)).join("");
+        sec.appendChild(grid);
+        const h = grid.getBoundingClientRect().height + 3 * PX_MM;
+        grid.remove();
+        units.push({ g, row:r, h, headH });
+      });
+      sec.remove();
+    });
+    m.innerHTML = "";
+    const pages = [];
+    let cur = [], used = stripH, lastG = null;
+    units.forEach(u => {
+      const cost = (lastG === u.g ? 0 : u.headH) + u.h;
+      if(cur.length && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
+      used += (lastG === u.g ? 0 : u.headH) + u.h; cur.push(u); lastG = u.g;
+    });
+    if(cur.length) pages.push(cur);
+    pages.left = pages.map((pu, i) => {
+      let u2 = i === 0 && o.example && !key ? stripH : 0, l2 = null;
+      pu.forEach(u => { u2 += (l2 === u.g ? 0 : u.headH) + u.h; l2 = u.g; });
+      return room - u2;
+    });
+    return pages;
+  }
+  /* a different "Your turn" on each page that has room */
+  const YT = [
+    "Find something round near you. Measure its diameter and its circumference with a piece of string. Divide C by d. How close to π did you get?",
+    "Double the radius of a circle. What happens to its circumference? Try a radius of 3 and a radius of 6, then explain why.",
+    "Sketch a semicircle with a diameter of 8. Why is its perimeter NOT half the circumference of the whole circle? Work out both.",
+    "A square has sides of 10. A circle fits exactly inside it. Which is longer: the perimeter of the square or the circumference of the circle? By how much?",
+    "Design a running track with a perimeter of about 400 m: two straights and two semicircles. Choose the length of the straights and find the diameter of the ends."
+  ];
+  function yourTurnHTML(px, n){
+    const drawPx = Math.max(18 * PX_MM, Math.min(110 * PX_MM, px - 24 * PX_MM));
+    return `<div class="yourTurn"><div class="ytHead"><span class="star">★</span>Your turn</div><div class="ytText">${YT[n % YT.length]}</div>`
+      + `<div class="drawBox" style="--drawH:${drawPx.toFixed(0)}px"></div></div>`;
+  }
+  function pagesHTML(pages, o, key){
+    const seen = new Set(); let ytN = 0;
+    return pages.map((pu, i) => {
+      let inner = (i === 0 && o.example && !key) ? exampleHTML(o) : "";
+      let lastG = null, open = false;
+      pu.forEach(u => {
+        if(u.g !== lastG){
+          if(open) inner += "</div>";
+          inner += '<div class="section">' + secHeadHTML(u.g, seen.has(u.g), o);
+          seen.add(u.g); open = true; lastG = u.g;
+        }
+        inner += `<div class="qGrid" style="--cols:${colsFor(u.g.T.k, o)}">` + u.row.map(q => cardHTML(q, q.n, o, key)).join("") + "</div>";
+      });
+      if(open) inner += "</div>";
+      if(!key && pages.left[i] > 44 * PX_MM) inner += yourTurnHTML(pages.left[i] - 4 * PX_MM, ytN++);
+      return inner;
+    }).map((inner, i, all) => pageHTML(inner, o, key, i + 1, all.length)).join("");
+  }
+
+  let LAST = null;
+  /* settings that change WHAT is asked re-roll; π, rounding, units and looks don't */
+  const sigOf = o => o.levels.join();
+  function generate(reroll){
+    const o = readOpts();
+    piUI(o);
+    if(reroll || !LAST || LAST.sig !== sigOf(o)){
+      const b = buildQuestions(o);
+      if(b.error){ $("out").innerHTML = `<p class="note warn">${esc(b.error)}</p>`; LAST = null; return; }
+      b.sig = sigOf(o);
+      LAST = b;
+    }
+    const pages = measureAndPack(LAST.groups, o, false);
+    let html = pagesHTML(pages, o, false);
+    if(o.key) html += pagesHTML(measureAndPack(LAST.groups, o, true), o, true);
+    $("out").innerHTML = html;
+    fitPass();
+  }
+  function fitPass(){
+    document.querySelectorAll("#out .qCard").forEach(c => {
+      c.querySelectorAll(".qTop, .ansLine, .keyAns").forEach(t => {
+        let guard = 0;
+        while(t.scrollWidth > t.clientWidth + 1 && guard++ < 14){
+          const els = t.classList.contains("qTop") ? t.querySelectorAll(".expr, .word, .fluAns") : [t];
+          els.forEach(e => { e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * .93) + "px"; });
+        }
+      });
+    });
+    document.querySelectorAll("#out .page").forEach(p => {
+      const yt = p.querySelector(".yourTurn"); if(!yt) return;
+      const sb = p.querySelector(".sheet").getBoundingClientRect().bottom;
+      const over = yt.getBoundingClientRect().bottom - sb;
+      if(over > -2){
+        const db = yt.querySelector(".drawBox");
+        const h = db.getBoundingClientRect().height - over - 6;
+        if(h < 50) yt.remove(); else db.style.setProperty("--drawH", h + "px");
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------- controls */
+  const PI_NOTES = {
+    exact:"<b>Exact</b>: answers stay in terms of π (10π, 10 + 5π). No rounding, and the clearest view of the structure: a perimeter is a whole number of straight bits plus some π.",
+    p314:"<b>π ≈ 3.14</b>: whole-number diameters give exact decimals (3.14 × 10 = 31.4); halves, quarters and decimal lengths on Spicy are rounded as set.",
+    p3:"<b>π ≈ 3</b>: quick mental answers for a first lesson or a non-calculator warm-up — three diameters, as the teaching tool shows. The answer is an estimate, a little too small.",
+    calc:"<b>Calculator π</b>: every answer is rounded as set, and the key uses ≈. Pairs well with “Estimate first” to check the calculator answer is sensible."
+  };
+  function piUI(o){
+    document.querySelectorAll("#piSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pi === o.pi)));
+    $("dpSel").disabled = !(o.pi === "p314" || o.pi === "calc");
+    $("estToggle").disabled = o.pi === "p3";
+    $("piNote").innerHTML = PI_NOTES[o.pi];
+  }
+  function buildLevels(){
+    $("lvChips").innerHTML = LV.map(l =>
+      `<label class="lvChip" style="--lc:${l.col}"><input type="checkbox" id="lv${l.k}" value="${l.k}"${l.k === "mild" ? " checked" : ""} /><span class="dot"></span><span class="txt">${esc(l.name)}<small>${esc(l.ex)}</small></span></label>`).join("");
+    LV.forEach(l => $("lv" + l.k).addEventListener("change", e => {
+      if(!LV.some(x => $("lv" + x.k).checked)) e.target.checked = true;
+      generate(true);
+    }));
+    document.querySelectorAll(".quick button").forEach(b => b.addEventListener("click", () => {
+      const set = new Set(b.dataset.quick.split(","));
+      LV.forEach(l => { $("lv" + l.k).checked = set.has(l.k); });
+      generate(true);
+    }));
+  }
+  function buildTypeGrid(){
+    $("typeGrid").innerHTML = TYPES.map(T =>
+      `<div class="typeOpt${T.off ? "" : " on"}" id="opt${T.k}" style="--tc:${T.col}">`
+      + `<div class="typeTop"><span class="typeLetter">${T.k}</span>`
+      + `<label class="sw"><input type="checkbox" id="k${T.k}"${T.off ? "" : " checked"} /><span class="track"></span><span>${esc(T.title)}</span></label></div>`
+      + `<p class="typeDesc">${esc(T.desc)}</p>`
+      + `<div class="typeEx"><span class="exLab">e.g.</span>${T.ex()}</div>`
+      + `<div class="cntRow"><label for="n${T.k}">How many</label><input id="n${T.k}" type="number" min="0" max="30" value="${T.n}" /></div>`
+      + "</div>").join("");
+    TYPES.forEach(T => {
+      const box_ = $("k" + T.k), cnt = $("n" + T.k), opt = $("opt" + T.k);
+      box_.addEventListener("change", () => {
+        if(box_.checked && !(parseInt(cnt.value, 10) > 0)) cnt.value = T.n;
+        opt.classList.toggle("on", box_.checked); totals(); generate(true);
+      });
+      cnt.addEventListener("change", () => {
+        const v = parseInt(cnt.value, 10) || 0;
+        box_.checked = v > 0; opt.classList.toggle("on", v > 0); totals(); generate(true);
+      });
+    });
+  }
+  function totals(){
+    let t = 0;
+    TYPES.forEach(T => { if($("k" + T.k).checked) t += Math.max(0, parseInt($("n" + T.k).value, 10) || 0); });
+    $("totalPill").textContent = t + (t === 1 ? " question" : " questions");
+  }
+  function reset(){
+    LV.forEach(l => { $("lv" + l.k).checked = l.k === "mild"; });
+    PI = "p314";
+    $("dpSel").value = "2"; $("workSel").value = "frame"; $("unitSel").value = "cm";
+    $("densitySel").value = "normal"; $("colourSel").value = "colour";
+    ["exToggle", "formulaToggle", "nameToggle", "namesToggle", "bankToggle"].forEach(id => { $(id).checked = true; });
+    $("keyToggle").checked = false; $("estToggle").checked = false;
+    TYPES.forEach(T => { $("k" + T.k).checked = !T.off; $("n" + T.k).value = T.n; $("opt" + T.k).classList.toggle("on", !T.off); });
+    totals();
+    generate(true);
+  }
+
+  buildLevels(); buildTypeGrid(); totals();
+  document.querySelectorAll("#piSeg button").forEach(b => b.addEventListener("click", () => { PI = b.dataset.pi; generate(false); }));
+  ["dpSel", "workSel", "unitSel", "densitySel", "colourSel", "estToggle", "namesToggle", "bankToggle", "exToggle", "formulaToggle", "nameToggle", "keyToggle"].forEach(id => $(id).addEventListener("change", () => generate(false)));
+  $("genBtn").addEventListener("click", () => generate(true));
+  $("printBtn").addEventListener("click", () => window.print());
+  $("resetBtn").addEventListener("click", reset);
+  const go = () => generate(true);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+
+  window.__WS__ = { partsSVG, geoSVG, generate, readOpts, get last(){ return LAST; }, TYPES, makeQ, val, arcWork, setPi:p => { PI = p; generate(false); } };
+})();
+</script>
+</body>
+</html>

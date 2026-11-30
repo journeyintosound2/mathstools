@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "559755efbc",
+ "version": "24ccc1e83b",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1408,6 +1408,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-4/measurement-space/area-of-a-trapezium.html",
   "worksheet-creators/stage-4/measurement-space/area-of-a-triangle.html",
   "worksheet-creators/stage-4/measurement-space/area/index.html",
+  "worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
   "worksheet-creators/stage-4/measurement-space/length/index.html",
   "worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html",
   "worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
