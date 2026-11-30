@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fraction of an Amount — Divide, Then Multiply | Mills Maths Tools</title>
+  <meta name="description" content="Two fifths of 20: cut the bar into five equal parts, find one part by dividing, then take two of them. Five ways to write the same thing, morphing into each other." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Fraction of an Amount: Divide, Then Multiply ================= */
+    /* Colour = role, everywhere on the page, in both notations:
+         blue   = the whole amount        (20)
+         purple = the denominator / ÷ 5   (the cut)
+         orange = the numerator / × 2     (how many parts are taken)
+         green  = the answer
+       A class should be able to follow the 5 from under the fraction line to the
+       ÷ 5 by its colour alone. */
+    :root{ --spd:1; --gap:8px; }
+    .k-n{ color:var(--blue-dark); }
+    .k-b{ color:var(--purple-dark); }
+    .k-a{ color:var(--orange-dark); }
+    .k-v{ color:#0e7490; }
+    .k-ans{ color:var(--green-dark); }
+
+    /* inline fraction, used in prompts, the record and the toggle */
+    .mf{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+      font-size:.74em; line-height:1.02; margin:0 .08em; font-family:var(--mathFont); font-weight:700; }
+    .mf > span:first-child{ border-bottom:.09em solid var(--ink); padding:0 .12em .02em; }
+    .mf > span:last-child{ padding:.03em .12em 0; }
+
+    /* ---------- sentence card ---------- */
+    .eqCard{
+      position:relative;
+      background:var(--card); border:1px solid var(--border); border-radius:20px;
+      box-shadow:var(--shadow); padding:14px 18px 12px;
+      display:flex; flex-direction:column; align-items:center; gap:0;
+    }
+    /* ---------- focus view: the sentence card alone, centred, over a dark veil ---------- */
+    .focusBtn{
+      position:absolute; top:10px; right:10px; z-index:2;
+      appearance:none; width:40px; height:40px; border-radius:12px; border:1.5px solid var(--border);
+      background:#fff; color:var(--line); cursor:pointer; display:grid; place-items:center; transition:.16s ease;
+    }
+    .focusBtn:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .focusBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .focusBtn svg{ width:20px; height:20px; }
+    .focusBtn .icClose{ display:none; }
+    .eqCard.big .focusBtn .icOpen{ display:none; }
+    .eqCard.big .focusBtn .icClose{ display:block; }
+    .eqCard.big .focusBtn{ top:16px; right:16px; width:48px; height:48px; }
+    .focusVeil{ position:fixed; inset:0; z-index:150; background:rgba(15,23,42,.82); opacity:0;
+      transition:opacity calc(420ms*var(--spd)) ease; }
+    .focusVeil.on{ opacity:1; }
+    .eqCard.fx{
+      position:fixed; z-index:160; left:50%; top:50%; transform:translate(-50%,-50%);
+      width:min(1180px,94vw); margin:0; box-shadow:0 30px 80px rgba(2,6,23,.55);
+    }
+    .eqCard.big{ padding:40px 44px 28px; border-radius:28px; }
+    .eqCard.big .sentence{ font-size:clamp(2.6rem,7vw,6.2rem); }
+    .eqCard.big .eqBar{ justify-content:center; gap:22px; margin-top:26px; padding-top:22px; }
+    .eqCard.big .seg2{ border-radius:20px; padding:5px; gap:5px; }
+    .eqCard.big .seg2 button{ font-size:clamp(1.1rem,2.2vw,1.65rem); padding:10px 22px; min-height:64px; border-radius:16px; }
+    .eqCard.big .nTogLab{ display:inline; font-size:.82rem; }
+    .eqCard.big #editBtn{ display:none; }
+    .eqCard.big .genBtn{ padding:14px 18px; font-size:1rem; }
+    .eqCard.big .genLabel{ display:inline; }
+    .eqCard.moving{ overflow:hidden; }
+    .sentence{
+      font-family:var(--mathFont); font-size:clamp(2rem,3.9vw,2.75rem); font-weight:700;
+      line-height:1; display:flex; align-items:center; gap:.24em; white-space:nowrap;
+      height:2.6em;
+      transition:padding-bottom .3s ease, font-size calc(560ms*var(--spd)) cubic-bezier(.3,.9,.3,1);
+    }
+    /* Both notations take the SAME height, so switching never makes the board
+       below jump: the ops line rides up to make room for the value under its
+       bracket. */
+    .sentence.hasUnder{ padding-bottom:.86em; }
+    .tok{ display:inline-block; transform-origin:0 0; border-radius:.16em; padding:0 .06em;
+      transition:background .3s ease, box-shadow .3s ease; }
+    .op{ color:var(--line); font-weight:600; }
+    .paren{ color:var(--line); font-weight:500; }
+    .wOf{ color:var(--line); font-weight:600; font-size:.8em; font-style:italic; letter-spacing:.01em; }
+    .fr{ display:inline-flex; flex-direction:column; align-items:center; font-size:.78em; line-height:1.04; }
+    .fr .rule{ align-self:stretch; height:.08em; min-height:3px; background:var(--ink); border-radius:2px; margin:.05em 0; }
+    .tok.k-ans{ color:var(--line-soft); min-width:.75em; text-align:center; }
+    .tok.k-ans.is-known{ color:var(--green-dark); }
+    .tok.k-ans.pop{ animation:popIn calc(480ms*var(--spd)) cubic-bezier(.34,1.5,.5,1); }
+    .tok.hot{ background:color-mix(in srgb,currentColor 13%,transparent); box-shadow:0 0 0 .07em color-mix(in srgb,currentColor 30%,transparent); }
+    .grp{ position:relative; display:inline-flex; align-items:center; gap:.2em; border-radius:.22em; padding:0 .06em;
+      transition:background .3s ease, box-shadow .3s ease; }
+    .grp.hot{ background:rgba(124,58,237,.10); box-shadow:0 0 0 .07em rgba(124,58,237,.28); }
+    .under{
+      position:absolute; left:.1em; right:.1em; top:100%; margin-top:.08em;
+      display:flex; flex-direction:column; align-items:center; pointer-events:none;
+      font-size:.46em; color:#0e7490; line-height:1;
+    }
+    .under::before{ content:""; align-self:stretch; height:.42em; border:.12em solid #0e7490; border-top:none; border-radius:0 0 .5em .5em; margin-bottom:.12em; }
+    .under.pop{ animation:popIn calc(480ms*var(--spd)) cubic-bezier(.34,1.5,.5,1); }
+
+    .eqBar{
+      align-self:stretch; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin-top:12px; padding-top:11px; border-top:1px dashed var(--border);
+    }
+    .nTog{ display:flex; align-items:center; gap:10px; }
+    .nTogLab{ font-size:.68rem; letter-spacing:.13em; text-transform:uppercase; font-weight:950; color:var(--muted); white-space:nowrap; }
+    .seg2{ display:inline-flex; flex-wrap:wrap; background:#f1f5f9; border:1.5px solid var(--border); border-radius:14px; padding:3px; gap:3px; }
+    .seg2 button{
+      appearance:none; border:none; background:transparent; color:var(--line);
+      font-family:var(--mathFont); font-weight:700; font-size:1.08rem; padding:6px 13px; border-radius:11px;
+      cursor:pointer; white-space:nowrap; min-height:40px; display:inline-flex; align-items:center; gap:.22em;
+      transition:background .16s ease, box-shadow .16s ease, font-size calc(560ms*var(--spd)) cubic-bezier(.3,.9,.3,1), padding calc(560ms*var(--spd)) ease, min-height calc(560ms*var(--spd)) ease;
+    }
+    .seg2 button:hover{ background:#e2e8f0; }
+    .seg2 button[aria-pressed="true"]{ background:#fff; box-shadow:0 3px 10px rgba(15,23,42,.13); color:var(--ink); }
+    .seg2 button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .seg2 .mf{ font-size:.7em; }
+    .eqRight{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
+    .genBtn{
+      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      padding:9px 14px; border-radius:13px; font-weight:900; font-size:.88rem; cursor:pointer;
+      display:inline-flex; align-items:center; gap:8px; transition:.18s ease; white-space:nowrap;
+    }
+    .genBtn:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; transform:translateY(-1px); }
+    .genBtn[aria-expanded="true"]{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .dice{ font-size:1.15rem; line-height:1; }
+
+    /* ---------- type your own ---------- */
+    .editCard{ display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; padding:12px 18px; }
+    .editQ{ display:flex; align-items:center; gap:.3em; font-family:var(--mathFont); font-weight:700; font-size:1.9rem; }
+    .editFr{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; font-size:.8em; }
+    .editFr .rule{ align-self:stretch; height:3px; background:var(--ink); border-radius:2px; }
+    .editQ input{
+      font:inherit; width:2.4em; text-align:center; border:1.5px solid var(--border); border-radius:10px;
+      padding:2px 4px; background:#fff; -moz-appearance:textfield;
+    }
+    .editQ input.wide{ width:3em; }
+    .editQ input::-webkit-outer-spin-button,.editQ input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .editQ input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .editQ input.is-bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    #inA{ color:var(--orange-dark); } #inB{ color:var(--purple-dark); } #inN{ color:var(--blue-dark); }
+    .editMsg{ flex-basis:100%; text-align:center; font-weight:850; font-size:.9rem; color:#991b1b; }
+    .editMsg:empty{ display:none; }
+    .goBtn{
+      appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:11px 20px; border-radius:13px; font-weight:950; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.26);
+    }
+    @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
+
+    /* ---------- prompt ---------- */
+    .promptBar{
+      display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:16px;
+      background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(124,58,237,.08));
+      border:1px solid rgba(37,99,235,.20); font-weight:850; color:var(--line); font-size:1.02rem; line-height:1.35;
+      min-height:54px;
+    }
+    .promptBar .pIco{ font-size:1.3rem; line-height:1; flex:0 0 auto; }
+    .promptBar.is-done{ background:linear-gradient(135deg,rgba(34,197,94,.14),rgba(37,99,235,.08)); border-color:rgba(21,128,61,.28); }
+    .promptBar b{ font-family:var(--mathFont); font-size:1.12em; }
+
+    /* ---------- the bar ---------- */
+    .barCard{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); padding:14px 22px 10px; }
+    .barHead{ position:relative; display:flex; align-items:center; justify-content:center; min-height:36px; margin-bottom:4px; }
+    .outcomeTag{
+      position:absolute; left:0; top:50%; transform:translateY(-50%);
+      font-size:.66rem; letter-spacing:.1em; font-weight:950; text-transform:uppercase;
+      color:var(--purple-dark); background:rgba(124,58,237,.11); border:1px solid rgba(124,58,237,.24);
+      padding:5px 9px; border-radius:999px; white-space:nowrap;
+    }
+    .partsChip{
+      font-weight:950; font-size:.88rem; color:var(--purple-dark); background:rgba(124,58,237,.10);
+      border:1px solid rgba(124,58,237,.22); padding:6px 14px; border-radius:999px; white-space:nowrap;
+    }
+    .partsChip.is-whole{ color:var(--blue-dark); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.22); }
+    .partsChip.is-taken{ color:var(--orange-dark); background:rgba(249,115,22,.10); border-color:rgba(194,65,12,.25); }
+    .onesBtn{
+      position:absolute; right:0; top:50%; transform:translateY(-50%);
+      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      padding:7px 12px; border-radius:12px; font-weight:900; font-size:.82rem; cursor:pointer;
+      display:inline-flex; align-items:center; gap:7px; transition:.16s ease; white-space:nowrap;
+    }
+    .onesBtn:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); }
+    .onesBtn[aria-pressed="true"]{ background:#eef2ff; border-color:var(--blue); color:var(--blue-dark); }
+    .onesBtn:disabled{ opacity:.45; cursor:not-allowed; }
+    .onesIco{ width:22px; height:12px; border:2px solid currentColor; border-radius:3px;
+      background:repeating-linear-gradient(to right,transparent 0 3px,currentColor 3px 4.5px); opacity:.85; }
+
+    .braceTop{ position:relative; height:52px; transition:opacity .3s ease; }
+    .braceTop.off{ opacity:0; }
+    .btLine{ position:absolute; left:0; right:0; bottom:4px; height:14px; border:3px solid var(--blue); border-bottom:none; border-radius:12px 12px 0 0; }
+    .btLab{
+      position:absolute; left:50%; top:0; transform:translateX(-50%);
+      font-family:var(--mathFont); font-weight:700; font-size:1.75rem; line-height:1; color:var(--blue-dark);
+      background:#fff; padding:0 .35em; white-space:nowrap;
+    }
+    .btLab.wait{ visibility:hidden; }
+
+    .bar{ position:relative; display:flex; gap:var(--gap); height:var(--barH,clamp(92px,16vh,160px)); transition:gap calc(520ms*var(--spd)) cubic-bezier(.3,.9,.35,1); }
+    .bar.closed{ gap:0; }
+    .cell{
+      position:relative; flex:1 1 0; min-width:0; background:#fff;
+      border:3px solid var(--line); border-radius:9px; overflow:hidden;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+      box-shadow:0 3px 10px rgba(15,23,42,.07);
+      transition:background .35s ease, border-color .35s ease, opacity .35s ease;
+    }
+    .ol{ position:absolute; top:0; bottom:0; width:0; border-left:1.5px solid rgba(100,116,139,.30); pointer-events:none; }
+    .cnum{ position:relative; z-index:1; font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--blue-dark);
+      transition:transform calc(300ms*var(--spd)) cubic-bezier(.34,1.3,.5,1), color .3s ease; }
+    .cnum.q{ color:var(--line-soft); }
+    .cnum.v{ color:#0e7490; }
+    .cnum.swell{ transform:scale(1.22); color:var(--blue); }
+    .cname{ position:relative; z-index:1; color:var(--purple-dark); font-size:18px; }
+    .cname .mf{ font-size:1em; }
+    .cname .mf > span:first-child{ border-bottom-color:var(--purple-dark); }
+    .bar.withOnes .cnum,.bar.withOnes .cname{ background:rgba(255,255,255,.9); border-radius:.22em; padding:.04em .2em; }
+    .cell.taken{ background:#ffedd5; border-color:var(--orange-dark); }
+    .cell.taken .ol{ border-left-color:rgba(194,65,12,.28); }
+    .cell.taken .cnum{ color:var(--orange-dark); }
+    .bar.withOnes .cell.taken .cnum,.bar.withOnes .cell.taken .cname{ background:rgba(255,247,237,.92); }
+    .cell.rest{ opacity:.42; }
+    .cell.done{ background:#dcfce7; border-color:var(--green-dark); }
+    .cell.done .cnum{ color:var(--green-dark); }
+    .bar.withOnes .cell.done .cnum,.bar.withOnes .cell.done .cname{ background:rgba(240,253,244,.92); }
+
+    .anim-pop{ animation:popIn calc(420ms*var(--spd)) calc(var(--i,0)*80ms*var(--spd)) backwards cubic-bezier(.34,1.5,.5,1); }
+    .anim-take{ animation:takeIn calc(380ms*var(--spd)) calc(var(--i,0)*150ms*var(--spd)) backwards ease-out; }
+    .anim-rest{ animation:restIn calc(380ms*var(--spd)) calc(var(--i,0)*150ms*var(--spd)) backwards ease-out; }
+    .anim-drawIn{ animation:drawIn calc(380ms*var(--spd)) backwards ease-out; }
+    @keyframes popIn{ 0%{ transform:scale(.4); opacity:0;} 60%{ transform:scale(1.16);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes takeIn{ 0%{ background:#fff; border-color:var(--line); transform:translateY(0);} 55%{ transform:translateY(-6px);} 100%{ transform:none; } }
+    @keyframes restIn{ 0%{ opacity:1; } }
+    @keyframes drawIn{ 0%{ opacity:0; transform:scaleY(.2); } }
+
+    .braceBot{ position:relative; height:62px; }
+    .bb{ position:absolute; top:7px; height:14px; border:3px solid var(--orange-dark); border-top:none; border-radius:0 0 12px 12px; transform-origin:left center; }
+    .bb.grow{ animation:growX calc(520ms*var(--spd)) cubic-bezier(.3,.9,.35,1) backwards; }
+    @keyframes growX{ 0%{ transform:scaleX(0); } }
+    .bbLab{
+      position:absolute; top:26px; transform:translateX(-50%);
+      font-family:var(--mathFont); font-weight:700; font-size:1.5rem; line-height:1.05; color:var(--orange-dark); white-space:nowrap;
+    }
+    .bbLab .k-ans{ color:var(--green-dark); }
+    .bbLab.pop{ animation:popIn calc(420ms*var(--spd)) calc(200ms*var(--spd)) backwards cubic-bezier(.34,1.5,.5,1); }
+    .braceBot.is-ans .bb{ border-color:var(--green-dark); }
+    .braceBot.is-ans .bbLab{ color:var(--line); }
+
+    /* ---------- fly layer ---------- */
+    #flyLayer{ position:fixed; inset:0; pointer-events:none; z-index:200; }
+    .flyTok{
+      position:absolute; left:0; top:0; will-change:transform,opacity;
+      font-family:var(--mathFont); font-weight:700; line-height:1; white-space:nowrap;
+    }
+    .flyTok.chip{ padding:8px 16px; border-radius:14px; color:#fff; background:var(--green-dark); box-shadow:0 12px 30px rgba(21,128,61,.34); font-size:2rem; }
+
+    body.noanim *{ animation:none !important; transition:none !important; }
+
+    /* four forms and three buttons only fit one row beside the side panel
+       once the label goes; the focus view keeps it */
+    /* five forms and three buttons share one row on the board: compact forms,
+       no label, and "Your own" drops to its icon on narrower screens. The focus
+       view keeps the label and the big buttons. */
+    .eqCard:not(.big) .nTogLab{ display:none; }
+    .eqCard:not(.big) .seg2 button{ font-size:1rem; padding:6px 10px; }
+    @media (max-width:1400px){ .eqCard:not(.big) #editBtn .genLabel{ display:none; } .eqCard:not(.big) #editBtn{ padding:9px 11px; } }
+    /* ---------- on the shell (2026-11-30) ---------- */
+    .boardCard .eqCard:not(.fx){ background:transparent; border:none; box-shadow:none; padding:2px 52px 0; }
+    .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.2rem,4vw,3.4rem); }
+    .app[data-fsz="m"] .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.5rem,4.6vw,3.9rem); }
+    .app[data-fsz="l"] .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.9rem,5.4vw,4.5rem); }
+    .boardCard .eqCard:not(.fx) .eqBar{ justify-content:center; border-top:none; margin-top:4px; padding-top:0; }
+    .boardCard .eqCard:not(.fx) .focusBtn{ top:6px; right:4px; }
+    .ftLeft{ display:flex; align-items:center; gap:8px; }
+    .ftLeft .onesBtn{ position:static; transform:none; }
+    .barArea{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 10px; }
+    .editQ{ justify-content:flex-start; font-size:1.7rem; }
+    .qBtns{ display:flex; gap:7px; margin-top:10px; flex-wrap:wrap; }
+    .editMsg{ margin-top:6px; font-size:.78rem; font-weight:800; color:var(--red); line-height:1.35; min-height:0; }
+    .sLine .m .recBreak{ display:block; height:2px; }
+    .sLine .m{ display:block; }
+    .sLine .m .mf{ font-size:.72em; }
+    .hint .mf{ font-size:.8em; }
+    #flyLayer{ position:fixed; inset:0; pointer-events:none; z-index:300; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Fraction of an Amount &mdash; Divide, Then Multiply</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Fractions</span>
+              <select id="setSel" aria-label="Which fractions">
+                <option value="s3" selected>Halves, quarters, fifths, tenths</option>
+                <option value="s3plus">+ thirds, sixths, eighths</option>
+                <option value="all">Any, 2nds to 12ths</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Top number</span>
+              <select id="numSel" aria-label="Unit or non-unit fractions">
+                <option value="mixed" selected>Mixed</option>
+                <option value="unit">Unit fractions only (1 on top)</option>
+                <option value="nonunit">More than one part</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Amounts</span>
+              <select id="sizeSel" aria-label="Amount size">
+                <option value="small" selected>One part up to 10</option>
+                <option value="large">Larger &mdash; one part up to 25</option>
+              </select>
+            </label>
+            <p class="settingsNote" id="setNote"></p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="onesToggle"><span class="track"></span><span>Show the ones</span></label>
+            <label class="sw"><input type="checkbox" id="namesToggle" checked><span class="track"></span><span>Name each part (<span class="mf"><span>1</span><span>5</span></span>)</span></label>
+            <label class="sw"><input type="checkbox" id="checkToggle"><span class="track"></span><span>Check: the parts make the whole</span></label>
+            <label class="sw"><input type="checkbox" id="otherToggle"><span class="track"></span><span>The other order: multiply first</span></label>
+            <label class="selRow"><span>Speed</span>
+              <select id="speedSel" aria-label="Animation speed">
+                <option value="1.5">Calm</option>
+                <option value="1" selected>Normal</option>
+                <option value="0.6">Quick</option>
+                <option value="0">Straight there</option>
+              </select>
+            </label>
+            <p class="settingsNote">Keys: &rarr; / Enter next, &larr; back, Space new question, A new amount, T switch the form (1&ndash;5 pick one), V focus on the notation (&larr; &rarr; switch the form there), O the ones, P panel, F full screen.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-3/number/fraction-of-amount-division.html">Worksheet Creator<small>Printable sheets: bar, five forms, build the whole</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-3/number/fraction-of-amount-division.html">Student Quiz<small>Sweet to Spicy, with the bar as a model</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/timestable-chart/">Times Table Chart<small>Its Fraction of an amount lens: the same idea on the chart</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/division-grouping-bubbles/">Division by Grouping<small>Sharing an amount into equal groups</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/halve-and-halve-again/">Halve and Halve Again<small>A half of a number is the number &divide; 2</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Space)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="ftLeft">
+            <span class="partsChip is-whole" id="partsChip">1 whole</span>
+            <button class="onesBtn" id="onesBtn" type="button" aria-pressed="false" title="Show the amount as ones (O)"><span class="onesIco" aria-hidden="true"></span><span>Ones</span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-RQF-02</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="eqCard" id="eqCard">
+          <button class="focusBtn" id="focusBtn" type="button" title="Focus on the notation (V)" aria-label="Focus on the notation">
+            <svg class="icOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg>
+            <svg class="icClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+          </button>
+          <div class="sentence" id="sentence" aria-live="polite"></div>
+          <div class="eqBar">
+            <div class="nTog" role="group" aria-label="Write the question as">
+              <span class="nTogLab">Write it as</span>
+              <div class="seg2">
+                <button id="nFrac" type="button" aria-pressed="true" title="Fraction notation (T)"></button>
+                <button id="nUnit" type="button" aria-pressed="false" title="That many groups of one part (T)"></button>
+                <button id="nOps" type="button" aria-pressed="false" title="Divide, then multiply (T)"></button>
+                <button id="nOps2" type="button" aria-pressed="false" title="Divide, then multiply (T)"></button>
+                <button id="nQuot" type="button" aria-pressed="false" title="The division written as a fraction (T)"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="barArea">
+            <div class="braceTop off" id="braceTop"><div class="btLine"></div><div class="btLab" id="btLab"></div></div>
+            <div class="bar" id="bar"></div>
+            <div class="braceBot" id="braceBot"><div class="bb" id="bb" hidden></div><div class="bbLab" id="bbLab"></div></div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="editQ">
+            <span class="editFr"><input id="inA" type="number" inputmode="numeric" aria-label="Top number"><span class="rule"></span><input id="inB" type="number" inputmode="numeric" aria-label="Bottom number"></span>
+            <span class="wOf">of</span>
+            <input id="inN" class="wide" type="number" inputmode="numeric" aria-label="The amount">
+            <button class="chipBtn" id="goBtn" type="button" style="margin-left:6px">Use</button>
+          </div>
+          <div class="editMsg" id="editMsg" role="alert"></div>
+          <div class="qBtns">
+            <button class="chipBtn" id="amtBtn" type="button" title="Keep the fraction, change the amount (A)">&#9860; New amount</button>
+          </div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="What we wrote">
+          <div class="pHead"><span class="pTitle">What we wrote</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> new question &middot; <kbd>A</kbd> new amount &middot; <kbd>T</kbd> form &middot; <kbd>V</kbd> focus &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="focusVeil" id="focusVeil" hidden></div>
+  <div id="flyLayer" aria-hidden="true"></div>
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* Stage 3 names halves, quarters, fifths and tenths for fractions of a
+     quantity (MA3-RQF-02), so that is the default set. */
+  const FRAC_SETS = {
+    s3:     [2,4,5,10],
+    s3plus: [2,3,4,5,6,8,10],
+    all:    [2,3,4,5,6,7,8,9,10,11,12]
+  };
+  const SET_NOTES = {
+    s3:     "Halves, quarters, fifths and tenths are the fractions the Stage 3 syllabus names for fractions of a quantity. Every amount shares into whole parts.",
+    s3plus: "Adds thirds, sixths and eighths. Every amount still shares into whole parts.",
+    all:    "Any denominator from 2 to 12 — the Stage 4 range."
+  };
+  /* The size of ONE part, not of the amount: the division a student does is
+     amount ÷ parts, so one part is kept inside the tables they know. */
+  const SIZES = { small:[2,10], large:[6,25] };
+  const MAX_AMOUNT = 300;
+  /* The ones are drawn as lines, and past about 120 they stop being lines a
+     class can count and become a grey wash. */
+  const ONES_MAX = 120;
+  const NAMES = {
+    2:["half","halves"], 3:["third","thirds"], 4:["quarter","quarters"], 5:["fifth","fifths"],
+    6:["sixth","sixths"], 7:["seventh","sevenths"], 8:["eighth","eighths"], 9:["ninth","ninths"],
+    10:["tenth","tenths"], 11:["eleventh","elevenths"], 12:["twelfth","twelfths"]
+  };
+  const STORE = "mmt.fracOfAmount.v1";
+  /* frac: ⅖ of 20 · unit: 2 × ⅕ of 20 · ops: 2 × (20 ÷ 5) · ops2: (20 ÷ 5) × 2 · quot: 20/5 × 2 */
+  const NOTATIONS = ["frac","unit","ops","ops2","quot"];
+
+  const S = {
+    a:2, b:5, n:20,
+    /* EVERYTHING on screen is derived from this one number, so Back is
+       step-- and a repaint, and no two displays can disagree. */
+    step:0,
+    notation:"frac",          /* see NOTATIONS */
+    form:"times",             /* times: 2 × (20 ÷ 5)   div: 20 ÷ 5 × 2 */
+    fracSet:"s3", numMode:"mixed", size:"small",
+    ones:false, names:true, record:true, check:false, other:false,
+    speed:1, busy:false, token:0, holdAns:false
+  };
+
+  /* ---------------------------------------------------------------- store */
+  function load(){
+    try{
+      const o = JSON.parse(localStorage.getItem(STORE) || "{}");
+      ["notation","form","fracSet","numMode","size"].forEach(k => { if(typeof o[k] === "string") S[k] = o[k]; });
+      ["ones","names","record","check","other"].forEach(k => { if(typeof o[k] === "boolean") S[k] = o[k]; });
+      if(typeof o.speed === "number") S.speed = o.speed;
+      if(!FRAC_SETS[S.fracSet]) S.fracSet = "s3";
+      if(!SIZES[S.size]) S.size = "small";
+      if(!NOTATIONS.includes(S.notation)) S.notation = "frac";
+      S.form = "times";
+    }catch(e){}
+  }
+  function save(){
+    try{
+      const o = {};
+      ["notation","form","fracSet","numMode","size","ones","names","record","check","other","speed"].forEach(k => o[k] = S[k]);
+      localStorage.setItem(STORE, JSON.stringify(o));
+    }catch(e){}
+  }
+
+  /* ------------------------------------------------------------ the maths */
+  const v   = () => S.n / S.b;           /* one part */
+  const ans = () => S.a * v();
+  const gcd = (x,y) => y ? gcd(y, x % y) : x;
+  function randInt(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function pickA(b){
+    const nonUnit = [];
+    for(let a = 2; a < b; a++) if(gcd(a,b) === 1) nonUnit.push(a);
+    if(S.numMode === "unit" || !nonUnit.length) return 1;
+    if(S.numMode === "nonunit") return pick(nonUnit);
+    return Math.random() < 0.35 ? 1 : pick(nonUnit);
+  }
+
+  function generate(keepFraction){
+    const set = FRAC_SETS[S.fracSet];
+    let q = null;
+    for(let t = 0; t < 80; t++){
+      let a = S.a, b = S.b;
+      if(!keepFraction || !set.includes(b)){ b = pick(set); a = pickA(b); }
+      const [lo,hi] = SIZES[S.size];
+      const one = randInt(lo,hi);
+      const n = b * one;
+      if(n > MAX_AMOUNT) continue;
+      const cand = {a,b,n};
+      if(t < 60 && a === S.a && b === S.b && n === S.n) continue;
+      q = cand; break;
+    }
+    if(q){ S.a = q.a; S.b = q.b; S.n = q.n; }
+  }
+
+  /* The fraction has a separate "take" beat only when there is more than one
+     part to take. A unit fraction IS the division, so its story ends on the
+     share itself. */
+  function STEPS(){ return S.a === 1 ? ["whole","cut","one","answer"] : ["whole","cut","one","take","answer"]; }
+  const stepName = () => STEPS()[S.step];
+  const idxOf = name => STEPS().indexOf(name);
+  const takeIdx = () => S.a === 1 ? idxOf("answer") : idxOf("take");
+  const atLeast = name => S.step >= idxOf(name);
+
+  /* ---------------------------------------------------------- html bits */
+  const mf = (top, bot, cls) => `<span class="mf${cls ? " "+cls : ""}"><span>${top}</span><span>${bot}</span></span>`;
+  const sp = (k, t) => `<span class="${k}">${t}</span>`;
+  const T = "×", D = "÷";
+  const nm = (k, plural) => NAMES[k] ? NAMES[k][plural ? 1 : 0] : (k + "ths");
+
+  /* The divide-then-multiply form as a plain inline string for the record and
+     the toggle. A unit fraction is just the division. */
+  function opsInline(a,b,n){
+    if(a === 1) return `${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}`;
+    if(S.form === "div") return `${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)} <span class="op">${T}</span> ${sp("k-a",a)}`;
+    return `${sp("k-a",a)} <span class="op">${T}</span> <span class="paren">(</span>${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}<span class="paren">)</span>`;
+  }
+  /* For a unit fraction the two bracket forms would both be 20 ÷ 5, so the
+     (20 ÷ 5) × a form steps aside; a saved choice of it shows as 20 ÷ 5 and
+     comes back when the next fraction has more than one part. */
+  const avail = () => S.a === 1 ? ["frac","ops","quot"] : NOTATIONS;
+  /* a unit fraction has no "2 groups of" to show, so 1 × ⅕ of 20 is just ⅕ of 20 */
+  const eff = () => S.a !== 1 ? S.notation : S.notation === "ops2" ? "ops" : S.notation === "unit" ? "frac" : S.notation;
+  /* 7 × ⅒ of 100: seven groups of one tenth of 100 (teacher request 2026-11-03) */
+  const unitInline = (a,b,n) => `${sp("k-a",a)} <span class="op">${T}</span> ${mf(sp("k-a",1), sp("k-b",b))} <span class="wOf">of</span> ${sp("k-n",n)}`;
+  function ops2Inline(a,b,n){
+    if(a === 1) return opsInline(a,b,n);
+    return `<span class="paren">(</span>${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}<span class="paren">)</span> <span class="op">${T}</span> ${sp("k-a",a)}`;
+  }
+  /* The third form writes the division AS a fraction, 20/5 × 2. The fraction
+     line groups the division by itself, so no brackets are needed. */
+  function quotInline(a,b,n){
+    const q = mf(sp("k-n",n), sp("k-b",b));
+    return a === 1 ? q : `${q} <span class="op">${T}</span> ${sp("k-a",a)}`;
+  }
+  const fracInline = (a,b,n) => `${mf(sp("k-a",a), sp("k-b",b))} <span class="wOf">of</span> ${sp("k-n",n)}`;
+
+  /* ------------------------------------------------------------ sentence */
+  /* Every number is a token with a stable key (a, b, n, ans, eq), so switching
+     notation can FLY each number from where it was to where it now belongs —
+     the 5 travels from under the fraction line to the ÷ 5. */
+  function tok(k, text, cls){ return `<span class="tok k-${k}${cls ? " "+cls : ""}" data-k="${k}">${text}</span>`; }
+
+  function sentenceHTML(){
+    const name = stepName();
+    const hot = {
+      a: name === "take",
+      b: name === "cut" || name === "one",
+      n: name === "one" && eff() === "frac"
+    };
+    const known = name === "answer" && !S.holdAns;
+    const ansTok = tok("ans", known ? ans() : "?", known ? "is-known" : "");
+    const eqTok = `<span class="tok op" data-k="eq">=</span>`;
+    const H = k => hot[k] ? "hot" : "";
+
+    const nt = eff();
+    if(nt === "frac"){
+      return `<span class="fr">${tok("a",S.a,H("a"))}<span class="rule"></span>${tok("b",S.b,H("b"))}</span>`
+           + `<span class="wOf">of</span>${tok("n",S.n,H("n"))}${eqTok}${ansTok}`;
+    }
+    /* ops / quot: the bracket (or the first division) is the part worked out first,
+       so from "one" onwards it carries what it is worth underneath. */
+    const showUnder = atLeast("one");
+    const grpHot = name === "one" ? " hot" : "";
+    const under = showUnder ? `<span class="under${S._underPop ? " pop" : ""}">${v()}</span>` : "";
+    const bCut = name === "cut" ? "hot" : "";
+    if(nt === "unit"){
+      return `${tok("a",S.a,H("a"))}<span class="op">${T}</span><span class="grp${grpHot}"><span class="fr">${tok("one","1","k-a")}<span class="rule"></span>${tok("b",S.b,bCut)}</span><span class="wOf">of</span>${tok("n",S.n)}${under}</span>${eqTok}${ansTok}`;
+    }
+    if(nt === "quot"){
+      const q = `<span class="grp${grpHot}"><span class="fr">${tok("n",S.n)}<span class="rule"></span>${tok("b",S.b,bCut)}</span>${under}</span>`;
+      return S.a === 1 ? `${q}${eqTok}${ansTok}` : `${q}<span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
+    }
+    const div = `${tok("n",S.n)}<span class="op">${D}</span>${tok("b",S.b,bCut)}`;
+    if(S.a === 1){
+      return `<span class="grp${grpHot}">${div}${under}</span>${eqTok}${ansTok}`;
+    }
+    if(nt === "ops2"){
+      return `<span class="grp${grpHot}"><span class="paren">(</span>${div}<span class="paren">)</span>${under}</span><span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
+    }
+    if(S.form === "div"){
+      return `<span class="grp${grpHot}">${div}${under}</span><span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
+    }
+    return `${tok("a",S.a,H("a"))}<span class="op">${T}</span><span class="grp${grpHot}"><span class="paren">(</span>${div}<span class="paren">)</span>${under}</span>${eqTok}${ansTok}`;
+  }
+
+  function paintSentence(){
+    const el = $("sentence");
+    el.innerHTML = sentenceHTML();
+    el.classList.toggle("hasUnder", eff() !== "frac" && atLeast("one"));
+    S._underPop = false;
+  }
+
+  function tokRects(){
+    const m = {};
+    $("sentence").querySelectorAll("[data-k]").forEach(el => { m[el.dataset.k] = { r:el.getBoundingClientRect(), el }; });
+    return m;
+  }
+
+  function flipSentence(old){
+    if(S.speed === 0) return;
+    const dur = 700 * S.speed;
+    const now = tokRects();
+    Object.keys(now).forEach(k => {
+      const el = now[k].el, r = now[k].r;
+      if(old[k]){
+        const o = old[k].r;
+        const s = r.height ? o.height / r.height : 1;
+        el.animate([
+          { transform:`translate(${o.left - r.left}px,${o.top - r.top}px) scale(${s})` },
+          { transform:"none" }
+        ], { duration:dur, easing:"cubic-bezier(.3,.9,.3,1)" });
+      } else {
+        el.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}], { duration:dur });
+      }
+    });
+    /* everything that is not a number — "of", the fraction line, ×, ÷, the
+       brackets — fades in behind the numbers as they land */
+    $("sentence").querySelectorAll(".wOf,.rule,.op:not([data-k]),.paren,.under").forEach(el => {
+      el.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}], { duration:dur });
+    });
+    /* a number that has nowhere to go (the 1 of a unit fraction, which the
+       division does not write) fades out where it stood */
+    Object.keys(old).forEach(k => {
+      if(now[k]) return;
+      const src = old[k].el, r = old[k].r, cs = getComputedStyle(src);
+      const g = document.createElement("span");
+      g.className = "flyTok";
+      g.textContent = src.textContent;
+      Object.assign(g.style, { fontSize:cs.fontSize, color:cs.color, transform:`translate(${r.left}px,${r.top}px)` });
+      $("flyLayer").appendChild(g);
+      g.animate([{opacity:1},{opacity:0}], { duration:dur*0.5, fill:"forwards" }).onfinish = () => g.remove();
+    });
+  }
+
+  function cycleNotation(dir){
+    const L = avail(), i = Math.max(0, L.indexOf(eff()));
+    setNotation(L[(i + dir + L.length) % L.length]);
+  }
+  function setNotation(nt){
+    if(!nt || nt === S.notation) return;
+    const old = tokRects();
+    S.notation = nt;
+    paintSentence();
+    paintToggle();
+    flipSentence(old);
+    save();
+  }
+
+  function paintToggle(){
+    $("nFrac").innerHTML = fracInline(S.a,S.b,S.n);
+    $("nOps").innerHTML = opsInline(S.a,S.b,S.n);
+    $("nQuot").innerHTML = quotInline(S.a,S.b,S.n);
+    $("nOps2").innerHTML = ops2Inline(S.a,S.b,S.n);
+    $("nUnit").innerHTML = unitInline(S.a,S.b,S.n);
+    $("nUnit").hidden = S.a === 1;
+    $("nUnit").setAttribute("aria-pressed", String(eff() === "unit"));
+    $("nUnit").setAttribute("aria-label", `${S.a} times one ${nm(S.b)} of ${S.n}`);
+    $("nOps2").hidden = S.a === 1;
+    $("nOps2").setAttribute("aria-pressed", String(eff() === "ops2"));
+    $("nOps2").setAttribute("aria-label", `${S.n} divided by ${S.b}, then times ${S.a}`);
+    $("nFrac").setAttribute("aria-pressed", String(eff() === "frac"));
+    $("nOps").setAttribute("aria-pressed", String(eff() === "ops"));
+    $("nQuot").setAttribute("aria-pressed", String(eff() === "quot"));
+    $("nQuot").setAttribute("aria-label", S.a === 1 ? `${S.n} over ${S.b}` : `${S.n} over ${S.b}, times ${S.a}`);
+    $("nFrac").setAttribute("aria-label", `${S.a} over ${S.b} of ${S.n}`);
+    $("nOps").setAttribute("aria-label", S.a === 1 ? `${S.n} divided by ${S.b}` : `${S.a} times ${S.n} divided by ${S.b}`);
+  }
+
+  /* ---------------------------------------------------------------- bar */
+  function onesOn(){ return S.ones && S.n <= ONES_MAX; }
+
+  function paintBar(anim){
+    const bar = $("bar");
+    const idx = S.step, name = stepName();
+    const cells = idx >= 1 ? S.b : 1;
+    const per = cells === 1 ? S.n : v();
+    const taking = idx >= takeIdx();
+    const isAns = name === "answer";
+    bar.classList.toggle("withOnes", onesOn());
+    let html = "";
+    for(let i = 0; i < cells; i++){
+      let cls = "cell";
+      let extra = "";
+      if(taking){
+        if(i < S.a){
+          cls += isAns ? " taken done" : " taken";
+          if(anim === "take" || (anim === "answer" && S.a === 1)){ cls += " anim-take"; extra = `--i:${i}`; }
+        } else {
+          cls += " rest";
+          if(anim === "take" || (anim === "answer" && S.a === 1)){ cls += " anim-rest"; extra = `--i:${S.a}`; }
+        }
+      }
+      let lines = "";
+      if(onesOn()){
+        for(let j = 1; j < per; j++) lines += `<span class="ol" style="left:${(j/per*100).toFixed(4)}%"></span>`;
+      }
+      let num, ncls = "cnum";
+      if(idx === 0){ num = S.n; }
+      else if(idx === 1){ num = "?"; ncls += " q"; }
+      else { num = v(); ncls += " v"; }
+      if((anim === "cut" && idx === 1) || (anim === "one" && idx === 2)) ncls += " anim-pop";
+      const pop = ((anim === "cut" || anim === "one") && idx >= 1) ? `--i:${i}` : "";
+      const label = (idx >= 1 && S.names) ? `<span class="cname${anim === "cut" ? " anim-pop" : ""}" style="--i:${i}">${mf(1,S.b)}</span>` : "";
+      html += `<div class="${cls}" style="${extra}">${lines}<span class="${ncls}" style="${pop}">${num}</span>${label}</div>`;
+    }
+    bar.innerHTML = html;
+
+    /* the whole stays named above the bar from the moment it is cut */
+    $("braceTop").classList.toggle("off", idx < 1);
+    $("btLab").textContent = S.n;
+
+    /* the parts taken are bracketed underneath */
+    const bb = $("bb"), lab = $("bbLab"), bot = $("braceBot");
+    bb.hidden = !taking;
+    bb.classList.remove("grow");
+    lab.classList.remove("pop");
+    bot.classList.toggle("is-ans", isAns);
+    if(taking){
+      if(isAns){
+        if(S.a === 1) lab.innerHTML = `1 part <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
+        else if(S.form === "div") lab.innerHTML = `${sp("k-v",v())} <span class="op">${T}</span> ${sp("k-a",S.a)} <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
+        else lab.innerHTML = `${sp("k-a",S.a)} <span class="op">${T}</span> ${sp("k-v",v())} <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
+      } else {
+        lab.innerHTML = `${S.a} parts`;
+      }
+      if(anim === "take" || (anim === "answer" && S.a === 1)) bb.classList.add("grow");
+      if(anim === "take" || anim === "answer") lab.classList.add("pop");
+    } else {
+      lab.innerHTML = "";
+    }
+    fitCells();
+    layoutBrackets();
+  }
+
+  function fitBarH(){
+    const wrap = $("boardWrap"), bar = $("bar");
+    if(!wrap || !bar) return;
+    const h = wrap.clientHeight - $("braceTop").offsetHeight - $("braceBot").offsetHeight - 6;
+    bar.style.setProperty("--barH", Math.max(80, Math.min(230, h)) + "px");
+  }
+  function fitCells(){
+    fitBarH();
+    const bar = $("bar");
+    const h = bar.clientHeight;
+    const cells = bar.querySelectorAll(".cell");
+    const many = cells.length > 1;
+    cells.forEach(c => {
+      const w = c.clientWidth;
+      const num = c.querySelector(".cnum");
+      const digits = Math.max(1, String(num.textContent).length);
+      const byH = h * (many ? (S.names ? 0.36 : 0.46) : 0.56);
+      const byW = (w - 12) / (digits * 0.6);
+      const fs = Math.max(13, Math.min(byH, byW));
+      num.style.fontSize = fs + "px";
+      const lab = c.querySelector(".cname");
+      if(lab) lab.style.fontSize = Math.max(11, Math.min(fs * 0.62, h * 0.17, (w - 8) / 1.6)) + "px";
+    });
+  }
+
+  function layoutBrackets(){
+    const bb = $("bb"), lab = $("bbLab");
+    if(bb.hidden) return;
+    const cells = $("bar").querySelectorAll(".cell");
+    if(!cells.length) return;
+    const k = Math.min(S.a, cells.length) - 1;
+    const left = cells[0].offsetLeft;
+    const right = cells[k].offsetLeft + cells[k].offsetWidth;
+    bb.style.left = left + "px";
+    bb.style.width = (right - left) + "px";
+    const W = $("bar").clientWidth;
+    const lw = lab.offsetWidth;
+    let c = (left + right) / 2;
+    c = Math.max(lw / 2, Math.min(W - lw / 2, c));
+    lab.style.left = c + "px";
+  }
+
+  /* -------------------------------------------------------------- chip */
+  function paintChip(){
+    const chip = $("partsChip");
+    const idx = S.step;
+    chip.classList.remove("is-whole","is-taken");
+    if(idx === 0){ chip.textContent = "1 whole"; chip.classList.add("is-whole"); }
+    else if(idx >= takeIdx()){
+      chip.textContent = `${S.a} ${nm(S.b, S.a !== 1)}`;
+      chip.classList.add("is-taken");
+    } else {
+      chip.textContent = S.names ? `${S.b} equal parts — ${nm(S.b,true)}` : `${S.b} equal parts`;
+    }
+    const ob = $("onesBtn");
+    ob.setAttribute("aria-pressed", String(S.ones));
+    ob.disabled = S.n > ONES_MAX;
+    ob.title = S.n > ONES_MAX ? `Ones are drawn for amounts up to ${ONES_MAX}` : "Show the amount as ones (O)";
+  }
+
+  /* ------------------------------------------------------------ prompt */
+  function paintPrompt(){
+    const a = S.a, b = S.b, n = S.n, name = stepName();
+    const N = sp("k-n",`<b>${n}</b>`), B = sp("k-b",`<b>${b}</b>`), A = sp("k-a",`<b>${a}</b>`);
+    const V = sp("k-v",`<b>${v()}</b>`), ANS = sp("k-ans",`<b>${ans()}</b>`);
+    const F1 = `<b>${mf(1,sp("k-b",b))}</b>`, FA = `<b>${mf(sp("k-a",a),sp("k-b",b))}</b>`;
+    let ico = "💭", t = "";
+    if(name === "whole")      t = `This bar is the whole: ${N}. Next: cut it into ${B} equal parts.`;
+    else if(name === "cut")   t = `${B} equal parts — ${nm(b,true)}. How much is in each part?`;
+    else if(name === "one")   t = `Each part is ${N} ${D} ${B} = ${V}. So ${F1} of ${N} is ${V}.`;
+    else if(name === "take")  t = `${FA} means ${A} of those ${nm(b,true)}.`;
+    else {
+      ico = "✅";
+      t = a === 1 ? `${F1} of ${N} is one part: ${N} ${D} ${B} = ${ANS}.`
+                  : `${A} parts of ${V} make ${ANS}. ${FA} of ${N} = ${ANS}.`;
+    }
+    $("promptIco").textContent = ico;
+    $("promptText").innerHTML = t;
+    $("promptBar").classList.toggle("is-done", name === "answer");
+  }
+
+  /* ------------------------------------------------------------ record */
+  /* The record writes the link down as it happens: the unit fraction IS the
+     division (row 1), the fraction is that division done a times (row 2), and
+     row 3 works it out in that order. */
+  function paintRecord(anim){
+    $("recordCard").hidden = !S.record;
+    if(!S.record) return;
+    const a = S.a, b = S.b, n = S.n, rows = [];
+    const ON = (k) => `<span class="op">${k}</span>`;
+    if(atLeast("one")){
+      rows.push({ at:idxOf("one"), key:true, cap:"One part",
+        html:`${fracInline(1,b,n)} ${ON("=")} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-v",v())}` });
+    }
+    if(a > 1 && atLeast("take")){
+      rows.push({ at:idxOf("take"), key:true, cap:`${a} parts`,
+        html:`${fracInline(a,b,n)} ${ON("=")} ${unitInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${opsInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${ops2Inline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${quotInline(a,b,n)}` });
+    }
+    if(a > 1 && atLeast("answer")){
+      const mul = S.form === "div" ? `${sp("k-v",v())} ${ON(T)} ${sp("k-a",a)}` : `${sp("k-a",a)} ${ON(T)} ${sp("k-v",v())}`;
+      rows.push({ at:idxOf("answer"), html:`${ON("=")} ${mul} ${ON("=")} ${sp("k-ans",ans())}` });
+    }
+    $("recRows").innerHTML = rows.map(r =>
+      `<div class="recRow${r.key ? " key" : ""}${anim && r.at === S.step ? " pop" : ""}">${r.cap ? `<span class="recCap">${r.cap}</span>` : ""}${r.html}</div>`
+    ).join("");
+    $("recEmpty").hidden = rows.length > 0;
+
+    const done = stepName() === "answer";
+    const sum = $("recSum");
+    sum.hidden = !done;
+    sum.classList.toggle("pop", !!anim && done);
+    if(done) sum.innerHTML = `<span class="eq">${mf(a,b)} <span class="wOf">of</span> ${n} = ${ans()}</span>`;
+
+    const cb = $("checkBlock");
+    cb.hidden = !(done && S.check);
+    if(!cb.hidden){
+      $("checkLine").innerHTML = `${sp("k-b",b)} ${ON(T)} ${sp("k-v",v())} ${ON("=")} ${sp("k-n",n)}`;
+      $("checkNote").textContent = `All ${b} ${nm(b,true)} put back together make the whole again.`;
+    }
+    const ob = $("otherBlock");
+    ob.hidden = !(done && S.other && a > 1);
+    if(!ob.hidden){
+      $("otherLine").innerHTML = `${sp("k-a",a)} ${ON(T)} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)}<br>${ON("=")} ${a*n} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-ans",ans())}`;
+      $("otherNote").textContent = `Take ${a} lots of ${n}, then share into ${b}. Same answer — dividing first just keeps the numbers small.`;
+    }
+  }
+
+  /* ------------------------------------------------------- dots/buttons */
+  function paintDots(){
+    const n = STEPS().length;
+    let h = "";
+    for(let i = 0; i < n; i++){
+      const cls = i < S.step ? "on" : (i === S.step ? (i === n-1 ? "fin" : "on") : "");
+      h += `<span class="stepDot ${cls}"></span>`;
+    }
+    $("stepDots").innerHTML = h;
+  }
+  function paintButtons(){
+    const last = S.step >= STEPS().length - 1;
+    $("nextBtn").disabled = last || S.busy;
+    $("backBtn").disabled = S.step === 0;
+    $("resetBtn").disabled = S.step === 0;
+  }
+
+  function paintAll(anim){
+    document.body.classList.toggle("noanim", S.speed === 0);
+    document.documentElement.style.setProperty("--spd", String(S.speed || 1));
+    paintSentence();
+    paintToggle();
+    paintChip();
+    paintBar(anim);
+    paintStory();
+  }
+
+  /* ---------------------------------------------------------- fly helper */
+  function fly(text, fromRect, toRect, opts){
+    opts = opts || {};
+    return new Promise(res => {
+      const t = document.createElement("span");
+      t.className = "flyTok" + (opts.chip ? " chip" : "");
+      t.textContent = text;
+      if(opts.fontSize) t.style.fontSize = opts.fontSize;
+      if(opts.color) t.style.color = opts.color;
+      $("flyLayer").appendChild(t);
+      const w = t.offsetWidth, h = t.offsetHeight;
+      const x0 = fromRect.left + fromRect.width/2 - w/2, y0 = fromRect.top + fromRect.height/2 - h/2;
+      const x1 = toRect.left + toRect.width/2 - w/2,   y1 = toRect.top + toRect.height/2 - h/2;
+      const s1 = opts.endScale || 1;
+      const anim = t.animate([
+        { transform:`translate(${x0}px,${y0}px) scale(1)` },
+        { transform:`translate(${x0 + (x1-x0)*0.5}px,${Math.min(y0,y1) - 40}px) scale(${(1+s1)/2*1.08})`, offset:.5 },
+        { transform:`translate(${x1}px,${y1}px) scale(${s1})` }
+      ], { duration:opts.dur || 650, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
+      anim.onfinish = () => { t.remove(); res(); };
+      anim.oncancel = () => { t.remove(); res(); };
+    });
+  }
+
+  /* ---------------------------------------------------------- the story */
+  const alive = tk => tk === S.token;
+  const ms = x => x * S.speed;
+
+  async function animCut(tk){
+    /* the whole swells, then breaks into the parts; the amount itself lifts
+       out to name the whole above the bar */
+    const num = $("bar").querySelector(".cnum");
+    const from = num.getBoundingClientRect();
+    const fs = getComputedStyle(num).fontSize;
+    num.classList.add("swell");
+    await sleep(ms(320));
+    if(!alive(tk)) return;
+    paintAll("cut");
+    const bar = $("bar");
+    bar.classList.add("closed");
+    $("btLab").classList.add("wait");
+    void bar.offsetWidth;
+    requestAnimationFrame(() => { bar.classList.remove("closed"); });
+    const to = $("btLab").getBoundingClientRect();
+    const lf = getComputedStyle($("btLab")).fontSize;
+    const f = fly(String(S.n), from, to, { fontSize:fs, color:"var(--blue-dark)", dur:ms(700),
+      endScale: parseFloat(lf) / parseFloat(fs) });
+    /* the bar's gap animates, so the bracket and text sizes settle after it */
+    setTimeout(() => { if(alive(tk)){ fitCells(); layoutBrackets(); } }, ms(560));
+    await f;
+    if(!alive(tk)) return;
+    $("btLab").classList.remove("wait");
+    fitCells();
+  }
+
+  async function animAnswer(tk){
+    S.holdAns = true;
+    paintAll("answer");
+    await sleep(ms(S.a === 1 ? 700 : 520));
+    if(!alive(tk)) return;
+    const src = $("bbAns");
+    const dst = $("sentence").querySelector('[data-k="ans"]');
+    if(src && dst){
+      await fly(String(ans()), src.getBoundingClientRect(), dst.getBoundingClientRect(), { chip:true, dur:ms(750) });
+    }
+    if(!alive(tk)) return;
+    S.holdAns = false;
+    paintSentence();
+    const a = $("sentence").querySelector('[data-k="ans"]');
+    if(a) a.classList.add("pop");
+  }
+
+  async function next(){
+    if(S.busy) return;
+    const st = STEPS();
+    if(S.step >= st.length - 1) return;
+    closeEdit();
+    S.step++;
+    const to = st[S.step];
+    const tk = ++S.token;
+    if(S.speed === 0){ S.holdAns = false; paintAll(); return; }
+    setBusy(true);
+    if(to === "cut"){ await animCut(tk); }
+    else if(to === "answer"){ await animAnswer(tk); }
+    else {
+      if(to === "one") S._underPop = true;
+      paintAll(to);
+      await sleep(ms(to === "one" ? 80*S.b + 420 : 150*S.a + 520));
+    }
+    if(alive(tk)) setBusy(false);
+  }
+
+  function back(){
+    if(S.step === 0) return;
+    S.token++;
+    $("flyLayer").innerHTML = "";
+    S.step--;
+    S.holdAns = false;
+    setBusy(false);
+    paintAll();
+  }
+
+  function restart(){
+    S.token++;
+    $("flyLayer").innerHTML = "";
+    S.step = 0; S.holdAns = false;
+    setBusy(false);
+    paintAll();
+  }
+
+  function newQuestion(keepFraction){
+    S.token++;
+    $("flyLayer").innerHTML = "";
+    generate(keepFraction);
+    S.step = 0; S.holdAns = false;
+    setBusy(false);
+    closeEdit();
+    paintAll();
+  }
+
+  function setBusy(on){ S.busy = on; paintStory(); }
+
+  /* ------------------------------------------------------ type your own */
+  function openEdit(){ $("inA").focus(); }
+  function openEditOld(){
+    $("editCard").hidden = false;
+    $("editBtn").setAttribute("aria-expanded","true");
+    $("inA").value = S.a; $("inB").value = S.b; $("inN").value = S.n;
+    $("editMsg").textContent = "";
+    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
+    $("inA").focus(); $("inA").select();
+  }
+  function closeEdit(){ paintInputs(); }
+  function paintInputs(){
+    if(document.activeElement && ["inA","inB","inN"].includes(document.activeElement.id)) return;
+    $("inA").value = S.a; $("inB").value = S.b; $("inN").value = S.n; $("editMsg").textContent = "";
+    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
+  }
+  function bad(id, msg){
+    const el = $(id);
+    el.classList.remove("is-bad"); void el.offsetWidth; el.classList.add("is-bad");
+    $("editMsg").textContent = msg;
+    el.focus();
+  }
+  function takeCustom(){
+    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
+    const raw = id => $(id).value.trim();
+    const isInt = s => /^\d+$/.test(s);
+    const sa = raw("inA"), sb = raw("inB"), sn = raw("inN");
+    if(!isInt(sb) || +sb < 2 || +sb > 12) return bad("inB","The bottom number has to be a whole number from 2 to 12.");
+    const b = +sb;
+    if(!isInt(sa) || +sa < 1) return bad("inA","The top number has to be a whole number, 1 or more.");
+    const a = +sa;
+    if(a > b) return bad("inA",`This tool takes parts of ONE bar, so the top number can be at most ${b}.`);
+    if(!isInt(sn) || +sn < 1) return bad("inN","The amount has to be a whole number.");
+    const n = +sn;
+    if(n > MAX_AMOUNT) return bad("inN",`Keep the amount to ${MAX_AMOUNT} or less so the parts stay readable.`);
+    if(n % b !== 0){
+      const lo = Math.floor(n / b) * b, hi = lo + b;
+      const tryList = [lo, hi].filter(x => x > 0 && x <= MAX_AMOUNT).join(" or ");
+      return bad("inN",`${n} won’t cut into ${b} equal whole-number parts. Try ${tryList}.`);
+    }
+    S.token++;
+    $("flyLayer").innerHTML = "";
+    S.a = a; S.b = b; S.n = n;
+    S.step = 0; S.holdAns = false;
+    setBusy(false);
+    closeEdit();
+    paintAll();
+    paintInputs();
+  }
+
+  function closeMenus(){ if(shell) shell.closeMenus(); }
+
+  /* -------------------------------------------------------------- wires */
+  $("amtBtn").addEventListener("click", () => newQuestion(true));
+  $("goBtn").addEventListener("click", takeCustom);
+  ["inA","inB","inN"].forEach(id => $(id).addEventListener("keydown", e => {
+    if(e.key === "Enter"){ e.preventDefault(); takeCustom(); }
+    else if(e.key === "Escape"){ e.preventDefault(); paintInputs(); e.target.blur(); }
+  }));
+  $("nFrac").addEventListener("click", () => setNotation("frac"));
+  $("nOps").addEventListener("click", () => setNotation("ops"));
+  $("nQuot").addEventListener("click", () => setNotation("quot"));
+  $("nOps2").addEventListener("click", () => setNotation("ops2"));
+  $("nUnit").addEventListener("click", () => setNotation("unit"));
+
+  /* ----------------------------------------------------------- focus view */
+  /* The sentence card morphs out of the page into the middle of the screen,
+     over a dark veil, so the only thing to look at is the question and the
+     switch between its three forms. A placeholder holds the card's place in
+     the page, so nothing underneath moves; closing morphs it back into that
+     placeholder. */
+  const F = { on:false, busy:false, anim:null };
+
+  function focusRect(){
+    const card = $("eqCard");
+    const c = card.cloneNode(true);
+    c.removeAttribute("id");
+    c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    c.classList.add("fx","big");
+    c.style.visibility = "hidden";
+    document.body.appendChild(c);
+    const r = c.getBoundingClientRect();
+    c.remove();
+    return r;
+  }
+  const geo = r => ({ left:r.left+"px", top:r.top+"px", width:r.width+"px", height:r.height+"px", transform:"none" });
+
+  function openFocus(){
+    if(F.on || F.busy) return;
+    closeMenus(); closeEdit();
+    const card = $("eqCard");
+    const from = card.getBoundingClientRect();
+    const ph = document.createElement("div");
+    ph.id = "eqPh";
+    ph.style.height = from.height + "px";
+    card.parentNode.insertBefore(ph, card);
+    const to = focusRect();
+    const veil = $("focusVeil");
+    veil.hidden = false;
+    void veil.offsetWidth;
+    veil.classList.add("on");
+    card.classList.add("fx","big");
+    F.on = true;
+    paintFocusBtn();
+    if(S.speed === 0) return;
+    F.busy = true;
+    card.classList.add("moving");
+    F.anim = card.animate([geo(from), geo(to)], { duration:620*S.speed, easing:"cubic-bezier(.3,.9,.3,1)" });
+    F.anim.onfinish = F.anim.oncancel = () => { card.classList.remove("moving"); F.busy = false; F.anim = null; };
+  }
+
+  function closeFocus(){
+    if(!F.on) return;
+    if(F.anim) F.anim.cancel();
+    const card = $("eqCard"), ph = $("eqPh"), veil = $("focusVeil");
+    const from = card.getBoundingClientRect();
+    const finish = () => {
+      card.classList.remove("fx","moving");
+      /* the closing animation holds its last frame until here; drop it now or
+         its left/top stay on the card as relative offsets */
+      const done = F.anim; F.anim = null;
+      if(done) done.cancel();
+      if(ph) ph.remove();
+      veil.hidden = true;
+      F.busy = false;
+      fitCells(); layoutBrackets();
+    };
+    F.on = false;
+    card.classList.remove("big");
+    veil.classList.remove("on");
+    paintFocusBtn();
+    if(S.speed === 0 || !ph){ finish(); return; }
+    const to = ph.getBoundingClientRect();
+    F.busy = true;
+    card.classList.add("moving");
+    F.anim = card.animate([geo(from), geo(to)], { duration:560*S.speed, easing:"cubic-bezier(.3,.9,.3,1)", fill:"forwards" });
+    F.anim.onfinish = () => { finish(); };
+  }
+
+  function paintFocusBtn(){
+    const b = $("focusBtn");
+    b.title = F.on ? "Back to the board (F or Esc)" : "Focus on the notation (F)";
+    b.setAttribute("aria-label", F.on ? "Back to the board" : "Focus on the notation");
+  }
+  $("focusBtn").addEventListener("click", e => { e.stopPropagation(); F.on ? closeFocus() : openFocus(); });
+  $("focusVeil").addEventListener("click", closeFocus);
+  function toggleOnes(){
+    if(S.n > ONES_MAX) return;
+    S.ones = !S.ones; $("onesToggle").checked = S.ones; save();
+    paintChip(); paintBar();
+  }
+  $("onesBtn").addEventListener("click", toggleOnes);
+
+  $("setSel").addEventListener("change", e => { S.fracSet = e.target.value; $("setNote").textContent = SET_NOTES[S.fracSet]; save(); newQuestion(false); });
+  $("numSel").addEventListener("change", e => { S.numMode = e.target.value; save(); newQuestion(false); });
+  $("sizeSel").addEventListener("change", e => { S.size = e.target.value; save(); newQuestion(false); });
+  $("speedSel").addEventListener("change", e => { S.speed = parseFloat(e.target.value); save(); paintAll(); });
+  function bindToggle(id, key){
+    $(id).addEventListener("change", e => { S[key] = e.target.checked; save(); paintAll(); });
+  }
+  bindToggle("onesToggle","ones");
+  bindToggle("namesToggle","names");
+  bindToggle("checkToggle","check");
+  bindToggle("otherToggle","other");
+
+  /* ------------------------------------------------------------ the story (side panel) */
+  const STORY_T = { whole:"The whole", cut:() => `Cut it into ${S.b} equal parts`, one:"One part", take:() => `Take ${S.a} parts`, answer:"The answer" };
+  const STORY_BTN = { cut:"Cut it", one:"One part", take:() => `Take ${S.a}`, answer:"Answer" };
+  function storyLines(){
+    const a = S.a, b = S.b, n = S.n, ON = k => `<span class="op">${k}</span>`;
+    return STEPS().map(name => {
+      const t = typeof STORY_T[name] === "function" ? STORY_T[name]() : STORY_T[name];
+      const btn = STORY_BTN[name] ? (typeof STORY_BTN[name] === "function" ? STORY_BTN[name]() : STORY_BTN[name]) : "";
+      let m = "", tip = "";
+      if(name === "whole"){ m = `${fracInline(a,b,n)} ${ON("=")} ?`; tip = `This bar is the whole: ${n}.`; }
+      else if(name === "cut"){ m = `${b} equal parts ${S.names ? "&mdash; " + nm(b,true) : ""}`; tip = "How much is in each part?"; }
+      else if(name === "one"){ m = `${fracInline(1,b,n)} ${ON("=")} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-v",v())}`; tip = "The unit fraction IS the division."; }
+      else if(name === "take"){ m = `${fracInline(a,b,n)} ${ON("=")} ${unitInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${opsInline(a,b,n)} ${ON("=")} ${quotInline(a,b,n)}`; tip = `${mf(a,b)} means ${a} of those ${nm(b,true)}.`; }
+      else {
+        const mul = a === 1 ? `1 part` : (S.form === "div" ? `${sp("k-v",v())} ${ON(T)} ${sp("k-a",a)}` : `${sp("k-a",a)} ${ON(T)} ${sp("k-v",v())}`);
+        m = `${fracInline(a,b,n)} ${ON("=")} ${mul} ${ON("=")} ${sp("k-ans",ans())}`;
+        const extra = [];
+        if(S.check) extra.push(`Check: ${sp("k-b",b)} ${ON(T)} ${sp("k-v",v())} ${ON("=")} ${sp("k-n",n)} &mdash; all ${b} ${nm(b,true)} make the whole again.`);
+        if(S.other && a > 1) extra.push(`The other order: ${sp("k-a",a)} ${ON(T)} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${a*n} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-ans",ans())}. Dividing first keeps the numbers small.`);
+        tip = extra.join("<br>");
+      }
+      return { t, m, tip, btn };
+    });
+  }
+  function promptText(){
+    const a = S.a, b = S.b, n = S.n, name = stepName();
+    const N = sp("k-n",`<b>${n}</b>`), B = sp("k-b",`<b>${b}</b>`), A = sp("k-a",`<b>${a}</b>`), V = sp("k-v",`<b>${v()}</b>`), ANS = sp("k-ans",`<b>${ans()}</b>`);
+    const F1 = `<b>${mf(1,sp("k-b",b))}</b>`, FA = `<b>${mf(sp("k-a",a),sp("k-b",b))}</b>`;
+    if(name === "whole") return `This bar is the whole: ${N}. Next: cut it into ${B} equal parts.`;
+    if(name === "cut") return `${B} equal parts &mdash; ${nm(b,true)}. How much is in each part?`;
+    if(name === "one") return `Each part is ${N} ${D} ${B} = ${V}. So ${F1} of ${N} is ${V}.`;
+    if(name === "take") return `${FA} means ${A} of those ${nm(b,true)}.`;
+    return a === 1 ? `${F1} of ${N} is one part: ${N} ${D} ${B} = ${ANS}.` : `${A} parts of ${V} make ${ANS}. ${FA} of ${N} = ${ANS}.`;
+  }
+  function paintStory(){ if(shell) shell.story(storyLines(), S.step, { busy:S.busy, idle:promptText() }); }
+
+  let shell = null;
+  shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { fitCells(); layoutBrackets(); paintStory(); },
+    next, back, again:restart, all:() => { S.token++; $("flyLayer").innerHTML = ""; S.step = STEPS().length - 1; S.holdAns = false; setBusy(false); paintAll(); },
+    newQ:() => newQuestion(false),
+    escape:() => { if(F.on) closeFocus(); },
+    key:e => {
+      const k = e.key;
+      /* Space is New question on this tool (teacher request 2026-11-03), so a class gets question after question */
+      if(k === " "){ newQuestion(false); return true; }
+      if(F.on && (k === "ArrowRight" || k === "ArrowDown")){ cycleNotation(1); return true; }
+      if(F.on && (k === "ArrowLeft" || k === "ArrowUp")){ cycleNotation(-1); return true; }
+      if(k === "t" || k === "T"){ cycleNotation(1); return true; }
+      if(k >= "1" && k <= "5" && k.length === 1){ setNotation(avail()[+k - 1]); return true; }
+      if(k === "a" || k === "A"){ newQuestion(true); return true; }
+      if(k === "o" || k === "O"){ toggleOnes(); return true; }
+      if(k === "v" || k === "V"){ F.on ? closeFocus() : openFocus(); return true; }
+      if(k === "Enter" && (e.target.tagName || "") !== "BUTTON"){ next(); return true; }
+      return false;
+    }
+  });
+
+  /* --------------------------------------------------------------- boot */
+  load();
+  $("setSel").value = S.fracSet; $("setNote").textContent = SET_NOTES[S.fracSet];
+  $("numSel").value = S.numMode; $("sizeSel").value = S.size;
+  $("speedSel").value = String(S.speed);
+  $("onesToggle").checked = S.ones; $("namesToggle").checked = S.names;
+  $("checkToggle").checked = S.check; $("otherToggle").checked = S.other;
+  /* the first question a teacher sees is the one in the brief: 2/5 of 20 */
+  S.a = 2; S.b = 5; S.n = 20;
+  paintInputs();
+  paintAll();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitCells(); layoutBrackets(); });
+
+  /* test surface */
+  window.__FOA__ = {
+    S, STEPS, shell:() => shell, get ST(){ return STEPS(); }, next, back, restart, newQuestion, setNotation, generate, openFocus, closeFocus, F,
+    set(a,b,n){ S.token++; S.a=a; S.b=b; S.n=n; S.step=0; S.holdAns=false; setBusy(false); paintAll(); },
+    one:v, ans
+  };
+})();
+</script>
+</body>
+</html>

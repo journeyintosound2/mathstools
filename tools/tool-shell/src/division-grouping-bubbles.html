@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Division by Grouping | Mills Maths Tools</title>
+  <meta name="description" content="Share a number into equal groups a chunk at a time: the class chooses how many to put in each group, and the chunks add up to the answer." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Division by Grouping ---------- */
+    .stmt{ font-size:clamp(2.1rem,3.8vw,3.3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.4rem,4.4vw,3.8rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.8rem,5.2vw,4.4rem); }
+    .stmt .dv{ color:var(--blue-dark); } .stmt .ds{ color:var(--purple-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .ansV{ color:var(--green-dark); display:inline-block; animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .stmt .rem{ font-size:.62em; color:var(--orange-dark); margin-left:.2em; }
+    .groupsChip{ font-weight:950; font-size:.86rem; color:var(--purple-dark); background:rgba(124,58,237,.10); border:1px solid rgba(124,58,237,.22); padding:7px 14px; border-radius:999px; white-space:nowrap; }
+    .arena{ position:absolute; left:0; right:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--rowGap,10px); --bubMax:160px; }
+    .arenaRow{ display:flex; justify-content:center; gap:var(--colGap,16px); }
+    .bubbleWrap{ width:var(--bubMax); display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .blob{ width:100%; aspect-ratio:1/1.04; border-radius:47%; background:radial-gradient(circle at 30% 24%,#ffffff,#f1f5f9 46%,#e2e8f0); border:2.5px solid #cbd5e1;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8% 9%; position:relative; overflow:hidden;
+      transition:border-color .22s ease, box-shadow .22s ease, transform .22s ease; box-shadow:inset 0 -10px 22px rgba(15,23,42,.05), 0 6px 16px rgba(15,23,42,.07); }
+    .blob::before{ content:""; position:absolute; top:9%; left:16%; width:26%; height:15%; border-radius:50%; background:rgba(255,255,255,.85); filter:blur(1px); pointer-events:none; }
+    .blob.has-any{ border-color:var(--blue); box-shadow:inset 0 -10px 22px rgba(37,99,235,.07), 0 8px 20px rgba(37,99,235,.16); }
+    .blob.is-pop{ animation:blobPop .42s cubic-bezier(.34,1.5,.5,1); }
+    .blob.is-over{ border-color:var(--red); background:radial-gradient(circle at 30% 24%,#fff,#fee2e2 50%,#fecaca); }
+    .blob.is-done{ border-color:var(--green-dark); box-shadow:inset 0 -10px 22px rgba(34,197,94,.10), 0 10px 26px rgba(21,128,61,.20); }
+    @keyframes blobPop{ 0%{ transform:scale(1);} 42%{ transform:scale(1.09);} 100%{ transform:scale(1);} }
+    .bubTotal{ font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--ink); font-size:calc(var(--bubMax) * .3); }
+    .blob.dots .bubTotal{ font-size:calc(var(--bubMax) * .15); }
+    .blob.is-empty .bubTotal{ color:var(--line-soft); }
+    .blob.is-done .bubTotal{ color:var(--green-dark); }
+    .bubChips{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center; max-width:100%; }
+    .bubChips .ch{ font-size:clamp(.55rem,calc(var(--bubMax) * .075),.8rem); font-weight:950; padding:1px 6px; border-radius:999px; white-space:nowrap;
+      background:color-mix(in srgb,var(--c) 15%,#fff); color:var(--c); border:1px solid color-mix(in srgb,var(--c) 40%,#fff); }
+    .bubChips .plus{ font-size:.66rem; font-weight:950; color:var(--line-soft); }
+    .bubDots{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; max-width:100%; }
+    .cGroup{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center; color:var(--c); }
+    .cGroup i{ display:block; background:currentColor; flex:0 0 auto; }
+    .cGroup i.unit{ width:9px; height:9px; border-radius:50%; }
+    .cGroup i.rod{ width:8px; height:calc(var(--bubMax) * .22); border-radius:4px; background:repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
+    .cGroup i.flat{ width:calc(var(--bubMax) * .22); height:calc(var(--bubMax) * .22); border-radius:5px;
+      background:repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px), repeating-linear-gradient(to right,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
+    .bubLabel{ font-size:.72rem; font-weight:900; color:var(--muted); letter-spacing:.02em; }
+    .blob.is-done + .bubLabel{ color:var(--green-dark); }
+    .tray{ position:absolute; left:50%; bottom:6px; transform:translateX(-50%); border:2px dashed var(--orange); border-radius:16px; background:rgba(249,115,22,.07);
+      padding:8px 14px; display:flex; align-items:center; gap:12px; animation:fadeUp .35s ease; white-space:nowrap; }
+    .trayHead{ font-weight:950; font-size:.86rem; color:var(--orange-dark); }
+    .trayDots{ display:flex; gap:4px; color:var(--orange-dark); } .trayDots i{ width:11px; height:11px; border-radius:50%; background:currentColor; display:block; }
+    .trayNum{ font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--orange-dark); }
+    .flyTok{ position:fixed; left:0; top:0; z-index:200; will-change:transform,opacity; font-family:var(--mathFont); font-size:1.6rem; font-weight:700; line-height:1;
+      padding:8px 14px; border-radius:14px; color:#fff; background:var(--c,#2563eb); box-shadow:0 10px 26px rgba(15,23,42,.28); white-space:nowrap; pointer-events:none; }
+    .flyTok.back{ background:var(--red); }
+    .flyTok.home{ opacity:.85; }
+    /* the share controls: in the panel, or on the board's dock when the panel is away */
+    #ctl .entry{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    #ctl .entryLab{ font-weight:900; font-size:.9rem; color:var(--line); }
+    #chunkIn{ width:4.2em; }
+    .goBtn{ appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; padding:10px 14px; border-radius:13px; font-weight:950; font-size:.95rem; cursor:pointer;
+      box-shadow:0 8px 18px rgba(37,99,235,.25); white-space:nowrap; }
+    .goBtn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+    .quick{ display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+    .quick .chipBtn{ padding:6px 10px; font-family:var(--mathFont); font-size:1.05rem; }
+    .tally{ margin-top:10px; }
+    .tLine{ display:flex; justify-content:space-between; font-weight:850; font-size:.84rem; color:var(--muted); }
+    .tLine b{ font-family:var(--mathFont); font-size:1.2rem; color:var(--ink); }
+    .tLine b.over{ color:var(--red); } .tLine b.zero{ color:var(--green-dark); }
+    .tBar{ height:9px; border-radius:99px; background:#eef2f7; overflow:hidden; margin-top:5px; }
+    .tFill{ height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--purple)); border-radius:99px; transition:width .35s ease; }
+    .tFill.over{ background:var(--red); } .tFill.done{ background:var(--green); }
+    .estRow{ display:flex; align-items:center; gap:8px; margin-top:8px; font-weight:850; font-size:.84rem; color:var(--muted); }
+    .estRow .numIn{ width:3.6em; height:36px; font-size:1.15rem; }
+    .qRow{ display:flex; align-items:center; gap:7px; font-family:var(--mathFont); font-size:1.35rem; font-weight:700; color:var(--line); margin-bottom:10px; }
+    .qRow .numIn{ width:3.6em; height:40px; font-size:1.3rem; } .qRow .numIn.dv{ color:var(--blue-dark); width:4.2em; } .qRow .numIn.ds{ color:var(--purple-dark); }
+    .dock{ flex:0 0 auto; height:62px; display:none; align-items:center; padding:0 210px 0 4px; }
+    .app.noPanel .dock, .app.fs .dock{ display:flex; }
+    .dock #ctl{ display:flex; align-items:center; gap:12px; width:100%; }
+    .dock #ctl .quick{ margin-top:0; }
+    .dock #ctl .tally{ margin-top:0; min-width:180px; flex:1 1 auto; }
+    .dock #ctl .estRow{ display:none; }
+    .sLine .m .rc{ font-weight:700; }
+    .sLine .m .g, .hint .g{ color:var(--green-dark); } .sLine .m .o, .hint .o{ color:var(--orange-dark); }
+    .warnMsg{ color:var(--red); font-weight:900; }
+    @media (max-width:980px){ .dock{ height:auto; padding:6px 4px 52px; } .dock #ctl{ flex-wrap:wrap; } }
+    @media (prefers-reduced-motion:reduce){ .blob.is-pop,.stmt .ansV{ animation:none !important; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Division by Grouping</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Numbers</span>
+              <select id="levelSel" aria-label="Number range">
+                <option value="two" selected>Two-digit &mdash; divides exactly</option>
+                <option value="three">Three-digit &mdash; divides exactly</option>
+                <option value="rem">With remainders</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Divide by</span>
+              <select id="divisorSel" aria-label="Divisor">
+                <option value="0" selected>Any (2&ndash;10)</option>
+                <option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="dotsToggle"><span class="track"></span><span>Counters in the bubbles (place value)</span></label>
+            <label class="sw"><input type="checkbox" id="multToggle" checked><span class="track"></span><span>Multiplication each round</span></label>
+            <label class="sw"><input type="checkbox" id="estToggle"><span class="track"></span><span>Estimate first</span></label>
+            <label class="selRow"><span>Speed</span>
+              <select id="speedSel" aria-label="Animation speed">
+                <option value="620">Calm</option>
+                <option value="420" selected>Normal</option>
+                <option value="240">Quick</option>
+                <option value="1">Straight there</option>
+              </select>
+            </label>
+            <p class="settingsNote">The number flies to the first group, then a copy flies to every other group &mdash; the tally counts up as each one lands. A chunk that is too big is shown, then sent back.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-3/number/division-grouping.html">Worksheet Creator<small>Printable A4: bubbles to fill, the ladder, remainders, use it</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-3/number/division-grouping.html">Student Quiz<small>Sweet to Spicy: the tool in the student's hands, then taken away</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/halve-and-halve-again/">Halve and Halve Again<small>Dividing by 2, 4 or 8 by halving a bar</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/ratio-table-division/">Ratio Table Division<small>The same division as a table of known products</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <span class="groupsChip" id="groupsChip">6 equal groups</span>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-MR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="arena" id="arena"></div>
+          <div class="tray" id="tray" hidden><span class="trayHead">Left over</span><span class="trayDots" id="trayDots"></span><span class="trayNum" id="trayNum">0</span></div>
+        </div>
+        <div class="dock" id="dock"></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="Share it out" id="ctlCard">
+          <div class="pHead"><span class="pTitle">Share it out</span></div>
+          <div class="qRow">
+            <input class="numIn dv" id="inDv" type="number" inputmode="numeric" min="2" max="999" aria-label="Number to share">
+            <span>&divide;</span>
+            <input class="numIn ds" id="inDs" type="number" inputmode="numeric" min="2" max="25" aria-label="Number of groups">
+            <span style="font-family:var(--uiFont);font-size:.78rem;font-weight:800;color:var(--line-soft)">groups</span>
+          </div>
+          <div id="ctl">
+            <div class="entry">
+              <label class="entryLab" for="chunkIn">Put in <b>each</b> group:</label>
+              <input class="numIn" id="chunkIn" type="text" inputmode="numeric" autocomplete="off" aria-label="How many in each group">
+              <button class="goBtn" id="goBtn" type="button">Share it out</button>
+            </div>
+            <div class="quick" id="quick"></div>
+            <div class="tally">
+              <div class="tLine"><span>Shared out</span><span><b id="tUsed">0</b> of <b id="tDv">84</b></span></div>
+              <div class="tBar"><div class="tFill" id="tFill"></div></div>
+              <div class="tLine" style="margin-top:4px"><span id="tLeftLab">Still to share</span><b id="tLeft">84</b></div>
+            </div>
+            <div class="estRow" id="estRow" hidden><span>Estimate first: about how many in each group?</span><input class="numIn" id="estIn" type="text" inputmode="numeric" aria-label="Your estimate"></div>
+          </div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="How we got there">
+          <div class="pHead"><span class="pTitle">How we got there</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd> share the next chunk &middot; <kbd>&larr;</kbd> undo &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <div id="flyLayer" aria-hidden="true"></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+  const COLOURS = ["#2563eb", "#16a34a", "#7c3aed", "#ea580c", "#db2777", "#0891b2"];
+  const PACK = { 2:[2], 3:[3], 4:[2,2], 5:[3,2], 6:[3,3], 7:[4,3], 8:[4,4], 9:[3,3,3], 10:[5,5],
+    11:[4,4,3], 12:[4,4,4], 13:[5,4,4], 14:[5,5,4], 15:[5,5,5], 16:[4,4,4,4], 17:[5,4,4,4], 18:[5,5,4,4], 19:[5,5,5,4], 20:[5,5,5,5],
+    21:[5,4,4,4,4], 22:[5,5,4,4,4], 23:[5,5,5,4,4], 24:[5,5,5,5,4], 25:[5,5,5,5,5] };
+
+  /* THE IDEA: dividing is sharing into equal groups, and nobody has to do it one at a time. The class chooses a
+     chunk to put in EACH group (10 is a good start); it flies to every group and the tally counts up. Too big a
+     chunk is shown, then sent back. The rounds are the story in the panel, and the chunks add up to the answer:
+     10 + 4 = 14 in each. Next shares the efficient chunk (the biggest tens or hundreds that fit, then the ones);
+     Back undoes a round, the tokens flying home. */
+  const S = {
+    dv:84, ds:6, rounds:[], checked:false, busy:false, token:0, lastKey:"", est:null,
+    set:{ level:"two", pick:0, dots:false, mult:true, estimate:false, speed:420 }
+  };
+  const STORE = "mmt.divGroup.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const used = () => S.rounds.reduce((s, r) => s + r.n * r.landed, 0);
+  const each = () => S.rounds.reduce((s, r) => s + (r.landed >= S.ds ? r.n : 0), 0);
+  const left = () => S.dv - used();
+  const done = () => !S.busy && S.rounds.length > 0 && left() >= 0 && left() < S.ds;
+  const bubVal = i => S.rounds.reduce((s, r) => s + (r.landed > i ? r.n : 0), 0);
+  const spd = () => reduceMotion ? 1 : S.set.speed;
+
+  /* ------------------------------------------------------------ questions */
+  function generate(keep){
+    for(let i = 0; i < 80; i++){
+      const d = keep || S.set.pick || rnd(2, 10);
+      let dv;
+      if(S.set.level === "three") dv = d * rnd(Math.ceil(100 / d), Math.floor(600 / d));
+      else if(S.set.level === "rem"){ const qLo = Math.max(3, Math.ceil(20 / d)); dv = d * rnd(qLo, Math.max(qLo + 1, Math.min(40, Math.floor(240 / d)))) + rnd(1, d - 1); }
+      else dv = d * rnd(Math.max(3, Math.ceil(20 / d)), Math.floor(99 / d));
+      if(dv + "/" + d === S.lastKey) continue;
+      return { dv, ds:d };
+    }
+    return { dv:84, ds:6 };
+  }
+  /* the efficient chunk: the biggest hundreds or tens that fit, then the ones */
+  function suggest(){
+    const q = Math.floor(left() / S.ds);
+    if(q >= 100) return Math.floor(q / 100) * 100;
+    if(q >= 10) return Math.floor(q / 10) * 10;
+    return q;
+  }
+
+  /* ------------------------------------------------------------ the arena */
+  function glyphs(n){ const H = Math.floor(n / 100), T = Math.floor(n % 100 / 10), O = n % 10; return '<i class="flat"></i>'.repeat(H) + '<i class="rod"></i>'.repeat(T) + '<i class="unit"></i>'.repeat(O); }
+  function buildArena(){
+    const arena = $("arena"); arena.innerHTML = "";
+    let i = 0;
+    (PACK[S.ds] || [S.ds]).forEach(n => {
+      const row = document.createElement("div"); row.className = "arenaRow";
+      for(let k = 0; k < n; k++, i++){
+        const w = document.createElement("div"); w.className = "bubbleWrap";
+        w.innerHTML = `<div class="blob is-empty" id="blob${i}"><div class="bubDots" id="dots${i}"></div><div class="bubTotal" id="tot${i}">0</div><div class="bubChips" id="chips${i}"></div></div><div class="bubLabel">Group ${i + 1}</div>`;
+        row.appendChild(w);
+      }
+      arena.appendChild(row);
+    });
+    fitArena();
+  }
+  function fitArena(){
+    const wrap = $("boardWrap"), W = wrap.clientWidth, Hh = wrap.clientHeight, rows = PACK[S.ds] || [S.ds];
+    const per = Math.max(...rows), n = rows.length;
+    const trayH = !$("tray").hidden ? 56 : 0;
+    const colGap = clamp(W * .016, 8, 18), rowGap = clamp(Hh * .02, 4, 12), lab = 22;
+    const byW = (W - 20 - colGap * (per - 1)) / per;
+    const byH = ((Hh - trayH - 8 - rowGap * (n - 1)) / n - lab) / 1.04;
+    const s = clamp(Math.min(byW, byH, 190), 34, 190);
+    const a = $("arena");
+    a.style.setProperty("--bubMax", s + "px"); a.style.setProperty("--colGap", colGap + "px"); a.style.setProperty("--rowGap", rowGap + "px");
+    a.style.bottom = trayH + "px";
+  }
+  function paintBubbles(){
+    const fin = done();
+    for(let i = 0; i < S.ds; i++){
+      const blob = $("blob" + i); if(!blob) continue;
+      const v = bubVal(i);
+      blob.classList.toggle("dots", S.set.dots); blob.classList.toggle("has-any", v > 0); blob.classList.toggle("is-empty", v === 0); blob.classList.toggle("is-done", fin);
+      $("tot" + i).textContent = v;
+      const parts = S.rounds.filter(r => r.landed > i);
+      if(S.set.dots){ $("dots" + i).innerHTML = parts.map(r => `<span class="cGroup" style="--c:${r.colour}">${glyphs(r.n)}</span>`).join(""); $("chips" + i).innerHTML = ""; }
+      else { $("dots" + i).innerHTML = ""; $("chips" + i).innerHTML = parts.length > 1 ? parts.map(r => `<span class="ch" style="--c:${r.colour}">${r.n}</span>`).join('<span class="plus">+</span>') : ""; }
+    }
+  }
+
+  /* ------------------------------------------------------------ the story */
+  const dvS = v => `<span class="dv" style="color:var(--blue-dark)">${v}</span>`, dsS = v => `<span style="color:var(--purple-dark)">${v}</span>`;
+  function lines(){
+    const out = [{ t:"The question", m:`${dvS(S.dv)} &divide; ${dsS(S.ds)} = ?`, tip:`Share ${S.dv} into ${S.ds} equal groups. Choose a number to put in each group &mdash; a friendly number like 10 is a good start.` }];
+    let run = 0;
+    S.rounds.forEach((r, k) => {
+      if(r.landed < S.ds) return;
+      run += r.n * S.ds;
+      out.push({ t:`<span class="rc" style="color:${r.colour}">${r.n}</span> in each group`,
+        m:(S.set.mult ? `${S.ds} &times; ${r.n} = ${S.ds * r.n} &nbsp;&rarr;&nbsp; ` : "") + `<span class="${S.dv - run === 0 ? "g" : ""}">${S.dv - run}</span> <span class="w">left</span>`,
+        tip: S.dv - run >= S.ds ? `${S.dv - run} still to share. How many more can go in each group?` : "" });
+    });
+    if(done()){
+      const full = S.rounds.filter(r => r.landed >= S.ds), r = left();
+      out.push({ t:`So ${S.dv} &divide; ${S.ds} = ${each()}${r ? ` r ${r}` : ""}`,
+        m:(full.length > 1 ? full.map(x => `<span style="color:${x.colour}">${x.n}</span>`).join(" + ") + " = " : "") + `<span class="g">${each()}</span> <span class="w">in each group</span>` + (r ? `, <span class="o">${r}</span> <span class="w">left over</span>` : ""),
+        tip: full.length > 1 ? "The numbers you put in each group add up to the answer." : "" });
+      if(S.checked) out.push({ t:"Check: multiply back", m:`${S.ds} &times; ${each()}${r ? ` + ${r}` : ""} = <span class="g">${S.dv}</span> &check;`,
+        tip: r ? `There were ${r} left over &mdash; not enough to give one more to each of the ${S.ds} groups.` : "Multiplying back gets us to the number we started with, so the answer is right." });
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ painting */
+  function paint(warn){
+    const fin = done(), r = left();
+    $("stmt").innerHTML = `${dvS(S.dv)}<span>&divide;</span>${dsS(S.ds)}<span>=</span>` + (fin ? `<span class="ansV">${each()}${r ? `<span class="rem">r ${r}</span>` : ""}</span>` : `<span class="q">?</span>`);
+    $("groupsChip").textContent = `${S.ds} equal groups`;
+    paintBubbles();
+    const u = used();
+    $("tUsed").textContent = u; $("tDv").textContent = S.dv;
+    $("tUsed").className = u > S.dv ? "over" : "";
+    $("tLeftLab").textContent = r < 0 ? "Too many by" : (fin && r > 0 ? "Left over" : "Still to share");
+    $("tLeft").textContent = Math.abs(r); $("tLeft").className = r === 0 ? "zero" : (r < 0 ? "over" : "");
+    const fill = $("tFill"); fill.style.width = clamp(u / S.dv * 100, 0, 100) + "%"; fill.className = "tFill" + (u > S.dv ? " over" : fin ? " done" : "");
+    const tray = $("tray"), showTray = fin && r > 0;
+    if(tray.hidden === showTray){ tray.hidden = !showTray; fitArena(); }
+    if(showTray){ $("trayNum").textContent = r; $("trayDots").innerHTML = "<i></i>".repeat(r); }
+    const dis = S.busy || fin;
+    $("goBtn").disabled = dis; $("chunkIn").disabled = dis;
+    paintQuick(dis);
+    $("estRow").hidden = !(S.set.estimate && S.rounds.length === 0 && !S.busy);
+    if(document.activeElement !== $("inDv")) $("inDv").value = S.dv;
+    if(document.activeElement !== $("inDs")) $("inDs").value = S.ds;
+    /* story: the lines so far, plus what Next will do */
+    const L = lines(), k = L.length - 1;
+    const steps = L.slice();
+    if(!fin) steps.push({ t:"", btn: S.busy ? "Sharing…" : `${suggest()} in each` });
+    else if(!S.checked) steps.push({ t:"", btn:"Check it" });
+    let idle;
+    if(warn) idle = `<span class="warnMsg">${warn}</span>`;
+    else if(fin) idle = r ? `Each group has <b class="g">${each()}</b>, and <b class="o">${r}</b> could not be shared` : `Each group has <b class="g">${each()}</b>. That is the answer.`;
+    else if(!S.rounds.length) idle = `Choose a number to put in <b>each</b> group &nbsp;·&nbsp; a friendly number like <b>10</b> is a good start`;
+    else idle = `<b>${u}</b> shared out, <b>${r}</b> still to go &nbsp;·&nbsp; how many more can go in each group?`;
+    if(S.est != null && fin) idle += ` &nbsp;·&nbsp; your estimate was <b>${S.est}</b>`;
+    shell.story(steps, k, { busy:S.busy, idle });
+    const nr = S.rounds.filter(x => x.landed >= S.ds).length;
+    $("stepCount").textContent = nr === 0 ? "" : nr === 1 ? "1 round" : `${nr} rounds`;
+    if(!shell.compact() && warn) { const h = $("hint"); h.innerHTML = `<div class="hIn">${idle}</div>`; h.dataset.sig = ""; }
+  }
+  let quickSig = "";
+  function paintQuick(dis){
+    const list = [1, 2, 5, 10, 20, 25, 40, 50, 100].filter(n => n * S.ds <= Math.max(left(), S.ds));
+    const sig = list.join(",") + dis;
+    if(sig === quickSig) return; quickSig = sig;
+    $("quick").innerHTML = list.map(n => `<button class="chipBtn" type="button" data-n="${n}"${dis ? " disabled" : ""}>${n}</button>`).join("");
+  }
+
+  /* ------------------------------------------------------------ motion */
+  const centre = el => { const r = el.getBoundingClientRect(); return { x:r.left + r.width / 2, y:r.top + r.height / 2 }; };
+  function fly(from, to, text, colour, cls){
+    return new Promise(res => {
+      const dur = spd(); if(dur <= 1){ res(); return; }
+      const el = document.createElement("div"); el.className = "flyTok" + (cls ? " " + cls : ""); el.style.setProperty("--c", colour); el.textContent = text;
+      $("flyLayer").appendChild(el);
+      el.style.transform = `translate(${from.x}px,${from.y}px) translate(-50%,-50%) scale(.55)`; el.style.opacity = "0";
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.style.transition = `transform ${dur}ms cubic-bezier(.34,1.28,.5,1), opacity 150ms linear`;
+        el.style.transform = `translate(${to.x}px,${to.y}px) translate(-50%,-50%) scale(1)`; el.style.opacity = "1";
+      }));
+      setTimeout(() => { el.remove(); res(); }, dur + 40);
+    });
+  }
+  function pop(i, over){ const b = $("blob" + i); if(!b) return; b.classList.toggle("is-over", !!over); b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
+  const source = () => { const el = $("chunkIn"); const r = el.getBoundingClientRect(); return r.width ? centre(el) : centre($("stmt")); };
+
+  async function round(n){
+    if(S.busy || done()) return;
+    const tok = ++S.token; S.busy = true;
+    const over = used() + n * S.ds > S.dv;
+    const r = { n, landed:0, colour:COLOURS[S.rounds.length % COLOURS.length] };
+    S.rounds.push(r); paint();
+    for(let i = 0; i < S.ds; i++){
+      await fly(i === 0 ? source() : centre($("blob0")), centre($("blob" + i)), String(n), r.colour);
+      if(tok !== S.token) return;
+      r.landed = i + 1;
+      const o = used() > S.dv;
+      pop(i, o); paintBubbles();
+      paint(o ? `That is ${used()} — past ${S.dv}.` : "");
+      await sleep(spd() <= 1 ? 0 : 80);
+      if(tok !== S.token) return;
+    }
+    if(over){
+      paint(`${S.ds} × ${n} = ${S.ds * n}, and that takes us past ${S.dv}. Try a smaller number.`);
+      await sleep(spd() <= 1 ? 0 : 1000);
+      if(tok !== S.token) return;
+      const home = source(), flights = [];
+      for(let i = S.ds - 1; i >= 0; i--) flights.push(fly(centre($("blob" + i)), home, String(n), r.colour, "back"));
+      await Promise.all(flights);
+      if(tok !== S.token) return;
+      S.rounds.pop();
+      for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over"); }
+      S.busy = false; $("chunkIn").value = "";
+      paint(`Nothing kept. ${S.ds} groups of ${n} is ${S.ds * n}, and only ${left()} is left to share.`);
+      return;
+    }
+    S.busy = false; $("chunkIn").value = "";
+    paint();
+    if(done()){ const b = $("blob0"); if(b){ b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); } }
+  }
+  async function undo(){
+    if(S.busy || !S.rounds.length) return;
+    const tok = ++S.token, r = S.rounds[S.rounds.length - 1];
+    S.busy = true; paint();
+    const home = source(), flights = [];
+    for(let i = S.ds - 1; i >= 0; i--) flights.push(fly(centre($("blob" + i)), home, String(r.n), r.colour, "home"));
+    r.landed = 0; paintBubbles();
+    await Promise.all(flights);
+    if(tok !== S.token) return;
+    S.rounds.pop(); S.busy = false;
+    for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over", "is-done"); }
+    paint();
+  }
+  function stopAll(){ S.token++; S.busy = false; $("flyLayer").innerHTML = ""; $("chunkIn").value = ""; S.rounds = S.rounds.filter(r => r.landed >= S.ds && used() <= S.dv); }
+
+  /* ------------------------------------------------------------ the step buttons */
+  function next(){
+    if(S.busy){ finishNow(); return; }
+    if(!done()){ round(suggest()); return; }
+    if(!S.checked){ S.checked = true; paint(); }
+  }
+  function finishNow(){
+    /* jump the running round to its end */
+    const r = S.rounds[S.rounds.length - 1];
+    S.token++; $("flyLayer").innerHTML = ""; S.busy = false;
+    if(r && used() - r.n * r.landed + r.n * S.ds > S.dv) S.rounds.pop(); else if(r) r.landed = S.ds;
+    for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over"); }
+    paint();
+  }
+  function back(){
+    if(S.busy){ finishNow(); return; }
+    if(S.checked){ S.checked = false; paint(); return; }
+    undo();
+  }
+  function again(){ stopAll(); S.rounds = []; S.checked = false; S.est = null; $("estIn").value = ""; for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over", "is-done"); } paint(); }
+  function showAll(){
+    stopAll();
+    while(!(left() >= 0 && left() < S.ds)){ S.rounds.push({ n:suggest(), landed:S.ds, colour:COLOURS[S.rounds.length % COLOURS.length] }); }
+    S.checked = true; paint();
+  }
+  function setQuestion(dv, ds){
+    stopAll(); S.dv = dv; S.ds = ds; S.lastKey = dv + "/" + ds; S.rounds = []; S.checked = false; S.est = null; $("estIn").value = ""; quickSig = "";
+    $("tray").hidden = true; buildArena(); paint();
+  }
+  function newQ(keep){ const q = generate(keep); setQuestion(q.dv, q.ds); }
+
+  /* ------------------------------------------------------------ inputs */
+  function submit(){
+    if(S.busy || done()) return;
+    const raw = ($("chunkIn").value || "").trim();
+    const bad = m => { const el = $("chunkIn"); el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); paint(m); };
+    if(!/^\d+$/.test(raw)) return bad("Type a whole number, then press Enter.");
+    const n = parseInt(raw, 10);
+    if(n < 1) return bad("It has to be at least 1 — every group gets the same amount.");
+    if(n > 999) return bad("That is far too big for this many groups.");
+    $("chunkIn").classList.remove("bad");
+    round(n);
+  }
+  $("goBtn").addEventListener("click", submit);
+  $("chunkIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); submit(); } });
+  $("quick").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if(b && !b.disabled){ $("chunkIn").value = b.dataset.n; submit(); } });
+  $("estIn").addEventListener("change", () => { const v = parseInt($("estIn").value, 10); S.est = Number.isFinite(v) ? v : null; });
+  function useOwn(){
+    const a = Number($("inDv").value), b = Number($("inDs").value);
+    const okA = Number.isInteger(a) && a >= 2 && a <= 999, okB = Number.isInteger(b) && b >= 2 && b <= 25 && b <= a;
+    $("inDv").classList.toggle("bad", !okA); $("inDs").classList.toggle("bad", okA && !okB);
+    if(!okA || !okB) return;
+    if(a !== S.dv || b !== S.ds) setQuestion(a, b);
+  }
+  ["inDv", "inDs"].forEach(id => { $(id).addEventListener("change", useOwn); $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $(id).blur(); } }); });
+  $("levelSel").value = S.set.level; $("divisorSel").value = String(S.set.pick); $("speedSel").value = String(S.set.speed);
+  $("dotsToggle").checked = S.set.dots; $("multToggle").checked = S.set.mult; $("estToggle").checked = S.set.estimate;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; save(); newQ(0); });
+  $("divisorSel").addEventListener("change", e => { S.set.pick = +e.target.value; save(); newQ(0); });
+  $("speedSel").addEventListener("change", e => { S.set.speed = +e.target.value; save(); });
+  $("dotsToggle").addEventListener("change", e => { S.set.dots = e.target.checked; save(); paint(); });
+  $("multToggle").addEventListener("change", e => { S.set.mult = e.target.checked; save(); paint(); });
+  $("estToggle").addEventListener("change", e => { S.set.estimate = e.target.checked; save(); paint(); });
+
+  /* the share controls live in the panel, or on the board's dock when the panel is away */
+  function placeCtl(){
+    const ctl = $("ctl"), want = shell.compact() ? $("dock") : $("ctlCard");
+    if(ctl.parentNode !== want) want.appendChild(ctl);
+  }
+  const shell = MMTShell({
+    store:STORE, layout:() => { placeCtl(); fitArena(); }, render:() => paint(),
+    next, back, again, all:showAll, newQ:() => newQ(0)
+  });
+  placeCtl();
+
+  window.__DG__ = { S, suggest, generate, setQuestion, round, undo, next, back, again, showAll, done, left, each, ST:{ get length(){ return 99; } }, shell:() => shell };
+  const q = generate(0); setQuestion(q.dv, q.ds);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitArena(); });
+})();
+</script>
+</body>
+</html>

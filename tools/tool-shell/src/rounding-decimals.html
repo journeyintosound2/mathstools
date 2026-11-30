@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Decimal Zoom Rounding | Mills Maths Tools</title>
+  <meta name="description" content="Rounding as choosing the closer benchmark: the number line zooms ten times at each place, the class estimates where the number sits, and the closer benchmark is the rounded value." />
+  <style>
+/*@SHELL_CSS@*/
+    :root{ --actual:#0f766e; --actual-soft:#ccfbf1; --guess:#f97316; --guess-soft:#ffedd5; --half:#7c3aed;
+      --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace; }
+    .numberPanel{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      background:linear-gradient(135deg,#f8fafc,#eef2ff);
+      border:1px solid #dbe3f0;
+      border-radius:20px;
+      padding:16px 18px;
+    }
+    .numblock{ display:flex; flex-direction:column; gap:5px; }
+    .eyebrow{
+      font-size:.72rem;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:var(--muted);
+      font-weight:950;
+    }
+    .bignum{
+      font-family:var(--mono);
+      font-size:clamp(2.45rem,6vw,4.3rem);
+      font-weight:900;
+      letter-spacing:-.045em;
+      line-height:1;
+      font-variant-numeric:tabular-nums;
+    }
+    .bignum .lead{ color:var(--ink); }
+    .bignum .place{
+      color:var(--orange);
+      position:relative;
+      text-shadow:0 10px 22px rgba(249,115,22,.20);
+    }
+    .digitFocus{
+      min-width:185px;
+      background:white;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:11px 13px;
+      box-shadow:0 10px 24px rgba(15,23,42,.06);
+      color:var(--muted);
+      font-size:.84rem;
+      font-weight:800;
+    }
+    .digitFocus b{ display:block; color:var(--ink); font-size:1rem; margin-top:2px; }
+
+    .progress{ display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+    .pnode{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      background:transparent;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      padding:5px 2px;
+      border-radius:10px;
+      color:var(--muted);
+      font-size:10.5px;
+      font-weight:900;
+      letter-spacing:.02em;
+      flex:1 1 105px;
+      min-width:0;
+    }
+    .pnode .ring{
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      border:2px solid #cbd5e1;
+      background:#fff;
+      transition:.25s;
+    }
+    .pnode .plabel{
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:100%;
+    }
+    .pnode .pval{
+      font-family:var(--mono);
+      font-variant-numeric:tabular-nums;
+      font-size:12.5px;
+      font-weight:950;
+      letter-spacing:-.01em;
+      line-height:1;
+      color:var(--actual);
+      min-height:13px;            /* reserve space so the row never jumps */
+      opacity:0;
+      transform:translateY(-2px);
+      transition:opacity .28s ease, transform .28s ease;
+    }
+    .pnode .pval.show{ opacity:1; transform:none; }
+    .pnode:hover .ring{ border-color:var(--blue); }
+    .pnode.done .ring{ background:var(--green); border-color:var(--green); }
+    .pnode.current .ring{ border-color:var(--blue); box-shadow:0 0 0 5px rgba(37,99,235,.12); }
+    .pnode.current{ color:var(--ink); }
+    .pnode:focus-visible{ outline:3px solid rgba(37,99,235,.22); outline-offset:2px; }
+
+    .lineholder{
+      position:relative;
+      height:clamp(230px, 39dvh, 340px);
+      min-height:230px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid #eef2f7;
+      border-radius:22px;
+      background:
+        radial-gradient(circle at 15% 10%,rgba(37,99,235,.08),transparent 18rem),
+        radial-gradient(circle at 85% 0%,rgba(124,58,237,.07),transparent 18rem),
+        #ffffff;
+      padding:8px 0;
+    }
+    svg.nline{
+      width:100%;
+      height:100%;
+      min-height:0;          /* viewBox is sized in JS to match the on-screen box */
+      display:block;
+      overflow:hidden;       /* let zoom labels slide off the edge cleanly */
+      touch-action:none;
+      cursor:crosshair;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    svg.nline.locked{ cursor:default; }
+    .nl-base{ stroke:var(--line); stroke-width:4.4; stroke-linecap:butt; }
+    .nl-arrow{ fill:var(--line); stroke:var(--line); stroke-width:1.4; stroke-linejoin:round; }
+    .nl-tick{ stroke:#0f172a; stroke-width:4.2; stroke-linecap:round; }
+    .nl-tick.minor{ stroke:#475569; stroke-width:3.1; opacity:1; }
+    .nl-tick.zoomMajor{ stroke:#0f172a; stroke-width:4.2; }
+    .nl-tick.zoomMinor{ stroke:#94a3b8; stroke-width:2.6; }
+    .nl-mid{ stroke:var(--half); stroke-width:2.3; stroke-dasharray:5 5; }
+    .nl-endlabel{
+      font-family:var(--mono);
+      font-size:20px;
+      font-weight:950;
+      fill:var(--ink);
+      font-variant-numeric:tabular-nums;
+    }
+    .nl-midlabel{
+      font-family:var(--uiFont);
+      font-size:12px;
+      font-weight:1000;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      fill:var(--half);
+    }
+    .nl-midval{
+      font-family:var(--mono);
+      font-size:15px;
+      font-weight:850;
+      fill:#5b21b6;
+      font-variant-numeric:tabular-nums;
+      paint-order:stroke;
+      stroke:white;
+      stroke-width:5px;
+      stroke-linejoin:round;
+    }
+    .nl-hl{ fill:rgba(34,197,94,.16); }
+    .nl-guess{ fill:none; stroke:var(--guess); stroke-width:2.7; }
+    .nl-guess-fill{ fill:var(--guess-soft); stroke:var(--guess); stroke-width:2.6; }
+    .nl-actual-stem{ stroke:var(--actual); stroke-width:2.9; }
+    .nl-actual-dot{ fill:var(--actual); }
+    .nl-actual-val{
+      font-family:var(--mono);
+      font-size:16px;
+      font-weight:950;
+      fill:var(--actual);
+      font-variant-numeric:tabular-nums;
+      paint-order:stroke;
+      stroke:white;
+      stroke-width:6px;
+      stroke-linejoin:round;
+    }
+    /* ---------- on the shell (2026-11-30) ---------- */
+    #nline{ position:absolute; inset:0; width:100%; height:100%; }
+    .stmt{ font-size:clamp(2.2rem,4.6vw,3.6rem); min-height:1.3em; display:flex; align-items:baseline; justify-content:center; gap:.2em; font-family:var(--mono); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.6rem,5.4vw,4.2rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(3rem,6.2vw,4.8rem); }
+    .stmt .bignum{ font-size:1em; }
+    .stmt .approx{ color:var(--muted); font-weight:800; font-family:var(--uiFont); font-size:.8em; }
+    .stmt .q{ color:var(--line-soft); font-weight:900; }
+    .stmt .res{ color:var(--actual); font-weight:950; letter-spacing:-.04em; animation:popRes .42s cubic-bezier(.2,.8,.3,1.3) both; }
+    @keyframes popRes{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+    .bignum .tgt{ color:var(--ink); text-decoration:underline; text-decoration-color:rgba(37,99,235,.55); text-decoration-thickness:.07em; text-underline-offset:.12em; }
+    .progress{ padding:2px 6px 0; }
+    .pnode{ flex:1 1 90px; }
+    .nl-respill{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
+    .boardWrap{ border-radius:18px; background:radial-gradient(circle at 15% 10%,rgba(37,99,235,.06),transparent 18rem),radial-gradient(circle at 85% 0%,rgba(124,58,237,.05),transparent 18rem),#fff; }
+    .numIn.wide{ width:100%; text-align:left; padding:0 12px; font-family:var(--mono); font-size:1.3rem; height:44px; }
+    .numIn.invalid{ border-color:#dc2626; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--muted); }
+    .qMsg.error{ color:#b91c1c; } .qMsg.ok{ color:#0f766e; }
+    .eyebrow{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); margin-bottom:6px; }
+    .sLine .m{ font-family:var(--mono); font-size:1rem; }
+    @media (prefers-reduced-motion:reduce){ .stmt .res{ animation:none; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle" id="topTitle">Decimal Zoom Rounding</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">How it runs</div>
+            <label class="sw"><input type="checkbox" id="estToggle" checked><span class="track"></span><span>Students estimate first</span></label>
+            <label class="selRow"><span>Order</span>
+              <select id="dirSel" aria-label="Order of the places">
+                <option value="in" selected>Zoom in (biggest place first)</option>
+                <option value="out">Zoom out (smallest place first)</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="midToggle" checked><span class="track"></span><span>Halfway marker</span></label>
+            <label class="sw"><input type="checkbox" id="digitToggle"><span class="track"></span><span>Digit-rule connection</span></label>
+            <p class="settingsNote">The digit rule lights the deciding digit and names it in the steps. Off by default, so the number line stays the main idea.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-4/number/decimal-zoom.html">Stage 4 Student Quiz<small>Rounding decimals on the zooming line</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-3/number/whole-number-zoom.html">Stage 3 Student Quiz<small>Rounding whole numbers</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New number (Enter)">New number</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of number">
+            <button class="modeBtn" id="modeS4" role="tab" aria-selected="true" type="button" title="Decimals (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">0.1</span>
+              <span class="txt">Decimals<small>Stage 4</small></span>
+            </button>
+            <button class="modeBtn" id="modeS3" role="tab" aria-selected="false" type="button" title="Whole numbers (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">10</span>
+              <span class="txt">Whole numbers<small>Stage 3</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple" id="outTag">MA4-FRC-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmtR" aria-live="polite"></div>
+        <div class="progress" id="progress"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg class="nline" id="nline" viewBox="0 0 1000 250" role="img" aria-label="Number line between two benchmarks"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The number">
+          <div class="eyebrow" id="numLabel">The decimal</div>
+          <input class="numIn wide" id="customInput" inputmode="decimal" autocomplete="off" value="32.6397" aria-label="Number to round" />
+          <p class="qMsg" id="inputMsg">Examples: 321.69 or 0.284618</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random number</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Closer to which benchmark?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> decimals / whole &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(() => {
+      "use strict";
+
+      /* Geometry — the viewBox is sized to the SVG's real pixel box (see syncViewBox),
+         so 1 user unit == 1 px. The line keeps a constant on-screen height no matter
+         how wide the stage gets, which stops it drifting when the panel collapses. */
+      const MARGIN = 64;
+      let VBW = 1000, VBH = 300, BASE = 156;
+      let RIGHT = VBW - MARGIN, SPAN = RIGHT - MARGIN;
+      const xpos = f => MARGIN + f * SPAN;
+      const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+      /* The axis runs a little past the end ticks and is capped with arrowheads,
+         so it always reads as a continuous line rather than a closed interval.
+         The overhang is constant in screen space, so the arrows stay put while
+         the ticks/labels zoom between them. */
+      const AXIS_OVER = 26;   // px the axis extends past each end tick
+      const AXIS_AH   = 14;   // arrowhead length
+      const AXIS_AW   = 7.5;  // arrowhead half-width
+      function axisSVG(){
+        const lx = xpos(0) - AXIS_OVER, rx = xpos(1) + AXIS_OVER;
+        return `<line class="nl-base" x1="${lx}" y1="${BASE}" x2="${rx}" y2="${BASE}"/>`
+             + `<path class="nl-arrow" d="M ${lx-AXIS_AH} ${BASE} L ${lx} ${BASE-AXIS_AW} L ${lx} ${BASE+AXIS_AW} Z"/>`
+             + `<path class="nl-arrow" d="M ${rx+AXIS_AH} ${BASE} L ${rx} ${BASE-AXIS_AW} L ${rx} ${BASE+AXIS_AW} Z"/>`;
+      }
+      const pow10 = n => Math.pow(10, n);
+      const addCommas = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+
+      function syncViewBox(){
+        const r = svg.getBoundingClientRect();
+        const w = Math.round(r.width)  || VBW;
+        const h = Math.round(r.height) || VBH;
+        VBW = w; VBH = h;
+        RIGHT = VBW - MARGIN; SPAN = RIGHT - MARGIN;
+        BASE = Math.round(VBH * 0.52);
+        svg.setAttribute("viewBox", `0 0 ${VBW} ${VBH}`);
+      }
+
+      const MAX_DECIMALS = 8;
+      const MAX_INTEGER_DIGITS = 6;
+
+      const PLACE_NAMES = new Map([
+        [6,"millions"], [5,"hundred-thousands"], [4,"ten-thousands"], [3,"thousands"],
+        [2,"hundreds"], [1,"tens"], [0,"ones"], [-1,"tenths"], [-2,"hundredths"],
+        [-3,"thousandths"], [-4,"ten-thousandths"], [-5,"hundred-thousandths"],
+        [-6,"millionths"], [-7,"ten-millionths"], [-8,"hundred-millionths"], [-9,"billionths"]
+      ]);
+
+      function placeName(exp){
+        return PLACE_NAMES.get(exp) || `10^${exp}`;
+      }
+      function singularPlaceName(exp){
+        const name = placeName(exp);
+        return name.endsWith("s") ? name.slice(0,-1) : name;
+      }
+      function stepLabel(exp){
+        if(exp === 0) return "1";
+        if(exp > 0) return addCommas(String(pow10(exp)));
+        return "0." + "0".repeat((-exp)-1) + "1";
+      }
+      function decimalPlaceText(dp){
+        return `${dp} decimal place${dp===1 ? "" : "s"}`;
+      }
+      function levelName(exp){
+        if(exp === 0) return "the nearest whole number";
+        if(exp > 0) return `the nearest ${stepLabel(exp)}`;
+        const dp = -exp;
+        return `the nearest ${stepLabel(exp)}  (${decimalPlaceText(dp)})`;
+      }
+      function tableName(exp){
+        if(exp === 0) return "Nearest whole number";
+        if(exp > 0) return `Nearest ${stepLabel(exp)}`;
+        const dp = -exp;
+        return `Nearest ${stepLabel(exp)}  (${dp} dp)`;
+      }
+      function shortName(exp){
+        if(exp === 0) return "Whole number";
+        if(exp > 0) return `Nearest ${stepLabel(exp)}`;
+        const dp = -exp;
+        return `${stepLabel(exp)} / ${dp}dp`;
+      }
+      function formatOriginal(intPart, fracPart){
+        return `${intPart}.${fracPart}`;
+      }
+
+      /* DOM */
+
+      /* DOM (2026-11-30: on the MMT shell) */
+      const $ = id => document.getElementById(id);
+      const svg = $("nline");
+      const stmt = $("stmtR");
+      const progress = $("progress");
+      const customInput = $("customInput");
+      const inputMsg = $("inputMsg");
+
+      let model, levels = [], level = 0, guessFrac = null, revealed = false, animating = false;
+      const PREF_KEY = "mmt.zoomRound.v2";
+      let P = { stage:4, dir:"in", est:true, mid:true, digit:false };
+      try{ Object.assign(P, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); }catch(e){}
+      const savePrefs = () => { try{ localStorage.setItem(PREF_KEY, JSON.stringify(P)); }catch(e){} };
+      let stage = P.stage === 3 ? 3 : 4, zoomDir = P.dir === "out" ? "out" : "in";
+      let estimateMode = P.est !== false, showMid = P.mid !== false, showDigit = !!P.digit;
+      let customHintDefault = "Examples: 321.69 or 0.284618";
+      const DEFAULTS = { 4: "32.6397", 3: "48327" };
+      let shell = null;
+
+      function parseDecimalInput(raw){
+        let value = raw.trim();
+        if(value.startsWith(".")) value = "0" + value;
+        if(!/^\d+\.\d+$/.test(value)){
+          throw new Error("Please enter a positive decimal, e.g. 321.69 or 0.284618.");
+        }
+        let [intPart, fracPart] = value.split(".");
+        intPart = intPart.replace(/^0+(?=\d)/, "");
+        if(intPart === "") intPart = "0";
+        if(fracPart.length < 1 || fracPart.length > MAX_DECIMALS){
+          throw new Error(`Use between 1 and ${MAX_DECIMALS} decimal places.`);
+        }
+        if(intPart.length > MAX_INTEGER_DIGITS){
+          throw new Error(`Use no more than ${MAX_INTEGER_DIGITS} digits before the decimal point.`);
+        }
+        if(Number(intPart) === 0 && /^0+$/.test(fracPart)){
+          throw new Error("Please enter a positive number greater than 0.");
+        }
+        const D = fracPart.length;
+        const scale = pow10(D);
+        const N = Number(intPart) * scale + Number(fracPart);
+        return {
+          intPart,
+          fracPart,
+          D,
+          scale,
+          N,
+          originalText: formatOriginal(intPart, fracPart)
+        };
+      }
+
+      /* Stage 3: a positive whole number (no decimals), up to hundred-thousands. */
+      function parseWholeInput(raw){
+        let value = String(raw).trim().replace(/[,\s]/g, "");
+        if(!/^\d+$/.test(value)){
+          throw new Error("Please enter a whole number, e.g. 4800 or 483271.");
+        }
+        value = value.replace(/^0+(?=\d)/, "");
+        if(value.length > MAX_INTEGER_DIGITS){
+          throw new Error(`Use no more than ${MAX_INTEGER_DIGITS} digits (up to hundred-thousands).`);
+        }
+        if(Number(value) === 0){
+          throw new Error("Please enter a whole number greater than 0.");
+        }
+        return { intPart:value, fracPart:"", D:0, scale:1, N:Number(value), originalText:addCommas(value) };
+      }
+      function parseInput(raw){
+        return stage === 3 ? parseWholeInput(raw) : parseDecimalInput(raw);
+      }
+
+      function startExponentFor(m){
+        if(stage === 3){
+          // Coarsest sensible rounding = the leading digit's place (string length avoids
+          // log10 float error at exact powers of ten); capped at hundred-thousands.
+          const lead = String(m.N).length - 1;
+          return Math.max(1, Math.min(5, lead));
+        }
+        const integerValue = Number(m.intPart);
+        if(integerValue > 0) return Math.floor(Math.log10(integerValue));
+        // For numbers less than 1, begin with tenths unless there is only one decimal place.
+        return m.D === 1 ? 0 : -1;
+      }
+      function endExponentFor(m){
+        // Stage 3 stops at the nearest ten (no ones/decimals for whole numbers).
+        if(stage === 3) return 1;
+        // Stage 4: stop one decimal place before full precision — the final digit is the deciding digit.
+        return -(m.D - 1);
+      }
+      function buildLevels(m){
+        let startExp = startExponentFor(m);
+        const endExp = endExponentFor(m);
+        if(startExp < endExp) startExp = endExp;
+        const out = [];
+        for(let exp = startExp; exp >= endExp; exp--){
+          const step = pow10(m.D + exp);
+          const lo = Math.floor(m.N / step) * step;
+          const hi = lo + step;
+          const mid = lo + step / 2;
+          const result = (m.N >= mid) ? hi : lo; // round half up
+          const decidingDigit = Math.floor((m.N % step) / (step / 10));
+          out.push({
+            i: out.length,
+            exp,
+            step,
+            lo,
+            hi,
+            mid,
+            result,
+            roundsUp: m.N >= mid,
+            decidingDigit,
+            dpEnd: Math.max(0, -exp),
+            dpMid: Math.max(0, -exp + 1),
+            name: levelName(exp),
+            tableName: tableName(exp),
+            shortName: shortName(exp),
+            targetPlace: placeName(exp),
+            decidingPlace: placeName(exp - 1)
+          });
+        }
+        // Levels are built biggest→smallest (zoom in). For "zoom out" the guided
+        // sequence starts at the smallest place, so play them in reverse order.
+        if(zoomDir === "out") out.reverse();
+        out.forEach((L, idx) => { L.i = idx; });
+        return out;
+      }
+
+      /* Index helpers — the array is in PLAY order, but the magnifiers act on the
+         real number line, so they always target finer/coarser regardless of dir. */
+      function finestIndex(){
+        let idx = 0;
+        for(let i=1;i<levels.length;i++) if(levels[i].step < levels[idx].step) idx = i;
+        return idx;
+      }
+      function coarsestIndex(){
+        let idx = 0;
+        for(let i=1;i<levels.length;i++) if(levels[i].step > levels[idx].step) idx = i;
+        return idx;
+      }
+      function finerDelta(){ return zoomDir === "in" ? 1 : -1; }
+
+      function fmt(value, dp){
+        const divisorPower = model.D - dp;
+        const divisor = pow10(divisorPower);
+        const scaled = Math.round(value / divisor);
+        let s = String(scaled);
+        if(dp === 0) return addCommas(s);
+        while(s.length <= dp) s = "0" + s;
+        const whole = s.slice(0, s.length - dp) || "0";
+        const frac = s.slice(s.length - dp);
+        return addCommas(whole) + "." + frac;
+      }
+
+      function actualText(){
+        return model.originalText;
+      }
+
+      /* Draw the number-line scene. */
+
+      function drawScene(cfg){
+        let p = "";
+        if(cfg.hl){
+          const a = xpos(clamp(cfg.hl.from,0,1));
+          const b = xpos(clamp(cfg.hl.to,0,1));
+          p += `<rect class="nl-hl" x="${Math.min(a,b)}" y="${BASE-18}" width="${Math.abs(b-a)}" height="36" rx="6"/>`;
+        }
+
+        p += axisSVG();
+
+        cfg.ticks.forEach(t=>{
+          if(t.f < -0.03 || t.f > 1.03) return;
+          const x = xpos(t.f);
+          const h = t.minor ? 30 : 48;
+          p += `<line class="nl-tick ${t.minor?'minor':''}" x1="${x}" y1="${BASE-h/2}" x2="${x}" y2="${BASE+h/2}"/>`;
+        });
+
+        if(cfg.mid){
+          const x = xpos(clamp(cfg.mid.f,0,1));
+          p += `<line class="nl-mid" x1="${x}" y1="${BASE-62}" x2="${x}" y2="${BASE+40}"/>`;
+          p += `<text class="nl-midlabel" x="${x}" y="${BASE-70}" text-anchor="middle">halfway</text>`;
+          p += `<text class="nl-midval" x="${x}" y="${BASE+62}" text-anchor="middle">${cfg.mid.t}</text>`;
+        }
+
+        const lblX = f => clamp(xpos(f), MARGIN, RIGHT);
+        if(cfg.res){
+          const x = lblX(cfg.res.f), w = cfg.res.t.length * 12.6 + 26;
+          p += `<rect class="nl-respill" x="${x - w/2}" y="${BASE+29}" width="${w}" height="30" rx="15"/>`;
+        }
+        if(cfg.left)  p += `<text class="nl-endlabel" x="${lblX(cfg.left.f)}"  y="${BASE+50}" text-anchor="middle">${cfg.left.t}</text>`;
+        if(cfg.right) p += `<text class="nl-endlabel" x="${lblX(cfg.right.f)}" y="${BASE+50}" text-anchor="middle">${cfg.right.t}</text>`;
+
+        if(cfg.guessF != null){
+          const x = xpos(clamp(cfg.guessF,0,1));
+          p += `<g><line class="nl-guess" x1="${x}" y1="${BASE-45}" x2="${x}" y2="${BASE}" stroke-dasharray="3 4"/>`;
+          p += `<rect class="nl-guess-fill" x="${x-8}" y="${BASE-62}" width="16" height="16" transform="rotate(45 ${x} ${BASE-54})"/>`;
+          p += `<text x="${clamp(x, MARGIN+45, RIGHT-45)}" y="${BASE-76}" text-anchor="middle" font-family="var(--uiFont)" font-size="12" font-weight="900" fill="var(--guess)" paint-order="stroke" stroke="white" stroke-width="5" stroke-linejoin="round">estimate</text>`;
+          p += `</g>`;
+        }
+
+        if(cfg.actual){
+          const x = xpos(clamp(cfg.actual.f,0,1));
+          p += `<line class="nl-actual-stem" x1="${x}" y1="${BASE}" x2="${x}" y2="${BASE-48}"/>`;
+          p += `<circle class="nl-actual-dot" cx="${x}" cy="${BASE-48}" r="7"/>`;
+          p += `<circle class="nl-actual-dot" cx="${x}" cy="${BASE}" r="4.4"/>`;
+          const tx = clamp(x, MARGIN+44, RIGHT-44);
+          if(cfg.actual.t){
+            p += `<text class="nl-actual-val" x="${tx}" y="${BASE-63}" text-anchor="middle">${cfg.actual.t}</text>`;
+          }
+        }
+
+        svg.innerHTML = `<g class="scene">${p}</g>`;
+      }
+
+      function renderLine(){
+        syncViewBox();
+        const L = levels[level];
+        const range = L.hi - L.lo;
+        const showActual = revealed || !estimateMode;
+        const ticks = [];
+        for(let i=0;i<=10;i++) ticks.push({f:i/10, minor:(i!==0 && i!==10 && i!==5)});
+        const up = L.result === L.hi;
+        drawScene({
+          ticks: ticks.filter(t=>!(showMid && Math.abs(t.f-0.5)<1e-9)),
+          left:  {f:0, t:fmt(L.lo, L.dpEnd)},
+          right: {f:1, t:fmt(L.hi, L.dpEnd)},
+          mid:   showMid ? {f:0.5, t:fmt(L.mid, L.dpMid)} : null,
+          guessF: estimateMode ? guessFrac : null,
+          actual: showActual ? {f:(model.N-L.lo)/range, t:actualText()} : null,
+          hl:     revealed ? {from:0.5, to:(up?1:0)} : null,
+          res:    revealed ? {f:(up?1:0), t:fmt(L.result, L.dpEnd)} : null
+        });
+        svg.classList.toggle("locked", revealed || animating || !estimateMode);
+      }
+
+      function buildZoomDOM(from, to, markerMode){
+        const W0 = from.hi - from.lo;
+        const wt = to.hi - to.lo;
+        const zoomingIn = W0 > wt;
+        const larger = zoomingIn ? from : to;
+        const finer = zoomingIn ? to : from;
+        const largerWidth = larger.hi - larger.lo;
+        const finerWidth = finer.hi - finer.lo;
+
+        // Two grids are animated at the same time:
+        //  - coarseVals: the wider view split into ten chunks
+        //  - fineVals: the smaller-step partition marks repeated across the whole wider view
+        // This stops the "only one interval is partitioned" look during zooms.
+        const coarseVals = [];
+        for(let i=0;i<=10;i++) coarseVals.push(larger.lo + i*largerWidth/10);
+
+        const fineStep = finerWidth / 10;
+        const fineCount = Math.max(1, Math.round(largerWidth / fineStep));
+        const fineVals = [];
+        for(let i=0;i<=fineCount;i++) fineVals.push(larger.lo + i*fineStep);
+
+        const tick = kind => {
+          const isMinor = kind === "minor";
+          const h = isMinor ? 28 : 52;
+          const cls = isMinor ? "nl-tick zoomMinor" : "nl-tick zoomMajor";
+          return `<line class="${cls}" x1="0" y1="${BASE-h/2}" x2="0" y2="${BASE+h/2}" opacity="0"/>`;
+        };
+        const lbl = (id,val,dp) =>
+          `<text id="${id}" class="nl-endlabel" x="0" y="${BASE+48}" text-anchor="middle" opacity="0">${fmt(val,dp)}</text>`;
+
+        let p = "";
+        p += `<rect id="zSpot" x="0" y="${BASE-26}" width="0" height="52" rx="9" fill="#dbeafe" opacity="0"/>`;
+        p += axisSVG();                                   // arrowed axis stays put
+        // Coarse interval boundaries are the main partition marks, so they stay
+        // slightly longer/darker while they fade. The finer repeated grid uses
+        // longer marks every ten steps and shorter grey marks for the smaller
+        // subdivisions.
+        p += `<g id="zCoarse">` + coarseVals.map(()=>tick("major")).join("") + `</g>`;
+        p += `<g id="zFine">` + fineVals.map((_,i)=>tick(i % 10 === 0 ? "major" : "minor")).join("") + `</g>`;
+        p += lbl("zLblFromLo", from.lo, from.dpEnd);
+        p += lbl("zLblFromHi", from.hi, from.dpEnd);
+        p += lbl("zLblToLo",   to.lo,   to.dpEnd);
+        p += lbl("zLblToHi",   to.hi,   to.dpEnd);
+        p += `<g id="zMarker" opacity="0">`
+           + `<line id="zMkStem" class="nl-actual-stem" x1="0" y1="${BASE}" x2="0" y2="${BASE-48}"/>`
+           + `<circle id="zMkTop" class="nl-actual-dot" cx="0" cy="${BASE-48}" r="7"/>`
+           + `<circle id="zMkBase" class="nl-actual-dot" cx="0" cy="${BASE}" r="4.4"/>`
+           + `<text id="zMkLabel" class="nl-actual-val" x="0" y="${BASE-63}" text-anchor="middle">${actualText()}</text>`
+           + `</g>`;
+        svg.innerHTML = `<g class="scene">${p}</g>`;
+
+        const denom = wt - W0;
+        const fstar = Math.abs(denom) < 1e-9 ? from.lo : (wt*from.lo - W0*to.lo)/denom;
+        return {
+          from, to, larger, finer, zoomingIn,
+          R: W0/wt, q0: 1/W0,
+          fstar, phi: (fstar - from.lo)/W0,
+          markerMode: markerMode || "hidden",
+          spotLo: finer.lo, spotHi: finer.hi,
+          coarseVals, fineVals,
+          spot: $("zSpot"),
+          coarseTicks: $("zCoarse").children,
+          fineTicks: $("zFine").children,
+          lblFromLo:$("zLblFromLo"), lblFromHi:$("zLblFromHi"),
+          lblToLo:$("zLblToLo"),     lblToHi:$("zLblToHi"),
+          marker:$("zMarker"), markerStem:$("zMkStem"),
+          markerTop:$("zMkTop"), markerBase:$("zMkBase"), markerLabel:$("zMkLabel")
+        };
+      }
+
+      function updateZoomDOM(z, e){
+        const q = z.q0 * Math.pow(z.R, e);
+        const M = v => z.phi + (v - z.fstar) * q;        // value -> fraction
+        const vis = f => (f > -0.14 && f < 1.14) ? 1 : 0;
+
+        // spotlight over the finer interval; strongest when it is a tenth of the
+        // line, fading to nothing when it fills the line (works both directions)
+        const sa = xpos(M(z.spotLo)), sb = xpos(M(z.spotHi));
+        const wfFrac = M(z.spotHi) - M(z.spotLo);
+        const sop = 0.85 * Math.max(0, Math.min(1, (1 - wfFrac)/0.9));
+        z.spot.setAttribute("x", sa.toFixed(2));
+        z.spot.setAttribute("width", Math.max(0, sb - sa).toFixed(2));
+        z.spot.setAttribute("opacity", sop.toFixed(3));
+
+        // Coarse grid belongs to the wider view. Fine grid uses the smaller-step
+        // partitions repeated across the whole wider view. This means new partition
+        // marks fade in across the whole line while zooming in, and fade out across
+        // the whole line while zooming out.
+        const coarseOpacity = z.zoomingIn ? (1 - e) : e;
+        const fineOpacity = z.zoomingIn ? e : (1 - e);
+
+        for(let i=0;i<z.coarseTicks.length;i++){
+          const f = M(z.coarseVals[i]), x = xpos(f).toFixed(2), el = z.coarseTicks[i];
+          el.setAttribute("x1", x); el.setAttribute("x2", x);
+          el.setAttribute("opacity", (coarseOpacity*vis(f)).toFixed(3));
+        }
+        for(let i=0;i<z.fineTicks.length;i++){
+          const f = M(z.fineVals[i]), x = xpos(f).toFixed(2), el = z.fineTicks[i];
+          el.setAttribute("x1", x); el.setAttribute("x2", x);
+          el.setAttribute("opacity", (fineOpacity*vis(f)).toFixed(3));
+        }
+
+        const setLbl = (el, v, o) => {
+          el.setAttribute("x", xpos(M(v)).toFixed(2));
+          el.setAttribute("opacity", o.toFixed(3));
+        };
+        setLbl(z.lblFromLo, z.from.lo, 1-e);
+        setLbl(z.lblFromHi, z.from.hi, 1-e);
+        setLbl(z.lblToLo,   z.to.lo,   e);
+        setLbl(z.lblToHi,   z.to.hi,   e);
+
+        // marker handling depends on the zoom's purpose:
+        //  - track   : keep it pinned to the value the whole time (demo mode)
+        //  - dissolve: fade the just-revealed marker away early (estimate zoom-in)
+        //  - hidden  : never show it (estimate zoom-out / teacher override)
+        let mo;
+        if(z.markerMode === "track")        mo = 1;
+        else if(z.markerMode === "dissolve") mo = e < 0.32 ? 1 - e/0.32 : 0;
+        else                                 mo = 0;
+        const mxRaw = xpos(M(model.N));
+        const mx = mxRaw.toFixed(2);
+        const labelX = clamp(mxRaw, MARGIN+44, RIGHT-44).toFixed(2);
+        z.markerStem.setAttribute("x1", mx); z.markerStem.setAttribute("x2", mx);
+        z.markerTop.setAttribute("cx", mx);
+        z.markerBase.setAttribute("cx", mx);
+        z.markerLabel.setAttribute("x", labelX);
+        z.marker.setAttribute("opacity", mo.toFixed(3));
+      }
+
+
+      /* ---------- the number, with the deciding digit lit ---------- */
+      function numberHTML(){
+        const s = actualText(), L = levels[level], decidingExp = L.exp - 1;
+        const dot = s.indexOf(".");
+        const places = new Array(s.length).fill(null);
+        let p = 0;
+        for(let k = (dot === -1 ? s.length : dot) - 1; k >= 0; k--){ if(/\d/.test(s[k])){ places[k] = p; p++; } }
+        if(dot !== -1){ let fp = -1; for(let k = dot + 1; k < s.length; k++){ if(/\d/.test(s[k])){ places[k] = fp; fp--; } } }
+        let html = "";
+        for(let k=0;k<s.length;k++){
+          const lit = showDigit && places[k] === decidingExp;
+          const tgt = places[k] === L.exp;
+          html += `<span class="${lit ? "place" : (tgt ? "tgt" : "lead")}">${s[k]}</span>`;
+        }
+        return html;
+      }
+      function renderStmt(){
+        const L = levels[level];
+        const res = revealed ? `<b class="res">${fmt(L.result, L.dpEnd)}</b>` : `<b class="q">?</b>`;
+        const h = `<span class="bignum">${numberHTML()}</span><span class="approx"> &asymp; </span>${res}`;
+        if(stmt.dataset.sig !== h){ stmt.innerHTML = h; stmt.dataset.sig = h; }
+      }
+      function renderProgress(){
+        let h = "";
+        levels.forEach((L,i)=>{
+          const showVal = i < level || (i === level && revealed);
+          h += `<button type="button" class="pnode${i<level||(i===level&&revealed)?" done":""}${i===level?" current":""}" data-i="${i}" title="Jump to ${L.name}">`
+             + `<span class="ring"></span><span class="plabel">${L.shortName}</span>`
+             + `<span class="pval${showVal?" show":""}">${showVal ? fmt(L.result, L.dpEnd) : ""}</span></button>`;
+        });
+        if(progress.dataset.sig !== h){ progress.innerHTML = h; progress.dataset.sig = h; }
+      }
+      progress.addEventListener("click", e => { const b = e.target.closest(".pnode"); if(b && !animating){ level = +b.dataset.i; revealed = false; guessFrac = null; paint(); } });
+
+      /* ---------- the story ---------- */
+      function finer(L, M){ return M.step < L.step; }
+      function lines(){
+        const out = [], n = actualText();
+        levels.forEach((L, i) => {
+          const lo = fmt(L.lo, L.dpEnd), hi = fmt(L.hi, L.dpEnd), mid = fmt(L.mid, L.dpMid), r = fmt(L.result, L.dpEnd);
+          const prev = levels[i-1];
+          const zoomWord = !prev ? "" : (finer(prev, L) ? "Zoom in" : "Zoom out");
+          out.push({ t: L.tableName + ": where does it sit?", m: `${lo} &lt; ${n} &lt; ${hi}`,
+            tip: estimateMode ? `Click the line to estimate where ${n} sits between ${lo} and ${hi}.`
+                              : `${n} sits between ${lo} and ${hi}. Is it closer to ${lo} or to ${hi}?`,
+            btn: zoomWord || null });
+          let tip = L.roundsUp ? `It is past halfway (${mid}), so ${hi} is closer: it rounds <b>up</b>.` : `It is before halfway (${mid}), so ${lo} is closer: it rounds <b>down</b>.`;
+          if(showDigit){
+            const d = L.decidingDigit;
+            tip += ` The ${L.decidingPlace} digit is ${d}: ${d >= 5 ? "5 or more, round up" : "less than 5, round down"}.`;
+          }
+          if(estimateMode && i === level && revealed && guessFrac != null){
+            const af = (model.N - L.lo) / (L.hi - L.lo);
+            const same = (guessFrac >= .5) === (af >= .5);
+            tip += same ? " The estimate was on the right side of halfway." : " The estimate was on the other side of halfway — worth a second look.";
+          }
+          out.push({ t: "Which benchmark is closer?", m: `${n} &asymp; ${r}`, tip, btn: estimateMode ? "Reveal" : "Round it" });
+        });
+        return out;
+      }
+      const stepIndex = () => level*2 + (revealed ? 1 : 0);
+      function narrate(){
+        if(!shell) return;
+        const ls = lines(), k = stepIndex();
+        const waiting = estimateMode && !revealed && guessFrac == null;
+        const idle = animating ? "Zooming&hellip;" : (waiting ? ls[k].tip : `<span class="w">${ls[k].tip}</span>`);
+        shell.story(ls, k, { busy: animating, idle, doneLabel: "Done ✓" });
+        if(waiting || animating) ["nextBtn","miniNext"].forEach(b => { const x = $(b); if(x) x.disabled = true; });
+      }
+      function paint(){ renderStmt(); renderProgress(); renderLine(); narrate(); }
+
+      /* ---------- moving through the steps ---------- */
+      function easeInOut(t){ return t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+      function zoomTo(targetLevel, markerMode, cb){
+        const from = levels[level], to = levels[targetLevel];
+        if(window.matchMedia("(prefers-reduced-motion:reduce)").matches){ cb(); return; }
+        animating = true;
+        narrate();
+        syncViewBox();
+        const z = buildZoomDOM(from, to, markerMode);
+        const dur = 2000, t0 = performance.now();
+        function frame(now){
+          const t = Math.min(1,(now-t0)/dur);
+          updateZoomDOM(z, easeInOut(t));
+          if(t<1) requestAnimationFrame(frame); else { animating = false; cb(); }
+        }
+        requestAnimationFrame(frame);
+      }
+      function go(k){
+        if(animating) return;
+        k = clamp(k, 0, levels.length*2 - 1);
+        const cur = stepIndex(); if(k === cur) return;
+        const tl = Math.floor(k/2), tr = k % 2 === 1;
+        if(k === cur + 1 && tl === level){ if(estimateMode && guessFrac == null) return; revealed = true; paint(); return; }
+        if(k === cur - 1 && tl === level){ revealed = false; paint(); return; }
+        if(k === cur + 1 && tl === level + 1){
+          zoomTo(tl, estimateMode ? "dissolve" : "track", () => { level = tl; revealed = false; guessFrac = null; paint(); });
+          return;
+        }
+        if(k === cur - 1 && tl === level - 1){
+          zoomTo(tl, "track", () => { level = tl; revealed = true; guessFrac = null; paint(); });
+          return;
+        }
+        level = tl; revealed = tr; guessFrac = null; paint();
+      }
+      function fracFromEvent(e){
+        const r = svg.getBoundingClientRect();
+        const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
+        return clamp(((clientX - r.left) / r.width * VBW - MARGIN) / SPAN, 0, 1);
+      }
+      function placeFromEvent(e){
+        if(revealed || animating || !estimateMode) return;
+        guessFrac = fracFromEvent(e);
+        renderLine(); narrate();
+      }
+      svg.addEventListener("click", placeFromEvent);
+      svg.addEventListener("touchstart", e => { if(revealed || animating || !estimateMode) return; e.preventDefault(); placeFromEvent(e); }, {passive:false});
+
+      function isHalfwayForAnyStep(m){
+        return buildLevels(m).some(L => m.N === L.mid);
+      }
+      function randomDecimalRaw(){
+        let raw, m;
+        do{
+          const intPart = 1 + Math.floor(Math.random()*99);
+          let frac = String(Math.floor(Math.random()*10000)).padStart(4,"0");
+          if(/^0+$/.test(frac)) frac = String(1 + Math.floor(Math.random()*9999)).padStart(4,"0");
+          raw = `${intPart}.${frac}`;
+          m = parseDecimalInput(raw);
+        } while(isHalfwayForAnyStep(m));
+        return raw;
+      }
+      function randomWholeRaw(){
+        let raw, m;
+        do{
+          // 3–6 digit whole numbers so several rounding steps exist.
+          const digits = 3 + Math.floor(Math.random()*4);
+          let s = String(1 + Math.floor(Math.random()*9));
+          for(let k=1;k<digits;k++) s += String(Math.floor(Math.random()*10));
+          raw = s;
+          m = parseWholeInput(raw);
+        } while(isHalfwayForAnyStep(m));
+        return raw;
+      }
+      function randomRaw(){
+        return stage === 3 ? randomWholeRaw() : randomDecimalRaw();
+      }
+
+
+      function setInputMessage(text, kind){
+        inputMsg.textContent = text;
+        inputMsg.classList.remove("error","ok");
+        if(kind) inputMsg.classList.add(kind);
+        customInput.classList.toggle("invalid", kind === "error");
+      }
+      function setModelFromRaw(raw, keepMessage){
+        model = parseInput(raw);
+        levels = buildLevels(model);
+        level = 0; guessFrac = null; revealed = false; animating = false;
+        customInput.value = actualText();
+        if(!keepMessage) setInputMessage(customHintDefault, "");
+        paint();
+      }
+      function restartCurrentNumber(){ if(animating) return; level = 0; guessFrac = null; revealed = false; paint(); }
+      function useCustom(){
+        try{
+          const parsed = parseInput(customInput.value);
+          setModelFromRaw(parsed.originalText, true);
+          setInputMessage(`Using ${parsed.originalText}: ${levels.length} rounding step${levels.length===1?"":"s"}.`, "ok");
+        }catch(err){ setInputMessage(err.message, "error"); }
+      }
+      customInput.addEventListener("change", useCustom);
+      customInput.addEventListener("keydown", e => { if(e.key === "Enter") useCustom(); });
+      $("genBtn").addEventListener("click", () => { if(!animating) setModelFromRaw(randomRaw()); });
+
+      function updateStageUI(){
+        $("modeS4").setAttribute("aria-selected", String(stage===4));
+        $("modeS3").setAttribute("aria-selected", String(stage===3));
+        $("topTitle").textContent = stage===3 ? "Whole Number Zoom Rounding" : "Decimal Zoom Rounding";
+        $("outTag").textContent = stage===3 ? "MA3-RN-01" : "MA4-FRC-C-01";
+        $("numLabel").textContent = stage===3 ? "The whole number" : "The decimal";
+        customInput.setAttribute("inputmode", stage===3 ? "numeric" : "decimal");
+        customHintDefault = stage===3 ? "Examples: 4800 or 483271" : "Examples: 321.69 or 0.284618";
+        $("dirSel").value = zoomDir;
+        $("estToggle").checked = estimateMode; $("midToggle").checked = showMid; $("digitToggle").checked = showDigit;
+      }
+      function setStage(s){
+        if(animating || stage === s) return;
+        stage = s; P.stage = s; savePrefs(); updateStageUI(); setModelFromRaw(DEFAULTS[stage]);
+      }
+      $("modeS4").addEventListener("click", () => setStage(4));
+      $("modeS3").addEventListener("click", () => setStage(3));
+      $("dirSel").addEventListener("change", e => { if(animating) return; zoomDir = e.target.value; P.dir = zoomDir; savePrefs(); levels = buildLevels(model); restartCurrentNumber(); });
+      $("estToggle").addEventListener("change", e => { if(animating) return; estimateMode = e.target.checked; P.est = estimateMode; savePrefs(); guessFrac = null; revealed = false; paint(); });
+      $("midToggle").addEventListener("change", e => { showMid = e.target.checked; P.mid = showMid; savePrefs(); paint(); });
+      $("digitToggle").addEventListener("change", e => { showDigit = e.target.checked; P.digit = showDigit; savePrefs(); paint(); });
+
+      shell = MMTShell({
+        store:"mmt.zoomRound.v2", layout:() => {}, render:() => { if(!animating) paint(); }, busyResize:() => animating,
+        next:() => go(stepIndex() + 1), back:() => go(stepIndex() - 1), again:restartCurrentNumber,
+        all:() => { if(animating) return; level = levels.length - 1; revealed = true; guessFrac = null; paint(); },
+        newQ:() => { if(!animating) setModelFromRaw(randomRaw()); },
+        modes:{ "1":() => setStage(4), "2":() => setStage(3) }
+      });
+
+      updateStageUI();
+      setModelFromRaw(DEFAULTS[stage]);
+      window.__ZR__ = { next:() => go(stepIndex()+1), back:() => go(stepIndex()-1), go, ST:{ get length(){ return levels.length*2; } },
+        state:() => ({ level, revealed, guessFrac, animating, levels }), guess:f => { guessFrac = f; renderLine(); narrate(); }, setStage };
+    })();
+</script>
+</body>
+</html>

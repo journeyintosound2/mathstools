@@ -3,472 +3,322 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Number line – Missing value</title>
+  <title>Number Line — Missing Value | Mills Maths Tools</title>
+  <meta name="description" content="Find the missing value on a number line: work out what one jump is worth from two neighbouring numbers, count along to the gap, then fill in the whole line to check." />
   <style>
     :root{
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #1f2937;
-      --accent: #2563eb;
-      --ok: #16a34a;
-      --bad:#dc2626;
-
-      --label:#374151;
-      --label-soft:#4b5563;
-      --box:#0f172a;
-      --shadow: 0 10px 25px rgba(0,0,0,.08);
-      --radius: 18px;
-
-      --border:#e5e7eb;
-      --panel:#ffffff;
-
-      /* Footer height */
-      --footer-h: 44px;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
     *{ box-sizing:border-box; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: var(--footer-h); /* make room for fixed footer */
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
     }
-    .wrap{
-      max-width: 1100px;
-      margin: 22px auto 40px;
-      padding: 0 16px;
-    }
-    .card{
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 18px 18px 14px;
-      position: relative;
-    }
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:14px;
-      flex-wrap:wrap;
-      margin-bottom: 10px;
-    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    /* Back button (logo + text) */
-    .brandBack{
-      display:inline-flex;
-      align-items:center;
-      gap:10px;
-      text-decoration:none;
-      color: var(--ink);
-      font-weight: 950;
-      border: 1px solid var(--border);
-      background:#fff;
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 10px 22px rgba(0,0,0,.06);
-      transition: transform .04s ease, filter .15s ease;
-      user-select:none;
-      white-space: nowrap;
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
-    .brandBack:active{ transform: scale(.98); }
-    .brandBack:hover{ filter: brightness(0.99); }
-    .brandBack img{
-      height: 26px;
-      width: auto;
-      display:block;
-    }
-    .brandBack span{
-      font-size: 13px;
-      letter-spacing:.1px;
-    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-    h1{
-      font-size: 18px;
-      margin:0;
-      font-weight: 800;
-      letter-spacing: .2px;
-    }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .btnrow{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      align-items:center;
-    }
-    button{
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 800;
-      cursor:pointer;
-      background: #f3f4f6;
-      color: #111827;
-      transition: transform .04s ease, filter .15s ease;
-      user-select:none;
-    }
-    button:active{ transform: scale(.98); }
-    button.primary{
-      background: var(--accent);
-      color: white;
-    }
-    button.danger{
-      background:#fee2e2;
-      color:#991b1b;
-    }
-    button.icon{
-      padding: 10px 12px;
-      min-width: 44px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:8px;
-      font-weight: 900;
-    }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    /* ---------- Tools dropdown (robust) ---------- */
-    .toolsWrap{
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-    .toolsBtn{
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 900;
-      border: 1px solid var(--border);
-      background:#f3f4f6;
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-    }
-    .toolsBtn:hover{ filter: brightness(0.98); }
-    .toolsBtn .caret{
-      display:inline-block;
-      transition: transform .15s ease;
-      font-weight: 1000;
-    }
-    .toolsBtn[aria-expanded="true"] .caret{
-      transform: rotate(180deg);
-    }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    .toolsMenu{
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      width: 290px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 18px 40px rgba(0,0,0,.12);
-      padding: 10px;
-      display: none;
-      z-index: 50;
-    }
-    .toolsMenu.open{ display:block; }
-    .toolsItem{
-      width: 100%;
-      text-align: left;
-      border: none;
-      background: transparent;
-      padding: 12px 12px;
-      border-radius: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      color: #111827;
-    }
-    .toolsItem:hover{
-      background:#f3f4f6;
-    }
-    .toolsHint{
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 800;
-      padding: 8px 12px 4px;
-    }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    /* Stage */
-    .stage{
-      margin-top: 14px;
-      padding: 12px 12px 18px;
-      border-radius: 16px;
-      background: linear-gradient(180deg,#ffffff, #f9fafb);
-      border: 1px solid #e5e7eb;
-      overflow:hidden;
-      position: relative;
-      min-height: 420px;
-    }
-    .svgwrap{
-      width:100%;
-      height: 360px;
-    }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-    /* Bottom actions inside the stage */
-    .stageActions{
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      pointer-events: none;
-    }
-    .stageActions button{ pointer-events: auto; }
-    .stageActions button{
-      padding: 12px 16px;
-      border-radius: 999px;
-      font-weight: 950;
-      box-shadow: 0 12px 24px rgba(0,0,0,.10);
-    }
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-    /* Solid dots (NO wobble) */
-    .tick-dot{
-      transition: opacity .12s ease;
-    }
-    .tick-dot:hover{
-      opacity: 1;
-    }
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-    /* Animations */
-    @keyframes boxPulse {
-      0%,100% { filter: drop-shadow(0 0 0 rgba(37,99,235,0)); }
-      50%     { filter: drop-shadow(0 0 10px rgba(37,99,235,.35)); }
-    }
-    .box-pulse { animation: boxPulse 1.4s ease-in-out infinite; }
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-    @keyframes wipeIn {
-      from { opacity: 0; transform: translateX(-10px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    .wipe-in { animation: wipeIn .22s ease-out both; }
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-    @keyframes pop {
-      0%   { transform: scale(0.92); opacity: 0; }
-      60%  { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); }
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
     }
-    .pop {
-      animation: pop .22s ease-out both;
-      transform-origin: center;
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
     }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-    /* ---------- Modal (Teacher settings popup) ---------- */
-    .modalOverlay{
-      position: fixed;
-      inset: 0;
-      background: rgba(17,24,39,.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 200;
-    }
-    .modalOverlay.open{ display:flex; }
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-    .modal{
-      width: min(920px, 100%);
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 22px 60px rgba(0,0,0,.25);
-      border: 1px solid rgba(229,231,235,.85);
-      overflow: hidden;
-    }
-    .modalHeader{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      padding: 14px 16px;
-      border-bottom: 1px solid #e5e7eb;
-      background: #fafafa;
-    }
-    .modalHeader h2{
-      margin:0;
-      font-size: 16px;
-      font-weight: 950;
-      letter-spacing:.2px;
-    }
-    .closeBtn{
-      border-radius: 999px;
-      padding: 8px 10px;
-      border: 1px solid #e5e7eb;
-      background:#fff;
-      font-weight: 950;
-    }
-    .modalBody{
-      padding: 16px;
-    }
-
-    .modeGrid{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 10px;
-    }
-    @media (max-width: 720px){
-      .modeGrid{ grid-template-columns: 1fr; }
-    }
-    .modeCard{
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 16px;
-      background: #f9fafb;
-    }
-    .modeCard h3{
-      margin:0 0 8px;
-      font-size: 14px;
-      font-weight: 950;
-    }
-    .modeCard p{
-      margin:0 0 14px;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 12px;
-    }
-    .modeCard button{
-      width: 100%;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-weight: 950;
-      background:#111827;
-      color:#fff;
-    }
-
-    /* Preset panels */
-    .presetGrid{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 12px;
-    }
-    @media (max-width: 820px){
-      .presetGrid{ grid-template-columns: 1fr; }
-    }
-
-    .presetPanel{
-      border-radius: 14px;
-      padding: 12px;
-      border: 2px solid #e5e7eb;
-      background: #f9fafb;
-      position: relative;
-    }
-    .presetPanel h3{
-      margin:0 0 10px;
-      font-size: 13px;
-      font-weight: 950;
-      color:#111827;
-      letter-spacing:.2px;
-    }
-    .field{
-      display:flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    label{
-      font-weight: 950;
-      color:#111827;
-      font-size: 13px;
-    }
-    input[type="text"], select{
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #e5e7eb;
-      outline: none;
-      font-weight: 900;
-      color:#111827;
-      background:#fff;
-    }
-    input[type="text"]:focus, select:focus{
-      border-color: rgba(37,99,235,.45);
-      box-shadow: 0 0 0 4px rgba(37,99,235,.10);
-    }
-    .err{
-      display:none;
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 950;
-      color: var(--bad);
-    }
-    .err.show{ display:block; }
-
-    /* Colour tints like your sketch */
-    .tintGreen{ border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.07); }
-    .tintBlue{  border-color: rgba(37,99,235,.55); background: rgba(37,99,235,.07); }
-    .tintPurple{border-color: rgba(147,51,234,.45); background: rgba(147,51,234,.07); }
-    .tintRed{   border-color: rgba(220,38,38,.45); background: rgba(220,38,38,.07); }
-
-    .modalFooter{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      border-top: 1px solid #e5e7eb;
-      background:#fafafa;
-      flex-wrap:wrap;
-    }
-    .hint{
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 850;
-    }
-    .footerBtns{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      align-items:center;
-    }
-    .preview{
-      margin-top: 12px;
-      font-size: 12px;
-      color: #111827;
-      font-weight: 850;
-      background:#eff6ff;
-      border: 1px solid rgba(37,99,235,.18);
-      padding: 10px 12px;
-      border-radius: 12px;
-      display:none;
-    }
-    .preview.show{ display:block; }
-
-    .backBtn{
-      border: 1px solid #e5e7eb;
-      background:#fff;
-      font-weight: 950;
-    }
-
-    /* ---------- Fixed footer banner ---------- */
-    .mmtFooter{
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--footer-h);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding: 0 12px;
-      background: rgba(255,255,255,.92);
-      border-top: 1px solid rgba(229,231,235,.95);
-      backdrop-filter: blur(8px);
-      z-index: 500;
-      font-weight: 900;
-      color: #111827;
-      text-align:center;
-      font-size: 13px;
-    }
-    .mmtFooter a{
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 950;
-    }
-    .mmtFooter a:hover{ text-decoration: underline; }
+    /* ---------- Number Line — Missing Value ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .axis{ stroke:var(--line); stroke-width:3.4; stroke-linecap:round; }
+    .tick{ stroke:var(--line); stroke-width:3.2; stroke-linecap:round; }
+    .tickHit{ fill:transparent; cursor:pointer; }
+    .tickHit:hover + .tick, .tick.hot{ stroke:var(--blue); }
+    .lab{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:hanging; fill:var(--ink); }
+    .lab.soft{ fill:#64748b; font-weight:600; } .lab.count{ fill:#6d28d9; } .lab.shown{ fill:var(--blue-dark); }
+    .lab.anchor{ fill:var(--ink); }
+    .box rect{ fill:var(--ink); } .box text{ fill:#fff; font-family:var(--uiFont); font-weight:950; text-anchor:middle; dominant-baseline:central; }
+    .box.pulse rect{ animation:boxPulse 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+    @keyframes boxPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+    .ans rect{ fill:#dcfce7; stroke:#22c55e; stroke-width:2.2; } .ans text{ fill:var(--green-dark); font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    .pair{ fill:rgba(37,99,235,.10); stroke:rgba(37,99,235,.45); stroke-width:2; }
+    .arc path{ fill:none; stroke-width:3.2; stroke-linecap:round; }
+    .arc.step path{ stroke:var(--blue); } .arc.step polygon{ fill:var(--blue); } .arc.step text{ fill:var(--blue-dark); }
+    .arc.hop path{ stroke:var(--purple); } .arc.hop polygon{ fill:var(--purple); } .arc.hop text{ fill:#6d28d9; }
+    .arc text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .stmt{ font-size:clamp(1.7rem,3.2vw,2.7rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.8vw,3.2rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.3rem,4.4vw,3.7rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cB{ color:var(--blue-dark); } .stmt .cP{ color:#6d28d9; } .stmt .cG{ color:var(--green-dark); }
+    .stmt .box1{ display:inline-block; background:var(--ink); color:#fff; border-radius:.25em; padding:0 .3em; font-family:var(--uiFont); font-weight:950; font-size:.8em; }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cP, .hint .cP{ color:#6d28d9; } .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .sLine .m .box1, .hint .box1{ display:inline-block; background:var(--ink); color:#fff; border-radius:.25em; padding:0 .3em; font-family:var(--uiFont); font-weight:950; font-size:.8em; }
+    .ownGrid{ display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end; margin-top:8px; }
+    .ownGrid label{ display:flex; flex-direction:column; gap:4px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .ownGrid .numIn{ width:100%; box-sizing:border-box; height:40px; font-size:1.15rem; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .rangeSel{ width:100%; font:inherit; font-weight:800; font-size:.92rem; border:1px solid var(--border); border-radius:10px; padding:8px; background:#fff; color:var(--ink); }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -482,1068 +332,529 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="topbar">
-        <!-- Back to MMT button with logo -->
-        <a class="brandBack" href="https://www.millsmathstools.au" aria-label="Back to Mills Maths Tools">
-          <img src="../../../../assets/mmt.png" alt="MMT logo">
-          <span>Back to Mills Maths Tools</span>
-        </a>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Number Line &mdash; Missing Value</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New lines</div>
+            <label class="sw"><input type="checkbox" id="halfToggle"><span class="track"></span><span>Halves (steps and numbers like 2.5)</span></label>
+            <label class="sw"><input type="checkbox" id="negToggle" checked><span class="track"></span><span>Put the gap among the negatives</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span>Finish by filling in the whole line</span></label>
+            <p class="settingsNote">Before the steps, click any tick to show its number: a hint for one student without giving the answer away.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-addition/">Integer Add/Subtract &mdash; Explore<small>Jump to zero first</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-combined-signs/">Integer Add/Subtract &mdash; Vectors<small>Combined signs: 5 &minus; (&minus;3)</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New line (Enter)">New line</button>
+      </div>
+    </header>
 
-        <div><h1>Number line – Missing value</h1></div>
-
-        <div class="btnrow">
-          <div class="toolsWrap" id="toolsWrap">
-            <button id="toolsBtn" class="toolsBtn" aria-expanded="false" aria-haspopup="true">
-              Tools <span class="caret">▼</span>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of numbers">
+            <button class="modeBtn" id="mode_pos" role="tab" aria-selected="false" type="button" title="Counting numbers (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">0+</span><span class="txt">Positive<small>from 0 up</small></span>
             </button>
-            <div id="toolsMenu" class="toolsMenu" role="menu" aria-label="Tools menu">
-              <div class="toolsHint">Open in a new tab</div>
-              <button class="toolsItem" id="toolWorksheet" role="menuitem">Worksheet creator</button>
-              <button class="toolsItem" id="toolQuiz" role="menuitem">Student Online Quiz</button>
+            <button class="modeBtn" id="mode_int" role="tab" aria-selected="true" type="button" title="Integers (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&plusmn;</span><span class="txt">Integers<small>with negatives</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-INT-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
             </div>
           </div>
-
-          <button id="teacherBtn" class="icon" title="Teacher settings">Teacher settings</button>
-          <button id="resetBtn" class="danger" title="Reset settings + history">Reset</button>
         </div>
-      </div>
-
-      <div class="stage">
-        <svg id="svg" class="svgwrap" viewBox="0 0 1000 360" role="img" aria-label="number line"></svg>
-
-        <div class="stageActions">
-          <button id="revealBtn" class="ghost" title="R">Reveal (R)</button>
-          <button id="nextBtn" class="primary" title="Space">Next Question (Space)</button>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Number line with a missing value"></svg>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Fixed footer banner -->
-  <div class="mmtFooter">
-    This tool and more can be found at&nbsp;
-    <a href="https://www.millsmathstools.au">www.millsmathstools.au</a>
-  </div>
-
-  <!-- Teacher settings modal -->
-  <div id="modalOverlay" class="modalOverlay" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modalHeader">
-        <h2 id="modalTitle">Teacher settings</h2>
-        <button id="closeModalBtn" class="closeBtn" aria-label="Close">✕</button>
-      </div>
-      <div class="modalBody" id="modalBody">
-        <!-- content injected by JS -->
-      </div>
-      <div class="modalFooter">
-        <div class="hint" id="footerHint">Shortcuts: Space = next · R = reveal/hide</div>
-        <div class="footerBtns" id="footerBtns">
-          <!-- buttons injected by JS -->
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The line">
+          <div class="pHead"><span class="pTitle">The line</span></div>
+          <select class="rangeSel" id="rangeSel" aria-label="Range of numbers"></select>
+          <div class="ownGrid">
+            <label>Jump<input class="numIn" id="ownStep" inputmode="decimal" autocomplete="off" aria-label="Your own jump size"></label>
+            <label>Middle<input class="numIn" id="ownMid" inputmode="decimal" autocomplete="off" aria-label="Your own middle number"></label>
+            <button class="chipBtn" id="ownBtn" type="button" style="height:40px">Use</button>
+          </div>
+          <p class="pNote" id="ownNote">Or set your own jump and middle number.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">What is the missing value?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new line &middot; <kbd>1</kbd> <kbd>2</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
 
 <script>
-(() => {
-  // Limits + formatting rules
-  const STEP_MAX = 1000;
-  const MID_MIN = -10000;
-  const MID_MAX =  10000;
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-  // Current applied settings
-  let step = 1.0;
-  let midpoint = 0.0;
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-  // Prefer negatives is now ALWAYS on (no UI), but only applies if negatives exist on the line.
-  const preferNegatives = true;
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
 
-  let revealed = false;
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
 
-  // Teacher settings mode
-  let activeMode = "manual"; // "manual" | "preset"
-  let activePreset = null;   // { group: string, id: string }
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
-  let q = null;
-  const last5 = [];
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
 
-  let refs = null; // { labelsByIndex, labelsG, labelY, xFn, dots, ticks }
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
 
-  const svg = document.getElementById('svg');
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
 
-  const nextBtn = document.getElementById('nextBtn');
-  const revealBtn = document.getElementById('revealBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const teacherBtn = document.getElementById('teacherBtn');
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
 
-  // Modal elements
-  const modalOverlay = document.getElementById('modalOverlay');
-  const closeModalBtn = document.getElementById('closeModalBtn');
-  const modalBody = document.getElementById('modalBody');
-  const footerBtns = document.getElementById('footerBtns');
-
-  // Tools dropdown elements
-  const toolsWrap = document.getElementById('toolsWrap');
-  const toolsBtn = document.getElementById('toolsBtn');
-  const toolsMenu = document.getElementById('toolsMenu');
-  const toolWorksheet = document.getElementById('toolWorksheet');
-  const toolQuiz = document.getElementById('toolQuiz');
-
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const r1 = x => Math.round(x * 10) / 10;
   const EPS = 1e-9;
 
-  const randInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
-  const choice = (arr) => arr[randInt(0, arr.length-1)];
+  /* THE IDEA: eleven equally spaced ticks, three numbers shown and one gap. Two of the shown numbers are
+     neighbours, so their difference is what ONE jump is worth. Count along from the nearest shown number
+     to the gap, one jump at a time, then fill in the whole line: it must agree with the third number. */
+  const PRESETS = {
+    pos:[
+      { id:"pos_0_10",   label:"0 to 10",           min:0, max:10,  mid:[5, 10],  steps:[1] },
+      { id:"pos_0_20",   label:"0 to 20",           min:0, max:20,  mid:[5, 20],  steps:[1] },
+      { id:"pos_0_20_h", label:"0 to 20, jumps of 1, 2 or 5", min:0, max:20, mid:[5, 20], steps:[1, 2, 5] },
+      { id:"pos_0_100",  label:"0 to 100",          min:0, max:100, mid:[5, 100], steps:[1, 2, 5, 10] },
+      { id:"pos_0_100_h",label:"0 to 100, any jump to 10", min:0, max:100, mid:[5, 100], steps:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      { id:"pos_0_200",  label:"0 to 200",          min:0, max:200, mid:[5, 200], steps:[1, 2, 5, 10] }
+    ],
+    int:[
+      { id:"int_10",     label:"−10 to 10",            min:-10,   max:10,   mid:[-10, 10],     steps:[1] },
+      { id:"int_10_h",   label:"−10 to 10, jumps to 4", min:-10,   max:10,   mid:[-10, 10],     steps:[1, 2, 3, 4] },
+      { id:"int_20",     label:"−20 to 20",            min:-20,   max:20,   mid:[-20, 20],     steps:[1, 2, 5] },
+      { id:"int_20_h",   label:"−20 to 20, jumps to 5", min:-20,   max:20,   mid:[-20, 20],     steps:[1, 2, 3, 4, 5] },
+      { id:"int_100",    label:"−100 to 100",          min:-100,  max:100,  mid:[-100, 100],   steps:[1, 2, 5, 10] },
+      { id:"int_100_h",  label:"−100 to 100, any jump to 10", min:-100, max:100, mid:[-100, 100], steps:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      { id:"int_1000",   label:"−1000 to 1000",        min:-1000, max:1000, mid:[-1000, 1000], steps:[1, 2, 10, 100] }
+    ]
+  };
+  const STORE = "mmt.missingValue.v2";
+  const S = { kind:"int", preset:"int_10", step:0, p:1, anim:0, jump:1, mid:0, vals:[], target:4, anchors:new Set([0, 1, 10]), shown:new Set(),
+    set:{ half:false, neg:true, check:true } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv){ if(sv.set) Object.assign(S.set, sv.set); if(sv.kind) S.kind = sv.kind; if(sv.preset) S.preset = sv.preset; } } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, kind:S.kind, preset:S.preset })); } catch(e){} };
+  const recent = [];
 
-  function round1(x){ return Math.round(x * 10) / 10; }
+  function fmt(v){ v = r1(v); const d = Math.abs(v - Math.round(v)) < EPS ? 0 : 1; const s = Math.abs(v).toFixed(d); return v < 0 ? "−" + s : s; }
+  const cB = s => `<span class="cB">${s}</span>`, cP = s => `<span class="cP">${s}</span>`, cG = s => `<span class="cG">${s}</span>`;
+  const BOX = '<span class="box1">?</span>';
 
-  // Display formatting: drop trailing .0
-  function fmt(x){
-    const r = round1(x);
-    if (Math.abs(r - Math.round(r)) < EPS) return String(Math.round(r));
-    return r.toFixed(1);
-  }
-
-  // Parse + validate a number with max 1 decimal place
-  function parseOneDecimal(str){
-    const s = (str ?? "").trim();
-    if (!s) return { ok:false };
-    if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return { ok:false };
-    const n = Number(s);
-    if (!Number.isFinite(n)) return { ok:false };
-    const oneDec = round1(n);
-    if (Math.abs(n - oneDec) > 1e-6) return { ok:false };
-    return { ok:true, value: oneDec };
-  }
-
-  // ---------- Tools dropdown: robust open/close ----------
-  function setToolsOpen(open){
-    toolsMenu.classList.toggle('open', open);
-    toolsBtn.setAttribute('aria-expanded', String(open));
-  }
-  function isToolsOpen(){
-    return toolsMenu.classList.contains('open');
-  }
-  toolsBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setToolsOpen(!isToolsOpen());
-  });
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!isToolsOpen()) return;
-    if (toolsWrap.contains(e.target)) return;
-    setToolsOpen(false);
-  });
-
-  // Close on Esc
-  document.addEventListener('keydown', (e) => {
-    if (e.key === "Escape" && isToolsOpen()){
-      setToolsOpen(false);
+  /* ------------------------------------------------------------ making a line */
+  function stepsWithHalves(list){ const o = []; list.forEach(x => { o.push(x); o.push(r1(x + .5)); }); return [...new Set(o)].sort((a, b) => a - b); }
+  function presetObj(){ return PRESETS[S.kind].find(p => p.id === S.preset) || PRESETS[S.kind][0]; }
+  function rollPreset(){
+    const pr = presetObj(), half = S.set.half, steps = half ? stepsWithHalves(pr.steps) : pr.steps;
+    for(let t = 0; t < 300; t++){
+      const st = pick(steps), lo = Math.max(pr.min + 5 * st, pr.mid[0]), hi = Math.min(pr.max - 5 * st, pr.mid[1]);
+      if(lo > hi) continue;
+      const m = half ? rnd(Math.ceil(lo * 2), Math.floor(hi * 2)) / 2 : rnd(Math.ceil(lo), Math.floor(hi));
+      if(!Number.isFinite(m)) continue;
+      return { jump:r1(st), mid:r1(m) };
     }
-  });
-
-  function openInNewTab(file){
-    window.open(file, "_blank", "noopener,noreferrer");
+    return { jump:1, mid:pr.min + 5 };
   }
-
-  toolWorksheet.addEventListener('click', () => {
-    setToolsOpen(false);
-    openInNewTab("integerworksheet.html");
-  });
-
-  toolQuiz.addEventListener('click', () => {
-    setToolsOpen(false);
-    openInNewTab("studentquiz.html");
-  });
-
-  // "Nice anchor" scoring (float-safe)
-  function isNiceAnchor(v){
-    const av = Math.abs(v);
-    const isInt = Math.abs(v - Math.round(v)) < EPS;
-
-    if (!isInt) {
-      const frac = Math.abs(v - Math.floor(v));
-      const isHalf = Math.abs(frac - 0.5) < EPS;
-      if (isHalf) return av < 10;
-      return false;
-    }
-
+  function nice(v){
+    const av = Math.abs(v), isInt = Math.abs(v - Math.round(v)) < EPS;
+    if(!isInt) return Math.abs(Math.abs(v - Math.floor(v)) - .5) < EPS && av < 10;
     const iv = Math.round(v);
-    if (av >= 100) return iv % 100 === 0 || iv % 10 === 0;
-    if (av >= 10)  return iv % 10 === 0;
+    if(av >= 100) return iv % 10 === 0;
+    if(av >= 10) return iv % 10 === 0;
     return true;
   }
-
-  function signatureFor(question){
-    const answer = question.values[question.targetIndex];
-    return { answer, targetIndex: question.targetIndex, step, midpoint };
-  }
-  function matchesAnyRecent(sig){
-    for (const s of last5){
-      if (Math.abs(s.answer - sig.answer) < EPS) return true;
-      if (s.targetIndex === sig.targetIndex) return true;
-      if (Math.abs(s.step - sig.step) < EPS && Math.abs(s.midpoint - sig.midpoint) < EPS && s.targetIndex === sig.targetIndex) return true;
-    }
-    return false;
-  }
-
-  function pickAnchors(values, targetIndex){
+  function pickAnchors(vals, t){
     const pairs = [];
-    for (let i=0; i<10; i++){
-      if (i === targetIndex) continue;
-      if (i+1 === targetIndex) continue;
-      const v1 = values[i], v2 = values[i+1];
-      let score = 0;
-      if (isNiceAnchor(v1)) score += 2;
-      if (isNiceAnchor(v2)) score += 2;
-      pairs.push({i, score});
-    }
-    pairs.sort((a,b) => b.score - a.score);
-    const bestScore = pairs.length ? pairs[0].score : 0;
-    const topPairs = pairs.filter(p => p.score === bestScore);
-    const pair = topPairs.length ? choice(topPairs) : {i: randInt(0,9)};
-
-    const idxA = pair.i;
-    const idxB = pair.i + 1;
-
-    const farCandidates = [];
-    for (let j=0; j<11; j++){
-      if (j === targetIndex) continue;
-      if (j === idxA || j === idxB) continue;
-      const v = values[j];
-      let score = 0;
-      if (isNiceAnchor(v)) score += 3;
-      score += Math.abs(j - idxA) * 0.25;
-      farCandidates.push({j, score});
-    }
-    farCandidates.sort((a,b) => b.score - a.score);
-    const bestFar = farCandidates.length ? farCandidates[0].score : 0;
-    const topFar = farCandidates.filter(c => c.score === bestFar);
-    const far = topFar.length ? choice(topFar).j : randInt(0,10);
-
-    return new Set([idxA, idxB, far]);
+    for(let i = 0; i < 10; i++){ if(i === t || i + 1 === t) continue; pairs.push({ i, s:(nice(vals[i]) ? 2 : 0) + (nice(vals[i + 1]) ? 2 : 0) }); }
+    const best = Math.max(...pairs.map(p => p.s)), pr = pick(pairs.filter(p => p.s === best));
+    const far = [];
+    for(let j = 0; j < 11; j++){ if(j === t || j === pr.i || j === pr.i + 1) continue; far.push({ j, s:(nice(vals[j]) ? 3 : 0) + Math.abs(j - pr.i) * .25 }); }
+    const bf = Math.max(...far.map(f => f.s));
+    return { pair:pr.i, far:pick(far.filter(f => f.s === bf)).j };
   }
-
-  function buildValuesFromMidpoint(){
-    const vals = [];
-    for (let i=0;i<11;i++){
-      const v = round1(midpoint + (i - 5) * step);
-      vals.push(v);
+  function makeLine(jump, mid){
+    const vals = []; for(let i = 0; i < 11; i++) vals.push(r1(mid + (i - 5) * jump));
+    for(let a = 0; a < 120; a++){
+      let t;
+      const neg = vals.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0);
+      if(S.set.neg && neg.length && Math.random() < .7) t = pick(neg); else t = rnd(0, 10);
+      const an = pickAnchors(vals, t);
+      const sig = `${fmt(vals[t])}|${t}`;
+      if(recent.includes(sig) && a < 100) continue;
+      recent.push(sig); while(recent.length > 5) recent.shift();
+      return { vals, t, pair:an.pair, far:an.far };
     }
-    return vals;
+    return { vals, t:4, pair:0, far:10 };
   }
-
-  function chooseTargetIndex(values){
-    const anyNeg = values.some(v => v < 0);
-
-    const weightedAll = [];
-    for (let i=0;i<11;i++){
-      let w = 1;
-      if (i===0 || i===10) w = 0.8;
-      if (i===5) w = 0.9;
-      for (let k=0;k<Math.round(w*10);k++) weightedAll.push(i);
-    }
-
-    if (preferNegatives && anyNeg){
-      const negIdx = values.map((v,i)=> (v < 0 ? i : null)).filter(v => v !== null);
-      const weightedNeg = [];
-      for (const i of negIdx){
-        let w = 1.15;
-        if (i===0 || i===10) w = 0.95;
-        if (i===5) w = 1.0;
-        for (let k=0;k<Math.round(w*10);k++) weightedNeg.push(i);
-      }
-
-      if (weightedNeg.length && Math.random() < 0.70){
-        return choice(weightedNeg);
-      }
-    }
-
-    return choice(weightedAll);
+  function setLine(jump, mid){
+    stopAnim();
+    const L = makeLine(jump, mid);
+    S.jump = jump; S.mid = mid; S.vals = L.vals; S.target = L.t; S.pair = L.pair; S.far = L.far;
+    S.anchors = new Set([L.pair, L.pair + 1, L.far]); S.shown = new Set();
+    S.step = 0; S.p = 1; ST = steps();
+    $("ownStep").value = fmt(jump).replace("−", "-"); $("ownMid").value = fmt(mid).replace("−", "-");
+    render();
   }
+  const newQ = () => { const q = rollPreset(); setLine(q.jump, q.mid); };
 
-  function generateQuestion(){
-    for (let attempt=0; attempt<120; attempt++){
-      const values = buildValuesFromMidpoint();
-      const targetIndex = chooseTargetIndex(values);
-
-      const anchors = pickAnchors(values, targetIndex);
-      if (anchors.has(targetIndex)) continue;
-
-      const question = {
-        values,
-        targetIndex,
-        anchors,
-        teacherRevealed: new Set()
-      };
-
-      const sig = signatureFor(question);
-      if (matchesAnyRecent(sig)) continue;
-
-      last5.push(sig);
-      while (last5.length > 5) last5.shift();
-
-      return question;
-    }
-
-    const values = buildValuesFromMidpoint();
-    return {
-      values,
-      targetIndex: 4,
-      anchors: new Set([0,1,10]),
-      teacherRevealed: new Set()
-    };
+  /* nearest shown number to the gap (ties go to the left so we count up) */
+  function startIdx(){
+    let best = null;
+    [...S.anchors].forEach(i => { const d = Math.abs(i - S.target); if(best === null || d < best.d || (d === best.d && i < best.i)) best = { i, d }; });
+    return best.i;
   }
+  const hopsCount = () => Math.abs(S.target - startIdx());
+  const hopDir = () => Math.sign(S.target - startIdx());
 
-  function clearSVG(){
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    refs = null;
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const a = S.vals[S.pair], b = S.vals[S.pair + 1], j = S.jump, s0 = startIdx(), n = hopsCount(), d = hopDir();
+    const seq = []; for(let k = 1; k <= n; k++) seq.push(k === n ? BOX : fmt(S.vals[s0 + d * k]));
+    const out = [{ ph:"q", t:"What is the missing value?", m:`${fmt(S.vals[S.far])}, &nbsp;${fmt(a)}, &nbsp;${fmt(b)} &nbsp;and&nbsp; ${BOX}`, tip:"Write it. Show me. Then press Next to work it out together." }];
+    out.push({ ph:"step", t:"What is one jump worth?", btn:"One jump", m:`${cB(fmt(a))} to ${cB(fmt(b))} is ${cB("+" + fmt(j))}`,
+      tip:`These two are neighbours, so the difference is one jump: ${fmt(b)} − ${fmt(a).replace(/^−/, "(−") + (a < 0 ? ")" : "")} = ${fmt(j)}.` });
+    out.push({ ph:"count", t:`Count ${d > 0 ? "on" : "back"} to the gap`, btn:"Count", m:`${fmt(S.vals[s0])}, ${seq.map(x => cP(x)).join(", ")}`,
+      tip:`From ${fmt(S.vals[s0])}, ${n} jump${n === 1 ? "" : "s"} of ${d > 0 ? "+" : "−"}${fmt(j)} ${n === 1 ? "lands" : "land"} on the gap.` });
+    out.push({ ph:"ans", t:"The missing value", btn:"Answer", m:`${BOX} = ${cG(fmt(S.vals[S.target]))}`,
+      tip: S.vals[S.target] < 0 ? `It is a negative number: ${fmt(Math.abs(S.vals[S.target]))} to the left of zero.` : `The missing value is ${fmt(S.vals[S.target])}.` });
+    if(S.set.check) out.push({ ph:"check", t:"Fill in the whole line", btn:"Check", m:`every tick is ${fmt(j)} more than the one before`,
+      tip:`It lines up with ${fmt(S.vals[S.far])}: the answer fits the whole line.` });
+    return out;
   }
-  function el(name, attrs={}, children=[]){
-    const n = document.createElementNS("http://www.w3.org/2000/svg", name);
-    for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-    for (const c of children) n.appendChild(c);
-    return n;
+  const phIdx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => phIdx(n) > -1 && S.step >= phIdx(n);
+  const ph = () => ST[S.step].ph;
+
+  /* ------------------------------------------------------------ geometry + drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
+    const padX = clamp(W * .07, 34, 90);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    const maxLen = Math.max(...S.vals.map(v => fmt(v).length));
+    const gap = (W - 2 * padX) / 10;
+    const fsz = Math.min(clamp(H * .075, 16, 30) * fs, gap / (maxLen * .62 + .4));
+    return { W, H, x0:padX, x1:W - padX, gap, lineY:H * .56, fsz, arcH:clamp(H * .16, 26, 72) };
   }
-  function textNode(str, attrs={}){
-    const t = el('text', attrs);
-    t.textContent = str;
-    return t;
-  }
-
-  function buildHiddenScene(question){
-    clearSVG();
-
-    const left=90, right=910;
-    const yLine=160;
-    const tickTop=yLine-14, tickBot=yLine+14;
-    const n=11;
-    const x = (i) => left + (right-left)* (i/(n-1));
-    const labelY = 248;
-
-    svg.appendChild(textNode("What is the missing value?", {
-      x: 500, y: 56, "text-anchor":"middle",
-      "font-size":"30", "font-weight":"950", fill:"#111827"
-    }));
-    svg.appendChild(textNode("Write it. Show me. Reveal.", {
-      x: 500, y: 86, "text-anchor":"middle",
-      "font-size":"14", "font-weight":"850", fill:"#9ca3af"
-    }));
-
-    svg.appendChild(el('line', {
-      x1:left, y1:yLine, x2:right, y2:yLine,
-      stroke: "#1f2937", "stroke-width":"4", "stroke-linecap":"round"
-    }));
-
-    const ticksG = el('g', {});
-    const dotsG  = el('g', {});
-    const labelsG= el('g', {});
-    const boxG   = el('g', { id: "mysteryBox" });
-
-    const labelsByIndex = new Map();
-    const ticks = [];
-    const dots = [];
-
-    function highlightTeacher(idx){
-      const tick = ticks[idx];
-      const dot  = dots[idx];
-      if (tick) tick.setAttribute("stroke-width", "5");
-      if (dot){
-        dot.setAttribute("opacity", "1");
-        dot.setAttribute("fill", "#2563eb");
-      }
-    }
-
-    function ensureLabel(idx, animate){
-      if (labelsByIndex.has(idx)) return;
-      if (idx === question.targetIndex) return;
-
-      const allowed = question.anchors.has(idx) || question.teacherRevealed.has(idx);
-      if (!allowed) return;
-
-      const t = textNode(fmt(question.values[idx]), {
-        x: x(idx),
-        y: labelY,
-        "text-anchor":"middle",
-        "font-size":"24",
-        "font-weight":"900",
-        fill: "var(--label)"
-      });
-      if (animate) t.classList.add("wipe-in");
-      labelsG.appendChild(t);
-      labelsByIndex.set(idx, t);
-
-      if (question.teacherRevealed.has(idx)) highlightTeacher(idx);
-    }
-
-    function handleTickClick(idx){
-      if (revealed) return;
-      if (idx === question.targetIndex) return;
-      question.teacherRevealed.add(idx);
-      ensureLabel(idx, true);
-      highlightTeacher(idx);
-    }
-
-    for (let i=0;i<n;i++){
-      const xi = x(i);
-
-      const tick = el('line', {
-        x1:xi, y1:tickTop, x2:xi, y2:tickBot,
-        stroke:"#1f2937", "stroke-width":"4",
-        "stroke-linecap":"round"
-      });
-      tick.style.cursor = "pointer";
-      tick.addEventListener('click', () => handleTickClick(i));
-      ticksG.appendChild(tick);
-      ticks.push(tick);
-
-      const dot = el('circle', {
-        cx: xi, cy: yLine,
-        r: 7,
-        fill: "#111827",
-        opacity: 0.75
-      });
-      dot.classList.add("tick-dot");
-      dot.style.cursor = "pointer";
-      dot.addEventListener('click', () => handleTickClick(i));
-      dotsG.appendChild(dot);
-      dots.push(dot);
-    }
-
-    for (const idx of question.anchors){
-      if (idx !== question.targetIndex) ensureLabel(idx, false);
-    }
-
-    const tx = x(question.targetIndex);
-    const boxW=64, boxH=44;
-    const boxX = tx - boxW/2;
-    const boxY = labelY - 34;
-
-    const rect = el('rect', {
-      x: boxX, y: boxY,
-      width: boxW, height: boxH,
-      rx: 12, ry: 12,
-      fill: "var(--box)"
-    });
-    rect.classList.add("box-pulse");
-
-    const qmark = textNode("?", {
-      x: tx, y: boxY + 31,
-      "text-anchor":"middle",
-      "font-size":"28",
-      "font-weight":"950",
-      fill:"#ffffff"
-    });
-
-    boxG.appendChild(rect);
-    boxG.appendChild(qmark);
-
-    svg.appendChild(ticksG);
-    svg.appendChild(dotsG);
-    svg.appendChild(labelsG);
-    svg.appendChild(boxG);
-
-    refs = { labelsByIndex, labelsG, labelY, xFn: x, dots, ticks };
-  }
-
-  function revealAllLabels(question){
-    if (!refs) return;
-
-    svg.querySelector('#mysteryBox')?.remove();
-
-    for (let i=0;i<11;i++){
-      if (refs.labelsByIndex.has(i)) continue;
-
-      const t = textNode(fmt(question.values[i]), {
-        x: refs.xFn(i),
-        y: refs.labelY,
-        "text-anchor":"middle",
-        "font-weight":"900",
-        fill: "var(--label-soft)",
-        "font-size":"24"
-      });
-
-      const isAnswer = (i === question.targetIndex);
-      if (isAnswer){
-        t.setAttribute("fill", "var(--ok)");
-        t.setAttribute("font-size", "34");
-        t.setAttribute("font-weight", "950");
-        t.classList.add("pop");
-      } else {
-        t.classList.add("wipe-in");
-        t.style.animationDelay = (i * 0.04) + "s";
-      }
-
-      refs.labelsG.appendChild(t);
-      refs.labelsByIndex.set(i, t);
-    }
-  }
-
-  function hideToPrompt(question){
-    if (!refs) return;
-
-    question.teacherRevealed.clear();
-
-    for (let i=0;i<11;i++){
-      const lab = refs.labelsByIndex.get(i);
-      if (!lab) continue;
-
-      const keep = question.anchors.has(i);
-      if (!keep){
-        lab.remove();
-        refs.labelsByIndex.delete(i);
-      }
-    }
-
-    for (let i=0;i<11;i++){
-      if (refs.ticks[i]) refs.ticks[i].setAttribute("stroke-width", "4");
-      if (refs.dots[i]){
-        refs.dots[i].setAttribute("opacity", "0.75");
-        refs.dots[i].setAttribute("fill", "#111827");
-      }
-    }
-
-    if (!svg.querySelector('#mysteryBox')){
-      const tx = refs.xFn(question.targetIndex);
-      const boxW=64, boxH=44;
-      const boxX = tx - boxW/2;
-      const boxY = refs.labelY - 34;
-
-      const boxG = el('g', { id: "mysteryBox" });
-
-      const rect = el('rect', {
-        x: boxX, y: boxY,
-        width: boxW, height: boxH,
-        rx: 12, ry: 12,
-        fill: "var(--box)"
-      });
-      rect.classList.add("box-pulse");
-
-      const qmark = textNode("?", {
-        x: tx, y: boxY + 31,
-        "text-anchor":"middle",
-        "font-size":"28",
-        "font-weight":"950",
-        fill:"#ffffff"
-      });
-
-      boxG.appendChild(rect);
-      boxG.appendChild(qmark);
-      svg.appendChild(boxG);
-    }
-  }
+  const X = i => G.x0 + i * G.gap;
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls || "" }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
 
   function render(){
-    if (!q){
-      q = generateQuestion();
-      revealed = false;
-      buildHiddenScene(q);
-      return;
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p, y = G.lineY, ly = y + 24;
+    el("line", { x1:G.x0 - 24, y1:y, x2:G.x1 + 24, y2:y, class:"axis" }, svg);
+    el("polygon", { points:`${G.x0 - 34},${y} ${G.x0 - 18},${y - 9} ${G.x0 - 18},${y + 9}`, fill:"var(--line)" }, svg);
+    el("polygon", { points:`${G.x1 + 34},${y} ${G.x1 + 18},${y - 9} ${G.x1 + 18},${y + 9}`, fill:"var(--line)" }, svg);
+    // the neighbouring pair, highlighted while we find the jump
+    const stepF = P === "step" ? p : (reached("count") && !reached("ans") ? 1 : 0);
+    if(stepF > 0 && P !== "check"){
+      const x1 = X(S.pair) - G.fsz * 1.3, x2 = X(S.pair + 1) + G.fsz * 1.3;
+      el("rect", { x:x1, y:ly - 6, width:x2 - x1, height:G.fsz * 1.5, rx:G.fsz * .5, class:"pair", opacity:Math.min(1, stepF * 2) }, svg);
     }
-
-    if (!refs){
-      buildHiddenScene(q);
-      return;
+    for(let i = 0; i < 11; i++){
+      const g = el("g", {}, svg);
+      const hit = el("rect", { x:X(i) - G.gap / 2, y:y - 30, width:G.gap, height:70, class:"tickHit", "data-i":i }, g);
+      el("line", { x1:X(i), y1:y - 15, x2:X(i), y2:y + 15, class:"tick" + (S.shown.has(i) ? " hot" : "") }, g);
+      if(S.step === 0) hit.addEventListener("click", () => { if(i === S.target) return; S.shown.add(i); render(); });
     }
-
-    if (revealed){
-      revealAllLabels(q);
+    // jump arc between the pair
+    if(stepF > 0 && P !== "check" && !reached("ans")) arc(svg, S.pair, S.pair + 1, stepF, "step", "+" + fmt(S.jump));
+    // counting hops
+    const n = hopsCount(), d = hopDir(), s0 = startIdx();
+    const hopF = P === "count" ? p * n : (reached("ans") && !reached("check") ? n : 0);
+    for(let k = 0; k < n; k++){
+      const f = clamp(hopF - k, 0, 1);
+      if(f <= 0) break;
+      arc(svg, s0 + d * k, s0 + d * (k + 1), f, "hop", (d > 0 ? "+" : "−") + fmt(S.jump));
+    }
+    // labels
+    const counted = new Set(); for(let k = 1; k <= Math.floor(hopF + EPS); k++) counted.add(s0 + d * k);
+    for(let i = 0; i < 11; i++){
+      if(i === S.target) continue;
+      let cls = null;
+      if(S.anchors.has(i)) cls = "anchor";
+      else if(reached("check")) cls = "soft";
+      else if(counted.has(i)) cls = "count";
+      else if(S.shown.has(i)) cls = "shown";
+      if(cls){ const t = txt(svg, X(i), ly, fmt(S.vals[i]), "lab " + cls, G.fsz); if(cls === "soft" && P === "check") t.setAttribute("opacity", clamp(p * 2 - Math.abs(i - S.target) * .08, 0, 1).toFixed(2)); }
+    }
+    const tx = X(S.target), bw = Math.max(G.fsz * 2.3, fmt(S.vals[S.target]).length * G.fsz * .62 + 22), bh = G.fsz * 1.6;
+    if(reached("ans")){
+      const g = el("g", { class:"ans" }, svg);
+      el("rect", { x:tx - bw / 2, y:ly - 8, width:bw, height:bh, rx:bh / 2 }, g);
+      txt(g, tx, ly - 8 + bh / 2, fmt(S.vals[S.target]), "", G.fsz * 1.05);
     } else {
-      hideToPrompt(q);
+      const g = el("g", { class:"box" + (S.step === 0 ? " pulse" : "") }, svg);
+      el("rect", { x:tx - bw / 2, y:ly - 8, width:bw, height:bh, rx:10 }, g);
+      txt(g, tx, ly - 8 + bh / 2, "?", "", G.fsz * 1.1);
     }
+    paintStmt(); paintPanel();
   }
-
-  // ---------- Validation ----------
-  function validateStepField(s){
-    const parsed = parseOneDecimal(s);
-    if (!parsed.ok) return { ok:false };
-    if (parsed.value <= 0) return { ok:false };
-    if (parsed.value > STEP_MAX) return { ok:false };
-    return parsed;
+  function arc(svg, i1, i2, f, cls, lab){
+    const x1 = X(i1), x2 = X(i2), y = G.lineY - 8, h = Math.min(G.arcH, Math.abs(x2 - x1) * .7);
+    const cx = (x1 + x2) / 2, cy = y - h * 1.33;
+    const pt = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const g = el("g", { class:"arc " + cls }, svg), pts = [];
+    for(let i = 0; i <= 24 * f; i++) pts.push(pt(i / 24));
+    pts.push(pt(f));
+    el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") }, g);
+    const [ex, ey] = pt(f), [px, py] = pt(Math.max(0, f - .05)), ang = Math.atan2(ey - py, ex - px), s = 9;
+    el("polygon", { points:`${ex},${ey} ${ex - s * Math.cos(ang - .45)},${ey - s * Math.sin(ang - .45)} ${ex - s * Math.cos(ang + .45)},${ey - s * Math.sin(ang + .45)}` }, g);
+    if(f > .6) txt(g, cx, y - h - 8, lab, "", Math.min(G.fsz * .9, G.gap * .42));
   }
-  function validateMidField(s){
-    const parsed = parseOneDecimal(s);
-    if (!parsed.ok) return { ok:false };
-    if (parsed.value < MID_MIN || parsed.value > MID_MAX) return { ok:false };
-    return parsed;
-  }
-
-  // ---------- Presets ----------
-  const POS_PRESETS = [
-    { id:"pos_0_10",   label:"Numbers from 0 to 10",     min:0,   max:10,  desiredMidMin:5, desiredMidMax:10, steps:[1] },
-    { id:"pos_0_20",   label:"Numbers from 0 to 20",     min:0,   max:20,  desiredMidMin:5, desiredMidMax:20, steps:[1] },
-    { id:"pos_0_20_h", label:"Harder 0 to 20",           min:0,   max:20,  desiredMidMin:5, desiredMidMax:20, steps:[1,2,5] },
-    { id:"pos_0_100",  label:"Numbers from 0 to 100",    min:0,   max:100, desiredMidMin:5, desiredMidMax:100, steps:[1,2,5,10] },
-    { id:"pos_0_100_h",label:"Harder 0 to 100",          min:0,   max:100, desiredMidMin:5, desiredMidMax:100, steps:[1,2,3,4,5,6,7,8,9,10] },
-    { id:"pos_0_200",  label:"Numbers 0 to 200",         min:0,   max:200, desiredMidMin:5, desiredMidMax:200, steps:[1,2,5,10] },
-    { id:"pos_0_200_h",label:"Harder 0 to 200",          min:0,   max:200, desiredMidMin:5, desiredMidMax:200, steps:[1,2,3,4,5,6,7,8,9,10] },
-  ];
-
-  const INT_PRESETS = [
-    { id:"int_10",     label:"Integers -10 to 10",          min:-10,   max:10,   desiredMidMin:-10,  desiredMidMax:10,  steps:[1] },
-    { id:"int_10_h",   label:"-10 to 10 harder",            min:-10,   max:10,   desiredMidMin:-10,  desiredMidMax:10,  steps:[1,2,3,4] },
-    { id:"int_20",     label:"Integers -20 to 20",          min:-20,   max:20,   desiredMidMin:-20,  desiredMidMax:20,  steps:[1,2,5] },
-    { id:"int_20_h",   label:"-20 to 20 harder",            min:-20,   max:20,   desiredMidMin:-20,  desiredMidMax:20,  steps:[1,2,3,4,5] },
-    { id:"int_100",    label:"Integers -100 to 100",        min:-100,  max:100,  desiredMidMin:-100, desiredMidMax:100, steps:[1,2,5,10] },
-    { id:"int_100_h",  label:"-100 to 100 harder",          min:-100,  max:100,  desiredMidMin:-100, desiredMidMax:100, steps:[1,2,3,4,5,6,7,8,9,10] },
-    { id:"int_1000",   label:"Integers -1000 to 1000",      min:-1000, max:1000, desiredMidMin:-1000,desiredMidMax:1000,steps:[1,2,10,100] },
-    { id:"int_1000_h", label:"-1000 to 1000 harder",        min:-1000, max:1000, desiredMidMin:-1000,desiredMidMax:1000,steps:[1,2,3,4,5,6,7,8,9,10,20,50,100,150] },
-  ];
-
-  // Expand steps for halves mode: allow x or x+0.5 (x+0.5 only), and keep unique.
-  function stepsWithHalves(baseSteps){
-    const out = [];
-    for (const x of baseSteps){
-      out.push(x);
-      out.push(round1(x + 0.5));
+  function paintStmt(){
+    const P = ph(), a = S.vals[S.pair], b = S.vals[S.pair + 1];
+    let h;
+    if(P === "q") h = `What is the missing value?`;
+    else if(P === "step") h = `one jump: ${cB(fmt(b))} − ${cB(a < 0 ? "(" + fmt(a) + ")" : fmt(a))} = ${cB(fmt(S.jump))}`;
+    else if(P === "count"){
+      const s0 = startIdx(), d = hopDir(), n = hopsCount(), sg = d > 0 ? "+" : "−";
+      const body = n <= 4 ? Array(n).fill(`${sg} ${cP(fmt(S.jump))}`).join(" ") : `${sg} ${n} &times; ${cP(fmt(S.jump))}`;
+      h = `${fmt(S.vals[s0])} ${body} = <span class="q">?</span>`;
     }
-    // unique
-    return [...new Set(out.map(v => round1(v)))].sort((a,b)=>a-b);
+    else h = `${BOX} = ${cG(fmt(S.vals[S.target]))}`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    const idle = S.step === 0 ? `Write it. Show me. &nbsp;<span class="w">Click a tick to show its number as a hint.</span>` : `<span class="w">${ST[S.step].tip || ""}</span>`;
+    shell.story(ST, S.step, { busy:!!S.anim, idle });
   }
 
-  function getPresetById(group, id){
-    let list = null;
-    if (group === "posWhole" || group === "posHalves") list = POS_PRESETS;
-    if (group === "intWhole" || group === "negHalves") list = INT_PRESETS;
-    return (list || []).find(p => p.id === id) || null;
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
   }
-
-  function computePreviewText(preset, halves){
-    const steps = halves ? stepsWithHalves(preset.steps) : preset.steps;
-    const stepList = steps.map(fmt).join(", ");
-    const halfNote = halves ? " Midpoint and step may include halves (.5)." : "";
-    return `Range: ${preset.min} to ${preset.max}. Step size will be one of: ${stepList}. Midpoint is random (auto-fitted so the 11-tick line stays within the range).${halfNote}`;
+  const durFor = P => P === "step" ? 650 : P === "count" ? clamp(hopsCount() * 480, 500, 3600) : P === "check" ? 900 : 0;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = ph() === "count" ? t : easeIO(t); }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(700, d * .45), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
   }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; S.shown = new Set(); render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
 
-  function randHalfStep(min, max){
-    // choose a value in [min,max] in increments of 0.5
-    const a = Math.ceil(min * 2);
-    const b = Math.floor(max * 2);
-    if (a > b) return null;
-    return randInt(a, b) / 2;
+  /* ------------------------------------------------------------ panel + settings */
+  function fillRanges(){
+    const sel = $("rangeSel"); sel.innerHTML = "";
+    PRESETS[S.kind].forEach(p => sel.appendChild(new Option(p.label, p.id)));
+    if(!PRESETS[S.kind].some(p => p.id === S.preset)) S.preset = PRESETS[S.kind][0].id;
+    sel.value = S.preset;
+    ["pos", "int"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.kind)));
+    $("negToggle").disabled = S.kind === "pos";
   }
-
-  function rollPreset(preset, halves){
-    // No spill: midpoint in [min+5*step, max-5*step]
-    // Approach A: auto-raise/lower desired midpoint range based on step.
-    const stepChoices = halves ? stepsWithHalves(preset.steps) : preset.steps;
-
-    for (let attempt=0; attempt<260; attempt++){
-      const stepChoice = choice(stepChoices);
-
-      const hardMin = preset.min + 5 * stepChoice;
-      const hardMax = preset.max - 5 * stepChoice;
-      if (hardMin > hardMax) continue;
-
-      const desiredMin = preset.desiredMidMin;
-      const desiredMax = preset.desiredMidMax;
-
-      const midMin = Math.max(hardMin, desiredMin);
-      const midMax = Math.min(hardMax, desiredMax);
-      if (midMin > midMax) continue;
-
-      let midChoice;
-      if (halves){
-        midChoice = randHalfStep(midMin, midMax);
-        if (midChoice === null) continue;
-      } else {
-        const a = Math.ceil(midMin);
-        const b = Math.floor(midMax);
-        if (a > b) continue;
-        midChoice = randInt(a, b);
-      }
-
-      step = round1(stepChoice);
-      midpoint = round1(midChoice);
-      return true;
-    }
-
-    // fallback: find a step that fits, then choose midpoint
-    const sortedSteps = [...stepChoices].sort((a,b)=>a-b);
-    for (const s of sortedSteps){
-      const hardMin = preset.min + 5 * s;
-      const hardMax = preset.max - 5 * s;
-      if (hardMin > hardMax) continue;
-
-      let midChoice;
-      if (halves){
-        midChoice = randHalfStep(hardMin, hardMax);
-        if (midChoice === null) continue;
-      } else {
-        midChoice = randInt(Math.ceil(hardMin), Math.floor(hardMax));
-      }
-      step = round1(s);
-      midpoint = round1(midChoice);
-      return true;
-    }
-    return false;
+  function setKind(k){ if(S.kind === k) return; S.kind = k; S.preset = PRESETS[k][0].id; save(); fillRanges(); newQ(); }
+  ["pos", "int"].forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  $("rangeSel").addEventListener("change", e => { S.preset = e.target.value; save(); newQ(); });
+  function useOwn(){
+    const sIn = $("ownStep"), mIn = $("ownMid");
+    const st = Number(sIn.value.replace(/[−–]/g, "-")), md = Number(mIn.value.replace(/[−–]/g, "-"));
+    [sIn, mIn].forEach(n => n.classList.remove("bad"));
+    let bad = null, msg = "";
+    if(!(st > 0) || st > 1000 || Math.abs(r1(st) - st) > EPS){ bad = sIn; msg = "The jump needs to be more than 0 (up to 1000, one decimal place)."; }
+    else if(!Number.isFinite(md) || Math.abs(md) > 10000 || Math.abs(r1(md) - md) > EPS){ bad = mIn; msg = "The middle number needs to be between −10 000 and 10 000."; }
+    if(bad){ $("ownNote").textContent = msg; void bad.offsetWidth; bad.classList.add("bad"); return; }
+    $("ownNote").textContent = "Or set your own jump and middle number.";
+    setLine(r1(st), r1(md));
   }
+  $("ownBtn").addEventListener("click", useOwn);
+  ["ownStep", "ownMid"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } }));
+  $("halfToggle").checked = S.set.half; $("negToggle").checked = S.set.neg; $("checkToggle").checked = S.set.check;
+  $("halfToggle").addEventListener("change", e => { S.set.half = e.target.checked; save(); newQ(); });
+  $("negToggle").addEventListener("change", e => { S.set.neg = e.target.checked; save(); newQ(); });
+  $("checkToggle").addEventListener("change", e => { S.set.check = e.target.checked; save(); const k = S.step; ST = steps(); S.step = Math.min(k, ST.length - 1); S.p = 1; render(); });
 
-  function maybeRollPresetForNext(){
-    if (activeMode !== "preset" || !activePreset) return true;
-
-    // groups:
-    // posWhole, posHalves, intWhole, negHalves
-    const halves = (activePreset.group === "posHalves" || activePreset.group === "negHalves");
-    const preset = getPresetById(activePreset.group, activePreset.id);
-    if (!preset) return true;
-    return rollPreset(preset, halves);
-  }
-
-  // ---------- Next / Reveal / Reset ----------
-  function nextQuestion(){
-    // If preset mode, roll step+midpoint each Next
-    maybeRollPresetForNext();
-
-    revealed = false;
-    q = generateQuestion();
-    buildHiddenScene(q);
-    render();
-  }
-
-  nextBtn.addEventListener('click', () => nextQuestion());
-
-  revealBtn.addEventListener('click', () => {
-    revealed = !revealed;
-    render();
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("pos"), "2":() => setKind("int") }
   });
-
-  resetBtn.addEventListener('click', () => {
-    // reset to manual defaults
-    activeMode = "manual";
-    activePreset = null;
-
-    step = 1.0;
-    midpoint = 0.0;
-
-    revealed = false;
-    last5.length = 0;
-    q = null;
-
-    closeModal();
-    clearSVG();
-    nextQuestion(); // regenerate instantly
-  });
-
-  // Keyboard shortcuts (disabled while modal is open)
-  document.addEventListener('keydown', (e) => {
-    if (isModalOpen()){
-      if (e.key === "Escape"){
-        e.preventDefault();
-        closeModal();
-      }
-      return;
-    }
-
-    if (e.code === "Space"){
-      e.preventDefault();
-      nextQuestion();
-    }
-    if (e.key.toLowerCase() === "r"){
-      e.preventDefault();
-      revealed = !revealed;
-      render();
-    }
-  });
-
-  // ---------- Modal UI ----------
-  function isModalOpen(){
-    return modalOverlay.classList.contains("open");
-  }
-  function openModal(){
-    modalOverlay.classList.add("open");
-    modalOverlay.setAttribute("aria-hidden", "false");
-    showChooseModeView();
-  }
-  function closeModal(){
-    modalOverlay.classList.remove("open");
-    modalOverlay.setAttribute("aria-hidden", "true");
-  }
-
-  teacherBtn.addEventListener("click", () => openModal());
-  closeModalBtn.addEventListener("click", () => closeModal());
-
-  // click outside closes
-  modalOverlay.addEventListener("click", (e) => {
-    if (e.target === modalOverlay) closeModal();
-  });
-
-  function setFooterButtons(btns){
-    footerBtns.innerHTML = "";
-    for (const b of btns) footerBtns.appendChild(b);
-  }
-
-  function makeBtn(text, opts={}){
-    const b = document.createElement("button");
-    b.textContent = text;
-    if (opts.className) b.className = opts.className;
-    if (opts.onClick) b.addEventListener("click", opts.onClick);
-    return b;
-  }
-
-  function showChooseModeView(){
-    modalBody.innerHTML = `
-      <div style="font-weight:950; font-size:14px;">Choose your mode</div>
-      <div class="modeGrid">
-        <div class="modeCard">
-          <h3>Manual mode</h3>
-          <p>Teacher sets the step size and midpoint.</p>
-          <button id="pickManual">Manual mode</button>
-        </div>
-        <div class="modeCard">
-          <h3>Preset mode</h3>
-          <p>Pick a preset. The tool rolls step + midpoint (no spill) each question.</p>
-          <button id="pickPreset">Preset mode</button>
-        </div>
-      </div>
-    `;
-
-    document.getElementById("pickManual").addEventListener("click", () => showManualView());
-    document.getElementById("pickPreset").addEventListener("click", () => showPresetView());
-
-    setFooterButtons([
-      makeBtn("Close", { className:"backBtn", onClick: () => closeModal() })
-    ]);
-  }
-
-  function showManualView(){
-    modalBody.innerHTML = `
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-        <div style="font-weight:950; font-size:14px;">Manual mode</div>
-        <div style="color:var(--muted); font-weight:850; font-size:12px;">Press Enter to apply & generate</div>
-      </div>
-
-      <div class="presetGrid" style="margin-top:12px;">
-        <div class="presetPanel" style="background:#f9fafb; border-color:#e5e7eb;">
-          <h3>Step size</h3>
-          <div class="field">
-            <label for="mStep">Enter step size</label>
-            <input id="mStep" type="text" inputmode="decimal" autocomplete="off" />
-            <div class="err" id="mStepErr">Please enter a number greater than 0 (up to 1000), max 1 decimal place.</div>
-          </div>
-        </div>
-
-        <div class="presetPanel" style="background:#f9fafb; border-color:#e5e7eb;">
-          <h3>Midpoint</h3>
-          <div class="field">
-            <label for="mMid">Enter midpoint (middle tick value)</label>
-            <input id="mMid" type="text" inputmode="decimal" autocomplete="off" />
-            <div class="err" id="mMidErr">Please enter a number from -10000 to 10000, max 1 decimal place.</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const mStep = document.getElementById("mStep");
-    const mMid  = document.getElementById("mMid");
-    const mStepErr = document.getElementById("mStepErr");
-    const mMidErr  = document.getElementById("mMidErr");
-
-    mStep.value = fmt(step);
-    mMid.value  = fmt(midpoint);
-
-    function validate(){
-      const vs = validateStepField(mStep.value);
-      const vm = validateMidField(mMid.value);
-
-      mStepErr.classList.toggle("show", !vs.ok);
-      mMidErr.classList.toggle("show", !vm.ok);
-
-      if (!vs.ok || !vm.ok) return null;
-      return { step: vs.value, mid: vm.value };
-    }
-
-    function applyAndGenerate(){
-      const v = validate();
-      if (!v) return;
-
-      activeMode = "manual";
-      activePreset = null;
-
-      step = v.step;
-      midpoint = v.mid;
-
-      closeModal();
-      nextQuestion();
-    }
-
-    [mStep, mMid].forEach(inp => {
-      inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter"){
-          e.preventDefault();
-          applyAndGenerate();
-        }
-      });
-      inp.addEventListener("input", () => validate());
-    });
-
-    setFooterButtons([
-      makeBtn("Back", { className:"backBtn", onClick: () => showChooseModeView() }),
-      makeBtn("Enter", { className:"primary", onClick: () => applyAndGenerate() }),
-    ]);
-  }
-
-  function showPresetView(){
-    modalBody.innerHTML = `
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-        <div style="font-weight:950; font-size:14px;">Preset mode</div>
-        <div style="color:var(--muted); font-weight:850; font-size:12px;">Press Enter to apply & generate</div>
-      </div>
-
-      <div class="presetGrid">
-        <div class="presetPanel tintGreen">
-          <h3>Positive – Whole numbers</h3>
-          <div class="field">
-            <label for="posWholeSelect">Choose a preset</label>
-            <select id="posWholeSelect">
-              <option value="">— Select —</option>
-              ${POS_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join("")}
-            </select>
-          </div>
-        </div>
-
-        <div class="presetPanel tintPurple">
-          <h3>Integers</h3>
-          <div class="field">
-            <label for="intWholeSelect">Choose a preset</label>
-            <select id="intWholeSelect">
-              <option value="">— Select —</option>
-              ${INT_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join("")}
-            </select>
-          </div>
-        </div>
-
-        <div class="presetPanel tintBlue">
-          <h3>Positive – halves</h3>
-          <div class="field">
-            <label for="posHalfSelect">Choose a preset</label>
-            <select id="posHalfSelect">
-              <option value="">— Select —</option>
-              ${POS_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join("")}
-            </select>
-          </div>
-        </div>
-
-        <div class="presetPanel tintRed">
-          <h3>Negative – halves</h3>
-          <div class="field">
-            <label for="negHalfSelect">Choose a preset</label>
-            <select id="negHalfSelect">
-              <option value="">— Select —</option>
-              ${INT_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join("")}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div id="presetPreview" class="preview"></div>
-      <div class="err" id="presetErr" style="margin-top:10px;">Please choose exactly one preset.</div>
-    `;
-
-    const posWholeSelect = document.getElementById("posWholeSelect");
-    const intWholeSelect = document.getElementById("intWholeSelect");
-    const posHalfSelect  = document.getElementById("posHalfSelect");
-    const negHalfSelect  = document.getElementById("negHalfSelect");
-    const presetPreview = document.getElementById("presetPreview");
-    const presetErr = document.getElementById("presetErr");
-
-    presetErr.classList.remove("show");
-
-    // Load current selection
-    if (activeMode === "preset" && activePreset){
-      if (activePreset.group === "posWhole") posWholeSelect.value = activePreset.id;
-      if (activePreset.group === "intWhole") intWholeSelect.value = activePreset.id;
-      if (activePreset.group === "posHalves") posHalfSelect.value = activePreset.id;
-      if (activePreset.group === "negHalves") negHalfSelect.value = activePreset.id;
-    }
-
-    function clearOthers(except){
-      const all = [posWholeSelect, intWholeSelect, posHalfSelect, negHalfSelect];
-      for (const sel of all){
-        if (sel !== except) sel.value = "";
-      }
-    }
-
-    function currentSelection(){
-      if (posWholeSelect.value) return { group:"posWhole", id: posWholeSelect.value };
-      if (intWholeSelect.value) return { group:"intWhole", id: intWholeSelect.value };
-      if (posHalfSelect.value)  return { group:"posHalves", id: posHalfSelect.value };
-      if (negHalfSelect.value)  return { group:"negHalves", id: negHalfSelect.value };
-      return null;
-    }
-
-    function updatePreview(){
-      presetErr.classList.remove("show");
-      const sel = currentSelection();
-      if (!sel){
-        presetPreview.classList.remove("show");
-        presetPreview.textContent = "";
-        return;
-      }
-
-      const halves = (sel.group === "posHalves" || sel.group === "negHalves");
-      const preset = getPresetById(sel.group, sel.id);
-      if (!preset){
-        presetPreview.classList.remove("show");
-        presetPreview.textContent = "";
-        return;
-      }
-
-      presetPreview.textContent = computePreviewText(preset, halves);
-      presetPreview.classList.add("show");
-    }
-
-    // Mutually exclusive
-    posWholeSelect.addEventListener("change", () => { if (posWholeSelect.value) clearOthers(posWholeSelect); updatePreview(); });
-    intWholeSelect.addEventListener("change", () => { if (intWholeSelect.value) clearOthers(intWholeSelect); updatePreview(); });
-    posHalfSelect.addEventListener("change",  () => { if (posHalfSelect.value)  clearOthers(posHalfSelect);  updatePreview(); });
-    negHalfSelect.addEventListener("change",  () => { if (negHalfSelect.value)  clearOthers(negHalfSelect);  updatePreview(); });
-
-    updatePreview();
-
-    function applyPresetAndGenerate(){
-      const sel = currentSelection();
-      if (!sel){
-        presetErr.classList.add("show");
-        return;
-      }
-
-      activeMode = "preset";
-      activePreset = sel;
-
-      // Roll immediately (apply & generate instantly)
-      maybeRollPresetForNext();
-
-      closeModal();
-      nextQuestion();
-    }
-
-    // Enter key triggers apply
-    [posWholeSelect, intWholeSelect, posHalfSelect, negHalfSelect].forEach(sel => {
-      sel.addEventListener("keydown", (e) => {
-        if (e.key === "Enter"){
-          e.preventDefault();
-          applyPresetAndGenerate();
-        }
-      });
-    });
-
-    setFooterButtons([
-      makeBtn("Back", { className:"backBtn", onClick: () => showChooseModeView() }),
-      makeBtn("Enter", { className:"primary", onClick: () => applyPresetAndGenerate() }),
-    ]);
-  }
-
-  // ---------- Initial ----------
-  activeMode = "manual";
-  activePreset = null;
-
-  q = generateQuestion();
-  buildHiddenScene(q);
-  render();
-
+  window.__MV__ = { S, get ST(){ return ST; }, setLine, newQ, go, next, back, again, showAll, render, startIdx, shell:() => shell };
+  fillRanges();
+  newQ();
 })();
 </script>
 </body>

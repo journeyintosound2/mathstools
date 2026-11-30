@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Partition Splitter — Regroup and Rename | Mills Maths Tools</title>
+  <meta name="description" content="Regroup a number made of any groups (3 hundreds, 14 tens, 25 ones) into standard form, trading ten for one, then rename it: 465 is 46 tens and 5 ones." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Partition Splitter ---------- */
+    .stmt{ font-size:clamp(1.9rem,3.4vw,3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.7vw,4rem); }
+    .stmt .g{ color:var(--green-dark); } .stmt .L{ color:var(--blue-dark); } .stmt .R{ color:var(--orange-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .pl{ font-family:var(--uiFont); font-size:.55em; font-weight:850; color:var(--muted); }
+    #chart{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 4px; }
+    .pvRow{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:relative; }
+    .pvLab{ text-align:center; font-weight:900; font-size:clamp(.66rem,1vw,.84rem); color:var(--muted); line-height:1.15; padding:0 2px 6px; }
+    .pvLab.on{ color:var(--line); }
+    .cellBox{ position:relative; margin:0 3px; border:2px solid #cbd5e1; border-radius:14px; background:linear-gradient(180deg,#fff,#f8fafc);
+      height:var(--cellH,150px); display:flex; align-items:center; justify-content:center; transition:background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+    .cellBox.used{ border-color:rgba(37,99,235,.35); }
+    .cellBox.over{ border-color:var(--red); background:linear-gradient(180deg,#fff,#fff1f2); box-shadow:0 0 0 4px rgba(220,38,38,.10); }
+    .cellBox.L{ background:linear-gradient(180deg,#eff6ff,#dbeafe); border-color:rgba(37,99,235,.55); }
+    .cellBox.R{ background:linear-gradient(180deg,#fff7ed,#ffedd5); border-color:rgba(234,88,12,.5); }
+    .digit{ font-family:var(--mathFont); font-weight:700; font-size:var(--digFs,4rem); line-height:1; color:var(--blue-dark); white-space:nowrap; transition:color .3s ease; }
+    .digit .t{ color:var(--red); } .digit .lead{ color:transparent; }
+    .digit.dim{ color:#cbd5e1; }
+    .digit.pop{ animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .ann{ position:absolute; left:50%; top:6px; transform:translateX(-50%); font-family:var(--mathFont); font-weight:700; font-size:clamp(1rem,1.7vw,1.4rem);
+      color:var(--red); background:#fff; border:1.5px solid rgba(220,38,38,.35); border-radius:10px; padding:2px 10px; white-space:nowrap; animation:fadeUp .3s ease; z-index:3; }
+    .ann.g{ color:var(--green-dark); border-color:rgba(21,128,61,.35); }
+    .blocks{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:8px; height:var(--blkH,64px); }
+    .blk{ display:flex; align-items:center; justify-content:center; opacity:.95; transition:opacity .3s ease; height:var(--blkH,64px); min-width:0; overflow:hidden; }
+    .blk svg{ height:100%; width:100%; display:block; }
+    .blk.off{ opacity:0; }
+    .splitLine{ position:absolute; top:-6px; bottom:-6px; width:0; border-left:4px solid var(--purple); border-radius:2px; transition:left .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; z-index:4; }
+    .splitLine::after{ content:""; position:absolute; top:-9px; left:-9px; width:14px; height:14px; border-radius:50%; background:var(--purple); }
+    .braceRow{ position:relative; height:54px; margin-top:6px; }
+    .brace{ position:absolute; top:0; height:14px; border:3px solid; border-top:none; border-radius:0 0 12px 12px; transition:left .5s cubic-bezier(.3,.9,.35,1), width .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; }
+    .brace.L{ border-color:var(--blue); } .brace.R{ border-color:var(--orange); }
+    .braceLab{ position:absolute; top:18px; transform:translateX(-50%); font-family:var(--mathFont); font-weight:700; font-size:clamp(1.05rem,1.9vw,1.6rem); white-space:nowrap; transition:left .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; }
+    .braceLab.L{ color:var(--blue-dark); } .braceLab.R{ color:var(--orange-dark); }
+    .braceLab .w{ font-family:var(--uiFont); font-size:.62em; font-weight:850; color:var(--muted); }
+    .flyCarry{ position:fixed; z-index:200; left:0; top:0; font-family:var(--mathFont); font-weight:700; color:var(--red); pointer-events:none; text-shadow:0 2px 0 #fff; }
+    .gGrid{ display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .gGrid label{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.64rem; font-weight:900; color:var(--muted); text-align:center; line-height:1.1; }
+    .gGrid input{ width:100%; height:42px; text-align:center; font-family:var(--mathFont); font-size:1.25rem; font-weight:700; color:var(--blue-dark);
+      border:1.5px solid var(--border); border-radius:10px; -moz-appearance:textfield; background:#fff; }
+    .gGrid input::-webkit-outer-spin-button,.gGrid input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .gGrid input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.16); }
+    .gGrid input.over{ color:var(--red); }
+    .qBtns{ display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--red); }
+    .sLine .m .r, .hint .r{ color:var(--red); } .sLine .m .L, .hint .L{ color:var(--blue-dark); } .sLine .m .R, .hint .R{ color:var(--orange-dark); } .sLine .m .g, .hint .g{ color:var(--green-dark); }
+    @media (prefers-reduced-motion:reduce){ .splitLine,.brace,.braceLab{ transition:none !important; } .digit.pop{ animation:none !important; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Partition Splitter</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New groups</div>
+            <label class="selRow"><span>Size of number</span>
+              <select id="sizeSel" aria-label="Size of number">
+                <option value="3">Three digits</option>
+                <option value="4" selected>Four digits</option>
+                <option value="5">Five digits</option>
+                <option value="6">Six digits</option>
+              </select>
+            </label>
+            <p class="settingsNote">Random groups start from a number and un-trade one or two columns, so one column holds more than 9.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="blocksToggle" checked><span class="track"></span><span>Base-10 blocks under each place</span></label>
+            <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first (rename shows ? before the answer)</span></label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="partition-flash.html">Class Flash Cards<small>Partitioning as a whole-class card routine</small></a>
+            <a class="toolLink" href="student-flash.html">Student Flash Cards<small>Students practise on their own</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/multiply-divide-by-ten/">Multiply and Divide by 10<small>Every digit moves, the point stays</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/addition-compensation/">Addition by Compensation<small>Make a ten, or round and adjust</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="Random groups (Enter)">Random groups</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What are we doing?">
+            <button class="modeBtn" data-mode="reg" role="tab" aria-selected="true" type="button" title="Regroup: trade ten for one until every place holds 9 or fewer (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="14" y="6" width="7" height="12" rx="1.5"/><path d="M14 4.5h-4.5M11.5 2.8l-2 1.7 2 1.7"/></svg></span>
+              <span class="txt">Regroup<small>trade ten for one</small></span>
+            </button>
+            <button class="modeBtn" data-mode="ren" role="tab" aria-selected="false" type="button" title="Rename: the same number as tens, hundreds… (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M12 3.5v17" stroke-dasharray="2 2"/></svg></span>
+              <span class="txt">Rename<small>46 tens and 5 ones</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-AR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div id="chart">
+            <div class="pvRow" id="labRow"></div>
+            <div class="pvRow" id="cellRow"><div class="splitLine" id="splitLine"></div></div>
+            <div class="braceRow" id="braceRow"><div class="brace L" id="braceL"></div><div class="brace R" id="braceR"></div><div class="braceLab L" id="labL"></div><div class="braceLab R" id="labR"></div></div>
+            <div class="blocks" id="blkRow"></div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The groups">
+          <div class="pHead"><span class="pTitle">The groups</span></div>
+          <div class="gGrid" id="gGrid"></div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <div class="qBtns">
+            <button class="chipBtn" id="randBtn" type="button">&#9860; Random groups</button>
+            <button class="chipBtn" id="clearBtn" type="button">Clear</button>
+          </div>
+          <p class="pNote">Type how many of each place (up to 999). Any column may hold more than 9.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Regroup</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> random &middot; <kbd>1</kbd> <kbd>2</kbd> mode &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const P = 6;
+  const NAMES = ["hundred thousands", "ten thousands", "thousands", "hundreds", "tens", "ones"];
+  const ONE = ["hundred thousand", "ten thousand", "thousand", "hundred", "ten", "one"];
+  const VAL = [100000, 10000, 1000, 100, 10, 1];
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const nm = (i, n) => n === 1 ? ONE[i] : NAMES[i];
+
+  /* THE IDEA: a number is the same amount however it is grouped. REGROUP trades ten of a place for one of the
+     place to its left (25 ones → 2 tens and 5 ones), from the right, until no place holds more than 9: standard
+     form. RENAME splits the standard number at any place: 465 is 4 hundreds and 65 ones, 46 tens and 5 ones, or
+     465 ones. Each is checked: 46 × 10 + 5 = 465. */
+  const S = { counts:[0, 0, 0, 3, 14, 25], mode:"reg", step:0, busy:null, set:{ size:"4", blocks:true, predict:false } };
+  const STORE = "mmt.partition.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); if(sv && ["reg", "ren"].includes(sv.mode)) S.mode = sv.mode; } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
+  const total = c => c.reduce((t, v, i) => t + v * VAL[i], 0);
+
+  /* ------------------------------------------------------------ regrouping, right to left */
+  function trades(c0){
+    const c = c0.slice(), out = [];
+    for(let i = P - 1; i > 0; i--){
+      if(c[i] > 9){
+        const carry = Math.floor(c[i] / 10), keep = c[i] % 10, prev = c[i - 1];
+        out.push({ from:i, to:i - 1, carry, keep, was:c[i], prev, now:prev + carry });
+        c[i] = keep; c[i - 1] = prev + carry;
+      }
+    }
+    /* the leftmost place may still be over 9 (a carry past hundred thousands): the board can't show it */
+    return { list:out, final:c };
+  }
+  function countsAt(k){ const T = trades(S.counts), c = S.counts.slice(); T.list.slice(0, k).forEach(t => { c[t.from] = t.keep; c[t.to] = t.now; }); return c; }
+
+  /* ------------------------------------------------------------ the steps */
+  const groupText = c => c.map((v, i) => v ? `<b>${v}</b> ${nm(i, v)}` : "").filter(Boolean).join(" + ") || "nothing";
+  function stepsReg(){
+    const T = trades(S.counts), N = total(S.counts);
+    const out = [{ ph:"start", t:"Your groups", m:groupText(S.counts), tip: T.list.length ? "A place holds at most 9 in standard form. Which place has too many?" : "Every place already holds 9 or fewer: this is standard form." }];
+    T.list.forEach(t => {
+      out.push({ ph:"trade", t:`Trade ${t.carry * 10} ${NAMES[t.from]} for ${t.carry} ${nm(t.to, t.carry)}`, btn:`Trade ${t.carry * 10}`,
+        m:`${t.was} ${NAMES[t.from]} = <span class="r">${t.carry}</span> ${nm(t.to, t.carry)} + ${t.keep} ${nm(t.from, t.keep)} &nbsp;&rarr;&nbsp; ${NAMES[t.to]}: ${t.prev} + <span class="r">${t.carry}</span> = ${t.now}`,
+        tip:`Ten ${NAMES[t.from]} make one ${ONE[t.to]}.` });
+    });
+    out.push({ ph:"std", t:"Standard form", btn:"Standard", m:`<span class="g">${fmt(N)}</span> = ${groupText(T.final)}`, tip:"The same amount the whole way through: only the grouping changed." });
+    return out;
+  }
+  function renSplits(){
+    const N = total(S.counts), lead = String(N).length;
+    const first = Math.max(0, P - lead);
+    const out = [];
+    for(let i = first; i < P; i++) out.push(i);
+    return out;
+  }
+  function stepsRen(){
+    const N = total(S.counts), out = [{ ph:"num", t:"The number", m:`<span class="g">${fmt(N)}</span>`, tip:"The same number can be named in many ways. Where can we split it?" }];
+    renSplits().forEach(i => {
+      const base = VAL[i], L = Math.floor(N / base), R = N % base;
+      const m = R ? `${fmt(N)} = <span class="L">${fmt(L)}</span> ${nm(i, L)} + <span class="R">${fmt(R)}</span> ${R === 1 ? "one" : "ones"}` : `${fmt(N)} = <span class="L">${fmt(L)}</span> ${nm(i, L)}`;
+      const chk = i === P - 1 ? "" : `Check: ${fmt(L)} &times; ${fmt(base)}${R ? ` + ${fmt(R)}` : ""} = ${fmt(N)}`;
+      if(S.set.predict) out.push({ ph:"ask", i, t:`How many ${NAMES[i]}?`, btn:"Rename", m:`${fmt(N)} = <span class="L">?</span> ${NAMES[i]}${i < P - 1 ? ` + <span class="R">?</span> ones` : ""}`, tip:"Predict, then show." });
+      out.push({ ph:"split", i, t: i === P - 1 ? "All ones" : `As ${NAMES[i]}`, btn: S.set.predict ? "Show" : "Rename", m, tip:chk });
+    });
+    return out;
+  }
+  let ST = [];
+  const rebuild = () => { ST = S.mode === "reg" ? stepsReg() : stepsRen(); S.step = clamp(S.step, 0, ST.length - 1); };
+
+  /* ------------------------------------------------------------ the board */
+  function blockSVG(i){
+    const C = ["#7c3aed", "#db2777", "#0891b2", "#16a34a", "#ea580c", "#2563eb"][i];
+    const cube = (x, y, s) => `<g><path d="M${x},${y + s * .3}l${s * .5},-${s * .3}l${s * .5},${s * .3}v${s * .7}l-${s * .5},${s * .3}l-${s * .5},-${s * .3}z" fill="${C}" fill-opacity=".85" stroke="#fff" stroke-width="1"/><path d="M${x},${y + s * .3}l${s * .5},${s * .3}l${s * .5},-${s * .3}M${x + s * .5},${y + s * .6}v${s * .7}" fill="none" stroke="#fff" stroke-width="1"/></g>`;
+    if(i === 5) return `<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="${C}"/></svg>`;
+    if(i === 4){ let s = ""; for(let k = 0; k < 10; k++) s += `<rect x="8" y="${2 + k * 7.6}" width="9" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 25 80">${s}</svg>`; }
+    if(i === 3){ let s = ""; for(let r = 0; r < 10; r++) for(let k = 0; k < 10; k++) s += `<rect x="${2 + k * 7.6}" y="${2 + r * 7.6}" width="7" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 80 80">${s}</svg>`; }
+    if(i === 2) return `<svg viewBox="0 0 60 64">${cube(4, 2, 52)}</svg>`;
+    if(i === 1){ let s = ""; for(let k = 9; k >= 0; k--) s += cube(4 + k * 9, 30 - k * 5.4, 22); return `<svg viewBox="0 0 110 64">${s}</svg>`; }
+    let s = ""; for(let r = 9; r >= 0; r -= 3) for(let k = 9; k >= 0; k -= 3) s += cube(30 + k * 7 - r * 7, 6 + k * 4 + r * 4, 26); return `<svg viewBox="0 0 120 90">${s}</svg>`;
+  }
+  function buildChart(){
+    $("labRow").innerHTML = NAMES.map((n, i) => `<div class="pvLab" data-i="${i}">${n.replace(" ", "<br>")}</div>`).join("");
+    const row = $("cellRow"), split = $("splitLine");
+    row.innerHTML = ""; row.appendChild(split);
+    for(let i = 0; i < P; i++) row.insertAdjacentHTML("beforeend", `<div class="cellBox" data-i="${i}"><div class="digit" id="d${i}"></div></div>`);
+    $("blkRow").innerHTML = NAMES.map((n, i) => `<div class="blk" data-i="${i}">${blockSVG(i)}</div>`).join("");
+  }
+  function fit(){
+    const wrap = $("boardWrap"), H = wrap.clientHeight, W = wrap.clientWidth;
+    const blk = S.set.blocks ? clamp(H * .16, 34, 80) : 0;
+    const cellH = clamp(H - 40 - 60 - blk - 20, 70, 220);
+    const ch = $("chart"); ch.style.setProperty("--cellH", cellH + "px"); ch.style.setProperty("--blkH", blk + "px");
+    ch.style.setProperty("--digFs", Math.min(cellH * .5, W / 6 / 2.1) + "px");
+    $("blkRow").hidden = !S.set.blocks;
+  }
+  function cellRect(i){ return $("cellRow").querySelector(`.cellBox[data-i="${i}"]`).getBoundingClientRect(); }
+  function digitHTML(v, isLead){
+    if(isLead) return `<span class="lead">0</span>`;
+    const s = String(v);
+    return s.length === 1 ? s : `<span class="t">${s.slice(0, -1)}</span>${s.slice(-1)}`;
+  }
+  function paintBoard(){
+    const st = ST[S.step];
+    let c, ren = S.mode === "ren";
+    if(!ren) c = st.ph === "std" ? trades(S.counts).final : countsAt(S.step - (st.ph === "start" ? 0 : 0));
+    else c = trades(S.counts).final;
+    if(!ren){ const k = Math.min(S.step, trades(S.counts).list.length); c = countsAt(k); }
+    const firstNZ = c.findIndex(v => v !== 0);
+    const lead = i => firstNZ === -1 ? i < P - 1 : i < firstNZ;
+    const splitI = ren && (st.ph === "split" || st.ph === "ask") ? st.i : -1;
+    for(let i = 0; i < P; i++){
+      const el = $("d" + i), box = el.parentNode, html = digitHTML(c[i], lead(i));
+      if(el.innerHTML !== html){ el.innerHTML = html; }
+      box.classList.toggle("used", c[i] > 0);
+      box.classList.toggle("over", !ren && c[i] > 9);
+      box.classList.toggle("L", splitI >= 0 && i <= splitI && !lead(i));
+      box.classList.toggle("R", splitI >= 0 && i > splitI && !lead(i));
+      $("labRow").children[i].classList.toggle("on", !lead(i));
+      $("blkRow").children[i].classList.toggle("off", lead(i));
+      const old = box.querySelector(".ann"); if(old) old.remove();
+    }
+    /* the trade on this step: what the receiving place is now, as a sum */
+    if(!ren && st.ph === "trade" && !S.busy){
+      const t = trades(S.counts).list[S.step - 1];
+      const box = $("cellRow").querySelector(`.cellBox[data-i="${t.to}"]`);
+      box.insertAdjacentHTML("beforeend", `<div class="ann">${t.prev} + ${t.carry}</div>`);
+    }
+    /* rename: the split line and the two braces */
+    const row = $("cellRow"), rr = row.getBoundingClientRect(), on = splitI >= 0;
+    const sl = $("splitLine"); sl.style.opacity = on && splitI < P - 1 ? 1 : 0;
+    ["braceL", "braceR", "labL", "labR"].forEach(id => $(id).style.opacity = on ? 1 : 0);
+    if(on){
+      const N = total(S.counts), base = VAL[splitI], L = Math.floor(N / base), R = N % base;
+      const a = cellRect(Math.max(firstNZ, 0)), b = cellRect(splitI);
+      const x0 = a.left - rr.left + 3, x1 = b.right - rr.left - 3;
+      if(splitI < P - 1) sl.style.left = (b.right - rr.left) + "px";
+      const ask = st.ph === "ask";
+      $("braceL").style.left = x0 + "px"; $("braceL").style.width = (x1 - x0) + "px";
+      $("labL").style.left = (x0 + x1) / 2 + "px"; $("labL").innerHTML = `${ask ? "?" : fmt(L)} <span class="w">${nm(splitI, L)}</span>`;
+      if(splitI < P - 1 && R >= 0){
+        const c0 = cellRect(splitI + 1), c1 = cellRect(P - 1), y0 = c0.left - rr.left + 3, y1 = c1.right - rr.left - 3;
+        $("braceR").style.left = y0 + "px"; $("braceR").style.width = (y1 - y0) + "px";
+        $("labR").style.left = (y0 + y1) / 2 + "px"; $("labR").innerHTML = `${ask ? "?" : fmt(R)} <span class="w">ones</span>`;
+      } else { $("braceR").style.opacity = 0; $("labR").style.opacity = 0; }
+    }
+  }
+  function paintStmt(){
+    const st = ST[S.step], N = total(S.counts);
+    let h;
+    if(S.mode === "reg"){
+      const c = st.ph === "std" ? trades(S.counts).final : countsAt(Math.min(S.step, trades(S.counts).list.length));
+      const parts = c.map((v, i) => v ? fmt(v * VAL[i]) : "").filter(Boolean);
+      h = (parts.length > 1 ? parts.join(" + ") + " = " : "") + (st.ph === "std" ? `<span class="g">${fmt(N)}</span>` : `<span class="g">${fmt(N)}</span>`);
+    } else if(st.ph === "num") h = `<span class="g">${fmt(N)}</span>`;
+    else {
+      const i = st.i, base = VAL[i], L = Math.floor(N / base), R = N % base, ask = st.ph === "ask";
+      h = `${fmt(N)} = <span class="L">${ask ? "?" : fmt(L)}</span> <span class="pl">${nm(i, L)}</span>` + (R || ask && i < P - 1 ? ` + <span class="R">${ask ? "?" : fmt(R)}</span> <span class="pl">ones</span>` : "");
+    }
+    if($("stmt").dataset.sig !== h){ $("stmt").innerHTML = h; $("stmt").dataset.sig = h; }
+  }
+  function paint(){
+    paintStmt(); paintBoard();
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    $("storyTitle").textContent = S.mode === "reg" ? "Regroup" : "Rename";
+    const st = ST[S.step];
+    shell.story(ST, S.step, { busy:!!S.busy, idle:`<span class="w">${st.tip || ""}</span>` });
+    paintInputs();
+  }
+
+  /* ------------------------------------------------------------ stepping (a trade flies its carry left) */
+  function stopBusy(){ if(S.busy){ clearTimeout(S.busy.t); S.busy.anims.forEach(a => a.cancel()); document.querySelectorAll(".flyCarry").forEach(n => n.remove()); S.busy = null; } }
+  function flyCarry(t, reverse){
+    const a = cellRect(reverse ? t.to : t.from), b = cellRect(reverse ? t.from : t.to);
+    const el = document.createElement("div"); el.className = "flyCarry"; el.textContent = String(t.carry);
+    el.style.fontSize = getComputedStyle($("d0")).fontSize; document.body.appendChild(el);
+    const r = el.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - r.width / 2, sy = a.top + a.height / 2 - r.height / 2, ex = b.left + b.width / 2 - r.width / 2, ey = b.top + b.height / 2 - r.height / 2;
+    const dur = 900;
+    const an = el.animate([{ transform:`translate(${sx}px,${sy}px) scale(1)`, opacity:1 }, { transform:`translate(${(sx + ex) / 2}px,${Math.min(sy, ey) - 60}px) scale(1.1)`, opacity:1, offset:.5 }, { transform:`translate(${ex}px,${ey}px) scale(.8)`, opacity:.2 }], { duration:dur, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
+    an.onfinish = () => el.remove();
+    return { an, dur };
+  }
+  function go(k, how){
+    stopBusy();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step; S.step = k;
+    if(S.mode === "reg" && !reduceMotion && how !== "jump" && Math.abs(k - from) === 1){
+      const fwd = k > from, t = trades(S.counts).list[(fwd ? k : from) - 1];
+      if(t && ST[fwd ? k : from].ph === "trade"){
+        /* forward: the place keeps its last digit and the carry flies left; back: the carry flies home */
+        const fl = flyCarry(t, !fwd);
+        S.busy = { anims:[fl.an], t:setTimeout(() => { S.busy = null; paint(); const d = $("d" + (fwd ? t.to : t.from)); d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); }, fl.dur - 120) };
+        /* mid-flight: the giving place already shows what it keeps (forward) */
+        if(fwd){ const c = countsAt(from); c[t.from] = t.keep; $("d" + t.from).innerHTML = digitHTML(t.keep, false); $("cellRow").querySelector(`.cellBox[data-i="${t.from}"]`).classList.toggle("over", false); }
+        else { $("d" + t.to).innerHTML = digitHTML(t.prev, false); }
+        paintStmt(); shell.story(ST, S.step, { busy:true, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+        return;
+      }
+    }
+    paint();
+  }
+  function next(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step > 0) go(S.step - 1); }
+  function again(){ go(0, "jump"); }
+  function showAll(){ go(ST.length - 1, "jump"); }
+  function setMode(m){ if(m === S.mode) return; stopBusy(); S.mode = m; save(); S.step = 0; rebuild(); paint(); }
+  function setCounts(c){ stopBusy(); S.counts = c.slice(); S.step = 0; rebuild(); paint(); }
+
+  /* random groups: a number, then one or two columns un-traded so a place holds more than 9 */
+  function randomGroups(){
+    const d = +S.set.size;
+    for(let tries = 0; tries < 100; tries++){
+      const N = rnd(Math.pow(10, d - 1), Math.pow(10, d) - 1);
+      const c = String(N).padStart(P, "0").split("").map(Number);
+      const k = rnd(1, 2);
+      let did = 0;
+      for(let n = 0; n < 8 && did < k; n++){
+        const i = rnd(P - d, P - 2);
+        if(c[i] > 0){ const m = rnd(1, Math.min(c[i], 2)); c[i] -= m; c[i + 1] += 10 * m; if(c[i + 1] <= 99) did++; else { c[i] += m; c[i + 1] -= 10 * m; } }
+      }
+      if(did && c.some(v => v > 9) && c.every(v => v <= 99)) return c;
+    }
+    return [0, 0, 0, 3, 14, 25];
+  }
+
+  /* ------------------------------------------------------------ panel */
+  function buildInputs(){
+    $("gGrid").innerHTML = NAMES.map((n, i) => `<label>${n.replace(" ", "<br>")}<input type="number" inputmode="numeric" min="0" max="999" data-i="${i}" aria-label="How many ${n}"></label>`).join("");
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "").slice(0, 3);
+        const c = S.counts.slice(); c[+inp.dataset.i] = inp.value === "" ? 0 : +inp.value;
+        const T = trades(c);
+        if(T.final[0] > 9){ $("qMsg").textContent = "That number is too big for this board (more than 999 999)."; $("qMsg").hidden = false; return; }
+        if(total(c) === 0){ $("qMsg").textContent = "Type at least one group."; $("qMsg").hidden = false; return; }
+        $("qMsg").hidden = true; setCounts(c);
+      });
+    });
+  }
+  function paintInputs(){
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      if(document.activeElement === inp) return;
+      const v = S.counts[+inp.dataset.i]; inp.value = v ? v : ""; inp.placeholder = "0"; inp.classList.toggle("over", v > 9);
+    });
+  }
+  $("randBtn").addEventListener("click", () => setCounts(randomGroups()));
+  $("clearBtn").addEventListener("click", () => { S.counts = [0, 0, 0, 0, 0, 1]; setCounts(S.counts); $("gGrid").querySelector("input").focus(); });
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("sizeSel").value = S.set.size; $("blocksToggle").checked = S.set.blocks; $("predictToggle").checked = S.set.predict;
+  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); setCounts(randomGroups()); });
+  $("blocksToggle").addEventListener("change", e => { S.set.blocks = e.target.checked; save(); fit(); paint(); });
+  $("predictToggle").addEventListener("change", e => { S.set.predict = e.target.checked; save(); S.step = 0; rebuild(); paint(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => fit(), render:() => { if(!S.busy) paint(); },
+    next, back, again, all:showAll, newQ:() => setCounts(randomGroups()),
+    modes:{ "1":() => setMode("reg"), "2":() => setMode("ren") }
+  });
+
+  window.__PS__ = { S, trades, total, setCounts, randomGroups, setMode, go, next, back, again, showAll, get ST(){ return ST; }, shell:() => shell };
+  buildChart(); buildInputs(); fit(); rebuild(); paint();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); paint(); });
+})();
+</script>
+</body>
+</html>

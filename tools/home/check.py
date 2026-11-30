@@ -72,7 +72,7 @@ print("  staged items with no strand:", H['noStrandStaged'][:12], len(H['noStran
 
 # ---------- B. home ----------
 check(pg.is_visible("#homeView") and not pg.is_visible("#resultsView"), "home view shows on a plain visit")
-check(pg.locator(".goto-tile").count()==6, "six platform tiles")
+check(pg.locator(".goto-tile").count()==7, "seven platform tiles")
 check(pg.locator("#newsList li").count()==9, "nine news lines")
 check(pg.locator("#featList .row").count()==7, "seven featured rows")
 chips=pg.evaluate("[...document.querySelectorAll('#typeChips .chip:not([hidden])')].map(c=>c.textContent)")

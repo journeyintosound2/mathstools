@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Probability Spinner Simulator | Mills Maths Tools</title>
+  <meta name="description" content="A spinner with unequal chances. Predict how often each outcome should come up, spin to compare observed with expected, then put money on it: the average prize per spin against the cost, and what happens over 500 spins." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Spinner ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; }
+    .sector{ stroke:#0f172a; stroke-width:2; }
+    .rim{ fill:none; stroke:#0f172a; stroke-width:4; }
+    .hub{ fill:#fff; stroke:#0f172a; stroke-width:3; }
+    .pointer{ fill:#f8fafc; stroke:#0f172a; stroke-width:3; stroke-linejoin:round; }
+    .secLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:rgba(255,255,255,.85); stroke-width:5px; stroke-linejoin:round; }
+    .secLab.pct{ font-family:var(--uiFont); font-weight:900; fill:#334155; }
+    .landGlow{ fill:none; stroke:#fde047; stroke-width:9; stroke-linecap:round; }
+    .axis{ stroke:#334155; stroke-width:2; } .grid{ stroke:#e2e8f0; stroke-width:1.2; }
+    .zero{ stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 5; }
+    .tickL{ font-family:var(--uiFont); font-weight:750; fill:#64748b; } .axT{ font-family:var(--uiFont); font-weight:850; fill:#475569; }
+    .balLine{ fill:none; stroke:#2563eb; stroke-width:3; stroke-linejoin:round; }
+    .expLine{ fill:none; stroke:#7c3aed; stroke-width:3; stroke-dasharray:9 7; }
+    .expLab{ font-family:var(--uiFont); font-weight:900; fill:#6d28d9; paint-order:stroke; stroke:#fff; stroke-width:5px; }
+    .balDot{ fill:#2563eb; }
+    .barObs{ stroke:#0f172a; stroke-width:1.5; }
+    .barExp{ fill:none; stroke:#7c3aed; stroke-width:3; stroke-dasharray:7 5; }
+    .barLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; }
+    .barNum{ font-family:var(--uiFont); font-weight:900; fill:#0f172a; text-anchor:middle; }
+    .barNum.exp{ fill:#6d28d9; }
+    .dotC{ stroke:rgba(15,23,42,.35); stroke-width:1; }
+    .gridLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; dominant-baseline:central; }
+    .gridLab .p{ fill:#64748b; }
+    .bigNote{ font-family:var(--uiFont); font-weight:900; text-anchor:middle; }
+    .stmt{ font-size:clamp(1.6rem,3vw,2.5rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); }
+    .stmt .sw{ font-family:var(--uiFont); font-weight:800; font-size:.55em; color:#64748b; margin:0 .25em; }
+    .stmt .cG, .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .stmt .cR, .sLine .m .cR, .hint .cR{ color:#b91c1c; } .stmt .cP, .sLine .m .cP{ color:#6d28d9; }
+    .stmt .q{ color:var(--line-soft); }
+    .gameTable{ width:100%; border-collapse:separate; border-spacing:0 5px; }
+    .gameTable th{ font-size:.7rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--line-soft); text-align:left; padding:0 4px; }
+    .gameTable td{ padding:0 3px; }
+    .gameTable .sw8{ width:14px; height:14px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.25); vertical-align:middle; }
+    .gameTable input{ width:100%; box-sizing:border-box; height:36px; border:1.5px solid var(--border); border-radius:10px; padding:0 8px; font-family:var(--mathFont); font-size:1.05rem; }
+    .gameTable input:focus{ outline:none; border-color:var(--blue); background:#eef2ff; }
+    .gameTable .del{ appearance:none; border:none; background:none; color:#94a3b8; font-size:1.1rem; cursor:pointer; padding:0 4px; }
+    .gameTable .del:hover{ color:#dc2626; }
+    .sumChip{ display:inline-block; font-size:.75rem; font-weight:900; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c; }
+    .sumChip.ok{ background:#dcfce7; color:#15803d; }
+    .costRow{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+    .costRow label{ font-size:.8rem; font-weight:850; color:var(--line); display:flex; align-items:center; gap:6px; }
+    .costRow input{ width:76px; height:36px; border:1.5px solid var(--border); border-radius:10px; padding:0 8px; font-family:var(--mathFont); font-size:1.05rem; }
+    .editBox{ margin-top:8px; border-top:1px solid var(--border); padding-top:6px; }
+    .editBox summary{ cursor:pointer; font-size:.8rem; font-weight:900; color:var(--line); display:flex; align-items:center; gap:8px; list-style:none; }
+    .editBox summary::before{ content:"\25B8"; font-size:.8em; transition:transform .2s; } .editBox[open] summary::before{ transform:rotate(90deg); }
+    .editBox summary::-webkit-details-marker{ display:none; }
+    .resTable{ width:100%; border-collapse:separate; border-spacing:0; font-size:.95rem; }
+    .resTable th{ font-size:.68rem; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#475569; background:#f1f5f9; padding:5px 6px; text-align:center; }
+    .resTable td{ padding:4px 6px; text-align:center; border-bottom:1px solid var(--border); font-family:var(--mathFont); }
+    .resTable td.e{ color:#6d28d9; font-weight:700; } .resTable td.o{ color:#1d4ed8; font-weight:700; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Probability Spinner Simulator</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="selRow"><span>Write chances as</span>
+              <select id="fmtSel" aria-label="Write chances as">
+                <option value="frac">Fractions</option>
+                <option value="pct" selected>Percentages</option>
+                <option value="dec">Decimals</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="spin10Toggle" checked><span class="track"></span><span>Play a few spins before the maths (money)</span></label>
+            <label class="sw"><input type="checkbox" id="soundToggle"><span class="track"></span><span>Sound on each spin</span></label>
+            <p class="settingsNote">The spins for each question are rolled once, so Back and Next replay the same results. &#9860; Roll new spins in the panel re-rolls them.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-4/statistics-probability/bin-toss/">Bin Toss<small>Experimental probability and pricing a game</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/coin-flip/">Coin Flip<small>Multistage probability</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/battle-royale/">Battle Royale<small>Multistage probability</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New spinner (Enter)">New spinner</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What to look at">
+            <button class="modeBtn" id="mode_chance" role="tab" type="button" title="Chance (1)"><span class="sym" aria-hidden="true">&frac14;</span><span class="txt">Chance<small>observed vs expected</small></span></button>
+            <button class="modeBtn" id="mode_money" role="tab" type="button" title="Money (2)"><span class="sym" aria-hidden="true">$</span><span class="txt">Money<small>is it worth playing?</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple" id="outTag">MA4-PRO-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="A spinner"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The game">
+          <div class="pHead"><span class="pTitle" id="gameTitle">The spinner</span></div>
+          <div class="pRow" id="presetRow"></div>
+          <div class="pRow" style="margin-top:6px"><button class="chipBtn" id="rerollBtn" type="button" title="Roll new spins (R)">&#9860; Roll new spins</button></div>
+          <p class="pNote" id="sumLine"></p>
+          <details class="editBox" id="editBox"><summary>Edit the spinner <span class="sumChip ok" id="sumChip">100%</span></summary>
+          <div class="costRow" id="costRow">
+            <label>Cost a spin $ <input id="costIn" inputmode="decimal" autocomplete="off"></label>
+            <label>Start with $ <input id="startIn" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <table class="gameTable" id="gameTable"><thead><tr><th></th><th id="labHead">Outcome</th><th>Chance %</th><th></th></tr></thead><tbody></tbody></table>
+          <div class="pRow" style="margin-top:6px">
+            <button class="chipBtn" id="addRow" type="button">+ Row</button>
+            <button class="chipBtn" id="applyBtn" type="button">Use this spinner</button>
+          </div>
+          <p class="pNote" id="gameNote"></p>
+          </details>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Chance</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>R</kbd> new spins &middot; <kbd>1</kbd>/<kbd>2</kbd> mode &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+  const money = v => { const neg = v < 0, a = Math.abs(v); const s = Number.isInteger(Math.round(a * 100) / 100) ? String(Math.round(a)) : a.toFixed(2); return (neg ? "−" : "") + "$" + s; };
+  const signed = v => (v > 0 ? "+" : "") + money(v);
+  const num = v => { const r = Math.round(v * 100) / 100; return (r < 0 ? "−" : "") + String(Math.abs(r)); };
+  /* Okabe–Ito colours, kept from the original tool: they stay distinct for colour-blind students */
+  const PAL = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#999999"];
+  const NAMES = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+  const STORE = "mmt.spinnerSim.v2";
+  const S = { q:null, step:0, p:1, anim:0,
+    set:{ mode:"chance", fmt:"pct", play:true, sound:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ------------------------------------------------------------ chances */
+  // every chance is kept as a whole percentage, so 100 imagined spins always give whole counts
+  function chanceText(pct){
+    if(S.set.fmt === "pct") return pct + "%";
+    if(S.set.fmt === "dec") return String(pct / 100);
+    const g = gcd(pct, 100); return `${pct / g}/${100 / g}`;
+  }
+  function trialsFor(pcts){ for(const n of [20, 40, 50, 100]) if(pcts.every(p => (p * n) % 100 === 0)) return n; return 100; }
+
+  /* ------------------------------------------------------------ games */
+  const PRESETS = {
+    chance:[
+      { name:"Quarters", rows:[["A", 50], ["B", 25], ["C", 25]] },
+      { name:"Fifths", rows:[["A", 40], ["B", 40], ["C", 20]] },
+      { name:"Tenths", rows:[["A", 50], ["B", 30], ["C", 10], ["D", 10]] }
+    ],
+    money:[
+      { name:"Balanced", cost:20, rows:[[10, 50], [20, 30], [40, 20]] },
+      { name:"Small wins", cost:5, rows:[[2, 60], [5, 30], [25, 10]] },
+      { name:"Long shot", cost:15, rows:[[0, 70], [10, 25], [200, 5]] }
+    ]
+  };
+  function randomChance(){
+    const d = pick([4, 5, 10, 20]), k = d === 4 ? 3 : pick([3, 4]);
+    for(let t = 0; t < 100; t++){
+      const cuts = []; for(let i = 0; i < k - 1; i++) cuts.push(rnd(1, d - 1));
+      cuts.sort((a, b) => a - b);
+      const parts = []; let prev = 0; [...cuts, d].forEach(c => { parts.push(c - prev); prev = c; });
+      if(parts.some(x => x <= 0) || new Set(parts).size < 2) continue;
+      parts.sort((a, b) => b - a);
+      return { mode:"chance", rows:parts.map((x, i) => [NAMES[i], x * 100 / d]) };
+    }
+    return { mode:"chance", rows:PRESETS.chance[0].rows };
+  }
+  function randomMoney(){
+    const shape = pick(["small", "balanced", "long"]);
+    let rows;
+    if(shape === "small"){ const a = rnd(50, 65), b = rnd(25, 100 - a - 5); rows = [[rnd(0, 2), a], [rnd(3, 6), b], [rnd(15, 30), 100 - a - b]]; }
+    else if(shape === "balanced"){ const a = pick([40, 50]), b = pick([30, 40].filter(x => x < 100 - a)); rows = [[pick([5, 10]), a], [pick([15, 20]), b], [pick([30, 40, 50]), 100 - a - b]]; }
+    else { const a = rnd(6, 8) * 10, c = pick([2, 5]); rows = [[0, a], [pick([5, 10]), 100 - a - c], [pick([100, 150, 200]), c]]; }
+    const ep = rows.reduce((s, [v, p]) => s + v * p / 100, 0);
+    const ev = pick([1, .5, 0, -1, -2, -2, -3]);
+    const cost = Math.max(1, Math.round((ep - ev) * 2) / 2);
+    return { mode:"money", cost, rows };
+  }
+  function build(q){
+    q.pcts = q.rows.map(r => r[1]);
+    q.start = q.start || (q.mode === "money" ? Math.max(100, Math.ceil(q.cost * 20 / 50) * 50) : 0);
+    q.n = trialsFor(q.pcts);
+    q.ep = q.mode === "money" ? q.rows.reduce((s, [v, p]) => s + v * p / 100, 0) : 0;
+    q.ev = q.mode === "money" ? q.ep - q.cost : 0;
+    // sector edges, as fractions of a turn, starting at the pointer and going clockwise
+    let a = 0; q.sec = q.pcts.map(p => { const s = { a0:a, a1:a + p / 100 }; a += p / 100; return s; });
+    roll(q);
+    return q;
+  }
+  // the spins are rolled once per question, so the steps can replay them and Back undoes them exactly
+  function roll(q){
+    const one = () => { const r = Math.random() * 100; let c = 0; for(let i = 0; i < q.pcts.length; i++){ c += q.pcts[i]; if(r < c) return i; } return q.pcts.length - 1; };
+    const land = i => { const s = q.sec[i], m = (s.a1 - s.a0) * .14; return s.a0 + m + Math.random() * (s.a1 - s.a0 - 2 * m); };
+    const seq = n => Array.from({ length:n }, () => { const i = one(); return { i, at:land(i) }; });
+    q.few = seq(10); q.many = seq(q.mode === "money" ? 500 : q.n); q.more = seq(500);
+  }
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const q = S.q, out = [];
+    if(q.mode === "chance"){
+      const n = q.n;
+      const most = q.rows.reduce((b, r, i) => r[1] > q.rows[b][1] ? i : b, 0);
+      out.push({ ph:"q", t:"Which outcome is most likely?", m:"", tip:"Look at the sizes of the sectors. Which comes up most? Could the others still win?" });
+      out.push({ ph:"chance", t:"The chance of each outcome", btn:"Chances", m:q.rows.map((r, i) => `P(${r[0]}) = ${chanceText(r[1])}`).join(" &nbsp; "), tip:"The chance is the fraction of the turn each sector covers. Together they make one whole turn." });
+      out.push({ ph:"predict", t:`Expect in ${n} spins`, btn:"Predict", m:q.rows.map(r => `${chanceText(r[1])} of ${n} = <span class="cP">${r[1] * n / 100}</span>`).join(" &nbsp; "),
+        tip:`Expected number = chance &times; number of spins. That is what should happen on average, not a promise.` });
+      out.push({ ph:"spin", t:`Spin it ${n} times`, btn:"Spin", m:"", tip:"Watch the tally. Does each outcome land exactly on what we expected?" });
+      out.push({ ph:"compare", t:"Compare observed with expected", btn:"Compare", m:"", tip:"Close, but rarely exact. A small number of spins can easily be a few off." });
+      out.push({ ph:"more", t:"Spin 500 more", btn:"500 more", m:"", tip:"With more spins the share of each outcome settles close to its chance." });
+    } else {
+      const evs = q.ev;
+      out.push({ ph:"q", t:"Would you play this game?", m:`Cost ${money(q.cost)} a spin`, tip:"Some prizes are more than the cost and some are less. Would you play? Why?" });
+      if(S.set.play) out.push({ ph:"few", t:"Play 10 spins", btn:"Play 10", m:"", tip:"Up or down after 10 spins? Was that skill, or luck?" });
+      out.push({ ph:"chance", t:"The chance of each prize", btn:"Chances", m:q.rows.map(r => `P(${money(r[0])}) = ${chanceText(r[1])}`).join(" &nbsp; "), tip:"Big prizes usually have small sectors." });
+      out.push({ ph:"hundred", t:"Imagine 100 spins", btn:"100 spins", m:q.rows.map(r => `${r[1]} &times; ${money(r[0])}`).join(" + ") + ` = ${money(q.ep * 100)}`,
+        tip:"In 100 spins each prize should come up its percentage of times. Add up all the prizes." });
+      out.push({ ph:"avg", t:"Average prize per spin", btn:"Average", m:`${money(q.ep * 100)} &divide; 100 = <span class="cG">${money(q.ep)}</span>`,
+        tip:"Spread the total prize money evenly over the 100 spins." });
+      out.push({ ph:"ev", t:"Take away the cost", btn:"Each spin", m:`${money(q.ep)} &minus; ${money(q.cost)} = <span class="${evs < 0 ? "cR" : "cG"}">${signed(evs)}</span> a spin`,
+        tip:evs < 0 ? `On average each spin loses ${money(-evs)}. That is the game's edge: ${num(-evs / q.cost * 100)}% of every dollar paid.` : evs === 0 ? "On average you get back exactly what you pay: a fair game." : `On average each spin gains ${money(evs)}. A game like this would not stay open long!` });
+      out.push({ ph:"long", t:"Play 500 spins", btn:"500 spins", m:`expected after 500: ${money(q.start)} ${evs < 0 ? "&minus;" : "+"} 500 &times; ${money(Math.abs(evs))} = <span class="cP">${money(q.start + 500 * evs)}</span>`,
+        tip:"The balance wobbles, but over many spins it follows the dashed line: the expected change, again and again." });
+    }
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => idx(n) >= 0 && S.step >= idx(n);
+
+  /* which spins are showing right now */
+  function shown(){
+    const q = S.q, P = ph(), p = S.p, out = [];
+    if(q.mode === "money"){
+      if(reached("few")){ const k = P === "few" ? Math.floor(p * 10 + 1e-9) : 10; out.push(...q.few.slice(0, k)); }
+      if(reached("long")){ const k = P === "long" ? Math.floor(easeIO(p) * 500) : 500; out.push(...q.many.slice(0, k)); }
+    } else {
+      if(reached("spin")){ const k = P === "spin" ? Math.floor(p * q.n + 1e-9) : q.n; out.push(...q.many.slice(0, k)); }
+      if(reached("more")){ const k = P === "more" ? Math.floor(easeIO(p) * 500) : 500; out.push(...q.more.slice(0, k)); }
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), W = Math.max(280, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
+    const stacked = W < 640;
+    const R = stacked ? Math.min(W * .3, H * .2) : Math.min(H * .4, W * .2);
+    // the spinner stands alone in the middle until there is something to show beside it, then slides across
+    const q = S.q, firstShow = q.mode === "chance" ? "predict" : (S.set.play ? "few" : "hundred");
+    const side = !reached(firstShow) ? 0 : ph() === firstShow ? easeIO(clamp(S.p * 2.5, 0, 1)) : 1;
+    const cxL = stacked ? W / 2 : R + W * .05;
+    const cx = stacked ? W / 2 : W / 2 + (cxL - W / 2) * side, cy = stacked ? (side ? R + 34 : H / 2) + 0 : H / 2 + 14;
+    const panel = stacked ? { x:W * .1, y:cy + R + 40, w:W * .84, h:H - (cy + R + 40) - 34 } : { x:cx + R + W * .08, y:H * .1, w:W - (cx + R + W * .08) - W * .03, h:H * .76 };
+    return { W, H, R, cx, cy, panel, fs:clamp(R * .15, 13, 26) };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  const polar = (cx, cy, r, turn) => [cx + r * Math.sin(turn * 2 * Math.PI), cy - r * Math.cos(turn * 2 * Math.PI)];
+  function arcPath(cx, cy, r, a0, a1){
+    const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1), large = a1 - a0 > .5 ? 1 : 0;
+    if(a1 - a0 >= .9999) return `M${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx - .01} ${cy - r} Z`;
+    return `M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
+  }
+
+  /* the wheel's turn (in turns, clockwise) so that a point `at` on it sits under the pointer at the top */
+  function wheelTurn(){
+    const q = S.q, P = ph(), p = S.p, live = (P === "few" || P === "spin" || P === "long" || P === "more") && p < .999;
+    const seqs = [];
+    if(q.mode === "money"){ if(reached("few")) seqs.push(...q.few.slice(0, P === "few" ? 10 : 10)); if(reached("long")) seqs.push(...q.many); }
+    else { if(reached("spin")) seqs.push(...q.many); if(reached("more")) seqs.push(...q.more); }
+    const landed = shown();
+    const to = s => -s.at;
+    if(!live){ return landed.length ? { turn:to(landed[landed.length - 1]), lit:landed[landed.length - 1].i } : { turn:0, lit:-1 }; }
+    // a few slow spins are each animated; long runs blur round and stop on the last result
+    if(P === "few" || (P === "spin" && q.n <= 40)){
+      const N = P === "few" ? 10 : q.n, f = p * N, j = Math.floor(f), t = f - j;
+      const before = j > 0 && landed.length ? landed[landed.length - 1] : null;
+      const list = P === "few" ? q.few : q.many, cur = list[Math.min(j, N - 1)];
+      const from = before ? to(before) : 0, target = to(cur);
+      const fwd = ((target - from) % 1 + 1) % 1 + 1;   // always at least one full turn, always clockwise
+      const e = easeOut(Math.min(1, t * 1.15));
+      return { turn:from + fwd * e, lit:t > .87 ? cur.i : -1 };
+    }
+    return { turn:p * 26, lit:-1, blur:true };
+  }
+  function render(){
+    const svg = $("board"), q = S.q;
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); svg.textContent = "";
+    const P = ph(), p = S.p;
+    const wt = wheelTurn();
+    // spinner
+    const gw = el("g", { transform:`rotate(${wt.turn * 360} ${G.cx} ${G.cy})` }, svg);
+    q.sec.forEach((s, i) => el("path", { d:arcPath(G.cx, G.cy, G.R, s.a0, s.a1), class:"sector", fill:PAL[i % PAL.length] }, gw));
+    const showChance = reached("chance");
+    q.sec.forEach((s, i) => {
+      if(s.a1 - s.a0 < .035) return;
+      const mid = (s.a0 + s.a1) / 2, [x, y] = polar(G.cx, G.cy, G.R * .62, mid);
+      const lab = q.mode === "money" ? money(q.rows[i][0]) : q.rows[i][0];
+      const g = el("g", { transform:`rotate(${-wt.turn * 360} ${x} ${y})` }, gw);
+      txt(g, x, y - (showChance ? G.fs * .45 : 0), lab, "secLab", G.fs * (q.mode === "money" ? 1 : 1.25));
+      if(showChance){ const t = txt(g, x, y + G.fs * .7, chanceText(q.rows[i][1]), "secLab pct", G.fs * .8); if(P === "chance") t.setAttribute("opacity", clamp(p * 2, 0, 1)); }
+    });
+    if(wt.lit >= 0){ const s = q.sec[wt.lit]; el("path", { d:arcPath(G.cx, G.cy, G.R + 1, s.a0, s.a1), fill:"none", class:"landGlow" }, gw); }
+    el("circle", { cx:G.cx, cy:G.cy, r:G.R, class:"rim" }, svg);
+    el("circle", { cx:G.cx, cy:G.cy, r:Math.max(10, G.R * .08), class:"hub" }, svg);
+    el("path", { d:`M${G.cx} ${G.cy - G.R + 14} L${G.cx - 15} ${G.cy - G.R - 22} L${G.cx + 15} ${G.cy - G.R - 22} Z`, class:"pointer" }, svg);
+    // right-hand display
+    if(q.mode === "chance") drawBars(svg, P, p); else drawMoney(svg, P, p);
+    paintStmt(); paintPanel();
+  }
+
+  function drawBars(svg, P, p){
+    const q = S.q, A = G.panel; if(!reached("predict")) return note(svg, A, P === "chance" ? "" : "");
+    const sh = shown(), k = q.rows.length;
+    const first = sh.filter((s, j) => j < (reached("spin") ? Math.min(sh.length, q.n) : 0));
+    const extra = reached("more") ? sh.slice(q.n) : [];
+    const pctMode = reached("more");
+    const obsCount = i => first.filter(s => s.i === i).length;
+    const total = first.length + extra.length;
+    const obsAll = i => obsCount(i) + extra.filter(s => s.i === i).length;
+    const expC = i => q.rows[i][1] * q.n / 100;
+    // the scale: counts out of n, then percentages once the 500 extra spins start
+    const morph = P === "more" ? clamp(p * 4, 0, 1) : pctMode ? 1 : 0;
+    const maxC = Math.max(...q.rows.map((r, i) => Math.max(expC(i), obsCount(i))), 1) * 1.15;
+    const maxP = Math.max(...q.pcts, 1) * 1.3;
+    const yv = (vC, vP) => { const fc = vC / maxC, fp = vP / maxP; return fc + (fp - fc) * morph; };
+    const x0 = A.x + 40, w = A.w - 50, y0 = A.y + A.h - 30, h = A.h - 50;
+    el("line", { x1:x0, y1:y0, x2:x0 + w, y2:y0, class:"axis" }, svg);
+    txt(svg, x0 - 8, A.y + 8, morph > .5 ? "% of spins" : "number of spins", "axT", G.fs * .62, { "text-anchor":"start" });
+    const bw = w / k;
+    q.rows.forEach((r, i) => {
+      const cx = x0 + bw * (i + .5), barW = Math.min(bw * .52, 90);
+      const pctObs = total ? obsAll(i) / total * 100 : 0;
+      const showObs = reached("spin");
+      if(showObs){
+        const hh = h * yv(obsCount(i), pctObs);
+        el("rect", { x:cx - barW / 2, y:y0 - hh, width:barW, height:hh, fill:PAL[i % PAL.length], class:"barObs" }, svg);
+        const lab = morph > .5 ? (Math.round(pctObs * 10) / 10) + "%" : String(obsCount(i));
+        const inside = hh > G.fs * 1.8;
+        txt(svg, cx, inside ? y0 - hh + G.fs * .95 : y0 - hh - 8, lab, "barNum", G.fs * .8);
+      }
+      const he = h * yv(expC(i), r[1]);
+      const ex = el("line", { x1:cx - barW / 2 - 8, y1:y0 - he, x2:cx + barW / 2 + 8, y2:y0 - he, class:"barExp" }, svg);
+      if(P === "predict") ex.setAttribute("opacity", clamp(p * 2, 0, 1));
+      const elab = morph > .5 ? r[1] + "%" : String(expC(i));
+      txt(svg, cx + barW / 2 + 12, y0 - he - 6, elab, "barNum exp", G.fs * .72, { "text-anchor":"start" });
+      txt(svg, cx, y0 + G.fs * 1.1, r[0], "barLab", G.fs);
+    });
+    txt(svg, x0 + w, A.y + 8, "- - expected", "expLab", G.fs * .6, { "text-anchor":"end" });
+    if(reached("spin")) txt(svg, x0 + w / 2, A.y + 8, `${total} spin${total === 1 ? "" : "s"}`, "axT", G.fs * .7, { "text-anchor":"middle" });
+  }
+  function note(){}
+
+  function drawMoney(svg, P, p){
+    const q = S.q, A = G.panel;
+    if(reached("hundred") && !reached("long")) return drawHundred(svg, P, p);
+    if(!reached("few") && !reached("long")) return;
+    const sh = shown(), bal = [q.start];
+    sh.forEach(s => bal.push(bal[bal.length - 1] - q.cost + q.rows[s.i][0]));
+    const xmax = reached("long") ? (P === "long" ? 10 + 500 * clamp(p * 1.6, 0, 1) : 510) : 10;
+    const N = sh.length;
+    const exp = n => q.start + n * q.ev;
+    const showExp = reached("long");
+    const vals = bal.concat(showExp ? [exp(xmax)] : []);
+    let lo = Math.min(...vals, 0), hi = Math.max(...vals, q.start * 1.1);
+    const pad = (hi - lo) * .08; lo -= pad; hi += pad;
+    const x0 = A.x + 54, w = A.w - 66, y0 = A.y + A.h - 26, h = A.h - 44;
+    const X = n => x0 + w * n / xmax, Y = v => y0 - h * (v - lo) / (hi - lo);
+    // axes and gridlines
+    const step = niceStep((hi - lo) / 5);
+    for(let v = Math.ceil(lo / step) * step; v <= hi; v += step){ el("line", { x1:x0, y1:Y(v), x2:x0 + w, y2:Y(v), class:"grid" }, svg); txt(svg, x0 - 6, Y(v) + 4, money(v), "tickL", G.fs * .56, { "text-anchor":"end" }); }
+    if(lo < 0 && hi > 0) el("line", { x1:x0, y1:Y(0), x2:x0 + w, y2:Y(0), class:"zero" }, svg);
+    el("line", { x1:x0, y1:y0, x2:x0 + w, y2:y0, class:"axis" }, svg);
+    el("line", { x1:x0, y1:A.y + 16, x2:x0, y2:y0, class:"axis" }, svg);
+    const xs = niceStep(xmax / 5);
+    for(let n = 0; n <= xmax + .1; n += xs) txt(svg, X(n), y0 + G.fs * .9, String(Math.round(n)), "tickL", G.fs * .56, { "text-anchor":"middle" });
+    txt(svg, x0 + w, y0 + G.fs * 1.9, "spins", "axT", G.fs * .6, { "text-anchor":"end" });
+    txt(svg, x0 - 6, A.y + 6, "balance", "axT", G.fs * .6, { "text-anchor":"start" });
+    if(showExp){
+      const xe = P === "long" ? Math.max(10, xmax) : 510;
+      el("line", { x1:X(0), y1:Y(exp(0)), x2:X(xe), y2:Y(exp(xe)), class:"expLine" }, svg);
+      const xm = xe * .55; txt(svg, X(xm), Y(exp(xm)) + (q.ev < 0 ? 24 : -12), "expected", "expLab", G.fs * .62, { "text-anchor":"middle" });
+    }
+    const pts = bal.map((v, n) => `${X(n).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    el("polyline", { points:pts, class:"balLine" }, svg);
+    if(N <= 12) bal.forEach((v, n) => el("circle", { cx:X(n), cy:Y(v), r:4, class:"balDot" }, svg));
+    // where the money ran out, if it did
+    const broke = bal.findIndex(v => v < q.cost);
+    if(broke > 0){ el("circle", { cx:X(broke), cy:Y(bal[broke]), r:6, fill:"#dc2626" }, svg); txt(svg, X(broke), Y(bal[broke]) - 12, `can't pay at spin ${broke}`, "expLab", G.fs * .58, { "text-anchor":"middle", fill:"#b91c1c" }); }
+    const last = bal[bal.length - 1];
+    const lab = txt(svg, X(N) + 8, Y(last) - 8, money(last), "barNum", G.fs * .78, { "text-anchor":X(N) > x0 + w * .8 ? "end" : "start" });
+    lab.setAttribute("fill", last >= q.start ? "#15803d" : "#b91c1c");
+  }
+  function niceStep(raw){ const m = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9)))), f = raw / m; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * m; }
+
+  // 100 imagined spins: each dot leaves its sector and takes its place in the grid, sorted by prize
+  function drawHundred(svg, P, p){
+    const q = S.q, A = G.panel;
+    const cols = 10, rows = 10, labW = Math.min(A.w * .38, 220);
+    const cell = Math.min((A.w - labW) / cols, A.h / rows), gx = A.x, gy = A.y + (A.h - cell * rows) / 2;
+    const t = P === "hundred" ? easeIO(clamp(p * 1.25, 0, 1)) : 1;
+    let k = 0; const wtn = wheelTurn().turn, labs = [];
+    q.rows.forEach((r, i) => {
+      const s = q.sec[i];
+      for(let j = 0; j < r[1]; j++, k++){
+        const cx = gx + cell * (k % cols + .5), cy = gy + cell * (Math.floor(k / cols) + .5);
+        // a point inside the sector to start from, spread evenly
+        const frac = (j + .5) / r[1], turn = s.a0 + (s.a1 - s.a0) * frac, rr = G.R * (.3 + .55 * ((j * 7) % 10) / 10);
+        const [sx, sy] = polar(G.cx, G.cy, rr, turn + wtn);
+        const x = sx + (cx - sx) * t, y = sy + (cy - sy) * t;
+        el("circle", { cx:x, cy:y, r:cell * .36, fill:PAL[i % PAL.length], class:"dotC", opacity:.25 + .75 * t }, svg);
+      }
+      // the count for each prize, beside its block of rows
+      const firstRow = Math.floor((k - r[1]) / cols), lastRow = Math.floor((k - 1) / cols);
+      const ly = gy + cell * ((firstRow + lastRow) / 2 + .5);
+      labs.push({ y:ly, s:`${r[1]} × ${money(r[0])}` });
+    });
+    // keep the counts apart when two prizes share a row of dots
+    for(let i = 1; i < labs.length; i++) if(labs[i].y - labs[i - 1].y < G.fs * 1.15) labs[i].y = labs[i - 1].y + G.fs * 1.15;
+    if(t > .8) labs.forEach(L => { const g = el("text", { x:gx + cell * cols + 14, y:L.y, class:"gridLab", opacity:(t - .8) * 5 }, svg); g.setAttribute("font-size", G.fs * .9); g.textContent = L.s; });
+    if(reached("avg")){
+      txt(svg, gx + cell * cols / 2, gy - 12, `${money(q.ep * 100)} in 100 spins`, "bigNote", G.fs * .9).setAttribute("fill", "#15803d");
+    }
+  }
+  function paintStmt(){
+    const q = S.q, P = ph(), last = S.step === ST.length - 1 && S.p >= .999;
+    let h;
+    if(q.mode === "chance"){
+      h = `<span class="sw">A spinner with ${q.rows.length} outcomes</span><span>` + q.rows.map(r => r[0]).join(", ") + `</span>`;
+      if(reached("predict")) h = `<span class="sw">In ${q.n} spins expect</span><span>` + q.rows.map(r => `${r[0]}: <span class="cP">${r[1] * q.n / 100}</span>`).join(", ") + `</span>`;
+      if(reached("more") && S.p > .5 || reached("more") && P !== "more") h = `<span class="sw">After ${q.n + 500} spins</span><span>` + q.rows.map((r, i) => { const sh = shown(); const c = sh.filter(s => s.i === i).length; return `${r[0]}: ${Math.round(c / sh.length * 1000) / 10}%`; }).join(", ") + `</span>`;
+    } else {
+      h = `<span class="sw">Cost</span>${money(q.cost)}<span class="sw">a spin</span>`;
+      if(reached("avg")) h = `<span class="sw">Average prize</span><span class="cG">${money(q.ep)}</span><span class="sw">cost</span>${money(q.cost)}`;
+      if(reached("ev")) h = `<span class="sw">Each spin, on average</span><span class="${q.ev < 0 ? "cR" : "cG"}">${signed(q.ev)}</span>`;
+    }
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    const q = S.q;
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    ["chance", "money"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === q.mode)));
+    $("storyTitle").textContent = q.mode === "chance" ? "Observed and expected" : "Is it worth playing?";
+    $("outTag").textContent = q.mode === "chance" ? "MA4-PRO-C-01" : "MA5-FIN-C-01";
+    // one line on what has happened so far
+    const sh = shown(), n = sh.length;
+    let h = "";
+    if(n && q.mode === "money"){ const tot = sh.reduce((s, x) => s + q.rows[x.i][0], 0); h = `${n} spins: paid ${money(n * q.cost)}, won ${money(tot)}. Average prize ${money(tot / n)} a spin.`; }
+    else if(n) h = `${n} spins: ` + q.rows.map((r, i) => `${r[0]} ${sh.filter(s => s.i === i).length}`).join(", ") + ".";
+    else h = q.mode === "money" ? "Choose a game, or edit your own below." : "Choose a spinner, or edit your own below.";
+    const w = $("sumLine"); if(w.dataset.sig !== h){ w.innerHTML = h; w.dataset.sig = h; }
+  }
+
+  /* ------------------------------------------------------------ the game editor */
+  function fillEditor(){
+    const q = S.q, tb = $("gameTable").querySelector("tbody");
+    $("costRow").hidden = q.mode !== "money";
+    $("labHead").textContent = q.mode === "money" ? "Prize $" : "Outcome";
+    $("gameTitle").textContent = q.mode === "money" ? "The game" : "The spinner";
+    $("costIn").value = q.cost != null ? q.cost : ""; $("startIn").value = q.start || "";
+    tb.innerHTML = "";
+    q.rows.forEach(r => addRow(r[0], r[1]));
+    $("presetRow").innerHTML = PRESETS[q.mode].map((pr, i) => `<button class="chipBtn" data-pre="${i}" type="button">${pr.name}</button>`).join("");
+    $("presetRow").querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => { const pr = PRESETS[q.mode][+b.dataset.pre]; use(build({ mode:q.mode, cost:pr.cost, rows:pr.rows.map(r => r.slice()) })); }));
+    checkSum();
+  }
+  function addRow(a, b){
+    const tb = $("gameTable").querySelector("tbody"), i = tb.children.length;
+    if(i >= 8) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><span class="sw8" style="background:${PAL[i % PAL.length]}"></span></td><td><input class="lab" value="${a == null ? (S.q.mode === "money" ? "" : NAMES[i]) : a}" aria-label="Outcome"></td><td><input class="pct" inputmode="numeric" value="${b == null ? "" : b}" aria-label="Chance %"></td><td><button class="del" type="button" aria-label="Remove row">&times;</button></td>`;
+    tr.querySelector(".del").addEventListener("click", () => { tr.remove(); recolour(); checkSum(); });
+    tr.querySelectorAll("input").forEach(e => { e.addEventListener("input", checkSum); e.addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter") apply(); }); });
+    tb.appendChild(tr);
+  }
+  function recolour(){ [...$("gameTable").querySelectorAll("tbody tr")].forEach((tr, i) => { tr.querySelector(".sw8").style.background = PAL[i % PAL.length]; }); }
+  function readEditor(){ return [...$("gameTable").querySelectorAll("tbody tr")].map(tr => [tr.querySelector(".lab").value.trim(), parseFloat(tr.querySelector(".pct").value)]); }
+  function checkSum(){
+    const rows = readEditor(), s = rows.reduce((a, r) => a + (isFinite(r[1]) ? r[1] : 0), 0);
+    const ok = Math.abs(s - 100) < 1e-9; const c = $("sumChip");
+    c.textContent = ok ? "100% ✓" : `${num(s)}% (needs 100%)`; c.classList.toggle("ok", ok);
+    return ok;
+  }
+  function apply(){
+    const note = $("gameNote"), mode = S.q.mode;
+    const rows = readEditor();
+    if(rows.length < 2){ note.textContent = "A spinner needs at least two outcomes."; return; }
+    if(rows.some(r => !(r[1] > 0) || !Number.isInteger(r[1]))){ note.textContent = "Give each chance as a whole percentage, more than 0."; return; }
+    if(!checkSum()){ note.textContent = "The chances must add to 100%: one whole turn."; return; }
+    let q;
+    if(mode === "money"){
+      if(rows.some(r => !isFinite(parseFloat(r[0])) || parseFloat(r[0]) < 0)){ note.textContent = "Each prize needs to be an amount of money, like 5 or 0."; return; }
+      const cost = parseFloat($("costIn").value), start = parseFloat($("startIn").value);
+      if(!(cost > 0)){ note.textContent = "Give the cost of one spin."; return; }
+      q = { mode, cost, start:start > 0 ? start : 0, rows:rows.map(r => [parseFloat(r[0]), r[1]]) };
+    } else q = { mode, rows:rows.map((r, i) => [r[0] || NAMES[i], r[1]]) };
+    note.textContent = "Using your spinner.";
+    use(build(q));
+  }
+  $("addRow").addEventListener("click", () => { addRow(); checkSum(); });
+  $("applyBtn").addEventListener("click", apply);
+  $("rerollBtn").addEventListener("click", reroll);
+  ["costIn", "startIn"].forEach(id => $(id).addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter") apply(); }));
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    let lastN = -1;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); tick2(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    const tick2 = () => { if(!S.set.sound) return; const n = shown().length; if(n !== lastN && lastN >= 0 && n - lastN < 3) blip(); lastN = n; };
+    A.raf = requestAnimationFrame(tick);
+  }
+  let AC = null;
+  function blip(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 660; g.gain.value = .05; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .05); } catch(e){} }
+  const durFor = P => ({ few:9000, spin:S.q.n <= 40 ? S.q.n * 450 : 4000, long:4500, more:4000, hundred:2200, chance:700, predict:700 }[P] || 0);
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(600, d * .3), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  function use(q){ stopAnim(); S.q = q; ST = steps(); S.step = 0; S.p = 1; fillEditor(); render(); }
+  function newQ(){ use(build(S.set.mode === "money" ? randomMoney() : randomChance())); }
+  function reroll(){ stopAnim(); roll(S.q); const k = S.step; if(["few", "spin", "long", "more"].includes(ph())){ S.step = k - 1; go(k); } else render(); }
+  function setMode(m){ S.set.mode = m; save(); newQ(); }
+
+  $("genBtn") && $("genBtn").addEventListener("click", newQ);
+  ["chance", "money"].forEach(k => $("mode_" + k).addEventListener("click", () => setMode(k)));
+  $("fmtSel").value = S.set.fmt; $("spin10Toggle").checked = S.set.play; $("soundToggle").checked = S.set.sound;
+  $("fmtSel").addEventListener("change", e => { S.set.fmt = e.target.value; save(); ST = steps(); render(); });
+  $("spin10Toggle").addEventListener("change", e => { S.set.play = e.target.checked; save(); ST = steps(); S.step = Math.min(S.step, ST.length - 1); render(); });
+  $("soundToggle").addEventListener("change", e => { S.set.sound = e.target.checked; save(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("chance"), "2":() => setMode("money") },
+    key:e => { if(e.key === "r" || e.key === "R"){ reroll(); return true; } return false; }
+  });
+  window.__FES__ = { S, get ST(){ return ST; }, use, build, go, next, back, again, showAll, render, setMode, randomMoney, randomChance, shown, reroll };
+  if(S.set.mode === "money") use(build({ mode:"money", cost:5, rows:[[2, 60], [5, 30], [25, 10]] }));
+  else use(build({ mode:"chance", rows:[["A", 50], ["B", 25], ["C", 25]] }));
+})();
+</script>
+</body>
+</html>

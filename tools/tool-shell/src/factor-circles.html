@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Factor Circles — Teacher Explore | Mills Maths Tools</title>
+  <meta name="description" content="Factor circles: dots grouped in circles inside circles, one level for each prime factor. Count the groups from the outside in, write the product, then reorder the groups and watch the same dots regroup." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Factor Circles ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .fc circle.g{ stroke:#fff; stroke-width:1.6; }
+    .fc circle.g.focus{ stroke:var(--ink); stroke-width:3.6; }
+    .fc circle.dot{ fill:#fff; }
+    .fc circle.dot.focus{ stroke:var(--ink); stroke-width:2.4; }
+    .fc circle.ring{ fill:none; stroke:var(--ink); stroke-width:4; }
+    .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.8vw,4rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); }
+    .stmt .f, .sLine .m .f, .hint .f{ font-weight:800; }
+    .numRow{ display:flex; align-items:center; gap:8px; }
+    .numRow .numIn{ width:5em; height:46px; font-size:1.5rem; }
+    .numRow .chipBtn{ height:46px; min-width:46px; font-size:1.2rem; }
+    .pNote a{ color:var(--blue-dark); }
+    .legend{ display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:10px; font-size:.78rem; font-weight:850; color:var(--muted); }
+    .legend span{ display:inline-flex; align-items:center; gap:5px; }
+    .legend i{ width:14px; height:14px; border-radius:50%; display:inline-block; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Factor Circles</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Numbers</div>
+            <label class="selRow"><span>Random numbers</span>
+              <select id="rangeSel" aria-label="Range of random numbers">
+                <option value="32" selected>2 to 32</option>
+                <option value="60">2 to 60</option>
+                <option value="100">2 to 100</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Order of the groups</span>
+              <select id="orderSel" aria-label="Order of the groups">
+                <option value="up" selected>Smallest prime outside</option>
+                <option value="down">Largest prime outside</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="hideToggle" checked><span class="track"></span><span>Hide the number until the end</span></label>
+            <label class="sw"><input type="checkbox" id="otherToggle" checked><span class="track"></span><span>Finish with another picture</span></label>
+            <label class="sw"><input type="checkbox" id="legendToggle"><span class="track"></span><span>Colour key in the panel</span></label>
+            <p class="settingsNote">Each colour is a prime: a circle's colour says how many things are inside it. Drawn in the spirit of Brent Yorgey's factor diagrams and Polypad's factor circles.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>A lesson built around the circles</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/number/factor-circles.html">Student Quiz<small>Saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/factor-circles.html">Worksheet Creator<small>Printable factor circles</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="Random number (Enter)">Random number</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="pTitle" style="padding:8px 4px">How many dots? How can you tell?</div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-IND-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Factor circles"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The number">
+          <div class="pHead"><span class="pTitle">The number</span></div>
+          <div class="numRow">
+            <button class="chipBtn" id="prevN" type="button" title="One less (−)" aria-label="One less">&minus;</button>
+            <input class="numIn" id="numIn" inputmode="numeric" autocomplete="off" aria-label="Number from 2 to 100">
+            <button class="chipBtn" id="nextN" type="button" title="One more (+)" aria-label="One more">+</button>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+            <button class="chipBtn" id="reBtn" type="button" title="The same dots in another order (R)">&#8634; Reorder</button>
+            <button class="chipBtn" id="genBtn" type="button">&#9860; Random</button>
+          </div>
+          <p class="pNote" id="numNote">Any number from 2 to 100. The class can count up through them with + and &minus;.</p>
+          <div class="legend" id="legend" hidden></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">From the outside in</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> random &middot; <kbd>R</kbd> reorder &middot; <kbd>+</kbd>/<kbd>&minus;</kbd> number &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  /* THE PICTURE: one level of circles for each prime factor. The outer circle holds f1 circles, each of those
+     holds f2, and so on; the innermost circles hold the dots. A circle's colour is the prime it is split into,
+     so the colours ARE the prime factorisation. Reordering the primes regroups the same dots. */
+  const COL = { 2:"#f08c2e", 3:"#43a047", 5:"#3b82f6", 7:"#7c3aed", 11:"#0d9488", 13:"#dc2626", 17:"#db2777", 19:"#4f46e5",
+    23:"#ca8a04", 29:"#92400e", 31:"#475569", 37:"#0891b2", 41:"#be123c", 43:"#65a30d", 47:"#9333ea", 53:"#c2410c", 59:"#0f766e",
+    61:"#a21caf", 67:"#1d4ed8", 71:"#b45309", 73:"#15803d", 79:"#7e22ce", 83:"#e11d48", 89:"#0369a1", 97:"#4d7c0f" };
+  const colOf = p => COL[p] || "#64748b";
+  const STORE = "mmt.factorCircles.v2";
+  const S = { n:12, order:[2, 2, 3], orders:[], oi:0, step:0, p:1, anim:0, from:null,
+    set:{ range:32, ord:"up", hide:true, other:true, legend:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ------------------------------------------------------------ numbers */
+  function primeFactors(n){ const f = []; let m = n; for(let d = 2; d * d <= m; d++) while(m % d === 0){ f.push(d); m /= d; } if(m > 1) f.push(m); return f; }
+  function orderings(f){
+    const out = [], seen = new Set();
+    const rec = (left, acc) => {
+      if(!left.length){ const k = acc.join(","); if(!seen.has(k)){ seen.add(k); out.push(acc.slice()); } return; }
+      left.forEach((x, i) => { if(i > 0 && left[i - 1] === x) return; rec(left.slice(0, i).concat(left.slice(i + 1)), acc.concat(x)); });
+    };
+    rec(f.slice().sort((a, b) => a - b), []);
+    return out;
+  }
+  const prod = f => f.reduce((a, b) => a * b, 1);
+
+  /* ------------------------------------------------------------ layout */
+  // child centres inside a circle of radius R holding p things; returns { r, pts }
+  function pack(p, R, depth){
+    if(p === 1) return { r:R * .7, pts:[[0, 0]] };
+    if(p === 2){ const r = R * .5; return { r, pts:depth % 2 === 0 ? [[-R + r, 0], [R - r, 0]] : [[0, -R + r], [0, R - r]] }; }
+    if(p === 7){ const r = R / 3, pts = [[0, 0]]; for(let k = 0; k < 6; k++){ const a = -Math.PI / 2 + k * Math.PI / 3; pts.push([2 * r * Math.cos(a), 2 * r * Math.sin(a)]); } return { r, pts }; }
+    if(p <= 13){ const s = Math.sin(Math.PI / p), r = R * s / (1 + s), d = R - r, pts = []; for(let k = 0; k < p; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / p; pts.push([d * Math.cos(a), d * Math.sin(a)]); } return { r, pts }; }
+    // bigger primes: a sunflower spiral packs any count evenly into the circle
+    const golden = Math.PI * (3 - Math.sqrt(5)), c = R / Math.sqrt(p + 1.2), pts = [];
+    for(let k = 0; k < p; k++){ const rr = c * Math.sqrt(k + .5), a = k * golden; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); }
+    return { r:c * .5, pts };
+  }
+  // circles (with depth) and dots (in mixed-radix order) for an ordering
+  function layout(order, cx, cy, R){
+    const circles = [], dots = [];
+    const rec = (depth, x, y, r) => {
+      if(depth === order.length){ return; }
+      const p = order[depth];
+      circles.push({ x, y, r, fill:colOf(p), depth });
+      const pk = pack(p, r, depth), cr = pk.r * (p === 2 ? .93 : .9);
+      pk.pts.forEach(([dx, dy]) => {
+        if(depth === order.length - 1) dots.push({ x:x + dx, y:y + dy, r:cr * .62 });
+        else rec(depth + 1, x + dx, y + dy, cr);
+      });
+    };
+    rec(0, cx, cy, R);
+    return { circles, dots };
+  }
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  const fSpan = p => `<span class="f" style="color:${colOf(p)}">${p}</span>`;
+  const prodHTML = (o, k) => o.slice(0, k).map(fSpan).join(" &times; ");
+  function steps(){
+    const o = S.order, k = o.length, n = S.n, out = [];
+    out.push({ ph:"see", t:"What do you notice?", m:"How many dots? How can you tell without counting one by one?", tip:"Look at the circles inside circles. What is the same? What is different?" });
+    if(k === 1){
+      out.push({ ph:"lvl", lvl:0, t:`One circle of ${n} dots`, btn:"Count", m:fSpan(n), tip:`${n} dots in one circle: they cannot be shared into smaller equal groups.` });
+    } else {
+      o.forEach((p, i) => {
+        const what = i === k - 1 ? "dots" : "circles";
+        const t = i === 0 ? `${p} big circles` : (i === k - 1 ? `Each of those holds ${p} dots` : `Each of those holds ${p} circles`);
+        out.push({ ph:"lvl", lvl:i, t, btn: i === 0 ? "Outside" : "Inside", m:prodHTML(o, i + 1) + (i < k - 1 ? " &times; &hellip;" : ""),
+          tip: i === 0 ? `The outer circle holds ${p} circles.` : `${prod(o.slice(0, i))} ${i === 1 ? "circles" : "groups"} &times; ${p} ${what} each.` });
+      });
+    }
+    out.push({ ph:"ans", t:"The number", btn:"The number", m: k === 1 ? `${n} is prime` : `${prodHTML(o, k)} = <span class="cG">${n}</span>`,
+      tip: k === 1 ? `${n} is prime: its only factors are 1 and ${n}.` : `${n} is built from the primes ${o.slice().sort((a, b) => a - b).join(", ").replace(/, (\d+)$/, " and $1")}.` });
+    if(S.set.other && S.orders.length > 1){
+      const o2 = S.orders[(S.oi + 1) % S.orders.length];
+      out.push({ ph:"other", t:"Same dots, another picture", btn:"Reorder", m:`${prodHTML(o2, o2.length)} = <span class="cG">${n}</span>`,
+        tip:"The groups are made in a different order, but the dots never change: the order of multiplying does not change the answer." });
+    }
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const reached = name => { const i = ST.findIndex(s => s.ph === name); return i > -1 && S.step >= i; };
+
+  /* ------------------------------------------------------------ drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(260, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    return { W, H, cx:W / 2, cy:H / 2, R:Math.min(W, H) * .46 };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), cur = ST[S.step];
+    const showOrder = P === "other" ? S.orders[(S.oi + 1) % S.orders.length] : S.order;
+    const A = layout(showOrder, G.cx, G.cy, G.R);
+    const focus = P === "lvl" ? cur.lvl : -1;
+    const k = showOrder.length;
+    // a morph in progress: old picture fades, dots fly from the old places
+    const m = S.from && S.anim ? S.p : 1;
+    if(S.from && m < 1){
+      const B = layout(S.from, G.cx, G.cy, G.R), g0 = el("g", { class:"fc", opacity:(1 - m).toFixed(3) }, svg);
+      B.circles.forEach(c => el("circle", { cx:c.x, cy:c.y, r:c.r, fill:c.fill, class:"g" }, g0));
+    }
+    const g = el("g", { class:"fc", opacity:(S.from && m < 1 ? m : 1).toFixed(3) }, svg);
+    A.circles.forEach(c => el("circle", { cx:c.x, cy:c.y, r:c.r, fill:c.fill, class:"g" + (c.depth === focus ? " focus" : "") }, g));
+    const gd = el("g", { class:"fc" }, svg);
+    const B = S.from && m < 1 ? layout(S.from, G.cx, G.cy, G.R) : null;
+    A.dots.forEach((d, i) => {
+      let x = d.x, y = d.y, r = d.r;
+      if(B && B.dots[i]){ const e = easeIO(m); x = B.dots[i].x + (d.x - B.dots[i].x) * e; y = B.dots[i].y + (d.y - B.dots[i].y) * e; r = B.dots[i].r + (d.r - B.dots[i].r) * e; }
+      el("circle", { cx:x, cy:y, r, class:"dot" + (focus === k - 1 ? " focus" : "") }, gd);
+    });
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `Factor circles for ${S.set.hide && !reached("ans") ? "a hidden number" : S.n}.`);
+  }
+  function paintStmt(){
+    const P = ph(), o = S.order, k = o.length;
+    let h;
+    if(P === "see") h = S.set.hide ? `<span class="q">?</span>` : `${S.n}`;
+    else if(P === "lvl"){ const i = ST[S.step].lvl; h = prodHTML(o, i + 1) + (i < k - 1 ? ` &times; <span class="q">&hellip;</span>` : "") + ` = ${S.set.hide ? '<span class="q">?</span>' : S.n}`; }
+    else if(P === "other"){ const o2 = S.orders[(S.oi + 1) % S.orders.length]; h = `${prodHTML(o2, o2.length)} = <span class="cG">${S.n}</span>`; }
+    else h = k === 1 ? `<span class="cG">${S.n}</span> is prime` : `${prodHTML(o, k)} = <span class="cG">${S.n}</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    $("reBtn").disabled = S.orders.length < 2;
+    $("legend").hidden = !S.set.legend;
+    if(S.set.legend){ const ps = [...new Set(primeFactors(S.n))]; const h = [2, 3, 5, 7].concat(ps.filter(p => p > 7)).map(p => `<span><i style="background:${colOf(p)}"></i>${p}</span>`).join(""); if($("legend").dataset.sig !== h){ $("legend").innerHTML = h; $("legend").dataset.sig = h; } }
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  function morph(fromOrder){ S.from = fromOrder; S.p = 0; tween(1100, t => { S.p = t; }, () => { S.p = 1; S.from = null; }); }
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step, was = ST[from].ph;
+    S.step = k;
+    if(ph() === "other" && k === from + 1){ morph(S.order); return; }
+    if(was === "other" && k === from - 1){ morph(S.orders[(S.oi + 1) % S.orders.length]); return; }
+    render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; render(); };
+
+  function setNumber(n, keepStep){
+    stopAnim();
+    const f = primeFactors(n);
+    S.n = n;
+    S.orders = orderings(f);
+    if(S.set.ord === "down") S.orders.reverse();
+    S.oi = 0; S.order = S.orders[0];
+    ST = steps();
+    S.step = keepStep ? Math.min(S.step, ST.length - 1) : 0;
+    $("numIn").value = n;
+    render();
+  }
+  function reorder(){
+    if(S.orders.length < 2) return;
+    stopAnim();
+    const old = ph() === "other" ? S.orders[(S.oi + 1) % S.orders.length] : S.order;
+    S.oi = (S.oi + (ph() === "other" ? 2 : 1)) % S.orders.length; S.order = S.orders[S.oi];
+    const wasOther = ph() === "other";
+    ST = steps();
+    if(wasOther) S.step = ST.findIndex(s => s.ph === "ans");
+    S.step = Math.min(S.step, ST.length - 1);
+    morph(old);
+  }
+  let lastRand = 0;
+  function newQ(){ let n; do { n = rnd(2, S.set.range); } while(n === S.n || n === lastRand); lastRand = n; setNumber(n); }
+
+  /* ------------------------------------------------------------ panel + settings */
+  function useNum(){
+    const v = Number($("numIn").value);
+    if(!Number.isInteger(v) || v < 2 || v > 100){ $("numIn").value = S.n; $("numNote").textContent = "Pick a whole number from 2 to 100."; return; }
+    $("numNote").innerHTML = "Any number from 2 to 100. The class can count up through them with + and &minus;.";
+    if(v !== S.n) setNumber(v);
+  }
+  $("numIn").addEventListener("change", useNum);
+  $("numIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useNum(); $("numIn").blur(); } });
+  $("prevN").addEventListener("click", () => setNumber(S.n > 2 ? S.n - 1 : 100));
+  $("nextN").addEventListener("click", () => setNumber(S.n < 100 ? S.n + 1 : 2));
+  $("reBtn").addEventListener("click", reorder);
+  $("genBtn").addEventListener("click", newQ);
+  $("rangeSel").value = String(S.set.range); $("orderSel").value = S.set.ord;
+  $("hideToggle").checked = S.set.hide; $("otherToggle").checked = S.set.other; $("legendToggle").checked = S.set.legend;
+  $("rangeSel").addEventListener("change", e => { S.set.range = +e.target.value; save(); });
+  $("orderSel").addEventListener("change", e => { S.set.ord = e.target.value; save(); setNumber(S.n); });
+  $("hideToggle").addEventListener("change", e => { S.set.hide = e.target.checked; save(); render(); });
+  $("otherToggle").addEventListener("change", e => { S.set.other = e.target.checked; save(); setNumber(S.n, true); });
+  $("legendToggle").addEventListener("change", e => { S.set.legend = e.target.checked; save(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    key:e => {
+      if(e.key === "r" || e.key === "R"){ reorder(); return true; }
+      if(e.key === "+" || e.key === "="){ setNumber(S.n < 100 ? S.n + 1 : 2); return true; }
+      if(e.key === "-" || e.key === "_"){ setNumber(S.n > 2 ? S.n - 1 : 100); return true; }
+      return false;
+    }
+  });
+  window.__FC__ = { S, get ST(){ return ST; }, setNumber, reorder, go, next, back, again, showAll, primeFactors, orderings, layout, render, shell:() => shell };
+  setNumber(12);
+})();
+</script>
+</body>
+</html>

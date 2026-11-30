@@ -369,6 +369,10 @@
     .zoomBox svg, .fsBtn svg{ width:18px; height:18px; }
     .fsBtn{ background:rgba(255,255,255,.95); border:1px solid var(--border); border-radius:12px; box-shadow:0 4px 12px rgba(15,23,42,.10); }
     .fsBtn .shrink{ display:none; }
+    /* the table/equation panel can fold away, so the graph takes the whole card (P) */
+    .pnlBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    body.noPanel .graphView{ grid-template-columns:minmax(0,1fr); }
+    body.noPanel #panel{ display:none; }
     body.isMax .fsBtn .grow{ display:none; }
     body.isMax .fsBtn .shrink{ display:block; }
     body.isMax{ background:#fff; }
@@ -587,6 +591,9 @@
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v8.5h4v-5h2v5h4V8"/></svg>
                 </button>
               </div>
+              <button class="fsBtn pnlBtn" id="panelBtn" type="button" title="Show or hide the table and equations (P)" aria-label="Table and equations panel" aria-pressed="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.2"/><path d="M7.5 3.5v13"/></svg>
+              </button>
               <button class="fsBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">
                 <svg class="grow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg>
                 <svg class="shrink" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></svg>
@@ -1888,10 +1895,23 @@ if(typeof module !== "undefined") module.exports = CL;
       else if(k === "a"){ setAuto(!S.auto); }
       else if(k === "h"){ refit(true); }
       else if(k === "f"){ toggleMax(); }
+      else if(k === "p"){ setPanel(document.body.classList.contains("noPanel")); }
       else if(e.key === "+" || e.key === "="){ zoomAt(1 / 1.4, W / 2, H / 2, true); }
       else if(e.key === "-" || e.key === "_"){ zoomAt(1.4, W / 2, H / 2, true); }
     }
   });
+
+  // ===================== side panel (P) =====================
+  // The table and equations are the class's working; folding them away gives the graph the whole card.
+  var PANEL_KEY = "mmt.countingLinear.panel";
+  function setPanel(on, keep){
+    document.body.classList.toggle("noPanel", !on);
+    $("#panelBtn").setAttribute("aria-pressed", String(on));
+    if(!keep){ try{ localStorage.setItem(PANEL_KEY, on ? "1" : "0"); }catch(err){} }
+    setTimeout(function(){ dispatchEvent(new Event("resize")); }, 20);
+  }
+  $("#panelBtn").addEventListener("click", function(){ setPanel(document.body.classList.contains("noPanel")); });
+  (function(){ var s = null; try{ s = localStorage.getItem(PANEL_KEY); }catch(err){} if(s === "0") setPanel(false, true); })();
 
   // ===================== boot =====================
   paintSettings();

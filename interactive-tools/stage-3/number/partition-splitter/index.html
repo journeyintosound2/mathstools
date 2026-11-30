@@ -1,471 +1,342 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Partition Splitter – Group Input Version</title>
-<style>
-:root {
-  --cell-width: 150px;
-  --cell-height: 180px;
-  --border-color: #444;
-  --label-color: #333;
-  --digit-color: #0066cc; /* final / standard-form digits (blue) */
-}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Partition Splitter — Regroup and Rename | Mills Maths Tools</title>
+  <meta name="description" content="Regroup a number made of any groups (3 hundreds, 14 tens, 25 ones) into standard form, trading ten for one, then rename it: 465 is 46 tens and 5 ones." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-/* GLOBAL ---------------------------------------------------------- */
-body {
-  margin: 0;
-  padding: 20px;
-  background: #f6f7fb;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #111827;
-}
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-h1 {
-  margin: 0;
-  font-size: 2rem;
-}
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-/* Small instruction line */
-.page-instruction {
-  margin: 4px 0 12px 4px;
-  font-size: 1.5rem;
-  color: #1d4ed8;
-  font-family: "Patrick Hand", "Gloria Hallelujah", sans-serif;
-}
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-.app-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  background: #fff;
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-}
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-/* HEADER: title + mode toggle ------------------------------------ */
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-}
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-.mode-toggle {
-  display: inline-flex;
-  background: #e5e7eb;
-  border-radius: 999px;
-  padding: 3px;
-}
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-.mode-toggle button {
-  border: none;
-  background: transparent;
-  padding: 6px 14px;
-  font-size: 0.9rem;
-  border-radius: 999px;
-  cursor: pointer;
-  color: #4b5563;
-  transition: all 0.15s ease-out;
-}
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-.mode-toggle button.active {
-  background: #2563eb;
-  color: #fff;
-}
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-/* ACTION BUTTON ROW ---------------------------------------------- */
-.action-row {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-.action-row button,
-.animate-row button {
-  border: none;
-  border-radius: 999px;
-  padding: 8px 18px;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-#resetBtn {
-  background: #e5e7eb;
-  color: #111827;
-}
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-#returnBtn {
-  background: #e5e7eb;
-  color: #111827;
-}
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-#enterBtn {
-  background: #2563eb;
-  color: #fff;
-}
-
-/* NEW ANIMATION ROW ---------------------------------------------- */
-.animate-row {
-  margin-top: 12px;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-
-#animateLeftBtn,
-#animateRightBtn {
-  background: #10b981;
-  color: #ffffff;
-}
-
-.animate-row button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.hidden { display: none; }
-
-/* ERROR MESSAGE --------------------------------------------------- */
-#errorMessage {
-  margin-top: 6px;
-  color: #b91c1c;
-  font-size: 0.9rem;
-  display: none;
-}
-
-/* PLACE VALUE GRID ------------------------------------------------ */
-.pv-wrapper {
-  margin-top: 10px;
-  margin-bottom: 12px;   /* extra space above buttons */
-  padding: 16px;
-  background: #f9faff;
-  border-radius: 12px;
-  border: 1px solid #dbe1f0;
-}
-
-.pv-grid {
-  display: flex;
-}
-
-.pv-column {
-  flex: 1;
-  min-width: var(--cell-width);
-  display: flex;
-  flex-direction: column;
-}
-
-.pv-cell {
-  border: 1px solid var(--border-color);
-  border-right: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #fff;
-  position: relative; /* for bubbles & annotations */
-}
-
-.pv-column:last-child .pv-cell {
-  border-right: 1px solid var(--border-color);
-}
-
-.pv-label {
-  height: 150px;
-}
-
-.pv-label span {
-  transform: rotate(-90deg);
-  display: inline-block;
-  font-size: 0.9rem;
-  color: var(--label-color);
-}
-
-/* digit / standard cells ----------------------------------------- */
-.pv-digit {
-  height: var(--cell-height);
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--digit-color); /* blue */
-}
-
-.pv-digit.empty {
-  color: transparent;
-}
-
-/* image row cells ------------------------------------------------- */
-.pv-image {
-  height: 110px;
-}
-
-.pv-image-inner {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* THIS controls the picture size */
-.pv-image-inner img {
-  max-height: 70%;
-  max-width: 70%;
-  height: auto;
-  width: auto;
-  object-fit: contain;
-}
-
-/* INPUT MODE: invisible input + coloured overlay ----------------- */
-.pv-input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
-  outline: none;
-  text-align: center;
-  font-size: 2.6rem;
-  font-weight: 700;
-  background: transparent;
-  color: transparent;         /* text itself hidden */
-  caret-color: #2563eb;       /* caret still visible */
-}
-
-.pv-input::placeholder {
-  color: #d1d5db;
-}
-
-.pv-input-display {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.6rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.pv-multi-red {
-  color: #e11d48;  /* red for tens/hundreds groups */
-}
-
-.pv-multi-blue {
-  color: var(--digit-color); /* blue for ones digit */
-}
-
-/* highlight on split --------------------------------------------- */
-.pv-column.split-left .pv-digit {
-  border-right: 4px solid #2563eb;
-}
-
-/* CARRY ANIMATION ------------------------------------------------- */
-.carry-bubble {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 4rem;
-  font-weight: 700;
-  color: #e11d48;
-  pointer-events: none;
-  animation: move-left 3.2s ease-out forwards;
-}
-
-.carry-annotation {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #e11d48;
-  background: rgba(255,255,255,0.98);
-  padding: 6px 14px;
-  border-radius: 8px;
-  pointer-events: none;
-  white-space: nowrap;
-  animation: fade-out 3.2s ease-out forwards;
-}
-
-@keyframes move-left {
-  from {
-    transform: translate(-50%, -50%);
-    opacity: 1;
-  }
-  to {
-    transform: translate(calc(-50% + var(--dx, -150%)), -50%);
-    opacity: 0;
-  }
-}
-
-@keyframes fade-out {
-  0%   { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* SLIDER ---------------------------------------------------------- */
-.split-slider-row {
-  margin-top: 14px;
-  text-align: center;
-}
-
-.split-slider-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-.split-slider-label {
-  font-size: 0.95rem;
-  color: #4b5563;
-}
-
-.hide-btn {
-  border-radius: 999px;
-  border: none;
-  padding: 6px 14px;
-  font-size: 0.9rem;
-  background: #e5e7eb;
-  color: #111827;
-  cursor: pointer;
-}
-
-.split-slider-container {
-  width: calc(100% - 32px);
-  margin-left: 16px;
-  margin-right: 16px;
-  position: relative;
-}
-
-#splitSlider {
-  width: 83%;
-  margin-left: 16%;
-  height: 6px;
-  background: #d1d5db;
-  border-radius: 999px;
-  appearance: none;
-  outline: none;
-}
-
-#splitSlider::-webkit-slider-thumb {
-  appearance: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #2563eb;
-  border: 3px solid #ffffff;
-  box-shadow: 0 0 0 2px rgba(37,99,235,0.4);
-  cursor: pointer;
-}
-#splitSlider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #2563eb;
-  border: 3px solid #ffffff;
-  box-shadow: 0 0 0 2px rgba(37,99,235,0.4);
-  cursor: pointer;
-}
-
-/* RESULT TEXT ----------------------------------------------------- */
-.result-row {
-  margin-top: 18px;
-  background: #fff7dd;
-  border: 1px dashed #facc8a;
-  padding: 16px;
-  border-radius: 12px;
-  font-size: 1.2rem;
-}
-
-.result-row .number {
-  color: #1d4ed8;
-  font-weight: 700;
-}
-
-/* VISUAL BLOCKS --------------------------------------------------- */
-.visuals-row {
-  margin-top: 40px;
-  display: flex;
-  gap: 24px;
-  justify-content: space-around;
-  flex-wrap: wrap;
-}
-
-.visual-block {
-  flex: 1 1 300px;
-  max-width: 380px;
-  text-align: center;
-}
-
-.visual-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin-bottom: 0;
-}
-
-.visual-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  margin-top: 72px;
-}
-
-.unit-image-wrapper {
-  max-width: 100%;
-  height: 230px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.unit-image-wrapper.wide {
-  height: 300px;
-}
-
-.unit-image-wrapper img {
-  max-width: 100%;
-  height: auto;
-}
-
-.unit-image-wrapper.ones img {
-  max-width: 80px;
-}
-
-.visual-multiplier {
-  font-size: 2.4rem;
-  font-weight: 700;
-  font-family: "Comic Neue", "Comic Sans MS", "Marker Felt", cursive,
-    system-ui, -apple-system, sans-serif;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* RESPONSIVE ------------------------------------------------------ */
-@media (max-width: 800px) {
-  :root {
-    --cell-width: 110px;
-    --cell-height: 150px;
-  }
-  .pv-label { height: 140px; }
-  .pv-digit { font-size: 2.3rem; }
-  .pv-input-display { font-size: 2.1rem; }
-  .unit-image-wrapper {
-    height: 190px;
-  }
-  .unit-image-wrapper.wide {
-    height: 240px;
-  }
-  .visual-multiplier {
-    font-size: 2rem;
-  }
-}
-</style>
+    /* ---------- Partition Splitter ---------- */
+    .stmt{ font-size:clamp(1.9rem,3.4vw,3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.7vw,4rem); }
+    .stmt .g{ color:var(--green-dark); } .stmt .L{ color:var(--blue-dark); } .stmt .R{ color:var(--orange-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .pl{ font-family:var(--uiFont); font-size:.55em; font-weight:850; color:var(--muted); }
+    #chart{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 4px; }
+    .pvRow{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:relative; }
+    .pvLab{ text-align:center; font-weight:900; font-size:clamp(.66rem,1vw,.84rem); color:var(--muted); line-height:1.15; padding:0 2px 6px; }
+    .pvLab.on{ color:var(--line); }
+    .cellBox{ position:relative; margin:0 3px; border:2px solid #cbd5e1; border-radius:14px; background:linear-gradient(180deg,#fff,#f8fafc);
+      height:var(--cellH,150px); display:flex; align-items:center; justify-content:center; transition:background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+    .cellBox.used{ border-color:rgba(37,99,235,.35); }
+    .cellBox.over{ border-color:var(--red); background:linear-gradient(180deg,#fff,#fff1f2); box-shadow:0 0 0 4px rgba(220,38,38,.10); }
+    .cellBox.L{ background:linear-gradient(180deg,#eff6ff,#dbeafe); border-color:rgba(37,99,235,.55); }
+    .cellBox.R{ background:linear-gradient(180deg,#fff7ed,#ffedd5); border-color:rgba(234,88,12,.5); }
+    .digit{ font-family:var(--mathFont); font-weight:700; font-size:var(--digFs,4rem); line-height:1; color:var(--blue-dark); white-space:nowrap; transition:color .3s ease; }
+    .digit .t{ color:var(--red); } .digit .lead{ color:transparent; }
+    .digit.dim{ color:#cbd5e1; }
+    .digit.pop{ animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .ann{ position:absolute; left:50%; top:6px; transform:translateX(-50%); font-family:var(--mathFont); font-weight:700; font-size:clamp(1rem,1.7vw,1.4rem);
+      color:var(--red); background:#fff; border:1.5px solid rgba(220,38,38,.35); border-radius:10px; padding:2px 10px; white-space:nowrap; animation:fadeUp .3s ease; z-index:3; }
+    .ann.g{ color:var(--green-dark); border-color:rgba(21,128,61,.35); }
+    .blocks{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:8px; height:var(--blkH,64px); }
+    .blk{ display:flex; align-items:center; justify-content:center; opacity:.95; transition:opacity .3s ease; height:var(--blkH,64px); min-width:0; overflow:hidden; }
+    .blk svg{ height:100%; width:100%; display:block; }
+    .blk.off{ opacity:0; }
+    .splitLine{ position:absolute; top:-6px; bottom:-6px; width:0; border-left:4px solid var(--purple); border-radius:2px; transition:left .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; z-index:4; }
+    .splitLine::after{ content:""; position:absolute; top:-9px; left:-9px; width:14px; height:14px; border-radius:50%; background:var(--purple); }
+    .braceRow{ position:relative; height:54px; margin-top:6px; }
+    .brace{ position:absolute; top:0; height:14px; border:3px solid; border-top:none; border-radius:0 0 12px 12px; transition:left .5s cubic-bezier(.3,.9,.35,1), width .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; }
+    .brace.L{ border-color:var(--blue); } .brace.R{ border-color:var(--orange); }
+    .braceLab{ position:absolute; top:18px; transform:translateX(-50%); font-family:var(--mathFont); font-weight:700; font-size:clamp(1.05rem,1.9vw,1.6rem); white-space:nowrap; transition:left .5s cubic-bezier(.3,.9,.35,1), opacity .3s ease; }
+    .braceLab.L{ color:var(--blue-dark); } .braceLab.R{ color:var(--orange-dark); }
+    .braceLab .w{ font-family:var(--uiFont); font-size:.62em; font-weight:850; color:var(--muted); }
+    .flyCarry{ position:fixed; z-index:200; left:0; top:0; font-family:var(--mathFont); font-weight:700; color:var(--red); pointer-events:none; text-shadow:0 2px 0 #fff; }
+    .gGrid{ display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .gGrid label{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.64rem; font-weight:900; color:var(--muted); text-align:center; line-height:1.1; }
+    .gGrid input{ width:100%; height:42px; text-align:center; font-family:var(--mathFont); font-size:1.25rem; font-weight:700; color:var(--blue-dark);
+      border:1.5px solid var(--border); border-radius:10px; -moz-appearance:textfield; background:#fff; }
+    .gGrid input::-webkit-outer-spin-button,.gGrid input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .gGrid input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.16); }
+    .gGrid input.over{ color:var(--red); }
+    .qBtns{ display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--red); }
+    .sLine .m .r, .hint .r{ color:var(--red); } .sLine .m .L, .hint .L{ color:var(--blue-dark); } .sLine .m .R, .hint .R{ color:var(--orange-dark); } .sLine .m .g, .hint .g{ color:var(--green-dark); }
+    @media (prefers-reduced-motion:reduce){ .splitLine,.brace,.braceLab{ transition:none !important; } .digit.pop{ animation:none !important; } }
+  </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
@@ -478,935 +349,520 @@ h1 {
 <!-- /mmt-pwa -->
 </head>
 <body>
-
-<div class="app-container">
-
-  <div class="app-header">
-    <h1>Partition Splitter</h1>
-    <div class="mode-toggle">
-      <button id="exploreBtn" class="active">Explore</button>
-      <button id="flashBtn">Flash cards</button>
-      <button id="quizBtn">Student Quiz</button>
-    </div>
-  </div>
-
-  <!-- Instruction now under the title -->
-  <p class="page-instruction">
-    Enter values for each place value to build your number.
-  </p>
-
-  <!-- PLACE VALUE GRID -->
-  <div class="pv-wrapper">
-    <div id="pvGrid" class="pv-grid"></div>
-  </div>
-
-  <!-- NEW ANIMATION ROW -->
-  <div class="animate-row">
-    <button id="animateLeftBtn">Animate &larr;</button>
-    <button id="animateRightBtn" disabled>Animate &rarr;</button>
-  </div>
-
-  <!-- BUTTONS -->
-  <div class="action-row">
-    <button id="resetBtn">Reset</button>
-    <button id="returnBtn" class="hidden">Return to input</button>
-    <button id="enterBtn">Enter</button>
-  </div>
-
-  <div id="errorMessage"></div>
-
-  <!-- SLIDER (hidden until fully regrouped) -->
-  <div id="sliderRow" class="split-slider-row hidden">
-    <div class="split-slider-header">
-      <button id="hideBtn" class="hide-btn">Hide values</button>
-      <div class="split-slider-label">Drag to choose a split:</div>
-    </div>
-    <div class="split-slider-container">
-      <input type="range" id="splitSlider" min="0" max="5" value="3" />
-    </div>
-  </div>
-
-  <!-- RESULT + VISUALS -->
-  <div id="resultRow" class="result-row hidden" aria-live="polite"></div>
-
-  <div id="visualsRow" class="visuals-row hidden">
-    <div class="visual-block" id="leftVisualBlock">
-      <div class="visual-title" id="leftVisualTitle"></div>
-      <div class="visual-inner">
-        <div class="unit-image-wrapper" id="leftImageWrapper"></div>
-        <div class="visual-multiplier" id="leftMultiplier"></div>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Partition Splitter</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New groups</div>
+            <label class="selRow"><span>Size of number</span>
+              <select id="sizeSel" aria-label="Size of number">
+                <option value="3">Three digits</option>
+                <option value="4" selected>Four digits</option>
+                <option value="5">Five digits</option>
+                <option value="6">Six digits</option>
+              </select>
+            </label>
+            <p class="settingsNote">Random groups start from a number and un-trade one or two columns, so one column holds more than 9.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="blocksToggle" checked><span class="track"></span><span>Base-10 blocks under each place</span></label>
+            <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first (rename shows ? before the answer)</span></label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="partition-flash.html">Class Flash Cards<small>Partitioning as a whole-class card routine</small></a>
+            <a class="toolLink" href="student-flash.html">Student Flash Cards<small>Students practise on their own</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/multiply-divide-by-ten/">Multiply and Divide by 10<small>Every digit moves, the point stays</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/addition-compensation/">Addition by Compensation<small>Make a ten, or round and adjust</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="Random groups (Enter)">Random groups</button>
       </div>
-    </div>
-    <div class="visual-block" id="rightVisualBlock">
-      <div class="visual-title" id="rightVisualTitle"></div>
-      <div class="visual-inner">
-        <div class="unit-image-wrapper ones" id="rightImageWrapper"></div>
-        <div class="visual-multiplier" id="rightMultiplier"></div>
-      </div>
-    </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What are we doing?">
+            <button class="modeBtn" data-mode="reg" role="tab" aria-selected="true" type="button" title="Regroup: trade ten for one until every place holds 9 or fewer (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="14" y="6" width="7" height="12" rx="1.5"/><path d="M14 4.5h-4.5M11.5 2.8l-2 1.7 2 1.7"/></svg></span>
+              <span class="txt">Regroup<small>trade ten for one</small></span>
+            </button>
+            <button class="modeBtn" data-mode="ren" role="tab" aria-selected="false" type="button" title="Rename: the same number as tens, hundreds… (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M12 3.5v17" stroke-dasharray="2 2"/></svg></span>
+              <span class="txt">Rename<small>46 tens and 5 ones</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-AR-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div id="chart">
+            <div class="pvRow" id="labRow"></div>
+            <div class="pvRow" id="cellRow"><div class="splitLine" id="splitLine"></div></div>
+            <div class="braceRow" id="braceRow"><div class="brace L" id="braceL"></div><div class="brace R" id="braceR"></div><div class="braceLab L" id="labL"></div><div class="braceLab R" id="labR"></div></div>
+            <div class="blocks" id="blkRow"></div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The groups">
+          <div class="pHead"><span class="pTitle">The groups</span></div>
+          <div class="gGrid" id="gGrid"></div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <div class="qBtns">
+            <button class="chipBtn" id="randBtn" type="button">&#9860; Random groups</button>
+            <button class="chipBtn" id="clearBtn" type="button">Clear</button>
+          </div>
+          <p class="pNote">Type how many of each place (up to 999). Any column may hold more than 9.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Regroup</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> random &middot; <kbd>1</kbd> <kbd>2</kbd> mode &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
-
-</div>
-
-<!-- Footer credit at the bottom of the page -->
-<div style="
-  text-align: center;
-  margin-top: 30px;
-  font-size: 0.9rem;
-  color: #555;
-">
-  Images generated using 
-  <a href="https://polypad.amplify.com/p" target="_blank" style="color:#2563eb; text-decoration:none;">
-    Amplify Polypad
-  </a>
-</div>
 
 <script>
-const placeNames = [
-  "hundred-thousands",
-  "ten-thousands",
-  "thousands",
-  "hundreds",
-  "tens",
-  "ones"
-];
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-const placeValues = [100000, 10000, 1000, 100, 10, 1];
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-// small base-10 images for the extra row
-const base10Images = {
-  0: "img-hundred-thousands.png",
-  1: "img-ten-thousands.png",
-  2: "img-thousands.png",
-  3: "img-hundreds.png",
-  4: "img-tens.png",
-  5: "img-ones.png"
-};
-
-const gridEl = document.getElementById("pvGrid");
-const errorEl = document.getElementById("errorMessage");
-const sliderRow = document.getElementById("sliderRow");
-const splitSlider = document.getElementById("splitSlider");
-const hideBtn = document.getElementById("hideBtn");
-const resultRow = document.getElementById("resultRow");
-const visualsRow = document.getElementById("visualsRow");
-const leftVisualBlock = document.getElementById("leftVisualBlock");
-const rightVisualBlock = document.getElementById("rightVisualBlock");
-const leftVisualTitle = document.getElementById("leftVisualTitle");
-const rightVisualTitle = document.getElementById("rightVisualTitle");
-const leftImageWrapper = document.getElementById("leftImageWrapper");
-const rightImageWrapper = document.getElementById("rightImageWrapper");
-const leftMultiplier = document.getElementById("leftMultiplier");
-const rightMultiplier = document.getElementById("rightMultiplier");
-const exploreBtn = document.getElementById("exploreBtn");
-const flashBtn = document.getElementById("flashBtn");
-const quizBtn = document.getElementById("quizBtn");
-const enterBtn = document.getElementById("enterBtn");
-const returnBtn = document.getElementById("returnBtn");
-const resetBtn = document.getElementById("resetBtn");
-const animateLeftBtn = document.getElementById("animateLeftBtn");
-const animateRightBtn = document.getElementById("animateRightBtn");
-
-let isInputMode = true;
-let currentValue = null;
-let hideValues = false;
-
-// values as typed in the input grid
-let originalInputs = new Array(placeNames.length).fill("");
-
-// live counts while typing (for image row in input mode)
-let inputCounts = new Array(placeNames.length).fill(0);
-
-// animation / regrouping state
-let originalCounts = new Array(placeNames.length).fill(0); // grouped values
-let currentCounts  = new Array(placeNames.length).fill(0); // where we are now
-let targetCounts   = new Array(placeNames.length).fill(0); // fully regrouped
-let steps = [];             // full sequence of regroup steps
-let stepIndex = 0;          // how many steps have been applied
-let isFullyRegrouped = false;
-let isAnimating = false;
-
-/* UTILITIES ------------------------------------------------------- */
-function formatWithSpaces(n) {
-  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-}
-
-function setError(msg) {
-  if (msg) {
-    errorEl.style.display = "block";
-    errorEl.textContent = msg;
-  } else {
-    errorEl.style.display = "none";
-    errorEl.textContent = "";
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
   }
-}
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
 
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function setSliderEnabled(enabled) {
-  splitSlider.disabled = !enabled;
-  splitSlider.style.opacity = enabled ? "1" : "0.4";
-}
-
-/* IMAGE ROW HELPERS ---------------------------------------------- */
-function refreshImageRowForCounts(counts) {
-  const cols = gridEl.querySelectorAll(".pv-column");
-  if (!cols.length) return;
-
-  const len = counts.length;
-  const allZero = counts.every(v => v === 0);
-
-  if (allZero) {
-    for (let i = 0; i < len; i++) {
-      const imgCell = cols[i].querySelector(".pv-image");
-      if (imgCell) imgCell.innerHTML = "";
-    }
-    return;
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
   }
-
-  let firstNonZero = -1;
-  let lastNonZero = -1;
-  for (let i = 0; i < len; i++) {
-    if (counts[i] !== 0 && firstNonZero === -1) firstNonZero = i;
-    if (counts[i] !== 0) lastNonZero = i;
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
   }
-  if (firstNonZero === -1) {
-    firstNonZero = len - 1;
-    lastNonZero = len - 1;
-  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
 
-  for (let i = 0; i < len; i++) {
-    const imgCell = cols[i].querySelector(".pv-image");
-    if (!imgCell) continue;
-    imgCell.innerHTML = "";
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
-    if (i < firstNonZero || i > lastNonZero) continue;
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
 
-    const wrapper = document.createElement("div");
-    wrapper.className = "pv-image-inner";
-    const img = document.createElement("img");
-    img.src = base10Images[i];
-    wrapper.appendChild(img);
-    imgCell.appendChild(wrapper);
-  }
-}
-
-/* RENDER DIGIT CELL WITH MULTI-COLOUR ---------------------------- */
-function renderDigitCellValue(index, value, treatLeadingZero) {
-  const cols = gridEl.querySelectorAll(".pv-column");
-  if (index < 0 || index >= cols.length) return;
-  const cell = cols[index].querySelector(".pv-digit");
-  if (!cell) return;
-
-  cell.classList.remove("empty");
-  cell.innerHTML = "";
-
-  if (treatLeadingZero && value === 0) {
-    cell.textContent = "0";
-    cell.classList.add("empty");
-    return;
-  }
-
-  const str = String(value);
-  if (str.length === 1) {
-    cell.textContent = str;
-    return;
-  }
-
-  for (let i = 0; i < str.length; i++) {
-    const span = document.createElement("span");
-    span.textContent = str[i];
-    span.className = (i === str.length - 1) ? "pv-multi-blue" : "pv-multi-red";
-    span.style.marginRight = "2px";
-    cell.appendChild(span);
-  }
-}
-
-/* INPUT DISPLAY (red groups + blue ones) ------------------------- */
-function updateInputDisplay(index, value) {
-  const display = gridEl.querySelector(
-    `.pv-input-display[data-index="${index}"]`
-  );
-  if (!display) return;
-
-  display.innerHTML = "";
-
-  let str;
-  if (value === 0 || value === "0") {
-    str = "0";
-  } else if (value === "" || value == null) {
-    str = "";
-  } else {
-    str = String(value).trim();
-  }
-
-  if (!str) return;
-
-  const len = str.length;
-  for (let i = 0; i < len; i++) {
-    const span = document.createElement("span");
-    span.textContent = str[i];
-    if (i === len - 1) {
-      span.className = "pv-multi-blue";
-    } else {
-      span.className = "pv-multi-red";
-    }
-    display.appendChild(span);
-  }
-}
-
-/* GRID RENDERING -------------------------------------------------- */
-function renderInputGrid() {
-  gridEl.innerHTML = "";
-  const places = placeNames.length;
-
-  inputCounts = new Array(places).fill(0);
-
-  for (let i = 0; i < places; i++) {
-    const col = document.createElement("div");
-    col.className = "pv-column";
-
-    const label = document.createElement("div");
-    label.className = "pv-cell pv-label";
-    label.innerHTML = `<span>${placeNames[i]}</span>`;
-
-    const inputCell = document.createElement("div");
-    inputCell.className = "pv-cell pv-digit";
-
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "0";
-    input.max = "999";
-    input.step = "1";
-    input.className = "pv-input";
-    input.dataset.index = i;
-
-    if (originalInputs[i] !== "" && originalInputs[i] != null) {
-      input.value = originalInputs[i];
-      inputCounts[i] = Number(originalInputs[i]);
-    } else {
-      input.value = "";
-    }
-
-    const display = document.createElement("div");
-    display.className = "pv-input-display";
-    display.dataset.index = i;
-
-    input.addEventListener("input", () => {
-      input.value = input.value.replace(/\D/g, "");
-      if (input.value.length > 3) {
-        input.value = input.value.slice(0, 3);
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
       }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
 
-      if (input.value === "") {
-        originalInputs[i] = "";
-        inputCounts[i] = 0;
-      } else {
-        const n = Number(input.value);
-        originalInputs[i] = n;
-        inputCounts[i] = n;
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const P = 6;
+  const NAMES = ["hundred thousands", "ten thousands", "thousands", "hundreds", "tens", "ones"];
+  const ONE = ["hundred thousand", "ten thousand", "thousand", "hundred", "ten", "one"];
+  const VAL = [100000, 10000, 1000, 100, 10, 1];
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const nm = (i, n) => n === 1 ? ONE[i] : NAMES[i];
+
+  /* THE IDEA: a number is the same amount however it is grouped. REGROUP trades ten of a place for one of the
+     place to its left (25 ones → 2 tens and 5 ones), from the right, until no place holds more than 9: standard
+     form. RENAME splits the standard number at any place: 465 is 4 hundreds and 65 ones, 46 tens and 5 ones, or
+     465 ones. Each is checked: 46 × 10 + 5 = 465. */
+  const S = { counts:[0, 0, 0, 3, 14, 25], mode:"reg", step:0, busy:null, set:{ size:"4", blocks:true, predict:false } };
+  const STORE = "mmt.partition.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); if(sv && ["reg", "ren"].includes(sv.mode)) S.mode = sv.mode; } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
+  const total = c => c.reduce((t, v, i) => t + v * VAL[i], 0);
+
+  /* ------------------------------------------------------------ regrouping, right to left */
+  function trades(c0){
+    const c = c0.slice(), out = [];
+    for(let i = P - 1; i > 0; i--){
+      if(c[i] > 9){
+        const carry = Math.floor(c[i] / 10), keep = c[i] % 10, prev = c[i - 1];
+        out.push({ from:i, to:i - 1, carry, keep, was:c[i], prev, now:prev + carry });
+        c[i] = keep; c[i - 1] = prev + carry;
       }
+    }
+    /* the leftmost place may still be over 9 (a carry past hundred thousands): the board can't show it */
+    return { list:out, final:c };
+  }
+  function countsAt(k){ const T = trades(S.counts), c = S.counts.slice(); T.list.slice(0, k).forEach(t => { c[t.from] = t.keep; c[t.to] = t.now; }); return c; }
 
-      updateInputDisplay(i, input.value);
-      refreshImageRowForCounts(inputCounts);
+  /* ------------------------------------------------------------ the steps */
+  const groupText = c => c.map((v, i) => v ? `<b>${v}</b> ${nm(i, v)}` : "").filter(Boolean).join(" + ") || "nothing";
+  function stepsReg(){
+    const T = trades(S.counts), N = total(S.counts);
+    const out = [{ ph:"start", t:"Your groups", m:groupText(S.counts), tip: T.list.length ? "A place holds at most 9 in standard form. Which place has too many?" : "Every place already holds 9 or fewer: this is standard form." }];
+    T.list.forEach(t => {
+      out.push({ ph:"trade", t:`Trade ${t.carry * 10} ${NAMES[t.from]} for ${t.carry} ${nm(t.to, t.carry)}`, btn:`Trade ${t.carry * 10}`,
+        m:`${t.was} ${NAMES[t.from]} = <span class="r">${t.carry}</span> ${nm(t.to, t.carry)} + ${t.keep} ${nm(t.from, t.keep)} &nbsp;&rarr;&nbsp; ${NAMES[t.to]}: ${t.prev} + <span class="r">${t.carry}</span> = ${t.now}`,
+        tip:`Ten ${NAMES[t.from]} make one ${ONE[t.to]}.` });
     });
-
-    inputCell.appendChild(input);
-    inputCell.appendChild(display);
-
-    const imageCell = document.createElement("div");
-    imageCell.className = "pv-cell pv-image";
-
-    col.append(label, inputCell, imageCell);
-    gridEl.append(col);
-
-    updateInputDisplay(i, input.value);
+    out.push({ ph:"std", t:"Standard form", btn:"Standard", m:`<span class="g">${fmt(N)}</span> = ${groupText(T.final)}`, tip:"The same amount the whole way through: only the grouping changed." });
+    return out;
   }
-
-  refreshImageRowForCounts(inputCounts);
-}
-
-function renderDigitGrid() {
-  gridEl.innerHTML = "";
-
-  const places = placeNames.length;
-  const counts = currentCounts && currentCounts.length
-    ? currentCounts
-    : new Array(places).fill(0);
-
-  let firstNonZero = counts.findIndex(v => v !== 0);
-  if (firstNonZero === -1) {
-    firstNonZero = places - 1;
+  function renSplits(){
+    const N = total(S.counts), lead = String(N).length;
+    const first = Math.max(0, P - lead);
+    const out = [];
+    for(let i = first; i < P; i++) out.push(i);
+    return out;
   }
-
-  for (let i = 0; i < places; i++) {
-    const col = document.createElement("div");
-    col.className = "pv-column";
-
-    const label = document.createElement("div");
-    label.className = "pv-cell pv-label";
-    label.innerHTML = `<span>${placeNames[i]}</span>`;
-
-    const digitCell = document.createElement("div");
-    digitCell.className = "pv-cell pv-digit";
-
-    col.append(label, digitCell);
-
-    const imageCell = document.createElement("div");
-    imageCell.className = "pv-cell pv-image";
-    col.appendChild(imageCell);
-
-    gridEl.append(col);
-
-    const treatLeading = i < firstNonZero;
-    renderDigitCellValue(i, counts[i], treatLeading);
+  function stepsRen(){
+    const N = total(S.counts), out = [{ ph:"num", t:"The number", m:`<span class="g">${fmt(N)}</span>`, tip:"The same number can be named in many ways. Where can we split it?" }];
+    renSplits().forEach(i => {
+      const base = VAL[i], L = Math.floor(N / base), R = N % base;
+      const m = R ? `${fmt(N)} = <span class="L">${fmt(L)}</span> ${nm(i, L)} + <span class="R">${fmt(R)}</span> ${R === 1 ? "one" : "ones"}` : `${fmt(N)} = <span class="L">${fmt(L)}</span> ${nm(i, L)}`;
+      const chk = i === P - 1 ? "" : `Check: ${fmt(L)} &times; ${fmt(base)}${R ? ` + ${fmt(R)}` : ""} = ${fmt(N)}`;
+      if(S.set.predict) out.push({ ph:"ask", i, t:`How many ${NAMES[i]}?`, btn:"Rename", m:`${fmt(N)} = <span class="L">?</span> ${NAMES[i]}${i < P - 1 ? ` + <span class="R">?</span> ones` : ""}`, tip:"Predict, then show." });
+      out.push({ ph:"split", i, t: i === P - 1 ? "All ones" : `As ${NAMES[i]}`, btn: S.set.predict ? "Show" : "Rename", m, tip:chk });
+    });
+    return out;
   }
+  let ST = [];
+  const rebuild = () => { ST = S.mode === "reg" ? stepsReg() : stepsRen(); S.step = clamp(S.step, 0, ST.length - 1); };
 
-  refreshImageRowForCounts(counts);
-}
-
-function renderGrid() {
-  if (isInputMode) {
-    renderInputGrid();
-  } else {
-    renderDigitGrid();
+  /* ------------------------------------------------------------ the board */
+  function blockSVG(i){
+    const C = ["#7c3aed", "#db2777", "#0891b2", "#16a34a", "#ea580c", "#2563eb"][i];
+    const cube = (x, y, s) => `<g><path d="M${x},${y + s * .3}l${s * .5},-${s * .3}l${s * .5},${s * .3}v${s * .7}l-${s * .5},${s * .3}l-${s * .5},-${s * .3}z" fill="${C}" fill-opacity=".85" stroke="#fff" stroke-width="1"/><path d="M${x},${y + s * .3}l${s * .5},${s * .3}l${s * .5},-${s * .3}M${x + s * .5},${y + s * .6}v${s * .7}" fill="none" stroke="#fff" stroke-width="1"/></g>`;
+    if(i === 5) return `<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="${C}"/></svg>`;
+    if(i === 4){ let s = ""; for(let k = 0; k < 10; k++) s += `<rect x="8" y="${2 + k * 7.6}" width="9" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 25 80">${s}</svg>`; }
+    if(i === 3){ let s = ""; for(let r = 0; r < 10; r++) for(let k = 0; k < 10; k++) s += `<rect x="${2 + k * 7.6}" y="${2 + r * 7.6}" width="7" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 80 80">${s}</svg>`; }
+    if(i === 2) return `<svg viewBox="0 0 60 64">${cube(4, 2, 52)}</svg>`;
+    if(i === 1){ let s = ""; for(let k = 9; k >= 0; k--) s += cube(4 + k * 9, 30 - k * 5.4, 22); return `<svg viewBox="0 0 110 64">${s}</svg>`; }
+    let s = ""; for(let r = 9; r >= 0; r -= 3) for(let k = 9; k >= 0; k -= 3) s += cube(30 + k * 7 - r * 7, 6 + k * 4 + r * 4, 26); return `<svg viewBox="0 0 120 90">${s}</svg>`;
   }
-  updateGridSplitHighlight();
-}
-
-/* SPLIT + PARTITION LOGIC ---------------------------------------- */
-function updateGridSplitHighlight() {
-  const cols = gridEl.querySelectorAll(".pv-column");
-  cols.forEach(col => col.classList.remove("split-left"));
-
-  if (isInputMode) return;
-  if (!isFullyRegrouped) return;
-
-  const idx = Number(splitSlider.value);
-  if (idx >= 0 && idx < cols.length) {
-    cols[idx].classList.add("split-left");
+  function buildChart(){
+    $("labRow").innerHTML = NAMES.map((n, i) => `<div class="pvLab" data-i="${i}">${n.replace(" ", "<br>")}</div>`).join("");
+    const row = $("cellRow"), split = $("splitLine");
+    row.innerHTML = ""; row.appendChild(split);
+    for(let i = 0; i < P; i++) row.insertAdjacentHTML("beforeend", `<div class="cellBox" data-i="${i}"><div class="digit" id="d${i}"></div></div>`);
+    $("blkRow").innerHTML = NAMES.map((n, i) => `<div class="blk" data-i="${i}">${blockSVG(i)}</div>`).join("");
   }
-}
-
-function getSplitData() {
-  if (currentValue === null) return null;
-  const idx = Number(splitSlider.value);
-  const places = placeNames.length;
-  const maxPower = places - 1;
-  const power = maxPower - idx;
-  const base = 10 ** power;
-  const leftCount = Math.floor(currentValue / base);
-  const rightCount = currentValue % base;
-  const leftLabel = placeNames[idx].replace("-", " ");
-  return { idx, leftCount, rightCount, leftLabel, places };
-}
-
-/* EXPLORE VIEW (with hide toggle) -------------------------------- */
-function updateExploreView() {
-  if (currentValue === null || !isFullyRegrouped) {
-    resultRow.classList.add("hidden");
-    visualsRow.classList.add("hidden");
-    return;
+  function fit(){
+    const wrap = $("boardWrap"), H = wrap.clientHeight, W = wrap.clientWidth;
+    const blk = S.set.blocks ? clamp(H * .16, 34, 80) : 0;
+    const cellH = clamp(H - 40 - 60 - blk - 20, 70, 220);
+    const ch = $("chart"); ch.style.setProperty("--cellH", cellH + "px"); ch.style.setProperty("--blkH", blk + "px");
+    ch.style.setProperty("--digFs", Math.min(cellH * .5, W / 6 / 2.1) + "px");
+    $("blkRow").hidden = !S.set.blocks;
   }
-
-  const data = getSplitData();
-  if (!data) return;
-  const { idx, leftCount, rightCount, leftLabel, places } = data;
-  const formatted = formatWithSpaces(currentValue);
-  const lastIndex = places - 1;
-
-  const show = !hideValues;
-  const L = show ? leftCount : "?";
-  const R = show ? rightCount : "?";
-
-  if (idx === lastIndex) {
-    resultRow.innerHTML = `
-      <span class="number">${formatted}</span>
-      is the same as
-      <span class="number">${L}</span> ones.
-    `;
-  } else if (rightCount === 0) {
-    resultRow.innerHTML = `
-      <span class="number">${formatted}</span>
-      is the same as
-      <span class="number">${L}</span> ${leftLabel}.
-    `;
-  } else {
-    resultRow.innerHTML = `
-      <span class="number">${formatted}</span>
-      is the same as
-      <span class="number">${L}</span> ${leftLabel}
-      and
-      <span class="number">${R}</span> ones.
-    `;
+  function cellRect(i){ return $("cellRow").querySelector(`.cellBox[data-i="${i}"]`).getBoundingClientRect(); }
+  function digitHTML(v, isLead){
+    if(isLead) return `<span class="lead">0</span>`;
+    const s = String(v);
+    return s.length === 1 ? s : `<span class="t">${s.slice(0, -1)}</span>${s.slice(-1)}`;
   }
-
-  resultRow.classList.remove("hidden");
-
-  leftVisualTitle.innerHTML = `<span class="number">${L}</span> ${leftLabel}`;
-  rightVisualTitle.innerHTML = `<span class="number">${R}</span> ones`;
-
-  leftImageWrapper.innerHTML = "";
-  rightImageWrapper.innerHTML = "";
-
-  leftImageWrapper.classList.toggle("wide", false);
-  const leftImg = document.createElement("img");
-  leftImg.src = base10Images[idx];
-  leftImageWrapper.appendChild(leftImg);
-
-  if (idx === lastIndex || rightCount === 0) {
-    rightVisualBlock.classList.add("hidden");
-    rightMultiplier.textContent = "";
-  } else {
-    rightVisualBlock.classList.remove("hidden");
-    const r = document.createElement("img");
-    r.src = base10Images[5]; // ones
-    rightImageWrapper.appendChild(r);
-  }
-
-  leftMultiplier.textContent = show ? `× ${leftCount}` : "× ?";
-  if (idx === lastIndex || rightCount === 0) {
-    rightMultiplier.textContent = "";
-  } else {
-    rightMultiplier.textContent = show ? `× ${rightCount}` : "× ?";
-  }
-
-  visualsRow.classList.remove("hidden");
-}
-
-/* UPDATE ALL ------------------------------------------------------ */
-function updateSliderVisibility() {
-  if (!isInputMode && isFullyRegrouped) {
-    sliderRow.classList.remove("hidden");
-    setSliderEnabled(true);
-    hideBtn.textContent = hideValues ? "Show values" : "Hide values";
-  } else {
-    sliderRow.classList.add("hidden");
-    setSliderEnabled(false);
-    hideValues = false;
-  }
-}
-
-function updateAnimateButtonsState() {
-  if (isInputMode) {
-    animateLeftBtn.disabled = false;
-    animateRightBtn.disabled = true;
-    return;
-  }
-  const canLeft = !isFullyRegrouped && stepIndex < steps.length && steps.length > 0;
-  const canRight = stepIndex > 0 && steps.length > 0;
-  animateLeftBtn.disabled = !canLeft;
-  animateRightBtn.disabled = !canRight;
-}
-
-function updateAll() {
-  renderGrid();
-
-  if (isInputMode) {
-    resultRow.classList.add("hidden");
-    visualsRow.classList.add("hidden");
-    updateSliderVisibility();
-    updateAnimateButtonsState();
-    return;
-  }
-
-  if (!isFullyRegrouped) {
-    resultRow.classList.add("hidden");
-    visualsRow.classList.add("hidden");
-    updateSliderVisibility();
-    updateAnimateButtonsState();
-    return;
-  }
-
-  updateExploreView();
-  updateSliderVisibility();
-  updateAnimateButtonsState();
-}
-
-/* INPUT + REGROUPING ---------------------------------------------- */
-function readInputCounts() {
-  const inputs = gridEl.querySelectorAll(".pv-input");
-  if (inputs.length !== placeNames.length) {
-    return { ok: false, error: "Grid not ready." };
-  }
-
-  const raw = [];
-  const counts = [];
-  let nonZeroSeen = false;
-
-  for (let i = 0; i < inputs.length; i++) {
-    const txt = inputs[i].value.trim();
-    if (txt === "") {
-      raw.push("");
-      counts.push(0);
-      continue;
+  function paintBoard(){
+    const st = ST[S.step];
+    let c, ren = S.mode === "ren";
+    if(!ren) c = st.ph === "std" ? trades(S.counts).final : countsAt(S.step - (st.ph === "start" ? 0 : 0));
+    else c = trades(S.counts).final;
+    if(!ren){ const k = Math.min(S.step, trades(S.counts).list.length); c = countsAt(k); }
+    const firstNZ = c.findIndex(v => v !== 0);
+    const lead = i => firstNZ === -1 ? i < P - 1 : i < firstNZ;
+    const splitI = ren && (st.ph === "split" || st.ph === "ask") ? st.i : -1;
+    for(let i = 0; i < P; i++){
+      const el = $("d" + i), box = el.parentNode, html = digitHTML(c[i], lead(i));
+      if(el.innerHTML !== html){ el.innerHTML = html; }
+      box.classList.toggle("used", c[i] > 0);
+      box.classList.toggle("over", !ren && c[i] > 9);
+      box.classList.toggle("L", splitI >= 0 && i <= splitI && !lead(i));
+      box.classList.toggle("R", splitI >= 0 && i > splitI && !lead(i));
+      $("labRow").children[i].classList.toggle("on", !lead(i));
+      $("blkRow").children[i].classList.toggle("off", lead(i));
+      const old = box.querySelector(".ann"); if(old) old.remove();
     }
-    const n = Number(txt);
-    if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) {
-      return { ok: false, error: "Please use whole numbers (0–999) in each column." };
+    /* the trade on this step: what the receiving place is now, as a sum */
+    if(!ren && st.ph === "trade" && !S.busy){
+      const t = trades(S.counts).list[S.step - 1];
+      const box = $("cellRow").querySelector(`.cellBox[data-i="${t.to}"]`);
+      box.insertAdjacentHTML("beforeend", `<div class="ann">${t.prev} + ${t.carry}</div>`);
     }
-    if (n > 999) {
-      return { ok: false, error: "No more than three digits (0–999) allowed in each cell." };
+    /* rename: the split line and the two braces */
+    const row = $("cellRow"), rr = row.getBoundingClientRect(), on = splitI >= 0;
+    const sl = $("splitLine"); sl.style.opacity = on && splitI < P - 1 ? 1 : 0;
+    ["braceL", "braceR", "labL", "labR"].forEach(id => $(id).style.opacity = on ? 1 : 0);
+    if(on){
+      const N = total(S.counts), base = VAL[splitI], L = Math.floor(N / base), R = N % base;
+      const a = cellRect(Math.max(firstNZ, 0)), b = cellRect(splitI);
+      const x0 = a.left - rr.left + 3, x1 = b.right - rr.left - 3;
+      if(splitI < P - 1) sl.style.left = (b.right - rr.left) + "px";
+      const ask = st.ph === "ask";
+      $("braceL").style.left = x0 + "px"; $("braceL").style.width = (x1 - x0) + "px";
+      $("labL").style.left = (x0 + x1) / 2 + "px"; $("labL").innerHTML = `${ask ? "?" : fmt(L)} <span class="w">${nm(splitI, L)}</span>`;
+      if(splitI < P - 1 && R >= 0){
+        const c0 = cellRect(splitI + 1), c1 = cellRect(P - 1), y0 = c0.left - rr.left + 3, y1 = c1.right - rr.left - 3;
+        $("braceR").style.left = y0 + "px"; $("braceR").style.width = (y1 - y0) + "px";
+        $("labR").style.left = (y0 + y1) / 2 + "px"; $("labR").innerHTML = `${ask ? "?" : fmt(R)} <span class="w">ones</span>`;
+      } else { $("braceR").style.opacity = 0; $("labR").style.opacity = 0; }
     }
-    raw.push(n);
-    counts.push(n);
-    if (n !== 0) nonZeroSeen = true;
+  }
+  function paintStmt(){
+    const st = ST[S.step], N = total(S.counts);
+    let h;
+    if(S.mode === "reg"){
+      const c = st.ph === "std" ? trades(S.counts).final : countsAt(Math.min(S.step, trades(S.counts).list.length));
+      const parts = c.map((v, i) => v ? fmt(v * VAL[i]) : "").filter(Boolean);
+      h = (parts.length > 1 ? parts.join(" + ") + " = " : "") + (st.ph === "std" ? `<span class="g">${fmt(N)}</span>` : `<span class="g">${fmt(N)}</span>`);
+    } else if(st.ph === "num") h = `<span class="g">${fmt(N)}</span>`;
+    else {
+      const i = st.i, base = VAL[i], L = Math.floor(N / base), R = N % base, ask = st.ph === "ask";
+      h = `${fmt(N)} = <span class="L">${ask ? "?" : fmt(L)}</span> <span class="pl">${nm(i, L)}</span>` + (R || ask && i < P - 1 ? ` + <span class="R">${ask ? "?" : fmt(R)}</span> <span class="pl">ones</span>` : "");
+    }
+    if($("stmt").dataset.sig !== h){ $("stmt").innerHTML = h; $("stmt").dataset.sig = h; }
+  }
+  function paint(){
+    paintStmt(); paintBoard();
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    $("storyTitle").textContent = S.mode === "reg" ? "Regroup" : "Rename";
+    const st = ST[S.step];
+    shell.story(ST, S.step, { busy:!!S.busy, idle:`<span class="w">${st.tip || ""}</span>` });
+    paintInputs();
   }
 
-  if (!nonZeroSeen) {
-    return { ok: false, error: "Enter at least one non-zero value to make a number." };
+  /* ------------------------------------------------------------ stepping (a trade flies its carry left) */
+  function stopBusy(){ if(S.busy){ clearTimeout(S.busy.t); S.busy.anims.forEach(a => a.cancel()); document.querySelectorAll(".flyCarry").forEach(n => n.remove()); S.busy = null; } }
+  function flyCarry(t, reverse){
+    const a = cellRect(reverse ? t.to : t.from), b = cellRect(reverse ? t.from : t.to);
+    const el = document.createElement("div"); el.className = "flyCarry"; el.textContent = String(t.carry);
+    el.style.fontSize = getComputedStyle($("d0")).fontSize; document.body.appendChild(el);
+    const r = el.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - r.width / 2, sy = a.top + a.height / 2 - r.height / 2, ex = b.left + b.width / 2 - r.width / 2, ey = b.top + b.height / 2 - r.height / 2;
+    const dur = 900;
+    const an = el.animate([{ transform:`translate(${sx}px,${sy}px) scale(1)`, opacity:1 }, { transform:`translate(${(sx + ex) / 2}px,${Math.min(sy, ey) - 60}px) scale(1.1)`, opacity:1, offset:.5 }, { transform:`translate(${ex}px,${ey}px) scale(.8)`, opacity:.2 }], { duration:dur, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
+    an.onfinish = () => el.remove();
+    return { an, dur };
   }
-
-  return { ok: true, raw, counts };
-}
-
-function computeTotalFromCounts(counts) {
-  let total = 0;
-  for (let i = 0; i < counts.length; i++) {
-    total += counts[i] * placeValues[i];
-  }
-  return total;
-}
-
-function computeFullStepSequence(counts) {
-  const temp = counts.slice();
-  const steps = [];
-  const len = temp.length;
-
-  while (true) {
-    let idx = -1;
-    for (let i = len - 1; i > 0; i--) {
-      if (temp[i] > 9) {
-        idx = i;
-        break;
+  function go(k, how){
+    stopBusy();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step; S.step = k;
+    if(S.mode === "reg" && !reduceMotion && how !== "jump" && Math.abs(k - from) === 1){
+      const fwd = k > from, t = trades(S.counts).list[(fwd ? k : from) - 1];
+      if(t && ST[fwd ? k : from].ph === "trade"){
+        /* forward: the place keeps its last digit and the carry flies left; back: the carry flies home */
+        const fl = flyCarry(t, !fwd);
+        S.busy = { anims:[fl.an], t:setTimeout(() => { S.busy = null; paint(); const d = $("d" + (fwd ? t.to : t.from)); d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); }, fl.dur - 120) };
+        /* mid-flight: the giving place already shows what it keeps (forward) */
+        if(fwd){ const c = countsAt(from); c[t.from] = t.keep; $("d" + t.from).innerHTML = digitHTML(t.keep, false); $("cellRow").querySelector(`.cellBox[data-i="${t.from}"]`).classList.toggle("over", false); }
+        else { $("d" + t.to).innerHTML = digitHTML(t.prev, false); }
+        paintStmt(); shell.story(ST, S.step, { busy:true, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+        return;
       }
     }
-    if (idx === -1) break;
-
-    const val = temp[idx];
-    const carry = Math.floor(val / 10);
-    const remain = val % 10;
-    const leftIndex = idx - 1;
-    const prevLeft = temp[leftIndex];
-    const newLeft = prevLeft + carry;
-
-    steps.push({
-      fromIndex: idx,
-      toIndex: leftIndex,
-      carry,
-      remain,
-      prevLeft,
-      newLeft,
-      originalRight: val
-    });
-
-    temp[idx] = remain;
-    temp[leftIndex] = newLeft;
+    paint();
   }
+  function next(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step > 0) go(S.step - 1); }
+  function again(){ go(0, "jump"); }
+  function showAll(){ go(ST.length - 1, "jump"); }
+  function setMode(m){ if(m === S.mode) return; stopBusy(); S.mode = m; save(); S.step = 0; rebuild(); paint(); }
+  function setCounts(c){ stopBusy(); S.counts = c.slice(); S.step = 0; rebuild(); paint(); }
 
-  return { finalCounts: temp.slice(), steps };
-}
-
-/* CARRY VISUAL HELPERS ------------------------------------------- */
-function getDigitCell(index) {
-  const cols = gridEl.querySelectorAll(".pv-column");
-  if (index < 0 || index >= cols.length) return null;
-  return cols[index].querySelector(".pv-digit");
-}
-
-function showCarryBubble(fromIndex, text, toIndex) {
-  const fromCell = getDigitCell(fromIndex);
-  if (!fromCell) return;
-
-  const bubble = document.createElement("div");
-  bubble.className = "carry-bubble";
-  bubble.textContent = text;
-  fromCell.appendChild(bubble);
-
-  if (typeof toIndex === "number") {
-    const toCell = getDigitCell(toIndex);
-    if (toCell) {
-      const fromRect = fromCell.getBoundingClientRect();
-      const toRect = toCell.getBoundingClientRect();
-
-      const fromCenterX = fromRect.left + fromRect.width / 2;
-      const toCenterX   = toRect.left   + toRect.width   / 2;
-
-      const dx = toCenterX - fromCenterX;
-      bubble.style.setProperty("--dx", `${dx}px`);
+  /* random groups: a number, then one or two columns un-traded so a place holds more than 9 */
+  function randomGroups(){
+    const d = +S.set.size;
+    for(let tries = 0; tries < 100; tries++){
+      const N = rnd(Math.pow(10, d - 1), Math.pow(10, d) - 1);
+      const c = String(N).padStart(P, "0").split("").map(Number);
+      const k = rnd(1, 2);
+      let did = 0;
+      for(let n = 0; n < 8 && did < k; n++){
+        const i = rnd(P - d, P - 2);
+        if(c[i] > 0){ const m = rnd(1, Math.min(c[i], 2)); c[i] -= m; c[i + 1] += 10 * m; if(c[i + 1] <= 99) did++; else { c[i] += m; c[i + 1] -= 10 * m; } }
+      }
+      if(did && c.some(v => v > 9) && c.every(v => v <= 99)) return c;
     }
+    return [0, 0, 0, 3, 14, 25];
   }
 
-  setTimeout(() => bubble.remove(), 3500);
-}
-
-/* Prepare animation state from current input grid ---------------- */
-function buildAnimationFromCurrentInputs() {
-  const { ok, raw, counts, error } = readInputCounts();
-  if (!ok) {
-    setError(error);
-    return false;
+  /* ------------------------------------------------------------ panel */
+  function buildInputs(){
+    $("gGrid").innerHTML = NAMES.map((n, i) => `<label>${n.replace(" ", "<br>")}<input type="number" inputmode="numeric" min="0" max="999" data-i="${i}" aria-label="How many ${n}"></label>`).join("");
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "").slice(0, 3);
+        const c = S.counts.slice(); c[+inp.dataset.i] = inp.value === "" ? 0 : +inp.value;
+        const T = trades(c);
+        if(T.final[0] > 9){ $("qMsg").textContent = "That number is too big for this board (more than 999 999)."; $("qMsg").hidden = false; return; }
+        if(total(c) === 0){ $("qMsg").textContent = "Type at least one group."; $("qMsg").hidden = false; return; }
+        $("qMsg").hidden = true; setCounts(c);
+      });
+    });
   }
-
-  const { finalCounts, steps: computedSteps } = computeFullStepSequence(counts);
-
-  originalInputs = raw.slice();
-  originalCounts = counts.slice();
-  targetCounts = finalCounts.slice();
-  currentCounts = counts.slice();
-  steps = computedSteps;
-  stepIndex = 0;
-  currentValue = computeTotalFromCounts(counts);
-
-  isInputMode = false;
-  isFullyRegrouped = steps.length === 0;
-  hideValues = false;
-
-  sliderRow.classList.add("hidden");
-  setSliderEnabled(false);
-  returnBtn.classList.remove("hidden");
-  setError("");
-
-  return true;
-}
-
-/* One forward step (Animate Left) -------------------------------- */
-async function playForwardStep(k) {
-  if (k < 0 || k >= steps.length) return;
-  const step = steps[k];
-  const { fromIndex, toIndex, carry, remain, prevLeft, newLeft } = step;
-
-  currentCounts[fromIndex] = remain;
-  renderDigitCellValue(fromIndex, remain, false);
-
-  showCarryBubble(fromIndex, carry, toIndex);
-  await delay(900);
-
-  const leftCell = getDigitCell(toIndex);
-  let ann = null;
-  if (leftCell) {
-    ann = document.createElement("div");
-    ann.className = "carry-annotation";
-    ann.textContent = `${prevLeft} + ${carry}`;
-    leftCell.appendChild(ann);
+  function paintInputs(){
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      if(document.activeElement === inp) return;
+      const v = S.counts[+inp.dataset.i]; inp.value = v ? v : ""; inp.placeholder = "0"; inp.classList.toggle("over", v > 9);
+    });
   }
+  $("randBtn").addEventListener("click", () => setCounts(randomGroups()));
+  $("clearBtn").addEventListener("click", () => { S.counts = [0, 0, 0, 0, 0, 1]; setCounts(S.counts); $("gGrid").querySelector("input").focus(); });
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("sizeSel").value = S.set.size; $("blocksToggle").checked = S.set.blocks; $("predictToggle").checked = S.set.predict;
+  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); setCounts(randomGroups()); });
+  $("blocksToggle").addEventListener("change", e => { S.set.blocks = e.target.checked; save(); fit(); paint(); });
+  $("predictToggle").addEventListener("change", e => { S.set.predict = e.target.checked; save(); S.step = 0; rebuild(); paint(); });
 
-  await delay(1200);
+  const shell = MMTShell({
+    store:STORE, layout:() => fit(), render:() => { if(!S.busy) paint(); },
+    next, back, again, all:showAll, newQ:() => setCounts(randomGroups()),
+    modes:{ "1":() => setMode("reg"), "2":() => setMode("ren") }
+  });
 
-  if (ann) ann.remove();
-
-  currentCounts[toIndex] = newLeft;
-  renderDigitCellValue(toIndex, newLeft, false);
-
-  await delay(400);
-}
-
-/* One backward step (Animate Right) ------------------------------ */
-async function playBackwardStep(k) {
-  if (k < 0 || k >= steps.length) return;
-  const step = steps[k];
-  const { fromIndex, toIndex, carry, remain, prevLeft, newLeft, originalRight } = step;
-
-  const leftCell = getDigitCell(toIndex);
-  let ann = null;
-  if (leftCell) {
-    ann = document.createElement("div");
-    ann.className = "carry-annotation";
-    ann.textContent = `${prevLeft} + ${carry}`;
-    leftCell.appendChild(ann);
-  }
-
-  await delay(800);
-
-  currentCounts[toIndex] = prevLeft;
-  renderDigitCellValue(toIndex, prevLeft, false);
-
-  showCarryBubble(toIndex, carry, fromIndex);
-  await delay(900);
-
-  currentCounts[fromIndex] = originalRight;
-  renderDigitCellValue(fromIndex, originalRight, false);
-
-  if (ann) ann.remove();
-  await delay(400);
-}
-
-/* EVENTS ---------------------------------------------------------- */
-
-// Enter: go straight to fully regrouped view
-enterBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-
-  if (isInputMode) {
-    if (!buildAnimationFromCurrentInputs()) return;
-  }
-
-  currentCounts = targetCounts.slice();
-  stepIndex = steps.length;
-  isFullyRegrouped = true;
-  hideValues = false;
-
-  updateAll();
-});
-
-// Animate Left: one regroup step to the left
-animateLeftBtn.addEventListener("click", async () => {
-  if (isAnimating) return;
-
-  if (isInputMode) {
-    if (!buildAnimationFromCurrentInputs()) return;
-    renderDigitGrid();
-  }
-
-  if (stepIndex >= steps.length) {
-    isFullyRegrouped = true;
-    hideValues = false;
-    updateAll();
-    return;
-  }
-
-  isAnimating = true;
-  await playForwardStep(stepIndex);
-  stepIndex++;
-  if (stepIndex >= steps.length) {
-    isFullyRegrouped = true;
-    hideValues = false;
-  }
-  isAnimating = false;
-  updateAll();
-});
-
-// Animate Right: undo one regroup step
-animateRightBtn.addEventListener("click", async () => {
-  if (isAnimating || isInputMode) return;
-  if (stepIndex <= 0) return;
-
-  isAnimating = true;
-
-  if (isFullyRegrouped) {
-    isFullyRegrouped = false;
-  }
-
-  const k = stepIndex - 1;
-  await playBackwardStep(k);
-  stepIndex--;
-
-  isAnimating = false;
-  updateAll();
-});
-
-// Return to input: restore typed groups
-returnBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-
-  isInputMode = true;
-  currentValue = null;
-  hideValues = false;
-
-  originalCounts = new Array(placeNames.length).fill(0);
-  currentCounts = new Array(placeNames.length).fill(0);
-  targetCounts = new Array(placeNames.length).fill(0);
-  steps = [];
-  stepIndex = 0;
-  isFullyRegrouped = false;
-
-  sliderRow.classList.add("hidden");
-  setSliderEnabled(false);
-  resultRow.classList.add("hidden");
-  visualsRow.classList.add("hidden");
-
-  updateAnimateButtonsState();
-  setError("");
-  updateAll();
-});
-
-// Reset: clear everything
-resetBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-
-  isInputMode = true;
-  currentValue = null;
-  hideValues = false;
-  originalInputs = new Array(placeNames.length).fill("");
-  inputCounts = new Array(placeNames.length).fill(0);
-
-  originalCounts = new Array(placeNames.length).fill(0);
-  currentCounts = new Array(placeNames.length).fill(0);
-  targetCounts = new Array(placeNames.length).fill(0);
-  steps = [];
-  stepIndex = 0;
-  isFullyRegrouped = false;
-
-  splitSlider.value = 3;
-  sliderRow.classList.add("hidden");
-  setSliderEnabled(false);
-  resultRow.classList.add("hidden");
-  visualsRow.classList.add("hidden");
-
-  leftVisualTitle.textContent = "";
-  rightVisualTitle.textContent = "";
-  leftImageWrapper.innerHTML = "";
-  rightImageWrapper.innerHTML = "";
-  leftMultiplier.textContent = "";
-  rightMultiplier.textContent = "";
-
-  setError("");
-  updateAnimateButtonsState();
-  updateAll();
-});
-
-splitSlider.addEventListener("input", () => {
-  if (isInputMode || !isFullyRegrouped) return;
-  updateAll();
-});
-
-window.addEventListener("keydown", (e) => {
-  if (isInputMode || !isFullyRegrouped) return;
-  let v = Number(splitSlider.value);
-  const maxIndex = placeNames.length - 1;
-  if (e.key === "ArrowLeft") {
-    e.preventDefault();
-    splitSlider.value = Math.max(0, v - 1);
-  }
-  if (e.key === "ArrowRight") {
-    e.preventDefault();
-    splitSlider.value = Math.min(maxIndex, v + 1);
-  }
-  updateAll();
-});
-
-/* Hide / Show values toggle -------------------------------------- */
-hideBtn.addEventListener("click", () => {
-  if (isInputMode || !isFullyRegrouped) return;
-  hideValues = !hideValues;
-  hideBtn.textContent = hideValues ? "Show values" : "Hide values";
-  updateExploreView();
-});
-
-/* Header buttons ------------------------------------------------- */
-exploreBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-  // always in explore mode now; this just ensures values are shown
-  hideValues = false;
-  updateAll();
-});
-
-flashBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-  window.location.href = "partition-flash.html";
-});
-
-quizBtn.addEventListener("click", () => {
-  if (isAnimating) return;
-  window.location.href = "student-flash.html";
-});
-
-/* INITIAL --------------------------------------------------------- */
-setSliderEnabled(false);
-updateAnimateButtonsState();
-renderGrid();
+  window.__PS__ = { S, trades, total, setCounts, randomGroups, setMode, go, next, back, again, showAll, get ST(){ return ST; }, shell:() => shell };
+  buildChart(); buildInputs(); fit(); rebuild(); paint();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); paint(); });
+})();
 </script>
 </body>
 </html>

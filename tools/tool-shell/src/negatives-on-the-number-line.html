@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Number Line — Missing Value | Mills Maths Tools</title>
+  <meta name="description" content="Find the missing value on a number line: work out what one jump is worth from two neighbouring numbers, count along to the gap, then fill in the whole line to check." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Number Line — Missing Value ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .axis{ stroke:var(--line); stroke-width:3.4; stroke-linecap:round; }
+    .tick{ stroke:var(--line); stroke-width:3.2; stroke-linecap:round; }
+    .tickHit{ fill:transparent; cursor:pointer; }
+    .tickHit:hover + .tick, .tick.hot{ stroke:var(--blue); }
+    .lab{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:hanging; fill:var(--ink); }
+    .lab.soft{ fill:#64748b; font-weight:600; } .lab.count{ fill:#6d28d9; } .lab.shown{ fill:var(--blue-dark); }
+    .lab.anchor{ fill:var(--ink); }
+    .box rect{ fill:var(--ink); } .box text{ fill:#fff; font-family:var(--uiFont); font-weight:950; text-anchor:middle; dominant-baseline:central; }
+    .box.pulse rect{ animation:boxPulse 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+    @keyframes boxPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+    .ans rect{ fill:#dcfce7; stroke:#22c55e; stroke-width:2.2; } .ans text{ fill:var(--green-dark); font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    .pair{ fill:rgba(37,99,235,.10); stroke:rgba(37,99,235,.45); stroke-width:2; }
+    .arc path{ fill:none; stroke-width:3.2; stroke-linecap:round; }
+    .arc.step path{ stroke:var(--blue); } .arc.step polygon{ fill:var(--blue); } .arc.step text{ fill:var(--blue-dark); }
+    .arc.hop path{ stroke:var(--purple); } .arc.hop polygon{ fill:var(--purple); } .arc.hop text{ fill:#6d28d9; }
+    .arc text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .stmt{ font-size:clamp(1.7rem,3.2vw,2.7rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.8vw,3.2rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.3rem,4.4vw,3.7rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cB{ color:var(--blue-dark); } .stmt .cP{ color:#6d28d9; } .stmt .cG{ color:var(--green-dark); }
+    .stmt .box1{ display:inline-block; background:var(--ink); color:#fff; border-radius:.25em; padding:0 .3em; font-family:var(--uiFont); font-weight:950; font-size:.8em; }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cP, .hint .cP{ color:#6d28d9; } .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .sLine .m .box1, .hint .box1{ display:inline-block; background:var(--ink); color:#fff; border-radius:.25em; padding:0 .3em; font-family:var(--uiFont); font-weight:950; font-size:.8em; }
+    .ownGrid{ display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end; margin-top:8px; }
+    .ownGrid label{ display:flex; flex-direction:column; gap:4px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .ownGrid .numIn{ width:100%; box-sizing:border-box; height:40px; font-size:1.15rem; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .rangeSel{ width:100%; font:inherit; font-weight:800; font-size:.92rem; border:1px solid var(--border); border-radius:10px; padding:8px; background:#fff; color:var(--ink); }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Number Line &mdash; Missing Value</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New lines</div>
+            <label class="sw"><input type="checkbox" id="halfToggle"><span class="track"></span><span>Halves (steps and numbers like 2.5)</span></label>
+            <label class="sw"><input type="checkbox" id="negToggle" checked><span class="track"></span><span>Put the gap among the negatives</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span>Finish by filling in the whole line</span></label>
+            <p class="settingsNote">Before the steps, click any tick to show its number: a hint for one student without giving the answer away.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-addition/">Integer Add/Subtract &mdash; Explore<small>Jump to zero first</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-combined-signs/">Integer Add/Subtract &mdash; Vectors<small>Combined signs: 5 &minus; (&minus;3)</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New line (Enter)">New line</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of numbers">
+            <button class="modeBtn" id="mode_pos" role="tab" aria-selected="false" type="button" title="Counting numbers (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">0+</span><span class="txt">Positive<small>from 0 up</small></span>
+            </button>
+            <button class="modeBtn" id="mode_int" role="tab" aria-selected="true" type="button" title="Integers (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&plusmn;</span><span class="txt">Integers<small>with negatives</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-INT-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Number line with a missing value"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The line">
+          <div class="pHead"><span class="pTitle">The line</span></div>
+          <select class="rangeSel" id="rangeSel" aria-label="Range of numbers"></select>
+          <div class="ownGrid">
+            <label>Jump<input class="numIn" id="ownStep" inputmode="decimal" autocomplete="off" aria-label="Your own jump size"></label>
+            <label>Middle<input class="numIn" id="ownMid" inputmode="decimal" autocomplete="off" aria-label="Your own middle number"></label>
+            <button class="chipBtn" id="ownBtn" type="button" style="height:40px">Use</button>
+          </div>
+          <p class="pNote" id="ownNote">Or set your own jump and middle number.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">What is the missing value?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new line &middot; <kbd>1</kbd> <kbd>2</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const r1 = x => Math.round(x * 10) / 10;
+  const EPS = 1e-9;
+
+  /* THE IDEA: eleven equally spaced ticks, three numbers shown and one gap. Two of the shown numbers are
+     neighbours, so their difference is what ONE jump is worth. Count along from the nearest shown number
+     to the gap, one jump at a time, then fill in the whole line: it must agree with the third number. */
+  const PRESETS = {
+    pos:[
+      { id:"pos_0_10",   label:"0 to 10",           min:0, max:10,  mid:[5, 10],  steps:[1] },
+      { id:"pos_0_20",   label:"0 to 20",           min:0, max:20,  mid:[5, 20],  steps:[1] },
+      { id:"pos_0_20_h", label:"0 to 20, jumps of 1, 2 or 5", min:0, max:20, mid:[5, 20], steps:[1, 2, 5] },
+      { id:"pos_0_100",  label:"0 to 100",          min:0, max:100, mid:[5, 100], steps:[1, 2, 5, 10] },
+      { id:"pos_0_100_h",label:"0 to 100, any jump to 10", min:0, max:100, mid:[5, 100], steps:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      { id:"pos_0_200",  label:"0 to 200",          min:0, max:200, mid:[5, 200], steps:[1, 2, 5, 10] }
+    ],
+    int:[
+      { id:"int_10",     label:"−10 to 10",            min:-10,   max:10,   mid:[-10, 10],     steps:[1] },
+      { id:"int_10_h",   label:"−10 to 10, jumps to 4", min:-10,   max:10,   mid:[-10, 10],     steps:[1, 2, 3, 4] },
+      { id:"int_20",     label:"−20 to 20",            min:-20,   max:20,   mid:[-20, 20],     steps:[1, 2, 5] },
+      { id:"int_20_h",   label:"−20 to 20, jumps to 5", min:-20,   max:20,   mid:[-20, 20],     steps:[1, 2, 3, 4, 5] },
+      { id:"int_100",    label:"−100 to 100",          min:-100,  max:100,  mid:[-100, 100],   steps:[1, 2, 5, 10] },
+      { id:"int_100_h",  label:"−100 to 100, any jump to 10", min:-100, max:100, mid:[-100, 100], steps:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      { id:"int_1000",   label:"−1000 to 1000",        min:-1000, max:1000, mid:[-1000, 1000], steps:[1, 2, 10, 100] }
+    ]
+  };
+  const STORE = "mmt.missingValue.v2";
+  const S = { kind:"int", preset:"int_10", step:0, p:1, anim:0, jump:1, mid:0, vals:[], target:4, anchors:new Set([0, 1, 10]), shown:new Set(),
+    set:{ half:false, neg:true, check:true } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv){ if(sv.set) Object.assign(S.set, sv.set); if(sv.kind) S.kind = sv.kind; if(sv.preset) S.preset = sv.preset; } } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, kind:S.kind, preset:S.preset })); } catch(e){} };
+  const recent = [];
+
+  function fmt(v){ v = r1(v); const d = Math.abs(v - Math.round(v)) < EPS ? 0 : 1; const s = Math.abs(v).toFixed(d); return v < 0 ? "−" + s : s; }
+  const cB = s => `<span class="cB">${s}</span>`, cP = s => `<span class="cP">${s}</span>`, cG = s => `<span class="cG">${s}</span>`;
+  const BOX = '<span class="box1">?</span>';
+
+  /* ------------------------------------------------------------ making a line */
+  function stepsWithHalves(list){ const o = []; list.forEach(x => { o.push(x); o.push(r1(x + .5)); }); return [...new Set(o)].sort((a, b) => a - b); }
+  function presetObj(){ return PRESETS[S.kind].find(p => p.id === S.preset) || PRESETS[S.kind][0]; }
+  function rollPreset(){
+    const pr = presetObj(), half = S.set.half, steps = half ? stepsWithHalves(pr.steps) : pr.steps;
+    for(let t = 0; t < 300; t++){
+      const st = pick(steps), lo = Math.max(pr.min + 5 * st, pr.mid[0]), hi = Math.min(pr.max - 5 * st, pr.mid[1]);
+      if(lo > hi) continue;
+      const m = half ? rnd(Math.ceil(lo * 2), Math.floor(hi * 2)) / 2 : rnd(Math.ceil(lo), Math.floor(hi));
+      if(!Number.isFinite(m)) continue;
+      return { jump:r1(st), mid:r1(m) };
+    }
+    return { jump:1, mid:pr.min + 5 };
+  }
+  function nice(v){
+    const av = Math.abs(v), isInt = Math.abs(v - Math.round(v)) < EPS;
+    if(!isInt) return Math.abs(Math.abs(v - Math.floor(v)) - .5) < EPS && av < 10;
+    const iv = Math.round(v);
+    if(av >= 100) return iv % 10 === 0;
+    if(av >= 10) return iv % 10 === 0;
+    return true;
+  }
+  function pickAnchors(vals, t){
+    const pairs = [];
+    for(let i = 0; i < 10; i++){ if(i === t || i + 1 === t) continue; pairs.push({ i, s:(nice(vals[i]) ? 2 : 0) + (nice(vals[i + 1]) ? 2 : 0) }); }
+    const best = Math.max(...pairs.map(p => p.s)), pr = pick(pairs.filter(p => p.s === best));
+    const far = [];
+    for(let j = 0; j < 11; j++){ if(j === t || j === pr.i || j === pr.i + 1) continue; far.push({ j, s:(nice(vals[j]) ? 3 : 0) + Math.abs(j - pr.i) * .25 }); }
+    const bf = Math.max(...far.map(f => f.s));
+    return { pair:pr.i, far:pick(far.filter(f => f.s === bf)).j };
+  }
+  function makeLine(jump, mid){
+    const vals = []; for(let i = 0; i < 11; i++) vals.push(r1(mid + (i - 5) * jump));
+    for(let a = 0; a < 120; a++){
+      let t;
+      const neg = vals.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0);
+      if(S.set.neg && neg.length && Math.random() < .7) t = pick(neg); else t = rnd(0, 10);
+      const an = pickAnchors(vals, t);
+      const sig = `${fmt(vals[t])}|${t}`;
+      if(recent.includes(sig) && a < 100) continue;
+      recent.push(sig); while(recent.length > 5) recent.shift();
+      return { vals, t, pair:an.pair, far:an.far };
+    }
+    return { vals, t:4, pair:0, far:10 };
+  }
+  function setLine(jump, mid){
+    stopAnim();
+    const L = makeLine(jump, mid);
+    S.jump = jump; S.mid = mid; S.vals = L.vals; S.target = L.t; S.pair = L.pair; S.far = L.far;
+    S.anchors = new Set([L.pair, L.pair + 1, L.far]); S.shown = new Set();
+    S.step = 0; S.p = 1; ST = steps();
+    $("ownStep").value = fmt(jump).replace("−", "-"); $("ownMid").value = fmt(mid).replace("−", "-");
+    render();
+  }
+  const newQ = () => { const q = rollPreset(); setLine(q.jump, q.mid); };
+
+  /* nearest shown number to the gap (ties go to the left so we count up) */
+  function startIdx(){
+    let best = null;
+    [...S.anchors].forEach(i => { const d = Math.abs(i - S.target); if(best === null || d < best.d || (d === best.d && i < best.i)) best = { i, d }; });
+    return best.i;
+  }
+  const hopsCount = () => Math.abs(S.target - startIdx());
+  const hopDir = () => Math.sign(S.target - startIdx());
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const a = S.vals[S.pair], b = S.vals[S.pair + 1], j = S.jump, s0 = startIdx(), n = hopsCount(), d = hopDir();
+    const seq = []; for(let k = 1; k <= n; k++) seq.push(k === n ? BOX : fmt(S.vals[s0 + d * k]));
+    const out = [{ ph:"q", t:"What is the missing value?", m:`${fmt(S.vals[S.far])}, &nbsp;${fmt(a)}, &nbsp;${fmt(b)} &nbsp;and&nbsp; ${BOX}`, tip:"Write it. Show me. Then press Next to work it out together." }];
+    out.push({ ph:"step", t:"What is one jump worth?", btn:"One jump", m:`${cB(fmt(a))} to ${cB(fmt(b))} is ${cB("+" + fmt(j))}`,
+      tip:`These two are neighbours, so the difference is one jump: ${fmt(b)} − ${fmt(a).replace(/^−/, "(−") + (a < 0 ? ")" : "")} = ${fmt(j)}.` });
+    out.push({ ph:"count", t:`Count ${d > 0 ? "on" : "back"} to the gap`, btn:"Count", m:`${fmt(S.vals[s0])}, ${seq.map(x => cP(x)).join(", ")}`,
+      tip:`From ${fmt(S.vals[s0])}, ${n} jump${n === 1 ? "" : "s"} of ${d > 0 ? "+" : "−"}${fmt(j)} ${n === 1 ? "lands" : "land"} on the gap.` });
+    out.push({ ph:"ans", t:"The missing value", btn:"Answer", m:`${BOX} = ${cG(fmt(S.vals[S.target]))}`,
+      tip: S.vals[S.target] < 0 ? `It is a negative number: ${fmt(Math.abs(S.vals[S.target]))} to the left of zero.` : `The missing value is ${fmt(S.vals[S.target])}.` });
+    if(S.set.check) out.push({ ph:"check", t:"Fill in the whole line", btn:"Check", m:`every tick is ${fmt(j)} more than the one before`,
+      tip:`It lines up with ${fmt(S.vals[S.far])}: the answer fits the whole line.` });
+    return out;
+  }
+  const phIdx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => phIdx(n) > -1 && S.step >= phIdx(n);
+  const ph = () => ST[S.step].ph;
+
+  /* ------------------------------------------------------------ geometry + drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
+    const padX = clamp(W * .07, 34, 90);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    const maxLen = Math.max(...S.vals.map(v => fmt(v).length));
+    const gap = (W - 2 * padX) / 10;
+    const fsz = Math.min(clamp(H * .075, 16, 30) * fs, gap / (maxLen * .62 + .4));
+    return { W, H, x0:padX, x1:W - padX, gap, lineY:H * .56, fsz, arcH:clamp(H * .16, 26, 72) };
+  }
+  const X = i => G.x0 + i * G.gap;
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls || "" }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p, y = G.lineY, ly = y + 24;
+    el("line", { x1:G.x0 - 24, y1:y, x2:G.x1 + 24, y2:y, class:"axis" }, svg);
+    el("polygon", { points:`${G.x0 - 34},${y} ${G.x0 - 18},${y - 9} ${G.x0 - 18},${y + 9}`, fill:"var(--line)" }, svg);
+    el("polygon", { points:`${G.x1 + 34},${y} ${G.x1 + 18},${y - 9} ${G.x1 + 18},${y + 9}`, fill:"var(--line)" }, svg);
+    // the neighbouring pair, highlighted while we find the jump
+    const stepF = P === "step" ? p : (reached("count") && !reached("ans") ? 1 : 0);
+    if(stepF > 0 && P !== "check"){
+      const x1 = X(S.pair) - G.fsz * 1.3, x2 = X(S.pair + 1) + G.fsz * 1.3;
+      el("rect", { x:x1, y:ly - 6, width:x2 - x1, height:G.fsz * 1.5, rx:G.fsz * .5, class:"pair", opacity:Math.min(1, stepF * 2) }, svg);
+    }
+    for(let i = 0; i < 11; i++){
+      const g = el("g", {}, svg);
+      const hit = el("rect", { x:X(i) - G.gap / 2, y:y - 30, width:G.gap, height:70, class:"tickHit", "data-i":i }, g);
+      el("line", { x1:X(i), y1:y - 15, x2:X(i), y2:y + 15, class:"tick" + (S.shown.has(i) ? " hot" : "") }, g);
+      if(S.step === 0) hit.addEventListener("click", () => { if(i === S.target) return; S.shown.add(i); render(); });
+    }
+    // jump arc between the pair
+    if(stepF > 0 && P !== "check" && !reached("ans")) arc(svg, S.pair, S.pair + 1, stepF, "step", "+" + fmt(S.jump));
+    // counting hops
+    const n = hopsCount(), d = hopDir(), s0 = startIdx();
+    const hopF = P === "count" ? p * n : (reached("ans") && !reached("check") ? n : 0);
+    for(let k = 0; k < n; k++){
+      const f = clamp(hopF - k, 0, 1);
+      if(f <= 0) break;
+      arc(svg, s0 + d * k, s0 + d * (k + 1), f, "hop", (d > 0 ? "+" : "−") + fmt(S.jump));
+    }
+    // labels
+    const counted = new Set(); for(let k = 1; k <= Math.floor(hopF + EPS); k++) counted.add(s0 + d * k);
+    for(let i = 0; i < 11; i++){
+      if(i === S.target) continue;
+      let cls = null;
+      if(S.anchors.has(i)) cls = "anchor";
+      else if(reached("check")) cls = "soft";
+      else if(counted.has(i)) cls = "count";
+      else if(S.shown.has(i)) cls = "shown";
+      if(cls){ const t = txt(svg, X(i), ly, fmt(S.vals[i]), "lab " + cls, G.fsz); if(cls === "soft" && P === "check") t.setAttribute("opacity", clamp(p * 2 - Math.abs(i - S.target) * .08, 0, 1).toFixed(2)); }
+    }
+    const tx = X(S.target), bw = Math.max(G.fsz * 2.3, fmt(S.vals[S.target]).length * G.fsz * .62 + 22), bh = G.fsz * 1.6;
+    if(reached("ans")){
+      const g = el("g", { class:"ans" }, svg);
+      el("rect", { x:tx - bw / 2, y:ly - 8, width:bw, height:bh, rx:bh / 2 }, g);
+      txt(g, tx, ly - 8 + bh / 2, fmt(S.vals[S.target]), "", G.fsz * 1.05);
+    } else {
+      const g = el("g", { class:"box" + (S.step === 0 ? " pulse" : "") }, svg);
+      el("rect", { x:tx - bw / 2, y:ly - 8, width:bw, height:bh, rx:10 }, g);
+      txt(g, tx, ly - 8 + bh / 2, "?", "", G.fsz * 1.1);
+    }
+    paintStmt(); paintPanel();
+  }
+  function arc(svg, i1, i2, f, cls, lab){
+    const x1 = X(i1), x2 = X(i2), y = G.lineY - 8, h = Math.min(G.arcH, Math.abs(x2 - x1) * .7);
+    const cx = (x1 + x2) / 2, cy = y - h * 1.33;
+    const pt = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const g = el("g", { class:"arc " + cls }, svg), pts = [];
+    for(let i = 0; i <= 24 * f; i++) pts.push(pt(i / 24));
+    pts.push(pt(f));
+    el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") }, g);
+    const [ex, ey] = pt(f), [px, py] = pt(Math.max(0, f - .05)), ang = Math.atan2(ey - py, ex - px), s = 9;
+    el("polygon", { points:`${ex},${ey} ${ex - s * Math.cos(ang - .45)},${ey - s * Math.sin(ang - .45)} ${ex - s * Math.cos(ang + .45)},${ey - s * Math.sin(ang + .45)}` }, g);
+    if(f > .6) txt(g, cx, y - h - 8, lab, "", Math.min(G.fsz * .9, G.gap * .42));
+  }
+  function paintStmt(){
+    const P = ph(), a = S.vals[S.pair], b = S.vals[S.pair + 1];
+    let h;
+    if(P === "q") h = `What is the missing value?`;
+    else if(P === "step") h = `one jump: ${cB(fmt(b))} − ${cB(a < 0 ? "(" + fmt(a) + ")" : fmt(a))} = ${cB(fmt(S.jump))}`;
+    else if(P === "count"){
+      const s0 = startIdx(), d = hopDir(), n = hopsCount(), sg = d > 0 ? "+" : "−";
+      const body = n <= 4 ? Array(n).fill(`${sg} ${cP(fmt(S.jump))}`).join(" ") : `${sg} ${n} &times; ${cP(fmt(S.jump))}`;
+      h = `${fmt(S.vals[s0])} ${body} = <span class="q">?</span>`;
+    }
+    else h = `${BOX} = ${cG(fmt(S.vals[S.target]))}`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    const idle = S.step === 0 ? `Write it. Show me. &nbsp;<span class="w">Click a tick to show its number as a hint.</span>` : `<span class="w">${ST[S.step].tip || ""}</span>`;
+    shell.story(ST, S.step, { busy:!!S.anim, idle });
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => P === "step" ? 650 : P === "count" ? clamp(hopsCount() * 480, 500, 3600) : P === "check" ? 900 : 0;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = ph() === "count" ? t : easeIO(t); }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(700, d * .45), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; S.shown = new Set(); render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+
+  /* ------------------------------------------------------------ panel + settings */
+  function fillRanges(){
+    const sel = $("rangeSel"); sel.innerHTML = "";
+    PRESETS[S.kind].forEach(p => sel.appendChild(new Option(p.label, p.id)));
+    if(!PRESETS[S.kind].some(p => p.id === S.preset)) S.preset = PRESETS[S.kind][0].id;
+    sel.value = S.preset;
+    ["pos", "int"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.kind)));
+    $("negToggle").disabled = S.kind === "pos";
+  }
+  function setKind(k){ if(S.kind === k) return; S.kind = k; S.preset = PRESETS[k][0].id; save(); fillRanges(); newQ(); }
+  ["pos", "int"].forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  $("rangeSel").addEventListener("change", e => { S.preset = e.target.value; save(); newQ(); });
+  function useOwn(){
+    const sIn = $("ownStep"), mIn = $("ownMid");
+    const st = Number(sIn.value.replace(/[−–]/g, "-")), md = Number(mIn.value.replace(/[−–]/g, "-"));
+    [sIn, mIn].forEach(n => n.classList.remove("bad"));
+    let bad = null, msg = "";
+    if(!(st > 0) || st > 1000 || Math.abs(r1(st) - st) > EPS){ bad = sIn; msg = "The jump needs to be more than 0 (up to 1000, one decimal place)."; }
+    else if(!Number.isFinite(md) || Math.abs(md) > 10000 || Math.abs(r1(md) - md) > EPS){ bad = mIn; msg = "The middle number needs to be between −10 000 and 10 000."; }
+    if(bad){ $("ownNote").textContent = msg; void bad.offsetWidth; bad.classList.add("bad"); return; }
+    $("ownNote").textContent = "Or set your own jump and middle number.";
+    setLine(r1(st), r1(md));
+  }
+  $("ownBtn").addEventListener("click", useOwn);
+  ["ownStep", "ownMid"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } }));
+  $("halfToggle").checked = S.set.half; $("negToggle").checked = S.set.neg; $("checkToggle").checked = S.set.check;
+  $("halfToggle").addEventListener("change", e => { S.set.half = e.target.checked; save(); newQ(); });
+  $("negToggle").addEventListener("change", e => { S.set.neg = e.target.checked; save(); newQ(); });
+  $("checkToggle").addEventListener("change", e => { S.set.check = e.target.checked; save(); const k = S.step; ST = steps(); S.step = Math.min(k, ST.length - 1); S.p = 1; render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("pos"), "2":() => setKind("int") }
+  });
+  window.__MV__ = { S, get ST(){ return ST; }, setLine, newQ, go, next, back, again, showAll, render, startIdx, shell:() => shell };
+  fillRanges();
+  newQ();
+})();
+</script>
+</body>
+</html>

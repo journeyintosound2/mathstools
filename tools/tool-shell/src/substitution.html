@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Substitution in Algebra | Mills Maths Tools</title>
+  <meta name="description" content="Substitution as a function machine: read the rule as a machine, put the number in for every letter, and watch each operation happen in the machine and in the written working at the same time." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Substitution ---------- */
+    .boardInner{ position:absolute; inset:0; display:flex; flex-direction:column; }
+    #machine{ flex:1 1 auto; min-height:0; width:100%; display:block; user-select:none; -webkit-user-select:none; }
+    .wire{ fill:none; stroke:#94a3b8; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+    .wire.done{ stroke:#60a5fa; }
+    .arrowHead{ fill:#94a3b8; } .arrowHead.done{ fill:#60a5fa; }
+    .box rect{ fill:#fff; stroke:#475569; stroke-width:2.6; }
+    .box.merge rect{ fill:#f8fafc; }
+    .box.live rect{ fill:#fff7ed; stroke:var(--orange); stroke-width:4.5; }
+    .box.used rect{ stroke:#93c5fd; }
+    .box text{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; dominant-baseline:central; }
+    .box.live text{ fill:var(--orange-dark); }
+    .hop rect{ fill:#eff6ff; stroke:#3b82f6; stroke-width:2.4; stroke-dasharray:6 5; }
+    .hop text.letter{ font-family:var(--mathFont); font-style:italic; font-weight:600; fill:var(--blue-dark); text-anchor:middle; dominant-baseline:central; }
+    .tray rect{ fill:#f0fdf4; stroke:#22c55e; stroke-width:2.4; stroke-dasharray:6 5; }
+    .tray.full rect{ stroke-dasharray:none; stroke-width:3.4; }
+    .capt{ font-family:var(--uiFont); font-weight:850; fill:#94a3b8; text-anchor:middle; letter-spacing:.04em; }
+    .exprLab{ font-family:var(--mathFont); fill:#475569; text-anchor:middle; dominant-baseline:hanging; }
+    .exprLab tspan.v{ font-style:italic; }
+    .trail{ font-family:var(--mathFont); font-weight:700; fill:#64748b; text-anchor:middle; }
+    .ball circle{ fill:url(#ballGrad); stroke:#fff; stroke-width:3; }
+    .ball.out circle{ fill:url(#ballGradG); }
+    .ball text{ font-family:var(--uiFont); font-weight:900; fill:#fff; text-anchor:middle; dominant-baseline:central; }
+    .working{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow:hidden; padding:2px 8px 4px; }
+    .working .wGrid{ line-height:1.22; display:grid; grid-template-columns:auto auto; column-gap:.4em; row-gap:.06em; align-items:baseline; font-family:var(--mathFont); color:var(--ink); }
+    .working .wGrid > span{ transition:opacity .35s ease; white-space:nowrap; }
+    .working .eq{ text-align:right; color:#64748b; }
+    .working .ex.cur{ color:var(--ink); }
+    .working .ex.old{ color:#64748b; }
+    .working .ghostLine{ opacity:0; }
+    .working.off{ display:none; }
+    .machineOff #machine{ display:none; } .machineOff .working{ flex:1 1 auto; justify-content:center; }
+    .mv{ font-style:italic; font-family:var(--mathFont); }
+    .val{ color:var(--blue-dark); font-weight:700; transition:opacity .3s; }
+    .val.pending{ opacity:0; }
+    .hid{ color:#7c3aed; font-weight:800; }
+    .nx{ background:rgba(249,115,22,.16); box-shadow:inset 0 -.12em 0 var(--orange); border-radius:.18em; padding:0 .06em; }
+    .res{ color:var(--green-dark); font-weight:700; }
+    sup{ font-size:.62em; line-height:0; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .when{ font-family:var(--uiFont); font-weight:800; font-size:.5em; color:#64748b; margin:0 .2em 0 .5em; }
+    .valChip{ display:inline-flex; align-items:baseline; gap:.18em; background:#eff6ff; border:2px solid #93c5fd; border-radius:.5em; padding:0 .32em; font-size:.82em; color:var(--blue-dark); }
+    .valChip + .valChip{ margin-left:.25em; }
+    .flyV{ position:fixed; z-index:60; pointer-events:none; font-family:var(--mathFont); font-weight:700; color:var(--blue-dark); white-space:nowrap; }
+    .ownRow{ display:flex; gap:8px; align-items:center; }
+    .ownRow .numIn{ flex:1; min-width:0; width:100%; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.25rem; height:42px; }
+    .ownRow .numIn.vals{ font-size:1.1rem; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .ownLab{ font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--line-soft); margin:8px 0 3px; }
+    .ioTable{ width:100%; border-collapse:separate; border-spacing:0; font-family:var(--mathFont); font-size:1.15rem; margin-top:2px; }
+    .ioTable th{ font-weight:700; color:#475569; background:#f1f5f9; padding:5px 8px; text-align:center; border-bottom:2px solid var(--border); }
+    .ioTable th:first-child{ border-top-left-radius:10px; } .ioTable th:last-child{ border-top-right-radius:10px; }
+    .ioTable td{ padding:4px 8px; text-align:center; border-bottom:1px solid var(--border); }
+    .ioTable td.in{ color:var(--blue-dark); font-weight:700; } .ioTable td.out{ color:var(--green-dark); font-weight:700; }
+    .ioTable tr.now td{ background:#fffbeb; } .ioTable td.q{ color:var(--line-soft); }
+    .ioWrap{ max-height:220px; overflow:auto; }
+    @media (max-width:980px){ .app:not(.fs) .boardWrap{ height:clamp(440px,74vh,660px); } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Substitution in Algebra</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="machineToggle" checked><span class="track"></span><span>Show the function machine</span></label>
+            <label class="sw"><input type="checkbox" id="workToggle" checked><span class="track"></span><span>Show the written working</span></label>
+            <label class="sw"><input type="checkbox" id="trailToggle" checked><span class="track"></span><span>Leave each value on its wire</span></label>
+            <label class="sw"><input type="checkbox" id="brackToggle"><span class="track"></span><span>Brackets around every substituted value</span></label>
+            <p class="settingsNote">Brackets always go around a negative value, so its sign stays with it.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>Function machines to substitution</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/algebra/substitution.html">Worksheet Creator<small>Printable substitution practice</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/algebra/substitution.html">Student Quiz<small>Practise substitution</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">Polypad Function Machines &#8599;<small>By Amplify (opens a new tab)</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New rule (Enter)">New rule</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of rule">
+            <button class="modeBtn" id="mode_one" role="tab" type="button" title="One step (1)"><span class="sym" aria-hidden="true">x+3</span><span class="txt">One step<small>one operation</small></span></button>
+            <button class="modeBtn" id="mode_two" role="tab" type="button" title="Two steps (2)"><span class="sym" aria-hidden="true">&times;+</span><span class="txt">Two steps<small>order matters</small></span></button>
+            <button class="modeBtn" id="mode_inputs" role="tab" type="button" title="Two inputs (3)"><span class="sym" aria-hidden="true">a+b</span><span class="txt">Two inputs<small>two letters, x twice</small></span></button>
+            <button class="modeBtn" id="mode_neg" role="tab" type="button" title="Negatives (4)"><span class="sym" aria-hidden="true">&minus;3</span><span class="txt">Negatives<small>negative inputs</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-ALG-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="boardInner" id="boardInner">
+            <svg id="machine" role="img" aria-label="A function machine"></svg>
+            <div class="working" id="working" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The rule">
+          <div class="pHead"><span class="pTitle">The rule</span></div>
+          <div class="pRow">
+            <button class="chipBtn" id="againInBtn" type="button" title="Same rule, new input (I)">&#8635; Same rule, new input</button>
+            <button class="chipBtn" id="genBtn" type="button" title="New rule (Enter)">&#9860; New rule</button>
+          </div>
+          <div class="ownLab">Type your own</div>
+          <div class="ownRow"><input class="numIn" id="ownExpr" autocomplete="off" spellcheck="false" aria-label="Your own expression, for example 3x + 5" placeholder="3x + 5"></div>
+          <div class="ownRow" style="margin-top:6px"><input class="numIn vals" id="ownVals" autocomplete="off" spellcheck="false" aria-label="The values, for example x = 4" placeholder="x = 4"><button class="chipBtn" id="ownGo" type="button">Go</button></div>
+          <p class="pNote" id="ownNote">Use &times; or *, &divide; or /, and ^ or &sup2; for powers. Press Enter to run it.</p>
+        </section>
+
+        <section class="card panel" aria-label="Inputs and outputs">
+          <div class="pHead"><span class="pTitle">Inputs and outputs</span></div>
+          <div class="ioWrap" id="ioWrap"></div>
+          <p class="pNote" id="ioNote">Put a few inputs through the same rule, then ask what the machine does to every input.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Substitute and evaluate</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new rule &middot; <kbd>I</kbd> new input &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const MINUS = "−";
+  const fmt = v => { const r = Math.round(v * 10000) / 10000; return (r < 0 ? MINUS : "") + String(Math.abs(r)); };
+
+  /* ============================================================ parser
+     A rule is a tree. Each operation is one node; the machine has a box for every node that touches a letter,
+     and the written working reduces the same nodes in the same order. So the two can never disagree. */
+  function tokenize(s){
+    s = s.replace(/−|–/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").replace(/\s+/g, "");
+    const out = []; let i = 0;
+    while(i < s.length){
+      const c = s[i];
+      if(/[0-9.]/.test(c)){ let j = i; while(j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if(!/^\d*\.?\d+$|^\d+\.$/.test(t)) throw "That number doesn't read right: " + t; out.push({ k:"n", v:parseFloat(t) }); i = j; continue; }
+      if(/[a-zA-Z]/.test(c)){ out.push({ k:"v", v:c }); i++; continue; }
+      if("+-*/^()".includes(c)){ out.push({ k:c }); i++; continue; }
+      throw "I can't read “" + c + "”. Use letters, numbers, + − × ÷, ^ and brackets.";
+    }
+    // implicit multiplication: 3x, 3(…), x(…), )(…), )x, xy
+    const t2 = [];
+    out.forEach((t, j) => {
+      const p = t2[t2.length - 1];
+      if(p && (p.k === "n" || p.k === "v" || p.k === ")") && (t.k === "v" || t.k === "(" || (t.k === "n" && p.k !== "n"))) t2.push({ k:"*", imp:true });
+      t2.push(t);
+    });
+    return t2;
+  }
+  let ID = 0;
+  function parse(s){
+    const T = tokenize(s); let i = 0;
+    const peek = () => T[i], eat = k => { if(!T[i] || T[i].k !== k) throw "Check the brackets and signs."; return T[i++]; };
+    function expr(){ let a = term(); while(peek() && (peek().k === "+" || peek().k === "-")){ const op = T[i++].k; a = { t:"bin", op, a, b:term() }; } return a; }
+    function term(){ let a = unary(); while(peek() && (peek().k === "*" || peek().k === "/")){ const tk = T[i++]; a = { t:"bin", op:tk.k, a, b:unary(), imp:!!tk.imp }; } return a; }
+    function unary(){ if(peek() && peek().k === "-"){ i++; const a = unary(); return a.t === "num" ? { t:"num", v:-a.v } : { t:"neg", a }; } if(peek() && peek().k === "+"){ i++; return unary(); } return power(); }
+    function power(){ const b = atom(); if(peek() && peek().k === "^"){ i++; const e = unary(); return { t:"bin", op:"^", a:b, b:e }; } return b; }
+    function atom(){
+      const t = peek(); if(!t) throw "The rule stops too early.";
+      if(t.k === "n"){ i++; return { t:"num", v:t.v }; }
+      if(t.k === "v"){ i++; return { t:"var", n:t.v }; }
+      if(t.k === "("){ i++; const e = expr(); eat(")"); return e; }
+      throw "Check the signs: something is missing a number or letter.";
+    }
+    const r = expr(); if(i < T.length) throw "Check the brackets and signs.";
+    return r;
+  }
+  function prep(root){
+    const all = [];
+    (function walk(n, par){ n.par = par; if(n.a) walk(n.a, n); if(n.b) walk(n.b, n); n.id = all.length; n.k = (n.a ? 1 : 0) + (n.b ? 1 : 0); all.push(n); n.cst = n.t === "num" || (n.t !== "var" && (!n.a || n.a.cst) && (!n.b || n.b.cst)); })(root, null);
+    return all;
+  }
+  const letters = root => { const s = []; (function w(n){ if(n.t === "var" && !s.includes(n.n)) s.push(n.n); if(n.a) w(n.a); if(n.b) w(n.b); })(root); return s; };
+  function evalN(n, env){
+    switch(n.t){
+      case "num": return n.v;
+      case "var": return env[n.n];
+      case "neg": return -evalN(n.a, env);
+      default: { const a = evalN(n.a, env), b = evalN(n.b, env);
+        return n.op === "+" ? a + b : n.op === "-" ? a - b : n.op === "*" ? a * b : n.op === "/" ? a / b : Math.pow(a, b); }
+    }
+  }
+
+  /* ============================================================ rules */
+  const KINDS = ["one", "two", "inputs", "neg"];
+  const T1 = ["x + B", "x - B", "Ax", "x / A", "B + x", "C - x"];
+  const T2 = ["Ax + B", "Ax - B", "A(x + B)", "(x + B) / A", "x / A + B", "C - Ax", "A(x - B)", "x^2", "Ax + Bx"];
+  const T3 = ["Aa + Bb", "ab", "Aa - b", "a(b + B)", "(a + b) / A", "a^2 + b", "x^2 + Ax", "Ax^2", "(Ax)^2", "x(x + B)", "ab + B", "Ax + x"];
+  const T4 = ["Ax + B", "x^2", "x^2 + B", "Ax^2", "B - x", "Ax - B", "x^2 - Ax", "A(x - B)", "ab", "Aa + b", "-x"];
+  const PAIRS = [["a", "b"], ["m", "n"], ["p", "q"], ["x", "y"]];
+  function fill(tpl, kind){
+    const L = kind === "one" || kind === "two" ? (Math.random() < .7 ? "x" : pick(["n", "m", "k", "p"])) : "x";
+    const P = pick(PAIRS);
+    return [...tpl].map(c => c === "A" ? rnd(2, 9) : c === "B" ? rnd(1, 12) : c === "C" ? rnd(20, 40) : c === "a" ? P[0] : c === "b" ? P[1] : c === "x" ? L : c).join("");
+  }
+  /* every node must give a whole number (no fractions mid-way), no node is negative unless negatives are on,
+     and nothing grows silly. Testing the whole tree is what makes "(x + 5) ÷ 3" always divide exactly. */
+  function okEnv(all, env, neg){
+    for(const n of all){ const v = evalN(n, env); if(!isFinite(v) || Math.abs(v - Math.round(v)) > 1e-9 || Math.abs(v) > 200) return false; if(!neg && v < 0) return false; }
+    return true;
+  }
+  function sampleEnv(root, all, kind, avoid){
+    const L = letters(root), neg = kind === "neg";
+    for(let tries = 0; tries < 400; tries++){
+      const env = {};
+      L.forEach(l => { env[l] = neg ? (Math.random() < .65 ? -rnd(1, 9) : rnd(1, 9)) : (kind === "one" ? rnd(1, 12) : rnd(1, 10)); });
+      if(neg && !L.some(l => env[l] < 0)) continue;
+      const key = L.map(l => env[l]).join(",");
+      if(avoid && avoid.includes(key)) continue;
+      if(okEnv(all, env, neg)) return env;
+    }
+    return null;
+  }
+  function makeRule(kind){
+    const pool = { one:T1, two:T2, inputs:T3, neg:T4 }[kind];
+    for(let tries = 0; tries < 200; tries++){
+      const src = fill(pick(pool), kind);
+      if(S.rule && src === S.rule.src) continue;
+      let root; try { root = parse(src); } catch(e){ continue; }
+      const all = prep(root), env = sampleEnv(root, all, kind);
+      if(env) return { src, root, all, kind, env, typed:false };
+    }
+    return makeRule("two");
+  }
+
+  /* ============================================================ the machine, worked out from the tree */
+  function machine(R){
+    const nodes = [], leaves = [];
+    (function w(n){ if(n.cst) return; if(n.t === "var"){ n.row = leaves.length; leaves.push(n); n.col = 0; n.kids = []; nodes.push(n); return; }
+      [n.a, n.b].forEach(c => c && w(c));
+      n.kids = [n.a, n.b].filter(c => c && !c.cst);
+      n.col = Math.max(...n.kids.map(c => c.col)) + 1;
+      n.row = n.kids.reduce((s, c) => s + c.row, 0) / n.kids.length;
+      nodes.push(n);
+    })(R.root);
+    R.nodes = nodes; R.leaves = leaves; R.maxCol = R.root.col;
+    // rounds: everything whose inputs are ready happens together (the two lanes of a machine run at the same time)
+    const done = new Set(); R.rounds = [];
+    const ops = R.all.filter(n => n.t !== "var" && n.t !== "num");
+    let guard = 0;
+    while(done.size < ops.length && guard++ < 40){
+      const ready = ops.filter(n => !done.has(n.id) && [n.a, n.b].every(c => !c || c.t === "var" || c.t === "num" || done.has(c.id)));
+      R.rounds.push(ready); ready.forEach(n => done.add(n.id));
+    }
+    R.roundOf = {}; R.rounds.forEach((r, j) => r.forEach(n => { R.roundOf[n.id] = j; }));
+  }
+  function boxLabel(n){
+    if(n.t === "neg") return MINUS + "( )";
+    const c = n.kids.length === 1 ? (n.a.cst ? "a" : "b") : null;
+    const sym = { "+":"+", "-":MINUS, "*":"×", "/":"÷", "^":"^" }[n.op];
+    if(!c) return sym;
+    const k = evalN(c === "a" ? n.a : n.b, {}), ks = k < 0 ? "(" + fmt(k) + ")" : fmt(k);
+    if(n.op === "^"){ if(c === "a") return ks + "^\u25A1"; return k === 2 ? "( )²" : k === 3 ? "( )³" : "( )^" + ks; }
+    if(c === "a" && (n.op === "-" || n.op === "/")) return ks + " " + sym + " □";
+    return sym + " " + ks;
+  }
+
+  /* ============================================================ writing the rule */
+  // Each render returns html plus its precedence, so brackets go only where they are needed.
+  function rnode(n, o, first){
+    const done = o.done && o.done.has(n.id);
+    const wrapHL = h => (o.hl && o.hl.has(n.id)) ? `<span class="nx">${h}</span>` : h;
+    if(done || n.t === "num" || (n.t === "var" && o.sub)){
+      const v = done ? o.vals[n.id] : n.t === "num" ? n.v : o.env[n.n];
+      const isVal = n.t === "var" && !done, isRes = done;
+      let h = fmt(v);
+      const needB = (v < 0 && (!first || isVal)) || (isVal && S.set.brackets);
+      if(needB) h = "(" + h + ")";
+      h = isVal ? `<span class="val">${h}</span>` : isRes ? `<span class="rv">${h}</span>` : h;
+      return { h:wrapHL(h), p:needB ? 5 : v < 0 ? 1.5 : 5, neg:v < 0 && !needB, letter:false };
+    }
+    if(n.t === "var") return { h:`<i class="mv">${n.n}</i>`, p:5, letter:true };
+    if(n.t === "neg"){ const a = rnode(n.a, o, false); const h = MINUS + (a.p < 3 || a.neg ? "(" + a.h + ")" : a.h); return { h:wrapHL(h), p:3 }; }
+    const op = n.op;
+    if(op === "^"){
+      const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+      const base = a.p < 5 || a.neg ? "(" + a.h + ")" : a.h;
+      return { h:wrapHL(base + "<sup>" + b.h.replace(/<\/?span[^>]*>/g, "") + "</sup>"), p:4, letter:a.letter };
+    }
+    const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+    if(op === "+" || op === "-"){
+      const bh = (op === "-" && b.p <= 1) || b.p < 1 ? "(" + b.h + ")" : b.h;
+      return { h:wrapHL(`${a.h} ${op === "+" ? "+" : MINUS} ${bh}`), p:1 };
+    }
+    // × and ÷
+    const ah = a.p < 2 ? "(" + a.h + ")" : a.h;
+    const bNeedsB = b.p < 2 || (op === "/" && b.p <= 2) || b.neg;
+    const bh = bNeedsB ? "(" + b.h + ")" : b.h;
+    if(op === "*"){
+      const startsNum = !bNeedsB && hasSubVal(n.b, o);
+      if(n.imp && (b.letter || bNeedsB) && !startsNum) return { h:wrapHL(ah + bh), p:2, letter:a.letter };
+      return { h:wrapHL(`${ah} <span class="${n.imp ? "hid" : "op"}">×</span> ${bh}`), p:2 };
+    }
+    return { h:wrapHL(`${ah} ÷ ${bh}`), p:2 };
+  }
+  // once a letter has been replaced by a number, a hidden × has to come back: 3x becomes 3 × 4, not 34
+  function hasSubVal(n, o){
+    if(o.done && o.done.has(n.id)) return true;
+    if(n.t === "var") return !!o.sub;
+    if(n.t === "num") return false;
+    if(n.t === "bin" && (n.op === "+" || n.op === "-")) return false;   // a bracket: 3(4 + 2) is still fine
+    if(n.t === "bin" && n.op === "^") return hasSubVal(n.a, o);
+    return !!(n.a && hasSubVal(n.a, o));
+  }
+  const symHTML = (n, o) => rnode(n, Object.assign({ sub:false }, o || {}), true).h;
+  const plainOf = h => h.replace(/<sup>(.*?)<\/sup>/g, (m, e) => ({ "2":"²", "3":"³" }[e] || "^" + e)).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+
+  /* written working: line 0 the rule, line 1 the substitution, then one line per round */
+  function lines(R){
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const out = [symHTML(R.root)];
+    const done = new Set();
+    out.push(rnode(R.root, { sub:true, env:R.env, done, vals }, true).h);
+    R.rounds.forEach(r => { r.forEach(n => done.add(n.id)); out.push(rnode(R.root, { sub:true, env:R.env, done:new Set(done), vals }, true).h); });
+    return out;
+  }
+  function lineWith(R, k, hl){
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const done = new Set(); for(let j = 0; j < k; j++) R.rounds[j].forEach(n => done.add(n.id));
+    return rnode(R.root, { sub:true, env:R.env, done, vals, hl }, true).h;
+  }
+
+  /* ============================================================ state */
+  const STORE = "mmt.substitution.v1";
+  const S = { kind:"two", rule:null, step:0, p:1, anim:0, hist:[], recorded:null,
+    set:{ kind:"two", machine:true, work:true, trail:true, brackets:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  const envKey = R => letters(R.root).map(l => R.env[l]).join(",");
+  const envHTML = R => letters(R.root).map(l => `<span class="valChip" data-l="${l}"><i class="mv">${l}</i> = <b>${fmt(R.env[l])}</b></span>`).join("");
+  const envPlain = R => letters(R.root).map(l => `${l} = ${fmt(R.env[l])}`).join(", ");
+
+  /* ============================================================ steps */
+  let ST = [];
+  const OPWORD = { "+":["Add", "add"], "-":["Subtract", "subtract"], "*":["Multiply", "multiply"], "/":["Divide", "divide"], "^":["Square", "square"] };
+  function roundText(R, j){
+    const r = R.rounds[j], vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const prev = new Set(); for(let i = 0; i < j; i++) R.rounds[i].forEach(n => prev.add(n.id));
+    const calcs = r.map(n => {
+      const h = n.t === "neg" ? `${MINUS}(${fmt(vals[n.a.id])})` : rnode(n, { sub:true, env:R.env, done:prev, vals }, true).h;
+      return `${h} = <span class="res">${fmt(vals[n.id])}</span>`;
+    });
+    const n0 = r[0];
+    const vOf = n => n.t === "neg" ? "Take the opposite" : n.op === "^" ? (n.b.t === "num" && n.b.v === 2 ? "Square" : "Power") : OPWORD[n.op][0];
+    const verbs = [...new Set(r.map(vOf))];
+    let verb = verbs.map((v, i) => i ? v.toLowerCase() : v).join(" and ");
+    if(r.length > 1 && verbs.length === 1) verb += " both";
+    const inBr = r.some(n => n.par && n.t === "bin" && (n.op === "+" || n.op === "-") && n.par.t === "bin" && ((n.par.op === "-" && n.par.b === n) || n.par.op === "*" || n.par.op === "/" || n.par.op === "^"));
+    const last = j === R.rounds.length - 1;
+    let tip;
+    if(inBr) tip = "Brackets first. The machine works out the bracket before anything else touches it.";
+    else if(n0.op === "^") tip = "Indices come before × and ÷. Square the number, then carry on.";
+    else if((n0.op === "*" || n0.op === "/") && !last) tip = "× and ÷ come before + and −.";
+    else if(r.length > 1) tip = "Both lanes of the machine work at the same time.";
+    else tip = last ? "That is what comes out of the machine." : "Next operation in the machine.";
+    return { t:verb + (last ? ` &rarr; ${fmt(vals[R.root.id])}` : ""), m:calcs.join(" &nbsp; "), tip, btn:verbs.length > 1 ? "Next" : verbs[0] };
+  }
+  function steps(){
+    const R = S.rule, L = letters(R.root), vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const chain = R.nodes.filter(n => n.t !== "var").map(n => boxLabel(n)).join(" &rarr; ");
+    const imp = R.all.some(n => n.imp && !n.cst && !(n.a && n.a.t === "num" && n.b && n.b.t === "num"));
+    const dup = L.some(l => R.leaves.filter(v => v.n === l).length > 1);
+    const sq = R.all.some(n => n.op === "^" && n.a && n.a.t === "var" && n.par && n.par.op === "*" && n.par.a && n.par.a.cst);
+    const sqBr = R.all.some(n => n.op === "^" && n.a && n.a.t === "bin" && n.a.op === "*");
+    let btip = "Read the rule as a machine: what happens to the input first, and what happens next?";
+    if(sq) btip = "x² is squared before it is multiplied: the square belongs to x only.";
+    else if(sqBr) btip = "The bracket comes first, so it multiplies before it squares.";
+    else if(dup) btip = "The same letter goes in twice. Every one gets the same number.";
+    else if(imp) btip = "A number written next to a letter means multiply: 3x is 3 × x.";
+    const out = [
+      { ph:"q", t:"What does it equal?", m:`${symHTML(R.root)} when ${envPlain(R)}`, tip:"Estimate first. Bigger or smaller than the input?" },
+      S.repeat ? { ph:"build", t:"Same machine, new input", btn:"Machine", m:chain, tip:"Predict before it goes in. Use the table: what has the machine done to every input so far?" }
+               : { ph:"build", t:"Read the rule as a machine", btn:"Build it", m:chain, tip:btip },
+      { ph:"in", t:"Substitute " + L.map(l => `<i class="mv">${l}</i> = ${fmt(R.env[l])}`).join(", "), btn:"Put it in", m:lineWith(R, 0, null),
+        tip:(imp ? "Every letter becomes its number, and the hidden × comes back. " : "Every letter becomes its number. ") + (L.some(l => R.env[l] < 0) ? "A negative number goes in with brackets, so its sign stays with it." : "") }
+    ];
+    R.rounds.forEach((r, j) => out.push(Object.assign({ ph:"r" + j, j }, roundText(R, j))));
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const roundIdx = () => { const s = ST[S.step]; return s.ph[0] === "r" ? s.j : -1; };
+
+  /* ============================================================ layout */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), W = Math.max(280, wrap.clientWidth), H = Math.max(200, wrap.clientHeight);
+    const R = S.rule, nl = 2 + R.rounds.length;
+    const work = S.set.work, mach = S.set.machine;
+    const lineH = mach ? clamp(H * .42 / nl, 22, 50) : clamp(H * .8 / nl, 26, 74);
+    const workH = work ? (mach ? lineH * nl + 10 : H) : 0;
+    const MH = mach ? H - (mach && work ? workH : 0) : 0;
+    const cols = R.maxCol + 2, rows = R.leaves.length;
+    const mx = clamp(W * .03, 10, 36), colW = (W - 2 * mx) / cols;
+    const rowH = Math.min(MH / (rows + .35), 150);
+    const bw = clamp(colW * .5, 52, 150), bh = clamp(Math.min(rowH * .5, bw * .82), 36, 72);
+    const r = clamp(Math.min(bh * .45, (colW - bw) / 2 - 6), 14, 30);
+    const top = (MH - rowH * rows) / 2 + rowH * .44;
+    return { W, H, MH, workH, lineH, colW, rowH, bw, bh, r, mx, top, fs:clamp(Math.min(bh * .44, bw * .3), 13, 30), lfs:clamp(Math.min(colW / 8, rowH * .17), 11, 21) };
+  }
+  const X = col => G.mx + G.colW * (col + .5);
+  const Y = row => G.top + G.rowH * row;
+  // where the ball waits after a node: in the input for a letter, just past the box for an operation, in the tray at the end
+  function rest(n){
+    if(n.t === "var") return [X(0), Y(n.row)];
+    if(n === S.rule.root) return [X(n.col + 1), Y(n.row)];
+    return [X(n.col) + G.bw / 2 + G.r + 8, Y(n.row)];
+  }
+  function edgePts(c, par){
+    const [sx, sy] = rest(c), px = X(par.col) - G.bw / 2, py = Y(par.row), ex = px - Math.min(26, G.colW * .14);
+    const pts = [[sx, sy]];
+    if(Math.abs(sy - py) > .5){ pts.push([ex, sy], [ex, py]); }
+    pts.push([px, py], [X(par.col), py]);
+    return pts;
+  }
+  function along(pts, t){
+    let L = 0; const seg = []; for(let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+    let d = clamp(t, 0, 1) * L;
+    for(let i = 0; i < seg.length; i++){ if(d <= seg[i] || i === seg.length - 1){ const k = seg[i] ? d / seg[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; } d -= seg[i]; }
+    return pts[pts.length - 1];
+  }
+
+  /* ============================================================ drawing */
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function mathText(parent, x, y, html, cls, size){
+    // a little typesetter for the labels under the boxes: italic letters, raised indices
+    const t = el("text", { x, y, class:cls }, parent); t.setAttribute("font-size", size);
+    const s = html.replace(/<sup>(.*?)<\/sup>/g, "\u0001$1\u0002").replace(/<i class="mv">(.*?)<\/i>/g, "\u0003$1\u0004").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+    let mode = "n", buf = "";
+    const flush = () => { if(!buf) return; const sp = el("tspan", {}, t); if(mode === "s"){ sp.setAttribute("dy", -size * .35); sp.setAttribute("font-size", size * .7); } if(mode === "v") sp.setAttribute("class", "v"); sp.textContent = buf; if(mode === "s"){ const back = el("tspan", { dy:size * .35 }, t); back.textContent = " "; } buf = ""; };
+    for(const ch of s){ if(ch === "\u0001"){ flush(); mode = "s"; } else if(ch === "\u0002"){ flush(); mode = "n"; } else if(ch === "\u0003"){ flush(); mode = "v"; } else if(ch === "\u0004"){ flush(); mode = "n"; } else buf += ch; }
+    flush(); return t;
+  }
+
+  function render(){
+    const R = S.rule; G = measure();
+    $("boardInner").classList.toggle("machineOff", !S.set.machine);
+    drawMachine(R);
+    drawWorking(R);
+    paintStmt(R); paintPanel(R);
+    recordIfDone(R);
+  }
+  function drawMachine(R){
+    const svg = $("machine");
+    if(!S.set.machine){ svg.textContent = ""; return; }
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.MH}`); svg.style.height = G.MH + "px";
+    svg.textContent = "";
+    const defs = el("defs", {}, svg);
+    [["ballGrad", "#60a5fa", "#1d4ed8"], ["ballGradG", "#4ade80", "#15803d"]].forEach(([id, a, b]) => {
+      const g = el("radialGradient", { id, cx:"35%", cy:"30%", r:"75%" }, defs);
+      el("stop", { offset:"0%", "stop-color":a }, g); el("stop", { offset:"100%", "stop-color":b }, g);
+    });
+    const P = ph(), p = S.p, k = S.step, ri = roundIdx();
+    const built = k > idx("build") || (P === "build" && p > 0) ;
+    const buildP = P === "build" && !S.repeat ? p : (k >= idx("build") ? 1 : 0);
+    const vis = col => clamp(buildP * (R.maxCol + 2) - col, 0, 1);        // the machine assembles from left to right
+    const reducedThrough = ri >= 0 ? ri - 1 + (p >= .999 ? 1 : 0) : (k >= idx("in") ? -1 : -2); // rounds fully finished
+    const fin = n => n.t === "var" ? k >= idx("in") : R.roundOf[n.id] <= reducedThrough;
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const gW = el("g", {}, svg), gB = el("g", {}, svg), gL = el("g", {}, svg), gT = el("g", {}, svg), gBall = el("g", {}, svg);
+    // wires
+    R.nodes.forEach(n => {
+      if(n === R.root){ const o = vis(n.col + 1); if(o > 0){ const y = Y(n.row); el("path", { d:`M${X(n.col) + G.bw / 2} ${y} H${X(n.col + 1) - G.bw * .45}`, class:"wire" + (fin(n) ? " done" : ""), opacity:o }, gW); } }
+      n.kids.forEach(c => {
+        const o = Math.min(vis(c.col), vis(n.col)); if(o <= 0) return;
+        const pts = edgePts(c, n); pts[0] = [c.t === "var" ? X(0) + G.bw * .42 : X(c.col) + G.bw / 2, pts[0][1]];
+        pts.pop();
+        el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L"), class:"wire" + (fin(c) ? " done" : ""), opacity:o }, gW);
+        const [ax, ay] = pts[pts.length - 1];
+        el("polygon", { points:`${ax} ${ay} ${ax - 11} ${ay - 7} ${ax - 11} ${ay + 7}`, class:"arrowHead" + (fin(c) ? " done" : ""), opacity:o }, gW);
+      });
+    });
+    // inputs
+    R.leaves.forEach(v => {
+      const o = vis(0); if(o <= 0) return;
+      const x = X(0), y = Y(v.row), w = G.bw * .84, h = Math.max(G.bh, G.r * 2 + 12);
+      const g = el("g", { class:"hop", opacity:o }, gB);
+      el("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h * .3 }, g);
+      const gone = fin(v) && v.par && (fin(v.par) || (ri >= 0 && R.roundOf[v.par.id] === ri && p > .02));
+      if(k < idx("in")) txt(g, x, y, v.n, "letter", G.fs * 1.25);
+      else if(P === "in" && p < .5) txt(g, x, y, v.n, "letter", G.fs * 1.25, { opacity:1 - p * 2 });
+      else if(gone && !S.set.trail) txt(g, x, y, v.n, "letter", G.fs * 1.25, { opacity:.35 });
+      if(v.row === 0 || R.leaves.length === 1) txt(gL, x, y - h / 2 - 8, "INPUT", "capt", clamp(G.lfs * .6, 9, 13));
+    });
+    // boxes
+    R.nodes.forEach(n => {
+      if(n.t === "var") return;
+      const o = vis(n.col); if(o <= 0) return;
+      const x = X(n.col), y = Y(n.row), w = G.bw, h = G.bh, live = ri >= 0 && R.roundOf[n.id] === ri && p > .2 && p < .85;
+      const sc = .6 + .4 * easeOut(o);
+      const g = el("g", { class:"box" + (n.kids.length > 1 ? " merge" : "") + (live ? " live" : fin(n) ? " used" : ""), opacity:o, transform:`translate(${x} ${y}) scale(${sc})` }, gB);
+      el("rect", { x:-w / 2, y:-h / 2, width:w, height:h, rx:12 }, g);
+      const lab = boxLabel(n); txt(g, 0, 1, lab, "", lab.length > 6 ? G.fs * .78 : G.fs);
+      // what the machine has built so far, written underneath
+      mathText(gL, x, y + h / 2 + 7, symHTML(n), "exprLab", G.lfs).setAttribute("opacity", o);
+    });
+    // output tray
+    { const o = vis(R.maxCol + 1); if(o > 0){
+      const x = X(R.maxCol + 1), y = Y(R.root.row), w = G.bw * .9, h = Math.max(G.bh, G.r * 2 + 12), full = k === ST.length - 1 && p >= .999;
+      const g = el("g", { class:"tray" + (full ? " full" : ""), opacity:o }, gB);
+      el("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h * .3 }, g);
+      txt(gL, x, y - h / 2 - 8, "OUTPUT", "capt", clamp(G.lfs * .6, 9, 13)).setAttribute("opacity", o);
+    } }
+    if(k < idx("in")) return;
+    // the values
+    const balls = [];
+    const ballAt = (x, y, v, cls, op) => balls.push({ x, y, v, cls, op });
+    const live = ri >= 0 && p < .999 ? new Set(R.rounds[ri].map(n => n.id)) : new Set();
+    // a ball is waiting at each finished piece whose parent has not used it yet
+    const waiting = R.nodes.filter(n => fin(n) && (n === R.root || !fin(n.par)) && !(n.par && live.has(n.par.id)) );
+    const inP = P === "in" ? p : 1;
+    waiting.forEach(n => {
+      let [x, y] = rest(n);
+      if(n.t === "var" && inP < 1){ y -= (1 - easeOut(inP)) * Math.min(90, G.rowH * .6); }
+      ballAt(x, y, vals[n.id], n === R.root && k === ST.length - 1 ? "out" : "", n.t === "var" ? Math.min(1, inP * 2.2) : 1);
+    });
+    // trails: each value stays written on its wire once it has gone past
+    if(S.set.trail && G.colW - G.bw > 2 * G.r + 30) R.nodes.forEach(n => {
+      if(n === R.root || !fin(n) || !fin(n.par) || (n.par && live.has(n.par.id))) return;
+      const [x, y] = rest(n); txt(gT, n.t === "var" ? x : x, n.t === "var" ? y + 5 : y - G.r * .35, fmt(vals[n.id]), "trail", G.lfs * .95, n.t === "var" ? { "dominant-baseline":"central" } : {});
+    });
+    // moving balls for this round
+    if(ri >= 0 && p < .999){
+      R.rounds[ri].forEach(n => {
+        if(n.cst) return;
+        if(p < .45){
+          const t = easeIO(p / .45);
+          n.kids.forEach(c => { const [x, y] = along(edgePts(c, n), t); ballAt(x, y, vals[c.id], "", 1); });
+        } else if(p < .55){
+          ballAt(X(n.col), Y(n.row), vals[n.id], "", 1);
+        } else {
+          const t = easeIO((p - .55) / .45), [sx, sy] = [X(n.col), Y(n.row)], [ex, ey] = rest(n);
+          ballAt(sx + (ex - sx) * t, sy + (ey - sy) * t, vals[n.id], n === R.root && t > .9 && ri === R.rounds.length - 1 ? "out" : "", 1);
+        }
+      });
+    }
+    balls.forEach(b => {
+      const g = el("g", { class:"ball " + b.cls, opacity:b.op }, gBall);
+      el("circle", { cx:b.x, cy:b.y, r:G.r }, g);
+      const s = fmt(b.v); txt(g, b.x, b.y + 1, s, "", s.length > 3 ? G.r * .62 : s.length > 2 ? G.r * .78 : G.r * .95);
+    });
+    // the trail under a waiting input ball would sit behind it; inputs show their letter there instead
+  }
+  function drawWorking(R){
+    const box = $("working");
+    box.classList.toggle("off", !S.set.work);
+    if(!S.set.work){ box.innerHTML = ""; return; }
+    box.style.height = S.set.machine ? G.workH + "px" : "";
+    const k = S.step, P = ph(), p = S.p, ri = roundIdx();
+    const L = 2 + R.rounds.length;
+    // how many lines are showing, and the one being worked on
+    let shown = 0, fadeIn = -1, hlLine = -1, hl = null;
+    if(k >= idx("in")){ shown = 2; if(P === "in" && p < 1) fadeIn = 1; }
+    if(ri >= 0){ shown = 3 + ri; if(p < 1){ hlLine = 2 + ri - 1; hl = new Set(R.rounds[ri].map(n => n.id)); fadeIn = shown - 1; } }
+    let html = "";
+    for(let i = 0; i < L; i++){
+      let ex;
+      if(i === 0) ex = symHTML(R.root);
+      else ex = lineWith(R, i - 1, i === hlLine ? hl : null);
+      if(i === 1 && P === "in" && p < .62) ex = ex.replace(/class="val"/g, 'class="val pending"');
+      if(i === L - 1 && i < shown) ex = `<span class="res">${ex.replace(/<[^>]+>/g, "")}</span>`;
+      const op = i === fadeIn ? clamp((p - (P === "in" ? .15 : .55)) * 3.5, 0, 1) : (i === 0 && P === "in" && p < 1) ? clamp(p * 4, 0, 1) : i < shown ? 1 : 0;
+      const st = op < 1 ? ` style="opacity:${op.toFixed(2)}"` + (op === 0 ? ' aria-hidden="true"' : "") : "";
+      const cls = i === shown - 1 ? "cur" : "old";
+      html += `<span class="eq"${st}>${i === 0 ? "" : "="}</span><span class="ex ${cls}"${st}>${ex}</span>`;
+    }
+    const fs = G.lineH * (S.set.machine ? .76 : .66);
+    const inner = `<div class="wGrid" style="font-size:${fs.toFixed(1)}px">${html}</div>`;
+    if(box.dataset.sig !== inner){ box.innerHTML = inner; box.dataset.sig = inner; }
+  }
+  function paintStmt(R){
+    const last = S.step === ST.length - 1 && S.p >= .999;
+    const h = `<span>${symHTML(R.root)}${last ? ` = <span class="res">${fmt(evalN(R.root, R.env))}</span>` : ""}</span><span class="when">when</span>${envHTML(R)}`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(R){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    KINDS.forEach(k => $("mode_" + k).setAttribute("aria-selected", String(!R.typed && k === S.set.kind)));
+    // the input/output table for this rule
+    const L = letters(R.root);
+    const rows = S.hist.slice(-8);
+    const curKey = envKey(R), cur = rows.find(r => r.key === curKey);
+    let h = `<table class="ioTable"><thead><tr>${L.map(l => `<th><i class="mv">${l}</i></th>`).join("")}<th>${symHTML(R.root)}</th></tr></thead><tbody>`;
+    rows.forEach(r => { h += `<tr${r.key === curKey ? ' class="now"' : ""}>${r.env.map(v => `<td class="in">${fmt(v)}</td>`).join("")}<td class="out">${fmt(r.out)}</td></tr>`; });
+    if(!cur) h += `<tr class="now">${L.map(l => `<td class="in">${fmt(R.env[l])}</td>`).join("")}<td class="q">?</td></tr>`;
+    h += `</tbody></table>`;
+    const w = $("ioWrap"); if(w.dataset.sig !== h){ w.innerHTML = h; w.dataset.sig = h; w.scrollTop = w.scrollHeight; }
+  }
+  function recordIfDone(R){
+    if(S.step !== ST.length - 1 || S.p < .999) return;
+    const key = envKey(R); if(S.hist.some(r => r.key === key)) return;
+    S.hist.push({ key, env:letters(R.root).map(l => R.env[l]), out:evalN(R.root, R.env) });
+    paintPanel(R);
+  }
+
+  /* the substitution itself: each value flies from "x = 4" into every place the letter was */
+  function flyValues(){
+    if(reduceMotion || !S.set.work) return;
+    requestAnimationFrame(() => {
+      const targets = [...document.querySelectorAll("#working .val.pending")];
+      const L = letters(S.rule.root);
+      const occ = []; (function w(n){ if(n.t === "var") occ.push(n.n); if(n.a) w(n.a); if(n.b) w(n.b); })(S.rule.root);
+      targets.forEach((t, i) => {
+        const chip = document.querySelector(`#stmt .valChip[data-l="${occ[i]}"] b`); if(!chip) return;
+        const a = chip.getBoundingClientRect(), b = t.getBoundingClientRect();
+        const f = document.createElement("div"); f.className = "flyV"; f.textContent = t.textContent;
+        f.style.left = a.left + "px"; f.style.top = a.top + "px"; f.style.fontSize = getComputedStyle(t).fontSize;
+        document.body.appendChild(f);
+        const fb = f.getBoundingClientRect();
+        f.animate([{ transform:`translate(0,0)`, opacity:1 }, { transform:`translate(${b.left - a.left + (b.width - fb.width) / 2}px, ${b.top - a.top + (b.height - fb.height) / 2}px)`, opacity:1 }],
+          { duration:560, delay:80 + i * 110, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards" }).onfinish = () => f.remove();
+        setTimeout(() => f.remove(), 1400);
+      });
+    });
+  }
+
+  /* ============================================================ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => P === "build" ? (S.repeat ? 0 : 400 + 260 * (S.rule.maxCol + 2)) : P === "in" ? 1100 : P[0] === "r" ? 1500 : 0;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); if(ph() === "in") flyValues(); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(700, d * .55), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+
+  function useRule(R, repeat){
+    stopAnim();
+    machine(R);
+    if(!repeat) S.hist = [];
+    S.rule = R; S.repeat = !!repeat;
+    ST = steps(); S.step = repeat ? idx("build") : 0; S.p = 1;
+    render();
+  }
+  function newQ(){ useRule(makeRule(S.set.kind), false); }
+  function newInput(){
+    const R = S.rule, used = S.hist.map(r => r.key).concat([envKey(R)]);
+    let env = sampleEnv(R.root, R.all, R.typed ? R.negOK ? "neg" : "two" : R.kind, used);
+    if(!env && R.typed){ env = {}; letters(R.root).forEach(l => { env[l] = rnd(1, 10); }); }
+    if(!env) return;
+    // the current input goes into the table first, so the class can see the pattern build
+    if(!S.hist.some(r => r.key === envKey(R)) && S.step === ST.length - 1) recordIfDone(R);
+    R.env = env; useRule(R, true);
+  }
+  function setKind(k){ S.set.kind = k; save(); newQ(); }
+
+  /* ============================================================ type your own */
+  function readVals(s, L){
+    const env = {};
+    s.replace(/−|–/g, "-").split(/[,;]+|\s+(?=[a-zA-Z]\s*=)/).forEach(part => {
+      const m = part.match(/^\s*([a-zA-Z])\s*=\s*(-?\d*\.?\d+)\s*$/); if(m) env[m[1]] = parseFloat(m[2]);
+    });
+    if(L.length === 1 && env[L[0]] == null){ const m = s.replace(/−/g, "-").match(/^\s*(-?\d*\.?\d+)\s*$/); if(m) env[L[0]] = parseFloat(m[1]); }
+    const missing = L.filter(l => env[l] == null);
+    if(missing.length) throw "Give a value for " + missing.join(" and ") + ", like " + missing.map(l => l + " = 4").join(", ") + ".";
+    return env;
+  }
+  function own(){
+    const ex = $("ownExpr"), va = $("ownVals"), note = $("ownNote");
+    [ex, va].forEach(e => e.classList.remove("bad"));
+    let root;
+    try { root = parse(ex.value); } catch(e){ note.textContent = typeof e === "string" ? e : "I can't read that rule."; ex.classList.add("bad"); return; }
+    const L = letters(root);
+    if(!L.length){ note.textContent = "Use at least one letter, like 3x + 5."; ex.classList.add("bad"); return; }
+    if(root.t === "var"){ note.textContent = "Give the machine something to do, like 3x + 5."; ex.classList.add("bad"); return; }
+    const occ = []; (function w(n){ if(n.t === "var") occ.push(n); if(n.a) w(n.a); if(n.b) w(n.b); })(root);
+    if(occ.length > 4){ note.textContent = "That rule has more inputs than the machine can show. Try one with four letters or fewer."; ex.classList.add("bad"); return; }
+    let env;
+    try { env = readVals(va.value, L); } catch(e){ note.textContent = e; va.classList.add("bad"); return; }
+    const all = prep(root);
+    for(const n of all){ const v = evalN(n, env); if(!isFinite(v)){ note.textContent = "That divides by zero somewhere. Try another value."; va.classList.add("bad"); return; } }
+    note.textContent = "Running your rule. Same rule, new input (I) picks new values.";
+    useRule({ src:ex.value, root, all, kind:"own", env, typed:true, negOK:L.some(l => env[l] < 0) }, false);
+  }
+  [$("ownExpr"), $("ownVals")].forEach(e => e.addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter"){ ev.preventDefault(); if(e === $("ownExpr") && !$("ownVals").value) $("ownVals").focus(); else own(); } }));
+  $("ownGo").addEventListener("click", own);
+
+  /* ============================================================ panel + settings */
+  $("genBtn").addEventListener("click", newQ);
+  $("againInBtn").addEventListener("click", newInput);
+  KINDS.forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  const toggles = [["machineToggle", "machine"], ["workToggle", "work"], ["trailToggle", "trail"], ["brackToggle", "brackets"]];
+  toggles.forEach(([id, key]) => { $(id).checked = !!S.set[key]; $(id).addEventListener("change", e => {
+    S.set[key] = e.target.checked;
+    if(!S.set.machine && !S.set.work){ S.set.work = true; $("workToggle").checked = true; }
+    save(); ST = steps(); render(); }); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("one"), "2":() => setKind("two"), "3":() => setKind("inputs"), "4":() => setKind("neg") },
+    key:e => { if(e.key === "i" || e.key === "I"){ newInput(); return true; } return false; }
+  });
+  window.__SUB__ = { S, get ST(){ return ST; }, parse, prep, evalN, lines:() => lines(S.rule), go, next, back, again, showAll, render, newQ, newInput,
+    setRule:(src, env) => { const root = parse(src), all = prep(root); useRule({ src, root, all, kind:"own", env, typed:true, negOK:Object.values(env).some(v => v < 0) }, false); },
+    makeRule, okEnv, shell:() => shell };
+  // first rule: the lesson plan's own example
+  (function(){ const root = parse("3x + 5"), all = prep(root); useRule({ src:"3x + 5", root, all, kind:"two", env:{ x:4 }, typed:false }, false); })();
+})();
+</script>
+</body>
+</html>

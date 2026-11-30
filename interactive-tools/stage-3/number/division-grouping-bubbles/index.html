@@ -4,37 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Division by Grouping | Mills Maths Tools</title>
-
+  <meta name="description" content="Share a number into equal groups a chunk at a time: the class chooses how many to put in each group, and the chunks add up to the answer." />
   <style>
     :root{
-      --bg:#f8fafc;
-      --card:#ffffff;
-      --ink:#0f172a;
-      --muted:#64748b;
-      --border:#e2e8f0;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
       --shadow:0 18px 45px rgba(15,23,42,.13);
-      --blue:#2563eb;
-      --blue-dark:#1d4ed8;
-      --green:#22c55e;
-      --green-dark:#15803d;
-      --purple:#7c3aed;
-      --purple-dark:#5b21b6;
-      --orange:#f97316;
-      --orange-dark:#c2410c;
-      --line:#334155;
-      --line-soft:#94a3b8;
-      --pink:#db2777;
-      --red:#dc2626;
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
       --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
       --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
     *{ box-sizing:border-box; }
-    html,body{ min-height:100%; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family:var(--uiFont);
-      color:var(--ink);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
       background:
         radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
         radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
@@ -43,53 +30,34 @@
     }
     button,input,select{ font:inherit; }
     [hidden]{ display:none !important; }
-
-    .app{ min-height:100dvh; display:flex; flex-direction:column; min-width:0; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
     /* ---------- topbar (shared MMT shell) ---------- */
     .mmtTopbar{
-      position:relative; z-index:40;
+      position:relative; z-index:40; flex:0 0 auto;
       background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
       color:white; padding:14px 24px;
-      display:grid; grid-template-columns:minmax(220px,1fr) auto minmax(320px,1fr);
-      align-items:center; gap:18px;
-      box-shadow:0 10px 28px rgba(15,23,42,.22);
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
-    .mmtBrand{
-      display:flex; align-items:center; gap:12px; justify-self:start;
-      text-decoration:none; color:white; border-radius:14px; padding:8px 12px;
-      margin-left:-12px; font-weight:900;
-      transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
-    }
-    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px);
-      box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
-    .mmtBrandLogo{
-      width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8;
-      display:grid; place-items:center; font-weight:1000; letter-spacing:-.08em;
-      box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto;
-    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
     .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
     .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
-    .mmtTopTitle{
-      font-weight:850; font-size:clamp(1.05rem,1.9vw,1.5rem); letter-spacing:-.04em;
-      text-align:center; color:white; white-space:nowrap;
-    }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
     .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
-
-    .btn{
-      appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14);
-      color:white; padding:11px 15px; border-radius:14px; font-weight:900; font-size:15px;
-      cursor:pointer; transition:.18s ease; user-select:none;
-    }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
     .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
-    .btn:active{ transform:translateY(0); }
     .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
     .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
     .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
-    .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
 
     .menuWrap{ position:relative; display:inline-flex; }
-    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:250px; background:#fff; color:var(--ink);
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
       border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
       padding:7px; display:none; z-index:120; text-align:left; }
     .dropMenu.open{ display:grid; gap:4px; }
@@ -98,30 +66,27 @@
     .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
     .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
     .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
-    .toolLink.is-disabled{ color:var(--line-soft); cursor:not-allowed; }
-    .toolLink.is-disabled::after{ content:'\2022'; color:var(--line-soft); font-size:.9rem; }
-    .toolLink.is-disabled:hover{ background:transparent; color:var(--line-soft); }
-    .toolLink.is-disabled small{ color:var(--line-soft); }
-
-    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:320px; max-height:min(74vh,640px); overflow:auto; }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
     .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
     .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
     .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
-
     .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
-    .selRow select,.selRow input{
-      appearance:none; border:1.5px solid var(--border); background:#fff;
-      padding:8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
-      color:var(--line); min-width:118px;
-    }
-    .selRow select{
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
       background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
-      background-size:11px; padding-right:30px; cursor:pointer; min-width:158px;
-    }
-    .selRow select:hover{ border-color:var(--line-soft); }
-    .selRow select:focus-visible,.selRow input:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
-
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
     .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
     .sw input{ position:absolute; opacity:0; width:0; height:0; }
     .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
@@ -131,374 +96,278 @@
     .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
     /* ---------- layout ---------- */
-    .layout{
-      flex:1; width:min(1420px,100%); margin:0 auto; padding:20px 22px 30px;
-      display:grid; grid-template-columns:minmax(0,1fr) clamp(266px,24vw,336px); gap:clamp(12px,1.6vw,20px);
-      align-items:start; min-width:0;
-    }
-    .stage{ display:flex; flex-direction:column; gap:14px; min-width:0; }
-    .side{ display:flex; flex-direction:column; gap:14px; position:sticky; top:16px; }
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .card{
-      background:var(--card); border:1px solid var(--border); border-radius:20px;
-      box-shadow:var(--shadow); padding:14px 17px;
-    }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    /* ---------- sentence card ---------- */
-    /* The sentence is the only thing centred in this card; the outcome tag and
-       the dice button are floated out of the flow so they cannot pull it off
-       centre as the numbers change width. */
-    .eqCard{
-      position:relative; background:var(--card); border:1px solid var(--border); border-radius:20px;
-      box-shadow:var(--shadow); padding:14px var(--eqPad,18px); min-height:88px;
-      display:flex; align-items:center; justify-content:center;
-    }
-    /* When the sentence is too wide to sit clear of the tag and the dice
-       button, the card gives up on one line rather than letting them collide. */
-    .eqCard.stacked{ flex-direction:column; gap:10px; padding:14px; }
-    .eqCard.stacked .eqActions{ position:static; transform:none; }
-    .eqActions{
-      position:absolute; right:18px; top:50%; transform:translateY(-50%);
-      display:flex; align-items:center; gap:10px;
-    }
-    .sentence{
-      font-family:var(--mathFont); font-size:clamp(1.9rem,4.2vw,3rem); font-weight:700;
-      letter-spacing:-.01em; line-height:1; display:flex; align-items:baseline; gap:.22em; white-space:nowrap;
-    }
-    .sentence .dv{ color:var(--blue-dark); }
-    .sentence .ds{ color:var(--purple-dark); }
-    .sentence .ans{ color:var(--line-soft); min-width:.7em; display:inline-block; text-align:center; }
-    .sentence .ans.is-known{ color:var(--green-dark); animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
-    .sentence .rem{ font-size:.55em; color:var(--orange-dark); font-weight:700; margin-left:.25em; }
-    .outcomeTag{
-      font-size:.66rem; letter-spacing:.1em; font-weight:950; text-transform:uppercase;
-      color:var(--purple-dark); background:rgba(124,58,237,.11); border:1px solid rgba(124,58,237,.24);
-      padding:5px 9px; border-radius:999px; white-space:nowrap;
-    }
-    .genBtn{
-      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
-      padding:9px 14px; border-radius:13px; font-weight:900; font-size:.88rem; cursor:pointer;
-      display:inline-flex; align-items:center; gap:8px; transition:.18s ease; white-space:nowrap;
-    }
-    .genBtn:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; transform:translateY(-1px); }
-    .genBtn:disabled{ opacity:.45; cursor:not-allowed; }
-    .dice{ font-size:1.15rem; line-height:1; }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    /* ---------- prompt ---------- */
-    .promptBar{
-      display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:16px;
-      background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(124,58,237,.08));
-      border:1px solid rgba(37,99,235,.20); font-weight:850; color:var(--line); font-size:1rem; line-height:1.35;
-      min-height:54px;
-    }
-    .promptBar .pIco{ font-size:1.3rem; line-height:1; flex:0 0 auto; }
-    .promptBar.is-warn{ background:linear-gradient(135deg,rgba(220,38,38,.12),rgba(249,115,22,.10)); border-color:rgba(220,38,38,.3); color:#991b1b; }
-    .promptBar.is-done{ background:linear-gradient(135deg,rgba(34,197,94,.14),rgba(37,99,235,.08)); border-color:rgba(21,128,61,.28); color:var(--green-dark); }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-    /* ---------- arena ---------- */
-    .arenaCard{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); padding:18px 16px 14px; }
-    .arenaHead{ display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px; }
-    .groupsChip{
-      font-weight:950; font-size:.84rem; color:var(--purple-dark); background:rgba(124,58,237,.10);
-      border:1px solid rgba(124,58,237,.22); padding:6px 13px; border-radius:999px;
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
     }
-    /* The groups are laid out as an ARRAY, not a strip — 6 is 3 × 2, 4 is 2 × 2 —
-       so the width the bubbles are not using goes into making them bigger.
-       A two-row arena is capped from the VIEWPORT HEIGHT (`--bubMax`), or the
-       second row pushes the entry bar off a 1366×768 screen. */
-    .arena{
-      display:flex; flex-direction:column; align-items:center;
-      gap:clamp(4px,1vh,12px);
-      --bubMax:186px;
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
     }
-    .arena.multi{ --bubMax:min(168px,15.2vh); }   /* fallback; fitArena() measures the real one */
-    .arenaRow{ display:flex; justify-content:center; gap:clamp(8px,1.4vw,18px); }
-    /* Four and five rows only happen in "Type your own". Shrink the numerals and
-       labels WITH the bubbles, so the strain reads as crowding rather than as
-       text spilling out of the circles. */
-    .arena.dense .blob{ padding:6% 7%; border-width:2px; }
-    .arena.dense .blob.plain .bubTotal{ font-size:clamp(.95rem,2.1vw,1.6rem); }
-    .arena.dense .blob.dots  .bubTotal{ font-size:clamp(.7rem,1.3vw,1rem); }
-    .arena.dense .bubbleWrap{ gap:3px; }
-    .arena.dense .bubLabel{ font-size:.56rem; letter-spacing:0; }
-    .arena.dense .bubChips .ch{ font-size:clamp(.5rem,.85vw,.64rem); padding:0 4px; }
-    .bubbleWrap{ width:var(--bubMax); min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; }
-    .blob{
-      width:100%; aspect-ratio:1/1.04; border-radius:47%;
-      background:radial-gradient(circle at 30% 24%,#ffffff,#f1f5f9 46%,#e2e8f0);
-      border:2.5px solid #cbd5e1;
-      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-      padding:8% 9%; position:relative; overflow:hidden;
-      transition:border-color .22s ease, box-shadow .22s ease, transform .22s ease;
-      box-shadow:inset 0 -10px 22px rgba(15,23,42,.05), 0 6px 16px rgba(15,23,42,.07);
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
     }
-    .blob::before{
-      content:""; position:absolute; top:9%; left:16%; width:26%; height:15%;
-      border-radius:50%; background:rgba(255,255,255,.85); filter:blur(1px); pointer-events:none;
-    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ---------- Division by Grouping ---------- */
+    .stmt{ font-size:clamp(2.1rem,3.8vw,3.3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.4rem,4.4vw,3.8rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.8rem,5.2vw,4.4rem); }
+    .stmt .dv{ color:var(--blue-dark); } .stmt .ds{ color:var(--purple-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .ansV{ color:var(--green-dark); display:inline-block; animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .stmt .rem{ font-size:.62em; color:var(--orange-dark); margin-left:.2em; }
+    .groupsChip{ font-weight:950; font-size:.86rem; color:var(--purple-dark); background:rgba(124,58,237,.10); border:1px solid rgba(124,58,237,.22); padding:7px 14px; border-radius:999px; white-space:nowrap; }
+    .arena{ position:absolute; left:0; right:0; top:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--rowGap,10px); --bubMax:160px; }
+    .arenaRow{ display:flex; justify-content:center; gap:var(--colGap,16px); }
+    .bubbleWrap{ width:var(--bubMax); display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .blob{ width:100%; aspect-ratio:1/1.04; border-radius:47%; background:radial-gradient(circle at 30% 24%,#ffffff,#f1f5f9 46%,#e2e8f0); border:2.5px solid #cbd5e1;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8% 9%; position:relative; overflow:hidden;
+      transition:border-color .22s ease, box-shadow .22s ease, transform .22s ease; box-shadow:inset 0 -10px 22px rgba(15,23,42,.05), 0 6px 16px rgba(15,23,42,.07); }
+    .blob::before{ content:""; position:absolute; top:9%; left:16%; width:26%; height:15%; border-radius:50%; background:rgba(255,255,255,.85); filter:blur(1px); pointer-events:none; }
     .blob.has-any{ border-color:var(--blue); box-shadow:inset 0 -10px 22px rgba(37,99,235,.07), 0 8px 20px rgba(37,99,235,.16); }
     .blob.is-pop{ animation:blobPop .42s cubic-bezier(.34,1.5,.5,1); }
     .blob.is-over{ border-color:var(--red); background:radial-gradient(circle at 30% 24%,#fff,#fee2e2 50%,#fecaca); }
     .blob.is-done{ border-color:var(--green-dark); box-shadow:inset 0 -10px 22px rgba(34,197,94,.10), 0 10px 26px rgba(21,128,61,.20); }
     @keyframes blobPop{ 0%{ transform:scale(1);} 42%{ transform:scale(1.09);} 100%{ transform:scale(1);} }
-    @keyframes popIn{ 0%{ transform:scale(.4); opacity:0;} 60%{ transform:scale(1.16);} 100%{ transform:scale(1); opacity:1;} }
-
-    .bubTotal{ font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--ink); }
-    .blob.plain .bubTotal{ font-size:clamp(1.7rem,4.4vw,3.1rem); }
-    .blob.dots .bubTotal{ font-size:clamp(1rem,2.1vw,1.5rem); }
+    .bubTotal{ font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--ink); font-size:calc(var(--bubMax) * .3); }
+    .blob.dots .bubTotal{ font-size:calc(var(--bubMax) * .15); }
     .blob.is-empty .bubTotal{ color:var(--line-soft); }
+    .blob.is-done .bubTotal{ color:var(--green-dark); }
     .bubChips{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center; max-width:100%; }
-    .bubChips .ch{
-      font-size:clamp(.58rem,1.02vw,.76rem); font-weight:950; padding:1px 6px; border-radius:999px;
-      background:color-mix(in srgb,var(--c) 15%,#fff); color:var(--c); border:1px solid color-mix(in srgb,var(--c) 40%,#fff);
-      white-space:nowrap;
-    }
+    .bubChips .ch{ font-size:clamp(.55rem,calc(var(--bubMax) * .075),.8rem); font-weight:950; padding:1px 6px; border-radius:999px; white-space:nowrap;
+      background:color-mix(in srgb,var(--c) 15%,#fff); color:var(--c); border:1px solid color-mix(in srgb,var(--c) 40%,#fff); }
     .bubChips .plus{ font-size:.66rem; font-weight:950; color:var(--line-soft); }
-    .bubDots{ display:flex; flex-wrap:wrap; gap:5px; justify-content:center; align-items:center; max-width:100%; }
+    .bubDots{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; max-width:100%; }
     .cGroup{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center; color:var(--c); }
     .cGroup i{ display:block; background:currentColor; flex:0 0 auto; }
-    .cGroup i.unit{ width:10px; height:10px; border-radius:50%; }
-    .cGroup i.rod{ width:9px; height:38px; border-radius:4.5px;
-      background:repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
-    .cGroup i.flat{ width:38px; height:38px; border-radius:5px;
-      background:
-        repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px),
-        repeating-linear-gradient(to right,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
+    .cGroup i.unit{ width:9px; height:9px; border-radius:50%; }
+    .cGroup i.rod{ width:8px; height:calc(var(--bubMax) * .22); border-radius:4px; background:repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
+    .cGroup i.flat{ width:calc(var(--bubMax) * .22); height:calc(var(--bubMax) * .22); border-radius:5px;
+      background:repeating-linear-gradient(to bottom,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px), repeating-linear-gradient(to right,currentColor 0 2.6px,rgba(255,255,255,.55) 2.6px 3.8px); }
     .bubLabel{ font-size:.72rem; font-weight:900; color:var(--muted); letter-spacing:.02em; }
     .blob.is-done + .bubLabel{ color:var(--green-dark); }
-
-    /* leftover tray */
-    .tray{
-      margin:14px auto 0; max-width:520px; border:2px dashed var(--orange); border-radius:16px;
-      background:rgba(249,115,22,.07); padding:10px 14px; display:flex; align-items:center; gap:12px; justify-content:center;
-    }
+    .tray{ position:absolute; left:50%; bottom:6px; transform:translateX(-50%); border:2px dashed var(--orange); border-radius:16px; background:rgba(249,115,22,.07);
+      padding:8px 14px; display:flex; align-items:center; gap:12px; animation:fadeUp .35s ease; white-space:nowrap; }
     .trayHead{ font-weight:950; font-size:.86rem; color:var(--orange-dark); }
-    .trayDots{ display:flex; gap:4px; color:var(--orange-dark); }
-    .trayDots i{ width:11px; height:11px; border-radius:50%; background:currentColor; display:block; }
+    .trayDots{ display:flex; gap:4px; color:var(--orange-dark); } .trayDots i{ width:11px; height:11px; border-radius:50%; background:currentColor; display:block; }
     .trayNum{ font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--orange-dark); }
-
-    /* ---------- entry ---------- */
-    .entryCard{
-      background:var(--card); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow);
-      padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;
-    }
-    .entryLab{ font-weight:900; font-size:.98rem; color:var(--line); }
-    .entryLab b{ color:var(--blue-dark); }
-    #chunkInput{
-      width:94px; text-align:center; font-family:var(--mathFont); font-size:1.8rem; font-weight:700;
-      padding:3px 6px; border:2.5px solid var(--blue); border-radius:13px; color:var(--blue-dark); background:#fff;
-    }
-    #chunkInput:focus-visible{ outline:none; box-shadow:0 0 0 5px rgba(37,99,235,.18); }
-    #chunkInput.is-bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
-    @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
-    .goBtn{
-      appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple));
-      color:#fff; padding:11px 17px; border-radius:14px; font-weight:950; font-size:.98rem; cursor:pointer;
-      box-shadow:0 10px 22px rgba(37,99,235,.30); transition:.18s ease; white-space:nowrap;
-    }
-    .goBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 28px rgba(37,99,235,.38); }
-    .goBtn:disabled{ opacity:.42; cursor:not-allowed; transform:none; box-shadow:none; }
-    .quickRow{ display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
-    .quickRow .qLab{ font-size:.72rem; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
-    .qBtn{
-      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
-      min-width:38px; padding:6px 9px; border-radius:10px; font-weight:900; font-size:.92rem; cursor:pointer;
-      font-family:var(--mathFont); transition:.15s ease;
-    }
-    .qBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
-    .qBtn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
-    .ghostBtn{
-      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--muted);
-      padding:8px 12px; border-radius:12px; font-weight:900; font-size:.84rem; cursor:pointer; transition:.15s ease;
-    }
-    .ghostBtn:hover:not(:disabled){ border-color:var(--line-soft); color:var(--line); }
-    .ghostBtn:disabled{ opacity:.4; cursor:not-allowed; }
-    .spacer{ flex:1 1 auto; }
-
-    /* estimate */
-    .estCard{ border:1.5px dashed var(--purple); background:rgba(124,58,237,.06); border-radius:18px; padding:13px 16px;
-      display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-    .estCard .estLab{ font-weight:900; color:var(--purple-dark); font-size:.98rem; }
-    #estInput{ width:96px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700;
-      padding:4px 8px; border:2px solid var(--purple); border-radius:12px; color:var(--purple-dark); background:#fff; }
-    #estInput:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.2); }
-
-    /* ---------- side: tally ---------- */
-    .tallyCard{ position:relative; }
-    .tHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
-    .tBig{
-      font-family:var(--mathFont); font-size:3rem; font-weight:700; line-height:1; color:var(--blue-dark);
-      margin:5px 0 2px; transition:color .2s ease;
-    }
-    .tBig.is-over{ color:var(--red); }
-    .tBig.is-done{ color:var(--green-dark); }
-    .tOf{ font-size:.95rem; font-weight:850; color:var(--muted); margin-bottom:10px; }
-    .tOf b{ color:var(--line); font-family:var(--mathFont); font-size:1.15rem; }
-    .tBar{ position:relative; height:16px; border-radius:999px; background:#e2e8f0; overflow:hidden; box-shadow:inset 0 1px 3px rgba(15,23,42,.16); }
-    .tFill{ position:absolute; inset:0 auto 0 0; width:0%; border-radius:999px;
-      background:linear-gradient(90deg,var(--blue),var(--purple)); transition:width .3s cubic-bezier(.34,1.1,.5,1); }
-    .tFill.is-over{ background:linear-gradient(90deg,var(--red),#f97316); }
-    .tFill.is-done{ background:linear-gradient(90deg,var(--green),var(--green-dark)); }
-    .tRows{ margin-top:12px; display:grid; gap:7px; }
-    .tRow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-weight:850; font-size:.9rem; color:var(--muted); }
-    .tRow b{ font-family:var(--mathFont); font-size:1.3rem; font-weight:700; color:var(--line); }
-    .tRow.left b{ color:var(--orange-dark); }
-    .tRow.left.is-zero b{ color:var(--green-dark); }
-    .tFlash{
-      position:absolute; right:18px; top:44px; font-family:var(--mathFont); font-size:1.5rem; font-weight:700;
-      color:var(--green-dark); opacity:0; pointer-events:none;
-    }
-    .tFlash.go{ animation:flashUp .72s ease-out; }
-    .tFlash.bad{ color:var(--red); }
-    @keyframes flashUp{ 0%{ opacity:0; transform:translateY(10px) scale(.7);} 25%{ opacity:1; transform:translateY(0) scale(1.1);} 100%{ opacity:0; transform:translateY(-26px) scale(1);} }
-    .roundsChip{ margin-top:11px; display:inline-flex; align-items:center; gap:7px; font-size:.78rem; font-weight:900;
-      color:var(--muted); background:#f1f5f9; border:1px solid var(--border); padding:5px 11px; border-radius:999px; }
-
-    /* ---------- side: ladder ---------- */
-    .ladHead{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:9px; }
-    .ladTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
-    .ladCols{ display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; align-items:center; }
-    .ladColHead{ font-size:.63rem; letter-spacing:.08em; text-transform:uppercase; font-weight:950; color:var(--line-soft); }
-    .ladN{
-      font-family:var(--mathFont); font-size:1.28rem; font-weight:700; text-align:center; min-width:2.1em;
-      padding:2px 7px; border-radius:9px; color:var(--c);
-      background:color-mix(in srgb,var(--c) 13%,#fff); border:1px solid color-mix(in srgb,var(--c) 34%,#fff);
-    }
-    .ladMult{ font-family:var(--mathFont); font-size:1.02rem; font-weight:700; color:var(--line); white-space:nowrap; }
-    .ladLeft{ font-family:var(--mathFont); font-size:1.02rem; font-weight:700; color:var(--orange-dark); text-align:right; white-space:nowrap; }
-    .ladLeft.zero{ color:var(--green-dark); }
-    .ladEmpty{ font-size:.84rem; font-weight:750; color:var(--line-soft); line-height:1.45; }
-    .ladSum{
-      margin-top:9px; padding-top:9px; border-top:2px solid var(--border);
-      font-family:var(--mathFont); font-size:1.18rem; font-weight:700; color:var(--ink); text-align:center; line-height:1.45;
-    }
-    .ladSum .eq{ display:block; font-size:1.5rem; color:var(--green-dark); margin-top:3px; }
-    .ladSum small{ display:block; font-family:var(--uiFont); font-size:.72rem; font-weight:850; color:var(--muted); margin-top:4px; line-height:1.35; }
-
-    /* ---------- check block (lives in the ladder card so the column fits) ---- */
-    .checkBlock{
-      margin-top:8px; padding:9px 12px 8px; border-radius:14px;
-      border:1px solid rgba(21,128,61,.28); background:linear-gradient(140deg,#f0fdf4,#ffffff 66%);
-    }
-    .checkHead{ font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--green-dark); margin-bottom:5px; }
-    .checkLine{ font-family:var(--mathFont); font-size:1.3rem; font-weight:700; color:var(--ink); text-align:center; line-height:1.42; }
-    .checkLine .b{ color:var(--green-dark); }
-    .checkNote{ margin:6px 0 0; font-size:.73rem; font-weight:800; color:var(--muted); text-align:center; line-height:1.4; }
-
-    /* ---------- the question, before anything else is on screen ---------- */
-    /* A class reads the question first. The sentence then FLIES to its place on
-       the card, so the thing they just read is the thing the board is about —
-       it is not replaced by a different-looking one. */
-    .introVeil{ position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:24px; }
-    .introBg{
-      position:absolute; inset:0; transition:opacity .42s ease;
-      background:
-        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
-        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
-        var(--bg);
-    }
-    .introInner{ position:relative; display:flex; flex-direction:column; align-items:center; gap:clamp(22px,5vh,46px); }
-    .introSentence{
-      font-family:var(--mathFont); font-size:clamp(3.2rem,12vw,8rem); font-weight:700;
-      letter-spacing:-.01em; line-height:1; display:flex; align-items:baseline; gap:.22em; white-space:nowrap;
-      animation:introRise .5s cubic-bezier(.34,1.3,.5,1);
-    }
-    .introSentence .dv{ color:var(--blue-dark); }
-    .introSentence .ds{ color:var(--purple-dark); }
-    .introSentence .ans{ color:var(--line-soft); min-width:.7em; display:inline-block; text-align:center; }
-    .introSentence.flying{ position:fixed; margin:0; z-index:220; animation:none; transform-origin:50% 50%; }
-    @keyframes introRise{ 0%{ opacity:0; transform:translateY(22px) scale(.94);} 100%{ opacity:1; transform:none;} }
-    .introNext{
-      appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
-      padding:16px 40px; border-radius:18px; font-weight:950; font-size:1.25rem; cursor:pointer;
-      box-shadow:0 14px 34px rgba(37,99,235,.34); transition:transform .18s ease,box-shadow .18s ease,opacity .3s ease;
-      animation:introRise .5s .12s backwards cubic-bezier(.34,1.3,.5,1);
-    }
-    .introNext:hover{ transform:translateY(-2px); box-shadow:0 18px 40px rgba(37,99,235,.42); }
-    .introNext:focus-visible{ outline:none; box-shadow:0 0 0 5px rgba(37,99,235,.28); }
-    .introSentence input.iNum{
-      font:inherit; width:3.6ch; text-align:center; color:var(--blue-dark);
-      background:transparent; border:none; border-bottom:.09em solid var(--blue);
-      border-radius:0; padding:0 .04em; margin:0; -moz-appearance:textfield;
-    }
-    .introSentence input.iNum::-webkit-outer-spin-button,
-    .introSentence input.iNum::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-    .introSentence input.iNum:focus{ outline:none; background:rgba(37,99,235,.09); }
-    .introSentence input.iNum.is-bad{ border-bottom-color:var(--red); color:var(--red); animation:shake .34s; }
-    .introPick{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
-    .introPickLab{ font-weight:900; color:var(--muted); font-size:1rem; }
-    .introChips{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; max-width:min(830px,92vw); }
-    .introChip{
-      appearance:none; border:2px solid var(--border); background:#fff; color:var(--line);
-      font-family:var(--mathFont); font-size:1.5rem; font-weight:700; line-height:1;
-      min-width:2.2em; padding:8px 4px; border-radius:14px; cursor:pointer; transition:.15s ease;
-    }
-    .introChip:hover{ border-color:var(--purple); color:var(--purple-dark); transform:translateY(-1px); }
-    .introChip[aria-pressed="true"]{
-      background:var(--purple); border-color:var(--purple); color:#fff;
-      box-shadow:0 8px 20px rgba(124,58,237,.32);
-    }
-    /* 11–25 are dashed, so the row reads as "ten, and then the far country". */
-    .introChip.is-far{ border-style:dashed; border-color:var(--line-soft); color:var(--muted); }
-    .introChip.is-far:hover{ border-color:var(--purple); color:var(--purple-dark); }
-    .introChip.is-far[aria-pressed="true"]{
-      background:var(--purple); border-style:solid; border-color:var(--purple); color:#fff;
-    }
-    .introMsg{
-      font-weight:900; color:#991b1b; background:rgba(220,38,38,.10);
-      border:1px solid rgba(220,38,38,.28); border-radius:12px; padding:8px 14px; font-size:.95rem;
-    }
-    .introVeil.is-leaving .introPick,
-    .introVeil.is-leaving .introMsg{ opacity:0; transition:opacity .3s ease; }
-    .introVeil.is-leaving{ pointer-events:none; }
-    .introVeil.is-leaving .introBg,
-    .introVeil.is-leaving .introNext{ opacity:0; }
-
-    /* ---------- fly layer ---------- */
-    #flyLayer{ position:fixed; inset:0; pointer-events:none; z-index:200; }
-    .flyTok{
-      position:absolute; left:0; top:0; will-change:transform,opacity;
-      font-family:var(--mathFont); font-size:1.7rem; font-weight:700; line-height:1;
-      padding:8px 14px; border-radius:14px; color:#fff; background:var(--c,#2563eb);
-      box-shadow:0 10px 26px rgba(15,23,42,.28); white-space:nowrap;
-    }
+    .flyTok{ position:fixed; left:0; top:0; z-index:200; will-change:transform,opacity; font-family:var(--mathFont); font-size:1.6rem; font-weight:700; line-height:1;
+      padding:8px 14px; border-radius:14px; color:#fff; background:var(--c,#2563eb); box-shadow:0 10px 26px rgba(15,23,42,.28); white-space:nowrap; pointer-events:none; }
     .flyTok.back{ background:var(--red); }
-
-    /* ---------- responsive ---------- */
-    /* The side column carries the running tally, so it is kept beside the
-       bubbles down to 960px — a 1024×768 projector must not have to scroll. */
-    @media (max-width:1180px){
-      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
-      .mmtBrandText{ display:none; }
-      .btn{ padding:10px 13px; font-size:14px; }
-      .tBig{ font-size:2.6rem; }
-      .layout{ padding:16px 14px 24px; }
-      /* the sentence needs the room more than the button needs its words */
-      .genBtn .genLabel{ display:none; }
-      .genBtn{ padding:9px 11px; }
-    }
-    @media (max-width:960px){
-      .layout{ grid-template-columns:minmax(0,1fr); }
-      .side{ position:static; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
-    }
-    @media (max-width:900px){
-      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
-      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
-      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
-      .layout{ padding:14px 12px 24px; }
-      .cGroup i.rod{ height:22px; } .cGroup i.flat{ width:22px; height:22px; }
-    }
-    @media (max-height:840px){
-      .tBig{ font-size:2.7rem; }
-      .arenaCard{ padding:11px 12px 9px; }
-      .promptBar{ min-height:44px; padding:8px 14px; font-size:.94rem; }
-      .eqCard{ min-height:76px; padding:10px 16px; }
-      .stage{ gap:11px; }
-      .layout{ padding:14px 20px 20px; }
-      .entryCard{ padding:11px 16px; }
-    }
-    @media print{ .mmtTopbar,.entryCard,.promptBar{ display:none; } }
+    .flyTok.home{ opacity:.85; }
+    /* the share controls: in the panel, or on the board's dock when the panel is away */
+    #ctl .entry{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    #ctl .entryLab{ font-weight:900; font-size:.9rem; color:var(--line); }
+    #chunkIn{ width:4.2em; }
+    .goBtn{ appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; padding:10px 14px; border-radius:13px; font-weight:950; font-size:.95rem; cursor:pointer;
+      box-shadow:0 8px 18px rgba(37,99,235,.25); white-space:nowrap; }
+    .goBtn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+    .quick{ display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+    .quick .chipBtn{ padding:6px 10px; font-family:var(--mathFont); font-size:1.05rem; }
+    .tally{ margin-top:10px; }
+    .tLine{ display:flex; justify-content:space-between; font-weight:850; font-size:.84rem; color:var(--muted); }
+    .tLine b{ font-family:var(--mathFont); font-size:1.2rem; color:var(--ink); }
+    .tLine b.over{ color:var(--red); } .tLine b.zero{ color:var(--green-dark); }
+    .tBar{ height:9px; border-radius:99px; background:#eef2f7; overflow:hidden; margin-top:5px; }
+    .tFill{ height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--purple)); border-radius:99px; transition:width .35s ease; }
+    .tFill.over{ background:var(--red); } .tFill.done{ background:var(--green); }
+    .estRow{ display:flex; align-items:center; gap:8px; margin-top:8px; font-weight:850; font-size:.84rem; color:var(--muted); }
+    .estRow .numIn{ width:3.6em; height:36px; font-size:1.15rem; }
+    .qRow{ display:flex; align-items:center; gap:7px; font-family:var(--mathFont); font-size:1.35rem; font-weight:700; color:var(--line); margin-bottom:10px; }
+    .qRow .numIn{ width:3.6em; height:40px; font-size:1.3rem; } .qRow .numIn.dv{ color:var(--blue-dark); width:4.2em; } .qRow .numIn.ds{ color:var(--purple-dark); }
+    .dock{ flex:0 0 auto; height:62px; display:none; align-items:center; padding:0 210px 0 4px; }
+    .app.noPanel .dock, .app.fs .dock{ display:flex; }
+    .dock #ctl{ display:flex; align-items:center; gap:12px; width:100%; }
+    .dock #ctl .quick{ margin-top:0; }
+    .dock #ctl .tally{ margin-top:0; min-width:180px; flex:1 1 auto; }
+    .dock #ctl .estRow{ display:none; }
+    .sLine .m .rc{ font-weight:700; }
+    .sLine .m .g, .hint .g{ color:var(--green-dark); } .sLine .m .o, .hint .o{ color:var(--orange-dark); }
+    .warnMsg{ color:var(--red); font-weight:900; }
+    @media (max-width:980px){ .dock{ height:auto; padding:6px 4px 52px; } .dock #ctl{ flex-wrap:wrap; } }
+    @media (prefers-reduced-motion:reduce){ .blob.is-pop,.stmt .ansV{ animation:none !important; } }
   </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
@@ -508,10 +377,9 @@
 <meta name="apple-mobile-web-app-title" content="MMT">
 <script src="../../../../pwa.js" defer></script>
 <!-- /mmt-pwa -->
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <header class="mmtTopbar">
       <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
         <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
@@ -522,43 +390,33 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
-            <div class="settingsHead">The question</div>
+            <div class="settingsHead">New questions</div>
             <label class="selRow"><span>Numbers</span>
               <select id="levelSel" aria-label="Number range">
                 <option value="two" selected>Two-digit &mdash; divides exactly</option>
                 <option value="three">Three-digit &mdash; divides exactly</option>
                 <option value="rem">With remainders</option>
-                <option value="custom">Type your own</option>
               </select>
             </label>
             <label class="selRow"><span>Divide by</span>
               <select id="divisorSel" aria-label="Divisor">
                 <option value="0" selected>Any (2&ndash;10)</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
+                <option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
               </select>
             </label>
-            <p class="settingsNote" id="levelNote">Every question divides exactly, so a group can never be left stranded part-way.</p>
-
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
-            <label class="sw"><input type="checkbox" id="dotsToggle"><span class="track"></span><span>Counters in the bubbles</span></label>
-            <label class="sw"><input type="checkbox" id="ladderToggle" checked><span class="track"></span><span>Partial-quotient ladder</span></label>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="dotsToggle"><span class="track"></span><span>Counters in the bubbles (place value)</span></label>
             <label class="sw"><input type="checkbox" id="multToggle" checked><span class="track"></span><span>Multiplication each round</span></label>
-            <label class="sw"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span>Check sentence at the end</span></label>
             <label class="sw"><input type="checkbox" id="estToggle"><span class="track"></span><span>Estimate first</span></label>
-            <label class="sw"><input type="checkbox" id="introToggle" checked><span class="track"></span><span>Read the question first</span></label>
-            <label class="sw"><input type="checkbox" id="roundsToggle" checked><span class="track"></span><span>Count the rounds</span></label>
-
-            <div class="settingsRule" role="separator"></div>
-            <div class="settingsHead">Animation</div>
             <label class="selRow"><span>Speed</span>
               <select id="speedSel" aria-label="Animation speed">
                 <option value="620">Calm</option>
@@ -567,966 +425,531 @@
                 <option value="1">Straight there</option>
               </select>
             </label>
-            <p class="settingsNote">The number flies to the first group, then a copy of it flies to every other group &mdash; the tally counts up as each one lands.</p>
+            <p class="settingsNote">The number flies to the first group, then a copy flies to every other group &mdash; the tally counts up as each one lands. A chunk that is too big is shown, then sent back.</p>
           </nav>
         </div>
         <div class="menuWrap">
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
-            <a class="toolLink" href="/interactive-tools/stage-3/number/halve-and-halve-again/">Halve and Halve Again<small>Dividing by 2, 4 or 8 by halving a bar</small></a>
-            <a class="toolLink" href="/interactive-tools/stage-3/number/ratio-table-division/">Ratio Table Division<small>The same division as a table of known products</small></a>
             <a class="toolLink" href="/worksheet-creators/stage-3/number/division-grouping.html">Worksheet Creator<small>Printable A4: bubbles to fill, the ladder, remainders, use it</small></a>
             <a class="toolLink" href="/online-quizzes/stage-3/number/division-grouping.html">Student Quiz<small>Sweet to Spicy: the tool in the student's hands, then taken away</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/halve-and-halve-again/">Halve and Halve Again<small>Dividing by 2, 4 or 8 by halving a bar</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/ratio-table-division/">Ratio Table Division<small>The same division as a table of known products</small></a>
           </nav>
         </div>
-        <button class="btn btn-primary" id="newBtn" type="button">New question</button>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
       </div>
     </header>
 
     <main class="layout">
-      <section class="stage">
-
-        <div class="eqCard">
-          <div class="sentence" id="sentence" aria-live="polite">
-            <span class="dv" id="sDividend">84</span><span>&divide;</span><span class="ds" id="sDivisor">6</span><span>=</span><span class="ans" id="sAnswer">?</span>
-          </div>
-          <div class="eqActions">
-            <span class="outcomeTag">MA3-MR-01</span>
-            <button class="genBtn" id="genBtn" type="button" title="Keep the number of groups, change the number being shared">
-              <span class="dice" aria-hidden="true">&#9860;</span><span class="genLabel">New numbers</span>
-            </button>
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <span class="groupsChip" id="groupsChip">6 equal groups</span>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-MR-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div class="estCard" id="estCard" hidden>
-          <span class="estLab">Before we start &mdash; about how many do you think will be in each group?</span>
-          <input id="estInput" type="text" inputmode="numeric" autocomplete="off" aria-label="Your estimate" />
-          <button class="goBtn" id="estGo" type="button" style="padding:9px 16px;font-size:.92rem">Lock it in</button>
-          <button class="ghostBtn" id="estSkip" type="button">Skip</button>
-        </div>
-
-        <div class="promptBar" id="promptBar">
-          <span class="pIco" id="promptIco" aria-hidden="true">&#128173;</span>
-          <span id="promptText">Choose a number to put in <b>each</b> group. A friendly number like 10 is a good start.</span>
-        </div>
-
-        <div class="arenaCard">
-          <div class="arenaHead">
-            <span class="groupsChip" id="groupsChip">6 equal groups</span>
-          </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
           <div class="arena" id="arena"></div>
-          <div class="tray" id="tray" hidden>
-            <span class="trayHead">Left over</span>
-            <span class="trayDots" id="trayDots"></span>
-            <span class="trayNum" id="trayNum">0</span>
-          </div>
+          <div class="tray" id="tray" hidden><span class="trayHead">Left over</span><span class="trayDots" id="trayDots"></span><span class="trayNum" id="trayNum">0</span></div>
         </div>
-
-        <div class="entryCard" id="entryCard">
-          <label class="entryLab" for="chunkInput">Put in <b>each</b> group:</label>
-          <input id="chunkInput" type="text" inputmode="numeric" autocomplete="off" aria-label="How many in each group" />
-          <button class="goBtn" id="goBtn" type="button">Share it out</button>
-          <div class="quickRow" id="quickRow"><span class="qLab">Quick</span></div>
-          <span class="spacer"></span>
-          <button class="ghostBtn" id="undoBtn" type="button" disabled>Undo round</button>
-          <button class="ghostBtn" id="clearBtn" type="button" disabled>Start again</button>
+        <div class="dock" id="dock"></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
         </div>
       </section>
 
       <aside class="side">
-        <div class="card tallyCard">
-          <div class="tHead">Shared out so far</div>
-          <div class="tBig" id="tallyNum">0</div>
-          <div class="tOf">out of <b id="tallyTarget">84</b></div>
-          <div class="tBar"><div class="tFill" id="tallyFill"></div></div>
-          <div class="tRows">
-            <div class="tRow"><span>In each group</span><b id="tallyEach">0</b></div>
-            <div class="tRow left" id="tallyLeftRow"><span id="tallyLeftLab">Still to share</span><b id="tallyLeft">84</b></div>
-            <div class="tRow" id="estRow" hidden><span>Your estimate</span><b id="estShown">&ndash;</b></div>
+        <section class="card panel" aria-label="Share it out" id="ctlCard">
+          <div class="pHead"><span class="pTitle">Share it out</span></div>
+          <div class="qRow">
+            <input class="numIn dv" id="inDv" type="number" inputmode="numeric" min="2" max="999" aria-label="Number to share">
+            <span>&divide;</span>
+            <input class="numIn ds" id="inDs" type="number" inputmode="numeric" min="2" max="25" aria-label="Number of groups">
+            <span style="font-family:var(--uiFont);font-size:.78rem;font-weight:800;color:var(--line-soft)">groups</span>
           </div>
-          <span class="roundsChip" id="roundsChip">Rounds: <b style="color:var(--line)">0</b></span>
-          <div class="tFlash" id="tallyFlash" aria-hidden="true"></div>
-        </div>
+          <div id="ctl">
+            <div class="entry">
+              <label class="entryLab" for="chunkIn">Put in <b>each</b> group:</label>
+              <input class="numIn" id="chunkIn" type="text" inputmode="numeric" autocomplete="off" aria-label="How many in each group">
+              <button class="goBtn" id="goBtn" type="button">Share it out</button>
+            </div>
+            <div class="quick" id="quick"></div>
+            <div class="tally">
+              <div class="tLine"><span>Shared out</span><span><b id="tUsed">0</b> of <b id="tDv">84</b></span></div>
+              <div class="tBar"><div class="tFill" id="tFill"></div></div>
+              <div class="tLine" style="margin-top:4px"><span id="tLeftLab">Still to share</span><b id="tLeft">84</b></div>
+            </div>
+            <div class="estRow" id="estRow" hidden><span>Estimate first: about how many in each group?</span><input class="numIn" id="estIn" type="text" inputmode="numeric" aria-label="Your estimate"></div>
+          </div>
+        </section>
 
-        <div class="card" id="ladderCard">
-          <div class="ladHead" id="ladderHead">
-            <span class="ladTitle">How we got there</span>
+        <section class="card panel storyPanel" aria-label="How we got there">
+          <div class="pHead"><span class="pTitle">How we got there</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
           </div>
-          <div class="ladCols" id="ladderRows"></div>
-          <div class="ladEmpty" id="ladderEmpty">Each round you share out is recorded here. The numbers you put in each group add up to the answer.</div>
-          <div class="ladSum" id="ladderSum" hidden></div>
-          <div class="checkBlock" id="checkBlock" hidden>
-            <div class="checkHead">Check it</div>
-            <div class="checkLine" id="checkLine"></div>
-            <p class="checkNote" id="checkNote"></p>
-          </div>
-        </div>
+          <div class="keyHint"><kbd>&rarr;</kbd> share the next chunk &middot; <kbd>&larr;</kbd> undo &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen</div>
+        </section>
       </aside>
     </main>
   </div>
-
-  <div class="introVeil" id="introVeil" hidden>
-    <div class="introBg" id="introBg"></div>
-    <div class="introInner">
-      <div class="introSentence" id="introSentence">
-        <span class="dv" id="iDividend">84</span><span>&divide;</span><span class="ds" id="iDivisor">6</span><span>=</span><span class="ans">?</span>
-      </div>
-      <div class="introPick" id="introPick" hidden>
-        <span class="introPickLab">Share into</span>
-        <div class="introChips" id="introChips"></div>
-        <span class="introPickLab">groups</span>
-      </div>
-      <div class="introMsg" id="introMsg" hidden></div>
-      <button class="introNext" id="introNext" type="button">Next &rarr;</button>
-    </div>
-  </div>
-
   <div id="flyLayer" aria-hidden="true"></div>
 
 <script>
-(function(){
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
   "use strict";
-
   const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-  /* Round colours. Six, because six is the largest divisor and a lesson rarely
-     needs more than six rounds; after that they cycle. */
-  const COLOURS = ["#2563eb","#16a34a","#7c3aed","#ea580c","#db2777","#0891b2"];
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-  const S = {
-    dividend: 84,
-    divisor: 6,
-    level: "two",          /* two | three | rem | custom */
-    divisorPick: 0,        /* 0 = any */
-    rounds: [],            /* [{n, landed, colour}] — landed = how many groups have received it */
-    done: false,
-    remainder: 0,
-    busy: false,
-    token: 0,
-    speed: 420,
-    dots: false, ladder: true, mult: true, check: true, estimate: false, showRounds: true,
-    intro: true, introOpen: false,
-    estValue: null, estAsked: false,
-    lastKey: ""
-  };
-
-  /* How the groups are packed. An array, not a strip — and a row that is short
-     is CENTRED, so its bubbles sit in the gaps of the row above, the way pipes
-     stack. 5 is 3 over 2, 7 is 4 over 3. The rows are equal wherever the number
-     allows it (4, 6, 8, 9, 10), because equal rows are what "equal groups"
-     should look like. */
-  const PACK = {
-    2:[2], 3:[3], 4:[2,2], 5:[3,2], 6:[3,3],
-    7:[4,3], 8:[4,4], 9:[3,3,3], 10:[5,5],
-    /* Past ten the rows stay five wide, so 25 is the 5 × 5 square this whole
-       extension exists for. Nothing above ten is ever generated at random —
-       these packs are only ever reached from "Type your own". */
-    11:[4,4,3],    12:[4,4,4],    13:[5,4,4],    14:[5,5,4],    15:[5,5,5],
-    16:[4,4,4,4],  17:[5,4,4,4],  18:[5,5,4,4],  19:[5,5,5,4],  20:[5,5,5,5],
-    21:[5,4,4,4,4],22:[5,5,4,4,4],23:[5,5,5,4,4],24:[5,5,5,5,4],25:[5,5,5,5,5]
-  };
-  /* Random questions and the Settings picker stop at ten: a class meeting the
-     tool for the first time should never be handed nineteen bubbles. */
-  const MAXDIV = 10;
-  /* "Type your own" goes to twenty-five, deliberately. Fifteen groups is where
-     a teacher can SHOW that sharing into bubbles has stopped being the sensible
-     method rather than assert it — and the ratio table next door then earns
-     its place instead of being announced. */
-  const MAXOWNDIV = 25;
-
-  /* ---------------------------------------------------------------- derived */
-  /* Everything about the board is derived from S.rounds, so undo and a bounced
-     overshoot are the same operation: drop the round and repaint. */
-  const bubbleValue = i => S.rounds.reduce((s,r)=> s + (r.landed > i ? r.n : 0), 0);
-  const usedTotal   = () => S.rounds.reduce((s,r)=> s + r.n * r.landed, 0);
-  const eachTotal   = () => S.rounds.reduce((s,r)=> s + (r.landed >= S.divisor ? r.n : 0), 0);
-  const remaining   = () => S.dividend - usedTotal();
-
-  /* ------------------------------------------------------------- generation */
-  function randInt(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
-
-  function pickDivisor(){
-    return S.divisorPick ? S.divisorPick : randInt(2, MAXDIV);
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
   }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
 
-  function generate(keepDivisor){
-    for(let attempt=0; attempt<60; attempt++){
-      const d = keepDivisor || pickDivisor();
-      let dividend, rem = 0;
-      if(S.level === "three"){
-        const qLo = Math.ceil(100/d), qHi = Math.floor(600/d);
-        dividend = d * randInt(qLo, qHi);
-      } else if(S.level === "rem"){
-        /* Never below 20 to share: 7 ÷ 2 is not a question worth a board. */
-        const qLo = Math.max(3, Math.ceil(20/d));
-        const q = randInt(qLo, Math.max(qLo + 1, Math.min(40, Math.floor(240/d))));
-        rem = randInt(1, d-1);
-        dividend = d*q + rem;
-      } else {
-        /* Three is the smallest quotient worth sharing out; with ten groups a
-           two-digit dividend cannot give much more than that. */
-        const qLo = Math.max(3, Math.ceil(20/d)), qHi = Math.floor(99/d);
-        dividend = d * randInt(qLo, qHi);
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
       }
-      const key = dividend + "/" + d;
-      if(key === S.lastKey) continue;
-      S.lastKey = key; S.divisor = d; S.dividend = dividend; S.remainder = rem;
-      return;
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
     }
   }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
 
-  function setQuestion(dividend, divisor){
-    S.dividend = dividend; S.divisor = divisor;
-    S.lastKey = dividend + "/" + divisor;
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+  const COLOURS = ["#2563eb", "#16a34a", "#7c3aed", "#ea580c", "#db2777", "#0891b2"];
+  const PACK = { 2:[2], 3:[3], 4:[2,2], 5:[3,2], 6:[3,3], 7:[4,3], 8:[4,4], 9:[3,3,3], 10:[5,5],
+    11:[4,4,3], 12:[4,4,4], 13:[5,4,4], 14:[5,5,4], 15:[5,5,5], 16:[4,4,4,4], 17:[5,4,4,4], 18:[5,5,4,4], 19:[5,5,5,4], 20:[5,5,5,5],
+    21:[5,4,4,4,4], 22:[5,5,4,4,4], 23:[5,5,5,4,4], 24:[5,5,5,5,4], 25:[5,5,5,5,5] };
+
+  /* THE IDEA: dividing is sharing into equal groups, and nobody has to do it one at a time. The class chooses a
+     chunk to put in EACH group (10 is a good start); it flies to every group and the tally counts up. Too big a
+     chunk is shown, then sent back. The rounds are the story in the panel, and the chunks add up to the answer:
+     10 + 4 = 14 in each. Next shares the efficient chunk (the biggest tens or hundreds that fit, then the ones);
+     Back undoes a round, the tokens flying home. */
+  const S = {
+    dv:84, ds:6, rounds:[], checked:false, busy:false, token:0, lastKey:"", est:null,
+    set:{ level:"two", pick:0, dots:false, mult:true, estimate:false, speed:420 }
+  };
+  const STORE = "mmt.divGroup.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const used = () => S.rounds.reduce((s, r) => s + r.n * r.landed, 0);
+  const each = () => S.rounds.reduce((s, r) => s + (r.landed >= S.ds ? r.n : 0), 0);
+  const left = () => S.dv - used();
+  const done = () => !S.busy && S.rounds.length > 0 && left() >= 0 && left() < S.ds;
+  const bubVal = i => S.rounds.reduce((s, r) => s + (r.landed > i ? r.n : 0), 0);
+  const spd = () => reduceMotion ? 1 : S.set.speed;
+
+  /* ------------------------------------------------------------ questions */
+  function generate(keep){
+    for(let i = 0; i < 80; i++){
+      const d = keep || S.set.pick || rnd(2, 10);
+      let dv;
+      if(S.set.level === "three") dv = d * rnd(Math.ceil(100 / d), Math.floor(600 / d));
+      else if(S.set.level === "rem"){ const qLo = Math.max(3, Math.ceil(20 / d)); dv = d * rnd(qLo, Math.max(qLo + 1, Math.min(40, Math.floor(240 / d)))) + rnd(1, d - 1); }
+      else dv = d * rnd(Math.max(3, Math.ceil(20 / d)), Math.floor(99 / d));
+      if(dv + "/" + d === S.lastKey) continue;
+      return { dv, ds:d };
+    }
+    return { dv:84, ds:6 };
+  }
+  /* the efficient chunk: the biggest hundreds or tens that fit, then the ones */
+  function suggest(){
+    const q = Math.floor(left() / S.ds);
+    if(q >= 100) return Math.floor(q / 100) * 100;
+    if(q >= 10) return Math.floor(q / 10) * 10;
+    return q;
   }
 
-  /* ------------------------------------------------------------------ board */
+  /* ------------------------------------------------------------ the arena */
+  function glyphs(n){ const H = Math.floor(n / 100), T = Math.floor(n % 100 / 10), O = n % 10; return '<i class="flat"></i>'.repeat(H) + '<i class="rod"></i>'.repeat(T) + '<i class="unit"></i>'.repeat(O); }
   function buildArena(){
-    const arena = $("arena");
-    arena.innerHTML = "";
-    const rows = PACK[S.divisor] || [S.divisor];
-    arena.classList.toggle("multi", rows.length > 1);
-    arena.classList.toggle("dense", rows.length >= 4);
+    const arena = $("arena"); arena.innerHTML = "";
     let i = 0;
-    rows.forEach(n => {
-      const row = document.createElement("div");
-      row.className = "arenaRow";
-      for(let k=0;k<n;k++,i++){
-        const wrap = document.createElement("div");
-        wrap.className = "bubbleWrap";
-        wrap.innerHTML =
-          '<div class="blob" id="blob'+i+'">' +
-            '<div class="bubDots" id="dots'+i+'"></div>' +
-            '<div class="bubTotal" id="tot'+i+'">0</div>' +
-            '<div class="bubChips" id="chips'+i+'"></div>' +
-          '</div>' +
-          '<div class="bubLabel">Group '+(i+1)+'</div>';
-        row.appendChild(wrap);
+    (PACK[S.ds] || [S.ds]).forEach(n => {
+      const row = document.createElement("div"); row.className = "arenaRow";
+      for(let k = 0; k < n; k++, i++){
+        const w = document.createElement("div"); w.className = "bubbleWrap";
+        w.innerHTML = `<div class="blob is-empty" id="blob${i}"><div class="bubDots" id="dots${i}"></div><div class="bubTotal" id="tot${i}">0</div><div class="bubChips" id="chips${i}"></div></div><div class="bubLabel">Group ${i + 1}</div>`;
+        row.appendChild(w);
       }
       arena.appendChild(row);
     });
-    $("groupsChip").textContent = S.divisor + " equal groups";
-    fitArena(true);          /* only meaningful once the bubbles are in the DOM */
+    fitArena();
   }
-
-  function glyphs(n){
-    const H = Math.floor(n/100), T = Math.floor((n%100)/10), O = n%10;
-    let s = "";
-    for(let k=0;k<H;k++) s += '<i class="flat"></i>';
-    for(let k=0;k<T;k++) s += '<i class="rod"></i>';
-    for(let k=0;k<O;k++) s += '<i class="unit"></i>';
-    return s;
+  function fitArena(){
+    const wrap = $("boardWrap"), W = wrap.clientWidth, Hh = wrap.clientHeight, rows = PACK[S.ds] || [S.ds];
+    const per = Math.max(...rows), n = rows.length;
+    const trayH = !$("tray").hidden ? 56 : 0;
+    const colGap = clamp(W * .016, 8, 18), rowGap = clamp(Hh * .02, 4, 12), lab = 22;
+    const byW = (W - 20 - colGap * (per - 1)) / per;
+    const byH = ((Hh - trayH - 8 - rowGap * (n - 1)) / n - lab) / 1.04;
+    const s = clamp(Math.min(byW, byH, 190), 34, 190);
+    const a = $("arena");
+    a.style.setProperty("--bubMax", s + "px"); a.style.setProperty("--colGap", colGap + "px"); a.style.setProperty("--rowGap", rowGap + "px");
+    a.style.bottom = trayH + "px";
   }
-
-  /* How big a bubble can be is a question about the HEIGHT that is left, not
-     the width. A two-row array is measured against the real page: grow the
-     bubbles until the entry bar would drop below the fold, then step back.
-     Guessing with `vh` left 39px of a 1366×768 screen unused and overflowed a
-     shorter one; this uses whatever the screen actually has. */
-  let fitSig = "";
-  function fitArena(force){
-    const arena = $("arena");
-    const rows = (PACK[S.divisor] || [S.divisor]).length;
-    const sig = [S.divisor, rows, window.innerWidth, window.innerHeight,
-                 $("tray").hidden, $("estCard").hidden, S.showRounds].join("|");
-    if(!force && sig === fitSig) return;
-    fitSig = sig;
-
-    if(rows === 1 || window.innerWidth <= 960){
-      /* Narrow screens scroll rather than shrink, but five rows at 300/rows is a
-         board no tablet can show at once. Hold the dense grids down. */
-      arena.style.setProperty("--bubMax", rows === 1 ? "186px"
-        : Math.min(Math.round(300 / rows), rows >= 4 ? 46 : 999) + "px");
-      return;
-    }
-    const fits = px => {
-      arena.style.setProperty("--bubMax", px + "px");
-      const r = $("entryCard").getBoundingClientRect();
-      return (r.bottom + window.scrollY) <= window.innerHeight - 10;
-    };
-    /* Five rows will not fit at the two-row floor, and a bubble that pushes the
-       entry bar off the fold is worse than a small bubble. The floor drops as
-       rows are added so the search always has a size that fits. */
-    let lo = rows >= 4 ? 30 : (rows === 3 ? 44 : 62), hi = 186, best = lo;
-    while(lo <= hi){
-      const mid = (lo + hi) >> 1;
-      if(fits(mid)){ best = mid; lo = mid + 1; } else { hi = mid - 1; }
-    }
-    arena.style.setProperty("--bubMax", best + "px");
-  }
-
   function paintBubbles(){
-    for(let i=0;i<S.divisor;i++){
-      const blob = $("blob"+i); if(!blob) continue;
-      const v = bubbleValue(i);
-      blob.classList.toggle("plain", !S.dots);
-      blob.classList.toggle("dots", S.dots);
-      blob.classList.toggle("has-any", v > 0);
-      blob.classList.toggle("is-empty", v === 0);
-      blob.classList.toggle("is-done", S.done);
-      $("tot"+i).textContent = v;
-
-      const dotsBox = $("dots"+i);
-      const chipBox = $("chips"+i);
-      if(S.dots){
-        let h = "";
-        S.rounds.forEach(r => {
-          if(r.landed <= i) return;
-          h += '<span class="cGroup" style="--c:'+r.colour+'">'+glyphs(r.n)+'</span>';
-        });
-        dotsBox.innerHTML = h; dotsBox.hidden = false;
-        chipBox.innerHTML = ""; chipBox.hidden = true;
-      } else {
-        dotsBox.innerHTML = ""; dotsBox.hidden = true;
-        const parts = S.rounds.filter(r => r.landed > i);
-        if(parts.length > 1){
-          chipBox.innerHTML = parts
-            .map(r => '<span class="ch" style="--c:'+r.colour+'">'+r.n+'</span>')
-            .join('<span class="plus">+</span>');
-          chipBox.hidden = false;
-        } else {
-          chipBox.innerHTML = ""; chipBox.hidden = true;
-        }
-      }
+    const fin = done();
+    for(let i = 0; i < S.ds; i++){
+      const blob = $("blob" + i); if(!blob) continue;
+      const v = bubVal(i);
+      blob.classList.toggle("dots", S.set.dots); blob.classList.toggle("has-any", v > 0); blob.classList.toggle("is-empty", v === 0); blob.classList.toggle("is-done", fin);
+      $("tot" + i).textContent = v;
+      const parts = S.rounds.filter(r => r.landed > i);
+      if(S.set.dots){ $("dots" + i).innerHTML = parts.map(r => `<span class="cGroup" style="--c:${r.colour}">${glyphs(r.n)}</span>`).join(""); $("chips" + i).innerHTML = ""; }
+      else { $("dots" + i).innerHTML = ""; $("chips" + i).innerHTML = parts.length > 1 ? parts.map(r => `<span class="ch" style="--c:${r.colour}">${r.n}</span>`).join('<span class="plus">+</span>') : ""; }
     }
   }
 
-  function paintTally(overshoot){
-    const used = usedTotal(), left = S.dividend - used;
-    $("tallyNum").textContent = used;
-    $("tallyTarget").textContent = S.dividend;
-    $("tallyEach").textContent = eachTotal();
-    /* A negative "still to share" is not a number a Stage 3 class should meet
-       here — mid-overshoot the honest reading is how far PAST the target we are. */
-    if(left < 0){
-      $("tallyLeftLab").textContent = "Too many by";
-      $("tallyLeft").textContent = -left;
-    } else if(S.done && left > 0){
-      $("tallyLeftLab").textContent = "Left over";
-      $("tallyLeft").textContent = left;
-    } else {
-      $("tallyLeftLab").textContent = "Still to share";
-      $("tallyLeft").textContent = left;
-    }
-    $("tallyLeftRow").classList.toggle("is-zero", left === 0);
-
-    const pct = Math.max(0, Math.min(100, (used / S.dividend) * 100));
-    const fill = $("tallyFill");
-    fill.style.width = pct + "%";
-    fill.classList.toggle("is-over", !!overshoot);
-    fill.classList.toggle("is-done", S.done && !overshoot);
-    $("tallyNum").classList.toggle("is-over", !!overshoot);
-    $("tallyNum").classList.toggle("is-done", S.done && !overshoot);
-
-    const rc = $("roundsChip");
-    rc.hidden = !S.showRounds;
-    rc.innerHTML = 'Rounds: <b style="color:var(--line)">' + S.rounds.filter(r=>r.landed>=S.divisor).length + '</b>';
-
-    $("estRow").hidden = S.estValue === null;
-    $("estShown").textContent = S.estValue === null ? "–" : S.estValue;
-  }
-
-  function paintLadder(){
-    /* The check block lives inside this card so the whole right-hand column
-       still fits above the fold at 1366×768 when a question is finished. */
-    const showCheck = S.done && S.check;
-    $("ladderCard").hidden = !(S.ladder || showCheck);
-    $("ladderHead").hidden = !S.ladder;
-    $("ladderRows").hidden = !S.ladder;
-    if(!S.ladder){
-      $("ladderEmpty").hidden = true;
-      $("ladderSum").hidden = true;
-      return;
-    }
-    const rows = $("ladderRows"), sum = $("ladderSum"), empty = $("ladderEmpty");
-    const full = S.rounds.filter(r => r.landed >= S.divisor);
-    rows.innerHTML = "";
-    if(!full.length){
-      empty.hidden = false; sum.hidden = true; return;
-    }
-    empty.hidden = true;
-
-    const head = document.createElement("div");
-    head.className = "ladColHead"; head.textContent = "In each";
-    rows.appendChild(head);
-    const head2 = document.createElement("div");
-    head2.className = "ladColHead"; head2.textContent = S.mult ? "So that shares out" : "";
-    rows.appendChild(head2);
-    const head3 = document.createElement("div");
-    head3.className = "ladColHead"; head3.style.textAlign = "right"; head3.textContent = "Left";
-    rows.appendChild(head3);
-
+  /* ------------------------------------------------------------ the story */
+  const dvS = v => `<span class="dv" style="color:var(--blue-dark)">${v}</span>`, dsS = v => `<span style="color:var(--purple-dark)">${v}</span>`;
+  function lines(){
+    const out = [{ t:"The question", m:`${dvS(S.dv)} &divide; ${dsS(S.ds)} = ?`, tip:`Share ${S.dv} into ${S.ds} equal groups. Choose a number to put in each group &mdash; a friendly number like 10 is a good start.` }];
     let run = 0;
-    full.forEach(r => {
-      run += r.n * S.divisor;
-      const a = document.createElement("div");
-      a.className = "ladN"; a.style.setProperty("--c", r.colour); a.textContent = r.n;
-      const b = document.createElement("div");
-      b.className = "ladMult";
-      b.textContent = S.mult ? (S.divisor + " × " + r.n + " = " + (S.divisor*r.n)) : "";
-      const c = document.createElement("div");
-      const lft = S.dividend - run;
-      c.className = "ladLeft" + (lft === 0 ? " zero" : "");
-      c.textContent = lft;
-      rows.appendChild(a); rows.appendChild(b); rows.appendChild(c);
+    S.rounds.forEach((r, k) => {
+      if(r.landed < S.ds) return;
+      run += r.n * S.ds;
+      out.push({ t:`<span class="rc" style="color:${r.colour}">${r.n}</span> in each group`,
+        m:(S.set.mult ? `${S.ds} &times; ${r.n} = ${S.ds * r.n} &nbsp;&rarr;&nbsp; ` : "") + `<span class="${S.dv - run === 0 ? "g" : ""}">${S.dv - run}</span> <span class="w">left</span>`,
+        tip: S.dv - run >= S.ds ? `${S.dv - run} still to share. How many more can go in each group?` : "" });
     });
-
-    if(S.done){
-      const each = eachTotal();
-      const adds = full.map(r => r.n).join(" + ");
-      sum.hidden = false;
-      sum.innerHTML =
-        (full.length > 1 ? adds + " = " : "") +
-        '<span class="eq">' + each + ' in each group</span>' +
-        '<small>The numbers you put in each group add up to the answer.</small>';
-    } else {
-      sum.hidden = true;
+    if(done()){
+      const full = S.rounds.filter(r => r.landed >= S.ds), r = left();
+      out.push({ t:`So ${S.dv} &divide; ${S.ds} = ${each()}${r ? ` r ${r}` : ""}`,
+        m:(full.length > 1 ? full.map(x => `<span style="color:${x.colour}">${x.n}</span>`).join(" + ") + " = " : "") + `<span class="g">${each()}</span> <span class="w">in each group</span>` + (r ? `, <span class="o">${r}</span> <span class="w">left over</span>` : ""),
+        tip: full.length > 1 ? "The numbers you put in each group add up to the answer." : "" });
+      if(S.checked) out.push({ t:"Check: multiply back", m:`${S.ds} &times; ${each()}${r ? ` + ${r}` : ""} = <span class="g">${S.dv}</span> &check;`,
+        tip: r ? `There were ${r} left over &mdash; not enough to give one more to each of the ${S.ds} groups.` : "Multiplying back gets us to the number we started with, so the answer is right." });
     }
+    return out;
   }
 
-  function paintCheck(){
-    const card = $("checkBlock");
-    if(!S.done || !S.check){ card.hidden = true; return; }
-    const q = eachTotal(), r = remaining();
-    card.hidden = false;
-    $("checkLine").innerHTML =
-      S.dividend + ' ÷ ' + S.divisor + ' = <span class="b">' + q + (r ? ' r ' + r : '') + '</span><br>' +
-      S.divisor + ' × ' + q + (r ? ' + ' + r : '') + ' = <span class="b">' + S.dividend + '</span>';
-    $("checkNote").textContent = r
-      ? "There were " + r + " left over — not enough to give one more to each of the " + S.divisor + " groups."
-      : "Multiplying back gets us to the number we started with, so the answer is right.";
+  /* ------------------------------------------------------------ painting */
+  function paint(warn){
+    const fin = done(), r = left();
+    $("stmt").innerHTML = `${dvS(S.dv)}<span>&divide;</span>${dsS(S.ds)}<span>=</span>` + (fin ? `<span class="ansV">${each()}${r ? `<span class="rem">r ${r}</span>` : ""}</span>` : `<span class="q">?</span>`);
+    $("groupsChip").textContent = `${S.ds} equal groups`;
+    paintBubbles();
+    const u = used();
+    $("tUsed").textContent = u; $("tDv").textContent = S.dv;
+    $("tUsed").className = u > S.dv ? "over" : "";
+    $("tLeftLab").textContent = r < 0 ? "Too many by" : (fin && r > 0 ? "Left over" : "Still to share");
+    $("tLeft").textContent = Math.abs(r); $("tLeft").className = r === 0 ? "zero" : (r < 0 ? "over" : "");
+    const fill = $("tFill"); fill.style.width = clamp(u / S.dv * 100, 0, 100) + "%"; fill.className = "tFill" + (u > S.dv ? " over" : fin ? " done" : "");
+    const tray = $("tray"), showTray = fin && r > 0;
+    if(tray.hidden === showTray){ tray.hidden = !showTray; fitArena(); }
+    if(showTray){ $("trayNum").textContent = r; $("trayDots").innerHTML = "<i></i>".repeat(r); }
+    const dis = S.busy || fin;
+    $("goBtn").disabled = dis; $("chunkIn").disabled = dis;
+    paintQuick(dis);
+    $("estRow").hidden = !(S.set.estimate && S.rounds.length === 0 && !S.busy);
+    if(document.activeElement !== $("inDv")) $("inDv").value = S.dv;
+    if(document.activeElement !== $("inDs")) $("inDs").value = S.ds;
+    /* story: the lines so far, plus what Next will do */
+    const L = lines(), k = L.length - 1;
+    const steps = L.slice();
+    if(!fin) steps.push({ t:"", btn: S.busy ? "Sharing…" : `${suggest()} in each` });
+    else if(!S.checked) steps.push({ t:"", btn:"Check it" });
+    let idle;
+    if(warn) idle = `<span class="warnMsg">${warn}</span>`;
+    else if(fin) idle = r ? `Each group has <b class="g">${each()}</b>, and <b class="o">${r}</b> could not be shared` : `Each group has <b class="g">${each()}</b>. That is the answer.`;
+    else if(!S.rounds.length) idle = `Choose a number to put in <b>each</b> group &nbsp;·&nbsp; a friendly number like <b>10</b> is a good start`;
+    else idle = `<b>${u}</b> shared out, <b>${r}</b> still to go &nbsp;·&nbsp; how many more can go in each group?`;
+    if(S.est != null && fin) idle += ` &nbsp;·&nbsp; your estimate was <b>${S.est}</b>`;
+    shell.story(steps, k, { busy:S.busy, idle });
+    const nr = S.rounds.filter(x => x.landed >= S.ds).length;
+    $("stepCount").textContent = nr === 0 ? "" : nr === 1 ? "1 round" : `${nr} rounds`;
+    if(!shell.compact() && warn) { const h = $("hint"); h.innerHTML = `<div class="hIn">${idle}</div>`; h.dataset.sig = ""; }
+  }
+  let quickSig = "";
+  function paintQuick(dis){
+    const list = [1, 2, 5, 10, 20, 25, 40, 50, 100].filter(n => n * S.ds <= Math.max(left(), S.ds));
+    const sig = list.join(",") + dis;
+    if(sig === quickSig) return; quickSig = sig;
+    $("quick").innerHTML = list.map(n => `<button class="chipBtn" type="button" data-n="${n}"${dis ? " disabled" : ""}>${n}</button>`).join("");
   }
 
-  /* The sentence is centred on the CARD, so the card is padded on both sides by
-     the width of the tag + dice cluster. Equal padding means the content box's
-     centre and the card's centre are the same point, whatever the numbers do. */
-  let eqSig = "";
-  function fitEqCard(force){
-    const card = document.querySelector(".eqCard"), acts = document.querySelector(".eqActions");
-    const sig = [S.dividend, S.divisor, S.done, window.innerWidth].join("|");
-    if(!force && sig === eqSig) return;
-    eqSig = sig;
-    card.classList.remove("stacked");
-    const pad = Math.ceil(acts.getBoundingClientRect().width) + 22;
-    card.style.setProperty("--eqPad", pad + "px");
-    if($("sentence").scrollWidth > card.clientWidth - 2 * pad){
-      card.classList.add("stacked");
-      card.style.removeProperty("--eqPad");
-    }
-  }
-
-  function paintSentence(){
-    $("sDividend").textContent = S.dividend;
-    $("sDivisor").textContent = S.divisor;
-    const ans = $("sAnswer");
-    if(S.done){
-      const r = remaining();
-      ans.className = "ans is-known";
-      ans.innerHTML = eachTotal() + (r ? '<span class="rem">r ' + r + '</span>' : '');
-    } else {
-      ans.className = "ans"; ans.textContent = "?";
-    }
-    /* The intro's copy of the sentence is replaced by input fields in
-       "Type your own", so neither span is guaranteed to exist. */
-    const iD = $("iDividend"), iS = $("iDivisor");
-    if(iD) iD.textContent = S.dividend;
-    if(iS) iS.textContent = S.divisor;
-    fitEqCard(false);
-  }
-
-  function paintTray(){
-    const tray = $("tray");
-    const r = S.done ? remaining() : 0;
-    if(!r){ tray.hidden = true; return; }
-    tray.hidden = false;
-    $("trayNum").textContent = r;
-    let h = ""; for(let k=0;k<r;k++) h += "<i></i>";
-    $("trayDots").innerHTML = h;
-  }
-
-  function setPrompt(kind, html){
-    const bar = $("promptBar");
-    bar.classList.toggle("is-warn", kind === "warn");
-    bar.classList.toggle("is-done", kind === "done");
-    $("promptIco").innerHTML = kind === "warn" ? "&#9888;" : kind === "done" ? "&#127881;" : "&#128173;";
-    $("promptText").innerHTML = html;
-  }
-
-  function defaultPrompt(){
-    const left = remaining(), used = usedTotal();
-    if(S.done){
-      const r = remaining();
-      setPrompt("done", r
-        ? "Each group has <b>" + eachTotal() + "</b>, and <b>" + r + "</b> could not be shared. " +
-          S.dividend + " &divide; " + S.divisor + " = <b>" + eachTotal() + " remainder " + r + "</b>."
-        : "Each group has <b>" + eachTotal() + "</b>. That is the answer: " +
-          S.dividend + " &divide; " + S.divisor + " = <b>" + eachTotal() + "</b>.");
-      return;
-    }
-    if(!S.rounds.length){
-      setPrompt("think", "Choose a number to put in <b>each</b> group. A friendly number like 10 is a good start.");
-    } else {
-      setPrompt("think",
-        "<b>" + used + "</b> shared out, <b>" + left + "</b> still to go. How many more can go in each group?");
-    }
-  }
-
-  function paintQuick(){
-    const row = $("quickRow");
-    row.innerHTML = '<span class="qLab">Quick</span>';
-    [1,2,5,10,20,25,40,50,100].forEach(n => {
-      if(n * S.divisor > S.dividend) return;
-      const b = document.createElement("button");
-      b.className = "qBtn"; b.type = "button"; b.textContent = n;
-      b.dataset.n = n;
-      b.addEventListener("click", () => { $("chunkInput").value = n; submit(); });
-      row.appendChild(b);
-    });
-  }
-
-  function setBusy(on){
-    S.busy = on;
-    const dis = on || S.done || S.introOpen || ($("estCard").hidden === false);
-    $("goBtn").disabled = dis;
-    $("chunkInput").disabled = dis;
-    document.querySelectorAll("#quickRow .qBtn").forEach(b => b.disabled = dis);
-    $("undoBtn").disabled = on || !S.rounds.length;
-    $("clearBtn").disabled = on || !S.rounds.length;
-    $("genBtn").disabled = on;
-    $("newBtn").disabled = on;
-  }
-
-  function paintAll(overshoot){
-    paintSentence(); paintBubbles(); paintTally(overshoot); paintLadder();
-    paintCheck(); paintTray(); setBusy(S.busy); fitArena(false);
-  }
-
-  /* -------------------------------------------------------------- animation */
-  function centreOf(el){
-    const r = el.getBoundingClientRect();
-    return { x: r.left + r.width/2, y: r.top + r.height/2 };
-  }
-
-  function flyToken(from, to, text, colour, back){
-    return new Promise(resolve => {
-      const dur = Math.max(1, S.speed);
-      if(dur <= 1){ resolve(); return; }
-      const el = document.createElement("div");
-      el.className = "flyTok" + (back ? " back" : "");
-      el.style.setProperty("--c", colour);
-      el.textContent = text;
+  /* ------------------------------------------------------------ motion */
+  const centre = el => { const r = el.getBoundingClientRect(); return { x:r.left + r.width / 2, y:r.top + r.height / 2 }; };
+  function fly(from, to, text, colour, cls){
+    return new Promise(res => {
+      const dur = spd(); if(dur <= 1){ res(); return; }
+      const el = document.createElement("div"); el.className = "flyTok" + (cls ? " " + cls : ""); el.style.setProperty("--c", colour); el.textContent = text;
       $("flyLayer").appendChild(el);
-      el.style.transform = "translate(" + from.x + "px," + from.y + "px) translate(-50%,-50%) scale(.55)";
-      el.style.opacity = "0";
+      el.style.transform = `translate(${from.x}px,${from.y}px) translate(-50%,-50%) scale(.55)`; el.style.opacity = "0";
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        el.style.transition = "transform " + dur + "ms cubic-bezier(.34,1.28,.5,1), opacity 150ms linear";
-        el.style.transform = "translate(" + to.x + "px," + to.y + "px) translate(-50%,-50%) scale(1)";
-        el.style.opacity = "1";
+        el.style.transition = `transform ${dur}ms cubic-bezier(.34,1.28,.5,1), opacity 150ms linear`;
+        el.style.transform = `translate(${to.x}px,${to.y}px) translate(-50%,-50%) scale(1)`; el.style.opacity = "1";
       }));
-      setTimeout(() => { el.remove(); resolve(); }, dur + 40);
+      setTimeout(() => { el.remove(); res(); }, dur + 40);
     });
   }
+  function pop(i, over){ const b = $("blob" + i); if(!b) return; b.classList.toggle("is-over", !!over); b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); }
+  const source = () => { const el = $("chunkIn"); const r = el.getBoundingClientRect(); return r.width ? centre(el) : centre($("stmt")); };
 
-  function sleep(ms){ return new Promise(r => setTimeout(r, Math.max(0, ms))); }
-
-  function popBlob(i, over){
-    const b = $("blob"+i); if(!b) return;
-    b.classList.toggle("is-over", !!over);
-    b.classList.remove("is-pop");
-    void b.offsetWidth;
-    b.classList.add("is-pop");
-  }
-
-  function flashTally(n, bad){
-    const f = $("tallyFlash");
-    f.textContent = "+" + n;
-    f.classList.toggle("bad", !!bad);
-    f.classList.remove("go");
-    void f.offsetWidth;
-    f.classList.add("go");
-  }
-
-  /* ------------------------------------------------------------- the round */
-  async function runRound(n){
-    if(S.busy || S.done) return;
-    const tok = ++S.token;
-    setBusy(true);
-
-    const overshoot = (usedTotal() + n * S.divisor) > S.dividend;
-    const colour = COLOURS[S.rounds.length % COLOURS.length];
-    const r = { n: n, landed: 0, colour: colour };
-    S.rounds.push(r);
-
-    const source = centreOf($("chunkInput"));
-    for(let i=0;i<S.divisor;i++){
-      const from = (i === 0) ? source : centreOf($("blob0"));
-      await flyToken(from, centreOf($("blob"+i)), String(n), colour, false);
+  async function round(n){
+    if(S.busy || done()) return;
+    const tok = ++S.token; S.busy = true;
+    const over = used() + n * S.ds > S.dv;
+    const r = { n, landed:0, colour:COLOURS[S.rounds.length % COLOURS.length] };
+    S.rounds.push(r); paint();
+    for(let i = 0; i < S.ds; i++){
+      await fly(i === 0 ? source() : centre($("blob0")), centre($("blob" + i)), String(n), r.colour);
       if(tok !== S.token) return;
       r.landed = i + 1;
-      const over = usedTotal() > S.dividend;
-      popBlob(i, over);
-      flashTally(n, over);
-      paintBubbles(); paintTally(over);
-      if(over) setPrompt("warn", "That is <b>" + usedTotal() + "</b> &mdash; past " + S.dividend + ".");
-      await sleep(S.speed <= 1 ? 0 : 90);
+      const o = used() > S.dv;
+      pop(i, o); paintBubbles();
+      paint(o ? `That is ${used()} — past ${S.dv}.` : "");
+      await sleep(spd() <= 1 ? 0 : 80);
       if(tok !== S.token) return;
     }
-
-    if(overshoot){
-      setPrompt("warn",
-        S.divisor + " &times; " + n + " = <b>" + (S.divisor*n) + "</b>, and that takes us to <b>" +
-        usedTotal() + "</b> &mdash; past <b>" + S.dividend + "</b>. Try a smaller number.");
-      await sleep(S.speed <= 1 ? 0 : 950);
+    if(over){
+      paint(`${S.ds} × ${n} = ${S.ds * n}, and that takes us past ${S.dv}. Try a smaller number.`);
+      await sleep(spd() <= 1 ? 0 : 1000);
       if(tok !== S.token) return;
-      /* send it all back — the overshoot is seen, not kept */
-      const home = centreOf($("chunkInput"));
-      const flights = [];
-      for(let i=S.divisor-1;i>=0;i--) flights.push(flyToken(centreOf($("blob"+i)), home, String(n), colour, true));
+      const home = source(), flights = [];
+      for(let i = S.ds - 1; i >= 0; i--) flights.push(fly(centre($("blob" + i)), home, String(n), r.colour, "back"));
       await Promise.all(flights);
       if(tok !== S.token) return;
       S.rounds.pop();
-      for(let i=0;i<S.divisor;i++){ const b = $("blob"+i); if(b) b.classList.remove("is-over"); }
-      paintAll(false);
-      setPrompt("warn",
-        "Nothing kept. " + S.divisor + " groups of " + n + " is " + (S.divisor*n) +
-        ", and only <b>" + remaining() + "</b> is left to share.");
-      $("chunkInput").value = "";
-      setBusy(false);
-      $("chunkInput").focus();
+      for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over"); }
+      S.busy = false; $("chunkIn").value = "";
+      paint(`Nothing kept. ${S.ds} groups of ${n} is ${S.ds * n}, and only ${left()} is left to share.`);
       return;
     }
-
-    /* finished? remaining is always a multiple of the divisor when the question
-       divides exactly, so an exact question can never strand a part-group. */
-    const left = remaining();
-    if(left === 0 || left < S.divisor){
-      S.done = true;
-      paintAll(false);
-      defaultPrompt();
-      const first = $("blob0"); if(first){ first.classList.remove("is-pop"); void first.offsetWidth; first.classList.add("is-pop"); }
-    } else {
-      paintAll(false);
-      defaultPrompt();
-    }
-    $("chunkInput").value = "";
-    setBusy(false);
-    if(!S.done) $("chunkInput").focus();
+    S.busy = false; $("chunkIn").value = "";
+    paint();
+    if(done()){ const b = $("blob0"); if(b){ b.classList.remove("is-pop"); void b.offsetWidth; b.classList.add("is-pop"); } }
   }
-
-  /* ------------------------------------------------------------------ input */
-  function badInput(msg){
-    const el = $("chunkInput");
-    el.classList.remove("is-bad"); void el.offsetWidth; el.classList.add("is-bad");
-    setTimeout(() => el.classList.remove("is-bad"), 600);
-    setPrompt("warn", msg);
-  }
-
-  function submit(){
-    if(S.busy || S.done) return;
-    const raw = ($("chunkInput").value || "").trim();
-    if(!/^\d+$/.test(raw)){ badInput("Type a whole number, then press Enter."); return; }
-    const n = parseInt(raw, 10);
-    if(n < 1){ badInput("It has to be at least 1 &mdash; every group gets the same amount."); return; }
-    if(n > 999){ badInput("That is far too big for this many groups."); return; }
-    runRound(n);
-  }
-
-  function undoRound(){
+  async function undo(){
     if(S.busy || !S.rounds.length) return;
-    S.token++;
-    S.rounds.pop();
-    S.done = false;
-    for(let i=0;i<S.divisor;i++){ const b = $("blob"+i); if(b) b.classList.remove("is-over","is-done"); }
-    paintAll(false);
-    defaultPrompt();
-    $("chunkInput").focus();
+    const tok = ++S.token, r = S.rounds[S.rounds.length - 1];
+    S.busy = true; paint();
+    const home = source(), flights = [];
+    for(let i = S.ds - 1; i >= 0; i--) flights.push(fly(centre($("blob" + i)), home, String(r.n), r.colour, "home"));
+    r.landed = 0; paintBubbles();
+    await Promise.all(flights);
+    if(tok !== S.token) return;
+    S.rounds.pop(); S.busy = false;
+    for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over", "is-done"); }
+    paint();
   }
+  function stopAll(){ S.token++; S.busy = false; $("flyLayer").innerHTML = ""; $("chunkIn").value = ""; S.rounds = S.rounds.filter(r => r.landed >= S.ds && used() <= S.dv); }
 
-  function clearAll(){
-    if(S.busy) return;
-    S.token++;
-    S.rounds = []; S.done = false; S.estValue = null; S.estAsked = false;
-    for(let i=0;i<S.divisor;i++){ const b = $("blob"+i); if(b) b.classList.remove("is-over","is-done"); }
-    maybeAskEstimate();
-    paintAll(false);
-    defaultPrompt();
+  /* ------------------------------------------------------------ the step buttons */
+  function next(){
+    if(S.busy){ finishNow(); return; }
+    if(!done()){ round(suggest()); return; }
+    if(!S.checked){ S.checked = true; paint(); }
   }
-
-  function newQuestion(keepDivisor){
-    if(S.busy) return;
-    S.token++;
-    if(S.level === "custom"){
-      S.rounds = []; S.done = false; S.estValue = null; S.estAsked = false;
-      buildArena(); paintQuick(); maybeAskEstimate();
-      paintAll(false); defaultPrompt(); showIntro();
-      return;
-    }
-    generate(keepDivisor ? S.divisor : 0);
-    S.rounds = []; S.done = false; S.estValue = null; S.estAsked = false;
-    buildArena(); paintQuick(); maybeAskEstimate();
-    paintAll(false); defaultPrompt(); showIntro();
+  function finishNow(){
+    /* jump the running round to its end */
+    const r = S.rounds[S.rounds.length - 1];
+    S.token++; $("flyLayer").innerHTML = ""; S.busy = false;
+    if(r && used() - r.n * r.landed + r.n * S.ds > S.dv) S.rounds.pop(); else if(r) r.landed = S.ds;
+    for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over"); }
+    paint();
   }
-
-  /* --------------------------------------------------------------- estimate */
-  function maybeAskEstimate(){
-    const card = $("estCard");
-    if(S.estimate && !S.estAsked){
-      card.hidden = false;
-      $("estInput").value = "";
-    } else {
-      card.hidden = true;
-    }
+  function back(){
+    if(S.busy){ finishNow(); return; }
+    if(S.checked){ S.checked = false; paint(); return; }
+    undo();
   }
-
-  function takeEstimate(skip){
-    S.estAsked = true;
-    if(!skip){
-      const raw = ($("estInput").value || "").trim();
-      if(/^\d+$/.test(raw)) S.estValue = parseInt(raw, 10);
-    }
-    $("estCard").hidden = true;
-    paintAll(false); defaultPrompt();
-    $("chunkInput").focus();
+  function again(){ stopAll(); S.rounds = []; S.checked = false; S.est = null; $("estIn").value = ""; for(let i = 0; i < S.ds; i++){ const b = $("blob" + i); if(b) b.classList.remove("is-over", "is-done"); } paint(); }
+  function showAll(){
+    stopAll();
+    while(!(left() >= 0 && left() < S.ds)){ S.rounds.push({ n:suggest(), landed:S.ds, colour:COLOURS[S.rounds.length % COLOURS.length] }); }
+    S.checked = true; paint();
   }
-
-  /* ----------------------------------------------------------------- intro */
-  /* The question is read before the board exists. Pressing Next does not swap
-     one sentence for another: the SAME sentence flies down into its place on
-     the card, so what the class just read is what the bubbles are about. */
-  function introStatic(){
-    $("introSentence").innerHTML =
-      '<span class="dv" id="iDividend">' + S.dividend + '</span><span>&divide;</span>' +
-      '<span class="ds" id="iDivisor">' + S.divisor + '</span><span>=</span><span class="ans">?</span>';
+  function setQuestion(dv, ds){
+    stopAll(); S.dv = dv; S.ds = ds; S.lastKey = dv + "/" + ds; S.rounds = []; S.checked = false; S.est = null; $("estIn").value = ""; quickSig = "";
+    $("tray").hidden = true; buildArena(); paint();
   }
+  function newQ(keep){ const q = generate(keep); setQuestion(q.dv, q.ds); }
 
-  function introEditable(){
-    $("introSentence").innerHTML =
-      '<input class="iNum" id="introDividend" type="text" inputmode="numeric" ' +
-        'autocomplete="off" aria-label="Number to share" value="' + S.dividend + '" />' +
-      '<span>&divide;</span><span class="ds" id="iDivisor">' + S.divisor + '</span>' +
-      '<span>=</span><span class="ans">?</span>';
-    const chips = $("introChips");
-    chips.innerHTML = "";
-    for(let d=2; d<=MAXOWNDIV; d++){
-      const b = document.createElement("button");
-      b.type = "button";
-      /* Past ten is marked, not hidden. The teacher can see where the sensible
-         range ends without the tool refusing to go there. */
-      b.className = d > MAXDIV ? "introChip is-far" : "introChip";
-      b.textContent = d;
-      b.setAttribute("aria-pressed", String(d === S.divisor));
-      b.addEventListener("click", () => {
-        S.divisor = d;
-        chips.querySelectorAll(".introChip").forEach(x =>
-          x.setAttribute("aria-pressed", String(+x.textContent === d)));
-        $("iDivisor").textContent = d;
-        $("introMsg").hidden = true;
-      });
-      chips.appendChild(b);
-    }
-    $("introDividend").addEventListener("keydown", e => {
-      if(e.key === "Enter"){ e.preventDefault(); dismissIntro(); }
-    });
+  /* ------------------------------------------------------------ inputs */
+  function submit(){
+    if(S.busy || done()) return;
+    const raw = ($("chunkIn").value || "").trim();
+    const bad = m => { const el = $("chunkIn"); el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); paint(m); };
+    if(!/^\d+$/.test(raw)) return bad("Type a whole number, then press Enter.");
+    const n = parseInt(raw, 10);
+    if(n < 1) return bad("It has to be at least 1 — every group gets the same amount.");
+    if(n > 999) return bad("That is far too big for this many groups.");
+    $("chunkIn").classList.remove("bad");
+    round(n);
   }
-
-  function showIntro(){
-    const veil = $("introVeil"), custom = (S.level === "custom");
-    if(!S.intro && !custom){
-      veil.hidden = true; S.introOpen = false;
-      $("sentence").style.visibility = "";
-      setBusy(S.busy);
-      return;
-    }
-    paintSentence();
-    closeMenus();          /* an open Settings menu sits above the veil */
-    if(custom) introEditable(); else introStatic();
-    $("introPick").hidden = !custom;
-    $("introMsg").hidden = true;
-    veil.classList.remove("is-leaving");
-    veil.hidden = false;
-    S.introOpen = true;
-    $("sentence").style.visibility = "hidden";
-    setBusy(false);
-    if(custom){ const el = $("introDividend"); el.focus(); el.select(); }
-    else $("introNext").focus();
-  }
-
-  /* In "Type your own" the teacher types the question ON the load screen, and
-     the numbers they typed are what flies onto the card — there is no second
-     copy of the question anywhere to disagree with it. */
-  function takeCustom(){
-    const el = $("introDividend");
-    const raw = (el.value || "").trim();
-    const bad = msg => {
-      $("introMsg").hidden = false; $("introMsg").textContent = msg;
-      el.classList.remove("is-bad"); void el.offsetWidth; el.classList.add("is-bad");
-      setTimeout(() => el.classList.remove("is-bad"), 700);
-      el.focus(); el.select();
-      return false;
-    };
-    if(!/^\d+$/.test(raw)) return bad("Type a whole number to share out.");
-    const dv = parseInt(raw, 10);
-    if(dv < 2 || dv > 999) return bad("The number to share has to be between 2 and 999.");
-    if(dv < S.divisor) return bad("There are more groups than there is to share.");
-    $("introMsg").hidden = true;
-    setQuestion(dv, S.divisor);
-    S.rounds = []; S.done = false; S.estValue = null; S.estAsked = false;
-    buildArena(); paintQuick(); maybeAskEstimate();
-    paintAll(false); defaultPrompt();
-    introStatic();
-    $("introPick").hidden = true;
-    return true;
-  }
-
-  async function dismissIntro(){
-    if(!S.introOpen) return;
-    if(S.level === "custom" && $("introDividend") && !takeCustom()) return;
-    S.introOpen = false;
-    const veil = $("introVeil"), fly = $("introSentence"), target = $("sentence");
-    const from = fly.getBoundingClientRect();
-    /* The target is laid out but invisible, so its box is already correct. */
-    const to = target.getBoundingClientRect();
-    const scale = from.width ? (to.width / from.width) : 1;
-    const dx = (to.left + to.width/2) - (from.left + from.width/2);
-    const dy = (to.top + to.height/2) - (from.top + from.height/2);
-
-    fly.style.left = from.left + "px";
-    fly.style.top = from.top + "px";
-    fly.style.width = from.width + "px";
-    fly.style.height = from.height + "px";
-    fly.classList.add("flying");
-    veil.classList.add("is-leaving");
-
-    const dur = S.speed <= 1 ? 1 : 620;
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    fly.style.transition = "transform " + dur + "ms cubic-bezier(.42,.9,.3,1)";
-    fly.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
-    await sleep(dur + 40);
-
-    veil.hidden = true;
-    veil.classList.remove("is-leaving");
-    fly.classList.remove("flying");
-    fly.removeAttribute("style");
-    target.style.visibility = "";
-    /* The board was sized while the veil was still over it, which is not the
-       layout it lands in — at 1280×800 that left a 25-group board hanging past
-       the fold. Measure again now the page is the page. */
-    fitArena(true);
-    setBusy(false);
-    if(!$("estCard").hidden) $("estInput").focus(); else $("chunkInput").focus();
-  }
-
-  /* ----------------------------------------------------------------- menus */
-  function closeMenus(){
-    ["settingsMenu","toolsMenu"].forEach(id => {
-      $(id).classList.remove("open");
-      $(id === "settingsMenu" ? "settingsBtn" : "toolsBtn").setAttribute("aria-expanded","false");
-    });
-  }
-  function toggleMenu(btnId, menuId){
-    $(btnId).addEventListener("click", e => {
-      e.stopPropagation();
-      const m = $(menuId), wasOpen = m.classList.contains("open");
-      closeMenus();
-      if(!wasOpen){ m.classList.add("open"); $(btnId).setAttribute("aria-expanded","true"); }
-    });
-  }
-  toggleMenu("settingsBtn","settingsMenu");
-  toggleMenu("toolsBtn","toolsMenu");
-  document.addEventListener("click", closeMenus);
-  $("settingsMenu").addEventListener("click", e => e.stopPropagation());
-  $("toolsMenu").addEventListener("click", e => e.stopPropagation());
-  document.addEventListener("keydown", e => { if(e.key === "Escape") closeMenus(); });
-
-  /* ------------------------------------------------------------------ wires */
   $("goBtn").addEventListener("click", submit);
-  $("chunkInput").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); submit(); } });
-  $("undoBtn").addEventListener("click", undoRound);
-  $("clearBtn").addEventListener("click", clearAll);
-  $("genBtn").addEventListener("click", () => newQuestion(true));
-  $("newBtn").addEventListener("click", () => newQuestion(false));
-  $("estGo").addEventListener("click", () => takeEstimate(false));
-  $("estSkip").addEventListener("click", () => takeEstimate(true));
-  $("estInput").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); takeEstimate(false); } });
-  $("introNext").addEventListener("click", dismissIntro);
-  document.addEventListener("keydown", e => {
-    if(S.introOpen && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); dismissIntro(); }
-  });
-
-  const LEVEL_NOTES = {
-    two:    "Two-digit numbers that divide exactly, so a group can never be left stranded part-way.",
-    three:  "Three-digit numbers that divide exactly — this is where sharing out ten or forty at a time pays off.",
-    rem:    "The last few cannot be shared. Once there are fewer left than there are groups, they drop into the leftover tray as the remainder.",
-    custom: "Type the question on the opening screen: any number up to 999, shared into 2–25 groups — past ten the bubbles are still drawn, which is the point. It does not have to divide exactly."
-  };
-
-  $("levelSel").addEventListener("change", e => {
-    S.level = e.target.value;
-    $("levelNote").textContent = LEVEL_NOTES[S.level];
-    $("introToggle").disabled = (S.level === "custom");
-    /* In "Type your own" the number of groups is chosen on the opening screen,
-       so the Settings picker would be a second control disagreeing with it. */
-    $("divisorSel").disabled = (S.level === "custom");
-    newQuestion(false);
-  });
-  $("divisorSel").addEventListener("change", e => {
-    S.divisorPick = parseInt(e.target.value, 10) || 0;
-    if(S.divisorPick) S.divisor = S.divisorPick;
-    newQuestion(false);
-  });
-
-  function bindToggle(id, key, after){
-    $(id).addEventListener("change", e => {
-      S[key] = e.target.checked;
-      if(after) after();
-      paintAll(false);
-    });
+  $("chunkIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); submit(); } });
+  $("quick").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if(b && !b.disabled){ $("chunkIn").value = b.dataset.n; submit(); } });
+  $("estIn").addEventListener("change", () => { const v = parseInt($("estIn").value, 10); S.est = Number.isFinite(v) ? v : null; });
+  function useOwn(){
+    const a = Number($("inDv").value), b = Number($("inDs").value);
+    const okA = Number.isInteger(a) && a >= 2 && a <= 999, okB = Number.isInteger(b) && b >= 2 && b <= 25 && b <= a;
+    $("inDv").classList.toggle("bad", !okA); $("inDs").classList.toggle("bad", okA && !okB);
+    if(!okA || !okB) return;
+    if(a !== S.dv || b !== S.ds) setQuestion(a, b);
   }
-  bindToggle("dotsToggle","dots");
-  bindToggle("ladderToggle","ladder");
-  bindToggle("multToggle","mult");
-  bindToggle("checkToggle","check");
-  bindToggle("roundsToggle","showRounds");
-  bindToggle("estToggle","estimate", () => { if(!S.rounds.length) maybeAskEstimate(); });
-  bindToggle("introToggle","intro");
-  $("speedSel").addEventListener("change", e => { S.speed = parseInt(e.target.value,10) || 420; });
+  ["inDv", "inDs"].forEach(id => { $(id).addEventListener("change", useOwn); $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $(id).blur(); } }); });
+  $("levelSel").value = S.set.level; $("divisorSel").value = String(S.set.pick); $("speedSel").value = String(S.set.speed);
+  $("dotsToggle").checked = S.set.dots; $("multToggle").checked = S.set.mult; $("estToggle").checked = S.set.estimate;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; save(); newQ(0); });
+  $("divisorSel").addEventListener("change", e => { S.set.pick = +e.target.value; save(); newQ(0); });
+  $("speedSel").addEventListener("change", e => { S.set.speed = +e.target.value; save(); });
+  $("dotsToggle").addEventListener("change", e => { S.set.dots = e.target.checked; save(); paint(); });
+  $("multToggle").addEventListener("change", e => { S.set.mult = e.target.checked; save(); paint(); });
+  $("estToggle").addEventListener("change", e => { S.set.estimate = e.target.checked; save(); paint(); });
 
-  let resizeT;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeT);
-    resizeT = setTimeout(() => { fitEqCard(true); fitArena(true); paintBubbles(); }, 90);
+  /* the share controls live in the panel, or on the board's dock when the panel is away */
+  function placeCtl(){
+    const ctl = $("ctl"), want = shell.compact() ? $("dock") : $("ctlCard");
+    if(ctl.parentNode !== want) want.appendChild(ctl);
+  }
+  const shell = MMTShell({
+    store:STORE, layout:() => { placeCtl(); fitArena(); }, render:() => paint(),
+    next, back, again, all:showAll, newQ:() => newQ(0)
   });
+  placeCtl();
 
-  /* ------------------------------------------------------------------ start */
-  generate(0);
-  buildArena(); paintQuick(); maybeAskEstimate();
-  paintAll(false); defaultPrompt(); showIntro();
-
-  /* A small surface for the automated checks. Nothing in the page reads it. */
-  window.__DGB__ = {
-    S: S,
-    bubbleValue: bubbleValue,
-    usedTotal: usedTotal,
-    eachTotal: eachTotal,
-    remaining: remaining,
-    runRound: runRound,
-    newQuestion: newQuestion,
-    showIntro: showIntro,
-    dismissIntro: dismissIntro,
-    generate: generate,
-    fitArena: fitArena,
-    setQuestion: function(dv, ds){
-      S.token++;
-      S.level = (S.level === "custom") ? "two" : S.level;
-      setQuestion(dv, ds);
-      S.rounds = []; S.done = false; S.estValue = null; S.estAsked = true;
-      S.introOpen = false;
-      $("estCard").hidden = true;
-      $("introVeil").hidden = true;
-      $("sentence").style.visibility = "";
-      buildArena(); paintQuick(); paintAll(false); defaultPrompt();
-    }
-  };
+  window.__DG__ = { S, suggest, generate, setQuestion, round, undo, next, back, again, showAll, done, left, each, ST:{ get length(){ return 99; } }, shell:() => shell };
+  const q = generate(0); setQuestion(q.dv, q.ds);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitArena(); });
 })();
 </script>
 </body>

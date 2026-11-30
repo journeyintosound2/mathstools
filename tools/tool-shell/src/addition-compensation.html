@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Addition by Compensation | Mills Maths Tools</title>
+  <meta name="description" content="Make a ten or round and adjust: tiles in columns of ten show why 36 + 49 is the same as 35 + 50, and why 36 + 50 − 1 gives the same answer." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Addition by Compensation ---------- */
+    .stmtRow{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:baseline; column-gap:.3em;
+      font-family:var(--mathFont); font-weight:700; line-height:1.05; color:var(--line); }
+    .stmtRow .l{ justify-self:end; white-space:nowrap; }
+    .stmtRow .r{ justify-self:start; white-space:nowrap; }
+    .boardCard{ --stmtFs:clamp(2rem,3.6vw,3.3rem); }
+    .live{ font-size:var(--stmtFs); margin-top:4px; }
+    .app[data-fsz="m"] .live{ font-size:calc(var(--stmtFs,3rem) * 1.15); }
+    .app[data-fsz="l"] .live{ font-size:calc(var(--stmtFs,3rem) * 1.3); }
+    .nL{ color:var(--blue-dark); } .nR{ color:var(--orange-dark); }
+    .onTen{ color:var(--green-dark) !important; }
+    .rnd{ color:var(--purple-dark) !important; }
+    .q{ color:var(--line-soft); }
+    .ansV{ color:var(--green-dark); }
+    .run{ color:var(--line-soft); }
+    .num{ display:inline-block; transition:color .3s ease; }
+    .num.bump{ animation:bump .45s cubic-bezier(.34,1.5,.5,1); }
+    @keyframes bump{ 0%{ transform:scale(1);} 45%{ transform:scale(1.18);} 100%{ transform:scale(1);} }
+    .eqTail{ display:inline-block; animation:fadeUp .35s ease; }
+    .chipRow{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); column-gap:.3em; height:34px; margin:4px 0 0; align-items:center; }
+    .chipRow .l{ justify-self:end; } .chipRow .r{ justify-self:start; } .chipRow .mid{ width:1.2em; }
+    .jChip{ display:inline-block; font-weight:950; font-size:.95rem; color:var(--purple-dark); background:rgba(124,58,237,.11);
+      border:1.5px solid rgba(124,58,237,.3); padding:3px 11px; border-radius:999px; animation:popIn .3s cubic-bezier(.34,1.5,.5,1); white-space:nowrap; }
+    .jChip.g{ color:var(--green-dark); background:rgba(34,197,94,.1); border-color:rgba(21,128,61,.3); }
+
+    #field{ position:absolute; inset:0; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
+    .half{ position:absolute; top:0; bottom:0; border-radius:18px; transition:background .15s ease; pointer-events:none; }
+    .half.is-target{ background:rgba(34,197,94,.08); box-shadow:inset 0 0 0 2px rgba(21,128,61,.28); }
+    .divider{ position:absolute; width:0; border-left:2px dashed #cbd5e1; pointer-events:none; }
+    .rod{ position:absolute; left:0; top:0; border-radius:9px; pointer-events:none; border:1.5px solid rgba(148,163,184,.45);
+      background:rgba(241,245,249,.55); transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .rod.lit{ background:rgba(34,197,94,.13); border-color:rgba(21,128,61,.55); box-shadow:0 0 0 3px rgba(34,197,94,.14); }
+    .ghost{ position:absolute; left:0; top:0; border-radius:5px; pointer-events:none; border:2px dashed rgba(100,116,139,.55);
+      transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .25s ease; }
+    .ghost.pulse{ border-color:var(--green-dark); background:rgba(34,197,94,.12); animation:pulse 1.1s ease-in-out infinite; }
+    @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(34,197,94,.0);} 50%{ box-shadow:0 0 0 5px rgba(34,197,94,.22);} }
+    .tile{ position:absolute; left:0; top:0; border-radius:5px; cursor:grab; will-change:transform;
+      transition:transform .55s cubic-bezier(.4,0,.2,1), opacity .35s ease, box-shadow .12s ease, filter .12s ease;
+      box-shadow:inset 0 -2px 0 rgba(15,23,42,.18); }
+    .tile.L{ background:linear-gradient(180deg,#3b82f6,var(--blue-dark)); }
+    .tile.R{ background:linear-gradient(180deg,#fb923c,var(--orange-dark)); }
+    .tile.B{ background:repeating-linear-gradient(135deg,rgba(124,58,237,.85) 0 4px,rgba(167,139,250,.65) 4px 8px); box-shadow:0 0 0 2px var(--purple-dark) inset; cursor:default; }
+    .tile.out{ opacity:.22; filter:grayscale(.4); box-shadow:0 0 0 2px var(--purple) inset; }
+    .tile.ring{ box-shadow:0 0 0 3px #fff, 0 0 0 5.5px var(--green); animation:pulse 1.1s ease-in-out infinite; }
+    .tile.sel{ box-shadow:0 0 0 3px #fff, 0 0 0 5.5px var(--purple); filter:brightness(1.08); z-index:3; }
+    .tile.dragging{ transition:none; z-index:10; cursor:grabbing; box-shadow:0 0 0 3px #fff, 0 0 0 5.5px var(--purple), 0 10px 20px rgba(15,23,42,.3); }
+    .tile.instant,.rod.instant,.ghost.instant{ transition:none; }
+    #field.locked .tile{ cursor:default; }
+    .lasso{ position:absolute; border:2px dashed var(--purple); background:rgba(124,58,237,.08); border-radius:6px; pointer-events:none; z-index:20; }
+    .cntLab{ position:absolute; left:0; top:0; transform-origin:50% 100%; font-family:var(--mathFont); font-weight:700; color:var(--green-dark);
+      text-align:center; pointer-events:none; opacity:0; transition:opacity .25s ease, transform .3s cubic-bezier(.34,1.5,.5,1); white-space:nowrap; }
+    .cntLab.on{ opacity:1; }
+    .cntLab.ones.nL{ color:var(--blue-dark); } .cntLab.ones.nR{ color:var(--orange-dark); }
+    .cntLab.faint{ opacity:.45; }
+    .origRow{ flex:0 0 auto; height:58px; display:flex; justify-content:center; align-items:center; }
+    .origPill{ padding:6px 20px; border-radius:16px; background:#f8fafc; border:1.5px solid var(--border); transition:box-shadow .3s ease, border-color .3s ease, opacity .3s ease; }
+    .origPill .cap{ font-family:var(--uiFont); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--line-soft); margin-right:12px; vertical-align:middle; }
+    .origPill.same{ border-color:rgba(21,128,61,.45); box-shadow:0 0 0 4px rgba(34,197,94,.12); }
+    .origPill .stmtIn{ font-family:var(--mathFont); font-weight:700; font-size:calc(var(--stmtFs,3rem) * .62); color:var(--line); }
+    .origRow.off .origPill{ opacity:0; }
+    .qRow{ display:flex; align-items:center; gap:8px; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--line); }
+    .qRow .numIn.L{ color:var(--blue-dark); } .qRow .numIn.R{ color:var(--orange-dark); }
+    .moveRow{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+    .warn{ color:var(--orange-dark); }
+    .sLine .m .nL,.sLine .m .nR{ font-weight:700; }
+    @media (prefers-reduced-motion:reduce){ .tile,.rod,.ghost,.cntLab{ transition:none !important; } .jChip,.num.bump,.ghost.pulse,.tile.ring{ animation:none !important; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Addition by Compensation</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>One number ends in</span>
+              <select id="endSel" aria-label="One number ends in">
+                <option value="9">9</option>
+                <option value="89" selected>8 or 9</option>
+                <option value="789">7, 8 or 9</option>
+                <option value="12">1 or 2 (round down)</option>
+                <option value="mix">Any of these</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Total</span>
+              <select id="totSel" aria-label="Size of the total">
+                <option value="under" selected>Under 100</option>
+                <option value="over">100 or more</option>
+                <option value="both">Either</option>
+              </select>
+            </label>
+            <p class="settingsNote">One number is close to a ten. Ending in 7, 8 or 9 it is a few short (round up); ending in 1 or 2 it is a little over (round down).</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="gapToggle" checked><span class="track"></span><span>Show the gap to the next ten</span></label>
+            <label class="sw"><input type="checkbox" id="jumpToggle" checked><span class="track"></span><span>Show what moved (&minus;1 / +1)</span></label>
+            <label class="sw"><input type="checkbox" id="tenToggle" checked><span class="track"></span><span>Turn green on a ten</span></label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-3/number/addition-compensation.html">Student Quiz<small>Five levels, ten questions, saved to the dashboard</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/constant-difference/">Constant Difference<small>The same trick for subtraction: slide both numbers</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/partition-splitter/">Partition Splitter<small>Split numbers into place-value parts</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Which way?">
+            <button class="modeBtn" data-mode="ten" role="tab" aria-selected="true" type="button" title="Make a ten: move tiles from one number to the other (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.2"/><rect x="16" y="9" width="5" height="11" rx="1.2"/><path d="M10 7h4.5M12.8 5.2l1.8 1.8-1.8 1.8"/></svg></span>
+              <span class="txt">Make a ten<small>move tiles across</small></span>
+            </button>
+            <button class="modeBtn" data-mode="rnd" role="tab" aria-selected="false" type="button" title="Round and adjust: borrow a tile, add, then give it back (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="16" rx="1.2"/><rect x="4" y="4" width="6" height="4" rx="1" stroke-dasharray="2 1.6"/><path d="M14 12h7M17.5 8.5v7"/></svg></span>
+              <span class="txt">Round and adjust<small>borrow, then give back</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple" id="typeTag">MA3-AR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmtRow live" id="live" aria-live="polite"></div>
+        <div class="chipRow" aria-hidden="true"><span class="l" id="chipL"></span><span class="mid"></span><span class="r" id="chipR"></span></div>
+        <div class="boardWrap" id="boardWrap">
+          <div id="field" role="application" aria-label="Two piles of tiles"></div>
+        </div>
+        <div class="origRow" id="origRow"><div class="origPill" id="origPill"><span class="cap">We started with</span><span class="stmtIn" id="orig"></span></div></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="qRow">
+            <input class="numIn L" id="inA" type="number" inputmode="numeric" min="1" max="99" aria-label="First number">
+            <span>+</span>
+            <input class="numIn R" id="inB" type="number" inputmode="numeric" min="1" max="99" aria-label="Second number">
+            <span>=</span><span class="q">?</span>
+          </div>
+          <div class="moveRow">
+            <button class="chipBtn" id="moveLeftBtn" type="button" title="Move one tile to the left pile (Shift + &larr;)">&larr; Move 1</button>
+            <button class="chipBtn" id="moveRightBtn" type="button" title="Move one tile to the right pile (Shift + &rarr;)">Move 1 &rarr;</button>
+          </div>
+          <p class="pNote" id="qNote">Drag tiles across, or tap tiles to pick several. Type your own numbers (1 to 99).</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">How can we make it easier?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Shift</kbd>+<kbd>&larr;</kbd><kbd>&rarr;</kbd> move a tile &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> way &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  /* THE IDEA: the total is the tiles. Tiles stand in columns of ten, so tens and ones read at a glance
+     and 49 is visibly "one short of five tens" (the empty slot is the gap).
+     - MAKE A TEN: tiles are only carried from one pile to the other, never made or lost, so 36 + 49 and
+       35 + 50 are the same amount — the class can SEE it, because every tile is still on the board, and a
+       tile keeps its colour when it moves.
+     - ROUND AND ADJUST: a striped tile is BORROWED to fill the gap (36 + 50 = 86), then given back
+       (86 − 1 = 85). Rounding down leaves the extra tiles out (faded) and puts them back at the end.
+     Both then count the full tens rod by rod, then the ones. */
+  const S = {
+    A:36, B:49, mode:"ten", step:0,
+    tiles:[], piles:{ L:[], R:[] }, borrow:[], sel:new Set(), drag:null,
+    shown:-1, counting:null, lastKey:"",
+    set:{ ends:"89", tot:"under", gap:true, jumps:true, tenGlow:true }
+  };
+  const STORE = "mmt.addComp.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && typeof sv === "object"){ Object.assign(S.set, sv.set || {}); if(["ten","rnd"].includes(sv.mode)) S.mode = sv.mode; } } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
+
+  /* ------------------------------------------------------------ questions */
+  function makeQuestion(){
+    let ends = S.set.ends; if(ends === "mix") ends = pick(["789", "789", "12"]);
+    const down = ends === "12", digits = ends.split("").map(Number);
+    for(let tries = 0; tries < 2000; tries++){
+      const mode = S.set.tot === "both" ? pick(["under", "over"]) : S.set.tot;
+      const n = pick(digits);
+      const near = rnd(1, 8) * 10 + n;
+      const oOnes = down ? rnd(1, Math.min(6, 9 - n)) : rnd(10 - n, 6);
+      const other = rnd(1, 8) * 10 + oOnes;
+      const sum = near + other;
+      if(mode === "under" && sum > 99) continue;
+      if(mode === "over" && sum < 100) continue;
+      const left = Math.random() < .5, A = left ? near : other, B = left ? other : near;
+      if(A + "+" + B === S.lastKey) continue;
+      return { A, B };
+    }
+    return { A:36, B:49 };
+  }
+
+  /* which number to round, which way, by how much */
+  function planOf(A, B){
+    const cand = [["L", A], ["R", B]].map(([side, v]) => {
+      const o = v % 10, up = o >= 5;
+      return { side, v, dir: o === 0 ? 0 : (up ? 1 : -1), g: o === 0 ? 0 : (up ? 10 - o : o) };
+    });
+    const tens = cand.filter(c => c.g === 0);
+    if(tens.length) return Object.assign({}, tens[0], { target: tens[0].v });
+    cand.sort((p, q) => p.g - q.g || (p.dir === 1 ? -1 : 1) - (q.dir === 1 ? -1 : 1) || q.v - p.v);
+    const c = cand[0];
+    /* make a ten needs the giver to have the tiles */
+    return Object.assign({}, c, { target: c.v + c.dir * c.g });
+  }
+  let P = planOf(36, 49);
+  const other = side => side === "L" ? "R" : "L";
+  const val = side => side === "L" ? S.A : S.B;
+
+  function setQuestion(A, B){
+    stopCount();
+    S.A = A; S.B = B; S.lastKey = A + "+" + B; S.step = 0; S.shown = -1; S.sel.clear();
+    P = planOf(A, B);
+    const field = $("field"); field.textContent = "";
+    S.tiles = []; S.piles = { L:[], R:[] }; S.borrow = [];
+    let id = 0;
+    for(const side of ["L", "R"]){
+      const n = side === "L" ? A : B;
+      for(let i = 0; i < n; i++){
+        const el = document.createElement("div"); el.className = "tile " + side + " instant"; el.dataset.id = String(id);
+        field.appendChild(el); S.tiles.push({ id, origin:side, el }); S.piles[side].push(id); id++;
+      }
+    }
+    for(let i = 0; i < 9; i++){ const el = document.createElement("div"); el.className = "tile B instant"; el.style.opacity = "0"; field.appendChild(el); S.borrow.push(el); }
+    $("inA").value = A; $("inB").value = B;
+    layout(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => field.querySelectorAll(".instant").forEach(n => n.classList.remove("instant"))));
+  }
+
+  /* ------------------------------------------------------------ the steps */
+  const N = (side, v, cls) => `<span class="${side === "L" ? "nL" : "nR"}${cls ? " " + cls : ""}">${v}</span>`;
+  const word = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n;
+  function steps(){
+    const A = S.A, B = S.B, s = P.side, o = other(s), v = P.v, t = P.target, g = P.g, sum = A + B;
+    const q = `${N("L", A)} + ${N("R", B)} = ?`;
+    const tilesW = g === 1 ? "1 tile" : g + " tiles";
+    const out = [{ ph:"q", t:"The question", m:q, tip:"Each column is a ten. Is either number close to a ten?" }];
+    if(g === 0){
+      out.push({ ph:"spot", t:`${v} is already a ten number`, m:`${N(s, v, "onTen")} has no ones`, tip:"Nothing to fix: just add.", btn:"Spot the ten" });
+      out.push({ ph:"count", t:"Add the tens, then the ones", m:countText(A, B), btn:"Add them" });
+      out.push({ ph:"ans", t:`So ${A} + ${B} = ${sum}`, m:`${N("L", A)} + ${N("R", B)} = <span class="ansV">${sum}</span>`, btn:"The answer" });
+      return out;
+    }
+    const spotM = P.dir > 0 ? `${N(s, v)} needs <b>${g}</b> more to make ${t}` : `${N(s, v)} is <b>${g}</b> more than ${t}`;
+    out.push({ ph:"spot", t: P.dir > 0 ? `${v} is nearly ${t}` : `${v} is just past ${t}`, m:spotM, tip: P.dir > 0 ? (g === 1 ? "The empty slot is the gap to the next ten." : `The ${word(g)} empty slots are the gap to the next ten.`) : `The ${g === 1 ? "ringed tile is" : word(g) + " ringed tiles are"} past the ten.`, btn:"Spot the ten" });
+    if(S.mode === "ten"){
+      const giver = P.dir > 0 ? o : s, taker = P.dir > 0 ? s : o;
+      const eA = s === "L" ? t : A + (P.dir > 0 ? -g : g), eB = s === "R" ? t : B + (P.dir > 0 ? -g : g);
+      const gv = val(giver), tv = val(taker), gNew = gv - g, tNew = tv + g;
+      out.push({ ph:"move", t: P.dir > 0 ? `Give it ${g} from ${gv}` : `Give the extra ${g} to ${tv}`, btn: P.dir > 0 ? `Give it ${g}` : `Move ${g} across`,
+        m:`${N(giver, gv)} &minus; ${g} = ${N(giver, gNew, gNew % 10 ? "" : "onTen")} &nbsp; ${N(taker, tv)} + ${g} = ${N(taker, tNew, tNew % 10 ? "" : "onTen")}`,
+        tip:`${tilesW === "1 tile" ? "The tile keeps its colour" : "The tiles keep their colour"}, so you can still see where ${g === 1 ? "it" : "they"} came from.` });
+      out.push({ ph:"same", t:"Same tiles, same total", m:`${N("L", eA)} + ${N("R", eB)} = ${N("L", A)} + ${N("R", B)}`, tip:"No tile was made or lost — only moved. So the two additions have the same answer.", btn:"Same total?" });
+      out.push({ ph:"count", t:"Add the tens, then the ones", m:countText(eA, eB), btn:"Add them" });
+      out.push({ ph:"ans", t:`So ${A} + ${B} = ${sum}`, m:`${N("L", eA)} + ${N("R", eB)} = <span class="ansV">${sum}</span>, so ${N("L", A)} + ${N("R", B)} = <span class="ansV">${sum}</span>`, btn:"The answer" });
+    } else {
+      const eA = s === "L" ? t : A, eB = s === "R" ? t : B, easy = eA + eB;
+      if(P.dir > 0){
+        out.push({ ph:"round", t:`Pretend it is ${t}: borrow ${g}`, btn:`Borrow ${g}`, m:`${N("L", eA, s === "L" ? "rnd" : "")} + ${N("R", eB, s === "R" ? "rnd" : "")} &nbsp;<span class="w">(${g} extra)</span>`,
+          tip:`The striped ${g === 1 ? "tile is" : "tiles are"} borrowed. We have to give ${g === 1 ? "it" : "them"} back at the end.` });
+        out.push({ ph:"count", t:"Add the easy way", m:countText(eA, eB), btn:"Add them" });
+        out.push({ ph:"fix", t:`Give back the ${g}`, m:`${easy} &minus; ${g} = <span class="ansV">${sum}</span>`, tip:`We added ${g} too many, so take ${g} away.`, btn:`Give back ${g}` });
+      } else {
+        out.push({ ph:"round", t:`Pretend it is ${t}: leave ${g} out`, btn:`Leave ${g} out`, m:`${N("L", eA, s === "L" ? "rnd" : "")} + ${N("R", eB, s === "R" ? "rnd" : "")} &nbsp;<span class="w">(${g} left out)</span>`,
+          tip:`The faded ${g === 1 ? "tile waits" : "tiles wait"} to one side. We add ${g === 1 ? "it" : "them"} back at the end.` });
+        out.push({ ph:"count", t:"Add the easy way", m:countText(eA, eB), btn:"Add them" });
+        out.push({ ph:"fix", t:`Put the ${g} back`, m:`${easy} + ${g} = <span class="ansV">${sum}</span>`, tip:`We left ${g} out, so add ${g} back on.`, btn:`Put ${g} back` });
+      }
+      out.push({ ph:"ans", t:`So ${A} + ${B} = ${sum}`, m:`${N("L", A)} + ${N("R", B)} = <span class="ansV">${sum}</span>`, btn:"The answer" });
+    }
+    return out;
+  }
+  function countText(a, b){
+    const ta = Math.floor(a / 10), tb = Math.floor(b / 10), ones = a % 10 + b % 10, T = (ta + tb) * 10;
+    const tw = n => n === 1 ? "1 ten" : n + " tens";
+    return `${tw(ta)} + ${tw(tb)} = ${T}${ones ? ` &nbsp; ${T} + ${ones} = ${T + ones}` : ""}`;
+  }
+  let ST = steps();
+  const ph = () => ST[S.step].ph;
+  const atOrPast = name => ST.findIndex(s => s.ph === name) > -1 && S.step >= ST.findIndex(s => s.ph === name);
+
+  /* ------------------------------------------------------------ pile states */
+  function homePiles(){
+    S.piles.L = S.tiles.filter(t => t.origin === "L").map(t => t.id);
+    S.piles.R = S.tiles.filter(t => t.origin === "R").map(t => t.id);
+  }
+  function takeOut(side, id){ const pile = S.piles[side], i = pile.indexOf(id); if(i < 0) return; const last = pile.pop(); if(last !== id) pile[i] = last; }
+  function moveIds(ids, to){
+    const from = other(to);
+    const ordered = ids.filter(id => S.piles[from].includes(id)).sort((a, b) => S.piles[from].indexOf(b) - S.piles[from].indexOf(a));
+    for(const id of ordered){ takeOut(from, id); S.piles[to].push(id); }
+    return ordered.length;
+  }
+  function madeTenPiles(){
+    homePiles();
+    const giver = P.dir > 0 ? other(P.side) : P.side, taker = other(giver);
+    const pile = S.piles[giver];
+    moveIds(pile.slice(pile.length - P.g), taker);
+  }
+  const isHome = () => S.piles.L.length === S.A && S.piles.L.every(id => S.tiles[id].origin === "L");
+  /* the pile arrangement that belongs to the current step */
+  function settlePiles(){
+    if(S.mode === "ten" && P.g > 0 && atOrPast("move")) madeTenPiles();
+    else if(S.step > 0 || !isHome()) { if(S.step > 0) homePiles(); }
+  }
+
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(260, wrap.clientWidth), H = Math.max(160, wrap.clientHeight);
+    const cols = side => Math.ceil(S.piles[side].length / 10);
+    const base = Math.max(Math.ceil(S.A / 10), Math.ceil(S.B / 10)) + 1;
+    const sideCols = Math.max(2, base, cols("L"), cols("R"));
+    const midGap = clamp(W * .05, 36, 80);
+    const byW = (W - midGap - 20) / (2 * sideCols * 1.42);
+    const byH = (H - 6) / (10 * 1.14 + 2.3);
+    const s = clamp(Math.min(byW, byH), 5, 50);
+    const cg = s * .42, rg = s * .14;
+    const colH = 10 * s + 9 * rg;
+    const top = Math.max(0, (H - colH - 1.9 * s) / 2) + 1.7 * s;
+    return { W, H, s, cg, rg, pitch:s + cg, midGap, cx:W / 2, baseY:top + colH, colTop:top };
+  }
+  function slotXY(side, index, count){
+    const col = Math.floor(index / 10), row = index % 10;
+    const nCols = Math.max(1, Math.ceil(count / 10));
+    const x = side === "L" ? G.cx - G.midGap / 2 - (nCols - col) * G.pitch + G.cg / 2 : G.cx + G.midGap / 2 + (nCols - 1 - col) * G.pitch + G.cg / 2;
+    return { x, y: G.baseY - (row + 1) * G.s - row * G.rg };
+  }
+  const tf = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+
+  /* borrowed (round up) slots, and how many slots a pile is laid out for */
+  function borrowCount(){ return S.mode === "rnd" && P.dir > 0 && P.g > 0 && atOrPast("round") && !atOrPast("fix") ? P.g : 0; }
+  function outIds(){
+    if(!(S.mode === "rnd" && P.dir < 0 && P.g > 0 && atOrPast("round") && !atOrPast("fix"))) return [];
+    const pile = S.piles[P.side]; return pile.slice(pile.length - P.g);
+  }
+
+  function layout(fresh){
+    G = measure();
+    const field = $("field");
+    field.querySelectorAll(".half,.divider,.rod,.ghost,.cntLab").forEach(n => n.remove());
+    field.classList.toggle("locked", !(S.mode === "ten" && S.step === 0));
+    for(const side of ["L", "R"]){
+      const h = document.createElement("div"); h.className = "half"; h.dataset.side = side;
+      h.style.left = (side === "L" ? 0 : G.cx) + "px"; h.style.width = (G.W / 2) + "px"; field.insertBefore(h, field.firstChild);
+    }
+    const dv = document.createElement("div"); dv.className = "divider"; dv.style.left = (G.cx - 1) + "px";
+    dv.style.top = (G.colTop - G.s * .3) + "px"; dv.style.height = (G.baseY - G.colTop + G.s * .6) + "px"; field.insertBefore(dv, field.firstChild);
+    const firstTile = field.querySelector(".tile");
+    const bc = borrowCount(), outs = new Set(outIds());
+    const phase = ph();
+    const spot = phase === "spot";
+    for(const side of ["L", "R"]){
+      const pile = S.piles[side], extra = side === P.side ? bc : 0, n = pile.length + extra, nCols = Math.ceil(n / 10);
+      for(let c = 0; c < nCols; c++){
+        const p = slotXY(side, c * 10, n), pad = G.s * .16;
+        const rod = document.createElement("div"); rod.className = "rod" + (fresh ? " instant" : ""); rod.dataset.side = side; rod.dataset.col = c;
+        rod.style.width = (G.s + 2 * pad) + "px"; rod.style.height = (10 * G.s + 9 * G.rg + 2 * pad) + "px";
+        tf(rod, p.x - pad, G.colTop - pad); field.insertBefore(rod, firstTile);
+      }
+      const showGap = S.set.gap || (spot && side === P.side && P.dir > 0);
+      if(showGap && n % 10 !== 0){
+        for(let i = n; i < Math.ceil(n / 10) * 10; i++){
+          const p = slotXY(side, i, n), gh = document.createElement("div");
+          gh.className = "ghost" + (fresh ? " instant" : "") + (spot && side === P.side && P.dir > 0 ? " pulse" : "");
+          gh.style.width = G.s + "px"; gh.style.height = G.s + "px"; tf(gh, p.x, p.y); field.insertBefore(gh, firstTile);
+        }
+      }
+      pile.forEach((id, i) => {
+        const t = S.tiles[id], p = slotXY(side, i, n);
+        t.el.style.width = G.s + "px"; t.el.style.height = G.s + "px"; t.el.style.borderRadius = Math.max(3, G.s * .16) + "px";
+        if(!(S.drag && S.drag.moving && S.drag.ids && S.drag.ids.includes(id))) tf(t.el, p.x, p.y);
+        t.x = p.x; t.y = p.y; t.side = side;
+        t.el.classList.toggle("out", outs.has(id));
+        t.el.classList.toggle("ring", spot && P.dir < 0 && side === P.side && i >= pile.length - P.g);
+      });
+    }
+    /* borrowed tiles: in the gap while borrowed, otherwise floating just above it, invisible */
+    const bp = S.piles[P.side] || [], bn = bp.length + bc;
+    S.borrow.forEach((el, i) => {
+      el.style.width = G.s + "px"; el.style.height = G.s + "px"; el.style.borderRadius = Math.max(3, G.s * .16) + "px";
+      const on = i < bc, idx = bp.length + Math.min(i, Math.max(0, P.g - 1));
+      const p = slotXY(P.side, Math.min(idx, bp.length + 9), Math.max(bn, bp.length + P.g));
+      tf(el, p.x, on ? p.y : p.y - G.s * 2.4); el.style.opacity = on ? "1" : "0";
+    });
+    /* the count belongs to the easy sum: Round and adjust clears it once the tile goes back */
+    if(atOrPast("count") && !(S.mode === "rnd" && atOrPast("fix"))) drawCount();
+    else $("field").querySelectorAll(".rod").forEach(r => r.classList.remove("lit"));
+    paint();
+  }
+
+  /* ------------------------------------------------------------ counting the tens */
+  function countPlan(){
+    const outs = new Set(outIds()), bc = borrowCount(), rods = [], ones = [];
+    for(const side of ["L", "R"]){
+      const counted = S.piles[side].filter(id => !outs.has(id)).length + (side === P.side ? bc : 0);
+      const n = S.piles[side].length + (side === P.side ? bc : 0), full = Math.floor(counted / 10), nCols = Math.ceil(n / 10);
+      /* reading order: left to right across the board */
+      const order = side === "L" ? [...Array(nCols).keys()] : [...Array(nCols).keys()].reverse();
+      order.forEach(c => { if(c < full) rods.push({ side, c, n }); });
+      if(counted % 10) ones.push({ side, c:full, n, k:counted % 10 });
+    }
+    return { rods, ones };
+  }
+  function drawCount(){
+    const field = $("field"), cp = countPlan();
+    const labs = [...cp.rods.map((r, i) => ({ r, txt:String((i + 1) * 10), cls:"" })), ...cp.ones.map(o => ({ r:o, txt:"+" + o.k, cls:"ones" }))];
+    const fs = Math.max(13, G.s * .66);
+    labs.forEach((L, i) => {
+      /* tens: in a row above the rods; ones: just above the loose tiles in their own column */
+      const p = L.cls === "ones" ? slotXY(L.r.side, L.r.c * 10 + L.r.k - 1, L.r.n) : slotXY(L.r.side, L.r.c * 10, L.r.n);
+      const el = document.createElement("div");
+      el.className = "cntLab " + L.cls + (L.cls === "ones" ? (L.r.side === "L" ? " nL" : " nR") : "") + (i <= S.shown ? " on" : "") + (ph() === "ans" || ph() === "fix" ? " faint" : "");
+      el.style.fontSize = fs + "px"; el.style.width = (G.pitch * 1.6) + "px";
+      const y = L.cls === "ones" ? Math.min(p.y - fs * 1.3, G.baseY - 10 * G.s - 9 * G.rg + G.s * 1.2) : G.colTop - fs * 1.45;
+      tf(el, p.x + G.s / 2 - G.pitch * .8, L.cls === "ones" ? Math.max(G.colTop + G.s * .2, p.y - fs * 1.3) : y);
+      el.textContent = L.txt; field.appendChild(el);
+    });
+    const lit = new Set(cp.rods.slice(0, S.shown + 1).map(r => r.side + r.c));
+    field.querySelectorAll(".rod").forEach(r => r.classList.toggle("lit", lit.has(r.dataset.side + r.dataset.col) && ph() === "count"));
+    return labs.length;
+  }
+  function countTotal(k){
+    const cp = countPlan();
+    if(k < cp.rods.length) return (k + 1) * 10;
+    return cp.rods.length * 10 + cp.ones.slice(0, k - cp.rods.length + 1).reduce((a, o) => a + o.k, 0);
+  }
+  function countLen(){ const cp = countPlan(); return cp.rods.length + cp.ones.length; }
+  function startCount(){
+    stopCount();
+    const n = countLen();
+    if(reduceMotion || n === 0){ S.shown = n - 1; layout(); return; }
+    S.shown = -1; layout();
+    let k = 0;
+    const tick = () => {
+      S.shown = k; layout();
+      k++;
+      if(k < n) S.counting = setTimeout(tick, k >= countPlan().rods.length ? 620 : 380);
+      else S.counting = setTimeout(() => { S.counting = null; layout(); }, 300);
+    };
+    S.counting = setTimeout(tick, 350);
+  }
+  function stopCount(){ if(S.counting){ clearTimeout(S.counting); S.counting = null; } }
+
+  /* ------------------------------------------------------------ statements */
+  let lastStmt = "";
+  function paint(){
+    const phase = ph(), A = S.A, B = S.B, sum = A + B;
+    const nL = S.piles.L.length, nR = S.piles.R.length;
+    let L = nL, R = nR, lCls = "", rCls = "", tail = `<span class="q">?</span>`;
+    const outs = outIds().length, bc = borrowCount();
+    if(S.mode === "rnd"){
+      if(P.side === "L"){ L = nL + bc - outs; } else { R = nR + bc - outs; }
+      if(bc || outs){ if(P.side === "L") lCls = "rnd"; else rCls = "rnd"; }
+    }
+    const moved = nL - A;
+    if(S.set.tenGlow && !S.drag){
+      if(S.mode === "ten" && moved !== 0){ if(nL % 10 === 0 && nL) lCls = "onTen"; if(nR % 10 === 0 && nR) rCls = "onTen"; }
+      if(phase === "spot" && P.g === 0){ if(P.side === "L") lCls = "onTen"; else rCls = "onTen"; }
+    }
+    if(phase === "same") tail = `<span class="eqTail">${N("L", A)} + ${N("R", B)}</span>`;
+    if(phase === "count"){ const k = S.shown; tail = k < 0 ? `<span class="q">?</span>` : `<span class="run">${countTotal(k)}</span>`; if(!S.counting && S.shown >= countLen() - 1) tail = `<span class="ansV">${countTotal(countLen() - 1)}</span>`; }
+    if(phase === "fix"){ const easy = (P.side === "L" ? P.target + B : A + P.target); tail = `<span class="run">${easy}</span> ${P.dir > 0 ? "&minus;" : "+"} ${P.g} = <span class="ansV">${sum}</span>`; }
+    if(phase === "ans") tail = `<span class="ansV">${sum}</span>`;
+    const html = `<span class="l"><span class="num nL ${lCls}" id="numL">${L}</span></span><span class="op">+</span><span class="r"><span class="num nR ${rCls}" id="numR">${R}</span> = ${tail}</span>`;
+    if(html !== lastStmt){
+      const prev = [($("numL") || {}).textContent, ($("numR") || {}).textContent];
+      $("live").innerHTML = html; lastStmt = html;
+      if(prev[0] && prev[0] !== String(L)) bump($("numL"));
+      if(prev[1] && prev[1] !== String(R)) bump($("numR"));
+    }
+    /* chips */
+    let cl = "", cr = "";
+    if(S.set.jumps){
+      if(S.mode === "ten" && moved !== 0){ const f = v => (v > 0 ? "+" : "−") + Math.abs(v); cl = `<span class="jChip">${f(moved)}</span>`; cr = `<span class="jChip">${f(-moved)}</span>`; }
+      if(S.mode === "rnd" && (bc || outs)){ const c = `<span class="jChip">${bc ? "+" + bc + " borrowed" : "−" + outs + " left out"}</span>`; if(P.side === "L") cl = c; else cr = c; }
+      if(phase === "spot" && P.g > 0){ const c = `<span class="jChip g">${P.dir > 0 ? "needs " + P.g : P.g + " over"}</span>`; if(P.side === "L") cl = c; else cr = c; }
+    }
+    if($("chipL").innerHTML !== cl) $("chipL").innerHTML = cl;
+    if($("chipR").innerHTML !== cr) $("chipR").innerHTML = cr;
+    /* the starting statement, under the board (Make a ten only: Round and adjust keeps its numbers) */
+    $("origRow").classList.toggle("off", S.mode !== "ten");
+    $("orig").innerHTML = `${N("L", A)} + ${N("R", B)} = ${phase === "ans" ? `<span class="ansV">${sum}</span>` : `<span class="q">?</span>`}`;
+    $("origPill").classList.toggle("same", phase === "same" || phase === "ans");
+    /* panel */
+    $("moveLeftBtn").disabled = S.mode !== "ten" || nR === 0;
+    $("moveRightBtn").disabled = S.mode !== "ten" || nL === 0;
+    $("qNote").innerHTML = S.mode === "ten" ? "Drag tiles across, or tap tiles to pick several. Type your own numbers (1 to 99)." : "Type your own numbers (1 to 99). Tiles are moved by hand in <b>Make a ten</b>.";
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    S.tiles.forEach(t => t.el.classList.toggle("sel", S.sel.has(t.id)));
+    let idle;
+    if(S.mode === "ten" && S.step === 0 && moved !== 0) idle = `Your move: <span class="eq">${N("L", nL)} + ${N("R", nR)}</span> &nbsp;·&nbsp; still ${sum} tiles &nbsp;·&nbsp; press <b>Next</b> to see the plan`;
+    else if(S.step === 0) idle = P.g === 0 ? "One number is already a ten number." : (S.mode === "ten" ? "Drag tiles across, or press <b>Next</b>" : "Press <b>Next</b> to find the number that is nearly a ten");
+    else idle = `<span class="w">${ST[S.step].tip || ""}</span>`;
+    shell.story(ST, S.step, { busy:!!S.counting, idle });
+    $("field").setAttribute("aria-label", `Left pile ${nL} tiles, right pile ${nR} tiles. Started as ${A} plus ${B}.`);
+  }
+  function bump(el){ if(!el || reduceMotion) return; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+
+  /* ------------------------------------------------------------ stepping */
+  function go(k, animate){
+    stopCount();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    S.step = k; S.sel.clear();
+    if(k > 0 || from > 0) settlePiles();
+    /* stagger the tiles that cross, one after another */
+    stagger(animate !== false);
+    if(ST[k].ph === "count" && animate !== false && k === from + 1) startCount();
+    else { S.shown = atOrPast("count") ? countLen() - 1 : -1; layout(); }
+  }
+  function stagger(on){
+    S.tiles.forEach(t => { t.el.style.transitionDelay = ""; });
+    if(!on || reduceMotion) return;
+    const moving = S.tiles.filter(t => t.side && S.piles[t.side] && !S.piles[t.side].includes(t.id));
+    moving.forEach((t, i) => { t.el.style.transitionDelay = (i * 160) + "ms"; });
+  }
+  function next(){
+    if(S.counting){ stopCount(); S.shown = countLen() - 1; layout(); return; }
+    if(S.step >= ST.length - 1) return;
+    go(S.step + 1);
+  }
+  function back(){
+    if(S.counting){ stopCount(); S.shown = countLen() - 1; layout(); return; }
+    if(S.step === 0){ if(!isHome()){ homePiles(); stagger(true); layout(); } return; }
+    go(S.step - 1);
+  }
+  function again(){ stopCount(); S.step = 0; S.shown = -1; S.sel.clear(); homePiles(); stagger(true); layout(); }
+  function showAll(){ go(ST.length - 1); }
+  function newQ(){ const q = makeQuestion(); setQuestion(q.A, q.B); ST = steps(); layout(); }
+  function setMode(m){
+    if(m === S.mode) return;
+    stopCount(); S.mode = m; save(); S.step = 0; S.shown = -1; homePiles(); ST = steps(); stagger(true); layout();
+  }
+
+  /* moving tiles by hand: Make a ten, at the start */
+  function readyToMove(){ if(S.mode !== "ten") return false; if(S.step > 0){ S.step = 0; S.shown = -1; homePiles(); } return true; }
+  function moveOne(to){
+    if(!readyToMove()) return;
+    const from = other(to), pile = S.piles[from]; if(!pile.length) return;
+    let id = null;
+    for(let i = pile.length - 1; i >= 0; i--){ if(S.tiles[pile[i]].origin === to){ id = pile[i]; break; } }
+    if(id == null) id = pile[pile.length - 1];
+    S.sel.clear(); moveIds([id], to); layout();
+  }
+
+  /* ------------------------------------------------------------ pointer */
+  function local(e){ const r = $("field").getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+  function tileAt(el){ const t = el && el.closest && el.closest(".tile"); return t && t.dataset.id != null ? S.tiles[+t.dataset.id] : null; }
+  function onDown(e){
+    if(e.button != null && e.button !== 0) return;
+    shell.closeMenus();
+    if(S.mode !== "ten" || S.step > 0 || S.counting) return;
+    const t = tileAt(e.target), p = local(e);
+    e.preventDefault();
+    S.drag = t ? { kind:"tile", start:p, id:t.id, side:t.side, moving:false, wasSel:S.sel.has(t.id) } : { kind:"lasso", start:p, box:null };
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  }
+  function onMove(e){
+    const D = S.drag; if(!D) return;
+    const p = local(e), dx = p.x - D.start.x, dy = p.y - D.start.y;
+    if(D.kind === "tile"){
+      if(!D.moving){
+        if(Math.hypot(dx, dy) < 6) return;
+        D.moving = true;
+        if(!D.wasSel){ S.sel.clear(); S.sel.add(D.id); }
+        D.ids = [...S.sel].filter(id => S.tiles[id].side === D.side); if(!D.ids.includes(D.id)) D.ids.push(D.id);
+        D.ids.forEach(id => { S.tiles[id].el.style.transitionDelay = ""; S.tiles[id].el.classList.add("dragging"); });
+      }
+      D.ids.forEach(id => { const t = S.tiles[id]; tf(t.el, t.x + dx, t.y + dy); });
+      const over = p.x < G.cx ? "L" : "R";
+      document.querySelectorAll(".half").forEach(h => h.classList.toggle("is-target", h.dataset.side === over && over !== D.side));
+    } else {
+      if(!D.box){ if(Math.hypot(dx, dy) < 6) return; D.box = document.createElement("div"); D.box.className = "lasso"; $("field").appendChild(D.box); }
+      const x0 = Math.min(p.x, D.start.x), y0 = Math.min(p.y, D.start.y), w = Math.abs(dx), h = Math.abs(dy);
+      Object.assign(D.box.style, { left:x0 + "px", top:y0 + "px", width:w + "px", height:h + "px" });
+      const side = D.start.x < G.cx ? "L" : "R";
+      S.sel.clear();
+      S.piles[side].forEach(id => { const t = S.tiles[id]; if(t.x + G.s > x0 && t.x < x0 + w && t.y + G.s > y0 && t.y < y0 + h) S.sel.add(id); });
+      S.tiles.forEach(t => t.el.classList.toggle("sel", S.sel.has(t.id)));
+    }
+  }
+  function onUp(e){
+    const D = S.drag; if(!D) return;
+    document.removeEventListener("pointermove", onMove); document.removeEventListener("pointerup", onUp); document.removeEventListener("pointercancel", onUp);
+    document.querySelectorAll(".half").forEach(h => h.classList.remove("is-target"));
+    if(D.kind === "tile"){
+      if(!D.moving){
+        if(S.sel.has(D.id)) S.sel.delete(D.id); else S.sel.add(D.id);
+        [...S.sel].forEach(id => { if(S.tiles[id].side !== S.tiles[D.id].side) S.sel.delete(id); });
+        S.drag = null; paint(); return;
+      }
+      const over = local(e).x < G.cx ? "L" : "R";
+      D.ids.forEach(id => S.tiles[id].el.classList.remove("dragging"));
+      S.drag = null;
+      if(over !== D.side){ moveIds(D.ids, over); S.sel.clear(); } else if(!D.wasSel) S.sel.delete(D.id);
+      layout();
+    } else { if(D.box) D.box.remove(); else S.sel.clear(); S.drag = null; paint(); }
+  }
+  $("field").addEventListener("pointerdown", onDown);
+
+  /* ------------------------------------------------------------ panel + settings */
+  function useOwn(){
+    const ia = $("inA"), ib = $("inB");
+    [ia, ib].forEach(n => n.classList.remove("bad"));
+    const a = Number(ia.value), b = Number(ib.value);
+    const bad = (ia.value === "" || !Number.isInteger(a) || a < 1 || a > 99) ? ia : (ib.value === "" || !Number.isInteger(b) || b < 1 || b > 99) ? ib : null;
+    if(bad){ void bad.offsetWidth; bad.classList.add("bad"); return; }
+    if(a === S.A && b === S.B) return;
+    setQuestion(a, b); ST = steps(); layout();
+  }
+  ["inA", "inB"].forEach(id => {
+    $(id).addEventListener("change", useOwn);
+    $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $(id).blur(); } });
+  });
+  $("moveLeftBtn").addEventListener("click", () => moveOne("L"));
+  $("moveRightBtn").addEventListener("click", () => moveOne("R"));
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("endSel").value = S.set.ends; $("totSel").value = S.set.tot;
+  $("gapToggle").checked = S.set.gap; $("jumpToggle").checked = S.set.jumps; $("tenToggle").checked = S.set.tenGlow;
+  $("endSel").addEventListener("change", e => { S.set.ends = e.target.value; save(); newQ(); });
+  $("totSel").addEventListener("change", e => { S.set.tot = e.target.value; save(); newQ(); });
+  $("gapToggle").addEventListener("change", e => { S.set.gap = e.target.checked; save(); layout(); });
+  $("jumpToggle").addEventListener("change", e => { S.set.jumps = e.target.checked; save(); paint(); });
+  $("tenToggle").addEventListener("change", e => { S.set.tenGlow = e.target.checked; save(); paint(); });
+
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { if(!S.drag) layout(); }, render:() => {},
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("ten"), "2":() => setMode("rnd") },
+    escape:() => { S.sel.clear(); if(G) paint(); },
+    key:e => {
+      if(e.shiftKey && e.key === "ArrowLeft"){ moveOne("L"); return true; }
+      if(e.shiftKey && e.key === "ArrowRight"){ moveOne("R"); return true; }
+      return false;
+    },
+    busyResize:() => !!S.drag
+  });
+
+  window.__AC__ = { S, get P(){ return P; }, get ST(){ return ST; }, planOf, makeQuestion, setQuestion:(a, b) => { setQuestion(a, b); ST = steps(); layout(); }, go, next, back, again, showAll, setMode, moveOne, layout, countPlan, geom:() => G, shell:() => shell };
+
+  setQuestion(36, 49); ST = steps(); layout(true);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+})();
+</script>
+</body>
+</html>

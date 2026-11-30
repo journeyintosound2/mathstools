@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fraction Grid to Number Line | Mills Maths Tools</title>
+  <meta name="description" content="A shaded grid lifts off, lays end to end and becomes the number line from 0 to 1: a fraction is one point, one number. Then the same point named as a simpler fraction, a decimal and a percentage." />
+  <style>
+/*@SHELL_CSS@*/
+    :root{ --pink:#db2777; --pink-soft:#fce7f3; --teal:#0d9488; --mab:#e0a12c; --mab-pale:#fbeccb; }
+    .stageSvg text{ font-family:var(--mathFont); }
+    .stageSvg.predicting{ cursor:ew-resize; }
+
+    .sq{ transition:fill .3s ease, opacity .3s ease, stroke-width .3s ease, stroke .3s ease; }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; font-size:.82em; }
+    .frac .n{ padding:0 .3em .05em; }
+    .frac .d{ padding:.06em .3em 0; border-top:.09em solid currentColor; }
+    .mixed{ display:inline-flex; align-items:center; gap:.1em; }
+    .tok{ display:inline-flex; align-items:center; }
+    .rep{ border-top:.09em solid currentColor; }
+
+    @keyframes hopIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+    @keyframes tickGrow{ from{ opacity:0; transform:scaleY(.1);} to{ opacity:1; transform:scaleY(1);} }
+    .tickIn{ animation:tickGrow .24s ease-out both; transform-box:view-box; }
+    @keyframes popIn{
+      0%{ opacity:0; transform:scale(.45); }
+      62%{ opacity:1; transform:scale(1.14); }
+      100%{ opacity:1; transform:scale(1); }
+    }
+    .popIn{ animation:popIn .46s cubic-bezier(.2,.75,.3,1.25) both; transform-box:view-box; transform-origin:center; }
+    @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+    .fadeIn{ animation:fadeIn .46s ease both; }
+    /* ---------- on the shell (2026-11-30) ---------- */
+    #stageSvg{ position:absolute; inset:0; width:100%; height:100%; max-height:none; display:block; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .stmt{ font-size:clamp(1.6rem,2.9vw,2.4rem); min-height:1.6em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(1.9rem,3.4vw,2.9rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.2rem,4vw,3.4rem); }
+    .stmt .approx, .sLine .approx, .hint .approx{ color:var(--muted); font-size:.62em; font-weight:750; font-family:var(--uiFont); }
+    .fracRow{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .fracStack{ display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+    .fracStack .numIn{ width:3.6em; height:40px; font-size:1.4rem; }
+    .fracStack .bar{ width:100%; height:3px; border-radius:2px; background:var(--ink); }
+    .fracStack.cmp .bar{ background:var(--teal); } .fracStack.cmp .numIn{ color:var(--teal); }
+    .cmpTag{ font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--teal); }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--pink); }
+    .sLine .m .frac{ font-size:.8em; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Fraction Grid to Number Line</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New fractions</div>
+            <label class="selRow"><span>Random fraction</span>
+              <select id="tierSel" aria-label="Random fraction">
+                <option value="hundredths" selected>Hundredths (the 10 &times; 10 flat)</option>
+                <option value="friendly">Friendly (decimals that stop)</option>
+                <option value="any">Any denominator</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Before the morph</div>
+            <label class="sw"><input type="checkbox" id="predictToggle" checked><span class="track"></span><span>Estimate first</span></label>
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>Benchmark ghosts (0, &frac14;, &frac12;, &frac34;, 1)</span></label>
+            <div class="settingsHead">After the morph</div>
+            <label class="sw"><input type="checkbox" id="simpToggle" checked><span class="track"></span><span>Regroup and rename</span></label>
+            <label class="sw"><input type="checkbox" id="decToggle" checked><span class="track"></span><span>Show the decimal</span></label>
+            <label class="sw"><input type="checkbox" id="pctToggle" checked><span class="track"></span><span>Show the percentage</span></label>
+            <label class="sw"><input type="checkbox" id="cmpToggle"><span class="track"></span><span>Second fraction</span></label>
+            <p class="settingsNote">Regrouping bundles the parts into equal groups &mdash; the point never moves, only its name changes.</p>
+            <div class="settingsRule" role="separator"></div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/fraction-grid-number-line.html">Worksheet Creator<small>Printable A4 &mdash; shade it, place it, name it</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/fraction-bar-number-line/">Fraction Bar + Number Line<small>Cut the wholes, count the parts</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/fraction-to-percentage/">Fraction to Percentage<small>The same fraction, named as a percentage</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New fraction (Enter)">New fraction</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="pTitle" style="padding:8px 4px">From an area to a length to a point</div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-FRC-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmtFrac" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg class="stageSvg" id="stageSvg" viewBox="0 0 1000 620" role="img" aria-label="A fraction shown as a shaded grid, whose parts rearrange onto a number line"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The fraction">
+          <div class="pHead"><span class="pTitle">The fraction</span></div>
+          <div class="fracRow">
+            <span class="fracStack">
+              <input class="numIn" id="numInput" inputmode="numeric" autocomplete="off" value="25" aria-label="Numerator" />
+              <span class="bar"></span>
+              <input class="numIn" id="denInput" inputmode="numeric" autocomplete="off" value="100" aria-label="Denominator" />
+            </span>
+            <span id="cmpRow" hidden style="display:inline-flex;align-items:center;gap:8px">
+              <span class="cmpTag">Compare<br>with</span>
+              <span class="fracStack cmp">
+                <input class="numIn" id="cnumInput" inputmode="numeric" autocomplete="off" value="3" aria-label="Second numerator" />
+                <span class="bar"></span>
+                <input class="numIn" id="cdenInput" inputmode="numeric" autocomplete="off" value="10" aria-label="Second denominator" />
+              </span>
+            </span>
+          </div>
+          <p class="qMsg" id="inputMsg" hidden></p>
+          <div style="margin-top:10px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random fraction</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">What the fraction becomes</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> lock the estimate / new &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const NS="http://www.w3.org/2000/svg";
+  const $=function(id){ return document.getElementById(id); };
+  let shell = null;
+  const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ===================== number helpers ===================== */
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a; }
+  function reduce(n,d){ const g=gcd(n,d)||1; return { n:n/g, d:d/g }; }
+  function isTerminating(d){ let x=d; while(x%2===0) x/=2; while(x%5===0) x/=5; return x===1; }
+  function fmtNum(x){ return String(Number(x.toFixed(10))); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+  // exact percentage of n/d
+  function pctOf(n,d){
+    const g=gcd(100*n,d)||1;
+    const rn=(100*n)/g, rd=d/g;
+    const whole=Math.floor(rn/rd), rem=rn-whole*rd;
+    let kind='rec';
+    if(rd===1) kind='int'; else if(isTerminating(rd)) kind='dec';
+    return { rn:rn, rd:rd, whole:whole, rem:rem, kind:kind, value:(100*n)/d };
+  }
+
+  // exact decimal expansion: { int, pre, rep }
+  function decParts(n,d){
+    const int=Math.floor(n/d);
+    let rem=n%d;
+    const seen={}, digits=[];
+    let repStart=-1;
+    let guard=0;
+    while(rem!==0 && guard++<64){
+      if(seen[rem]!==undefined){ repStart=seen[rem]; break; }
+      seen[rem]=digits.length;
+      rem*=10;
+      digits.push(Math.floor(rem/d));
+      rem=rem%d;
+    }
+    if(repStart<0) return { int:int, pre:digits.join(""), rep:"" };
+    return { int:int, pre:digits.slice(0,repStart).join(""), rep:digits.slice(repStart).join("") };
+  }
+
+  /* ===================== HTML fraction bits ===================== */
+  function htmlFrac(n,d){
+    return '<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>';
+  }
+  function htmlDec(n,d){
+    const p=decParts(n,d);
+    let s=p.int+"."+(p.pre||(p.rep?"":"0"));
+    if(p.rep) s+='<span class="rep">'+p.rep+'</span>&hellip;';
+    return '<span class="tok">'+s+'</span>';
+  }
+  function htmlPct(n,d){
+    const p=pctOf(n,d);
+    if(p.kind==='int') return '<span class="tok">'+p.whole+'%</span>';
+    if(p.kind==='dec') return '<span class="tok">'+fmtNum(p.value)+'%</span>';
+    let s='<span class="tok"><span class="mixed">';
+    if(p.whole>0) s+='<span>'+p.whole+'</span>';
+    s+=htmlFrac(p.rem,p.rd);
+    return s+'</span>%</span>';
+  }
+
+  /* ===================== SVG helpers ===================== */
+  function el(tag,attrs,text){
+    const e=document.createElementNS(NS,tag);
+    for(const k in attrs) e.setAttribute(k,attrs[k]);
+    if(text!=null) e.textContent=text;
+    return e;
+  }
+  const HALO={ stroke:"#fff", "stroke-width":"4.5", "paint-order":"stroke", "stroke-linejoin":"round" };
+  function txt(x,y,str,opts){
+    opts=opts||{};
+    const a=Object.assign({
+      x:x, y:y, "text-anchor":opts.anchor||"middle",
+      "font-weight":opts.weight||"800",
+      "font-size":opts.size||22,
+      fill:opts.fill||"#334155"
+    },HALO);
+    if(opts.halo===false){ delete a.stroke; delete a["stroke-width"]; delete a["paint-order"]; }
+    if(opts.family) a["font-family"]=opts.family;
+    return el("text",a,str);
+  }
+  function svgFracWidth(n,d,fs){ return Math.max(String(n).length,String(d).length)*fs*0.58+8; }
+  function svgFrac(cx,cy,n,d,fs,fill){
+    const g=el("g",{});
+    const barW=svgFracWidth(n,d,fs);
+    g.appendChild(txt(cx, cy-fs*0.30, String(n), {size:fs, fill:fill}));
+    g.appendChild(el("line",{x1:cx-barW/2, y1:cy+fs*0.06, x2:cx+barW/2, y2:cy+fs*0.06,
+      stroke:fill||"#334155", "stroke-width":Math.max(2,fs*0.09), "stroke-linecap":"round"}));
+    g.appendChild(txt(cx, cy+fs*1.02, String(d), {size:fs, fill:fill}));
+    return g;
+  }
+  // decimal with an overline on the repeating block
+  function svgDec(cx,cy,n,d,fs,fill){
+    const g=el("g",{});
+    const p=decParts(n,d);
+    const head=p.int+"."+(p.pre||(p.rep?"":"0"));
+    const cw=fs*0.55;
+    if(!p.rep){
+      g.appendChild(txt(cx,cy,head,{size:fs,fill:fill}));
+      return g;
+    }
+    const tail=p.rep+"…";
+    const wHead=head.length*cw, wRep=p.rep.length*cw, wTail=tail.length*cw;
+    let x=cx-(wHead+wTail)/2;
+    g.appendChild(txt(x+wHead/2,cy,head,{size:fs,fill:fill}));
+    x+=wHead;
+    g.appendChild(txt(x+wTail/2,cy,tail,{size:fs,fill:fill}));
+    g.appendChild(el("line",{x1:x+1,y1:cy-fs*0.86,x2:x+wRep-1,y2:cy-fs*0.86,
+      stroke:fill||"#334155","stroke-width":Math.max(1.8,fs*0.08),"stroke-linecap":"round"}));
+    return g;
+  }
+  function svgPct(cx,cy,n,d,fs,fill){
+    const g=el("g",{});
+    const p=pctOf(n,d);
+    if(p.kind!=='rec'){
+      const s=(p.kind==='int'? String(p.whole) : fmtNum(p.value))+"%";
+      g.appendChild(txt(cx,cy,s,{size:fs,fill:fill}));
+      return g;
+    }
+    const cw=fs*0.58;
+    const wholeStr=p.whole>0?String(p.whole):"";
+    const wholeW=wholeStr?wholeStr.length*cw+4:0;
+    const fracFs=fs*0.78;
+    const fracW=svgFracWidth(p.rem,p.rd,fracFs)+4;
+    const signW=fs*0.66;
+    let x=cx-(wholeW+fracW+signW)/2;
+    if(wholeStr){ g.appendChild(txt(x+wholeW/2,cy,wholeStr,{size:fs,fill:fill})); x+=wholeW; }
+    g.appendChild(svgFrac(x+fracW/2,cy-fs*0.34,p.rem,p.rd,fracFs,fill));
+    x+=fracW;
+    g.appendChild(txt(x+signW/2,cy,"%",{size:fs,fill:fill}));
+    return g;
+  }
+
+  /* ===================== geometry ===================== */
+  const LEFT=100, RIGHT=920, W=RIGHT-LEFT;
+  const LINE_Y=440;
+  const BAND_H=30;             // the landed pieces sit ON the line, above it
+  const STRIP_Y=300, STRIP_H=38;
+  const GRID_W=248, GRID_H=224, GRID_X=(1000-GRID_W)/2, GRID_Y=30;
+  const BIG_W=420, BIG_H=400, BIG_Y=15;   // the opening view — the block fills the screen
+  const FR_LABEL_Y=358;        // centre of the stacked fraction above the band
+  const END_LABEL_Y=LINE_Y+30; // "0" and "1 whole", below the line
+  const GRP_LABEL_Y=LINE_Y+42; // the regrouped names, under the heavy ticks
+  const CMP_LABEL_Y=306;       // the comparison fraction, above the line
+  const ARROW_Y=LINE_Y+52;
+  const DEC_Y=528, PCT_Y=578;  // below the line
+
+  const C={
+    ink:"#0f172a", line:"#334155", muted:"#64748b", faint:"#cbd5e1",
+    mab:"#e0a12c", mabDeep:"#c9860f", pale:"#fbeccb", edge:"#1f2937",
+    target:"#db2777", purple:"#7c3aed", blue:"#1d4ed8",
+    predict:"#f97316", teal:"#0d9488"
+  };
+
+  function gridDims(d){
+    let r=1;
+    for(let k=1;k*k<=d;k++){ if(d%k===0) r=k; }
+    return { r:r, c:d/r };
+  }
+  // square cells, whatever the denominator — the box grows to fit them, centred
+  function gridBox(d,big){
+    const dim=gridDims(d);
+    const BW=big?BIG_W:GRID_W, BH=big?BIG_H:GRID_H, BY=big?BIG_Y:GRID_Y;
+    const cell=Math.min(BW/dim.c, BH/dim.r);
+    const w=cell*dim.c, h=cell*dim.r;
+    return { x:500-w/2, y:BY+(BH-h)/2, w:w, h:h, cell:cell, r:dim.r, c:dim.c, boxH:BH, boxY:BY };
+  }
+
+  /* ===================== state ===================== */
+  const state={
+    num:25, den:100,
+    cnum:3, cden:10,
+    step:0,
+    predict:true, bench:true, simp:true, dec:true, pct:true, cmp:false,
+    predictValue:null, predictLocked:false,
+    tier:"hundredths"
+  };
+
+  function value(){ return state.num/state.den; }
+  function X(v){ return LEFT + v*W; }
+  function vFromX(x){ return clamp((x-LEFT)/W,0,1); }
+
+  /* ===================== step model ===================== */
+  function reducible(){ const r=reduce(state.num,state.den); return r.d!==state.den && state.num>0; }
+  function buildSteps(){
+    const s=[{id:"shade"}];
+    if(state.predict) s.push({id:"predict"});
+    s.push({id:"lift"},{id:"strip"},{id:"land"},{id:"point"});
+    if(state.simp && reducible()) s.push({id:"simplify"});
+    if(state.dec) s.push({id:"decimal"});
+    if(state.pct) s.push({id:"percent"});
+    if(state.cmp) s.push({id:"compare"});
+    return s;
+  }
+  let STEPS=buildSteps();
+  function stepId(){ return STEPS[state.step] ? STEPS[state.step].id : "whole"; }
+  function indexOfId(id){ for(let i=0;i<STEPS.length;i++){ if(STEPS[i].id===id) return i; } return -1; }
+  function reached(id){ const i=indexOfId(id); return i>=0 && state.step>=i; }
+
+  /* ===================== the squares (persistent, tweened) ===================== */
+  let squares=[];      // { el, cur:{x,y,w,h}, from, to, delay }
+  let rafId=null;
+  let gSquares=null, gStatic=null, gOver=null, gMark=null;
+
+  function buildScene(){
+    const svg=$("stageSvg");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const defs=el("defs",{});
+    const m=el("marker",{id:"arrowEnd",viewBox:"0 0 10 10",refX:"8",refY:"5",
+      markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+    m.appendChild(el("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:C.line}));
+    defs.appendChild(m);
+    const m2=el("marker",{id:"arrowPink",viewBox:"0 0 10 10",refX:"8",refY:"5",
+      markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+    m2.appendChild(el("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:C.target}));
+    defs.appendChild(m2);
+    svg.appendChild(defs);
+    gStatic=el("g",{}); svg.appendChild(gStatic);
+    gSquares=el("g",{}); svg.appendChild(gSquares);
+    gOver=el("g",{}); svg.appendChild(gOver);
+    gMark=el("g",{}); svg.appendChild(gMark);
+  }
+
+  function rebuildSquares(){
+    while(gSquares.firstChild) gSquares.removeChild(gSquares.firstChild);
+    squares=[];
+    const d=state.den;
+    const g=geomFor("grid");
+    for(let i=0;i<d;i++){
+      const r=el("rect",{class:"sq",rx:1.5,ry:1.5,
+        x:g[i].x,y:g[i].y,width:g[i].w,height:g[i].h,
+        fill:C.pale,stroke:C.edge,"stroke-width":strokeFor(g[i].w,g[i].h)});
+      gSquares.appendChild(r);
+      squares.push({ el:r, cur:{x:g[i].x,y:g[i].y,w:g[i].w,h:g[i].h}, from:null, to:null, delay:0 });
+    }
+  }
+
+  function strokeFor(w,h){ return Math.max(0.5, Math.min(1.6, Math.min(w,h)*0.16)); }
+
+  // geometry for each square in a named phase
+  function geomFor(phase){
+    const d=state.den, out=new Array(d);
+    if(phase==="grid" || phase==="lift" || phase==="gridBig"){
+      const b=gridBox(d, phase==="gridBig");
+      for(let i=0;i<d;i++){
+        const row=Math.floor(i/b.c), col=i%b.c;
+        let y=b.y+row*b.cell;
+        if(phase==="lift" && i<state.num) y-=14;
+        out[i]={ x:b.x+col*b.cell, y:y, w:b.cell, h:b.cell };
+      }
+      return out;
+    }
+    const w=W/d;
+    const y = (phase==="strip") ? STRIP_Y : (LINE_Y-BAND_H);
+    const h = (phase==="strip") ? STRIP_H : BAND_H;
+    for(let i=0;i<d;i++) out[i]={ x:LEFT+i*w, y:y, w:w, h:h };
+    return out;
+  }
+
+  function phaseForStep(){
+    const id=stepId();
+    if(id==="shade") return "gridBig";
+    if(id==="predict") return "grid";
+    if(id==="lift") return "lift";
+    if(id==="strip") return "strip";
+    return "line";
+  }
+
+  function easeInOut(t){ return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+
+  /* ---- the camera: the view closes in on the line once the grid has gone ---- */
+  const CAM_FULL=[0,0,1000,620], CAM_LINE=[0,264,1000,356], CAM_GRID=[200,0,600,500];
+  let camCur=CAM_FULL.slice(), camRaf=null;
+  function setCam(v){
+    camCur=v.slice();
+    $("stageSvg").setAttribute("viewBox",v[0]+" "+v[1]+" "+v[2]+" "+v[3]);
+  }
+  function moveCamera(target,instant){
+    if(camRaf){ cancelAnimationFrame(camRaf); camRaf=null; }
+    let same=true;
+    for(let i=0;i<4;i++){ if(Math.abs(camCur[i]-target[i])>0.5) same=false; }
+    if(same) return;
+    if(instant||REDUCED){ setCam(target); return; }
+    const from=camCur.slice(), t0=performance.now(), dur=780;
+    function frame(now){
+      const p=clamp((now-t0)/dur,0,1), e=easeInOut(p);
+      setCam([0,1,2,3].map(function(i){ return from[i]+(target[i]-from[i])*e; }));
+      camRaf = p<1 ? requestAnimationFrame(frame) : null;
+    }
+    camRaf=requestAnimationFrame(frame);
+  }
+
+  function moveSquares(phase,instant){
+    const target=geomFor(phase);
+    let changed=false;
+    for(let i=0;i<squares.length;i++){
+      const c=squares[i].cur, t=target[i];
+      if(Math.abs(c.x-t.x)>0.01||Math.abs(c.y-t.y)>0.01||Math.abs(c.w-t.w)>0.01||Math.abs(c.h-t.h)>0.01){ changed=true; }
+      squares[i].from={x:c.x,y:c.y,w:c.w,h:c.h};
+      squares[i].to=t;
+      squares[i].delay=(squares.length>1)? (i/(squares.length-1))*Math.min(560,squares.length*6) : 0;
+    }
+    if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+    if(!changed) return;
+    if(instant||REDUCED){
+      for(let i=0;i<squares.length;i++) applyGeom(squares[i],target[i]);
+      return;
+    }
+    const dur=780, t0=performance.now();
+    function frame(now){
+      let done=true;
+      for(let i=0;i<squares.length;i++){
+        const s=squares[i];
+        const p=clamp((now-t0-s.delay)/dur,0,1);
+        if(p<1) done=false;
+        const e=easeInOut(p);
+        applyGeom(s,{
+          x:s.from.x+(s.to.x-s.from.x)*e,
+          y:s.from.y+(s.to.y-s.from.y)*e,
+          w:s.from.w+(s.to.w-s.from.w)*e,
+          h:s.from.h+(s.to.h-s.from.h)*e
+        });
+      }
+      rafId = done ? null : requestAnimationFrame(frame);
+    }
+    rafId=requestAnimationFrame(frame);
+  }
+
+  function applyGeom(s,g){
+    s.cur={x:g.x,y:g.y,w:g.w,h:g.h};
+    s.el.setAttribute("x",g.x);
+    s.el.setAttribute("y",g.y);
+    s.el.setAttribute("width",Math.max(0.2,g.w));
+    s.el.setAttribute("height",Math.max(0.2,g.h));
+    s.el.setAttribute("stroke-width",strokeFor(g.w,g.h));
+  }
+
+  function paintSquares(){
+    const id=stepId();
+    const shaded = true;
+    const grouped = reached("simplify");
+    const r=reduce(state.num,state.den);
+    const per = grouped ? state.den/r.d : 1;
+    for(let i=0;i<squares.length;i++){
+      const on = shaded && i<state.num;
+      let fill = on ? C.mab : C.pale;
+      if(grouped && on){
+        // alternate the tone group by group so the bundles are visible
+        fill = (Math.floor(i/per)%2===0) ? C.mab : C.mabDeep;
+      }
+      squares[i].el.setAttribute("fill",fill);
+      squares[i].el.setAttribute("stroke",C.edge);
+      squares[i].el.setAttribute("opacity",1);
+    }
+  }
+
+  /* ===================== static layers ===================== */
+  function drawStatic(){
+    while(gStatic.firstChild) gStatic.removeChild(gStatic.firstChild);
+    while(gOver.firstChild) gOver.removeChild(gOver.firstChild);
+
+    const id=stepId();
+    const n=state.num, d=state.den, v=value();
+    const lineVisible = reached("predict") || reached("lift");
+    const landed = reached("land");
+    const grouped = reached("simplify");
+    const r=reduce(n,d);
+
+    /* ---- the whole-grid outline, while the grid is still a grid ---- */
+    if(!reached("strip")){
+      const big=(phaseForStep()==="gridBig");
+      const b=gridBox(d,big);
+      gStatic.appendChild(el("rect",{x:b.x-2,y:b.y-2,width:b.w+4,height:b.h+4,
+        fill:"none",stroke:C.edge,"stroke-width":3,rx:3}));
+      gStatic.appendChild(txt(500, b.boxY+b.boxH+(big?36:30), "one whole",
+        {size:big?26:20,fill:C.muted,weight:"800"}));
+    }
+
+    if(!lineVisible){ drawMarker(); drawNarration(); return; }
+
+    /* ---- the line itself (drawn OVER the pieces, so it is never buried) ---- */
+    const g=el("g",{class:"fadeIn"});
+    g.appendChild(el("line",{x1:LEFT-46,y1:LINE_Y,x2:RIGHT+46,y2:LINE_Y,
+      stroke:C.line,"stroke-width":3.4,"stroke-linecap":"round",
+      "marker-start":"url(#arrowEnd)","marker-end":"url(#arrowEnd)"}));
+    // 0 and 1
+    [[0,"0"],[1,"1 whole"]].forEach(function(p){
+      const x=X(p[0]);
+      g.appendChild(el("line",{x1:x,y1:LINE_Y-(landed?BAND_H+6:16),x2:x,y2:LINE_Y+16,
+        stroke:C.ink,"stroke-width":3.4,"stroke-linecap":"round"}));
+      g.appendChild(txt(x,END_LABEL_Y,p[1],{size:22,fill:C.ink}));
+    });
+    gOver.appendChild(g);
+
+    /* ---- benchmark ghosts, before the pieces land ---- */
+    if(state.bench && !landed){
+      const gb=el("g",{class:"fadeIn"});
+      [[0.25,"¼"],[0.5,"½"],[0.75,"¾"]].forEach(function(p){
+        const x=X(p[0]);
+        gb.appendChild(el("line",{x1:x,y1:LINE_Y-11,x2:x,y2:LINE_Y+11,stroke:C.faint,"stroke-width":2.4,"stroke-linecap":"round"}));
+        gb.appendChild(txt(x,LINE_Y+34,p[1],{size:19,fill:"#a8b3c4"}));
+      });
+      gStatic.appendChild(gb);
+    }
+
+    drawMarker();
+
+    /* ---- ticks once the pieces have landed ---- */
+    if(landed){
+      const gt=el("g",{class:id==="land"?"fadeIn":""});
+      const per = grouped ? d/r.d : 1;
+      const showEvery = d<=40 ? 1 : (d%10===0 ? 10 : Math.ceil(d/40));
+      for(let k=1;k<d;k++){
+        const heavy = grouped && (k%per===0);
+        if(!grouped && (k%showEvery!==0)) continue;
+        if(grouped && !heavy) continue;
+        const x=X(k/d);
+        gt.appendChild(el("line",{
+          x1:x, y1:heavy ? LINE_Y-BAND_H-5 : LINE_Y,
+          x2:x, y2:LINE_Y+(heavy?14:9),
+          stroke:heavy?C.line:C.line,"stroke-width":heavy?3:1.9,"stroke-linecap":"round"}));
+      }
+      // group names under the heavy ticks when regrouped
+      if(grouped && r.d<=12){
+        for(let k=1;k<r.d;k++){
+          const x=X(k/r.d);
+          gt.appendChild(svgFrac(x,GRP_LABEL_Y,k,r.d,16,C.muted));
+        }
+      }
+      gOver.appendChild(gt);
+    }
+
+    /* ---- the point, its tick and its name ---- */
+    if(reached("point") && n>0){
+      const x=X(v);
+      const gp=el("g",{class:indexOfId("point")===state.step?"popIn":""});
+      // a close estimate would sit under the name — lift the name clear of it
+      const estNear = state.predictValue!=null && state.step<=indexOfId("point")
+                      && Math.abs(X(state.predictValue)-x)<54;
+      const labY = FR_LABEL_Y-(estNear?24:0);
+      gp.appendChild(el("line",{x1:x,y1:Math.min(LINE_Y-BAND_H-8,labY+34),x2:x,y2:LINE_Y+22,
+        stroke:C.target,"stroke-width":3.6,"stroke-linecap":"round"}));
+      gp.appendChild(el("circle",{cx:x,cy:LINE_Y,r:7,fill:C.target,stroke:"#fff","stroke-width":2.4}));
+      const label = grouped ? r : {n:n,d:d};
+      gp.appendChild(svgFrac(x,labY,label.n,label.d,30,C.target));
+      if(grouped){
+        // keep the original name alongside, faded — same point, two names
+        gp.appendChild(txt(x, labY-46, "= "+n+"/"+d, {size:18,fill:C.muted}));
+      }
+      gOver.appendChild(gp);
+
+      // the measured distance from zero — its job is done once the renaming starts
+      if(id==="point"){
+        const ga=el("g",{class:"fadeIn"});
+        ga.appendChild(el("line",{x1:LEFT,y1:ARROW_Y,x2:x,y2:ARROW_Y,
+          stroke:C.target,"stroke-width":2.4,"stroke-linecap":"round",
+          "marker-start":"url(#arrowPink)","marker-end":"url(#arrowPink)"}));
+        ga.appendChild(txt((LEFT+x)/2, ARROW_Y+26, "this far from zero", {size:18,fill:C.target}));
+        gStatic.appendChild(ga);
+      }
+    }
+
+    /* ---- the other names ---- */
+    if(reached("decimal") && n>0){
+      const x=X(v);
+      const gd=el("g",{class:indexOfId("decimal")===state.step?"popIn":""});
+      gd.appendChild(svgDec(x,DEC_Y,n,d,30,C.blue));
+      gStatic.appendChild(gd);
+    }
+    if(reached("percent") && n>0){
+      const x=X(v);
+      const gpc=el("g",{class:indexOfId("percent")===state.step?"popIn":""});
+      gpc.appendChild(svgPct(x,PCT_Y,n,d,30,C.purple));
+      gStatic.appendChild(gpc);
+    }
+
+    /* ---- the comparison fraction ---- */
+    if(reached("compare") && state.cden>0){
+      const cv=state.cnum/state.cden;
+      const x=X(clamp(cv,0,1));
+      const gc=el("g",{class:indexOfId("compare")===state.step?"popIn":""});
+      gc.appendChild(el("line",{x1:x,y1:CMP_LABEL_Y+32,x2:x,y2:LINE_Y+16,
+        stroke:C.teal,"stroke-width":3.2,"stroke-linecap":"round","stroke-dasharray":"7 6"}));
+      gc.appendChild(el("circle",{cx:x,cy:LINE_Y,r:6.5,fill:C.teal,stroke:"#fff","stroke-width":2.4}));
+      gc.appendChild(svgFrac(x,CMP_LABEL_Y,state.cnum,state.cden,30,C.teal));
+      gOver.appendChild(gc);
+    }
+
+    drawNarration();
+  }
+
+  /* ---- the estimate marker lives in its own layer so dragging never
+         re-runs the entrance animations of everything else ---- */
+  function drawMarker(){
+    while(gMark.firstChild) gMark.removeChild(gMark.firstChild);
+    if(!reached("predict") || state.predictValue==null) return;
+    if(state.step>indexOfId("point")) return;
+    const landed=reached("land");
+    const x=X(state.predictValue);
+    const tipY = landed ? LINE_Y-BAND_H-8 : LINE_Y-9;
+    gMark.appendChild(el("path",{d:"M "+(x-11)+" "+(tipY-21)+" L "+(x+11)+" "+(tipY-21)+" L "+x+" "+tipY+" z",
+      fill:C.predict,stroke:"#fff","stroke-width":1.6}));
+    if(!reached("point")) gMark.appendChild(txt(x,tipY-29,"estimate",{size:16,fill:C.predict}));
+  }
+
+  /* ===================== narration ===================== */
+  const TITLES = { shade:"What fraction is shaded?", predict:"Estimate first", lift:"Lift the parts off", strip:"End to end",
+    land:"The row is the line from 0 to 1", point:"One point, one number", simplify:"Same point, new name", decimal:"As a decimal", percent:"As a percentage", compare:"Compare two fractions" };
+  const BTNS = { predict:"Estimate", lift:"Lift them", strip:"End to end", land:"Onto the line", point:"The point", simplify:"Regroup", decimal:"Decimal", percent:"Per cent", compare:"Compare" };
+  function narr(id){
+    const n=state.num, d=state.den, r=reduce(n,d);
+    let prompt="", maths="";
+    if(id==="shade"){ prompt = (d===100) ? "Where have you seen this before? What fraction is shaded \u2014 and how did you count it?" : "One whole, cut into "+d+" equal parts. What fraction is shaded \u2014 and how did you count it?"; maths = htmlFrac(n,d)+" &nbsp;<span class='approx'>"+n+" parts out of "+d+"</span>"; }
+    else if(id==="predict"){ prompt = state.predictLocked ? "Estimate locked in. Now let's find out where it really lives." : "Before anything moves \u2014 where does this number live between 0 and 1? Drag the marker on the line."; maths = state.predictLocked ? "Estimate: "+(Math.round(state.predictValue*100)/100) : "0 \u2026 ? \u2026 1"; }
+    else if(id==="lift"){ prompt = "Those "+n+" parts are an AREA. Watch what they are about to become."; maths = htmlFrac(n,d)+" &nbsp;<span class='approx'>"+n+" pieces, lifted off the whole</span>"; }
+    else if(id==="strip"){ prompt = "Same "+d+" pieces \u2014 nothing added, nothing taken away. Now they are end to end."; maths = "area &rarr; length"; }
+    else if(id==="land"){ prompt = "The whole row IS the journey from 0 to 1. Every piece is one equal step."; maths = "1 step = "+htmlFrac(1,d)+" of the way"; }
+    else if(id==="point"){ prompt = "So "+n+"/"+d+" is not \u201c"+n+" pieces\u201d. It is ONE point \u2014 one number \u2014 that far from zero."; maths = htmlFrac(n,d)+" is a number on the line"; }
+    else if(id==="simplify"){ prompt = "Bundle the "+d+" steps into "+r.d+" equal groups. Did the point move?"; maths = htmlFrac(n,d)+" = "+htmlFrac(r.n,r.d)+" &nbsp;<span class='approx'>same point, new name</span>"; }
+    else if(id==="decimal"){ const p=decParts(n,d); prompt = p.rep ? "As a decimal it never stops \u2014 but the point on the line is still exactly there." : "The same point, written in tenths and hundredths."; maths = htmlFrac(n,d)+" = "+htmlDec(n,d); }
+    else if(id==="percent"){ prompt = "And per cent just means \u201cout of 100\u201d \u2014 the same distance again."; maths = htmlFrac(n,d)+" = "+htmlDec(n,d)+" = "+htmlPct(n,d); }
+    else if(id==="compare"){ const cv=state.cnum/state.cden, v=value(); const sym = Math.abs(cv-v)<1e-12 ? "=" : (v>cv ? "&gt;" : "&lt;"); prompt = "Two numbers, one line. Whichever sits further right is larger \u2014 you can see it, not just calculate it."; maths = htmlFrac(n,d)+" "+sym+" "+htmlFrac(state.cnum,state.cden); }
+    return { t:TITLES[id], m:maths, tip:prompt, btn:BTNS[id] };
+  }
+  function drawNarration(){
+    const id=stepId(), lines = STEPS.map(s => narr(s.id));
+    const waiting = id==="predict" && !state.predictLocked;
+    if(waiting && lines[state.step+1]) lines[state.step+1] = Object.assign({}, lines[state.step+1], { btn:"Lock it in" });
+    const idle = waiting ? (state.predictValue==null ? "Drag anywhere on the line to place your estimate." : "Press <b>Next</b> (or Enter) to lock it in.") : '<span class="w">'+lines[state.step].tip+'</span>';
+    if(shell) shell.story(lines, state.step, { idle });
+    if(waiting){ ["nextBtn","miniNext"].forEach(b => { const x=$(b); if(x) x.disabled = state.predictValue==null; }); }
+    $("stageSvg").classList.toggle("predicting", waiting);
+    const W = $("stmtFrac"); if(W){ const h = narr(id).m; if(W.dataset.sig!==h){ W.innerHTML=h; W.dataset.sig=h; } }
+  }
+
+  /* ===================== render ===================== */
+  function render(instant){
+    const phase=phaseForStep();
+    moveCamera(phase==="gridBig" ? CAM_GRID
+             : (phase==="grid"||phase==="lift") ? CAM_FULL
+             : CAM_LINE, instant);
+    moveSquares(phase,instant);
+    paintSquares();
+    drawStatic();
+  }
+
+  /* ===================== input ===================== */
+  function setFraction(n,d,msg){
+    state.num=n; state.den=d;
+    state.step=0; state.predictValue=null; state.predictLocked=false;
+    STEPS=buildSteps();
+    rebuildSquares();
+    $("numInput").value=n; $("denInput").value=d;
+    $("inputMsg").innerHTML=msg||""; $("inputMsg").hidden = !msg;
+    render(true);
+  }
+
+  function readFraction(){
+    const n=parseInt($("numInput").value,10);
+    const d=parseInt($("denInput").value,10);
+    const bad = t => { $("inputMsg").textContent=t; $("inputMsg").hidden=false; };
+    if(!isFinite(n)||!isFinite(d)) return bad("Type two whole numbers.");
+    if(d<2||d>100) return bad("Denominator between 2 and 100 — that is what fits on a grid.");
+    if(n<0||n>d) return bad("This tool shows ONE whole, so keep the numerator between 0 and "+d+".");
+    if(n===state.num && d===state.den) return;
+    setFraction(n,d,"");
+  }
+  function readCompare(){
+    const n=parseInt($("cnumInput").value,10);
+    const d=parseInt($("cdenInput").value,10);
+    if(!isFinite(n)||!isFinite(d)||d<2||d>100||n<0||n>d){
+      $("inputMsg").textContent="The second fraction also needs to sit between 0 and 1, denominator 2–100."; $("inputMsg").hidden=false;
+      return;
+    }
+    state.cnum=n; state.cden=d;
+    $("inputMsg").innerHTML="";
+    render(true);
+  }
+
+  const TIERS={
+    hundredths:{ label:"Hundredths", pick:function(){
+      const n=2+Math.floor(Math.random()*97);
+      return {n:n,d:100};
+    }},
+    friendly:{ label:"Friendly", pick:function(){
+      const ds=[4,5,8,10,20,25,50];
+      const d=ds[Math.floor(Math.random()*ds.length)];
+      const n=1+Math.floor(Math.random()*(d-1));
+      return {n:n,d:d};
+    }},
+    any:{ label:"Any denominator", pick:function(){
+      const ds=[3,6,7,9,11,12,15,16,18,24,30,36,40,60];
+      const d=ds[Math.floor(Math.random()*ds.length)];
+      const n=1+Math.floor(Math.random()*(d-1));
+      return {n:n,d:d};
+    }}
+  };
+  function generate(){
+    let f=TIERS[state.tier].pick();
+    let guard=0;
+    while(guard++<20 && f.n===state.num && f.d===state.den) f=TIERS[state.tier].pick();
+    setFraction(f.n,f.d,"");
+  }
+
+  /* ===================== navigation ===================== */
+  function go(delta){
+    const id=stepId();
+    if(delta>0 && id==="predict" && !state.predictLocked){ if(state.predictValue!=null){ state.predictLocked=true; render(false); } return; }
+    const next=clamp(state.step+delta,0,STEPS.length-1);
+    if(next===state.step) return;
+    state.step=next;
+    render(false);
+  }
+  function revealAll(){
+    if(state.predict && !state.predictLocked){
+      if(state.predictValue==null) state.predictValue=0.5;
+      state.predictLocked=true;
+    }
+    state.step=STEPS.length-1;
+    render(false);
+  }
+  function restart(){
+    state.step=0; state.predictValue=null; state.predictLocked=false;
+    STEPS=buildSteps();
+    render(false);
+  }
+
+  /* ===================== dragging the estimate ===================== */
+  function svgX(evt){
+    const svg=$("stageSvg");
+    const pt=svg.createSVGPoint();
+    const src=(evt.touches&&evt.touches[0])?evt.touches[0]:evt;
+    pt.x=src.clientX; pt.y=src.clientY;
+    const m=svg.getScreenCTM();
+    if(!m) return null;
+    return pt.matrixTransform(m.inverse()).x;
+  }
+  let dragging=false;
+  function beginDrag(e){
+    if(stepId()!=="predict"||state.predictLocked) return;
+    dragging=true; moveDrag(e); e.preventDefault();
+  }
+  function moveDrag(e){
+    if(!dragging) return;
+    const x=svgX(e);
+    if(x==null) return;
+    state.predictValue=Math.round(vFromX(x)*1000)/1000;
+    drawMarker();
+    if($("lockBtn").disabled) $("lockBtn").disabled=false;
+    if(e.cancelable) e.preventDefault();
+  }
+  function endDrag(){ dragging=false; }
+
+  /* ===================== menus ===================== */
+  function wireMenu(btnId,menuId){
+    const btn=$(btnId), menu=$(menuId);
+    btn.addEventListener("click",function(e){
+      e.stopPropagation();
+      const open=menu.classList.contains("open");
+      document.querySelectorAll(".dropMenu.open").forEach(function(m){ m.classList.remove("open"); });
+      document.querySelectorAll("[aria-haspopup='true']").forEach(function(b){ b.setAttribute("aria-expanded","false"); });
+      if(!open){ menu.classList.add("open"); btn.setAttribute("aria-expanded","true"); }
+    });
+    menu.addEventListener("click",function(e){ e.stopPropagation(); });
+  }
+
+  /* ===================== boot ===================== */
+  function boot(){
+    buildScene();
+    rebuildSquares();
+
+    $("tierSel").value = state.tier;
+    $("tierSel").addEventListener("change", e => { state.tier = e.target.value; generate(); });
+    ["numInput","denInput"].forEach(id => $(id).addEventListener("change", readFraction));
+    ["numInput","denInput"].forEach(function(id){
+      $(id).addEventListener("keydown",function(e){ if(e.key==="Enter") readFraction(); });
+    });
+    ["cnumInput","cdenInput"].forEach(id => $(id).addEventListener("change", readCompare));
+    ["cnumInput","cdenInput"].forEach(function(id){
+      $(id).addEventListener("keydown",function(e){ if(e.key==="Enter") readCompare(); });
+    });
+    $("genBtn").addEventListener("click",generate);
+
+    const toggles=[
+      ["predictToggle","predict"],["benchToggle","bench"],["simpToggle","simp"],
+      ["decToggle","dec"],["pctToggle","pct"],["cmpToggle","cmp"]
+    ];
+    toggles.forEach(function(t){
+      $(t[0]).addEventListener("change",function(){
+        state[t[1]]=$(t[0]).checked;
+        if(t[1]==="cmp") $("cmpRow").hidden=!state.cmp;
+        STEPS=buildSteps();
+        state.step=clamp(state.step,0,STEPS.length-1);
+        if(!state.predict) state.predictLocked=true;
+        render(false);
+      });
+    });
+
+    const svg=$("stageSvg");
+    svg.addEventListener("mousedown",beginDrag);
+    svg.addEventListener("touchstart",beginDrag,{passive:false});
+    window.addEventListener("mousemove",moveDrag);
+    window.addEventListener("touchmove",moveDrag,{passive:false});
+    window.addEventListener("mouseup",endDrag);
+    window.addEventListener("touchend",endDrag);
+
+    shell = MMTShell({
+      store:"mmt.fracGrid.v2", layout:() => {}, render:() => { drawNarration(); },
+      next:() => go(1), back:() => go(-1), again:restart, all:revealAll, newQ:generate,
+      key:e => {
+        if(e.key==="Enter" && stepId()==="predict" && !state.predictLocked && state.predictValue!=null){ state.predictLocked=true; render(false); return true; }
+        if(e.key==="r"||e.key==="R"){ generate(); return true; }
+        return false;
+      }
+    });
+    render(true);
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
+  else boot();
+
+  // exposed for headless checks
+  window.__MMTGrid={ shell:()=>shell, next:()=>go(1), back:()=>go(-1), ST:{ get length(){ return STEPS.length; } }, state:state, steps:function(){ return STEPS.map(function(s){ return s.id; }); },
+    go:go, set:setFraction, render:render };
+})();
+</script>
+</body>
+</html>

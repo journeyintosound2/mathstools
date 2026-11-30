@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Integer Add/Subtract — Explore | Mills Maths Tools</title>
+  <meta name="description" content="Adding and subtracting integers as moves on a number line: start, read the direction, jump to zero first when the move crosses it, then the rest." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Integer Add/Subtract — Explore ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .axis{ stroke:var(--line); stroke-width:3.2; stroke-linecap:round; }
+    .tick{ stroke:#94a3b8; stroke-width:1.6; }
+    .tick.five{ stroke:#64748b; stroke-width:2.1; }
+    .tick.lit{ stroke:var(--orange); stroke-width:3; }
+    .tick.lit2{ stroke:var(--purple); stroke-width:3; }
+    .tick.zero{ stroke:var(--ink); stroke-width:3.4; }
+    .lab{ font-family:var(--mathFont); font-weight:700; fill:var(--line); text-anchor:middle; dominant-baseline:hanging; }
+    .lab.small{ fill:#64748b; font-weight:600; }
+    .lab.zero{ fill:var(--ink); }
+    .lab.start{ fill:var(--blue-dark); }
+    .lab.end{ fill:var(--green-dark); }
+    .lab.q{ fill:var(--line-soft); }
+    .dot.start{ fill:var(--blue); stroke:#fff; stroke-width:3; }
+    .dot.end{ fill:var(--green); stroke:#fff; stroke-width:3; }
+    .dot.ghost{ fill:#fff; stroke:var(--line-soft); stroke-width:2.5; stroke-dasharray:3 3; }
+    .pill rect{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
+    .jump path{ fill:none; stroke-width:3.4; stroke-linecap:round; }
+    .jump.j1 path{ stroke:var(--orange); } .jump.j1 polygon{ fill:var(--orange); } .jump.j1 text{ fill:var(--orange-dark); }
+    .jump.j2 path{ stroke:var(--purple); } .jump.j2 polygon{ fill:var(--purple); } .jump.j2 text{ fill:#6d28d9; }
+    .jump text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .dirHint path{ fill:none; stroke:var(--blue); stroke-width:3; stroke-dasharray:7 6; stroke-linecap:round; }
+    .dirHint polygon{ fill:var(--blue); }
+    .dirHint text{ font-family:var(--uiFont); font-weight:900; fill:var(--blue-dark); text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.8vw,4rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cB{ color:var(--blue-dark); } .stmt .cO{ color:var(--orange-dark); } .stmt .cP{ color:#6d28d9; } .stmt .cG{ color:var(--green-dark); }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cO, .hint .cO{ color:var(--orange-dark); } .sLine .m .cP, .hint .cP{ color:#6d28d9; } .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .ownRow{ display:flex; gap:8px; align-items:center; }
+    .ownRow .numIn{ flex:1; min-width:0; width:100%; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.35rem; height:44px; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Integer Add/Subtract &mdash; Explore</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Difficulty</span>
+              <select id="levelSel" aria-label="Difficulty">
+                <option value="sweet">Sweet (&minus;10 to 10)</option>
+                <option value="mild" selected>Mild (&minus;20 to 10)</option>
+                <option value="medium">Medium (&minus;100 to 50)</option>
+                <option value="spicy">Spicy (halves)</option>
+                <option value="extraHot">Extra Hot (tenths)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Crossing zero</span>
+              <select id="crossSel" aria-label="Questions that cross zero">
+                <option value="mix">Sometimes</option>
+                <option value="cross" selected>Mostly cross zero</option>
+                <option value="same">Never cross zero</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="dirToggle" checked><span class="track"></span><span>Show the direction step</span></label>
+            <label class="sw"><input type="checkbox" id="zeroToggle" checked><span class="track"></span><span>Jump to zero first</span></label>
+            <label class="sw"><input type="checkbox" id="fiveToggle"><span class="track"></span><span>Label every 5</span></label>
+            <p class="settingsNote">Sweet and Mild draw every whole number so the class can count the hops. From Medium the line shows only the start, zero and the end.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-4/number/integer-addition.html">Student Quiz<small>Saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/integer-addition.html">Worksheet Creator<small>Printable number-line questions</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-combined-signs/">Integer Add/Subtract &mdash; Vectors<small>Combined signs: 5 &minus; (&minus;3)</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/negatives-on-the-number-line/">Number Line &mdash; Missing Value<small>Find the step, count to the gap</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Operation">
+            <button class="modeBtn" id="mode_mix" role="tab" aria-selected="true" type="button" title="Mixed (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&plusmn;</span><span class="txt">Mixed<small>add or subtract</small></span>
+            </button>
+            <button class="modeBtn" id="mode_add" role="tab" aria-selected="false" type="button" title="Adding (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">+</span><span class="txt">Adding<small>move right</small></span>
+            </button>
+            <button class="modeBtn" id="mode_sub" role="tab" aria-selected="false" type="button" title="Subtracting (3)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&minus;</span><span class="txt">Subtracting<small>move left</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-INT-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Number line"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="ownRow">
+            <input class="numIn" id="ownIn" autocomplete="off" spellcheck="false" aria-label="Type your own question, for example 5 - 13" placeholder="5 − 13">
+          </div>
+          <p class="pNote" id="ownNote">Type your own, like 5 &minus; 13 or &minus;4 + 9, and press Enter.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random question</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Where do we land?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>3</kbd> operation &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  /* THE IDEA: a + b moves b to the right of a, a − b moves b to the left. When the move crosses zero,
+     split it: the first part takes us exactly to zero (it is the size of the start), the rest carries
+     on past it. The two jumps then join into the one move the question asked for. */
+  const LEVELS = {
+    sweet:    { min:-10,  max:10, step:1,   units:true  },
+    mild:     { min:-20,  max:10, step:1,   units:true  },
+    medium:   { min:-100, max:50, step:1,   units:false },
+    spicy:    { min:-100, max:50, step:0.5, units:false },
+    extraHot: { min:-100, max:50, step:0.1, units:false }
+  };
+  const STORE = "mmt.intExplore.v2";
+  const S = { a:5, op:"−", b:13, e:-8, step:0, p:1, anim:0, set:{ level:"mild", cross:"cross", mode:"mix", dir:true, zero:true, five:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const L = () => LEVELS[S.set.level] || LEVELS.mild;
+
+  /* ------------------------------------------------------------ numbers */
+  const dpOf = st => st === 1 ? 0 : 1;
+  const r = v => Math.round(v * 10) / 10;
+  function fmt(v){
+    v = r(v); const d = Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1;
+    const s = Math.abs(v).toFixed(d);
+    return v < 0 ? "−" + s : s;
+  }
+  const crosses = () => S.a !== 0 && S.e !== 0 && (S.a > 0) !== (S.e > 0);
+  const toZero = () => Math.abs(S.a);              // size of the first jump when crossing
+  const rest = () => r(S.b - Math.abs(S.a));         // what is left after zero
+  const goesRight = () => S.op === "+";
+  const split = () => S.set.zero && crosses();
+  const cB = s => `<span class="cB">${s}</span>`, cO = s => `<span class="cO">${s}</span>`, cP = s => `<span class="cP">${s}</span>`, cG = s => `<span class="cG">${s}</span>`;
+
+  function makeQuestion(){
+    const lv = L(), sc = lv.step === 1 ? 1 : (lv.step === .5 ? 2 : 10);
+    const want = S.set.cross === "cross" ? Math.random() < .8 : (S.set.cross === "same" ? false : null);
+    for(let t = 0; t < 4000; t++){
+      const a = rnd(lv.min * sc, lv.max * sc) / sc;
+      const op = S.set.mode === "add" ? "+" : S.set.mode === "sub" ? "−" : (Math.random() < .5 ? "+" : "−");
+      const bMax = Math.min(lv.max - lv.min, lv.units ? 20 : 120);
+      const b = rnd(1 * sc, bMax * sc) / sc;
+      const e = r(op === "+" ? a + b : a - b);
+      if(e < lv.min || e > lv.max || a === 0 || e === 0) continue;
+      const c = (a > 0) !== (e > 0);
+      if(want !== null && c !== want) continue;
+      if(c && (Math.abs(a) < (lv.step === 1 ? 2 : .5) || Math.abs(e) < (lv.step === 1 ? 2 : .5))) continue;
+      if(r(a) === S.a && r(b) === S.b && op === S.op) continue;
+      return { a:r(a), op, b:r(b) };
+    }
+    return { a:5, op:"−", b:13 };
+  }
+  function setQuestion(a, op, b){
+    stopAnim();
+    S.a = a; S.op = op; S.b = b; S.e = r(op === "+" ? a + b : a - b);
+    S.step = 0; S.p = 1;
+    ST = steps();
+    $("ownIn").value = `${fmt(a)} ${op} ${fmt(b)}`;
+    render();
+  }
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const a = fmt(S.a), b = fmt(S.b), e = fmt(S.e), op = S.op, right = goesRight();
+    const way = right ? "right" : "left";
+    const out = [{ ph:"q", t:"The question", m:`${a} ${op} ${b} = ?`, tip:"Where does it start? Which way does it move, and how far?" }];
+    out.push({ ph:"start", t:`Start at ${a}`, btn:"Start", m:`start at ${cB(a)}`,
+      tip: S.a === 0 ? "We start at zero." : `${a} is ${fmt(Math.abs(S.a))} to the ${S.a > 0 ? "right" : "left"} of zero.` });
+    if(S.set.dir) out.push({ ph:"dir", t:`${op} means move ${way}`, btn:"Direction", m:`${op} ${b}: ${b} to the ${way}`,
+      tip: right ? "Adding moves right, up the line." : "Subtracting moves left, down the line." });
+    if(split()){
+      const z = fmt(toZero()), rr = fmt(rest());
+      out.push({ ph:"zero", t:"Jump to zero first", btn:"To zero", m:`${a} ${op} ${cO(z)} = 0`,
+        tip:`${b} is ${z} + ${rr}. The first ${z} takes us exactly to zero.` });
+      out.push({ ph:"rest", t:"Then the rest", btn:"The rest", m:`0 ${op} ${cP(rr)} = ${e}`,
+        tip:`${fmt(S.b)} − ${z} = ${rr} still to go, past zero.` });
+    } else {
+      out.push({ ph:"jump", t:`Jump ${b} to the ${way}`, btn:"Jump", m:`${a} ${op} ${cP(b)}`,
+        tip: crosses() ? `The jump goes past zero.` : `The jump stays on the ${S.a > 0 ? "positive" : "negative"} side.` });
+    }
+    out.push({ ph:"ans", t:"Where we land", btn:"Answer", m:`${a} ${op} ${b} = ${cG(e)}`,
+      tip: split() ? `${fmt(toZero())} + ${fmt(rest())} = ${b}: the two jumps make the one move of ${b}.` : `We land on ${e}.` });
+    return out;
+  }
+  const phIdx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => phIdx(n) > -1 && S.step >= phIdx(n);
+  const ph = () => ST[S.step].ph;
+
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    const lo0 = Math.min(S.a, 0, S.e), hi0 = Math.max(S.a, 0, S.e), span = Math.max(1, hi0 - lo0);
+    const pad = L().units ? Math.max(2, Math.ceil(span * .12)) : Math.max(3, Math.ceil(span * .1));
+    let lo = Math.floor(lo0 - pad), hi = Math.ceil(hi0 + pad);
+    const padX = clamp(W * .05, 28, 60);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    return { W, H, lo, hi, x0:padX, x1:W - padX, ppu:(W - 2 * padX) / (hi - lo), lineY:H * .66, fsz:clamp(H * .065, 17, 28) * fs, jumpH:clamp(H * .3, 54, 170) };
+  }
+  const X = v => G.x0 + (v - G.lo) * G.ppu;
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+
+  /* ------------------------------------------------------------ drawing */
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p;
+    const lit = [];
+    drawLine(svg);
+    // the jumps
+    if(split()){
+      const zf = P === "zero" ? p : (reached("rest") ? 1 : 0);
+      const rf = P === "rest" ? p : (reached("ans") ? 1 : 0);
+      const merge = P === "ans" ? p : 0;
+      if(zf > 0) { jump(svg, S.a, 0, zf, "j1", (S.op === "+" ? "+" : "−") + fmt(toZero()), 1 - merge, .78); lit.push([S.a, S.a + (0 - S.a) * zf, "lit"]); }
+      if(rf > 0) { jump(svg, 0, S.e, rf, "j2", (S.op === "+" ? "+" : "−") + fmt(rest()), 1 - merge, .78); lit.push([0, S.e * rf, "lit2"]); }
+      if(merge > 0) jump(svg, S.a, S.e, 1, "j2", (S.op === "+" ? "+" : "−") + fmt(S.b), merge, 1.12);
+    } else if(reached("jump")){
+      const jf = P === "jump" ? p : 1;
+      jump(svg, S.a, S.e, jf, "j2", (S.op === "+" ? "+" : "−") + fmt(S.b), 1, 1);
+      lit.push([S.a, S.a + (S.e - S.a) * jf, "lit2"]);
+    }
+    paintTicks(lit);
+    if(P === "dir") dirHint(svg, p);
+    // dots and labels
+    const showStart = reached("start");
+    const landed = (split() && (reached("ans") || (P === "rest" && p >= 1))) || (!split() && (reached("ans") || (P === "jump" && p >= 1)));
+    if(showStart){ el("circle", { cx:X(S.a), cy:G.lineY, r:clamp(G.H * .022, 7, 11), class:"dot start" }, svg); label(svg, S.a, fmt(S.a), "start"); }
+    if(landed){
+      el("circle", { cx:X(S.e), cy:G.lineY, r:clamp(G.H * .022, 7, 11), class:"dot end" }, svg);
+      if(reached("ans")) label(svg, S.e, fmt(S.e), "end", true); else label(svg, S.e, "?", "q");
+    }
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `Number line from ${fmt(G.lo)} to ${fmt(G.hi)}. ${fmt(S.a)} ${S.op} ${fmt(S.b)}.`);
+  }
+  function drawLine(svg){
+    const y = G.lineY, g = el("g", {}, svg);
+    el("line", { x1:G.x0 - 18, y1:y, x2:G.x1 + 18, y2:y, class:"axis" }, g);
+    el("polygon", { points:`${G.x0 - 26},${y} ${G.x0 - 12},${y - 8} ${G.x0 - 12},${y + 8}`, fill:"var(--line)" }, g);
+    el("polygon", { points:`${G.x1 + 26},${y} ${G.x1 + 12},${y - 8} ${G.x1 + 12},${y + 8}`, fill:"var(--line)" }, g);
+    const tg = el("g", { id:"ticks" }, svg);
+    const span = G.hi - G.lo;
+    const unit = L().units && G.ppu >= 7;
+    const major = span <= 40 ? 5 : span <= 100 ? 10 : 20;
+    for(let v = Math.ceil(G.lo); v <= G.hi; v++){
+      const isMajor = v % major === 0;
+      if(!unit && !isMajor) continue;
+      const h = v === 0 ? 17 : (isMajor ? 12 : 8);
+      el("line", { x1:X(v), y1:y - h, x2:X(v), y2:y + h, class:"tick" + (v === 0 ? " zero" : isMajor ? " five" : ""), "data-v":v }, tg);
+      if(S.set.five && isMajor && v !== 0 && Math.abs(v - S.a) > .01 && !(reached("ans") && Math.abs(v - S.e) < .01)) txt(g, X(v), y + 22, fmt(v), "lab small", G.fsz * .75);
+    }
+    txt(g, X(0), y + 22, "0", "lab zero", G.fsz);
+  }
+  function paintTicks(lit){
+    lit.forEach(([from, to, cls]) => {
+      const lo = Math.min(from, to), hi = Math.max(from, to);
+      document.querySelectorAll("#ticks .tick").forEach(t => { const v = +t.dataset.v; if(v >= lo - 1e-9 && v <= hi + 1e-9 && v !== 0) t.classList.add(cls); });
+    });
+  }
+  function label(svg, v, s, cls, pill){
+    const x = X(v), y = G.lineY + 22, fs = G.fsz * (cls === "start" || cls === "end" || cls === "q" ? 1.1 : 1);
+    if(Math.abs(v) < 1e-9) return;
+    if(pill){ const w = s.length * fs * .6 + 22; const g = el("g", { class:"pill" }, svg); el("rect", { x:x - w / 2, y:y - 6, width:w, height:fs * 1.35, rx:fs * .68 }, g); }
+    txt(svg, x, y, s, "lab " + cls, fs);
+  }
+  // an arc from value u to value v, drawn to fraction f; label at its top
+  function jump(svg, u, v, f, cls, lab, op, hScale){
+    const x1 = X(u), x2 = X(v), y = G.lineY - 6;
+    const h = clamp(Math.abs(x2 - x1) * .45, 34, G.jumpH) * hScale;
+    const cx = (x1 + x2) / 2, cy = y - h * 1.33;
+    const pt = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const g = el("g", { class:"jump " + cls, opacity:op }, svg);
+    const n = 40, pts = [];
+    for(let i = 0; i <= n * f; i++) pts.push(pt(i / n));
+    pts.push(pt(f));
+    el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") }, g);
+    const [ex, ey] = pt(f), [px, py] = pt(Math.max(0, f - .03));
+    const ang = Math.atan2(ey - py, ex - px), s = 11;
+    el("polygon", { points:`${ex},${ey} ${ex - s * Math.cos(ang - .45)},${ey - s * Math.sin(ang - .45)} ${ex - s * Math.cos(ang + .45)},${ey - s * Math.sin(ang + .45)}` }, g);
+    if(f > .55){ const t = txt(g, cx, y - h - 10, lab, "", G.fsz * 1.05); t.setAttribute("opacity", Math.min(1, (f - .55) / .3)); }
+  }
+  function dirHint(svg, f){
+    const x = X(S.a), y = G.lineY - 34, d = goesRight() ? 1 : -1, len = clamp(G.W * .1, 50, 110) * easeIO(f);
+    const g = el("g", { class:"dirHint", opacity:Math.min(1, f * 1.5) }, svg);
+    el("path", { d:`M${x} ${y} L${x + d * len} ${y}` }, g);
+    el("polygon", { points:`${x + d * (len + 12)},${y} ${x + d * len},${y - 7} ${x + d * len},${y + 7}` }, g);
+    txt(g, x + d * len / 2, y - 16, goesRight() ? "right" : "left", "", G.fsz * .82);
+  }
+  function paintStmt(){
+    const a = fmt(S.a), b = fmt(S.b), e = fmt(S.e), op = S.op, P = ph();
+    let h;
+    if(split() && P === "zero") h = `${a} ${op} ${b} = ${a} ${op} ${cO(fmt(toZero()))} ${op} ${cP(fmt(rest()))}`;
+    else if(split() && P === "rest") h = `${a} ${op} ${b} = 0 ${op} ${cP(fmt(rest()))}`;
+    else if(P === "ans") h = `${a} ${op} ${b} = ${cG(e)}`;
+    else if(P === "dir") h = `${cB(a)} <span class="cB">${op} ${b}</span> = <span class="q">?</span>`;
+    else h = `${reached("start") ? cB(a) : a} ${op} ${b} = <span class="q">?</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){ shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` }); }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  function durFor(ph){
+    if(ph === "zero") return clamp(400 + toZero() * 90, 700, 1700);
+    if(ph === "rest") return clamp(400 + rest() * 90, 700, 1700);
+    if(ph === "jump") return clamp(400 + S.b * 80, 800, 1900);
+    if(ph === "ans") return 750;
+    if(ph === "dir") return 600;
+    return 0;
+  }
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){
+      S.step = k; const d = durFor(ph());
+      if(d){ S.p = 0; tween(d, t => { S.p = easeIO(t); }, () => { S.p = 1; }); } else { S.p = 1; render(); }
+      return;
+    }
+    if(k === from - 1){
+      const d = durFor(ph());
+      if(d){ tween(Math.min(600, d * .5), t => { S.p = 1 - easeIO(t); }, () => { S.step = k; S.p = 1; }); }
+      else { S.step = k; S.p = 1; render(); }
+      return;
+    }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  const newQ = () => { const q = makeQuestion(); setQuestion(q.a, q.op, q.b); };
+
+  /* ------------------------------------------------------------ panel + settings */
+  function parseOwn(s){
+    s = s.replace(/[−–—]/g, "-").replace(/\s+/g, "");
+    const m = s.match(/^(-?\d+(?:\.\d+)?)([+-])(\(?[-+]?\d+(?:\.\d+)?\)?)$/);
+    if(!m) return { err:"Type it like 5 − 13 or −4 + 9." };
+    const a = Number(m[1]), op = m[2] === "+" ? "+" : "−";
+    let bs = m[3];
+    if(/^\(?[-+]/.test(bs) || bs.startsWith("(")) return { err:"Combined signs like 5 − (−3) are in the Vectors tool." };
+    const b = Number(bs);
+    if(!(b > 0)) return { err:"The number being added or taken away needs to be more than 0." };
+    if(Math.abs(a) > 1000 || b > 1000) return { err:"Keep the numbers between −1000 and 1000." };
+    return { a:r(a), op, b:r(b) };
+  }
+  function useOwn(){
+    const inp = $("ownIn"), q = parseOwn(inp.value);
+    if(q.err){ $("ownNote").textContent = q.err; inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); return; }
+    inp.classList.remove("bad"); $("ownNote").innerHTML = "Type your own, like 5 &minus; 13 or &minus;4 + 9, and press Enter.";
+    if(q.a === S.a && q.op === S.op && q.b === S.b) return;
+    setQuestion(q.a, q.op, q.b);
+  }
+  $("ownIn").addEventListener("change", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $("ownIn").blur(); } });
+  $("genBtn").addEventListener("click", newQ);
+  function setMode(m){ S.set.mode = m; save(); ["mix", "add", "sub"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === m))); newQ(); }
+  ["mix", "add", "sub"].forEach(k => $("mode_" + k).addEventListener("click", () => setMode(k)));
+  ["mix", "add", "sub"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.set.mode)));
+  $("levelSel").value = S.set.level; $("crossSel").value = S.set.cross;
+  $("dirToggle").checked = S.set.dir; $("zeroToggle").checked = S.set.zero; $("fiveToggle").checked = S.set.five;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; save(); newQ(); });
+  $("crossSel").addEventListener("change", e => { S.set.cross = e.target.value; save(); newQ(); });
+  $("dirToggle").addEventListener("change", e => { S.set.dir = e.target.checked; save(); ST = steps(); S.step = 0; S.p = 1; render(); });
+  $("zeroToggle").addEventListener("change", e => { S.set.zero = e.target.checked; save(); ST = steps(); S.step = 0; S.p = 1; render(); });
+  $("fiveToggle").addEventListener("change", e => { S.set.five = e.target.checked; save(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("mix"), "2":() => setMode("add"), "3":() => setMode("sub") }
+  });
+
+  window.__IA__ = { S, get ST(){ return ST; }, setQuestion, makeQuestion, parseOwn, go, next, back, again, showAll, render, shell:() => shell };
+  setQuestion(5, "−", 13);
+})();
+</script>
+</body>
+</html>

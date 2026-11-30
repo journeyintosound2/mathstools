@@ -1,196 +1,347 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Probability Spinner Simulator — Clear & Blank Start</title>
-<style>
-  :root{
-    --bg:#ffffff; --fg:#111; --muted:#555; --border:#000;
-    --card:#ffffff; --shadow:0 6px 18px rgba(0,0,0,.10);
-    --accent:#0b72b9; --warn:#b00020; --ok:#0a7a3c; --amber:#a66b00;
-    --wheel-rim:#111; --progress-bg:#e6e6e6; --progress-fg:#0b72b9;
-  }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Probability Spinner Simulator | Mills Maths Tools</title>
+  <meta name="description" content="A spinner with unequal chances. Predict how often each outcome should come up, spin to compare observed with expected, then put money on it: the average prize per spin against the cost, and what happens over 500 spins." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-  body{
-    background:var(--bg);
-    color:var(--fg);
-    font-family:Arial, Helvetica, sans-serif;
-    margin:24px 0;
-    padding-bottom:72px; /* room for footer */
-  }
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-  .app{ width:min(100%, 1100px); margin:0 auto; padding:0 14px; }
-  .hidden{ display:none; }
-  .row{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin:12px 0; }
-  .center{ justify-content:center; }
-  .space-between{ justify-content:space-between; }
-  h1{ font-size:34px; margin:0; text-align:center; }
-  h2{ font-size:26px; margin:0; }
-  h3{ font-size:22px; margin:0 0 8px; }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-  input, button, label{ font-size:18px; }
-  input[type="number"], input[type="text"], input[type="password"]{
-    padding:10px 12px; border:2px solid var(--border); border-radius:12px;
-    height:44px; line-height:44px; box-sizing:border-box; background:#fff; color:#111;
-  }
-  button{
-    padding:10px 16px; border:3px solid var(--border); border-radius:12px;
-    background:var(--card); color:var(--fg); box-shadow:var(--shadow);
-    cursor:pointer;
-  }
-  button:disabled{ opacity:.55; cursor:not-allowed; }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-  .card{ background:var(--card); border:2px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:18px; margin:18px 0; }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-  /* Hero header card */
-  .hero{ text-align:center; padding:26px; position:relative; } /* <-- relative for top-left link */
-  .subtitle{ color:var(--muted); margin-top:8px; }
-  .steps{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
-  .step{ display:flex; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--border); border-radius:999px; background:#fff; font-weight:700; }
-  .step.ok{ background:#eaf8ef; border-color:#0a7a3c; }
-  .step .dot{ width:12px; height:12px; border-radius:999px; background:#bbb; border:2px solid var(--border); }
-  .step.ok .dot{ background:#1db954; }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-  /* NEW: Back-to-site link (hero only) */
-  .mmt-back{
-    position:absolute;
-    left:14px;
-    top:14px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    text-decoration:none;
-    color:var(--fg);
-    padding:6px 10px;
-    border:2px solid var(--border);
-    border-radius:999px;
-    background:#fff;
-    box-shadow:var(--shadow);
-  }
-  .mmt-back:hover{ transform:translateY(-1px); }
-  .mmt-back img{
-    width:28px;
-    height:28px;
-    object-fit:contain;
-    display:block;
-  }
-  .mmt-back span{
-    font-size:14px;
-    font-weight:800;
-    white-space:nowrap;
-  }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-  /* Primary CTA button (big & roundish) */
-  #startButton{
-    padding:16px 26px; font-size:22px; font-weight:800; border-width:4px; border-radius:16px;
-    background: radial-gradient(circle at 30% 30%, #fff, #e6eef8);
-    box-shadow: 0 8px 0 #000, 0 12px 18px rgba(0,0,0,.25);
-    margin-top:14px;
-  }
-  #startButton:active{ transform:translateY(2px); box-shadow:0 6px 0 #000, 0 8px 12px rgba(0,0,0,.25); }
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-  /* Section headers */
-  .section-title{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-  .section-title .icon{ font-size:24px; }
-  .spaced{ margin-top:6px; margin-bottom:6px; }
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-  /* Preset chips */
-  .chips{ display:flex; gap:10px; flex-wrap:wrap; }
-  .chip{ padding:8px 12px; border:2px solid var(--border); border-radius:999px; background:#fff; cursor:pointer; font-weight:700; }
-  .chip:hover{ transform:translateY(-1px); }
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-  /* Wider, fixed-layout table to avoid overlap */
-  .table-wrap{ width:min(100%, 820px); margin:0 auto; }
-  table{ width:100%; border-collapse:separate; border-spacing:0; border-radius:18px; overflow:hidden; background:#fff; table-layout:fixed; }
-  th, td{ border:4px solid #000; padding:12px 14px; text-align:center; }
-  th{ background:#f4f6f9; font-size:22px; font-weight:700; }
-  td input{ width:100%; max-width:100%; margin:2px 0; box-sizing:border-box; }
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-  .note{ color:var(--muted); font-size:14px; text-align:center; }
-  .warn{ color:var(--warn); font-size:16px; margin-top:8px; text-align:center; }
-  .valid-chip{ display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:2px solid var(--border); border-radius:999px; font-weight:700; }
-  .valid-ok{ background:#eaf8ef; color:var(--ok); border-color:#0a7a3c; }
-  .valid-bad{ background:#fde9eb; color:#b00020; border-color:#b00020; }
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-  /* Add/Clear row actions + row count */
-  .table-actions{ display:flex; gap:12px; align-items:center; justify-content:center; margin-top:10px; flex-wrap:wrap; }
-  #addRowBtn, #clearRowsBtn{ border-radius:999px; padding:10px 16px; font-weight:800; }
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-  #rowCount{ font-weight:700; color:#333; }
-
-  /* Preview card */
-  .preview-wrap{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
-  canvas{ border:3px solid var(--border); border-radius:12px; background:#fff; }
-  #menuWheelCanvas{ border-radius:50%; background:#fff; }
-
-  /* Spinner screen */
-  #spinButton{
-    width:110px; height:110px; border-radius:999px; font-size:24px; font-weight:700;
-    background: radial-gradient(circle at 30% 30%, #fff, #e6eef8); border-width:4px;
-    box-shadow: 0 8px 0 #000, 0 12px 18px rgba(0,0,0,.25);
-  }
-  #spinButton:active{ transform:translateY(2px); box-shadow:0 6px 0 #000, 0 8px 12px rgba(0,0,0,.25); }
-  .progress{ width:min(100%, 900px); height:12px; background:var(--progress-bg); border-radius:999px; overflow:hidden; border:2px solid var(--border); }
-  .progress-bar{ height:100%; width:0%; background:var(--progress-fg); transition:width .15s linear; }
-  .result-win{ color:var(--ok); } .result-small{ color:var(--amber); } .result-loss{ color:var(--warn); }
-  .gauge{ width:300px; height:16px; background:var(--progress-bg); border:2px solid var(--border); border-radius:999px; overflow:hidden; margin:0 auto; }
-  .gauge-fill{ height:100%; width:100%; background:linear-gradient(90deg, #34d399, #4dabf7); transition:width .25s ease; }
-
-  /* Password row */
-  .pwbox{ display:flex; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap; justify-content:center; }
-  .pwbox input{ width:240px; }
-
-  /* --- Centered FX layer for wheel --- */
-  .wheel-panel{ position:relative; } /* positioning context */
-  .fx-layer{
-    position:absolute; left:50%; top:50%;
-    transform:translate(-50%,-50%); /* center on wheel */
-    width:0; height:0; pointer-events:none; z-index:5;
-  }
-
-  /* Celebration FX */
-  .coin{ position:absolute; font-size:28px; filter:drop-shadow(0 2px 1px rgba(0,0,0,.35)); animation:coinUp 1400ms ease-out forwards; }
-  @keyframes coinUp{
-    0%{ transform:translate(0,0) scale(.7) rotate(0deg); opacity:0; }
-    18%{ opacity:1; }
-    100%{ transform:translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot)); opacity:0; }
-  }
-  .confetti{ position:absolute; width:10px; height:16px; border-radius:2px; box-shadow:0 1px 1px rgba(0,0,0,.25); animation:confettiBurst 1500ms cubic-bezier(.2,.8,.2,1) forwards; }
-  @keyframes confettiBurst{
-    0%{ transform:translate(0,0) scale(.6) rotate(0deg); opacity:0; }
-    15%{ opacity:1; }
-    100%{ transform:translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity:0; }
-  }
-  .popup{ position:absolute; font-size:32px; font-weight:900; color:gold; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 6px 12px rgba(0,0,0,.25); animation:popFloat 1400ms ease-out forwards;}
-  @keyframes popFloat{
-    0%{ transform:translateY(0) scale(.9); opacity:0; }
-    15%{ opacity:1; }
-    100%{ transform:translateY(-90px) scale(1.05); opacity:0; }
-  }
-
-  /* NEW: Footer (all pages) */
-  .mmt-footer{
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    padding:10px 12px;
-    background:#fff;
-    border-top:2px solid var(--border);
-    box-shadow:0 -6px 18px rgba(0,0,0,.10);
-    text-align:center;
-    font-size:14px;
-    color:var(--muted);
-    z-index:999;
-  }
-  .mmt-footer a{
-    color:var(--fg);
-    font-weight:800;
-    text-decoration:none;
-  }
-  .mmt-footer a:hover{ text-decoration:underline; }
-</style>
+    /* ---------- Spinner ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; }
+    .sector{ stroke:#0f172a; stroke-width:2; }
+    .rim{ fill:none; stroke:#0f172a; stroke-width:4; }
+    .hub{ fill:#fff; stroke:#0f172a; stroke-width:3; }
+    .pointer{ fill:#f8fafc; stroke:#0f172a; stroke-width:3; stroke-linejoin:round; }
+    .secLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:rgba(255,255,255,.85); stroke-width:5px; stroke-linejoin:round; }
+    .secLab.pct{ font-family:var(--uiFont); font-weight:900; fill:#334155; }
+    .landGlow{ fill:none; stroke:#fde047; stroke-width:9; stroke-linecap:round; }
+    .axis{ stroke:#334155; stroke-width:2; } .grid{ stroke:#e2e8f0; stroke-width:1.2; }
+    .zero{ stroke:#94a3b8; stroke-width:2; stroke-dasharray:6 5; }
+    .tickL{ font-family:var(--uiFont); font-weight:750; fill:#64748b; } .axT{ font-family:var(--uiFont); font-weight:850; fill:#475569; }
+    .balLine{ fill:none; stroke:#2563eb; stroke-width:3; stroke-linejoin:round; }
+    .expLine{ fill:none; stroke:#7c3aed; stroke-width:3; stroke-dasharray:9 7; }
+    .expLab{ font-family:var(--uiFont); font-weight:900; fill:#6d28d9; paint-order:stroke; stroke:#fff; stroke-width:5px; }
+    .balDot{ fill:#2563eb; }
+    .barObs{ stroke:#0f172a; stroke-width:1.5; }
+    .barExp{ fill:none; stroke:#7c3aed; stroke-width:3; stroke-dasharray:7 5; }
+    .barLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; }
+    .barNum{ font-family:var(--uiFont); font-weight:900; fill:#0f172a; text-anchor:middle; }
+    .barNum.exp{ fill:#6d28d9; }
+    .dotC{ stroke:rgba(15,23,42,.35); stroke-width:1; }
+    .gridLab{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; dominant-baseline:central; }
+    .gridLab .p{ fill:#64748b; }
+    .bigNote{ font-family:var(--uiFont); font-weight:900; text-anchor:middle; }
+    .stmt{ font-size:clamp(1.6rem,3vw,2.5rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); }
+    .stmt .sw{ font-family:var(--uiFont); font-weight:800; font-size:.55em; color:#64748b; margin:0 .25em; }
+    .stmt .cG, .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .stmt .cR, .sLine .m .cR, .hint .cR{ color:#b91c1c; } .stmt .cP, .sLine .m .cP{ color:#6d28d9; }
+    .stmt .q{ color:var(--line-soft); }
+    .gameTable{ width:100%; border-collapse:separate; border-spacing:0 5px; }
+    .gameTable th{ font-size:.7rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--line-soft); text-align:left; padding:0 4px; }
+    .gameTable td{ padding:0 3px; }
+    .gameTable .sw8{ width:14px; height:14px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.25); vertical-align:middle; }
+    .gameTable input{ width:100%; box-sizing:border-box; height:36px; border:1.5px solid var(--border); border-radius:10px; padding:0 8px; font-family:var(--mathFont); font-size:1.05rem; }
+    .gameTable input:focus{ outline:none; border-color:var(--blue); background:#eef2ff; }
+    .gameTable .del{ appearance:none; border:none; background:none; color:#94a3b8; font-size:1.1rem; cursor:pointer; padding:0 4px; }
+    .gameTable .del:hover{ color:#dc2626; }
+    .sumChip{ display:inline-block; font-size:.75rem; font-weight:900; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c; }
+    .sumChip.ok{ background:#dcfce7; color:#15803d; }
+    .costRow{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+    .costRow label{ font-size:.8rem; font-weight:850; color:var(--line); display:flex; align-items:center; gap:6px; }
+    .costRow input{ width:76px; height:36px; border:1.5px solid var(--border); border-radius:10px; padding:0 8px; font-family:var(--mathFont); font-size:1.05rem; }
+    .editBox{ margin-top:8px; border-top:1px solid var(--border); padding-top:6px; }
+    .editBox summary{ cursor:pointer; font-size:.8rem; font-weight:900; color:var(--line); display:flex; align-items:center; gap:8px; list-style:none; }
+    .editBox summary::before{ content:"\25B8"; font-size:.8em; transition:transform .2s; } .editBox[open] summary::before{ transform:rotate(90deg); }
+    .editBox summary::-webkit-details-marker{ display:none; }
+    .resTable{ width:100%; border-collapse:separate; border-spacing:0; font-size:.95rem; }
+    .resTable th{ font-size:.68rem; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#475569; background:#f1f5f9; padding:5px 6px; text-align:center; }
+    .resTable td{ padding:4px 6px; text-align:center; border-bottom:1px solid var(--border); font-family:var(--mathFont); }
+    .resTable td.e{ color:#6d28d9; font-weight:700; } .resTable td.o{ color:#1d4ed8; font-weight:700; }
+  </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
@@ -203,710 +354,694 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-<div class="app">
-  <!-- HERO -->
-  <div class="card hero" role="banner" aria-label="Welcome" id="heroCard">
-    <!-- NEW: Back link (hero only) -->
-    <a class="mmt-back" href="https://www.millsmathstools.au" aria-label="Back to Mills Maths Tools">
-      <img src="../../../../assets/mmt.png" alt="Mills Maths Tools logo">
-      <span>Back to Mills Maths Tools</span>
-    </a>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Probability Spinner Simulator</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Write chances as</span>
+              <select id="fmtSel" aria-label="Write chances as">
+                <option value="frac">Fractions</option>
+                <option value="pct" selected>Percentages</option>
+                <option value="dec">Decimals</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="spin10Toggle" checked><span class="track"></span><span>Play a few spins before the maths (money)</span></label>
+            <label class="sw"><input type="checkbox" id="soundToggle"><span class="track"></span><span>Sound on each spin</span></label>
+            <p class="settingsNote">The spins for each question are rolled once, so Back and Next replay the same results. &#9860; Roll new spins in the panel re-rolls them.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-4/statistics-probability/bin-toss/">Bin Toss<small>Experimental probability and pricing a game</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/coin-flip/">Coin Flip<small>Multistage probability</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/battle-royale/">Battle Royale<small>Multistage probability</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New spinner (Enter)">New spinner</button>
+      </div>
+    </header>
 
-    <h1>Probability Spinner Simulator</h1>
-    <div class="subtitle">Set your game, add prizes, preview the distribution — then spin!</div>
-    <div class="steps" aria-live="polite">
-      <div id="step1" class="step"><span class="dot"></span> 1) Cost & Balance</div>
-      <div id="step2" class="step"><span class="dot"></span> 2) Prizes & %</div>
-      <div id="step3" class="step"><span class="dot"></span> 3) Ready to Spin</div>
-    </div>
-    <div class="row center"><button id="startButton" aria-label="Go to spinner">Go to Spinner</button></div>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What to look at">
+            <button class="modeBtn" id="mode_chance" role="tab" type="button" title="Chance (1)"><span class="sym" aria-hidden="true">&frac14;</span><span class="txt">Chance<small>observed vs expected</small></span></button>
+            <button class="modeBtn" id="mode_money" role="tab" type="button" title="Money (2)"><span class="sym" aria-hidden="true">$</span><span class="txt">Money<small>is it worth playing?</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple" id="outTag">MA4-PRO-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="A spinner"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The game">
+          <div class="pHead"><span class="pTitle" id="gameTitle">The spinner</span></div>
+          <div class="pRow" id="presetRow"></div>
+          <div class="pRow" style="margin-top:6px"><button class="chipBtn" id="rerollBtn" type="button" title="Roll new spins (R)">&#9860; Roll new spins</button></div>
+          <p class="pNote" id="sumLine"></p>
+          <details class="editBox" id="editBox"><summary>Edit the spinner <span class="sumChip ok" id="sumChip">100%</span></summary>
+          <div class="costRow" id="costRow">
+            <label>Cost a spin $ <input id="costIn" inputmode="decimal" autocomplete="off"></label>
+            <label>Start with $ <input id="startIn" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <table class="gameTable" id="gameTable"><thead><tr><th></th><th id="labHead">Outcome</th><th>Chance %</th><th></th></tr></thead><tbody></tbody></table>
+          <div class="pRow" style="margin-top:6px">
+            <button class="chipBtn" id="addRow" type="button">+ Row</button>
+            <button class="chipBtn" id="applyBtn" type="button">Use this spinner</button>
+          </div>
+          <p class="pNote" id="gameNote"></p>
+          </details>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Chance</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>R</kbd> new spins &middot; <kbd>1</kbd>/<kbd>2</kbd> mode &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
-
-  <!-- MENU -->
-  <div id="menuScreen" class="card" aria-label="Setup menu">
-    <!-- SETTINGS -->
-    <div class="card" aria-label="Game settings">
-      <div class="section-title"><span class="icon" aria-hidden="true">🎛️</span><h2>Game settings</h2></div>
-      <div class="row center spaced">
-        <label for="costInput">Cost per spin:</label>
-        <input type="number" id="costInput" min="0.01" step="0.01" value="" placeholder="e.g., 25" aria-describedby="costHelp">
-        <label for="balanceInput">Starting balance:</label>
-        <input type="number" id="balanceInput" min="0.01" step="0.01" value="" placeholder="e.g., 10000" aria-describedby="balanceHelp">
-      </div>
-      <div class="row center note" id="costHelp">Must be positive numbers.</div>
-    </div>
-
-    <!-- PRIZES -->
-    <div class="card" aria-label="Prizes and percentages">
-      <div class="section-title space-between">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span class="icon" aria-hidden="true">🎁</span><h2>Prizes</h2>
-        </div>
-        <div id="sumChip" class="valid-chip valid-bad" aria-live="polite"> % does not total 100 </div>
-      </div>
-
-      <div class="row center">
-        <div class="chips" role="group" aria-label="Quick presets">
-          <button class="chip" id="presetBalanced">Balanced</button>
-          <button class="chip" id="presetFrequent">Frequent small wins</button>
-          <button class="chip" id="presetVolatile">High volatility</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table id="prizeTable" aria-label="Prize and percentage table">
-          <colgroup><col style="width:40%;"><col style="width:40%;"><col style="width:20%;"></colgroup>
-          <thead>
-            <tr><th>Prize</th><th>Percentage chance</th><th>Row</th></tr>
-          </thead>
-          <tbody></tbody>
-          <tfoot><tr><td colspan="3" class="note">Percentages should total 100%.</td></tr></tfoot>
-        </table>
-      </div>
-
-      <div class="table-actions">
-        <button id="addRowBtn" aria-label="Add prize row">+ Add prize</button>
-        <button id="clearRowsBtn" aria-label="Clear all prize rows">Clear prizes</button>
-        <div id="rowCount" aria-live="polite">0 rows</div>
-      </div>
-
-      <div id="sumWarnAboveButtons" class="warn hidden">% does not total 100</div>
-    </div>
-
-    <!-- PREVIEW -->
-    <div class="card" aria-label="Visual preview">
-      <div class="section-title"><span class="icon" aria-hidden="true">👀</span><h2>Preview</h2></div>
-      <div class="preview-wrap">
-        <div style="text-align:center;">
-          <div class="note" style="margin-bottom:6px;">Mini prize wheel</div>
-          <canvas id="menuWheelCanvas" width="320" height="320" aria-label="Mini wheel preview"></canvas>
-        </div>
-        <div style="text-align:center;">
-          <div class="note" style="margin-bottom:6px;">Payout distribution</div>
-          <canvas id="menuDonutCanvas" width="160" height="160" aria-label="Donut preview"></canvas>
-        </div>
-      </div>
-      <div class="note">Previews update live. Key stats remain locked until you enter the password below.</div>
-    </div>
-
-    <!-- ACTIONS + KEY INFO -->
-    <div class="row center" style="gap:12px;">
-      <button id="revealKeyBtn">Reveal key information</button>
-      <button id="submitButton">Submit</button>
-      <button id="resetButton">Reset</button>
-    </div>
-
-    <!-- Password + key info -->
-    <div id="pwGate" class="hidden">
-      <div class="pwbox">
-        <label for="pwInput"><strong>Password:</strong></label>
-        <input type="password" id="pwInput" placeholder="Enter password" aria-label="Password to view key information">
-        <button id="pwCheckBtn">Unlock</button>
-        <span id="pwMsg" class="note"></span>
-      </div>
-    </div>
-
-    <div id="keyInfo" class="hidden" aria-live="polite" style="margin-top:10px;">
-      <div id="keyWarn" class="warn hidden">% does not total 100</div>
-      <div id="keyStatsBlock">
-        <div class="row center" style="margin-top:14px;">
-          <span><strong>Average prize:</strong> <input type="text" id="avgPrize" readonly style="width:160px;" aria-label="Average prize"></span>
-          <span><strong>Average RTP:</strong> <input type="text" id="avgRTP" readonly style="width:160px;" aria-label="Average RTP"></span>
-        </div>
-        <div class="note" id="theoryStats"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SPINNER -->
-  <div id="spinnerScreen" class="card hidden" aria-label="Spinner screen">
-    <div class="row center" style="gap:12px;">
-      <button id="backButton">Back to Menu</button>
-      <button id="spinButton" title="Spin!">Spin</button>
-      <button id="autoRunButton">Run 500 Trials</button>
-      <button id="stopButton" disabled>Stop</button>
-    </div>
-
-    <div class="row center">
-      <div class="wheel-panel">
-        <div class="fx-layer" id="effects"></div>
-        <canvas id="wheelCanvas" width="420" height="420" aria-label="Prize wheel"></canvas>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:12px; margin-left:18px;">
-        <div style="text-align:center;"><strong>Payout distribution</strong></div>
-        <canvas id="donutCanvas" width="180" height="180" aria-label="Payout distribution donut"></canvas>
-        <div style="text-align:center;">
-          <strong>Balance gauge</strong>
-          <div class="gauge"><div id="gaugeFill" class="gauge-fill"></div></div>
-          <div class="note" id="gaugeLabel">100%</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row center" style="margin-top:6px;">
-      <div id="resultText" class="ok" aria-live="polite"></div>
-    </div>
-
-    <div class="row center">
-      <label>Balance:</label>
-      <input type="text" id="balanceBox" readonly style="width:160px;" aria-label="Current balance">
-      <span id="costInfo" class="note"></span>
-    </div>
-
-    <div class="row center">
-      <div class="progress" id="runProgress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
-    </div>
-
-    <div class="row center">
-      <canvas id="balanceGraph" width="900" height="420" aria-label="Balance over time"></canvas>
-    </div>
-    <div class="note">Graph shows balance after each spin. Zero line is shown if within range. Colored ticks every 10 spins: green (win ≥ cost), red (loss).</div>
-  </div>
-</div>
-
-<!-- NEW: Footer (all pages) -->
-<footer class="mmt-footer" aria-label="Mills Maths Tools footer">
-  This tool and more can be found at
-  <a href="https://www.millsmathstools.au" target="_blank" rel="noopener">www.millsmathstools.au</a>
-</footer>
-
-<audio id="spinSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
 
 <script>
-/* ================== STATE ================== */
-let values=[], probs=[], cdf=[];
-let balance=0, cost=25, startingBalance=0, spinCount=0;
-let balanceHistory=[], resultFlags=[];
-let autoRunInterval=null, insufficientFundsShown=false;
-let wheelSegments=[], rotation=0, spinning=false;
-let highlightIdx=null, highlightUntil=0;
-let fxEnabled = true; // disable celebration FX during autorun
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-// Menu preview rotation
-let menuRot=0, menuAnimId=null;
-
-/* ================== ELEMENTS ================== */
-const heroCard=document.getElementById('heroCard');
-const menuScreen=document.getElementById('menuScreen');
-const spinnerScreen=document.getElementById('spinnerScreen');
-
-const tableBody=document.querySelector('#prizeTable tbody');
-const addRowBtn=document.getElementById('addRowBtn');
-const clearRowsBtn=document.getElementById('clearRowsBtn');
-const rowCount=document.getElementById('rowCount');
-
-const submitButton=document.getElementById('submitButton');
-const startButton=document.getElementById('startButton');
-const resetButton=document.getElementById('resetButton');
-const backButton=document.getElementById('backButton');
-const spinButton=document.getElementById('spinButton');
-const autoRunButton=document.getElementById('autoRunButton');
-const stopButton=document.getElementById('stopButton');
-
-const revealKeyBtn=document.getElementById('revealKeyBtn');
-const pwGate=document.getElementById('pwGate');
-const pwInput=document.getElementById('pwInput');
-const pwCheckBtn=document.getElementById('pwCheckBtn');
-const pwMsg=document.getElementById('pwMsg');
-const keyInfo=document.getElementById('keyInfo');
-const keyWarn=document.getElementById('keyWarn');
-const sumWarnAboveButtons=document.getElementById('sumWarnAboveButtons');
-const keyStatsBlock=document.getElementById('keyStatsBlock');
-const avgPrizeBox=document.getElementById('avgPrize');
-const avgRTPBox=document.getElementById('avgRTP');
-const theoryStats=document.getElementById('theoryStats');
-
-const resultText=document.getElementById('resultText');
-const balanceBox=document.getElementById('balanceBox');
-const costInfo=document.getElementById('costInfo');
-const costInput=document.getElementById('costInput');
-const balanceInput=document.getElementById('balanceInput');
-
-const runProgress=document.getElementById('runProgress');
-const progressBar=document.getElementById('progressBar');
-const gaugeFill=document.getElementById('gaugeFill');
-const gaugeLabel=document.getElementById('gaugeLabel');
-
-const graphCanvas=document.getElementById('balanceGraph');
-const gctx=graphCanvas.getContext('2d');
-
-const spinSound=document.getElementById('spinSound');
-const wheelCanvas=document.getElementById('wheelCanvas');
-const wctx=wheelCanvas.getContext('2d');
-const effects=document.getElementById('effects');
-const W=wheelCanvas.width, H=wheelCanvas.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-24;
-
-const donutCanvas=document.getElementById('donutCanvas');
-const dctx=donutCanvas.getContext('2d');
-
-const menuWheelCanvas=document.getElementById('menuWheelCanvas');
-const mwctx=menuWheelCanvas.getContext('2d');
-const mW=menuWheelCanvas.width, mH=menuWheelCanvas.height, mCX=mW/2, mCY=mH/2, mR=Math.min(mW,mH)/2-20;
-
-const menuDonutCanvas=document.getElementById('menuDonutCanvas');
-const mdctx=menuDonutCanvas.getContext('2d');
-const TAU=Math.PI*2;
-
-/* Color-blind-safe Okabe–Ito palette */
-const palette=["#E69F00","#56B4E9","#009E73","#F0E442","#0072B2","#D55E00","#CC79A7","#999999"];
-
-/* ================== HELPERS ================== */
-const fmtMoney=n=>Number(n).toFixed(2);
-const fmtPct=n=>(Number(n)*100).toFixed(2)+"%";
-const modTau=a=>((a%TAU)+TAU)%TAU;
-const easeOutCubic=t=>1-Math.pow(1-t,3);
-const varGet=name=>getComputedStyle(document.body).getPropertyValue(name).trim();
-
-/* ================== MENU TABLE ================== */
-function addRow(v="",p=""){
-  const tr=document.createElement('tr');
-  tr.innerHTML=`
-    <td><input type="number" step="0.01" class="prize" value="${v}" aria-label="Prize"></td>
-    <td><input type="number" step="0.01" min="0" max="100" class="pct" value="${p}" aria-label="Percentage chance"></td>
-    <td><button class="delRowBtn" style="width:110px;">Delete</button></td>`;
-  tr.querySelector('.delRowBtn').addEventListener('click',()=>{ tr.remove(); onMenuInputsChanged(); });
-  tr.querySelector('.prize').addEventListener('input', onMenuInputsChanged);
-  tr.querySelector('.pct').addEventListener('input', onMenuInputsChanged);
-  tableBody.appendChild(tr);
-  updateRowCount();
-}
-function updateRowCount(){
-  const rows=tableBody.querySelectorAll('tr').length;
-  rowCount.textContent = `${rows} row${rows===1?'':'s'}`;
-}
-function getRows(){
-  const rows=[...tableBody.querySelectorAll('tr')];
-  return{ prizes:rows.map(r=>Number(r.querySelector('.prize').value)),
-          pcts:rows.map(r=>Number(r.querySelector('.pct').value)) };
-}
-function percentagesSumTo100(){
-  const {pcts}=getRows(); if(pcts.length===0) return false;
-  if(pcts.some(p=>Number.isNaN(p)||p<0)) return false;
-  const total=pcts.reduce((a,b)=>a+b,0);
-  return Math.abs(total-100)<=0.001;
-}
-function buildDistributionFromTable(){
-  const {prizes,pcts}=getRows();
-  values=prizes; probs=pcts.map(x=>x/100);
-  cdf=[]; let c=0; for(const p of probs){ c+=p; cdf.push(c); } if(cdf.length) cdf[cdf.length-1]=1;
-}
-function expectedPrizeWeighted(){ return values.reduce((s,v,i)=>s+v*probs[i],0); }
-
-/* ================== CHECKLIST & CHIPS ================== */
-const step1=document.getElementById('step1');
-const step2=document.getElementById('step2');
-const step3=document.getElementById('step3');
-const sumChip=document.getElementById('sumChip');
-
-function updateChecklistAndChips(){
-  const costOk = Number(costInput.value)>0;
-  const balOk  = Number(balanceInput.value)>0;
-  const step1Ok = costOk && balOk;
-  step1.classList.toggle('ok', step1Ok);
-
-  const hasRows = tableBody.querySelectorAll('tr').length>0;
-  const sumOk = percentagesSumTo100();
-  step2.classList.toggle('ok', hasRows && sumOk);
-
-  step3.classList.toggle('ok', step1Ok && hasRows && sumOk);
-
-  sumChip.textContent = sumOk ? 'Sum 100% ✓' : '% does not total 100';
-  sumChip.classList.toggle('valid-ok', sumOk);
-  sumChip.classList.toggle('valid-bad', !sumOk);
-}
-
-/* ================== KEY INFO ================== */
-function renderKeyStats(){
-  const costPer=Number(costInput.value); if(Number.isNaN(costPer)||costPer<=0) return;
-  const avg=expectedPrizeWeighted(), rtp=avg/costPer, ev=avg-costPer, houseEdge=1-rtp;
-  const mean=avg, variance=values.reduce((s,v,i)=>s+probs[i]*(v-mean)*(v-mean),0), stdev=Math.sqrt(variance);
-  const sorted=[...values].sort((a,b)=>a-b), median= sorted.length%2 ? sorted[(sorted.length-1)/2] : (sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
-  avgPrizeBox.value=fmtMoney(avg); avgRTPBox.value=fmtPct(rtp);
-  theoryStats.innerHTML=
-    `<div><strong>Expected change/spin:</strong> ${fmtMoney(ev)} &nbsp; <strong>House edge:</strong> ${fmtPct(houseEdge)}</div>`+
-    `<div>Min: ${fmtMoney(Math.min(...values))} &nbsp; Median: ${fmtMoney(median)} &nbsp; Max: ${fmtMoney(Math.max(...values))} &nbsp; Std dev: ${fmtMoney(stdev)}</div>`;
-}
-function clearKeyStats(){ avgPrizeBox.value=""; avgRTPBox.value=""; theoryStats.textContent=""; }
-function showKeyInfo(){
-  const ok=percentagesSumTo100(); sumWarnAboveButtons.classList.toggle('hidden',ok); keyWarn.classList.toggle('hidden',ok);
-  if(!ok){ clearKeyStats(); keyStatsBlock.classList.add('hidden'); return; }
-  keyStatsBlock.classList.remove('hidden'); buildDistributionFromTable(); renderKeyStats(); keyInfo.classList.remove('hidden');
-}
-
-/* ================== MENU PREVIEW ================== */
-function drawMenuWheel(){
-  mwctx.clearRect(0,0,mW,mH);
-  const {pcts}=getRows(); const localProbs=pcts.map(v=>v/100);
-  let a=0;
-  mwctx.save();
-  mwctx.translate(mCX,mCY); mwctx.rotate(menuRot); mwctx.translate(-mCX,-mCY);
-  for(let i=0;i<localProbs.length;i++){
-    const span=localProbs[i]*TAU, start=a, end=a+span; a=end;
-    mwctx.beginPath(); mwctx.moveTo(mCX,mCY);
-    mwctx.fillStyle=palette[i%palette.length];
-    mwctx.arc(mCX,mCY,mR, start, end);
-    mwctx.closePath(); mwctx.fill();
-    mwctx.strokeStyle=varGet("--wheel-rim"); mwctx.lineWidth=2; mwctx.stroke();
-  }
-  mwctx.restore();
-  // pointer
-  mwctx.beginPath();
-  mwctx.moveTo(mCX, mCY-mR-6);
-  mwctx.lineTo(mCX-12, mCY-mR-34);
-  mwctx.lineTo(mCX+12, mCY-mR-34);
-  mwctx.closePath();
-  mwctx.fillStyle="#fdfdfd"; mwctx.fill();
-  mwctx.strokeStyle="#111"; mwctx.lineWidth=2; mwctx.stroke();
-  // center cap
-  mwctx.beginPath(); mwctx.arc(mCX,mCY, 16, 0, TAU); mwctx.fillStyle="#fff"; mwctx.fill(); mwctx.strokeStyle="#111"; mwctx.stroke();
-}
-function drawMenuDonut(){
-  const {pcts}=getRows(); const localProbs=pcts.map(v=>v/100);
-  mdctx.clearRect(0,0,menuDonutCanvas.width,menuDonutCanvas.height);
-  const cx=menuDonutCanvas.width/2, cy=menuDonutCanvas.height/2, r=60, inner=32; let a=0;
-  for(let i=0;i<localProbs.length;i++){
-    const span=localProbs[i]*TAU; mdctx.beginPath(); mdctx.moveTo(cx,cy);
-    mdctx.fillStyle=palette[i%palette.length];
-    mdctx.arc(cx,cy,r,a,a+span); mdctx.lineTo(cx,cy); mdctx.fill(); a+=span;
-  }
-  // hole + strokes
-  mdctx.globalCompositeOperation="destination-out"; mdctx.beginPath(); mdctx.arc(cx,cy,inner,0,TAU); mdctx.fill();
-  mdctx.globalCompositeOperation="source-over"; mdctx.strokeStyle="#000"; mdctx.lineWidth=2; mdctx.beginPath(); mdctx.arc(cx,cy,r,0,TAU); mdctx.stroke();
-  mdctx.beginPath(); mdctx.arc(cx,cy,inner,0,TAU); mdctx.stroke();
-}
-function startMenuAnim(){
-  cancelMenuAnim();
-  const step=()=>{ menuRot += 0.01; drawMenuWheel(); menuAnimId=requestAnimationFrame(step); };
-  step();
-}
-function cancelMenuAnim(){ if(menuAnimId){ cancelAnimationFrame(menuAnimId); menuAnimId=null; } }
-
-/* tie previews to input changes */
-function onMenuInputsChanged(){
-  updateRowCount();
-  updateChecklistAndChips();
-  drawMenuWheel(); drawMenuDonut();
-  autoRefreshKeyInfo();
-}
-
-/* ================== SPINNER WHEEL & DONUT ================== */
-function buildWheelSegments(){
-  wheelSegments=[]; let a=0;
-  for(let i=0;i<probs.length;i++){
-    const span=probs[i]*TAU, start=a, end=a+span; a=end;
-    wheelSegments.push({ start,end,label:fmtMoney(values[i]), color:palette[i%palette.length] });
-  }
-  rotation=modTau(rotation);
-}
-function drawPointerShiny(){
-  const tipX=CX, tipY=CY-R-8, baseLx=CX-16, baseLy=CY-R-42, baseRx=CX+16, baseRy=CY-R-42;
-  const grd=wctx.createLinearGradient(baseLx,baseLy,baseRx,baseRy);
-  grd.addColorStop(0,"#fafafa"); grd.addColorStop(0.5,"#e0e0e0"); grd.addColorStop(1,"#fafafa");
-  wctx.save();
-  wctx.shadowColor="rgba(0,0,0,.35)"; wctx.shadowBlur=6; wctx.shadowOffsetY=2;
-  wctx.beginPath(); wctx.moveTo(tipX,tipY); wctx.lineTo(baseLx,baseLy); wctx.lineTo(baseRx,baseRy); wctx.closePath();
-  wctx.fillStyle=grd; wctx.fill(); wctx.strokeStyle=varGet("--wheel-rim"); wctx.lineWidth=2; wctx.stroke();
-  wctx.restore();
-}
-function drawWheel(){
-  wctx.clearRect(0,0,W,H);
-  wctx.save(); if(spinning) wctx.filter="blur(1.2px)";
-  wheelSegments.forEach((seg)=>{
-    wctx.beginPath(); wctx.moveTo(CX,CY);
-    wctx.fillStyle=seg.color;
-    wctx.arc(CX,CY,R, seg.start+rotation, seg.end+rotation);
-    wctx.closePath(); wctx.fill();
-    wctx.strokeStyle=varGet("--wheel-rim"); wctx.lineWidth=2; wctx.stroke();
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
   });
-  wctx.restore();
+  document.addEventListener("click", closeMenus);
 
-  wctx.fillStyle="#000"; wctx.font="16px Arial"; wctx.textAlign="center"; wctx.textBaseline="middle";
-  wheelSegments.forEach((seg)=>{
-    const span=seg.end-seg.start; if(span<0.06) return;
-    const mid=(seg.start+seg.end)/2 + rotation;
-    const rx=CX + Math.cos(mid)*(R*0.62), ry=CY + Math.sin(mid)*(R*0.62);
-    wctx.fillText(seg.label, rx, ry);
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
   });
 
-  wctx.beginPath(); wctx.arc(CX,CY, 20, 0, TAU); wctx.fillStyle="#fff"; wctx.fill();
-  wctx.strokeStyle=varGet("--wheel-rim"); wctx.lineWidth=2; wctx.stroke();
-
-  drawPointerShiny();
-
-  if(highlightIdx!==null && Date.now()<highlightUntil){
-    const seg=wheelSegments[highlightIdx];
-    wctx.save();
-    wctx.strokeStyle="rgba(255,215,0,.95)";
-    wctx.lineWidth=10; wctx.shadowColor="rgba(255,215,0,.9)"; wctx.shadowBlur=22;
-    wctx.beginPath(); wctx.arc(CX,CY,R-4, seg.start+rotation, seg.end+rotation); wctx.stroke();
-    wctx.restore();
-  }
-}
-
-function segmentMidAngle(idx){ const seg=wheelSegments[idx]; return (seg.start+seg.end)/2; }
-function animateSpinToIndex(idx,onDone){
-  if(!wheelSegments.length){ onDone&&onDone(); return; }
-  spinning=true; spinButton.disabled=true; autoRunButton.disabled=true; backButton.disabled=true;
-  const pointerAngle=-Math.PI/2; // up
-  const midBase=segmentMidAngle(idx);
-  const delta=modTau(pointerAngle - (midBase + rotation));
-  const finalRotation=rotation + 4*TAU + delta; // 4 full spins + align
-  const duration=3000, start=performance.now(), startRot=rotation;
-  const step=(ts)=>{
-    const t=Math.min(1,(ts-start)/duration), eased=easeOutCubic(t);
-    rotation=startRot + (finalRotation-startRot)*eased; drawWheel();
-    if(t<1) requestAnimationFrame(step); else{
-      rotation=modTau(finalRotation); drawWheel(); spinning=false;
-      spinButton.disabled=false; autoRunButton.disabled=false; backButton.disabled=false;
-      onDone&&onDone();
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
     }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+  const money = v => { const neg = v < 0, a = Math.abs(v); const s = Number.isInteger(Math.round(a * 100) / 100) ? String(Math.round(a)) : a.toFixed(2); return (neg ? "−" : "") + "$" + s; };
+  const signed = v => (v > 0 ? "+" : "") + money(v);
+  const num = v => { const r = Math.round(v * 100) / 100; return (r < 0 ? "−" : "") + String(Math.abs(r)); };
+  /* Okabe–Ito colours, kept from the original tool: they stay distinct for colour-blind students */
+  const PAL = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#999999"];
+  const NAMES = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+  const STORE = "mmt.spinnerSim.v2";
+  const S = { q:null, step:0, p:1, anim:0,
+    set:{ mode:"chance", fmt:"pct", play:true, sound:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ------------------------------------------------------------ chances */
+  // every chance is kept as a whole percentage, so 100 imagined spins always give whole counts
+  function chanceText(pct){
+    if(S.set.fmt === "pct") return pct + "%";
+    if(S.set.fmt === "dec") return String(pct / 100);
+    const g = gcd(pct, 100); return `${pct / g}/${100 / g}`;
+  }
+  function trialsFor(pcts){ for(const n of [20, 40, 50, 100]) if(pcts.every(p => (p * n) % 100 === 0)) return n; return 100; }
+
+  /* ------------------------------------------------------------ games */
+  const PRESETS = {
+    chance:[
+      { name:"Quarters", rows:[["A", 50], ["B", 25], ["C", 25]] },
+      { name:"Fifths", rows:[["A", 40], ["B", 40], ["C", 20]] },
+      { name:"Tenths", rows:[["A", 50], ["B", 30], ["C", 10], ["D", 10]] }
+    ],
+    money:[
+      { name:"Balanced", cost:20, rows:[[10, 50], [20, 30], [40, 20]] },
+      { name:"Small wins", cost:5, rows:[[2, 60], [5, 30], [25, 10]] },
+      { name:"Long shot", cost:15, rows:[[0, 70], [10, 25], [200, 5]] }
+    ]
   };
-  requestAnimationFrame(step);
-}
-
-function renderDonut(){
-  const {pcts}=getRows(); const probsLocal=pcts.map(v=>v/100);
-  dctx.clearRect(0,0,donutCanvas.width,donutCanvas.height);
-  const cx=donutCanvas.width/2, cy=donutCanvas.height/2, r=70, inner=35; let a=0;
-  for(let i=0;i<probsLocal.length;i++){
-    const span=probsLocal[i]*TAU; dctx.beginPath(); dctx.moveTo(cx,cy);
-    dctx.fillStyle=palette[i%palette.length];
-    dctx.arc(cx,cy,r,a,a+span); dctx.lineTo(cx,cy); dctx.fill(); a+=span;
-  }
-  dctx.globalCompositeOperation="destination-out"; dctx.beginPath(); dctx.arc(cx,cy,inner,0,TAU); dctx.fill();
-  dctx.globalCompositeOperation="source-over"; dctx.strokeStyle="#000"; dctx.lineWidth=2; dctx.beginPath(); dctx.arc(cx,cy,r,0,TAU); dctx.stroke();
-  dctx.beginPath(); dctx.arc(cx,cy,inner,0,TAU); dctx.stroke();
-}
-
-/* ================== GRAPH (full redraw) ================== */
-const graph={ left:70,right:24,top:46,bottom:46,yMin:null,yMax:null };
-function computeYRange(){
-  const minBal=Math.min(...balanceHistory), maxBal=Math.max(...balanceHistory);
-  let yMin=Math.min(minBal,0), yMax=Math.max(maxBal,1); if(yMax-yMin<1) yMax=yMin+1; return {yMin,yMax};
-}
-function yToPx(v){ const H=graphCanvas.height, top=graph.top, bottom=graph.bottom, plotH=H-top-bottom; return top + ((graph.yMax - v)/(graph.yMax-graph.yMin))*plotH; }
-function xToPx(i){ const W=graphCanvas.width, left=graph.left, right=graph.right, plotW=W-left-right, n=Math.max(1,balanceHistory.length-1); return left + plotW*(i/n); }
-function drawAxesAndGrid(){
-  const W=graphCanvas.width, H=graphCanvas.height; const {left,right,top,bottom}=graph; const plotW=W-left-right, plotH=H-top-bottom;
-  gctx.clearRect(0,0,W,H);
-  gctx.font="22px Arial"; gctx.textAlign="center"; gctx.fillStyle=varGet("--fg"); gctx.fillText("Balance over time", W/2, 32);
-  gctx.strokeStyle=varGet("--border"); gctx.lineWidth=3; gctx.strokeRect(left,top,plotW,plotH);
-  gctx.font="14px Arial"; gctx.textAlign="right"; gctx.fillStyle=varGet("--fg");
-  for(let i=0;i<=5;i++){ const t=i/5, yVal=graph.yMax - t*(graph.yMax-graph.yMin), y=top+t*plotH;
-    gctx.fillText(yVal.toFixed(0), left-8, y+4); gctx.strokeStyle="#ddd"; gctx.lineWidth=1.5; gctx.beginPath(); gctx.moveTo(left,y); gctx.lineTo(left+plotW,y); gctx.stroke(); }
-  if(graph.yMin<0 && graph.yMax>0){ const t0=(graph.yMax-0)/(graph.yMax-graph.yMin), y0=top+t0*plotH; gctx.strokeStyle="#999"; gctx.setLineDash([6,5]); gctx.lineWidth=2; gctx.beginPath(); gctx.moveTo(left,y0); gctx.lineTo(left+plotW,y0); gctx.stroke(); gctx.setLineDash([]); }
-  gctx.textAlign="center"; const n=balanceHistory.length-1;
-  for(let i=0;i<=10;i++){ const idx=Math.round(n*i/10), x=left+plotW*(idx/Math.max(1,n)); gctx.fillText(idx, x, top+plotH+22); gctx.strokeStyle="#eee"; gctx.beginPath(); gctx.moveTo(x,top); gctx.lineTo(x,top+plotH); gctx.stroke(); }
-}
-function fullRedraw(){
-  if(balanceHistory.length===0){ gctx.clearRect(0,0,graphCanvas.width,graphCanvas.height); return; }
-  const {yMin,yMax}=computeYRange(); graph.yMin=yMin; graph.yMax=yMax; drawAxesAndGrid();
-  gctx.strokeStyle="#1e88e5"; gctx.lineWidth=3; gctx.beginPath();
-  for(let i=0;i<balanceHistory.length;i++){ const x=xToPx(i), y=yToPx(balanceHistory[i]); if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y); } gctx.stroke();
-  gctx.fillStyle="#e53935";
-  for(let i=0;i<balanceHistory.length;i++){ const x=xToPx(i), y=yToPx(balanceHistory[i]); gctx.beginPath(); gctx.arc(x,y,3,0,TAU); gctx.fill(); }
-  const H=graphCanvas.height, bottom=graph.bottom, baseY=H-bottom+4;
-  for(let i=10;i<=balanceHistory.length-1;i+=10){
-    const winFlag=resultFlags[i-1]; gctx.strokeStyle= winFlag ? "#2ca02c" : "#d62728"; gctx.lineWidth=3;
-    const x=xToPx(i); gctx.beginPath(); gctx.moveTo(x, baseY-12); gctx.lineTo(x, baseY-2); gctx.stroke();
-  }
-}
-
-/* ================== SPIN / RUN ================== */
-function weightedPick(){
-  const r=Math.random(); let lo=0, hi=cdf.length-1, ans=hi;
-  while(lo<=hi){ const mid=(lo+hi)>>1; if(r<=cdf[mid]){ ans=mid; hi=mid-1; } else lo=mid+1; } return ans;
-}
-function updateGauge(){
-  const pct = Math.max(0, Math.min(100, (balance/startingBalance)*100));
-  gaugeFill.style.width = pct + "%";
-  gaugeLabel.textContent = pct.toFixed(0) + "%";
-}
-function celebrateBigWin(amount){
-  const threshold = Number(costInput.value);   // wins > 1× cost
-  if (!fxEnabled || amount <= threshold) return;
-
-  const confettiColors = ['#FF595E','#FFCA3A','#8AC926','#1982C4','#6A4C93','#FFD166','#06D6A0'];
-
-  for(let i=0;i<24;i++){
-    const span=document.createElement('div'); span.className='coin'; span.textContent='🪙';
-    const tx=(Math.random()*360-180)+'px';
-    const ty=(Math.random()*-240-120)+'px';
-    const rot=(Math.random()*720-360)+'deg';
-    span.style.setProperty('--tx', tx); span.style.setProperty('--ty', ty);
-    span.style.setProperty('--rot', rot);
-    effects.appendChild(span); setTimeout(()=>span.remove(), 1600);
-  }
-  for(let i=0;i<40;i++){
-    const bit=document.createElement('div'); bit.className='confetti';
-    const tx=(Math.random()*420-210)+'px';
-    const ty=(Math.random()*-260-130)+'px';
-    const rot=(Math.random()*720-360)+'deg';
-    bit.style.background = confettiColors[i % confettiColors.length];
-    bit.style.setProperty('--tx', tx); bit.style.setProperty('--ty', ty); bit.style.setProperty('--rot', rot);
-    effects.appendChild(bit); setTimeout(()=>bit.remove(), 1700);
-  }
-  const pop=document.createElement('div'); pop.className='popup'; pop.textContent=`+${fmtMoney(amount)}`;
-  effects.appendChild(pop); setTimeout(()=>pop.remove(), 1500);
-}
-function setProgress(show, frac=0){
-  runProgress.style.visibility = show ? 'visible' : 'hidden';
-  progressBar.style.width = (Math.max(0, Math.min(1, frac))*100).toFixed(1) + "%";
-}
-function settleSpin(idx,win,manual){
-  balance -= Number(costInput.value); balance += win;
-  spinCount++; balanceHistory.push(balance); resultFlags.push(win >= Number(costInput.value));
-  const cls = win >= Number(costInput.value) ? 'result-win' : (win>0 ? 'result-small' : 'result-loss');
-  resultText.className = cls; resultText.textContent = `Spin #${spinCount}: won ${fmtMoney(win)} (p≈${fmtPct(probs[idx])})`;
-  balanceBox.value = fmtMoney(balance);
-  highlightIdx = idx; highlightUntil = Date.now() + 1200; drawWheel();
-  celebrateBigWin(win);
-  updateGauge(); fullRedraw();
-}
-function spin(manual=true){
-  // Defensive rebuild if needed
-  if (!wheelSegments.length || !cdf.length || !values.length) {
-    buildDistributionFromTable();
-    buildWheelSegments();
-    drawWheel();
-  }
-
-  if(spinning) return false;
-  const c=Number(costInput.value);
-  if(balance < c){ if(!insufficientFundsShown && manual) alert("Insufficient funds"); insufficientFundsShown=true; return false; }
-  if(manual){ try{ spinSound.currentTime=0; spinSound.play(); }catch(e){} }
-  const idx=weightedPick(), win=values[idx];
-  if(manual) animateSpinToIndex(idx, ()=>settleSpin(idx,win,true)); else settleSpin(idx,win,false);
-  return true;
-}
-function autoRunTrials(total=500, speed=20){
-  let ct=0; clearInterval(autoRunInterval);
-  fxEnabled = false;                 // disable FX during autorun
-  stopButton.disabled=false; autoRunButton.disabled=true; spinButton.disabled=true; setProgress(true,0);
-  autoRunInterval=setInterval(()=>{
-    if(ct>=total || balance < Number(costInput.value)){
-      clearInterval(autoRunInterval);
-      fxEnabled = true;              // re-enable FX
-      stopButton.disabled=true; autoRunButton.disabled=false; spinButton.disabled=false; setProgress(false,0);
-      if(balance < Number(costInput.value) && !insufficientFundsShown) alert("Insufficient funds");
-      insufficientFundsShown = balance < Number(costInput.value);
-      return;
+  function randomChance(){
+    const d = pick([4, 5, 10, 20]), k = d === 4 ? 3 : pick([3, 4]);
+    for(let t = 0; t < 100; t++){
+      const cuts = []; for(let i = 0; i < k - 1; i++) cuts.push(rnd(1, d - 1));
+      cuts.sort((a, b) => a - b);
+      const parts = []; let prev = 0; [...cuts, d].forEach(c => { parts.push(c - prev); prev = c; });
+      if(parts.some(x => x <= 0) || new Set(parts).size < 2) continue;
+      parts.sort((a, b) => b - a);
+      return { mode:"chance", rows:parts.map((x, i) => [NAMES[i], x * 100 / d]) };
     }
-    spin(false); ct++; setProgress(true, ct/total);
-  }, speed);
-}
-function stopAutoRun(){ clearInterval(autoRunInterval); fxEnabled = true; stopButton.disabled=true; autoRunButton.disabled=false; spinButton.disabled=false; setProgress(false,0); }
-
-/* ================== NAVIGATION ================== */
-function toSpinnerScreen(){
-  heroCard.classList.add('hidden');
-  menuScreen.classList.add('hidden');
-  spinnerScreen.classList.remove('hidden');
-
-  cancelMenuAnim();
-  buildDistributionFromTable(); buildWheelSegments(); drawWheel(); renderDonut(); updateGauge(); fullRedraw();
-}
-function toMenuScreen(){
-  spinnerScreen.classList.add('hidden');
-  menuScreen.classList.remove('hidden');
-  heroCard.classList.remove('hidden');
-  keyInfo.classList.add('hidden'); pwGate.classList.add('hidden'); pwInput.value=""; pwMsg.textContent="";
-  startMenuAnim(); drawMenuWheel(); drawMenuDonut(); updateChecklistAndChips();
-}
-function submit(){
-  if(!percentagesSumTo100()){ sumWarnAboveButtons.classList.remove('hidden'); keyWarn.classList.remove('hidden'); keyStatsBlock.classList.add('hidden'); return; }
-  buildDistributionFromTable(); startingBalance = Number(balanceInput.value); balance = startingBalance; cost = Number(costInput.value);
-  if(Number.isNaN(balance)||Number.isNaN(cost)||balance<=0||cost<=0){ alert("Please enter valid positive numbers for balance and cost per spin."); return; }
-  showKeyInfo();
-  balanceHistory=[balance]; resultFlags=[]; spinCount=0; insufficientFundsShown=false; setProgress(false,0);
-  toSpinnerScreen(); balanceBox.value=fmtMoney(balance); costInfo.textContent=`Cost per spin: ${fmtMoney(cost)}`;
-}
-function resetAll(){
-  tableBody.innerHTML='';           // no preloaded rows
-  costInput.value="";               // blank cost
-  balanceInput.value="";            // blank balance
-  keyInfo.classList.add('hidden'); pwGate.classList.add('hidden'); pwInput.value=""; pwMsg.textContent="";
-  clearKeyStats(); sumWarnAboveButtons.classList.add('hidden');
-  rotation=0; wheelSegments=[]; drawWheel(); renderDonut();
-  gctx.clearRect(0,0,graphCanvas.width,graphCanvas.height); updateGauge(); setProgress(false,0);
-  updateRowCount(); updateChecklistAndChips(); drawMenuWheel(); drawMenuDonut(); startMenuAnim();
-}
-
-/* ================== PRESETS ================== */
-function applyPreset(name){
-  if(name==='balanced'){
-    tableBody.innerHTML='';
-    addRow(10,50); addRow(20,30); addRow(40,20);
-  }else if(name==='frequent'){
-    tableBody.innerHTML='';
-    addRow(2,60); addRow(5,30); addRow(25,10);
-  }else if(name==='volatile'){
-    tableBody.innerHTML='';
-    addRow(0,70); addRow(10,25); addRow(200,5);
+    return { mode:"chance", rows:PRESETS.chance[0].rows };
   }
-  onMenuInputsChanged();
-}
-
-/* ================== EVENTS ================== */
-document.getElementById('presetBalanced').addEventListener('click',()=>applyPreset('balanced'));
-document.getElementById('presetFrequent').addEventListener('click',()=>applyPreset('frequent'));
-document.getElementById('presetVolatile').addEventListener('click',()=>applyPreset('volatile'));
-
-addRowBtn.addEventListener('click', ()=>{ addRow(); onMenuInputsChanged(); });
-clearRowsBtn.addEventListener('click', ()=>{
-  if (!confirm("Clear all prize rows? This cannot be undone.")) return;
-  tableBody.innerHTML = '';                // clear all rows
-  updateRowCount();                        // show 0 rows
-  onMenuInputsChanged();                   // refresh previews + validity/warnings
-});
-tableBody.addEventListener('input', onMenuInputsChanged);
-costInput.addEventListener('input', onMenuInputsChanged);
-balanceInput.addEventListener('input', onMenuInputsChanged);
-
-revealKeyBtn.addEventListener('click', ()=>{ showKeyInfo(); pwGate.classList.remove('hidden'); keyInfo.classList.add('hidden'); pwInput.focus(); });
-pwCheckBtn.addEventListener('click', ()=>{ if(pwInput.value==="Piis3.14"){ keyInfo.classList.remove('hidden'); pwMsg.textContent="Unlocked."; pwMsg.style.color="var(--ok)"; showKeyInfo(); } else { pwMsg.textContent="Incorrect password."; pwMsg.style.color="var(--warn)"; } });
-pwInput.addEventListener('keydown',(e)=>{ if(e.key==="Enter") pwCheckBtn.click(); });
-
-submitButton.addEventListener('click', submit);
-startButton.addEventListener('click', submit);
-resetButton.addEventListener('click', resetAll);
-backButton.addEventListener('click', ()=>{ stopAutoRun(); toMenuScreen(); });
-spinButton.addEventListener('click', ()=>spin(true));
-autoRunButton.addEventListener('click', ()=>autoRunTrials());
-stopButton.addEventListener('click', stopAutoRun);
-
-/* Keyboard niceties */
-document.addEventListener('keydown',(e)=>{
-  // Ctrl/Cmd+Enter to submit (on menu only)
-  if((e.ctrlKey || e.metaKey) && e.key==='Enter' && !spinnerScreen.classList.contains('hidden')){
-    return; // ignore on spinner
+  function randomMoney(){
+    const shape = pick(["small", "balanced", "long"]);
+    let rows;
+    if(shape === "small"){ const a = rnd(50, 65), b = rnd(25, 100 - a - 5); rows = [[rnd(0, 2), a], [rnd(3, 6), b], [rnd(15, 30), 100 - a - b]]; }
+    else if(shape === "balanced"){ const a = pick([40, 50]), b = pick([30, 40].filter(x => x < 100 - a)); rows = [[pick([5, 10]), a], [pick([15, 20]), b], [pick([30, 40, 50]), 100 - a - b]]; }
+    else { const a = rnd(6, 8) * 10, c = pick([2, 5]); rows = [[0, a], [pick([5, 10]), 100 - a - c], [pick([100, 150, 200]), c]]; }
+    const ep = rows.reduce((s, [v, p]) => s + v * p / 100, 0);
+    const ev = pick([1, .5, 0, -1, -2, -2, -3]);
+    const cost = Math.max(1, Math.round((ep - ev) * 2) / 2);
+    return { mode:"money", cost, rows };
   }
-  if((e.ctrlKey || e.metaKey) && e.key==='Enter' && !menuScreen.classList.contains('hidden')){
-    e.preventDefault(); submit();
+  function build(q){
+    q.pcts = q.rows.map(r => r[1]);
+    q.start = q.start || (q.mode === "money" ? Math.max(100, Math.ceil(q.cost * 20 / 50) * 50) : 0);
+    q.n = trialsFor(q.pcts);
+    q.ep = q.mode === "money" ? q.rows.reduce((s, [v, p]) => s + v * p / 100, 0) : 0;
+    q.ev = q.mode === "money" ? q.ep - q.cost : 0;
+    // sector edges, as fractions of a turn, starting at the pointer and going clockwise
+    let a = 0; q.sec = q.pcts.map(p => { const s = { a0:a, a1:a + p / 100 }; a += p / 100; return s; });
+    roll(q);
+    return q;
   }
-  // Enter to add row if focus is inside the prize table on the menu
-  if(e.key==='Enter' && menuScreen.contains(document.activeElement) && tableBody.contains(document.activeElement)){
-    e.preventDefault(); addRow(); onMenuInputsChanged();
+  // the spins are rolled once per question, so the steps can replay them and Back undoes them exactly
+  function roll(q){
+    const one = () => { const r = Math.random() * 100; let c = 0; for(let i = 0; i < q.pcts.length; i++){ c += q.pcts[i]; if(r < c) return i; } return q.pcts.length - 1; };
+    const land = i => { const s = q.sec[i], m = (s.a1 - s.a0) * .14; return s.a0 + m + Math.random() * (s.a1 - s.a0 - 2 * m); };
+    const seq = n => Array.from({ length:n }, () => { const i = one(); return { i, at:land(i) }; });
+    q.few = seq(10); q.many = seq(q.mode === "money" ? 500 : q.n); q.more = seq(500);
   }
-});
 
-/* ================== INIT ================== */
-resetAll();  // now starts with BLANK inputs and EMPTY table
-
-/* Auto-update key info when totals valid/invalid */
-function autoRefreshKeyInfo(){
-  const ok = percentagesSumTo100();
-  if (!ok) {
-    document.getElementById('keyWarn').classList.remove('hidden');
-    document.getElementById('sumWarnAboveButtons').classList.remove('hidden');
-    document.getElementById('keyStatsBlock').classList.add('hidden');
-    return;
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const q = S.q, out = [];
+    if(q.mode === "chance"){
+      const n = q.n;
+      const most = q.rows.reduce((b, r, i) => r[1] > q.rows[b][1] ? i : b, 0);
+      out.push({ ph:"q", t:"Which outcome is most likely?", m:"", tip:"Look at the sizes of the sectors. Which comes up most? Could the others still win?" });
+      out.push({ ph:"chance", t:"The chance of each outcome", btn:"Chances", m:q.rows.map((r, i) => `P(${r[0]}) = ${chanceText(r[1])}`).join(" &nbsp; "), tip:"The chance is the fraction of the turn each sector covers. Together they make one whole turn." });
+      out.push({ ph:"predict", t:`Expect in ${n} spins`, btn:"Predict", m:q.rows.map(r => `${chanceText(r[1])} of ${n} = <span class="cP">${r[1] * n / 100}</span>`).join(" &nbsp; "),
+        tip:`Expected number = chance &times; number of spins. That is what should happen on average, not a promise.` });
+      out.push({ ph:"spin", t:`Spin it ${n} times`, btn:"Spin", m:"", tip:"Watch the tally. Does each outcome land exactly on what we expected?" });
+      out.push({ ph:"compare", t:"Compare observed with expected", btn:"Compare", m:"", tip:"Close, but rarely exact. A small number of spins can easily be a few off." });
+      out.push({ ph:"more", t:"Spin 500 more", btn:"500 more", m:"", tip:"With more spins the share of each outcome settles close to its chance." });
+    } else {
+      const evs = q.ev;
+      out.push({ ph:"q", t:"Would you play this game?", m:`Cost ${money(q.cost)} a spin`, tip:"Some prizes are more than the cost and some are less. Would you play? Why?" });
+      if(S.set.play) out.push({ ph:"few", t:"Play 10 spins", btn:"Play 10", m:"", tip:"Up or down after 10 spins? Was that skill, or luck?" });
+      out.push({ ph:"chance", t:"The chance of each prize", btn:"Chances", m:q.rows.map(r => `P(${money(r[0])}) = ${chanceText(r[1])}`).join(" &nbsp; "), tip:"Big prizes usually have small sectors." });
+      out.push({ ph:"hundred", t:"Imagine 100 spins", btn:"100 spins", m:q.rows.map(r => `${r[1]} &times; ${money(r[0])}`).join(" + ") + ` = ${money(q.ep * 100)}`,
+        tip:"In 100 spins each prize should come up its percentage of times. Add up all the prizes." });
+      out.push({ ph:"avg", t:"Average prize per spin", btn:"Average", m:`${money(q.ep * 100)} &divide; 100 = <span class="cG">${money(q.ep)}</span>`,
+        tip:"Spread the total prize money evenly over the 100 spins." });
+      out.push({ ph:"ev", t:"Take away the cost", btn:"Each spin", m:`${money(q.ep)} &minus; ${money(q.cost)} = <span class="${evs < 0 ? "cR" : "cG"}">${signed(evs)}</span> a spin`,
+        tip:evs < 0 ? `On average each spin loses ${money(-evs)}. That is the game's edge: ${num(-evs / q.cost * 100)}% of every dollar paid.` : evs === 0 ? "On average you get back exactly what you pay: a fair game." : `On average each spin gains ${money(evs)}. A game like this would not stay open long!` });
+      out.push({ ph:"long", t:"Play 500 spins", btn:"500 spins", m:`expected after 500: ${money(q.start)} ${evs < 0 ? "&minus;" : "+"} 500 &times; ${money(Math.abs(evs))} = <span class="cP">${money(q.start + 500 * evs)}</span>`,
+        tip:"The balance wobbles, but over many spins it follows the dashed line: the expected change, again and again." });
+    }
+    return out;
   }
-  document.getElementById('keyWarn').classList.add('hidden');
-  document.getElementById('sumWarnAboveButtons').classList.add('hidden');
-  document.getElementById('keyStatsBlock').classList.remove('hidden');
-  buildDistributionFromTable(); renderKeyStats();
-}
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => idx(n) >= 0 && S.step >= idx(n);
+
+  /* which spins are showing right now */
+  function shown(){
+    const q = S.q, P = ph(), p = S.p, out = [];
+    if(q.mode === "money"){
+      if(reached("few")){ const k = P === "few" ? Math.floor(p * 10 + 1e-9) : 10; out.push(...q.few.slice(0, k)); }
+      if(reached("long")){ const k = P === "long" ? Math.floor(easeIO(p) * 500) : 500; out.push(...q.many.slice(0, k)); }
+    } else {
+      if(reached("spin")){ const k = P === "spin" ? Math.floor(p * q.n + 1e-9) : q.n; out.push(...q.many.slice(0, k)); }
+      if(reached("more")){ const k = P === "more" ? Math.floor(easeIO(p) * 500) : 500; out.push(...q.more.slice(0, k)); }
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), W = Math.max(280, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
+    const stacked = W < 640;
+    const R = stacked ? Math.min(W * .3, H * .2) : Math.min(H * .4, W * .2);
+    // the spinner stands alone in the middle until there is something to show beside it, then slides across
+    const q = S.q, firstShow = q.mode === "chance" ? "predict" : (S.set.play ? "few" : "hundred");
+    const side = !reached(firstShow) ? 0 : ph() === firstShow ? easeIO(clamp(S.p * 2.5, 0, 1)) : 1;
+    const cxL = stacked ? W / 2 : R + W * .05;
+    const cx = stacked ? W / 2 : W / 2 + (cxL - W / 2) * side, cy = stacked ? (side ? R + 34 : H / 2) + 0 : H / 2 + 14;
+    const panel = stacked ? { x:W * .1, y:cy + R + 40, w:W * .84, h:H - (cy + R + 40) - 34 } : { x:cx + R + W * .08, y:H * .1, w:W - (cx + R + W * .08) - W * .03, h:H * .76 };
+    return { W, H, R, cx, cy, panel, fs:clamp(R * .15, 13, 26) };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  const polar = (cx, cy, r, turn) => [cx + r * Math.sin(turn * 2 * Math.PI), cy - r * Math.cos(turn * 2 * Math.PI)];
+  function arcPath(cx, cy, r, a0, a1){
+    const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1), large = a1 - a0 > .5 ? 1 : 0;
+    if(a1 - a0 >= .9999) return `M${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx - .01} ${cy - r} Z`;
+    return `M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
+  }
+
+  /* the wheel's turn (in turns, clockwise) so that a point `at` on it sits under the pointer at the top */
+  function wheelTurn(){
+    const q = S.q, P = ph(), p = S.p, live = (P === "few" || P === "spin" || P === "long" || P === "more") && p < .999;
+    const seqs = [];
+    if(q.mode === "money"){ if(reached("few")) seqs.push(...q.few.slice(0, P === "few" ? 10 : 10)); if(reached("long")) seqs.push(...q.many); }
+    else { if(reached("spin")) seqs.push(...q.many); if(reached("more")) seqs.push(...q.more); }
+    const landed = shown();
+    const to = s => -s.at;
+    if(!live){ return landed.length ? { turn:to(landed[landed.length - 1]), lit:landed[landed.length - 1].i } : { turn:0, lit:-1 }; }
+    // a few slow spins are each animated; long runs blur round and stop on the last result
+    if(P === "few" || (P === "spin" && q.n <= 40)){
+      const N = P === "few" ? 10 : q.n, f = p * N, j = Math.floor(f), t = f - j;
+      const before = j > 0 && landed.length ? landed[landed.length - 1] : null;
+      const list = P === "few" ? q.few : q.many, cur = list[Math.min(j, N - 1)];
+      const from = before ? to(before) : 0, target = to(cur);
+      const fwd = ((target - from) % 1 + 1) % 1 + 1;   // always at least one full turn, always clockwise
+      const e = easeOut(Math.min(1, t * 1.15));
+      return { turn:from + fwd * e, lit:t > .87 ? cur.i : -1 };
+    }
+    return { turn:p * 26, lit:-1, blur:true };
+  }
+  function render(){
+    const svg = $("board"), q = S.q;
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); svg.textContent = "";
+    const P = ph(), p = S.p;
+    const wt = wheelTurn();
+    // spinner
+    const gw = el("g", { transform:`rotate(${wt.turn * 360} ${G.cx} ${G.cy})` }, svg);
+    q.sec.forEach((s, i) => el("path", { d:arcPath(G.cx, G.cy, G.R, s.a0, s.a1), class:"sector", fill:PAL[i % PAL.length] }, gw));
+    const showChance = reached("chance");
+    q.sec.forEach((s, i) => {
+      if(s.a1 - s.a0 < .035) return;
+      const mid = (s.a0 + s.a1) / 2, [x, y] = polar(G.cx, G.cy, G.R * .62, mid);
+      const lab = q.mode === "money" ? money(q.rows[i][0]) : q.rows[i][0];
+      const g = el("g", { transform:`rotate(${-wt.turn * 360} ${x} ${y})` }, gw);
+      txt(g, x, y - (showChance ? G.fs * .45 : 0), lab, "secLab", G.fs * (q.mode === "money" ? 1 : 1.25));
+      if(showChance){ const t = txt(g, x, y + G.fs * .7, chanceText(q.rows[i][1]), "secLab pct", G.fs * .8); if(P === "chance") t.setAttribute("opacity", clamp(p * 2, 0, 1)); }
+    });
+    if(wt.lit >= 0){ const s = q.sec[wt.lit]; el("path", { d:arcPath(G.cx, G.cy, G.R + 1, s.a0, s.a1), fill:"none", class:"landGlow" }, gw); }
+    el("circle", { cx:G.cx, cy:G.cy, r:G.R, class:"rim" }, svg);
+    el("circle", { cx:G.cx, cy:G.cy, r:Math.max(10, G.R * .08), class:"hub" }, svg);
+    el("path", { d:`M${G.cx} ${G.cy - G.R + 14} L${G.cx - 15} ${G.cy - G.R - 22} L${G.cx + 15} ${G.cy - G.R - 22} Z`, class:"pointer" }, svg);
+    // right-hand display
+    if(q.mode === "chance") drawBars(svg, P, p); else drawMoney(svg, P, p);
+    paintStmt(); paintPanel();
+  }
+
+  function drawBars(svg, P, p){
+    const q = S.q, A = G.panel; if(!reached("predict")) return note(svg, A, P === "chance" ? "" : "");
+    const sh = shown(), k = q.rows.length;
+    const first = sh.filter((s, j) => j < (reached("spin") ? Math.min(sh.length, q.n) : 0));
+    const extra = reached("more") ? sh.slice(q.n) : [];
+    const pctMode = reached("more");
+    const obsCount = i => first.filter(s => s.i === i).length;
+    const total = first.length + extra.length;
+    const obsAll = i => obsCount(i) + extra.filter(s => s.i === i).length;
+    const expC = i => q.rows[i][1] * q.n / 100;
+    // the scale: counts out of n, then percentages once the 500 extra spins start
+    const morph = P === "more" ? clamp(p * 4, 0, 1) : pctMode ? 1 : 0;
+    const maxC = Math.max(...q.rows.map((r, i) => Math.max(expC(i), obsCount(i))), 1) * 1.15;
+    const maxP = Math.max(...q.pcts, 1) * 1.3;
+    const yv = (vC, vP) => { const fc = vC / maxC, fp = vP / maxP; return fc + (fp - fc) * morph; };
+    const x0 = A.x + 40, w = A.w - 50, y0 = A.y + A.h - 30, h = A.h - 50;
+    el("line", { x1:x0, y1:y0, x2:x0 + w, y2:y0, class:"axis" }, svg);
+    txt(svg, x0 - 8, A.y + 8, morph > .5 ? "% of spins" : "number of spins", "axT", G.fs * .62, { "text-anchor":"start" });
+    const bw = w / k;
+    q.rows.forEach((r, i) => {
+      const cx = x0 + bw * (i + .5), barW = Math.min(bw * .52, 90);
+      const pctObs = total ? obsAll(i) / total * 100 : 0;
+      const showObs = reached("spin");
+      if(showObs){
+        const hh = h * yv(obsCount(i), pctObs);
+        el("rect", { x:cx - barW / 2, y:y0 - hh, width:barW, height:hh, fill:PAL[i % PAL.length], class:"barObs" }, svg);
+        const lab = morph > .5 ? (Math.round(pctObs * 10) / 10) + "%" : String(obsCount(i));
+        const inside = hh > G.fs * 1.8;
+        txt(svg, cx, inside ? y0 - hh + G.fs * .95 : y0 - hh - 8, lab, "barNum", G.fs * .8);
+      }
+      const he = h * yv(expC(i), r[1]);
+      const ex = el("line", { x1:cx - barW / 2 - 8, y1:y0 - he, x2:cx + barW / 2 + 8, y2:y0 - he, class:"barExp" }, svg);
+      if(P === "predict") ex.setAttribute("opacity", clamp(p * 2, 0, 1));
+      const elab = morph > .5 ? r[1] + "%" : String(expC(i));
+      txt(svg, cx + barW / 2 + 12, y0 - he - 6, elab, "barNum exp", G.fs * .72, { "text-anchor":"start" });
+      txt(svg, cx, y0 + G.fs * 1.1, r[0], "barLab", G.fs);
+    });
+    txt(svg, x0 + w, A.y + 8, "- - expected", "expLab", G.fs * .6, { "text-anchor":"end" });
+    if(reached("spin")) txt(svg, x0 + w / 2, A.y + 8, `${total} spin${total === 1 ? "" : "s"}`, "axT", G.fs * .7, { "text-anchor":"middle" });
+  }
+  function note(){}
+
+  function drawMoney(svg, P, p){
+    const q = S.q, A = G.panel;
+    if(reached("hundred") && !reached("long")) return drawHundred(svg, P, p);
+    if(!reached("few") && !reached("long")) return;
+    const sh = shown(), bal = [q.start];
+    sh.forEach(s => bal.push(bal[bal.length - 1] - q.cost + q.rows[s.i][0]));
+    const xmax = reached("long") ? (P === "long" ? 10 + 500 * clamp(p * 1.6, 0, 1) : 510) : 10;
+    const N = sh.length;
+    const exp = n => q.start + n * q.ev;
+    const showExp = reached("long");
+    const vals = bal.concat(showExp ? [exp(xmax)] : []);
+    let lo = Math.min(...vals, 0), hi = Math.max(...vals, q.start * 1.1);
+    const pad = (hi - lo) * .08; lo -= pad; hi += pad;
+    const x0 = A.x + 54, w = A.w - 66, y0 = A.y + A.h - 26, h = A.h - 44;
+    const X = n => x0 + w * n / xmax, Y = v => y0 - h * (v - lo) / (hi - lo);
+    // axes and gridlines
+    const step = niceStep((hi - lo) / 5);
+    for(let v = Math.ceil(lo / step) * step; v <= hi; v += step){ el("line", { x1:x0, y1:Y(v), x2:x0 + w, y2:Y(v), class:"grid" }, svg); txt(svg, x0 - 6, Y(v) + 4, money(v), "tickL", G.fs * .56, { "text-anchor":"end" }); }
+    if(lo < 0 && hi > 0) el("line", { x1:x0, y1:Y(0), x2:x0 + w, y2:Y(0), class:"zero" }, svg);
+    el("line", { x1:x0, y1:y0, x2:x0 + w, y2:y0, class:"axis" }, svg);
+    el("line", { x1:x0, y1:A.y + 16, x2:x0, y2:y0, class:"axis" }, svg);
+    const xs = niceStep(xmax / 5);
+    for(let n = 0; n <= xmax + .1; n += xs) txt(svg, X(n), y0 + G.fs * .9, String(Math.round(n)), "tickL", G.fs * .56, { "text-anchor":"middle" });
+    txt(svg, x0 + w, y0 + G.fs * 1.9, "spins", "axT", G.fs * .6, { "text-anchor":"end" });
+    txt(svg, x0 - 6, A.y + 6, "balance", "axT", G.fs * .6, { "text-anchor":"start" });
+    if(showExp){
+      const xe = P === "long" ? Math.max(10, xmax) : 510;
+      el("line", { x1:X(0), y1:Y(exp(0)), x2:X(xe), y2:Y(exp(xe)), class:"expLine" }, svg);
+      const xm = xe * .55; txt(svg, X(xm), Y(exp(xm)) + (q.ev < 0 ? 24 : -12), "expected", "expLab", G.fs * .62, { "text-anchor":"middle" });
+    }
+    const pts = bal.map((v, n) => `${X(n).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    el("polyline", { points:pts, class:"balLine" }, svg);
+    if(N <= 12) bal.forEach((v, n) => el("circle", { cx:X(n), cy:Y(v), r:4, class:"balDot" }, svg));
+    // where the money ran out, if it did
+    const broke = bal.findIndex(v => v < q.cost);
+    if(broke > 0){ el("circle", { cx:X(broke), cy:Y(bal[broke]), r:6, fill:"#dc2626" }, svg); txt(svg, X(broke), Y(bal[broke]) - 12, `can't pay at spin ${broke}`, "expLab", G.fs * .58, { "text-anchor":"middle", fill:"#b91c1c" }); }
+    const last = bal[bal.length - 1];
+    const lab = txt(svg, X(N) + 8, Y(last) - 8, money(last), "barNum", G.fs * .78, { "text-anchor":X(N) > x0 + w * .8 ? "end" : "start" });
+    lab.setAttribute("fill", last >= q.start ? "#15803d" : "#b91c1c");
+  }
+  function niceStep(raw){ const m = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9)))), f = raw / m; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * m; }
+
+  // 100 imagined spins: each dot leaves its sector and takes its place in the grid, sorted by prize
+  function drawHundred(svg, P, p){
+    const q = S.q, A = G.panel;
+    const cols = 10, rows = 10, labW = Math.min(A.w * .38, 220);
+    const cell = Math.min((A.w - labW) / cols, A.h / rows), gx = A.x, gy = A.y + (A.h - cell * rows) / 2;
+    const t = P === "hundred" ? easeIO(clamp(p * 1.25, 0, 1)) : 1;
+    let k = 0; const wtn = wheelTurn().turn, labs = [];
+    q.rows.forEach((r, i) => {
+      const s = q.sec[i];
+      for(let j = 0; j < r[1]; j++, k++){
+        const cx = gx + cell * (k % cols + .5), cy = gy + cell * (Math.floor(k / cols) + .5);
+        // a point inside the sector to start from, spread evenly
+        const frac = (j + .5) / r[1], turn = s.a0 + (s.a1 - s.a0) * frac, rr = G.R * (.3 + .55 * ((j * 7) % 10) / 10);
+        const [sx, sy] = polar(G.cx, G.cy, rr, turn + wtn);
+        const x = sx + (cx - sx) * t, y = sy + (cy - sy) * t;
+        el("circle", { cx:x, cy:y, r:cell * .36, fill:PAL[i % PAL.length], class:"dotC", opacity:.25 + .75 * t }, svg);
+      }
+      // the count for each prize, beside its block of rows
+      const firstRow = Math.floor((k - r[1]) / cols), lastRow = Math.floor((k - 1) / cols);
+      const ly = gy + cell * ((firstRow + lastRow) / 2 + .5);
+      labs.push({ y:ly, s:`${r[1]} × ${money(r[0])}` });
+    });
+    // keep the counts apart when two prizes share a row of dots
+    for(let i = 1; i < labs.length; i++) if(labs[i].y - labs[i - 1].y < G.fs * 1.15) labs[i].y = labs[i - 1].y + G.fs * 1.15;
+    if(t > .8) labs.forEach(L => { const g = el("text", { x:gx + cell * cols + 14, y:L.y, class:"gridLab", opacity:(t - .8) * 5 }, svg); g.setAttribute("font-size", G.fs * .9); g.textContent = L.s; });
+    if(reached("avg")){
+      txt(svg, gx + cell * cols / 2, gy - 12, `${money(q.ep * 100)} in 100 spins`, "bigNote", G.fs * .9).setAttribute("fill", "#15803d");
+    }
+  }
+  function paintStmt(){
+    const q = S.q, P = ph(), last = S.step === ST.length - 1 && S.p >= .999;
+    let h;
+    if(q.mode === "chance"){
+      h = `<span class="sw">A spinner with ${q.rows.length} outcomes</span><span>` + q.rows.map(r => r[0]).join(", ") + `</span>`;
+      if(reached("predict")) h = `<span class="sw">In ${q.n} spins expect</span><span>` + q.rows.map(r => `${r[0]}: <span class="cP">${r[1] * q.n / 100}</span>`).join(", ") + `</span>`;
+      if(reached("more") && S.p > .5 || reached("more") && P !== "more") h = `<span class="sw">After ${q.n + 500} spins</span><span>` + q.rows.map((r, i) => { const sh = shown(); const c = sh.filter(s => s.i === i).length; return `${r[0]}: ${Math.round(c / sh.length * 1000) / 10}%`; }).join(", ") + `</span>`;
+    } else {
+      h = `<span class="sw">Cost</span>${money(q.cost)}<span class="sw">a spin</span>`;
+      if(reached("avg")) h = `<span class="sw">Average prize</span><span class="cG">${money(q.ep)}</span><span class="sw">cost</span>${money(q.cost)}`;
+      if(reached("ev")) h = `<span class="sw">Each spin, on average</span><span class="${q.ev < 0 ? "cR" : "cG"}">${signed(q.ev)}</span>`;
+    }
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    const q = S.q;
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    ["chance", "money"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === q.mode)));
+    $("storyTitle").textContent = q.mode === "chance" ? "Observed and expected" : "Is it worth playing?";
+    $("outTag").textContent = q.mode === "chance" ? "MA4-PRO-C-01" : "MA5-FIN-C-01";
+    // one line on what has happened so far
+    const sh = shown(), n = sh.length;
+    let h = "";
+    if(n && q.mode === "money"){ const tot = sh.reduce((s, x) => s + q.rows[x.i][0], 0); h = `${n} spins: paid ${money(n * q.cost)}, won ${money(tot)}. Average prize ${money(tot / n)} a spin.`; }
+    else if(n) h = `${n} spins: ` + q.rows.map((r, i) => `${r[0]} ${sh.filter(s => s.i === i).length}`).join(", ") + ".";
+    else h = q.mode === "money" ? "Choose a game, or edit your own below." : "Choose a spinner, or edit your own below.";
+    const w = $("sumLine"); if(w.dataset.sig !== h){ w.innerHTML = h; w.dataset.sig = h; }
+  }
+
+  /* ------------------------------------------------------------ the game editor */
+  function fillEditor(){
+    const q = S.q, tb = $("gameTable").querySelector("tbody");
+    $("costRow").hidden = q.mode !== "money";
+    $("labHead").textContent = q.mode === "money" ? "Prize $" : "Outcome";
+    $("gameTitle").textContent = q.mode === "money" ? "The game" : "The spinner";
+    $("costIn").value = q.cost != null ? q.cost : ""; $("startIn").value = q.start || "";
+    tb.innerHTML = "";
+    q.rows.forEach(r => addRow(r[0], r[1]));
+    $("presetRow").innerHTML = PRESETS[q.mode].map((pr, i) => `<button class="chipBtn" data-pre="${i}" type="button">${pr.name}</button>`).join("");
+    $("presetRow").querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => { const pr = PRESETS[q.mode][+b.dataset.pre]; use(build({ mode:q.mode, cost:pr.cost, rows:pr.rows.map(r => r.slice()) })); }));
+    checkSum();
+  }
+  function addRow(a, b){
+    const tb = $("gameTable").querySelector("tbody"), i = tb.children.length;
+    if(i >= 8) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><span class="sw8" style="background:${PAL[i % PAL.length]}"></span></td><td><input class="lab" value="${a == null ? (S.q.mode === "money" ? "" : NAMES[i]) : a}" aria-label="Outcome"></td><td><input class="pct" inputmode="numeric" value="${b == null ? "" : b}" aria-label="Chance %"></td><td><button class="del" type="button" aria-label="Remove row">&times;</button></td>`;
+    tr.querySelector(".del").addEventListener("click", () => { tr.remove(); recolour(); checkSum(); });
+    tr.querySelectorAll("input").forEach(e => { e.addEventListener("input", checkSum); e.addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter") apply(); }); });
+    tb.appendChild(tr);
+  }
+  function recolour(){ [...$("gameTable").querySelectorAll("tbody tr")].forEach((tr, i) => { tr.querySelector(".sw8").style.background = PAL[i % PAL.length]; }); }
+  function readEditor(){ return [...$("gameTable").querySelectorAll("tbody tr")].map(tr => [tr.querySelector(".lab").value.trim(), parseFloat(tr.querySelector(".pct").value)]); }
+  function checkSum(){
+    const rows = readEditor(), s = rows.reduce((a, r) => a + (isFinite(r[1]) ? r[1] : 0), 0);
+    const ok = Math.abs(s - 100) < 1e-9; const c = $("sumChip");
+    c.textContent = ok ? "100% ✓" : `${num(s)}% (needs 100%)`; c.classList.toggle("ok", ok);
+    return ok;
+  }
+  function apply(){
+    const note = $("gameNote"), mode = S.q.mode;
+    const rows = readEditor();
+    if(rows.length < 2){ note.textContent = "A spinner needs at least two outcomes."; return; }
+    if(rows.some(r => !(r[1] > 0) || !Number.isInteger(r[1]))){ note.textContent = "Give each chance as a whole percentage, more than 0."; return; }
+    if(!checkSum()){ note.textContent = "The chances must add to 100%: one whole turn."; return; }
+    let q;
+    if(mode === "money"){
+      if(rows.some(r => !isFinite(parseFloat(r[0])) || parseFloat(r[0]) < 0)){ note.textContent = "Each prize needs to be an amount of money, like 5 or 0."; return; }
+      const cost = parseFloat($("costIn").value), start = parseFloat($("startIn").value);
+      if(!(cost > 0)){ note.textContent = "Give the cost of one spin."; return; }
+      q = { mode, cost, start:start > 0 ? start : 0, rows:rows.map(r => [parseFloat(r[0]), r[1]]) };
+    } else q = { mode, rows:rows.map((r, i) => [r[0] || NAMES[i], r[1]]) };
+    note.textContent = "Using your spinner.";
+    use(build(q));
+  }
+  $("addRow").addEventListener("click", () => { addRow(); checkSum(); });
+  $("applyBtn").addEventListener("click", apply);
+  $("rerollBtn").addEventListener("click", reroll);
+  ["costIn", "startIn"].forEach(id => $(id).addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter") apply(); }));
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    let lastN = -1;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); tick2(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    const tick2 = () => { if(!S.set.sound) return; const n = shown().length; if(n !== lastN && lastN >= 0 && n - lastN < 3) blip(); lastN = n; };
+    A.raf = requestAnimationFrame(tick);
+  }
+  let AC = null;
+  function blip(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 660; g.gain.value = .05; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .05); } catch(e){} }
+  const durFor = P => ({ few:9000, spin:S.q.n <= 40 ? S.q.n * 450 : 4000, long:4500, more:4000, hundred:2200, chance:700, predict:700 }[P] || 0);
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(600, d * .3), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  function use(q){ stopAnim(); S.q = q; ST = steps(); S.step = 0; S.p = 1; fillEditor(); render(); }
+  function newQ(){ use(build(S.set.mode === "money" ? randomMoney() : randomChance())); }
+  function reroll(){ stopAnim(); roll(S.q); const k = S.step; if(["few", "spin", "long", "more"].includes(ph())){ S.step = k - 1; go(k); } else render(); }
+  function setMode(m){ S.set.mode = m; save(); newQ(); }
+
+  $("genBtn") && $("genBtn").addEventListener("click", newQ);
+  ["chance", "money"].forEach(k => $("mode_" + k).addEventListener("click", () => setMode(k)));
+  $("fmtSel").value = S.set.fmt; $("spin10Toggle").checked = S.set.play; $("soundToggle").checked = S.set.sound;
+  $("fmtSel").addEventListener("change", e => { S.set.fmt = e.target.value; save(); ST = steps(); render(); });
+  $("spin10Toggle").addEventListener("change", e => { S.set.play = e.target.checked; save(); ST = steps(); S.step = Math.min(S.step, ST.length - 1); render(); });
+  $("soundToggle").addEventListener("change", e => { S.set.sound = e.target.checked; save(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("chance"), "2":() => setMode("money") },
+    key:e => { if(e.key === "r" || e.key === "R"){ reroll(); return true; } return false; }
+  });
+  window.__FES__ = { S, get ST(){ return ST; }, use, build, go, next, back, again, showAll, render, setMode, randomMoney, randomChance, shown, reroll };
+  if(S.set.mode === "money") use(build({ mode:"money", cost:5, rows:[[2, 60], [5, 30], [25, 10]] }));
+  else use(build({ mode:"chance", rows:[["A", 50], ["B", 25], ["C", 25]] }));
+})();
 </script>
 </body>
 </html>

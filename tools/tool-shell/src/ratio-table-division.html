@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Division with a Ratio Table | Mills Maths Tools</title>
+  <meta name="description" content="Divide by building a ratio table from what you know: one group, ten groups, double, halve, add two rows — until a row lands on the number." />
+  <style>
+/*@SHELL_CSS@*/
+    :root{ --mathWeight:500; }
+    /* table, moves and graph: from the 2026 tool */
+    .tableCard{ background:var(--card); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); padding:12px 14px 10px; }
+    .rtHead{
+      display:grid; grid-template-columns:1fr 74px 1fr; align-items:center; gap:6px;
+      padding:0 8px 8px; border-bottom:2px solid var(--border);
+    }
+    .rtHead .hCol{ font-weight:950; font-size:.86rem; color:var(--muted); text-align:center; letter-spacing:-.01em; }
+    .rtHead .hCol b{ display:block; color:var(--line); font-size:.98rem; }
+    .spine{
+      justify-self:center; display:inline-flex; align-items:center; gap:3px;
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1rem;
+      color:var(--purple-dark); background:#f5f3ff; border:1px solid #ddd6fe;
+      border-radius:999px; padding:3px 10px; white-space:nowrap;
+    }
+    .spine .arw{ color:var(--purple); font-weight:900; }
+
+    /* the cap is measured against the real page by fitTable(), not guessed */
+    .rtBody{ max-height:300px; overflow:auto; overflow-x:hidden; padding:4px 0 2px; scroll-snap-type:y proximity; }
+    .rtRow{
+      scroll-snap-align:start;
+      position:relative; display:grid; grid-template-columns:1fr 74px 1fr; align-items:center; gap:6px;
+      padding:5px 8px; border-radius:12px; cursor:pointer; border:2px solid transparent;
+      transition:background .14s ease,border-color .14s ease,transform .14s ease;
+    }
+    .rtRow:hover{ background:#f8fafc; }
+    .rtRow:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .rtRow .v{
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:clamp(1.35rem,2.5vw,1.85rem);
+      text-align:center; line-height:1.12;
+    }
+    .rtRow .vg{ color:var(--blue-dark); }
+    .rtRow .vt{ color:var(--ink); }
+    .rtRow.is-anchor{ background:#eff6ff; position:sticky; top:0; z-index:2; box-shadow:0 6px 10px -8px rgba(15,23,42,.35); }
+    .rtRow.is-anchor .vt{ color:var(--blue-dark); }
+    .rtRow.is-sel{ background:#eef2ff; border-color:var(--blue); }
+    .rtRow.is-over .vt{ color:var(--orange-dark); }
+    .rtRow.is-win{ background:#ecfdf5; border-color:var(--green); }
+    .rtRow.is-win .v{ color:var(--green-dark); }
+    .rtRow.is-parent{ background:#fdf4ff; border-color:#e9d5ff; }
+    .rtRow.is-new{ animation:rowIn .34s ease; }
+    @keyframes rowIn{ from{ opacity:0; transform:translateY(-9px) } to{ opacity:1; transform:none } }
+    .rtRow.is-nudge{ animation:nudge .38s ease; }
+    @keyframes nudge{ 0%,100%{ transform:none } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
+
+    .rowMid{ display:flex; align-items:center; justify-content:center; }
+    .howChip{
+      font-size:.68rem; font-weight:900; color:var(--muted); background:#f1f5f9;
+      border:1px solid var(--border); border-radius:999px; padding:2px 8px; white-space:nowrap;
+      max-width:84px; overflow:hidden; text-overflow:ellipsis; text-align:center;
+    }
+    .rtRow.is-win .howChip{ background:#dcfce7; border-color:#86efac; color:var(--green-dark); }
+    /* a row you can take back is a row you can risk: with delete on every row,
+       any number of groups is worth trying, and the graph rescales when it goes */
+    .delBtn{
+      position:absolute; right:5px; top:50%; transform:translateY(-50%);
+      width:24px; height:24px; border-radius:8px; border:none; background:none; cursor:pointer;
+      color:var(--line-soft); font-size:15px; font-weight:900; line-height:1;
+      opacity:.45; transition:.14s ease; display:grid; place-items:center;
+    }
+    .rtRow:hover .delBtn{ opacity:1; }
+    .delBtn:hover{ background:#fef2f2; color:var(--red); opacity:1; }
+    .delBtn:focus-visible{ outline:none; opacity:1; box-shadow:0 0 0 3px rgba(220,38,38,.28); }
+
+    .overTag{
+      position:absolute; right:32px; top:50%; transform:translateY(-50%);
+      font-size:.66rem; font-weight:900; color:var(--orange-dark); background:#fff7ed;
+      border:1px solid #fed7aa; border-radius:999px; padding:2px 7px; white-space:nowrap;
+    }
+    .winTick{ position:absolute; right:32px; top:50%; transform:translateY(-50%); color:var(--green-dark); font-size:1.15rem; font-weight:900; }
+
+    /* the same operation, done to both columns — flashed beside each number */
+    .opFlash{
+      position:absolute; top:50%; transform:translateY(-50%);
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.05rem;
+      color:#fff; background:var(--purple); border-radius:999px; padding:2px 9px;
+      box-shadow:0 6px 16px rgba(124,58,237,.35); pointer-events:none;
+      animation:opF 1.5s ease forwards;
+    }
+    @keyframes opF{ 0%{ opacity:0; transform:translateY(-50%) scale(.6) } 18%{ opacity:1; transform:translateY(-50%) scale(1.1) } 70%{ opacity:1; transform:translateY(-50%) scale(1) } 100%{ opacity:0; transform:translateY(-50%) scale(1) } }
+
+    /* the row being entered: the Groups cell is the only thing a click lands
+       on, and the pair is committed as one thing, the way a coordinate is */
+    .rtNew{
+      position:relative; display:grid; grid-template-columns:1fr 74px 1fr; align-items:center; gap:6px;
+      margin:3px 0 1px; padding:5px 8px; border-radius:12px;
+      border:2px dashed var(--border); transition:border-color .14s ease,background .14s ease;
+    }
+    .rtNew.is-live{ border-style:solid; border-color:var(--blue); background:#f8fafc; }
+    .rtNew.is-live.stage-t{ border-color:var(--purple); background:#faf9ff; }
+    .rtNew.is-shake{ animation:nudge .4s ease; border-color:var(--red); background:#fef2f2; }
+    .gCell{
+      display:block; width:100%; border:none; background:none; padding:4px 0; border-radius:10px;
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:clamp(1.35rem,2.5vw,1.85rem);
+      text-align:center; line-height:1.12; color:var(--blue-dark); cursor:pointer; transition:background .14s ease;
+    }
+    .gCell:hover{ background:rgba(37,99,235,.09); }
+    .gCell:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.2); }
+    .newHint{
+      font-family:var(--uiFont); font-weight:900; font-size:.86rem; color:var(--line-soft);
+      letter-spacing:-.01em;
+    }
+    .gCell.locked{ cursor:default; }
+    .gCell.locked:hover{ background:none; }
+    .rtIn{
+      display:block; width:min(100%,168px); margin:0 auto;
+      border:2px solid var(--blue); border-radius:11px; padding:2px 8px; background:#fff;
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:clamp(1.3rem,2.4vw,1.7rem);
+      text-align:center; color:var(--blue-dark);
+    }
+    .rtIn.tot{ border-color:var(--purple); color:var(--ink); }
+    .rtIn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.18); }
+    .rtIn.tot:focus-visible{ box-shadow:0 0 0 4px rgba(124,58,237,.18); }
+    .askChip{
+      font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:.98rem;
+      color:var(--purple-dark); background:#f5f3ff; border:1px solid #ddd6fe;
+      border-radius:999px; padding:2px 9px; white-space:nowrap;
+    }
+
+    #confLayer{ position:fixed; inset:0; pointer-events:none; z-index:210; }
+    .conf{
+      position:absolute; width:8px; height:13px; border-radius:2px; opacity:0;
+      animation:confFly var(--d,900ms) cubic-bezier(.15,.7,.35,1) forwards;
+    }
+    @keyframes confFly{
+      0%{ opacity:1; transform:translate(0,0) rotate(0deg) }
+      100%{ opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--r)) }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .conf{ display:none; }
+      .rtNew.is-shake{ animation:none; }
+    }
+
+    .rtTarget{
+      display:grid; grid-template-columns:1fr 74px 1fr; align-items:center; gap:6px;
+      margin-top:6px; padding:7px 8px; border-top:2px dashed var(--line-soft);
+      background:linear-gradient(180deg,rgba(249,115,22,.07),transparent);
+      border-radius:0 0 12px 12px;
+    }
+    .rtTarget .v{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:clamp(1.4rem,2.6vw,1.95rem); text-align:center; }
+    .rtTarget .vg{ color:var(--orange-dark); }
+    .rtTarget .vt{ color:var(--orange-dark); }
+    .rtTarget.is-done .vg,.rtTarget.is-done .vt{ color:var(--green-dark); }
+    .rtTarget .goalChip{
+      justify-self:center; font-size:.66rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      color:var(--orange-dark); background:#fff7ed; border:1px solid #fed7aa; border-radius:999px; padding:3px 8px;
+    }
+    .rtTarget.is-done .goalChip{ color:var(--green-dark); background:#dcfce7; border-color:#86efac; }
+
+    /* ---------- move bar ---------- */
+    .moveCard{ background:var(--card); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); padding:11px 15px 12px; display:grid; gap:9px; }
+    .moveLead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-height:38px; }
+    .moveLab{ font-weight:900; font-size:.92rem; color:var(--line); }
+    .moveLab em{ font-style:normal; color:var(--blue-dark); font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.1em; }
+    .opBtn{
+      appearance:none; cursor:pointer; border:2px solid var(--purple); background:#fff; color:var(--purple-dark);
+      padding:7px 13px; border-radius:12px; font-family:var(--mathFont); font-weight:var(--mathWeight);
+      font-size:1.12rem; line-height:1.1; transition:.15s ease; min-width:56px;
+    }
+    .opBtn:hover{ background:var(--purple); color:#fff; transform:translateY(-1px); }
+    .opBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(124,58,237,.22); }
+    .opBtn.wide{ font-family:var(--uiFont); font-weight:900; font-size:.9rem; }
+    .opBtn.comb{ border-color:var(--green-dark); color:var(--green-dark); }
+    .opBtn.comb:hover{ background:var(--green-dark); color:#fff; }
+    .opHint{ font-size:.78rem; font-weight:750; color:var(--muted); }
+    .plot{ width:100%; height:auto; display:block; max-height:min(36vh,320px); }
+    .plot .grid{ stroke:#eef2f7; stroke-width:1; }
+    .plot .axis{ stroke:var(--line); stroke-width:2; }
+    .plot .tickLab{ font-family:var(--uiFont); font-size:11px; font-weight:800; fill:var(--muted); }
+    .plot .ptLab,.plot .targetLab,.plot .tickLab{ paint-order:stroke; stroke:#fff; stroke-width:3.5; stroke-linejoin:round; }
+    .plot .axLab{ font-family:var(--uiFont); font-size:11.5px; font-weight:950; fill:var(--line); letter-spacing:.02em; }
+    .plot .targetLine{ stroke:var(--orange); stroke-width:2; stroke-dasharray:6 5; }
+    .plot .targetLab{ font-family:var(--uiFont); font-size:11.5px; font-weight:950; fill:var(--orange-dark); }
+    .plot .ray{ stroke:var(--purple); stroke-width:2.5; opacity:.55; }
+    .plot .pt{ fill:var(--blue); stroke:#fff; stroke-width:2; }
+    .plot .pt.anchor{ fill:var(--blue-dark); }
+    .plot .pt.over{ fill:var(--orange); }
+    .plot .pt.sel{ stroke:var(--blue-dark); stroke-width:3; }
+    .plot .pt.win{ fill:var(--green-dark); }
+    /* ---------- Ratio Table Division (2026-11-30 shell) ---------- */
+    .stmt{ font-size:clamp(2.1rem,3.8vw,3.3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.4rem,4.4vw,3.8rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.8rem,5.2vw,4.4rem); }
+    .stmt .dv{ color:var(--blue-dark); } .stmt .ds{ color:var(--purple-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .ansV{ color:var(--green-dark); display:inline-block; animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .rtWrap{ position:absolute; inset:0; display:flex; gap:14px; justify-content:center; }
+    .tableBox{ flex:1 1 auto; max-width:680px; min-width:0; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:18px; padding:10px 12px 8px; background:#fff; }
+    .tableBox .rtBody{ flex:1 1 auto; max-height:none; min-height:0; }
+    .tableBox .rtRow, .tableBox .rtNew{ padding-top:1px; padding-bottom:1px; }
+    .tableBox .rtRow .v{ font-size:clamp(1.25rem,2.2vw,1.7rem); line-height:1.25; }
+    .tableBox .rtHead{ padding-bottom:5px; } .tableBox .rtTarget{ padding:4px 8px; } .tableBox .rtTarget .v{ font-size:clamp(1.3rem,2.3vw,1.75rem); }
+    .tableBox .moveStrip{ min-height:46px; padding-top:6px; }
+    .graphBox{ flex:0 0 40%; max-width:440px; min-width:0; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:18px; padding:10px 12px; background:#fff; }
+    .graphBox .plot{ flex:1 1 auto; max-height:none; height:100%; min-height:0; }
+    .gcTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .gcNote{ margin:4px 0 0; font-size:.76rem; font-weight:750; color:var(--muted); line-height:1.35; }
+    .moveStrip{ flex:0 0 auto; min-height:52px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .qRow{ display:flex; align-items:center; gap:7px; font-family:var(--mathFont); font-size:1.35rem; font-weight:700; color:var(--line); }
+    .qRow .numIn{ width:3.8em; height:42px; font-size:1.35rem; } .qRow .numIn.dv{ color:var(--blue-dark); width:4.6em; } .qRow .numIn.ds{ color:var(--purple-dark); }
+    .qMsg{ margin:7px 0 0; font-size:.78rem; font-weight:800; color:var(--red); line-height:1.35; }
+    .goal{ display:flex; align-items:baseline; justify-content:space-between; margin-top:10px; font-weight:850; font-size:.86rem; color:var(--muted); }
+    .goal b{ font-family:var(--mathFont); font-size:1.5rem; color:var(--orange-dark); }
+    .goal b.ok{ color:var(--green-dark); }
+    .brBox{ margin-top:8px; padding:8px 10px; border-radius:12px; background:#fff7ed; border:1px solid #fed7aa; font-size:.8rem; font-weight:800; color:var(--orange-dark); line-height:1.4; }
+    .sLine .m .gq{ color:var(--blue-dark); } .sLine .m .tq{ color:var(--ink); } .sLine .m .ok{ color:var(--green-dark); } .sLine .m .ov{ color:var(--orange-dark); }
+    .hint .ok{ color:var(--green-dark); } .hint .ov, .hint .warn{ color:var(--orange-dark); }
+    .sLine .lab .op{ color:var(--purple-dark); font-family:var(--mathFont); }
+    @media (max-width:980px){ .rtWrap{ position:relative; flex-direction:column; } .graphBox{ flex:0 0 auto; max-width:none; height:300px; } .tableBox .rtBody{ max-height:340px; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Division with a Ratio Table</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Numbers</span>
+              <select id="levelSel" aria-label="Number range">
+                <option value="friendly" selected>Divide by 2&ndash;12</option>
+                <option value="twoDigit">Divide by 15, 20, 25 or 50</option>
+              </select>
+            </label>
+            <p class="settingsNote" id="levelNote">Divisors a Stage 3 class already knows, so the first rows are recall, not calculation.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="graphToggle"><span class="track"></span><span>Graph the rows</span></label>
+            <label class="sw"><input type="checkbox" id="bracketToggle"><span class="track"></span><span>Between which rows?</span></label>
+            <p class="settingsNote">Each row is a point on the graph. They line up through (0, 0) because every row is the same rate.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-3/number/ratio-table-division.html">Worksheet Creator<small>Printable A4: tables to finish, build your own, graph it, use it</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/halve-and-halve-again/">Halve and Halve Again<small>Dividing by 2, 4 or 8 by halving a bar</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/division-grouping-bubbles/">Division by Grouping<small>Share into bubbles a chunk at a time</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="pTitle" style="padding:8px 4px" id="boardLead">How many groups of 15 make 270?</div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-MR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="rtWrap">
+            <div class="tableBox">
+              <div class="rtHead">
+                <div class="hCol">Groups<b id="hGroups">of 15</b></div>
+                <div class="spine"><span class="arw">&rarr;</span><span id="spineTxt">&times;15</span></div>
+                <div class="hCol">Total<b>altogether</b></div>
+              </div>
+              <div class="rtBody" id="rtBody"></div>
+              <div class="rtTarget" id="rtTarget">
+                <div class="v vg" id="tGroups">?</div>
+                <div class="goalChip">Goal</div>
+                <div class="v vt" id="tTotal">270</div>
+              </div>
+              <div class="moveStrip" id="moveStrip"></div>
+            </div>
+            <div class="graphBox" id="graphBox" hidden>
+              <span class="gcTitle">Every row as a point</span>
+              <svg class="plot" id="plot" viewBox="0 0 360 300" role="img" aria-label="Graph of groups against total"></svg>
+              <p class="gcNote" id="gcNote"></p>
+            </div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="qRow">
+            <input class="numIn dv" id="inDv" type="number" inputmode="numeric" min="2" max="9999" aria-label="Number to divide">
+            <span>&divide;</span>
+            <input class="numIn ds" id="inDs" type="number" inputmode="numeric" min="2" max="99" aria-label="Size of each group">
+            <span>=</span><span style="color:var(--line-soft)">?</span>
+          </div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <div class="goal"><span id="goalTxt">Groups of 15 needed to make 270</span><b id="goalAns">?</b></div>
+          <div class="brBox" id="brBox" hidden></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="How we built it">
+          <div class="pHead"><span class="pTitle">How we built it</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd> next row &middot; <kbd>&larr;</kbd> undo &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <div id="confLayer" aria-hidden="true"></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const MINUS = "−", TIMES = "×", DIVIDE = "÷";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const MAXROWS = 14;
+
+  /* THE IDEA: start from what you know (1 group is 15) and build rows you can work out — ten times it, double
+     it, halve it, add two rows, take one from another — until a row lands on the number. Every move does the SAME
+     thing to both columns, so the rate never changes. Next builds an efficient table for a demonstration: the
+     place-value units (10, 100), each digit's worth by doubling, ×5 or 10 − 1, then the parts added together.
+     The class can make its own rows at any time; Next only adds what the table is missing. */
+  const S = {
+    dv:270, ds:15, rows:[], sel:[], nextId:1, entry:null, flash:null, lastKey:"",
+    set:{ level:"friendly", graph:false, bracket:false }
+  };
+  const STORE = "mmt.ratioDiv.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const rowById = id => S.rows.find(r => r.id === id) || null;
+  const rowG = g => S.rows.find(r => r.g === g) || null;
+  const winRow = () => S.rows.find(r => r.t === S.dv) || null;
+  const isAnchor = r => S.rows.length > 0 && r.id === S.rows[0].id;
+  const grp = n => n + (n === 1 ? " group" : " groups");
+  const q = () => S.dv / S.ds;
+
+  /* ------------------------------------------------------------ questions */
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function generate(){
+    for(let i = 0; i < 60; i++){
+      let d, k;
+      if(S.set.level === "twoDigit"){ d = pick([15, 20, 25, 50]); k = 4 + Math.floor(Math.random() * 21); }
+      else { d = pick([2,3,4,5,6,7,8,9,10,11,12]); k = 3 + Math.floor(Math.random() * 18); }
+      if(k === 10 || k === 20) k += 1 + Math.floor(Math.random() * 3);
+      if(d + "/" + d * k === S.lastKey) continue;
+      return { dv:d * k, ds:d };
+    }
+    return { dv:270, ds:15 };
+  }
+
+  /* ------------------------------------------------------------ the efficient plan */
+  function planMoves(){
+    const Q = q(), P = [], have = new Set([1]);
+    const add = (g, op, a, b, k) => { if(!have.has(g) && g >= 1){ P.push({ g, op, a, b, k }); have.add(g); } };
+    const build = (m, u) => {
+      if(m <= 1) return;
+      if([2, 3, 5, 10].includes(m)) add(m * u, "x", u, null, m);
+      else if(m === 4){ add(2 * u, "x", u, null, 2); add(4 * u, "x", 2 * u, null, 2); }
+      else if(m === 6){ add(3 * u, "x", u, null, 3); add(6 * u, "x", 3 * u, null, 2); }
+      else if(m === 7){ add(5 * u, "x", u, null, 5); add(2 * u, "x", u, null, 2); add(7 * u, "+", 5 * u, 2 * u); }
+      else if(m === 8){ add(2 * u, "x", u, null, 2); add(4 * u, "x", 2 * u, null, 2); add(8 * u, "x", 4 * u, null, 2); }
+      else if(m === 9){ add(10 * u, "x", u, null, 10); add(9 * u, "-", 10 * u, u); }
+    };
+    const digits = String(Q).split("").map(Number).reverse();      /* ones, tens, hundreds… */
+    for(let i = 1; i < digits.length; i++) add(Math.pow(10, i), "x", Math.pow(10, i - 1), null, 10);
+    const parts = [];
+    for(let i = digits.length - 1; i >= 0; i--){ if(digits[i]){ const u = Math.pow(10, i); build(digits[i], u); parts.push(digits[i] * u); } }
+    let sum = parts[0];
+    for(let j = 1; j < parts.length; j++){ add(sum + parts[j], "+", sum, parts[j]); sum += parts[j]; }
+    return P;
+  }
+  function nextPlanned(){ return planMoves().find(m => !rowG(m.g)) || null; }
+  function doPlanned(m){
+    const A = rowG(m.a), B = m.b != null ? rowG(m.b) : null;
+    if(!A || (m.b != null && !B)) return null;
+    if(m.op === "x") return tryAdd(m.g, A.t * m.k, `${A.g} ${TIMES}${m.k}`, [A.id], TIMES + m.k);
+    if(m.op === "+") return tryAdd(m.g, A.t + B.t, `${A.g} + ${B.g}`, [A.id, B.id], null);
+    if(m.op === "-") return tryAdd(m.g, A.t - B.t, `${A.g} ${MINUS} ${B.g}`, [A.id, B.id], null);
+    return null;
+  }
+
+  /* ------------------------------------------------------------ rows */
+  function resetTable(){ S.rows = [{ id:S.nextId++, g:1, t:S.ds, how:"the start", parents:[] }]; S.sel = []; S.entry = null; }
+  function tryAdd(g, t, how, parents, op){
+    if(!Number.isInteger(g) || g < 1){ say("That would not leave a whole number of groups.", "warn"); return null; }
+    if(S.rows.length >= MAXROWS){ say(`The table is full ${MINUS} take a row out or start again.`, "warn"); return null; }
+    const dup = rowG(g); if(dup){ nudge(dup, `${grp(g)} is already in the table.`); return null; }
+    const row = { id:S.nextId++, g, t, how, parents:parents || [] };
+    S.rows.push(row); S.sel = [];
+    S.flash = t === S.dv ? { m:`${grp(g)} of ${S.ds} make ${S.dv}.`, t:"good" } : t > S.dv ? { m:`Past ${S.dv} ${MINUS} you can take a row away later.`, t:"warn" } : { m:"Locked in. What can you make from these rows?", t:"good" };
+    paint();
+    const el = document.querySelector(`[data-row="${row.id}"]`);
+    if(el){ el.classList.add("is-new"); if(op) flashOp(el, op); el.scrollIntoView({ block:"nearest" }); if(t === S.dv) celebrate(el); }
+    return row;
+  }
+  function flashOp(rowEl, label){ [.24, .76].forEach(f => { const b = document.createElement("span"); b.className = "opFlash"; b.textContent = label; b.style.left = `calc(${f * 100}% - 22px)`; rowEl.appendChild(b); setTimeout(() => b.remove(), 1600); }); }
+  function nudge(row, msg){ say(msg, "warn"); if(row){ const el = document.querySelector(`[data-row="${row.id}"]`); if(el){ el.classList.remove("is-nudge"); void el.offsetWidth; el.classList.add("is-nudge"); } } }
+  function scaleMove(row, k, up){ return { g:up ? row.g * k : row.g / k, t:up ? row.t * k : row.t / k, how:`${row.g} ${up ? TIMES : DIVIDE}${k}`, parents:[row.id], op:(up ? TIMES : DIVIDE) + k }; }
+  function combineMove(a, b, plus){
+    const hi = a.g >= b.g ? a : b, lo = a.g >= b.g ? b : a;
+    return { g:plus ? a.g + b.g : hi.g - lo.g, t:plus ? a.t + b.t : hi.t - lo.t, how:plus ? `${a.g} + ${b.g}` : `${hi.g} ${MINUS} ${lo.g}`, parents:[a.id, b.id], op:null };
+  }
+  function moveOptions(row){
+    const out = [];
+    [2, 3, 5, 10].forEach(k => { if(row.g * k <= 9999 && !rowG(row.g * k)) out.push({ label:TIMES + k, mv:scaleMove(row, k, true) }); });
+    [2, 3, 5, 10].forEach(k => { if(row.g % k === 0 && row.t % k === 0 && row.g / k >= 1 && !rowG(row.g / k)) out.push({ label:DIVIDE + k, mv:scaleMove(row, k, false) }); });
+    return out;
+  }
+  const commit = mv => { S.entry = null; return tryAdd(mv.g, mv.t, mv.how, mv.parents, mv.op); };
+  function toggleSel(id){ const i = S.sel.indexOf(id); if(i >= 0) S.sel.splice(i, 1); else { S.sel.push(id); if(S.sel.length > 2) S.sel.shift(); } S.entry = null; paint(); }
+  function deleteRow(id){
+    const i = S.rows.findIndex(r => r.id === id); if(i < 1) return;
+    const gone = S.rows[i]; S.rows.splice(i, 1); S.sel = S.sel.filter(x => x !== id); S.entry = null;
+    S.flash = { m:`${grp(gone.g)} taken out.`, t:null }; paint();
+  }
+  function celebrate(el){
+    if(reduceMotion) return;
+    const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, cols = ["#2563eb", "#22c55e", "#7c3aed", "#f97316", "#db2777", "#0891b2"];
+    for(let i = 0; i < 16; i++){
+      const p = document.createElement("span"); p.className = "conf"; const ang = Math.PI * 2 * i / 16 + Math.random() * .4, dist = 70 + Math.random() * 110;
+      p.style.left = cx + "px"; p.style.top = cy + "px"; p.style.background = cols[i % cols.length];
+      p.style.setProperty("--x", Math.cos(ang) * dist + "px"); p.style.setProperty("--y", (Math.sin(ang) * dist + 60) + "px");
+      p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); p.style.setProperty("--d", (760 + Math.random() * 340) + "ms");
+      $("confLayer").appendChild(p); setTimeout(() => p.remove(), 1250);
+    }
+  }
+
+  /* ------------------------------------------------------------ typed rows (a pair, like a coordinate) */
+  function openEntry(){ if(winRow() || S.rows.length >= MAXROWS) return; S.entry = { stage:"g", g:null }; S.sel = []; paint(); focusEntry(); }
+  function cancelEntry(){ S.entry = null; paint(); }
+  function focusEntry(){ const inp = $("entryT") || $("entryG"); if(inp){ inp.focus(); inp.select(); } }
+  function takeGroups(){
+    const raw = String($("entryG").value).trim();
+    if(!/^\d+$/.test(raw)) return say("Type a whole number of groups, then press Enter.", "warn");
+    const g = parseInt(raw, 10);
+    if(g < 1 || g > 9999) return say("At least one group, and fewer than ten thousand.", "warn");
+    const dup = rowG(g); if(dup) return nudge(dup, `${grp(g)} is already in the table.`);
+    S.entry = { stage:"t", g }; paint(); focusEntry(); say(`Now the total: ${g} ${TIMES} ${S.ds} = ?`, null);
+  }
+  function takeTotal(){
+    const e = S.entry, raw = String($("entryT").value).trim();
+    if(!/^\d+$/.test(raw)) return say("Type the total, then press Enter.", "warn");
+    const t = parseInt(raw, 10);
+    if(t !== e.g * S.ds){
+      const line = $("entryLine"); if(line){ line.classList.remove("is-shake"); void line.offsetWidth; line.classList.add("is-shake"); }
+      say(`Not that one. ${grp(e.g)} of ${S.ds} ${MINUS} try again.`, "warn");
+      setTimeout(() => { if(S.entry !== e) return; S.entry = { stage:"g", g:null }; paint(); focusEntry(); }, 420);
+      return;
+    }
+    S.entry = S.rows.length + 1 < MAXROWS ? { stage:"g", g:null } : null;
+    const row = tryAdd(e.g, t, "typed", [], null);
+    if(!row || winRow()){ S.entry = null; paint(); }
+    if(row) focusEntry();
+  }
+
+  /* ------------------------------------------------------------ painting */
+  let sayMsg = null;
+  function say(m, tone){ sayMsg = { m, tone }; paintHint(); }
+  function paint(){
+    if(S.flash){ sayMsg = { m:S.flash.m, tone:S.flash.t }; S.flash = null; }
+    const W = winRow();
+    $("stmt").innerHTML = `<span class="dv">${S.dv}</span><span>&divide;</span><span class="ds">${S.ds}</span><span>=</span>` + (W ? `<span class="ansV">${W.g}</span>` : `<span class="q">?</span>`);
+    $("boardLead").textContent = `How many groups of ${S.ds} make ${S.dv}?`;
+    $("hGroups").textContent = "of " + S.ds; $("spineTxt").textContent = TIMES + S.ds;
+    paintTable(); paintMoves(); paintGraph(); paintSide(); paintHint();
+  }
+  function paintTable(){
+    const body = $("rtBody"); body.textContent = "";
+    const parents = new Set(); if(S.sel.length === 1){ const r = rowById(S.sel[0]); if(r) r.parents.forEach(p => parents.add(p)); }
+    const W = winRow();
+    S.rows.forEach(r => {
+      const el = document.createElement("div"); el.className = "rtRow"; el.dataset.row = r.id;
+      if(isAnchor(r)) el.classList.add("is-anchor");
+      if(S.sel.includes(r.id)) el.classList.add("is-sel"); else if(parents.has(r.id)) el.classList.add("is-parent");
+      if(r.t > S.dv) el.classList.add("is-over");
+      if(W && r.t === S.dv) el.classList.add("is-win");
+      const g = document.createElement("button"); g.type = "button"; g.className = "v vg gCell"; g.textContent = r.g;
+      g.setAttribute("aria-pressed", S.sel.includes(r.id) ? "true" : "false"); g.setAttribute("aria-label", `${grp(r.g)}, total ${r.t}`);
+      g.addEventListener("click", () => toggleSel(r.id));
+      const mid = document.createElement("div"); mid.className = "rowMid"; mid.innerHTML = `<span class="howChip" title="${r.how}">${r.how}</span>`;
+      const t = document.createElement("div"); t.className = "v vt"; t.textContent = r.t;
+      el.append(g, mid, t);
+      if(W && r.t === S.dv){ const tk = document.createElement("span"); tk.className = "winTick"; tk.textContent = "✓"; el.appendChild(tk); }
+      else if(r.t > S.dv){ const tg = document.createElement("span"); tg.className = "overTag"; tg.textContent = "past " + S.dv; el.appendChild(tg); }
+      if(!isAnchor(r)){ const del = document.createElement("button"); del.type = "button"; del.className = "delBtn"; del.innerHTML = "&times;"; del.title = "Take this row out"; del.addEventListener("click", e => { e.stopPropagation(); deleteRow(r.id); }); el.appendChild(del); }
+      body.appendChild(el);
+    });
+    if(!W && (S.rows.length < MAXROWS || S.entry)){
+      const line = document.createElement("div"); line.className = "rtNew" + (S.entry ? " is-live" + (S.entry.stage === "t" ? " stage-t" : "") : ""); line.id = "entryLine";
+      const L = document.createElement("div"), M = document.createElement("div"), R = document.createElement("div"); M.className = "rowMid";
+      if(!S.entry){ const b = document.createElement("button"); b.type = "button"; b.className = "gCell newHint"; b.textContent = "+ add a row"; b.addEventListener("click", openEntry); L.appendChild(b); }
+      else if(S.entry.stage === "g"){
+        const inp = document.createElement("input"); inp.id = "entryG"; inp.className = "rtIn"; inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off"; inp.placeholder = "?"; inp.setAttribute("aria-label", "How many groups");
+        inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); takeGroups(); } else if(e.key === "Escape"){ e.preventDefault(); cancelEntry(); } });
+        L.appendChild(inp);
+      } else {
+        L.innerHTML = `<div class="v vg gCell locked">${S.entry.g}</div>`; M.innerHTML = `<span class="askChip">${S.entry.g} ${TIMES} ${S.ds}</span>`;
+        const inp = document.createElement("input"); inp.id = "entryT"; inp.className = "rtIn tot"; inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off"; inp.placeholder = "= ?"; inp.setAttribute("aria-label", `The total for ${grp(S.entry.g)}`);
+        inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); takeTotal(); } else if(e.key === "Escape"){ e.preventDefault(); cancelEntry(); } });
+        R.appendChild(inp);
+      }
+      line.append(L, M, R); body.appendChild(line);
+    }
+    $("tGroups").textContent = W ? String(W.g) : "?"; $("tTotal").textContent = S.dv; $("rtTarget").classList.toggle("is-done", !!W);
+  }
+  function paintMoves(){
+    const strip = $("moveStrip"); strip.textContent = "";
+    if(S.entry){ strip.innerHTML = `<span class="opHint">Type the groups, Enter, then the total. Escape drops the row.</span>`; return; }
+    if(winRow()){ strip.innerHTML = `<span class="opHint">Landed exactly on ${S.dv}. Take a row out to keep exploring, or start a new question.</span>`; return; }
+    if(S.sel.length === 0){ strip.innerHTML = `<span class="opHint">Pick a row's <b>Groups</b> to double it, ten-times it or halve it &mdash; or pick two rows to put together.</span>`; return; }
+    if(S.sel.length === 1){
+      const r = rowById(S.sel[0]), opts = moveOptions(r);
+      strip.innerHTML = `<span class="moveLab">From <em>${r.g} ${TIMES} ${S.ds} = ${r.t}</em> make:</span>`;
+      if(!opts.length) strip.insertAdjacentHTML("beforeend", `<span class="opHint">Every step from this row is already in the table.</span>`);
+      opts.forEach(o => { const b = document.createElement("button"); b.type = "button"; b.className = "opBtn"; b.textContent = o.label; b.addEventListener("click", () => commit(o.mv)); strip.appendChild(b); });
+      return;
+    }
+    const a = rowById(S.sel[0]), b = rowById(S.sel[1]);
+    strip.innerHTML = `<span class="moveLab">Using <em>${a.g}</em> and <em>${b.g}</em> groups:</span>`;
+    const add = combineMove(a, b, true), sub = combineMove(a, b, false);
+    const mk = (txt, mv) => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "opBtn comb wide"; btn.textContent = txt; btn.addEventListener("click", () => commit(mv)); strip.appendChild(btn); };
+    mk(`Add them (${add.g} groups)`, add);
+    if(sub.g >= 1) mk(`Take one from the other (${sub.g} groups)`, sub);
+  }
+  function paintSide(){
+    const W = winRow();
+    if(document.activeElement !== $("inDv")) $("inDv").value = S.dv;
+    if(document.activeElement !== $("inDs")) $("inDs").value = S.ds;
+    $("goalTxt").textContent = `Groups of ${S.ds} needed to make ${S.dv}`;
+    $("goalAns").textContent = W ? String(W.g) : "?"; $("goalAns").className = W ? "ok" : "";
+    const bx = $("brBox"); bx.hidden = !S.set.bracket;
+    if(S.set.bracket){
+      let under = null, over = null;
+      S.rows.forEach(r => { if(r.t < S.dv && (!under || r.t > under.t)) under = r; if(r.t > S.dv && (!over || r.t < over.t)) over = r; });
+      bx.textContent = W ? `Landed exactly on ${S.dv}.` : under && over ? `The answer is between ${under.g} and ${over.g} groups.` : under ? `More than ${grp(under.g)}. Build a row that goes past ${S.dv}.` : "Add a row and this says what the answer is between.";
+    }
+  }
+  function storyLines(){
+    const W = winRow();
+    const out = [{ t:"The question", m:`<span class="gq">${S.dv}</span> &divide; ${S.ds} = ?`, tip:`How many groups of ${S.ds} make ${S.dv}? Start from what you know.` }];
+    S.rows.forEach(r => {
+      const tot = r.t === S.dv ? `<span class="ok">${r.t}</span> &check;` : r.t > S.dv ? `<span class="ov">${r.t}</span> <span class="w">past ${S.dv}</span>` : `<span class="tq">${r.t}</span>`;
+      out.push({ t: isAnchor(r) ? "Start: 1 group" : r.how === "typed" ? `Worked out: ${grp(r.g)}` : `<span class="op">${r.how}</span> &rarr; ${grp(r.g)}`, m:`<span class="gq">${r.g}</span> &times; ${S.ds} = ${tot}` });
+    });
+    if(W) out.push({ t:`So ${S.dv} &divide; ${S.ds} = ${W.g}`, m:`<span class="gq">${W.g}</span> &times; ${S.ds} = ${S.dv} &nbsp;so&nbsp; ${S.dv} &divide; ${S.ds} = <span class="ok">${W.g}</span>`, tip:"The same fact, written both ways." });
+    return out;
+  }
+  function paintHint(){
+    const L = storyLines(), k = L.length - 1, steps = L.slice();
+    const nx = !winRow() ? nextPlanned() : null;
+    if(nx) steps.push({ t:"", btn: nx.op === "x" ? `${nx.a} ${TIMES}${nx.k}` : nx.op === "+" ? `${nx.a} + ${nx.b}` : `${nx.a} ${MINUS} ${nx.b}` });
+    let idle;
+    if(sayMsg) idle = `<span class="${sayMsg.tone === "warn" ? "warn" : sayMsg.tone === "good" ? "ok" : ""}">${sayMsg.m}</span>`;
+    else if(S.sel.length === 2) idle = "Add the two rows, or take one from the other.";
+    else if(S.sel.length === 1) idle = "What will this row give you? Predict, then press.";
+    else idle = `Pick a row to use it, add a row of your own, or press <b>Next</b> for the next row`;
+    shell.story(steps, k, { idle });
+    $("stepCount").textContent = `${S.rows.length} ${S.rows.length === 1 ? "row" : "rows"}`;
+    sayMsg = null;
+  }
+  /* ------------------------------------------------------------ graph */
+  function niceCeil(v){ if(v <= 0) return 1; const mag = Math.pow(10, Math.floor(Math.log10(v))), n = v / mag; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag; }
+  function el(name, attrs){ const e = document.createElementNS(SVGNS, name); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function paintGraph(){
+    $("graphBox").hidden = !S.set.graph; if(!S.set.graph) return;
+    const svg = $("plot"); svg.textContent = "";
+    const box = svg.getBoundingClientRect(), W = Math.max(260, box.width || 360), H = Math.max(200, box.height || 300);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const L = 46, R = 14, T = 26, B = 40, pw = W - L - R, ph = H - T - B;
+    const maxG = S.rows.reduce((m, r) => Math.max(m, r.g), 1), maxT = S.rows.reduce((m, r) => Math.max(m, r.t), S.dv);
+    const xMax = Math.max(niceCeil(maxG * 1.25), 4), yMax = Math.max(niceCeil(Math.max(maxT, S.dv) * 1.12), S.ds * 2);
+    const X = g => L + g / xMax * pw, Y = t => T + ph - t / yMax * ph;
+    const xs = niceCeil(xMax / 5), ys = niceCeil(yMax / 5);
+    for(let x = xs; x <= xMax + 1e-9; x += xs){ svg.appendChild(el("line", { class:"grid", x1:X(x), y1:T, x2:X(x), y2:T + ph })); const lb = el("text", { class:"tickLab", x:X(x), y:T + ph + 15, "text-anchor":"middle" }); lb.textContent = Math.round(x); svg.appendChild(lb); }
+    for(let y = ys; y <= yMax + 1e-9; y += ys){ svg.appendChild(el("line", { class:"grid", x1:L, y1:Y(y), x2:L + pw, y2:Y(y) })); const lb = el("text", { class:"tickLab", x:L - 7, y:Y(y) + 4, "text-anchor":"end" }); lb.textContent = Math.round(y); svg.appendChild(lb); }
+    svg.appendChild(el("line", { class:"axis", x1:L, y1:T, x2:L, y2:T + ph })); svg.appendChild(el("line", { class:"axis", x1:L, y1:T + ph, x2:L + pw, y2:T + ph }));
+    const ox = el("text", { class:"axLab", x:L + pw, y:T + ph + 31, "text-anchor":"end" }); ox.textContent = "Groups"; svg.appendChild(ox);
+    const oy = el("text", { class:"axLab", x:2, y:12, "text-anchor":"start" }); oy.textContent = "Total"; svg.appendChild(oy);
+    svg.appendChild(el("line", { class:"targetLine", x1:L, y1:Y(S.dv), x2:L + pw, y2:Y(S.dv) }));
+    const tl = el("text", { class:"targetLab", x:L + pw, y:Y(S.dv) - 6, "text-anchor":"end" }); tl.textContent = String(S.dv); svg.appendChild(tl);
+    if(S.rows.length >= 2){ const xe = Math.min(xMax, yMax / S.ds); svg.appendChild(el("line", { class:"ray", x1:X(0), y1:Y(0), x2:X(xe), y2:Y(xe * S.ds) })); }
+    const Wn = winRow();
+    S.rows.forEach(r => {
+      if(r.t > yMax || r.g > xMax) return;
+      const win = Wn && r.t === S.dv;
+      svg.appendChild(el("circle", { class:"pt" + (isAnchor(r) ? " anchor" : "") + (win ? " win" : r.t > S.dv ? " over" : "") + (S.sel.includes(r.id) ? " sel" : ""), cx:X(r.g), cy:Y(r.t), r:win ? 7 : 5.5 }));
+      if((isAnchor(r) && S.rows.length <= 3) || S.sel.includes(r.id) || win){
+        const lb = el("text", { class:"ptLab" + (win ? " win" : ""), x:Math.min(X(r.g) + 9, L + pw - 4), y:Y(r.t) - 10, "text-anchor":X(r.g) > L + pw - 60 ? "end" : "start" });
+        lb.textContent = `(${r.g}, ${r.t})`; svg.appendChild(lb);
+      }
+    });
+    $("gcNote").textContent = Wn ? `The line meets ${S.dv} at ${Wn.g} groups — the answer, read off the graph.` : "Each row is a point. They line up because every row is the same rate.";
+  }
+
+  /* ------------------------------------------------------------ the step buttons */
+  function next(){ if(S.entry){ cancelEntry(); } if(winRow()) return; const m = nextPlanned(); if(m) doPlanned(m); }
+  function back(){ if(S.entry){ cancelEntry(); return; } if(S.rows.length > 1){ S.rows.pop(); S.sel = []; paint(); } }
+  function again(){ resetTable(); sayMsg = { m:"Back to one group. Build it up again.", tone:null }; paint(); }
+  function showAll(){ let guard = 0; while(!winRow() && guard++ < 20){ const m = nextPlanned(); if(!m || !doPlanned(m)) break; } }
+  function setQuestion(dv, ds){ S.dv = dv; S.ds = ds; S.lastKey = ds + "/" + dv; resetTable(); $("qMsg").hidden = true; paint(); }
+  function newQ(){ const g = generate(); setQuestion(g.dv, g.ds); }
+
+  function useOwn(){
+    const a = Number($("inDv").value), b = Number($("inDs").value), msg = $("qMsg");
+    const bad = t => { msg.textContent = t; msg.hidden = false; };
+    if(!Number.isInteger(a) || !Number.isInteger(b) || a < 2 || b < 2) return bad("Type a number to divide, and a group size of 2 or more.");
+    if(a > 9999 || b > 99) return bad("Keep the number under 10 000 and the group size under 100.");
+    if(a % b) return bad(`${b} does not go into ${a} exactly — try another pair.`);
+    if(a / b < 2) return bad("That is fewer than two groups — there is no table to build.");
+    msg.hidden = true;
+    if(a !== S.dv || b !== S.ds) setQuestion(a, b);
+  }
+  ["inDv", "inDs"].forEach(id => { $(id).addEventListener("change", useOwn); $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $(id).blur(); } }); });
+  const NOTES = { friendly:"Divisors a Stage 3 class already knows, so the first rows are recall, not calculation.", twoDigit:"Group sizes short division makes hard — this is where a ratio table earns its place." };
+  $("levelSel").value = S.set.level; $("levelNote").textContent = NOTES[S.set.level] || NOTES.friendly;
+  $("graphToggle").checked = S.set.graph; $("bracketToggle").checked = S.set.bracket;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; $("levelNote").textContent = NOTES[S.set.level]; save(); newQ(); });
+  $("graphToggle").addEventListener("change", e => { S.set.graph = e.target.checked; save(); paint(); requestAnimationFrame(paintGraph); });
+  $("bracketToggle").addEventListener("change", e => { S.set.bracket = e.target.checked; save(); paint(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { paintGraph(); paintHint(); },
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(S.entry) cancelEntry(); }
+  });
+
+  window.__RTD__ = { S, planMoves, nextPlanned, doPlanned, setQuestion, next, back, again, showAll, toggleSel, commit, moveOptions, scaleMove, combineMove, winRow, ST:{ get length(){ return 16; } }, shell:() => shell };
+  newQ();
+})();
+</script>
+</body>
+</html>

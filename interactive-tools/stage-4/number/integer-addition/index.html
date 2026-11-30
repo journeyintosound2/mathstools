@@ -3,395 +3,325 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Integer Add/Subtract – Explore</title>
+  <title>Integer Add/Subtract — Explore | Mills Maths Tools</title>
+  <meta name="description" content="Adding and subtracting integers as moves on a number line: start, read the direction, jump to zero first when the move crosses it, then the rest." />
   <style>
     :root{
-      --bg:#f6f7fb;
-      --card:#ffffff;
-      --ink:#111827;
-      --muted:#6b7280;
-      --line:#111827;
-      --accent:#2563eb;   /* arrows */
-      --ok:#16a34a;       /* final answer */
-      --border:#e5e7eb;
-      --shadow: 0 10px 25px rgba(0,0,0,.08);
-      --radius: 18px;
-
-      --tick:#111827;
-      --dot:#111827;
-
-      --footer-h: 44px;
-
-      --animMs: 2000; /* arrow draw duration */
-      --easeOut: cubic-bezier(.16,.84,.21,1);
-
-      /* dotted arrow look */
-      --arrowW: 7;                /* ~2/3 of previous 10 */
-      --dash: 16;
-      --gap: 14;
-
-      --panelW: 340px;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
     *{ box-sizing:border-box; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: var(--footer-h);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
     }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    .wrap{ max-width: 1100px; margin: 22px auto 40px; padding: 0 16px; }
-    .card{
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 18px 18px 14px;
-      position: relative;
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:14px;
-      flex-wrap:wrap;
-      margin-bottom: 10px;
-    }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .brandBack{
-      display:inline-flex;
-      align-items:center;
-      gap:10px;
-      text-decoration:none;
-      color: var(--ink);
-      font-weight: 950;
-      border: 1px solid var(--border);
-      background:#fff;
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 10px 22px rgba(0,0,0,.06);
-      transition: transform .04s ease, filter .15s ease;
-      user-select:none;
-      white-space: nowrap;
-    }
-    .brandBack:active{ transform: scale(.98); }
-    .brandBack:hover{ filter: brightness(0.99); }
-    .brandBack img{ height: 26px; width:auto; display:block; }
-    .brandBack span{ font-size: 13px; letter-spacing:.1px; }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .qRow{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      flex: 1 1 420px;
-      min-width: 260px;
-    }
-    .qLabel{
-      font-weight: 950;
-      color: var(--ink);
-      margin-right: 12px;
-      font-size: 16px;
-      white-space: nowrap;
-    }
-    .qBox{
-      border: 2px solid #111827;
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-weight: 950;
-      font-size: 22px;
-      letter-spacing: .2px;
-      background:#fff;
-      min-width: 170px;
-      text-align:center;
-    }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    /* NEW: question row moved under buttons */
-    .qRowUnder{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      gap: 12px;
-      margin: 8px 0 6px;
-    }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    .btnrow{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      align-items:center;
-      justify-content:flex-end;
-    }
-    button{
-      border:none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 900;
-      cursor:pointer;
-      background:#f3f4f6;
-      color:#111827;
-      transition: transform .04s ease, filter .15s ease, opacity .2s ease;
-      user-select:none;
-    }
-    button:active{ transform: scale(.98); }
-    button.primary{ background: var(--accent); color:#fff; }
-    button.danger{ background:#fee2e2; color:#991b1b; }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-    /* -----------------------------
-       Tools dropdown (minimal add)
-       ----------------------------- */
-    .toolsWrap{ position: relative; display:inline-block; }
-    .toolsMenu{
-      position:absolute;
-      top: calc(100% + 10px);
-      left: 0;
-      width: 260px;
-      max-width: 90vw;
-      background:#fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 18px 36px rgba(0,0,0,.12);
-      padding: 10px;
-      display:none;
-      z-index: 800;
-    }
-    .toolsMenu.show{ display:block; }
-    .toolsMenuTitle{
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--muted);
-      padding: 6px 8px 8px;
-    }
-    .toolsMenuItem{
-      width:100%;
-      text-align:left;
-      background: transparent;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 10px;
-      font-weight: 950;
-      cursor:pointer;
-    }
-    .toolsMenuItem:hover{ background:#f3f4f6; }
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-    .stage{
-      margin-top: 14px;
-      padding: 12px 12px 18px;
-      border-radius: 16px;
-      background: linear-gradient(180deg,#ffffff, #f9fafb);
-      border: 1px solid #e5e7eb;
-      overflow:hidden;
-      position: relative;
-      min-height: 420px;
-    }
-    .svgwrap{ width:100%; height: 360px; }
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-    .stageActions{
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      display:flex;
-      justify-content:center;
-      gap: 18px;
-      pointer-events:none;
-    }
-    .navBtn{
-      pointer-events:auto;
-      border-radius: 999px;
-      padding: 12px 16px;
-      font-weight: 950;
-      box-shadow: 0 12px 24px rgba(0,0,0,.10);
-      min-width: 56px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap: 8px;
-    }
-    .navBtn[disabled]{
-      opacity: .45;
-      cursor:not-allowed;
-      transform:none;
-    }
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-    .hintRow{
-      margin-top: 10px;
-      text-align:center;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 850;
-    }
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-    .mmtFooter{
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: var(--footer-h);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding: 0 12px;
-      background: rgba(255,255,255,.92);
-      border-top: 1px solid rgba(229,231,235,.95);
-      backdrop-filter: blur(8px);
-      z-index: 500;
-      font-weight: 900;
-      color: #111827;
-      text-align:center;
-      font-size: 13px;
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
     }
-    .mmtFooter a{
-      color: var(--accent);
-      text-decoration:none;
-      font-weight: 950;
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
     }
-    .mmtFooter a:hover{ text-decoration: underline; }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-    /* Teacher settings drawer */
-    .overlay{
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,.35);
-      backdrop-filter: blur(2px);
-      z-index: 900;
-      display: none;
-    }
-    .overlay.show{ display:block; }
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-    .drawer{
-      position: fixed;
-      top: 0; right: 0;
-      height: 100%;
-      width: min(var(--panelW), 92vw);
-      background: rgba(255,255,255,.98);
-      border-left: 1px solid rgba(229,231,235,.95);
-      box-shadow: -18px 0 40px rgba(0,0,0,.12);
-      z-index: 950;
-      transform: translateX(102%);
-      transition: transform .22s ease;
-      display:flex;
-      flex-direction:column;
-    }
-    .drawer.show{ transform: translateX(0); }
-
-    .drawerHeader{
-      padding: 16px 16px 12px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 10px;
-      border-bottom: 1px solid rgba(229,231,235,.95);
-    }
-    .drawerTitle{
-      font-weight: 950;
-      font-size: 14px;
-      letter-spacing: .2px;
-      display:flex;
-      align-items:center;
-      gap: 10px;
-    }
-    .drawerTitle .pill{
-      font-size: 12px;
-      font-weight: 900;
-      color: #1f2937;
-      background:#f3f4f6;
-      border: 1px solid #e5e7eb;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .drawerClose{
-      border-radius: 999px;
-      padding: 8px 12px;
-      background:#f3f4f6;
-      font-weight: 950;
-    }
-
-    .drawerBody{
-      padding: 14px 16px 16px;
-      overflow:auto;
-      flex:1;
-    }
-    .field{
-      display:flex;
-      flex-direction:column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .field label{
-      font-size: 12px;
-      font-weight: 950;
-      color:#111827;
-    }
-    select{
-      appearance:none;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-weight: 900;
-      background:#fff;
-      color:#111827;
-      cursor:pointer;
-      outline:none;
-    }
-    .help{
-      font-size: 12px;
-      color: #6b7280;
-      line-height: 1.35;
-      font-weight: 750;
-      margin-top: 10px;
-    }
-    .drawerFooter{
-      padding: 12px 16px 16px;
-      border-top: 1px solid rgba(229,231,235,.95);
-      display:flex;
-      gap: 10px;
-      justify-content:flex-end;
-    }
-
-    /* SVG */
-    .baseline{ stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
-    .tickMajor{ stroke: var(--tick); stroke-width: 6; stroke-linecap: round; }
-
-    .tickUnit{
-      stroke: rgba(17,24,39,.55);
-      stroke-width: 3;
-      stroke-linecap: round;
-      opacity: 0;
-      transition: opacity .22s ease;
-    }
-
-    .dot{ fill: var(--dot); opacity: 0.92; }
-    .dot.zero{ opacity: 0.85; }
-    .dot.end{ fill: var(--ok); opacity: 0.95; }
-
-    .label{
-      font-size: 26px;
-      font-weight: 950;
-      fill: #111827;
-    }
-    .label.end{ fill: var(--ok); }
-
-    /* DOTTED arrow */
-    .arrowPath{
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: var(--arrowW);
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: var(--dash) var(--gap);
-    }
-    .arrowLabel{
-      font-size: 30px;
-      font-weight: 950;
-      fill: var(--accent);
-    }
-
-    @keyframes pop {
-      0%   { transform: scale(0.92); opacity: 0; }
-      60%  { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); }
-    }
-    .pop { animation: pop .22s ease-out both; transform-origin:center; }
+    /* ---------- Integer Add/Subtract — Explore ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .axis{ stroke:var(--line); stroke-width:3.2; stroke-linecap:round; }
+    .tick{ stroke:#94a3b8; stroke-width:1.6; }
+    .tick.five{ stroke:#64748b; stroke-width:2.1; }
+    .tick.lit{ stroke:var(--orange); stroke-width:3; }
+    .tick.lit2{ stroke:var(--purple); stroke-width:3; }
+    .tick.zero{ stroke:var(--ink); stroke-width:3.4; }
+    .lab{ font-family:var(--mathFont); font-weight:700; fill:var(--line); text-anchor:middle; dominant-baseline:hanging; }
+    .lab.small{ fill:#64748b; font-weight:600; }
+    .lab.zero{ fill:var(--ink); }
+    .lab.start{ fill:var(--blue-dark); }
+    .lab.end{ fill:var(--green-dark); }
+    .lab.q{ fill:var(--line-soft); }
+    .dot.start{ fill:var(--blue); stroke:#fff; stroke-width:3; }
+    .dot.end{ fill:var(--green); stroke:#fff; stroke-width:3; }
+    .dot.ghost{ fill:#fff; stroke:var(--line-soft); stroke-width:2.5; stroke-dasharray:3 3; }
+    .pill rect{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
+    .jump path{ fill:none; stroke-width:3.4; stroke-linecap:round; }
+    .jump.j1 path{ stroke:var(--orange); } .jump.j1 polygon{ fill:var(--orange); } .jump.j1 text{ fill:var(--orange-dark); }
+    .jump.j2 path{ stroke:var(--purple); } .jump.j2 polygon{ fill:var(--purple); } .jump.j2 text{ fill:#6d28d9; }
+    .jump text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .dirHint path{ fill:none; stroke:var(--blue); stroke-width:3; stroke-dasharray:7 6; stroke-linecap:round; }
+    .dirHint polygon{ fill:var(--blue); }
+    .dirHint text{ font-family:var(--uiFont); font-weight:900; fill:var(--blue-dark); text-anchor:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.8vw,4rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cB{ color:var(--blue-dark); } .stmt .cO{ color:var(--orange-dark); } .stmt .cP{ color:#6d28d9; } .stmt .cG{ color:var(--green-dark); }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cO, .hint .cO{ color:var(--orange-dark); } .sLine .m .cP, .hint .cP{ color:#6d28d9; } .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .ownRow{ display:flex; gap:8px; align-items:center; }
+    .ownRow .numIn{ flex:1; min-width:0; width:100%; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.35rem; height:44px; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -405,818 +335,551 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="topbar">
-        <a class="brandBack" href="https://www.millsmathstools.au" aria-label="Back to Mills Maths Tools">
-          <img src="../../../../assets/mmt.png" alt="MMT logo">
-          <span>Back to Mills Maths Tools</span>
-        </a>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Integer Add/Subtract &mdash; Explore</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Difficulty</span>
+              <select id="levelSel" aria-label="Difficulty">
+                <option value="sweet">Sweet (&minus;10 to 10)</option>
+                <option value="mild" selected>Mild (&minus;20 to 10)</option>
+                <option value="medium">Medium (&minus;100 to 50)</option>
+                <option value="spicy">Spicy (halves)</option>
+                <option value="extraHot">Extra Hot (tenths)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Crossing zero</span>
+              <select id="crossSel" aria-label="Questions that cross zero">
+                <option value="mix">Sometimes</option>
+                <option value="cross" selected>Mostly cross zero</option>
+                <option value="same">Never cross zero</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="dirToggle" checked><span class="track"></span><span>Show the direction step</span></label>
+            <label class="sw"><input type="checkbox" id="zeroToggle" checked><span class="track"></span><span>Jump to zero first</span></label>
+            <label class="sw"><input type="checkbox" id="fiveToggle"><span class="track"></span><span>Label every 5</span></label>
+            <p class="settingsNote">Sweet and Mild draw every whole number so the class can count the hops. From Medium the line shows only the start, zero and the end.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-4/number/integer-addition.html">Student Quiz<small>Saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/integer-addition.html">Worksheet Creator<small>Printable number-line questions</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-combined-signs/">Integer Add/Subtract &mdash; Vectors<small>Combined signs: 5 &minus; (&minus;3)</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/negatives-on-the-number-line/">Number Line &mdash; Missing Value<small>Find the step, count to the gap</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
 
-        <div class="btnrow">
-          <!-- Tools dropdown (minimal add) -->
-          <div class="toolsWrap">
-            <button id="toolsBtn" title="Tools">Tools ▲</button>
-            <div id="toolsMenu" class="toolsMenu" role="menu" aria-label="Tools menu">
-              <div class="toolsMenuTitle">Open in a new tab</div>
-              <button class="toolsMenuItem" type="button" data-open="student-quiz.html">Student Quiz</button>
-              <button class="toolsMenuItem" type="button" data-open="student-worksheet.html">Worksheet Creator</button>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Operation">
+            <button class="modeBtn" id="mode_mix" role="tab" aria-selected="true" type="button" title="Mixed (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&plusmn;</span><span class="txt">Mixed<small>add or subtract</small></span>
+            </button>
+            <button class="modeBtn" id="mode_add" role="tab" aria-selected="false" type="button" title="Adding (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">+</span><span class="txt">Adding<small>move right</small></span>
+            </button>
+            <button class="modeBtn" id="mode_sub" role="tab" aria-selected="false" type="button" title="Subtracting (3)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&minus;</span><span class="txt">Subtracting<small>move left</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-INT-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
             </div>
           </div>
-
-          <button id="settingsBtn" title="Teacher settings">Teacher settings</button>
-          <button id="resetBtn" class="danger" title="Reset this question (R)">Reset</button>
-          <button id="newBtn" class="primary" title="New question (Space)">New Q</button>
         </div>
-      </div>
-
-      <!-- MOVED: Question now centred below buttons, above diagram -->
-      <div class="qRowUnder" aria-label="Question">
-        <div class="qLabel">Question:</div>
-        <div id="qBox" class="qBox">—</div>
-      </div>
-
-      <div class="stage">
-        <svg id="svg" class="svgwrap" viewBox="0 0 1000 360" role="img" aria-label="number line"></svg>
-
-        <div class="stageActions">
-          <button id="backBtn" class="navBtn" title="Back (←)" aria-label="Back">◀</button>
-          <button id="fwdBtn" class="navBtn primary" title="Forward (→)" aria-label="Forward">▶</button>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Number line"></svg>
         </div>
-      </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
 
-      <div class="hintRow">
-        Shortcuts: ← / → step · Space = New Q · R = Reset
-      </div>
-    </div>
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="ownRow">
+            <input class="numIn" id="ownIn" autocomplete="off" spellcheck="false" aria-label="Type your own question, for example 5 - 13" placeholder="5 − 13">
+          </div>
+          <p class="pNote" id="ownNote">Type your own, like 5 &minus; 13 or &minus;4 + 9, and press Enter.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random question</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Where do we land?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>3</kbd> operation &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
-
-  <div class="mmtFooter">
-    This tool and more can be found at&nbsp;
-    <a href="https://www.millsmathstools.au">www.millsmathstools.au</a>
-  </div>
-
-  <!-- Teacher settings UI -->
-  <div id="overlay" class="overlay" aria-hidden="true"></div>
-  <aside id="drawer" class="drawer" aria-label="Teacher settings" aria-hidden="true">
-    <div class="drawerHeader">
-      <div class="drawerTitle">
-        Teacher settings
-        <span id="levelPill" class="pill">Mild</span>
-      </div>
-      <button id="closeDrawerBtn" class="drawerClose" aria-label="Close settings">✕</button>
-    </div>
-
-    <div class="drawerBody">
-      <div class="field">
-        <label for="levelSelect">Difficulty</label>
-        <select id="levelSelect">
-          <option value="sweet">Sweet</option>
-          <option value="mild">Mild</option>
-          <option value="medium">Medium</option>
-          <option value="spicy">Spicy</option>
-          <option value="extraHot">Extra Hot</option>
-        </select>
-      </div>
-
-      <div class="help" id="settingsHelp">
-        Sweet/Mild keep the “single unit tick” animation. Medium/Spicy/Extra Hot show only start, 0, and end markers.
-      </div>
-    </div>
-
-    <div class="drawerFooter">
-      <button id="cancelSettingsBtn">Cancel</button>
-      <button id="applySettingsBtn" class="primary">Apply</button>
-    </div>
-  </aside>
 
 <script>
-(() => {
-  // -----------------------------
-  // Settings
-  // -----------------------------
-  const SETTINGS_KEY = "mmt_int_addsub_explore_level";
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  /* THE IDEA: a + b moves b to the right of a, a − b moves b to the left. When the move crosses zero,
+     split it: the first part takes us exactly to zero (it is the size of the start), the rest carries
+     on past it. The two jumps then join into the one move the question asked for. */
   const LEVELS = {
-    sweet:    { name:"Sweet",     min:-10,  max: 10,  step:1,   showUnitTicks:true  },
-    mild:     { name:"Mild",      min:-20,  max: 10,  step:1,   showUnitTicks:true  }, // original design
-    medium:   { name:"Medium",    min:-100, max: 50,  step:1,   showUnitTicks:false },
-    spicy:    { name:"Spicy",     min:-100, max: 50,  step:0.5, showUnitTicks:false },
-    extraHot: { name:"Extra Hot", min:-100, max: 50,  step:0.1, showUnitTicks:false }
+    sweet:    { min:-10,  max:10, step:1,   units:true  },
+    mild:     { min:-20,  max:10, step:1,   units:true  },
+    medium:   { min:-100, max:50, step:1,   units:false },
+    spicy:    { min:-100, max:50, step:0.5, units:false },
+    extraHot: { min:-100, max:50, step:0.1, units:false }
   };
+  const STORE = "mmt.intExplore.v2";
+  const S = { a:5, op:"−", b:13, e:-8, step:0, p:1, anim:0, set:{ level:"mild", cross:"cross", mode:"mix", dir:true, zero:true, five:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const L = () => LEVELS[S.set.level] || LEVELS.mild;
 
-  function clampLevelKey(k){
-    return LEVELS[k] ? k : "mild";
+  /* ------------------------------------------------------------ numbers */
+  const dpOf = st => st === 1 ? 0 : 1;
+  const r = v => Math.round(v * 10) / 10;
+  function fmt(v){
+    v = r(v); const d = Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1;
+    const s = Math.abs(v).toFixed(d);
+    return v < 0 ? "−" + s : s;
   }
+  const crosses = () => S.a !== 0 && S.e !== 0 && (S.a > 0) !== (S.e > 0);
+  const toZero = () => Math.abs(S.a);              // size of the first jump when crossing
+  const rest = () => r(S.b - Math.abs(S.a));         // what is left after zero
+  const goesRight = () => S.op === "+";
+  const split = () => S.set.zero && crosses();
+  const cB = s => `<span class="cB">${s}</span>`, cO = s => `<span class="cO">${s}</span>`, cP = s => `<span class="cP">${s}</span>`, cG = s => `<span class="cG">${s}</span>`;
 
-  function loadLevelKey(){
-    try { return clampLevelKey(localStorage.getItem(SETTINGS_KEY) || "mild"); }
-    catch { return "mild"; }
-  }
-
-  function saveLevelKey(k){
-    try { localStorage.setItem(SETTINGS_KEY, k); } catch {}
-  }
-
-  let levelKey = loadLevelKey();
-  let cfg = LEVELS[levelKey];
-
-  // -----------------------------
-  // DOM
-  // -----------------------------
-  const svg = document.getElementById('svg');
-  const qBox = document.getElementById('qBox');
-
-  const newBtn = document.getElementById('newBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const backBtn = document.getElementById('backBtn');
-  const fwdBtn = document.getElementById('fwdBtn');
-
-  const settingsBtn = document.getElementById('settingsBtn');
-  const overlay = document.getElementById('overlay');
-  const drawer = document.getElementById('drawer');
-  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
-  const applySettingsBtn = document.getElementById('applySettingsBtn');
-  const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
-  const levelSelect = document.getElementById('levelSelect');
-  const levelPill = document.getElementById('levelPill');
-  const settingsHelp = document.getElementById('settingsHelp');
-
-  // Tools dropdown (minimal add)
-  const toolsBtn = document.getElementById('toolsBtn');
-  const toolsMenu = document.getElementById('toolsMenu');
-
-  function openTools(){
-    toolsMenu.classList.add("show");
-    toolsBtn.textContent = "Tools ▲";
-  }
-  function closeTools(){
-    toolsMenu.classList.remove("show");
-    toolsBtn.textContent = "Tools ▲";
-  }
-  function toggleTools(){
-    toolsMenu.classList.contains("show") ? closeTools() : openTools();
-  }
-
-  function syncSettingsUI(){
-    levelSelect.value = levelKey;
-    levelPill.textContent = LEVELS[levelKey].name;
-
-    const s = LEVELS[levelKey];
-    const stepTxt = (s.step === 1) ? "integers only"
-                  : (s.step === 0.5) ? "steps of 0.5"
-                  : "1 decimal place";
-    const tickTxt = s.showUnitTicks ? "Unit ticks animate between values." : "No unit ticks between values (start/0/end only).";
-
-    settingsHelp.textContent =
-      `${s.name}: range ${s.min} to ${s.max}, ${stepTxt}. ${tickTxt}`;
-  }
-
-  function openDrawer(){
-    syncSettingsUI();
-    overlay.classList.add("show");
-    drawer.classList.add("show");
-    overlay.setAttribute("aria-hidden","false");
-    drawer.setAttribute("aria-hidden","false");
-  }
-  function closeDrawer(){
-    overlay.classList.remove("show");
-    drawer.classList.remove("show");
-    overlay.setAttribute("aria-hidden","true");
-    drawer.setAttribute("aria-hidden","true");
-  }
-
-  // -----------------------------
-  // Helpers
-  // -----------------------------
-  const randInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
-
-  function clearSVG(){ while (svg.firstChild) svg.removeChild(svg.firstChild); }
-  function el(name, attrs={}, children=[]){
-    const n = document.createElementNS("http://www.w3.org/2000/svg", name);
-    for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-    for (const c of children) n.appendChild(c);
-    return n;
-  }
-  function textNode(str, attrs={}){
-    const t = el('text', attrs);
-    t.textContent = str;
-    return t;
-  }
-
-  // Numeric formatting (avoid ugly floating artefacts)
-  function fmtNum(n){
-    if (cfg.step === 1) return String(Math.round(n));
-    if (cfg.step === 0.5){
-      const s = (Math.round(n * 2) / 2).toFixed(1);
-      return s.endsWith(".0") ? s.slice(0,-2) : s;
+  function makeQuestion(){
+    const lv = L(), sc = lv.step === 1 ? 1 : (lv.step === .5 ? 2 : 10);
+    const want = S.set.cross === "cross" ? Math.random() < .8 : (S.set.cross === "same" ? false : null);
+    for(let t = 0; t < 4000; t++){
+      const a = rnd(lv.min * sc, lv.max * sc) / sc;
+      const op = S.set.mode === "add" ? "+" : S.set.mode === "sub" ? "−" : (Math.random() < .5 ? "+" : "−");
+      const bMax = Math.min(lv.max - lv.min, lv.units ? 20 : 120);
+      const b = rnd(1 * sc, bMax * sc) / sc;
+      const e = r(op === "+" ? a + b : a - b);
+      if(e < lv.min || e > lv.max || a === 0 || e === 0) continue;
+      const c = (a > 0) !== (e > 0);
+      if(want !== null && c !== want) continue;
+      if(c && (Math.abs(a) < (lv.step === 1 ? 2 : .5) || Math.abs(e) < (lv.step === 1 ? 2 : .5))) continue;
+      if(r(a) === S.a && r(b) === S.b && op === S.op) continue;
+      return { a:r(a), op, b:r(b) };
     }
-    const s = (Math.round(n * 10) / 10).toFixed(1);
-    return s.endsWith(".0") ? s.slice(0,-2) : s;
+    return { a:5, op:"−", b:13 };
+  }
+  function setQuestion(a, op, b){
+    stopAnim();
+    S.a = a; S.op = op; S.b = b; S.e = r(op === "+" ? a + b : a - b);
+    S.step = 0; S.p = 1;
+    ST = steps();
+    $("ownIn").value = `${fmt(a)} ${op} ${fmt(b)}`;
+    render();
   }
 
-  function signed(n){
-    const v = (cfg.step === 1) ? Math.round(n)
-            : (cfg.step === 0.5) ? (Math.round(n*2)/2)
-            : (Math.round(n*10)/10);
-    const s = fmtNum(Math.abs(v));
-    return (v > 0) ? `+${s}` : (v < 0 ? `-${s}` : "0");
-  }
-
-  function crossesZero(a, e){
-    if (a === 0 || e === 0) return false;
-    return (a > 0 && e < 0) || (a < 0 && e > 0);
-  }
-
-  function formatQuestion(a, e){
-    const d = e - a;
-    const b = Math.abs(d);
-    const op = (d >= 0) ? "+" : "−";
-    return `${fmtNum(a)} ${op} ${fmtNum(b)}`;
-  }
-
-  function scaledRandom(min, max, step){
-    const scale = (step === 1) ? 1 : (step === 0.5 ? 2 : 10);
-    const imin = Math.round(min * scale);
-    const imax = Math.round(max * scale);
-    const v = randInt(imin, imax) / scale;
-
-    if (scale === 2) return Math.round(v*2)/2;
-    if (scale === 10) return Math.round(v*10)/10;
-    return Math.round(v);
-  }
-
-  // -----------------------------
-  // State
-  // -----------------------------
-  let Q = null;
-  let stepState = 0;
-  let refs = null;
-
-  function generateQuestion(){
-    for (let tries=0; tries<1200; tries++){
-      const a = scaledRandom(cfg.min, cfg.max, cfg.step);
-      const e = scaledRandom(cfg.min, cfg.max, cfg.step);
-      if (e === a) continue;
-
-      const aa = (cfg.step === 1) ? Math.round(a)
-               : (cfg.step === 0.5) ? (Math.round(a*2)/2)
-               : (Math.round(a*10)/10);
-      const ee = (cfg.step === 1) ? Math.round(e)
-               : (cfg.step === 0.5) ? (Math.round(e*2)/2)
-               : (Math.round(e*10)/10);
-
-      const dd = ee - aa;
-      const bb = Math.abs(dd);
-      if (bb === 0) continue;
-
-      return { a: aa, e: ee, d: dd, b: bb, crossing: crossesZero(aa, ee) };
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const a = fmt(S.a), b = fmt(S.b), e = fmt(S.e), op = S.op, right = goesRight();
+    const way = right ? "right" : "left";
+    const out = [{ ph:"q", t:"The question", m:`${a} ${op} ${b} = ?`, tip:"Where does it start? Which way does it move, and how far?" }];
+    out.push({ ph:"start", t:`Start at ${a}`, btn:"Start", m:`start at ${cB(a)}`,
+      tip: S.a === 0 ? "We start at zero." : `${a} is ${fmt(Math.abs(S.a))} to the ${S.a > 0 ? "right" : "left"} of zero.` });
+    if(S.set.dir) out.push({ ph:"dir", t:`${op} means move ${way}`, btn:"Direction", m:`${op} ${b}: ${b} to the ${way}`,
+      tip: right ? "Adding moves right, up the line." : "Subtracting moves left, down the line." });
+    if(split()){
+      const z = fmt(toZero()), rr = fmt(rest());
+      out.push({ ph:"zero", t:"Jump to zero first", btn:"To zero", m:`${a} ${op} ${cO(z)} = 0`,
+        tip:`${b} is ${z} + ${rr}. The first ${z} takes us exactly to zero.` });
+      out.push({ ph:"rest", t:"Then the rest", btn:"The rest", m:`0 ${op} ${cP(rr)} = ${e}`,
+        tip:`${fmt(S.b)} − ${z} = ${rr} still to go, past zero.` });
+    } else {
+      out.push({ ph:"jump", t:`Jump ${b} to the ${way}`, btn:"Jump", m:`${a} ${op} ${cP(b)}`,
+        tip: crosses() ? `The jump goes past zero.` : `The jump stays on the ${S.a > 0 ? "positive" : "negative"} side.` });
     }
-    return { a: 5, e: -8, d: -13, b: 13, crossing: true };
+    out.push({ ph:"ans", t:"Where we land", btn:"Answer", m:`${a} ${op} ${b} = ${cG(e)}`,
+      tip: split() ? `${fmt(toZero())} + ${fmt(rest())} = ${b}: the two jumps make the one move of ${b}.` : `We land on ${e}.` });
+    return out;
   }
+  const phIdx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => phIdx(n) > -1 && S.step >= phIdx(n);
+  const ph = () => ST[S.step].ph;
 
-  function computeViewRange(a, e){
-    const lo = Math.min(a, 0, e);
-    const hi = Math.max(a, 0, e);
-    const span = Math.max(1, hi - lo);
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    const lo0 = Math.min(S.a, 0, S.e), hi0 = Math.max(S.a, 0, S.e), span = Math.max(1, hi0 - lo0);
+    const pad = L().units ? Math.max(2, Math.ceil(span * .12)) : Math.max(3, Math.ceil(span * .1));
+    let lo = Math.floor(lo0 - pad), hi = Math.ceil(hi0 + pad);
+    const padX = clamp(W * .05, 28, 60);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    return { W, H, lo, hi, x0:padX, x1:W - padX, ppu:(W - 2 * padX) / (hi - lo), lineY:H * .66, fsz:clamp(H * .065, 17, 28) * fs, jumpH:clamp(H * .3, 54, 170) };
+  }
+  const X = v => G.x0 + (v - G.lo) * G.ppu;
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
 
-    const basePad = (cfg.step === 1) ? 0.25 : 0.30;
-    const pad = Math.min(10, Math.max(3, Math.ceil(span * basePad)));
-
-    let vmin = Math.max(cfg.min, lo - pad);
-    let vmax = Math.min(cfg.max, hi + pad);
-
-    if (vmax - vmin < 2){
-      vmin = Math.max(cfg.min, vmin - 1);
-      vmax = Math.min(cfg.max, vmax + 1);
+  /* ------------------------------------------------------------ drawing */
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p;
+    const lit = [];
+    drawLine(svg);
+    // the jumps
+    if(split()){
+      const zf = P === "zero" ? p : (reached("rest") ? 1 : 0);
+      const rf = P === "rest" ? p : (reached("ans") ? 1 : 0);
+      const merge = P === "ans" ? p : 0;
+      if(zf > 0) { jump(svg, S.a, 0, zf, "j1", (S.op === "+" ? "+" : "−") + fmt(toZero()), 1 - merge, .78); lit.push([S.a, S.a + (0 - S.a) * zf, "lit"]); }
+      if(rf > 0) { jump(svg, 0, S.e, rf, "j2", (S.op === "+" ? "+" : "−") + fmt(rest()), 1 - merge, .78); lit.push([0, S.e * rf, "lit2"]); }
+      if(merge > 0) jump(svg, S.a, S.e, 1, "j2", (S.op === "+" ? "+" : "−") + fmt(S.b), merge, 1.12);
+    } else if(reached("jump")){
+      const jf = P === "jump" ? p : 1;
+      jump(svg, S.a, S.e, jf, "j2", (S.op === "+" ? "+" : "−") + fmt(S.b), 1, 1);
+      lit.push([S.a, S.a + (S.e - S.a) * jf, "lit2"]);
     }
-
-    return { vmin, vmax };
+    paintTicks(lit);
+    if(P === "dir") dirHint(svg, p);
+    // dots and labels
+    const showStart = reached("start");
+    const landed = (split() && (reached("ans") || (P === "rest" && p >= 1))) || (!split() && (reached("ans") || (P === "jump" && p >= 1)));
+    if(showStart){ el("circle", { cx:X(S.a), cy:G.lineY, r:clamp(G.H * .022, 7, 11), class:"dot start" }, svg); label(svg, S.a, fmt(S.a), "start"); }
+    if(landed){
+      el("circle", { cx:X(S.e), cy:G.lineY, r:clamp(G.H * .022, 7, 11), class:"dot end" }, svg);
+      if(reached("ans")) label(svg, S.e, fmt(S.e), "end", true); else label(svg, S.e, "?", "q");
+    }
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `Number line from ${fmt(G.lo)} to ${fmt(G.hi)}. ${fmt(S.a)} ${S.op} ${fmt(S.b)}.`);
   }
-
-  function makeUnitTick(xi, yLine){
-    const h = 10;
-    return el('line', {
-      x1: xi, y1: yLine - h,
-      x2: xi, y2: yLine + h,
-      class: "tickUnit"
+  function drawLine(svg){
+    const y = G.lineY, g = el("g", {}, svg);
+    el("line", { x1:G.x0 - 18, y1:y, x2:G.x1 + 18, y2:y, class:"axis" }, g);
+    el("polygon", { points:`${G.x0 - 26},${y} ${G.x0 - 12},${y - 8} ${G.x0 - 12},${y + 8}`, fill:"var(--line)" }, g);
+    el("polygon", { points:`${G.x1 + 26},${y} ${G.x1 + 12},${y - 8} ${G.x1 + 12},${y + 8}`, fill:"var(--line)" }, g);
+    const tg = el("g", { id:"ticks" }, svg);
+    const span = G.hi - G.lo;
+    const unit = L().units && G.ppu >= 7;
+    const major = span <= 40 ? 5 : span <= 100 ? 10 : 20;
+    for(let v = Math.ceil(G.lo); v <= G.hi; v++){
+      const isMajor = v % major === 0;
+      if(!unit && !isMajor) continue;
+      const h = v === 0 ? 17 : (isMajor ? 12 : 8);
+      el("line", { x1:X(v), y1:y - h, x2:X(v), y2:y + h, class:"tick" + (v === 0 ? " zero" : isMajor ? " five" : ""), "data-v":v }, tg);
+      if(S.set.five && isMajor && v !== 0 && Math.abs(v - S.a) > .01 && !(reached("ans") && Math.abs(v - S.e) < .01)) txt(g, X(v), y + 22, fmt(v), "lab small", G.fsz * .75);
+    }
+    txt(g, X(0), y + 22, "0", "lab zero", G.fsz);
+  }
+  function paintTicks(lit){
+    lit.forEach(([from, to, cls]) => {
+      const lo = Math.min(from, to), hi = Math.max(from, to);
+      document.querySelectorAll("#ticks .tick").forEach(t => { const v = +t.dataset.v; if(v >= lo - 1e-9 && v <= hi + 1e-9 && v !== 0) t.classList.add(cls); });
     });
   }
-
-  function animatePathDrawDashed(path){
-    const len = path.getTotalLength();
-    path.style.strokeDashoffset = String(len);
-    path.style.transition = "none";
-    path.getBoundingClientRect();
-    path.style.transition = `stroke-dashoffset var(--animMs) var(--easeOut)`;
-    path.style.strokeDashoffset = "0";
+  function label(svg, v, s, cls, pill){
+    const x = X(v), y = G.lineY + 22, fs = G.fsz * (cls === "start" || cls === "end" || cls === "q" ? 1.1 : 1);
+    if(Math.abs(v) < 1e-9) return;
+    if(pill){ const w = s.length * fs * .6 + 22; const g = el("g", { class:"pill" }, svg); el("rect", { x:x - w / 2, y:y - 6, width:w, height:fs * 1.35, rx:fs * .68 }, g); }
+    txt(svg, x, y, s, "lab " + cls, fs);
   }
-
-  function scheduleProgressiveTicks(valuesInOrder, tickMap, durationMs){
-    const N = valuesInOrder.length;
-    if (N <= 0) return;
-
-    for (let i=0; i<N; i++){
-      const v = valuesInOrder[i];
-      const tick = tickMap.get(v);
-      if (!tick) continue;
-
-      const t = (i + 1) / (N + 1);
-      const easeOut = 1 - Math.pow(1 - t, 2);
-      const delay = Math.round(easeOut * durationMs);
-
-      tick.style.opacity = "0";
-      tick.style.transitionDelay = `${delay}ms`;
-
-      requestAnimationFrame(() => { tick.style.opacity = "1"; });
-    }
+  // an arc from value u to value v, drawn to fraction f; label at its top
+  function jump(svg, u, v, f, cls, lab, op, hScale){
+    const x1 = X(u), x2 = X(v), y = G.lineY - 6;
+    const h = clamp(Math.abs(x2 - x1) * .45, 34, G.jumpH) * hScale;
+    const cx = (x1 + x2) / 2, cy = y - h * 1.33;
+    const pt = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const g = el("g", { class:"jump " + cls, opacity:op }, svg);
+    const n = 40, pts = [];
+    for(let i = 0; i <= n * f; i++) pts.push(pt(i / n));
+    pts.push(pt(f));
+    el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") }, g);
+    const [ex, ey] = pt(f), [px, py] = pt(Math.max(0, f - .03));
+    const ang = Math.atan2(ey - py, ex - px), s = 11;
+    el("polygon", { points:`${ex},${ey} ${ex - s * Math.cos(ang - .45)},${ey - s * Math.sin(ang - .45)} ${ex - s * Math.cos(ang + .45)},${ey - s * Math.sin(ang + .45)}` }, g);
+    if(f > .55){ const t = txt(g, cx, y - h - 10, lab, "", G.fsz * 1.05); t.setAttribute("opacity", Math.min(1, (f - .55) / .3)); }
   }
-
-  function buildScene(){
-    clearSVG();
-    refs = null;
-
-    const { a, e } = Q;
-    const { vmin, vmax } = computeViewRange(a, e);
-
-    const left = 90, right = 910;
-    const yLine = 236;
-    const tickTop = yLine - 22;
-    const tickBot = yLine + 22;
-    const dotR = 10;
-    const labelY = 318;
-
-    const x = (v) => {
-      const t = (v - vmin) / (vmax - vmin);
-      return left + t * (right - left);
-    };
-
-    function arcPath(x1, x2, yBase, lift){
-      const mx = (x1 + x2) / 2;
-      const yPeak = yBase - lift;
-      return `M ${x1} ${yBase} Q ${mx} ${yPeak} ${x2} ${yBase}`;
-    }
-
-    svg.appendChild(textNode("Use the arrows to reveal the movement on the number line.", {
-      x: 500, y: 34, "text-anchor":"middle",
-      "font-size":"14", "font-weight":"850", fill:"#9ca3af"
-    }));
-
-    svg.appendChild(el('line', {
-      x1:left, y1:yLine, x2:right, y2:yLine,
-      class: "baseline"
-    }));
-
-    const defs = el('defs', {});
-    const marker = el('marker', {
-      id: "arrowHeadTiny",
-      markerWidth: "4",
-      markerHeight: "4",
-      refX: "3.6",
-      refY: "2",
-      orient: "auto",
-      markerUnits: "strokeWidth",
-      viewBox: "0 0 10 4"
-    }, [
-      el('path', { d: "M 0 0 L 10 2 L 0 4 z", fill: "var(--accent)" })
-    ]);
-    defs.appendChild(marker);
-    svg.appendChild(defs);
-
-    const gUnitTicks = el('g', { id: "unitTicks" });
-    const gArrows = el('g', { id: "arrows" });
-    const gMajor = el('g', { id: "major" });
-
-    const unitTickMap = new Map();
-
-    function ensureUnitTickForValue(v){
-      if (!cfg.showUnitTicks) return;
-      if (v === 0) return;
-      if (v === a) return;
-      if (v === e) return;
-      if (v < vmin || v > vmax) return;
-      if (unitTickMap.has(v)) return;
-
-      const tick = makeUnitTick(x(v), yLine);
-      gUnitTicks.appendChild(tick);
-      unitTickMap.set(v, tick);
-    }
-
-    function addMajor(val, dotClass){
-      const xi = x(val);
-
-      const tick = el('line', {
-        x1: xi, y1: tickTop, x2: xi, y2: tickBot,
-        class: "tickMajor"
-      });
-
-      const dot = el('circle', {
-        cx: xi, cy: yLine,
-        r: dotR,
-        class: `dot ${dotClass || ""}`.trim()
-      });
-
-      const label = textNode(fmtNum(val), {
-        x: xi, y: labelY,
-        "text-anchor":"middle",
-        class: "label"
-      });
-
-      gMajor.appendChild(tick);
-      gMajor.appendChild(dot);
-      gMajor.appendChild(label);
-
-      return { tick, dot, label, x: xi, val };
-    }
-
-    const start = addMajor(a, "");
-    const zero  = addMajor(0, "zero");
-
-    const endDot = el('circle', {
-      cx: x(e), cy: yLine,
-      r: dotR,
-      class: "dot end"
-    });
-    endDot.style.display = "none";
-    gMajor.appendChild(endDot);
-
-    const endLabel = textNode(fmtNum(e), {
-      x: x(e), y: labelY,
-      "text-anchor":"middle",
-      class: "label end"
-    });
-    endLabel.style.display = "none";
-    gMajor.appendChild(endLabel);
-
-    const xA = start.x;
-    const x0 = zero.x;
-    const xE = x(e);
-
-    const liftA0 = Math.min(135, Math.max(70, Math.abs(x0 - xA) * 0.27));
-    const lift0E = Math.min(135, Math.max(70, Math.abs(xE - x0) * 0.27));
-    const liftAE = Math.min(150, Math.max(82, Math.abs(xE - xA) * 0.23));
-
-    function makeArrow(x1, x2, lift){
-      const path = el('path', {
-        d: arcPath(x1, x2, yLine, lift),
-        class: "arrowPath",
-        "marker-end": "url(#arrowHeadTiny)"
-      });
-      const label = textNode("", {
-        x: (x1 + x2)/2, y: yLine - lift - 12,
-        "text-anchor":"middle",
-        class: "arrowLabel"
-      });
-      path.style.display = "none";
-      label.style.display = "none";
-      gArrows.appendChild(path);
-      gArrows.appendChild(label);
-      return { path, label };
-    }
-
-    const arrowA0 = makeArrow(xA, x0, liftA0);
-    const arrow0E = makeArrow(x0, xE, lift0E);
-    const arrowAE = makeArrow(xA, xE, liftAE);
-
-    const moveA0 = 0 - a;
-    const move0E = e;
-    const moveAE = e - a;
-    arrowA0.label.textContent = signed(moveA0);
-    arrow0E.label.textContent = signed(move0E);
-    arrowAE.label.textContent = signed(moveAE);
-
-    if (cfg.showUnitTicks) svg.appendChild(gUnitTicks);
-    svg.appendChild(gArrows);
-    svg.appendChild(gMajor);
-
-    refs = {
-      vmin, vmax, xFn: x,
-      start, zero,
-      endDot, endLabel,
-      unitTickMap,
-      ensureUnitTickForValue,
-      arrowA0, arrow0E, arrowAE
-    };
+  function dirHint(svg, f){
+    const x = X(S.a), y = G.lineY - 34, d = goesRight() ? 1 : -1, len = clamp(G.W * .1, 50, 110) * easeIO(f);
+    const g = el("g", { class:"dirHint", opacity:Math.min(1, f * 1.5) }, svg);
+    el("path", { d:`M${x} ${y} L${x + d * len} ${y}` }, g);
+    el("polygon", { points:`${x + d * (len + 12)},${y} ${x + d * len},${y - 7} ${x + d * len},${y + 7}` }, g);
+    txt(g, x + d * len / 2, y - 16, goesRight() ? "right" : "left", "", G.fsz * .82);
   }
-
-  function revealEndDot(){ refs.endDot.style.display = ""; }
-  function hideEndDot(){ refs.endDot.style.display = "none"; }
-
-  function revealAnswerLabel(){
-    refs.endLabel.style.display = "";
-    refs.endLabel.classList.remove("pop");
-    requestAnimationFrame(() => refs.endLabel.classList.add("pop"));
+  function paintStmt(){
+    const a = fmt(S.a), b = fmt(S.b), e = fmt(S.e), op = S.op, P = ph();
+    let h;
+    if(split() && P === "zero") h = `${a} ${op} ${b} = ${a} ${op} ${cO(fmt(toZero()))} ${op} ${cP(fmt(rest()))}`;
+    else if(split() && P === "rest") h = `${a} ${op} ${b} = 0 ${op} ${cP(fmt(rest()))}`;
+    else if(P === "ans") h = `${a} ${op} ${b} = ${cG(e)}`;
+    else if(P === "dir") h = `${cB(a)} <span class="cB">${op} ${b}</span> = <span class="q">?</span>`;
+    else h = `${reached("start") ? cB(a) : a} ${op} ${b} = <span class="q">?</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
   }
-  function hideAnswerLabel(){
-    refs.endLabel.style.display = "none";
-    refs.endLabel.classList.remove("pop");
+  function paintPanel(){ shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` }); }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
   }
-
-  function hideArrow(arrow){
-    arrow.path.style.display = "none";
-    arrow.label.style.display = "none";
-    arrow.path.style.opacity = "";
-    arrow.label.style.opacity = "";
-    arrow.path.style.transition = "";
-    arrow.label.style.transition = "";
-    arrow.path.style.strokeDashoffset = "";
+  function durFor(ph){
+    if(ph === "zero") return clamp(400 + toZero() * 90, 700, 1700);
+    if(ph === "rest") return clamp(400 + rest() * 90, 700, 1700);
+    if(ph === "jump") return clamp(400 + S.b * 80, 800, 1900);
+    if(ph === "ans") return 750;
+    if(ph === "dir") return 600;
+    return 0;
   }
-
-  function showArrowWithAnimation(arrow){
-    arrow.path.style.display = "";
-    arrow.label.style.display = "";
-    arrow.path.style.opacity = "1";
-    arrow.label.style.opacity = "1";
-    arrow.path.style.transition = "";
-    arrow.label.style.transition = "";
-    animatePathDrawDashed(arrow.path);
-  }
-
-  function fadeOutArrow(arrow){
-    arrow.path.style.display = "";
-    arrow.label.style.display = "";
-    arrow.path.style.transition = "opacity .28s ease";
-    arrow.label.style.transition = "opacity .28s ease";
-    arrow.path.style.opacity = "0";
-    arrow.label.style.opacity = "0";
-  }
-
-  function fadeInArrowNoDraw(arrow){
-    arrow.path.style.display = "";
-    arrow.label.style.display = "";
-    arrow.path.style.transition = "opacity .28s ease";
-    arrow.label.style.transition = "opacity .28s ease";
-    arrow.path.style.strokeDashoffset = "0";
-    arrow.path.style.opacity = "0";
-    arrow.label.style.opacity = "0";
-    requestAnimationFrame(() => {
-      arrow.path.style.opacity = "1";
-      arrow.label.style.opacity = "1";
-    });
-  }
-
-  function progressiveRevealUnitTicksBetween(a, b, durationMs){
-    if (!cfg.showUnitTicks) return;
-
-    const dir = (b >= a) ? 1 : -1;
-    const aa = Math.round(a);
-    const bb = Math.round(b);
-
-    const vals = [];
-    for (let v = aa + dir; v !== bb; v += dir){
-      if (v === 0) continue;
-      if (v === Q.e) continue;
-      vals.push(v);
-    }
-    for (const v of vals) refs.ensureUnitTickForValue(v);
-    scheduleProgressiveTicks(vals, refs.unitTickMap, durationMs);
-  }
-
-  function maxState(){ return Q.crossing ? 4 : 2; }
-
-  function updateNavButtons(){
-    backBtn.disabled = (stepState <= 0);
-    fwdBtn.disabled = (stepState >= maxState());
-  }
-
-  function applyState(){
-    hideArrow(refs.arrowA0);
-    hideArrow(refs.arrow0E);
-    hideArrow(refs.arrowAE);
-
-    hideEndDot();
-    hideAnswerLabel();
-
-    const crossing = Q.crossing;
-
-    if (stepState === 0){
-      updateNavButtons();
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){
+      S.step = k; const d = durFor(ph());
+      if(d){ S.p = 0; tween(d, t => { S.p = easeIO(t); }, () => { S.p = 1; }); } else { S.p = 1; render(); }
       return;
     }
-
-    if (!crossing){
-      if (stepState >= 1){
-        showArrowWithAnimation(refs.arrowAE);
-        revealEndDot();
-        progressiveRevealUnitTicksBetween(Q.a, Q.e, 2000);
-      }
-      if (stepState >= 2){
-        revealAnswerLabel();
-      }
-      updateNavButtons();
+    if(k === from - 1){
+      const d = durFor(ph());
+      if(d){ tween(Math.min(600, d * .5), t => { S.p = 1 - easeIO(t); }, () => { S.step = k; S.p = 1; }); }
+      else { S.step = k; S.p = 1; render(); }
       return;
     }
-
-    if (stepState === 1){
-      showArrowWithAnimation(refs.arrowA0);
-      progressiveRevealUnitTicksBetween(Q.a, 0, 2000);
-      updateNavButtons();
-      return;
-    }
-
-    if (stepState === 2){
-      refs.arrowA0.path.style.display = "";
-      refs.arrowA0.label.style.display = "";
-      showArrowWithAnimation(refs.arrow0E);
-      revealEndDot();
-      progressiveRevealUnitTicksBetween(0, Q.e, 2000);
-      updateNavButtons();
-      return;
-    }
-
-    if (stepState === 3){
-      refs.arrowA0.path.style.display = "";
-      refs.arrowA0.label.style.display = "";
-      refs.arrow0E.path.style.display = "";
-      refs.arrow0E.label.style.display = "";
-      revealEndDot();
-      revealAnswerLabel();
-      updateNavButtons();
-      return;
-    }
-
-    if (stepState >= 4){
-      refs.arrowA0.path.style.display = "";
-      refs.arrowA0.label.style.display = "";
-      refs.arrow0E.path.style.display = "";
-      refs.arrow0E.label.style.display = "";
-      revealEndDot();
-      revealAnswerLabel();
-
-      fadeOutArrow(refs.arrowA0);
-      fadeOutArrow(refs.arrow0E);
-      fadeInArrowNoDraw(refs.arrowAE);
-
-      updateNavButtons();
-      return;
-    }
+    S.step = k; S.p = 1; render();
   }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  const newQ = () => { const q = makeQuestion(); setQuestion(q.a, q.op, q.b); };
 
-  function setQuestionText(){
-    qBox.textContent = formatQuestion(Q.a, Q.e);
+  /* ------------------------------------------------------------ panel + settings */
+  function parseOwn(s){
+    s = s.replace(/[−–—]/g, "-").replace(/\s+/g, "");
+    const m = s.match(/^(-?\d+(?:\.\d+)?)([+-])(\(?[-+]?\d+(?:\.\d+)?\)?)$/);
+    if(!m) return { err:"Type it like 5 − 13 or −4 + 9." };
+    const a = Number(m[1]), op = m[2] === "+" ? "+" : "−";
+    let bs = m[3];
+    if(/^\(?[-+]/.test(bs) || bs.startsWith("(")) return { err:"Combined signs like 5 − (−3) are in the Vectors tool." };
+    const b = Number(bs);
+    if(!(b > 0)) return { err:"The number being added or taken away needs to be more than 0." };
+    if(Math.abs(a) > 1000 || b > 1000) return { err:"Keep the numbers between −1000 and 1000." };
+    return { a:r(a), op, b:r(b) };
   }
-
-  function newQuestion(){
-    Q = generateQuestion();
-    stepState = 0;
-    setQuestionText();
-    buildScene();
-    updateNavButtons();
+  function useOwn(){
+    const inp = $("ownIn"), q = parseOwn(inp.value);
+    if(q.err){ $("ownNote").textContent = q.err; inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); return; }
+    inp.classList.remove("bad"); $("ownNote").innerHTML = "Type your own, like 5 &minus; 13 or &minus;4 + 9, and press Enter.";
+    if(q.a === S.a && q.op === S.op && q.b === S.b) return;
+    setQuestion(q.a, q.op, q.b);
   }
+  $("ownIn").addEventListener("change", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $("ownIn").blur(); } });
+  $("genBtn").addEventListener("click", newQ);
+  function setMode(m){ S.set.mode = m; save(); ["mix", "add", "sub"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === m))); newQ(); }
+  ["mix", "add", "sub"].forEach(k => $("mode_" + k).addEventListener("click", () => setMode(k)));
+  ["mix", "add", "sub"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.set.mode)));
+  $("levelSel").value = S.set.level; $("crossSel").value = S.set.cross;
+  $("dirToggle").checked = S.set.dir; $("zeroToggle").checked = S.set.zero; $("fiveToggle").checked = S.set.five;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; save(); newQ(); });
+  $("crossSel").addEventListener("change", e => { S.set.cross = e.target.value; save(); newQ(); });
+  $("dirToggle").addEventListener("change", e => { S.set.dir = e.target.checked; save(); ST = steps(); S.step = 0; S.p = 1; render(); });
+  $("zeroToggle").addEventListener("change", e => { S.set.zero = e.target.checked; save(); ST = steps(); S.step = 0; S.p = 1; render(); });
+  $("fiveToggle").addEventListener("change", e => { S.set.five = e.target.checked; save(); render(); });
 
-  function resetQuestion(){
-    stepState = 0;
-    buildScene();
-    updateNavButtons();
-  }
-
-  function stepForward(){
-    if (stepState < maxState()){
-      stepState++;
-      applyState();
-    }
-  }
-
-  function stepBack(){
-    if (stepState > 0){
-      const target = stepState - 1;
-      buildScene();
-      stepState = 0;
-      for (let s=1; s<=target; s++){
-        stepState = s;
-        applyState();
-      }
-      updateNavButtons();
-    }
-  }
-
-  // -----------------------------
-  // Settings handlers
-  // -----------------------------
-  function clampLevelKey(k){
-    return LEVELS[k] ? k : "mild";
-  }
-  function loadLevelKey(){
-    try { return clampLevelKey(localStorage.getItem(SETTINGS_KEY) || "mild"); }
-    catch { return "mild"; }
-  }
-  function saveLevelKey(k){
-    try { localStorage.setItem(SETTINGS_KEY, k); } catch {}
-  }
-
-  function syncSettingsUI(){
-    levelSelect.value = levelKey;
-    levelPill.textContent = LEVELS[levelKey].name;
-
-    const s = LEVELS[levelKey];
-    const stepTxt = (s.step === 1) ? "integers only"
-                  : (s.step === 0.5) ? "steps of 0.5"
-                  : "1 decimal place";
-    const tickTxt = s.showUnitTicks ? "Unit ticks animate between values." : "No unit ticks between values (start/0/end only).";
-
-    settingsHelp.textContent =
-      `${s.name}: range ${s.min} to ${s.max}, ${stepTxt}. ${tickTxt}`;
-  }
-
-  function openDrawer(){
-    syncSettingsUI();
-    overlay.classList.add("show");
-    drawer.classList.add("show");
-    overlay.setAttribute("aria-hidden","false");
-    drawer.setAttribute("aria-hidden","false");
-  }
-  function closeDrawer(){
-    overlay.classList.remove("show");
-    drawer.classList.remove("show");
-    overlay.setAttribute("aria-hidden","true");
-    drawer.setAttribute("aria-hidden","true");
-  }
-
-  function applyLevel(key){
-    levelKey = clampLevelKey(key);
-    cfg = LEVELS[levelKey];
-    saveLevelKey(levelKey);
-    syncSettingsUI();
-    newQuestion();
-  }
-
-  // -----------------------------
-  // Wire up events
-  // -----------------------------
-  newBtn.addEventListener('click', () => newQuestion());
-  resetBtn.addEventListener('click', () => resetQuestion());
-  document.getElementById('backBtn').addEventListener('click', () => stepBack());
-  document.getElementById('fwdBtn').addEventListener('click', () => stepForward());
-
-  // Tools dropdown events (minimal add)
-  toolsBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleTools();
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("mix"), "2":() => setMode("add"), "3":() => setMode("sub") }
   });
 
-  toolsMenu.addEventListener("click", (e) => {
-    const item = e.target.closest("[data-open]");
-    if (!item) return;
-    const href = item.getAttribute("data-open");
-    if (href) window.open(href, "_blank", "noopener,noreferrer");
-    closeTools();
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!toolsMenu.classList.contains("show")) return;
-    if (!e.target.closest(".toolsWrap")) closeTools();
-  });
-
-  settingsBtn.addEventListener("click", () => openDrawer());
-  closeDrawerBtn.addEventListener("click", () => closeDrawer());
-  overlay.addEventListener("click", () => closeDrawer());
-
-  cancelSettingsBtn.addEventListener("click", () => closeDrawer());
-
-  applySettingsBtn.addEventListener("click", () => {
-    applyLevel(levelSelect.value);
-    closeDrawer();
-  });
-
-  levelSelect.addEventListener("change", () => {
-    const k = clampLevelKey(levelSelect.value);
-    levelPill.textContent = LEVELS[k].name;
-
-    const s = LEVELS[k];
-    const stepTxt = (s.step === 1) ? "integers only"
-                  : (s.step === 0.5) ? "steps of 0.5"
-                  : "1 decimal place";
-    const tickTxt = s.showUnitTicks ? "Unit ticks animate between values." : "No unit ticks between values (start/0/end only).";
-    settingsHelp.textContent = `${s.name}: range ${s.min} to ${s.max}, ${stepTxt}. ${tickTxt}`;
-  });
-
-  document.addEventListener('keydown', (e) => {
-    const drawerOpen = drawer.classList.contains("show");
-    if (drawerOpen){
-      if (e.key === "Escape"){ e.preventDefault(); closeDrawer(); }
-      return;
-    }
-
-    const toolsOpen = toolsMenu.classList.contains("show");
-    if (toolsOpen){
-      if (e.key === "Escape"){ e.preventDefault(); closeTools(); }
-      return;
-    }
-
-    if (e.code === "Space"){ e.preventDefault(); newQuestion(); return; }
-    if (e.key === "ArrowRight"){ e.preventDefault(); stepForward(); return; }
-    if (e.key === "ArrowLeft"){ e.preventDefault(); stepBack(); return; }
-    if (e.key.toLowerCase() === "r"){ e.preventDefault(); resetQuestion(); return; }
-  });
-
-  // -----------------------------
-  // Init
-  // -----------------------------
-  levelKey = loadLevelKey();
-  cfg = LEVELS[levelKey];
-  syncSettingsUI();
-  newQuestion();
+  window.__IA__ = { S, get ST(){ return ST; }, setQuestion, makeQuestion, parseOwn, go, next, back, again, showAll, render, shell:() => shell };
+  setQuestion(5, "−", 13);
 })();
 </script>
 </body>

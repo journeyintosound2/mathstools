@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Halve and Halve Again | Mills Maths Tools</title>
+  <meta name="description" content="Divide by 2, 4 or 8 by halving: a bar cut in half, and in half again, with the halving done place by place and checked by doubling back." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Halve and Halve Again ---------- */
+    .stmt{ display:flex; font-size:clamp(2.1rem,3.8vw,3.3rem); margin-top:2px; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.4rem,4.4vw,3.8rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.8rem,5.2vw,4.4rem); }
+    .rowLab.ok{ color:var(--green-dark); font-size:.86rem; }
+    .stmt .dv{ color:var(--blue-dark); } .stmt .ds{ color:var(--purple-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .ansV{ color:var(--green-dark); display:inline-block; }
+    .stmt .ansV.pop{ animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .partsChip{ font-weight:950; font-size:.86rem; color:var(--purple-dark); background:rgba(124,58,237,.10); border:1px solid rgba(124,58,237,.22);
+      padding:7px 14px; border-radius:999px; white-space:nowrap; transition:background .3s ease, color .3s ease; }
+    .partsChip.whole{ color:var(--blue-dark); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.22); }
+    .partsChip.done{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    #bars{ position:absolute; inset:0; }
+    .seg{ position:absolute; left:0; top:0; background:#fff; border:3px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center;
+      overflow:hidden; box-shadow:0 3px 10px rgba(15,23,42,.07);
+      transition:left var(--fall,600ms) cubic-bezier(.3,.9,.35,1), top var(--fall,600ms) cubic-bezier(.3,.9,.35,1), width var(--fall,600ms) cubic-bezier(.3,.9,.35,1),
+        height var(--fall,600ms) cubic-bezier(.3,.9,.35,1), opacity .35s ease, border-color .3s ease, background .3s ease, box-shadow .3s ease; }
+    .seg.inst{ transition:none !important; }
+    .seg.hot{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16), 0 6px 16px rgba(37,99,235,.15); }
+    .seg.hist{ border-width:2px; border-color:var(--line-soft); background:#f8fafc; box-shadow:none; }
+    .seg.hist .segNum{ color:var(--muted); }
+    .seg.ans{ border-color:var(--green-dark); background:linear-gradient(150deg,#f0fdf4,#ffffff 70%); box-shadow:0 0 0 5px rgba(34,197,94,.2), 0 8px 22px rgba(21,128,61,.18); }
+    .seg.ans .segNum{ color:var(--green-dark); }
+    .segNum{ font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--blue-dark); transition:transform .3s cubic-bezier(.34,1.3,.5,1), color .3s ease, font-size var(--fall,600ms) ease; white-space:nowrap; }
+    .seg.swell .segNum{ transform:scale(1.22); color:var(--blue); }
+    .seg.born .segNum{ animation:numDrop var(--fall,600ms) cubic-bezier(.34,1.4,.5,1); }
+    @keyframes numDrop{ 0%{ transform:translateY(-12px) scale(.55); opacity:0;} 55%{ opacity:1;} 72%{ transform:translateY(0) scale(1.12);} 100%{ transform:none; opacity:1;} }
+    .rowLab{ position:absolute; left:0; top:0; width:70px; text-align:right; font-weight:900; font-size:.76rem; color:var(--line-soft); line-height:1.15;
+      transition:opacity .35s ease, top var(--fall,600ms) ease; pointer-events:none; }
+    .rowLab.live{ color:var(--purple-dark); }
+    .x2{ position:absolute; left:0; top:0; width:70px; text-align:right; font-family:var(--mathFont); font-weight:700; color:var(--green-dark);
+      transition:opacity .35s ease; pointer-events:none; white-space:nowrap; }
+    .tick{ position:absolute; left:0; top:0; font-weight:950; color:var(--green-dark); transition:opacity .35s ease; pointer-events:none; }
+    .flyTok{ position:fixed; left:0; top:0; z-index:200; font-family:var(--mathFont); font-weight:700; color:var(--green-dark); pointer-events:none;
+      background:#f0fdf4; border:2px solid rgba(21,128,61,.4); border-radius:14px; padding:2px 14px; box-shadow:0 10px 26px rgba(21,128,61,.25); }
+    .qRow{ display:flex; align-items:center; gap:8px; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--line); }
+    .qRow .numIn{ color:var(--blue-dark); width:5em; }
+    .dsChips{ display:flex; gap:6px; }
+    .dsChips .chipBtn{ font-family:var(--mathFont); font-size:1.15rem; padding:6px 12px; }
+    .qMsg{ margin:7px 0 0; font-size:.78rem; font-weight:800; color:var(--red); line-height:1.35; }
+    .sLine .m .dv{ color:var(--blue-dark); } .sLine .m .ds{ color:var(--purple-dark); } .sLine .m .g{ color:var(--green-dark); }
+    .hint .g{ color:var(--green-dark); }
+    @media (prefers-reduced-motion:reduce){ .seg,.segNum,.rowLab{ transition:none !important; } .seg.born .segNum,.stmt .ansV.pop{ animation:none !important; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Halve and Halve Again</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Divide by</span>
+              <select id="divisorSel" aria-label="Divide by">
+                <option value="mixed" selected>Mixed &mdash; 2, 4 and 8</option>
+                <option value="2">Only &divide; 2</option>
+                <option value="4">Only &divide; 4</option>
+                <option value="8">Only &divide; 8</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Numbers</span>
+              <select id="rangeSel" aria-label="Number size">
+                <option value="two" selected>Two-digit</option>
+                <option value="three">Three-digit</option>
+                <option value="both">Two- and three-digit</option>
+              </select>
+            </label>
+            <p class="settingsNote">Every number halves exactly all the way down, so every part is a whole number.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="howToggle" checked><span class="track"></span><span>Halve it in your head (split the number)</span></label>
+            <label class="sw"><input type="checkbox" id="stagesToggle"><span class="track"></span><span>Keep each stage on screen</span></label>
+            <label class="sw"><input type="checkbox" id="namesToggle"><span class="track"></span><span>Name the parts (halves, quarters)</span></label>
+            <label class="selRow"><span>Speed</span>
+              <select id="speedSel" aria-label="Animation speed">
+                <option value="1.5">Calm</option>
+                <option value="1" selected>Normal</option>
+                <option value="0.6">Quick</option>
+                <option value="0">Straight there</option>
+              </select>
+            </label>
+            <p class="settingsNote">The number swells and the bar is cut in place, so a class sees one amount becoming two equal ones, not two new numbers appearing.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-3/number/division-grouping-bubbles/">Division by Grouping<small>The same division shared into bubbles a chunk at a time</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/ratio-table-division/">Ratio Table Division<small>Doubling and halving rows to reach the number</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <span class="partsChip whole" id="partsChip">1 whole</span>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-MR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap"><div id="bars" aria-hidden="true"></div></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="qRow">
+            <input class="numIn" id="inDv" type="number" inputmode="numeric" min="2" max="9999" aria-label="Number to divide">
+            <span>&divide;</span>
+            <div class="dsChips" role="group" aria-label="Divide by">
+              <button class="chipBtn" type="button" data-d="2" aria-pressed="false">2</button>
+              <button class="chipBtn" type="button" data-d="4" aria-pressed="true">4</button>
+              <button class="chipBtn" type="button" data-d="8" aria-pressed="false">8</button>
+            </div>
+          </div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <p class="pNote">Type your own number. It has to halve all the way down to whole parts.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="How we halved it">
+          <div class="pHead"><span class="pTitle">How we halved it</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>2</kbd> <kbd>4</kbd> <kbd>8</kbd> divide by &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <div id="flyLayer" aria-hidden="true"></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const HALVINGS = { 2:1, 4:2, 8:3 };
+  const NAME = { 1:"whole", 2:"halves", 4:"quarters", 8:"eighths" };
+
+  /* THE IDEA: ÷ 4 is halving twice and ÷ 8 is halving three times, because 2 × 2 = 4 and 2 × 2 × 2 = 8.
+     One bar is cut in place: the number swells, and two halves slide out of the box it filled, so the class
+     sees ONE amount becoming two equal ones. Each halving is done in your head by splitting the number into
+     parts that are easy to halve (96 = 80 + 16, so half is 40 + 8). One part is the answer; the check builds
+     the halving wall back up by doubling. Back merges the halves back together. */
+  const S = {
+    dv:96, ds:4, step:0, busy:null, lastKey:"",
+    set:{ mode:"mixed", range:"two", how:true, stages:false, names:false, speed:1 }
+  };
+  const STORE = "mmt.halveAgain.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const H = () => HALVINGS[S.ds];
+  const parts = L => Math.pow(2, L);
+  const valAt = L => S.dv / parts(L);
+  const answer = () => S.dv / S.ds;
+  const spd = () => reduceMotion ? 0 : S.set.speed;
+
+  /* ------------------------------------------------------------ questions */
+  function generate(keep){
+    for(let i = 0; i < 100; i++){
+      const d = keep || (S.set.mode === "mixed" ? [2, 4, 8][rnd(0, 2)] : +S.set.mode);
+      const range = S.set.range === "both" ? (Math.random() < .5 ? "two" : "three") : S.set.range;
+      const lo = range === "three" ? 100 : Math.max(10, 3 * d), hi = range === "three" ? 999 : 99;
+      const qLo = Math.ceil(lo / d), qHi = Math.floor(hi / d);
+      if(qHi < qLo) continue;
+      const dv = d * rnd(qLo, qHi);
+      if(dv + "/" + d === S.lastKey) continue;
+      return { dv, ds:d };
+    }
+    return { dv:96, ds:keep || 4 };
+  }
+  /* halving in your head: split into an even number of tens and the rest */
+  function howHalf(n){
+    const lead = Math.floor(n / 20) * 20, rest = n - lead;
+    if(n < 20 || rest === 0 || lead === 0) return null;
+    return { lead, rest, hl:lead / 2, hr:rest / 2 };
+  }
+  const howText = n => { const w = howHalf(n); return w ? `half of ${w.lead} is ${w.hl}, half of ${w.rest} is ${w.hr} &rarr; ${w.hl + w.hr}` : `half of ${n} is ${n / 2}`; };
+
+  /* ------------------------------------------------------------ the steps */
+  const dvS = v => `<span class="dv">${v}</span>`, dsS = v => `<span class="ds">${v}</span>`, gS = v => `<span class="g">${v}</span>`;
+  function steps(){
+    const h = H(), out = [];
+    out.push({ ph:"q", L:0, t:"The question", m:`${dvS(S.dv)} &divide; ${dsS(S.ds)} = ?`, tip:`The whole bar is ${S.dv}. We need ${S.ds} equal parts.` });
+    for(let k = 1; k <= h; k++){
+      const v = valAt(k - 1), n = parts(k);
+      const why = k === h ? (h === 1 ? "Halving once makes 2 equal parts." : h === 2 ? "Halving twice makes 4 equal parts, because 2 × 2 = 4." : "Halving three times makes 8 equal parts, because 2 × 2 × 2 = 8.")
+        : `That is only ${n} parts. We need ${S.ds}, so halve again.`;
+      out.push({ ph:"halve", L:k, t: k === 1 ? "Halve it" : (k === 3 ? "Halve a third time" : "Halve again"), btn: k === 1 ? "Halve it" : "Halve again",
+        m:`${v} &divide; 2 = ${k === h ? gS(v / 2) : v / 2}`, how: S.set.how ? howText(v) : "", tip:why });
+    }
+    out.push({ ph:"ans", L:h, t:"One part is the answer", btn:"The answer", m:`${dvS(S.dv)} &divide; ${dsS(S.ds)} = ${gS(answer())}`,
+      tip:`${S.ds} equal parts of ${answer()}. The answer is what ONE part is worth.` });
+    const chain = []; for(let k = h; k > 0; k--) chain.push(`${valAt(k)} &times; 2 = ${valAt(k - 1)}`);
+    out.push({ ph:"check", L:h, t:"Check: double back", btn:"Check it", m:chain.join(" &nbsp;&rarr;&nbsp; ") + " &check;", tip:`So ${S.ds} &times; ${answer()} = ${S.dv}. Doubling undoes halving.` });
+    return out;
+  }
+  let ST = steps();
+  const ph = () => ST[S.step].ph;
+
+  /* ------------------------------------------------------------ layout of the bar(s) */
+  function levelsShown(k){
+    const s = ST[k], h = H();
+    if(s.ph === "check") return [...Array(h + 1).keys()];
+    if(S.set.stages) return [...Array(s.L + 1).keys()];
+    return [s.L];
+  }
+  function targets(k){
+    const wrap = $("boardWrap"), W = Math.max(260, wrap.clientWidth), Hh = Math.max(160, wrap.clientHeight);
+    const lv = levelsShown(k), n = lv.length, gw = n > 1 ? 82 : 0, gap = n > 1 ? 12 : 0;
+    const bw = W - gw - 4, fin = parts(H());
+    const cap = clamp(bw / fin * 1.7, 84, 230);
+    const rh = Math.max(36, Math.min(cap, (Hh - 10 - (n - 1) * gap) / n));
+    const top0 = (Hh - (n * rh + (n - 1) * gap)) / 2;
+    const T = new Map(), live = ST[k].L, isAns = ["ans", "check"].includes(ST[k].ph);
+    const GAPX = 7;
+    lv.forEach((L, r) => {
+      const y = top0 + r * (rh + gap), np = parts(L), w = bw / np;
+      for(let i = 0; i < np; i++){
+        const x = gw + i * w + GAPX / 2, ww = Math.max(6, w - GAPX), v = valAt(L);
+        const fs = Math.max(11, Math.min(rh * .46, (ww - 14) / (String(v).length * .6)));
+        T.set(`s${L}_${i}`, { x, y, w:ww, h:rh, v, fs, L, i, hist:L !== live && ST[k].ph !== "check", ans:isAns && L === H() && i === 0 });
+      }
+      if(n > 1) T.set(`l${L}`, { lab:true, y:y + rh / 2 - 9, txt: L === 0 ? (ST[k].ph === "check" ? `\u2713 ${S.dv}` : `1 whole`) : (S.set.names ? NAME[np] : `${np} parts`), live:L === live && ST[k].ph !== "check", ok:L === 0 && ST[k].ph === "check" });
+      if(ST[k].ph === "check" && L < H()) T.set(`x${L}`, { x2:true, y:y + rh + gap / 2 - 13, fs:Math.max(15, Math.min(24, rh * .32)) });
+    });
+    return T;
+  }
+  const EL = new Map();
+  function setRect(el, t){ el.style.left = t.x + "px"; el.style.top = t.y + "px"; el.style.width = t.w + "px"; el.style.height = t.h + "px"; }
+  function makeSeg(key, t){
+    const el = document.createElement("div"); el.className = "seg inst"; el.dataset.key = key;
+    const num = document.createElement("div"); num.className = "segNum"; el.appendChild(num);
+    $("bars").appendChild(el); EL.set(key, el); return el;
+  }
+  function paintSeg(el, t){
+    el.classList.toggle("hist", !!t.hist); el.classList.toggle("ans", !!t.ans);
+    const num = el.firstChild; num.textContent = String(t.v); num.style.fontSize = t.fs + "px";
+  }
+  /* draw step k; `from` tells which way we came, so new halves can grow out of their parent and old ones merge into it */
+  function draw(k, mode){
+    const T = targets(k), dur = Math.round(600 * spd());
+    $("bars").style.setProperty("--fall", dur + "ms");
+    const born = [];
+    T.forEach((t, key) => {
+      let el = EL.get(key);
+      if(t.lab || t.x2 || t.tick){
+        if(!el){ el = document.createElement("div"); el.className = t.lab ? "rowLab" : t.x2 ? "x2" : "tick"; el.style.opacity = "0"; $("bars").appendChild(el); EL.set(key, el); born.push(el); }
+        el.style.top = t.y + "px";
+        if(t.lab){ el.textContent = t.txt; el.classList.toggle("live", t.live); el.classList.toggle("ok", !!t.ok); }
+        if(t.x2){ el.style.fontSize = t.fs + "px"; el.innerHTML = "&times; 2 &uarr;"; }
+        if(t.tick){ el.style.left = t.x + "px"; el.style.fontSize = t.fs + "px"; el.innerHTML = "&check;"; }
+        el.dataset.dead = ""; return;
+      }
+      if(!el){
+        el = makeSeg(key, t);
+        /* a new half starts life covering the box its parent filled */
+        const parent = EL.get(`s${t.L - 1}_${t.i >> 1}`);
+        if(mode === "split" && parent && !parent.dataset.dead){
+          el.style.left = parent.style.left; el.style.top = parent.style.top; el.style.width = parent.style.width; el.style.height = parent.style.height;
+          el.classList.add("born");
+        } else { setRect(el, t); el.style.opacity = "0"; born.push(el); }
+        paintSeg(el, t);
+        if(mode === "split" && parent && !parent.dataset.dead) born.push(el);
+      } else paintSeg(el, t);
+      el.dataset.dead = "";
+      el._t = t;
+    });
+    /* everything not in this step leaves: a half slides back into its parent's box, anything else fades */
+    EL.forEach((el, key) => {
+      if(T.has(key)) return;
+      el.dataset.dead = "1";
+      const m = /^s(\d+)_(\d+)$/.exec(key);
+      const pt = m ? T.get(`s${+m[1] - 1}_${+m[2] >> 1}`) : null;
+      el.classList.remove("inst");
+      if(pt && mode === "merge"){ setRect(el, pt); setTimeout(() => { el.style.opacity = "0"; }, dur * .7); }
+      else el.style.opacity = "0";
+      setTimeout(() => { if(el.dataset.dead === "1"){ el.remove(); EL.delete(key); } }, dur + 420);
+    });
+    /* a parent that comes back (Back) waits for its halves to arrive, then shows */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      T.forEach((t, key) => {
+        const el = EL.get(key); if(!el || t.lab || t.x2 || t.tick) return;
+        el.classList.remove("inst"); setRect(el, t);
+      });
+      born.forEach(el => {
+        if(el.classList.contains("seg") && mode === "merge") setTimeout(() => { el.style.opacity = "1"; }, dur * .75);
+        else if(el.classList.contains("seg")) el.style.opacity = "1";
+        else setTimeout(() => { el.style.opacity = "1"; }, el.classList.contains("rowLab") ? 0 : dur * .5);
+      });
+      setTimeout(() => EL.forEach(el => el.classList.remove("born")), dur + 60);
+    }));
+  }
+  function relayout(){ EL.forEach(el => el.classList.add("inst")); draw(S.step, "none"); requestAnimationFrame(() => requestAnimationFrame(() => EL.forEach(el => el.classList.remove("inst")))); }
+
+  /* ------------------------------------------------------------ painting */
+  function paint(){
+    const s = ST[S.step], shown = ["ans", "check"].includes(s.ph);
+    const html = `${dvS(S.dv)}<span class="op">&divide;</span>${dsS(S.ds)}<span class="op">=</span>${shown ? `<span class="ansV" id="ansSlot">${answer()}</span>` : `<span class="q" id="ansSlot">?</span>`}`;
+    if($("stmt").dataset.sig !== html){ $("stmt").innerHTML = html; $("stmt").dataset.sig = html; }
+    $("stmt").hidden = false;
+    const chip = $("partsChip"), np = parts(s.L);
+    chip.className = "partsChip" + (s.L === 0 ? " whole" : shown ? " done" : "");
+    chip.textContent = s.L === 0 ? `1 whole — ${S.dv}` : `${np} equal parts` + (S.set.names ? ` — ${NAME[np]}` : "");
+    document.querySelectorAll(".dsChips .chipBtn").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === S.ds)));
+    if(document.activeElement !== $("inDv")) $("inDv").value = S.dv;
+    const lines = ST.map(x => Object.assign({}, x, { m: x.m + (x.how ? `<div class="tip" style="margin-top:3px">${x.how}</div>` : "") }));
+    let idle = s.ph === "q" ? `The whole bar is <b>${S.dv}</b> &nbsp;·&nbsp; we need <b>${S.ds}</b> equal parts` : `<span class="w">${s.tip}</span>`;
+    if(s.ph === "halve" && s.how) idle = `<span class="w">${s.how}</span>`;
+    shell.story(lines, S.step, { busy:!!S.busy, idle });
+  }
+
+  /* ------------------------------------------------------------ stepping */
+  function stopBusy(){ if(S.busy){ clearTimeout(S.busy.t); const f = S.busy.fin; S.busy = null; f && f(); } }
+  function go(k, how){
+    stopBusy();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step; S.step = k;
+    const fwdSplit = k === from + 1 && ST[k].ph === "halve" && how !== "jump";
+    const backMerge = k === from - 1 && ST[from].ph === "halve" && how !== "jump";
+    if(fwdSplit && spd() > 0){
+      /* 1. the amount swells; 2. it is cut in place */
+      EL.forEach((el, key) => { if(key.startsWith(`s${ST[from].L}_`)) el.classList.add("swell", "hot"); });
+      const fin = () => { EL.forEach(el => el.classList.remove("swell", "hot")); draw(k, "split"); paint(); };
+      S.busy = { fin, t:setTimeout(() => { S.busy = null; fin(); }, Math.round(300 * spd())) };
+      paint(); return;
+    }
+    if(k === from + 1 && ST[k].ph === "ans" && spd() > 0 && how !== "jump"){ draw(k, "none"); flyAnswer(); return; }
+    draw(k, backMerge ? "merge" : (fwdSplit ? "split" : "none"));
+    paint();
+  }
+  /* one part is copied out to the equals sign: a COPY, the bar keeps all its parts */
+  function flyAnswer(){
+    paint();
+    const slot = $("ansSlot"), seg = EL.get(`s${H()}_0`);
+    if(!slot || !seg){ return; }
+    slot.style.visibility = "hidden";
+    const a = seg.getBoundingClientRect(), b = slot.getBoundingClientRect();
+    const tok = document.createElement("div"); tok.className = "flyTok"; tok.textContent = String(answer());
+    tok.style.fontSize = getComputedStyle(slot).fontSize; $("flyLayer").appendChild(tok);
+    const r = tok.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - r.width / 2, sy = a.top + a.height / 2 - r.height / 2, ex = b.left + b.width / 2 - r.width / 2, ey = b.top + b.height / 2 - r.height / 2;
+    tok.style.transform = `translate(${sx}px,${sy}px) scale(.8)`;
+    const dur = Math.round(700 * spd());
+    const fin = () => { tok.remove(); const s2 = $("ansSlot"); if(s2){ s2.style.visibility = ""; s2.classList.add("pop"); } };
+    S.busy = { fin, t:setTimeout(() => { S.busy = null; fin(); paint(); }, dur + 40) };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      tok.style.transition = `transform ${dur}ms cubic-bezier(.35,.85,.35,1)`;
+      tok.style.transform = `translate(${ex}px,${ey}px) scale(1)`;
+    }));
+    paint();
+  }
+  function next(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.busy){ stopBusy(); } if(S.step > 0) go(S.step - 1); }
+  function again(){ go(0, "jump"); }
+  function showAll(){ go(ST.length - 1, "jump"); }
+  function setQuestion(dv, ds){
+    stopBusy();
+    S.dv = dv; S.ds = ds; S.lastKey = dv + "/" + ds; S.step = 0; ST = steps();
+    EL.forEach(el => el.remove()); EL.clear();
+    $("qMsg").hidden = true;
+    draw(0, "none"); paint();
+  }
+  function newQ(keep){ const q = generate(keep); setQuestion(q.dv, q.ds); }
+  function setDivisor(d){
+    if(d === S.ds) return;
+    if(S.dv % d === 0 && S.dv / d >= 1) setQuestion(S.dv, d);
+    else newQ(d);
+  }
+
+  /* ------------------------------------------------------------ panel + settings */
+  function useOwn(){
+    const inp = $("inDv"), raw = (inp.value || "").trim(), msg = $("qMsg");
+    const bad = t => { msg.textContent = t; msg.hidden = false; inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); };
+    if(!/^\d+$/.test(raw)) return bad("Type a whole number to divide.");
+    const dv = parseInt(raw, 10);
+    if(dv < S.ds || dv > 9999) return bad(`The number has to be between ${S.ds} and 9999.`);
+    if(dv % S.ds) return bad(`${dv} does not halve all the way down to ${S.ds} whole parts. Try a multiple of ${S.ds}.`);
+    inp.classList.remove("bad");
+    if(dv !== S.dv) setQuestion(dv, S.ds); else msg.hidden = true;
+  }
+  $("inDv").addEventListener("change", useOwn);
+  $("inDv").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $("inDv").blur(); } });
+  document.querySelectorAll(".dsChips .chipBtn").forEach(b => b.addEventListener("click", () => setDivisor(+b.dataset.d)));
+  $("divisorSel").value = S.set.mode; $("rangeSel").value = S.set.range; $("speedSel").value = String(S.set.speed);
+  $("howToggle").checked = S.set.how; $("stagesToggle").checked = S.set.stages; $("namesToggle").checked = S.set.names;
+  $("divisorSel").addEventListener("change", e => { S.set.mode = e.target.value; save(); newQ(S.set.mode === "mixed" ? 0 : +S.set.mode); });
+  $("rangeSel").addEventListener("change", e => { S.set.range = e.target.value; save(); newQ(0); });
+  $("speedSel").addEventListener("change", e => { S.set.speed = parseFloat(e.target.value); save(); });
+  $("howToggle").addEventListener("change", e => { S.set.how = e.target.checked; save(); ST = steps(); paint(); });
+  $("stagesToggle").addEventListener("change", e => { S.set.stages = e.target.checked; save(); draw(S.step, "none"); paint(); });
+  $("namesToggle").addEventListener("change", e => { S.set.names = e.target.checked; save(); draw(S.step, "none"); paint(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.busy) relayout(); paint(); },
+    next, back, again, all:showAll, newQ:() => newQ(0),
+    modes:{ "2":() => setDivisor(2), "4":() => setDivisor(4), "8":() => setDivisor(8) }
+  });
+
+  window.__HHA__ = { S, get ST(){ return ST; }, howHalf, generate, setQuestion, go, next, back, again, showAll, setDivisor, shell:() => shell, answer };
+  const q = generate(0); setQuestion(q.dv, q.ds);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayout(); paint(); });
+})();
+</script>
+</body>
+</html>

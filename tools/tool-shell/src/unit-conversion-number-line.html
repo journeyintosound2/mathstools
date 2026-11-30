@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Unit Conversion — Double Number Line | Mills Maths Tools</title>
+  <meta name="description" content="Metric conversions by scaling: the larger unit along the top, the smaller along the bottom, and every value the same jump from 1 : ratio. Length, mass and capacity." />
+  <style>
+/*@SHELL_CSS@*/
+    :root{ --pink:#db2777; --pink-soft:#fce7f3; --orange-dark:#c2410c; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+    .factChip{
+      display:inline-flex; align-items:baseline; gap:.42em;
+      font-family:var(--mathFont); font-weight:800; color:var(--blue-dark);
+      font-size:clamp(1.14rem,2.4vw,1.6rem); letter-spacing:-.01em;
+    }
+    .factChip .eq{ color:var(--line-soft); font-weight:700; }
+    .factChip .u{ font-family:var(--uiFont); font-weight:900; font-size:.68em; color:var(--purple); }
+    .pairNote{ font-size:.78rem; font-weight:750; color:var(--muted); }
+    .nline text{ font-family:var(--mathFont); }
+    .estRow{ display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
+    .estRow label{ font-weight:850; font-size:.9rem; color:var(--muted); }
+    .estBox{
+      width:150px; text-align:center; border:2px solid var(--orange); border-radius:12px;
+      padding:6px 10px; background:#fff7ed; color:var(--orange-dark); font-family:var(--mathFont);
+      font-weight:800; font-size:1.2rem; outline:none;
+    }
+    .estBox:focus{ box-shadow:0 0 0 4px rgba(249,115,22,.22); }
+    .estUnit{ font-weight:900; font-size:.92rem; color:var(--orange-dark); }
+    .estBack{ font-size:.84rem; font-weight:800; color:var(--orange-dark); min-height:1.2em; }
+    .estBack.good{ color:var(--green-dark); }
+    @keyframes hopIn{ from{ opacity:0; transform:translateY(9px);} to{ opacity:1; transform:translateY(0);} }
+    .hopLabel{ animation:hopIn .34s ease both; }
+    @keyframes popIn{
+      0%{ opacity:0; transform:scale(.45); }
+      62%{ opacity:1; transform:scale(1.14); }
+      100%{ opacity:1; transform:scale(1); }
+    }
+    .popIn{ animation:popIn .46s cubic-bezier(.2,.75,.3,1.25) both; transform-box:view-box; transform-origin:center; }
+    @keyframes dashDraw{ from{ stroke-dashoffset:var(--dashLen);} to{ stroke-dashoffset:0;} }
+    .drawArc{ animation:dashDraw .5s ease both; }
+    /* ---------- on the shell (2026-11-30) ---------- */
+    #nline{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .stmt{ font-size:clamp(1.6rem,3vw,2.5rem); min-height:1.4em; color:var(--blue-dark); }
+    .stmt.answer{ color:var(--pink); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(1.9rem,3.5vw,2.9rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.2rem,4.1vw,3.4rem); }
+    .stmt .u, .sLine .m .u{ font-family:var(--uiFont); font-weight:900; font-size:.62em; color:var(--purple); }
+    .stmt.answer .u{ color:var(--pink); }
+    .estRow{ position:absolute; z-index:3; left:50%; top:8px; transform:translateX(-50%); background:#fff; border:1px solid #fed7aa; border-radius:16px; padding:8px 12px; box-shadow:0 10px 24px rgba(249,115,22,.14); }
+    .estRow[hidden]{ display:none; }
+    .factChip{ font-size:1.3rem; }
+    .pairNote{ display:block; margin-top:2px; }
+    .unitRow{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .unitRow label{ display:flex; flex-direction:column; gap:4px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .unitRow select{ font:inherit; font-size:.9rem; letter-spacing:0; text-transform:none; font-weight:800; color:var(--ink); border:1px solid var(--border); border-radius:10px; padding:7px 8px; background:#fff; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Unit Conversion &mdash; Double Number Line</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Values on the line</div>
+            <label class="selRow"><span>Difficulty</span>
+              <select id="tierSel" aria-label="Difficulty">
+                <option value="starter">Starter (whole 2&ndash;9)</option>
+                <option value="core" selected>Core (to 12, and halves)</option>
+                <option value="stretch">Stretch (one decimal place)</option>
+                <option value="challenge">Challenge (0.375, 11.25&hellip;)</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="estToggle"><span class="track"></span><span>Estimate first</span></label>
+            <label class="sw"><input type="checkbox" id="arcToggle" checked><span class="track"></span><span>Scaling arrows</span></label>
+            <label class="sw"><input type="checkbox" id="linkToggle" checked><span class="track"></span><span>Unit link (&times; the ratio)</span></label>
+            <label class="sw"><input type="checkbox" id="tickToggle" checked><span class="track"></span><span>Faint hop marks</span></label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-4/measurement-space/unit-conversion.html">Worksheet Creator<small>Printable A4: fill a number line, one jump, convert, compare, use it</small></a>
+            <span class="toolLink is-disabled" aria-disabled="true">Student Quiz<small>Coming soon</small></span>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New numbers (Enter)">New numbers</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Measure">
+            <button class="modeBtn" id="mode_length" role="tab" aria-selected="true" type="button" title="Length (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg></span>
+              <span class="txt">Length<small>km m cm mm</small></span>
+            </button>
+            <button class="modeBtn" id="mode_mass" role="tab" aria-selected="false" type="button" title="Mass (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9h10l3 11H4z"/><circle cx="12" cy="6" r="2.4"/></svg></span>
+              <span class="txt">Mass<small>t kg g mg</small></span>
+            </button>
+            <button class="modeBtn" id="mode_capacity" role="tab" aria-selected="false" type="button" title="Capacity (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3h10l-1 18H8z"/><path d="M7.6 12h8.8"/></svg></span>
+              <span class="txt">Capacity<small>ML kL L mL</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-LEN-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmtU" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg class="nline" id="nline" viewBox="0 0 1000 312" role="img" aria-label="Double number line: the larger unit above, the smaller unit below"></svg>
+          <div class="estRow" id="estRow" hidden>
+            <label for="estBox">Estimate</label>
+            <input class="estBox" id="estBox" inputmode="decimal" autocomplete="off" aria-label="The class's estimate" />
+            <span class="estUnit" id="estUnit"></span>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The units">
+          <div class="pHead"><span class="pTitle">The two units</span></div>
+          <div class="factChip" id="factChip"></div>
+          <span class="pairNote" id="pairNote"></span>
+          <div class="unitRow">
+            <label>Top line<select id="topSel" aria-label="Unit on the top line"></select></label>
+            <label>Bottom line<select id="botSel" aria-label="Unit on the bottom line"></select></label>
+          </div>
+          <div style="margin-top:10px"><button class="chipBtn" id="genBtn" type="button">&#9860; New numbers</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The conversions">
+          <div class="pHead"><span class="pTitle">Same jump, both lines</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new numbers &middot; <kbd>1</kbd>&ndash;<kbd>3</kbd> measure &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ============================================================
+     UNITS
+     Every family is a chain of metric units, largest first.
+     `f` is the size of the unit in the family's base unit, so the
+     ratio between any two is f(top)/f(bottom) — always a power of ten.
+     ============================================================ */
+  const FAMILIES = {
+    length:   { label:"Length",   units:[
+      {sym:"km", name:"kilometres",  f:1000000},
+      {sym:"m",  name:"metres",      f:1000},
+      {sym:"cm", name:"centimetres", f:10},
+      {sym:"mm", name:"millimetres", f:1}
+    ]},
+    mass:     { label:"Mass",     units:[
+      {sym:"t",  name:"tonnes",      f:1000000000},
+      {sym:"kg", name:"kilograms",   f:1000000},
+      {sym:"g",  name:"grams",       f:1000},
+      {sym:"mg", name:"milligrams",  f:1}
+    ]},
+    capacity: { label:"Capacity", units:[
+      {sym:"ML", name:"megalitres",  f:1000000000},
+      {sym:"kL", name:"kilolitres",  f:1000000},
+      {sym:"L",  name:"litres",      f:1000},
+      {sym:"mL", name:"millilitres", f:1}
+    ]}
+  };
+
+  /* ============================================================
+     NUMBER FORMATTING
+     Values are exact: every ratio is a power of ten and every
+     multiplier is a whole number of thousandths, so the products
+     land exactly inside a double. round9 kills any display fuzz,
+     and groups of three get a narrow no-break space (AU convention).
+     ============================================================ */
+  const NBSP = " ";
+  // Round to ~12 significant figures, not 12 decimal places — the bottom line
+  // reaches into the billions (mg, mL) where decimal-place rounding is useless.
+  function round9(x){
+    if(!isFinite(x) || x === 0) return x;
+    const mag = Math.floor(Math.log10(Math.abs(x)));
+    const p = Math.min(15, Math.max(0, 12 - mag));
+    const f = Math.pow(10, p);
+    return Math.round(x * f) / f;
+  }
+  // 8.2 × 1000000 is 8199999.999999999 in a double. Multipliers never carry
+  // more than three decimal places, so scale to a whole number first and the
+  // product lands exactly — every ratio is a power of ten, so it always does.
+  function mulK(lam, k){ return (Math.round(lam * 1000) * k) / 1000; }
+  function fmt(x){
+    let v = round9(x);
+    let s = Math.abs(v) < 1e15 ? String(v) : v.toFixed(3);
+    if(s.indexOf("e") >= 0) s = v.toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+    const parts = s.split(".");
+    let ip = parts[0];
+    if(ip.replace("-","").length >= 5) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+    return parts.length > 1 ? ip + "." + parts[1] : ip;
+  }
+  function dp(x){
+    const s = String(round9(x));
+    const i = s.indexOf(".");
+    return i < 0 ? 0 : s.length - i - 1;
+  }
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  let shell = null;
+  const state = {
+    fam:"length",
+    topSym:"km",
+    botSym:"m",
+    tier:"core",
+    estimate:false,
+    arcs:true,
+    link:true,
+    ticks:true,
+    rounds:[],        // {lam, blank:'top'|'bottom', guess:null|number}
+    seq:[],           // [{kind:'anchor'}, {kind:'pose',r}, {kind:'reveal',r}, ...]
+    i:0,              // step index
+    drawnMax:1.35     // the max currently painted (top units) — the zoom state
+  };
+  let animRAF = 0, animating = false;
+  let instant = reduceMotion;   // the headless harness flips this on
+
+  const topUnit = () => FAMILIES[state.fam].units.find(u => u.sym === state.topSym);
+  const botUnit = () => FAMILIES[state.fam].units.find(u => u.sym === state.botSym);
+  const ratio   = () => round9(topUnit().f / botUnit().f);   // 1 top unit = ratio bottom units
+
+  /* ============================================================
+     ROUND GENERATION
+     lam is the multiplier from the anchor: the top line reads lam,
+     the bottom reads lam × ratio. The SAME multiplier on both lines
+     is the whole proportional idea, so it is what the tiers vary.
+
+     Two hard constraints, both about the picture rather than the maths:
+       • lam >= 0.25  — any closer to zero and the target label collides
+         with the zero label.
+       • lam <= 12    — any further out and the anchor tick is squashed
+         against the left edge, and the anchor must stay readable
+         because everything is measured from it.
+       • |lam - 1| >= 0.1 — a target that sits almost on the anchor puts
+         two sets of labels in the same place and, worse, hides the very
+         jump the tool exists to show.
+     Bigger numbers come from a bigger unit gap (km to cm), not a
+     bigger multiplier.
+     ============================================================ */
+  const LAM_MIN = 0.25, LAM_MAX = 12, LAM_CLEAR = 0.1;
+
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+  function lamPool(tier, k){
+    // How many decimal places may the multiplier carry? One more than the
+    // ratio's own zeros would make the smaller-unit value fractional, so
+    // cap it there — except at Challenge, where a decimal answer is the point.
+    const zeros = Math.round(Math.log10(k));
+    const maxDp = tier === "challenge" ? zeros + 1 : zeros;
+    const out = [];
+    const add = v => {
+      const r = round9(v);
+      if(r >= LAM_MIN && r <= LAM_MAX && dp(r) <= maxDp && Math.abs(r - 1) >= LAM_CLEAR) out.push(r);
+    };
+
+    if(tier === "starter"){
+      for(let n = 2; n <= 9; n++) add(n);
+    } else if(tier === "core"){
+      for(let n = 2; n <= 12; n++) add(n);
+      for(let n = 1; n <= 9; n++) add(n + 0.5);
+    } else if(tier === "stretch"){
+      for(let n = 3; n <= 99; n++){ if(n % 10 !== 0) add(n / 10); }   // 0.3 … 9.9, never whole
+      [0.25, 0.75, 1.25, 2.25, 2.75, 4.25].forEach(add);
+    } else {
+      [0.375, 0.625, 0.875, 1.125, 1.375, 2.375, 3.125, 4.625, 6.875, 11.25,
+       0.025, 0.075, 0.125, 1.025, 3.075, 0.45, 1.05, 7.05, 11.5, 0.35].forEach(add);
+      for(let n = 1; n <= 47; n++){ const v = n / 4; if(dp(v) > 0) add(v); }  // quarters
+    }
+    return out.length ? out : [2, 3, 4, 5];
+  }
+
+  function makeRound(r){
+    const k = ratio();
+    const pool = lamPool(state.tier, k);
+    const prev = state.rounds.length ? state.rounds[state.rounds.length - 1].lam : null;
+    let lam = pick(pool);
+    for(let guard = 0; guard < 24 && pool.length > 1 && lam === prev; guard++) lam = pick(pool);
+    // The blank alternates, so the class converts in both directions.
+    return { lam: lam, blank: (r % 2 === 0) ? "bottom" : "top", guess: null };
+  }
+
+  function rebuildSeq(keepRounds){
+    if(!keepRounds) state.rounds = [];
+    state.seq = [{ kind:"anchor" }];
+    state.rounds.forEach((rd, r) => {
+      state.seq.push({ kind:"pose", r:r });
+      state.seq.push({ kind:"reveal", r:r });
+    });
+  }
+  function ensureStep(i){
+    while(state.seq.length <= i){
+      const r = state.rounds.length;
+      state.rounds.push(makeRound(r));
+      state.seq.push({ kind:"pose", r:r });
+      state.seq.push({ kind:"reveal", r:r });
+    }
+  }
+
+  /* ============================================================
+     GEOMETRY
+     ============================================================ */
+  const VB_W = 1000, VB_H = 312;
+  const LEFT = 128, RIGHT = 958;
+  const AXIS_Y   = 158;
+  const TOPVAL_Y = 122, BOTVAL_Y = 206;
+  const TOPARC_Y = 96,  BOTARC_Y = 230;
+  const TICK_H = 17, MINOR_H = 9;
+
+  function maxFor(lam){ return Math.max(1.35, lam * 1.28); }
+  function xFor(v, max){ return LEFT + (v / max) * (RIGHT - LEFT); }
+  function lerp(a, b, e){ return a + (b - a) * e; }
+  function lerpGeo(a, b, e){ return a * Math.pow(b / a, e); }
+
+  function el(tag, attrs, text){
+    const n = document.createElementNS(NS, tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text != null) n.textContent = text;
+    return n;
+  }
+  // A white halo behind a label so it stays readable over a tick or an arc.
+  const HALO = { stroke:"#ffffff", "stroke-width":"5", "paint-order":"stroke", "stroke-linejoin":"round" };
+  function label(x, y, txt, opt){
+    const t = el("text", Object.assign({ x:x.toFixed(2), y:y.toFixed(2), "text-anchor":"middle" }, HALO, opt || {}));
+    t.textContent = txt;
+    return t;
+  }
+  // The stylesheet's `.nline text{font-family:var(--mathFont)}` beats a
+  // font-family ATTRIBUTE, so UI-font labels have to set it inline.
+  function uiFont(node){ node.style.fontFamily = "var(--uiFont)"; return node; }
+
+  /* ---- the scaling arc: one curve, one arrowhead, one "× lam" ---- */
+  function arcGroup(x1, x2, y, dir, txt, colour, op){
+    const g = el("g", { opacity: op.toFixed(3) });
+    if(Math.abs(x2 - x1) < 3 || op < 0.004) return g;
+    const h = Math.min(60, Math.max(26, Math.abs(x2 - x1) * 0.20));
+    const xm = (x1 + x2) / 2;
+    const cy = y - dir * h * 1.6;
+    const apexY = y - dir * h * 0.8;
+    const d = "M " + x1.toFixed(2) + " " + y.toFixed(2) +
+              " Q " + xm.toFixed(2) + " " + cy.toFixed(2) + " " + x2.toFixed(2) + " " + y.toFixed(2);
+    g.appendChild(el("path", { d:d, fill:"none", stroke:colour, "stroke-width":"3", "stroke-linecap":"round" }));
+    // arrowhead along the tangent at t = 1
+    let vx = x2 - xm, vy = y - cy, m = Math.hypot(vx, vy) || 1;
+    vx /= m; vy /= m;
+    const px = -vy, py = vx, L = 15, Wd = 6.4;
+    const p1 = (x2) + "," + (y);
+    const p2 = (x2 - vx * L + px * Wd).toFixed(2) + "," + (y - vy * L + py * Wd).toFixed(2);
+    const p3 = (x2 - vx * L - px * Wd).toFixed(2) + "," + (y - vy * L - py * Wd).toFixed(2);
+    g.appendChild(el("polygon", { points:p1 + " " + p2 + " " + p3, fill:colour }));
+    g.appendChild(uiFont(label(xm, apexY + (dir > 0 ? -9 : 23), txt,
+      { "font-size":"22", "font-weight":"900", fill:colour })));
+    return g;
+  }
+
+  /* ---- the unit link: a vertical hop from one line to the other ---- */
+  function linkGroup(x, txt, down, op){
+    const g = el("g", { opacity: op.toFixed(3) });
+    if(op < 0.004) return g;
+    const colour = "var(--green-dark)";
+    const yTop = TOPVAL_Y + 10, yBot = BOTVAL_Y - 26;
+    const bulge = 58, off = 20;   // clear of the tick, which is 5px wide
+    const y1 = down ? yTop : yBot, y2 = down ? yBot : yTop;
+    const d = "M " + (x + off).toFixed(2) + " " + y1 +
+              " C " + (x + bulge).toFixed(2) + " " + (y1 + (down ? 14 : -14)) +
+              " "   + (x + bulge).toFixed(2) + " " + (y2 - (down ? 14 : -14)) +
+              " "   + (x + off).toFixed(2) + " " + y2;
+    g.appendChild(el("path", { d:d, fill:"none", stroke:colour, "stroke-width":"2.6", "stroke-linecap":"round" }));
+    const dirY = down ? 1 : -1;
+    const tipX = x + off, tipY = y2;
+    g.appendChild(el("polygon", {
+      points: tipX + "," + tipY + " " + (tipX + 11) + "," + (tipY - dirY * 12) + " " + (tipX - 5) + "," + (tipY - dirY * 13),
+      fill: colour
+    }));
+    // The label must clear the axis — sitting on it looks like a break in the
+    // line — so it goes in the empty band just above it, past the curve.
+    const est = txt.length * 11 + 8;
+    let lx = x + bulge + 10, anchor = "start";
+    if(lx + est > VB_W - 12){ lx = x - 12; anchor = "end"; }
+    g.appendChild(uiFont(label(lx, AXIS_Y - 24, txt,
+      { "font-size":"20", "font-weight":"900", fill:colour, "text-anchor":anchor })));
+    return g;
+  }
+
+  /* ---- one target position: tick, given value, and the box or the answer ---- */
+  function targetGroup(rd, max, ops){
+    const g = el("g", { opacity: (ops.op == null ? 1 : ops.op).toFixed(3) });
+    if((ops.op != null && ops.op < 0.004)) return g;
+    const k = ratio();
+    const topV = rd.lam, botV = mulK(rd.lam, k);
+    const x = xFor(topV, max);
+
+    g.appendChild(el("line", { x1:x.toFixed(2), y1:(AXIS_Y - TICK_H), x2:x.toFixed(2), y2:(AXIS_Y + TICK_H),
+      stroke:"var(--line)", "stroke-width":"5", "stroke-linecap":"round" }));
+
+    const blankTop = rd.blank === "top";
+    // the given value
+    const gv = blankTop ? fmt(botV) : fmt(topV);
+    const gy = blankTop ? BOTVAL_Y : TOPVAL_Y;
+    g.appendChild(label(x, gy, gv, { "font-size":"29", "font-weight":"800", fill:"var(--line)" }));
+
+    // the unknown: an empty box, then the answer
+    const by = blankTop ? TOPVAL_Y : BOTVAL_Y;
+    const av = blankTop ? fmt(topV) : fmt(botV);
+    if(ops.box > 0.004){
+      const bg = el("g", { opacity: ops.box.toFixed(3) });
+      const w = Math.max(78, av.length * 15 + 26), hh = 44;
+      bg.appendChild(el("rect", { x:(x - w / 2).toFixed(2), y:(by - hh + 12).toFixed(2), width:w.toFixed(2), height:hh,
+        rx:"11", fill:"#eff6ff", stroke:"var(--blue)", "stroke-width":"3", "stroke-dasharray":"7 6" }));
+      if(rd.guess != null){
+        bg.appendChild(label(x, by, fmt(rd.guess), { "font-size":"25", "font-weight":"800", fill:"var(--orange-dark)" }));
+      }
+      g.appendChild(bg);
+    }
+    if(ops.ans > 0.004){
+      const ag = el("g", { opacity: ops.ans.toFixed(3) });
+      if(ops.pop) ag.setAttribute("class", "popIn");
+      ag.appendChild(label(x, by, av, { "font-size":"31", "font-weight":"900", fill:"var(--pink)" }));
+      g.appendChild(ag);
+    }
+
+    // the scaling arcs — the given line's arc comes first, the other one
+    // arrives with the answer. Same jump, both lines: that is the point.
+    if(state.arcs){
+      const xa = xFor(1, max);
+      const txt = "× " + fmt(rd.lam);
+      const givenTop = !blankTop;
+      const aTop = arcGroup(xa, x, TOPARC_Y,  1, txt, "var(--orange)", givenTop ? ops.arcGiven : ops.arcBlank);
+      const aBot = arcGroup(xa, x, BOTARC_Y, -1, txt, "var(--orange)", givenTop ? ops.arcBlank : ops.arcGiven);
+      g.appendChild(aTop); g.appendChild(aBot);
+    }
+    if(state.link && ops.link > 0.004){
+      const txt = blankTop ? ("÷ " + fmt(k)) : ("× " + fmt(k));
+      g.appendChild(linkGroup(x, txt, !blankTop, ops.link));
+    }
+    return g;
+  }
+
+  /* ---- the whole picture ---- */
+  function paint(max, tickStep, layers, anchorOps){
+    const svg = $("nline");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const k = ratio(), A = state.topSym, B = state.botSym;
+
+    // faint hop marks — one per whole anchor unit. They are DELIBERATELY
+    // unlabelled: labelling them on both lines would hand over the answer,
+    // while unlabelled they let a child count the hops to the target.
+    if(state.ticks){
+      const g = el("g", { opacity:"1" });
+      for(let v = tickStep; v <= max + 1e-9; v = round9(v + tickStep)){
+        const x = xFor(v, max);
+        if(x > RIGHT + 0.5) break;
+        g.appendChild(el("line", { x1:x.toFixed(2), y1:(AXIS_Y - MINOR_H), x2:x.toFixed(2), y2:(AXIS_Y + MINOR_H),
+          stroke:"var(--line-soft)", "stroke-width":"2", "stroke-linecap":"round", opacity:".55" }));
+      }
+      // When the target sits between two hops, split THAT hop up — and split
+      // it so the target lands ON one of the new marks, because a target
+      // floating between sub-ticks reads as a drawing mistake. Skipped when
+      // the marks would come closer than 18px and turn into a hairbrush.
+      const cur = layers.cur && layers.cur.rd;
+      if(cur && dp(cur.lam) > 0){
+        const base = Math.floor(round9(cur.lam));
+        const frac = round9(cur.lam - base);
+        let n = 10;
+        for(const c of [2, 4, 5, 8, 10, 16, 20]){
+          if(Math.abs(frac * c - Math.round(frac * c)) < 1e-9){ n = c; break; }
+        }
+        const span = (RIGHT - LEFT) / max;              // pixels per whole hop
+        if(span / n >= 18){
+          for(let j = 1; j < n; j++){
+            const v = base + j / n;
+            if(v > max) break;
+            const x = xFor(v, max);
+            g.appendChild(el("line", { x1:x.toFixed(2), y1:(AXIS_Y - 5), x2:x.toFixed(2), y2:(AXIS_Y + 5),
+              stroke:"var(--line-soft)", "stroke-width":"1.6", "stroke-linecap":"round", opacity:".4" }));
+          }
+        }
+      }
+      svg.appendChild(g);
+    }
+
+    // the axis itself, with the closed left end
+    svg.appendChild(el("line", { x1:LEFT, y1:(AXIS_Y - 18), x2:LEFT, y2:(AXIS_Y + 18),
+      stroke:"var(--line)", "stroke-width":"5", "stroke-linecap":"round" }));
+    svg.appendChild(el("line", { x1:LEFT, y1:AXIS_Y, x2:RIGHT, y2:AXIS_Y,
+      stroke:"var(--line)", "stroke-width":"5", "stroke-linecap":"round" }));
+
+    // unit names, parked to the left of the axis on their own line
+    svg.appendChild(uiFont(el("text", { x:"20", y:String(TOPVAL_Y + 2), "text-anchor":"start",
+      "font-size":"25", "font-weight":"900", fill:"var(--purple)" }, A)));
+    svg.appendChild(uiFont(el("text", { x:"20", y:String(BOTVAL_Y + 2), "text-anchor":"start",
+      "font-size":"25", "font-weight":"900", fill:"var(--purple)" }, B)));
+
+    // both zeros
+    svg.appendChild(label(LEFT, TOPVAL_Y, "0", { "font-size":"27", "font-weight":"800", fill:"var(--line)" }));
+    svg.appendChild(label(LEFT, BOTVAL_Y, "0", { "font-size":"27", "font-weight":"800", fill:"var(--line)" }));
+
+    // the anchor — 1 on top, the ratio underneath. It never leaves the screen.
+    const xa = xFor(1, max);
+    const ag = el("g", { opacity:(anchorOps.op).toFixed(3) });
+    ag.appendChild(el("line", { x1:xa.toFixed(2), y1:(AXIS_Y - TICK_H), x2:xa.toFixed(2), y2:(AXIS_Y + TICK_H),
+      stroke:"var(--blue)", "stroke-width":"5", "stroke-linecap":"round" }));
+    ag.appendChild(label(xa, TOPVAL_Y, "1",      { "font-size":"29", "font-weight":"900", fill:"var(--blue)" }));
+    ag.appendChild(label(xa, BOTVAL_Y, fmt(k),   { "font-size":"29", "font-weight":"900", fill:"var(--blue)" }));
+    svg.appendChild(ag);
+
+    if(state.link && anchorOps.link > 0.004){
+      svg.appendChild(linkGroup(xa, "× " + fmt(k), true, anchorOps.link));
+    }
+
+    if(layers.prev) svg.appendChild(targetGroup(layers.prev.rd, max, layers.prev.ops));
+    if(layers.cur)  svg.appendChild(targetGroup(layers.cur.rd,  max, layers.cur.ops));
+  }
+
+  function tickStepFor(max){
+    const n = Math.floor(max);
+    if(n <= 14) return 1;
+    return Math.ceil(n / 12);
+  }
+
+  /* ============================================================
+     VIEWS — what each step looks like
+     ============================================================ */
+  const ZERO_OPS = { op:0, box:0, ans:0, arcGiven:0, arcBlank:0, link:0 };
+  function opsFor(kind, rd){
+    if(kind === "pose")   return { op:1, box:1, ans:0, arcGiven:1, arcBlank:0, link:0 };
+    if(kind === "reveal") return { op:1, box:0, ans:1, arcGiven:1, arcBlank:1, link:1 };
+    return Object.assign({}, ZERO_OPS);
+  }
+  function viewFor(i){
+    const s = state.seq[i];
+    if(!s || s.kind === "anchor"){
+      return { max:1.35, r:-1, anchorOps:{ op:1, link:1 }, ops:null };
+    }
+    const rd = state.rounds[s.r];
+    return { max:maxFor(rd.lam), r:s.r, rd:rd, anchorOps:{ op:1, link:0 }, ops:opsFor(s.kind, rd) };
+  }
+  function blendOps(a, b, e){
+    const out = {};
+    ["op","box","ans","arcGiven","arcBlank","link"].forEach(k => { out[k] = lerp(a[k] || 0, b[k] || 0, e); });
+    return out;
+  }
+
+  function renderStatic(){
+    const v = viewFor(state.i);
+    state.drawnMax = v.max;
+    // the answer pops in once, when it is first revealed — never again on a
+    // settings toggle, or the picture twitches every time a switch is flipped
+    const pop = !!state._pop; state._pop = false;
+    const layers = v.ops ? { cur:{ rd:v.rd, ops:Object.assign({ pop:pop }, v.ops) } } : {};
+    paint(v.max, tickStepFor(v.max), layers, v.anchorOps);
+  }
+
+  function animTween(dur, frameFn, doneFn){
+    cancelAnimationFrame(animRAF); animating = true; syncNav();
+    if(instant || typeof requestAnimationFrame !== "function"){
+      frameFn(1, 1); animating = false; if(doneFn) doneFn(); syncNav(); return;
+    }
+    let t0 = null;
+    function f(now){
+      if(t0 === null) t0 = now;                                 // first real timestamp from rAF
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // easeInOutQuad
+      frameFn(p, e);
+      if(p < 1){ animRAF = requestAnimationFrame(f); }
+      else{ animating = false; if(doneFn) doneFn(); syncNav(); }
+    }
+    animRAF = requestAnimationFrame(f);                         // start via rAF for a real first frame
+  }
+
+  function goTo(target){
+    if(animating) return;
+    if(target < 0) return;
+    ensureStep(target);
+    const from = state.i, fromV = viewFor(from);
+    state.i = target;
+    const toV = viewFor(target);
+    state._pop = !!(state.seq[target] && state.seq[target].kind === "reveal");
+    syncText();
+
+    const sameRound = fromV.r === toV.r && fromV.r >= 0;
+    const tickStep = Math.max(tickStepFor(fromV.max), tickStepFor(toV.max));
+    const aFrom = fromV.anchorOps, aTo = toV.anchorOps;
+
+    if(sameRound){
+      // no zoom — just the reveal, so the eye stays on the position
+      animTween(instant ? 0 : 420, (p, e) => {
+        const ops = blendOps(fromV.ops, toV.ops, e);
+        ops.pop = false;
+        paint(toV.max, tickStep,
+          { cur:{ rd:toV.rd, ops:ops } },
+          { op:lerp(aFrom.op, aTo.op, e), link:lerp(aFrom.link, aTo.link, e) });
+      }, renderStatic);
+      return;
+    }
+
+    // a new position: the old one lets go, then the line zooms and the new
+    // one arrives. Two phases in one tween so it reads as a single move.
+    const fromMax = fromV.max, toMax = toV.max;
+    animTween(instant ? 0 : 780, (p) => {
+      const outP = Math.max(0, Math.min(1, (0.34 - p) / 0.34));       // 1 -> 0 over the first third
+      const inP  = Math.max(0, Math.min(1, (p - 0.42) / 0.58));       // 0 -> 1 over the last 58%
+      const zp   = Math.max(0, Math.min(1, (p - 0.14) / 0.72));
+      const ze   = zp < 0.5 ? 2 * zp * zp : 1 - Math.pow(-2 * zp + 2, 2) / 2;
+      const max  = lerpGeo(fromMax, toMax, ze);
+      const layers = {};
+      if(fromV.ops && outP > 0.004){
+        layers.prev = { rd:fromV.rd, ops:Object.assign({}, fromV.ops, { op:outP, pop:false }) };
+      }
+      if(toV.ops && inP > 0.004){
+        layers.cur = { rd:toV.rd, ops:Object.assign({}, toV.ops, { op:inP, pop:false }) };
+      }
+      paint(max, tickStep, layers, { op:lerp(aFrom.op, aTo.op, zp), link:lerp(aFrom.link, aTo.link, zp) });
+    }, renderStatic);
+  }
+
+  /* ============================================================
+     WORDS — one short cue, one line of maths. Nothing else.
+     ============================================================ */
+  function unitSpan(sym){ return '<span class="u">' + sym + "</span>"; }
+  function lineFor(i){
+    const s = state.seq[i];
+    const A = state.topSym, B = state.botSym, k = ratio();
+    if(!s || s.kind === "anchor")
+      return { t:"Start from what you know", m:"1 " + unitSpan(A) + " = " + fmt(k) + " " + unitSpan(B), tip:"Every value on the line is this pair, scaled by the same number.", btn:null };
+    const rd = state.rounds[s.r];
+    const topV = rd.lam, botV = mulK(rd.lam, k), blankTop = rd.blank === "top";
+    if(s.kind === "pose"){
+      return { t:"Conversion " + (s.r + 1),
+        m: blankTop ? (fmt(botV) + " " + unitSpan(B) + " = ? " + unitSpan(A)) : (fmt(topV) + " " + unitSpan(A) + " = ? " + unitSpan(B)),
+        tip: blankTop ? ("How many " + A + " is " + fmt(botV) + " " + B + "? What jump takes 1 to it?") : ("How many " + B + " is " + fmt(topV) + " " + A + "? What jump takes 1 to it?"),
+        btn: "Next one" };
+    }
+    let tip = "× " + fmt(rd.lam) + " along the top, × " + fmt(rd.lam) + " along the bottom: the same jump on both lines.";
+    if(state.estimate && rd.guess != null){
+      const want = blankTop ? topV : botV;
+      const exact = Math.abs(round9(rd.guess - want)) < 1e-9;
+      tip += exact ? (" The estimate of " + fmt(rd.guess) + " was spot on.") : (" The estimate was " + fmt(rd.guess) + "; the line says " + fmt(want) + ".");
+    }
+    return { t:"× " + fmt(rd.lam) + " on both lines",
+      m: blankTop ? (fmt(botV) + " " + unitSpan(B) + " ÷ " + fmt(k) + " = " + fmt(topV) + " " + unitSpan(A)) : (fmt(topV) + " " + unitSpan(A) + " × " + fmt(k) + " = " + fmt(botV) + " " + unitSpan(B)),
+      tip, btn: "Reveal" };
+  }
+  function waiting(){
+    const s = state.seq[state.i];
+    return !!(s && s.kind === "pose" && state.estimate && state.rounds[s.r].guess == null);
+  }
+  function estValue(){ const raw = $("estBox").value.trim().replace(/[\s,\u202f\u00a0]/g, ""); return /^-?\d*\.?\d+$/.test(raw) ? Number(raw) : null; }
+  function syncText(){
+    ensureStep(state.i + 1);
+    const lines = [];
+    for(let i = 0; i <= state.i + 1; i++) lines.push(lineFor(i));
+    const s = state.seq[state.i], cur = lines[state.i];
+    const est = $("estRow"), wait = waiting();
+    if(est.hidden === wait){ est.hidden = !wait; if(wait){ $("estBox").value = ""; const rd = state.rounds[s.r]; $("estUnit").textContent = rd.blank === "top" ? state.topSym : state.botSym; } }
+    let idle = '<span class="w">' + cur.tip + '</span>';
+    if(wait) idle = estValue() == null ? "Type the class's estimate in the box on the board, then press <b>Next</b> to lock it in." : "Press <b>Next</b> to lock in the estimate.";
+    else if(s && s.kind === "pose" && state.estimate && state.rounds[s.r].guess != null) idle = "Estimate locked in: <b>" + fmt(state.rounds[s.r].guess) + " " + (state.rounds[s.r].blank === "top" ? state.topSym : state.botSym) + "</b>. Press Next to see where it really is.";
+    if(wait) lines[state.i + 1] = Object.assign({}, lines[state.i + 1], { btn:"Lock it in" });
+    if(shell){
+      shell.story(lines, state.i, { busy:animating, idle });
+      if(animating || (wait && estValue() == null)) ["nextBtn","miniNext"].forEach(b => { const x = $(b); if(x) x.disabled = true; });
+      $("stepCount").textContent = (!s || s.kind === "anchor") ? "The anchor" : ("Conversion " + (s.r + 1));
+      $("allBtn").disabled = animating || !(s && s.kind === "pose");
+    }
+    const st = $("stmtU"), h = cur.m, ans = !!(s && s.kind === "reveal");
+    if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; st.classList.toggle("answer", ans); }
+  }
+  function syncNav(){ syncText(); }
+
+  /* ============================================================
+     HEADER STRIP + UNIT PICKERS
+     ============================================================ */
+  const TIER_NAMES = { starter:"Starter", core:"Core", stretch:"Stretch", challenge:"Challenge" };
+  function syncChrome(){
+    const A = state.topSym, B = state.botSym, k = ratio();
+    $("factChip").innerHTML = "1 " + unitSpan(A) + ' <span class="eq">=</span> ' + fmt(k) + " " + unitSpan(B);
+    $("pairNote").textContent = topUnit().name + " to " + botUnit().name;
+    $("tierSel").value = state.tier;
+    ["length","mass","capacity"].forEach(f => $("mode_" + f).setAttribute("aria-selected", String(state.fam === f)));
+  }
+
+  function fillUnitSelects(){
+    const units = FAMILIES[state.fam].units;
+    const top = $("topSel"), bot = $("botSel");
+    top.innerHTML = "";
+    // the top unit may be anything except the very smallest
+    units.slice(0, units.length - 1).forEach(u => {
+      top.appendChild(new Option(u.sym + " — " + u.name, u.sym));
+    });
+    if(!units.slice(0, units.length - 1).some(u => u.sym === state.topSym)) state.topSym = units[0].sym;
+    top.value = state.topSym;
+
+    // the bottom list holds only the units BELOW the chosen top one
+    const ti = units.findIndex(u => u.sym === state.topSym);
+    bot.innerHTML = "";
+    units.slice(ti + 1).forEach(u => bot.appendChild(new Option(u.sym + " — " + u.name, u.sym)));
+    if(!units.slice(ti + 1).some(u => u.sym === state.botSym)) state.botSym = units[ti + 1].sym;
+    bot.value = state.botSym;
+  }
+
+  /* ============================================================
+     RESET / RESTART
+     ============================================================ */
+  function newSet(keepStep){
+    cancelAnimationFrame(animRAF); animating = false;
+    state.rounds = [];
+    rebuildSeq(true);
+    state.i = 0;
+    ensureStep(2);
+    syncChrome(); syncText(); renderStatic(); syncNav();
+    if(keepStep) goTo(1);
+  }
+  function restart(){
+    cancelAnimationFrame(animRAF); animating = false;
+    state.i = 0;
+    syncText(); renderStatic(); syncNav();
+  }
+  function fullReset(){
+    state.fam = "length"; state.topSym = "km"; state.botSym = "m"; state.tier = "core";
+    state.estimate = false; state.arcs = true; state.link = true; state.ticks = true;
+    setFam("length");
+    $("estToggle").checked = false; $("arcToggle").checked = true;
+    $("linkToggle").checked = true; $("tickToggle").checked = true;
+    fillUnitSelects(); newSet(false);
+  }
+
+  /* ============================================================
+     WIRING
+     ============================================================ */
+  $("tierSel").addEventListener("change", e => { state.tier = e.target.value; newSet(false); });
+  function setFam(f){
+    if(animating || state.fam === f) return;
+    state.fam = f;
+    const u = FAMILIES[state.fam].units;
+    state.topSym = u[0].sym; state.botSym = u[1].sym;
+    fillUnitSelects(); newSet(false);
+  }
+  ["length","mass","capacity"].forEach(f => $("mode_" + f).addEventListener("click", () => setFam(f)));
+  $("topSel").addEventListener("change", e => { state.topSym = e.target.value; fillUnitSelects(); newSet(false); });
+  $("botSel").addEventListener("change", e => { state.botSym = e.target.value; newSet(false); });
+
+  $("estToggle").addEventListener("change", e => {
+    state.estimate = e.target.checked;
+    state.rounds.forEach(r => { r.guess = null; });
+    syncText(); renderStatic(); syncNav();
+  });
+  $("arcToggle").addEventListener("change",  e => { state.arcs  = e.target.checked; renderStatic(); });
+  $("linkToggle").addEventListener("change", e => { state.link  = e.target.checked; renderStatic(); });
+  $("tickToggle").addEventListener("change", e => { state.ticks = e.target.checked; renderStatic(); });
+
+  $("genBtn").addEventListener("click", () => newSet(false));
+  function lockEstimate(){
+    const s = state.seq[state.i];
+    if(!s || s.kind !== "pose") return;
+    const v = estValue();
+    if(v == null){ $("estBox").focus(); return; }
+    state.rounds[s.r].guess = v;
+    $("estBox").blur();
+    syncText(); renderStatic();
+  }
+  $("estBox").addEventListener("input", () => syncText());
+  $("estBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); lockEstimate(); } });
+
+  shell = MMTShell({
+    store:"mmt.unitConv.v2", layout:() => {}, render:() => { if(!animating){ renderStatic(); syncText(); } }, busyResize:() => animating,
+    next:() => { if(waiting()){ lockEstimate(); return; } goTo(state.i + 1); },
+    back:() => goTo(state.i - 1), again:restart,
+    all:() => { const s = state.seq[state.i]; if(s && s.kind === "pose"){ if(waiting()) state.rounds[s.r].guess = null; goTo(state.i + 1); } },
+    newQ:() => newSet(false),
+    modes:{ "1":() => setFam("length"), "2":() => setFam("mass"), "3":() => setFam("capacity") },
+    key:e => { if(e.key === "r" || e.key === "R"){ newSet(false); return true; } return false; }
+  });
+
+  // ---- boot ----
+  fillUnitSelects();
+  newSet(false);
+
+  // exposed for the headless harness only
+  window.__UCNL = { next:() => document.getElementById("nextBtn").click(), back:() => goTo(state.i - 1), ST:{ get length(){ return 7; } }, setFam, setInstant:function(v){ instant = !!v || reduceMotion; }, state:state, FAMILIES:FAMILIES, lamPool:lamPool, fmt:fmt, dp:dp,
+                    ratio:ratio, maxFor:maxFor, LAM_MIN:LAM_MIN, LAM_MAX:LAM_MAX,
+                    goTo:goTo, viewFor:viewFor };
+})();
+document.getElementById("allBtn").textContent = "Show it";
+</script>
+</body>
+</html>

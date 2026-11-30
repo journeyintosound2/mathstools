@@ -234,6 +234,10 @@
     .fsBtn:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
     .fsBtn svg{ width:18px; height:18px; }
     .fsBtn .shrink{ display:none; }
+    .pnlBtn{ right:56px; }
+    .pnlBtn[aria-pressed="true"]{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    body.noPanel .layout{ grid-template-columns:minmax(0,1fr); }
+    body.noPanel .side{ display:none; }
     .picHide{
       position:absolute; inset:6px; display:grid; place-items:center; border-radius:18px; pointer-events:none;
       background:repeating-linear-gradient(135deg,#f8fafc 0 14px,#f1f5f9 14px 28px);
@@ -576,6 +580,9 @@
         </div>
 
         <div class="boardCard" id="boardCard">
+          <button class="fsBtn pnlBtn" id="panelBtn" type="button" title="Show or hide the side panel (P)" aria-label="Side panel" aria-pressed="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2.2"/><path d="M12.5 3.5v13" /></svg>
+          </button>
           <button class="fsBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
             <svg class="grow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg>
             <svg class="shrink" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5"/></svg>
@@ -2230,6 +2237,21 @@ if(typeof module !== "undefined") module.exports = OO;
   });
   $("fsBtn").addEventListener("click", toggleFull);
 
+  /* ---------------------------------------------------------- side panel (P) */
+  const PANEL_KEY = "mmt.ooWords.panel";
+  function setPanel(on, keep){
+    document.body.classList.toggle("noPanel", !on);
+    $("panelBtn").setAttribute("aria-pressed", String(on));
+    if(!keep){ try{ localStorage.setItem(PANEL_KEY, on ? "1" : "0"); }catch(e){} }
+    setTimeout(refit, 30); setTimeout(refit, 300);
+  }
+  $("panelBtn").addEventListener("click", () => setPanel(document.body.classList.contains("noPanel")));
+  (function(){
+    let saved = null; try{ saved = localStorage.getItem(PANEL_KEY); }catch(e){}
+    const w = window.innerWidth;
+    if(saved === "0" || (saved === null && w >= 980 && w < 1100)) setPanel(false, true);
+  })();
+
   /* ---------------------------------------------------------- keys */
   document.addEventListener("keydown", e => {
     if(S.typing) return;
@@ -2241,6 +2263,7 @@ if(typeof module !== "undefined") module.exports = OO;
     else if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); back(); }
     else if(e.key === "o" || e.key === "O"){ toggleAlt(); }
     else if(e.key === "f" || e.key === "F"){ toggleFull(); }
+    else if(e.key === "p" || e.key === "P"){ setPanel(document.body.classList.contains("noPanel")); }
     else if(e.key === "n" || e.key === "N"){ newQuestion(); }
     else if(e.key === "r" || e.key === "R"){ newProblem(); }
     else if(e.key === "t" || e.key === "T"){ e.preventDefault(); openType(); }
@@ -2255,7 +2278,7 @@ if(typeof module !== "undefined") module.exports = OO;
   boot();
   window.addEventListener("load", () => setTimeout(refit, 30));
 
-  window.__OO__ = {S, OO, newProblem, next, back, restart, viewAt, nViews, toggleAlt, useRun, loadLesson, newQuestion, generate, paint, refit, LESSON, GEN, layFor};
+  window.__OO__ = {setPanel, S, OO, newProblem, next, back, restart, viewAt, nViews, toggleAlt, useRun, loadLesson, newQuestion, generate, paint, refit, LESSON, GEN, layFor};
 })();
 </script>
 </body>

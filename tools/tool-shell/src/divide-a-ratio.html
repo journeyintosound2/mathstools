@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ratio Splitter | Mills Maths Tools</title>
+  <meta name="description" content="A ratio as one bar cut into equal parts: split every part to make equivalent ratios, group the parts back to simplify, and share a quantity by finding what one part is worth." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Ratio Splitter ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; touch-action:none; }
+    .segB{ fill:#3b82f6; } .segY{ fill:#facc15; }
+    .barEdge{ fill:none; stroke:#0f172a; stroke-width:3; }
+    .pline{ stroke:#0f172a; stroke-width:2; stroke-linecap:round; }
+    .pline.thin{ stroke-width:1.4; }
+    .divider{ stroke:#0f172a; stroke-width:5; stroke-linecap:round; }
+    .grip circle{ fill:#fff; stroke:#0f172a; stroke-width:3; } .grip path{ stroke:#0f172a; stroke-width:2.4; stroke-linecap:round; }
+    .grip{ cursor:ew-resize; } .grip.off{ display:none; }
+    .brace{ fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .brace.b{ stroke:#2563eb; } .brace.y{ stroke:#ca8a04; } .brace.t{ stroke:#15803d; } .brace.n{ stroke:#64748b; }
+    .bl{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:#fff; stroke-width:7px; stroke-linejoin:round; }
+    .bl.b{ fill:#1d4ed8; } .bl.y{ fill:#a16207; } .bl.t{ fill:#15803d; } .bl.n{ fill:#475569; }
+    .bl small{ font-size:.7em; }
+    .pv{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    .pv.onB{ fill:#fff; } .pv.onY{ fill:#713f12; }
+    .grpRing{ fill:none; stroke:#0f172a; stroke-width:2.2; stroke-dasharray:5 5; opacity:.55; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .cB, .sLine .m .cB, .hint .cB{ color:#1d4ed8; } .stmt .cY, .sLine .m .cY, .hint .cY{ color:#a16207; }
+    .stmt .cG, .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .op{ color:#64748b; font-size:.62em; font-family:var(--uiFont); font-weight:850; margin:0 .2em; }
+    .stmt .sw{ font-family:var(--uiFont); font-weight:800; font-size:.5em; color:#64748b; margin-right:.3em; }
+    .ownRow{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .ownRow .numIn{ flex:1; min-width:0; width:100%; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.25rem; height:42px; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .ownLab{ font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--line-soft); margin:8px 0 3px; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Ratio Splitter</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Parts in the ratio</span>
+              <select id="sizeSel" aria-label="Parts in the ratio">
+                <option value="s">Up to 6 parts</option>
+                <option value="m" selected>Up to 10 parts</option>
+                <option value="l">Up to 15 parts</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="hcfToggle"><span class="track"></span><span>Simplify in one step (by the HCF)</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="fracToggle"><span class="track"></span><span>Show each colour as a fraction of the whole</span></label>
+            <p class="settingsNote">At the first step, drag the dark divider to make your own ratio.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/">Stacked Bar Model &ndash; Ratio<small>Share a total, one share known, the difference</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html">Ratio Worksheet Creator<small>Printable bar model questions</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html">Ratio Student Quiz<small>Bar model sharing questions</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What to do with the ratio">
+            <button class="modeBtn" id="mode_equiv" role="tab" type="button" title="Equivalent ratios (1)"><span class="sym" aria-hidden="true">&times;</span><span class="txt">Equivalent<small>split every part</small></span></button>
+            <button class="modeBtn" id="mode_simp" role="tab" type="button" title="Simplify (2)"><span class="sym" aria-hidden="true">&divide;</span><span class="txt">Simplify<small>group the parts</small></span></button>
+            <button class="modeBtn" id="mode_share" role="tab" type="button" title="Share a quantity (3)"><span class="sym" aria-hidden="true">$</span><span class="txt">Share<small>divide a quantity</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-RAT-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="A ratio bar"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The ratio">
+          <div class="pHead"><span class="pTitle">The ratio</span></div>
+          <div class="ownRow">
+            <input class="numIn" id="ownRatio" autocomplete="off" spellcheck="false" aria-label="Your own ratio, for example 2 : 3" placeholder="2 : 3">
+            <input class="numIn" id="ownTotal" autocomplete="off" spellcheck="false" aria-label="Quantity to share" placeholder="45" style="max-width:110px">
+            <button class="chipBtn" id="ownGo" type="button">Go</button>
+          </div>
+          <p class="pNote" id="ownNote">Type a ratio (and a quantity to share), then press Enter.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; New question</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Equivalent ratios</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>3</kbd> mode &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+  const primes = n => { const f = []; for(let p = 2; n > 1; p++) while(n % p === 0){ f.push(p); n /= p; } return f; };
+  const fmt = v => { const r = Math.round(v * 1000) / 1000; return (r < 0 ? "−" : "") + String(Math.abs(r)); };
+
+  /* ONE BAR. A ratio a : b is a bar of a + b equal parts, a of them blue. Everything in this tool is
+     the same bar cut into more pieces or fewer: splitting every part into k gives ka : kb and the colours never move;
+     grouping k pieces back into one is dividing both numbers by k. So equivalent ratios and simplifying are one idea. */
+  const STORE = "mmt.ratioSplitter.v2";
+  const S = { mode:"equiv", q:null, step:0, p:1, anim:0, drag:null,
+    set:{ mode:"equiv", size:"m", hcf:false, frac:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const MAXN = () => ({ s:6, m:10, l:15 }[S.set.size] || 10);
+
+  /* ------------------------------------------------------------ questions */
+  function simplest(maxN){
+    for(let t = 0; t < 200; t++){ const n = rnd(3, maxN), a = rnd(1, n - 1), b = n - a; if(gcd(a, b) === 1 && a !== b) return [a, b]; }
+    return [2, 3];
+  }
+  function newQuestion(mode, a, b, total){
+    const maxN = MAXN();
+    if(a == null){ [a, b] = simplest(Math.min(maxN, mode === "simp" ? 8 : maxN)); }
+    const n = a + b;
+    if(mode === "equiv"){
+      // two splits, kept small enough to see every piece
+      const ks = [];
+      const cap = 64;
+      const k1 = pick([2, 3, 2, 4].filter(k => n * k <= cap)) || 2;
+      ks.push(k1);
+      const k2c = [2, 3].filter(k => n * k1 * k <= cap);
+      if(k2c.length) ks.push(pick(k2c));
+      return { mode, a, b, ks };
+    }
+    if(mode === "simp"){
+      // the ratio to simplify is the simple one, scaled up by a factor made of small primes
+      let h = pick([4, 6, 6, 8, 9, 10, 12].filter(k => n * k <= 72)) || 2;
+      return { mode, a:a * h, b:b * h, sa:a, sb:b, h };
+    }
+    // share: one part is a times-table number, so the division is a known fact
+    const part = total ? total / n : rnd(2, 12);
+    return { mode, a, b, part, total:total || part * n };
+  }
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  const R = (a, b, cls) => `<span class="cB">${fmt(a)}</span> : <span class="cY">${fmt(b)}</span>`;
+  function steps(){
+    const q = S.q, out = [];
+    if(q.mode === "equiv"){
+      let k = 1, chain = R(q.a, q.b);
+      out.push({ ph:"q", t:`The ratio ${q.a} : ${q.b} as one bar`, m:R(q.a, q.b), tip:`${q.a} blue parts and ${q.b} yellow parts, all the same size. Can we write this ratio another way?`, scale:1 });
+      q.ks.forEach((ks, i) => { const from = k; k *= ks; chain += " = " + R(q.a * k, q.b * k);
+        out.push({ ph:"s" + i, t:`Split every part into ${ks}`, btn:"Split", m:`${R(q.a * from, q.b * from)} = ${R(q.a * k, q.b * k)} &nbsp;(&times;${ks})`,
+          tip:i === 0 ? "Every part is cut the same way, so the blue and yellow don't move. Same bar, same ratio." : `Now ${q.a * k + q.b * k} pieces. Still the same amount of blue.`, scale:k, from }); });
+      out.push({ ph:"back", t:`Group them back into ${q.a + q.b} parts`, btn:"Group", m:`${R(q.a * k, q.b * k)} = ${R(q.a, q.b)} &nbsp;(&divide;${k})`,
+        tip:"Grouping pieces is dividing both numbers by the same thing. That is simplifying.", scale:1, from:k });
+      if(S.set.frac) out.push({ ph:"frac", t:"The same fraction of the bar", btn:"Fractions", m:`blue = <span class="cB">${q.a}/${q.a + q.b}</span> = <span class="cB">${q.a * k}/${(q.a + q.b) * k}</span>`, tip:"Equivalent ratios cover the same fraction of the whole.", scale:1 });
+    } else if(q.mode === "simp"){
+      const fs = S.set.hcf ? [q.h] : primes(q.h);
+      let s = q.h;
+      out.push({ ph:"q", t:`Simplify ${q.a} : ${q.b}`, m:R(q.a, q.b), tip:`${q.a + q.b} pieces. Can we group them so the blue and yellow both come out in whole groups?`, scale:q.h });
+      fs.forEach((f, i) => { const from = s; s /= f;
+        out.push({ ph:"g" + i, t:`Group them in ${f}s`, btn:"Group", m:`${R(q.sa * from, q.sb * from)} = ${R(q.sa * s, q.sb * s)} &nbsp;(&divide;${f})`,
+          tip:`${f} goes into ${q.sa * from} and into ${q.sb * from}, so every group is all blue or all yellow.`, scale:s, from }); });
+      out.push({ ph:"done", t:"Simplest form", btn:"Check", m:`${R(q.a, q.b)} = ${R(q.sa, q.sb)} &nbsp;(&divide;${q.h})`,
+        tip:`Nothing bigger than 1 goes into both ${q.sa} and ${q.sb}. We divided by ${q.h} altogether: the highest common factor.`, scale:1 });
+    } else {
+      const n = q.a + q.b;
+      out.push({ ph:"q", t:`Share ${fmt(q.total)} in the ratio ${q.a} : ${q.b}`, m:`${fmt(q.total)} &rarr; ${R(q.a, q.b)}`, tip:"Estimate: who gets more? Roughly how much?" });
+      out.push({ ph:"parts", t:"How many parts altogether?", btn:"Count parts", m:`${q.a} + ${q.b} = ${n} parts`, tip:`The whole bar is ${n} equal parts.` });
+      out.push({ ph:"total", t:`The whole bar is ${fmt(q.total)}`, btn:"Whole", m:`${n} parts = ${fmt(q.total)}`, tip:`All ${n} parts together make the ${fmt(q.total)}.` });
+      out.push({ ph:"one", t:"Find one part", btn:"One part", m:`1 part = ${fmt(q.total)} &divide; ${n} = <span class="cG">${fmt(q.part)}</span>`, tip:"Every part is the same size, so share the whole equally between the parts." });
+      out.push({ ph:"shares", t:"Count up each colour", btn:"Shares", m:`<span class="cB">${q.a} &times; ${fmt(q.part)} = ${fmt(q.a * q.part)}</span> &nbsp; <span class="cY">${q.b} &times; ${fmt(q.part)} = ${fmt(q.b * q.part)}</span>`,
+        tip:"Each colour gets one part for every part it has." });
+      out.push({ ph:"check", t:"Check", btn:"Check", m:`${fmt(q.a * q.part)} + ${fmt(q.b * q.part)} = ${fmt(q.total)} &#10003;`, tip:`So ${fmt(q.total)} shared in ${q.a} : ${q.b} is ${fmt(q.a * q.part)} : ${fmt(q.b * q.part)}.` });
+    }
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => idx(n) >= 0 && S.step >= idx(n);
+
+  /* ------------------------------------------------------------ drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), W = Math.max(280, wrap.clientWidth), H = Math.max(200, wrap.clientHeight);
+    const x0 = W * .07, bw = W * .86, bh = clamp(H * .24, 56, 150), y0 = H * .5 - bh / 2 + (S.q.mode === "share" ? 0 : -H * .02);
+    return { W, H, x0, bw, bh, y0, fs:clamp(Math.min(bh * .34, W / 36), 15, 40) };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function brace(parent, xa, xb, y, up, cls, op){
+    const h = 16 * (up ? -1 : 1), m = (xa + xb) / 2, r = Math.min(14, (xb - xa) / 4);
+    el("path", { d:`M${xa} ${y} q0 ${h * .7} ${r} ${h * .7} H${m - r} q${r} 0 ${r} ${h * .6} q0 ${-h * .6} ${r} ${-h * .6} H${xb - r} q${r} 0 ${r} ${-h * .7}`, class:"brace " + cls, opacity:op }, parent);
+    return y + h * 1.3 + (up ? -12 : 12);
+  }
+
+  // how many pieces the bar is cut into right now, and how strongly the in-between cuts show
+  function cutState(){
+    const s = ST[S.step], q = S.q, p = S.p;
+    if(q.mode === "share") return { n:q.a + q.b, fine:q.a + q.b, vis:1 };
+    const n0 = q.a + q.b;
+    const unit = q.mode === "simp" ? q.sa + q.sb : n0;
+    if(s.from != null){
+      const big = Math.max(s.from, s.scale), small = Math.min(s.from, s.scale);
+      // splitting: the finer cuts grow in; grouping: the cuts that are not group edges fade away
+      const grow = s.scale > s.from ? easeIO(p) : 1 - easeIO(p);
+      return { n:unit * small, fine:unit * big, vis:grow };
+    }
+    return { n:unit * s.scale, fine:unit * s.scale, vis:1 };
+  }
+  function render(){
+    const svg = $("board"), q = S.q;
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); svg.textContent = "";
+    const { x0, bw, bh, y0 } = G, P = ph(), p = S.p;
+    const unitN = q.mode === "simp" ? q.sa + q.sb : q.a + q.b, blueFrac = (q.mode === "simp" ? q.sa : q.a) / unitN;
+    const xd = x0 + bw * blueFrac;
+    el("rect", { x:x0, y:y0, width:xd - x0, height:bh, class:"segB" }, svg);
+    el("rect", { x:xd, y:y0, width:x0 + bw - xd, height:bh, class:"segY" }, svg);
+    // the cuts
+    const c = cutState();
+    for(let i = 1; i < c.fine; i++){
+      const onCoarse = (i * c.n) % c.fine === 0;
+      const x = x0 + bw * i / c.fine;
+      if(Math.abs(x - xd) < .5) continue;
+      if(onCoarse){ el("line", { x1:x, y1:y0, x2:x, y2:y0 + bh, class:"pline" + (c.fine > 40 ? " thin" : "") }, svg); }
+      else if(c.vis > 0){ const hh = bh * c.vis; el("line", { x1:x, y1:y0 + (bh - hh) / 2, x2:x, y2:y0 + (bh + hh) / 2, class:"pline thin", opacity:Math.min(1, c.vis * 1.4) }, svg); }
+    }
+    el("line", { x1:xd, y1:y0 - 6, x2:xd, y2:y0 + bh + 6, class:"divider" }, svg);
+    el("rect", { x:x0, y:y0, width:bw, height:bh, rx:4, class:"barEdge" }, svg);
+    // group outlines while grouping, so the class can see which pieces become one
+    if(q.mode !== "share" && ST[S.step].from != null && ST[S.step].scale < ST[S.step].from && p > .05 && p < .98){
+      const n = c.n, op = Math.sin(Math.PI * p) * .9;
+      for(let i = 0; i < n; i++){ const xa = x0 + bw * i / n, xb = x0 + bw * (i + 1) / n; el("rect", { x:xa + 3, y:y0 + 3, width:xb - xa - 6, height:bh - 6, rx:8, class:"grpRing", opacity:op }, svg); }
+    }
+    // counts under the colours (equivalent and simplify): how many pieces of each
+    const fs = G.fs;
+    if(q.mode !== "share"){
+      const n = Math.round(c.vis > .5 ? c.fine : c.n), A = Math.round(n * blueFrac), B = n - A;
+      const yb = brace(svg, x0 + 2, xd - 2, y0 + bh + 10, false, "b", 1);
+      txt(svg, (x0 + xd) / 2, yb + fs * .2, `${A}`, "bl b", fs * 1.15);
+      const yy = brace(svg, xd + 2, x0 + bw - 2, y0 + bh + 10, false, "y", 1);
+      txt(svg, (xd + x0 + bw) / 2, yy + fs * .2, `${B}`, "bl y", fs * 1.15);
+      if(S.set.frac && (P === "frac" || S.step === ST.length - 1)){
+        const yt = brace(svg, x0, x0 + bw, y0 - 10, true, "n", 1);
+        txt(svg, x0 + bw / 2, yt - fs * .2, `${A + B} pieces`, "bl n", fs * .8);
+      }
+    } else drawShare(svg, P, p);
+    // drag grip at the start
+    const canDrag = S.step === 0 && q.mode !== "simp";
+    const g = el("g", { class:"grip" + (canDrag ? "" : " off"), transform:`translate(${xd} ${y0 - 6})` }, svg);
+    el("line", { x1:0, y1:0, x2:0, y2:-6, class:"divider" }, g);
+    el("circle", { cx:0, cy:-20, r:15 }, g); el("path", { d:"M-5 -24 L-9 -20 L-5 -16 M5 -24 L9 -20 L5 -16" }, g);
+    g.addEventListener("pointerdown", onDown);
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `A bar in the ratio ${q.a} to ${q.b}.`);
+  }
+  function drawShare(svg, P, p){
+    const q = S.q, { x0, bw, bh, y0, fs } = G, n = q.a + q.b, xd = x0 + bw * q.a / n;
+    const part = q.part;
+    // above: the whole
+    if(reached("parts")){
+      const op = P === "parts" ? clamp(p * 2, 0, 1) : 1;
+      const yt = brace(svg, x0, x0 + bw, y0 - 12, true, reached("total") ? "t" : "n", op);
+      let lab = `${n} parts`;
+      if(reached("total") && !(P === "total" && p < .5)) lab = `${n} parts = ${fmt(q.total)}`;
+      const t = txt(svg, x0 + bw / 2, yt - fs * .25, lab, "bl " + (reached("total") ? "t" : "n"), fs * 1.05);
+      t.setAttribute("opacity", P === "total" ? (p < .5 ? 1 - p * 2 : (p - .5) * 2) : op);
+    } else {
+      txt(svg, x0 + bw / 2, y0 - 46, fmt(q.total), "bl t", fs * 1.2);
+    }
+    // inside: one part each, filling left to right
+    if(reached("one")){
+      const fsv = clamp(Math.min(bh * .36, bw / n * .42), 12, 40);
+      for(let i = 0; i < n; i++){
+        const op = P === "one" ? clamp(p * (n + 2) - i, 0, 1) : 1;
+        if(op <= 0) continue;
+        const x = x0 + bw * (i + .5) / n, y = y0 + bh / 2 + (1 - easeOut(op)) * -bh * .6;
+        txt(svg, x, y, fmt(part), "pv " + (i < q.a ? "onB" : "onY"), fsv, { opacity:op });
+      }
+    }
+    // below: how many parts each colour has, then what they are worth
+    const showCounts = reached("parts");
+    if(showCounts){
+      const op = P === "parts" ? clamp(p * 2 - .5, 0, 1) : 1;
+      const yb = brace(svg, x0 + 2, xd - 2, y0 + bh + 10, false, "b", op);
+      const yy = brace(svg, xd + 2, x0 + bw - 2, y0 + bh + 10, false, "y", op);
+      const sh = reached("shares"), sp = P === "shares" ? p : 1;
+      const labB = sh && sp > .4 ? fmt(q.a * part) : `${q.a} part${q.a > 1 ? "s" : ""}`;
+      const labY = sh && sp > .6 ? fmt(q.b * part) : `${q.b} part${q.b > 1 ? "s" : ""}`;
+      txt(svg, (x0 + xd) / 2, yb + fs * .25, labB, "bl b", fs * (sh ? 1.2 : 1), { opacity:op });
+      txt(svg, (xd + x0 + bw) / 2, yy + fs * .25, labY, "bl y", fs * (sh ? 1.2 : 1), { opacity:op });
+    }
+  }
+  function paintStmt(){
+    const q = S.q, P = ph(), last = S.step === ST.length - 1 && S.p >= .999;
+    let h;
+    if(q.mode === "equiv"){
+      const s = ST[S.step], k = s.scale;
+      h = R(q.a, q.b);
+      if(S.step > 0){ let kk = 1; for(let i = 0; i < ST.length && i <= S.step; i++){ const st = ST[i]; if(st.ph[0] === "s" && (i < S.step || S.p > .5)){ kk = st.scale; h += " = " + R(q.a * kk, q.b * kk); } } }
+      if(P === "back" && S.p > .5 || reached("back") && P !== "back") h = R(q.a * ST[idx("back")].from, q.b * ST[idx("back")].from) + " = " + R(q.a, q.b);
+    } else if(q.mode === "simp"){
+      h = `<span class="sw">Simplify</span>` + R(q.a, q.b);
+      const s = ST[S.step];
+      if(S.step > 0){ const sc = (s.from != null && S.p < .5) ? s.from : s.scale; if(sc !== q.h) h = R(q.a, q.b) + " = " + R(q.sa * sc, q.sb * sc); }
+    } else {
+      h = `<span class="sw">Share</span><span class="cG">${fmt(q.total)}</span><span class="op">in the ratio</span>${R(q.a, q.b)}`;
+      if(reached("shares") && !(P === "shares" && S.p < .7)) h = `<span class="cG">${fmt(q.total)}</span><span class="op">&rarr;</span>${R(q.a * q.part, q.b * q.part)}`;
+    }
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    ["equiv", "simp", "share"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.q.mode)));
+    $("storyTitle").textContent = { equiv:"Equivalent ratios", simp:"Simplifying a ratio", share:"Sharing in a ratio" }[S.q.mode];
+    $("ownTotal").hidden = S.q.mode !== "share";
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => P === "q" ? 0 : P === "one" ? 600 + 120 * (S.q.a + S.q.b) : P === "check" || P === "done" || P === "frac" ? 300 : 1100;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(650, d * .55), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  function use(q){ stopAnim(); S.q = q; ST = steps(); S.step = 0; S.p = 1; render(); }
+  function newQ(){ use(newQuestion(S.set.mode)); }
+  function setMode(m){
+    S.set.mode = m; save();
+    // keep the class's ratio when switching what we do with it
+    const q = S.q, a = q.mode === "simp" ? q.sa : q.a, b = q.mode === "simp" ? q.sb : q.b;
+    if(m === "simp" && gcd(a, b) === 1){ use(newQuestion("simp", a, b)); return; }
+    if(m === "simp"){ const g = gcd(a, b); use({ mode:"simp", a, b, sa:a / g, sb:b / g, h:g }); return; }
+    use(newQuestion(m, a, b));
+  }
+
+  /* ------------------------------------------------------------ drag the divider (first step) */
+  function onDown(e){
+    if(S.step !== 0 || S.q.mode === "simp") return;
+    e.preventDefault(); stopAnim(); S.drag = e.pointerId;
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  }
+  function onMove(e){
+    if(S.drag !== e.pointerId) return;
+    const svg = $("board"), r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width;
+    const q = S.q, n = q.a + q.b, a = clamp(Math.round((x - G.x0) / G.bw * n), 1, n - 1);
+    if(a !== q.a){
+      const nq = q.mode === "share" ? newQuestion("share", a, n - a, q.part * n) : newQuestion("equiv", a, n - a);
+      if(q.mode === "equiv"){ nq.ks = q.ks; }
+      S.q = nq; ST = steps(); render();
+    }
+  }
+  function onUp(e){ if(S.drag !== e.pointerId) return; S.drag = null; ["pointermove", "pointerup", "pointercancel"].forEach((t, i) => document.removeEventListener(t, [onMove, onUp, onUp][i])); }
+
+  /* ------------------------------------------------------------ type your own */
+  function own(){
+    const r = $("ownRatio"), tt = $("ownTotal"), note = $("ownNote");
+    [r, tt].forEach(e => e.classList.remove("bad"));
+    const m = r.value.replace(/\s/g, "").match(/^(\d+):(\d+)$/);
+    if(!m){ note.textContent = "Type the ratio like 2 : 3."; r.classList.add("bad"); return; }
+    const a = +m[1], b = +m[2];
+    if(!a || !b){ note.textContent = "Both numbers need to be at least 1."; r.classList.add("bad"); return; }
+    if(a + b > 72){ note.textContent = "Keep it to 72 parts or fewer, so every part can be drawn."; r.classList.add("bad"); return; }
+    const mode = S.set.mode;
+    if(mode === "share"){
+      const T = parseFloat(tt.value);
+      if(!(T > 0)){ note.textContent = "Type the quantity to share in the second box."; tt.classList.add("bad"); return; }
+      use({ mode, a, b, part:T / (a + b), total:T });
+      note.textContent = Number.isInteger(T / (a + b)) ? "Ready. Press Next to share it." : `One part will be ${fmt(T / (a + b))}, not a whole number.`;
+      return;
+    }
+    const g = gcd(a, b);
+    if(mode === "simp"){
+      if(g === 1){ note.textContent = `${a} : ${b} is already in simplest form. Try it in Equivalent instead.`; r.classList.add("bad"); return; }
+      use({ mode, a, b, sa:a / g, sb:b / g, h:g });
+    } else {
+      use(newQuestion("equiv", a / g, b / g));
+      if(g > 1) note.textContent = `Starting from ${a / g} : ${b / g}, the simplest form of ${a} : ${b}.`; else note.textContent = "Ready. Press Next to split it.";
+      return;
+    }
+    note.textContent = "Ready. Press Next.";
+  }
+  [$("ownRatio"), $("ownTotal")].forEach(e => e.addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter"){ ev.preventDefault(); own(); } }));
+  $("ownGo").addEventListener("click", own);
+
+  /* ------------------------------------------------------------ panel + settings */
+  $("genBtn").addEventListener("click", newQ);
+  ["equiv", "simp", "share"].forEach(k => $("mode_" + k).addEventListener("click", () => setMode(k)));
+  $("sizeSel").value = S.set.size; $("hcfToggle").checked = S.set.hcf; $("fracToggle").checked = S.set.frac;
+  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); newQ(); });
+  $("hcfToggle").addEventListener("change", e => { S.set.hcf = e.target.checked; save(); ST = steps(); S.step = Math.min(S.step, ST.length - 1); render(); });
+  $("fracToggle").addEventListener("change", e => { S.set.frac = e.target.checked; save(); ST = steps(); S.step = Math.min(S.step, ST.length - 1); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim && S.drag == null) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("equiv"), "2":() => setMode("simp"), "3":() => setMode("share") }
+  });
+  window.__RS__ = { S, get ST(){ return ST; }, use, newQuestion, go, next, back, again, showAll, render, setMode, gcd };
+  // first question: the original tool opened on a single part; start the lesson on 2 : 3
+  if(S.set.mode === "simp") use({ mode:"simp", a:12, b:18, sa:2, sb:3, h:6 });
+  else if(S.set.mode === "share") use({ mode:"share", a:2, b:3, part:9, total:45 });
+  else use({ mode:"equiv", a:2, b:3, ks:[2, 3] });
+})();
+</script>
+</body>
+</html>

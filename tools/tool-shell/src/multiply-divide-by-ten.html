@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Place Value: Multiply and Divide by 10 | Mills Maths Tools</title>
+  <meta name="description" content="Multiply and divide by 10, 100 and 1000 on a place value chart: every digit moves, the decimal point stays, and no zero is ever added." />
+  <style>
+/*@SHELL_CSS@*/
+    .numberBar{
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+      background:var(--card); border:1px solid var(--border); border-radius:20px;
+      box-shadow:var(--shadow); padding:12px 18px;
+    }
+    .numberBar label{ font-weight:900; font-size:.95rem; color:var(--line); white-space:nowrap; }
+    .numInput{
+      appearance:none; border:1.5px solid var(--border); background:#fff;
+      padding:10px 14px; border-radius:13px; font-family:var(--mathFont);
+      font-size:1.35rem; font-weight:700; color:var(--blue-dark); width:clamp(150px,16vw,210px);
+      text-align:center;
+    }
+    .numInput:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numInput.is-bad{ border-color:var(--red); box-shadow:0 0 0 4px rgba(220,38,38,.14); }
+    .opGroups{ display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; }
+    .opCol{ display:flex; flex-direction:column; gap:7px; }
+    .opRow{ display:flex; gap:7px; }
+    .opBtn{
+      appearance:none; border:2px solid transparent; border-radius:14px;
+      padding:10px 16px; font-weight:950; font-size:1.02rem; cursor:pointer;
+      font-family:var(--mathFont); letter-spacing:.01em; min-width:92px;
+      transition:.16s ease; white-space:nowrap;
+    }
+    .opBtn.up{ background:rgba(34,197,94,.13); color:var(--green-dark); border-color:rgba(21,128,61,.28); }
+    .opBtn.up:hover:not(:disabled){ background:rgba(34,197,94,.22); transform:translateY(-1px); }
+    .opBtn.down{ background:rgba(249,115,22,.13); color:var(--orange-dark); border-color:rgba(194,65,12,.28); }
+    .opBtn.down:hover:not(:disabled){ background:rgba(249,115,22,.22); transform:translateY(-1px); }
+    .opBtn:disabled{ opacity:.34; cursor:not-allowed; transform:none; }
+    .opBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.24); }
+    .pvGrid{
+      position:relative;
+      display:grid;
+      grid-template-rows:auto var(--rowH) auto;
+      justify-content:center;
+      width:max-content; max-width:100%;
+    }
+    .pvRow{ display:grid; grid-template-columns:var(--tpl); }
+    .pvCell{ display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; }
+
+    /* --- labels --- */
+    .pvRow.labels .pvCell{
+      padding:0 4px 8px; align-items:flex-end; min-height:34px;
+    }
+    /* The cell is a flex box, so a <br> inside it would be ignored — the two
+       words of "hundred thousands" have to sit in a block of their own. */
+    .pvRow.labels .lbl{
+      display:block; width:100%; text-align:center;
+      font-weight:900; line-height:1.1; letter-spacing:-.01em;
+      font-size:clamp(.6rem,calc(var(--colW) * .118),.88rem);
+      color:var(--muted); hyphens:none;
+    }
+    .pvRow.labels .pvCell.frac .lbl{ color:var(--purple-dark); }
+    .pvRow.labels .pvCell.whole .lbl{ color:var(--blue-dark); }
+
+    /* --- the ruled boxes --- */
+    .pvRow.track{ position:relative; }
+    .pvRow.track .pvCell{ padding:0 3px; height:var(--rowH); }
+    .pvBox{
+      width:100%; height:100%; border-radius:16px;
+      border:2px solid var(--border); background:linear-gradient(180deg,#ffffff,#f8fafc);
+      box-shadow:inset 0 -3px 0 rgba(15,23,42,.04);
+    }
+    .pvBox.frac{ border-color:rgba(124,58,237,.26); background:linear-gradient(180deg,#ffffff,#faf7ff); }
+    .pvBox.whole{ border-color:rgba(37,99,235,.24); background:linear-gradient(180deg,#ffffff,#f6f9ff); }
+
+    /* --- the value row (100 000 … 0.001) --- */
+    .pvRow.values .pvCell{
+      padding:8px 3px 0; font-family:var(--mathFont); font-weight:700;
+      font-size:clamp(.62rem,calc(var(--colW) * .125),.92rem); color:var(--line-soft);
+      white-space:nowrap;
+    }
+
+    /* --- THE PINNED DECIMAL POINT ---------------------------------------
+       One band, spanning every row, drawn behind the digits. The point glyph
+       is inside the band, so it is structurally impossible for it to end up
+       anywhere else. --------------------------------------------------- */
+    .pointBand{
+      position:absolute; top:0; bottom:0; width:var(--pointW);
+      pointer-events:none; z-index:1;
+    }
+    .pointBand{ background:rgba(15,23,42,.045); border-radius:12px; }
+    .pointBand::before{
+      content:""; position:absolute; top:0; bottom:0; left:50%; width:3px;
+      transform:translateX(-50%);
+      background:linear-gradient(180deg,rgba(15,23,42,.10),rgba(15,23,42,.30) 22%,rgba(15,23,42,.30) 78%,rgba(15,23,42,.10));
+      border-radius:2px;
+    }
+    .pointPin{
+      position:absolute; z-index:2; left:50%; transform:translateX(-50%);
+      font-size:clamp(.56rem,calc(var(--colW) * .105),.7rem); font-weight:950;
+      letter-spacing:.06em; text-transform:uppercase; color:var(--line);
+      background:#fff; border:1.5px solid var(--border); border-radius:999px;
+      padding:2px 7px; white-space:nowrap; line-height:1.1;
+      box-shadow:0 2px 6px rgba(15,23,42,.10);
+    }
+    .pointDot{
+      position:absolute; z-index:2; left:0; right:0;
+      height:var(--rowH); display:flex; align-items:flex-end; justify-content:center;
+      padding-bottom:calc(var(--rowH) * .19);
+      font-family:var(--mathFont); font-weight:900; color:var(--ink);
+      font-size:calc(var(--digitFS) * 1.35); line-height:.4;
+    }
+    .boardCard.no-pin .pointPin{ display:none; }
+    /* the pin has its own lane above the labels (set in measureColumns) — at
+       narrow column widths it is wider than its column and would otherwise
+       land on top of "ones" and "tenths" */
+
+    /* --- the digits ----------------------------------------------------- */
+    /* Clipped, so a zero travelling in from off the right-hand end of the
+       board slides in from the edge rather than floating in the card. */
+    .digitLayer{
+      position:absolute; left:0; right:0; height:var(--rowH);
+      pointer-events:none; z-index:3; overflow:hidden;
+    }
+    .digit{
+      position:absolute; top:0; height:var(--rowH);
+      display:flex; align-items:center; justify-content:center;
+      width:var(--colW); transform:translateX(-50%);
+      font-family:var(--mathFont); font-weight:800; font-size:var(--digitFS);
+      line-height:1; color:var(--blue-dark);
+      transition:left var(--hop,520ms) cubic-bezier(.4,0,.22,1),
+                 color .3s ease, font-weight .3s ease, opacity .26s ease;
+      will-change:left;
+    }
+    /* Three states, and only three. A digit of the number is blue — INCLUDING
+       a zero, because a zero in the ones column of 450 is a digit of 450 like
+       any other. A trailing zero past the end of the number is faint. Anything
+       further out is carried but not drawn, so it still has somewhere to
+       travel from. */
+    .digit.trail{ color:var(--line-soft); font-weight:700; }
+    .digit.off{ opacity:0; }
+    .pvGrid.no-anim .digit{ transition:none; }
+
+    /* --- the reading of the number under the board --- */
+    .readout{
+      margin-top:12px; display:flex; align-items:center; justify-content:center; gap:14px;
+      flex-wrap:wrap; min-height:44px;
+    }
+    .readNum{
+      font-family:var(--mathFont); font-weight:700; letter-spacing:-.01em;
+      font-size:clamp(1.5rem,3.1vw,2.35rem); color:var(--ink); white-space:nowrap;
+    }
+    .readWords{
+      font-weight:800; font-size:clamp(.85rem,1.35vw,1.02rem); color:var(--purple-dark);
+      background:rgba(124,58,237,.09); border:1px solid rgba(124,58,237,.20);
+      padding:7px 14px; border-radius:999px; text-align:center; line-height:1.3;
+    }
+
+    /* ---------- the running expression ---------- */
+    .exprCard{
+      display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+      padding:12px 18px; border-radius:18px; min-height:70px;
+      background:linear-gradient(135deg,rgba(34,197,94,.10),rgba(37,99,235,.07));
+      border:1px solid rgba(21,128,61,.22);
+    }
+    .expr{
+      font-family:var(--mathFont); font-weight:700; white-space:nowrap;
+      font-size:clamp(1.3rem,2.9vw,2.2rem); color:var(--green-dark); letter-spacing:-.01em;
+    }
+    .expr .from{ color:var(--blue-dark); }
+    .expr .op{ color:var(--orange-dark); }
+    .equivLine{
+      font-size:clamp(.8rem,1.3vw,.95rem); font-weight:800; color:var(--purple-dark);
+      background:rgba(124,58,237,.09); border:1px solid rgba(124,58,237,.20);
+      padding:6px 13px; border-radius:999px; white-space:nowrap;
+    }
+
+    /* ---------- on the shell (2026-11-30) ---------- */
+    .boardWrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    #pvBox{ display:flex; flex-direction:column; align-items:center; }
+    .stmt.expr{ font-family:var(--mathFont); font-weight:700; color:var(--green-dark); font-size:clamp(1.8rem,3.4vw,2.9rem); min-height:1.3em; }
+    .app[data-fsz="m"] .stmt.expr{ font-size:clamp(2.1rem,4vw,3.4rem); } .app[data-fsz="l"] .stmt.expr{ font-size:clamp(2.4rem,4.8vw,4rem); }
+    .stmt.expr .from{ color:var(--blue-dark); } .stmt.expr .op{ color:var(--orange-dark); }
+    .equivLine{ align-self:center; }
+    .numRow{ display:flex; gap:8px; align-items:center; }
+    .numRow .numInput{ flex:1 1 auto; min-width:0; width:auto; }
+    .opPanel{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px; }
+    .opPanel .opBtn{ padding:10px 6px; }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cG{ color:var(--green-dark); } .sLine .m .cO{ color:var(--orange-dark); }
+    .hint .warn{ color:var(--orange-dark); }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Place Value: Multiply and Divide by 10</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Movement</div>
+            <label class="selRow"><span>Speed</span>
+              <select id="speedSel" aria-label="Animation speed">
+                <option value="820">Calm</option>
+                <option value="520" selected>Normal</option>
+                <option value="320">Quick</option>
+                <option value="0">Straight there</option>
+              </select>
+            </label>
+            <p class="settingsNote">&times;&nbsp;100 and &times;&nbsp;1000 are played as two and three separate hops of &times;&nbsp;10, so a class sees that multiplying by 1000 is multiplying by 10 three times over.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On the board</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="namesToggle" checked><span class="track"></span><span>Place value names</span></label>
+            <label class="sw"><input type="checkbox" id="valuesToggle" checked><span class="track"></span><span>What each place is worth</span></label>
+            <label class="sw"><input type="checkbox" id="pinToggle" checked><span class="track"></span><span>&ldquo;Point stays&rdquo; label</span></label>
+            <label class="sw"><input type="checkbox" id="wordsToggle"><span class="track"></span><span>Read the number in words</span></label>
+            <label class="sw"><input type="checkbox" id="trailToggle"><span class="track"></span><span>Show trailing zeroes</span></label>
+            <label class="sw"><input type="checkbox" id="equivToggle"><span class="track"></span><span>Show the matching division</span></label>
+            <p class="settingsNote">Trailing zeroes writes the zeroes that are always there after the last digit &mdash; 45 as 45.0000 &mdash; in faint grey. Multiply, and one of them crosses the point into the ones column and turns blue. That is where the zero in 450 comes from.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="flash-cards.html">Class Flash Cards<small>The same moves as a whole-class card routine</small></a>
+            <a class="toolLink" href="student-flash.html">Student Quiz<small>Students practise the moves themselves</small></a>
+            <a class="toolLink" href="../../../../worksheet-creators/stage-3/number/multiply-divide-by-ten.html">Worksheet Creator<small>Printable questions with an answer key</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-3/number/partition-splitter/">Partition Splitter<small>Breaking a number into its place value parts</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New number (Enter)">New number</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="pTitle" style="padding:8px 4px">Every digit moves &middot; the point stays</div>
+          <div class="topRight">
+            <span class="typeTag purple" id="hopChip">MA3-RN-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt expr" id="expr" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div id="pvBox">
+            <div class="pvGrid" id="pvGrid">
+              <div class="pvRow labels" id="rowLabels"></div>
+              <div class="pvRow track" id="rowTrack"></div>
+              <div class="pvRow values" id="rowValues"></div>
+              <div class="pointBand" id="pointBand">
+                <div class="pointPin" id="pointPin">point stays</div>
+                <div class="pointDot" id="pointDot">.</div>
+              </div>
+              <div class="digitLayer" id="digitLayer" aria-hidden="true"></div>
+            </div>
+            <div class="readout">
+              <div class="readNum" id="readNum" aria-live="polite"></div>
+              <div class="readWords" id="readWords" hidden></div>
+              <div class="equivLine" id="equivLine" hidden></div>
+            </div>
+          </div>
+          <div id="exprCard" hidden></div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The number">
+          <div class="pHead"><span class="pTitle">The number</span></div>
+          <div class="numRow">
+            <input id="numInput" class="numInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="523.146" aria-label="The number to multiply or divide" />
+            <button class="chipBtn" id="randBtn" type="button" title="A new number to work with">&#9860; New</button>
+          </div>
+          <div class="opPanel">
+            <button class="opBtn up" type="button" data-k="1" title="&larr;">&times; 10</button>
+            <button class="opBtn up" type="button" data-k="2">&times; 100</button>
+            <button class="opBtn up" type="button" data-k="3">&times; 1000</button>
+            <button class="opBtn down" type="button" data-k="-1" title="&rarr;">&divide; 10</button>
+            <button class="opBtn down" type="button" data-k="-2">&divide; 100</button>
+            <button class="opBtn down" type="button" data-k="-3">&divide; 1000</button>
+          </div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="What we did">
+          <div class="pHead"><span class="pTitle">What we did</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&larr;</kbd> &times;&nbsp;10 &middot; <kbd>&rarr;</kbd> &divide;&nbsp;10 &middot; <kbd>Z</kbd> undo &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    /* ================================================================
+       THE NUMBER IS A TAPE OF DIGITS, ONE PER PLACE.
+       Not a JavaScript number, and not just the digits you can see. Every
+       place carries a digit, and the ones outside the number are zeros —
+       leading zeros above it, trailing zeros below it, running off both
+       ends of the board into a buffer.
+
+       That is what makes x10 a single honest operation: SHIFT THE WHOLE
+       TAPE ONE PLACE. Nothing is created and nothing is destroyed, so the
+       zero that turns up in the ones column when 45 becomes 450 is not a
+       zero that appeared — it is the trailing zero from the tenths, and
+       the class watches it travel there. "Add a zero" is exactly the
+       misconception this tool exists to head off, so no digit on this
+       board may ever pop into being in a column it did not travel to.
+
+       The decimal point is not on the tape at all. It is painted into its
+       own column band, which is why no code path here can move it.
+
+       Arithmetic is never done on a float, so 523.146 x 10 is exactly
+       5231.46 and never 5231.459999999.
+       ================================================================ */
+    const MAX_P = 5;           // hundred thousands
+    const MIN_P = -4;          // ten thousandths
+    const BUF   = 3;           // places held off each end of the board
+    const TAPE_HI = MAX_P + BUF, TAPE_LO = MIN_P - BUF;
+
+    const PLACES = [];
+    for (let p = MAX_P; p >= MIN_P; p--) PLACES.push(p);
+
+    const NAMES = {
+      5:"hundred\nthousands", 4:"ten\nthousands", 3:"thousands", 2:"hundreds",
+      1:"tens", 0:"ones",
+      "-1":"tenths", "-2":"hundredths", "-3":"thousandths", "-4":"ten\nthousandths"
+    };
+    const WORTH = {
+      5:"100 000", 4:"10 000", 3:"1000", 2:"100", 1:"10", 0:"1",
+      "-1":"0.1", "-2":"0.01", "-3":"0.001", "-4":"0.0001"
+    };
+
+    /* ---------- state ------------------------------------------------ */
+    let tape = [];            // [{id, d, place, el, role}] one per place, TAPE_HI..TAPE_LO
+    let uid = 0;
+    let startDigits = [];     // the number as typed, for the expression
+    let exponent = 0;         // net power of ten applied since then
+    let busy = false;
+    let shell = null;
+    let moves = [], redo = [], lastMsg = "", lastWarn = false;
+    let colX = new Map();     // place -> centre x within .pvGrid
+    let pitchL = 100, pitchR = 100;
+
+    const S = {
+      speed:520, names:true, values:true, pin:true,
+      words:false, equiv:false, trail:false
+    };
+
+    /* ---------- the tape --------------------------------------------- */
+    function buildTape(digits){
+      const m = new Map(digits.map(x => [x.place, x.d]));
+      tape = [];
+      for (let p = TAPE_HI; p >= TAPE_LO; p--){
+        tape.push({ id: ++uid, d: m.get(p) ?? "0", place: p, el: null, role: "hidden" });
+      }
+    }
+
+    // the outermost non-zero digits — what the number actually reaches
+    function sigRange(){
+      const nz = tape.filter(t => t.d !== "0");
+      if (!nz.length) return null;
+      return { hi: Math.max(...nz.map(t => t.place)), lo: Math.min(...nz.map(t => t.place)) };
+    }
+
+    // which columns are written: out to the last non-zero digit each way, but
+    // always as far as the ones. That is what puts the 0 in front of 0.52 and
+    // the 0 behind 450.
+    function spanAt(places){
+      const nz = tape.filter(t => t.d !== "0");
+      if (!nz.length) return { hi:0, lo:0 };
+      const ps = nz.map(t => places.get(t.id));
+      return { hi: Math.max(Math.max(...ps), 0), lo: Math.min(Math.min(...ps), 0) };
+    }
+    const currentPlaces = () => new Map(tape.map(t => [t.id, t.place]));
+
+    function roleFor(place, span){
+      if (place <= span.hi && place >= span.lo) return "sig";
+      if (place < 0 && place >= MIN_P && S.trail) return "trail";
+      return "hidden";
+    }
+
+    function canShift(k){
+      const r = sigRange();
+      if (!r) return true;
+      return r.hi + k <= MAX_P && r.lo + k >= MIN_P;
+    }
+
+    function toDigitString(digits, spaced){
+      const m = new Map(digits.map(x => [x.place, x.d]));
+      const nz = digits.filter(x => x.d !== "0");
+      if (!nz.length) return "0";
+      const hi = Math.max(Math.max(...nz.map(x => x.place)), 0);
+      const lo = Math.min(Math.min(...nz.map(x => x.place)), 0);
+      let intStr = "", frcStr = "";
+      for (let p = hi; p >= lo; p--){
+        const ch = m.get(p) ?? "0";
+        if (p >= 0) intStr += ch; else frcStr += ch;
+      }
+      if (spaced && intStr.length > 4) intStr = intStr.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return frcStr ? intStr + "." + frcStr : intStr;
+    }
+    const tapeString = spaced => toDigitString(tape.map(t => ({ d:t.d, place:t.place })), spaced);
+
+    /* ---------- reading the input ------------------------------------ */
+    function parseNumber(raw){
+      const s = String(raw).replace(/[\s,_ ]/g, "");
+      if (!s || !/^\d*\.?\d*$/.test(s) || !/\d/.test(s)) return null;
+      const dot = s.indexOf(".");
+      const intPart = dot < 0 ? s : s.slice(0, dot);
+      const frcPart = dot < 0 ? "" : s.slice(dot + 1);
+      const digits = [];
+      for (let i = 0; i < intPart.length; i++) digits.push({ d: intPart[i], place: intPart.length - 1 - i });
+      for (let i = 0; i < frcPart.length; i++) digits.push({ d: frcPart[i], place: -(i + 1) });
+      const nz = digits.filter(x => x.d !== "0");
+      if (!nz.length) return [{ d:"0", place:0 }];
+      const hi = Math.max(...nz.map(x => x.place));
+      const lo = Math.min(...nz.map(x => x.place));
+      return digits.filter(x => x.place <= hi && x.place >= lo).sort((a,b) => b.place - a.place);
+    }
+    function fitsGrid(digits){
+      const nz = digits.filter(x => x.d !== "0");
+      if (!nz.length) return true;
+      return Math.max(...nz.map(x => x.place)) <= MAX_P && Math.min(...nz.map(x => x.place)) >= MIN_P;
+    }
+
+    /* ---------- building the board ----------------------------------- */
+    function buildGrid(){
+      const labels = $("rowLabels"), track = $("rowTrack"), values = $("rowValues");
+      labels.innerHTML = ""; track.innerHTML = ""; values.innerHTML = "";
+      let tpl = "";
+      for (const p of PLACES){
+        const kind = p < 0 ? "frac" : "whole";
+
+        const lab = document.createElement("div");
+        lab.className = "pvCell " + kind;
+        lab.innerHTML = `<span class="lbl">${NAMES[p].replace("\n"," <br>")}</span>`;
+        labels.appendChild(lab);
+
+        const cell = document.createElement("div");
+        cell.className = "pvCell";
+        cell.dataset.place = String(p);
+        const box = document.createElement("div");
+        box.className = "pvBox " + kind;
+        cell.appendChild(box);
+        track.appendChild(cell);
+
+        const val = document.createElement("div");
+        val.className = "pvCell " + kind;
+        val.textContent = WORTH[p];
+        values.appendChild(val);
+
+        tpl += "var(--colW) ";
+        if (p === 0){                 // the point column, between ones and tenths
+          for (const row of [labels, track, values]){
+            const spacer = document.createElement("div");
+            spacer.className = "pvCell spacer";
+            row.appendChild(spacer);
+          }
+          tpl += "var(--pointW) ";
+        }
+      }
+      $("pvGrid").style.setProperty("--tpl", tpl.trim());
+    }
+
+    /* ---------- fitting the board to the screen ---------------------- */
+    // Measured, not guessed: grow the columns until the page would start to
+    // scroll, then step back, then spend whatever height is left over on
+    // taller boxes. A projector at 1366x768 and a laptop at 1920x1080 both
+    // then get the biggest board that still fits whole.
+    let hMul = 1.02;
+    function applyColW(w, m){
+      if (m != null) hMul = m;
+      const root = document.documentElement;
+      root.style.setProperty("--colW", w + "px");
+      root.style.setProperty("--pointW", Math.round(w * 0.44) + "px");
+      root.style.setProperty("--rowH", Math.round(w * hMul) + "px");
+      root.style.setProperty("--digitFS", (w * hMul * 0.0385).toFixed(2) + "rem");
+    }
+    /* Sized from the board's own box (width and height), never from the page, so the
+       board can't feed back into its own size. */
+    function fitGrid(){
+      const grid = $("pvGrid"), wrap = $("boardWrap");
+      grid.classList.add("no-anim");
+      const W = wrap.clientWidth - 24, H = wrap.clientHeight;
+      const extra = (S.pin ? 30 : 0) + (S.names ? 44 : 0) + (S.values ? 26 : 0) + 70 + (S.words ? 40 : 0);
+      const byW = Math.floor(W / 10.46);
+      const best = Math.max(27, Math.min(170, byW, Math.floor((H - extra) / 1.02)));
+      const m = Math.max(1.02, Math.min(1.3, (H - extra) / best));
+      applyColW(best, m);
+      measureColumns();
+      positionAll();
+      requestAnimationFrame(() => grid.classList.remove("no-anim"));
+    }
+
+    function measureColumns(){
+      const grid = $("pvGrid");
+      const gRect = grid.getBoundingClientRect();
+      colX.clear();
+      $("rowTrack").querySelectorAll(".pvCell[data-place]").forEach(cell => {
+        const r = cell.getBoundingClientRect();
+        colX.set(Number(cell.dataset.place), r.left - gRect.left + r.width / 2);
+      });
+      pitchL = Math.abs(colX.get(MAX_P - 1) - colX.get(MAX_P)) || 100;
+      pitchR = Math.abs(colX.get(MIN_P) - colX.get(MIN_P + 1)) || 100;
+
+      const spacer = $("rowTrack").querySelector(".pvCell.spacer");
+      if (spacer){
+        const r = spacer.getBoundingClientRect();
+        $("pointBand").style.left = (r.left - gRect.left) + "px";
+      }
+      // The pin gets a lane of its own above the labels. Tucking it into the
+      // labels row saves 20px and costs a collision with "ones" and "tenths"
+      // as soon as the columns get narrow.
+      const pin = $("pointPin");
+      grid.style.paddingTop = (S.pin ? pin.offsetHeight + 7 : 0) + "px";
+      pin.style.top = "0px";
+      const trackTop = $("rowTrack").getBoundingClientRect().top - gRect.top;
+      $("digitLayer").style.top = trackTop + "px";
+      $("pointDot").style.top  = trackTop + "px";
+    }
+
+    // Buffer places sit off the ends of the board. A digit only becomes
+    // visible once it is on the board, but it has to have somewhere to travel
+    // FROM, so the off-board columns are extrapolated from the real pitch.
+    function xOf(place){
+      if (colX.has(place)) return colX.get(place);
+      if (place > MAX_P) return colX.get(MAX_P) - (place - MAX_P) * pitchL;
+      return colX.get(MIN_P) + (MIN_P - place) * pitchR;
+    }
+
+    /* ---------- painting --------------------------------------------- */
+    function elFor(t){
+      if (t.el) return t.el;
+      const el = document.createElement("div");
+      el.className = "digit";
+      el.dataset.id = String(t.id);
+      el.textContent = t.d;
+      $("digitLayer").appendChild(el);
+      t.el = el;
+      return el;
+    }
+
+    function setRole(t, role){
+      t.role = role;
+      const el = elFor(t);
+      el.classList.toggle("trail", role === "trail");
+      el.classList.toggle("off", role === "hidden");
+    }
+
+    function positionAll(){
+      for (const t of tape) elFor(t).style.left = xOf(t.place) + "px";
+    }
+
+    function renderFresh(){
+      $("digitLayer").innerHTML = "";
+      for (const t of tape){ t.el = null; elFor(t); }
+      const span = spanAt(currentPlaces());
+      for (const t of tape) setRole(t, roleFor(t.place, span));
+      positionAll();
+      paintReadout();
+    }
+
+    function paintReadout(){
+      $("readNum").textContent = tapeString(true);
+      const w = $("readWords");
+      if (S.words){ w.hidden = false; w.textContent = inWords(); }
+      else w.hidden = true;
+      paintExpression();
+    }
+
+    /* ---------- one hop of ten ---------------------------------------- */
+    // Reveal, then travel, then recolour. The reveal has to come FIRST and at
+    // the OLD position: a digit that is about to be on the board must be seen
+    // arriving from the column it came from, or it reads as a zero that was
+    // added, which is the whole misconception.
+    function hop(dir){
+      return new Promise(resolve => {
+        const willPlace = new Map(tape.map(t => [t.id, t.place + dir]));
+        const newSpan = spanAt(willPlace);
+
+        for (const t of tape){
+          const next = roleFor(willPlace.get(t.id), newSpan);
+          if (t.role === "hidden" && next !== "hidden"){
+            elFor(t).style.left = xOf(t.place) + "px";
+            setRole(t, "trail");                 // arrives faint, turns blue on landing
+          }
+        }
+        void $("digitLayer").offsetWidth;        // let the reveal paint before the move
+
+        for (const t of tape) t.place = willPlace.get(t.id);
+        recycle();
+        positionAll();
+
+        const land = () => {
+          const span = spanAt(currentPlaces());
+          for (const t of tape) setRole(t, roleFor(t.place, span));
+          paintReadout();
+          resolve();
+        };
+        if (S.speed === 0) land(); else setTimeout(land, S.speed + 20);
+      });
+    }
+
+    // The tape is endless in principle; in practice it is topped up at
+    // whichever end the shift emptied.
+    function recycle(){
+      const keep = [];
+      for (const t of tape){
+        if (t.place > TAPE_HI || t.place < TAPE_LO){ if (t.el) t.el.remove(); }
+        else keep.push(t);
+      }
+      tape = keep;
+      const have = new Set(tape.map(t => t.place));
+      for (let p = TAPE_HI; p >= TAPE_LO; p--){
+        if (!have.has(p)){
+          const t = { id: ++uid, d:"0", place:p, el:null, role:"hidden" };
+          tape.push(t);
+          const el = elFor(t);
+          el.classList.add("off");
+          el.style.left = xOf(p) + "px";
+        }
+      }
+      tape.sort((a,b) => b.place - a.place);
+    }
+
+    async function runMove(k, keepRedo, isUndo){
+      if (busy || k === 0 || !canShift(k)) return;
+      const before = tapeString(true);
+      busy = true;
+      setOps(false);
+
+      const dir = k > 0 ? 1 : -1;
+      const steps = Math.abs(k);
+      const word = dir > 0 ? "× 10" : "÷ 10";
+
+      for (let i = 0; i < steps; i++){
+        showHop(steps > 1 ? `${word} — hop ${i + 1} of ${steps}` : word);
+        exponent += dir;
+        await hop(dir);
+        if (i < steps - 1 && S.speed > 0) await new Promise(r => setTimeout(r, Math.round(S.speed * 0.42)));
+      }
+      hideHop();
+      if(!isUndo){ moves.push({ k, from:before, to:tapeString(true) }); if(!keepRedo) redo = []; }
+      setPrompt(`Every digit moved ${placeWord(steps)} to the ${dir > 0 ? "left" : "right"}. The decimal point did not move.`);
+      busy = false;
+      setOps(true);
+      paintStory();
+    }
+
+    const placeWord = n => n === 1 ? "one place" : n === 2 ? "two places" : "three places";
+    function showHop(text){ const c = $("hopChip"); c.textContent = text; c.className = "typeTag orange"; paintStory(); }
+    function hideHop(){ const c = $("hopChip"); c.textContent = "MA3-RN-01"; c.className = "typeTag purple"; }
+
+    /* ---------- the expression under the board ----------------------- */
+    const powerString = n => ({1:"10",2:"100",3:"1000",4:"10 000",5:"100 000"})[Math.abs(n)] || ("10^" + Math.abs(n));
+    const reciprocalString = n => ({1:"0.1",2:"0.01",3:"0.001"})[Math.abs(n)] || ("0." + "0".repeat(Math.abs(n) - 1) + "1");
+
+    function paintExpression(){
+      const card = $("exprCard");
+      if (exponent === 0){ $("expr").innerHTML = `<span class="from">${toDigitString(startDigits, true)}</span>`; $("equivLine").hidden = true; return; }
+      const from = toDigitString(startDigits, true);
+      const to   = tapeString(true);
+      const op   = exponent > 0 ? "×" : "÷";
+      $("expr").innerHTML = `<span class="from">${from}</span> <span class="op">${op}</span> ${powerString(exponent)} = ${to}`;
+      const eq = $("equivLine");
+      if (S.equiv){
+        eq.hidden = false;
+        eq.textContent = `the same as ${from} ${exponent > 0 ? "÷" : "×"} ${reciprocalString(exponent)} = ${to}`;
+      } else eq.hidden = true;
+    }
+
+    /* ---------- reading the number in words -------------------------- */
+    const ONES = ["zero","one","two","three","four","five","six","seven","eight","nine",
+      "ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+    const TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+    function underThousand(n){
+      let out = "";
+      if (n >= 100){ out += ONES[Math.floor(n / 100)] + " hundred"; n %= 100; if (n) out += " and "; }
+      if (n >= 20){ out += TENS[Math.floor(n / 10)]; if (n % 10) out += "-" + ONES[n % 10]; }
+      else if (n > 0) out += ONES[n];
+      return out;
+    }
+    function intWords(n){
+      if (n === 0) return "zero";
+      const parts = [], th = Math.floor(n / 1000), rest = n % 1000;
+      if (th) parts.push(underThousand(th) + " thousand");
+      if (rest) parts.push((th && rest < 100 ? "and " : "") + underThousand(rest));
+      return parts.join(" ");
+    }
+    const FRAC_NAME = { 1:["tenth","tenths"], 2:["hundredth","hundredths"],
+                        3:["thousandth","thousandths"], 4:["ten-thousandth","ten-thousandths"] };
+    function inWords(){
+      const [ip, fp = ""] = tapeString(false).split(".");
+      let out = intWords(Number(ip));
+      if (fp){
+        const n = Number(fp), name = FRAC_NAME[fp.length];
+        out += " and " + (n === 0 ? "zero" : intWords(n)) + " " + (n === 1 ? name[0] : name[1]);
+      }
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }
+
+    /* ---------- buttons, input, settings ----------------------------- */
+    function setOps(enabled){
+      document.querySelectorAll(".opBtn").forEach(b => {
+        b.disabled = !enabled || !canShift(Number(b.dataset.k));
+      });
+    }
+    function setPrompt(text, warn){ lastMsg = text; lastWarn = !!warn; paintStory(); }
+    async function undo(){
+      if (busy || !moves.length) return;
+      const m = moves.pop();
+      redo.push(m.k);
+      await runMove(-m.k, true, true);
+      setPrompt(`Undone: back to ${tapeString(true)}.`);
+    }
+    async function startAgain(){
+      if (busy) return;
+      if (!moves.length && exponent === 0) return;
+      const k = -exponent;
+      moves = []; redo = [];
+      if (k !== 0 && Math.abs(k) <= 3 && canShift(k)) await runMove(k, true, true);
+      else loadNumber(startDigits.map(x => ({ d:x.d, place:x.place })));
+      exponent = 0; moves = []; redo = [];
+      setPrompt("Back to the number you started with.");
+    }
+    function newNumber(){
+      if (busy) return;
+      const list = randomNumber();
+      $("numInput").value = toDigitString(list, false);
+      $("numInput").classList.remove("is-bad");
+      loadNumber(list);
+    }
+    const OPW = k => (k > 0 ? "&times; " : "&divide; ") + powerString(k);
+    function paintStory(){
+      if (!shell) return;
+      const start = toDigitString(startDigits, true);
+      const lines = [{ t:"The number", m:`<span class="cB">${start}</span>`, tip:"Multiply or divide by 10 and watch which way the digits travel." }];
+      moves.forEach(mv => {
+        const n = Math.abs(mv.k);
+        lines.push({ t:`${OPW(mv.k)}`, m:`${mv.from} ${OPW(mv.k)} = <span class="${mv.k > 0 ? "cG" : "cO"}">${mv.to}</span>`,
+          tip:`Every digit moved ${placeWord(n)} to the ${mv.k > 0 ? "left" : "right"}${n > 1 ? ` &mdash; ${n} hops of &times;&nbsp;10` : ""}. The point stayed.` });
+      });
+      const steps = lines.slice();
+      steps.push({ t:"", btn: redo.length ? "Redo " + OPW(redo[redo.length - 1]).replace("&times; ", "\u00d7").replace("&divide; ", "\u00f7") : (canShift(1) ? "\u00d7 10" : "\u00f7 10") });
+      const hint = lastMsg ? `<span class="${lastWarn ? "warn" : ""}">${lastMsg}</span>` : "";
+      shell.story(steps, lines.length - 1, { busy, idle:hint });
+      const back = $("backBtn"), mb = $("miniBack"), ag = $("againBtn");
+      [back, mb].forEach(b => { if(b) b.disabled = busy || !moves.length; });
+      if(ag) ag.disabled = busy || (!moves.length && exponent === 0);
+      $("stepCount").textContent = moves.length ? `${moves.length} ${moves.length === 1 ? "move" : "moves"}` : "";
+      if($("allBtn")) $("allBtn").hidden = true;
+    }
+
+    function loadNumber(digits){
+      startDigits = digits.map(x => ({ d:x.d, place:x.place }));
+      exponent = 0; moves = []; redo = [];
+      buildTape(digits);
+      renderFresh();
+      setOps(true);
+      setPrompt("Multiply or divide by 10 and watch which way the digits travel.");
+      edgeNote();
+    }
+
+    function edgeNote(){
+      const anyUp = [1,2,3].some(canShift), anyDn = [-1,-2,-3].some(canShift);
+      if (!anyUp && anyDn) setPrompt("This number fills the board to the left — multiplying again would push a digit past the hundred thousands column.", true);
+      else if (!anyDn && anyUp) setPrompt("This number fills the board to the right — dividing again would push a digit past the ten thousandths column.", true);
+    }
+
+    function readInput(){
+      const el = $("numInput");
+      const parsed = parseNumber(el.value);
+      if (!parsed || !fitsGrid(parsed)){
+        el.classList.add("is-bad");
+        setPrompt(parsed
+          ? "This board runs from hundred thousands to ten thousandths — that number reaches past it."
+          : "That is not a number this board can show. Type a positive number, for example 523.146", true);
+        document.querySelectorAll(".opBtn").forEach(b => b.disabled = true);
+        return;
+      }
+      el.classList.remove("is-bad");
+      loadNumber(parsed);
+    }
+
+    // A number worth working with: two to four digits, parked so that both
+    // multiplying and dividing are still available on the board.
+    function randomNumber(){
+      const len = 2 + Math.floor(Math.random() * 3);
+      let digits = "";
+      for (let i = 0; i < len; i++){
+        digits += i === 0 ? String(1 + Math.floor(Math.random() * 9)) : String(Math.floor(Math.random() * 10));
+      }
+      if (digits[len - 1] === "0") digits = digits.slice(0, -1) + String(1 + Math.floor(Math.random() * 9));
+      const choices = [];
+      for (let lo = MIN_P + 1; lo + len - 1 <= MAX_P - 1; lo++) choices.push(lo);
+      const lo = choices[Math.floor(Math.random() * choices.length)];
+      const out = [];
+      for (let i = 0; i < len; i++) out.push({ d: digits[i], place: lo + (len - 1 - i) });
+      return out;
+    }
+
+    /* ---------- settings --------------------------------------------- */
+    function applySettings(){
+      requestAnimationFrame(fitGrid);
+      $("rowLabels").hidden = !S.names;
+      $("rowValues").hidden = !S.values;
+      $("boardCard").classList.toggle("no-pin", !S.pin);
+      const span = spanAt(currentPlaces());
+      for (const t of tape) setRole(t, roleFor(t.place, span));
+      paintReadout();
+      requestAnimationFrame(() => { measureColumns(); positionAll(); });
+    }
+
+    // the CSS transition and the JS timer have to be the same number, or the
+    // digits are still moving when the colours change
+    function setSpeed(ms){
+      S.speed = ms;
+      document.documentElement.style.setProperty("--hop", ms + "ms");
+    }
+
+    function wireSettings(){
+      $("speedSel").addEventListener("change", e => setSpeed(Number(e.target.value)));
+      const bind = (id, key) => $(id).addEventListener("change", e => { S[key] = e.target.checked; applySettings(); });
+      bind("namesToggle","names");
+      bind("valuesToggle","values");
+      bind("pinToggle","pin");
+      bind("wordsToggle","words");
+      bind("equivToggle","equiv");
+      bind("trailToggle","trail");
+    }
+
+    function wireMenus(){
+      const close = () => ["settingsMenu","toolsMenu"].forEach(id => {
+        $(id).classList.remove("open");
+        $(id === "settingsMenu" ? "settingsBtn" : "toolsBtn").setAttribute("aria-expanded","false");
+      });
+      const toggle = (btnId, menuId) => $(btnId).addEventListener("click", e => {
+        e.stopPropagation();
+        const m = $(menuId), wasOpen = m.classList.contains("open");
+        close();
+        if (!wasOpen){ m.classList.add("open"); $(btnId).setAttribute("aria-expanded","true"); }
+      });
+      toggle("settingsBtn","settingsMenu");
+      toggle("toolsBtn","toolsMenu");
+      $("settingsMenu").addEventListener("click", e => e.stopPropagation());
+      document.addEventListener("click", close);
+      document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    }
+
+    /* ---------- boot -------------------------------------------------- */
+    function boot(){
+      buildGrid();
+      wireSettings();
+      setSpeed(S.speed);
+
+      document.querySelectorAll(".opBtn").forEach(b => b.addEventListener("click", () => runMove(Number(b.dataset.k))));
+      $("numInput").addEventListener("input", readInput);
+      $("randBtn").addEventListener("click", newNumber);
+      shell = MMTShell({
+        store:"mmt.mulDiv10.v2", layout:() => {}, render:() => { if(!busy) fitGrid(); paintStory(); },
+        next:() => { if(busy) return; if(redo.length){ const k = redo.pop(); runMove(k, true); } else runMove(canShift(1) ? 1 : -1); },
+        back:undo, again:startAgain, newQ:newNumber,
+        key:e => {
+          /* the digits move left when you multiply, so the left arrow multiplies (kept from the first version) */
+          if(e.key === "ArrowLeft"){ runMove(1); return true; }
+          if(e.key === "ArrowRight"){ runMove(-1); return true; }
+          if(e.key === "z" || e.key === "Z" || e.key === "Backspace"){ undo(); return true; }
+          return false;
+        }
+      });
+      loadNumber(parseNumber($("numInput").value) || parseNumber("523.146"));
+      fitGrid();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGrid);
+    }
+
+    window.__MD10__ = { runMove:(k) => runMove(k), undo, startAgain, newNumber, get moves(){ return moves; }, tapeString, shell:() => shell, ST:{ get length(){ return 6; } }, next:() => shell && $("nextBtn").click(), back:undo };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  })();
+</script>
+</body>
+</html>

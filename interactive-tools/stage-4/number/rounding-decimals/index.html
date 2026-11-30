@@ -4,486 +4,294 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Decimal Zoom Rounding | Mills Maths Tools</title>
-
+  <meta name="description" content="Rounding as choosing the closer benchmark: the number line zooms ten times at each place, the class estimates where the number sits, and the closer benchmark is the rounded value." />
   <style>
     :root{
-      --bg:#f8fafc;
-      --card:#ffffff;
-      --ink:#0f172a;
-      --muted:#64748b;
-      --border:#e2e8f0;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
       --shadow:0 18px 45px rgba(15,23,42,.13);
-      --blue:#2563eb;
-      --blue-dark:#1d4ed8;
-      --green:#22c55e;
-      --purple:#7c3aed;
-      --orange:#f97316;
-      --line:#334155;
-      --line-soft:#94a3b8;
-      --actual:#0f766e;
-      --actual-soft:#ccfbf1;
-      --guess:#f97316;
-      --guess-soft:#ffedd5;
-      --half:#7c3aed;
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
       --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-      --mathFont:"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif;
-      --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
     *{ box-sizing:border-box; }
-    html,body{ min-height:100%; }
-    html{ height:auto; }
+    html,body{ height:100%; }
     body{
-      min-height:100%;
-      margin:0;
-      font-family:var(--uiFont);
-      color:var(--ink);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
       background:
         radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
         radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
         var(--bg);
       overflow-x:hidden;
-      overflow-y:auto;
     }
-    button,input{ font:inherit; }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    .app{
-      min-height:100vh;
-      min-height:100dvh;
-      height:auto;
-      display:flex;
-      flex-direction:column;
-      min-width:0;
-    }
-
+    /* ---------- topbar (shared MMT shell) ---------- */
     .mmtTopbar{
-      position:relative;
-      z-index:40;
+      position:relative; z-index:40; flex:0 0 auto;
       background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
-      color:white;
-      padding:14px 24px;
-      display:grid;
-      grid-template-columns:minmax(220px,1fr) auto minmax(320px,1fr);
-      align-items:center;
-      gap:18px;
-      box-shadow:0 10px 28px rgba(15,23,42,.22);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
-    .mmtBrand{
-      display:flex;
-      align-items:center;
-      gap:12px;
-      justify-self:start;
-      text-decoration:none;
-      color:white;
-      border-radius:14px;
-      padding:8px 12px;
-      margin-left:-12px;
-      font-weight:900;
-      transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
-    }
-    .mmtBrand:hover{
-      background:rgba(255,255,255,.12);
-      transform:translateY(-1px);
-      box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4);
-    }
-    .mmtBrandLogo{
-      width:44px;
-      height:44px;
-      border-radius:9px;
-      background:white;
-      color:#1d4ed8;
-      display:grid;
-      place-items:center;
-      font-weight:1000;
-      letter-spacing:-.08em;
-      box-shadow:inset 0 -2px 0 rgba(15,23,42,.08);
-      flex:0 0 auto;
-    }
-    .mmtBrandText strong{
-      display:block;
-      font-size:1.18rem;
-      line-height:1;
-      letter-spacing:-.03em;
-      color:white;
-    }
-    .mmtBrandText span{
-      display:block;
-      font-size:.78rem;
-      opacity:.82;
-      font-weight:650;
-      color:white;
-    }
-    .mmtTopTitle{
-      font-weight:850;
-      font-size:clamp(1.18rem,2vw,1.7rem);
-      letter-spacing:-.04em;
-      text-align:center;
-      color:white;
-      white-space:nowrap;
-    }
-    .topActions{
-      justify-self:end;
-      display:flex;
-      align-items:center;
-      justify-content:flex-end;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-
-
-    .toolsMenuWrap{
-      position:relative;
-      display:inline-flex;
-      align-items:center;
-    }
-    .toolsMenu{
-      position:absolute;
-      top:calc(100% + 10px);
-      right:0;
-      width:230px;
-      background:white;
-      color:var(--ink);
-      border:1px solid rgba(226,232,240,.95);
-      border-radius:16px;
-      box-shadow:0 18px 45px rgba(15,23,42,.22);
-      padding:8px;
-      display:none;
-      gap:6px;
-      z-index:120;
-    }
-    .toolsMenu.open{ display:grid; }
-    .toolLink{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      padding:11px 12px;
-      border-radius:12px;
-      color:var(--ink);
-      text-decoration:none;
-      font-weight:900;
-      font-size:.92rem;
-      transition:background .16s ease, color .16s ease, transform .16s ease;
-    }
-    .toolLink::after{
-      content:'›';
-      color:var(--blue);
-      font-weight:1000;
-      font-size:1.12rem;
-      line-height:1;
-    }
-    .toolLink:hover,
-    .toolLink:focus-visible{
-      background:#eef2ff;
-      color:#1d4ed8;
-      transform:translateX(1px);
-      outline:none;
-    }
-
-    .btn{
-      border:1px solid rgba(255,255,255,.18);
-      background:rgba(255,255,255,.14);
-      color:white;
-      padding:11px 15px;
-      border-radius:14px;
-      font-weight:900;
-      font-size:15px;
-      cursor:pointer;
-      transition:.18s ease;
-      box-shadow:none;
-      user-select:none;
-      -webkit-user-select:none;
-    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
     .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
-    .btn:active{ transform:translateY(0); }
     .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
     .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
     .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
-    .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
 
-    .layout{
-      width:min(1320px, calc(100vw - 48px));
-      flex:0 0 auto;
-      height:auto;
-      min-height:calc(100dvh - 122px);
-      margin:24px auto 14px;
-      background:rgba(255,255,255,.94);
-      border:1px solid rgba(226,232,240,.9);
-      border-radius:26px;
-      box-shadow:var(--shadow);
-      overflow:hidden;
-      display:grid;
-      grid-template-columns:330px minmax(0,1fr);
-      position:relative;
-      transition:grid-template-columns .24s ease,width .24s ease;
-    }
-    .layout.panelCollapsed{
-      width:calc(100vw - 48px);
-      grid-template-columns:0 minmax(0,1fr);
-    }
-    .panelToggle{
-      position:absolute;
-      z-index:50;
-      top:16px;
-      left:226px;
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      height:34px;
-      padding:0 13px;
-      border-radius:999px;
-      border:1px solid rgba(37,99,235,.28);
-      background:#ffffff;
-      color:var(--blue-dark);
-      font-size:.82rem;
-      font-weight:850;
-      letter-spacing:-.01em;
-      line-height:1;
-      white-space:nowrap;
-      cursor:pointer;
-      box-shadow:0 8px 20px rgba(15,23,42,.12);
-      transition:left .24s ease,transform .16s ease,background .16s ease,box-shadow .16s ease;
-    }
-    .panelToggle .chev{ font-size:.98rem; font-weight:900; line-height:1; }
-    .panelToggle:hover{
-      transform:translateY(-1px);
-      background:#eef2ff;
-      box-shadow:0 10px 24px rgba(37,99,235,.18);
-    }
-    .panelToggle:focus-visible{ outline:3px solid rgba(37,99,235,.28); outline-offset:2px; }
-    .layout.panelCollapsed .panelToggle{
-      left:14px;
-      border-color:rgba(37,99,235,.45);
-      color:#fff;
-      background:linear-gradient(135deg,#2563eb,#1d4ed8);
-      box-shadow:0 10px 24px rgba(37,99,235,.32);
-    }
-    .layout.panelCollapsed .panelToggle:hover{ background:linear-gradient(135deg,#1d4ed8,#1e40af); }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .controlPanel{
-      border-right:1px solid var(--border);
-      background:linear-gradient(180deg,#ffffff,#f8fafc);
-      padding:20px;
-      display:flex;
-      flex-direction:column;
-      gap:16px;
-      min-height:0;
-      overflow:auto;
-      transition:opacity .2s ease,padding .2s ease,border-color .2s ease;
-    }
-    .layout.panelCollapsed .controlPanel{
-      opacity:0;
-      padding:0;
-      border-right:0;
-      pointer-events:none;
-      overflow:hidden;
-    }
-    .panelTitle{
-      margin:0;
-      font-size:1.12rem;
-      letter-spacing:-.03em;
-      font-weight:950;
-    }
-    .panelHint{
-      margin:-8px 0 0;
-      color:var(--muted);
-      line-height:1.42;
-      font-size:.93rem;
-      font-weight:650;
-    }
-    .optionCard{
-      background:#f8fafc;
-      border:1px solid var(--border);
-      border-radius:18px;
-      padding:14px;
-      display:grid;
-      gap:10px;
-    }
-    .cardTitle{
-      margin:0;
-      font-size:.84rem;
-      text-transform:uppercase;
-      letter-spacing:.1em;
-      color:#475569;
-      font-weight:950;
-    }
-    .miniNote{
-      margin:0;
-      color:var(--muted);
-      font-size:.82rem;
-      line-height:1.38;
-      font-weight:650;
-    }
-    .controlGrid{ display:grid; gap:8px; }
-    .controlRow{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .inputRow{ display:grid; grid-template-columns:1fr auto; gap:8px; }
-    .textInput{
-      min-width:0;
-      width:100%;
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:10px 12px;
-      background:white;
-      color:var(--ink);
-      font-family:var(--mono);
-      font-weight:800;
-      font-variant-numeric:tabular-nums;
-      outline:none;
-      transition:border-color .18s ease, box-shadow .18s ease;
-    }
-    .textInput:focus{
-      border-color:rgba(37,99,235,.62);
-      box-shadow:0 0 0 4px rgba(37,99,235,.12);
-    }
-    .textInput.invalid{
-      border-color:rgba(239,68,68,.72);
-      box-shadow:0 0 0 4px rgba(239,68,68,.10);
-    }
-    .tbtn{
-      appearance:none;
-      font-family:inherit;
-      font-size:13px;
-      font-weight:900;
-      cursor:pointer;
-      background:white;
-      border:1px solid var(--border);
-      color:var(--ink);
-      border-radius:12px;
-      padding:9px 13px;
-      transition:.16s ease;
-    }
-    .tbtn:hover:not(:disabled){
-      transform:translateY(-1px);
-      border-color:#c7d2fe;
-      box-shadow:0 8px 20px rgba(37,99,235,.10);
-    }
-    .tbtn:focus-visible{ outline:3px solid rgba(37,99,235,.22); outline-offset:2px; }
-    .tbtn:disabled{ opacity:.42; cursor:not-allowed; transform:none; }
-    .tbtn[aria-pressed="true"]{
-      background:#eef2ff;
-      border-color:rgba(37,99,235,.42);
-      color:#1d4ed8;
-      box-shadow:0 8px 22px rgba(37,99,235,.10);
-    }
-    .tbtn.jump[aria-current="true"]{
-      background:var(--blue);
-      color:white;
-      border-color:var(--blue);
-    }
-    .inputMsg{
-      min-height:18px;
-      margin:0;
-      font-size:.8rem;
-      line-height:1.35;
-      color:var(--muted);
-      font-weight:700;
-    }
-    .inputMsg.error{ color:#b91c1c; }
-    .inputMsg.ok{ color:#0f766e; }
-    .jumpRow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(42px,1fr)); gap:6px; }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .toggle{
-      display:flex;
-      align-items:flex-start;
-      gap:10px;
-      font-weight:850;
-      color:var(--ink);
-      cursor:pointer;
-      user-select:none;
-      -webkit-user-select:none;
-    }
-    .toggle input{
-      margin-top:2px;
-      transform:scale(1.12);
-      accent-color:var(--blue);
-    }
-    .toggle span{ display:block; font-size:.92rem; line-height:1.32; }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    /* Segmented controls (Stage 3/4 and Zoom in/out) */
-    .segRow{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-    .segBtn{
-      appearance:none;
-      font-family:inherit;
-      font-size:13.5px;
-      font-weight:900;
-      cursor:pointer;
-      background:white;
-      border:1px solid var(--border);
-      color:var(--ink);
-      border-radius:12px;
-      padding:10px 8px;
-      transition:.16s ease;
-    }
-    .segBtn:hover:not([aria-pressed="true"]){ border-color:#c7d2fe; transform:translateY(-1px); box-shadow:0 8px 20px rgba(37,99,235,.10); }
-    .segBtn[aria-pressed="true"]{ background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:0 8px 20px rgba(37,99,235,.18); }
-    .segBtn:focus-visible{ outline:3px solid rgba(37,99,235,.28); outline-offset:2px; }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    .stage{
-      min-width:0;
-      min-height:0;
-      overflow:hidden;
-      display:grid;
-      grid-template-rows:minmax(0,1fr) auto;
-      background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(248,250,252,.68));
-    }
-    .stageHeader{
-      padding:18px 22px 12px;
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:16px;
-      border-bottom:1px solid rgba(226,232,240,.8);
-    }
-    .stageText h1{
-      margin:0;
-      font-size:clamp(1.25rem,2.1vw,1.9rem);
-      letter-spacing:-.045em;
-      line-height:1.08;
-    }
-    .stageText p{
-      margin:6px 0 0;
-      color:var(--muted);
-      font-size:.96rem;
-      font-weight:650;
-    }
-    .stageStatus{
-      text-align:right;
-      min-width:190px;
-      color:var(--muted);
-      font-size:.84rem;
-      font-weight:750;
-    }
-    .stageStatus b{
-      display:block;
-      color:var(--ink);
-      font-size:1rem;
-      font-weight:950;
-      margin-top:3px;
-    }
-    .canvasWrap{
-      min-height:0;
-      padding:18px 22px;
-      display:flex;
-      overflow:visible;
-    }
-    .layout.panelCollapsed .canvasWrap{ padding:18px 22px; }
-    .svgCard{
-      position:relative;
-      flex:1 1 auto;
-      min-width:0;
-      min-height:0;
-      border:1px solid var(--border);
-      border-radius:22px;
-      background:#fff;
-      overflow:visible;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
-      padding:18px;
-      display:grid;
-      grid-template-rows:auto auto auto auto auto auto;
-      align-content:start;
-      gap:10px;
-    }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    :root{ --actual:#0f766e; --actual-soft:#ccfbf1; --guess:#f97316; --guess-soft:#ffedd5; --half:#7c3aed;
+      --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace; }
     .numberPanel{
       display:flex;
       align-items:flex-end;
@@ -598,35 +406,6 @@
         #ffffff;
       padding:8px 0;
     }
-    /* Magnifier zoom controls — only visible when Estimate mode is off */
-    .zoomTools{
-      position:absolute;
-      top:12px;
-      right:14px;
-      display:none;
-      gap:8px;
-      z-index:5;
-    }
-    .layout.demoMode .zoomTools{ display:flex; }
-    .zbtn{
-      width:40px;
-      height:40px;
-      display:grid;
-      place-items:center;
-      border-radius:12px;
-      border:1px solid rgba(37,99,235,.28);
-      background:#ffffff;
-      color:var(--blue-dark);
-      cursor:pointer;
-      box-shadow:0 8px 20px rgba(15,23,42,.12);
-      transition:transform .16s ease, background .16s ease, box-shadow .16s ease;
-    }
-    .zbtn:hover:not(:disabled){ transform:translateY(-1px); background:#eef2ff; box-shadow:0 10px 24px rgba(37,99,235,.18); }
-    .zbtn:active:not(:disabled){ transform:translateY(0); }
-    .zbtn:focus-visible{ outline:3px solid rgba(37,99,235,.28); outline-offset:2px; }
-    .zbtn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
-    .zbtn svg{ width:21px; height:21px; display:block; }
-    .layout.demoMode .legend .g{ display:none; }
     svg.nline{
       width:100%;
       height:100%;
@@ -688,189 +467,27 @@
       stroke-width:6px;
       stroke-linejoin:round;
     }
-    .legend{
-      display:flex;
-      gap:16px;
-      justify-content:center;
-      color:var(--muted);
-      font-size:.84rem;
-      font-weight:800;
-      flex-wrap:wrap;
-      margin-top:-3px;
-    }
-    .legend i{
-      display:inline-block;
-      width:11px;
-      height:11px;
-      border-radius:50%;
-      margin-right:6px;
-      vertical-align:-1px;
-    }
-    .legend .g i{ background:var(--guess); }
-    .legend .a i{ background:var(--actual); }
-
-    .prompt{
-      text-align:center;
-      color:var(--muted);
-      font-size:1rem;
-      font-weight:750;
-      margin:0 auto;
-      max-width:58ch;
-      min-height:23px;
-    }
-    .feedback{
-      display:none !important;
-    }
-    .feedback.show{ display:none !important; }
-    .feedback b{ color:#0f766e; }
-    .num{ font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:900; }
-    @keyframes rise{ from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
-
-    .digit{
-      margin:0 auto;
-      max-width:72ch;
-      border:1px dashed #c7d2fe;
-      border-radius:16px;
-      padding:12px 16px;
-      color:#475569;
-      font-size:.95rem;
-      line-height:1.45;
-      font-weight:700;
-      display:none;
-      background:#f8fafc;
-    }
-    .digit.show{ display:block; }
-    .digit b{ color:var(--ink); }
-
-    .primaryActions{
-      display:flex;
-      gap:10px;
-      justify-content:center;
-      flex-wrap:wrap;
-      margin-top:2px;
-    }
-    .mainBtn{
-      appearance:none;
-      font-family:inherit;
-      font-size:15px;
-      font-weight:950;
-      cursor:pointer;
-      border-radius:15px;
-      padding:12px 18px;
-      border:1px solid transparent;
-      transition:.18s ease;
-      user-select:none;
-      -webkit-user-select:none;
-    }
-    .mainBtn:focus-visible{ outline:3px solid rgba(37,99,235,.25); outline-offset:2px; }
-    .mainBtnPrimary{
-      background:var(--blue);
-      color:white;
-      border-color:var(--blue);
-      box-shadow:0 10px 22px rgba(37,99,235,.18);
-    }
-    .mainBtnPrimary:hover:not(:disabled){ background:var(--blue-dark); transform:translateY(-1px); }
-    .mainBtnGhost{ background:#fff; border-color:var(--border); color:var(--ink); }
-    .mainBtnGhost:hover:not(:disabled){ border-color:#c7d2fe; box-shadow:0 8px 20px rgba(37,99,235,.10); transform:translateY(-1px); }
-    .mainBtn:disabled{ opacity:.42; cursor:not-allowed; transform:none; box-shadow:none; }
-
-    /* Teacher zoom-level navigation — under the primary actions */
-    .zoomLevelNav{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      margin-top:12px;
-    }
-    .znav{
-      appearance:none;
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      font-family:inherit;
-      font-size:13.5px;
-      font-weight:800;
-      color:var(--muted);
-      cursor:pointer;
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:999px;
-      padding:8px 14px;
-      transition:.16s ease;
-      user-select:none;
-      -webkit-user-select:none;
-    }
-    .znav svg{ width:16px; height:16px; flex:0 0 auto; }
-    .znav:hover:not(:disabled){ color:var(--blue-dark); border-color:#c7d2fe; box-shadow:0 6px 16px rgba(37,99,235,.10); transform:translateY(-1px); }
-    .znav:focus-visible{ outline:3px solid rgba(37,99,235,.25); outline-offset:2px; }
-    .znav:disabled{ opacity:.4; cursor:not-allowed; }
-    .znavHint{ font-size:11.5px; font-weight:800; letter-spacing:.02em; color:var(--muted); text-transform:uppercase; margin:0 2px; }
-
-    .summary{
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:20px;
-      box-shadow:0 12px 28px rgba(15,23,42,.08);
-      padding:18px;
-      display:none;
-    }
-    .summary.show{ display:block; animation:rise .4s ease; }
-    .summary h2{ margin:0 0 2px; font-size:1.08rem; font-weight:950; letter-spacing:-.02em; }
-    .summary .for{ color:var(--muted); font-size:.92rem; margin:0 0 12px; font-weight:700; }
-    .summary .for b{ font-family:var(--mono); color:var(--ink); font-weight:950; }
-    table{ border-collapse:collapse; width:100%; font-size:.98rem; }
-    th,td{ text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); }
-    th{ font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:950; }
-    td.val,th.val{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:950; }
-    tr:last-child td{ border-bottom:none; }
-    tr.hl td{ background:#eef2ff; }
-
-    .footer{
-      min-height:38px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border-top:1px solid rgba(226,232,240,.9);
-      background:rgba(255,255,255,.90);
-      color:#111827;
-      font-size:13px;
-      font-weight:900;
-      text-align:center;
-      padding:9px 12px;
-    }
-    .footer a{ color:var(--blue); text-decoration:none; }
-
-    @media(max-width:1100px){
-      body{ overflow-x:hidden; overflow-y:auto; }
-      .layout{ width:calc(100vw - 28px); height:auto; min-height:calc(100dvh - 100px); grid-template-columns:1fr; overflow:visible; }
-      .layout.panelCollapsed{ width:calc(100vw - 28px); grid-template-columns:1fr; }
-      .controlPanel{ border-right:0; border-bottom:1px solid var(--border); }
-      .layout.panelCollapsed .controlPanel{ display:none; }
-      .panelToggle{ top:12px; left:auto; right:14px; }
-      .layout.panelCollapsed .panelToggle{ left:14px; right:auto; }
-      .canvasWrap{ padding:14px; }
-      .svgCard{ min-height:0; }
-    }
-    @media(max-width:760px){
-      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
-      .mmtBrand{ justify-self:center; margin-left:0; }
-      .topActions{ justify-self:center; justify-content:center; }
-      .mmtBrandText span{ display:none; }
-      .mmtTopTitle{ white-space:normal; }
-      .layout{ margin-top:12px; width:calc(100vw - 20px); border-radius:20px; }
-      .numberPanel{ align-items:flex-start; }
-      .digitFocus{ min-width:0; width:100%; }
-      .pnode span:last-child{ font-size:9px; }
-      .nl-endlabel{ font-size:16px; }
-      .lineholder{ height:250px; min-height:250px; }
-      svg.nline{ height:100%; }
-      .canvasWrap{ padding:10px; }
-      .svgCard{ padding:12px; }
-      .inputRow{ grid-template-columns:1fr; }
-    }
-    @media (prefers-reduced-motion:reduce){
-      *{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
-    }
+    /* ---------- on the shell (2026-11-30) ---------- */
+    #nline{ position:absolute; inset:0; width:100%; height:100%; }
+    .stmt{ font-size:clamp(2.2rem,4.6vw,3.6rem); min-height:1.3em; display:flex; align-items:baseline; justify-content:center; gap:.2em; font-family:var(--mono); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.6rem,5.4vw,4.2rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(3rem,6.2vw,4.8rem); }
+    .stmt .bignum{ font-size:1em; }
+    .stmt .approx{ color:var(--muted); font-weight:800; font-family:var(--uiFont); font-size:.8em; }
+    .stmt .q{ color:var(--line-soft); font-weight:900; }
+    .stmt .res{ color:var(--actual); font-weight:950; letter-spacing:-.04em; animation:popRes .42s cubic-bezier(.2,.8,.3,1.3) both; }
+    @keyframes popRes{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+    .bignum .tgt{ color:var(--ink); text-decoration:underline; text-decoration-color:rgba(37,99,235,.55); text-decoration-thickness:.07em; text-underline-offset:.12em; }
+    .progress{ padding:2px 6px 0; }
+    .pnode{ flex:1 1 90px; }
+    .nl-respill{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
+    .boardWrap{ border-radius:18px; background:radial-gradient(circle at 15% 10%,rgba(37,99,235,.06),transparent 18rem),radial-gradient(circle at 85% 0%,rgba(124,58,237,.05),transparent 18rem),#fff; }
+    .numIn.wide{ width:100%; text-align:left; padding:0 12px; font-family:var(--mono); font-size:1.3rem; height:44px; }
+    .numIn.invalid{ border-color:#dc2626; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--muted); }
+    .qMsg.error{ color:#b91c1c; } .qMsg.ok{ color:#0f766e; }
+    .eyebrow{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); margin-bottom:6px; }
+    .sLine .m{ font-family:var(--mono); font-size:1rem; }
+    @media (prefers-reduced-motion:reduce){ .stmt .res{ animation:none; } }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -884,180 +501,242 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <header class="mmtTopbar">
       <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
         <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
         <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
       </a>
-
       <div class="mmtTopTitle" id="topTitle">Decimal Zoom Rounding</div>
-
       <div class="topActions">
-        <div class="toolsMenuWrap">
-          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools ▾</button>
-          <nav class="toolsMenu" id="toolsMenu" aria-label="Tools menu">
-            <a class="toolLink" href="../../../../online-quizzes/stage-3/number/whole-number-zoom.html">Stage 3 Student Quiz</a>
-            <a class="toolLink" href="../../../../online-quizzes/stage-4/number/decimal-zoom.html">Stage 4 Student Quiz</a>
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">How it runs</div>
+            <label class="sw"><input type="checkbox" id="estToggle" checked><span class="track"></span><span>Students estimate first</span></label>
+            <label class="selRow"><span>Order</span>
+              <select id="dirSel" aria-label="Order of the places">
+                <option value="in" selected>Zoom in (biggest place first)</option>
+                <option value="out">Zoom out (smallest place first)</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="midToggle" checked><span class="track"></span><span>Halfway marker</span></label>
+            <label class="sw"><input type="checkbox" id="digitToggle"><span class="track"></span><span>Digit-rule connection</span></label>
+            <p class="settingsNote">The digit rule lights the deciding digit and names it in the steps. Off by default, so the number line stays the main idea.</p>
           </nav>
         </div>
-        <button class="btn" id="topNewBtn" type="button">New number</button>
-        <button class="btn btn-primary" id="topResetBtn" type="button">Restart</button>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-4/number/decimal-zoom.html">Stage 4 Student Quiz<small>Rounding decimals on the zooming line</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-3/number/whole-number-zoom.html">Stage 3 Student Quiz<small>Rounding whole numbers</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New number (Enter)">New number</button>
       </div>
     </header>
 
-    <main class="layout" id="layout">
-      <button class="panelToggle" id="panelToggle" type="button" aria-label="Hide teacher controls" aria-expanded="true"><span class="chev">&#8249;</span><span>Hide panel</span></button>
-      <aside class="controlPanel" aria-label="Teacher controls" id="controlPanel">
-        <h2 class="panelTitle">Teacher controls</h2>
-        <p class="panelHint">Use the number line to show rounding as choosing the closest place-value benchmark.</p>
-
-        <div class="optionCard">
-          <p class="cardTitle">Stage</p>
-          <div class="segRow" role="group" aria-label="Stage">
-            <button class="segBtn" id="stage3Btn" type="button" aria-pressed="false">Stage 3</button>
-            <button class="segBtn" id="stage4Btn" type="button" aria-pressed="true">Stage 4</button>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of number">
+            <button class="modeBtn" id="modeS4" role="tab" aria-selected="true" type="button" title="Decimals (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">0.1</span>
+              <span class="txt">Decimals<small>Stage 4</small></span>
+            </button>
+            <button class="modeBtn" id="modeS3" role="tab" aria-selected="false" type="button" title="Whole numbers (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">10</span>
+              <span class="txt">Whole numbers<small>Stage 3</small></span>
+            </button>
           </div>
-          <p class="miniNote" id="stageNote">Stage&nbsp;4: round a decimal down through the places (whole number, tenths, hundredths…). Stage&nbsp;3: round whole numbers to the nearest 10, 100, 1000, 10&nbsp;000 or 100&nbsp;000 — no decimals.</p>
-        </div>
-
-        <div class="optionCard">
-          <p class="cardTitle">Direction</p>
-          <div class="segRow" role="group" aria-label="Rounding direction">
-            <button class="segBtn" id="dirInBtn" type="button" aria-pressed="true">Zoom in</button>
-            <button class="segBtn" id="dirOutBtn" type="button" aria-pressed="false">Zoom out</button>
-          </div>
-          <p class="miniNote" id="dirNote">Zoom&nbsp;in: start at the biggest place and zoom in to the smallest. Zoom&nbsp;out: start at the smallest place and zoom out to the biggest.</p>
-        </div>
-
-        <div class="optionCard">
-          <p class="cardTitle">Mode</p>
-          <button class="tbtn" id="estimateToggle" type="button" aria-pressed="true">Estimate mode</button>
-          <p class="miniNote">On: students click to estimate, then reveal and zoom in. Off: the position is shown and you zoom in and out using the magnifier buttons on the number line.</p>
-        </div>
-
-        <div class="optionCard">
-          <p class="cardTitle">Number</p>
-          <div class="controlRow">
-            <button class="tbtn" id="newBtn" type="button">New number</button>
-            <button class="tbtn" id="restartBtn" type="button">Restart this number</button>
-          </div>
-          <div class="controlGrid">
-            <label class="miniNote" id="customLabel" for="customInput">Enter a custom decimal. The tool builds the rounding steps automatically.</label>
-            <div class="inputRow">
-              <input class="textInput" id="customInput" inputmode="decimal" autocomplete="off" value="32.6397" aria-label="Custom positive decimal number" />
-              <button class="tbtn" id="useCustomBtn" type="button">Use</button>
-            </div>
-            <p class="inputMsg" id="inputMsg">Examples: 321.69 or 0.284618</p>
-          </div>
-        </div>
-
-        <div class="optionCard">
-          <p class="cardTitle">Move</p>
-          <div class="controlRow">
-            <button class="tbtn" id="backBtn" type="button">&larr; Back</button>
-            <button class="tbtn" id="fwdBtn" type="button">Forward &rarr;</button>
-          </div>
-          <p class="miniNote">Teacher forward is an override. The main zoom button appears after revealing the current step.</p>
-          <div class="controlGrid">
-            <p class="miniNote"><strong>Jump to:</strong></p>
-            <div class="jumpRow" id="jumpRow"></div>
-          </div>
-        </div>
-
-        <div class="optionCard">
-          <p class="cardTitle">Show</p>
-          <button class="tbtn" id="midToggle" type="button" aria-pressed="true">Halfway marker</button>
-          <button class="tbtn" id="digitToggle" type="button" aria-pressed="false">Digit-rule connection</button>
-          <p class="miniNote">The digit rule is optional so the number line remains the main representation.</p>
-        </div>
-      </aside>
-
-      <section class="stage">
-        <span id="levelName" hidden></span>
-        <div class="canvasWrap">
-          <div class="svgCard">
-            <div class="numberPanel">
-              <div class="numblock">
-                <div class="eyebrow">The number</div>
-                <div class="bignum" id="bignum"></div>
-              </div>
-              <div class="digitFocus">
-                Active idea
-                <b id="decidingDigitLabel"></b>
-              </div>
-            </div>
-
-            <div class="progress" id="progress"></div>
-
-            <div class="lineholder">
-              <svg class="nline" id="nline" viewBox="0 0 1000 250" role="img" aria-label="Number line"></svg>
-              <div class="zoomTools" id="zoomTools" aria-label="Zoom controls">
-                <button class="zbtn" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <line x1="15.2" y1="15.2" x2="21" y2="21"></line>
-                    <line x1="7.5" y1="10.5" x2="13.5" y2="10.5"></line>
-                  </svg>
-                </button>
-                <button class="zbtn" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <line x1="15.2" y1="15.2" x2="21" y2="21"></line>
-                    <line x1="7.5" y1="10.5" x2="13.5" y2="10.5"></line>
-                    <line x1="10.5" y1="7.5" x2="10.5" y2="13.5"></line>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="legend">
-              <span class="g"><i></i>Your estimate</span>
-              <span class="a"><i></i>Actual position</span>
-            </div>
-
-            <p class="prompt" id="prompt"></p>
-            <div class="feedback" id="feedback"></div>
-            <div class="digit" id="digit"></div>
-
-            <div class="primaryActions">
-              <button class="mainBtn mainBtnPrimary" id="submitBtn" type="button" disabled>Submit</button>
-              <button class="mainBtn mainBtnPrimary" id="nextBtn" type="button" style="display:none">Zoom in &rarr;</button>
-              <button class="mainBtn mainBtnGhost" id="summaryBtn" type="button" style="display:none">See the summary</button>
-            </div>
-
-            <div class="zoomLevelNav" id="zoomLevelNav" aria-label="Teacher zoom level controls">
-              <button class="znav" id="stageZoomOutBtn" type="button" aria-label="Zoom out one level">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
-                <span>Zoom out</span>
+          <div class="topRight">
+            <span class="typeTag purple" id="outTag">MA4-FRC-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
               </button>
-              <span class="znavHint">Zoom level</span>
-              <button class="znav" id="stageZoomInBtn" type="button" aria-label="Zoom in one level">
-                <span>Zoom in</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
               </button>
             </div>
-
-            <div class="summary" id="summary">
-              <h2>Rounding summary</h2>
-              <p class="for">For <b id="summaryNum"></b></p>
-              <table>
-                <thead><tr><th>Rounding to</th><th class="val">Rounded value</th></tr></thead>
-                <tbody id="summaryBody"></tbody>
-              </table>
-            </div>
           </div>
         </div>
-
-        <div class="footer">
-          This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au" target="_self">www.millsmathstools.au</a>
+        <div class="stmt" id="stmtR" aria-live="polite"></div>
+        <div class="progress" id="progress"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg class="nline" id="nline" viewBox="0 0 1000 250" role="img" aria-label="Number line between two benchmarks"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
         </div>
       </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The number">
+          <div class="eyebrow" id="numLabel">The decimal</div>
+          <input class="numIn wide" id="customInput" inputmode="decimal" autocomplete="off" value="32.6397" aria-label="Number to round" />
+          <p class="qMsg" id="inputMsg">Examples: 321.69 or 0.284618</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random number</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Closer to which benchmark?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> decimals / whole &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
     </main>
   </div>
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-  <script>
-    (() => {
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(() => {
       "use strict";
 
       /* Geometry — the viewBox is sized to the SVG's real pixel box (see syncViewBox),
@@ -1143,50 +822,25 @@
       }
 
       /* DOM */
+
+      /* DOM (2026-11-30: on the MMT shell) */
       const $ = id => document.getElementById(id);
       const svg = $("nline");
-      const bignum = $("bignum");
-      const decidingDigitLabel = $("decidingDigitLabel");
-      const levelNameEl = $("levelName");
+      const stmt = $("stmtR");
       const progress = $("progress");
-      const prompt = $("prompt");
-      const feedback = $("feedback");
-      const digit = $("digit");
-      const submitBtn = $("submitBtn");
-      const nextBtn = $("nextBtn");
-      const summaryBtn = $("summaryBtn");
-      const summary = $("summary");
-      const summaryBody = $("summaryBody");
-      const summaryNum = $("summaryNum");
       const customInput = $("customInput");
       const inputMsg = $("inputMsg");
-      const jumpRow = $("jumpRow");
-      const layoutEl = $("layout");
-      const panelToggle = $("panelToggle");
-      const toolsBtn = $("toolsBtn");
-      const toolsMenu = $("toolsMenu");
-      const topTitle = $("topTitle");
-      const customLabel = $("customLabel");
-      const stage3Btn = $("stage3Btn");
-      const stage4Btn = $("stage4Btn");
-      const dirInBtn = $("dirInBtn");
-      const dirOutBtn = $("dirOutBtn");
 
-      /* State */
-      let model;
-      let levels = [];
-      let level = 0;
-      let guessFrac = null;
-      let revealed = false;
-      let animating = false;
-      let showMid = true;
-      let showDigit = false;
-      let estimateMode = true;
-      let stage = 4;            // 4 = decimals (default), 3 = whole numbers
-      let zoomDir = "in";       // "in" = biggest→smallest (default), "out" = smallest→biggest
+      let model, levels = [], level = 0, guessFrac = null, revealed = false, animating = false;
+      const PREF_KEY = "mmt.zoomRound.v2";
+      let P = { stage:4, dir:"in", est:true, mid:true, digit:false };
+      try{ Object.assign(P, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); }catch(e){}
+      const savePrefs = () => { try{ localStorage.setItem(PREF_KEY, JSON.stringify(P)); }catch(e){} };
+      let stage = P.stage === 3 ? 3 : 4, zoomDir = P.dir === "out" ? "out" : "in";
+      let estimateMode = P.est !== false, showMid = P.mid !== false, showDigit = !!P.digit;
       let customHintDefault = "Examples: 321.69 or 0.284618";
-
       const DEFAULTS = { 4: "32.6397", 3: "48327" };
+      let shell = null;
 
       function parseDecimalInput(raw){
         let value = raw.trim();
@@ -1325,6 +979,7 @@
       }
 
       /* Draw the number-line scene. */
+
       function drawScene(cfg){
         let p = "";
         if(cfg.hl){
@@ -1350,6 +1005,10 @@
         }
 
         const lblX = f => clamp(xpos(f), MARGIN, RIGHT);
+        if(cfg.res){
+          const x = lblX(cfg.res.f), w = cfg.res.t.length * 12.6 + 26;
+          p += `<rect class="nl-respill" x="${x - w/2}" y="${BASE+29}" width="${w}" height="30" rx="15"/>`;
+        }
         if(cfg.left)  p += `<text class="nl-endlabel" x="${lblX(cfg.left.f)}"  y="${BASE+50}" text-anchor="middle">${cfg.left.t}</text>`;
         if(cfg.right) p += `<text class="nl-endlabel" x="${lblX(cfg.right.f)}" y="${BASE+50}" text-anchor="middle">${cfg.right.t}</text>`;
 
@@ -1382,39 +1041,20 @@
         const showActual = revealed || !estimateMode;
         const ticks = [];
         for(let i=0;i<=10;i++) ticks.push({f:i/10, minor:(i!==0 && i!==10 && i!==5)});
-        const cfg = {
+        const up = L.result === L.hi;
+        drawScene({
           ticks: ticks.filter(t=>!(showMid && Math.abs(t.f-0.5)<1e-9)),
           left:  {f:0, t:fmt(L.lo, L.dpEnd)},
           right: {f:1, t:fmt(L.hi, L.dpEnd)},
           mid:   showMid ? {f:0.5, t:fmt(L.mid, L.dpMid)} : null,
           guessF: estimateMode ? guessFrac : null,
           actual: showActual ? {f:(model.N-L.lo)/range, t:actualText()} : null,
-          hl:     showActual ? {from:0.5, to:(L.result===L.hi?1:0)} : null
-        };
-        drawScene(cfg);
+          hl:     revealed ? {from:0.5, to:(up?1:0)} : null,
+          res:    revealed ? {f:(up?1:0), t:fmt(L.result, L.dpEnd)} : null
+        });
+        svg.classList.toggle("locked", revealed || animating || !estimateMode);
       }
 
-      /* Seamless zoom: continuously magnify the partition we are diving into.
-
-         The magnification is a true uniform (exponential) zoom about a fixed
-         point, so the target interval grows at a constant *perceived* rate
-         instead of accelerating near the end. The mapping value -> fraction is
-            M_e(v) = phi + (v - fstar) * (q0 * R^e)
-         where fstar is the one value that never moves on screen, R is the total
-         zoom factor (10x per step) and q0 = 1 / (width of the current interval).
-         At e=0 this reproduces the current line exactly; at e=1 the target
-         interval fills the line.
-
-         For smoothness, the scene is built ONCE when the zoom starts and only
-         element attributes are updated each frame — no per-frame re-parsing of
-         the SVG, which keeps it fluid even on low-powered devices.
-
-         The two ticks bracketing the neighbouring interval travel out (zoom in)
-         or in (zoom out) to become the new endpoints; end numbers cross-fade.
-         The actual-position marker is handled by markerMode: "track" keeps it
-         pinned to the value throughout (demonstration mode), "dissolve" fades a
-         just-revealed marker away early (estimate-mode zoom-in), and "hidden"
-         keeps it off so a zoom never gives the next answer away. */
       function buildZoomDOM(from, to, markerMode){
         const W0 = from.hi - from.lo;
         const wt = to.hi - to.lo;
@@ -1544,254 +1184,124 @@
         z.marker.setAttribute("opacity", mo.toFixed(3));
       }
 
-      function renderBigNum(){
-        const s = actualText();
-        const L = levels[level];
-        const decidingExp = L.exp - 1;
-        // Assign a place-value exponent to each DIGIT character, skipping commas and
-        // the decimal point. Works for whole numbers (with grouping commas) and decimals.
+
+      /* ---------- the number, with the deciding digit lit ---------- */
+      function numberHTML(){
+        const s = actualText(), L = levels[level], decidingExp = L.exp - 1;
         const dot = s.indexOf(".");
         const places = new Array(s.length).fill(null);
         let p = 0;
-        for(let k = (dot === -1 ? s.length : dot) - 1; k >= 0; k--){
-          if(/\d/.test(s[k])){ places[k] = p; p++; }
-        }
-        if(dot !== -1){
-          let fp = -1;
-          for(let k = dot + 1; k < s.length; k++){
-            if(/\d/.test(s[k])){ places[k] = fp; fp--; }
-          }
-        }
+        for(let k = (dot === -1 ? s.length : dot) - 1; k >= 0; k--){ if(/\d/.test(s[k])){ places[k] = p; p++; } }
+        if(dot !== -1){ let fp = -1; for(let k = dot + 1; k < s.length; k++){ if(/\d/.test(s[k])){ places[k] = fp; fp--; } } }
         let html = "";
         for(let k=0;k<s.length;k++){
-          const cls = (places[k] === decidingExp) ? "place" : "lead";
-          html += `<span class="${cls}">${s[k]}</span>`;
+          const lit = showDigit && places[k] === decidingExp;
+          const tgt = places[k] === L.exp;
+          html += `<span class="${lit ? "place" : (tgt ? "tgt" : "lead")}">${s[k]}</span>`;
         }
-        bignum.innerHTML = html;
-        decidingDigitLabel.textContent = `Check the ${L.decidingPlace} digit`;
+        return html;
       }
-
-      function renderProgress(){
-        progress.innerHTML = "";
-        levels.forEach((L,i)=>{
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "pnode" + (i<level?" done":"") + (i===level?" current":"");
-          const showVal = (i < level) || (i===level && (revealed || !estimateMode));
-          const valTxt = showVal ? fmt(L.result, L.dpEnd) : "";
-          b.innerHTML = `<span class="ring"></span>`
-                      + `<span class="plabel">${L.shortName}</span>`
-                      + `<span class="pval${showVal?" show":""}">${valTxt}</span>`;
-          b.title = "Jump to " + L.name;
-          b.addEventListener("click", ()=>goToLevel(i,false));
-          progress.appendChild(b);
-        });
-      }
-
-      function renderJumpButtons(){
-        jumpRow.innerHTML = "";
-        levels.forEach((L,i)=>{
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className="tbtn jump";
-          b.textContent=String(i+1);
-          b.title = L.name;
-          b.addEventListener("click", ()=>goToLevel(i,false));
-          jumpRow.appendChild(b);
-        });
-      }
-
-      function renderFeedback(){
-        // The full explanatory feedback card has been removed for this display version.
-        feedback.classList.remove("show");
-        feedback.innerHTML = "";
-      }
-
-      function renderDigit(){
+      function renderStmt(){
         const L = levels[level];
-        if(!showDigit || animating){ digit.classList.remove("show"); return; }
-        const d = L.decidingDigit;
-        const dir = d >= 5 ? "5 or more, so we round <b>up</b> to the higher benchmark"
-                           : "less than 5, so we round <b>down</b> to the lower benchmark";
-        digit.innerHTML =
-          `<b>Digit-rule connection:</b> to round to ${L.name}, the target place is the ` +
-          `<b>${L.targetPlace}</b> place, so the deciding digit is the <b>${L.decidingPlace}</b> digit. ` +
-          `Here the ${L.decidingPlace} digit is <span class="num">${d}</span>: ${dir}. ` +
-          `This should match the closer benchmark shown on the number line.`;
-        digit.classList.add("show");
+        const res = revealed ? `<b class="res">${fmt(L.result, L.dpEnd)}</b>` : `<b class="q">?</b>`;
+        const h = `<span class="bignum">${numberHTML()}</span><span class="approx"> &asymp; </span>${res}`;
+        if(stmt.dataset.sig !== h){ stmt.innerHTML = h; stmt.dataset.sig = h; }
       }
-
-      function renderControls(){
-        const last  = level===levels.length-1;
-        const first = level===0;
-        layoutEl.classList.toggle("demoMode", !estimateMode);
-
-        if(animating){
-          submitBtn.style.display = "none";
-          nextBtn.style.display = "none";
-          summaryBtn.style.display = "none";
-          prompt.textContent = "Zooming…";
-        } else if(!estimateMode){
-          // Demonstration mode: the position is shown; navigate with magnifiers.
-          submitBtn.style.display = "none";
-          nextBtn.style.display = "none";
-          summaryBtn.style.display = last ? "" : "none";
-          prompt.textContent = (level === finestIndex())
-            ? `Showing where ${actualText()} sits — fully zoomed in. Use the − magnifier to zoom back out.`
-            : `Showing where ${actualText()} sits. Use the magnifiers to zoom in and out.`;
-        } else {
-          submitBtn.style.display = revealed ? "none" : "";
-          submitBtn.disabled = guessFrac==null;
-          nextBtn.style.display = (revealed && !last) ? "" : "none";
-          if(!last){
-            const nxt = levels[level+1];
-            const word = nxt.step < levels[level].step ? "Zoom in" : "Zoom out";
-            nextBtn.textContent = `${word} to the ${nxt.targetPlace} interval →`;
-          }
-          summaryBtn.style.display = (revealed && last) ? "" : "none";
-
-          if(!revealed){
-            prompt.textContent = guessFrac==null
-              ? `Click the line to estimate where ${actualText()} sits.`
-              : `Nice — press Submit to reveal the actual position.`;
-          } else {
-            prompt.textContent = `Compare your estimate with the actual position before zooming in.`;
-          }
-        }
-        svg.classList.toggle("locked", revealed || animating || !estimateMode);
-
-        // Magnifiers + stage zoom nav act on the real number line (finer/coarser),
-        // so they disable at the finest / coarsest interval regardless of direction.
-        const fineIdx = finestIndex(), coarseIdx = coarsestIndex();
-        $("zoomInBtn").disabled  = animating || level===fineIdx;
-        $("zoomOutBtn").disabled = animating || level===coarseIdx;
-
-        $("backBtn").disabled = animating || (estimateMode ? (first && !revealed) : first);
-        $("fwdBtn").disabled  = animating || last;
-        $("stageZoomOutBtn").disabled = animating || level===coarseIdx;
-        $("stageZoomInBtn").disabled  = animating || level===fineIdx;
-        document.querySelectorAll(".tbtn.jump").forEach((b,i)=>{
-          b.setAttribute("aria-current", i===level ? "true":"false");
+      function renderProgress(){
+        let h = "";
+        levels.forEach((L,i)=>{
+          const showVal = i < level || (i === level && revealed);
+          h += `<button type="button" class="pnode${i<level||(i===level&&revealed)?" done":""}${i===level?" current":""}" data-i="${i}" title="Jump to ${L.name}">`
+             + `<span class="ring"></span><span class="plabel">${L.shortName}</span>`
+             + `<span class="pval${showVal?" show":""}">${showVal ? fmt(L.result, L.dpEnd) : ""}</span></button>`;
         });
-        $("midToggle").setAttribute("aria-pressed", showMid?"true":"false");
-        $("digitToggle").setAttribute("aria-pressed", showDigit?"true":"false");
-        $("estimateToggle").setAttribute("aria-pressed", estimateMode?"true":"false");
+        if(progress.dataset.sig !== h){ progress.innerHTML = h; progress.dataset.sig = h; }
       }
+      progress.addEventListener("click", e => { const b = e.target.closest(".pnode"); if(b && !animating){ level = +b.dataset.i; revealed = false; guessFrac = null; paint(); } });
 
-      function render(){
-        renderBigNum();
-        levelNameEl.textContent = levels[level].name.replace(/\s+/g," ");
-        renderProgress();
-        renderLine();
-        renderFeedback();
-        renderDigit();
-        renderControls();
+      /* ---------- the story ---------- */
+      function finer(L, M){ return M.step < L.step; }
+      function lines(){
+        const out = [], n = actualText();
+        levels.forEach((L, i) => {
+          const lo = fmt(L.lo, L.dpEnd), hi = fmt(L.hi, L.dpEnd), mid = fmt(L.mid, L.dpMid), r = fmt(L.result, L.dpEnd);
+          const prev = levels[i-1];
+          const zoomWord = !prev ? "" : (finer(prev, L) ? "Zoom in" : "Zoom out");
+          out.push({ t: L.tableName + ": where does it sit?", m: `${lo} &lt; ${n} &lt; ${hi}`,
+            tip: estimateMode ? `Click the line to estimate where ${n} sits between ${lo} and ${hi}.`
+                              : `${n} sits between ${lo} and ${hi}. Is it closer to ${lo} or to ${hi}?`,
+            btn: zoomWord || null });
+          let tip = L.roundsUp ? `It is past halfway (${mid}), so ${hi} is closer: it rounds <b>up</b>.` : `It is before halfway (${mid}), so ${lo} is closer: it rounds <b>down</b>.`;
+          if(showDigit){
+            const d = L.decidingDigit;
+            tip += ` The ${L.decidingPlace} digit is ${d}: ${d >= 5 ? "5 or more, round up" : "less than 5, round down"}.`;
+          }
+          if(estimateMode && i === level && revealed && guessFrac != null){
+            const af = (model.N - L.lo) / (L.hi - L.lo);
+            const same = (guessFrac >= .5) === (af >= .5);
+            tip += same ? " The estimate was on the right side of halfway." : " The estimate was on the other side of halfway — worth a second look.";
+          }
+          out.push({ t: "Which benchmark is closer?", m: `${n} &asymp; ${r}`, tip, btn: estimateMode ? "Reveal" : "Round it" });
+        });
+        return out;
       }
+      const stepIndex = () => level*2 + (revealed ? 1 : 0);
+      function narrate(){
+        if(!shell) return;
+        const ls = lines(), k = stepIndex();
+        const waiting = estimateMode && !revealed && guessFrac == null;
+        const idle = animating ? "Zooming&hellip;" : (waiting ? ls[k].tip : `<span class="w">${ls[k].tip}</span>`);
+        shell.story(ls, k, { busy: animating, idle, doneLabel: "Done ✓" });
+        if(waiting || animating) ["nextBtn","miniNext"].forEach(b => { const x = $(b); if(x) x.disabled = true; });
+      }
+      function paint(){ renderStmt(); renderProgress(); renderLine(); narrate(); }
 
+      /* ---------- moving through the steps ---------- */
+      function easeInOut(t){ return t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+      function zoomTo(targetLevel, markerMode, cb){
+        const from = levels[level], to = levels[targetLevel];
+        if(window.matchMedia("(prefers-reduced-motion:reduce)").matches){ cb(); return; }
+        animating = true;
+        narrate();
+        syncViewBox();
+        const z = buildZoomDOM(from, to, markerMode);
+        const dur = 2000, t0 = performance.now();
+        function frame(now){
+          const t = Math.min(1,(now-t0)/dur);
+          updateZoomDOM(z, easeInOut(t));
+          if(t<1) requestAnimationFrame(frame); else { animating = false; cb(); }
+        }
+        requestAnimationFrame(frame);
+      }
+      function go(k){
+        if(animating) return;
+        k = clamp(k, 0, levels.length*2 - 1);
+        const cur = stepIndex(); if(k === cur) return;
+        const tl = Math.floor(k/2), tr = k % 2 === 1;
+        if(k === cur + 1 && tl === level){ if(estimateMode && guessFrac == null) return; revealed = true; paint(); return; }
+        if(k === cur - 1 && tl === level){ revealed = false; paint(); return; }
+        if(k === cur + 1 && tl === level + 1){
+          zoomTo(tl, estimateMode ? "dissolve" : "track", () => { level = tl; revealed = false; guessFrac = null; paint(); });
+          return;
+        }
+        if(k === cur - 1 && tl === level - 1){
+          zoomTo(tl, "track", () => { level = tl; revealed = true; guessFrac = null; paint(); });
+          return;
+        }
+        level = tl; revealed = tr; guessFrac = null; paint();
+      }
       function fracFromEvent(e){
         const r = svg.getBoundingClientRect();
         const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
-        const xView = (clientX - r.left) / r.width * VBW;
-        return clamp((xView - MARGIN) / SPAN, 0, 1);
+        return clamp(((clientX - r.left) / r.width * VBW - MARGIN) / SPAN, 0, 1);
       }
       function placeFromEvent(e){
         if(revealed || animating || !estimateMode) return;
         guessFrac = fracFromEvent(e);
-        renderLine();
-        renderControls();
+        renderLine(); narrate();
       }
       svg.addEventListener("click", placeFromEvent);
-      svg.addEventListener("touchstart", e=>{ e.preventDefault(); placeFromEvent(e); }, {passive:false});
-
-      submitBtn.addEventListener("click", ()=>{
-        if(guessFrac==null) return;
-        revealed = true;
-        render();
-      });
-
-      function easeInOut(t){ return t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
-      function zoomTo(targetLevel, markerMode, cb){
-        const from = levels[level];
-        const to = levels[targetLevel];
-        const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-        if(reduce){ cb(); return; }
-        animating = true;
-        feedback.classList.remove("show");
-        digit.classList.remove("show");
-        renderControls();
-        syncViewBox();                 // freeze geometry for the whole flight
-        const z = buildZoomDOM(from, to, markerMode);
-        const dur = 2000;
-        const t0 = performance.now();
-        function frame(now){
-          const t = Math.min(1,(now-t0)/dur);
-          updateZoomDOM(z, easeInOut(t));
-          if(t<1) requestAnimationFrame(frame);
-          else { animating=false; cb(); }
-        }
-        requestAnimationFrame(frame);
-      }
-
-      function goToLevel(target, animate){
-        if(animating) return;
-        target = clamp(target,0,levels.length-1);
-        const dir = target - level;
-        if(animate && (dir===1 || dir===-1)){
-          const markerMode = !estimateMode ? "track"
-                           : (dir===1 && revealed) ? "dissolve"
-                           : "hidden";
-          zoomTo(target, markerMode, ()=>{
-            level=target;
-            guessFrac=null;
-            revealed=false;
-            render();
-          });
-        } else {
-          level=target;
-          guessFrac=null;
-          revealed=false;
-          render();
-        }
-      }
-
-      nextBtn.addEventListener("click", ()=>goToLevel(level+1,true));
-      $("fwdBtn").addEventListener("click", ()=>goToLevel(level+1,true));
-      $("backBtn").addEventListener("click", ()=>{
-        if(animating) return;
-        if(estimateMode && revealed){ revealed=false; guessFrac=null; render(); }
-        else goToLevel(level-1, true);
-      });
-      // Magnifiers: zoom in = finer interval, zoom out = coarser interval (real
-      // number-line direction), independent of the guided play direction.
-      $("zoomInBtn").addEventListener("click", ()=>goToLevel(level + finerDelta(), true));
-      $("zoomOutBtn").addEventListener("click", ()=>goToLevel(level - finerDelta(), true));
-      // Stage-level zoom nav (under Submit) — same literal finer/coarser meaning.
-      $("stageZoomInBtn").addEventListener("click", ()=>goToLevel(level + finerDelta(), true));
-      $("stageZoomOutBtn").addEventListener("click", ()=>goToLevel(level - finerDelta(), true));
-      $("estimateToggle").addEventListener("click", ()=>{
-        if(animating) return;
-        estimateMode = !estimateMode;
-        guessFrac = null;
-        revealed = false;
-        summary.classList.remove("show");
-        render();
-      });
-
-      function buildSummary(){
-        summaryNum.textContent = actualText();
-        summaryBody.innerHTML = "";
-        levels.forEach((L,i)=>{
-          const tr = document.createElement("tr");
-          if(i===level) tr.className="hl";
-          tr.innerHTML = `<td>${L.tableName}</td><td class="val">${fmt(L.result,L.dpEnd)}</td>`;
-          summaryBody.appendChild(tr);
-        });
-        summary.classList.add("show");
-      }
-      summaryBtn.addEventListener("click", ()=>{
-        buildSummary();
-        summary.scrollIntoView({behavior:"smooth", block:"nearest"});
-      });
+      svg.addEventListener("touchstart", e => { if(revealed || animating || !estimateMode) return; e.preventDefault(); placeFromEvent(e); }, {passive:false});
 
       function isHalfwayForAnyStep(m){
         return buildLevels(m).some(L => m.N === L.mid);
@@ -1823,27 +1333,6 @@
         return stage === 3 ? randomWholeRaw() : randomDecimalRaw();
       }
 
-      function setModelFromRaw(raw, keepMessage=false){
-        model = parseInput(raw);
-        levels = buildLevels(model);
-        level=0;
-        guessFrac=null;
-        revealed=false;
-        animating=false;
-        summary.classList.remove("show");
-        customInput.value = actualText();
-        renderJumpButtons();
-        if(!keepMessage) setInputMessage(customHintDefault, "");
-        render();
-      }
-      function restartCurrentNumber(){
-        level=0;
-        guessFrac=null;
-        revealed=false;
-        animating=false;
-        summary.classList.remove("show");
-        render();
-      }
 
       function setInputMessage(text, kind){
         inputMsg.textContent = text;
@@ -1851,119 +1340,61 @@
         if(kind) inputMsg.classList.add(kind);
         customInput.classList.toggle("invalid", kind === "error");
       }
+      function setModelFromRaw(raw, keepMessage){
+        model = parseInput(raw);
+        levels = buildLevels(model);
+        level = 0; guessFrac = null; revealed = false; animating = false;
+        customInput.value = actualText();
+        if(!keepMessage) setInputMessage(customHintDefault, "");
+        paint();
+      }
+      function restartCurrentNumber(){ if(animating) return; level = 0; guessFrac = null; revealed = false; paint(); }
       function useCustom(){
         try{
           const parsed = parseInput(customInput.value);
           setModelFromRaw(parsed.originalText, true);
-          setInputMessage(`Using ${parsed.originalText}. ${levels.length} rounding step${levels.length===1?"":"s"} generated.`, "ok");
-        } catch(err){
-          setInputMessage(err.message, "error");
-        }
+          setInputMessage(`Using ${parsed.originalText}: ${levels.length} rounding step${levels.length===1?"":"s"}.`, "ok");
+        }catch(err){ setInputMessage(err.message, "error"); }
       }
+      customInput.addEventListener("change", useCustom);
+      customInput.addEventListener("keydown", e => { if(e.key === "Enter") useCustom(); });
+      $("genBtn").addEventListener("click", () => { if(!animating) setModelFromRaw(randomRaw()); });
 
-      $("newBtn").addEventListener("click", ()=>setModelFromRaw(randomRaw()));
-      $("topNewBtn").addEventListener("click", ()=>setModelFromRaw(randomRaw()));
-      $("restartBtn").addEventListener("click", restartCurrentNumber);
-      $("topResetBtn").addEventListener("click", restartCurrentNumber);
-      $("useCustomBtn").addEventListener("click", useCustom);
-      customInput.addEventListener("keydown", evt=>{
-        if(evt.key === "Enter") useCustom();
-      });
-      customInput.addEventListener("input", ()=>{
-        customInput.classList.remove("invalid");
-        inputMsg.classList.remove("error","ok");
-        inputMsg.textContent = customHintDefault;
-      });
-
-      $("midToggle").addEventListener("click", ()=>{ showMid=!showMid; render(); });
-      $("digitToggle").addEventListener("click", ()=>{ showDigit=!showDigit; render(); });
-
-      function setPanelCollapsed(collapsed){
-        layoutEl.classList.toggle("panelCollapsed", collapsed);
-        panelToggle.innerHTML = collapsed
-          ? `<span>Teacher controls</span><span class="chev">&#8250;</span>`
-          : `<span class="chev">&#8249;</span><span>Hide panel</span>`;
-        panelToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
-        panelToggle.setAttribute("aria-label", collapsed ? "Show teacher controls" : "Hide teacher controls");
-        // ResizeObserver redraws the line as the grid animates; this is a safety net.
-        window.setTimeout(()=>{ syncViewBox(); renderLine(); }, 280);
-      }
-      panelToggle.addEventListener("click", ()=>{
-        setPanelCollapsed(!layoutEl.classList.contains("panelCollapsed"));
-      });
-
-      // Keep the number line correct whenever its width changes (panel collapse,
-      // window resize, orientation). Skipped mid-zoom so it never fights the animation.
-      let resizeRAF = 0;
-      function handleResize(){
-        if(animating) return;
-        cancelAnimationFrame(resizeRAF);
-        resizeRAF = requestAnimationFrame(()=>{ syncViewBox(); renderLine(); });
-      }
-      if(window.ResizeObserver){
-        new ResizeObserver(handleResize).observe(svg);
-      }
-      window.addEventListener("resize", handleResize);
-
-      function setToolsOpen(open){
-        toolsMenu.classList.toggle("open", open);
-        toolsBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      }
-      toolsBtn.addEventListener("click", evt=>{
-        evt.stopPropagation();
-        setToolsOpen(!toolsMenu.classList.contains("open"));
-      });
-      toolsMenu.addEventListener("click", evt=>{
-        const link = evt.target.closest("a");
-        if(link) setToolsOpen(false);
-      });
-      document.addEventListener("click", evt=>{
-        if(!evt.target.closest(".toolsMenuWrap")) setToolsOpen(false);
-      });
-      document.addEventListener("keydown", evt=>{
-        if(evt.key === "Escape") setToolsOpen(false);
-      });
-
-      /* Stage (3 / 4) and Direction (zoom in / out) controls */
       function updateStageUI(){
-        stage3Btn.setAttribute("aria-pressed", stage===3 ? "true" : "false");
-        stage4Btn.setAttribute("aria-pressed", stage===4 ? "true" : "false");
-        dirInBtn.setAttribute("aria-pressed", zoomDir==="in" ? "true" : "false");
-        dirOutBtn.setAttribute("aria-pressed", zoomDir==="out" ? "true" : "false");
-        topTitle.textContent = stage===3 ? "Whole Number Zoom Rounding" : "Decimal Zoom Rounding";
-        if(stage === 3){
-          customInput.setAttribute("inputmode", "numeric");
-          customInput.setAttribute("aria-label", "Custom positive whole number");
-          customLabel.textContent = "Enter a whole number. The tool builds the rounding steps automatically.";
-          customHintDefault = "Examples: 4800 or 483271";
-        } else {
-          customInput.setAttribute("inputmode", "decimal");
-          customInput.setAttribute("aria-label", "Custom positive decimal number");
-          customLabel.textContent = "Enter a custom decimal. The tool builds the rounding steps automatically.";
-          customHintDefault = "Examples: 321.69 or 0.284618";
-        }
+        $("modeS4").setAttribute("aria-selected", String(stage===4));
+        $("modeS3").setAttribute("aria-selected", String(stage===3));
+        $("topTitle").textContent = stage===3 ? "Whole Number Zoom Rounding" : "Decimal Zoom Rounding";
+        $("outTag").textContent = stage===3 ? "MA3-RN-01" : "MA4-FRC-C-01";
+        $("numLabel").textContent = stage===3 ? "The whole number" : "The decimal";
+        customInput.setAttribute("inputmode", stage===3 ? "numeric" : "decimal");
+        customHintDefault = stage===3 ? "Examples: 4800 or 483271" : "Examples: 321.69 or 0.284618";
+        $("dirSel").value = zoomDir;
+        $("estToggle").checked = estimateMode; $("midToggle").checked = showMid; $("digitToggle").checked = showDigit;
       }
       function setStage(s){
-        if(animating || stage===s) return;
-        stage = s;
-        updateStageUI();
-        setModelFromRaw(DEFAULTS[stage]);
+        if(animating || stage === s) return;
+        stage = s; P.stage = s; savePrefs(); updateStageUI(); setModelFromRaw(DEFAULTS[stage]);
       }
-      function setDir(d){
-        if(animating || zoomDir===d) return;
-        zoomDir = d;
-        updateStageUI();
-        levels = buildLevels(model);   // rebuild in the new play order
-        restartCurrentNumber();
-      }
-      stage3Btn.addEventListener("click", ()=>setStage(3));
-      stage4Btn.addEventListener("click", ()=>setStage(4));
-      dirInBtn.addEventListener("click", ()=>setDir("in"));
-      dirOutBtn.addEventListener("click", ()=>setDir("out"));
+      $("modeS4").addEventListener("click", () => setStage(4));
+      $("modeS3").addEventListener("click", () => setStage(3));
+      $("dirSel").addEventListener("change", e => { if(animating) return; zoomDir = e.target.value; P.dir = zoomDir; savePrefs(); levels = buildLevels(model); restartCurrentNumber(); });
+      $("estToggle").addEventListener("change", e => { if(animating) return; estimateMode = e.target.checked; P.est = estimateMode; savePrefs(); guessFrac = null; revealed = false; paint(); });
+      $("midToggle").addEventListener("change", e => { showMid = e.target.checked; P.mid = showMid; savePrefs(); paint(); });
+      $("digitToggle").addEventListener("change", e => { showDigit = e.target.checked; P.digit = showDigit; savePrefs(); paint(); });
+
+      shell = MMTShell({
+        store:"mmt.zoomRound.v2", layout:() => {}, render:() => { if(!animating) paint(); }, busyResize:() => animating,
+        next:() => go(stepIndex() + 1), back:() => go(stepIndex() - 1), again:restartCurrentNumber,
+        all:() => { if(animating) return; level = levels.length - 1; revealed = true; guessFrac = null; paint(); },
+        newQ:() => { if(!animating) setModelFromRaw(randomRaw()); },
+        modes:{ "1":() => setStage(4), "2":() => setStage(3) }
+      });
 
       updateStageUI();
       setModelFromRaw(DEFAULTS[stage]);
+      window.__ZR__ = { next:() => go(stepIndex()+1), back:() => go(stepIndex()-1), go, ST:{ get length(){ return levels.length*2; } },
+        state:() => ({ level, revealed, guessFrac, animating, levels }), guess:f => { guessFrac = f; renderLine(); narrate(); }, setStage };
     })();
-  </script>
+</script>
 </body>
 </html>

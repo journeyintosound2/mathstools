@@ -1,408 +1,354 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Substitution in Algebra</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Substitution in Algebra | Mills Maths Tools</title>
+  <meta name="description" content="Substitution as a function machine: read the rule as a machine, put the number in for every letter, and watch each operation happen in the machine and in the written working at the same time." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-<style>
-:root {
-  --blue:#2563eb;
-  --blue-dark:#1d4ed8;
-  --navy:#0f172a;
-  --purple:#7c3aed;
-  --green:#16a34a;
-  --orange:#f97316;
-  --text:#0f172a;
-  --muted:#64748b;
-  --border:#e2e8f0;
-  --bg:#f8fafc;
-  --card:#ffffff;
-  --shadow:0 18px 45px rgba(15,23,42,0.13);
-  --mathFont:"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif;
-}
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-*{box-sizing:border-box}
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-body{
-  margin:0;
-  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  color:var(--text);
-  background:
-    radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
-    radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
-    var(--bg);
-}
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-a{color:inherit}
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-.topbar{
-  position:sticky;
-  top:0;
-  z-index:20;
-  background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
-  color:white;
-  padding:14px 24px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:18px;
-  box-shadow:0 10px 28px rgba(15,23,42,.22);
-}
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  text-decoration:none;
-  color:white;
-  min-width:220px;
-  border-radius:14px;
-  padding:6px 9px;
-  margin-left:-9px;
-  transition:background .18s ease,transform .18s ease;
-}
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-.brand:hover{
-  background:rgba(255,255,255,.12);
-  transform:translateY(-1px);
-}
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-.brand-logo{
-  width:44px;
-  height:44px;
-  object-fit:contain;
-}
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-.brand-text strong{
-  display:block;
-  font-size:1.18rem;
-  line-height:1;
-  letter-spacing:-.03em;
-}
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-.brand-text span{
-  display:block;
-  font-size:.78rem;
-  opacity:.82;
-  font-weight:650;
-}
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-.top-title{
-  flex:1;
-  text-align:center;
-  font-weight:850;
-  font-size:clamp(1.25rem,2vw,1.7rem);
-  letter-spacing:-.04em;
-}
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-.tools{position:relative}
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-.tools-btn{
-  border:1px solid rgba(255,255,255,.45);
-  background:rgba(255,255,255,.96);
-  color:var(--navy);
-  border-radius:13px;
-  padding:11px 15px;
-  font-weight:800;
-  cursor:pointer;
-  box-shadow:0 8px 18px rgba(0,0,0,.16);
-}
-
-.tools-menu{
-  display:none;
-  position:absolute;
-  right:0;
-  top:calc(100% + 10px);
-  width:265px;
-  background:white;
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:17px;
-  overflow:hidden;
-  box-shadow:var(--shadow);
-}
-
-.tools:hover .tools-menu,
-.tools:focus-within .tools-menu{display:block}
-
-.tool-link{
-  display:flex;
-  gap:12px;
-  padding:15px 16px;
-  text-decoration:none;
-  border-bottom:1px solid var(--border);
-}
-
-.tool-link:last-child{border-bottom:0}
-
-.tool-link:hover{background:#f8fafc}
-
-.tool-icon{
-  width:38px;
-  height:38px;
-  border-radius:11px;
-  display:grid;
-  place-items:center;
-  font-size:1.2rem;
-  flex:0 0 auto;
-}
-
-.quiz{background:rgba(124,58,237,.12);color:var(--purple)}
-.sheet{background:rgba(22,163,74,.12);color:var(--green)}
-.plan{background:rgba(37,99,235,.12);color:var(--blue)}
-
-.tool-link strong{display:block;font-size:.98rem}
-.tool-link span{display:block;margin-top:3px;color:var(--muted);font-size:.82rem}
-
-main{
-  max-width:1180px;
-  margin:0 auto;
-  padding:52px 24px 32px;
-}
-
-.hero{
-  display:grid;
-  grid-template-columns:.92fr 1.08fr;
-  gap:36px;
-  align-items:center;
-}
-
-.eyebrow{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  background:rgba(37,99,235,.1);
-  color:var(--blue-dark);
-  border:1px solid rgba(37,99,235,.18);
-  border-radius:999px;
-  padding:8px 12px;
-  font-weight:850;
-  font-size:.86rem;
-}
-
-h1{
-  font-size:clamp(2.7rem,6vw,5rem);
-  line-height:.96;
-  letter-spacing:-.07em;
-  margin:22px 0 16px;
-}
-
-.accent-line{
-  width:78px;
-  height:5px;
-  border-radius:999px;
-  background:linear-gradient(90deg,var(--purple),var(--blue));
-  margin:0 0 27px;
-}
-
-.hero p{
-  margin:0 0 18px;
-  font-size:clamp(1.05rem,1.7vw,1.22rem);
-  line-height:1.68;
-  color:#1e293b;
-}
-
-.hero strong{color:var(--purple)}
-
-.cta-row{
-  display:flex;
-  flex-wrap:wrap;
-  gap:14px;
-  margin-top:30px;
-  align-items:center;
-}
-
-.primary-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  text-decoration:none;
-  background:linear-gradient(135deg,var(--purple),var(--blue));
-  color:white;
-  border-radius:15px;
-  padding:16px 22px;
-  font-weight:900;
-  box-shadow:0 14px 32px rgba(37,99,235,.24);
-  transition:transform .18s ease,box-shadow .18s ease;
-}
-
-.primary-btn:hover{
-  transform:translateY(-2px);
-  box-shadow:0 18px 38px rgba(37,99,235,.33);
-}
-
-.plain-link{
-  color:var(--blue-dark);
-  font-weight:750;
-  text-decoration:none;
-}
-
-.image-card{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:22px;
-  padding:12px;
-  box-shadow:var(--shadow);
-}
-
-.image-card img{
-  display:block;
-  width:100%;
-  border-radius:15px;
-  border:1px solid var(--border);
-}
-
-.caption{
-  margin:13px 6px 4px;
-  color:#475569;
-  font-size:.91rem;
-  line-height:1.48;
-  font-style:italic;
-}
-
-.caption a{
-  display:inline-block;
-  margin-top:5px;
-  color:var(--blue-dark);
-  font-style:normal;
-  font-weight:800;
-  text-decoration:none;
-}
-
-.section{
-  margin-top:56px;
-  background:rgba(255,255,255,.78);
-  border:1px solid var(--border);
-  border-radius:25px;
-  padding:34px;
-  box-shadow:0 10px 28px rgba(15,23,42,.06);
-}
-
-.section h2{
-  margin:0;
-  text-align:center;
-  font-size:clamp(1.9rem,3vw,2.65rem);
-  letter-spacing:-.05em;
-}
-
-.section .accent-line{
-  margin:15px auto 34px;
-  height:4px;
-  width:72px;
-}
-
-.steps{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:18px;
-}
-
-.step{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:22px;
-  box-shadow:0 8px 22px rgba(15,23,42,.045);
-}
-
-.step-icon{
-  width:56px;
-  height:56px;
-  border-radius:17px;
-  display:grid;
-  place-items:center;
-  font-size:1.45rem;
-  font-weight:900;
-  margin-bottom:15px;
-}
-
-.step h3{
-  margin:0 0 8px;
-  font-size:1.1rem;
-  letter-spacing:-.02em;
-}
-
-.step p{
-  margin:0;
-  color:#334155;
-  line-height:1.55;
-  font-size:.96rem;
-}
-
-.note{
-  margin-top:28px;
-  display:grid;
-  grid-template-columns:auto 1fr auto;
-  align-items:center;
-  gap:20px;
-  background:white;
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:22px;
-}
-
-.note-badge{
-  width:58px;
-  height:58px;
-  border-radius:18px;
-  display:grid;
-  place-items:center;
-  background:rgba(124,58,237,.12);
-  color:var(--purple);
-  font-size:1.7rem;
-}
-
-.note h3{margin:0 0 5px;font-size:1.18rem}
-.note p{margin:0;color:#334155;line-height:1.55}
-
-.secondary-btn{
-  color:var(--purple);
-  border:1px solid rgba(124,58,237,.45);
-  border-radius:13px;
-  padding:12px 16px;
-  text-decoration:none;
-  font-weight:850;
-  white-space:nowrap;
-}
-
-footer{
-  margin-top:52px;
-  background:var(--navy);
-  color:white;
-  padding:25px 28px;
-}
-
-.footer-inner{
-  max-width:1180px;
-  margin:0 auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:18px;
-  color:rgba(255,255,255,.86);
-  font-size:.95rem;
-}
-
-@media(max-width:920px){
-  .topbar{flex-wrap:wrap}
-  .brand{min-width:auto}
-  .top-title{order:3;flex-basis:100%}
-  .hero{grid-template-columns:1fr}
-  .steps{grid-template-columns:repeat(2,1fr)}
-  .note{grid-template-columns:1fr}
-}
-
-@media(max-width:560px){
-  main{padding:34px 16px 24px}
-  .topbar{padding:13px 16px}
-  .brand-text span{display:none}
-  .tools-menu{right:-4px;width:240px}
-  .steps{grid-template-columns:1fr}
-  .section{padding:22px}
-  .footer-inner{flex-direction:column;align-items:flex-start}
-}
-</style>
+    /* ---------- Substitution ---------- */
+    .boardInner{ position:absolute; inset:0; display:flex; flex-direction:column; }
+    #machine{ flex:1 1 auto; min-height:0; width:100%; display:block; user-select:none; -webkit-user-select:none; }
+    .wire{ fill:none; stroke:#94a3b8; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+    .wire.done{ stroke:#60a5fa; }
+    .arrowHead{ fill:#94a3b8; } .arrowHead.done{ fill:#60a5fa; }
+    .box rect{ fill:#fff; stroke:#475569; stroke-width:2.6; }
+    .box.merge rect{ fill:#f8fafc; }
+    .box.live rect{ fill:#fff7ed; stroke:var(--orange); stroke-width:4.5; }
+    .box.used rect{ stroke:#93c5fd; }
+    .box text{ font-family:var(--mathFont); font-weight:700; fill:#0f172a; text-anchor:middle; dominant-baseline:central; }
+    .box.live text{ fill:var(--orange-dark); }
+    .hop rect{ fill:#eff6ff; stroke:#3b82f6; stroke-width:2.4; stroke-dasharray:6 5; }
+    .hop text.letter{ font-family:var(--mathFont); font-style:italic; font-weight:600; fill:var(--blue-dark); text-anchor:middle; dominant-baseline:central; }
+    .tray rect{ fill:#f0fdf4; stroke:#22c55e; stroke-width:2.4; stroke-dasharray:6 5; }
+    .tray.full rect{ stroke-dasharray:none; stroke-width:3.4; }
+    .capt{ font-family:var(--uiFont); font-weight:850; fill:#94a3b8; text-anchor:middle; letter-spacing:.04em; }
+    .exprLab{ font-family:var(--mathFont); fill:#475569; text-anchor:middle; dominant-baseline:hanging; }
+    .exprLab tspan.v{ font-style:italic; }
+    .trail{ font-family:var(--mathFont); font-weight:700; fill:#64748b; text-anchor:middle; }
+    .ball circle{ fill:url(#ballGrad); stroke:#fff; stroke-width:3; }
+    .ball.out circle{ fill:url(#ballGradG); }
+    .ball text{ font-family:var(--uiFont); font-weight:900; fill:#fff; text-anchor:middle; dominant-baseline:central; }
+    .working{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow:hidden; padding:2px 8px 4px; }
+    .working .wGrid{ line-height:1.22; display:grid; grid-template-columns:auto auto; column-gap:.4em; row-gap:.06em; align-items:baseline; font-family:var(--mathFont); color:var(--ink); }
+    .working .wGrid > span{ transition:opacity .35s ease; white-space:nowrap; }
+    .working .eq{ text-align:right; color:#64748b; }
+    .working .ex.cur{ color:var(--ink); }
+    .working .ex.old{ color:#64748b; }
+    .working .ghostLine{ opacity:0; }
+    .working.off{ display:none; }
+    .machineOff #machine{ display:none; } .machineOff .working{ flex:1 1 auto; justify-content:center; }
+    .mv{ font-style:italic; font-family:var(--mathFont); }
+    .val{ color:var(--blue-dark); font-weight:700; transition:opacity .3s; }
+    .val.pending{ opacity:0; }
+    .hid{ color:#7c3aed; font-weight:800; }
+    .nx{ background:rgba(249,115,22,.16); box-shadow:inset 0 -.12em 0 var(--orange); border-radius:.18em; padding:0 .06em; }
+    .res{ color:var(--green-dark); font-weight:700; }
+    sup{ font-size:.62em; line-height:0; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .when{ font-family:var(--uiFont); font-weight:800; font-size:.5em; color:#64748b; margin:0 .2em 0 .5em; }
+    .valChip{ display:inline-flex; align-items:baseline; gap:.18em; background:#eff6ff; border:2px solid #93c5fd; border-radius:.5em; padding:0 .32em; font-size:.82em; color:var(--blue-dark); }
+    .valChip + .valChip{ margin-left:.25em; }
+    .flyV{ position:fixed; z-index:60; pointer-events:none; font-family:var(--mathFont); font-weight:700; color:var(--blue-dark); white-space:nowrap; }
+    .ownRow{ display:flex; gap:8px; align-items:center; }
+    .ownRow .numIn{ flex:1; min-width:0; width:100%; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.25rem; height:42px; }
+    .ownRow .numIn.vals{ font-size:1.1rem; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .ownLab{ font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--line-soft); margin:8px 0 3px; }
+    .ioTable{ width:100%; border-collapse:separate; border-spacing:0; font-family:var(--mathFont); font-size:1.15rem; margin-top:2px; }
+    .ioTable th{ font-weight:700; color:#475569; background:#f1f5f9; padding:5px 8px; text-align:center; border-bottom:2px solid var(--border); }
+    .ioTable th:first-child{ border-top-left-radius:10px; } .ioTable th:last-child{ border-top-right-radius:10px; }
+    .ioTable td{ padding:4px 8px; text-align:center; border-bottom:1px solid var(--border); }
+    .ioTable td.in{ color:var(--blue-dark); font-weight:700; } .ioTable td.out{ color:var(--green-dark); font-weight:700; }
+    .ioTable tr.now td{ background:#fffbeb; } .ioTable td.q{ color:var(--line-soft); }
+    .ioWrap{ max-height:220px; overflow:auto; }
+    @media (max-width:980px){ .app:not(.fs) .boardWrap{ height:clamp(440px,74vh,660px); } }
+  </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
@@ -414,161 +360,849 @@ footer{
 <script src="../../../../pwa.js" defer></script>
 <!-- /mmt-pwa -->
 </head>
-
 <body>
-
-<header class="topbar">
-  <a class="brand" href="https://www.millsmathstools.au" aria-label="Back to Mills Maths Tools">
-    <img src="../../../../assets/mmt.png" alt="Mills Maths Tools logo" class="brand-logo">
-    <div class="brand-text">
-      <strong>MMT</strong>
-      <span>Mills Maths Tools</span>
-    </div>
-  </a>
-
-  <div class="top-title">Substitution in Algebra</div>
-
-  <nav class="tools" aria-label="Tools menu">
-    <button class="tools-btn" type="button">Tools ⌄</button>
-
-    <div class="tools-menu">
-      <a class="tool-link" href="../../../../online-quizzes/stage-4/algebra/substitution.html">
-        <div class="tool-icon quiz">✓</div>
-        <div>
-          <strong>Student Quiz</strong>
-          <span>Practise substitution questions</span>
-        </div>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
       </a>
-
-      <a class="tool-link" href="../../../../worksheet-creators/stage-4/algebra/substitution.html">
-        <div class="tool-icon sheet">▦</div>
-        <div>
-          <strong>Worksheet Creator</strong>
-          <span>Generate printable practice</span>
+      <div class="mmtTopTitle">Substitution in Algebra</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="machineToggle" checked><span class="track"></span><span>Show the function machine</span></label>
+            <label class="sw"><input type="checkbox" id="workToggle" checked><span class="track"></span><span>Show the written working</span></label>
+            <label class="sw"><input type="checkbox" id="trailToggle" checked><span class="track"></span><span>Leave each value on its wire</span></label>
+            <label class="sw"><input type="checkbox" id="brackToggle"><span class="track"></span><span>Brackets around every substituted value</span></label>
+            <p class="settingsNote">Brackets always go around a negative value, so its sign stays with it.</p>
+          </nav>
         </div>
-      </a>
-
-      <a class="tool-link" href="lesson-plan.html">
-        <div class="tool-icon plan">📘</div>
-        <div>
-          <strong>Lesson Plan</strong>
-          <span>Teacher sequence and prompts</span>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>Function machines to substitution</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/algebra/substitution.html">Worksheet Creator<small>Printable substitution practice</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/algebra/substitution.html">Student Quiz<small>Practise substitution</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">Polypad Function Machines &#8599;<small>By Amplify (opens a new tab)</small></a>
+          </nav>
         </div>
-      </a>
-    </div>
-  </nav>
-</header>
-
-<main>
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Function machines · Substitution · Algebra</div>
-
-      <h1>Substitution in Algebra</h1>
-      <div class="accent-line"></div>
-
-      <p>
-        This activity uses <strong>Polypad by Amplify</strong> to explore substitution
-        through visual function machines.
-      </p>
-
-      <p>
-        Rather than recreating this powerful tool, students are directed to the original
-        platform and then supported with structured practice and teacher resources.
-      </p>
-
-      <div class="cta-row">
-        <a class="primary-btn" href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">
-          ↗ Open Polypad Function Machines
-        </a>
-
-        <a class="plain-link" href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">
-          polypad.amplify.com/p#functions
-        </a>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New rule (Enter)">New rule</button>
       </div>
-    </div>
+    </header>
 
-    <figure class="image-card">
-      <img src="image.png" alt="Screenshot of Polypad function machines being used for substitution in algebra.">
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of rule">
+            <button class="modeBtn" id="mode_one" role="tab" type="button" title="One step (1)"><span class="sym" aria-hidden="true">x+3</span><span class="txt">One step<small>one operation</small></span></button>
+            <button class="modeBtn" id="mode_two" role="tab" type="button" title="Two steps (2)"><span class="sym" aria-hidden="true">&times;+</span><span class="txt">Two steps<small>order matters</small></span></button>
+            <button class="modeBtn" id="mode_inputs" role="tab" type="button" title="Two inputs (3)"><span class="sym" aria-hidden="true">a+b</span><span class="txt">Two inputs<small>two letters, x twice</small></span></button>
+            <button class="modeBtn" id="mode_neg" role="tab" type="button" title="Negatives (4)"><span class="sym" aria-hidden="true">&minus;3</span><span class="txt">Negatives<small>negative inputs</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-ALG-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="boardInner" id="boardInner">
+            <svg id="machine" role="img" aria-label="A function machine"></svg>
+            <div class="working" id="working" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
 
-      <figcaption class="caption">
-        Example of function machines in use — Screenshot from Polypad by Amplify.
-        <br>
-        <a href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">
-          Open Polypad by Amplify ↗
-        </a>
-      </figcaption>
-    </figure>
-  </section>
+      <aside class="side">
+        <section class="card panel" aria-label="The rule">
+          <div class="pHead"><span class="pTitle">The rule</span></div>
+          <div class="pRow">
+            <button class="chipBtn" id="againInBtn" type="button" title="Same rule, new input (I)">&#8635; Same rule, new input</button>
+            <button class="chipBtn" id="genBtn" type="button" title="New rule (Enter)">&#9860; New rule</button>
+          </div>
+          <div class="ownLab">Type your own</div>
+          <div class="ownRow"><input class="numIn" id="ownExpr" autocomplete="off" spellcheck="false" aria-label="Your own expression, for example 3x + 5" placeholder="3x + 5"></div>
+          <div class="ownRow" style="margin-top:6px"><input class="numIn vals" id="ownVals" autocomplete="off" spellcheck="false" aria-label="The values, for example x = 4" placeholder="x = 4"><button class="chipBtn" id="ownGo" type="button">Go</button></div>
+          <p class="pNote" id="ownNote">Use &times; or *, &divide; or /, and ^ or &sup2; for powers. Press Enter to run it.</p>
+        </section>
 
-  <section class="section">
-    <h2>How to use this activity</h2>
-    <div class="accent-line"></div>
+        <section class="card panel" aria-label="Inputs and outputs">
+          <div class="pHead"><span class="pTitle">Inputs and outputs</span></div>
+          <div class="ioWrap" id="ioWrap"></div>
+          <p class="pNote" id="ioNote">Put a few inputs through the same rule, then ask what the machine does to every input.</p>
+        </section>
 
-    <div class="steps">
-      <article class="step">
-        <div class="step-icon quiz">1</div>
-        <h3>Explore in Polypad</h3>
-        <p>
-          Use function machines to test inputs and see how values change as they pass through a rule.
-        </p>
-      </article>
-
-      <article class="step">
-        <div class="step-icon sheet">2</div>
-        <h3>Discuss the rule</h3>
-        <p>
-          Connect the visual machine to algebraic language such as input, output, variable and expression.
-        </p>
-      </article>
-
-      <article class="step">
-        <div class="step-icon plan">3</div>
-        <h3>Practise substitution</h3>
-        <p>
-          Complete the student quiz or generate a worksheet to practise substituting values into expressions.
-        </p>
-      </article>
-
-      <article class="step">
-        <div class="step-icon quiz">4</div>
-        <h3>Explain thinking</h3>
-        <p>
-          Students should describe what the expression does, not just calculate the final answer.
-        </p>
-      </article>
-    </div>
-
-    <div class="note">
-      <div class="note-badge">💡</div>
-
-      <div>
-        <h3>Why use Polypad?</h3>
-        <p>
-          Polypad by Amplify provides a flexible visual workspace for exploring function machines.
-          This page acts as a structured launch point for the activity and the related teacher resources.
-        </p>
-      </div>
-
-      <a class="secondary-btn" href="https://polypad.amplify.com/p#functions" target="_blank" rel="noopener">
-        Learn more ↗
-      </a>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="footer-inner">
-    <div>
-      © 2026 Mills Maths Tools<br>
-      This tool and more can be found at www.millsmathstools.au.
-    </div>
-
-    <div>
-      Built for teachers. Designed for students.
-    </div>
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Substitute and evaluate</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new rule &middot; <kbd>I</kbd> new input &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
-</footer>
 
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const MINUS = "−";
+  const fmt = v => { const r = Math.round(v * 10000) / 10000; return (r < 0 ? MINUS : "") + String(Math.abs(r)); };
+
+  /* ============================================================ parser
+     A rule is a tree. Each operation is one node; the machine has a box for every node that touches a letter,
+     and the written working reduces the same nodes in the same order. So the two can never disagree. */
+  function tokenize(s){
+    s = s.replace(/−|–/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").replace(/\s+/g, "");
+    const out = []; let i = 0;
+    while(i < s.length){
+      const c = s[i];
+      if(/[0-9.]/.test(c)){ let j = i; while(j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if(!/^\d*\.?\d+$|^\d+\.$/.test(t)) throw "That number doesn't read right: " + t; out.push({ k:"n", v:parseFloat(t) }); i = j; continue; }
+      if(/[a-zA-Z]/.test(c)){ out.push({ k:"v", v:c }); i++; continue; }
+      if("+-*/^()".includes(c)){ out.push({ k:c }); i++; continue; }
+      throw "I can't read “" + c + "”. Use letters, numbers, + − × ÷, ^ and brackets.";
+    }
+    // implicit multiplication: 3x, 3(…), x(…), )(…), )x, xy
+    const t2 = [];
+    out.forEach((t, j) => {
+      const p = t2[t2.length - 1];
+      if(p && (p.k === "n" || p.k === "v" || p.k === ")") && (t.k === "v" || t.k === "(" || (t.k === "n" && p.k !== "n"))) t2.push({ k:"*", imp:true });
+      t2.push(t);
+    });
+    return t2;
+  }
+  let ID = 0;
+  function parse(s){
+    const T = tokenize(s); let i = 0;
+    const peek = () => T[i], eat = k => { if(!T[i] || T[i].k !== k) throw "Check the brackets and signs."; return T[i++]; };
+    function expr(){ let a = term(); while(peek() && (peek().k === "+" || peek().k === "-")){ const op = T[i++].k; a = { t:"bin", op, a, b:term() }; } return a; }
+    function term(){ let a = unary(); while(peek() && (peek().k === "*" || peek().k === "/")){ const tk = T[i++]; a = { t:"bin", op:tk.k, a, b:unary(), imp:!!tk.imp }; } return a; }
+    function unary(){ if(peek() && peek().k === "-"){ i++; const a = unary(); return a.t === "num" ? { t:"num", v:-a.v } : { t:"neg", a }; } if(peek() && peek().k === "+"){ i++; return unary(); } return power(); }
+    function power(){ const b = atom(); if(peek() && peek().k === "^"){ i++; const e = unary(); return { t:"bin", op:"^", a:b, b:e }; } return b; }
+    function atom(){
+      const t = peek(); if(!t) throw "The rule stops too early.";
+      if(t.k === "n"){ i++; return { t:"num", v:t.v }; }
+      if(t.k === "v"){ i++; return { t:"var", n:t.v }; }
+      if(t.k === "("){ i++; const e = expr(); eat(")"); return e; }
+      throw "Check the signs: something is missing a number or letter.";
+    }
+    const r = expr(); if(i < T.length) throw "Check the brackets and signs.";
+    return r;
+  }
+  function prep(root){
+    const all = [];
+    (function walk(n, par){ n.par = par; if(n.a) walk(n.a, n); if(n.b) walk(n.b, n); n.id = all.length; n.k = (n.a ? 1 : 0) + (n.b ? 1 : 0); all.push(n); n.cst = n.t === "num" || (n.t !== "var" && (!n.a || n.a.cst) && (!n.b || n.b.cst)); })(root, null);
+    return all;
+  }
+  const letters = root => { const s = []; (function w(n){ if(n.t === "var" && !s.includes(n.n)) s.push(n.n); if(n.a) w(n.a); if(n.b) w(n.b); })(root); return s; };
+  function evalN(n, env){
+    switch(n.t){
+      case "num": return n.v;
+      case "var": return env[n.n];
+      case "neg": return -evalN(n.a, env);
+      default: { const a = evalN(n.a, env), b = evalN(n.b, env);
+        return n.op === "+" ? a + b : n.op === "-" ? a - b : n.op === "*" ? a * b : n.op === "/" ? a / b : Math.pow(a, b); }
+    }
+  }
+
+  /* ============================================================ rules */
+  const KINDS = ["one", "two", "inputs", "neg"];
+  const T1 = ["x + B", "x - B", "Ax", "x / A", "B + x", "C - x"];
+  const T2 = ["Ax + B", "Ax - B", "A(x + B)", "(x + B) / A", "x / A + B", "C - Ax", "A(x - B)", "x^2", "Ax + Bx"];
+  const T3 = ["Aa + Bb", "ab", "Aa - b", "a(b + B)", "(a + b) / A", "a^2 + b", "x^2 + Ax", "Ax^2", "(Ax)^2", "x(x + B)", "ab + B", "Ax + x"];
+  const T4 = ["Ax + B", "x^2", "x^2 + B", "Ax^2", "B - x", "Ax - B", "x^2 - Ax", "A(x - B)", "ab", "Aa + b", "-x"];
+  const PAIRS = [["a", "b"], ["m", "n"], ["p", "q"], ["x", "y"]];
+  function fill(tpl, kind){
+    const L = kind === "one" || kind === "two" ? (Math.random() < .7 ? "x" : pick(["n", "m", "k", "p"])) : "x";
+    const P = pick(PAIRS);
+    return [...tpl].map(c => c === "A" ? rnd(2, 9) : c === "B" ? rnd(1, 12) : c === "C" ? rnd(20, 40) : c === "a" ? P[0] : c === "b" ? P[1] : c === "x" ? L : c).join("");
+  }
+  /* every node must give a whole number (no fractions mid-way), no node is negative unless negatives are on,
+     and nothing grows silly. Testing the whole tree is what makes "(x + 5) ÷ 3" always divide exactly. */
+  function okEnv(all, env, neg){
+    for(const n of all){ const v = evalN(n, env); if(!isFinite(v) || Math.abs(v - Math.round(v)) > 1e-9 || Math.abs(v) > 200) return false; if(!neg && v < 0) return false; }
+    return true;
+  }
+  function sampleEnv(root, all, kind, avoid){
+    const L = letters(root), neg = kind === "neg";
+    for(let tries = 0; tries < 400; tries++){
+      const env = {};
+      L.forEach(l => { env[l] = neg ? (Math.random() < .65 ? -rnd(1, 9) : rnd(1, 9)) : (kind === "one" ? rnd(1, 12) : rnd(1, 10)); });
+      if(neg && !L.some(l => env[l] < 0)) continue;
+      const key = L.map(l => env[l]).join(",");
+      if(avoid && avoid.includes(key)) continue;
+      if(okEnv(all, env, neg)) return env;
+    }
+    return null;
+  }
+  function makeRule(kind){
+    const pool = { one:T1, two:T2, inputs:T3, neg:T4 }[kind];
+    for(let tries = 0; tries < 200; tries++){
+      const src = fill(pick(pool), kind);
+      if(S.rule && src === S.rule.src) continue;
+      let root; try { root = parse(src); } catch(e){ continue; }
+      const all = prep(root), env = sampleEnv(root, all, kind);
+      if(env) return { src, root, all, kind, env, typed:false };
+    }
+    return makeRule("two");
+  }
+
+  /* ============================================================ the machine, worked out from the tree */
+  function machine(R){
+    const nodes = [], leaves = [];
+    (function w(n){ if(n.cst) return; if(n.t === "var"){ n.row = leaves.length; leaves.push(n); n.col = 0; n.kids = []; nodes.push(n); return; }
+      [n.a, n.b].forEach(c => c && w(c));
+      n.kids = [n.a, n.b].filter(c => c && !c.cst);
+      n.col = Math.max(...n.kids.map(c => c.col)) + 1;
+      n.row = n.kids.reduce((s, c) => s + c.row, 0) / n.kids.length;
+      nodes.push(n);
+    })(R.root);
+    R.nodes = nodes; R.leaves = leaves; R.maxCol = R.root.col;
+    // rounds: everything whose inputs are ready happens together (the two lanes of a machine run at the same time)
+    const done = new Set(); R.rounds = [];
+    const ops = R.all.filter(n => n.t !== "var" && n.t !== "num");
+    let guard = 0;
+    while(done.size < ops.length && guard++ < 40){
+      const ready = ops.filter(n => !done.has(n.id) && [n.a, n.b].every(c => !c || c.t === "var" || c.t === "num" || done.has(c.id)));
+      R.rounds.push(ready); ready.forEach(n => done.add(n.id));
+    }
+    R.roundOf = {}; R.rounds.forEach((r, j) => r.forEach(n => { R.roundOf[n.id] = j; }));
+  }
+  function boxLabel(n){
+    if(n.t === "neg") return MINUS + "( )";
+    const c = n.kids.length === 1 ? (n.a.cst ? "a" : "b") : null;
+    const sym = { "+":"+", "-":MINUS, "*":"×", "/":"÷", "^":"^" }[n.op];
+    if(!c) return sym;
+    const k = evalN(c === "a" ? n.a : n.b, {}), ks = k < 0 ? "(" + fmt(k) + ")" : fmt(k);
+    if(n.op === "^"){ if(c === "a") return ks + "^\u25A1"; return k === 2 ? "( )²" : k === 3 ? "( )³" : "( )^" + ks; }
+    if(c === "a" && (n.op === "-" || n.op === "/")) return ks + " " + sym + " □";
+    return sym + " " + ks;
+  }
+
+  /* ============================================================ writing the rule */
+  // Each render returns html plus its precedence, so brackets go only where they are needed.
+  function rnode(n, o, first){
+    const done = o.done && o.done.has(n.id);
+    const wrapHL = h => (o.hl && o.hl.has(n.id)) ? `<span class="nx">${h}</span>` : h;
+    if(done || n.t === "num" || (n.t === "var" && o.sub)){
+      const v = done ? o.vals[n.id] : n.t === "num" ? n.v : o.env[n.n];
+      const isVal = n.t === "var" && !done, isRes = done;
+      let h = fmt(v);
+      const needB = (v < 0 && (!first || isVal)) || (isVal && S.set.brackets);
+      if(needB) h = "(" + h + ")";
+      h = isVal ? `<span class="val">${h}</span>` : isRes ? `<span class="rv">${h}</span>` : h;
+      return { h:wrapHL(h), p:needB ? 5 : v < 0 ? 1.5 : 5, neg:v < 0 && !needB, letter:false };
+    }
+    if(n.t === "var") return { h:`<i class="mv">${n.n}</i>`, p:5, letter:true };
+    if(n.t === "neg"){ const a = rnode(n.a, o, false); const h = MINUS + (a.p < 3 || a.neg ? "(" + a.h + ")" : a.h); return { h:wrapHL(h), p:3 }; }
+    const op = n.op;
+    if(op === "^"){
+      const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+      const base = a.p < 5 || a.neg ? "(" + a.h + ")" : a.h;
+      return { h:wrapHL(base + "<sup>" + b.h.replace(/<\/?span[^>]*>/g, "") + "</sup>"), p:4, letter:a.letter };
+    }
+    const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+    if(op === "+" || op === "-"){
+      const bh = (op === "-" && b.p <= 1) || b.p < 1 ? "(" + b.h + ")" : b.h;
+      return { h:wrapHL(`${a.h} ${op === "+" ? "+" : MINUS} ${bh}`), p:1 };
+    }
+    // × and ÷
+    const ah = a.p < 2 ? "(" + a.h + ")" : a.h;
+    const bNeedsB = b.p < 2 || (op === "/" && b.p <= 2) || b.neg;
+    const bh = bNeedsB ? "(" + b.h + ")" : b.h;
+    if(op === "*"){
+      const startsNum = !bNeedsB && hasSubVal(n.b, o);
+      if(n.imp && (b.letter || bNeedsB) && !startsNum) return { h:wrapHL(ah + bh), p:2, letter:a.letter };
+      return { h:wrapHL(`${ah} <span class="${n.imp ? "hid" : "op"}">×</span> ${bh}`), p:2 };
+    }
+    return { h:wrapHL(`${ah} ÷ ${bh}`), p:2 };
+  }
+  // once a letter has been replaced by a number, a hidden × has to come back: 3x becomes 3 × 4, not 34
+  function hasSubVal(n, o){
+    if(o.done && o.done.has(n.id)) return true;
+    if(n.t === "var") return !!o.sub;
+    if(n.t === "num") return false;
+    if(n.t === "bin" && (n.op === "+" || n.op === "-")) return false;   // a bracket: 3(4 + 2) is still fine
+    if(n.t === "bin" && n.op === "^") return hasSubVal(n.a, o);
+    return !!(n.a && hasSubVal(n.a, o));
+  }
+  const symHTML = (n, o) => rnode(n, Object.assign({ sub:false }, o || {}), true).h;
+  const plainOf = h => h.replace(/<sup>(.*?)<\/sup>/g, (m, e) => ({ "2":"²", "3":"³" }[e] || "^" + e)).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+
+  /* written working: line 0 the rule, line 1 the substitution, then one line per round */
+  function lines(R){
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const out = [symHTML(R.root)];
+    const done = new Set();
+    out.push(rnode(R.root, { sub:true, env:R.env, done, vals }, true).h);
+    R.rounds.forEach(r => { r.forEach(n => done.add(n.id)); out.push(rnode(R.root, { sub:true, env:R.env, done:new Set(done), vals }, true).h); });
+    return out;
+  }
+  function lineWith(R, k, hl){
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const done = new Set(); for(let j = 0; j < k; j++) R.rounds[j].forEach(n => done.add(n.id));
+    return rnode(R.root, { sub:true, env:R.env, done, vals, hl }, true).h;
+  }
+
+  /* ============================================================ state */
+  const STORE = "mmt.substitution.v1";
+  const S = { kind:"two", rule:null, step:0, p:1, anim:0, hist:[], recorded:null,
+    set:{ kind:"two", machine:true, work:true, trail:true, brackets:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  const envKey = R => letters(R.root).map(l => R.env[l]).join(",");
+  const envHTML = R => letters(R.root).map(l => `<span class="valChip" data-l="${l}"><i class="mv">${l}</i> = <b>${fmt(R.env[l])}</b></span>`).join("");
+  const envPlain = R => letters(R.root).map(l => `${l} = ${fmt(R.env[l])}`).join(", ");
+
+  /* ============================================================ steps */
+  let ST = [];
+  const OPWORD = { "+":["Add", "add"], "-":["Subtract", "subtract"], "*":["Multiply", "multiply"], "/":["Divide", "divide"], "^":["Square", "square"] };
+  function roundText(R, j){
+    const r = R.rounds[j], vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const prev = new Set(); for(let i = 0; i < j; i++) R.rounds[i].forEach(n => prev.add(n.id));
+    const calcs = r.map(n => {
+      const h = n.t === "neg" ? `${MINUS}(${fmt(vals[n.a.id])})` : rnode(n, { sub:true, env:R.env, done:prev, vals }, true).h;
+      return `${h} = <span class="res">${fmt(vals[n.id])}</span>`;
+    });
+    const n0 = r[0];
+    const vOf = n => n.t === "neg" ? "Take the opposite" : n.op === "^" ? (n.b.t === "num" && n.b.v === 2 ? "Square" : "Power") : OPWORD[n.op][0];
+    const verbs = [...new Set(r.map(vOf))];
+    let verb = verbs.map((v, i) => i ? v.toLowerCase() : v).join(" and ");
+    if(r.length > 1 && verbs.length === 1) verb += " both";
+    const inBr = r.some(n => n.par && n.t === "bin" && (n.op === "+" || n.op === "-") && n.par.t === "bin" && ((n.par.op === "-" && n.par.b === n) || n.par.op === "*" || n.par.op === "/" || n.par.op === "^"));
+    const last = j === R.rounds.length - 1;
+    let tip;
+    if(inBr) tip = "Brackets first. The machine works out the bracket before anything else touches it.";
+    else if(n0.op === "^") tip = "Indices come before × and ÷. Square the number, then carry on.";
+    else if((n0.op === "*" || n0.op === "/") && !last) tip = "× and ÷ come before + and −.";
+    else if(r.length > 1) tip = "Both lanes of the machine work at the same time.";
+    else tip = last ? "That is what comes out of the machine." : "Next operation in the machine.";
+    return { t:verb + (last ? ` &rarr; ${fmt(vals[R.root.id])}` : ""), m:calcs.join(" &nbsp; "), tip, btn:verbs.length > 1 ? "Next" : verbs[0] };
+  }
+  function steps(){
+    const R = S.rule, L = letters(R.root), vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const chain = R.nodes.filter(n => n.t !== "var").map(n => boxLabel(n)).join(" &rarr; ");
+    const imp = R.all.some(n => n.imp && !n.cst && !(n.a && n.a.t === "num" && n.b && n.b.t === "num"));
+    const dup = L.some(l => R.leaves.filter(v => v.n === l).length > 1);
+    const sq = R.all.some(n => n.op === "^" && n.a && n.a.t === "var" && n.par && n.par.op === "*" && n.par.a && n.par.a.cst);
+    const sqBr = R.all.some(n => n.op === "^" && n.a && n.a.t === "bin" && n.a.op === "*");
+    let btip = "Read the rule as a machine: what happens to the input first, and what happens next?";
+    if(sq) btip = "x² is squared before it is multiplied: the square belongs to x only.";
+    else if(sqBr) btip = "The bracket comes first, so it multiplies before it squares.";
+    else if(dup) btip = "The same letter goes in twice. Every one gets the same number.";
+    else if(imp) btip = "A number written next to a letter means multiply: 3x is 3 × x.";
+    const out = [
+      { ph:"q", t:"What does it equal?", m:`${symHTML(R.root)} when ${envPlain(R)}`, tip:"Estimate first. Bigger or smaller than the input?" },
+      S.repeat ? { ph:"build", t:"Same machine, new input", btn:"Machine", m:chain, tip:"Predict before it goes in. Use the table: what has the machine done to every input so far?" }
+               : { ph:"build", t:"Read the rule as a machine", btn:"Build it", m:chain, tip:btip },
+      { ph:"in", t:"Substitute " + L.map(l => `<i class="mv">${l}</i> = ${fmt(R.env[l])}`).join(", "), btn:"Put it in", m:lineWith(R, 0, null),
+        tip:(imp ? "Every letter becomes its number, and the hidden × comes back. " : "Every letter becomes its number. ") + (L.some(l => R.env[l] < 0) ? "A negative number goes in with brackets, so its sign stays with it." : "") }
+    ];
+    R.rounds.forEach((r, j) => out.push(Object.assign({ ph:"r" + j, j }, roundText(R, j))));
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const roundIdx = () => { const s = ST[S.step]; return s.ph[0] === "r" ? s.j : -1; };
+
+  /* ============================================================ layout */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), W = Math.max(280, wrap.clientWidth), H = Math.max(200, wrap.clientHeight);
+    const R = S.rule, nl = 2 + R.rounds.length;
+    const work = S.set.work, mach = S.set.machine;
+    const lineH = mach ? clamp(H * .42 / nl, 22, 50) : clamp(H * .8 / nl, 26, 74);
+    const workH = work ? (mach ? lineH * nl + 10 : H) : 0;
+    const MH = mach ? H - (mach && work ? workH : 0) : 0;
+    const cols = R.maxCol + 2, rows = R.leaves.length;
+    const mx = clamp(W * .03, 10, 36), colW = (W - 2 * mx) / cols;
+    const rowH = Math.min(MH / (rows + .35), 150);
+    const bw = clamp(colW * .5, 52, 150), bh = clamp(Math.min(rowH * .5, bw * .82), 36, 72);
+    const r = clamp(Math.min(bh * .45, (colW - bw) / 2 - 6), 14, 30);
+    const top = (MH - rowH * rows) / 2 + rowH * .44;
+    return { W, H, MH, workH, lineH, colW, rowH, bw, bh, r, mx, top, fs:clamp(Math.min(bh * .44, bw * .3), 13, 30), lfs:clamp(Math.min(colW / 8, rowH * .17), 11, 21) };
+  }
+  const X = col => G.mx + G.colW * (col + .5);
+  const Y = row => G.top + G.rowH * row;
+  // where the ball waits after a node: in the input for a letter, just past the box for an operation, in the tray at the end
+  function rest(n){
+    if(n.t === "var") return [X(0), Y(n.row)];
+    if(n === S.rule.root) return [X(n.col + 1), Y(n.row)];
+    return [X(n.col) + G.bw / 2 + G.r + 8, Y(n.row)];
+  }
+  function edgePts(c, par){
+    const [sx, sy] = rest(c), px = X(par.col) - G.bw / 2, py = Y(par.row), ex = px - Math.min(26, G.colW * .14);
+    const pts = [[sx, sy]];
+    if(Math.abs(sy - py) > .5){ pts.push([ex, sy], [ex, py]); }
+    pts.push([px, py], [X(par.col), py]);
+    return pts;
+  }
+  function along(pts, t){
+    let L = 0; const seg = []; for(let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+    let d = clamp(t, 0, 1) * L;
+    for(let i = 0; i < seg.length; i++){ if(d <= seg[i] || i === seg.length - 1){ const k = seg[i] ? d / seg[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; } d -= seg[i]; }
+    return pts[pts.length - 1];
+  }
+
+  /* ============================================================ drawing */
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function mathText(parent, x, y, html, cls, size){
+    // a little typesetter for the labels under the boxes: italic letters, raised indices
+    const t = el("text", { x, y, class:cls }, parent); t.setAttribute("font-size", size);
+    const s = html.replace(/<sup>(.*?)<\/sup>/g, "\u0001$1\u0002").replace(/<i class="mv">(.*?)<\/i>/g, "\u0003$1\u0004").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+    let mode = "n", buf = "";
+    const flush = () => { if(!buf) return; const sp = el("tspan", {}, t); if(mode === "s"){ sp.setAttribute("dy", -size * .35); sp.setAttribute("font-size", size * .7); } if(mode === "v") sp.setAttribute("class", "v"); sp.textContent = buf; if(mode === "s"){ const back = el("tspan", { dy:size * .35 }, t); back.textContent = " "; } buf = ""; };
+    for(const ch of s){ if(ch === "\u0001"){ flush(); mode = "s"; } else if(ch === "\u0002"){ flush(); mode = "n"; } else if(ch === "\u0003"){ flush(); mode = "v"; } else if(ch === "\u0004"){ flush(); mode = "n"; } else buf += ch; }
+    flush(); return t;
+  }
+
+  function render(){
+    const R = S.rule; G = measure();
+    $("boardInner").classList.toggle("machineOff", !S.set.machine);
+    drawMachine(R);
+    drawWorking(R);
+    paintStmt(R); paintPanel(R);
+    recordIfDone(R);
+  }
+  function drawMachine(R){
+    const svg = $("machine");
+    if(!S.set.machine){ svg.textContent = ""; return; }
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.MH}`); svg.style.height = G.MH + "px";
+    svg.textContent = "";
+    const defs = el("defs", {}, svg);
+    [["ballGrad", "#60a5fa", "#1d4ed8"], ["ballGradG", "#4ade80", "#15803d"]].forEach(([id, a, b]) => {
+      const g = el("radialGradient", { id, cx:"35%", cy:"30%", r:"75%" }, defs);
+      el("stop", { offset:"0%", "stop-color":a }, g); el("stop", { offset:"100%", "stop-color":b }, g);
+    });
+    const P = ph(), p = S.p, k = S.step, ri = roundIdx();
+    const built = k > idx("build") || (P === "build" && p > 0) ;
+    const buildP = P === "build" && !S.repeat ? p : (k >= idx("build") ? 1 : 0);
+    const vis = col => clamp(buildP * (R.maxCol + 2) - col, 0, 1);        // the machine assembles from left to right
+    const reducedThrough = ri >= 0 ? ri - 1 + (p >= .999 ? 1 : 0) : (k >= idx("in") ? -1 : -2); // rounds fully finished
+    const fin = n => n.t === "var" ? k >= idx("in") : R.roundOf[n.id] <= reducedThrough;
+    const vals = {}; R.all.forEach(n => { vals[n.id] = evalN(n, R.env); });
+    const gW = el("g", {}, svg), gB = el("g", {}, svg), gL = el("g", {}, svg), gT = el("g", {}, svg), gBall = el("g", {}, svg);
+    // wires
+    R.nodes.forEach(n => {
+      if(n === R.root){ const o = vis(n.col + 1); if(o > 0){ const y = Y(n.row); el("path", { d:`M${X(n.col) + G.bw / 2} ${y} H${X(n.col + 1) - G.bw * .45}`, class:"wire" + (fin(n) ? " done" : ""), opacity:o }, gW); } }
+      n.kids.forEach(c => {
+        const o = Math.min(vis(c.col), vis(n.col)); if(o <= 0) return;
+        const pts = edgePts(c, n); pts[0] = [c.t === "var" ? X(0) + G.bw * .42 : X(c.col) + G.bw / 2, pts[0][1]];
+        pts.pop();
+        el("path", { d:"M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L"), class:"wire" + (fin(c) ? " done" : ""), opacity:o }, gW);
+        const [ax, ay] = pts[pts.length - 1];
+        el("polygon", { points:`${ax} ${ay} ${ax - 11} ${ay - 7} ${ax - 11} ${ay + 7}`, class:"arrowHead" + (fin(c) ? " done" : ""), opacity:o }, gW);
+      });
+    });
+    // inputs
+    R.leaves.forEach(v => {
+      const o = vis(0); if(o <= 0) return;
+      const x = X(0), y = Y(v.row), w = G.bw * .84, h = Math.max(G.bh, G.r * 2 + 12);
+      const g = el("g", { class:"hop", opacity:o }, gB);
+      el("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h * .3 }, g);
+      const gone = fin(v) && v.par && (fin(v.par) || (ri >= 0 && R.roundOf[v.par.id] === ri && p > .02));
+      if(k < idx("in")) txt(g, x, y, v.n, "letter", G.fs * 1.25);
+      else if(P === "in" && p < .5) txt(g, x, y, v.n, "letter", G.fs * 1.25, { opacity:1 - p * 2 });
+      else if(gone && !S.set.trail) txt(g, x, y, v.n, "letter", G.fs * 1.25, { opacity:.35 });
+      if(v.row === 0 || R.leaves.length === 1) txt(gL, x, y - h / 2 - 8, "INPUT", "capt", clamp(G.lfs * .6, 9, 13));
+    });
+    // boxes
+    R.nodes.forEach(n => {
+      if(n.t === "var") return;
+      const o = vis(n.col); if(o <= 0) return;
+      const x = X(n.col), y = Y(n.row), w = G.bw, h = G.bh, live = ri >= 0 && R.roundOf[n.id] === ri && p > .2 && p < .85;
+      const sc = .6 + .4 * easeOut(o);
+      const g = el("g", { class:"box" + (n.kids.length > 1 ? " merge" : "") + (live ? " live" : fin(n) ? " used" : ""), opacity:o, transform:`translate(${x} ${y}) scale(${sc})` }, gB);
+      el("rect", { x:-w / 2, y:-h / 2, width:w, height:h, rx:12 }, g);
+      const lab = boxLabel(n); txt(g, 0, 1, lab, "", lab.length > 6 ? G.fs * .78 : G.fs);
+      // what the machine has built so far, written underneath
+      mathText(gL, x, y + h / 2 + 7, symHTML(n), "exprLab", G.lfs).setAttribute("opacity", o);
+    });
+    // output tray
+    { const o = vis(R.maxCol + 1); if(o > 0){
+      const x = X(R.maxCol + 1), y = Y(R.root.row), w = G.bw * .9, h = Math.max(G.bh, G.r * 2 + 12), full = k === ST.length - 1 && p >= .999;
+      const g = el("g", { class:"tray" + (full ? " full" : ""), opacity:o }, gB);
+      el("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h * .3 }, g);
+      txt(gL, x, y - h / 2 - 8, "OUTPUT", "capt", clamp(G.lfs * .6, 9, 13)).setAttribute("opacity", o);
+    } }
+    if(k < idx("in")) return;
+    // the values
+    const balls = [];
+    const ballAt = (x, y, v, cls, op) => balls.push({ x, y, v, cls, op });
+    const live = ri >= 0 && p < .999 ? new Set(R.rounds[ri].map(n => n.id)) : new Set();
+    // a ball is waiting at each finished piece whose parent has not used it yet
+    const waiting = R.nodes.filter(n => fin(n) && (n === R.root || !fin(n.par)) && !(n.par && live.has(n.par.id)) );
+    const inP = P === "in" ? p : 1;
+    waiting.forEach(n => {
+      let [x, y] = rest(n);
+      if(n.t === "var" && inP < 1){ y -= (1 - easeOut(inP)) * Math.min(90, G.rowH * .6); }
+      ballAt(x, y, vals[n.id], n === R.root && k === ST.length - 1 ? "out" : "", n.t === "var" ? Math.min(1, inP * 2.2) : 1);
+    });
+    // trails: each value stays written on its wire once it has gone past
+    if(S.set.trail && G.colW - G.bw > 2 * G.r + 30) R.nodes.forEach(n => {
+      if(n === R.root || !fin(n) || !fin(n.par) || (n.par && live.has(n.par.id))) return;
+      const [x, y] = rest(n); txt(gT, n.t === "var" ? x : x, n.t === "var" ? y + 5 : y - G.r * .35, fmt(vals[n.id]), "trail", G.lfs * .95, n.t === "var" ? { "dominant-baseline":"central" } : {});
+    });
+    // moving balls for this round
+    if(ri >= 0 && p < .999){
+      R.rounds[ri].forEach(n => {
+        if(n.cst) return;
+        if(p < .45){
+          const t = easeIO(p / .45);
+          n.kids.forEach(c => { const [x, y] = along(edgePts(c, n), t); ballAt(x, y, vals[c.id], "", 1); });
+        } else if(p < .55){
+          ballAt(X(n.col), Y(n.row), vals[n.id], "", 1);
+        } else {
+          const t = easeIO((p - .55) / .45), [sx, sy] = [X(n.col), Y(n.row)], [ex, ey] = rest(n);
+          ballAt(sx + (ex - sx) * t, sy + (ey - sy) * t, vals[n.id], n === R.root && t > .9 && ri === R.rounds.length - 1 ? "out" : "", 1);
+        }
+      });
+    }
+    balls.forEach(b => {
+      const g = el("g", { class:"ball " + b.cls, opacity:b.op }, gBall);
+      el("circle", { cx:b.x, cy:b.y, r:G.r }, g);
+      const s = fmt(b.v); txt(g, b.x, b.y + 1, s, "", s.length > 3 ? G.r * .62 : s.length > 2 ? G.r * .78 : G.r * .95);
+    });
+    // the trail under a waiting input ball would sit behind it; inputs show their letter there instead
+  }
+  function drawWorking(R){
+    const box = $("working");
+    box.classList.toggle("off", !S.set.work);
+    if(!S.set.work){ box.innerHTML = ""; return; }
+    box.style.height = S.set.machine ? G.workH + "px" : "";
+    const k = S.step, P = ph(), p = S.p, ri = roundIdx();
+    const L = 2 + R.rounds.length;
+    // how many lines are showing, and the one being worked on
+    let shown = 0, fadeIn = -1, hlLine = -1, hl = null;
+    if(k >= idx("in")){ shown = 2; if(P === "in" && p < 1) fadeIn = 1; }
+    if(ri >= 0){ shown = 3 + ri; if(p < 1){ hlLine = 2 + ri - 1; hl = new Set(R.rounds[ri].map(n => n.id)); fadeIn = shown - 1; } }
+    let html = "";
+    for(let i = 0; i < L; i++){
+      let ex;
+      if(i === 0) ex = symHTML(R.root);
+      else ex = lineWith(R, i - 1, i === hlLine ? hl : null);
+      if(i === 1 && P === "in" && p < .62) ex = ex.replace(/class="val"/g, 'class="val pending"');
+      if(i === L - 1 && i < shown) ex = `<span class="res">${ex.replace(/<[^>]+>/g, "")}</span>`;
+      const op = i === fadeIn ? clamp((p - (P === "in" ? .15 : .55)) * 3.5, 0, 1) : (i === 0 && P === "in" && p < 1) ? clamp(p * 4, 0, 1) : i < shown ? 1 : 0;
+      const st = op < 1 ? ` style="opacity:${op.toFixed(2)}"` + (op === 0 ? ' aria-hidden="true"' : "") : "";
+      const cls = i === shown - 1 ? "cur" : "old";
+      html += `<span class="eq"${st}>${i === 0 ? "" : "="}</span><span class="ex ${cls}"${st}>${ex}</span>`;
+    }
+    const fs = G.lineH * (S.set.machine ? .76 : .66);
+    const inner = `<div class="wGrid" style="font-size:${fs.toFixed(1)}px">${html}</div>`;
+    if(box.dataset.sig !== inner){ box.innerHTML = inner; box.dataset.sig = inner; }
+  }
+  function paintStmt(R){
+    const last = S.step === ST.length - 1 && S.p >= .999;
+    const h = `<span>${symHTML(R.root)}${last ? ` = <span class="res">${fmt(evalN(R.root, R.env))}</span>` : ""}</span><span class="when">when</span>${envHTML(R)}`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(R){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    KINDS.forEach(k => $("mode_" + k).setAttribute("aria-selected", String(!R.typed && k === S.set.kind)));
+    // the input/output table for this rule
+    const L = letters(R.root);
+    const rows = S.hist.slice(-8);
+    const curKey = envKey(R), cur = rows.find(r => r.key === curKey);
+    let h = `<table class="ioTable"><thead><tr>${L.map(l => `<th><i class="mv">${l}</i></th>`).join("")}<th>${symHTML(R.root)}</th></tr></thead><tbody>`;
+    rows.forEach(r => { h += `<tr${r.key === curKey ? ' class="now"' : ""}>${r.env.map(v => `<td class="in">${fmt(v)}</td>`).join("")}<td class="out">${fmt(r.out)}</td></tr>`; });
+    if(!cur) h += `<tr class="now">${L.map(l => `<td class="in">${fmt(R.env[l])}</td>`).join("")}<td class="q">?</td></tr>`;
+    h += `</tbody></table>`;
+    const w = $("ioWrap"); if(w.dataset.sig !== h){ w.innerHTML = h; w.dataset.sig = h; w.scrollTop = w.scrollHeight; }
+  }
+  function recordIfDone(R){
+    if(S.step !== ST.length - 1 || S.p < .999) return;
+    const key = envKey(R); if(S.hist.some(r => r.key === key)) return;
+    S.hist.push({ key, env:letters(R.root).map(l => R.env[l]), out:evalN(R.root, R.env) });
+    paintPanel(R);
+  }
+
+  /* the substitution itself: each value flies from "x = 4" into every place the letter was */
+  function flyValues(){
+    if(reduceMotion || !S.set.work) return;
+    requestAnimationFrame(() => {
+      const targets = [...document.querySelectorAll("#working .val.pending")];
+      const L = letters(S.rule.root);
+      const occ = []; (function w(n){ if(n.t === "var") occ.push(n.n); if(n.a) w(n.a); if(n.b) w(n.b); })(S.rule.root);
+      targets.forEach((t, i) => {
+        const chip = document.querySelector(`#stmt .valChip[data-l="${occ[i]}"] b`); if(!chip) return;
+        const a = chip.getBoundingClientRect(), b = t.getBoundingClientRect();
+        const f = document.createElement("div"); f.className = "flyV"; f.textContent = t.textContent;
+        f.style.left = a.left + "px"; f.style.top = a.top + "px"; f.style.fontSize = getComputedStyle(t).fontSize;
+        document.body.appendChild(f);
+        const fb = f.getBoundingClientRect();
+        f.animate([{ transform:`translate(0,0)`, opacity:1 }, { transform:`translate(${b.left - a.left + (b.width - fb.width) / 2}px, ${b.top - a.top + (b.height - fb.height) / 2}px)`, opacity:1 }],
+          { duration:560, delay:80 + i * 110, easing:"cubic-bezier(.4,0,.2,1)", fill:"forwards" }).onfinish = () => f.remove();
+        setTimeout(() => f.remove(), 1400);
+      });
+    });
+  }
+
+  /* ============================================================ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => P === "build" ? (S.repeat ? 0 : 400 + 260 * (S.rule.maxCol + 2)) : P === "in" ? 1100 : P[0] === "r" ? 1500 : 0;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); if(ph() === "in") flyValues(); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(700, d * .55), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+
+  function useRule(R, repeat){
+    stopAnim();
+    machine(R);
+    if(!repeat) S.hist = [];
+    S.rule = R; S.repeat = !!repeat;
+    ST = steps(); S.step = repeat ? idx("build") : 0; S.p = 1;
+    render();
+  }
+  function newQ(){ useRule(makeRule(S.set.kind), false); }
+  function newInput(){
+    const R = S.rule, used = S.hist.map(r => r.key).concat([envKey(R)]);
+    let env = sampleEnv(R.root, R.all, R.typed ? R.negOK ? "neg" : "two" : R.kind, used);
+    if(!env && R.typed){ env = {}; letters(R.root).forEach(l => { env[l] = rnd(1, 10); }); }
+    if(!env) return;
+    // the current input goes into the table first, so the class can see the pattern build
+    if(!S.hist.some(r => r.key === envKey(R)) && S.step === ST.length - 1) recordIfDone(R);
+    R.env = env; useRule(R, true);
+  }
+  function setKind(k){ S.set.kind = k; save(); newQ(); }
+
+  /* ============================================================ type your own */
+  function readVals(s, L){
+    const env = {};
+    s.replace(/−|–/g, "-").split(/[,;]+|\s+(?=[a-zA-Z]\s*=)/).forEach(part => {
+      const m = part.match(/^\s*([a-zA-Z])\s*=\s*(-?\d*\.?\d+)\s*$/); if(m) env[m[1]] = parseFloat(m[2]);
+    });
+    if(L.length === 1 && env[L[0]] == null){ const m = s.replace(/−/g, "-").match(/^\s*(-?\d*\.?\d+)\s*$/); if(m) env[L[0]] = parseFloat(m[1]); }
+    const missing = L.filter(l => env[l] == null);
+    if(missing.length) throw "Give a value for " + missing.join(" and ") + ", like " + missing.map(l => l + " = 4").join(", ") + ".";
+    return env;
+  }
+  function own(){
+    const ex = $("ownExpr"), va = $("ownVals"), note = $("ownNote");
+    [ex, va].forEach(e => e.classList.remove("bad"));
+    let root;
+    try { root = parse(ex.value); } catch(e){ note.textContent = typeof e === "string" ? e : "I can't read that rule."; ex.classList.add("bad"); return; }
+    const L = letters(root);
+    if(!L.length){ note.textContent = "Use at least one letter, like 3x + 5."; ex.classList.add("bad"); return; }
+    if(root.t === "var"){ note.textContent = "Give the machine something to do, like 3x + 5."; ex.classList.add("bad"); return; }
+    const occ = []; (function w(n){ if(n.t === "var") occ.push(n); if(n.a) w(n.a); if(n.b) w(n.b); })(root);
+    if(occ.length > 4){ note.textContent = "That rule has more inputs than the machine can show. Try one with four letters or fewer."; ex.classList.add("bad"); return; }
+    let env;
+    try { env = readVals(va.value, L); } catch(e){ note.textContent = e; va.classList.add("bad"); return; }
+    const all = prep(root);
+    for(const n of all){ const v = evalN(n, env); if(!isFinite(v)){ note.textContent = "That divides by zero somewhere. Try another value."; va.classList.add("bad"); return; } }
+    note.textContent = "Running your rule. Same rule, new input (I) picks new values.";
+    useRule({ src:ex.value, root, all, kind:"own", env, typed:true, negOK:L.some(l => env[l] < 0) }, false);
+  }
+  [$("ownExpr"), $("ownVals")].forEach(e => e.addEventListener("keydown", ev => { ev.stopPropagation(); if(ev.key === "Enter"){ ev.preventDefault(); if(e === $("ownExpr") && !$("ownVals").value) $("ownVals").focus(); else own(); } }));
+  $("ownGo").addEventListener("click", own);
+
+  /* ============================================================ panel + settings */
+  $("genBtn").addEventListener("click", newQ);
+  $("againInBtn").addEventListener("click", newInput);
+  KINDS.forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  const toggles = [["machineToggle", "machine"], ["workToggle", "work"], ["trailToggle", "trail"], ["brackToggle", "brackets"]];
+  toggles.forEach(([id, key]) => { $(id).checked = !!S.set[key]; $(id).addEventListener("change", e => {
+    S.set[key] = e.target.checked;
+    if(!S.set.machine && !S.set.work){ S.set.work = true; $("workToggle").checked = true; }
+    save(); ST = steps(); render(); }); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("one"), "2":() => setKind("two"), "3":() => setKind("inputs"), "4":() => setKind("neg") },
+    key:e => { if(e.key === "i" || e.key === "I"){ newInput(); return true; } return false; }
+  });
+  window.__SUB__ = { S, get ST(){ return ST; }, parse, prep, evalN, lines:() => lines(S.rule), go, next, back, again, showAll, render, newQ, newInput,
+    setRule:(src, env) => { const root = parse(src), all = prep(root); useRule({ src, root, all, kind:"own", env, typed:true, negOK:Object.values(env).some(v => v < 0) }, false); },
+    makeRule, okEnv, shell:() => shell };
+  // first rule: the lesson plan's own example
+  (function(){ const root = parse("3x + 5"), all = prep(root); useRule({ src:"3x + 5", root, all, kind:"two", env:{ x:4 }, typed:false }, false); })();
+})();
+</script>
 </body>
 </html>

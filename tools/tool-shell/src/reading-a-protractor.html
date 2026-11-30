@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Protractor Angle Explorer | Mills Maths Tools</title>
+  <meta name="description" content="Measuring an angle with a protractor, one move at a time: estimate, put the centre on the vertex, line zero up with one arm, use the scale that starts at zero on that arm, and count up to the other arm." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Protractor ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; touch-action:none; }
+    .protractor-fill{ fill:rgba(255,255,255,.80); stroke:#111827; stroke-width:2.5; }
+    .protractor-arc{ fill:none; stroke:#111827; stroke-width:2; opacity:.94; }
+    .protractor-hole{ fill:#fff; stroke:#111827; stroke-width:2; opacity:.95; }
+    .tick-minor{ stroke:#111827; stroke-width:1.15; opacity:.95; } .tick-mid{ stroke:#111827; stroke-width:1.6; } .tick-major{ stroke:#111827; stroke-width:2.2; }
+    .radial-ten{ stroke:#111827; stroke-width:1.65; opacity:.7; }
+    .plab{ font-family:var(--uiFont); font-weight:850; fill:#111827; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:rgba(255,255,255,.96); stroke-width:7px; stroke-linejoin:round; transition:opacity .3s; }
+    .plab.dim{ opacity:.16; }
+    .plab.lit{ fill:var(--orange-dark); }
+    .plab.zero{ fill:var(--green-dark); font-weight:950; }
+    .origin-t{ stroke:#111827; stroke-width:2.2; fill:none; }
+    .sweep{ fill:none; stroke:var(--orange); stroke-width:10; stroke-linecap:round; opacity:.55; }
+    .angle-line{ stroke:#111827; stroke-width:5; stroke-linecap:round; }
+    .angle-line-shadow{ stroke:rgba(15,23,42,.10); stroke-width:11; stroke-linecap:round; }
+    .angle-sector{ fill:rgba(139,92,246,.20); stroke:#8b5cf6; stroke-width:2.2; }
+    .bench{ stroke:#94a3b8; stroke-width:2.5; stroke-dasharray:8 8; }
+    .benchLab{ font-family:var(--uiFont); font-weight:900; fill:#64748b; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; }
+    .vdot{ fill:#111827; }
+    .handle-core{ stroke:#111827; stroke-width:2.2; fill:#60a5fa; } .handle-ring{ stroke:#2563eb; stroke-width:4; fill:none; opacity:.92; }
+    .arm-handle{ cursor:grab; } .arm-handle.off{ display:none; }
+    .zeroGlow{ fill:none; stroke:var(--green); stroke-width:5; opacity:.8; }
+    .readPill rect{ fill:#fff7ed; stroke:var(--orange); stroke-width:3; } .readPill text{ font-family:var(--uiFont); font-weight:950; fill:var(--orange-dark); text-anchor:middle; dominant-baseline:central; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); } .stmt .cO{ color:var(--orange-dark); }
+    .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .sLine .m .cO, .hint .cO{ color:var(--orange-dark); }
+    .typeRow{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Protractor Angle Explorer</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New angles</div>
+            <label class="selRow"><span>Angles to the nearest</span>
+              <select id="roundSel" aria-label="Angles to the nearest">
+                <option value="10">10&deg;</option>
+                <option value="5" selected>5&deg;</option>
+                <option value="1">1&deg;</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="leftToggle" checked><span class="track"></span><span>Sometimes start from the left (outer scale)</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>90&deg; and 180&deg; guides when classifying</span></label>
+            <label class="sw"><input type="checkbox" id="bothToggle"><span class="track"></span><span>Keep both scales bright</span></label>
+            <p class="settingsNote">Drag the blue dot on an arm at the start (any size) or at the end (the reading follows it).</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>Measuring angles</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/measurement-space/reading-a-protractor.html">Student Quiz<small>Read the protractor</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/measurement-space/angles-parallel-lines/">Angle Relationships on Parallel Lines<small>Corresponding, alternate, co-interior</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New angle (Enter)">New angle</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of angle">
+            <button class="modeBtn" id="mode_acute" role="tab" type="button" title="Acute (1)"><span class="sym" aria-hidden="true">&lt;90</span><span class="txt">Acute<small>under 90&deg;</small></span></button>
+            <button class="modeBtn" id="mode_obtuse" role="tab" type="button" title="Obtuse (2)"><span class="sym" aria-hidden="true">&gt;90</span><span class="txt">Obtuse<small>90&deg; to 180&deg;</small></span></button>
+            <button class="modeBtn" id="mode_reflex" role="tab" type="button" title="Reflex (3)"><span class="sym" aria-hidden="true">&gt;180</span><span class="txt">Reflex<small>over 180&deg;</small></span></button>
+            <button class="modeBtn" id="mode_mixed" role="tab" type="button" title="Mixed (4)"><span class="sym" aria-hidden="true">?</span><span class="txt">Mixed<small>any</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-GM-03</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="An angle and a protractor"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The angle">
+          <div class="pHead"><span class="pTitle">The angle</span></div>
+          <p class="pNote" style="margin-top:0">Estimate before the protractor comes in. Then press Next to measure it together.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; New angle</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Measuring with a protractor</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const D2R = Math.PI / 180;
+  const norm180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+
+  /* THE ANGLE: a vertex, a "zero arm" at bearing `base` (pointing right, or left when s = −1) and a size m.
+     The other arm is at base − s·m (screen bearings, clockwise positive). Under 180° the protractor sits
+     upright; a reflex angle is measured as the small angle (360 − m) with the protractor upside down.
+     Which scale starts at 0 on the zero arm follows from which side of the protractor the arm lies. */
+  const PRO = { R:440, hole:86, arc1:150, arc2:270, arc3:385, outer:356, inner:306, k:.9 };
+  const STORE = "mmt.protractor.v2";
+  const S = { m:52, base:0, s:1, step:0, p:1, anim:0, drag:null, enter:{ x:0, y:0, rot:0 },
+    set:{ kind:"mixed", round:5, left:true, bench:true, both:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  const reflex = () => S.m > 180;
+  const mu = () => reflex() ? 360 - S.m : S.m;                   // the angle the protractor actually measures
+  const a2 = () => S.base - S.s * S.m;
+  // inner scale reads from the zero arm when the arm is on the protractor's +x side
+  const innerScale = () => (!reflex() && S.s === 1) || (reflex() && S.s === -1);
+  const rotT = () => { if(!reflex()) return S.s === 1 ? S.base : S.base - 180; return S.s === 1 ? S.base + 180 : S.base; };
+  const kindWord = m => m < 90 ? "acute" : m === 90 ? "a right angle" : m < 180 ? "obtuse" : m === 180 ? "a straight angle" : "reflex";
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const m = S.m, u = mu(), sc = innerScale() ? "inner" : "outer";
+    const out = [
+      { ph:"q", t:"How big is this angle?", m:"angle = ?", tip:"Estimate first: more or less than a right angle? More or less than a straight line?" },
+      { ph:"type", t:"Acute, obtuse or reflex?", btn:"Classify", m: m < 90 ? "less than 90&deg;: acute" : m < 180 ? "between 90&deg; and 180&deg;: obtuse" : "more than 180&deg;: reflex",
+        tip: reflex() ? "It is bigger than a straight line. A protractor only goes to 180°, so we will measure the small angle and take it from 360°." : (m < 90 ? "It is smaller than the corner of a square." : "It is wider than a right angle but less than a straight line.") },
+      { ph:"centre", t:"Centre on the vertex", btn:"Centre", m:"the cross on the protractor sits on the corner", tip:"The centre mark goes exactly on the vertex, where the two arms meet." },
+      { ph:"zero", t:"Zero on one arm", btn:"Line up", m:"the baseline lies along one arm", tip: reflex() ? "Line the baseline up with one arm, covering the small angle." : "Turn the protractor until its baseline lies along one arm." },
+      { ph:"scale", t:`Use the ${sc} scale`, btn:"Which zero?", m:`the ${sc} numbers start at <span class="cG">0</span> on this arm`,
+        tip:`Two rows of numbers. Use the one that starts at 0 on the arm we lined up: the ${sc} scale.` },
+      { ph:"read", t:"Count up to the other arm", btn:"Read it", m:`reading: <span class="cO">${u}&deg;</span>`, tip:`Count up in tens from 0 along the ${sc} scale until you reach the other arm.` },
+      { ph:"ans", t: reflex() ? "Take it from 360°" : `The angle is ${m}°`, btn:"Answer",
+        m: reflex() ? `360&deg; &minus; ${u}&deg; = <span class="cG">${m}&deg;</span>` : `angle = <span class="cG">${m}&deg;</span>`,
+        tip: reflex() ? `The small angle is ${u}°, so the reflex angle is the rest of the full turn.` : `Check it matches the estimate: ${m}° is ${kindWord(m)}.` }
+    ];
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => S.step >= idx(n);
+
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), w = Math.max(300, wrap.clientWidth), h = Math.max(240, wrap.clientHeight);
+    // 760 units of height always fit; narrow boards widen to hold both arms, tall boards add room above and below
+    const W = clamp(760 * w / h, 1180, 2200), H = Math.max(760, W * h / w), oy = (H - 760) / 2;
+    const up = !reflex();
+    return { W, H, vx:W / 2, vy:oy + (up ? 760 * .87 : 760 * .3), arm:PRO.R * PRO.k * 1.24, scale:w / W };
+  }
+  const pt = (x, y, b, l) => [x + Math.cos(b * D2R) * l, y + Math.sin(b * D2R) * l];
+  const lp = (r, th) => [Math.cos(th * D2R) * r, -Math.sin(th * D2R) * r];
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function arcPath(r, a, b){ const s = lp(r, a), e = lp(r, b), large = Math.abs(b - a) > 180 ? 1 : 0, sweep = b > a ? 0 : 1; return `M ${s[0]} ${s[1]} A ${r} ${r} 0 ${large} ${sweep} ${e[0]} ${e[1]}`; }
+
+  /* the protractor's pose for the current step and progress */
+  function pose(){
+    const P = ph(), p = S.p, tgt = { x:G.vx, y:G.vy, rot:rotT() };
+    const off = { x:G.vx - G.W * .35, y:G.H + PRO.R * PRO.k * .9, rot:tgt.rot + 28 };
+    const mid = { x:G.vx, y:G.vy, rot:tgt.rot + 28 };
+    if(!reached("centre")) return null;
+    if(P === "centre"){ const e = easeIO(p); return { x:off.x + (mid.x - off.x) * e, y:off.y + (mid.y - off.y) * e, rot:mid.rot }; }
+    if(P === "zero"){ const e = easeIO(p); return { x:tgt.x, y:tgt.y, rot:mid.rot + (tgt.rot - mid.rot) * e }; }
+    return tgt;
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p, vx = G.vx, vy = G.vy;
+    // benchmarks while classifying
+    if(S.set.bench && P === "type"){
+      const op = Math.min(1, p * 1.4);
+      [[90, "90°"], [180, "180°"]].forEach(([d, lab]) => {
+        const b = S.base - S.s * d, e = pt(vx, vy, b, G.arm * .92);
+        el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"bench", opacity:op }, svg);
+        const l = pt(vx, vy, b, G.arm * .98 + 18); txt(svg, l[0], l[1], lab, "benchLab", 24, { opacity:op });
+      });
+    }
+    // the angle (under the protractor so the scale reads on top)
+    drawAngle(svg, P);
+    const ps = pose();
+    if(ps) drawProtractor(svg, ps, P, p);
+    // arm handle (start and end)
+    const canDrag = S.step === 0 || S.step === ST.length - 1;
+    const e2 = pt(vx, vy, a2(), G.arm);
+    const h = el("g", { class:"arm-handle" + (canDrag ? "" : " off") }, svg);
+    el("circle", { cx:e2[0], cy:e2[1], r:22, class:"handle-ring" }, h);
+    el("circle", { cx:e2[0], cy:e2[1], r:10, class:"handle-core" }, h);
+    h.addEventListener("pointerdown", onDown);
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `An angle of ${reached("ans") ? S.m + " degrees" : "unknown size"}.`);
+  }
+  function drawAngle(svg, P){
+    const vx = G.vx, vy = G.vy, e1 = pt(vx, vy, S.base, G.arm * 1.08), e2 = pt(vx, vy, a2(), G.arm);
+    const r = 70, n = Math.max(8, Math.ceil(S.m / 4)), pts = [];
+    for(let i = 0; i <= n; i++) pts.push(pt(vx, vy, S.base - S.s * S.m * i / n, r));
+    el("path", { d:`M${vx} ${vy} L` + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") + " Z", class:"angle-sector" }, svg);
+    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line-shadow" }, svg));
+    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line" }, svg));
+    el("circle", { cx:vx, cy:vy, r:6, class:"vdot" }, svg);
+  }
+  function drawProtractor(svg, ps, P, p){
+    const g = el("g", { transform:`translate(${ps.x} ${ps.y}) rotate(${ps.rot}) scale(${PRO.k})` }, svg);
+    const R = PRO.R, hole = PRO.hole;
+    const s0 = lp(R, 180), e0 = lp(R, 0), h1 = lp(hole, 0), h2 = lp(hole, 180);
+    el("path", { d:`M ${s0[0]} ${s0[1]} A ${R} ${R} 0 0 1 ${e0[0]} ${e0[1]} L ${h1[0]} ${h1[1]} A ${hole} ${hole} 0 0 0 ${h2[0]} ${h2[1]} Z`, class:"protractor-fill", "fill-rule":"evenodd" }, g);
+    [PRO.arc1, PRO.arc2, PRO.arc3, R].forEach(r => el("path", { d:arcPath(r, 180, 0), class:"protractor-arc" }, g));
+    el("line", { x1:-R, y1:0, x2:R, y2:0, class:"protractor-arc" }, g);
+    for(let th = 0; th <= 180; th++){
+      const major = th % 10 === 0, mid = th % 5 === 0 && !major, len = major ? 33 : mid ? 23 : 13;
+      const a = lp(R, th), b = lp(R - len, th);
+      el("line", { x1:a[0], y1:a[1], x2:b[0], y2:b[1], class:major ? "tick-major" : mid ? "tick-mid" : "tick-minor" }, g);
+      if(major){ const c = lp(hole, th), d = lp(PRO.arc2 - 10, th); el("line", { x1:c[0], y1:c[1], x2:d[0], y2:d[1], class:"radial-ten" }, g); }
+    }
+    // which scale, and how far we have counted
+    const inner = innerScale(), chosen = reached("scale"), u = mu();
+    const counted = P === "read" ? u * easeIO(p) : (reached("ans") ? u : -1);
+    const thetaOf = v => inner ? v : 180 - v;          // scale value -> local angle
+    if(counted > 0){
+      el("path", { d:arcPath(inner ? PRO.inner - 28 : PRO.outer + 28, thetaOf(0), thetaOf(counted)), class:"sweep" }, g);
+    }
+    [["outer", PRO.outer, 20], ["inner", PRO.inner, 18]].forEach(([which, r, fs]) => {
+      for(let th = 0; th <= 180; th += 10){
+        const val = which === "outer" ? 180 - th : th;
+        const q = lp(r, th), isThis = (which === "inner") === inner;
+        let cls = "plab";
+        if(chosen && !isThis && !S.set.both) cls += " dim";
+        if(chosen && isThis && val === 0) cls += " zero";
+        else if(isThis && counted >= 0 && val <= counted + .01) cls += " lit";
+        txt(g, 0, 0, String(val), cls, th === 90 ? fs + 6 : fs, { transform:`translate(${q[0]} ${q[1]}) rotate(${90 - th})` });
+      }
+    });
+    if(chosen){
+      const z = lp(inner ? PRO.inner : PRO.outer, thetaOf(0));
+      const gl = el("circle", { cx:z[0], cy:z[1], r:24, class:"zeroGlow" }, g);
+      if(P === "scale") gl.setAttribute("opacity", Math.min(1, p * 1.5));
+    }
+    el("line", { x1:-34, y1:0, x2:34, y2:0, class:"origin-t" }, g);
+    el("line", { x1:0, y1:0, x2:0, y2:-44, class:"origin-t" }, g);
+    // the reading, at the other arm just outside the protractor
+    if(P === "read" ? p > .85 : reached("ans")){
+      const b = a2(), q = pt(G.vx, G.vy, b, PRO.R * PRO.k + 40), w = String(u).length * 18 + 46;
+      const pg = el("g", { class:"readPill" }, svg);
+      el("rect", { x:q[0] - w / 2, y:q[1] - 22, width:w, height:44, rx:22 }, pg);
+      txt(pg, q[0], q[1], `${u}°`, "", 28);
+    }
+  }
+  function paintStmt(){
+    const P = ph();
+    let h;
+    if(P === "q" || P === "centre" || P === "zero") h = `angle = <span class="q">?</span>`;
+    else h = ST[S.step].m;
+    if(P === "type") h = `${S.m < 90 ? "acute" : S.m < 180 ? "obtuse" : "reflex"}: angle = <span class="q">?</span>`;
+    if(P === "scale") h = `angle = <span class="q">?</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.set.kind)));
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => ({ type:600, centre:1100, zero:900, scale:600, read:clamp(500 + mu() * 14, 900, 2800) }[P] || 0);
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(800, d * .5), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+
+  function newQ(){
+    stopAnim();
+    const r = S.set.round, kind = S.set.kind === "mixed" ? pick(["acute", "obtuse", "reflex"]) : S.set.kind;
+    const range = { acute:[15, 85], obtuse:[95, 170], reflex:[195, 345] }[kind];
+    let m; do { m = Math.round(rnd(range[0], range[1]) / r) * r; } while(m === S.m || m < range[0] || m > range[1]);
+    S.m = m;
+    S.s = S.set.left && Math.random() < .4 ? -1 : 1;
+    S.base = (S.s === 1 ? 0 : 180) + rnd(-12, 12);
+    ST = steps(); S.step = 0; S.p = 1; render();
+  }
+  function setKind(k){ S.set.kind = k; save(); newQ(); }
+
+  /* ------------------------------------------------------------ dragging the other arm */
+  function onDown(e){
+    if(!(S.step === 0 || S.step === ST.length - 1)) return;
+    e.preventDefault(); stopAnim();
+    S.drag = { id:e.pointerId, atEnd:S.step === ST.length - 1, wasReflex:reflex() };
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  }
+  function onMove(e){
+    if(!S.drag || S.drag.id !== e.pointerId) return;
+    const svg = $("board"), rect = svg.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * G.W / rect.width, y = (e.clientY - rect.top) * G.H / rect.height;
+    const b = Math.atan2(y - G.vy, x - G.vx) / D2R;
+    let m = ((S.s * (S.base - b)) % 360 + 360) % 360;          // a2 = base − s·m
+    const r = S.drag.atEnd ? 1 : S.set.round;
+    m = Math.round(m / r) * r;
+    if(S.drag.atEnd){ m = S.drag.wasReflex ? clamp(m, 181, 359) : clamp(m, 1, 179); }
+    else m = clamp(m, 5, 355);
+    if(m !== S.m){ const was = reflex(); S.m = m; ST = steps(); if(reflex() !== was && !S.drag.atEnd){ S.step = 0; } render(); }
+  }
+  function onUp(e){ if(!S.drag || S.drag.id !== e.pointerId) return; S.drag = null; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => document.removeEventListener(n, [onMove, onUp, onUp][i])); render(); }
+
+  /* ------------------------------------------------------------ panel + settings */
+  $("genBtn").addEventListener("click", newQ);
+  ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  $("roundSel").value = String(S.set.round); $("leftToggle").checked = S.set.left; $("benchToggle").checked = S.set.bench; $("bothToggle").checked = S.set.both;
+  $("roundSel").addEventListener("change", e => { S.set.round = +e.target.value; save(); newQ(); });
+  $("leftToggle").addEventListener("change", e => { S.set.left = e.target.checked; save(); newQ(); });
+  $("benchToggle").addEventListener("change", e => { S.set.bench = e.target.checked; save(); render(); });
+  $("bothToggle").addEventListener("change", e => { S.set.both = e.target.checked; save(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim && !S.drag) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("acute"), "2":() => setKind("obtuse"), "3":() => setKind("reflex"), "4":() => setKind("mixed") }
+  });
+  window.__PR__ = { S, get ST(){ return ST; }, newQ, setAngle:(m, s, base) => { S.m = m; S.s = s || 1; S.base = base == null ? (S.s === 1 ? 0 : 180) : base; ST = steps(); S.step = 0; S.p = 1; render(); },
+    go, next, back, again, showAll, render, mu, innerScale, rotT, shell:() => shell };
+  S.m = 52; S.s = 1; S.base = 0; ST = steps(); render();
+})();
+</script>
+</body>
+</html>

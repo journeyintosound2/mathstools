@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Angle Relationships on Parallel Lines | Mills Maths Tools</title>
+  <meta name="description" content="Corresponding, alternate and co-interior angles shown by moving them: slide an angle down the transversal, give it a half-turn about the middle, or slide it beside its partner to make a straight line." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Angle Relationships on Parallel Lines ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; touch-action:none; }
+    .pline{ stroke:var(--ink); stroke-width:3.4; stroke-linecap:round; }
+    .tline{ stroke:var(--line); stroke-width:3.4; stroke-linecap:round; }
+    .parMark{ fill:none; stroke:var(--ink); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+    .grid line{ stroke:#eef2f7; stroke-width:1; }
+    .wedge{ stroke-width:2.2; }
+    .wedge.given{ fill:rgba(37,99,235,.20); stroke:var(--blue); }
+    .wedge.found{ fill:rgba(22,163,74,.18); stroke:var(--green-dark); }
+    .wedge.target{ fill:rgba(249,115,22,.10); stroke:var(--orange); stroke-dasharray:5 4; }
+    .wedge.copy{ fill:rgba(37,99,235,.32); stroke:var(--blue-dark); }
+    .wedge.other{ fill:rgba(124,58,237,.14); stroke:var(--purple); }
+    .alab{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .alab.given{ fill:var(--blue-dark); } .alab.found{ fill:var(--green-dark); } .alab.target{ fill:var(--orange-dark); font-style:italic; } .alab.copy{ fill:var(--blue-dark); } .alab.other{ fill:#6d28d9; }
+    .shape{ fill:none; stroke:rgba(124,58,237,.42); stroke-width:14; stroke-linecap:round; stroke-linejoin:round; }
+    .shapeTag{ font-family:var(--uiFont); font-weight:950; fill:#6d28d9; text-anchor:middle; dominant-baseline:central; }
+    .handle{ fill:#fff; stroke:var(--blue); stroke-width:3; cursor:ew-resize; }
+    .handle.off{ display:none; }
+    .mid{ fill:var(--purple); stroke:#fff; stroke-width:2.5; }
+    .turnArc{ fill:none; stroke:var(--purple); stroke-width:2.4; stroke-dasharray:6 5; }
+    .straight{ fill:none; stroke:var(--green-dark); stroke-width:3; stroke-dasharray:2 5; stroke-linecap:round; }
+    .ptLab{ font-family:var(--uiFont); font-weight:900; fill:var(--muted); text-anchor:middle; dominant-baseline:central; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .x, .sLine .m .x, .hint .x{ font-style:italic; color:var(--orange-dark); }
+    .stmt .cB, .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .stmt .cG, .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .stmt .why{ font-family:var(--uiFont); font-size:.42em; font-weight:850; color:var(--muted); margin-left:.6em; }
+    .angRow{ display:flex; align-items:center; gap:10px; }
+    .angRow input[type=range]{ flex:1; accent-color:var(--blue); }
+    .angRow .numIn{ width:4.2em; height:42px; font-size:1.3rem; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Angle Relationships on Parallel Lines</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="shapeToggle" checked><span class="track"></span><span>Show the F, Z or C shape</span></label>
+            <label class="sw"><input type="checkbox" id="moveToggle" checked><span class="track"></span><span>Move the angle to prove it</span></label>
+            <label class="sw"><input type="checkbox" id="gridToggle"><span class="track"></span><span>Faint grid</span></label>
+            <label class="selRow"><span>The unknown angle</span>
+              <select id="unkSel" aria-label="How the unknown angle is shown">
+                <option value="x" selected>x</option>
+                <option value="?">?</option>
+              </select>
+            </label>
+            <p class="settingsNote">Corresponding angles slide down the transversal, alternate angles take a half-turn about its middle, and co-interior angles slide beside each other to make a straight line.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/flip-cards/Angles-parallel-lines/index.html">Parallel Lines Flip Cards<small>Name the relationship</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/measurement-space/reading-a-protractor/">Protractor Angle Explorer<small>Measure the angles</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New angle (Enter)">New angle</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Relationship">
+            <button class="modeBtn" id="mode_corr" role="tab" aria-selected="true" type="button" title="Corresponding (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">F</span><span class="txt">Corresponding<small>slide it</small></span>
+            </button>
+            <button class="modeBtn" id="mode_alt" role="tab" aria-selected="false" type="button" title="Alternate (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">Z</span><span class="txt">Alternate<small>half-turn</small></span>
+            </button>
+            <button class="modeBtn" id="mode_co" role="tab" aria-selected="false" type="button" title="Co-interior (3)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">C</span><span class="txt">Co-interior<small>make 180&deg;</small></span>
+            </button>
+            <button class="modeBtn" id="mode_all" role="tab" aria-selected="false" type="button" title="All eight (4)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">8</span><span class="txt">All eight<small>from one angle</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-ANG-C-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Two parallel lines cut by a transversal"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The angle">
+          <div class="pHead"><span class="pTitle">The angle you know</span></div>
+          <div class="angRow">
+            <input type="range" id="angSlider" min="25" max="155" step="1" aria-label="The known angle">
+            <input class="numIn" id="angIn" inputmode="numeric" autocomplete="off" aria-label="The known angle in degrees">
+          </div>
+          <p class="pNote">Or drag the white handle on the transversal (at the start and the end).</p>
+          <div style="margin-top:6px"><button class="chipBtn" id="genBtn" type="button">&#9860; New angle and position</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Why are they related?</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> relationship &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const D2R = Math.PI / 180;
+
+  /* THE GEOMETRY: two parallel lines, a transversal crossing them at P (top) and Q (bottom). At each crossing
+     four corners: TR (between up-the-transversal and right), TL, BL, BR. TR = BL = theta, TL = BR = 180 − theta.
+     Each relationship is PROVED by a move: corresponding = slide P's corner down to Q; alternate = half-turn
+     about the middle of PQ; co-interior = slide down, then the two sit side by side on a straight line. */
+  const STORE = "mmt.parallelAngles.v2";
+  const S = { mode:"corr", theta:62, giv:"BL", step:0, p:1, anim:0, drag:null,
+    set:{ shape:true, move:true, grid:false, unk:"x" } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); if(sv && sv.mode) S.mode = sv.mode; } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
+
+  const sizeOf = c => (c === "TR" || c === "BL") ? S.theta : 180 - S.theta;
+  const PAIRS = { corr:{ TR:"TR", TL:"TL", BL:"BL", BR:"BR" }, alt:{ BL:"TR", BR:"TL" }, co:{ BL:"TL", BR:"TR" } };
+  const target = () => S.mode === "all" ? null : PAIRS[S.mode][S.giv];
+  const X = () => `<span class="x">${S.set.unk}</span>`;
+  const deg = v => `${v}&deg;`;
+  const NAME = { TR:"top right", TL:"top left", BL:"bottom left", BR:"bottom right" };
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const g = S.theta, gv = sizeOf(S.giv), t = target();
+    if(S.mode === "corr") return [
+      { ph:"q", t:"Find the missing angle", m:`${X()} = ?`, tip:`One angle is ${gv}&deg;. How is ${S.set.unk} related to it?` },
+      { ph:"shape", t:"Same position at each crossing", btn:"Look", m:"corresponding angles (an F)", tip:`Both sit in the ${NAME[S.giv]} corner of their crossing.` },
+      { ph:"move", t:"Slide it down the transversal", btn:"Slide", m:`${deg(gv)} &rarr; ${X()}`, tip:"The lines are parallel, so the crossing at Q is an exact copy of the crossing at P." },
+      { ph:"ans", t:"Corresponding angles are equal", btn:"Answer", m:`${X()} = <span class="cG">${deg(gv)}</span>`, tip:"Corresponding angles on parallel lines are equal." }
+    ];
+    if(S.mode === "alt") return [
+      { ph:"q", t:"Find the missing angle", m:`${X()} = ?`, tip:`One angle is ${gv}&deg;. How is ${S.set.unk} related to it?` },
+      { ph:"shape", t:"Inside the lines, opposite sides", btn:"Look", m:"alternate angles (a Z)", tip:"Both are between the parallel lines, on opposite sides of the transversal." },
+      { ph:"move", t:"A half-turn about the middle", btn:"Turn", m:`${deg(gv)} &rarr; ${X()}`, tip:"Turn the given angle half a turn about the midpoint of PQ: it lands exactly on the other one." },
+      { ph:"ans", t:"Alternate angles are equal", btn:"Answer", m:`${X()} = <span class="cG">${deg(gv)}</span>`, tip:"Alternate angles on parallel lines are equal." }
+    ];
+    if(S.mode === "co") return [
+      { ph:"q", t:"Find the missing angle", m:`${X()} = ?`, tip:`One angle is ${gv}&deg;. How is ${S.set.unk} related to it?` },
+      { ph:"shape", t:"Inside the lines, same side", btn:"Look", m:"co-interior angles (a C)", tip:"Both are between the parallel lines, on the same side of the transversal." },
+      { ph:"move", t:"Slide it down beside the other", btn:"Slide", m:`${deg(gv)} sits next to ${X()}`, tip:"Its corresponding copy lands right next to the unknown angle." },
+      { ph:"line", t:"Together they make a straight line", btn:"Straight line", m:`${deg(gv)} + ${X()} = 180&deg;`, tip:"The two angles fill one side of the transversal: a straight angle." },
+      { ph:"ans", t:"Co-interior angles add to 180°", btn:"Answer", m:`${X()} = 180&deg; &minus; ${deg(gv)} = <span class="cG">${deg(180 - gv)}</span>`, tip:"Co-interior angles on parallel lines are supplementary." }
+    ];
+    return [
+      { ph:"q", t:"One angle tells you all eight", m:`one angle: ${deg(gv)}`, tip:"Every other angle in the picture can be found from this one." },
+      { ph:"vert", t:"Vertically opposite", btn:"Opposite", m:`opposite ${deg(gv)} is ${deg(gv)}`, tip:"Vertically opposite angles are equal." },
+      { ph:"lineA", t:"Angles on a straight line", btn:"Straight line", m:`180&deg; &minus; ${deg(gv)} = ${deg(180 - gv)}`, tip:"The two angles next to it make a straight line with it, so each is the rest of 180°." },
+      { ph:"move", t:"Slide the crossing down", btn:"Slide", m:"P's four angles fit at Q", tip:"The lines are parallel, so the crossing at Q is an exact copy of the crossing at P." },
+      { ph:"ans", t:"Only two sizes", btn:"All eight", m:`${deg(g)} and ${deg(180 - g)}`, tip:`Four angles of ${g}° and four of ${180 - g}°: each pair adds to 180°.` }
+    ];
+  }
+  const ph = () => ST[S.step].ph;
+  const reached = n => { const i = ST.findIndex(s => s.ph === n); return i > -1 && S.step >= i; };
+
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(260, wrap.clientHeight);
+    const y1 = H * .3, y2 = H * .72, dy = y2 - y1;
+    const dx = dy / Math.tan(S.theta * D2R);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    return { W, H, y1, y2, P:[W / 2 + dx / 2, y1], Q:[W / 2 - dx / 2, y2], x0:W * .06, x1:W * .94, r:clamp(Math.min(W, H) * .085, 26, 58), fsz:clamp(H * .055, 15, 26) * fs };
+  }
+  // ray angles (screen, y down): right 0, left 180, up the transversal = -theta, down = 180 - theta
+  const RAY = () => ({ R:0, L:180, U:-S.theta, D:180 - S.theta });
+  const CORNER = { TR:["U", "R"], TL:["L", "U"], BL:["D", "L"], BR:["R", "D"] };   // clockwise from first to second? normalised below
+  function cornerArc(c){
+    const r = RAY(), [a, b] = CORNER[c];
+    let s = r[a], e = r[b];
+    // go the short way between the two rays (every corner is under 180)
+    let d = ((e - s) % 360 + 360) % 360; if(d > 180){ const t = s; s = e; e = t; d = 360 - d; }
+    return { s, d };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function wedgePath(cx, cy, s, d, r){
+    const a1 = s * D2R, a2 = (s + d) * D2R;
+    return `M${cx},${cy} L${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} A${r},${r} 0 0 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)} Z`;
+  }
+  // draw a corner wedge at point O, optionally transformed (translate tx,ty; rotate rot about pivot)
+  function wedge(parent, O, c, cls, label, o){
+    o = o || {};
+    const { s, d } = cornerArc(c), r = G.r * (o.rs || 1);
+    const g = el("g", {}, parent);
+    if(o.transform) g.setAttribute("transform", o.transform);
+    el("path", { d:wedgePath(O[0], O[1], s, d, r), class:"wedge " + cls }, g);
+    if(label){
+      const mid = (s + d / 2) * D2R, lr = r + G.fsz * (d < 50 ? 1.15 : .95);
+      const t = txt(g, O[0] + lr * Math.cos(mid), O[1] + lr * Math.sin(mid), label, "alab " + cls, G.fsz);
+      if(o.rot) t.setAttribute("transform", `rotate(${-o.rot} ${O[0] + lr * Math.cos(mid)} ${O[1] + lr * Math.sin(mid)})`);
+    }
+    return g;
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = G.P, Q = G.Q, ph0 = ph(), p = S.p, t = target();
+    if(S.set.grid){ const g = el("g", { class:"grid" }, svg); for(let x = 0; x < G.W; x += 28) el("line", { x1:x, y1:0, x2:x, y2:G.H }, g); for(let y = 0; y < G.H; y += 28) el("line", { x1:0, y1:y, x2:G.W, y2:y }, g); }
+    // lines
+    el("line", { x1:G.x0, y1:G.y1, x2:G.x1, y2:G.y1, class:"pline" }, svg);
+    el("line", { x1:G.x0, y1:G.y2, x2:G.x1, y2:G.y2, class:"pline" }, svg);
+    [G.y1, G.y2].forEach(y => { const mx = G.x0 + (G.x1 - G.x0) * .12, s = 8; el("path", { d:`M${mx - s} ${y - s} L${mx} ${y} L${mx - s} ${y + s}`, class:"parMark" }, svg); });
+    const ux = Math.cos(-S.theta * D2R), uy = Math.sin(-S.theta * D2R), ext = Math.min(G.W, G.H) * .26;
+    el("line", { x1:Q[0] - ux * ext, y1:Q[1] - uy * ext, x2:P[0] + ux * ext, y2:P[1] + uy * ext, class:"tline" }, svg);
+    // the F / Z / C shape
+    if(S.set.shape && t && (ph0 === "shape" || (reached("shape") && ph0 !== "ans" && ph0 !== "q"))){
+      const op = ph0 === "shape" ? p : .55;
+      shapePath(svg, op, t);
+    }
+    // wedges
+    const W1 = el("g", {}, svg);
+    if(S.mode !== "all"){
+      wedge(W1, P, S.giv, "given", deg2(sizeOf(S.giv)));
+      const done = reached("ans");
+      wedge(W1, Q, t, done ? "found" : "target", done ? deg2(sizeOf(t)) : S.set.unk);
+      if(S.set.move && (ph0 === "move" || ph0 === "line")) moving(W1, ph0 === "move" ? p : 1, t);
+      if(ph0 === "line"){
+        // the slid copy and the unknown fill one side of the transversal: a semicircle from up-the-line to down-the-line
+        const R2 = G.r + G.fsz * 2.3, u = -S.theta * D2R, right = S.giv === "BR";
+        const a = el("path", { d:`M${Q[0] + R2 * Math.cos(u)} ${Q[1] + R2 * Math.sin(u)} A${R2} ${R2} 0 0 ${right ? 1 : 0} ${Q[0] - R2 * Math.cos(u)} ${Q[1] - R2 * Math.sin(u)}`, class:"straight" }, W1);
+        a.setAttribute("opacity", Math.min(1, p * 1.6));
+      }
+    } else {
+      allEight(W1, ph0, p);
+    }
+    // points + handle
+    txt(svg, P[0] + 14, P[1] - 16, "P", "ptLab", G.fsz * .7);
+    txt(svg, Q[0] - 14, Q[1] + 18, "Q", "ptLab", G.fsz * .7);
+    const canDrag = S.step === 0 || S.step === ST.length - 1;
+    const hx = P[0] + ux * ext * .78, hy = P[1] + uy * ext * .78;
+    const h = el("circle", { cx:hx, cy:hy, r:11, class:"handle" + (canDrag ? "" : " off"), id:"hdl" }, svg);
+    h.addEventListener("pointerdown", onDown);
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `Two parallel lines cut by a transversal. The known angle is ${sizeOf(S.giv)} degrees.`);
+  }
+  const deg2 = v => `${v}°`;
+  function shapePath(svg, op, t){
+    const P = G.P, Q = G.Q, L = G.r * 2.6, r = RAY();
+    const dir = a => [Math.cos(a * D2R), Math.sin(a * D2R)];
+    const side = c => (c === "TR" || c === "BR") ? r.R : r.L;
+    const vert = c => (c === "TR" || c === "TL") ? r.U : r.D;
+    let pts;
+    if(S.mode === "corr"){
+      const h = dir(side(S.giv)), v = dir(vert(S.giv));
+      const top = (S.giv === "TR" || S.giv === "TL");
+      const a = top ? [P[0] + v[0] * L, P[1] + v[1] * L] : P, b = top ? Q : [Q[0] + v[0] * L, Q[1] + v[1] * L];
+      el("path", { d:`M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${P[0]} ${P[1]} L${P[0] + h[0] * L} ${P[1] + h[1] * L} M${Q[0]} ${Q[1]} L${Q[0] + h[0] * L} ${Q[1] + h[1] * L}`, class:"shape", opacity:op }, svg);
+      return;
+    }
+    const hP = dir(side(S.giv)), hQ = dir(side(t));
+    pts = [[P[0] + hP[0] * L, P[1] + hP[1] * L], P, Q, [Q[0] + hQ[0] * L, Q[1] + hQ[1] * L]];
+    el("path", { d:"M" + pts.map(q => q[0] + " " + q[1]).join(" L"), class:"shape", opacity:op }, svg);
+  }
+  // the given angle moving onto the target (or, for co-interior, onto the corner next to it)
+  function moving(parent, f, t){
+    const P = G.P, Q = G.Q, e = easeIO(f);
+    if(S.mode === "alt"){
+      const M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], rot = 180 * e;
+      el("circle", { cx:M[0], cy:M[1], r:6, class:"mid" }, parent);
+      const R2 = Math.hypot(P[0] - M[0], P[1] - M[1]) * .45;
+      el("path", { d:`M${M[0] + R2} ${M[1]} A${R2} ${R2} 0 1 1 ${M[0] - R2} ${M[1]}`, class:"turnArc", opacity:.8 }, parent);
+      wedge(parent, P, S.giv, "copy", deg2(sizeOf(S.giv)), { transform:`rotate(${rot} ${M[0]} ${M[1]})`, rot });
+      return;
+    }
+    const tx = (Q[0] - P[0]) * e, ty = (Q[1] - P[1]) * e;
+    wedge(parent, P, S.giv, "copy", deg2(sizeOf(S.giv)), { transform:`translate(${tx} ${ty})` });
+  }
+  function allEight(parent, ph0, p){
+    const P = G.P, Q = G.Q, c0 = S.giv, opp = { TR:"BL", BL:"TR", TL:"BR", BR:"TL" }[c0];
+    const adj = (c0 === "TR" || c0 === "BL") ? ["TL", "BR"] : ["TR", "BL"];
+    wedge(parent, P, c0, "given", deg2(sizeOf(c0)));
+    if(reached("vert")) wedge(parent, P, opp, ph0 === "vert" && p < 1 ? "copy" : "found", (ph0 !== "vert" || p > .5) ? deg2(sizeOf(opp)) : "", ph0 === "vert" ? { rs:.4 + .6 * easeIO(p) } : null);
+    if(reached("lineA")) adj.forEach(c => wedge(parent, P, c, "other", (ph0 !== "lineA" || p > .5) ? deg2(sizeOf(c)) : "", ph0 === "lineA" ? { rs:.4 + .6 * easeIO(p) } : null));
+    if(reached("move")){
+      const e = ph0 === "move" ? easeIO(p) : 1, tx = (Q[0] - P[0]) * e, ty = (Q[1] - P[1]) * e;
+      ["TR", "TL", "BL", "BR"].forEach(c => {
+        const same = (c === "TR" || c === "BL") === (c0 === "TR" || c0 === "BL");
+        wedge(parent, P, c, same ? "found" : "other", deg2(sizeOf(c)), { transform:`translate(${tx} ${ty})` });
+      });
+    }
+  }
+  function paintStmt(){
+    const P = ph(), gv = sizeOf(S.giv);
+    let h;
+    if(S.mode === "all"){
+      if(P === "ans") h = `<span class="cB">${deg(S.theta)}</span> + <span style="color:#6d28d9">${deg(180 - S.theta)}</span> = 180&deg;`;
+      else h = ST[S.step].m;
+    } else if(P === "ans"){
+      h = S.mode === "co" ? `${X()} = 180&deg; &minus; ${deg(gv)} = <span class="cG">${deg(180 - gv)}</span>` : `${X()} = <span class="cG">${deg(gv)}</span>`;
+    } else if(P === "line") h = `${deg(gv)} + ${X()} = 180&deg;`;
+    else h = `${X()} = <span class="q" style="color:var(--line-soft)">?</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    $("angSlider").value = sizeOf(S.giv); $("angIn").value = sizeOf(S.giv);
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => P === "move" ? (S.mode === "alt" ? 1500 : 1200) : (P === "shape" || P === "line" || P === "vert" || P === "lineA") ? 600 : 0;
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(800, d * .55), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+
+  function setTheta(th){ S.theta = clamp(Math.round(th), 25, 155); if(Math.abs(S.theta - 90) < 4) S.theta = S.theta < 90 ? 86 : 94; ST = steps(); }
+  function newQ(){
+    stopAnim();
+    let th; do { th = rnd(30, 150); } while(Math.abs(th - 90) < 8 || th === S.theta);
+    const opts = Object.keys(PAIRS[S.mode] || PAIRS.corr);
+    S.giv = pick(S.mode === "all" ? ["TR", "TL", "BL", "BR"] : opts);
+    setTheta(th); S.step = 0; S.p = 1; render();
+  }
+  function setMode(m){
+    stopAnim(); S.mode = m; save();
+    ["corr", "alt", "co", "all"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === m)));
+    if(m !== "all" && !PAIRS[m][S.giv]) S.giv = pick(Object.keys(PAIRS[m]));
+    ST = steps(); S.step = 0; S.p = 1; render();
+  }
+
+  /* ------------------------------------------------------------ dragging the transversal */
+  function onDown(e){
+    if(!(S.step === 0 || S.step === ST.length - 1)) return;
+    e.preventDefault(); stopAnim();
+    S.drag = e.pointerId;
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  }
+  function onMove(e){
+    if(S.drag !== e.pointerId) return;
+    const svg = $("board"), rect = svg.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * G.W / rect.width, y = (e.clientY - rect.top) * G.H / rect.height;
+    const mx = G.W / 2, my = (G.y1 + G.y2) / 2;
+    const th = Math.atan2(my - y, x - mx) / D2R;
+    if(th > 15 && th < 165){ const before = S.theta; setTheta(th); if(before !== S.theta) render(); }
+  }
+  function onUp(e){ if(S.drag !== e.pointerId) return; S.drag = null; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => document.removeEventListener(n, [onMove, onUp, onUp][i])); }
+
+  /* ------------------------------------------------------------ panel + settings */
+  function fromPanel(v){
+    v = Math.round(Number(v)); if(!Number.isFinite(v)) return;
+    const want = clamp(v, 25, 155);
+    // the panel sets the KNOWN angle; theta is the TR/BL size
+    setTheta((S.giv === "TR" || S.giv === "BL") ? want : 180 - want);
+    if(S.step !== 0 && S.step !== ST.length - 1) S.step = 0;
+    render();
+  }
+  $("angSlider").addEventListener("input", e => fromPanel(e.target.value));
+  $("angIn").addEventListener("change", e => fromPanel(e.target.value));
+  $("angIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); fromPanel(e.target.value); e.target.blur(); } });
+  $("genBtn").addEventListener("click", newQ);
+  ["corr", "alt", "co", "all"].forEach(k => { $("mode_" + k).addEventListener("click", () => setMode(k)); $("mode_" + k).setAttribute("aria-selected", String(k === S.mode)); });
+  $("shapeToggle").checked = S.set.shape; $("moveToggle").checked = S.set.move; $("gridToggle").checked = S.set.grid; $("unkSel").value = S.set.unk;
+  $("shapeToggle").addEventListener("change", e => { S.set.shape = e.target.checked; save(); render(); });
+  $("moveToggle").addEventListener("change", e => { S.set.move = e.target.checked; save(); render(); });
+  $("gridToggle").addEventListener("change", e => { S.set.grid = e.target.checked; save(); render(); });
+  $("unkSel").addEventListener("change", e => { S.set.unk = e.target.value; save(); ST = steps(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim && S.drag == null) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("corr"), "2":() => setMode("alt"), "3":() => setMode("co"), "4":() => setMode("all") }
+  });
+  window.__AP__ = { S, get ST(){ return ST; }, setMode, setTheta:v => { setTheta(v); render(); }, newQ, go, next, back, again, showAll, render, shell:() => shell };
+  if(S.mode !== "all" && !PAIRS[S.mode][S.giv]) S.giv = Object.keys(PAIRS[S.mode])[0];
+  setTheta(62); render();
+})();
+</script>
+</body>
+</html>

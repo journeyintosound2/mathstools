@@ -4,216 +4,311 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Fraction Bar + Number Line | Mills Maths Tools</title>
-
+  <meta name="description" content="Place a fraction on the number line: cut each whole into equal parts, count the parts, see where it lands and which fractions land on the same point. Then see the fraction as a division." />
   <style>
     :root{
-      --bg:#f8fafc;
-      --card:#ffffff;
-      --ink:#0f172a;
-      --muted:#64748b;
-      --border:#e2e8f0;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
       --shadow:0 18px 45px rgba(15,23,42,.13);
-      --blue:#2563eb;
-      --blue-dark:#1d4ed8;
-      --green:#22c55e;
-      --purple:#7c3aed;
-      --orange:#f97316;
-      --line:#334155;
-      --line-soft:#94a3b8;
-      --pink:#db2777;
-      --pink-soft:#fce7f3;
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
       --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
       --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
-      --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
     }
-
     *{ box-sizing:border-box; }
-    html,body{ min-height:100%; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family:var(--uiFont);
-      color:var(--ink);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
       background:
         radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
         radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
         var(--bg);
       overflow-x:hidden;
     }
-    button,input{ font:inherit; }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    .app{ min-height:100dvh; display:flex; flex-direction:column; min-width:0; }
-
+    /* ---------- topbar (shared MMT shell) ---------- */
     .mmtTopbar{
-      position:relative; z-index:40;
+      position:relative; z-index:40; flex:0 0 auto;
       background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
       color:white; padding:14px 24px;
-      display:grid; grid-template-columns:minmax(220px,1fr) auto minmax(300px,1fr);
-      align-items:center; gap:18px;
-      box-shadow:0 10px 28px rgba(15,23,42,.22);
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
-    .mmtBrand{
-      display:flex; align-items:center; gap:12px; justify-self:start;
-      text-decoration:none; color:white; border-radius:14px; padding:8px 12px;
-      margin-left:-12px; font-weight:900;
-      transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
-    }
-    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px);
-      box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
-    .mmtBrandLogo{
-      width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8;
-      display:grid; place-items:center; font-weight:1000; letter-spacing:-.08em;
-      box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto;
-    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
     .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
     .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
-    .mmtTopTitle{
-      font-weight:850; font-size:clamp(1.1rem,2vw,1.6rem); letter-spacing:-.04em;
-      text-align:center; color:white; white-space:nowrap;
-    }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
     .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
-
-    .btn{
-      appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14);
-      color:white; padding:11px 15px; border-radius:14px; font-weight:900; font-size:15px;
-      cursor:pointer; transition:.18s ease; user-select:none;
-    }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
     .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
-    .btn:active{ transform:translateY(0); }
     .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
     .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
     .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
-    .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
 
-    .toolsWrap{ position:relative; display:inline-flex; }
-    .toolsMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:210px; background:#fff; color:var(--ink);
-      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22); padding:7px; display:none; z-index:120; }
-    .toolsMenu.open{ display:grid; gap:4px; }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
     .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
       color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
-    .toolLink::after{ content:'›'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
     .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
     .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
-
-    .layout{
-      width:min(1200px, calc(100vw - 48px));
-      margin:24px auto 14px;
-      background:rgba(255,255,255,.94);
-      border:1px solid rgba(226,232,240,.9);
-      border-radius:26px; box-shadow:var(--shadow); overflow:hidden;
-      display:block; position:relative;
-    }
-
-    /* Stage */
-    .stage{ padding:20px clamp(14px,3vw,34px) 26px; display:flex; flex-direction:column; gap:14px; min-width:0; }
-    .topRow{ display:flex; gap:14px; align-items:stretch; }
-    .eqCard{
-      flex:1; min-width:0;
-      background:white; border:1px solid var(--border); border-radius:20px;
-      padding:16px 20px; display:flex; flex-direction:column; align-items:center; gap:8px;
-    }
-    .eqEyebrow{ font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:950; }
-
-    /* editable fraction ("the number") */
-    .fracEditor{ display:flex; align-items:center; gap:18px; justify-content:center; }
-    .fracStack{ display:flex; flex-direction:column; align-items:center; gap:8px; }
-    .fracStack .barSep{ width:104px; height:4px; background:var(--line); border-radius:2px; }
-    .numBox{
-      width:112px; text-align:center; border:2px solid var(--border); border-radius:14px;
-      padding:4px 8px; background:#fff; color:var(--ink); font-family:var(--mathFont);
-      font-weight:700; font-size:clamp(1.9rem,4vw,2.6rem); line-height:1.1; outline:none;
-      transition:border-color .18s ease, box-shadow .18s ease;
-    }
-    .numBox:hover{ border-color:var(--line-soft); }
-    .numBox:focus{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
-    .numBox.bad{ border-color:var(--pink); box-shadow:0 0 0 4px rgba(219,39,119,.16); }
-    @keyframes numPulse{ 0%{transform:scale(1);} 35%{transform:scale(1.32); border-color:var(--purple);} 100%{transform:scale(1);} }
-    .numBox.pulse{ animation:numPulse .6s ease; }
-    .enterBtn{
-      appearance:none; border:1px solid var(--blue); background:var(--blue); color:#fff;
-      font-weight:900; font-size:1rem; padding:11px 20px; border-radius:13px; cursor:pointer;
-      box-shadow:0 8px 20px rgba(37,99,235,.22); transition:.16s ease;
-    }
-    .enterBtn:hover{ background:var(--blue-dark); transform:translateY(-1px); }
-    .enterBtn:active{ transform:translateY(0); }
-    .enterBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.3); }
-
-    .inputMsg{ min-height:16px; margin:0; font-size:.86rem; font-weight:750; color:var(--pink); text-align:center; }
-    .eqNote{ font-size:.9rem; font-weight:750; color:var(--muted); min-height:1.1em; text-align:center; }
-    .eqNote.good{ color:var(--green); }
-
-    .animateBtn{
-      appearance:none; border:1px solid var(--purple); background:var(--purple); color:#fff;
-      font-weight:900; font-size:.96rem; padding:11px 16px; border-radius:13px; cursor:pointer;
-      box-shadow:0 8px 20px rgba(124,58,237,.24); transition:.16s ease; margin-top:6px; white-space:nowrap;
-    }
-    .animateBtn:hover:not(:disabled){ background:#6d28d9; transform:translateY(-1px); }
-    .animateBtn:disabled{ opacity:.45; cursor:not-allowed; }
-    .animateBtn.stop{ background:#ef4444; border-color:#ef4444; box-shadow:0 8px 20px rgba(239,68,68,.24); }
-    .animateBtn.stop:hover:not(:disabled){ background:#dc2626; }
-
-    /* in-place animation controls */
-    .switchColumn.faded .sw{ opacity:.4; pointer-events:none; transition:opacity .3s ease; }
-    .animArrows{ display:flex; align-items:center; justify-content:center; gap:16px; padding-top:8px; }
-    .arrowBtn{
-      width:46px; height:46px; border-radius:50%; border:1px solid var(--border); background:#fff;
-      color:var(--purple); font-size:1.6rem; font-weight:900; line-height:1; cursor:pointer;
-      display:grid; place-items:center; box-shadow:0 8px 20px rgba(15,23,42,.12); transition:.16s ease; flex:0 0 auto;
-    }
-    .arrowBtn:hover:not(:disabled){ transform:translateY(-1px); background:#faf5ff; }
-    .arrowBtn:disabled{ opacity:.35; cursor:not-allowed; }
-    .animCaption{ font-size:clamp(.98rem,1.9vw,1.14rem); font-weight:750; color:var(--ink); line-height:1.4; text-align:center; min-width:min(60vw,540px); }
-    .animCaption .hl{ color:var(--purple); font-weight:900; }
-    .animCaption .dec{ color:var(--blue); font-weight:900; }
-
-    .stage.animOn .legend, .stage.animOn .dragHint{ display:none; }
-    .stage.animOn .nline{ cursor:default; }
-    [hidden]{ display:none !important; }
-
-    .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; }
-    .frac .n{ padding:0 .3em .05em; }
-    .frac .d{ padding:.06em .3em 0; border-top:.08em solid currentColor; }
-    .mixed{ display:inline-flex; align-items:center; gap:.14em; }   /* whole number centred about the fraction */
-    .mixed .w{ font-weight:800; }
-
-    /* iOS-style switches, stacked vertically beside "The number" */
-    .switchColumn{
-      background:white; border:1px solid var(--border); border-radius:20px;
-      padding:16px 22px; display:flex; flex-direction:column; gap:16px; justify-content:center;
-      flex:0 0 auto;
-    }
-    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.98rem; white-space:nowrap; }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
     .sw input{ position:absolute; opacity:0; width:0; height:0; }
-    .sw .track{ position:relative; width:52px; height:30px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
-    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
-    .sw.swOff{ opacity:.42; pointer-events:none; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
     .sw input:checked + .track{ background:var(--green); }
-    .sw input:checked + .track::after{ transform:translateX(22px); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
     .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .svgCard{ background:white; border:1px solid var(--border); border-radius:22px; padding:14px clamp(8px,2vw,18px) 12px; }
-    .lineholder{ position:relative; width:100%; border-radius:14px; }
-    .nline{ width:100%; height:auto; max-height:52vh; display:block; margin:0 auto; touch-action:none; cursor:ew-resize; user-select:none; -webkit-user-select:none; }
-    .nline text{ font-family:var(--mathFont); }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .legend{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; padding-top:2px; }
-    .legend span{ display:inline-flex; align-items:center; gap:8px; font-size:.86rem; font-weight:800; color:var(--line); }
-    .legend i{ width:16px; height:16px; border-radius:5px; display:inline-block; }
-    .legend .lp i{ background:var(--blue); }
-    .legend .lr i{ background:#c7d9f7; }
-    .legend.hidden{ display:none; }
-    .dragHint{ text-align:center; font-size:.82rem; font-weight:700; color:var(--muted); margin:0; }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    @media (max-width:900px){
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
       .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
       .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
-      .layout{ width:calc(100vw - 24px); }
-      .numBox{ width:88px; }
-      .topRow{ flex-direction:column; }
-      .switchColumn{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:12px 22px; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
     }
-    @media (prefers-reduced-motion:reduce){
-      *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
-    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ---------- Fraction Bar + Number Line ---------- */
+    .stmt{ font-size:clamp(2rem,3.6vw,3.1rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.3rem,4.2vw,3.6rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.6rem,4.9vw,4.2rem); }
+    .stmt .g{ color:var(--green-dark); } .stmt .b{ color:var(--blue-dark); } .stmt .p{ color:var(--purple-dark); } .stmt .q{ color:var(--line-soft); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; font-size:.72em; margin:0 .08em; }
+    .frac .n{ padding:0 .25em .05em; } .frac .d{ padding:.06em .25em 0; border-top:.08em solid currentColor; }
+    .mixed{ display:inline-flex; align-items:center; gap:.12em; }
+    #nline{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #nline.drag{ cursor:ew-resize; }
+    #nline text{ font-family:var(--mathFont); }
+    .fracIn{ display:flex; align-items:center; gap:12px; }
+    .fracStack{ display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+    .fracStack .numIn{ width:3.6em; height:42px; font-size:1.5rem; }
+    .fracStack .bar{ width:100%; height:3px; border-radius:2px; background:var(--ink); }
+    .exRow{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+    .exRow .chipBtn{ font-family:var(--mathFont); font-size:1rem; padding:5px 10px; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--red); }
+    .sLine .m .frac{ font-size:.78em; } .hint .frac{ font-size:.8em; }
+    .sLine .m .b, .hint .b{ color:var(--blue-dark); } .sLine .m .p, .hint .p{ color:var(--purple-dark); } .sLine .m .g, .hint .g{ color:var(--green-dark); }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -227,7 +322,7 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <header class="mmtTopbar">
       <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
         <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
@@ -235,609 +330,572 @@
       </a>
       <div class="mmtTopTitle">Fraction Bar + Number Line</div>
       <div class="topActions">
-        <div class="toolsWrap">
-          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools ▾</button>
-          <nav class="toolsMenu" id="toolsMenu" aria-label="Related tools">
-            <a class="toolLink" href="/interactive-tools/stage-4/number/fraction-to-percentage/">Fraction to Percentage<small>The same fraction, named as a percentage</small></a>
-            <a class="toolLink" href="/online-quizzes/stage-4/number/fraction-thinking-quest.html">Student Quiz<small>Fractions Number Line Quiz</small></a>
-            <a class="toolLink" href="/interactive-tools/stage-4/number/multiplying-fractions-area-model/">Multiplying Fractions &mdash; Area Model<small>A unit square cut both ways: where the shadings cross is the product</small></a>
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Picture</div>
+            <label class="selRow"><span>Show it as</span>
+              <select id="viewSel" aria-label="Picture">
+                <option value="line" selected>A number line</option>
+                <option value="bar">A fraction bar</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="keepBarToggle" checked><span class="track"></span><span>Keep the counted length on the line</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Labels</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="mixedToggle" checked><span class="track"></span><span>Mixed numbers past 1</span></label>
+            <label class="sw"><input type="checkbox" id="decimalToggle"><span class="track"></span><span>Decimal at the point</span></label>
+            <label class="sw"><input type="checkbox" id="unitToggle" checked><span class="track"></span><span>Label the parts (when there are few)</span></label>
           </nav>
         </div>
-        <button class="btn" id="topExampleBtn" type="button">Example: 4/10</button>
-        <button class="btn btn-primary" id="topResetBtn" type="button">Reset</button>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/online-quizzes/stage-4/number/fraction-thinking-quest.html">Student Quiz<small>Fractions Number Line Quiz</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/fraction-to-percentage/">Fraction to Percentage<small>The same fraction, named as a percentage</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/fraction-grid-number-line/">Fraction Grid to Number Line<small>Hundredths on a grid and a line</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/multiplying-fractions-area-model/">Multiplying Fractions &mdash; Area Model<small>Where the shadings cross is the product</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New fraction (Enter)">New fraction</button>
       </div>
     </header>
 
-    <main class="layout" id="layout">
-      <section class="stage" id="stage">
-        <div class="topRow" id="topRow">
-          <div class="eqCard">
-            <div class="eqEyebrow">The number — type a fraction</div>
-            <div class="fracEditor">
-              <div class="fracStack">
-                <input class="numBox" id="numInput" inputmode="numeric" autocomplete="off" value="4" aria-label="Numerator" />
-                <span class="barSep" aria-hidden="true"></span>
-                <input class="numBox" id="denInput" inputmode="numeric" autocomplete="off" value="10" aria-label="Denominator" />
-              </div>
-              <button class="enterBtn" id="useBtn" type="button">Enter</button>
-            </div>
-            <p class="inputMsg" id="inputMsg"></p>
-            <div class="eqNote" id="eqNote"></div>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Which way?">
+            <button class="modeBtn" data-mode="place" role="tab" aria-selected="true" type="button" title="Place it: cut the wholes, count the parts (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 14h20M2 10v8M22 10v8M7 12v4M12 12v4M17 12v4"/><circle cx="12" cy="14" r="2.3" fill="currentColor"/></svg></span>
+              <span class="txt">Place it<small>cut, then count</small></span>
+            </button>
+            <button class="modeBtn" data-mode="div" role="tab" aria-selected="false" type="button" title="A fraction is a division (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.6" fill="currentColor"/><circle cx="12" cy="17.5" r="1.6" fill="currentColor"/></svg></span>
+              <span class="txt">A division<small>a &divide; b</small></span>
+            </button>
           </div>
-
-          <div class="switchColumn" id="switchBar">
-            <label class="sw"><input type="checkbox" id="lineToggle" checked><span class="track"></span><span>Show number line</span></label>
-            <label class="sw"><input type="checkbox" id="barToggle"><span class="track"></span><span>Fraction bar</span></label>
-            <label class="sw"><input type="checkbox" id="decimalToggle"><span class="track"></span><span>Decimal</span></label>
-            <label class="sw"><input type="checkbox" id="simplifyToggle"><span class="track"></span><span>Simplify</span></label>
-            <label class="sw"><input type="checkbox" id="mixedToggle" checked><span class="track"></span><span>Mixed number</span></label>
-            <button class="animateBtn" id="animateBtn" type="button">▶ Animate 4 ÷ 10</button>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-FRC-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div class="svgCard">
-          <div class="lineholder">
-            <svg class="nline" id="nline" viewBox="0 0 1000 300" role="img" aria-label="Fraction on a number line"></svg>
-          </div>
-          <div class="animArrows" id="animArrows" hidden>
-            <button class="arrowBtn" id="animBack" type="button" aria-label="Previous step">‹</button>
-            <div class="animCaption" id="animCaption"></div>
-            <button class="arrowBtn" id="animNext" type="button" aria-label="Next step">›</button>
-          </div>
-          <div class="legend hidden" id="legend">
-            <span class="lp"><i></i>Shaded part</span>
-            <span class="lr"><i></i>Rest of the whole</span>
-          </div>
-          <p class="dragHint">Tip: drag to change the fraction.</p>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap"><svg id="nline" role="img" aria-label="Fraction on a number line"></svg></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
         </div>
       </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The fraction">
+          <div class="pHead"><span class="pTitle">The fraction</span></div>
+          <div class="fracIn">
+            <span class="fracStack">
+              <input class="numIn" id="numIn" type="number" inputmode="numeric" min="0" max="400" aria-label="Numerator">
+              <span class="bar"></span>
+              <input class="numIn" id="denIn" type="number" inputmode="numeric" min="2" max="100" aria-label="Denominator">
+            </span>
+            <p class="pNote" style="margin:0">Type a fraction, or drag along the line once it is placed.</p>
+          </div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <div class="exRow" id="exRow"></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Place it</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> way &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
     </main>
   </div>
 
-  <script>
-  (function(){
-    "use strict";
-    const $ = id => document.getElementById(id);
-    const NS = "http://www.w3.org/2000/svg";
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-    const DEN_MIN = 2, DEN_MAX = 100, NUM_MAX = 400;
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-    const state = {
-      num:4, den:10,
-      showBar:false, showDecimal:false, simplify:false, mixed:true, showLine:true,
-      rangeMax:1,      // right end of the number line
-      animMode:false,  // the division walkthrough is active
-      animStep:1       // 1..3
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+
+  /* THE IDEA (Place it): the bottom number says how many equal parts each whole is cut into, the top number how
+     many of those parts to count from 0. So the class watches the wholes being cut, then counts 1/5, 2/5, 3/5 …
+     along the line until it lands. Equivalent fractions land on the SAME point: the coarser (or finer) cut is drawn
+     over the line and passes through it.
+     A DIVISION: a/b is also a ÷ b — a as a length, shared into b equal parts; one part lands exactly on a/b. */
+  const S = { n:3, d:5, mode:"place", step:0, P:null, anim:0, drag:false,
+    set:{ view:"line", keep:true, mixed:true, decimal:false, unit:true } };
+  const STORE = "mmt.fracBarLine.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv){ if(sv.set) Object.assign(S.set, sv.set); if(["place", "div"].includes(sv.mode)) S.mode = sv.mode; if(sv.n != null){ S.n = sv.n; S.d = sv.d; } } } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode, n:S.n, d:S.d })); } catch(e){} };
+
+  /* ------------------------------------------------------------ maths */
+  function decimalStr(num, den){
+    const ip = Math.floor(num / den); let rem = num % den;
+    if(rem === 0) return String(ip);
+    const digits = [], seen = {}; let rs = -1;
+    while(rem !== 0){ if(seen[rem] !== undefined){ rs = seen[rem]; break; } seen[rem] = digits.length; rem *= 10; digits.push(Math.floor(rem / den)); rem %= den; }
+    if(rs < 0) return ip + "." + digits.join("");
+    const rep = digits.slice(rs), D = "̇";
+    return ip + "." + digits.slice(0, rs).join("") + (rep.length === 1 ? rep[0] + D : rep[0] + D + rep.slice(1, -1).join("") + rep[rep.length - 1] + D);
+  }
+  const fracH = (n, d, cls) => `<span class="frac ${cls || ""}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  function numH(n, d, cls){
+    if(n % d === 0) return `<span class="${cls || ""}">${n / d}</span>`;
+    if(S.set.mixed && n > d) return `<span class="mixed ${cls || ""}"><span>${Math.floor(n / d)}</span>${fracH(n % d, d)}</span>`;
+    return fracH(n, d, cls);
+  }
+  /* the equivalent shown in the last step: the simplest form, or (if already simplest) the one cut twice as fine */
+  function equiv(){
+    const g = gcd(S.n, S.d);
+    if(g > 1 && S.n > 0) return { n:S.n / g, d:S.d / g, coarser:true, k:g };
+    const k = S.d <= 10 ? 2 : 0;
+    return k ? { n:S.n * k, d:S.d * k, coarser:false, k } : null;
+  }
+  const R = () => Math.max(1, Math.ceil(S.n / S.d - 1e-9));
+
+  /* ------------------------------------------------------------ the steps */
+  function stepsPlace(){
+    const n = S.n, d = S.d, w = R(), e = equiv();
+    const out = [
+      { ph:"whole", t: w === 1 ? "One whole, from 0 to 1" : `${w} wholes, from 0 to ${w}`, m:`${fracH(n, d, "b")} = ?`, tip:"What does the bottom number tell us?" },
+      { ph:"cut", t:`Cut each whole into ${d} equal parts`, btn:"Cut it", m:`each part is ${fracH(1, d, "p")}`, tip:`The bottom number, ${d}, is how many equal parts make one whole.` },
+      { ph:"count", t:`Count ${n} parts from 0`, btn:`Count ${n}`, m: n <= 6 ? Array.from({ length:n }, (_, i) => fracH(i + 1, d)).join(", ") : `${fracH(1, d)}, ${fracH(2, d)}, ${fracH(3, d)} &hellip; ${fracH(n, d, "b")}`, tip:`The top number, ${n}, is how many of those parts we count.` },
+      { ph:"point", t:"That is where it sits", btn:"Mark it", m:`${fracH(n, d, "b")}${n > d && n % d && S.set.mixed ? ` = ${numH(n, d, "b")}` : ""}${n % d === 0 && n ? ` = ${n / d}` : ""}${S.set.decimal ? ` = ${decimalStr(n, d)}` : ""}`,
+        tip: n > d ? "More parts than make one whole: it lands past 1." : n === d ? `${d} parts make one whole.` : "Fewer parts than make a whole: it lands between 0 and 1." }
+    ];
+    if(e) out.push({ ph:"equiv", t:"Another name for the same point", btn:"Same point?", m:`${fracH(n, d, "b")} = ${fracH(e.n, e.d, "p")}`,
+      tip: e.coarser ? `Cut into ${e.d} parts instead of ${d}: ${e.n} of them land on the same point. Every ${e.k} small parts make one big part.` : `Cut every part in two: ${e.d} parts, and ${e.n} of them land on the same point.` });
+    return out;
+  }
+  function stepsDiv(){
+    const n = S.n, d = S.d;
+    return [
+      { ph:"dq", t:"A fraction is a division", m:`${fracH(n, d, "b")} = ${n} &divide; ${d}`, tip:"Can we see that on the line?" },
+      { ph:"dlen", t:`Start with ${n} as a length`, btn:`${n} as a length`, m:`a length of <b>${n}</b> from 0`, tip:"The top number is the amount being shared." },
+      { ph:"dshare", t:`Share it into ${d} equal parts`, btn:`Share into ${d}`, m:`${n} &divide; ${d}`, tip:"The bottom number is how many equal parts." },
+      { ph:"done", t:"One part lands on the fraction", btn:"One part", m:`${n} &divide; ${d} = <span class="g">${decimalStr(n, d)}</span> = ${fracH(n, d, "b")}`, tip:`One part is exactly where ${n}/${d} sits as a number.` }
+    ];
+  }
+  let ST = [];
+  const rebuild = () => { ST = S.mode === "place" ? stepsPlace() : stepsDiv(); S.step = clamp(S.step, 0, ST.length - 1); };
+
+  /* the picture for each step, as numbers that can be tweened */
+  function target(k){
+    const ph = ST[k].ph, i = n => ST.findIndex(s => s.ph === n);
+    if(S.mode === "place") return { cut:k >= i("cut") ? 1 : 0, count:k >= i("count") ? 1 : 0, point:k >= i("point") ? 1 : 0, eq:ph === "equiv" ? 1 : 0, m:R() + (R() === 1 ? .25 : .15) };
+    const v = S.n / S.d, step = ["dq", "dlen", "dshare", "done"].indexOf(ph);
+    return { int:step <= 1 ? 1 : 0, bracket:step === 1 || step === 2 ? 1 : 0, blue:step >= 2 ? 1 : 0, pt:step === 3 ? 1 : 0, m:step <= 2 ? Math.max(1, S.n) : v * 2.4, remnant:step === 0 ? 1 : 0 };
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  let VB = { W:1000, H:340 };
+  function el(tag, attrs, text){ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(text != null) e.textContent = text; return e; }
+  const HALO = { stroke:"#fff", "stroke-width":"5", "paint-order":"stroke", "stroke-linejoin":"round" };
+  function svgFrac(g, cx, topY, n, d, fs, fill, mixed){
+    const t = (x, y, s, size, fw) => g.appendChild(el("text", Object.assign({ x, y, "text-anchor":"middle", "font-weight":fw || "700", "font-size":size || fs, fill:fill || "var(--line)" }, HALO), s));
+    if(n % d === 0){ t(cx, topY + fs * 1.05, String(n / d), fs * 1.15, "800"); return; }
+    let ws = "", nn = n; if(mixed && n > d){ ws = String(Math.floor(n / d)); nn = n % d; }
+    const cw = fs * .6, bw = Math.max(String(nn).length, String(d).length) * cw + 10, ww = ws ? ws.length * cw * 1.15 + 8 : 0, x0 = cx - (bw + ww) / 2, fx = x0 + ww + bw / 2, by = topY + fs;
+    if(ws) t(x0 + ww / 2, by + fs * .34, ws, fs * 1.15, "800");
+    t(fx, by - fs * .28, String(nn));
+    g.appendChild(el("line", { x1:fx - bw / 2, y1:by, x2:fx + bw / 2, y2:by, stroke:fill || "var(--line)", "stroke-width":Math.max(2, fs * .09), "stroke-linecap":"round" }));
+    t(fx, by + fs * .92, String(d));
+  }
+  function render(){
+    const svg = $("nline"), wrap = $("boardWrap");
+    const w = Math.max(300, wrap.clientWidth), h = Math.max(220, wrap.clientHeight);
+    VB = { W:1000, H:clamp(1000 * h / w, 240, 620) };
+    svg.setAttribute("viewBox", `0 0 ${VB.W} ${VB.H}`);
+    svg.textContent = "";
+    const g = el("g", {}); svg.appendChild(g);
+    if(S.mode === "place") drawPlace(g); else drawDiv(g);
+    svg.classList.toggle("drag", S.mode === "place" && S.step >= ST.findIndex(s => s.ph === "point"));
+  }
+  const LEFT = 80, RIGHT = 920, WID = RIGHT - LEFT;
+  function drawPlace(g){
+    const P = S.P, Y = VB.H * .5, m = P.m, X = v => LEFT + v / m * WID, n = S.n, d = S.d, w = R(), v = n / d;
+    const parts = d * w, bar = S.set.view === "bar";
+    const tickOn = i => clamp(P.cut * (parts + 2) - i, 0, 1);           /* ticks drop in left to right */
+    const countV = P.count * v;                                        /* the counted length so far */
+    const counted = Math.floor(countV * d + 1e-6);
+    if(bar){
+      const bh = Math.min(140, VB.H * .32), bt = Y - bh / 2;
+      for(let i = 0; i < parts; i++){
+        const x0 = X(i / d), x1 = X((i + 1) / d), fill = Math.min(1, Math.max(0, countV * d - i));
+        if(fill > 0) g.appendChild(el("rect", { x:x0, y:bt, width:(x1 - x0) * fill, height:bh, fill:"var(--blue)", "fill-opacity":.85 }));
+        if(i > 0 && i % d) g.appendChild(el("line", { x1:x0, y1:bt, x2:x0, y2:bt + bh, stroke:"var(--line)", "stroke-width":2, opacity:tickOn(i) }));
+      }
+      for(let k = 1; k < w; k++) g.appendChild(el("line", { x1:X(k), y1:bt - 8, x2:X(k), y2:bt + bh + 8, stroke:"var(--line)", "stroke-width":3.5 }));
+      g.appendChild(el("rect", { x:X(0), y:bt, width:X(w) - X(0), height:bh, fill:"none", stroke:"var(--line)", "stroke-width":3, rx:6 }));
+      for(let k = 0; k <= w; k++) g.appendChild(el("text", { x:X(k), y:bt - 16, "text-anchor":"middle", "font-weight":800, "font-size":22, fill:"var(--muted)" }, String(k)));
+      if(S.set.unit && d <= 12 && parts <= 24 && P.cut > 0) for(let i = 0; i < parts; i++) g.appendChild(el("text", { x:(X(i / d) + X((i + 1) / d)) / 2, y:bt + bh + 30, "text-anchor":"middle", "font-size":17, "font-weight":700, fill:"var(--purple-dark)", opacity:tickOn(i + 1) * (1 - P.point * .6) }, `1/${d}`));
+      if(P.count > 0 && P.count < 1 && counted > 0){ const lab = el("g", {}); svgFrac(lab, X(counted / d), bt - 74, counted, d, 22, "var(--blue-dark)", false); g.appendChild(lab); }
+      if(P.point > 0){ const lg = el("g", { opacity:P.point }); svgFrac(lg, (X(0) + X(w)) / 2, bt + bh + 40, n, d, 30, "var(--blue-dark)", S.set.mixed); g.appendChild(lg); }
+      if(P.eq > 0) drawEquiv(g, X, bt - 4, bt + bh + 4, P.eq, true);
+      return;
+    }
+    /* number line */
+    for(let k = 0; k <= w; k++) g.appendChild(el("line", { x1:X(k), y1:Y - 46, x2:X(k), y2:Y + 16, stroke:"var(--line-soft)", "stroke-width":1.4, "stroke-dasharray":k === 0 ? "0" : "3 4", "stroke-opacity":.7 }));
+    if(countV > 0 && (P.count < 1 || S.set.keep || P.point < 1)){
+      const bh = 34;
+      g.appendChild(el("rect", { x:X(0), y:Y - bh / 2, width:X(countV) - X(0), height:bh, rx:5, fill:"var(--blue)", "fill-opacity":.32, stroke:"var(--blue)", "stroke-width":2 }));
+    }
+    g.appendChild(el("line", { x1:LEFT - 14, y1:Y, x2:Math.min(VB.W - 20, X(m) + 4), y2:Y, stroke:"var(--line)", "stroke-width":3.2, "stroke-linecap":"round" }));
+    const extra = Math.max(1, Math.round((m - w) * d));
+    for(let i = 1; i <= parts + extra; i++){
+      if(i % d === 0 && i <= parts) continue;
+      const x = X(i / d); if(x > Math.min(VB.W - 24, X(m) - 6)) break;
+      const on = i > parts ? (P.cut >= 1 ? .5 : 0) : tickOn(i);
+      g.appendChild(el("line", { x1:x, y1:Y - 10, x2:x, y2:Y + 10, stroke:"var(--line)", "stroke-width":1.9, "stroke-linecap":"round", opacity:on }));
+    }
+    for(let k = 0; k <= w; k++){
+      g.appendChild(el("line", { x1:X(k), y1:Y - 16, x2:X(k), y2:Y + 16, stroke:"var(--line)", "stroke-width":3, "stroke-linecap":"round" }));
+      g.appendChild(el("text", { x:X(k), y:Y + 44, "text-anchor":"middle", "font-weight":800, "font-size":23, fill:"var(--line)" }, String(k)));
+    }
+    /* unit fraction labels while there are few parts */
+    if(S.set.unit && d <= 12 && parts <= 24 && P.cut > 0 && P.point < 1){
+      for(let i = 1; i <= parts; i++){ if(i % d === 0) continue; const lg = el("g", { opacity:tickOn(i) * (1 - P.point) * (i <= counted || P.count === 0 ? 1 : .55) }); svgFrac(lg, X(i / d), Y + 22, i, d, 15, i <= counted ? "var(--blue-dark)" : "var(--purple-dark)", false); g.appendChild(lg); }
+    }
+    /* the running count at the front of the bar */
+    if(P.count > 0 && P.count < 1 && counted > 0){ const lg = el("g", {}); svgFrac(lg, X(counted / d), Y - 92, counted, d, 24, "var(--blue-dark)", false); g.appendChild(lg); }
+    if(P.point > 0){
+      const px = X(v), pg = el("g", { opacity:P.point });
+      pg.appendChild(el("circle", { cx:px, cy:Y, r:9, fill:"var(--blue)", stroke:"#fff", "stroke-width":3 }));
+      if(S.set.decimal) pg.appendChild(el("text", Object.assign({ x:px, y:Y - 40, "text-anchor":"middle", "font-weight":800, "font-size":28, fill:"var(--blue)" }, HALO), decimalStr(n, d)));
+      svgFrac(pg, px, Y + 58, n, d, 27, "var(--blue-dark)", S.set.mixed);
+      g.appendChild(pg);
+    }
+    if(P.eq > 0) drawEquiv(g, X, Y - 26, Y, P.eq, false);
+  }
+  /* the equivalent cut: purple marks over the line (or bar) and a name for the same point */
+  function drawEquiv(g, X, y0, y1, a, bar){
+    const e = equiv(); if(!e) return;
+    const w = R(), eg = el("g", { opacity:ease(a) });
+    for(let i = 1; i < e.d * w; i++){
+      if(i % e.d === 0) continue;
+      const x = X(i / e.d);
+      eg.appendChild(el("line", { x1:x, y1:bar ? y0 : y0 - 16, x2:x, y2:bar ? y1 : y1, stroke:"var(--purple)", "stroke-width":e.coarser ? 4 : 2.5, "stroke-linecap":"round", "stroke-dasharray":bar ? "6 5" : "0" }));
+    }
+    const px = X(S.n / S.d);
+    const lg = el("g", {}); svgFrac(lg, px, bar ? y0 - 120 : y0 - 104, e.n, e.d, 26, "var(--purple-dark)", false); eg.appendChild(lg);
+    eg.appendChild(el("text", Object.assign({ x:px, y:bar ? y0 - 128 : y0 - 112, "text-anchor":"middle", "font-weight":800, "font-size":18, fill:"var(--purple-dark)" }, HALO), "the same point"));
+    g.appendChild(eg);
+  }
+  function drawDiv(g){
+    const P = S.P, Y = VB.H * .52, n = S.n, d = S.d, v = n / d, m = P.m, X = x => LEFT + x / m * WID;
+    g.appendChild(el("line", { x1:LEFT - 14, y1:Y, x2:RIGHT + 14, y2:Y, stroke:"var(--line)", "stroke-width":3.2, "stroke-linecap":"round" }));
+    g.appendChild(el("line", { x1:X(0), y1:Y - 13, x2:X(0), y2:Y + 13, stroke:"var(--line-soft)", "stroke-width":2.4 }));
+    g.appendChild(el("text", { x:X(0), y:Y + 42, "text-anchor":"middle", "font-weight":800, "font-size":22, fill:"var(--muted)" }, "0"));
+    const tickMax = Math.ceil(m);
+    if(P.int > .001){
+      const ig = el("g", { opacity:P.int }), step = tickMax <= 12 ? 1 : Math.ceil(tickMax / 10);
+      for(let k = 1; k <= tickMax; k++){ const x = X(k); if(x > RIGHT + 10) break; ig.appendChild(el("line", { x1:x, y1:Y - 13, x2:x, y2:Y + 13, stroke:"var(--line-soft)", "stroke-width":2.4 })); if(k % step === 0) ig.appendChild(el("text", { x, y:Y + 42, "text-anchor":"middle", "font-weight":800, "font-size":22, fill:"var(--muted)" }, String(k))); }
+      g.appendChild(ig);
+    }
+    if(P.remnant > .001){
+      const rg = el("g", { opacity:P.remnant }), w = R();
+      for(let i = 1; i < w * d; i++){ const x = X(i / d); if(x > RIGHT) break; rg.appendChild(el("line", { x1:x, y1:Y - 9, x2:x, y2:Y + 9, stroke:"var(--line)", "stroke-width":1.8 })); }
+      rg.appendChild(el("circle", { cx:X(v), cy:Y, r:8, fill:"var(--blue)", stroke:"#fff", "stroke-width":2.5 }));
+      g.appendChild(rg);
+    }
+    if(P.bracket > .001){
+      const bg = el("g", { opacity:P.bracket }), x0 = X(0), xn = X(n), by = Y - 60;
+      bg.appendChild(el("path", { d:`M${x0},${by + 16}V${by}H${xn}V${by + 16}`, fill:"none", stroke:"var(--purple)", "stroke-width":3.2, "stroke-linejoin":"round", "stroke-linecap":"round" }));
+      bg.appendChild(el("text", Object.assign({ x:(x0 + xn) / 2, y:by - 12, "text-anchor":"middle", "font-weight":800, "font-size":32, fill:"var(--purple)" }, HALO), String(n)));
+      g.appendChild(bg);
+    }
+    if(P.blue > .001){
+      const dg = el("g", { opacity:P.blue });
+      dg.appendChild(el("line", { x1:X(0), y1:Y, x2:X(v), y2:Y, stroke:"var(--blue)", "stroke-width":9, "stroke-linecap":"round", "stroke-opacity":.85 }));
+      for(let k = 1; k <= d; k++){
+        const pv = k * v; if(pv > m + 1e-6) break;
+        const x = X(pv);
+        dg.appendChild(el("line", { x1:x, y1:Y - 12, x2:x, y2:Y + 12, stroke:"var(--blue)", "stroke-width":2.6 }));
+        if(P.pt > .5 && k === 1) continue;
+        if(d <= 16 || k === 1 || k === d) dg.appendChild(el("text", Object.assign({ x, y:Y + 36, "text-anchor":"middle", "font-weight":k === 1 ? 900 : 800, "font-size":16, fill:k === 1 ? "var(--blue-dark)" : "var(--blue)" }, HALO), decimalStr(k * n, d)));
+      }
+      g.appendChild(dg);
+    }
+    if(P.pt > .001){
+      const pg = el("g", { opacity:P.pt }), px = X(v);
+      pg.appendChild(el("circle", { cx:px, cy:Y, r:8, fill:"var(--blue)", stroke:"#fff", "stroke-width":2.5 }));
+      pg.appendChild(el("text", Object.assign({ x:px, y:Y - 36, "text-anchor":"middle", "font-weight":800, "font-size":28, fill:"var(--blue)" }, HALO), decimalStr(n, d)));
+      svgFrac(pg, px, Y + 56, n, d, 25, "var(--blue-dark)", S.set.mixed);
+      g.appendChild(pg);
+    }
+  }
+
+  /* ------------------------------------------------------------ stepping (tweens between pictures) */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); S.P = S.anim.to; S.anim = 0; } }
+  function go(k, how){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step; S.step = k;
+    const to = target(k);
+    if(how === "jump" || reduceMotion || !S.P){ S.P = to; paint(); return; }
+    const a = Object.assign({}, S.P), ph = ST[Math.max(k, from)].ph;
+    const dur = ph === "cut" ? clamp(300 + 70 * S.d * R(), 600, 2000) : ph === "count" ? clamp(350 + 260 * S.n, 800, 3600) : ph === "equiv" ? 900 : S.mode === "div" ? 900 : 550;
+    const lin = ph === "cut" || ph === "count";
+    const t0 = performance.now(), A = { to };
+    S.anim = A;
+    const tick = now => {
+      const p = clamp((now - t0) / dur, 0, 1), e = lin ? p : ease(p);
+      const P = {};
+      for(const key in to){
+        if(key === "m") P.m = a.m && to.m ? a.m * Math.pow(to.m / a.m, ease(p)) : to.m;
+        else P[key] = (a[key] || 0) + (to[key] - (a[key] || 0)) * e;
+      }
+      S.P = P; render(); paintHint(true);
+      if(p < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; S.P = to; paint(); }
     };
-
-    // ---- maths helpers ----
-    function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
-    function reduce(n,d){ if(n===0) return {n:0,d:1}; const g=gcd(n,d); return {n:n/g, d:d/g}; }
-    function isLowest(n,d){ return gcd(n,d)===1; }
-    const OVERDOT="̇"; // combining dot above — marks a recurring digit
-    // Exact decimal via long division: returns integer part + non-repeating + repeating digits.
-    function decimalParts(num,den){
-      const intPart=Math.floor(num/den);
-      let rem=num%den;
-      if(rem===0) return {intPart, nonRep:"", rep:""};
-      const digits=[], seen={};
-      let repStart=-1;
-      while(rem!==0){
-        if(seen[rem]!==undefined){ repStart=seen[rem]; break; }
-        seen[rem]=digits.length;
-        rem*=10; digits.push(Math.floor(rem/den)); rem%=den;
-      }
-      if(rem===0) return {intPart, nonRep:digits.join(""), rep:""};
-      return {intPart, nonRep:digits.slice(0,repStart).join(""), rep:digits.slice(repStart).join("")};
+    A.raf = requestAnimationFrame(tick);
+    paintHint(true);
+  }
+  function next(){ if(S.anim){ stopAnim(); paint(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.anim){ stopAnim(); paint(); return; } if(S.step > 0) go(S.step - 1); }
+  function again(){ go(0, "jump"); }
+  function showAll(){ go(ST.length - 1, "jump"); }
+  function setMode(m){ if(m === S.mode) return; stopAnim(); S.mode = m; save(); S.step = 0; rebuild(); S.P = target(0); paint(); }
+  function setFrac(n, d, keepStep){
+    stopAnim(); S.n = n; S.d = d; save();
+    const pt = keepStep ? S.step : 0;
+    rebuild(); S.step = clamp(pt, 0, ST.length - 1); S.P = target(S.step); paint();
+  }
+  function newQ(){
+    const ds = [2, 3, 4, 5, 6, 8, 10, 12];
+    for(let i = 0; i < 40; i++){
+      const d = ds[Math.floor(Math.random() * ds.length)], n = 1 + Math.floor(Math.random() * (d * (Math.random() < .3 ? 2 : 1) + 2));
+      if(n !== S.n || d !== S.d){ setFrac(n, d); return; }
     }
-    // Recurring notation with an overdot on the first and last digit of the repeating block.
-    function decimalStr(n,d){
-      const p=decimalParts(n,d);
-      if(!p.nonRep && !p.rep) return String(p.intPart);
-      let repStr="";
-      if(p.rep){
-        const r=p.rep;
-        repStr = (r.length===1) ? r+OVERDOT
-               : r[0]+OVERDOT + r.slice(1,-1) + r[r.length-1]+OVERDOT;
-      }
-      return p.intPart + "." + p.nonRep + repStr;
-    }
+  }
 
-    // ---- fraction HTML (top equation) ----
-    function fracFrag(n,d){ return `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`; }
-    function fracHTML(n,d,useMixed){
-      if(d<=0) return "";
-      if(n===0) return `<span>0</span>`;
-      if(n%d===0) return `<span>${n/d}</span>`;
-      if(useMixed && n>d){
-        const w=Math.floor(n/d), r=n%d;
-        return `<span class="mixed"><span class="w">${w}</span>${fracFrag(r,d)}</span>`;
-      }
-      return fracFrag(n,d);
-    }
-    function fmtPlain(n,d){ return n+"/"+d; }
-
-    // ---- geometry (viewBox 1000 x 300) ----
-    const LEFT=88, RIGHT=912, W=RIGHT-LEFT;
-    const BAR_TOP=30, BAR_H=48, BAR_BOT=BAR_TOP+BAR_H;
-    const LINE_Y=158;
-    const HALO={ stroke:"#fff", "stroke-width":"4", "paint-order":"stroke", "stroke-linejoin":"round" };
-
-    function el(tag,attrs,text){
-      const e=document.createElementNS(NS,tag);
-      for(const k in attrs) e.setAttribute(k,attrs[k]);
-      if(text!=null) e.textContent=text;
-      return e;
-    }
-
-    // stacked SVG fraction; whole number vertically centred about the fraction bar
-    function svgFrac(cx, topY, n, d, useMixed, fs){
-      const g=el("g",{});
-      const cw=fs*0.6;
-      function txt(x,y,str,fw,size,fill){
-        const t=el("text",Object.assign({x:x, y:y, "text-anchor":"middle", "font-weight":fw||"700", "font-size":size||fs, fill:fill||"var(--line)"},HALO));
-        t.textContent=str; return t;
-      }
-      if(d<=0 || n===0 || n%d===0){
-        g.appendChild(txt(cx, topY+fs*1.1, (n%d===0? String(n/d):"0"), "800", fs*1.15));
-        return g;
-      }
-      let wholeStr="", nn=n;
-      if(useMixed && n>d){ wholeStr=String(Math.floor(n/d)); nn=n%d; }
-      const numStr=String(nn), denStr=String(d);
-      const barW=Math.max(numStr.length,denStr.length)*cw + 10;
-      const wholeW = wholeStr? (wholeStr.length*cw*1.15 + 8) : 0;
-      const totalW = wholeW + barW;
-      const startX = cx - totalW/2;
-      const fracCx = startX + wholeW + barW/2;
-      const barY = topY + fs;                    // the fraction bar line
-      if(wholeStr){
-        // centred on the fraction bar (vertical middle of the fraction)
-        g.appendChild(txt(startX + wholeW/2, barY + fs*0.34, wholeStr, "800", fs*1.15));
-      }
-      g.appendChild(txt(fracCx, barY - fs*0.28, numStr));                 // numerator
-      g.appendChild(el("line",{x1:fracCx-barW/2, y1:barY, x2:fracCx+barW/2, y2:barY, stroke:"var(--line)", "stroke-width":Math.max(2,fs*0.09), "stroke-linecap":"round"}));
-      g.appendChild(txt(fracCx, barY + fs*0.92, denStr));                 // denominator
-      return g;
-    }
-
-    function computeGeom(){
-      const value = state.num/state.den;
-      const partSpan = Math.max(1, Math.ceil(value - 1e-9));   // wholes that get partitioned (follows the value)
-      let effN=state.num, effD=state.den;
-      if(state.simplify){ const r=reduce(state.num,state.den); effN=r.n; effD=r.d; }
-      const visibleMax = Math.max(partSpan, state.rangeMax);   // line end (independent of the value → no runaway)
-      // At the base view, extend the line ~0.4 of a whole past the top with unlabelled ticks,
-      // so it's clear the line (and fractions) continue beyond 1. Purely visual; drag still stops at the whole.
-      const overshoot = visibleMax<=partSpan;
-      const extraTenths = overshoot ? Math.max(1, Math.round(0.4*effD)) : 0;
-      const drawMax = visibleMax + extraTenths/effD;
-      return {value, partSpan, visibleMax, effN, effD, extraTenths, drawMax};
-    }
-    function xFor(v, m){ return LEFT + (v/m)*W; }
-
-    // opts: { animMax, tickMax } used during the smooth zoom animation
-    function render(opts){
-      opts=opts||{};
-      const svg=$("nline");
-      while(svg.firstChild) svg.removeChild(svg.firstChild);
-      const g=el("g",{});
-      svg.appendChild(g);
-
-      const {value, partSpan, visibleMax, effN, effD, extraTenths, drawMax} = computeGeom();
-      const animatingZoom = (opts.animMax!=null);
-      const m = (opts.forceMax!=null) ? opts.forceMax : (animatingZoom ? opts.animMax : drawMax);   // 0..m → line
-      const tickMax = (opts.tickMax!=null) ? Math.round(opts.tickMax)
-                     : (opts.forceMax!=null) ? Math.round(opts.forceMax) : visibleMax;
-      const parts = effD*partSpan;                // fraction partitions across 0..partSpan
-      const partsExt = animatingZoom ? parts : (parts + extraTenths);  // extra unlabelled ticks past the whole
-
-      if(!state.showLine){                      // ---- BAR-DIAGRAM MODE (number line hidden) ----
-        drawBarDiagram(g, value, partSpan, effN, effD);
-        updateReadouts();
-        $("legend").classList.remove("hidden");
-        return;
-      }
-
-      // ---- whole-number gridlines (behind everything) ----
-      const labelStep = tickMax<=12 ? 1 : Math.ceil(tickMax/10);
-      for(let w=0; w<=tickMax; w++){
-        const x=xFor(w,m);
-        g.appendChild(el("line",{x1:x.toFixed(2), y1:(LINE_Y-42), x2:x.toFixed(2), y2:(LINE_Y+14), stroke:"var(--line-soft)", "stroke-width":"1.4", "stroke-dasharray": w===0?"0":"3 4", "stroke-opacity": w===0?"0.9":"0.7"}));
-      }
-
-      // ---- fraction bar: centred ON the line, numerator = blue, rest of the whole = faded blue ----
-      const BH=42, bt=LINE_Y-BH/2;
-      if(state.showBar){
-        const bx0=xFor(0,m), bxV=xFor(value,m), bx1=xFor(partSpan,m);
-        g.appendChild(el("rect",{x:bxV.toFixed(2), y:bt, width:(bx1-bxV).toFixed(2), height:BH, fill:"var(--blue)", "fill-opacity":"0.15"}));            // remainder of the whole
-        g.appendChild(el("rect",{x:bx0.toFixed(2), y:bt, width:(bxV-bx0).toFixed(2), height:BH, fill:"var(--blue)", "fill-opacity":"0.85"}));            // numerator
-        g.appendChild(el("rect",{x:bx0.toFixed(2), y:bt, width:(bx1-bx0).toFixed(2), height:BH, fill:"none", stroke:"var(--line)", "stroke-width":"2", rx:"4"}));
-      }
-
-      // ---- number line (on top of the bar) ----
-      g.appendChild(el("line",{x1:LEFT-14, y1:LINE_Y, x2:RIGHT+14, y2:LINE_Y, stroke:"var(--line)", "stroke-width":"3.2", "stroke-linecap":"round"}));
-
-      // minor partition ticks (0..partSpan, plus the unlabelled overshoot past the whole)
-      for(let i=0;i<=partsExt;i++){
-        if(i%effD===0) continue;
-        const x=xFor(i/effD,m);
-        g.appendChild(el("line",{x1:x.toFixed(2), y1:(LINE_Y-9), x2:x.toFixed(2), y2:(LINE_Y+9), stroke:"var(--line)", "stroke-width":"1.8", "stroke-linecap":"round"}));
-      }
-      // whole ticks + labels across the visible range
-      for(let w=0; w<=tickMax; w++){
-        const x=xFor(w,m);
-        g.appendChild(el("line",{x1:x.toFixed(2), y1:(LINE_Y-15), x2:x.toFixed(2), y2:(LINE_Y+15), stroke:"var(--line)", "stroke-width":"3", "stroke-linecap":"round"}));
-        if(w===0 || w===tickMax || w%labelStep===0){
-          const lbl=el("text",{x:x.toFixed(2), y:(LINE_Y+40), "text-anchor":"middle", "font-weight":"800", "font-size":"22", fill:"var(--line)"});
-          lbl.textContent=String(w); g.appendChild(lbl);
-        }
-      }
-
-      // ---- draggable marker: a flat left/right double-arrow handle (not a down-pointer) ----
-      const px=xFor(value,m);
-      const rw=15, rh=9, tipInset=7;
-      g.appendChild(el("path",{d:`M ${(px-rw).toFixed(2)} ${LINE_Y} L ${(px-rw+tipInset).toFixed(2)} ${LINE_Y-rh} L ${(px+rw-tipInset).toFixed(2)} ${LINE_Y-rh} L ${(px+rw).toFixed(2)} ${LINE_Y} L ${(px+rw-tipInset).toFixed(2)} ${LINE_Y+rh} L ${(px-rw+tipInset).toFixed(2)} ${LINE_Y+rh} Z`, fill:"var(--blue)", stroke:"#fff", "stroke-width":"2", "stroke-linejoin":"round"}));
-
-      // decimal reading above, fraction below (both clear of the centred bar)
-      if(state.showDecimal){
-        const dt=el("text",Object.assign({x:px.toFixed(2), y:(LINE_Y-34), "text-anchor":"middle", "font-weight":"800", "font-size":"27", fill:"var(--blue)"},HALO));
-        dt.textContent=decimalStr(state.num,state.den);
-        g.appendChild(dt);
-      }
-      g.appendChild(svgFrac(px, LINE_Y+52, effN, effD, state.mixed, 24));
-
-      updateReadouts();
-      $("legend").classList.toggle("hidden", !state.showBar);
-    }
-
-    // A prominent, typical fraction-bar diagram (used when "Show number line" is off)
-    function drawBarDiagram(g, value, partSpan, effN, effD){
-      const barMax=partSpan, xb=v=>LEFT+(v/barMax)*W;
-      const cells=effD*partSpan, shaded=effN, bh=120, bt=LINE_Y-bh/2, cx=(LEFT+RIGHT)/2;
-      for(let i=0;i<cells;i++){
-        const x0=xb(i/effD), x1=xb((i+1)/effD);
-        g.appendChild(el("rect",{x:x0.toFixed(2), y:bt, width:(x1-x0).toFixed(2), height:bh, fill:"var(--blue)", "fill-opacity":(i<shaded?"0.85":"0.14")}));
-        if(i>0) g.appendChild(el("line",{x1:x0.toFixed(2),y1:bt,x2:x0.toFixed(2),y2:(bt+bh),stroke:"#fff","stroke-width":"2"}));
-      }
-      for(let w=1;w<partSpan;w++){ const x=xb(w); g.appendChild(el("line",{x1:x.toFixed(2),y1:(bt-7),x2:x.toFixed(2),y2:(bt+bh+7),stroke:"var(--line)","stroke-width":"3","stroke-linecap":"round"})); }
-      g.appendChild(el("rect",{x:xb(0).toFixed(2), y:bt, width:(xb(partSpan)-xb(0)).toFixed(2), height:bh, fill:"none", stroke:"var(--line)", "stroke-width":"2.5", rx:"6"}));
-      g.appendChild(svgFrac(cx, bt+bh+14, effN, effD, state.mixed, 26));
-    }
-
-    // smooth morph between the number line (t=0) and the bar diagram (t=1)
-    function renderMorph(t){
-      const svg=$("nline"); while(svg.firstChild) svg.removeChild(svg.firstChild);
-      const g=el("g",{}); svg.appendChild(g);
-      const {value, partSpan, visibleMax, effN, effD, drawMax} = computeGeom();
-      const te = t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
-      const mapMax = drawMax + (partSpan-drawMax)*te;
-      const xT=v=>LEFT+(v/mapMax)*W;
-      const lineOp=Math.max(0,Math.min(1,1-te*1.5)), barOp=Math.max(0,Math.min(1,te*1.6));
-      const barH=22+(120-22)*te, bt=LINE_Y-barH/2;
-      const cells=effD*partSpan, shaded=effN, cx=(LEFT+RIGHT)/2;
-
-      // the growing bar (behind)
-      if(barOp>0.01){
-        const bg=el("g",{opacity:barOp.toFixed(3)});
-        for(let i=0;i<cells;i++){
-          const x0=xT(i/effD), x1=xT((i+1)/effD);
-          bg.appendChild(el("rect",{x:x0.toFixed(2),y:bt.toFixed(2),width:(x1-x0).toFixed(2),height:barH.toFixed(2),fill:"var(--blue)","fill-opacity":(i<shaded?"0.85":"0.14")}));
-          if(i>0) bg.appendChild(el("line",{x1:x0.toFixed(2),y1:bt.toFixed(2),x2:x0.toFixed(2),y2:(bt+barH).toFixed(2),stroke:"#fff","stroke-width":"2"}));
-        }
-        for(let w=1;w<partSpan;w++){ const x=xT(w); bg.appendChild(el("line",{x1:x.toFixed(2),y1:(bt-7).toFixed(2),x2:x.toFixed(2),y2:(bt+barH+7).toFixed(2),stroke:"var(--line)","stroke-width":"3"})); }
-        bg.appendChild(el("rect",{x:xT(0).toFixed(2),y:bt.toFixed(2),width:(xT(partSpan)-xT(0)).toFixed(2),height:barH.toFixed(2),fill:"none",stroke:"var(--line)","stroke-width":"2.5",rx:"6"}));
-        g.appendChild(bg);
-      }
-      // the fading number line (in front)
-      if(lineOp>0.01){
-        const lg=el("g",{opacity:lineOp.toFixed(3)});
-        lg.appendChild(el("line",{x1:LEFT-14,y1:LINE_Y,x2:RIGHT+14,y2:LINE_Y,stroke:"var(--line)","stroke-width":"3.2","stroke-linecap":"round"}));
-        const parts=effD*partSpan;
-        for(let i=0;i<=parts;i++){ if(i%effD===0) continue; const x=xT(i/effD); lg.appendChild(el("line",{x1:x.toFixed(2),y1:LINE_Y-9,x2:x.toFixed(2),y2:LINE_Y+9,stroke:"var(--line)","stroke-width":"1.8","stroke-linecap":"round"})); }
-        for(let w=0;w<=visibleMax;w++){ const x=xT(w); lg.appendChild(el("line",{x1:x.toFixed(2),y1:LINE_Y-15,x2:x.toFixed(2),y2:LINE_Y+15,stroke:"var(--line)","stroke-width":"3","stroke-linecap":"round"})); const lb=el("text",{x:x.toFixed(2),y:LINE_Y+40,"text-anchor":"middle","font-weight":"800","font-size":"22",fill:"var(--line)"}); lb.textContent=String(w); lg.appendChild(lb); }
-        const px=xT(value), rw=15, rh=9, ti=7;
-        lg.appendChild(el("path",{d:`M ${(px-rw).toFixed(2)} ${LINE_Y} L ${(px-rw+ti).toFixed(2)} ${LINE_Y-rh} L ${(px+rw-ti).toFixed(2)} ${LINE_Y-rh} L ${(px+rw).toFixed(2)} ${LINE_Y} L ${(px+rw-ti).toFixed(2)} ${LINE_Y+rh} L ${(px-rw+ti).toFixed(2)} ${LINE_Y+rh} Z`,fill:"var(--blue)",stroke:"#fff","stroke-width":"2","stroke-linejoin":"round"}));
-        g.appendChild(lg);
-      }
-      // fraction label: glides from the point to the centre, y follows the bar
-      const fx=xT(value)*(1-te)+cx*te, fy=LINE_Y+(52+(76-52)*te);
-      g.appendChild(svgFrac(fx, fy, effN, effD, state.mixed, 24+2*te));
-    }
-    function morphTo(toBar){
-      if(reduceMotion || typeof requestAnimationFrame!=="function"){ render(); return; }
-      cancelAnimationFrame(animRAF);
-      let t0=null; const dur=620;
-      function f(now){ if(t0===null) t0=now; let p=Math.min(1,(now-t0)/dur); renderMorph(toBar? p : 1-p); if(p<1){ animRAF=requestAnimationFrame(f); } else { render(); } }
-      animRAF=requestAnimationFrame(f);
-    }
-
-    function updateReadouts(){
-      // The number is shown in the editable boxes; equivalent decimal/simplified forms live
-      // on the number line. Only surface the lowest-terms note (not shown elsewhere).
-      const note=$("eqNote"); note.className="eqNote";
-      note.textContent = (state.simplify && isLowest(state.num,state.den))
-        ? fmtPlain(state.num,state.den) + " is already in lowest terms."
-        : "";
-      const ab=$("animateBtn");
-      ab.textContent = "▶ Animate " + state.num + " ÷ " + state.den;
-      ab.disabled = state.num<1;
-    }
-
-    let animating=false, animRAF=null;
-    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // ---- Animate: a fraction is also a division (a ÷ b), in place on the number line ----
-    function animRangeFor(step){
-      const value=state.num/state.den;
-      // step 3 zooms right in: show one part (value) and a little past the next part (2·value)
-      return (step<=2) ? Math.max(1,state.num) : value*2.4;
-    }
-    function captionFor(step){
-      const n=state.num, d=state.den, dec=decimalStr(n,d);
-      if(step===1) return `<span class="hl">${n} ÷ ${d}</span> — start with <span class="hl">${n}</span> as a length on the line.`;
-      if(step===2) return `Share the <span class="hl">${n}</span> into <span class="hl">${d}</span> equal parts (one part shown in blue).`;
-      return `One part = <span class="dec">${dec}</span> — exactly where <span class="hl">${n}/${d}</span> sits as a number.`;
-    }
-    function pulse(node){ if(!node) return; node.classList.remove("pulse"); void node.offsetWidth; node.classList.add("pulse"); setTimeout(()=>node.classList.remove("pulse"), 700); }
-    function updateArrows(){
-      $("animCaption").innerHTML=captionFor(state.animStep);
-      $("animBack").disabled = state.animStep<=1 || animating;
-      $("animNext").disabled = state.animStep>=3 || animating;
-    }
-    // draw a frame; opacities let transitions cross-fade decorations
-    function renderAnim(o){
-      o=o||{};
-      const svg=$("nline"); while(svg.firstChild) svg.removeChild(svg.firstChild);
-      const g=el("g",{}); svg.appendChild(g);
-      const n=state.num, d=state.den, value=n/d, step=state.animStep;
-      const m=(o.animMax!=null)?o.animMax:animRangeFor(step);
-      const tickMax=(o.tickMax!=null)?Math.round(o.tickMax):Math.round(animRangeFor(step));
-      const intOp=(o.int!=null)?o.int:(step===1?1:0);          // integers (ticks+labels) — only step 1
-      const bracketOp=(o.bracket!=null)?o.bracket:(step<=2?1:0);
-      const blueOp=(o.blue!=null)?o.blue:(step>=2?1:0);
-      const pointOp=(o.point!=null)?o.point:(step===3?1:0);
-      const remnantOp=(o.remnant!=null)?o.remnant:0;
-
-      // number line
-      g.appendChild(el("line",{x1:LEFT-14,y1:LINE_Y,x2:RIGHT+14,y2:LINE_Y,stroke:"var(--line)","stroke-width":"3.2","stroke-linecap":"round"}));
-
-      // origin: 0 always stays (an anchor), even after the other integers fade away
-      g.appendChild(el("line",{x1:xFor(0,m).toFixed(2),y1:LINE_Y-13,x2:xFor(0,m).toFixed(2),y2:LINE_Y+13,stroke:"var(--line-soft)","stroke-width":"2.4","stroke-linecap":"round"}));
-      { const z=el("text",{x:xFor(0,m).toFixed(2),y:LINE_Y+40,"text-anchor":"middle","font-weight":"800","font-size":"22",fill:"var(--muted)"}); z.textContent="0"; g.appendChild(z); }
-
-      // the other integers (grey ticks + labels) — fade away after step 1
-      if(intOp>0.001){
-        const ig=el("g",{opacity:intOp.toFixed(3)});
-        const labelStep = tickMax<=12?1:Math.ceil(tickMax/10);
-        for(let w=1;w<=tickMax;w++){
-          const x=xFor(w,m);
-          ig.appendChild(el("line",{x1:x.toFixed(2),y1:LINE_Y-13,x2:x.toFixed(2),y2:LINE_Y+13,stroke:"var(--line-soft)","stroke-width":"2.4","stroke-linecap":"round"}));
-          if(w===tickMax||w%labelStep===0){
-            const lbl=el("text",{x:x.toFixed(2),y:LINE_Y+40,"text-anchor":"middle","font-weight":"800","font-size":"22",fill:"var(--muted)"});
-            lbl.textContent=String(w); ig.appendChild(lbl);
-          }
-        }
-        g.appendChild(ig);
-      }
-
-      // remnant: the fraction's own tenths + point, fading out as the animation begins
-      if(remnantOp>0.001){
-        const rg=el("g",{opacity:remnantOp.toFixed(3)});
-        const ps=Math.max(1,Math.ceil(value-1e-9));
-        for(let i=1;i<ps*d;i++){ if(i%d===0) continue; const x=xFor(i/d,m); rg.appendChild(el("line",{x1:x.toFixed(2),y1:LINE_Y-9,x2:x.toFixed(2),y2:LINE_Y+9,stroke:"var(--line)","stroke-width":"1.8","stroke-linecap":"round"})); }
-        const pv=xFor(value,m);
-        rg.appendChild(el("circle",{cx:pv.toFixed(2),cy:LINE_Y,r:"7.5",fill:"var(--blue)",stroke:"#fff","stroke-width":"2.5"}));
-        g.appendChild(rg);
-      }
-
-      // bracket: the numerator as a length 0..n
-      if(bracketOp>0.001){
-        const bg=el("g",{opacity:bracketOp.toFixed(3)});
-        const x0=xFor(0,m), xn=xFor(n,m), by=104;
-        bg.appendChild(el("line",{x1:x0.toFixed(2),y1:by,x2:xn.toFixed(2),y2:by,stroke:"var(--purple)","stroke-width":"3","stroke-linecap":"round"}));
-        bg.appendChild(el("line",{x1:x0.toFixed(2),y1:by,x2:x0.toFixed(2),y2:by+16,stroke:"var(--purple)","stroke-width":"3","stroke-linecap":"round"}));
-        bg.appendChild(el("line",{x1:xn.toFixed(2),y1:by,x2:xn.toFixed(2),y2:by+16,stroke:"var(--purple)","stroke-width":"3","stroke-linecap":"round"}));
-        const nt=el("text",Object.assign({x:((x0+xn)/2).toFixed(2),y:by-12,"text-anchor":"middle","font-weight":"800","font-size":"30",fill:"var(--purple)"},HALO));
-        nt.textContent=String(n); bg.appendChild(nt);
-        g.appendChild(bg);
-      }
-
-      // blue division: partition tick marks, first-part highlight, and the part-value labels
-      if(blueOp>0.001){
-        const dg=el("g",{opacity:blueOp.toFixed(3)});
-        // first part shown in blue
-        dg.appendChild(el("line",{x1:xFor(0,m).toFixed(2),y1:LINE_Y,x2:xFor(value,m).toFixed(2),y2:LINE_Y,stroke:"var(--blue)","stroke-width":"8","stroke-linecap":"round","stroke-opacity":"0.85"}));
-        // partition ticks + value labels (0.4, 0.8, …)
-        for(let k=1;k<=d;k++){
-          const pv=k*value; if(pv>m+1e-6) break;
-          const x=xFor(pv,m);
-          dg.appendChild(el("line",{x1:x.toFixed(2),y1:LINE_Y-12,x2:x.toFixed(2),y2:LINE_Y+12,stroke:"var(--blue)","stroke-width":"2.6","stroke-linecap":"round"}));
-          if(pointOp>0.5 && k===1) continue;   // the point already labels this one in step 3
-          const t=el("text",Object.assign({x:x.toFixed(2),y:(LINE_Y+34),"text-anchor":"middle","font-weight":(k===1?"900":"800"),"font-size":"16",fill:(k===1?"var(--blue-dark)":"var(--blue)")},HALO));
-          t.textContent=decimalStr(k*n,d); dg.appendChild(t);
-        }
-        g.appendChild(dg);
-      }
-
-      // point: the value with fraction + recurring decimal (the payoff)
-      if(pointOp>0.001){
-        const pg=el("g",{opacity:pointOp.toFixed(3)});
-        const px=xFor(value,m);
-        pg.appendChild(el("circle",{cx:px.toFixed(2),cy:LINE_Y,r:"7.5",fill:"var(--blue)",stroke:"#fff","stroke-width":"2.5"}));
-        const dt=el("text",Object.assign({x:px.toFixed(2),y:LINE_Y-34,"text-anchor":"middle","font-weight":"800","font-size":"27",fill:"var(--blue)"},HALO));
-        dt.textContent=decimalStr(n,d); pg.appendChild(dt);
-        pg.appendChild(svgFrac(px, LINE_Y+54, n, d, state.mixed, 24));
-        g.appendChild(pg);
-      }
-    }
-    function lerpGeo(a,b,e){ return a*Math.pow(b/a, e); }
-    function animTween(dur, frameFn, doneFn){
-      cancelAnimationFrame(animRAF); animating=true; updateArrows();
-      if(reduceMotion || typeof requestAnimationFrame!=="function"){ frameFn(1,1); animating=false; if(doneFn)doneFn(); updateArrows(); return; }
-      let t0=null;
-      function f(now){
-        if(t0===null) t0=now;                              // first real timestamp from rAF
-        let p=Math.min(1,(now-t0)/dur);
-        const e = p<0.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;  // easeInOutQuad
-        frameFn(p,e);
-        if(p<1){ animRAF=requestAnimationFrame(f); }
-        else{ animating=false; if(doneFn)doneFn(); updateArrows(); }
-      }
-      animRAF=requestAnimationFrame(f);                    // start via rAF so the first frame has a real time
-    }
-    function goToStep(target){
-      if(animating) return;
-      target=Math.max(1,Math.min(3,target));
-      const cur=state.animStep;
-      if(target===cur) return;
-      const fromRange=animRangeFor(cur), toRange=animRangeFor(target);
-      state.animStep=target;
-      if(target===2) pulse($("denInput"));   // the divisions go in → highlight the denominator
-      const tickMax=Math.round(Math.max(fromRange,toRange));
-      const i0=cur===1?1:0, i1=target===1?1:0;
-      const b0=cur<=2?1:0, b1=target<=2?1:0;
-      const l0=cur>=2?1:0, l1=target>=2?1:0;
-      const p0=cur===3?1:0, p1=target===3?1:0;
-      animTween(560,(p,e)=>{
-        renderAnim({ animMax:lerpGeo(fromRange,toRange,e), tickMax:tickMax,
-          int:i0+(i1-i0)*e, bracket:b0+(b1-b0)*e, blue:l0+(l1-l0)*e, point:p0+(p1-p0)*e });
-      }, ()=>renderAnim());
-    }
-    function enterAnim(){
-      if(state.num<1) return;
-      stopAnim();
-      state.animMode=true; state.animStep=1;
-      $("switchBar").classList.add("faded");
-      $("stage").classList.add("animOn");
-      $("animArrows").hidden=false;
-      $("animateBtn").textContent="✕ Stop animation"; $("animateBtn").classList.add("stop");
-      pulse($("numInput"));   // draw attention to the numerator as the starting length
-      const startMax=state.rangeMax, endMax=animRangeFor(1), tickMax=Math.max(startMax,endMax);
-      // partitions fade out, THEN a smooth zoom out to the numerator length (bracket fades in)
-      animTween(950,(p,e)=>{
-        const remnant=Math.max(0,Math.min(1,(0.35-p)/0.35));
-        const zp=Math.max(0,Math.min(1,(p-0.30)/0.70));
-        const ze = zp<0.5 ? 2*zp*zp : 1-Math.pow(-2*zp+2,2)/2;
-        renderAnim({ animMax:lerpGeo(startMax,endMax,ze), tickMax:tickMax, remnant:remnant, int:zp, bracket:zp, blue:0, point:0 });
-      }, ()=>renderAnim());
-    }
-    function exitAnim(){
-      stopAnim();
-      state.animMode=false;
-      $("switchBar").classList.remove("faded");
-      $("stage").classList.remove("animOn");
-      $("animArrows").hidden=true;
-      $("animateBtn").textContent="▶ Animate "+state.num+" ÷ "+state.den; $("animateBtn").classList.remove("stop");
-      render();
-    }
-
-    // ---- inputs ----
-    function readInputs(){
-      const numRaw=$("numInput").value.trim(), denRaw=$("denInput").value.trim(), msg=$("inputMsg");
-      $("numInput").classList.remove("bad"); $("denInput").classList.remove("bad"); msg.textContent="";
-      if(!/^\d+$/.test(numRaw)){ $("numInput").classList.add("bad"); msg.textContent="Numerator must be a whole number (0 or more)."; return false; }
-      if(!/^\d+$/.test(denRaw)){ $("denInput").classList.add("bad"); msg.textContent="Denominator must be a whole number."; return false; }
-      const n=parseInt(numRaw,10), d=parseInt(denRaw,10);
-      if(d===0){ $("denInput").classList.add("bad"); msg.textContent="Denominator can't be 0 — you can't split into 0 parts."; return false; }
-      if(d<DEN_MIN||d>DEN_MAX){ $("denInput").classList.add("bad"); msg.textContent=`Denominator must be between ${DEN_MIN} and ${DEN_MAX}.`; return false; }
-      if(n>NUM_MAX){ $("numInput").classList.add("bad"); msg.textContent=`Keep the numerator ${NUM_MAX} or below.`; return false; }
-      state.num=n; state.den=d; return true;
-    }
-    function stopAnim(){ if(animRAF) cancelAnimationFrame(animRAF); animating=false; }
-    function applyInputs(){ if(readInputs()){ if(state.animMode) exitAnim(); stopAnim(); state.rangeMax=Math.max(1,Math.ceil(state.num/state.den-1e-9)); render(); } }
-
-    // ---- drag to build a fraction ----
-    let dragging=false;
-    function numFromClientX(clientX){
-      const svg=$("nline"), r=svg.getBoundingClientRect();
-      const vx=(clientX-r.left)/r.width*1000;               // viewBox x
-      const geom=computeGeom(), effD=geom.effD, bar=!state.showLine;
-      const dm = state._dragMax || (bar ? geom.partSpan : geom.drawMax);   // frozen at pointer-down
-      let value=(vx-LEFT)/W*dm;                             // match the drawn mapping
-      const maxVal = bar ? dm : (dm - 1/effD);              // bar: fill up to all cells; line: one tick before the end
-      value=Math.max(0, Math.min(maxVal, value));
-      const units=Math.round(value*effD);                   // snap to partitions
-      let newNum=Math.max(0, Math.min(NUM_MAX, Math.round(units*(state.den/effD))));
-      if(newNum!==state.num){ state.num=newNum; $("numInput").value=String(newNum); $("numInput").classList.remove("bad"); $("inputMsg").textContent=""; }
-      render(bar ? {} : {forceMax:dm});                     // line mode keeps the view frozen during the gesture
-    }
-    // after a drag that crossed a whole, ease from the frozen scale to the natural range
-    function settleDrag(fromMax){
-      const toMax=computeGeom().drawMax;
-      if(reduceMotion || typeof requestAnimationFrame!=="function" || Math.abs(toMax-fromMax)<1e-4){ render(); return; }
-      cancelAnimationFrame(animRAF);
-      let t0=null; const dur=430;
-      function f(now){
-        if(t0===null) t0=now;
-        let p=Math.min(1,(now-t0)/dur);
-        const e = p<0.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
-        render({forceMax: fromMax*Math.pow(toMax/fromMax, e)});
-        if(p<1){ animRAF=requestAnimationFrame(f); } else { render(); }
-      }
-      animRAF=requestAnimationFrame(f);
-    }
-    (function bindDrag(){
-      const svg=$("nline");
-      svg.addEventListener("pointerdown",e=>{ if(state.animMode) return; e.preventDefault(); cancelAnimationFrame(animRAF); dragging=true; const gm=computeGeom(); state._dragMax = state.showLine ? gm.drawMax : gm.partSpan; svg.setPointerCapture(e.pointerId); numFromClientX(e.clientX); });
-      svg.addEventListener("pointermove",e=>{ if(dragging) numFromClientX(e.clientX); });
-      function end(e){ if(!dragging) return; dragging=false; const fromMax=state._dragMax; state._dragMax=null; try{svg.releasePointerCapture(e.pointerId);}catch(_){} if(fromMax && state.showLine) settleDrag(fromMax); else render(); }
-      svg.addEventListener("pointerup",end);
-      svg.addEventListener("pointercancel",end);
-    })();
-
-    // ---- switches ----
-    $("lineToggle").addEventListener("change",e=>{
-      state.showLine=e.target.checked;
-      ["barToggle","decimalToggle"].forEach(id=>{ const c=$(id); c.disabled=!state.showLine; c.closest(".sw").classList.toggle("swOff", !state.showLine); });
-      morphTo(!state.showLine);   // smooth transition between line and bar
-    });
-    $("barToggle").addEventListener("change",e=>{ state.showBar=e.target.checked; render(); });
-    $("decimalToggle").addEventListener("change",e=>{ state.showDecimal=e.target.checked; render(); });
-    $("simplifyToggle").addEventListener("change",e=>{ state.simplify=e.target.checked; render(); });
-    $("mixedToggle").addEventListener("change",e=>{ state.mixed=e.target.checked; render(); });
-
-    // ---- animate walkthrough wiring ----
-    $("animateBtn").addEventListener("click",()=>{ state.animMode ? exitAnim() : enterAnim(); });
-    $("animBack").addEventListener("click",()=>{ if(!animating) goToStep(state.animStep-1); });
-    $("animNext").addEventListener("click",()=>{ if(!animating) goToStep(state.animStep+1); });
-    document.addEventListener("keydown",e=>{
-      if(!state.animMode) return;
-      if(e.key==="Escape"){ e.preventDefault(); exitAnim(); return; }   // Esc exits the animation
-      if(animating) return;
-      if(e.target && e.target.tagName==="INPUT") return;   // let arrows move the caret in the boxes
-      if(e.key==="ArrowRight"){ e.preventDefault(); goToStep(state.animStep+1); }
-      else if(e.key==="ArrowLeft"){ e.preventDefault(); goToStep(state.animStep-1); }
-    });
-
-    // ---- inputs wiring ----
-    $("useBtn").addEventListener("click",applyInputs);
-    $("numInput").addEventListener("keydown",e=>{ if(e.key==="Enter") applyInputs(); });
-    $("denInput").addEventListener("keydown",e=>{ if(e.key==="Enter") applyInputs(); });
-
-    function setState(num,den,bar,dec,simp,mixed){
-      if(state.animMode) exitAnim();
-      stopAnim();
-      state.num=num; state.den=den; state.showBar=bar; state.showDecimal=dec; state.simplify=simp; state.mixed=mixed;
-      state.rangeMax=Math.max(1,Math.ceil(num/den-1e-9));
-      $("numInput").value=String(num); $("denInput").value=String(den);
-      $("numInput").classList.remove("bad"); $("denInput").classList.remove("bad"); $("inputMsg").textContent="";
-      $("barToggle").checked=bar; $("decimalToggle").checked=dec; $("simplifyToggle").checked=simp; $("mixedToggle").checked=mixed;
-      render();
-    }
-    $("topExampleBtn").addEventListener("click",()=>setState(4,10,true,false,false,true));
-    $("topResetBtn").addEventListener("click",()=>setState(4,10,false,false,false,true));
-
-    // Tools dropdown → Student Quiz
-    (function(){ const b=$("toolsBtn"), m=$("toolsMenu"); if(!b||!m) return;
-      function setOpen(o){ m.classList.toggle("open",o); b.setAttribute("aria-expanded",o?"true":"false"); }
-      b.addEventListener("click",e=>{ e.stopPropagation(); setOpen(!m.classList.contains("open")); });
-      document.addEventListener("click",e=>{ if(!e.target.closest(".toolsWrap")) setOpen(false); });
-      document.addEventListener("keydown",e=>{ if(e.key==="Escape") setOpen(false); });
-    })();
-
+  /* ------------------------------------------------------------ painting */
+  function paintHint(busy){
+    const s = ST[S.step];
+    shell.story(ST, S.step, { busy:!!busy && !!S.anim, idle:`<span class="w">${s.tip || ""}</span>` });
+  }
+  function paint(){
     render();
-  })();
-  </script>
+    const n = S.n, d = S.d, s = ST[S.step];
+    let h;
+    if(S.mode === "place"){
+      const shown = ["point", "equiv"].includes(s.ph), e = equiv();
+      h = `${fracH(n, d, "b")}` + (s.ph === "equiv" && e ? ` = ${fracH(e.n, e.d, "p")}` : "") + (shown && n > d && n % d && S.set.mixed ? ` = ${numH(n, d, "b")}` : "") + (shown && S.set.decimal ? ` = <span class="g">${decimalStr(n, d)}</span>` : "");
+    } else h = `${fracH(n, d, "b")} = ${n} &divide; ${d}` + (s.ph === "done" ? ` = <span class="g">${decimalStr(n, d)}</span>` : "");
+    if($("stmt").dataset.sig !== h){ $("stmt").innerHTML = h; $("stmt").dataset.sig = h; }
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    $("storyTitle").textContent = S.mode === "place" ? "Place it" : "A fraction is a division";
+    if(document.activeElement !== $("numIn")) $("numIn").value = n;
+    if(document.activeElement !== $("denIn")) $("denIn").value = d;
+    paintHint(false);
+  }
+
+  /* ------------------------------------------------------------ dragging the point (once it is placed) */
+  let dragMax = null;
+  function valueAt(clientX){
+    const svg = $("nline"), r = svg.getBoundingClientRect(), vx = (clientX - r.left) / r.width * VB.W;
+    return (vx - LEFT) / WID * dragMax;
+  }
+  $("nline").addEventListener("pointerdown", e => {
+    if(S.mode !== "place" || S.step < ST.findIndex(s => s.ph === "point")) return;
+    e.preventDefault(); stopAnim(); S.drag = true; dragMax = S.P.m; $("nline").setPointerCapture(e.pointerId); onDrag(e);
+  });
+  function onDrag(e){
+    if(!S.drag) return;
+    const v = clamp(valueAt(e.clientX), 0, dragMax - .5 / S.d), n = clamp(Math.round(v * S.d), 0, 400);
+    if(n !== S.n){ S.n = n; rebuild(); S.step = ST.findIndex(s => s.ph === "point"); S.P = Object.assign(target(S.step), { m:dragMax }); paint(); }
+  }
+  $("nline").addEventListener("pointermove", onDrag);
+  const endDrag = () => { if(!S.drag) return; S.drag = false; save(); const to = target(S.step); if(Math.abs(to.m - S.P.m) > 1e-3){ const a = S.P.m, t0 = performance.now(); const tk = now => { const p = clamp((now - t0) / 450, 0, 1); S.P = Object.assign({}, S.P, { m:a * Math.pow(to.m / a, ease(p)) }); render(); if(p < 1) requestAnimationFrame(tk); else { S.P = to; paint(); } }; requestAnimationFrame(tk); } else paint(); };
+  $("nline").addEventListener("pointerup", endDrag); $("nline").addEventListener("pointercancel", endDrag);
+
+  /* ------------------------------------------------------------ panel + settings */
+  function useOwn(){
+    const a = $("numIn").value.trim(), b = $("denIn").value.trim(), msg = $("qMsg");
+    const bad = t => { msg.textContent = t; msg.hidden = false; };
+    if(!/^\d+$/.test(a)) return bad("The top number must be a whole number (0 or more).");
+    if(!/^\d+$/.test(b)) return bad("The bottom number must be a whole number.");
+    const n = +a, d = +b;
+    if(d < 2 || d > 100) return bad("The bottom number must be between 2 and 100.");
+    if(n > 400) return bad("Keep the top number 400 or below.");
+    msg.hidden = true;
+    if(n !== S.n || d !== S.d) setFrac(n, d);
+  }
+  ["numIn", "denIn"].forEach(id => { $(id).addEventListener("change", useOwn); $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $(id).blur(); } }); });
+  const EX = [[1, 4], [3, 5], [4, 10], [5, 8], [7, 4], [2, 3]];
+  $("exRow").innerHTML = EX.map(([n, d]) => `<button class="chipBtn" type="button" data-n="${n}" data-d="${d}">${n}/${d}</button>`).join("");
+  $("exRow").addEventListener("click", e => { const b = e.target.closest("button"); if(b) setFrac(+b.dataset.n, +b.dataset.d); });
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("viewSel").value = S.set.view; $("keepBarToggle").checked = S.set.keep; $("mixedToggle").checked = S.set.mixed; $("decimalToggle").checked = S.set.decimal; $("unitToggle").checked = S.set.unit;
+  $("viewSel").addEventListener("change", e => { S.set.view = e.target.value; save(); paint(); });
+  [["keepBarToggle", "keep"], ["mixedToggle", "mixed"], ["decimalToggle", "decimal"], ["unitToggle", "unit"]].forEach(([id, k]) => $(id).addEventListener("change", e => { S.set[k] = e.target.checked; save(); rebuild(); paint(); }));
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) paint(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("place"), "2":() => setMode("div") }
+  });
+
+  window.__FBL__ = { S, get ST(){ return ST; }, equiv, decimalStr, setFrac, setMode, go, next, back, again, showAll, shell:() => shell };
+  rebuild(); S.P = target(0); paint();
+})();
+</script>
 </body>
 </html>

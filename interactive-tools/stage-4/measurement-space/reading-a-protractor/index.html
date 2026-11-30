@@ -2,426 +2,324 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Protractor Angle Explorer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Protractor Angle Explorer | Mills Maths Tools</title>
+  <meta name="description" content="Measuring an angle with a protractor, one move at a time: estimate, put the centre on the vertex, line zero up with one arm, use the scale that starts at zero on that arm, and count up to the other arm." />
   <style>
     :root{
-      --bg:#f8fafc;
-      --card:#ffffff;
-      --ink:#0f172a;
-      --muted:#64748b;
-      --border:#e2e8f0;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
       --shadow:0 18px 45px rgba(15,23,42,.13);
-      --blue:#2563eb;
-      --blue2:#1d4ed8;
-      --purple:#7c3aed;
-      --green:#6cbc4a;
-      --red:#ef4444;
-      --amber:#f59e0b;
-      --btn:#eef2f7;
-      --btnHover:#e5ebf3;
-      --mathFont:"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif;
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
       --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
-    *{box-sizing:border-box;}
-    html,body{height:100%;}
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family:var(--uiFont);
-      color:var(--ink);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
       background:
         radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
         radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
         var(--bg);
-      overflow:hidden;
+      overflow-x:hidden;
     }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    .app{
-      min-height:100vh;
-      min-height:100dvh;
-      display:flex;
-      flex-direction:column;
-      padding:0;
-      gap:0;
-    }
-
+    /* ---------- topbar (shared MMT shell) ---------- */
     .mmtTopbar{
-      position:relative;
-      z-index:40;
+      position:relative; z-index:40; flex:0 0 auto;
       background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
-      color:white;
-      padding:14px 24px;
-      display:grid;
-      grid-template-columns:minmax(240px,1fr) auto minmax(420px,1fr);
-      align-items:center;
-      gap:18px;
-      box-shadow:0 10px 28px rgba(15,23,42,.22);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-    .mmtBrand{
-      display:flex;
-      align-items:center;
-      gap:12px;
-      justify-self:start;
-      text-decoration:none;
-      color:white;
-      border-radius:14px;
-      padding:8px 12px;
-      margin-left:-12px;
-      font-weight:900;
-      transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
-      user-select:none;
-      -webkit-user-select:none;
-    }
-    .mmtBrand:hover{
-      background:rgba(255,255,255,.12);
-      transform:translateY(-1px);
-      box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4);
-    }
-    .mmtBrandLogo{
-      width:44px;
-      height:44px;
-      object-fit:contain;
-      background:white;
-      border-radius:6px;
-      padding:3px;
-      flex:0 0 auto;
-    }
-    .mmtBrandText strong{
-      display:block;
-      font-size:1.18rem;
-      line-height:1;
-      letter-spacing:-.03em;
-      color:white;
-    }
-    .mmtBrandText span{
-      display:block;
-      font-size:.78rem;
-      opacity:.82;
-      font-weight:650;
-      color:white;
-    }
-    .mmtTopTitle{
-      font-weight:850;
-      font-size:clamp(1.25rem,2vw,1.7rem);
-      letter-spacing:-.04em;
-      text-align:center;
-      color:white;
-      white-space:nowrap;
-    }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .actions{
-      display:flex;
-      align-items:center;
-      justify-content:flex-end;
-      gap:10px;
-      flex-wrap:wrap;
-      position:relative;
-    }
-    .btn{
-      border:1px solid rgba(255,255,255,.18);
-      background:rgba(255,255,255,.14);
-      color:white;
-      padding:11px 15px;
-      border-radius:14px;
-      font-weight:900;
-      font-size:15px;
-      cursor:pointer;
-      transition:.18s ease;
-      box-shadow:none;
-      user-select:none;
-      -webkit-user-select:none;
-      font-family:var(--uiFont);
-    }
-    .btn:hover{background:rgba(255,255,255,.22);transform:translateY(-1px);}
-    .btn:active{transform:translateY(0);}
-    .btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(255,255,255,.22);}
-    .btn-primary{background:white;color:#1d4ed8;border-color:white;}
-    .btn-primary:hover{background:#eef2ff;color:#1d4ed8;}
-    .btn-danger{background:rgba(255,255,255,.10);color:#fee2e2;border-color:rgba(255,255,255,.18);}
-    .btn-danger:hover{background:rgba(255,255,255,.18);color:white;}
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .tools-wrap{position:relative;}
-    .tools-menu{
-      position:absolute;
-      top:calc(100% + 10px);
-      right:0;
-      min-width:240px;
-      background:rgba(255,255,255,.98);
-      border:1px solid rgba(226,232,240,.95);
-      border-radius:18px;
-      box-shadow:0 18px 45px rgba(15,23,42,.18);
-      padding:10px;
-      opacity:0;
-      transform:translateY(-8px) scale(.98);
-      pointer-events:none;
-      transition:.18s ease;
-      z-index:60;
-    }
-    .tools-menu.open{
-      opacity:1;
-      transform:translateY(0) scale(1);
-      pointer-events:auto;
-    }
-    .tools-link{
-      width:100%;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      text-align:left;
-      text-decoration:none;
-      border:0;
-      background:transparent;
-      color:var(--ink);
-      font-family:var(--uiFont);
-      font-size:15px;
-      font-weight:900;
-      padding:12px 14px;
-      border-radius:12px;
-      cursor:pointer;
-    }
-    .tools-link:hover{background:#eef2ff;color:var(--blue);}
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    .layout{
-      width:min(1320px, calc(100vw - 48px));
-      flex:1;
-      min-height:0;
-      margin:24px auto 14px;
-      background:rgba(255,255,255,.94);
-      border:1px solid rgba(226,232,240,.9);
-      border-radius:26px;
-      box-shadow:var(--shadow);
-      overflow:hidden;
-      position:relative;
-    }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    .teacher-panel{
-      position:absolute;
-      top:18px;
-      right:18px;
-      width:min(500px, calc(100vw - 72px));
-      background:rgba(255,255,255,.98);
-      border:1px solid var(--border);
-      border-radius:24px;
-      box-shadow:0 18px 60px rgba(15,23,42,.18);
-      padding:18px;
-      z-index:45;
-      transform:translateY(-10px) scale(.98);
-      opacity:0;
-      pointer-events:none;
-      transition:.22s ease;
-      max-height:min(82vh,780px);
-      overflow:auto;
-    }
-    .teacher-panel.open{
-      transform:translateY(0) scale(1);
-      opacity:1;
-      pointer-events:auto;
-    }
-    .panel-title{font-size:19px;font-weight:900;margin:0 0 14px;}
-    .panel-grid{display:grid;grid-template-columns:1fr;gap:14px;}
-    .field{display:flex;flex-direction:column;gap:8px;}
-    .field label{font-weight:850;font-size:15px;color:var(--ink);}
-    .field select{
-      width:100%;
-      border:1px solid var(--border);
-      background:white;
-      border-radius:14px;
-      padding:13px 14px;
-      font:inherit;
-      font-size:15px;
-      color:var(--ink);
-      outline:none;
-      transition:border-color .16s ease, box-shadow .16s ease;
-    }
-    .field select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12);}
-    .toggle{
-      display:flex;
-      align-items:flex-start;
-      gap:12px;
-      padding:12px 14px;
-      background:#f8fafc;
-      border:1px solid var(--border);
-      border-radius:16px;
-    }
-    .toggle input{margin-top:3px;transform:scale(1.16);accent-color:var(--blue);}
-    .toggle-text{display:flex;flex-direction:column;gap:2px;}
-    .toggle-text strong{font-size:15px;}
-    .toggle-text span{font-size:13px;color:var(--muted);line-height:1.4;}
-    .panel-note{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.45;}
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-    .main{
-      position:absolute;
-      inset:0;
-      display:grid;
-      grid-template-rows:auto 1fr auto;
-      min-height:0;
-    }
-    .hero{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:18px;
-      padding:18px 24px 14px;
-      border-bottom:1px solid rgba(226,232,240,.9);
-      background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(248,250,252,.86));
-    }
-    .hero-left{display:flex;flex-direction:column;gap:5px;min-width:0;}
-    .hero-title{font-size:19px;font-weight:950;letter-spacing:-.02em;}
-    .hero-subtitle{font-size:13px;color:var(--muted);font-weight:750;line-height:1.35;}
-    .reveal-card{
-      min-width:190px;
-      min-height:62px;
-      padding:10px 16px;
-      border-radius:18px;
-      background:#fff;
-      border:2px solid #dbeafe;
-      box-shadow:0 14px 30px rgba(15,23,42,.08);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-weight:950;
-      color:#1d4ed8;
-      font-size:clamp(1.25rem,2.5vw,2.1rem);
-      line-height:1;
-      white-space:nowrap;
-    }
-    .reveal-card.hidden-value{color:#94a3b8;font-size:1rem;letter-spacing:.01em;}
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-    .canvas-wrap{
-      margin:18px 28px 0;
-      border:1px solid var(--border);
-      border-radius:22px;
-      background:linear-gradient(180deg,#ffffff,#f9fafb);
-      overflow:hidden;
-      min-height:0;
-      position:relative;
-      touch-action:none;
-    }
-    svg#board{
-      width:100%;
-      height:100%;
-      display:block;
-      overflow:hidden;
-      touch-action:none;
-      user-select:none;
-      -webkit-user-select:none;
-      cursor:default;
-    }
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-    .help-chip{
-      position:absolute;
-      left:16px;
-      bottom:14px;
-      background:rgba(255,255,255,.88);
-      border:1px solid rgba(226,232,240,.92);
-      border-radius:999px;
-      padding:9px 12px;
-      font-size:12px;
-      font-weight:850;
-      color:#475569;
-      box-shadow:0 10px 24px rgba(15,23,42,.08);
-      pointer-events:none;
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
     }
-
-    .brand-footer{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      min-height:36px;
-      font-size:13px;
-      font-weight:900;
-      color:#111827;
-      background:rgba(255,255,255,.92);
-      border-top:1px solid rgba(229,231,235,.95);
-      text-align:center;
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
     }
-    .brand-footer a{color:var(--blue);text-decoration:none;font-weight:950;}
-
-    .drag-surface{cursor:grab;}
-    .drag-surface:active{cursor:grabbing;}
-    .rotate-handle,.arm-handle,.vertex-handle{cursor:pointer;}
-    .angle-sector{cursor:move;}
-
-    .protractor-fill{fill:rgba(255,255,255,.74);stroke:#111827;stroke-width:2.5;}
-    .protractor-arc{fill:none;stroke:#111827;stroke-width:2;opacity:.94;}
-    .protractor-hole{fill:#fff;stroke:#111827;stroke-width:2;opacity:.95;}
-    .tick-minor{stroke:#111827;stroke-width:1.15;opacity:.95;}
-    .tick-mid{stroke:#111827;stroke-width:1.6;opacity:.96;}
-    .tick-major{stroke:#111827;stroke-width:2.2;opacity:1;}
-    .radial-ten{stroke:#111827;stroke-width:1.65;opacity:.84;}
-    .protractor-label{font-family:var(--uiFont);font-weight:850;fill:#111827;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.96);stroke-width:7px;stroke-linejoin:round;}
-    .ninety-label{font-family:var(--uiFont);font-weight:950;fill:#111827;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.96);stroke-width:8px;stroke-linejoin:round;}
-    .origin-t{stroke:#111827;stroke-width:2.2;fill:none;pointer-events:none;}
-    .t-label{font-family:var(--uiFont);font-weight:950;fill:#475569;text-anchor:middle;dominant-baseline:middle;pointer-events:none;}
-
-    .angle-line{stroke:#111827;stroke-width:5;stroke-linecap:round;}
-    .angle-line-shadow{stroke:rgba(15,23,42,.10);stroke-width:11;stroke-linecap:round;}
-    .angle-sector-fill{fill:rgba(139,92,246,.20);stroke:#8b5cf6;stroke-width:2.2;}
-    .angle-sector-edge{stroke:#8b5cf6;stroke-width:2.2;fill:none;}
-    .handle-core{stroke:#111827;stroke-width:2.2;fill:#60a5fa;}
-    .handle-ring{stroke:#2563eb;stroke-width:4;fill:none;opacity:.92;}
-    .rotate-core{fill:#ef4444;stroke:#111827;stroke-width:2;}
-    .rotate-ring{stroke:#ef4444;stroke-width:4;fill:none;opacity:.86;}
-
-    .snap-halo{
-      fill:none;
-      stroke:#2563eb;
-      stroke-width:4;
-      opacity:.85;
-      stroke-dasharray:10 8;
-      animation:snapDash 1.05s linear infinite, snapPulse 1.35s ease-in-out infinite;
-      pointer-events:none;
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
     }
-    .snap-halo-amber{stroke:#f59e0b;}
-    .snap-status{
-      position:absolute;
-      right:16px;
-      bottom:14px;
-      display:flex;
-      align-items:center;
-      gap:8px;
-      padding:9px 12px;
-      border-radius:999px;
-      background:rgba(239,246,255,.95);
-      border:1px solid rgba(37,99,235,.18);
-      color:#1d4ed8;
-      font-size:12px;
-      font-weight:900;
-      box-shadow:0 10px 24px rgba(15,23,42,.08);
-      opacity:0;
-      transform:translateY(5px);
-      transition:.16s ease;
-      pointer-events:none;
-    }
-    .snap-status.show{opacity:1;transform:translateY(0);}
-    .snap-dot{width:9px;height:9px;border-radius:999px;background:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12);}
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-    @keyframes snapDash{from{stroke-dashoffset:0;}to{stroke-dashoffset:-18;}}
-    @keyframes snapPulse{0%,100%{opacity:.42;}50%{opacity:.95;}}
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-    @media(max-width:1080px){
-      .mmtTopbar{grid-template-columns:1fr;justify-items:center;}
-      .mmtBrand{justify-self:center;margin-left:0;}
-      .actions{justify-content:center;}
-      .layout{width:calc(100vw - 28px);margin-top:14px;}
-      .hero{align-items:flex-start;flex-direction:column;}
-      .reveal-card{align-self:stretch;}
-    }
-    @media(max-width:700px){
-      body{overflow:auto;}
-      .app{min-height:100vh;}
-      .mmtTopbar{padding:12px 14px;}
-      .mmtBrandText span{display:none;}
-      .actions .btn{font-size:14px;padding:10px 12px;}
-      .layout{height:calc(100vh - 170px);min-height:610px;margin-top:12px;}
-      .canvas-wrap{margin:14px 14px 0;}
-      .hero{padding:14px;}
-      .help-chip{display:none;}
-      .snap-status{left:14px;right:auto;bottom:14px;}
-    }
+    /* ---------- Protractor ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; touch-action:none; }
+    .protractor-fill{ fill:rgba(255,255,255,.80); stroke:#111827; stroke-width:2.5; }
+    .protractor-arc{ fill:none; stroke:#111827; stroke-width:2; opacity:.94; }
+    .protractor-hole{ fill:#fff; stroke:#111827; stroke-width:2; opacity:.95; }
+    .tick-minor{ stroke:#111827; stroke-width:1.15; opacity:.95; } .tick-mid{ stroke:#111827; stroke-width:1.6; } .tick-major{ stroke:#111827; stroke-width:2.2; }
+    .radial-ten{ stroke:#111827; stroke-width:1.65; opacity:.7; }
+    .plab{ font-family:var(--uiFont); font-weight:850; fill:#111827; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:rgba(255,255,255,.96); stroke-width:7px; stroke-linejoin:round; transition:opacity .3s; }
+    .plab.dim{ opacity:.16; }
+    .plab.lit{ fill:var(--orange-dark); }
+    .plab.zero{ fill:var(--green-dark); font-weight:950; }
+    .origin-t{ stroke:#111827; stroke-width:2.2; fill:none; }
+    .sweep{ fill:none; stroke:var(--orange); stroke-width:10; stroke-linecap:round; opacity:.55; }
+    .angle-line{ stroke:#111827; stroke-width:5; stroke-linecap:round; }
+    .angle-line-shadow{ stroke:rgba(15,23,42,.10); stroke-width:11; stroke-linecap:round; }
+    .angle-sector{ fill:rgba(139,92,246,.20); stroke:#8b5cf6; stroke-width:2.2; }
+    .bench{ stroke:#94a3b8; stroke-width:2.5; stroke-dasharray:8 8; }
+    .benchLab{ font-family:var(--uiFont); font-weight:900; fill:#64748b; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; }
+    .vdot{ fill:#111827; }
+    .handle-core{ stroke:#111827; stroke-width:2.2; fill:#60a5fa; } .handle-ring{ stroke:#2563eb; stroke-width:4; fill:none; opacity:.92; }
+    .arm-handle{ cursor:grab; } .arm-handle.off{ display:none; }
+    .zeroGlow{ fill:none; stroke:var(--green); stroke-width:5; opacity:.8; }
+    .readPill rect{ fill:#fff7ed; stroke:var(--orange); stroke-width:3; } .readPill text{ font-family:var(--uiFont); font-weight:950; fill:var(--orange-dark); text-anchor:middle; dominant-baseline:central; }
+    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); } .stmt .cO{ color:var(--orange-dark); }
+    .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .sLine .m .cO, .hint .cO{ color:var(--orange-dark); }
+    .typeRow{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
@@ -433,663 +331,493 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="app">
-    <div class="mmtTopbar">
+  <div class="app" id="app">
+    <header class="mmtTopbar">
       <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
-        <img class="mmtBrandLogo" src="../../../../assets/mmt.png" alt="Mills Maths Tools logo" />
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
         <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
       </a>
-
       <div class="mmtTopTitle">Protractor Angle Explorer</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New angles</div>
+            <label class="selRow"><span>Angles to the nearest</span>
+              <select id="roundSel" aria-label="Angles to the nearest">
+                <option value="10">10&deg;</option>
+                <option value="5" selected>5&deg;</option>
+                <option value="1">1&deg;</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="leftToggle" checked><span class="track"></span><span>Sometimes start from the left (outer scale)</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>90&deg; and 180&deg; guides when classifying</span></label>
+            <label class="sw"><input type="checkbox" id="bothToggle"><span class="track"></span><span>Keep both scales bright</span></label>
+            <p class="settingsNote">Drag the blue dot on an arm at the start (any size) or at the end (the reading follows it).</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>Measuring angles</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/measurement-space/reading-a-protractor.html">Student Quiz<small>Read the protractor</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/measurement-space/angles-parallel-lines/">Angle Relationships on Parallel Lines<small>Corresponding, alternate, co-interior</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New angle (Enter)">New angle</button>
+      </div>
+    </header>
 
-      <div class="actions">
-        <div class="tools-wrap">
-          <button class="btn" id="toolsBtn" type="button" aria-expanded="false" aria-controls="toolsMenu">Tools ▼</button>
-          <div class="tools-menu" id="toolsMenu">
-            <a class="tools-link" href="../../../../online-quizzes/stage-4/measurement-space/reading-a-protractor.html">Student Quiz <span>›</span></a>
-            <a class="tools-link" href="lesson-plan.html">Lesson Plan <span>›</span></a>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of angle">
+            <button class="modeBtn" id="mode_acute" role="tab" type="button" title="Acute (1)"><span class="sym" aria-hidden="true">&lt;90</span><span class="txt">Acute<small>under 90&deg;</small></span></button>
+            <button class="modeBtn" id="mode_obtuse" role="tab" type="button" title="Obtuse (2)"><span class="sym" aria-hidden="true">&gt;90</span><span class="txt">Obtuse<small>90&deg; to 180&deg;</small></span></button>
+            <button class="modeBtn" id="mode_reflex" role="tab" type="button" title="Reflex (3)"><span class="sym" aria-hidden="true">&gt;180</span><span class="txt">Reflex<small>over 180&deg;</small></span></button>
+            <button class="modeBtn" id="mode_mixed" role="tab" type="button" title="Mixed (4)"><span class="sym" aria-hidden="true">?</span><span class="txt">Mixed<small>any</small></span></button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-GM-03</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
           </div>
         </div>
-        <button class="btn" id="teacherBtn" type="button" aria-expanded="false" aria-controls="teacherPanel">Teacher settings</button>
-        <button class="btn btn-danger" id="resetBtn" type="button">Reset</button>
-        <button class="btn" id="randomBtn" type="button">Random Angle</button>
-        <button class="btn btn-primary" id="revealBtn" type="button">Reveal</button>
-      </div>
-    </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="An angle and a protractor"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
 
-    <div class="layout">
-      <div class="teacher-panel" id="teacherPanel" aria-hidden="true">
-        <h2 class="panel-title">Teacher settings</h2>
-        <div class="panel-grid">
-          <div class="field">
-            <label for="randomType">Random angle type</label>
-            <select id="randomType">
-              <option value="acute" selected>Acute</option>
-              <option value="obtuse">Obtuse</option>
-              <option value="reflex">Reflex</option>
-              <option value="mixed">Mixed</option>
-            </select>
+      <aside class="side">
+        <section class="card panel" aria-label="The angle">
+          <div class="pHead"><span class="pTitle">The angle</span></div>
+          <p class="pNote" style="margin-top:0">Estimate before the protractor comes in. Then press Next to measure it together.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; New angle</button></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Measuring with a protractor</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
           </div>
-
-          <label class="toggle">
-            <input id="snapVertexToggle" type="checkbox" checked />
-            <div class="toggle-text">
-              <strong>Snap vertex to protractor T</strong>
-              <span>When the vertex and protractor origin are close, they lock together.</span>
-            </div>
-          </label>
-
-          <label class="toggle">
-            <input id="snapArmsToggle" type="checkbox" checked />
-            <div class="toggle-text">
-              <strong>Snap arms to 10° marks</strong>
-              <span>When an arm is within 3° of a multiple of 10, it snaps to that angle.</span>
-            </div>
-          </label>
-
-          <label class="toggle">
-            <input id="snapCueToggle" type="checkbox" checked />
-            <div class="toggle-text">
-              <strong>Show snap glow</strong>
-              <span>Displays a soft cue when the vertex or arms are close to snapping.</span>
-            </div>
-          </label>
-
-          <label class="toggle">
-            <input id="outerScaleToggle" type="checkbox" checked />
-            <div class="toggle-text">
-              <strong>Show outer scale</strong>
-              <span>Shows the 0–180 scale that starts on the left.</span>
-            </div>
-          </label>
-
-          <label class="toggle">
-            <input id="innerScaleToggle" type="checkbox" checked />
-            <div class="toggle-text">
-              <strong>Show inner scale</strong>
-              <span>Shows the 0–180 scale that starts on the right.</span>
-            </div>
-          </label>
-        </div>
-        <p class="panel-note">
-          Drag the protractor body to move it. Drag the red handle to rotate it. Drag the blue arm handles to change the angle. Drag the purple shaded angle, or the vertex, to move the whole angle.
-        </p>
-      </div>
-
-      <div class="main">
-        <div class="hero">
-          <div class="hero-left">
-            <div class="hero-title">Explore measuring angles with a movable protractor</div>
-            <div class="hero-subtitle">The angle starts acute. Drag an arm past 90°, 180°, or 360° to explore acute, obtuse, and reflex angles.</div>
-          </div>
-          <div class="reveal-card hidden-value" id="answerCard">Click Reveal</div>
-        </div>
-
-        <div class="canvas-wrap" id="canvasWrap">
-          <svg id="board" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid meet" aria-label="Interactive protractor and angle explorer"></svg>
-          <div class="help-chip">Drag: protractor body, red rotate dot, blue arm dots, or purple angle region</div>
-          <div class="snap-status" id="snapStatus"><span class="snap-dot"></span><span id="snapStatusText">Snap ready</span></div>
-        </div>
-
-        <div class="brand-footer">
-          This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au" target="_self">www.millsmathstools.au</a>
-        </div>
-      </div>
-    </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> kind &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
 
-  <script>
-    (() => {
-      const SVG_NS = 'http://www.w3.org/2000/svg';
-      const svg = document.getElementById('board');
-      const toolsBtn = document.getElementById('toolsBtn');
-      const toolsMenu = document.getElementById('toolsMenu');
-      const teacherBtn = document.getElementById('teacherBtn');
-      const teacherPanel = document.getElementById('teacherPanel');
-      const resetBtn = document.getElementById('resetBtn');
-      const randomBtn = document.getElementById('randomBtn');
-      const revealBtn = document.getElementById('revealBtn');
-      const answerCard = document.getElementById('answerCard');
-      const snapStatus = document.getElementById('snapStatus');
-      const snapStatusText = document.getElementById('snapStatusText');
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-      const randomType = document.getElementById('randomType');
-      const snapVertexToggle = document.getElementById('snapVertexToggle');
-      const snapArmsToggle = document.getElementById('snapArmsToggle');
-      const snapCueToggle = document.getElementById('snapCueToggle');
-      const outerScaleToggle = document.getElementById('outerScaleToggle');
-      const innerScaleToggle = document.getElementById('innerScaleToggle');
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-      const VIEW = { w:1600, h:760 };
-      const PRO = {
-        radius:440,
-        innerRadius:86,
-        arc1:150,
-        arc2:270,
-        arc3:385,
-        labelOuterR:356,
-        labelInnerR:306,
-        snapVertexDistance:26,
-        snapArmDegrees:3
-      };
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
 
-      const state = {
-        protractor:{ x:760, y:640, rot:0 },
-        angle:{ x:760, y:640, a1:0, a2:-52, l1:430, l2:410, vertexLocked:true },
-        settings:{
-          snapVertex:true,
-          snapArms:true,
-          snapCue:true,
-          showOuter:true,
-          showInner:true,
-          randomType:'acute'
-        },
-        reveal:false,
-        drag:null,
-        cue:{ vertex:false, arm1:false, arm2:false, text:'' }
-      };
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
 
-      function el(tag, attrs = {}, parent = null){
-        const node = document.createElementNS(SVG_NS, tag);
-        Object.entries(attrs).forEach(([key, value]) => {
-          if(value !== null && value !== undefined) node.setAttribute(key, String(value));
-        });
-        if(parent) parent.appendChild(node);
-        return node;
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
       }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
 
-      function clear(){
-        while(svg.firstChild) svg.removeChild(svg.firstChild);
-      }
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
 
-      function degToRad(d){ return d * Math.PI / 180; }
-      function radToDeg(r){ return r * 180 / Math.PI; }
-      function norm360(d){ return ((d % 360) + 360) % 360; }
-      function norm180(d){ return ((d + 180) % 360 + 360) % 360 - 180; }
-      function round1(v){ return Math.round(v * 10) / 10; }
-      function dist(a,b){ return Math.hypot(a.x - b.x, a.y - b.y); }
-      function bearing(from, to){ return radToDeg(Math.atan2(to.y - from.y, to.x - from.x)); }
-      function pointFrom(origin, bearingDeg, length){
-        const r = degToRad(bearingDeg);
-        return { x: origin.x + Math.cos(r) * length, y: origin.y + Math.sin(r) * length };
-      }
-      function localPolarPoint(radius, thetaDeg){
-        const t = degToRad(thetaDeg);
-        return { x: Math.cos(t) * radius, y: -Math.sin(t) * radius };
-      }
-      function screenToSvg(evt){
-        const pt = svg.createSVGPoint();
-        pt.x = evt.clientX;
-        pt.y = evt.clientY;
-        return pt.matrixTransform(svg.getScreenCTM().inverse());
-      }
-      function closestUnwrapped(current, raw){
-        return current + norm180(raw - current);
-      }
-      function measurement(){
-        return norm360(state.angle.a1 - state.angle.a2);
-      }
-      function displayAngleValue(){
-        const m = measurement();
-        const rounded = Math.round(m);
-        return rounded === 360 ? 0 : rounded;
-      }
-      function updateAnswer(){
-        if(state.reveal){
-          answerCard.classList.remove('hidden-value');
-          answerCard.textContent = `Angle = ${displayAngleValue()}°`;
-          revealBtn.textContent = 'Hide';
-        } else {
-          answerCard.classList.add('hidden-value');
-          answerCard.textContent = 'Click Reveal';
-          revealBtn.textContent = 'Reveal';
-        }
-      }
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
 
-      function setToolsOpen(open){
-        if(open) setTeacherOpen(false, true);
-        toolsMenu.classList.toggle('open', open);
-        toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toolsBtn.textContent = open ? 'Tools ▲' : 'Tools ▼';
-      }
-      function setTeacherOpen(open, suppressToolsClose = false){
-        if(open && !suppressToolsClose) setToolsOpen(false);
-        teacherPanel.classList.toggle('open', open);
-        teacherBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        teacherPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
-      }
-      function closePanels(){
-        setToolsOpen(false);
-        setTeacherOpen(false, true);
-      }
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const D2R = Math.PI / 180;
+  const norm180 = d => ((d + 180) % 360 + 360) % 360 - 180;
 
-      function makeArcPath(radius, startDeg, endDeg){
-        const start = localPolarPoint(radius, startDeg);
-        const end = localPolarPoint(radius, endDeg);
-        const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
-        const sweep = endDeg > startDeg ? 0 : 1;
-        return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${large} ${sweep} ${end.x} ${end.y}`;
-      }
+  /* THE ANGLE: a vertex, a "zero arm" at bearing `base` (pointing right, or left when s = −1) and a size m.
+     The other arm is at base − s·m (screen bearings, clockwise positive). Under 180° the protractor sits
+     upright; a reflex angle is measured as the small angle (360 − m) with the protractor upside down.
+     Which scale starts at 0 on the zero arm follows from which side of the protractor the arm lies. */
+  const PRO = { R:440, hole:86, arc1:150, arc2:270, arc3:385, outer:356, inner:306, k:.9 };
+  const STORE = "mmt.protractor.v2";
+  const S = { m:52, base:0, s:1, step:0, p:1, anim:0, drag:null, enter:{ x:0, y:0, rot:0 },
+    set:{ kind:"mixed", round:5, left:true, bench:true, both:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
 
-      function makeProtractorShapePath(){
-        const R = PRO.radius;
-        const hole = PRO.innerRadius;
-        const start = localPolarPoint(R, 180);
-        const end = localPolarPoint(R, 0);
-        const h1 = localPolarPoint(hole, 0);
-        const h2 = localPolarPoint(hole, 180);
-        return [
-          `M ${start.x} ${start.y}`,
-          `A ${R} ${R} 0 0 1 ${end.x} ${end.y}`,
-          `L ${h1.x} ${h1.y}`,
-          `A ${hole} ${hole} 0 0 0 ${h2.x} ${h2.y}`,
-          'Z'
-        ].join(' ');
-      }
+  const reflex = () => S.m > 180;
+  const mu = () => reflex() ? 360 - S.m : S.m;                   // the angle the protractor actually measures
+  const a2 = () => S.base - S.s * S.m;
+  // inner scale reads from the zero arm when the arm is on the protractor's +x side
+  const innerScale = () => (!reflex() && S.s === 1) || (reflex() && S.s === -1);
+  const rotT = () => { if(!reflex()) return S.s === 1 ? S.base : S.base - 180; return S.s === 1 ? S.base + 180 : S.base; };
+  const kindWord = m => m < 90 ? "acute" : m === 90 ? "a right angle" : m < 180 ? "obtuse" : m === 180 ? "a straight angle" : "reflex";
 
-      function appendProtractor(root){
-        const g = el('g', {
-          transform:`translate(${state.protractor.x} ${state.protractor.y}) rotate(${state.protractor.rot})`
-        }, root);
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const m = S.m, u = mu(), sc = innerScale() ? "inner" : "outer";
+    const out = [
+      { ph:"q", t:"How big is this angle?", m:"angle = ?", tip:"Estimate first: more or less than a right angle? More or less than a straight line?" },
+      { ph:"type", t:"Acute, obtuse or reflex?", btn:"Classify", m: m < 90 ? "less than 90&deg;: acute" : m < 180 ? "between 90&deg; and 180&deg;: obtuse" : "more than 180&deg;: reflex",
+        tip: reflex() ? "It is bigger than a straight line. A protractor only goes to 180°, so we will measure the small angle and take it from 360°." : (m < 90 ? "It is smaller than the corner of a square." : "It is wider than a right angle but less than a straight line.") },
+      { ph:"centre", t:"Centre on the vertex", btn:"Centre", m:"the cross on the protractor sits on the corner", tip:"The centre mark goes exactly on the vertex, where the two arms meet." },
+      { ph:"zero", t:"Zero on one arm", btn:"Line up", m:"the baseline lies along one arm", tip: reflex() ? "Line the baseline up with one arm, covering the small angle." : "Turn the protractor until its baseline lies along one arm." },
+      { ph:"scale", t:`Use the ${sc} scale`, btn:"Which zero?", m:`the ${sc} numbers start at <span class="cG">0</span> on this arm`,
+        tip:`Two rows of numbers. Use the one that starts at 0 on the arm we lined up: the ${sc} scale.` },
+      { ph:"read", t:"Count up to the other arm", btn:"Read it", m:`reading: <span class="cO">${u}&deg;</span>`, tip:`Count up in tens from 0 along the ${sc} scale until you reach the other arm.` },
+      { ph:"ans", t: reflex() ? "Take it from 360°" : `The angle is ${m}°`, btn:"Answer",
+        m: reflex() ? `360&deg; &minus; ${u}&deg; = <span class="cG">${m}&deg;</span>` : `angle = <span class="cG">${m}&deg;</span>`,
+        tip: reflex() ? `The small angle is ${u}°, so the reflex angle is the rest of the full turn.` : `Check it matches the estimate: ${m}° is ${kindWord(m)}.` }
+    ];
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const idx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => S.step >= idx(n);
 
-        const body = el('path', {
-          d:makeProtractorShapePath(),
-          class:'protractor-fill drag-surface',
-          'data-drag':'protractor',
-          'fill-rule':'evenodd'
-        }, g);
-        body.addEventListener('pointerdown', startDrag);
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap"), w = Math.max(300, wrap.clientWidth), h = Math.max(240, wrap.clientHeight);
+    // 760 units of height always fit; narrow boards widen to hold both arms, tall boards add room above and below
+    const W = clamp(760 * w / h, 1180, 2200), H = Math.max(760, W * h / w), oy = (H - 760) / 2;
+    const up = !reflex();
+    return { W, H, vx:W / 2, vy:oy + (up ? 760 * .87 : 760 * .3), arm:PRO.R * PRO.k * 1.24, scale:w / W };
+  }
+  const pt = (x, y, b, l) => [x + Math.cos(b * D2R) * l, y + Math.sin(b * D2R) * l];
+  const lp = (r, th) => [Math.cos(th * D2R) * r, -Math.sin(th * D2R) * r];
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
+  function arcPath(r, a, b){ const s = lp(r, a), e = lp(r, b), large = Math.abs(b - a) > 180 ? 1 : 0, sweep = b > a ? 0 : 1; return `M ${s[0]} ${s[1]} A ${r} ${r} 0 ${large} ${sweep} ${e[0]} ${e[1]}`; }
 
-        [PRO.arc1, PRO.arc2, PRO.arc3, PRO.radius].forEach(r => {
-          el('path', { d:makeArcPath(r,180,0), class:'protractor-arc', 'pointer-events':'none' }, g);
-        });
-        el('path', { d:makeArcPath(PRO.innerRadius,180,0), class:'protractor-hole', 'pointer-events':'none' }, g);
-        el('line', { x1:-PRO.radius, y1:0, x2:PRO.radius, y2:0, class:'protractor-arc', 'pointer-events':'none' }, g);
+  /* the protractor's pose for the current step and progress */
+  function pose(){
+    const P = ph(), p = S.p, tgt = { x:G.vx, y:G.vy, rot:rotT() };
+    const off = { x:G.vx - G.W * .35, y:G.H + PRO.R * PRO.k * .9, rot:tgt.rot + 28 };
+    const mid = { x:G.vx, y:G.vy, rot:tgt.rot + 28 };
+    if(!reached("centre")) return null;
+    if(P === "centre"){ const e = easeIO(p); return { x:off.x + (mid.x - off.x) * e, y:off.y + (mid.y - off.y) * e, rot:mid.rot }; }
+    if(P === "zero"){ const e = easeIO(p); return { x:tgt.x, y:tgt.y, rot:mid.rot + (tgt.rot - mid.rot) * e }; }
+    return tgt;
+  }
 
-        for(let theta=0; theta<=180; theta++){
-          const isMajor = theta % 10 === 0;
-          const isMid = theta % 5 === 0 && !isMajor;
-          const len = isMajor ? 33 : isMid ? 23 : 13;
-          const p1 = localPolarPoint(PRO.radius, theta);
-          const p2 = localPolarPoint(PRO.radius - len, theta);
-          el('line', {
-            x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y,
-            class:isMajor ? 'tick-major' : isMid ? 'tick-mid' : 'tick-minor',
-            'pointer-events':'none'
-          }, g);
-
-          if(isMajor){
-            // Keep the number band clean: radial lines stop before the scale labels,
-            // so the inner/outer numbers sit in a blank rim rather than crossing lines.
-            const r1 = localPolarPoint(PRO.innerRadius, theta);
-            const r2 = localPolarPoint(PRO.arc2 - 10, theta);
-            el('line', { x1:r1.x, y1:r1.y, x2:r2.x, y2:r2.y, class:'radial-ten', 'pointer-events':'none' }, g);
-          }
-        }
-
-        if(state.settings.showOuter){
-          for(let theta=0; theta<=180; theta+=10){
-            const p = localPolarPoint(PRO.labelOuterR, theta);
-            const label = 180 - theta;
-            const cls = theta === 90 ? 'ninety-label' : 'protractor-label';
-            const fontSize = theta === 90 ? 32 : 20;
-            const rot = 90 - theta;
-            const t = el('text', {
-              x:0, y:0, class:cls, 'font-size':fontSize,
-              transform:`translate(${p.x} ${p.y}) rotate(${rot})`,
-              'pointer-events':'none'
-            }, g);
-            t.textContent = String(label);
-          }
-        }
-
-        if(state.settings.showInner){
-          for(let theta=0; theta<=180; theta+=10){
-            const p = localPolarPoint(PRO.labelInnerR, theta);
-            const label = theta;
-            const fontSize = theta === 90 ? 22 : 18;
-            const rot = 90 - theta;
-            const t = el('text', {
-              x:0, y:0, class:'protractor-label', 'font-size':fontSize,
-              transform:`translate(${p.x} ${p.y}) rotate(${rot})`,
-              'pointer-events':'none'
-            }, g);
-            t.textContent = String(label);
-          }
-        }
-
-        el('line', { x1:-34, y1:0, x2:34, y2:0, class:'origin-t' }, g);
-        el('line', { x1:0, y1:0, x2:0, y2:-44, class:'origin-t' }, g);
-        const tText = el('text', { x:0, y:22, class:'t-label', 'font-size':16 }, g);
-        tText.textContent = 'T';
-
-        const h = el('g', { class:'rotate-handle', 'data-drag':'rotate' }, g);
-        el('circle', { cx:PRO.radius + 10, cy:0, r:17, class:'rotate-ring' }, h);
-        el('circle', { cx:PRO.radius + 10, cy:0, r:8, class:'rotate-core' }, h);
-        h.addEventListener('pointerdown', startDrag);
-      }
-
-      function sectorPath(){
-        const m = measurement();
-        const r = Math.min(128, Math.max(84, Math.min(state.angle.l1, state.angle.l2) * .34));
-        const steps = Math.max(8, Math.min(110, Math.ceil(m / 4)));
-        const pts = [];
-        for(let i=0; i<=steps; i++){
-          const t = m * (i / steps);
-          pts.push(pointFrom(state.angle, state.angle.a1 - t, r));
-        }
-        const parts = [`M ${state.angle.x} ${state.angle.y}`, `L ${pts[0].x} ${pts[0].y}`];
-        for(let i=1; i<pts.length; i++) parts.push(`L ${pts[i].x} ${pts[i].y}`);
-        parts.push('Z');
-        return parts.join(' ');
-      }
-
-      function appendAngle(root){
-        const p1 = pointFrom(state.angle, state.angle.a1, state.angle.l1);
-        const p2 = pointFrom(state.angle, state.angle.a2, state.angle.l2);
-
-        const sector = el('path', { d:sectorPath(), class:'angle-sector angle-sector-fill', 'data-drag':'angle' }, root);
-        sector.addEventListener('pointerdown', startDrag);
-
-        const lineGroup = el('g', {}, root);
-        [p1,p2].forEach(p => {
-          el('line', { x1:state.angle.x, y1:state.angle.y, x2:p.x, y2:p.y, class:'angle-line-shadow', 'pointer-events':'none' }, lineGroup);
-        });
-        el('line', { x1:state.angle.x, y1:state.angle.y, x2:p1.x, y2:p1.y, class:'angle-line', 'pointer-events':'none' }, lineGroup);
-        el('line', { x1:state.angle.x, y1:state.angle.y, x2:p2.x, y2:p2.y, class:'angle-line', 'pointer-events':'none' }, lineGroup);
-
-        const vGroup = el('g', { class:'vertex-handle', 'data-drag':'angle' }, root);
-        el('circle', { cx:state.angle.x, cy:state.angle.y, r:19, fill:'rgba(239,68,68,.08)', stroke:'rgba(239,68,68,.65)', 'stroke-width':3 }, vGroup);
-        el('circle', { cx:state.angle.x, cy:state.angle.y, r:5.5, fill:'#111827' }, vGroup);
-        vGroup.addEventListener('pointerdown', startDrag);
-
-        appendArmHandle(root, p1, 'arm1', state.cue.arm1);
-        appendArmHandle(root, p2, 'arm2', state.cue.arm2);
-      }
-
-      function appendArmHandle(root, p, type, glowing){
-        const g = el('g', { class:'arm-handle', 'data-drag':type }, root);
-        if(glowing && state.settings.snapCue){
-          el('circle', { cx:p.x, cy:p.y, r:24, class:'snap-halo snap-halo-amber' }, g);
-        }
-        el('circle', { cx:p.x, cy:p.y, r:17, class:'handle-ring' }, g);
-        el('circle', { cx:p.x, cy:p.y, r:8, class:'handle-core' }, g);
-        g.addEventListener('pointerdown', startDrag);
-      }
-
-      function appendSnapCues(root){
-        if(!state.settings.snapCue) return;
-        if(state.cue.vertex){
-          el('circle', { cx:state.protractor.x, cy:state.protractor.y, r:34, class:'snap-halo' }, root);
-        }
-      }
-
-      function updateSnapStatus(){
-        if(state.cue.text && state.settings.snapCue){
-          snapStatusText.textContent = state.cue.text;
-          snapStatus.classList.add('show');
-        } else {
-          snapStatus.classList.remove('show');
-        }
-      }
-
-      function render(){
-        clear();
-        const root = el('g', {}, svg);
-        appendProtractor(root);
-        appendSnapCues(root);
-        appendAngle(root);
-        updateAnswer();
-        updateSnapStatus();
-      }
-
-      function setCue(text = ''){
-        state.cue.vertex = false;
-        state.cue.arm1 = false;
-        state.cue.arm2 = false;
-        state.cue.text = text;
-      }
-
-      function maybeSnapVertexWhenMovingAngle(){
-        if(!state.settings.snapVertex) return false;
-        const d = dist(state.angle, state.protractor);
-        if(d <= PRO.snapVertexDistance){
-          state.angle.x = state.protractor.x;
-          state.angle.y = state.protractor.y;
-          state.angle.vertexLocked = true;
-          state.cue.vertex = true;
-          state.cue.text = 'Vertex snapped to T';
-          return true;
-        }
-        if(d <= PRO.snapVertexDistance * 1.9){
-          state.cue.vertex = true;
-          state.cue.text = 'Vertex close to T';
-        }
-        state.angle.vertexLocked = false;
-        return false;
-      }
-
-      function maybeSnapProtractorToAngle(){
-        if(!state.settings.snapVertex) return false;
-        const d = dist(state.angle, state.protractor);
-        if(d <= PRO.snapVertexDistance){
-          state.protractor.x = state.angle.x;
-          state.protractor.y = state.angle.y;
-          state.angle.vertexLocked = true;
-          state.cue.vertex = true;
-          state.cue.text = 'T snapped to vertex';
-          return true;
-        }
-        if(d <= PRO.snapVertexDistance * 1.9){
-          state.cue.vertex = true;
-          state.cue.text = 'T close to vertex';
-        }
-        return false;
-      }
-
-      function snapArmAngle(rawBearing, armKey){
-        if(!state.settings.snapArms) return rawBearing;
-        const localFull = norm360(state.protractor.rot - rawBearing);
-        const nearest = Math.round(localFull / 10) * 10;
-        const diff = Math.abs(norm180(localFull - nearest));
-        if(diff <= PRO.snapArmDegrees){
-          const snappedBearing = state.protractor.rot - nearest;
-          if(armKey === 'arm1') state.cue.arm1 = true;
-          if(armKey === 'arm2') state.cue.arm2 = true;
-          state.cue.text = `Arm snapped to ${norm360(nearest)}°`;
-          return snappedBearing;
-        }
-        if(diff <= PRO.snapArmDegrees * 1.7){
-          if(armKey === 'arm1') state.cue.arm1 = true;
-          if(armKey === 'arm2') state.cue.arm2 = true;
-          state.cue.text = `Arm close to ${norm360(nearest)}°`;
-        }
-        return rawBearing;
-      }
-
-      function startDrag(evt){
-        evt.preventDefault();
-        evt.stopPropagation();
-        closePanels();
-        const p = screenToSvg(evt);
-        const type = evt.currentTarget.getAttribute('data-drag');
-        setCue('');
-        state.reveal = false;
-
-        if(type === 'protractor'){
-          state.drag = {
-            type,
-            start:p,
-            proStart:{...state.protractor},
-            angleStart:{ x:state.angle.x, y:state.angle.y },
-            lockedAtStart:state.angle.vertexLocked || dist(state.angle,state.protractor) < 1.5
-          };
-        } else if(type === 'rotate'){
-          state.drag = {
-            type,
-            start:p,
-            startRot:state.protractor.rot,
-            startBearing:bearing(state.protractor, p)
-          };
-        } else if(type === 'angle'){
-          state.drag = {
-            type,
-            start:p,
-            angleStart:{ x:state.angle.x, y:state.angle.y }
-          };
-        } else if(type === 'arm1' || type === 'arm2'){
-          state.drag = { type, start:p };
-        }
-
-        svg.setPointerCapture(evt.pointerId);
-        render();
-      }
-
-      function onPointerMove(evt){
-        if(!state.drag) return;
-        const p = screenToSvg(evt);
-        setCue('');
-        const d = state.drag;
-
-        if(d.type === 'protractor'){
-          const dx = p.x - d.start.x;
-          const dy = p.y - d.start.y;
-          state.protractor.x = d.proStart.x + dx;
-          state.protractor.y = d.proStart.y + dy;
-
-          if(d.lockedAtStart){
-            state.angle.x = d.angleStart.x + dx;
-            state.angle.y = d.angleStart.y + dy;
-            state.angle.vertexLocked = true;
-            state.cue.vertex = true;
-            state.cue.text = 'Vertex locked to T';
-          } else {
-            maybeSnapProtractorToAngle();
-          }
-        }
-
-        if(d.type === 'rotate'){
-          const now = bearing(state.protractor, p);
-          state.protractor.rot = d.startRot + norm180(now - d.startBearing);
-          if(state.angle.vertexLocked){
-            state.cue.vertex = true;
-            state.cue.text = 'Rotating protractor';
-          }
-        }
-
-        if(d.type === 'angle'){
-          state.angle.x = d.angleStart.x + (p.x - d.start.x);
-          state.angle.y = d.angleStart.y + (p.y - d.start.y);
-          maybeSnapVertexWhenMovingAngle();
-        }
-
-        if(d.type === 'arm1' || d.type === 'arm2'){
-          const armKey = d.type;
-          const current = armKey === 'arm1' ? state.angle.a1 : state.angle.a2;
-          const raw = bearing(state.angle, p);
-          const snapped = snapArmAngle(raw, armKey);
-          const next = closestUnwrapped(current, snapped);
-          const length = Math.max(145, Math.min(560, dist(state.angle, p)));
-          if(armKey === 'arm1'){
-            state.angle.a1 = next;
-            state.angle.l1 = length;
-          } else {
-            state.angle.a2 = next;
-            state.angle.l2 = length;
-          }
-        }
-
-        render();
-      }
-
-      function onPointerUp(evt){
-        if(!state.drag) return;
-        try{ svg.releasePointerCapture(evt.pointerId); }catch(e){}
-        setCue('');
-        state.drag = null;
-        if(state.settings.snapVertex && dist(state.angle, state.protractor) < 1.5){
-          state.angle.vertexLocked = true;
-        }
-        render();
-      }
-
-      function resetAll(){
-        closePanels();
-        state.protractor = { x:760, y:640, rot:0 };
-        state.angle = { x:760, y:640, a1:0, a2:-52, l1:430, l2:410, vertexLocked:true };
-        state.reveal = false;
-        setCue('');
-        render();
-      }
-
-      function randomFriendlyAngle(){
-        const type = state.settings.randomType;
-        let pool;
-        if(type === 'acute') pool = [20,25,30,35,40,45,50,55,60,65,70,75,80];
-        else if(type === 'obtuse') pool = [100,105,110,115,120,125,130,135,140,145,150,155,160];
-        else if(type === 'reflex') pool = [200,210,220,230,240,250,260,270,280,290,300,310,320,330];
-        else pool = [20,30,40,50,60,70,80,100,110,120,130,140,150,160,200,220,240,260,280,300,320];
-        return pool[Math.floor(Math.random() * pool.length)];
-      }
-
-      function randomiseAngle(){
-        closePanels();
-        const value = randomFriendlyAngle();
-        const base = Math.random() < .5 ? 0 : [0,10,20,-10,-20][Math.floor(Math.random()*5)];
-        state.angle.x = state.protractor.x;
-        state.angle.y = state.protractor.y;
-        state.angle.a1 = state.protractor.rot + base;
-        state.angle.a2 = state.angle.a1 - value;
-        state.angle.l1 = 430;
-        state.angle.l2 = 410;
-        state.angle.vertexLocked = true;
-        state.reveal = false;
-        setCue('');
-        render();
-      }
-
-      function syncSettings(){
-        state.settings.snapVertex = snapVertexToggle.checked;
-        state.settings.snapArms = snapArmsToggle.checked;
-        state.settings.snapCue = snapCueToggle.checked;
-        state.settings.showOuter = outerScaleToggle.checked;
-        state.settings.showInner = innerScaleToggle.checked;
-        state.settings.randomType = randomType.value;
-        setCue('');
-        render();
-      }
-
-      toolsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setToolsOpen(!toolsMenu.classList.contains('open'));
+  /* ------------------------------------------------------------ drawing */
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), p = S.p, vx = G.vx, vy = G.vy;
+    // benchmarks while classifying
+    if(S.set.bench && P === "type"){
+      const op = Math.min(1, p * 1.4);
+      [[90, "90°"], [180, "180°"]].forEach(([d, lab]) => {
+        const b = S.base - S.s * d, e = pt(vx, vy, b, G.arm * .92);
+        el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"bench", opacity:op }, svg);
+        const l = pt(vx, vy, b, G.arm * .98 + 18); txt(svg, l[0], l[1], lab, "benchLab", 24, { opacity:op });
       });
-      teacherBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setTeacherOpen(!teacherPanel.classList.contains('open'));
-      });
-      document.addEventListener('pointerdown', (e) => {
-        if(!e.target.closest('.tools-wrap') && !e.target.closest('#teacherPanel') && e.target !== teacherBtn){
-          closePanels();
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if(e.key === 'Escape') closePanels();
-        if(e.key.toLowerCase() === 'r' && !e.target.matches('input,select,textarea')) randomiseAngle();
-      });
+    }
+    // the angle (under the protractor so the scale reads on top)
+    drawAngle(svg, P);
+    const ps = pose();
+    if(ps) drawProtractor(svg, ps, P, p);
+    // arm handle (start and end)
+    const canDrag = S.step === 0 || S.step === ST.length - 1;
+    const e2 = pt(vx, vy, a2(), G.arm);
+    const h = el("g", { class:"arm-handle" + (canDrag ? "" : " off") }, svg);
+    el("circle", { cx:e2[0], cy:e2[1], r:22, class:"handle-ring" }, h);
+    el("circle", { cx:e2[0], cy:e2[1], r:10, class:"handle-core" }, h);
+    h.addEventListener("pointerdown", onDown);
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `An angle of ${reached("ans") ? S.m + " degrees" : "unknown size"}.`);
+  }
+  function drawAngle(svg, P){
+    const vx = G.vx, vy = G.vy, e1 = pt(vx, vy, S.base, G.arm * 1.08), e2 = pt(vx, vy, a2(), G.arm);
+    const r = 70, n = Math.max(8, Math.ceil(S.m / 4)), pts = [];
+    for(let i = 0; i <= n; i++) pts.push(pt(vx, vy, S.base - S.s * S.m * i / n, r));
+    el("path", { d:`M${vx} ${vy} L` + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") + " Z", class:"angle-sector" }, svg);
+    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line-shadow" }, svg));
+    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line" }, svg));
+    el("circle", { cx:vx, cy:vy, r:6, class:"vdot" }, svg);
+  }
+  function drawProtractor(svg, ps, P, p){
+    const g = el("g", { transform:`translate(${ps.x} ${ps.y}) rotate(${ps.rot}) scale(${PRO.k})` }, svg);
+    const R = PRO.R, hole = PRO.hole;
+    const s0 = lp(R, 180), e0 = lp(R, 0), h1 = lp(hole, 0), h2 = lp(hole, 180);
+    el("path", { d:`M ${s0[0]} ${s0[1]} A ${R} ${R} 0 0 1 ${e0[0]} ${e0[1]} L ${h1[0]} ${h1[1]} A ${hole} ${hole} 0 0 0 ${h2[0]} ${h2[1]} Z`, class:"protractor-fill", "fill-rule":"evenodd" }, g);
+    [PRO.arc1, PRO.arc2, PRO.arc3, R].forEach(r => el("path", { d:arcPath(r, 180, 0), class:"protractor-arc" }, g));
+    el("line", { x1:-R, y1:0, x2:R, y2:0, class:"protractor-arc" }, g);
+    for(let th = 0; th <= 180; th++){
+      const major = th % 10 === 0, mid = th % 5 === 0 && !major, len = major ? 33 : mid ? 23 : 13;
+      const a = lp(R, th), b = lp(R - len, th);
+      el("line", { x1:a[0], y1:a[1], x2:b[0], y2:b[1], class:major ? "tick-major" : mid ? "tick-mid" : "tick-minor" }, g);
+      if(major){ const c = lp(hole, th), d = lp(PRO.arc2 - 10, th); el("line", { x1:c[0], y1:c[1], x2:d[0], y2:d[1], class:"radial-ten" }, g); }
+    }
+    // which scale, and how far we have counted
+    const inner = innerScale(), chosen = reached("scale"), u = mu();
+    const counted = P === "read" ? u * easeIO(p) : (reached("ans") ? u : -1);
+    const thetaOf = v => inner ? v : 180 - v;          // scale value -> local angle
+    if(counted > 0){
+      el("path", { d:arcPath(inner ? PRO.inner - 28 : PRO.outer + 28, thetaOf(0), thetaOf(counted)), class:"sweep" }, g);
+    }
+    [["outer", PRO.outer, 20], ["inner", PRO.inner, 18]].forEach(([which, r, fs]) => {
+      for(let th = 0; th <= 180; th += 10){
+        const val = which === "outer" ? 180 - th : th;
+        const q = lp(r, th), isThis = (which === "inner") === inner;
+        let cls = "plab";
+        if(chosen && !isThis && !S.set.both) cls += " dim";
+        if(chosen && isThis && val === 0) cls += " zero";
+        else if(isThis && counted >= 0 && val <= counted + .01) cls += " lit";
+        txt(g, 0, 0, String(val), cls, th === 90 ? fs + 6 : fs, { transform:`translate(${q[0]} ${q[1]}) rotate(${90 - th})` });
+      }
+    });
+    if(chosen){
+      const z = lp(inner ? PRO.inner : PRO.outer, thetaOf(0));
+      const gl = el("circle", { cx:z[0], cy:z[1], r:24, class:"zeroGlow" }, g);
+      if(P === "scale") gl.setAttribute("opacity", Math.min(1, p * 1.5));
+    }
+    el("line", { x1:-34, y1:0, x2:34, y2:0, class:"origin-t" }, g);
+    el("line", { x1:0, y1:0, x2:0, y2:-44, class:"origin-t" }, g);
+    // the reading, at the other arm just outside the protractor
+    if(P === "read" ? p > .85 : reached("ans")){
+      const b = a2(), q = pt(G.vx, G.vy, b, PRO.R * PRO.k + 40), w = String(u).length * 18 + 46;
+      const pg = el("g", { class:"readPill" }, svg);
+      el("rect", { x:q[0] - w / 2, y:q[1] - 22, width:w, height:44, rx:22 }, pg);
+      txt(pg, q[0], q[1], `${u}°`, "", 28);
+    }
+  }
+  function paintStmt(){
+    const P = ph();
+    let h;
+    if(P === "q" || P === "centre" || P === "zero") h = `angle = <span class="q">?</span>`;
+    else h = ST[S.step].m;
+    if(P === "type") h = `${S.m < 90 ? "acute" : S.m < 180 ? "obtuse" : "reflex"}: angle = <span class="q">?</span>`;
+    if(P === "scale") h = `angle = <span class="q">?</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.set.kind)));
+  }
 
-      resetBtn.addEventListener('click', resetAll);
-      randomBtn.addEventListener('click', randomiseAngle);
-      revealBtn.addEventListener('click', () => { state.reveal = !state.reveal; render(); });
-      [snapVertexToggle,snapArmsToggle,snapCueToggle,outerScaleToggle,innerScaleToggle,randomType].forEach(control => {
-        control.addEventListener('change', syncSettings);
-      });
-      svg.addEventListener('pointermove', onPointerMove);
-      svg.addEventListener('pointerup', onPointerUp);
-      svg.addEventListener('pointercancel', onPointerUp);
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const durFor = P => ({ type:600, centre:1100, zero:900, scale:600, read:clamp(500 + mu() * 14, 900, 2800) }[P] || 0);
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
+    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(800, d * .5), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
 
-      render();
-    })();
-  </script>
-  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+  function newQ(){
+    stopAnim();
+    const r = S.set.round, kind = S.set.kind === "mixed" ? pick(["acute", "obtuse", "reflex"]) : S.set.kind;
+    const range = { acute:[15, 85], obtuse:[95, 170], reflex:[195, 345] }[kind];
+    let m; do { m = Math.round(rnd(range[0], range[1]) / r) * r; } while(m === S.m || m < range[0] || m > range[1]);
+    S.m = m;
+    S.s = S.set.left && Math.random() < .4 ? -1 : 1;
+    S.base = (S.s === 1 ? 0 : 180) + rnd(-12, 12);
+    ST = steps(); S.step = 0; S.p = 1; render();
+  }
+  function setKind(k){ S.set.kind = k; save(); newQ(); }
+
+  /* ------------------------------------------------------------ dragging the other arm */
+  function onDown(e){
+    if(!(S.step === 0 || S.step === ST.length - 1)) return;
+    e.preventDefault(); stopAnim();
+    S.drag = { id:e.pointerId, atEnd:S.step === ST.length - 1, wasReflex:reflex() };
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  }
+  function onMove(e){
+    if(!S.drag || S.drag.id !== e.pointerId) return;
+    const svg = $("board"), rect = svg.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * G.W / rect.width, y = (e.clientY - rect.top) * G.H / rect.height;
+    const b = Math.atan2(y - G.vy, x - G.vx) / D2R;
+    let m = ((S.s * (S.base - b)) % 360 + 360) % 360;          // a2 = base − s·m
+    const r = S.drag.atEnd ? 1 : S.set.round;
+    m = Math.round(m / r) * r;
+    if(S.drag.atEnd){ m = S.drag.wasReflex ? clamp(m, 181, 359) : clamp(m, 1, 179); }
+    else m = clamp(m, 5, 355);
+    if(m !== S.m){ const was = reflex(); S.m = m; ST = steps(); if(reflex() !== was && !S.drag.atEnd){ S.step = 0; } render(); }
+  }
+  function onUp(e){ if(!S.drag || S.drag.id !== e.pointerId) return; S.drag = null; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => document.removeEventListener(n, [onMove, onUp, onUp][i])); render(); }
+
+  /* ------------------------------------------------------------ panel + settings */
+  $("genBtn").addEventListener("click", newQ);
+  ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
+  $("roundSel").value = String(S.set.round); $("leftToggle").checked = S.set.left; $("benchToggle").checked = S.set.bench; $("bothToggle").checked = S.set.both;
+  $("roundSel").addEventListener("change", e => { S.set.round = +e.target.value; save(); newQ(); });
+  $("leftToggle").addEventListener("change", e => { S.set.left = e.target.checked; save(); newQ(); });
+  $("benchToggle").addEventListener("change", e => { S.set.bench = e.target.checked; save(); render(); });
+  $("bothToggle").addEventListener("change", e => { S.set.both = e.target.checked; save(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim && !S.drag) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setKind("acute"), "2":() => setKind("obtuse"), "3":() => setKind("reflex"), "4":() => setKind("mixed") }
+  });
+  window.__PR__ = { S, get ST(){ return ST; }, newQ, setAngle:(m, s, base) => { S.m = m; S.s = s || 1; S.base = base == null ? (S.s === 1 ? 0 : 180) : base; ST = steps(); S.step = 0; S.p = 1; render(); },
+    go, next, back, again, showAll, render, mu, innerScale, rotT, shell:() => shell };
+  S.m = 52; S.s = 1; S.base = 0; ST = steps(); render();
+})();
+</script>
 </body>
 </html>

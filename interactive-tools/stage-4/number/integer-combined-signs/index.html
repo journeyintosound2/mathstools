@@ -3,383 +3,321 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Integer Add/Subtract – Vectors</title>
+  <title>Integer Add/Subtract — Vectors | Mills Maths Tools</title>
+  <meta name="description" content="Combined signs on a number line: the sign in the middle sets which way you face, the sign of the number sets whether you walk forwards or backwards. 5 − (−3) is facing left and walking backwards." />
   <style>
     :root{
-      --bg:#f6f7fb;
-      --card:#ffffff;
-      --ink:#111827;
-      --muted:#6b7280;
-      --border:#e5e7eb;
-      --shadow: 0 10px 25px rgba(0,0,0,.08);
-      --radius: 18px;
-
-      --line:#111827;
-      --tick:#111827;
-
-      --pos:#16a34a; /* green */
-      --neg:#dc2626; /* red  */
-      --eq:#2563eb;  /* blue for = result */
-      --hi:#fde68a;  /* yellow highlight */
-
-      --haloFill: rgba(22,163,74,.18);
-      --haloStroke: rgba(22,163,74,.45);
-
-      --footer-h: 44px;
-      --animMs: 2000;
-
-      /* arrows */
-      --arrowW: 4;
-      --dash: 16;
-      --gap: 14;
-
-      --headW: 6;
-      --headH: 6;
-
-      --pad: 3;
-
-      /* quick dial for PNG size */
-      --personW: 92px;
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
     }
-
     *{ box-sizing:border-box; }
+    html,body{ height:100%; }
     body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: var(--footer-h);
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
     }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-    .wrap{ max-width: 1100px; margin: 22px auto 40px; padding: 0 16px; }
-    .card{
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 18px 18px 14px;
-      position: relative;
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
     }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:14px;
-      flex-wrap:wrap;
-      margin-bottom: 10px;
-    }
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-    .brandBack{
-      display:inline-flex;
-      align-items:center;
-      gap:10px;
-      text-decoration:none;
-      color: var(--ink);
-      font-weight: 950;
-      border: 1px solid var(--border);
-      background:#fff;
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 10px 22px rgba(0,0,0,.06);
-      user-select:none;
-      white-space: nowrap;
-    }
-    .brandBack img{ height: 26px; width:auto; display:block; }
-    .brandBack span{ font-size: 13px; letter-spacing:.1px; }
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end; }
-    button{
-      border:none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 900;
-      cursor:pointer;
-      background:#f3f4f6;
-      color:#111827;
-      transition: transform .04s ease, filter .15s ease, opacity .2s ease;
-      user-select:none;
-    }
-    button:active{ transform: scale(.98); }
-    button.primary{ background: #2563eb; color:#fff; }
-    button.danger{ background:#fee2e2; color:#991b1b; }
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-    /* tools dropdown */
-    .menuWrap{ position:relative; display:inline-block; }
-    .menuBtn{
-      background:#f3f4f6;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 950;
-    }
-    .menuBtn:after{ content:""; }
-    .menu{
-      position:absolute;
-      right:0;
-      top: calc(100% + 10px);
-      width: 260px;
-      background:#fff;
-      border: 1px solid rgba(229,231,235,.95);
-      border-radius: 16px;
-      box-shadow: 0 18px 40px rgba(0,0,0,.12);
-      padding: 10px;
-      display:none;
-      z-index: 50;
-    }
-    .menu.show{ display:block; }
-    .menu .hint{
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 900;
-      padding: 8px 10px 4px;
-    }
-    .menu a{
-      display:block;
-      padding: 12px 10px;
-      border-radius: 12px;
-      text-decoration:none;
-      color: var(--ink);
-      font-weight: 950;
-    }
-    .menu a:hover{ background:#f3f4f6; }
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-    /* teacher settings */
-    .settingsWrap{ position:relative; display:inline-block; }
-    .settingsBtn{
-      background:#f3f4f6;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 950;
-    }
-    .settingsPanel{
-      position:absolute;
-      right:0;
-      top: calc(100% + 10px);
-      width: 320px;
-      background:#fff;
-      border: 1px solid rgba(229,231,235,.95);
-      border-radius: 16px;
-      box-shadow: 0 18px 40px rgba(0,0,0,.12);
-      padding: 12px;
-      display:none;
-      z-index: 60;
-    }
-    .settingsPanel.show{ display:block; }
-    .settingsTitle{
-      font-size: 13px;
-      font-weight: 950;
-      color: var(--muted);
-      margin: 2px 0 10px;
-    }
-    .radioRow{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      padding: 10px 10px;
-      border-radius: 12px;
-      cursor:pointer;
-      user-select:none;
-    }
-    .radioRow:hover{ background:#f3f4f6; }
-    .radioRow input{ transform: scale(1.05); }
-    .radioRow .name{ font-weight: 950; }
-    .radioRow .desc{
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 850;
-      margin-top: 2px;
-      line-height: 1.2;
-    }
-    .radioCol{ display:flex; flex-direction:column; gap:2px; }
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-    .qRowUnder{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      gap: 12px;
-      margin: 8px 0 10px;
-      flex-wrap:wrap;
-    }
-    .qLabel{
-      font-weight: 950;
-      color: var(--ink);
-      font-size: 16px;
-      white-space: nowrap;
-    }
-    .qBox{
-      border: 2px solid #111827;
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-weight: 950;
-      font-size: 26px;
-      letter-spacing: .2px;
-      background:#fff;
-      min-width: 240px;
-      text-align:center;
-      line-height: 1.15;
-    }
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-    .qLine{ display:block; margin: 0; }
-    .qLine.small{
-      margin-top: 8px;
-      font-size: 22px;
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity .18s ease, transform .18s ease;
-      font-weight: 950;
-    }
-    .qLine.small.show{
-      opacity: 1;
-      transform: translateY(0);
-    }
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-    .hl{
-      background: var(--hi);
-      border-radius: 10px;
-      padding: 2px 6px;
-      display:inline-block;
-    }
-    .eq{ color: var(--eq); font-weight: 950; }
-    .ansPill{
-      display:inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--haloFill);
-      color: #065f2c;
-      font-weight: 950;
-      border: 2px solid var(--haloStroke);
-    }
-    .ansPill.big{
-      font-size: 30px;
-      padding: 4px 10px;
-    }
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-    .stage{
-      margin-top: 8px;
-      padding: 12px 12px 18px;
-      border-radius: 16px;
-      background: linear-gradient(180deg,#ffffff, #f9fafb);
-      border: 1px solid #e5e7eb;
-      overflow:hidden;
-      position: relative;
-      min-height: 540px;
-    }
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-    .svgwrap{ width:100%; height: 440px; display:block; }
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-    .personLayer{
-      position:absolute;
-      left:0; top:0; right:0; bottom:0;
-      pointer-events:none;
-    }
-    .person{
-      position:absolute;
-      width: var(--personW);
-      height: auto;
-      transform: translate(-50%, -50%);
-      top: 120px;
-      left: 50%;
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,.12));
-      image-rendering: auto;
-    }
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-    .stageActions{
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      display:flex;
-      justify-content:center;
-      gap: 18px;
-      pointer-events:none;
-    }
-    .navBtn{
-      pointer-events:auto;
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-weight: 950;
-      box-shadow: 0 12px 24px rgba(0,0,0,.10);
-      min-width: 60px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap: 8px;
-    }
-    .navBtn[disabled]{ opacity: .45; cursor:not-allowed; transform:none; }
-
-    .hintRow{
-      margin-top: 10px;
-      text-align:center;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 850;
-    }
-
-    .mmtFooter{
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: var(--footer-h);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding: 0 12px;
-      background: rgba(255,255,255,.92);
-      border-top: 1px solid rgba(229,231,235,.95);
-      backdrop-filter: blur(8px);
-      z-index: 500;
-      font-weight: 900;
-      color: #111827;
-      text-align:center;
-      font-size: 13px;
-    }
-    .mmtFooter a{ color: #2563eb; text-decoration:none; font-weight: 950; }
-    .mmtFooter a:hover{ text-decoration: underline; }
-
-    .baseline{ stroke: var(--line); stroke-width: 7; stroke-linecap: round; }
-    .tickMajor{ stroke: var(--tick); stroke-width: 7; stroke-linecap: round; }
-    .tickUnit{
-      stroke: rgba(17,24,39,.40);
-      stroke-width: 3;
-      stroke-linecap: round;
-      opacity: 1;
-    }
-
-    .dot{ fill: #111827; opacity: 0.92; }
-    .dot.zero{ opacity: 0.85; }
-
-    .label{
-      font-size: 26px;
-      font-weight: 950;
-      fill: #111827;
-    }
-    .label.answer{
-      font-size: 28px;
-      fill: #0b3b1a;
-    }
-
-    .arrowPath{
-      fill: none;
-      stroke-width: var(--arrowW);
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: var(--dash) var(--gap);
-    }
-    .arrowLabel{
-      font-size: 30px;
-      font-weight: 950;
-    }
-
-    .trackerDot{
-      fill: #111827;
-      opacity: 0;
-      transition: opacity .12s ease;
-    }
-
-    /* SVG halo */
-    .ansHalo{
-      fill: var(--haloFill);
-      stroke: var(--haloStroke);
-      stroke-width: 6;
-    }
+    /* ---------- Integer Add/Subtract — Vectors ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .axis{ stroke:var(--line); stroke-width:3.2; stroke-linecap:round; }
+    .tick{ stroke:#94a3b8; stroke-width:1.6; } .tick.five{ stroke:#64748b; stroke-width:2.1; } .tick.zero{ stroke:var(--ink); stroke-width:3.4; }
+    .lab{ font-family:var(--mathFont); font-weight:700; fill:var(--line); text-anchor:middle; dominant-baseline:hanging; }
+    .lab.small{ fill:#64748b; font-weight:600; } .lab.zero{ fill:var(--ink); } .lab.a{ fill:var(--blue-dark); } .lab.end{ fill:var(--green-dark); } .lab.q{ fill:var(--line-soft); }
+    .pill rect{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
+    .vec line{ stroke-width:4.2; stroke-linecap:round; } .vec polygon{ stroke:none; }
+    .vec.A line{ stroke:var(--blue); } .vec.A polygon{ fill:var(--blue); } .vec.A text{ fill:var(--blue-dark); }
+    .vec.B line{ stroke:var(--purple); } .vec.B polygon{ fill:var(--purple); } .vec.B text{ fill:#6d28d9; }
+    .vec text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+    .vec text.cap{ font-family:var(--uiFont); font-weight:850; }
+    .drop{ stroke:#cbd5e1; stroke-width:2; stroke-dasharray:4 4; }
+    #fig{ position:absolute; pointer-events:none; transform-origin:50% 100%; will-change:left,transform; filter:drop-shadow(0 6px 6px rgba(15,23,42,.18)); }
+    .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.8vw,4rem); }
+    .stmt .hl{ background:#fef3c7; border-radius:.2em; padding:0 .12em; box-shadow:0 0 0 2px #fcd34d inset; }
+    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); } .stmt .cB{ color:var(--blue-dark); } .stmt .cP{ color:#6d28d9; }
+    .sLine .m .cB, .hint .cB{ color:var(--blue-dark); } .sLine .m .cP, .hint .cP{ color:#6d28d9; } .sLine .m .cG, .hint .cG{ color:var(--green-dark); }
+    .ownRow .numIn{ width:100%; min-width:0; box-sizing:border-box; text-align:left; padding:0 12px; font-family:var(--mathFont); font-size:1.35rem; height:44px; }
+    .numIn.bad{ border-color:#dc2626; animation:shake .3s; }
+    .rule{ display:grid; grid-template-columns:auto 1fr 1fr; gap:4px; font-size:.78rem; font-weight:800; color:var(--muted); align-items:stretch; }
+    .rule .h{ text-align:center; font-size:.7rem; letter-spacing:.04em; padding:2px 0; }
+    .rule .rh{ display:flex; align-items:center; font-size:.72rem; padding-right:4px; }
+    .rule .c{ border:1px solid var(--border); border-radius:10px; padding:5px 4px; text-align:center; color:var(--line); background:#f8fafc; transition:background .25s, border-color .25s, color .25s; }
+    .rule .c b{ display:block; font-size:1.05rem; font-family:var(--mathFont); }
+    .rule .c.on{ background:#ede9fe; border-color:var(--purple); color:#5b21b6; box-shadow:0 0 0 3px rgba(124,58,237,.15); }
+    .ruleCard[hidden]{ display:none; }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -393,794 +331,520 @@
 <!-- /mmt-pwa -->
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="topbar">
-        <a class="brandBack" href="https://www.millsmathstools.au" aria-label="Back to Mills Maths Tools">
-          <img src="../../../../assets/mmt.png" alt="MMT logo">
-          <span>Back to Mills Maths Tools</span>
-        </a>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Integer Add/Subtract &mdash; Vectors</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Difficulty</span>
+              <select id="levelSel" aria-label="Difficulty">
+                <option value="sweet" selected>Sweet (&minus;20 to 20)</option>
+                <option value="mild">Mild (&minus;50 to 50)</option>
+                <option value="medium">Medium (&minus;100 to 100)</option>
+                <option value="spicy">Spicy (halves)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>The second number</span>
+              <select id="bSel" aria-label="Sign of the second number">
+                <option value="any" selected>Either sign</option>
+                <option value="neg">Always negative</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="ruleToggle" checked><span class="track"></span><span>Facing and walking card</span></label>
+            <label class="sw"><input type="checkbox" id="sameToggle"><span class="track"></span><span>Finish with the simpler sum</span></label>
+            <p class="settingsNote">The card fills in as each question is walked. The simpler sum adds a last step: 5 &minus; (&minus;3) = 5 + 3.</p>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>ELPSA sequence for this tool</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/number/integer-combined-signs.html">Student Quiz<small>Combined signs, saves to the dashboard</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/integer-addition/">Integer Add/Subtract &mdash; Explore<small>Jump to zero first</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/negatives-on-the-number-line/">Number Line &mdash; Missing Value<small>Find the step, count to the gap</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
 
-        <div class="btnrow">
-          <div class="menuWrap">
-            <button id="toolsBtn" class="menuBtn" title="Tools">Tools ▲</button>
-            <div id="toolsMenu" class="menu" role="menu" aria-label="Tools menu">
-              <div class="hint">Open in a new tab</div>
-              <a id="studentQuizLink" href="../../../../online-quizzes/stage-4/number/integer-combined-signs.html" target="_blank" rel="noopener">Student Quiz</a>
-              <a id="worksheetLink" href="worksheet-creator.html" target="_blank" rel="noopener">Worksheet Creator</a>
-              <a id="lessonPlanLink" href="lesson-plan.html" target="_blank" rel="noopener">Lesson Plan</a>
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Operation">
+            <button class="modeBtn" id="mode_mix" role="tab" aria-selected="true" type="button" title="Mixed (1)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&plusmn;</span><span class="txt">Mixed<small>+ or &minus;</small></span>
+            </button>
+            <button class="modeBtn" id="mode_add" role="tab" aria-selected="false" type="button" title="Adding (2)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">+</span><span class="txt">Adding<small>face right</small></span>
+            </button>
+            <button class="modeBtn" id="mode_sub" role="tab" aria-selected="false" type="button" title="Subtracting (3)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&minus;</span><span class="txt">Subtracting<small>turn around</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-INT-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
             </div>
           </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Number line"></svg>
+          <img id="fig" alt="" src="still.png">
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
 
-          <div class="settingsWrap">
-            <button id="settingsBtn" class="settingsBtn" title="Teacher settings">Teacher settings</button>
-            <div id="settingsPanel" class="settingsPanel" aria-label="Teacher settings panel">
-              <div class="settingsTitle">Difficulty</div>
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="ownRow"><input class="numIn" id="ownIn" autocomplete="off" spellcheck="false" aria-label="Type your own, for example 5 - (-3)" placeholder="5 − (−3)"></div>
+          <p class="pNote" id="ownNote">Type your own, like 5 &minus; (&minus;3), and press Enter.</p>
+          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; Random question</button></div>
+        </section>
 
-              <label class="radioRow">
-                <input type="radio" name="diff" value="sweet" checked />
-                <div class="radioCol">
-                  <div class="name">Sweet</div>
-                  <div class="desc">Default range (−20 to 20)</div>
-                </div>
-              </label>
-
-              <label class="radioRow">
-                <input type="radio" name="diff" value="mild" />
-                <div class="radioCol">
-                  <div class="name">Mild</div>
-                  <div class="desc">Extend range (−50 to 50)</div>
-                </div>
-              </label>
-
-              <label class="radioRow">
-                <input type="radio" name="diff" value="medium" />
-                <div class="radioCol">
-                  <div class="name">Medium</div>
-                  <div class="desc">Extend range (−100 to 100)</div>
-                </div>
-              </label>
-
-              <label class="radioRow">
-                <input type="radio" name="diff" value="spicy" />
-                <div class="radioCol">
-                  <div class="name">Spicy</div>
-                  <div class="desc">Range (−100 to 100), 0.5 steps (1dp display)</div>
-                </div>
-              </label>
-            </div>
+        <section class="card panel ruleCard" id="ruleCard" aria-label="Facing and walking">
+          <div class="pHead"><span class="pTitle">Facing and walking</span></div>
+          <div class="rule">
+            <span></span><span class="h">number +<br>walk forwards</span><span class="h">number &minus;<br>walk backwards</span>
+            <span class="rh">+ face &rarr;</span><span class="c" id="c_pp"><b>&rarr;</b>right</span><span class="c" id="c_pn"><b>&larr;</b>left</span>
+            <span class="rh">&minus; face &larr;</span><span class="c" id="c_np"><b>&larr;</b>left</span><span class="c" id="c_nn"><b>&rarr;</b>right</span>
           </div>
+        </section>
 
-          <button id="resetBtn" class="danger" title="Reset (R)">Reset</button>
-          <button id="newBtn" class="primary" title="New question (Space)">New Q</button>
-        </div>
-      </div>
-
-      <div class="qRowUnder" aria-label="Question">
-        <div class="qLabel">Question:</div>
-        <div id="qBox" class="qBox">
-          <span id="qMain" class="qLine">—</span>
-          <span id="qSimpl" class="qLine small">—</span>
-        </div>
-      </div>
-
-      <div class="stage">
-        <svg id="svg" class="svgwrap" viewBox="0 0 1000 440" role="img" aria-label="number line"></svg>
-
-        <div class="personLayer">
-          <img id="personImg" class="person" src="still.png" alt="person">
-        </div>
-
-        <div class="stageActions">
-          <button id="backBtn" class="navBtn" title="Back (←)" aria-label="Back">◀</button>
-          <button id="fwdBtn" class="navBtn primary" title="Forward (→ / Enter)" aria-label="Forward">▶</button>
-        </div>
-      </div>
-
-      <div class="hintRow">
-        Shortcuts: ← / → step · Enter = skip/next · Space = New Q · R = Reset
-      </div>
-    </div>
-  </div>
-
-  <div class="mmtFooter">
-    This tool and more can be found at&nbsp;
-    <a href="https://www.millsmathstools.au">www.millsmathstools.au</a>
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">Face, then walk</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>3</kbd> operation &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
 
 <script>
-(() => {
-  // ----- difficulty presets -----
-  const PRESETS = {
-    sweet:  { min:-20,  max: 20,  spicy:false },
-    mild:   { min:-50,  max: 50,  spicy:false },
-    medium: { min:-100, max:100,  spicy:false },
-    spicy:  { min:-100, max:100,  spicy:true  } // 0.5 steps, 1dp display
-  };
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-  let presetKey = "sweet";
-  let MIN = PRESETS[presetKey].min;
-  let MAX = PRESETS[presetKey].max;
-  const PAD = 3;
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-  const ANIM_MS = 2000;
-
-  // Cache-bust querystring to help with "live but stale" sprite loads
-  const ASSET_V = "v=1";
-
-  const SPRITES = {
-    still: `still.png?${ASSET_V}`,
-    right: [`walk-right-1.png?${ASSET_V}`, `walk-right-2.png?${ASSET_V}`],
-    left:  [`walk-left-1.png?${ASSET_V}`,  `walk-left-2.png?${ASSET_V}`]
-  };
-
-  const svg = document.getElementById("svg");
-  const qMain = document.getElementById("qMain");
-  const qSimpl = document.getElementById("qSimpl");
-
-  const personImg = document.getElementById("personImg");
-
-  const newBtn = document.getElementById("newBtn");
-  const resetBtn = document.getElementById("resetBtn");
-  const backBtn = document.getElementById("backBtn");
-  const fwdBtn  = document.getElementById("fwdBtn");
-
-  const toolsBtn = document.getElementById("toolsBtn");
-  const toolsMenu = document.getElementById("toolsMenu");
-  const settingsBtn = document.getElementById("settingsBtn");
-  const settingsPanel = document.getElementById("settingsPanel");
-
-  const abs = Math.abs;
-  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-
-  function clearSVG(){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
-
-  function el(name, attrs={}, children=[]){
-    const n = document.createElementNS("http://www.w3.org/2000/svg", name);
-    for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-    for (const c of children) n.appendChild(c);
-    return n;
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
   }
-  function textNode(str, attrs={}){
-    const t = el("text", attrs);
-    t.textContent = str;
-    return t;
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
   }
-
-  function fmtSignedVector(n){
-    // keep negative sign on negatives; positives shown without "+"
-    // NOTE: when spicy, n will be in 0.5 steps; display 1dp
-    if (PRESETS[presetKey].spicy){
-      const s = (Math.round(n*2)/2).toFixed(1);
-      return (n < 0) ? String(s) : String(abs(n).toFixed(1));
-    }
-    return (n < 0) ? String(n) : String(abs(n));
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
   }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
 
-  function fmtNumber(n){
-    if (PRESETS[presetKey].spicy){
-      return (Math.round(n*2)/2).toFixed(1);
-    }
-    return String(n);
-  }
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
-  function questionHTML(a, op, b, highlightPart){
-    const opChar = (op === "+") ? "+" : "−";
-    const aStr = fmtNumber(a);
-    const bStr = (b < 0) ? `(${fmtNumber(b)})` : `(+${fmtNumber(b)})`;
-    const wrap = (txt, which) => (highlightPart === which) ? `<span class="hl">${txt}</span>` : txt;
-    return `${wrap(aStr,"a")} ${wrap(opChar,"op")} ${wrap(bStr,"b")}`;
-  }
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
 
-  function setPersonStill(){ personImg.src = SPRITES.still; }
-  function setPersonStaticFacingByOp(op){
-    personImg.src = (op === "+") ? SPRITES.right[0] : SPRITES.left[0];
-  }
-  function spriteFramesForDirection(dir){
-    return (dir === "+") ? SPRITES.right : SPRITES.left;
-  }
-  function setPersonX(viewX){
-    const pct = (viewX / 1000) * 100;
-    personImg.style.left = pct + "%";
-  }
-
-  // pre-load sprites to reduce "sliding still" / missing alternation on first run
-  function preloadSprites(){
-    const urls = [SPRITES.still, ...SPRITES.right, ...SPRITES.left];
-    urls.forEach(u => { const im = new Image(); im.src = u; });
-  }
-
-  // ---- Enter-to-skip animation ----
-  let isAnimating = false;
-  let animToken = null;
-  function beginAnimToken(){
-    animToken = { skip:false };
-    isAnimating = true;
-    return animToken;
-  }
-  function endAnimToken(){
-    isAnimating = false;
-    animToken = null;
-  }
-  function requestSkip(){
-    if (animToken) animToken.skip = true;
-  }
-
-  let walkingTimer = null;
-  function stopWalking(){
-    if (walkingTimer) { clearInterval(walkingTimer); walkingTimer = null; }
-  }
-  function startWalking(spriteDir){
-    stopWalking();
-    const frames = spriteFramesForDirection(spriteDir);
-    let i = 0;
-    personImg.src = frames[0];
-    walkingTimer = setInterval(() => {
-      i = (i + 1) % frames.length;
-      personImg.src = frames[i];
-    }, 220);
-  }
-
-  // ----- question + scene state -----
-  let Q = null;
-  let stepState = 0;  // 0,1,2,3,4
-  let refs = null;
-
-  function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
-  function randHalf(min,max){
-    // multiples of 0.5
-    const a = Math.round(min*2);
-    const b = Math.round(max*2);
-    return (randInt(a,b))/2;
-  }
-  function nonZeroRand(){
-    for (let i=0;i<5000;i++){
-      const v = PRESETS[presetKey].spicy ? randHalf(MIN,MAX) : randInt(MIN,MAX);
-      if (v !== 0) return v;
-    }
-    return PRESETS[presetKey].spicy ? 0.5 : 1;
-  }
-
-  function generateQuestion(){
-    for (let tries=0; tries<8000; tries++){
-      const a = nonZeroRand();
-      const b = nonZeroRand();
-      const op = (Math.random() < 0.5) ? "+" : "-";
-      const res = (op === "+") ? (a + b) : (a - b);
-      if (res < MIN || res > MAX) continue;
-      return { a, b, op, res };
-    }
-    return { a: 5, b: -3, op: "+", res: 2 };
-  }
-
-  function computeViewRange(a, res){
-    const lo = Math.min(0, a, res) - PAD;
-    const hi = Math.max(0, a, res) + PAD;
-    return { vmin: clamp(lo, MIN, MAX), vmax: clamp(hi, MIN, MAX) };
-  }
-
-  function buildScene(){
-    clearSVG();
-    refs = null;
-
-    const { a, b, op, res } = Q;
-    const { vmin, vmax } = computeViewRange(a, res);
-
-    const left = 80, right = 920;
-
-    const yLine = 325;
-    const tickTop = yLine - 22;
-    const yArrow1 = tickTop - 42;
-    const yArrow2 = yArrow1 - 58;
-
-    const tickBot = yLine + 22;
-    const dotR = 10;
-    const labelY = 405;
-
-    // ✅ halo + label centering "dial"
-    const HALO_Y = labelY - 18;
-
-    const x = (v) => {
-      const t = (v - vmin) / (vmax - vmin);
-      return left + t * (right - left);
-    };
-
-    const defs = el("defs");
-
-    const mkEnd = el("marker",{
-      id:"arrowHeadSmall",
-      markerWidth:"6",
-      markerHeight:"6",
-      refX:"6",
-      refY:"3",
-      orient:"auto",
-      markerUnits:"strokeWidth",
-      viewBox:"0 0 6 6"
-    },[
-      el("path",{ d:"M 0 0 L 6 3 L 0 6 z", fill:"currentColor" })
-    ]);
-
-    const mkStart = el("marker",{
-      id:"arrowHeadStart",
-      markerWidth:"6",
-      markerHeight:"6",
-      refX:"0",
-      refY:"3",
-      orient:"auto",
-      markerUnits:"strokeWidth",
-      viewBox:"0 0 6 6"
-    },[
-      el("path",{ d:"M 6 0 L 0 3 L 6 6 z", fill:"currentColor" })
-    ]);
-
-    defs.appendChild(mkEnd);
-    defs.appendChild(mkStart);
-    svg.appendChild(defs);
-
-    svg.appendChild(el("line", { x1:left, y1:yLine, x2:right, y2:yLine, class:"baseline" }));
-
-    const gTicks = el("g");
-    const gUnit  = el("g");
-    const gArrows= el("g");
-    const gHalo  = el("g");
-
-    function addMajor(val, dotClass, extraTextClass=""){
-      const xi = x(val);
-      gTicks.appendChild(el("line",{ x1:xi, y1:tickTop, x2:xi, y2:tickBot, class:"tickMajor" }));
-      gTicks.appendChild(el("circle",{ cx:xi, cy:yLine, r:dotR, class:`dot ${dotClass||""}`.trim() }));
-
-      // ✅ label is vertically centered now
-      const t = textNode(fmtNumber(val), {
-        x: xi,
-        y: HALO_Y,
-        "text-anchor":"middle",
-        "dominant-baseline":"middle",
-        class: ("label " + extraTextClass).trim()
-      });
-      gTicks.appendChild(t);
-
-      return { x: xi, val, textNode: t };
-    }
-
-    // unit ticks
-    const step = PRESETS[presetKey].spicy ? 0.5 : 1;
-    for (let v = Math.ceil(vmin/step)*step; v <= Math.floor(vmax/step)*step + 1e-9; v += step){
-      if (Math.abs(v) < 1e-9) continue;
-      const xi = x(v);
-      gUnit.appendChild(el("line", { x1:xi, y1:yLine-12, x2:xi, y2:yLine+12, class:"tickUnit" }));
-    }
-
-    svg.appendChild(gUnit);
-    svg.appendChild(gTicks);
-
-    const zeroNode = addMajor(0, "zero");
-
-    function makeArrow(x1, x2, y, color, labelText, headSide="end"){
-      const attrs = { x1, y1:y, x2:x1, y2:y, class:"arrowPath" };
-      if (headSide === "start") attrs["marker-start"] = "url(#arrowHeadStart)";
-      else attrs["marker-end"] = "url(#arrowHeadSmall)";
-
-      const path = el("line", attrs);
-      path.style.stroke = color;
-      path.style.color  = color;
-      path.style.display = "none";
-
-      const lx = (x1 + x2) / 2;
-      const ly = y - 18;
-      const label = textNode(labelText, { x:lx, y:ly, "text-anchor":"middle", class:"arrowLabel" });
-      label.style.fill = color;
-      label.style.display = "none";
-
-      const tip = el("circle",{ cx:x1, cy:y, r:"6", class:"trackerDot" });
-      tip.style.display = "none";
-
-      gArrows.appendChild(path);
-      gArrows.appendChild(label);
-      gArrows.appendChild(tip);
-
-      return { path, label, tip, x1, x2, y, color, headSide };
-    }
-
-    const x0 = x(0);
-    const xA = x(a);
-    const xR = x(res);
-
-    const colA = (a >= 0) ? "var(--pos)" : "var(--neg)";
-    const colB = (b >= 0) ? "var(--pos)" : "var(--neg)";
-
-    const disp2 = (op === "+") ? b : -b;
-    const xEnd2 = x(a + disp2);
-
-    const arrowA = makeArrow(x0, xA, yArrow1, colA, fmtSignedVector(a), "end");
-
-    // subtraction ALWAYS reverses the arrowhead
-    const headSideB = (op === "-") ? "start" : "end";
-    const arrowB = makeArrow(xA, xEnd2, yArrow2, colB, fmtSignedVector(b), headSideB);
-
-    svg.appendChild(gArrows);
-
-    // majors for a and result
-    const aNode  = addMajor(a, "", "");
-    const resNode = addMajor(res, "", "answer");
-
-    // ✅ halo around answer label (hidden until final reveal)
-    const halo = el("circle", {
-      cx: xR,
-      cy: HALO_Y,
-      r: 26,
-      class: "ansHalo"
-    });
-    halo.style.display = "none";
-    gHalo.appendChild(halo);
-    svg.insertBefore(gHalo, gTicks); // behind labels
-
-    // hide everything except 0 by default (we’ll reveal via steps)
-    const tickNodes = Array.from(gTicks.childNodes);
-    for (let i=3; i<tickNodes.length; i++){
-      tickNodes[i].style.display = "none";
-    }
-
-    // also hide the result label itself until step 4
-    resNode.textNode.style.display = "none";
-
-    refs = {
-      x0, xA, xR,
-      arrowA, arrowB,
-      tickNodes,
-      aNode, resNode,
-      halo,
-      HALO_Y,
-      showA: () => { for (let i=3; i<6; i++) tickNodes[i].style.display = ""; },
-      showResTicksOnly: () => { for (let i=6; i<9; i++) tickNodes[i].style.display = ""; },
-      showAnswerLabelAndHalo: () => {
-        refs.resNode.textNode.style.display = "";
-        refs.halo.style.display = "";
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
       }
-    };
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
 
-    setPersonX(x0);
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  /* THE MODEL: a person stands at 0 facing the positive way. The first number is walked facing right
+     (forwards if positive, backwards if negative). The sign IN THE MIDDLE decides which way they face:
+     + keep facing right, − turn around. The sign OF THE NUMBER decides how they walk: positive forwards,
+     negative backwards. So 5 − (−3) is facing left and walking backwards: they move right, like 5 + 3. */
+  const LEVELS = { sweet:{ min:-20, max:20, half:false }, mild:{ min:-50, max:50, half:false }, medium:{ min:-100, max:100, half:false }, spicy:{ min:-100, max:100, half:true } };
+  const SPR = { still:"still.png", right:["walk-right-1.png", "walk-right-2.png"], left:["walk-left-1.png", "walk-left-2.png"] };
+  Object.values(SPR).flat().forEach(u => { const im = new Image(); im.src = u; });
+  const STORE = "mmt.intVectors.v2";
+  const S = { a:5, op:"−", b:-3, res:8, step:0, p:1, anim:0, set:{ level:"sweet", bSign:"any", mode:"mix", rule:true, same:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+  const L = () => LEVELS[S.set.level] || LEVELS.sweet;
+
+  const r = v => Math.round(v * 10) / 10;
+  function fmt(v){ v = r(v); const d = Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1; const s = Math.abs(v).toFixed(d); return v < 0 ? "−" + s : s; }
+  const br = v => `(${v > 0 ? "+" : ""}${fmt(v)})`;
+  const faceRight = () => S.op === "+";
+  const moveDir = () => (S.op === "+" ? 1 : -1) * Math.sign(S.b);      // +1 right, −1 left
+  const cB = s => `<span class="cB">${s}</span>`, cP = s => `<span class="cP">${s}</span>`, cG = s => `<span class="cG">${s}</span>`;
+
+  function makeQuestion(){
+    const lv = L(), sc = lv.half ? 2 : 1;
+    for(let t = 0; t < 6000; t++){
+      const a = rnd(lv.min * sc, lv.max * sc) / sc, mag = rnd(1 * sc, Math.min(30, lv.max) * sc) / sc;
+      const b = S.set.bSign === "neg" ? -mag : (Math.random() < .55 ? -mag : mag);
+      const op = S.set.mode === "add" ? "+" : S.set.mode === "sub" ? "−" : (Math.random() < .5 ? "+" : "−");
+      const res = r(op === "+" ? a + b : a - b);
+      if(a === 0 || res < lv.min || res > lv.max) continue;
+      if(Math.abs(res) < 1 && Math.random() < .7) continue;
+      if(a === S.a && b === S.b && op === S.op) continue;
+      return { a:r(a), op, b:r(b) };
+    }
+    return { a:5, op:"−", b:-3 };
+  }
+  function setQuestion(a, op, b){
+    stopAnim();
+    S.a = a; S.op = op; S.b = b; S.res = r(op === "+" ? a + b : a - b); S.step = 0; S.p = 1;
+    ST = steps();
+    $("ownIn").value = `${fmt(a)} ${op} ${br(b)}`;
+    render();
   }
 
-  function showArrowLabel(arrow){ arrow.label.style.display = ""; }
-  function hideArrow(arrow){
-    arrow.path.style.display = "none";
-    arrow.label.style.display = "none";
-    arrow.tip.style.display = "none";
-    arrow.tip.style.opacity = "0";
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  function steps(){
+    const a = fmt(S.a), q = `${a} ${S.op} ${br(S.b)}`;
+    const walkA = S.a > 0 ? `walk ${fmt(S.a)} forwards` : `walk ${fmt(-S.a)} backwards`;
+    const walkB = S.b > 0 ? `walk ${fmt(S.b)} forwards` : `walk ${fmt(-S.b)} backwards`;
+    const dir = moveDir() > 0 ? "right" : "left";
+    const out = [
+      { ph:"q", t:"The question", m:`${q} = ?`, tip:"Stand at 0, facing the positive direction (right)." },
+      { ph:"a", t:"Walk the first number", btn:`Walk ${fmt(Math.abs(S.a))}`, m:`${cB(a)}: ${walkA}`,
+        tip: S.a > 0 ? `Facing right, ${walkA}: we reach ${a}.` : `Still facing right, ${walkA}: we reach ${a}.` },
+      { ph:"op", t:"The sign in the middle sets the facing", btn:"Face", m: faceRight() ? `+ : keep facing right` : `− : turn around, face left`,
+        tip: faceRight() ? "Adding: face the positive direction." : "Subtracting: turn around to face the negative direction." },
+      { ph:"b", t:"The number sets the walking", btn:`Walk ${fmt(Math.abs(S.b))}`, m:`${cP(br(S.b))}: ${walkB}`,
+        tip:`Facing ${faceRight() ? "right" : "left"} and walking ${S.b > 0 ? "forwards" : "backwards"} moves us ${dir}.` },
+      { ph:"ans", t:"Where we end up", btn:"Answer", m:`${q} = ${cG(fmt(S.res))}`,
+        tip:`${q} lands on ${fmt(S.res)}.` }
+    ];
+    if(S.set.same){
+      const sop = moveDir() > 0 ? "+" : "−";
+      out.push({ ph:"same", t:"The same move as…", btn:"Same as", m:`${q} = ${a} ${sop} ${fmt(Math.abs(S.b))} = ${cG(fmt(S.res))}`,
+        tip:`Moving ${dir} ${fmt(Math.abs(S.b))} is the same as ${sop === "+" ? "adding" : "subtracting"} ${fmt(Math.abs(S.b))}.` });
+    }
+    return out;
   }
+  const phIdx = n => ST.findIndex(s => s.ph === n);
+  const reached = n => phIdx(n) > -1 && S.step >= phIdx(n);
+  const ph = () => ST[S.step].ph;
 
-  function snapArrowToEnd(arrow){
-    const { path, tip, x1, x2, y } = arrow;
-    path.style.display = "";
-    tip.style.display  = "";
-    tip.style.opacity  = "1";
-    path.setAttribute("x1", String(x1));
-    path.setAttribute("y1", String(y));
-    path.setAttribute("x2", String(x2));
-    path.setAttribute("y2", String(y));
-    tip.setAttribute("cx", String(x2));
-    tip.setAttribute("cy", String(y));
+  /* ------------------------------------------------------------ geometry */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(260, wrap.clientHeight);
+    const lo0 = Math.min(0, S.a, S.res), hi0 = Math.max(0, S.a, S.res), span = Math.max(4, hi0 - lo0);
+    const pad = Math.max(2, Math.ceil(span * .12));
+    const padX = clamp(W * .06, 34, 70);
+    const fs = { s:1, m:1.12, l:1.25 }[$("app").dataset.fsz || "s"];
+    const lineY = H * .52;
+    return { W, H, lo:Math.floor(lo0 - pad), hi:Math.ceil(hi0 + pad), x0:padX, x1:W - padX, lineY, fsz:clamp(H * .062, 16, 27) * fs,
+      figH:clamp(H * .34, 70, 160), vA:lineY + clamp(H * .2, 50, 96), vB:lineY + clamp(H * .33, 82, 150) };
   }
+  const X = v => G.x0 + (v - G.lo) * (G.x1 - G.x0) / (G.hi - G.lo);
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, s, cls, size){ const t = el("text", { x, y, class:cls || "" }, parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
 
-  function animateLineArrow(arrow, durationMs, token){
-    return new Promise((resolve) => {
-      const { path, tip, x1, x2, y } = arrow;
-
-      path.style.display = "";
-      tip.style.display  = "";
-      tip.style.opacity  = "1";
-
-      const start = performance.now();
-
-      function frame(now){
-        if (token && token.skip){
-          snapArrowToEnd(arrow);
-          resolve();
-          return;
-        }
-
-        const t = clamp((now - start) / durationMs, 0, 1);
-        const eased = 1 - Math.pow(1 - t, 2);
-
-        const cx = x1 + (x2 - x1) * eased;
-
-        path.setAttribute("x1", String(x1));
-        path.setAttribute("y1", String(y));
-        path.setAttribute("x2", String(cx));
-        path.setAttribute("y2", String(y));
-
-        tip.setAttribute("cx", String(cx));
-        tip.setAttribute("cy", String(y));
-
-        if (t < 1){
-          requestAnimationFrame(frame);
-        } else {
-          snapArrowToEnd(arrow);
-          resolve();
-        }
-      }
-
-      path.setAttribute("x2", String(x1));
-      requestAnimationFrame(frame);
-    });
+  /* ------------------------------------------------------------ drawing */
+  let walkT0 = 0;
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    drawLine(svg);
+    const P = ph(), p = S.p;
+    const fa = P === "a" ? p : (reached("op") ? 1 : 0);
+    const fb = P === "b" ? p : (reached("ans") ? 1 : 0);
+    if(fa > 0) vec(svg, "A", 0, S.a * fa, G.vA, fa >= .5 ? fmt(S.a) : "", fa >= 1 ? (S.a > 0 ? "forwards" : "backwards") : "");
+    if(fb > 0) vec(svg, "B", S.a, S.a + (S.res - S.a) * fb, G.vB, fb >= .5 ? br(S.b) : "", fb >= 1 ? (faceRight() ? "facing right, " : "facing left, ") + (S.b > 0 ? "forwards" : "backwards") : "");
+    if(reached("op")){ el("line", { x1:X(S.a), y1:G.lineY + 4, x2:X(S.a), y2:G.vB, class:"drop" }, svg); label(svg, S.a, fmt(S.a), "a"); }
+    if(reached("ans")) label(svg, S.res, fmt(S.res), "end", true);
+    else if(P === "b" && p >= 1) label(svg, S.res, "?", "q");
+    figure(P, p, fa, fb);
+    paintStmt(); paintRule(); paintPanel();
+    svg.setAttribute("aria-label", `Number line. ${fmt(S.a)} ${S.op} ${br(S.b)}.`);
   }
-
-  function snapPersonTo(toX){
-    stopWalking();
-    setPersonX(toX);
-    setPersonStill();
+  function drawLine(svg){
+    const y = G.lineY, g = el("g", {}, svg);
+    el("line", { x1:G.x0 - 18, y1:y, x2:G.x1 + 18, y2:y, class:"axis" }, g);
+    el("polygon", { points:`${G.x0 - 26},${y} ${G.x0 - 12},${y - 8} ${G.x0 - 12},${y + 8}`, fill:"var(--line)" }, g);
+    el("polygon", { points:`${G.x1 + 26},${y} ${G.x1 + 12},${y - 8} ${G.x1 + 12},${y + 8}`, fill:"var(--line)" }, g);
+    const span = G.hi - G.lo, ppu = (G.x1 - G.x0) / span, unit = ppu >= 7, major = span <= 40 ? 5 : span <= 100 ? 10 : 20;
+    for(let v = Math.ceil(G.lo); v <= G.hi; v++){
+      const isMajor = v % major === 0;
+      if(!unit && !isMajor) continue;
+      const h = v === 0 ? 17 : (isMajor ? 12 : 8);
+      el("line", { x1:X(v), y1:y - h, x2:X(v), y2:y + h, class:"tick" + (v === 0 ? " zero" : isMajor ? " five" : "") }, g);
+    }
+    txt(g, X(0), y + 22, "0", "lab zero", G.fsz);
   }
-
-  // moveDir controls motion, spriteDir controls which walk frames play.
-  function movePerson(fromX, toX, moveDir, spriteDir, durationMs, token){
-    return new Promise((resolve) => {
-      startWalking(spriteDir);
-      const start = performance.now();
-
-      function frame(now){
-        if (token && token.skip){
-          snapPersonTo(toX);
-          resolve();
-          return;
-        }
-
-        const t = clamp((now - start) / durationMs, 0, 1);
-        const eased = 1 - Math.pow(1 - t, 2);
-        const cx = fromX + (toX - fromX) * eased;
-        setPersonX(cx);
-
-        if (t < 1){
-          requestAnimationFrame(frame);
-        } else {
-          stopWalking();
-          setPersonStill();
-          resolve();
-        }
-      }
-      requestAnimationFrame(frame);
-    });
+  function label(svg, v, s, cls, pill){
+    if(Math.abs(v) < 1e-9 && cls !== "end") return;
+    const x = X(v), y = G.lineY + 22, fs = G.fsz * 1.08;
+    if(pill){ const w = s.length * fs * .6 + 22; const g = el("g", { class:"pill" }, svg); el("rect", { x:x - w / 2, y:y - 6, width:w, height:fs * 1.35, rx:fs * .68 }, g); }
+    txt(svg, x, y, s, "lab " + cls, fs);
   }
-
-  function setQuestionText(highlightPart=null){
-    const { a, b, op } = Q;
-    qMain.innerHTML = questionHTML(a, op, b, highlightPart);
+  function vec(svg, cls, u, v, y, lab, cap){
+    const x1 = X(u), x2 = X(v), g = el("g", { class:"vec " + cls }, svg);
+    if(Math.abs(x2 - x1) < 1) return;
+    const d = Math.sign(x2 - x1), s = 13;
+    el("line", { x1, y1:y, x2:x2 - d * s * .6, y2:y }, g);
+    el("polygon", { points:`${x2},${y} ${x2 - d * s},${y - 8} ${x2 - d * s},${y + 8}` }, g);
+    el("circle", { cx:x1, cy:y, r:4.5, fill:cls === "A" ? "var(--blue)" : "var(--purple)" }, g);
+    if(lab) txt(g, (x1 + x2) / 2, y - 16, lab, "", G.fsz * 1.02);
+    if(cap) txt(g, (x1 + x2) / 2, y + 17, cap, "cap", G.fsz * .66);
   }
+  function figure(P, p, fa, fb){
+    const img = $("fig");
+    let pos = 0, src = SPR.still, sx = 1;
+    const frame = () => Math.floor((performance.now() - walkT0) / 170) % 2;
+    if(P === "q"){ pos = 0; src = SPR.still; }
+    else if(P === "a"){ pos = S.a * fa; src = SPR.right[S.anim ? frame() : 0]; }
+    else if(P === "op"){
+      pos = S.a;
+      if(faceRight()) src = SPR.right[0];
+      else if(p < .5){ src = SPR.right[0]; sx = 1 - 2 * p; }
+      else { src = SPR.left[0]; sx = 2 * p - 1; }
+    }
+    else if(P === "b"){ pos = S.a + (S.res - S.a) * fb; src = (faceRight() ? SPR.right : SPR.left)[S.anim ? frame() : 0]; }
+    else { pos = S.res; src = (faceRight() ? SPR.right : SPR.left)[0]; }
+    if(img.getAttribute("src") !== src) img.setAttribute("src", src);
+    img.style.height = G.figH + "px";
+    img.style.left = X(pos) + "px";
+    img.style.top = (G.lineY - G.figH - 2) + "px";
+    img.style.transform = `translateX(-50%) scaleX(${Math.max(.04, sx).toFixed(3)})`;
+  }
+  function paintStmt(){
+    const P = ph(), hl = s => `<span class="hl">${s}</span>`;
+    const A = P === "a" ? hl(fmt(S.a)) : (reached("a") ? cB(fmt(S.a)) : fmt(S.a));
+    const O = P === "op" ? hl(S.op) : S.op;
+    const B = P === "b" ? hl(br(S.b)) : (reached("b") ? cP(br(S.b)) : br(S.b));
+    let h = `${A} ${O} ${B} = ${reached("ans") ? cG(fmt(S.res)) : '<span class="q">?</span>'}`;
+    if(P === "same"){ const sop = moveDir() > 0 ? "+" : "−"; h = `${fmt(S.a)} ${S.op} ${br(S.b)} = ${fmt(S.a)} ${sop} ${fmt(Math.abs(S.b))} = ${cG(fmt(S.res))}`; }
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintRule(){
+    $("ruleCard").hidden = !S.set.rule;
+    const key = "c_" + (faceRight() ? "p" : "n") + (S.b > 0 ? "p" : "n");
+    ["c_pp", "c_pn", "c_np", "c_nn"].forEach(id => $(id).classList.toggle("on", id === key && reached("b") && (ph() !== "b" || S.p >= 1)));
+  }
+  function paintPanel(){ shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` }); }
 
-  // ✅ only one line now (no second equation line)
-  function setFinalLine(show){
-    if (!show){
-      qSimpl.classList.remove("show");
-      qSimpl.innerHTML = "";
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    walkT0 = performance.now();
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  function durFor(P){
+    if(P === "a") return clamp(500 + Math.abs(S.a) * 70, 900, 2200);
+    if(P === "b") return clamp(500 + Math.abs(S.b) * 70, 900, 2200);
+    if(P === "op") return faceRight() ? 0 : 520;
+    return 0;
+  }
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(k === from + 1){
+      S.step = k; const d = durFor(ph());
+      if(d){ S.p = 0; tween(d, t => { S.p = ph() === "op" ? t : easeIO(t); }, () => { S.p = 1; }); } else { S.p = 1; render(); }
       return;
     }
-    const { a, b, op, res } = Q;
-    const orig = `${questionHTML(a, op, b, null)} <span class="eq">= <span class="ansPill big">${fmtNumber(res)}</span></span>`;
-    qMain.innerHTML = orig;
-    qSimpl.classList.remove("show");
-    qSimpl.innerHTML = "";
-  }
-
-  function updateNavButtons(){
-    backBtn.disabled = (stepState <= 0);
-    fwdBtn.disabled  = (stepState >= 4);
-  }
-
-  function goToStep0(){
-    stepState = 0;
-    setFinalLine(false);
-    setQuestionText(null);
-
-    setPersonStill();
-    setPersonX(refs.x0);
-
-    hideArrow(refs.arrowA);
-    hideArrow(refs.arrowB);
-
-    // hide ticks beyond 0
-    for (let i=3; i<refs.tickNodes.length; i++){
-      refs.tickNodes[i].style.display = "none";
-    }
-
-    // hide answer label + halo
-    refs.resNode.textNode.style.display = "none";
-    refs.halo.style.display = "none";
-
-    updateNavButtons();
-  }
-
-  async function doStep1(){
-    stepState = 1;
-    setFinalLine(false);
-    setQuestionText("a");
-    refs.showA();
-
-    showArrowLabel(refs.arrowA);
-
-    const moveDir1   = (Q.a >= 0) ? "+" : "−";
-    const spriteDir1 = "+"; // ALWAYS walk-right for first vector
-
-    const token = beginAnimToken();
-    try{
-      await Promise.all([
-        animateLineArrow(refs.arrowA, ANIM_MS, token),
-        movePerson(refs.x0, refs.xA, moveDir1, spriteDir1, ANIM_MS, token)
-      ]);
-    } finally {
-      endAnimToken();
-    }
-
-    updateNavButtons();
-  }
-
-  async function doStep2(){
-    stepState = 2;
-    setQuestionText("op");
-    setPersonStaticFacingByOp(Q.op);
-    updateNavButtons();
-  }
-
-  async function doStep3(){
-    stepState = 3;
-    setQuestionText("b");
-
-    showArrowLabel(refs.arrowB);
-
-    // ✅ reveal the RESULT TICK/POINT, but NOT the answer label/halo yet
-    refs.showResTicksOnly();
-
-    const step2 = (Q.op === "+") ? Q.b : -Q.b;
-    const moveDir  = (step2 >= 0) ? "+" : "−";
-
-    // sprite direction depends ONLY on operator
-    const spriteDir = (Q.op === "+") ? "+" : "−";
-
-    const token = beginAnimToken();
-    try{
-      await Promise.all([
-        animateLineArrow(refs.arrowB, ANIM_MS, token),
-        movePerson(refs.xA, refs.xR, moveDir, spriteDir, ANIM_MS, token)
-      ]);
-    } finally {
-      endAnimToken();
-    }
-
-    updateNavButtons();
-  }
-
-  function doStep4(){
-    stepState = 4;
-
-    // ✅ show answer label + halo on the number line
-    refs.showAnswerLabelAndHalo();
-
-    // ✅ show final equation with big green answer pill
-    setFinalLine(true);
-
-    updateNavButtons();
-  }
-
-  async function stepForward(){
-    if (stepState >= 4) return;
-    if (stepState === 0) return doStep1();
-    if (stepState === 1) return doStep2();
-    if (stepState === 2) return doStep3();
-    if (stepState === 3) return doStep4();
-  }
-
-  function stepBack(){
-    if (stepState <= 0) return;
-    const target = stepState - 1;
-
-    buildScene();
-    goToStep0();
-
-    if (target >= 1){
-      setQuestionText("a");
-      refs.showA();
-      showArrowLabel(refs.arrowA);
-      snapArrowToEnd(refs.arrowA);
-      setPersonX(refs.xA);
-      setPersonStill();
-      stepState = 1;
-    }
-    if (target >= 2){
-      setQuestionText("op");
-      setPersonStaticFacingByOp(Q.op);
-      stepState = 2;
-    }
-    if (target >= 3){
-      setQuestionText("b");
-      showArrowLabel(refs.arrowB);
-      snapArrowToEnd(refs.arrowB);
-      setPersonX(refs.xR);
-      setPersonStill();
-      refs.showResTicksOnly();
-      stepState = 3;
-    }
-    if (target >= 4){
-      // not possible here since target = stepState-1, but keep safe
-      stepState = 4;
-      refs.showAnswerLabelAndHalo();
-      setFinalLine(true);
-    } else {
-      setFinalLine(false);
-    }
-
-    updateNavButtons();
-  }
-
-  function newQuestion(){
-    Q = generateQuestion();
-    buildScene();
-    goToStep0();
-  }
-
-  function resetQuestion(){
-    buildScene();
-    goToStep0();
-  }
-
-  // ----- menus -----
-  function closeMenus(){
-    toolsMenu.classList.remove("show");
-    settingsPanel.classList.remove("show");
-  }
-
-  toolsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willShow = !toolsMenu.classList.contains("show");
-    closeMenus();
-    if (willShow) toolsMenu.classList.add("show");
-  });
-
-  settingsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willShow = !settingsPanel.classList.contains("show");
-    closeMenus();
-    if (willShow) settingsPanel.classList.add("show");
-  });
-
-  document.addEventListener("click", () => closeMenus());
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
-
-  // difficulty radio handling
-  settingsPanel.addEventListener("change", (e) => {
-    const t = e.target;
-    if (!t || t.name !== "diff") return;
-    presetKey = t.value;
-
-    MIN = PRESETS[presetKey].min;
-    MAX = PRESETS[presetKey].max;
-
-    // rebuild a fresh question under new constraints
-    newQuestion();
-  });
-
-  // ----- buttons / keys -----
-  newBtn.addEventListener("click", () => newQuestion());
-  resetBtn.addEventListener("click", () => resetQuestion());
-  backBtn.addEventListener("click", () => stepBack());
-  fwdBtn.addEventListener("click", () => {
-    if (isAnimating) requestSkip();
-    else stepForward();
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Enter"){
-      e.preventDefault();
-      if (isAnimating) requestSkip();
-      else stepForward();
+    if(k === from - 1){
+      const d = durFor(ph());
+      if(d){ tween(Math.min(900, d * .6), t => { S.p = 1 - (ph() === "op" ? t : easeIO(t)); }, () => { S.step = k; S.p = 1; }); }
+      else { S.step = k; S.p = 1; render(); }
       return;
     }
-    if (e.code === "Space"){ e.preventDefault(); newQuestion(); return; }
-    if (e.key === "ArrowRight"){ e.preventDefault(); stepForward(); return; }
-    if (e.key === "ArrowLeft"){ e.preventDefault(); stepBack(); return; }
-    if (e.key.toLowerCase() === "r"){ e.preventDefault(); resetQuestion(); return; }
-  });
+    S.step = k; S.p = 1; render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  const newQ = () => { const q = makeQuestion(); setQuestion(q.a, q.op, q.b); };
 
-  // init
-  preloadSprites();
-  newQuestion();
+  /* ------------------------------------------------------------ panel + settings */
+  function parseOwn(s){
+    s = s.replace(/[−–—]/g, "-").replace(/\s+/g, "");
+    const m = s.match(/^\(?([+-]?\d+(?:\.\d+)?)\)?([+-])\(?([+-]?\d+(?:\.\d+)?)\)?$/);
+    if(!m) return { err:"Type it like 5 − (−3) or −4 + (+6)." };
+    const a = Number(m[1]), op = m[2] === "+" ? "+" : "−", b = Number(m[3]);
+    if(a === 0 || b === 0) return { err:"Use numbers that are not zero, so there is something to walk." };
+    if(Math.abs(a) > 200 || Math.abs(b) > 200) return { err:"Keep the numbers between −200 and 200." };
+    return { a:r(a), op, b:r(b) };
+  }
+  function useOwn(){
+    const inp = $("ownIn"), q = parseOwn(inp.value);
+    if(q.err){ $("ownNote").textContent = q.err; inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); return; }
+    inp.classList.remove("bad"); $("ownNote").innerHTML = "Type your own, like 5 &minus; (&minus;3), and press Enter.";
+    if(q.a === S.a && q.op === S.op && q.b === S.b) return;
+    setQuestion(q.a, q.op, q.b);
+  }
+  $("ownIn").addEventListener("change", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); $("ownIn").blur(); } });
+  $("genBtn").addEventListener("click", newQ);
+  function setMode(m){ S.set.mode = m; save(); ["mix", "add", "sub"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === m))); newQ(); }
+  ["mix", "add", "sub"].forEach(k => { $("mode_" + k).addEventListener("click", () => setMode(k)); $("mode_" + k).setAttribute("aria-selected", String(k === S.set.mode)); });
+  $("levelSel").value = S.set.level; $("bSel").value = S.set.bSign; $("ruleToggle").checked = S.set.rule; $("sameToggle").checked = S.set.same;
+  $("levelSel").addEventListener("change", e => { S.set.level = e.target.value; save(); newQ(); });
+  $("bSel").addEventListener("change", e => { S.set.bSign = e.target.value; save(); newQ(); });
+  $("ruleToggle").addEventListener("change", e => { S.set.rule = e.target.checked; save(); render(); });
+  $("sameToggle").addEventListener("change", e => { S.set.same = e.target.checked; save(); const k = S.step; ST = steps(); S.step = Math.min(k, ST.length - 1); S.p = 1; render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("mix"), "2":() => setMode("add"), "3":() => setMode("sub") }
+  });
+  window.__IV__ = { S, get ST(){ return ST; }, setQuestion, makeQuestion, parseOwn, go, next, back, again, showAll, render, shell:() => shell };
+  setQuestion(5, "−", -3);
 })();
 </script>
 </body>

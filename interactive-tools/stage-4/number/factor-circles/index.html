@@ -1,392 +1,314 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Factor Circles — Teacher Explore</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Factor Circles — Teacher Explore | Mills Maths Tools</title>
+  <meta name="description" content="Factor circles: dots grouped in circles inside circles, one level for each prime factor. Count the groups from the outside in, write the product, then reorder the groups and watch the same dots regroup." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
 
-<style>
-:root{
-  --bg:#f6f7fb;
-  --card:#ffffff;
-  --ink:#111827;
-  --muted:#6b7280;
-  --border:#e5e7eb;
-  --shadow:0 14px 40px rgba(0,0,0,.10);
-  --radius:18px;
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
 
-  --blue:#2563eb;
-  --blue2:#1d4ed8;
-  --purple:#7c3aed;
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
 
-  --chipBg:#eaf2ff;
-  --chipBd:#c7dcff;
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
 
-  --circle-scale:0.70;   /* 🔥 EXPERIMENT HERE */
-}
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
 
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
-  background:var(--bg);
-  color:var(--ink);
-}
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
 
-/* ===== Topbar ===== */
-.topbar{
-  position:sticky;
-  top:0;
-  background:linear-gradient(180deg,rgba(246,247,251,.98),rgba(246,247,251,.92));
-  backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border);
-  z-index:10;
-}
-.topbarInner{
-  max-width:1180px;
-  margin:0 auto;
-  padding:12px 14px;
-  display:grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items:center;
-  gap:10px;
-}
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
 
-.leftTop{display:flex;align-items:center;gap:10px;justify-content:flex-start}
-.centerTop{display:flex;justify-content:center}
-.rightTop{display:flex;align-items:center;justify-content:flex-end;gap:10px} /* ✅ far right */
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
 
-.btnGhost{
-  border:1px solid var(--border);
-  background:#fff;
-  border-radius:14px;
-  padding:8px 12px;
-  font-weight:900;
-  cursor:pointer;
-  box-shadow:0 8px 20px rgba(0,0,0,.06);
-  text-decoration:none;
-  color:inherit;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.mmtLogo{
-  width:22px;
-  height:22px;
-  object-fit:contain;
-}
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
 
-.banner{
-  background:linear-gradient(180deg,#2563eb,#1d4ed8);
-  color:#fff;
-  border-radius:18px;
-  padding:10px 20px;
-  font-weight:1000;
-  box-shadow:0 16px 30px rgba(37,99,235,.25);
-}
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
 
-/* ===== Tools dropdown ===== */
-.menuWrap{position:relative}
-.menuBtn{
-  border:1px solid var(--border);
-  background:#fff;
-  border-radius:14px;
-  padding:8px 12px;
-  font-weight:900;
-  cursor:pointer;
-  box-shadow:0 8px 20px rgba(0,0,0,.06);
-}
-.menu{
-  position:absolute;
-  right:0;
-  top:calc(100% + 8px);
-  width:230px;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:14px;
-  box-shadow:0 18px 50px rgba(0,0,0,.14);
-  padding:6px;
-  display:none;
-}
-.menu.show{display:block}
-.menu a{
-  display:block;
-  padding:8px 10px;
-  border-radius:10px;
-  text-decoration:none;
-  color:var(--ink);
-  font-weight:900;
-}
-.menu a:hover{background:#f3f4f6}
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
 
-/* Optional: highlight current page in menu */
-.menu a.current{
-  background: rgba(37,99,235,.10);
-  border: 1px solid rgba(37,99,235,.18);
-}
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
 
-/* ===== Main ===== */
-.wrap{
-  max-width:1180px;
-  margin:0 auto;
-  padding:16px;
-}
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-.card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:22px;
-  box-shadow:var(--shadow);
-  padding:20px;
-}
-
-/* Top row inside panel */
-.panelTopRow{
-  display:grid;
-  grid-template-columns: 1fr auto; /* left spacer + New button */
-  align-items:center;
-  margin-bottom:14px;
-}
-.btn{
-  border:1px solid var(--border);
-  background:#fff;
-  border-radius:16px;
-  padding:9px 14px;
-  cursor:pointer;
-  font-weight:1000;
-}
-.btn.primary{
-  background:var(--blue);
-  color:#fff;
-  border-color:#1d4ed8;
-}
-
-/* ===== Split image row (80/20) ===== */
-.splitRow{
-  display:grid;
-  grid-template-columns: 4fr 1fr; /* 80/20 */
-  gap:18px;
-  align-items:start;
-}
-
-/* LEFT side wraps and centers the image box */
-.leftPane{
-  display:flex;
-  justify-content:center;
-  align-items:flex-start;
-}
-
-/* RIGHT side: controls + logo */
-.rightPane{
-  display:flex;
-  align-items:flex-start;
-}
-.sideCard{
-  width:100%;
-  border:1px solid var(--border);
-  border-radius:18px;
-  background:#fff;
-  box-shadow: 0 14px 40px rgba(0,0,0,.06);
-  padding:14px;
-  display:grid;
-  gap:12px;
-}
-
-/* Number display in right panel */
-.sideTitle{
-  font-weight:1000;
-  font-size:18px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-}
-.sideTitle .eq{ opacity:.6; }
-.sideNum{
-  width:74px;
-  text-align:center;
-  font-weight:1000;
-  font-size:18px;
-  padding:8px 10px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:#fbfdff;
-}
-
-/* Helper textbox (looks like a label box) */
-.hintBox{
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:#f9fafb;
-  padding:10px 12px;
-  color:var(--muted);
-  font-weight:900;
-  text-align:center;
-  font-size:13px;
-}
-
-/* ✅ Green bubble select */
-.pickWrap{
-  display:inline-flex;
-  align-items:center;
-  position:relative;
-  justify-content:center;
-}
-.pickSel{
-  width:100%;
-  appearance:none;
-  -webkit-appearance:none;
-  -moz-appearance:none;
-
-  border:2px solid rgba(22,163,74,.35);
-  background:linear-gradient(180deg, rgba(22,163,74,.18), rgba(22,163,74,.10));
-  color:#065f46;
-  font-weight:1000;
-
-  border-radius:999px;
-  padding:10px 46px 10px 16px;
-  box-shadow:0 12px 26px rgba(22,163,74,.16);
-  cursor:pointer;
-  min-width:120px;
-  text-align:left;
-}
-.pickWrap:after{
-  content:"▾";
-  position:absolute;
-  right:16px;
-  top:50%;
-  transform:translateY(-52%);
-  color:#065f46;
-  font-weight:1000;
-  pointer-events:none;
-}
-.pickSel:focus{
-  outline:none;
-  border-color: rgba(22,163,74,.55);
-  box-shadow: 0 0 0 4px rgba(22,163,74,.16), 0 12px 26px rgba(22,163,74,.16);
-}
-
-/* Logo */
-.logoBox{
-  border:1px solid var(--border);
-  border-radius:16px;
-  background:#fff;
-  padding:12px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.logoBox img{
-  width:min(180px, 100%);
-  height:auto;
-  display:block;
-  filter: drop-shadow(0 10px 18px rgba(0,0,0,.12));
-  opacity:.98;
-}
-
-/* ===== Image box ===== */
-.imgbox{
-  width:calc(100% * var(--circle-scale));
-  max-width:900px;
-  aspect-ratio:1/1;
-  border-radius:18px;
-  border:1px solid var(--border);
-  background:
-    radial-gradient(circle at 30% 20%, rgba(37,99,235,.06), transparent 45%),
-    radial-gradient(circle at 70% 80%, rgba(34,197,94,.06), transparent 45%),
-    #fbfcff;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  position:relative;
-}
-.imgbox img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-}
-.imgFallback{
-  position:absolute;
-  inset:0;
-  display:none;
-  padding:14px;
-  color:#7f1d1d;
-  background:rgba(220,38,38,.06);
-}
-
-.reorderBtn{
-  position:absolute;
-  right:14px;
-  bottom:14px;
-  border:1px solid rgba(124,58,237,.35);
-  background:rgba(124,58,237,.15);
-  color:#4c1d95;
-  border-radius:16px;
-  padding:9px 14px;
-  font-weight:1000;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.reorderBtn[disabled]{opacity:.4;cursor:not-allowed}
-
-/* Shortcut chips */
-.chipsRow{
-  display:flex;
-  justify-content:space-between;
-  margin-top:14px;
-  padding:12px;
-  border-radius:18px;
-  border:1px solid var(--border);
-  background:#fff;
-}
-.chip{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:8px 12px;
-  border-radius:999px;
-  border:1px solid var(--chipBd);
-  background:var(--chipBg);
-  font-weight:1000;
-  color:#1d4ed8;
-}
-.kbdKey{
-  font-family:monospace;
-  padding:3px 8px;
-  border-radius:8px;
-  border:1px solid #ddd;
-  background:#fff;
-}
-
-/* Attribution bigger */
-.attribution{
-  font-size:24px;
-  color:var(--muted);
-  text-align:center;
-  margin-top:14px;
-  font-weight:800;
-}
-.attribution a{
-  color:#1d4ed8;
-  text-decoration:none;
-  font-weight:1000;
-}
-.attribution a:hover{ text-decoration:underline; }
-
-/* Responsive: stack right panel under image */
-@media (max-width: 900px){
-  .splitRow{ grid-template-columns: 1fr; }
-  .attribution{ font-size:18px; }
-}
-@media (max-width: 700px){
-  .topbarInner{ grid-template-columns:1fr; }
-  .leftTop,.rightTop,.centerTop{ justify-content:center; }
-  .panelTopRow{ grid-template-columns: 1fr; gap:10px; }
-  .btn.primary{ width:100%; }
-}
-</style>
+    /* ---------- Factor Circles ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .fc circle.g{ stroke:#fff; stroke-width:1.6; }
+    .fc circle.g.focus{ stroke:var(--ink); stroke-width:3.6; }
+    .fc circle.dot{ fill:#fff; }
+    .fc circle.dot.focus{ stroke:var(--ink); stroke-width:2.4; }
+    .fc circle.ring{ fill:none; stroke:var(--ink); stroke-width:4; }
+    .stmt{ font-size:clamp(1.9rem,3.6vw,3rem); min-height:1.4em; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4.2vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.8vw,4rem); }
+    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); }
+    .stmt .f, .sLine .m .f, .hint .f{ font-weight:800; }
+    .numRow{ display:flex; align-items:center; gap:8px; }
+    .numRow .numIn{ width:5em; height:46px; font-size:1.5rem; }
+    .numRow .chipBtn{ height:46px; min-width:46px; font-size:1.2rem; }
+    .pNote a{ color:var(--blue-dark); }
+    .legend{ display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:10px; font-size:.78rem; font-weight:850; color:var(--muted); }
+    .legend span{ display:inline-flex; align-items:center; gap:5px; }
+    .legend i{ width:14px; height:14px; border-radius:50%; display:inline-block; }
+  </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../../manifest.webmanifest">
@@ -398,197 +320,479 @@ body{
 <script src="../../../../pwa.js" defer></script>
 <!-- /mmt-pwa -->
 </head>
-
 <body>
-
-<div class="topbar">
-  <div class="topbarInner">
-    <div class="leftTop">
-      <a class="btnGhost" href="https://www.millsmathstools.au" target="_blank" rel="noopener noreferrer">
-        <img class="mmtLogo" src="../../../../assets/mmt.png" alt="">
-        Back to Mills Maths Tools
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
       </a>
-    </div>
-
-    <div class="centerTop">
-      <div class="banner">Factor Circles — Teacher Explore</div>
-    </div>
-
-    <!-- ✅ Tools is now far right -->
-    <div class="rightTop">
-      <div class="menuWrap">
-        <button class="menuBtn" id="toolsBtn">Tools ▾</button>
-        <div class="menu" id="toolsMenu">
-          <a href="index.html" class="current">Teacher Explore</a>
-          <a href="../../../../online-quizzes/stage-4/number/factor-circles.html">Student Quiz</a>
-          <a href="../../../../worksheet-creators/stage-4/number/factor-circles.html">Worksheet Creator</a>
-          <a href="lesson-plan.html">Lesson Plan</a>
+      <div class="mmtTopTitle">Factor Circles</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Numbers</div>
+            <label class="selRow"><span>Random numbers</span>
+              <select id="rangeSel" aria-label="Range of random numbers">
+                <option value="32" selected>2 to 32</option>
+                <option value="60">2 to 60</option>
+                <option value="100">2 to 100</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Order of the groups</span>
+              <select id="orderSel" aria-label="Order of the groups">
+                <option value="up" selected>Smallest prime outside</option>
+                <option value="down">Largest prime outside</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="hideToggle" checked><span class="track"></span><span>Hide the number until the end</span></label>
+            <label class="sw"><input type="checkbox" id="otherToggle" checked><span class="track"></span><span>Finish with another picture</span></label>
+            <label class="sw"><input type="checkbox" id="legendToggle"><span class="track"></span><span>Colour key in the panel</span></label>
+            <p class="settingsNote">Each colour is a prime: a circle's colour says how many things are inside it. Drawn in the spirit of Brent Yorgey's factor diagrams and Polypad's factor circles.</p>
+          </nav>
         </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="lesson-plan.html">Lesson Plan<small>A lesson built around the circles</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-4/number/factor-circles.html">Student Quiz<small>Saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/factor-circles.html">Worksheet Creator<small>Printable factor circles</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="Random number (Enter)">Random number</button>
       </div>
-    </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="pTitle" style="padding:8px 4px">How many dots? How can you tell?</div>
+          <div class="topRight">
+            <span class="typeTag purple">MA4-IND-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Factor circles"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The number">
+          <div class="pHead"><span class="pTitle">The number</span></div>
+          <div class="numRow">
+            <button class="chipBtn" id="prevN" type="button" title="One less (−)" aria-label="One less">&minus;</button>
+            <input class="numIn" id="numIn" inputmode="numeric" autocomplete="off" aria-label="Number from 2 to 100">
+            <button class="chipBtn" id="nextN" type="button" title="One more (+)" aria-label="One more">+</button>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+            <button class="chipBtn" id="reBtn" type="button" title="The same dots in another order (R)">&#8634; Reorder</button>
+            <button class="chipBtn" id="genBtn" type="button">&#9860; Random</button>
+          </div>
+          <p class="pNote" id="numNote">Any number from 2 to 100. The class can count up through them with + and &minus;.</p>
+          <div class="legend" id="legend" hidden></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">From the outside in</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> random &middot; <kbd>R</kbd> reorder &middot; <kbd>+</kbd>/<kbd>&minus;</kbd> number &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
   </div>
-</div>
-
-<div class="wrap">
-  <div class="card">
-
-    <div class="panelTopRow">
-      <div></div>
-      <div style="text-align:right">
-        <button class="btn primary" id="newBtn">New</button>
-      </div>
-    </div>
-
-    <div class="splitRow">
-      <!-- LEFT: image only -->
-      <div class="leftPane">
-        <div class="imgbox">
-          <img id="dotImg" alt="Dot circle image">
-          <div class="imgFallback" id="imgFallback">Image not found.</div>
-          <button class="reorderBtn" id="reorderBtn">Reorder (R)</button>
-        </div>
-      </div>
-
-      <!-- RIGHT: number + hint + dropdown + logo -->
-      <div class="rightPane">
-        <div class="sideCard">
-
-          <div class="sideTitle">
-            <span>Number</span>
-            <span class="eq">=</span>
-            <input id="numBox" class="sideNum" readonly value="—" aria-label="Current number">
-          </div>
-
-          <div class="hintBox">Click to select a value</div>
-
-          <div class="pickWrap">
-            <select id="pickSel" class="pickSel" aria-label="Select a number"></select>
-          </div>
-
-          <div class="logoBox">
-            <img id="amplifyLogo" src="amplifylogo.png" alt="Amplify logo">
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-    <div class="chipsRow">
-      <div class="chip"><span class="kbdKey">Space</span> New circle</div>
-      <div class="chip"><span class="kbdKey">R</span> Reorder (if available)</div>
-    </div>
-
-    <div class="attribution">
-      All dot circle images generated from
-      <a href="https://polypad.amplify.com/" target="_blank" rel="noopener noreferrer">
-        https://polypad.amplify.com/
-      </a>
-    </div>
-
-  </div>
-</div>
 
 <script>
-const REORDERS={18:3,15:2,14:2,6:2,10:2,30:3,12:2,20:3,28:3,24:4,21:2,26:2,22:2};
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
 
-const dotImg=document.getElementById('dotImg');
-const reorderBtn=document.getElementById('reorderBtn');
-const pickSel=document.getElementById('pickSel');
-const newBtn=document.getElementById('newBtn');
-const numBox=document.getElementById('numBox');
-const toolsBtn=document.getElementById('toolsBtn');
-const toolsMenu=document.getElementById('toolsMenu');
-const imgFallback=document.getElementById('imgFallback');
-const amplifyLogo=document.getElementById('amplifyLogo');
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
 
-let currentN=2;
-let variant=0;
-let variantCount=1;
-
-function numberToWord(n){
-  const ones=["zero","one","two","three","four","five","six","seven","eight","nine"];
-  const teens=["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
-  if(n<10)return ones[n];
-  if(n<20)return teens[n-10];
-  if(n<30)return "twenty"+(n===20?"":ones[n-20]);
-  return "thirty"+(n===30?"":ones[n-30]);
-}
-function filename(n,v){
-  const word=numberToWord(n);
-  if(REORDERS[n]) return `${word}-${v}.png`;
-  return `${word}.png`;
-}
-function updateReorder(){
-  variantCount=REORDERS[currentN]||1;
-  variant=0;
-  reorderBtn.style.display=variantCount>1?'flex':'none';
-}
-function loadImage(){
-  const src = filename(currentN,variant);
-  imgFallback.style.display='none';
-  dotImg.style.display='block';
-  dotImg.src=src;
-
-  dotImg.onerror = () => {
-    dotImg.style.display='none';
-    imgFallback.style.display='block';
-    imgFallback.innerHTML = `Image not found: <b>${src}</b>`;
-  };
-
-  numBox.value=currentN;
-  pickSel.value=currentN;
-}
-function show(n){
-  currentN=n;
-  updateReorder();
-  loadImage();
-}
-function newRandom(){
-  const n=Math.floor(Math.random()*31)+2;
-  show(n);
-}
-function reorder(){
-  if(variantCount<=1)return;
-  variant=(variant+1)%variantCount;
-  loadImage();
-}
-
-pickSel.addEventListener('change',()=>show(Number(pickSel.value)));
-newBtn.addEventListener('click',newRandom);
-reorderBtn.addEventListener('click',reorder);
-
-document.addEventListener('keydown',e=>{
-  const tag = document.activeElement?.tagName?.toLowerCase() || "";
-  const typing = tag === "input" || tag === "textarea" || tag === "select";
-
-  if(e.code==="Space"){
-    if(typing) return;
-    e.preventDefault();
-    newRandom();
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
   }
-  if(e.key==="r"||e.key==="R"){
-    if(typing) return;
-    reorder();
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
   }
-});
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
 
-toolsBtn.addEventListener('click',()=>toolsMenu.classList.toggle('show'));
-document.addEventListener('click',e=>{
-  if(!toolsMenu.contains(e.target)&&e.target!==toolsBtn) toolsMenu.classList.remove('show');
-});
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
-// If amplify logo missing, hide it gracefully
-amplifyLogo.onerror = () => { amplifyLogo.style.display = 'none'; };
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
 
-for(let i=2;i<=32;i++){
-  const opt=document.createElement('option');
-  opt.value=i;
-  opt.textContent=i;
-  pickSel.appendChild(opt);
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
 }
 
-show(2);
 </script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
+  /* THE PICTURE: one level of circles for each prime factor. The outer circle holds f1 circles, each of those
+     holds f2, and so on; the innermost circles hold the dots. A circle's colour is the prime it is split into,
+     so the colours ARE the prime factorisation. Reordering the primes regroups the same dots. */
+  const COL = { 2:"#f08c2e", 3:"#43a047", 5:"#3b82f6", 7:"#7c3aed", 11:"#0d9488", 13:"#dc2626", 17:"#db2777", 19:"#4f46e5",
+    23:"#ca8a04", 29:"#92400e", 31:"#475569", 37:"#0891b2", 41:"#be123c", 43:"#65a30d", 47:"#9333ea", 53:"#c2410c", 59:"#0f766e",
+    61:"#a21caf", 67:"#1d4ed8", 71:"#b45309", 73:"#15803d", 79:"#7e22ce", 83:"#e11d48", 89:"#0369a1", 97:"#4d7c0f" };
+  const colOf = p => COL[p] || "#64748b";
+  const STORE = "mmt.factorCircles.v2";
+  const S = { n:12, order:[2, 2, 3], orders:[], oi:0, step:0, p:1, anim:0, from:null,
+    set:{ range:32, ord:"up", hide:true, other:true, legend:false } };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ------------------------------------------------------------ numbers */
+  function primeFactors(n){ const f = []; let m = n; for(let d = 2; d * d <= m; d++) while(m % d === 0){ f.push(d); m /= d; } if(m > 1) f.push(m); return f; }
+  function orderings(f){
+    const out = [], seen = new Set();
+    const rec = (left, acc) => {
+      if(!left.length){ const k = acc.join(","); if(!seen.has(k)){ seen.add(k); out.push(acc.slice()); } return; }
+      left.forEach((x, i) => { if(i > 0 && left[i - 1] === x) return; rec(left.slice(0, i).concat(left.slice(i + 1)), acc.concat(x)); });
+    };
+    rec(f.slice().sort((a, b) => a - b), []);
+    return out;
+  }
+  const prod = f => f.reduce((a, b) => a * b, 1);
+
+  /* ------------------------------------------------------------ layout */
+  // child centres inside a circle of radius R holding p things; returns { r, pts }
+  function pack(p, R, depth){
+    if(p === 1) return { r:R * .7, pts:[[0, 0]] };
+    if(p === 2){ const r = R * .5; return { r, pts:depth % 2 === 0 ? [[-R + r, 0], [R - r, 0]] : [[0, -R + r], [0, R - r]] }; }
+    if(p === 7){ const r = R / 3, pts = [[0, 0]]; for(let k = 0; k < 6; k++){ const a = -Math.PI / 2 + k * Math.PI / 3; pts.push([2 * r * Math.cos(a), 2 * r * Math.sin(a)]); } return { r, pts }; }
+    if(p <= 13){ const s = Math.sin(Math.PI / p), r = R * s / (1 + s), d = R - r, pts = []; for(let k = 0; k < p; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / p; pts.push([d * Math.cos(a), d * Math.sin(a)]); } return { r, pts }; }
+    // bigger primes: a sunflower spiral packs any count evenly into the circle
+    const golden = Math.PI * (3 - Math.sqrt(5)), c = R / Math.sqrt(p + 1.2), pts = [];
+    for(let k = 0; k < p; k++){ const rr = c * Math.sqrt(k + .5), a = k * golden; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); }
+    return { r:c * .5, pts };
+  }
+  // circles (with depth) and dots (in mixed-radix order) for an ordering
+  function layout(order, cx, cy, R){
+    const circles = [], dots = [];
+    const rec = (depth, x, y, r) => {
+      if(depth === order.length){ return; }
+      const p = order[depth];
+      circles.push({ x, y, r, fill:colOf(p), depth });
+      const pk = pack(p, r, depth), cr = pk.r * (p === 2 ? .93 : .9);
+      pk.pts.forEach(([dx, dy]) => {
+        if(depth === order.length - 1) dots.push({ x:x + dx, y:y + dy, r:cr * .62 });
+        else rec(depth + 1, x + dx, y + dy, cr);
+      });
+    };
+    rec(0, cx, cy, R);
+    return { circles, dots };
+  }
+
+  /* ------------------------------------------------------------ steps */
+  let ST = [];
+  const fSpan = p => `<span class="f" style="color:${colOf(p)}">${p}</span>`;
+  const prodHTML = (o, k) => o.slice(0, k).map(fSpan).join(" &times; ");
+  function steps(){
+    const o = S.order, k = o.length, n = S.n, out = [];
+    out.push({ ph:"see", t:"What do you notice?", m:"How many dots? How can you tell without counting one by one?", tip:"Look at the circles inside circles. What is the same? What is different?" });
+    if(k === 1){
+      out.push({ ph:"lvl", lvl:0, t:`One circle of ${n} dots`, btn:"Count", m:fSpan(n), tip:`${n} dots in one circle: they cannot be shared into smaller equal groups.` });
+    } else {
+      o.forEach((p, i) => {
+        const what = i === k - 1 ? "dots" : "circles";
+        const t = i === 0 ? `${p} big circles` : (i === k - 1 ? `Each of those holds ${p} dots` : `Each of those holds ${p} circles`);
+        out.push({ ph:"lvl", lvl:i, t, btn: i === 0 ? "Outside" : "Inside", m:prodHTML(o, i + 1) + (i < k - 1 ? " &times; &hellip;" : ""),
+          tip: i === 0 ? `The outer circle holds ${p} circles.` : `${prod(o.slice(0, i))} ${i === 1 ? "circles" : "groups"} &times; ${p} ${what} each.` });
+      });
+    }
+    out.push({ ph:"ans", t:"The number", btn:"The number", m: k === 1 ? `${n} is prime` : `${prodHTML(o, k)} = <span class="cG">${n}</span>`,
+      tip: k === 1 ? `${n} is prime: its only factors are 1 and ${n}.` : `${n} is built from the primes ${o.slice().sort((a, b) => a - b).join(", ").replace(/, (\d+)$/, " and $1")}.` });
+    if(S.set.other && S.orders.length > 1){
+      const o2 = S.orders[(S.oi + 1) % S.orders.length];
+      out.push({ ph:"other", t:"Same dots, another picture", btn:"Reorder", m:`${prodHTML(o2, o2.length)} = <span class="cG">${n}</span>`,
+        tip:"The groups are made in a different order, but the dots never change: the order of multiplying does not change the answer." });
+    }
+    return out;
+  }
+  const ph = () => ST[S.step].ph;
+  const reached = name => { const i = ST.findIndex(s => s.ph === name); return i > -1 && S.step >= i; };
+
+  /* ------------------------------------------------------------ drawing */
+  let G = null;
+  function measure(){
+    const wrap = $("boardWrap");
+    const W = Math.max(260, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    return { W, H, cx:W / 2, cy:H / 2, R:Math.min(W, H) * .46 };
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function render(){
+    const svg = $("board");
+    G = measure();
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    svg.textContent = "";
+    const P = ph(), cur = ST[S.step];
+    const showOrder = P === "other" ? S.orders[(S.oi + 1) % S.orders.length] : S.order;
+    const A = layout(showOrder, G.cx, G.cy, G.R);
+    const focus = P === "lvl" ? cur.lvl : -1;
+    const k = showOrder.length;
+    // a morph in progress: old picture fades, dots fly from the old places
+    const m = S.from && S.anim ? S.p : 1;
+    if(S.from && m < 1){
+      const B = layout(S.from, G.cx, G.cy, G.R), g0 = el("g", { class:"fc", opacity:(1 - m).toFixed(3) }, svg);
+      B.circles.forEach(c => el("circle", { cx:c.x, cy:c.y, r:c.r, fill:c.fill, class:"g" }, g0));
+    }
+    const g = el("g", { class:"fc", opacity:(S.from && m < 1 ? m : 1).toFixed(3) }, svg);
+    A.circles.forEach(c => el("circle", { cx:c.x, cy:c.y, r:c.r, fill:c.fill, class:"g" + (c.depth === focus ? " focus" : "") }, g));
+    const gd = el("g", { class:"fc" }, svg);
+    const B = S.from && m < 1 ? layout(S.from, G.cx, G.cy, G.R) : null;
+    A.dots.forEach((d, i) => {
+      let x = d.x, y = d.y, r = d.r;
+      if(B && B.dots[i]){ const e = easeIO(m); x = B.dots[i].x + (d.x - B.dots[i].x) * e; y = B.dots[i].y + (d.y - B.dots[i].y) * e; r = B.dots[i].r + (d.r - B.dots[i].r) * e; }
+      el("circle", { cx:x, cy:y, r, class:"dot" + (focus === k - 1 ? " focus" : "") }, gd);
+    });
+    paintStmt(); paintPanel();
+    svg.setAttribute("aria-label", `Factor circles for ${S.set.hide && !reached("ans") ? "a hidden number" : S.n}.`);
+  }
+  function paintStmt(){
+    const P = ph(), o = S.order, k = o.length;
+    let h;
+    if(P === "see") h = S.set.hide ? `<span class="q">?</span>` : `${S.n}`;
+    else if(P === "lvl"){ const i = ST[S.step].lvl; h = prodHTML(o, i + 1) + (i < k - 1 ? ` &times; <span class="q">&hellip;</span>` : "") + ` = ${S.set.hide ? '<span class="q">?</span>' : S.n}`; }
+    else if(P === "other"){ const o2 = S.orders[(S.oi + 1) % S.orders.length]; h = `${prodHTML(o2, o2.length)} = <span class="cG">${S.n}</span>`; }
+    else h = k === 1 ? `<span class="cG">${S.n}</span> is prime` : `${prodHTML(o, k)} = <span class="cG">${S.n}</span>`;
+    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
+  }
+  function paintPanel(){
+    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+    $("reBtn").disabled = S.orders.length < 2;
+    $("legend").hidden = !S.set.legend;
+    if(S.set.legend){ const ps = [...new Set(primeFactors(S.n))]; const h = [2, 3, 5, 7].concat(ps.filter(p => p > 7)).map(p => `<span><i style="background:${colOf(p)}"></i>${p}</span>`).join(""); if($("legend").dataset.sig !== h){ $("legend").innerHTML = h; $("legend").dataset.sig = h; } }
+  }
+
+  /* ------------------------------------------------------------ motion */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, f, fin){
+    stopAnim();
+    if(reduceMotion){ f(1); fin && fin(); render(); return; }
+    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
+    S.anim = A;
+    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
+    A.raf = requestAnimationFrame(tick);
+  }
+  function morph(fromOrder){ S.from = fromOrder; S.p = 0; tween(1100, t => { S.p = t; }, () => { S.p = 1; S.from = null; }); }
+  function go(k){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step, was = ST[from].ph;
+    S.step = k;
+    if(ph() === "other" && k === from + 1){ morph(S.order); return; }
+    if(was === "other" && k === from - 1){ morph(S.orders[(S.oi + 1) % S.orders.length]); return; }
+    render();
+  }
+  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
+  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
+  const again = () => { stopAnim(); S.step = 0; render(); };
+  const showAll = () => { stopAnim(); S.step = ST.length - 1; render(); };
+
+  function setNumber(n, keepStep){
+    stopAnim();
+    const f = primeFactors(n);
+    S.n = n;
+    S.orders = orderings(f);
+    if(S.set.ord === "down") S.orders.reverse();
+    S.oi = 0; S.order = S.orders[0];
+    ST = steps();
+    S.step = keepStep ? Math.min(S.step, ST.length - 1) : 0;
+    $("numIn").value = n;
+    render();
+  }
+  function reorder(){
+    if(S.orders.length < 2) return;
+    stopAnim();
+    const old = ph() === "other" ? S.orders[(S.oi + 1) % S.orders.length] : S.order;
+    S.oi = (S.oi + (ph() === "other" ? 2 : 1)) % S.orders.length; S.order = S.orders[S.oi];
+    const wasOther = ph() === "other";
+    ST = steps();
+    if(wasOther) S.step = ST.findIndex(s => s.ph === "ans");
+    S.step = Math.min(S.step, ST.length - 1);
+    morph(old);
+  }
+  let lastRand = 0;
+  function newQ(){ let n; do { n = rnd(2, S.set.range); } while(n === S.n || n === lastRand); lastRand = n; setNumber(n); }
+
+  /* ------------------------------------------------------------ panel + settings */
+  function useNum(){
+    const v = Number($("numIn").value);
+    if(!Number.isInteger(v) || v < 2 || v > 100){ $("numIn").value = S.n; $("numNote").textContent = "Pick a whole number from 2 to 100."; return; }
+    $("numNote").innerHTML = "Any number from 2 to 100. The class can count up through them with + and &minus;.";
+    if(v !== S.n) setNumber(v);
+  }
+  $("numIn").addEventListener("change", useNum);
+  $("numIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useNum(); $("numIn").blur(); } });
+  $("prevN").addEventListener("click", () => setNumber(S.n > 2 ? S.n - 1 : 100));
+  $("nextN").addEventListener("click", () => setNumber(S.n < 100 ? S.n + 1 : 2));
+  $("reBtn").addEventListener("click", reorder);
+  $("genBtn").addEventListener("click", newQ);
+  $("rangeSel").value = String(S.set.range); $("orderSel").value = S.set.ord;
+  $("hideToggle").checked = S.set.hide; $("otherToggle").checked = S.set.other; $("legendToggle").checked = S.set.legend;
+  $("rangeSel").addEventListener("change", e => { S.set.range = +e.target.value; save(); });
+  $("orderSel").addEventListener("change", e => { S.set.ord = e.target.value; save(); setNumber(S.n); });
+  $("hideToggle").addEventListener("change", e => { S.set.hide = e.target.checked; save(); render(); });
+  $("otherToggle").addEventListener("change", e => { S.set.other = e.target.checked; save(); setNumber(S.n, true); });
+  $("legendToggle").addEventListener("change", e => { S.set.legend = e.target.checked; save(); render(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => {}, render:() => { if(!S.anim) render(); },
+    next, back, again, all:showAll, newQ,
+    key:e => {
+      if(e.key === "r" || e.key === "R"){ reorder(); return true; }
+      if(e.key === "+" || e.key === "="){ setNumber(S.n < 100 ? S.n + 1 : 2); return true; }
+      if(e.key === "-" || e.key === "_"){ setNumber(S.n > 2 ? S.n - 1 : 100); return true; }
+      return false;
+    }
+  });
+  window.__FC__ = { S, get ST(){ return ST; }, setNumber, reorder, go, next, back, again, showAll, primeFactors, orderings, layout, render, shell:() => shell };
+  setNumber(12);
+})();
+</script>
 </body>
 </html>
