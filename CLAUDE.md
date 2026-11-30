@@ -103,23 +103,33 @@
 > §2 "TWO folders", §3 deploy paths and §5's `mathstools-main 2` heading below
 > describe the OLD layout — this block supersedes them.
 >
-> **NEW (2026-11-30): DAY BOOK — A LESSON PLANNER FOR ONE TEACHER (prototype, local only).** `day-book/index.html`, one
-> self-contained file, noindex, NOT linked from anywhere yet (Jeff is testing it for himself). No Firebase: everything is in
-> localStorage `mmt.dayBook.v1`, with Download/Load backup (.json). Test hook `window.__DB__`. Works from file:// too.
-> * Reads `../resources/resourcesManifest.js`, `contentStatements.js`, `toolLinks.js` (plain script tags, no `?v=` yet):
->   lessons are tagged with content statements (`"CODE/id"`), and the Mills Maths Tools resources filed under those statements
->   (toolLinks rows whose `ideas` match, plus manifest files) are suggested in the lesson editor.
-> * Setup wizard: term dates (presets = NSW public Eastern Division 2026/2027 from education.nsw.gov.au, with the public
->   holidays that fall in term), bell times (3–8 periods, default 4), classes (year level → stage), and a 10-day A/B fortnight
->   painted onto a grid. Week 1 of each term is Week A or B per term; the fortnight follows calendar weeks.
-> * Lessons are keyed by `date|period`; a class's ordered slots are derived from the timetable (`slots()`), so "Lesson n" is a
->   slot number. Push forward / pull back shift a class's lessons along its available slots; days off and "no lesson this
->   period" can push lessons forward when set and pull them back when removed. Anything pushed past the year's last lesson goes to
->   `overflow`. Every change is undoable (Ctrl+Z, 40 steps).
-> * Views: Week (grid; phone = day list), Class program (per term), Syllabus coverage (per class, statements planned/taught).
->   Prints: week (A4 landscape), a lesson or a day's lessons (A4 portrait), class program.
-> * Before publishing: run `node tools/build-pwa.mjs --inject` (PWA tags), add `?v=` to the three data scripts, and decide
->   where it is linked from. Next ideas: unit/program templates, copy a term to next year, Teacher Platform sync.
+> **NEW (2026-11-30): DAY BOOK — A LESSON PLANNER, SAVED TO THE TEACHER'S ACCOUNT. NEEDS A RULES PUBLISH.**
+> `day-book/index.html` (one file, noindex, PWA-injected) + `day-book/cloud.js` (loaded by dynamic `import('./cloud.js?v=')`).
+> Linked as a **"Day Book" nav-feature after MMT Screen** (`.f-daybook`, teal) in BOTH `index.html` and `resources/index.html`
+> (a 1081–1130 px rule tightens the five feature links so the bar stays one row). Test hook `window.__DB__`.
+> * **Guest = local only** (localStorage `mmt.dayBook.v1`, Download/Load backup .json). **Signed in = account + local cache**
+>   (`mmt.dayBook.v1.t.<CODE>`); the guest copy is untouched, so signing out brings it back. Sign-in is the Teacher Platform's:
+>   `initPortal("teacher")` (named app "mmt-teacher", cached profile `mmt-portal-session-teacher`), so a teacher signed in to the
+>   Teacher Platform or MMT Screen in that browser is signed in here, and signing out here signs out of those (the menu says so).
+>   PIN box appears when the server asks for one. If cloud.js cannot load (offline, gstatic blocked, file://) the page is local-only
+>   and the Sign in button never appears.
+> * **Firestore:** `dayBooks/{CODE}` = {teacherCode, version, settingsJson, updatedAt} (everything but lessons and ui);
+>   `dayBooks/{CODE}/lessons/{YYYY-MM-DD_p}` = {key, json, updatedAt}. Rules block `match /dayBooks/{teacherCode}` in
+>   `firestore.golive.claims.rules` (path-scoped to the claim, keys whitelisted, size caps, no listing) — **paste the whole file
+>   into the Console**; until then saving says the rules may need updating and everything stays local.
+> * **Sync = diff against `SYNC.base`** (the JSON strings the account is known to hold): only changed lesson docs are written,
+>   1.5 s after an edit, batches of 400. A pending flag + per-lesson fingerprints of the base (`mmt.dayBook.v1.pending/.base.<CODE>`)
+>   make offline edits survive a closed tab: on the next open it merges three ways (a lesson changed on THIS computer keeps this
+>   computer's copy, everything else takes the account's). Re-pulls when the tab returns after 60 s hidden; "Sync now" in the
+>   account menu. First sign-in on a computer with a guest day book offers "Copy it to my account".
+> * Planner itself: setup wizard (terms with NSW public 2026/2027 presets, bell times, classes, 10-day A/B timetable painted on a
+>   grid), week / class program / syllabus coverage views, lesson editor (LI, SC, timed sequence, syllabus picker from
+>   `contentStatements.js`, MMT resources suggested from `toolLinks.js` + manifest by statement), push/pull lessons, days off,
+>   cancelled periods, drag/Alt-drag, 40-step undo, A4 prints. Data scripts load with the same `?v=` as resources/index.html —
+>   bump them there too when those files change. cloud.js change → bump its `?v=` in day-book/index.html.
+> * Tested (Playwright, stubbed Firebase enforcing the rules): 28 sync checks (two "computers", offline merge, PIN, sign-out,
+>   cloud missing) + 19 planner operation checks + layouts 390/1024/1280/1366/1920. Not yet: the Platforms-and-dashboards tile
+>   on the homepage (the grid is 2 × 3; a 7th tile would sit alone), Teacher Platform link.
 >
 > **NEW (2026-11-29, evening): CIRCUMFERENCE OF A CIRCLE — ROLL IT BY HAND, SPIN FIXED, BOARD + SIDE PANEL.**
 > `interactive-tools/stage-4/measurement-space/circumference-of-a-circle/index.html`, still one self-contained file.
