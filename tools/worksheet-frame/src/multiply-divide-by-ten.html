@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Multiplying and Dividing by 10 — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets on multiplying and dividing by 10, 100 and 1000: the place value grid with the point printed in both rows, multiply, divide, find what is missing, spot the mistake and use it — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- place value's own pieces (from the earlier generator, scaled with --fs) ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .opChips{ display:flex; flex-wrap:wrap; gap:8px; }
+    .qSentence{ font-family:var(--mathFont); font-weight:1000; font-size:calc(18px * var(--fs)); line-height:1.1; display:flex; align-items:baseline; gap:1.6mm; white-space:nowrap; }
+    .qSentence .blank{ display:inline-block; min-width:15mm; border-bottom:1.6px solid #111827; height:1em; }
+    .qSentence .ans{ color:#15803d; }
+    .qWord{ font-size:calc(12.6px * var(--fs)); font-weight:850; line-height:1.35; }
+    .pvWrap{ width:100%; overflow:hidden; }
+    .pvTable{ border-collapse:separate; border-spacing:0; margin:0 auto; table-layout:fixed; max-width:100%; }
+    .pvTable th{ font-size:calc(6.2px * var(--fs)); font-weight:1000; color:var(--muted); line-height:1.08; padding:0 1px 2px; text-align:center; letter-spacing:-.02em; vertical-align:bottom; }
+    .pvTable th.pt{ color:#111827; width:12px; }
+    .pvTable td{ border:1.2px solid #111827; height:calc(26px * var(--fs)); text-align:center; vertical-align:middle; font-family:var(--mathFont); font-weight:1000; font-size:calc(16px * var(--fs)); padding:0; }
+    .pvTable td.pt{ border:0; width:12px; font-size:19px; line-height:1; vertical-align:bottom; padding-bottom:3px; }
+    .pvTable td.ans{ color:#15803d; }
+    .pvOp{ text-align:center; font-family:var(--mathFont); font-weight:1000; font-size:calc(14px * var(--fs)); padding:2px 0 1px; color:#111827; }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Multiplying and Dividing by 10, 100 and 1000 &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-3/number/multiply-divide-by-ten/">Place Value: Multiply and Divide by 10</a> teaching tool (and its <a href="/online-quizzes/stage-3/number/multiply-divide-by-ten.html">Student Quiz</a>). <b>The digits move; the decimal point stays.</b> Multiplying by 10 moves every digit one place to the left, and a zero holds an empty place &mdash; there is no &ldquo;add a zero&rdquo; rule here. Every answer is made by moving digits, never by floating-point arithmetic, so it is exact.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Whole numbers to tenths</button>
+            <button type="button" data-quick="mild,medium">Core Stage 3</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note">The level sets the decimal places either side of the question and how big the numbers get: <b>Sweet</b> whole numbers, <b>Mild</b> one decimal place, <b>Medium</b> two, <b>Spicy</b> three, with digits crossing the point. It does not restrict the operations &mdash; tick those below, so a Sweet paper can still be all &times; 1000.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Which operations</p>
+          <div class="opChips">
+            <label class="sw"><input type="checkbox" id="op1" checked /><span class="track"></span><span>&times; 10</span></label>
+            <label class="sw"><input type="checkbox" id="op2" checked /><span class="track"></span><span>&times; 100</span></label>
+            <label class="sw"><input type="checkbox" id="op3" /><span class="track"></span><span>&times; 1000</span></label>
+            <label class="sw"><input type="checkbox" id="opm1" checked /><span class="track"></span><span>&divide; 10</span></label>
+            <label class="sw"><input type="checkbox" id="opm2" checked /><span class="track"></span><span>&divide; 100</span></label>
+            <label class="sw"><input type="checkbox" id="opm3" /><span class="track"></span><span>&divide; 1000</span></label>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="pointToggle" checked /><span class="track"></span><span>Print the decimal point in the answer row of the grid</span></label>
+          </div>
+          <p class="note"><b>The point is printed in both rows of every place value grid.</b> Leaving the student to place it in the answer row is the misconception the tool exists to head off; switch it off only to set that as a discussion. At least one operation stays on; B needs a &times; and C a &divide;.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note"><b>A</b> is the tool on paper: the number in the grid, the answer row empty. <b>B</b> and <b>C</b> take the grid away; <b>D</b> works backwards; <b>E</b> is the &ldquo;add a zero&rdquo; and &ldquo;move the point&rdquo; mistakes; <b>F</b> is in context.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; three to a row</option>
+                <option value="tight">Compact &mdash; four to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour headings</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example moves 4.56 two places for &times; 100. The answer key fills every grid and writes every answer.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     MULTIPLY AND DIVIDE BY 10, 100, 1000 — WORKSHEET GENERATOR (moved onto the shared frame 2026-11-30)
+     The number model (digits + the place of the last digit, so every answer
+     is a SHIFT and exact), the place value grid and the card renderer are the
+     earlier generator's, kept verbatim. New: Spot the mistake.
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/*@CORE@*/
+  const LVS = [
+    { k:"sweet",  name:"Sweet",  ex:"whole numbers",              cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"one decimal place",          cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"two decimal places",         cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"three, across the point",    cls:"spicy",  col:"#b91c1c" }
+  ];
+  const OPK = [1, 2, 3, -1, -2, -3], OPID = k => k > 0 ? "op" + k : "opm" + (-k);
+  /* never the same power of ten twice running */
+  function opNext(allowed, used, sec){
+    const last = used["lastOp" + sec];
+    const ch = allowed.length > 1 ? allowed.filter(k => k !== last) : allowed;
+    const k = pick(ch); used["lastOp" + sec] = k; return k;
+  }
+  function sectionQ(sec, level, opts, used){
+    let allowed = opts.ops.slice();
+    if(sec === "mult") allowed = allowed.filter(k => k > 0);
+    if(sec === "div") allowed = allowed.filter(k => k < 0);
+    if(!allowed.length) return null;
+    const k = opNext(allowed, used, sec);
+    for(let t = 0; t < 20; t++){
+      const q = makeQuestion(level, k) || makeQuestion("medium", k);
+      if(!q) continue;
+      const key = sec + numStr(q.q) + k; if(used.has(key) && t < 15) continue; used.add(key);
+      if(sec === "missing") q.shape = pick(["power", "start"]);
+      return q;
+    }
+    return null;
+  }
+  function wordQ(level, opts, used){
+    const pool = WORDS.filter(w => opts.ops.includes(w.k));
+    if(!pool.length) return null;
+    const ch = pool.length > 1 ? pool.filter(w => w !== used.lastWord) : pool, w = pick(ch);
+    used.lastWord = w;
+    const q = makeQuestion(level, w.k) || makeQuestion("medium", w.k);
+    if(!q) return null;
+    q.word = w; return q;
+  }
+  /* the mistakes the tool exists to head off */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistakeQ(level, opts, used){
+    if(!used.mk || !used.mk.length) used.mk = shuffle(["zero", "way", "places"]);
+    const mk = used.mk.pop();
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    const name = used.names.pop();
+    for(let t = 0; t < 60; t++){
+      if(mk === "zero"){
+        const lv = level === "sweet" ? "mild" : level, k = pick([1, 2].filter(x => opts.ops.includes(x)).concat(opts.ops.some(x => x > 0) ? [] : [1]));
+        const q = makeQuestion(lv, k); if(!q || dpOf(q.q) === 0) continue;
+        const wrong = numStr(q.q) + "0".repeat(k);
+        return Object.assign(q, { mk, name, wrong, why:`Writing a zero on the end of a decimal does not change it: ${wrong} is still ${numStr(q.q)}. Every digit moves ${k} place${k > 1 ? "s" : ""} to the left; the point stays where it is.` });
+      }
+      if(mk === "way"){
+        const k = pick([-1, -2].filter(x => opts.ops.includes(x)).concat(opts.ops.some(x => x < 0) ? [] : [-1]));
+        const q = makeQuestion(level, k); if(!q) continue;
+        const wrongN = shiftN(q.q, -k); if(!inRange(wrongN)) continue;
+        return Object.assign(q, { mk, name, wrong:numStr(wrongN), why:`Dividing makes the number smaller, so every digit moves ${-k} place${-k > 1 ? "s" : ""} to the RIGHT. The digits were moved the wrong way.` });
+      }
+      const k = pick([2, 3, -2, -3].filter(x => opts.ops.includes(x)).concat([2]));
+      const q = makeQuestion(level, k); if(!q) continue;
+      const wrongN = shiftN(q.q, Math.sign(k)); if(!inRange(wrongN)) continue;
+      return Object.assign(q, { mk:"places", name, wrong:numStr(wrongN), why:`${opOf(k).label.replace(/^[×÷] /, "")} has ${Math.abs(k)} zeros, so every digit moves ${Math.abs(k)} places, not one.` });
+    }
+    const q = makeQuestion("mild", 1);
+    return Object.assign(q, { mk:"zero", name, wrong:numStr(q.q) + "0", why:"Writing a zero on the end of a decimal does not change it. Every digit moves one place to the left." });
+  }
+
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span></div>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const SEC = id => ({ id });
+  const card = sec => (q, n, opts, key) => { POINT.on = opts.point; return cardHTML(q, n, SEC(sec), key).replace(`<span class="qNum ${q.level}">`, `<span class="qNum ${q.cls}">`); };
+
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, title:"Use the place value grid",
+      desc:"The number is written into the grid with the decimal point in both rows. Students write the answer in the row underneath — the digits move, the point does not.",
+      ex:() => '<span class="m">4.56 × 100 → 4 | 5 6 → 4 5 6</span>',
+      head:() => "Write the answer into the second row of the grid. The decimal point is already there — it does not move.",
+      cols:o => o.density === "tight" ? 3 : 2,
+      make:(level, i, n, opts, used) => sectionQ("grid", level, opts, used), card:card("grid") },
+    { k:"B", col:"#16a34a", bg:"#f0fdf4", n:8, title:"Multiplying",
+      desc:"Straight multiplication by the ticked powers of ten.", ex:() => '<span class="m">3.7 × 100 = 370</span>',
+      head:() => "Multiply.", na:o => !o.ops.some(k => k > 0), naWhy:"Tick a × operation",
+      make:(level, i, n, opts, used) => sectionQ("mult", level, opts, used), card:card("mult") },
+    { k:"C", col:"#7c3aed", bg:"#faf5ff", n:8, title:"Dividing",
+      desc:"Straight division by the ticked powers of ten.", ex:() => '<span class="m">45 ÷ 100 = 0.45</span>',
+      head:() => "Divide.", na:o => !o.ops.some(k => k < 0), naWhy:"Tick a ÷ operation",
+      make:(level, i, n, opts, used) => sectionQ("div", level, opts, used), card:card("div") },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:6, title:"Find what is missing",
+      desc:"The answer is given and something else is not: the power of ten, or the number it started from — working backwards.",
+      ex:() => '<span class="m">2.4 × ___ = 240 &nbsp; ___ ÷ 10 = 0.6</span>',
+      head:() => "Fill in the missing number.",
+      cols:o => Math.min(o.cols, 3),
+      make:(level, i, n, opts, used) => sectionQ("missing", level, opts, used), card:card("missing") },
+    { k:"E", col:"#db2777", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"\"Just add a zero\" (4.5 × 10 = 4.50), digits moved the wrong way for ÷, or one place for × 100. Students explain it and fix it.",
+      ex:() => '<span class="m">4.5 × 10 = 4.50 ✗ → 45</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then fix it.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistakeQ(level, opts, used),
+      card:(q, n, opts, key) => {
+        const said = `<div class="said"><b>${esc(q.name)}</b> wrote <span class="saidM">${numStr(q.q)} ${opOf(q.k).label} = ${q.wrong}</span></div>`;
+        const body = key ? keyLine("", esc(q.why)) + keyLine("Right answer", `${numStr(q.q)} ${opOf(q.k).label} = ${numStr(q.a)}`)
+          : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("Right answer =")}`;
+        return `<div class="qCard full"><div style="display:flex;gap:2.2mm;align-items:flex-start"><span class="qNum ${q.cls}">${n}</span>${said}</div>${body}</div>`;
+      } },
+    { k:"F", col:"#c2410c", bg:"#fff7ed", n:3, title:"Use it",
+      desc:"Tanks, ropes, paper stacks and tiles: the context decides the operation.", ex:() => '<span class="m">10 books weigh 8.5 kg → 0.85 kg</span>',
+      head:() => "Answer each question. Show your thinking if you need to.",
+      cols:o => o.density === "roomy" ? 1 : 2,
+      make:(level, i, n, opts, used) => wordQ(level, opts, used), card:card("word") }
+  ];
+
+  function example(opts){
+    POINT.on = true;
+    const item = { q:mk("456", -2), a:mk("456", 0), k:2, level:"mild" };
+    return `<div class="exStrip"><div style="width:64mm">${pvGridHTML(item, true)}</div><div class="exBody"><div class="exHead">Worked example — <span class="nt">4.56 × 100</span></div>`
+      + `<div class="exLine"><span class="k">THE DIGITS</span>× 100 moves every digit 2 places to the left</div>`
+      + `<div class="exLine"><span class="k">THE POINT</span>stays where it is; the ones place now holds the 6</div>`
+      + `<div class="exLine"><span class="k">SO</span>4.56 × 100 = 456 &nbsp;(no zero to add: the 6 is in the ones place)</div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Multiplying and Dividing by 10, 100 and 1000", code:"MA3-RN-01", levels:LVS, defaultLevels:["medium"], types:TYPES,
+    cols:{ roomy:2, normal:3, tight:4 },
+    readOpts:o => { o.ops = OPK.filter(k => $(OPID(k)).checked); if(!o.ops.length) o.ops = [1]; o.point = $("pointToggle").checked; return o; },
+    sig:o => o.ops.join(),
+    regen:OPK.map(OPID), redraw:["pointToggle"],
+    example,
+    shrinkSel:".qSentence, .qWord",
+    yourTurn:[
+      "Sal says that to multiply by 10 you just add a zero on the end. Use one of the questions above to show Sal what really happens to the digits, and to the decimal point.",
+      "Why is 3.40 the same number as 3.4, but 340 is not the same as 34?",
+      "A number is multiplied by 100 and then divided by 10. What single step would give the same answer?",
+      "Write three numbers that become 7.2 after one of × 10, ÷ 10 or ÷ 100."
+    ],
+    reset:() => { OPK.forEach(k => { $(OPID(k)).checked = [1, 2, -1, -2].includes(k); }); $("pointToggle").checked = true; }
+  });
+  window.__WS__ = Object.assign(F, { makeQuestion, numStr, shiftN, mistakeQ, mk });
+})();
+</script>
+</body>
+</html>

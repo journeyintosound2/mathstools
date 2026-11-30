@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Division with a Ratio Table — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets for division with a ratio table: finish a table already begun, build your own from one group, plot it on a grid, and how-many-groups word problems — in English, Arabic or Farsi, with an answer key that shows a route through the table.">
+  <style>
+/*@FRAME_CSS@*/
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .divBox{ border:2px dashed #e5e7eb; border-radius:16px; padding:10px 12px; }
+    .divHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    .divHint{ font-size:12.5px; font-weight:850; color:var(--muted); }
+    .divAll{ margin-left:auto; border:2px solid var(--border); background:#fff; border-radius:11px; padding:6px 11px; font-size:12.5px; font-weight:1000; cursor:pointer; font-family:inherit; }
+    .divChips{ display:flex; gap:7px; flex-wrap:wrap; }
+    .divChip{ border:2px solid var(--border); background:#fff; color:var(--ink); font-family:var(--mathFont); font-size:17px; font-weight:1000; min-width:44px; padding:7px 6px; border-radius:12px; cursor:pointer; transition:.14s ease; }
+    .divChip:hover{ border-color:#c7ccd4; }
+    .divChip[aria-pressed="true"]{ background:var(--blue); border-color:var(--blue); color:#fff; }
+    .tl{ display:block; }
+    .tl[lang="ar"], .tl[lang="fa"]{ font-size:1.05em; }
+    .el{ display:block; font-size:.84em; opacity:.72; font-weight:750; margin-top:1px; }
+    /* ---------- a ratio-table card (from the earlier generator) ---------- */
+    .qCard.rtd{ gap:1.6mm; }
+    .qCard.rtd.wide{ grid-column:span 2; }
+    .qCard.rtd .qTop{ overflow:visible; }
+    .qSentence{ font-family:var(--mathFont); font-weight:1000; font-size:calc(17px * var(--fs)); line-height:1.1; display:flex; align-items:baseline; gap:5px; white-space:nowrap; }
+    .qSentence .blank{ display:inline-block; min-width:44px; border-bottom:1.6px solid #111827; height:1em; }
+    .qWord{ font-size:calc(12.4px * var(--fs)); font-weight:850; line-height:1.35; }
+    .qFill{ flex:1 1 auto; min-height:0; }
+    .qFoot{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:calc(11.4px * var(--fs)); font-weight:900; color:var(--muted); }
+    .qFoot .chk{ font-family:var(--mathFont); font-size:calc(13px * var(--fs)); color:#111827; font-weight:1000; white-space:nowrap; }
+    .qFoot .chk .blank{ display:inline-block; min-width:34px; border-bottom:1.4px solid #111827; height:1em; }
+    .rt{ width:100%; border-collapse:collapse; }
+    .rt th{ font-weight:1000; font-size:9.2px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); border-bottom:1.5px solid #111827; padding:1px 5px 2px; text-align:center; line-height:1.15; }
+    .rt td{ border-bottom:1px solid #c9d0d9; border-left:1px solid #e7eaef; height:var(--rowH,22px); padding:1px 5px; text-align:center; font-family:var(--mathFont); font-weight:1000; font-size:calc(14px * var(--fs)); }
+    .rt td:first-child{ border-left:none; }
+    .rt tr.given td{ background:#eef2ff; color:#1d4ed8; }
+    .page.bw .rt tr.given td{ background:#f3f4f6; color:#111827; }
+    .rt tr.goal td{ border-top:1.6px solid #111827; border-bottom:none; height:calc(var(--rowH,22px) + 2px); }
+    .rt tr.goal td:first-child{ font-size:15px; position:relative; }
+    .goalTag{ position:absolute; left:3px; top:2px; font-family:var(--uiFont); font-size:6.6px; font-weight:1000; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+    .rt tr.goal td.tot{ font-size:15px; }
+    .rtWrap{ border:1px solid #d7dce3; border-radius:7px; overflow:hidden; }
+    .plotRow{ display:flex; gap:8px; align-items:flex-start; }
+    .plotRow .rtWrap{ flex:0 0 44%; }
+    .gridWrap{ flex:1 1 auto; min-width:0; display:flex; justify-content:center; }
+    .gridWrap svg{ display:block; width:min(100%, var(--gw,52mm)); height:auto; }
+    .qCard.wide .gridWrap svg{ --gw:88mm; }
+    .qCard.wide .axLab{ font-size:3.6px; } .qCard.wide .tk{ font-size:3.2px; } .qCard.wide .goalLab{ font-size:4.2px; }
+    .qCard.wide .plotRow .rtWrap{ flex:0 0 38%; }
+    .gr{ stroke:#e7eaef; stroke-width:.5; } .grMaj{ stroke:#c9d0d9; stroke-width:.7; } .ax{ stroke:#111827; stroke-width:1.2; }
+    .axLab{ font-family:var(--uiFont); font-size:5.6px; font-weight:1000; fill:#111827; }
+    .tk{ font-family:var(--uiFont); font-size:5px; font-weight:850; fill:#6b7280; }
+    .goalLine{ stroke:#111827; stroke-width:.9; stroke-dasharray:3 2.4; }
+    .goalLab{ font-family:var(--mathFont); font-size:6.6px; font-weight:1000; fill:#111827; }
+    .qCard.rtd .keyAns{ font-weight:1000; }
+    .keyWhy b{ color:#111827; }
+    .keyTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:1000; font-size:11.5px; }
+    .keyTab td{ border-bottom:1px solid #d1fae5; padding:1px 5px; text-align:center; color:#166534; }
+    .keyTab tr:last-child td{ border-bottom:none; border-top:1.3px solid #15803d; }
+    .keyTab td.how{ font-family:var(--uiFont); font-size:9.4px; font-weight:900; color:#4b5563; text-align:left; }
+    .exStrip .rt{ width:62mm; font-size:13px; } .exStrip .rt td{ height:5.4mm; font-size:13px; }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Division with a Ratio Table &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets for division with a <b>ratio table</b>, the sibling of <a href="/worksheet-creators/stage-3/number/division-grouping.html">Division by Grouping</a>. 270 &divide; 15 asks <b>how many groups of 15</b> make 270: start at 1 group = 15, build friendly rows (10 groups = 150, 8 groups = 120) and combine them &mdash; 10 + 8 = 18. The rows a student chooses are the strategy, and they are the digits they will later write above a division bracket.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Groups up to 10</button>
+            <button type="button" data-quick="medium,spicy">Groups of 12 to 50</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <div class="bandGrid" style="margin-top:12px">
+            <div class="divBox" style="grid-column:span 2">
+              <div class="divHead">
+                <label style="margin:0">Group size</label>
+                <span class="divHint">What one group is worth.</span>
+                <button type="button" id="divAllBtn" class="divAll">Untick all</button>
+              </div>
+              <div class="divChips" id="divChips"></div>
+            </div>
+            <div>
+              <label for="langSel">Worksheet language</label>
+              <select id="langSel">
+                <option value="en">English only</option>
+                <option value="ar">Arabic + English (&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;)</option>
+                <option value="fa">Farsi / Persian + English (&#1601;&#1575;&#1585;&#1587;&#1740;)</option>
+              </select>
+            </div>
+          </div>
+          <p class="note"><b>Sweet</b>: groups up to 10, answers 4 to 12. <b>Mild</b>: groups up to 10, answers to 20. <b>Medium</b>: groups of 12 to 50, answers to 20. <b>Spicy</b>: groups of 12 to 50, answers 12 to 32. No answer is a round ten, because 10 groups alone would answer it. A level with no ticked group size of its own falls back to whatever is ticked.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the teaching. <b>A</b> hands back a table already begun, so the first thing a student does is notice what the given rows are worth. <b>B</b> gives the one row every table starts with and nothing else &mdash; the rows they choose are the strategy. <b>C</b> puts the table beside a grid, so the same numbers are met twice. <b>D</b> asks how many groups fit, which is the question a ratio table was already answering.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Question size</label>
+              <select id="densitySel">
+                <option value="roomy" selected>Large &mdash; two to a row, tall rows</option>
+                <option value="normal">Medium &mdash; three to a row</option>
+                <option value="tight">Small &mdash; four to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; given rows in blue</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="gridToggle" /><span class="track"></span><span>Grid beside every table</span></label>
+            <label class="sw"><input type="checkbox" id="checkToggle" /><span class="track"></span><span>Check sentence</span></label>
+            <label class="sw"><input type="checkbox" id="promptToggle" /><span class="track"></span><span>Which rows helped?</span></label>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">Everything is off to begin with, so the plainest paper is the default. The <b>check sentence</b> prints ___ &times; 15 = 270 under each question, so an answer can be tested rather than believed. <b>Which rows helped?</b> asks students to go back and name the two or three rows that did the work &mdash; the point of the table is the choosing, not the filling. The <b>key</b> shows a route through the table, not just the answer.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     DIVISION WITH A RATIO TABLE — WORKSHEET GENERATOR (moved onto the shared frame 2026-11-30)
+     The numbers, tables, grids, cards, key and EN/AR/FA strings are the
+     earlier generator's, kept verbatim. New: level tick-chips, a worked
+     example, Your turn and colour.
+     ===================================================================== */
+/*@CORE@*/
+  const LVS = [
+    { k:"sweet",  name:"Sweet",  ex:"groups to 10, answers to 12", cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"groups to 10, answers to 20", cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"groups of 12 to 50",          cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"bigger answers, to 32",       cls:"spicy",  col:"#b91c1c" }
+  ];
+  const YT = { en:"Your turn", ar:"دورك", fa:"نوبت تو" };
+  const ROWH = { roomy:23, normal:20, tight:17 }, BLANKS = { roomy:4, normal:4, tight:3 }, COLS = { roomy:2, normal:3, tight:4 };
+  let DIVS = [];
+  /* not the same numbers anywhere on the paper, and not the same group size twice running in a section */
+  function makeOne(kind, level, used){
+    used.seen = used.seen || {}; used.prev = used.prev || {};
+    let q = null, spare = null;
+    for(let t = 0; t < 30; t++){
+      const cand = makeQ(kind, level, DIVS), id = cand.dividend + "/" + cand.divisor;
+      if(used.seen[id] || (DIVS.length > 1 && cand.divisor === used.prev[kind])){ spare = spare || cand; continue; }
+      used.seen[id] = 1; q = cand; break;
+    }
+    q = q || spare; used.prev[kind] = q.divisor; return q;
+  }
+  const cardOf = (q, n, opts, key) => key ? keyCardHTML(q, n) : cardHTML(q, n, { cols:opts.cols, rowH:opts.rowH, blanks:opts.blanks, grid:opts.grid, check:opts.check });
+  const head = k => () => TR(SECTIONS[k].head);
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, max:20, title:"Finish the table",
+      desc:"The table is begun: 1 group and one friendly multiple are given. Students fill the rest and reach the goal row.",
+      ex:() => '<span class="m">1 → 15, 5 → 75, … → 270</span>',
+      headHTML:head("finish"), make:(level, i, n, opts, used) => makeOne("finish", level, used), card:cardOf },
+    { k:"B", col:"#7c3aed", bg:"#faf5ff", n:4, max:20, title:"Build your own table",
+      desc:"Only 1 group is given. The rows a student chooses — 10, 5, 2, double, half — are the strategy.",
+      ex:() => '<span class="m">1 → 15, then choose rows</span>',
+      headHTML:head("build"), make:(level, i, n, opts, used) => makeOne("build", level, used), card:cardOf },
+    { k:"C", col:"#0d9488", bg:"#f0fdfa", n:2, max:12, title:"Plot it",
+      desc:"The table beside a grid with the goal drawn as a dashed line: fill the table, plot each row, join the points with a ruler.",
+      ex:() => '<span class="m">(1, 15), (10, 150) … a straight line</span>',
+      headHTML:head("plot"), span:(q, o) => o.cols >= 2 ? 2 : 1,
+      make:(level, i, n, opts, used) => makeOne("plot", level, used), card:cardOf },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:2, max:12, title:"Use it",
+      desc:"How many groups fit? Boxes of muffins, netball teams, cartons, tickets, ribbon, minibuses — answered with a table.",
+      ex:() => '<span class="m">270 students, 15 a bus → 18 buses</span>',
+      headHTML:head("word"), make:(level, i, n, opts, used) => makeOne("word", level, used), card:cardOf }
+  ];
+
+  function example(opts){
+    const rows = [[1, 15, "start"], [10, 150, "× 10"], [5, 75, "half of 10"], [3, 45, "1 + 2"]];
+    const tb = `<table class="rt" style="--rowH:20px"><thead><tr><th>Groups of 15</th><th>Total</th><th></th></tr></thead><tbody>`
+      + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td style="font-family:var(--uiFont);font-size:10px;font-weight:850;color:#6b7280">${r[2]}</td></tr>`).join("")
+      + `<tr class="goal"><td style="color:#15803d">18</td><td class="tot">270</td><td style="font-family:var(--uiFont);font-size:10px;font-weight:850;color:#6b7280">10 + 5 + 3</td></tr></tbody></table>`;
+    return `<div class="exStrip">${tb}<div class="exBody"><div class="exHead">Worked example — <span class="nt">270 ÷ 15</span></div>`
+      + `<div class="exLine"><span class="k">START</span>1 group of 15 is 15</div>`
+      + `<div class="exLine"><span class="k">BUILD</span>friendly rows: 10 groups = 150, 5 groups = 75, 3 groups = 45</div>`
+      + `<div class="exLine"><span class="k">COMBINE</span>150 + 75 + 45 = 270, so 10 + 5 + 3 = 18 groups</div></div></div>`;
+  }
+
+  function buildDivChips(){
+    const wrap = $("divChips"); wrap.innerHTML = "";
+    DIVISORS.forEach(d => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "divChip"; b.dataset.d = d; b.textContent = d;
+      b.setAttribute("aria-pressed", String(d !== 50));
+      b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); syncAllBtn(); if(allowedDivisors().length) F.generate(true); });
+      wrap.appendChild(b);
+    });
+    syncAllBtn();
+  }
+  function syncAllBtn(){ $("divAllBtn").textContent = allowedDivisors().length ? "Untick all" : "Tick all"; }
+  $("divAllBtn").addEventListener("click", () => {
+    const turnOn = allowedDivisors().length === 0;
+    document.querySelectorAll(".divChip").forEach(c => c.setAttribute("aria-pressed", String(turnOn)));
+    syncAllBtn(); if(turnOn) F.generate(true);
+  });
+  buildDivChips();
+  $("langSel").value = LANG;
+
+  const F = WSFrame({
+    title:"Division with a Ratio Table", code:"MA3-MR-02 · MA3-MR-01", levels:LVS, defaultLevels:["sweet", "mild", "medium", "spicy"], types:TYPES,
+    cols:COLS,
+    readOpts:o => {
+      LANG = $("langSel").value;
+      DIVS = allowedDivisors(); if(!DIVS.length) DIVS = DIVISORS.filter(d => d !== 50);
+      const d = o.density || "roomy";
+      return Object.assign(o, { cols:COLS[d] || 2, rowH:ROWH[d] || 22, blanks:BLANKS[d] || 4, grid:$("gridToggle").checked && d !== "tight",
+        check:$("checkToggle").checked, which:$("promptToggle").checked, divs:DIVS.join(",") });
+    },
+    sig:o => o.divs,
+    redraw:["langSel", "gridToggle", "checkToggle", "promptToggle"],
+    example,
+    shrinkSel:".qSentence",
+    nameLabel:() => TR1(WS.name), dateLabel:() => TR1(WS.date),
+    ytLabel:() => TR1(YT),
+    yourTurn:(n, o) => o.which && n % 2 === 0 ? TR(WS.which) : TR(WS.designText),
+    reset:() => { $("densitySel").value = "roomy"; LANG = "en"; $("langSel").value = "en"; buildDivChips(); ["gridToggle", "checkToggle", "promptToggle"].forEach(id => { $(id).checked = false; }); }
+  });
+  $("langSel").addEventListener("change", () => { try { localStorage.setItem("mmt-ratiotable-ws-lang", $("langSel").value); } catch(_){} });
+  window.__WS__ = Object.assign(F, { chunksOf, makeQ, routeOf, allowedDivisors, setLang:v => { $("langSel").value = v; LANG = v; F.generate(false); } });
+})();
+</script>
+</body>
+</html>

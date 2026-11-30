@@ -1,0 +1,669 @@
+  const SITE = "https://www.millsmathstools.au";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+  /* ===================== worksheet language (EN / Arabic / Farsi) =====================
+     Same convention as the other creators: the chosen language on top, English
+     beneath. Every numeral and every unit stays Western and LTR, isolated with
+     <bdi> so it does not flip inside a right-to-left sentence.             */
+  let LANG = "en";
+  try{ LANG = localStorage.getItem("mmt-unitconv-ws-lang") || "en"; }catch(_){ }
+  function TR(o){
+    if(o == null) return "";
+    if(typeof o === "string") o = { en:o };
+    if(LANG === "en" || !o[LANG]) return o.en || "";
+    return '<span class="tl" dir="rtl" lang="' + LANG + '">' + o[LANG] + '</span>'
+         + '<span class="el">' + (o.en || "") + '</span>';
+  }
+
+  const WS = {
+    name:{ en:"Name", ar:"الاسم", fa:"نام" },
+    date:{ en:"Date", ar:"التاريخ", fa:"تاریخ" },
+    line:{ en:"Fill in every missing measurement on the number lines.",
+      ar:"أكمل كل قياس ناقص على خطوط الأعداد.",
+      fa:"هر اندازهٔ جاافتاده را روی خط اعداد کامل کن." },
+    jump:{ en:"Use what 1 unit is worth to find the missing measurement.",
+      ar:"استخدم قيمة الوحدة الواحدة لإيجاد القياس الناقص.",
+      fa:"از ارزش ۱ واحد استفاده کن تا اندازهٔ جاافتاده را پیدا کنی." },
+    fluent:{ en:"Convert each measurement. Use a number line or a pattern you can see.",
+      ar:"حوِّل كل قياس. استعن بخط الأعداد أو بنمط تراه.",
+      fa:"هر اندازه را تبدیل کن. از خط اعداد یا الگویی که می‌بینی استفاده کن." },
+    compare:{ en:"Write &lt; , = or &gt; in each box. Watch out — some pairs are equal.",
+      ar:"اكتب &lt; أو = أو &gt; في كل مربع. انتبه — بعض الأزواج متساوية.",
+      fa:"در هر کادر &lt; یا = یا &gt; بنویس. حواست باشد — بعضی جفت‌ها برابرند." },
+    word:{ en:"Answer each question. Show the conversion you used.",
+      ar:"أجب عن كل سؤال. أظهر التحويل الذي استخدمته.",
+      fa:"به هر پرسش پاسخ بده. تبدیلی را که به کار بردی نشان بده." },
+    cont:{ en:"continued", ar:"تابع", fa:"ادامه" },
+    think:{ en:"Something to argue with", ar:"شيء تناقشه", fa:"چیزی برای بحث" },
+    ladder:{ en:"Remember", ar:"تذكَّر", fa:"به یاد داشته باش" }
+  };
+
+  /* ===================== UNITS =====================
+     Metric only. `f` is the unit's size in the family's base unit, so the
+     ratio between any two is f(big)/f(small) — always a power of ten.     */
+  const FAMILIES = {
+    length:   { label:"Length", en:"length", units:[
+      { sym:"km", f:1000000 }, { sym:"m", f:1000 }, { sym:"cm", f:10 }, { sym:"mm", f:1 } ] },
+    mass:     { label:"Mass", en:"mass", units:[
+      { sym:"t",  f:1000000000 }, { sym:"kg", f:1000000 }, { sym:"g", f:1000 }, { sym:"mg", f:1 } ] },
+    capacity: { label:"Capacity", en:"capacity", units:[
+      { sym:"kL", f:1000000 }, { sym:"L", f:1000 }, { sym:"mL", f:1 } ] }
+  };
+  // Stage 3 meets neither milligrams nor tonnes-to-grams; it works between
+  // units that sit next to each other, which is also the only place its
+  // syllabus goes.
+  const S3_UNITS = { length:["km","m","cm","mm"], mass:["kg","g"], capacity:["kL","L","mL"] };
+
+  function pairsFor(stage, famKeys){
+    const out = [];
+    famKeys.forEach(fk => {
+      const us = FAMILIES[fk].units;
+      for(let i = 0; i < us.length - 1; i++){
+        for(let j = i + 1; j < us.length; j++){
+          if(stage === "s3"){
+            if(j - i !== 1) continue;                                   // neighbours only
+            const ok = S3_UNITS[fk];
+            if(ok.indexOf(us[i].sym) < 0 || ok.indexOf(us[j].sym) < 0) continue;
+          }
+          const k = round12(us[i].f / us[j].f);
+          if(k > 1000000) continue;         // 1 t = 1 000 000 000 mg is unreadable on a line
+          out.push({ fam:fk, top:us[i].sym, bot:us[j].sym, k:k });
+        }
+      }
+    });
+    return out;
+  }
+
+  /* ===================== THE CONVERSION PICKER =====================
+     Stage and Measure decide which pairs EXIST; these checkboxes decide which
+     of them this paper actually uses, so a teacher can run a sheet on nothing
+     but mm and cm. The list refills whenever Stage or Measure changes, and a
+     pair that survives the change keeps its tick. */
+  const pairId = p => "pair_" + p.fam + "_" + p.top + "_" + p.bot;
+  const pairTicked = {};                    // id -> bool, remembered across refills
+
+  function offeredPairs(){
+    const meas = $("measSel").value;
+    const famKeys = meas === "all" ? ["length", "mass", "capacity"] : [meas];
+    return pairsFor($("stageSel").value, famKeys);
+  }
+  function renderPairPicker(){
+    const wrap = $("pairWrap");
+    if(!wrap) return;
+    const all = offeredPairs();
+    const byFam = {};
+    all.forEach(p => { (byFam[p.fam] = byFam[p.fam] || []).push(p); });
+    const showFam = Object.keys(byFam).length > 1;
+    wrap.innerHTML = Object.keys(byFam).map(fk =>
+      '<div class="pairGroup">'
+      + (showFam ? '<p class="pairFam">' + FAMILIES[fk].label + '</p>' : '')
+      + '<div class="pairList">' + byFam[fk].map(p => {
+          const id = pairId(p);
+          if(pairTicked[id] === undefined) pairTicked[id] = true;
+          return '<label class="pairChk' + (pairTicked[id] ? '' : ' off') + '">'
+            + '<input type="checkbox" id="' + id + '"' + (pairTicked[id] ? ' checked' : '') + '> '
+            + p.top + ' &harr; ' + p.bot + '</label>';
+        }).join("") + '</div></div>').join("");
+    wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener("change", () => {
+        pairTicked[cb.id] = cb.checked;
+        cb.parentNode.classList.toggle("off", !cb.checked);
+        updatePairAllBtn();
+        generate(false);
+      });
+    });
+    updatePairAllBtn();
+  }
+  function updatePairAllBtn(){
+    const btn = $("pairAllBtn");
+    if(!btn) return;
+    const boxes = [...$("pairWrap").querySelectorAll('input[type="checkbox"]')];
+    btn.textContent = boxes.some(b => b.checked) ? "Untick all" : "Tick all";
+  }
+  /* The pairs this paper may draw on. A teacher who unticks everything gets
+     the full list back rather than an empty sheet. */
+  function chosenPairs(){
+    const all = offeredPairs();
+    const on = all.filter(p => {
+      const el = document.getElementById(pairId(p));
+      return el ? el.checked : true;
+    });
+    return on.length ? on : all;
+  }
+
+  /* ===================== NUMBERS =====================
+     Round to significant figures, not decimal places — the smaller-unit line
+     reaches into the millions. Products go through mulK, because 8.2 × 1e6
+     is 8199999.999999999 in a double.                                     */
+  const NBSP = " ";
+  function round12(x){
+    if(!isFinite(x) || x === 0) return x;
+    const mag = Math.floor(Math.log10(Math.abs(x)));
+    const p = Math.min(15, Math.max(0, 12 - mag));
+    const f = Math.pow(10, p);
+    return Math.round(x * f) / f;
+  }
+  function mulK(lam, k){ return (Math.round(lam * 1000) * k) / 1000; }
+  // A measurement's size in the family's base unit, computed exactly: the
+  // value carries at most three decimals and every f is a power of ten, so
+  // scaling to a whole number first removes the fuzz that otherwise made two
+  // genuinely equal amounts (2.5 km and 2500 m) compare as unequal.
+  function baseOf(v, sym, fam){
+    const f = FAMILIES[fam].units.find(u => u.sym === sym).f;
+    return (Math.round(v * 1000) * f) / 1000;
+  }
+  function dp(x){
+    const s = String(round12(x));
+    const i = s.indexOf(".");
+    return i < 0 ? 0 : s.length - i - 1;
+  }
+  function fmt(x){
+    let v = round12(x);
+    let s = String(v);
+    if(s.indexOf("e") >= 0) s = v.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+    const parts = s.split(".");
+    let ip = parts[0];
+    if(ip.replace("-", "").length >= 5) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+    return parts.length > 1 ? ip + "." + parts[1] : ip;
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  const ORDER = ["sweet", "mild", "medium", "spicy"];
+
+  /* The multiplier from the anchor. Two pools:
+       linePool — constrained so the PICTURE works (see the teaching tool:
+         the anchor must stay on screen and labels must not collide);
+       freePool — no picture, so the numbers can be as awkward as the level
+         wants. This is where 8886 mL = 8.886 L lives.
+     Both obey one rule: the multiplier may carry at most log10(ratio)
+     decimal places, so the smaller-unit value always lands whole.        */
+  function poolFor(level, k, forPicture){
+    const maxDp = Math.round(Math.log10(k));
+    const out = [];
+    const add = v => {
+      const r = round12(v);
+      if(dp(r) > maxDp) return;
+      if(forPicture && (r < 0.25 || r > 12 || Math.abs(r - 1) < 0.1)) return;
+      if(!forPicture){
+        if(r < 0.01 || r > 40) return;
+        // both printed values have to fit on one line of a three-column card
+        if(fmt(mulK(r, k)).length > 9 || String(r).length > 7) return;
+      }
+      out.push(r);
+    };
+    if(level === "sweet"){
+      for(let n = 2; n <= 9; n++) add(n);
+    } else if(level === "mild"){
+      for(let n = 2; n <= 12; n++) add(n);
+      for(let n = 1; n <= 9; n++) add(n + 0.5);
+      if(!forPicture) for(let n = 13; n <= 24; n++) add(n);
+    } else if(level === "medium"){
+      for(let n = 3; n <= 99; n++){ if(n % 10 !== 0) add(n / 10); }
+      [0.25, 0.75, 1.25, 2.25, 2.75, 4.25, 6.75].forEach(add);
+      if(!forPicture) for(let n = 105; n <= 395; n += 5){ if(n % 10 !== 0) add(n / 100); }
+    } else {
+      [0.375, 0.625, 0.875, 1.125, 1.375, 2.375, 3.125, 4.625, 6.875, 11.25,
+       0.35, 0.45, 1.05, 7.05, 11.5].forEach(add);
+      for(let n = 1; n <= 47; n++){ const v = n / 4; if(dp(v) > 0) add(v); }
+      if(!forPicture){
+        [0.075, 0.025, 0.125, 8.886, 2.55, 0.931, 3.045, 12.06, 0.008, 0.05,
+         0.006, 25.5, 0.0125, 7.305].forEach(add);
+      }
+    }
+    return out.length ? out : [2, 3, 4, 5];
+  }
+
+  /* ---------- the fill-in number line ----------
+     The span is a whole number of anchor units so both ends label cleanly,
+     and the interior ticks carry at most log10(ratio) decimal places so the
+     smaller-unit values are whole. The given side ALTERNATES down the line,
+     which is what makes a student convert both ways on one picture.      */
+  const SPAN_DEC = { sweet:[[10,0],[1,1],[2,1]], mild:[[10,1],[1,2],[2,1],[5,1]],
+                     medium:[[1,2],[10,1],[2,2],[5,2]], spicy:[[1,3],[10,2],[1,2],[2,3]] };
+
+  function makeLineQ(level, pair, nTicks){
+    const k = pair.k, maxDp = Math.round(Math.log10(k));
+    const SPANPX = 908, GAP = 15;      // whitespace kept between neighbouring labels
+
+    /* Every legal span, costed for what it can actually PRINT.
+       Two fixed pairs sit on the line before any blanks are placed: 0 at the
+       left, and the UNIT ANCHOR — 1 of the larger unit against k of the
+       smaller (1 m against 100 cm). The anchor is the rate the whole line is
+       built on, so it is always given on both lines, and it has to sit inside
+       the line rather than at an end, or there is nothing to scale DOWN to. */
+    function cost(E, dec){
+      const step = Math.pow(10, -dec), slots = Math.round(E / step), pxPerSlot = SPANPX / slots;
+      const X = v => 46 + (v / E) * SPANPX;
+      const wide = fmt(mulK(E, k));
+      const item = Math.max(textW(wide, pair.bot), boxW(wide, pair.bot));
+      // half-widths of the three fixed positions
+      const hZero = Math.max(textW("0", pair.top), textW("0", pair.bot)) / 2;
+      const hAnch = Math.max(textW("1", pair.top), textW(fmt(k), pair.bot)) / 2;
+      // Whichever line carries the blank, the end item is clamped against the
+      // right edge, so it occupies a whole width there, not half of one.
+      const endW = Math.max(textW(fmt(E), pair.top), boxW(fmt(E), pair.top),
+                            textW(wide, pair.bot),  boxW(wide, pair.bot));
+      const ax = X(1);
+      // the two stretches of line the blanks can live in
+      const loA = 46 + hZero + GAP,  hiA = ax - hAnch - GAP;
+      const loB = ax + hAnch + GAP,  hiB = (46 + SPANPX + 44) - endW - GAP;
+      const wA = Math.max(0, hiA - loA), wB = Math.max(0, hiB - loB);
+      /* Room is limited by BOTH the pixels available and the tick grid: a span
+         of 2 in whole units has only three legal positions, two of which are
+         already the ends, so it can host no blanks however wide it looks. */
+      const gridIn = (lo, hi) => Math.max(0,
+        Math.floor((hi - 46) / pxPerSlot) - Math.ceil((lo - 46) / pxPerSlot) + 1);
+      const capA = Math.min(Math.floor(wA / (item + GAP)), gridIn(loA, hiA));
+      const capB = Math.min(Math.floor(wB / (item + GAP)), gridIn(loB, hiB));
+      const frac = (ax - 46) / SPANPX;
+      return { E, dec, step, slots, pxPerSlot, item, X, loA, hiA, loB, hiB, wA, wB, capA, capB, frac,
+               fit: capA + capB };
+    }
+
+    /* The anchor must be strictly inside the line, so the span has to exceed 1.
+       A span of 2 puts it at the halfway mark, which always leaves the most
+       room on the near side — it is kept as a guaranteed fallback. */
+    let opts = SPAN_DEC[level].filter(o => o[1] <= maxDp && o[0] > 1);
+    const safety = [[2, Math.max(1, Math.min(2, maxDp))]].filter(o => o[1] <= maxDp);
+    opts = opts.concat(safety);
+    if(!opts.length) opts = [[10, 0]];
+    const cand = opts.map(o => cost(o[0], o[1]));
+    /* Prefer a span that leaves blanks on BOTH sides of the anchor — that is
+       what makes a student scale up and down rather than one way. */
+    const both = cand.filter(c => c.capA >= 1 && c.capB >= 1);
+    const pool = both.length ? both : cand.filter(c => c.fit === Math.max(...cand.map(z => z.fit)));
+    const C = pick(pool.length ? pool : cand);
+
+    const { E, step, slots, pxPerSlot, item, X } = C;
+
+    /* Share the blanks between the two stretches by how much room each has,
+       keeping at least one on each side wherever that fits. */
+    const room = C.capA + C.capB;
+    // ask for at least two whenever there is room, so both sides can be used
+    let want = Math.min(nTicks, room);
+    if(C.capA >= 1 && C.capB >= 1) want = Math.max(2, want);
+    want = Math.max(1, Math.min(want, room));
+    let nA = room ? Math.round(want * C.wA / (C.wA + C.wB)) : 0;
+    nA = Math.max(0, Math.min(nA, C.capA));
+    let nB = Math.max(0, Math.min(want - nA, C.capB));
+    if(C.capA >= 1 && nA === 0 && nB >= 2){ nA = 1; nB--; }
+    if(C.capB >= 1 && nB === 0 && nA >= 2){ nB = 1; nA--; }
+    nA = Math.min(nA, C.capA); nB = Math.min(nB, C.capB);
+
+    /* Lay each stretch out evenly, then jitter inside whatever slack is left
+       over, so two sheets never look identical but nothing ever collides. */
+    const used = { 0:1 };
+    used[Math.round(1 / step)] = 1;
+    used[slots] = 1;
+    const slotsOut = [];
+    function layout(lo, hi, n){
+      if(n <= 0) return;
+      const pitch = (hi - lo) / n;
+      for(let i = 0; i < n; i++){
+        const centre = lo + (i + 0.5) * pitch;
+        const slack = Math.max(0, (pitch - item - GAP) / 2);
+        const px = centre + (Math.random() * 2 - 1) * slack;
+        let sl = Math.round((px - 46) / pxPerSlot);
+        // stay inside this stretch even after snapping to a legal tick
+        const minSl = Math.ceil((lo + item / 2 - 46) / pxPerSlot);
+        const maxSl = Math.floor((hi - item / 2 - 46) / pxPerSlot);
+        sl = Math.max(minSl, Math.min(maxSl, sl));
+        if(sl <= 0 || sl >= slots || used[sl]) continue;
+        used[sl] = 1;
+        slotsOut.push(sl);
+      }
+    }
+    layout(C.loA, C.hiA, nA);
+    layout(C.loB, C.hiB, nB);
+    slotsOut.sort((a, b) => a - b);
+
+    const startTop = Math.random() < 0.5;
+    const ticks = slotsOut.map((sl, i) => ({
+      v: round12(sl * step),
+      given: (i % 2 === 0) === startTop ? "top" : "bot"
+    }));
+    // The right-hand end is no longer a freebie: one line carries it, the
+    // other carries a blank, so the anchor is the only pair given outright.
+    return { kind:"line", level:level, pair:pair, E:E, ticks:ticks,
+             endGiven: Math.random() < 0.5 ? "top" : "bot",
+             lay:{ capA:C.capA, capB:C.capB, nA:nA, nB:nB, frac:C.frac, wA:C.wA, wB:C.wB, item:C.item, slots:slots } };
+  }
+
+  // A quarter of the board's width means a quarter of the room: the teaching
+  // tool only needs the target 0.1 off the anchor to be readable, a printed
+  // card needs 0.3.
+  const JUMP_MAX_K = 10000, JUMP_MAX_LAM = 6, JUMP_CLEAR = 0.3;
+  function jumpPairs(pairs){
+    const ok = pairs.filter(p => p.k <= JUMP_MAX_K);
+    return ok.length ? ok : pairs;
+  }
+  function makeJumpQ(level, pair){
+    const pool = poolFor(level, pair.k, true)
+      .filter(v => v <= JUMP_MAX_LAM && Math.abs(v - 1) >= JUMP_CLEAR);
+    const lam = pick(pool.length ? pool : poolFor(level, pair.k, true));
+    return { kind:"jump", level:level, pair:pair, lam:lam,
+             blank: Math.random() < 0.5 ? "top" : "bot" };
+  }
+
+  function makeFluentQ(level, pair){
+    const lam = pick(poolFor(level, pair.k, false));
+    const big = round12(lam), small = mulK(lam, pair.k);
+    const toSmall = Math.random() < 0.5;
+    return { kind:"fluent", level:level, pair:pair,
+             from: toSmall ? { v:big, u:pair.top } : { v:small, u:pair.bot },
+             to:   toSmall ? pair.bot : pair.top,
+             ans:  toSmall ? small : big };
+  }
+
+  function makeCompareQ(level, pair){
+    const lam = pick(poolFor(level, pair.k, false));
+    const big = round12(lam), small = mulK(lam, pair.k);
+    // One pair in four is EQUAL — that is where the section earns its keep,
+    // because a student reading only the digits will always call it "<".
+    if(Math.random() < 0.28){
+      const flip = Math.random() < 0.5;
+      return { kind:"compare", level:level, pair:pair, rel:"=",
+               a: flip ? { v:big, u:pair.top } : { v:small, u:pair.bot },
+               b: flip ? { v:small, u:pair.bot } : { v:big, u:pair.top } };
+    }
+    // otherwise nudge one side off by a clean amount so the answer is decided
+    const pool = poolFor(level, pair.k, false);
+    let lam2 = pick(pool);
+    for(let g = 0; g < 30 && Math.abs(lam2 - lam) < 1e-9; g++) lam2 = pick(pool);
+    const big2 = round12(lam2), small2 = mulK(lam2, pair.k);
+    const aTop = Math.random() < 0.5;
+    const a = aTop ? { v:big, u:pair.top } : { v:small, u:pair.bot };
+    const b = aTop ? { v:small2, u:pair.bot } : { v:big2, u:pair.top };
+    const d = baseOf(a.v, a.u, pair.fam) - baseOf(b.v, b.u, pair.fam);
+    return { kind:"compare", level:level, pair:pair, a:a, b:b,
+             rel: d > 0 ? ">" : d < 0 ? "<" : "=" };
+  }
+
+  /* ---------- in-context problems ----------
+     No personal names: a name inside a right-to-left sentence is one more
+     thing to translate badly, and the maths does not need one. Every
+     template needs a real conversion before it can be answered.          */
+  const WORD = {
+    length:[
+      { en:"A cross-country course is {A} {UA} long. The signs along it are marked in {UB}. How many {UB} is the course?",
+        ar:"مسار للجري طوله {A} {UA}. اللافتات عليه مكتوبة بـ {UB}. كم {UB} يبلغ طول المسار؟",
+        fa:"یک مسیر دو صحرانوردی {A} {UA} است. تابلوهای آن با {UB} علامت‌گذاری شده‌اند. مسیر چند {UB} است؟",
+        ansU:"B" },
+      { en:"A roll of tape holds {B} {UB}. A job needs {A} {UA}. Is one roll enough? Explain.",
+        ar:"لفة شريط طولها {B} {UB}. يحتاج العمل إلى {A} {UA}. هل تكفي لفة واحدة؟ اشرح.",
+        fa:"یک قرقره نوار {B} {UB} دارد. یک کار به {A} {UA} نیاز دارد. آیا یک قرقره کافی است؟ توضیح بده.",
+        ansU:"cmp" },
+      { en:"A shelf is {A} {UA} long. Write that length in {UB}.",
+        ar:"طول الرف {A} {UA}. اكتب هذا الطول بـ {UB}.",
+        fa:"طول یک قفسه {A} {UA} است. این طول را با {UB} بنویس.",
+        ansU:"B" }
+    ],
+    mass:[
+      { en:"A parcel weighs {B} {UB}. Postage is worked out in {UA}. What is its weight in {UA}?",
+        ar:"طرد وزنه {B} {UB}. تُحسب أجرة البريد بـ {UA}. ما وزنه بـ {UA}؟",
+        fa:"وزن یک بسته {B} {UB} است. هزینهٔ پست بر حسب {UA} حساب می‌شود. وزن آن چند {UA} است؟",
+        ansU:"A" },
+      { en:"A recipe needs {B} {UB}. The packet holds {A} {UA}. Is there enough? Explain.",
+        ar:"وصفة تحتاج إلى {B} {UB}. تحتوي العبوة على {A} {UA}. هل يكفي؟ اشرح.",
+        fa:"یک دستور پخت به {B} {UB} نیاز دارد. بسته {A} {UA} دارد. آیا کافی است؟ توضیح بده.",
+        ansU:"cmp" },
+      { en:"A box of books has a mass of {A} {UA}. Write that mass in {UB}.",
+        ar:"صندوق كتب كتلته {A} {UA}. اكتب هذه الكتلة بـ {UB}.",
+        fa:"جرم یک جعبه کتاب {A} {UA} است. این جرم را با {UB} بنویس.",
+        ansU:"B" }
+    ],
+    capacity:[
+      { en:"A water tank holds {A} {UA}. A bucket is measured in {UB}. How many {UB} does the tank hold?",
+        ar:"خزان ماء يتسع {A} {UA}. يُقاس الدلو بـ {UB}. كم {UB} يتسع الخزان؟",
+        fa:"یک مخزن آب {A} {UA} جا دارد. سطل با {UB} اندازه‌گیری می‌شود. مخزن چند {UB} جا دارد؟",
+        ansU:"B" },
+      { en:"A drink bottle holds {B} {UB}. A jug holds {A} {UA}. Which holds more? Explain.",
+        ar:"زجاجة مشروب تتسع {B} {UB}. إبريق يتسع {A} {UA}. أيهما يتسع أكثر؟ اشرح.",
+        fa:"یک بطری نوشیدنی {B} {UB} جا دارد. یک پارچ {A} {UA} جا دارد. کدام بیشتر جا دارد؟ توضیح بده.",
+        ansU:"cmp" },
+      { en:"A recipe uses {B} {UB} of milk. Write that amount in {UA}.",
+        ar:"وصفة تستخدم {B} {UB} من الحليب. اكتب هذه الكمية بـ {UA}.",
+        fa:"یک دستور پخت {B} {UB} شیر مصرف می‌کند. این مقدار را با {UA} بنویس.",
+        ansU:"A" }
+    ]
+  };
+
+  function makeWordQ(level, pair){
+    const lam = pick(poolFor(level, pair.k, false));
+    const big = round12(lam), small = mulK(lam, pair.k);
+    const tpl = pick(WORD[pair.fam]);
+    let ans;
+    if(tpl.ansU === "A") ans = { v:big, u:pair.top };
+    else if(tpl.ansU === "B") ans = { v:small, u:pair.bot };
+    else ans = { cmp:true, v:big, u:pair.top, v2:small, u2:pair.bot };
+    return { kind:"word", level:level, pair:pair, tpl:tpl, big:big, small:small, ans:ans };
+  }
+
+  /* ===================== DRAWING =====================
+     Larger unit on TOP, matching the teaching tool, so a class that has seen
+     the board sees the same picture on paper. Nothing is coloured: these
+     sheets get photocopied.                                              */
+  /* Rough printed widths, in SVG user units. Used to keep end labels inside
+     the picture and — more importantly — to stop makeLineQ asking for more
+     ticks than the labels can fit side by side. */
+  function textW(numStr, unit){ return numStr.length * 11.5 + 8 + unit.length * 10 + 4; }
+  // A box is drawn 12 left of its tick and carries its unit on the right.
+  function boxW(ansStr, unit){ return Math.max(56, ansStr.length * 12 + 20) + 12 + unit.length * 10 + 16; }
+
+  function svgLine(q, isKey){
+    const k = q.pair.k, A = q.pair.top, B = q.pair.bot, E = q.E;
+    const W = 1000, LEFT = 46, RIGHT = 954, AX = 74;
+    const TOPY = 40, BOTY = 116;
+    const x = v => LEFT + (v / E) * (RIGHT - LEFT);
+    const out = [];
+    const P = (s) => out.push(s);
+
+    P('<line x1="' + LEFT + '" y1="' + AX + '" x2="' + RIGHT + '" y2="' + AX + '" stroke="#111827" stroke-width="3" stroke-linecap="round"/>');
+
+    function tick(v, tall){
+      const xx = x(v).toFixed(2), h = tall ? 13 : 9;
+      P('<line x1="' + xx + '" y1="' + (AX - h) + '" x2="' + xx + '" y2="' + (AX + h) + '" stroke="#111827" stroke-width="' + (tall ? 3 : 2.2) + '" stroke-linecap="round"/>');
+    }
+    // POSITION and SHOWN are different numbers on the lower line: the tick sits
+    // at a place on the large-unit scale, but the label reads in small units.
+    // Passing the small-unit value to x() put every lower label thousands of
+    // pixels off-canvas, so a blank above it had nothing to convert from.
+    function val(pos, shown, unit, top){
+      const y = top ? TOPY : BOTY, str = fmt(shown), w = textW(str, unit);
+      // The end labels are the widest (the whole span in the small unit) and
+      // sit hard against the edge, so they anchor rather than centre.
+      let xx = x(pos), anchor = "middle";
+      if(xx - w / 2 < 2){ xx = 2; anchor = "start"; }
+      else if(xx + w / 2 > W - 2){ xx = W - 2; anchor = "end"; }
+      P('<text x="' + xx.toFixed(2) + '" y="' + y + '" text-anchor="' + anchor + '" font-size="21" font-weight="700" fill="#111827" font-family="' + MATHF + '">' + str
+        + '<tspan font-size="15" font-family="' + UIF + '" font-weight="700"> ' + unit + '</tspan></text>');
+    }
+    function box(v, unit, top, answer){
+      const y = top ? TOPY : BOTY;
+      const txt = answer == null ? "" : fmt(answer);
+      const w = Math.max(56, txt.length * 12 + 20);
+      // A box now sits at the far end of the line, so it has to be nudged back
+      // inside the picture the same way an end label is — otherwise its unit
+      // is printed past the edge and cropped.
+      const uw = unit.length * 10 + 14;
+      let xx = x(v);
+      const spill = (xx + w / 2 - 8 + uw) - (W - 2);
+      if(spill > 0) xx -= spill;
+      const under = 2 - (xx - w / 2 - 12);
+      if(under > 0) xx += under;
+      P('<rect x="' + (xx - w / 2 - 12).toFixed(2) + '" y="' + (y - 21) + '" width="' + w + '" height="27" rx="4" fill="none" stroke="#111827" stroke-width="2"/>');
+      if(answer != null){
+        P('<text x="' + (xx - 12).toFixed(2) + '" y="' + (y - 1) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#16a34a" font-family="' + MATHF + '">' + esc(txt) + '</text>');
+      }
+      P('<text x="' + (xx + w / 2 - 8).toFixed(2) + '" y="' + y + '" text-anchor="start" font-size="15" font-weight="700" fill="#111827" font-family="' + UIF + '">' + unit + '</text>');
+    }
+
+    tick(0, true); tick(E, true); tick(1, true);
+    val(0, 0, A, true); val(0, 0, B, false);
+
+    /* The UNIT ANCHOR, given on both lines. It is the rate the rest of the
+       line is read from, and it sits inside the line rather than at an end so
+       a student has to scale both up and down from it. */
+    val(1, 1, A, true); val(1, k, B, false);
+
+    // The far end is not a freebie any more — one line has it, the other a blank.
+    if(q.endGiven === "bot"){ val(E, mulK(E, k), B, false); box(E, A, true,  isKey ? E : null); }
+    else                    { val(E, E, A, true);           box(E, B, false, isKey ? mulK(E, k) : null); }
+
+    q.ticks.forEach(t => {
+      tick(t.v, false);
+      const bigV = t.v, smallV = mulK(t.v, k);
+      if(t.given === "top"){ val(bigV, bigV, A, true);   box(bigV, B, false, isKey ? smallV : null); }
+      else                 { val(bigV, smallV, B, false); box(bigV, A, true,  isKey ? bigV : null); }
+    });
+
+    return '<svg viewBox="0 0 ' + W + ' 136" role="img" aria-label="Double number line, ' + A + ' above and ' + B + ' below">' + out.join("") + '</svg>';
+  }
+
+  const MATHF = "Cambria Math, STIX Two Math, Times New Roman, serif";
+  const UIF = "Inter, system-ui, Arial, sans-serif";
+
+  function svgJump(q, isKey){
+    const k = q.pair.k, A = q.pair.top, B = q.pair.bot;
+    const max = Math.max(1.5, q.lam * 1.24);
+    const W = 620, LEFT = 34, RIGHT = 590, AX = 74, TOPY = 40, BOTY = 116;
+    const x = v => LEFT + (v / max) * (RIGHT - LEFT);
+    const out = [];
+    const P = s => out.push(s);
+    P('<line x1="' + LEFT + '" y1="' + (AX - 15) + '" x2="' + LEFT + '" y2="' + (AX + 15) + '" stroke="#111827" stroke-width="3" stroke-linecap="round"/>');
+    P('<line x1="' + LEFT + '" y1="' + AX + '" x2="' + RIGHT + '" y2="' + AX + '" stroke="#111827" stroke-width="3" stroke-linecap="round"/>');
+    function txt(xx, y, s, unit, colour, size){
+      P('<text x="' + xx.toFixed(2) + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="700" fill="' + colour + '" font-family="' + MATHF + '">' + s
+        + '<tspan font-size="14" font-family="' + UIF + '" font-weight="700"> ' + unit + '</tspan></text>');
+    }
+    const xa = x(1);
+    P('<line x1="' + xa.toFixed(2) + '" y1="' + (AX - 13) + '" x2="' + xa.toFixed(2) + '" y2="' + (AX + 13) + '" stroke="#111827" stroke-width="3" stroke-linecap="round"/>');
+    txt(xa, TOPY, "1", A, "#111827", 21);
+    txt(xa, BOTY, fmt(k), B, "#111827", 21);
+
+    const xt = x(q.lam), small = mulK(q.lam, k);
+    P('<line x1="' + xt.toFixed(2) + '" y1="' + (AX - 13) + '" x2="' + xt.toFixed(2) + '" y2="' + (AX + 13) + '" stroke="#111827" stroke-width="3" stroke-linecap="round"/>');
+    const blankTop = q.blank === "top";
+    if(blankTop) txt(xt, BOTY, fmt(small), B, "#111827", 21);
+    else         txt(xt, TOPY, fmt(q.lam), A, "#111827", 21);
+    const by = blankTop ? TOPY : BOTY;
+    const av = blankTop ? fmt(q.lam) : fmt(small);
+    const bw = Math.max(56, av.length * 12 + 20);
+    P('<rect x="' + (xt - bw / 2 - 11).toFixed(2) + '" y="' + (by - 21) + '" width="' + bw + '" height="27" rx="4" fill="none" stroke="#111827" stroke-width="2"/>');
+    if(isKey){
+      P('<text x="' + (xt - 11).toFixed(2) + '" y="' + (by - 1) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#16a34a" font-family="' + MATHF + '">' + av + '</text>');
+    }
+    P('<text x="' + (xt + bw / 2 - 7).toFixed(2) + '" y="' + by + '" text-anchor="start" font-size="14" font-weight="700" fill="#111827" font-family="' + UIF + '">' + (blankTop ? A : B) + '</text>');
+    return '<svg viewBox="0 0 ' + W + ' 136" role="img" aria-label="Double number line with one missing value">' + out.join("") + '</svg>';
+  }
+
+  /* ===================== CARDS ===================== */
+  const U = s => '<span class="u">' + s + '</span>';
+
+  function cardHTML(q, isKey){
+    const badge = '<span class="qNum ' + q.level + '">' + q.idx + '</span>';
+    if(q.kind === "line"){
+      return '<div class="qCard uc"><div class="qTop">' + badge
+        + '<span class="qExpr" style="font-size:14px">1 ' + U(q.pair.top) + ' = ' + fmt(q.pair.k) + ' ' + U(q.pair.bot) + '</span></div>'
+        + '<div class="qLine">' + svgLine(q, isKey) + '</div></div>';
+    }
+    if(q.kind === "jump"){
+      return '<div class="qCard uc"><div class="qTop">' + badge + '</div>'
+        + '<div class="qLine">' + svgJump(q, isKey) + '</div></div>';
+    }
+    if(q.kind === "fluent"){
+      const body = '<span class="qExpr">' + fmt(q.from.v) + ' ' + U(q.from.u) + ' =</span>'
+        + (isKey ? '<span class="ansKey">' + fmt(q.ans) + ' ' + U(q.to) + '</span>'
+                 : '<span class="ansLine"></span><span class="qExpr">' + U(q.to) + '</span>');
+      return '<div class="qCard uc flat">' + badge + body + '</div>';
+    }
+    if(q.kind === "compare"){
+      return '<div class="qCard uc flat">' + badge
+        + '<span class="qExpr">' + fmt(q.a.v) + ' ' + U(q.a.u) + '</span>'
+        + '<span class="relBox' + (isKey ? " key" : "") + '">' + (isKey ? esc(q.rel) : "") + '</span>'
+        + '<span class="qExpr">' + fmt(q.b.v) + ' ' + U(q.b.u) + '</span></div>';
+    }
+    // word
+    const t = q.tpl;
+    const fill = s => s.replace(/\{A\}/g, '<bdi>' + fmt(q.big) + '</bdi>')
+                       .replace(/\{B\}/g, '<bdi>' + fmt(q.small) + '</bdi>')
+                       .replace(/\{UA\}/g, '<bdi>' + q.pair.top + '</bdi>')
+                       .replace(/\{UB\}/g, '<bdi>' + q.pair.bot + '</bdi>');
+    const text = TR({ en:fill(t.en), ar:fill(t.ar), fa:fill(t.fa) });
+    let ansHTML;
+    if(isKey){
+      ansHTML = q.ans.cmp
+        ? '<span class="ansKey full">' + fmt(q.ans.v) + ' ' + U(q.ans.u) + ' = ' + fmt(q.ans.v2) + ' ' + U(q.ans.u2) + ' — they are the same amount</span>'
+        : '<span class="ansKey full">' + fmt(q.ans.v) + ' ' + U(q.ans.u) + '</span>';
+    } else {
+      ansHTML = '<span class="ansLine full"></span><span class="ansLine full"></span>';
+    }
+    return '<div class="qCard uc"><div class="qTop">' + badge + '<span class="qWord">' + text + '</span></div>'
+      + '<div class="qFoot">' + ansHTML + '</div></div>';
+  }
+
+  /* Each prompt is tagged with the measure it argues about, because a
+     capacity-only sheet asking about kilometres is a sheet nobody reads. */
+  const REASONS = [
+    { fam:"length",
+      q:{ en:"Sam says <bdi>2.5 km</bdi> is <bdi>250 m</bdi>, because there are <bdi>100 cm</bdi> in a metre. What has Sam mixed up? Draw a number line from <bdi>0</bdi> to <bdi>3 km</bdi> to show the truth.",
+          ar:"يقول سام إن <bdi>2.5 km</bdi> تساوي <bdi>250 m</bdi>، لأن في المتر <bdi>100 cm</bdi>. ما الذي خلطه سام؟ ارسم خط أعداد من <bdi>0</bdi> إلى <bdi>3 km</bdi> لتوضيح الصواب.",
+          fa:"سام می‌گوید <bdi>2.5 km</bdi> برابر <bdi>250 m</bdi> است، چون در هر متر <bdi>100 cm</bdi> هست. سام چه چیزی را اشتباه گرفته؟ خط اعدادی از <bdi>0</bdi> تا <bdi>3 km</bdi> بکش و درست را نشان بده." },
+      a:"He used the wrong ratio: 1 km is 1000 m, not 100. 2.5 km = 2.5 × 1000 = 2500 m — ten times what he said." },
+    { fam:"length",
+      q:{ en:"Jo says that to change <bdi>mm</bdi> into <bdi>cm</bdi> you always take a zero off the end. Try it on <bdi>5 mm</bdi>. What goes wrong, and what is the rule really doing?",
+          ar:"يقول جو إنه لتحويل <bdi>mm</bdi> إلى <bdi>cm</bdi> تحذف صفرًا من النهاية دائمًا. جرّب ذلك على <bdi>5 mm</bdi>. ما الخطأ؟ وماذا تفعل القاعدة في الحقيقة؟",
+          fa:"جو می‌گوید برای تبدیل <bdi>mm</bdi> به <bdi>cm</bdi> همیشه یک صفر از آخر برمی‌داری. روی <bdi>5 mm</bdi> امتحان کن. چه اشکالی پیش می‌آید و قاعده واقعاً چه می‌کند؟" },
+      a:"5 mm has no zero to remove. The rule is really dividing by 10: 5 ÷ 10 = 0.5 cm. Taking a zero off only looks right for multiples of 10." },
+    { fam:"length",
+      q:{ en:"Two students convert <bdi>7 m</bdi> into <bdi>cm</bdi>. One writes <bdi>70 cm</bdi>, the other <bdi>700 cm</bdi>. Without a calculator, how can you tell which one is impossible?",
+          ar:"طالبان يحوّلان <bdi>7 m</bdi> إلى <bdi>cm</bdi>. أحدهما يكتب <bdi>70 cm</bdi> والآخر <bdi>700 cm</bdi>. بدون آلة حاسبة، كيف تعرف أيّهما مستحيل؟",
+          fa:"دو دانش‌آموز <bdi>7 m</bdi> را به <bdi>cm</bdi> تبدیل می‌کنند. یکی <bdi>70 cm</bdi> و دیگری <bdi>700 cm</bdi> می‌نویسد. بدون ماشین‌حساب چطور می‌فهمی کدام غیرممکن است؟" },
+      a:"70 cm is shorter than a metre, so it cannot be 7 metres. Going to a smaller unit must give a bigger number: 7 × 100 = 700 cm." },
+    { fam:"mass",
+      q:{ en:"Ana says <bdi>1500 g</bdi> must be heavier than <bdi>1.5 kg</bdi>, because <bdi>1500</bdi> is a much bigger number than <bdi>1.5</bdi>. Is she right? How would you convince her?",
+          ar:"تقول آنا إن <bdi>1500 g</bdi> أثقل من <bdi>1.5 kg</bdi>، لأن <bdi>1500</bdi> عدد أكبر بكثير من <bdi>1.5</bdi>. هل هي محقة؟ كيف تقنعها؟",
+          fa:"آنا می‌گوید <bdi>1500 g</bdi> باید سنگین‌تر از <bdi>1.5 kg</bdi> باشد، چون <bdi>1500</bdi> خیلی بزرگ‌تر از <bdi>1.5</bdi> است. آیا درست می‌گوید؟ چطور او را قانع می‌کنی؟" },
+      a:"They are the same mass. A bigger number can mean a smaller unit — you cannot compare the digits until both are in the same unit." },
+    { fam:"mass",
+      q:{ en:"A bag of flour is labelled <bdi>500 g</bdi>. Kai says four bags make <bdi>2000 kg</bdi>. Where did the mistake happen, and what is the real answer?",
+          ar:"كيس دقيق مكتوب عليه <bdi>500 g</bdi>. يقول كاي إن أربعة أكياس تساوي <bdi>2000 kg</bdi>. أين وقع الخطأ؟ وما الإجابة الصحيحة؟",
+          fa:"روی یک کیسه آرد نوشته <bdi>500 g</bdi>. کای می‌گوید چهار کیسه می‌شود <bdi>2000 kg</bdi>. اشتباه کجا رخ داده و پاسخ درست چیست؟" },
+      a:"Four bags are 2000 g, and the unit stayed grams. 2000 g = 2000 ÷ 1000 = 2 kg. Kai changed the unit without changing the number." },
+    { fam:"capacity",
+      q:{ en:"A bottle says <bdi>250 mL</bdi>. Priya says that is <bdi>0.25 L</bdi>, and also a quarter of a litre. Can it be both? Use a number line from <bdi>0</bdi> to <bdi>1 L</bdi> to explain.",
+          ar:"على زجاجة مكتوب <bdi>250 mL</bdi>. تقول بريا إنها <bdi>0.25 L</bdi>، وأيضًا رُبع لتر. أيمكن أن تكون الاثنتين؟ استخدم خط أعداد من <bdi>0</bdi> إلى <bdi>1 L</bdi> للشرح.",
+          fa:"روی بطری نوشته <bdi>250 mL</bdi>. پریا می‌گوید این <bdi>0.25 L</bdi> است و هم یک‌چهارم لیتر. می‌شود هر دو باشد؟ با خط اعدادی از <bdi>0</bdi> تا <bdi>1 L</bdi> توضیح بده." },
+      a:"Yes — both name the same point. 250 out of 1000 mL is a quarter of the way to 1 L, and a quarter written as a decimal is 0.25." },
+    { fam:"capacity",
+      q:{ en:"A jug holds <bdi>1.5 L</bdi>. Noor says that is <bdi>150 mL</bdi>, because you move the decimal point two places. What is the rule really, and how much does the jug hold?",
+          ar:"إبريق يتسع <bdi>1.5 L</bdi>. تقول نور إن ذلك <bdi>150 mL</bdi>، لأنك تحرّك الفاصلة العشرية منزلتين. ما القاعدة الصحيحة؟ وكم يتسع الإبريق؟",
+          fa:"یک پارچ <bdi>1.5 L</bdi> جا دارد. نور می‌گوید این <bdi>150 mL</bdi> است، چون ممیز را دو رقم جابه‌جا می‌کنی. قاعدهٔ درست چیست و پارچ چقدر جا دارد؟" },
+      a:"1 L is 1000 mL, so the decimal point moves three places, not two: 1.5 L = 1500 mL. Ten times what Noor said." }
+  ];
+
+  function explainHTML(r, isKey){
+    return '<div class="explainBox">'
+      + '<div class="exHead">' + TR(WS.think) + '</div>'
+      + '<div class="exText">' + TR(r.q) + '</div>'
+      + (isKey ? '<div class="exKey">' + esc(r.a) + '</div>' : '<div class="ruled"></div>')
+      + '</div>';
+  }
+
+  function ladderHTML(famKeys){
+    const rows = famKeys.map(fk => {
+      const us = FAMILIES[fk].units;
+      const bits = [];
+      for(let i = 0; i < us.length; i++){
+        bits.push('<span class="lu">' + us[i].sym + '</span>');
+        if(i < us.length - 1){
+          bits.push('<span class="lop">&mdash;&times;' + fmt(us[i].f / us[i + 1].f) + '&rarr;</span>');
+        }
+      }
+      return bits.join("");
+    });
+    return '<div class="ladder"><span class="lop" style="font-weight:1000;color:#111827">' + TR(WS.ladder) + '</span>' + rows.join('<span style="width:12px"></span>') + '</div>';
+  }
+

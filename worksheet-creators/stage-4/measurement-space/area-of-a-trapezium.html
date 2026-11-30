@@ -743,7 +743,7 @@ function trapSVG(s, o){
   const DIAGH = { roomy:58, normal:46, tight:36 };
   const FS = { roomy:4.2, normal:3.6, tight:3.1 };
   const FLU_COLS = { roomy:2, normal:2, tight:2 };
-  const colsFor = (g, opts) => g.T.k === "G" ? FLU_COLS[opts.density] : g.T.k === "E" ? 1 : opts.cols;
+  const colsFor = (g, opts) => g.T.k === "G" ? FLU_COLS[opts.density] : g.T.k === "E" ? 1 : (g.T.k === "A" || g.T.k === "B" || g.T.k === "M") ? Math.min(2, opts.cols) : opts.cols;   // fill-in steps need half a page
   const cardInner = cols => (186 - 3 * (cols - 1)) / cols - 6.6;
   function exShape(s){ return trapSVG(s, { w:34, h:19, fs:2.3, grid:false, unit:"", maxS:5 }).replace(/width="[^"]*mm" height="[^"]*mm"/, ""); }
   function diag(s, opts, w, key){ return `<div class="pic">${trapSVG(s, { w, h:DIAGH[opts.density], fs:FS[opts.density], grid:opts.grid, bw:opts.bw, unit:opts.units, key })}</div>`; }
@@ -1068,6 +1068,22 @@ function trapSVG(s, o){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 
   window.__WS__ = { generate, readOpts, get last(){ return LAST; }, TYPES, makeQ, shape, LV, LT, trapSVG, trapArea, trapKind, mkTrap };
+})();
+</script>
+<style>@media (max-width:700px){ .typeEx .m{ white-space:normal; } }</style>
+<script>
+/* On a phone the A4 preview is scaled to the screen (screen only: the print is untouched). A control
+   that redraws the paper measures it unzoomed, so the zoom comes off first and goes back on after. */
+(function(){
+  var out = document.getElementById('out'); if(!out) return;
+  function fit(){ out.style.zoom = ''; var pg = out.querySelector('.page'); if(!pg) return; var a = out.clientWidth, w = pg.offsetWidth + 2; if(a && w > a) out.style.zoom = String(Math.max(.3, a / w)); }
+  var t = 0, later = function(ms){ clearTimeout(t); t = setTimeout(fit, ms); };
+  new MutationObserver(function(){ later(60); }).observe(out, { childList:true });
+  function unzoom(e){ if(out.style.zoom && !out.contains(e.target)){ out.style.zoom = ''; later(80); } }
+  document.addEventListener('change', unzoom, true); document.addEventListener('click', unzoom, true);
+  addEventListener('resize', function(){ later(120); });
+  addEventListener('beforeprint', function(){ out.style.zoom = ''; }); addEventListener('afterprint', fit);
+  fit();
 })();
 </script>
 </body>

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Adding and Subtracting Integers — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets for adding and subtracting integers on a number line: read the jump, draw it, go through zero, calculate, find the missing number, spot the mistake and use it in context — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- integers' own pieces ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qNum.hot{ background:linear-gradient(180deg,#b91c1c,#7f1d1d); }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.4mm; }
+    .qHead .qText, .qHead .said{ margin:0; flex:1 1 auto; min-width:0; }
+    .cB{ color:#1d4ed8; } .cO{ color:#c2410c; } .cP{ color:#6d28d9; } .cG{ color:#15803d; }
+    .bw .cB, .bw .cO, .bw .cP{ color:inherit; }
+    .nl{ display:block; margin:1.2mm auto 0; overflow:visible; }
+    .steps3{ display:flex; flex-direction:column; gap:1mm; font-family:var(--mathFont); font-weight:600; font-size:calc(16.5px * var(--fs)); }
+    .steps3 .row{ display:flex; align-items:flex-end; gap:1.6mm; min-height:calc(var(--lineH) * .9); }
+    .steps3 .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; width:17mm; flex:0 0 auto; align-self:center; }
+    .steps3 .gl{ display:inline-block; min-width:11mm; border-bottom:1.6px solid #111827; height:1.1em; text-align:center; }
+    .isKey .steps3 .gl{ border-bottom-color:transparent; color:#15803d; font-weight:800; }
+    .said .vals{ margin:0 .2em; }
+    .sent{ font-family:var(--mathFont); font-weight:700; font-size:calc(18px * var(--fs)); white-space:nowrap; }
+    .sent .gl{ display:inline-block; min-width:12mm; border-bottom:1.6px solid #111827; height:1.05em; vertical-align:-.12em; text-align:center; }
+    .isKey .sent .gl{ border-bottom-color:transparent; color:#15803d; font-weight:800; }
+    .nt{ text-transform:none; letter-spacing:0; }
+    .exStrip svg{ flex:0 0 auto; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Adding and Subtracting Integers &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/number/integer-addition/">Integer Add/Subtract &mdash; Explore</a> teaching tool (and its <a href="/online-quizzes/stage-4/number/integer-addition.html">Student Quiz</a>). Every question is a move along the number line: <b>+</b> moves right, <b>&minus;</b> moves left, and a move that crosses zero is split &mdash; <b>to zero first, then the rest</b>. Students read jumps, draw them, write the two steps through zero, then work without the picture, find missing numbers, fix mistakes and use it in context.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Counting the hops</button>
+            <button type="button" data-quick="mild,medium">Core Stage 4</button>
+            <button type="button" data-quick="medium,spicy,hot">Bigger numbers and decimals</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy,hot">All five &mdash; a full ladder</button>
+          </div>
+          <p class="note">These are the teaching tool's five levels. <b>Sweet</b> and <b>Mild</b> print every whole number as a tick, so students can count the hops (every fifth tick is longer); from <b>Medium</b> the line shows only the start and zero, as an open number line. <b>Spicy</b> uses halves and <b>Extra Hot</b> tenths.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The moves</p>
+          <div class="bandGrid">
+            <div>
+              <label for="opSel">Adding or subtracting</label>
+              <select id="opSel">
+                <option value="mix" selected>Both, mixed</option>
+                <option value="add">Adding only</option>
+                <option value="sub">Subtracting only</option>
+              </select>
+            </div>
+            <div>
+              <label for="crossSel">Crossing zero</label>
+              <select id="crossSel">
+                <option value="most" selected>Most moves cross zero</option>
+                <option value="some">About half</option>
+                <option value="none">None (stay on one side)</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">A move that <b>crosses zero</b> is where most mistakes happen, so by default most questions do. &ldquo;Through zero&rdquo; (C) always crosses. <b>None</b> keeps every move on one side of zero, for a first lesson on direction.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The picture fades left to right: <b>read</b> a jump, <b>draw</b> one, write the two steps <b>through zero</b>, then <b>calculate</b> without a picture. <b>H Two signs together</b> (5 &minus; (&minus;3)) is the bridge to the Vectors tool and is off until you tick it.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; more to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; the tool's colours</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example is 5 &minus; 13 on the line: 5 to zero, then 8 more. In the answer key every jump is drawn and every line filled in. In colour the start is blue, the jump to zero orange, the rest purple and the answer green, as on the board.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     ADDING AND SUBTRACTING INTEGERS — WORKSHEET GENERATOR (rebuilt 2026-11-30)
+     The teaching tool's model: + moves right, − moves left; a move that crosses
+     zero is split into "to zero" (the size of the start) and "the rest".
+       A  Read the jump        — a drawn jump; write the number sentence
+       B  Draw the jump        — start and zero marked; draw it, write where it lands
+       C  Through zero         — the two steps written out
+       D  Calculate            — no picture
+       E  Missing numbers      — which way, and how far?
+       F  Spot the mistake     — wrong way, lost sign, kept the start's sign, counted the start
+       G  Use it               — temperature, lifts, divers, money, golf
+       H  Two signs together   — 5 − (−3) = 5 + 3 (off until ticked)
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const MINUS = "−";
+  const r1 = v => Math.round(v * 10) / 10;
+  function fmt(v){ v = r1(v); const d = Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1; const s = Math.abs(v).toFixed(d); return v < 0 ? MINUS + s : s; }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  const LVL = {
+    sweet:{ min:-10, max:10, step:1, units:true, bMax:12 },
+    mild:{ min:-20, max:10, step:1, units:true, bMax:20 },
+    medium:{ min:-100, max:50, step:1, units:false, bMax:120 },
+    spicy:{ min:-100, max:50, step:.5, units:false, bMax:120 },
+    hot:{ min:-100, max:50, step:.1, units:false, bMax:120 }
+  };
+  const LV = [
+    { k:"sweet",  name:"Sweet",     ex:"−10 to 10, count the hops",   cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",      ex:"−20 to 10, count the hops",   cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium",    ex:"−100 to 50, open line",       cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",     ex:"halves",                       cls:"spicy",  col:"#dc2626" },
+    { k:"hot",    name:"Extra Hot", ex:"tenths",                       cls:"hot",    col:"#991b1b" }
+  ];
+
+  /* ---------------------------------------------------------- questions (the tool's rules) */
+  const crosses = (a, e) => a !== 0 && e !== 0 && (a > 0) !== (e > 0);
+  function makeMove(level, opts, used, force){
+    const lv = LVL[level], sc = lv.step === 1 ? 1 : lv.step === .5 ? 2 : 10;
+    const p = force === "cross" ? 1 : force === "same" ? 0 : opts.cross === "most" ? .8 : opts.cross === "some" ? .5 : 0;
+    const want = force === "any" ? null : Math.random() < p;
+    for(let t = 0; t < 4000; t++){
+      const a = r1(R(lv.min * sc, lv.max * sc) / sc);
+      const op = force === "add" && opts.ops === "mix" ? "+" : force === "sub" && opts.ops === "mix" ? "−" : opts.ops === "add" ? "+" : opts.ops === "sub" ? "−" : (Math.random() < .5 ? "+" : "−");
+      const b = r1(R(sc, Math.min(lv.max - lv.min, lv.bMax) * sc) / sc);
+      const e = r1(op === "+" ? a + b : a - b);
+      if(e < lv.min || e > lv.max || a === 0 || e === 0) continue;
+      const c = crosses(a, e);
+      if(want !== null && c !== want) continue;
+      if(c && (Math.abs(a) < (lv.step === 1 ? 2 : .5) || Math.abs(e) < (lv.step === 1 ? 2 : .5))) continue;
+      if(lv.units && Math.max(a, e, 0) - Math.min(a, e, 0) > 30) continue;
+      const key = a + op + b;
+      if(used.has(key) && t < 3000) continue;
+      if((used.has("s" + a) || used.has("e" + e)) && t < 1500) continue;
+      used.add(key); used.add("s" + a); used.add("e" + e);
+      return { a, op, b, e, cross:c };
+    }
+    return { a:5, op:"−", b:13, e:-8, cross:true };
+  }
+  const sentence = q => `${fmt(q.a)} ${q.op} ${fmt(q.b)}`;
+
+  /* ---------------------------------------------------------- the number line on paper (mm) */
+  // show: { start, zero, end:"dot"|"val"|false, jumps:[{from,to,cls,lab}], hops:bool }
+  function lineSVG(q, w, level, opts, show){
+    const lv = LVL[level], bw = opts.bw;
+    const col = { line:"#111827", tick:"#6b7280", B:bw ? "#111827" : "#2563eb", O:bw ? "#111827" : "#ea580c", P:bw ? "#111827" : "#7c3aed", G:bw ? "#111827" : "#16a34a", kG:"#15803d" };
+    const fs = { roomy:4.2, normal:3.7, tight:3.3 }[opts.density] || 3.7;
+    const lo0 = Math.min(q.a, 0, q.e), hi0 = Math.max(q.a, 0, q.e), span = Math.max(1, hi0 - lo0);
+    let lo, hi;
+    if(lv.units){ const pad = Math.max(1, Math.round(span * .08)); lo = Math.floor(lo0 - pad); hi = Math.ceil(hi0 + pad); }
+    else { const pad = span * .1; lo = lo0 - pad; hi = hi0 + pad; }
+    const padX = fs * 1.6, x0 = padX, x1 = w - padX, ppu = (x1 - x0) / (hi - lo), X = v => x0 + (v - lo) * ppu;
+    const hasJ = (show.jumps || []).length > 0;
+    const jH = Math.min(14, Math.max(8, w * .1));
+    const yLine = (hasJ || show.room ? jH + fs * 1.9 : fs * 1.2) + 1, H = yLine + fs * 2.6;
+    const n2 = v => v.toFixed(2);
+    let g = `<line x1="${n2(x0 - 2)}" y1="${n2(yLine)}" x2="${n2(x1 + 2)}" y2="${n2(yLine)}" stroke="${col.line}" stroke-width="${n2(fs * .1)}"/>`
+      + `<polygon points="${n2(x0 - 3.4)},${n2(yLine)} ${n2(x0 - 1.2)},${n2(yLine - 1.1)} ${n2(x0 - 1.2)},${n2(yLine + 1.1)}" fill="${col.line}"/>`
+      + `<polygon points="${n2(x1 + 3.4)},${n2(yLine)} ${n2(x1 + 1.2)},${n2(yLine - 1.1)} ${n2(x1 + 1.2)},${n2(yLine + 1.1)}" fill="${col.line}"/>`;
+    if(lv.units){
+      for(let v = Math.ceil(lo); v <= Math.floor(hi); v++){
+        const big = v % 5 === 0, h = big ? fs * .62 : fs * .38;
+        g += `<line x1="${n2(X(v))}" y1="${n2(yLine - h)}" x2="${n2(X(v))}" y2="${n2(yLine + h)}" stroke="${col.tick}" stroke-width="${big ? n2(fs * .07) : n2(fs * .05)}"/>`;
+      }
+    }
+    const T = (x, y, s, fill, size, weight) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="middle" dominant-baseline="central">${esc(s)}</text>`;
+    const major = (v, fill, lab) => `<line x1="${n2(X(v))}" y1="${n2(yLine - fs * .85)}" x2="${n2(X(v))}" y2="${n2(yLine + fs * .85)}" stroke="${col.line}" stroke-width="${n2(fs * .09)}"/>`
+      + (lab != null ? T(X(v), yLine + fs * 1.75, lab, fill, fs * 1.05) : "");
+    const dot = (v, fill, hollow) => `<circle cx="${n2(X(v))}" cy="${n2(yLine)}" r="${n2(fs * .42)}" fill="${hollow ? "#fff" : fill}" stroke="${fill}" stroke-width="${n2(fs * .12)}"/>`;
+    // labels that would sit on top of each other are lifted apart
+    const labs = [];
+    if(show.zero) labs.push({ v:0, fill:col.line, lab:"0" });
+    if(show.start) labs.push({ v:q.a, fill:col.B, lab:fmt(q.a) });
+    if(show.end === "val") labs.push({ v:q.e, fill:col.kG, lab:fmt(q.e) });
+    labs.forEach(L => { g += major(L.v, L.fill, null); });
+    labs.forEach((L, i) => {
+      const close = labs.some((M, j) => j < i && Math.abs(X(M.v) - X(L.v)) < fs * 2.4);
+      g += T(X(L.v), yLine + fs * (close ? 2.85 : 1.75), L.lab, L.fill, fs * 1.05);
+    });
+    // jumps: arcs above the line with an arrowhead where they land
+    (show.jumps || []).forEach((J, i) => {
+      const xa = X(J.from), xb = X(J.to), mid = (xa + xb) / 2, h = Math.min(jH, Math.max(fs * 1.4, Math.abs(xb - xa) * .55)), c = col[J.cls] || col.P;
+      const y0 = yLine - fs * .5;
+      g += `<path d="M${n2(xa)} ${n2(y0)} Q${n2(mid)} ${n2(y0 - h * 1.9)} ${n2(xb)} ${n2(y0)}" fill="none" stroke="${c}" stroke-width="${n2(fs * .16)}"${J.dash ? ` stroke-dasharray="${n2(fs * .6)} ${n2(fs * .45)}"` : ""}/>`;
+      const dir = xb > xa ? -1 : 1, ah = fs * .62;
+      g += `<polygon points="${n2(xb)},${n2(y0)} ${n2(xb + dir * ah * 1.1)},${n2(y0 - ah * 1.25)} ${n2(xb + dir * ah * 1.45)},${n2(y0 - ah * .1)}" fill="${c}"/>`;
+      if(J.lab) g += `<rect x="${n2(mid - fs * 1.7)}" y="${n2(y0 - h - fs * .95)}" width="${n2(fs * 3.4)}" height="${n2(fs * 1.5)}" rx="${n2(fs * .4)}" fill="#fff"/>` + T(mid, y0 - h - fs * .2, J.lab, c, fs * .95, 800);
+    });
+    if(show.start) g += dot(q.a, col.B);
+    if(show.end === "dot") g += dot(q.e, col.line, true);
+    if(show.end === "val") g += dot(q.e, col.G);
+    return `<svg class="nl" viewBox="0 0 ${n2(w)} ${n2(H)}" width="${n2(w)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+  const jumpsOf = (q, split) => {
+    const s = q.op === "+" ? "+" : MINUS;
+    if(split && q.cross) return [{ from:q.a, to:0, cls:"O", lab:s + fmt(Math.abs(q.a)) }, { from:0, to:q.e, cls:"P", lab:s + fmt(r1(q.b - Math.abs(q.a))) }];
+    return [{ from:q.a, to:q.e, cls:"P", lab:s + fmt(q.b) }];
+  };
+
+  /* ---------------------------------------------------------- spot the mistake */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistake(level, opts, i, used){
+    const units = LVL[level].units;
+    const kinds = ["way", "kept"].concat(opts.ops === "add" ? [] : ["lost"]).concat(units ? ["count"] : []);
+    if(!used.mk || !used.mk.length) used.mk = shuffle(kinds);
+    const mk = used.mk.pop();
+    let q, wrong, why;
+    for(let t = 0; t < 200; t++){
+      if(mk === "way"){ q = makeMove(level, opts, used, Math.random() < .5 ? "add" : "sub"); wrong = q.op === "+" ? q.a - q.b : q.a + q.b; why = `${q.op === "+" ? "Adding moves right" : "Subtracting moves left"}: from ${fmt(q.a)} the move of ${fmt(q.b)} goes ${q.op === "+" ? "right" : "left"}, so it lands on ${fmt(q.e)}. The working moved the other way.`; }
+      else if(mk === "lost"){ q = makeMove(level, opts, used, "cross"); if(q.e > 0) continue; wrong = -q.e; why = `The move crosses zero: ${fmt(Math.abs(q.a))} gets to zero, and ${fmt(r1(q.b - Math.abs(q.a)))} more goes past it to the ${q.e < 0 ? "left" : "right"}. The answer is ${fmt(q.e)}; the negative sign was lost.`; }
+      else if(mk === "kept"){ q = makeMove(level, opts, used, "cross"); wrong = -q.e; why = `The start was ${fmt(q.a)}, but the move crosses zero, so the answer is on the other side: ${fmt(q.e)}. Keeping the sign of the start is not a rule.`; }
+      else { q = makeMove(level, opts, used, "any"); if(q.b < 3) continue; wrong = q.op === "+" ? q.e - 1 : q.e + 1; why = `Counting the start as a hop lands one short. Count the jumps between the ticks: ${fmt(q.b)} hops from ${fmt(q.a)} lands on ${fmt(q.e)}.`; }
+      if(r1(wrong) !== r1(q.e) && r1(wrong) !== 0) break;
+    }
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    return Object.assign(q, { mk, wrong:r1(wrong), why, name:used.names.pop() });
+  }
+
+  /* ---------------------------------------------------------- in context */
+  const CTX = [
+    { u:"°C", t:(a, b, up) => `At 6 am the temperature in Canberra was <b>${a} °C</b>. By noon it had ${up ? "risen" : "fallen"} <b>${b} °C</b>. What was the temperature at noon?` },
+    { u:"", pre:"floor ", t:(a, b, up) => `A lift starts at floor <b>${a}</b> (below ground floors are negative). It goes ${up ? "up" : "down"} <b>${b}</b> floors. Which floor does it stop at?`, int:true, lim:[-6, 30] },
+    { u:"m", t:(a, b, up) => `A diver is at <b>${a} m</b> (below sea level is negative). She ${up ? "rises" : "dives down"} <b>${b} m</b>. Where is she now?`, neg:true },
+    { u:"$", money:true, t:(a, b, up) => `Ali's account balance is <b>$${a}</b>. He ${up ? "deposits" : "spends"} <b>$${b}</b>. What is his balance now?` },
+    { u:"", t:(a, b, up) => `A golfer's score is <b>${a}</b> (under par is negative). On the next hole her score goes ${up ? "up" : "down"} by <b>${b}</b>. What is her score now?`, int:true, lim:[-12, 12] },
+    { u:"m", t:(a, b, up) => `A drone is <b>${a} m</b> from the cliff edge's height (below it is negative). It flies ${up ? "up" : "down"} <b>${b} m</b>. How high is it now, compared with the edge?` }
+  ];
+  function context(level, opts, used, i){
+    if(!used.ctx || !used.ctx.length) used.ctx = shuffle(CTX);
+    let C = used.ctx.pop();
+    let q;
+    for(let t = 0; t < 400; t++){
+      q = makeMove(C.int ? (LVL[level].step === 1 ? level : "medium") : level, opts, used, "any");
+      if(C.lim && (q.a < C.lim[0] || q.a > C.lim[1] || q.e < C.lim[0] || q.e > C.lim[1])) continue;
+      if(C.neg && (q.a > 0 || q.e > 0)) continue;
+      break;
+    }
+    const up = q.op === "+";
+    const money = v => (v < 0 ? MINUS + "$" : "$") + fmt(Math.abs(v)).replace(MINUS, "");
+    const text = C.money ? C.t(fmt(q.a).replace(/^−/, MINUS), fmt(q.b), up).replace("$" + MINUS, MINUS + "$") : C.t(fmt(q.a), fmt(q.b), up);
+    const ans = C.money ? money(q.e) : (C.pre ? C.pre : "") + fmt(q.e) + (C.u ? " " + C.u : "");
+    return Object.assign(q, { text, ans, unit:C.money ? "" : C.u });
+  }
+
+  /* ---------------------------------------------------------- two signs */
+  function twoSigns(level, opts, used){
+    const lv = LVL[level], sc = lv.step === 1 ? 1 : lv.step === .5 ? 2 : 10;
+    for(let t = 0; t < 2000; t++){
+      const a = r1(R(lv.min * sc, lv.max * sc) / sc), b = r1(R(sc, Math.min(lv.bMax, 40) * sc) / sc);
+      const op = pick(["+", "−"]), sg = pick(["+", "−", "−"]);
+      const same = (op === "+") === (sg === "+"), e = r1(same ? a + b : a - b);
+      if(e < lv.min || e > lv.max || a === 0 || e === 0) continue;
+      const key = "2:" + a + op + sg + b; if(used.has(key)) continue; used.add(key);
+      return { a, op, sg, b, e, one:same ? "+" : MINUS };
+    }
+    return { a:5, op:"−", sg:"−", b:3, e:8, one:"+" };
+  }
+
+  /* ---------------------------------------------------------- card pieces */
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab, u) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span>${u ? `<span class="u">${esc(u)}</span>` : ""}</div>`;
+  const gl = (key, v) => `<span class="gl">${key ? v : ""}</span>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const lineCols = o => o.density === "roomy" ? 1 : 2;
+
+  const exQ = { a:5, op:"−", b:13, e:-8, cross:true };
+  const exO = { bw:false, density:"tight" };
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, title:"Read the jump",
+      desc:"A jump is drawn on the line. Students write the number sentence it shows and where it lands. On Sweet and Mild they count the hops; from Medium the jump is labelled.",
+      ex:() => lineSVG({ a:-3, op:"+", b:7, e:4 }, 62, "sweet", exO, { start:true, zero:true, end:"dot", jumps:[{ from:-3, to:4, cls:"P" }] }) + '<span class="arrow">⇒</span><span class="m">−3 + 7 = 4</span>',
+      head:() => "Read the jump. Write the number sentence it shows.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeMove(level, opts, used),
+      card:(q, n, opts, key, w) => {
+        const units = LVL[q.level].units, J = [{ from:q.a, to:q.e, cls:"P", lab:units ? "" : (q.op === "+" ? "+" : MINUS) + fmt(q.b) }];
+        return `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${lineSVG(q, w - 8, q.level, opts, { start:true, zero:true, end:key ? "val" : "dot", jumps:J })}</div>`
+          + (key ? keyLine("", `${sentence(q)} = ${fmt(q.e)}`) : `<div class="sent">${gl()} ${gl()} ${gl()} = ${gl()}</div>`) + "</div>";
+      } },
+    { k:"B", col:"#0d9488", bg:"#f0fdfa", n:4, title:"Draw the jump",
+      desc:"The question, and a line with the start and zero marked. Students draw the jump — which way, and how far — and write where it lands.",
+      ex:() => '<span class="m">4 − 9 = ?</span>' + lineSVG({ a:4, op:"−", b:9, e:-5 }, 50, "sweet", exO, { start:true, zero:true, room:true }),
+      head:() => "Draw the jump on the number line. Where does it land?",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeMove(level, opts, used),
+      card:(q, n, opts, key, w) => `<div class="qCard">${top(q, n, `<span class="expr">${sentence(q)} =</span>` + (key ? `<span class="fluAns">${fmt(q.e)}</span>` : '<span class="ln"></span>'))}`
+        + lineSVG(q, w, q.level, opts, { start:true, zero:true, room:true, end:key ? "val" : false, jumps:key ? jumpsOf(q, false) : [] }) + "</div>" },
+    { k:"C", col:"#ea580c", bg:"#fff7ed", n:4, title:"Through zero",
+      desc:"Every move crosses zero. Students split it as the tool does: the jump to zero (the size of the start), then the rest — and write both steps.",
+      ex:() => '<span class="m">5 − 13: <span class="cO">5 − 5 = 0</span>, <span class="cP">0 − 8 = −8</span></span>',
+      head:() => "Through zero. Jump to zero first, then the rest.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeMove(level, opts, used, "cross"),
+      card:(q, n, opts, key, w) => {
+        const o = q.op === "+" ? "+" : MINUS, z = fmt(Math.abs(q.a)), rr = fmt(r1(q.b - Math.abs(q.a)));
+        const body = `<div class="steps3">`
+          + `<div class="row"><span class="lab">To zero</span>${fmt(q.a)} ${o} ${gl(key, `<span class="cO">${z}</span>`)} = 0</div>`
+          + `<div class="row"><span class="lab">The rest</span>0 ${o} ${gl(key, `<span class="cP">${rr}</span>`)} = ${gl(key, fmt(q.e))}</div>`
+          + `<div class="row"><span class="lab">So</span>${sentence(q)} = ${gl(key, fmt(q.e))}</div></div>`;
+        return `<div class="qCard">${top(q, n, `<span class="expr">${sentence(q)}</span>`)}`
+          + lineSVG(q, w, q.level, opts, { start:true, zero:true, room:true, end:key ? "val" : false, jumps:key ? jumpsOf(q, true) : [] }) + body + "</div>";
+      } },
+    { k:"D", col:"#7c3aed", bg:"#faf5ff", n:9, title:"Calculate",
+      desc:"No picture. Students picture the line themselves (or sketch it) — three to a row.",
+      ex:() => '<span class="m">−7 + 12 = 5 &nbsp; 3 − 10 = −7</span>',
+      head:() => "Calculate. Picture the number line.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => makeMove(level, opts, used),
+      card:(q, n, opts, key) => `<div class="qCard flu">${top(q, n, `<span class="expr">${sentence(q)} =</span>` + (key ? `<span class="fluAns">${fmt(q.e)}</span>` : '<span class="ln"></span>'))}</div>` },
+    { k:"E", col:"#16a34a", bg:"#f0fdf4", n:6, title:"Missing numbers",
+      desc:"Which way, and how far? A start, a move or an end is missing: −4 + ☐ = 3, ☐ − 6 = −2.",
+      ex:() => '<span class="m">−4 + ☐ = 3 → 7</span>',
+      head:() => "Fill in the missing number. Which way, and how far?",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => { const q = makeMove(level, opts, used); q.miss = pick(["a", "b", "b"]); return q; },
+      card:(q, n, opts, key) => {
+        const box = v => key ? `<span class="fluAns">${fmt(v)}</span>` : '<span class="gapBox"></span>';
+        const s = q.miss === "a" ? `${box(q.a)} ${q.op} ${fmt(q.b)} = ${fmt(q.e)}` : `${fmt(q.a)} ${q.op} ${box(q.b)} = ${fmt(q.e)}`;
+        return `<div class="qCard flu">${top(q, n, `<span class="expr">${s}</span>`)}</div>`;
+      } },
+    { k:"F", col:"#db2777", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"A worked answer with a classic error: moved the wrong way, lost the negative sign, kept the start's sign, or counted the start as a hop. Students explain it and fix it.",
+      ex:() => '<span class="m">4 − 9 = 5 ✗</span><span class="arrow">→</span><span class="m">4 − 9 = −5</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then fix it.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistake(level, opts, i, used),
+      card:(q, n, opts, key) => {
+        const said = `<div class="said"><b>${esc(q.name)}</b> wrote <span class="saidM">${sentence(q)} = ${fmt(q.wrong)}</span></div>`;
+        const body = key ? keyLine("", esc(q.why)) + keyLine("Right answer", `${sentence(q)} = ${fmt(q.e)}`)
+          : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("Right answer =", "")}`;
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div>${body}</div>`;
+      } },
+    { k:"G", col:"#c2410c", bg:"#fff7ed", n:2, title:"Use it",
+      desc:"Temperatures, lifts below ground, divers, bank balances and golf scores. Students write the number sentence, then answer.",
+      ex:() => '<span class="m">−4 °C, rises 9 °C → −4 + 9 = 5 °C</span>',
+      head:() => "Use it. Write the number sentence, then answer.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => context(level, opts, used, i),
+      card:(q, n, opts, key) => {
+        const body = key ? keyLine("Number sentence", `${sentence(q)} = ${fmt(q.e)}`) + keyLine("Answer", esc(q.ans))
+          : ansLine("Number sentence:", "") + ansLine("Answer:", q.unit);
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="qText">${q.text}</div></div>${body}</div>`;
+      } },
+    { k:"H", col:"#475569", bg:"#f8fafc", n:6, off:true, title:"Two signs together",
+      desc:"Two signs side by side: rewrite with one sign, then calculate. Subtracting a negative is adding; adding a negative is subtracting. Pairs with the Vectors tool.",
+      ex:() => '<span class="m">5 − (−3) = 5 + 3 = 8</span>',
+      head:() => "Two signs together. Write it with one sign, then calculate.",
+      cols:() => 2,
+      make:(level, i, n, opts, used) => twoSigns(level, opts, used),
+      card:(q, n, opts, key) => {
+        const b2 = q.sg === "+" ? `(+${fmt(q.b)})` : `(${MINUS}${fmt(q.b)})`;
+        return `<div class="qCard flu">${top(q, n, `<span class="expr">${fmt(q.a)} ${q.op} ${b2}</span>`)}`
+          + `<div class="sent" style="margin-left:calc(22px * var(--fs) + 2.2mm)">= ${fmt(q.a)} ${gl(key, q.one)} ${fmt(q.b)} = ${gl(key, fmt(q.e))}</div></div>`;
+      } }
+  ];
+
+  /* ---------------------------------------------------------- worked example */
+  function example(opts){
+    const fig = lineSVG(exQ, 78, "sweet", Object.assign({}, opts, { density:"normal" }), { start:true, zero:true, end:"val", jumps:jumpsOf(exQ, true) });
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span class="nt">5 − 13</span></div>`
+      + `<div class="exLine"><span class="k">THE MOVE</span>− 13 means 13 to the left</div>`
+      + `<div class="exLine"><span class="k">TO ZERO</span><span class="cO">5 − 5 = 0</span> &nbsp;(the first 5 of the 13)</div>`
+      + `<div class="exLine"><span class="k">THE REST</span><span class="cP">0 − 8 = −8</span> &nbsp;(13 − 5 = 8 still to go)</div>`
+      + `<div class="exLine"><span class="k">SO</span>5 − 13 = <span class="cG">−8</span></div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Adding and Subtracting Integers", code:"MA4-INT-C-01", levels:LV, defaultLevels:["mild"], types:TYPES,
+    readOpts:o => Object.assign(o, { ops:document.getElementById("opSel").value, cross:document.getElementById("crossSel").value }),
+    sig:o => [o.ops, o.cross].join(),
+    regen:["opSel", "crossSel"],
+    example,
+    shrinkSel:".expr, .fluAns",
+    yourTurn:[
+      "Write three different questions that all land on −4. At least one must start on the positive side.",
+      "Start at −6. Make up a move that crosses zero and one that does not. How can you tell before you work it out?",
+      "Is 3 − 8 the same as 8 − 3? Draw both jumps and explain.",
+      "The temperature fell 11 °C and is now −3 °C. What was it before? Draw the jump.",
+      "Which is bigger: −7 + 15 or 7 − 15? Explain without working them out first."
+    ],
+    reset:() => { document.getElementById("opSel").value = "mix"; document.getElementById("crossSel").value = "most"; }
+  });
+  window.__WS__ = Object.assign(F, { makeMove, mistake, context, twoSigns, lineSVG, LVL, fmt });
+})();
+</script>
+</body>
+</html>

@@ -1663,11 +1663,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "factors", "multiplicative strategies"]
     },
     {
-      title: "Factors Worksheet Creator",
+      title: "Products and Factors — Worksheet Generator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/factor-circles.html",
       ideas: ["products-factors"],
-      note: "Generates printable factor worksheets.",
+      note: "Read factor circles, then factor pairs, factor trees, drawing the circles yourself, prime or composite, HCF and LCM, spot the mistake and Who am I?, with a worked example and an answer key.",
       tags: ["worksheet generator", "printable", "factors"]
     },
     {
@@ -2849,11 +2849,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "factors", "products", "escape room", "gamified"]
     },
     {
-      title: "Factors Worksheet Creator",
+      title: "Products and Factors — Worksheet Generator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/factor-circles.html",
       ideas: ["prime-factors"],
-      note: "Generates printable factor worksheets.",
+      note: "Read factor circles, then factor pairs, factor trees, drawing the circles yourself, prime or composite, HCF and LCM, spot the mistake and Who am I?, with a worked example and an answer key.",
       tags: ["worksheet generator", "printable", "factors", "primes"]
     },
     {
@@ -2964,19 +2964,19 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "integers"]
     },
     {
-      title: "Number Line Worksheet Maker",
+      title: "Number Line — Missing Value — Worksheet Generator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/negatives-on-the-number-line.html",
       ideas: ["compare-order"],
-      note: "Generates missing-value number-line worksheets.",
+      note: "One jump then the gap, fill in a whole line, missing values, place, order and compare integers, and spot the mistake, with a worked example and an answer key.",
       tags: ["worksheet generator", "printable", "number line", "negatives"]
     },
     {
-      title: "Number Line Worksheet Maker — Sweet to Extra Hot",
+      title: "Adding and Subtracting Integers — Worksheet Generator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/integer-addition.html",
       ideas: ["add-subtract"],
-      note: "Difficulty-scaled number-line worksheets.",
+      note: "Read a jump, draw it, go through zero, then calculate, missing numbers, spot the mistake and use it, Sweet to Spicy, with a worked example and an answer key.",
       tags: ["worksheet generator", "printable", "number line", "differentiation"]
     },
     {

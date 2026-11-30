@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Substitution in Algebra — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 substitution worksheets: read a function machine, run it, substitute with the hidden times sign written in, evaluate, complete input-output tables, spot the mistake and write expressions from words — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- substitution's own pieces ---------- */
+    .mv{ font-style:italic; }
+    .val{ color:#1d4ed8; }
+    .bw .val{ color:inherit; }
+    .hid{ color:#7c3aed; font-weight:800; }
+    .bw .hid{ color:inherit; }
+    .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em; font-size:.92em; }
+    .fr > span{ padding:0 .12em; } .fr > span:first-child{ border-bottom:1.3px solid currentColor; }
+    .when{ font-family:var(--uiFont); font-weight:900; font-size:calc(11.5px * var(--fs)); color:var(--muted); margin:0 1.2mm; white-space:nowrap; }
+    .vals{ font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); white-space:nowrap; }
+    .wkLines{ display:flex; flex-direction:column; gap:.6mm; font-family:var(--mathFont); font-weight:600; font-size:calc(17px * var(--fs)); }
+    .wkLine{ display:flex; align-items:flex-end; gap:1.6mm; min-height:var(--lineH); }
+    .wkLine .eq{ width:4mm; text-align:right; color:#374151; }
+    .wkLine .ln{ flex:1 1 auto; height:var(--lineH); border-bottom:1.6px solid #111827; }
+    .wkLine .gapBox{ min-width:8.5mm; height:1.25em; border:1.4px solid #111827; border-radius:1mm; vertical-align:-.25em; }
+    .isKey .wkLine{ color:#15803d; }
+    .isKey .wkLine.given{ color:#111827; }
+    .typeEx .mach{ height:40px; }
+    .tbl td.q{ color:#9ca3af; }
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qNum.hot{ background:linear-gradient(180deg,#b91c1c,#7f1d1d); }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.4mm; }
+    .qHead .qText, .qHead .said{ margin:0; flex:1 1 auto; min-width:0; }
+    .qHead .pic{ flex:1 1 auto; justify-content:center; }
+    .fluWhen{ font-family:var(--mathFont); font-weight:600; font-size:calc(14px * var(--fs)); color:#374151; margin:.6mm 0 0 calc(22px * var(--fs) + 2.2mm); }
+    .isKey .fluWhen{ color:#374151; }
+    .nt{ text-transform:none; letter-spacing:0; }
+    .said .vals{ margin:0 .2em; }
+    .chipM{ display:inline-flex; align-items:center; gap:2px; font-family:var(--mathFont); font-size:16px; font-weight:600; }
+    .chipM .cm{ display:inline-grid; place-items:center; min-width:30px; height:28px; padding:0 6px; border-radius:7px; border:1.6px solid #475569; background:#fff; }
+    .chipM .cm.in{ border:1.6px dashed #2563eb; color:#1d4ed8; background:#eff6ff; }
+    .chipM .cm.out{ border:1.6px dashed #16a34a; color:#15803d; background:#f0fdf4; }
+    .chipM .cw{ position:relative; color:#94a3b8; font-weight:900; padding:0 2px; }
+    .chipM .cw b{ position:absolute; left:50%; bottom:100%; transform:translateX(-50%); color:#15803d; font-size:13px; font-weight:800; }
+    .tbl th:first-child{ min-width:16mm; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Substitution in Algebra &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/algebra/substitution/">Substitution in Algebra</a> teaching tool (and its <a href="/online-quizzes/stage-4/algebra/substitution.html">Student Quiz</a>). A rule is a <b>function machine</b>: read it, run it, then put each number where its letter was &mdash; with the hidden &times; written back in (3<i>x</i> is 3 &times; 4, not 34) &mdash; and work it out in order. Then tables of inputs and outputs, the classic mistakes, and expressions from words.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The expressions &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Getting started</button>
+            <button type="button" data-quick="mild,medium">Core Stage 4</button>
+            <button type="button" data-quick="medium,spicy">Into negatives</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy,hot">All five &mdash; a full ladder</button>
+          </div>
+          <p class="note">One level ticked: every question is that kind of rule. Several ticked: each section climbs through them, easiest first. <b>Sweet</b> is one operation, <b>Mild</b> two (order matters), <b>Medium</b> two letters, a letter used twice, or a square; <b>Spicy</b> brings negative values, <b>Extra Hot</b> three letters. Every step of every question works out to a whole number.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">How it is written</p>
+          <div class="bandGrid">
+            <div>
+              <label for="notationSel">Multiplying and dividing</label>
+              <select id="notationSel">
+                <option value="alg" selected>Algebra &mdash; 3x and fractions</option>
+                <option value="sym">Signs &mdash; 3 &times; x and &divide;</option>
+              </select>
+            </div>
+            <div>
+              <label for="letterSel">Letters</label>
+              <select id="letterSel">
+                <option value="x" selected>Mostly x (y, z for more)</option>
+                <option value="any">Any letters (not o or l)</option>
+              </select>
+            </div>
+            <div>
+              <label for="brackSel">Substituted values</label>
+              <select id="brackSel">
+                <option value="neg" selected>Brackets around negatives</option>
+                <option value="all">Brackets around every value</option>
+              </select>
+            </div>
+            <div>
+              <label for="workSel">Answer space in D &ldquo;Evaluate&rdquo;</label>
+              <select id="workSel">
+                <option value="lines" selected>Working lines, then the answer</option>
+                <option value="answer">The answer only</option>
+              </select>
+            </div>
+          </div>
+          <p class="note"><b>Algebra</b> writes 3<i>x</i> and <i>x</i> over 2 as a fraction, the way textbooks do; <b>Signs</b> writes 3 &times; <i>x</i> and <i>x</i> &divide; 2, closer to the machine. A <b>negative</b> value always goes in with brackets, so its sign stays with it; choose <b>every value</b> to make bracketing a habit.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the lesson: <b>read the machine</b> and <b>run it</b> (what the rule does to a number), then <b>substitute</b> with the hidden &times; written in and the steps done in order, <b>evaluate</b>, a <b>table</b> of inputs and outputs, <b>spot the mistake</b>, and <b>expressions from words</b>. <b>H Fluency</b> is off until you tick it.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; three to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; values in blue</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example runs 3<i>x</i> + 5 through its machine for <i>x</i> = 4 and writes the same steps underneath. The answer key writes every line of the working, so it can be handed to a student.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     SUBSTITUTION IN ALGEBRA — WORKSHEET GENERATOR (rebuilt 2026-11-30)
+     The teaching tool's model: a rule is a tree; the function machine and the
+     written working are both drawn from it, so they cannot disagree.
+       A  Read the machine     — write the rule a drawn machine follows
+       B  Run the machine      — a value goes in; write it on every wire
+       C  Substitute, then work it out — the first line given as boxes, × written in
+       D  Evaluate             — working lines (or the answer only)
+       E  Same rule, new inputs — a table; from Medium one output is given, find the input
+       F  Spot the mistake     — 34 for 3x, 3 + x for 3x, left to right, (−3)² = −9,
+                                 the lost minus, (3x)² for 3x²
+       G  Words to expressions — write the expression, then use it
+       H  Fluency              — off until ticked
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const MINUS = "−", X = "×", DV = "÷";
+  const fmt = v => { const r = Math.round(v * 10000) / 10000; return (r < 0 ? MINUS : "") + String(Math.abs(r)); };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  /* ---------------------------------------------------------- the rule as a tree (as in the teaching tool) */
+  function tokenize(s){
+    s = s.replace(/−|–/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").replace(/\s+/g, "");
+    const out = []; let i = 0;
+    while(i < s.length){
+      const c = s[i];
+      if(/[0-9.]/.test(c)){ let j = i; while(j < s.length && /[0-9.]/.test(s[j])) j++; out.push({ k:"n", v:parseFloat(s.slice(i, j)) }); i = j; continue; }
+      if(/[a-zA-Z]/.test(c)){ out.push({ k:"v", v:c }); i++; continue; }
+      if("+-*/^()".includes(c)){ out.push({ k:c }); i++; continue; }
+      throw "bad character " + c;
+    }
+    const t2 = [];
+    out.forEach(t => { const p = t2[t2.length - 1]; if(p && (p.k === "n" || p.k === "v" || p.k === ")") && (t.k === "v" || t.k === "(" || (t.k === "n" && p.k !== "n"))) t2.push({ k:"*", imp:true }); t2.push(t); });
+    return t2;
+  }
+  function parse(s){
+    const T = tokenize(s); let i = 0;
+    const peek = () => T[i], eat = k => { if(!T[i] || T[i].k !== k) throw "syntax"; return T[i++]; };
+    function expr(){ let a = term(); while(peek() && (peek().k === "+" || peek().k === "-")){ const op = T[i++].k; a = { t:"bin", op, a, b:term() }; } return a; }
+    function term(){ let a = unary(); while(peek() && (peek().k === "*" || peek().k === "/")){ const tk = T[i++]; a = { t:"bin", op:tk.k, a, b:unary(), imp:!!tk.imp }; } return a; }
+    function unary(){ if(peek() && peek().k === "-"){ i++; const a = unary(); return a.t === "num" ? { t:"num", v:-a.v } : { t:"neg", a }; } if(peek() && peek().k === "+"){ i++; return unary(); } return power(); }
+    function power(){ const b = atom(); if(peek() && peek().k === "^"){ i++; return { t:"bin", op:"^", a:b, b:unary() }; } return b; }
+    function atom(){ const t = peek(); if(!t) throw "end"; if(t.k === "n"){ i++; return { t:"num", v:t.v }; } if(t.k === "v"){ i++; return { t:"var", n:t.v }; } if(t.k === "("){ i++; const e = expr(); eat(")"); return e; } throw "syntax"; }
+    const r = expr(); if(i < T.length) throw "syntax"; return r;
+  }
+  function prep(root){
+    const all = [];
+    (function walk(n, par){ n.par = par; if(n.a) walk(n.a, n); if(n.b) walk(n.b, n); n.id = all.length; all.push(n); n.cst = n.t === "num" || (n.t !== "var" && (!n.a || n.a.cst) && (!n.b || n.b.cst)); })(root, null);
+    return all;
+  }
+  const letters = root => { const s = []; (function w(n){ if(n.t === "var" && !s.includes(n.n)) s.push(n.n); if(n.a) w(n.a); if(n.b) w(n.b); })(root); return s.sort(); };
+  function evalN(n, env){
+    switch(n.t){ case "num": return n.v; case "var": return env[n.n]; case "neg": return -evalN(n.a, env);
+      default: { const a = evalN(n.a, env), b = evalN(n.b, env); return n.op === "+" ? a + b : n.op === "-" ? a - b : n.op === "*" ? a * b : n.op === "/" ? a / b : Math.pow(a, b); } }
+  }
+  function rounds(R){
+    const done = new Set(), out = [], ops = R.all.filter(n => n.t !== "var" && n.t !== "num");
+    let g = 0;
+    while(done.size < ops.length && g++ < 40){
+      const ready = ops.filter(n => !done.has(n.id) && [n.a, n.b].every(c => !c || c.t === "var" || c.t === "num" || done.has(c.id)));
+      out.push(ready); ready.forEach(n => done.add(n.id));
+    }
+    return out;
+  }
+  function mkRule(src, env){ const root = parse(src), all = prep(root); const r = { src, root, all, env }; r.rounds = rounds(r); return r; }
+
+  /* ---------------------------------------------------------- writing it (paper HTML) */
+  // o: { sub, env, done:Set, vals, gaps, brackets:"neg"|"all", notation:"alg"|"sym" }
+  function rnode(n, o, first){
+    const done = o.done && o.done.has(n.id);
+    if(done || n.t === "num" || (n.t === "var" && o.sub)){
+      const v = done ? o.vals[n.id] : n.t === "num" ? n.v : o.env[n.n];
+      const isVal = n.t === "var" && !done;
+      const needB = (isVal && (v < 0 || o.brackets === "all")) || (v < 0 && !first);
+      let h = isVal && o.gaps ? '<span class="gapBox"></span>' : fmt(v);
+      if(needB) h = "(" + h + ")";
+      if(isVal && !o.gaps) h = `<span class="val">${h}</span>`;
+      return { h, p:needB || !(v < 0) ? 5 : 1.5, neg:v < 0 && !needB, letter:false, num:true };
+    }
+    if(n.t === "var") return { h:`<i class="mv">${n.n}</i>`, p:5, letter:true };
+    if(n.t === "neg"){ const a = rnode(n.a, o, false); return { h:MINUS + (a.p < 3 || a.neg ? "(" + a.h + ")" : a.h), p:3 }; }
+    const op = n.op;
+    if(op === "^"){
+      const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+      const base = a.p < 5 || a.neg ? "(" + a.h + ")" : a.h;
+      return { h:base + "<sup>" + b.h.replace(/<[^>]+>/g, "") + "</sup>", p:4, letter:a.letter };
+    }
+    if(op === "/" && o.notation === "alg"){
+      const a = rnode(n.a, o, true), b = rnode(n.b, o, true);
+      return { h:`<span class="fr"><span>${a.h}</span><span>${b.h}</span></span>`, p:4.5 };
+    }
+    const a = rnode(n.a, o, first), b = rnode(n.b, o, false);
+    if(op === "+" || op === "-"){
+      const bh = (op === "-" && b.p <= 1) || b.p < 1 ? "(" + b.h + ")" : b.h;
+      return { h:`${a.h} ${op === "+" ? "+" : MINUS} ${bh}`, p:1 };
+    }
+    const ah = a.p < 2 ? "(" + a.h + ")" : a.h;
+    const bNeedsB = b.p < 2 || (op === "/" && b.p <= 2) || b.neg;
+    const bh = bNeedsB ? "(" + b.h + ")" : b.h;
+    if(op === "*"){
+      const startsNum = !bNeedsB && hasSubVal(n.b, o);
+      if(n.imp && o.notation === "alg" && (b.letter || bNeedsB) && !startsNum) return { h:ah + bh, p:2, letter:a.letter };
+      return { h:`${ah} <span class="${n.imp ? "hid" : "op"}">${X}</span> ${bh}`, p:2 };
+    }
+    return { h:`${ah} ${DV} ${bh}`, p:2 };
+  }
+  function hasSubVal(n, o){
+    if(o.done && o.done.has(n.id)) return true;
+    if(n.t === "var") return !!o.sub;
+    if(n.t === "num") return false;
+    if(n.t === "bin" && (n.op === "+" || n.op === "-")) return false;
+    if(n.t === "bin" && n.op === "^") return hasSubVal(n.a, o);
+    return !!(n.a && hasSubVal(n.a, o));
+  }
+  const symHTML = (R, opts) => rnode(R.root, { sub:false, notation:opts.notation }, true).h;
+  function valsOf(R){ const v = {}; R.all.forEach(n => { v[n.id] = evalN(n, R.env); }); return v; }
+  // line k: k rounds already done (k = 0 is the substitution)
+  function lineHTML(R, k, opts, gaps){
+    const vals = valsOf(R), done = new Set();
+    for(let j = 0; j < k; j++) R.rounds[j].forEach(n => done.add(n.id));
+    return rnode(R.root, { sub:true, env:R.env, done, vals, gaps, brackets:opts.brackets, notation:opts.notation }, true).h;
+  }
+  const envHTML = R => letters(R.root).map(l => `<i class="mv">${l}</i> = ${fmt(R.env[l])}`).join(", ");
+  const answer = R => evalN(R.root, R.env);
+
+  /* ---------------------------------------------------------- the machine on paper (mm) */
+  function boxLabel(n){
+    if(n.t === "neg") return MINUS + "( )";
+    const one = [n.a, n.b].filter(c => c && !c.cst).length === 1;
+    const sym = { "+":"+", "-":MINUS, "*":X, "/":DV, "^":"^" }[n.op];
+    if(!one) return sym;
+    const c = n.a.cst ? "a" : "b", k = evalN(c === "a" ? n.a : n.b, {}), ks = k < 0 ? "(" + fmt(k) + ")" : fmt(k);
+    if(n.op === "^") return c === "a" ? ks + "^□" : k === 2 ? "( )²" : k === 3 ? "( )³" : "( )^" + ks;
+    if(c === "a" && (n.op === "-" || n.op === "/")) return ks + " " + sym + " □";
+    return sym + " " + ks;
+  }
+  function machineLayout(R){
+    const nodes = [], leaves = [];
+    (function w(n){ if(n.cst) return; if(n.t === "var"){ n.row = leaves.length; leaves.push(n); n.col = 0; n.kids = []; nodes.push(n); return; }
+      [n.a, n.b].forEach(c => c && w(c));
+      n.kids = [n.a, n.b].filter(c => c && !c.cst);
+      n.col = Math.max(...n.kids.map(c => c.col)) + 1;
+      n.row = n.kids.reduce((s, c) => s + c.row, 0) / n.kids.length;
+      nodes.push(n);
+    })(R.root);
+    return { nodes, leaves, maxCol:R.root.col };
+  }
+  /* mode: "rule" (letters in, ? out) | "run" (values in, blanks on the wires) | "key" (values on every wire) */
+  function machineSVG(R, w, mode, opts, fs){
+    const L = machineLayout(R), cols = L.maxCol + 2, rows = L.leaves.length;
+    w = Math.min(w, cols * 23);
+    const bw = opts.bw, col = { box:bw ? "#111827" : "#475569", fill:bw ? "#fff" : "#f8fafc", wire:bw ? "#111827" : "#94a3b8", inp:bw ? "#111827" : "#2563eb", inpF:bw ? "#fff" : "#eff6ff", out:bw ? "#111827" : "#16a34a", outF:bw ? "#fff" : "#f0fdf4", val:bw ? "#111827" : "#1d4ed8", key:"#15803d", blank:"#111827" };
+    fs = fs || 3.5;
+    const rowH = fs * 4.6, H = rows * rowH + fs * 2.6, top = fs * 2.2;
+    const colW = w / cols, bwid = Math.min(colW * .62, fs * 6.2), bh = fs * 2.6;
+    const Xc = c => colW * (c + .5), Yr = r => top + rowH * r + rowH * .5;
+    const vals = valsOf(R);
+    let g = "";
+    const n2 = v => v.toFixed(2);
+    const T = (x, y, s, fill, size, weight, italic) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size || fs)}" fill="${fill}" font-weight="${weight || 600}"${italic ? ' font-style="italic"' : ""} text-anchor="middle" dominant-baseline="central">${esc(s)}</text>`;
+    const blankBox = (x, y, ww) => `<rect x="${n2(x - ww / 2)}" y="${n2(y - fs * .75)}" width="${n2(ww)}" height="${n2(fs * 1.5)}" rx="${n2(fs * .25)}" fill="#fff" stroke="${col.blank}" stroke-width="${n2(fs * .07)}"/>`;
+    const right = n => n.t === "var" ? Xc(0) + bwid * .4 : Xc(n.col) + bwid / 2;
+    // wires first
+    L.nodes.forEach(n => {
+      n.kids.forEach(c => {
+        const sx = right(c), sy = Yr(c.row), px = Xc(n.col) - bwid / 2, py = Yr(n.row), ex = px - Math.min(fs * 1.6, colW * .14);
+        const d = Math.abs(sy - py) > .1 ? `M${n2(sx)} ${n2(sy)} H${n2(ex)} V${n2(py)} H${n2(px)}` : `M${n2(sx)} ${n2(sy)} H${n2(px)}`;
+        g += `<path d="${d}" fill="none" stroke="${col.wire}" stroke-width="${n2(fs * .12)}"/>`;
+        g += `<polygon points="${n2(px)},${n2(py)} ${n2(px - fs * .6)},${n2(py - fs * .38)} ${n2(px - fs * .6)},${n2(py + fs * .38)}" fill="${col.wire}"/>`;
+      });
+    });
+    const ry = Yr(R.root.row);
+    g += `<path d="M${n2(right(R.root))} ${n2(ry)} H${n2(Xc(L.maxCol + 1) - bwid * .42)}" fill="none" stroke="${col.wire}" stroke-width="${n2(fs * .12)}"/>`;
+    // inputs
+    L.leaves.forEach(v => {
+      const x = Xc(0), y = Yr(v.row), ww = bwid * .8, hh = bh;
+      g += `<rect x="${n2(x - ww / 2)}" y="${n2(y - hh / 2)}" width="${n2(ww)}" height="${n2(hh)}" rx="${n2(hh * .3)}" fill="${col.inpF}" stroke="${col.inp}" stroke-width="${n2(fs * .1)}" stroke-dasharray="${n2(fs * .5)} ${n2(fs * .35)}"/>`;
+      if(mode === "rule") g += T(x, y, v.n, col.inp, fs * 1.25, 600, true);
+      else g += T(x, y, fmt(R.env[v.n]), col.val, fs * 1.1, 800);
+    });
+    // boxes, and the value on each wire after them
+    L.nodes.forEach(n => {
+      if(n.t === "var") return;
+      const x = Xc(n.col), y = Yr(n.row);
+      g += `<rect x="${n2(x - bwid / 2)}" y="${n2(y - bh / 2)}" width="${n2(bwid)}" height="${n2(bh)}" rx="${n2(fs * .5)}" fill="${col.fill}" stroke="${col.box}" stroke-width="${n2(fs * .12)}"/>`;
+      const lab = boxLabel(n);
+      g += T(x, y, lab, "#0f172a", lab.length > 5 ? fs * .95 : fs * 1.15, 700);
+      if(n !== R.root && mode !== "rule"){
+        const wx = (x + bwid / 2 + Xc(n.col + 1) - bwid / 2) / 2, wy = y - bh / 2 - fs * .95;
+        if(mode === "run") g += blankBox(wx, wy, Math.min(colW * .8, fs * 4.4));
+        else g += T(wx, wy, fmt(vals[n.id]), col.key, fs * .95, 800);
+      }
+    });
+    // output
+    const ox = Xc(L.maxCol + 1), oy = ry, ow = bwid * .84;
+    g += `<rect x="${n2(ox - ow / 2)}" y="${n2(oy - bh / 2)}" width="${n2(ow)}" height="${n2(bh)}" rx="${n2(bh * .3)}" fill="${col.outF}" stroke="${col.out}" stroke-width="${n2(fs * .1)}" stroke-dasharray="${n2(fs * .5)} ${n2(fs * .35)}"/>`;
+    if(mode === "key") g += T(ox, oy, fmt(answer(R)), col.key, fs * 1.1, 800);
+    else if(mode === "rule") g += T(ox, oy, "?", "#6b7280", fs * 1.2, 700);
+    const ly = Yr(0) - bh / 2 - fs * .7;
+    g += T(Xc(0), ly, "IN", "#94a3b8", fs * .62, 900) + T(ox, Yr(R.root.row) - bh / 2 - fs * .7, "OUT", "#94a3b8", fs * .62, 900);
+    return `<svg class="mach" viewBox="0 0 ${n2(w)} ${n2(H)}" width="${n2(w)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+
+  /* ---------------------------------------------------------- the rules for each level */
+  const LV = [
+    { k:"sweet",  name:"Sweet",     ex:"one operation, 1 to 12",            cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",      ex:"two operations: order matters",     cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium",    ex:"two letters, x twice, squares",     cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",     ex:"negative values",                   cls:"spicy",  col:"#dc2626" },
+    { k:"hot",    name:"Extra Hot", ex:"three letters, negatives",          cls:"hot",    col:"#991b1b" }
+  ];
+  const POOL = {
+    sweet:["x + B", "x - B", "Ax", "x / A", "B + x", "C - x"],
+    mild:["Ax + B", "Ax - B", "A(x + B)", "(x + B) / A", "x / A + B", "C - Ax", "A(x - B)", "x^2 + B"],
+    medium:["Ax + By", "xy", "Ax - y", "x(y + B)", "(x + y) / A", "x^2 + y", "x^2 + Ax", "Ax^2", "(Ax)^2", "x(x + B)", "xy + B", "Ax + x"],
+    spicy:["Ax + B", "x^2", "x^2 + B", "Ax^2", "B - x", "Ax - B", "x^2 - Ax", "A(x - B)", "xy", "Ax + y", "x - y", "-x + B"],
+    hot:["xy + z", "Ax + By - z", "x(y + z)", "(x + y) / z", "x^2 - yz", "xyz", "A(x - y) + z", "xy - Az"]
+  };
+  const LETTERSETS = { one:["n", "m", "k", "p", "t", "a", "b", "c", "d", "h", "r", "w"], two:[["a", "b"], ["m", "n"], ["p", "q"], ["s", "t"], ["c", "d"]], three:[["a", "b", "c"], ["p", "q", "r"], ["u", "v", "w"]] };
+  function fill(tpl, opts){
+    const xs = /x/.test(tpl), ys = /y/.test(tpl), zs = /z/.test(tpl);
+    let map = { x:"x", y:"y", z:"z" };
+    if(opts.letters === "any"){
+      if(zs){ const s = pick(LETTERSETS.three); map = { x:s[0], y:s[1], z:s[2] }; }
+      else if(ys){ const s = pick(LETTERSETS.two); map = { x:s[0], y:s[1] }; }
+      else map.x = pick(LETTERSETS.one);
+    }
+    return [...tpl].map(c => c === "A" ? R(2, 9) : c === "B" ? R(1, 12) : c === "C" ? R(20, 40) : map[c] || c).join("");
+  }
+  function okEnv(all, env, neg, cap){
+    for(const n of all){ const v = evalN(n, env); if(!isFinite(v) || Math.abs(v - Math.round(v)) > 1e-9 || Math.abs(v) > cap) return false; if(!neg && v < 0) return false; }
+    return true;
+  }
+  function sampleEnv(root, all, level, avoid){
+    const L = letters(root), neg = level === "spicy" || level === "hot";
+    for(let t = 0; t < 500; t++){
+      const env = {};
+      L.forEach(l => { env[l] = neg ? (Math.random() < .6 ? -R(1, 9) : R(1, 9)) : level === "sweet" ? R(1, 12) : R(1, 10); });
+      if(neg && !L.some(l => env[l] < 0)) continue;
+      const key = L.map(l => env[l]).join(",");
+      if(avoid && avoid.has(key)) continue;
+      if(okEnv(all, env, neg, level === "hot" ? 300 : 200)) return env;
+    }
+    return null;
+  }
+  function makeRule(level, opts, used, sec){
+    const key = "tp:" + (sec || "") + level;
+    if(!used[key] || !used[key].length) used[key] = shuffle(POOL[level]);
+    const tpls = used[key];
+    for(let t = 0; t < 300; t++){
+      const tpl = t < 60 ? tpls[tpls.length - 1] : pick(POOL[level]);
+      const src = fill(tpl, opts);
+      if(used.has("r:" + src) && t < 200) continue;
+      let r; try { r = mkRule(src, {}); } catch(e){ continue; }
+      const env = sampleEnv(r.root, r.all, level);
+      if(!env) continue;
+      used.add("r:" + src); r.env = env;
+      if(tpls[tpls.length - 1] === tpl) tpls.pop();
+      return r;
+    }
+    return mkRule("3x + 5", { x:4 });
+  }
+  function newEnv(r, level, avoid){ const e = sampleEnv(r.root, r.all, level, avoid); return e; }
+
+  /* ---------------------------------------------------------- spot the mistake */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistake(level, opts, i, used){
+    const neg = level === "spicy" || level === "hot";
+    const kinds = ["glue", "plus", "order"].concat(level !== "sweet" && level !== "mild" ? ["power"] : []).concat(neg ? ["negsq", "sign"] : []);
+    const mk = neg ? (i % 2 ? pick(["negsq", "sign"]) : pick(kinds)) : kinds[(i + R(0, kinds.length - 1)) % kinds.length];
+    const L = opts.letters === "any" ? pick(LETTERSETS.one) : "x";
+    let src, env, wrong, why;
+    if(mk === "glue"){ const A = R(2, 9), B = R(1, 12), v = R(2, 9); src = `${A}${L} + ${B}`; env = { [L]:v }; wrong = [`${A}${v} + ${B}`, fmt(A * 10 + v + B)]; why = `${A}${L} means ${A} ${X} ${L}. Putting ${v} next to ${A} made the number ${A}${v}; it should be ${A} ${X} ${v} = ${A * v}.`; }
+    else if(mk === "plus"){ const A = R(3, 9), B = R(1, 12), v = R(2, 9); src = `${A}${L} + ${B}`; env = { [L]:v }; wrong = [`${A} + ${v} + ${B}`, fmt(A + v + B)]; why = `${A}${L} is ${A} ${X} ${L}, not ${A} + ${L}. A number written next to a letter means multiply.`; }
+    else if(mk === "order"){ const A = R(2, 9), B = R(2, 9), v = R(2, 6); src = `${B} + ${A}${L}`; env = { [L]:v }; wrong = [`${B} + ${A} = ${A + B},  ${A + B} ${X} ${v}`, fmt((A + B) * v)]; why = `The multiplication comes first: ${A} ${X} ${v} = ${A * v}, then ${B} + ${A * v}. Adding ${B} and ${A} first works left to right, which is not the order of operations.`; }
+    else if(mk === "power"){ const A = R(2, 5), v = R(2, 5); src = `${A}${L}^2`; env = { [L]:v }; wrong = [`(${A} ${X} ${v})²`, fmt((A * v) * (A * v))]; why = `In ${A}${L}² only ${L} is squared: ${v}² = ${v * v}, then ${A} ${X} ${v * v}. Squaring ${A} ${X} ${v} would need brackets: (${A}${L})².`; }
+    else if(mk === "negsq"){ const v = -R(2, 9), B = R(1, 9); src = `${L}^2 + ${B}`; env = { [L]:v }; wrong = [`${MINUS}${-v}² + ${B}`, fmt(-(v * v) + B)]; why = `${L} is ${fmt(v)}, so ${L}² is (${fmt(v)})² = ${fmt(v)} ${X} ${fmt(v)} = ${v * v}: a negative times a negative is positive. Without brackets, ${MINUS}${-v}² squares only the ${-v}.`; }
+    else { const v = -R(2, 9), B = R(5, 15); src = `${B} - ${L}`; env = { [L]:v }; wrong = [`${B} ${MINUS} ${-v}`, fmt(B + v)]; why = `${L} is ${fmt(v)}, so it goes in with its sign: ${B} ${MINUS} (${fmt(v)}) = ${B} + ${-v} = ${B - v}. The minus sign of the value was dropped.`; }
+    const r = mkRule(src, env);
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    return { r, mk, wrong, why, name:used.names.pop() };
+  }
+
+  /* ---------------------------------------------------------- expressions from words */
+  const CTX = [
+    { lv:["sweet", "mild", "medium"], L:"k", tpl:(a, b) => `A taxi charges <b>$${b}</b> to start, plus <b>$${a}</b> for every kilometre. Write an expression for the cost of a trip of <i>k</i> km.`, expr:(a, b) => `${a}k + ${b}`, a:[2, 4], b:[3, 8], v:[5, 15], ask:v => `Find the cost of a ${v} km trip.`, pre:"$", unit:"" },
+    { lv:["sweet", "mild", "medium"], L:"w", tpl:(a, b) => `Ari has <b>$${b}</b> saved and saves <b>$${a}</b> each week. Write an expression for his savings after <i>w</i> weeks.`, expr:(a, b) => `${b} + ${a}w`, a:[5, 20], b:[10, 60], v:[4, 12], ask:v => `How much has he saved after ${v} weeks?`, pre:"$", unit:"" },
+    { lv:["mild", "medium"], L:"n", tpl:(a, b) => `A gym charges a <b>$${b}</b> joining fee and <b>$${a}</b> per visit. Write an expression for the cost of <i>n</i> visits.`, expr:(a, b) => `${a}n + ${b}`, a:[4, 9], b:[20, 50], v:[6, 20], ask:v => `What do ${v} visits cost?`, pre:"$", unit:"" },
+    { lv:["mild", "medium"], L:"p", tpl:(a, b) => `A pizza costs <b>$${b}</b> plus <b>$${a}</b> per extra topping, shared equally between 2 people. Write an expression for what each person pays for <i>p</i> toppings.`, expr:(a, b) => `(${a}p + ${b}) / 2`, a:[2, 2], b:[14, 24], v:[1, 6], ask:v => `What does each pay with ${v} toppings?`, pre:"$", unit:"", even:true },
+    { lv:["medium", "spicy", "hot"], L2:["a", "c"], tpl:(a, b) => `Adult tickets cost <b>$${a}</b> and child tickets <b>$${b}</b>. Write an expression for the cost of <i>a</i> adult and <i>c</i> child tickets.`, expr:(a, b) => `${a}a + ${b}c`, a:[12, 25], b:[6, 11], v2:[[1, 4], [1, 5]], ask2:(x, y) => `Find the cost for ${x} adults and ${y} children.`, pre:"$", unit:"" },
+    { lv:["medium", "spicy", "hot"], L2:["l", "w"], tpl:() => `A rectangle has length <i>l</i> cm and width <i>w</i> cm. Write an expression for its perimeter.`, expr:() => `2(l + w)`, a:[0, 0], b:[0, 0], v2:[[5, 15], [2, 9]], ask2:(x, y) => `Find the perimeter when <i>l</i> = ${x} and <i>w</i> = ${y}.`, pre:"", unit:" cm" },
+    { lv:["spicy", "hot"], L2:["t", "h"], tpl:(a) => `At midnight the temperature is <i>t</i> °C. It falls <b>${a} °C</b> every hour. Write an expression for the temperature after <i>h</i> hours.`, expr:(a) => `t - ${a}h`, a:[2, 4], b:[0, 0], v2:[[-6, 4], [2, 6]], ask2:(x, y) => `Find the temperature after ${y} hours if <i>t</i> = ${fmt(x)}.`, pre:"", unit:" °C" },
+    { lv:["spicy", "hot"], L:"d", tpl:(a, b) => `A diver starts at the surface and goes down <b>${a} m</b> each minute, then rises <b>${b} m</b>. Write an expression for her height (above the surface) after <i>d</i> minutes of going down.`, expr:(a, b) => `${b} - ${a}d`, a:[3, 6], b:[2, 5], v:[2, 8], ask:v => `Find her height after ${v} minutes.`, pre:"", unit:" m" }
+  ];
+  function context(level, used){
+    const pool = CTX.filter(c => c.lv.includes(level));
+    let c = pick(pool);
+    for(let t = 0; t < 6 && used.has("c:" + CTX.indexOf(c)); t++) c = pick(pool);
+    used.add("c:" + CTX.indexOf(c));
+    let a = R(c.a[0], c.a[1]), b = R(c.b[0], c.b[1]);
+    if(c.even && b % 2) b++;
+    let env, ask;
+    if(c.L2){ let x = R(c.v2[0][0], c.v2[0][1]), y = R(c.v2[1][0], c.v2[1][1]); if(c.L2[0] === "t" && x === 0) x = -3; env = { [c.L2[0]]:x, [c.L2[1]]:y }; ask = c.ask2(x, y); }
+    else { const v = R(c.v[0], c.v[1]); env = { [c.L]:v }; ask = c.ask(v); }
+    const r = mkRule(c.expr(a, b), env);
+    return { r, text:c.tpl(a, b), ask, pre:c.pre, unit:c.unit };
+  }
+
+  /* ---------------------------------------------------------- the problem types */
+  const EXR = () => mkRule("3x + 5", { x:4 });
+  /* the machine in a type card, as chips: IN → boxes → OUT, with the numbers on the wires if given */
+  const chips = (parts, wires) => '<span class="chipM">' + parts.map((s, i) => `<span class="cm ${i === 0 ? "in" : i === parts.length - 1 ? "out" : "box"}">${s}</span>`
+    + (i < parts.length - 1 ? `<span class="cw">${wires && i > 0 && wires[i - 1] != null ? `<b>${wires[i - 1]}</b>` : ""}→</span>` : "")).join("") + "</span>";
+  const exOpts = { notation:"alg", brackets:"neg", bw:false };
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, title:"Read the machine",
+      desc:"A function machine is drawn. Students write the rule it follows as an expression — in the order the boxes work.",
+      ex:() => chips(['<i>x</i>', '× 3', '+ 5', '?']) + '<span class="arrow">⇒</span><span class="m">3<i>x</i> + 5</span>',
+      head:() => "Read the machine. Write the rule as an expression.",
+      make:(level, i, n, opts, used) => ({ r:makeRule(level, opts, used, "A") }),
+      card:(q, n, opts, key, w) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="pic">${machineSVG(q.r, w - 8, "rule", opts, FS[opts.density])}</div></div>`
+        + (key ? keyLine("Rule", symHTML(q.r, opts)) : ansLine("Rule:", "")) + "</div>" },
+    { k:"B", col:"#0d9488", bg:"#f0fdfa", n:4, title:"Run the machine",
+      desc:"A value goes in. Students write the number on every wire, box by box, and what comes out — the order of operations as a picture.",
+      ex:() => chips(['4', '× 3', '+ 5', '17'], ['12']),
+      head:() => "Run the machine. Write the number on each wire, then what comes out.",
+      make:(level, i, n, opts, used) => ({ r:makeRule(level, opts, used, "B") }),
+      card:(q, n, opts, key, w) => `<div class="qCard">${top(q, n, `<span class="vals">${envHTML(q.r)}</span>`)}<div class="pic">${machineSVG(q.r, w, key ? "key" : "run", opts, FS[opts.density])}</div></div>` },
+    { k:"C", col:"#7c3aed", bg:"#faf5ff", n:4, title:"Substitute, then work it out",
+      desc:"The first line is given with a box where each letter was — and the hidden × written in. Students fill the boxes, then one step per line.",
+      ex:() => '<span class="m">3<i>x</i> + 5 = 3 <span class="hid">×</span> ☐ + 5 = …</span>',
+      head:() => "Substitute, then work it out. Each number goes where its letter was.",
+      make:(level, i, n, opts, used) => ({ r:makeRule(level, opts, used, "C") }),
+      card:(q, n, opts, key) => {
+        const r = q.r, k = r.rounds.length;
+        let body = `<div class="wkLines">`;
+        body += `<div class="wkLine${key ? "" : " given"}"><span class="eq">=</span><span>${key ? lineHTML(r, 0, opts, false) : lineHTML(r, 0, opts, true)}</span></div>`;
+        for(let j = 1; j <= k; j++) body += `<div class="wkLine"><span class="eq">=</span>${key ? `<span>${lineHTML(r, j, opts, false)}</span>` : '<span class="ln"></span>'}</div>`;
+        body += "</div>";
+        return `<div class="qCard">${top(q, n, `<span class="expr">${symHTML(r, opts)}</span><span class="when">when</span><span class="vals">${envHTML(r)}</span>`)}${body}</div>`;
+      } },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:6, title:"Evaluate",
+      desc:"The expression and the values. Working lines then the answer, or the answer only (a setting).",
+      ex:() => '<span class="m">2(<i>x</i> + 3) when <i>x</i> = 5 → 16</span>',
+      head:() => "Evaluate each expression.",
+      make:(level, i, n, opts, used) => ({ r:makeRule(level, opts, used, "D") }),
+      card:(q, n, opts, key) => {
+        const r = q.r, k = r.rounds.length;
+        const head = `<span class="expr">${symHTML(r, opts)}</span><span class="when">when</span><span class="vals">${envHTML(r)}</span>`;
+        if(key){
+          let b = '<div class="wkLines">';
+          for(let j = 0; j <= k; j++) b += `<div class="wkLine"><span class="eq">=</span><span>${lineHTML(r, j, opts, false)}</span></div>`;
+          return `<div class="qCard">${top(q, n, head)}${b}</div></div>`;
+        }
+        const lines = opts.work === "lines" ? Math.max(1, k) : 0;
+        return `<div class="qCard">${top(q, n, head)}<div class="wkLines">${'<div class="wkLine"><span class="eq">=</span><span class="ln"></span></div>'.repeat(lines + 1)}</div></div>`;
+      } },
+    { k:"E", col:"#16a34a", bg:"#f0fdf4", n:2, title:"Same rule, new inputs",
+      desc:"One rule, four inputs: students fill in each output. From Medium one output is given and the input is missing — run the machine backwards.",
+      ex:() => '<span class="m"><i>x</i>: 1, 2, 3, 4 → 2<i>x</i> + 1: 3, 5, 7, ?</span>',
+      head:o => o.levels.some(l => l !== "sweet" && l !== "mild") ? "Same rule, new inputs. Complete the table. A missing input? Run the machine backwards." : "Same rule, new inputs. Complete the table.",
+      cols:o => Math.min(o.cols, 2),
+      na:o => false,
+      make:(level, i, n, opts, used) => {
+        const L1 = level === "sweet" || level === "mild" || level === "medium";
+        // one letter only: a table of one input row
+        const neg = level === "spicy" || level === "hot";
+        let r, l, cand;
+        for(let t = 0; t < 60; t++){
+          r = makeRule(level === "hot" ? "spicy" : level === "medium" ? "mild" : level, opts, used, "E");
+          if(letters(r.root).length !== 1) continue;
+          l = letters(r.root)[0]; cand = [];
+          for(let v = neg ? -9 : 0; v <= 48; v++){ if(okEnv(r.all, { [l]:v }, neg, 400)) cand.push(v); }
+          if(cand.length >= 4) break;
+        }
+        const near = cand.sort((a, b) => Math.abs(a) - Math.abs(b) || a - b).slice(0, 10);
+        let ins = shuffle(near).slice(0, 4);
+        if(neg && !ins.some(v => v < 0) && near.some(v => v < 0)) ins[0] = near.find(v => v < 0 && !ins.includes(v)) ?? ins[0];
+        ins = [...new Set(ins)].sort((a, b) => a - b);
+        /* finding an input means running the machine backwards: only where that has one answer (no squares, the letter once) */
+        let once = 0; r.all.forEach(nd => { if(nd.t === "var") once++; });
+        const invertible = once === 1 && !/\^/.test(r.src);
+        const back = !L1 || level === "medium" ? (invertible ? R(0, ins.length - 1) : -1) : -1;
+        return { r, l, ins, back };
+      },
+      card:(q, n, opts, key) => {
+        const outs = q.ins.map(v => evalN(q.r.root, { [q.l]:v }));
+        const hdr = `<tr><th><i class="mv">${q.l}</i></th>${q.ins.map((v, j) => `<td class="${j === q.back ? (key ? "k" : "") : ""}">${j === q.back && !key ? "" : fmt(v)}</td>`).join("")}</tr>`;
+        const row = `<tr><th>${symHTML(q.r, opts)}</th>${outs.map((v, j) => `<td class="${j === q.back ? "" : (key ? "k" : "")}">${j === q.back || key ? fmt(v) : ""}</td>`).join("")}</tr>`;
+        return `<div class="qCard">${top(q, n, `<span class="word">Rule: </span><span class="expr">${symHTML(q.r, opts)}</span>`)}<div class="pic left"><table class="tbl">${hdr}${row}</table></div></div>`;
+      } },
+    { k:"F", col:"#db2777", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"A worked answer with a classic error: 34 for 3x when x = 4, 3 + x for 3x, adding before multiplying, (3x)² for 3x², (−3)² = −9, or a dropped minus. Students explain it and fix it.",
+      ex:() => '<span class="m">3<i>x</i> + 5, <i>x</i> = 4: 34 + 5 = 39</span><span class="arrow">→</span><span class="m">3 × 4 + 5 = 17</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then find the right answer.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistake(level, opts, i, used),
+      card:(q, n, opts, key) => {
+        const r = q.r;
+        const said = `<div class="said"><b>${esc(q.name)}</b> worked out <span class="vals">${symHTML(r, opts)}</span> when <span class="vals">${envHTML(r)}</span>:<div class="saidM">${q.wrong[0]} = ${q.wrong[1]}</div></div>`;
+        const body = key ? keyLine("", q.why) + keyLine("Right answer", `${lineHTML(r, 0, opts, false)} = ${fmt(answer(r))}`)
+          : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("Right answer =", "")}`;
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div>${body}</div>`;
+      } },
+    { k:"G", col:"#c2410c", bg:"#fff7ed", n:2, title:"Write it, then use it",
+      desc:"A situation in words. Students write an expression with the letter given, then substitute to answer the question — the content statement's \"create, then evaluate\".",
+      ex:() => '<span class="m">$5 start + $3 per km → 3<i>k</i> + 5; <i>k</i> = 8 → $29</span>',
+      head:() => "Write an expression, then use it.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => context(level, used),
+      card:(q, n, opts, key) => {
+        const r = q.r, ans = answer(r);
+        const body = key ? keyLine("Expression", symHTML(r, opts)) + keyLine("Answer", `${lineHTML(r, 0, opts, false)} = ${q.pre}${fmt(ans)}${q.unit}`)
+          : ansLine("Expression:", "") + `<div class="qText">${q.ask}</div>` + lines(1) + ansLine("Answer:", q.unit.trim());
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="qText">${q.text}${key ? " " + q.ask : ""}</div></div>${body}</div>`;
+      } },
+    { k:"H", col:"#475569", bg:"#f8fafc", n:12, off:true, title:"Fluency — evaluate",
+      desc:"Bare questions, no working space; good as a warm-up page on its own.",
+      ex:() => '<span class="m">4<i>a</i> − 3, <i>a</i> = 5 →</span><span style="display:inline-block;width:2.2em;border-bottom:1.6px solid currentColor"></span>',
+      head:() => "Fluency. Evaluate each expression.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => ({ r:makeRule(level, opts, used, "H") }),
+      card:(q, n, opts, key) => `<div class="qCard flu">${top(q, n, `<span class="expr">${symHTML(q.r, opts)}</span><span class="word">=</span>` + (key ? `<span class="fluAns">${fmt(answer(q.r))}</span>` : '<span class="ln"></span>'))}<div class="fluWhen">when ${envHTML(q.r)}</div></div>` }
+  ];
+
+  /* ---------------------------------------------------------- card pieces */
+  const FS = { roomy:4.1, normal:3.6, tight:3.1 };
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab, u) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span>${u ? `<span class="u">${esc(u)}</span>` : ""}</div>`;
+
+  /* ---------------------------------------------------------- worked example */
+  function example(opts){
+    const r = mkRule("3x + 5", { x:4 }), o = Object.assign({}, opts);
+    const fig = machineSVG(r, 70, "key", o, 3.4);
+    const l = [symHTML(r, o), lineHTML(r, 0, o, false), lineHTML(r, 1, o, false), lineHTML(r, 2, o, false)];
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span class="nt">3<i>x</i> + 5 when <i>x</i> = 4</span></div>`
+      + `<div class="exLine"><span class="k">THE MACHINE</span>${X} 3, then + 5: 4 → 12 → 17</div>`
+      + `<div class="exLine"><span class="k">WRITTEN</span>${l[0]} = ${l[1]} = ${l[2]} = ${l[3]}</div>`
+      + `<div class="exLine"><span class="k">REMEMBER</span>3<i>x</i> means 3 <span class="hid">${X}</span> <i>x</i> — so it is 3 ${X} 4, not 34</div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Substitution in Algebra", code:"MA4-ALG-C-01", levels:LV, defaultLevels:["mild"], types:TYPES,
+    readOpts:o => Object.assign(o, { notation:document.getElementById("notationSel").value, letters:document.getElementById("letterSel").value,
+      brackets:document.getElementById("brackSel").value, work:document.getElementById("workSel").value }),
+    sig:o => [o.letters, o.work].join(),
+    regen:["letterSel", "workSel"], redraw:["notationSel", "brackSel"],
+    example,
+    shrinkSel:".expr, .word, .fluAns, .vals",
+    yourTurn:[
+      "Design a machine with two boxes that turns 4 into 23. Write its rule as an expression. Can you find a different machine that does the same?",
+      "Find a value of x that makes 3x + 5 and 5x − 3 equal. Show each substitution.",
+      "Write an expression that gives 10 when x = 2 and 20 when x = 4. Is there more than one?",
+      "Why is (−3)² equal to 9, but −3² equal to −9? Draw a machine for each.",
+      "Pick a rule. Put 1, 2, 3, 4 and 5 through it. What do you notice about the outputs?"
+    ],
+    reset:() => { ["notationSel:alg", "letterSel:x", "brackSel:neg", "workSel:lines"].forEach(s => { const [id, v] = s.split(":"); document.getElementById(id).value = v; }); }
+  });
+  window.__WS__ = Object.assign(F, { mkRule, parse, prep, evalN, lineHTML, symHTML, rounds, makeRule, mistake, context, answer, machineSVG, letters });
+})();
+</script>
+</body>
+</html>

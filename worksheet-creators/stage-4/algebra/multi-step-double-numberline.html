@@ -1772,5 +1772,21 @@
 
 })();
 </script>
+<style>@media (max-width:700px){ .typeEx .m{ white-space:normal; } }</style>
+<script>
+/* On a phone the A4 preview is scaled to the screen (screen only: the print is untouched). A control
+   that redraws the paper measures it unzoomed, so the zoom comes off first and goes back on after. */
+(function(){
+  var out = document.getElementById('out'); if(!out) return;
+  function fit(){ out.style.zoom = ''; var pg = out.querySelector('.page'); if(!pg) return; var a = out.clientWidth, w = pg.offsetWidth + 2; if(a && w > a) out.style.zoom = String(Math.max(.3, a / w)); }
+  var t = 0, later = function(ms){ clearTimeout(t); t = setTimeout(fit, ms); };
+  new MutationObserver(function(){ later(60); }).observe(out, { childList:true });
+  function unzoom(e){ if(out.style.zoom && !out.contains(e.target)){ out.style.zoom = ''; later(80); } }
+  document.addEventListener('change', unzoom, true); document.addEventListener('click', unzoom, true);
+  addEventListener('resize', function(){ later(120); });
+  addEventListener('beforeprint', function(){ out.style.zoom = ''; }); addEventListener('afterprint', fit);
+  fit();
+})();
+</script>
 </body>
 </html>

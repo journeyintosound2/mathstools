@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fraction to Percentage — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets converting fractions to percentages on a double number line: one part first, then count on; convert; percentages back to fractions; compare; spot the mistake; use it — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- fraction to percentage's own pieces ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.4mm; }
+    .qHead .qText, .qHead .said{ margin:0; flex:1 1 auto; min-width:0; }
+    .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em; font-size:.9em; }
+    .fr > span{ padding:0 .14em; } .fr > span:first-child{ border-bottom:1.3px solid currentColor; }
+    .pc{ color:#1d4ed8; } .tg{ color:#db2777; }
+    .bw .pc, .bw .tg{ color:inherit; }
+    .wk{ font-family:var(--mathFont); font-weight:600; font-size:calc(16.5px * var(--fs)); display:flex; flex-direction:column; gap:1mm; }
+    .wk .row{ display:flex; align-items:center; gap:1.4mm; min-height:calc(var(--lineH) * .95); flex-wrap:nowrap; white-space:nowrap; }
+    .wk .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; width:16mm; flex:0 0 auto; }
+    .gl{ display:inline-block; min-width:11mm; border-bottom:1.6px solid #111827; height:1.05em; text-align:center; }
+    .gl.w{ min-width:16mm; }
+    .isKey .gl{ border-bottom-color:transparent; color:#15803d; font-weight:800; }
+    .cmp{ display:inline-grid; place-items:center; width:9mm; height:9mm; border:1.4px solid #111827; border-radius:50%; font-weight:800; }
+    .isKey .cmp{ border-color:#15803d; color:#15803d; }
+    .nlp{ display:block; margin:.6mm auto 0; overflow:visible; }
+    .said .vals{ margin:0 .2em; }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Fraction to Percentage &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/number/fraction-to-percentage/">Fraction to Percentage</a> teaching tool (and its <a href="/online-quizzes/stage-4/number/fraction-to-percentage.html">Student Quiz</a>). On the double number line the fraction sits above and the percentage below, so <b>the whole is 100%</b>: find what <b>one part</b> is worth (100% &divide; the bottom number), then <b>count on</b>. The picture fades section by section, then the sheet runs the other way, compares, fixes mistakes and uses it.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The fractions &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Whole-number percentages</button>
+            <button type="button" data-quick="mild,medium">Into decimals</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note">These are the tool's three tiers, with Friendly split in two. <b>Sweet</b> and <b>Mild</b> give whole-number percentages (60%), <b>Medium</b> percentages that stop but are not whole (12.5%), <b>Spicy</b> percentages that never stop (33&#8531;%). Every fraction is checked <i>after</i> simplifying, so 2/8 never sneaks into Medium as a quarter.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Options</p>
+          <div class="bandGrid">
+            <div>
+              <label for="recSel">Recurring answers in Spicy</label>
+              <select id="recSel">
+                <option value="mixed" selected>As a mixed number (33&#8531;%)</option>
+                <option value="dot">To 1 decimal place (33.3%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="pastToggle" /><span class="track"></span><span>Include fractions past one whole (125%)</span></label>
+          </div>
+          <p class="note"><b>Past one whole</b> lets some fractions be bigger than 1 (5/4 = 125%) in A, B and C; the number line is drawn past 100%.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The picture fades: <b>A</b> is the tool's first reveal (the whole cut into parts, the fraction marked), <b>B</b> keeps the steps without the line, <b>C</b> is the answer alone. Then <b>D</b> goes from a percentage back to a fraction, <b>E</b> compares, <b>F</b> fixes the classic mistakes and <b>G</b> uses it.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; more to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; the tool's colours</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example converts 3/8 on the line: 100% &divide; 8 = 12.5% for one part, then 3 parts = 37.5%. In colour the percentages are blue and the fraction being asked about is pink, as on the board.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     FRACTION TO PERCENTAGE — WORKSHEET GENERATOR (rebuilt 2026-11-30)
+     The tool's model: a double number line, fraction above, percentage below;
+     the whole is 100%, one part is 100% ÷ d, then count on n parts.
+       A  On the number line   — the whole cut into d parts, n/d marked
+       B  One part, then count on
+       C  Convert              — the answer alone
+       D  Back to a fraction   — 35% = 35/100 = 7/20
+       E  Compare              — <, > or = between a fraction and a percentage
+       F  Spot the mistake     — 3/8 = 38%, each part 10%, forgot × 100, used the bottom
+       G  Use it               — out of 20, 25, 40… in context
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const X = "×", DV = "÷";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ const t = a % b; a = b; b = t; } return a; };
+  const isTerm = d => { let x = d; while(x % 2 === 0) x /= 2; while(x % 5 === 0) x /= 5; return x === 1; };
+  const tidy = v => String(Number(v.toFixed(6)));
+
+  const LV = [
+    { k:"sweet",  name:"Sweet",  ex:"halves, quarters, fifths, tenths",  cls:"sweet",  col:"#16a34a", dens:[2, 4, 5, 10],          kind:"int" },
+    { k:"mild",   name:"Mild",   ex:"twentieths, 25ths, 50ths",           cls:"mild",   col:"#d97706", dens:[20, 25, 50, 20, 25, 50, 4, 10], kind:"int" },
+    { k:"medium", name:"Medium", ex:"eighths and more: 12.5%",            cls:"medium", col:"#ea580c", dens:[8, 16, 40, 80, 200],    kind:"dec" },
+    { k:"spicy",  name:"Spicy",  ex:"recurring: 33⅓%",                    cls:"spicy",  col:"#b91c1c", dens:[3, 6, 9, 12, 15, 7, 11], kind:"rec" }
+  ];
+  const LVK = Object.fromEntries(LV.map(l => [l.k, l]));
+  /* on a printed line more than 20 parts can't be read */
+  const LINE_DENS = { sweet:[2, 4, 5, 10], mild:[20, 4, 5, 10], medium:[8, 16], spicy:[3, 6, 9, 12, 7] };
+
+  /* the exact percentage of n/d */
+  function pct(n, d){
+    const N = 100 * n, g = gcd(N, d), rn = N / g, rd = d / g, whole = Math.floor(rn / rd), rem = rn - whole * rd;
+    return { rn, rd, whole, rem, kind:rd === 1 ? "int" : isTerm(rd) ? "dec" : "rec", value:rn / rd };
+  }
+  const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+  function pctHTML(n, d, opts){
+    const p = pct(n, d);
+    if(p.kind === "int") return p.whole + "%";
+    if(p.kind === "dec") return tidy(p.value) + "%";
+    if(opts && opts.rec === "dot") return p.value.toFixed(1) + "%";
+    return (p.whole ? p.whole : "") + frac(p.rem, p.rd) + "%";
+  }
+  const pctText = (n, d) => { const p = pct(n, d); return p.kind === "rec" ? (p.whole ? p.whole + " " : "") + p.rem + "/" + p.rd + "%" : tidy(p.value) + "%"; };
+  const onePart = d => pctHTML(1, d, { rec:"mixed" });
+
+  function makeFrac(level, opts, used, o){
+    o = o || {};
+    const L = LVK[level], pool = o.line ? LINE_DENS[level] : L.dens;
+    for(let t = 0; t < 800; t++){
+      const d = pick(pool);
+      let n = Math.random() < .75 ? R(1, Math.min(d - 1, 12)) : R(1, d - 1);
+      if(opts.past && o.allowPast && Math.random() < .25) n = d + R(1, Math.min(d - 1, 6));
+      if(n < 1 || n === d) continue;
+      if(gcd(n, d) !== 1 && !(level === "sweet" && Math.random() < .2)) continue;   // simplest form, with an occasional 2/4 in Sweet
+      if(pct(n, d).kind !== L.kind) continue;
+      if(o.line && n > d && n + 1 > 24) continue;
+      const k = n + "/" + d;
+      if(used.has(k) && t < 600) continue;
+      used.add(k);
+      return { n, d };
+    }
+    return { n:3, d:L.kind === "int" ? 5 : L.kind === "dec" ? 8 : 3 };
+  }
+
+  /* ---------------------------------------------------------- the double number line (mm) */
+  function lineSVG(q, w, opts, key){
+    const { n, d } = q, bw = opts.bw, fs = { roomy:4.3, normal:3.8, tight:3.4 }[opts.density] || 3.8, n2 = v => v.toFixed(2);
+    const C = { frac:"#1e293b", pct:bw ? "#111827" : "#1d4ed8", tg:bw ? "#111827" : "#db2777", faint:"#94a3b8", key:"#15803d", shade:bw ? "#d1d5db" : "#7c3aed" };
+    const amax = n > d ? (n + 1) / d : 1, L0 = fs * 1.4, R0 = w - fs * 2.6, Xv = v => L0 + v / amax * (R0 - L0);
+    const xv0 = L0 + n / d / amax * (R0 - L0), xW0 = L0 + 1 / amax * (R0 - L0);
+    const lift = Math.abs(xv0 - xW0) < fs * 4 || Math.abs(xv0 - L0) < fs * 2 ? fs * 1.6 : 0;
+    const drop = Math.abs(xv0 - xW0) < fs * 4.2 || Math.abs(xv0 - L0) < fs * 2.6 ? fs * 1.5 : 0;
+    const yL = fs * 3.9 + lift, H = yL + fs * 2.5 + drop;
+    const T = (x, y, s, fill, size, weight, fam) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="middle" dominant-baseline="central"${fam ? ` font-family="${fam}"` : ""}>${esc(s)}</text>`;
+    const line = (x1, y1, x2, y2, c, sw) => `<line x1="${n2(x1)}" y1="${n2(y1)}" x2="${n2(x2)}" y2="${n2(y2)}" stroke="${c}" stroke-width="${n2(sw)}"/>`;
+    const xv = Xv(n / d), xW = Xv(1);
+    let g = `<rect x="${n2(L0)}" y="${n2(yL - fs * .62)}" width="${n2(Math.max(0, xv - L0))}" height="${n2(fs * .5)}" rx="${n2(fs * .25)}" fill="${C.shade}" fill-opacity=".25"/>`;
+    g += line(L0, yL, R0, yL, C.frac, fs * .12);
+    const maxK = Math.round(amax * d);
+    for(let k = 1; k <= maxK; k++){ if(k === d) continue; const x = Xv(k / d), tg = k === n; g += line(x, yL - (tg ? fs * .95 : fs * .55), x, yL + (tg ? fs * .95 : fs * .55), tg ? C.tg : C.frac, tg ? fs * .13 : fs * .07); }
+    g += line(L0, yL - fs, L0, yL + fs, C.frac, fs * .14) + line(xW, yL - fs, xW, yL + fs, C.frac, fs * .14);
+    g += T(L0, yL - fs * 1.75, "0", C.frac, fs) + T(L0, yL + fs * 1.8, "0%", C.pct, fs);
+    g += T(xW, yL - fs * 1.75, "1 whole", C.frac, fs * .82, 900, "var(--uiFont)") + T(xW, yL + fs * 1.8, "100%", C.pct, fs);
+    // the fraction above its tick, lifted clear of "1 whole"
+    const fy = yL - fs * 2.6 - lift;
+    g += T(xv, fy - fs * .55, String(n), C.tg, fs) + line(xv - fs * .7, fy, xv + fs * .7, fy, C.tg, fs * .1) + T(xv, fy + fs * .6, String(d), C.tg, fs);
+    // the blank below its tick (or the answer)
+    const py = yL + fs * 1.8 + drop;
+    if(key) g += T(xv, py, pctText(n, d), C.key, fs * .95, 800);
+    else g += line(xv - fs * 1.8, py + fs * .55, xv + fs * 1.4, py + fs * .55, C.tg, fs * .08) + T(xv + fs * 2, py, "%", C.tg, fs * .9);
+    return `<svg class="nlp" viewBox="0 0 ${n2(w)} ${n2(H)}" width="${n2(w)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+
+  /* ---------------------------------------------------------- spot the mistake */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistake(level, opts, used){
+    if(!used.mk || !used.mk.length) used.mk = shuffle(["digits", "tens", "decimal", "bottom"]);
+    const mk = used.mk.pop();
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    let q, wrong, why;
+    for(let t = 0; t < 200; t++){
+      q = makeFrac(level, opts, used);
+      const right = pct(q.n, q.d).value;
+      if(mk === "digits"){ wrong = Number(String(q.n) + String(q.d)); why = `The digits were just written side by side. One part is 100% ${DV} ${q.d}, so ${q.n} parts is ${pctText(q.n, q.d)}.`; }
+      else if(mk === "tens"){ wrong = 10 * q.n; why = `Each part was taken as 10%, but that is only true for tenths. Here there are ${q.d} parts, so one part is 100% ${DV} ${q.d}.`; }
+      else if(mk === "decimal"){ wrong = right / 100; why = `${tidy(right / 100)} is the decimal. To write it as a percentage, multiply by 100: ${pctText(q.n, q.d)}.`; }
+      else { wrong = q.d; why = `The bottom number was used as the percentage. The bottom says how many parts the whole is cut into; one part is 100% ${DV} ${q.d}.`; }
+      if(Math.abs(wrong - right) > .01 && (mk !== "tens" || q.d !== 10) && (mk !== "bottom" || q.n > 1 || q.d !== 10)) break;
+    }
+    return Object.assign(q, { mk, wrong:tidy(wrong) + "%", why, name:used.names.pop() });
+  }
+
+  /* ---------------------------------------------------------- in context */
+  const CTX = [
+    { d:[20, 25, 50, 4, 5, 10], t:(n, d) => `In a class of <b>${d}</b> students, <b>${n}</b> walk to school. What percentage walk to school?` },
+    { d:[20, 25, 40, 50, 8, 16], t:(n, d) => `Kim got <b>${n}</b> out of <b>${d}</b> on a test. What is her score as a percentage?` },
+    { d:[8, 4, 6, 12, 3], t:(n, d) => `A pizza is cut into <b>${d}</b> equal slices and <b>${n}</b> are eaten. What percentage of the pizza is eaten?` },
+    { d:[16, 20, 25, 12, 15, 9], t:(n, d) => `A team won <b>${n}</b> of its <b>${d}</b> games. What percentage of games did it win?` },
+    { d:[50, 40, 80, 200, 10, 5], t:(n, d) => `Of <b>${d}</b> raffle tickets sold, <b>${n}</b> win a prize. What percentage of tickets win?` },
+    { d:[12, 6, 3, 9, 4], t:(n, d) => `A carton holds <b>${d}</b> eggs and <b>${n}</b> are used. What percentage of the eggs are used?` }
+  ];
+  function context(level, opts, used){
+    const L = LVK[level];
+    for(let t = 0; t < 600; t++){
+      const C = pick(CTX), d = pick(C.d.filter(x => L.dens.includes(x)).concat(C.d.filter(x => L.dens.includes(x)).length ? [] : [L.dens[0]]));
+      const n = R(1, d - 1);
+      if(gcd(n, d) !== 1 && Math.random() < .6) continue;
+      if(pct(n, d).kind !== L.kind) continue;
+      const k = "c" + n + "/" + d; if(used.has(k)) continue; used.add(k);
+      return { n, d, text:C.t(n, d) };
+    }
+    return { n:3, d:5, text:CTX[0].t(3, 5) };
+  }
+
+  /* ---------------------------------------------------------- compare */
+  function compare(level, opts, used){
+    const q = makeFrac(level, opts, used), v = pct(q.n, q.d).value;
+    const r = Math.random();
+    let p = r < .3 ? v : v + (Math.random() < .5 ? -1 : 1) * pick([1, 2, 5, 10, 3]);
+    if(pct(q.n, q.d).kind === "rec" && r < .3) p = Math.round(v);           // 33% vs 1/3: close, not equal
+    p = Math.max(1, Math.round(p * 10) / 10);
+    const sym = Math.abs(p - v) < 1e-9 ? "=" : v > p ? ">" : "<";
+    return Object.assign(q, { p, sym, fracFirst:Math.random() < .5 });
+  }
+
+  /* ---------------------------------------------------------- card pieces */
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab, u) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span>${u ? `<span class="u">${esc(u)}</span>` : ""}</div>`;
+  const gl = (key, v, cls) => `<span class="gl${cls ? " " + cls : ""}">${key ? v : ""}</span>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const lineCols = o => o.density === "roomy" ? 1 : 2;
+  const exO = { bw:false, density:"tight" };
+
+  const TYPES = [
+    { k:"A", col:"#db2777", bg:"#fdf2f8", n:4, title:"On the number line",
+      desc:"The tool's first reveal: the whole cut into equal parts, the fraction marked above its tick, 0% and 100% below. Students find one part, then write the percentage under the tick.",
+      ex:() => lineSVG({ n:3, d:4 }, 60, exO, false).replace(/width="[^"]*mm" height="[^"]*mm"/, 'style="height:56px;width:auto"'),
+      head:() => "On the number line. Find one part, then write the percentage under the tick.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeFrac(level, opts, used, { line:true, allowPast:true }),
+      card:(q, n, opts, key, w) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${lineSVG(q, w - 8, opts, key)}</div>`
+        + `<div class="wk"><div class="row"><span class="lab">One part</span>100% ${DV} ${q.d} = ${gl(key, onePart(q.d), "w")}</div>`
+        + `<div class="row"><span class="lab">${q.n === 1 ? "1 part" : q.n + " parts"}</span>${frac(q.n, q.d)} = ${gl(key, pctHTML(q.n, q.d, opts), "w")}</div></div></div>` },
+    { k:"B", col:"#7c3aed", bg:"#faf5ff", n:4, title:"One part, then count on",
+      desc:"No picture, the same two steps: 100% ÷ the bottom number for one part, then times the top number.",
+      ex:() => '<span class="m">3/8: 100% ÷ 8 = 12.5%, 3 × 12.5% = 37.5%</span>',
+      head:() => "One part, then count on.",
+      cols:o => o.density === "tight" ? 3 : 2,
+      make:(level, i, n, opts, used) => makeFrac(level, opts, used, { allowPast:true }),
+      card:(q, n, opts, key) => `<div class="qCard">${top(q, n, `<span class="expr">${frac(q.n, q.d)}</span>`)}`
+        + `<div class="wk"><div class="row">${frac(1, q.d)} = 100% ${DV} ${q.d} = ${gl(key, onePart(q.d), "w")}</div>`
+        + `<div class="row">${frac(q.n, q.d)} = ${q.n} ${X} ${gl(key, onePart(q.d))} = ${gl(key, pctHTML(q.n, q.d, opts), "w")}</div></div></div>` },
+    { k:"C", col:"#1d4ed8", bg:"#eff6ff", n:9, title:"Convert",
+      desc:"The fraction alone; students write the percentage. Three to a row.",
+      ex:() => '<span class="m">7/20 = 35% &nbsp; 5/8 = 62.5%</span>',
+      head:o => o.levels.includes("spicy") && o.rec === "dot" ? "Write each fraction as a percentage (recurring answers to 1 decimal place)." : "Write each fraction as a percentage.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => makeFrac(level, opts, used, { allowPast:true }),
+      card:(q, n, opts, key) => `<div class="qCard flu">${top(q, n, `<span class="expr">${frac(q.n, q.d)} =</span>` + (key ? `<span class="fluAns">${pctHTML(q.n, q.d, opts)}</span>` : '<span class="ln"></span>'))}</div>` },
+    { k:"D", col:"#0d9488", bg:"#f0fdfa", n:6, title:"Back to a fraction",
+      desc:"A percentage; students write it as a fraction in simplest form, through a fraction out of 100 (or ÷ one part for 33⅓%).",
+      ex:() => '<span class="m">35% = 35/100 = 7/20</span>',
+      head:() => "Write each percentage as a fraction in simplest form.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => makeFrac(level, opts, used),
+      card:(q, n, opts, key) => {
+        const p = pct(q.n, q.d), via = p.kind === "rec" ? "" : `${frac(p.kind === "int" ? p.whole : tidy(p.value), 100)} = `;
+        return `<div class="qCard flu">${top(q, n, `<span class="expr">${pctHTML(q.n, q.d, { rec:"mixed" })} =</span>` + (key ? `<span class="fluAns">${via}${frac(q.n, q.d)}</span>` : '<span class="ln"></span>'))}</div>`;
+      } },
+    { k:"E", col:"#16a34a", bg:"#f0fdf4", n:6, title:"Compare",
+      desc:"A fraction and a percentage: write <, > or = between them. Some are equal; some (1/3 and 33%) are close but not.",
+      ex:() => '<span class="m">3/8 &lt; 40% &nbsp; 1/4 = 25%</span>',
+      head:() => "Write <, > or = between each pair.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => compare(level, opts, used),
+      card:(q, n, opts, key) => {
+        const a = frac(q.n, q.d), b = tidy(q.p) + "%", s = q.fracFirst ? q.sym : ({ "<":">", ">":"<", "=":"=" })[q.sym];
+        const c = `<span class="cmp">${key ? s.replace("<", "&lt;") : ""}</span>`;
+        return `<div class="qCard flu">${top(q, n, `<span class="expr">${q.fracFirst ? a : b}</span>${c}<span class="expr">${q.fracFirst ? b : a}</span>`)}`
+          + (key ? `<div class="keyAns" style="font-size:calc(13px * var(--fs))">${frac(q.n, q.d)} = ${pctHTML(q.n, q.d, { rec:"mixed" })}</div>` : "") + "</div>";
+      } },
+    { k:"F", col:"#be185d", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"A worked answer with a classic error: the digits written side by side (3/8 = 38%), every part taken as 10%, the decimal left un-multiplied, or the bottom number used. Students explain it and fix it.",
+      ex:() => '<span class="m">3/8 = 38% ✗ → 37.5%</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then fix it.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistake(level, opts, used),
+      card:(q, n, opts, key) => {
+        const said = `<div class="said"><b>${esc(q.name)}</b> wrote <span class="saidM">${frac(q.n, q.d)} = ${q.wrong}</span></div>`;
+        const body = key ? keyLine("", esc(q.why)) + keyLine("Right answer", `${frac(q.n, q.d)} = ${pctHTML(q.n, q.d, opts)}`)
+          : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("Right answer:", "")}`;
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div>${body}</div>`;
+      } },
+    { k:"G", col:"#c2410c", bg:"#fff7ed", n:2, title:"Use it",
+      desc:"Out of a class, a test, a pizza, a season. Students write the fraction, then the percentage.",
+      ex:() => '<span class="m">14 of 20 walk → 14/20 = 70%</span>',
+      head:() => "Use it. Write the fraction, then the percentage.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => context(level, opts, used),
+      card:(q, n, opts, key) => {
+        const body = key ? keyLine("Fraction", frac(q.n, q.d)) + keyLine("Percentage", pctHTML(q.n, q.d, opts))
+          : `<div class="wk"><div class="row"><span class="lab">Fraction</span>${gl(false)}</div></div>` + ansLine("Percentage:", "%");
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="qText">${q.text}</div></div>${body}</div>`;
+      } }
+  ];
+
+  /* ---------------------------------------------------------- worked example */
+  function example(opts){
+    const fig = lineSVG({ n:3, d:8 }, 78, Object.assign({}, opts, { density:"normal" }), true);
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span class="nt">3/8 as a percentage</span></div>`
+      + `<div class="exLine"><span class="k">THE WHOLE</span>1 whole = 100%, cut into 8 equal parts</div>`
+      + `<div class="exLine"><span class="k">ONE PART</span>${frac(1, 8)} = 100% ${DV} 8 = 12.5%</div>`
+      + `<div class="exLine"><span class="k">COUNT ON</span>${frac(3, 8)} = 3 ${X} 12.5% = <span class="pc">37.5%</span></div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Fraction to Percentage", code:"MA4-FRC-C-01", levels:LV, defaultLevels:["sweet", "mild"], types:TYPES,
+    readOpts:o => Object.assign(o, { rec:document.getElementById("recSel").value, past:document.getElementById("pastToggle").checked }),
+    sig:o => String(o.past),
+    regen:["pastToggle"], redraw:["recSel"],
+    example,
+    shrinkSel:".expr, .fluAns",
+    yourTurn:[
+      "Find three fractions that are between 40% and 50%. How do you know?",
+      "Why is 1/3 not 33%? How much is it out by?",
+      "Which fractions with a bottom number under 20 make a whole-number percentage? What do their bottom numbers have in common?",
+      "Write 1/8, 2/8, 3/8 … 8/8 as percentages. What do you notice about the jumps?",
+      "Is 5/4 more or less than 100%? Draw it on a number line."
+    ],
+    reset:() => { document.getElementById("recSel").value = "mixed"; document.getElementById("pastToggle").checked = false; }
+  });
+  window.__WS__ = Object.assign(F, { pct, makeFrac, mistake, context, compare, lineSVG });
+})();
+</script>
+</body>
+</html>

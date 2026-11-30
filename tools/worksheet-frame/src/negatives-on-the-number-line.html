@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Number Line — Missing Value — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets on integers on a number line: find one jump, count to the gap, fill a whole line, place numbers, order and compare integers, spot the mistake — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- number line's own pieces ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qNum.hot{ background:linear-gradient(180deg,#b91c1c,#7f1d1d); }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.4mm; }
+    .qHead .qText, .qHead .said{ margin:0; flex:1 1 auto; min-width:0; }
+    .nlm{ display:block; margin:.6mm auto 0; overflow:visible; }
+    .wk{ font-family:var(--mathFont); font-weight:600; font-size:calc(16.5px * var(--fs)); display:flex; flex-wrap:wrap; gap:1mm 6mm; }
+    .wk .row{ display:flex; align-items:flex-end; gap:1.4mm; min-height:calc(var(--lineH) * .9); white-space:nowrap; }
+    .wk .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; align-self:center; }
+    .gl{ display:inline-block; min-width:12mm; border-bottom:1.6px solid #111827; height:1.05em; text-align:center; }
+    .isKey .gl{ border-bottom-color:transparent; color:#15803d; font-weight:800; }
+    .cmp{ display:inline-grid; place-items:center; width:8.5mm; height:8.5mm; border:1.4px solid #111827; border-radius:50%; font-weight:800; }
+    .isKey .cmp{ border-color:#15803d; color:#15803d; }
+    .ord{ display:flex; gap:2.4mm; flex-wrap:wrap; font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); }
+    .ordLine{ display:flex; gap:2mm; align-items:flex-end; margin-top:1.4mm; font-family:var(--mathFont); font-weight:700; font-size:calc(16px * var(--fs)); }
+    .ordLine .gl{ min-width:10mm; }
+    .ordLine .lab{ font-family:var(--uiFont); font-size:calc(9.5px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; align-self:center; }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Number Line &mdash; Missing Value &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/number/negatives-on-the-number-line/">Number Line &mdash; Missing Value</a> teaching tool (and its <a href="/online-quizzes/stage-4/number/negatives-on-the-number-line.html">Student Quiz</a>). Two numbers that sit <b>side by side</b> give the size of <b>one jump</b>; then <b>count on or back</b> to the gap, and check against the number further along. Then whole lines, placing numbers, ordering and comparing integers, and the classic mistakes.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Jumps of 1, 2 and 5</button>
+            <button type="button" data-quick="mild,medium,spicy">Core Stage 4</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy,hot">All five &mdash; a full ladder</button>
+          </div>
+          <p class="note">The jump is what changes: <b>Sweet</b> 1, <b>Mild</b> 1, 2 or 5, <b>Medium</b> 1, 2, 5 or 10, <b>Spicy</b> any jump to 10 (3s, 4s, 6s…) on a wider range, <b>Extra Hot</b> halves (0.5, 1.5, 2.5). About two in three gaps are below zero.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note"><b>A</b> is the tool's three steps written out (one jump, then the gap). <b>B</b> and <b>C</b> take the scaffold away; <b>D</b> places numbers between ticks; <b>E</b> and <b>F</b> order and compare without a line; <b>G</b> is the mistakes students make with negatives.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; more to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; the tool's colours</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example finds the gap between &minus;10 and &minus;5 jumps of 5. In the answer key every tick of every line is labelled.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     NUMBER LINE — MISSING VALUE — WORKSHEET GENERATOR (rebuilt 2026-11-30)
+     The tool's model: two numbers side by side give one jump; count on or back
+     to the gap; the far number checks it.
+       A  One jump, then the gap   — the two steps written out
+       B  Fill in the whole line   — every tick
+       C  Missing value            — no scaffold
+       D  Place the numbers        — between the ticks, with an arrow
+       E  Order                    — smallest to largest
+       F  Compare                  — < or >
+       G  Spot the mistake         — the jump read wrong way round, a jump of 10
+                                     taken for 1, −3 called bigger than −1
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const MINUS = "−";
+  const r1 = v => Math.round(v * 10) / 10;
+  function fmt(v){ v = r1(v); const d = Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1; const s = Math.abs(v).toFixed(d); return v < 0 ? MINUS + s : s; }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  const LV = [
+    { k:"sweet",  name:"Sweet",     ex:"jumps of 1, −20 to 20",           cls:"sweet",  col:"#16a34a", jumps:[1], min:-20, max:20 },
+    { k:"mild",   name:"Mild",      ex:"jumps of 1, 2 or 5",              cls:"mild",   col:"#d97706", jumps:[1, 2, 2, 5, 5], min:-40, max:30 },
+    { k:"medium", name:"Medium",    ex:"jumps of 1, 2, 5 or 10",          cls:"medium", col:"#ea580c", jumps:[2, 5, 10, 10, 1], min:-100, max:60 },
+    { k:"spicy",  name:"Spicy",     ex:"any jump to 10",                  cls:"spicy",  col:"#dc2626", jumps:[3, 4, 6, 7, 8, 9, 3, 4, 6], min:-120, max:80 },
+    { k:"hot",    name:"Extra Hot", ex:"half jumps: 0.5, 1.5, 2.5",       cls:"hot",    col:"#991b1b", jumps:[.5, 1.5, 2.5, .5, 2.5], min:-30, max:20 }
+  ];
+  const LVK = Object.fromEntries(LV.map(l => [l.k, l]));
+  const TICKS = 7;
+
+  /* a line of 7 ticks; which three are labelled (an adjacent pair and one further away) and where the gap is */
+  const nice = v => { const a = Math.abs(v), i = Math.abs(v - Math.round(v)) < 1e-9; if(!i) return false; return a < 10 || Math.round(v) % 5 === 0; };
+  function makeLine(level, used){
+    const L = LVK[level];
+    for(let t = 0; t < 2000; t++){
+      const j = pick(L.jumps);
+      const lo = Math.ceil((L.min + 3 * j) / j), hi = Math.floor((L.max - 3 * j) / j);
+      if(lo > hi) continue;
+      const mid = r1(R(lo, hi) * j + (level === "hot" ? .5 * pick([0, 1]) : 0));
+      const vals = []; for(let i = 0; i < TICKS; i++) vals.push(r1(mid + (i - 3) * j));
+      const neg = vals.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0);
+      const tgt = neg.length && Math.random() < .68 ? pick(neg) : R(0, TICKS - 1);
+      const pairs = []; for(let i = 0; i < TICKS - 1; i++){ if(i === tgt || i + 1 === tgt) continue; pairs.push({ i, s:(nice(vals[i]) ? 2 : 0) + (nice(vals[i + 1]) ? 2 : 0) + Math.random() }); }
+      pairs.sort((a, b) => b.s - a.s);
+      const pr = pairs[0].i;
+      const fars = []; for(let k = 0; k < TICKS; k++){ if(k === tgt || k === pr || k === pr + 1) continue; fars.push({ k, s:(nice(vals[k]) ? 3 : 0) + Math.abs(k - pr) * .3 + Math.random() }); }
+      fars.sort((a, b) => b.s - a.s);
+      const key = vals[tgt] + "|" + j;
+      if(used.has(key) && t < 1500) continue;
+      used.add(key);
+      return { vals, j, tgt, pair:pr, far:fars[0].k, shown:new Set([pr, pr + 1, fars[0].k]) };
+    }
+    return { vals:[-15, -10, -5, 0, 5, 10, 15], j:5, tgt:1, pair:3, far:6, shown:new Set([3, 4, 6]) };
+  }
+
+  /* ---------------------------------------------------------- the line (mm) */
+  // mode: "gap" (three labels + the box) | "fill" (an adjacent pair only, blanks under the rest) | key adds every value
+  function lineSVG(q, w, opts, mode, key){
+    const bw = opts.bw, fs = { roomy:4.3, normal:3.8, tight:3.4 }[opts.density] || 3.8, n2 = v => v.toFixed(2);
+    const C = { line:"#111827", pair:bw ? "#111827" : "#1d4ed8", tg:bw ? "#111827" : "#7c3aed", key:"#15803d" };
+    const x0 = fs * 2.4, x1 = w - fs * 2.4, dx = (x1 - x0) / (TICKS - 1), X = i => x0 + i * dx, yL = fs * 1.6, H = yL + fs * 3.4;
+    const T = (x, y, s, fill, size, weight) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="middle" dominant-baseline="central">${esc(s)}</text>`;
+    let g = `<line x1="${n2(x0 - fs * 1.6)}" y1="${n2(yL)}" x2="${n2(x1 + fs * 1.6)}" y2="${n2(yL)}" stroke="${C.line}" stroke-width="${n2(fs * .11)}"/>`
+      + `<polygon points="${n2(x0 - fs * 2.2)},${n2(yL)} ${n2(x0 - fs * 1.3)},${n2(yL - fs * .45)} ${n2(x0 - fs * 1.3)},${n2(yL + fs * .45)}" fill="${C.line}"/>`
+      + `<polygon points="${n2(x1 + fs * 2.2)},${n2(yL)} ${n2(x1 + fs * 1.3)},${n2(yL - fs * .45)} ${n2(x1 + fs * 1.3)},${n2(yL + fs * .45)}" fill="${C.line}"/>`;
+    const shown = mode === "fill" ? new Set([q.pair, q.pair + 1]) : q.shown;
+    const bwid = Math.min(dx * .7, fs * 2.8);
+    for(let i = 0; i < TICKS; i++){
+      g += `<line x1="${n2(X(i))}" y1="${n2(yL - fs * .65)}" x2="${n2(X(i))}" y2="${n2(yL + fs * .65)}" stroke="${C.line}" stroke-width="${n2(fs * .1)}"/>`;
+      const y = yL + fs * 1.75, v = fmt(q.vals[i]);
+      if(shown.has(i)) g += T(X(i), y, v, i === q.pair || i === q.pair + 1 ? C.pair : C.line, fs);
+      else if(key) g += T(X(i), y, v, C.key, fs * .92, 800);
+      else if(mode === "gap" && i === q.tgt) g += `<rect x="${n2(X(i) - bwid / 2)}" y="${n2(y - fs * .85)}" width="${n2(bwid)}" height="${n2(fs * 1.7)}" rx="${n2(fs * .3)}" fill="#fff" stroke="${C.tg}" stroke-width="${n2(fs * .1)}" stroke-dasharray="${n2(fs * .4)} ${n2(fs * .3)}"/>`;
+      else if(mode === "fill") g += `<line x1="${n2(X(i) - bwid / 2)}" y1="${n2(y + fs * .7)}" x2="${n2(X(i) + bwid / 2)}" y2="${n2(y + fs * .7)}" stroke="#94a3b8" stroke-width="${n2(fs * .07)}"/>`;
+      if(key && mode === "gap" && i === q.tgt) g += `<rect x="${n2(X(i) - bwid / 2)}" y="${n2(y - fs * .85)}" width="${n2(bwid)}" height="${n2(fs * 1.7)}" rx="${n2(fs * .3)}" fill="none" stroke="${C.key}" stroke-width="${n2(fs * .1)}"/>`;
+    }
+    return `<svg class="nlm" viewBox="0 0 ${n2(w)} ${n2(H)}" width="${n2(w)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+  /* D: a line with labelled ends and ticks; values to mark */
+  function placeQ(level, used){
+    const L = LVK[level];
+    const step = { sweet:1, mild:5, medium:10, spicy:20, hot:1 }[level], n = level === "sweet" ? 10 : 10;
+    for(let t = 0; t < 400; t++){
+      const lo = Math.floor(R(L.min, L.max - n * step) / step) * step, hi = lo + n * step;
+      if(lo >= 0 || hi <= 0 && level !== "hot") continue;
+      const ps = [];
+      for(let k = 0; k < 400 && ps.length < 2; k++){
+        let v = level === "hot" ? r1(R(lo * 2 + 1, hi * 2 - 1) / 2) : R(lo + 1, hi - 1);
+        if(level !== "sweet" && level !== "hot" && v % step === 0) continue;       // between the ticks
+        if(level === "hot" && Math.abs(v - Math.round(v)) < 1e-9) continue;
+        if(ps.some(p => Math.abs(p - v) < step * 1.5)) continue;
+        ps.push(v);
+      }
+      if(ps.length < 2 || !ps.some(v => v < 0)) continue;
+      const key = "p" + lo + "," + ps; if(used.has(key)) continue; used.add(key);
+      return { lo, hi, step, n, ps };
+    }
+    return { lo:-50, hi:50, step:10, n:10, ps:[-23, 17] };
+  }
+  function placeSVG(q, w, opts, key){
+    const fs = { roomy:4.3, normal:3.8, tight:3.4 }[opts.density] || 3.8, n2 = v => v.toFixed(2), bw = opts.bw;
+    const x0 = fs * 2.2, x1 = w - fs * 2.2, X = v => x0 + (v - q.lo) / (q.hi - q.lo) * (x1 - x0), yL = fs * 3.6, H = yL + fs * 2.8;
+    const T = (x, y, s, fill, size, weight) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="middle" dominant-baseline="central">${esc(s)}</text>`;
+    let g = `<line x1="${n2(x0)}" y1="${n2(yL)}" x2="${n2(x1)}" y2="${n2(yL)}" stroke="#111827" stroke-width="${n2(fs * .11)}"/>`;
+    for(let k = 0; k <= q.n; k++){
+      const v = q.lo + k * q.step, x = X(v), big = k === 0 || k === q.n || v === 0;
+      g += `<line x1="${n2(x)}" y1="${n2(yL - fs * (big ? .75 : .45))}" x2="${n2(x)}" y2="${n2(yL + fs * (big ? .75 : .45))}" stroke="#111827" stroke-width="${n2(fs * (big ? .11 : .07))}"/>`;
+      if(big) g += T(x, yL + fs * 1.6, fmt(v), "#111827", fs);
+    }
+    if(key) q.ps.forEach((v, i) => {
+      const x = X(v), c = bw ? "#111827" : "#15803d";
+      g += `<line x1="${n2(x)}" y1="${n2(yL - fs * 2.2)}" x2="${n2(x)}" y2="${n2(yL - fs * .35)}" stroke="${c}" stroke-width="${n2(fs * .1)}"/><polygon points="${n2(x)},${n2(yL - fs * .2)} ${n2(x - fs * .35)},${n2(yL - fs * .8)} ${n2(x + fs * .35)},${n2(yL - fs * .8)}" fill="${c}"/>`
+        + T(x, yL - fs * 2.9, fmt(v), c, fs * .9, 800);
+    });
+    return `<svg class="nlm" viewBox="0 0 ${n2(w)} ${n2(H)}" width="${n2(w)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+
+  /* ---------------------------------------------------------- order and compare */
+  function numIn(level){ const L = LVK[level]; return level === "hot" ? r1(R(L.min * 2, L.max * 2) / 2 + (Math.random() < .5 ? .3 : 0)) : R(L.min, L.max); }
+  function orderQ(level, used){
+    for(let t = 0; t < 300; t++){
+      const k = level === "sweet" ? 5 : 6, s = new Set();
+      while(s.size < k) s.add(numIn(level));
+      const a = [...s]; if(a.filter(v => v < 0).length < 2) continue;
+      /* include a pair that tests "further from zero is smaller": two negatives close together */
+      const key = "o" + a.slice().sort().join(); if(used.has(key)) continue; used.add(key);
+      return { nums:a, asc:Math.random() < .6 };
+    }
+    return { nums:[-7, 3, -2, 0, 5], asc:true };
+  }
+  function compareQ(level, used){
+    for(let t = 0; t < 300; t++){
+      let a = numIn(level), b = numIn(level);
+      if(Math.random() < .5){ a = -Math.abs(a); b = -Math.abs(b); }             // both negative: the hard case
+      if(a === b) continue;
+      const key = "c" + a + "," + b; if(used.has(key)) continue; used.add(key);
+      return { a, b, sym:a > b ? ">" : "<" };
+    }
+    return { a:-3, b:-8, sym:">" };
+  }
+
+  /* ---------------------------------------------------------- spot the mistake */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistake(level, opts, used){
+    const kinds = ["dir", "unit", "bigger"];
+    if(!used.mk || !used.mk.length) used.mk = shuffle(kinds);
+    const mk = used.mk.pop();
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    const name = used.names.pop();
+    if(mk === "bigger"){
+      const a = -R(2, 9), b = a - R(2, 8);
+      return { mk, name, said:`${fmt(b)} is bigger than ${fmt(a)}, because ${fmt(Math.abs(b))} is bigger than ${fmt(Math.abs(a))}.`, why:`${fmt(b)} is further LEFT on the number line, so it is smaller. For negative numbers, further from zero means smaller.`, right:`${fmt(a)} > ${fmt(b)}` };
+    }
+    let q, wrong, why;
+    for(let t = 0; t < 200; t++){
+      q = makeLine(level === "sweet" ? "mild" : level, used);
+      if(mk === "dir"){
+        /* read the step the wrong way round: counted the wrong direction from the nearest number */
+        const s = [...q.shown].sort((a, b) => Math.abs(a - q.tgt) - Math.abs(b - q.tgt))[0];
+        wrong = r1(q.vals[s] - (q.tgt - s) * q.j);
+        why = `The numbers get bigger to the right. From ${fmt(q.vals[s])}, ${Math.abs(q.tgt - s)} jump${Math.abs(q.tgt - s) === 1 ? "" : "s"} ${q.tgt > s ? "right" : "left"} is ${q.tgt > s ? "adding" : "taking away"} ${fmt(q.j)}${Math.abs(q.tgt - s) === 1 ? "" : " each time"}.`;
+      } else {
+        if(q.j === 1) continue;
+        const s = [...q.shown].sort((a, b) => Math.abs(a - q.tgt) - Math.abs(b - q.tgt))[0];
+        wrong = r1(q.vals[s] + (q.tgt - s));
+        why = `Each jump is worth ${fmt(q.j)}, not 1: ${fmt(q.vals[q.pair])} to ${fmt(q.vals[q.pair + 1])} is ${fmt(q.j)}. Count in ${fmt(q.j)}s to the gap.`;
+      }
+      if(Math.abs(wrong - q.vals[q.tgt]) > 1e-9) break;
+    }
+    return Object.assign(q, { mk, name, wrong, why });
+  }
+
+  /* ---------------------------------------------------------- card pieces */
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab, u) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span>${u ? `<span class="u">${esc(u)}</span>` : ""}</div>`;
+  const gl = (key, v) => `<span class="gl">${key ? v : ""}</span>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const lineCols = o => o.density === "roomy" ? 1 : 2;
+  const exO = { bw:false, density:"tight" };
+  const exLine = { vals:[-20, -15, -10, -5, 0, 5, 10], j:5, tgt:1, pair:2, far:5, shown:new Set([2, 3, 5]) };
+
+  const TYPES = [
+    { k:"A", col:"#7c3aed", bg:"#faf5ff", n:4, title:"One jump, then the gap",
+      desc:"Three numbers on the line and a box. Students find one jump from the two that sit side by side, then count on or back to the box.",
+      ex:() => lineSVG(exLine, 62, exO, "gap", false).replace(/width="[^"]*mm" height="[^"]*mm"/, 'style="height:40px;width:auto"'),
+      head:() => "Find one jump from the two numbers side by side. Then fill in the box.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeLine(level, used),
+      card:(q, n, opts, key, w) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${lineSVG(q, w - 8, opts, "gap", key)}</div>`
+        + `<div class="wk"><div class="row"><span class="lab">One jump</span>${gl(key, fmt(q.j))}</div><div class="row"><span class="lab">The box</span>${gl(key, fmt(q.vals[q.tgt]))}</div></div></div>` },
+    { k:"B", col:"#1d4ed8", bg:"#eff6ff", n:2, title:"Fill in the whole line",
+      desc:"Only two numbers, side by side. Students write a number under every tick — some will be negative.",
+      ex:() => '<span class="m">−6, −4, ___, ___ … → −2, 0, 2</span>',
+      head:() => "Fill in the whole line.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeLine(level, used),
+      card:(q, n, opts, key, w) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${lineSVG(q, w - 8, opts, "fill", key)}</div></div>` },
+    { k:"C", col:"#0d9488", bg:"#f0fdfa", n:4, title:"Missing value",
+      desc:"The same lines with no steps written out: students fill in the box.",
+      ex:() => '<span class="m">−30, −20, ☐, 10 → −10</span>',
+      head:() => "What number goes in the box?",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => makeLine(level, used),
+      card:(q, n, opts, key, w) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${lineSVG(q, w - 8, opts, "gap", key)}</div></div>` },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:2, title:"Place the numbers",
+      desc:"A line with its ends and zero labelled. Students mark two numbers that fall between the ticks, with an arrow, and label them.",
+      ex:() => '<span class="m">−50 … 0 … 50: mark −23 and 17</span>',
+      head:() => "Mark each number on the line with an arrow, and label it.",
+      cols:lineCols,
+      make:(level, i, n, opts, used) => placeQ(level, used),
+      card:(q, n, opts, key, w) => `<div class="qCard">${top(q, n, `<span class="word">Mark</span><span class="expr">${q.ps.map(fmt).join(" &nbsp;and&nbsp; ")}</span>`)}${placeSVG(q, w, opts, key)}</div>` },
+    { k:"E", col:"#16a34a", bg:"#f0fdf4", n:3, title:"Order",
+      desc:"Five or six integers: write them smallest to largest (or largest to smallest). Pairs of negatives close together are the test.",
+      ex:() => '<span class="m">3, −7, 0, −2 → −7, −2, 0, 3</span>',
+      head:() => "Write the numbers in order.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => orderQ(level, used),
+      card:(q, n, opts, key) => {
+        const s = q.nums.slice().sort((a, b) => q.asc ? a - b : b - a);
+        return `<div class="qCard">${top(q, n, `<span class="ord">${q.nums.map(fmt).join(", &nbsp;")}</span>`)}`
+          + `<div class="ordLine"><span class="lab">${q.asc ? "Smallest" : "Largest"}</span>${s.map(v => gl(key, fmt(v))).join(",")}<span class="lab">${q.asc ? "Largest" : "Smallest"}</span></div></div>`;
+      } },
+    { k:"F", col:"#0369a1", bg:"#f0f9ff", n:9, title:"Compare",
+      desc:"Write < or > between two integers. Half the pairs are both negative.",
+      ex:() => '<span class="m">−3 &gt; −8 &nbsp; −5 &lt; 2</span>',
+      head:() => "Write < or > between each pair.",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => compareQ(level, used),
+      card:(q, n, opts, key) => `<div class="qCard flu">${top(q, n, `<span class="expr">${fmt(q.a)}</span><span class="cmp">${key ? q.sym.replace("<", "&lt;") : ""}</span><span class="expr">${fmt(q.b)}</span>`)}</div>` },
+    { k:"G", col:"#db2777", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"Counted the wrong way, took a jump of 5 as 1, or said −8 is bigger than −3. Students explain and fix it.",
+      ex:() => '<span class="m">−8 &gt; −3 ✗</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then fix it.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistake(level, opts, used),
+      card:(q, n, opts, key, w) => {
+        if(q.mk === "bigger"){
+          const said = `<div class="said"><b>${esc(q.name)}</b> says: <span class="saidM">${esc(q.said)}</span></div>`;
+          return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div>`
+            + (key ? keyLine("", esc(q.why)) + keyLine("Correct", esc(q.right)) : `<div class="workHead">What went wrong?</div>${lines(2)}`) + "</div>";
+        }
+        const said = `<div class="said"><b>${esc(q.name)}</b> says the box is <span class="saidM">${fmt(q.wrong)}</span></div>`;
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div><div class="pic">${lineSVG(q, Math.min(w, 120), opts, "gap", key)}</div>`
+          + (key ? keyLine("", esc(q.why)) + keyLine("The box", fmt(q.vals[q.tgt])) : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("The box =", "")}`) + "</div>";
+      } }
+  ];
+
+  /* ---------------------------------------------------------- worked example */
+  function example(opts){
+    const fig = lineSVG(exLine, 80, Object.assign({}, opts, { density:"normal" }), "gap", false);
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example</div>`
+      + `<div class="exLine"><span class="k">ONE JUMP</span>−10 and −5 sit side by side: −5 − (−10) = 5, so one jump is 5</div>`
+      + `<div class="exLine"><span class="k">COUNT BACK</span>the box is one jump left of −10: −10 − 5 = <b>−15</b></div>`
+      + `<div class="exLine"><span class="k">CHECK</span>−15, −10, −5, 0, 5: four jumps of 5 reach the 5 on the line ✓</div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Number Line — Missing Value", code:"MA4-INT-C-01", levels:LV, defaultLevels:["mild"], types:TYPES,
+    example,
+    shrinkSel:".expr, .ord, .word",
+    yourTurn:[
+      "Make a number line puzzle with a jump of 3 where the box is a negative number. Swap with a partner.",
+      "Which is bigger, −0.5 or −5? Explain using a number line.",
+      "Write five negative numbers between −2 and −1.",
+      "Two numbers are 12 apart and one of them is −4. What could the other be? Find both.",
+      "Why is −1 bigger than −100 even though 100 is bigger than 1?"
+    ]
+  });
+  window.__WS__ = Object.assign(F, { makeLine, placeQ, orderQ, compareQ, mistake, fmt });
+})();
+</script>
+</body>
+</html>

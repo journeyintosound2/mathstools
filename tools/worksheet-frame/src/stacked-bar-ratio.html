@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stacked Bar Model — Ratio — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 ratio worksheets on the stacked bar model: share a total, one share known, the difference known, draw the bars yourself, use it — with an answer key that fills every box.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- the bar model's own pieces (from the earlier generator, scaled with --fs) ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qCard.span2{ grid-column:span 2; } .qCard.span3{ grid-column:span 3; } .qCard.span4{ grid-column:span 4; }
+    .qCard .qText{ font-size:calc(12.6px * var(--fs)); font-weight:900; line-height:1.34; }
+    .qText .r{ font-family:var(--mathFont); font-weight:1000; white-space:nowrap; }
+    .modelWrap{ width:100%; }
+    .modelWrap svg{ display:block; margin:1mm auto 0; height:auto; width:var(--mw,100%); max-width:100%; }
+    .mBox{ fill:none; stroke:#111827; stroke-width:.45; }
+    .mBox.gap{ stroke-dasharray:1.7 1.3; }
+    .mLine{ fill:none; stroke:#111827; stroke-width:.45; stroke-linejoin:round; stroke-linecap:round; }
+    .mLab{ font-family:var(--uiFont); font-weight:800; fill:#111827; }
+    .mAmt{ font-family:var(--mathFont); font-weight:1000; fill:#111827; }
+    .mKey{ fill:#15803d; }
+    .qCard .drawBox.sb{ border:1.8px dashed #9aa3af; border-radius:3.4mm; width:100%; background:#fff; flex:1 1 auto; height:auto; }
+    .workBox{ border:1.4px dashed #9aa3af; border-radius:2.4mm; padding:1.2mm 2mm .8mm; background:repeating-linear-gradient(180deg,transparent 0 15px,#e7eaef 15px 16px); }
+    .onePart{ display:flex; align-items:baseline; gap:1.6mm; font-family:var(--mathFont); font-weight:1000; font-size:calc(13.5px * var(--fs)); white-space:nowrap; }
+    .blank{ display:inline-block; min-width:12mm; border-bottom:1.5px solid #111827; height:1em; }
+    .blank.sm{ min-width:8.5mm; } .blank.lg{ min-width:16mm; }
+    .ansRow{ display:flex; flex-wrap:wrap; gap:1mm 3.6mm; align-items:baseline; font-size:calc(12px * var(--fs)); font-weight:950; border-top:1px dotted #c7ccd4; padding-top:1mm; }
+    .ansRow .slot{ display:inline-flex; align-items:baseline; gap:1.3mm; white-space:nowrap; }
+    .qFill{ flex:1 1 auto; min-height:0; }
+    .qFoot{ display:flex; align-items:baseline; gap:2mm; flex-wrap:wrap; font-size:calc(11.4px * var(--fs)); font-weight:900; color:var(--muted); }
+    .qFoot .chk{ font-family:var(--mathFont); font-size:calc(13px * var(--fs)); color:#111827; font-weight:1000; white-space:nowrap; }
+    .qCard .keyWhy{ font-size:calc(11px * var(--fs)); }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Stacked Bar Model &mdash; Ratio &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/">Stacked Bar Model &mdash; Ratio</a> teaching tool (and its <a href="/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html">Student Quiz</a>). <b>One box per part</b>, every box the same, and the amount in the question drawn onto the part of the model it measures &mdash; a brace around the whole, a bracket over a share, or a bracket over the gap. The key question is always the same: <b>what is one part worth?</b></p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Getting started</button>
+            <button type="button" data-quick="mild,medium">Core Stage 4</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note">The level sets how many boxes there are to count as well as the numbers: <b>Sweet</b> ratios to 4 with money, <b>Mild</b> to 6, <b>Medium</b> to 8 with bigger amounts, <b>Spicy</b> to 10 with awkward numbers. Ratios are always in simplest form, never 1 : 1, and every amount shares exactly.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The bars</p>
+          <div class="bandGrid">
+            <div>
+              <label for="unitSel">Contexts</label>
+              <select id="unitSel">
+                <option value="mixed" selected>Money, mass, length, time&hellip;</option>
+                <option value="money">Money only</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="barToggle" checked /><span class="track"></span><span>Draw the bars in A, B and C</span></label>
+            <label class="sw"><input type="checkbox" id="oneToggle" /><span class="track"></span><span>&ldquo;One part = ___&rdquo; line</span></label>
+            <label class="sw"><input type="checkbox" id="checkToggle" /><span class="track"></span><span>Check line</span></label>
+          </div>
+          <p class="note">A box a student can write in is about <b>10 mm across</b>, so a question whose ratio needs more room than its column has is printed across two or more columns. The <b>one part</b> line puts the hinge of the method on the page; the <b>check</b> line multiplies back to the amount in the question. In Compact spacing the bars are left off.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the teaching, and the picture comes off last. <b>A</b>, <b>B</b> and <b>C</b> are the tool's three question types with the bars drawn &mdash; what changes is <i>which</i> part the given amount measures. <b>D</b> is the one that matters: a student who can draw the bars owns the model.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; one to a row, biggest bars</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; three to a row, no bars</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour headings</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The bars themselves are never coloured (they get photocopied); the two bars are told apart by their labels. The worked example shares $60 in the ratio 2 : 3. The answer key writes one part in every box and gives the reasoning.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     STACKED BAR MODEL — RATIO — WORKSHEET GENERATOR (moved onto the shared frame 2026-11-30)
+     The numbers, words, model drawing and card renderers below are the earlier
+     generator's, kept verbatim (they were tested at length); the frame now does
+     the controls, the packing, the worked example and Your turn.
+     ===================================================================== */
+/*@CORE@*/
+  /* the draw section uses its own box class (the frame's .drawBox is the Your turn grid) */
+  const cardHTML0 = cardHTML;
+  const LVS = [
+    { k:"sweet",  name:"Sweet",  ex:"ratios to 4, money",        cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"ratios to 6",               cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"ratios to 8, bigger",       cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"ratios to 10, awkward",     cls:"spicy",  col:"#b91c1c" }
+  ];
+  /* not the same question twice, and not the same RATIO twice running */
+  function makeOne(kind, level, used){
+    let q = null, spare = null;
+    for(let t = 0; t < 40; t++){
+      const c = makeQ(kind, level), rat = c.L + ":" + c.R, id = kind + "|" + rat + "|" + c.per;
+      if(used.has(id) || rat === used["prev" + kind] || (c.labA && used.has("nm" + c.labA) && t < 30)){ spare = spare || c; continue; }
+      used.add(id); if(c.labA) used.add("nm" + c.labA); q = c; break;
+    }
+    q = q || spare; used["prev" + kind] = q.L + ":" + q.R;
+    return q;
+  }
+  const span = (q, opts) => spanFor(q, opts);
+  const exS = (L, R, lab) => '<span class="m">' + lab + '</span>';
+  const card = (q, n, opts, key) => (key ? keyCardHTML(q, n, opts) : cardHTML0(q, n, opts).replace('class="drawBox"', 'class="drawBox sb"'));
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, title:"Share a total",
+      desc:"A brace around both bars holds the total. Students write one part in every box, then the two shares.",
+      ex:() => exS(2, 3, "$60 in the ratio 2 : 3 → $24 and $36"),
+      head:() => SECTIONS.total.head, make:(level, i, n, opts, used) => makeOne("total", level, used), card, span },
+    { k:"B", col:"#16a34a", bg:"#f0fdf4", n:3, title:"One share is known",
+      desc:"A bracket over one bar holds its share. Students find one part, the other share and the total.",
+      ex:() => exS(0, 0, "2 : 5, Ava pays $18 → Ben $45, total $63"),
+      head:() => SECTIONS.share.head, make:(level, i, n, opts, used) => makeOne("share", level, used), card, span },
+    { k:"C", col:"#7c3aed", bg:"#faf5ff", n:3, title:"The difference is known",
+      desc:"Dashed boxes show the gap between the bars, with the difference bracketed. Students find each share and the total.",
+      ex:() => exS(0, 0, "3 : 7, 12 more → 4 parts = 12"),
+      head:() => SECTIONS.diff.head, make:(level, i, n, opts, used) => makeOne("diff", level, used), card, span },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:2, title:"Draw the bars yourself",
+      desc:"An empty space and nothing else: students draw one box per part, then answer. The test of whether they own the model.",
+      ex:() => exS(0, 0, "draw 4 : 5, then share 81"),
+      head:() => SECTIONS.draw.head, make:(level, i, n, opts, used) => makeOne("draw", level, used), card },
+    { k:"E", col:"#c2410c", bg:"#fff7ed", n:2, title:"Use it",
+      desc:"Recipes, prizes, ribbons and screen time, in words with no picture; each one is a type A, B or C question in disguise.",
+      ex:() => exS(0, 0, "flour and sugar 3 : 2, 400 g → 240 g, 160 g"),
+      head:() => SECTIONS.word.head, make:(level, i, n, opts, used) => makeOne("word", level, used), card }
+  ];
+
+  function example(opts){
+    const q = finish({ kind:"total", level:"sweet", type:"type1", L:2, R:3, per:12, lt:24, rt:36, total:60, unit:"money", thing:"AMT", labA:"2 parts", labB:"3 parts" });
+    return '<div class="exStrip"><div style="width:72mm">' + modelSVG(q, 70, true) + '</div><div class="exBody"><div class="exHead">Worked example — <span class="nt">share $60 in the ratio 2 : 3</span></div>'
+      + '<div class="exLine"><span class="k">THE PARTS</span>2 + 3 = 5 parts make the whole $60</div>'
+      + '<div class="exLine"><span class="k">ONE PART</span>$60 ÷ 5 = $12 — write it in every box</div>'
+      + '<div class="exLine"><span class="k">THE SHARES</span>2 × $12 = $24 and 3 × $12 = $36 · check: $24 + $36 = $60</div></div></div>';
+  }
+
+  const F = WSFrame({
+    title:"Stacked Bar Model — Ratio", code:"MA4-RAT-C-01", levels:LVS, defaultLevels:["sweet", "mild", "medium", "spicy"], types:TYPES,
+    cols:{ roomy:1, normal:2, tight:3 },
+    readOpts:o => {
+      o.bars = $("barToggle").checked && o.density !== "tight";
+      o.onePart = $("oneToggle").checked; o.check = $("checkToggle").checked;
+      o.cardMM = q => colWidthMM(o.cols, spanFor(q, o));
+      return o;
+    },
+    sig:() => $("unitSel").value,
+    regen:["unitSel"], redraw:["barToggle", "oneToggle", "checkToggle"],
+    example,
+    shrinkSel:".qText",
+    yourTurn:[
+      "Sam says that in the ratio 2 : 3, the bigger share is 3 times the smaller. Sam is wrong. Draw the bars and explain what 2 : 3 really means.",
+      "Two amounts are shared in the ratio 1 : 4. Mia says the smaller share must be a quarter of the total. Is she right? Draw the bars and explain.",
+      "Ali shares $60 in the ratio 2 : 3 and gets $24 and $36. Bea shares $60 in the ratio 4 : 6 and gets exactly the same two amounts. Why?",
+      "Jo shares an amount in the ratio 3 : 5 and says the difference between the shares is 2. What is Jo forgetting? Use a bar model to explain.",
+      "Write a ratio question of your own, draw the bars and answer it."
+    ],
+    reset:() => { $("unitSel").value = "mixed"; $("barToggle").checked = true; $("oneToggle").checked = false; $("checkToggle").checked = false; }
+  });
+  window.__WS__ = Object.assign(F, { makeQ, makeRatio, modelNeeds, spanFor, colWidthMM, answerValues, answerSlots, LEVELS });
+})();
+</script>
+</body>
+</html>

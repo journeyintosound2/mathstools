@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Rebuild every worksheet creator in src/ (src/<name>.html → its page in the repo).
+   python3 rebuild.py [repo root] [name …]   (no names = every page in MAP)
+A source with /*@CORE@*/ takes src/_<core>_core.js (the earlier generator's code, kept verbatim)."""
+import os, subprocess, sys, tempfile
+here = os.path.dirname(os.path.abspath(__file__))
+REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(os.path.join(here, '..', '..'))   # the repo root (this folder is tools/worksheet-frame)
+MAP = {
+  'substitution': 'worksheet-creators/stage-4/algebra/substitution.html',
+  'integer-addition': 'worksheet-creators/stage-4/number/integer-addition.html',
+  'factor-circles': 'worksheet-creators/stage-4/number/factor-circles.html',
+  'fraction-to-percentage': 'worksheet-creators/stage-4/number/fraction-to-percentage.html',
+  'negatives-on-the-number-line': 'worksheet-creators/stage-4/number/negatives-on-the-number-line.html',
+  'multiplicative-strategies': 'worksheet-creators/stage-3/number/multiplicative-strategies/index.html',
+  'stacked-bar-ratio': ('worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html', 'sbr'),
+  'fraction-grid-number-line': ('worksheet-creators/stage-4/number/fraction-grid-number-line.html', 'fgnl'),
+  'visual-patterns': ('worksheet-creators/stage-4/algebra/visual-patterns.html', 'vp'),
+  'counting-strategies-linear': ('worksheet-creators/stage-4/algebra/counting-strategies-linear.html', 'csl'),
+  'division-grouping': ('worksheet-creators/stage-3/number/division-grouping.html', 'dg'),
+  'ratio-table-division': ('worksheet-creators/stage-3/number/ratio-table-division.html', 'rtd'),
+  'multiplying-fractions': ('worksheet-creators/stage-4/number/multiplying-fractions.html', 'mf'),
+  'adding-subtracting-fractions': ('worksheet-creators/stage-4/number/adding-subtracting-fractions.html', 'asf'),
+  'complete-the-square': ('worksheet-creators/stage-5/algebra/complete-the-square.html', 'cts'),
+  'unit-conversion': ('worksheet-creators/stage-4/measurement-space/unit-conversion.html', 'uc'),
+  'perimeter-plane-shapes': ('worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html', 'pps'),
+  'multiply-divide-by-ten': ('worksheet-creators/stage-3/number/multiply-divide-by-ten.html', 'x10'),
+}
+only = sys.argv[2:] 
+for name, dest in MAP.items():
+    if only and name not in only: continue
+    core = None
+    if isinstance(dest, tuple): dest, core = dest
+    src = os.path.join(here, 'src', name + '.html')
+    if core:
+        t = open(src).read(); c = open(os.path.join(here, 'src', '_%s_core.js' % core)).read()
+        assert t.count('/*@CORE@*/') == 1
+        tmp = os.path.join(tempfile.gettempdir(), name + '.gen.html'); open(tmp, 'w').write(t.replace('/*@CORE@*/', c)); src = tmp   # the joined source, built from a temp file
+    subprocess.run([sys.executable, os.path.join(here, 'build.py'), src, os.path.join(REPO, dest)], check=True)

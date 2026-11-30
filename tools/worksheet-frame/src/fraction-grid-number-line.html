@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fraction Grid to Number Line — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets that put the fraction grid and the number line side by side: shade then place the point, point then shade, one number four names, compare two, and argue with a misconception — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- grid and line pieces (from the earlier generator) ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qCard.fg{ padding:1.4mm 2.4mm; }
+    .exStrip .exBody{ flex:1 1 auto; }
+    .qRow{ display:grid; align-items:center; gap:0 10px; grid-template-columns:20px 92px 104px 1fr; }
+    .qRow.cmp{ grid-template-columns:20px 76px 76px 86px 1fr; }
+    .cellGrid{ display:flex; flex-direction:column; align-items:center; gap:1px; }
+    .cellGrid svg{ display:block; height:auto; }
+    .gridTag{ font-size:9px; font-weight:1000; color:var(--muted); }
+    .cellAns{ display:flex; align-items:center; justify-content:flex-start; gap:6px; }
+    .ansLabel{ font-weight:950; font-size:11px; font-family:var(--mathFont); white-space:nowrap; }
+    .ansBox{ flex:1 1 auto; min-width:44px; height:22px; border:1.5px solid #111827; border-radius:999px; background:#fff; }
+    .ansBox.sm{ flex:0 0 auto; width:34px; }
+    .ansBox.key{ display:flex; align-items:center; justify-content:center; padding:0 6px; font-weight:1000; font-size:12.5px; font-family:var(--mathFont); color:#15803d; border-color:#15803d; background:rgba(22,163,74,.08); }
+    .cellLine{ min-width:0; }
+    .cellLine svg{ width:100%; height:auto; display:block; }
+    .cellLine svg text, .argLine svg text{ font-family:var(--mathFont); }
+    .nameTable{ width:100%; border-collapse:collapse; table-layout:fixed; }
+    .nameTable th{ font-size:10px; font-weight:1000; color:#111827; text-transform:uppercase; letter-spacing:.06em; padding:3px 4px; border:1.2px solid #cbd5e1; background:#f1f5f9; }
+    .nameTable td{ border:1.2px solid #cbd5e1; padding:2px 4px; height:calc(48px * var(--fs)); }
+    .nameTable td.numCell{ width:26px; text-align:center; }
+    .nameTable td.gridCell{ width:74px; }
+    .nameTable td.gridCell > div{ display:flex; justify-content:center; }
+    .nameTable td.val{ font-family:var(--mathFont); font-weight:1000; font-size:calc(15px * var(--fs)); text-align:center; }
+    .nameTable td.val.key{ color:#15803d; background:rgba(22,163,74,.08); }
+    .nameTable col.n{ width:26px; } .nameTable col.g{ width:78px; }
+    .argText{ font-size:calc(12px * var(--fs)); font-weight:850; line-height:1.35; color:#111827; }
+    .argLine{ margin:1mm auto 0; width:74%; }
+    .argLine svg{ width:100%; height:auto; display:block; }
+    .nt{ text-transform:none; letter-spacing:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Fraction Grid to Number Line &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/number/fraction-grid-number-line/">Fraction Grid to Number Line</a> teaching tool. Every question puts the <b>area model</b> and the <b>number line</b> side by side, so the fraction has to travel between them: a fraction is not only a piece of a shape, it is <b>one point</b> &mdash; a distance from 0. Then four names for one number, comparing two, and the misconceptions to argue with.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The grids and lines &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Line matches the grid, then tenths</button>
+            <button type="button" data-quick="mild,medium">Different units</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note"><b>Sweet</b>: the line is cut like the grid. <b>Mild</b>: the grid is in hundredths, the line in tenths. <b>Medium</b>: the line is cut into a different unit from the grid. <b>Spicy</b>: a bare line (0, &frac12;, 1) and decimals that never stop.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The four names (section C)</p>
+          <div class="bandRow">
+            <label class="sw"><input type="checkbox" id="simplifyToggle" checked /><span class="track"></span><span>Simplest-form column</span></label>
+            <label class="sw"><input type="checkbox" id="pctToggle" checked /><span class="track"></span><span>Percentage column</span></label>
+          </div>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note"><b>A</b> goes from the grid to the line, <b>B</b> from the line back to the grid. <b>C</b> names one number four ways; <b>D</b> compares two on the line; <b>E</b> is a misconception to argue with, using the line as the evidence &mdash; the item worth marking properly.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; bigger grids</option>
+                <option value="normal" selected>Standard</option>
+                <option value="tight">Compact &mdash; fit the most on a page</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; the tool's colours</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example shades 3/5 of a grid and marks it on a line in tenths. The answer key marks every point, shades every grid and gives what to look for in an argument.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     FRACTION GRID TO NUMBER LINE — WORKSHEET GENERATOR (moved onto the shared frame 2026-11-30)
+     The grid, the line, the level ladder, the misconceptions and the row and
+     table renderers are the earlier generator's, kept verbatim. New: the
+     misconception is a section of its own (E), with what to look for in the key.
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+/*@CORE@*/
+  const DENSITY = {
+    roomy:  { grid:82, cmpGrid:64, nameGrid:70 },
+    normal: { grid:66, cmpGrid:52, nameGrid:58 },
+    tight:  { grid:52, cmpGrid:42, nameGrid:46 }
+  };
+  const LVS = [
+    { k:"sweet",  name:"Sweet",  ex:"line matches the grid",      cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"hundredths on a tenths line", cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"a different unit",           cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"bare line, recurring",       cls:"spicy",  col:"#b91c1c" }
+  ];
+  function makeOne(level, kind, used){
+    for(let t = 0; t < 40; t++){
+      const q = makeQ(level, kind), k = kind + q.n + "/" + q.d + (q.n2 ? "|" + q.n2 + "/" + q.d2 : "");
+      if(used.has(k) && t < 35) continue; used.add(k); return q;
+    }
+    return makeQ(level, kind);
+  }
+  /* the four-names section: one row per question, the column heads on the first */
+  function nameCard(q, n, opts, key){
+    const D = DENSITY[opts.density], simp = OPT.simp, pct = OPT.pct;
+    q.idx = n; q.badge = q.cls;
+    let cols = '<colgroup><col class="n"><col class="g"><col><col>' + (simp ? "<col>" : "") + (pct ? "<col>" : "") + "</colgroup>";
+    let head = q.first ? '<tr><th></th><th>Grid</th><th>Fraction shaded</th>' + (simp ? "<th>Simplest form</th>" : "") + "<th>Decimal</th>" + (pct ? "<th>Percentage</th>" : "") + "</tr>" : "";
+    const html = nameTableHTML([q], key, D);
+    const body = html.slice(html.indexOf("</tr>") + 5, html.lastIndexOf("</table>"));
+    return `<div class="qCard fg"><table class="nameTable">${cols}${head}${body}</table></div>`;
+  }
+  const rowCard = (q, n, opts, key) => { q.idx = n; q.badge = q.cls; return `<div class="qCard fg">${rowHTML(q, key, DENSITY[opts.density])}</div>`; };
+  const strip = s => s.replace(/<[^>]+>/g, "");
+
+  const TYPES = [
+    { k:"A", col:"#db2777", bg:"#fdf2f8", n:5, title:"Shade → place the point",
+      desc:"A shaded grid. Students write the fraction, then mark that number on the line — which is not always cut into the same parts as the grid.",
+      ex:() => gridSVG(5, 3, 30) + '<span class="arrow">→</span><span class="m">3/5 = 0.6 on the line</span>',
+      headHTML:() => SECTIONS.place.title + " <em>" + SECTIONS.place.hint + "</em>", cols:() => 1,
+      make:(level, i, n, opts, used) => makeOne(level, "place", used), card:rowCard },
+    { k:"B", col:"#0d9488", bg:"#f0fdfa", n:4, title:"Point → shade the grid",
+      desc:"The point is already on the line. Students shade the grid to match it, then write the fraction — counting the parts on the line first.",
+      ex:() => '<span class="m">• at 0.4 → shade 4 of 10</span>',
+      headHTML:() => SECTIONS.reverse.title + " <em>" + SECTIONS.reverse.hint + "</em>", cols:() => 1,
+      make:(level, i, n, opts, used) => makeOne(level, "reverse", used), card:rowCard },
+    { k:"C", col:"#7c3aed", bg:"#faf5ff", n:4, title:"One number, four names",
+      desc:"A grid; students complete the fraction, simplest form, decimal and percentage (the columns are options above).",
+      ex:() => '<span class="m">25/100 = 1/4 = 0.25 = 25%</span>',
+      headHTML:() => SECTIONS.name.title, cols:() => 1,
+      make:(level, i, n, opts, used) => { const q = makeOne(level, "name", used); q.first = i === 0; return q; }, card:nameCard },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:3, title:"Compare two",
+      desc:"Two grids, A and B: students mark both on one line, then write <, > or =. Whichever sits further right is larger.",
+      ex:() => '<span class="m">3/4 ? 5/8 → A &gt; B</span>',
+      headHTML:() => SECTIONS.compare.title + " <em>" + SECTIONS.compare.hint + "</em>", cols:() => 1,
+      make:(level, i, n, opts, used) => makeOne(level, "compare", used), card:rowCard },
+    { k:"E", col:"#4f46e5", bg:"#eef2ff", n:1, title:"Argue it",
+      desc:"A misconception to argue against, with a number line as the evidence: 25/100 > 1/4, 0.7 = 7/100, 1/3 is not a number… The key says what to look for.",
+      ex:() => '<span class="m">"25/100 is bigger than 1/4" — is Ari right?</span>',
+      head:() => "Explain your thinking. Use the number line as your evidence.", cols:() => 1,
+      make:(level, i, n, opts, used) => { if(!used.rs || !used.rs.length) used.rs = shuffle(REASONS); return Object.assign({}, used.rs.pop()); },
+      card:(q, n, opts, key) => `<div class="qCard"><div style="display:flex;gap:2.2mm;align-items:flex-start"><span class="qNum ${q.cls}">${n}</span><div class="argText">${q.text}</div></div>`
+        + `<div class="argLine">${lineSVG(q.den, [])}</div>`
+        + (key ? `<div class="keyAns" style="font-family:var(--uiFont);font-size:calc(11.5px * var(--fs));font-weight:850"><span class="lab">Looking for</span>${q.key}</div>` : '<div class="say"><div class="wl"></div><div class="wl"></div><div class="wl"></div></div>') + "</div>" }
+  ];
+
+  function example(opts){
+    const q = { n:3, d:5, lineDen:10 };
+    return `<div class="exStrip"><div style="display:flex;gap:3mm;align-items:center">${gridSVG(5, 3, 52)}<div style="width:96mm" class="cellLine">${lineSVG(10, [{ v:.6, colour:C.green }])}</div></div>`
+      + `<div class="exBody"><div class="exHead">Worked example — <span class="nt">3/5</span></div>`
+      + `<div class="exLine"><span class="k">THE GRID</span>3 of 5 equal parts are shaded</div>`
+      + `<div class="exLine"><span class="k">THE LINE</span>is in tenths: 3/5 = 6/10, so 6 jumps from 0</div>`
+      + `<div class="exLine"><span class="k">ONE POINT</span>3/5 = 6/10 = 0.6</div></div></div>`;
+  }
+
+  const F = WSFrame({
+    title:"Fraction Grid to Number Line", code:"MA4-FRC-C-01", levels:LVS, defaultLevels:["sweet", "mild", "medium", "spicy"], types:TYPES,
+    readOpts:o => { OPT.simp = $("simplifyToggle").checked; OPT.pct = $("pctToggle").checked; return o; },
+    redraw:["simplifyToggle", "pctToggle"],
+    example,
+    shrinkSel:".argText",
+    yourTurn:[
+      "Draw a grid for 2/5 and a grid for 4/10. Mark both on one number line. What do you notice?",
+      "Find a fraction between 0.3 and 0.4. Show it on a grid and on a number line.",
+      "Which is closer to 1: 7/8 or 9/10? Use a number line to explain.",
+      "Write three fractions that sit at exactly the same point as 0.5."
+    ],
+    reset:() => { $("simplifyToggle").checked = true; $("pctToggle").checked = true; }
+  });
+  window.__WS__ = Object.assign(F, { makeQ, gridSVG, lineSVG, REASONS });
+})();
+</script>
+</body>
+</html>

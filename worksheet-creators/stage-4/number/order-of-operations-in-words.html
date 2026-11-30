@@ -39,6 +39,21 @@
     .band{ border:1px solid var(--border); border-radius:18px; padding:12px 14px; background:linear-gradient(180deg,#ffffff,#f9fafb); }
     .bandHead{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:1000; color:var(--muted); margin:0 0 9px; }
     .bandGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; align-items:end; }
+    /* level tick-chips (worksheet audit 2026-11-30) */
+    .lvChips{ display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:8px; }
+    .lvChip{ position:relative; display:flex; align-items:center; gap:10px; margin:0; border:1.5px solid var(--border); border-radius:14px; padding:9px 11px; cursor:pointer; background:#fff; transition:.14s ease; }
+    .lvChip input{ position:absolute; opacity:0; width:0; height:0; }
+    .lvChip .dot{ width:22px; height:22px; border-radius:7px; border:2px solid #cbd5e1; display:grid; place-items:center; flex:0 0 auto; color:#fff; font-size:13px; font-weight:1000; }
+    .lvChip .txt{ font-size:14px; font-weight:950; line-height:1.2; }
+    .lvChip small{ display:block; font-family:var(--mathFont); font-size:15px; font-weight:600; color:var(--muted); }
+    .lvChip input:checked ~ .dot{ background:var(--lc); border-color:var(--lc); }
+    .lvChip input:checked ~ .dot::after{ content:"\2713"; }
+    .lvChip:has(input:checked){ border-color:var(--lc); box-shadow:inset 4px 0 0 var(--lc); }
+    .lvChip input:focus-visible ~ .dot{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .quick{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px; font-size:13px; font-weight:900; color:var(--muted); }
+    .quick button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-weight:950; font-size:13px; color:#334155; cursor:pointer; }
+    .quick button:hover{ border-color:var(--blue); color:var(--blue); }
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
     .bandRow{ display:flex; gap:16px 22px; flex-wrap:wrap; align-items:center; }
     label{ display:block; margin:0 0 7px; font-size:15px; font-weight:950; }
     select, input[type="number"]{ border:2px solid #e5e7eb; border-radius:14px; padding:12px 13px; font-size:15px; font-weight:900; width:100%; background:#fff; color:var(--ink); font-family:inherit; }
@@ -241,20 +256,24 @@
 
       <div class="controls">
         <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips">
+            <label class="lvChip" style="--lc:#16a34a"><input type="checkbox" id="lvsweet" value="sweet" checked /><span class="dot"></span><span class="txt">Sweet<small>&times; with + and &minus;</small></span></label>
+            <label class="lvChip" style="--lc:#d97706"><input type="checkbox" id="lvmild" value="mild" checked /><span class="dot"></span><span class="txt">Mild<small>&divide; joins in</small></span></label>
+            <label class="lvChip" style="--lc:#ea580c"><input type="checkbox" id="lvmedium" value="medium" checked /><span class="dot"></span><span class="txt">Medium<small>brackets, left to right</small></span></label>
+            <label class="lvChip" style="--lc:#b91c1c"><input type="checkbox" id="lvspicy" value="spicy" /><span class="dot"></span><span class="txt">Spicy<small>integers (Stage 4)</small></span></label>
+          </div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Stage 3 &mdash; &times; and &divide; with + and &minus;</button>
+            <button type="button" data-quick="sweet,mild,medium">Stage 3 ladder (no integers)</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">Stage 3 and 4 ladder</button>
+          </div>
+          <p class="note">One level ticked: every question is that kind. Several ticked: each section climbs through them, easiest first.</p>
+        </div>
+
+        <div class="band">
           <p class="bandHead">The paper</p>
           <div class="bandGrid">
-            <div>
-              <label for="levelSel">Level</label>
-              <select id="levelSel">
-                <option value="sweet">Sweet &mdash; &times; with + and &minus;</option>
-                <option value="mild">Mild &mdash; &divide; joins in</option>
-                <option value="medium">Medium &mdash; brackets and left-to-right</option>
-                <option value="spicy">Spicy &mdash; integers (Stage 4)</option>
-                <option value="s3mix">Stage 3 mixed &mdash; &times; and &divide; with + and &minus;</option>
-                <option value="mix3" selected>Mixed &mdash; Stage 3 ladder (no integers)</option>
-                <option value="mix4">Mixed &mdash; Stage 3 and 4 ladder</option>
-              </select>
-            </div>
             <div>
               <label for="densitySel">Spacing</label>
               <select id="densitySel">
@@ -1288,7 +1307,9 @@ if(typeof module !== "undefined") module.exports = OO;
     if(n.t === "grp") return hasNeg(n.e);
     return hasNeg(n.a) || hasNeg(n.b);
   }
+  const LVS = ["sweet", "mild", "medium", "spicy"];
   function levelAt(sel, i, n){
+    if(Array.isArray(sel)) return sel[Math.min(sel.length - 1, Math.floor(i * sel.length / Math.max(1, n)))];
     if(sel === "s3mix") return ["sweet","mild"][Math.min(1, Math.floor(i * 2 / Math.max(1, n)))];
     if(sel === "mix3") return ["sweet","mild","medium"][Math.min(2, Math.floor(i * 3 / Math.max(1, n)))];
     if(sel === "mix4") return ["sweet","mild","medium","spicy"][Math.min(3, Math.floor(i * 4 / Math.max(1, n)))];
@@ -1450,7 +1471,7 @@ if(typeof module !== "undefined") module.exports = OO;
     return `<section class="page d-${opts.density}${opts.bw ? " bw" : ""}${key ? " isKey" : ""}">`
       + '<div class="pageHeader"><div>'
       + `<div class="hdrTitle">Order of Operations — Say What You See${key ? " — ANSWERS" : ""}</div>`
-      + `<div class="hdrSub">${key ? "Answer key · " : ""}${esc(LEVEL_LABEL[opts.level])} · MA3-MR-02 · MA4-INT-C-01</div></div>`
+      + `<div class="hdrSub">${key ? "Answer key · " : ""}${esc(Array.isArray(opts.level) ? opts.level.map(l => LEVEL_LABEL[l]).join(" → ") : LEVEL_LABEL[opts.level])} · MA3-MR-02 · MA4-INT-C-01</div></div>`
       + (!key && opts.name ? '<div class="nameDate"><div class="lineField"><span class="lineLabel">Name</span><span class="lineBox"></span></div>'
         + '<div class="lineField"><span class="lineLabel">Date</span><span class="lineBox"></span></div></div>' : "")
       + `</div><div class="sheet">${inner}</div>`
@@ -1461,7 +1482,7 @@ if(typeof module !== "undefined") module.exports = OO;
   function readOpts(){
     const density = $("densitySel").value;
     return {
-      level:$("levelSel").value, density, cols:COLS[density], bw:$("colourSel").value === "bw",
+      level:LVS.filter(l => $("lv" + l).checked), density, cols:COLS[density], bw:$("colourSel").value === "bw",
       pics:$("picToggle").checked, strip:$("stripToggle").checked, work:$("workToggle").checked,
       name:$("nameToggle").checked, key:$("keyToggle").checked
     };
@@ -1638,7 +1659,7 @@ if(typeof module !== "undefined") module.exports = OO;
     $("totalPill").textContent = t + (t === 1 ? " question" : " questions");
   }
   function reset(){
-    $("levelSel").value = "mix3"; $("densitySel").value = "roomy"; $("colourSel").value = "colour";
+    LVS.forEach(l => { $("lv" + l).checked = l !== "spicy"; }); $("densitySel").value = "roomy"; $("colourSel").value = "colour";
     ["picToggle","stripToggle","workToggle","nameToggle"].forEach(id => { $(id).checked = true; });
     $("keyToggle").checked = false;
     TYPES.forEach(T => { $("k" + T.k).checked = !T.off; $("n" + T.k).value = T.n; $("opt" + T.k).classList.toggle("on", !T.off); });
@@ -1646,7 +1667,8 @@ if(typeof module !== "undefined") module.exports = OO;
   }
 
   buildTypeGrid(); totals();
-  $("levelSel").addEventListener("change", () => generate(true));
+  LVS.forEach(l => $("lv" + l).addEventListener("change", e => { if(!LVS.some(x => $("lv" + x).checked)) e.target.checked = true; generate(true); }));
+  document.querySelectorAll(".quick button[data-quick]").forEach(b => b.addEventListener("click", () => { const s = new Set(b.dataset.quick.split(",")); LVS.forEach(l => { $("lv" + l).checked = s.has(l); }); generate(true); }));
   ["densitySel","colourSel","picToggle","stripToggle","workToggle","nameToggle","keyToggle"].forEach(id => $(id).addEventListener("change", () => generate(false)));
   $("genBtn").addEventListener("click", () => generate(true));
   $("printBtn").addEventListener("click", () => window.print());
@@ -1655,6 +1677,22 @@ if(typeof module !== "undefined") module.exports = OO;
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 
   window.__WS__ = {generate, readOpts, get last(){ return LAST; }, TYPES, makeQ, levelAt, cardHTML, keyCardHTML, OO};
+})();
+</script>
+<style>@media (max-width:700px){ .typeEx .m{ white-space:normal; } }</style>
+<script>
+/* On a phone the A4 preview is scaled to the screen (screen only: the print is untouched). A control
+   that redraws the paper measures it unzoomed, so the zoom comes off first and goes back on after. */
+(function(){
+  var out = document.getElementById('out'); if(!out) return;
+  function fit(){ out.style.zoom = ''; var pg = out.querySelector('.page'); if(!pg) return; var a = out.clientWidth, w = pg.offsetWidth + 2; if(a && w > a) out.style.zoom = String(Math.max(.3, a / w)); }
+  var t = 0, later = function(ms){ clearTimeout(t); t = setTimeout(fit, ms); };
+  new MutationObserver(function(){ later(60); }).observe(out, { childList:true });
+  function unzoom(e){ if(out.style.zoom && !out.contains(e.target)){ out.style.zoom = ''; later(80); } }
+  document.addEventListener('change', unzoom, true); document.addEventListener('click', unzoom, true);
+  addEventListener('resize', function(){ later(120); });
+  addEventListener('beforeprint', function(){ out.style.zoom = ''; }); addEventListener('afterprint', fit);
+  fit();
 })();
 </script>
 </body>

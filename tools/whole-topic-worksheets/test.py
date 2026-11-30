@@ -6,8 +6,9 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 
-PAGES = json.load(open('/home/claude/wt/pages.json'))
-BASE = 'http://localhost:8765/worksheet-creators/'
+import os
+PAGES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pages.json')))
+BASE = os.environ.get('WT_BASE', 'http://localhost:8766/worksheet-creators/')
 
 
 async def main(slug, shots, N):
@@ -76,10 +77,10 @@ async def main(slug, shots, N):
             combos.append((lv, 'en', 'auto', False))
         worst_free, worst_hole = 0, 0
         for lv, lang, work, fill in combos:
-            await pg.select_option('#levelSel', lv)
+            await pg.evaluate('(v) => { const s = document.getElementById("levelSel"); if (s.value !== v) { s.value = v; s.dispatchEvent(new Event("change")); } }', lv)
             if not hidden: await pg.select_option('#languageSel', lang)
             await pg.select_option('#workSel', work)
-            await pg.evaluate('(f) => { document.getElementById("toggleFill").checked = f; }', fill)
+            await pg.evaluate('(f) => { document.getElementById("toggleFill").checked = f; document.getElementById("toggleKey").checked = true; }', fill)
             await pg.fill('#countInp', '20')
             await pg.click('#genBtn')
             await pg.wait_for_timeout(700 if lang != 'en' else 250)
@@ -91,7 +92,7 @@ async def main(slug, shots, N):
                 const body = p.querySelector('.pageBody'), br = body.getBoundingClientRect();
                 const kids = [...body.children], last = kids[kids.length - 1];
                 if (!key && last) o.free.push(Math.round((br.bottom - last.getBoundingClientRect().bottom) / MM));
-                p.querySelectorAll('.qCard').forEach(c => {
+                [...p.querySelectorAll('.qCard')].filter(c => !c.closest('.exWrap')).forEach(c => {
                   const n = +c.dataset.n || 1; if (key) o.keyItems += n; else o.items += n;
                   const r = c.getBoundingClientRect(), num = (c.querySelector('.qNum') || {}).textContent;
                   if (r.bottom > br.bottom + 1.5 || r.right > br.right + 1.5) o.over.push(i + ':' + num + ':' + c.dataset.type);
@@ -99,7 +100,7 @@ async def main(slug, shots, N):
                   if (!key && c.querySelector('.keyAns,.opt.right,.tfRow .right,.keyText')) o.leak++;
                   if (c.querySelector('.diagMissing')) o.missing++;
                   if (c.querySelector('.qText .loc')) o.bi++;
-                  if (/undefined|NaN|\[object/.test(c.textContent.replace(/(?:\\b(?:zero or|is|are|or|gradient|slope)|=)\\s+undefined\\b/gi, '').replace(/\\bUndefined\\b/g, ''))) o.bad = (o.bad || []).concat([i + ':' + num + ':' + c.dataset.type]);
+                  if (/undefined|NaN|\\[object/.test(c.textContent.replace(/(?:\\b(?:zero or|is|are|or|gradient|slope)|=)\\s+undefined\\b/gi, '').replace(/\\bUndefined\\b/g, ''))) o.bad = (o.bad || []).concat([i + ':' + num + ':' + c.dataset.type]);
                   const sp = c.querySelector(':scope > .spacer, :scope > .qMain > .spacer');
                   if (!key && sp && !c.classList.contains('side') && sp.getBoundingClientRect().height > 32 * MM) o.holes.push(i + ':' + num + ':' + Math.round(sp.getBoundingClientRect().height / MM) + 'mm:' + c.dataset.type);
                 });

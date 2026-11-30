@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Counting Strategies for Linear Relationships — Worksheet Generator</title>
-
+  <title>Counting Strategies for Linear Relationships — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets from the Counting Strategies teaching tool: count it out, table and graph, write the equation, work backwards, spot the mistake, go further, graph the line and argue about it — with worded problems, four quadrants and an answer key.">
   <style>
     :root{
       --bg:#f6f7fb;
@@ -22,7 +22,7 @@
       --medium1:#fb923c; --medium2:#ea580c;
       --spicy1:#f87171;  --spicy2:#b91c1c;
       --footer-h:44px;
-      --mathFont:"Cambria Math","STIX Two Math","Latin Modern Math","STIXGeneral","Times New Roman",serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
       --uiFont:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     }
     *{ box-sizing:border-box; }
@@ -30,20 +30,17 @@
     .wrap{ max-width:1280px; margin:14px auto 32px; padding:0 14px; }
     .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; }
     .title{ margin:0 0 4px; font-size:28px; font-weight:1000; letter-spacing:.2px; }
-    .subtitle{ margin:0 0 14px; color:var(--muted); font-weight:850; font-size:15px; line-height:1.35; }
+    .subtitle{ margin:0 0 14px; color:var(--muted); font-weight:850; font-size:15px; line-height:1.4; }
     .subtitle a{ color:var(--blue); text-decoration:none; font-weight:1000; }
 
     .controls{ display:grid; gap:10px; }
     .band{ border:1px solid var(--border); border-radius:18px; padding:12px 14px; background:linear-gradient(180deg,#ffffff,#f9fafb); }
     .bandHead{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:1000; color:var(--muted); margin:0 0 9px; }
-    .bandGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; align-items:end; }
-    .bandRow{ display:flex; gap:14px 22px; flex-wrap:wrap; align-items:center; }
+    .bandGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; align-items:end; }
+    .bandRow{ display:flex; gap:16px 22px; flex-wrap:wrap; align-items:center; }
     label{ display:block; margin:0 0 7px; font-size:15px; font-weight:950; }
-    select{
-      border:2px solid #e5e7eb; border-radius:14px; padding:11px 13px;
-      font-size:15px; font-weight:900; width:100%; background:#fff; color:var(--ink); font-family:inherit;
-    }
-    select:focus{ outline:none; border-color:var(--blue); }
+    select, input[type="number"]{ border:2px solid #e5e7eb; border-radius:14px; padding:12px 13px; font-size:15px; font-weight:900; width:100%; background:#fff; color:var(--ink); font-family:inherit; }
+    select:focus, input:focus{ outline:none; border-color:var(--blue); }
     .sw{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; user-select:none; font-weight:900; font-size:14.5px; margin:0; }
     .sw input{ position:absolute; opacity:0; width:0; height:0; }
     .sw .track{ position:relative; width:46px; height:27px; border-radius:999px; background:#cbd5e1; transition:.16s ease; flex:0 0 auto; }
@@ -51,168 +48,264 @@
     .sw input:checked + .track{ background:var(--green); }
     .sw input:checked + .track::after{ transform:translateX(19px); }
     .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .sw input:disabled + .track{ opacity:.45; }
 
-    /* levels: four tickable chips in the spice colours */
-    .lvField{ border:0; margin:0 0 14px; padding:0; min-width:0; }
-    .lvLegend{ padding:0; margin:0 0 7px; font-size:15px; font-weight:950; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-    .lvHint{ font-size:13px; font-weight:850; color:var(--muted); }
-    .lvHint.warn{ color:var(--red); }
-    .lvGrid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
-    .lvChip{ position:relative; display:flex; align-items:flex-start; gap:10px; margin:0; padding:10px 12px; border:2px solid #e5e7eb; border-radius:14px; background:#fff; cursor:pointer; user-select:none; transition:.15s ease; }
-    .lvChip:hover{ border-color:#cbd5e1; }
+    /* what we're practising: area, perimeter or both */
+    .seg{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .seg button{ appearance:none; border:none; background:transparent; border-radius:11px; padding:10px 16px; font:inherit; font-weight:950; font-size:15px; color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; }
+    .seg button .sym{ font-family:var(--mathFont); font-size:20px; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:#e2e8f0; color:#334155; }
+    .seg button[aria-pressed="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .seg button[aria-pressed="true"] .sym{ background:var(--blue); color:#fff; }
+    .seg button[data-focus="perim"][aria-pressed="true"] .sym{ background:#7c3aed; }
+    .seg button[data-focus="both"][aria-pressed="true"] .sym{ background:linear-gradient(135deg,var(--blue),#7c3aed); }
+
+    /* levels: tick one or several; each section climbs through the ticked ones */
+    .lvChips{ display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:8px; }
+    .lvChip{ position:relative; display:flex; align-items:center; gap:10px; margin:0; border:1.5px solid var(--border); border-radius:14px; padding:9px 11px; cursor:pointer; background:#fff; transition:.14s ease; }
     .lvChip input{ position:absolute; opacity:0; width:0; height:0; }
-    .lvTick{ flex:0 0 auto; width:22px; height:22px; border-radius:7px; border:2px solid #cbd5e1; background:#fff; display:grid; place-items:center; margin-top:1px; transition:.15s ease; }
-    .lvTick::after{ content:""; width:10px; height:5px; border-left:2.6px solid #fff; border-bottom:2.6px solid #fff; transform:rotate(-45deg) translate(1px,-1px); opacity:0; }
-    .lvText{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-    .lvName{ font-size:15px; font-weight:1000; }
-    .lvChip small{ font-size:12px; font-weight:750; color:var(--muted); line-height:1.3; }
-    .lvChip input:focus-visible ~ .lvTick{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
-    .lvChip.sweet{ --lv:var(--sweet2); --lvBg:#f0fdf4; }
-    .lvChip.mild{ --lv:var(--mild2); --lvBg:#fffbeb; }
-    .lvChip.medium{ --lv:var(--medium2); --lvBg:#fff7ed; }
-    .lvChip.spicy{ --lv:var(--spicy2); --lvBg:#fef2f2; }
-    .lvChip:has(input:checked){ border-color:var(--lv); background:var(--lvBg); }
-    .lvChip:has(input:checked) .lvTick{ background:var(--lv); border-color:var(--lv); }
-    .lvChip:has(input:checked) .lvTick::after{ opacity:1; }
-    .lvChip:has(input:checked) .lvName{ color:var(--lv); }
-    .lvQuick{ display:flex; gap:6px 16px; flex-wrap:wrap; margin-top:8px; }
-    .lvQuick.presets{ margin:-2px 0 10px; align-items:baseline; }
-    .presetLbl{ font-size:13px; font-weight:850; color:var(--muted); }
-    .seqBoxes.caps{ margin-top:-1.2mm; }
-    .seqCap{ text-align:center; font-family:var(--mathFont); font-size:11.5px; color:#4b5563; }
-    .linkBtn{ appearance:none; border:0; background:none; color:var(--blue); font-weight:900; cursor:pointer; padding:0; font-size:13px; font-family:inherit; }
-    .linkBtn:hover{ text-decoration:underline; }
-    @media (max-width:900px){ .lvGrid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .lvChip .dot{ width:22px; height:22px; border-radius:7px; border:2px solid #cbd5e1; display:grid; place-items:center; flex:0 0 auto; color:#fff; font-size:13px; font-weight:1000; }
+    .lvChip .txt{ font-size:14px; font-weight:950; line-height:1.2; }
+    .lvChip small{ display:block; font-family:var(--mathFont); font-size:15px; font-weight:600; color:var(--muted); }
+    .lvChip input:checked ~ .dot{ background:var(--lc); border-color:var(--lc); }
+    .lvChip input:checked ~ .dot::after{ content:"\2713"; }
+    .lvChip:has(input:checked){ border-color:var(--lc); box-shadow:inset 4px 0 0 var(--lc); }
+    .lvChip input:focus-visible ~ .dot{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .quick{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px; font-size:13px; font-weight:900; color:var(--muted); }
+    .quick button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-weight:950; font-size:13px; color:#334155; cursor:pointer; }
+    .quick button:hover{ border-color:var(--blue); color:var(--blue); }
 
-    .partGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:10px; }
-    .partOpt{ border:1px solid var(--border); border-radius:14px; padding:10px 12px; background:#fff; display:flex; flex-direction:column; gap:8px; }
-    .partOpt.off{ background:#f9fafb; }
-    .partOpt.off .partTitle{ color:var(--muted); }
-    .partTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .partTitle{ font-weight:950; font-size:14.5px; }
-    .partTitle b{ display:inline-grid; place-items:center; width:22px; height:22px; border-radius:7px; background:#111827; color:#fff; font-size:12px; margin-right:6px; }
-    .partOpt small{ display:block; font-size:12px; font-weight:750; color:var(--muted); line-height:1.35; }
-    .partOpt select{ padding:5px 8px; font-size:13px; border-radius:10px; width:auto; }
-
+    /* the problem types: a checkbox, what it asks, and what it looks like */
+    .typeGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; }
+    .typeOpt{ border:1.5px solid var(--border); border-radius:16px; padding:11px 13px 12px; background:#fff; display:flex; flex-direction:column; gap:7px; transition:.15s ease; }
+    .typeOpt.on{ border-color:var(--tc); box-shadow:inset 4px 0 0 var(--tc); }
+    .typeOpt.na{ opacity:.45; }
+    .typeTop{ display:flex; align-items:center; gap:10px; }
+    .typeTop .sw{ font-size:15px; }
+    .typeLetter{ width:26px; height:26px; border-radius:8px; background:var(--tc); color:#fff; font-weight:1000; display:grid; place-items:center; font-size:14px; flex:0 0 auto; }
+    .typeTag{ margin-left:auto; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:1000; border-radius:999px; padding:3px 8px; flex:0 0 auto; }
+    .typeTag.area{ background:#eff6ff; color:#1d4ed8; }
+    .typeTag.perim{ background:#f5f3ff; color:#6d28d9; }
+    .typeTag.both{ background:#f1f5f9; color:#334155; }
+    .typeDesc{ font-size:13px; font-weight:800; color:var(--muted); line-height:1.4; margin:0; }
+    .typeEx{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:11px; padding:7px 10px; font-size:13.5px; font-weight:850; }
+    .typeEx .exLab{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:1000; color:var(--muted); }
+    .typeEx .m{ font-family:var(--mathFont); font-size:17px; font-weight:600; white-space:nowrap; }
+    .typeEx .arrow{ color:#94a3b8; font-weight:1000; }
+    .typeEx svg{ height:46px; width:auto; display:block; }
+    .cntRow{ display:flex; align-items:center; gap:10px; }
+    .cntRow label{ margin:0; font-size:13px; color:var(--muted); white-space:nowrap; }
+    .cntRow input{ width:78px; padding:8px 10px; }
+    .totalRow{ display:flex; align-items:center; gap:10px; margin-top:10px; font-weight:950; font-size:14px; flex-wrap:wrap; }
+    .pill{ background:#eef2ff; color:#1d4ed8; border-radius:999px; padding:5px 12px; font-weight:1000; font-size:13px; }
     .note{ margin:9px 0 0; font-size:12.6px; font-weight:800; color:var(--muted); line-height:1.5; }
     .note b{ color:var(--ink); }
-    .pill{ background:#eef2ff; color:#1d4ed8; border-radius:999px; padding:5px 12px; font-weight:1000; font-size:13px; }
-
+    .note a{ color:var(--blue); font-weight:1000; text-decoration:none; }
+    .note.warn{ color:#991b1b; font-size:14px; }
     .btnRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
     button.primary, button.ghost, button.danger{ border-radius:14px; padding:13px 18px; font-size:15px; font-weight:1000; cursor:pointer; border:2px solid transparent; font-family:inherit; }
-    button.primary{ background:var(--blue); color:#fff; } button.primary:hover{ background:#1d4ed8; }
-    button.ghost{ background:#fff; color:var(--ink); border-color:var(--border); } button.ghost:hover{ border-color:#c7ccd4; }
-    button.danger{ background:#fff; color:var(--red); border-color:#fecaca; } button.danger:hover{ background:#fef2f2; }
-
+    button.primary{ background:var(--blue); color:#fff; }
+    button.primary:hover{ background:#1d4ed8; }
+    button.ghost{ background:#fff; color:var(--ink); border-color:var(--border); }
+    button.ghost:hover{ border-color:#c7ccd4; }
+    button.danger{ background:#fff; color:var(--red); border-color:#fecaca; }
+    button.danger:hover{ background:#fef2f2; }
     .outWrap{ margin-top:8px; }
 
     /* =====================================================================
-       THE PAPER — an A4 page whose writing area is 196 × 281 mm, the same
-       on screen and in print, so what is packed on screen is what prints.
+       THE PAPER — 196 × 281 mm on screen AND in print (the printable area of
+       A4 at the print margins), so what the preview shows is what prints.
        ===================================================================== */
     .page{
       margin:14px auto 0; background:#fff; border:1px solid var(--border);
-      border-radius:18px; box-shadow:0 10px 26px rgba(15,23,42,.08); overflow:hidden;
-      width:210mm; height:297mm; padding:8mm 7mm; display:flex; flex-direction:column;
+      border-radius:14px; box-shadow:0 10px 26px rgba(15,23,42,.08); overflow:hidden;
+      width:196mm; height:281mm; display:flex; flex-direction:column;
+      --fs:1; --lineH:10mm;
     }
-    .pageHeader{ padding:0 0 1.8mm; border-bottom:2px solid #111827; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
-    .hdrTitle{ font-weight:1000; font-size:15px; line-height:1.1; }
-    .hdrSub{ color:var(--muted); font-weight:850; font-size:11px; margin-top:2px; }
+    .page.d-roomy{ --fs:1.16; --lineH:11.5mm; }
+    .page.d-normal{ --fs:1; --lineH:9.5mm; }
+    .page.d-tight{ --fs:.88; --lineH:8mm; }
+    .pageHeader{ padding:4mm 5mm 2.6mm; border-bottom:2.2px solid #111827; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .hdrTitle{ font-weight:1000; font-size:16px; line-height:1.1; }
+    .hdrSub{ color:var(--muted); font-weight:850; font-size:11px; margin-top:2px; white-space:nowrap; }
     .nameDate{ display:flex; gap:8px; align-items:flex-end; }
-    .lineField{ display:flex; flex-direction:column; gap:3px; width:120px; }
-    .lineField.wide{ width:170px; }
+    .lineField{ display:flex; flex-direction:column; gap:3px; width:34mm; }
     .lineLabel{ font-size:10px; font-weight:950; color:var(--muted); }
-    .lineBox{ height:19px; border-bottom:1.6px solid #111827; }
-    .sheet{ padding:2.6mm 0 0; flex:1 1 auto; display:flex; flex-direction:column; gap:2.6mm; min-height:0; overflow:hidden; }
-    .intro{ font-size:12.2px; font-weight:850; color:#374151; line-height:1.35; margin:0; }
+    .lineBox{ height:6mm; border-bottom:1.6px solid #111827; }
+    .sheet{ padding:3.2mm 5mm 2mm; flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
 
-    .secHead{ display:flex; align-items:baseline; gap:7px; margin:1mm 0 -0.6mm; }
-    .secLetter{ display:inline-grid; place-items:center; min-width:6mm; height:6mm; border-radius:1.6mm; background:#111827; color:#fff; font-size:12px; font-weight:1000; align-self:center; }
-    .secTitle{ font-size:13.5px; font-weight:1000; }
-    .secSub{ font-size:11.5px; font-weight:800; color:#4b5563; }
-    .secCont{ font-size:10.5px; font-weight:850; color:var(--muted); }
+    /* worked example, page 1 */
+    .exStrip{ display:flex; gap:4mm; align-items:center; border:1.5px solid #c7d2fe; background:#f5f7ff; border-radius:3.4mm; padding:2mm 3mm; margin-bottom:3mm; }
+    .exStrip .exHead{ font-size:calc(10.5px * var(--fs)); font-weight:1000; letter-spacing:.1em; text-transform:uppercase; color:#3730a3; }
+    .exStrip .exBody{ display:flex; flex-direction:column; gap:1.2mm; min-width:0; }
+    .exStrip .exLine{ font-family:var(--mathFont); font-weight:700; font-size:calc(15.5px * var(--fs)); line-height:1.25; }
+    .exStrip .exLine .k{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.04em; margin-right:1.5mm; }
+    .exStrip svg{ flex:0 0 auto; display:block; }
+    .bw .exStrip{ background:#fff; border-color:#9ca3af; }
+    .bw .exStrip .exHead{ color:#111827; }
 
-    .qRow{ display:grid; gap:3mm; }
-    .qRow.two{ grid-template-columns:1fr 1fr; }
-    .qRow.one{ grid-template-columns:1fr; }
-    .qCard{ border:1.3px solid #cfd5dd; border-radius:10px; padding:2.4mm 3mm 3mm; display:flex; flex-direction:column; gap:2.2mm; min-width:0; }
-    .qTop{ display:flex; align-items:center; gap:7px; }
-    .qNum{ min-width:22px; height:22px; padding:0 6px; border-radius:999px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:1000; flex:0 0 auto; }
+    .section{ margin-bottom:3mm; }
+    .secHead{ display:flex; align-items:center; gap:2.4mm; padding:1.6mm 2.4mm; margin-bottom:2.2mm; border-radius:3mm; background:var(--sc-bg); border:1.4px solid var(--sc); }
+    .secLetter{ font-weight:1000; font-size:calc(14px * var(--fs)); background:var(--sc); color:#fff; border-radius:2mm; padding:.6mm 2.2mm; flex:0 0 auto; }
+    .secText{ font-weight:950; font-size:calc(13.4px * var(--fs)); color:#111827; line-height:1.3; }
+    .secCont{ margin-left:auto; font-size:11px; font-weight:900; color:var(--muted); flex:0 0 auto; }
+
+    .qGrid{ display:grid; gap:3mm; grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); margin-bottom:3mm; }
+    .qCard{ border:1.4px solid #d7dce3; border-radius:3.4mm; padding:2.4mm 3mm 3mm; display:flex; flex-direction:column; gap:1.8mm; break-inside:avoid; background:#fff; min-width:0; }
+    .qCard.full{ grid-column:1 / -1; }
+    .qTop{ display:flex; align-items:center; gap:2.2mm; width:100%; min-width:0; overflow:hidden; }
+    .qNum{ width:calc(22px * var(--fs)); height:calc(22px * var(--fs)); border-radius:999px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:calc(11.5px * var(--fs)); font-weight:1000; flex:0 0 auto; }
     .qNum.sweet{ background:linear-gradient(180deg,var(--sweet1),var(--sweet2)); }
     .qNum.mild{ background:linear-gradient(180deg,var(--mild1),var(--mild2)); }
     .qNum.medium{ background:linear-gradient(180deg,var(--medium1),var(--medium2)); }
     .qNum.spicy{ background:linear-gradient(180deg,var(--spicy1),var(--spicy2)); }
-    .instr{ font-size:13.6px; font-weight:1000; line-height:1.25; }
-    .instr.story{ font-size:12.8px; font-weight:800; line-height:1.32; }
-    .qTop.st{ align-items:flex-start; }
-    .letXY{ font-size:11.2px; font-weight:800; color:#4b5563; line-height:1.3; }
-    .instr .q{ color:#111827; }
-    .ask{ font-size:11.8px; font-weight:850; color:#374151; line-height:1.35; }
-    .ask .lt{ font-weight:1000; margin-right:3px; }
+    .expr{ font-family:var(--mathFont); font-weight:600; font-size:calc(21px * var(--fs)); line-height:1.15; white-space:nowrap; }
+    .expr .x{ color:#1d4ed8; } .expr .y{ color:#c2410c; }
+    .bw .expr .x, .bw .expr .y{ color:inherit; }
+    .qTop .ln{ flex:1 1 auto; min-width:12mm; max-width:34mm; height:calc(var(--lineH) * .8); border-bottom:1.6px solid #111827; }
+    .qTop .unit{ font-family:var(--mathFont); font-weight:600; font-size:calc(17px * var(--fs)); }
+    .qTop .word{ font-weight:950; font-size:calc(13.5px * var(--fs)); white-space:nowrap; }
+    .pic{ display:flex; justify-content:center; }
+    .pic svg{ display:block; overflow:visible; }
+    .picPair{ display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+    .picBox{ border:1.2px dashed #cbd5e1; border-radius:3mm; padding:1.4mm; display:flex; flex-direction:column; gap:1.4mm; }
+    .picCap{ font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-align:center; letter-spacing:.06em; text-transform:uppercase; }
 
-    /* the sequence boxes */
-    .seqBoxes{ display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:2.2mm; max-width:100mm; }
-    .seqBox{ height:10mm; border:1.4px solid #111827; border-radius:2mm; display:grid; place-items:center; font-family:var(--mathFont); font-size:14px; min-width:0; }
+    .ansLine{ display:flex; align-items:flex-end; gap:2mm; font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); }
+    .ansLine .ln{ flex:1 1 auto; height:var(--lineH); border-bottom:1.6px solid #111827; }
+    .ansLine .ln.sm{ flex:0 0 20%; }
+    .ansLine .ln.xs{ flex:0 0 13%; }
+    .ansLine .lab{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; align-self:center; white-space:nowrap; }
+    .ansLine .u{ font-size:.85em; }
+    .ticks{ display:flex; flex-wrap:wrap; align-items:center; gap:1.5mm 3mm; font-weight:900; font-size:calc(12px * var(--fs)); color:#374151; padding-top:1mm; }
+    .ticks .tb{ display:inline-block; width:3.6mm; height:3.6mm; border:1.5px solid #111827; border-radius:.8mm; vertical-align:-.5mm; margin-right:1mm; }
+    .say{ display:flex; flex-direction:column; }
+    .wl{ height:var(--lineH); border-bottom:1.5px solid #9aa3af; }
+    .workHead{ font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+    .work{ border:1.4px dashed #9aa3af; border-radius:3mm; padding:1mm 2.4mm 0; }
+    .qCard.flu{ padding:2.2mm 3mm; }
+    .qCard.flu .qTop{ align-items:flex-end; }
+    .qCard.flu .qNum{ align-self:center; }
+    .qCard.flu .qTop .ln{ max-width:none; }
+    .qCard.flu .fluAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(19px * var(--fs)); color:#15803d; white-space:nowrap; }
 
-    /* tables of values */
-    table.tv{ border-collapse:collapse; font-family:var(--mathFont); font-size:14px; }
-    table.tv th, table.tv td{ border:1.3px solid #111827; text-align:center; height:7.4mm; padding:0 1mm; }
-    table.tv th{ font-weight:500; background:#f3f4f6; font-size:15px; }
-    table.tv.vert td, table.tv.vert th{ width:15mm; }
-    table.tv.horiz{ width:100%; table-layout:fixed; }
-    table.tv.horiz th{ width:10mm; }
-    td.wrong{ position:relative; }
-
-    .graphRow{ display:flex; gap:5mm; align-items:stretch; }
-    .graphRow .side{ display:flex; flex-direction:column; gap:2.2mm; flex:0 0 auto; }
-    .graphRow .gwrap{ flex:0 0 auto; display:flex; justify-content:center; align-items:flex-start; }
-    .graphRow .notice{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2mm; }
-    .graphRow .notice .lines{ flex:1 1 auto; min-height:20mm; }
-    svg.grid{ display:block; overflow:visible; }
-    svg.grid text{ font-family:var(--uiFont); }
-    .gCenter{ display:flex; justify-content:center; }
-
-    .ansLine{ display:flex; align-items:flex-end; gap:5px; font-size:12px; font-weight:900; flex-wrap:wrap; line-height:1.2; }
-    .ansLine.math{ font-family:var(--mathFont); font-size:15px; font-weight:500; }
-    .blank{ display:inline-block; min-width:20mm; border-bottom:1.5px solid #111827; height:5.4mm; }
-    .blank.sm{ min-width:11mm; }
-    .blank.lg{ min-width:40mm; }
-    .blank.xl{ min-width:58mm; }
-    .grow{ flex:1 1 auto; }
-    .lines{ background:repeating-linear-gradient(180deg,transparent 0 6.6mm,#c9ced6 6.6mm calc(6.6mm + 1px)); }
-    .eq{ font-family:var(--mathFont); font-size:16px; font-weight:500; white-space:nowrap; }
-    .pfill{ flex:1 1 auto; }
-
-    .think{ border:1.3px dashed #9aa3af; border-radius:10px; padding:2.4mm 3mm 3mm; display:flex; flex-direction:column; gap:2mm; flex:1 1 auto; min-height:38mm; max-height:110mm; }
-    .think .lines{ flex:1 1 auto; min-height:20mm; }
+    /* whatever a page leaves is a question the student makes for themselves */
+    .yourTurn{ border:1.8px dashed #c4b5fd; border-radius:3.4mm; padding:2.4mm 3mm 3mm; background:#fdfcff; display:flex; flex-direction:column; gap:2mm; margin-bottom:3mm; }
+    .ytHead{ display:flex; align-items:center; gap:2mm; font-weight:1000; font-size:calc(13.5px * var(--fs)); color:#6d28d9; }
+    .ytHead .star{ font-size:1.2em; }
+    .ytText{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.35; }
+    .drawBox{ border:1.8px dashed #9aa3af; border-radius:3mm; height:var(--drawH,42mm); background-image:linear-gradient(#e5e7eb 1px, transparent 1px),linear-gradient(90deg,#e5e7eb 1px, transparent 1px); background-size:5mm 5mm; background-position:-1px -1px; }
+    .bw .yourTurn{ background:#fff; border-color:#9ca3af; }
+    .bw .ytHead{ color:#111827; }
 
     /* answer key */
     .isKey .qCard{ border-color:#bbf7d0; background:#f7fdf9; }
-    .key{ color:#15803d; font-weight:1000; }
-    .keyMath{ color:#15803d; }
-    .keyText{ font-size:11.6px; font-weight:850; color:#14532d; line-height:1.4; background:#ecfdf3; border-radius:6px; padding:1.4mm 2mm; }
-    .keyText b{ color:#15803d; }
-    .keyBlank{ display:inline-block; min-width:11mm; border-bottom:1.5px solid #15803d; color:#15803d; text-align:center; padding:0 1mm; }
-    .isKey .seqBox, .isKey table.tv td.k{ color:#15803d; font-weight:700; }
-    .isKey td.wrongKey{ background:#fee2e2; }
+    .keyAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(16.5px * var(--fs)); color:#15803d; line-height:1.35; }
+    .keyAns .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:#166534; letter-spacing:.05em; text-transform:uppercase; margin-right:1.4mm; }
+    .keyWhy{ font-size:calc(11.2px * var(--fs)); font-weight:850; color:#374151; line-height:1.4; }
 
-    .pageFooter{ padding:1.4mm 0 0; border-top:1px solid rgba(229,231,235,.95); display:flex; align-items:center; justify-content:space-between; font-weight:900; color:var(--muted); font-size:10px; }
+    /* black and white, for the photocopier */
+    .bw .secHead{ background:#fff !important; border-color:#111827 !important; }
+    .bw .secLetter{ background:#111827 !important; }
+    .bw .qNum{ background:#111827 !important; }
+    .bw .isKey .qCard, .isKey.bw .qCard{ background:#fff; border-color:#9ca3af; }
+
+    .pageFooter{ padding:1.4mm 5mm 2mm; border-top:1px solid rgba(229,231,235,.95); display:flex; align-items:center; justify-content:space-between; font-weight:900; color:var(--muted); font-size:10px; }
     .pageFooter a{ color:#2563eb; text-decoration:none; font-weight:1000; }
-
-    .mmtFooter{ position:fixed; left:0; right:0; bottom:0; height:var(--footer-h); display:flex; align-items:center; justify-content:center; padding:0 12px;
-      background:rgba(255,255,255,.92); border-top:1px solid rgba(229,231,235,.95); backdrop-filter:blur(8px); z-index:500; font-weight:900; color:#111827; text-align:center; font-size:13px; }
+    .measure{ position:absolute; left:-10000px; top:0; visibility:hidden; }
+    .mmtFooter{ position:fixed; left:0; right:0; bottom:0; height:var(--footer-h); display:flex; align-items:center; justify-content:center; padding:0 12px; background:rgba(255,255,255,.92); border-top:1px solid rgba(229,231,235,.95); backdrop-filter:blur(8px); z-index:500; font-weight:900; color:#111827; text-align:center; font-size:13px; }
     .mmtFooter a{ color:#2563eb; text-decoration:none; font-weight:950; }
 
     @media print{
       @page{ size:A4; margin:8mm 7mm; }
-      html, body{ width:210mm; height:auto; }
+      html, body{ width:196mm; height:auto; }
       body{ background:#fff; padding-bottom:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       .wrap{ max-width:none; margin:0; padding:0; }
       .card{ box-shadow:none; border-radius:0; padding:0; }
       .controls, .title, .subtitle, .mmtFooter{ display:none !important; }
-      .page{ margin:0; border:none; border-radius:0; box-shadow:none; width:auto; height:281mm; padding:0; page-break-after:always; }
+      .outWrap{ margin:0; }
+      .page{ height:280.5mm; }
+      .page{ margin:0; border:none; border-radius:0; box-shadow:none; page-break-after:always; }
       .page:last-child{ page-break-after:auto; }
     }
+    /* ---------- shared extras (from the triangle and trapezium generators) ---------- */
+    .kSub{ display:block; font-size:12px; font-weight:800; color:var(--muted); }
+    .typeEx svg{ height:58px; }
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qText{ font-weight:850; font-size:calc(13px * var(--fs)); line-height:1.4; color:#1f2937; }
+    .qText b{ font-weight:1000; }
+    .split{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4mm; align-items:center; }
+    .split .side{ display:flex; flex-direction:column; gap:1.8mm; min-width:0; }
+    .said{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.4; }
+    .saidM{ font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); color:#111827; margin-top:1mm; padding:1.2mm 2.4mm; border:1.2px dashed #cbd5e1; border-radius:2.4mm; display:inline-block; }
+    .ticks .tb{ font-style:normal; }
+    .qCard.full .pic{ justify-content:flex-start; }
+    .ansLine .lab.big{ text-transform:none; letter-spacing:0; font-size:calc(13.5px * var(--fs)); font-weight:950; color:#111827; }
+    /* ---------- frame additions (worksheet audit 2026-11-30) ---------- */
+    .typeGrid .typeOpt .typeEx .m + .m{ margin-left:2px; }
+    .gapBox{ display:inline-block; min-width:12mm; border-bottom:1.6px solid #111827; height:1.05em; vertical-align:-.15em; margin:0 1mm; }
+    .gapBox.sm{ min-width:8mm; }
+    .keyFill{ color:#15803d; font-weight:800; }
+    .tbl{ border-collapse:collapse; font-family:var(--mathFont); font-weight:600; font-size:calc(15px * var(--fs)); }
+    .tbl th, .tbl td{ border:1.3px solid #111827; padding:1mm 2.4mm; text-align:center; min-width:9mm; height:calc(var(--lineH) * .78); }
+    .tbl th{ background:#f1f5f9; font-family:var(--uiFont); font-size:calc(11px * var(--fs)); font-weight:1000; }
+    .bw .tbl th{ background:#fff; }
+    .isKey .tbl td.k{ color:#15803d; font-weight:800; }
+    .qCard .pic.left{ justify-content:flex-start; }
+    @media (max-width:700px){
+      .wrap{ padding:0 8px; } .card{ padding:12px; } .title{ font-size:22px; }
+      .typeEx .m{ white-space:normal; }
+    }
+
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    /* ---------- a counting card (from the earlier generator) ---------- */
+    .qCard.cs{ gap:2.2mm; }
+    .qCard.cs .qTop.st{ align-items:flex-start; }
+    .qCard.cs .instr{ font-size:calc(13.6px * var(--fs)); font-weight:1000; line-height:1.25; }
+    .qCard.cs .instr.story{ font-size:calc(12.8px * var(--fs)); font-weight:800; line-height:1.32; }
+    .qCard.cs .letXY{ font-size:calc(11.2px * var(--fs)); font-weight:800; color:#4b5563; line-height:1.3; }
+    .qCard.cs .ask{ font-size:calc(11.8px * var(--fs)); font-weight:850; color:#374151; line-height:1.35; }
+    .qCard.cs .ask .lt{ font-weight:1000; margin-right:3px; }
+    .qCard.cs .seqBoxes{ display:grid; grid-template-columns:repeat(var(--n,6),minmax(0,1fr)); gap:2.2mm; max-width:100mm; }
+    .qCard.cs .seqBox{ height:10mm; border:1.4px solid #111827; border-radius:2mm; display:grid; place-items:center; font-family:var(--mathFont); font-size:calc(14px * var(--fs)); min-width:0; }
+    .qCard.cs .seqCap{ font-size:9px; font-weight:850; color:#6b7280; text-align:center; }
+    .qCard.cs table.tv{ border-collapse:collapse; font-family:var(--mathFont); font-size:calc(14px * var(--fs)); }
+    .qCard.cs table.tv th, .qCard.cs table.tv td{ border:1.3px solid #111827; text-align:center; height:7.4mm; padding:0 1mm; }
+    .qCard.cs table.tv th{ font-weight:500; background:#f3f4f6; font-size:calc(15px * var(--fs)); }
+    .qCard.cs table.tv.vert td, .qCard.cs table.tv.vert th{ width:15mm; }
+    .qCard.cs table.tv.horiz{ width:100%; table-layout:fixed; }
+    .qCard.cs table.tv.horiz th{ width:10mm; }
+    .qCard.cs .graphRow{ display:flex; gap:5mm; align-items:stretch; }
+    .qCard.cs .graphRow .side{ display:flex; flex-direction:column; gap:2.2mm; flex:0 0 auto; }
+    .qCard.cs .graphRow .gwrap{ flex:0 0 auto; display:flex; justify-content:center; align-items:flex-start; }
+    .qCard.cs .graphRow .notice{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2mm; }
+    .qCard.cs .graphRow .notice .lines{ flex:1 1 auto; min-height:20mm; }
+    svg.grid{ display:block; overflow:visible; }
+    svg.grid text{ font-family:var(--uiFont); }
+    .qCard.cs .gCenter{ display:flex; justify-content:center; }
+    .qCard.cs .ansLine{ display:flex; align-items:flex-end; gap:5px; font-family:var(--uiFont); font-size:calc(12px * var(--fs)); font-weight:900; flex-wrap:wrap; line-height:1.2; }
+    .qCard.cs .ansLine.math{ font-family:var(--mathFont); font-size:calc(15px * var(--fs)); font-weight:500; }
+    .qCard.cs .blank{ display:inline-block; min-width:20mm; border-bottom:1.5px solid #111827; height:5.4mm; }
+    .qCard.cs .blank.sm{ min-width:11mm; } .qCard.cs .blank.lg{ min-width:40mm; } .qCard.cs .blank.xl{ min-width:58mm; }
+    .qCard.cs .lines{ background:repeating-linear-gradient(180deg,transparent 0 6.6mm,#c9ced6 6.6mm calc(6.6mm + 1px)); }
+    .qCard.cs .eq{ font-family:var(--mathFont); font-size:calc(16px * var(--fs)); font-weight:500; white-space:nowrap; }
+    .qCard.cs .lines.l3{ height:20.1mm; }
+    .qCard.cs > .lines:last-child{ flex:1 0 auto; }
+    .qCard.cs.dgr{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:7mm; row-gap:2.2mm; align-content:start; }
+    .qCard.cs.dgr > .qTop{ grid-column:1 / -1; }
+    .qCard.cs.dgr > .gCenter{ grid-column:1; align-self:start; }
+    .qCard.cs.dgr > .dside{ grid-column:2; display:flex; flex-direction:column; gap:2.6mm; padding-top:4mm; }
+    .qCard.cs.dgr > .dside > .lines{ flex:1 1 auto; min-height:13.4mm; }
+    .keyMath{ color:#15803d; }
+    .qCard.cs .keyText{ font-size:calc(11.6px * var(--fs)); font-weight:850; color:#14532d; line-height:1.4; background:#ecfdf3; border-radius:6px; padding:1.4mm 2mm; }
+    .qCard.cs .keyText b{ color:#15803d; }
+    .qCard.cs .keyBlank{ display:inline-block; min-width:11mm; border-bottom:1.5px solid #15803d; color:#15803d; text-align:center; padding:0 1mm; }
+    .isKey .qCard.cs .seqBox, .isKey .qCard.cs table.tv td.k{ color:#15803d; font-weight:700; }
+    .isKey .qCard.cs td.wrongKey{ background:#fee2e2; }
+    .exStrip .exPic{ display:flex; gap:3mm; align-items:center; }
+    .exStrip table.tv{ border-collapse:collapse; font-family:var(--mathFont); font-size:13px; }
+    .exStrip table.tv th, .exStrip table.tv td{ border:1.2px solid #111827; text-align:center; height:5.6mm; width:9mm; }
+    .exStrip table.tv th{ font-weight:500; background:#f3f4f6; }
+    .nt{ text-transform:none; letter-spacing:0; }
   </style>
 <!-- mmt-pwa -->
 <link rel="manifest" href="../../../manifest.webmanifest">
@@ -224,28 +317,29 @@
 <script src="../../../pwa.js" defer></script>
 <!-- /mmt-pwa -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <h1 class="title">Counting Strategies for Linear Relationships &mdash; Worksheet Generator</h1>
-      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/algebra/counting-strategies-linear/">Counting Strategies</a> teaching tool. Every question starts from an instruction like <b>&ldquo;Start at 5, count up by 3s&rdquo;</b> &mdash; then the student writes the sequence, fills a table, plots it, and writes it as y&nbsp;=&nbsp;5&nbsp;+&nbsp;3x. Later sections run it backwards and argue about mistakes.</p>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/algebra/counting-strategies-linear/">Counting Strategies</a> teaching tool. Every question starts from an instruction like <b>&ldquo;Start at 5, count up by 3s&rdquo;</b> (or a story that says the same thing): the start goes with <i>x</i>&nbsp;=&nbsp;0 and the count is what changes each step &mdash; so <b><i>y</i> = 5 + 3<i>x</i></b>. The sections follow the lesson: count, table and graph, equation, backwards, mistakes, further, and an argument to finish.</p>
 
       <div class="controls">
         <div class="band">
-          <p class="bandHead">The paper</p>
-          <!-- LEVELS: one control for "a level" and "a mix". Tick one and every question is that level;
-               tick several and each section climbs through just those, easiest first. -->
-          <fieldset class="lvField">
-            <legend class="lvLegend">Levels <span class="lvHint" id="lvHint" aria-live="polite"></span></legend>
-            <div class="lvGrid" id="lvGrid">
-              <label class="lvChip sweet"><input type="checkbox" value="sweet"><span class="lvTick" aria-hidden="true"></span><span class="lvText"><span class="lvName">Sweet</span><small>Start 0&ndash;12, count by 2s to 5s</small></span></label>
-              <label class="lvChip mild"><input type="checkbox" value="mild"><span class="lvTick" aria-hidden="true"></span><span class="lvText"><span class="lvName">Mild</span><small>Start up to 30, count by 2s to 10s</small></span></label>
-              <label class="lvChip medium"><input type="checkbox" value="medium"><span class="lvTick" aria-hidden="true"></span><span class="lvText"><span class="lvName">Medium</span><small>Bigger numbers; counting down may pass zero</small></span></label>
-              <label class="lvChip spicy"><input type="checkbox" value="spicy"><span class="lvTick" aria-hidden="true"></span><span class="lvText"><span class="lvName">Spicy</span><small>Negative starts, decimal steps</small></span></label>
-            </div>
-            <div class="lvQuick"><button class="linkBtn" type="button" data-lv="all">All four</button><button class="linkBtn" type="button" data-lv="sweet,mild">Sweet + Mild</button><button class="linkBtn" type="button" data-lv="mild,medium">Mild + Medium</button><button class="linkBtn" type="button" data-lv="medium,spicy">Medium + Spicy</button></div>
-          </fieldset>
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Sweet + Mild</button>
+            <button type="button" data-quick="mild,medium">Mild + Medium</button>
+            <button type="button" data-quick="medium,spicy">Medium + Spicy</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note"><b>Sweet</b>: start 0&ndash;12, count by 2s to 5s, never below zero. <b>Mild</b>: bigger starts and counts. <b>Medium</b>: counting down past zero. <b>Spicy</b>: negative starts and decimal counts.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The counting</p>
           <div class="bandGrid">
             <div>
               <label for="dirSel">Count</label>
@@ -272,32 +366,56 @@
               </select>
             </div>
           </div>
-        </div>
-
-        <div class="band">
-          <p class="bandHead">Sections &mdash; A to F follow the lesson, G is fluency</p>
-          <div class="lvQuick presets"><span class="presetLbl">Quick set:</span><button class="linkBtn" type="button" data-preset="lesson">The lesson (A&ndash;F)</button><button class="linkBtn" type="button" data-preset="lines">Just graphing lines (G)</button><button class="linkBtn" type="button" data-preset="both">The lesson, then G</button></div>
-          <div class="partGrid" id="partGrid"></div>
-          <p class="note">A&ndash;F follow the lesson: <b>count</b> it out, put it in a <b>table</b> and <b>plot</b> it, write it as an <b>equation</b>, then go <b>backwards</b> from an equation or a graph, find the <b>mistake</b> in someone else&rsquo;s work, and use the equation to go <b>further</b> than counting can. <b>G</b> is graphing fluency: an equation, a table of values and a grid &mdash; no counting words. Its equations follow <b>Write equations as</b>, and with <b>Four quadrants</b> on it graphs from <i>x</i> = &minus;3 to 3.</p>
-        </div>
-
-        <div class="band">
-          <p class="bandHead">Options</p>
-          <div class="bandRow">
-            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+          <div class="bandRow" style="margin-top:12px">
             <label class="sw"><input type="checkbox" id="quadToggle" /><span class="track"></span><span>Four quadrants</span></label>
             <label class="sw"><input type="checkbox" id="numAxesToggle" checked /><span class="track"></span><span>Number the axes for them</span></label>
-            <label class="sw"><input type="checkbox" id="thinkToggle" checked /><span class="track"></span><span>A question to argue about at the end</span></label>
-            <label class="sw"><input type="checkbox" id="keyToggle" checked /><span class="track"></span><span>Answer key pages</span></label>
           </div>
-          <p class="note"><b>Four quadrants</b> takes the counting questions into negative <i>x</i> (counting back from the start): tables and graphs run from <i>x</i> = &minus;2 or &minus;3, and every graph shows both axes. Worded problems stay at <i>x</i> &ge; 0 &mdash; there is no &minus;2 hours. With <b>Number the axes</b> off, the graphs print as blank grids and choosing the scale is part of the question (the key shows one scale that works). Graphs use the same idea as the tool&rsquo;s auto-scale: each axis is scaled to fit its own numbers.</p>
+          <p class="note"><b>Four quadrants</b> takes the counting questions into negative <i>x</i> (counting back from the start); worded problems stay at <i>x</i> &ge; 0 &mdash; there is no &minus;2 hours. With the axes <b>not numbered</b>, students choose the scale (the key suggests one).</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="quick" style="margin:0 0 10px">Quick sets:
+            <button type="button" data-preset="lesson">The lesson (A&ndash;F, H)</button>
+            <button type="button" data-preset="lines">Just graphing lines (G)</button>
+            <button type="button" data-preset="both">Both</button>
+          </div>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">A&ndash;F follow the lesson: <b>count</b> it out, a <b>table</b> and a <b>graph</b>, the <b>equation</b>, then <b>backwards</b> from an equation or a graph, someone else's <b>mistake</b>, and the equation used where counting would take too long. <b>G</b> is fluency. <b>H</b> is a claim to argue with &mdash; the item worth discussing as a class.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard</option>
+                <option value="tight">Compact</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; level colours on the numbers</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example takes &ldquo;Start at 5, count up by 3s&rdquo; through a table, a graph and the equation. The key fills every box, draws every line and says exactly what went wrong in each mistake.</p>
         </div>
 
         <div class="btnRow">
-          <button id="genBtn" class="primary" type="button">Generate worksheet</button>
-          <button id="printBtn" class="ghost" type="button">Print (Ctrl+P)</button>
-          <button id="resetBtn" class="danger" type="button">Reset</button>
-          <span class="pill" id="sumPill" style="align-self:center"></span>
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
         </div>
       </div>
 
@@ -305,6 +423,7 @@
     </div>
   </div>
 
+  <div class="measure" id="measure" aria-hidden="true"></div>
   <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
 
 <!-- ===== engine: copied VERBATIM from the teaching tool. Change the tool's engine → re-copy it here. ===== -->
@@ -587,12 +706,332 @@ var CL = (function(){
 })();
 if(typeof module !== "undefined") module.exports = CL;
 </script>
-
-<!-- the worded problems: the SAME file the teaching tool loads -->
-<script src="../../../interactive-tools/stage-4/algebra/counting-strategies-linear/contexts.js"></script>
+<script src="/interactive-tools/stage-4/algebra/counting-strategies-linear/contexts.js?v=e2c8e9e6"></script>
 <script>
-(function(){
-'use strict';
+/* =====================================================================
+   MMT WORKSHEET FRAME (worksheet audit, 30 Nov 2026)
+   The Area of a Trapezium generator's frame, lifted out so every creator
+   rebuilt in the audit behaves the same way:
+     · level tick-chips (one level, or several for a ladder; each section
+       climbs through the ticked ones, easiest first) + quick sets
+     · lettered problem types: a switch, what it asks, an e.g., how many
+     · rows MEASURED in an off-screen page, then packed into 196 × 281 mm
+       pages (the printable area of A4), so the preview is the print
+     · worked example on page 1, "Your turn" in whatever a page leaves,
+       answer key pages, spacing, colour or black and white, name and date
+   A creator calls WSFrame(cfg). Everything it draws is its own; the frame
+   only arranges it.
+   ===================================================================== */
+window.WSFrame = function(cfg){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const SITE = "https://www.millsmathstools.au";
+  const PX_MM = 96 / 25.4;
+  const LV = cfg.levels, LVK = Object.fromEntries(LV.map(l => [l.k, l]));
+  const TYPES = cfg.types;
+  const LT = {}; TYPES.forEach((T, i) => { LT[T.k] = T.letter || String.fromCharCode(65 + i); });
+  const COLS = Object.assign({ roomy:2, normal:2, tight:3 }, cfg.cols || {});
+  const defaults = cfg.defaultLevels || [LV[Math.min(1, LV.length - 1)].k];
+  function levelAt(levels, i, n){ return levels[Math.min(levels.length - 1, Math.floor(i * levels.length / Math.max(1, n)))]; }
+  const colsFor = (T, opts) => T.cols ? T.cols(opts) : opts.cols;
+  const cardInner = cols => (186 - 3 * (cols - 1)) / cols - 6.6;
+
+  /* ---------------------------------------------------------- options */
+  function readOpts(){
+    const density = $("densitySel") ? $("densitySel").value : "normal";
+    const levels = LV.map(l => l.k).filter(k => $("lv" + k).checked);
+    const base = {
+      levels:levels.length ? levels : defaults.slice(), density, cols:COLS[density],
+      bw:$("colourSel") ? $("colourSel").value === "bw" : false,
+      example:$("exToggle") ? $("exToggle").checked : false,
+      name:$("nameToggle") ? $("nameToggle").checked : true,
+      key:$("keyToggle") ? $("keyToggle").checked : false
+    };
+    return cfg.readOpts ? cfg.readOpts(base) : base;
+  }
+
+  /* ---------------------------------------------------------- questions */
+  function buildQuestions(opts){
+    const used = new Set(), groups = [];
+    let num = 0, total = 0;
+    if(cfg.beforeBuild) cfg.beforeBuild(opts, used);
+    TYPES.forEach(T => {
+      if(!$("k" + T.k).checked) return;
+      if(T.na && T.na(opts)) return;
+      const n = Math.max(0, Math.min(T.max || 30, parseInt($("n" + T.k).value, 10) || 0));
+      if(!n) return;
+      const qs = [];
+      for(let i = 0; i < n; i++){
+        const level = levelAt(opts.levels, i, n);
+        const q = T.make(level, i, n, opts, used);
+        if(q){ q.sec = T.k; q.level = q.level || level; q.cls = (LVK[q.level] || LVK[level]).cls || q.level; qs.push(q); }
+      }
+      total += qs.length;
+      if(qs.length) groups.push({ T, qs });
+    });
+    if(!total) return { error:"Tick at least one problem type and give it a number of questions." };
+    return { groups };
+  }
+
+  /* ---------------------------------------------------------- page furniture */
+  function secHeadHTML(g, cont, opts){
+    return `<div class="secHead" style="--sc:${g.T.col};--sc-bg:${g.T.bg}"><span class="secLetter">${LT[g.T.k]}</span>`
+      + `<span class="secText">${g.T.headHTML ? g.T.headHTML(opts) : esc(g.T.head(opts))}</span>${cont ? '<span class="secCont">continued</span>' : ""}</div>`;
+  }
+  const levelLabel = opts => opts.levels.map(k => LVK[k].name).join(" → ");
+  function pageHTML(inner, opts, key, no, total){
+    return `<section class="page d-${opts.density}${opts.bw ? " bw" : ""}${key ? " isKey" : ""}">`
+      + '<div class="pageHeader"><div>'
+      + `<div class="hdrTitle">${typeof cfg.paperTitle === "function" ? cfg.paperTitle(opts, key) : esc(cfg.paperTitle || cfg.title) + (key ? " — ANSWERS" : "")}</div>`
+      + `<div class="hdrSub">${key ? "Answer key · " : ""}${esc(levelLabel(opts))} · ${esc(typeof cfg.code === "function" ? cfg.code(opts) : cfg.code)}</div></div>`
+      + (!key && opts.name ? `<div class="nameDate"><div class="lineField"><span class="lineLabel">${cfg.nameLabel ? cfg.nameLabel(opts) : "Name"}</span><span class="lineBox"></span></div>`
+        + `<div class="lineField"><span class="lineLabel">${cfg.dateLabel ? cfg.dateLabel(opts) : "Date"}</span><span class="lineBox"></span></div></div>` : "")
+      + `</div><div class="sheet">${inner}</div>`
+      + `<div class="pageFooter"><span>Page ${no} of ${total}</span><span><a href="${SITE}">www.millsmathstools.au</a></span></div></section>`;
+  }
+  const exampleOn = (opts, key) => opts.example && !key && cfg.example;
+  function cardsHTML(row, g, opts, key){ const c = colsFor(g.T, opts); return row.map(q => g.T.card(q, q.qn, opts, key, cardInner(c))).join(""); }
+
+  /* MEASURED, THEN PACKED: every row of cards is drawn into a real page off screen and its height read back */
+  function measureAndPack(groups, opts, key){
+    const m = $("measure");
+    m.innerHTML = pageHTML("", opts, key, 1, 1);
+    const sheet = m.querySelector(".sheet");
+    const cs = getComputedStyle(sheet);
+    const room = sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    let stripH = 0;
+    if(exampleOn(opts, key)){ sheet.innerHTML = cfg.example(opts); stripH = sheet.firstElementChild ? sheet.firstElementChild.getBoundingClientRect().height + 3 * PX_MM : 0; sheet.innerHTML = ""; }
+    const units = [];
+    groups.forEach(g => {
+      const sec = document.createElement("div"); sec.className = "section";
+      sec.innerHTML = secHeadHTML(g, true, opts);
+      sheet.appendChild(sec);
+      const headH = sec.getBoundingClientRect().height + 3 * PX_MM;
+      const gc = colsFor(g.T, opts), rows = [];
+      /* a card may span several columns (T.span): rows are filled in order until the next card would not fit */
+      let cur = [], usedC = 0;
+      g.qs.forEach(q => {
+        const s = Math.max(1, Math.min(gc, g.T.span ? g.T.span(q, opts) : 1));
+        if(cur.length && usedC + s > gc){ rows.push(cur); cur = []; usedC = 0; }
+        cur.push(q); usedC += s;
+      });
+      if(cur.length) rows.push(cur);
+      rows.forEach(r => {
+        const grid = document.createElement("div");
+        grid.className = "qGrid"; grid.style.setProperty("--cols", gc);
+        grid.innerHTML = cardsHTML(r, g, opts, key);
+        sec.appendChild(grid);
+        const h = grid.getBoundingClientRect().height + 3 * PX_MM;
+        grid.remove();
+        units.push({ g, row:r, h, headH });
+      });
+      sec.remove();
+    });
+    m.innerHTML = "";
+    const pages = [];
+    let cur = [], used = stripH, lastG = null;
+    units.forEach(u => {
+      const cost = (lastG === u.g ? 0 : u.headH) + u.h;
+      if(cur.length && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
+      used += (lastG === u.g ? 0 : u.headH) + u.h; cur.push(u); lastG = u.g;
+    });
+    if(cur.length) pages.push(cur);
+    if(!pages.length) pages.push([]);
+    pages.left = pages.map((pu, i) => {
+      let u2 = i === 0 && exampleOn(opts, key) ? stripH : 0, l2 = null;
+      pu.forEach(u => { u2 += (l2 === u.g ? 0 : u.headH) + u.h; l2 = u.g; });
+      return room - u2;
+    });
+    return pages;
+  }
+  /* a different "Your turn" on each page that has room */
+  function yourTurnHTML(px, n, opts){
+    const YT = cfg.yourTurn || [];
+    if(!YT.length) return "";
+    const drawPx = Math.max(18 * PX_MM, Math.min(110 * PX_MM, px - 24 * PX_MM));
+    const t = typeof YT === "function" ? YT(n, opts) : YT[n % YT.length];
+    return `<div class="yourTurn"><div class="ytHead"><span class="star">★</span>${cfg.ytLabel ? cfg.ytLabel(opts) : "Your turn"}</div><div class="ytText">${t}</div>`
+      + `<div class="drawBox" style="--drawH:${drawPx.toFixed(0)}px"></div></div>`;
+  }
+  function pagesHTML(pages, opts, key){
+    const seen = new Set(); let ytN = 0;
+    return pages.map((pu, i) => {
+      let inner = (i === 0 && exampleOn(opts, key)) ? cfg.example(opts) : "";
+      let lastG = null, open = false;
+      pu.forEach(u => {
+        if(u.g !== lastG){
+          if(open) inner += "</div>";
+          inner += '<div class="section">' + secHeadHTML(u.g, seen.has(u.g), opts);
+          seen.add(u.g); open = true; lastG = u.g;
+        }
+        inner += `<div class="qGrid" style="--cols:${colsFor(u.g.T, opts)}">` + cardsHTML(u.row, u.g, opts, key) + "</div>";
+      });
+      if(open) inner += "</div>";
+      if(!key && pages.left[i] > 44 * PX_MM) inner += yourTurnHTML(pages.left[i] - 4 * PX_MM, ytN++, opts);
+      return inner;
+    }).map((inner, i, all) => pageHTML(inner, opts, key, i + 1, all.length)).join("");
+  }
+
+  let LAST = null;
+  /* settings that change WHAT is asked re-roll; settings that change how it looks don't */
+  const sigOf = o => [o.levels.join()].concat(cfg.sig ? [cfg.sig(o)] : []).join("|");
+  function packOrder(qs, T, opts){
+    const gc = colsFor(T, opts), sp = q => Math.max(1, Math.min(gc, T.span(q, opts)));
+    const left = qs.slice(), out = [];
+    let used = 0;
+    while(left.length){
+      const i = left.findIndex(q => used + sp(q) <= gc);
+      if(i < 0){ used = 0; continue; }
+      const q = left.splice(i, 1)[0];
+      out.push(q); used += sp(q); if(used >= gc) used = 0;
+    }
+    return out;
+  }
+  function generate(reroll){
+    const opts = readOpts();
+    if(reroll || !LAST || LAST.sig !== sigOf(opts)){
+      const b = buildQuestions(opts);
+      if(b.error){ $("out").innerHTML = `<p class="note warn">${esc(b.error)}</p>`; LAST = null; return; }
+      b.sig = sigOf(opts);
+      LAST = b;
+    }
+    /* cards that span columns are put in an order that fills the rows (deterministic, so the key matches),
+       then numbered. The question number lives in q.qn, so a creator is free to use q.n for its own numbers. */
+    let num = 0;
+    LAST.groups.forEach(g => {
+      if(!g.qs0) g.qs0 = g.qs.slice();
+      g.qs = g.T.span ? packOrder(g.qs0, g.T, opts) : g.qs0.slice();
+      g.qs.forEach(q => { q.qn = ++num; });
+    });
+    const pages = measureAndPack(LAST.groups, opts, false);
+    let html = pagesHTML(pages, opts, false);
+    if(opts.key) html += pagesHTML(measureAndPack(LAST.groups, opts, true), opts, true);
+    $("out").innerHTML = html;
+    fitPass();
+    fitPreview();
+    if(cfg.after) cfg.after(opts);
+  }
+  function fitPass(){
+    const sel = cfg.shrinkSel || ".expr, .word, .fluAns";
+    document.querySelectorAll("#out .qCard").forEach(c => {
+      const t = c.querySelector(".qTop"); if(!t) return;
+      let guard = 0;
+      while(t.scrollWidth > t.clientWidth + 1 && guard++ < 14){
+        t.querySelectorAll(sel).forEach(e => { e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * .93) + "px"; });
+      }
+    });
+    document.querySelectorAll("#out .page").forEach(p => {
+      const yt = p.querySelector(".yourTurn"); if(!yt) return;
+      const sb = p.querySelector(".sheet").getBoundingClientRect().bottom;
+      const over = yt.getBoundingClientRect().bottom - sb;
+      if(over > -2){
+        const db = yt.querySelector(".drawBox");
+        const h = db.getBoundingClientRect().height - over - 6;
+        if(h < 50) yt.remove(); else db.style.setProperty("--drawH", h + "px");
+      }
+    });
+  }
+  /* on a phone the A4 preview is scaled to the screen (screen only: the print is untouched) */
+  function fitPreview(){
+    const out = $("out"); if(!out) return;
+    out.style.zoom = "";
+    const pg = out.querySelector(".page"); if(!pg) return;
+    const avail = out.clientWidth, w = pg.offsetWidth + 2;
+    if(avail && w > avail) out.style.zoom = String(Math.max(.3, avail / w));
+  }
+  let rT = 0;
+  window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(fitPreview, 120); });
+  window.addEventListener("beforeprint", () => { const o = $("out"); if(o) o.style.zoom = ""; });
+  /* a control that redraws the paper measures it unzoomed: the zoom comes off first, and goes back on after */
+  let zT = 0;
+  const unzoom = e => { const o = $("out"); if(o && o.style.zoom && !o.contains(e.target)){ o.style.zoom = ""; clearTimeout(zT); zT = setTimeout(fitPreview, 80); } };
+  document.addEventListener("change", unzoom, true);
+  document.addEventListener("click", unzoom, true);
+  window.addEventListener("afterprint", fitPreview);
+
+  /* ---------------------------------------------------------- controls */
+  function buildLevels(){
+    $("lvChips").innerHTML = LV.map(l =>
+      `<label class="lvChip" style="--lc:${l.col}"><input type="checkbox" id="lv${l.k}" value="${l.k}"${defaults.includes(l.k) ? " checked" : ""} /><span class="dot"></span><span class="txt">${esc(l.name)}<small>${esc(l.ex)}</small></span></label>`).join("");
+    LV.forEach(l => $("lv" + l.k).addEventListener("change", e => {
+      if(!LV.some(x => $("lv" + x.k).checked)) e.target.checked = true;
+      refreshNA(); generate(true);
+    }));
+    document.querySelectorAll(".quick button[data-quick]").forEach(b => b.addEventListener("click", () => {
+      const set = new Set(b.dataset.quick.split(","));
+      LV.forEach(l => { $("lv" + l.k).checked = set.has(l.k); });
+      refreshNA(); generate(true);
+    }));
+  }
+  function buildTypeGrid(){
+    $("typeGrid").innerHTML = TYPES.map(T =>
+      `<div class="typeOpt${T.off ? "" : " on"}" id="opt${T.k}" style="--tc:${T.col}">`
+      + `<div class="typeTop"><span class="typeLetter">${LT[T.k]}</span>`
+      + `<label class="sw"><input type="checkbox" id="k${T.k}"${T.off ? "" : " checked"} /><span class="track"></span><span>${esc(T.title)}</span></label>`
+      + (T.tag ? `<span class="typeTag ${T.tagCls || ""}">${esc(T.tag)}</span>` : "") + `</div>`
+      + `<p class="typeDesc">${T.descHTML || esc(T.desc)}</p>`
+      + `<div class="typeEx"><span class="exLab">e.g.</span>${T.ex()}</div>`
+      + `<div class="cntRow"><label for="n${T.k}">How many</label><input id="n${T.k}" type="number" min="0" max="${T.max || 30}" value="${T.n}" /></div>`
+      + "</div>").join("");
+    TYPES.forEach(T => {
+      const box_ = $("k" + T.k), cnt = $("n" + T.k), opt = $("opt" + T.k);
+      box_.addEventListener("change", () => {
+        if(box_.checked && !(parseInt(cnt.value, 10) > 0)) cnt.value = T.n;
+        opt.classList.toggle("on", box_.checked); totals(); generate(true);
+      });
+      cnt.addEventListener("change", () => {
+        const v = parseInt(cnt.value, 10) || 0;
+        box_.checked = v > 0; opt.classList.toggle("on", v > 0); totals(); generate(true);
+      });
+    });
+  }
+  /* a type that the chosen levels cannot ask is greyed (and skipped), never silently half-made */
+  function refreshNA(){
+    const o = readOpts();
+    TYPES.forEach(T => { const na = !!(T.na && T.na(o)); $("opt" + T.k).classList.toggle("na", na); $("opt" + T.k).title = na ? (T.naWhy || "Not at the levels ticked") : ""; });
+    totals();
+  }
+  function totals(){
+    let t = 0; const o = readOpts();
+    TYPES.forEach(T => { if($("k" + T.k).checked && !(T.na && T.na(o))) t += Math.max(0, parseInt($("n" + T.k).value, 10) || 0); });
+    $("totalPill").textContent = t + (t === 1 ? " question" : " questions");
+  }
+  function reset(){
+    LV.forEach(l => { $("lv" + l.k).checked = defaults.includes(l.k); });
+    if($("densitySel")) $("densitySel").value = "normal";
+    if($("colourSel")) $("colourSel").value = "colour";
+    ["exToggle", "nameToggle"].forEach(id => { if($(id)) $(id).checked = true; });
+    if($("keyToggle")) $("keyToggle").checked = false;
+    TYPES.forEach(T => { $("k" + T.k).checked = !T.off; $("n" + T.k).value = T.n; $("opt" + T.k).classList.toggle("on", !T.off); });
+    if(cfg.reset) cfg.reset();
+    refreshNA();
+    generate(true);
+  }
+
+  buildLevels(); buildTypeGrid(); refreshNA();
+  (cfg.regen || []).forEach(id => $(id) && $(id).addEventListener("change", () => { refreshNA(); generate(true); }));
+  ["densitySel", "colourSel", "exToggle", "nameToggle", "keyToggle"].concat(cfg.redraw || []).forEach(id => $(id) && $(id).addEventListener("change", () => generate(false)));
+  $("genBtn").addEventListener("click", () => generate(true));
+  $("printBtn").addEventListener("click", () => window.print());
+  $("resetBtn").addEventListener("click", reset);
+  const go = () => generate(true);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+
+  return { generate, readOpts, get last(){ return LAST; }, TYPES, LV, LT, levelAt, cardInner, measureAndPack, refreshNA };
+};
+
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     COUNTING STRATEGIES — WORKSHEET GENERATOR (moved onto the shared frame 2026-11-30)
+     The numbers, stories, graphs and cards are the earlier generator's, kept
+     verbatim (and its engine is the teaching tool's). New: H Argue about it,
+     a worked example, Your turn, spacing and colour.
+     ===================================================================== */
+let O = { dir:'either', form:'start', qtype:'mix', quad:false, numAxes:true };
 const CTX = window.MMT_CL_CTX;
 
 const $ = id => document.getElementById(id);
@@ -604,122 +1043,6 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&
 const F = n => CL.fmt(n);
 const R = n => CL.round(n);
 
-/* ---------- the sections ---------- */
-const SECTIONS = [
-  { id:'A', key:'seq',   title:'Count it out',        sub:'Write the first six numbers.', counts:[0,2,4,6,8], def:4, wide:false,
-    blurb:'The instruction alone. Six empty boxes &mdash; the first one too, because the start is the number students most often skip.' },
-  { id:'B', key:'graph', title:'Table and graph',     sub:'Complete the table, then plot the points.', counts:[0,1,2,3,4], def:2, wide:true,
-    blurb:'The heart of it: the sequence becomes a table (x = 0 to 5), then dots on a grid. Ends with &ldquo;What do you notice about the points?&rdquo;' },
-  { id:'C', key:'eq',    title:'Write the equation',  sub:'', counts:[0,2,4,6,8], def:4, wide:false,
-    blurb:'From the words, or from a table with no words (then the student writes the instruction too).' },
-  { id:'D', key:'back',  title:'Work backwards',      sub:'', counts:[0,2,4,6], def:2, wide:false,
-    blurb:'Given an equation or a graph of dots, write the counting instruction &mdash; the tool&rsquo;s idea read the other way.' },
-  { id:'E', key:'oops',  title:'Spot the mistake',    sub:'', counts:[0,2,4,6], def:2, wide:false,
-    blurb:'Someone else&rsquo;s table or equation: a slip, a slip carried on, starting one count late, or the two numbers swapped in the equation.' },
-  { id:'F', key:'far',   title:'Go further',          sub:'Use the equation where counting would take too long.', counts:[0,2,4,6], def:2, wide:false,
-    blurb:'The equation, then y when x is 20 and 50, and which x gives a number far down the count.' },
-  { id:'G', key:'line',  title:'Graph the line',      sub:'Complete the table, plot the points and rule the line.', counts:[0,2,4,6,8], def:0, wide:false,
-    blurb:'Fluency: an equation, a table of values and a scaled grid &mdash; nothing else. Equations follow <b>Write equations as</b>; turn on <b>Four quadrants</b> for x = &minus;3 to 3.' }
-];
-
-/* ---------- settings ---------- */
-const DEF = { levels:['sweet','mild','medium','spicy'], dir:'either', form:'start', qtype:'mix', name:true, numAxes:true, think:true, key:true,
-  quad:false,
-  n:{ seq:4, graph:2, eq:4, back:2, oops:2, far:2, line:0 } };
-let O = JSON.parse(JSON.stringify(DEF));
-let SAVED = null;
-try{ SAVED = JSON.parse(localStorage.getItem(STORE)||'null'); }catch(e){}
-if(SAVED){ O = Object.assign({}, DEF, SAVED); O.n = Object.assign({}, DEF.n, SAVED.n||{}); }
-/* older saves held one "level" ('mixed' meant all four) */
-if(SAVED && !Array.isArray(SAVED.levels) && SAVED.level) O.levels = SAVED.level === 'mixed' ? DEF.levels.slice() : [SAVED.level];
-delete O.level;
-O.levels = LADDER.filter(l=>(O.levels||[]).includes(l));
-if(!O.levels.length) O.levels = DEF.levels.slice();
-const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(O)); }catch(e){} };
-
-function buildPartGrid(){
-  const g = $('partGrid'); g.innerHTML = '';
-  SECTIONS.forEach(S=>{
-    const d = document.createElement('div'); d.className = 'partOpt'; d.id = 'opt-'+S.key;
-    d.innerHTML = `<div class="partTop"><span class="partTitle"><b>${S.id}</b>${S.title}</span>
-      <select aria-label="${S.title}: number of questions" data-n="${S.key}">${S.counts.map(c=>`<option value="${c}">${c===0?'Off':c+' question'+(c===1?'':'s')}</option>`).join('')}</select></div>
-      <small>${S.blurb}</small>`;
-    g.appendChild(d);
-  });
-  g.querySelectorAll('select[data-n]').forEach(sel=>{
-    sel.addEventListener('change', ()=>{ O.n[sel.dataset.n] = Number(sel.value); save(); paintParts(); newPaper(); render(); });
-  });
-}
-function paintParts(){
-  SECTIONS.forEach(S=>{
-    const sel = document.querySelector(`select[data-n="${S.key}"]`);
-    if(!S.counts.includes(O.n[S.key])) O.n[S.key] = S.def;
-    sel.value = String(O.n[S.key]);
-    $('opt-'+S.key).classList.toggle('off', !O.n[S.key]);
-  });
-}
-const BIND = [ ['dirSel','dir','v'], ['formSel','form','v'], ['qtypeSel','qtype','v'],
-  ['nameToggle','name','c'], ['quadToggle','quad','c'], ['numAxesToggle','numAxes','c'], ['thinkToggle','think','c'], ['keyToggle','key','c'] ];
-/* a change to the numbers re-rolls; a change to the look keeps the SAME questions */
-const REROLL = { dir:1, qtype:1, quad:1 };
-function syncControls(){
-  BIND.forEach(([id,k,t])=>{ const el=$(id); if(t==='c') el.checked=!!O[k]; else el.value=String(O[k]); });
-  paintParts();
-  paintLevels();
-}
-/* ---------- levels ---------- */
-const LV_NAME = { sweet:'Sweet', mild:'Mild', medium:'Medium', spicy:'Spicy' };
-function paintLevels(warn){
-  document.querySelectorAll('#lvGrid input').forEach(cb=>{ cb.checked = O.levels.includes(cb.value); });
-  const h = $('lvHint');
-  h.classList.toggle('warn', !!warn);
-  if(warn){ h.textContent = 'Keep at least one level ticked.'; return; }
-  const names = O.levels.map(l=>LV_NAME[l]);
-  h.textContent = O.levels.length === 1 ? `Every question is ${names[0]}.`
-    : O.levels.length === 4 ? 'Each section climbs Sweet → Spicy.'
-    : `Each section climbs ${names.join(' → ')}.`;
-}
-function setLevels(list){
-  O.levels = LADDER.filter(l=>list.includes(l));
-  save(); paintLevels(); newPaper(); render();
-}
-document.querySelectorAll('#lvGrid input').forEach(cb=>{
-  cb.addEventListener('change', ()=>{
-    const list = [...document.querySelectorAll('#lvGrid input:checked')].map(c=>c.value);
-    if(!list.length){ cb.checked = true; paintLevels(true); return; }   /* the last one stays on */
-    setLevels(list);
-  });
-});
-/* quick sets for the sections */
-const PRESETS = {
-  lesson: { seq:4, graph:2, eq:4, back:2, oops:2, far:2, line:0 },
-  lines:  { seq:0, graph:0, eq:0, back:0, oops:0, far:0, line:6 },
-  both:   { seq:2, graph:1, eq:2, back:2, oops:2, far:2, line:4 }
-};
-document.querySelectorAll('[data-preset]').forEach(b=>{
-  b.addEventListener('click', ()=>{ O.n = Object.assign({}, PRESETS[b.dataset.preset]); save(); paintParts(); newPaper(); render(); });
-});
-document.querySelectorAll('.lvQuick [data-lv]').forEach(b=>{
-  b.addEventListener('click', ()=>setLevels(b.dataset.lv === 'all' ? LADDER.slice() : b.dataset.lv.split(',')));
-});
-BIND.forEach(([id,k,t])=>{
-  $(id).addEventListener('change', ()=>{
-    const el=$(id); O[k] = t==='c' ? el.checked : el.value; save();
-    if(REROLL[k]) newPaper();
-    render();
-  });
-});
-
-/* =====================================================================
-   NUMBERS
-   ===================================================================== */
-/* each section climbs through the chosen levels, easiest first, sharing its questions out evenly */
-function levelAt(i, n){
-  const L = O.levels;
-  if(L.length === 1) return L[0];
-  if(n <= 1) return L[Math.floor((L.length - 1) / 2)];
-  return L[Math.min(L.length - 1, Math.floor(i * L.length / n))];
-}
 /* rows = how many terms must stay at or above zero for Sweet/Mild */
 let USED = new Set();
 function storyFor(level, rows){
@@ -842,69 +1165,6 @@ function lineRule(level){
     USED.add(k); return r;
   }
   return { start:2, step:3, dir:'up' };
-}
-
-/* =====================================================================
-   THE PAPER — a list of sections, each a list of questions. Built once by
-   Generate; every look-only option re-renders the SAME questions.
-   ===================================================================== */
-let PAPER = null;
-const NAMES = ['Ari','Mei','Sam','Noah','Priya','Zara','Leo','Ava','Jack','Ruby','Kai','Isla'];
-function newPaper(){
-  USED = new Set();
-  const names = [...NAMES].sort(()=>Math.random()-.5);
-  let nameI = 0;
-  PAPER = SECTIONS.map(S=>{
-    const n = O.n[S.key] || 0, qs = [];
-    /* the four kinds of mistake are dealt from a shuffled deck, so two questions are never the same kind */
-    const deck = ['slip','carry','late','swap'].sort(()=>Math.random()-.5);
-    /* which questions are worded problems: all, none, or every other one that can be (a C table never is) */
-    let canIdx = 0;
-    const wants = (canBe) => {
-      if(!canBe || O.qtype === 'count') return false;
-      if(O.qtype === 'story') return true;
-      return (canIdx++ % 2) === 1;
-    };
-    for(let i=0;i<n;i++){
-      const level = levelAt(i, n);
-      let q = { level };
-      if(S.key === 'seq'){ q.wantStory = wants(true); fill(q, level, 10); }
-      else if(S.key === 'graph'){ q.wantStory = wants(true); fill(q, level, 10); }
-      else if(S.key === 'eq'){ q.kind = i % 2 ? 'table' : 'words'; q.form = formFor(i); q.wantStory = wants(q.kind === 'words'); fill(q, level, 10); }
-      else if(S.key === 'back'){
-        q.kind = i % 2 ? 'graph' : 'eq'; q.form = formFor(i);
-        q.wantStory = wants(true);
-        fill(q, level, 10);
-        const okRead = () => readable(q.r, xsFor('backFit', q), quadFor(q)) && readable(q.r, xsFor('backPts', q), quadFor(q));
-        for(let t=0; q.kind === 'graph' && t<60 && !okRead(); t++){ USED.delete(q.r.start+'|'+q.r.step+'|'+q.r.dir); fill(q, level, 10); }
-        if(q.kind === 'graph' && !okRead()){
-          /* rare: build one that is readable by construction — every term a multiple of the count */
-          const st = pick([2,5,10]), dn = O.dir === 'down' || (O.dir === 'either' && Math.random() < .5);
-          q.r = { start: st * (dn ? 5 + rnd(5) : 2 + rnd(5)), step: st, dir: dn ? 'down' : 'up' };
-          delete q.st;
-        }
-      }
-      else if(S.key === 'oops'){
-        q.wantStory = wants(true); fill(q, level, 10); q.who = names[nameI++ % names.length];
-        q.kind = deck[i % 4];
-        if(q.kind === 'swap' && (q.r.start === 0 || Math.abs(q.r.start) === q.r.step)) q.kind = 'slip';
-        /* which x goes wrong: never the start (x = 0 — the instruction gives it away) and never the first two */
-        q.at = quadFor(q) ? 1 + rnd(2) : 2 + rnd(3);
-        q.off = q.r.step >= 20 ? 10 : (q.r.step < 1 ? 0.1 : 1);
-        /* below Medium no number on the page goes under zero, so a slip only ever overshoots */
-        if(level !== 'sweet' && level !== 'mild' && Math.random() < .5) q.off = -q.off;
-      }
-      else if(S.key === 'far'){
-        q.wantStory = wants(true); fill(q, level, 51);
-        q.x1 = 20; q.x2 = 50;
-        q.k = 12 + rnd(19);                              /* the far term they must find the position of */
-        q.form = formFor(i);
-      }
-      else if(S.key === 'line'){ q.form = formFor(i); q.r = lineRule(level); }
-      qs.push(q);
-    }
-    return { S, qs };
-  }).filter(s=>s.qs.length);
 }
 
 /* =====================================================================
@@ -1170,112 +1430,166 @@ function oopsCard(q, n, key){
   return h;
 }
 
-/* =====================================================================
-   PAGES — measured, not estimated. A row is appended; if the sheet has
-   overflowed, it comes off again and starts the next page.
-   ===================================================================== */
-function newPage(out, key, first){
-  const pg=document.createElement('div'); pg.className='page';
-  const hd=document.createElement('div'); hd.className='pageHeader';
-  hd.innerHTML = `<div><div class="hdrTitle">Counting Strategies for Linear Relationships${key?' — Answer key':''}</div><div class="hdrSub">Stage 4 · Linear relationships</div></div>` +
-    (O.name && !key ? `<div class="nameDate"><div class="lineField wide"><span class="lineLabel">Name</span><span class="lineBox"></span></div><div class="lineField"><span class="lineLabel">Date</span><span class="lineBox"></span></div></div>` : '');
-  const sh=document.createElement('div'); sh.className='sheet';
-  if(first && !key){
-    const p=document.createElement('p'); p.className='intro';
-    const anyStory = PAPER.some(sec=>sec.qs.some(q=>q.st));
-    const onlyLines = PAPER.every(sec=>sec.S.key === 'line');
-    p.innerHTML = onlyLines
-      ? `For each equation, complete the table of values, plot the points on the grid and rule a straight line through them.`
-      : `Each question starts with a counting instruction${anyStory ? ' or a story' : ''}. The first number is the start &mdash; it goes with ${X} = 0. Then every step adds (or takes away) the same amount.${O.quad ? ` A negative ${X} means counting back from the start.` : ''}`;
-    sh.appendChild(p);
+
+  const LVS = [
+    { k:"sweet",  name:"Sweet",  ex:"start 0–12, small counts",    cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"bigger starts and counts",    cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"counting down past zero",     cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"negative starts, decimals",   cls:"spicy",  col:"#b91c1c" }
+  ];
+  const WHO = ["Ari", "Mei", "Sam", "Noah", "Priya", "Zara", "Leo", "Ava", "Jack", "Ruby", "Kai", "Isla"];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const nameOf = used => { if(!used.who || !used.who.length) used.who = shuffle(WHO); return used.who.pop(); };
+  /* which questions are worded problems: all, none, or every other one that can be (per section) */
+  function wants(used, k, canBe){
+    if(!canBe || O.qtype === "count") return false;
+    if(O.qtype === "story") return true;
+    used["ci" + k] = (used["ci" + k] || 0) + 1;
+    return used["ci" + k] % 2 === 0;
   }
-  const ft=document.createElement('div'); ft.className='pageFooter';
-  ft.innerHTML=`<span><a href="https://www.millsmathstools.au">millsmathstools.au</a> · Counting Strategies for Linear Relationships</span><span class="pgNo"></span>`;
-  pg.append(hd, sh, ft); out.appendChild(pg);
-  return sh;
-}
-function secHead(S, cont, qs){
-  const h = document.createElement('div'); h.className = 'secHead';
-  let sub = S.sub;
-  if(S.key === 'eq') sub = qs.some(q=>q.kind==='table') ? 'From the words, or from a table.' : 'Write each instruction as an equation.';
-  if(S.key === 'back') sub = 'From an equation or a graph back to the counting.';
-  if(S.key === 'oops') sub = 'Someone else&rsquo;s work &mdash; find what went wrong.';
-  h.innerHTML = `<span class="secLetter">${S.id}</span><span class="secTitle">${S.title}</span>` +
-    (cont ? `<span class="secCont">(continued)</span>` : `<span class="secSub">${sub}</span>`);
-  return h;
-}
-const fits = sheet => sheet.scrollHeight <= sheet.clientHeight + 1;
-function paginate(out, key){
-  const startCount = out.children.length;
-  let sheet = newPage(out, key, true);
-  let qn = 0;
-  const pageEmpty = () => [...sheet.children].every(c=>c.classList.contains('intro'));
-  PAPER.forEach(({S, qs}, si)=>{
-    const per = S.wide ? 1 : 2;
-    const rows = [];
-    for(let i=0;i<qs.length;i+=per) rows.push(qs.slice(i, i+per));
-    let headDone = false;
-    rows.forEach(rowQs=>{
-      const row = document.createElement('div'); row.className = 'qRow ' + (per === 2 ? 'two' : 'one');
-      rowQs.forEach(q=>row.appendChild(card(S.key, q, ++qn, key)));
-      const items = [];
-      if(!headDone) items.push(secHead(S, false, qs));
-      items.push(row);
-      items.forEach(it=>sheet.appendChild(it));
-      if(!fits(sheet) && !pageEmpty() && !(items.length === sheet.children.length)){
-        items.forEach(it=>it.remove());
-        sheet = newPage(out, key, false);
-        /* a section that carries over says so */
-        if(headDone) sheet.appendChild(secHead(S, true, qs));
-        items.forEach(it=>sheet.appendChild(it));
-      }
-      headDone = true;
-    });
+  const cardOf = sec => (q, n, opts, key) => { const d = card(sec, q, n, key); d.classList.add("cs"); if(sec === "back" && q.kind === "graph"){
+      d.classList.add("dgr");
+      const side = document.createElement("div"); side.className = "dside";
+      [...d.children].filter(c => !c.classList.contains("qTop") && !c.classList.contains("gCenter")).forEach(c => side.appendChild(c));
+      d.appendChild(side);
+    }
+    return d.outerHTML; };
+  const head = (t, s) => `<b>${t}.</b> ${s}`;
+
+  /* H — a claim to argue about. Every claim is built from a real rule, and the key says why. */
+  function argueMake(level, i, n, opts, used){
+    if(!used.argue || !used.argue.length) used.argue = shuffle(O.dir === "up" ? ["order", "point", "double"] : ["order", "point", "minus", "double"]);
+    const kind = used.argue.pop(), who = nameOf(used);
+    let r;
+    for(let t = 0; t < 40; t++){
+      r = kind === "minus" ? CL.makeRule(level, "down", 10) : CL.makeRule(level, kind === "point" && O.dir !== "up" && Math.random() < .5 ? "down" : "up", 10);
+      if(kind === "order" || kind === "double"){ if(r.dir !== "up" || r.start <= 0 || r.start === r.step) continue; }
+      if(kind === "point" && r.start === 0) continue;
+      if(kind === "minus" && (r.start <= 0 || r.start === r.step)) continue;
+      break;
+    }
+    return { level, kind, who, r };
+  }
+  function argueCard(q, n, opts, key){
+    const r = q.r, who = q.who, m = r.step, b = r.start;
+    let claim = "", why = "";
+    if(q.kind === "order"){
+      claim = `${who} says <span class="eq">${eqHTML(r, "start")}</span> and <span class="eq">${eqHTML(r, "grad")}</span> are <b>different</b> rules, because the numbers are in a different order. Do you agree? Use the counting instruction to explain.`;
+      why = `<b>The same rule.</b> Both say: start at ${F(b)} (the number on its own) and add ${F(m)} for every step (the number with ${X}). Adding in either order gives the same ${Y} &mdash; try ${X} = 4: ${F(b)} + ${F(R(m * 4))} = ${F(R(m * 4))} + ${F(b)} = ${F(term(r, 4))}.`;
+    } else if(q.kind === "point"){
+      claim = `${who} says the graph of &ldquo;${instr(r)}&rdquo; goes through the point (1, ${F(b)}), because ${F(b)} is the first number. Do you agree?`;
+      why = `<b>No.</b> The first number goes with ${X} = 0, so the graph starts at <b>(0, ${F(b)})</b> on the ${Y}-axis. When ${X} = 1 the count has moved once: (1, ${F(term(r, 1))}).`;
+    } else if(q.kind === "minus"){
+      claim = `${who} says &ldquo;${instr(r)}&rdquo; is <span class="eq">${Y} = ${F(b)} + ${F(m)}${X}</span>, because the count is ${F(m)}. Do you agree? Test it with ${X} = 1.`;
+      why = `<b>No.</b> Counting <b>down</b> takes ${F(m)} away each step: <b>${eqHTML(r, "start")}</b>. When ${X} = 1 the count gives ${F(term(r, 1))}, but ${who}&rsquo;s equation gives ${F(R(b + m))}.`;
+    } else {
+      claim = `${who} says that if &ldquo;${instr(r)}&rdquo; counted by ${F(R(2 * m))}s instead, every number in the table would double. Do you agree? Test it.`;
+      why = `<b>No.</b> The start stays ${F(b)}; only the jumps double. When ${X} = 2: ${F(term(r, 2))} becomes ${F(R(b + 4 * m))}, not ${F(R(2 * term(r, 2)))}. It would only double if the start were 0.`;
+    }
+    return `<div class="qCard cs"><div class="qTop st">${numBadge(q, n)}<span class="ask" style="font-size:calc(12.4px * var(--fs));color:#111827">${claim}</span></div>`
+      + (key ? `<div class="keyText">${why}</div>` : `<div class="lines l3"></div>`) + `</div>`;
+  }
+
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:4, max:12, title:"Count it out",
+      desc:"The instruction (or a story) alone, and six empty boxes — the first one too, because the start is the number students most often skip.",
+      ex:() => '<span class="m">Start at 5, count up by 3s → 5, 8, 11 …</span>',
+      headHTML:() => head("Count it out", "Write the first six numbers. The first number is the start."), cols:() => 2,
+      make:(level, i, n, opts, used) => { const q = { level }; q.wantStory = wants(used, "A", true); fill(q, level, 10); return q; }, card:cardOf("seq") },
+    { k:"B", col:"#0d9488", bg:"#f0fdfa", n:2, max:6, title:"Table and graph",
+      desc:"The heart of it: the counting becomes a table (x = 0 to 5), then dots on a grid. Ends with “What do you notice about the points?”",
+      ex:() => '<span class="m">x 0 1 2 → y 5 8 11 → plot</span>',
+      headHTML:() => head("Table and graph", "Complete the table, then plot the points."), cols:() => 1,
+      make:(level, i, n, opts, used) => { const q = { level }; q.wantStory = wants(used, "B", true); fill(q, level, 10); return q; }, card:cardOf("graph") },
+    { k:"C", col:"#7c3aed", bg:"#faf5ff", n:4, max:12, title:"Write the equation",
+      desc:"From the words, or from a table with no words (then the student writes the instruction too).",
+      ex:() => '<span class="m">Start at 5, count up by 3s → y = 5 + 3x</span>',
+      headHTML:o => head("Write the equation", "From the words, or from a table."), cols:() => 2,
+      make:(level, i, n, opts, used) => { const q = { level, kind:i % 2 ? "table" : "words", form:formFor(i) }; q.wantStory = wants(used, "C", q.kind === "words"); fill(q, level, 10); return q; }, card:cardOf("eq") },
+    { k:"D", col:"#ea580c", bg:"#fff7ed", n:2, max:8, title:"Work backwards",
+      desc:"Given an equation or a graph of dots, write the counting instruction — the tool's idea read the other way. A worded one asks for a story.",
+      ex:() => '<span class="m">y = 20 − 4x → start at 20, count down by 4s</span>',
+      headHTML:() => head("Work backwards", "From an equation or a graph back to the counting."), cols:() => 1,
+      make:(level, i, n, opts, used) => {
+        const q = { level, kind:i % 2 ? "graph" : "eq", form:formFor(i) };
+        q.wantStory = wants(used, "D", true); fill(q, level, 10);
+        const okRead = () => readable(q.r, xsFor("backFit", q), quadFor(q)) && readable(q.r, xsFor("backPts", q), quadFor(q));
+        for(let t = 0; q.kind === "graph" && t < 60 && !okRead(); t++){ USED.delete(q.r.start + "|" + q.r.step + "|" + q.r.dir); fill(q, level, 10); }
+        if(q.kind === "graph" && !okRead()){
+          const st = pick([2, 5, 10]), dn = O.dir === "down" || (O.dir === "either" && Math.random() < .5);
+          q.r = { start:st * (dn ? 5 + rnd(5) : 2 + rnd(5)), step:st, dir:dn ? "down" : "up" }; delete q.st;
+        }
+        return q;
+      }, card:cardOf("back") },
+    { k:"E", col:"#dc2626", bg:"#fef2f2", n:2, max:8, title:"Spot the mistake",
+      desc:"Someone else's table or equation: a slip, a slip carried on, starting one count late, or the two numbers swapped in the equation — never the same kind twice.",
+      ex:() => '<span class="m">5, 8, 12, 14 … where did it go wrong?</span>',
+      headHTML:() => head("Spot the mistake", "Someone else&rsquo;s work &mdash; find what went wrong."), cols:() => 2,
+      make:(level, i, n, opts, used) => {
+        if(!used.oops || !used.oops.length) used.oops = shuffle(["slip", "carry", "late", "swap"]);
+        const q = { level }; q.wantStory = wants(used, "E", true); fill(q, level, 10); q.who = nameOf(used);
+        q.kind = used.oops.pop();
+        if(q.kind === "swap" && (q.r.start === 0 || Math.abs(q.r.start) === q.r.step)) q.kind = "slip";
+        q.at = quadFor(q) ? 1 + rnd(2) : 2 + rnd(3);
+        q.off = q.r.step >= 20 ? 10 : (q.r.step < 1 ? 0.1 : 1);
+        if(level !== "sweet" && level !== "mild" && Math.random() < .5) q.off = -q.off;
+        return q;
+      }, card:cardOf("oops") },
+    { k:"F", col:"#0891b2", bg:"#ecfeff", n:2, max:8, title:"Go further",
+      desc:"The equation, then y when x is 20 and 50, and which x gives a number far down the count — where counting would take too long.",
+      ex:() => '<span class="m">When x = 50, y = 5 + 3 × 50 = 155</span>',
+      headHTML:() => head("Go further", "Use the equation where counting would take too long."), cols:() => 2,
+      make:(level, i, n, opts, used) => { const q = { level, x1:20, x2:50, k:12 + rnd(19), form:formFor(i) }; q.wantStory = wants(used, "F", true); fill(q, level, 51); return q; }, card:cardOf("far") },
+    { k:"G", col:"#4f46e5", bg:"#eef2ff", n:4, off:true, max:12, title:"Graph the line",
+      desc:"Fluency: an equation, a table of values and a scaled grid — nothing else. Follows Write equations as; Four quadrants gives x = −3 to 3.",
+      ex:() => '<span class="m">y = 2x + 1: table, plot, rule the line</span>',
+      headHTML:() => head("Graph the line", "Complete the table, plot the points and rule the line."), cols:() => 2,
+      make:(level, i, n, opts, used) => ({ level, form:formFor(i), r:lineRule(level) }), card:cardOf("line") },
+    { k:"H", col:"#be185d", bg:"#fdf2f8", n:1, max:4, title:"Argue about it",
+      desc:"A claim to agree or disagree with: y = 5 + 3x and y = 3x + 5 are different rules; the graph goes through (1, 5); counting down means + in the equation; doubling the count doubles every number.",
+      ex:() => '<span class="m">“y = 5 + 3x and y = 3x + 5 are different” — agree?</span>',
+      headHTML:() => head("Argue about it", "Agree or disagree, and use the counting to explain."), cols:() => 1,
+      make:argueMake, card:argueCard }
+  ];
+
+  function example(opts){
+    const r = { start:5, step:3, dir:"up" };
+    const g = gridSVG({ r, cell:3.4, xMax:5, xs:span(0, 4), numbered:true, pts:span(0, 3), key:{ line:true, green:true } });
+    const tb = `<table class="tv"><tr><th>${X}</th>${[0, 1, 2, 3].map(x => `<td>${x}</td>`).join("")}</tr><tr><th>${Y}</th>${[0, 1, 2, 3].map(x => `<td>${F(term(r, x))}</td>`).join("")}</tr></table>`;
+    return `<div class="exStrip"><div class="exPic">${tb}${g.svg}</div><div class="exBody"><div class="exHead">Worked example — <span class="nt">Start at 5, count up by 3s</span></div>`
+      + `<div class="exLine"><span class="k">THE START</span>5 goes with ${X} = 0</div>`
+      + `<div class="exLine"><span class="k">THE COUNT</span>+3 for every step of ${X}</div>`
+      + `<div class="exLine"><span class="k">EQUATION</span>${eqHTML(r, opts.form === "grad" ? "grad" : "start")}</div></div></div>`;
+  }
+
+  const $$ = id => document.getElementById(id);
+  const PRESETS = { lesson:{ A:4, B:2, C:4, D:2, E:2, F:2, G:0, H:1 }, lines:{ A:0, B:0, C:0, D:0, E:0, F:0, G:6, H:0 }, both:{ A:2, B:1, C:2, D:2, E:2, F:2, G:4, H:1 } };
+  const F2 = WSFrame({
+    title:"Counting Strategies for Linear Relationships", code:"MA4-LIN-C-01", levels:LVS, defaultLevels:["sweet", "mild", "medium", "spicy"], types:TYPES,
+    readOpts:o => {
+      O.dir = $$("dirSel").value; O.qtype = $$("qtypeSel").value; O.form = $$("formSel").value; O.quad = $$("quadToggle").checked; O.numAxes = $$("numAxesToggle").checked;
+      return Object.assign(o, { dir:O.dir, qtype:O.qtype, form:O.form, quad:O.quad });
+    },
+    sig:o => [o.dir, o.qtype, o.form, o.quad].join("|"),
+    regen:["dirSel", "qtypeSel", "formSel", "quadToggle"],
+    redraw:["numAxesToggle"],
+    beforeBuild:() => { USED = new Set(); },
+    example,
+    shrinkSel:".instr",
+    yourTurn:[
+      "Write your own counting instruction. Write its first five numbers, its equation, and a story it could tell.",
+      "Two counts both reach 20 when x = 5. One starts at 0. What could the other start at, and what does it count by?",
+      "Make up a count whose graph goes downhill and crosses the x-axis between x = 3 and x = 4.",
+      "Which is easier to find from the equation: the 6th number or the 60th? Explain why the equation helps."
+    ],
+    reset:() => { $$("dirSel").value = "either"; $$("qtypeSel").value = "mix"; $$("formSel").value = "start"; $$("quadToggle").checked = false; $$("numAxesToggle").checked = true; }
   });
-  if(O.think && !key){
-    const t = document.createElement('div'); t.className = 'think';
-    t.innerHTML = `<div class="ask" style="font-size:12.6px;color:#111827"><b>Argue about it.</b> Ava says ${eqHTML({start:5,step:3,dir:'up'},'start')} and ${eqHTML({start:5,step:3,dir:'up'},'grad')} are different rules, because the numbers are in a different order. Do you agree? Use the counting instruction to explain.</div><div class="lines"></div>`;
-    sheet.appendChild(t);
-    if(!fits(sheet)){ t.remove(); sheet = newPage(out, key, false); sheet.appendChild(t); }
-  } else if(O.think && key){
-    const t = document.createElement('div'); t.className = 'qCard';
-    t.innerHTML = `<div class="ask"><b>Argue about it.</b></div><div class="keyText">They are the <b>same</b> rule. Both say: start at 5 (the number on its own) and add 3 for every step (the number with ${X}). Adding in either order gives the same ${Y} &mdash; try ${X} = 4: 5 + 12 = 12 + 5 = 17.</div>`;
-    sheet.appendChild(t);
-    if(!fits(sheet)){ t.remove(); sheet = newPage(out, key, false); sheet.appendChild(t); }
-  }
-  const pages=[...out.children].slice(startCount);
-  pages.forEach((pg,i)=>pg.querySelector('.pgNo').textContent=`${key?'Key · ':''}Page ${i+1} of ${pages.length}`);
-  return pages.length;
-}
-function render(){
-  if(!PAPER) return;
-  const out=$('out'); out.innerHTML='';
-  if(!PAPER.length){ out.innerHTML = '<p class="note" style="text-align:center;padding:30px">Every section is off &mdash; choose a number of questions for at least one.</p>'; summary(0,0); return; }
-  const np = paginate(out, false);
-  let nk = 0;
-  if(O.key){
-    const wrapK=document.createElement('div'); wrapK.className='isKey';
-    out.appendChild(wrapK);
-    nk = paginate(wrapK, true);
-  }
-  summary(np, nk);
-}
-function summary(np, nk){
-  const n = PAPER ? PAPER.reduce((a,s)=>a+s.qs.length,0) : 0;
-  $('sumPill').textContent = `${n} question${n===1?'':'s'} · ${np} page${np===1?'':'s'}${nk ? ` + ${nk} key` : ''}`;
-}
-
-$('genBtn').addEventListener('click', ()=>{ newPaper(); render(); });
-$('printBtn').addEventListener('click', ()=>{ if(!PAPER){ newPaper(); render(); } window.print(); });
-$('resetBtn').addEventListener('click', ()=>{ O = JSON.parse(JSON.stringify(DEF)); save(); syncControls(); newPaper(); render(); });
-
-buildPartGrid();
-syncControls();
-newPaper();
-render();
-
-window.__WS__ = { get O(){ return O; }, get PAPER(){ return PAPER; }, newPaper, render, oopsValues, yScale, term, CL,
-  set(k,v){ if(k in O.n) O.n[k]=v; else O[k]=v; newPaper(); render(); } };
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+    const P = PRESETS[b.dataset.preset];
+    Object.keys(P).forEach(k => { const on = P[k] > 0; $$("k" + k).checked = on; $$("opt" + k).classList.toggle("on", on); if(on) $$("n" + k).value = P[k]; });
+    F2.refreshNA(); F2.generate(true);
+  }));
+  window.__WS__ = Object.assign(F2, { oopsValues, yScale, term, CL, card, argueCard });
 })();
 </script>
 </body>

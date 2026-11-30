@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Products and Factors — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets on factors and prime factors: read factor circles, list factor pairs, build factor trees, draw the circles, prime or composite, HCF and LCM, spot the mistake and Who am I? riddles — with an answer key.">
+  <style>
+/*@FRAME_CSS@*/
+    /* ---------- factors' own pieces ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.4mm; }
+    .qHead .qText, .qHead .said{ margin:0; flex:1 1 auto; min-width:0; }
+    .qHead .pic{ flex:1 1 auto; justify-content:center; }
+    .fcs{ display:block; margin:0 auto; }
+    .pairs{ display:grid; grid-template-columns:repeat(var(--pc,2), auto); gap:1.4mm 6mm; justify-content:start; font-family:var(--mathFont); font-weight:600; font-size:calc(16.5px * var(--fs)); }
+    .pairs > span{ white-space:nowrap; }
+    .pairs .gl, .rowF .gl{ display:inline-block; min-width:10mm; border-bottom:1.6px solid #111827; height:1.05em; vertical-align:-.12em; text-align:center; }
+    .isKey .pairs .gl, .isKey .rowF .gl{ border-bottom-color:transparent; color:#15803d; font-weight:800; }
+    .rowF{ font-family:var(--mathFont); font-weight:600; font-size:calc(16.5px * var(--fs)); display:flex; align-items:flex-end; gap:1.6mm; min-height:var(--lineH); }
+    .rowF .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; align-self:center; white-space:nowrap; }
+    .rowF .ln{ flex:1 1 auto; height:var(--lineH); border-bottom:1.6px solid #111827; }
+    .treeTop{ font-family:var(--mathFont); font-weight:700; font-size:calc(19px * var(--fs)); text-align:center; }
+    .drawSpace{ border:1.3px dashed #cbd5e1; border-radius:2.4mm; height:var(--dh, 40mm); margin-top:1.4mm; }
+    .clues{ margin:0; padding-left:5mm; font-weight:850; font-size:calc(13px * var(--fs)); line-height:1.5; color:#1f2937; }
+    .nt{ text-transform:none; letter-spacing:0; }
+    .p2{ color:#c2410c; } .p3{ color:#15803d; } .p5{ color:#1d4ed8; } .p7{ color:#6d28d9; }
+    .bw .p2, .bw .p3, .bw .p5, .bw .p7{ color:inherit; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Products and Factors &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-4/number/factor-circles/">Factor Circles</a> teaching tool (and its <a href="/online-quizzes/stage-4/number/factor-circles.html">Student Quiz</a>). A number is drawn as <b>circles of circles</b>: one level for each prime factor, so the picture <i>is</i> the prime factorisation. Students read the circles, list factor pairs, build factor trees, draw circles of their own, sort primes from composites, and solve Who am I? riddles.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet">Stage 3 &mdash; products and factors</button>
+            <button type="button" data-quick="mild,medium">Stage 4 &mdash; prime factors</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note"><b>Sweet</b> is the tool's 2 to 32, <b>Mild</b> 2 to 60, <b>Medium</b> 2 to 100, <b>Spicy</b> up to 200 with four or five prime factors. Pictures of circles stay at 100 dots or fewer at every level, so every dot can be counted.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">How it is written</p>
+          <div class="bandGrid">
+            <div>
+              <label for="indexSel">Products of primes</label>
+              <select id="indexSel">
+                <option value="auto" selected>Index form from Mild (2³ &times; 3)</option>
+                <option value="never">Always written out (2 &times; 2 &times; 2 &times; 3)</option>
+                <option value="always">Always index form</option>
+              </select>
+            </div>
+            <div>
+              <label for="pairSel">Factor pairs in B</label>
+              <select id="pairSel">
+                <option value="rows" selected>One line for each pair (Sweet, Mild)</option>
+                <option value="always">One line for each pair, always</option>
+                <option value="open">An open line, always</option>
+              </select>
+            </div>
+          </div>
+          <p class="note"><b>Index form</b> is the Stage 4 target (MA4-IND-C-01): from Mild, answers to products of primes are written with powers. The line for each factor pair tells students how many pairs to look for &mdash; take it away for a harder paper.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the lesson: <b>read</b> the circles, find the <b>factor pairs</b>, build a <b>factor tree</b>, <b>draw</b> the circles from a product, then <b>prime or composite</b>, <b>spot the mistake</b> and <b>Who am I?</b> <b>F HCF and LCM</b> is a Stage 4 extension, off until you tick it. Two printed extras live with the tool: <a href="/interactive-tools/stage-4/number/factor-circles/factor-circles.pdf" target="_blank" rel="noopener">list factors with dot circles</a> and the <a href="/interactive-tools/stage-4/number/factor-circles/who-am-i.pdf" target="_blank" rel="noopener">Who am I? challenge</a> (PDF).</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Scaffolding and the paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard &mdash; two to a row</option>
+                <option value="tight">Compact &mdash; three to a row</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour &mdash; one colour per prime</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example reads 12 as circles (2 &times; 2 &times; 3), lists its factor pairs and grows its factor tree. Colours match the tool: 2 orange, 3 green, 5 blue, 7 purple. The answer key draws every circle picture and factor tree.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/*@FRAME_JS@*/
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     PRODUCTS AND FACTORS — WORKSHEET GENERATOR (rebuilt 2026-11-30)
+     The teaching tool's model: circles of circles, one level per prime factor,
+     each circle coloured by the prime it splits into.
+       A  Read the circles   — write the product of primes and the number
+       B  Factor pairs       — every pair, then the list of factors
+       C  Factor tree        — down to primes; the product (index form from Mild)
+       D  Draw the circles   — from a product of primes
+       E  Prime or composite — and a factor pair to prove it
+       F  HCF and LCM        — through the primes (Stage 4, off)
+       G  Spot the mistake   — 1 and n left out, a missed pair, a multiple listed,
+                               a tree that stopped at a composite, 1 called prime
+       H  Who am I?          — clues that pin down one number
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const X = "×";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  const LV = [
+    { k:"sweet",  name:"Sweet",  ex:"2 to 32",                    cls:"sweet",  col:"#16a34a", max:32 },
+    { k:"mild",   name:"Mild",   ex:"2 to 60",                    cls:"mild",   col:"#d97706", max:60 },
+    { k:"medium", name:"Medium", ex:"2 to 100",                   cls:"medium", col:"#ea580c", max:100 },
+    { k:"spicy",  name:"Spicy",  ex:"up to 200, more primes",     cls:"spicy",  col:"#b91c1c", max:200 }
+  ];
+  const MAX = Object.fromEntries(LV.map(l => [l.k, l.max]));
+
+  /* ---------------------------------------------------------- number facts */
+  function primeFactors(n){ const f = []; let m = n; for(let d = 2; d * d <= m; d++) while(m % d === 0){ f.push(d); m /= d; } if(m > 1) f.push(m); return f; }
+  const isPrime = n => n > 1 && primeFactors(n).length === 1;
+  function factors(n){ const s = []; for(let i = 1; i * i <= n; i++) if(n % i === 0){ s.push(i); if(i * i !== n) s.push(n / i); } return s.sort((a, b) => a - b); }
+  function pairs(n){ const p = []; for(let i = 1; i * i <= n; i++) if(n % i === 0) p.push([i, n / i]); return p; }
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const useIndex = (level, opts) => opts.index === "always" || (opts.index === "auto" && level !== "sweet");
+  const SUP = { 2:"²", 3:"³", 4:"⁴", 5:"⁵", 6:"⁶", 7:"⁷" };
+  const COL = { 2:"#f08c2e", 3:"#43a047", 5:"#3b82f6", 7:"#7c3aed", 11:"#0d9488", 13:"#dc2626", 17:"#db2777", 19:"#4f46e5", 23:"#ca8a04" };
+  const colOf = p => COL[p] || "#64748b";
+  function productHTML(f, index, colour){
+    const sorted = f.slice().sort((a, b) => a - b);
+    const span = p => colour && p <= 7 ? `<span class="p${p}">${p}</span>` : String(p);
+    if(!index) return sorted.map(span).join(` ${X} `);
+    const counts = []; sorted.forEach(p => { const c = counts.find(x => x[0] === p); if(c) c[1]++; else counts.push([p, 1]); });
+    return counts.map(([p, c]) => span(p) + (c > 1 ? `<sup>${c}</sup>` : "")).join(` ${X} `);
+  }
+  const productText = (f, index) => productHTML(f, index, false).replace(/<sup>(\d)<\/sup>/g, (m, d) => SUP[d] || "^" + d);
+
+  /* ---------------------------------------------------------- the circles (the tool's layout) */
+  function pack(p, Rr, depth){
+    if(p === 1) return { r:Rr * .7, pts:[[0, 0]] };
+    if(p === 2){ const r = Rr * .5; return { r, pts:depth % 2 === 0 ? [[-Rr + r, 0], [Rr - r, 0]] : [[0, -Rr + r], [0, Rr - r]] }; }
+    if(p === 7){ const r = Rr / 3, pts = [[0, 0]]; for(let k = 0; k < 6; k++){ const a = -Math.PI / 2 + k * Math.PI / 3; pts.push([2 * r * Math.cos(a), 2 * r * Math.sin(a)]); } return { r, pts }; }
+    if(p <= 13){ const s = Math.sin(Math.PI / p), r = Rr * s / (1 + s), d = Rr - r, pts = []; for(let k = 0; k < p; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / p; pts.push([d * Math.cos(a), d * Math.sin(a)]); } return { r, pts }; }
+    const golden = Math.PI * (3 - Math.sqrt(5)), c = Rr / Math.sqrt(p + 1.2), pts = [];
+    for(let k = 0; k < p; k++){ const rr = c * Math.sqrt(k + .5), a = k * golden; pts.push([rr * Math.cos(a), rr * Math.sin(a)]); }
+    return { r:c * .5, pts };
+  }
+  function layout(order, cx, cy, Rr){
+    const circles = [], dots = [];
+    const rec = (depth, x, y, r) => {
+      if(depth === order.length) return;
+      const p = order[depth];
+      circles.push({ x, y, r, p, depth });
+      const pk = pack(p, r, depth), cr = pk.r * (p === 2 ? .93 : .9);
+      pk.pts.forEach(([dx, dy]) => { if(depth === order.length - 1) dots.push({ x:x + dx, y:y + dy, r:cr * .62 }); else rec(depth + 1, x + dx, y + dy, cr); });
+    };
+    rec(0, cx, cy, Rr);
+    return { circles, dots };
+  }
+  function circlesSVG(order, dmm, bw){
+    const Rr = dmm / 2, L = layout(order, Rr, Rr, Rr * .98), n2 = v => v.toFixed(2);
+    let g = "";
+    L.circles.forEach(c => { g += bw ? `<circle cx="${n2(c.x)}" cy="${n2(c.y)}" r="${n2(c.r)}" fill="${c.depth % 2 ? "#f3f4f6" : "#fff"}" stroke="#111827" stroke-width="${n2(Math.max(.18, .5 - c.depth * .1))}"/>`
+      : `<circle cx="${n2(c.x)}" cy="${n2(c.y)}" r="${n2(c.r)}" fill="${colOf(c.p)}" fill-opacity=".2" stroke="${colOf(c.p)}" stroke-width="${n2(Math.max(.25, Math.min(.6, c.r * .05)))}"/>`; });
+    /* a light fill and a coloured ring per circle: the colour still says which prime, and the page is kind to the printer */
+    L.dots.forEach(d => { g += `<circle cx="${n2(d.x)}" cy="${n2(d.y)}" r="${n2(d.r)}" fill="#1f2937"/>`; });
+    return `<svg class="fcs" viewBox="0 0 ${n2(dmm)} ${n2(dmm)}" width="${n2(dmm)}mm" height="${n2(dmm)}mm">${g}</svg>`;
+  }
+  /* order of the levels: smallest prime outside (the tool's default), or shuffled for "another way" */
+  const orderUp = n => primeFactors(n);
+
+  /* ---------------------------------------------------------- factor trees */
+  function tree(n){
+    if(isPrime(n)) return { v:n };
+    const ps = pairs(n).filter(p => p[0] > 1); const [a, b] = ps[ps.length - 1];
+    return { v:n, kids:[tree(a), tree(b)] };
+  }
+  function treeSVG(n, wmm, opts, blankBelow){
+    const T = tree(n), fs = { roomy:4.6, normal:4.1, tight:3.6 }[opts.density] || 4.1, n2 = v => v.toFixed(2);
+    let leaves = 0, depth = 0;
+    (function pos(t, d){ t.d = d; depth = Math.max(depth, d); if(!t.kids){ t.x = leaves++; return; } t.kids.forEach(k => pos(k, d + 1)); t.x = (t.kids[0].x + t.kids[1].x) / 2; })(T, 0);
+    const colW = Math.min(fs * 4.2, (wmm - fs * 3) / Math.max(1, leaves - 1 || 1)), rowH = fs * 2.8;
+    const W = Math.max(wmm * .5, (leaves - 1) * colW + fs * 4), H = depth * rowH + fs * 2.6, x0 = (W - (leaves - 1) * colW) / 2;
+    const P = t => [x0 + t.x * colW, fs * 1.3 + t.d * rowH];
+    let g = "";
+    (function draw(t){
+      const [x, y] = P(t);
+      if(t.kids) t.kids.forEach(k => { const [x2, y2] = P(k); g += `<line x1="${n2(x)}" y1="${n2(y + fs * .7)}" x2="${n2(x2)}" y2="${n2(y2 - fs * .75)}" stroke="#64748b" stroke-width="${n2(fs * .07)}"/>`; draw(k); });
+      const prime = !t.kids, c = opts.bw ? "#111827" : prime ? (colOf(t.v)) : "#111827";
+      if(prime) g += `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(fs * .82)}" fill="#fff" stroke="${c}" stroke-width="${n2(fs * .09)}"/>`;
+      g += `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(fs)}" fill="${t.d === 0 ? "#111827" : opts.bw ? "#111827" : "#15803d"}" font-weight="700" text-anchor="middle" dominant-baseline="central">${t.v}</text>`;
+    })(T);
+    return `<svg class="fcs" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="STIX Two Math, Cambria Math, Times New Roman, serif">${g}</svg>`;
+  }
+
+  /* ---------------------------------------------------------- choosing numbers */
+  function pickNum(level, used, test, lo){
+    const hi = MAX[level];
+    for(let t = 0; t < 2000; t++){
+      const n = R(lo || 2, hi);
+      if(!test(n)) continue;
+      if(used.has("n" + n) && t < 1500) continue;
+      used.add("n" + n); return n;
+    }
+    return 12;
+  }
+  const big = f => f.length;
+  const drawable = (n, maxDots) => n <= maxDots && Math.max(...primeFactors(n)) <= 13;
+  function circleNum(level, used){
+    const lo = { sweet:6, mild:12, medium:24, spicy:36 }[level], cap = Math.min(MAX[level], 100);
+    const minF = { sweet:2, mild:2, medium:3, spicy:3 }[level];
+    return pickNum(level, used, n => n <= cap && big(primeFactors(n)) >= minF && drawable(n, 100), lo);
+  }
+
+  /* ---------------------------------------------------------- spot the mistake */
+  const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
+  function mistake(level, opts, used){
+    const kinds = ["ends", "pair", "multiple"].concat(level !== "sweet" ? ["tree", "one"] : []);
+    if(!used.mk || !used.mk.length) used.mk = shuffle(kinds);
+    const mk = used.mk.pop(), idx = useIndex(level, opts);
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    const name = used.names.pop();
+    if(mk === "ends"){
+      const n = pickNum(level, used, n => factors(n).length >= 6, 12), f = factors(n);
+      return { mk, name, n, said:`The factors of ${n} are ${f.slice(1, -1).join(", ")}.`, why:`1 and ${n} are factors too: 1 ${X} ${n} = ${n}. Every number (bigger than 1) has 1 and itself as a factor pair.`, right:`${f.join(", ")}` };
+    }
+    if(mk === "pair"){
+      const n = pickNum(level, used, n => factors(n).length >= 8, 18), ps = pairs(n), miss = ps[R(1, ps.length - 1)];
+      const f = factors(n).filter(x => x !== miss[0] && x !== miss[1]);
+      return { mk, name, n, said:`The factors of ${n} are ${f.join(", ")}.`, why:`The pair ${miss[0]} ${X} ${miss[1]} = ${n} was missed. Working through the pairs in order (1 ${X} ${n}, 2 ${X} …) catches every one.`, right:`${factors(n).join(", ")}` };
+    }
+    if(mk === "multiple"){
+      const n = pickNum(level, used, n => factors(n).length >= 4 && n <= 40, 6), f = factors(n), m = n * 2;
+      const wrong = f.concat([m]);
+      return { mk, name, n, said:`The factors of ${n} are ${wrong.join(", ")}.`, why:`${m} is a multiple of ${n}, not a factor: a factor divides ${n} exactly, so it can't be bigger than ${n}.`, right:`${f.join(", ")}` };
+    }
+    if(mk === "tree"){
+      const n = pickNum(level, used, n => { const f = primeFactors(n); return f.length >= 3 && !isPrime(n); }, 24);
+      const f = primeFactors(n), comp = f[0] * f[1], rest = f.slice(2);
+      return { mk, name, n, said:`${n} as a product of primes is ${[comp].concat(rest).join(` ${X} `)}.`, why:`${comp} is not prime: ${comp} = ${f[0]} ${X} ${f[1]}. A factor tree stops only when every branch ends on a prime.`, right:`${n} = ${productText(f, idx)}` };
+    }
+    const n = pickNum(level, used, n => primeFactors(n).length >= 2, 12), f = primeFactors(n);
+    return { mk:"one", name, n, said:`${n} as a product of primes is 1 ${X} ${f.join(` ${X} `)}.`, why:`1 is not a prime number: a prime has exactly two factors, and 1 has only one. Leave it out.`, right:`${n} = ${productText(f, idx)}` };
+  }
+
+  /* ---------------------------------------------------------- who am I? */
+  function whoAmI(level, used){
+    const hi = Math.min(MAX[level], 100);
+    for(let t = 0; t < 400; t++){
+      const x = R(4, hi);
+      if(used.has("w" + x)) continue;
+      const k = R(2, level === "sweet" ? 3 : 5), A = x * k;
+      if(A > (level === "sweet" ? 60 : 200)) continue;
+      const clues = [`I am a factor of ${A}.`];
+      let cand = factors(A);
+      const fx = factors(x).filter(d => d > 1 && d < x);
+      if(fx.length){ const B = pick(fx); clues.push(`I am a multiple of ${B}.`); cand = cand.filter(c => c % B === 0); }
+      else { clues.push("I am a prime number."); cand = cand.filter(isPrime); }
+      const extra = [];
+      const below = cand.filter(c => c < x), above = cand.filter(c => c > x);
+      if(below.length) extra.push({ c:`I am bigger than ${Math.max(...below)}.`, f:c => c > Math.max(...below) });
+      if(above.length) extra.push({ c:`I am smaller than ${Math.min(...above)}.`, f:c => c < Math.min(...above) });
+      extra.push({ c:x % 2 ? "I am odd." : "I am even.", f:c => c % 2 === x % 2 });
+      extra.push({ c:`I have exactly ${factors(x).length} factors.`, f:c => factors(c).length === factors(x).length });
+      for(const e of shuffle(extra)){ if(cand.length <= 1) break; const nc = cand.filter(e.f); if(nc.length < cand.length && nc.includes(x)){ cand = nc; clues.push(e.c); } }
+      if(cand.length === 1 && clues.length <= 4){ used.add("w" + x); return { x, clues }; }
+    }
+    return { x:12, clues:["I am a factor of 36.", "I am a multiple of 4.", "I am bigger than 4.", "I am smaller than 36."] };
+  }
+
+  /* ---------------------------------------------------------- card pieces */
+  const top = (q, n, inner) => `<div class="qTop"><span class="qNum ${q.cls}">${n}</span>${inner || ""}</div>`;
+  const keyLine = (lab, txt) => `<div class="keyAns">${lab ? `<span class="lab">${lab}</span>` : ""}${txt}</div>`;
+  const ansLine = (lab, u) => `<div class="ansLine"><span class="lab big">${lab}</span><span class="ln"></span>${u ? `<span class="u">${esc(u)}</span>` : ""}</div>`;
+  const gl = (key, v) => `<span class="gl">${key ? v : ""}</span>`;
+  const lines = k => '<div class="say">' + '<div class="wl"></div>'.repeat(k) + "</div>";
+  const circD = (opts, w) => Math.min(w * .86, { roomy:54, normal:44, tight:38 }[opts.density] || 44);
+  const picCols = o => o.density === "roomy" ? 2 : 3;
+
+  const TYPES = [
+    { k:"A", col:"#f08c2e", bg:"#fff7ed", n:3, title:"Read the circles",
+      desc:"A factor-circles picture. Students write the product it shows (outside in) and how many dots there are — without counting one by one.",
+      ex:() => circlesSVG([2, 2, 3], 16, false).replace(/width="[^"]*mm" height="[^"]*mm"/, 'style="height:50px;width:50px"') + '<span class="arrow">⇒</span><span class="m">2 × 2 × 3 = 12</span>',
+      head:() => "Read the circles. Write the product of primes, then the number.",
+      cols:picCols,
+      make:(level, i, n, opts, used) => { const v = circleNum(level, used); return { v, order:orderUp(v) }; },
+      card:(q, n, opts, key, w) => {
+        const idx = useIndex(q.level, opts), d = circD(opts, w);
+        return `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="pic">${circlesSVG(q.order, d, opts.bw)}</div></div>`
+          + (key ? keyLine("", `${productHTML(q.order, false, !opts.bw)} = ${q.v}`) + (idx && new Set(q.order).size < q.order.length ? keyLine("Index form", productHTML(q.order, true, !opts.bw)) : "")
+                 : `<div class="rowF"><span class="ln"></span><span>=</span><span class="gl" style="min-width:14mm"></span></div>`) + "</div>";
+      } },
+    { k:"B", col:"#43a047", bg:"#f0fdf4", n:4, title:"Factor pairs",
+      desc:"Every pair that multiplies to the number, in order from 1 × n, then the list of factors. One line for each pair (a setting), so students know when they have them all.",
+      ex:() => '<span class="m">18: 1 × 18, 2 × 9, 3 × 6 → 1, 2, 3, 6, 9, 18</span>',
+      head:() => "Write every factor pair, then list all the factors.",
+      make:(level, i, n, opts, used) => ({ v:pickNum(level, used, v => factors(v).length >= (level === "sweet" ? 4 : 6), { sweet:8, mild:16, medium:24, spicy:36 }[level]) }),
+      card:(q, n, opts, key) => {
+        const ps = pairs(q.v), rows = opts.pairs === "always" || (opts.pairs === "rows" && (q.level === "sweet" || q.level === "mild"));
+        let body;
+        if(rows || key){
+          const pc = opts.density === "tight" || (opts.density === "roomy" && q.v >= 100) ? 1 : 2;
+          body = `<div class="pairs" style="--pc:${pc}">${ps.map(p => `<span>${gl(key, p[0])} ${X} ${gl(key, p[1])} = ${q.v}</span>`).join("")}</div>`;
+        } else body = ansLine("Pairs:", "") + '<div class="say"><div class="wl"></div></div>';
+        return `<div class="qCard">${top(q, n, `<span class="expr">${q.v}</span>`)}${body}`
+          + (key ? keyLine("Factors", factors(q.v).join(", ")) : ansLine("Factors:", "")) + "</div>";
+      } },
+    { k:"C", col:"#3b82f6", bg:"#eff6ff", n:4, title:"Factor tree",
+      desc:"Split the number into a factor pair, and keep splitting until every branch ends on a prime. Then write it as a product of primes — in index form from Mild.",
+      ex:() => treeSVG(36, 30, { density:"tight", bw:false }).replace(/width="[^"]*mm" height="[^"]*mm"/, 'style="height:54px;width:auto"') + '<span class="arrow">⇒</span><span class="m">36 = 2² × 3²</span>',
+      head:o => o.levels.every(l => l === "sweet") && o.index !== "always" ? "Grow a factor tree. Write the number as a product of primes." : "Grow a factor tree. Write the number as a product of primes (index form).",
+      make:(level, i, n, opts, used) => ({ v:pickNum(level, used, v => primeFactors(v).length >= (level === "sweet" ? 2 : 3), { sweet:12, mild:24, medium:36, spicy:60 }[level]) }),
+      card:(q, n, opts, key, w) => {
+        const f = primeFactors(q.v), idx = useIndex(q.level, opts), dh = { roomy:42, normal:32, tight:28 }[opts.density] + (f.length > 4 ? 8 : 0);
+        const pic = key ? `<div class="pic">${treeSVG(q.v, w, opts)}</div>` : `<div class="treeTop">${q.v}</div><div class="drawSpace" style="--dh:${dh}mm;border:none"></div>`;
+        return `<div class="qCard">${top(q, n, "")}${pic}`
+          + (key ? keyLine("", `${q.v} = ${productHTML(f, idx, !opts.bw)}`) : `<div class="rowF"><span>${q.v} =</span><span class="ln"></span></div>`) + "</div>";
+      } },
+    { k:"D", col:"#7c3aed", bg:"#faf5ff", n:3, title:"Draw the circles",
+      desc:"A product of primes. Students draw it as circles of circles — the first number is the outside circle — and write the number. Sometimes the same primes in a different order.",
+      ex:() => '<span class="m">3 × 2 × 2 → </span>' + circlesSVG([3, 2, 2], 16, false).replace(/width="[^"]*mm" height="[^"]*mm"/, 'style="height:50px;width:50px"') + '<span class="m"> = 12</span>',
+      head:() => "Draw the circles. The first number is the outside circle. Write the number.",
+      cols:picCols,
+      make:(level, i, n, opts, used) => {
+        const cap = { sweet:24, mild:30, medium:36, spicy:48 }[level];
+        const v = pickNum(level, used, v => v <= cap && primeFactors(v).length >= 2 && Math.max(...primeFactors(v)) <= 7, 6);
+        const f = primeFactors(v); return { v, order:i % 2 ? shuffle(f) : f.slice().reverse() };
+      },
+      card:(q, n, opts, key, w) => {
+        const d = circD(opts, w);
+        return `<div class="qCard">${top(q, n, `<span class="expr">${q.order.join(` ${X} `)}</span>`)}`
+          + (key ? `<div class="pic">${circlesSVG(q.order, d, opts.bw)}</div>` : `<div class="drawSpace" style="--dh:${(d + 4).toFixed(0)}mm"></div>`)
+          + (key ? keyLine("", `${q.order.join(` ${X} `)} = ${q.v}`) : `<div class="rowF"><span>${q.order.join(` ${X} `)} =</span><span class="gl" style="min-width:16mm"></span></div>`) + "</div>";
+      } },
+    { k:"E", col:"#0d9488", bg:"#f0fdfa", n:6, title:"Prime or composite?",
+      desc:"Circle prime or composite. If it is composite, write a factor pair that proves it (not 1 × n).",
+      ex:() => '<span class="m">51: composite, 3 × 17</span>',
+      head:() => "Prime or composite? If it is composite, prove it with a factor pair (not 1 × the number).",
+      cols:o => o.density === "roomy" ? 2 : 3,
+      make:(level, i, n, opts, used) => {
+        const wantP = i % 3 === 1;
+        /* tricky composites: odd numbers that look prime (51, 57, 91) */
+        const v = pickNum(level, used, v => wantP ? isPrime(v) : (!isPrime(v) && (level === "sweet" || v % 2 === 1 || Math.random() < .3)), { sweet:9, mild:15, medium:21, spicy:33 }[level]);
+        return { v };
+      },
+      card:(q, n, opts, key) => {
+        const pr = isPrime(q.v), ps = pairs(q.v).filter(p => p[0] > 1), pp = ps[ps.length - 1];
+        const choice = key ? `<span class="fluAns">${pr ? "prime" : "composite"}</span>` : `<span class="word">prime &nbsp;/&nbsp; composite</span>`;
+        return `<div class="qCard flu">${top(q, n, `<span class="expr">${q.v}</span>` + choice)}`
+          + `<div class="rowF" style="min-height:calc(var(--lineH) * .85)"><span>=</span>${key ? (pr ? `<span class="fluAns">1 ${X} ${q.v} only</span>` : `<span class="fluAns">${pp[0]} ${X} ${pp[1]}</span>`) : `${gl()} ${X} ${gl()}`}</div></div>`;
+      } },
+    { k:"F", col:"#0369a1", bg:"#f0f9ff", n:2, off:true, title:"HCF and LCM", tag:"Stage 4",
+      desc:"Two numbers as products of primes. The HCF takes the primes they share; the LCM takes every prime as many times as either needs.",
+      ex:() => '<span class="m">12 = 2² × 3, 18 = 2 × 3² → HCF 6, LCM 36</span>',
+      head:() => "Write each number as a product of primes. Use them to find the HCF and the LCM.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => {
+        const hi = Math.min(MAX[level], 120);
+        for(let t = 0; t < 600; t++){
+          const a = R(6, hi), b = R(6, hi);
+          if(a === b || a % b === 0 || b % a === 0) continue;
+          const g = gcd(a, b); if(g < 2 || used.has("h" + a + "," + b)) continue;
+          used.add("h" + a + "," + b); return { a, b, g, l:a * b / g };
+        }
+        return { a:12, b:18, g:6, l:36 };
+      },
+      card:(q, n, opts, key) => {
+        const idx = useIndex(q.level, opts);
+        const row = (lab, v) => `<div class="rowF"><span class="lab">${lab}</span>${key ? `<span class="fluAns">${v}</span>` : '<span class="ln"></span>'}</div>`;
+        return `<div class="qCard full">${top(q, n, `<span class="expr">${q.a} and ${q.b}</span>`)}`
+          + row(`${q.a} =`, productHTML(primeFactors(q.a), idx, !opts.bw)) + row(`${q.b} =`, productHTML(primeFactors(q.b), idx, !opts.bw))
+          + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm">${row("HCF =", q.g)}${row("LCM =", q.l)}</div></div>`;
+      } },
+    { k:"G", col:"#db2777", bg:"#fdf2f8", n:2, title:"Spot the mistake",
+      desc:"A classic error: 1 and the number left out, a missed pair, a multiple listed as a factor, a factor tree that stopped at a composite, or 1 called prime. Students explain it and fix it.",
+      ex:() => '<span class="m">Factors of 12: 2, 3, 4, 6 ✗ — 1 and 12 are missing</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then write it correctly.",
+      cols:() => 1,
+      make:(level, i, n, opts, used) => mistake(level, opts, used),
+      card:(q, n, opts, key) => {
+        const said = `<div class="said"><b>${esc(q.name)}</b> says: <span class="saidM">${esc(q.said)}</span></div>`;
+        const body = key ? keyLine("", esc(q.why)) + keyLine("Correct", esc(q.right))
+          : `<div class="workHead">What went wrong?</div>${lines(2)}${ansLine("Correct:", "")}`;
+        return `<div class="qCard full"><div class="qHead"><span class="qNum ${q.cls}">${n}</span>${said}</div>${body}</div>`;
+      } },
+    { k:"H", col:"#b45309", bg:"#fffbeb", n:2, title:"Who am I?",
+      desc:"Clues about factors and multiples that pin down exactly one number. Students use factor lists to narrow it down.",
+      ex:() => '<span class="m">a factor of 36, a multiple of 4, bigger than 4 → 12</span>',
+      head:() => "Who am I? Use every clue. Show how you narrowed it down.",
+      make:(level, i, n, opts, used) => whoAmI(level, used),
+      card:(q, n, opts, key) => `<div class="qCard"><div class="qHead"><span class="qNum ${q.cls}">${n}</span><ol class="clues">${q.clues.map(c => `<li>${esc(c)}</li>`).join("")}</ol></div>`
+        + (key ? keyLine("I am", q.x) : lines(2) + ansLine("I am", "")) + "</div>" }
+  ];
+
+  /* ---------------------------------------------------------- worked example */
+  function example(opts){
+    const fig = circlesSVG([2, 2, 3], 30, opts.bw), t = treeSVG(12, 30, Object.assign({}, opts, { density:"tight" }));
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span class="nt">12</span></div>`
+      + `<div class="exLine"><span class="k">THE CIRCLES</span>2 circles, each holding 2 circles of 3 dots: ${productHTML([2, 2, 3], false, !opts.bw)} = 12</div>`
+      + `<div class="exLine"><span class="k">FACTOR PAIRS</span>1 ${X} 12, 2 ${X} 6, 3 ${X} 4 → factors 1, 2, 3, 4, 6, 12</div>`
+      + `<div class="exLine"><span class="k">INDEX FORM</span>12 = ${productHTML([2, 2, 3], true, !opts.bw)}</div></div>${t}</div>`;
+  }
+
+  const F = WSFrame({
+    title:"Products and Factors", code:"MA3-MR-01 · MA4-IND-C-01", levels:LV, defaultLevels:["mild"], types:TYPES,
+    readOpts:o => Object.assign(o, { index:document.getElementById("indexSel").value, pairs:document.getElementById("pairSel").value }),
+    redraw:["indexSel", "pairSel"],
+    example,
+    shrinkSel:".expr, .fluAns, .word",
+    yourTurn:[
+      "Find a number with exactly 3 factors. Then find two more. What do they have in common?",
+      "Draw 2 × 3 × 2 as circles, then 3 × 2 × 2. How are the pictures different? How are they the same?",
+      "Which number below 50 has the most factors? How do you know you have found them all?",
+      "Write your own Who am I? riddle with exactly one answer. Test it on a partner.",
+      "Why does a square number always have an odd number of factors?"
+    ],
+    reset:() => { document.getElementById("indexSel").value = "auto"; document.getElementById("pairSel").value = "rows"; }
+  });
+  window.__WS__ = Object.assign(F, { primeFactors, factors, pairs, isPrime, tree, whoAmI, mistake, circlesSVG, treeSVG, gcd });
+})();
+</script>
+</body>
+</html>
