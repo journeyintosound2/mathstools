@@ -325,6 +325,27 @@
 >   the class matched ignoring case and spaces (no match = NO class chosen, never a remembered one, plus a note), the quiz
 >   found by `normUrl` and ticked with `toggleWholeQuiz` (a whole-topic quiz opens its level builder instead), its stage and
 >   topic shown. The query string is cleared. Unknown quiz = a note, choose another. Nothing is set until Set task is pressed.
+> * **THE TEACHER PLATFORM INSIDE THE DAY BOOK (2026-12-01, later).** Signed in, the Day Book reads the teacher's own platform
+>   classes + active students, online tasks and (per task) results through `day-book/cloud.js` (`platformClasses`, `dashTasks`,
+>   `taskDone` = the platform's `normaliseAchievement` + `recordFitsTask`, `quizFor` = registry by launchUrl, `setTask` = the
+>   SAME `createDashboardTask` callable). No rules or function change. cloud.js imports mmtToolRegistry / resultUtils /
+>   quizInsights at the platform's `?v=`: bump them in cloud.js too when those change, then bump `cloud.js?v=` in day-book.
+>   * `PLAT` (5-minute cache, refreshed on sign-in, opening a lesson, opening Settings). A Day Book class is linked to a
+>     platform class by `c.plat` (name; '' = same name ignoring case/spaces, '-' = not linked): Settings › Classes has a
+>     "Teacher Platform class" select per class, and an unlinked lesson asks inline. That NAME is the only platform data in S.
+>   * **Set as task** on an attached quiz now opens a panel IN the lesson (class, due date defaulting to the lesson day, chips);
+>     the new assignment id is kept on the resource (`r.task`) and the lesson shows "Set for 8MA2 · due … · n of N done ·
+>     Results ↗" (`taskFor`: that id, else a task for the quiz + class set 30 days before to 15 days after the lesson).
+>     Whole-topic quizzes (`MMT_WHOLE_TOPIC_QUIZZES`, = the platform's BUILDER_QUIZZES) and signed-out teachers still hand off
+>     to the platform's `?settask=` link.
+>   * **ADJUSTMENTS ARE ON THIS COMPUTER ONLY (Jeff's choice: sensitive student information, until the school confirms cloud
+>     storage is allowed).** localStorage `mmt.dayBook.v1.adj.<TEACHERCODE>` = `{names, std, rec}`, NEVER in S, the account or the
+>     backup file. `std[studentCode]` = usual adjustments (quick picks `ADJ_OPTIONS` or own text); a lesson's card lists students
+>     with any, as chips to tick (+ one-off); `rec[L.aid]` = what was done (L.aid is a random id made on the first tick, so the
+>     record follows the lesson when lessons are pushed/moved; copies get `aid:''`). `names` keeps only students who have an
+>     entry. "Students and adjustments" window per platform class: add/remove usual adjustments, Download record (CSV: date,
+>     period, classes, lesson, student, Usual/One-off, adjustment; formula-safe), Clear from this computer. Prompt in the UI:
+>     record what you do, not the diagnosis. Tests: session scratch t7.py (stubbed platform collections + createDashboardTask).
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

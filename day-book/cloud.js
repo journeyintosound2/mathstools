@@ -22,12 +22,16 @@
    =========================================================================== */
 
 import {
-  initPortal, loginTeacher, logout, getDb, getSession, normaliseCode, onAuth,
+  initPortal, loginTeacher, logout, getDb, getSession, normaliseCode, onAuth, createDashboardTask,
 } from '../portal/shared/codeExchangeClient.js?v=ca0c5c39';
+/* The Teacher Platform's own registry and result rules, at the SAME ?v= it loads them with. */
+import { getEnabledTools } from '../portal/shared/mmtToolRegistry.js?v=f4c3208a';
+import { normaliseAchievement } from '../portal/shared/resultUtils.js?v=0ae8bea7';
+import { recordFitsTask } from '../portal/shared/quizInsights.js?v=615c40de';
 
 /* Same SDK version as portal/shared/firebaseConfig.js — keep them in step. */
 import {
-  doc, getDoc, collection, getDocs, writeBatch, serverTimestamp,
+  doc, getDoc, collection, getDocs, writeBatch, serverTimestamp, query, where,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const ROOT = 'dayBooks';
@@ -99,6 +103,76 @@ export async function push(code, ops){
     }
     return { ok:true, count: writes.length };
   } catch (err) { return { ok:false, error: friendly(err) }; }
+}
+
+/* ===========================================================================
+   THE TEACHER PLATFORM'S CLASSES, STUDENTS AND ONLINE TASKS (2026-12-01)
+   Read with the same teacher claim the platform uses (no rules change): a teacher
+   reads only their own students, classes, tasks and results. Tasks are set with the
+   platform's own createDashboardTask callable, so a task set here is identical to
+   one set there. Nothing here is stored in the day book.
+   =========================================================================== */
+const normPath = u => { try { return decodeURIComponent(new URL(u, location.origin).pathname).replace(/\/index\.html$/i, '/').toLowerCase(); } catch (e) { return String(u || '').split(/[?#]/)[0].toLowerCase(); } };
+const UP = s => String(s || '').trim().toUpperCase();
+
+/** The registry quiz a site URL launches, or null (not a quiz the platform can set). */
+export function quizFor(url){
+  const want = normPath(url);
+  const t = getEnabledTools().find(x => x.category === 'Quiz' && x.launchUrl && normPath(x.launchUrl) === want);
+  return t ? { toolId: t.toolId, title: t.title, launchUrl: t.launchUrl, tool: t.achievementToolName || '' } : null;
+}
+
+/** Classes (as the platform names them, upper case) with their active students. */
+export async function platformClasses(code){
+  try {
+    const db = getDb();
+    const sSnap = await getDocs(query(collection(db, 'students'), where('teacherCode', '==', code)));
+    const byName = new Map();
+    const add = n => { const N = UP(n); if (N && !byName.has(N)) byName.set(N, { name: N, students: [] }); return byName.get(N); };
+    try {
+      const cSnap = await getDocs(query(collection(db, 'classes'), where('teacherCode', '==', code)));
+      cSnap.forEach(d => { const v = d.data() || {}; if (v.active !== false) add(v.name); });
+    } catch (e) { /* classes collection optional, as in the platform */ }
+    sSnap.forEach(d => {
+      const v = d.data() || {}; if (v.active === false || !v.className) return;
+      const name = v.name || [v.firstName, v.surname].filter(Boolean).join(' ') || v.studentName || '';
+      add(v.className).students.push({ code: v.studentCode || d.id, name: String(name).trim() || (v.studentCode || d.id) });
+    });
+    const classes = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+    classes.forEach(c => c.students.sort((a, b) => a.name.localeCompare(b.name)));
+    return { ok: true, classes };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+
+/** The teacher's active online tasks. */
+export async function dashTasks(code){
+  try {
+    const snap = await getDocs(query(collection(getDb(), 'dashboardAssignments'), where('teacherCode', '==', code)));
+    const rows = [];
+    snap.forEach(d => { const v = d.data() || {}; if (v.active !== false) rows.push({ id: d.id, ...v, className: UP(v.className) }); });
+    return { ok: true, tasks: rows };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+
+/** Students in the task's class who have done it, by the platform's own rule (recordFitsTask). */
+export async function taskDone(code, task){
+  try {
+    const q = quizFor(task.launchUrl) || {};
+    const cons = [where('teacherCode', '==', code)];
+    if (q.tool) cons.push(where('tool', '==', q.tool));
+    const snap = await getDocs(query(collection(getDb(), 'achievements'), ...cons));
+    const done = new Set(); const cls = UP(task.className);
+    snap.forEach(d => { const r = normaliseAchievement({ id: d.id, ...d.data() }); if (cls && UP(r.className) !== cls) return; if (recordFitsTask(r, task)) done.add(r.studentCode || r.studentName); });
+    return { ok: true, done: [...done] };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+
+/** Set one quiz as an online task for a platform class. dueAt = millis or null. */
+export async function setTask(className, quiz, dueAt){
+  try {
+    const res = await createDashboardTask({ className: UP(className), quizzes: [{ toolId: quiz.toolId, title: quiz.title, launchUrl: quiz.launchUrl }], dueAt: dueAt || null });
+    return { ok: true, created: (res && res.created) || [] };
+  } catch (err) { return { ok: false, error: (err && err.message) || 'Could not set the task.' }; }
 }
 
 function friendly(err){
