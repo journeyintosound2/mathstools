@@ -18,7 +18,7 @@ const half = v => v / 2;
 add("basic", "b-rectangle", "Area of rectangles and squares", () => {
   const u = pick(UNITS), a = ri(3, 25), c = Math.random() < 0.2 ? a : ri(2, 20);
   const l = Math.max(a, c), w = Math.min(a, c); // the drawing is landscape, so the longer side runs along it
-  return { prompt: `Find the area of this ${l === w ? "square" : "rectangle"}.`, diagram: A({ diagramType: "rectangle", lengthLabel: `${l} ${u}`, widthLabel: `${w} ${u}` }), mode: "num", value: l * w, unit: sqU(u), why: `A = l × w = ${l} × ${w} = ${l * w} ${sqU(u)}.` };
+  return { prompt: `Find the area of this ${l === w ? "square" : "rectangle"}.`, diagram: A({ diagramType: "rectangle", shape: l === w ? "square" : undefined, lengthLabel: `${l} ${u}`, widthLabel: `${w} ${u}` }), mode: "num", value: l * w, unit: sqU(u), why: `A = l × w = ${l} × ${w} = ${l * w} ${sqU(u)}.` };
 });
 add("basic", "b-triangle", "Area of triangles", () => {
   // The picture is drawn wider than tall, so the numbers are too (height 30%–100% of the base).

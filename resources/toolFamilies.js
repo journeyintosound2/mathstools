@@ -72,8 +72,7 @@ window.MMT_TOOL_FAMILIES = {
     "/interactive-tools/stage-4/number/factor-circles/lesson-plan.html"
   ],
   "/interactive-tools/stage-4/number/fraction-bar-number-line/": [
-    "/online-quizzes/stage-4/number/fraction-thinking-quest.html",
-    "/online-quizzes/stage-4/number/fraction-thinking-explorer.html"
+    "/online-quizzes/stage-4/number/fraction-thinking-quest.html"
   ],
   "/interactive-tools/stage-4/number/fraction-grid-number-line/": [
     "/worksheet-creators/stage-4/number/fraction-grid-number-line.html"

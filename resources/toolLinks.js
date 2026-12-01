@@ -1537,7 +1537,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html",
       ideas: ["protractor", "measure-angles"],
-      note: "Saves to the student dashboard.",
+      note: "Drag the protractor onto the angle (it snaps to the vertex), then read the right scale. Reflex angles and angle types too; a reading off the wrong scale is named. Saves to the student dashboard.",
       tags: ["quiz", "protractor", "measuring angles"]
     },
     {
@@ -1647,11 +1647,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "poster", "times table chart", "timestable chart", "multiplication chart", "multiplication grid", "times tables", "classroom display", "desk chart", "laminate", "patterns", "multiples", "square numbers", "fill in"]
     },
     {
-      title: "Products & Factors — Escape the Factor Circle Room",
+      title: "Products and Factors",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/factor-circles.html",
       ideas: ["products-factors"],
-      note: "Escape-room styled quiz on products and factors. Saves to the student dashboard.",
+      note: "Factors, factor pairs, primes and products of primes, Sweet to Spicy, with factor circles, arrays and factor trees as models. Saves to the student dashboard.",
       tags: ["quiz", "factors", "products", "escape room", "gamified"]
     },
     {
@@ -1951,11 +1951,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["place value", "powers of 10", "decimals", "multiply", "divide"]
     },
     {
-      title: "Whole Number Zoom Rounding",
+      title: "Rounding Whole Numbers",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/whole-number-zoom.html",
       ideas: ["millions"],
-      note: "Zoomable number line for rounding whole numbers. Saves to the student dashboard.",
+      note: "Nearest 10 to 100 000 on a zooming number line: zoom in between the two possible answers and find halfway. Saves to the student dashboard.",
       tags: ["rounding", "number line", "place value", "quiz"]
     },
     {
@@ -2212,7 +2212,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/algebra/substitution.html",
       ideas: ["expressions-substitution"],
-      note: "Saves to the student dashboard.",
+      note: "Sweet to Spicy, English, Farsi and Arabic: evaluate, read a table, work backwards, spot the mistake. A function machine beside each question shows the steps, never the answer. Saves to the student dashboard.",
       tags: ["quiz", "algebra", "substitution", "evaluating"]
     },
     {
@@ -2287,7 +2287,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html",
       ideas: ["language-notation"],
-      note: "Saves to the student dashboard.",
+      note: "Drag the protractor onto the angle (it snaps to the vertex), then read the right scale. Reflex angles and angle types too; a reading off the wrong scale is named. Saves to the student dashboard.",
       tags: ["quiz", "protractor", "measuring angles"]
     },
     {
@@ -2697,31 +2697,23 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/adding-subtracting-fractions.html",
       ideas: ["add-subtract"],
-      note: "Five levels, 15 questions, trilingual EN/AR/FA, with an equation-editor answer box (fraction button). Sweet counts like parts; Mild renames one bar; Medium renames both (all three have back/forward reveal arrows); Spicy drops the model and lets take-aways pass zero; Extra hot uses non-related (coprime) denominators up to 10. Estimate first.",
+      note: "Five levels, ten questions, English, Arabic and Farsi. Estimate first; the bars rename into a common unit and drop onto one bar. Spicy drops the model; Extra Hot has denominators with nothing in common. Saves to the student dashboard.",
       tags: ["student quiz", "fractions", "adding fractions", "subtracting fractions", "common denominator", "equivalent fractions", "number line", "estimation", "negatives", "multilingual", "Arabic", "Farsi", "EAL/D"]
     },
     {
-      title: "Decimal Zoom Rounding",
+      title: "Rounding Decimals",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/decimal-zoom.html",
       ideas: ["round-decimals"],
-      note: "Saves to the student dashboard.",
+      note: "Ten questions a level on a zooming number line: estimate first, zoom in between the two possible answers, find halfway. Spot the mistake and contexts too. Saves to the student dashboard.",
       tags: ["quiz", "rounding", "decimals", "number line"]
     },
     {
-      title: "Fraction Thinking Explorer",
-      kind: "Student quiz",
-      url: "/online-quizzes/stage-4/number/fraction-thinking-explorer.html",
-      ideas: ["equivalence"],
-      note: "Open-ended fraction shuffler for exploration rather than assessment.",
-      tags: ["quiz", "fractions", "open ended", "exploration", "reasoning"]
-    },
-    {
-      title: "Fractions Number Line Quiz",
+      title: "Fractions on the Number Line",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/fraction-thinking-quest.html",
       ideas: ["equivalence", "order-fdp"],
-      note: "Guided 8-stage progression, trilingual EN/AR/FA, values randomised each attempt.",
+      note: "Ten questions a level, English, Arabic and Farsi: place a fraction, name a point, equivalent fractions, a fraction in between, compare and order, fractions as division, decimals that stop or recur. Saves to the student dashboard.",
       tags: ["quiz", "fractions", "number line", "reasoning", "multilingual", "Arabic", "Farsi", "EAL/D"]
     },
     {
@@ -2737,7 +2729,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/fraction-to-percentage.html",
       ideas: ["fdp-conversions"],
-      note: "Four levels, 15 questions. Estimate first, then the whole is partitioned, then one part is named and the student counts on. Spicy drops the model entirely.",
+      note: "Four levels, ten questions. Estimate first on the double number line, then the whole is split into parts and one part is named; Spicy drops the model. Saves to the student dashboard.",
       tags: ["student quiz", "fractions", "percentages", "conversion", "number line", "estimation", "recurring"]
     },
     {
@@ -2841,11 +2833,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "ELPSA", "factors", "planning"]
     },
     {
-      title: "Products & Factors — Escape the Factor Circle Room",
+      title: "Products and Factors",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/factor-circles.html",
       ideas: ["prime-factors"],
-      note: "Escape-room styled quiz on products and factors.",
+      note: "Factors, factor pairs, primes and products of primes, Sweet to Spicy, with factor circles, arrays and factor trees as models. Saves to the student dashboard.",
       tags: ["quiz", "factors", "products", "escape room", "gamified"]
     },
     {
@@ -2916,19 +2908,19 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "ELPSA", "integers", "planning"]
     },
     {
-      title: "Integer Add/Subtract",
+      title: "Adding and Subtracting Integers",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/integer-addition.html",
       ideas: ["add-subtract"],
-      note: "Saves to the student dashboard.",
+      note: "Sweet to Extra Hot on the number line: a move that crosses zero goes to zero first, then the rest. Spot the mistake and contexts too. Saves to the student dashboard.",
       tags: ["quiz", "integers", "addition", "subtraction", "number line"]
     },
     {
-      title: "Integer Add/Subtract — Combined Signs",
+      title: "Combined Signs",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/integer-combined-signs.html",
       ideas: ["add-subtract"],
-      note: "Saves to the student dashboard.",
+      note: "5 − (−3) and friends: face, then walk. The sign in the middle sets which way you face; the number's sign sets forwards or backwards. Saves to the student dashboard.",
       tags: ["quiz", "integers", "combined signs", "vectors"]
     },
     {
@@ -2944,7 +2936,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/negatives-on-the-number-line.html",
       ideas: ["compare-order"],
-      note: "Saves to the student dashboard.",
+      note: "Integers on a number line, Sweet to Extra Hot: find one jump, count to the box, place a number between the marks, compare and order. Saves to the student dashboard.",
       tags: ["quiz", "integers", "number line", "missing value"]
     },
     {

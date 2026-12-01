@@ -485,7 +485,7 @@
           <button class="navBtn" id="prevBtn" type="button">&larr; Previous</button>
           <button class="navBtn next" id="nextBtn" type="button">Next &rarr;</button>
           <span class="spacer"></span>
-          <span id="submitSlot"></span>
+          <span id="mmtSubmitSlot"></span>
         </div>
       </section>
 
@@ -786,8 +786,9 @@
     }
     const fits = px => {
       arena.style.setProperty("--bubMax", px + "px");
-      const r = $("answerCard").getBoundingClientRect();
-      return (r.bottom + window.scrollY) <= window.innerHeight - 10;
+      /* the Next button (and the footer under it) stay on screen, not just the answer box (2026-12-01) */
+      const foot = document.querySelector(".mmtFooter, .brandFoot"), r = document.querySelector(".navRow").getBoundingClientRect();
+      return (r.bottom + window.scrollY) + (foot ? foot.offsetHeight + 22 : 0) <= window.innerHeight - 6;
     };
     let lo = 58, hi = 170, best = lo;
     while(lo <= hi){
@@ -1194,6 +1195,7 @@
 
     if(ok){
       q.done = true; q.correct = true; S.settled = true;
+      if(q.tries === 1) confetti(1);
       $("answerCard").classList.remove("is-wrong");
       $("answerCard").classList.add("is-right");
       $("feedback").className = "fb ok";
@@ -1254,6 +1256,30 @@
   /* ==================================================================
      THE END
      ================================================================== */
+    /* confetti for an answer right first time (the shared quiz frame's, copied) */
+  const CONFETTI_COLOURS = ["#2563eb","#22c55e","#f59e0b","#ec4899","#7c3aed","#ef4444","#14b8a6"];
+  function confetti(scale){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden";
+    host.setAttribute("aria-hidden", "true"); document.body.appendChild(host);
+    const W = innerWidth, H = innerHeight, bits = [], n = Math.round(56 * (scale || 1));
+    for (let i = 0; i < n; i++){
+      const e = document.createElement("i"), size = 6 + Math.random() * 7;
+      e.style.cssText = "position:absolute;top:0;left:0;width:" + size + "px;height:" + (size * .6) + "px;background:" + CONFETTI_COLOURS[i % CONFETTI_COLOURS.length] + ";border-radius:" + (Math.random() < .3 ? "50%" : "2px") + ";";
+      host.appendChild(e);
+      bits.push({ e, x:W * (.15 + Math.random() * .7), y:-20 - Math.random() * H * .35, vx:(Math.random() - .5) * 2.2, vy:2.6 + Math.random() * 3.4, rot:Math.random() * 360, vr:(Math.random() - .5) * 18 });
+    }
+    const t0 = performance.now();
+    (function frameC(now){
+      const t = now - t0; let alive = false;
+      for (const b of bits){ b.x += b.vx; b.y += b.vy; b.vy += .06; b.rot += b.vr; if (b.y < H + 40) alive = true;
+        b.e.style.transform = "translate(" + b.x.toFixed(1) + "px," + b.y.toFixed(1) + "px) rotate(" + b.rot.toFixed(0) + "deg)";
+        b.e.style.opacity = t > 1500 ? String(Math.max(0, 1 - (t - 1500) / 700)) : "1"; }
+      if (alive && t < 2300) requestAnimationFrame(frameC); else host.remove();
+    })(t0);
+  }
+
   function finish(){
     S.quizDone = true;
     const s = scores();
@@ -1264,6 +1290,7 @@
       .map(k => KIND_LABEL[k] + ": " + s.by[k].s + " / " + s.by[k].t).join("<br>");
     $("certBreakdown").innerHTML = (lines ? lines + "<br>" : "") + "<b>Total: " + s.score + " / " + s.total + "</b>";
     showModal($("certModal"));
+    if(s.total && s.score === s.total) confetti(1.6);
 
     if(window.MMTSave) window.MMTSave({
       tool:"division-grouping-student-quiz", topic:"number",
@@ -1342,7 +1369,7 @@
     if(window.MMTSubmit && window.MMTSubmit.register) window.MMTSubmit.register({
       progress: () => { const s = scores(); return { attempted:s.done, correct:s.score, quizLength:S.bank.length }; },
       finish:   () => finish(),
-      mount:    $("submitSlot")
+      mount:    $("mmtSubmitSlot")
     });
     showQuestion();
   }
