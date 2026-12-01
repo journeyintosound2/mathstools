@@ -779,9 +779,9 @@
   /* resource suggestions for a set of statement keys */
   // A student quiz on this site can be set as a task: this opens the Teacher Platform with the quiz
   // and the lesson's class already chosen (the platform asks for the teacher code first).
-  function taskLink(r, c, clsName){
+  function taskLink(r, c, clsName, lessonKey){
     if (!r || /^https?:/.test(r.url) || !(/^\/online-quizzes\//.test(r.url) || kindGroup(r.kind || '') === 'quiz')) return '';
-    return siteUrl('/portal/teacher/') + '?settask=' + encodeURIComponent(r.url) + '&class=' + encodeURIComponent(clsName || (c && c.name) || '') + '&title=' + encodeURIComponent(r.title || '');
+    return siteUrl('/portal/teacher/') + '?settask=' + encodeURIComponent(r.url) + '&class=' + encodeURIComponent(clsName || (c && c.name) || '') + '&title=' + encodeURIComponent(r.title || '') + (lessonKey ? '&lesson=' + encodeURIComponent(lessonKey) : '');
   }
   function siteUrl(u){
     if (/^https?:/.test(u)) return u;
@@ -2136,7 +2136,7 @@
   function dueText(ms){ if (!ms) return 'no due date'; const d = new Date(+ms); return 'due ' + fmtShort(ds(d)); }
   function taskUI(r, c, s){
     const none = {btn:'', line:''};
-    const link = taskLink(r, c); if (!link) return none;
+    const link = taskLink(r, c, '', s && s.key); if (!link) return none;
     const handOff = (why) => ({btn:'<a class="taskBtn" href="' + esc(link) + '" target="_blank" rel="noopener" title="' + esc(why) + '">' + ICON.task + 'Set as task</a>', line:''});
     if (!platReady()) return handOff('Open the Teacher Platform with this quiz ready to set for ' + c.name);
     const quiz = quizOf(r.url); if (!quiz) return none;
@@ -2147,7 +2147,7 @@
       const n = typeof done === 'number' ? '<span class="n">' + done + ' of ' + pc.students.length + ' done</span>' : '<span class="n wait">counting…</span>';
       return {btn:'', line:'<div class="taskLine">' + ICON.tickS + 'Set for ' + esc(pc.name) + ' · ' + dueText(t.dueAt) + n + '<a href="/portal/teacher/" target="_blank" rel="noopener">Results ↗</a></div>'};
     }
-    if (Object.prototype.hasOwnProperty.call(WHOLE, r.url)){ const l = pc ? taskLink(r, c, pc.name) : link; return {btn:'<a class="taskBtn" href="' + esc(l) + '" target="_blank" rel="noopener" title="Whole-topic quiz: choose its level on the Teacher Platform">' + ICON.task + 'Set as task</a>', line:''}; }
+    if (Object.prototype.hasOwnProperty.call(WHOLE, r.url)){ const l = pc ? taskLink(r, c, pc.name, s && s.key) : link; return {btn:'<a class="taskBtn" href="' + esc(l) + '" target="_blank" rel="noopener" title="Whole-topic quiz: choose its level on the Teacher Platform">' + ICON.task + 'Set as task</a>', line:''}; }
     return {btn:'<button class="taskBtn" type="button" data-act="taskOpen" data-url="' + esc(r.url) + '" title="Set this quiz as an online task for your class">' + ICON.task + 'Set as task</button>', line:''};
   }
   async function fetchDone(t){
@@ -2349,7 +2349,9 @@
   function canonical(x){
     const want = normUrl(x.url); let hit = null;
     catalogue().forEach(v => { if (!hit && normUrl(v.url) === want) hit = v; });
-    return hit ? {url:hit.url, title:hit.title, kind:hit.kind} : {url:String(x.url || '').slice(0, 300), title:String(x.title || x.url || '').slice(0, 160), kind:x.kind || 'link'};
+    const out = hit ? {url:hit.url, title:String(x.title || hit.title).slice(0, 160), kind:hit.kind} : {url:String(x.url || '').slice(0, 300), title:String(x.title || x.url || '').slice(0, 160), kind:x.kind || 'link'};
+    if (x.task) out.task = String(x.task).slice(0, 60);     // an online task set with it (Teacher Platform → Day Book)
+    return out;
   }
   const hasRes = (list, url) => (list || []).some(r => normUrl(r.url) === normUrl(url));
   let INBOX_BUSY = false;
@@ -2372,13 +2374,18 @@
         if (it.key && slot && !slot.cancelled && slot.cid === it.cid){
           const L = S.lessons[it.key] || (S.lessons[it.key] = newLesson());
           L.res = L.res || [];
-          items.forEach(x => { if (!hasRes(L.res, x.url)){ L.res.push(x); added++; where.add(it.key); } });
+          items.forEach(x => {
+            const have = L.res.find(r => normUrl(r.url) === normUrl(x.url));
+            if (!have){ L.res.push(x); added++; where.add(it.key); }
+            else if (x.task && have.task !== x.task){ have.task = x.task; added++; }
+          });
         } else {
           const list = S.ideas[it.cid] || (S.ideas[it.cid] = []);
           items.forEach(x => { if (!hasRes(list, x.url)){ list.push(Object.assign({at:Date.now()}, x)); if (it.key) toIdeas++; else added++; } });
         }
       });
       if (added || removed || toIdeas){ invalidate(); save(true); render(); if (ED) renderEditor(true); }
+      if (r.items.some(it => (it.items || []).some(x => x.task))) loadPlatform(true);   // a task was set elsewhere: fetch it so the lesson shows its status
       await pushChanges();
       if (ACC && ACC.code === code && !isPending()) await CLOUD.inboxClear(code, r.items.map(x => x.id));
       if (toIdeas) toast(toIdeas + ' resource' + (toIdeas === 1 ? '' : 's') + ' could not go into a lesson that is no longer on your timetable, so ' + (toIdeas === 1 ? 'it is' : 'they are') + ' in the class\'s ideas.');

@@ -208,6 +208,15 @@
   .ot-cx:hover{background:#fee2e2;color:#dc2626}
   .ot-cempty{text-align:center;color:var(--muted);font-size:.82rem;padding:22px 12px}
   .ot-cempty .big{font-size:1.5rem;display:block;margin-bottom:6px;opacity:.75}
+  .ot-db{border-top:1px solid var(--line);padding:10px 15px;display:grid;gap:8px;background:#f8fafc}
+  .ot-db .db-h{font-size:.78rem;font-weight:900;color:#3730a3}
+  .ot-db .db-note{font-size:.76rem;color:var(--muted);line-height:1.45}
+  .ot-db .db-note a{font-weight:800}
+  .ot-db .db-on{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+  .ot-db .db-on input{margin-top:2px;width:16px;height:16px;flex:none;accent-color:#4f46e5}
+  .ot-db .db-on b{display:block;font-size:.84rem;color:#1e1b4b}.ot-db .db-on small{display:block;font-size:.74rem;color:var(--muted)}
+  .ot-db .db-sel{width:100%;font:inherit;font-size:.82rem;padding:7px 9px;border:1.5px solid #c7d2fe;border-radius:10px;background:#fff;color:#1e1b4b}
+  .ot-db .db-sel:disabled{opacity:.55}
   .ot-cnote{font-size:.74rem;color:var(--muted);padding:10px 15px 12px;border-top:1px solid var(--line);margin:0}
   .ot-cart .msg{margin:8px 10px 0}
   /* ---- Whole-topic quiz builder (2026-10-27) -----------------------------
@@ -546,6 +555,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MMT">
 <script src="../../pwa.js" defer></script>
+<script src="/day-book/plan.js?v=8b4dbef1" defer data-quiet></script>
 <script src="../shared/mmtAccount.js?v=1b2dbeec" defer></script>
 <!-- /mmt-pwa -->
 </head>
@@ -730,7 +740,7 @@ initPortal("teacher");
 // After sign-in, Set an Online Task opens with that quiz (and class, if it matches one here) chosen.
 let PENDING_TASK=(()=>{ try{ const p=new URLSearchParams(location.search); const u=(p.get("settask")||"").trim();
   if(!u || !u.startsWith("/") || u.startsWith("//")) return null;
-  return { url:u, cls:(p.get("class")||"").trim().slice(0,80), title:(p.get("title")||"").trim().slice(0,160) }; }catch(e){ return null; } })();
+  return { url:u, cls:(p.get("class")||"").trim().slice(0,80), title:(p.get("title")||"").trim().slice(0,160), lesson:(p.get("lesson")||"").trim().slice(0,20) }; }catch(e){ return null; } })();
 function classKey(c){ return String(c||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
 function matchClass(name){
   if(!name) return "";
@@ -1478,6 +1488,7 @@ function openDashTask(prefClass, pref){
           <div class="msg" id="dtBuildMsg"></div>
           <div class="msg" id="dtMsg"></div>
           <div class="ot-clist" id="dtSelList"></div>
+          <div class="ot-db" id="otDb" hidden></div>
           <p class="ot-cnote">Each quiz becomes its own task. Students see them in a pop-up the next time they open their dashboard.</p>
         </aside>
       </div>
@@ -1493,6 +1504,8 @@ function openDashTask(prefClass, pref){
   modalEl.querySelectorAll("[data-due]").forEach(b=> b.addEventListener("click", ()=>{ setDue(b.dataset.due); }));
   $("otClear").addEventListener("click", ()=>{ dtSelected=[]; otPaint(); });
   renderDtSelected();
+  dbInit();
+  if(pref && pref.lesson && /^\d{4}-\d\d-\d\d\|\d$/.test(pref.lesson)){ DBK.key=pref.lesson; DBK.forCls=$("dtClass").value; }   // from a Day Book lesson: that lesson
   loadSyllabus().then(()=>{
     if(!modalEl.querySelector("#otPick")) return;   // closed while loading
     OT={ cat:buildCatalogue(), stage:null, q:"", open:new Set() };
@@ -1501,6 +1514,49 @@ function openDashTask(prefClass, pref){
     if(pref) otApplyPref(pref);
   });
 }
+// ---- DAY BOOK (2026-12-02): put the task into a lesson as it is set ----
+// /day-book/plan.js (loaded data-quiet) reads the teacher's Day Book and finds the lessons of the
+// Day Book class(es) linked to the chosen platform class in the next fortnight. The task's quiz is
+// sent to that lesson through the Day Book's inbox WITH its assignment id, so the lesson shows
+// "Set for 7MAB · due … · n of N done". Default: the class's next lesson. Off = remembered.
+const DBK={ data:null, key:"", forCls:"", on: lsGet("mmt-ot-daybook")!=="off" };
+function dbInit(){
+  DBK.data=null; DBK.key=""; DBK.forCls="";
+  if(!window.MMTPlan || !window.MMTPlan.ready()){ renderDb(); return; }
+  window.MMTPlan.load(d=>{ DBK.data=d; renderDb(); });
+}
+function dbLessons(){
+  const d=DBK.data; if(!d || !d.S || !(d.S.classes||[]).length || !Object.keys(d.S.tt||{}).length) return null;
+  return window.MMTPlan.lessonsFor(d.S, $("dtClass").value);
+}
+function renderDb(){
+  const box=$("otDb"); if(!box) return;
+  if(!window.MMTPlan || !window.MMTPlan.ready()){ box.hidden=true; return; }
+  const d=DBK.data, cls=$("dtClass").value, head=`<div class="db-h">📒 Day Book</div>`;
+  box.hidden=false;
+  if(!d || d.state==="loading"){ box.innerHTML=head+`<div class="db-note">Looking for your lessons…</div>`; return; }
+  const r=dbLessons();
+  if(!r){ box.innerHTML=head+`<div class="db-note">Plan your lessons in the <a href="/day-book/" target="_blank" rel="noopener">Day Book</a> and the tasks you set here can go straight into them.</div>`; return; }
+  if(!cls){ box.innerHTML=head+`<div class="db-note">Choose a class to add this to one of its lessons.</div>`; return; }
+  if(DBK.forCls!==cls){ DBK.forCls=cls; DBK.key = r.linked ? ((r.lessons[0]||{}).key||"") : ""; }
+  if(DBK.key && !r.lessons.some(l=>l.key===DBK.key)) DBK.key="";
+  if(!r.lessons.length){ box.innerHTML=head+`<div class="db-note">No ${r.linked?esc(cls)+" ":""}lessons in your Day Book in the next two weeks.</div>`; return; }
+  const label=l=>(r.linked?"":l.cls+" · ")+(l.today?"Today · P"+(l.p+1):l.when)+(l.title?" — "+l.title:"");
+  box.innerHTML=`<label class="db-on"><input type="checkbox" id="dbOn"${DBK.on?" checked":""}/><span><b>Also add to a lesson</b><small>${r.linked?`Your Day Book lessons for ${esc(cls)}`:"Your Day Book lessons, next two weeks"}</small></span></label>
+    <select id="dbLesson" class="db-sel"${DBK.on?"":" disabled"} aria-label="Day Book lesson">${DBK.key?"":`<option value="">Choose a lesson…</option>`}${r.lessons.map(l=>`<option value="${esc(l.key)}"${l.key===DBK.key?" selected":""}>${esc(label(l))}</option>`).join("")}</select>
+    ${r.linked?"":`<div class="db-note">No Day Book class is linked to ${esc(cls)} yet. Choose the lesson, or link the class in the Day Book (Settings › Classes).</div>`}`;
+  $("dbOn").addEventListener("change", e=>{ DBK.on=e.target.checked; lsSet("mmt-ot-daybook", DBK.on?"on":"off"); renderDb(); });
+  $("dbLesson").addEventListener("change", e=>{ DBK.key=e.target.value; });
+}
+async function dbAddTasks(created){
+  if(!DBK.on || !DBK.key || !created.length || !window.MMTPlan) return "";
+  const r=dbLessons(); const L=r && r.lessons.find(l=>l.key===DBK.key); if(!L) return "";
+  const items=created.map(c=>{ const q=OT&&OT.cat.byId[c.toolId]; return { url:(q&&q.launchUrl)||c.launchUrl, title:c.title, kind:"Student quiz", task:c.assignmentId||"" }; });
+  const res=await window.MMTPlan.addToLesson(L.key, L.cid, items);
+  if(!res || !res.ok) return ` <span class="warn">It wasn't added to your Day Book (${esc((res&&res.error)||"try again")}).</span>`;
+  return ` 📒 Added to <a href="/day-book/?lesson=${encodeURIComponent(L.key)}" target="_blank" rel="noopener">${esc(L.cls)} · ${esc(L.today?"today":L.when)}</a> in your Day Book.`;
+}
+
 // Quick due dates. Dates are built in LOCAL time (toISOString would shift a day).
 function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function dueFor(kind){
@@ -1753,6 +1809,7 @@ function renderDtSelected(){
   const cls=$("dtClass").value, due=$("dtDue").value;
   const dueTxt = due ? new Date(due+"T12:00:00").toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"}) : "";
   $("otFor").innerHTML = (cls ? `For <b>${esc(cls)}</b>` : `<span class="warn">Choose a class above</span>`) + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
+  renderDb();
   const btn=$("dtBtn");
   if(btn && !btn.dataset.busy){ btn.textContent = n>1 ? `Set ${n} tasks` : "Set task"; btn.disabled = !n; }
   if(!n){ otShown=new Set(); box.innerHTML=`<div class="ot-cempty"><span class="big">🗂️</span>Nothing chosen yet.<br/>Pick a stage, open a topic and tick the quizzes you want.</div>`; return; }
@@ -2079,7 +2136,9 @@ async function doDashTask(){
     const res=await createDashboardTask({ className, quizzes, dueAt });
     const n=(res.created||[]).length; taskBadge += n; refreshStats();
     lsSet(OT_CLASS_KEY, className);
-    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${n}</strong> task${n===1?"":"s"} for <strong>${esc(className)}</strong>${dueVal?`, due <strong>${new Date(dueVal+"T12:00:00").toLocaleDateString()}</strong>`:""}. Students will see ${n===1?"it":"them"} on their dashboard.`;
+    const dbMsg = await dbAddTasks(res.created||[]).catch(()=>"");
+    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${n}</strong> task${n===1?"":"s"} for <strong>${esc(className)}</strong>${dueVal?`, due <strong>${new Date(dueVal+"T12:00:00").toLocaleDateString()}</strong>`:""}. Students will see ${n===1?"it":"them"} on their dashboard.${dbMsg}`;
+    if(dbMsg && window.MMTPlan) window.MMTPlan.load(d=>{ DBK.data=d; renderDb(); });
     $("dtBuildMsg").className="msg";
     if(dtPoll){ clearInterval(dtPoll); dtPoll=null; }
     dtSelected=[];

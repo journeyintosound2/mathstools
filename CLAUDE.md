@@ -384,6 +384,16 @@
 >     (createDashboardTask). Remembers the class in `mmt-ot-class` (the Teacher Platform's own key). Whole-topic quizzes
 >     (`data-whole` on homepage items, MMT_WHOLE_TOPIC_QUIZZES on Resources by Stage) hand over to `?settask=`. With a
 >     teacher signed in, Resources by Stage idea columns are 360px min so titles don't squeeze. Tests: t9.py.
+>   * **A TASK CAN GO STRAIGHT INTO A DAY BOOK LESSON (2026-12-02).** Teacher Platform › Set an Online Task: the cart has
+>     "Also add to a lesson" (`#otDb`; `DBK`, `dbInit`, `renderDb`, `dbAddTasks`) using `window.MMTPlan` from plan.js, which the
+>     portal loads with `data-quiet` (no planning chip). Lessons = the fortnight's lessons of the Day Book class LINKED to the
+>     chosen platform class (`MMTPlan.lessonsFor`), next one preselected; no linked class → "Choose a lesson…" from all classes
+>     plus a note. After Set task each created quiz goes to that lesson's inbox WITH its `assignmentId` (`task` on the item), so
+>     the lesson shows "Set for 8MA2 · due …" at once; the success line links to `/day-book/?lesson=KEY`. The same checkbox +
+>     lesson select is in plan.js's own Set task panel (homepage, Resources by Stage). The switch is remembered in
+>     `mmt-ot-daybook` (shared by both). From a Day Book lesson, "Set as task" passes `&lesson=` so the portal preselects that
+>     lesson. Day Book `takeInbox` keeps the incoming task id (updates an existing link's `task`) and reloads `PLAT`.
+>     No rules change (same inbox). Tests: t10.py.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

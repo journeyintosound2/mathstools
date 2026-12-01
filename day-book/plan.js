@@ -30,6 +30,8 @@
   var TARGET = 'mmt-plan-target', LS_DB = 'mmt.dayBook.v1.t.';
   var DAYS = 14;
   var cloudP = null, DATA = null, POP = null, TOASTT = null;
+  /* data-quiet on the script tag (the Teacher Platform): no planning chip, the API only */
+  var QUIET = !!(document.currentScript && document.currentScript.hasAttribute('data-quiet'));
 
   /* ---------- small helpers ---------- */
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
@@ -158,6 +160,7 @@
   function setTarget(g){ try { if (g) localStorage.setItem(TARGET, JSON.stringify(g)); else localStorage.removeItem(TARGET); } catch(e){} paintTarget(); }
   function slotLabel(S, s){ var c = clsOf(S, s.cid); return (c ? c.name : 'Class') + ' · ' + fmt(s.date) + ' · P' + (s.p + 1); }
   function paintTarget(){
+    if (QUIET) return;
     var g = target(), chip = document.getElementById('planChip');
     document.documentElement.classList.toggle('mmt-plan', !!g);
     document.documentElement.style.setProperty('--mmt-plan-q', g ? JSON.stringify('+ ' + g.cls) : '""');
@@ -339,6 +342,7 @@
     if (POP.whole) return;
     cloud().then(function(m){ if (POP && POP.el === el){ POP.quiz = m.quizFor(abs) || false; renderTask(); place(); } });
     loadPlat(function(){ if (POP && POP.el === el){ renderTask(); place(); } });
+    loadData(function(){ if (POP && POP.el === el){ renderTask(); place(); } });
   }
   function taskSetFor(cls){
     if (!PLAT || !PLAT.tasks || !POP.quiz) return null;
@@ -374,6 +378,7 @@
       h += '<div class="pp-sec">Due</div><div class="tp-due"><input type="date" id="tpDue" value="' + esc(POP.due) + '" aria-label="Due date">' +
         '<div class="tkc">' + [['tomorrow', 'Next school day'], ['fri', 'This Friday'], ['7', 'In a week'], ['', 'No due date']].map(function(k){
           return '<button type="button" data-plan-act="tdue" data-k="' + k[0] + '" aria-pressed="' + (POP.dueK === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
+        dbPickHTML() +
         '<p class="tp-note">Students see it on their dashboard the next time they open it. You can change or remove it in the Teacher Platform.</p>' +
         (POP.err ? '<p class="tp-err" role="alert">' + esc(POP.err) + '</p>' : '') +
         '<div class="tp-r"><a class="tp-more" href="' + esc(link) + '" target="_blank" rel="noopener" data-plan-act="handoff">More options ↗</a><span></span><button type="button" class="tp-b" data-plan-act="close">Cancel</button>' +
@@ -381,19 +386,42 @@
     }
     POP.el.innerHTML = h;
   }
+  /* Also add to a Day Book lesson (same choice and remembered switch as the Teacher Platform's) */
+  var DB_ON = 'mmt-ot-daybook';
+  function dbOn(){ try { return localStorage.getItem(DB_ON) !== 'off'; } catch(e){ return true; } }
+  function dbList(){
+    var S = DATA && DATA.S; if (!S || !(S.classes || []).length || !Object.keys(S.tt || {}).length || !POP.cls) return null;
+    return lessonsFor(S, POP.cls);
+  }
+  function dbPickHTML(){
+    if (!DATA || DATA.src === 'loading') return '';
+    var r = dbList(); if (!r || !r.lessons.length) return '';
+    if (POP.dbFor !== POP.cls){ POP.dbFor = POP.cls; POP.dbKey = r.linked ? r.lessons[0].key : ''; }
+    if (POP.dbKey && !r.lessons.some(function(l){ return l.key === POP.dbKey; })) POP.dbKey = '';
+    var on = dbOn();
+    return '<div class="tp-db"><label><input type="checkbox" id="tpDbOn"' + (on ? ' checked' : '') + '><span><b>Also add to a lesson</b><small>In your Day Book</small></span></label>' +
+      '<select id="tpDbLesson"' + (on ? '' : ' disabled') + ' aria-label="Day Book lesson">' + (POP.dbKey ? '' : '<option value="">Choose a lesson…</option>') +
+      r.lessons.map(function(l){ return '<option value="' + esc(l.key) + '"' + (l.key === POP.dbKey ? ' selected' : '') + '>' + esc((r.linked ? '' : l.cls + ' · ') + (l.today ? 'Today · P' + (l.p + 1) : l.when) + (l.title ? ' — ' + l.title : '')) + '</option>'; }).join('') + '</select></div>';
+  }
   function taskSet(){
     if (!POP || POP.busy) return;
     if (!POP.cls){ POP.err = 'Choose a class first.'; renderTask(); return; }
     var t = teacher(); if (!t) return;
     var d = document.getElementById('tpDue'); POP.due = d ? d.value : POP.due;
     POP.busy = true; POP.err = ''; renderTask();
-    var el = POP.el, cls = POP.cls, quiz = POP.quiz, due = POP.due;
+    var el = POP.el, cls = POP.cls, quiz = POP.quiz, due = POP.due, title = POP.title;
+    var dbl = dbOn() && POP.dbKey && dbList(), lesson = dbl && dbl.lessons.find(function(l){ return l.key === POP.dbKey; });
     cloud().then(function(m){ return m.setTask(cls, quiz, due ? new Date(due + 'T23:59:59').getTime() : null); }).then(function(r){
       if (!r.ok){ if (POP && POP.el === el){ POP.busy = false; POP.err = r.error || 'Could not set the task.'; renderTask(); } return; }
       try { localStorage.setItem(CLASS_KEY, cls); } catch(e){}
       if (PLAT && PLAT.tasks) (r.created || []).forEach(function(x){ PLAT.tasks.push(Object.assign({ id: x.assignmentId }, x, { className: String(x.className || cls).toUpperCase() })); });
       if (POP && POP.el === el) close();
-      toast('Set for ' + cls + ' · ' + (due ? 'due ' + fmt(due) : 'no due date') + '. Students see it on their dashboard.', { results: true });
+      var msg = 'Set for ' + cls + ' · ' + (due ? 'due ' + fmt(due) : 'no due date') + '. Students see it on their dashboard.';
+      var made = (r.created || [])[0];
+      if (!lesson || !made){ toast(msg, { results: true }); return; }
+      send('add', lesson.key, lesson.cid, [{ url: quiz.launchUrl, title: title || quiz.title, kind: 'Student quiz', task: made.assignmentId || '' }]).then(function(a){
+        toast(a.ok ? 'Set for ' + cls + ' and added to ' + (lesson.today ? 'today\'s' : lesson.when.split(' · ')[0]) + ' lesson in your Day Book.' : msg + ' (Not added to your Day Book.)', { results: true });
+      });
     }).catch(function(){ if (POP && POP.el === el){ POP.busy = false; POP.err = 'Could not reach your account.'; renderTask(); } });
   }
 
@@ -459,6 +487,11 @@
       if (b){ setTarget(null); open(b); }
     }
   }, true);
+  document.addEventListener('change', function(e){
+    if (!POP || !e.target) return;
+    if (e.target.id === 'tpDbOn'){ try { localStorage.setItem(DB_ON, e.target.checked ? 'on' : 'off'); } catch(x){} var d1 = document.getElementById('tpDue'); if (d1) POP.due = d1.value; renderTask(); }
+    else if (e.target.id === 'tpDbLesson') POP.dbKey = e.target.value;
+  });
   document.addEventListener('input', function(e){ if (e.target && e.target.id === 'tpDue' && POP){ POP.due = e.target.value; POP.dueK = '?'; Array.prototype.forEach.call(document.querySelectorAll('.tkc button'), function(b){ b.setAttribute('aria-pressed', 'false'); }); } });
   document.addEventListener('change', function(e){ var i = e.target.getAttribute && e.target.getAttribute('data-plan-also'); if (i != null && POP){ POP.also[+i] = e.target.checked; } });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && POP){ close(); } });
@@ -476,6 +509,10 @@
     '.tp-due{display:grid;gap:7px}.tp-due input{font:inherit;font-size:.9rem;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:10px;width:100%}' +
     '.tkc{display:flex;flex-wrap:wrap;gap:5px}.tkc button{font:inherit;font-size:.76rem;font-weight:850;border:1.5px solid #e2e8f0;background:#fff;border-radius:8px;padding:3px 9px;cursor:pointer;color:#0f172a}' +
     '.tkc button[aria-pressed="true"]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}' +
+    '.tp-db{display:grid;gap:7px;margin-top:10px;padding:9px 10px;border-radius:11px;background:#eef2ff;border:1px solid #c7d2fe}' +
+    '.tp-db label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.tp-db input{margin-top:2px;width:16px;height:16px;accent-color:#4f46e5;flex:none}' +
+    '.tp-db b{display:block;font-size:.82rem;color:#1e1b4b}.tp-db small{display:block;font-size:.72rem;color:#64748b;font-weight:650}' +
+    '.tp-db select{font:inherit;font-size:.82rem;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:9px;background:#fff;width:100%}.tp-db select:disabled{opacity:.55}' +
     '.tp-note{font-size:.76rem;color:#64748b;font-weight:650;line-height:1.45;margin:10px 2px 0}.tp-err{font-size:.82rem;color:#b91c1c;font-weight:850;margin:8px 2px 0}' +
     '.tp-r{display:flex;align-items:center;gap:8px;margin-top:12px}.tp-r span{flex:1}.tp-more{font-size:.78rem;font-weight:800;color:#1d4ed8}' +
     '.tp-b{font:inherit;font-weight:850;font-size:.86rem;padding:8px 14px;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#0f172a;text-decoration:none;display:inline-block}' +
@@ -519,5 +556,26 @@
 
   function boot(){ paintTarget(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.MMTPlan = { target: target, setTarget: setTarget, upcoming: upcoming };
+  /* ---------- for the Teacher Platform's Set an Online Task ---------- */
+  var ckey = function(v){ return String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  /* Day Book classes linked to a Teacher Platform class: c.plat names it ('-' = not linked), else the same name */
+  function linkedClasses(S, pcName){
+    var k = ckey(pcName);
+    return (S.classes || []).filter(function(c){ return c.plat ? (c.plat !== '-' && ckey(c.plat) === k) : ckey(c.name) === k; });
+  }
+  function lessonsFor(S, pcName){
+    var ids = linkedClasses(S, pcName).map(function(c){ return c.id; });
+    var up = upcoming(S), linked = ids.length > 0;
+    var list = linked ? up.filter(function(s){ return ids.indexOf(s.cid) >= 0; }) : up;
+    return { linked: linked, lessons: list.map(function(s){
+      var L = (S.lessons || {})[s.key], c = clsOf(S, s.cid);
+      return { key: s.key, cid: s.cid, cls: c ? c.name : '', date: s.date, p: s.p, n: s.n, title: (L && L.title) || '', when: fmt(s.date) + ' · P' + (s.p + 1), today: s.date === today() };
+    }) };
+  }
+  function load(cb){
+    loadData(function(){ cb(DATA ? { state: DATA.src, S: DATA.S, err: DATA.err } : { state: 'loading' }); });
+  }
+  function addToLesson(key, cid, items){ return send('add', key, cid, items); }
+
+  window.MMTPlan = { target: target, setTarget: setTarget, upcoming: upcoming, load: load, lessonsFor: lessonsFor, addToLesson: addToLesson, ready: function(){ return !!teacher(); } };
 })();
