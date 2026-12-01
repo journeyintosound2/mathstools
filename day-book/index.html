@@ -305,6 +305,10 @@
     .resItem a{ color:var(--ink); text-decoration:none; font-weight:800; font-size:.86rem; line-height:1.3; min-width:0; }
     .resItem a:hover{ color:var(--blue-dark); text-decoration:underline; }
     .resItem small{ display:block; color:var(--muted); font-weight:750; font-size:.72rem; }
+    .resItem.hasTask{ grid-template-columns:30px 1fr auto auto; }
+    .resItem a.taskBtn{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; border:1.5px solid #c7d2fe; background:#eef2ff; color:#4338ca; border-radius:9px; font-weight:900; font-size:.74rem; padding:4px 8px; text-decoration:none; }
+    .resItem a.taskBtn:hover{ background:#e0e7ff; text-decoration:none; color:#3730a3; }
+    .resItem a.taskBtn svg{ width:12px; height:12px; }
     .resIco{ width:30px; height:30px; border-radius:9px; display:grid; place-items:center; color:#fff; font-size:.55rem; font-weight:950; letter-spacing:.02em; }
     .resIco svg{ width:16px; height:16px; }
     .addBtn{ appearance:none; border:1.5px solid #bfdbfe; background:#eff6ff; color:var(--blue-dark); border-radius:9px; font-weight:900; font-size:.78rem; padding:5px 9px; cursor:pointer; white-space:nowrap; }
@@ -663,6 +667,7 @@
     sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>',
     cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>',
     die:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>',
+    task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>',
     link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
     left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
     right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
@@ -711,6 +716,12 @@
   function shortCode(code){ const p = String(code).split('-'); return p.length >= 3 ? p.slice(1, -1).join('-') : code; }
 
   /* resource suggestions for a set of statement keys */
+  // A student quiz on this site can be set as a task: this opens the Teacher Platform with the quiz
+  // and the lesson's class already chosen (the platform asks for the teacher code first).
+  function taskLink(r, c){
+    if (!r || /^https?:/.test(r.url) || !(/^\/online-quizzes\//.test(r.url) || kindGroup(r.kind || '') === 'quiz')) return '';
+    return siteUrl('/portal/teacher/') + '?settask=' + encodeURIComponent(r.url) + '&class=' + encodeURIComponent((c && c.name) || '') + '&title=' + encodeURIComponent(r.title || '');
+  }
   function siteUrl(u){
     if (/^https?:/.test(u)) return u;
     if (location.protocol === 'file:') return new URL('..' + u, location.href).href;
@@ -1237,7 +1248,7 @@
     const sugg = suggAll.filter(r => !(PARENT[r.url] && (suggUrls.has(PARENT[r.url]) || urls.has(PARENT[r.url]))));
     h += '<div class="fld"><div class="fldHead">Resources<span class="sp"></span><button class="linkBtn" type="button" data-act="tpOpen" title="Search every interactive, worksheet creator and quiz">' + ICON.plus + 'Mills Maths Tools</button><button class="linkBtn" type="button" data-act="toggleLink">' + ICON.plus + 'Link</button></div>';
     if (ED.showLink) h += '<div class="linkForm"><input class="inp" id="lnTitle" placeholder="Title (e.g. Desmos activity)"><input class="inp" id="lnUrl" placeholder="https://…" inputmode="url"><div class="r"><button class="pillBtn ghost" type="button" data-act="toggleLink">Cancel</button><button class="pillBtn primary" type="button" data-act="addLink">Add link</button></div></div>';
-    h += attached.length ? '<div class="stack">' + attached.map((r, i) => '<div class="resItem">' + resIcon(r) + '<a href="' + esc(siteUrl(r.url)) + '" target="_blank" rel="noopener" title="Open in a new tab">' + esc(r.title) + '<small>' + esc(resLabel(r)) + ' ↗</small></a><button class="xBtn" type="button" data-act="rmRes" data-i="' + i + '" aria-label="Remove">' + ICON.x + '</button></div>' + goWithHTML(r.url, urls)).join('') + '</div>' : '';
+    h += attached.length ? '<div class="stack">' + attached.map((r, i) => { const tk = taskLink(r, c); return '<div class="resItem' + (tk ? ' hasTask' : '') + '">' + resIcon(r) + '<a href="' + esc(siteUrl(r.url)) + '" target="_blank" rel="noopener" title="Open in a new tab">' + esc(r.title) + '<small>' + esc(resLabel(r)) + ' ↗</small></a>' + (tk ? '<a class="taskBtn" href="' + esc(tk) + '" target="_blank" rel="noopener" title="Open the Teacher Platform with this quiz ready to set for ' + esc(c.name) + '">' + ICON.task + 'Set as task</a>' : '') + '<button class="xBtn" type="button" data-act="rmRes" data-i="' + i + '" aria-label="Remove">' + ICON.x + '</button></div>' + goWithHTML(r.url, urls); }).join('') + '</div>' : '';
     if (sel.length){
       if (sugg.length){
         const shown = ED.showAllSugg ? sugg : sugg.slice(0, 5);

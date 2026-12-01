@@ -318,6 +318,13 @@
 >   step (`seq[i].res = url`), shown as a chip under the step, printed on the lesson plan; removing the resource clears it.
 >   Week cards and the class program show attached resources as small coloured icons that open the tool directly (a click on
 >   any `a[href]` never opens the lesson). No setting; nothing appears until a resource is attached.
+> * **SET AS TASK (2026-12-01).** An attached student quiz (url under /online-quizzes/ or kind "Student quiz") gets a
+>   "Set as task" pill (`taskLink()`) → `/portal/teacher/?settask=<quiz url>&class=<Day Book class>&title=<title>` in a new
+>   tab. The Teacher Platform reads it (`PENDING_TASK`, top of its module), says "Sign in to set … as a task for …" on the
+>   login page, and after sign-in opens Set an Online Task (`openPendingTask` → `openDashTask(cls, pref)` → `otApplyPref`):
+>   the class matched ignoring case and spaces (no match = NO class chosen, never a remembered one, plus a note), the quiz
+>   found by `normUrl` and ticked with `toggleWholeQuiz` (a whole-topic quiz opens its level builder instead), its stage and
+>   topic shown. The query string is cleared. Unknown quiz = a note, choose another. Nothing is set until Set task is pressed.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

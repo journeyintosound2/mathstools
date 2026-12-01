@@ -721,6 +721,38 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 initPortal("teacher");
 
+// ---- "Set as task" from the Day Book ----------------------------------------
+// /portal/teacher/?settask=<quiz url>&class=<class name>&title=<quiz title>
+// After sign-in, Set an Online Task opens with that quiz (and class, if it matches one here) chosen.
+let PENDING_TASK=(()=>{ try{ const p=new URLSearchParams(location.search); const u=(p.get("settask")||"").trim();
+  if(!u || !u.startsWith("/") || u.startsWith("//")) return null;
+  return { url:u, cls:(p.get("class")||"").trim().slice(0,80), title:(p.get("title")||"").trim().slice(0,160) }; }catch(e){ return null; } })();
+function classKey(c){ return String(c||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function matchClass(name){
+  if(!name) return "";
+  if(classes.includes(name)) return name;
+  const k=classKey(name); return classes.find(c=>classKey(c)===k) || "";
+}
+function openPendingTask(){
+  const p=PENDING_TASK; if(!p) return; PENDING_TASK=null;
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+  openDashTask(matchClass(p.cls), p);
+}
+// Called once the quiz list has loaded: tick the quiz, show its stage and topic.
+function otApplyPref(p){
+  const want=normUrl(p.url);
+  const q=OT.cat.quizzes.find(x=>normUrl(x.launchUrl)===want);
+  const cm=$("dtMsg");
+  if(p.cls && !$("dtClass").value){ cm.className="msg info show"; cm.textContent=`Your Day Book class “${p.cls}” isn't one of your classes here. Choose the class above.`; }
+  if(!q){ const m=$("dtBuildMsg"); m.className="msg info show"; m.textContent=`${p.title||"That quiz"} can't be set as a task from here yet. Choose a quiz below.`; return; }
+  const home=q.keys.find(k=>OT.cat.topics[k].stage===q.stages[0]) || q.keys[0];
+  OT.stage=OT.cat.topics[home].stage; OT.open.add(home);
+  otRenderList();
+  toggleWholeQuiz(q.toolId, true);
+  const row=modalEl.querySelector(`[data-whole="${CSS.escape(q.toolId)}"]`);
+  if(row && !OB) row.scrollIntoView({block:"center"});
+}
+
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function pctClass(p){ return p>=70?"hi":p>=50?"mid":"lo"; }
 function hashColour(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return `linear-gradient(135deg,hsl(${h%360} 70% 45%),hsl(${(h+60)%360} 70% 45%))`; }
@@ -780,6 +812,7 @@ $("tileSendCodes").addEventListener("click", ()=>openSendCodes());
 $("tileStudents").addEventListener("click", openStudents);
 $("tileResults").addEventListener("click", openResults);
 $("tileTasks").addEventListener("click", openTasks);
+if(PENDING_TASK) showMsg(`Sign in to set ${PENDING_TASK.title?"“"+PENDING_TASK.title+"”":"your quiz"} as a task${PENDING_TASK.cls?" for "+PENDING_TASK.cls:""}.`,"info");
 
 async function doLogin(){
   const code = normaliseCode($("codeInput").value);
@@ -803,6 +836,7 @@ async function doLogin(){
   teacher = res.profile;
   await loadData();
   showDashboard();
+  if(PENDING_TASK) openPendingTask();
 }
 
 // A Firestore Timestamp (or millis / ISO) → millis, or 0.
@@ -1391,9 +1425,10 @@ function defaultStage(){
   return OT.cat.stages.slice().sort((a,b)=>quizCount(b)-quizCount(a))[0] || "Stage 4";
 }
 
-function openDashTask(prefClass){
+function openDashTask(prefClass, pref){
   const savedClass=lsGet(OT_CLASS_KEY);
-  const cls = (prefClass && classes.includes(prefClass)) ? prefClass : (savedClass && classes.includes(savedClass)) ? savedClass : (classes.length===1 ? classes[0] : "");
+  // From the Day Book with a class that isn't here: choose nothing rather than a remembered class.
+  const cls = (prefClass && classes.includes(prefClass)) ? prefClass : (pref && pref.cls) ? "" : (savedClass && classes.includes(savedClass)) ? savedClass : (classes.length===1 ? classes[0] : "");
   openModal(head("📋 Set an Online Task")+`
     <div class="modal-body">
       <div class="ot-top">
@@ -1432,6 +1467,7 @@ function openDashTask(prefClass){
     OT={ cat:buildCatalogue(), stage:null, q:"", open:new Set() };
     OT.stage=defaultStage();
     otRenderShell();
+    if(pref) otApplyPref(pref);
   });
 }
 // Quick due dates. Dates are built in LOCAL time (toISOString would shift a day).
