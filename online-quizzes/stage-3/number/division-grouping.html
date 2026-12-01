@@ -777,10 +777,11 @@
   function fitArena(force){
     const arena = $("arena");
     const rows = (PACK[S.divisor] || [S.divisor]).length;
-    const sig = [S.divisor, rows, window.innerWidth, window.innerHeight, $("tray").hidden].join("|");
+    /* the entry card is hidden on a "how many left?" question, so its room changes the fit too */
+    const sig = [S.divisor, rows, window.innerWidth, window.innerHeight, $("tray").hidden, $("entryCard").hidden, $("noTool").hidden].join("|");
     if(!force && sig === fitSig) return;
     fitSig = sig;
-    if(rows === 1 || window.innerWidth <= 960){
+    if(window.innerWidth <= 960){
       arena.style.setProperty("--bubMax", rows === 1 ? "170px" : Math.round(280/rows) + "px");
       return;
     }
@@ -790,7 +791,7 @@
       const foot = document.querySelector(".mmtFooter, .brandFoot"), r = document.querySelector(".navRow").getBoundingClientRect();
       return (r.bottom + window.scrollY) + (foot ? foot.offsetHeight + 22 : 0) <= window.innerHeight - 6;
     };
-    let lo = 58, hi = 170, best = lo;
+    let lo = rows >= 3 ? 44 : 58, hi = 170, best = lo;
     while(lo <= hi){
       const mid = (lo + hi) >> 1;
       if(fits(mid)){ best = mid; lo = mid + 1; } else { hi = mid - 1; }

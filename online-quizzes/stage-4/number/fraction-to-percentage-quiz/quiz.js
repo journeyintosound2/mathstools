@@ -129,7 +129,7 @@ function draw(ctx, it, k, t){
     const v = it.est == null ? amax / 2 : it.est, px = L0 + v / amax * (L1x - L0), g = el("g", { opacity:gated ? 1 : .45 });
     el("line", { x1:px, y1:yL - 16, x2:px, y2:yL + 16, stroke:C.est, "stroke-width":3.5, "stroke-linecap":"round" }, g);
     el("path", { d:`M ${px} ${yL + 8} l -11 20 l 22 0 Z`, fill:C.est, stroke:"#fff", "stroke-width":2 }, g);
-    if(gated) txt(px, yL + 52, it.est == null ? "drag me" : "your estimate", fs * .7, C.est, g, { "font-weight":900, "font-family":"var(--uiFont)" });
+    if(gated) txt(px, yL + 52, it.est == null ? "drag me" : "your estimate", fs * .7, C.est, g, { "font-weight":900, "font-family":"var(--uiFont)", class:"tk" });
   }
   if(gated){
     const hit = el("rect", { x:L0 - 20, y:yL - 70, width:L1x - L0 + 40, height:150, fill:"transparent", style:"cursor:ew-resize" });

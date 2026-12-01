@@ -78,7 +78,7 @@ function qPick(level, used){
 function qZero(level, used){
   const mv = makeMove(level, used, "cross");
   const toZ = Math.abs(mv.a), rest = r1(mv.b - toZ);
-  return base(level, mv, { q:`${eq(sent(mv))}. The first ${eq(fmt(toZ))} take you from ${eq(fmt(mv.a))} to zero. How much further do you go past zero?`,
+  return base(level, mv, { show:eq(sent(mv)), q:`The first ${eq(fmt(toZ))} take you from ${eq(fmt(mv.a))} to zero. How much further do you go past zero?`,
     step:{ t:"num", cat:"int-zero", fields:[ field("Past zero:", rest, { neg:false }) ],
       why:() => `${eq(fmt(mv.b))} altogether, ${eq(fmt(toZ))} of them to reach zero: ${eq(`${fmt(mv.b)} − ${fmt(toZ)} = ${fmt(rest)}`)} more, so it lands on ${eq(fmt(mv.e))}.` } });
 }
@@ -89,7 +89,9 @@ function qMissing(level, used){
   const w = which === "b"
     ? `From ${eq(fmt(mv.a))} to ${eq(fmt(mv.e))} is a move of ${eq(fmt(mv.b))} to the ${dirWord(mv)}${mv.op === "+" ? "" : ", and subtracting moves left"}: the missing number is ${eq(fmt(mv.b))}.`
     : `Undo the move: ${mv.op === "+" ? "subtracting" : "adding"} ${eq(fmt(mv.b))} from ${eq(fmt(mv.e))} goes back to ${eq(fmt(mv.a))}. Check: ${eq(`${sent(mv)} = ${fmt(mv.e)}`)}.`;
-  return base(level, mv, { model:false, q:"Find the missing number.", step:{ t:"num", cat:"int-missing", fields:[ field(eq(shown.replace("?", "<b>?</b>")) + "<br>? =", ans, {}) ], why:() => w } });
+  /* the box takes the place of the ?, in one line of maths: −49 + [  ] = −42 */
+  const [left, right] = shown.split("?").map(t => t.trim());
+  return base(level, mv, { model:false, q:"Find the missing number.", step:{ t:"num", cat:"int-missing", fields:[ field(left ? eq(left) : "", ans, { big:true, unit:eq(right) }) ], why:() => w } });
 }
 const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
 const MK = {
@@ -174,7 +176,7 @@ function draw(ctx, it, k, t){
     for(let v = Math.ceil(lo); v <= Math.floor(hi); v++){
       const big = v % 5 === 0;
       el("line", { x1:X(v), y1:yL - (big ? 13 : 8), x2:X(v), y2:yL + (big ? 13 : 8), stroke:big ? C.line : C.tick, "stroke-width":big ? 2.4 : 1.6 });
-      if(v % every === 0 && v !== 0 && v !== mv.a && !(v === mv.e && (settled || k >= lastK))) txt(X(v), yL + 30, fmt(v), fs * .78, "#64748b");
+      if(v % every === 0 && v !== 0 && v !== mv.a && !(v === mv.e && (settled || k >= lastK))) txt(X(v), yL + 30, fmt(v), fs * .78, "#64748b", null, { class:"tk" });
       if(it.pick && !s.last && !s.skipped) hits.push(v);
     }
   }

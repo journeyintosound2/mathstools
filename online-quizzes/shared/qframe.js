@@ -194,6 +194,8 @@ window.QuizFrame = function(cfg){
         `<span class="stack"><input class="cell${m}" data-i="${i}" data-p="n" inputmode="${im}" autocomplete="off" value="${esc(o.n)}"${ro} aria-label="numerator"><span class="bar"></span>` +
         `<input class="cell${m}" data-i="${i}" data-p="d" inputmode="numeric" autocomplete="off" value="${esc(o.d)}"${ro} aria-label="denominator"></span></span>`;
     }
+    /* a numerator to find over a printed denominator: 7/10 = [ ]/20 written as a real fraction */
+    if(f.over != null) return `<span class="fracIn over" dir="ltr"><span class="stack"><input class="cell${m}" data-i="${i}" inputmode="${f.neg ? "text" : "decimal"}" autocomplete="off" spellcheck="false" value="${esc(v == null ? "" : v)}"${ro} aria-label="numerator"><span class="bar"></span><span class="den">${f.over}</span></span></span>`;
     const txt = f.kind === "text" ? " txt" : "";
     return `<input class="cell ans${txt}${m}" data-i="${i}" inputmode="${f.kind === "text" ? "text" : (f.neg ? "text" : "decimal")}" autocomplete="off" spellcheck="false" dir="ltr" value="${esc(v == null ? "" : v)}"${ro} aria-label="${esc(L1(f.lab) || U("yourAnswer"))}">`;
   }
@@ -207,7 +209,10 @@ window.QuizFrame = function(cfg){
       const st = s.marks ? (s.marks[0] ? " right" : " wrong") : "";
       return `<div class="pickShow"><span>${L(s.lab || UI.yourAnswer)}</span><span class="val${st}">${s.val == null ? "?" : (s.fmt ? s.fmt(s.val) : s.val)}</span>${s.unit ? `<span class="unit">${s.unit}</span>` : ""}</div>`;
     }
-    return `<div class="mcList${s.two ? " two" : ""}${s.pics ? " pics" : ""}">` + s.opts.map((o, i) => {
+    /* four sentence-length choices on a card of their own sit two by two, so the question fits the screen at full size */
+    const plainLen = o => String(L1(o.h) || "").replace(/<[^>]*>/g, "").replace(/&[a-z]+;/g, "x").length;
+    const auto2 = !s.two && !s.pics && s.opts.length >= 4 && s.opts.length % 2 === 0 && Math.max(...s.opts.map(plainLen)) <= 64;
+    return `<div class="mcList${s.two ? " two" : ""}${auto2 ? " auto2" : ""}${s.pics ? " pics" : ""}">` + s.opts.map((o, i) => {
       const st = s.marks && s.marks[i] != null ? (s.marks[i] ? " right" : " wrong") : "";
       const show = locked && o.ok ? " right" : "";
       return `<button class="mcOpt${s.pics ? " pic" : ""}${s.sel === i ? " on" : ""}${st || show}" type="button" data-opt="${i}"${locked ? " disabled" : ""}>${s.pics ? "" : `<span class="key">${"ABCDEF"[i]}</span>`}<span>${L(o.h)}</span></button>`;
@@ -221,6 +226,7 @@ window.QuizFrame = function(cfg){
     $("work").classList.toggle("noModel", !model);
     let h = `<div class="qBody">`;
     if(it.q) h += `<div class="qText">${L(it.q)}</div>`;
+    if(it.show) h += `<div class="qShow">${L(it.show)}</div>`;
     if(it.pic) h += `<div class="qPic">${typeof it.pic === "function" ? it.pic(S.lang) : it.pic}</div>`;
     if(it.working) h += `<div class="working">${L(it.working)}</div>`;
     if(it.ask) h += `<div class="qText">${L(it.ask)}</div>`;
@@ -233,7 +239,7 @@ window.QuizFrame = function(cfg){
     $("qCard").innerHTML = h;
     feedback(it);
     bindCard();
-    if(model){ panelHead(it); drawBoard(); if(fitBoard()) drawBoard(); }
+    if(model){ $("qCard").style.removeProperty("--pk"); panelHead(it); fitBig(); drawBoard(); if(fitBoard()) drawBoard(); }
     else { $("qCard").style.maxHeight = ""; fitPlain(); }
     $("prevBtn").disabled = S.i === 0;
     $("prevBtn").textContent = U("prev");
@@ -347,8 +353,19 @@ window.QuizFrame = function(cfg){
     if(it.mStep == null) it.mStep = 0;
     const k = ANIM ? ANIM.k : it.mStep, t = ANIM ? ANIM.t : 1;
     B.draw(ctxFor(), it, k, t);
+    declutter();
     const note = $("boardNote");
-    if(note){ const h0 = note.offsetHeight, html = B.note ? L(B.note(it, k)) : ""; if(note.innerHTML !== html){ note.innerHTML = html; if(note.offsetHeight !== h0 && !ANIM && fitBoard()) B.draw(ctxFor(), it, k, t); } }
+    if(note){ const h0 = note.offsetHeight, html = B.note ? L(B.note(it, k)) : ""; if(note.innerHTML !== html){ note.innerHTML = html; if(note.offsetHeight !== h0 && !ANIM && fitBoard()){ B.draw(ctxFor(), it, k, t); declutter(); } } }
+  }
+  /* a tick label (class "tk") gives way to any other label it would sit on: the start, the answer, a pill */
+  function declutter(){
+    const svg = $("board"), all = [...svg.querySelectorAll("text")];
+    if(!all.some(t => t.classList.contains("tk"))) return;
+    const box = t => t.getBoundingClientRect();
+    const hits = (r, o) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom - 1 && r.bottom > o.top + 1;
+    const fixed = all.filter(t => !t.classList.contains("tk") && t.textContent.trim()).map(box).filter(r => r.width);
+    const kept = [];
+    all.filter(t => t.classList.contains("tk")).forEach(t => { const r = box(t); if(fixed.some(o => hits(r, o)) || kept.some(o => hits(r, o))) t.setAttribute("display", "none"); else kept.push(r); });
   }
   function panelHead(it){
     const steps = B.steps(it), n = steps.length;
@@ -399,9 +416,34 @@ window.QuizFrame = function(cfg){
   }
   /* a question with no model keeps the same card height, so Next never jumps about */
   function fitPlain(){
-    const card = $("qCard");
+    const card = $("qCard"), it = cur();
+    card.style.setProperty("--pk", 1);
+    fitBig();
     if(window.innerWidth <= 980){ card.style.minHeight = ""; return; }
-    card.style.minHeight = Math.round(clamp(window.innerHeight - outsideH() - 2, 300, 760)) + "px";
+    const avail = Math.round(clamp(window.innerHeight - outsideH() - 2, 300, 760));
+    card.style.minHeight = avail + "px";
+    /* a long question (a story, a worked mistake and four choices) is set a little smaller, never past the
+       screen. It is sized ONCE, with room for the longest feedback it can get, so it never changes size
+       when Check is pressed (and never grows again on a right answer). */
+    const key = innerWidth + "x" + innerHeight;
+    let k = it && it.fitK && it.fitK.key === key ? it.fitK.k : 1;
+    card.style.setProperty("--pk", k.toFixed(2));
+    const s = it && it.step, f = $("fb");
+    const probe = !!(s && s.first === null && !gated(it) && typeof s.why === "function" && f);
+    const saved = probe ? [f.className, f.innerHTML] : null;
+    if(probe){ try{ setPrompt(`<b>${U("notQuite")}</b> ${L(s.why())}`, "bad"); }catch(e){} }
+    while(card.scrollHeight > avail + 1 && k > .7){ k -= .03; card.style.setProperty("--pk", k.toFixed(2)); }
+    if(probe){ f.className = saved[0]; f.innerHTML = saved[1]; }
+    if(it) it.fitK = { key, k };
+    if(k < 1) fitBig();
+  }
+  /* a big answer row ("−8 + 11 = [  ]") stays on one line: it shrinks rather than wrap */
+  function fitBig(){
+    $("qCard").querySelectorAll(".ansRow.big").forEach(r => {
+      r.style.setProperty("--bk", 1);
+      let k = 1;
+      while(r.scrollWidth > r.clientWidth + 1 && k > .45){ k -= .05; r.style.setProperty("--bk", k.toFixed(2)); }
+    });
   }
   function fitBoard(){
     const wrap = $("boardWrap");
@@ -417,7 +459,7 @@ window.QuizFrame = function(cfg){
     return moved;
   }
   let rz = 0;
-  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const it = cur(); if(it && hasModel(it)){ fitBoard(); drawBoard(); } else if(it) fitPlain(); }); };
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const it = cur(); if(it && hasModel(it)){ fitBig(); fitBoard(); drawBoard(); } else if(it) fitPlain(); }); };
   window.addEventListener("resize", onResize);
 
   /* ---------------------------------------------------------- scores, certificate, save */

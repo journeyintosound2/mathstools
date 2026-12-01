@@ -102,10 +102,10 @@ function buildPaper(level){
         done:x => { const off = Math.abs(x.est - v.value), band = off < .04 ? 0 : off < .1 ? 1 : off < .2 ? 2 : 3; x.estOff = off; x.gateMsg = fillT(T.estFb[band], { v:Math.round(x.est * 100) / 100 }); }
       };
     } else if(sl.kind === "rename"){
-      it.q = { en:`${T.rename.en} ${eq(sent(q))}`, ar:`${T.rename.ar} ${eq(sent(q))}`, fa:`${T.rename.fa} ${eq(sent(q))}` };
+      it.q = T.rename; it.show = eq(sent(q));
       it.step = { t:"num", cat:"asf-rename", fields:[
-        { lab:eq(fr(q.a, q.b) + " ="), ans:v.A, unit:eq("/ " + v.D), right:String(v.A) },
-        { lab:eq(fr(q.c, q.d) + " ="), ans:v.C, unit:eq("/ " + v.D), right:String(v.C) }],
+        { lab:eq(fr(q.a, q.b) + " ="), ans:v.A, over:v.D, right:String(v.A), big:true },
+        { lab:eq(fr(q.c, q.d) + " ="), ans:v.C, over:v.D, right:String(v.C), big:true }],
         why:() => ({ en:`One ${eq(fr(1, q.b))} is ${v.D / q.b} pieces of ${eq(fr(1, v.D))}, so ${eq(fr(q.a, q.b) + " = " + fr(v.A, v.D))}. One ${eq(fr(1, q.d))} is ${v.D / q.d} pieces, so ${eq(fr(q.c, q.d) + " = " + fr(v.C, v.D))}.`,
           ar:`${eq(fr(1, q.b) + " = " + fr(v.D / q.b, v.D))}، إذن ${eq(fr(q.a, q.b) + " = " + fr(v.A, v.D))}. و ${eq(fr(1, q.d) + " = " + fr(v.D / q.d, v.D))}، إذن ${eq(fr(q.c, q.d) + " = " + fr(v.C, v.D))}.`,
           fa:`${eq(fr(1, q.b) + " = " + fr(v.D / q.b, v.D))}، پس ${eq(fr(q.a, q.b) + " = " + fr(v.A, v.D))}. و ${eq(fr(1, q.d) + " = " + fr(v.D / q.d, v.D))}، پس ${eq(fr(q.c, q.d) + " = " + fr(v.C, v.D))}.` }) };

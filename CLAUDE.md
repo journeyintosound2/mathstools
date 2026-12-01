@@ -212,6 +212,37 @@
 >   every step both ways). Every `interactive-tools/stage-*/…/index.html` has full screen and exactly one Cloudflare line
 >   (the Bin Toss student game excepted: a game, out of scope). No toolLinks / registry / homepage changes, so no `?v=` bumps.
 >
+> **NEW (2026-12-01, later): QUIZ UI POLISH — EVERY QUIZ USES THE SCREEN (Jeff: "the question itself is very small").**
+> Swept every question of every quiz at 1366×768 (plus 1024×768 and 390) with screenshots and layout metrics.
+> * **Frame (`qframe.js/css`, all 12 frame quizzes re-stamped by `shells.py`):** a question with no model is set LARGE
+>   (`.work.noModel …` rules: text, answer boxes, choices, Check). `fitPlain()` sizes each plain question ONCE with room for its
+>   longest feedback (`--pk`, floor .7, cached per item in `it.fitK`), so it never shrinks or grows when Check is pressed.
+>   **A big answer row is ONE line of maths** (`.ansRow.big`: lab / box / unit at one size `--bs`; `fitBig()` shrinks it via `--bk`
+>   instead of wrapping) — so a missing number is written `−49 + [  ] = −42` (lab = left side, `unit` = right side). New item field
+>   `show` = a display line of maths under the question (`.qShow`). New num-field option **`over:D`** = a numerator box over a printed
+>   denominator (`7/10 = [ ]/20` as a real fraction). Four short-enough choices on a plain card go 2 × 2 (`auto2`, ≤ 64 chars).
+>   Inline fractions in sentences/choices/feedback are .82em (were .7em — 11px digits). **Tick labels on a board carry
+>   `class:"tk"`** and `declutter()` (after every `B.draw`) hides any that sit on another label.
+>   Quizzes fixed: integer-addition + integer-combined-signs missing numbers (box in place of the ?), "past zero" (`show`);
+>   combined-signs board pills slide clear of the walker; adding/subtracting fractions "rename" (`over`); fractions-number-line
+>   equivalents (`over`); fraction-to-percentage "drag me" gives way to 100% (`tk`).
+> * **Whole-topic engine (`engine.css/js`, `?v=` bumped in all 125 shells): THE CARD IS THE PAGE** — on ≥ 901 × 600 the card fills
+>   the screen, the question sits in its middle, Previous/Skip/Check along its foot; a no-picture question is set large in a
+>   centred column; pictures may be taller (52vh). `fitCard()` (after each question, on resize): a question that would run past
+>   the screen gets `.tight` (smaller gaps/keys), then its biggest picture shrinks (≥ 150 px), then `.tighter` (pre-polish text
+>   sizes); after an answer, Next is scrolled into view if the feedback pushed it off. **`fixRad()`** draws every typed `√28`,
+>   `√x`, `√(9 + 16)`, `∛…` in prompts, choices and feedback as a tick + bar (a typed √ hangs below the line in STIX).
+>   Overflow at 1366×768: 139 of 1,988 question types → 35 (all multi-part or tables; they scroll a little).
+> * **Older five (`legacy-skin.css/js`, bumped):** the card fills the screen (JS sets its height; content centred, buttons at the
+>   foot), question box/input larger, a hyphen before a number shown as − (display only), a diagram that would overflow is drawn
+>   smaller; **Angle Relationships with a reason: diagram left, answer + reasons right** (≥ 1100px).
+> * **September quizzes:** multiply-divide-by-ten (no board), constant-difference and addition-compensation (no model) put the
+>   question in the middle of the screen, set large (`.layout.plain`); division-grouping's bubble fit now refits when the answer
+>   card appears/disappears and for one-row groups too (it overflowed by 75px or left bubbles tiny); stacked-bar and ×10 topbars
+>   (`auto minmax(0,1fr) auto`, buttons nowrap) no longer squeeze "Tools ▾" onto two lines. Perimeter's `qframe.css ?v=` was stale.
+> * Harnesses (session scratch): `sweep.mjs` (frame), `swb.mjs` (September), `swt.mjs` (whole-topic, via `?assignment=1&level=`),
+>   `swo.mjs` (older five), `sheet*.py` contact sheets. qf.mjs: every frame quiz still 10/10 right accepted, wrong refused.
+>
 > **NEW (2026-12-01): STUDENT QUIZ AUDIT — ONE SHARED QUIZ FRAME.** Reference = the Area of a Trapezium quiz (topbar · a
 > question card with ONE question and ONE answer beside a model card with Show me ▸ / ◀ · only the first check scores · empty or
 > unreadable input and "right value, wrong form" are free nudges · Next on an unanswered question = wrong · a wrong first answer
@@ -279,6 +310,14 @@
 > * Also linked from: a homepage "Platforms and dashboards" tile (`.g-daybook`, indigo, after MMT Screen; the grid now has 7
 >   tiles and `.goto-tile:last-child:nth-child(3n+1)` / `(odd)` in the 2-column layout makes a lone last tile span the row;
 >   `tools/home/check.py` expects 7) and a Teacher Platform "Plan and teach" tile row (Day Book + MMT Screen, `a.tile.plan`).
+> * **LINKS TO MMT TOOLS (2026-12-01, Jeff: "easy to select, not overriding").** The lesson editor's Resources card has
+>   "+ Mills Maths Tools": a picker over EVERY toolLinks row + manifest file (`catalogue()`, deduped by url; search, stage and
+>   kind filters; lessons' own syllabus matches listed first; an interactive's toolFamilies.js members folded under it).
+>   Under an attached interactive, "Goes with" chips add its worksheet / quiz / lesson plan in one click (`goWithHTML`,
+>   `MMT_TOOL_FAMILIES`, so day-book now also loads `toolFamilies.js?v=`). Each lesson step has a link button: one resource per
+>   step (`seq[i].res = url`), shown as a chip under the step, printed on the lesson plan; removing the resource clears it.
+>   Week cards and the class program show attached resources as small coloured icons that open the tool directly (a click on
+>   any `a[href]` never opens the lesson). No setting; nothing appears until a resource is attached.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

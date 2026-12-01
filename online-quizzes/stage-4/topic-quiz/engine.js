@@ -402,12 +402,35 @@
       pv.innerHTML = previewHTML(q, inp.value);
       if (padFor(q)) { if (COARSE) inp.setAttribute("inputmode", "none"); area.appendChild(numPad(() => inp)); }
     }
+    fixRad($("qPrompt")); fixRad(area);
     clearNudge();
     paintFeedback();
     progress();
+    fitCard();
     if (!rec && !reduceMotion) { const card = $("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop"); }
     const inp = $("ans") || area.querySelector("input.mAns");
     if (inp && !rec && !document.querySelector(".modalBack.open") && !isAuthOpen()) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  /* A typed √ sits differently in every maths font (in STIX it hangs below the line with no bar), so
+     "√28", "√x" and "√(9 + 16)" written as text in a bank are DRAWN as a radical: a tick and a bar over
+     what is under it — the same markup algebra.js uses. A √ that cannot be matched keeps its glyph,
+     set in the UI font, where it sits on the line. */
+  const RAD_TICK = '<svg class="rtk" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.6 12.2 L3 11 L5.6 18.6 L10 0.9"/></svg>';
+  function fixRad(root) {
+    if (!root || !/[√∛]/.test(root.textContent || "")) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /[√∛]/.test(n.nodeValue) && !n.parentNode.closest("svg, .rt, .rs, input, textarea") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    nodes.forEach(n => {
+      const t = n.nodeValue;
+      const html = esc(t).replace(/([√∛])(\((?:[^()]|\([^()]*\))*\)|\d+(?:\.\d+)?|[a-zA-Zα-ωπθ](?![a-zA-Z]))|([√∛])/g, (m, sign, arg, lone) => {
+        if (lone) return `<span class="rs">${lone}</span>`;
+        const inner = arg[0] === "(" ? arg.slice(1, -1) : arg;
+        return `<span class="rt">${sign === "∛" ? '<sup class="rti">3</sup>' : ""}${RAD_TICK}<span class="rad">${inner}</span></span>`;
+      });
+      const box = document.createElement("span"); box.innerHTML = html;
+      n.replaceWith(...box.childNodes);
+    });
   }
   /* ---- order: tap the items in order (Stage 3) ---- */
   function orderUI(q, rec, chk) {
@@ -589,7 +612,29 @@
     if (q.mode === "nline") { const g = $("qDiagram")._nl; g && g.mark(r.input, r.ok); const pr = $("plotRead"); if (pr) pr.textContent = ""; }
     if (q.mode === "order") area.querySelectorAll(".ordSlot").forEach((sl, k) => { sl.classList.toggle("good", r.input && r.input[k] === q.correct[k]); sl.classList.toggle("bad", !r.input || r.input[k] !== q.correct[k]); });
     area.querySelectorAll(".ordTile").forEach(b => b.disabled = true);
+    fixRad(fb); fixRad(area);
+    /* the answer is in: if the feedback pushed Next below the screen, bring it into view */
+    requestAnimationFrame(() => { const b = $("nextBtn"); if (b && !b.hidden && b.getBoundingClientRect().bottom > innerHeight - 4) b.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); });
   }
+  /* The card is the page (2026-12-01): a question that would run past the bottom of a laptop screen
+     is drawn a little tighter (smaller gaps and keys), then its picture a little smaller, so the
+     buttons along the foot of the card stay on screen. Never below 150 px for a picture. */
+  function fitCard() {
+    const card = $("qCard"); if (!card) return;
+    const svgs = [...$("qDiagram").querySelectorAll("svg")].filter(v => !v.closest(".numPad"));
+    svgs.forEach(v => { v.style.maxHeight = ""; });
+    card.classList.remove("tight", "tighter");
+    if (innerWidth <= 900 || innerHeight < 600 || $("quizMain").hidden) return;
+    const over = () => document.documentElement.scrollHeight - innerHeight;
+    if (over() <= 1) return;
+    card.classList.add("tight");
+    const o = over(); if (o <= 1) return;
+    const big = svgs.map(v => [v, v.getBoundingClientRect().height]).filter(x => x[1] > 150).sort((a, b) => b[1] - a[1])[0];
+    if (big) big[0].style.maxHeight = Math.max(150, Math.floor(big[1] - o - 2)) + "px";
+    if (over() > 1) card.classList.add("tighter");
+  }
+  let fitT = 0;
+  addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.qs && S.qs[S.i]) fitCard(); }, 120); });
   const PRAISE = ["Correct!", "Nice work!", "Spot on!", "Yes!", "That’s it!", "Great thinking!"];
   const pickPraise = () => C.pick(PRAISE);
 

@@ -51,7 +51,7 @@
     .mmtTopTitle{ font-weight:850; font-size:clamp(1rem,1.8vw,1.42rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
     .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
     /* (2026-12-01) one row, as the other quizzes: the brand words go first, then the buttons stay on one line */
-    @media (min-width:901px){ .topActions{ flex-wrap:nowrap; } .mmtTopTitle{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
+    @media (min-width:901px){ .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; } .topActions{ flex-wrap:nowrap; } .topActions .btn{ white-space:nowrap; } .mmtTopTitle{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
     @media (max-width:1480px) and (min-width:901px){ .mmtBrandText{ display:none; } }
 
     .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14);
@@ -164,6 +164,20 @@
     .checkBtn:hover:not(:disabled){ background:var(--blue-dark); }
     .checkBtn:disabled{ opacity:.45; cursor:not-allowed; }
     .fb{ font-weight:950; font-size:.98rem; }
+    /* (2026-12-01) a question with no board is the whole page: it sits in the middle of the
+       screen and is set large, instead of a strip at the top of an empty page */
+    @media (min-width:901px){
+      .layout.plain{ justify-content:center; width:min(900px,100%); }
+      .layout.plain .qCard{ padding:clamp(22px,4vh,40px) 26px; gap:14px; }
+      .layout.plain .sentence{ font-size:clamp(2.6rem,5.4vw,4.1rem); }
+      .layout.plain .wordText{ font-size:clamp(1.3rem,2.3vw,1.7rem); max-width:40ch; }
+      .layout.plain .answerCard{ padding:20px 22px; gap:16px; }
+      .layout.plain .answerLab{ font-size:1.15rem; }
+      .layout.plain .ansIn{ font-size:clamp(1.7rem,2.6vw,2.1rem); width:min(260px,100%); padding:10px 14px; }
+      .layout.plain .checkBtn{ font-size:1.1rem; padding:15px 28px; }
+      .layout.plain .fb{ font-size:1.08rem; }
+      .layout.plain .promptBar{ font-size:1.06rem; }
+    }
     .fb.ok{ color:var(--green-dark); } .fb.no{ color:var(--red); }
 
     .navRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -689,6 +703,7 @@
       const wantBoard = L.board && it.kind !== "missing";
       $("boardCard").hidden = !wantBoard;
       $("noBoard").hidden = wantBoard || S.i > 0;
+      document.querySelector(".layout").classList.toggle("plain", !wantBoard);
       if (wantBoard){
         showNumber(it.q);
         fitBoard();

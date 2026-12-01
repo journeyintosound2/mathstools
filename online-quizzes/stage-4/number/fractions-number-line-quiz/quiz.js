@@ -173,12 +173,12 @@ function qEquiv(level, seen, back){
     const D = b * k, m = a * k;
     if(back){
       return { kind:"equiv", level, model:false, q:T.equivPlain,
-        step:{ t:"num", cat:"fl-equiv", fields:[{ lab:eq(fr(m, D) + " ="), ans:a, unit:eq("/ " + b), right:String(a), big:true }],
+        step:{ t:"num", cat:"fl-equiv", fields:[{ lab:eq(fr(m, D) + " ="), ans:a, over:b, right:String(a), big:true }],
           why:() => fillT(T.wEquivBack, { D, d:b, k, N:m, n:a, f:eq(fr(m, D) + " = " + fr(a, b)) }) } };
     }
     return { kind:"equiv", level, model:true, q:fillT(T.equiv, { D }),
       sc:{ type:"line", a:0, b:1, ticks:b, parts:b, finer:D, one:D, point:a / b, pointN:a, pointD:b, labelPoint:true },
-      step:{ t:"num", cat:"fl-equiv", fields:[{ lab:eq(fr(a, b) + " ="), ans:m, unit:eq("/ " + D), right:String(m), big:true }],
+      step:{ t:"num", cat:"fl-equiv", fields:[{ lab:eq(fr(a, b) + " ="), ans:m, over:D, right:String(m), big:true }],
         why:() => fillT(T.wEquiv, { u:F(1, b), k, a, m, f:eq(fr(a, b) + " = " + fr(m, D)) }) } };
   }
 }

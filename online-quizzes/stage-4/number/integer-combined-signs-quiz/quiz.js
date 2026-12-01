@@ -93,7 +93,9 @@ function qMissing(level, used){
   const w = which === "b"
     ? `From ${eq(fmt(q.a))} to ${eq(fmt(q.e))} is a move ${q.e > q.a ? "right" : "left"}. ${faceR(q) ? "Facing right" : "Facing left"}, that is walking ${(q.e > q.a) === faceR(q) ? "forwards" : "backwards"}, so the number is ${eq(fmt(q.b))}. Check: ${eq(sent(q) + " = " + fmt(q.e))}.`
     : `Undo the second move from ${eq(fmt(q.e))}: it went ${moveR(q) ? "right" : "left"} ${eq(fmt(Math.abs(q.b)))}, so the start was ${eq(fmt(q.a))}. Check: ${eq(sent(q) + " = " + fmt(q.e))}.`;
-  return base(level, q, { model:false, q:"Find the missing number.", step:{ t:"num", cat:"ics-missing", fields:[{ lab:eq(shown) + "<br>? =", ans, neg:true }], why:() => w } });
+  /* the box takes the place of the ?, in one line of maths: −14 + ( [  ] ) = −20 */
+  const [left, right] = shown.split("<b>?</b>").map(t => t.trim());
+  return base(level, q, { model:false, q:"Find the missing number.", step:{ t:"num", cat:"ics-missing", fields:[{ lab:left ? eq(left) : "", unit:eq(right), ans, neg:true, big:true }], why:() => w } });
 }
 const NAMES = ["Mia", "Sam", "Noah", "Zara", "Kai", "Lily", "Jai", "Ava", "Leo", "Ruby", "Omar", "Tia"];
 const MK = {
@@ -165,7 +167,7 @@ function draw(ctx, it, k, t){
     for(let v = Math.ceil(lo); v <= Math.floor(hi); v++){
       const big = v % 5 === 0;
       el("line", { x1:X(v), y1:yL - (big ? 13 : 8), x2:X(v), y2:yL + (big ? 13 : 8), stroke:big ? C.line : C.tick, "stroke-width":big ? 2.4 : 1.6 });
-      if(v % every === 0 && v !== 0 && v !== q.a && !(v === q.e && hideE)) txt(X(v), yL + 30, fmt(v), fs * .78, "#64748b");
+      if(v % every === 0 && v !== 0 && v !== q.a && !(v === q.e && hideE)) txt(X(v), yL + 30, fmt(v), fs * .78, "#64748b", null, { class:"tk" });
     }
   }
   el("line", { x1:X(0), y1:yL - 16, x2:X(0), y2:yL + 16, stroke:C.line, "stroke-width":3 }); txt(X(0), yL + 34, "0", fs, C.line, null, { "font-weight":800 });
@@ -177,9 +179,20 @@ function draw(ctx, it, k, t){
     if(u >= .999){
       const d = xb > xa ? 1 : -1;
       el("polygon", { points:`${xb + d * 4},${y} ${xb - d * 10},${y - 8} ${xb - d * 10},${y + 8}`, fill:col });
-      if(lab) pill((xa + xb) / 2, y - fs * 1.05, lab, fs * .86, { color:col, stroke:col, sw:2 });
+      if(lab){
+        /* the label never sits under the walker: slide it clear along the line (or past the other side of them) */
+        let px = (xa + xb) / 2; const py = y - fs * 1.05, hw = lab.length * fs * .86 * .3 + 14, wx = X(walkAt()), ww = iw / 2 + 6;
+        if(Math.abs(px - wx) < hw + ww && py + fs * .6 > yL - 4 - ih){
+          const dir = px <= wx ? -1 : 1; px = wx + dir * (hw + ww);
+          if(px - hw < 4 || px + hw > w - 4) px = wx - dir * (hw + ww);
+        }
+        pill(px, py, lab, fs * .86, { color:col, stroke:col, sw:2 });
+      }
     }
   };
+  const ih = Math.min(h * .3, 96), iw = ih * .62;
+  /* where the walker stands in this frame (the same sums as the drawing below) */
+  const walkAt = () => { if(settled && !it.wayOnly) return q.e; if(k === 0) return q.a * t; if(k >= 2){ const u = k === 2 ? t : 1; return q.a + (q.e - q.a) * u; } return q.a; };
   const yA = yL - 34, yB = yL - 34 - fs * 2.6;
   vec(0, q.a, yA, C.a, fmt(q.a) + (q.a > 0 ? " forwards" : " backwards"), k === 0 ? t : 1);
   el("line", { x1:X(q.a), y1:yL - 16, x2:X(q.a), y2:yL + 16, stroke:C.a, "stroke-width":3 });
@@ -199,7 +212,6 @@ function draw(ctx, it, k, t){
     const u = settled ? 1 : k === 2 ? t : 1;
     vec(q.a, q.e, yB, C.b, `${br(q.b)} ${q.b > 0 ? "forwards" : "backwards"}`, u);
   }
-  const ih = Math.min(h * .3, 96), iw = ih * .62;
   const img = el("image", { href:src, x:-iw / 2, y:-ih, width:iw, height:ih, preserveAspectRatio:"xMidYMax meet" });
   img.setAttribute("transform", `translate(${X(pos)} ${yL - 4}) scale(${Math.max(.06, Math.abs(flip))} 1)`);
   // where it lands: "?" until settled

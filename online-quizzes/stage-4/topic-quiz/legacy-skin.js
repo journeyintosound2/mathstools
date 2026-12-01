@@ -60,5 +60,42 @@
     if (slot && skip && skip.parentElement) { skip.parentElement.classList.add("mmtNav"); skip.parentElement.insertBefore(slot, skip); }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+  /* (2026-12-01) The card is the page, as in the newer quizzes: the question card reaches the
+     bottom of the window, the question sits in its middle and the buttons along its foot (CSS),
+     so nothing moves from question to question. A diagram that would push the question past the
+     bottom of the screen is drawn a little smaller instead. */
+  var fitRaf = 0;
+  function fit() {
+    var st = $(".stage"); if (!st) return;
+    var svg = st.querySelector(".diagramCard svg"), dc = st.querySelector(".diagramCard");
+    if (svg) svg.style.maxHeight = "";
+    if (dc) dc.style.minHeight = "";
+    if (innerWidth <= 900 || !st.offsetParent) { st.style.minHeight = ""; return; }
+    var top = st.getBoundingClientRect().top + scrollY;
+    var avail = Math.max(360, innerHeight - top - 18);
+    st.style.minHeight = avail + "px";
+    var over = st.scrollHeight - avail;
+    if (svg && over > 2) {
+      var h = svg.getBoundingClientRect().height, dh = dc ? dc.getBoundingClientRect().height : 0;
+      if (dc) dc.style.minHeight = "0";
+      var slack = dc ? Math.max(0, dh - dc.getBoundingClientRect().height) : 0;
+      if (h && over - slack > 2) svg.style.maxHeight = Math.max(210, Math.floor(h - (over - slack) - 4)) + "px";
+    }
+  }
+  /* A typed hyphen in front of a number is shown as a real minus sign (display only: "-7 × -5" → "−7 × −5"). */
+  function tidy() {
+    var box = $("#qBox") || $(".promptCard"); if (!box) return;
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { if (/-\d/.test(n.nodeValue) && !n.parentNode.closest("input, textarea, svg, script, style")) { var t = n.nodeValue.replace(/(^|[\s(×÷+=:,\[])-(?=\d)/g, "$1\u2212"); if (t !== n.nodeValue) n.nodeValue = t; } }
+  }
+  function later() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(function () { tidy(); fit(); }); }
+  function watch() {
+    var area = $(".qArea") || $(".stage"); if (!area) return;
+    new MutationObserver(later).observe(area, { childList: true, subtree: true, characterData: true });
+    addEventListener("resize", later);
+    later();
+  }
+
+  function boot() { build(); watch(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
