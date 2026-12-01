@@ -346,6 +346,35 @@
 >     entry. "Students and adjustments" window per platform class: add/remove usual adjustments, Download record (CSV: date,
 >     period, classes, lesson, student, Usual/One-off, adjustment; formula-safe), Clear from this computer. Prompt in the UI:
 >     record what you do, not the diagnosis. Tests: session scratch t7.py (stubbed platform collections + createDashboardTask).
+> * **ONE TEACHER SIGN-IN FOR THE SITE + "ADD TO LESSON" (2026-12-01, latest). NEEDS A RULES PUBLISH (inbox block).**
+>   * `portal/shared/mmtAccount.js` (plain, defer) on the homepage, Resources by Stage, the Teacher Platform and the Day Book.
+>     It reads the "mmt-teacher" session the platform client caches (`mmt-portal-session-teacher`) WITHOUT loading Firebase,
+>     sets `html.mmt-teacher`, and on pages with `.nav-signin` turns the amber Sign in menu into the account menu (Teacher
+>     Platform, Day Book, MMT Screen, Sign out; signed out it adds "Sign in as a teacher" → its own dialog). The nav MARKUP is
+>     unchanged on both pages; the script repaints it. Firebase (codeExchangeClient at the same `?v=ca0c5c39`) is imported only
+>     to sign in/out. **Shared computer** (tick on every sign-in form): `mmt-teacher-shared` {on,last,day}; any page with the
+>     script signs out everywhere after 2 h without use or on a new day. Unticked = stays signed in (Jeff's default).
+>   * The Teacher Platform now OPENS SIGNED IN when Firebase restores the teacher (`restoreSession`, `manualLogin` guard), and
+>     returns to sign-in if signed out in another tab.
+>   * `day-book/plan.js` (plain, defer, after mmtAccount.js): `<button data-plan="href" data-title data-kind>` on homepage rows
+>     (`rowHTML`, `.act.plan`) and Resources by Stage rows (`resourceHTML`, `.plan-btn`), hidden unless `html.mmt-teacher`. The
+>     picker lists **every class's lessons in the coming fortnight (14 days) — no stage filter (Jeff: lower-stage material is often
+>     set to older students; further ahead = plan in the Day Book)**; lessons tagged with the resource's content statements are
+>     "Suggested" (ideas match, else outcome match); companions (toolFamilies / homepage data-fam) as "Also add" ticks; "Save to
+>     <class> ideas". Choosing a lesson sets the **planning target** (`mmt-plan-target`): a chip ("Planning 8MA2 · Fri 5 Feb · P1 ·
+>     n added · Open lesson") and every later Add is ONE click into that lesson (buttons read "+ 8MA2" via `--mmt-plan-q`); the
+>     toast has Undo and Another lesson. Day Book data: this computer's cache first, then `cloud.pullWindow` (settings + lessons
+>     in the window). **plan.js COPIES the Day Book's calendar (allWeeks + slots) as `slotsOf`** — t8.py asserts they agree.
+>   * Writes go to an INBOX, never to lessons: `dayBooks/{CODE}/inbox/{id}` = {json:{op add|remove, key, cid, items, at}, createdAt}
+>     (`cloud.inboxAdd/inboxDrop`); the Day Book `takeInbox()` applies them (url-deduped by path, urls mapped to the catalogue's;
+>     a lesson gone from the timetable → the class's ideas), pushes, then `inboxClear`. Triggered after reconcile, on
+>     BroadcastChannel 'mmt-day-book', and on returning to the tab. Rules block `match /inbox/{itemId}` inside dayBooks
+>     (owner read/delete/create with keys json+createdAt, json < 20000, no update); emulator 102/102.
+>   * Day Book: `S.ideas[classId]` (synced) shown in the lesson's Resources card as "Saved for 8MA2" (+ Add moves it in);
+>     "Find resources for this lesson ↗" sets the target and opens `/resources/?plan=1#<first tagged statement>` (or `#stage-N`);
+>     `/day-book/?lesson=<key>` opens that lesson (the chip's Open lesson).
+>   * **`?v=` chain:** cloud.js → its stamp in day-book/index.html AND day-book/plan.js; plan.js → homepage + Resources by
+>     Stage; mmtAccount.js → homepage, Resources by Stage, Day Book, Teacher Platform. Tests: session scratch t8.py.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

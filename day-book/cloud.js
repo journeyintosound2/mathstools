@@ -31,7 +31,7 @@ import { recordFitsTask } from '../portal/shared/quizInsights.js?v=615c40de';
 
 /* Same SDK version as portal/shared/firebaseConfig.js — keep them in step. */
 import {
-  doc, getDoc, collection, getDocs, writeBatch, serverTimestamp, query, where,
+  doc, getDoc, collection, getDocs, writeBatch, serverTimestamp, query, where, addDoc, deleteDoc,
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const ROOT = 'dayBooks';
@@ -173,6 +173,55 @@ export async function setTask(className, quiz, dueAt){
     const res = await createDashboardTask({ className: UP(className), quizzes: [{ toolId: quiz.toolId, title: quiz.title, launchUrl: quiz.launchUrl }], dueAt: dueAt || null });
     return { ok: true, created: (res && res.created) || [] };
   } catch (err) { return { ok: false, error: (err && err.message) || 'Could not set the task.' }; }
+}
+
+/* ===========================================================================
+   FOR OTHER PAGES (2026-12-01): "Add to lesson" on the homepage and Resources by Stage.
+   They read the day book (settings + the lessons in a date window) and never
+   write lessons. What they add goes into an INBOX the Day Book empties:
+     dayBooks/{CODE}/inbox/{id}   { json, createdAt }   json = { op, key, cid, items, at, from }
+       op 'add'    → items into lesson `key` (or class `cid`'s ideas if key is '')
+       op 'remove' → items out of lesson `key` / the ideas (Undo)
+   so an open Day Book tab, with edits of its own not yet saved, never loses
+   either side. Applying is idempotent (urls are de-duplicated), so a Day Book
+   that applies an item and fails to delete it does no harm next time.
+   =========================================================================== */
+export async function pullWindow(code, fromDate, toDate){
+  try {
+    const db = getDb();
+    const main = await getDoc(doc(db, ROOT, code));
+    if (!main.exists()) return { ok: true, exists: false };
+    const snap = await getDocs(query(collection(db, ROOT, code, 'lessons'), where('key', '>=', fromDate), where('key', '<=', toDate + '|99')));
+    const lessons = {};
+    snap.forEach(d => { const v = d.data() || {}; if (v.key && typeof v.json === 'string') lessons[v.key] = v.json; });
+    return { ok: true, exists: true, settings: String(main.data().settingsJson || '{}'), lessons };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+export async function inboxAdd(code, item){
+  try {
+    const ref = await addDoc(collection(getDb(), ROOT, code, 'inbox'), { json: JSON.stringify(item), createdAt: serverTimestamp() });
+    return { ok: true, id: ref.id };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+export async function inboxDrop(code, id){
+  try { await deleteDoc(doc(getDb(), ROOT, code, 'inbox', id)); return { ok: true }; }
+  catch (err) { return { ok: false, error: friendly(err) }; }
+}
+export async function inboxTake(code){
+  try {
+    const snap = await getDocs(collection(getDb(), ROOT, code, 'inbox'));
+    const items = [];
+    snap.forEach(d => { try { const v = JSON.parse((d.data() || {}).json || 'null'); if (v) items.push(Object.assign({ id: d.id }, v)); } catch (e) {} });
+    items.sort((a, b) => (a.at || 0) - (b.at || 0));
+    return { ok: true, items };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
+}
+export async function inboxClear(code, ids){
+  try {
+    const db = getDb();
+    for (let i = 0; i < ids.length; i += BATCH){ const b = writeBatch(db); ids.slice(i, i + BATCH).forEach(id => b.delete(doc(db, ROOT, code, 'inbox', id))); await b.commit(); }
+    return { ok: true };
+  } catch (err) { return { ok: false, error: friendly(err) }; }
 }
 
 function friendly(err){

@@ -232,6 +232,17 @@ service cloud.firestore {
                          && request.resource.data.json.size() < 100000;
         allow delete: if isTeacher() && myTeacher() == teacherCode;
       }
+
+      // "Add to lesson" (2026-12-01): the homepage and Resources by Stage drop resources here,
+      // the Day Book applies them to the lessons and deletes them. Owner only; never edited.
+      match /inbox/{itemId} {
+        allow read, delete: if isTeacher() && myTeacher() == teacherCode;
+        allow create: if isTeacher() && myTeacher() == teacherCode
+                      && request.resource.data.keys().hasOnly(['json', 'createdAt'])
+                      && request.resource.data.json is string
+                      && request.resource.data.json.size() < 20000;
+        allow update: if false;
+      }
     }
 
     // Email log (2026-10-24): one doc per email sent from the admin console's

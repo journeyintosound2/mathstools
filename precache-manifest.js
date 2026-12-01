@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "7fc8c67aaf",
+ "version": "cb7a128102",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -202,6 +202,7 @@ self.MMT_PRECACHE = {
   "dashboards/teacher/teacher-facing.html",
   "day-book/cloud.js",
   "day-book/index.html",
+  "day-book/plan.js",
   "flip-cards/Angles-parallel-lines/1.png",
   "flip-cards/Angles-parallel-lines/10.png",
   "flip-cards/Angles-parallel-lines/11.png",
@@ -1289,6 +1290,7 @@ self.MMT_PRECACHE = {
   "portal/shared/geo/schools-au.json",
   "portal/shared/geo/suburbs-au.json",
   "portal/shared/location.js",
+  "portal/shared/mmtAccount.js",
   "portal/shared/mmtToolRegistry.js",
   "portal/shared/portalHandoff.js",
   "portal/shared/portalStyles.css",

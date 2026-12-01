@@ -374,6 +374,8 @@
   .sp-card h4{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
   .sp-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}
   .sp-form .field{margin:0}
+  .lg-shared{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;cursor:pointer;margin:0 0 12px;text-align:left}
+  .lg-shared input{margin-top:3px;width:17px;height:17px;flex:none}.lg-shared b{display:block;font-size:.88rem}.lg-shared small{display:block;font-size:.78rem;color:#64748b;font-weight:600;line-height:1.4}
   .sp-form .field input,.sp-form .field select{padding:9px 11px;font-size:.92rem;letter-spacing:0}
   .sp-acts{display:flex;gap:8px;align-items:center;margin-top:12px}
   .sp-acts .muted{font-size:.8rem}
@@ -544,6 +546,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MMT">
 <script src="../../pwa.js" defer></script>
+<script src="../shared/mmtAccount.js?v=1b2dbeec" defer></script>
 <!-- /mmt-pwa -->
 </head>
 <body>
@@ -573,6 +576,7 @@
     <div class="field" id="pinField" hidden><label for="pinInput">PIN</label>
       <input id="pinInput" type="password" placeholder="Your PIN" autocomplete="off" spellcheck="false"/>
     </div>
+    <label class="lg-shared"><input type="checkbox" id="sharedInput"/><span><b>This is a shared computer</b><small>Signs you out after 2 hours away, and at the end of the day. Leave it unticked on your own computer and you stay signed in across Mills Maths Tools.</small></span></label>
     <button class="btn primary" id="loginBtn" type="button" style="width:100%" disabled><span class="btn-spin" aria-hidden="true"></span>Connecting…</button>
     <div class="loginhint" id="loginHint">Getting a secure connection ready…</div>
     <div class="loginprog" id="loginProg"><i></i></div>
@@ -674,7 +678,7 @@
 <div id="printSheet" aria-hidden="true"></div>
 
 <script type="module">
-import { initPortal, loginTeacher, logout, normaliseCode, getDb, updateTeacherProfile, updateCachedProfile, createStudent, createClass, setClassActive, setAdventureTaskActive, createDashboardTask, updateDashboardTask, setDashboardTaskActive, updateStudent, manageStudents } from "../shared/codeExchangeClient.js?v=ca0c5c39";
+import { initPortal, loginTeacher, logout, normaliseCode, getDb, onAuth, getSession, updateTeacherProfile, updateCachedProfile, createStudent, createClass, setClassActive, setAdventureTaskActive, createDashboardTask, updateDashboardTask, setDashboardTaskActive, updateStudent, manageStudents } from "../shared/codeExchangeClient.js?v=ca0c5c39";
 import { COLLECTIONS } from "../shared/firebaseConfig.js";
 import { formatLocation } from "../shared/location.js";
 import { mountSchoolPicker, loadSchools } from "../shared/schoolPicker.js";
@@ -786,7 +790,7 @@ $("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("loginBtn"
 $("pinInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("loginBtn").click(); });
 $("codeToggle").addEventListener("click", ()=>{ const i=$("codeInput"); const hidden=i.type==="password"; i.type=hidden?"text":"password"; $("codeToggle").textContent=hidden?"Hide":"Show"; i.focus(); });
 $("loginBtn").addEventListener("click", doLogin);
-$("signoutBtn").addEventListener("click", async ()=>{ await logout(); location.reload(); });
+$("signoutBtn").addEventListener("click", async ()=>{ if(window.MMTAccount) window.MMTAccount.setShared(false); await logout(); location.reload(); });
 $("refreshBtn").addEventListener("click", ()=> refreshData($("refreshBtn")));
 $("profileBtn").addEventListener("click", openProfile);
 $("profileEditBtn").addEventListener("click", openProfile);
@@ -803,6 +807,31 @@ $("nudgeLater").addEventListener("click", ()=>{ try{ sessionStorage.setItem(NUDG
   const h=$("loginHint"); if(h){ h.textContent="Ready — enter your code and sign in."; h.classList.add("ready"); setTimeout(()=>h.classList.add("hidden"), 1800); }
 })();
 
+// ONE SIGN-IN FOR THE WHOLE SITE (2026-12-01): a teacher already signed in (here, on the
+// homepage, the Day Book or MMT Screen) opens straight onto the dashboard. Firebase is the
+// judge: only a restored "mmt-teacher" user counts, never the cached profile alone. Signed out
+// in another tab later = back to the sign-in page.
+let manualLogin=false;
+(function restoreSession(){
+  const s=getSession(); let shown=false, settled=false;
+  const btn=$("loginBtn");
+  if(s && s.role==="teacher" && s.profile){ btn.disabled=true; btn.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Opening your dashboard…'; }
+  onAuth(async user=>{
+    if(manualLogin){ if(!user && teacher) location.reload(); return; }
+    if(shown){ if(!user) location.reload(); return; }
+    if(settled) return;
+    const cur=getSession();
+    if(!user || !cur || cur.role!=="teacher" || !cur.profile){
+      if(!user){ settled=true; if(btn.innerHTML.includes("Opening")){ btn.disabled=false; btn.textContent="Sign in"; } }
+      return;
+    }
+    settled=true;
+    if(teacher) { shown=true; return; }          // signed in by the form on this page
+    try{ teacher=cur.profile; await loadData(); showDashboard(); shown=true; if(PENDING_TASK) openPendingTask(); }
+    catch(err){ console.warn("Could not open the dashboard:", err); teacher=null; btn.disabled=false; btn.textContent="Sign in"; showMsg("Could not open your dashboard. Sign in again.","bad"); }
+  });
+})();
+
 // Tile wiring
 $("tileAddStudent").addEventListener("click", openAddStudent);
 $("tileAddClass").addEventListener("click", openAddClass);
@@ -817,6 +846,7 @@ if(PENDING_TASK) showMsg(`Sign in to set ${PENDING_TASK.title?"“"+PENDING_TASK
 async function doLogin(){
   const code = normaliseCode($("codeInput").value);
   if(!code){ showMsg("Enter your teacher code first.","bad"); return; }
+  manualLogin=true;
   const btn=$("loginBtn"), prog=$("loginProg");
   // Stay in a loading state through BOTH sign-in AND the dashboard data load so
   // the button never flips back to a clickable "Sign in" mid-load (which looked
@@ -833,6 +863,7 @@ async function doLogin(){
     showMsg(res.error || "Could not sign in.","bad"); return;
   }
   btn.innerHTML='<span class="btn-spin" aria-hidden="true"></span>Loading your dashboard…';
+  if(window.MMTAccount) window.MMTAccount.setShared($("sharedInput").checked);
   teacher = res.profile;
   await loadData();
   showDashboard();

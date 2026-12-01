@@ -1,0 +1,394 @@
+/* ===========================================================================
+   "Add to lesson" — plan lessons while browsing (2026-12-01).
+
+   A plain script (defer) on the homepage and Resources by Stage, after
+   /portal/shared/mmtAccount.js. Teacher-only: every button is hidden by CSS
+   unless <html> has the class "mmt-teacher" (set by mmtAccount.js).
+
+   A page marks a resource with  <button data-plan="<href>" data-title data-kind>.
+   Clicking it offers the teacher's lessons in the COMING FORTNIGHT, for every
+   class (no stage filter: lower-stage material is often set to older students;
+   planning further ahead belongs in the Day Book). Lessons tagged with the
+   resource's content statements are suggested first. A class's Ideas list takes
+   anything that has no lesson yet.
+
+   Once a lesson is chosen it is the PLANNING TARGET (localStorage
+   mmt-plan-target): a chip says which lesson is being built, and every later
+   "Add" goes straight there in one click. The Day Book's "Find resources" sets
+   the same target.
+
+   Nothing here writes a lesson. Additions go to the teacher's inbox
+   (dayBooks/{CODE}/inbox, see day-book/cloud.js), which the Day Book empties,
+   so an open Day Book tab never overwrites them or is overwritten.
+
+   THE CALENDAR (weeks, slots) IS COPIED from day-book/index.html (allWeeks,
+   slots). Keep the two in step: the Day Book tests compare them.
+   =========================================================================== */
+(function(){
+  'use strict';
+  var CLOUD_URL = '/day-book/cloud.js?v=54e3a6fc';      // the same ?v= as day-book/index.html
+  var TARGET = 'mmt-plan-target', LS_DB = 'mmt.dayBook.v1.t.';
+  var DAYS = 14;
+  var cloudP = null, DATA = null, POP = null, TOASTT = null;
+
+  /* ---------- small helpers ---------- */
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+  var pad = function(n){ return String(n).padStart(2, '0'); };
+  var ds = function(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var pd = function(s){ var a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+  var addD = function(s, n){ var d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+  var dowOf = function(s){ return pd(s).getDay(); };
+  var mondayOf = function(s){ var w = dowOf(s); return addD(s, w === 0 ? -6 : 1 - w); };
+  var WDS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var fmt = function(s){ var d = pd(s); return WDS[d.getDay()] + ' ' + d.getDate() + ' ' + MONS[d.getMonth()]; };
+  var today = function(){ return ds(new Date()); };
+  var norm = function(u){ try { u = new URL(u, location.origin).pathname; } catch(e){ u = String(u || '').split(/[?#]/)[0]; } try { u = decodeURIComponent(u); } catch(e){} return u.replace(/\/index\.html$/i, '/').toLowerCase(); };
+  function teacher(){ return window.MMTAccount ? window.MMTAccount.teacher() : null; }
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
+  function cloud(){
+    if (!cloudP) cloudP = (window.MMTAccount ? window.MMTAccount.client() : Promise.resolve()).then(function(){ return import(CLOUD_URL); }).catch(function(e){ cloudP = null; throw e; });
+    return cloudP;
+  }
+  var KIND_OF_TYPE = { interactive:'Teacher tool', worksheet:'Worksheet creator', quiz:'Student quiz', lesson:'Lesson plan', game:'Game', flip:'Flip cards' };
+
+  /* ---------- the calendar (copied from the Day Book: allWeeks + slots) ---------- */
+  function slotsOf(S){
+    var by = {}, terms = (S.terms || []).map(function(t, i){ return Object.assign({ i: i }, t); }).filter(function(t){ return t.start && t.end && t.start <= t.end; });
+    var inTerm = function(d, ti){ var t = S.terms[ti]; return t && d >= t.start && d <= t.end; };
+    (S.classes || []).forEach(function(c){ by[c.id] = []; });
+    var periods = (S.periods || []).length, tt = S.tt || {}, off = S.offDays || {}, can = S.cancelled || {};
+    terms.forEach(function(t){
+      var m0 = mondayOf(t.start);
+      for (var n = 1; n < 60; n++){
+        var mon = addD(m0, 7 * (n - 1)); if (mon > t.end) break;
+        var ab = (n % 2 === 1) ? t.w1 : (t.w1 === 'A' ? 'B' : 'A');
+        for (var k = 0; k < 5; k++){
+          var d = addD(mon, k);
+          if (!inTerm(d, t.i) || off[d]) continue;
+          for (var p = 0; p < periods; p++){
+            var cid = tt[ab + (k + 1) + '|' + p];
+            if (!cid || !by[cid]) continue;
+            var key = d + '|' + p;
+            by[cid].push({ key: key, cid: cid, date: d, p: p, ti: t.i, week: n, ab: ab, cancelled: can[key] || null });
+          }
+        }
+      }
+    });
+    Object.keys(by).forEach(function(cid){ var ti = -1, n = 0; by[cid].forEach(function(s){ if (s.ti !== ti){ ti = s.ti; n = 0; } if (!s.cancelled) s.n = ++n; }); });
+    return by;
+  }
+  window.__MMTPlanSlots = slotsOf;     // the Day Book tests compare this with its own
+
+  /* ---------- the day book: this computer's copy first, the account's after ---------- */
+  function fromJSON(settings, lessonJson){
+    var S = {}; try { S = JSON.parse(settings || '{}') || {}; } catch(e){}
+    S.lessons = {}; Object.keys(lessonJson || {}).forEach(function(k){ try { S.lessons[k] = JSON.parse(lessonJson[k]); } catch(e){} });
+    return S;
+  }
+  function loadData(cb){
+    var t = teacher(); if (!t) return;
+    var local = read(LS_DB + t.code);
+    if (local && local.classes){ DATA = { code: t.code, S: local, src: 'local' }; cb(); }
+    else if (!DATA || DATA.code !== t.code){ DATA = { code: t.code, S: null, src: 'loading' }; cb(); }
+    var from = today(), to = addD(from, DAYS - 1);
+    cloud().then(function(m){ return m.pullWindow(t.code, from, to); }).then(function(r){
+      if (!teacher() || teacher().code !== t.code) return;
+      if (!r.ok){ if (!DATA.S){ DATA.src = 'error'; DATA.err = r.error; } cb(); return; }
+      if (!r.exists){ if (!DATA.S){ DATA.S = {}; DATA.src = 'none'; } cb(); return; }
+      var S = fromJSON(r.settings, r.lessons);
+      if (DATA.S && DATA.S.lessons){ Object.keys(DATA.S.lessons).forEach(function(k){ if (k < from && !S.lessons[k]) S.lessons[k] = DATA.S.lessons[k]; }); }
+      DATA = { code: t.code, S: S, src: 'cloud' }; cb();
+    }).catch(function(){ if (!DATA.S){ DATA.src = 'error'; DATA.err = 'Could not reach your account.'; } cb(); });
+  }
+  function clsOf(S, id){ return (S.classes || []).find(function(c){ return c.id === id; }) || null; }
+  function upcoming(S){
+    var from = today(), to = addD(from, DAYS - 1), by = slotsOf(S), out = [];
+    Object.keys(by).forEach(function(cid){ by[cid].forEach(function(s){ if (!s.cancelled && s.date >= from && s.date <= to) out.push(s); }); });
+    out.sort(function(a, b){ return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    return out;
+  }
+
+  /* ---------- what the resource is ---------- */
+  function info(btn){
+    var href = btn.getAttribute('data-plan'), abs = href;
+    try { var uu = new URL(href, location.href); if (uu.origin === location.origin) abs = decodeURI(uu.pathname); } catch(e){}
+    var r = { url: abs, title: btn.getAttribute('data-title') || '', kind: btn.getAttribute('data-kind') || 'link', ideas: [], codes: [], also: [] };
+    var key = norm(href);
+    var L = window.MMT_TOOL_LINKS, F = window.MMT_TOOL_FAMILIES;
+    if (L){
+      var rowOf = {};
+      Object.keys(L).forEach(function(code){ (L[code] || []).forEach(function(x){
+        if (!x || !x.url) return; var k = norm(x.url); if (!rowOf[k]) rowOf[k] = x;
+        if (k === key){ if (r.codes.indexOf(code) < 0) r.codes.push(code); (x.ideas || []).forEach(function(id){ r.ideas.push(code + '/' + id); }); if (x.kind) r.kind = x.kind; }
+      }); });
+      if (F){
+        var fam = null;
+        Object.keys(F).forEach(function(tool){ var ms = [tool].concat(F[tool] || []); if (!fam && ms.some(function(u){ return norm(u) === key; })) fam = ms; });
+        (fam || []).forEach(function(u){ if (norm(u) === key) return; var x = rowOf[norm(u)]; if (x) r.also.push({ url: x.url, title: x.title, kind: x.kind || 'link' }); });
+      }
+    } else {
+      var card = Array.prototype.slice.call(document.querySelectorAll('a.resource-card[href]')).find(function(a){ return norm(a.getAttribute('href')) === key; });
+      if (card){
+        r.ideas = String(card.getAttribute('data-ideas') || '').split(/\s+/).filter(Boolean);
+        r.codes = String(card.getAttribute('data-codes') || '').split(/\s+/).filter(Boolean);
+        var fid = card.getAttribute('data-fam');
+        if (fid) Array.prototype.forEach.call(document.querySelectorAll('a.resource-card[data-fam="' + fid.replace(/"/g, '') + '"]'), function(a){
+          if (a === card) return; var h = a.querySelector('h4');
+          r.also.push({ url: a.getAttribute('href'), title: h ? h.textContent.trim() : a.getAttribute('href'), kind: KIND_OF_TYPE[a.getAttribute('data-type')] || 'link' });
+        });
+      }
+    }
+    if (KIND_OF_TYPE[r.kind]) r.kind = KIND_OF_TYPE[r.kind];
+    return r;
+  }
+  function matchOf(L, r){
+    var st = (L && L.stmts) || []; if (!st.length) return 0;
+    if (st.some(function(k){ return r.ideas.indexOf(k) >= 0; })) return 2;
+    if (st.some(function(k){ return r.codes.indexOf(String(k).split('/')[0]) >= 0; })) return 1;
+    return 0;
+  }
+  var hasUrl = function(list, url){ var k = norm(url); return (list || []).some(function(x){ return norm(x.url) === k; }); };
+
+  /* ---------- planning target ---------- */
+  function target(){
+    var t = teacher(), g = read(TARGET);
+    if (!t || !g || g.code !== t.code || !g.key || g.date < today()) return null;
+    return g;
+  }
+  function setTarget(g){ try { if (g) localStorage.setItem(TARGET, JSON.stringify(g)); else localStorage.removeItem(TARGET); } catch(e){} paintTarget(); }
+  function slotLabel(S, s){ var c = clsOf(S, s.cid); return (c ? c.name : 'Class') + ' · ' + fmt(s.date) + ' · P' + (s.p + 1); }
+  function paintTarget(){
+    var g = target(), chip = document.getElementById('planChip');
+    document.documentElement.classList.toggle('mmt-plan', !!g);
+    document.documentElement.style.setProperty('--mmt-plan-q', g ? JSON.stringify('+ ' + g.cls) : '""');
+    if (!g){ if (chip) chip.remove(); return; }
+    if (!chip){ chip = document.createElement('div'); chip.id = 'planChip'; chip.setAttribute('role', 'status'); document.body.appendChild(chip); }
+    chip.innerHTML = '<span class="pc-ic" aria-hidden="true">' + ICON.book + '</span><span class="pc-t"><small>Planning</small><b>' + esc(g.label) + '</b>' + (g.title ? '<em>' + esc(g.title) + '</em>' : '') + '</span>' +
+      (g.count ? '<span class="pc-n">' + g.count + ' added</span>' : '') +
+      '<a class="pc-open" href="/day-book/?lesson=' + encodeURIComponent(g.key) + '" target="_blank" rel="noopener">Open lesson</a>' +
+      '<button type="button" class="pc-x" data-plan-act="stop" aria-label="Stop planning this lesson" title="Stop planning this lesson">&times;</button>';
+  }
+
+  /* ---------- sending ---------- */
+  function send(op, key, cid, items, label, tgt){
+    var t = teacher(); if (!t) return Promise.resolve({ ok: false });
+    var it = { op: op, key: key || '', cid: cid, items: items, at: Date.now(), from: location.pathname };
+    return cloud().then(function(m){ return m.inboxAdd(t.code, it); }).then(function(r){
+      if (r.ok){ try { new BroadcastChannel('mmt-day-book').postMessage({ type: 'inbox' }); } catch(e){} }
+      return r;
+    }).catch(function(){ return { ok: false, error: 'Could not reach your account.' }; });
+  }
+  function add(r, extra, s, S){
+    var c = clsOf(S, s.cid), items = [{ url: r.url, title: r.title, kind: r.kind }].concat(extra || []);
+    var L = (S.lessons || {})[s.key];
+    var fresh = items.filter(function(x){ return !hasUrl(L && L.res, x.url); });
+    if (!fresh.length){ toast('Already in ' + slotLabel(S, s)); return; }
+    var g = target(), label = slotLabel(S, s);
+    var count = (g && g.key === s.key ? g.count || 0 : 0) + fresh.length;
+    setTarget({ code: DATA.code, key: s.key, cid: s.cid, cls: c ? c.name : 'Class', date: s.date, label: label, title: (L && L.title) || '', count: count });
+    toast('Adding to ' + label + '…');
+    send('add', s.key, s.cid, fresh).then(function(res){
+      if (!res.ok){ toast(res.error || 'Could not add it. Try again.'); return; }
+      if (L){ L.res = (L.res || []).concat(fresh); } else if (S.lessons){ S.lessons[s.key] = { title: '', res: fresh.slice(), stmts: [] }; }
+      toast('Added to ' + label, { undo: function(){ undo(res.id, s.key, s.cid, fresh, label); }, other: r });
+    });
+  }
+  function save(r, extra, cid, S){
+    var c = clsOf(S, cid), items = [{ url: r.url, title: r.title, kind: r.kind }].concat(extra || []);
+    toast('Saving to ' + (c ? c.name : 'class') + ' ideas…');
+    send('add', '', cid, items).then(function(res){
+      if (!res.ok){ toast(res.error || 'Could not save it. Try again.'); return; }
+      toast('Saved to ' + (c ? c.name : 'class') + ' ideas', { undo: function(){ undo(res.id, '', cid, items, (c ? c.name : 'class') + ' ideas'); } });
+    });
+  }
+  function undo(id, key, cid, items, label){
+    var t = teacher(); if (!t) return;
+    cloud().then(function(m){ return m.inboxDrop(t.code, id).then(function(){ return send('remove', key, cid, items); }); }).then(function(){
+      var g = target(); if (g && g.key === key){ g.count = Math.max(0, (g.count || 0) - items.length); setTarget(g); }
+      if (DATA && DATA.S && DATA.S.lessons && DATA.S.lessons[key]){ var L = DATA.S.lessons[key]; L.res = (L.res || []).filter(function(x){ return !hasUrl(items, x.url); }); }
+      toast('Removed from ' + label);
+    });
+  }
+
+  /* ---------- the picker ---------- */
+  var ICON = {
+    book: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h1V4H7Zm3 0v16h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-7Zm2 3h4v1.8h-4V7Zm0 3.6h4v1.8h-4v-1.8Z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>'
+  };
+  function open(btn){
+    close();
+    var r = info(btn);
+    POP = { btn: btn, r: r, cid: null, also: {} };
+    r.also.forEach(function(x, i){ POP.also[i] = false; });
+    var el = document.createElement('div'); el.id = 'planPop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Add to a lesson');
+    document.body.appendChild(el); POP.el = el;
+    render(); place();
+    loadData(function(){ if (POP && POP.el === el){ render(); place(); } });
+  }
+  function close(){ if (POP && POP.el) POP.el.remove(); POP = null; }
+  function place(){
+    if (!POP) return; var el = POP.el;
+    if (innerWidth < 640){ el.className = 'sheet'; el.style.left = el.style.top = ''; return; }
+    el.className = '';
+    var b = POP.btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    var x = Math.min(innerWidth - w - 12, Math.max(12, b.right - w)), y = b.bottom + 8;
+    if (y + h > innerHeight - 12) y = Math.max(12, b.top - h - 8);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+  }
+  function lessonRow(S, s, m){
+    var L = (S.lessons || {})[s.key] || null, c = clsOf(S, s.cid), have = hasUrl(L && L.res, POP.r.url);
+    var g = target(), cur = g && g.key === s.key;
+    return '<button type="button" class="pp-l' + (have ? ' have' : '') + (cur ? ' cur' : '') + '" data-plan-act="lesson" data-key="' + esc(s.key) + '" style="--cc:' + esc(colourOf(c)) + '">' +
+      '<span class="pp-when"><b>' + esc(fmt(s.date)) + '</b><small>P' + (s.p + 1) + (s.n ? ' · L' + s.n : '') + '</small></span>' +
+      '<span class="pp-what"><b>' + (POP.cid ? '' : '<i>' + esc(c ? c.name : '') + '</i> ') + esc((L && L.title) || 'Not planned yet') + '</b>' +
+        (have ? '<small>Already in this lesson</small>' : m === 2 ? '<small class="m">Teaches the same content</small>' : m === 1 ? '<small class="m">Same outcome</small>' : (L && (L.res || []).length) ? '<small>' + L.res.length + ' resource' + (L.res.length === 1 ? '' : 's') + '</small>' : '') + '</span>' +
+      (cur ? '<span class="pp-tag">Planning</span>' : '') + '</button>';
+  }
+  var PAL = ['#2563eb','#0d9488','#7c3aed','#ea580c','#db2777','#16a34a','#ca8a04','#0891b2','#dc2626','#4f46e5'];
+  function colourOf(c){ return PAL[(c && c.col) || 0] || PAL[0]; }
+  function render(){
+    if (!POP) return;
+    var r = POP.r, h = '<div class="pp-h"><div><small>Add to a lesson</small><b>' + esc(r.title || 'This resource') + '</b></div><button type="button" class="pp-x" data-plan-act="close" aria-label="Close">&times;</button></div>';
+    var S = DATA && DATA.S;
+    if (!DATA || DATA.src === 'loading') h += '<div class="pp-msg">Opening your Day Book…</div>';
+    else if (DATA.src === 'error' && !S) h += '<div class="pp-msg">' + esc(DATA.err || 'Could not open your Day Book.') + '</div>';
+    else if (!S || !(S.classes || []).length || !Object.keys(S.tt || {}).length){
+      h += '<div class="pp-msg">Set up your Day Book first. Your classes and timetable tell Add to lesson when your lessons are.<br><a href="/day-book/" target="_blank" rel="noopener">Open the Day Book</a></div>';
+    } else {
+      var up = upcoming(S);
+      var classes = (S.classes || []).filter(function(c){ return up.some(function(s){ return s.cid === c.id; }); });
+      classes.sort(function(a, b){ var x = up.find(function(s){ return s.cid === a.id; }).key, y = up.find(function(s){ return s.cid === b.id; }).key; return x < y ? -1 : 1; });
+      if (!up.length){
+        h += '<div class="pp-msg">No lessons in the next fortnight. Save it to a class\'s ideas, or plan further ahead in the Day Book.</div><div class="pp-ideas">' +
+          (S.classes || []).map(function(c){ return '<button type="button" class="pp-idea" data-plan-act="idea" data-cid="' + esc(c.id) + '">' + ICON.bulb + 'Save to ' + esc(c.name) + ' ideas</button>'; }).join('') + '</div>';
+      } else {
+        var sugg = up.map(function(s){ return { s: s, m: matchOf((S.lessons || {})[s.key], r) }; }).filter(function(x){ return x.m; })
+          .sort(function(a, b){ return (b.m - a.m) || (a.s.key < b.s.key ? -1 : 1); }).slice(0, 3);
+        if (r.also.length) h += '<div class="pp-also"><span>Also add</span>' + r.also.map(function(x, i){ return '<label><input type="checkbox" data-plan-also="' + i + '"' + (POP.also[i] ? ' checked' : '') + '>' + esc(shortKind(x)) + '</label>'; }).join('') + '</div>';
+        if (!POP.cid) POP.cid = (target() && classes.some(function(c){ return c.id === target().cid; })) ? target().cid : null;
+        if (sugg.length && !POP.cid){
+          h += '<div class="pp-sec">' + ICON.star + 'Suggested</div><div class="pp-list">' + sugg.map(function(x){ return lessonRow(S, x.s, x.m); }).join('') + '</div>';
+        }
+        h += '<div class="pp-sec">Your classes · next two weeks</div><div class="pp-cls" role="tablist">' + classes.map(function(c){
+          return '<button type="button" role="tab" data-plan-act="cls" data-cid="' + esc(c.id) + '" aria-selected="' + (POP.cid === c.id) + '" style="--cc:' + esc(colourOf(c)) + '"><i></i>' + esc(c.name) + '</button>';
+        }).join('') + '</div>';
+        if (POP.cid){
+          var mine = up.filter(function(s){ return s.cid === POP.cid; }), c = clsOf(S, POP.cid);
+          h += '<div class="pp-list">' + mine.map(function(s){ return lessonRow(S, s, matchOf((S.lessons || {})[s.key], r)); }).join('') + '</div>' +
+            '<button type="button" class="pp-idea" data-plan-act="idea" data-cid="' + esc(POP.cid) + '">' + ICON.bulb + 'Save to ' + esc(c ? c.name : '') + ' ideas <small>for a lesson later on</small></button>';
+        } else if (!sugg.length) h += '<p class="pp-hint">Choose a class to see its lessons.</p>';
+      }
+      if (DATA.src === 'local') h += '<p class="pp-sync">Checking your account for changes…</p>';
+    }
+    h += '<div class="pp-f"><a href="/day-book/" target="_blank" rel="noopener">Plan further ahead in the Day Book</a></div>';
+    POP.el.innerHTML = h;
+  }
+  function shortKind(x){
+    var k = String(x.kind || '');
+    var w = /quiz/i.test(k) ? 'Quiz' : /worksheet/i.test(k) ? 'Worksheet' : /lesson/i.test(k) ? 'Lesson plan' : /tool/i.test(k) ? 'Interactive' : '';
+    return w ? w + ': ' + x.title : x.title;
+  }
+  function chosenAlso(){ return POP.r.also.filter(function(x, i){ return POP.also[i]; }); }
+
+  /* ---------- toast ---------- */
+  function toast(msg, o){
+    o = o || {};
+    var el = document.getElementById('planToast');
+    if (!el){ el = document.createElement('div'); el.id = 'planToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.innerHTML = '<span>' + esc(msg) + '</span>' + (o.undo ? '<button type="button" data-plan-act="undo">Undo</button>' : '') + (o.other ? '<button type="button" data-plan-act="other">Another lesson</button>' : '');
+    el.className = 'show';
+    TOAST = o;
+    clearTimeout(TOASTT); TOASTT = setTimeout(function(){ el.className = ''; }, o.undo ? 7000 : 2600);
+  }
+  var TOAST = {};
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var pb = t.closest && t.closest('[data-plan]');
+    if (pb){
+      e.preventDefault(); e.stopPropagation();
+      if (!teacher()){ if (window.MMTAccount) window.MMTAccount.signIn(); return; }
+      var g = target();
+      if (g && !e.altKey){            // planning mode: one click, straight into the lesson being built
+        var r = info(pb), done = false; close();
+        loadData(function(){ if (done || !DATA.S || DATA.src === 'loading') return; done = true;
+          var s = (slotsOf(DATA.S)[g.cid] || []).find(function(x){ return x.key === g.key; });
+          if (!s || s.cancelled){ setTarget(null); toast('That lesson is no longer on your timetable'); return; }
+          add(r, [], s, DATA.S); });
+        return;
+      }
+      open(pb); return;
+    }
+    var a = t.closest && t.closest('[data-plan-act]');
+    if (!a){ if (POP && !POP.el.contains(t)) close(); return; }
+    var act = a.getAttribute('data-plan-act');
+    if (act === 'close') close();
+    else if (act === 'stop') setTarget(null);
+    else if (act === 'cls'){ POP.cid = POP.cid === a.getAttribute('data-cid') ? null : a.getAttribute('data-cid'); render(); place(); }
+    else if (act === 'lesson'){
+      var S = DATA.S, key = a.getAttribute('data-key'), s = upcoming(S).find(function(x){ return x.key === key; });
+      if (s){ var r2 = POP.r, ex = chosenAlso(); close(); add(r2, ex, s, S); }
+    }
+    else if (act === 'idea'){ var r3 = POP.r, ex2 = chosenAlso(), cid = a.getAttribute('data-cid'), S2 = DATA.S; close(); save(r3, ex2, cid, S2); }
+    else if (act === 'undo'){ var u = TOAST.undo; TOAST = {}; document.getElementById('planToast').className = ''; if (u) u(); }
+    else if (act === 'other'){
+      var o = TOAST.other, ub = TOAST.undo; TOAST = {}; document.getElementById('planToast').className = '';
+      if (ub) ub();
+      var b = Array.prototype.slice.call(document.querySelectorAll('[data-plan]')).find(function(x){ return norm(x.getAttribute('data-plan')) === norm(o.url); });
+      if (b){ setTarget(null); open(b); }
+    }
+  }, true);
+  document.addEventListener('change', function(e){ var i = e.target.getAttribute && e.target.getAttribute('data-plan-also'); if (i != null && POP){ POP.also[+i] = e.target.checked; } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && POP){ close(); } });
+  window.addEventListener('resize', function(){ if (POP) place(); });
+  window.addEventListener('scroll', function(){ if (POP && POP.el.className !== 'sheet') place(); }, { passive: true });
+  window.addEventListener('storage', function(e){ if (e.key === TARGET) paintTarget(); });
+  window.addEventListener('mmt:teacher', function(){ DATA = null; close(); paintTarget(); });
+
+  /* ---------- styles ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    'html:not(.mmt-teacher) [data-plan]{display:none !important}' +
+    'html.mmt-plan [data-plan]::after{content:var(--mmt-plan-q);font-size:.72rem;font-weight:900;white-space:nowrap;margin-left:.2rem}' +
+    '#planPop{position:fixed;z-index:3600;width:380px;max-width:calc(100vw - 24px);max-height:min(78vh,620px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 26px 60px rgba(10,27,69,.28);padding:12px;font-family:inherit;animation:ppIn .14s ease}' +
+    '#planPop.sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:82vh;border-radius:20px 20px 0 0}' +
+    '#planPop *,#planPop *::before,#planPop *::after,#planChip *{box-sizing:border-box}' +
+    '@keyframes ppIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}' +
+    '.pp-h{display:flex;align-items:flex-start;gap:10px;padding:2px 2px 10px}.pp-h div{flex:1;min-width:0}.pp-h small{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:#64748b}.pp-h b{display:block;font-size:1rem;font-weight:900;line-height:1.25}' +
+    '.pp-x{border:0;background:#f1f5f9;width:30px;height:30px;border-radius:9px;font-size:20px;line-height:1;cursor:pointer;color:#475569;flex:none}' +
+    '.pp-msg{font-size:.88rem;color:#475569;line-height:1.5;padding:10px 4px}.pp-msg a{font-weight:850;color:#1d4ed8}' +
+    '.pp-sec{display:flex;align-items:center;gap:6px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:#64748b;margin:8px 2px 6px}.pp-sec svg{width:13px;height:13px;color:#d97706}' +
+    '.pp-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}' +
+    '.pp-l{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;border:1px solid #e2e8f0;border-left:4px solid var(--cc);border-radius:11px;background:#fff;padding:7px 10px;cursor:pointer;color:inherit}' +
+    '.pp-l:hover{background:#f8fafc;border-color:#cbd5e1;border-left-color:var(--cc)}.pp-l.cur{background:#eff6ff}' +
+    '.pp-l.have{opacity:.6}' +
+    '.pp-when{flex:0 0 84px}.pp-when b{display:block;font-size:.84rem;font-weight:900}.pp-when small{display:block;font-size:.72rem;color:#64748b;font-weight:750}' +
+    '.pp-what{flex:1;min-width:0}.pp-what b{display:block;font-size:.84rem;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-what i{font-style:normal;color:var(--cc);font-weight:900}' +
+    '.pp-what small{display:block;font-size:.72rem;color:#64748b;font-weight:700}.pp-what small.m{color:#15803d}' +
+    '.pp-tag{font-size:.68rem;font-weight:900;color:#1d4ed8;background:#dbeafe;border-radius:6px;padding:2px 6px}' +
+    '.pp-cls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pp-cls button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.82rem;font-weight:850;border:1.5px solid #e2e8f0;background:#fff;border-radius:999px;padding:4px 11px 4px 8px;cursor:pointer;color:#0f172a}' +
+    '.pp-cls button i{width:9px;height:9px;border-radius:50%;background:var(--cc)}.pp-cls button[aria-selected="true"]{border-color:var(--cc);background:#f8fafc;box-shadow:inset 0 0 0 1px var(--cc)}' +
+    '.pp-hint{font-size:.82rem;color:#64748b;margin:2px 4px 6px}' +
+    '.pp-idea{display:flex;align-items:center;gap:7px;width:100%;margin-top:7px;font:inherit;font-size:.82rem;font-weight:850;color:#4338ca;background:#fff;border:1.5px dashed #c7d2fe;border-radius:11px;padding:8px 10px;cursor:pointer;text-align:left}.pp-idea:hover{background:#eef2ff}.pp-idea svg{width:15px;height:15px;flex:none}.pp-idea small{font-weight:700;color:#64748b}' +
+    '.pp-ideas{display:grid;gap:5px}' +
+    '.pp-also{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 6px;padding:8px 10px;background:#f8fafc;border-radius:11px;font-size:.8rem;font-weight:750}.pp-also span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:#64748b}.pp-also label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}' +
+    '.pp-sync{font-size:.72rem;color:#94a3b8;margin:8px 4px 0}' +
+    '.pp-f{margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:.78rem}.pp-f a{color:#1d4ed8;font-weight:800}' +
+    '#planChip{position:fixed;z-index:3500;right:16px;bottom:16px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);background:#0f2a5c;color:#fff;border-radius:16px;padding:8px 8px 8px 12px;box-shadow:0 16px 40px rgba(10,27,69,.35);font-family:inherit}' +
+    '#planChip .pc-ic svg{width:18px;height:18px;color:#a5b4fc;display:block}#planChip .pc-t{min-width:0}#planChip small{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:#a5b4fc}' +
+    '#planChip b{display:block;font-size:.86rem;font-weight:900;white-space:nowrap}#planChip em{display:block;font-style:normal;font-size:.74rem;color:#cbd5e1;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#planChip .pc-n{font-size:.74rem;font-weight:900;background:#1d4ed8;border-radius:999px;padding:3px 9px;white-space:nowrap}' +
+    '#planChip .pc-open{font-size:.8rem;font-weight:900;color:#0f2a5c;background:#fbbf24;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}' +
+    '#planChip .pc-x{border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:9px;font-size:18px;cursor:pointer}' +
+    '#planToast{position:fixed;z-index:3700;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#0f172a;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-size:.88rem;font-weight:750;box-shadow:0 16px 40px rgba(15,23,42,.35);transition:opacity .16s ease,transform .16s ease;max-width:calc(100vw - 24px)}' +
+    '#planToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#planToast button{border:0;background:none;color:#fbbf24;font:inherit;font-weight:900;cursor:pointer;padding:2px 4px;white-space:nowrap}' +
+    'html.mmt-plan #planToast{bottom:84px}' +
+    '@media (max-width:640px){#planChip{left:12px;right:12px;bottom:12px}#planChip em,#planChip .pc-n{display:none}}';
+  document.head.appendChild(css);
+
+  function boot(){ paintTarget(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.MMTPlan = { target: target, setTarget: setTarget, upcoming: upcoming };
+})();
