@@ -216,6 +216,12 @@
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
     bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>'
   };
+  function hostAnchor(btn){
+    var m = btn.closest('.fam-menu'); if (!m) return btn;
+    var opener = document.querySelector('.fam-btn[aria-expanded="true"]') || btn;
+    if (typeof window.MMTCloseFamMenu === 'function') window.MMTCloseFamMenu(); else m.hidden = true;
+    return opener;
+  }
   function open(btn){
     close();
     var r = info(btn);
@@ -291,12 +297,112 @@
   }
   function chosenAlso(){ return POP.r.also.filter(function(x, i){ return POP.also[i]; }); }
 
+  /* =====================================================================
+     SET AS TASK (2026-12-01): any student quiz marked <button data-task="href"
+     data-title [data-whole]> sets a Teacher Platform online task right here,
+     through the platform's own createDashboardTask (cloud.setTask), for one of
+     the teacher's platform classes. A whole-topic quiz needs a level, so it hands
+     over to the Teacher Platform's Set an Online Task (?settask=).
+     ===================================================================== */
+  var CLASS_KEY = 'mmt-ot-class';      // the Teacher Platform remembers the last class here too
+  var PLAT = null;                     // {code, classes, tasks, at}
+  function isWhole(btn, url){
+    if (btn.hasAttribute('data-whole')) return true;
+    var W = window.MMT_WHOLE_TOPIC_QUIZZES; if (!W) return false;
+    var k = norm(url); return Object.keys(W).some(function(u){ return norm(u) === k; });
+  }
+  function dueFor(kind){
+    var t = today();
+    if (kind === 'fri'){ var d = t; while (dowOf(d) !== 5) d = addD(d, 1); return d; }
+    if (kind === '7') return addD(t, 7);
+    if (kind === 'tomorrow'){ var n = addD(t, 1); while (dowOf(n) === 0 || dowOf(n) === 6) n = addD(n, 1); return n; }
+    return '';
+  }
+  function loadPlat(cb){
+    var t = teacher(); if (!t) return;
+    if (PLAT && PLAT.code === t.code && Date.now() - PLAT.at < 120000){ cb(); return; }
+    cloud().then(function(m){ return Promise.all([m.platformClasses(t.code), m.dashTasks(t.code)]); }).then(function(r){
+      if (!teacher() || teacher().code !== t.code) return;
+      PLAT = r[0].ok ? { code: t.code, classes: r[0].classes, tasks: r[1].ok ? r[1].tasks : [], at: Date.now() } : { code: t.code, err: r[0].error, at: 0 };
+      cb();
+    }).catch(function(){ PLAT = { code: t.code, err: 'Could not reach your account.', at: 0 }; cb(); });
+  }
+  function openTask(btn, anchor){
+    close();
+    var href = btn.getAttribute('data-task'), abs = href;
+    try { var u = new URL(href, location.href); if (u.origin === location.origin) abs = decodeURI(u.pathname); } catch(e){}
+    var el = document.createElement('div'); el.id = 'planPop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Set as an online task');
+    document.body.appendChild(el);
+    var keep = read(CLASS_KEY);
+    POP = { btn: anchor || btn, el: el, mode: 'task', url: abs, title: btn.getAttribute('data-title') || '', whole: isWhole(btn, abs), cls: typeof keep === 'string' ? keep : (localStorage.getItem(CLASS_KEY) || ''), due: dueFor('7'), dueK: '7', quiz: null, busy: false, err: '' };
+    renderTask(); place();
+    if (POP.whole) return;
+    cloud().then(function(m){ if (POP && POP.el === el){ POP.quiz = m.quizFor(abs) || false; renderTask(); place(); } });
+    loadPlat(function(){ if (POP && POP.el === el){ renderTask(); place(); } });
+  }
+  function taskSetFor(cls){
+    if (!PLAT || !PLAT.tasks || !POP.quiz) return null;
+    var from = Date.now() - 30 * 864e5;
+    return PLAT.tasks.filter(function(x){ return x.toolId === POP.quiz.toolId && x.className === cls && (+x.assignedAt || 0) >= from; })
+      .sort(function(a, b){ return (+b.assignedAt || 0) - (+a.assignedAt || 0); })[0] || null;
+  }
+  function dueLabel(ms){ if (!ms) return 'no due date'; var d = new Date(+ms); return 'due ' + fmt(ds(d)); }
+  function renderTask(){
+    if (!POP || POP.mode !== 'task') return;
+    var h = '<div class="pp-h"><div><small>Set as an online task</small><b>' + esc(POP.title || 'This quiz') + '</b></div><button type="button" class="pp-x" data-plan-act="close" aria-label="Close">&times;</button></div>';
+    var link = '/portal/teacher/?settask=' + encodeURIComponent(POP.url) + '&title=' + encodeURIComponent(POP.title);
+    if (POP.whole){
+      h += '<div class="pp-msg">A whole-topic quiz is set at a level (and, if you like, with chosen question types). The Teacher Platform opens with it ready to set.</div>' +
+        '<div class="tp-r"><a class="tp-b pri" href="' + esc(link) + '" target="_blank" rel="noopener" data-plan-act="handoff">Choose its level ↗</a></div>';
+    } else if (POP.quiz === false){
+      h += '<div class="pp-msg">This one can\'t be set as an online task. Only student quizzes that save results can.</div>';
+    } else if (!PLAT || POP.quiz === null){
+      h += '<div class="pp-msg">Loading your classes…</div>';
+    } else if (PLAT.err){
+      h += '<div class="pp-msg">' + esc(PLAT.err) + '</div>';
+    } else if (!PLAT.classes.length){
+      h += '<div class="pp-msg">You have no classes on the Teacher Platform yet. Add your class there first.</div><div class="tp-r"><a class="tp-b pri" href="/portal/teacher/" target="_blank" rel="noopener">Open the Teacher Platform</a></div>';
+    } else {
+      if (POP.cls && !PLAT.classes.some(function(c){ return c.name === POP.cls; })) POP.cls = '';
+      if (!POP.cls && PLAT.classes.length === 1) POP.cls = PLAT.classes[0].name;
+      h += '<div class="pp-sec">Class</div><div class="pp-cls" role="radiogroup" aria-label="Class">' + PLAT.classes.map(function(c){
+        var set = taskSetFor(c.name);
+        return '<button type="button" role="radio" data-plan-act="tcls" data-cls="' + esc(c.name) + '" aria-checked="' + (POP.cls === c.name) + '" aria-selected="' + (POP.cls === c.name) + '" style="--cc:#2563eb"' + (set ? ' title="Already set ' + esc(dueLabel(set.dueAt)) + '"' : '') + '><i></i>' + esc(c.name) + (set ? ' <em class="tp-set">✓ set</em>' : '') + '</button>';
+      }).join('') + '</div>';
+      var already = POP.cls && taskSetFor(POP.cls);
+      if (already) h += '<p class="tp-warn">' + esc(POP.cls) + ' already has this quiz (' + esc(dueLabel(already.dueAt)) + '). Setting it again adds a second task.</p>';
+      h += '<div class="pp-sec">Due</div><div class="tp-due"><input type="date" id="tpDue" value="' + esc(POP.due) + '" aria-label="Due date">' +
+        '<div class="tkc">' + [['tomorrow', 'Next school day'], ['fri', 'This Friday'], ['7', 'In a week'], ['', 'No due date']].map(function(k){
+          return '<button type="button" data-plan-act="tdue" data-k="' + k[0] + '" aria-pressed="' + (POP.dueK === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="tp-note">Students see it on their dashboard the next time they open it. You can change or remove it in the Teacher Platform.</p>' +
+        (POP.err ? '<p class="tp-err" role="alert">' + esc(POP.err) + '</p>' : '') +
+        '<div class="tp-r"><a class="tp-more" href="' + esc(link) + '" target="_blank" rel="noopener" data-plan-act="handoff">More options ↗</a><span></span><button type="button" class="tp-b" data-plan-act="close">Cancel</button>' +
+        '<button type="button" class="tp-b pri" data-plan-act="tset"' + (POP.busy ? ' disabled' : '') + '>' + (POP.busy ? 'Setting…' : 'Set task') + '</button></div>';
+    }
+    POP.el.innerHTML = h;
+  }
+  function taskSet(){
+    if (!POP || POP.busy) return;
+    if (!POP.cls){ POP.err = 'Choose a class first.'; renderTask(); return; }
+    var t = teacher(); if (!t) return;
+    var d = document.getElementById('tpDue'); POP.due = d ? d.value : POP.due;
+    POP.busy = true; POP.err = ''; renderTask();
+    var el = POP.el, cls = POP.cls, quiz = POP.quiz, due = POP.due;
+    cloud().then(function(m){ return m.setTask(cls, quiz, due ? new Date(due + 'T23:59:59').getTime() : null); }).then(function(r){
+      if (!r.ok){ if (POP && POP.el === el){ POP.busy = false; POP.err = r.error || 'Could not set the task.'; renderTask(); } return; }
+      try { localStorage.setItem(CLASS_KEY, cls); } catch(e){}
+      if (PLAT && PLAT.tasks) (r.created || []).forEach(function(x){ PLAT.tasks.push(Object.assign({ id: x.assignmentId }, x, { className: String(x.className || cls).toUpperCase() })); });
+      if (POP && POP.el === el) close();
+      toast('Set for ' + cls + ' · ' + (due ? 'due ' + fmt(due) : 'no due date') + '. Students see it on their dashboard.', { results: true });
+    }).catch(function(){ if (POP && POP.el === el){ POP.busy = false; POP.err = 'Could not reach your account.'; renderTask(); } });
+  }
+
   /* ---------- toast ---------- */
   function toast(msg, o){
     o = o || {};
     var el = document.getElementById('planToast');
     if (!el){ el = document.createElement('div'); el.id = 'planToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = '<span>' + esc(msg) + '</span>' + (o.undo ? '<button type="button" data-plan-act="undo">Undo</button>' : '') + (o.other ? '<button type="button" data-plan-act="other">Another lesson</button>' : '');
+    el.innerHTML = '<span>' + esc(msg) + '</span>' + (o.undo ? '<button type="button" data-plan-act="undo">Undo</button>' : '') + (o.other ? '<button type="button" data-plan-act="other">Another lesson</button>' : '') + (o.results ? '<a href="/portal/teacher/" target="_blank" rel="noopener">Results ↗</a>' : '');
     el.className = 'show';
     TOAST = o;
     clearTimeout(TOASTT); TOASTT = setTimeout(function(){ el.className = ''; }, o.undo ? 7000 : 2600);
@@ -306,6 +412,14 @@
   /* ---------- clicks ---------- */
   document.addEventListener('click', function(e){
     var t = e.target;
+    var tb = t.closest && t.closest('[data-task]');
+    if (tb){
+      e.preventDefault(); e.stopPropagation();
+      if (!teacher()){ if (window.MMTAccount) window.MMTAccount.signIn(); return; }
+      var anc = hostAnchor(tb);
+      if (POP && POP.mode === 'task' && POP.url && POP.btn === anc){ close(); return; }
+      openTask(tb, anc); return;
+    }
     var pb = t.closest && t.closest('[data-plan]');
     if (pb){
       e.preventDefault(); e.stopPropagation();
@@ -319,12 +433,17 @@
           add(r, [], s, DATA.S); });
         return;
       }
-      open(pb); return;
+      var anc2 = hostAnchor(pb);
+      open(pb); if (POP && anc2 !== pb){ POP.btn = anc2; place(); } return;
     }
     var a = t.closest && t.closest('[data-plan-act]');
     if (!a){ if (POP && !POP.el.contains(t)) close(); return; }
     var act = a.getAttribute('data-plan-act');
     if (act === 'close') close();
+    else if (act === 'handoff'){ setTimeout(close, 0); return; }
+    else if (act === 'tcls'){ var d0 = document.getElementById('tpDue'); if (d0) POP.due = d0.value; POP.cls = a.getAttribute('data-cls'); POP.err = ''; renderTask(); }
+    else if (act === 'tdue'){ POP.dueK = a.getAttribute('data-k'); POP.due = dueFor(POP.dueK); renderTask(); }
+    else if (act === 'tset') taskSet();
     else if (act === 'stop') setTarget(null);
     else if (act === 'cls'){ POP.cid = POP.cid === a.getAttribute('data-cid') ? null : a.getAttribute('data-cid'); render(); place(); }
     else if (act === 'lesson'){
@@ -340,6 +459,7 @@
       if (b){ setTarget(null); open(b); }
     }
   }, true);
+  document.addEventListener('input', function(e){ if (e.target && e.target.id === 'tpDue' && POP){ POP.due = e.target.value; POP.dueK = '?'; Array.prototype.forEach.call(document.querySelectorAll('.tkc button'), function(b){ b.setAttribute('aria-pressed', 'false'); }); } });
   document.addEventListener('change', function(e){ var i = e.target.getAttribute && e.target.getAttribute('data-plan-also'); if (i != null && POP){ POP.also[+i] = e.target.checked; } });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && POP){ close(); } });
   window.addEventListener('resize', function(){ if (POP) place(); });
@@ -350,7 +470,16 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    'html:not(.mmt-teacher) [data-plan]{display:none !important}' +
+    'html:not(.mmt-teacher) [data-plan],html:not(.mmt-teacher) [data-task]{display:none !important}' +
+    '.pp-cls button[role=radio]{padding-right:12px}.pp-cls .tp-set{font-style:normal;font-size:.7rem;font-weight:900;color:#15803d;margin-left:2px}' +
+    '.tp-warn{margin:2px 2px 8px;font-size:.78rem;font-weight:750;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:7px 9px;line-height:1.4}' +
+    '.tp-due{display:grid;gap:7px}.tp-due input{font:inherit;font-size:.9rem;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:10px;width:100%}' +
+    '.tkc{display:flex;flex-wrap:wrap;gap:5px}.tkc button{font:inherit;font-size:.76rem;font-weight:850;border:1.5px solid #e2e8f0;background:#fff;border-radius:8px;padding:3px 9px;cursor:pointer;color:#0f172a}' +
+    '.tkc button[aria-pressed="true"]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}' +
+    '.tp-note{font-size:.76rem;color:#64748b;font-weight:650;line-height:1.45;margin:10px 2px 0}.tp-err{font-size:.82rem;color:#b91c1c;font-weight:850;margin:8px 2px 0}' +
+    '.tp-r{display:flex;align-items:center;gap:8px;margin-top:12px}.tp-r span{flex:1}.tp-more{font-size:.78rem;font-weight:800;color:#1d4ed8}' +
+    '.tp-b{font:inherit;font-weight:850;font-size:.86rem;padding:8px 14px;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#0f172a;text-decoration:none;display:inline-block}' +
+    '.tp-b.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.tp-b:disabled{opacity:.7}' +
     'html.mmt-plan [data-plan]::after{content:var(--mmt-plan-q);font-size:.72rem;font-weight:900;white-space:nowrap;margin-left:.2rem}' +
     '#planPop{position:fixed;z-index:3600;width:380px;max-width:calc(100vw - 24px);max-height:min(78vh,620px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 26px 60px rgba(10,27,69,.28);padding:12px;font-family:inherit;animation:ppIn .14s ease}' +
     '#planPop.sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:82vh;border-radius:20px 20px 0 0}' +
@@ -383,7 +512,7 @@
     '#planChip .pc-open{font-size:.8rem;font-weight:900;color:#0f2a5c;background:#fbbf24;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}' +
     '#planChip .pc-x{border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:9px;font-size:18px;cursor:pointer}' +
     '#planToast{position:fixed;z-index:3700;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#0f172a;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-size:.88rem;font-weight:750;box-shadow:0 16px 40px rgba(15,23,42,.35);transition:opacity .16s ease,transform .16s ease;max-width:calc(100vw - 24px)}' +
-    '#planToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#planToast button{border:0;background:none;color:#fbbf24;font:inherit;font-weight:900;cursor:pointer;padding:2px 4px;white-space:nowrap}' +
+    '#planToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#planToast button,#planToast a{border:0;background:none;color:#fbbf24;font:inherit;font-weight:900;cursor:pointer;padding:2px 4px;white-space:nowrap;text-decoration:none}' +
     'html.mmt-plan #planToast{bottom:84px}' +
     '@media (max-width:640px){#planChip{left:12px;right:12px;bottom:12px}#planChip em,#planChip .pc-n{display:none}}';
   document.head.appendChild(css);

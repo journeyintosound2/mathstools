@@ -375,6 +375,15 @@
 >     `/day-book/?lesson=<key>` opens that lesson (the chip's Open lesson).
 >   * **`?v=` chain:** cloud.js → its stamp in day-book/index.html AND day-book/plan.js; plan.js → homepage + Resources by
 >     Stage; mmtAccount.js → homepage, Resources by Stage, Day Book, Teacher Platform. Tests: session scratch t8.py.
+>   * **SET TASK FROM ANY QUIZ (2026-12-01, evening).** `<button data-task="href" data-title [data-whole]>` on student quizzes:
+>     homepage rows (`.act.task` on a quiz row, `kitTask()` pill after a quiz kit chip), Resources by Stage (`taskBtnHTML`
+>     on quiz rows, inside the family dropdown (`.fam-menu`, which also got Add-to-lesson buttons; `window.MMTCloseFamMenu`
+>     lets plan.js close it) and beside the Whole Topic Quiz band (`.wq-wrap`)). plan.js `openTask`: the teacher's platform
+>     classes (cloud.platformClasses) as radio chips, "✓ set" on classes that had this quiz in the last 30 days + a warning,
+>     due date (Next school day / This Friday / In a week (default) / No due date), Set task → cloud.setTask
+>     (createDashboardTask). Remembers the class in `mmt-ot-class` (the Teacher Platform's own key). Whole-topic quizzes
+>     (`data-whole` on homepage items, MMT_WHOLE_TOPIC_QUIZZES on Resources by Stage) hand over to `?settask=`. With a
+>     teacher signed in, Resources by Stage idea columns are 360px min so titles don't squeeze. Tests: t9.py.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

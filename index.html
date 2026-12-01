@@ -395,6 +395,12 @@
     .act.pin[aria-pressed="true"]{color:#d97706}
     .act.plan{color:#4f46e5}
     .act.plan:hover{background:#e0e7ff;color:#3730a3}
+    .act.task{width:auto;padding:0 .55rem;display:inline-flex;align-items:center;gap:.25rem;color:#15803d;background:#f0fdf4;font:inherit;font-size:.74rem;font-weight:900;white-space:nowrap;margin-right:.15rem}
+    .act.task:hover{background:#dcfce7;color:#166534}
+    .act.task svg{width:.95rem;height:.95rem}
+    .kit-task{display:inline-flex;align-items:center;gap:.25rem;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;border-radius:999px;padding:.2rem .55rem;font:inherit;font-size:.72rem;font-weight:900;cursor:pointer;margin-left:-.15rem;white-space:nowrap}
+    .kit-task:hover{background:#dcfce7}
+    .kit-task svg{width:.85rem;height:.85rem}
     html.mmt-plan .act.plan{width:auto;padding:0 .55rem;display:inline-flex;align-items:center;gap:.15rem;background:#eef2ff;color:#3730a3}
     .act.pin[aria-pressed="true"] svg{fill:#fbbf24}
     .act.done{color:#047857}
@@ -5695,6 +5701,11 @@ function linkAttrs(it, direct){
 }
 
 /* mode "idea": the row is a family, every member a button.  mode "item": one resource. */
+/* Teacher-only (day-book/plan.js shows it when a teacher is signed in): set a quiz as an online task. */
+function kitTask(m){
+  if(m.type !== 'quiz' || m.ext) return '';
+  return '<button class="kit-task" type="button" data-task="' + esc(m.href) + '" data-title="' + esc(m.title) + '"' + (m.whole ? ' data-whole' : '') + ' aria-label="Set ' + esc(m.title) + ' as an online task" title="Set as an online task for a class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg><span>Set task</span></button>';
+}
 function rowHTML(it, mode, P, hits){
   var fam = it.fam || [it], multi = mode === 'idea' && fam.length > 1;
   var stages = it.stages, codes = it.codes, whole = it.whole, fresh = isNew(it), lang = it.lang;
@@ -5718,7 +5729,7 @@ function rowHTML(it, mode, P, hits){
     fam.forEach(function(m){ seen[m.type] = (seen[m.type] || 0) + 1; });
     kit = '<div class="row-kit">' + fam.map(function(m){
       var label = kindOne(m) + (seen[m.type] > 1 ? ': ' + m.title : '');
-      return '<a class="kit t-' + m.type + (hits && hits[m.key] && Object.keys(hits).length < fam.length ? ' hit' : '') + '" ' + linkAttrs(m) + ' title="' + esc(m.title) + '">' + svg(m.type) + '<span>' + esc(label) + '</span></a>';
+      return '<a class="kit t-' + m.type + (hits && hits[m.key] && Object.keys(hits).length < fam.length ? ' hit' : '') + '" ' + linkAttrs(m) + ' title="' + esc(m.title) + '">' + svg(m.type) + '<span>' + esc(label) + '</span></a>' + kitTask(m);
     }).join('') + '</div>';
   }else if(mode === 'item' && fam.length > 1){
     var others = fam.filter(function(m){ return m.type !== it.type; });
@@ -5726,7 +5737,7 @@ function rowHTML(it, mode, P, hits){
       var count = {};
       others.forEach(function(m){ count[m.type] = (count[m.type] || 0) + 1; });
       kit = '<div class="row-kit"><span class="hint-label">Goes with</span>' + others.map(function(m){
-        return '<a class="kit quiet t-' + m.type + '" ' + linkAttrs(m) + ' title="' + esc(m.title) + '">' + svg(m.type) + '<span>' + esc(kindOne(m) + (count[m.type] > 1 ? ': ' + m.title : '')) + '</span></a>';
+        return '<a class="kit quiet t-' + m.type + '" ' + linkAttrs(m) + ' title="' + esc(m.title) + '">' + svg(m.type) + '<span>' + esc(kindOne(m) + (count[m.type] > 1 ? ': ' + m.title : '')) + '</span></a>' + kitTask(m);
       }).join('') + '</div>';
     }
   }
@@ -5739,6 +5750,7 @@ function rowHTML(it, mode, P, hits){
       '<span class="row-desc">' + (multi || mode === 'item' ? '' : '<span class="kind">' + esc(kindOne(it)) + '</span>' + (it.desc ? ' — ' : '')) + esc(it.desc) + '</span>' +
     '</a>' +
     '<span class="row-acts">' +
+      (it.type === 'quiz' && !it.ext ? '<button class="act task" type="button" data-task="' + esc(it.href) + '" data-title="' + esc(it.title) + '"' + (it.whole ? ' data-whole' : '') + ' aria-label="Set ' + esc(it.title) + ' as an online task" title="Set as an online task for a class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg><span>Set task</span></button>' : '') +
       (it.ext ? '' : '<button class="act plan" type="button" data-plan="' + esc(it.href) + '" data-title="' + esc(it.title) + '" data-kind="' + esc(it.type) + '" aria-label="Add ' + esc(it.title) + ' to a lesson" title="Add to a lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg></button>') +
       '<button class="act pin" type="button" data-pin="' + esc(it.key) + '" aria-pressed="' + pinned + '" aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + esc(it.title) + '" title="' + (pinned ? 'Unpin' : 'Pin to the top of this page') + '">' + svg('star') + '</button>' +
       '<button class="act copy" type="button" data-copy="' + esc(it.key) + '" aria-label="Copy the link to ' + esc(it.title) + '" title="Copy the link to the resource itself">' + svg('link') + '</button>' +
@@ -6531,6 +6543,6 @@ W.__HOME__ = { items:ITEMS, topics:TOPICS, state:S, parse:parseQuery, compute:co
 })();
 </script>
 <script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
-<script src="/day-book/plan.js?v=f45bc2dd" defer></script>
+<script src="/day-book/plan.js?v=1fcf18b4" defer></script>
 </body>
 </html>

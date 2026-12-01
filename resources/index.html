@@ -362,7 +362,17 @@
     .plan-btn svg{width:1.05rem;height:1.05rem}
     .plan-btn:hover{background:#eef2ff;border-color:#c7d2fe}
     html.mmt-plan .plan-btn{background:#eef2ff;color:#3730a3;padding:0 .5rem}
-    @media print{ .plan-btn{display:none !important} }
+    .task-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:.25rem;height:1.9rem;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;border-radius:9px;cursor:pointer;padding:0 .5rem;font:inherit;font-size:.74rem;font-weight:900;white-space:nowrap}
+    .task-btn svg{width:.95rem;height:.95rem}
+    .task-btn:hover{background:#dcfce7;border-color:#86efac}
+    .wq-wrap{position:relative}
+    html.mmt-teacher .wq-wrap .whole-quiz{padding-right:7.6rem}
+    .wq-wrap .task-btn{position:absolute;right:.7rem;top:calc(50% + .3rem);transform:translateY(-50%)}
+    html.mmt-teacher .idea-res{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+    html.mmt-teacher .res-name{flex:1;min-width:0}
+    .fam-menu .res-item{display:flex;align-items:center;gap:.15rem}
+    .fam-menu .res-item > a{flex:1;min-width:0}
+    @media print{ .plan-btn,.task-btn{display:none !important} }
     .res-item.fam > a{flex:1;min-width:0}
     .fam-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:.12rem;border:1px solid var(--line);background:#fff;border-radius:9px;padding:.22rem .3rem .22rem .26rem;cursor:pointer;color:var(--muted);transition:border-color .13s ease,background .13s ease}
     .fam-btn:hover,.fam-btn[aria-expanded="true"]{border-color:rgba(29,78,216,.4);background:#eff6ff;color:var(--brand)}
@@ -878,7 +888,16 @@
         '<span class="res-name">' + highlight(r.title, state.q) + '</span>' +
         (label ? '<span class="res-year">' + esc(label) + '</span>' : '') +
         '<span class="res-arrow" aria-hidden="true">↗</span>' +
-      '</a>' + '<button class="plan-btn" type="button" data-plan="' + esc(href) + '" data-title="' + esc(r.title) + '" data-kind="' + esc(r.kind || type) + '" aria-label="Add ' + esc(r.title) + ' to a lesson" title="Add to a lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg></button>' + (fam.length ? famButtonHTML(r, fam) : '') + '</li>';
+      '</a>' + (r._g === 'quiz' ? taskBtnHTML(href, r.title, false) : '') + '<button class="plan-btn" type="button" data-plan="' + esc(href) + '" data-title="' + esc(r.title) + '" data-kind="' + esc(r.kind || type) + '" aria-label="Add ' + esc(r.title) + ' to a lesson" title="Add to a lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg></button>' + (fam.length ? famButtonHTML(r, fam) : '') + '</li>';
+  }
+
+  /* Teacher-only buttons (day-book/plan.js shows them when a teacher is signed in): set a student
+     quiz as an online task, and add any resource to a lesson. */
+  function taskBtnHTML(href, title, whole){
+    return '<button class="task-btn" type="button" data-task="' + esc(href) + '" data-title="' + esc(title) + '"' + (whole ? ' data-whole' : '') + ' aria-label="Set ' + esc(title) + ' as an online task" title="Set as an online task for a class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg><span>Set task</span></button>';
+  }
+  function planBtnHTML(href, title, kind){
+    return '<button class="plan-btn" type="button" data-plan="' + esc(href) + '" data-title="' + esc(title) + '" data-kind="' + esc(kind) + '" aria-label="Add ' + esc(title) + ' to a lesson" title="Add to a lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg></button>';
   }
 
   /* what it is, in a word: a file says its year; a link says its kind */
@@ -1013,6 +1032,11 @@
   }
 
   function wholeQuizHTML(r){
+    var ws = r._g === 'worksheet';
+    if (ws) return wholeQuizLink(r);
+    return '<div class="wq-wrap">' + wholeQuizLink(r) + taskBtnHTML(r.url, 'Whole Topic Quiz – ' + r._wtq, true) + '</div>';
+  }
+  function wholeQuizLink(r){
     var tip = [r.note].filter(Boolean).join('');
     var ws = r._g === 'worksheet';
     return '<a class="whole-quiz' + (ws ? ' ws' : '') + '" href="' + esc(r.url) + '" target="_blank" rel="noopener"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' +
@@ -1234,6 +1258,7 @@
   famMenu.className = 'fam-menu'; famMenu.hidden = true; famMenu.setAttribute('role', 'menu');
   document.body.appendChild(famMenu);
   var famFor = null;
+  window.MMTCloseFamMenu = function(){ closeFam(false); };
   function closeFam(focusBack){
     if(!famMenu || famMenu.hidden) return;
     famMenu.hidden = true;
@@ -1251,7 +1276,8 @@
           '<span class="res-ico-box k-' + m._g + '" aria-hidden="true">' + GROUP_ICON[m._g] + '</span>' +
           '<span class="res-name">' + highlight(m.title, state.q) + '</span>' +
           (lab ? '<span class="res-year">' + esc(lab) + '</span>' : '') +
-          '<span class="res-arrow" aria-hidden="true">↗</span></a></li>';
+          '<span class="res-arrow" aria-hidden="true">↗</span></a>' +
+          (m._g === 'quiz' ? taskBtnHTML(m.url, m.title, false) : '') + planBtnHTML(m.url, m.title, m.kind || '') + '</li>';
       }).join('');
     famMenu.hidden = false;
     famFor = btn; btn.setAttribute('aria-expanded', 'true');
@@ -1422,6 +1448,6 @@
 })();
 </script>
 <script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
-<script src="/day-book/plan.js?v=f45bc2dd" defer></script>
+<script src="/day-book/plan.js?v=1fcf18b4" defer></script>
 </body>
 </html>
