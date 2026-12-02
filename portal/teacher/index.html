@@ -756,6 +756,8 @@
       <span class="badgecount" id="bcStudents">0</span></div>
     <div class="tilewrap"><button class="tile data" type="button" id="tileResults">
       <div class="ic">📊</div><h3>Results &amp; Analytics</h3><p>Every attempt across your tools, filterable.</p></button></div>
+    <div class="tilewrap"><button class="tile data" type="button" id="tileReports">
+      <div class="ic">📄</div><h3>Progress Reports</h3><p>One page per student: best scores, strengths, where marks were lost. Print a class at once.</p></button></div>
     <div class="tilewrap"><button class="tile data" type="button" id="tileTasks">
       <div class="ic">✅</div><h3>Manage Tasks</h3><p>See, edit or remove tasks you've set.</p></button>
       <span class="badgecount" id="bcTasks">0</span></div>
@@ -964,6 +966,7 @@ $("tilePrintCards").addEventListener("click", openPrintCards);
 $("tileSendCodes").addEventListener("click", ()=>openSendCodes());
 $("tileStudents").addEventListener("click", openStudents);
 $("tileResults").addEventListener("click", ()=>openResults());
+$("tileReports").addEventListener("click", ()=>openReports());
 $("worthAll").addEventListener("click", ()=>openResults());
 $("tileTasks").addEventListener("click", openTasks);
 if(PENDING_TASK) showMsg(`Sign in to set ${PENDING_TASK.title?"“"+PENDING_TASK.title+"”":"your quiz"} as a task${PENDING_TASK.cls?" for "+PENDING_TASK.cls:""}.`,"info");
@@ -1560,7 +1563,7 @@ function buildCatalogue(){
     const stage=k==="stage0"?"Early Stage 1":"Stage "+k.slice(5);   // stage0 = Early Stage 1 (Kindergarten)
     (R[k]||[]).forEach((tp,i)=>{
       const key=stage+"|"+tp.slug;
-      topics[key]={ key, stage, name:tp.name, icon:tp.icon||"", strand:tp.strand||"number-algebra", order:i, quizzes:[] };
+      topics[key]={ key, stage, name:tp.name, icon:tp.icon||"", strand:tp.strand||"number-algebra", order:i, quizzes:[], codes:(tp.outcomes||[]).map(o=>o&&o.code).filter(Boolean) };
       (tp.outcomes||[]).forEach(o=>{ if(o&&o.code) outcome[o.code]=key; });
     });
   });
@@ -1585,7 +1588,7 @@ function buildCatalogue(){
       if(!topics[key]){ const oi=TOPIC_AREA_ORDER.indexOf(name); topics[key]={ key, stage, name, icon:"", strand:FALLBACK_STRAND[(t.topics||[])[0]]||"number-algebra", order:t.topicName?800+Object.keys(topics).length/1000:900+(oi<0?50:oi), quizzes:[] }; }
       keys=[key];
     }
-    const q={ toolId:t.toolId, title:t.title, short:shortTitle(t.title), launchUrl:t.launchUrl||"", note:cleanNote(info&&info.note), overview:BUILDER_IDS.has(t.toolId), keys };
+    const q={ toolId:t.toolId, title:t.title, short:shortTitle(t.title), launchUrl:t.launchUrl||"", note:cleanNote(info&&info.note), overview:BUILDER_IDS.has(t.toolId), keys, codes:info?info.codes.slice():[] };
     q.stages=[...new Set(keys.map(k=>topics[k].stage))];
     quizzes.push(q);
     keys.forEach(k=> topics[k].quizzes.push(q));
@@ -2840,6 +2843,7 @@ function openStudents(prefCls){
   $("stSum").addEventListener("click", e=>{ const a=e.target.closest("[data-sum]"); if(!a) return;
     if(a.dataset.sum==="print") openPrintCards(ST.cls ? { cls:ST.cls } : {});
     if(a.dataset.sum==="task") openDashTask(ST.cls);
+    if(a.dataset.sum==="report") openReports({ cls:ST.cls });
     if(a.dataset.sum==="add") openAddStudent();
     if(a.dataset.sum==="never"){ ST.never=!ST.never; stDraw(); } });
   $("stBody").addEventListener("click", stBodyClick);
@@ -2877,7 +2881,7 @@ function stDraw(){
     const nev=ro.filter(r=>r.neverSignedIn).length;
     $("stSum").innerHTML=`<div class="st-sum"><span><b>${esc(ST.cls)}</b> · ${plural(count(ST.cls),"student")}${sup?` · <b>${sup}</b> need${sup===1?"s":""} support`:""}${recs.length?` · class average <b>${avg}%</b>`:""}</span>
       ${nev||ST.never?`<button class="btn sm${ST.never?" primary":""}" type="button" data-sum="never" title="No sign-in or result yet (sign-ins are recorded from 3 Dec 2026)">👋 ${ST.never?"Showing ":""}${plural(nev,"student")} not signed in yet${ST.never?" · show all":""}</button>`:""}<span class="sp"></span>
-      <button class="btn sm" type="button" data-sum="print">🖨️ Print cards</button><button class="btn sm" type="button" data-sum="task">📋 Set an online task</button></div>`;
+      <button class="btn sm" type="button" data-sum="print">🖨️ Print cards</button><button class="btn sm" type="button" data-sum="report">📄 Progress reports</button><button class="btn sm" type="button" data-sum="task">📋 Set an online task</button></div>`;
   }else{
     $("stSum").innerHTML = students.length ? "" : `<div class="st-sum"><span>No students yet.</span><span class="sp"></span><button class="btn sm primary" type="button" data-sum="add">+ Add students</button></div>`;
   }
@@ -2935,6 +2939,7 @@ function stPaintBulk(){
     <button class="btn sm" type="button" data-bulk="move">Move</button>
     <button class="btn sm" type="button" data-bulk="print">🖨️ Print cards</button>
     <button class="btn sm" type="button" data-bulk="task" title="Set a quiz just for these students">📋 Set task</button>
+    <button class="btn sm" type="button" data-bulk="report" title="A one-page progress report for each ticked student">📄 Reports</button>
     ${n===2?`<button class="btn sm" type="button" data-bulk="merge" title="Two accounts for the same student">🔗 Merge</button>`:""}
     <span class="sp"></span>
     <button class="btn sm warn" type="button" data-bulk="ask">Remove from class</button>
@@ -2968,6 +2973,7 @@ async function stBulkClick(e){
     case "print": openPrintCards({ codes }); break;
     case "merge": openMerge(codes); break;
     case "task": openDashTask(null, null, { students:codes }); break;
+    case "report": openReports({ students:codes }); break;
     case "move": {
       const v=$("stMoveTo").value; const cls = v==="__new" ? String($("stNewCls").value||"").trim().toUpperCase() : v;
       if(!cls){ stMsg("bad", v==="__new" ? "Type a name for the new class." : "Choose a class to move them to."); return; }
@@ -3080,9 +3086,10 @@ function openStudent(code, opts){
       ${stu && !isArch?`<div class="sp-card sp-danger" style="margin-top:18px"><h4>Remove from class</h4>
         <p>For a student who has left. Their login code stops working and they leave your class lists, counts and cards. Their results are kept, and you can restore them any time from <strong>Removed</strong>.</p>
         <div class="row" id="spRmRow"><button class="btn" type="button" id="spRemove" style="border-color:#fecaca;color:#b91c1c">Remove ${esc(fs.first||"student")}</button></div><div class="msg" id="spRmMsg"></div></div>`:""}
-    </div>${foot(`${stu && !isArch?`<button class="btn" type="button" id="spTask" title="Set a quiz just for this student">📋 Set a task for ${esc(fs.first||"them")}</button>`:""}<button class="btn" type="button" id="backStudents">← Back to list</button>`)}`, true);
+    </div>${foot(`${stu && !isArch?`<button class="btn" type="button" id="spReport" title="A one-page report: topics, best scores, strengths and where marks were lost">📄 Progress report</button><button class="btn" type="button" id="spTask" title="Set a quiz just for this student">📋 Set a task for ${esc(fs.first||"them")}</button>`:""}<button class="btn" type="button" id="backStudents">← Back to list</button>`)}`, true);
   $("backStudents").addEventListener("click", ()=>openStudents());
   if($("spTask")) $("spTask").addEventListener("click", ()=>openDashTask(null, null, { students:[code] }));
+  if($("spReport")) $("spReport").addEventListener("click", ()=>openReports({ students:[code] }));
   if(stu && !isArch) roWireStudent(stu);
   const hcp=modalEl.querySelector(".sp-head [data-copy]");
   if(hcp) hcp.addEventListener("click", e=>{ const cp=e.currentTarget; navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy).then(()=>{ cp.classList.add("copied"); setTimeout(()=>cp.classList.remove("copied"),1100); }).catch(()=>{}); });
@@ -3567,6 +3574,29 @@ async function openResults(opts){
     const m = await import(ANALYTICS_URL);
     m.openAnalytics(anCtx(), opts||{});
   }catch(err){ console.warn("New analytics unavailable — opening the classic view:", err); openResultsClassic(); }
+}
+
+// ---- Progress reports (2026-12-03): ./reports.js, one A4 page per student ----
+const REPORTS_URL="./reports.js?v=dc87466f";
+function reportsCtx(){ return {
+  get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
+  get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
+  openModal, head, foot, modalEl,
+  catalogue: async()=>{ await loadSyllabus().catch(()=>false); return (OT&&OT.cat)||buildCatalogue(); },
+  dayBookTerms: ()=>new Promise(res=>{
+    const has=d=>d&&d.S&&Array.isArray(d.S.terms)&&d.S.terms.length?d.S.terms:null;
+    if(has(DBK.data)) return res(has(DBK.data));
+    if(!window.MMTPlan||!window.MMTPlan.ready()) return res(null);
+    let done=false; const t=setTimeout(()=>{ if(!done){ done=true; res(null); } }, 4000);
+    try{ window.MMTPlan.load(d=>{ if(done||!d||d.state==="loading") return; done=true; clearTimeout(t); res(has(d)); }); }catch(e){ done=true; clearTimeout(t); res(null); }
+  }),
+  titleOf:(toolId, rec)=>{ const t=getAllTools().find(x=>x.toolId===toolId); return t?shortTitle(t.title):((rec&&rec.tool)||""); },
+  download: pcDownload,
+}; }
+async function openReports(pre){
+  if(pre instanceof Event) pre=undefined;
+  try{ const m=await import(REPORTS_URL); await m.openReports(reportsCtx(), pre||{}); }
+  catch(err){ console.warn("Progress reports could not load:", err); openModal(head("📄 Progress Reports")+`<div class="modal-body"><p class="msg bad show">Progress reports could not load. Check your connection and try again.</p></div>`+foot()); }
 }
 
 // ---- Dashboard: "Worth a look" (2026-12-03) — the top three from Results › Overview ----

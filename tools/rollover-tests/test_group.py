@@ -17,7 +17,7 @@ def pick_quiz(p, word, tid):
     p.locator(f"label.ot-q[data-qrow='{tid}']").first.click(); p.wait_for_timeout(250)
 def tasks(): return {k:v for k,v in store().items() if k.startswith("dashboardAssignments/")}
 with sync_playwright() as pw:
-    br=pw.chromium.launch(executable_path=os.environ.get("CHROME") or "/usr/bin/google-chrome",args=["--no-sandbox"])
+    br=pw.chromium.launch(executable_path=os.environ.get("CHROME") or None,args=["--no-sandbox"])
     ctx=br.new_context(); route(ctx); p=ctx.new_page(); p.set_viewport_size({"width":1366,"height":900})
     errs=[]; p.on("pageerror",lambda e: errs.append(str(e)))
     p.goto(BASE+"/portal/teacher/"); p.wait_for_function("!document.getElementById('loginBtn').disabled")

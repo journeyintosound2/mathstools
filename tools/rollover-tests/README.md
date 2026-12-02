@@ -17,3 +17,8 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    Students & Classes, one task per class when they span classes, Manage Tasks and Results counting only the
    group, the student portal showing it only to them): with the server running (restart it first: this test
    re-seeds), `python3 tools/rollover-tests/test_group.py` (20 checks; screenshots in `shots3/`).
+5. **Progress reports** (Teacher Platform › Progress Reports): `node tools/rollover-tests/reports.test.mjs` (63 checks on
+   the pure parts: periods and NSW term dates, bests, levels, topics, strengths, where marks were lost, tasks, the
+   summary sentence, the page, the CSV), then with the server running (restart it: this test re-seeds)
+   `python3 tools/rollover-tests/test_reports.py` (30 checks: every page fits one A4 sheet, a 30-quiz student
+   switches to one row per topic, no login codes, options remembered, CSV, PDF page count; screenshots in `shots4/`).
