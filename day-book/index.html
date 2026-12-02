@@ -2474,7 +2474,7 @@
   async function loadCloud(){
     if (location.protocol === 'file:'){ setSync('local'); return; }
     try {
-      CLOUD = await import('./cloud.js?v=54e3a6fc');
+      CLOUD = await import('./cloud.js?v=49e6f8f6');
       CLOUD.init(); SYNC.available = true; renderAcct(); render();
       CLOUD.onCloudAuth((t, hasUser) => onAuthChange(t, hasUser));
     } catch(e){
@@ -2562,7 +2562,8 @@
       const done = PLAT.done[t.id];
       if (done == null){ PLAT.done[t.id] = 'wait'; fetchDone(t); }
       const n = typeof done === 'number' ? '<span class="n">' + done + ' of ' + pc.students.length + ' done</span>' : '<span class="n wait">counting…</span>';
-      return {btn:'', line:'<div class="taskLine">' + ICON.tickS + 'Set for ' + esc(pc.name) + ' · ' + dueText(t.dueAt) + n + '<a href="/portal/teacher/" target="_blank" rel="noopener">Results ↗</a></div>'};
+      const later = t.showAt && t.showAt > Date.now();   // scheduled: nobody can have done it yet
+      return {btn:'', line:'<div class="taskLine">' + ICON.tickS + 'Set for ' + esc(pc.name) + (later ? ' · ⏰ students see it ' + esc(whenText(t.showAt)) : '') + ' · ' + dueText(t.dueAt) + (later ? '' : n) + '<a href="/portal/teacher/" target="_blank" rel="noopener">Results ↗</a></div>'};
     }
     if (Object.prototype.hasOwnProperty.call(WHOLE, r.url)){ const l = pc ? taskLink(r, c, pc.name, s && s.key) : link; return {btn:'<a class="taskBtn" href="' + esc(l) + '" target="_blank" rel="noopener" title="Whole-topic quiz: choose its level on the Teacher Platform">' + ICON.task + 'Set as task</a>', line:''}; }
     return {btn:'<button class="taskBtn" type="button" data-act="taskOpen" data-url="' + esc(r.url) + '" title="Set this quiz as an online task for your class">' + ICON.task + 'Set as task</button>', line:''};
@@ -2574,6 +2575,16 @@
     PLAT.done[t.id] = r.ok ? r.done.length : '?';
     if (ED) renderEditor(true);
   }
+  // SCHEDULED TASKS (2026-12-03): set a task from a future lesson and students see it when the lesson starts
+  // (createDashboardTask's showAt), not before. When the lesson starts, in ms, if that's still ahead.
+  function lessonStartMs(s){
+    const P = s && (perAt(s.date, s.p) || S.periods[s.p]);
+    if (!P || !/^\d{1,2}:\d{2}$/.test(P.start || '')) return null;
+    const [Y, M, D] = s.date.split('-').map(Number), [h, m] = P.start.split(':').map(Number);
+    const at = new Date(Y, M - 1, D, h, m).getTime();
+    return at > Date.now() + 60000 ? at : null;
+  }
+  function whenText(ms){ const d = new Date(ms); return fmtShort(ds(d)) + ', ' + fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes())); }
   function dueFor(kind, lessonDate){
     const today = ds(new Date());
     if (kind === 'lesson') return lessonDate < today ? today : lessonDate;
@@ -2591,11 +2602,13 @@
       return showPop(anchor, h);
     }
     const due = dueFor('lesson', s.date);
+    const startAt = lessonStartMs(s);
     h += '<div class="tq">' + esc(r.title) + '</div>' +
       '<label>Class<select class="sel" id="tkCls">' + (pc ? '' : '<option value="">Choose a class…</option>') + PLAT.classes.map(x => '<option value="' + esc(x.name) + '"' + (pc && pc.name === x.name ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
       '<label>Due<input class="inp" type="date" id="tkDue" value="' + due + '"></label>' +
       '<div class="tkChips">' + [['lesson', 'Lesson day'], ['fri', 'This Friday'], ['7', 'In a week'], ['', 'No due date']].map(([k, l]) => '<button type="button" data-act="tkDue" data-k="' + k + '" data-date="' + esc(s.date) + '" aria-pressed="' + (k === 'lesson') + '">' + l + '</button>').join('') + '</div>' +
-      '<p class="note">Students see it on their dashboard the next time they open it. You can change or remove it in the Teacher Platform.</p><p class="err" id="tkErr" role="alert"></p>' +
+      (startAt ? '<label>Students see it</label><div class="tkChips" id="tkShow" data-at="' + startAt + '">' + [['lesson', 'When the lesson starts'], ['now', 'Now']].map(([k, l]) => '<button type="button" data-act="tkShow" data-k="' + k + '" aria-pressed="' + (k === 'lesson') + '">' + l + '</button>').join('') + '</div>' : '') +
+      '<p class="note" id="tkNote">' + (startAt ? 'Hidden from students until ' + esc(whenText(startAt)) + '.' : 'Students see it on their dashboard the next time they open it.') + ' You can change or remove it in the Teacher Platform.</p><p class="err" id="tkErr" role="alert"></p>' +
       '<div class="r"><button class="pillBtn" type="button" data-act="tkCancel">Cancel</button><button class="pillBtn primary" type="button" data-act="taskSet" data-url="' + esc(url) + '">Set task</button></div></div>';
     showPop(anchor, h);
     const f = $('#tkCls'); if (f && !pc) f.focus(); else { const b = document.querySelector('.taskPop .pillBtn.primary'); if (b) b.focus(); }
@@ -2605,7 +2618,9 @@
     if (!cls){ err.textContent = 'Choose a class first.'; $('#tkCls').focus(); return; }
     btn.disabled = true; btn.textContent = 'Setting…';
     const s = slotAt(ED.key); const c = clsOf(s.cid);
-    const r = await CLOUD.setTask(cls, quiz, due ? new Date(due + 'T23:59:59').getTime() : null);
+    const sh = $('#tkShow'), on = sh && sh.querySelector('[aria-pressed="true"]');
+    const showAt = sh && on && on.dataset.k === 'lesson' ? Number(sh.dataset.at) || null : null;
+    const r = await CLOUD.setTask(cls, quiz, due ? new Date(due + 'T23:59:59').getTime() : null, showAt);
     if (!document.contains(btn)){ if (r.ok) toast('Task set for ' + cls); return; }
     if (!r.ok){ btn.disabled = false; btn.textContent = 'Set task'; err.textContent = r.error; return; }
     closePop();
@@ -2613,7 +2628,7 @@
     if (made && made.assignmentId && item){ edCommit(); item.task = made.assignmentId; }
     if (!platOf(c)){ c.plat = cls; invalidate(); }
     save();
-    toast('Set for ' + cls + '. Students will see it on their dashboard.');
+    toast('Set for ' + cls + '. ' + (showAt ? 'Students will see it from ' + whenText(showAt) + '.' : 'Students will see it on their dashboard.'));
     await loadPlatform(true);
   }
 
@@ -2898,7 +2913,8 @@
     taskOpen:a => taskPop(a, a.dataset.url),
     taskSet:a => taskSet(a),
     tkCancel:() => closePop(),
-    tkDue:a => { $('#tkDue').value = dueFor(a.dataset.k, a.dataset.date); document.querySelectorAll('.tkChips button').forEach(b => b.setAttribute('aria-pressed', String(b === a))); },
+    tkDue:a => { $('#tkDue').value = dueFor(a.dataset.k, a.dataset.date); a.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === a))); },
+    tkShow:a => { a.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === a))); const n = $('#tkNote'), at = Number(a.parentNode.dataset.at); if (n) n.textContent = (a.dataset.k === 'lesson' ? 'Hidden from students until ' + whenText(at) + '.' : 'Students see it on their dashboard the next time they open it.') + ' You can change or remove it in the Teacher Platform.'; },
     platRetry:() => loadPlatform(true),
     adjOpen:() => { const c = clsOf(slotAt(ED.key).cid); const pc = platOf(c); openAdj(pc ? pc.name : ''); },
     adjClose:() => closeAdj(),
@@ -3058,7 +3074,7 @@
     if (el.dataset.s) return setupChange(el);
     if (el.dataset.plat){ const c = clsOf(el.dataset.plat); if (c){ c.plat = el.value; invalidate(); save(); render(); if (ED) renderEditor(true); } return; }
     if (el.id === 'amCls'){ AM.cls = el.value; renderAdj(); return; }
-    if (el.id === 'tkDue'){ document.querySelectorAll('.tkChips button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
+    if (el.id === 'tkDue'){ document.querySelectorAll('.tkChips:not(#tkShow) button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; }
     if (el.dataset.pk){ edCommit(); const L = edLesson(); const k = el.dataset.pk; if (el.checked){ if (L.stmts.indexOf(k) < 0) L.stmts.push(k); } else L.stmts = L.stmts.filter(x => x !== k); save(); renderPickerBody(); render(); return; }
     if (el.dataset.tm != null && el.dataset.sf === 'phase'){ S.template[+el.dataset.tm].phase = el.value; save(); renderSetup(); return; }
     if (el.dataset.seq != null && el.dataset.sf === 'phase'){ edCommit(); edLesson().seq[+el.dataset.seq].phase = el.value; save(); renderEditor(true); return; }

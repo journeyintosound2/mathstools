@@ -311,7 +311,7 @@ T.unarchiveClass = async (tc, d) => {
       const t = await db().collection(col).doc(tid).get();
       const td = t.exists ? t.data() || {} : {};
       // A task for some students goes back to "some", never true (that would show it to the whole class).
-      if (td.closedByArchive === id) put(t.ref, { active: Array.isArray(td.studentCodes) && td.studentCodes.length ? "some" : true, className: orig, closedByArchive: FV().delete(), originalClassName: FV().delete(), updatedAt: now });
+      if (td.closedByArchive === id) put(t.ref, { active: Array.isArray(td.studentCodes) && td.studentCodes.length ? "some" : td.showAt && td.showAt > Date.now() ? "later" : true, className: orig, closedByArchive: FV().delete(), originalClassName: FV().delete(), updatedAt: now });
     }
   }
   if (n) commits.push(batch.commit());
@@ -615,18 +615,26 @@ S.myJoinRequest = async (sc) => {
 
 /**
  * myTasks() → { tasks:[…] } — online tasks set for this student ALONE or in a group
- * (createDashboardTask with studentCodes, stored active:"some"). Whole-class tasks are
- * read by the Student Platform directly. Only their current teacher's, and never the
- * list of other students in the group.
+ * (createDashboardTask with studentCodes, stored active:"some"), and SCHEDULED whole-class
+ * tasks for their class (active:"later"), each only once its showAt has passed. Other
+ * whole-class tasks are read by the Student Platform directly. Only their current
+ * teacher's, and never the list of other students in a group.
  */
 S.myTasks = async (sc) => {
   const st = await db().collection("students").doc(sc).get();
-  const tc = core.normaliseCode((st.data() || {}).teacherCode);
-  const s = await db().collection("dashboardAssignments").where("studentCodes", "array-contains", sc).get();
-  const tasks = s.docs.map((x) => ({ id: x.id, ...(x.data() || {}) }))
-    .filter((t) => t.active === "some" && core.normaliseCode(t.teacherCode) === tc)
+  const sd = st.data() || {};
+  const tc = core.normaliseCode(sd.teacherCode), cls = String(sd.className || "").toUpperCase();
+  const now = Date.now();
+  // Group tasks naming this student, and (2026-12-03) SCHEDULED whole-class tasks for their class, each from its showAt on.
+  const [s, l] = await Promise.all([
+    db().collection("dashboardAssignments").where("studentCodes", "array-contains", sc).get(),
+    tc && cls ? db().collection("dashboardAssignments").where("teacherCode", "==", tc).where("className", "==", cls).where("active", "==", "later").get() : Promise.resolve({ docs: [] }),
+  ]);
+  const tasks = [...s.docs, ...l.docs].map((x) => ({ id: x.id, ...(x.data() || {}) }))
+    .filter((t) => (t.active === "some" || t.active === "later") && core.normaliseCode(t.teacherCode) === tc && !(t.showAt && t.showAt > now))
     .map((t) => ({ id: t.id, assignmentId: t.assignmentId || t.id, teacherCode: t.teacherCode, className: t.className || "",
       toolId: t.toolId, title: t.title || t.toolId, launchUrl: t.launchUrl || "", dueAt: t.dueAt || null, assignedAt: t.assignedAt || 0 }));
+  // (a task can't be in both lists: a scheduled class task has no studentCodes)
   return { tasks };
 };
 

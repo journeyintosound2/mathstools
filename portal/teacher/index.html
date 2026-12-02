@@ -503,6 +503,28 @@
   .nudge .nd-tx{flex:1;min-width:220px;font-size:.92rem;color:#1e3a8a}
   .nudge .nd-tx strong{display:block;font-size:.98rem;color:var(--ink)}
   .nudge .nd-act{display:flex;gap:8px}
+  /* Getting started (2026-12-03) */
+  .start{padding:18px 20px;margin-bottom:16px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#ffffff,#eef2ff)}
+  .start .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .start h3{margin:0;font-size:1.08rem}
+  .start .sp{flex:1}
+  .start .prog{height:6px;border-radius:99px;background:#e0e7ff;overflow:hidden;margin:8px 0 12px}
+  .start .prog i{display:block;height:100%;background:var(--mmt-blue);border-radius:99px;transition:width .3s}
+  .start ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .start li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .start li.done{background:#f0fdf4;border-color:#bbf7d0}
+  .start li.next{border-color:var(--mmt-blue);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+  .start .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:#e0e7ff;color:var(--mmt-blue-dark)}
+  .start li.done .n{background:#16a34a;color:#fff}
+  .start li b{font-size:.95rem}
+  .start li span{font-size:.82rem;color:var(--muted);line-height:1.4;flex:1}
+  .start li .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .start .lnk{appearance:none;border:0;background:none;color:var(--mmt-blue);font-weight:700;cursor:pointer;padding:3px 6px;border-radius:6px;font-size:.84rem;font-family:inherit}
+  .start .lnk:hover{background:#e0e7ff}
+  .start li .lnk{font-size:.8rem}
+  .nudge:not(.hidden) + .start{margin-top:14px}
+  @media(max-width:900px){ .start ol{grid-template-columns:1fr 1fr} }
+  @media(max-width:520px){ .start ol{grid-template-columns:1fr} }
   .helpcard{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;flex-wrap:wrap}
   .helpcard .hc-ic{width:44px;height:44px;border-radius:12px;background:#ecfdf5;display:grid;place-items:center;font-size:1.35rem;flex:0 0 auto}
   .helpcard .hc-tx{flex:1;min-width:240px}
@@ -610,6 +632,16 @@
   .td-row .nm{flex:1;min-width:0;cursor:pointer}
   .td-row .nm:hover{text-decoration:underline}
   .badge.never{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1}
+  /* Scheduled tasks (2026-12-03) */
+  .ot-when{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+  .ot-wdt{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .ot-wdt input[type=date],.ot-wdt select{height:38px;padding-top:0;padding-bottom:0;font-size:.9rem}
+  .ot-wdt input[type=date]{width:auto;min-width:150px}
+  .ot-wdt select{width:auto}
+  .sched{display:block;margin-top:3px;font-size:.78rem;font-weight:700;color:#6d28d9}
+  .sched .due-btn{font-size:.76rem}
+  .sched-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .sched-edit input,.sched-edit select{height:32px;font-size:.84rem;width:auto;padding-top:0;padding-bottom:0}
   /* Tasks for some students (2026-12-03) */
   .ot-who{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
   .ot-wrow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
@@ -641,7 +673,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MMT">
 <script src="../../pwa.js" defer></script>
-<script src="/day-book/plan.js?v=c69fa710" defer data-quiet></script>
+<script src="/day-book/plan.js?v=1d136404" defer data-quiet></script>
 <script src="../shared/mmtAccount.js?v=1b2dbeec" defer></script>
 <!-- /mmt-pwa -->
 </head>
@@ -651,6 +683,7 @@
   <div class="sub">Teacher Platform</div>
   <div class="spacer"></div>
   <div class="who hidden" id="whoChip"></div>
+  <button class="btn ghost hidden" id="helpBtn" type="button" title="How do I…? Answers to common questions">❓ Help</button>
   <button class="btn ghost hidden" id="profileBtn" type="button" title="Your name, email and school">👤 Profile</button>
   <button class="btn ghost hidden" id="refreshBtn" type="button" title="Reload results and completions">↻ Refresh</button>
   <button class="btn ghost hidden" id="signoutBtn" type="button">Sign out</button>
@@ -719,6 +752,8 @@
     <div class="nd-act"><button class="btn primary" type="button" id="rollGo">Roll over</button><button class="btn hidden" type="button" id="rollReq">Review requests</button><button class="btn" type="button" id="rollLater">Later</button></div>
   </div>
 
+  <section class="card start hidden" id="startCard" aria-labelledby="startTitle"></section>
+
   <section class="card worth hidden" id="worthCard" aria-labelledby="worthTitle">
     <h3 id="worthTitle">👀 Worth a look <span class="sp"></span><button class="btn sm" type="button" id="worthAll">All results ›</button></h3>
     <ul id="worthList"></ul>
@@ -777,9 +812,9 @@
     <div class="hc-ic">💬</div>
     <div class="hc-tx">
       <h3>Need a hand?</h3>
-      <p>For help with your account, setting up classes and students, or anything that isn't working as it should, please contact <strong>Jeff Mills</strong>, creator of Mills Maths Tools, at <a href="mailto:jeff.mills2@det.nsw.edu.au?subject=Mills%20Maths%20Tools%20%E2%80%93%20teacher%20support">jeff.mills2@det.nsw.edu.au</a>. Feedback and ideas for new tools are always welcome too.</p>
+      <p>Most questions are answered in <b>How do I…?</b>: setting up classes, lost codes, tasks, results and the new school year. For anything else, or anything that isn't working as it should, please contact <strong>Jeff Mills</strong>, creator of Mills Maths Tools, at <a href="mailto:jeff.mills2@det.nsw.edu.au?subject=Mills%20Maths%20Tools%20%E2%80%93%20teacher%20support">jeff.mills2@det.nsw.edu.au</a>. Feedback and ideas for new tools are always welcome too.</p>
     </div>
-    <a class="btn hc-act" href="mailto:jeff.mills2@det.nsw.edu.au?subject=Mills%20Maths%20Tools%20%E2%80%93%20teacher%20support">✉️ Email Jeff</a>
+    <div class="hc-act" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="hcHelp">❓ How do I…?</button><a class="btn" href="mailto:jeff.mills2@det.nsw.edu.au?subject=Mills%20Maths%20Tools%20%E2%80%93%20teacher%20support">✉️ Email Jeff</a></div>
   </section>
 </main>
 
@@ -792,7 +827,7 @@
 <script type="module">
 import { initPortal, loginTeacher, logout, normaliseCode, getDb, onAuth, getSession, updateTeacherProfile, updateCachedProfile, createStudent, createClass, setClassActive, setAdventureTaskActive, createDashboardTask, updateDashboardTask, setDashboardTaskActive, updateStudent, manageStudents } from "../shared/codeExchangeClient.js?v=ca0c5c39";
 import { COLLECTIONS } from "../shared/firebaseConfig.js";
-import * as RO from "../shared/rollover.js?v=2be0c5e8";
+import * as RO from "../shared/rollover.js?v=3c829bbf";
 import { formatLocation } from "../shared/location.js";
 import { mountSchoolPicker, loadSchools } from "../shared/schoolPicker.js";
 import { ADVENTURE_NPCS, getStageTopics } from "../shared/adventureManifest.js";
@@ -915,6 +950,8 @@ $("loginBtn").addEventListener("click", doLogin);
 $("signoutBtn").addEventListener("click", async ()=>{ if(window.MMTAccount) window.MMTAccount.setShared(false); await logout(); location.reload(); });
 $("refreshBtn").addEventListener("click", ()=> refreshData($("refreshBtn")));
 $("profileBtn").addEventListener("click", openProfile);
+$("helpBtn").addEventListener("click", ()=>openHelp());
+$("hcHelp").addEventListener("click", ()=>openHelp());
 $("profileEditBtn").addEventListener("click", openProfile);
 $("nudgeAdd").addEventListener("click", ()=>openProfile($("emailNudge").dataset.need||"email"));
 $("nudgeLater").addEventListener("click", ()=>{ try{ sessionStorage.setItem(NUDGE_KEY,"1"); }catch{} $("emailNudge").classList.add("hidden"); });
@@ -1088,7 +1125,7 @@ function rebuildClasses(){
 
 function showDashboard(){
   $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
-  $("whoChip").classList.remove("hidden"); $("signoutBtn").classList.remove("hidden"); $("refreshBtn").classList.remove("hidden"); $("profileBtn").classList.remove("hidden");
+  $("whoChip").classList.remove("hidden"); $("signoutBtn").classList.remove("hidden"); $("refreshBtn").classList.remove("hidden"); $("profileBtn").classList.remove("hidden"); $("helpBtn").classList.remove("hidden");
   paintProfile();
   refreshStats();
   loadRollover();
@@ -1186,6 +1223,56 @@ function refreshStats(){
   $("bcStudents").textContent = students.length || roster.length;
   $("bcTasks").textContent = taskBadge;
   $("bcJoin").textContent = JOINREQS.length; $("bcJoin").classList.toggle("hidden", !JOINREQS.length);
+  paintStart();
+}
+
+// ---- Getting started (2026-12-03): the first four steps, ticked from what the account already holds ----
+// Shown until all four are done or the teacher hides it (this computer only); "How do I…?" can bring it back.
+const START_HIDE=()=>`mmt-tp-start-hide.${teacher&&teacher.teacherCode}`;
+const CODES_GIVEN=()=>`mmt-tp-codes-given.${teacher&&teacher.teacherCode}`;
+function markCodesGiven(){ if(teacher){ lsSet(CODES_GIVEN(),"1"); paintStart(); } }
+function startSteps(){
+  // A student who has signed in, or any result, means codes have reached students.
+  const reached = all.length>0 || students.some(s=>s.lastLoginAt || s.loginCount);
+  return [
+    { done: classes.length>0, t:"Add a class", d:"For example 8MA1. It's saved to your account straight away.", b:"Add a class", go:()=>openAddClass() },
+    { done: students.length>0, t:"Add your students", d:"One at a time, or paste a whole list. Each student gets a login code.", b:"Add students", go:()=>openAddStudent() },
+    { done: lsGet(CODES_GIVEN())==="1" || reached, t:"Give students their codes", d:"Print cards to cut up, or email each student from your own Outlook.", b:"Print cards", go:()=>openPrintCards(), alt:["Send codes", ()=>openSendCodes()], tick:true },
+    { done: dashAssignments.length>0, t:"Set an online task", d:"Pick quizzes for a class. Students see them when they sign in.", b:"Set a task", go:()=>openDashTask() },
+  ];
+}
+function paintStart(){
+  const card=$("startCard"); if(!card || !teacher) return;
+  const steps=startSteps(), n=steps.filter(x=>x.done).length;
+  if(n===steps.length || lsGet(START_HIDE())==="1"){ card.classList.add("hidden"); return; }
+  const next=steps.findIndex(x=>!x.done);
+  card.classList.remove("hidden");
+  card.innerHTML=`<div class="sh"><h3 id="startTitle">🚀 Getting started</h3><span class="muted" style="font-size:.88rem">${n} of ${steps.length} done</span><span class="sp"></span>
+      <button class="lnk" type="button" id="stHelp">How do I…?</button><button class="lnk" type="button" id="stHide" title="Hide it on this computer. Help brings it back.">Hide</button></div>
+    <div class="prog" aria-hidden="true"><i style="width:${Math.round(n/steps.length*100)}%"></i></div>
+    <ol>${steps.map((x,i)=>`<li class="${x.done?"done":i===next?"next":""}"><div class="n">${x.done?"✓":i+1}</div><b>${x.t}</b><span>${x.d}</span>
+      ${x.done?"":`<div class="acts"><button class="btn sm${i===next?" primary":""}" type="button" data-sg="${i}">${x.b}</button>${x.alt?`<button class="btn sm" type="button" data-sa="${i}">${x.alt[0]}</button>`:""}${x.tick?`<button class="lnk" type="button" data-st="${i}" title="Tick this off">Done</button>`:""}</div>`}</li>`).join("")}</ol>`;
+  card.querySelectorAll("[data-sg]").forEach(b=> b.addEventListener("click", ()=>steps[+b.dataset.sg].go()));
+  card.querySelectorAll("[data-sa]").forEach(b=> b.addEventListener("click", ()=>steps[+b.dataset.sa].alt[1]()));
+  card.querySelectorAll("[data-st]").forEach(b=> b.addEventListener("click", markCodesGiven));
+  $("stHide").addEventListener("click", ()=>{ lsSet(START_HIDE(),"1"); paintStart(); });
+  $("stHelp").addEventListener("click", ()=>openHelp());
+}
+
+// ---- How do I…? (2026-12-03): ./help.js ----
+const HELP_URL="./help.js?v=83c5e5c7";
+async function openHelp(opts){
+  if(opts instanceof Event) opts=undefined;
+  try{
+    const m=await import(HELP_URL);
+    m.openHelp({ openModal, head, foot, modalEl, mailto:supportMailto("Mills Maths Tools – teacher support"), actions:{
+      addClass:()=>openAddClass(), addStudent:()=>openAddStudent(), printCards:()=>openPrintCards(), sendCodes:()=>openSendCodes(),
+      setTask:()=>openDashTask(), students:()=>openStudents(), tasks:()=>openTasks(), results:()=>openResults(), reports:()=>openReports(),
+      bringIn:()=>openBringIn(), rollover:()=>openRollover(), profile:()=>openProfile(),
+      dayBook:()=>{ closeModal(); window.open("/day-book/","_blank","noopener"); }, screen:()=>{ closeModal(); window.open("/mmt-screen/","_blank","noopener"); },
+      checklist:()=>{ try{ localStorage.removeItem(START_HIDE()); }catch(e){} closeModal(); paintStart(); const c=$("startCard"); if(c && !c.classList.contains("hidden")) c.scrollIntoView({ behavior:"smooth", block:"center" }); },
+    } }, opts||{});
+  }catch(err){ console.warn("Help could not load:", err); location.href=supportMailto("Mills Maths Tools – teacher support"); }
 }
 
 // ============================ ADD STUDENT ============================
@@ -1629,6 +1716,7 @@ function openDashTask(prefClass, pref, who){
   // From the Day Book with a class that isn't here: choose nothing rather than a remembered class.
   let cls = (prefClass && classes.includes(prefClass)) ? prefClass : (pref && pref.cls) ? "" : (savedClass && classes.includes(savedClass)) ? savedClass : (classes.length===1 ? classes[0] : "");
   DT_WHO={ mode:"class", sel:new Set(), cross:null };
+  DT_WHEN={ later:false, date:"", time:"08:00" };
   if(who && Array.isArray(who.students)){
     const picked=students.filter(s=>who.students.includes(s.studentCode));
     const inCls=[...new Set(picked.map(s=>s.className||""))];
@@ -1648,6 +1736,7 @@ function openDashTask(prefClass, pref, who){
             <button class="ot-chip" type="button" data-due="7">In a week</button>
             <button class="ot-chip" type="button" data-due="14">In 2 weeks</button></div></div>
       </div>
+      <div class="ot-when" id="otWhen"></div>
       <div class="ot-who" id="otWho" hidden></div>
       <div class="ot-wrap">
         <div class="ot-pick" id="otPick"><div class="ot-empty"><div class="big">⏳</div>Loading quizzes…</div></div>
@@ -1685,6 +1774,23 @@ function openDashTask(prefClass, pref, who){
   });
   $("otWho").addEventListener("change", e=>{ const c=e.target.closest("[data-wck]"); if(!c) return; c.checked?DT_WHO.sel.add(c.dataset.wck):DT_WHO.sel.delete(c.dataset.wck); c.closest("label").classList.toggle("on", c.checked); paintWhoCount(); renderDtSelected(); });
   paintWho();
+  paintWhen();
+  $("otWhen").addEventListener("click", e=>{
+    const w=e.target.closest("[data-when]");
+    if(w){ DT_WHEN.later = w.dataset.when==="later";
+      if(DT_WHEN.later && !DT_WHEN.date){ const L=lessonStart(); if(L){ DT_WHEN.date=L.date; DT_WHEN.time=L.time; } else DT_WHEN.date=nextSchoolDay(); }
+      paintWhen(); paintDueChips(); renderDtSelected(); return; }
+    const q=e.target.closest("[data-wq]"); if(!q) return;
+    if(q.dataset.wq==="tomorrow"){ const d=new Date(); d.setDate(d.getDate()+1); DT_WHEN.date=ymd(d); DT_WHEN.time="08:00"; }
+    if(q.dataset.wq==="mon"){ DT_WHEN.date=nextDow(1); DT_WHEN.time="08:00"; }
+    if(q.dataset.wq==="lesson"){ const L=lessonStart(); if(L){ DT_WHEN.date=L.date; DT_WHEN.time=L.time; } }
+    paintWhen(); paintDueChips(); renderDtSelected();
+  });
+  $("otWhen").addEventListener("change", e=>{
+    if(e.target.id==="dtShowDate"){ DT_WHEN.date=e.target.value; }
+    if(e.target.id==="dtShowTime"){ DT_WHEN.time=e.target.value; }
+    paintWhenChips(); paintDueChips(); renderDtSelected();
+  });
   $("dtDue").addEventListener("input", ()=>{ paintDueChips(); renderDtSelected(); });
   modalEl.querySelectorAll("[data-due]").forEach(b=> b.addEventListener("click", ()=>{ setDue(b.dataset.due); }));
   $("otClear").addEventListener("click", ()=>{ dtSelected=[]; otPaint(); });
@@ -1732,8 +1838,8 @@ function renderDb(){
   box.innerHTML=`<label class="db-on"><input type="checkbox" id="dbOn"${DBK.on?" checked":""}/><span><b>Also add to a lesson</b><small>${r.linked?`Your Day Book lessons for ${esc(cls)}`:"Your Day Book lessons, next two weeks"}</small></span></label>
     <select id="dbLesson" class="db-sel"${DBK.on?"":" disabled"} aria-label="Day Book lesson">${DBK.key?"":`<option value="">Choose a lesson…</option>`}${r.lessons.map(l=>`<option value="${esc(l.key)}"${l.key===DBK.key?" selected":""}>${esc(label(l))}</option>`).join("")}</select>
     ${r.linked?"":`<div class="db-note">No Day Book class is linked to ${esc(cls)} yet. Choose the lesson, or link the class in the Day Book (Settings › Classes).</div>`}`;
-  $("dbOn").addEventListener("change", e=>{ DBK.on=e.target.checked; lsSet("mmt-ot-daybook", DBK.on?"on":"off"); renderDb(); });
-  $("dbLesson").addEventListener("change", e=>{ DBK.key=e.target.value; });
+  $("dbOn").addEventListener("change", e=>{ DBK.on=e.target.checked; lsSet("mmt-ot-daybook", DBK.on?"on":"off"); renderDb(); if($("otWhen")) paintWhen(); });
+  $("dbLesson").addEventListener("change", e=>{ DBK.key=e.target.value; if($("otWhen")) paintWhen(); });
 }
 async function dbAddTasks(created){
   if(!DBK.on || !DBK.key || !created.length || !window.MMTPlan) return "";
@@ -1747,7 +1853,9 @@ async function dbAddTasks(created){
 // Quick due dates. Dates are built in LOCAL time (toISOString would shift a day).
 function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function dueFor(kind){
-  const d=new Date(); d.setHours(12,0,0,0);
+  // A scheduled task's quick due dates count from the day students first see it.
+  const sa=typeof dtShowAt==="function" && $("otWhen") ? dtShowAt() : null;
+  const d=sa ? new Date(sa) : new Date(); d.setHours(12,0,0,0);
   if(kind==="fri"){ const add=(5-d.getDay()+7)%7; d.setDate(d.getDate()+add); }
   else d.setDate(d.getDate()+Number(kind));
   return ymd(d);
@@ -1999,7 +2107,8 @@ function renderDtSelected(){
   const someMode = cls===DT_SEL || (cls && DT_WHO.mode==="some");
   if(someMode){ const k=dtWhoCount(); const g=dtGroups();
     forTxt = k ? `For <b>${plural(k,"student")}</b>${cls===DT_SEL?"":` in <b>${esc(cls)}</b>`}` : (g.length===1 && !g[0].codes ? `For <b>${esc(cls)}</b> (everyone ticked)` : `<span class="warn">Tick the students below</span>`); }
-  $("otFor").innerHTML = forTxt + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
+  const sa=dtShowAt();
+  $("otFor").innerHTML = forTxt + (sa ? ` · ⏰ from <b>${esc(fmtWhen(sa))}</b>` : "") + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
   renderDb();
   const btn=$("dtBtn");
   if(btn && !btn.dataset.busy){ btn.textContent = n>1 ? `Set ${n} tasks` : "Set task"; btn.disabled = !n; }
@@ -2316,6 +2425,51 @@ function obClose(silent){
   const b=modalEl.querySelector(`#otList [data-cust="${CSS.escape(id)}"]`); if(b) b.focus({preventScroll:true});
 }
 
+// WHEN (2026-12-03): students see a task Now, or from a chosen day and time (Later). A scheduled task is
+// stored active:"later" by createDashboardTask, so nobody can see it until then; it counts attempts from then.
+let DT_WHEN={ later:false, date:"", time:"08:00" };
+const WHEN_TIMES=["00:00","07:00","08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"];
+function fmtTime(ms){ const d=new Date(ms); let h=d.getHours(); const m=d.getMinutes(), ap=h<12?"am":"pm"; h=h%12||12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; }
+function fmtWhen(ms){ return `${fmtDate(ms)}, ${fmtTime(ms)}`; }
+function hmLabel(hm){ const [h,m]=String(hm).split(":").map(Number); return hm==="00:00" ? "Midnight" : fmtTime(new Date(2000,0,1,h,m).getTime()); }
+function atOf(date, hm){ const [Y,M,D]=String(date).split("-").map(Number); const [h,m]=String(hm||"08:00").split(":").map(Number); return new Date(Y,M-1,D,h||0,m||0).getTime(); }
+function dtShowAt(){ return DT_WHEN.later && /^\d{4}-\d{2}-\d{2}$/.test(DT_WHEN.date) ? atOf(DT_WHEN.date, DT_WHEN.time) : null; }
+function nextDow(dow){ const d=new Date(); d.setHours(12,0,0,0); let add=(dow-d.getDay()+7)%7; if(!add) add=7; d.setDate(d.getDate()+add); return ymd(d); }
+function nextSchoolDay(){ const d=new Date(); d.setHours(12,0,0,0); do{ d.setDate(d.getDate()+1); }while(d.getDay()===0||d.getDay()===6); return ymd(d); }
+// The Day Book lesson chosen under "Also add to a lesson", when it starts in the future: its period's start time.
+function lessonStart(){
+  if(!DBK.on || !DBK.key || !DBK.data || !DBK.data.S) return null;
+  let r=null; try{ r=dbLessons(); }catch(e){ return null; }
+  const L=r && r.lessons.find(l=>l.key===DBK.key); if(!L || !/^\d{4}-\d{2}-\d{2}$/.test(L.date||"")) return null;
+  const S=DBK.data.S, dow=new Date(atOf(L.date,"12:00")).getDay(), day=S.days&&S.days[dow];
+  const per=((day&&Array.isArray(day.periods))?day.periods:(S.periods||[]))[L.p];
+  const hm=per&&/^\d{1,2}:\d{2}$/.test(per.start||"")?per.start.padStart(5,"0"):"08:00";
+  const at=atOf(L.date, hm);
+  return at>Date.now()+60000 ? { at, date:L.date, time:hm } : null;
+}
+function paintWhen(){
+  const box=$("otWhen"); if(!box) return;
+  if(!DT_WHEN.later){
+    box.innerHTML=`<span class="ot-wlbl">Students see it</span>${whenSeg()}<span class="muted" style="font-size:.84rem">Or choose <b>Later</b>: it stays hidden until the day and time you pick.</span>`;
+    return;
+  }
+  const L=lessonStart();
+  const times=WHEN_TIMES.slice(); if(DT_WHEN.time && !times.includes(DT_WHEN.time)) times.push(DT_WHEN.time); times.sort();
+  box.innerHTML=`<span class="ot-wlbl">Students see it</span>${whenSeg()}
+    <span class="ot-wdt"><input type="date" id="dtShowDate" value="${esc(DT_WHEN.date)}" min="${ymd(new Date())}" aria-label="Day students first see it"/>
+      <select id="dtShowTime" aria-label="Time students first see it">${times.map(t=>`<option value="${t}"${t===DT_WHEN.time?" selected":""}>${hmLabel(t)}</option>`).join("")}</select>
+      <button class="ot-chip" type="button" data-wq="tomorrow">Tomorrow</button><button class="ot-chip" type="button" data-wq="mon">Monday</button>${L?`<button class="ot-chip" type="button" data-wq="lesson" title="When the Day Book lesson starts">At the lesson (${esc(fmtWhen(L.at))})</button>`:""}</span>`;
+  paintWhenChips();
+}
+function whenSeg(){ return `<div class="ot-wseg" role="radiogroup" aria-label="When students see it">
+  <button type="button" data-when="now" class="${DT_WHEN.later?"":"on"}" role="radio" aria-checked="${!DT_WHEN.later}">Now</button>
+  <button type="button" data-when="later" class="${DT_WHEN.later?"on":""}" role="radio" aria-checked="${DT_WHEN.later}">⏰ Later</button></div>`; }
+function paintWhenChips(){
+  const box=$("otWhen"); if(!box) return;
+  const d=new Date(); d.setDate(d.getDate()+1); const L=lessonStart();
+  const is={ tomorrow: DT_WHEN.date===ymd(d) && DT_WHEN.time==="08:00", mon: DT_WHEN.date===nextDow(1) && DT_WHEN.time==="08:00", lesson: !!L && DT_WHEN.date===L.date && DT_WHEN.time===L.time };
+  box.querySelectorAll("[data-wq]").forEach(b=> b.classList.toggle("on", !!is[b.dataset.wq]));
+}
 function dtRoster(cls){ return students.filter(s=>(s.className||"")===cls).sort((a,b)=>(a.name||"").localeCompare(b.name||"")); }
 function dtSupport(cls){ return buildRoster({cls}).filter(r=>r.onRoster && r.needsSupport).map(r=>r.studentCode); }
 // The students a "some" task will go to, grouped by class: [{ className, codes }].
@@ -2362,11 +2516,17 @@ async function doDashTask(){
   if(!groups.length){ m.className="msg bad show"; m.textContent="Tick at least one student, or choose Whole class."; return; }
   const some=groups.some(g=>g.codes);
   const dueAt = dueVal ? new Date(dueVal+"T23:59:59").getTime() : null;
+  const showAt = dtShowAt();
+  if(DT_WHEN.later){
+    if(!showAt){ m.className="msg bad show"; m.textContent="Choose the day students first see it, or choose Now."; return; }
+    if(showAt<=Date.now()+60000){ m.className="msg bad show"; m.textContent="That time has passed. Choose a later time, or Now."; return; }
+    if(dueAt && dueAt<showAt){ m.className="msg bad show"; m.textContent="The due date is before students would see the task."; return; }
+  }
   btn.disabled=true; btn.dataset.busy="1"; btn.textContent="Setting…";
   try{
     const created=[];
     for(const g of groups){
-      const res=await createDashboardTask({ className:g.className, quizzes, dueAt, ...(g.codes?{ studentCodes:g.codes }:{}) });
+      const res=await createDashboardTask({ className:g.className, quizzes, dueAt, ...(g.codes?{ studentCodes:g.codes }:{}), ...(showAt?{ showAt }:{}) });
       (res.created||[]).forEach(t=>{ created.push(t); if(!dashAssignments.some(x=>x.id===(t.assignmentId||t.id))) dashAssignments.push({ id:t.assignmentId, ...t }); });
     }
     const n=created.length; taskBadge += n; refreshStats();
@@ -2375,7 +2535,7 @@ async function doDashTask(){
     const dbMsg = some ? "" : await dbAddTasks(created).catch(()=>"");
     const kids=groups.reduce((a,g)=>a+(g.codes?g.codes.length:0),0);
     const forTxt = some ? `<strong>${plural(kids,"student")}</strong>${groups.length===1?` in <strong>${esc(groups[0].className)}</strong>`:` in ${groups.length} classes`}` : `<strong>${esc(className)}</strong>`;
-    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${quizzes.length}</strong> task${quizzes.length===1?"":"s"} for ${forTxt}${dueVal?`, due <strong>${fmtDate(new Date(dueVal+"T12:00:00").getTime())}</strong>`:""}. ${some?"Only those students will see":"Students will see"} ${quizzes.length===1?"it":"them"} on their dashboard.${some&&className!==DT_SEL?" Tick another group to set them a different quiz or level.":""}${dbMsg}`;
+    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${quizzes.length}</strong> task${quizzes.length===1?"":"s"} for ${forTxt}${dueVal?`, due <strong>${fmtDate(new Date(dueVal+"T12:00:00").getTime())}</strong>`:""}. ${some?"Only those students will see":"Students will see"} ${quizzes.length===1?"it":"them"} on their dashboard${showAt?` from <strong>${esc(fmtWhen(showAt))}</strong>, not before`:""}.${some&&className!==DT_SEL?" Tick another group to set them a different quiz or level.":""}${dbMsg}`;
     if(dbMsg && window.MMTPlan) window.MMTPlan.load(d=>{ DBK.data=d; renderDb(); });
     $("dtBuildMsg").className="msg";
     if(dtPoll){ clearInterval(dtPoll); dtPoll=null; }
@@ -2400,7 +2560,7 @@ function taskRosterT(t){ if(!forSomeT(t)) return students.filter(s=>(s.className
 function taskWhoT(t){ return forSomeT(t) ? `${t.className||"—"} · ${plural(t.studentCodes.length,"student")}` : (t.className||"—"); }
 // Online tasks (2026-12-03): the due date can be changed in place (✎), and the Done count
 // (or View) opens the task: who has started it and who hasn't, with their best scores.
-let MT_ROWS=[], MT_EDIT=null;
+let MT_ROWS=[], MT_EDIT=null, MT_SEDIT=null;
 async function loadDashTasks(className){
   const box=$("mtDashBody"); if(!box) return;
   try{
@@ -2427,9 +2587,16 @@ function paintDashTasks(className){
             ${t.dueAt?`<button class="due-btn" type="button" data-dclear="${esc(t.id)}">No due date</button>`:""}</div>`
         : `${t.dueAt?`<span${late?' style="color:var(--bad)" title="Past its due date"':""}>${fmtDate(t.dueAt)}</span>`:`<span class="muted">No due date</span>`} <button class="due-btn" type="button" data-dedit="${esc(t.id)}" title="Change the due date" aria-label="Change the due date">✎</button>`;
       const who = forSomeT(t) ? `<span title="${esc(taskRosterT(t).map(s=>s.name).join(", "))}">${esc(t.className||"—")}<br><small class="muted">👥 ${plural(t.studentCodes.length,"student")}</small></span>` : esc(t.className||"—");
-      return `<tr><td>${who}</td><td>${esc(t.title||t.toolId)}</td>
+      // Scheduled (2026-12-03): hidden from students until showAt; the time can change (or "Show now") until then.
+      const pend = pendingT(t);
+      const sched = !pend ? "" : MT_SEDIT===t.id
+        ? `<div class="sched-edit"><input type="date" id="mtShowDate" value="${ymdOf(t.showAt)}" min="${ymdOf(Date.now())}" aria-label="Day students first see it"/>
+            <select id="mtShowTime" aria-label="Time">${[...new Set([...WHEN_TIMES, hmOf(t.showAt)])].sort().map(x=>`<option value="${x}"${x===hmOf(t.showAt)?" selected":""}>${hmLabel(x)}</option>`).join("")}</select>
+            <button class="btn sm primary" type="button" data-ssave="${esc(t.id)}">Save</button><button class="btn sm" type="button" data-snow="${esc(t.id)}" title="Students see it straight away">Show now</button><button class="btn sm" type="button" data-scancel>Cancel</button></div>`
+        : `<span class="sched">⏰ Students see it from ${esc(fmtWhen(t.showAt))} <button class="due-btn" type="button" data-sedit="${esc(t.id)}" title="Change when students first see it">Change</button></span>`;
+      return `<tr><td>${who}</td><td>${esc(t.title||t.toolId)}${sched}</td>
       <td>${due}</td>
-      <td><button class="done-btn" type="button" data-dview="${esc(t.id)}" title="See who has started it"><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></button></td>
+      <td>${pend?`<span class="muted" title="Students can't see it yet">—</span>`:`<button class="done-btn" type="button" data-dview="${esc(t.id)}" title="See who has started it"><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></button>`}</td>
       <td><div class="task-actions"><button class="btn sm" type="button" data-dview="${esc(t.id)}">View</button><button class="task-x" data-drm="${esc(t.id)}" type="button" title="Remove" aria-label="Remove">✕</button></div></td></tr>`;}).join("")+`</tbody></table>
     <div class="msg" id="mtMsg"></div>`;
   box.querySelectorAll("[data-drm]").forEach(b=> b.addEventListener("click", ()=> removeDashTask(b.dataset.drm, className)));
@@ -2449,7 +2616,27 @@ function paintDashTasks(className){
   const sv=box.querySelector("[data-dsave]"); if(sv) sv.addEventListener("click", ()=>save(sv.dataset.dsave, $("mtDue").value, sv));
   const cl=box.querySelector("[data-dclear]"); if(cl) cl.addEventListener("click", ()=>save(cl.dataset.dclear, "", cl));
   const inp=$("mtDue"); if(inp) inp.addEventListener("keydown", e=>{ if(e.key==="Enter") sv.click(); if(e.key==="Escape"){ MT_EDIT=null; paintDashTasks(className); } });
+  // when students first see a scheduled task
+  box.querySelectorAll("[data-sedit]").forEach(b=> b.addEventListener("click", ()=>{ MT_SEDIT=b.dataset.sedit; MT_EDIT=null; paintDashTasks(className); }));
+  const sc=box.querySelector("[data-scancel]"); if(sc) sc.addEventListener("click", ()=>{ MT_SEDIT=null; paintDashTasks(className); });
+  const ssave=async (id, showAt, btn)=>{
+    const m=$("mtMsg"); const t=MT_ROWS.find(x=>x.id===id); if(!t) return;
+    if(showAt!=null && showAt<=Date.now()+60000){ m.className="msg bad show"; m.textContent="That time has passed. Choose a later time, or Show now."; return; }
+    if(showAt!=null && t.dueAt && t.dueAt<showAt){ m.className="msg bad show"; m.textContent="That's after the due date. Change the due date first."; return; }
+    btn.disabled=true; btn.textContent="Saving…";
+    try{
+      const r=await RO.updateTask({ assignmentId:id, showAt });
+      const patch={ showAt:r.showAt, assignedAt:r.showAt||Date.now(), active:r.active };
+      Object.assign(t, patch); const da=dashAssignments.find(x=>x.id===id); if(da) Object.assign(da, patch);
+      MT_SEDIT=null; paintDashTasks(className);
+      const m2=$("mtMsg"); if(m2){ m2.className="msg ok show"; m2.innerHTML = showAt ? `Students will see <strong>${esc(t.title||t.toolId)}</strong> from <strong>${esc(fmtWhen(showAt))}</strong>.` : `<strong>${esc(t.title||t.toolId)}</strong> is on students' dashboards now.`; }
+    }catch(err){ m.className="msg bad show"; m.textContent=RO.notDeployed(err)?"This needs a server update. Ask Jeff to deploy it.":(err&&err.message)||"Could not change it."; btn.disabled=false; btn.textContent=showAt?"Save":"Show now"; }
+  };
+  const ss=box.querySelector("[data-ssave]"); if(ss) ss.addEventListener("click", ()=>{ const d=$("mtShowDate").value; if(!d){ $("mtMsg").className="msg bad show"; $("mtMsg").textContent="Choose a day."; return; } ssave(ss.dataset.ssave, atOf(d, $("mtShowTime").value), ss); });
+  const sn=box.querySelector("[data-snow]"); if(sn) sn.addEventListener("click", ()=>ssave(sn.dataset.snow, null, sn));
 }
+function pendingT(t){ return !!(t && t.showAt && t.showAt>Date.now()); }
+function hmOf(ms){ const d=new Date(ms); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 // One online task: who has started it, who hasn't (the list a teacher chases), best scores.
 function openDashTaskDetail(t){
   if(!t) return;
@@ -2466,7 +2653,7 @@ function openDashTaskDetail(t){
   const row=(s, right)=>`<div class="td-row"><span class="nm" data-stu="${esc(s.studentCode)}">${esc(s.name||s.studentName||s.studentCode)}</span>${right}</div>`;
   openModal(head(`📋 ${esc(t.title||t.toolId)}`)+`
     <div class="modal-body">
-      <div class="st-sum"><span><b>${esc(taskWhoT(t))}</b>${some?` <span class="muted">(only these students see it)</span>`:""} · set ${fmtDate(t.assignedAt)} · ${t.dueAt?`${late?"was due":"due"} <b>${fmtDate(t.dueAt)}</b>`:"no due date"} · <b>${yes.length}/${roster.length}</b> started</span><span class="sp"></span>
+      <div class="st-sum"><span><b>${esc(taskWhoT(t))}</b>${some?` <span class="muted">(only these students see it)</span>`:""}${pendingT(t)?` · <b style="color:#6d28d9">⏰ students see it from ${esc(fmtWhen(t.showAt))}</b>`:""} · set ${fmtDate(t.setAt||t.assignedAt)} · ${t.dueAt?`${late?"was due":"due"} <b>${fmtDate(t.dueAt)}</b>`:"no due date"} · <b>${yes.length}/${roster.length}</b> started</span><span class="sp"></span>
         <button class="btn sm" type="button" id="tdReport">📊 Full report</button></div>
       <div class="td-grid">
         <div class="td-list"><h4>Not started (${not.length})<span class="sp"></span>${not.length?`<button class="btn sm" type="button" id="tdCopy">Copy names</button>`:""}</h4>
@@ -2621,9 +2808,10 @@ function openPrintCards(arg){
   $("pcCls").addEventListener("change", draw);
   $("pcQr").addEventListener("change", saveOpts);
   $("pcSchool").addEventListener("change", saveOpts);
-  $("pcPrint").addEventListener("click", ()=>{ if($("printSheet").innerHTML.trim()) window.print(); });
+  $("pcPrint").addEventListener("click", ()=>{ if($("printSheet").innerHTML.trim()){ markCodesGiven(); window.print(); } });
   $("pcCsv").addEventListener("click", ()=>{
     const cls=$("pcCls").value; const list=pcStudents(cls); if(!list.length) return;
+    markCodesGiven();
     pcDownload(pcCsv(list), pcCsvName(cls==="__sel" ? "Selected students" : cls));
     const m=$("pcMsg"); m.className="msg ok show"; m.innerHTML=`Downloaded <strong>${list.length}</strong> student${list.length===1?"":"s"} as a spreadsheet (CSV). It holds login codes, so keep it somewhere private.`;
   });
@@ -2719,6 +2907,7 @@ function openSendCodes(arg){
     emailInputs().forEach(checkRow); refreshCount();
   };
   const sendOne = code=>{
+    markCodesGiven();
     const st=scList.find(x=>x.code===code); const inp=$("scr_"+code); if(!st||!inp) return;
     const v=inp.value.trim(); const m=$("scMsg");
     if(!scEmailOk(v)){ m.className="msg bad show"; m.textContent=`Add a valid email for ${st.name} first.`; inp.focus(); return; }
@@ -3559,7 +3748,7 @@ function roWireStudent(stu){
 // Results & Analytics (2026-10-29): the revamped page lives in ./analytics.js
 // (Overview · Tasks · Quizzes · Skills · All attempts + per-quiz reports). If that
 // module can't load, the classic page below still opens.
-const ANALYTICS_URL="./analytics.js?v=087f97e6";
+const ANALYTICS_URL="./analytics.js?v=d84723cd";
 function anCtx(){ return {
   get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
   get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },

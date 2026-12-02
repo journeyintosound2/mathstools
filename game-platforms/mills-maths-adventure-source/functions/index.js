@@ -578,6 +578,14 @@ exports.createDashboardTask = onCall(async (request) => {
   const quizzes = Array.isArray(d.quizzes) ? d.quizzes : [];
   if (!quizzes.length) throw new HttpsError("invalid-argument", "Choose at least one quiz.");
   const dueAt = Number.isFinite(Number(d.dueAt)) && Number(d.dueAt) > 0 ? Math.round(Number(d.dueAt)) : null;
+  // SCHEDULED (2026-12-03): `showAt` = when students first see it. A time more than a minute away makes a
+  // scheduled task: it is stored active:"later" (a group task stays "some"), so the class's own query
+  // (active == true) and the student read rule never return it; rolloverStudent({action:"myTasks"}) hands it to
+  // the class's students from showAt on. assignedAt = showAt, so only attempts made after it appears count.
+  const now0 = Date.now();
+  let showAt = Number.isFinite(Number(d.showAt)) && Number(d.showAt) > now0 + 60000 ? Math.round(Number(d.showAt)) : null;
+  if (showAt && showAt > now0 + 400 * 86400000) throw new HttpsError("invalid-argument", "Choose a day within the next year for students to see it.");
+  if (showAt && dueAt && dueAt < showAt) throw new HttpsError("invalid-argument", "The due date is before students would see the task.");
 
   // SOME STUDENTS ONLY (2026-12-03): with `studentCodes` the task goes to those students
   // alone (a group, or one student: a different quiz or level for differentiation).
@@ -609,10 +617,11 @@ exports.createDashboardTask = onCall(async (request) => {
       assignmentId: ref.id,
       teacherCode, className,
       toolId, title, launchUrl,
-      dueAt, assignedAt: now,
+      dueAt, assignedAt: showAt || now,
+      ...(showAt ? { showAt, setAt: now } : {}),
       createdBy: "teacher-portal",
       createdAtServer: admin.firestore.FieldValue.serverTimestamp(),
-      active: studentCodes ? "some" : true,
+      active: studentCodes ? "some" : showAt ? "later" : true,
       ...(studentCodes ? { studentCodes, studentCount: studentCodes.length } : {}),
     };
     batch.set(ref, assignment);
@@ -637,16 +646,32 @@ exports.updateDashboardTask = onCall(async (request) => {
   const d = request.data || {};
   const assignmentId = String(d.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "Missing assignmentId.");
-  const dueAt = Number.isFinite(Number(d.dueAt)) && Number(d.dueAt) > 0 ? Math.round(Number(d.dueAt)) : null;
-
   const ref = db.collection("dashboardAssignments").doc(assignmentId);
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError("not-found", "Task not found.");
-  if (normaliseCode((snap.data() || {}).teacherCode) !== teacherCode) {
+  const cur = snap.data() || {};
+  if (normaliseCode(cur.teacherCode) !== teacherCode) {
     throw new HttpsError("permission-denied", "You can only change your own tasks.");
   }
-  await ref.update({ dueAt, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-  return { assignmentId, dueAt };
+  const patch = { updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+  const now = Date.now();
+  let dueAt = cur.dueAt || null;
+  if ("dueAt" in d) { dueAt = Number.isFinite(Number(d.dueAt)) && Number(d.dueAt) > 0 ? Math.round(Number(d.dueAt)) : null; patch.dueAt = dueAt; }
+  let showAt = cur.showAt && cur.showAt > now ? cur.showAt : null;
+  // When students see it can change only while they can't see it yet (2026-12-03). A time in the past (or none)
+  // shows it now.
+  if ("showAt" in d) {
+    if (!(cur.showAt && cur.showAt > now)) throw new HttpsError("failed-precondition", "Students can already see this task.");
+    const v = Number(d.showAt);
+    showAt = Number.isFinite(v) && v > now + 60000 ? Math.round(v) : null;
+    if (showAt && showAt > now + 400 * 86400000) throw new HttpsError("invalid-argument", "Choose a day within the next year for students to see it.");
+    const group = Array.isArray(cur.studentCodes) && cur.studentCodes.length;
+    Object.assign(patch, { showAt: showAt || now, assignedAt: showAt || now });
+    if (cur.active !== false) patch.active = group ? "some" : showAt ? "later" : true;
+  }
+  if (showAt && dueAt && dueAt < showAt) throw new HttpsError("invalid-argument", "The due date is before students would see the task.");
+  await ref.update(patch);
+  return { assignmentId, dueAt, showAt: patch.showAt || cur.showAt || null, active: patch.active != null ? patch.active : cur.active };
 });
 
 /**
@@ -672,9 +697,10 @@ exports.setDashboardTaskActive = onCall(async (request) => {
   if (normaliseCode((snap.data() || {}).teacherCode) !== teacherCode) {
     throw new HttpsError("permission-denied", "You can only change your own tasks.");
   }
-  // A task for some students stays "some" when turned back on (never true: that would show it to the class).
+  // A task for some students stays "some" when turned back on (never true: that would show it to the class),
+  // and a scheduled one goes back to "later" until its time.
   const cur = snap.data() || {};
-  const on = active && Array.isArray(cur.studentCodes) && cur.studentCodes.length ? "some" : active;
+  const on = !active ? false : Array.isArray(cur.studentCodes) && cur.studentCodes.length ? "some" : cur.showAt && cur.showAt > Date.now() ? "later" : true;
   await ref.update({ active: on, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
   return { assignmentId, active: on };
 });

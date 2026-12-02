@@ -128,8 +128,12 @@ function inWindow(r, win) { return !win || r.time >= Date.now() - win * DAY; }
 function scopeRecs() { return C.all.filter((r) => (!A.cls || r.className === A.cls) && inWindow(r, A.win)); }
 function prevRecs() { if (!A.win) return null; const now = Date.now(), a = now - 2 * A.win * DAY, b = now - A.win * DAY; return C.all.filter((r) => (!A.cls || r.className === A.cls) && r.time >= a && r.time < b); }
 function tasksInScope() { return C.dashAssignments.filter((t) => !A.cls || (t.className || "") === A.cls); }
+// A scheduled task (2026-12-03) is hidden from students until showAt: it is "open" but nobody can have started it,
+// so it is left out of every "haven't started" warning until then.
+const pendingT = (t) => !!(t && t.showAt && t.showAt > Date.now());
 function taskState(t) {
   const now = Date.now();
+  if (pendingT(t)) return { key: "open", label: "Appears " + fmtDay(t.showAt), cls: "mute", pending: true };
   if (!t.dueAt) return { key: "open", label: "No due date", cls: "mute" };
   if (now > t.dueAt) return { key: "closed", label: "Closed " + fmtDay(t.dueAt), cls: "mute" };
   const days = (t.dueAt - now) / DAY;
@@ -239,7 +243,7 @@ function buildInsights(recs) {
   tasksInScope().forEach((t) => {
     const st = taskState(t), rep = taskReport(t), miss = rep.notStarted.length, title = taskTitle(t);
     const days = t.dueAt ? (t.dueAt - Date.now()) / DAY : null;
-    if (!rep.roster) return;
+    if (!rep.roster || st.pending) return;
     if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(taskWho(t))} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
     else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(taskWho(t))}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } } });
     else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(taskWho(t))} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
@@ -298,7 +302,7 @@ function renderActivity(recs) {
 function renderNeeds(recs, roster, open) {
   const quiet = new Set(quietStudents(roster).map((s) => s.code));
   // A task only counts against a student once it is due within a week (or closed).
-  const pressing = tasksInScope().filter((t) => t.dueAt && t.dueAt - Date.now() <= 7 * DAY);
+  const pressing = tasksInScope().filter((t) => t.dueAt && t.dueAt - Date.now() <= 7 * DAY && !pendingT(t));
   const openReps = pressing.map((t) => ({ t, rep: taskReport(t) }));
   const rows = roster.map((s) => {
     const rs = recs.filter((r) => r.studentCode === s.code && r.countsToMastery !== false);

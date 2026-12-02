@@ -23,6 +23,8 @@ export function teacher(action, data) { return call("rolloverTeacher", Object.as
 export function student(action, data) { return call("rolloverStudent", Object.assign({}, data, { action })); }
 /** createClass with a school year (the existing createClass callable takes `year` since 2026-12-03). */
 export function createClassForYear(name, year) { return call("createClass", { name, year }); }
+/** Change a task's due date and/or when students first see it (2026-12-03). Sends only the keys given. */
+export function updateTask(data) { return call("updateDashboardTask", data); }
 
 /** True when the error means "this needs a server update that isn't deployed yet". */
 export function notDeployed(err) {

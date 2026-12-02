@@ -168,9 +168,10 @@ export async function taskDone(code, task){
 }
 
 /** Set one quiz as an online task for a platform class. dueAt = millis or null. */
-export async function setTask(className, quiz, dueAt){
+// showAt (2026-12-03): when students first see it (a future lesson's start); null = now.
+export async function setTask(className, quiz, dueAt, showAt){
   try {
-    const res = await createDashboardTask({ className: UP(className), quizzes: [{ toolId: quiz.toolId, title: quiz.title, launchUrl: quiz.launchUrl }], dueAt: dueAt || null });
+    const res = await createDashboardTask({ className: UP(className), quizzes: [{ toolId: quiz.toolId, title: quiz.title, launchUrl: quiz.launchUrl }], dueAt: dueAt || null, ...(showAt ? { showAt } : {}) });
     return { ok: true, created: (res && res.created) || [] };
   } catch (err) { return { ok: false, error: (err && err.message) || 'Could not set the task.' }; }
 }

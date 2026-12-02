@@ -206,6 +206,60 @@ const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
   await asT("BBB1", { action: "addStudentsByCode", className: "8B", entries: [{ code: "G1AAAA", name: "Gus One" }] });
   r = await asS("G1AAAA", { action: "myTasks" }); ok(r.tasks.length === 0, "moved student: old teacher's group task gone");
 
+  // ---- scheduled tasks (2026-12-03)
+  const ut = (data) => idx.updateDashboardTask({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data });
+  const sa = (id, on) => idx.setDashboardTaskActive({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { assignmentId: id, active: on } });
+  M.put("students/H1AAAA", { studentCode: "H1AAAA", firstName: "Hal", surname: "One", className: "9H", teacherCode: "AAA1", active: true });
+  M.put("students/H2AAAA", { studentCode: "H2AAAA", firstName: "Hat", surname: "Two", className: "9H", teacherCode: "AAA1", active: true });
+  M.put("students/H3AAAA", { studentCode: "H3AAAA", firstName: "Hob", surname: "Three", className: "9H", teacherCode: "BBB1", active: true });   // same class name, another teacher
+  const T0 = Date.now(), MON = T0 + 3 * 86400000, DUE = T0 + 7 * 86400000;
+  r = await ct("AAA1", { className: "9H", quizzes: [{ toolId: "s1", title: "S1" }, { toolId: "s2", title: "S2" }], showAt: MON, dueAt: DUE });
+  const sch = r.created[0];
+  ok(r.created.length === 2 && sch.active === "later" && sch.showAt === MON && sch.assignedAt === MON && sch.setAt >= T0, "scheduled task: later, assignedAt = showAt: " + JSON.stringify({ a: sch.active, s: sch.showAt === MON }));
+  r = await ct("AAA1", { className: "9H", quizzes: [{ toolId: "s3" }], showAt: T0 + 20000 });
+  ok(r.created[0].active === true && !r.created[0].showAt, "a time under a minute away = now");
+  await throws(ct("AAA1", { className: "9H", quizzes: [{ toolId: "s4" }], showAt: MON, dueAt: MON - 3600000 }), "invalid-argument", "due before it shows refused");
+  await throws(ct("AAA1", { className: "9H", quizzes: [{ toolId: "s4" }], showAt: T0 + 500 * 86400000 }), "invalid-argument", "more than a year ahead refused");
+  r = await asS("H1AAAA", { action: "myTasks" }); ok(!r.tasks.some((t) => /^s[12]$/.test(t.toolId)), "before its time: students don't get it");
+  // its time comes
+  M.put("dashboardAssignments/" + sch.assignmentId, { ...M.get("dashboardAssignments/" + sch.assignmentId), showAt: T0 - 1000, assignedAt: T0 - 1000 });
+  r = await asS("H1AAAA", { action: "myTasks" }); ok(r.tasks.some((t) => t.toolId === "s1") && !r.tasks.some((t) => t.toolId === "s2"), "after its time: the class's students get it (only that one): " + r.tasks.map((t) => t.toolId).join());
+  r = await asS("H3AAAA", { action: "myTasks" }); ok(!r.tasks.some((t) => t.toolId === "s1"), "same class name, another teacher: not theirs");
+  r = await asS("G3AAAA", { action: "myTasks" }); ok(!r.tasks.some((t) => t.toolId === "s1"), "another class: not theirs");
+  // group + scheduled
+  r = await ct("AAA1", { className: "9H", quizzes: [{ toolId: "s5" }], showAt: MON, studentCodes: ["H2AAAA"] });
+  const gs = r.created[0];
+  ok(gs.active === "some" && gs.showAt === MON, "group + scheduled stays some, keeps showAt");
+  r = await asS("H2AAAA", { action: "myTasks" }); ok(!r.tasks.some((t) => t.toolId === "s5"), "scheduled group task hidden until its time");
+  // change when it shows
+  const s2 = M.get("dashboardAssignments/" + (await (async () => { const all = [...M.store.entries()].find(([k, v]) => k.startsWith("dashboardAssignments/") && v.toolId === "s2"); return all[1].assignmentId; })()));
+  r = await ut({ assignmentId: s2.assignmentId, showAt: MON + 86400000 });
+  let d2 = M.get("dashboardAssignments/" + s2.assignmentId);
+  ok(d2.showAt === MON + 86400000 && d2.assignedAt === MON + 86400000 && d2.active === "later" && d2.dueAt === DUE, "moved a day later; due date kept (not sent)");
+  await throws(ut({ assignmentId: s2.assignmentId, showAt: DUE + 86400000 }), "invalid-argument", "can't move it past its due date");
+  r = await ut({ assignmentId: s2.assignmentId, showAt: null });
+  d2 = M.get("dashboardAssignments/" + s2.assignmentId);
+  ok(d2.active === true && d2.showAt <= Date.now() && d2.assignedAt === d2.showAt, "show now: active true");
+  await throws(ut({ assignmentId: s2.assignmentId, showAt: MON }), "failed-precondition", "can't hide a task students can already see");
+  r = await ut({ assignmentId: s2.assignmentId, dueAt: DUE + 86400000 });
+  ok(M.get("dashboardAssignments/" + s2.assignmentId).dueAt === DUE + 86400000, "due date still editable");
+  r = await ut({ assignmentId: gs.assignmentId, showAt: null });
+  ok(M.get("dashboardAssignments/" + gs.assignmentId).active === "some", "group task shown now stays some");
+  // remove + restore
+  r = await ct("AAA1", { className: "9H", quizzes: [{ toolId: "s6" }], showAt: MON });
+  const s6 = r.created[0].assignmentId;
+  await sa(s6, false); r = await sa(s6, true); ok(r.active === "later", "restored before its time: later again");
+  M.put("dashboardAssignments/" + s6, { ...M.get("dashboardAssignments/" + s6), showAt: T0 - 5000 });
+  await sa(s6, false); r = await sa(s6, true); ok(r.active === true, "restored after its time: true");
+  // archive + undo
+  r = await ct("AAA1", { className: "9H", quizzes: [{ toolId: "s7" }], showAt: MON });
+  const s7 = r.created[0].assignmentId;
+  await idx.createClass({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { name: "9H" } });
+  r = await asT("AAA1", { action: "archiveClass", className: "9H", studentsAction: "keep" });
+  ok(M.get("dashboardAssignments/" + s7).active === false, "archive closes a scheduled task");
+  await asT("AAA1", { action: "unarchiveClass", classId: r.archivedClassId });
+  ok(M.get("dashboardAssignments/" + s7).active === "later", "undo archive: later again");
+
   // ---- createStudent still fine
   r = await idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { firstName: "New", surname: "Kid", className: "7MA2" } });
   ok(/^[A-Z2-9]{6}$/.test(r.studentCode) && M.get("students/" + r.studentCode), "create student");

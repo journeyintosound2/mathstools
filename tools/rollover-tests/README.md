@@ -4,7 +4,7 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 (+ `rolloverCore.js`, and the resolver in `exchangeStudentCode`), `portal/shared/rollover.js`, the Teacher and Student Platforms.
 
 1. **Functions** (real index.js + rollover.js on an in-memory Firestore, `mockAdmin.js`):
-   `node tools/rollover-tests/functions.test.js` from the repo root (95 checks).
+   `node tools/rollover-tests/functions.test.js` from the repo root (115 checks).
 2. **End to end** (both portals in Chrome, the REAL functions behind a local server, stand-in Firebase
    browser modules in `stubs/`): from the repo root
    `FN=$PWD/game-platforms/mills-maths-adventure-source/functions SITE=$PWD node tools/rollover-tests/server.js &`
@@ -22,3 +22,9 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    summary sentence, the page, the CSV), then with the server running (restart it: this test re-seeds)
    `python3 tools/rollover-tests/test_reports.py` (30 checks: every page fits one A4 sheet, a 30-quiz student
    switches to one row per topic, no login codes, options remembered, CSV, PDF page count; screenshots in `shots4/`).
+6. **Scheduled tasks, How do I…? and Getting started:** `node tools/rollover-tests/help.test.mjs` (24 checks: every help
+   button opens a known place, the search finds the right answer), then with the server running (restart it: these re-seed)
+   `python3 tools/rollover-tests/test_schedule_help.py` (34: the checklist for a new teacher, help search and buttons, a task
+   set for Monday 8 am stored "later", hidden from students until its time, Change / Show now in Manage Tasks, "Appears"
+   in Results) and `python3 tools/rollover-tests/test_daybook_schedule.py` (7: Day Book "Set as task" on a future lesson
+   waits until the lesson starts).

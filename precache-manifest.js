@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "4310f6bd81",
+ "version": "da93a40af2",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1305,6 +1305,7 @@ self.MMT_PRECACHE = {
   "portal/shared/taskLock.js",
   "portal/student/index.html",
   "portal/teacher/analytics.js",
+  "portal/teacher/help.js",
   "portal/teacher/index.html",
   "portal/teacher/reports.js",
   "portal/teacher/request/index.html",
