@@ -2546,7 +2546,8 @@
     if (!quiz || !pc) return null;
     if (id){ const t = PLAT.tasks.find(x => x.id === id); if (t) return t; }
     const day = pd(date).getTime(), from = day - 30 * 864e5, to = day + 15 * 864e5;
-    return PLAT.tasks.filter(t => t.toolId === quiz.toolId && t.className === pc.name && (+t.assignedAt || 0) >= from && (+t.assignedAt || 0) <= to)
+    // A task set for some students (2026-12-03) is matched only by its own id, never as the class's task.
+    return PLAT.tasks.filter(t => t.toolId === quiz.toolId && t.className === pc.name && !(t.studentCodes && t.studentCodes.length) && (+t.assignedAt || 0) >= from && (+t.assignedAt || 0) <= to)
       .sort((a, b) => (+b.assignedAt || 0) - (+a.assignedAt || 0))[0] || null;
   }
   function dueText(ms){ if (!ms) return 'no due date'; const d = new Date(+ms); return 'due ' + fmtShort(ds(d)); }

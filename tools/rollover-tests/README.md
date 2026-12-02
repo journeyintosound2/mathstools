@@ -4,7 +4,7 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 (+ `rolloverCore.js`, and the resolver in `exchangeStudentCode`), `portal/shared/rollover.js`, the Teacher and Student Platforms.
 
 1. **Functions** (real index.js + rollover.js on an in-memory Firestore, `mockAdmin.js`):
-   `node tools/rollover-tests/functions.test.js` from the repo root (84 checks).
+   `node tools/rollover-tests/functions.test.js` from the repo root (95 checks).
 2. **End to end** (both portals in Chrome, the REAL functions behind a local server, stand-in Firebase
    browser modules in `stubs/`): from the repo root
    `FN=$PWD/game-platforms/mills-maths-adventure-source/functions SITE=$PWD node tools/rollover-tests/server.js &`
@@ -13,3 +13,7 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 3. **Teacher Platform upgrades** (Worth a look on the dashboard, Need support over 4 weeks, due-date edit and task view
    in Manage Tasks, "not signed in yet", "Sat 5 Dec" dates): with the server from step 2 running,
    `python3 tools/rollover-tests/test_teacher_upgrades.py` (22 checks). It re-seeds the server's store.
+4. **Tasks for some students** (Who: Whole class / Some students in Set an Online Task, ticked students from
+   Students & Classes, one task per class when they span classes, Manage Tasks and Results counting only the
+   group, the student portal showing it only to them): with the server running (restart it first: this test
+   re-seeds), `python3 tools/rollover-tests/test_group.py` (20 checks; screenshots in `shots3/`).

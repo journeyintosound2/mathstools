@@ -309,7 +309,9 @@ T.unarchiveClass = async (tc, d) => {
   for (const [col, list] of [["dashboardAssignments", ct.dash || []], ["adventureAssignments", ct.adv || []]]) {
     for (const tid of list) {
       const t = await db().collection(col).doc(tid).get();
-      if (t.exists && (t.data() || {}).closedByArchive === id) put(t.ref, { active: true, className: orig, closedByArchive: FV().delete(), originalClassName: FV().delete(), updatedAt: now });
+      const td = t.exists ? t.data() || {} : {};
+      // A task for some students goes back to "some", never true (that would show it to the whole class).
+      if (td.closedByArchive === id) put(t.ref, { active: Array.isArray(td.studentCodes) && td.studentCodes.length ? "some" : true, className: orig, closedByArchive: FV().delete(), originalClassName: FV().delete(), updatedAt: now });
     }
   }
   if (n) commits.push(batch.commit());
@@ -609,6 +611,23 @@ S.myJoinRequest = async (sc) => {
   const r = s.data() || {};
   if (r.status !== "pending" && Date.now() - (r.closedAtMs || 0) > 14 * 86400000) return { request: null };
   return { request: { status: r.status, className: r.toClassName, teacherName: r.toTeacherName || "", atMs: r.atMs || 0 } };
+};
+
+/**
+ * myTasks() → { tasks:[…] } — online tasks set for this student ALONE or in a group
+ * (createDashboardTask with studentCodes, stored active:"some"). Whole-class tasks are
+ * read by the Student Platform directly. Only their current teacher's, and never the
+ * list of other students in the group.
+ */
+S.myTasks = async (sc) => {
+  const st = await db().collection("students").doc(sc).get();
+  const tc = core.normaliseCode((st.data() || {}).teacherCode);
+  const s = await db().collection("dashboardAssignments").where("studentCodes", "array-contains", sc).get();
+  const tasks = s.docs.map((x) => ({ id: x.id, ...(x.data() || {}) }))
+    .filter((t) => t.active === "some" && core.normaliseCode(t.teacherCode) === tc)
+    .map((t) => ({ id: t.id, assignmentId: t.assignmentId || t.id, teacherCode: t.teacherCode, className: t.className || "",
+      toolId: t.toolId, title: t.title || t.toolId, launchUrl: t.launchUrl || "", dueAt: t.dueAt || null, assignedAt: t.assignedAt || 0 }));
+  return { tasks };
 };
 
 /** cancelJoinRequest() */

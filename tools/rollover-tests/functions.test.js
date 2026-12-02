@@ -178,6 +178,34 @@ const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
   r = await asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [] }).catch((e) => e);
   ok(r.code === "invalid-argument" || r.code === "resource-exhausted", "empty entries refused");
 
+  // ---- tasks for some students (2026-12-03)
+  const ct = (tc, data) => idx.createDashboardTask({ auth: { token: { role: "teacher", teacherCode: tc } }, data });
+  M.put("students/G1AAAA", { studentCode: "G1AAAA", firstName: "Gus", surname: "One", className: "9G", teacherCode: "AAA1", active: true });
+  M.put("students/G2AAAA", { studentCode: "G2AAAA", firstName: "Gia", surname: "Two", className: "9G", teacherCode: "AAA1", active: true });
+  M.put("students/G3AAAA", { studentCode: "G3AAAA", firstName: "Gil", surname: "Three", className: "9G", teacherCode: "AAA1", active: true });
+  r = await ct("AAA1", { className: "9G", quizzes: [{ toolId: "q1", title: "Q1", launchUrl: "/q1?level=spicy" }], studentCodes: ["g1aaaa", "G2AAAA", "S5AAAA", "NOPE99"] });
+  const gt = r.created[0];
+  ok(gt.active === "some" && JSON.stringify(gt.studentCodes) === '["G1AAAA","G2AAAA"]' && gt.studentCount === 2, "group task keeps only own students: " + JSON.stringify(gt.studentCodes));
+  await throws(ct("AAA1", { className: "9G", quizzes: [{ toolId: "q1" }], studentCodes: ["S5AAAA"] }), "invalid-argument", "group of only other teachers' students refused");
+  r = await ct("AAA1", { className: "9G", quizzes: [{ toolId: "q2", title: "Q2" }] });
+  ok(r.created[0].active === true && !r.created[0].studentCodes, "whole-class task unchanged");
+  r = await asS("G1AAAA", { action: "myTasks" });
+  ok(r.tasks.length === 1 && r.tasks[0].toolId === "q1" && !("studentCodes" in r.tasks[0]), "student gets own group task, no codes");
+  r = await asS("G3AAAA", { action: "myTasks" }); ok(r.tasks.length === 0, "student outside the group gets nothing");
+  await idx.setDashboardTaskActive({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { assignmentId: gt.assignmentId, active: false } });
+  r = await asS("G1AAAA", { action: "myTasks" }); ok(r.tasks.length === 0, "removed group task gone");
+  r = await idx.setDashboardTaskActive({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { assignmentId: gt.assignmentId, active: true } });
+  ok(r.active === "some", "re-activated group task stays some");
+  // archive + undo keeps it a group task
+  await idx.createClass({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { name: "9G" } });
+  r = await asT("AAA1", { action: "archiveClass", className: "9G", studentsAction: "keep" });
+  ok(M.get("dashboardAssignments/" + gt.assignmentId).active === false, "archive closes group task");
+  await asT("AAA1", { action: "unarchiveClass", classId: r.archivedClassId });
+  ok(M.get("dashboardAssignments/" + gt.assignmentId).active === "some", "undo archive restores it as some, not true");
+  // a student who moves to another teacher no longer sees the old teacher's group task
+  await asT("BBB1", { action: "addStudentsByCode", className: "8B", entries: [{ code: "G1AAAA", name: "Gus One" }] });
+  r = await asS("G1AAAA", { action: "myTasks" }); ok(r.tasks.length === 0, "moved student: old teacher's group task gone");
+
   // ---- createStudent still fine
   r = await idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { firstName: "New", surname: "Kid", className: "7MA2" } });
   ok(/^[A-Z2-9]{6}$/.test(r.studentCode) && M.get("students/" + r.studentCode), "create student");

@@ -45,7 +45,7 @@ class Query {
     for (const [p, d] of store) {
       const [c, id] = [p.slice(0, p.indexOf("/")), p.slice(p.indexOf("/") + 1)];
       if (c !== this.col) continue;
-      if (this.filters.every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : false)) docs.push(new DocSnap(new DocRef(c, id), d));
+      if (this.filters.every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : op === "array-contains" ? Array.isArray(d[f]) && d[f].includes(v) : false)) docs.push(new DocSnap(new DocRef(c, id), d));
     }
     if (this.lim) docs = docs.slice(0, this.lim);
     return { docs, size: docs.length, empty: !docs.length };

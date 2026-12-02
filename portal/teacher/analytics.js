@@ -136,7 +136,22 @@ function taskState(t) {
   return { key: "open", label: "Due " + fmtDay(t.dueAt), cls: days <= 2 ? "bad" : days <= 7 ? "warn" : "" };
 }
 const taskTitle = (t) => (t.title ? t.title.replace(/\s*[—-]\s*Student Quiz$/i, "") : quizTitle(t.toolId));
-function taskReport(t) { return quizReport(taskRecords(t, C.all), rosterOf(t.className || "")); }
+// A task set for SOME students (2026-12-03) carries studentCodes: its roster is those students
+// (whatever class they're in now) and only their attempts count.
+const forSome = (t) => Array.isArray(t.studentCodes) && t.studentCodes.length > 0;
+function taskRoster(t) {
+  if (!forSome(t)) return rosterOf(t.className || "");
+  const set = new Set(t.studentCodes);
+  return C.students.filter((s) => set.has(s.studentCode || s.id)).map((s) => ({ code: s.studentCode || s.id, name: s.name || s.studentName || s.studentCode, className: s.className || "" }));
+}
+function taskRecs(t) {
+  if (!forSome(t)) return taskRecords(t, C.all);
+  const set = new Set(t.studentCodes);
+  return taskRecords({ ...t, className: "" }, C.all).filter((r) => set.has(r.studentCode));
+}
+/** "8MA1" or "8MA1 · 5 students". */
+function taskWho(t) { return forSome(t) ? `${t.className || "—"} · ${t.studentCodes.length} student${t.studentCodes.length === 1 ? "" : "s"}` : (t.className || "—"); }
+function taskReport(t) { return quizReport(taskRecs(t), taskRoster(t)); }
 function copy(text, btn) { try { navigator.clipboard.writeText(text); } catch (e) {} if (btn) { const o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(() => (btn.textContent = o), 1300); } }
 function delta(cur, prev, unit = "") {
   if (prev == null) return "";
@@ -225,9 +240,9 @@ function buildInsights(recs) {
     const st = taskState(t), rep = taskReport(t), miss = rep.notStarted.length, title = taskTitle(t);
     const days = t.dueAt ? (t.dueAt - Date.now()) / DAY : null;
     if (!rep.roster) return;
-    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(t.className)} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
-    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(t.className)}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } } });
-    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(t.className)} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(taskWho(t))} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(taskWho(t))}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(taskWho(t))} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
     if (rep.hasSkills) { const k = rep.skills[0]; if (k && k.rate < 60 && k.students >= 3) items.push({ w: 70 - k.rate / 2, cls: "warn", ic: "🧩", tx: `In <b>${esc(title)}</b> (${esc(t.className)}), <b>${esc(k.label)}</b> is the sticking point — ${k.rate}% correct, ${k.below.length} student${k.below.length === 1 ? "" : "s"} under 50%.`, go: { view: { quiz: t.toolId, task: t.id } } });
     }
   });
@@ -290,7 +305,7 @@ function renderNeeds(recs, roster, open) {
     const avg = rs.length ? Math.round(rs.reduce((a, r) => a + r.percent, 0) / rs.length) : null;
     const mine = C.all.filter((r) => r.studentCode === s.code && r.countsToMastery !== false).sort((a, b) => a.time - b.time);
     let drop = null; if (mine.length >= 6) { const last = mine.slice(-3), before = mine.slice(-6, -3); const la = last.reduce((a, r) => a + r.percent, 0) / 3, ba = before.reduce((a, r) => a + r.percent, 0) / 3; if (ba - la >= 15) drop = Math.round(ba - la); }
-    const notStarted = openReps.filter(({ t, rep }) => (t.className || "") === s.className && rep.notStarted.some((x) => x.code === s.code)).map(({ t }) => taskTitle(t) + (Date.now() > t.dueAt ? " (closed)" : " (due " + fmtDay(t.dueAt) + ")"));
+    const notStarted = openReps.filter(({ t, rep }) => (forSome(t) || (t.className || "") === s.className) && rep.notStarted.some((x) => x.code === s.code)).map(({ t }) => taskTitle(t) + (Date.now() > t.dueAt ? " (closed)" : " (due " + fmtDay(t.dueAt) + ")"));
     const flags = [];
     if (avg != null && avg < 50) flags.push(`<span class="ax-pill bad">Average ${avg}%</span>`);
     if (drop) flags.push(`<span class="ax-pill warn" title="Last 3 attempts against the 3 before">Down ${drop}%</span>`);
@@ -337,15 +352,15 @@ function renderTasks(body) {
   el.innerHTML = list.map(({ t, st }) => {
     const rep = taskReport(t); const pct = rep.roster ? Math.round((rep.started / rep.roster) * 100) : 0; const k = rep.skills[0];
     const lv = taskLevel(t);
-    return `<button type="button" class="ax-task" data-task="${esc(t.id)}">
+    return `<button type="button" class="ax-task" data-axtask="${esc(t.id)}">
       <span class="tt">${esc(taskTitle(t))}</span>
-      <span class="row"><span class="ax-pill">${esc(t.className || "—")}</span><span class="ax-pill ${st.cls}">${esc(st.label)}</span>${lv ? `<span class="ax-pill mute">Set level: ${esc(lv)}</span>` : ""}</span>
+      <span class="row"><span class="ax-pill">${esc(taskWho(t))}</span><span class="ax-pill ${st.cls}">${esc(st.label)}</span>${lv ? `<span class="ax-pill mute">Set level: ${esc(lv)}</span>` : ""}</span>
       <span class="ax-prog"><i style="width:${pct}%"></i></span>
       <span class="meta"><span><b>${rep.started}/${rep.roster}</b> started</span><span>Avg best <b class="pct ${pc(rep.avgBest)}">${rep.avgBest == null ? "—" : rep.avgBest + "%"}</b></span></span>
       ${k && k.rate < 70 ? `<span class="meta"><span>Weakest: <b>${esc(k.label)}</b></span><span class="pct ${pc(k.rate)}">${k.rate}%</span></span>` : ""}
     </button>`;
   }).join("");
-  el.querySelectorAll("[data-task]").forEach((b) => b.addEventListener("click", () => { const t = C.dashAssignments.find((x) => x.id === b.dataset.task); openReport({ quiz: t.toolId, task: t.id }); }));
+  el.querySelectorAll("[data-axtask]").forEach((b) => b.addEventListener("click", () => { const t = C.dashAssignments.find((x) => x.id === b.dataset.axtask); openReport({ quiz: t.toolId, task: t.id }); }));
 }
 
 /* ------------------------------------------------------------------ QUIZZES */
@@ -423,12 +438,12 @@ function teachingLinks(qk) {
 }
 function renderReport(body) {
   const v = A.view; const task = v.task ? C.dashAssignments.find((t) => t.id === v.task) : null;
-  const recs = task ? taskRecords(task, C.all) : C.all.filter((r) => quizKey(r) === v.quiz && (!A.cls || r.className === A.cls) && inWindow(r, A.win));
-  const roster = task ? rosterOf(task.className || "") : A.cls ? rosterOf(A.cls) : [];
+  const recs = task ? taskRecs(task) : C.all.filter((r) => quizKey(r) === v.quiz && (!A.cls || r.className === A.cls) && inWindow(r, A.win));
+  const roster = task ? taskRoster(task) : A.cls ? rosterOf(A.cls) : [];
   const rep = quizReport(recs, roster);
   const title = task ? taskTitle(task) : quizTitle(v.quiz, recs[0]);
   const st = task ? taskState(task) : null;
-  const sub = task ? `${esc(task.className)} · set ${fmtDay(task.assignedAt || Date.now())} · <span class="ax-pill ${st.cls}">${esc(st.label)}</span>${taskLevel(task) ? ` · set level ${esc(taskLevel(task))}` : ""}`
+  const sub = task ? `${esc(taskWho(task))} · set ${fmtDay(task.assignedAt || Date.now())} · <span class="ax-pill ${st.cls}">${esc(st.label)}</span>${taskLevel(task) ? ` · set level ${esc(taskLevel(task))}` : ""}`
     : `${A.cls ? esc(A.cls) : "All classes"} · ${A.win ? `last ${A.win} days` : "all time"}`;
   const launch = task ? task.launchUrl || quizUrl(v.quiz) : quizUrl(v.quiz);
   const links = teachingLinks(v.quiz);

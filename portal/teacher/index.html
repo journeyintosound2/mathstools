@@ -610,6 +610,25 @@
   .td-row .nm{flex:1;min-width:0;cursor:pointer}
   .td-row .nm:hover{text-decoration:underline}
   .badge.never{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1}
+  /* Tasks for some students (2026-12-03) */
+  .ot-who{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
+  .ot-wrow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+  .ot-wlbl{font-weight:700;font-size:.85rem}
+  .ot-wseg{display:inline-flex;background:#e9eef5;border-radius:10px;padding:3px}
+  .ot-wseg button{white-space:nowrap;appearance:none;border:0;background:transparent;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.85rem;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+  .ot-wseg button small{font-size:.72rem;background:#fff;border-radius:999px;padding:0 7px;color:var(--muted)}
+  .ot-wseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .ot-wseg button.on small{background:var(--mmt-blue);color:#fff}
+  .ot-wtools{display:inline-flex;gap:10px;align-items:center;font-size:.84rem}
+  .ot-wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 10px;margin-top:8px;max-height:190px;overflow:auto;padding:2px}
+  .ot-wlist label{display:flex;gap:7px;align-items:center;font-size:.86rem;padding:4px 6px;border-radius:7px;cursor:pointer}
+  .ot-wlist label:hover{background:#eef2ff}
+  .ot-wlist label.on{background:#e0e7ff;font-weight:700}
+  .ot-wnote{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
+  .ot-wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto}
+  .ot-wchip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:.84rem}
+  .ot-wchip small{color:var(--muted)}
+  .ot-wchip button{appearance:none;border:0;background:#f1f5f9;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1;color:#475569}
   .ac-yr{font-size:.74rem;font-weight:800;color:#475569;background:#f1f5f9;border-radius:999px;padding:1px 8px;margin-left:4px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1596,20 +1615,37 @@ function defaultStage(){
   return OT.cat.stages.slice().sort((a,b)=>quizCount(b)-quizCount(a))[0] || "Stage 4";
 }
 
-function openDashTask(prefClass, pref){
+// WHO (2026-12-03): a task goes to the whole class, or to SOME students (a group, or one
+// student: a different quiz or level for differentiation). `who` = { students:[codes] } from
+// the ticked students in Students & Classes or a student's page; ticked students from more than
+// one class become one task per class ("__sel"). Only the chosen students see such a task.
+let DT_WHO={ mode:"class", sel:new Set(), cross:null };
+const DT_SEL="__sel";
+function openDashTask(prefClass, pref, who){
   const savedClass=lsGet(OT_CLASS_KEY);
   // From the Day Book with a class that isn't here: choose nothing rather than a remembered class.
-  const cls = (prefClass && classes.includes(prefClass)) ? prefClass : (pref && pref.cls) ? "" : (savedClass && classes.includes(savedClass)) ? savedClass : (classes.length===1 ? classes[0] : "");
+  let cls = (prefClass && classes.includes(prefClass)) ? prefClass : (pref && pref.cls) ? "" : (savedClass && classes.includes(savedClass)) ? savedClass : (classes.length===1 ? classes[0] : "");
+  DT_WHO={ mode:"class", sel:new Set(), cross:null };
+  if(who && Array.isArray(who.students)){
+    const picked=students.filter(s=>who.students.includes(s.studentCode));
+    const inCls=[...new Set(picked.map(s=>s.className||""))];
+    if(picked.length){
+      DT_WHO.mode="some"; DT_WHO.sel=new Set(picked.map(s=>s.studentCode));
+      if(inCls.length===1 && classes.includes(inCls[0])) cls=inCls[0];
+      else { cls=DT_SEL; DT_WHO.cross=picked.map(s=>s.studentCode); }
+    }
+  }
   openModal(head("📋 Set an Online Task")+`
     <div class="modal-body">
       <div class="ot-top">
-        <div class="field" style="margin:0"><label for="dtClass">Class</label><select id="dtClass">${classes.length?`<option value="">Choose a class…</option>`:""}${classOptions(cls)}</select></div>
+        <div class="field" style="margin:0"><label for="dtClass">Class</label><select id="dtClass">${DT_WHO.cross?`<option value="${DT_SEL}" selected>Ticked students (${DT_WHO.cross.length})</option>`:""}${classes.length?`<option value="">Choose a class…</option>`:""}${classOptions(cls)}</select></div>
         <div class="field" style="margin:0"><label for="dtDue">Due date <span class="muted" style="font-weight:500">(optional)</span></label>
           <div class="ot-due"><input id="dtDue" type="date"/>
             <button class="ot-chip" type="button" data-due="fri">This Friday</button>
             <button class="ot-chip" type="button" data-due="7">In a week</button>
             <button class="ot-chip" type="button" data-due="14">In 2 weeks</button></div></div>
       </div>
+      <div class="ot-who" id="otWho" hidden></div>
       <div class="ot-wrap">
         <div class="ot-pick" id="otPick"><div class="ot-empty"><div class="big">⏳</div>Loading quizzes…</div></div>
         <aside class="ot-cart" aria-label="Your task">
@@ -1629,7 +1665,23 @@ function openDashTask(prefClass, pref){
   dtSelected=[];
   $("dtBtn").addEventListener("click", doDashTask);
   if(!modalEl.dataset.obEsc){ modalEl.dataset.obEsc="1"; modalEl.addEventListener("keydown", e=>{ if(e.key==="Escape" && OB){ e.preventDefault(); e.stopPropagation(); obClose(); } }); }
-  $("dtClass").addEventListener("change", ()=>{ $("dtMsg").className="msg"; renderDtSelected(); });
+  $("dtClass").addEventListener("change", ()=>{ $("dtMsg").className="msg";
+    const v=$("dtClass").value;
+    if(v===DT_SEL){ DT_WHO.mode="some"; DT_WHO.sel=new Set(DT_WHO.cross||[]); } else { DT_WHO.mode="class"; DT_WHO.sel=new Set(); }
+    paintWho(); renderDtSelected(); });
+  $("otWho").addEventListener("click", e=>{
+    const w=e.target.closest("[data-who]"); if(w){ DT_WHO.mode=w.dataset.who; paintWho(); renderDtSelected(); return; }
+    const t=e.target.closest("[data-wt]");
+    if(t){ const roster=dtRoster($("dtClass").value);
+      if(t.dataset.wt==="all") roster.forEach(s=>DT_WHO.sel.add(s.studentCode));
+      if(t.dataset.wt==="none") roster.forEach(s=>DT_WHO.sel.delete(s.studentCode));
+      if(t.dataset.wt==="support"){ roster.forEach(s=>DT_WHO.sel.delete(s.studentCode)); dtSupport($("dtClass").value).forEach(c=>DT_WHO.sel.add(c)); }
+      paintWho(); renderDtSelected(); return; }
+    const u=e.target.closest("[data-unsel]");
+    if(u){ DT_WHO.sel.delete(u.dataset.unsel); if(DT_WHO.cross) DT_WHO.cross=DT_WHO.cross.filter(c=>c!==u.dataset.unsel); paintWho(); renderDtSelected(); }
+  });
+  $("otWho").addEventListener("change", e=>{ const c=e.target.closest("[data-wck]"); if(!c) return; c.checked?DT_WHO.sel.add(c.dataset.wck):DT_WHO.sel.delete(c.dataset.wck); c.closest("label").classList.toggle("on", c.checked); paintWhoCount(); renderDtSelected(); });
+  paintWho();
   $("dtDue").addEventListener("input", ()=>{ paintDueChips(); renderDtSelected(); });
   modalEl.querySelectorAll("[data-due]").forEach(b=> b.addEventListener("click", ()=>{ setDue(b.dataset.due); }));
   $("otClear").addEventListener("click", ()=>{ dtSelected=[]; otPaint(); });
@@ -1662,6 +1714,8 @@ function dbLessons(){
 function renderDb(){
   const box=$("otDb"); if(!box) return;
   if(!window.MMTPlan || !window.MMTPlan.ready()){ box.hidden=true; return; }
+  // A task for some students isn't put in a lesson: the Day Book counts a lesson's task against its whole class.
+  if($("dtClass").value===DT_SEL || ($("dtClass").value && DT_WHO.mode==="some")){ box.hidden=true; return; }
   const d=DBK.data, cls=$("dtClass").value, head=`<div class="db-h">📒 Day Book</div>`;
   box.hidden=false;
   if(!d || d.state==="loading"){ box.innerHTML=head+`<div class="db-note">Looking for your lessons…</div>`; return; }
@@ -1938,7 +1992,11 @@ function renderDtSelected(){
   $("otClear").hidden = n<2;
   const cls=$("dtClass").value, due=$("dtDue").value;
   const dueTxt = due ? fmtDate(new Date(due+"T12:00:00").getTime()) : "";
-  $("otFor").innerHTML = (cls ? `For <b>${esc(cls)}</b>` : `<span class="warn">Choose a class above</span>`) + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
+  let forTxt = cls ? `For <b>${esc(cls)}</b>` : `<span class="warn">Choose a class above</span>`;
+  const someMode = cls===DT_SEL || (cls && DT_WHO.mode==="some");
+  if(someMode){ const k=dtWhoCount(); const g=dtGroups();
+    forTxt = k ? `For <b>${plural(k,"student")}</b>${cls===DT_SEL?"":` in <b>${esc(cls)}</b>`}` : (g.length===1 && !g[0].codes ? `For <b>${esc(cls)}</b> (everyone ticked)` : `<span class="warn">Tick the students below</span>`); }
+  $("otFor").innerHTML = forTxt + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
   renderDb();
   const btn=$("dtBtn");
   if(btn && !btn.dataset.busy){ btn.textContent = n>1 ? `Set ${n} tasks` : "Set task"; btn.disabled = !n; }
@@ -2255,23 +2313,71 @@ function obClose(silent){
   const b=modalEl.querySelector(`#otList [data-cust="${CSS.escape(id)}"]`); if(b) b.focus({preventScroll:true});
 }
 
+function dtRoster(cls){ return students.filter(s=>(s.className||"")===cls).sort((a,b)=>(a.name||"").localeCompare(b.name||"")); }
+function dtSupport(cls){ return buildRoster({cls}).filter(r=>r.onRoster && r.needsSupport).map(r=>r.studentCode); }
+// The students a "some" task will go to, grouped by class: [{ className, codes }].
+function dtGroups(){
+  const cls=$("dtClass").value;
+  if(cls===DT_SEL){ const by=new Map(); students.filter(s=>DT_WHO.sel.has(s.studentCode)).forEach(s=>{ const c=s.className||""; if(!by.has(c)) by.set(c,[]); by.get(c).push(s.studentCode); }); return [...by].map(([className,codes])=>({ className, codes })); }
+  if(DT_WHO.mode!=="some") return [{ className:cls, codes:null }];
+  const roster=dtRoster(cls); const codes=roster.filter(s=>DT_WHO.sel.has(s.studentCode)).map(s=>s.studentCode);
+  if(codes.length && codes.length===roster.length) return [{ className:cls, codes:null }];   // everyone ticked = the class
+  return [{ className:cls, codes }];
+}
+function dtWhoCount(){ return dtGroups().reduce((n,g)=>n+(g.codes?g.codes.length:0),0); }
+function paintWhoCount(){ const b=modalEl.querySelector('[data-who="some"] small'); if(b) b.textContent=String(dtRoster($("dtClass").value).filter(s=>DT_WHO.sel.has(s.studentCode)).length); }
+function paintWho(){
+  const box=$("otWho"); if(!box) return;
+  const cls=$("dtClass").value;
+  if(!cls){ box.hidden=true; return; }
+  box.hidden=false;
+  if(cls===DT_SEL){
+    const list=students.filter(s=>DT_WHO.sel.has(s.studentCode)).sort((a,b)=>(a.className||"").localeCompare(b.className||"")||(a.name||"").localeCompare(b.name||""));
+    const nCls=new Set(list.map(s=>s.className)).size;
+    box.innerHTML=`<div class="ot-wrow"><span class="ot-wlbl">Who</span><span>${list.length?`<b>${plural(list.length,"ticked student")}</b>${nCls>1?` from ${nCls} classes: each class gets its own task`:""}. Only they see it.`:`<span style="color:var(--bad)">No students left. Choose a class above.</span>`}</span></div>
+      <div class="ot-wchips">${list.map(s=>`<span class="ot-wchip">${esc(s.name||s.studentCode)} <small>${esc(s.className||"")}</small><button type="button" data-unsel="${esc(s.studentCode)}" aria-label="Remove ${esc(s.name||"")}">×</button></span>`).join("")}</div>`;
+    return;
+  }
+  const roster=dtRoster(cls), some=DT_WHO.mode==="some";
+  const n=roster.filter(s=>DT_WHO.sel.has(s.studentCode)).length;
+  const sup=some?dtSupport(cls).length:0;
+  box.innerHTML=`<div class="ot-wrow"><span class="ot-wlbl">Who</span>
+      <div class="ot-wseg" role="radiogroup" aria-label="Who gets this task">
+        <button type="button" data-who="class" class="${some?"":"on"}" role="radio" aria-checked="${!some}">Whole class <small>${roster.length}</small></button>
+        <button type="button" data-who="some" class="${some?"on":""}" role="radio" aria-checked="${some}">Some students${some?` <small>${n}</small>`:""}</button></div>
+      ${some?`<span class="ot-wtools"><button class="ot-link" type="button" data-wt="all">All</button><button class="ot-link" type="button" data-wt="none">None</button>${sup?`<button class="ot-link" type="button" data-wt="support" title="Averaging under 50% over the last four weeks">Need support (${sup})</button>`:""}</span>`
+        :`<span class="muted" style="font-size:.84rem">Or choose <b>Some students</b> to give a group a different quiz or level.</span>`}</div>
+    ${some?`<div class="ot-wlist">${roster.map(s=>{ const on=DT_WHO.sel.has(s.studentCode); return `<label class="${on?"on":""}"><input type="checkbox" data-wck="${esc(s.studentCode)}" ${on?"checked":""}/> ${esc(s.name||s.studentCode)}</label>`; }).join("")||`<span class="muted">No students in ${esc(cls)} yet.</span>`}</div>
+      <p class="ot-wnote">Only the ticked students see this task; their classmates don't. Set one task for a group, then tick another group to give them a different quiz or level.</p>`:""}`;
+}
 async function doDashTask(){
   const className=$("dtClass").value, dueVal=$("dtDue").value; const m=$("dtMsg"); const btn=$("dtBtn");
   if(!className){ m.className="msg bad show"; m.textContent="Choose a class first."; $("dtClass").focus(); return; }
   const quizzes=dtSelected.map(s=>({toolId:s.toolId, title:s.title, launchUrl:s.launchUrl}));
   if(!quizzes.length){ m.className="msg bad show"; m.textContent="Pick at least one quiz."; return; }
+  const groups=dtGroups().filter(g=>!g.codes || g.codes.length);
+  if(!groups.length){ m.className="msg bad show"; m.textContent="Tick at least one student, or choose Whole class."; return; }
+  const some=groups.some(g=>g.codes);
   const dueAt = dueVal ? new Date(dueVal+"T23:59:59").getTime() : null;
   btn.disabled=true; btn.dataset.busy="1"; btn.textContent="Setting…";
   try{
-    const res=await createDashboardTask({ className, quizzes, dueAt });
-    const n=(res.created||[]).length; taskBadge += n; refreshStats();
-    lsSet(OT_CLASS_KEY, className);
-    const dbMsg = await dbAddTasks(res.created||[]).catch(()=>"");
-    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${n}</strong> task${n===1?"":"s"} for <strong>${esc(className)}</strong>${dueVal?`, due <strong>${fmtDate(new Date(dueVal+"T12:00:00").getTime())}</strong>`:""}. Students will see ${n===1?"it":"them"} on their dashboard.${dbMsg}`;
+    const created=[];
+    for(const g of groups){
+      const res=await createDashboardTask({ className:g.className, quizzes, dueAt, ...(g.codes?{ studentCodes:g.codes }:{}) });
+      (res.created||[]).forEach(t=>{ created.push(t); if(!dashAssignments.some(x=>x.id===(t.assignmentId||t.id))) dashAssignments.push({ id:t.assignmentId, ...t }); });
+    }
+    const n=created.length; taskBadge += n; refreshStats();
+    if(className!==DT_SEL) lsSet(OT_CLASS_KEY, className);
+    // The Day Book counts a lesson's task against its whole class, so only whole-class tasks go in.
+    const dbMsg = some ? "" : await dbAddTasks(created).catch(()=>"");
+    const kids=groups.reduce((a,g)=>a+(g.codes?g.codes.length:0),0);
+    const forTxt = some ? `<strong>${plural(kids,"student")}</strong>${groups.length===1?` in <strong>${esc(groups[0].className)}</strong>`:` in ${groups.length} classes`}` : `<strong>${esc(className)}</strong>`;
+    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${quizzes.length}</strong> task${quizzes.length===1?"":"s"} for ${forTxt}${dueVal?`, due <strong>${fmtDate(new Date(dueVal+"T12:00:00").getTime())}</strong>`:""}. ${some?"Only those students will see":"Students will see"} ${quizzes.length===1?"it":"them"} on their dashboard.${some&&className!==DT_SEL?" Tick another group to set them a different quiz or level.":""}${dbMsg}`;
     if(dbMsg && window.MMTPlan) window.MMTPlan.load(d=>{ DBK.data=d; renderDb(); });
     $("dtBuildMsg").className="msg";
     if(dtPoll){ clearInterval(dtPoll); dtPoll=null; }
     dtSelected=[];
+    if(some && className!==DT_SEL){ DT_WHO.sel=new Set(); paintWho(); }
   }catch(err){ m.className="msg bad show"; m.textContent=(err&&err.message)||"Could not set the task."; }
   finally{ delete btn.dataset.busy; otPaint(); }
 }
@@ -2279,10 +2385,16 @@ async function doDashTask(){
 // Counts attempts made since the task was set (a minute's grace), like the
 // student portal and the analytics task report.
 function dashCompleters(t){
-  const cls=t.className||""; const set=new Set();
-  for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(!recordFitsTask(a,t)) continue; set.add(a.studentCode||a.studentName||"?"); }
+  // A task for some students (2026-12-03): only theirs count, whatever class they're in now.
+  const who=forSomeT(t)?new Set(t.studentCodes):null;
+  const cls=who?"":(t.className||""); const set=new Set();
+  for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(who && !who.has(a.studentCode)) continue; if(!recordFitsTask(a,t)) continue; set.add(a.studentCode||a.studentName||"?"); }
   return set;
 }
+function forSomeT(t){ return Array.isArray(t.studentCodes) && t.studentCodes.length>0; }
+// Who a task is for: its class, or the chosen students (who are still on the roster).
+function taskRosterT(t){ if(!forSomeT(t)) return students.filter(s=>(s.className||"")===(t.className||"")); const w=new Set(t.studentCodes); return students.filter(s=>w.has(s.studentCode)); }
+function taskWhoT(t){ return forSomeT(t) ? `${t.className||"—"} · ${plural(t.studentCodes.length,"student")}` : (t.className||"—"); }
 // Online tasks (2026-12-03): the due date can be changed in place (✎), and the Done count
 // (or View) opens the task: who has started it and who hasn't, with their best scores.
 let MT_ROWS=[], MT_EDIT=null;
@@ -2304,14 +2416,15 @@ function paintDashTasks(className){
   if(!rows.length){ box.innerHTML=`<p class="muted">No online tasks set${className?` for ${esc(className)}`:""} yet.</p>`; return; }
   const now=Date.now();
   box.innerHTML=`<table><thead><tr><th>Class</th><th>Quiz</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody>`+
-    rows.map(t=>{ const classSize=students.filter(s=>(s.className||"")===(t.className||"")).length; const done=dashCompleters(t).size;
+    rows.map(t=>{ const classSize=taskRosterT(t).length; const done=dashCompleters(t).size;
       const late = t.dueAt && t.dueAt<now;
       const due = MT_EDIT===t.id
         ? `<div class="due-edit"><input type="date" id="mtDue" value="${t.dueAt?ymdOf(t.dueAt):""}" aria-label="Due date"/>
             <button class="btn sm primary" type="button" data-dsave="${esc(t.id)}">Save</button><button class="btn sm" type="button" data-dcancel>Cancel</button>
             ${t.dueAt?`<button class="due-btn" type="button" data-dclear="${esc(t.id)}">No due date</button>`:""}</div>`
         : `${t.dueAt?`<span${late?' style="color:var(--bad)" title="Past its due date"':""}>${fmtDate(t.dueAt)}</span>`:`<span class="muted">No due date</span>`} <button class="due-btn" type="button" data-dedit="${esc(t.id)}" title="Change the due date" aria-label="Change the due date">✎</button>`;
-      return `<tr><td>${esc(t.className||"—")}</td><td>${esc(t.title||t.toolId)}</td>
+      const who = forSomeT(t) ? `<span title="${esc(taskRosterT(t).map(s=>s.name).join(", "))}">${esc(t.className||"—")}<br><small class="muted">👥 ${plural(t.studentCodes.length,"student")}</small></span>` : esc(t.className||"—");
+      return `<tr><td>${who}</td><td>${esc(t.title||t.toolId)}</td>
       <td>${due}</td>
       <td><button class="done-btn" type="button" data-dview="${esc(t.id)}" title="See who has started it"><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></button></td>
       <td><div class="task-actions"><button class="btn sm" type="button" data-dview="${esc(t.id)}">View</button><button class="task-x" data-drm="${esc(t.id)}" type="button" title="Remove" aria-label="Remove">✕</button></div></td></tr>`;}).join("")+`</tbody></table>
@@ -2337,10 +2450,10 @@ function paintDashTasks(className){
 // One online task: who has started it, who hasn't (the list a teacher chases), best scores.
 function openDashTaskDetail(t){
   if(!t) return;
-  const cls=t.className||"";
-  const roster=students.filter(s=>(s.className||"")===cls);
+  const some=forSomeT(t), cls=some?"":(t.className||"");
+  const roster=taskRosterT(t), inRoster=new Set(roster.map(s=>s.studentCode));
   const best=new Map();
-  for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(!recordFitsTask(a,t)) continue;
+  for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(some && !inRoster.has(a.studentCode)) continue; if(!recordFitsTask(a,t)) continue;
     const k=a.studentCode; const cur=best.get(k);
     if(!cur) best.set(k,{ percent:a.percent, attempts:1, last:a.time, partial:a.partial, label:partialLabel(a) });
     else { cur.attempts++; cur.last=Math.max(cur.last,a.time); if(a.percent>cur.percent){ cur.percent=a.percent; cur.partial=a.partial; cur.label=partialLabel(a); } } }
@@ -2350,7 +2463,7 @@ function openDashTaskDetail(t){
   const row=(s, right)=>`<div class="td-row"><span class="nm" data-stu="${esc(s.studentCode)}">${esc(s.name||s.studentName||s.studentCode)}</span>${right}</div>`;
   openModal(head(`📋 ${esc(t.title||t.toolId)}`)+`
     <div class="modal-body">
-      <div class="st-sum"><span><b>${esc(cls||"—")}</b> · set ${fmtDate(t.assignedAt)} · ${t.dueAt?`${late?"was due":"due"} <b>${fmtDate(t.dueAt)}</b>`:"no due date"} · <b>${yes.length}/${roster.length}</b> started</span><span class="sp"></span>
+      <div class="st-sum"><span><b>${esc(taskWhoT(t))}</b>${some?` <span class="muted">(only these students see it)</span>`:""} · set ${fmtDate(t.assignedAt)} · ${t.dueAt?`${late?"was due":"due"} <b>${fmtDate(t.dueAt)}</b>`:"no due date"} · <b>${yes.length}/${roster.length}</b> started</span><span class="sp"></span>
         <button class="btn sm" type="button" id="tdReport">📊 Full report</button></div>
       <div class="td-grid">
         <div class="td-list"><h4>Not started (${not.length})<span class="sp"></span>${not.length?`<button class="btn sm" type="button" id="tdCopy">Copy names</button>`:""}</h4>
@@ -2821,6 +2934,7 @@ function stPaintBulk(){
     <input id="stNewCls" placeholder="New class name" maxlength="40" style="text-transform:uppercase;width:150px" ${ST.moveNew?"":"hidden"}/>
     <button class="btn sm" type="button" data-bulk="move">Move</button>
     <button class="btn sm" type="button" data-bulk="print">🖨️ Print cards</button>
+    <button class="btn sm" type="button" data-bulk="task" title="Set a quiz just for these students">📋 Set task</button>
     ${n===2?`<button class="btn sm" type="button" data-bulk="merge" title="Two accounts for the same student">🔗 Merge</button>`:""}
     <span class="sp"></span>
     <button class="btn sm warn" type="button" data-bulk="ask">Remove from class</button>
@@ -2853,6 +2967,7 @@ async function stBulkClick(e){
     case "restore": await stRestore(codes, b); break;
     case "print": openPrintCards({ codes }); break;
     case "merge": openMerge(codes); break;
+    case "task": openDashTask(null, null, { students:codes }); break;
     case "move": {
       const v=$("stMoveTo").value; const cls = v==="__new" ? String($("stNewCls").value||"").trim().toUpperCase() : v;
       if(!cls){ stMsg("bad", v==="__new" ? "Type a name for the new class." : "Choose a class to move them to."); return; }
@@ -2965,8 +3080,9 @@ function openStudent(code, opts){
       ${stu && !isArch?`<div class="sp-card sp-danger" style="margin-top:18px"><h4>Remove from class</h4>
         <p>For a student who has left. Their login code stops working and they leave your class lists, counts and cards. Their results are kept, and you can restore them any time from <strong>Removed</strong>.</p>
         <div class="row" id="spRmRow"><button class="btn" type="button" id="spRemove" style="border-color:#fecaca;color:#b91c1c">Remove ${esc(fs.first||"student")}</button></div><div class="msg" id="spRmMsg"></div></div>`:""}
-    </div>${foot(`<button class="btn" type="button" id="backStudents">← Back to list</button>`)}`, true);
+    </div>${foot(`${stu && !isArch?`<button class="btn" type="button" id="spTask" title="Set a quiz just for this student">📋 Set a task for ${esc(fs.first||"them")}</button>`:""}<button class="btn" type="button" id="backStudents">← Back to list</button>`)}`, true);
   $("backStudents").addEventListener("click", ()=>openStudents());
+  if($("spTask")) $("spTask").addEventListener("click", ()=>openDashTask(null, null, { students:[code] }));
   if(stu && !isArch) roWireStudent(stu);
   const hcp=modalEl.querySelector(".sp-head [data-copy]");
   if(hcp) hcp.addEventListener("click", e=>{ const cp=e.currentTarget; navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy).then(()=>{ cp.classList.add("copied"); setTimeout(()=>cp.classList.remove("copied"),1100); }).catch(()=>{}); });
@@ -3436,7 +3552,7 @@ function roWireStudent(stu){
 // Results & Analytics (2026-10-29): the revamped page lives in ./analytics.js
 // (Overview · Tasks · Quizzes · Skills · All attempts + per-quiz reports). If that
 // module can't load, the classic page below still opens.
-const ANALYTICS_URL="./analytics.js?v=8bdf0a54";
+const ANALYTICS_URL="./analytics.js?v=087f97e6";
 function anCtx(){ return {
   get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
   get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
@@ -3589,7 +3705,7 @@ function renderWatchlist(rollup, struggling){
 function renderTaskCompletion(){
   const el=$("anTaskCompletion");
   const adv=advAssignments.filter(t=>!anCls||(t.className||"")===anCls).map(t=>{ const size=students.filter(s=>(s.className||"")===(t.className||"")).length; const done=taskCompleters(t.id).size; const isFarm=t.location==="farm"; const label=isFarm?(FARM_CHALLENGES.find(c=>c.id===t.challengeId)?.name||t.challengeId):(t.selectedTopics||[]).map(id=>getStageTopics("stage4").find(x=>x.id===id)?.name||id).join(", "); return {kind:"Adventure",cls:t.className||"—",label:label||"Adventure task",done,size}; });
-  const dash=dashAssignments.filter(t=>!anCls||(t.className||"")===anCls).map(t=>{ const size=students.filter(s=>(s.className||"")===(t.className||"")).length; const done=dashCompleters(t).size; return {kind:"Quiz",cls:t.className||"—",label:t.title||t.toolId,done,size}; });
+  const dash=dashAssignments.filter(t=>!anCls||(t.className||"")===anCls).map(t=>{ const size=taskRosterT(t).length; const done=dashCompleters(t).size; return {kind:"Quiz",cls:t.className||"—",label:t.title||t.toolId,done,size}; });
   const rows=[...adv,...dash];
   if(!rows.length){ el.innerHTML=`<div class="an-empty">No active tasks set${anCls?` for ${esc(anCls)}`:""}. Set tasks from “Manage Tasks”.</div>`; return; }
   const full=rows.filter(r=>r.size&&r.done>=r.size).length;

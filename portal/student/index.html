@@ -409,7 +409,7 @@ function renderXpChart(){
   const start=thisWeek-(n-1)*W;
   let running=all.filter(r=>r.time && r.time<start).reduce((a,r)=>a+(r.xpEarned||0),0);
   const labels=[], cum=[];
-  for(let i=0;i<n;i++){ const from=start+i*W, to=from+W; running+=all.filter(r=>r.time>=from&&r.time<to).reduce((a,r)=>a+(r.xpEarned||0),0); labels.push(new Date(from).toLocaleDateString(undefined,{day:"numeric",month:"short"})); cum.push(running); }
+  for(let i=0;i<n;i++){ const from=start+i*W, to=from+W; running+=all.filter(r=>r.time>=from&&r.time<to).reduce((a,r)=>a+(r.xpEarned||0),0); labels.push(dayMonth(from)); cum.push(running); }
   $("progHint").textContent="Your total XP climbing week by week 📈";
   drawLine("xpChart", labels, cum, "#4f46e5");
 }
@@ -517,8 +517,13 @@ async function loadTasks(){
       where("className","==", current.className||""),
       where("active","==", true));
     const snap = await getDocs(q);
-    tasks = snap.docs.map(d=>({ id:d.id, ...d.data() })).sort((a,b)=>(a.dueAt||Infinity)-(b.dueAt||Infinity));
+    tasks = snap.docs.map(d=>({ id:d.id, ...d.data() }));
   }catch(err){ console.warn("dashboard tasks unavailable:", err); }
+  // Tasks set for this student alone or in a group (2026-12-03). They aren't readable by the
+  // class, so the server hands over this student's own. Shown exactly like class tasks.
+  try{ const r=await RO.student("myTasks"); (r.tasks||[]).forEach(t=>{ if(!tasks.some(x=>x.id===t.id)) tasks.push(t); }); }
+  catch(err){ /* not deployed yet, or offline: class tasks only */ }
+  tasks.sort((a,b)=>(a.dueAt||Infinity)-(b.dueAt||Infinity));
 }
 // A task is ATTEMPTED once the student has a result for that quiz since the
 // task was set. It stays OPEN (they can keep improving) until the due date
@@ -576,7 +581,10 @@ function taskState(t){
 }
 function taskDone(t){ return taskState(t).attempted; }
 function launchFor(t){ if(t.launchUrl) return t.launchUrl; const tool=getEnabledTools().find(x=>x.toolId===t.toolId); return tool?tool.launchUrl:"#"; }
-function dueLabel(ms){ return new Date(ms).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}); }
+// Dates read "Sat 5 Dec" everywhere (2026-12-03), the same words as the Teacher Platform; the year only when it isn't this year.
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function dayMonth(ms){ const d=new Date(ms); return d.getDate()+" "+MON[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():""); }
+function dueLabel(ms){ return DOW[new Date(ms).getDay()]+" "+dayMonth(ms); }
 function dueChip(t,st){
   if(st.closed) return `<span class="due done">Done</span>`;
   if(!t.dueAt) return st.attempted?`<span class="due open" title="No due date — keep improving any time">Open</span>`:"";
@@ -594,7 +602,7 @@ function levelsDropdown(t,st){
     const b=l.best;
     const pct=b?`<td class="lp ${pctClass(b.percent)}">${b.percent}%${b.percent>=100?" 🏆":""}</td>`:`<td class="lp muted" title="Only part-finished attempts so far">—</td>`;
     const sc=b?`${b.score}/${b.total}`:`<span class="muted">part-finished</span>`;
-    return `<tr><td>${name}</td>${pct}<td>${sc}</td><td class="hide-sm">${l.attempts}</td><td class="hide-sm">${l.last?esc(new Date(l.last).toLocaleDateString(undefined,{day:"numeric",month:"short"})):"—"}</td></tr>`;
+    return `<tr><td>${name}</td>${pct}<td>${sc}</td><td class="hide-sm">${l.attempts}</td><td class="hide-sm">${l.last?esc(dayMonth(l.last)):"—"}</td></tr>`;
   }).join("");
   const note = st.canImprove ? `<p class="lvnote">Only your best score counts — have another go any time${t.dueAt?` before ${esc(dueLabel(t.dueAt))}`:""}.</p>`
              : st.closed ? `<p class="lvnote">This task has closed. These are your final best scores.</p>` : "";

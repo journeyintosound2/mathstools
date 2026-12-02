@@ -579,6 +579,21 @@ exports.createDashboardTask = onCall(async (request) => {
   if (!quizzes.length) throw new HttpsError("invalid-argument", "Choose at least one quiz.");
   const dueAt = Number.isFinite(Number(d.dueAt)) && Number(d.dueAt) > 0 ? Math.round(Number(d.dueAt)) : null;
 
+  // SOME STUDENTS ONLY (2026-12-03): with `studentCodes` the task goes to those students
+  // alone (a group, or one student: a different quiz or level for differentiation).
+  // Only the caller's own students are kept. Such a task is stored with active:"some"
+  // (not true), so the class's own query (active == true) and the student read rule never
+  // return it — classmates can't see it or the codes in it. Each student fetches their
+  // own with rolloverStudent({ action:"myTasks" }), which reads it server-side.
+  let studentCodes = null;
+  if (Array.isArray(d.studentCodes) && d.studentCodes.length) {
+    const codes = [...new Set(d.studentCodes.map(normaliseCode).filter(Boolean))].slice(0, 300);
+    const snaps = codes.length ? await db.getAll(...codes.map((c) => db.collection("students").doc(c))) : [];
+    studentCodes = snaps.filter((x) => x.exists && normaliseCode((x.data() || {}).teacherCode) === teacherCode && !(x.data() || {}).mergedInto)
+      .map((x) => x.id).sort();
+    if (!studentCodes.length) throw new HttpsError("invalid-argument", "None of those students are in your classes.");
+  }
+
   const batch = db.batch();
   const created = [];
   const now = Date.now();
@@ -597,7 +612,8 @@ exports.createDashboardTask = onCall(async (request) => {
       dueAt, assignedAt: now,
       createdBy: "teacher-portal",
       createdAtServer: admin.firestore.FieldValue.serverTimestamp(),
-      active: true,
+      active: studentCodes ? "some" : true,
+      ...(studentCodes ? { studentCodes, studentCount: studentCodes.length } : {}),
     };
     batch.set(ref, assignment);
     created.push({ ...assignment, createdAtServer: now });
@@ -656,8 +672,11 @@ exports.setDashboardTaskActive = onCall(async (request) => {
   if (normaliseCode((snap.data() || {}).teacherCode) !== teacherCode) {
     throw new HttpsError("permission-denied", "You can only change your own tasks.");
   }
-  await ref.update({ active, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-  return { assignmentId, active };
+  // A task for some students stays "some" when turned back on (never true: that would show it to the class).
+  const cur = snap.data() || {};
+  const on = active && Array.isArray(cur.studentCodes) && cur.studentCodes.length ? "some" : active;
+  await ref.update({ active: on, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+  return { assignmentId, active: on };
 });
 
 /* =========================================================================

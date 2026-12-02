@@ -26,7 +26,7 @@ async function api(body) {
     const out = [];
     for (const [p, d] of M.store) {
       const i = p.indexOf("/"); if (p.slice(0, i) !== body.col) continue;
-      if ((body.filters || []).every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : true)) out.push({ id: p.slice(i + 1), data: serial(d) });
+      if ((body.filters || []).every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : op === "array-contains" ? Array.isArray(d[f]) && d[f].includes(v) : true)) out.push({ id: p.slice(i + 1), data: serial(d) });
     }
     return { docs: out };
   }
