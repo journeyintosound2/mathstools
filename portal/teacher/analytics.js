@@ -17,8 +17,11 @@ const A = { tab: "overview", cls: "", win: 28, view: null, taskFilter: "open", s
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pc = (p) => (p == null ? "" : p >= 70 ? "hi" : p >= 50 ? "mid" : "lo");
-const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-const fmtShort = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+// Dates read "Sat 5 Dec" everywhere (2026-12-03), with the year only when it isn't this year:
+// the same on every computer, whatever its locale (an en-US browser wrote 12/5/2026).
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDay = (t) => { const d = new Date(t); if (!t || isNaN(d)) return "—"; return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""}`; };
+const fmtShort = (t) => { const d = new Date(t); return isNaN(d) ? "" : `${d.getDate()} ${MON[d.getMonth()]}`; }; // chart axes only
 
 /* ------------------------------------------------------------------ styles */
 const CSS = `
@@ -128,7 +131,7 @@ function tasksInScope() { return C.dashAssignments.filter((t) => !A.cls || (t.cl
 function taskState(t) {
   const now = Date.now();
   if (!t.dueAt) return { key: "open", label: "No due date", cls: "mute" };
-  if (now > t.dueAt) return { key: "closed", label: "Closed " + fmtShort(t.dueAt), cls: "mute" };
+  if (now > t.dueAt) return { key: "closed", label: "Closed " + fmtDay(t.dueAt), cls: "mute" };
   const days = (t.dueAt - now) / DAY;
   return { key: "open", label: "Due " + fmtDay(t.dueAt), cls: days <= 2 ? "bad" : days <= 7 ? "warn" : "" };
 }
@@ -145,6 +148,8 @@ function delta(cur, prev, unit = "") {
 export function openAnalytics(ctx, opts = {}) {
   C = ctx; injectCss();
   if (!opts.keepState) { A.tab = "overview"; A.cls = ""; A.win = 28; A.view = null; }
+  if (opts.tab) A.tab = opts.tab;
+  if (opts.view) A.view = opts.view;
   C.openModal(C.head("📊 Results &amp; Analytics") + `
     <div class="modal-body">
       <div class="ax-tabs" id="axTabs" role="tablist">
@@ -209,36 +214,49 @@ function renderOverview(body) {
   renderNeeds(recs, roster, open);
   if (!A.cls) renderClassCompare();
 }
-function renderInsights(recs, open) {
+/**
+ * "Worth a look" (2026-12-03: also on the Teacher Platform dashboard). Each item says
+ * where it leads: go = { view } (a quiz or task report) | { stu } (a student) | { need }.
+ */
+function buildInsights(recs) {
   const items = [];
   // set tasks: not started, due soon / just closed / all done
   tasksInScope().forEach((t) => {
     const st = taskState(t), rep = taskReport(t), miss = rep.notStarted.length, title = taskTitle(t);
     const days = t.dueAt ? (t.dueAt - Date.now()) / DAY : null;
     if (!rep.roster) return;
-    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(t.className)} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, act: () => openReport({ quiz: t.toolId, task: t.id }) });
-    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(t.className)}) closed ${fmtShort(t.dueAt)} — <b>${miss}</b> never started.`, act: () => openReport({ quiz: t.toolId, task: t.id }) });
-    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(t.className)} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, act: () => openReport({ quiz: t.toolId, task: t.id }) });
-    if (rep.hasSkills) { const k = rep.skills[0]; if (k && k.rate < 60 && k.students >= 3) items.push({ w: 70 - k.rate / 2, cls: "warn", ic: "🧩", tx: `In <b>${esc(title)}</b> (${esc(t.className)}), <b>${esc(k.label)}</b> is the sticking point — ${k.rate}% correct, ${k.below.length} student${k.below.length === 1 ? "" : "s"} under 50%.`, act: () => openReport({ quiz: t.toolId, task: t.id }) });
+    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(t.className)} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(t.className)}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(t.className)} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    if (rep.hasSkills) { const k = rep.skills[0]; if (k && k.rate < 60 && k.students >= 3) items.push({ w: 70 - k.rate / 2, cls: "warn", ic: "🧩", tx: `In <b>${esc(title)}</b> (${esc(t.className)}), <b>${esc(k.label)}</b> is the sticking point — ${k.rate}% correct, ${k.below.length} student${k.below.length === 1 ? "" : "s"} under 50%.`, go: { view: { quiz: t.toolId, task: t.id } } });
     }
   });
   // weakest skill across everything in the window (not already covered by a task)
   const across = skillsAcross(recs, quizTitle).filter((k) => k.students >= 4);
   const wk = across[0];
-  if (wk && wk.rate < 60 && !items.some((i) => i.tx.includes(esc(wk.label)))) items.push({ w: 55, cls: "warn", ic: "📉", tx: `Weakest skill ${A.win ? "this period" : "overall"}: <b>${esc(wk.label)}</b> in ${esc(wk.quizTitle)} — ${wk.rate}% correct across ${wk.students} students.`, act: () => openReport({ quiz: wk.quiz }) });
+  if (wk && wk.rate < 60 && !items.some((i) => i.tx.includes(esc(wk.label)))) items.push({ w: 55, cls: "warn", ic: "📉", tx: `Weakest skill ${A.win ? "this period" : "overall"}: <b>${esc(wk.label)}</b> in ${esc(wk.quizTitle)} — ${wk.rate}% correct across ${wk.students} students.`, go: { view: { quiz: wk.quiz } } });
   // biggest improvement by retrying
   let bestGain = null;
   const byQuiz = new Map(); recs.forEach((r) => { const k = quizKey(r); if (!byQuiz.has(k)) byQuiz.set(k, []); byQuiz.get(k).push(r); });
   for (const [qk, rs] of byQuiz) { const rep = quizReport(rs, []); rep.students.forEach((s) => { if (s.gain != null && s.gain >= 20 && (!bestGain || s.gain > bestGain.s.gain)) bestGain = { s, qk }; }); }
-  if (bestGain) items.push({ w: 25, cls: "good", ic: "🚀", tx: `<b>${esc(bestGain.s.name)}</b> lifted ${esc(quizTitle(bestGain.qk))} from ${bestGain.s.first}% to ${bestGain.s.best}% by having another go.`, act: () => openStudentFromAnalytics(bestGain.s.code) });
+  if (bestGain) items.push({ w: 25, cls: "good", ic: "🚀", tx: `<b>${esc(bestGain.s.name)}</b> lifted ${esc(quizTitle(bestGain.qk))} from ${bestGain.s.first}% to ${bestGain.s.best}% by having another go.`, go: { stu: bestGain.s.code } });
   // gone quiet
   const quiet = quietStudents(rosterOf(A.cls));
-  if (quiet.length >= 2) items.push({ w: 40, cls: "", ic: "💤", tx: `<b>${quiet.length} students</b> haven't done anything for 2 weeks (they had before).`, act: () => document.getElementById("axNeed")?.scrollIntoView({ behavior: "smooth", block: "start" }) });
+  if (quiet.length >= 2) items.push({ w: 40, cls: "", ic: "💤", tx: `<b>${quiet.length} students</b> haven't done anything for 2 weeks (they had before).`, go: { need: true } });
+  items.sort((a, b) => b.w - a.w);
+  return items;
+}
+function goInsight(go) {
+  if (go.view) openReport(go.view);
+  else if (go.stu) openStudentFromAnalytics(go.stu);
+  else if (go.need) document.getElementById("axNeed")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderInsights(recs, open) {
+  const items = buildInsights(recs);
   const el = $("axIns");
   if (!items.length) { el.outerHTML = `<div class="ax-empty">Nothing stands out right now. Set a task or let a few more results come in.</div>`; return; }
-  items.sort((a, b) => b.w - a.w);
   el.innerHTML = items.slice(0, 6).map((it, i) => `<li class="${it.cls}"><span class="ic">${it.ic}</span><span class="tx">${it.tx}</span><button class="ax-link" type="button" data-i="${i}">Open</button></li>`).join("");
-  el.querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => items[Number(b.dataset.i)].act()));
+  el.querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => goInsight(items[Number(b.dataset.i)].go)));
 }
 function quietStudents(roster) {
   const cut = Date.now() - 14 * DAY;
@@ -272,7 +290,7 @@ function renderNeeds(recs, roster, open) {
     const avg = rs.length ? Math.round(rs.reduce((a, r) => a + r.percent, 0) / rs.length) : null;
     const mine = C.all.filter((r) => r.studentCode === s.code && r.countsToMastery !== false).sort((a, b) => a.time - b.time);
     let drop = null; if (mine.length >= 6) { const last = mine.slice(-3), before = mine.slice(-6, -3); const la = last.reduce((a, r) => a + r.percent, 0) / 3, ba = before.reduce((a, r) => a + r.percent, 0) / 3; if (ba - la >= 15) drop = Math.round(ba - la); }
-    const notStarted = openReps.filter(({ t, rep }) => (t.className || "") === s.className && rep.notStarted.some((x) => x.code === s.code)).map(({ t }) => taskTitle(t) + (Date.now() > t.dueAt ? " (closed)" : " (due " + fmtShort(t.dueAt) + ")"));
+    const notStarted = openReps.filter(({ t, rep }) => (t.className || "") === s.className && rep.notStarted.some((x) => x.code === s.code)).map(({ t }) => taskTitle(t) + (Date.now() > t.dueAt ? " (closed)" : " (due " + fmtDay(t.dueAt) + ")"));
     const flags = [];
     if (avg != null && avg < 50) flags.push(`<span class="ax-pill bad">Average ${avg}%</span>`);
     if (drop) flags.push(`<span class="ax-pill warn" title="Last 3 attempts against the 3 before">Down ${drop}%</span>`);
@@ -339,7 +357,7 @@ function renderQuizzes(body) {
   if (!rows.length) { body.innerHTML = `<div class="ax-empty">No quiz attempts ${A.win ? `in the last ${A.win} days` : "yet"}${A.cls ? " for " + esc(A.cls) : ""}.</div>`; return; }
   body.innerHTML = `<div class="ax-card"><h3>Quizzes your students have done</h3><p class="hint">Click a quiz for its full report — set as a task or not. Adventure results are in All attempts.</p>
     <div class="ax-scroll"><table class="ax-t"><thead><tr><th>Quiz</th><th class="num">Students</th><th class="num">Attempts</th><th class="num">Avg best</th><th>Weakest question type</th><th>Last attempt</th></tr></thead><tbody>` +
-    rows.map((r) => { const k = r.rep.skills[0]; return `<tr class="click" data-q="${esc(r.qk)}"><td><b>${esc(r.title)}</b>${r.topic ? `<div class="ax-note" style="margin:0">${esc(r.topic)}</div>` : ""}</td><td class="num">${r.rep.started}</td><td class="num">${r.rep.attempts}</td><td class="num">${r.rep.avgBest == null ? "—" : `<span class="ax-cell ${pc(r.rep.avgBest)}">${r.rep.avgBest}%</span>`}</td><td>${k ? `${esc(k.label)} <span class="pct ${pc(k.rate)}">${k.rate}%</span>` : `<span class="ax-note">overall score only</span>`}</td><td>${fmtShort(r.last)}</td></tr>`; }).join("") +
+    rows.map((r) => { const k = r.rep.skills[0]; return `<tr class="click" data-q="${esc(r.qk)}"><td><b>${esc(r.title)}</b>${r.topic ? `<div class="ax-note" style="margin:0">${esc(r.topic)}</div>` : ""}</td><td class="num">${r.rep.started}</td><td class="num">${r.rep.attempts}</td><td class="num">${r.rep.avgBest == null ? "—" : `<span class="ax-cell ${pc(r.rep.avgBest)}">${r.rep.avgBest}%</span>`}</td><td>${k ? `${esc(k.label)} <span class="pct ${pc(k.rate)}">${k.rate}%</span>` : `<span class="ax-note">overall score only</span>`}</td><td>${fmtDay(r.last)}</td></tr>`; }).join("") +
     `</tbody></table></div></div>`;
   body.querySelectorAll("tr[data-q]").forEach((tr) => tr.addEventListener("click", () => openReport({ quiz: tr.dataset.q })));
 }
@@ -410,7 +428,7 @@ function renderReport(body) {
   const rep = quizReport(recs, roster);
   const title = task ? taskTitle(task) : quizTitle(v.quiz, recs[0]);
   const st = task ? taskState(task) : null;
-  const sub = task ? `${esc(task.className)} · set ${fmtShort(task.assignedAt || Date.now())} · <span class="ax-pill ${st.cls}">${esc(st.label)}</span>${taskLevel(task) ? ` · set level ${esc(taskLevel(task))}` : ""}`
+  const sub = task ? `${esc(task.className)} · set ${fmtDay(task.assignedAt || Date.now())} · <span class="ax-pill ${st.cls}">${esc(st.label)}</span>${taskLevel(task) ? ` · set level ${esc(taskLevel(task))}` : ""}`
     : `${A.cls ? esc(A.cls) : "All classes"} · ${A.win ? `last ${A.win} days` : "all time"}`;
   const launch = task ? task.launchUrl || quizUrl(v.quiz) : quizUrl(v.quiz);
   const links = teachingLinks(v.quiz);
@@ -462,7 +480,7 @@ function drawGrid(rep) {
   const cell = (p) => p == null ? `<span class="ax-cell na">—</span>` : `<span class="ax-cell ${pc(p)}">${p}%</span>`;
   $("axGrid").innerHTML = `<table class="ax-t"><thead><tr>${th("name", "Student")}${th("attempts", "Tries", 1)}${th("first", "First", 1)}${th("best", "Best", 1)}${th("gain", "Change", 1)}<th>Best level</th>${th("last", "Last tried")}${sk.map((s) => th("sk:" + s.id, s.label, 1)).join("")}</tr></thead><tbody>` +
     rows.map((s) => s.started
-      ? `<tr><td class="nm"><button class="ax-name" data-stu="${esc(s.code)}">${esc(s.name)}</button>${multi && s.className ? ` <span class="ax-note">${esc(s.className)}</span>` : ""}</td><td class="num">${s.attempts}</td><td class="num">${cell(s.first)}</td><td class="num">${s.onlyPartial ? `<span class="badge partial" title="Only part-finished attempts">part-done</span>` : cell(s.best)}</td><td class="num">${s.gain ? `<span class="pct ${s.gain > 0 ? "hi" : "lo"}">${s.gain > 0 ? "+" : ""}${s.gain}</span>` : "—"}</td><td>${esc(s.bestLevel || "—")}</td><td>${s.last ? fmtShort(s.last) : "—"}</td>${sk.map((x) => `<td class="num">${cell(s.skills[x.id]?.rate)}</td>`).join("")}</tr>`
+      ? `<tr><td class="nm"><button class="ax-name" data-stu="${esc(s.code)}">${esc(s.name)}</button>${multi && s.className ? ` <span class="ax-note">${esc(s.className)}</span>` : ""}</td><td class="num">${s.attempts}</td><td class="num">${cell(s.first)}</td><td class="num">${s.onlyPartial ? `<span class="badge partial" title="Only part-finished attempts">part-done</span>` : cell(s.best)}</td><td class="num">${s.gain ? `<span class="pct ${s.gain > 0 ? "hi" : "lo"}">${s.gain > 0 ? "+" : ""}${s.gain}</span>` : "—"}</td><td>${esc(s.bestLevel || "—")}</td><td>${s.last ? fmtDay(s.last) : "—"}</td>${sk.map((x) => `<td class="num">${cell(s.skills[x.id]?.rate)}</td>`).join("")}</tr>`
       : `<tr class="dim"><td class="nm"><button class="ax-name" data-stu="${esc(s.code)}" style="color:#94a3b8">${esc(s.name)}</button></td><td class="num">0</td><td colspan="${5 + sk.length}">Not started</td></tr>`).join("") + `</tbody></table>`;
   $("axGrid").querySelectorAll("th[data-sort]").forEach((h) => h.addEventListener("click", () => { const key = h.dataset.sort; A.sort = { key, dir: A.sort.key === key ? -A.sort.dir : (key === "name" ? 1 : key === "last" || key === "gain" || key === "attempts" ? -1 : 1) }; drawGrid(rep); }));
   $("axGrid").querySelectorAll("[data-stu]").forEach((b) => b.addEventListener("click", () => openStudentFromAnalytics(b.dataset.stu)));
@@ -478,4 +496,22 @@ function reportText(rep, title, task) {
   if (rep.skills.length) L.push("Weakest question types: " + rep.skills.slice(0, 3).map((k) => `${k.label} ${k.rate}%`).join(", "));
   if (rep.notStarted.length) L.push("Not started: " + rep.notStarted.map((s) => s.name).join(", "));
   return L.join("\n");
+}
+
+/**
+ * The dashboard's "Worth a look" (2026-12-03): the same picks as Results › Overview,
+ * for all classes over the last 28 days. Returns [{ ic, cls, tx, go }]; pass an item's
+ * `go` to openInsight to open Results on the matching report.
+ */
+export function dashboardInsights(ctx, n) {
+  C = ctx;
+  const keep = { cls: A.cls, win: A.win, view: A.view };
+  A.cls = ""; A.win = 28; A.view = null;
+  try { return buildInsights(scopeRecs()).slice(0, n || 3).map(({ ic, cls, tx, go }) => ({ ic, cls, tx, go })); }
+  finally { Object.assign(A, keep); }
+}
+export function openInsight(ctx, go) {
+  if (go && go.stu) { C = ctx; injectCss(); ctx.openStudent(go.stu); return; }
+  openAnalytics(ctx, go && go.view ? { view: go.view } : {});
+  if (go && go.need) setTimeout(() => document.getElementById("axNeed")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
 }

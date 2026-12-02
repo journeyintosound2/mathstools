@@ -10,3 +10,6 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    `FN=$PWD/game-platforms/mills-maths-adventure-source/functions SITE=$PWD node tools/rollover-tests/server.js &`
    then `python3 tools/rollover-tests/test_ui.py` (43 checks; needs Playwright + Chrome; screenshots in `shots/`).
    The stubs don't enforce Firestore rules; the functions do their own checks.
+3. **Teacher Platform upgrades** (Worth a look on the dashboard, Need support over 4 weeks, due-date edit and task view
+   in Manage Tasks, "not signed in yet", "Sat 5 Dec" dates): with the server from step 2 running,
+   `python3 tools/rollover-tests/test_teacher_upgrades.py` (22 checks). It re-seeds the server's store.

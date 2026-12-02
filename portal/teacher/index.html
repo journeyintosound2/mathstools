@@ -583,6 +583,33 @@
   .ro-roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .ro-roster span{background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer}
   .ro-h4{margin:14px 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  /* Teacher upgrades (2026-12-03): Worth a look, task view, due-date edit, sign-in badges */
+  .worth{margin-top:14px;padding:14px 18px}
+  .worth h3{margin:0 0 8px;font-size:1rem;display:flex;align-items:center;gap:8px}
+  .worth h3 .sp{flex:1}
+  .worth ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .worth li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:.9rem;background:#fff}
+  .worth li.bad{background:#fef2f2;border-color:#fecaca}
+  .worth li.warn{background:#fffbeb;border-color:#fde68a}
+  .worth li.good{background:#f0fdf4;border-color:#bbf7d0}
+  .worth li .tx{flex:1;min-width:0}
+  .stat .sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .due-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .due-edit input{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem}
+  .due-btn{appearance:none;border:0;background:none;cursor:pointer;color:var(--muted);font-size:.85rem;padding:2px 4px}
+  .due-btn:hover{color:var(--mmt-blue)}
+  .done-btn{appearance:none;border:1px solid transparent;background:none;border-radius:8px;padding:3px 6px;cursor:pointer;font:inherit}
+  .done-btn:hover{border-color:#c7d2fe;background:#f8faff}
+  .td-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){ .td-grid{grid-template-columns:1fr} }
+  .td-list{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .td-list h4{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .td-list h4 .sp{flex:1}
+  .td-row{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #f1f5f9;font-size:.9rem}
+  .td-row:first-of-type{border-top:0}
+  .td-row .nm{flex:1;min-width:0;cursor:pointer}
+  .td-row .nm:hover{text-decoration:underline}
+  .badge.never{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1}
   .ac-yr{font-size:.74rem;font-weight:800;color:#475569;background:#f1f5f9;border-radius:999px;padding:1px 8px;margin-left:4px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -673,12 +700,17 @@
     <div class="nd-act"><button class="btn primary" type="button" id="rollGo">Roll over</button><button class="btn hidden" type="button" id="rollReq">Review requests</button><button class="btn" type="button" id="rollLater">Later</button></div>
   </div>
 
+  <section class="card worth hidden" id="worthCard" aria-labelledby="worthTitle">
+    <h3 id="worthTitle">👀 Worth a look <span class="sp"></span><button class="btn sm" type="button" id="worthAll">All results ›</button></h3>
+    <ul id="worthList"></ul>
+  </section>
+
   <div class="cards">
     <div class="card stat"><div class="label">Classes</div><div class="value" id="statClasses">0</div></div>
     <div class="card stat"><div class="label">Students</div><div class="value" id="statStudents">0</div></div>
     <div class="card stat"><div class="label">Attempts</div><div class="value" id="statAttempts">0</div></div>
     <div class="card stat"><div class="label">Average</div><div class="value" id="statAvg">0%</div></div>
-    <div class="card stat"><div class="label">Need support</div><div class="value" id="statSupport">0</div></div>
+    <div class="card stat" title="Students averaging under 50% over the last four weeks (at least 2 attempts)"><div class="label">Need support</div><div class="value" id="statSupport">0</div><div class="sub">under 50%, last 4 weeks</div></div>
   </div>
 
   <div class="sectionlabel">Set things up</div>
@@ -818,6 +850,15 @@ function otApplyPref(p){
 }
 
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// Dates read "Sat 5 Dec" (2026-12-03), with the year only when it isn't this year (or when asked,
+// e.g. in a CSV). Fixed words, so an en-US browser no longer shows 12/5/2026.
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(ms, o){ if(!ms) return "—"; const d=new Date(ms); if(isNaN(d)) return "—"; const y=d.getFullYear();
+  return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${(o&&o.year)||y!==new Date().getFullYear()?" "+y:""}`; }
+const DAY_MS=86400000;
+const RECENT_DAYS=28;   // "Need support" looks at the last four weeks
+// A CSV keeps the year on every date.
+const csvOf=(rows)=>toCSV(rows.map(r=>({ ...r, dateLabel:fmtDate(r.time,{year:true}) })));
 function pctClass(p){ return p>=70?"hi":p>=50?"mid":"lo"; }
 function hashColour(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return `linear-gradient(135deg,hsl(${h%360} 70% 45%),hsl(${(h+60)%360} 70% 45%))`; }
 function showMsg(t,type="info"){ const m=$("loginMsg"); m.textContent=t; m.className=`msg show ${type}`; }
@@ -833,7 +874,7 @@ let currentRefresh=null;
 async function refreshData(btn){
   const orig = btn ? btn.textContent : null;
   if(btn){ btn.disabled=true; btn.textContent="Refreshing…"; }
-  try{ await loadData(); refreshStats(); MOVES=null; await loadRollover(); if(back.classList.contains("show") && typeof currentRefresh==="function") currentRefresh(); }
+  try{ await loadData(); refreshStats(); MOVES=null; await loadRollover(); paintWorth(); if(back.classList.contains("show") && typeof currentRefresh==="function") currentRefresh(); }
   catch(e){ /* non-fatal */ }
   if(btn){ btn.textContent="✓ Updated"; btn.disabled=false; setTimeout(()=>{ btn.textContent=orig||"↻ Refresh"; }, 1400); }
 }
@@ -903,7 +944,8 @@ $("tileDashTask").addEventListener("click", ()=>openDashTask());
 $("tilePrintCards").addEventListener("click", openPrintCards);
 $("tileSendCodes").addEventListener("click", ()=>openSendCodes());
 $("tileStudents").addEventListener("click", openStudents);
-$("tileResults").addEventListener("click", openResults);
+$("tileResults").addEventListener("click", ()=>openResults());
+$("worthAll").addEventListener("click", ()=>openResults());
 $("tileTasks").addEventListener("click", openTasks);
 if(PENDING_TASK) showMsg(`Sign in to set ${PENDING_TASK.title?"“"+PENDING_TASK.title+"”":"your quiz"} as a task${PENDING_TASK.cls?" for "+PENDING_TASK.cls:""}.`,"info");
 
@@ -961,6 +1003,7 @@ async function loadData(){
   archived = allStudents.filter(s=>s.active===false).map(s=>({ ...s, archivedMs: tsMs(s.archivedAt) }));
   const aSnap = await getDocs(query(collection(db, COLLECTIONS.achievements), where("teacherCode","==", teacher.teacherCode)));
   all = aSnap.docs.map(d=> normaliseAchievement({ id:d.id, ...d.data() })).sort((a,b)=> b.time - a.time);
+  for(const r of all) r.dateLabel = fmtDate(r.time);
   applyCurrentNames();
   // Adventure records store a generic "Mills Maths Adventure" topic; show the
   // actual challenge/mission name instead (kept in the record's level field).
@@ -1027,6 +1070,7 @@ function showDashboard(){
   paintProfile();
   refreshStats();
   loadRollover();
+  paintWorth();
 }
 function initialsOf(name){ const p=String(name||"").trim().split(/\s+/).filter(Boolean); return ((p[0]||"T")[0]+(p.length>1?p[p.length-1][0]:(p[0]||"").slice(1,2))).toUpperCase(); }
 function paintProfile(){
@@ -1893,7 +1937,7 @@ function renderDtSelected(){
   $("dtCount").textContent=n;
   $("otClear").hidden = n<2;
   const cls=$("dtClass").value, due=$("dtDue").value;
-  const dueTxt = due ? new Date(due+"T12:00:00").toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"}) : "";
+  const dueTxt = due ? fmtDate(new Date(due+"T12:00:00").getTime()) : "";
   $("otFor").innerHTML = (cls ? `For <b>${esc(cls)}</b>` : `<span class="warn">Choose a class above</span>`) + (dueTxt ? ` · due <b>${esc(dueTxt)}</b>` : ` · no due date`);
   renderDb();
   const btn=$("dtBtn");
@@ -2223,7 +2267,7 @@ async function doDashTask(){
     const n=(res.created||[]).length; taskBadge += n; refreshStats();
     lsSet(OT_CLASS_KEY, className);
     const dbMsg = await dbAddTasks(res.created||[]).catch(()=>"");
-    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${n}</strong> task${n===1?"":"s"} for <strong>${esc(className)}</strong>${dueVal?`, due <strong>${new Date(dueVal+"T12:00:00").toLocaleDateString()}</strong>`:""}. Students will see ${n===1?"it":"them"} on their dashboard.${dbMsg}`;
+    m.className="msg ok show"; m.innerHTML=`✓ Set <strong>${n}</strong> task${n===1?"":"s"} for <strong>${esc(className)}</strong>${dueVal?`, due <strong>${fmtDate(new Date(dueVal+"T12:00:00").getTime())}</strong>`:""}. Students will see ${n===1?"it":"them"} on their dashboard.${dbMsg}`;
     if(dbMsg && window.MMTPlan) window.MMTPlan.load(d=>{ DBK.data=d; renderDb(); });
     $("dtBuildMsg").className="msg";
     if(dtPoll){ clearInterval(dtPoll); dtPoll=null; }
@@ -2239,6 +2283,9 @@ function dashCompleters(t){
   for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(!recordFitsTask(a,t)) continue; set.add(a.studentCode||a.studentName||"?"); }
   return set;
 }
+// Online tasks (2026-12-03): the due date can be changed in place (✎), and the Done count
+// (or View) opens the task: who has started it and who hasn't, with their best scores.
+let MT_ROWS=[], MT_EDIT=null;
 async function loadDashTasks(className){
   const box=$("mtDashBody"); if(!box) return;
   try{
@@ -2246,16 +2293,78 @@ async function loadDashTasks(className){
     const constraints=[where("teacherCode","==",teacher.teacherCode)];
     if(className) constraints.push(where("className","==",className));
     const snap=await getDocs(query(collection(db,"dashboardAssignments"),...constraints));
-    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.active!==false).sort((a,b)=>(b.assignedAt||0)-(a.assignedAt||0));
-    if(!rows.length){ box.innerHTML=`<p class="muted">No online tasks set${className?` for ${esc(className)}`:""} yet.</p>`; return; }
-    box.innerHTML=`<table><thead><tr><th>Class</th><th>Quiz</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody>`+
-      rows.map(t=>{ const classSize=students.filter(s=>(s.className||"")===(t.className||"")).length; const done=dashCompleters(t).size;
-        return `<tr><td>${esc(t.className||"—")}</td><td>${esc(t.title||t.toolId)}</td>
-        <td>${t.dueAt?new Date(t.dueAt).toLocaleDateString():"—"}</td>
-        <td><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></td>
-        <td><div class="task-actions"><button class="task-x" data-drm="${esc(t.id)}" type="button" title="Remove" aria-label="Remove">✕</button></div></td></tr>`;}).join("")+`</tbody></table>`;
-    box.querySelectorAll("[data-drm]").forEach(b=> b.addEventListener("click", ()=> removeDashTask(b.dataset.drm, className)));
+    MT_ROWS=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.active!==false).sort((a,b)=>(b.assignedAt||0)-(a.assignedAt||0));
+    paintDashTasks(className);
   }catch(err){ box.innerHTML=`<p class="muted">Could not load online tasks${err&&err.message?": "+esc(err.message):""}.</p>`; }
+}
+function ymdOf(ms){ const d=new Date(ms); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function paintDashTasks(className){
+  const box=$("mtDashBody"); if(!box) return;
+  const rows=MT_ROWS;
+  if(!rows.length){ box.innerHTML=`<p class="muted">No online tasks set${className?` for ${esc(className)}`:""} yet.</p>`; return; }
+  const now=Date.now();
+  box.innerHTML=`<table><thead><tr><th>Class</th><th>Quiz</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody>`+
+    rows.map(t=>{ const classSize=students.filter(s=>(s.className||"")===(t.className||"")).length; const done=dashCompleters(t).size;
+      const late = t.dueAt && t.dueAt<now;
+      const due = MT_EDIT===t.id
+        ? `<div class="due-edit"><input type="date" id="mtDue" value="${t.dueAt?ymdOf(t.dueAt):""}" aria-label="Due date"/>
+            <button class="btn sm primary" type="button" data-dsave="${esc(t.id)}">Save</button><button class="btn sm" type="button" data-dcancel>Cancel</button>
+            ${t.dueAt?`<button class="due-btn" type="button" data-dclear="${esc(t.id)}">No due date</button>`:""}</div>`
+        : `${t.dueAt?`<span${late?' style="color:var(--bad)" title="Past its due date"':""}>${fmtDate(t.dueAt)}</span>`:`<span class="muted">No due date</span>`} <button class="due-btn" type="button" data-dedit="${esc(t.id)}" title="Change the due date" aria-label="Change the due date">✎</button>`;
+      return `<tr><td>${esc(t.className||"—")}</td><td>${esc(t.title||t.toolId)}</td>
+      <td>${due}</td>
+      <td><button class="done-btn" type="button" data-dview="${esc(t.id)}" title="See who has started it"><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></button></td>
+      <td><div class="task-actions"><button class="btn sm" type="button" data-dview="${esc(t.id)}">View</button><button class="task-x" data-drm="${esc(t.id)}" type="button" title="Remove" aria-label="Remove">✕</button></div></td></tr>`;}).join("")+`</tbody></table>
+    <div class="msg" id="mtMsg"></div>`;
+  box.querySelectorAll("[data-drm]").forEach(b=> b.addEventListener("click", ()=> removeDashTask(b.dataset.drm, className)));
+  box.querySelectorAll("[data-dview]").forEach(b=> b.addEventListener("click", ()=> openDashTaskDetail(MT_ROWS.find(t=>t.id===b.dataset.dview))));
+  box.querySelectorAll("[data-dedit]").forEach(b=> b.addEventListener("click", ()=>{ MT_EDIT=b.dataset.dedit; paintDashTasks(className); const i=$("mtDue"); if(i){ i.focus(); try{ i.showPicker&&i.showPicker(); }catch(e){} } }));
+  const cancel=box.querySelector("[data-dcancel]"); if(cancel) cancel.addEventListener("click", ()=>{ MT_EDIT=null; paintDashTasks(className); });
+  const save=async (id, val, btn)=>{
+    const dueAt = val ? new Date(val+"T23:59:59").getTime() : null;
+    if(btn){ btn.disabled=true; btn.textContent="Saving…"; }
+    try{
+      await updateDashboardTask(id, dueAt);
+      [MT_ROWS, dashAssignments].forEach(list=>{ const t=list.find(x=>x.id===id); if(t) t.dueAt=dueAt; });
+      MT_EDIT=null; paintDashTasks(className);
+      const m=$("mtMsg"); if(m){ m.className="msg ok show"; m.textContent = dueAt ? `Due date changed to ${fmtDate(dueAt)}. Students see the new date straight away.` : "Due date removed."; }
+    }catch(err){ const m=$("mtMsg"); if(m){ m.className="msg bad show"; m.textContent=(err&&err.message)||"Could not change the due date."; } if(btn){ btn.disabled=false; btn.textContent="Save"; } }
+  };
+  const sv=box.querySelector("[data-dsave]"); if(sv) sv.addEventListener("click", ()=>save(sv.dataset.dsave, $("mtDue").value, sv));
+  const cl=box.querySelector("[data-dclear]"); if(cl) cl.addEventListener("click", ()=>save(cl.dataset.dclear, "", cl));
+  const inp=$("mtDue"); if(inp) inp.addEventListener("keydown", e=>{ if(e.key==="Enter") sv.click(); if(e.key==="Escape"){ MT_EDIT=null; paintDashTasks(className); } });
+}
+// One online task: who has started it, who hasn't (the list a teacher chases), best scores.
+function openDashTaskDetail(t){
+  if(!t) return;
+  const cls=t.className||"";
+  const roster=students.filter(s=>(s.className||"")===cls);
+  const best=new Map();
+  for(const a of all){ if(cls && (a.className||"")!==cls) continue; if(!recordFitsTask(a,t)) continue;
+    const k=a.studentCode; const cur=best.get(k);
+    if(!cur) best.set(k,{ percent:a.percent, attempts:1, last:a.time, partial:a.partial, label:partialLabel(a) });
+    else { cur.attempts++; cur.last=Math.max(cur.last,a.time); if(a.percent>cur.percent){ cur.percent=a.percent; cur.partial=a.partial; cur.label=partialLabel(a); } } }
+  const not=roster.filter(s=>!best.has(s.studentCode)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const yes=roster.filter(s=>best.has(s.studentCode)).map(s=>({ s, b:best.get(s.studentCode) })).sort((a,b)=>a.b.percent-b.b.percent);
+  const late=t.dueAt && t.dueAt<Date.now();
+  const row=(s, right)=>`<div class="td-row"><span class="nm" data-stu="${esc(s.studentCode)}">${esc(s.name||s.studentName||s.studentCode)}</span>${right}</div>`;
+  openModal(head(`📋 ${esc(t.title||t.toolId)}`)+`
+    <div class="modal-body">
+      <div class="st-sum"><span><b>${esc(cls||"—")}</b> · set ${fmtDate(t.assignedAt)} · ${t.dueAt?`${late?"was due":"due"} <b>${fmtDate(t.dueAt)}</b>`:"no due date"} · <b>${yes.length}/${roster.length}</b> started</span><span class="sp"></span>
+        <button class="btn sm" type="button" id="tdReport">📊 Full report</button></div>
+      <div class="td-grid">
+        <div class="td-list"><h4>Not started (${not.length})<span class="sp"></span>${not.length?`<button class="btn sm" type="button" id="tdCopy">Copy names</button>`:""}</h4>
+          ${not.length?not.map(s=>row(s,"")).join(""):`<p class="muted" style="margin:0">Everyone has started 🎉</p>`}</div>
+        <div class="td-list"><h4>Started (${yes.length})</h4>
+          ${yes.length?yes.map(({s,b})=>row(s,`${b.partial?`<span class="badge partial">${esc(b.label||"part")}</span>`:""}<span class="pct ${pctClass(b.percent)}">${b.percent}%</span><span class="muted" style="font-size:.8rem;min-width:84px;text-align:right">${b.attempts>1?`${b.attempts} tries · `:""}${fmtDate(b.last)}</span>`)).join(""):`<p class="muted" style="margin:0">Nobody yet.</p>`}</div>
+      </div>
+      <p class="muted" style="font-size:.82rem;margin:10px 0 0">A student counts once they've tried the quiz from this task's link since it was set. Best score shown; lowest first.</p>
+      <div class="msg" id="tdMsg"></div>
+    </div>${foot(`<button class="btn" type="button" id="tdBack">← Back to tasks</button>`)}`, true);
+  $("tdBack").addEventListener("click", openTasks);
+  $("tdReport").addEventListener("click", ()=>openResults({ view:{ quiz:t.toolId, task:t.id } }));
+  modalEl.querySelectorAll("[data-stu]").forEach(x=> x.addEventListener("click", ()=>openStudent(x.dataset.stu)));
+  const cp=$("tdCopy"); if(cp) cp.addEventListener("click", async ()=>{ try{ await navigator.clipboard.writeText(not.map(s=>s.name||s.studentCode).join("\n")); cp.textContent="Copied!"; }catch(e){ cp.textContent="Copy failed"; } });
 }
 async function removeDashTask(id, className){
   if(!confirm("Remove this online task? Students will no longer see it.")) return;
@@ -2537,7 +2646,7 @@ function openSendCodes(arg){
 // kept and Restore gives them their code back. Local arrays are updated in place
 // after each change, so nothing waits on a full reload.
 const ST_ARCH = "__archived";
-let ST = { cls:"", q:"", sort:{ key:"name", dir:1 }, sel:new Set(), confirm:false, moveNew:false };
+let ST = { cls:"", q:"", sort:{ key:"name", dir:1 }, sel:new Set(), confirm:false, moveNew:false, never:false };
 function stFirstSurname(s){
   if(s.firstName || s.surname) return { first:s.firstName||"", last:s.surname||"" };
   const n=String(s.name||s.studentName||"").trim(); const i=n.indexOf(" ");
@@ -2553,7 +2662,7 @@ function plural(n, one, many){ return `${n} ${n===1?one:(many||one+"s")}`; }
 function buildRoster({cls="", search=""}){
   const gone=new Set(archived.map(s=>s.studentCode));
   const map=new Map();
-  students.forEach(s=>{ const code=s.studentCode||s.id; map.set(code, { studentCode:code, loginCode:loginOf(s), studentName:s.name||s.studentName||"", className:s.className||"", items:[], onRoster:true }); });
+  students.forEach(s=>{ const code=s.studentCode||s.id; map.set(code, { studentCode:code, loginCode:loginOf(s), studentName:s.name||s.studentName||"", className:s.className||"", lastLoginMs:tsMs(s.lastLoginAt), items:[], onRoster:true }); });
   all.forEach(r=>{ const k=r.studentCode||"?"; if(gone.has(k)) return;
     if(!map.has(k)) map.set(k,{ studentCode:k, studentName:r.studentName||"", className:r.className||"", items:[], onRoster:false });
     map.get(k).items.push(r); });
@@ -2561,7 +2670,17 @@ function buildRoster({cls="", search=""}){
   return [...map.values()]
     .filter(s=> (!cls || (cls===ST_NOCLS ? (s.onRoster && isArchivedName(s.className)) : s.className===cls)) && (!q || (s.studentName||"").toLowerCase().includes(q) || (qc && ((s.studentCode||"").includes(qc) || (s.loginCode||"").includes(qc)))))
     .map(s=>{ const items=s.items.sort((a,b)=>b.time-a.time); const sum=summarise(items);
-      return { studentCode:s.studentCode, loginCode:s.loginCode||s.studentCode, studentName:s.studentName, className:s.className, onRoster:s.onRoster, attempts:sum.attempts, bestPercent:sum.bestPercent, averagePercent:sum.averagePercent, lastActive: items[0]?items[0].dateLabel:"—", lastTime: items[0]?items[0].time:0, needsSupport: sum.attempts>0 && sum.averagePercent<50 }; })
+      // Need support (2026-12-03): under 50% on average over the LAST FOUR WEEKS, from at least two
+      // attempts. All-time averages flagged most of a class and never cleared once a student improved.
+      const cut=Date.now()-RECENT_DAYS*DAY_MS, recent=items.filter(r=>r.time>=cut && r.countsToMastery!==false);
+      const recentAvg=recent.length ? Math.round(recent.reduce((a,r)=>a+(r.percent||0),0)/recent.length) : null;
+      // Last sign-in (recorded from 3 Dec 2026): shown when it's later than their last result.
+      const login=s.lastLoginMs||0, lastRes=items[0]?items[0].time:0;
+      const lastTime=Math.max(login,lastRes);
+      return { studentCode:s.studentCode, loginCode:s.loginCode||s.studentCode, studentName:s.studentName, className:s.className, onRoster:s.onRoster, attempts:sum.attempts, bestPercent:sum.bestPercent, averagePercent:sum.averagePercent,
+        lastActive: lastTime ? (login>lastRes ? `Signed in ${fmtDate(login)}` : fmtDate(lastRes)) : "—", lastTime,
+        neverSignedIn: s.onRoster && !login && !items.length,
+        recentAvg, needsSupport: recent.length>=2 && recentAvg<50 }; })
     .sort((a,b)=> (a.className||"").localeCompare(b.className||"") || (a.studentName||"").localeCompare(b.studentName||""));
 }
 const ST_SORTS = {
@@ -2578,7 +2697,7 @@ function stRows(){
       .map(s=>({ studentCode:s.studentCode, loginCode:loginOf(s), studentName:s.name||s.studentName||"", className:s.className||"", archivedMs:s.archivedMs||0, attempts:all.filter(r=>r.studentCode===s.studentCode).length }))
       .sort((a,b)=>(b.archivedMs-a.archivedMs) || a.studentName.localeCompare(b.studentName));
   }
-  const rows=buildRoster({ cls:ST.cls, search:ST.q });
+  const rows=buildRoster({ cls:ST.cls, search:ST.q }).filter(r=> !ST.never || r.neverSignedIn);
   const f=ST_SORTS[ST.sort.key]||ST_SORTS.name;
   return rows.sort((a,b)=> ST.sort.dir*f(a,b) || (a.studentName||"").localeCompare(b.studentName||""));
 }
@@ -2599,16 +2718,17 @@ function openStudents(prefCls){
     </div>${foot("")}`, true);
   modalEl.classList.add("xl");
   const hd=modalEl.querySelector(".modal-head"); if(hd) modalEl.style.setProperty("--st-head", hd.offsetHeight+"px");
-  ST.sel=new Set(); ST.confirm=false; ST.moveNew=false;
+  ST.sel=new Set(); ST.confirm=false; ST.moveNew=false; ST.never=false;
   $("stSearch").value=ST.q;
   $("stSearch").addEventListener("input", e=>{ ST.q=e.target.value; stDraw(); });
   $("stAdd").addEventListener("click", ()=>openAddStudent());
-  $("stChips").addEventListener("click", e=>{ const c=e.target.closest("[data-cls]"); if(!c) return; if(ST.cls!==c.dataset.cls){ ST.cls=c.dataset.cls; ST.sel.clear(); ST.confirm=false; } stDraw(); });
+  $("stChips").addEventListener("click", e=>{ const c=e.target.closest("[data-cls]"); if(!c) return; if(ST.cls!==c.dataset.cls){ ST.cls=c.dataset.cls; ST.sel.clear(); ST.confirm=false; ST.never=false; } stDraw(); });
   if(!MOVES) loadMoves().then(()=>{ if($("stBody")) stDraw(); });
   $("stSum").addEventListener("click", e=>{ const a=e.target.closest("[data-sum]"); if(!a) return;
     if(a.dataset.sum==="print") openPrintCards(ST.cls ? { cls:ST.cls } : {});
     if(a.dataset.sum==="task") openDashTask(ST.cls);
-    if(a.dataset.sum==="add") openAddStudent(); });
+    if(a.dataset.sum==="add") openAddStudent();
+    if(a.dataset.sum==="never"){ ST.never=!ST.never; stDraw(); } });
   $("stBody").addEventListener("click", stBodyClick);
   $("stBody").addEventListener("change", stBodyChange);
   $("stBody").addEventListener("keydown", e=>{ const tr=e.target.closest("tr[data-code]"); if(tr && e.target===tr && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); openStudent(tr.dataset.code); } });
@@ -2641,7 +2761,9 @@ function stDraw(){
   }else if(ST.cls){
     const ro=buildRoster({cls:ST.cls}); const sup=ro.filter(r=>r.needsSupport).length;
     const recs=all.filter(r=>r.className===ST.cls && listed.has(r.studentCode)); const avg=summarise(recs).averagePercent;
-    $("stSum").innerHTML=`<div class="st-sum"><span><b>${esc(ST.cls)}</b> · ${plural(count(ST.cls),"student")}${sup?` · <b>${sup}</b> need${sup===1?"s":""} support`:""}${recs.length?` · class average <b>${avg}%</b>`:""}</span><span class="sp"></span>
+    const nev=ro.filter(r=>r.neverSignedIn).length;
+    $("stSum").innerHTML=`<div class="st-sum"><span><b>${esc(ST.cls)}</b> · ${plural(count(ST.cls),"student")}${sup?` · <b>${sup}</b> need${sup===1?"s":""} support`:""}${recs.length?` · class average <b>${avg}%</b>`:""}</span>
+      ${nev||ST.never?`<button class="btn sm${ST.never?" primary":""}" type="button" data-sum="never" title="No sign-in or result yet (sign-ins are recorded from 3 Dec 2026)">👋 ${ST.never?"Showing ":""}${plural(nev,"student")} not signed in yet${ST.never?" · show all":""}</button>`:""}<span class="sp"></span>
       <button class="btn sm" type="button" data-sum="print">🖨️ Print cards</button><button class="btn sm" type="button" data-sum="task">📋 Set an online task</button></div>`;
   }else{
     $("stSum").innerHTML = students.length ? "" : `<div class="st-sum"><span>No students yet.</span><span class="sp"></span><button class="btn sm primary" type="button" data-sum="add">+ Add students</button></div>`;
@@ -2656,14 +2778,14 @@ function stDraw(){
       rows.map(r=>`<tr data-code="${esc(r.studentCode)}" tabindex="0" class="${ST.sel.has(r.studentCode)?"sel":""}">
         <td class="ck"><input type="checkbox" data-ck="${esc(r.studentCode)}" ${ST.sel.has(r.studentCode)?"checked":""} aria-label="Select ${esc(r.studentName)}"/></td>
         <td class="nm">${esc(r.studentName||"—")}</td><td><span class="codechip">${esc(r.loginCode||r.studentCode)}</span></td><td>${esc(r.className||"—")}</td>
-        <td class="hide-sm">${r.attempts}</td><td class="hide-sm">${r.archivedMs?new Date(r.archivedMs).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—"}</td>
+        <td class="hide-sm">${r.attempts}</td><td class="hide-sm">${r.archivedMs?fmtDate(r.archivedMs):"—"}</td>
         <td class="act"><button class="btn sm" type="button" data-restore="${esc(r.studentCode)}">Restore</button></td></tr>`).join("")+`</tbody></table>`;
   }else{
     const th=(k,l,cls="")=>`<th class="${cls}${ST.sort.key===k?" sorted":""}"><button type="button" data-sort="${k}">${l}<span class="ar">${ST.sort.key===k?(ST.sort.dir>0?"▲":"▼"):"▲"}</span></button></th>`;
     $("stBody").innerHTML=`<table class="st-tbl"><thead><tr><th class="ck"><input type="checkbox" data-ckall aria-label="Select all"/></th>${th("name","Student")}${th("code","Code")}${th("cls","Class")}${th("attempts","Attempts","hide-sm")}${th("best","Best","hide-sm")}${th("avg","Average")}${th("last","Last active","hide-sm")}<th></th></tr></thead><tbody>`+
       rows.map(r=>`<tr data-code="${esc(r.studentCode)}" tabindex="0" class="${ST.sel.has(r.studentCode)?"sel":""}">
         <td class="ck">${r.onRoster?`<input type="checkbox" data-ck="${esc(r.studentCode)}" ${ST.sel.has(r.studentCode)?"checked":""} aria-label="Select ${esc(r.studentName)}"/>`:""}</td>
-        <td class="nm">${esc(r.studentName||"—")} ${r.needsSupport?'<span class="badge support">support</span>':''}${r.onRoster?"":(MOVES&&MOVES.some(m=>m.dir==="out"&&m.studentCode===r.studentCode)?' <span class="badge kind" title="Moved to another teacher. Their results from your classes stay here.">moved on</span>':' <span class="badge kind" title="Has results, but no longer on your roster">not on roster</span>')}</td>
+        <td class="nm">${esc(r.studentName||"—")} ${r.needsSupport?`<span class="badge support" title="Averaging ${r.recentAvg}% over the last four weeks">support</span>`:''}${r.neverSignedIn?' <span class="badge never" title="No sign-in or result yet. Sign-ins are recorded from 3 Dec 2026.">not signed in yet</span>':''}${r.onRoster?"":(MOVES&&MOVES.some(m=>m.dir==="out"&&m.studentCode===r.studentCode)?' <span class="badge kind" title="Moved to another teacher. Their results from your classes stay here.">moved on</span>':' <span class="badge kind" title="Has results, but no longer on your roster">not on roster</span>')}</td>
         <td>${r.onRoster?`<span class="codechip copy" data-copy="${esc(r.loginCode)}" title="Click to copy">${esc(r.loginCode||"—")}</span>`:`<span class="muted">—</span>`}</td><td>${esc(r.className||"—")}</td>
         <td class="hide-sm">${r.attempts}</td><td class="pct hide-sm ${r.attempts?pctClass(r.bestPercent):""}">${r.attempts?r.bestPercent+"%":"—"}</td>
         <td class="pct ${r.attempts?pctClass(r.averagePercent):""}">${r.attempts?r.averagePercent+"%":"—"}</td><td class="hide-sm">${esc(r.lastActive)}</td>
@@ -2810,14 +2932,14 @@ function openStudent(code, opts){
   const cur = (stu && stu.className) || recs[0]?.className || "";
   const clsOpts = [...new Set(classes.concat(cur?[cur]:[]))].sort().map(c=>`<option value="${esc(c)}"${c===cur?" selected":""}>${esc(c)}</option>`).join("");
   const initials = String(name).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
-  const archDate = isArch && stu.archivedMs ? new Date(stu.archivedMs).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "";
+  const archDate = isArch && stu.archivedMs ? fmtDate(stu.archivedMs) : "";
   openModal(head(`<span id="spTitle">${esc(name)}</span>`)+`
     <div class="modal-body">
       <div class="sp-head"><div class="sp-av" style="background:${hashColour(code)}">${esc(initials)}</div>
         <div><div class="sp-meta">${stu?`<span class="codechip copy" data-copy="${esc(loginOf(stu))}" title="Click to copy">${esc(loginOf(stu))}</span>`:""}
           <span class="sp-pill" id="spCls">${esc(cur||"No class")}</span>
           ${isArch?`<span class="sp-pill arch">Removed${archDate?` ${esc(archDate)}`:""}</span>`:""}
-          <span>${recs.length?`Last active ${esc(recs[0].dateLabel)}`:"No results yet"}</span></div></div></div>
+          <span>${recs.length?`Last active ${esc(recs[0].dateLabel)}`:"No results yet"}${stu&&stu.lastLoginAt?` · last signed in ${fmtDate(tsMs(stu.lastLoginAt))}`:(stu&&!isArch&&!recs.length?" · not signed in yet":"")}</span></div></div></div>
       ${isArch?`<div class="sp-card sp-danger" style="border-color:#cbd5e1;background:#f8fafc"><h4 style="color:#475569">Removed student</h4>
         <p>${esc(fs.first||name)}'s code doesn't sign in and they're left out of your lists. Their results are below.</p>
         <div class="row"><button class="btn okb" type="button" id="spRestore">↩ Restore ${esc(fs.first||"student")}</button></div><div class="msg" id="spArchMsg"></div></div>`:""}
@@ -2923,7 +3045,7 @@ function roErr(err){
   if(RO.notDeployed(err)){ roState.deployed=false; return "This needs a server update that hasn't been deployed yet. Please try again later."; }
   return stErr(err);
 }
-function fmtDay(ms){ return ms ? new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : ""; }
+function fmtDay(ms){ return ms ? fmtDate(ms) : ""; }
 
 // Join requests + moves, after the dashboard has loaded (never blocks it).
 async function loadRollover(){
@@ -3314,18 +3436,32 @@ function roWireStudent(stu){
 // Results & Analytics (2026-10-29): the revamped page lives in ./analytics.js
 // (Overview · Tasks · Quizzes · Skills · All attempts + per-quiz reports). If that
 // module can't load, the classic page below still opens.
-async function openResults(){
+const ANALYTICS_URL="./analytics.js?v=8bdf0a54";
+function anCtx(){ return {
+  get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
+  get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
+  openModal, head, foot, modalEl, tCharts, openStudent,
+  setRefresh:(fn)=>{ currentRefresh=fn; },
+  getEnabledTools, getAllTools, toCSV:csvOf, summaryText, partialLabel,
+  get syllabusReady(){ return loadSyllabus().catch(()=>false); },
+}; }
+async function openResults(opts){
+  if(opts instanceof Event) opts=undefined;
   try{
-    const m = await import("./analytics.js?v=a110b02c");
-    m.openAnalytics({
-      get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
-      get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
-      openModal, head, foot, modalEl, tCharts, openStudent,
-      setRefresh:(fn)=>{ currentRefresh=fn; },
-      getEnabledTools, getAllTools, toCSV, summaryText, partialLabel,
-      syllabusReady: loadSyllabus().catch(()=>false),
-    });
+    const m = await import(ANALYTICS_URL);
+    m.openAnalytics(anCtx(), opts||{});
   }catch(err){ console.warn("New analytics unavailable — opening the classic view:", err); openResultsClassic(); }
+}
+
+// ---- Dashboard: "Worth a look" (2026-12-03) — the top three from Results › Overview ----
+async function paintWorth(){
+  const card=$("worthCard"); if(!card) return;
+  let items=[];
+  try{ const m=await import(ANALYTICS_URL); items=m.dashboardInsights(anCtx(), 3); card._m=m; }catch(e){ items=[]; }
+  if(!items.length){ card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  $("worthList").innerHTML=items.map((it,i)=>`<li class="${esc(it.cls||"")}"><span aria-hidden="true">${it.ic}</span><span class="tx">${it.tx}</span><button class="btn sm" type="button" data-wi="${i}">Open</button></li>`).join("");
+  $("worthList").querySelectorAll("[data-wi]").forEach(b=> b.addEventListener("click", ()=>card._m.openInsight(anCtx(), items[Number(b.dataset.wi)].go)));
 }
 function openResultsClassic(){
   openModal(head("📊 Results &amp; Analytics")+`
@@ -3370,7 +3506,7 @@ function openResultsClassic(){
   const draw=()=>{ const rows=resultsFiltered(); $("rBody").innerHTML = rows.length ? resultsTable(rows) : `<div class="empty"><div class="big">No results match these filters</div>Try widening the class, tool or date filters.</div>`; };
   ["rCls","rTool","rTopic","rDate"].forEach(id=> $(id).addEventListener("change", draw));
   $("rSearch").addEventListener("input", draw);
-  $("rCsv").addEventListener("click", ()=>{ const csv=toCSV(resultsFiltered()); const blob=new Blob([csv],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`mmt-results-${teacher.teacherCode}.csv`; a.click(); URL.revokeObjectURL(a.href); });
+  $("rCsv").addEventListener("click", ()=>{ const csv=csvOf(resultsFiltered()); const blob=new Blob([csv],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`mmt-results-${teacher.teacherCode}.csv`; a.click(); URL.revokeObjectURL(a.href); });
   $("rCopy").addEventListener("click", ()=>{ const text=summaryText(resultsFiltered(), `${teacher.teacherName||teacher.teacherCode} — class results`); navigator.clipboard?.writeText(text); const b=$("rCopy"); const o=b.textContent; b.textContent="Copied!"; setTimeout(()=>b.textContent=o,1200); });
   $("anCls").addEventListener("change", ()=>{ anCls=$("anCls").value; renderTeacherDash(); });
   $("anWin").addEventListener("change", ()=>{ anWin=Number($("anWin").value); renderTeacherDash(); });
@@ -3391,7 +3527,7 @@ function anBuckets(recs){
   if(daily){ step=AN_D; n=anWin; }
   else { step=7*AN_D; const earliest = anWin? now-anWin*AN_D : (recs.length? Math.min(...recs.map(r=>r.time||now)) : now-28*AN_D); n=Math.max(1,Math.min(54,Math.ceil((now-earliest)/step)+1)); }
   const d=new Date(); d.setHours(0,0,0,0); start=d.getTime()-(n-1)*step;
-  const fmt=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const fmt=t=>{ const d=new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}`; };
   const labels=[], counts=[];
   for(let i=0;i<n;i++){ const from=start+i*step, to=from+step; labels.push(fmt(from)); counts.push(recs.filter(r=>r.time>=from && r.time<to).length); }
   return { labels, counts };
@@ -3542,7 +3678,7 @@ async function loadTasks(className){
         const taskLabel=isFarm?`🚜 ${farmName(t.challengeId)}`:(t.selectedTopics||[]).map(topicName).join(", ");
         return `<tr><td>${esc(t.className||"—")}</td><td>${esc(character)}</td><td>${esc(taskLabel)}</td>
         <td>${isFarm?15:(t.requiredQuestions||"—")}</td><td>${isFarm?"—":(t.difficultyRange?`${t.difficultyRange.min}–${t.difficultyRange.max}`:"—")}</td>
-        <td>${t.dueAt?new Date(t.dueAt).toLocaleDateString():"—"}</td>
+        <td>${t.dueAt?fmtDate(t.dueAt):"—"}</td>
         <td><span class="pct ${done>=classSize&&classSize?'hi':done?'mid':'lo'}">${done}/${classSize||"—"}</span></td>
         <td><div class="task-actions">
           <button class="btn sm" data-view="${esc(t.id)}" type="button">View</button>

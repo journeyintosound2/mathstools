@@ -43,6 +43,7 @@ const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
   // ---- exchange
   let r = await exch("s1aaaa"); ok(r.profile.studentCode === "S1AAAA" && r.profile.loginCode === "S1AAAA" && r.claims.className === "7MA1", "exchange by id");
   await throws(exch("NOPE12"), "not-found", "unknown code");
+  ok(M.get("students/S1AAAA").loginCount === 1 && M.get("students/S1AAAA").lastLoginAt, "sign-in recorded");
 
   // ---- createClass year
   r = await idx.createClass({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { name: "8ma1", year: 2027 } });

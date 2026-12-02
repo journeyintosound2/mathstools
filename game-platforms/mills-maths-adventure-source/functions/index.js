@@ -64,6 +64,14 @@ exports.exchangeStudentCode = onCall(async (request) => {
     school: doc.school || "",
   };
   const token = await admin.auth().createCustomToken(`student:${code}`, claims);
+  // Last sign-in (2026-12-03), so a teacher can see who hasn't signed in yet. Best
+  // effort, as for teachers: a failed stamp must never stop a student signing in.
+  try {
+    await found.ref.update({
+      lastLoginAt: admin.firestore.FieldValue.serverTimestamp(),
+      loginCount: admin.firestore.FieldValue.increment(1),
+    });
+  } catch (e) { /* best effort */ }
   const profile = {
     studentCode: code,
     loginCode: found.loginCode,     // the code on their current card (= studentCode unless reissued)
