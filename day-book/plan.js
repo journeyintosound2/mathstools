@@ -58,7 +58,9 @@
     var by = {}, terms = (S.terms || []).map(function(t, i){ return Object.assign({ i: i }, t); }).filter(function(t){ return t.start && t.end && t.start <= t.end; });
     var inTerm = function(d, ti){ var t = S.terms[ti]; return t && d >= t.start && d <= t.end; };
     (S.classes || []).forEach(function(c){ by[c.id] = []; });
-    var periods = (S.periods || []).length, tt = S.tt || {}, off = S.offDays || {}, can = S.cancelled || {};
+    var tt = S.tt || {}, off = S.offDays || {}, can = S.cancelled || {}, days = S.days || {};
+    var dayP = function(dow){ var o = days[dow]; return (o && Array.isArray(o.periods)) ? o.periods : (S.periods || []); };   // a weekday with its own times
+    var periods = (S.periods || []).length; Object.keys(days).forEach(function(k){ var o = days[k]; if (o && Array.isArray(o.periods)) periods = Math.max(periods, o.periods.length); }); periods = Math.min(periods, 10);
     terms.forEach(function(t){
       var m0 = mondayOf(t.start);
       for (var n = 1; n < 60; n++){
@@ -68,6 +70,7 @@
           var d = addD(mon, k);
           if (!inTerm(d, t.i) || off[d]) continue;
           for (var p = 0; p < periods; p++){
+            var P = dayP(k + 1)[p]; if (!P || !P.start || !P.end) continue;
             var cid = tt[ab + (k + 1) + '|' + p];
             if (!cid || !by[cid]) continue;
             var key = d + '|' + p;

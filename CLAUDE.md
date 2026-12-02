@@ -394,6 +394,27 @@
 >     `mmt-ot-daybook` (shared by both). From a Day Book lesson, "Set as task" passes `&lesson=` so the portal preselects that
 >     lesson. Day Book `takeInbox` keeps the incoming task id (updates an existing link's `task`) and reloads `PLAT`.
 >     No rules change (same inbox). Tests: t10.py.
+>   * **YOUR OWN SCHOOL DAY, DUTIES, CALENDAR FILE (2026-12-02).** Settings › School day (tab `bells`) and Settings › Duties.
+>     - State: `S.periods` (the usual day, unchanged shape) + `S.breaks` [{name,start,end}] + `S.days[1..5]` = {periods, breaks}
+>       for a weekday with its own times + `S.duties` [{id, what, where, at:'brk:<name>'|'time', part:'all'|'first'|'second',
+>       start, end, days:['A1'..'B5']}] + `S.calId` (random, for .ics UIDs). All sync with the settings doc (cloudShape takes all of S).
+>     - **A PERIOD IS STILL INDEX p EVERYWHERE (lessons are keyed date|p).** A weekday's `periods[p] = null` = no Period p+1 that
+>       day; its lessons are hidden, never deleted. Only the LAST period can be removed. Helpers: `layout(dow)`, `per(dow,p)`,
+>       `perAt(date,p)`, `nPer()` (max over all days, cap `MAXP` 10), `periodLen(p, date)`. **Anything that loops periods must use
+>       nPer() and skip `!per(dow,p)`** — slots(), weekStats, both week views, print, timetable painting (`.ttCell.no`, painting
+>       only hits `.ttCell[data-tt]`). plan.js `slotsOf` copies the same rule (t8 compares them).
+>     - `fixShape(o, src)` after every load/adopt/import: a day book saved before breaks gets Recess/Lunch from the gaps
+>       (`inferBreaks`: gaps ≥ 15 min, the longest is Lunch, the one before it Recess).
+>     - Duties follow their break by NAME (`dutyTime`): lunch moves → lunch duty moves; renaming a break on Every day renames the
+>       duties' `at`. Week view: `weekRows()` interleaves band rows (gap g = after period g, -1 before school) with period rows;
+>       `placeItems()` puts a break/duty inside a period that is off that day (Sport in P5's time) or in the band after the last
+>       period starting at or before it. A band shows when the usual day has a break there or any day has an item. Cells show a
+>       time chip (`opts.time` → `.ptime`) when that day's period time differs. Print week shrinks period rows so bands fit one page.
+>     - **Calendar file** (Print & calendar › Add to my calendar, or Duties › Put them in my calendar): `openIcs/renderIcs/icsEvents/
+>       icsText/icsDownload`. Lessons (title, room, plan in DESCRIPTION, link `/day-book/?lesson=`), duties (VALARM reminder),
+>       breaks (TRANSP:TRANSPARENT). Times in UTC from the computer's own clock (daylight saving right), lines folded at 75 octets,
+>       UIDs `<l|d|b…>-<calId>@millsmathstools.au` stable across exports. Choices in localStorage `mmt.dayBook.v1.ics`. It is a
+>       SNAPSHOT (static site, no live feed); the help text says to import into a calendar of its own. Tests: t11.py.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry
