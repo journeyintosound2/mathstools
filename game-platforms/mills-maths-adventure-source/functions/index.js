@@ -17,6 +17,10 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
+// Roll-over (2026-12-03): students keep one account for life. rollover.js holds the
+// two new callables and the code resolver used by exchangeStudentCode below.
+const rollover = require("./rollover");
+const rolloverCore = require("./rolloverCore");
 
 // EXACT same normalisation as the rest of the MMT ecosystem.
 function normaliseCode(code) {
@@ -33,12 +37,18 @@ function fullName(d) {
  * `student:<CODE>` with role claims.
  */
 exports.exchangeStudentCode = onCall(async (request) => {
-  const code = normaliseCode(request.data && request.data.studentCode);
-  if (!code) throw new HttpsError("invalid-argument", "Enter your student code.");
+  const typed = normaliseCode(request.data && request.data.studentCode);
+  if (!typed) throw new HttpsError("invalid-argument", "Enter your student code.");
 
-  const snap = await db.collection("students").doc(code).get();
-  if (!snap.exists) throw new HttpsError("not-found", "Student code not found.");
-  const doc = { studentCode: code, ...snap.data() };
+  // Roll-over (2026-12-03): the code typed may be the account id (the first code on
+  // their card), a reissued code (studentLogins), or the code of an account that was
+  // merged into another. The claims always carry the ACCOUNT id, so results, the
+  // avatar and Adventure progress stay in one place whichever code was used.
+  const found = await rollover.resolveStudent(typed);
+  if (!found.ok && found.reason === "replaced") throw new HttpsError("permission-denied", "This code has been replaced by a new one. Ask your teacher for your new code.");
+  if (!found.ok) throw new HttpsError("not-found", "Student code not found.");
+  const code = found.studentCode;
+  const doc = { ...found.data, studentCode: code };
 
   if (doc.active === false) throw new HttpsError("permission-denied", "This student code is not active.");
   const requiredPin = doc.pin || doc.studentPin || doc.dashboardPin;
@@ -56,6 +66,7 @@ exports.exchangeStudentCode = onCall(async (request) => {
   const token = await admin.auth().createCustomToken(`student:${code}`, claims);
   const profile = {
     studentCode: code,
+    loginCode: found.loginCode,     // the code on their current card (= studentCode unless reissued)
     firstName: doc.firstName || "",
     surname: doc.surname || "",
     name: fullName(doc),
@@ -175,8 +186,8 @@ function randomStudentCode() {
 async function generateUniqueStudentCode() {
   for (let i = 0; i < 40; i++) {
     const code = randomStudentCode();
-    const snap = await db.collection("students").doc(code).get();
-    if (!snap.exists) return code;
+    // Free as an account id, a reissued code AND a class join code (2026-12-03).
+    if (await rollover.codeFree(code)) return code;
   }
   throw new HttpsError("internal", "Could not generate a unique code. Please try again.");
 }
@@ -488,15 +499,19 @@ exports.createClass = onCall(async (request) => {
   const ref = db.collection("classes").doc(classId);
   const existing = await ref.get();
   const wasActive = existing.exists && (existing.data() || {}).active !== false;
+  // Classes carry a school year (2026-12-03, roll-over): given, else the one they
+  // already had, else this year in Sydney.
+  const ex = existing.exists ? existing.data() || {} : {};
+  const year = (request.data && request.data.year != null) ? rolloverCore.cleanYear(request.data.year) : rolloverCore.classYear(ex);
   await ref.set({
-    classId, name, teacherCode,
+    classId, name, teacherCode, year,
     active: true,
     createdBy: "teacher-portal",
     createdAt: existing.exists ? (existing.data() || {}).createdAt || admin.firestore.FieldValue.serverTimestamp()
                                : admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
-  return { classId, name, teacherCode, active: true, existed: wasActive };
+  return { classId, name, teacherCode, year, active: true, existed: wasActive };
 });
 
 /**
@@ -1351,3 +1366,8 @@ exports.reviewAccessRequest = onCall({ secrets: [RESEND_API_KEY] }, async (reque
 
 // Bin Toss: Student Interactive (2026-11-28) — see binToss.js / binTossCore.js
 exports.recordBinTossThrows = require("./binToss").recordBinTossThrows;
+
+// Roll-over (2026-12-03): archive classes, join codes, add students by code,
+// merge accounts, reissue codes. See rollover.js.
+exports.rolloverTeacher = rollover.rolloverTeacher;
+exports.rolloverStudent = rollover.rolloverStudent;

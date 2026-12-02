@@ -120,6 +120,15 @@
   details.allres[open]>summary::before{content:"▾ "}
   .confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:100;pointer-events:none;border-radius:2px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.85}}
+  /* Join a class (roll-over, 2026-12-03) */
+  .joincard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;margin-top:16px;border:1px solid var(--line)}
+  .joincard .jico{font-size:1.7rem}
+  .joincard .jtx{flex:1;min-width:220px;font-size:.9rem}
+  .joincard .jtx strong{display:block;font-size:1rem}
+  .joincard.pending{background:#fffbeb;border-color:#fde68a}
+  .joincard.done{background:#ecfdf5;border-color:#bbf7d0}
+  .joinform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .joinform input{width:150px;font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../shared/portalHandoff.js?v=16b9c759"></script>
@@ -184,6 +193,9 @@
     <div class="lvl-bar"><i id="lvlBar" style="width:0%"></i></div>
     <div class="lvl-next" id="lvlNext"></div>
   </section>
+
+  <!-- JOIN A CLASS (roll-over, 2026-12-03): a student moving class types their new class's join code -->
+  <section class="card joincard" id="joinCard" hidden></section>
 
   <!-- QUICK CHIPS -->
   <div class="chips" id="quickChips"></div>
@@ -255,6 +267,7 @@ import { collection, query, where, getDocs } from "https://www.gstatic.com/fireb
 import { getEnabledTools } from "../shared/mmtToolRegistry.js?v=f4c3208a";
 import { normaliseAchievement, summarise, formatDate, partialLabel } from "../shared/resultUtils.js?v=0ae8bea7";
 import { recordFitsTask } from "../shared/quizInsights.js?v=615c40de";
+import * as RO from "../shared/rollover.js?v=2be0c5e8";
 
 const $ = (id) => document.getElementById(id);
 let all = [], current = null, tasks = [];
@@ -324,7 +337,8 @@ function showDashboard(){
   $("whoChip").textContent = `${name} · ${current.className||""}`;
   $("avatar").textContent = initials(name);
   $("profileName").textContent = name;
-  $("profileMeta").textContent = `Class ${current.className||"—"} · ${current.teacherName||"—"}`;
+  const parked = RO.archivedParts(current.className);
+  $("profileMeta").textContent = parked ? `Last class ${parked.base} (${parked.year}) · waiting for your next class` : `Class ${current.className||"—"} · ${current.teacherName||"—"}`;
   const tools = getEnabledTools();
   const tf = $("toolFilter"); tools.forEach(t=>{ const o=document.createElement("option"); o.value=t.toolId; o.textContent=t.title; tf.appendChild(o); });
   const topics = [...new Set(all.map(r=>r.topic).filter(Boolean))];
@@ -336,6 +350,7 @@ function showDashboard(){
   renderTasks();
   openTasksPopup();
   celebrate();
+  paintJoin();
 }
 
 function filtered(){
@@ -346,7 +361,9 @@ function filtered(){
 
 // ---- Gamified dashboard ----------------------------------------------------
 const XP_PER_LEVEL=500, WEEK_GOAL=5;
-function advUrl(){ return current && current.studentCode ? `/game-platforms/mills-maths-adventure/?code=${encodeURIComponent(current.studentCode)}` : "/game-platforms/mills-maths-adventure/"; }
+// The code the student types (= studentCode unless their teacher gave them a new one).
+function myCode(){ return current ? (current.loginCode || current.studentCode || "") : ""; }
+function advUrl(){ return myCode() ? `/game-platforms/mills-maths-adventure/?code=${encodeURIComponent(myCode())}` : "/game-platforms/mills-maths-adventure/"; }
 function levelInfo(xp){ xp=Math.max(0,xp||0); const level=Math.floor(xp/XP_PER_LEVEL)+1; const into=xp-(level-1)*XP_PER_LEVEL; return {level, into, toNext:XP_PER_LEVEL-into, pct:Math.round(into/XP_PER_LEVEL*100)}; }
 function rankTitle(level){ const t=[[1,"Number Novice"],[3,"Maths Explorer"],[5,"Fraction Apprentice"],[7,"Algebra Adept"],[10,"Number Ninja"],[15,"Maths Champion"],[20,"Maths Legend"]]; let r=t[0][1]; for(const x of t){ if(level>=x[0]) r=x[1]; } return r; }
 function dayKey(t){ const d=new Date(t); return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); }
@@ -654,17 +671,65 @@ function openTasksPopup(){
 function addHandoff(e){
   if(e.type==="auxclick" && e.button!==1) return;
   const a=e.target && e.target.closest ? e.target.closest("a[href]") : null;
-  if(!a || !current || !current.studentCode || !window.MMTHandoff) return;
+  if(!a || !myCode() || !window.MMTHandoff) return;
   const base=a.dataset.hrefBase || a.getAttribute("href");
   let u; try{ u=new URL(base, location.href); }catch{ return; }
   if(u.origin!==location.origin || /^\/(portal|game-platforms)\//.test(u.pathname)) return;
   a.dataset.hrefBase=base;
-  a.href=window.MMTHandoff.link(base, current.studentCode);
+  a.href=window.MMTHandoff.link(base, myCode());
 }
 document.addEventListener("click", addHandoff, true);
 document.addEventListener("auxclick", addHandoff, true);
 
 function esc(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+// ---- Join a class (roll-over, 2026-12-03) ----
+// A student keeps one account for life. To move into a new class they type the
+// class's join code; their new teacher accepts the request. Once accepted, they
+// sign in again (the server signs out their old session) and see the new class.
+let JOIN={ req:null, open:false, ok:true };
+async function paintJoin(){
+  try{ const r=await RO.student("myJoinRequest"); JOIN.req=r.request||null; JOIN.ok=true; }
+  catch(err){ JOIN.req=null; JOIN.ok=!RO.notDeployed(err); }
+  drawJoin();
+}
+function drawJoin(msg){
+  const el=$("joinCard"); if(!el) return;
+  if(!JOIN.ok){ el.hidden=true; return; }
+  const r=JOIN.req; el.hidden=false; el.className="card joincard"+(r&&r.status==="pending"?" pending":r&&r.status==="approved"?" done":"");
+  if(r && r.status==="pending"){
+    el.innerHTML=`<div class="jico">⏳</div><div class="jtx"><strong>Waiting to join ${esc(r.className)}</strong>${esc(r.teacherName||"Your teacher")} will accept you soon. You can keep using Mills Maths Tools while you wait.</div><button class="btn" type="button" id="joinCancel">Cancel request</button>`;
+    $("joinCancel").addEventListener("click", async ()=>{ try{ await RO.student("cancelJoinRequest"); JOIN.req=null; drawJoin(); }catch(e){ drawJoin("Couldn't cancel just now. Try again."); } });
+    return;
+  }
+  if(r && r.status==="approved" && current && current.className!==r.className){
+    el.innerHTML=`<div class="jico">🎉</div><div class="jtx"><strong>You're in ${esc(r.className)}!</strong>Sign out and sign in again with the same code to see your new class and its tasks.</div><button class="btn primary" type="button" id="joinRe">Sign in again</button>`;
+    $("joinRe").addEventListener("click", ()=>$("signoutBtn").click());
+    return;
+  }
+  const note = r && r.status==="declined" ? `Your request to join ${esc(r.className)} wasn't accepted. Check the class code with your teacher.` : "";
+  if(!JOIN.open){
+    el.innerHTML=`<div class="jico">🏫</div><div class="jtx"><strong>New class?</strong>${note||"If your teacher gives you a class code, use it to move into your new class. You keep your code and all your results."}</div><button class="btn" type="button" id="joinOpen">Join a class</button>`;
+    $("joinOpen").addEventListener("click", ()=>{ JOIN.open=true; drawJoin(); setTimeout(()=>{ const i=$("joinCode"); if(i) i.focus(); },30); });
+    return;
+  }
+  el.innerHTML=`<div class="jico">🏫</div><div class="jtx"><strong>Join a class</strong>Type the class code your teacher gave you.${msg?`<div class="msg bad show" style="margin-top:8px">${esc(msg)}</div>`:""}</div>
+    <div class="joinform"><input id="joinCode" maxlength="12" autocomplete="off" spellcheck="false" placeholder="CLASS CODE" aria-label="Class code"/><button class="btn primary" type="button" id="joinGo">Ask to join</button><button class="btn" type="button" id="joinX">Cancel</button></div>`;
+  const go=async ()=>{
+    const code=normaliseCode($("joinCode").value); if(!code){ drawJoin("Type the class code first."); return; }
+    const b=$("joinGo"); b.disabled=true; b.textContent="Sending…";
+    try{
+      const r2=await RO.student("joinClass", { joinCode:code });
+      JOIN.open=false;
+      if(r2.status==="already"){ JOIN.req=null; drawJoin(); const el2=$("joinCard"); el2.querySelector(".jtx").innerHTML=`<strong>You're already in ${esc(r2.className)}</strong>No need to join again.`; return; }
+      JOIN.req={ status:"pending", className:r2.className, teacherName:r2.teacherName }; drawJoin();
+    }catch(err){ drawJoin(String((err&&err.message)||"That didn't work. Try again.")); const i=$("joinCode"); if(i){ i.value=code; i.focus(); } }
+  };
+  $("joinGo").addEventListener("click", go);
+  $("joinCode").addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
+  $("joinCode").addEventListener("input", e=>{ e.target.value=normaliseCode(e.target.value); });
+  $("joinX").addEventListener("click", ()=>{ JOIN.open=false; drawJoin(); });
+}
 </script>
 </body>
 </html>

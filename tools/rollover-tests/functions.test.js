@@ -1,0 +1,186 @@
+"use strict";
+const M = require("./mockAdmin");
+const core = require(process.env.FN ? process.env.FN + "/rolloverCore" : "../../game-platforms/mills-maths-adventure-source/functions/rolloverCore");
+const idx = require(process.env.FN ? process.env.FN + "/index" : "../../game-platforms/mills-maths-adventure-source/functions/index");
+const ro = require(process.env.FN ? process.env.FN + "/rollover" : "../../game-platforms/mills-maths-adventure-source/functions/rollover");
+let pass = 0, fail = 0;
+function ok(c, m) { if (c) pass++; else { fail++; console.log("FAIL:", m); } }
+async function throws(p, code, m) { try { await p; fail++; console.log("FAIL (no throw):", m); } catch (e) { ok(!code || e.code === code, m + " [got " + e.code + ": " + e.message + "]"); } }
+const asT = (tc, data) => idx.rolloverTeacher({ auth: { uid: "teacher:" + tc, token: { role: "teacher", teacherCode: tc } }, data });
+const asS = (sc, data) => idx.rolloverStudent({ auth: { uid: "student:" + sc, token: { role: "student", studentCode: sc } }, data });
+const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
+
+(async () => {
+  // ---- core
+  ok(core.nameMatches({ firstName: "Sam", surname: "Nguyen" }, "sam n"), "initial ok");
+  ok(core.nameMatches({ firstName: "Sam", surname: "Nguyen" }, "Sam Nguyen"), "full ok");
+  ok(!core.nameMatches({ firstName: "Sam", surname: "Nguyen" }, "Sam"), "surname needed");
+  ok(!core.nameMatches({ firstName: "Sam", surname: "Nguyen" }, "Sam X"), "wrong surname");
+  ok(!core.nameMatches({ firstName: "Sam", surname: "Nguyen" }, "Samuel Nguyen"), "first exact");
+  ok(core.nameMatches({ name: "Zoë O'Brien" }, "zoe obrien"), "accents/punct");
+  ok(core.nameMatches({ firstName: "Mia", surname: "" }, "Mia"), "no surname");
+  ok(core.archivedName("8MA2", 2026, () => false) === "8MA2 (2026)", "archived name");
+  ok(core.archivedName("8MA2", 2026, (n) => n === "8MA2 (2026)") === "8MA2 (2026 #2)", "archived name #2");
+  ok(core.archivedName("X".repeat(40), 2026, () => false).length <= 40, "archived name length");
+  ok(core.schoolKey("Coffs Harbour HS") === core.schoolKey("coffs harbour high school"), "school key");
+  ok(core.sydneyYear(Date.parse("2026-12-31T14:00:00Z")) === 2027, "sydney year rolls at local midnight");
+
+  // ---- fixtures
+  M.put("teachers/AAA1", { teacherName: "Ann Able", school: "Coffs Harbour High School" });
+  M.put("teachers/BBB1", { teacherName: "Bob Brown", school: "Coffs Harbour HS" });
+  M.put("teachers/CCC1", { teacherName: "Cat Cole", school: "Other College" });
+  const stu = (code, first, last, cls, t = "AAA1", extra = {}) => M.put("students/" + code, { studentCode: code, firstName: first, surname: last, name: first + " " + last, className: cls, teacherCode: t, teacherName: "Ann Able", school: "Coffs Harbour High School", active: true, ...extra });
+  stu("S1AAAA", "Sam", "Nguyen", "7MA1"); stu("S2AAAA", "Ava", "Li", "7MA1"); stu("S3AAAA", "Mia", "Patel", "7MA2");
+  stu("S4AAAA", "Mia", "Patel", "7MA2"); stu("S5AAAA", "Tom", "Ray", "7MA3");
+  M.put("classes/AAA1__7MA1", { classId: "AAA1__7MA1", name: "7MA1", teacherCode: "AAA1", active: true, year: 2026 });
+  M.put("classes/AAA1__7MA2", { classId: "AAA1__7MA2", name: "7MA2", teacherCode: "AAA1", active: true });
+  M.put("dashboardAssignments/t1", { teacherCode: "AAA1", className: "7MA1", active: true, toolId: "x" });
+  M.put("dashboardAssignments/t2", { teacherCode: "AAA1", className: "7MA1", active: false, toolId: "y" });
+  M.put("adventureProgress/S1AAAA", { studentCode: "S1AAAA", teacherCode: "AAA1", className: "7MA1" });
+  M.put("achievements/a1", { studentCode: "S4AAAA", teacherCode: "AAA1", score: 3 });
+  M.put("achievements/a2", { studentCode: "S3AAAA", teacherCode: "AAA1", score: 5 });
+
+  // ---- exchange
+  let r = await exch("s1aaaa"); ok(r.profile.studentCode === "S1AAAA" && r.profile.loginCode === "S1AAAA" && r.claims.className === "7MA1", "exchange by id");
+  await throws(exch("NOPE12"), "not-found", "unknown code");
+
+  // ---- createClass year
+  r = await idx.createClass({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { name: "8ma1", year: 2027 } });
+  ok(r.year === 2027 && M.get("classes/AAA1__8MA1").year === 2027, "createClass year");
+
+  // ---- permissions
+  await throws(idx.rolloverTeacher({ auth: { token: { role: "student", studentCode: "S1AAAA" } }, data: { action: "listJoinRequests" } }), "permission-denied", "student can't call teacher");
+  await throws(asT("AAA1", { action: "nope" }), "invalid-argument", "unknown action");
+  await throws(asT("AAA1", { action: "constructor" }), "invalid-argument", "prototype action");
+
+  // ---- archive keep + unarchive
+  r = await asT("AAA1", { action: "archiveClass", className: "7MA1", studentsAction: "keep" });
+  ok(r.archivedName === "7MA1 (2026)" && r.students === 2 && r.tasksClosed === 1, "archive keep result " + JSON.stringify(r));
+  ok(!M.get("classes/AAA1__7MA1"), "original class doc gone");
+  const ac = M.get("classes/AAA1__7MA1 (2026)");
+  ok(ac && ac.archived && ac.active === false && ac.rosterSnapshot.length === 2 && ac.originalName === "7MA1", "archived doc");
+  ok(M.get("students/S1AAAA").className === "7MA1 (2026)" && M.get("students/S1AAAA").active === true, "kept student renamed, still active");
+  ok(M.get("dashboardAssignments/t1").active === false && M.get("dashboardAssignments/t1").className === "7MA1 (2026)", "task closed + renamed");
+  ok(M.get("dashboardAssignments/t2").className === "7MA1", "inactive task untouched");
+  r = await exch("S1AAAA"); ok(r.claims.className === "7MA1 (2026)", "student still signs in, archived class");
+  await throws(asT("AAA1", { action: "archiveClass", className: "7MA1 (2026)" }), null, "can't archive an archived class twice");
+  r = await asT("AAA1", { action: "unarchiveClass", classId: "AAA1__7MA1 (2026)" });
+  ok(r.students === 2 && M.get("classes/AAA1__7MA1").active && !M.get("classes/AAA1__7MA1 (2026)"), "unarchive");
+  ok(M.get("students/S2AAAA").className === "7MA1" && M.get("dashboardAssignments/t1").active === true && M.get("dashboardAssignments/t1").className === "7MA1", "unarchive restores students + tasks");
+
+  // ---- archive move
+  r = await asT("AAA1", { action: "archiveClass", className: "7MA1", studentsAction: "move", moveTo: "8ma1" });
+  ok(M.get("students/S1AAAA").className === "8MA1" && M.get("students/S2AAAA").className === "8MA1", "archive move");
+  // same name again next year: no clash
+  await idx.createClass({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { name: "7MA1", year: 2027 } });
+  r = await asT("AAA1", { action: "archiveClass", className: "7MA1", studentsAction: "keep" });
+  ok(r.archivedName === "7MA1 (2027)", "second archive, other year " + r.archivedName);
+
+  // ---- archive remove + unarchive restores
+  r = await asT("AAA1", { action: "archiveClass", className: "7MA3", studentsAction: "remove" });
+  ok(M.get("students/S5AAAA").active === false && M.get("students/S5AAAA").archivedVia === r.archivedClassId, "remove archives account");
+  await throws(exch("S5AAAA"), "permission-denied", "removed student can't sign in");
+  await asT("AAA1", { action: "unarchiveClass", classId: r.archivedClassId });
+  ok(M.get("students/S5AAAA").active === true && M.get("students/S5AAAA").className === "7MA3", "unarchive restores removed");
+
+  // ---- add by code
+  M.revoked.length = 0;
+  r = await asT("BBB1", { action: "addStudentsByCode", className: "8B", entries: [{ code: "S1AAAA", name: "Sam N" }, { code: "S2AAAA", name: "Ava Wrong" }, { code: "ZZZZZZ", name: "No One" }] });
+  ok(r.added.length === 1 && r.failed.length === 2, "by code results");
+  ok(r.failed[0].reason === r.failed[1].reason, "same message for wrong name and unknown code");
+  ok(r.added[0].from === "Ann Able", "same school shows teacher name: " + r.added[0].from);
+  const s1 = M.get("students/S1AAAA");
+  ok(s1.teacherCode === "BBB1" && s1.className === "8B" && s1.teacherName === "Bob Brown" && s1.classHistory.length === 1 && s1.classHistory[0].t === "AAA1", "moved to B");
+  ok(M.get("adventureProgress/S1AAAA").teacherCode === "BBB1", "adventure progress follows");
+  ok(M.revoked.includes("student:S1AAAA"), "sign-in revoked");
+  ok(M.get("classes/BBB1__8B") && M.get("classes/BBB1__8B").active, "target class ensured");
+  ok([...M.store.keys()].some((k) => k.startsWith("studentMoves/") && M.get(k).studentCode === "S1AAAA" && M.get(k).via === "by-code"), "move logged");
+  r = await exch("S1AAAA"); ok(r.claims.teacherCode === "BBB1" && r.claims.className === "8B", "new claims after move");
+  r = await asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [{ code: "S2AAAA", name: "Ava Li" }] });
+  ok(r.added[0].from === "a teacher at another school", "other school hides name");
+  r = await asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [{ code: "S2AAAA", name: "Ava Li" }] });
+  ok(r.added[0].already, "already in class");
+  // rate limit
+  for (let i = 0; i < 15; i++) await asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [{ code: "S3AAAA", name: "Wrong Name" }] });
+  await throws(asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [{ code: "S3AAAA", name: "Mia Patel" }] }), "resource-exhausted", "rate limited after 15 wrong");
+  ok(M.get("students/S3AAAA").teacherCode === "AAA1", "rate-limited teacher got nothing");
+
+  // ---- join codes
+  r = await asT("BBB1", { action: "setClassJoinCode", className: "8B" });
+  const jc = r.joinCode; ok(/^[A-Z2-9]{6}$/.test(jc) && M.get("classJoinCodes/" + jc).open && M.get("classes/BBB1__8B").joinCode === jc, "join code made");
+  await throws(asS("S5AAAA", { action: "joinClass", joinCode: "XXXXXX" }), "not-found", "bad join code");
+  r = await asS("S5AAAA", { action: "joinClass", joinCode: jc.toLowerCase() });
+  ok(r.status === "pending" && r.teacherName === "Bob Brown", "join pending");
+  r = await asS("S5AAAA", { action: "myJoinRequest" }); ok(r.request && r.request.status === "pending", "my request");
+  r = await asT("BBB1", { action: "listJoinRequests" });
+  ok(r.requests.length === 1 && r.requests[0].name === "Tom Ray" && r.requests[0].from === "Ann Able", "teacher sees request");
+  r = await asT("AAA1", { action: "listJoinRequests" }); ok(r.requests.length === 0, "other teacher doesn't");
+  await asT("AAA1", { action: "reviewJoinRequests", studentCodes: ["S5AAAA"], approve: true }).then((x) => ok(x.skipped.length === 1, "A can't approve B's request"));
+  r = await asT("BBB1", { action: "reviewJoinRequests", studentCodes: ["S5AAAA"], approve: true });
+  ok(r.done.length === 1 && M.get("students/S5AAAA").teacherCode === "BBB1" && M.get("students/S5AAAA").className === "8B", "approved + moved");
+  r = await asS("S5AAAA", { action: "myJoinRequest" }); ok(r.request.status === "approved", "student sees approved");
+  r = await asS("S5AAAA", { action: "joinClass", joinCode: jc }); ok(r.status === "already", "already in class");
+  // decline
+  await asS("S3AAAA", { action: "joinClass", joinCode: jc });
+  await asT("BBB1", { action: "reviewJoinRequests", studentCodes: ["S3AAAA"], approve: false });
+  ok(M.get("joinRequests/S3AAAA").status === "declined" && M.get("students/S3AAAA").teacherCode === "AAA1", "declined");
+  // closed code
+  await asT("BBB1", { action: "setClassJoinCode", className: "8B", open: false });
+  await throws(asS("S3AAAA", { action: "joinClass", joinCode: jc }), "failed-precondition", "closed code");
+  // archiving closes requests + code
+  r = await asT("BBB1", { action: "setClassJoinCode", className: "8B", regenerate: true });
+  ok(r.joinCode !== jc && M.get("classJoinCodes/" + jc).open === false, "regenerated");
+  await asS("S3AAAA", { action: "joinClass", joinCode: r.joinCode });
+  await asT("BBB1", { action: "archiveClass", className: "8B", studentsAction: "keep" });
+  ok(M.get("joinRequests/S3AAAA").status === "closed" && M.get("classJoinCodes/" + r.joinCode).open === false, "archive closes code + requests");
+  await throws(asS("S3AAAA", { action: "joinClass", joinCode: r.joinCode }), "failed-precondition", "archived class code refused");
+
+  // ---- moves log
+  r = await asT("AAA1", { action: "listStudentMoves" });
+  ok(r.moves.some((m) => m.dir === "out" && m.studentCode === "S1AAAA" && m.other === "Bob Brown"), "moves out listed");
+  ok(!r.moves.some((m) => m.via === "class-change"), "own class changes not listed");
+  r = await asT("BBB1", { action: "listStudentMoves" }); ok(r.moves.some((m) => m.dir === "in" && m.studentCode === "S5AAAA"), "moves in listed");
+
+  // ---- duplicates
+  r = await asT("BBB1", { action: "findPossibleDuplicates", names: [{ firstName: "mia", surname: "patel" }, { firstName: "Nobody", surname: "Here" }] });
+  ok(r.matches[0].length === 2 && r.matches[0].every((m) => !m.yours && !m.studentCode && m.teacherName === "Ann Able"), "same-school dup, no codes " + JSON.stringify(r.matches[0]));
+  ok(r.matches[1].length === 0, "no dup");
+  r = await asT("CCC1", { action: "findPossibleDuplicates", names: [{ firstName: "Mia", surname: "Patel" }] });
+  ok(r.matches[0].length === 0, "other school sees nothing");
+  r = await asT("AAA1", { action: "findPossibleDuplicates", names: [{ firstName: "Mia", surname: "Patel" }] });
+  ok(r.matches[0].length === 2 && r.matches[0][0].yours && r.matches[0][0].studentCode, "own dup with code");
+
+  // ---- merge
+  await throws(asT("BBB1", { action: "mergeStudents", keepCode: "S3AAAA", mergeCode: "S4AAAA" }), "permission-denied", "merge others denied");
+  r = await asT("AAA1", { action: "mergeStudents", keepCode: "S3AAAA", mergeCode: "S4AAAA" });
+  ok(r.moved.achievements === 1 && M.get("achievements/a1").studentCode === "S3AAAA" && M.get("achievements/a1").mergedFrom === "S4AAAA", "results re-pointed");
+  ok(M.get("students/S4AAAA").mergedInto === "S3AAAA" && M.get("students/S4AAAA").active === false, "merged account archived");
+  r = await exch("S4AAAA"); ok(r.profile.studentCode === "S3AAAA", "old code signs into kept account");
+  await throws(asT("AAA1", { action: "mergeStudents", keepCode: "S3AAAA", mergeCode: "S4AAAA" }), "failed-precondition", "merge twice");
+  r = await asT("AAA1", { action: "findPossibleDuplicates", names: [{ firstName: "Mia", surname: "Patel" }] });
+  ok(r.matches[0].length === 1, "merged account no longer a duplicate");
+
+  // ---- reissue
+  await throws(asT("BBB1", { action: "reissueStudentCode", studentCode: "S3AAAA" }), "permission-denied", "reissue others denied");
+  M.revoked.length = 0;
+  r = await asT("AAA1", { action: "reissueStudentCode", studentCode: "S3AAAA" });
+  const n1 = r.loginCode; ok(n1 && n1 !== "S3AAAA" && M.revoked.includes("student:S3AAAA"), "reissued");
+  await throws(exch("S3AAAA"), "permission-denied", "old id code replaced");
+  r = await exch(n1); ok(r.profile.studentCode === "S3AAAA" && r.profile.loginCode === n1, "new code signs in to same account");
+  r = await exch("S4AAAA"); ok(r.profile.studentCode === "S3AAAA" && r.profile.loginCode === n1, "merged code still works after reissue");
+  r = await asT("AAA1", { action: "reissueStudentCode", studentCode: "S3AAAA" });
+  await throws(exch(n1), "permission-denied", "previous reissued code retired");
+  const n2 = r.loginCode; r = await exch(n2); ok(r.profile.studentCode === "S3AAAA", "second reissue works");
+  // add by the new login code
+  r = await asT("BBB1", { action: "addStudentsByCode", className: "8C", entries: [{ code: n2, name: "Mia Patel" }] });
+  ok(r.added.length === 1 && r.added[0].loginCode === n2 && M.get("students/S3AAAA").teacherCode === "BBB1", "add by reissued code");
+  r = await asT("CCC1", { action: "addStudentsByCode", className: "9C", entries: [] }).catch((e) => e);
+  ok(r.code === "invalid-argument" || r.code === "resource-exhausted", "empty entries refused");
+
+  // ---- createStudent still fine
+  r = await idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { firstName: "New", surname: "Kid", className: "7MA2" } });
+  ok(/^[A-Z2-9]{6}$/.test(r.studentCode) && M.get("students/" + r.studentCode), "create student");
+
+  console.log(`${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
