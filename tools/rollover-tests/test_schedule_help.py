@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     ok(p.input_value("#dtShowDate")==mon.strftime("%Y-%m-%d") and p.input_value("#dtShowTime")=="08:00", "Monday chip: next Monday 8:00 am")
     p.fill("#otSearch","circumference"); p.wait_for_timeout(500); p.locator("label.ot-q[data-qrow='circumference-quiz']").first.click(); p.wait_for_timeout(200)
     ft=p.inner_text("#otFor")
-    ok("⏰ from Mon" in ft and "8:00 am" in ft, "cart says when: "+ft)
+    ok("see it from Mon" in ft and "8:00 am" in ft, "cart says when: "+ft)
     p.click("[data-due='7']"); p.wait_for_timeout(100)
     ok(p.input_value("#dtDue")==(mon+datetime.timedelta(days=7)).strftime("%Y-%m-%d"), "In a week counts from the Monday")
     p.fill("#dtDue",(mon-datetime.timedelta(days=1)).strftime("%Y-%m-%d")); p.click("#dtBtn"); p.wait_for_timeout(400)

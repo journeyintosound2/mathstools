@@ -39,4 +39,8 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 9. **Dashboard design** (greeting, account menu with keyboard focus and Esc, masthead buttons, Need support opening
    Results, Your classes rows and their buttons, the tool rows, no emoji anywhere on the dashboard or in window titles,
    a brand-new teacher's dashboard, no sideways scroll at 390 and 1024): with the server running (restart it: this
-   re-seeds) `python3 tools/rollover-tests/test_dashboard.py` (32 checks; screenshots in `shots8/`).
+   re-seeds) `python3 tools/rollover-tests/test_dashboard.py` (34 checks; screenshots in `shots8/`).
+10. **Set an Online Task design** (the three steps in order, the Set button in the task summary on a wide window and in
+   the foot on a phone, the quiet 0 count, amber Set button, navy chosen stage, no emoji in the window, the builder opening
+   with step 3 in view, stage names on one line at 1024 and 390, no sideways scroll): with the server running
+   `python3 tools/rollover-tests/test_task_ui.py` (20 checks).
