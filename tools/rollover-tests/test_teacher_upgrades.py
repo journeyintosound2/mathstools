@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     ok("last 4 weeks" in p.inner_text(".stat .sub"), "support sub-label")
     # dates: nothing like 12/5/2026 anywhere on the dashboard
     ok(not re.search(r"\d{1,2}/\d{1,2}/\d{4}", p.inner_text("body")), "no slash dates on dashboard")
-    p.click("#worthList [data-wi='0']"); p.wait_for_timeout(1500)
+    p.click("#worthList [data-wo] >> nth=0"); p.wait_for_timeout(1500)
     ok(p.locator("#axBody").count()==1 and "started" in p.inner_text("#axBody").lower(), "worth item opens a task report")
     p.screenshot(path=f"{SH}/02-worth-open.png")
     p.click("[data-close]")

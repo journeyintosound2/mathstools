@@ -33,3 +33,6 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    reports; the co-teacher's task stored as the owner's and seen by a student; students added; cards printed; a task removed;
    leaving; archive ends and unarchive restores the share; 390 px): with the server running (restart it: this re-seeds)
    `python3 tools/rollover-tests/test_share.py` (42 checks; screenshots in `shots6/`).
+8. **Worth a look** (✕ marks an item as read and the next one moves up, remembered after Refresh and a new sign-in, a
+   read mark lapses after 14 days, Show them again, the heading folds the card with an "n unread" chip, 390 px): with the
+   server running (restart it: this re-seeds) `python3 tools/rollover-tests/test_worth.py` (19 checks; screenshots in `shots7/`).

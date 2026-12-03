@@ -637,6 +637,22 @@
   /* Teacher upgrades (2026-12-03): Worth a look, task view, due-date edit, sign-in badges */
   .worth{margin-top:14px;padding:14px 18px}
   .worth h3{margin:0 0 8px;font-size:1rem;display:flex;align-items:center;gap:8px}
+  .worth.shut h3{margin-bottom:0}
+  .worth.shut ul,.worth.shut .worth-foot{display:none}
+  .worth-tog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:800;border-radius:8px;padding:2px 4px;margin-left:-4px}
+  .worth-tog:hover{background:#f1f5f9}
+  .worth-tog:focus-visible{outline:2px solid var(--mmt-blue);outline-offset:2px}
+  .worth-tog .chev{display:inline-block;font-size:.8rem;color:var(--muted);transition:transform .15s}
+  .worth.shut .worth-tog .chev{transform:rotate(-90deg)}
+  .worth-n{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px;background:#eef2ff;color:var(--mmt-blue-dark);border:1px solid #c7d2fe}
+  .worth-x{all:unset;cursor:pointer;flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:.95rem;line-height:1}
+  .worth-x:hover{background:rgba(15,23,42,.07);color:var(--ink)}
+  .worth-x:focus-visible{outline:2px solid var(--mmt-blue);outline-offset:1px}
+  .worth li.going{opacity:0;transform:translateX(12px);transition:opacity .18s,transform .18s}
+  .worth-foot{margin-top:8px;font-size:.84rem;color:var(--muted);display:flex;gap:10px;align-items:center}
+  .worth-foot button{all:unset;cursor:pointer;color:var(--mmt-blue);font-weight:700}
+  .worth-foot button:hover{text-decoration:underline}
+  .worth-done{font-size:.9rem;color:var(--muted);padding:4px 2px}
   .worth h3 .sp{flex:1}
   .worth ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   .worth li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:.9rem;background:#fff}
@@ -786,8 +802,9 @@
   <section class="card shared hidden" id="sharedCard" aria-labelledby="sharedTitle"></section>
 
   <section class="card worth hidden" id="worthCard" aria-labelledby="worthTitle">
-    <h3 id="worthTitle">👀 Worth a look <span class="sp"></span><button class="btn sm" type="button" id="worthAll">All results ›</button></h3>
+    <h3 id="worthTitle"><button type="button" class="worth-tog" id="worthTog" aria-expanded="true" aria-controls="worthList" title="Hide or show"><span class="chev" aria-hidden="true">▾</span>👀 Worth a look <span class="worth-n hidden" id="worthN"></span></button><span class="sp"></span><button class="btn sm" type="button" id="worthAll">All results ›</button></h3>
     <ul id="worthList"></ul>
+    <div class="worth-foot" id="worthFoot"></div>
   </section>
 
   <div class="cards">
@@ -1039,6 +1056,7 @@ $("tileResults").addEventListener("click", ()=>openResults());
 $("tileReports").addEventListener("click", ()=>openReports());
 $("tileShare").addEventListener("click", ()=>openShareClass());
 $("worthAll").addEventListener("click", ()=>openResults());
+$("worthTog").addEventListener("click", ()=>{ const shut=!$("worthCard").classList.contains("shut"); lsSet(WORTH_SHUT(), shut?"1":""); drawWorth(); });
 $("tileTasks").addEventListener("click", openTasks);
 if(PENDING_TASK) showMsg(`Sign in to set ${PENDING_TASK.title?"“"+PENDING_TASK.title+"”":"your quiz"} as a task${PENDING_TASK.cls?" for "+PENDING_TASK.cls:""}.`,"info");
 
@@ -3790,7 +3808,7 @@ function roWireStudent(stu){
 // Results & Analytics (2026-10-29): the revamped page lives in ./analytics.js
 // (Overview · Tasks · Quizzes · Skills · All attempts + per-quiz reports). If that
 // module can't load, the classic page below still opens.
-const ANALYTICS_URL="./analytics.js?v=d84723cd";
+const ANALYTICS_URL="./analytics.js?v=cc043076";
 function anCtx(){ return {
   get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
   get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
@@ -4005,14 +4023,43 @@ async function openReports(pre){
 }
 
 // ---- Dashboard: "Worth a look" (2026-12-03) — the top three from Results › Overview ----
+// Worth a look (2026-12-03, Jeff): ✕ marks an item as read (hidden on THIS computer for 14 days, or until it is a
+// different thing: each item has a key like "start:<taskId>", not its numbers, so "18 of 30" → "17 of 30" stays read);
+// the next item moves up to fill its place. The heading folds the card away (remembered on this computer).
+const WORTH_READ=()=>`mmt-tp-worth-read.${teacher&&teacher.teacherCode}`, WORTH_SHUT=()=>`mmt-tp-worth-shut.${teacher&&teacher.teacherCode}`;
+const WORTH_DAYS=14, WORTH_SHOW=3;
+function worthRead(){
+  let m={}; try{ m=JSON.parse(lsGet(WORTH_READ())||"{}")||{}; }catch(e){ m={}; }
+  const cut=Date.now()-WORTH_DAYS*86400000; for(const k of Object.keys(m)) if(!(m[k]>cut)) delete m[k];
+  return m;
+}
 async function paintWorth(){
   const card=$("worthCard"); if(!card) return;
   let items=[];
-  try{ const m=await import(ANALYTICS_URL); items=m.dashboardInsights(anCtx(), 3); card._m=m; }catch(e){ items=[]; }
+  try{ const m=await import(ANALYTICS_URL); items=m.dashboardInsights(anCtx(), 20); card._m=m; }catch(e){ items=[]; }
+  card._items=items; drawWorth();
+}
+function drawWorth(){
+  const card=$("worthCard"), items=card._items||[];
   if(!items.length){ card.classList.add("hidden"); return; }
   card.classList.remove("hidden");
-  $("worthList").innerHTML=items.map((it,i)=>`<li class="${esc(it.cls||"")}"><span aria-hidden="true">${it.ic}</span><span class="tx">${it.tx}</span><button class="btn sm" type="button" data-wi="${i}">Open</button></li>`).join("");
-  $("worthList").querySelectorAll("[data-wi]").forEach(b=> b.addEventListener("click", ()=>card._m.openInsight(anCtx(), items[Number(b.dataset.wi)].go)));
+  const read=worthRead(), fresh=items.filter(it=>!read[it.key]), hid=items.length-fresh.length, show=fresh.slice(0,WORTH_SHOW);
+  const shut=lsGet(WORTH_SHUT())==="1";
+  card.classList.toggle("shut", shut); $("worthTog").setAttribute("aria-expanded", shut?"false":"true");
+  const n=$("worthN"); n.textContent=fresh.length ? `${fresh.length} unread` : "up to date"; n.classList.toggle("hidden", !shut);
+  $("worthList").innerHTML = show.length ? show.map(it=>`<li class="${esc(it.cls||"")}" data-wk="${esc(it.key)}"><span aria-hidden="true">${it.ic}</span><span class="tx">${it.tx}</span><button class="btn sm" type="button" data-wo>Open</button><button class="worth-x" type="button" data-wx title="Mark as read" aria-label="Mark as read">✕</button></li>`).join("")
+    : `<li class="worth-done" style="border:0;background:none;padding:0">✓ You're up to date.</li>`;
+  $("worthFoot").innerHTML = hid ? `<span>${hid} marked as read</span><button type="button" id="worthBack">Show them again</button>` : "";
+  const byKey=new Map(items.map(it=>[it.key,it]));
+  $("worthList").querySelectorAll("li[data-wk]").forEach(li=>{
+    const it=byKey.get(li.dataset.wk);
+    li.querySelector("[data-wo]").addEventListener("click", ()=>card._m.openInsight(anCtx(), it.go));
+    li.querySelector("[data-wx]").addEventListener("click", ()=>{
+      const m=worthRead(); m[it.key]=Date.now(); lsSet(WORTH_READ(), JSON.stringify(m));
+      li.classList.add("going"); setTimeout(drawWorth, matchMedia("(prefers-reduced-motion: reduce)").matches?0:190);
+    });
+  });
+  const back=$("worthBack"); if(back) back.addEventListener("click", ()=>{ lsSet(WORTH_READ(), "{}"); drawWorth(); });
 }
 function openResultsClassic(){
   openModal(head("📊 Results &amp; Analytics")+`

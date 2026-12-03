@@ -244,24 +244,24 @@ function buildInsights(recs) {
     const st = taskState(t), rep = taskReport(t), miss = rep.notStarted.length, title = taskTitle(t);
     const days = t.dueAt ? (t.dueAt - Date.now()) / DAY : null;
     if (!rep.roster || st.pending) return;
-    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(taskWho(t))} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
-    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(taskWho(t))}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } } });
-    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(taskWho(t))} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } } });
-    if (rep.hasSkills) { const k = rep.skills[0]; if (k && k.rate < 60 && k.students >= 3) items.push({ w: 70 - k.rate / 2, cls: "warn", ic: "🧩", tx: `In <b>${esc(title)}</b> (${esc(t.className)}), <b>${esc(k.label)}</b> is the sticking point — ${k.rate}% correct, ${k.below.length} student${k.below.length === 1 ? "" : "s"} under 50%.`, go: { view: { quiz: t.toolId, task: t.id } } });
+    if (st.key === "open" && miss && (days == null || days <= 7)) items.push({ w: 100 - (days ?? 30), cls: days != null && days <= 2 ? "bad" : "warn", ic: "⏰", tx: `<b>${miss} of ${rep.roster}</b> in ${esc(taskWho(t))} haven't started <b>${esc(title)}</b>${t.dueAt ? ` — due ${fmtDay(t.dueAt)}` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } }, key: "start:" + t.id });
+    else if (st.key === "closed" && miss && Date.now() - t.dueAt < 14 * DAY) items.push({ w: 60, cls: "bad", ic: "📭", tx: `<b>${esc(title)}</b> (${esc(taskWho(t))}) closed ${fmtDay(t.dueAt)} — <b>${miss}</b> never started.`, go: { view: { quiz: t.toolId, task: t.id } }, key: "closed:" + t.id });
+    else if (!miss && st.key === "open") items.push({ w: 20, cls: "good", ic: "🎉", tx: `Everyone in ${esc(taskWho(t))} has done <b>${esc(title)}</b>${rep.avgBest != null ? ` — class average best ${rep.avgBest}%` : ""}.`, go: { view: { quiz: t.toolId, task: t.id } }, key: "done:" + t.id });
+    if (rep.hasSkills) { const k = rep.skills[0]; if (k && k.rate < 60 && k.students >= 3) items.push({ w: 70 - k.rate / 2, cls: "warn", ic: "🧩", tx: `In <b>${esc(title)}</b> (${esc(t.className)}), <b>${esc(k.label)}</b> is the sticking point — ${k.rate}% correct, ${k.below.length} student${k.below.length === 1 ? "" : "s"} under 50%.`, go: { view: { quiz: t.toolId, task: t.id } }, key: "stuck:" + t.id + ":" + k.label });
     }
   });
   // weakest skill across everything in the window (not already covered by a task)
   const across = skillsAcross(recs, quizTitle).filter((k) => k.students >= 4);
   const wk = across[0];
-  if (wk && wk.rate < 60 && !items.some((i) => i.tx.includes(esc(wk.label)))) items.push({ w: 55, cls: "warn", ic: "📉", tx: `Weakest skill ${A.win ? "this period" : "overall"}: <b>${esc(wk.label)}</b> in ${esc(wk.quizTitle)} — ${wk.rate}% correct across ${wk.students} students.`, go: { view: { quiz: wk.quiz } } });
+  if (wk && wk.rate < 60 && !items.some((i) => i.tx.includes(esc(wk.label)))) items.push({ w: 55, cls: "warn", ic: "📉", tx: `Weakest skill ${A.win ? "this period" : "overall"}: <b>${esc(wk.label)}</b> in ${esc(wk.quizTitle)} — ${wk.rate}% correct across ${wk.students} students.`, go: { view: { quiz: wk.quiz } }, key: "weak:" + wk.quiz + ":" + wk.label });
   // biggest improvement by retrying
   let bestGain = null;
   const byQuiz = new Map(); recs.forEach((r) => { const k = quizKey(r); if (!byQuiz.has(k)) byQuiz.set(k, []); byQuiz.get(k).push(r); });
   for (const [qk, rs] of byQuiz) { const rep = quizReport(rs, []); rep.students.forEach((s) => { if (s.gain != null && s.gain >= 20 && (!bestGain || s.gain > bestGain.s.gain)) bestGain = { s, qk }; }); }
-  if (bestGain) items.push({ w: 25, cls: "good", ic: "🚀", tx: `<b>${esc(bestGain.s.name)}</b> lifted ${esc(quizTitle(bestGain.qk))} from ${bestGain.s.first}% to ${bestGain.s.best}% by having another go.`, go: { stu: bestGain.s.code } });
+  if (bestGain) items.push({ w: 25, cls: "good", ic: "🚀", tx: `<b>${esc(bestGain.s.name)}</b> lifted ${esc(quizTitle(bestGain.qk))} from ${bestGain.s.first}% to ${bestGain.s.best}% by having another go.`, go: { stu: bestGain.s.code }, key: "gain:" + bestGain.s.code + ":" + bestGain.qk });
   // gone quiet
   const quiet = quietStudents(rosterOf(A.cls));
-  if (quiet.length >= 2) items.push({ w: 40, cls: "", ic: "💤", tx: `<b>${quiet.length} students</b> haven't done anything for 2 weeks (they had before).`, go: { need: true } });
+  if (quiet.length >= 2) items.push({ w: 40, cls: "", ic: "💤", tx: `<b>${quiet.length} students</b> haven't done anything for 2 weeks (they had before).`, go: { need: true }, key: "quiet" });
   items.sort((a, b) => b.w - a.w);
   return items;
 }
@@ -526,7 +526,7 @@ export function dashboardInsights(ctx, n) {
   C = ctx;
   const keep = { cls: A.cls, win: A.win, view: A.view };
   A.cls = ""; A.win = 28; A.view = null;
-  try { return buildInsights(scopeRecs()).slice(0, n || 3).map(({ ic, cls, tx, go }) => ({ ic, cls, tx, go })); }
+  try { return buildInsights(scopeRecs()).slice(0, n || 3).map(({ ic, cls, tx, go, key }) => ({ ic, cls, tx, go, key: key || tx.replace(/<[^>]+>|\d+/g, "") })); }
   finally { Object.assign(A, keep); }
 }
 export function openInsight(ctx, go) {
