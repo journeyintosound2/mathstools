@@ -4,7 +4,7 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 (+ `rolloverCore.js`, and the resolver in `exchangeStudentCode`), `portal/shared/rollover.js`, the Teacher and Student Platforms.
 
 1. **Functions** (real index.js + rollover.js on an in-memory Firestore, `mockAdmin.js`):
-   `node tools/rollover-tests/functions.test.js` from the repo root (115 checks).
+   `node tools/rollover-tests/functions.test.js` from the repo root (148 checks).
 2. **End to end** (both portals in Chrome, the REAL functions behind a local server, stand-in Firebase
    browser modules in `stubs/`): from the repo root
    `FN=$PWD/game-platforms/mills-maths-adventure-source/functions SITE=$PWD node tools/rollover-tests/server.js &`
@@ -28,3 +28,8 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    set for Monday 8 am stored "later", hidden from students until its time, Change / Show now in Manage Tasks, "Appears"
    in Results) and `python3 tools/rollover-tests/test_daybook_schedule.py` (7: Day Book "Set as task" on a future lesson
    waits until the lesson starts).
+7. **Sharing a class** (owner AAA1 shares 8MA1 with BBB2 at the same school, View then Co-teach; another school's
+   teacher refused with the same message as an unknown email; no owner login code anywhere in a View page or its progress
+   reports; the co-teacher's task stored as the owner's and seen by a student; students added; cards printed; a task removed;
+   leaving; archive ends and unarchive restores the share; 390 px): with the server running (restart it: this re-seeds)
+   `python3 tools/rollover-tests/test_share.py` (42 checks; screenshots in `shots6/`).

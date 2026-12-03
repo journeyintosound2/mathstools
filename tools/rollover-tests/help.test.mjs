@@ -2,7 +2,7 @@
 import { HELP, GROUPS, searchHelp } from "../../portal/teacher/help.js";
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
-const ACTIONS = new Set(["addClass", "addStudent", "printCards", "sendCodes", "setTask", "students", "tasks", "results", "reports", "bringIn", "rollover", "profile", "dayBook", "screen", "checklist"]);
+const ACTIONS = new Set(["addClass", "addStudent", "printCards", "sendCodes", "setTask", "students", "tasks", "results", "reports", "bringIn", "rollover", "profile", "dayBook", "screen", "checklist", "share"]);
 ok(new Set(HELP.map((e) => e.id)).size === HELP.length, "ids unique");
 ok(HELP.every((e) => GROUPS.some(([g]) => g === e.g)), "every entry in a group");
 ok(HELP.every((e) => (e.act || []).every(([l, k]) => l && ACTIONS.has(k))), "every button opens a known place");

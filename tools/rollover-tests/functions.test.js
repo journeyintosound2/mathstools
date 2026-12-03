@@ -260,6 +260,88 @@ const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
   await asT("AAA1", { action: "unarchiveClass", classId: r.archivedClassId });
   ok(M.get("dashboardAssignments/" + s7).active === "later", "undo archive: later again");
 
+  // ---- sharing a class (2026-12-03)
+  const sh = (tc, data) => idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: tc } }, data: { action: "share", ...data } });
+  const ctT = (tc, data) => idx.createDashboardTask({ auth: { token: { role: "teacher", teacherCode: tc } }, data });
+  M.put("teachers/OWN1", { teacherName: "Olive Owner", school: "Coffs Harbour High School", schoolId: "ACARA-1", suburb: "Coffs Harbour", email: "olive@school.edu.au", active: true });
+  M.put("teachers/COT1", { teacherName: "Colin Cot", school: "Coffs Harbour High", schoolId: "ACARA-1", email: "colin@school.edu.au", active: true });
+  M.put("teachers/HDT1", { teacherName: "Hana Head", school: "Coffs Harbour High School", suburb: "Coffs Harbour", email: "Hana@School.edu.au", active: true });
+  M.put("teachers/FAR1", { teacherName: "Far Away", school: "Other High", schoolId: "ACARA-9", email: "far@school.edu.au", active: true });
+  M.put("teachers/NOS1", { teacherName: "No School", email: "nos@school.edu.au", active: true });
+  M.put("classes/OWN1__8X", { classId: "OWN1__8X", name: "8X", teacherCode: "OWN1", active: true });
+  M.put("classes/OWN1__9X", { classId: "OWN1__9X", name: "9X", teacherCode: "OWN1", active: true });
+  for (const [c, cl] of [["X1AAAA", "8X"], ["X2AAAA", "8X"], ["X3AAAA", "9X"]]) M.put("students/" + c, { studentCode: c, firstName: c.slice(0, 2), surname: "S", name: c.slice(0, 2) + " S", className: cl, teacherCode: "OWN1", active: true, lastLoginAt: { seconds: 1700000000 } });
+  M.put("achievements/ax1", { studentCode: "X1AAAA", studentName: "X1 S", className: "8X", teacherCode: "OWN1", tool: "equations-student-quiz", score: 7, total: 10, percent: 70, createdAt: { seconds: 1764000000 } });
+  M.put("achievements/ax2", { studentCode: "X3AAAA", studentName: "X3 S", className: "9X", teacherCode: "OWN1", tool: "equations-student-quiz", score: 9, total: 10, percent: 90 });
+  M.put("achievements/ax3", { studentCode: "X1AAAA", studentName: "X1 S", className: "8X", teacherCode: "SOMEONE", tool: "equations-student-quiz", score: 2, total: 10, percent: 20 });
+  await throws(sh("OWN1", { className: "8X", email: "far@school.edu.au", level: "view" }), "not-found", "another school's teacher: refused");
+  await throws(sh("OWN1", { className: "8X", email: "nobody@school.edu.au", level: "view" }), "not-found", "unknown email: the same refusal");
+  await throws(sh("OWN1", { className: "8X", email: "olive@school.edu.au" }), "invalid-argument", "own email refused");
+  await throws(sh("NOS1", { className: "8X", email: "olive@school.edu.au" }), "failed-precondition", "a teacher with no school must add it first");
+  await throws(sh("OWN1", { className: "7Z", email: "colin@school.edu.au" }), "not-found", "a class you don't have");
+  r = await sh("OWN1", { className: "8x", email: " Colin@School.edu.au ", level: "view" });
+  const sx1 = r.shares[0];
+  ok(sx1.className === "8X" && sx1.level === "view" && sx1.sharedWithName === "Colin Cot" && !JSON.stringify(r).includes("COT1") && !JSON.stringify(r).includes("OWN1"), "shared by email (same school ID), no teacher codes in the reply: " + JSON.stringify(r));
+  r = await sh("OWN1", { classNames: ["8X", "9X"], email: "hana@school.edu.au", level: "view" });
+  ok(r.shares.length === 2 && r.sharedWithName === "Hana Head", "head teacher: both classes in one go (same name + suburb, email stored in another case)");
+  r = await sh("OWN1", { className: "8X", email: "colin@school.edu.au", level: "view" });
+  ok(r.shares[0].shareId === sx1.shareId, "sharing again with the same teacher doesn't duplicate");
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "OWN1" } }, data: { action: "list" } });
+  ok(r.mine.length === 3 && r.withMe.length === 0 && r.mine.every((x) => x.sharedWithEmail && !("sharedWith" in x)), "owner's list");
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { action: "list" } });
+  ok(r.withMe.length === 1 && r.withMe[0].ownerName === "Olive Owner" && !("sharedWithEmail" in r.withMe[0]), "shared teacher's list");
+  // View data: no codes
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { action: "data" } });
+  const v = r.shares[0]; const vj = JSON.stringify(r);
+  ok(v.students.length === 2 && v.records.length === 1 && !/X1AAAA|X2AAAA|X3AAAA|OWN1|COT1/.test(vj), "view data: the class's students and its results only, no login or teacher codes");
+  ok(v.records[0].studentCode === v.students.find((x) => x.firstName === "X1").studentCode && /^v[0-9a-f]{12}$/.test(v.records[0].studentCode), "stand-in codes join results to students");
+  ok(v.records[0].createdAtClient && typeof v.students[0].lastLoginAt === "number", "dates as plain values: " + JSON.stringify([v.records[0].createdAtClient, v.students[0].lastLoginAt]));
+  ok(!v.students.some((x) => "loginCode" in x), "no login codes at View");
+  // View can't act
+  await throws(ctT("COT1", { shareId: sx1.shareId, quizzes: [{ toolId: "q9" }] }), "permission-denied", "View can't set tasks");
+  await throws(idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { shareId: sx1.shareId, firstName: "New", surname: "One" } }), "permission-denied", "View can't add students");
+  // only the owner changes the level
+  await throws(sh("COT1", { action: "setLevel", shareId: sx1.shareId, level: "coteach" }), "not-found", "shared teacher can't raise their own level");
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "OWN1" } }, data: { action: "setLevel", shareId: sx1.shareId, level: "coteach" } });
+  ok(r.level === "coteach", "owner makes it Co-teach");
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { action: "data" } });
+  ok(r.shares[0].students.some((x) => x.studentCode === "X1AAAA" && x.loginCode === "X1AAAA") && r.shares[0].records[0].studentCode === "X1AAAA" && !JSON.stringify(r).includes("OWN1"), "Co-teach data: real login codes, still no teacher code");
+  // Co-teach acts as the owner
+  r = await ctT("COT1", { shareId: sx1.shareId, className: "9X", quizzes: [{ toolId: "q9", title: "Q9" }], studentCodes: ["X1AAAA", "X3AAAA"] });
+  const ct1 = r.created[0]; const stored = M.get("dashboardAssignments/" + ct1.assignmentId);
+  ok(stored.teacherCode === "OWN1" && stored.className === "8X" && stored.setByName === "Colin Cot" && JSON.stringify(stored.studentCodes) === '["X1AAAA"]' && !("teacherCode" in ct1), "co-teacher's task: the owner's, for the shared class only (9X and its student ignored), no code back");
+  r = await asS("X1AAAA", { action: "myTasks" }); ok(r.tasks.some((t) => t.toolId === "q9"), "the student gets the co-teacher's task");
+  await idx.setDashboardTaskActive({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { assignmentId: ct1.assignmentId, active: false, shareId: sx1.shareId } });
+  ok(M.get("dashboardAssignments/" + ct1.assignmentId).active === false, "co-teacher removes a shared-class task");
+  r = await ctT("OWN1", { className: "9X", quizzes: [{ toolId: "q8" }] });
+  await throws(idx.setDashboardTaskActive({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { assignmentId: r.created[0].assignmentId, active: false, shareId: sx1.shareId } }), "permission-denied", "but not one for another class");
+  r = await idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { shareId: sx1.shareId, firstName: "New", surname: "Kid", className: "ZZZ" } });
+  ok(M.get("students/" + r.studentCode).teacherCode === "OWN1" && r.className === "8X" && !("teacherCode" in r) && M.get("students/" + r.studentCode).addedByName === "Colin Cot", "co-teacher adds a student to the shared class, as the owner's");
+  // school changes stop it
+  M.put("teachers/COT1", { ...M.get("teachers/COT1"), schoolId: "ACARA-9" });
+  await throws(ctT("COT1", { shareId: sx1.shareId, quizzes: [{ toolId: "q9" }] }), "permission-denied", "moved school: co-teach refused");
+  r = await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { action: "data" } });
+  ok(r.shares[0].schoolOk === false && r.shares[0].students.length === 0, "moved school: no data");
+  M.put("teachers/COT1", { ...M.get("teachers/COT1"), schoolId: "ACARA-1" });
+  // ending
+  await throws(sh("FAR1", { action: "stop", shareId: sx1.shareId }), "not-found", "a stranger can't stop it");
+  await idx.shareTeacher({ auth: { token: { role: "teacher", teacherCode: "COT1" } }, data: { action: "stop", shareId: sx1.shareId } });
+  ok(M.get("classShares/" + sx1.shareId).active === false && M.get("classShares/" + sx1.shareId).endedReason === "left", "the shared teacher leaves");
+  await throws(ctT("COT1", { shareId: sx1.shareId, quizzes: [{ toolId: "q9" }] }), "permission-denied", "after it ends: nothing");
+  // archive ends the head teacher's share; undo brings it back
+  const h8 = [...M.store.entries()].find(([k, x]) => k.startsWith("classShares/") && x.sharedWith === "HDT1" && x.className === "8X");
+  r = await asT("OWN1", { action: "archiveClass", className: "8X", studentsAction: "keep" });
+  ok(M.get(h8[0]).active === false && M.get(h8[0]).endedReason === "archived", "archiving the class ends its shares");
+  await asT("OWN1", { action: "unarchiveClass", classId: r.archivedClassId });
+  ok(M.get(h8[0]).active === true && !M.get(h8[0]).endedReason, "undoing the archive brings the share back");
+  // removing a class ends its shares
+  await idx.setClassActive({ auth: { token: { role: "teacher", teacherCode: "OWN1" } }, data: { classId: "OWN1__9X", active: false } });
+  const h9 = [...M.store.entries()].find(([k, x]) => k.startsWith("classShares/") && x.sharedWith === "HDT1" && x.className === "9X");
+  ok(M.get(h9[0]).active === false, "removing a class ends its shares");
+  // rate limit
+  M.put("rateLimits/share_OWN1", { windowStart: Date.now(), count: 30 });
+  await throws(sh("OWN1", { className: "8X", email: "colin@school.edu.au" }), "resource-exhausted", "30 lookups an hour");
+
   // ---- createStudent still fine
   r = await idx.createStudentForTeacher({ auth: { token: { role: "teacher", teacherCode: "AAA1" } }, data: { firstName: "New", surname: "Kid", className: "7MA2" } });
   ok(/^[A-Z2-9]{6}$/.test(r.studentCode) && M.get("students/" + r.studentCode), "create student");

@@ -25,6 +25,11 @@ export function student(action, data) { return call("rolloverStudent", Object.as
 export function createClassForYear(name, year) { return call("createClass", { name, year }); }
 /** Change a task's due date and/or when students first see it (2026-12-03). Sends only the keys given. */
 export function updateTask(data) { return call("updateDashboardTask", data); }
+// Sharing a class (2026-12-03): every action goes through one callable, functions/sharing.js.
+// list · share {classNames, email, level} · setLevel {shareId, level} · stop {shareId} · data
+export function share(action, data) { return call("shareTeacher", Object.assign({}, data, { action })); }
+// Remove a task (also from a co-taught class: pass shareId).
+export function taskActive(data) { return call("setDashboardTaskActive", data); }
 
 /** True when the error means "this needs a server update that isn't deployed yet". */
 export function notDeployed(err) {

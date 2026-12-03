@@ -20,6 +20,7 @@ const db = admin.firestore();
 // Roll-over (2026-12-03): students keep one account for life. rollover.js holds the
 // two new callables and the code resolver used by exchangeStudentCode below.
 const rollover = require("./rollover");
+const sharing = require("./sharing");
 const rolloverCore = require("./rolloverCore");
 
 // EXACT same normalisation as the rest of the MMT ecosystem.
@@ -205,10 +206,13 @@ exports.createStudentForTeacher = onCall(async (request) => {
   if (!auth || auth.token.role !== "teacher" || !auth.token.teacherCode) {
     throw new HttpsError("permission-denied", "Sign in with your teacher code first.");
   }
-  const teacherCode = normaliseCode(auth.token.teacherCode);
+  let teacherCode = normaliseCode(auth.token.teacherCode);
   const firstName = String((request.data && request.data.firstName) || "").trim();
   const surname = String((request.data && request.data.surname) || "").trim();
-  const className = String((request.data && request.data.className) || "").trim().toUpperCase();
+  let className = String((request.data && request.data.className) || "").trim().toUpperCase();
+  // A CO-TEACHER (2026-12-03, sharing.js) adds to the shared class: the student is the class owner's.
+  let via = null;
+  if (request.data && request.data.shareId) { via = await sharing.coteachShare(teacherCode, request.data.shareId); teacherCode = via.ownerCode; className = via.className; }
   const name = [firstName, surname].filter(Boolean).join(" ");
   if (!name) throw new HttpsError("invalid-argument", "Enter the student's name.");
   if (!className) throw new HttpsError("invalid-argument", "Enter a class name.");
@@ -225,10 +229,12 @@ exports.createStudentForTeacher = onCall(async (request) => {
     studentCode, firstName, surname, name, className,
     teacherCode, teacherName, school,
     active: true,
-    createdBy: "teacher-portal",
+    createdBy: via ? "co-teacher" : "teacher-portal",
+    ...(via ? { addedByName: via.callerName } : {}),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
+  if (via) return { studentCode, loginCode: studentCode, firstName, surname, name, className, teacherName, school, active: true };   // never the owner's teacher code
   return { studentCode, firstName, surname, name, className, teacherCode, teacherName, school, active: true };
 });
 
@@ -553,6 +559,7 @@ exports.setClassActive = onCall(async (request) => {
     throw new HttpsError("permission-denied", "You can only change your own classes.");
   }
   await ref.update({ active, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+  if (!active) await sharing.endSharesForClass(teacherCode, String((snap.data() || {}).name || classId.split("__").slice(1).join("__")).toUpperCase(), "class removed");
   return { classId, active };
 });
 
@@ -571,9 +578,13 @@ exports.createDashboardTask = onCall(async (request) => {
   if (!auth || auth.token.role !== "teacher" || !auth.token.teacherCode) {
     throw new HttpsError("permission-denied", "Sign in with your teacher code first.");
   }
-  const teacherCode = normaliseCode(auth.token.teacherCode);
+  let teacherCode = normaliseCode(auth.token.teacherCode);
   const d = request.data || {};
-  const className = String(d.className || "").trim().toUpperCase();
+  let className = String(d.className || "").trim().toUpperCase();
+  // A CO-TEACHER (2026-12-03, sharing.js) sets tasks for the shared class, as its owner: the class's students read
+  // tasks by their own teacher's code. Stamped with the co-teacher's NAME only (the owner reads these docs).
+  let via = null;
+  if (d.shareId) { via = await sharing.coteachShare(teacherCode, d.shareId); teacherCode = via.ownerCode; className = via.className; }
   if (!className) throw new HttpsError("invalid-argument", "Choose a class.");
   const quizzes = Array.isArray(d.quizzes) ? d.quizzes : [];
   if (!quizzes.length) throw new HttpsError("invalid-argument", "Choose at least one quiz.");
@@ -597,7 +608,7 @@ exports.createDashboardTask = onCall(async (request) => {
   if (Array.isArray(d.studentCodes) && d.studentCodes.length) {
     const codes = [...new Set(d.studentCodes.map(normaliseCode).filter(Boolean))].slice(0, 300);
     const snaps = codes.length ? await db.getAll(...codes.map((c) => db.collection("students").doc(c))) : [];
-    studentCodes = snaps.filter((x) => x.exists && normaliseCode((x.data() || {}).teacherCode) === teacherCode && !(x.data() || {}).mergedInto)
+    studentCodes = snaps.filter((x) => x.exists && normaliseCode((x.data() || {}).teacherCode) === teacherCode && !(x.data() || {}).mergedInto && (!via || String((x.data() || {}).className || "").toUpperCase() === className))
       .map((x) => x.id).sort();
     if (!studentCodes.length) throw new HttpsError("invalid-argument", "None of those students are in your classes.");
   }
@@ -619,13 +630,16 @@ exports.createDashboardTask = onCall(async (request) => {
       toolId, title, launchUrl,
       dueAt, assignedAt: showAt || now,
       ...(showAt ? { showAt, setAt: now } : {}),
-      createdBy: "teacher-portal",
+      createdBy: via ? "co-teacher" : "teacher-portal",
+      ...(via ? { setByName: via.callerName, setVia: via.id } : {}),
       createdAtServer: admin.firestore.FieldValue.serverTimestamp(),
       active: studentCodes ? "some" : showAt ? "later" : true,
       ...(studentCodes ? { studentCodes, studentCount: studentCodes.length } : {}),
     };
     batch.set(ref, assignment);
-    created.push({ ...assignment, createdAtServer: now });
+    const back = { ...assignment, createdAtServer: now };
+    if (via) delete back.teacherCode;   // never the owner's teacher code to the co-teacher
+    created.push(back);
   }
   if (!created.length) throw new HttpsError("invalid-argument", "No valid quizzes to assign.");
   await batch.commit();
@@ -650,7 +664,8 @@ exports.updateDashboardTask = onCall(async (request) => {
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError("not-found", "Task not found.");
   const cur = snap.data() || {};
-  if (normaliseCode(cur.teacherCode) !== teacherCode) {
+  if (d.shareId) { const via = await sharing.coteachShare(teacherCode, d.shareId); if (normaliseCode(cur.teacherCode) !== via.ownerCode || String(cur.className || "").toUpperCase() !== via.className) throw new HttpsError("permission-denied", "That task isn't for the class shared with you."); }
+  else if (normaliseCode(cur.teacherCode) !== teacherCode) {
     throw new HttpsError("permission-denied", "You can only change your own tasks.");
   }
   const patch = { updatedAt: admin.firestore.FieldValue.serverTimestamp() };
@@ -694,7 +709,8 @@ exports.setDashboardTaskActive = onCall(async (request) => {
   const ref = db.collection("dashboardAssignments").doc(assignmentId);
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError("not-found", "Task not found.");
-  if (normaliseCode((snap.data() || {}).teacherCode) !== teacherCode) {
+  if (d.shareId) { const via = await sharing.coteachShare(teacherCode, d.shareId); const t0 = snap.data() || {}; if (normaliseCode(t0.teacherCode) !== via.ownerCode || String(t0.className || "").toUpperCase() !== via.className) throw new HttpsError("permission-denied", "That task isn't for the class shared with you."); }
+  else if (normaliseCode((snap.data() || {}).teacherCode) !== teacherCode) {
     throw new HttpsError("permission-denied", "You can only change your own tasks.");
   }
   // A task for some students stays "some" when turned back on (never true: that would show it to the class),
@@ -1424,3 +1440,4 @@ exports.recordBinTossThrows = require("./binToss").recordBinTossThrows;
 // merge accounts, reissue codes. See rollover.js.
 exports.rolloverTeacher = rollover.rolloverTeacher;
 exports.rolloverStudent = rollover.rolloverStudent;
+exports.shareTeacher = sharing.shareTeacher;

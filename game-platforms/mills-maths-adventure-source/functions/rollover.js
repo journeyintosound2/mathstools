@@ -29,6 +29,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const core = require("./rolloverCore");
+const sharing = require("./sharing");
 
 const db = () => admin.firestore();
 const FV = () => admin.firestore.FieldValue;
@@ -256,6 +257,8 @@ T.archiveClass = async (tc, d) => {
       closed[keyName].push(t.id);
     });
   }
+  // Sharing (2026-12-03): an archived class's shares end; undoing the archive brings them back.
+  (await sharing.sharesForArchive(tc, name)).forEach((x) => put(x.ref, { active: false, endedAt: Date.now(), endedBy: "owner", endedReason: "archived", closedByArchive: aId }));
   if (n) commits.push(batch.commit());
   await Promise.all(commits);
 
@@ -314,6 +317,7 @@ T.unarchiveClass = async (tc, d) => {
       if (td.closedByArchive === id) put(t.ref, { active: Array.isArray(td.studentCodes) && td.studentCodes.length ? "some" : td.showAt && td.showAt > Date.now() ? "later" : true, className: orig, closedByArchive: FV().delete(), originalClassName: FV().delete(), updatedAt: now });
     }
   }
+  (await sharing.sharesClosedBy(tc, id)).forEach((x) => put(x.ref, { active: true, endedAt: FV().delete(), endedBy: FV().delete(), endedReason: FV().delete(), closedByArchive: FV().delete() }));
   if (n) commits.push(batch.commit());
   await Promise.all(commits);
   await db().collection("classes").doc(`${tc}__${orig}`).set({

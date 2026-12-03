@@ -202,7 +202,7 @@ export function buildReport({ student, records, tasks = [], period, cat = null, 
   const adventure = adv.length ? { challenges: advDone.length, attempts: adv.length, avg: advDone.length ? Math.round(advDone.reduce((a, r) => a + r.percent, 0) / advDone.length) : null } : null;
 
   const R = {
-    code, first, name: displayName(student), className: student.className || "", now,
+    code, first, name: displayName(student), className: student.reportClass || student.className || "", teacher: student.teacherLabel || "", now,
     period, quizzes, topics, quizzesDone: done.length, partOnly: quizzes.filter((q) => q.partOnly).length, attempts: quizRecs.length,
     avgBest, days, last, strengths, lost, tasks: myTasks,
     tasksDone: myTasks.filter((t) => t.status === "done").length, adventure, empty: !mine.length,
@@ -320,7 +320,7 @@ export function pageHTML(R, o, meta, d = DENSITY[0]) {
 
   return `<section class="rp-page" style="--k:${d.k}">
   <header class="rp-head"><span class="rp-brand"><img src="/icons/icon-192.png" alt=""/>Mills Maths Tools</span><span class="rp-doc">Mathematics progress report</span></header>
-  <div class="rp-who"><h1>${esc(R.name)}</h1><div class="rp-meta">${[R.className, meta.teacher && "Teacher: " + meta.teacher, meta.school].filter(Boolean).map(esc).join(" · ")}</div><div class="rp-period">${head}</div></div>
+  <div class="rp-who"><h1>${esc(R.name)}</h1><div class="rp-meta">${[R.className, (R.teacher || meta.teacher) && "Teacher: " + (R.teacher || meta.teacher), meta.school].filter(Boolean).map(esc).join(" · ")}</div><div class="rp-period">${head}</div></div>
   <div class="rp-glance">${tiles}</div>
   ${o.sentence ? `<p class="rp-sum">${esc(R.sentence)}</p>` : ""}
   ${topicsHTML}${sides}${tasksHTML}

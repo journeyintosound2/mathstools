@@ -90,6 +90,15 @@ export const HELP = [
     a: `<b>📄 Progress Reports</b> prints one A4 page per student: topics, best scores, strengths and where marks were lost, for this term or any dates you choose.
       <b>Download summary (CSV)</b> gives one row per student for writing reports.`,
     act: [["Progress reports", "reports"]], kw: "report parent teacher interview print term comment" },
+  { id: "share-class", g: "results", q: "Share a class with a colleague",
+    a: `Press <b>🤝 Share a Class</b>, tick the class, type your colleague's school email and choose what they can do.
+      <b>View</b> shows names, results and progress reports, with no login codes and no changes: right for a head teacher.
+      <b>Co-teach</b> also lets them set and remove tasks, add students and print login cards. Only teachers at your school can be added. <b>Stop sharing</b> ends it straight away, and archiving the class ends it too.`,
+    act: [["Share a class", "share"]], kw: "team teaching co-teacher support teacher head teacher faculty colleague share access" },
+  { id: "shared-with-me", g: "results", q: "See a class a colleague shared with me",
+    a: `It's under <b>🤝 Shared with you</b> on your dashboard. <b>Open</b> shows the students, their results and the class's online tasks; <b>📊 Results</b> and <b>📄 Progress reports</b> work as they do for your own classes.
+      If you co-teach the class you can also set tasks, add students and print cards from there. <b>Leave this class</b> takes it off your dashboard.`,
+    act: [], kw: "shared with me colleague's class head teacher faculty results team teach" },
   { id: "export", g: "results", q: "Get results into a spreadsheet",
     a: `<b>📊 Results &amp; Analytics › All attempts › Export CSV</b> has every attempt. <b>📄 Progress Reports › Download summary (CSV)</b> has one row per student.`,
     act: [["Results & Analytics", "results"]], kw: "export excel csv spreadsheet download" },
