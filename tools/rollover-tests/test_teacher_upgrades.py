@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     p.screenshot(path=f"{SH}/01-dash.png")
     # 4: need support
     ok(p.inner_text("#statSupport")==str(exp_support), f"need support {p.inner_text('#statSupport')} vs {exp_support}")
-    ok("last 4 weeks" in p.inner_text(".stat .sub"), "support sub-label")
+    ok("last 4 weeks" in p.inner_text("#statNeedBtn small"), "support sub-label")
     # dates: nothing like 12/5/2026 anywhere on the dashboard
     ok(not re.search(r"\d{1,2}/\d{1,2}/\d{4}", p.inner_text("body")), "no slash dates on dashboard")
     p.click("#worthList [data-wo] >> nth=0"); p.wait_for_timeout(1500)

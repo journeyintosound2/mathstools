@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     ok(not any(c in html for c in c8), "no owner login code anywhere in B's page (view)")
     B.click("[data-shopen]"); B.wait_for_selector(".st-tbl")
     ok(B.locator(".st-tbl tbody tr").count()==25, "25 students listed")
-    ok(B.locator("[data-sh='task']").count()==0 and B.locator("[data-sh='print']").count()==0 and B.locator(".codechip").count()==0, "view: no task/print buttons, no codes")
+    ok(B.locator("[data-sh='task']").count()==0 and B.locator("[data-sh='print']").count()==0 and B.locator("#modal .codechip").count()==0, "view: no task/print buttons, no codes")
     ok("Algebraic Techniques" in B.inner_text("#modal"), "class's task listed")
     html=B.content(); ok(not any(c in html for c in c8), "still no login codes after opening")
     B.screenshot(path=f"{SH}/03-view-class.png")
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     B.click("#refreshBtn"); B.wait_for_timeout(1500)
     ok("Co-teach" in B.inner_text("#sharedCard"), "B sees co-teach")
     B.click("[data-shopen]"); B.wait_for_selector(".st-tbl")
-    ok(B.locator(".codechip").count()==25, "co-teach sees login codes")
+    ok(B.locator("#modal .codechip").count()==25, "co-teach sees login codes")
     B.screenshot(path=f"{SH}/06-coteach.png")
     # set a task
     B.click("[data-sh='task']"); B.wait_for_selector("#otSearch", timeout=15000)
@@ -95,8 +95,8 @@ with sync_playwright() as pw:
     S.fill("#codeInput", c8[0]); S.click("#loginBtn"); S.wait_for_selector("#dashView:not(.hidden)"); S.wait_for_timeout(700)
     ok("Substitution" in S.inner_text("#missionsCard"), "student sees the co-teacher's task")
     # owner sees who set it
-    A.click("#refreshBtn"); A.wait_for_timeout(1200); A.click("#tileTasks"); A.wait_for_selector("#mtDashBody")
-    ok("set by Ben Bright (co-teacher)" in A.inner_text("#mtDashBody"), "owner's Manage Tasks says who set it")
+    A.click("#refreshBtn"); A.wait_for_timeout(200); A.wait_for_function("!document.getElementById('refreshBtn').disabled", timeout=15000); A.click("#tileTasks"); A.wait_for_selector("#mtDashBody")
+    A.wait_for_function("!/Loading/.test(document.getElementById('mtDashBody').innerText)", timeout=15000); _mt=A.inner_text("#mtDashBody"); ok("set by Ben Bright (co-teacher)" in _mt, "owner's Manage Tasks says who set it: "+_mt[:400].replace("\n"," | "))
     A.screenshot(path=f"{SH}/08-owner-tasks.png"); A.click("[data-close]")
     # add students
     B.click("[data-shopen]"); B.wait_for_selector(".st-tbl"); B.click("[data-sh='add']"); B.fill("#shNames","Pia Newman\nRex Novak"); B.click("#shAddGo"); B.wait_for_timeout(1800)

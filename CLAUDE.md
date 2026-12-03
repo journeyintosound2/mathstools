@@ -103,6 +103,42 @@
 > §2 "TWO folders", §3 deploy paths and §5's `mathstools-main 2` heading below
 > describe the OLD layout — this block supersedes them.
 >
+> **NEW (2026-12-03, late afternoon): TEACHER DASHBOARD REDESIGN. Website only (no functions, no rules).**
+> `portal/teacher/index.html` (+ one line in analytics.js: `openAnalytics(ctx, {cls})` opens Results on a class; its `?v=` bumped).
+> CSS block "TEACHER DASHBOARD REDESIGN (2026-12-03)" at the end of the page's `<style>`, plus a "second pass" block after it.
+> * **Brand from the logo itself:** navy `--navy:#1f3a5f` (the icon's background) and amber `--amber:#f4b731` (its
+>   underline). The top bar is navy with the MMT icon (`icons/icon-192.png`); on the sign-in page it ends in a 3 px amber
+>   rule; on the dashboard (`body.dash-on`) the navy carries on into the **masthead**, a faint 24 px graph-paper grid,
+>   which ends in the amber rule. Keep the amber for that rule and the "need support" figure only.
+> * **One icon set, no emoji:** an inline SVG sprite right after `<body>` (`<symbol id="i-…">`, 24-grid line icons drawn
+>   for MMT); use `<svg class="i"><use href="#i-name"/></svg>` or `ico(name, cls)` in JS. `head()` strips a leading emoji
+>   from every window title, so callers can keep passing "👥 Students &amp; Classes". Buttons inside windows still have
+>   emoji (not swept). A new dashboard icon = a `<symbol>` in the sprite.
+> * **Top bar:** Help and Refresh (icon + `.lbl`; `refreshData` changes only the `.lbl` and spins the icon), and an
+>   **account menu** (`#acctBtn` → `#acctMenu`: name, position/school, email, teacher code, then `#profileBtn` "Profile and
+>   school" and `#signoutBtn`). Esc / click away close it. `#whoChip` is kept but never shown.
+> * **Masthead** (`#profileCard` is now `section.mast`): "Good morning/afternoon/evening, <first name>" (`#greetWord`,
+>   `#profileName`; a title such as "Mr" keeps the whole name), school (`#profileMeta`) and today's date (`#mastDate`), the two
+>   everyday actions **Add students** (`#mastAdd`) and **Set an online task** (`#mastTask`), and one stats strip
+>   (`#statClasses/#statStudents/#statAttempts/#statAvg/#statSupport`, same ids; "–" average with no attempts; the
+>   need-support figure turns amber only above 0 and is a button, `#statNeedBtn`, opening Results' Needs attention).
+>   `#avatar`, `#profileMail`, `#profileEditBtn` survive in a hidden div. `#dashView` is now `main.dash` with an inner
+>   `div.wrap.dash-body`.
+> * **Your classes** (`#classesCard`, `paintClasses()` from `refreshStats`): a row per current class: students, average
+>   score over the last 4 weeks with a meter, how many were active in 4 weeks, need support, open online tasks with the
+>   next due date, a "Shared" chip if shared, and Set task / Results buttons (class name opens Students &amp; Classes).
+> * **Tools** are two quiet panels of rows (`.tools` › `.tool-panel`), not a grid of cards: Set things up | See how
+>   they're going + Plan and teach. Every tile keeps its id and its button; a tile is `.ic` + `.tx` (h3, p) + a chevron.
+>   Badge counts hide at 0. Day Book / MMT Screen rows say they open in a new tab.
+> * Worth a look: white rows with a coloured left edge (red/amber/green) and a kind icon (`WORTH_ICONS` by key prefix),
+>   not pink washes. Nudges: white with a coloured left edge. Section labels are sentence case. Windows: a soft blur
+>   behind and a deeper shadow. Sign-in page: no caps eyebrow, no ✨/🔒/→.
+> * The roll-over banner no longer shows to a teacher with no classes and no students.
+> * Layout: 1180 px column; class rows reflow under 1100 / 900; at 640 the top bar is icons only, the masthead stats are
+>   a 2-column grid and tool rows drop their descriptions. Focus rings on every control; reduced motion respected.
+> * Tests: test_dashboard.py 32 (greeting, menu and focus, masthead actions, Your classes buttons, tools, no emoji, new
+>   teacher, 390 and 1024). Two old tests updated for the new markup (`#statNeedBtn small`, `#modal .codechip`).
+>
 > **NEW (2026-12-03, afternoon): "WORTH A LOOK" — ✕ TO MARK AS READ, AND THE CARD FOLDS. Website only.**
 > * Each item has a ✕ (Mark as read). Read marks are kept on THIS computer per teacher (`mmt-tp-worth-read.<CODE>` =
 >   {key: time}) for 14 days. An item's key is what it is about, not its numbers (analytics.js `buildInsights` items carry

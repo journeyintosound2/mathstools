@@ -36,3 +36,7 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
 8. **Worth a look** (✕ marks an item as read and the next one moves up, remembered after Refresh and a new sign-in, a
    read mark lapses after 14 days, Show them again, the heading folds the card with an "n unread" chip, 390 px): with the
    server running (restart it: this re-seeds) `python3 tools/rollover-tests/test_worth.py` (19 checks; screenshots in `shots7/`).
+9. **Dashboard design** (greeting, account menu with keyboard focus and Esc, masthead buttons, Need support opening
+   Results, Your classes rows and their buttons, the tool rows, no emoji anywhere on the dashboard or in window titles,
+   a brand-new teacher's dashboard, no sideways scroll at 390 and 1024): with the server running (restart it: this
+   re-seeds) `python3 tools/rollover-tests/test_dashboard.py` (32 checks; screenshots in `shots8/`).

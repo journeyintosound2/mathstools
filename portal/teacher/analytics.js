@@ -168,6 +168,7 @@ export function openAnalytics(ctx, opts = {}) {
   C = ctx; injectCss();
   if (!opts.keepState) { A.tab = "overview"; A.cls = ""; A.win = 28; A.view = null; }
   if (opts.tab) A.tab = opts.tab;
+  if (opts.cls) A.cls = opts.cls;   // the dashboard's "Your classes" opens Results on one class
   if (opts.view) A.view = opts.view;
   C.openModal(C.head("📊 Results &amp; Analytics") + `
     <div class="modal-body">
