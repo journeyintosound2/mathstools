@@ -1511,8 +1511,10 @@
     $("teUpdates").checked=t.emailUpdates!==false;
     const by=t.profileUpdatedBy==="teacher"?"the teacher":(t.profileUpdatedBy==="admin"?"you":"");
     $("teMeta").innerHTML=`Code <b>${esc(t.teacherCode)}</b>${tsMs(t.createdAt)?` · created ${esc(fmtDate(tsMs(t.createdAt)))}`:""} · last sign-in <b>${esc(fmtAgo(tsMs(t.lastLoginAt)))}</b>${t.loginCount?` (${esc(t.loginCount)} total)`:""}${by?`<br>Profile last updated by ${by} ${esc(fmtAgo(tsMs(t.profileUpdatedAt)).toLowerCase())}`:""}`;
-    $("teWelcomeBtn").disabled=!emailCfg.configured;
-    $("teWelcomeBtn").title=emailCfg.configured?"Sends the standard welcome email with their teacher code":"Email sending isn't set up yet — see the Email page";
+    const paintTeWelcome=()=>{ $("teWelcomeBtn").disabled=!emailCfg.configured;
+      $("teWelcomeBtn").title=emailCfg.configured?"Sends the standard welcome email with their teacher code":emailNoNote("Email sending isn't set up yet — see the Email page"); };
+    paintTeWelcome();
+    if(!emailCfg.configured){ $("teWelcomeBtn").title=emailWaitNote(); ensureEmailCfg().then(paintTeWelcome); }
     $("teMsg").className="msg";
     $("tEditBackdrop").classList.add("show"); setTimeout(()=>$(t.email?"teName":"teEmail").focus(),30);
   }
@@ -2051,9 +2053,12 @@
     rqApPicker=mountSchoolPicker($("rqApSchoolPicker"),{ prefix:"rqApSp", label:"School", value:r });
     const dup=teachersWithEmail(r.email);
     $("rqApWarn").innerHTML=dup.length?`<div class="callout setup-warn" style="margin-bottom:14px"><strong>Heads up:</strong> ${dup.map(t=>`${esc(t.teacherName||"A teacher")} (${esc(t.teacherCode)})`).join(", ")} already use${dup.length===1?"s":""} this email. Approving creates a <b>second</b> teacher code.</div>`:"";
-    const ready=emailCfg.configured;
-    $("rqApWelcome").disabled=!ready; $("rqApWelcome").checked=ready;
-    $("rqApWelcomeNote").textContent=ready?"Sent from millsmathstools.au straight away.":"Email sending isn't set up yet, so you'll need to send them the code yourself.";
+    const paintApWelcome=()=>{ const ready=emailCfg.configured;
+      $("rqApWelcome").disabled=!ready; $("rqApWelcome").checked=ready;
+      $("rqApWelcomeNote").textContent=ready?"Sent from millsmathstools.au straight away.":emailNoNote("Email sending isn't set up yet, so you'll need to send them the code yourself."); };
+    paintApWelcome();
+    if(!emailCfg.configured){ $("rqApWelcomeNote").textContent=emailWaitNote();
+      ensureEmailCfg().then(()=>{ if($("rqApproveBackdrop").classList.contains("show") && $("rqApId").value===r.id) paintApWelcome(); }); }
     $("rqApMsg").className="msg";
     $("rqApproveBackdrop").classList.add("show"); setTimeout(()=>$("rqApName").focus(),30);
   }
@@ -2149,11 +2154,23 @@
 
   // ================= EMAIL =================
   async function loadEmailBits(){ await Promise.all([checkEmailSetup(), loadEmailLog()]); }
-  async function checkEmailSetup(){
-    try{ const r=(await sendAdminEmail({ ping:true })).data||{}; emailCfg={ checked:true, deployed:true, configured:!!r.configured, from:r.from||"", replyTo:r.replyTo||"" }; }
-    catch(e){ emailCfg={ checked:true, deployed:false, configured:false, from:"", replyTo:"", err:fnErr(e) }; }
-    paintEmailSetup();
+  // The check runs in the background when the console opens, and a cold server can take a few seconds to answer.
+  // A window opened before then must WAIT for it (ensureEmailCfg), not read the "not set up" default (2026-12-04:
+  // Approve said email wasn't set up while Resend was working).
+  let emailCheckP=null;
+  function checkEmailSetup(){
+    if(emailCheckP) return emailCheckP;
+    emailCheckP=(async()=>{
+      try{ const r=(await sendAdminEmail({ ping:true })).data||{}; emailCfg={ checked:true, deployed:true, configured:!!r.configured, from:r.from||"", replyTo:r.replyTo||"" }; }
+      catch(e){ emailCfg={ checked:true, deployed:!/not.?found/i.test(String(e&&e.code||"")), configured:false, from:"", replyTo:"", err:fnErr(e) }; }
+      paintEmailSetup();
+    })().finally(()=>{ emailCheckP=null; });
+    return emailCheckP;
   }
+  // Resolves once we know; asks again if the last answer was "no" (it may have been a hiccup).
+  function ensureEmailCfg(){ return emailCfg.configured ? Promise.resolve() : checkEmailSetup(); }
+  const emailWaitNote=()=>"Checking whether email sending is set up…";
+  const emailNoNote=(own)=> emailCfg.err ? `Couldn't check email sending just now (${emailCfg.err}). Close this and try again in a moment, or send them the code yourself.` : own;
   async function loadEmailLog(){
     try{ const snap=await getDocs(collection(db,"emailLog")); emailLog=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.sentAtMs||tsMs(b.sentAt))-(a.sentAtMs||tsMs(a.sentAt))); }
     catch(e){ emailLog=null; }
@@ -2170,7 +2187,7 @@
       <li>Deploy the functions, then press Refresh here.</li></ol>`;
     $("emSendBtn").disabled=!ready; $("emTestBtn").disabled=!ready;
     const wb=$("tWelcome"); wb.disabled=!ready; if(!ready) wb.checked=false;
-    $("tWelcomeNote").textContent=ready?"Sent from millsmathstools.au as soon as the code is created.":"Email sending isn't set up yet (see the Email page), so give them the code yourself for now.";
+    $("tWelcomeNote").textContent=ready?"Sent from millsmathstools.au as soon as the code is created.":emailNoNote("Email sending isn't set up yet (see the Email page), so give them the code yourself for now.");
   }
   function openCompose(codes){
     emMode="pick"; emPicks.clear(); (codes||[]).forEach(c=>{ const t=teacherByCode(c); if(t&&hasEmail(t)) emPicks.add(c); });
