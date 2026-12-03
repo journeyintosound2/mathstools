@@ -24,7 +24,10 @@ with sync_playwright() as pw:
     ok(p.inner_text("#profileMeta")=="Coffs Harbour High School" and re.search(r"day \d+ \w+", p.inner_text("#mastDate")), "school and date")
     ok(p.inner_text("#statClasses")=="3" and p.inner_text("#statClassesL")=="classes" and p.inner_text("#statStudents")=="75", "stats")
     ok(not EMOJI.search(p.inner_text("#dashView")), "no emoji on the dashboard: "+str(EMOJI.findall(p.inner_text("#dashView"))[:5]))
-    ok(p.evaluate("getComputedStyle(document.querySelector('.topbar')).backgroundColor")=="rgb(31, 58, 95)", "navy bar")
+    bg=p.evaluate("getComputedStyle(document.querySelector('.topbar')).backgroundImage")
+    ok("linear-gradient" in bg and "rgb(10, 27, 69)" in bg and "rgb(37, 99, 235)" in bg, "the homepage's nav gradient: "+bg[:120])
+    ok("rgb(10, 27, 69)" in p.evaluate("getComputedStyle(document.querySelector('.mast')).backgroundImage"), "the homepage's board gradient")
+    ok(p.evaluate("getComputedStyle(document.querySelector('#tileAddStudent .ic')).backgroundImage").startswith("linear-gradient"), "gradient icon chips")
     # account menu
     ok(p.is_hidden("#acctMenu"), "menu closed"); p.click("#acctBtn"); p.wait_for_timeout(150)
     ok(p.is_visible("#acctMenu") and "AAA1" in p.inner_text("#acctMenu") and "a@x.edu.au" in p.inner_text("#acctMenu"), "menu: code and email")
@@ -50,7 +53,7 @@ with sync_playwright() as pw:
     ok(p.get_attribute(".tile.plan >> nth=0","target")=="_blank", "Day Book opens in a new tab")
     # keyboard focus is visible on a tool row
     p.focus("#tileResults"); p.keyboard.press("Shift+Tab"); p.keyboard.press("Tab")
-    ok(p.evaluate("getComputedStyle(document.activeElement).boxShadow")!="none", "focus ring on a tool row")
+    ok(p.evaluate("(()=>{const c=getComputedStyle(document.activeElement); return c.outlineStyle!=='none' && parseFloat(c.outlineWidth)>0 || c.boxShadow!=='none'})()"), "focus ring on a tool row")
     # refresh keeps the icon and label
     p.click("#refreshBtn"); p.wait_for_timeout(2500); ok(p.locator("#refreshBtn .i").count()==1 and p.inner_text("#refreshBtn").strip()=="Refresh", "refresh label restored: "+p.inner_text("#refreshBtn"))
     p.screenshot(path=f"{SH}/1440.png", full_page=True)
