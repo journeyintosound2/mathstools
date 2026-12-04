@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Earning Money — Wages and Salaries | Mills Maths Tools</title>
+  <meta name="description" content="Pay as a linear relationship: wages as hours × rate with penalty rates as steeper lines, a week with overtime as a graph that bends, and a salary cut into weekly, fortnightly and monthly pay — 1 year = 52 weeks." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ---------- Earning Money ---------- */
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
+    .qWords{ text-align:center; font-weight:850; font-size:clamp(.95rem,1.5vw,1.15rem); color:var(--line); padding:6px 10px 0; line-height:1.35; min-height:2.1em; }
+    .qWords .money{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; }
+    .stmt{ min-height:1.35em; }
+    .stmt .q{ color:var(--line-soft); }
+    .stmt .ansV{ color:var(--green-dark); }
+    .stmt .cB{ color:var(--blue-dark); } .stmt .cO{ color:var(--orange-dark); } .stmt .cG{ color:var(--green-dark); }
+    .stmt .cP{ color:var(--purple-dark); } .stmt .cR{ color:var(--red); }
+    .stmt .w{ font-family:var(--uiFont); font-weight:800; font-size:.5em; color:var(--line-soft); }
+    /* board svg text roles */
+    .blkLab{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; }
+    .hrLab{ font-family:var(--uiFont); font-weight:850; fill:var(--line-soft); text-anchor:middle; }
+    .brkT{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; }
+    .chipG rect{ rx:12; }
+    .chipG text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    .noteT{ font-family:var(--uiFont); font-weight:800; text-anchor:middle; }
+    /* panel: linear relationship */
+    .linCard .pHead{ margin-bottom:5px; }
+    #graphWrap{ position:relative; width:100%; }
+    #graph{ display:block; width:100%; }
+    #graph text{ font-family:var(--uiFont); font-weight:800; }
+    #graph .mT{ font-family:var(--mathFont); font-weight:700; }
+    .eqBox{ margin-top:8px; display:grid; gap:4px; }
+    .eqBox .eqW{ font-size:.82rem; font-weight:850; color:var(--muted); }
+    .eqBox .eqS{ font-family:var(--mathFont); font-weight:700; font-size:1.3rem; color:var(--line); line-height:1.2; }
+    .eqBox .eqS i{ font-style:italic; }
+    .eqBox .grad{ display:inline-block; font-size:.74rem; font-weight:900; color:var(--purple-dark); background:rgba(124,58,237,.1);
+      border:1px solid rgba(124,58,237,.25); border-radius:999px; padding:4px 10px; justify-self:start; }
+    .tv{ margin-top:9px; display:grid; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; font-family:var(--mathFont); font-weight:700; }
+    .tv .tr{ display:grid; grid-template-columns:var(--tcols); }
+    .tv .tr > span{ padding:5px 2px; text-align:center; font-size:.92rem; border-left:1px solid var(--border); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .tv .tr > span:first-child{ border-left:none; background:#f8fafc; font-family:var(--uiFont); font-weight:850; font-size:.72rem; color:var(--muted); display:flex; align-items:center; justify-content:center; }
+    .tv .tr.h{ border-bottom:1.5px solid var(--border); background:#f8fafc; }
+    .tv .tr.h > span{ color:var(--line); }
+    .tv .tr > span.qm{ color:var(--line-soft); }
+    .tv .tr > span.got{ color:var(--line); }
+    .tv .tr > span.ansC{ color:var(--green-dark); }
+    /* panel: question controls */
+    .side{ overflow:auto; }
+    .storyPanel{ min-height:172px; }
+    .qGrid{ display:grid; gap:7px; }
+    .inRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .inRow .lbl{ font-weight:900; font-size:.86rem; color:var(--line); }
+    .inRow .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .dayRow{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .dayBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:11px; padding:5px 8px; cursor:pointer;
+      font-weight:900; font-size:.76rem; color:var(--line); text-align:left; transition:.14s ease; line-height:1.2; }
+    .dayBtn small{ display:block; font-weight:800; font-size:.63rem; color:var(--line-soft); }
+    .dayBtn:hover{ transform:translateY(-1px); border-color:var(--d); }
+    .dayBtn[aria-pressed="true"]{ border-color:var(--d); background:var(--t); color:var(--d); }
+    .dayBtn[aria-pressed="true"] small{ color:var(--d); opacity:.75; }
+    .askRow{ display:flex; gap:5px; flex-wrap:wrap; }
+    .askRow .chipBtn{ padding:6px 9px; font-size:.78rem; }
+    .sLine .m .cB{ color:var(--blue-dark); } .sLine .m .cO{ color:var(--orange-dark); } .sLine .m .cG{ color:var(--green-dark); }
+    .sLine .m .cP{ color:var(--purple-dark); } .sLine .m .cR{ color:var(--red); }
+    .sLine .m .cD{ color:var(--dayD,var(--orange-dark)); }
+    .hint .cB{ color:var(--blue-dark); } .hint .cO{ color:var(--orange-dark); } .hint .cG{ color:var(--green-dark); } .hint .cP{ color:var(--purple-dark); }
+    @media (max-width:980px){ #graph{ max-height:220px; } }
+    @media (max-height:880px){
+      .pNote{ display:none; } .panel{ padding:8px 12px; } .qGrid{ gap:6px; } .qGrid .numIn{ height:34px; font-size:1.2rem; }
+      .keyHint{ display:none; } .stepper button{ height:32px; width:34px; } .stepper input{ height:32px; font-size:1.15rem; }
+      .eqBox{ margin-top:6px; gap:3px; } .eqBox .eqS{ font-size:1.08rem; } .eqBox .grad{ padding:3px 8px; font-size:.7rem; }
+      .tv{ margin-top:6px; } .tv .tr > span{ padding:3px 2px; font-size:.84rem; }
+      .dayBtn{ padding:3px 7px; font-size:.72rem; } .dayBtn small{ font-size:.6rem; }
+      .storyPanel{ min-height:132px; }
+      .side{ gap:9px; }
+    }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Earning Money</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Wages questions land on</span>
+              <select id="daySel" aria-label="Which day types random wages questions use">
+                <option value="any" selected>Any day type</option>
+                <option value="wk">Weekdays only</option>
+                <option value="pen">Penalty days only</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
+            <p class="settingsNote">Friendly questions keep every answer in exact dollars and cents. Off, rates and salaries look like real ones and answers round to the nearest cent.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="symToggle" checked><span class="track"></span><span>Equation in symbols (P&nbsp;=&nbsp;57.75n)</span></label>
+            <label class="sw"><input type="checkbox" id="compareToggle" checked><span class="track"></span><span>Wages: compare every day's rate at the end</span></label>
+            <label class="sw"><input type="checkbox" id="flatToggle" checked><span class="track"></span><span>Overtime: compare with a flat rate</span></label>
+            <label class="sw"><input type="checkbox" id="trapToggle" checked><span class="track"></span><span>Salary: show the &ldquo;4 weeks&rdquo; trap</span></label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <span class="toolLink soon">Worksheet Creator<small>Coming soon</small></span>
+            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/financial-mathematics-a.html">Financial Mathematics A — Whole Topic Quiz<small>Wages, overtime and more; set it as a task</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/counting-strategies-linear/">Counting Strategies for Linear Relationships<small>The same gradient idea, built in Stage 4</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/">Financial Expectation Spinner<small>Expected return over repeated trials</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Wages or salary">
+            <button class="modeBtn" id="modeWage" role="tab" aria-selected="true" type="button" title="Wages (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/></svg></span>
+              <span class="txt">Wages<small>paid by the hour</small></span>
+            </button>
+            <button class="modeBtn" id="modeOT" role="tab" aria-selected="false" type="button" title="A week with overtime (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L13 13L19 4"/><circle cx="13" cy="13" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+              <span class="txt">Overtime<small>a week past 38 h</small></span>
+            </button>
+            <button class="modeBtn" id="modeSal" role="tab" aria-selected="false" type="button" title="Salary (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/></svg></span>
+              <span class="txt">Salary<small>paid for the year</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-FIN-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="qWords" id="qWords" aria-live="polite"></div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="The pay, drawn"></svg>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <div class="miniSteps" id="miniSteps" hidden>
+          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The question">
+          <div class="pHead"><span class="pTitle">The question</span></div>
+          <div class="qGrid" id="qWage">
+            <div class="inRow"><span class="lbl">Hourly rate</span><span class="unit">$</span><input class="numIn" id="wRate" type="number" inputmode="decimal" step="0.5" min="10" max="150" aria-label="Hourly rate in dollars"><span class="unit">an hour</span></div>
+            <div class="dayRow" id="dayRow" role="group" aria-label="Day type"></div>
+            <div class="inRow"><span class="lbl">Hours worked</span>
+              <div class="stepper"><button type="button" id="wHm" aria-label="One hour fewer">&minus;</button><input id="wH" type="number" inputmode="numeric" min="1" max="12" aria-label="Hours worked"><button type="button" id="wHp" aria-label="One hour more">+</button></div>
+            </div>
+          </div>
+          <div class="qGrid" id="qOT" hidden>
+            <div class="inRow"><span class="lbl">Ordinary rate</span><span class="unit">$</span><input class="numIn" id="oRate" type="number" inputmode="decimal" step="0.5" min="10" max="150" aria-label="Ordinary hourly rate in dollars"><span class="unit">an hour</span></div>
+            <div class="inRow"><span class="lbl">Ordinary hours</span>
+              <select id="oThresh" class="numIn" style="width:5.4em;font-size:1.15rem" aria-label="Ordinary hours before overtime"><option>35</option><option selected>38</option><option>40</option></select>
+              <span class="unit">then time-and-a-half</span></div>
+            <div class="inRow"><span class="lbl">Hours worked</span>
+              <div class="stepper"><button type="button" id="oHm" aria-label="One hour fewer">&minus;</button><input id="oH" type="number" inputmode="numeric" aria-label="Hours worked this week"><button type="button" id="oHp" aria-label="One hour more">+</button></div>
+            </div>
+          </div>
+          <div class="qGrid" id="qSal" hidden>
+            <div class="askRow" role="group" aria-label="What is given">
+              <button class="chipBtn" id="givYear" type="button" aria-pressed="true">A salary (a year)</button>
+              <button class="chipBtn" id="givWeek" type="button" aria-pressed="false">A weekly pay</button>
+            </div>
+            <div class="inRow"><span class="lbl" id="sAmtLbl">Salary</span><span class="unit">$</span><input class="numIn" id="sAmt" type="number" inputmode="numeric" style="width:6.6em" aria-label="The amount in dollars"><span class="unit" id="sAmtUnit">a year</span></div>
+            <div class="inRow"><span class="lbl">Find</span>
+              <span class="askRow" id="askRow" role="group" aria-label="Which pay period to find"></span>
+            </div>
+          </div>
+          <p class="pNote" id="qNote"></p>
+        </section>
+
+        <section class="card panel linCard" aria-label="The linear relationship">
+          <div class="pHead"><span class="pTitle">The linear relationship</span></div>
+          <div id="graphWrap"><svg id="graph" role="img" aria-label="Graph of pay against time"></svg></div>
+          <div class="eqBox" id="eqBox"></div>
+          <div class="tv" id="tbl" hidden></div>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle">The steps</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> mode &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen &middot; <kbd>P</kbd> panel</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  /* ---------------- money: integer CENTS everywhere ---------------- */
+  function fmt$(c, two){
+    const d = Math.floor(Math.abs(c) / 100), ct = Math.abs(c) % 100;
+    return (c < 0 ? "−$" : "$") + d.toLocaleString("en-AU") + (two || ct ? "." + String(ct).padStart(2, "0") : "");
+  }
+  const fmtAxis = c => { const d = Math.round(c / 100); return d >= 10000 ? "$" + Math.round(d / 1000) + "k" : "$" + d.toLocaleString("en-AU"); };
+  const mulC = (c, m) => Math.round(c * m);                 /* penalty rate, in cents */
+  const mulExact = (c, m) => Math.abs(c * m - Math.round(c * m)) < 1e-9;
+  const divC = (c, n) => Math.round(c / n);
+  const fmtMult = m => m === 1.5 ? "1½" : m === 2.5 ? "2½" : String(m);
+
+  /* ---------------- scenario data ---------------- */
+  const DAY = {
+    wk:  { name:"Weekday",        word:"the ordinary rate",   m:1,   c:"#2563eb", d:"#1d4ed8", t:"rgba(37,99,235,.1)" },
+    sat: { name:"Saturday",       word:"time-and-a-half",     m:1.5, c:"#f97316", d:"#c2410c", t:"rgba(249,115,22,.12)" },
+    sun: { name:"Sunday",         word:"double time",         m:2,   c:"#7c3aed", d:"#5b21b6", t:"rgba(124,58,237,.11)" },
+    ph:  { name:"Public holiday", word:"two-and-a-half times the ordinary rate", m:2.5, c:"#db2777", d:"#9d174d", t:"rgba(219,39,119,.1)" }
+  };
+  const DAY_KEYS = ["wk", "sat", "sun", "ph"];
+  const NAMES = ["Ruben","Priya","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Marco","Lily"];
+  const WAGE_JOBS = ["lifeguard","barista","retail assistant","kitchen hand","pharmacy assistant","swim instructor","waiter","cinema attendant","labourer","dog groomer"];
+  const SAL_JOBS = ["graduate teacher","nurse","accountant","engineer","radiographer","physiotherapist","journalist","town planner"];
+  const PERIODS = { week:{ n:52, name:"week", adv:"each week", Name:"Weekly" }, fortnight:{ n:26, name:"fortnight", adv:"each fortnight", Name:"Fortnightly" },
+                    month:{ n:12, name:"month", adv:"each month", Name:"Monthly" }, year:{ n:1, name:"year", adv:"a year", Name:"Yearly" } };
+
+  /* ---------------- state ---------------- */
+  const S = {
+    mode:"wage", step:0, pr:1, anim:0, gyFam:0, lastName:"",
+    q:{ wage:null, ot:null, sal:null },
+    set:{ days:"any", friendly:true, symbols:true, compare:true, flat:true, trap:true }
+  };
+  const STORE = "mmt.earningMoney.v1";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  const an = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+  function person(jobs){
+    let n = pick(NAMES); if(n === S.lastName) n = pick(NAMES);
+    S.lastName = n;
+    return { name:n, job:pick(jobs) };
+  }
+  /* friendly hourly rates end .00/.50, so every penalty rate is exact cents */
+  function randRate(){ return S.set.friendly ? rnd(48, 109) * 50 : rnd(2200, 5600); }
+
+  function makeWage(){
+    const p = person(WAGE_JOBS);
+    let day = "wk";
+    if(S.set.days === "any") day = pick(DAY_KEYS);
+    else if(S.set.days === "pen") day = pick(["sat", "sun", "ph"]);
+    return { ...p, rateC:randRate(), day, H:rnd(5, 9) };
+  }
+  function makeOT(){
+    const p = person(WAGE_JOBS);
+    const thresh = Number($("oThresh").value) || 38;
+    return { ...p, rateC:randRate(), thresh, worked:thresh + rnd(2, 7) };
+  }
+  function makeSal(){
+    const p = person(SAL_JOBS);
+    const given = Math.random() < .68 ? "year" : "week";
+    const k = rnd(360, 780);                      /* annual = 156k → week 3k, fortnight 6k, month 13k: whole dollars */
+    const annualC = S.set.friendly ? 156 * k * 100 : rnd(5600, 13800) * 1000;
+    const asks = given === "year" ? ["week", "fortnight", "month"] : ["year", "fortnight", "month"];
+    return { ...p, annualC, given, ask:pick(asks) };
+  }
+
+  /* derived values (cents) */
+  function dWage(q){
+    const m = DAY[q.day].m, payC = mulC(q.rateC, m);
+    return { m, payC, ansC:payC * q.H, exact:mulExact(q.rateC, m) };
+  }
+  function dOT(q){
+    const otC = mulC(q.rateC, 1.5), extra = q.worked - q.thresh;
+    const ordC = q.rateC * q.thresh, opC = otC * extra;
+    return { otC, extra, ordC, opC, totC:ordC + opC, flatC:q.rateC * q.worked, exact:mulExact(q.rateC, 1.5) };
+  }
+  function dSal(q){
+    const A = q.annualC;
+    return { A, wk:divC(A, 52), fn:divC(A, 26), mo:divC(A, 12),
+             ex:{ wk:A % 52 === 0, fn:A % 26 === 0, mo:A % 12 === 0 } };
+  }
+  const D = () => S.mode === "wage" ? dWage(S.q.wage) : S.mode === "ot" ? dOT(S.q.ot) : dSal(S.q.sal);
+
+  /* ---------------- the steps (data) ---------------- */
+  const cB = v => `<span class="cB">${v}</span>`, cO = v => `<span class="cO">${v}</span>`, cG = v => `<span class="cG">${v}</span>`,
+        cP = v => `<span class="cP">${v}</span>`, cR = v => `<span class="cR">${v}</span>`;
+  const cD = (q, v) => `<span style="color:${DAY[q.day].d}">${v}</span>`;
+  const COUNT_TO = 3;                                        /* count the first 3 hours by hand, then multiply */
+  const roundNote = ex => ex ? "" : ` <span class="w">(to the nearest cent)</span>`;
+
+  function stepsWage(){
+    const q = S.q.wage, d = dWage(q), day = DAY[q.day], out = [];
+    if(q.day !== "wk"){
+      out.push({ ph:"base", t:"The ordinary rate", m:`1 h → ${cB(fmt$(q.rateC, true))}`,
+        tip:`On an ordinary weekday, one hour's work earns ${fmt$(q.rateC, true)}.` });
+      out.push({ ph:"pen", t:`${day.name} pays ${day.word}`, btn:"The penalty rate",
+        m:`${day.m} × ${fmt$(q.rateC, true)} = ${cD(q, fmt$(d.payC, true))}${roundNote(d.exact)}`,
+        tip: q.day === "sat" ? "The hour grows: the whole hour's pay, plus half as much again." :
+             q.day === "sun" ? "The hour grows: every hour is worth two ordinary hours." :
+             "The hour grows: every hour is worth two and a half ordinary hours." });
+    } else {
+      out.push({ ph:"base", t:"One hour's pay", m:`1 h → ${cB(fmt$(d.payC, true))}`,
+        tip:"Every hour worked earns the same amount again." });
+    }
+    if(q.H > 2) out.push({ ph:"count", t:"Count on, hour by hour", btn:"Count the hours",
+      m:`2 h → ${fmt$(2 * d.payC, true)} &nbsp;·&nbsp; 3 h → ${fmt$(3 * d.payC, true)}`,
+      tip:`Adding ${fmt$(d.payC, true)} every hour works — but ${q.name} worked ${q.H} hours. There has to be a faster way.` });
+    if(q.H > 1) out.push({ ph:"times", t:`${q.H} hours is ${q.H} lots of ${fmt$(d.payC, true)}`, btn:"Multiply instead",
+      m:`${q.H} × ${fmt$(d.payC, true)} = <span class="q">?</span>`,
+      tip:"One multiplication replaces all the counting. On the graph, the hourly rate is the gradient." });
+    out.push({ ph:"ans", t:"The answer", btn:"The answer",
+      m:`${q.H} × ${fmt$(d.payC, true)} = ${cG(fmt$(d.ansC))}`,
+      tip:"Read it off the graph too: across to the hours, up to the line, across to the pay." });
+    if(S.set.compare) out.push({ ph:"family", t:"Every day is a different line", btn:"Compare the days",
+      m: DAY_KEYS.map(k => `<span style="color:${DAY[k].d}">${fmt$(mulC(q.rateC, DAY[k].m), true)}</span>`).join(" · "),
+      tip:"Same hours, different gradient: a penalty rate multiplies the slope of the line." });
+    return out;
+  }
+  function stepsOT(){
+    const q = S.q.ot, d = dOT(q), out = [];
+    out.push({ ph:"week", t:"The week", m:`${cB(q.worked)} hours`,
+      tip:`More than ${q.thresh} hours — is every hour paid the same?` });
+    out.push({ ph:"ord", t:"Ordinary time", btn:"Ordinary time",
+      m:`${q.thresh} × ${fmt$(q.rateC, true)} = ${cB(fmt$(d.ordC))}`,
+      tip:`The first ${q.thresh} hours are at the ordinary rate: the line climbs ${fmt$(q.rateC, true)} an hour.` });
+    out.push({ ph:"orate", t:`After ${q.thresh} hours: time-and-a-half`, btn:"The overtime rate",
+      m:`1.5 × ${fmt$(q.rateC, true)} = ${cO(fmt$(d.otC, true))}${roundNote(d.exact)}`,
+      tip:"Every hour past the ordinary hours grows by half." });
+    out.push({ ph:"opay", t:"The overtime pay", btn:"The overtime pay",
+      m:`${d.extra} × ${fmt$(d.otC, true)} = ${cO(fmt$(d.opC))}`,
+      tip:`The graph bends at ${q.thresh} hours — the gradient jumps from ${fmt$(q.rateC, true)} to ${fmt$(d.otC, true)}.` });
+    out.push({ ph:"tot", t:"Add the two parts", btn:"The total",
+      m:`${cB(fmt$(d.ordC))} + ${cO(fmt$(d.opC))} = ${cG(fmt$(d.totC))}` });
+    if(S.set.flat) out.push({ ph:"flat", t:"What a flat rate would have paid", btn:"Compare a flat rate",
+      m:`${q.worked} × ${fmt$(q.rateC, true)} = <span class="q">${fmt$(d.flatC)}</span> <span class="w">flat — overtime paid ${fmt$(d.totC - d.flatC)} more</span>`,
+      tip:`If the line never bent: ${fmt$(d.flatC)}. Overtime earned ${fmt$(d.totC - d.flatC)} more.` });
+    return out;
+  }
+  function stepsSal(){
+    const q = S.q.sal, d = dSal(q), out = [];
+    const ansT = p => q.ask === p ? "The answer: " : "";
+    if(q.given === "year"){
+      out.push({ ph:"sal", t:"The salary", m:`${cB(fmt$(d.A))} a year`,
+        tip:`A salary is for the YEAR — however many hours each week holds. And 1 year = 52 weeks.` });
+      out.push({ ph:"cut", t:"Cut the year into 52 weeks", btn:"Cut the year", m:`52 equal weeks`,
+        tip:"Every week of the year is worth the same share of the salary." });
+      out.push({ ph:"week", t:ansT("week") + "One week's pay", btn:"One week",
+        m:`${fmt$(d.A)} ÷ 52 = ${(q.ask === "week" ? cG : cB)(fmt$(d.wk))}${roundNote(d.ex.wk)}` });
+    } else {
+      out.push({ ph:"sal", t:"The weekly pay", m:`${cB(fmt$(d.wk))} a week`,
+        tip:"Paid by the week — what does a whole year add up to? 1 year = 52 weeks." });
+      out.push({ ph:"cut", t:"A year is 52 of these weeks", btn:"Build the year", m:`52 weeks of ${fmt$(d.wk)}`,
+        tip:"Stack 52 weekly pays along the year." });
+      out.push({ ph:"week", t:ansT("year") + "The yearly total", btn:"Multiply",
+        m:`52 × ${fmt$(d.wk)} = ${(q.ask === "year" ? cG : cB)(fmt$(d.A))}` });
+    }
+    out.push({ ph:"line", t:"Pay builds steadily", btn:"The line",
+      m:`earned = ${fmt$(d.wk)} × weeks`,
+      tip:`The weekly pay is the gradient: every week climbs ${fmt$(d.wk)}. After 52 weeks the line reaches the whole salary.` });
+    out.push({ ph:"fn", t:ansT("fortnight") + "Fortnightly pay", btn:"Fortnights",
+      m:`${fmt$(d.A)} ÷ 26 = ${(q.ask === "fortnight" ? cG : cO)(fmt$(d.fn))}${roundNote(d.ex.fn)}`,
+      tip:"26 fortnights a year — every second payday, twice the climb." });
+    out.push({ ph:"mo", t:ansT("month") + "Monthly pay", btn:"Months",
+      m:`${fmt$(d.A)} ÷ 12 = ${(q.ask === "month" ? cG : cP)(fmt$(d.mo))}${roundNote(d.ex.mo)}`,
+      tip:"12 paydays a year. On the bars, one month is wider than 4 weeks." });
+    if(S.set.trap) out.push({ ph:"trap", t:"A month is not 4 weeks", btn:"The trap",
+      m:`4 × ${fmt$(d.wk)} = ${cR(fmt$(4 * d.wk))} <span class="w">too little — a month is</span> ${cP(fmt$(d.mo))}`,
+      tip:`12 lots of 4 weeks covers only 48 weeks. A year is 52 weeks, so a month is 52 ÷ 12 ≈ 4.3 weeks of pay.` });
+    out.push({ ph:"check", t:"Every period rebuilds the salary", btn:"Check it",
+      m:`52 × ${fmt$(d.wk)} = 26 × ${fmt$(d.fn)} = 12 × ${fmt$(d.mo)} ${d.ex.wk && d.ex.fn && d.ex.mo ? "=" : "≈"} ${cG(fmt$(d.A))}` });
+    return out;
+  }
+  let ST = [];
+  const buildSteps = () => { ST = S.mode === "wage" ? stepsWage() : S.mode === "ot" ? stepsOT() : stepsSal(); };
+  const phIdx = name => ST.findIndex(s => s.ph === name);
+  const ph = () => ST[Math.min(S.step, ST.length - 1)].ph;
+  /* progress of a phase: 0 before it, S.pr while it is the current step, 1 after */
+  function prOf(name){
+    const i = phIdx(name);
+    if(i < 0 || S.step < i) return 0;
+    if(S.step > i) return 1;
+    return S.pr;
+  }
+
+  /* ---------------- the question sentence + statement ---------------- */
+  function paintWords(){
+    const money = v => `<span class="money">${v}</span>`;
+    let html = "";
+    if(S.mode === "wage"){
+      const q = S.q.wage, day = DAY[q.day];
+      const where = q.day === "wk" ? "" : ` on ${q.day === "ph" ? "a public holiday" : day.name} — ${day.word}`;
+      html = `${q.name} works as ${an(q.job)} for ${money(fmt$(q.rateC, true))} an hour. What does ${q.H === 1 ? "1 hour" : q.H + " hours"}${where} pay?`;
+    } else if(S.mode === "ot"){
+      const q = S.q.ot;
+      html = `${q.name}'s award pays ${money(fmt$(q.rateC, true))} an hour for the first ${q.thresh} hours each week, then time-and-a-half. This week ${q.name} worked ${money(q.worked)} hours. What is the pay?`;
+    } else {
+      const q = S.q.sal, d = dSal(q);
+      const given = q.given === "year" ? `is on a salary of ${money(fmt$(d.A))} a year` : `is paid ${money(fmt$(d.wk))} a week`;
+      html = `${q.name}, ${an(q.job)}, ${given}. What is that ${PERIODS[q.ask].adv}? <span style="color:var(--line-soft)">(1 year = 52 weeks)</span>`;
+    }
+    $("qWords").innerHTML = html;
+  }
+  function paintStmt(){
+    const s = ST[Math.min(S.step, ST.length - 1)];
+    $("stmt").innerHTML = s && s.m ? s.m : "";
+  }
+
+  /* ---------------- SVG helpers ---------------- */
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, str, cls, size, fill){
+    const t = el("text", { x, y, class:cls || "" }, parent);
+    if(size) t.setAttribute("font-size", size);
+    if(fill) t.setAttribute("fill", fill);
+    t.textContent = str; return t;
+  }
+  function chip(parent, cx, cy, label, fill, stroke, colour, size){
+    const g = el("g", { class:"chipG" }, parent);
+    const w = label.length * size * .58 + 26, h = size * 1.9;
+    el("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:h / 2.4, fill, stroke, "stroke-width":1.5 }, g);
+    txt(g, cx, cy, label, "", size, colour).setAttribute("dy", "0.05em");
+    return g;
+  }
+  function bracket(parent, x0, x1, y, label, colour, size, below){
+    const g = el("g", {}, parent), d = below ? 1 : -1, lift = 7;
+    el("path", { d:`M${x0},${y} L${x0},${y + d * lift} L${x1},${y + d * lift} L${x1},${y}`, fill:"none", stroke:colour, "stroke-width":2 }, g);
+    txt(g, (x0 + x1) / 2, y + d * (lift + (below ? size + 4 : 8)), label, "brkT", size, colour);
+    return g;
+  }
+
+  /* ---------------- board: wages ---------------- */
+  function renderWage(svg, W, H){
+    const q = S.q.wage, d = dWage(q), day = DAY[q.day];
+    const u = clamp(Math.min(W / 900, H / 420), .62, 1.15);
+    const fam = prOf("family");
+    const main = el("g", { opacity:String(1 - fam) }, svg);
+    const topPad = 58 * u, botPad = 56 * u, sidePad = 34;
+    const base = H - botPad, BH = base - topPad;
+    if(fam < 1){
+      /* blocks for the scenario */
+      const n = q.H, gap = 10 * u;
+      const bw = Math.min(120 * u, (W - 2 * sidePad - (n - 1) * gap) / n);
+      const x0 = (W - (n * bw + (n - 1) * gap)) / 2;
+      const scale = (BH * .92) / d.payC;
+      const baseH = q.rateC * scale, extraH = (d.payC - q.rateC) * scale;
+      const grow = q.day === "wk" ? 1 : easeIO(prOf("pen"));
+      const nCount = Math.min(COUNT_TO, q.H) - 1;                 /* blocks landing during the count step */
+      const cPr = prOf("count");
+      const landed = phIdx("count") < 0 ? 0 : Math.floor(cPr * nCount + 1e-6);
+      const labEvery = bw >= 56 * u;
+      el("line", { x1:sidePad, y1:base, x2:W - sidePad, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, main);
+      for(let i = 0; i < n; i++){
+        const x = x0 + i * (bw + gap);
+        let state;                                                /* how present block i is */
+        if(i === 0) state = "solid";
+        else if(i <= nCount){
+          const sub = clamp(cPr * nCount - (i - 1), 0, 1);
+          if(sub <= 0) state = "none"; else state = sub < 1 ? sub : "solid";
+        } else {
+          const o = prOf("times"), f = prOf("ans");
+          state = o <= 0 ? "none" : f >= 1 ? "solid" : f > 0 ? { fill:clamp(f * n - i, 0, 1) } : "outline";
+        }
+        if(state === "none") continue;
+        const g = el("g", {}, main);
+        const partial = typeof state === "number" ? easeOut(state) : 1;
+        const bh = baseH * partial, eh = extraH * grow * partial;
+        const outline = state === "outline" || (typeof state === "object" && state.fill <= 0);
+        const fillPr = typeof state === "object" ? easeOut(state.fill) : 1;
+        const op = outline ? .9 : 1;
+        /* base (ordinary) part */
+        el("rect", { x, y:base - bh, width:bw, height:Math.max(0, bh), rx:7 * u,
+          fill: outline ? "none" : `rgba(37,99,235,${.78 * fillPr + .0})`, stroke: outline ? "var(--line-soft)" : "#1d4ed8",
+          "stroke-width":outline ? 2 : 1.6, "stroke-dasharray":outline ? "6 5" : "none", opacity:op }, g);
+        /* penalty extra on top */
+        if(eh > 0.5) el("rect", { x, y:base - bh - eh, width:bw, height:eh, rx:7 * u,
+          fill: outline ? "none" : day.c, stroke: outline ? "var(--line-soft)" : day.d,
+          "stroke-width":outline ? 2 : 1.6, "stroke-dasharray":outline ? "6 5" : "none",
+          opacity:outline ? op : .55 + .45 * fillPr }, g);
+        if(eh > 0.5 && !outline) el("line", { x1:x + 3, y1:base - bh, x2:x + bw - 3, y2:base - bh, stroke:"#fff", "stroke-width":1.4, "stroke-dasharray":"4 4", opacity:.8 }, g);
+        /* labels */
+        if(partial === 1 && (labEvery || i === 0)){
+          txt(g, x + bw / 2, base - bh - eh - 8 * u, fmt$(d.payC, true), "blkLab", Math.round(clamp(bw * .24, 11, 17)), outline ? "var(--line-soft)" : (q.day === "wk" ? "#1d4ed8" : day.d));
+        }
+        if(i === 0 && q.day !== "wk" && grow > .97){
+          txt(g, x + bw / 2, base - bh - eh / 2, "×" + fmtMult(day.m), "blkLab", Math.round(clamp(bw * .26, 11, 18)), "#fff").setAttribute("dy", "0.35em");
+        }
+        txt(g, x + bw / 2, base + 19 * u, String(i + 1), "hrLab", Math.round(14 * u + 2));
+      }
+      /* bracket + running total */
+      const tPr = prOf("times");
+      if(tPr > 0 && q.H > 1){
+        const g = el("g", { opacity:String(easeIO(tPr)) }, main);
+        bracket(g, x0, x0 + n * bw + (n - 1) * gap, base + 26 * u, `${q.H} hours`, "var(--line)", Math.round(14 * u + 3), true);
+      }
+      const shown = 1 + landed;
+      const ansPr = prOf("ans");
+      let chipTxt, chipCol, chipFill, chipStroke;
+      if(ansPr > 0){ chipTxt = `${q.H} h → ${fmt$(d.ansC)}`; chipCol = "var(--green-dark)"; chipFill = "rgba(34,197,94,.12)"; chipStroke = "rgba(21,128,61,.4)"; }
+      else if(tPr > 0){ chipTxt = `${q.H} h → ?`; chipCol = "var(--line-soft)"; chipFill = "#f8fafc"; chipStroke = "var(--border)"; }
+      else { chipTxt = `${shown} h → ${fmt$(shown * d.payC, true)}`; chipCol = "var(--line)"; chipFill = "#f8fafc"; chipStroke = "var(--border)"; }
+      if(prOf("base") > 0 || q.day !== "wk") chip(main, W / 2, topPad / 2, chipTxt, chipFill, chipStroke, chipCol, Math.round(16 * u + 3));
+    }
+    /* the compare scene: one hour of each day, side by side */
+    if(fam > 0){
+      const g = el("g", { opacity:String(easeIO(fam)) }, svg);
+      const n = 4, gap = Math.max(26 * u, W * .035);
+      const bw = Math.min(150 * u, (W - 2 * sidePad - (n - 1) * gap) / n);
+      const x0 = (W - (n * bw + (n - 1) * gap)) / 2;
+      const scale = (BH * .9) / mulC(q.rateC, 2.5);
+      el("line", { x1:sidePad, y1:base, x2:W - sidePad, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, g);
+      DAY_KEYS.forEach((k, i) => {
+        const dd = DAY[k], x = x0 + i * (bw + gap);
+        const bh = q.rateC * scale, eh = (mulC(q.rateC, dd.m) - q.rateC) * scale;
+        el("rect", { x, y:base - bh, width:bw, height:bh, rx:7 * u, fill:"rgba(37,99,235,.78)", stroke:"#1d4ed8", "stroke-width":1.6 }, g);
+        if(eh > .5){
+          el("rect", { x, y:base - bh - eh, width:bw, height:eh, rx:7 * u, fill:dd.c, stroke:dd.d, "stroke-width":1.6, opacity:.92 }, g);
+          el("line", { x1:x + 3, y1:base - bh, x2:x + bw - 3, y2:base - bh, stroke:"#fff", "stroke-width":1.4, "stroke-dasharray":"4 4", opacity:.8 }, g);
+        }
+        txt(g, x + bw / 2, base - bh - eh - 9 * u, fmt$(mulC(q.rateC, dd.m), true), "blkLab", Math.round(clamp(bw * .22, 12, 18)), dd.d);
+        if(dd.m > 1) txt(g, x + bw / 2, base - bh - eh / 2, "×" + fmtMult(dd.m), "blkLab", Math.round(clamp(bw * .22, 11, 16)), "#fff").setAttribute("dy", "0.35em");
+        txt(g, x + bw / 2, base + 20 * u, dd.name, "hrLab", Math.round(clamp(bw * .16, 10, 14)));
+      });
+      chip(g, W / 2, topPad / 2, "one hour on each day", "#f8fafc", "var(--border)", "var(--muted)", Math.round(14 * u + 3));
+    }
+    svg.setAttribute("aria-label", `${q.H} hour blocks of ${fmt$(d.payC, true)} each`);
+  }
+
+  /* ---------------- board: overtime ---------------- */
+  function renderOT(svg, W, H){
+    const q = S.q.ot, d = dOT(q);
+    const u = clamp(Math.min(W / 900, H / 420), .62, 1.15);
+    const topPad = 56 * u, botPad = (S.set.flat ? 112 : 84) * u, sidePad = 40;
+    const base = H - botPad, BH = base - topPad;
+    const n = q.worked, gap = 2;
+    const bw = (W - 2 * sidePad - (n - 1) * gap) / n;
+    const x0 = sidePad;
+    const scale = (BH * .9) / d.otC;
+    const baseH = q.rateC * scale, extraH = (d.otC - q.rateC) * scale;
+    const wPr = prOf("week"), ordPr = easeIO(prOf("ord")), grow = easeIO(prOf("orate"));
+    const shown = Math.ceil(easeOut(wPr) * n);
+    el("line", { x1:sidePad - 8, y1:base, x2:W - sidePad + 8, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, svg);
+    for(let i = 0; i < n; i++){
+      if(i >= shown) break;
+      const x = x0 + i * (bw + gap), ot = i >= q.thresh;
+      /* the base of EVERY hour is the ordinary hour, blue — overtime adds the orange loading on top */
+      el("rect", { x, y:base - baseH, width:Math.max(1.2, bw - .6), height:baseH, rx:2.5,
+        fill:`rgba(37,99,235,${.25 + .5 * ordPr})`, stroke:(ordPr > 0 ? "#1d4ed8" : "var(--line-soft)"), "stroke-width":.8 }, svg);
+      if(ot && grow > 0){
+        const eh = extraH * grow;
+        el("rect", { x, y:base - baseH - eh, width:Math.max(1.2, bw - .6), height:eh, rx:2.5, fill:DAY.sat.c, stroke:DAY.sat.d, "stroke-width":.8, opacity:.9 }, svg);
+      }
+    }
+    /* hour axis marks */
+    [0, 10, 20, 30, q.thresh, n].forEach(v => {
+      if(v > n) return;
+      if(v !== q.thresh && v !== 0 && Math.abs(v - q.thresh) < 4) return;
+      const x = x0 + v * (bw + gap) - (v ? gap : 0);
+      txt(svg, x, base + 19 * u, String(v), "hrLab", Math.round(12 * u + 2));
+    });
+    /* threshold line */
+    const tx = x0 + q.thresh * (bw + gap) - gap / 2;
+    el("line", { x1:tx, y1:topPad - 8, x2:tx, y2:base + 4, stroke:"var(--line)", "stroke-width":2, "stroke-dasharray":"7 5" }, svg);
+    txt(svg, tx, topPad - 16, `${q.thresh} h — ordinary hours end`, "noteT", Math.round(12 * u + 2), "var(--line)");
+    /* brackets */
+    if(ordPr > 0){
+      const g = el("g", { opacity:String(ordPr) }, svg);
+      bracket(g, x0, tx - 3, base + 28 * u, `${q.thresh} × ${fmt$(q.rateC, true)} = ${fmt$(d.ordC)}`, "#1d4ed8", Math.round(13 * u + 3), true);
+    }
+    const opPr = easeIO(prOf("opay"));
+    if(opPr > 0){
+      const g = el("g", { opacity:String(opPr) }, svg);
+      bracket(g, tx + 3, x0 + n * (bw + gap) - gap, base + 28 * u, `${d.extra} × ${fmt$(d.otC, true)} = ${fmt$(d.opC)}`, DAY.sat.d, Math.round(13 * u + 3), true);
+    }
+    const totPr = easeIO(prOf("tot"));
+    if(totPr > 0){
+      const g = el("g", { opacity:String(totPr) }, svg);
+      chip(g, W / 2, topPad / 2 - 6, `${fmt$(d.ordC)} + ${fmt$(d.opC)} = ${fmt$(d.totC)}`, "rgba(34,197,94,.12)", "rgba(21,128,61,.4)", "var(--green-dark)", Math.round(15 * u + 3));
+    }
+    const flPr = easeIO(prOf("flat"));
+    if(flPr > 0){
+      const g = el("g", { opacity:String(flPr) }, svg);
+      chip(g, W / 2, base + 88 * u, `flat rate: ${q.worked} × ${fmt$(q.rateC, true)} = ${fmt$(d.flatC)} — overtime adds ${fmt$(d.totC - d.flatC)}`,
+        "#f8fafc", "var(--border)", "var(--muted)", Math.round(12.5 * u + 2.5));
+    }
+    svg.setAttribute("aria-label", `${q.worked} hour blocks; the ${d.extra} past ${q.thresh} hours are taller: time-and-a-half.`);
+  }
+
+  /* ---------------- board: salary ---------------- */
+  function renderSalary(svg, W, H){
+    const q = S.q.sal, d = dSal(q);
+    const u = clamp(Math.min(W / 900, H / 430), .62, 1.15);
+    const x0 = 38, x1 = W - 36, span = x1 - x0;
+    const upFrom = q.given === "week";
+    const rows = [{ key:"year" }, { key:"week", n:52, col:"#2563eb", colD:"#1d4ed8", val:d.wk, name:"52 weeks" }];
+    if(prOf("fn") > 0) rows.push({ key:"fn", n:26, col:"#f97316", colD:"#c2410c", val:d.fn, name:"26 fortnights", pr:prOf("fn") });
+    if(prOf("mo") > 0) rows.push({ key:"mo", n:12, col:"#7c3aed", colD:"#5b21b6", val:d.mo, name:"12 months", pr:prOf("mo") });
+    const labH = 21 * u, pillH = 30 * u;
+    const over = labH + pillH + 8 * u;
+    const rowH = clamp((H - 26 - rows.length * over) / rows.length, 24, 58);
+    const pitch = rowH + over;
+    const totalH = rows.length * pitch - pillH;
+    let y = Math.max(12 + labH, (H - totalH) / 2 + labH);
+    const fs = Math.round(12 * u + 3);
+    const cutPr = easeIO(prOf("cut")), weekPr = easeIO(prOf("week"));
+    const checkPr = easeIO(prOf("check"));
+    const trapPr = ph() === "trap" ? easeIO(S.pr) : 0;
+    const underG = el("g", {}, svg);           /* the trap drop-line sits behind the bars */
+    const rowY = {};
+    rows.forEach(r => {
+      const rowOp = (r.pr != null ? easeIO(r.pr) : 1) * (r.key === "week" ? clamp(cutPr * 3, 0, 1) : 1);
+      if(rowOp <= 0){ y += pitch; return; }
+      const g = el("g", { opacity:String(rowOp) }, svg);
+      rowY[r.key] = y;
+      if(r.key === "year"){
+        const yearKnown = upFrom ? weekPr : 1;
+        txt(g, x0, y - 7, "The year", "brkT", fs, "var(--line)").style.textAnchor = "start";
+        el("rect", { x:x0, y, width:span, height:rowH, rx:10, fill:"rgba(15,23,42,.06)", stroke:"var(--line)", "stroke-width":2 }, g);
+        const lab = yearKnown >= 1 ? `${fmt$(d.A)} \u2014 one year` : "? \u2014 one year";
+        txt(g, (x0 + x1) / 2, y + rowH / 2, lab, "brkT", Math.round(fs * 1.15), yearKnown >= 1 ? "var(--line)" : "var(--line-soft)").setAttribute("dy", "0.08em");
+      } else {
+        txt(g, x0, y - 7, r.name, "brkT", fs, r.colD).style.textAnchor = "start";
+        const sw = span / r.n;
+        const slicesShown = r.key === "week" && upFrom ? Math.max(1, Math.round(easeOut(cutPr) * r.n)) : r.n;
+        const cutsShown = r.key === "week" && !upFrom ? Math.floor(easeOut(cutPr) * r.n) : r.n;
+        el("rect", { x:x0, y, width:span * (r.key === "week" && upFrom ? slicesShown / r.n : 1), height:rowH, rx:8,
+          fill:`${r.col}1f`, stroke:r.colD, "stroke-width":1.6 }, g);
+        for(let i = 1; i < (r.key === "week" && upFrom ? slicesShown : cutsShown); i++)
+          el("line", { x1:x0 + i * sw, y1:y + 2, x2:x0 + i * sw, y2:y + rowH - 2, stroke:r.colD, "stroke-width":1, opacity:.45 }, g);
+        /* the first slice, valued */
+        const valKnown = r.key === "week" ? (upFrom ? 1 : weekPr) : 1;
+        if(valKnown > 0 && (r.key !== "week" || cutPr > 0 || upFrom)){
+          el("rect", { x:x0, y, width:sw, height:rowH, fill:r.col, opacity:.28 * valKnown, rx:6 }, g);
+          if(valKnown >= 1){
+            const vs = Math.round(clamp(sw * .22, 10, fs));
+            if(sw > 62) txt(g, x0 + sw / 2, y + rowH / 2, fmt$(r.val), "brkT", vs, r.colD).setAttribute("dy", "0.08em");
+            else if(!(r.key === "week" && trapPr > .5)){ /* at the trap, the weekly pill gives way to the 4-weeks bracket */
+              el("line", { x1:x0 + sw / 2, y1:y + rowH, x2:x0 + sw / 2, y2:y + rowH + 8, stroke:r.colD, "stroke-width":1.6 }, g);
+              chip(g, x0 + 62 * u + fs * 3, y + rowH + 9 + pillH / 2, `1 ${r.key === "week" ? "week" : "fortnight"} = ${fmt$(r.val)}`, "#fff", r.colD, r.colD, Math.round(fs * .92));
+            }
+          }
+        }
+      }
+      if(checkPr > 0 && r.key !== "year"){
+        const ck = txt(svg, x1, y - 7, `${r.n} \u00D7 ${fmt$(r.val)} \u2713`, "brkT", Math.round(fs * .95), "var(--green-dark)");
+        ck.setAttribute("opacity", String(checkPr)); ck.style.textAnchor = "end";
+      } else if(checkPr > 0 && r.key === "year"){
+        const ck = txt(svg, x1, y - 7, "\u2713", "brkT", fs + 2, "var(--green-dark)");
+        ck.setAttribute("opacity", String(checkPr)); ck.style.textAnchor = "end";
+      }
+      y += pitch;
+    });
+    /* the 4-weeks trap: 4 week-slices end before the first month does */
+    if(trapPr > 0 && rowY.week != null && rowY.mo != null){
+      const g = el("g", { opacity:String(trapPr) }, svg);
+      const xw = x0 + span * (4 / 52), xm = x0 + span / 12, sw12 = span / 12, sw52 = span / 52;
+      /* red bracket under the first 4 weeks */
+      const b1 = bracket(g, x0, xw, rowY.week + rowH + 5, `4 weeks = ${fmt$(4 * d.wk)}`, "var(--red)", Math.round(fs * .95), true);
+      const t1 = b1.querySelector("text"); t1.setAttribute("x", x0 + 2); t1.style.textAnchor = "start";
+      /* the red line carried down to the months bar, behind the bars */
+      el("line", { x1:xw, y1:rowY.week + rowH + 2, x2:xw, y2:rowY.mo + rowH + 4, stroke:"var(--red)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:String(trapPr) }, underG);
+      /* purple bracket under the first month */
+      const b2 = bracket(g, x0, xm, rowY.mo + rowH + 5, `1 month = ${fmt$(d.mo)}`, "var(--purple-dark)", Math.round(fs * .95), true);
+      const t2 = b2.querySelector("text"); t2.setAttribute("x", x0 + 2); t2.style.textAnchor = "start";
+      /* shade the shortfall on the months bar */
+      el("rect", { x:xw, y:rowY.mo, width:Math.max(0, xm - xw), height:rowH, fill:"var(--red)", opacity:.18 }, g);
+    }
+    svg.setAttribute("aria-label", "The year as one bar, cut into weeks, fortnights and months of equal pay.");
+  }
+
+  /* ---------------- the board ---------------- */
+  function render(){
+    const svg = $("board"), wrap = $("boardWrap");
+    const W = Math.max(300, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.textContent = "";
+    if(S.mode === "wage") renderWage(svg, W, H);
+    else if(S.mode === "ot") renderOT(svg, W, H);
+    else renderSalary(svg, W, H);
+    paintStmt();
+    drawGraph();
+    paintEq();
+    paintTable();
+    paintStory();
+  }
+
+  /* ---------------- the side panel: graph ---------------- */
+  function niceStep(range, n){
+    const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    for(const m of [1, 2, 2.5, 5, 10]) if(m * p >= raw) return m * p;
+    return 10 * p;
+  }
+  function graphFrame(){
+    if(S.mode === "wage"){
+      const q = S.q.wage, d = dWage(q);
+      const xmax = Math.max(q.H + 1, 4);
+      const yBase = Math.max(d.ansC, d.payC) * 1.14;
+      const yFam = mulC(q.rateC, 2.5) * xmax * 1.05;
+      const z = easeIO(prOf("family"));
+      return { xmax, ymax: yBase + (yFam - yBase) * z, xt:1, xTitle:"hours worked", yTitle:"pay ($)" };
+    }
+    if(S.mode === "ot"){
+      const q = S.q.ot, d = dOT(q);
+      return { xmax:q.worked + 2, ymax:d.totC * 1.12, xt:10, xTitle:"hours worked", yTitle:"pay ($)" };
+    }
+    const d = dSal(S.q.sal);
+    return { xmax:54, ymax:d.A * 1.08, xt:13, xTitle:"weeks", yTitle:"earned ($)" };
+  }
+  function drawGraph(){
+    const svg = $("graph"), host = $("graphWrap");
+    const short = window.innerHeight < 900;
+    const W = Math.max(220, host.clientWidth), H = short ? clamp(W * .44, 124, 146) : clamp(W * .66, 180, 240);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.height = H + "px";
+    svg.textContent = "";
+    const F = graphFrame();
+    const mL = 48, mR = 10, mT = 10, mB = 30;
+    const px = x => mL + (x / F.xmax) * (W - mL - mR);
+    const py = c => H - mB - (c / F.ymax) * (H - mT - mB);
+    const clipId = "gclip";
+    const defs = el("defs", {}, svg);
+    el("rect", { x:mL, y:mT - 2, width:W - mL - mR + 2, height:H - mT - mB + 4 }, el("clipPath", { id:clipId }, defs));
+    /* grid + axes */
+    const g = el("g", {}, svg);
+    const ys = niceStep(F.ymax, 4);
+    for(let c = ys; c <= F.ymax; c += ys){
+      el("line", { x1:mL, y1:py(c), x2:W - mR, y2:py(c), stroke:"var(--border)", "stroke-width":1 }, g);
+      txt(g, mL - 5, py(c) + 3.5, fmtAxis(c), "", 10, "var(--line-soft)").setAttribute("text-anchor", "end");
+    }
+    for(let x = F.xt; x <= F.xmax; x += F.xt){
+      el("line", { x1:px(x), y1:H - mB, x2:px(x), y2:H - mB + 4, stroke:"var(--line-soft)", "stroke-width":1.2 }, g);
+      if(F.xmax / F.xt <= 14) txt(g, px(x), H - mB + 14, String(x), "", 10, "var(--line-soft)");
+    }
+    el("line", { x1:mL, y1:H - mB, x2:W - mR, y2:H - mB, stroke:"var(--line)", "stroke-width":1.8 }, g);
+    el("line", { x1:mL, y1:mT - 2, x2:mL, y2:H - mB, stroke:"var(--line)", "stroke-width":1.8 }, g);
+    txt(g, (mL + W - mR) / 2, H - 4, F.xTitle, "", 10.5, "var(--muted)");
+    const yt = txt(g, 12, (mT + H - mB) / 2, F.yTitle, "", 10.5, "var(--muted)");
+    yt.setAttribute("transform", `rotate(-90 12 ${(mT + H - mB) / 2})`);
+    const plot = el("g", { "clip-path":`url(#${clipId})` }, svg);
+    const dot = (x, c, r, fill, strokeC) => el("circle", { cx:px(x), cy:py(c), r, fill, stroke:strokeC || "#fff", "stroke-width":1.4 }, plot);
+    const lineTo = (x0, c0, x1, c1, colour, w, pr, dash) => {
+      const e = easeOut(pr == null ? 1 : pr);
+      el("line", { x1:px(x0), y1:py(c0), x2:px(x0 + (x1 - x0) * e), y2:py(c0 + (c1 - c0) * e),
+        stroke:colour, "stroke-width":w, "stroke-linecap":"round", "stroke-dasharray":dash || "none" }, plot);
+    };
+    const guides = (x, c, colour, pr) => {
+      const g2 = el("g", { opacity:String(easeIO(pr)) }, plot);
+      el("path", { d:`M${px(x)},${H - mB} L${px(x)},${py(c)} L${mL},${py(c)}`, fill:"none", stroke:colour, "stroke-width":1.6, "stroke-dasharray":"5 4" }, g2);
+    };
+
+    if(S.mode === "wage"){
+      const q = S.q.wage, d = dWage(q), day = DAY[q.day];
+      const lineCol = q.day === "wk" ? "#2563eb" : day.c;
+      const oneAt = q.day === "wk" ? prOf("base") : prOf("pen");
+      const nCount = Math.min(COUNT_TO, q.H) - 1, cPr = prOf("count");
+      const landed = phIdx("count") < 0 ? 0 : Math.floor(cPr * nCount + 1e-6);
+      const tPr = prOf("times"), aPr = prOf("ans"), fPr = prOf("family");
+      if(tPr > 0) lineTo(0, 0, F.xmax, d.payC * F.xmax, lineCol, 2.6, tPr);
+      if(fPr > 0){
+        DAY_KEYS.forEach((k, i) => {
+          if(k === q.day) return;
+          const sub = clamp(fPr * 1.6 - i * .15, 0, 1);
+          if(sub <= 0) return;
+          const rr = mulC(q.rateC, DAY[k].m);
+          lineTo(0, 0, F.xmax, rr * F.xmax, DAY[k].c, 2, sub, DAY[k].m === 1 ? "none" : "none");
+        });
+        /* label each line inside the frame */
+        if(fPr > .6) DAY_KEYS.forEach(k => {
+          const rr = mulC(q.rateC, DAY[k].m);
+          let lx = F.xmax * .86, lyC = rr * lx;
+          if(lyC > F.ymax * .94){ lyC = F.ymax * .9; lx = lyC / rr; }
+          const t = txt(plot, px(lx), py(lyC) - 6, "×" + fmtMult(DAY[k].m), "mT", 11, DAY[k].d);
+          t.setAttribute("opacity", String((fPr - .6) / .4));
+        });
+      }
+      const gd = aPr * (1 - easeIO(fPr));
+      if(gd > 0) guides(q.H, d.ansC, "var(--green-dark)", gd);
+      if(oneAt > .95) dot(1, d.payC, 4, lineCol);
+      for(let k = 2; k <= 1 + landed; k++) dot(k, k * d.payC, 4, lineCol);
+      if(aPr > .4){ dot(q.H, d.ansC, 5, "var(--green-dark)"); }
+    } else if(S.mode === "ot"){
+      const q = S.q.ot, d = dOT(q);
+      const ordPr = prOf("ord"), opPr = prOf("opay"), totPr = prOf("tot"), flPr = prOf("flat");
+      if(ordPr > 0) lineTo(0, 0, q.thresh, d.ordC, "#2563eb", 2.6, ordPr);
+      if(opPr > 0) lineTo(q.thresh, d.ordC, q.worked, d.totC, DAY.sat.c, 2.8, opPr);
+      if(flPr > 0) lineTo(q.thresh, d.ordC, F.xmax, q.rateC * F.xmax, "var(--line-soft)", 1.8, flPr, "6 5");
+      if(ordPr > .95){
+        dot(q.thresh, d.ordC, 4, "#2563eb");
+        el("line", { x1:px(q.thresh), y1:mT, x2:px(q.thresh), y2:H - mB, stroke:"var(--line-soft)", "stroke-width":1.2, "stroke-dasharray":"4 4" }, plot);
+      }
+      if(totPr > 0){ guides(q.worked, d.totC, "var(--green-dark)", totPr); dot(q.worked, d.totC, 5, "var(--green-dark)"); }
+      if(flPr > .5){
+        dot(q.worked, d.flatC, 4, "#fff", "var(--line-soft)");
+        const tg = txt(plot, px(q.worked) - 10, py(d.flatC) + 15, fmt$(d.totC - d.flatC) + " more", "mT", 11, "var(--green-dark)");
+        tg.setAttribute("text-anchor", "end");
+      }
+    } else {
+      const q = S.q.sal, d = dSal(q);
+      const upFrom = q.given === "week";
+      const wk1 = prOf("sal"), cutPr = prOf("cut"), weekPr = prOf("week"), linePr = prOf("line");
+      const fnPr = prOf("fn"), moPr = prOf("mo"), chkPr = prOf("check");
+      const trapPr = ph() === "trap" ? S.pr : 0;
+      if(linePr > 0) lineTo(0, 0, 52, d.A, "#2563eb", 2.6, linePr);
+      if(upFrom){
+        if(wk1 > .9) dot(1, d.wk, 3.5, "#2563eb");
+        const marched = Math.round(easeOut(cutPr) * 52);
+        for(let w = 2; w <= marched; w++) dot(w, w * d.wk, 1.7, "rgba(37,99,235,.55)", "none");
+        if(weekPr > .4) dot(52, d.A, 5, "var(--green-dark)");
+      } else {
+        if(weekPr > .9) dot(1, d.wk, 3.5, "#2563eb");
+        if(linePr > .5) for(let w = 1; w <= 52; w++) dot(w, w * d.wk, 1.7, "rgba(37,99,235,.55)", "none");
+      }
+      if(fnPr > .3) for(let i = 2; i <= 52; i += 2) dot(i, i * d.wk, 2.9, "#f97316");
+      if(moPr > .3) for(let m = 1; m <= 12; m++) dot(m * 52 / 12, Math.round(m * d.A / 12), 3.6, "#7c3aed");
+      if(trapPr > .3){
+        const x4 = 52 / 12, wrong = 4 * d.wk;
+        const g3 = el("g", { opacity:String(easeIO(trapPr)) }, plot);
+        txt(g3, px(x4), py(wrong) + 4, "×", "mT", 15, "var(--red)").setAttribute("font-weight", "900");
+        el("line", { x1:px(x4), y1:py(wrong) - 6, x2:px(x4), y2:py(Math.round(d.A / 12)) + 5, stroke:"var(--red)", "stroke-width":1.4, "stroke-dasharray":"3 3" }, g3);
+        const tt = txt(g3, px(x4) + 8, py(wrong) + 15, "4 × weekly falls short", "", 10, "var(--red)");
+        tt.setAttribute("text-anchor", "start");
+      }
+      if(chkPr > .3){ guides(52, d.A, "var(--green-dark)", chkPr); dot(52, d.A, 5, "var(--green-dark)"); }
+    }
+  }
+
+  /* ---------------- the side panel: equation + table ---------------- */
+  const vn = s => `<i>${s}</i>`;
+  function paintEq(){
+    const box = $("eqBox"), sym = S.set.symbols;
+    let html = "", grad = "";
+    if(S.mode === "wage"){
+      const q = S.q.wage, d = dWage(q);
+      const on = prOf("times") > 0;
+      if(on){
+        const rateS = (d.payC / 100).toFixed(2).replace(/\.00$/, "");
+        html = `<span class="eqW">pay = ${fmt$(d.payC, true)} × hours</span>` + (sym ? `<span class="eqS">${vn("P")} = ${rateS}${vn("n")}</span>` : "");
+        grad = `gradient: ${fmt$(d.payC, true)} per hour`;
+      }
+    } else if(S.mode === "ot"){
+      const q = S.q.ot, d = dOT(q);
+      const r1 = (q.rateC / 100).toFixed(2).replace(/\.00$/, ""), r2 = (d.otC / 100).toFixed(2).replace(/\.00$/, "");
+      if(prOf("ord") > 0) html += sym
+        ? `<span class="eqRow"><span class="eqW">first ${q.thresh} h</span><span class="eqS">${vn("P")} = ${r1}${vn("n")} <span style="font-size:.6em;color:var(--muted)">(${vn("n")} ≤ ${q.thresh})</span></span></span>`
+        : `<span class="eqW">first ${q.thresh} h: pay = ${fmt$(q.rateC, true)} × hours</span>`;
+      if(prOf("opay") > 0) html += sym
+        ? `<span class="eqRow"><span class="eqW">past ${q.thresh} h</span><span class="eqS">${vn("P")} = ${(d.ordC / 100).toLocaleString("en-AU")} + ${r2}(${vn("n")} − ${q.thresh})</span></span>`
+        : `<span class="eqW">after that: add ${fmt$(d.otC, true)} an hour</span>`;
+      if(prOf("opay") > 0) grad = `the gradient changes at ${q.thresh} h`;
+      else if(prOf("ord") > 0) grad = `gradient: ${fmt$(q.rateC, true)} per hour`;
+    } else {
+      const q = S.q.sal, d = dSal(q);
+      if(prOf("line") > 0){
+        html = `<span class="eqW">earned = ${fmt$(d.wk)} × weeks</span>` + (sym ? `<span class="eqS">${vn("E")} = ${Math.round(d.wk / 100).toLocaleString("en-AU")}${vn("w")}</span>` : "");
+        grad = `gradient: ${fmt$(d.wk)} a week`;
+      }
+    }
+    if(grad && html){
+      if(html.startsWith('<span class="eqW">'))
+        html = html.replace('</span>', `</span><span class="grad">${grad}</span><!--row-->`).replace(/^<span class="eqW">/, '<span class="eqRow"><span class="eqW">').replace('<!--row-->', '</span>');
+      else html += `<span class="grad">${grad}</span>`;
+    }
+    box.innerHTML = html;
+  }
+  function paintTable(){
+    const t = $("tbl");
+    let cols = [], top = "", bottom = "", head1 = "", head2 = "";
+    if(S.mode === "wage"){
+      const q = S.q.wage, d = dWage(q);
+      head1 = "hours"; head2 = "pay";
+      const oneOn = (q.day === "wk" ? prOf("base") : prOf("pen")) > .95;
+      const nCount = Math.min(COUNT_TO, q.H) - 1;
+      const landed = phIdx("count") < 0 ? 0 : Math.floor(prOf("count") * nCount + 1e-6);
+      const ansOn = prOf("ans") > .4;
+      const ks = [1, 2, 3].filter(k => k < q.H).slice(0, 3);
+      cols = ks.map(k => ({ x:k, y:k * d.payC, on:(k === 1 ? oneOn : landed >= k - 1) }));
+      if(q.H > 4) cols.push({ gap:true });
+      cols.push({ x:q.H, y:d.ansC, on:ansOn, ans:true });
+      if(!oneOn){ t.hidden = true; t.innerHTML = ""; return; }
+    } else if(S.mode === "ot"){
+      const q = S.q.ot, d = dOT(q);
+      head1 = "hours"; head2 = "pay";
+      if(prOf("ord") < .95){ t.hidden = true; t.innerHTML = ""; return; }
+      cols = [10, 20, 30].filter(v => v < q.thresh).map(v => ({ x:v, y:v * q.rateC, on:true }));
+      cols.push({ x:q.thresh, y:d.ordC, on:true });
+      cols.push({ x:q.worked, y:d.totC, on:prOf("tot") > .4, ans:true });
+    } else {
+      const q = S.q.sal, d = dSal(q);
+      head1 = "weeks"; head2 = "earned";
+      if(prOf("line") < .5){ t.hidden = true; t.innerHTML = ""; return; }
+      cols = [1, 4].map(w => ({ x:w, y:w * d.wk, on:true }));
+      cols.push({ gap:true });
+      cols.push({ x:26, y:26 * d.wk, on:true });
+      cols.push({ x:52, y:d.A, on:true, ans:q.ask === "year" });
+    }
+    t.hidden = false;
+    const n = cols.length;
+    t.style.setProperty("--tcols", `minmax(44px,auto) repeat(${n - 1}, 1fr) 1.4fr`);
+    cols.forEach(c => {
+      if(c.gap){ top += `<span>…</span>`; bottom += `<span>…</span>`; return; }
+      top += `<span>${c.x}</span>`;
+      bottom += c.on ? `<span class="${c.ans ? "ansC" : "got"}">${fmt$(c.y)}</span>` : `<span class="qm">?</span>`;
+    });
+    t.innerHTML = `<div class="tr h"><span>${head1}</span>${top}</div><div class="tr"><span>${head2}</span>${bottom}</div>`;
+  }
+
+  /* ---------------- story / hints ---------------- */
+  function paintStory(){
+    const s = ST[Math.min(S.step, ST.length - 1)];
+    const idle = s && s.tip ? `<span class="w">${s.tip}</span>` : "";
+    shell.story(ST, S.step, { busy:!!S.anim, idle });
+  }
+
+  /* ---------------- motion ---------------- */
+  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
+  function tween(dur, dir, fin){
+    stopAnim();
+    if(reduceMotion){ S.pr = dir > 0 ? 1 : 0; fin && fin(); render(); return; }
+    const t0 = performance.now(), from = S.pr, to = dir > 0 ? 1 : 0;
+    const A = { fin:() => { S.pr = to; fin && fin(); } };
+    S.anim = A;
+    const tick = now => {
+      const k = clamp((now - t0) / dur, 0, 1);
+      S.pr = from + (to - from) * k;
+      render();
+      if(k < 1) A.raf = requestAnimationFrame(tick);
+      else { S.anim = 0; fin && fin(); render(); }
+    };
+    A.raf = requestAnimationFrame(tick);
+  }
+  const DUR = { count:1500, cut:1100, family:950, week:800, line:900, default:650 };
+  const durFor = name => DUR[name] || DUR.default;
+
+  function go(k, animate){
+    stopAnim();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step;
+    if(animate === false || Math.abs(k - from) !== 1){ S.step = k; S.pr = 1; render(); return; }
+    if(k > from){ S.step = k; S.pr = 0; tween(durFor(ST[k].ph), 1); }
+    else { /* play the current step's entry in reverse, then land */
+      S.pr = 1;
+      tween(durFor(ST[from].ph) * .8, -1, () => { S.step = k; S.pr = 1; });
+    }
+  }
+  function next(){ if(S.anim){ stopAnim(); S.pr = 1; render(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.anim){ stopAnim(); S.pr = 1; render(); return; } if(S.step > 0) go(S.step - 1); }
+  function again(){ stopAnim(); S.step = 0; S.pr = 1; render(); }
+  function showAll(){ stopAnim(); go(ST.length - 1, false); }
+
+  /* ---------------- questions in and out ---------------- */
+  function setQuestion(){
+    stopAnim();
+    S.step = 0; S.pr = 1;
+    buildSteps();
+    paintControls();
+    paintWords();
+    render();
+  }
+  function newQ(){
+    if(S.mode === "wage") S.q.wage = makeWage();
+    else if(S.mode === "ot") S.q.ot = makeOT();
+    else S.q.sal = makeSal();
+    setQuestion();
+  }
+  function setMode(m){
+    if(S.mode === m) return;
+    stopAnim();
+    S.mode = m;
+    [["modeWage", "wage"], ["modeOT", "ot"], ["modeSal", "sal"]].forEach(([id, mm]) => $(id).setAttribute("aria-selected", String(mm === m)));
+    $("qWage").hidden = m !== "wage"; $("qOT").hidden = m !== "ot"; $("qSal").hidden = m !== "sal";
+    if(!S.q[m === "wage" ? "wage" : m === "ot" ? "ot" : "sal"]) newQ();
+    else { S.step = 0; S.pr = 1; buildSteps(); paintControls(); paintWords(); render(); }
+  }
+
+  /* ---------------- panel controls ---------------- */
+  function paintControls(){
+    if(S.mode === "wage"){
+      const q = S.q.wage;
+      $("wRate").value = (q.rateC % 100 === 0) ? String(q.rateC / 100) : (q.rateC / 100).toFixed(2);
+      $("wH").value = q.H;
+      document.querySelectorAll("#dayRow .dayBtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.day === q.day)));
+      $("qNote").textContent = "Pick a day, set the rate and hours — or press New question.";
+    } else if(S.mode === "ot"){
+      const q = S.q.ot;
+      $("oRate").value = (q.rateC % 100 === 0) ? String(q.rateC / 100) : (q.rateC / 100).toFixed(2);
+      $("oThresh").value = String(q.thresh);
+      $("oH").value = q.worked;
+      $("oH").min = q.thresh + 1; $("oH").max = q.thresh + 22;
+      $("qNote").textContent = "Hours past the ordinary hours are paid at time-and-a-half.";
+    } else {
+      const q = S.q.sal, d = dSal(q);
+      $("givYear").setAttribute("aria-pressed", String(q.given === "year"));
+      $("givWeek").setAttribute("aria-pressed", String(q.given === "week"));
+      $("sAmtLbl").textContent = q.given === "year" ? "Salary" : "Weekly pay";
+      $("sAmtUnit").textContent = q.given === "year" ? "a year" : "a week";
+      $("sAmt").value = q.given === "year" ? Math.round(d.A / 100) : Math.round(d.wk / 100);
+      const asks = ["week", "fortnight", "month", "year"];
+      $("askRow").innerHTML = asks.map(p => `<button class="chipBtn" type="button" data-ask="${p}" aria-pressed="${String(p === q.ask)}" ${p === q.given ? "disabled" : ""}>${PERIODS[p].Name}</button>`).join("");
+      $("askRow").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { q.ask = b.dataset.ask; setQuestion(); }));
+      $("qNote").textContent = "1 year = 52 weeks = 26 fortnights = 12 months.";
+    }
+  }
+  function readRate(inp, fallbackC){
+    const v = Number(inp.value);
+    if(!isFinite(v) || v < 5 || v > 200){ inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); return fallbackC; }
+    inp.classList.remove("bad");
+    return Math.round(v * 100);
+  }
+  function wireControls(){
+    /* wages */
+    $("dayRow").innerHTML = DAY_KEYS.map(k => {
+      const d = DAY[k];
+      return `<button class="dayBtn" type="button" data-day="${k}" style="--d:${d.d};--t:${d.t}" aria-pressed="false">${d.name}<small>${d.m === 1 ? "ordinary rate" : d.word + " · ×" + d.m}</small></button>`;
+    }).join("");
+    document.querySelectorAll("#dayRow .dayBtn").forEach(b => b.addEventListener("click", () => { S.q.wage.day = b.dataset.day; setQuestion(); }));
+    $("wRate").addEventListener("change", () => { S.q.wage.rateC = readRate($("wRate"), S.q.wage.rateC); setQuestion(); });
+    $("wH").addEventListener("change", () => { S.q.wage.H = clamp(Math.round(Number($("wH").value) || S.q.wage.H), 1, 12); setQuestion(); });
+    $("wHm").addEventListener("click", () => { S.q.wage.H = clamp(S.q.wage.H - 1, 1, 12); setQuestion(); });
+    $("wHp").addEventListener("click", () => { S.q.wage.H = clamp(S.q.wage.H + 1, 1, 12); setQuestion(); });
+    /* overtime */
+    $("oRate").addEventListener("change", () => { S.q.ot.rateC = readRate($("oRate"), S.q.ot.rateC); setQuestion(); });
+    $("oThresh").addEventListener("change", () => {
+      const q = S.q.ot, extra = q.worked - q.thresh;
+      q.thresh = Number($("oThresh").value); q.worked = q.thresh + clamp(extra, 1, 22);
+      setQuestion();
+    });
+    $("oH").addEventListener("change", () => { const q = S.q.ot; q.worked = clamp(Math.round(Number($("oH").value) || q.worked), q.thresh + 1, q.thresh + 22); setQuestion(); });
+    $("oHm").addEventListener("click", () => { const q = S.q.ot; q.worked = clamp(q.worked - 1, q.thresh + 1, q.thresh + 22); setQuestion(); });
+    $("oHp").addEventListener("click", () => { const q = S.q.ot; q.worked = clamp(q.worked + 1, q.thresh + 1, q.thresh + 22); setQuestion(); });
+    /* salary */
+    const setGiven = g => {
+      const q = S.q.sal;
+      if(q.given === g) return;
+      q.given = g;
+      if(q.ask === (g === "year" ? "year" : "week")) q.ask = g === "year" ? "week" : "year";
+      setQuestion();
+    };
+    $("givYear").addEventListener("click", () => setGiven("year"));
+    $("givWeek").addEventListener("click", () => setGiven("week"));
+    $("sAmt").addEventListener("change", () => {
+      const q = S.q.sal, v = Number($("sAmt").value);
+      const lo = q.given === "year" ? 20000 : 400, hi = q.given === "year" ? 400000 : 8000;
+      if(!isFinite(v) || v < lo || v > hi){ $("sAmt").classList.remove("bad"); void $("sAmt").offsetWidth; $("sAmt").classList.add("bad"); paintControls(); return; }
+      $("sAmt").classList.remove("bad");
+      q.annualC = q.given === "year" ? Math.round(v * 100) : Math.round(v * 100) * 52;
+      setQuestion();
+    });
+    /* settings */
+    $("daySel").value = S.set.days;
+    $("friendlyToggle").checked = S.set.friendly;
+    $("symToggle").checked = S.set.symbols;
+    $("compareToggle").checked = S.set.compare;
+    $("flatToggle").checked = S.set.flat;
+    $("trapToggle").checked = S.set.trap;
+    $("daySel").addEventListener("change", e => { S.set.days = e.target.value; save(); if(S.mode === "wage") newQ(); });
+    $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+    $("symToggle").addEventListener("change", e => { S.set.symbols = e.target.checked; save(); render(); });
+    const reSteps = () => { buildSteps(); S.step = clamp(S.step, 0, ST.length - 1); render(); };
+    $("compareToggle").addEventListener("change", e => { S.set.compare = e.target.checked; save(); reSteps(); });
+    $("flatToggle").addEventListener("change", e => { S.set.flat = e.target.checked; save(); reSteps(); });
+    $("trapToggle").addEventListener("change", e => { S.set.trap = e.target.checked; save(); reSteps(); });
+    [["modeWage", "wage"], ["modeOT", "ot"], ["modeSal", "sal"]].forEach(([id, m]) => $(id).addEventListener("click", () => setMode(m)));
+    ["wRate", "oRate", "sAmt", "wH", "oH"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); e.target.dispatchEvent(new Event("change")); e.target.blur(); } }));
+  }
+
+  /* ---------------- boot ---------------- */
+  wireControls();
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => {}, render:() => render(),
+    next, back, again, all:showAll, newQ,
+    modes:{ "1":() => setMode("wage"), "2":() => setMode("ot"), "3":() => setMode("sal") }
+  });
+  S.q.wage = { name:"Ruben", job:"lifeguard", rateC:3850, day:"sat", H:6 };
+  S.q.ot = null; S.q.sal = null;
+  setQuestion();
+
+  window.__EM__ = {
+    S, get ST(){ return ST; }, DAY, fmt$, mulC, divC,
+    dWage, dOT, dSal, makeWage, makeOT, makeSal,
+    go, next, back, again, showAll, newQ, setMode, setQuestion, render,
+    phIdx, prOf, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

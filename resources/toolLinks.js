@@ -4199,6 +4199,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "earning money", "tax", "simple interest", "buying on terms"]
     },
     {
+      title: "Earning Money — Wages and Salaries",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/earning-money/",
+      ideas: ["earning"],
+      note: "Pay as a linear relationship. Wages: hours × rate as hour blocks that grow for penalty rates (×1.5, ×2, ×2.5 — a family of lines through the origin). Overtime: a week past the ordinary hours, where the graph bends. Salary: the year cut into weekly, fortnightly and monthly pay on one line, 1 year = 52 weeks. Side panel builds the graph, table of values and equation as the steps run.",
+      tags: ["interactive", "teaching tool", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "public holiday", "pay periods", "weekly", "fortnightly", "monthly", "linear relationship", "gradient", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
