@@ -6,9 +6,10 @@
 Filed under **MA5-FIN-C-01**, idea `earning`. localStorage `mmt.earningMoney.v2` (settings) and
 `mmt.earningMoney.v2.shell` (panel, font size). Test hook `window.__EM__`. No Firebase, no registry entry.
 
-**Rebuilt 2026-12-05 (Jeff's feedback on the first draft); penalty rates and timesheets added 2026-12-06.** WAGES ONLY for now: the Overtime and Salary tabs
-are shown but disabled ("coming soon") until they are rebuilt on the double number line. The first draft
-(hour blocks, a stacked-steps side panel) is in git history.
+**Rebuilt 2026-12-05 (Jeff's feedback on the first draft); penalty rates and timesheets, then overtime, salary and
+salary-or-wage added 2026-12-06.** TWO TABS: **Wages** (hours, penalty rates, overtime, timesheets) and **Salary**
+(week, fortnight, month, year, and salary or wage?). Overtime is a Wages question kind, not a tab (Jeff agreed).
+Keys 1 / 2 switch tabs; the tab is remembered (`S.set.mode`). The first draft (hour blocks) is in git history.
 
 ## Wages: the design
 - **The question card.** Every new question opens on its own large card over a dulled, blurred page (veil
@@ -68,6 +69,46 @@ are shown but disabled ("coming soon") until they are rebuilt on the double numb
   hours". Line names step left out of each other's way where the steep lines leave the top together.
 - **Your own** takes a day (weekday / Saturday / Sunday / public holiday). Timesheets come from New question.
 
+## Overtime (a Wages question kind, 2026-12-06)
+- `q = {kind:"ot", base, tiers:[{n, m}], W}`. `paidOfQ(q, w)` stretches only the hours past the base. Same triple
+  number line as a penalty day, but the hours-worked line is NOT in proportion: it matches paid hours up to the
+  base (step "The first 38 hours"), then each tier is a step that adds its overtime hours on the worked line and
+  1½ (or 2) times as many on the paid line. The stretch is a coloured band with a tick for every overtime hour
+  (`S.bands`, orange = time-and-a-half, red = double time, the same colours as Saturday and Sunday).
+- Then the pay from paid hours with the usual strategies. **Check step = the usual written method**
+  (38 × rate + overtime hours × overtime rate), always shown, so both methods are on screen (Jeff: paid hours first).
+- **1 Tier / 2 Tier questions** (`S.set.tiers`): a sliding switch (`.tierSw`, one click slides it across) in Settings
+  and on an overtime question's card. 1 tier: all overtime at ×1½. 2 tiers (harder): ×1½ for the first 2 hours
+  (2 or 3 with friendly numbers off), then ×2. Switching swaps an overtime question on screen for one of the other kind.
+- Graph: pay against hours worked. The ordinary-rate line is solid to the base and dashed beyond; the wage bends
+  at the base (and again at tier 2). Answer link: "42 hours worked = 44 paid hours". Chip: `P = 1083 + 42.75(h − 38)`.
+- Weekly threshold only (38, sometimes 40; 35/36 with friendly off). Daily overtime is not built.
+
+## Salary (2026-12-06)
+- `q = {kind:"sal", type, salaryC, rateC = salaryC/52, months}`. The middle line is WEEKS, so `rateC` is the weekly
+  pay and every point is still `v = p × rateC`. Types: `week`, `fort`, `month`, `all` (from the yearly salary) and
+  `w2y`, `w2m` (from the weekly pay). Friendly: weekly pay a multiple of $60, so week, fortnight and month are
+  whole dollars.
+- **÷52 is ONE step, no mental strategy and no estimate (Jeff).** From-year questions open on 52 weeks ↔ the salary
+  (camera 61). A **late** step (`st.late`) draws its arc across the whole year first, then zooms in to where it
+  landed (camera window .5–.95 instead of 0–.42; `camWin`). The year stays marked at the right edge
+  ("$62,400 ▸", "52 weeks ▸"; `o.anchor`, `edgeTag`). An arc whose other end is off-screen comes in over the edge
+  as the tail of a longer jump (its far end is clamped so the apex sits at the edge).
+- Fortnight = ×2 from the week (check: ÷26). Month = the months line slides in (12 months = 52 weeks), then ÷12
+  (late zoom to 6.6 weeks), then **"A month is not 4 weeks"**: 4 weeks is a ghost point in amber with a band from
+  4 to 4⅓ weeks; the 4-week and 1-month labels step to either side of their ticks (`side`).
+- Week → year uses the strategies (×10, ×5, +2 weeks; check ×52). Week → month goes through the year, then ÷12,
+  then shows 4 × the weekly pay falling short.
+- Graph (`renderSalGraph`): earned so far against weeks. Its weeks axis follows the steps (`st.gx`: 52 or 13) in
+  log space with the camera; ticks fade by spacing so nothing jumps. Months are bands (they do not line up with
+  the 4-week marks). Chip `E = 1200w`, gradient = weekly pay.
+
+## Salary or wage? (Salary tab; Stage 5 extension)
+- `makeCmp()`: an overtime question plus `salaryC`, set so both jobs pay the same at a whole number of hours
+  (`q.cross`). Steps: the salary each week (÷52, a flat line on the graph, before the number lines appear), the
+  overtime working, "Which pays more?" (the gap at W hours), "Where the lines cross" (with the equation when
+  there is one tier). The probe shows both pays and who is ahead.
+
 ## Gotchas
 - **The step text reserves the height of the question's longest step** (`fitHint`). It wraps to 2–4 lines;
   left free it took ~20 px off the board mid-step and the lines jolted.
@@ -75,21 +116,25 @@ are shown but disabled ("coming soon") until they are rebuilt on the double numb
   ≤ 640 px the step text takes its own row above the buttons.
 - Smoothness is tested by sampling progress 1/400 at a time (drawing is a pure function of it). Timing a real
   animation with a second rAF loop gives false jolts when the machine is busy.
+- The statement (`#stmtIn` inside `#stmt`) is ONE line in a box of fixed height; a long one shrinks to fit
+  (a wrapped statement changed the board's height mid-step).
+- Point keys are `round(p × 12)` so 4⅓ weeks (one month) has its own key.
+- A found answer's label has the top priority (95): it is never hidden by a neighbour.
 - `.qVeil.pop` animations use `fill-mode: backwards` and the class is removed on `animationend`, or the
   animation's opacity overrides the morph's inline opacity.
 - The Write tool turns `▸` in template literals into the real ▸ character — match that when editing.
 - The shell's `.nextBtn.busy` blocks clicks, so the board passes `busy:false` (mid-move reversal needs clicks).
 
-## Verified (Playwright, session scratch t3.mjs): 168 checks
-Chains for 60 weekday, 96 penalty and 60 timesheet questions × strategies on/off (every move from a known
-pair, paid = worked × multiplier, pay = paid × rate, ends on the answer); the mix deals every kind; the answer,
-each timesheet cell and the worked line never appear before their step (36 random questions, every step);
-continuity of the camera and lines through every step, exact Back landings and no page errors for all five
-kinds; Back mid-move; the card fits under the topbar and its words and timesheet land on the board copies at
-1366×768, 1024×768, 1920×1080; the Saturday probe as a triple and on every line; the link to ordinary hours
-only at the answer; the family toggle; words folding; timesheet probe in paid hours; your own with a day and
-its refusal; Questions setting; no sideways scroll, labels inside the board, buttons inside the card and
-Next on screen at four sizes.
+## Verified (Playwright, session scratch t4.mjs): 432 checks
+Everything in the 168-check wages run, now over 15 fixed questions (5 wages, 3 overtime/comparison, 6 salary,
+1 timesheet), plus: overtime pay re-derived independently for 360 questions (1 and 2 tiers, three bases, two
+rates, strategies on/off); every salary type × 4 salaries × strategies on/off (values, answer flags, step
+sequence, the 4-week ghost); friendly salaries whole for week, fortnight and month; comparison salaries cross
+where they say; each answer only from its own step; the third line arriving at its step; the year marked at the
+edge; overtime, two-tier, comparison and salary graphs and probes; tabs, keys 1/2, the tier switch (slides,
+swaps the question, remembered, both copies in step), Salary questions setting, your own (overtime week, salary);
+120 random questions with every statement on one line and every label on the board.
+Tests run the same animation loop at 4× (`S.speed`).
 
 ## Next
-Overtime and Salary on the double number line; worksheet creator and student quiz.
+Worksheet creator and student quiz. Possible: daily overtime on timesheets; fortnight/month → year questions.

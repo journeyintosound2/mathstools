@@ -4203,8 +4203,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/earning-money/",
       ideas: ["earning"],
-      note: "Pay as a linear relationship. Wages: hours × rate as hour blocks that grow for penalty rates (×1.5, ×2, ×2.5 — a family of lines through the origin). Overtime: a week past the ordinary hours, where the graph bends. Salary: the year cut into weekly, fortnightly and monthly pay on one line, 1 year = 52 weeks. Side panel builds the graph, table of values and equation as the steps run.",
-      tags: ["interactive", "teaching tool", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "public holiday", "pay periods", "weekly", "fortnightly", "monthly", "linear relationship", "gradient", "stage 5"]
+      note: "Pay as a proportional relationship on number lines, with the linear relationship as a graph beside it. Wages: hours and pay on a double number line, built with strategies for multiplying; penalty rates (×1½, ×2, ×2½) and overtime (one tier or two) stretch hours worked into paid hours on a third line; a week's timesheet. Salary: 52 weeks and the year's pay, ÷52 for a week, ×2 for a fortnight, ÷12 for a month (which is not 4 weeks), and salary or wage on one graph. Click or drag on the graph to read any point.",
+      tags: ["interactive", "teaching tool", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "public holiday", "pay periods", "weekly", "fortnightly", "monthly", "linear relationship", "gradient", "stage 5", "timesheet", "double number line", "paid hours", "salary or wage"]
     },
     {
       title: "Financial Expectation Spinner",
