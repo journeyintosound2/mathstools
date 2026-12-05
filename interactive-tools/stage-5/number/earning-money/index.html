@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Earning Money — Wages and Salaries | Mills Maths Tools</title>
-  <meta name="description" content="Pay as a linear relationship: wages as hours × rate with penalty rates as steeper lines, a week with overtime as a graph that bends, and a salary cut into weekly, fortnightly and monthly pay — 1 year = 52 weeks." />
+  <meta name="description" content="Wages as a proportional relationship: a double number line pairs hours with pay, strategies for multiplying build any number of hours from the hourly rate, and the linear relationship sits beside it as a graph you can drag along." />
   <style>
     :root{
       --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
@@ -290,74 +290,146 @@
     .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
     @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
-    /* ---------- Earning Money ---------- */
-    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; overflow:visible; }
-    .qWords{ text-align:center; font-weight:850; font-size:clamp(.95rem,1.5vw,1.15rem); color:var(--line); padding:6px 10px 0; line-height:1.35; min-height:2.1em; }
-    .qWords .money{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; }
-    .stmt{ min-height:1.35em; }
-    .stmt .q{ color:var(--line-soft); }
-    .stmt .ansV{ color:var(--green-dark); }
-    .stmt .cB{ color:var(--blue-dark); } .stmt .cO{ color:var(--orange-dark); } .stmt .cG{ color:var(--green-dark); }
-    .stmt .cP{ color:var(--purple-dark); } .stmt .cR{ color:var(--red); }
-    .stmt .w{ font-family:var(--uiFont); font-weight:800; font-size:.5em; color:var(--line-soft); }
-    /* board svg text roles */
-    .blkLab{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; }
-    .hrLab{ font-family:var(--uiFont); font-weight:850; fill:var(--line-soft); text-anchor:middle; }
-    .brkT{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; }
-    .chipG rect{ rx:12; }
-    .chipG text{ font-family:var(--mathFont); font-weight:700; text-anchor:middle; dominant-baseline:central; }
-    .noteT{ font-family:var(--uiFont); font-weight:800; text-anchor:middle; }
-    /* panel: linear relationship */
-    .linCard .pHead{ margin-bottom:5px; }
-    #graphWrap{ position:relative; width:100%; }
-    #graph{ display:block; width:100%; }
-    #graph text{ font-family:var(--uiFont); font-weight:800; }
-    #graph .mT{ font-family:var(--mathFont); font-weight:700; }
-    .eqBox{ margin-top:8px; display:grid; gap:4px; }
-    .eqBox .eqW{ font-size:.82rem; font-weight:850; color:var(--muted); }
-    .eqBox .eqS{ font-family:var(--mathFont); font-weight:700; font-size:1.3rem; color:var(--line); line-height:1.2; }
-    .eqBox .eqS i{ font-style:italic; }
-    .eqBox .grad{ display:inline-block; font-size:.74rem; font-weight:900; color:var(--purple-dark); background:rgba(124,58,237,.1);
-      border:1px solid rgba(124,58,237,.25); border-radius:999px; padding:4px 10px; justify-self:start; }
-    .tv{ margin-top:9px; display:grid; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; font-family:var(--mathFont); font-weight:700; }
-    .tv .tr{ display:grid; grid-template-columns:var(--tcols); }
-    .tv .tr > span{ padding:5px 2px; text-align:center; font-size:.92rem; border-left:1px solid var(--border); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .tv .tr > span:first-child{ border-left:none; background:#f8fafc; font-family:var(--uiFont); font-weight:850; font-size:.72rem; color:var(--muted); display:flex; align-items:center; justify-content:center; }
-    .tv .tr.h{ border-bottom:1.5px solid var(--border); background:#f8fafc; }
-    .tv .tr.h > span{ color:var(--line); }
-    .tv .tr > span.qm{ color:var(--line-soft); }
-    .tv .tr > span.got{ color:var(--line); }
-    .tv .tr > span.ansC{ color:var(--green-dark); }
-    /* panel: question controls */
-    .side{ overflow:auto; }
-    .storyPanel{ min-height:172px; }
-    .qGrid{ display:grid; gap:7px; }
-    .inRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .inRow .lbl{ font-weight:900; font-size:.86rem; color:var(--line); }
-    .inRow .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
-    .dayRow{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-    .dayBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:11px; padding:5px 8px; cursor:pointer;
-      font-weight:900; font-size:.76rem; color:var(--line); text-align:left; transition:.14s ease; line-height:1.2; }
-    .dayBtn small{ display:block; font-weight:800; font-size:.63rem; color:var(--line-soft); }
-    .dayBtn:hover{ transform:translateY(-1px); border-color:var(--d); }
-    .dayBtn[aria-pressed="true"]{ border-color:var(--d); background:var(--t); color:var(--d); }
-    .dayBtn[aria-pressed="true"] small{ color:var(--d); opacity:.75; }
-    .askRow{ display:flex; gap:5px; flex-wrap:wrap; }
-    .askRow .chipBtn{ padding:6px 9px; font-size:.78rem; }
-    .sLine .m .cB{ color:var(--blue-dark); } .sLine .m .cO{ color:var(--orange-dark); } .sLine .m .cG{ color:var(--green-dark); }
-    .sLine .m .cP{ color:var(--purple-dark); } .sLine .m .cR{ color:var(--red); }
-    .sLine .m .cD{ color:var(--dayD,var(--orange-dark)); }
-    .hint .cB{ color:var(--blue-dark); } .hint .cO{ color:var(--orange-dark); } .hint .cG{ color:var(--green-dark); } .hint .cP{ color:var(--purple-dark); }
-    @media (max-width:980px){ #graph{ max-height:220px; } }
-    @media (max-height:880px){
-      .pNote{ display:none; } .panel{ padding:8px 12px; } .qGrid{ gap:6px; } .qGrid .numIn{ height:34px; font-size:1.2rem; }
-      .keyHint{ display:none; } .stepper button{ height:32px; width:34px; } .stepper input{ height:32px; font-size:1.15rem; }
-      .eqBox{ margin-top:6px; gap:3px; } .eqBox .eqS{ font-size:1.08rem; } .eqBox .grad{ padding:3px 8px; font-size:.7rem; }
-      .tv{ margin-top:6px; } .tv .tr > span{ padding:3px 2px; font-size:.84rem; }
-      .dayBtn{ padding:3px 7px; font-size:.72rem; } .dayBtn small{ font-size:.6rem; }
-      .storyPanel{ min-height:132px; }
-      .side{ gap:9px; }
+    /* ================= Earning Money (wages, rebuilt 2026-12-05) ================= */
+    :root{ --pay:#1d4ed8; --payT:rgba(37,99,235,.11); --hrs:#0f766e; --hrsT:rgba(15,118,110,.11); --wk:#475569; --wkT:rgba(71,85,105,.1);
+      --mv:#7c3aed; --mvT:#f5f3ff; --ans:#15803d; --ansT:rgba(34,197,94,.14); --probe:#0f172a; --probeT:#ffffff;
+      --sat:#ea580c; --satT:rgba(234,88,12,.12); --sun:#dc2626; --sunT:rgba(220,38,38,.1); --ph:#a21caf; --phT:rgba(162,28,175,.1); }
+    .cP{ color:var(--pay); } .cH{ color:var(--hrs); } .cW{ color:var(--wk); } .cX{ color:var(--mv); } .cA{ color:var(--ans); } .cQ{ color:var(--line-soft); } .cK{ color:var(--probe); }
+
+    /* layout: the panel is HALF the screen, and full screen keeps both halves */
+    .app:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .side{ min-height:0; }
+    @media (max-width:980px){
+      .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); }
+      .side{ height:min(78vh,520px); }
+      /* stacked: the board is as tall as the lines need, not the window, so no gap opens above them */
+      .boardWrap{ flex:none !important; height:clamp(230px, 64vw, 380px); }
     }
+
+    /* board */
+    .modeBtn .soon{ display:block; font-size:.62rem; font-weight:850; color:var(--line-soft); margin-top:1px; letter-spacing:.02em; }
+    .topRight{ display:flex; align-items:center; gap:8px; }
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:290px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownPop .row{ display:flex; align-items:center; gap:8px; }
+    .ownPop .lbl{ font-weight:900; font-size:.86rem; color:var(--ink); min-width:92px; }
+    .ownPop .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .ownPop input{ width:92px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.25rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .msg{ font-size:.76rem; font-weight:800; color:var(--red); min-height:1em; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 8px; font-weight:850; font-size:.9rem; color:var(--ink); background:#fff; }
+
+    .qWords{ text-align:center; padding:8px 8px 0; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qwIn{ display:inline-block; max-width:23.6em; text-align:center; }
+    .qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .qPill.pay{ background:var(--payT); color:var(--pay); }
+    .qPill.hrs{ background:var(--hrsT); color:var(--hrs); }
+    .qPill.sat{ background:var(--satT); color:var(--sat); } .qPill.sun{ background:var(--sunT); color:var(--sun); } .qPill.ph{ background:var(--phT); color:var(--ph); }
+    /* the timesheet: em-sized throughout so the card copy and the board copy are the same table at two sizes */
+    .sheetBox{ text-align:center; line-height:1.2; }
+    .sheet{ display:inline-table; border-collapse:separate; border-spacing:0; font-size:.74em; font-weight:800; color:var(--ink);
+      border:.09em solid var(--border); border-radius:.7em; overflow:hidden; background:#fff; }
+    .sheet th, .sheet td{ padding:.32em .7em; text-align:center; border-left:.07em solid var(--border); white-space:nowrap; min-width:2.6em; }
+    .sheet tr + tr th, .sheet tr + tr td{ border-top:.07em solid var(--border); }
+    .sheet th:first-child{ border-left:none; text-align:right; font-size:.82em; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; background:#f8fafc; }
+    .sheet thead th{ background:#f8fafc; font-weight:950; color:var(--ink); }
+    .sheet thead th small{ display:block; font-size:.66em; font-weight:850; color:var(--ph); text-transform:none; letter-spacing:0; }
+    .sheet td{ font-family:var(--mathFont); font-weight:700; font-size:1.08em; }
+    .sheet .rr td{ font-size:1em; }
+    .sheet .tot{ background:#f8fafc; }
+    .sheet .cv{ display:grid; } .sheet .cv > span{ grid-area:1/1; }
+    .sheet .qm{ color:var(--line-soft); }
+    .sheet .pv{ color:var(--hrs); } .sheet .pv.ans{ color:var(--hrs); }
+    .sheet td.hi{ box-shadow:inset 0 0 0 999px var(--hiC, rgba(124,58,237,0)); }
+    .qSheet{ margin-top:.55em; }
+    .qSlot .qSheet, .qFly .qSheet{ display:block; }
+    .stmt{ min-height:1.3em; font-size:clamp(1.45rem,2.2vw,2.15rem); padding-top:2px; }
+    .qwFold{ overflow:hidden; }
+    .bSheet{ padding:6px 8px 0; text-align:center; }
+    .bSheet[hidden]{ display:none; }
+    .stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; user-select:none; -webkit-user-select:none; }
+    #board text{ pointer-events:none; }
+    .chain{ display:flex; justify-content:center; gap:7px; flex-wrap:nowrap; overflow:hidden; height:36px; padding:2px 6px 4px; }
+    .chip{ display:inline-flex; align-items:center; gap:.35em; padding:4px 11px; border-radius:999px; border:1.5px solid var(--border); background:#f8fafc;
+      font-family:var(--mathFont); font-weight:700; font-size:1rem; white-space:nowrap; }
+    .chip .ar{ color:var(--line-soft); font-family:var(--uiFont); font-weight:900; }
+    .chip.ans{ border-color:rgba(21,128,61,.4); background:var(--ansT); }
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:6px 2px 2px; border-top:1px solid var(--border); }
+    .boardFoot .bHint{ flex:1 1 auto; min-width:0; font-size:.92rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em;
+      display:flex; align-items:center; }
+    .boardFoot .bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,52%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.05rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(920px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    .qFly.pop{ animation:veilIn .45s ease backwards; }
+    .qwIn.nw{ white-space:nowrap; max-width:none !important; }
+    .qwIn .tk{ display:inline; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 24px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--pay),var(--mv),var(--hrs)); }
+    .qHead{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-weight:950; font-size:1.45rem; color:#fff;
+      background:linear-gradient(135deg,var(--pay),var(--mv)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); }
+    .qTag{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      padding:7px 12px; border-radius:999px; background:var(--payT); color:var(--pay); }
+    .qTag svg{ width:15px; height:15px; }
+    .qSlotWrap{ text-align:center; padding:10px 0 18px; }
+    .qSlot{ visibility:hidden; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; text-align:center; color:var(--ink); line-height:1.38; font-weight:800;
+      pointer-events:none; will-change:transform; }
+    .qFly[hidden]{ display:none; }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .boardFoot .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; } }
+    @media (max-width:640px){ .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } }
+
+    /* the panel: the linear relationship, and nothing else */
+    .graphCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:12px 14px 10px; }
+    .gHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .gHead .pTitle{ margin-right:auto; }
+    .eqChip{ font-family:var(--mathFont); font-weight:700; font-size:1.18rem; color:var(--ink); background:#f8fafc; border:1.5px solid var(--border);
+      border-radius:12px; padding:3px 12px; transition:opacity .3s ease; white-space:nowrap; }
+    .eqChip i{ font-style:italic; }
+    .eqChip .g{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--mv); margin-left:6px; }
+    .probeX{ appearance:none; border:1.5px solid rgba(219,39,119,.35); background:var(--probeT); color:var(--probe); border-radius:999px;
+      padding:4px 10px 4px 9px; font-weight:900; font-size:.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .probeX[hidden]{ display:none; }
+    .gNote{ font-size:.78rem; font-weight:800; color:var(--line-soft); margin-top:3px; min-height:1.2em; transition:color .2s ease; }
+    .gNote.warn{ color:var(--probe); }
+    .graphBox{ position:relative; flex:1 1 auto; min-height:0; margin-top:4px; }
+    #graph{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+    #graph text{ pointer-events:none; }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -382,16 +454,31 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="stratToggle" checked><span class="track"></span><span>Use strategies for multiplying</span></label>
+            <p class="settingsNote">On: build the hours from friendly steps (&times;10, then &times;4, then back 2 hours for 38). Off: one multiplication straight to the hours asked.</p>
+            <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">New questions</div>
-            <label class="selRow"><span>Wages questions land on</span>
-              <select id="daySel" aria-label="Which day types random wages questions use">
-                <option value="any" selected>Any day type</option>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask">
+                <option value="mix" selected>A mix of everything</option>
                 <option value="wk">Weekdays only</option>
-                <option value="pen">Penalty days only</option>
+                <option value="pen">Saturday, Sunday, public holiday</option>
+                <option value="sheet">A week's timesheet</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Weekday hours</span>
+              <select id="hoursSel" aria-label="How many hours new questions ask about">
+                <option value="any" selected>A shift or a week</option>
+                <option value="shift">A shift (3&ndash;12 hours)</option>
+                <option value="week">A week (15&ndash;45 hours)</option>
               </select>
             </label>
             <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
-            <p class="settingsNote">Friendly questions keep every answer in exact dollars and cents. Off, rates and salaries look like real ones and answers round to the nearest cent.</p>
+            <p class="settingsNote">Rates end in .00 or .50 and penalty shifts keep paid hours whole. Off: any cents, and half paid hours appear.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">The graph</div>
+            <label class="sw"><input type="checkbox" id="familyToggle" checked><span class="track"></span><span>Show a line for every day</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <label class="selRow"><span>Font size</span>
@@ -401,10 +488,6 @@
                 <option value="l">Large</option>
               </select>
             </label>
-            <label class="sw"><input type="checkbox" id="symToggle" checked><span class="track"></span><span>Equation in symbols (P&nbsp;=&nbsp;57.75n)</span></label>
-            <label class="sw"><input type="checkbox" id="compareToggle" checked><span class="track"></span><span>Wages: compare every day's rate at the end</span></label>
-            <label class="sw"><input type="checkbox" id="flatToggle" checked><span class="track"></span><span>Overtime: compare with a flat rate</span></label>
-            <label class="sw"><input type="checkbox" id="trapToggle" checked><span class="track"></span><span>Salary: show the &ldquo;4 weeks&rdquo; trap</span></label>
           </nav>
         </div>
         <div class="menuWrap">
@@ -414,8 +497,8 @@
             <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
             <div class="menuRule" role="separator"></div>
             <a class="toolLink" href="/online-quizzes/stage-5/number/financial-mathematics-a.html">Financial Mathematics A — Whole Topic Quiz<small>Wages, overtime and more; set it as a task</small></a>
-            <a class="toolLink" href="/interactive-tools/stage-4/algebra/counting-strategies-linear/">Counting Strategies for Linear Relationships<small>The same gradient idea, built in Stage 4</small></a>
-            <a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/">Financial Expectation Spinner<small>Expected return over repeated trials</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/multi-step-double-numberline/">Multi-Step Equations on the Double Number Line<small>The same double number line, used for equations</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/counting-strategies-linear/">Counting Strategies for Linear Relationships<small>The gradient as the amount added each step</small></a>
           </nav>
         </div>
         <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
@@ -428,19 +511,33 @@
           <div class="modeSwitch" role="tablist" aria-label="Wages or salary">
             <button class="modeBtn" id="modeWage" role="tab" aria-selected="true" type="button" title="Wages (1)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/></svg></span>
-              <span class="txt">Wages<small>paid by the hour</small></span>
+              <span class="txt">Wages<small>hours, penalty rates, timesheets</small></span>
             </button>
-            <button class="modeBtn" id="modeOT" role="tab" aria-selected="false" type="button" title="A week with overtime (2)">
+            <button class="modeBtn" id="modeOT" role="tab" aria-selected="false" type="button" disabled title="Overtime: being rebuilt on the double number line">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L13 13L19 4"/><circle cx="13" cy="13" r="1.6" fill="currentColor" stroke="none"/></svg></span>
-              <span class="txt">Overtime<small>a week past 38 h</small></span>
+              <span class="txt">Overtime<span class="soon">coming soon</span></span>
             </button>
-            <button class="modeBtn" id="modeSal" role="tab" aria-selected="false" type="button" title="Salary (3)">
+            <button class="modeBtn" id="modeSal" role="tab" aria-selected="false" type="button" disabled title="Salary: being rebuilt on the double number line">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/></svg></span>
-              <span class="txt">Salary<small>paid for the year</small></span>
+              <span class="txt">Salary<span class="soon">coming soon</span></span>
             </button>
           </div>
           <div class="topRight">
             <span class="typeTag green">MA5-FIN-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="row"><span class="lbl">Hourly rate</span><span class="unit">$</span><input id="ownRate" type="number" inputmode="decimal" step="0.05" aria-label="Hourly rate in dollars"></div>
+                <div class="row"><span class="lbl">Hours worked</span><input id="ownHours" type="number" inputmode="numeric" step="1" aria-label="Hours worked"></div>
+                <div class="row"><span class="lbl">Day</span><select id="ownDay" aria-label="Which day">
+                  <option value="wk">Weekday</option><option value="sat">Saturday (&times;1&frac12;)</option><option value="sun">Sunday (&times;2)</option><option value="ph">Public holiday (&times;2&frac12;)</option></select></div>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
             <div class="iconGroup">
               <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
@@ -455,71 +552,58 @@
             </div>
           </div>
         </div>
-        <div class="qWords" id="qWords" aria-live="polite"></div>
+        <div class="qWords" id="qWords"><div class="qwFold" id="qwFold"><span class="qwIn" id="qWordsIn"></span></div><div class="sheetBox qSheet" id="bSheet" hidden></div></div>
         <div class="stmt" id="stmt" aria-live="polite"></div>
         <div class="boardWrap" id="boardWrap">
-          <svg id="board" role="img" aria-label="The pay, drawn"></svg>
+          <svg id="board" role="img" aria-label="A double number line pairing hours with pay"></svg>
         </div>
-        <div class="hint" id="hint" aria-live="polite"></div>
-        <div class="miniSteps" id="miniSteps" hidden>
-          <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
-          <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
-        </div>
-      </section>
-
-      <aside class="side">
-        <section class="card panel" aria-label="The question">
-          <div class="pHead"><span class="pTitle">The question</span></div>
-          <div class="qGrid" id="qWage">
-            <div class="inRow"><span class="lbl">Hourly rate</span><span class="unit">$</span><input class="numIn" id="wRate" type="number" inputmode="decimal" step="0.5" min="10" max="150" aria-label="Hourly rate in dollars"><span class="unit">an hour</span></div>
-            <div class="dayRow" id="dayRow" role="group" aria-label="Day type"></div>
-            <div class="inRow"><span class="lbl">Hours worked</span>
-              <div class="stepper"><button type="button" id="wHm" aria-label="One hour fewer">&minus;</button><input id="wH" type="number" inputmode="numeric" min="1" max="12" aria-label="Hours worked"><button type="button" id="wHp" aria-label="One hour more">+</button></div>
-            </div>
-          </div>
-          <div class="qGrid" id="qOT" hidden>
-            <div class="inRow"><span class="lbl">Ordinary rate</span><span class="unit">$</span><input class="numIn" id="oRate" type="number" inputmode="decimal" step="0.5" min="10" max="150" aria-label="Ordinary hourly rate in dollars"><span class="unit">an hour</span></div>
-            <div class="inRow"><span class="lbl">Ordinary hours</span>
-              <select id="oThresh" class="numIn" style="width:5.4em;font-size:1.15rem" aria-label="Ordinary hours before overtime"><option>35</option><option selected>38</option><option>40</option></select>
-              <span class="unit">then time-and-a-half</span></div>
-            <div class="inRow"><span class="lbl">Hours worked</span>
-              <div class="stepper"><button type="button" id="oHm" aria-label="One hour fewer">&minus;</button><input id="oH" type="number" inputmode="numeric" aria-label="Hours worked this week"><button type="button" id="oHp" aria-label="One hour more">+</button></div>
-            </div>
-          </div>
-          <div class="qGrid" id="qSal" hidden>
-            <div class="askRow" role="group" aria-label="What is given">
-              <button class="chipBtn" id="givYear" type="button" aria-pressed="true">A salary (a year)</button>
-              <button class="chipBtn" id="givWeek" type="button" aria-pressed="false">A weekly pay</button>
-            </div>
-            <div class="inRow"><span class="lbl" id="sAmtLbl">Salary</span><span class="unit">$</span><input class="numIn" id="sAmt" type="number" inputmode="numeric" style="width:6.6em" aria-label="The amount in dollars"><span class="unit" id="sAmtUnit">a year</span></div>
-            <div class="inRow"><span class="lbl">Find</span>
-              <span class="askRow" id="askRow" role="group" aria-label="Which pay period to find"></span>
-            </div>
-          </div>
-          <p class="pNote" id="qNote"></p>
-        </section>
-
-        <section class="card panel linCard" aria-label="The linear relationship">
-          <div class="pHead"><span class="pTitle">The linear relationship</span></div>
-          <div id="graphWrap"><svg id="graph" role="img" aria-label="Graph of pay against time"></svg></div>
-          <div class="eqBox" id="eqBox"></div>
-          <div class="tv" id="tbl" hidden></div>
-        </section>
-
-        <section class="card panel storyPanel" aria-label="The steps">
-          <div class="pHead"><span class="pTitle">The steps</span><span class="pCount" id="stepCount"></span></div>
-          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+        <div class="chain" id="chain" aria-label="What we know so far"></div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
           <div class="stepRow">
             <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
             <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
             <button class="stepBtn" id="allBtn" type="button">Show all</button>
             <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
           </div>
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> mode &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>F</kbd> full screen &middot; <kbd>P</kbd> panel</div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card graphCard" aria-label="The linear relationship">
+          <div class="gHead">
+            <span class="pTitle">The linear relationship</span>
+            <span class="eqChip" id="eqChip"></span>
+            <button class="probeX" id="probeX" type="button" hidden title="Take the marker off the graph (Esc)">&times; Clear</button>
+          </div>
+          <div class="gNote" id="gNote">Click or drag on the graph to pick a number of hours.</div>
+          <div class="graphBox" id="graphBox"><svg id="graph" role="img" aria-label="Graph of pay against hours worked" tabindex="0"></svg></div>
         </section>
       </aside>
     </main>
   </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qSlot">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho" id="qWho"></div>
+          <span class="qTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/></svg><span id="qTagT">Wages</span></span>
+        </div>
+        <div class="qSlotWrap" id="qSlotWrap"><div class="qSlot" id="qSlot"><span class="qwIn" id="qSlotIn"></span><div class="sheetBox qSheet" id="qSheetSlot" hidden></div></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true"><span class="qwIn" id="qFlyIn"></span></div>
+  <div class="qFly" id="qSheetFly" aria-hidden="true"><div class="sheetBox" id="qSheetFlyIn"></div></div>
 
 <script>
 /* ------------------------------------------------------------------
@@ -657,888 +741,964 @@ function MMTShell(o){
   const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
 
-  /* ---------------- money: integer CENTS everywhere ---------------- */
-  function fmt$(c, two){
-    const d = Math.floor(Math.abs(c) / 100), ct = Math.abs(c) % 100;
-    return (c < 0 ? "−$" : "$") + d.toLocaleString("en-AU") + (two || ct ? "." + String(ct).padStart(2, "0") : "");
+  /* ---------------- money in CENTS; hours in halves ---------------- */
+  function fmt$(c){
+    const neg = c < 0, a = Math.abs(Math.round(c)), d = Math.floor(a / 100), ct = a % 100;
+    return (neg ? "−$" : "$") + d.toLocaleString("en-AU") + (ct ? "." + String(ct).padStart(2, "0") : "");
   }
-  const fmtAxis = c => { const d = Math.round(c / 100); return d >= 10000 ? "$" + Math.round(d / 1000) + "k" : "$" + d.toLocaleString("en-AU"); };
-  const mulC = (c, m) => Math.round(c * m);                 /* penalty rate, in cents */
-  const mulExact = (c, m) => Math.abs(c * m - Math.round(c * m)) < 1e-9;
-  const divC = (c, n) => Math.round(c / n);
-  const fmtMult = m => m === 1.5 ? "1½" : m === 2.5 ? "2½" : String(m);
+  const num = c => { const a = Math.round(c); return a % 100 ? (a / 100).toFixed(2) : String(a / 100); };
+  const fmtAxis = c => { const d = c / 100; return "$" + (d >= 10000 ? (d / 1000).toLocaleString("en-AU") + "k" : d.toLocaleString("en-AU")); };
+  const fh = x => { const n = Math.floor(x + 1e-9), half = x - n > .25; return n === 0 && half ? "½" : String(n) + (half ? "½" : ""); };
+  const hrsW = h => h === 1 ? "1 hour" : `${fh(h)} hours`;
+  const cents = v => Math.abs(v - Math.round(v)) < 1e-6;
+  const nc = v => cents(v) ? "" : ` <span class="w">(to the nearest cent)</span>`;
 
-  /* ---------------- scenario data ---------------- */
-  const DAY = {
-    wk:  { name:"Weekday",        word:"the ordinary rate",   m:1,   c:"#2563eb", d:"#1d4ed8", t:"rgba(37,99,235,.1)" },
-    sat: { name:"Saturday",       word:"time-and-a-half",     m:1.5, c:"#f97316", d:"#c2410c", t:"rgba(249,115,22,.12)" },
-    sun: { name:"Sunday",         word:"double time",         m:2,   c:"#7c3aed", d:"#5b21b6", t:"rgba(124,58,237,.11)" },
-    ph:  { name:"Public holiday", word:"two-and-a-half times the ordinary rate", m:2.5, c:"#db2777", d:"#9d174d", t:"rgba(219,39,119,.1)" }
+  const DAYS = {
+    wk:  { name:"Weekday", word:"the ordinary rate", m:1,   col:"var(--pay)", cls:"",    plural:"weekdays" },
+    sat: { name:"Saturday", word:"time-and-a-half", m:1.5, col:"var(--sat)", cls:"sat", plural:"Saturdays" },
+    sun: { name:"Sunday", word:"double time", m:2, col:"var(--sun)", cls:"sun", plural:"Sundays" },
+    ph:  { name:"Public holiday", word:"double time and a half", m:2.5, col:"var(--ph)", cls:"ph", plural:"Public holidays" }
   };
-  const DAY_KEYS = ["wk", "sat", "sun", "ph"];
+  const PEN = ["sat", "sun", "ph"];
+  const dName = t => t === "ph" ? "public holiday" : DAYS[t].name;          /* Saturday, Sunday, public holiday */
+  const onA = t => `on a ${dName(t)}`;
+  const mStr = m => m === 1.5 ? "1½" : m === 2.5 ? "2½" : String(m);
+
   const NAMES = ["Ruben","Priya","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Marco","Lily"];
-  const WAGE_JOBS = ["lifeguard","barista","retail assistant","kitchen hand","pharmacy assistant","swim instructor","waiter","cinema attendant","labourer","dog groomer"];
-  const SAL_JOBS = ["graduate teacher","nurse","accountant","engineer","radiographer","physiotherapist","journalist","town planner"];
-  const PERIODS = { week:{ n:52, name:"week", adv:"each week", Name:"Weekly" }, fortnight:{ n:26, name:"fortnight", adv:"each fortnight", Name:"Fortnightly" },
-                    month:{ n:12, name:"month", adv:"each month", Name:"Monthly" }, year:{ n:1, name:"year", adv:"a year", Name:"Yearly" } };
+  const JOBS = ["lifeguard","barista","retail assistant","kitchen hand","pharmacy assistant","swim instructor","waiter","cinema attendant","labourer","dog groomer","apprentice electrician","nursing assistant"];
+  const an = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 
   /* ---------------- state ---------------- */
+  const STORE = "mmt.earningMoney.v2";
   const S = {
-    mode:"wage", step:0, pr:1, anim:0, gyFam:0, lastName:"",
-    q:{ wage:null, ot:null, sal:null },
-    set:{ days:"any", friendly:true, symbols:true, compare:true, flat:true, trap:true }
+    step:0, pr:1, tw:null, q:null, lastName:"",
+    probe:{ on:false, h:0, w:0, lc:null, vc:0, act:false, hover:null, drag:false, last:null },
+    set:{ strat:true, hours:"any", friendly:true, kind:"mix", family:true }
   };
-  const STORE = "mmt.earningMoney.v1";
   try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
 
-  const an = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
-  function person(jobs){
-    let n = pick(NAMES); if(n === S.lastName) n = pick(NAMES);
-    S.lastName = n;
-    return { name:n, job:pick(jobs) };
-  }
-  /* friendly hourly rates end .00/.50, so every penalty rate is exact cents */
-  function randRate(){ return S.set.friendly ? rnd(48, 109) * 50 : rnd(2200, 5600); }
+  const isSheet = () => S.q.kind === "sheet";
+  const isPen = () => S.q.kind === "day" && S.q.day !== "wk";
+  const dayM = () => S.q.kind === "day" ? DAYS[S.q.day].m : 1;
 
-  function makeWage(){
-    const p = person(WAGE_JOBS);
-    let day = "wk";
-    if(S.set.days === "any") day = pick(DAY_KEYS);
-    else if(S.set.days === "pen") day = pick(["sat", "sun", "ph"]);
-    return { ...p, rateC:randRate(), day, H:rnd(5, 9) };
+  function person(){
+    let name = pick(NAMES); if(name === S.lastName) name = pick(NAMES);
+    S.lastName = name;
+    return { name, job:pick(JOBS), rateC:S.set.friendly ? rnd(44, 110) * 50 : rnd(2200, 5600) };
   }
-  function makeOT(){
-    const p = person(WAGE_JOBS);
-    const thresh = Number($("oThresh").value) || 38;
-    return { ...p, rateC:randRate(), thresh, worked:thresh + rnd(2, 7) };
+  function makeQ(){
+    const p = person(), k = S.set.kind;
+    const kind = k === "mix" ? (Math.random() < .35 ? "wk" : Math.random() < .6 ? "pen" : "sheet") : k;
+    if(kind === "sheet") return { ...p, kind:"sheet", rows:makeRows() };
+    if(kind === "pen"){
+      const day = pick(PEN), m = DAYS[day].m;
+      const W = S.set.friendly && m % 1 ? 2 * rnd(2, 5) : rnd(3, 10);
+      return { ...p, kind:"day", day, W };
+    }
+    const mode = S.set.hours === "any" ? (Math.random() < .5 ? "shift" : "week") : S.set.hours;
+    const W = mode === "shift" ? rnd(3, 12) : pick([15, 16, 18, 20, 22, 24, 25, 28, 30, 32, 35, 36, 37, 38, 38, 38, 39, 40, 40, 42, 45]);
+    return { ...p, kind:"day", day:"wk", W };
   }
-  function makeSal(){
-    const p = person(SAL_JOBS);
-    const given = Math.random() < .68 ? "year" : "week";
-    const k = rnd(360, 780);                      /* annual = 156k → week 3k, fortnight 6k, month 13k: whole dollars */
-    const annualC = S.set.friendly ? 156 * k * 100 : rnd(5600, 13800) * 1000;
-    const asks = given === "year" ? ["week", "fortnight", "month"] : ["year", "fortnight", "month"];
-    return { ...p, annualC, given, ask:pick(asks) };
+  function makeRows(){
+    const WD = ["Mon", "Tue", "Wed", "Thu", "Fri"], nW = rnd(2, 3);
+    const days = WD.slice().sort(() => Math.random() - .5).slice(0, nW).sort((a, b) => WD.indexOf(a) - WD.indexOf(b));
+    const f = S.set.friendly;
+    const rows = days.map(d => ({ d, type:"wk", w:rnd(4, 8) }));
+    let sat = Math.random() < .75, sun = Math.random() < .5, ph = Math.random() < .3;
+    if(!sat && !sun && !ph) sat = true;
+    if(ph){ rows[0].type = "ph"; rows[0].w = f ? pick([4, 6, 8]) : rnd(4, 8); }
+    if(sat) rows.push({ d:"Sat", type:"sat", w:f ? pick([4, 6]) : rnd(3, 6) });
+    if(sun) rows.push({ d:"Sun", type:"sun", w:rnd(3, 5) });
+    return rows;
   }
 
-  /* derived values (cents) */
-  function dWage(q){
-    const m = DAY[q.day].m, payC = mulC(q.rateC, m);
-    return { m, payC, ansC:payC * q.H, exact:mulExact(q.rateC, m) };
+  /* ---------------- strategies for multiplying ----------------
+     Every move starts from a pair already known and does the SAME thing to every line:
+     ×k / ÷k scale them all; +d / −d add or take away d hours, and whatever those d hours are worth on the other line. */
+  function strategy(H, use){
+    const M = (from, to, kind, k, half) => ({ from, to, kind, k, half:!!half });
+    if(H <= 1) return [];
+    if(!use || (H <= 7 && H !== 5)) return [M(1, H, "mul", H)];
+    if(H === 5) return [M(1, 10, "mul", 10), M(10, 5, "div", 2)];
+    if(H === 8) return [M(1, 10, "mul", 10), M(10, 8, "sub", 2)];
+    if(H === 9) return [M(1, 10, "mul", 10), M(10, 9, "sub", 1)];
+    const t = Math.floor(H / 10), d = H - 10 * t;
+    let base, adj, half = false;
+    if(d <= 4){ base = 10 * t; adj = d; }
+    else if(d === 5){ base = 10 * t; adj = 5; half = true; }
+    else { base = 10 * (t + 1); adj = d - 10; }
+    const out = [M(1, 10, "mul", 10)];
+    if(base > 10) out.push(M(10, base, "mul", base / 10));
+    if(adj > 0) out.push(M(base, H, "add", adj, half));
+    else if(adj < 0) out.push(M(base, H, "sub", -adj));
+    return out;
   }
-  function dOT(q){
-    const otC = mulC(q.rateC, 1.5), extra = q.worked - q.thresh;
-    const ordC = q.rateC * q.thresh, opC = otC * extra;
-    return { otC, extra, ordC, opC, totC:ordC + opC, flatC:q.rateC * q.worked, exact:mulExact(q.rateC, 1.5) };
+  /* paid hours can end in a half (7 Saturday hours = 10½ paid hours): finish with "+ half an hour" */
+  function stratPaid(p, use){
+    const n = Math.floor(p + 1e-9), half = p - n > .25;
+    if(!use) return p === 1 ? [] : [{ from:1, to:p, kind:"mul", k:p }];
+    const out = n >= 1 ? strategy(n, true) : [];
+    if(half) out.push({ from:n, to:p, kind:"add", k:.5, halfHour:true });
+    return out;
   }
-  function dSal(q){
-    const A = q.annualC;
-    return { A, wk:divC(A, 52), fn:divC(A, 26), mo:divC(A, 12),
-             ex:{ wk:A % 52 === 0, fn:A % 26 === 0, mo:A % 12 === 0 } };
-  }
-  const D = () => S.mode === "wage" ? dWage(S.q.wage) : S.mode === "ot" ? dOT(S.q.ot) : dSal(S.q.sal);
 
   /* ---------------- the steps (data) ---------------- */
-  const cB = v => `<span class="cB">${v}</span>`, cO = v => `<span class="cO">${v}</span>`, cG = v => `<span class="cG">${v}</span>`,
-        cP = v => `<span class="cP">${v}</span>`, cR = v => `<span class="cR">${v}</span>`;
-  const cD = (q, v) => `<span style="color:${DAY[q.day].d}">${v}</span>`;
-  const COUNT_TO = 3;                                        /* count the first 3 hours by hand, then multiply */
-  const roundNote = ex => ex ? "" : ` <span class="w">(to the nearest cent)</span>`;
+  let ST = [], PT = new Map();
+  const P$ = c => `<span class="cP">${fmt$(c)}</span>`, X = s => `<span class="cX">${s}</span>`, A = c => `<span class="cA">${fmt$(c)}</span>`;
+  const Hp = p => `<span class="cH">${fh(p)}&nbsp;${isPen() || isSheet() ? "paid&nbsp;h" : "h"}</span>`;
+  const Hw = w => `<span class="cW">${fh(w)}&nbsp;h&nbsp;worked</span>`;
+  const AR = ` <span class="cQ">→</span> `;
+  const MIN_CAM = 1.6;
+  const key = p => Math.round(p * 2);
+  function pt(p){
+    let o = PT.get(key(p));
+    if(!o){ o = { p, v:p * S.q.rateC, w:null, sP:Infinity, sH:Infinity, sW:Infinity, ans:false, zero:p === 0, rate:p === 1 }; PT.set(key(p), o); }
+    return o;
+  }
+  function buildSteps(){
+    const q = S.q, r = q.rateC, use = S.set.strat, pen = isPen(), sheet = isSheet();
+    ST = [{ ph:"card", t:"The question", cam:MIN_CAM }]; PT = new Map();
+    S.oneIdx = S.penIdx = -1; S.colStep = {};
+    let P;
+    if(sheet){
+      const sumW = q.rows.reduce((s, x) => s + x.w, 0);
+      ST.push({ ph:"sheet", t:"The timesheet", btn:"Start", cam:MIN_CAM, m:`<span class="cW">${sumW}&nbsp;hours worked</span> <span class="w">this week</span>`,
+        tip:"Each day's hours worked become paid hours: weekday hours count as they are, penalty days count for more." });
+      const wkCols = q.rows.map((x, i) => i).filter(i => q.rows[i].type === "wk");
+      if(wkCols.length){
+        const i = ST.length; wkCols.forEach(c => S.colStep[c] = i);
+        ST.push({ ph:"col", cols:wkCols, t:"Weekdays", btn:"Weekdays", cam:MIN_CAM,
+          m:`${wkCols.map(c => fh(q.rows[c].w)).join(", ")} h worked ${AR}<span class="cH">${wkCols.map(c => fh(q.rows[c].w)).join(", ")} paid h</span>`,
+          tip:"A weekday pays the ordinary rate: 1 hour worked is 1 paid hour, so these stay as they are." });
+      }
+      PEN.forEach(type => q.rows.forEach((x, c) => {
+        if(x.type !== type) return;
+        const d = DAYS[type], i = ST.length; S.colStep[c] = i;
+        ST.push({ ph:"col", cols:[c], t:d.name, btn:type === "ph" ? "Holiday" : d.name, cam:MIN_CAM,
+          m:`<span class="cW">${fh(x.w)}&nbsp;h</span> × <span style="color:${d.col}">${mStr(d.m)}</span> = <span class="cH">${fh(x.w * d.m)}&nbsp;paid&nbsp;h</span>`,
+          tip:`${d.name}${type === "ph" ? "s pay" : "s pay"} ${d.word}: each hour worked counts as ${mStr(d.m)} paid hours.` });
+      }));
+      P = q.rows.reduce((s, x) => s + x.w * DAYS[x.type].m, 0);
+      S.totStep = ST.length;
+      ST.push({ ph:"total", t:"Total paid hours", btn:"Total", cam:MIN_CAM,
+        m:`${q.rows.map(x => fh(x.w * DAYS[x.type].m)).join(" + ")} = <span class="cH">${fh(P)}&nbsp;paid&nbsp;h</span>`,
+        tip:`Add the paid hours. Now it is like an ordinary week: ${fh(P)} paid hours at ${fmt$(r)} each.` });
+    }
+    S.oneIdx = ST.length;
+    const z = pt(0); z.sP = z.sH = S.oneIdx;
+    const one = pt(1); one.sP = one.sH = S.oneIdx;
+    ST.push({ ph:"one", t:pen || sheet ? "One paid hour" : "One hour", btn:"Start", cam:MIN_CAM,
+      m:`${Hp(1)}${AR}${P$(r)}`,
+      tip:pen ? `The hourly rate: 1 paid hour earns ${fmt$(r)}. ${onA(q.day)[0].toUpperCase() + onA(q.day).slice(1)}, each hour worked is paid as more than 1 hour.`
+        : sheet ? `The hourly rate: 1 paid hour earns ${fmt$(r)}. Every paid hour earns the same, so the lines stay in proportion.`
+        : `The hourly rate pairs 1 hour with ${fmt$(r)}. Every hour earns the same, so the two lines stay in proportion.` });
+    if(pen){
+      const d = DAYS[q.day], m = d.m;
+      S.penIdx = ST.length;
+      const a = pt(m); a.w = 1; a.sW = Math.min(a.sW, S.penIdx); a.sH = Math.min(a.sH, S.penIdx);
+      z.w = 0; z.sW = S.penIdx;
+      if(m === 1) one.w = 1;
+      ST.push({ ph:"pen", t:`${d.plural} pay ${d.word}`, btn:q.day === "ph" ? "Holiday" : d.name, cam:Math.max(MIN_CAM, m * 1.18),
+        m:`${Hw(1)}${AR}${Hp(m)} <span class="w">(${d.word})</span>`,
+        tip:`On ${q.day === 'ph' ? 'public holidays' : d.plural} each hour worked is paid as ${mStr(m)} hours. Paid hours are what the hourly rate pays for.` });
+      const val = new Map([[1, m]]);
+      strategy(q.W, use).forEach((mv, i, all) => {
+        const pf = val.get(mv.from); let pv;
+        if(mv.kind === "mul") pv = pf * mv.k; else if(mv.kind === "div") pv = pf / mv.k;
+        else pv = pf + (mv.kind === "add" ? 1 : -1) * (mv.half ? val.get(10) / 2 : mv.k * m);
+        val.set(mv.to, pv);
+        const idx = ST.length, o = pt(pv); o.w = mv.to; o.sW = Math.min(o.sW, idx); o.sH = Math.min(o.sH, idx);
+        const opW = mv.kind === "mul" ? `×${mv.k}` : mv.kind === "div" ? `÷${mv.k}` : (mv.kind === "add" ? "+" : "−") + `${mv.k} h`;
+        const dP = mv.half ? val.get(10) / 2 : mv.k * m;
+        const opP = mv.kind === "mul" || mv.kind === "div" ? opW : (mv.kind === "add" ? "+" : "−") + `${fh(dP)} h`;
+        const calc = mv.kind === "mul" ? `${fh(pf)} × ${X(mv.k)}` : mv.kind === "div" ? `${fh(pf)} ÷ ${X(mv.k)}` : `${fh(pf)} ${mv.kind === "add" ? "+" : "−"} ${X(fh(dP))}`;
+        ST.push({ ph:"move", line:"hrs", mv:{ from:pf, to:pv, kind:mv.kind }, t:`${hrsW(mv.to)} worked`,
+          btn:opW.replace(" h", mv.k === 1 ? " hour" : " hours"), cam:Math.max(MIN_CAM, Math.max(pf, pv) * 1.18),
+          m:`${Hw(mv.to)}${AR}${calc} = <span class="cH">${fh(pv)}&nbsp;paid&nbsp;h</span>`,
+          tip:mv.kind === "mul" ? `Multiply the hours lines by ${mv.k}: ${hrsW(mv.to)} worked are paid as ${fh(pv)} hours.`
+            : mv.kind === "div" ? `Half the hours worked, half the paid hours.`
+            : `${mv.k === 1 ? "1 hour" : mv.k + " hours"} worked ${mv.k === 1 ? "is" : "are"} paid as ${fh(dP)} hours, so ${mv.kind === "add" ? "add" : "take away"} ${fh(dP)} paid hours.`,
+          wop:opW, bot:opP });
+      });
+      P = m * q.W;
+    }
+    if(!sheet && !pen) P = q.W;
 
-  function stepsWage(){
-    const q = S.q.wage, d = dWage(q), day = DAY[q.day], out = [];
-    if(q.day !== "wk"){
-      out.push({ ph:"base", t:"The ordinary rate", m:`1 h → ${cB(fmt$(q.rateC, true))}`,
-        tip:`On an ordinary weekday, one hour's work earns ${fmt$(q.rateC, true)}.` });
-      out.push({ ph:"pen", t:`${day.name} pays ${day.word}`, btn:"The penalty rate",
-        m:`${day.m} × ${fmt$(q.rateC, true)} = ${cD(q, fmt$(d.payC, true))}${roundNote(d.exact)}`,
-        tip: q.day === "sat" ? "The hour grows: the whole hour's pay, plus half as much again." :
-             q.day === "sun" ? "The hour grows: every hour is worth two ordinary hours." :
-             "The hour grows: every hour is worth two and a half ordinary hours." });
-    } else {
-      out.push({ ph:"base", t:"One hour's pay", m:`1 h → ${cB(fmt$(d.payC, true))}`,
-        tip:"Every hour worked earns the same amount again." });
+    /* the pay: from 1 paid hour to P paid hours */
+    const val = new Map([[1, r]]);
+    const moves = stratPaid(P, use);
+    moves.forEach((mv, i) => {
+      const vf = val.get(mv.from); let v, calc, tip, t;
+      const last = i === moves.length - 1, out = last ? A : P$;
+      if(mv.kind === "mul"){
+        v = vf * mv.k; calc = `${P$(vf)} × ${X(fh(mv.k))}`; t = hrsW(mv.to) + (pen || sheet ? " paid" : "");
+        tip = mv.from === 1 ? `Multiply both lines by ${fh(mv.k)}: ${hrsW(mv.to)} earn ${fh(mv.k)} times as much as 1 hour.`
+                            : `${fh(mv.to)} hours is ${mv.k} lots of ${mv.from} hours, so multiply both lines by ${mv.k}.`;
+      } else if(mv.kind === "div"){
+        v = vf / mv.k; calc = `${P$(vf)} ÷ ${X(mv.k)}`; t = hrsW(mv.to);
+        tip = `${mv.to} hours is half of ${mv.from} hours, so divide both lines by ${mv.k}.`;
+      } else {
+        const dv = mv.halfHour ? r / 2 : mv.half ? val.get(10) / 2 : mv.k * r, sign = mv.kind === "add" ? 1 : -1;
+        v = vf + sign * dv; calc = `${P$(vf)} ${sign > 0 ? "+" : "−"} ${X(fmt$(dv))}`;
+        t = mv.halfHour ? "Half an hour more" : mv.kind === "add" ? `${mv.k} more hour${mv.k === 1 ? "" : "s"}` : `Back ${hrsW(mv.k)}`;
+        const what = mv.halfHour ? `Half an hour earns half of ${fmt$(r)}, which is ${fmt$(dv)}.`
+          : mv.half ? `5 hours is half of 10 hours, so it earns half of ${fmt$(val.get(10))}, which is ${fmt$(dv)}.`
+          : mv.k === 1 ? `1 hour earns ${fmt$(r)}.` : `${mv.k} hours earn ${mv.k} × ${fmt$(r)} = ${fmt$(dv)}.`;
+        tip = mv.kind === "add" ? `${fh(mv.to)} is ${fh(mv.k)} more than ${fh(mv.from)}. ${what} Add it on both lines.`
+                                : `${fh(mv.to)} is ${mv.k} less than ${mv.from}. ${what} Take it away on both lines.`;
+      }
+      val.set(mv.to, v);
+      const idx = ST.length, o = pt(mv.to);
+      o.sP = Math.min(o.sP, idx); o.sH = Math.min(o.sH, idx);
+      if(pen){ const w = mv.to / dayM(); if(Number.isInteger(w) && o.w == null){ o.w = w; o.sW = idx; } }
+      const opTop = mv.kind === "mul" ? `×${fh(mv.k)}` : mv.kind === "div" ? `÷${mv.k}` : (mv.kind === "add" ? "+" : "−") + fmt$(mv.halfHour ? r / 2 : mv.half ? val.get(10) / 2 : mv.k * r);
+      const opBot = mv.kind === "mul" ? `×${fh(mv.k)}` : mv.kind === "div" ? `÷${mv.k}` : (mv.kind === "add" ? "+" : "−") + `${fh(mv.k)} h`;
+      if(last && pen) tip += ` So ${hrsW(q.W)} ${onA(q.day)} earn ${fmt$(v)}.`;
+      if(last && sheet) tip += ` So the week pays ${fmt$(v)}.`;
+      ST.push({ ph:"move", line:"pay", mv, t, btn:mv.halfHour ? "+½ hour" : opBot.replace(" h", mv.k === 1 ? " hour" : " hours"),
+        cam:Math.max(MIN_CAM, Math.max(mv.from, mv.to) * 1.18), m:`${Hp(mv.to)}${AR}${calc} = ${out(v)}${last ? nc(v) : ""}`, tip, top:opTop, bot:opBot });
+    });
+    const ansPt = pt(P); ansPt.ans = true;
+    if(P === 1) ansPt.sP = Math.min(ansPt.sP, S.oneIdx);
+    S.ans = P * r; S.P = P;
+    if(use && moves.length > 1){
+      const ans = val.get(P);
+      ST.push({ ph:"check", line:"pay", t:"In one multiplication", btn:"Check it", cam:Math.max(MIN_CAM, P * 1.18),
+        mv:{ from:1, to:P, kind:"mul", k:P },
+        m:`${Hp(P)}${AR}${P$(r)} × ${X(fh(P))} = ${A(ans)}${nc(ans)}`,
+        tip:pen ? `${hrsW(q.W)} ${onA(q.day)} earn the same as ${fh(P)} ordinary hours: ${fmt$(ans)}. On the graph, the two lines reach the same height.`
+          : sheet ? `The same answer in one step: ${fh(P)} paid hours × the hourly rate = ${fmt$(ans)} for the week.`
+          : `The same answer in one step: ${P} hours earn ${P} × the hourly rate. On the graph, that rate is the gradient of the line.`,
+        top:`×${fh(P)}`, bot:`×${fh(P)}` });
     }
-    if(q.H > 2) out.push({ ph:"count", t:"Count on, hour by hour", btn:"Count the hours",
-      m:`2 h → ${fmt$(2 * d.payC, true)} &nbsp;·&nbsp; 3 h → ${fmt$(3 * d.payC, true)}`,
-      tip:`Adding ${fmt$(d.payC, true)} every hour works — but ${q.name} worked ${q.H} hours. There has to be a faster way.` });
-    if(q.H > 1) out.push({ ph:"times", t:`${q.H} hours is ${q.H} lots of ${fmt$(d.payC, true)}`, btn:"Multiply instead",
-      m:`${q.H} × ${fmt$(d.payC, true)} = <span class="q">?</span>`,
-      tip:"One multiplication replaces all the counting. On the graph, the hourly rate is the gradient." });
-    out.push({ ph:"ans", t:"The answer", btn:"The answer",
-      m:`${q.H} × ${fmt$(d.payC, true)} = ${cG(fmt$(d.ansC))}`,
-      tip:"Read it off the graph too: across to the hours, up to the line, across to the pay." });
-    if(S.set.compare) out.push({ ph:"family", t:"Every day is a different line", btn:"Compare the days",
-      m: DAY_KEYS.map(k => `<span style="color:${DAY[k].d}">${fmt$(mulC(q.rateC, DAY[k].m), true)}</span>`).join(" · "),
-      tip:"Same hours, different gradient: a penalty rate multiplies the slope of the line." });
-    return out;
+    S.target = { p:P, w:pen ? q.W : null, from:pen ? S.penIdx : S.oneIdx };
   }
-  function stepsOT(){
-    const q = S.q.ot, d = dOT(q), out = [];
-    out.push({ ph:"week", t:"The week", m:`${cB(q.worked)} hours`,
-      tip:`More than ${q.thresh} hours — is every hour paid the same?` });
-    out.push({ ph:"ord", t:"Ordinary time", btn:"Ordinary time",
-      m:`${q.thresh} × ${fmt$(q.rateC, true)} = ${cB(fmt$(d.ordC))}`,
-      tip:`The first ${q.thresh} hours are at the ordinary rate: the line climbs ${fmt$(q.rateC, true)} an hour.` });
-    out.push({ ph:"orate", t:`After ${q.thresh} hours: time-and-a-half`, btn:"The overtime rate",
-      m:`1.5 × ${fmt$(q.rateC, true)} = ${cO(fmt$(d.otC, true))}${roundNote(d.exact)}`,
-      tip:"Every hour past the ordinary hours grows by half." });
-    out.push({ ph:"opay", t:"The overtime pay", btn:"The overtime pay",
-      m:`${d.extra} × ${fmt$(d.otC, true)} = ${cO(fmt$(d.opC))}`,
-      tip:`The graph bends at ${q.thresh} hours — the gradient jumps from ${fmt$(q.rateC, true)} to ${fmt$(d.otC, true)}.` });
-    out.push({ ph:"tot", t:"Add the two parts", btn:"The total",
-      m:`${cB(fmt$(d.ordC))} + ${cO(fmt$(d.opC))} = ${cG(fmt$(d.totC))}` });
-    if(S.set.flat) out.push({ ph:"flat", t:"What a flat rate would have paid", btn:"Compare a flat rate",
-      m:`${q.worked} × ${fmt$(q.rateC, true)} = <span class="q">${fmt$(d.flatC)}</span> <span class="w">flat — overtime paid ${fmt$(d.totC - d.flatC)} more</span>`,
-      tip:`If the line never bent: ${fmt$(d.flatC)}. Overtime earned ${fmt$(d.totC - d.flatC)} more.` });
-    return out;
-  }
-  function stepsSal(){
-    const q = S.q.sal, d = dSal(q), out = [];
-    const ansT = p => q.ask === p ? "The answer: " : "";
-    if(q.given === "year"){
-      out.push({ ph:"sal", t:"The salary", m:`${cB(fmt$(d.A))} a year`,
-        tip:`A salary is for the YEAR — however many hours each week holds. And 1 year = 52 weeks.` });
-      out.push({ ph:"cut", t:"Cut the year into 52 weeks", btn:"Cut the year", m:`52 equal weeks`,
-        tip:"Every week of the year is worth the same share of the salary." });
-      out.push({ ph:"week", t:ansT("week") + "One week's pay", btn:"One week",
-        m:`${fmt$(d.A)} ÷ 52 = ${(q.ask === "week" ? cG : cB)(fmt$(d.wk))}${roundNote(d.ex.wk)}` });
-    } else {
-      out.push({ ph:"sal", t:"The weekly pay", m:`${cB(fmt$(d.wk))} a week`,
-        tip:"Paid by the week — what does a whole year add up to? 1 year = 52 weeks." });
-      out.push({ ph:"cut", t:"A year is 52 of these weeks", btn:"Build the year", m:`52 weeks of ${fmt$(d.wk)}`,
-        tip:"Stack 52 weekly pays along the year." });
-      out.push({ ph:"week", t:ansT("year") + "The yearly total", btn:"Multiply",
-        m:`52 × ${fmt$(d.wk)} = ${(q.ask === "year" ? cG : cB)(fmt$(d.A))}` });
-    }
-    out.push({ ph:"line", t:"Pay builds steadily", btn:"The line",
-      m:`earned = ${fmt$(d.wk)} × weeks`,
-      tip:`The weekly pay is the gradient: every week climbs ${fmt$(d.wk)}. After 52 weeks the line reaches the whole salary.` });
-    out.push({ ph:"fn", t:ansT("fortnight") + "Fortnightly pay", btn:"Fortnights",
-      m:`${fmt$(d.A)} ÷ 26 = ${(q.ask === "fortnight" ? cG : cO)(fmt$(d.fn))}${roundNote(d.ex.fn)}`,
-      tip:"26 fortnights a year — every second payday, twice the climb." });
-    out.push({ ph:"mo", t:ansT("month") + "Monthly pay", btn:"Months",
-      m:`${fmt$(d.A)} ÷ 12 = ${(q.ask === "month" ? cG : cP)(fmt$(d.mo))}${roundNote(d.ex.mo)}`,
-      tip:"12 paydays a year. On the bars, one month is wider than 4 weeks." });
-    if(S.set.trap) out.push({ ph:"trap", t:"A month is not 4 weeks", btn:"The trap",
-      m:`4 × ${fmt$(d.wk)} = ${cR(fmt$(4 * d.wk))} <span class="w">too little — a month is</span> ${cP(fmt$(d.mo))}`,
-      tip:`12 lots of 4 weeks covers only 48 weeks. A year is 52 weeks, so a month is 52 ÷ 12 ≈ 4.3 weeks of pay.` });
-    out.push({ ph:"check", t:"Every period rebuilds the salary", btn:"Check it",
-      m:`52 × ${fmt$(d.wk)} = 26 × ${fmt$(d.fn)} = 12 × ${fmt$(d.mo)} ${d.ex.wk && d.ex.fn && d.ex.mo ? "=" : "≈"} ${cG(fmt$(d.A))}` });
-    return out;
-  }
-  let ST = [];
-  const buildSteps = () => { ST = S.mode === "wage" ? stepsWage() : S.mode === "ot" ? stepsOT() : stepsSal(); };
-  const phIdx = name => ST.findIndex(s => s.ph === name);
-  const ph = () => ST[Math.min(S.step, ST.length - 1)].ph;
-  /* progress of a phase: 0 before it, S.pr while it is the current step, 1 after */
-  function prOf(name){
-    const i = phIdx(name);
-    if(i < 0 || S.step < i) return 0;
+  const lastStep = () => ST.length - 1;
+
+  function stepA(i, a, b){
+    if(i == null || i < 0 || !isFinite(i)) return 0;
     if(S.step > i) return 1;
-    return S.pr;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
   }
+  const labA = i => !isFinite(i) ? 0 : ease(stepA(i, i === 1 ? .72 : .66, 1));
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  const ptList = () => [...PT.values()].sort((a, b) => a.p - b.p);
+  const ansPt = () => PT.get(key(S.P));
 
-  /* ---------------- the question sentence + statement ---------------- */
-  function paintWords(){
-    const money = v => `<span class="money">${v}</span>`;
-    let html = "";
-    if(S.mode === "wage"){
-      const q = S.q.wage, day = DAY[q.day];
-      const where = q.day === "wk" ? "" : ` on ${q.day === "ph" ? "a public holiday" : day.name} — ${day.word}`;
-      html = `${q.name} works as ${an(q.job)} for ${money(fmt$(q.rateC, true))} an hour. What does ${q.H === 1 ? "1 hour" : q.H + " hours"}${where} pay?`;
-    } else if(S.mode === "ot"){
-      const q = S.q.ot;
-      html = `${q.name}'s award pays ${money(fmt$(q.rateC, true))} an hour for the first ${q.thresh} hours each week, then time-and-a-half. This week ${q.name} worked ${money(q.worked)} hours. What is the pay?`;
-    } else {
-      const q = S.q.sal, d = dSal(q);
-      const given = q.given === "year" ? `is on a salary of ${money(fmt$(d.A))} a year` : `is paid ${money(fmt$(d.wk))} a week`;
-      html = `${q.name}, ${an(q.job)}, ${given}. What is that ${PERIODS[q.ask].adv}? <span style="color:var(--line-soft)">(1 year = 52 weeks)</span>`;
-    }
-    $("qWords").innerHTML = html;
+  /* ---------------- camera: paid hours from 0 to cam across the lines ---------------- */
+  function stepCam(){
+    const k = S.step;
+    if(k <= 0) return ST[0].cam;
+    const a = ST[k - 1].cam, b = ST[k].cam, z = ease(seg(S.pr, 0, .42));
+    return Math.exp(lerp(Math.log(a), Math.log(b), z));
   }
-  function paintStmt(){
-    const s = ST[Math.min(S.step, ST.length - 1)];
-    $("stmt").innerHTML = s && s.m ? s.m : "";
+  const probeP = () => isSheet() ? S.probe.h : S.probe.h * dayM();
+  const probeCamTarget = () => Math.max(MIN_CAM, probeP() * 1.3);
+  const curCam = () => S.probe.act && S.probe.lc != null ? Math.exp(S.probe.lc) : stepCam();
+
+  /* ---------------- the question card ---------------- */
+  function qTokens(){
+    const q = S.q, w = s => s.split(" ").filter(Boolean);
+    const payPill = `<span class="qPill pay">${fmt$(q.rateC)}</span>`;
+    const head = [...w(`${q.name} works as ${an(q.job)} and earns`), payPill, ...w("an hour.")];
+    if(q.kind === "sheet") return [...head, ...w("Penalty rates apply on weekends and public holidays."), ...w(`What is ${q.name}'s pay for this week?`)];
+    if(q.day === "wk"){
+      const hrs = q.W >= 30 ? `a ${q.W}-hour week` : q.W >= 2 && q.W <= 12 ? `a ${q.W}-hour shift` : hrsW(q.W) + " of work";
+      return [...head, ...w(`How much does ${q.name} earn for`), `<span class="qPill hrs">${hrs}</span>?`];
+    }
+    const d = DAYS[q.day];
+    const hrs = q.day === "ph" ? `${hrsW(q.W)} on a public holiday` : `a ${q.W}-hour ${d.name} shift`;
+    return [...head, ...w(d.plural), "pay", `<span class="qPill ${d.cls}">${d.word}</span>.`, ...w(`How much does ${q.name} earn for`), `<span class="qPill hrs">${hrs}</span>?`];
+  }
+  function sheetHTML(board){
+    const q = S.q;
+    const head = q.rows.map(x => `<th>${x.d}${x.type === "ph" ? "<small>public holiday</small>" : ""}</th>`).join("");
+    const wk = q.rows.map((x, i) => `<td data-c="${i}">${fh(x.w)}</td>`).join("");
+    const rate = q.rows.map((x, i) => `<td data-c="${i}"><span style="color:${DAYS[x.type].col}">×${mStr(DAYS[x.type].m)}</span></td>`).join("");
+    const paid = q.rows.map((x, i) => `<td data-c="${i}" class="pc"><span class="cv"><span class="qm">?</span><span class="pv" style="opacity:0">${fh(x.w * DAYS[x.type].m)}</span></span></td>`).join("");
+    const P = q.rows.reduce((s, x) => s + x.w * DAYS[x.type].m, 0), sumW = q.rows.reduce((s, x) => s + x.w, 0);
+    return `<table class="sheet"><thead><tr><th></th>${head}<th class="tot">Total</th></tr></thead><tbody>` +
+      `<tr class="rw"><th>Worked</th>${wk}<td class="tot">${fh(sumW)}</td></tr>` +
+      `<tr class="rr"><th>Rate</th>${rate}<td class="tot"></td></tr>` +
+      `<tr class="rp"><th>Paid</th>${paid}<td data-c="tot" class="pc tot"><span class="cv"><span class="qm">?</span><span class="pv" style="opacity:0">${fh(P)}</span></span></td></tr></tbody></table>`;
+  }
+  /* The card decides where the lines break; the board and the flying copy use exactly those breaks, so the morph
+     is a pure move + scale with nothing re-wrapping on the way. */
+  function paintQuestion(){
+    const toks = qTokens(), slot = $("qSlotIn");
+    const sheet = isSheet();
+    ["qSheetSlot", "bSheet"].forEach(id => { $(id).hidden = !sheet; $(id).innerHTML = sheet ? sheetHTML() : ""; });
+    $("qSheetFlyIn").innerHTML = sheet ? sheetHTML() : "";
+    sizeText();
+    slot.classList.remove("nw");
+    slot.innerHTML = toks.map(k => `<span class="tk">${k}</span>`).join(" ");
+    const lines = []; let top = null;
+    slot.querySelectorAll(".tk").forEach((s, i) => {
+      const y = s.getBoundingClientRect().top;
+      if(top == null || y > top + 2){ lines.push([]); top = y; }
+      lines[lines.length - 1].push(toks[i]);
+    });
+    const html = lines.map(l => l.join(" ")).join("<br>");
+    ["qWordsIn", "qSlotIn", "qFlyIn"].forEach(id => { $(id).innerHTML = html; $(id).classList.add("nw"); });
+    const q = S.q;
+    $("qAva").textContent = q.name[0];
+    $("qWho").innerHTML = `${q.name}<small>${q.job[0].toUpperCase() + q.job.slice(1)}</small>`;
+    $("qTagT").textContent = sheet ? "Timesheet" : isPen() ? "Penalty rates" : "Wages";
+    $("gNote").textContent = sheet ? "Click or drag on the graph to pick a number of paid hours." : "Click or drag on the graph to pick a number of hours worked.";
+    sizeText();
+  }
+  let Fc = 36, Fb = 19;
+  function sizeText(){
+    const fsz = $("app").dataset.fsz || "s";
+    const base = fsz === "l" ? 25 : fsz === "m" ? 22 : 19;
+    /* the sheet may be wider than the words: whichever is wider decides the size */
+    const st = $("qSheetSlot").querySelector("table");
+    const sheetEm = st && !$("qSheetSlot").hidden && Fc ? st.offsetWidth / Fc : 0;
+    const em = Math.max(24.2, sheetEm + .6);
+    const bw = $("qWords").clientWidth - 16;
+    Fb = Math.max(10, Math.min(base, bw / em));
+    $("qWords").style.fontSize = Fb + "px";
+    const cw = $("qSlotWrap").clientWidth;
+    Fc = Math.max(14, Math.min(38, cw / em));
+    $("qSlot").style.fontSize = Fc + "px";
+    const tb = document.querySelector(".mmtTopbar"), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+    const avail = window.innerHeight - top - 40, box = $("qBox"), hBox = box.offsetHeight, fixed = 190;
+    if(hBox > avail && hBox > fixed + 20){
+      Fc = Math.max(14, Fc * Math.max(.4, (avail - fixed) / (hBox - fixed)));
+      $("qSlot").style.fontSize = Fc + "px";
+    }
+    $("qFly").style.fontSize = Fc + "px";
+    $("qSheetFly").style.fontSize = Fc + "px";
+  }
+  function morphPair(slotEl, boardEl, fly, e, show){
+    if(!show){ fly.hidden = true; if(boardEl) boardEl.style.visibility = "visible"; return; }
+    boardEl.style.visibility = "hidden"; fly.hidden = false;
+    const sr = slotEl.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const s0 = slotEl.offsetWidth ? sr.width / slotEl.offsetWidth : 1;      /* < 1 while the card is still popping in */
+    fly.style.width = (slotEl.offsetWidth + 1) + "px";
+    const s = lerp(s0, Fb / Fc, e), x = lerp(sr.left, br.left, e) - .5, y = lerp(sr.top, br.top, e);
+    fly.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function renderIntro(){
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .5)), bo = ease(seg(m, 0, .36));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    veil.style.pointerEvents = m < .25 ? "auto" : "none";
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-16 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const e = ease(seg(m, 0, .64)), flying = m < .64;
+    morphPair($("qSlotIn"), $("qWordsIn"), $("qFly"), e, flying);
+    const sheet = isSheet();
+    morphPair(sheet ? $("qSheetSlot").querySelector("table") : null, sheet ? $("bSheet").querySelector("table") : null, $("qSheetFly"), e, flying && sheet);
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    [$("qVeil"), $("qFly"), $("qSheetFly")].forEach(n => { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); });
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly"), $("qSheetFly")].forEach(n => n.classList.remove("pop")); });
+
+  /* the timesheet on the board: each day's paid hours arrive with their step; the column being worked on glows */
+  function foldWords(){
+    const f = $("qwFold"), c = isSheet() ? ease(stepA(S.oneIdx, 0, .38)) : 0;
+    if(c <= 0){ f.style.height = ""; f.style.opacity = ""; return; }
+    const nat = $("qWordsIn").offsetHeight;
+    f.style.height = (nat * (1 - c)).toFixed(1) + "px"; f.style.opacity = (1 - c).toFixed(3);
+  }
+  function renderSheet(){
+    if(!isSheet()) return;
+    const tb = $("bSheet").querySelector("table"); if(!tb) return;
+    const glow = s => S.step === s ? ease(seg(S.pr, 0, .35)) : S.step === s + 1 ? 1 - ease(seg(S.pr, 0, .35)) : 0;
+    tb.querySelectorAll("td[data-c]").forEach(td => {
+      const c = td.dataset.c, s = c === "tot" ? S.totStep : S.colStep[c];
+      const g = glow(s);
+      td.classList.toggle("hi", g > 0);
+      td.style.setProperty("--hiC", `rgba(124,58,237,${(.13 * g).toFixed(3)})`);
+      if(td.classList.contains("pc")){
+        const a = labA(s);
+        td.querySelector(".qm").style.opacity = (1 - a).toFixed(3);
+        td.querySelector(".pv").style.opacity = a.toFixed(3);
+      }
+    });
   }
 
   /* ---------------- SVG helpers ---------------- */
   function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
-  function txt(parent, x, y, str, cls, size, fill){
-    const t = el("text", { x, y, class:cls || "" }, parent);
-    if(size) t.setAttribute("font-size", size);
-    if(fill) t.setAttribute("fill", fill);
+  function txt(parent, x, y, str, size, fill, anchor, weight, font){
+    const t = el("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":size.toFixed(1), fill, "dominant-baseline":"central" }, parent);
+    t.style.textAnchor = anchor || "middle";
+    if(weight) t.style.fontWeight = weight;
+    if(font) t.style.fontFamily = font;
     t.textContent = str; return t;
   }
-  function chip(parent, cx, cy, label, fill, stroke, colour, size){
-    const g = el("g", { class:"chipG" }, parent);
-    const w = label.length * size * .58 + 26, h = size * 1.9;
-    el("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:h / 2.4, fill, stroke, "stroke-width":1.5 }, g);
-    txt(g, cx, cy, label, "", size, colour).setAttribute("dy", "0.05em");
+  const MATH = getComputedStyle(document.documentElement).getPropertyValue("--mathFont") || "serif";
+  const UI = getComputedStyle(document.documentElement).getPropertyValue("--uiFont") || "sans-serif";
+  const mctx = document.createElement("canvas").getContext("2d");
+  const tw = (s, size, font, weight) => { mctx.font = `${weight || 700} ${size}px ${font || MATH}`; return mctx.measureText(s).width; };
+  function pill(parent, x, y, s, size, col, bg, o, font, tcol){
+    const w = tw(s, size, font) + size * .9, h = size * 1.45;
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("rect", { x:(x - w / 2).toFixed(1), y:(y - h / 2).toFixed(1), width:w.toFixed(1), height:h.toFixed(1), rx:(h / 2).toFixed(1), fill:bg, stroke:col, "stroke-width":1.5 }, g);
+    txt(g, x, y + size * .04, s, size, tcol || col, "middle", 700, font);
     return g;
   }
-  function bracket(parent, x0, x1, y, label, colour, size, below){
-    const g = el("g", {}, parent), d = below ? 1 : -1, lift = 7;
-    el("path", { d:`M${x0},${y} L${x0},${y + d * lift} L${x1},${y + d * lift} L${x1},${y}`, fill:"none", stroke:colour, "stroke-width":2 }, g);
-    txt(g, (x0 + x1) / 2, y + d * (lift + (below ? size + 4 : 8)), label, "brkT", size, colour);
-    return g;
+  function arc(parent, x1, x2, y, hgt, dir, f, col, w, o){
+    if(f <= 0 || o <= 0) return null;
+    const cx = (x1 + x2) / 2, cy = y + dir * hgt * 2;
+    const pt2 = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const n = 36, pts = [];
+    for(let i = 0; i <= n; i++) pts.push(pt2(f * i / n));
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("path", { d:"M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"), fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round" }, g);
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = w * 3.4;
+    if(Math.hypot(b[0] - a[0], b[1] - a[1]) > .01)
+      el("path", { d:`M${(b[0] - L * Math.cos(ang - .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang - .5)).toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${(b[0] - L * Math.cos(ang + .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang + .5)).toFixed(1)}`,
+        fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round", "stroke-linejoin":"round" }, g);
+    return { apex:pt2(.5) };
   }
 
-  /* ---------------- board: wages ---------------- */
-  function renderWage(svg, W, H){
-    const q = S.q.wage, d = dWage(q), day = DAY[q.day];
-    const u = clamp(Math.min(W / 900, H / 420), .62, 1.15);
-    const fam = prOf("family");
-    const main = el("g", { opacity:String(1 - fam) }, svg);
-    const topPad = 58 * u, botPad = 56 * u, sidePad = 34;
-    const base = H - botPad, BH = base - topPad;
-    if(fam < 1){
-      /* blocks for the scenario */
-      const n = q.H, gap = 10 * u;
-      const bw = Math.min(120 * u, (W - 2 * sidePad - (n - 1) * gap) / n);
-      const x0 = (W - (n * bw + (n - 1) * gap)) / 2;
-      const scale = (BH * .92) / d.payC;
-      const baseH = q.rateC * scale, extraH = (d.payC - q.rateC) * scale;
-      const grow = q.day === "wk" ? 1 : easeIO(prOf("pen"));
-      const nCount = Math.min(COUNT_TO, q.H) - 1;                 /* blocks landing during the count step */
-      const cPr = prOf("count");
-      const landed = phIdx("count") < 0 ? 0 : Math.floor(cPr * nCount + 1e-6);
-      const labEvery = bw >= 56 * u;
-      el("line", { x1:sidePad, y1:base, x2:W - sidePad, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, main);
-      for(let i = 0; i < n; i++){
-        const x = x0 + i * (bw + gap);
-        let state;                                                /* how present block i is */
-        if(i === 0) state = "solid";
-        else if(i <= nCount){
-          const sub = clamp(cPr * nCount - (i - 1), 0, 1);
-          if(sub <= 0) state = "none"; else state = sub < 1 ? sub : "solid";
-        } else {
-          const o = prOf("times"), f = prOf("ans");
-          state = o <= 0 ? "none" : f >= 1 ? "solid" : f > 0 ? { fill:clamp(f * n - i, 0, 1) } : "outline";
-        }
-        if(state === "none") continue;
-        const g = el("g", {}, main);
-        const partial = typeof state === "number" ? easeOut(state) : 1;
-        const bh = baseH * partial, eh = extraH * grow * partial;
-        const outline = state === "outline" || (typeof state === "object" && state.fill <= 0);
-        const fillPr = typeof state === "object" ? easeOut(state.fill) : 1;
-        const op = outline ? .9 : 1;
-        /* base (ordinary) part */
-        el("rect", { x, y:base - bh, width:bw, height:Math.max(0, bh), rx:7 * u,
-          fill: outline ? "none" : `rgba(37,99,235,${.78 * fillPr + .0})`, stroke: outline ? "var(--line-soft)" : "#1d4ed8",
-          "stroke-width":outline ? 2 : 1.6, "stroke-dasharray":outline ? "6 5" : "none", opacity:op }, g);
-        /* penalty extra on top */
-        if(eh > 0.5) el("rect", { x, y:base - bh - eh, width:bw, height:eh, rx:7 * u,
-          fill: outline ? "none" : day.c, stroke: outline ? "var(--line-soft)" : day.d,
-          "stroke-width":outline ? 2 : 1.6, "stroke-dasharray":outline ? "6 5" : "none",
-          opacity:outline ? op : .55 + .45 * fillPr }, g);
-        if(eh > 0.5 && !outline) el("line", { x1:x + 3, y1:base - bh, x2:x + bw - 3, y2:base - bh, stroke:"#fff", "stroke-width":1.4, "stroke-dasharray":"4 4", opacity:.8 }, g);
-        /* labels */
-        if(partial === 1 && (labEvery || i === 0)){
-          txt(g, x + bw / 2, base - bh - eh - 8 * u, fmt$(d.payC, true), "blkLab", Math.round(clamp(bw * .24, 11, 17)), outline ? "var(--line-soft)" : (q.day === "wk" ? "#1d4ed8" : day.d));
-        }
-        if(i === 0 && q.day !== "wk" && grow > .97){
-          txt(g, x + bw / 2, base - bh - eh / 2, "×" + fmtMult(day.m), "blkLab", Math.round(clamp(bw * .26, 11, 18)), "#fff").setAttribute("dy", "0.35em");
-        }
-        txt(g, x + bw / 2, base + 19 * u, String(i + 1), "hrLab", Math.round(14 * u + 2));
-      }
-      /* bracket + running total */
-      const tPr = prOf("times");
-      if(tPr > 0 && q.H > 1){
-        const g = el("g", { opacity:String(easeIO(tPr)) }, main);
-        bracket(g, x0, x0 + n * bw + (n - 1) * gap, base + 26 * u, `${q.H} hours`, "var(--line)", Math.round(14 * u + 3), true);
-      }
-      const shown = 1 + landed;
-      const ansPr = prOf("ans");
-      let chipTxt, chipCol, chipFill, chipStroke;
-      if(ansPr > 0){ chipTxt = `${q.H} h → ${fmt$(d.ansC)}`; chipCol = "var(--green-dark)"; chipFill = "rgba(34,197,94,.12)"; chipStroke = "rgba(21,128,61,.4)"; }
-      else if(tPr > 0){ chipTxt = `${q.H} h → ?`; chipCol = "var(--line-soft)"; chipFill = "#f8fafc"; chipStroke = "var(--border)"; }
-      else { chipTxt = `${shown} h → ${fmt$(shown * d.payC, true)}`; chipCol = "var(--line)"; chipFill = "#f8fafc"; chipStroke = "var(--border)"; }
-      if(prOf("base") > 0 || q.day !== "wk") chip(main, W / 2, topPad / 2, chipTxt, chipFill, chipStroke, chipCol, Math.round(16 * u + 3));
-    }
-    /* the compare scene: one hour of each day, side by side */
-    if(fam > 0){
-      const g = el("g", { opacity:String(easeIO(fam)) }, svg);
-      const n = 4, gap = Math.max(26 * u, W * .035);
-      const bw = Math.min(150 * u, (W - 2 * sidePad - (n - 1) * gap) / n);
-      const x0 = (W - (n * bw + (n - 1) * gap)) / 2;
-      const scale = (BH * .9) / mulC(q.rateC, 2.5);
-      el("line", { x1:sidePad, y1:base, x2:W - sidePad, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, g);
-      DAY_KEYS.forEach((k, i) => {
-        const dd = DAY[k], x = x0 + i * (bw + gap);
-        const bh = q.rateC * scale, eh = (mulC(q.rateC, dd.m) - q.rateC) * scale;
-        el("rect", { x, y:base - bh, width:bw, height:bh, rx:7 * u, fill:"rgba(37,99,235,.78)", stroke:"#1d4ed8", "stroke-width":1.6 }, g);
-        if(eh > .5){
-          el("rect", { x, y:base - bh - eh, width:bw, height:eh, rx:7 * u, fill:dd.c, stroke:dd.d, "stroke-width":1.6, opacity:.92 }, g);
-          el("line", { x1:x + 3, y1:base - bh, x2:x + bw - 3, y2:base - bh, stroke:"#fff", "stroke-width":1.4, "stroke-dasharray":"4 4", opacity:.8 }, g);
-        }
-        txt(g, x + bw / 2, base - bh - eh - 9 * u, fmt$(mulC(q.rateC, dd.m), true), "blkLab", Math.round(clamp(bw * .22, 12, 18)), dd.d);
-        if(dd.m > 1) txt(g, x + bw / 2, base - bh - eh / 2, "×" + fmtMult(dd.m), "blkLab", Math.round(clamp(bw * .22, 11, 16)), "#fff").setAttribute("dy", "0.35em");
-        txt(g, x + bw / 2, base + 20 * u, dd.name, "hrLab", Math.round(clamp(bw * .16, 10, 14)));
-      });
-      chip(g, W / 2, topPad / 2, "one hour on each day", "#f8fafc", "var(--border)", "var(--muted)", Math.round(14 * u + 3));
-    }
-    svg.setAttribute("aria-label", `${q.H} hour blocks of ${fmt$(d.payC, true)} each`);
-  }
-
-  /* ---------------- board: overtime ---------------- */
-  function renderOT(svg, W, H){
-    const q = S.q.ot, d = dOT(q);
-    const u = clamp(Math.min(W / 900, H / 420), .62, 1.15);
-    const topPad = 56 * u, botPad = (S.set.flat ? 112 : 84) * u, sidePad = 40;
-    const base = H - botPad, BH = base - topPad;
-    const n = q.worked, gap = 2;
-    const bw = (W - 2 * sidePad - (n - 1) * gap) / n;
-    const x0 = sidePad;
-    const scale = (BH * .9) / d.otC;
-    const baseH = q.rateC * scale, extraH = (d.otC - q.rateC) * scale;
-    const wPr = prOf("week"), ordPr = easeIO(prOf("ord")), grow = easeIO(prOf("orate"));
-    const shown = Math.ceil(easeOut(wPr) * n);
-    el("line", { x1:sidePad - 8, y1:base, x2:W - sidePad + 8, y2:base, stroke:"var(--line-soft)", "stroke-width":2, "stroke-linecap":"round" }, svg);
-    for(let i = 0; i < n; i++){
-      if(i >= shown) break;
-      const x = x0 + i * (bw + gap), ot = i >= q.thresh;
-      /* the base of EVERY hour is the ordinary hour, blue — overtime adds the orange loading on top */
-      el("rect", { x, y:base - baseH, width:Math.max(1.2, bw - .6), height:baseH, rx:2.5,
-        fill:`rgba(37,99,235,${.25 + .5 * ordPr})`, stroke:(ordPr > 0 ? "#1d4ed8" : "var(--line-soft)"), "stroke-width":.8 }, svg);
-      if(ot && grow > 0){
-        const eh = extraH * grow;
-        el("rect", { x, y:base - baseH - eh, width:Math.max(1.2, bw - .6), height:eh, rx:2.5, fill:DAY.sat.c, stroke:DAY.sat.d, "stroke-width":.8, opacity:.9 }, svg);
-      }
-    }
-    /* hour axis marks */
-    [0, 10, 20, 30, q.thresh, n].forEach(v => {
-      if(v > n) return;
-      if(v !== q.thresh && v !== 0 && Math.abs(v - q.thresh) < 4) return;
-      const x = x0 + v * (bw + gap) - (v ? gap : 0);
-      txt(svg, x, base + 19 * u, String(v), "hrLab", Math.round(12 * u + 2));
-    });
-    /* threshold line */
-    const tx = x0 + q.thresh * (bw + gap) - gap / 2;
-    el("line", { x1:tx, y1:topPad - 8, x2:tx, y2:base + 4, stroke:"var(--line)", "stroke-width":2, "stroke-dasharray":"7 5" }, svg);
-    txt(svg, tx, topPad - 16, `${q.thresh} h — ordinary hours end`, "noteT", Math.round(12 * u + 2), "var(--line)");
-    /* brackets */
-    if(ordPr > 0){
-      const g = el("g", { opacity:String(ordPr) }, svg);
-      bracket(g, x0, tx - 3, base + 28 * u, `${q.thresh} × ${fmt$(q.rateC, true)} = ${fmt$(d.ordC)}`, "#1d4ed8", Math.round(13 * u + 3), true);
-    }
-    const opPr = easeIO(prOf("opay"));
-    if(opPr > 0){
-      const g = el("g", { opacity:String(opPr) }, svg);
-      bracket(g, tx + 3, x0 + n * (bw + gap) - gap, base + 28 * u, `${d.extra} × ${fmt$(d.otC, true)} = ${fmt$(d.opC)}`, DAY.sat.d, Math.round(13 * u + 3), true);
-    }
-    const totPr = easeIO(prOf("tot"));
-    if(totPr > 0){
-      const g = el("g", { opacity:String(totPr) }, svg);
-      chip(g, W / 2, topPad / 2 - 6, `${fmt$(d.ordC)} + ${fmt$(d.opC)} = ${fmt$(d.totC)}`, "rgba(34,197,94,.12)", "rgba(21,128,61,.4)", "var(--green-dark)", Math.round(15 * u + 3));
-    }
-    const flPr = easeIO(prOf("flat"));
-    if(flPr > 0){
-      const g = el("g", { opacity:String(flPr) }, svg);
-      chip(g, W / 2, base + 88 * u, `flat rate: ${q.worked} × ${fmt$(q.rateC, true)} = ${fmt$(d.flatC)} — overtime adds ${fmt$(d.totC - d.flatC)}`,
-        "#f8fafc", "var(--border)", "var(--muted)", Math.round(12.5 * u + 2.5));
-    }
-    svg.setAttribute("aria-label", `${q.worked} hour blocks; the ${d.extra} past ${q.thresh} hours are taller: time-and-a-half.`);
-  }
-
-  /* ---------------- board: salary ---------------- */
-  function renderSalary(svg, W, H){
-    const q = S.q.sal, d = dSal(q);
-    const u = clamp(Math.min(W / 900, H / 430), .62, 1.15);
-    const x0 = 38, x1 = W - 36, span = x1 - x0;
-    const upFrom = q.given === "week";
-    const rows = [{ key:"year" }, { key:"week", n:52, col:"#2563eb", colD:"#1d4ed8", val:d.wk, name:"52 weeks" }];
-    if(prOf("fn") > 0) rows.push({ key:"fn", n:26, col:"#f97316", colD:"#c2410c", val:d.fn, name:"26 fortnights", pr:prOf("fn") });
-    if(prOf("mo") > 0) rows.push({ key:"mo", n:12, col:"#7c3aed", colD:"#5b21b6", val:d.mo, name:"12 months", pr:prOf("mo") });
-    const labH = 21 * u, pillH = 30 * u;
-    const over = labH + pillH + 8 * u;
-    const rowH = clamp((H - 26 - rows.length * over) / rows.length, 24, 58);
-    const pitch = rowH + over;
-    const totalH = rows.length * pitch - pillH;
-    let y = Math.max(12 + labH, (H - totalH) / 2 + labH);
-    const fs = Math.round(12 * u + 3);
-    const cutPr = easeIO(prOf("cut")), weekPr = easeIO(prOf("week"));
-    const checkPr = easeIO(prOf("check"));
-    const trapPr = ph() === "trap" ? easeIO(S.pr) : 0;
-    const underG = el("g", {}, svg);           /* the trap drop-line sits behind the bars */
-    const rowY = {};
-    rows.forEach(r => {
-      const rowOp = (r.pr != null ? easeIO(r.pr) : 1) * (r.key === "week" ? clamp(cutPr * 3, 0, 1) : 1);
-      if(rowOp <= 0){ y += pitch; return; }
-      const g = el("g", { opacity:String(rowOp) }, svg);
-      rowY[r.key] = y;
-      if(r.key === "year"){
-        const yearKnown = upFrom ? weekPr : 1;
-        txt(g, x0, y - 7, "The year", "brkT", fs, "var(--line)").style.textAnchor = "start";
-        el("rect", { x:x0, y, width:span, height:rowH, rx:10, fill:"rgba(15,23,42,.06)", stroke:"var(--line)", "stroke-width":2 }, g);
-        const lab = yearKnown >= 1 ? `${fmt$(d.A)} \u2014 one year` : "? \u2014 one year";
-        txt(g, (x0 + x1) / 2, y + rowH / 2, lab, "brkT", Math.round(fs * 1.15), yearKnown >= 1 ? "var(--line)" : "var(--line-soft)").setAttribute("dy", "0.08em");
-      } else {
-        txt(g, x0, y - 7, r.name, "brkT", fs, r.colD).style.textAnchor = "start";
-        const sw = span / r.n;
-        const slicesShown = r.key === "week" && upFrom ? Math.max(1, Math.round(easeOut(cutPr) * r.n)) : r.n;
-        const cutsShown = r.key === "week" && !upFrom ? Math.floor(easeOut(cutPr) * r.n) : r.n;
-        el("rect", { x:x0, y, width:span * (r.key === "week" && upFrom ? slicesShown / r.n : 1), height:rowH, rx:8,
-          fill:`${r.col}1f`, stroke:r.colD, "stroke-width":1.6 }, g);
-        for(let i = 1; i < (r.key === "week" && upFrom ? slicesShown : cutsShown); i++)
-          el("line", { x1:x0 + i * sw, y1:y + 2, x2:x0 + i * sw, y2:y + rowH - 2, stroke:r.colD, "stroke-width":1, opacity:.45 }, g);
-        /* the first slice, valued */
-        const valKnown = r.key === "week" ? (upFrom ? 1 : weekPr) : 1;
-        if(valKnown > 0 && (r.key !== "week" || cutPr > 0 || upFrom)){
-          el("rect", { x:x0, y, width:sw, height:rowH, fill:r.col, opacity:.28 * valKnown, rx:6 }, g);
-          if(valKnown >= 1){
-            const vs = Math.round(clamp(sw * .22, 10, fs));
-            if(sw > 62) txt(g, x0 + sw / 2, y + rowH / 2, fmt$(r.val), "brkT", vs, r.colD).setAttribute("dy", "0.08em");
-            else if(!(r.key === "week" && trapPr > .5)){ /* at the trap, the weekly pill gives way to the 4-weeks bracket */
-              el("line", { x1:x0 + sw / 2, y1:y + rowH, x2:x0 + sw / 2, y2:y + rowH + 8, stroke:r.colD, "stroke-width":1.6 }, g);
-              chip(g, x0 + 62 * u + fs * 3, y + rowH + 9 + pillH / 2, `1 ${r.key === "week" ? "week" : "fortnight"} = ${fmt$(r.val)}`, "#fff", r.colD, r.colD, Math.round(fs * .92));
-            }
-          }
-        }
-      }
-      if(checkPr > 0 && r.key !== "year"){
-        const ck = txt(svg, x1, y - 7, `${r.n} \u00D7 ${fmt$(r.val)} \u2713`, "brkT", Math.round(fs * .95), "var(--green-dark)");
-        ck.setAttribute("opacity", String(checkPr)); ck.style.textAnchor = "end";
-      } else if(checkPr > 0 && r.key === "year"){
-        const ck = txt(svg, x1, y - 7, "\u2713", "brkT", fs + 2, "var(--green-dark)");
-        ck.setAttribute("opacity", String(checkPr)); ck.style.textAnchor = "end";
-      }
-      y += pitch;
-    });
-    /* the 4-weeks trap: 4 week-slices end before the first month does */
-    if(trapPr > 0 && rowY.week != null && rowY.mo != null){
-      const g = el("g", { opacity:String(trapPr) }, svg);
-      const xw = x0 + span * (4 / 52), xm = x0 + span / 12, sw12 = span / 12, sw52 = span / 52;
-      /* red bracket under the first 4 weeks */
-      const b1 = bracket(g, x0, xw, rowY.week + rowH + 5, `4 weeks = ${fmt$(4 * d.wk)}`, "var(--red)", Math.round(fs * .95), true);
-      const t1 = b1.querySelector("text"); t1.setAttribute("x", x0 + 2); t1.style.textAnchor = "start";
-      /* the red line carried down to the months bar, behind the bars */
-      el("line", { x1:xw, y1:rowY.week + rowH + 2, x2:xw, y2:rowY.mo + rowH + 4, stroke:"var(--red)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:String(trapPr) }, underG);
-      /* purple bracket under the first month */
-      const b2 = bracket(g, x0, xm, rowY.mo + rowH + 5, `1 month = ${fmt$(d.mo)}`, "var(--purple-dark)", Math.round(fs * .95), true);
-      const t2 = b2.querySelector("text"); t2.setAttribute("x", x0 + 2); t2.style.textAnchor = "start";
-      /* shade the shortfall on the months bar */
-      el("rect", { x:xw, y:rowY.mo, width:Math.max(0, xm - xw), height:rowH, fill:"var(--red)", opacity:.18 }, g);
-    }
-    svg.setAttribute("aria-label", "The year as one bar, cut into weeks, fortnights and months of equal pay.");
-  }
-
-  /* ---------------- the board ---------------- */
-  function render(){
+  /* ---------------- the number lines ----------------
+     Pay on top, paid hours under it, and (penalty days) hours worked at the bottom. All three are in proportion:
+     a point is one x across every line. Everything is a pure function of (step, progress, probe), so Back
+     plays every motion in reverse. The camera shows paid hours 0..cam and zooms in log space between steps. */
+  let DL = null;
+  function renderDNL(){
     const svg = $("board"), wrap = $("boardWrap");
-    const W = Math.max(300, wrap.clientWidth), H = Math.max(240, wrap.clientHeight);
+    const W = Math.max(280, wrap.clientWidth), H = Math.max(160, wrap.clientHeight);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.textContent = "";
-    if(S.mode === "wage") renderWage(svg, W, H);
-    else if(S.mode === "ot") renderOT(svg, W, H);
-    else renderSalary(svg, W, H);
-    paintStmt();
-    drawGraph();
-    paintEq();
-    paintTable();
-    paintStory();
+    const m3 = isPen(), m = dayM();
+    const fs = clamp(Math.min(H / (m3 ? 15.4 : 13.2), W / 23), 11, 30);
+    const wP = m3 ? ease(stepA(S.penIdx, .05, .5)) : 0;
+    const yM = H / 2, yP = yM - lerp(1.3, 2.75, wP) * fs, yH = yM + lerp(1.3, -.05, wP) * fs, yW = yM + 2.8 * fs;
+    const wide = m3 || isSheet();
+    const X0 = fs * (wide ? 4.5 : 3.4), X1 = W - fs * 3.4, span = X1 - X0;
+    const cam = curCam(), xOf = p => X0 + p / cam * span;
+    DL = { W, H, fs, yP, yH, yW, X0, X1, cam, xOf };
+    const lineP = S.step < S.oneIdx ? 0 : ease(stepA(S.oneIdx, .42, .78));
+    if(lineP <= 0){ svg.setAttribute("aria-label", "The number lines appear once the hourly rate is used."); return; }
+    const lx = X0 + (X1 + fs * .5 - X0) * lineP;
+    const gL = el("g", {}, svg);
+    const LINES = [[yP, "pay", "var(--pay)", lineP], [yH, wide ? "paid hours" : "hours", "var(--hrs)", lineP]];
+    if(m3) LINES.push([yW, "hours worked", "var(--wk)", wP]);
+    LINES.forEach(([y, name, col, o]) => {
+      if(o <= .005) return;
+      el("line", { x1:X0, y1:y, x2:lx, y2:y, stroke:"var(--line)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gL);
+      const words = name.split(" ");
+      words.forEach((wd, i) => {
+        const t = txt(gL, X0 - fs * .6, y + (i - (words.length - 1) / 2) * fs * .55, wd, fs * .46, col, "end", 900, UI);
+        t.setAttribute("opacity", o.toFixed(3)); t.style.letterSpacing = ".06em"; t.style.textTransform = "uppercase";
+      });
+    });
+    /* faint shared subdivisions: the same marks across the lines, because they are in proportion */
+    const gM = el("g", {}, svg);
+    [1, 5, 10, 50].forEach(s => {
+      const px = s / cam * span, o = clamp((px - 9) / 18, 0, 1) * .5 * lineP;
+      if(o > .01) for(let p = s; p <= cam + 1e-9; p += s){
+        const x = xOf(p); if(x > lx) break;
+        [yP, yH].forEach(y => el("line", { x1:x, y1:y - fs * .2, x2:x, y2:y + fs * .2, stroke:"var(--line-soft)", "stroke-width":1.3, opacity:o.toFixed(3) }, gM));
+      }
+      if(m3){
+        const pw = s * m / cam * span, ow = clamp((pw - 9) / 18, 0, 1) * .5 * wP;
+        if(ow > .01) for(let w = s; w * m <= cam + 1e-9; w += s){
+          const x = xOf(w * m); if(x > lx) break;
+          el("line", { x1:x, y1:yW - fs * .2, x2:x, y2:yW + fs * .2, stroke:"var(--line-soft)", "stroke-width":1.3, opacity:ow.toFixed(3) }, gM);
+        }
+      }
+    });
+    const labels = [], gP = el("g", {}, svg);
+    const edge = x => clamp((X1 + fs * 1.1 - x) / (fs * 1.1), 0, 1);
+    const rowY = { t:yP - fs * .95, h:yH + fs * .95, w:yW + fs * .95 };
+    const tickC = c => el("g", {}, gP);
+    const tick = (x, y, col, o) => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:col, "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gP);
+    const link = (x, y1, y2, o, col) => el("line", { x1:x, y1, x2:x, y2, stroke:col || "var(--line-soft)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:o.toFixed(3) }, gP);
+
+    /* the hours we're after */
+    const T = S.target, AP = ansPt();
+    const tA = ease(stepA(T.from, .45, .9)) * lineP;
+    if(tA > .01){
+      const x = xOf(T.p), inside = clamp((X1 - x) / fs + 1, 0, 1);
+      const oT = tA * (1 - labA(AP.sP)), oH = tA * (1 - labA(AP.sH)), oW = m3 ? tA * wP * (1 - labA(AP.sW)) : 0;
+      if(inside > .01){
+        const k = inside * edge(x);
+        link(x, yP, m3 ? yW : yH, Math.max(oT, oH, oW) * k * .8);
+        if(oH > .01) tick(x, yH, "var(--line-soft)", oH * k);
+        if(oW > .01) tick(x, yW, "var(--wk)", oW * k);
+        labels.push({ row:"t", x, s:"?", size:fs * .95, col:"var(--line-soft)", o:oT * k, pri:80 });
+        labels.push({ row:"h", x, s:m3 ? "?" : `${fh(T.p)} h`, size:fs * .9, col:m3 ? "var(--line-soft)" : "var(--hrs)", o:oH * k, pri:80 });
+        if(m3) labels.push({ row:"w", x, s:`${fh(T.w)} h`, size:fs * .9, col:"var(--wk)", o:oW * k, pri:80 });
+      }
+      if(inside < .99){
+        const k = 1 - inside, X = X1 + fs * .85;
+        if(oT > .01) txt(gP, X, yP, "? ▸", fs * .6, "var(--line-soft)", "start", 900, UI).setAttribute("opacity", (oT * k).toFixed(3));
+        if(oH > .01) txt(gP, X, yH, (m3 ? "?" : `${fh(T.p)} h`) + " ▸", fs * .6, m3 ? "var(--line-soft)" : "var(--hrs)", "start", 900, UI).setAttribute("opacity", (oH * k).toFixed(3));
+        if(oW > .01) txt(gP, X, yW, `${fh(T.w)} h ▸`, fs * .6, "var(--wk)", "start", 900, UI).setAttribute("opacity", (oW * k).toFixed(3));
+      }
+    }
+
+    /* the points we know: each line's label arrives with the step that found it */
+    const found = labA(AP.sP);
+    ptList().forEach(o => {
+      const x = xOf(o.p); if(x > X1 + fs * 1.2) return;
+      const e = edge(x) * lineP;
+      const aP = labA(o.sP) * e, aH = labA(o.sH) * e, aW = m3 ? labA(o.sW) * e * wP : 0;
+      if(aP + aH + aW <= .01) return;
+      const isAns = o.ans && found > .5, ink = isAns ? "var(--ans)" : "var(--ink)";
+      if(aP > .01) link(x, yP, yH, Math.min(aP, aH) * .7);
+      if(aW > .01) link(x, yH, yW, Math.min(aH, aW) * .7);
+      if(aP > .01) tick(x, yP, ink, aP);
+      if(aH > .01) tick(x, yH, isAns ? "var(--ans)" : "var(--ink)", aH);
+      if(aW > .01) tick(x, yW, isAns ? "var(--ans)" : "var(--wk)", aW);
+      const recent = Math.max(o.sP === S.step ? 1 : 0, o.sH === S.step ? 1 : 0, o.sW === S.step ? 1 : 0);
+      const pri = o.zero ? 10 : recent ? 90 : o.ans ? 85 : o.rate ? 70 : 40 + Math.min(o.sP, o.sH, 50) / 2;
+      if(aP > .01) labels.push({ row:"t", x, s:o.zero ? "$0" : fmt$(o.v), size:fs * (o.zero ? .75 : .95), col:isAns ? "var(--ans)" : "var(--pay)", o:aP, pri, dy:-(1 - labA(o.sP)) * fs * .45 });
+      if(aH > .01) labels.push({ row:"h", x, s:o.zero ? "0" : `${fh(o.p)} h`, size:fs * (o.zero ? .75 : .9), col:isAns ? "var(--ans)" : "var(--hrs)", o:aH, pri, dy:(1 - labA(o.sH)) * fs * .45 });
+      if(aW > .01) labels.push({ row:"w", x, s:o.zero ? "0" : `${fh(o.w)} h`, size:fs * (o.zero ? .75 : .9), col:isAns ? "var(--ans)" : "var(--wk)", o:aW, pri, dy:(1 - labA(o.sW)) * fs * .45 });
+    });
+
+    /* the rate between hours worked and paid hours, shown when it is introduced */
+    if(m3){
+      const pa = ST[S.step] && ST[S.step].ph === "pen" ? ease(stepA(S.penIdx, .45, .9)) : (ST[S.step - 1] && ST[S.step - 1].ph === "pen" && S.pr < 1 ? 1 - ease(seg(S.pr, 0, .3)) : 0);
+      if(pa > .01){
+        const x = xOf(m), d = DAYS[S.q.day];
+        pill(gP, x + fs * 1.9, (yH + yW) / 2 + fs * .55, `×${mStr(m)}`, fs * .62, d.col, "#fff", pa * wP);
+      }
+    }
+
+    /* the probe from the graph */
+    const Pp = S.probe;
+    if(Pp.w > .01 && (Pp.on || Pp.last != null)){
+      const h = Pp.on ? Pp.h : Pp.last, p = isSheet() ? h : h * m, v = p * S.q.rateC, x = xOf(p), o = ease(Pp.w) * lineP * edge(x);
+      if(o > .01){
+        el("line", { x1:x, y1:yP, x2:x, y2:m3 ? yW : yH, stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:o.toFixed(3) }, gP);
+        tick(x, yP, "var(--probe)", o); tick(x, yH, "var(--probe)", o); if(m3) tick(x, yW, "var(--probe)", o * wP);
+        labels.push({ row:"t", x, s:fmt$(v), size:fs * .9, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        labels.push({ row:"h", x, s:`${fh(p)} h`, size:fs * .86, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        if(m3) labels.push({ row:"w", x, s:`${fh(h)} h`, size:fs * .86, col:"var(--probe)", o:o * wP, pri:100, pill:"var(--probe)", tcol:"#fff" });
+      }
+    }
+
+    /* arcs: this step's move, and the last step's fading as this one arrives */
+    const gA = el("g", {}, svg);
+    const drawMove = (st, f, o) => {
+      const mv = st.mv, xa = xOf(mv.from), xb = xOf(mv.to), w = Math.max(2.1, fs * .085);
+      const hgt = clamp(Math.abs(xb - xa) * .42, fs * .55, fs * 1.55), lo = o * ease(seg(f, .55, 1));
+      const inner = (pillTxt) => {      /* the paid-hours line's own arc, in the gap above it */
+        const t = arc(gA, xa, xb, yH - fs * .42, clamp(Math.abs(xb - xa) * .3, fs * .3, fs * .7), -1, f, "var(--mv)", w * .85, o);
+        if(t && lo > .01) pill(gA, t.apex[0], t.apex[1] - fs * .38, pillTxt, fs * .56, "var(--mv)", "var(--mvT)", lo);
+      };
+      if(st.line === "pay"){
+        const t1 = arc(gA, xa, xb, yP - fs * 1.75, hgt, -1, f, "var(--mv)", w, o);
+        if(t1 && lo > .01) pill(gA, t1.apex[0], t1.apex[1] - fs * .62, st.top, fs * .78, "var(--mv)", "var(--mvT)", lo);
+        if(m3) inner(st.bot);
+        else {
+          const t2 = arc(gA, xa, xb, yH + fs * 1.75, hgt, 1, f, "var(--mv)", w, o);
+          if(t2 && lo > .01) pill(gA, t2.apex[0], t2.apex[1] + fs * .62, st.bot, fs * .78, "var(--mv)", "var(--mvT)", lo);
+        }
+      } else {
+        const t2 = arc(gA, xa, xb, yW + fs * 1.75, hgt, 1, f, "var(--mv)", w, o * wP);
+        if(t2 && lo > .01) pill(gA, t2.apex[0], t2.apex[1] + fs * .62, st.wop, fs * .78, "var(--mv)", "var(--mvT)", lo * wP);
+        inner(st.bot);
+      }
+    };
+    const curSt = ST[S.step];
+    if(curSt && curSt.mv) drawMove(curSt, ease(stepA(S.step, .3, .78)), lineP);
+    const prevSt = ST[S.step - 1];
+    if(prevSt && prevSt.mv && S.pr < 1){ const fo = 1 - ease(seg(S.pr, 0, .3)); if(fo > .01) drawMove(prevSt, 1, fo * lineP); }
+
+    /* labels last, by priority: a label that would sit on a more important one fades out of its way */
+    const gT = el("g", {}, svg), placed = { t:[], h:[], w:[] };
+    labels.sort((a, b) => b.pri - a.pri).forEach(L => {
+      const w = tw(L.s, L.size) + (L.pill ? L.size * .9 : 0);
+      let f = 1;
+      placed[L.row].forEach(Q => { const gap = Math.abs(Q.x - L.x) - (Q.w + w) / 2; f = Math.min(f, clamp((gap + 2) / 12, 0, 1)); });
+      const o = L.o * f;
+      if(o > .5) placed[L.row].push({ x:L.x, w });
+      if(o <= .01) return;
+      const y = rowY[L.row] + (L.dy || 0);
+      if(L.pill) pill(gT, L.x, y, L.s, L.size, L.col, L.pill, o, null, L.tcol);
+      else txt(gT, L.x, y, L.s, L.size, L.col, "middle", 700).setAttribute("opacity", o.toFixed(3));
+    });
+    svg.setAttribute("aria-label", `Number lines: ${ptList().filter(o => labA(o.sP) > .5 && !o.zero).map(o => `${fh(o.p)} paid hours earn ${fmt$(o.v)}`).join("; ")}.`);
   }
 
-  /* ---------------- the side panel: graph ---------------- */
+  /* ---------------- the record under the lines ---------------- */
+  function renderChain(){
+    const box = $("chain"), items = [], pen = isPen(), sheet = isSheet();
+    ptList().forEach(o => {
+      if(o.zero) return;
+      if(pen && isFinite(o.sW) && o.sW <= o.sH && o.w != null && !(o.rate && o.w !== 1)){
+        const a = labA(o.sW); if(a > .01) items.push({ s:o.sW, a, html:`<span class="cW">${fh(o.w)}&nbsp;h worked</span><span class="ar">→</span><span class="cH">${fh(o.p)}&nbsp;paid&nbsp;h</span>` });
+      }
+      if(isFinite(o.sP)){
+        const a = labA(o.sP); if(a > .01) items.push({ s:o.sP + .5, a, ans:o.ans, html:`<span class="cH">${fh(o.p)}&nbsp;${pen || sheet ? "paid&nbsp;h" : "h"}</span><span class="ar">→</span><span class="${o.ans ? "cA" : "cP"}">${fmt$(o.v)}</span>` });
+      }
+    });
+    items.sort((a, b) => a.s - b.s);
+    const sig = items.map(i => i.html + i.a.toFixed(2)).join("|");
+    if(box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = items.map(i => `<span class="chip${i.ans ? " ans" : ""}" style="opacity:${i.a.toFixed(3)}">${i.html}</span>`).join("");
+    while(box.children.length > 1 && box.scrollWidth > box.clientWidth + 1) box.removeChild(box.firstChild);   /* keep the newest */
+  }
+
+  /* ---------------- the step text keeps ONE height for the whole question ----------------
+     It wraps to 2, 3 or 4 lines from step to step; left free, each extra line took ~20px off the
+     board mid-step and the number lines jolted. So it reserves the height of its longest step. */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = ST.map(s => s.t + (s.tip || "")).join("|") + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b>${s.tip || ""}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep;
+    hint.style.minHeight = mx + "px";
+  }
+
+  /* ---------------- statement + hint: hand over, never blank ---------------- */
+  function renderText(){
+    const k = S.step, st = ST[k], prev = k >= 2 ? ST[k - 1] : null;
+    const handing = prev && S.pr < .42;
+    const show = handing ? prev : st, n = handing ? k - 1 : k;
+    const o = k === 0 ? 0 : handing ? 1 - ease(seg(S.pr, .1, .42)) : k === 1 ? ease(seg(S.pr, .62, .92)) : ease(seg(S.pr, .64, .92));
+    const s = $("stmt"), html = show.m || "";
+    if(s.dataset.sig !== html){ s.innerHTML = html; s.dataset.sig = html; }
+    s.style.opacity = o.toFixed(3);
+    const hint = $("bHint"), h = k === 0 ? "" : `<span><b>${n}. ${show.t}</b>${show.tip || ""}</span>`;
+    fitHint(hint);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    hint.style.opacity = o.toFixed(3);
+  }
+
+  /* ---------------- the graph: a line for each day ---------------- */
+  let G = null;
+  const XMAXES = [10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100];
   function niceStep(range, n){
     const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
     for(const m of [1, 2, 2.5, 5, 10]) if(m * p >= raw) return m * p;
     return 10 * p;
   }
-  function graphFrame(){
-    if(S.mode === "wage"){
-      const q = S.q.wage, d = dWage(q);
-      const xmax = Math.max(q.H + 1, 4);
-      const yBase = Math.max(d.ansC, d.payC) * 1.14;
-      const yFam = mulC(q.rateC, 2.5) * xmax * 1.05;
-      const z = easeIO(prOf("family"));
-      return { xmax, ymax: yBase + (yFam - yBase) * z, xt:1, xTitle:"hours worked", yTitle:"pay ($)" };
-    }
-    if(S.mode === "ot"){
-      const q = S.q.ot, d = dOT(q);
-      return { xmax:q.worked + 2, ymax:d.totC * 1.12, xt:10, xTitle:"hours worked", yTitle:"pay ($)" };
-    }
-    const d = dSal(S.q.sal);
-    return { xmax:54, ymax:d.A * 1.08, xt:13, xTitle:"weeks", yTitle:"earned ($)" };
+  function graphLines(){
+    const q = S.q, oneA = S.step < S.oneIdx ? 0 : ease(stepA(S.oneIdx, .55, 1));
+    if(isSheet()) return [{ key:"wk", m:1, col:"var(--pay)", bold:true, a:oneA, lab:"pay for paid hours" }];
+    const L = [{ key:"wk", m:1, col:"var(--pay)", bold:!isPen() || true, a:oneA, lab:"weekday" }];
+    const penA = isPen() ? ease(stepA(S.penIdx, .3, .9)) : oneA;
+    PEN.forEach(t => {
+      const main = q.day === t;
+      if(!main && !S.set.family) return;
+      L.push({ key:t, m:DAYS[t].m, col:DAYS[t].col, bold:main, a:penA, faint:!main, lab:`${dName(t)} ×${mStr(DAYS[t].m)}` });
+    });
+    return L;
   }
-  function drawGraph(){
-    const svg = $("graph"), host = $("graphWrap");
-    const short = window.innerHeight < 900;
-    const W = Math.max(220, host.clientWidth), H = short ? clamp(W * .44, 124, 146) : clamp(W * .66, 180, 240);
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.style.height = H + "px";
+  function renderGraph(){
+    const svg = $("graph"), box = $("graphBox");
+    const W = Math.max(220, box.clientWidth), Hh = Math.max(160, box.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
     svg.textContent = "";
-    const F = graphFrame();
-    const mL = 48, mR = 10, mT = 10, mB = 30;
-    const px = x => mL + (x / F.xmax) * (W - mL - mR);
-    const py = c => H - mB - (c / F.ymax) * (H - mT - mB);
-    const clipId = "gclip";
+    const q = S.q, r = q.rateC, sheet = isSheet(), pen = isPen(), m = dayM();
+    const need = sheet ? S.P : Math.max(q.W, S.P);
+    const xmax = XMAXES.find(v => v >= Math.max(10, need * 1.12)) || Math.ceil(need * 1.2 / 10) * 10;
+    const ys = niceStep(Math.max(r * xmax, S.ans * 1.08), 5), ymax = Math.ceil(Math.max(r * xmax, S.ans * 1.08) / ys) * ys;
+    const fsz = $("app").dataset.fsz || "s", tf = fsz === "l" ? 1.3 : fsz === "m" ? 1.15 : 1;
+    const mL = tw(fmtAxis(ymax), 11.5 * tf, UI, 800) + 40 * tf, mR = 18, mT = 16, mB = 46 * tf;
+    const px = x => mL + x / xmax * (W - mL - mR), py = c => Hh - mB - c / ymax * (Hh - mT - mB);
+    G = { W, H:Hh, mL, mR, mT, mB, xmax, ymax, px, py, ix:X => (X - mL) / (W - mL - mR) * xmax };
+    const gG = el("g", {}, svg);
+    for(let c = ys; c <= ymax + 1; c += ys){
+      el("line", { x1:mL, y1:py(c), x2:W - mR, y2:py(c), stroke:"var(--border)", "stroke-width":1 }, gG);
+      txt(gG, mL - 7, py(c), fmtAxis(c), 11.5 * tf, "var(--line-soft)", "end", 800, UI);
+    }
+    const xs = xmax <= 12 ? 1 : xmax <= 30 ? 5 : 10;
+    for(let x = xs; x <= xmax; x += xs){
+      el("line", { x1:px(x), y1:mT, x2:px(x), y2:Hh - mB, stroke:"var(--border)", "stroke-width":1, opacity:.6 }, gG);
+      txt(gG, px(x), Hh - mB + 13 * tf, String(x), 11.5 * tf, "var(--line-soft)", "middle", 800, UI);
+    }
+    el("line", { x1:mL, y1:Hh - mB, x2:W - mR, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    el("line", { x1:mL, y1:mT - 4, x2:mL, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    txt(gG, (mL + W - mR) / 2, Hh - 10, sheet ? "paid hours" : "hours worked", 12 * tf, sheet ? "var(--hrs)" : "var(--wk)", "middle", 900, UI);
+    const yt = txt(gG, 13, (mT + Hh - mB) / 2, "pay ($)", 12 * tf, "var(--pay)", "middle", 900, UI);
+    yt.setAttribute("transform", `rotate(-90 13 ${((mT + Hh - mB) / 2).toFixed(1)})`);
     const defs = el("defs", {}, svg);
-    el("rect", { x:mL, y:mT - 2, width:W - mL - mR + 2, height:H - mT - mB + 4 }, el("clipPath", { id:clipId }, defs));
-    /* grid + axes */
-    const g = el("g", {}, svg);
-    const ys = niceStep(F.ymax, 4);
-    for(let c = ys; c <= F.ymax; c += ys){
-      el("line", { x1:mL, y1:py(c), x2:W - mR, y2:py(c), stroke:"var(--border)", "stroke-width":1 }, g);
-      txt(g, mL - 5, py(c) + 3.5, fmtAxis(c), "", 10, "var(--line-soft)").setAttribute("text-anchor", "end");
-    }
-    for(let x = F.xt; x <= F.xmax; x += F.xt){
-      el("line", { x1:px(x), y1:H - mB, x2:px(x), y2:H - mB + 4, stroke:"var(--line-soft)", "stroke-width":1.2 }, g);
-      if(F.xmax / F.xt <= 14) txt(g, px(x), H - mB + 14, String(x), "", 10, "var(--line-soft)");
-    }
-    el("line", { x1:mL, y1:H - mB, x2:W - mR, y2:H - mB, stroke:"var(--line)", "stroke-width":1.8 }, g);
-    el("line", { x1:mL, y1:mT - 2, x2:mL, y2:H - mB, stroke:"var(--line)", "stroke-width":1.8 }, g);
-    txt(g, (mL + W - mR) / 2, H - 4, F.xTitle, "", 10.5, "var(--muted)");
-    const yt = txt(g, 12, (mT + H - mB) / 2, F.yTitle, "", 10.5, "var(--muted)");
-    yt.setAttribute("transform", `rotate(-90 12 ${(mT + H - mB) / 2})`);
-    const plot = el("g", { "clip-path":`url(#${clipId})` }, svg);
-    const dot = (x, c, r, fill, strokeC) => el("circle", { cx:px(x), cy:py(c), r, fill, stroke:strokeC || "#fff", "stroke-width":1.4 }, plot);
-    const lineTo = (x0, c0, x1, c1, colour, w, pr, dash) => {
-      const e = easeOut(pr == null ? 1 : pr);
-      el("line", { x1:px(x0), y1:py(c0), x2:px(x0 + (x1 - x0) * e), y2:py(c0 + (c1 - c0) * e),
-        stroke:colour, "stroke-width":w, "stroke-linecap":"round", "stroke-dasharray":dash || "none" }, plot);
-    };
-    const guides = (x, c, colour, pr) => {
-      const g2 = el("g", { opacity:String(easeIO(pr)) }, plot);
-      el("path", { d:`M${px(x)},${H - mB} L${px(x)},${py(c)} L${mL},${py(c)}`, fill:"none", stroke:colour, "stroke-width":1.6, "stroke-dasharray":"5 4" }, g2);
-    };
+    el("rect", { x:mL, y:mT - 6, width:W - mL - mR + 6, height:Hh - mT - mB + 8 }, el("clipPath", { id:"gclip" }, defs));
+    const plot = el("g", { "clip-path":"url(#gclip)" }, svg);
+    const LINES = graphLines(), labs = el("g", {}, svg), labList = [];
 
-    if(S.mode === "wage"){
-      const q = S.q.wage, d = dWage(q), day = DAY[q.day];
-      const lineCol = q.day === "wk" ? "#2563eb" : day.c;
-      const oneAt = q.day === "wk" ? prOf("base") : prOf("pen");
-      const nCount = Math.min(COUNT_TO, q.H) - 1, cPr = prOf("count");
-      const landed = phIdx("count") < 0 ? 0 : Math.floor(cPr * nCount + 1e-6);
-      const tPr = prOf("times"), aPr = prOf("ans"), fPr = prOf("family");
-      if(tPr > 0) lineTo(0, 0, F.xmax, d.payC * F.xmax, lineCol, 2.6, tPr);
-      if(fPr > 0){
-        DAY_KEYS.forEach((k, i) => {
-          if(k === q.day) return;
-          const sub = clamp(fPr * 1.6 - i * .15, 0, 1);
-          if(sub <= 0) return;
-          const rr = mulC(q.rateC, DAY[k].m);
-          lineTo(0, 0, F.xmax, rr * F.xmax, DAY[k].c, 2, sub, DAY[k].m === 1 ? "none" : "none");
-        });
-        /* label each line inside the frame */
-        if(fPr > .6) DAY_KEYS.forEach(k => {
-          const rr = mulC(q.rateC, DAY[k].m);
-          let lx = F.xmax * .86, lyC = rr * lx;
-          if(lyC > F.ymax * .94){ lyC = F.ymax * .9; lx = lyC / rr; }
-          const t = txt(plot, px(lx), py(lyC) - 6, "×" + fmtMult(DAY[k].m), "mT", 11, DAY[k].d);
-          t.setAttribute("opacity", String((fPr - .6) / .4));
-        });
+    /* each day is a line through the origin; its gradient is that day's pay for one hour worked */
+    LINES.forEach(L => {
+      if(L.a <= .005) return;
+      const g = L.m * r, xe = Math.min(xmax, ymax / g);
+      el("line", { x1:px(0), y1:py(0), x2:px(xe * L.a), y2:py(g * xe * L.a), stroke:L.col, "stroke-width":L.bold ? 3 : 2, "stroke-linecap":"round",
+        opacity:(L.bold ? 1 : .45).toFixed(2), "stroke-dasharray":L.bold ? "none" : "7 6" }, plot);
+      if(L.a > .9){
+        const lab = L.lab, lw = tw(lab, 11.5 * tf, UI, 850);
+        labList.push({ lab, lw, col:L.col, o:(L.a - .9) * 10 * (L.bold ? 1 : .8), x:clamp(px(xe) - 6, mL + lw + 6, W - mR - 4),
+          y:clamp(py(g * xe) + (xe < xmax ? 14 : -10), mT + 8, Hh - mB - 8) });
       }
-      const gd = aPr * (1 - easeIO(fPr));
-      if(gd > 0) guides(q.H, d.ansC, "var(--green-dark)", gd);
-      if(oneAt > .95) dot(1, d.payC, 4, lineCol);
-      for(let k = 2; k <= 1 + landed; k++) dot(k, k * d.payC, 4, lineCol);
-      if(aPr > .4){ dot(q.H, d.ansC, 5, "var(--green-dark)"); }
-    } else if(S.mode === "ot"){
-      const q = S.q.ot, d = dOT(q);
-      const ordPr = prOf("ord"), opPr = prOf("opay"), totPr = prOf("tot"), flPr = prOf("flat");
-      if(ordPr > 0) lineTo(0, 0, q.thresh, d.ordC, "#2563eb", 2.6, ordPr);
-      if(opPr > 0) lineTo(q.thresh, d.ordC, q.worked, d.totC, DAY.sat.c, 2.8, opPr);
-      if(flPr > 0) lineTo(q.thresh, d.ordC, F.xmax, q.rateC * F.xmax, "var(--line-soft)", 1.8, flPr, "6 5");
-      if(ordPr > .95){
-        dot(q.thresh, d.ordC, 4, "#2563eb");
-        el("line", { x1:px(q.thresh), y1:mT, x2:px(q.thresh), y2:H - mB, stroke:"var(--line-soft)", "stroke-width":1.2, "stroke-dasharray":"4 4" }, plot);
-      }
-      if(totPr > 0){ guides(q.worked, d.totC, "var(--green-dark)", totPr); dot(q.worked, d.totC, 5, "var(--green-dark)"); }
-      if(flPr > .5){
-        dot(q.worked, d.flatC, 4, "#fff", "var(--line-soft)");
-        const tg = txt(plot, px(q.worked) - 10, py(d.flatC) + 15, fmt$(d.totC - d.flatC) + " more", "mT", 11, "var(--green-dark)");
-        tg.setAttribute("text-anchor", "end");
-      }
-    } else {
-      const q = S.q.sal, d = dSal(q);
-      const upFrom = q.given === "week";
-      const wk1 = prOf("sal"), cutPr = prOf("cut"), weekPr = prOf("week"), linePr = prOf("line");
-      const fnPr = prOf("fn"), moPr = prOf("mo"), chkPr = prOf("check");
-      const trapPr = ph() === "trap" ? S.pr : 0;
-      if(linePr > 0) lineTo(0, 0, 52, d.A, "#2563eb", 2.6, linePr);
-      if(upFrom){
-        if(wk1 > .9) dot(1, d.wk, 3.5, "#2563eb");
-        const marched = Math.round(easeOut(cutPr) * 52);
-        for(let w = 2; w <= marched; w++) dot(w, w * d.wk, 1.7, "rgba(37,99,235,.55)", "none");
-        if(weekPr > .4) dot(52, d.A, 5, "var(--green-dark)");
-      } else {
-        if(weekPr > .9) dot(1, d.wk, 3.5, "#2563eb");
-        if(linePr > .5) for(let w = 1; w <= 52; w++) dot(w, w * d.wk, 1.7, "rgba(37,99,235,.55)", "none");
-      }
-      if(fnPr > .3) for(let i = 2; i <= 52; i += 2) dot(i, i * d.wk, 2.9, "#f97316");
-      if(moPr > .3) for(let m = 1; m <= 12; m++) dot(m * 52 / 12, Math.round(m * d.A / 12), 3.6, "#7c3aed");
-      if(trapPr > .3){
-        const x4 = 52 / 12, wrong = 4 * d.wk;
-        const g3 = el("g", { opacity:String(easeIO(trapPr)) }, plot);
-        txt(g3, px(x4), py(wrong) + 4, "×", "mT", 15, "var(--red)").setAttribute("font-weight", "900");
-        el("line", { x1:px(x4), y1:py(wrong) - 6, x2:px(x4), y2:py(Math.round(d.A / 12)) + 5, stroke:"var(--red)", "stroke-width":1.4, "stroke-dasharray":"3 3" }, g3);
-        const tt = txt(g3, px(x4) + 8, py(wrong) + 15, "4 × weekly falls short", "", 10, "var(--red)");
-        tt.setAttribute("text-anchor", "start");
-      }
-      if(chkPr > .3){ guides(52, d.A, "var(--green-dark)", chkPr); dot(52, d.A, 5, "var(--green-dark)"); }
-    }
-  }
-
-  /* ---------------- the side panel: equation + table ---------------- */
-  const vn = s => `<i>${s}</i>`;
-  function paintEq(){
-    const box = $("eqBox"), sym = S.set.symbols;
-    let html = "", grad = "";
-    if(S.mode === "wage"){
-      const q = S.q.wage, d = dWage(q);
-      const on = prOf("times") > 0;
-      if(on){
-        const rateS = (d.payC / 100).toFixed(2).replace(/\.00$/, "");
-        html = `<span class="eqW">pay = ${fmt$(d.payC, true)} × hours</span>` + (sym ? `<span class="eqS">${vn("P")} = ${rateS}${vn("n")}</span>` : "");
-        grad = `gradient: ${fmt$(d.payC, true)} per hour`;
-      }
-    } else if(S.mode === "ot"){
-      const q = S.q.ot, d = dOT(q);
-      const r1 = (q.rateC / 100).toFixed(2).replace(/\.00$/, ""), r2 = (d.otC / 100).toFixed(2).replace(/\.00$/, "");
-      if(prOf("ord") > 0) html += sym
-        ? `<span class="eqRow"><span class="eqW">first ${q.thresh} h</span><span class="eqS">${vn("P")} = ${r1}${vn("n")} <span style="font-size:.6em;color:var(--muted)">(${vn("n")} ≤ ${q.thresh})</span></span></span>`
-        : `<span class="eqW">first ${q.thresh} h: pay = ${fmt$(q.rateC, true)} × hours</span>`;
-      if(prOf("opay") > 0) html += sym
-        ? `<span class="eqRow"><span class="eqW">past ${q.thresh} h</span><span class="eqS">${vn("P")} = ${(d.ordC / 100).toLocaleString("en-AU")} + ${r2}(${vn("n")} − ${q.thresh})</span></span>`
-        : `<span class="eqW">after that: add ${fmt$(d.otC, true)} an hour</span>`;
-      if(prOf("opay") > 0) grad = `the gradient changes at ${q.thresh} h`;
-      else if(prOf("ord") > 0) grad = `gradient: ${fmt$(q.rateC, true)} per hour`;
-    } else {
-      const q = S.q.sal, d = dSal(q);
-      if(prOf("line") > 0){
-        html = `<span class="eqW">earned = ${fmt$(d.wk)} × weeks</span>` + (sym ? `<span class="eqS">${vn("E")} = ${Math.round(d.wk / 100).toLocaleString("en-AU")}${vn("w")}</span>` : "");
-        grad = `gradient: ${fmt$(d.wk)} a week`;
-      }
-    }
-    if(grad && html){
-      if(html.startsWith('<span class="eqW">'))
-        html = html.replace('</span>', `</span><span class="grad">${grad}</span><!--row-->`).replace(/^<span class="eqW">/, '<span class="eqRow"><span class="eqW">').replace('<!--row-->', '</span>');
-      else html += `<span class="grad">${grad}</span>`;
-    }
-    box.innerHTML = html;
-  }
-  function paintTable(){
-    const t = $("tbl");
-    let cols = [], top = "", bottom = "", head1 = "", head2 = "";
-    if(S.mode === "wage"){
-      const q = S.q.wage, d = dWage(q);
-      head1 = "hours"; head2 = "pay";
-      const oneOn = (q.day === "wk" ? prOf("base") : prOf("pen")) > .95;
-      const nCount = Math.min(COUNT_TO, q.H) - 1;
-      const landed = phIdx("count") < 0 ? 0 : Math.floor(prOf("count") * nCount + 1e-6);
-      const ansOn = prOf("ans") > .4;
-      const ks = [1, 2, 3].filter(k => k < q.H).slice(0, 3);
-      cols = ks.map(k => ({ x:k, y:k * d.payC, on:(k === 1 ? oneOn : landed >= k - 1) }));
-      if(q.H > 4) cols.push({ gap:true });
-      cols.push({ x:q.H, y:d.ansC, on:ansOn, ans:true });
-      if(!oneOn){ t.hidden = true; t.innerHTML = ""; return; }
-    } else if(S.mode === "ot"){
-      const q = S.q.ot, d = dOT(q);
-      head1 = "hours"; head2 = "pay";
-      if(prOf("ord") < .95){ t.hidden = true; t.innerHTML = ""; return; }
-      cols = [10, 20, 30].filter(v => v < q.thresh).map(v => ({ x:v, y:v * q.rateC, on:true }));
-      cols.push({ x:q.thresh, y:d.ordC, on:true });
-      cols.push({ x:q.worked, y:d.totC, on:prOf("tot") > .4, ans:true });
-    } else {
-      const q = S.q.sal, d = dSal(q);
-      head1 = "weeks"; head2 = "earned";
-      if(prOf("line") < .5){ t.hidden = true; t.innerHTML = ""; return; }
-      cols = [1, 4].map(w => ({ x:w, y:w * d.wk, on:true }));
-      cols.push({ gap:true });
-      cols.push({ x:26, y:26 * d.wk, on:true });
-      cols.push({ x:52, y:d.A, on:true, ans:q.ask === "year" });
-    }
-    t.hidden = false;
-    const n = cols.length;
-    t.style.setProperty("--tcols", `minmax(44px,auto) repeat(${n - 1}, 1fr) 1.4fr`);
-    cols.forEach(c => {
-      if(c.gap){ top += `<span>…</span>`; bottom += `<span>…</span>`; return; }
-      top += `<span>${c.x}</span>`;
-      bottom += c.on ? `<span class="${c.ans ? "ansC" : "got"}">${fmt$(c.y)}</span>` : `<span class="qm">?</span>`;
     });
-    t.innerHTML = `<div class="tr h"><span>${head1}</span>${top}</div><div class="tr"><span>${head2}</span>${bottom}</div>`;
-  }
-
-  /* ---------------- story / hints ---------------- */
-  function paintStory(){
-    const s = ST[Math.min(S.step, ST.length - 1)];
-    const idle = s && s.tip ? `<span class="w">${s.tip}</span>` : "";
-    shell.story(ST, S.step, { busy:!!S.anim, idle });
-  }
-
-  /* ---------------- motion ---------------- */
-  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
-  function tween(dur, dir, fin){
-    stopAnim();
-    if(reduceMotion){ S.pr = dir > 0 ? 1 : 0; fin && fin(); render(); return; }
-    const t0 = performance.now(), from = S.pr, to = dir > 0 ? 1 : 0;
-    const A = { fin:() => { S.pr = to; fin && fin(); } };
-    S.anim = A;
-    const tick = now => {
-      const k = clamp((now - t0) / dur, 0, 1);
-      S.pr = from + (to - from) * k;
-      render();
-      if(k < 1) A.raf = requestAnimationFrame(tick);
-      else { S.anim = 0; fin && fin(); render(); }
-    };
-    A.raf = requestAnimationFrame(tick);
-  }
-  const DUR = { count:1500, cut:1100, family:950, week:800, line:900, default:650 };
-  const durFor = name => DUR[name] || DUR.default;
-
-  function go(k, animate){
-    stopAnim();
-    k = clamp(k, 0, ST.length - 1);
-    const from = S.step;
-    if(animate === false || Math.abs(k - from) !== 1){ S.step = k; S.pr = 1; render(); return; }
-    if(k > from){ S.step = k; S.pr = 0; tween(durFor(ST[k].ph), 1); }
-    else { /* play the current step's entry in reverse, then land */
-      S.pr = 1;
-      tween(durFor(ST[from].ph) * .8, -1, () => { S.step = k; S.pr = 1; });
-    }
-  }
-  function next(){ if(S.anim){ stopAnim(); S.pr = 1; render(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
-  function back(){ if(S.anim){ stopAnim(); S.pr = 1; render(); return; } if(S.step > 0) go(S.step - 1); }
-  function again(){ stopAnim(); S.step = 0; S.pr = 1; render(); }
-  function showAll(){ stopAnim(); go(ST.length - 1, false); }
-
-  /* ---------------- questions in and out ---------------- */
-  function setQuestion(){
-    stopAnim();
-    S.step = 0; S.pr = 1;
-    buildSteps();
-    paintControls();
-    paintWords();
-    render();
-  }
-  function newQ(){
-    if(S.mode === "wage") S.q.wage = makeWage();
-    else if(S.mode === "ot") S.q.ot = makeOT();
-    else S.q.sal = makeSal();
-    setQuestion();
-  }
-  function setMode(m){
-    if(S.mode === m) return;
-    stopAnim();
-    S.mode = m;
-    [["modeWage", "wage"], ["modeOT", "ot"], ["modeSal", "sal"]].forEach(([id, mm]) => $(id).setAttribute("aria-selected", String(mm === m)));
-    $("qWage").hidden = m !== "wage"; $("qOT").hidden = m !== "ot"; $("qSal").hidden = m !== "sal";
-    if(!S.q[m === "wage" ? "wage" : m === "ot" ? "ot" : "sal"]) newQ();
-    else { S.step = 0; S.pr = 1; buildSteps(); paintControls(); paintWords(); render(); }
-  }
-
-  /* ---------------- panel controls ---------------- */
-  function paintControls(){
-    if(S.mode === "wage"){
-      const q = S.q.wage;
-      $("wRate").value = (q.rateC % 100 === 0) ? String(q.rateC / 100) : (q.rateC / 100).toFixed(2);
-      $("wH").value = q.H;
-      document.querySelectorAll("#dayRow .dayBtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.day === q.day)));
-      $("qNote").textContent = "Pick a day, set the rate and hours — or press New question.";
-    } else if(S.mode === "ot"){
-      const q = S.q.ot;
-      $("oRate").value = (q.rateC % 100 === 0) ? String(q.rateC / 100) : (q.rateC / 100).toFixed(2);
-      $("oThresh").value = String(q.thresh);
-      $("oH").value = q.worked;
-      $("oH").min = q.thresh + 1; $("oH").max = q.thresh + 22;
-      $("qNote").textContent = "Hours past the ordinary hours are paid at time-and-a-half.";
-    } else {
-      const q = S.q.sal, d = dSal(q);
-      $("givYear").setAttribute("aria-pressed", String(q.given === "year"));
-      $("givWeek").setAttribute("aria-pressed", String(q.given === "week"));
-      $("sAmtLbl").textContent = q.given === "year" ? "Salary" : "Weekly pay";
-      $("sAmtUnit").textContent = q.given === "year" ? "a year" : "a week";
-      $("sAmt").value = q.given === "year" ? Math.round(d.A / 100) : Math.round(d.wk / 100);
-      const asks = ["week", "fortnight", "month", "year"];
-      $("askRow").innerHTML = asks.map(p => `<button class="chipBtn" type="button" data-ask="${p}" aria-pressed="${String(p === q.ask)}" ${p === q.given ? "disabled" : ""}>${PERIODS[p].Name}</button>`).join("");
-      $("askRow").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { q.ask = b.dataset.ask; setQuestion(); }));
-      $("qNote").textContent = "1 year = 52 weeks = 26 fortnights = 12 months.";
-    }
-  }
-  function readRate(inp, fallbackC){
-    const v = Number(inp.value);
-    if(!isFinite(v) || v < 5 || v > 200){ inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); return fallbackC; }
-    inp.classList.remove("bad");
-    return Math.round(v * 100);
-  }
-  function wireControls(){
-    /* wages */
-    $("dayRow").innerHTML = DAY_KEYS.map(k => {
-      const d = DAY[k];
-      return `<button class="dayBtn" type="button" data-day="${k}" style="--d:${d.d};--t:${d.t}" aria-pressed="false">${d.name}<small>${d.m === 1 ? "ordinary rate" : d.word + " · ×" + d.m}</small></button>`;
-    }).join("");
-    document.querySelectorAll("#dayRow .dayBtn").forEach(b => b.addEventListener("click", () => { S.q.wage.day = b.dataset.day; setQuestion(); }));
-    $("wRate").addEventListener("change", () => { S.q.wage.rateC = readRate($("wRate"), S.q.wage.rateC); setQuestion(); });
-    $("wH").addEventListener("change", () => { S.q.wage.H = clamp(Math.round(Number($("wH").value) || S.q.wage.H), 1, 12); setQuestion(); });
-    $("wHm").addEventListener("click", () => { S.q.wage.H = clamp(S.q.wage.H - 1, 1, 12); setQuestion(); });
-    $("wHp").addEventListener("click", () => { S.q.wage.H = clamp(S.q.wage.H + 1, 1, 12); setQuestion(); });
-    /* overtime */
-    $("oRate").addEventListener("change", () => { S.q.ot.rateC = readRate($("oRate"), S.q.ot.rateC); setQuestion(); });
-    $("oThresh").addEventListener("change", () => {
-      const q = S.q.ot, extra = q.worked - q.thresh;
-      q.thresh = Number($("oThresh").value); q.worked = q.thresh + clamp(extra, 1, 22);
-      setQuestion();
+    /* line names: where several lines leave the top together, step each name clear of the one to its right */
+    labList.sort((a, b) => b.x - a.x);
+    labList.forEach((L, i) => {
+      for(let j = 0; j < i; j++){
+        const R = labList[j];
+        if(Math.abs(R.y - L.y) < 14 * tf && L.x > R.x - R.lw - 10) L.x = R.x - R.lw - 10;
+      }
+      if(L.x - L.lw < mL + 4){ L.x = mL + 4 + L.lw; L.y += 16 * tf; }
+      txt(labs, L.x, L.y, L.lab, 11.5 * tf, L.col, "end", 850, UI).setAttribute("opacity", L.o.toFixed(3));
     });
-    $("oH").addEventListener("change", () => { const q = S.q.ot; q.worked = clamp(Math.round(Number($("oH").value) || q.worked), q.thresh + 1, q.thresh + 22); setQuestion(); });
-    $("oHm").addEventListener("click", () => { const q = S.q.ot; q.worked = clamp(q.worked - 1, q.thresh + 1, q.thresh + 22); setQuestion(); });
-    $("oHp").addEventListener("click", () => { const q = S.q.ot; q.worked = clamp(q.worked + 1, q.thresh + 1, q.thresh + 22); setQuestion(); });
-    /* salary */
-    const setGiven = g => {
-      const q = S.q.sal;
-      if(q.given === g) return;
-      q.given = g;
-      if(q.ask === (g === "year" ? "year" : "week")) q.ask = g === "year" ? "week" : "year";
-      setQuestion();
-    };
-    $("givYear").addEventListener("click", () => setGiven("year"));
-    $("givWeek").addEventListener("click", () => setGiven("week"));
-    $("sAmt").addEventListener("change", () => {
-      const q = S.q.sal, v = Number($("sAmt").value);
-      const lo = q.given === "year" ? 20000 : 400, hi = q.given === "year" ? 400000 : 8000;
-      if(!isFinite(v) || v < lo || v > hi){ $("sAmt").classList.remove("bad"); void $("sAmt").offsetWidth; $("sAmt").classList.add("bad"); paintControls(); return; }
-      $("sAmt").classList.remove("bad");
-      q.annualC = q.given === "year" ? Math.round(v * 100) : Math.round(v * 100) * 52;
-      setQuestion();
+    const lineA = k => (LINES.find(L => L.key === k) || { a:0 }).a;
+    const hov = S.probe.hover;
+    if(hov != null && !S.probe.drag && lineKnown())
+      el("line", { x1:px(hov), y1:Hh - mB, x2:px(hov), y2:mT, stroke:"var(--probe)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.35 }, plot);
+
+    /* pay pairs found on the number lines are ordinary hours: points on the weekday line */
+    const AP = ansPt(), found = labA(AP.sP);
+    ptList().forEach(o => {
+      if(o.zero || !isFinite(o.sP)) return;
+      const a = labA(o.sP) * lineA("wk"); if(a <= .01) return;
+      const isAns = o.ans && found > .5 && !pen;
+      if(isAns) el("path", { d:`M${px(o.p)} ${Hh - mB}L${px(o.p)} ${py(o.v)}L${mL} ${py(o.v)}`, fill:"none", stroke:"var(--ans)", "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(a * .85).toFixed(3) }, plot);
+      el("circle", { cx:px(o.p), cy:py(o.v), r:isAns ? 6.5 : 4.6, fill:isAns ? "var(--ans)" : "var(--pay)", stroke:"#fff", "stroke-width":2, opacity:a.toFixed(3) }, plot);
     });
-    /* settings */
-    $("daySel").value = S.set.days;
-    $("friendlyToggle").checked = S.set.friendly;
-    $("symToggle").checked = S.set.symbols;
-    $("compareToggle").checked = S.set.compare;
-    $("flatToggle").checked = S.set.flat;
-    $("trapToggle").checked = S.set.trap;
-    $("daySel").addEventListener("change", e => { S.set.days = e.target.value; save(); if(S.mode === "wage") newQ(); });
-    $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
-    $("symToggle").addEventListener("change", e => { S.set.symbols = e.target.checked; save(); render(); });
-    const reSteps = () => { buildSteps(); S.step = clamp(S.step, 0, ST.length - 1); render(); };
-    $("compareToggle").addEventListener("change", e => { S.set.compare = e.target.checked; save(); reSteps(); });
-    $("flatToggle").addEventListener("change", e => { S.set.flat = e.target.checked; save(); reSteps(); });
-    $("trapToggle").addEventListener("change", e => { S.set.trap = e.target.checked; save(); reSteps(); });
-    [["modeWage", "wage"], ["modeOT", "ot"], ["modeSal", "sal"]].forEach(([id, m]) => $(id).addEventListener("click", () => setMode(m)));
-    ["wRate", "oRate", "sAmt", "wH", "oH"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); e.target.dispatchEvent(new Event("change")); e.target.blur(); } }));
+    /* a penalty answer: the day's line at the hours worked, the same height as the weekday line at the paid hours */
+    if(pen && found > .01){
+      const a = found, y = py(S.ans);
+      el("path", { d:`M${px(q.W)} ${Hh - mB}L${px(q.W)} ${y}L${mL} ${y}`, fill:"none", stroke:"var(--ans)", "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(a * .85).toFixed(3) }, plot);
+      el("line", { x1:px(q.W), y1:y, x2:px(S.P), y2:y, stroke:"var(--ans)", "stroke-width":2.4, opacity:a.toFixed(3) }, plot);
+      el("circle", { cx:px(q.W), cy:y, r:6.5, fill:"var(--ans)", stroke:"#fff", "stroke-width":2, opacity:a.toFixed(3) }, plot);
+      el("circle", { cx:px(S.P), cy:y, r:5.2, fill:"#fff", stroke:"var(--ans)", "stroke-width":2.4, opacity:a.toFixed(3) }, plot);
+      const lab = `${hrsW(q.W)} ${onA(q.day)} = ${fh(S.P)} ordinary hours`, lw = tw(lab, 12 * tf, UI, 850) + 14;
+      const lx = clamp((px(q.W) + px(S.P)) / 2, mL + lw / 2 + 4, W - mR - lw / 2 - 4);
+      pill(svg, lx, Math.max(mT + 12, y - 18), lab, 12 * tf, "var(--ans)", "#fff", a, UI);
+    }
+    /* the probe: one hours worked, every day's pay */
+    const Pp = S.probe;
+    if(Pp.w > .01 && (Pp.on || Pp.last != null)){
+      const h = Pp.on ? Pp.h : Pp.last, o = ease(Pp.w), g = el("g", { opacity:o.toFixed(3) }, svg);
+      const main = pen ? q.day : "wk", mm = LINES.find(L => L.key === main) || LINES[0];
+      const vMain = mm.m * r * h;
+      el("path", { d:`M${px(h)} ${Hh - mB}L${px(h)} ${py(Math.min(vMain, ymax))}`, fill:"none", stroke:"var(--probe)", "stroke-width":2.2, "stroke-dasharray":"7 5" }, g);
+      if(vMain <= ymax) el("path", { d:`M${px(h)} ${py(vMain)}L${mL} ${py(vMain)}`, fill:"none", stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"7 5" }, g);
+      const tags = [];
+      LINES.forEach(L => {
+        if(L.a < .6) return;
+        const v = L.m * r * h; if(v > ymax) return;
+        el("circle", { cx:px(h), cy:py(v), r:L.key === main ? 7 : 5, fill:L.key === main ? "var(--probe)" : "#fff", stroke:L.key === main ? "#fff" : L.col, "stroke-width":2.4 }, g);
+        tags.push({ y:py(v), s:L.key === main ? `${fh(h)} h → ${fmt$(v)}` : fmt$(v), col:L.key === main ? "var(--probe)" : L.col, main:L.key === main });
+      });
+      tags.sort((a, b) => a.y - b.y);
+      for(let i = 1; i < tags.length; i++) if(tags[i].y - tags[i - 1].y < 22 * tf) tags[i].y = tags[i - 1].y + 22 * tf;
+      const right = px(h) < W * .6;
+      tags.forEach(T => {
+        const sz = (T.main ? 13.5 : 12) * tf, w = tw(T.s, sz) + sz * .9;
+        const x = right ? Math.min(px(h) + 12 + w / 2, W - mR - w / 2) : Math.max(px(h) - 12 - w / 2, mL + w / 2);
+        pill(g, x, clamp(T.y, mT + 10, Hh - mB - 10), T.s, sz, T.col, T.main ? "var(--probe)" : "#fff", 1, null, T.main ? "#fff" : T.col);
+      });
+      pill(g, px(h), Hh - mB + 13 * tf, `${fh(h)} h`, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+      if(vMain <= ymax){ const yl = fmt$(vMain), wl = tw(yl, 12.5 * tf, UI) + 12.5 * tf * .9; pill(g, Math.max(wl / 2 + 2, mL - wl / 2 - 3), py(vMain), yl, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff"); }
+    }
+    /* the equation of the line that matters, once its gradient is known */
+    const eq = $("eqChip");
+    let eqHtml, ea;
+    if(sheet){ eqHtml = `<i>P</i> = ${num(r)}<i>p</i><span class="g">p = paid hours</span>`; ea = lineA("wk"); }
+    else if(pen && lineA(q.day) > .5){ eqHtml = `<i>P</i> = ${num(r * m)}<i>h</i><span class="g" style="color:${DAYS[q.day].col}">${dName(q.day)}: ${mStr(m)} × ${fmt$(r)} an hour</span>`; ea = lineA(q.day); }
+    else { eqHtml = `<i>P</i> = ${num(r)}<i>h</i><span class="g">gradient ${fmt$(r)} per hour</span>`; ea = lineA("wk"); }
+    if(eq.dataset.sig !== eqHtml){ eq.innerHTML = eqHtml; eq.dataset.sig = eqHtml; }
+    eq.style.opacity = ea.toFixed(3); eq.style.visibility = ea > .01 ? "visible" : "hidden";
+    $("probeX").hidden = !Pp.on;
   }
+
+  /* ---------------- one frame of everything ---------------- */
+  let storySig = "";
+  function draw(){
+    sizeText();
+    renderIntro();
+    foldWords();
+    renderSheet();
+    renderText();
+    renderDNL();
+    renderChain();
+    renderGraph();
+    const sig = S.step + "|" + ST.length;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+    $("qStart").innerHTML = ST[1] ? (ST[1].btn + " ▸") : "Start ▸";
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  const DUR = { one:1500, pen:1400, move:1500, check:1300, sheet:1300, col:1100, total:1100 };
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    const Pp = S.probe, tgt = Pp.on ? 1 : 0;
+    const kw = reduceMotion ? 1 : 1 - Math.exp(-dt / 190);
+    if(Pp.w !== tgt){ Pp.w += (tgt - Pp.w) * kw; if(Math.abs(tgt - Pp.w) < .003) Pp.w = tgt; else busy = true; }
+    if(Pp.act){
+      /* a critically damped spring in log space: eases out AND in, to the probe and back to the step's view */
+      const tl = Math.log(Pp.on ? probeCamTarget() : stepCam());
+      if(reduceMotion){ Pp.lc = tl; Pp.vc = 0; }
+      else {
+        const om = 5.5, h = dt / 1000;
+        Pp.vc += ((tl - Pp.lc) * om * om - 2 * om * Pp.vc) * h;
+        Pp.lc += Pp.vc * h;
+        if(Math.abs(tl - Pp.lc) < .002 && Math.abs(Pp.vc) < .01){ Pp.lc = tl; Pp.vc = 0; } else busy = true;
+      }
+      if(!Pp.on && Pp.vc === 0 && Math.abs(Pp.lc - Math.log(stepCam())) < .003){ Pp.act = false; Pp.lc = null; }
+    }
+    if(Pp.w === 0 && !Pp.on) Pp.last = null;
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.ph === "one" && S.step === 1 ? 1700 : DUR[st.ph]) || 1400 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.step = 0; S.pr = 1;
+    Object.assign(S.probe, { on:false, w:0, lc:null, vc:0, act:false, last:null, hover:null });
+    buildSteps(); paintQuestion(); storySig = ""; popCard(); draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- the graph probe: click or drag ---------------- */
+  function hoursAt(ev){
+    const svg = $("graph"), b = svg.getBoundingClientRect();
+    return clamp(Math.round(G.ix((ev.clientX - b.left) / b.width * G.W)), 0, G.xmax);
+  }
+  function lineKnown(){ return S.step > S.oneIdx || (S.step === S.oneIdx && S.pr >= .99); }
+  function warn(){
+    const n = $("gNote"), was = n.textContent;
+    n.textContent = "Start the question first: the lines need the hourly rate."; n.classList.add("warn"); clearTimeout(warn.t);
+    warn.t = setTimeout(() => { n.classList.remove("warn"); n.textContent = isSheet() ? "Click or drag on the graph to pick a number of paid hours." : "Click or drag on the graph to pick a number of hours worked."; }, 2400);
+  }
+  function setProbe(h){
+    const Pp = S.probe;
+    if(!Pp.act){ Pp.lc = Math.log(stepCam()); Pp.vc = 0; Pp.act = true; }
+    Pp.on = true; Pp.h = h; Pp.last = h; wake();
+  }
+  function clearProbe(){ if(S.probe.on){ S.probe.on = false; wake(); } }
+  const gsvg = $("graph");
+  gsvg.addEventListener("pointerdown", ev => {
+    if(!lineKnown()){ warn(); return; }
+    S.probe.drag = true; try { gsvg.setPointerCapture(ev.pointerId); } catch(e){}
+    setProbe(hoursAt(ev)); ev.preventDefault();
+  });
+  gsvg.addEventListener("pointermove", ev => {
+    if(!G) return;
+    if(S.probe.drag){ const h = hoursAt(ev); if(h !== S.probe.h) setProbe(h); return; }
+    if(ev.pointerType === "mouse" && lineKnown()){ const h = hoursAt(ev); if(h !== S.probe.hover){ S.probe.hover = h; renderGraph(); } }
+  });
+  const endDrag = () => { S.probe.drag = false; };
+  gsvg.addEventListener("pointerup", endDrag); gsvg.addEventListener("pointercancel", endDrag);
+  gsvg.addEventListener("pointerleave", () => { if(S.probe.hover != null){ S.probe.hover = null; renderGraph(); } });
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- your own question ---------------- */
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    $("ownRate").value = num(S.q.rateC);
+    $("ownHours").value = S.q.kind === "day" ? S.q.W : 6;
+    $("ownDay").value = S.q.kind === "day" ? S.q.day : "sat";
+    $("ownMsg").textContent = "";
+    setTimeout(() => $("ownRate").select(), 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  function useOwn(){
+    const rv = Number($("ownRate").value), hv = Number($("ownHours").value), day = $("ownDay").value;
+    if(!isFinite(rv) || rv < 5 || rv > 250) return bad("ownRate", "Choose an hourly rate from $5 to $250.");
+    if(Math.abs(rv * 100 - Math.round(rv * 100)) > 1e-6) return bad("ownRate", "Use dollars and cents, e.g. 38.50.");
+    if(!Number.isInteger(hv) || hv < 1 || hv > (day === "wk" ? 60 : 24)) return bad("ownHours", day === "wk" ? "Choose whole hours from 1 to 60." : "Choose whole hours from 1 to 24 for one day.");
+    closeOwn();
+    setQuestion({ name:S.q.name, job:S.q.job, rateC:Math.round(rv * 100), kind:"day", day, W:hv });
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  ["ownRate", "ownHours"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- settings ---------------- */
+  $("stratToggle").checked = S.set.strat;
+  $("hoursSel").value = S.set.hours;
+  $("kindSel").value = S.set.kind;
+  $("friendlyToggle").checked = S.set.friendly;
+  $("familyToggle").checked = S.set.family;
+  $("stratToggle").addEventListener("change", e => {
+    S.set.strat = e.target.checked; save();
+    const atEnd = S.step >= lastStep();
+    S.tw = null; buildSteps(); storySig = "";
+    S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, lastStep()); S.pr = 1;
+    draw();
+  });
+  $("hoursSel").addEventListener("change", e => { S.set.hours = e.target.value; save(); newQ(); });
+  $("kindSel").addEventListener("change", e => { S.set.kind = e.target.value; save(); newQ(); });
+  $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+  $("familyToggle").addEventListener("change", e => { S.set.family = e.target.checked; save(); draw(); });
 
   /* ---------------- boot ---------------- */
-  wireControls();
   const shell = MMTShell({
-    store:STORE,
-    layout:() => {}, render:() => render(),
+    store:STORE + ".shell",
+    layout:() => {}, render:() => draw(),
     next, back, again, all:showAll, newQ,
-    modes:{ "1":() => setMode("wage"), "2":() => setMode("ot"), "3":() => setMode("sal") }
+    escape:() => { closeOwn(); clearProbe(); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } return false; },
+    modes:{ "1":() => {} }
   });
-  S.q.wage = { name:"Ruben", job:"lifeguard", rateC:3850, day:"sat", H:6 };
-  S.q.ot = null; S.q.sal = null;
-  setQuestion();
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("graphBox"));
+  setQuestion({ name:"Ruben", job:"lifeguard", rateC:3850, kind:"day", day:"wk", W:38 });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintQuestion(); draw(); });
 
   window.__EM__ = {
-    S, get ST(){ return ST; }, DAY, fmt$, mulC, divC,
-    dWage, dOT, dSal, makeWage, makeOT, makeSal,
-    go, next, back, again, showAll, newQ, setMode, setQuestion, render,
-    phIdx, prOf, shell:() => shell
+    S, get ST(){ return ST; }, get PT(){ return ptList(); }, get DL(){ return DL; }, get G(){ return G; },
+    fmt$, fh, strategy, stratPaid, buildSteps, makeQ, setQuestion, next, back, again, showAll, newQ, draw,
+    setProbe, clearProbe, curCam, stepCam, introM, labA, DAYS, shell:() => shell
   };
 })();
 </script>
