@@ -3379,6 +3379,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/number/financial-mathematics-b/",
       note: "Core outcome. Covers solve problems involving compound interest and depreciation. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "compound interest", "depreciation"]
+    },
+    {
+      title: "Compound Interest and Depreciation — Bars That Become a Curve",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/compound-interest/",
+      ideas: ["compound-depreciation"],
+      note: "Compound interest built one year at a time on bars along a time axis, with a table growing beside them. It starts as simple interest would and lets that prediction break: the interest is a percentage of what is there now, so 100% changes every year. After three years by hand the repeated move is named (add 10% is × 1.1), the tops of the bars become the curve, and the interest splits into interest on the principal and interest on interest beside the simple interest line. Then the formula A = P(1 + R)ⁿ and What if sliders for the rate and time. Yearly, half-yearly, quarterly and monthly compounding. Depreciation is the same picture with a multiplier under 1. Working backwards finds the time or the principal. Type your own question.",
+      tags: ["interactive", "teaching tool", "compound interest", "depreciation", "exponential growth", "exponential decay", "multiplier", "repeated multiplication", "interest on interest", "simple and compound", "compounding period", "per annum", "quarterly", "monthly", "table of values", "curve", "non-linear", "A = P(1 + R)^n", "doubling time", "working backwards", "stage 5"]
     }
   ],
 

@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Compound Interest and Depreciation | Mills Maths Tools</title>
+  <meta name="description" content="Compound interest as repeated percentage change: bars that grow by a percentage of themselves each year, a table built row by row, the multiplier, the curve next to simple interest's straight line, and the formula last. Depreciation and working backwards on the same picture." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Compound Interest (2026-12-06; shell and card from Simple Interest) ================= */
+    :root{ --pay:#1d4ed8; --payT:rgba(37,99,235,.11); --hrs:#0f766e; --hrsT:rgba(15,118,110,.11); --wk:#475569; --wkT:rgba(71,85,105,.1);
+      --mv:#7c3aed; --mvT:#f5f3ff; --ans:#15803d; --ansT:rgba(34,197,94,.14); --probe:#0f172a; --probeT:#ffffff;
+      --sal:#b45309; --salT:rgba(180,83,9,.13); --sat:#ea580c; --satT:rgba(234,88,12,.12); --sun:#dc2626; --sunT:rgba(220,38,38,.1); --ph:#a21caf; --phT:rgba(162,28,175,.1);
+      --pct:#b45309; --pctT:rgba(180,83,9,.13); --tot:#a21caf; --totT:rgba(162,28,175,.1); }
+    .cP{ color:var(--pay); } .cH{ color:var(--hrs); } .cW{ color:var(--wk); } .cX{ color:var(--mv); } .cA{ color:var(--ans); } .cQ{ color:var(--line-soft); } .cK{ color:var(--probe); } .cS{ color:var(--sal); } .cR{ color:var(--pct); } .cT{ color:var(--tot); }
+    /* board */
+    .topRight{ display:flex; align-items:center; gap:8px; }
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:290px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownPop .row{ display:flex; align-items:center; gap:8px; }
+    .ownPop .lbl{ font-weight:900; font-size:.86rem; color:var(--ink); min-width:92px; }
+    .ownPop .row[hidden]{ display:none; }
+    .ownPop input.wide{ width:128px; }
+    .ownPop .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .ownPop input{ width:92px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.25rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .msg{ font-size:.76rem; font-weight:800; color:var(--red); min-height:1em; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 8px; font-weight:850; font-size:.9rem; color:var(--ink); background:#fff; }
+
+    .qWords{ text-align:center; padding:8px 8px 0; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qwIn{ display:inline-block; max-width:23.6em; text-align:center; }
+    .qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .qPill.pay{ background:var(--payT); color:var(--pay); }
+    .qPill.hrs{ background:var(--hrsT); color:var(--hrs); }
+    .qPill.mon{ background:var(--wkT); color:var(--wk); } .qPill.salp{ background:var(--salT); color:var(--sal); }
+    .qPill.pct{ background:var(--pctT); color:var(--pct); } .qPill.ask{ background:var(--ansT); color:var(--ans); font-family:var(--uiFont); font-weight:850; }
+    .qPill.sat{ background:var(--satT); color:var(--sat); } .qPill.sun{ background:var(--sunT); color:var(--sun); } .qPill.ph{ background:var(--phT); color:var(--ph); }
+    .stmt{ height:1.42em; flex-wrap:nowrap; font-size:clamp(1.45rem,2.2vw,2.15rem); padding-top:2px; }
+    .stmtIn{ white-space:nowrap; display:inline-block; }
+    .qwFold{ overflow:hidden; }
+    .stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; user-select:none; -webkit-user-select:none; }
+    #board text{ pointer-events:none; }
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:6px 2px 2px; border-top:1px solid var(--border); }
+    .boardFoot .bHint{ flex:1 1 auto; min-width:0; font-size:.92rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em;
+      display:flex; align-items:center; }
+    .boardFoot .bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(400px,50%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.05rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(920px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    .qFly.pop{ animation:veilIn .45s ease backwards; }
+    .qwIn.nw{ white-space:nowrap; max-width:none !important; }
+    .qwIn .tk{ display:inline; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 24px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--pay),var(--pct),var(--hrs)); }
+    .qHead{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-weight:950; font-size:1.45rem; color:#fff;
+      background:linear-gradient(135deg,var(--pay),var(--mv)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); }
+    .qTag{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      padding:7px 12px; border-radius:999px; background:var(--payT); color:var(--pay); }
+    .qTag svg{ width:15px; height:15px; }
+    .qSlotWrap{ text-align:center; padding:10px 0 18px; }
+    .qSlot{ visibility:hidden; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; text-align:center; color:var(--ink); line-height:1.38; font-weight:800;
+      pointer-events:none; will-change:transform; }
+    .qFly[hidden]{ display:none; }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .boardFoot .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; } }
+    @media (max-width:640px){ .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } }
+    .ownPop{ width:330px; }
+    .ownPop input.mid{ width:74px; }
+    .ownPop select.sm{ max-width:118px; }
+    .stmt i{ font-style:italic; }
+    :root{ --ioi:#be185d; --ioiT:rgba(219,39,119,.12); }
+    .cI{ color:var(--ioi); }
+
+    /* layout: the bars get most of the screen, the table the rest; full screen keeps both */
+    .app:not(.noPanel) .layout{ grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr); }
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr); }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .side{ min-height:0; }
+    @media (max-width:980px){
+      .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); }
+      .side{ height:min(70vh,460px); }
+      .boardWrap{ flex:none !important; height:clamp(300px, 86vw, 440px); }
+    }
+    .boardTop{ gap:8px; }
+    .modeBtn small{ display:none; }
+    .modeBtn{ padding:6px 11px 6px 6px; font-size:.86rem; gap:7px; } .modeBtn .sym{ width:27px; height:27px; border-radius:8px; } .modeBtn .sym svg{ width:18px; height:18px; }
+    @media (min-width:761px){ .boardTop{ flex-wrap:nowrap; } .modeSwitch{ flex-wrap:nowrap; } }
+    @media (max-width:1700px){ .typeTag{ display:none; } }
+    @media (max-width:1180px){ .ownBtn span{ display:none; } }
+    .qwIn{ max-width:29.4em; }
+    @media (max-width:560px){ .modeBtn .txt{ font-size:.82rem; } .modeBtn .sym{ display:none; } .modeBtn{ padding:8px 10px; } }
+    .qBox::before{ background:linear-gradient(90deg,var(--pay),var(--pct),var(--ioi)); }
+    #board{ touch-action:pan-y; }
+    .boardWrap{ position:relative; }
+
+    /* What if...? : the sliders sit in the empty corner of the graph */
+    .whatIf{ position:absolute; z-index:3; width:min(300px,56%); background:rgba(255,255,255,.96); border:1.5px solid var(--border); border-radius:16px;
+      box-shadow:0 12px 30px rgba(15,23,42,.14); padding:10px 13px 11px; display:grid; gap:6px; }
+    .whatIf[hidden]{ display:none; }
+    .whatIf .wiT{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); display:flex; align-items:center; }
+    .whatIf .wiT button{ margin-left:auto; appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px;
+      padding:2px 9px; font-weight:900; font-size:.7rem; letter-spacing:0; text-transform:none; cursor:pointer; }
+    .whatIf .wiT button:hover{ border-color:var(--blue); color:var(--blue-dark); }
+    .whatIf label{ display:grid; grid-template-columns:3.1em minmax(0,1fr) 4.9em; align-items:center; gap:8px; font-weight:900; font-size:.82rem; color:var(--ink); }
+    .whatIf output{ font-family:var(--mathFont); font-weight:700; font-size:1.05rem; text-align:right; white-space:nowrap; }
+    .whatIf input[type=range]{ width:100%; accent-color:var(--blue); height:22px; }
+    .whatIf .wiOut{ border-top:1px solid var(--border); padding-top:6px; display:grid; gap:2px; font-size:.8rem; font-weight:800; color:var(--muted); }
+    .whatIf .wiOut div{ display:flex; align-items:baseline; gap:6px; }
+    .whatIf .wiOut b{ margin-left:auto; font-family:var(--mathFont); font-weight:700; font-size:1.02rem; color:var(--ink); white-space:nowrap; }
+    .whatIf .sw8{ width:10px; height:10px; border-radius:3px; flex:0 0 auto; align-self:center; }
+    .whatIf .wiNote{ font-weight:850; color:var(--mv); }
+    @media (max-width:560px){ .whatIf{ position:static; width:auto; margin:6px 0 0; } table.yt{ font-size:.94rem; } .yt td, .yt th{ padding-left:5px; padding-right:5px; } }
+    /* with the panel away the sliders are one strip along the top of the graph, clear of the bars */
+    @media (min-width:561px){
+      .boardWrap > .whatIf{ top:0; right:8px; width:auto; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; column-gap:16px; row-gap:1px; padding:5px 12px 6px; border-radius:14px; }
+      .boardWrap > .whatIf .wiT{ grid-column:3; grid-row:1; font-size:0; }
+      .boardWrap > .whatIf .wiT button{ font-size:.7rem; margin:0; }
+      .boardWrap > .whatIf label:nth-of-type(1){ grid-column:1; grid-row:1; } .boardWrap > .whatIf label:nth-of-type(2){ grid-column:2; grid-row:1; }
+      .boardWrap > .whatIf .wiOut{ grid-column:1 / -1; grid-row:2; display:flex; flex-wrap:wrap; gap:0 18px; border-top:none; padding-top:0; }
+      .boardWrap > .whatIf .wiOut b{ margin-left:2px; }
+    }
+    .wiCard{ flex:0 0 auto; padding:10px 14px 11px; }
+    .wiCard[hidden]{ display:none; }
+    .wiCard .whatIf{ position:static; width:auto; box-shadow:none; border:none; padding:0; background:none; margin:0; }
+    @media (min-width:561px){ .wiCard .whatIf .wiOut{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; } }
+
+    /* the panel: the table of values, built a row at a time */
+    .tableCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:12px 14px 10px; }
+    .tHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tHead .pTitle{ margin-right:auto; }
+    .eqChip{ font-family:var(--mathFont); font-weight:700; font-size:1.18rem; color:var(--mv); background:var(--mvT); border:1.5px solid rgba(124,58,237,.3);
+      border-radius:12px; padding:3px 12px; transition:opacity .3s ease; white-space:nowrap; }
+    .tNote{ font-size:.8rem; font-weight:800; color:var(--line-soft); margin-top:3px; min-height:2.5em; line-height:1.25; }
+    .tScroll{ position:relative; flex:1 1 auto; min-height:0; overflow:auto; margin-top:4px; border:1.5px solid var(--border); border-radius:14px; background:#fff; }
+    table.yt{ width:100%; border-collapse:separate; border-spacing:0; font-family:var(--mathFont); font-weight:700; font-size:1.08rem; color:var(--ink); }
+    .app[data-fsz="m"] table.yt{ font-size:1.22rem; } .app[data-fsz="l"] table.yt{ font-size:1.38rem; }
+    .yt th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-family:var(--uiFont); font-weight:950; font-size:.64em; letter-spacing:.05em; text-transform:uppercase;
+      color:var(--muted); padding:8px 8px 7px; text-align:right; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+    .yt th small{ display:block; font-size:.9em; font-weight:850; letter-spacing:0; text-transform:none; }
+    .yt th:first-child, .yt td:first-child{ text-align:center; width:3.2em; }
+    .yt td{ padding:6px 8px; text-align:right; white-space:nowrap; border-bottom:1px solid #eef2f7; transition:background .25s ease; }
+    .yt td > span{ display:inline-block; }
+    .yt tr.rCur td{ background:#f1f5ff; }
+    .yt tr.rProbe td{ background:#fef9c3; }
+    .yt tr.rAns td{ background:var(--ansT); }
+    .yt tr.gap td{ text-align:center; color:var(--line-soft); padding:1px 0; font-size:.8em; border-bottom:1px solid #eef2f7; }
+    .yt .tY{ color:var(--hrs); } .yt .tP{ color:var(--pay); } .yt .tR{ color:var(--pct); } .yt .tX{ color:var(--mv); } .yt .tI{ color:var(--ioi); } .yt .tA{ color:var(--ans); } .yt .tM{ color:var(--muted); }
+    .yt td.u{ font-family:var(--uiFont); font-weight:900; font-size:.74em; }
+    .stmt sup{ font-size:.62em; line-height:0; vertical-align:.62em; }
+    .bHint sup, .tNote sup, .eqChip sup, .whatIf sup{ font-size:.7em; line-height:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Compound Interest</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="predToggle" checked><span class="track"></span><span>Start from simple interest</span></label>
+            <p class="settingsNote">On: before year 2 the class predicts with simple interest (the same amount again), then sees why it is wrong. Off: go straight to year 2.</p>
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>Use benchmark percentages</span></label>
+            <p class="settingsNote">The tip for year 1 builds the percentage from 10%, 5% and 1%. Off: &divide;100, then &times; the rate.</p>
+            <label class="sw"><input type="checkbox" id="formulaToggle" checked><span class="track"></span><span>Finish with the formula</span></label>
+            <p class="settingsNote">A last step writes the repeated multiplying as <i>A</i> = <i>P</i>(1 + <i>R</i>)<sup><i>n</i></sup>.</p>
+            <label class="sw"><input type="checkbox" id="whatIfToggle" checked><span class="track"></span><span>End with &ldquo;What if&hellip;?&rdquo; sliders</span></label>
+            <p class="settingsNote">After the last step, change the rate and the time and watch the bars, the curve and the table follow.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Compound interest questions</div>
+            <label class="selRow"><span>Compounded</span>
+              <select id="kindSel" aria-label="How often the interest is added">
+                <option value="mix" selected>A mix</option>
+                <option value="year">Yearly only</option>
+                <option value="period">Half-yearly, quarterly, monthly</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Ask for</span>
+              <select id="askSel" aria-label="Ask for the final amount or the interest">
+                <option value="mix" selected>The final amount or the interest</option>
+                <option value="A">The final amount</option>
+                <option value="I">The interest</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working backwards questions</div>
+            <label class="selRow"><span>Find</span>
+              <select id="backSel" aria-label="What to find when working backwards">
+                <option value="mix" selected>A mix</option>
+                <option value="T">The time</option>
+                <option value="P">The principal</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Numbers</div>
+            <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
+            <p class="settingsNote">Round principals and rates like 10%, 5% and 20%, over a few years. Off: any principal, rates like 4.75%, up to 10 years.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-5/number/simple-interest/">Simple Interest<small>The straight-line relationship this one grows out of</small></a>
+            <span class="toolLink soon">Worksheet Creator<small>Coming soon</small></span>
+            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Compound interest, depreciation, or working backwards">
+            <button class="modeBtn" id="modeGrow" role="tab" aria-selected="true" type="button" title="Compound interest (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c7 0 13-4 16-14"/><path d="M15 5h5v5"/></svg></span>
+              <span class="txt">Compound interest<small>a percentage of what is there now</small></span>
+            </button>
+            <button class="modeBtn" id="modeDep" role="tab" aria-selected="false" type="button" title="Depreciation (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3 10 9 14 16 14"/><path d="M15 19h5v-5"/></svg></span>
+              <span class="txt">Depreciation<small>losing a percentage each year</small></span>
+            </button>
+            <button class="modeBtn" id="modeBack" role="tab" aria-selected="false" type="button" title="Working backwards (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg></span>
+              <span class="txt">Working backwards<small>find the time or the principal</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-FIN-C-02</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="row" data-m="back"><span class="lbl">Find</span><select id="ownFindB" aria-label="What to find"><option value="T">The time</option><option value="P">The principal</option></select></div>
+                <div class="row" id="rowP"><span class="lbl" id="lblP">Principal</span><span class="unit">$</span><input class="wide" id="ownP" type="number" inputmode="decimal" step="100" aria-label="Starting amount in dollars"></div>
+                <div class="row" id="rowR"><span class="lbl">Rate</span><input class="mid" id="ownR" type="number" inputmode="decimal" step="0.25" aria-label="Rate, percent per annum"><span class="unit">% p.a.</span></div>
+                <div class="row" id="rowPer" data-m="grow"><span class="lbl">Compounded</span><select id="ownPer" aria-label="How often the interest is added"><option value="year">yearly</option><option value="half">half-yearly</option><option value="quarter">quarterly</option><option value="month">monthly</option></select></div>
+                <div class="row" id="rowT"><span class="lbl">Time</span><input class="mid" id="ownT" type="number" inputmode="decimal" step="1" aria-label="Time in years"><span class="unit">years</span></div>
+                <div class="row" id="rowX" data-m="back"><span class="lbl" id="lblX">Target</span><span class="unit">$</span><input class="wide" id="ownX" type="number" inputmode="decimal" step="100" aria-label="Target amount in dollars"></div>
+                <div class="row" data-m="fwd"><span class="lbl">Find</span><select id="ownFind" aria-label="What to find"><option value="A">The final amount</option><option value="I">The interest</option></select></div>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="qWords" id="qWords"><div class="qwFold" id="qwFold"><span class="qwIn" id="qWordsIn"></span></div></div>
+        <div class="stmt" id="stmt" aria-live="polite"><span class="stmtIn" id="stmtIn"></span></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Bars for the amount at the end of each period, which become the graph of the amount over time"></svg>
+          <div class="whatIf" id="whatIf" hidden>
+            <div class="wiT">What if&hellip;? <button id="exReset" type="button" title="Put the sliders back to the question's numbers">Reset</button></div>
+            <label><span>Rate</span><input type="range" id="exR" min="1" max="20" step="0.5" aria-label="Rate per annum"><output id="exRo"></output></label>
+            <label><span>Time</span><input type="range" id="exT" min="1" max="40" step="1" aria-label="Time in years"><output id="exTo"></output></label>
+            <div class="wiOut" id="wiOut"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card wiCard" id="wiCard" hidden aria-label="What if"></section>
+        <section class="card tableCard" aria-label="The table of values">
+          <div class="tHead">
+            <span class="pTitle" id="tTitle">Year by year</span>
+            <span class="eqChip" id="eqChip"></span>
+          </div>
+          <div class="tNote" id="tNote"></div>
+          <div class="tScroll" id="tScroll"><table class="yt" id="yt"></table></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qSlot">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho" id="qWho"></div>
+          <span class="qTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c7 0 13-4 16-14"/><path d="M15 5h5v5"/></svg><span id="qTagT">Compound interest</span></span>
+        </div>
+        <div class="qSlotWrap" id="qSlotWrap"><div class="qSlot" id="qSlot"><span class="qwIn" id="qSlotIn"></span></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true"><span class="qwIn" id="qFlyIn"></span></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+
+  /* ---------------- money in CENTS (kept exact, rounded only to show); rates in percent ---------------- */
+  function fmt$(c){
+    const neg = c < -0.5, a = Math.abs(Math.round(c + (c < 0 ? -1e-6 : 1e-6))), d = Math.floor(a / 100), ct = a % 100;
+    return (neg ? "−$" : "$") + d.toLocaleString("en-AU") + (ct ? "." + String(ct).padStart(2, "0") : "");
+  }
+  const num = c => { const a = Math.round(c + 1e-6); return a % 100 ? (a / 100).toFixed(2) : String(a / 100); };
+  const fmtAxis = c => { const d = c / 100; return "$" + (d >= 10000 ? (d / 1000).toLocaleString("en-AU") + "k" : d.toLocaleString("en-AU")); };
+  const cents = v => Math.abs(v - Math.round(v)) < 1e-4;
+  const nc = v => cents(v) ? "" : ` <span class="w">(nearest cent)</span>`;
+  const dec = (x, dp) => String(+(+x).toFixed(dp == null ? 6 : dp));
+  const pcS = r => dec(r, 4) + "%";
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const FR = [[0, ""], [.25, "¼"], [.5, "½"], [.75, "¾"]];
+  const fn = x => { const n = Math.floor(x + 1e-9), f = x - n; for(const [v, s] of FR) if(Math.abs(f - v) < 1e-6) return n === 0 && s ? s : n + s; return dec(x, 2); };
+  const PPY = { year:1, half:2, quarter:4, month:12 };
+  const PERW = { year:"yearly", half:"half-yearly", quarter:"quarterly", month:"monthly" };
+  const UNIT = { year:"year", half:"half-year", quarter:"quarter", month:"month" };
+  const CAP = { year:"Year", half:"Half-year", quarter:"Quarter", month:"Month" };
+  const plural = (k, u) => `${k} ${u}${k === 1 ? "" : "s"}`;
+  const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const supH = k => `<sup>${k}</sup>`;
+
+  const NAMES = ["Ruben","Priya","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Marco","Lily"];
+  const ITEMS = [["car", 18000, 42000, 1000], ["ute", 30000, 64000, 2000], ["laptop", 1200, 3200, 200], ["tractor", 60000, 140000, 10000], ["phone", 1000, 2000, 100],
+    ["caravan", 40000, 90000, 5000], ["coffee machine", 2000, 6000, 500], ["delivery van", 36000, 60000, 2000], ["camera", 1500, 4500, 500], ["forklift", 20000, 48000, 4000]];
+
+  /* ---------------- state ---------------- */
+  const STORE = "mmt.compoundInterest.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, lastName:"", probe:null,
+    ex:{ R:10, T:5 },
+    set:{ pred:true, bench:true, formula:true, whatIf:true, friendly:true, kind:"mix", ask:"mix", back:"mix", mode:"grow" }
+  };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(!["grow", "dep", "back"].includes(S.set.mode)) S.set.mode = "grow";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ---------------- questions ----------------
+     q = { mode:"grow"|"dep"|"back", name, ctx:"inv"|"loan" (grow, back) | item (dep), P (cents), R (% p.a.), per (how often it compounds),
+           T (years), find:"A"|"I" (final amount / interest, or value / loss), or "T"|"P" (working backwards, yearly) with X (the target, cents) }.
+     derive() adds ppy, n (periods), r (% each period), g (+1 grows, −1 loses), m (the multiplier), I1 (first period's change),
+     A[k] (the amount after k periods, exact), I. */
+  function series(P, m, upTo){ const A = [P]; for(let k = 1; k <= upTo; k++) A.push(r6(A[k - 1] * m)); return A; }
+  function derive(q){
+    q.ppy = PPY[q.per]; q.g = q.mode === "dep" ? -1 : 1;
+    const r12 = v => Math.round(v * 1e12) / 1e12;                      /* tidy the float, keep the precision: 10% a year monthly is 0.8333...% */
+    q.r = r12(q.R / q.ppy); q.m = r12(1 + q.g * q.r / 100);
+    if(q.find === "P"){ q.n = Math.round(q.T * q.ppy); q.P = q.X / Math.pow(q.m, q.n); }
+    if(q.find === "T"){ let k = 0, v = q.P; while(v < q.X - 1e-4 && k < 400){ v = r6(v * q.m); k++; } q.n = k; q.T = k; }
+    else q.n = Math.round(q.T * q.ppy);
+    q.I1 = q.P * q.r / 100;
+    q.A = series(q.P, q.m, Math.max(q.n, 3) + 2);
+    if(q.find === "P") q.A[q.n] = q.X;
+    q.End = q.A[q.n]; q.I = Math.abs(q.End - q.P);
+    return q;
+  }
+  const amt = (q, k) => { while(q.A.length <= k) q.A.push(r6(q.A[q.A.length - 1] * q.m)); return q.A[k]; };
+  const simple = (q, k) => Math.max(0, q.P + q.g * k * q.I1);
+  const mS = q => dec(q.m);
+  const unitW = q => UNIT[q.per];
+  const timeWords = q => q.T < 1 && q.per === "month" ? plural(Math.round(q.T * 12), "month") : `${fn(q.T)} year${q.T > 1 + 1e-9 ? "s" : ""}`;
+
+  function who(){ let name = pick(NAMES); if(name === S.lastName) name = pick(NAMES); S.lastName = name; return name; }
+  /* friendly: the first three amounts come out in whole cents, so the year-by-year working has nothing to round */
+  const tidy = q => { const m = 1 + (q.mode === "dep" ? -1 : 1) * q.R / PPY[q.per] / 100; let v = q.P; for(let k = 0; k < 3; k++){ v *= m; if(Math.abs(v - Math.round(v)) > 1e-6) return false; } return true; };
+  function friendly(make){ let q = make(); for(let i = 0; i < 80 && !tidy(q); i++) q = make(); return q; }
+  const makeGrow = () => S.set.friendly ? friendly(makeGrow1) : makeGrow1();
+  const makeDep = () => S.set.friendly ? friendly(makeDep1) : makeDep1();
+  function makeGrow1(){
+    const fr = S.set.friendly, k = S.set.kind === "mix" ? (Math.random() < .68 ? "year" : "period") : S.set.kind;
+    const q = { mode:"grow", name:who(), ctx:Math.random() < .7 ? "inv" : "loan" };
+    q.find = S.set.ask === "mix" ? (Math.random() < .6 ? "A" : "I") : S.set.ask;
+    if(k === "year"){
+      q.per = "year";
+      if(fr){ q.P = 100 * pick([1000, 2000, 4000, 5000, 8000, 10000, 20000, 2500, 50000, 3000]); q.R = pick([10, 10, 20, 5, 4, 8, 6, 25, 12, 15]); q.T = rnd(3, 6); }
+      else { q.P = 5000 * rnd(10, 600); q.R = rnd(8, 38) / 4; q.T = rnd(3, 10); }
+    } else {
+      q.per = pick(["quarter", "half", "month", "quarter"]);
+      if(fr){
+        q.R = pick({ quarter:[8, 12, 4, 6, 10, 16, 20], half:[10, 8, 6, 12, 20, 5, 4], month:[12, 6, 18, 24, 9] }[q.per]);
+        q.T = pick({ quarter:[1, 1.5, 2, 2.5, 3], half:[2, 3, 4, 5], month:[.5, 1, 1.5, 2] }[q.per]);
+        q.P = 100 * pick([1000, 2000, 4000, 5000, 8000, 10000, 20000]);
+      } else {
+        const r = q.per === "month" ? pick([.25, .3, .35, .4, .45, .5, .6, .65, .75, .8, .9, 1, 1.1, 1.25, 1.5]) : rnd(3, q.per === "half" ? 22 : 14) * .25;
+        q.R = r6(r * PPY[q.per]);
+        q.T = pick({ quarter:[1, 1.5, 2, 2.5, 3, 4, 5], half:[2, 3, 4, 5, 6], month:[.5, 1, 1.5, 2, 3] }[q.per]);
+        q.P = 5000 * rnd(10, 600);
+      }
+    }
+    return q;
+  }
+  function makeDep1(){
+    const fr = S.set.friendly, it = pick(ITEMS);
+    const q = { mode:"dep", name:who(), ctx:it[0], per:"year" };
+    q.find = S.set.ask === "mix" ? (Math.random() < .65 ? "A" : "I") : S.set.ask;
+    q.P = 100 * (fr ? it[3] * rnd(Math.ceil(it[1] / it[3]), Math.floor(it[2] / it[3])) : (it[3] / 20) * rnd(Math.ceil(it[1] * 20 / it[3]), Math.floor(it[2] * 20 / it[3])));
+    q.R = fr ? pick([10, 20, 25, 15, 20, 30, 50, 10]) : pick([8, 12, 12.5, 14, 16, 17.5, 18, 22, 22.5, 24, 27.5, 28, 32, 35]);
+    q.T = fr ? rnd(3, 6) : rnd(3, 10);
+    return q;
+  }
+  function makeBack(){
+    const fr = S.set.friendly, f = S.set.back === "mix" ? (Math.random() < .55 ? "T" : "P") : S.set.back;
+    const q = { mode:"back", name:who(), ctx:"inv", per:"year", find:f };
+    q.R = fr ? pick([10, 5, 8, 20, 6, 4, 12, 25]) : pick([3.5, 4.5, 5.5, 6.5, 7, 7.5, 9, 11, 12.5, 14]);
+    if(f === "P"){ q.X = 100 * pick(fr ? [5000, 10000, 20000, 2000, 8000, 50000, 1000] : [3500, 7500, 12000, 18000, 24000, 36000, 45000, 60000]); q.T = rnd(3, fr ? 6 : 9); return q; }
+    q.P = 100 * pick([1000, 2000, 5000, 10000, 4000, 8000, 20000, 500]);
+    const m = 1 + q.R / 100;
+    if(Math.random() < .4 && q.R >= 5){ q.X = 2 * q.P; q.dbl = true; return q; }
+    /* a round target that the amount first passes somewhere between year 4 and year 10 */
+    for(let tries = 0; tries < 40; tries++){
+      const n = rnd(4, 10), lo = q.P * Math.pow(m, n - 1), hi = q.P * Math.pow(m, n);
+      for(const st of [q.P / 2, q.P / 4, q.P / 5, q.P / 10, q.P / 20]){ const X = Math.ceil((lo + 1) / st) * st; if(X <= hi - 1 && X > lo + 1){ q.X = X; return q; } }
+    }
+    q.X = 2 * q.P; q.dbl = true; return q;
+  }
+  const makeQ = () => S.set.mode === "dep" ? makeDep() : S.set.mode === "back" ? makeBack() : makeGrow();
+
+  /* the tip for year 1: how to find the percentage without a calculator */
+  function benchTip(q){
+    const P = q.P, r = q.r, d = v => fmt$(v);
+    if(!S.set.bench) return `1% is ${d(P / 100)} (÷ 100). ${dec(r, 4)} lots of that is ${d(q.I1)}.`;
+    const t = P / 10, o = P / 100, f = P / 20;
+    if(r === 10) return `10% is one tenth: ${d(P)} ÷ 10 = ${d(t)}.`;
+    if(r === 5) return `10% is ${d(t)}, and 5% is half of that: ${d(f)}.`;
+    if(r === 20) return `10% is ${d(t)}, so 20% is double: ${d(2 * t)}.`;
+    if(r === 25) return `25% is one quarter: ${d(P)} ÷ 4 = ${d(P / 4)}.`;
+    if(r === 50) return `50% is one half: ${d(P)} ÷ 2 = ${d(P / 2)}.`;
+    if(r === 15) return `10% is ${d(t)} and 5% is ${d(f)}, so 15% is ${d(t + f)}.`;
+    if(r === 30) return `10% is ${d(t)}, so 30% is 3 lots: ${d(3 * t)}.`;
+    if(r === 1) return `1% is one hundredth: ${d(P)} ÷ 100 = ${d(o)}.`;
+    if(r === 2 || r === 3 || r === 4) return `1% is ${d(o)}, so ${r}% is ${r} lots: ${d(r * o)}.`;
+    if(r === 6 || r === 7) return `5% is ${d(f)} and 1% is ${d(o)}, so ${r}% is ${d(f)} + ${d((r - 5) * o)} = ${d(q.I1)}.`;
+    if(r === 8 || r === 9) return `10% is ${d(t)} and 1% is ${d(o)}, so ${r}% is ${d(t)} − ${d((10 - r) * o)} = ${d(q.I1)}.`;
+    if(r === 12) return `10% is ${d(t)} and 1% is ${d(o)}, so 12% is ${d(t)} + ${d(2 * o)} = ${d(q.I1)}.`;
+    if(r === 2.5) return `10% is ${d(t)}, 5% is ${d(f)}, and 2.5% is half again: ${d(f / 2)}.`;
+    if(r === 1.5 || r === .5 || r === 2.5 || r === 4.5 || r === 3.5) return `1% is ${d(o)} and half of 1% is ${d(o / 2)}, so ${dec(r)}% is ${d(q.I1)}.`;
+    return `1% is ${d(o)} (÷ 100). ${dec(r, 4)} lots of that is ${d(q.I1)}.`;
+  }
+
+  /* ---------------- the steps (data) ----------------
+     Each step: { ph, t (title), m (the line of maths), tip, btn, dur, cam:{x, y} }.  x = the last period on screen, y = the top of
+     the dollar axis (cents).  IX names the steps the drawing asks about; a step that is not in this question is -1. */
+  let ST = [], IX = {}, HAND = 3;
+  const P$ = v => `<span class="cP">${fmt$(v)}</span>`, R$ = s => `<span class="cR">${s}</span>`, X$ = s => `<span class="cX">${s}</span>`,
+    A$ = v => `<span class="cA">${fmt$(v)}</span>`, I$ = v => `<span class="cI">${fmt$(v)}</span>`, H$ = s => `<span class="cH">${s}</span>`, W$ = s => `<span class="w">${s}</span>`;
+  /* EVERY LINE ON SCREEN IS TRUE AS WRITTEN. Amounts are carried exactly and shown to the cent, so a line worked from
+     the SHOWN numbers can land a cent away from the shown answer (22.5% of $1,414.38 is $318.24 on a calculator when the
+     exact start was $1,414.375). Such a line reads "≈" and drops "(nearest cent)". The line is evaluated as printed. */
+  function shownVal(e){
+    e = e.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/[$,]/g, "").replace(/(\d+(?:\.\d+)?)%\s*of/g, "($1/100)*").replace(/(\d+(?:\.\d+)?)%/g, "($1)").replace(/\^(\d+)/g, "**$1").trim();
+    if(!/^[\d\s.+\-*/()]+$/.test(e)) return null;
+    try { return Function("return (" + e + ")")(); } catch(x){ return null; }
+  }
+  function truthful(m){
+    const cut = m.indexOf("→"), head = cut < 0 ? m : m.slice(0, cut), tail = cut < 0 ? "" : m.slice(cut);
+    const t = head.replace(/<sup>(.*?)<\/sup>/g, "^$1").replace(/<span class="w">\(nearest cent\)<\/span>/g, "").replace(/<[^>]+>/g, "").replace(/\?\s*$/, "");
+    if(/…|≈/.test(t)) return m;
+    const parts = t.split("="); if(parts.length !== 2) return m;
+    const a = shownVal(parts[0]), b = shownVal(parts[1]); if(a == null || b == null) return m;
+    if(Math.abs(a - b) <= .005 + 1e-7) return m;
+    return head.replace(" = ", " ≈ ").replace(/ ?<span class="w">\(nearest cent\)<\/span>/g, "") + tail;
+  }
+  function add(o){ if(o.m) o.m = truthful(o.m); ST.push(o); return ST.length - 1; }
+  function zoomTo(q){
+    if(q.g < 0) return Math.max(q.n + 2, Math.min(40, Math.ceil(100 / q.r) + 2));
+    const z = Math.ceil(Math.log(8) / Math.log(q.m) / 5) * 5;
+    return clamp(z, Math.max(2 * q.n, q.n + 5), 120);
+  }
+  function buildFwd(){
+    const q = S.q, n = q.n, dep = q.g < 0, u = unitW(q), U = CAP[q.per], nm = q.name, A = k => amt(q, k), ms = mS(q), rs = pcS(q.r);
+    HAND = Math.min(n, 3);
+    const yE = dep ? q.P * 1.5 : Math.max(A(HAND) * 1.22, q.P * 2), camE = { x:Math.max(HAND, 2), y:yE };
+    const camN = { x:Math.max(n, 2), y:dep ? q.P * 1.3 : Math.max(A(n) * 1.2, q.P * 1.5) };
+    const Z = q.Z = zoomTo(q), camZ = { x:Z, y:dep ? q.P * 1.16 : amt(q, Z) * 1.1 };
+    const it = dep ? `the ${q.ctx}` : q.ctx === "inv" ? "the investment" : "the loan", chg = dep ? "loss" : "interest";
+    IX = { P:[], A:[], pred:-1, y3:-1, rate:-1, rest:-1, int:-1, formula:-1, ex:-1, mulArc:-1 };
+    add({ ph:"card", t:"The question", cam:camE });
+    IX.start = add({ ph:"start", btn:"Start", t:dep ? "What it is worth today" : "The principal", cam:camE,
+      m:`${W$(`${U} 0:`)} ${P$(q.P)}`,
+      tip:dep ? `The bar is the ${fmt$(q.P)} ${nm} pays for the ${q.ctx}. Time runs along the bottom.` : `The bar is the ${fmt$(q.P)} ${nm} ${q.ctx === "inv" ? "invests" : "borrows"}. Time runs along the bottom, one bar for each ${u}.` });
+    if(q.per !== "year") IX.rate = add({ ph:"rate", t:`The rate for each ${u}`, cam:camE,
+      m:`${R$(pcS(q.R))} ÷ ${q.ppy} ${Math.abs(+dec(q.r, 4) - q.r) < 1e-9 ? "=" : "≈"} ${R$(rs)} ${W$(`each ${u}`)}`,
+      tip:`Interest is added ${q.ppy} times a year, so each ${u} gets ${q.ppy === 2 ? "half" : q.ppy === 4 ? "a quarter" : "a twelfth"} of ${pcS(q.R)}. ${timeWords(q)[0].toUpperCase() + timeWords(q).slice(1)} is ${plural(n, u)}.` });
+    for(let k = 1; k <= HAND; k++){
+      const a0 = A(k - 1), a1 = A(k), ch = Math.abs(a1 - a0);
+      const sum = `${P$(a0)} ${dep ? "−" : "+"} ${R$(fmt$(ch))} = ${P$(a1)}${nc(a1)}`;
+      if(k === 1){
+        IX.P[1] = add({ ph:"pct", t:dep ? `${rs} of its value` : `${rs} of the principal`, cam:camE, m:`${R$(rs)} of ${P$(a0)} = ${R$(fmt$(ch))}${nc(ch)}`,
+          tip:`The whole bar is 100%. ${benchTip(q)}` });
+        IX.A[1] = add({ ph:"add", t:dep ? "Take it off" : "Add the interest", cam:camE, m:sum,
+          tip:dep ? `After 1 ${u} ${it} is worth ${fmt$(a1)}. That is the new starting point.` : `After 1 ${u} ${it} is ${fmt$(a1)}. The interest is not paid out: it stays in.` });
+      } else if(k === 2){
+        const pv = Math.max(0, a0 + q.g * q.I1);
+        if(S.set.pred) IX.pred = add({ ph:"pred", t:`Predict ${u} 2`, cam:camE, m:`${P$(a0)} ${dep ? "−" : "+"} ${R$(fmt$(q.I1))} = ${P$(pv)} ${W$("?")}`,
+          tip:dep ? `A straight line would take off the same ${fmt$(q.I1)} every ${u}: double the time, double the loss. Is that what happens?`
+            : `Simple interest adds the same ${fmt$(q.I1)} every ${u}: double the time, double the interest. Is that what happens here?` });
+        IX.P[2] = add({ ph:"pct", t:"What is 100% now?", cam:camE, m:`${R$(rs)} of ${P$(a0)} = ${R$(fmt$(ch))}${nc(ch)}`,
+          tip:dep ? `${it[0].toUpperCase() + it.slice(1)} is only worth ${fmt$(a0)} now, so it loses ${rs} of ${fmt$(a0)}, not of ${fmt$(q.P)}.`
+            : `The ${fmt$(q.I1)} stayed in, so the interest is ${rs} of ${fmt$(a0)}, not of ${fmt$(q.P)}.` });
+        const dv = Math.abs(a1 - pv);
+        IX.A[2] = add({ ph:"add", t:dep ? "Take it off" : "Add it", cam:camE, m:sum,
+          tip:!S.set.pred ? (dep ? `The loss is smaller this ${u}, because ${rs} of a smaller amount is less.` : `The interest is bigger this ${u}, because ${rs} of a bigger amount is more.`)
+            : dep ? `${fmt$(dv)} more than the prediction. It lost less, because ${rs} of a smaller amount is less.`
+            : `${fmt$(dv)} more than the prediction: that is ${rs} of last ${u}'s ${fmt$(q.I1)} interest. Interest is earning interest.` });
+      } else {
+        IX.y3 = add({ ph:"y3", t:`${U} 3`, cam:camE, dur:3200, m:`${R$(rs)} of ${P$(a0)} = ${R$(fmt$(ch))} ${W$("→")} ${P$(a1)}${nc(a1)}`,
+          tip:`The same two moves: find ${rs} of what is there now, then ${dep ? "take it off" : "add it"}. What do you notice about the ${chg} each ${u}?` });
+      }
+    }
+    IX.mul = add({ ph:"mul", t:dep ? `Take off ${rs} is × ${ms}` : `Add ${rs} is × ${ms}`, cam:camE, dur:2600,
+      m:`${R$("100%")} ${dep ? "−" : "+"} ${R$(rs)} = ${R$(pcS(100 + q.g * q.r))} ${W$("→")} ${X$("× " + ms)}`,
+      tip:dep ? `Each new value is ${pcS(100 - q.r)} of the last one, so every ${u} the value is multiplied by ${ms}.`
+        : `Each new amount is ${pcS(100 + q.r)} of the last one, so every ${u} the amount is multiplied by ${ms}.` });
+    if(n > HAND) IX.rest = add({ ph:"rest", t:"Keep multiplying", cam:camN, dur:clamp(1500 + 520 * (n - HAND), 2200, 5200),
+      m:`${P$(A(HAND))} ${X$(`× ${ms}`)} ${n - HAND > 1 ? `${X$(`× ${ms}`)}${n - HAND > 2 ? " …" : ""} ` : ""}= ${P$(A(n))}${nc(A(n))}`,
+      tip:`${n - HAND === 1 ? "One more multiplication reaches" : `${n - HAND} more multiplications reach`} ${u} ${n}. Each bar is ${ms} times the one before.` });
+    IX.pow = add({ ph:"pow", t:n === 1 ? "One multiplication" : `${n} multiplications in one`, cam:camN,
+      m:`${P$(q.P)} ${X$(`× ${ms}${supH(n)}`)} = ${q.find === "A" ? A$(A(n)) : P$(A(n))}${nc(A(n))}`,
+      tip:`× ${ms}, ${n} times, is × ${ms}${supH(n)}. After ${timeWords(q)} ${dep ? `the ${q.ctx} is worth` : it + " is"} ${fmt$(A(n))}.` });
+    if(q.find === "I") IX.int = add({ ph:"int", t:dep ? "The value lost" : "The interest", cam:camN,
+      m:dep ? `${P$(q.P)} − ${P$(A(n))} = ${A$(q.I)}${nc(q.I)}` : `${P$(A(n))} − ${P$(q.P)} = ${A$(q.I)}${nc(q.I)}`,
+      tip:dep ? `The ${q.ctx} has lost ${fmt$(q.I)} of its value: what it cost, take away what it is worth now.` : `The interest is what was added: the final amount take away the principal.` });
+    IX.curve = add({ ph:"curve", t:"The tops make a curve", cam:camN, m:`${X$(`× ${ms}`)} ${W$(`every ${u}:`)} ${W$(dep ? "the steps get smaller" : "the steps get bigger")}`,
+      tip:dep ? `Each step down is smaller than the last, so the graph flattens out. It is not a straight line.` : `Each step up is bigger than the last, so the graph bends upwards. It is not a straight line.` });
+    const sN = simple(q, n);
+    IX.split = add({ ph:"split", t:dep ? "Next to a straight line" : "Where the interest came from", cam:camN, dur:2400,
+      m:dep ? `${W$("Straight line:")} ${R$(fmt$(sN))} ${W$("· Curve:")} ${P$(A(n))}`
+        : `${R$(fmt$(n * q.I1))} + ${I$(A(n) - sN)} = ${P$(A(n) - q.P)}${nc(A(n))}`,
+      tip:dep ? `The dashed line takes off the same ${fmt$(q.I1)} every ${u}. The curve takes off ${rs} of what is left, so it falls more slowly.`
+        : `Amber: ${rs} of the principal, ${fmt$(q.I1)} every ${u}. That is all simple interest pays (the dashed line). Pink: interest earned on earlier interest.` });
+    const sZ = simple(q, Z);
+    IX.zoom = add({ ph:"zoom", t:"Leave it for longer", cam:camZ, dur:3400,
+      m:`${W$(`After ${plural(Z, u)}:`)} ${P$(amt(q, Z))} ${W$(dep ? "· straight line:" : "· simple:")} ${R$(fmt$(sZ))}`,
+      tip:dep ? `The straight line reaches $0 after ${fn(Math.round(100 / q.r * 4) / 4)} ${u}s. The curve keeps ${pcS(100 - q.r)} of whatever is left, so it never reaches $0.`
+        : `The gap keeps widening. The longer the money stays, the more of the growth is interest on interest.` });
+    if(S.set.formula) IX.formula = add({ ph:"formula", t:"As a formula", cam:camN, dur:2400,
+      m:`<i>A</i> = <i>P</i>(1 ${dep ? "−" : "+"} <i>R</i>)<sup><i>n</i></sup> = ${P$(q.P).replace("$", "")} × (1 ${dep ? "−" : "+"} ${R$(dec(q.r / 100))})${supH(n)} = ${q.find === "A" ? A$(A(n)) : P$(A(n))}`,
+      tip:`<i>P</i> is the ${dep ? "starting value" : "principal"}, <i>R</i> is the rate for each ${u} as a decimal, and <i>n</i> is the number of ${u}s.` });
+    if(S.set.whatIf) IX.ex = add({ ph:"ex", t:"What if…?", btn:"What if…?", cam:camN, dur:900, m:"",
+      tip:`Move the sliders. What changes the curve more: the rate or the time?` });
+    S.ans = q.find === "I" ? q.I : A(n);
+  }
+
+  /* working backwards: find the time (keep multiplying until the target is passed), or find the principal (divide back) */
+  function buildBack(){
+    const q = S.q, n = q.n, ms = mS(q), A = k => amt(q, k), nm = q.name;
+    IX = { P:[], A:[], pred:-1, y3:-1, rate:-1, rest:-1, int:-1, formula:-1, ex:-1, mul:-1, pow:-1, curve:-1, split:-1, zoom:-1, start:-1 };
+    HAND = 0;
+    if(q.find === "T"){
+      const cam = { x:Math.max(n, 3), y:Math.max(A(n), q.X) * 1.2 }, cam0 = { x:Math.min(Math.max(n, 3), 4), y:cam.y };
+      add({ ph:"card", t:"The question", cam:cam0 });
+      IX.start = add({ ph:"start", btn:"Start", t:"The start and the target", cam:cam0, m:`${P$(q.P)} ${W$("→")} ${A$(q.X)} ${W$("?")}`,
+        tip:`The bar is the ${fmt$(q.P)} ${nm} invests. The green line is the target, ${fmt$(q.X)}.` });
+      IX.mul = add({ ph:"bmul", t:`Each year is × ${ms}`, cam:cam0, m:`${P$(q.P)} ${X$("× " + ms)} = ${P$(A(1))}${nc(A(1))}`,
+        tip:`Adding ${pcS(q.r)} is multiplying by ${ms}. After 1 year: ${fmt$(A(1))}. Not there yet.` });
+      IX.rest = add({ ph:"bgrow", t:"Keep multiplying until it passes", cam, dur:clamp(1400 + 520 * (n - 1), 2200, 6000),
+        m:`${W$(`Year ${n - 1}:`)} ${P$(A(n - 1))} ${W$(`· year ${n}:`)} ${P$(A(n))}`,
+        tip:`Multiply by ${ms} again and again. After ${n - 1} years it is still under ${fmt$(q.X)}. After ${n} years it is over.` });
+      IX.pow = add({ ph:"bans", t:`${plural(n, "year")}`, cam, m:`${P$(q.P)} ${X$(`× ${ms}${supH(n)}`)} = ${P$(A(n))} ${W$("≥")} ${P$(q.X)} ${W$("→")} <span class="cA">${plural(n, "year")}</span>`,
+        tip:`Interest is added at the end of each year, so ${nm} needs ${plural(n, "whole year")}.` });
+      IX.curve = add({ ph:"curve", t:"Where the curve crosses", cam, m:`${X$(`× ${ms}`)} ${W$("every year: the curve passes")} ${P$(q.X)} ${W$(`in year ${n}`)}`,
+        tip:`The curve crosses the target line between year ${n - 1} and year ${n}. Each step up is bigger than the last.` });
+      if(S.set.formula) IX.formula = add({ ph:"formula", t:"Check with the formula", cam, dur:1800,
+        m:`<i>A</i> = <i>P</i>(1 + <i>R</i>)<sup><i>n</i></sup> = ${num(q.P)} × (1 + ${R$(dec(q.r / 100))})${supH(n)} = ${P$(A(n))}`,
+        tip:`With <i>n</i> = ${n - 1} the formula gives ${fmt$(A(n - 1))}, which is under the target. With <i>n</i> = ${n} it gives ${fmt$(A(n))}.` });
+      S.ans = n;
+    } else {
+      const cam = { x:Math.max(n, 3), y:q.X * 1.24 };
+      add({ ph:"card", t:"The question", cam });
+      IX.start = add({ ph:"start", btn:"Start", t:"Start from the end", cam, m:`${W$(`Year ${n}:`)} ${P$(q.X)} ${W$("· year 0:")} <span class="cA">?</span>`,
+        tip:`${nm} wants ${fmt$(q.X)} at the end of year ${n}. That bar is known. The first bar is not.` });
+      IX.mul = add({ ph:"pmul", t:`Going back is ÷ ${ms}`, cam, m:`${W$("forwards")} ${X$("× " + ms)} ${W$("· backwards")} ${X$("÷ " + ms)}`,
+        tip:`Each year the amount is multiplied by ${ms}. To go back a year, undo that: divide by ${ms}.` });
+      IX.rest = add({ ph:"pwalk", t:"Divide back to the start", cam, dur:clamp(1400 + 560 * n, 2400, 6000),
+        m:`${P$(q.X)} ${X$(`÷ ${ms}`)}${n > 1 ? ` ${X$(`÷ ${ms}`)}` : ""}${n > 2 ? " …" : ""} = ${A$(q.P)}${nc(q.P)}`,
+        tip:`${n} divisions, one for each year, back to year 0.` });
+      IX.pow = add({ ph:"pans", t:"The principal", cam, m:`${P$(q.X)} ${X$(`÷ ${ms}${supH(n)}`)} = ${A$(q.P)}${nc(q.P)}`,
+        tip:`Dividing by ${ms}, ${n} times, is dividing by ${ms}${supH(n)}. ${nm} must invest ${fmt$(q.P)} now.` });
+      IX.curve = add({ ph:"curve", t:"Check it forwards", cam, m:`${P$(q.P)} ${X$(`× ${ms}${supH(n)}`)} = ${P$(q.X)}`,
+        tip:`Going forwards from ${fmt$(q.P)}, multiplying by ${ms} each year, lands on ${fmt$(q.X)}.` });
+      if(S.set.formula) IX.formula = add({ ph:"formula", t:"As a formula", cam, dur:1800,
+        m:`<i>P</i> = <i>A</i> ÷ (1 + <i>R</i>)<sup><i>n</i></sup> = ${num(q.X)} ÷ (1 + ${R$(dec(q.r / 100))})${supH(n)} = ${A$(q.P)}`,
+        tip:`The formula <i>A</i> = <i>P</i>(1 + <i>R</i>)<sup><i>n</i></sup>, rearranged: divide the final amount by the multiplier, ${n} times.` });
+      S.ans = q.P;
+    }
+  }
+  function buildSteps(){ ST = []; if(S.q.mode === "back") buildBack(); else buildFwd(); S.ex.R = S.q.R; S.ex.T = S.q.T; }
+  const lastStep = () => ST.length - 1;
+
+  function stepA(i, a, b){
+    if(i == null || i < 0 || !isFinite(i)) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  const eA = (i, a, b) => ease(stepA(i, a, b));
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  const exOn = () => IX.ex >= 0 && S.step === IX.ex;
+
+  /* the What if...? numbers: the question with the sliders' rate and time */
+  function exQ(){
+    const q = S.q, e = S.ex, key = e.R + "|" + e.T + "|" + q.P + q.per + q.mode;
+    if(S.exCache && S.exCache.key === key) return S.exCache.q;
+    const x = derive({ mode:q.mode, name:q.name, ctx:q.ctx, P:q.P, R:e.R, per:q.per, T:e.T, find:"A" });
+    S.exCache = { key, q:x };
+    return x;
+  }
+
+  /* ---------------- drawing: the board is one SVG string a frame, a pure function of (step, progress) ---------------- */
+  const CS = getComputedStyle(document.documentElement);
+  const MATH = CS.getPropertyValue("--mathFont") || "serif", UI = CS.getPropertyValue("--uiFont") || "sans-serif";
+  const mctx = document.createElement("canvas").getContext("2d");
+  const tw = (s, size, font, weight) => { mctx.font = `${weight || 700} ${size}px ${font || MATH}`; return mctx.measureText(s).width; };
+  const C = { bar:"#bfdbfe", barS:"#2563eb", pay:"#1d4ed8", pct:"#b45309", pctF:"#fde68a", pctS:"#d97706", ioiF:"#fbcfe8", ioiS:"#db2777", ioi:"#be185d",
+    ans:"#15803d", ansF:"#bbf7d0", mv:"#7c3aed", mvF:"#f5f3ff", time:"#0f766e", grid:"#e9eef4", axis:"#334155", soft:"#94a3b8", ink:"#0f172a", ghost:"#94a3b8", red:"#dc2626" };
+  let O = [], G = null, LASTK = -1, FIRSTK = 0;
+  const f1 = v => Math.round(v * 10) / 10;
+  const oa = o => o >= .999 ? "" : ` opacity="${Math.max(0, o).toFixed(3)}"`;
+  function rect(x, y, w, h, fill, stroke, o, sw, dash, rx){
+    if(!(o > .004) || w <= 0 || h <= 0) return;
+    O.push(`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw || 1.5}"` : ""}${dash ? ` stroke-dasharray="${dash}"` : ""}${rx ? ` rx="${rx}"` : ""}${oa(o)}/>`);
+  }
+  function line(x1, y1, x2, y2, stroke, w, o, dash){
+    if(!(o > .004)) return;
+    O.push(`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}${oa(o)}/>`);
+  }
+  function path(d, stroke, w, o, dash, fill){
+    if(!(o > .004)) return;
+    O.push(`<path d="${d}" fill="${fill || "none"}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}${oa(o)}/>`);
+  }
+  function text(x, y, s, size, fill, o, anchor, weight, font){
+    if(!(o > .004)) return;
+    O.push(`<text x="${f1(x)}" y="${f1(y)}" font-size="${f1(size)}" fill="${fill}" dominant-baseline="central" style="text-anchor:${anchor || "middle"};font-weight:${weight || 700}${font ? `;font-family:${font.replace(/"/g, "'")}` : ""}"${oa(o)}>${s}</text>`);
+  }
+  const supT = k => `<tspan dy="-0.42em" font-size="68%">${k}</tspan>`;
+  /* a rounded label; `plain` is what to measure when s carries markup */
+  function pill(x, y, s, size, col, bg, o, font, tcol, plain, anchor){
+    if(!(o > .004)) return 0;
+    const w = tw(plain || s, size, font) + size * .9, h = size * 1.5;
+    const cx = anchor === "start" ? x + w / 2 : anchor === "end" ? x - w / 2 : x;
+    O.push(`<g${oa(o)}>`);
+    rect(cx - w / 2, y - h / 2, w, h, bg, col, 1, 1.5, null, f1(h / 2));
+    text(cx, y + size * .04, s, size, tcol || col, 1, "middle", 700, font);
+    O.push(`</g>`);
+    return w;
+  }
+  /* an arrow that bows upward from (x1, y1) to (x2, y2); f is how much of it is drawn; returns its highest point */
+  function arcTo(x1, y1, x2, y2, apexY, f, col, w, o){
+    const mx = (x1 + x2) / 2, cy = 2 * apexY - (y1 + y2) / 2;
+    const pt = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2];
+    const apex = pt(.5);
+    if(!(f > .004) || !(o > .004)) return apex;
+    const N = 28, pts = []; for(let i = 0; i <= N; i++) pts.push(pt(f * i / N));
+    let d = "M" + pts.map(p => f1(p[0]) + " " + f1(p[1])).join("L");
+    const a = pts[N - 1], b = pts[N], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = w * 3.2;
+    if(Math.hypot(b[0] - a[0], b[1] - a[1]) > .01)
+      d += `M${f1(b[0] - L * Math.cos(ang - .5))} ${f1(b[1] - L * Math.sin(ang - .5))}L${f1(b[0])} ${f1(b[1])}L${f1(b[0] - L * Math.cos(ang + .5))} ${f1(b[1] - L * Math.sin(ang + .5))}`;
+    path(d, col, w, o);
+    return apex;
+  }
+
+  function geom(){
+    const svg = $("board"), W = svg.clientWidth || 800, H = svg.clientHeight || 420, fz = { s:1, m:1.14, l:1.3 }[$("app").dataset.fsz || "s"] || 1;
+    const fs = clamp(Math.min(W / 42, H / 18), 10, 19) * fz, q = S.q;
+    const L = fs * 4.4, R = fs * 1.2, T = fs * 1.1, B = fs * (q.ppy > 1 ? 4 : 2.9);
+    return { W, H, fs, L, R, T, B, pw:W - L - R, ph:H - T - B, x0:L, y0:H - B, narrow:W < 520 };
+  }
+  const blend = (a, b, e) => ({ x:Math.exp(lerp(Math.log(a.x + 1), Math.log(b.x + 1), e)) - 1, y:Math.exp(lerp(Math.log(a.y), Math.log(b.y), e)) });
+  /* over = the What if...? strip lies along the top of the graph, so leave it room */
+  const camOfQ = (x, over) => ({ x:Math.max(x.n, 2), y:x.g < 0 ? x.P * (over ? 1.55 : 1.3) : Math.max(x.End * (over ? 1.5 : 1.2), x.P * 1.5) });
+  const wiOver = () => !shell.panel && !!G && !G.narrow;
+  function camNow(){
+    const k = S.step, b = exOn() ? camOfQ(exQ(), wiOver()) : ST[k].cam, a = ST[Math.max(0, k - 1)].cam;
+    if(a.x === b.x && a.y === b.y) return b;
+    return blend(a, b, ease(seg(S.pr, 0, ST[k].ph === "zoom" ? .62 : .5)));
+  }
+  /* tick values that fade in and out by how far apart they are; each step in the chain divides the next */
+  function ticks(maxV, pxPer, minPx, hi, minStep){
+    const out = new Map();
+    let d = Math.ceil(Math.log10(Math.max(maxV, 1e-9)));
+    for(let i = 0; i < 16; i++, d--){
+      for(const s of [hi * Math.pow(10, d), Math.pow(10, d)]){
+        if(minStep && s < minStep - 1e-9) return [...out].map(([v, o]) => ({ v, o }));
+        const a = clamp((s * pxPer - minPx) / (minPx * .45), 0, 1);
+        if(a <= 0) return [...out].map(([v, o]) => ({ v, o }));
+        for(let j = 0; j * s <= maxV * 1.0001; j++){ const v = Math.round(j * s * 1000) / 1000; out.set(v, Math.max(out.get(v) || 0, a)); }
+      }
+    }
+    return [...out].map(([v, o]) => ({ v, o }));
+  }
+  function slot(cam){
+    const sw = G.pw / (cam.x + 1);
+    return { sw, bw:Math.min(sw * .56, G.fs * 4.7), cx:k => G.x0 + sw * (k + .5), Y:v => G.y0 - G.ph * v / cam.y };
+  }
+  function axes(cam, q, V){
+    const { fs, x0, y0, pw, ph } = G, pxPer = ph / cam.y, sw = V.sw;
+    O.push(`<defs><clipPath id="plotClip"><rect x="${f1(x0 - 2)}" y="-40" width="${f1(pw + 4)}" height="${f1(y0 + 40)}"/></clipPath></defs>`);
+    for(const t of ticks(cam.y, pxPer, fs * 2.2, 5)){
+      const y = y0 - t.v * pxPer; if(y < G.T - 1) continue;
+      if(t.v > 0) line(x0, y, x0 + pw, y, C.grid, 1, t.o);
+      text(x0 - fs * .55, y, fmtAxis(t.v), fs * .76, C.soft, t.o, "end", 800, UI);
+    }
+    line(x0, y0, x0 + pw, y0, C.axis, 2, 1); line(x0, y0, x0, G.T - fs * .3, C.axis, 2, 1);
+    for(const t of ticks(cam.x + .001, sw, fs * 1.75, 5, 1)){
+      const k = Math.round(t.v), x = V.cx(k); if(x > x0 + pw + 1) continue;
+      line(x, y0, x, y0 + fs * .32, C.axis, 1.5, t.o);
+      text(x, y0 + fs * 1.05, String(k), fs * .95, C.time, t.o, "middle", 700);
+    }
+    text(x0 + pw, y0 + fs * (q.ppy > 1 ? 3.35 : 2.2), (CAP[q.per] + "s").toUpperCase(), fs * .62, C.time, 1, "end", 900, UI);
+    if(q.ppy > 1){
+      const yw = sw * q.ppy;
+      for(let y = 1; y * q.ppy <= cam.x + .5; y++){
+        const s = plural(y, "year"), o = clamp((yw - tw(s, fs * .7, UI, 800) - 4) / 14, 0, 1), x = V.cx(y * q.ppy);
+        line(x, y0 + fs * 1.7, x, y0 + fs * 2, C.time, 1.5, o * .6);
+        text(x, y0 + fs * 2.55, s, fs * .7, C.time, o * .85, "middle", 800, UI);
+      }
+    }
+  }
+  /* the amount above a bar: shrinks to fit its slot, and gives up below a readable size unless it must show */
+  function barLabel(V, k, v, o, col, force, dy){
+    if(!(o > .004)) return;
+    const fs = G.fs, s = fmt$(v), w1 = tw(s, 1), size = Math.min(fs * .98, V.sw * .96 / w1);
+    if(size < fs * .7 && !force) return;
+    const sz = force ? Math.max(size, fs * .8) : size, w = w1 * sz, x = clamp(V.cx(k), G.x0 + w / 2 + 2, G.x0 + G.pw + G.R - w / 2 - 2);
+    text(x, V.Y(v) - fs * (dy || .78), s, sz, col || C.pay, o);
+  }
+  function mulArc(V, kFrom, kTo, vFrom, vTo, f, o, str, plain){
+    if(!(o > .004)) return;
+    const fs = G.fs, lift = fs * 1.62, x1 = V.cx(kFrom), x2 = V.cx(kTo), y1 = V.Y(vFrom) - lift, y2 = V.Y(vTo) - lift;
+    const span = Math.abs(x2 - x1), ap = Math.max(fs * .9, Math.min(y1, y2) - clamp(span * .2, fs * .5, fs * 1.5));
+    if(span < 13) return;
+    const apex = arcTo(x1, y1, x2, y2, ap, f, C.mv, span < 40 ? 1.5 : 2.2, o);
+    const size = fs * .8 * clamp(span / (fs * 4.2), .6, 1);
+    if(span >= fs * 3.3) pill(apex[0], apex[1], str, size, C.mv, C.mvF, o * seg(f, .45, .9), null, null, plain);
+  }
+  function curveD(V, P, m, k0, k1){
+    const N = Math.max(8, Math.min(160, Math.ceil((k1 - k0) * 8))), pts = [];
+    for(let i = 0; i <= N; i++){ const x = lerp(k0, k1, i / N); pts.push(f1(G.x0 + V.sw * (x + .5)) + " " + f1(V.Y(P * Math.pow(m, x)))); }
+    return "M" + pts.join("L");
+  }
+  function simpleD(V, q, k1){
+    const z = q.g < 0 ? q.P / q.I1 : Infinity, X = x => f1(G.x0 + V.sw * (x + .5));
+    let d = `M${X(0)} ${f1(V.Y(q.P))}L${X(Math.min(k1, z))} ${f1(V.Y(simple(q, Math.min(k1, z))))}`;
+    if(k1 > z) d += `L${X(k1)} ${f1(V.Y(0))}`;
+    return d;
+  }
+  /* a bar in three colours: the principal, the same interest on it every period, and the interest on interest */
+  function stack(V, q, k, o, sp){
+    const { cx, bw, Y } = V, x = cx(k) - bw / 2, a = amt(q, k), thin = bw < 5;
+    rect(x, Y(a), bw, Y(0) - Y(a), C.bar, thin ? null : C.barS, o, thin ? 0 : 1.5);
+    if(sp > 0 && q.g > 0 && k > 0){
+      const s = simple(q, k);
+      rect(x, Y(s), bw, Y(q.P) - Y(s), C.pctF, thin ? null : C.pctS, o * sp, 1.2);
+      rect(x, Y(a), bw, Y(s) - Y(a), C.ioiF, thin ? null : C.ioiS, o * sp, 1.2);
+      if(!thin && (Y(q.P) - Y(q.P + q.I1)) > 4) for(let j = 1; j < k; j++) line(x, Y(q.P + j * q.I1), x + bw, Y(q.P + j * q.I1), C.pctS, 1, o * sp * .7);
+    }
+  }
+  /* which colour is which; the values are in the table beside it */
+  function key(q, o){
+    if(!(o > .004)) return;
+    const fs = G.fs, dep = q.g < 0, sz = fs * .74, rh = fs * 1.3, sx = fs * 1.5;
+    const cols = dep ? [[["curve", `The ${q.ctx}'s value`]], [["dash", "A straight line"]]]
+      : [[["curve", "Compound interest"], ["dash", "Simple interest"]], [["ioi", "Interest on interest"], ["pct", "Interest on the principal"]]];
+    const cw = cols.map(c => sx + Math.max(...c.map(r => tw(r[1], sz, UI, 800))) + fs * 1.1), rows = cols[0].length;
+    const w = cw.reduce((a, b) => a + b, 0) + fs * .5, h = rh * rows + fs * .55;
+    const x = dep ? G.x0 + G.pw - w - fs * .3 : G.x0 + fs * .8, y = G.T - fs * .2;
+    O.push(`<g${oa(o)}>`);
+    rect(x, y, w, h, "rgba(255,255,255,.94)", "#e2e8f0", 1, 1.5, null, f1(fs * .6));
+    let cx0 = x + fs * .6;
+    cols.forEach((c, ci) => {
+      c.forEach((r, i) => {
+        const yy = y + fs * .28 + rh * (i + .5);
+        if(r[0] === "curve") line(cx0, yy, cx0 + fs * 1.05, yy, C.pay, 3, 1);
+        else if(r[0] === "dash") line(cx0, yy, cx0 + fs * 1.05, yy, C.pct, 2.2, 1, "5 4");
+        else rect(cx0 + fs * .14, yy - fs * .38, fs * .76, fs * .76, r[0] === "ioi" ? C.ioiF : C.pctF, r[0] === "ioi" ? C.ioiS : C.pctS, 1, 1.2, null, 2);
+        text(cx0 + sx, yy, r[1], sz, C.axis, 1, "start", 800, UI);
+      });
+      cx0 += cw[ci];
+    });
+    O.push(`</g>`);
+  }
+  function probeMark(V, q, k){
+    if(S.probe == null || k !== S.probe) return;
+    const fs = G.fs, a = amt(q, k), x = V.cx(k);
+    rect(x - V.bw / 2 - 2, V.Y(a) - 2, V.bw + 4, V.Y(0) - V.Y(a) + 2, "none", C.ink, 1, 2, null, 2);
+    const s = `${CAP[q.per]} ${k}: ${fmt$(a)}`, w = tw(s, fs * .86) + fs * .8;
+    pill(clamp(x, G.x0 + w / 2, G.x0 + G.pw - w / 2), Math.max(fs * .9, V.Y(a) - fs * 1.15), s, fs * .86, C.ink, "#fff", 1);
+  }
+
+  /* ---------------- compound interest and depreciation: the story ---------------- */
+  const WA = { s0:0, s1:.5, f0:.3, f1:.85, l0:.8, m0:.4, m1:.75 }, W3 = { s0:.4, s1:.68, f0:.55, f1:.88, l0:.86, m0:.2, m1:.42 };
+  function bornFwd(k){
+    const q = S.q, n = q.n;
+    if(k === 0) return { e:eA(IX.start, .12, .7), lab:eA(IX.start, .6, 1) };
+    if(k <= HAND){
+      const y3 = k === 3, i = y3 ? IX.y3 : IX.A[k], pi = y3 ? IX.y3 : IX.P[k], w = y3 ? W3 : WA;
+      return { hand:true, i, mk:eA(pi, w.m0, w.m1), slide:eA(i, w.s0, w.s1), fly:eA(i, w.f0, w.f1), e:eA(i, w.s0, w.f1), lab:eA(i, w.l0, 1), amber:1 - eA(i + 1, 0, .45) };
+    }
+    if(k <= n){ const d = n - HAND, a = .3 + .6 * (k - HAND - 1) / d, e = eA(IX.rest, a, Math.min(1, a + Math.max(.6 / d, .18))); return { e, lab:seg(e, .75, 1) }; }
+    const d = q.Z - n, a = .3 + .62 * (k - n - 1) / d, e = eA(IX.zoom, a, Math.min(1, a + Math.max(.62 / d, .12)));
+    return { e, lab:seg(e, .75, 1) };
+  }
+  function drawFwd(){
+    const q = S.q, n = q.n, dep = q.g < 0, fs = G.fs, cam = camNow(), V = slot(cam), { sw, bw, cx, Y } = V, A = k => amt(q, k);
+    const u = unitW(q), ms = mS(q), rs = pcS(q.r);
+    axes(cam, q, V);
+    const sp = dep ? 0 : eA(IX.split, .08, .55), cmp = eA(IX.split, .05, .5), cv = eA(IX.curve, 0, .45), dim = 1 - .6 * cv * (1 - cmp);
+    const zoomed = S.step >= IX.zoom, Kmax = zoomed ? q.Z : n, ansE = q.find === "A" ? eA(IX.pow, .55, 1) : 0;
+    const B = []; for(let k = 0; k <= Kmax; k++) B.push(bornFwd(k));
+    LASTK = -1; FIRSTK = 0; for(let k = 0; k <= Kmax; k++){ if(B[k].e >= 1) LASTK = k; else break; }
+
+    /* the prediction: what simple interest (a straight line) would give for period 2 */
+    let gFade = 0, pv = 0;
+    if(IX.pred >= 0){
+      gFade = 1 - eA(IX.y3 >= 0 ? IX.y3 : IX.mul, 0, .4); pv = Math.max(0, A(1) + q.g * q.I1);
+      const ge = eA(IX.pred, .1, .6), ga = ge * gFade;
+      if(ga > 0){
+        const x = lerp(cx(1), cx(2), ge) - bw / 2;
+        rect(x, Y(pv), bw, Y(0) - Y(pv), "rgba(148,163,184,.08)", C.ghost, ga, 2, "6 5");
+        line(x, Y(A(1)), x + bw, Y(A(1)), C.ghost, 1.5, ga, "3 4");
+        const inside = dep && Y(0) - Y(pv) > fs * 2;      /* depreciation: the percent ruler's pill sits just above the ghost's top */
+        text(cx(2), inside ? Y(pv) + fs * 1.05 : Y(pv) - fs * .78, fmt$(pv) + "?", fs * .98, C.soft, eA(IX.pred, .6, 1) * (1 - eA(IX.A[2], 0, .3)) * gFade);
+      }
+    }
+
+    O.push(`<g clip-path="url(#plotClip)">`);
+    for(let k = 0; k <= Kmax; k++){
+      const b = B[k]; if(!(b.e > 0) && !(b.mk > 0)) continue;
+      const a1 = A(k), x = cx(k) - bw / 2;
+      if(b.hand && (b.fly < 1 || b.amber > 0)){
+        const a0 = A(k - 1), ch = Math.abs(a1 - a0), hS = Y(0) - Y(ch);
+        if(dep){
+          /* a copy slides across carrying its top slice; the slice lifts off and leaves a dashed outline */
+          const xs = lerp(cx(k - 1), cx(k), b.slide) - bw / 2;
+          if(b.slide > 0) rect(xs, Y(a1), bw, Y(0) - Y(a1), C.bar, C.barS, Math.min(1, b.slide * 2.5) * dim);
+          rect(xs, Y(a0) - b.fly * fs * 1.4, bw, hS, C.pctF, C.pctS, b.mk * (1 - b.fly) * .92, 1.5);
+          rect(x, Y(a0), bw, hS, "none", C.pctS, b.fly * b.amber * .8, 1.5, "4 4");
+        } else {
+          /* a copy of last period's bar slides across; the slice lifts off the bottom of the old bar and lands on top */
+          if(b.fly >= 1) rect(x, Y(a1), bw, Y(0) - Y(a1), C.bar, C.barS, dim);
+          else if(b.slide > 0) rect(lerp(cx(k - 1), cx(k), b.slide) - bw / 2, Y(a0), bw, Y(0) - Y(a0), C.bar, C.barS, Math.min(1, b.slide * 2.5) * dim);
+          const xf = lerp(cx(k - 1), cx(k), b.fly) - bw / 2, yb = lerp(Y(0), Y(a0), b.fly) - Math.sin(Math.PI * b.fly) * fs * 1.1;
+          rect(xf, yb - hS, bw, hS, C.pctF, C.pctS, b.mk * (b.fly >= 1 ? b.amber : .92) * dim, 1.5);
+        }
+      } else if(k === 0 && b.e < 1){
+        const h = (Y(0) - Y(a1)) * b.e; rect(x, Y(0) - h, bw, h, C.bar, C.barS, Math.min(1, b.e * 3));
+      } else if(b.hand || k === 0){
+        stack(V, q, k, dim, sp);
+      } else {
+        /* a bar that arrives by multiplying: it starts at the last bar's height and stretches (or shrinks) to its own */
+        if(b.e < 1){ const v = lerp(A(k - 1), a1, b.e); rect(x, Y(v), bw, Y(0) - Y(v), C.bar, bw < 5 ? null : C.barS, b.e * dim); if(sp > 0 && b.e > .5) stack(V, q, k, (b.e - .5) * 2 * dim, sp); }
+        else stack(V, q, k, dim, sp);
+      }
+    }
+    /* the sliver between the prediction and what really happened */
+    if(IX.pred >= 0){
+      const sl = eA(IX.A[2], .84, 1) * gFade;
+      if(sl > 0){
+        rect(cx(2) - bw / 2, Y(A(2)), bw, Math.max(1.5, Y(pv) - Y(A(2))), C.ioiF, C.ioiS, sl, 1.5);
+        line(cx(2) - bw / 2 - 4, Y(pv), cx(2) + bw / 2 + 4, Y(pv), C.ghost, 1.5, sl, "5 4");
+      }
+    }
+    /* the interest (or the loss) as one piece of the last bar */
+    const ie = eA(IX.int, .1, .7) * (1 - cv), ieL = eA(IX.int, .5, 1) * (1 - cv);
+    if(ie > 0){
+      const lo = Math.min(q.P, A(n)), hi = Math.max(q.P, A(n));
+      rect(cx(n) - bw / 2, Y(hi), bw, Y(lo) - Y(hi), C.ansF, C.ans, ie * (dep ? .75 : .9), 1.8, dep ? "5 4" : null);
+    }
+    /* the curve through the tops, then the straight line next to it */
+    const cd = eA(IX.curve, .15, .95), ze = eA(IX.zoom, .3, 1);
+    if(cd > 0){
+      const kTo = n * cd + (zoomed ? (q.Z - n) * ze : 0);
+      path(curveD(V, q.P, q.m, 0, kTo), C.pay, 3, 1);
+      const r = clamp(sw * .08, 0, fs * .3);
+      if(r >= 2.2) for(let k = 0; k <= Math.min(kTo + 1e-6, Kmax); k++) O.push(`<circle cx="${f1(cx(k))}" cy="${f1(Y(A(k)))}" r="${f1(r)}" fill="${C.pay}" stroke="#fff" stroke-width="1.5"/>`);
+    }
+    const sl2 = eA(IX.split, .3, .9);
+    if(sl2 > 0) path(simpleD(V, q, n * sl2 + (zoomed ? (q.Z - n) * ze : 0)), C.pct, 2.4, 1, "7 6");
+    O.push(`</g>`);
+    if(ie > 0){
+      line(cx(0) + bw / 2, Y(q.P), cx(n) + bw / 2 + fs * .6, Y(q.P), C.barS, 1.5, ie * .8, "5 5");
+      { const wI = tw(fmt$(q.I), fs * .86) + fs * .86 * .9;      /* thin bars (36 months): the pill is wider than its bar, so keep it on the board */
+        pill(clamp(cx(n), G.x0 + wI / 2 + 2, G.x0 + G.pw + G.R - wI / 2 - 2), (Y(q.P) + Y(A(n))) / 2, fmt$(q.I), fs * .86, C.ans, "#fff", ieL); }
+    }
+    if(ansE > 0){ const a = A(n); rect(cx(n) - bw / 2, Y(a), bw, Y(0) - Y(a), "none", C.ans, ansE * (cx(n) <= G.x0 + G.pw ? 1 : 0), 3); }
+
+    /* the amounts above the bars */
+    for(let k = 0; k <= Kmax; k++){
+      const b = B[k]; if(!(b.lab > 0) || cx(k) > G.x0 + G.pw + 1) continue;
+      const must = k === n || (zoomed && k === q.Z && S.step === IX.zoom) || k === S.probe;
+      barLabel(V, k, A(k), b.lab * (must ? 1 : 1 - cv), k === n && ansE > .5 ? C.ans : C.pay, must);
+    }
+
+    /* the percent ruler beside the bar being worked on: 100% is whatever is there NOW */
+    const rIn = eA(IX.P[1], 0, .3), rOut = eA(IX.rest >= 0 ? IX.rest : IX.pow, 0, .4), ra = rIn * (1 - rOut);
+    if(ra > 0){
+      let rp = 0; if(IX.P[2] >= 0) rp += eA(IX.P[2], 0, .35); if(IX.y3 >= 0) rp += eA(IX.y3, 0, .2);
+      const j = Math.min(Math.floor(rp + 1e-9), HAND - 1), f = rp - j, top = lerp(A(j), A(Math.min(j + 1, HAND)), f);
+      const gap = sw - bw, x = lerp(cx(j), cx(j + 1), f) + bw / 2 + Math.min(fs * .75, gap * .2), tk = fs * .32, small = gap < fs * 4.4;
+      line(x, Y(0), x, Y(top), C.pctS, 2.2, ra); line(x - tk, Y(0), x + tk, Y(0), C.pctS, 2.2, ra); line(x - tk, Y(top), x + tk, Y(top), C.pctS, 2.2, ra);
+      text(x + fs * .5, Y(top) - (dep ? fs * .75 : 0), "100%", fs * (small ? .68 : .86), C.pct, ra, "start");
+      /* the slice: r% of that bar, named in dollars */
+      const kk = j + 1, bb = B[kk];
+      if(bb && bb.hand && f < 1e-6 && bb.mk > 0){
+        const ch = Math.abs(A(kk) - A(j)), yS = dep ? Y(A(kk)) : Y(ch), yM = dep ? (Y(A(j)) + Y(A(kk))) / 2 : (Y(0) + Y(ch)) / 2, o = bb.mk * (1 - bb.fly) * ra;
+        line(x - tk, yS, x + tk, yS, C.pctS, 2.2, o);
+        if(bb.fly < 1){
+          const s = `${rs} → ${fmt$(ch)}`, sz = fs * (small ? .7 : .86), w = tw(s, sz) + sz * .9;
+          pill(Math.min(x + fs * .55, G.W - w - 2), clamp(yM, fs, G.y0 - fs * .9), s, sz, C.pct, "#fffbeb", o, null, null, null, "start");
+        }
+      }
+      /* add r% is x m: the next bar's top is at (100 + r)% of this one */
+      const e2 = eA(IX.mul, .06, .42);
+      if(e2 > 0 && HAND >= 1){
+        const yN = Y(A(HAND)), xb = cx(HAND) - bw / 2;
+        if(!dep) line(x, Y(top), x, lerp(Y(top), yN, e2), C.pctS, 2.2, ra);
+        line(x - tk, yN, x + tk, yN, C.pctS, 2.2, ra * e2);
+        line(x + tk, yN, xb, yN, C.pctS, 1.5, ra * e2 * .8, "3 4");
+        text(x + fs * .5, yN - fs * .72, pcS(100 + q.g * q.r), fs * (small ? .68 : .86), C.pct, ra * e2, "start");
+      }
+    }
+
+    /* x m between the bars, then all of them as one power */
+    const arcFade = (1 - eA(IX.pow, 0, .45)) * (1 - cv);
+    if(arcFade > 0) for(let k = 1; k <= n; k++){
+      const a = k <= HAND ? eA(IX.mul, .34 + .18 * (k - 1), .56 + .18 * (k - 1)) : B[k].e;
+      mulArc(V, k - 1, k, A(k - 1), A(k), a, Math.min(1, a * 3) * arcFade, `× ${ms}`);
+    }
+    const big = eA(IX.pow, .3, .85) * (1 - cv);
+    if(big > 0 && n > 1){
+      const lift = fs * 1.62, x1 = cx(0), x2 = cx(n), y1 = Y(q.P) - lift, y2 = Y(A(n)) - lift, ap = Math.max(fs * .95, Math.min(y1, y2) - fs * 1.5);
+      const apex = arcTo(x1, y1, x2, y2, ap, big, C.mv, 2.6, Math.min(1, big * 3));
+      pill(apex[0], Math.max(apex[1], fs * 1.05), `× ${ms}${supT(n)}`, fs * .95, C.mv, C.mvF, seg(big, .5, 1), null, null, `× ${ms}${n}`);
+    }
+
+    /* the sliver's label, and simple interest's number lines breaking */
+    if(IX.pred >= 0){
+      const sl = eA(IX.A[2], .88, 1) * gFade, dv = Math.abs(A(2) - pv);
+      if(sl > 0) pill(cx(2) + bw / 2 + fs * .5, (Y(A(2)) + Y(pv)) / 2, `${dep ? "" : "+"}${fmt$(dv)}${dep ? " more" : ""}`, fs * .8, C.ioi, "#fff", sl, null, null, null, "start");
+      const ia = eA(IX.pred, .05, .45) * gFade;
+      if(ia > 0 && !G.narrow){
+        const fs = G.fs * .9;
+        const w = Math.min(G.pw * .48, fs * 21), h = fs * 5.75, x = dep ? G.x0 + G.pw - w - fs * .3 : G.x0 + fs * .8, y = G.T, st = eA(IX.A[2], .86, 1);
+        const X = t => x + fs * 1.6 + (w - fs * 4.4) * t, tot2 = Math.abs(A(2) - q.P);
+        O.push(`<g${oa(ia)}>`);
+        rect(x, y, w, h, "rgba(255,255,255,.95)", "#e2e8f0", 1, 1.5, null, f1(fs * .7));
+        text(x + fs * .7, y + fs * .75, dep ? "A STRAIGHT LINE: THE SAME LOSS EVERY " + u.toUpperCase() : "SIMPLE INTEREST: THE SAME EVERY " + u.toUpperCase(), fs * .6, C.soft, 1, "start", 900, UI);
+        line(X(0), y + fs * 3.3, X(1) + fs * .8, y + fs * 3.3, C.pay, 2, 1); line(X(0), y + fs * 4.05, X(1) + fs * .8, y + fs * 4.05, C.time, 2, 1);
+        [0, 1, 2].forEach(i => {
+          const xx = X(i / 2);
+          line(xx, y + fs * 3.05, xx, y + fs * 3.55, C.pay, 2, 1); line(xx, y + fs * 3.8, xx, y + fs * 4.3, C.time, 2, 1);
+          text(xx, y + fs * 2.5, fmt$(i * q.I1), fs * .82, C.pay, 1);
+          text(xx, y + fs * 4.95, i ? plural(i, u) : "0", fs * .78, C.time, 1);
+        });
+        if(st > 0){
+          const xx = X(1), wS = tw(fmt$(2 * q.I1), fs * .82) * .62;
+          line(xx - wS, y + fs * 2.7, xx + wS, y + fs * 2.3, C.red, 2.2, st);
+          text(xx, y + fs * 1.62, fmt$(tot2), fs * .86, C.ioi, st);
+        }
+        O.push(`</g>`);
+      }
+    }
+    key(q, eA(IX.split, .5, 1));
+    if(S.probe != null && S.probe <= LASTK && cx(S.probe) <= G.x0 + G.pw) probeMark(V, q, S.probe);
+  }
+
+  /* ---------------- What if...? : the same picture with the sliders' rate and time ---------------- */
+  function drawEx(){
+    const q = exQ(), base = S.q, n = q.n, dep = q.g < 0, fs = G.fs, cam = camNow(), V = slot(cam), { cx, bw, Y } = V;
+    axes(cam, q, V);
+    LASTK = n; FIRSTK = 0;
+    O.push(`<g clip-path="url(#plotClip)">`);
+    for(let k = 0; k <= n; k++) stack(V, q, k, 1, 1);
+    if(Math.abs(base.m - q.m) > 1e-9) path(curveD(V, base.P, base.m, 0, n), C.soft, 2, .9, "3 5");
+    path(curveD(V, q.P, q.m, 0, n), C.pay, 3, 1);
+    path(simpleD(V, q, n), C.pct, 2.4, 1, "7 6");
+    /* double (or half) the starting amount: where the bars first pass it */
+    const tgt = dep ? q.P / 2 : q.P * 2; let kd = -1;
+    for(let k = 1; k <= n; k++) if(dep ? amt(q, k) <= tgt + 1e-6 : amt(q, k) >= tgt - 1e-6){ kd = k; break; }
+    if(kd > 0){ line(G.x0, Y(tgt), cx(kd), Y(tgt), C.ans, 1.8, 1, "6 5"); O.push(`<circle cx="${f1(cx(kd))}" cy="${f1(Y(amt(q, kd)))}" r="${f1(Math.max(3.2, fs * .32))}" fill="${C.ans}" stroke="#fff" stroke-width="1.5"/>`); }
+    O.push(`</g>`);
+    if(kd > 0) text(G.x0 + fs * .5, Y(tgt) - fs * .6, dep ? `half: ${fmt$(tgt)}` : `double: ${fmt$(tgt)}`, fs * .74, C.ans, 1, "start", 850, UI);
+    S.exKd = kd;
+    barLabel(V, n, q.End, 1, C.pay, true);
+    if(S.probe != null && S.probe <= n) probeMark(V, q, S.probe);
+  }
+
+  /* ---------------- working backwards ---------------- */
+  function drawBack(){
+    const q = S.q, n = q.n, fs = G.fs, cam = camNow(), V = slot(cam), { sw, bw, cx, Y } = V, A = k => amt(q, k), ms = mS(q), T = q.find === "T";
+    axes(cam, q, V);
+    const E = []; for(let k = 0; k <= n; k++) E.push(bornBack(k));
+    LASTK = -1; FIRSTK = 0;
+    if(T){ for(let k = 0; k <= n; k++){ if(E[k] >= 1) LASTK = k; else break; } }
+    else { LASTK = E[n] >= 1 ? n : -1; FIRSTK = n; for(let k = n; k >= 0; k--){ if(E[k] >= 1) FIRSTK = k; else break; } }
+    const ansE = eA(IX.pow, .4, 1), cv = eA(IX.curve, 0, .45);
+    O.push(`<g clip-path="url(#plotClip)">`);
+    for(let k = 0; k <= n; k++){
+      const e = E[k]; if(!(e > 0)) continue;
+      const from = T ? (k ? A(k - 1) : 0) : (k < n ? A(k + 1) : 0), v = lerp(from, A(k), e), x = cx(k) - bw / 2, ans = (T ? k === n : k === 0) ? ansE : 0;
+      rect(x, Y(v), bw, Y(0) - Y(v), C.bar, C.barS, Math.min(1, e * 3) * (1 - .45 * cv));
+      if(ans > 0) rect(x, Y(v), bw, Y(0) - Y(v), C.ansF, C.ans, ans, 3);
+    }
+    const cd = eA(IX.curve, .15, .95);
+    if(cd > 0){
+      path(curveD(V, q.P, q.m, 0, n * cd), C.pay, 3, 1);
+      const r = clamp(sw * .08, 0, fs * .3);
+      if(r >= 2.2) for(let k = 0; k <= n * cd + 1e-6; k++) O.push(`<circle cx="${f1(cx(k))}" cy="${f1(Y(A(k)))}" r="${f1(r)}" fill="${C.pay}" stroke="#fff" stroke-width="1.5"/>`);
+    }
+    O.push(`</g>`);
+    if(T){
+      const te = eA(IX.start, .45, .9), y = Y(q.X);
+      line(G.x0, y, G.x0 + G.pw * te, y, C.ans, 2.2, 1, "8 6");
+      pill(G.x0 + fs * .6, y - fs * 1.05, `target ${fmt$(q.X)}`, fs * .8, C.ans, "#f0fdf4", eA(IX.start, .75, 1), null, null, null, "start");
+      if(cd >= 1 || S.step > IX.curve){
+        const xs = Math.log(q.X / q.P) / Math.log(q.m), px = G.x0 + sw * (xs + .5), o = eA(IX.curve, .9, 1);
+        line(px, y, px, G.y0, C.ans, 1.8, o, "4 4");
+        O.push(`<circle cx="${f1(px)}" cy="${f1(y)}" r="${f1(fs * .36)}" fill="#fff" stroke="${C.ans}" stroke-width="2.5"${oa(o)}/>`);
+      }
+    } else {
+      const qm = eA(IX.start, .55, 1) * (1 - E[0]);
+      pill(cx(0), G.y0 - fs * 1.5, "?", fs * 1.2, C.ans, "#f0fdf4", qm);
+    }
+    for(let k = 0; k <= n; k++){
+      const e = E[k], isAns = (T ? k === n : k === 0);
+      const must = isAns || k === S.probe || (!T && k === n);
+      if(T && !must && Math.abs(Y(A(k)) - fs * .78 - Y(q.X)) < fs * .62) continue;      /* the target line would strike it through; it is in the table */
+      barLabel(V, k, A(k), seg(e, .75, 1) * (must ? 1 : 1 - cv), isAns && ansE > .5 ? C.ans : C.pay, must);
+    }
+    const arcFade = (1 - eA(IX.pow, 0, .45)) * (1 - cv);
+    if(arcFade > 0) for(let k = 1; k <= n; k++){
+      if(T){ const a = E[k]; mulArc(V, k - 1, k, A(k - 1), A(k), a, Math.min(1, a * 3) * arcFade, `× ${ms}`); }
+      else { const a = k === n ? Math.max(eA(IX.mul, .2, .8), E[k - 1]) : E[k - 1]; mulArc(V, k, k - 1, A(k), A(k - 1), a, Math.min(1, a * 3) * arcFade, `÷ ${ms}`); }
+    }
+    const big = eA(IX.pow, .3, .85) * (1 - cv);
+    if(big > 0 && n > 1){
+      const lift = fs * 1.62, ka = T ? 0 : n, kb = T ? n : 0, y1 = Y(A(ka)) - lift, y2 = Y(A(kb)) - lift, ap = Math.max(fs * .95, Math.min(y1, y2) - fs * 1.5);
+      const apex = arcTo(cx(ka), y1, cx(kb), y2, ap, big, C.mv, 2.6, Math.min(1, big * 3));
+      pill(apex[0], Math.max(apex[1], fs * 1.05), `${T ? "×" : "÷"} ${ms}${supT(n)}`, fs * .95, C.mv, C.mvF, seg(big, .5, 1), null, null, `× ${ms}${n}`);
+    }
+    if(S.probe != null && S.probe <= LASTK && S.probe >= FIRSTK) probeMark(V, q, S.probe);
+  }
+
+  function renderBoard(){
+    G = geom(); O = [];
+    if(S.step > 0 || S.pr < 1){
+      if(exOn() && S.pr >= .5) drawEx(); else if(S.q.mode === "back") drawBack(); else drawFwd();
+    } else { const cam = camNow(); axes(cam, S.q, slot(cam)); LASTK = -1; }
+    const svg = $("board"), html = O.join("");
+    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+    if(svg.__html !== html){ svg.innerHTML = html; svg.__html = html; }
+  }
+
+  /* ---------------- the table of values: built a row at a time, in step with the bars ---------------- */
+  function bornBack(k){
+    const q = S.q, n = q.n;
+    if(q.find === "T"){
+      if(k === 0) return eA(IX.start, .1, .55);
+      if(k === 1) return eA(IX.mul, .2, .7);
+      const d = n - 1, a = .28 + .62 * (k - 2) / d; return eA(IX.rest, a, Math.min(1, a + Math.max(.62 / d, .18)));
+    }
+    if(k === n) return eA(IX.start, .1, .55);
+    const a = .12 + .7 * (n - 1 - k) / n; return eA(IX.rest, a, Math.min(1, a + Math.max(.7 / n, .2)));
+  }
+  const cmpOn = () => S.q.mode !== "back" && (S.step > IX.split || (S.step === IX.split && S.pr >= .5));
+  function cmpRows(q, upTo, from){
+    const d = upTo - from, st = d <= 10 ? 1 : d <= 24 ? 2 : 5, out = [];
+    for(let k = from + 1; k <= upTo; k++) if(k % st === 0 || k === upTo) out.push(k);
+    return out;
+  }
+  function cmpSpec(q, ks, extra, tag){
+    const dep = q.g < 0, U = CAP[q.per], rows = ks.concat(extra).map(k => {
+      const a = amt(q, k), s = simple(q, k);
+      return { k, cells:[[String(k), "tY"], [fmt$(a), "tP"], [fmt$(s), "tR"], [fmt$(Math.abs(a - s)), dep ? "tM" : "tI"]] };
+    });
+    return { key:tag + "|" + q.P + "|" + q.m + "|" + q.per + "|" + ks.length + "|" + extra.join(","), title:dep ? "The curve and a straight line" : "Compound and simple",
+      chip:`× ${mS(q)}`, chipO:1, head:[U, dep ? "Value" : "Compound", dep ? "Straight line" : "Simple", dep ? "Difference" : "Extra"], headO:[1, 1, 1, 1], rows,
+      note:dep ? `A straight line takes off ${fmt$(q.I1)} every ${unitW(q)}. The curve takes off ${pcS(q.r)} of what is left.`
+        : `Simple interest adds ${fmt$(q.I1)} every ${unitW(q)}. Compound interest adds ${pcS(q.r)} of whatever is there. Extra is the interest on interest.` };
+  }
+  function tableSpec(){
+    const q = S.q, n = q.n, U = CAP[q.per], u = unitW(q), ms = mS(q), rs = pcS(q.r);
+    if(q.mode === "back"){
+      const T = q.find === "T", rows = [];
+      for(let k = 0; k <= n; k++) rows.push({ k, cells:T ? [[String(k), "tY"], [fmt$(amt(q, k)), "tP"], [k < n ? "not yet" : "yes ✓", (k < n ? "tM" : "tA") + " u"]] : [[String(k), "tY"], [fmt$(amt(q, k)), k ? "tP" : "tA"]] });
+      const sp = { key:"back|" + q.find + q.P + "|" + q.m + "|" + n, title:"Year by year", chip:`${T ? "×" : "÷"} ${ms}`, chipO:eA(IX.mul, .3, .8),
+        head:T ? ["Year", "Amount", `${fmt$(q.X)} yet?`] : ["Year", "Amount"], headO:[1, 1, 1], rows,
+        note:T ? `Each row is the row above × ${ms}. Stop at the first row that reaches the target.` : `Each row is the row below ÷ ${ms}. Fill it in from the bottom.` };
+      sp.vis = (r, c) => { const e = seg(bornBack(r), .75, 1); return T ? e : (c === 0 ? eA(IX.start, .3, .7) : e); };
+      sp.ans = S.step >= IX.pow ? (T ? n : 0) : -1;
+      sp.cur = -1; if(sp.ans < 0) for(let k = 0; k <= n; k++){ const kk = T ? k : n - k; if(seg(bornBack(kk), .75, 1) > 0) sp.cur = kk; }
+      return sp;
+    }
+    if(exOn() && S.pr >= .5){
+      const x = exQ(), st = x.n > 30 ? Math.max(x.ppy, Math.ceil(x.n / 24 / x.ppy) * x.ppy) : 1, ks = [];
+      for(let k = 0; k <= x.n; k++) if(k % st === 0 || k === x.n) ks.push(k);
+      const sp = cmpSpec(x, ks, [], "ex"); sp.title = "What if…?"; sp.vis = () => 1; sp.ans = ks.length - 1; sp.cur = -1; return sp;
+    }
+    if(cmpOn()){
+      const ks = []; for(let k = 0; k <= n; k++) ks.push(k);
+      const extra = S.step >= IX.zoom ? cmpRows(q, q.Z, n) : [], sp = cmpSpec(q, ks, extra, "cmp"), ze = eA(IX.zoom, .55, 1);
+      sp.vis = r => r <= n ? 1 : ze; sp.ans = n; sp.cur = -1; return sp;
+    }
+    const dep = q.g < 0, rows = [];
+    for(let k = 1; k <= n; k++) rows.push({ k, cells:[[String(k), "tY"], [fmt$(amt(q, k - 1)), "tP"], [fmt$(Math.abs(amt(q, k) - amt(q, k - 1))), "tR"], [fmt$(amt(q, k)), "tP"], [ms, "tX"]] });
+    const mulOn = S.step >= IX.mul;
+    const sp = { key:"yby|" + q.mode + q.P + "|" + q.m + "|" + q.per + "|" + n, title:`${U} by ${u}`, chip:`× ${ms}`, chipO:eA(IX.mul, .5, 1),
+      head:[U, "Start", `${dep ? "Loss" : "Interest"} <small>${rs}</small>`, "End", "End ÷ Start"], headO:[1, 1, 1, 1, eA(IX.mul, .2, .5)], rows,
+      note:mulOn ? `The ${dep ? "loss" : "interest"} changes every ${u}. End ÷ Start does not: it is always ${ms}.` : `Each ${u} starts where the last one ended. The ${dep ? "loss" : "interest"} is ${rs} of that start.` };
+    sp.vis = (r, c) => {
+      const k = r + 1;
+      if(k > HAND) return seg(bornFwd(k).e, .6, 1);
+      if(c === 4) return eA(IX.mul, .34 + .18 * (k - 1), .56 + .18 * (k - 1));
+      if(k === 3) return c < 2 ? eA(IX.y3, .05, .2) : c === 2 ? eA(IX.y3, .3, .45) : eA(IX.y3, .86, 1);
+      return c < 2 ? eA(IX.P[k], .05, .3) : c === 2 ? eA(IX.P[k], .5, .8) : eA(IX.A[k], .8, 1);
+    };
+    sp.ans = S.step >= IX.pow ? n - 1 : -1;
+    sp.cur = -1; if(sp.ans < 0) for(let r = 0; r < n; r++) if(sp.vis(r, 0) > 0) sp.cur = r;
+    return sp;
+  }
+  const TB = { key:"", spans:[], trs:[], heads:[], cur:-2, probe:-2 };
+  function renderTable(){
+    const sp = tableSpec(), tb = $("yt");
+    if(TB.key !== sp.key){
+      TB.key = sp.key; TB.cur = TB.probe = -2;
+      tb.innerHTML = `<thead><tr>${sp.head.map(h => `<th><span>${h}</span></th>`).join("")}</tr></thead><tbody>` +
+        sp.rows.map(r => `<tr>${r.cells.map(c => `<td class="${c[1]}"><span>${c[0]}</span></td>`).join("")}</tr>`).join("") + `</tbody>`;
+      TB.heads = [...tb.querySelectorAll("th > span")];
+      TB.trs = [...tb.querySelectorAll("tbody tr")];
+      TB.spans = TB.trs.map(tr => [...tr.querySelectorAll("td > span")]);
+      TB.ks = sp.rows.map(r => r.k);
+      $("tScroll").scrollTop = 0;
+    }
+    TB.heads.forEach((h, i) => { h.style.opacity = (sp.headO[i] == null ? 1 : sp.headO[i]).toFixed(3); });
+    const pr = S.probe == null ? -1 : TB.ks.indexOf(S.probe);
+    TB.spans.forEach((row, r) => {
+      row.forEach((s, c) => { const o = sp.vis(r, c).toFixed(3); if(s.__o !== o){ s.style.opacity = o; s.__o = o; } });
+      const cls = (r === pr ? "rProbe" : r === sp.ans ? "rAns" : r === sp.cur ? "rCur" : "");
+      if(TB.trs[r].className !== cls) TB.trs[r].className = cls;
+    });
+    const want = pr >= 0 ? pr : sp.ans >= 0 ? -1 : sp.cur;
+    if(want !== TB.cur){ TB.cur = want; if(want >= 0 && TB.trs[want]){ const sc = $("tScroll"), tr = TB.trs[want], top = tr.offsetTop - 34, bot = tr.offsetTop + tr.offsetHeight; if(top < sc.scrollTop) sc.scrollTop = top; else if(bot > sc.scrollTop + sc.clientHeight) sc.scrollTop = bot - sc.clientHeight + 4; } }
+    const set = (id, html) => { const e = $(id); if(e.__h !== html){ e.innerHTML = html; e.__h = html; } };
+    set("tTitle", sp.title); set("eqChip", sp.chip); set("tNote", sp.note);
+    $("eqChip").style.opacity = sp.chipO.toFixed(3);
+    /* the table changes over (year by year -> compound and simple) half way through that step */
+    const sw = S.q.mode !== "back" && S.step === IX.split ? clamp(Math.abs(S.pr - .5) / .14, 0, 1) : exOn() ? clamp(Math.abs(S.pr - .5) / .14, 0, 1) : 1;
+    $("tScroll").style.opacity = (S.step === 0 ? 0 : sw).toFixed(3);
+    $("tNote").style.opacity = (S.step === 0 ? 0 : sw).toFixed(3);
+  }
+
+  /* ---------------- the question card ---------------- */
+  function qTokens(){
+    const q = S.q, w = s => s.split(" ").filter(Boolean), nm = q.name;
+    const pill = (cls, s) => `<span class="qPill ${cls}">${s}</span>`;
+    const pP = pill("pay", fmt$(q.P)), pR = pill("pct", `${pcS(q.R)} p.a.`), pT = pill("hrs", timeWords(q)), cw = pill("mon", `compounded ${PERW[q.per]}`);
+    if(q.mode === "dep"){
+      const head = [...w(`${nm} buys a ${q.ctx} for`), pP + ".", ...w("Each year it loses"), pill("pct", pcS(q.R)), ...w("of its value.")];
+      return q.find === "A" ? [...head, ...w("What is it"), pill("ask", "worth"), "after", pT + "?"] : [...head, ...w("How much"), pill("ask", "value has it lost"), "after", pT + "?"];
+    }
+    if(q.find === "T") return [...w(`${nm} invests`), pP, "at", pR + ",", cw + ".", ...w("How many"), pill("hrs", "years"), ...w(q.dbl ? "until the money has" : "until it is worth at least"), q.dbl ? pill("ask", "doubled") + "?" : pill("ask", fmt$(q.X)) + "?"];
+    if(q.find === "P") return [...w(`${nm} wants`), pill("ask", fmt$(q.X)), "in", pT + ".", ...w("The account pays"), pR + ",", cw + ".", ...w(`How much must ${nm}`), pill("pay", "invest now") + "?"];
+    const inv = q.ctx === "inv", head = [...w(`${nm} ${inv ? "invests" : "borrows"}`), pP, "at", pR + ",", cw + ",", "for", pT + "."];
+    if(q.find === "I") return [...head, ...w("How much"), pill("ask", "interest"), ...w(inv ? "does it earn?" : `does ${nm} pay?`)];
+    return [...head, ...w(inv ? "What is the investment" : `How much does ${nm}`), pill("ask", inv ? "worth at the end" : "owe at the end") + "?"];
+  }
+  function paintQuestion(){
+    const toks = qTokens(), slot = $("qSlotIn");
+    sizeText();
+    slot.classList.remove("nw");
+    slot.innerHTML = toks.map(k => `<span class="tk">${k}</span>`).join(" ");
+    const lines = []; let top = null;
+    slot.querySelectorAll(".tk").forEach((s, i) => {
+      const y = s.getBoundingClientRect().top;
+      if(top == null || y > top + 2){ lines.push([]); top = y; }
+      lines[lines.length - 1].push(toks[i]);
+    });
+    const html = lines.map(l => l.join(" ")).join("<br>");
+    ["qWordsIn", "qSlotIn", "qFlyIn"].forEach(id => { $(id).innerHTML = html; $(id).classList.add("nw"); });
+    const q = S.q;
+    $("qAva").textContent = q.name[0];
+    $("qWho").innerHTML = `${q.name}<small>${q.mode === "dep" ? "A " + q.ctx : q.ctx === "inv" ? "An investment" : "A loan"}</small>`;
+    $("qTagT").textContent = q.mode === "dep" ? "Depreciation" : { A:"Compound interest", I:"Compound interest", T:"Find the time", P:"Find the principal" }[q.find];
+    sizeText();
+  }
+  let Fc = 36, Fb = 19;
+  function sizeText(){
+    const fsz = $("app").dataset.fsz || "s";
+    const base = fsz === "l" ? 25 : fsz === "m" ? 22 : 19, em = 30;
+    const bw = $("qWords").clientWidth - 16;
+    Fb = Math.max(10, Math.min(base, bw / em));
+    $("qWords").style.fontSize = Fb + "px";
+    const cw = $("qSlotWrap").clientWidth;
+    Fc = Math.max(14, Math.min(38, cw / em));
+    $("qSlot").style.fontSize = Fc + "px";
+    const tb = document.querySelector(".mmtTopbar"), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+    const avail = window.innerHeight - top - 40, box = $("qBox"), hBox = box.offsetHeight, fixed = 190;
+    if(hBox > avail && hBox > fixed + 20){
+      Fc = Math.max(14, Fc * Math.max(.4, (avail - fixed) / (hBox - fixed)));
+      $("qSlot").style.fontSize = Fc + "px";
+    }
+    $("qFly").style.fontSize = Fc + "px";
+  }
+  function morphPair(slotEl, boardEl, fly, e, show){
+    if(!show){ fly.hidden = true; if(boardEl) boardEl.style.visibility = "visible"; return; }
+    boardEl.style.visibility = "hidden"; fly.hidden = false;
+    const sr = slotEl.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const s0 = slotEl.offsetWidth ? sr.width / slotEl.offsetWidth : 1;      /* < 1 while the card is still popping in */
+    fly.style.width = (slotEl.offsetWidth + 1) + "px";
+    const s = lerp(s0, Fb / Fc, e), x = lerp(sr.left, br.left, e) - .5, y = lerp(sr.top, br.top, e);
+    fly.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function renderIntro(){
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .5)), bo = ease(seg(m, 0, .36));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    veil.style.pointerEvents = m < .25 ? "auto" : "none";
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-16 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    morphPair($("qSlotIn"), $("qWordsIn"), $("qFly"), ease(seg(m, 0, .64)), m < .64);
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    [$("qVeil"), $("qFly")].forEach(n => { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); });
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(n => n.classList.remove("pop")); });
+
+  /* ---------------- the step text keeps ONE height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = ST.map(s => s.t + (s.tip || "")).join("|") + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b>${s.tip || ""}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep;
+    hint.style.minHeight = (mx + 1) + "px";
+  }
+
+  /* ---------------- statement + hint: hand over, never blank ---------------- */
+  function exStmt(){
+    const x = exQ(), dep = x.g < 0;
+    return `<i>A</i> = <span class="cP">${num(x.P)}</span> × (1 ${dep ? "−" : "+"} <span class="cR">${dec(x.r / 100)}</span>)<sup>${x.n}</sup> = <span class="cP">${fmt$(x.End)}</span>`;
+  }
+  function renderText(){
+    const k = S.step, st = ST[k], prev = k >= 2 ? ST[k - 1] : null;
+    const handing = prev && S.pr < .42;
+    const show = handing ? prev : st, n = handing ? k - 1 : k;
+    const o = k === 0 ? 0 : handing ? 1 - ease(seg(S.pr, .1, .42)) : k === 1 ? ease(seg(S.pr, .62, .92)) : ease(seg(S.pr, .64, .92));
+    const s = $("stmt"), si = $("stmtIn"), html = (show.ph === "ex" ? exStmt() : show.m) || "";
+    const fk = html + "@" + s.clientWidth + "/" + ($("app").dataset.fsz || "s");
+    if(s.dataset.sig !== fk){
+      s.dataset.sig = fk; si.innerHTML = html; si.style.fontSize = "";
+      const need = si.scrollWidth, room = s.clientWidth - 8;
+      if(need > room && room > 0) si.style.fontSize = Math.max(.45, room / need).toFixed(3) + "em";
+    }
+    s.style.opacity = o.toFixed(3);
+    const hint = $("bHint"), h = k === 0 ? "" : `<span><b>${n}. ${show.t}</b>${show.tip || ""}</span>`;
+    fitHint(hint);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    hint.style.opacity = o.toFixed(3);
+  }
+
+  /* ---------------- What if...? : the sliders and what they give ---------------- */
+  function paintWhatIf(){
+    const el = $("whatIf"), on = exOn();
+    if(!on){ if(!el.hidden){ el.hidden = true; $("wiCard").hidden = true; } return; }
+    const q = S.q, x = exQ(), dep = x.g < 0, u = unitW(x);
+    if(el.hidden){
+      el.hidden = false;
+      const R = $("exR"), T = $("exT");
+      R.min = dep ? 5 : 1; R.max = Math.max(dep ? 50 : 20, Math.ceil(q.R)); R.step = dep ? 2.5 : .5;
+      T.min = q.ppy > 1 ? .5 : 1; T.max = Math.max({ 1:40, 2:30, 4:20, 12:10 }[q.ppy], Math.ceil(q.T)); T.step = q.ppy > 1 ? .5 : 1;
+      R.value = S.ex.R; T.value = S.ex.T;
+    }
+    /* beside the table while the panel is open; over the empty corner of the graph when it is not */
+    const inPanel = shell.panel, host = inPanel ? $("wiCard") : $("boardWrap");
+    if(el.parentNode !== host) host.appendChild(el);
+    $("wiCard").hidden = !inPanel;
+    el.style.opacity = eA(IX.ex, .35, .9).toFixed(3);
+    el.style.left = !inPanel && !G.narrow ? (G.x0 + 8).toFixed(0) + "px" : "";
+    let kd = -1; const tgt = dep ? x.P / 2 : x.P * 2;
+    for(let k = 1; k <= x.n; k++) if(dep ? amt(x, k) <= tgt + 1e-6 : amt(x, k) >= tgt - 1e-6){ kd = k; break; }
+    const s = simple(x, x.n), sw8 = (c, b) => `<span class="sw8" style="background:${c};border:1.5px solid ${b}"></span>`;
+    const html = `<div>${sw8(C.bar, C.barS)}${dep ? "Value" : "Compound interest"}<b class="cP">${fmt$(x.End)}</b></div>` +
+      `<div>${sw8("#fff", C.pctS)}${dep ? "Straight line" : "Simple interest"}<b class="cR">${fmt$(s)}</b></div>` +
+      (dep ? "" : `<div>${sw8(C.ioiF, C.ioiS)}Interest on interest<b class="cI">${fmt$(x.End - s)}</b></div>`) +
+      `<div class="wiNote">${kd > 0 ? (dep ? `Worth half by the end of ${u} ${kd}` : `Doubled by the end of ${u} ${kd}`) : dep ? "Still worth more than half" : "Has not doubled yet"}</div>`;
+    const set = (id, h) => { const e = $(id); if(e.__h !== h){ e.innerHTML = h; e.__h = h; } };
+    set("wiOut", html); set("exRo", `${pcS(S.ex.R)}${dep ? "" : " p.a."}`); set("exTo", timeWords(x));
+  }
+  $("exR").addEventListener("input", e => { S.ex.R = +e.target.value; S.probe = null; draw(); });
+  $("exT").addEventListener("input", e => { S.ex.T = +e.target.value; S.probe = null; draw(); });
+  $("exReset").addEventListener("click", () => { S.ex.R = S.q.R; S.ex.T = S.q.T; $("exR").value = S.ex.R; $("exT").value = S.ex.T; draw(); });
+
+  /* ---------------- one frame of everything ---------------- */
+  let storySig = "";
+  function draw(){
+    sizeText();
+    renderIntro();
+    renderText();
+    renderBoard();
+    renderTable();
+    paintWhatIf();
+    const sig = S.step + "|" + ST.length;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+    $("qStart").innerHTML = ST[1] ? (ST[1].btn + " ▸") : "Start ▸";
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  const DUR = { start:1400, rate:1300, pct:1900, add:2200, pred:2200, y3:3200, mul:2600, pow:1900, int:1500, curve:2100, split:2400, zoom:3400, formula:2200, ex:900,
+    bmul:1800, bans:1600, pmul:1800, pans:1700 };
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    S.probe = null;
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || DUR[st.ph] || 1500 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; S.probe = null; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.probe = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = derive(q); S.step = 0; S.pr = 1; S.probe = null; S.exCache = null;
+    buildSteps(); paintQuestion(); storySig = ""; hintKey = ""; popCard(); draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- point at a bar to read it (once the bars are all there) ---------------- */
+  const probeOK = () => !S.tw && S.step > 0 && (exOn() || S.step >= IX.pow);
+  function probeAt(ev){
+    if(!G || !probeOK()) return null;
+    const r = $("board").getBoundingClientRect(), cam = camNow(), sw = G.pw / (cam.x + 1), k = Math.round((ev.clientX - r.left - G.x0) / sw - .5);
+    return k >= FIRSTK && k <= LASTK ? k : null;
+  }
+  const setProbe = k => { if(k !== S.probe){ S.probe = k; draw(); } };
+  $("board").addEventListener("pointermove", ev => setProbe(probeAt(ev)));
+  $("board").addEventListener("pointerdown", ev => setProbe(probeAt(ev)));
+  $("board").addEventListener("pointerleave", ev => { if(ev.pointerType !== "touch") setProbe(null); });
+
+  /* ---------------- your own question ---------------- */
+  const mode = () => S.set.mode;
+  function paintOwn(){
+    const m = mode(), f = $("ownFindB").value;
+    $("ownPop").querySelectorAll("[data-m]").forEach(r => { const d = r.dataset.m; r.hidden = !(d === m || (d === "fwd" && m !== "back")); });
+    $("rowP").hidden = m === "back" && f === "P"; $("rowT").hidden = m === "back" && f === "T";
+    $("lblP").textContent = m === "dep" ? "Cost new" : "Principal";
+    $("lblX").textContent = f === "P" ? "Final amount" : "Target";
+    const o = $("ownFind").options; o[0].textContent = m === "dep" ? "What it is worth" : "The final amount"; o[1].textContent = m === "dep" ? "The value lost" : "The interest";
+  }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q;
+    $("ownP").value = num(q.find === "P" ? Math.round(q.P / 100) * 100 : q.P); $("ownR").value = dec(q.R); $("ownT").value = dec(q.T); $("ownPer").value = q.per;
+    $("ownX").value = num(q.X || q.End); $("ownFind").value = q.find === "I" ? "I" : "A";
+    if(q.mode === "back") $("ownFindB").value = q.find;
+    paintOwn();
+    $("ownMsg").textContent = "";
+    setTimeout(() => { const first = [...p.querySelectorAll(".row:not([hidden]) input")][0]; if(first && !p.contains(document.activeElement)) first.select(); }, 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  const okDp = (v, dp) => Math.abs(v * Math.pow(10, dp) - Math.round(v * Math.pow(10, dp))) < 1e-6;
+  function useOwn(){
+    const m = mode(), base = { mode:m, name:S.q.name, ctx:m === "dep" ? (S.q.mode === "dep" ? S.q.ctx : "car") : (S.q.mode === "dep" ? "inv" : S.q.ctx) };
+    const Pv = Number($("ownP").value), Rv = Number($("ownR").value), Tv = Number($("ownT").value), Xv = Number($("ownX").value);
+    const chkP = () => !isFinite(Pv) || Pv < 50 || Pv > 10000000 || !okDp(Pv, 0) ? (bad("ownP", "Choose an amount from $50 to $10,000,000, in whole dollars."), false) : true;
+    const chkR = () => !isFinite(Rv) || Rv < .1 || Rv > (m === "dep" ? 90 : 60) || !okDp(Rv, 2) ? (bad("ownR", `Choose a rate from 0.1% to ${m === "dep" ? 90 : 60}%, with up to 2 decimal places.`), false) : true;
+    const chkYears = () => !isFinite(Tv) || Tv < 2 || Tv > 40 || !okDp(Tv, 0) ? (bad("ownT", "Choose a whole number of years, from 2 to 40."), false) : true;
+    if(m === "back"){
+      const f = $("ownFindB").value;
+      if(!chkR()) return;
+      if(!isFinite(Xv) || Xv < 100 || Xv > 100000000 || !okDp(Xv, 0)) return bad("ownX", "Type the amount to reach, in whole dollars.");
+      if(f === "P"){ if(!chkYears()) return; closeOwn(); return setQuestion({ ...base, per:"year", R:Rv, T:Tv, X:Xv * 100, find:"P" }); }
+      if(!chkP()) return;
+      if(Xv <= Pv) return bad("ownX", "The target has to be more than the starting amount.");
+      const yrs = Math.log(Xv / Pv) / Math.log(1 + Rv / 100);
+      if(yrs > 60) return bad("ownX", `That takes about ${Math.ceil(yrs)} years. Choose a nearer target or a higher rate.`);
+      closeOwn(); return setQuestion({ ...base, per:"year", P:Pv * 100, R:Rv, X:Xv * 100, find:"T", dbl:Math.abs(Xv - 2 * Pv) < 1e-9 });
+    }
+    if(!chkP() || !chkR()) return;
+    const per = m === "dep" ? "year" : $("ownPer").value, n = Tv * PPY[per];
+    if(m === "dep" || per === "year"){ if(!chkYears()) return; }
+    else if(!isFinite(Tv) || Tv <= 0 || Tv > 40 || !okDp(n, 0) || n < 2 || n > 120) return bad("ownT", `Choose a time that is a whole number of ${UNIT[per]}s: from 2 to 120 of them.`);
+    closeOwn();
+    setQuestion({ ...base, per, P:Pv * 100, R:Rv, T:Tv, find:$("ownFind").value });
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownFindB").addEventListener("change", paintOwn);
+  ["ownP", "ownR", "ownT", "ownX"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- the three kinds of question; settings ---------------- */
+  function paintMode(){
+    [["modeGrow", "grow"], ["modeDep", "dep"], ["modeBack", "back"]].forEach(([id, m]) => $(id).setAttribute("aria-selected", String(mode() === m)));
+    document.querySelector(".mmtTopTitle").textContent = mode() === "dep" ? "Depreciation" : "Compound Interest";
+  }
+  function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); newQ(); }
+  $("modeGrow").addEventListener("click", () => setMode("grow"));
+  $("modeDep").addEventListener("click", () => setMode("dep"));
+  $("modeBack").addEventListener("click", () => setMode("back"));
+  [["predToggle", "pred"], ["benchToggle", "bench"], ["formulaToggle", "formula"], ["whatIfToggle", "whatIf"], ["friendlyToggle", "friendly"]].forEach(([id, k]) => { $(id).checked = S.set[k]; });
+  $("kindSel").value = S.set.kind; $("askSel").value = S.set.ask; $("backSel").value = S.set.back;
+  /* a change to how it is worked out keeps the question and rebuilds its steps */
+  const rebuild = () => {
+    const atEnd = S.step >= lastStep();
+    S.tw = null; S.probe = null; buildSteps(); storySig = ""; hintKey = "";
+    S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, 1); S.pr = 1;
+    draw();
+  };
+  [["predToggle", "pred"], ["benchToggle", "bench"], ["formulaToggle", "formula"], ["whatIfToggle", "whatIf"]].forEach(([id, k]) =>
+    $(id).addEventListener("change", e => { S.set[k] = e.target.checked; save(); rebuild(); }));
+  const go = m => { S.set.mode = m; save(); paintMode(); newQ(); };
+  $("kindSel").addEventListener("change", e => { S.set.kind = e.target.value; go("grow"); });
+  $("askSel").addEventListener("change", e => { S.set.ask = e.target.value; go(mode() === "dep" ? "dep" : "grow"); });
+  $("backSel").addEventListener("change", e => { S.set.back = e.target.value; go("back"); });
+  $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+
+  /* ---------------- boot ---------------- */
+  const shell = MMTShell({
+    store:STORE + ".shell",
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); setProbe(null); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } return false; },
+    modes:{ "1":() => setMode("grow"), "2":() => setMode("dep"), "3":() => setMode("back") }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("boardWrap"));
+  paintMode();
+  setQuestion(mode() === "grow" ? { mode:"grow", name:"Mia", ctx:"inv", P:100000, R:10, per:"year", T:5, find:"A" } : makeQ());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintQuestion(); draw(); });
+
+  window.__CI__ = {
+    S, get ST(){ return ST; }, get IX(){ return IX; }, get G(){ return G; }, get HAND(){ return HAND; }, get LASTK(){ return LASTK; },
+    fmt$, pcS, dec, derive, amt, simple, buildSteps, makeQ, makeGrow, makeDep, makeBack, setQuestion, next, back, again, showAll, newQ, draw,
+    setMode, setProbe, exQ, camNow, tableSpec, benchTip, stepA, shell:() => shell
+  };
+
+
+})();
+
+</script>
+</body>
+</html>

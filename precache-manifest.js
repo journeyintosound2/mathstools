@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "6a92df9844",
+ "version": "dc316e7be4",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -910,6 +910,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
+  "interactive-tools/stage-5/number/compound-interest/index.html",
   "interactive-tools/stage-5/number/earning-money/index-1.html",
   "interactive-tools/stage-5/number/earning-money/index.html",
   "interactive-tools/stage-5/number/simple-interest/index.html",
