@@ -240,8 +240,8 @@
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
             <a class="toolLink" href="/interactive-tools/stage-5/number/simple-interest/">Simple Interest<small>The straight-line relationship this one grows out of</small></a>
-            <span class="toolLink soon">Worksheet Creator<small>Coming soon</small></span>
-            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+            <a class="toolLink" href="/worksheet-creators/stage-5/number/compound-interest.html">Worksheet Creator<small>Year-by-year tables, the multiplier, depreciation and the curve, Sweet to Spicy, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/compound-interest.html">Student Quiz<small>Ten questions, Sweet to Spicy, with these bars and a calculator</small></a>
           </nav>
         </div>
         <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
@@ -1043,6 +1043,17 @@
   }
 
   /* ---------------- working backwards ---------------- */
+  /* when bar k is born (0 to 1), for the table as well as the bars */
+  function bornBack(k){
+    const q = S.q, n = q.n;
+    if(q.find === "T"){
+      if(k === 0) return eA(IX.start, .1, .55);
+      if(k === 1) return eA(IX.mul, .2, .7);
+      const d = n - 1, a = .28 + .62 * (k - 2) / d; return eA(IX.rest, a, Math.min(1, a + Math.max(.62 / d, .18)));
+    }
+    if(k === n) return eA(IX.start, .1, .55);
+    const a = .12 + .7 * (n - 1 - k) / n; return eA(IX.rest, a, Math.min(1, a + Math.max(.7 / n, .2)));
+  }
   function drawBack(){
     const q = S.q, n = q.n, fs = G.fs, cam = camNow(), V = slot(cam), { sw, bw, cx, Y } = V, A = k => amt(q, k), ms = mS(q), T = q.find === "T";
     axes(cam, q, V);
@@ -1109,16 +1120,6 @@
   }
 
   /* ---------------- the table of values: built a row at a time, in step with the bars ---------------- */
-  function bornBack(k){
-    const q = S.q, n = q.n;
-    if(q.find === "T"){
-      if(k === 0) return eA(IX.start, .1, .55);
-      if(k === 1) return eA(IX.mul, .2, .7);
-      const d = n - 1, a = .28 + .62 * (k - 2) / d; return eA(IX.rest, a, Math.min(1, a + Math.max(.62 / d, .18)));
-    }
-    if(k === n) return eA(IX.start, .1, .55);
-    const a = .12 + .7 * (n - 1 - k) / n; return eA(IX.rest, a, Math.min(1, a + Math.max(.7 / n, .2)));
-  }
   const cmpOn = () => S.q.mode !== "back" && (S.step > IX.split || (S.step === IX.split && S.pr >= .5));
   function cmpRows(q, upTo, from){
     const d = upTo - from, st = d <= 10 ? 1 : d <= 24 ? 2 : 5, out = [];

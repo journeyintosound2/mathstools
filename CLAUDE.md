@@ -94,6 +94,46 @@
 > The bridge also has **NO network access**, so `git push` is always Jeff's
 > Terminal, never Claude's.
 >
+> **NEW (2026-12-06): COMPOUND INTEREST — STUDENT QUIZ.** `online-quizzes/stage-5/number/compound-interest.html` + `compound-interest-quiz/`
+> (registry `compound-interest-quiz`, tool `compound-interest-student-quiz`, masteryTopic `compound-interest`, MA5-FIN-C-02 idea
+> `compound-depreciation`). **Built by `python3 tools/compound-interest-quiz/build.py`**: the teaching tool's bar engine is cut from
+> `tools/tool-shell/src/compound-interest.html` by its section comments (money, `series`→`who`, the steps, the drawing) and gets three
+> asserted hooks (`MASK` in `text()` and `pill()`, no text-size setting), then `quiz-src.js` is joined on. **Change the tool's engine →
+> re-run build.py** (it stamps `?v=` in the shell). Same pattern as the Simple Interest quiz; project doc `claude/compound-interest-quiz.md`.
+> * Levels (10 questions), a ladder of what is asked: Sweet = the next year, year-by-year tables (one box marked ?), the multiplier for an
+>   increase, two and three years. Mild = multipliers for a decrease and back to a rate, amounts and interest with a power, depreciation,
+>   overall change, a mistake. Medium = rate per period and number of periods, half-yearly/quarterly/monthly amounts, depreciation with any
+>   numbers, compound minus simple, the principal, a mistake. Spicy = monthly, find the time (target, doubling, half value), the principal,
+>   two offers (MC), a mistake.
+> * Model panel = the tool's bars for THIS question, stepped with Show me. `it.mEnd` is where the story stops before the question is
+>   settled (`A1`, `A2`, `y3`, `mul`, `rate`, `pow`, `int`); `it.mEndS` is where it runs to afterwards (find the time and the principal
+>   stop at the multiplier until settled, because the bars would give the answer away). `cutAt()` trims `ST` and resets `IX`.
+>   Answer tokens read "?" everywhere until settled.
+> * Marking as the other quizzes (first check scores; known slips get their own message: simple interest used, × m × n, one period only,
+>   yearly rate used each period, years used as the power, × 1.15 for a loss…). Free nudges: more than 2 decimal places, a decimal for a
+>   percentage, 106 for × 1.06. **Calculator has a power key** (`^`, right-associative; `−2^2 = −4`). `?calc=0` hides it.
+>   types[] object shape `ci-next, ci-table, ci-mult, ci-amount, ci-interest, ci-dep, ci-period, ci-compare, ci-overall, ci-principal,
+>   ci-time, ci-mistake` + `level:x` + `calc:…`. No typed answer saved. Test hook `window.__CIQ__`.
+> * Verified (Playwright): 400 generated questions / 8,698 model frames (arithmetic re-derived, own answer accepted, slips refused, every
+>   reason equation true, answer never drawn early, no label off the board), 151 behaviour checks (all four levels to 10/10 twice with the
+>   save payload, marking rules, model both ways, calculator, no page or card scroll at 1366×768, 1280×720, 1024×768, 1920×1080, 390 wide).
+>
+> **NEW (2026-12-06): COMPOUND INTEREST — WORKSHEET CREATOR.** `worksheet-creators/stage-5/number/compound-interest.html`, on the
+> worksheet frame: source `tools/worksheet-frame/src/compound-interest.html` + `_ci_core.js` (MAP line `'compound-interest': (…, 'ci')` in
+> `rebuild.py`; rebuild with `python3 tools/worksheet-frame/rebuild.py . compound-interest`). Project doc `claude/compound-interest-worksheet.md`.
+> * Sections: A Year by year (the tool's table) · B The multiplier · C Compound interest (amount, interest, A = P(1 + R)ⁿ) · D Other
+>   compounding periods · E Depreciation · F Compound and simple, side by side (table + difference) · G The curve (plot the table; simple
+>   interest line dashed; depreciation on Spicy) · H Work backwards (÷ the multiplier; time and rate by trial) · I Spot the mistake ·
+>   J Offers, population, inflation, decay (extra, off) · K Fluency (off). Every maker handles all four levels.
+> * **Rounding rule:** a year-by-year table rounds to the cent every year (`yby()`), as a student does; a formula answer is rounded once.
+>   Sweet/Mild tables use numbers that never need rounding (`tidy`). `nums()` returns `.bad` when fixed numbers cannot fit (half a cent):
+>   the caller picks again.
+> * The helpers down to "parts" in `_ci_core.js` are the Simple Interest core's, copied unchanged (tableHTML, graphSVG, P$/PN/PR/PT).
+>   `q.tblTop` puts a wide table of values across the card above the graph. Worked example draws the tool's bars (`barsSVG`).
+> * Verified (Playwright): 2,640 generated questions, 7,446 key equations re-evaluated (powers, %, ≈ to the printed decimal place), every
+>   part's value traced to its own working; 180 layout checks over 30 configurations (nothing past a page or card, no answers on student
+>   pages, key mirrors the paper); PDF pages = preview; no sideways scroll at 390.
+>
 > **NEW (2026-12-06): COMPOUND INTEREST AND DEPRECIATION — TEACHING TOOL.** `interactive-tools/stage-5/number/compound-interest/`,
 > source `tools/tool-shell/src/compound-interest.html` (edit it, then `python3 build.py src/compound-interest.html
 > ../../interactive-tools/stage-5/number/compound-interest/index.html` from `tools/tool-shell/`). Under **MA5-FIN-C-02** idea
@@ -128,7 +168,7 @@
 >   label inside the board, answer never drawn early, same frame from either direction), 2,917 maths lines re-evaluated as printed,
 >   slider sweep; 78 behaviour checks (steps both ways with real animation, tabs, own-question refusals, probe, settings, panel,
 >   full screen, layouts 1366×768, 1280×720, 1024×768, 1920×1080, 390 wide with no sideways scroll).
-> * Not built: worksheet creator and student quiz (greyed in its Tools menu).
+> * Tools menu: Simple Interest, Worksheet Creator, Student Quiz (all live). `bornBack` lives in the drawing section so the quiz's engine cut is self-contained.
 >
 > **NEW (2026-12-06): SIMPLE INTEREST — STUDENT QUIZ.** `online-quizzes/stage-5/number/simple-interest.html` + `simple-interest-quiz/`
 > (registry `simple-interest-quiz`, tool `simple-interest-student-quiz`, masteryTopic `simple-interest`, MA5-FIN-C-01 idea

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "dc316e7be4",
+ "version": "f9c7e82fae",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1232,6 +1232,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry-d.html",
   "online-quizzes/stage-5/measurement-space/volume-a.html",
   "online-quizzes/stage-5/measurement-space/volume-b.html",
+  "online-quizzes/stage-5/number/compound-interest-quiz/quiz.css",
+  "online-quizzes/stage-5/number/compound-interest-quiz/quiz.js",
+  "online-quizzes/stage-5/number/compound-interest.html",
   "online-quizzes/stage-5/number/earning-money-quiz/quiz.css",
   "online-quizzes/stage-5/number/earning-money-quiz/quiz.js",
   "online-quizzes/stage-5/number/earning-money.html",
@@ -1504,6 +1507,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/unit-circle-trig.html",
   "worksheet-creators/stage-5/measurement-space/volume-a/index.html",
   "worksheet-creators/stage-5/measurement-space/volume-b/index.html",
+  "worksheet-creators/stage-5/number/compound-interest.html",
   "worksheet-creators/stage-5/number/earning-money.html",
   "worksheet-creators/stage-5/number/financial-mathematics-a/index.html",
   "worksheet-creators/stage-5/number/financial-mathematics-b/index.html",

@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Compound Interest and Depreciation — Worksheet Generator | Mills Maths Tools</title>
+  <meta name="description" content="Differentiated A4 worksheets on compound interest and depreciation (Stage 5, MA5-FIN-C-02): year-by-year tables, the multiplier and its power, A = P(1 + R)^n, half-yearly, quarterly and monthly compounding, depreciation, compound against simple interest, the curve on a graph, working backwards and spot the mistake. Sweet to Spicy, with an answer key." />
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --shadow:0 14px 40px rgba(0,0,0,.10);
+      --radius:18px;
+      --blue:#2563eb;
+      --green:#16a34a;
+      --red:#dc2626;
+      --sweet1:#4ade80;  --sweet2:#16a34a;
+      --mild1:#facc15;   --mild2:#d97706;
+      --medium1:#fb923c; --medium2:#ea580c;
+      --spicy1:#f87171;  --spicy2:#b91c1c;
+      --footer-h:44px;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+      --uiFont:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--uiFont); padding-bottom:var(--footer-h); }
+    .wrap{ max-width:1280px; margin:14px auto 32px; padding:0 14px; }
+    .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; }
+    .title{ margin:0 0 4px; font-size:28px; font-weight:1000; letter-spacing:.2px; }
+    .subtitle{ margin:0 0 14px; color:var(--muted); font-weight:850; font-size:15px; line-height:1.4; }
+    .subtitle a{ color:var(--blue); text-decoration:none; font-weight:1000; }
+
+    .controls{ display:grid; gap:10px; }
+    .band{ border:1px solid var(--border); border-radius:18px; padding:12px 14px; background:linear-gradient(180deg,#ffffff,#f9fafb); }
+    .bandHead{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:1000; color:var(--muted); margin:0 0 9px; }
+    .bandGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; align-items:end; }
+    .bandRow{ display:flex; gap:16px 22px; flex-wrap:wrap; align-items:center; }
+    label{ display:block; margin:0 0 7px; font-size:15px; font-weight:950; }
+    select, input[type="number"]{ border:2px solid #e5e7eb; border-radius:14px; padding:12px 13px; font-size:15px; font-weight:900; width:100%; background:#fff; color:var(--ink); font-family:inherit; }
+    select:focus, input:focus{ outline:none; border-color:var(--blue); }
+    .sw{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; user-select:none; font-weight:900; font-size:14.5px; margin:0; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:46px; height:27px; border-radius:999px; background:#cbd5e1; transition:.16s ease; flex:0 0 auto; }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.28); transition:.16s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(19px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .sw input:disabled + .track{ opacity:.45; }
+
+    /* what we're practising: area, perimeter or both */
+    .seg{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .seg button{ appearance:none; border:none; background:transparent; border-radius:11px; padding:10px 16px; font:inherit; font-weight:950; font-size:15px; color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; }
+    .seg button .sym{ font-family:var(--mathFont); font-size:20px; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:#e2e8f0; color:#334155; }
+    .seg button[aria-pressed="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .seg button[aria-pressed="true"] .sym{ background:var(--blue); color:#fff; }
+    .seg button[data-focus="perim"][aria-pressed="true"] .sym{ background:#7c3aed; }
+    .seg button[data-focus="both"][aria-pressed="true"] .sym{ background:linear-gradient(135deg,var(--blue),#7c3aed); }
+
+    /* levels: tick one or several; each section climbs through the ticked ones */
+    .lvChips{ display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:8px; }
+    .lvChip{ position:relative; display:flex; align-items:center; gap:10px; margin:0; border:1.5px solid var(--border); border-radius:14px; padding:9px 11px; cursor:pointer; background:#fff; transition:.14s ease; }
+    .lvChip input{ position:absolute; opacity:0; width:0; height:0; }
+    .lvChip .dot{ width:22px; height:22px; border-radius:7px; border:2px solid #cbd5e1; display:grid; place-items:center; flex:0 0 auto; color:#fff; font-size:13px; font-weight:1000; }
+    .lvChip .txt{ font-size:14px; font-weight:950; line-height:1.2; }
+    .lvChip small{ display:block; font-family:var(--mathFont); font-size:15px; font-weight:600; color:var(--muted); }
+    .lvChip input:checked ~ .dot{ background:var(--lc); border-color:var(--lc); }
+    .lvChip input:checked ~ .dot::after{ content:"\2713"; }
+    .lvChip:has(input:checked){ border-color:var(--lc); box-shadow:inset 4px 0 0 var(--lc); }
+    .lvChip input:focus-visible ~ .dot{ box-shadow:0 0 0 4px rgba(37,99,235,.25); }
+    .quick{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:9px; font-size:13px; font-weight:900; color:var(--muted); }
+    .quick button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-weight:950; font-size:13px; color:#334155; cursor:pointer; }
+    .quick button:hover{ border-color:var(--blue); color:var(--blue); }
+
+    /* the problem types: a checkbox, what it asks, and what it looks like */
+    .typeGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; }
+    .typeOpt{ border:1.5px solid var(--border); border-radius:16px; padding:11px 13px 12px; background:#fff; display:flex; flex-direction:column; gap:7px; transition:.15s ease; }
+    .typeOpt.on{ border-color:var(--tc); box-shadow:inset 4px 0 0 var(--tc); }
+    .typeOpt.na{ opacity:.45; }
+    .typeTop{ display:flex; align-items:center; gap:10px; }
+    .typeTop .sw{ font-size:15px; }
+    .typeLetter{ width:26px; height:26px; border-radius:8px; background:var(--tc); color:#fff; font-weight:1000; display:grid; place-items:center; font-size:14px; flex:0 0 auto; }
+    .typeTag{ margin-left:auto; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:1000; border-radius:999px; padding:3px 8px; flex:0 0 auto; }
+    .typeTag.area{ background:#eff6ff; color:#1d4ed8; }
+    .typeTag.perim{ background:#f5f3ff; color:#6d28d9; }
+    .typeTag.both{ background:#f1f5f9; color:#334155; }
+    .typeDesc{ font-size:13px; font-weight:800; color:var(--muted); line-height:1.4; margin:0; }
+    .typeEx{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:11px; padding:7px 10px; font-size:13.5px; font-weight:850; }
+    .typeEx .exLab{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:1000; color:var(--muted); }
+    .typeEx .m{ font-family:var(--mathFont); font-size:17px; font-weight:600; white-space:nowrap; }
+    .typeEx .arrow{ color:#94a3b8; font-weight:1000; }
+    .typeEx svg{ height:46px; width:auto; display:block; }
+    .cntRow{ display:flex; align-items:center; gap:10px; }
+    .cntRow label{ margin:0; font-size:13px; color:var(--muted); white-space:nowrap; }
+    .cntRow input{ width:78px; padding:8px 10px; }
+    .totalRow{ display:flex; align-items:center; gap:10px; margin-top:10px; font-weight:950; font-size:14px; flex-wrap:wrap; }
+    .pill{ background:#eef2ff; color:#1d4ed8; border-radius:999px; padding:5px 12px; font-weight:1000; font-size:13px; }
+    .note{ margin:9px 0 0; font-size:12.6px; font-weight:800; color:var(--muted); line-height:1.5; }
+    .note b{ color:var(--ink); }
+    .note a{ color:var(--blue); font-weight:1000; text-decoration:none; }
+    .note.warn{ color:#991b1b; font-size:14px; }
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
+    button.primary, button.ghost, button.danger{ border-radius:14px; padding:13px 18px; font-size:15px; font-weight:1000; cursor:pointer; border:2px solid transparent; font-family:inherit; }
+    button.primary{ background:var(--blue); color:#fff; }
+    button.primary:hover{ background:#1d4ed8; }
+    button.ghost{ background:#fff; color:var(--ink); border-color:var(--border); }
+    button.ghost:hover{ border-color:#c7ccd4; }
+    button.danger{ background:#fff; color:var(--red); border-color:#fecaca; }
+    button.danger:hover{ background:#fef2f2; }
+    .outWrap{ margin-top:8px; }
+
+    /* =====================================================================
+       THE PAPER — 196 × 281 mm on screen AND in print (the printable area of
+       A4 at the print margins), so what the preview shows is what prints.
+       ===================================================================== */
+    .page{
+      margin:14px auto 0; background:#fff; border:1px solid var(--border);
+      border-radius:14px; box-shadow:0 10px 26px rgba(15,23,42,.08); overflow:hidden;
+      width:196mm; height:281mm; display:flex; flex-direction:column;
+      --fs:1; --lineH:10mm;
+    }
+    .page.d-roomy{ --fs:1.16; --lineH:11.5mm; }
+    .page.d-normal{ --fs:1; --lineH:9.5mm; }
+    .page.d-tight{ --fs:.88; --lineH:8mm; }
+    .pageHeader{ padding:4mm 5mm 2.6mm; border-bottom:2.2px solid #111827; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .hdrTitle{ font-weight:1000; font-size:16px; line-height:1.1; }
+    .hdrSub{ color:var(--muted); font-weight:850; font-size:11px; margin-top:2px; white-space:nowrap; }
+    .nameDate{ display:flex; gap:8px; align-items:flex-end; }
+    .lineField{ display:flex; flex-direction:column; gap:3px; width:34mm; }
+    .lineLabel{ font-size:10px; font-weight:950; color:var(--muted); }
+    .lineBox{ height:6mm; border-bottom:1.6px solid #111827; }
+    .sheet{ padding:3.2mm 5mm 2mm; flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+
+    /* worked example, page 1 */
+    .exStrip{ display:flex; gap:4mm; align-items:center; border:1.5px solid #c7d2fe; background:#f5f7ff; border-radius:3.4mm; padding:2mm 3mm; margin-bottom:3mm; }
+    .exStrip .exHead{ font-size:calc(10.5px * var(--fs)); font-weight:1000; letter-spacing:.1em; text-transform:uppercase; color:#3730a3; }
+    .exStrip .exBody{ display:flex; flex-direction:column; gap:1.2mm; min-width:0; }
+    .exStrip .exLine{ font-family:var(--mathFont); font-weight:700; font-size:calc(15.5px * var(--fs)); line-height:1.25; }
+    .exStrip .exLine .k{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); letter-spacing:.04em; margin-right:1.5mm; }
+    .exStrip svg{ flex:0 0 auto; display:block; }
+    .bw .exStrip{ background:#fff; border-color:#9ca3af; }
+    .bw .exStrip .exHead{ color:#111827; }
+
+    .section{ margin-bottom:3mm; }
+    .secHead{ display:flex; align-items:center; gap:2.4mm; padding:1.6mm 2.4mm; margin-bottom:2.2mm; border-radius:3mm; background:var(--sc-bg); border:1.4px solid var(--sc); }
+    .secLetter{ font-weight:1000; font-size:calc(14px * var(--fs)); background:var(--sc); color:#fff; border-radius:2mm; padding:.6mm 2.2mm; flex:0 0 auto; }
+    .secText{ font-weight:950; font-size:calc(13.4px * var(--fs)); color:#111827; line-height:1.3; }
+    .secCont{ margin-left:auto; font-size:11px; font-weight:900; color:var(--muted); flex:0 0 auto; }
+
+    .qGrid{ display:grid; gap:3mm; grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); margin-bottom:3mm; }
+    .qCard{ border:1.4px solid #d7dce3; border-radius:3.4mm; padding:2.4mm 3mm 3mm; display:flex; flex-direction:column; gap:1.8mm; break-inside:avoid; background:#fff; min-width:0; }
+    .qCard.full{ grid-column:1 / -1; }
+    .qTop{ display:flex; align-items:center; gap:2.2mm; width:100%; min-width:0; overflow:hidden; }
+    .qNum{ width:calc(22px * var(--fs)); height:calc(22px * var(--fs)); border-radius:999px; color:#fff; display:flex; align-items:center; justify-content:center; font-size:calc(11.5px * var(--fs)); font-weight:1000; flex:0 0 auto; }
+    .qNum.sweet{ background:linear-gradient(180deg,var(--sweet1),var(--sweet2)); }
+    .qNum.mild{ background:linear-gradient(180deg,var(--mild1),var(--mild2)); }
+    .qNum.medium{ background:linear-gradient(180deg,var(--medium1),var(--medium2)); }
+    .qNum.spicy{ background:linear-gradient(180deg,var(--spicy1),var(--spicy2)); }
+    .expr{ font-family:var(--mathFont); font-weight:600; font-size:calc(21px * var(--fs)); line-height:1.15; white-space:nowrap; }
+    .expr .x{ color:#1d4ed8; } .expr .y{ color:#c2410c; }
+    .bw .expr .x, .bw .expr .y{ color:inherit; }
+    .qTop .ln{ flex:1 1 auto; min-width:12mm; max-width:34mm; height:calc(var(--lineH) * .8); border-bottom:1.6px solid #111827; }
+    .qTop .unit{ font-family:var(--mathFont); font-weight:600; font-size:calc(17px * var(--fs)); }
+    .qTop .word{ font-weight:950; font-size:calc(13.5px * var(--fs)); white-space:nowrap; }
+    .pic{ display:flex; justify-content:center; }
+    .pic svg{ display:block; overflow:visible; }
+    .picPair{ display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+    .picBox{ border:1.2px dashed #cbd5e1; border-radius:3mm; padding:1.4mm; display:flex; flex-direction:column; gap:1.4mm; }
+    .picCap{ font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-align:center; letter-spacing:.06em; text-transform:uppercase; }
+
+    .ansLine{ display:flex; align-items:flex-end; gap:2mm; font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); }
+    .ansLine .ln{ flex:1 1 auto; height:var(--lineH); border-bottom:1.6px solid #111827; }
+    .ansLine .ln.sm{ flex:0 0 20%; }
+    .ansLine .ln.xs{ flex:0 0 13%; }
+    .ansLine .lab{ font-family:var(--uiFont); font-size:calc(10.5px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; align-self:center; white-space:nowrap; }
+    .ansLine .u{ font-size:.85em; }
+    .ticks{ display:flex; flex-wrap:wrap; align-items:center; gap:1.5mm 3mm; font-weight:900; font-size:calc(12px * var(--fs)); color:#374151; padding-top:1mm; }
+    .ticks .tb{ display:inline-block; width:3.6mm; height:3.6mm; border:1.5px solid #111827; border-radius:.8mm; vertical-align:-.5mm; margin-right:1mm; }
+    .say{ display:flex; flex-direction:column; }
+    .wl{ height:var(--lineH); border-bottom:1.5px solid #9aa3af; }
+    .workHead{ font-size:calc(10px * var(--fs)); font-weight:1000; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+    .work{ border:1.4px dashed #9aa3af; border-radius:3mm; padding:1mm 2.4mm 0; }
+    .qCard.flu{ padding:2.2mm 3mm; }
+    .qCard.flu .qTop{ align-items:flex-end; }
+    .qCard.flu .qNum{ align-self:center; }
+    .qCard.flu .qTop .ln{ max-width:none; }
+    .qCard.flu .fluAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(19px * var(--fs)); color:#15803d; white-space:nowrap; }
+
+    /* whatever a page leaves is a question the student makes for themselves */
+    .yourTurn{ border:1.8px dashed #c4b5fd; border-radius:3.4mm; padding:2.4mm 3mm 3mm; background:#fdfcff; display:flex; flex-direction:column; gap:2mm; margin-bottom:3mm; }
+    .ytHead{ display:flex; align-items:center; gap:2mm; font-weight:1000; font-size:calc(13.5px * var(--fs)); color:#6d28d9; }
+    .ytHead .star{ font-size:1.2em; }
+    .ytText{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.35; }
+    .drawBox{ border:1.8px dashed #9aa3af; border-radius:3mm; height:var(--drawH,42mm); background-image:linear-gradient(#e5e7eb 1px, transparent 1px),linear-gradient(90deg,#e5e7eb 1px, transparent 1px); background-size:5mm 5mm; background-position:-1px -1px; }
+    .bw .yourTurn{ background:#fff; border-color:#9ca3af; }
+    .bw .ytHead{ color:#111827; }
+
+    /* answer key */
+    .isKey .qCard{ border-color:#bbf7d0; background:#f7fdf9; }
+    .keyAns{ font-family:var(--mathFont); font-weight:700; font-size:calc(16.5px * var(--fs)); color:#15803d; line-height:1.35; }
+    .keyAns .lab{ font-family:var(--uiFont); font-size:calc(10px * var(--fs)); font-weight:1000; color:#166534; letter-spacing:.05em; text-transform:uppercase; margin-right:1.4mm; }
+    .keyWhy{ font-size:calc(11.2px * var(--fs)); font-weight:850; color:#374151; line-height:1.4; }
+
+    /* black and white, for the photocopier */
+    .bw .secHead{ background:#fff !important; border-color:#111827 !important; }
+    .bw .secLetter{ background:#111827 !important; }
+    .bw .qNum{ background:#111827 !important; }
+    .bw .isKey .qCard, .isKey.bw .qCard{ background:#fff; border-color:#9ca3af; }
+
+    .pageFooter{ padding:1.4mm 5mm 2mm; border-top:1px solid rgba(229,231,235,.95); display:flex; align-items:center; justify-content:space-between; font-weight:900; color:var(--muted); font-size:10px; }
+    .pageFooter a{ color:#2563eb; text-decoration:none; font-weight:1000; }
+    .measure{ position:absolute; left:-10000px; top:0; visibility:hidden; }
+    .mmtFooter{ position:fixed; left:0; right:0; bottom:0; height:var(--footer-h); display:flex; align-items:center; justify-content:center; padding:0 12px; background:rgba(255,255,255,.92); border-top:1px solid rgba(229,231,235,.95); backdrop-filter:blur(8px); z-index:500; font-weight:900; color:#111827; text-align:center; font-size:13px; }
+    .mmtFooter a{ color:#2563eb; text-decoration:none; font-weight:950; }
+
+    @media print{
+      @page{ size:A4; margin:8mm 7mm; }
+      html, body{ width:196mm; height:auto; }
+      body{ background:#fff; padding-bottom:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .wrap{ max-width:none; margin:0; padding:0; }
+      .card{ box-shadow:none; border-radius:0; padding:0; }
+      .controls, .title, .subtitle, .mmtFooter{ display:none !important; }
+      .outWrap{ margin:0; }
+      .page{ height:280.5mm; }
+      .page{ margin:0; border:none; border-radius:0; box-shadow:none; page-break-after:always; }
+      .page:last-child{ page-break-after:auto; }
+    }
+    /* ---------- shared extras (from the triangle and trapezium generators) ---------- */
+    .kSub{ display:block; font-size:12px; font-weight:800; color:var(--muted); }
+    .typeEx svg{ height:58px; }
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qText{ font-weight:850; font-size:calc(13px * var(--fs)); line-height:1.4; color:#1f2937; }
+    .qText b{ font-weight:1000; }
+    .split{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4mm; align-items:center; }
+    .split .side{ display:flex; flex-direction:column; gap:1.8mm; min-width:0; }
+    .said{ font-weight:850; font-size:calc(12.5px * var(--fs)); color:#374151; line-height:1.4; }
+    .saidM{ font-family:var(--mathFont); font-weight:700; font-size:calc(17px * var(--fs)); color:#111827; margin-top:1mm; padding:1.2mm 2.4mm; border:1.2px dashed #cbd5e1; border-radius:2.4mm; display:inline-block; }
+    .ticks .tb{ font-style:normal; }
+    .qCard.full .pic{ justify-content:flex-start; }
+    .ansLine .lab.big{ text-transform:none; letter-spacing:0; font-size:calc(13.5px * var(--fs)); font-weight:950; color:#111827; }
+    /* ---------- frame additions (worksheet audit 2026-11-30) ---------- */
+    .typeGrid .typeOpt .typeEx .m + .m{ margin-left:2px; }
+    .gapBox{ display:inline-block; min-width:12mm; border-bottom:1.6px solid #111827; height:1.05em; vertical-align:-.15em; margin:0 1mm; }
+    .gapBox.sm{ min-width:8mm; }
+    .keyFill{ color:#15803d; font-weight:800; }
+    .tbl{ border-collapse:collapse; font-family:var(--mathFont); font-weight:600; font-size:calc(15px * var(--fs)); }
+    .tbl th, .tbl td{ border:1.3px solid #111827; padding:1mm 2.4mm; text-align:center; min-width:9mm; height:calc(var(--lineH) * .78); }
+    .tbl th{ background:#f1f5f9; font-family:var(--uiFont); font-size:calc(11px * var(--fs)); font-weight:1000; }
+    .bw .tbl th{ background:#fff; }
+    .isKey .tbl td.k{ color:#15803d; font-weight:800; }
+    .qCard .pic.left{ justify-content:flex-start; }
+    @media (max-width:700px){
+      .wrap{ padding:0 8px; } .card{ padding:12px; } .title{ font-size:22px; }
+      .typeEx .m{ white-space:normal; }
+    }
+
+    /* ---------- Compound Interest's own pieces ---------- */
+    .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
+    .qHead{ display:flex; align-items:flex-start; gap:2.2mm; }
+    .qHead .qNum{ margin-top:.3mm; }
+    .qHead .qText{ margin:0; flex:1 1 auto; min-width:0; }
+    .qText b{ font-weight:1000; color:#0f172a; }
+    .pt{ display:flex; gap:1.6mm; align-items:baseline; font-weight:850; font-size:calc(12.4px * var(--fs)); line-height:1.38; color:#1f2937; }
+    .ptL{ font-weight:1000; color:#334155; flex:0 0 auto; min-width:5.4mm; }
+    .ptQ{ min-width:0; }
+    .parts{ display:grid; grid-template-columns:repeat(var(--pc, 1), minmax(0, 1fr)); gap:2.2mm 6mm; margin-top:1.4mm; }
+    .part{ display:flex; flex-direction:column; gap:.6mm; min-width:0; }
+    .part .ansLine{ margin-top:auto; }
+    .part .ansLine .pre{ font-family:var(--mathFont); }
+    .part .keyAns{ padding-left:7mm; }
+    .part .keyWhy{ padding-left:7mm; }
+    .qCard > .part .keyAns, .qCard > .part .keyWhy{ padding-left:0; }
+    .figTop{ display:flex; justify-content:flex-start; margin:1.6mm 0 .6mm; overflow:hidden; }
+    .figTop svg{ max-width:100%; height:auto; }
+    .figRow{ display:flex; gap:5mm; align-items:flex-start; margin-top:1.4mm; }
+    .figRow .figL{ flex:0 0 auto; }
+    .figRow .figR{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2mm; }
+    .figRow .figR .parts{ --pc:1 !important; margin-top:0; }
+    .nc{ font-family:var(--uiFont); font-size:.6em; font-weight:800; color:#166534; margin-left:1.2mm; white-space:nowrap; }
+    .tbl{ margin:0; }
+    .tbl td.b{ min-width:11mm; }
+    .tbl.sheet th:first-child, .tbl.rates th:first-child, .tbl.jobs th:first-child{ text-align:left; white-space:nowrap; }
+    .tbl.sheet td, .tbl.sheet th{ padding:.8mm 1.8mm; font-size:calc(13px * var(--fs)); }
+    .tbl.sheet th{ font-size:calc(10.4px * var(--fs)); }
+    .tbl.jobs td{ font-family:var(--uiFont); font-weight:800; font-size:calc(12px * var(--fs)); text-align:left; padding:1.2mm 3mm; }
+    .tbl.rates td{ font-family:var(--uiFont); font-weight:800; font-size:calc(11.5px * var(--fs)); }
+    .bw .tbl th{ background:#fff; }
+    .eqn{ white-space:nowrap; }
+    .keyWhy .eqn{ white-space:normal; }
+    .said{ font-weight:850; font-size:calc(12.4px * var(--fs)); color:#374151; line-height:1.4; flex:1 1 auto; min-width:0; }
+    .saidM{ font-family:var(--mathFont); font-weight:700; font-size:calc(15.5px * var(--fs)); color:#111827; margin-top:1mm; padding:1.2mm 2.6mm; border:1.2px dashed #cbd5e1; border-radius:2.4mm; display:table; line-height:1.45; }
+    .qCard.flu .fluE{ font-family:var(--mathFont); font-weight:600; font-size:calc(15.5px * var(--fs)); line-height:1.2; min-width:0; }
+    .qCard.flu .qTop{ flex-wrap:nowrap; }
+    .typeEx .m{ font-family:var(--mathFont); font-weight:600; }
+    .typeEx .chip{ display:inline-block; font-family:var(--mathFont); font-size:14px; font-weight:600; border:1.4px solid #94a3b8; border-radius:6px; padding:1px 6px; margin-right:3px; background:#fff; }
+    .typeTag.extra{ background:#f1f5f9; color:#475569; }
+    .nl2{ display:flex; flex-direction:column; gap:.4mm; }
+    .nlCap{ font-size:calc(9.6px * var(--fs)); font-weight:1000; letter-spacing:.07em; text-transform:uppercase; margin-top:.6mm; }
+    .nlCap.c1{ color:#b45309; } .nlCap.c2{ color:#0f766e; }
+    .bw .nlCap{ color:#111827; }
+    .tbl.ci th{ white-space:nowrap; }
+    .tbl.ci th:first-child, .tbl.ci td:first-child{ min-width:9mm; }
+    .tbl.ci td{ min-width:21mm; font-size:calc(13.5px * var(--fs)); padding:.9mm 2mm; }
+    .tbl.ci td.b{ min-width:21mm; }
+    .tbl.vals td, .tbl.vals th{ min-width:13mm; padding:.9mm 2mm; font-size:calc(13.5px * var(--fs)); }
+    .tbl.vals th{ font-size:calc(10.4px * var(--fs)); white-space:nowrap; }
+    .tbl.vals td.b{ min-width:16mm; }
+    .eqn sup, .keyAns sup, .qText sup, .saidM sup, .fluE sup, .exLine sup, .typeEx sup, .ptQ sup{ font-size:.62em; vertical-align:.6em; line-height:0; }
+    .figRow .figL .tbl{ margin-top:.6mm; }
+  </style>
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Compound Interest and Depreciation &mdash; Worksheet Generator</h1>
+      <p class="subtitle">Printable A4 worksheets from the <a href="/interactive-tools/stage-5/number/compound-interest/">Compound Interest</a> teaching tool (and its <a href="/online-quizzes/stage-5/number/compound-interest.html">Student Quiz</a>). Stage 5, <b>MA5-FIN-C-02</b>: solve problems involving compound interest and depreciation. Each period's interest is a percentage of what is there <b>now</b>, so the same <b>multiplier</b> is used every period, and the graph is a <b>curve</b>, not a line.</p>
+
+      <div class="controls">
+        <div class="band">
+          <p class="bandHead">The numbers &mdash; tick one level, or several for a ladder</p>
+          <div class="lvChips" id="lvChips"></div>
+          <div class="quick">Quick sets:
+            <button type="button" data-quick="sweet,mild">Getting started</button>
+            <button type="button" data-quick="mild,medium">Core Stage 5</button>
+            <button type="button" data-quick="medium,spicy">Extension</button>
+            <button type="button" data-quick="sweet,mild,medium,spicy">All four &mdash; a full ladder</button>
+          </div>
+          <p class="note">One level ticked: every question is that level. Several ticked: each section climbs through them, easiest first. <b>Sweet</b>: one year at a time, round numbers, two or three years, nothing to round. <b>Mild</b>: the multiplier and its power, friendly rates, three to five years, half-yearly compounding, a first look at depreciation. <b>Medium</b>: any principal and rate, the formula, quarterly and monthly compounding, depreciation. <b>Spicy</b>: interest on interest, working backwards by trial, yearly against monthly, overall percentage change.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The answer space</p>
+          <div class="bandGrid">
+            <div>
+              <label for="workSel">Answer space</label>
+              <select id="workSel">
+                <option value="lines" selected>A working line, then the answer</option>
+                <option value="answer">The answer only</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Tables, graphs and explanation questions always keep their own space. A calculator with a power key is expected from Mild upwards; on Sweet every answer can be found one year at a time.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">Problem types &mdash; tick the ones you want, and how many</p>
+          <div class="typeGrid" id="typeGrid"></div>
+          <div class="totalRow"><span>On the paper:</span><span class="pill" id="totalPill">0 questions</span></div>
+          <p class="note">The order is the lesson: a <b>year-by-year table</b> (the interest changes, because 100% changes), then the <b>multiplier</b> that never changes, <b>final amounts</b> with a power, <b>other compounding periods</b>, <b>depreciation</b>, <b>compound against simple</b>, the <b>curve</b> on a graph, <b>working backwards</b> and <b>spot the mistake</b>. Sections marked <b>extra</b> are off until ticked.</p>
+        </div>
+
+        <div class="band">
+          <p class="bandHead">The paper</p>
+          <div class="bandGrid">
+            <div>
+              <label for="densitySel">Spacing</label>
+              <select id="densitySel">
+                <option value="roomy">Spacious &mdash; large print</option>
+                <option value="normal" selected>Standard</option>
+                <option value="tight">Compact &mdash; more to a page</option>
+              </select>
+            </div>
+            <div>
+              <label for="colourSel">Colour</label>
+              <select id="colourSel">
+                <option value="colour" selected>Colour</option>
+                <option value="bw">Black and white &mdash; for photocopying</option>
+              </select>
+            </div>
+          </div>
+          <div class="bandRow" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="exToggle" checked /><span class="track"></span><span>Worked example on page 1</span></label>
+            <label class="sw"><input type="checkbox" id="nameToggle" checked /><span class="track"></span><span>Name and date</span></label>
+            <label class="sw"><input type="checkbox" id="keyToggle" /><span class="track"></span><span>Answer key pages</span></label>
+          </div>
+          <p class="note">The worked example grows $1,000 at 10% p.a. for 3 years three ways: year by year, with the multiplier, and in one line with a power. The answer key fills in every table and graph and writes the working for every part, so it can be handed to students.</p>
+        </div>
+
+        <div class="btnRow">
+          <button id="genBtn" class="primary">Generate worksheet</button>
+          <button id="printBtn" class="ghost">Print (Ctrl+P)</button>
+          <button id="resetBtn" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="out" class="outWrap"></div>
+    </div>
+  </div>
+
+  <div class="measure" id="measure" aria-hidden="true"></div>
+  <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
+
+<script>
+/* =====================================================================
+   MMT WORKSHEET FRAME (worksheet audit, 30 Nov 2026)
+   The Area of a Trapezium generator's frame, lifted out so every creator
+   rebuilt in the audit behaves the same way:
+     · level tick-chips (one level, or several for a ladder; each section
+       climbs through the ticked ones, easiest first) + quick sets
+     · lettered problem types: a switch, what it asks, an e.g., how many
+     · rows MEASURED in an off-screen page, then packed into 196 × 281 mm
+       pages (the printable area of A4), so the preview is the print
+     · worked example on page 1, "Your turn" in whatever a page leaves,
+       answer key pages, spacing, colour or black and white, name and date
+   A creator calls WSFrame(cfg). Everything it draws is its own; the frame
+   only arranges it.
+   ===================================================================== */
+window.WSFrame = function(cfg){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const SITE = "https://www.millsmathstools.au";
+  const PX_MM = 96 / 25.4;
+  const LV = cfg.levels, LVK = Object.fromEntries(LV.map(l => [l.k, l]));
+  const TYPES = cfg.types;
+  const LT = {}; TYPES.forEach((T, i) => { LT[T.k] = T.letter || String.fromCharCode(65 + i); });
+  const COLS = Object.assign({ roomy:2, normal:2, tight:3 }, cfg.cols || {});
+  const defaults = cfg.defaultLevels || [LV[Math.min(1, LV.length - 1)].k];
+  function levelAt(levels, i, n){ return levels[Math.min(levels.length - 1, Math.floor(i * levels.length / Math.max(1, n)))]; }
+  const colsFor = (T, opts) => T.cols ? T.cols(opts) : opts.cols;
+  const cardInner = cols => (186 - 3 * (cols - 1)) / cols - 6.6;
+
+  /* ---------------------------------------------------------- options */
+  function readOpts(){
+    const density = $("densitySel") ? $("densitySel").value : "normal";
+    const levels = LV.map(l => l.k).filter(k => $("lv" + k).checked);
+    const base = {
+      levels:levels.length ? levels : defaults.slice(), density, cols:COLS[density],
+      bw:$("colourSel") ? $("colourSel").value === "bw" : false,
+      example:$("exToggle") ? $("exToggle").checked : false,
+      name:$("nameToggle") ? $("nameToggle").checked : true,
+      key:$("keyToggle") ? $("keyToggle").checked : false
+    };
+    return cfg.readOpts ? cfg.readOpts(base) : base;
+  }
+
+  /* ---------------------------------------------------------- questions */
+  function buildQuestions(opts){
+    const used = new Set(), groups = [];
+    let num = 0, total = 0;
+    if(cfg.beforeBuild) cfg.beforeBuild(opts, used);
+    TYPES.forEach(T => {
+      if(!$("k" + T.k).checked) return;
+      if(T.na && T.na(opts)) return;
+      const n = Math.max(0, Math.min(T.max || 30, parseInt($("n" + T.k).value, 10) || 0));
+      if(!n) return;
+      const qs = [];
+      for(let i = 0; i < n; i++){
+        const level = levelAt(opts.levels, i, n);
+        const q = T.make(level, i, n, opts, used);
+        if(q){ q.sec = T.k; q.level = q.level || level; q.cls = (LVK[q.level] || LVK[level]).cls || q.level; qs.push(q); }
+      }
+      total += qs.length;
+      if(qs.length) groups.push({ T, qs });
+    });
+    if(!total) return { error:"Tick at least one problem type and give it a number of questions." };
+    return { groups };
+  }
+
+  /* ---------------------------------------------------------- page furniture */
+  function secHeadHTML(g, cont, opts){
+    return `<div class="secHead" style="--sc:${g.T.col};--sc-bg:${g.T.bg}"><span class="secLetter">${LT[g.T.k]}</span>`
+      + `<span class="secText">${g.T.headHTML ? g.T.headHTML(opts) : esc(g.T.head(opts))}</span>${cont ? '<span class="secCont">continued</span>' : ""}</div>`;
+  }
+  const levelLabel = opts => opts.levels.map(k => LVK[k].name).join(" → ");
+  function pageHTML(inner, opts, key, no, total){
+    return `<section class="page d-${opts.density}${opts.bw ? " bw" : ""}${key ? " isKey" : ""}">`
+      + '<div class="pageHeader"><div>'
+      + `<div class="hdrTitle">${typeof cfg.paperTitle === "function" ? cfg.paperTitle(opts, key) : esc(cfg.paperTitle || cfg.title) + (key ? " — ANSWERS" : "")}</div>`
+      + `<div class="hdrSub">${key ? "Answer key · " : ""}${esc(levelLabel(opts))} · ${esc(typeof cfg.code === "function" ? cfg.code(opts) : cfg.code)}</div></div>`
+      + (!key && opts.name ? `<div class="nameDate"><div class="lineField"><span class="lineLabel">${cfg.nameLabel ? cfg.nameLabel(opts) : "Name"}</span><span class="lineBox"></span></div>`
+        + `<div class="lineField"><span class="lineLabel">${cfg.dateLabel ? cfg.dateLabel(opts) : "Date"}</span><span class="lineBox"></span></div></div>` : "")
+      + `</div><div class="sheet">${inner}</div>`
+      + `<div class="pageFooter"><span>Page ${no} of ${total}</span><span><a href="${SITE}">www.millsmathstools.au</a></span></div></section>`;
+  }
+  const exampleOn = (opts, key) => opts.example && !key && cfg.example;
+  function cardsHTML(row, g, opts, key){ const c = colsFor(g.T, opts); return row.map(q => g.T.card(q, q.qn, opts, key, cardInner(c))).join(""); }
+
+  /* MEASURED, THEN PACKED: every row of cards is drawn into a real page off screen and its height read back */
+  function measureAndPack(groups, opts, key){
+    const m = $("measure");
+    m.innerHTML = pageHTML("", opts, key, 1, 1);
+    const sheet = m.querySelector(".sheet");
+    const cs = getComputedStyle(sheet);
+    const room = sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    let stripH = 0;
+    if(exampleOn(opts, key)){ sheet.innerHTML = cfg.example(opts); stripH = sheet.firstElementChild ? sheet.firstElementChild.getBoundingClientRect().height + 3 * PX_MM : 0; sheet.innerHTML = ""; }
+    const units = [];
+    groups.forEach(g => {
+      const sec = document.createElement("div"); sec.className = "section";
+      sec.innerHTML = secHeadHTML(g, true, opts);
+      sheet.appendChild(sec);
+      const headH = sec.getBoundingClientRect().height + 3 * PX_MM;
+      const gc = colsFor(g.T, opts), rows = [];
+      /* a card may span several columns (T.span): rows are filled in order until the next card would not fit */
+      let cur = [], usedC = 0;
+      g.qs.forEach(q => {
+        const s = Math.max(1, Math.min(gc, g.T.span ? g.T.span(q, opts) : 1));
+        if(cur.length && usedC + s > gc){ rows.push(cur); cur = []; usedC = 0; }
+        cur.push(q); usedC += s;
+      });
+      if(cur.length) rows.push(cur);
+      rows.forEach(r => {
+        const grid = document.createElement("div");
+        grid.className = "qGrid"; grid.style.setProperty("--cols", gc);
+        grid.innerHTML = cardsHTML(r, g, opts, key);
+        sec.appendChild(grid);
+        const h = grid.getBoundingClientRect().height + 3 * PX_MM;
+        grid.remove();
+        units.push({ g, row:r, h, headH });
+      });
+      sec.remove();
+    });
+    m.innerHTML = "";
+    const pages = [];
+    let cur = [], used = stripH, lastG = null;
+    units.forEach(u => {
+      const cost = (lastG === u.g ? 0 : u.headH) + u.h;
+      if(cur.length && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
+      used += (lastG === u.g ? 0 : u.headH) + u.h; cur.push(u); lastG = u.g;
+    });
+    if(cur.length) pages.push(cur);
+    if(!pages.length) pages.push([]);
+    pages.left = pages.map((pu, i) => {
+      let u2 = i === 0 && exampleOn(opts, key) ? stripH : 0, l2 = null;
+      pu.forEach(u => { u2 += (l2 === u.g ? 0 : u.headH) + u.h; l2 = u.g; });
+      return room - u2;
+    });
+    return pages;
+  }
+  /* a different "Your turn" on each page that has room */
+  function yourTurnHTML(px, n, opts){
+    const YT = cfg.yourTurn || [];
+    if(!YT.length) return "";
+    const drawPx = Math.max(18 * PX_MM, Math.min(110 * PX_MM, px - 24 * PX_MM));
+    const t = typeof YT === "function" ? YT(n, opts) : YT[n % YT.length];
+    return `<div class="yourTurn"><div class="ytHead"><span class="star">★</span>${cfg.ytLabel ? cfg.ytLabel(opts) : "Your turn"}</div><div class="ytText">${t}</div>`
+      + `<div class="drawBox" style="--drawH:${drawPx.toFixed(0)}px"></div></div>`;
+  }
+  function pagesHTML(pages, opts, key){
+    const seen = new Set(); let ytN = 0;
+    return pages.map((pu, i) => {
+      let inner = (i === 0 && exampleOn(opts, key)) ? cfg.example(opts) : "";
+      let lastG = null, open = false;
+      pu.forEach(u => {
+        if(u.g !== lastG){
+          if(open) inner += "</div>";
+          inner += '<div class="section">' + secHeadHTML(u.g, seen.has(u.g), opts);
+          seen.add(u.g); open = true; lastG = u.g;
+        }
+        inner += `<div class="qGrid" style="--cols:${colsFor(u.g.T, opts)}">` + cardsHTML(u.row, u.g, opts, key) + "</div>";
+      });
+      if(open) inner += "</div>";
+      if(!key && pages.left[i] > 44 * PX_MM) inner += yourTurnHTML(pages.left[i] - 4 * PX_MM, ytN++, opts);
+      return inner;
+    }).map((inner, i, all) => pageHTML(inner, opts, key, i + 1, all.length)).join("");
+  }
+
+  let LAST = null;
+  /* settings that change WHAT is asked re-roll; settings that change how it looks don't */
+  const sigOf = o => [o.levels.join()].concat(cfg.sig ? [cfg.sig(o)] : []).join("|");
+  function packOrder(qs, T, opts){
+    const gc = colsFor(T, opts), sp = q => Math.max(1, Math.min(gc, T.span(q, opts)));
+    const left = qs.slice(), out = [];
+    let used = 0;
+    while(left.length){
+      const i = left.findIndex(q => used + sp(q) <= gc);
+      if(i < 0){ used = 0; continue; }
+      const q = left.splice(i, 1)[0];
+      out.push(q); used += sp(q); if(used >= gc) used = 0;
+    }
+    return out;
+  }
+  function generate(reroll){
+    const opts = readOpts();
+    if(reroll || !LAST || LAST.sig !== sigOf(opts)){
+      const b = buildQuestions(opts);
+      if(b.error){ $("out").innerHTML = `<p class="note warn">${esc(b.error)}</p>`; LAST = null; return; }
+      b.sig = sigOf(opts);
+      LAST = b;
+    }
+    /* cards that span columns are put in an order that fills the rows (deterministic, so the key matches),
+       then numbered. The question number lives in q.qn, so a creator is free to use q.n for its own numbers. */
+    let num = 0;
+    LAST.groups.forEach(g => {
+      if(!g.qs0) g.qs0 = g.qs.slice();
+      g.qs = g.T.span ? packOrder(g.qs0, g.T, opts) : g.qs0.slice();
+      g.qs.forEach(q => { q.qn = ++num; });
+    });
+    const pages = measureAndPack(LAST.groups, opts, false);
+    let html = pagesHTML(pages, opts, false);
+    if(opts.key) html += pagesHTML(measureAndPack(LAST.groups, opts, true), opts, true);
+    $("out").innerHTML = html;
+    fitPass();
+    fitPreview();
+    if(cfg.after) cfg.after(opts);
+  }
+  function fitPass(){
+    const sel = cfg.shrinkSel || ".expr, .word, .fluAns";
+    document.querySelectorAll("#out .qCard").forEach(c => {
+      const t = c.querySelector(".qTop"); if(!t) return;
+      let guard = 0;
+      while(t.scrollWidth > t.clientWidth + 1 && guard++ < 14){
+        t.querySelectorAll(sel).forEach(e => { e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * .93) + "px"; });
+      }
+    });
+    document.querySelectorAll("#out .page").forEach(p => {
+      const yt = p.querySelector(".yourTurn"); if(!yt) return;
+      const sb = p.querySelector(".sheet").getBoundingClientRect().bottom;
+      const over = yt.getBoundingClientRect().bottom - sb;
+      if(over > -2){
+        const db = yt.querySelector(".drawBox");
+        const h = db.getBoundingClientRect().height - over - 6;
+        if(h < 50) yt.remove(); else db.style.setProperty("--drawH", h + "px");
+      }
+    });
+  }
+  /* on a phone the A4 preview is scaled to the screen (screen only: the print is untouched) */
+  function fitPreview(){
+    const out = $("out"); if(!out) return;
+    out.style.zoom = "";
+    const pg = out.querySelector(".page"); if(!pg) return;
+    const avail = out.clientWidth, w = pg.offsetWidth + 2;
+    if(avail && w > avail) out.style.zoom = String(Math.max(.3, avail / w));
+  }
+  let rT = 0;
+  window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(fitPreview, 120); });
+  window.addEventListener("beforeprint", () => { const o = $("out"); if(o) o.style.zoom = ""; });
+  /* a control that redraws the paper measures it unzoomed: the zoom comes off first, and goes back on after */
+  let zT = 0;
+  const unzoom = e => { const o = $("out"); if(o && o.style.zoom && !o.contains(e.target)){ o.style.zoom = ""; clearTimeout(zT); zT = setTimeout(fitPreview, 80); } };
+  document.addEventListener("change", unzoom, true);
+  document.addEventListener("click", unzoom, true);
+  window.addEventListener("afterprint", fitPreview);
+
+  /* ---------------------------------------------------------- controls */
+  function buildLevels(){
+    $("lvChips").innerHTML = LV.map(l =>
+      `<label class="lvChip" style="--lc:${l.col}"><input type="checkbox" id="lv${l.k}" value="${l.k}"${defaults.includes(l.k) ? " checked" : ""} /><span class="dot"></span><span class="txt">${esc(l.name)}<small>${esc(l.ex)}</small></span></label>`).join("");
+    LV.forEach(l => $("lv" + l.k).addEventListener("change", e => {
+      if(!LV.some(x => $("lv" + x.k).checked)) e.target.checked = true;
+      refreshNA(); generate(true);
+    }));
+    document.querySelectorAll(".quick button[data-quick]").forEach(b => b.addEventListener("click", () => {
+      const set = new Set(b.dataset.quick.split(","));
+      LV.forEach(l => { $("lv" + l.k).checked = set.has(l.k); });
+      refreshNA(); generate(true);
+    }));
+  }
+  function buildTypeGrid(){
+    $("typeGrid").innerHTML = TYPES.map(T =>
+      `<div class="typeOpt${T.off ? "" : " on"}" id="opt${T.k}" style="--tc:${T.col}">`
+      + `<div class="typeTop"><span class="typeLetter">${LT[T.k]}</span>`
+      + `<label class="sw"><input type="checkbox" id="k${T.k}"${T.off ? "" : " checked"} /><span class="track"></span><span>${esc(T.title)}</span></label>`
+      + (T.tag ? `<span class="typeTag ${T.tagCls || ""}">${esc(T.tag)}</span>` : "") + `</div>`
+      + `<p class="typeDesc">${T.descHTML || esc(T.desc)}</p>`
+      + `<div class="typeEx"><span class="exLab">e.g.</span>${T.ex()}</div>`
+      + `<div class="cntRow"><label for="n${T.k}">How many</label><input id="n${T.k}" type="number" min="0" max="${T.max || 30}" value="${T.n}" /></div>`
+      + "</div>").join("");
+    TYPES.forEach(T => {
+      const box_ = $("k" + T.k), cnt = $("n" + T.k), opt = $("opt" + T.k);
+      box_.addEventListener("change", () => {
+        if(box_.checked && !(parseInt(cnt.value, 10) > 0)) cnt.value = T.n;
+        opt.classList.toggle("on", box_.checked); totals(); generate(true);
+      });
+      cnt.addEventListener("change", () => {
+        const v = parseInt(cnt.value, 10) || 0;
+        box_.checked = v > 0; opt.classList.toggle("on", v > 0); totals(); generate(true);
+      });
+    });
+  }
+  /* a type that the chosen levels cannot ask is greyed (and skipped), never silently half-made */
+  function refreshNA(){
+    const o = readOpts();
+    TYPES.forEach(T => { const na = !!(T.na && T.na(o)); $("opt" + T.k).classList.toggle("na", na); $("opt" + T.k).title = na ? (T.naWhy || "Not at the levels ticked") : ""; });
+    totals();
+  }
+  function totals(){
+    let t = 0; const o = readOpts();
+    TYPES.forEach(T => { if($("k" + T.k).checked && !(T.na && T.na(o))) t += Math.max(0, parseInt($("n" + T.k).value, 10) || 0); });
+    $("totalPill").textContent = t + (t === 1 ? " question" : " questions");
+  }
+  function reset(){
+    LV.forEach(l => { $("lv" + l.k).checked = defaults.includes(l.k); });
+    if($("densitySel")) $("densitySel").value = "normal";
+    if($("colourSel")) $("colourSel").value = "colour";
+    ["exToggle", "nameToggle"].forEach(id => { if($(id)) $(id).checked = true; });
+    if($("keyToggle")) $("keyToggle").checked = false;
+    TYPES.forEach(T => { $("k" + T.k).checked = !T.off; $("n" + T.k).value = T.n; $("opt" + T.k).classList.toggle("on", !T.off); });
+    if(cfg.reset) cfg.reset();
+    refreshNA();
+    generate(true);
+  }
+
+  buildLevels(); buildTypeGrid(); refreshNA();
+  (cfg.regen || []).forEach(id => $(id) && $(id).addEventListener("change", () => { refreshNA(); generate(true); }));
+  ["densitySel", "colourSel", "exToggle", "nameToggle", "keyToggle"].concat(cfg.redraw || []).forEach(id => $(id) && $(id).addEventListener("change", () => generate(false)));
+  $("genBtn").addEventListener("click", () => generate(true));
+  $("printBtn").addEventListener("click", () => window.print());
+  $("resetBtn").addEventListener("click", reset);
+  const go = () => generate(true);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+
+  return { generate, readOpts, get last(){ return LAST; }, TYPES, LV, LT, levelAt, cardInner, measureAndPack, refreshNA };
+};
+
+</script>
+<script>
+(() => {
+  "use strict";
+  /* =====================================================================
+     COMPOUND INTEREST AND DEPRECIATION — WORKSHEET CREATOR: the question bank (2026-12-06)
+     MA5-FIN-C-02 "Solve problems involving compound interest and depreciation", built
+     beside the teaching tool (interactive-tools/stage-5/number/compound-interest/)
+     and its Student Quiz. Money is kept in CENTS throughout; rates are percentages.
+
+     The tool's idea runs through the paper: each period's interest is a percentage of
+     what is there NOW, so the same MULTIPLIER is used every period (add 10% is x 1.1),
+     and n multiplications are one power. A year-by-year table rounds to the cent every
+     year, as a student does; a formula answer is rounded once, at the end.
+
+     Every key reason is written as checkable equations: eq()/eqA() wrap each one in
+     <span class="eqn">, and the automated check re-evaluates every one of them
+     (x / + -, powers, %, $ and commas), so the key cannot carry a wrong sum.
+     The helpers down to "parts" are the Simple Interest creator's, unchanged.
+     ===================================================================== */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const MINUS = "−", X = "×", DV = "÷";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const fc = c => Math.abs(c - Math.round(c)) > 1e-6;          /* has a part of a cent */
+  function $c(c){ const neg = c < -1e-9; c = Math.abs(Math.round(c)); const d = Math.floor(c / 100), r = c % 100;
+    return (neg ? MINUS : "") + "$" + d.toLocaleString("en-AU") + (r ? "." + String(r).padStart(2, "0") : ""); }
+  const ansM = c => $c(c) + (fc(c) ? ' <small class="nc">to the nearest cent</small>' : "");
+  const FR = { 0.25:"¼", 0.5:"½", 0.75:"¾" };
+  function fh(h){ const w = Math.floor(h + 1e-9), f = Math.round((h - w) * 1000) / 1000; if(!f) return String(w); if(FR[f]) return (w ? w : "") + FR[f]; return String(Math.round(h * 1000) / 1000); }
+  const pct = p => String(Math.round(p * 1000) / 1000) + "%";
+  const dc = r => String(+(r / 100).toFixed(5));                /* 6% as 0.06 */
+  const eqn = s => `<span class="eqn">${s}</span>`;
+  const eq = (...p) => eqn(p.join(" = "));
+  const eqm = (lhs, c) => eqn(`${lhs} ${fc(c) ? "≈" : "="} ${$c(c)}`);    /* money: ≈ when it rounds to the cent */
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const plural = (n, w) => `${fh(n)} ${w}${n === 1 ? "" : "s"}`;
+  const NAMES = ["Ava", "Noah", "Mia", "Jack", "Zara", "Leo", "Isla", "Kai", "Ruby", "Omar", "Chloe", "Hamish", "Priya", "Tane", "Lily", "Ethan", "Amira", "Lucas",
+    "Grace", "Mateo", "Sienna", "Hassan", "Olivia", "Jun", "Aisha", "Ben", "Mei", "Cooper", "Ana", "Billy", "Sana", "Finn", "Leila", "Marco", "Ivy", "Raj"];
+  function person(used){
+    if(!used.names || !used.names.length) used.names = shuffle(NAMES);
+    return used.names.pop();
+  }
+
+  /* ---------------------------------------------------------- tables (student: blanks; key: green) */
+  const B = (ans) => ({ blank:true, ans });
+  function tableHTML(rows, opts, key, cls){
+    return `<table class="tbl ${cls || ""}">` + rows.map((r, ri) => "<tr>" + r.map((c, ci) => {
+      const tag = ri === 0 || ci === 0 ? "th" : "td";
+      if(c && c.blank) return key ? `<td class="k">${c.ans}</td>` : '<td class="b"></td>';
+      if(c && c.html) return `<${tag}${c.cls ? ` class="${c.cls}"` : ""}>${c.html}</${tag}>`;
+      return `<${tag}>${c == null ? "" : c}</${tag}>`;
+    }).join("") + "</tr>").join("") + "</table>";
+  }
+
+  const COL = { pay:"#1d4ed8", hrs:"#0f766e", wk:"#475569", pct:"#b45309", key:"#15803d", tick:"#111827", guide:"#cbd5e1" };
+  function graphSVG(o, opts, key){
+    const cols = Math.round(o.xMax / o.xUnit), rows = Math.round(o.yMax / o.yUnit);
+    const padL = 15, padB = 11, padT = 6, padR = 4;
+    const s = Math.min((o.wmm - padL - padR) / cols, (o.hmm - padB - padT) / rows);
+    const W = padL + cols * s + padR, H = padT + rows * s + padB;
+    const X0 = padL, Y0 = padT + rows * s;
+    const xm = v => X0 + v / o.xUnit * s, ym = v => Y0 - v / o.yUnit * s;
+    const n2 = v => v.toFixed(2), bw = opts.bw;
+    let g = "";
+    const T = (x, y, str, fill, size, weight, anchor) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size || 2.7)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="${anchor || "middle"}" dominant-baseline="central">${str}</text>`;
+    for(let i = 0; i <= cols; i++){ const major = i % (o.xEvery || 1) === 0; g += `<line x1="${n2(X0 + i * s)}" y1="${n2(padT)}" x2="${n2(X0 + i * s)}" y2="${n2(Y0)}" stroke="${major ? "#b6c0cc" : "#e2e8f0"}" stroke-width="${major ? .3 : .22}"/>`; }
+    for(let j = 0; j <= rows; j++){ const major = j % (o.yEvery || 1) === 0; g += `<line x1="${n2(X0)}" y1="${n2(Y0 - j * s)}" x2="${n2(X0 + cols * s)}" y2="${n2(Y0 - j * s)}" stroke="${major ? "#b6c0cc" : "#e2e8f0"}" stroke-width="${major ? .3 : .22}"/>`; }
+    g += `<line x1="${n2(X0)}" y1="${n2(Y0)}" x2="${n2(X0 + cols * s + 2)}" y2="${n2(Y0)}" stroke="#111827" stroke-width="0.5"/>`;
+    g += `<line x1="${n2(X0)}" y1="${n2(Y0)}" x2="${n2(X0)}" y2="${n2(padT - 2)}" stroke="#111827" stroke-width="0.5"/>`;
+    for(let i = 0; i <= cols; i += (o.xEvery || 1)) g += T(X0 + i * s, Y0 + 2.6, (o.fx || String)(i * o.xUnit), "#111827", 2.6, 700);
+    for(let j = (o.yEvery || 1); j <= rows; j += (o.yEvery || 1)) g += T(X0 - 1.2, Y0 - j * s, (o.fy || String)(j * o.yUnit), "#111827", 2.5, 700, "end");
+    g += T(X0 - 1.2, Y0, "0", "#111827", 2.5, 700, "end");
+    g += T(X0 + cols * s / 2, Y0 + 7, o.xName, "#374151", 2.8, 900);
+    g += T(X0 + 1, padT - 3.4, o.yName, "#374151", 2.8, 900, "start");
+    (o.lines || []).forEach(L => {
+      if(L.keyOnly && !key) return;
+      const col = L.keyOnly ? COL.key : bw ? "#111827" : (L.col || COL.pay);
+      g += `<polyline points="${L.pts.map(p => n2(xm(p[0])) + "," + n2(ym(p[1]))).join(" ")}" fill="none" stroke="${col}" stroke-width="${L.w || .7}"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`;
+      if(L.name){ const [lx, ly] = L.nameAt; g += T(xm(lx), ym(ly), L.name, col, 2.7, 900, L.anchor || "middle"); }
+    });
+    (o.dots || []).forEach(d => { if(d.keyOnly && !key) return; g += `<circle cx="${n2(xm(d[0]))}" cy="${n2(ym(d[1]))}" r="0.9" fill="${d.keyOnly ? COL.key : "#111827"}"/>`; });
+    return `<svg class="graph" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
+  }
+  const fy$ = v => "$" + v.toLocaleString("en-AU");
+
+  /* a part: { lab, ask, ansLab, pre, unit, work, lines, ans, why, val, vk } — vk "$" (cents), "n" (number) or "t" (words) */
+  const P$ = (lab, ask, c, why, o) => Object.assign({ lab, ask, ansLab:"", pre:"$", ans:ansM(c), why, val:c, vk:"$", work:1 }, o || {});
+  const PN = (lab, ask, v, unit, why, o) => Object.assign({ lab, ask, ansLab:"", unit, ans:`${fh(v)} ${unit}`, why, val:v, vk:"n", work:1 }, o || {});
+  const PR = (lab, ask, r, why, o) => Object.assign({ lab, ask, ansLab:"", unit:"% p.a.", ans:`${pct(r)} p.a.`, why, val:r, vk:"n", work:1 }, o || {});
+  const PT = (lab, ask, ans, why, o) => Object.assign({ lab, ask, ansLab:null, lines:2, ans, why, vk:"t", work:0 }, o || {});
+  const labs = "abcdefg";
+  const L_ = i => `(${labs[i]})`;
+  function withLabs(parts){ if(parts.length > 1) parts.forEach((p, i) => { p.lab = L_(i); }); else parts[0].lab = ""; return parts; }
+  const one = (text, part) => ({ text, parts:withLabs([part]) });
+
+  /* ---------------------------------------------------------- compound numbers */
+  const fcc = c => Math.abs(c - Math.round(c)) > 1e-4;                 /* a part of a cent (after powers, floats carry dust) */
+  const mS = m => String(+(+m).toFixed(6));
+  const pw = (m, n) => `${mS(m)}<sup>${n}</sup>`;
+  const eqA = (lhs, c) => eqn(`${lhs} ${fcc(c) ? "≈" : "="} ${$c(c)}`);
+  const ansC = c => $c(c) + (fcc(c) ? ' <small class="nc">to the nearest cent</small>' : "");
+  const PPY = { year:1, half:2, quarter:4, month:12 };
+  const PERW = { year:"yearly", half:"half-yearly", quarter:"quarterly", month:"monthly" };
+  const UNIT = { year:"year", half:"half-year", quarter:"quarter", month:"month" };
+  const halfC = v => Math.abs(v - Math.floor(v) - .5) < .012;
+  const tidy = (P, m, k) => { let v = P; for(let i = 0; i < k; i++){ v *= m; if(fcc(v)) return false; } return true; };
+  const tW = T => T < 1 ? plural(Math.round(T * 12), "month") : `${fh(T)} year${T > 1 ? "s" : ""}`;
+  const PER_R = { half:[10, 8, 6, 12, 5, 4, 7, 9], quarter:[8, 12, 4, 6, 10, 16, 20, 5, 7], month:[12, 6, 18, 24, 9, 3, 4.8, 7.2, 8.4, 3.6] };
+  const PER_T = { half:[1, 2, 3, 4, 5], quarter:[1, 1.5, 2, 2.5, 3], month:[.5, 1, 1.5, 2, 3] };
+  const THINGS = [["a car", 18000, 42000, 1000], ["a ute", 30000, 64000, 2000], ["a laptop", 1200, 3200, 200], ["a tractor", 60000, 140000, 10000], ["a phone", 1000, 2000, 100],
+    ["a caravan", 40000, 90000, 5000], ["a coffee machine", 2000, 6000, 500], ["a delivery van", 36000, 60000, 2000], ["a camera", 1500, 4500, 500], ["a forklift", 20000, 48000, 4000]];
+  /* numbers by level. o: { per, dep, T:[…], rates:[…], tidy:k (the first k amounts are whole cents), P:[dollars…] }
+     Sweet: round principals, 10% 20% 5% 4% 25%, 2 or 3 years, nothing to round. Mild: friendly rates, 3 to 5 years.
+     Medium: any principal in $50s, quarter-percent rates. Spicy: principals in $10s, rates to one decimal place. */
+  function nums(L, o){
+    o = o || {};
+    const per = o.per || "year", ppy = PPY[per], g = o.dep ? -1 : 1;
+    let last = null;
+    for(let t = 0; t < 600; t++){
+      let P, r, T, thing = null;
+      if(o.dep){
+        thing = pick(THINGS);
+        P = 100 * (L === "medium" || L === "spicy" ? (thing[3] / 20) * R(Math.ceil(thing[1] * 20 / thing[3]), Math.floor(thing[2] * 20 / thing[3])) : thing[3] * R(Math.ceil(thing[1] / thing[3]), Math.floor(thing[2] / thing[3])));
+        r = pick(o.rates || (L === "sweet" ? [10, 20, 25, 50] : L === "mild" ? [10, 20, 15, 25, 30] : L === "medium" ? [12, 15, 18, 22.5, 12.5, 17.5, 8] : [8, 12, 12.5, 14, 16, 17.5, 18, 22, 22.5, 27.5]));
+      } else if(per !== "year"){
+        P = 100 * (o.P ? pick(o.P) : L === "spicy" ? 50 * R(20, 480) : pick([1000, 2000, 4000, 5000, 8000, 10000, 20000]));
+        r = pick(o.rates || PER_R[per]);
+      } else if(L === "sweet"){ P = 100 * pick(o.P || [1000, 2000, 4000, 5000, 8000, 10000, 20000, 2500, 3000, 6000]); r = pick(o.rates || [10, 20, 5, 4, 25]); }
+      else if(L === "mild"){ P = 100 * pick(o.P || [1000, 2000, 4000, 5000, 8000, 10000, 20000, 2500, 3000, 6000, 12000, 15000]); r = pick(o.rates || [10, 5, 20, 4, 8, 6, 15, 12, 2.5]); }
+      else if(L === "medium"){ P = 100 * 50 * R(12, 480); r = o.rates ? pick(o.rates) : R(6, 50) / 4; }
+      else { P = 100 * 10 * R(80, 3600); r = o.rates ? pick(o.rates) : R(15, 139) / 10; }
+      T = o.T ? pick(o.T) : per !== "year" ? pick(PER_T[per]) : L === "sweet" ? R(2, 3) : L === "mild" ? R(3, 5) : L === "medium" ? R(3, 8) : R(4, 12);
+      const rp = Math.round(r / ppy * 1e9) / 1e9, m = Math.round((1 + g * rp / 100) * 1e12) / 1e12, n = Math.round(T * ppy);
+      if(Math.abs(n - T * ppy) > 1e-9) continue;
+      const A = P * Math.pow(m, n), I1 = P * rp / 100;
+      last = { P, r, T, per, ppy, rp, m, n, g, A, I:Math.abs(A - P), I1, thing:thing && thing[0], bad:true };
+      if(o.tidy && !tidy(P, m, o.tidy)) continue;
+      if(halfC(A) || halfC(Math.abs(A - P))) continue;
+      if(o.ok && !o.ok({ P, r, T, m, n, A, I1 })) continue;
+      return { P, r, T, per, ppy, rp, m, n, g, A, I:Math.abs(A - P), I1, thing:thing && thing[0] };
+    }
+    return last;      /* nothing fitted (fixed numbers that land on half a cent): the caller sees .bad and picks again */
+  }
+  const at = (n, k) => n.P * Math.pow(n.m, k);
+  const comp = n => `compounded ${PERW[n.per]}`;
+  const INVS = ["a term deposit", "an investment account", "a savings account", "a fixed-term investment", "a credit union account", "a managed fund"];
+  const invS = (N, n) => `${N} invests <b>${$c(n.P)}</b> in ${pick(INVS)} paying <b>${pct(n.r)} p.a.</b>, <b>${comp(n)}</b>`;
+  const loanS = (N, n) => `${N} borrows <b>${$c(n.P)}</b> at <b>${pct(n.r)} p.a.</b>, <b>${comp(n)}</b>, and makes no repayments`;
+  const stem = (ctx, N, n) => ctx === "inv" ? invS(N, n) : loanS(N, n);
+  const ctxOf = i => i % 3 === 2 ? "loan" : "inv";
+  const depS = (N, n) => `${N} buys ${n.thing} for <b>${$c(n.P)}</b>. It loses <b>${pct(n.r)}</b> of its value every year`;
+  const it = n => n.thing.replace(/^an? /, "the ");
+  const perWhy = n => n.per === "year" ? "" : `${eq(`${pct(n.r)} ${DV} ${n.ppy}`, pct(n.rp))} each ${UNIT[n.per]}, and ${tW(n.T)} is ${eq(`${fh(n.T)} ${X} ${n.ppy}`, String(n.n))} ${UNIT[n.per]}s. `;
+  const whyA = n => `${perWhy(n)}Each ${UNIT[n.per]} is ${X} ${mS(n.m)}: ${eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)}.`;
+  const PX = (lab, ask, v, why, o) => Object.assign({ lab, ask, ansLab:"", pre:"×", ans:`× ${mS(v)}`, why, val:v, vk:"n", work:0 }, o || {});
+  const PP = (lab, ask, v, why, o) => Object.assign({ lab, ask, ansLab:"", unit:"%", ans:pct(v), why, val:v, vk:"n", work:1 }, o || {});
+  const PA = (lab, ask, c, why, o) => P$(lab, ask, c, why, Object.assign({ ans:ansC(c) }, o || {}));
+  /* a year-by-year table as a student builds it: the interest is rounded to the cent every year */
+  function yby(n, k){
+    const rows = []; let s = n.P;
+    for(let y = 1; y <= k; y++){ const ch = Math.round(s * n.rp / 100), e = s + n.g * ch; rows.push({ y, s, ch, e }); s = e; }
+    return rows;
+  }
+
+  /* =====================================================================
+     A  YEAR BY YEAR — the teaching tool's table: a percentage of what is there NOW
+     ===================================================================== */
+  function qYears(L, i, o, used){
+    const N = person(used);
+    const dep = L === "spicy" && i % 2 === 1, per = L === "spicy" && !dep ? "quarter" : "year";
+    const k = L === "sweet" ? 3 : 4;
+    const n = dep ? nums("mild", { dep:true, T:[k], tidy:L === "spicy" ? 0 : k }) : per === "quarter" ? nums("mild", { per, T:[1], tidy:0 })
+      : nums(L === "medium" ? "medium" : L === "mild" ? "mild" : "sweet", { T:[k], tidy:L === "medium" ? 0 : k, rates:L === "mild" ? [10, 5, 20, 4, 15, 8] : null, P:L === "mild" ? [2000, 4000, 5000, 8000, 10000, 20000] : null });
+    const rows = yby(n, k), U = per === "quarter" ? "Quarter" : "Year", u = U.toLowerCase(), chg = dep ? "Loss" : "Interest", end = rows[k - 1].e, tot = Math.abs(end - n.P);
+    const given = (r, c) => L === "sweet" ? (r === 0 || (r === 1 && c === "s")) : (r === 0 && c === "s");
+    const cell = (r, c, v) => given(r, c) ? $c(v) : B($c(v));
+    const head = [U, "Start", `${chg} (${pct(n.rp)})`, "End"];
+    const body = rows.map((w, r) => [String(w.y), cell(r, "s", w.s), cell(r, "ch", w.ch), cell(r, "e", w.e)]);
+    const why = rows.map(w => `${U} ${w.y}: ${eqn(`${pct(n.rp)} of ${$c(w.s)} ${fc(w.s * n.rp / 100) ? "≈" : "="} ${$c(w.ch)}`)}, ${eq(`${$c(w.s)} ${dep ? MINUS : "+"} ${$c(w.ch)}`, $c(w.e))}`).join("; ") + ".";
+    const text = dep ? `${depS(N, n)}. Complete the table for the first ${k} years.${L === "medium" || L === "spicy" ? " Round to the nearest cent each year." : ""}`
+      : per === "quarter" ? `${N} invests <b>${$c(n.P)}</b> at <b>${pct(n.r)} p.a.</b>, <b>compounded quarterly</b>, so each quarter earns ${pct(n.rp)}. Complete the table for the first year. Round to the nearest cent each quarter.`
+      : `${invS(N, n)}. Complete the table: each year's interest is ${pct(n.r)} of that year's <b>Start</b>.${L === "medium" ? " Round to the nearest cent each year." : ""}`;
+    const parts = [ PT("", "Complete the table.", "", why, { lines:0 }),
+      P$("", dep ? `How much value has ${it(n)} lost after ${k} years?` : `How much interest is earned altogether?`, tot, eq(`${$c(dep ? n.P : end)} ${MINUS} ${$c(dep ? end : n.P)}`, $c(tot))) ];
+    if(L === "sweet") parts.push(PT("", "Is the interest the same every year? Explain why.", "No: it grows each year.", `Each year's interest is ${pct(n.r)} of a bigger Start, because the interest stays in.`, { lines:2 }));
+    else if(L === "mild") parts.push(PX("", "What single number takes each Start to its End?", n.m, `${eq(`100% + ${pct(n.r)}`, pct(100 + n.r))}, and ${eq(`${$c(rows[0].e)} ${DV} ${$c(rows[0].s)}`, mS(n.m))}.`));
+    else { const ratio = rows[0].e / rows[0].s, exact = Math.abs(ratio - n.m) < 1e-9;
+      parts.push(PT("", `Work out End ${DV} Start for each ${u}. What do you notice?`, `It is always ${mS(n.m)}${exact ? "" : " (to 4 decimal places)"}.`, `${dep ? "Taking off" : "Adding"} ${pct(n.rp)} is multiplying by ${mS(n.m)}: ${eqn(`${$c(rows[0].e)} ${DV} ${$c(rows[0].s)} ${exact ? "=" : "≈"} ${mS(exact ? n.m : Math.round(ratio * 1e4) / 1e4)}`)}.`, { lines:2 })); }
+    return { full:true, pc:1, side:true, text, fig:(op, key) => tableHTML([head].concat(body), op, key, "ci"), parts:withLabs(parts) };
+  }
+
+  /* =====================================================================
+     B  THE MULTIPLIER — add 6% is x 1.06; lose 15% is x 0.85; and back again
+     ===================================================================== */
+  function qMult(L, i, o, used){
+    const fresh = (pool, tag) => { const left = pool.filter(v => !used.has(tag + v)); const v = pick(left.length ? left : pool); used.add(tag + v); return v; };
+    const k = L === "sweet" ? ["inc", "inc", "pow"][i % 3] : L === "mild" ? ["dec", "rate", "inc", "rateD"][i % 4] : L === "medium" ? ["per", "dec", "read", "rate"][i % 4] : ["over", "overD", "per", "read"][i % 4];
+    if(k === "inc"){ const r = fresh(L === "sweet" ? [10, 20, 5, 25, 50, 4, 6, 8, 3, 12, 15] : [2.5, 7.5, 12.5, 4.5, 3.5, 6.5, 1.5], "mi");
+      return one(`An amount <b>grows by ${pct(r)}</b>. What single number is it multiplied by?`, PX("", "", 1 + r / 100, `${eq(`100% + ${pct(r)}`, pct(100 + r))}, and ${pct(100 + r)} as a decimal is ${mS(1 + r / 100)}.`)); }
+    if(k === "dec"){ const r = fresh(L === "mild" ? [10, 20, 25, 15, 5, 30, 50] : [12, 12.5, 17.5, 22.5, 8, 35, 2.5], "md");
+      return one(`A value <b>falls by ${pct(r)}</b>. What single number is it multiplied by?`, PX("", "", 1 - r / 100, `${eq(`100% ${MINUS} ${pct(r)}`, pct(100 - r))}, and ${pct(100 - r)} as a decimal is ${mS(1 - r / 100)}.`)); }
+    if(k === "rate" || k === "rateD"){ const down = k === "rateD", r = fresh(down ? [15, 20, 12, 25, 8, 30] : [4.5, 6, 2.5, 7.5, 12, 3.5, 8, 1.5], "mr" + down), m = 1 + (down ? -r : r) / 100;
+      return one(`Each year an amount is multiplied by <b>${mS(m)}</b>. What percentage ${down ? "decrease" : "increase"} is that?`,
+        PP("", "", r, `${mS(m)} is ${pct(m * 100)}: ${eq(down ? `100% ${MINUS} ${pct(m * 100)}` : `${pct(m * 100)} ${MINUS} 100%`, pct(r))}.`, { work:0 })); }
+    if(k === "pow"){ const r = fresh([10, 20, 5], "mp"), n = R(3, 6), m = 1 + r / 100;
+      return one(`An amount grows by ${pct(r)} every year for <b>${n} years</b>. Write the ${n} multiplications as one power.`,
+        PT("", "", `${X} ${pw(m, n)}`, `${Array(n).fill(X + " " + mS(m)).join(" ")} is ${X} ${mS(m)}, ${n} times.`, { lines:1, ansLab:null })); }
+    if(k === "per"){ const per = pick(["quarter", "month", "half"]), r = fresh(PER_R[per], "mq" + per), rp = Math.round(r / PPY[per] * 1e9) / 1e9;
+      return one(`Interest is <b>${pct(r)} p.a., compounded ${PERW[per]}</b>. What is the amount multiplied by each ${UNIT[per]}?`,
+        PX("", "", 1 + rp / 100, `${eq(`${pct(r)} ${DV} ${PPY[per]}`, pct(rp))} each ${UNIT[per]}, and ${eq(`100% + ${pct(rp)}`, pct(100 + rp))}.`, { work:1 })); }
+    if(k === "read"){ const per = pick(["year", "quarter", "month"]), r = pick(per === "year" ? [4.5, 6, 7.5, 3] : PER_R[per].filter(v => v % 1 === 0)), n = nums("mild", { per, rates:[r], T:per === "year" ? [4, 5, 6, 7] : null });
+      return { full:true, pc:3, text:`An investment is worth <b>${$c(n.P)} ${X} ${pw(n.m, n.n)}</b> at the end. Interest is compounded ${PERW[per]}.`, parts:withLabs([
+        P$("", "How much was invested?", n.P, `The number in front of the power is the principal.`, { work:0 }),
+        PP("", `What is the interest rate each ${UNIT[per]}?`, n.rp, `${mS(n.m)} is ${pct(n.m * 100)}: ${eq(`${pct(n.m * 100)} ${MINUS} 100%`, pct(n.rp))}.`, { work:0 }),
+        PN("", `For how many ${UNIT[per]}s is it invested?`, n.n, UNIT[per] + "s", `The power counts the ${UNIT[per]}s${per === "year" ? "" : `: ${eq(`${n.n} ${DV} ${n.ppy}`, fh(n.T))} year${n.T === 1 ? "" : "s"}`}.`, { work:0 }) ]) }; }
+    const down = k === "overD"; let r, n, tot;
+    for(let t = 0; t < 200; t++){ r = pick(down ? [10, 20, 50, 25, 30] : [10, 20, 5, 50, 25, 30]); n = pick([2, 3]); tot = Math.abs(Math.pow(1 + (down ? -r : r) / 100, n) - 1) * 100;
+      if(Math.abs(tot * 100 - Math.round(tot * 100)) < 1e-7 && !used.has("mo" + down + r + n)) break; }
+    if(Math.abs(tot * 100 - Math.round(tot * 100)) > 1e-7){ r = 10; n = 2; tot = down ? 19 : 21; }      /* every exact one has been used: the plainest again */
+    used.add("mo" + down + r + n); tot = Math.round(tot * 100) / 100;
+    const m = 1 + (down ? -r : r) / 100, mm = Math.round(Math.pow(m, n) * 1e6) / 1e6;
+    return { full:true, pc:2, text:`A ${down ? "value falls" : "price rises"} by <b>${pct(r)} every year</b> for <b>${n} years</b>.`, parts:withLabs([
+      PX("", `What is it multiplied by altogether?`, mm, `${eq(pw(m, n), mS(mm))}.`, { work:1 }),
+      PP("", `What is the overall percentage ${down ? "decrease" : "increase"}? (It is not ${pct(n * r)}.)`, tot, `${mS(mm)} is ${pct(mm * 100)} of the start: ${eq(down ? `100% ${MINUS} ${pct(mm * 100)}` : `${pct(mm * 100)} ${MINUS} 100%`, pct(tot))}.`) ]) };
+  }
+
+  /* =====================================================================
+     C  COMPOUND INTEREST — the final amount and the interest
+     ===================================================================== */
+  function qAmount(L, i, o, used){
+    const N = person(used), ctx = ctxOf(i), end = c => c === "inv" ? "What is the investment worth at the end?" : `How much does ${N} owe at the end?`;
+    if(L === "sweet"){
+      const n = nums("sweet", { tidy:3 });
+      if(i % 2 === 0) return { full:true, pc:2, text:`${invS(N, n)}.`, parts:withLabs([
+        P$("", "How much is it worth after 1 year?", at(n, 1), `${eq(`${pct(n.r)} of ${$c(n.P)}`, $c(n.I1))}; ${eq(`${$c(n.P)} + ${$c(n.I1)}`, $c(at(n, 1)))}.`),
+        P$("", "How much is it worth after 2 years?", at(n, 2), `${eq(`${pct(n.r)} of ${$c(at(n, 1))}`, $c(at(n, 2) - at(n, 1)))}; ${eq(`${$c(at(n, 1))} + ${$c(at(n, 2) - at(n, 1))}`, $c(at(n, 2)))}.`) ]) };
+      return one(`${invS(N, n)} for <b>${n.T} years</b>. What is it worth at the end?`,
+        PA("", "", n.A, whyA(n), { ansLab:"Amount =", work:2 }));
+    }
+    if(L === "mild"){
+      const n = nums("mild");
+      if(i % 3 === 2) return { full:true, pc:2, text:`${stem(ctx, N, n)} for <b>${n.T} years</b>.`, parts:withLabs([
+        PA("", end(ctx), n.A, whyA(n)), PA("", `How much of that is interest?`, n.I, eq(`${$c(n.A)} ${MINUS} ${$c(n.P)}`, $c(n.I))) ]) };
+      return one(`${stem(ctx, N, n)} for <b>${n.T} years</b>. ${end(ctx)}`, PA("", "", n.A, whyA(n), { ansLab:"Amount =", work:2 }));
+    }
+    if(L === "medium"){
+      const n = nums("medium");
+      if(i % 2 === 0) return one(`${stem(ctx, N, n)} for <b>${n.T} years</b>. Use <i>A</i> = <i>P</i>(1 + <i>R</i>)<sup><i>n</i></sup> to find the final amount.`,
+        PA("", "", n.A, `<i>P</i> = ${$c(n.P)}, <i>R</i> = ${dc(n.r)}, <i>n</i> = ${n.n}: ${eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)}.`, { ansLab:"<i>A</i> =", work:2 }));
+      return { full:true, pc:3, text:`${stem(ctx, N, n)} for <b>${n.T} years</b>.`, parts:withLabs([
+        PT("", "Write down <i>P</i>, <i>R</i> (as a decimal) and <i>n</i>.", `P = ${$c(n.P)}, R = ${dc(n.r)}, n = ${n.n}`, `${pct(n.r)} as a decimal: ${eq(`${n.r} ${DV} 100`, dc(n.r))}.`, { lines:1 }),
+        PA("", "Find the final amount.", n.A, eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)),
+        PA("", "Find the interest.", n.I, eq(`${$c(n.A)} ${MINUS} ${$c(n.P)}`, $c(n.I))) ]) };
+    }
+    const n = nums("spicy", { T:[4, 5, 6, 8, 10, 12], ok:v => !fc(v.I1) });
+    if(i % 2 === 0){ const sI = n.n * n.I1; return { full:true, pc:3, text:`${invS(N, n)} for <b>${n.T} years</b>.`, parts:withLabs([
+      PA("", "Find the final amount.", n.A, eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)),
+      PA("", "Find the interest earned.", n.I, eq(`${$c(n.A)} ${MINUS} ${$c(n.P)}`, $c(n.I))),
+      PA("", "Simple interest at the same rate would earn less. How much of the interest is <b>interest on interest</b>?", n.I - sI, `Simple interest: ${eq(`${n.n} ${X} ${$c(n.I1)}`, $c(sI))}. ${eq(`${$c(n.I)} ${MINUS} ${$c(sI)}`, $c(n.I - sI))}.`) ]) }; }
+    const n2 = nums("spicy", { T:[3, 4, 5, 6] });
+    return { full:true, pc:3, text:`${N} splits some savings between two investments, both compounded yearly: <b>${$c(n.P)}</b> at <b>${pct(n.r)} p.a.</b> for <b>${n.T} years</b>, and <b>${$c(n2.P)}</b> at <b>${pct(n2.r)} p.a.</b> for <b>${n2.T} years</b>.`,
+      parts:withLabs([ PA("", "Find the final amount of the first.", n.A, eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)), PA("", "Find the final amount of the second.", n2.A, eqA(`${$c(n2.P)} ${X} ${pw(n2.m, n2.n)}`, n2.A)),
+        PA("", "Find the total interest earned.", Math.round(n.A) + Math.round(n2.A) - n.P - n2.P, eq(`${$c(n.A)} + ${$c(n2.A)} ${MINUS} ${$c(n.P)} ${MINUS} ${$c(n2.P)}`, $c(Math.round(n.A) + Math.round(n2.A) - n.P - n2.P))) ]) };
+  }
+
+  /* =====================================================================
+     D  OTHER COMPOUNDING PERIODS — the rate for each period, and how many periods
+     ===================================================================== */
+  function qPeriods(L, i, o, used){
+    const N = person(used);
+    if(L === "spicy" && i % 2 === 0){
+      const P = 100 * pick([5000, 8000, 10000, 20000, 25000, 40000]), r = pick([6, 12, 9, 7.2, 8.4, 4.8]), T = pick([2, 3, 5, 10]);
+      const y = nums("mild", { P:[P / 100], rates:[r], T:[T] }), mo = nums("mild", { per:"month", P:[P / 100], rates:[r], T:[T] }), d = Math.round(mo.A) - Math.round(y.A);
+      if(y.bad || mo.bad) return qPeriods(L, i, o, used);
+      return { full:true, pc:3, text:`${N} has <b>${$c(P)}</b> to invest for <b>${T} years</b> at <b>${pct(r)} p.a.</b> One account compounds <b>yearly</b>; another compounds <b>monthly</b>.`, parts:withLabs([
+        PA("", "Find the final amount, compounded yearly.", y.A, eqA(`${$c(P)} ${X} ${pw(y.m, y.n)}`, y.A)),
+        PA("", "Find the final amount, compounded monthly.", mo.A, whyA(mo)),
+        PA("", "How much more does monthly compounding earn? Why is it more?", d, `${eq(`${$c(mo.A)} ${MINUS} ${$c(y.A)}`, $c(d))}. The interest is added sooner, so it starts earning interest sooner.`, { lines:1 }) ]) };
+    }
+    const per = L === "sweet" ? "half" : L === "mild" ? pick(["half", "quarter"]) : L === "medium" ? pick(["quarter", "month"]) : pick(["month", "quarter"]);
+    const n = nums(L === "sweet" || L === "mild" ? "mild" : L, { per, T:L === "sweet" ? [1, 1.5] : null, rates:L === "sweet" ? [10, 8, 20] : null, tidy:L === "sweet" ? 2 : 0 }), u = UNIT[per];
+    if(L === "medium" && i % 2 === 1) return one(`${invS(N, n)} for <b>${tW(n.T)}</b>. What is it worth at the end?`, PA("", "", n.A, whyA(n), { ansLab:"Amount =", work:2 }));
+    const parts = [ PP("", `What is the interest rate each ${u}?`, n.rp, eq(`${pct(n.r)} ${DV} ${n.ppy}`, pct(n.rp))),
+      PN("", `How many ${u}s are there in ${tW(n.T)}?`, n.n, u + "s", eq(`${fh(n.T)} ${X} ${n.ppy}`, String(n.n))),
+      PA("", "Find the final amount.", n.A, `Each ${u} is ${X} ${mS(n.m)}: ${eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)}.`) ];
+    if(L === "spicy") parts.push(PA("", "Find the interest.", n.I, eq(`${$c(n.A)} ${MINUS} ${$c(n.P)}`, $c(n.I))));
+    return { full:true, pc:parts.length > 3 ? 2 : 3, text:`${stem(L === "spicy" ? "loan" : "inv", N, n)} for <b>${tW(n.T)}</b>.`, parts:withLabs(parts) };
+  }
+
+  /* =====================================================================
+     E  DEPRECIATION — the same idea with a multiplier under 1
+     ===================================================================== */
+  function qDep(L, i, o, used){
+    const N = person(used);
+    if(L === "sweet"){ const n = nums("sweet", { dep:true, T:[2], tidy:2 });
+      return { full:true, pc:2, text:`${depS(N, n)}.`, parts:withLabs([
+        P$("", "What is it worth after 1 year?", at(n, 1), `${eq(`${pct(n.r)} of ${$c(n.P)}`, $c(n.I1))}; ${eq(`${$c(n.P)} ${MINUS} ${$c(n.I1)}`, $c(at(n, 1)))}.`),
+        P$("", "What is it worth after 2 years?", at(n, 2), `${eq(`${pct(n.r)} of ${$c(at(n, 1))}`, $c(at(n, 1) - at(n, 2)))}; ${eq(`${$c(at(n, 1))} ${MINUS} ${$c(at(n, 1) - at(n, 2))}`, $c(at(n, 2)))}.`) ]) }; }
+    const keepW = n => `Losing ${pct(n.r)} keeps ${pct(100 - n.r)}, so each year is ${X} ${mS(n.m)}: ${eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)}.`;
+    if(L === "mild"){ const n = nums("mild", { dep:true, T:[2, 3, 4] });
+      if(i % 2 === 0) return one(`${depS(N, n)}. What is it worth after <b>${n.T} years</b>?`, PA("", "", n.A, keepW(n), { ansLab:"Value =", work:2 }));
+      return { full:true, pc:2, text:`${depS(N, n)}.`, parts:withLabs([ PA("", `What is it worth after ${n.T} years?`, n.A, keepW(n)),
+        PA("", "How much value has it lost?", n.I, eq(`${$c(n.P)} ${MINUS} ${$c(n.A)}`, $c(n.I))) ]) }; }
+    if(L === "medium"){ const n = nums("medium", { dep:true, T:[3, 4, 5, 6] });
+      return { full:true, pc:2, text:`${depS(N, n)}.`, parts:withLabs([ PA("", `What is it worth after ${n.T} years?`, n.A, keepW(n)),
+        PA("", "How much value has it lost?", n.I, eq(`${$c(n.P)} ${MINUS} ${$c(n.A)}`, $c(n.I))) ]) }; }
+    const n = nums("spicy", { dep:true, T:[4, 5, 6, 8], rates:[10, 12.5, 15, 20, 8, 12] }), left = Math.round(Math.pow(n.m, n.n) * 1000) / 10;
+    let h = 0, v = 1; while(v >= .5){ v *= n.m; h++; }
+    return { full:true, pc:3, text:`${depS(N, n)}.`, parts:withLabs([ PA("", `What is it worth after ${n.T} years?`, n.A, keepW(n)),
+      PP("", `What percentage of its price is it still worth then? (1 decimal place)`, left, eqn(`${pw(n.m, n.n)} ≈ ${mS(Math.round(Math.pow(n.m, n.n) * 1000) / 1000)}`) + `, which is ${pct(left)}.`),
+      PN("", "After how many whole years is it first worth less than half its price?", h, "years", `${eqn(`${pw(n.m, h - 1)} ≈ ${mS(Math.round(Math.pow(n.m, h - 1) * 1000) / 1000)}`)} (still over half); ${eqn(`${pw(n.m, h)} ≈ ${mS(Math.round(Math.pow(n.m, h) * 1000) / 1000)}`)} (under half).`) ]) };
+  }
+
+  /* =====================================================================
+     F  COMPOUND AND SIMPLE, SIDE BY SIDE — where the extra comes from
+     ===================================================================== */
+  function qVersus(L, i, o, used){
+    const N = person(used);
+    const n = L === "sweet" ? nums("sweet", { T:[3], tidy:3 }) : L === "mild" ? nums("mild", { T:[4], tidy:4, rates:[10, 20, 5], P:[2000, 4000, 8000, 10000, 20000] })
+      : nums(L === "medium" ? "mild" : "medium", { T:[L === "medium" ? 5 : 10], ok:v => !fc(v.I1) });
+    const ys = L === "sweet" ? [1, 2, 3] : L === "mild" ? [1, 2, 3, 4] : L === "medium" ? [1, 2, 3, 4, 5] : [1, 2, 5, 10];
+    const S = k => n.P + k * n.I1, C = k => Math.round(at(n, k));
+    const head = ["Year", "Simple interest", "Compound interest", "Difference"];
+    const cell = (r, v) => L === "sweet" && r === 0 ? $c(v) : B($c(v));
+    const body = ys.map((k, r) => [String(k), cell(r, S(k)), cell(r, C(k)), cell(r, C(k) - S(k))]);
+    const last = ys[ys.length - 1];
+    const why = `Simple: add ${$c(n.I1)} every year, so ${eq(`${$c(n.P)} + ${last} ${X} ${$c(n.I1)}`, $c(S(last)))}. Compound: ${X} ${mS(n.m)} every year, so ${eqA(`${$c(n.P)} ${X} ${pw(n.m, last)}`, at(n, last))}.`;
+    const parts = [ PT("", `Complete the table: the value at the end of each year.`, "", why, { lines:0 }),
+      PT("", "Why is there no difference after 1 year?", "In year 1 both pay interest on the same amount, the principal.", `Both add ${eq(`${pct(n.r)} of ${$c(n.P)}`, $c(n.I1))}. From year 2, compound interest is also paid on the earlier interest.`, { lines:2 }) ];
+    if(L === "sweet") parts.push(P$("", `Year 2's extra is interest on year 1's interest. Check: find ${pct(n.r)} of ${$c(n.I1)}.`, n.I1 * n.r / 100, eq(`${pct(n.r)} of ${$c(n.I1)}`, $c(n.I1 * n.r / 100)) + `, the same as the difference after 2 years.`));
+    else parts.push(PT("", "Describe how the difference changes from year to year.", "It grows, and by more each year.", `The differences are ${ys.map(k => $c(C(k) - S(k))).join(", ")}: more and more of the interest is interest on interest.`, { lines:2 }));
+    return { full:true, pc:1, side:true, text:`${N} invests <b>${$c(n.P)}</b> at <b>${pct(n.r)} p.a.</b> Compare simple interest with interest compounded yearly.${L === "medium" || L === "spicy" ? " Round to the nearest cent." : ""}`,
+      fig:(op, key) => tableHTML([head].concat(body), op, key, "ci"), parts:withLabs(parts) };
+  }
+
+  /* =====================================================================
+     G  THE CURVE — the table's values make a graph that bends
+     ===================================================================== */
+  const GW = 98, GH = 80;
+  const curvePts = (P, m, x1) => { const p = []; for(let x = 0; x <= x1 + 1e-9; x += x1 / 40) p.push([x, P * Math.pow(m, x)]); return p; };
+  function qCurve(L, i, o, used){
+    const N = person(used), dol = v => Math.round(v);
+    if(L === "sweet" || L === "mild"){
+      const [P, r, yU, yMax] = pick(L === "sweet" ? [[1000, 10, 200, 2400], [2000, 10, 400, 4800], [1000, 20, 400, 4400], [500, 10, 100, 1200]] : [[1000, 10, 200, 2800], [2000, 8, 400, 4400], [5000, 10, 1000, 14000], [1000, 15, 500, 4500], [4000, 6, 500, 7500]]);
+      const m = 1 + r / 100, xM = L === "sweet" ? 8 : 10, xs = L === "sweet" ? [0, 2, 4, 6, 8] : [0, 2, 4, 6, 8, 10], V = x => dol(P * Math.pow(m, x));
+      const g = { xMax:xM, xUnit:.5, xEvery:2, yMax, yUnit:yU, yEvery:2, xName:"Years", yName:"Value ($)", fy:fy$, wmm:GW, hmm:GH + 8,
+        lines:[{ pts:curvePts(P, m, xM), keyOnly:true }, { pts:[[0, P], [xM, P + xM * P * r / 100]], dash:"1.4 1.2", col:"#b45309", name:"simple interest", nameAt:[xM * .74, P + xM * P * r / 100 * .74 - yU * 1.15], w:.5 }], dots:xs.map(x => Object.assign([x, V(x)], { keyOnly:true })) };
+      let pass = 0; const tg = L === "sweet" ? 1.5 * P : 2 * P; while(P * Math.pow(m, pass) < tg) pass++;
+      const parts = [ PT("", "Plot the values from the table and join them with a smooth curve.", "A curve that bends upwards.", `It starts at (0, ${P}) and passes through (${xM}, ${V(xM)}).`, { lines:0 }),
+        PT("", "The dashed line is simple interest at the same rate. How is your curve different?", "The curve is above the line and pulls further away; it is not straight.", `Simple interest adds ${fy$(P * r / 100)} every year. Compound interest adds more each year.`, { lines:2 }),
+        PN("", `During which year does the investment first pass <b>${fy$(tg)}</b>?`, pass, "", `After ${pass - 1} years: ${eqn(`${fy$(P)} ${X} ${pw(m, pass - 1)} ≈ ${fy$(V(pass - 1))}`)}; after ${pass} years: ${eqn(`${fy$(P)} ${X} ${pw(m, pass)} ≈ ${fy$(V(pass))}`)}.`, { pre:"year", ans:`year ${pass}`, work:0 }) ];
+      return { full:true, side:true, tblTop:true, text:`${N} invests <b>${fy$(P)}</b> at <b>${pct(r)} p.a.</b>, compounded yearly. The table gives its value to the nearest dollar.`,
+        fig:(op, key) => graphSVG(g, op, key),
+        tbl:(op, key) => tableHTML([["Year"].concat(xs.map(String)), ["Value ($)"].concat(xs.map(x => String(V(x)).replace(/\B(?=(\d{3})+$)/g, ",")))], op, key, "vals"),
+        parts:withLabs(parts) };
+    }
+    if(L === "medium"){
+      const [P, r, yU, yMax] = pick([[1000, 10, 200, 2800], [2000, 10, 400, 5600], [5000, 8, 1000, 11000], [1000, 12, 250, 3250]]), m = 1 + r / 100, xs = [0, 2, 4, 6, 8, 10];
+      const C = x => dol(P * Math.pow(m, x)), S = x => P + x * P * r / 100, cm = v => String(v).replace(/\B(?=(\d{3})+$)/g, ",");
+      const g = { xMax:10, xUnit:.5, xEvery:2, yMax, yUnit:yU, yEvery:2, xName:"Years", yName:"Value ($)", fy:fy$, wmm:GW, hmm:GH + 8,
+        lines:[{ pts:curvePts(P, m, 10), keyOnly:true }, { pts:[[0, P], [10, S(10)]], keyOnly:true }], dots:xs.flatMap(x => [Object.assign([x, C(x)], { keyOnly:true }), Object.assign([x, S(x)], { keyOnly:true })]) };
+      return { full:true, side:true, tblTop:true, text:`<b>${fy$(P)}</b> is invested at <b>${pct(r)} p.a.</b> Compare simple interest with interest compounded yearly. Give compound values to the nearest dollar.`,
+        fig:(op, key) => graphSVG(g, op, key),
+        tbl:(op, key) => tableHTML([["Year"].concat(xs.map(String)), ["Simple ($)"].concat(xs.map(x => x === 0 ? cm(P) : B(cm(S(x))))), ["Compound ($)"].concat(xs.map(x => x === 0 ? cm(P) : B(cm(C(x)))))], op, key, "vals"),
+        parts:withLabs([ PT("", "Complete the table.", "", `Simple: ${eq(`${fy$(P)} + 10 ${X} ${fy$(P * r / 100)}`, fy$(S(10)))}. Compound: ${eqn(`${fy$(P)} ${X} ${pw(m, 10)} ≈ ${fy$(C(10))}`)}.`, { lines:0 }),
+          PT("", "Plot both sets of points. Join one with a ruler and the other with a smooth curve.", "Simple interest is the straight line; compound interest is the curve.", `Both start at (0, ${cm(P)}).`, { lines:0 }),
+          P$("", "How far apart are they after 10 years?", 100 * (C(10) - S(10)), eq(`${fy$(C(10))} ${MINUS} ${fy$(S(10))}`, fy$(C(10) - S(10)))) ]) };
+    }
+    const [P, r, yU] = pick([[20000, 20, 2000], [40000, 15, 4000], [30000, 25, 3000], [10000, 20, 1000], [24000, 12.5, 2000]]), m = 1 - r / 100, xs = [0, 1, 2, 3, 4, 6, 8], V = x => dol(P * Math.pow(m, x)), cm = v => String(v).replace(/\B(?=(\d{3})+$)/g, ",");
+    let h = 0; while(P * Math.pow(m, h) >= P / 2) h++;
+    const g = { xMax:8, xUnit:.5, xEvery:2, yMax:P, yUnit:yU, yEvery:2, xName:"Years", yName:"Value ($)", fy:fy$, wmm:GW, hmm:GH + 8, lines:[{ pts:curvePts(P, m, 8), keyOnly:true }], dots:xs.map(x => Object.assign([x, V(x)], { keyOnly:true })) };
+    return { full:true, side:true, tblTop:true, text:`A machine costs <b>${fy$(P)}</b> and loses <b>${pct(r)}</b> of its value every year. Give values to the nearest dollar.`,
+      fig:(op, key) => graphSVG(g, op, key),
+      tbl:(op, key) => tableHTML([["Year"].concat(xs.map(String)), ["Value ($)"].concat(xs.map(x => x === 0 ? cm(P) : B(cm(V(x)))))], op, key, "vals"),
+      parts:withLabs([ PT("", "Complete the table.", "", `Each year is ${X} ${mS(m)}: ${eqn(`${fy$(P)} ${X} ${pw(m, 8)} ≈ ${fy$(V(8))}`)}.`, { lines:0 }),
+        PT("", "Plot the points and join them with a smooth curve.", "A curve that falls quickly, then flattens.", `It starts at (0, ${cm(P)}).`, { lines:0 }),
+        PN("", "After how many whole years is it first worth less than half its cost?", h, "years", `${eqn(`${fy$(P)} ${X} ${pw(m, h - 1)} ≈ ${fy$(V(h - 1))}`)}; ${eqn(`${fy$(P)} ${X} ${pw(m, h)} ≈ ${fy$(V(h))}`)}; half is ${fy$(P / 2)}.`, { work:0 }),
+        PT("", "Will the value ever reach $0? Explain.", `No. It always keeps ${pct(100 - r)} of what is left.`, `Multiplying by ${mS(m)} makes it smaller, but never zero.`, { lines:2 }) ]) };
+  }
+
+  /* =====================================================================
+     H  WORK BACKWARDS — the principal (divide), the time and the rate (trial)
+     ===================================================================== */
+  function qBack(L, i, o, used){
+    const N = person(used);
+    if(L === "sweet"){ const n = nums("sweet", { T:[i % 2 ? 2 : 1], tidy:2, rates:[10, 20, 5, 25] });
+      return one(`An account pays <b>${pct(n.r)} p.a.</b>, compounded yearly. After <b>${tW(n.T)}</b> it holds <b>${$c(n.A)}</b>. How much was put in at the start?`,
+        P$("", "", n.P, `Each year was ${X} ${mS(n.m)}, so go back with ${DV} ${mS(n.m)}: ${eq(`${$c(n.A)} ${DV} ${n.T === 1 ? mS(n.m) : pw(n.m, n.n)}`, $c(n.P))}.`, { ansLab:"Start =", work:2 })); }
+    if(L === "mild"){ const n = nums("mild", { T:[2, 3], tidy:3, rates:[10, 20, 5, 4, 25] });
+      return { full:true, pc:2, text:`${N} invested some money at <b>${pct(n.r)} p.a.</b>, compounded yearly. After <b>${n.T} years</b> it is worth <b>${$c(n.A)}</b>.`, parts:withLabs([
+        PX("", "What was the amount multiplied by each year?", n.m, eq(`100% + ${pct(n.r)}`, pct(100 + n.r))),
+        P$("", `How much did ${N} invest?`, n.P, `Undo the multiplying: ${eq(`${$c(n.A)} ${DV} ${pw(n.m, n.n)}`, $c(n.P))}.`) ]) }; }
+    const k = L === "medium" ? ["P", "T"][i % 2] : ["T2", "R", "P"][i % 3];
+    if(k === "P"){ const X$ = 100 * pick(L === "medium" ? [5000, 10000, 20000, 8000, 50000] : [7500, 12000, 18000, 24000, 36000, 45000, 60000]), r = pick(L === "medium" ? [10, 5, 8, 4, 6] : [3.5, 4.5, 5.5, 6.5, 7.5, 9]), T = R(2, L === "medium" ? 5 : 9), m = 1 + r / 100, P = X$ / Math.pow(m, T);
+      if(halfC(P)) return qBack(L, i, o, used);
+      return one(`${N} wants to have <b>${$c(X$)}</b> in <b>${T} years</b>. An account pays <b>${pct(r)} p.a.</b>, compounded yearly. How much must ${N} invest now?`,
+        PA("", "", P, `Forwards, each year is ${X} ${mS(m)}. Backwards is ${DV} ${mS(m)}: ${eqA(`${$c(X$)} ${DV} ${pw(m, T)}`, P)}.`, { ansLab:"Invest", work:2 })); }
+    if(k === "T" || k === "T2"){
+      const dbl = k === "T2", r = pick(dbl ? [5, 6, 8, 10, 12, 7, 9] : [10, 8, 5, 6, 12]), P = 100 * pick([1000, 2000, 4000, 5000, 10000]), m = 1 + r / 100;
+      let Xc; if(dbl) Xc = 2 * P; else { const want = R(4, 8); Xc = Math.ceil(P * Math.pow(m, want - 1) / (P / 10) + .01) * (P / 10); }
+      let t = 0; while(P * Math.pow(m, t) < Xc - 1e-6) t++;
+      return { full:true, pc:2, text:`${N} invests <b>${$c(P)}</b> at <b>${pct(r)} p.a.</b>, compounded yearly, and wants it to ${dbl ? "<b>double</b>" : `reach <b>${$c(Xc)}</b>`}.`, parts:withLabs([
+        PT("", "Try some numbers of years with your calculator. Record each try.", `${t - 1} years: ${$c(P * Math.pow(m, t - 1))}; ${t} years: ${$c(P * Math.pow(m, t))}`, `${eqA(`${$c(P)} ${X} ${pw(m, t - 1)}`, P * Math.pow(m, t - 1))} (not yet); ${eqA(`${$c(P)} ${X} ${pw(m, t)}`, P * Math.pow(m, t))}.`, { lines:3 }),
+        PN("", `After how many whole years has it first ${dbl ? "doubled" : `reached ${$c(Xc)}`}?`, t, "years", dbl ? `Simple interest would take ${fh(Math.round(100 / r * 10) / 10)} years; compounding gets there sooner.` : `It passes ${$c(Xc)} during year ${t}.`, { work:0 }) ]) }; }
+    /* the rate, by trying three */
+    const n = nums("mild", { rates:[4, 5, 6, 7, 8, 9], T:[4, 5, 6], P:[2000, 4000, 5000, 8000, 10000] }), opts3 = [n.r - 1, n.r, n.r + 1];
+    return { full:true, pc:2, text:`${N} invested <b>${$c(n.P)}</b>, compounded yearly. After <b>${n.T} years</b> it was worth <b>${$c(n.A)}</b>. The rate was ${pct(opts3[0])}, ${pct(opts3[1])} or ${pct(opts3[2])} p.a.`, parts:withLabs([
+      PT("", "Test each rate with your calculator. Record each try.", opts3.map(r => `${pct(r)}: ${$c(n.P * Math.pow(1 + r / 100, n.n))}`).join("; "), opts3.map(r => eqA(`${$c(n.P)} ${X} ${pw(1 + r / 100, n.n)}`, n.P * Math.pow(1 + r / 100, n.n))).join("; ") + ".", { lines:3 }),
+      PR("", "Which rate was it?", n.r, `Only ${pct(n.r)} gives ${$c(n.A)}.`, { work:0 }) ]) };
+  }
+
+  /* =====================================================================
+     I  SPOT THE MISTAKE
+     ===================================================================== */
+  const MKINDS = [["simple", 0], ["oneYear", 0], ["timesN", 1], ["mult16", 1], ["depPlus", 2], ["depStraight", 2], ["period", 2], ["periodN", 3], ["overall", 3], ["undo", 3]];
+  const LVI = { sweet:0, mild:1, medium:2, spicy:3 };
+  function qMistake(L, i, o, used){
+    const N = person(used), lv = LVI[L];
+    const pool = MKINDS.filter(m => m[1] <= lv).map(m => m[0]), fresh = MKINDS.filter(m => m[1] === lv).map(m => m[0]);
+    if(!used.mk || !used.mk.length) used.mk = shuffle(pool);
+    let k = i % 2 === 0 && fresh.length ? pick(fresh) : used.mk.pop();
+    if(used.has("mk:" + k)){ const alt = pool.find(x => !used.has("mk:" + x)); if(alt) k = alt; }
+    used.add("mk:" + k);
+    let intro, work, fix, right;
+    if(k === "simple" || k === "oneYear" || k === "timesN" || k === "mult16"){
+      const n = nums("sweet", { T:[3], tidy:3, rates:k === "mult16" ? [5, 4] : [10, 20, 5] });
+      intro = `${invS(N, n)} for <b>${n.T} years</b>. ${N} wrote:`;
+      if(k === "simple"){ work = `${pct(n.r)} of ${$c(n.P)} = ${$c(n.I1)}<br>${n.n} ${X} ${$c(n.I1)} = ${$c(n.n * n.I1)}<br>Amount = ${$c(n.P + n.n * n.I1)}`;
+        fix = `That is simple interest: the same ${$c(n.I1)} every year. Compound interest is ${pct(n.r)} of the new amount each year.`; }
+      else if(k === "oneYear"){ work = `${$c(n.P)} ${X} ${mS(n.m)} = ${$c(at(n, 1))}<br>Amount = ${$c(at(n, 1))}`;
+        fix = `That is the amount after 1 year. Multiply by ${mS(n.m)} for each of the ${n.n} years.`; }
+      else if(k === "timesN"){ work = `Each year is ${X} ${mS(n.m)}<br>${$c(n.P)} ${X} ${mS(n.m)} ${X} ${n.n} = ${$c(n.P * n.m * n.n)}`;
+        fix = `${X} ${mS(n.m)}, ${n.n} times, is ${X} ${pw(n.m, n.n)}, not ${X} ${mS(n.m)} ${X} ${n.n}.`; }
+      else { const bad = 1 + n.r / 10; work = `Add ${pct(n.r)} each year, so multiply by ${mS(bad)}<br>${$c(n.P)} ${X} ${pw(bad, n.n)} = ${$c(n.P * Math.pow(bad, n.n))}`;
+        fix = `${pct(n.r)} is ${dc(n.r)}, so the multiplier is ${mS(n.m)}, not ${mS(bad)}.`; }
+      right = PA("", "Find the correct final amount.", n.A, eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A));
+    } else if(k === "depPlus" || k === "depStraight"){
+      const n = nums("mild", { dep:true, T:[3, 4], tidy:3, rates:[10, 20, 15] });
+      intro = `${depS(N, n)}. For its value after <b>${n.T} years</b>, ${N} wrote:`;
+      if(k === "depPlus"){ work = `${$c(n.P)} ${X} ${pw(1 + n.r / 100, n.n)} = ${$c(n.P * Math.pow(1 + n.r / 100, n.n))}`;
+        fix = `${X} ${mS(1 + n.r / 100)} adds ${pct(n.r)}. Losing ${pct(n.r)} keeps ${pct(100 - n.r)}: multiply by ${mS(n.m)}.`; }
+      else { work = `${pct(n.r)} of ${$c(n.P)} = ${$c(n.I1)}<br>${n.n} ${X} ${$c(n.I1)} = ${$c(n.n * n.I1)}<br>Value = ${$c(n.P - n.n * n.I1)}`;
+        fix = `It loses ${pct(n.r)} of what it is worth NOW, so each year's loss is smaller than the one before.`; }
+      right = PA("", "Find the correct value.", n.A, eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A));
+    } else if(k === "period" || k === "periodN"){
+      const per = pick(["quarter", "month", "half"]), n = nums("mild", { per, T:[2, 3], rates:PER_R[per].filter(r => r % 1 === 0) }), u = UNIT[per];
+      const bad = k === "period" ? n.P * Math.pow(1 + n.r / 100, n.n) : n.P * Math.pow(n.m, n.T);
+      intro = `${invS(N, n)} for <b>${tW(n.T)}</b>. ${N} wrote:`;
+      work = k === "period" ? `${tW(n.T)} is ${n.n} ${u}s<br>${$c(n.P)} ${X} ${pw(1 + n.r / 100, n.n)} ≈ ${$c(bad)}` : `${pct(n.r)} ${DV} ${n.ppy} = ${pct(n.rp)} each ${u}<br>${$c(n.P)} ${X} ${pw(n.m, n.T)} ≈ ${$c(bad)}`;
+      fix = k === "period" ? `${pct(n.r)} is the rate for a whole year. Each ${u} earns ${pct(n.r)} ${DV} ${n.ppy} = ${pct(n.rp)}.` : `The rate is right, but ${tW(n.T)} is ${n.n} ${u}s, so the power is ${n.n}.`;
+      right = PA("", "Find the correct final amount.", n.A, whyA(n));
+    } else if(k === "overall"){
+      const r = pick([10, 20]), m = 1 + r / 100, tot = Math.round((Math.pow(m, 3) - 1) * 1e4) / 100;
+      intro = `A house price grows by <b>${pct(r)} every year</b> for <b>3 years</b>. ${N} wrote:`;
+      work = `${pct(r)} + ${pct(r)} + ${pct(r)} = ${pct(3 * r)}<br>“It has grown by ${pct(3 * r)} altogether.”`;
+      fix = `Each year's ${pct(r)} is ${pct(r)} of a bigger price, so the percentages cannot simply be added.`;
+      right = PP("", "Find the correct overall percentage increase.", tot, `${eq(pw(m, 3), mS(Math.pow(m, 3)))}, which is ${pct(Math.pow(m, 3) * 100)} of the start: ${eq(`${pct(Math.pow(m, 3) * 100)} ${MINUS} 100%`, pct(tot))}.`);
+    } else {
+      const n = nums("sweet", { T:[1], rates:[10, 20, 25] }), back = n.A * (1 - n.r / 100);
+      intro = `After one year at <b>${pct(n.r)} p.a.</b> an account holds <b>${$c(n.A)}</b>. To find what it started with, ${N} wrote:`;
+      work = `${pct(n.r)} of ${$c(n.A)} = ${$c(n.A * n.r / 100)}<br>${$c(n.A)} ${MINUS} ${$c(n.A * n.r / 100)} = ${$c(back)}`;
+      fix = `The ${pct(n.r)} was ${pct(n.r)} of the START, not of ${$c(n.A)}. To undo ${X} ${mS(n.m)}, divide by ${mS(n.m)}.`;
+      right = P$("", "Find the correct starting amount.", n.P, eq(`${$c(n.A)} ${DV} ${mS(n.m)}`, $c(n.P)));
+    }
+    return { full:true, pc:2, said:{ intro, work }, mk:k, parts:withLabs([ PT("", "What went wrong?", fix, "", { lines:2 }), right ]) };
+  }
+
+  /* =====================================================================
+     J  COMPARE OFFERS, AND OTHER THINGS THAT GROW — the same multiplier idea
+     ===================================================================== */
+  function qContext(L, i, o, used){
+    const N = person(used);
+    if((L === "medium" || L === "spicy") && i % 2 === 0){
+      for(let t = 0; t < 100; t++){
+        const RB = pick([6, 4.8, 7.2, 3.6, 8.4, 9, 12]), T = R(2, 5), P = 100 * pick([5000, 8000, 10000, 20000, 40000]), RA = +(RB + pick([.1, .2, .3, .4])).toFixed(2);
+        const a = nums("mild", { P:[P / 100], rates:[RA], T:[T] }), b = nums("mild", { per:"month", P:[P / 100], rates:[RB], T:[T] }), d = Math.round(a.A) - Math.round(b.A);
+        if(Math.abs(d) < 100 || a.bad || b.bad) continue;
+        return { full:true, pc:3, text:`${N} has <b>${$c(P)}</b> to invest for <b>${T} years</b>. Offer A pays <b>${pct(RA)} p.a.</b> compounded yearly. Offer B pays <b>${pct(RB)} p.a.</b> compounded monthly.`, parts:withLabs([
+          PA("", "Find the final amount with Offer A.", a.A, eqA(`${$c(P)} ${X} ${pw(a.m, a.n)}`, a.A)),
+          PA("", "Find the final amount with Offer B.", b.A, whyA(b)),
+          PT("", "Which offer is better, and by how much?", `Offer ${d > 0 ? "A" : "B"}, by ${$c(Math.abs(d))}`, eq(`${$c(Math.max(a.A, b.A))} ${MINUS} ${$c(Math.min(a.A, b.A))}`, $c(Math.abs(d))) + `. The higher rate does not always win: compounding more often adds interest sooner.`, { lines:1 }) ]) };
+      }
+    }
+    const kinds = L === "sweet" || L === "mild" ? ["pop", "price"] : ["pop", "price", "decay"], k = kinds[i % kinds.length];
+    if(k === "pop"){ const P = 1000 * pick([8, 12, 15, 20, 24, 30, 45, 60]), r = pick(L === "sweet" ? [10, 5] : [2, 3, 4, 5, 2.5, 1.5]), T = L === "sweet" ? 2 : R(3, L === "mild" ? 5 : 10), m = 1 + r / 100, A = Math.round(P * Math.pow(m, T));
+      return one(`A town has <b>${P.toLocaleString("en-AU")} people</b>. Its population grows by <b>${pct(r)} every year</b>. How many people will it have after <b>${T} years</b>? (nearest whole person)`,
+        PN("", "", A, "people", `Each year is ${X} ${mS(m)}: ${eqn(`${P} ${X} ${pw(m, T)} ≈ ${A}`)}.`, { ans:`${A.toLocaleString("en-AU")} people`, ansLab:"", work:2 })); }
+    if(k === "price"){ const P = 100 * pick([4, 5, 8, 20, 60, 120, 250, 2]), r = pick(L === "sweet" ? [10, 5] : [3, 4, 5, 2.5, 6]), T = L === "sweet" ? 2 : R(3, 10), m = 1 + r / 100, A = P * Math.pow(m, T);
+      if(halfC(A)) return qContext(L, i + 3, o, used);
+      return one(`A weekly shop costs <b>${$c(P)}</b> today. Prices rise by <b>${pct(r)} every year</b> (inflation). What will the same shop cost in <b>${T} years</b>?`,
+        PA("", "", A, `Each year is ${X} ${mS(m)}: ${eqA(`${$c(P)} ${X} ${pw(m, T)}`, A)}.`, { ansLab:"Cost =", work:2 })); }
+    const P = pick([200, 400, 500, 800, 1000]), r = pick([10, 20, 25, 50]), T = R(3, 6), m = 1 - r / 100, A = Math.round(P * Math.pow(m, T) * 10) / 10;
+    return one(`A medicine's level in the blood falls by <b>${pct(r)} every hour</b>. It starts at <b>${P} mg</b>. How much is left after <b>${T} hours</b>? (1 decimal place)`,
+      PN("", "", A, "mg", `Each hour is ${X} ${mS(m)}: ${eqn(`${P} ${X} ${pw(m, T)} ≈ ${A}`)}.`, { ans:`${A} mg`, ansLab:"", work:2 }));
+  }
+
+  /* =====================================================================
+     K  FLUENCY — bare calculations
+     ===================================================================== */
+  const FKINDS = ["inc", "dec", "rate", "next", "two", "pow", "per", "amt", "back"];
+  function qFluency(L, i, o, used){
+    if(!used.fk || !used.fk.length) used.fk = shuffle(FKINDS);
+    const k = used.fk.pop(), lv = L === "spicy" ? "medium" : L;
+    const F = (expr, v, kind, why, ans) => ({ expr, val:v, vk:kind, ans:ans || (kind === "$" ? ansC(v) : mS(v)), why });
+    const rr = () => pick(lv === "sweet" ? [10, 20, 5, 4, 25, 50] : lv === "mild" ? [6, 8, 12, 15, 2.5, 3, 7.5] : [4.5, 6.5, 12.5, 3.75, 9.25, 1.5, 17.5]);
+    if(k === "inc"){ const r = rr(); return F(`Increase by ${pct(r)}: multiply by`, 1 + r / 100, "n", eq(`100% + ${pct(r)}`, pct(100 + r))); }
+    if(k === "dec"){ const r = rr(); return F(`Decrease by ${pct(r)}: multiply by`, 1 - r / 100, "n", eq(`100% ${MINUS} ${pct(r)}`, pct(100 - r))); }
+    if(k === "rate"){ const r = rr(), up = Math.random() < .6, m = 1 + (up ? r : -r) / 100; return F(`${X} ${mS(m)} is ${up ? "an increase" : "a decrease"} of`, r, "n", `${mS(m)} is ${pct(m * 100)}.`, pct(r)); }
+    if(k === "next"){ const n = nums("sweet", { T:[1] }); return F(`${$c(n.P)} increased by ${pct(n.r)}`, n.A, "$", eq(`${$c(n.P)} ${X} ${mS(n.m)}`, $c(n.A))); }
+    if(k === "two"){ const n = nums("sweet", { T:[2], tidy:2 }); return F(`${$c(n.P)} at ${pct(n.r)} p.a., compounded yearly, after 2 years`, n.A, "$", eqA(`${$c(n.P)} ${X} ${pw(n.m, 2)}`, n.A)); }
+    if(k === "pow"){ const r = pick([10, 20, 5, 50]), n = pick([2, 3]), m = 1 + r / 100, v = Math.round(Math.pow(m, n) * 1e6) / 1e6; return F(pw(m, n), v, "n", `${Array(n).fill(mS(m)).join(` ${X} `)}.`); }
+    if(k === "per"){ const per = pick(["quarter", "month", "half"]), r = pick(PER_R[per]), rp = Math.round(r / PPY[per] * 1e9) / 1e9; return F(`${pct(r)} p.a. compounded ${PERW[per]}: rate each ${UNIT[per]}`, rp, "n", eq(`${pct(r)} ${DV} ${PPY[per]}`, pct(rp)), pct(rp)); }
+    if(k === "amt"){ const n = nums(lv === "sweet" ? "mild" : lv); return F(`${$c(n.P)} at ${pct(n.r)} p.a., compounded yearly, after ${n.T} years`, n.A, "$", eqA(`${$c(n.P)} ${X} ${pw(n.m, n.n)}`, n.A)); }
+    const n = nums("sweet", { T:[1], rates:[10, 20, 25, 5] }); return F(`${$c(n.A)} ${DV} ${mS(n.m)}`, n.P, "$", `Undoes an increase of ${pct(n.r)}.`);
+  }
+
+
+  /* =====================================================================
+     THE CARDS — one renderer for every section: the question, an optional
+     figure (number lines, a table, a graph), then its parts (a), (b), (c)…
+     ===================================================================== */
+  function partHTML(p, opts, key){
+    const head = p.ask || p.lab ? `<div class="pt">${p.lab ? `<span class="ptL">${p.lab}</span>` : ""}<span class="ptQ">${p.ask || ""}</span></div>` : "";
+    if(key) return `<div class="part">${head}<div class="keyAns">${p.ans}</div>${p.why ? `<div class="keyWhy">${p.why}</div>` : ""}</div>`;
+    const wl = opts.work === "answer" ? 0 : (p.work || 0);
+    let h = head;
+    if(wl) h += '<div class="say">' + '<div class="wl"></div>'.repeat(wl) + "</div>";
+    if(p.lines) h += '<div class="say">' + '<div class="wl"></div>'.repeat(p.lines) + "</div>";
+    if(p.ansLab !== null) h += `<div class="ansLine">${p.ansLab ? `<span class="lab big">${p.ansLab}</span>` : ""}${p.pre ? `<span class="pre">${p.pre}</span>` : ""}<span class="ln"></span>${p.unit ? `<span class="u">${esc(p.unit)}</span>` : ""}</div>`;
+    return `<div class="part">${h}</div>`;
+  }
+  function partsHTML(q, opts, key, pc){ return `<div class="parts" style="--pc:${pc}">` + q.parts.map(p => partHTML(p, opts, key)).join("") + "</div>"; }
+  function card(q, n, opts, key, w){
+    const head = q.said
+      ? `<div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="said">${q.said.intro}<div class="saidM">${q.said.work}</div></div></div>`
+      : `<div class="qHead"><span class="qNum ${q.cls}">${n}</span><div class="qText">${q.text}</div></div>`;
+    const single = q.parts.length === 1 && !q.parts[0].lab;
+    const pc = q.full ? Math.min(q.pc || 1, q.parts.length) : 1;
+    let body;
+    if(q.side){
+      /* tblTop: a wide table of values goes across the card, above the graph and its parts */
+      body = (q.tblTop && q.tbl ? `<div class="figTop">${q.tbl(opts, key)}</div>` : "")
+        + `<div class="figRow"><div class="figL">${q.fig(opts, key, w)}</div><div class="figR">${q.tbl && !q.tblTop ? q.tbl(opts, key) : ""}${partsHTML(q, opts, key, 1)}</div></div>`;
+    } else {
+      body = (q.fig ? `<div class="figTop">${q.fig(opts, key, w)}</div>` : "") + (single ? partHTML(q.parts[0], opts, key) : partsHTML(q, opts, key, pc));
+    }
+    return `<div class="qCard${q.full ? " full" : ""}">${head}${body}</div>`;
+  }
+  function fluCard(q, n, opts, key){
+    return `<div class="qCard flu"><div class="qTop"><span class="qNum ${q.cls}">${n}</span><span class="fluE">${q.expr}</span><span class="word">=</span>`
+      + (key ? `<span class="fluAns">${q.ans}</span>` : '<span class="ln"></span>') + "</div>" + (key && q.why ? `<div class="keyWhy">${q.why}</div>` : "") + "</div>";
+  }
+
+  /* ---------------------------------------------------------- the problem types */
+  const full = () => 1;
+  const mk = fn => (level, i, n, opts, used) => { const q = fn(level, i, opts, used); return q; };
+  const TYPES = [
+    { k:"A", col:"#2563eb", bg:"#eff6ff", n:2, title:"Year by year",
+      desc:"The teaching tool's table: Start, Interest, End. Sweet has the first year done; Mild asks for the number that takes each Start to its End; Medium uses any numbers and rounds each year; Spicy has a quarterly table and a depreciation table.",
+      ex:() => '<span class="chip">$1,000 → $1,100</span><span class="chip">$1,100 → $1,210</span><span class="chip">$1,210 → ?</span>',
+      head:() => "Year by year. Each year's interest is a percentage of what is there at the START of that year.",
+      cols:full, make:mk(qYears), card },
+    { k:"B", col:"#7c3aed", bg:"#faf5ff", n:4, title:"The multiplier",
+      desc:"Add 6% is × 1.06; lose 15% is × 0.85; and back from a multiplier to its percentage. Medium: the multiplier for each quarter or month, and reading P, the rate and n from a power. Spicy: the overall change (10% a year for 3 years is not 30%).",
+      ex:() => '<span class="m">100% + 6% = 106% → × 1.06</span>',
+      head:() => "The multiplier: the one number that does “find the percentage, then add it” in a single step.",
+      span:q => q.full ? 9 : 1, make:mk(qMult), card },
+    { k:"C", col:"#1d4ed8", bg:"#eff6ff", n:4, title:"Compound interest",
+      desc:"The final amount and the interest. Sweet goes one year at a time; Mild multiplies with a power; Medium uses A = P(1 + R)ⁿ with any numbers; Spicy separates the interest on interest from the simple interest.",
+      ex:() => '<span class="m"><i>A</i> = $1,000 × 1.1<sup>5</sup> = $1,610.51</span>',
+      head:() => "Compound interest. The interest stays in, so every year multiplies by the same number.",
+      span:q => q.full ? 9 : 1, make:mk(qAmount), card },
+    { k:"D", col:"#0f766e", bg:"#f0fdfa", n:2, title:"Other compounding periods",
+      desc:"Half-yearly, quarterly and monthly: the rate for each period (the yearly rate shared out), the number of periods, then the amount. Spicy compares yearly with monthly compounding on the same money.",
+      ex:() => '<span class="m">8% p.a. quarterly → 2% each quarter</span>',
+      head:() => "Other compounding periods. Share the yearly rate over the periods, and count the periods.",
+      cols:full, make:mk(qPeriods), card },
+    { k:"E", col:"#b45309", bg:"#fffbeb", n:2, title:"Depreciation",
+      desc:"The same idea with a multiplier under 1: what something is worth, and how much value it has lost. Spicy asks what percentage of the price is left, and when it falls below half.",
+      ex:() => '<span class="m">$20,000 × 0.85<sup>4</sup> ≈ $10,440.13</span>',
+      head:() => "Depreciation. Losing a percentage keeps the rest, so the multiplier is less than 1.",
+      span:q => q.full ? 9 : 1, make:mk(qDep), card },
+    { k:"F", col:"#db2777", bg:"#fdf2f8", n:1, title:"Compound and simple, side by side",
+      desc:"One table, two kinds of interest, and the difference between them: nothing after one year, then more every year. That difference is the interest earned on interest.",
+      ex:() => '<span class="m">$1,331 − $1,300 = $31</span>',
+      head:() => "Compound and simple interest, side by side.",
+      cols:full, make:mk(qVersus), card },
+    { k:"G", col:"#0891b2", bg:"#ecfeff", n:1, title:"The curve",
+      desc:"Plot the table's values: the points do not make a straight line. Sweet and Mild plot against the simple interest line; Medium completes and plots both; Spicy plots a depreciation curve that never reaches $0.",
+      ex:() => '<span class="m">a curve, not a line</span>',
+      head:() => "The curve. Compound interest and depreciation are not linear.",
+      cols:full, make:mk(qCurve), card },
+    { k:"H", col:"#16a34a", bg:"#f0fdf4", n:2, title:"Work backwards",
+      desc:"The starting amount: undo × 1.1 with ÷ 1.1 (Sweet, Mild), then the principal for a target. Medium and Spicy find the time by trial with a calculator, the time to double, and which of three rates was used.",
+      ex:() => '<span class="m">$1,331 ÷ 1.1<sup>3</sup> = $1,000</span>',
+      head:() => "Work backwards.",
+      span:q => q.full ? 9 : 1, make:mk(qBack), card },
+    { k:"I", col:"#dc2626", bg:"#fef2f2", n:2, title:"Spot the mistake",
+      desc:"A worked answer with a classic slip: simple interest used, one year only, × 1.1 × 3, 1.6 for 6%, × 1.15 for a loss, a straight-line loss, the yearly rate used each quarter, years used as the power, percentages added, 10% taken off to undo 10%.",
+      ex:() => '<span class="m">“$2,000 × 1.1 × 3 = $6,600”</span>',
+      head:() => "Spot the mistake. Explain what went wrong, then find the right answer.",
+      cols:full, make:mk(qMistake), card },
+    { k:"J", col:"#65a30d", bg:"#f7fee7", n:2, off:true, tag:"extra", tagCls:"extra", title:"Offers, and other things that grow",
+      desc:"Two offers with different rates and compounding periods (Medium, Spicy), and the same multiplier idea in other places: a town's population, prices rising with inflation, a medicine wearing off.",
+      ex:() => '<span class="m">6.2% yearly or 6% monthly?</span>',
+      head:() => "The same idea in other places: anything that changes by a percentage each period.",
+      span:q => q.full ? 9 : 1, make:mk(qContext), card },
+    { k:"K", col:"#475569", bg:"#f8fafc", n:12, off:true, title:"Fluency",
+      desc:"Bare calculations with no working space: multipliers for increases and decreases, a multiplier back to its percentage, powers, the rate for each period, two-year amounts. Good as a warm-up page on its own.",
+      ex:() => '<span class="m">Increase by 6%: multiply by</span>',
+      head:() => "Fluency.",
+      cols:o => o.density === "tight" ? 3 : 2,
+      make:mk(qFluency), card:fluCard }
+  ];
+
+  /* ---------------------------------------------------------- worked example: the tool's bars */
+  function barsSVG(vals, labs, mult, opts){
+    const W = 82, H = 36, x0 = 4, base = H - 6, top = 9, bw = 11, gap = (W - 2 * x0 - vals.length * bw) / (vals.length - 1), mx = Math.max(...vals) * 1.02;
+    const bwk = opts.bw, n2 = v => v.toFixed(2); let g = "";
+    const X = i => x0 + i * (bw + gap), Y = v => base - (base - top) * v / mx;
+    vals.forEach((v, i) => {
+      g += `<rect x="${n2(X(i))}" y="${n2(Y(v))}" width="${bw}" height="${n2(base - Y(v))}" fill="${bwk ? "#fff" : "#bfdbfe"}" stroke="${bwk ? "#111827" : "#2563eb"}" stroke-width=".4"/>`;
+      g += `<text x="${n2(X(i) + bw / 2)}" y="${n2(Y(v) - 1.8)}" font-size="2.9" font-weight="700" text-anchor="middle" fill="${bwk ? "#111827" : "#1d4ed8"}" font-family="Georgia, serif">${labs[i]}</text>`;
+      g += `<text x="${n2(X(i) + bw / 2)}" y="${n2(base + 3.4)}" font-size="2.6" font-weight="700" text-anchor="middle" fill="${bwk ? "#111827" : "#0f766e"}">${i}</text>`;
+      if(i){ const xa = X(i - 1) + bw / 2, xb = X(i) + bw / 2, ya = Y(vals[i - 1]) - 4.6, yb = Y(v) - 4.6, cy = Math.min(ya, yb) - 5;
+        g += `<path d="M${n2(xa)} ${n2(ya)} Q ${n2((xa + xb) / 2)} ${n2(cy)} ${n2(xb - .6)} ${n2(yb)}" fill="none" stroke="${bwk ? "#111827" : "#7c3aed"}" stroke-width=".4"/>`;
+        g += `<text x="${n2((xa + xb) / 2)}" y="${n2((ya + yb) / 2 - 3.6)}" font-size="2.6" font-weight="800" text-anchor="middle" fill="${bwk ? "#111827" : "#7c3aed"}">${mult}</text>`; }
+    });
+    g += `<line x1="${x0 - 2}" y1="${base}" x2="${W - x0 + 2}" y2="${base}" stroke="#111827" stroke-width=".45"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
+  }
+  function example(opts){
+    const fig = barsSVG([1000, 1100, 1210, 1331], ["$1,000", "$1,100", "$1,210", "$1,331"], "× 1.1", opts);
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span class="nt" style="text-transform:none;letter-spacing:0">$1,000 at 10% p.a., compounded yearly, for 3 years</span></div>`
+      + `<div class="exLine"><span class="k">YEAR BY YEAR</span>10% of $1,000 = $100 → $1,100; 10% of $1,100 = $110 → $1,210; 10% of $1,210 = $121 → $1,331</div>`
+      + `<div class="exLine"><span class="k">EVERY YEAR</span>100% + 10% = 110%, so each year is × 1.1</div>`
+      + `<div class="exLine"><span class="k">IN ONE LINE</span><i>A</i> = $1,000 × 1.1<sup>3</sup> = $1,331; interest $331 (simple interest: $300)</div></div></div>`;
+  }
+
+  const LV = [
+    { k:"sweet",  name:"Sweet",  ex:"one year at a time",            cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:"the multiplier and a power",    cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:"any numbers, other periods",    cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:"backwards, compare, overall",   cls:"spicy",  col:"#dc2626" }
+  ];
+  const F = WSFrame({
+    title:"Compound Interest and Depreciation", paperTitle:"Compound Interest and Depreciation", code:"Stage 5 · MA5-FIN-C-02", levels:LV, defaultLevels:["mild"], types:TYPES,
+    readOpts:o => Object.assign(o, { work:document.getElementById("workSel").value }),
+    redraw:["workSel"],
+    example,
+    shrinkSel:".fluE, .fluAns, .word",
+    yourTurn:[
+      "Write your own compound interest question where the final amount is between $5,000 and $6,000. Swap with a partner and check each other's.",
+      "$2,000 is invested at 5% p.a., compounded yearly. Draw the bars for the first 4 years and write the amount above each one.",
+      "Which is worth more after 10 years: $1,000 at 10% p.a. simple interest, or $1,000 at 8% p.a. compounded yearly? Decide first, then check.",
+      "A car loses 20% of its value every year. Sam says it is worth nothing after 5 years. Explain why Sam is wrong.",
+      "Find a rate and a number of years that make an investment at least double. Can you find two different ways?",
+      "Explain to a Year 8 student why “add 10%, then add 10% again” is not the same as “add 20%”."
+    ],
+    reset:() => { document.getElementById("workSel").value = "lines"; }
+  });
+  window.__WS__ = Object.assign(F, { qYears, qMult, qAmount, qPeriods, qDep, qVersus, qCurve, qBack, qMistake, qContext, qFluency, graphSVG, $c, fh, nums, yby });
+})();
+</script>
+</body>
+</html>

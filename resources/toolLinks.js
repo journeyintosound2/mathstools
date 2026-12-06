@@ -3387,6 +3387,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["compound-depreciation"],
       note: "Compound interest built one year at a time on bars along a time axis, with a table growing beside them. It starts as simple interest would and lets that prediction break: the interest is a percentage of what is there now, so 100% changes every year. After three years by hand the repeated move is named (add 10% is × 1.1), the tops of the bars become the curve, and the interest splits into interest on the principal and interest on interest beside the simple interest line. Then the formula A = P(1 + R)ⁿ and What if sliders for the rate and time. Yearly, half-yearly, quarterly and monthly compounding. Depreciation is the same picture with a multiplier under 1. Working backwards finds the time or the principal. Type your own question.",
       tags: ["interactive", "teaching tool", "compound interest", "depreciation", "exponential growth", "exponential decay", "multiplier", "repeated multiplication", "interest on interest", "simple and compound", "compounding period", "per annum", "quarterly", "monthly", "table of values", "curve", "non-linear", "A = P(1 + R)^n", "doubling time", "working backwards", "stage 5"]
+    },
+    {
+      title: "Compound Interest and Depreciation — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/compound-interest.html",
+      ideas: ["compound-depreciation"],
+      note: "Ten questions, Sweet to Spicy: one year at a time and year-by-year tables, the multiplier and its power, final amounts and interest, half-yearly, quarterly and monthly compounding, depreciation, compound against simple interest, overall percentage change, working backwards to the principal and the time, and a mistake to spot. The teaching tool's bars sit beside every question, and there is a calculator with a power key. Saves to the student dashboard.",
+      tags: ["student quiz", "compound interest", "depreciation", "multiplier", "compounding period", "quarterly", "monthly", "exponential growth", "A = P(1 + R)^n", "working backwards", "calculator", "stage 5"]
+    },
+    {
+      title: "Compound Interest and Depreciation — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/compound-interest.html",
+      ideas: ["compound-depreciation"],
+      note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: year-by-year tables, the multiplier and its power, final amounts with A = P(1 + R)ⁿ, half-yearly, quarterly and monthly compounding, depreciation, compound and simple interest side by side, plotting the curve, working backwards (the principal, the time and the rate by trial), spot the mistake, comparing offers, population and inflation, and a fluency page. Worked example and answer key with working.",
+      tags: ["worksheet generator", "printable", "compound interest", "depreciation", "multiplier", "year-by-year table", "compounding period", "quarterly", "monthly", "non-linear graph", "A = P(1 + R)^n", "working backwards", "answer key", "stage 5"]
     }
   ],
 

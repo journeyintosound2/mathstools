@@ -1094,6 +1094,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-01 simple interest, Sweet to Spicy: a percentage of the principal, interest over years, months and part years, monthly and quarterly rates, the total, repayments, working backwards to the rate, time and principal, comparing rates, spot the mistake. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (si-* categories) + level and calc facets.",
   },
   {
+    toolId: "compound-interest-quiz", title: "Compound Interest and Depreciation — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "compound-interest-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/compound-interest.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-02 compound interest and depreciation, Sweet to Spicy: the next year, year-by-year tables, the multiplier and its power, final amounts and interest, half-yearly, quarterly and monthly compounding, depreciation, compound against simple, overall percentage change, the principal and the time, spot the mistake. The teaching tool's bars beside every question (Show me), a calculator with a power key (?calc=0 hides it). Saves types[] in the object shape ci-* plus level and calc."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

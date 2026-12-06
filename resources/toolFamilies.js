@@ -160,6 +160,10 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/simple-interest.html",
     "/online-quizzes/stage-5/number/simple-interest.html"
   ],
+  "/interactive-tools/stage-5/number/compound-interest/": [
+    "/worksheet-creators/stage-5/number/compound-interest.html",
+    "/online-quizzes/stage-5/number/compound-interest.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html"
   ],

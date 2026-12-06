@@ -26,6 +26,7 @@ MAP = {
   'multiply-divide-by-ten': ('worksheet-creators/stage-3/number/multiply-divide-by-ten.html', 'x10'),
   'earning-money': ('worksheet-creators/stage-5/number/earning-money.html', 'em'),
   'simple-interest': ('worksheet-creators/stage-5/number/simple-interest.html', 'si'),
+  'compound-interest': ('worksheet-creators/stage-5/number/compound-interest.html', 'ci'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():
