@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "4728235dd3",
+ "version": "6a92df9844",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1240,6 +1240,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/number/indices-b.html",
   "online-quizzes/stage-5/number/indices-c.html",
   "online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
+  "online-quizzes/stage-5/number/simple-interest-quiz/quiz.css",
+  "online-quizzes/stage-5/number/simple-interest-quiz/quiz.js",
+  "online-quizzes/stage-5/number/simple-interest.html",
   "online-quizzes/stage-5/ratios-rates/variation-and-rates-a.html",
   "online-quizzes/stage-5/ratios-rates/variation-and-rates-b.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis-a.html",
@@ -1507,6 +1510,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/number/indices-b/index.html",
   "worksheet-creators/stage-5/number/indices-c/index.html",
   "worksheet-creators/stage-5/number/numbers-of-any-magnitude/index.html",
+  "worksheet-creators/stage-5/number/simple-interest.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/index.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-b/index.html",
   "worksheet-creators/stage-5/statistics-probability/data-analysis-a/index.html",

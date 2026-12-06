@@ -1086,6 +1086,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-01 earning money, Sweet to Spicy: hourly pay, pay periods, penalty rates, overtime (one and two tiers), timesheets, salary or wage, working backwards. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (em-* categories) + level and calc facets.",
   },
   {
+    toolId: "simple-interest-quiz", title: "Simple Interest — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "simple-interest-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/simple-interest.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 simple interest, Sweet to Spicy: a percentage of the principal, interest over years, months and part years, monthly and quarterly rates, the total, repayments, working backwards to the rate, time and principal, comparing rates, spot the mistake. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (si-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

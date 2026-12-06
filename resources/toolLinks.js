@@ -4231,6 +4231,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "double number line", "benchmark percentages", "linear relationship", "gradient", "I = PRN", "months", "working backwards", "stage 5"]
     },
     {
+      title: "Simple Interest — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/simple-interest.html",
+      ideas: ["simple-interest"],
+      note: "Ten questions, Sweet to Spicy: a percentage of the principal, the interest over years, months and part years, monthly and quarterly rates, the total to repay or final value, equal repayments, working backwards to the rate, the time and the principal, comparing a yearly with a monthly rate, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "repayments", "I = PRN", "working backwards", "calculator", "stage 5"]
+    },
+    {
+      title: "Simple Interest — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/simple-interest.html",
+      ideas: ["simple-interest"],
+      note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: a percentage of the principal with benchmark percentages, the teaching tool's double number lines to fill in, interest over years, months, days and other rate periods, the total, equal repayments, tables to complete, simple interest as a linear graph (read, draw, compare, the total), working backwards to the rate, time and principal, and spot the mistake; comparing offers, buying on terms and fluency to add. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "repayments", "buying on terms", "deposit", "linear graph", "I = PRN", "working backwards", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",

@@ -25,6 +25,7 @@ MAP = {
   'perimeter-plane-shapes': ('worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html', 'pps'),
   'multiply-divide-by-ten': ('worksheet-creators/stage-3/number/multiply-divide-by-ten.html', 'x10'),
   'earning-money': ('worksheet-creators/stage-5/number/earning-money.html', 'em'),
+  'simple-interest': ('worksheet-creators/stage-5/number/simple-interest.html', 'si'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():
