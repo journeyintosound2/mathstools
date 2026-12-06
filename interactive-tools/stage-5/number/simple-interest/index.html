@@ -1,0 +1,2259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Interest | Mills Maths Tools</title>
+  <meta name="description" content="Simple interest as two proportional relationships: a percentage of the principal on a double number line, then that amount repeated over time on a second one, each with its straight-line graph. The formula I = PRN comes last." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ================= Simple Interest (2026-12-06; engine from Earning Money) ================= */
+    :root{ --pay:#1d4ed8; --payT:rgba(37,99,235,.11); --hrs:#0f766e; --hrsT:rgba(15,118,110,.11); --wk:#475569; --wkT:rgba(71,85,105,.1);
+      --mv:#7c3aed; --mvT:#f5f3ff; --ans:#15803d; --ansT:rgba(34,197,94,.14); --probe:#0f172a; --probeT:#ffffff;
+      --sal:#b45309; --salT:rgba(180,83,9,.13); --sat:#ea580c; --satT:rgba(234,88,12,.12); --sun:#dc2626; --sunT:rgba(220,38,38,.1); --ph:#a21caf; --phT:rgba(162,28,175,.1);
+      --pct:#b45309; --pctT:rgba(180,83,9,.13); --tot:#a21caf; --totT:rgba(162,28,175,.1); }
+    .cP{ color:var(--pay); } .cH{ color:var(--hrs); } .cW{ color:var(--wk); } .cX{ color:var(--mv); } .cA{ color:var(--ans); } .cQ{ color:var(--line-soft); } .cK{ color:var(--probe); } .cS{ color:var(--sal); } .cR{ color:var(--pct); } .cT{ color:var(--tot); }
+
+    /* layout: the panel is HALF the screen, and full screen keeps both halves */
+    .app:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .side{ min-height:0; }
+    @media (max-width:980px){
+      .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); }
+      .side{ height:min(78vh,520px); }
+      /* stacked: the board is as tall as the lines need, not the window, so no gap opens above them */
+      .boardWrap{ flex:none !important; height:clamp(230px, 64vw, 380px); }
+    }
+
+    /* board */
+    .topRight{ display:flex; align-items:center; gap:8px; }
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:290px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownPop .row{ display:flex; align-items:center; gap:8px; }
+    .ownPop .lbl{ font-weight:900; font-size:.86rem; color:var(--ink); min-width:92px; }
+    .ownPop .row[hidden]{ display:none; }
+    .ownPop input.wide{ width:128px; }
+    .ownPop .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .ownPop input{ width:92px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.25rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .msg{ font-size:.76rem; font-weight:800; color:var(--red); min-height:1em; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 8px; font-weight:850; font-size:.9rem; color:var(--ink); background:#fff; }
+
+    .qWords{ text-align:center; padding:8px 8px 0; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qwIn{ display:inline-block; max-width:23.6em; text-align:center; }
+    .qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .qPill.pay{ background:var(--payT); color:var(--pay); }
+    .qPill.hrs{ background:var(--hrsT); color:var(--hrs); }
+    .qPill.mon{ background:var(--wkT); color:var(--wk); } .qPill.salp{ background:var(--salT); color:var(--sal); }
+    .qPill.pct{ background:var(--pctT); color:var(--pct); } .qPill.ask{ background:var(--ansT); color:var(--ans); font-family:var(--uiFont); font-weight:850; }
+    .qPill.sat{ background:var(--satT); color:var(--sat); } .qPill.sun{ background:var(--sunT); color:var(--sun); } .qPill.ph{ background:var(--phT); color:var(--ph); }
+    /* the timesheet: em-sized throughout so the card copy and the board copy are the same table at two sizes */
+    .sheetBox{ text-align:center; line-height:1.2; }
+    .sheet{ display:inline-table; border-collapse:separate; border-spacing:0; font-size:.74em; font-weight:800; color:var(--ink);
+      border:.09em solid var(--border); border-radius:.7em; overflow:hidden; background:#fff; }
+    .sheet th, .sheet td{ padding:.32em .7em; text-align:center; border-left:.07em solid var(--border); white-space:nowrap; min-width:2.6em; }
+    .sheet tr + tr th, .sheet tr + tr td{ border-top:.07em solid var(--border); }
+    .sheet th:first-child{ border-left:none; text-align:right; font-size:.82em; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; background:#f8fafc; }
+    .sheet thead th{ background:#f8fafc; font-weight:950; color:var(--ink); }
+    .sheet thead th small{ display:block; font-size:.66em; font-weight:850; color:var(--ph); text-transform:none; letter-spacing:0; }
+    .sheet td{ font-family:var(--mathFont); font-weight:700; font-size:1.08em; }
+    .sheet .rr td{ font-size:1em; }
+    .sheet .tot{ background:#f8fafc; }
+    .sheet .cv{ display:grid; } .sheet .cv > span{ grid-area:1/1; }
+    .sheet .qm{ color:var(--line-soft); }
+    .sheet .pv{ color:var(--hrs); } .sheet .pv.ans{ color:var(--hrs); }
+    .sheet td.hi{ box-shadow:inset 0 0 0 999px var(--hiC, rgba(124,58,237,0)); }
+    .qSheet{ margin-top:.55em; }
+    .qSlot .qSheet, .qFly .qSheet{ display:block; }
+    .stmt{ height:1.42em; flex-wrap:nowrap; font-size:clamp(1.45rem,2.2vw,2.15rem); padding-top:2px; }
+    .stmtIn{ white-space:nowrap; display:inline-block; }
+    /* 1 Tier / 2 Tier: one click slides it across */
+    .tierSw{ position:relative; appearance:none; display:grid; grid-template-columns:1fr 1fr; align-items:center; border:1.5px solid var(--border);
+      background:#eef2f7; border-radius:999px; padding:3px; cursor:pointer; font:inherit; width:100%; }
+    .tierSw[hidden]{ display:none; }
+    .tierSw .knob{ position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px); border-radius:999px; background:#fff;
+      box-shadow:0 2px 8px rgba(15,23,42,.2); transition:transform .26s cubic-bezier(.3,.8,.3,1); }
+    .tierSw[aria-checked="true"] .knob{ transform:translateX(100%); }
+    .tierSw .tOpt{ position:relative; z-index:1; padding:7px 12px; font-weight:900; font-size:.82rem; color:var(--muted); white-space:nowrap; text-align:center; transition:color .2s ease; }
+    .tierSw[aria-checked="false"] .tOpt.a, .tierSw[aria-checked="true"] .tOpt.b{ color:var(--ink); }
+    .tierSw:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.2); }
+    .qFoot .tierSw{ width:auto; }
+    @media (max-width:760px){ .modeSwitch{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+    .qwFold{ overflow:hidden; }
+    .bSheet{ padding:6px 8px 0; text-align:center; }
+    .bSheet[hidden]{ display:none; }
+    .stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; user-select:none; -webkit-user-select:none; }
+    #board text{ pointer-events:none; }
+    .chain{ display:flex; justify-content:center; gap:7px; flex-wrap:nowrap; overflow:hidden; height:36px; padding:2px 6px 4px; }
+    .chip{ display:inline-flex; align-items:center; gap:.35em; padding:4px 11px; border-radius:999px; border:1.5px solid var(--border); background:#f8fafc;
+      font-family:var(--mathFont); font-weight:700; font-size:1rem; white-space:nowrap; }
+    .chip .ar{ color:var(--line-soft); font-family:var(--uiFont); font-weight:900; }
+    .chip.ans{ border-color:rgba(21,128,61,.4); background:var(--ansT); }
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:6px 2px 2px; border-top:1px solid var(--border); }
+    .boardFoot .bHint{ flex:1 1 auto; min-width:0; font-size:.92rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em;
+      display:flex; align-items:center; }
+    .boardFoot .bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,52%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.05rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(920px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    .qFly.pop{ animation:veilIn .45s ease backwards; }
+    .qwIn.nw{ white-space:nowrap; max-width:none !important; }
+    .qwIn .tk{ display:inline; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 24px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--pay),var(--pct),var(--hrs)); }
+    .qHead{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-weight:950; font-size:1.45rem; color:#fff;
+      background:linear-gradient(135deg,var(--pay),var(--mv)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); }
+    .qTag{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      padding:7px 12px; border-radius:999px; background:var(--payT); color:var(--pay); }
+    .qTag svg{ width:15px; height:15px; }
+    .qSlotWrap{ text-align:center; padding:10px 0 18px; }
+    .qSlot{ visibility:hidden; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; text-align:center; color:var(--ink); line-height:1.38; font-weight:800;
+      pointer-events:none; will-change:transform; }
+    .qFly[hidden]{ display:none; }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .boardFoot .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; } }
+    @media (max-width:640px){ .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } }
+
+    /* the panel: the linear relationship, and nothing else */
+    .graphCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:12px 14px 10px; }
+    .gHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .gHead .pTitle{ margin-right:auto; }
+    .eqChip{ font-family:var(--mathFont); font-weight:700; font-size:1.18rem; color:var(--ink); background:#f8fafc; border:1.5px solid var(--border);
+      border-radius:12px; padding:3px 12px; transition:opacity .3s ease; white-space:nowrap; }
+    .eqChip i{ font-style:italic; }
+    .eqChip .g{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--mv); margin-left:6px; }
+    .probeX{ appearance:none; border:1.5px solid rgba(219,39,119,.35); background:var(--probeT); color:var(--probe); border-radius:999px;
+      padding:4px 10px 4px 9px; font-weight:900; font-size:.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .probeX[hidden]{ display:none; }
+    .gNote{ font-size:.78rem; font-weight:800; color:var(--line-soft); margin-top:3px; min-height:1.2em; transition:color .2s ease; }
+    .gNote.warn{ color:var(--probe); }
+    .graphBox{ position:relative; flex:1 1 auto; min-height:0; margin-top:4px; }
+    #graph{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+    #graph text{ pointer-events:none; }
+    .ownPop{ width:330px; }
+    .ownPop input.mid{ width:74px; }
+    .ownPop select.sm{ max-width:118px; }
+    .stmt i{ font-style:italic; }
+    .sceneTag{ display:inline-flex; align-items:center; gap:6px; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; border-radius:999px; white-space:nowrap; transition:background .3s ease, color .3s ease; }
+    .sceneTag.pct{ background:var(--pctT); color:var(--pct); } .sceneTag.time{ background:var(--hrsT); color:var(--hrs); }
+    .sceneTag[hidden]{ display:none; }
+    .boardWrap{ position:relative; } .boardWrap .sceneTag{ position:absolute; left:4px; top:2px; z-index:2; }
+    .eqChip{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Simple Interest</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>Use benchmark percentages</span></label>
+            <p class="settingsNote">On: build the rate from 10%, 5% and 1% (6% is 5% + 1%). Off: always go through 1% (&divide;100, then &times; the rate).</p>
+            <label class="sw"><input type="checkbox" id="stratToggle" checked><span class="track"></span><span>Use strategies for multiplying</span></label>
+            <p class="settingsNote">On: build the time from friendly steps (&times;10, then back 2 years for 8). Off: one multiplication straight to the time asked.</p>
+            <label class="sw"><input type="checkbox" id="formulaToggle" checked><span class="track"></span><span>Finish with the formula</span></label>
+            <p class="settingsNote">A last step writes both relationships in one line: <i>I</i> = <i>PRN</i>.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Interest questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of interest question to ask">
+                <option value="mix" selected>A mix of everything</option>
+                <option value="years">Whole years</option>
+                <option value="part">Months and part years</option>
+                <option value="period">Monthly and quarterly rates</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Ask for</span>
+              <select id="askSel" aria-label="Ask for the interest or the total">
+                <option value="mix" selected>Interest or the total</option>
+                <option value="I">The interest</option>
+                <option value="A">The total</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working backwards questions</div>
+            <label class="selRow"><span>Find</span>
+              <select id="backSel" aria-label="What to find when working backwards">
+                <option value="mix" selected>A mix of everything</option>
+                <option value="R">The rate</option>
+                <option value="T">The time</option>
+                <option value="P">The principal</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Numbers</div>
+            <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
+            <p class="settingsNote">Principals in round hundreds, rates in whole or half percents, and interest in whole dollars. Off: any principal, rates like 4.25%, and interest to the nearest cent.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">The graph</div>
+            <label class="sw"><input type="checkbox" id="totalToggle"><span class="track"></span><span>Show the total value line</span></label>
+            <p class="settingsNote">Adds principal + interest to the graph of interest over time: the same gradient, starting at the principal.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <span class="toolLink soon">Worksheet Creator<small>Coming soon</small></span>
+            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Find the interest, or work backwards">
+            <button class="modeBtn" id="modeInt" role="tab" aria-selected="true" type="button" title="Interest (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg></span>
+              <span class="txt">Interest<small>a percentage, then over time</small></span>
+            </button>
+            <button class="modeBtn" id="modeBack" role="tab" aria-selected="false" type="button" title="Working backwards (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg></span>
+              <span class="txt">Working backwards<small>find the rate, time or principal</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-FIN-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="row" data-m="back"><span class="lbl">Find</span><select id="ownFindB" aria-label="What to find"><option value="R">The rate</option><option value="T">The time</option><option value="P">The principal</option></select></div>
+                <div class="row" id="rowP"><span class="lbl">Principal</span><span class="unit">$</span><input class="wide" id="ownP" type="number" inputmode="decimal" step="50" aria-label="Principal in dollars"></div>
+                <div class="row" id="rowR"><span class="lbl">Rate</span><input class="mid" id="ownR" type="number" inputmode="decimal" step="0.25" aria-label="Interest rate, percent"><span class="unit">%</span>
+                  <select class="sm" id="ownPer" aria-label="The rate is per"><option value="year">p.a.</option><option value="month">per month</option><option value="quarter">per quarter</option></select></div>
+                <div class="row" id="rowT"><span class="lbl">Time</span><input class="mid" id="ownT" type="number" inputmode="decimal" step="0.5" aria-label="Time">
+                  <select class="sm" id="ownUnit" aria-label="Time unit"><option value="year">years</option><option value="month">months</option><option value="quarter">quarters</option></select></div>
+                <div class="row" data-m="back" id="rowI"><span class="lbl">Interest</span><span class="unit">$</span><input class="wide" id="ownI" type="number" inputmode="decimal" step="1" aria-label="Total simple interest in dollars"></div>
+                <div class="row" data-m="int"><span class="lbl">Find</span><select id="ownFind" aria-label="Find the interest or the total"><option value="I">The interest</option><option value="A">The total</option></select></div>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="qWords" id="qWords"><div class="qwFold" id="qwFold"><span class="qwIn" id="qWordsIn"></span></div></div>
+        <div class="stmt" id="stmt" aria-live="polite"><span class="stmtIn" id="stmtIn"></span></div>
+        <div class="boardWrap" id="boardWrap">
+          <span class="sceneTag pct" id="sceneTag" hidden></span>
+          <svg id="board" role="img" aria-label="Number lines pairing a percentage with dollars, then time with interest"></svg>
+        </div>
+        <div class="chain" id="chain" aria-label="What we know so far"></div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card graphCard" aria-label="The linear relationship">
+          <div class="gHead">
+            <span class="pTitle" id="pTitle">The linear relationship</span>
+            <span class="eqChip" id="eqChip"></span>
+            <button class="probeX" id="probeX" type="button" hidden title="Take the marker off the graph (Esc)">&times; Clear</button>
+          </div>
+          <div class="gNote" id="gNote">Click or drag on the graph to pick a percentage.</div>
+          <div class="graphBox" id="graphBox"><svg id="graph" role="img" aria-label="Graph of dollars against percent, then interest against time" tabindex="0"></svg></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qSlot">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho" id="qWho"></div>
+          <span class="qTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg><span id="qTagT">Simple interest</span></span>
+        </div>
+        <div class="qSlotWrap" id="qSlotWrap"><div class="qSlot" id="qSlot"><span class="qwIn" id="qSlotIn"></span></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true"><span class="qwIn" id="qFlyIn"></span></div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+
+  /* ---------------- money in CENTS; rates in percent; time in the rate's own periods ---------------- */
+  function fmt$(c){
+    const neg = c < 0, a = Math.abs(Math.round(c)), d = Math.floor(a / 100), ct = a % 100;
+    return (neg ? "−$" : "$") + d.toLocaleString("en-AU") + (ct ? "." + String(ct).padStart(2, "0") : "");
+  }
+  const num = c => { const a = Math.round(c); return a % 100 ? (a / 100).toFixed(2) : String(a / 100); };
+  const fmtAxis = c => { const d = c / 100; return "$" + (d >= 10000 ? (d / 1000).toLocaleString("en-AU") + "k" : d.toLocaleString("en-AU")); };
+  const cents = v => Math.abs(v - Math.round(v)) < 1e-6;
+  const whole$ = v => Math.abs(v / 100 - Math.round(v / 100)) < 1e-7;
+  const nc = v => cents(v) ? "" : ` <span class="w">(to the nearest cent)</span>`;
+  const dec = x => String(+(+x).toFixed(4));
+  const FR = [[0, ""], [.25, "¼"], [.5, "½"], [.75, "¾"], [1 / 3, "⅓"], [2 / 3, "⅔"]];
+  const fr = x => { const n = Math.floor(x + 1e-9), f = x - n; for(const [v, s] of FR) if(Math.abs(f - v) < 1e-6) return n === 0 && s ? s : n + s; return null; };
+  const fn = x => fr(x) ?? String(+(+x).toFixed(2));
+  const pcS = r => dec(+(+r).toFixed(2)) + "%";
+  const tW = (p, unit) => `${fn(p)} ${unit}${p > 1 + 1e-9 ? "s" : ""}`;
+  const nb = s => s.replace(/ /g, "&nbsp;");
+  const PPY = { year:1, quarter:4, month:12 };                             /* periods in a year */
+  const PERW = { year:"p.a.", month:"per month", quarter:"per quarter" };
+
+  const NAMES = ["Ruben","Priya","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Marco","Lily"];
+  const P_F = [500, 800, 1000, 1200, 1500, 2000, 2400, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000, 20000, 25000];
+  const R_F = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 2.5, 4.5, 5.5, 7.5, 3.5, 6.5];
+
+  /* ---------------- state ---------------- */
+  const STORE = "mmt.simpleInterest.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, lastName:"", hIdx:-1, sumIdx:-1, carry:null,
+    probe:{ on:false, h:0, w:0, lc:null, vc:0, act:false, hover:null, drag:false, last:null },
+    set:{ bench:true, strat:true, formula:true, friendly:true, kind:"mix", ask:"mix", back:"mix", total:false, mode:"int" }
+  };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(S.set.mode !== "back") S.set.mode = "int";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ---------------- questions ----------------
+     q = { name, ctx:"inv"|"loan", P (cents), R (% each rate period), per (the rate's period), T + tUnit (the time as asked),
+           find:"I"|"A" (interest, total) or "R"|"T"|"P" (working backwards) }.  derive() adds N (time in rate periods),
+           I1 (one period's interest), I and A. */
+  const derive = q => { q.N = q.T * PPY[q.per] / PPY[q.tUnit]; q.I1 = q.P * q.R / 100; q.I = q.I1 * q.N; q.A = q.P + q.I; return q; };
+  function who(){
+    let name = pick(NAMES); if(name === S.lastName) name = pick(NAMES);
+    S.lastName = name;
+    return { name, ctx:Math.random() < .5 ? "inv" : "loan" };
+  }
+  function makeFwd(force){
+    const f = S.set.friendly, w = who(), k0 = force || S.set.kind;
+    const kind = k0 === "mix" ? pick(["years", "years", "part", "part", "period"]) : k0;
+    let q;
+    for(let tries = 0; tries < 300; tries++){
+      const P = 100 * (f ? pick(P_F) : 50 * rnd(10, 500));
+      let R, per = "year", T, tUnit = "year";
+      if(kind === "period"){
+        per = pick(["month", "quarter"]);
+        R = f ? pick(per === "month" ? [.5, 1, 1.5, 2] : [1, 1.5, 2, 2.5, 3]) : rnd(4, 30) / 10;
+        if(Math.random() < .5){ tUnit = per; T = per === "month" ? pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 18, 20]) : rnd(2, 10); }
+        else T = rnd(1, per === "month" ? 3 : 5);
+      } else {
+        R = f ? pick(R_F) : pick([rnd(15, 120) / 10, rnd(8, 48) / 4]);
+        if(kind === "years") T = pick([2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 12, 15, 20]);
+        else if(Math.random() < .4) T = rnd(1, 5) + .5;
+        else { tUnit = "month"; T = pick(f ? [6, 18, 30, 3, 9, 15, 4, 8] : [6, 18, 30, 3, 9, 15, 4, 8, 7, 10, 20, 5, 14]); }
+      }
+      q = derive({ ...w, P, R, per, T, tUnit, find:"I" });
+      if(!f) break;
+      if(whole$(q.I1) && whole$(q.I) && pctPlan(R, true).every(mv => whole$(mv.to * P / 100))) break;
+    }
+    const ask = S.set.ask;
+    q.find = ask === "mix" ? (Math.random() < .4 ? "A" : "I") : ask;
+    return q;
+  }
+  function makeBack(force){
+    const f = S.set.friendly, w = who(), b = force || S.set.back, find = b === "mix" ? pick(["R", "T", "P"]) : b;
+    let q;
+    for(let tries = 0; tries < 400; tries++){
+      const P = 100 * (f ? pick(P_F) : 50 * rnd(10, 500));
+      const R = f ? pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 2.5, 4.5, 7.5]) : rnd(15, 120) / 10;
+      const T = f ? rnd(2, 8) : pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 1.5, 2.5, 3.5]);
+      q = derive({ ...w, P, R, per:"year", T, tUnit:"year", find });
+      if(f ? whole$(q.I1) && whole$(q.I) : cents(q.I1) && cents(q.I)) break;
+    }
+    return q;
+  }
+  const makeQ = force => S.set.mode === "back" ? makeBack(force) : makeFwd(force);
+
+  /* ---------------- strategies ----------------
+     Every move starts from a pair already known and does the SAME thing to both lines. */
+  /* the time: from 1 period up to H periods (the strategies for multiplying, as in Earning Money) */
+  function strategy(H, use){
+    const M = (from, to, kind, k, half) => ({ from, to, kind, k, half:!!half });
+    if(H <= 1) return [];
+    if(!use || (H <= 7 && H !== 5)) return [M(1, H, "mul", H)];
+    if(H === 5) return [M(1, 10, "mul", 10), M(10, 5, "div", 2)];
+    if(H === 8) return [M(1, 10, "mul", 10), M(10, 8, "sub", 2)];
+    if(H === 9) return [M(1, 10, "mul", 10), M(10, 9, "sub", 1)];
+    const t = Math.floor(H / 10), d = H - 10 * t;
+    let base, adj, half = false;
+    if(d <= 4){ base = 10 * t; adj = d; }
+    else if(d === 5){ base = 10 * t; adj = 5; half = true; }
+    else { base = 10 * (t + 1); adj = d - 10; }
+    const out = [M(1, 10, "mul", 10)];
+    if(base > 10) out.push(M(10, base, "mul", base / 10));
+    if(adj > 0) out.push(M(base, H, "add", adj, half));
+    else if(adj < 0) out.push(M(base, H, "sub", -adj));
+    return out;
+  }
+  function stratN(p, use){
+    if(Math.abs(p * 2 - Math.round(p * 2)) > 1e-9) return [{ from:1, to:p, kind:"mul", k:p }];
+    const n = Math.floor(p + 1e-9), half = p - n > .25;
+    if(!use) return p === 1 ? [] : [{ from:1, to:p, kind:"mul", k:p }];
+    const out = n >= 1 ? strategy(n, true) : [];
+    if(half) out.push({ from:n, to:p, kind:"add", k:.5, halfHour:true });
+    return out;
+  }
+  /* the percentage: from 100% down to R%. Benchmarks build it from 10%, 5% and 1%; otherwise through 1%. */
+  function pctPlan(R, bench){
+    const M = (from, to, kind, k, d) => ({ from, to, kind, k, d });
+    const through = () => R === 1 ? [M(100, 1, "div", 100)] : [M(100, 1, "div", 100), M(1, R, "mul", R)];
+    if(!bench || Math.abs(R * 2 - Math.round(R * 2)) > 1e-9 || R > 60) return through();
+    const out = [M(100, 10, "div", 10)], known = new Set([100, 10]);
+    const need1 = () => { if(!known.has(1)){ out.push(M(10, 1, "div", 10)); known.add(1); } };
+    const need5 = () => { if(!known.has(5)){ out.push(M(10, 5, "div", 2)); known.add(5); } };
+    const tens = k => { if(k > 1){ out.push(M(10, 10 * k, "mul", k)); known.add(10 * k); } return 10 * k; };
+    if(Math.abs(R % 5 - 2.5) < 1e-9){                                       /* 2.5, 7.5, 12.5: a half of 5% */
+      const b = R - 2.5;
+      if(b > 10) return through();
+      need5(); out.push(M(5, 2.5, "div", 2));
+      if(b > 0) out.push(M(b, R, "add", 2.5, 2.5));
+      return out;
+    }
+    const n = Math.floor(R + 1e-9), half = R - n > .25;
+    if(n === 0){ need1(); out.push(M(1, .5, "div", 2)); return out; }
+    const t = Math.floor(n / 10), d = n - 10 * t;
+    let at = n;
+    if(d === 0) tens(t);
+    else if(t === 0 && d <= 4){ need1(); if(d > 1) out.push(M(1, d, "mul", d)); }
+    else if(d === 5){ need5(); if(t > 0){ const b = tens(t); out.push(M(b, b + 5, "add", 5, 5)); } }
+    else if(d <= 4){ const b = tens(t); need1(); out.push(M(b, n, "add", d, d)); }
+    else if(d <= 7 && t === 0){ need5(); need1(); out.push(M(5, d, "add", d - 5, d - 5)); }
+    else { const b = tens(t + 1); need1(); out.push(M(b, n, "sub", 10 - d, 10 - d)); }
+    if(half){ need1(); out.push(M(at, at + .5, "add", .5, .5)); }
+    return out;
+  }
+
+  /* ---------------- the steps (data) ----------------
+     Two scenes, each a proportional relationship with its own number lines and its own graph:
+       "pct"  dollars against percent of the principal (100% pairs with the principal)
+       "time" interest against time (1 period pairs with one period's interest)
+     The answer to the first is carried across to the second at the hand-over step (S.hIdx). */
+  let ST = [], SC = [];
+  const P$ = c => `<span class="cP">${fmt$(c)}</span>`, X = s => `<span class="cX">${s}</span>`, A$ = c => `<span class="cA">${fmt$(c)}</span>`;
+  const AR = ` <span class="cQ">→</span> `;
+  const MIN_CAM = 1.6, CAM_C = 118;
+  const key = p => Math.round(p * 120);
+  function scene(n, type){
+    const sc = { n, type, PT:new Map(), rate:0, third:null, thirdIdx:-1, i0:-1, i1:-1, gradIdx:-1, target:null, ansP:null, unit:"year", gx0:100 };
+    sc.col = type === "pct" ? "var(--pct)" : "var(--hrs)";
+    sc.cls = type === "pct" ? "cR" : "cH";
+    sc.hl = p => sc.type === "pct" ? pcS(p) : tW(p, sc.unit);
+    sc.wl = w => tW(w, sc.third.unit);
+    sc.toP = w => w / sc.third.ratio;
+    return sc;
+  }
+  function pt(sc, p){
+    let o = sc.PT.get(key(p));
+    if(!o){ o = { p, v:p * sc.rate, w:null, sP:Infinity, sH:Infinity, sW:Infinity, ans:false, zero:p === 0, rate:false, anchor:false }; sc.PT.set(key(p), o); }
+    return o;
+  }
+  const Mp = (sc, p) => `<span class="${sc.cls}">${nb(sc.hl(p))}</span>`;
+  const Wp = s => `<span class="cW">${nb(s)}</span>`;
+  const ptList = sc => [...sc.PT.values()].sort((a, b) => a.p - b.p);
+  const cur = () => SC[S.hIdx >= 0 && S.step >= S.hIdx ? 1 : 0];
+
+  function pushMove(sc, mv, o){
+    const idx = ST.length, p = pt(sc, mv.to);
+    p.sP = Math.min(p.sP, idx);
+    if(o.mid !== false) p.sH = Math.min(p.sH, idx);
+    if(o.w != null && p.w == null){ p.w = o.w; p.sW = idx; }
+    ST.push({ sc:sc.n, ph:"move", line:o.line || "pay", late:!!o.late, mv, t:o.t, btn:o.btn || o.bot, cam:o.cam, gx:o.gx || sc.gxZ || sc.gx0, m:o.m, tip:o.tip, top:o.top, bot:o.bot, wop:o.wop });
+    return idx;
+  }
+
+  /* the percentage of the principal, from 100% (or from a plan handed in) */
+  function pctMoves(sc, R, opt){
+    const u = sc.rate, plan = pctPlan(R, S.set.bench);
+    plan.forEach((mv, i) => {
+      const last = i === plan.length - 1, out = last && opt.green !== false ? A$ : P$;
+      const vf = mv.from * u, v = mv.to * u;
+      let calc, tip, top, bot;
+      if(mv.kind === "div"){
+        calc = `${P$(vf)} ÷ ${X(mv.k)}`; top = bot = `÷${mv.k}`;
+        tip = mv.k === 2 ? `${pcS(mv.to)} is half of ${pcS(mv.from)}, so halve both lines.`
+          : `${pcS(mv.to)} is one ${mv.k === 10 ? "tenth" : "hundredth"} of ${pcS(mv.from)}, so divide both lines by ${mv.k}.`;
+      } else if(mv.kind === "mul"){
+        calc = `${P$(vf)} × ${X(dec(mv.k))}`; top = bot = `×${dec(mv.k)}`;
+        tip = `${pcS(mv.to)} is ${dec(mv.k)} lots of ${pcS(mv.from)}, so multiply both lines by ${dec(mv.k)}.`;
+      } else {
+        const dv = mv.d * u, add = mv.kind === "add", sg = add ? "+" : "−";
+        calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`; top = sg + fmt$(dv); bot = sg + pcS(mv.d);
+        const what = mv.d === .5 ? `0.5% is half of 1%: half of ${fmt$(u)} is ${fmt$(dv)}.`
+          : mv.d === 1 ? `1% is ${fmt$(u)}.`
+          : mv.d < 5 && Number.isInteger(mv.d) ? `${pcS(mv.d)} is ${mv.d} × ${fmt$(u)} = ${fmt$(dv)}.`
+          : `${pcS(mv.d)} is ${fmt$(dv)}.`;
+        tip = `${pcS(mv.to)} is ${pcS(mv.d)} ${add ? "more" : "less"} than ${pcS(mv.from)}. ${what} ${add ? "Add it on" : "Take it away on"} both lines.`;
+      }
+      if(last && opt.tail) tip += opt.tail(v);
+      const first = mv.from === 100;
+      pushMove(sc, mv, { t:pcS(mv.to), tip, top, bot, late:first, cam:first ? (mv.to === 10 ? 11.8 : 2.7) : Math.max(MIN_CAM, Math.max(mv.from, mv.to) * 1.18),
+        m:`${Mp(sc, mv.to)}${AR}${calc} = ${out(v)}${last ? nc(v) : ""}` });
+    });
+    return plan;
+  }
+
+  /* counting up in whole units (years, months, quarters): c = { unit, r1, scale, line, lab(count), w(count), mid(pos), minCam } */
+  function unitMoves(sc, plan, c, opt){
+    const u = c.unit, us = u + "s", r1 = c.r1, val = new Map([[1, r1]]);
+    plan.forEach((mv, i) => {
+      const vf = val.get(mv.from), last = i === plan.length - 1, out = last && opt.green !== false ? A$ : P$, kf = fn(mv.k);
+      let v, calc, tip, t, top, bot;
+      if(mv.kind === "mul"){
+        v = vf * mv.k; calc = `${P$(vf)} × ${X(kf)}`; t = tW(mv.to, u); top = bot = `×${kf}`;
+        tip = mv.from === 1 ? `${tW(mv.to, u)} is ${kf} lots of 1 ${u}, so there is ${kf} times as much interest. Multiply both lines by ${kf}.`
+                            : `${fn(mv.to)} ${us} is ${kf} lots of ${fn(mv.from)} ${us}, so multiply both lines by ${kf}.`;
+      } else if(mv.kind === "div"){
+        v = vf / mv.k; calc = `${P$(vf)} ÷ ${X(mv.k)}`; t = tW(mv.to, u); top = bot = `÷${mv.k}`;
+        tip = `${fn(mv.to)} ${us} is half of ${fn(mv.from)} ${us}, so divide both lines by ${mv.k}.`;
+      } else {
+        const dv = mv.halfHour ? r1 / 2 : mv.half ? val.get(10) / 2 : mv.k * r1, add = mv.kind === "add", sg = add ? "+" : "−";
+        v = vf + (add ? 1 : -1) * dv; calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`;
+        t = mv.halfHour ? `Half a ${u} more` : add ? `${mv.k} more ${mv.k === 1 ? u : us}` : `Back ${tW(mv.k, u)}`;
+        const what = mv.halfHour ? `Half a ${u} is half of ${fmt$(r1)}, which is ${fmt$(dv)}.`
+          : mv.half ? `5 ${us} is half of 10 ${us}: half of ${fmt$(val.get(10))} is ${fmt$(dv)}.`
+          : mv.k === 1 ? `1 ${u} is ${fmt$(r1)}.` : `${mv.k} ${us} is ${mv.k} × ${fmt$(r1)} = ${fmt$(dv)}.`;
+        tip = add ? `${fn(mv.to)} is ${fn(mv.k)} more than ${fn(mv.from)}. ${what} Add it on both lines.`
+                  : `${fn(mv.to)} is ${mv.k} less than ${mv.from}. ${what} Take it away on both lines.`;
+        top = sg + fmt$(dv); bot = sg + tW(mv.halfHour ? .5 : mv.k, u);
+      }
+      val.set(mv.to, v);
+      const from = mv.from * c.scale, to = mv.to * c.scale;
+      if(last && opt.tail) tip += opt.tail(v);
+      pushMove(sc, { from, to, kind:mv.kind }, { t, tip, top, bot, wop:bot, line:c.line, cam:Math.max(c.minCam || MIN_CAM, Math.max(from, to) * 1.18),
+        m:`${c.lab(mv.to)}${AR}${calc} = ${out(v)}${last ? nc(v) : ""}`, w:c.w ? c.w(mv.to) : null, mid:c.mid ? c.mid(to) : true });
+    });
+    return plan;
+  }
+
+  const niceX = n => [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100].find(v => v >= Math.max(2, n * 1.15)) || Math.ceil(n * 1.2 / 10) * 10;
+  const verb = q => q.ctx === "inv" ? "earns" : "pays";
+
+  /* scene: 100% pairs with the principal; find R% of it */
+  function pctForward(sc, q, btn){
+    sc.i0 = ST.length;
+    const z = pt(sc, 0), h = pt(sc, 100); z.sP = z.sH = sc.i0; h.sP = h.sH = sc.i0; h.anchor = true;
+    const plan = pctPlan(q.R, S.set.bench), far = Math.max(q.R * 1.5, ...plan.map(m => m.to * 1.06));
+    sc.gxZ = [10, 20, 25, 50, 100].find(v => v >= far) || 100;
+    ST.push({ sc:sc.n, ph:"one", t:"The principal is 100%", btn:btn || "Start", cam:CAM_C, gx:100, m:`${Mp(sc, 100)}${AR}${P$(q.P)}`,
+      tip:`The principal is the whole amount ${q.ctx === "inv" ? "invested" : "borrowed"}, so 100% pairs with ${fmt$(q.P)}. Percent and dollars stay in proportion.` });
+    sc.gradIdx = ST.length;
+    sc.target = { p:q.R, ts:"?", hs:pcS(q.R), from:sc.i0 };
+    pctMoves(sc, q.R, { tail:v => ` So the interest for 1 ${q.per} is ${fmt$(v)}.` });
+    pt(sc, q.R).ans = true; sc.ansP = q.R;
+  }
+  /* hand-over: one period's interest becomes the unit of a new relationship */
+  function handToTime(sc, q){
+    S.hIdx = sc.i0 = ST.length;
+    const z = pt(sc, 0), one = pt(sc, 1); z.sP = z.sH = sc.i0; one.sP = one.sH = sc.i0; one.rate = true;
+    sc.gradIdx = sc.i0;
+    S.carry = { pa:q.R, pb:1, v:q.I1, cap:`every ${q.per}` };
+    ST.push({ sc:sc.n, ph:"hand", t:`Every ${q.per} ${verb(q)} the same`, btn:`1 ${q.per}`, cam:MIN_CAM, gx:sc.gx0, m:`${Mp(sc, 1)}${AR}${P$(q.I1)}`,
+      tip:`The principal never changes, so every ${q.per} ${verb(q)} the same ${fmt$(q.I1)}. 1 ${q.per} pairs with ${fmt$(q.I1)}: a new proportional relationship, interest against time.` });
+  }
+  /* scene: 1 period pairs with its interest; count up to the time asked */
+  function timeForward(sc, q){
+    const use = S.set.strat, r = q.I1, U = q.per, tail = v => ` So the interest for ${timeWords(q)} is ${fmt$(v)}.`;
+    let plan = [], simple = false;
+    if(q.tUnit === q.per){
+      plan = unitMoves(sc, stratN(q.N, use), { unit:U, r1:r, scale:1, line:"pay", lab:n => Mp(sc, n) }, { tail });
+      sc.target = { p:q.N, ts:"?", hs:tW(q.N, U), from:sc.i0 };
+      simple = true;
+    } else if(q.per === "year"){
+      /* a yearly rate, the time in months (or quarters): they get a line of their own under the years */
+      const k = PPY[q.tUnit], tu = q.tUnit, w = q.T;
+      sc.third = { unit:tu, ratio:k, ticks:k === 12 ? [1, 3, 6, 12] : [1, 2, 4] };
+      sc.thirdIdx = ST.length;
+      const one = pt(sc, 1), z = pt(sc, 0); one.w = k; one.sW = sc.thirdIdx; z.w = 0; z.sW = sc.thirdIdx;
+      ST.push({ sc:sc.n, ph:"third", t:`${k} ${tu}s in a year`, btn:tu[0].toUpperCase() + tu.slice(1) + "s", cam:MIN_CAM, gx:sc.gx0, m:`${Wp(k + " " + tu + "s")} = ${Mp(sc, 1)}`,
+        tip:`The time is in ${tu}s, so ${tu}s get a line of their own: ${k} ${tu}s sit under 1 year, and they earn the year's ${fmt$(r)}.` });
+      sc.target = { p:q.N, ts:"?", hs:fr(q.N) ? tW(q.N, "year") : "?", ws:tW(w, tu), from:sc.thirdIdx };
+      const lab = n => Wp(tW(n, tu)), mid = p => !!fr(p), W = p => p * k;
+      const yrs = Math.floor(w / k + 1e-9), rem = w - k * yrs, frac = { 2:"half", 3:"a third", 4:"a quarter", 12:"one twelfth" };
+      const cut = (d, lastOne) => pushMove(sc, { from:1, to:1 / d, kind:"div", k:d }, { line:"pm", t:tW(k / d, tu), top:`÷${d}`, bot:`÷${d}`, wop:`÷${d}`, cam:Math.max(.42, 1.18),
+        m:`${lab(k / d)}${AR}${P$(r)} ÷ ${X(d)} = ${(lastOne ? A$ : P$)(r / d)}${lastOne ? nc(r / d) : ""}`, w:k / d, mid:mid(1 / d),
+        tip:`${tW(k / d, tu)} is ${frac[d] || "1/" + d} of a year, so divide both lines by ${d}.` + (lastOne ? tail(r / d) : "") });
+      const times = (a, n, lastOne) => pushMove(sc, { from:a / k, to:a * n / k, kind:"mul", k:n }, { line:"pm", t:tW(a * n, tu), top:`×${n}`, bot:`×${n}`, wop:`×${n}`, cam:Math.max(1.18, a * n / k * 1.18),
+        m:`${lab(a * n)}${AR}${P$(r * a / k)} × ${X(n)} = ${(lastOne ? A$ : P$)(r * a * n / k)}${lastOne ? nc(r * a * n / k) : ""}`, w:a * n, mid:mid(a * n / k),
+        tip:`${tW(a * n, tu)} is ${n} lots of ${tW(a, tu)}, so multiply both lines by ${n}.` + (lastOne ? tail(r * a * n / k) : "") });
+      if(k === 12 && rem === 6 && yrs >= 1){
+        if(yrs > 1) unitMoves(sc, strategy(yrs, use), { unit:"year", r1:r, scale:1, line:"pay", lab:n => Mp(sc, n), w:n => n * k }, { green:false });
+        pushMove(sc, { from:yrs, to:yrs + .5, kind:"add" }, { line:"pm", t:"6 more months", top:`+${fmt$(r / 2)}`, bot:"+6 months", wop:"+6 months", cam:Math.max(MIN_CAM, (yrs + .5) * 1.18),
+          m:`${lab(w)}${AR}${P$(r * yrs)} + ${X(fmt$(r / 2))} = ${A$(r * q.N)}${nc(r * q.N)}`, w, mid:true,
+          tip:`6 months is half a year, so it is half of ${fmt$(r)}, which is ${fmt$(r / 2)}. Add it on both lines.` + tail(r * q.N) });
+      } else if(rem === 0 && yrs >= 1){
+        unitMoves(sc, strategy(yrs, use), { unit:"year", r1:r, scale:1, line:"pay", lab:n => Mp(sc, n), w:n => n * k }, { tail });
+      } else {
+        const d = [2, 4, 3].find(d => k % d === 0 && w % (k / d) === 0);      /* halves, quarters, thirds of a year */
+        if(d){ const a = k / d, n = w / a; cut(d, n === 1); if(n > 1) times(a, n, true); }
+        else {
+          cut(k, w === 1);
+          if(w > 1) unitMoves(sc, strategy(w, use), { unit:tu, r1:r / k, scale:1 / k, line:"pm", lab, w:n => n, mid, minCam:.3 }, { tail });
+        }
+      }
+    } else {
+      /* a monthly or quarterly rate, the time in years: a year is 12 months (4 quarters) */
+      const k = PPY[U], T = q.T;
+      sc.third = { unit:"year", ratio:1 / k, ticks:[1, 5, 10] };
+      sc.thirdIdx = ST.length;
+      const yr = pt(sc, k), z = pt(sc, 0); yr.w = 1; yr.sW = yr.sH = sc.thirdIdx; z.w = 0; z.sW = sc.thirdIdx;
+      ST.push({ sc:sc.n, ph:"third", t:`${k} ${U}s in a year`, btn:"Years", cam:k * 1.18, gx:sc.gx0, m:`${Wp("1 year")} = ${Mp(sc, k)}`,
+        tip:`The rate is for each ${U} but the time is in years, so years get a line of their own: 1 year sits under ${k} ${U}s.` });
+      sc.target = { p:q.N, ts:"?", hs:"?", ws:tW(T, "year"), from:sc.thirdIdx };
+      const one = T === 1;
+      pushMove(sc, { from:1, to:k, kind:"mul", k }, { t:"1 year", top:`×${k}`, bot:`×${k}`, cam:k * 1.18, w:1,
+        m:`${Wp("1 year")}${AR}${P$(r)} × ${X(k)} = ${(one ? A$ : P$)(r * k)}${one ? nc(r * k) : ""}`,
+        tip:`1 year is ${k} ${U}s, so there is ${k} times as much interest. Multiply both lines by ${k}.` + (one ? tail(r * k) : "") });
+      if(!one) pushMove(sc, { from:k, to:k * T, kind:"mul", k:T }, { t:tW(T, "year"), top:`×${T}`, bot:`×${T}`, cam:k * T * 1.18, w:T,
+        m:`${Wp(tW(T, "year"))}${AR}${P$(r * k)} × ${X(T)} = ${A$(r * k * T)}${nc(r * k * T)}`,
+        tip:`${T} years is ${T} lots of 1 year, so multiply both lines by ${T}.` + tail(r * k * T) });
+    }
+    const a = pt(sc, q.N); a.ans = true; sc.ansP = q.N;
+    return { plan, simple };
+  }
+  const timeWords = q => tW(q.T, q.tUnit);
+  const nText = q => q.tUnit === q.per ? fn(q.N) : fr(q.N) ? fn(q.N) : `${q.T}/${PPY[q.tUnit]}`;
+
+  function buildForward(PCT, TM){
+    const q = S.q;
+    pctForward(PCT, q);
+    handToTime(TM, q);
+    const { plan, simple } = timeForward(TM, q);
+    if(q.find === "A"){
+      S.sumIdx = ST.length;
+      ST.push({ sc:TM.n, ph:"sum", t:q.ctx === "inv" ? "Add the principal" : "Add the amount borrowed", btn:"Total", cam:ST[ST.length - 1].cam, gx:TM.gx0,
+        m:`${P$(q.P)} + ${P$(q.I)} = <span class="cT">${fmt$(q.A)}</span>${nc(q.A)}`,
+        tip:q.ctx === "inv" ? `The investment is worth the principal plus its interest: ${fmt$(q.A)}. On the graph the total starts at ${fmt$(q.P)} and climbs with the same gradient.`
+                            : `${q.name} repays the amount borrowed plus the interest: ${fmt$(q.A)}. On the graph the total starts at ${fmt$(q.P)} and climbs with the same gradient.` });
+    }
+    if(S.set.formula){
+      const mv = simple && plan.length > 1 ? { from:1, to:q.N, kind:"mul", k:q.N } : null;
+      ST.push({ sc:TM.n, ph:"check", line:"pay", mv, t:"In one line: I = PRN", btn:"Formula", cam:ST[ST.length - 1].cam, gx:TM.gx0, top:`×${fn(q.N)}`, bot:`×${fn(q.N)}`,
+        m:`<i>I</i> = <i>PRN</i> = ${P$(q.P)} × <span class="cR">${pcS(q.R)}</span> × <span class="cH">${nText(q)}</span> = ${A$(q.I)}${nc(q.I)}`,
+        tip:`Both relationships in one line: ${fmt$(q.P)} × ${pcS(q.R)} is 1 ${q.per}'s interest, and × ${nText(q)} repeats it for ${timeWords(q)}. As a formula, I = PRN (the rate as a decimal, ${dec(q.R / 100)}).` });
+    }
+  }
+  /* working backwards, the time: the percentage as usual, then "how many lots of one year's interest?" */
+  function buildT(PCT, TM){
+    const q = S.q;
+    pctForward(PCT, q);
+    handToTime(TM, q);
+    TM.target = { p:q.N, ts:fmt$(q.I), tsCol:"var(--pay)", hs:"?", from:TM.i0 };
+    pushMove(TM, { from:1, to:q.N, kind:"mul", k:q.N }, { t:"How many years?", btn:`×${fn(q.N)}`, top:`×${fn(q.N)}`, bot:`×${fn(q.N)}`, cam:Math.max(MIN_CAM, q.N * 1.18),
+      m:`${P$(q.I)} ÷ ${P$(q.I1)} = ${X(fn(q.N))}${AR}<span class="cA">${nb(tW(q.N, "year"))}</span>`,
+      tip:`How many lots of ${fmt$(q.I1)} make ${fmt$(q.I)}? ${num(q.I)} ÷ ${num(q.I1)} = ${fn(q.N)}, so it takes ${tW(q.N, "year")}.` });
+    pt(TM, q.N).ans = true; TM.ansP = q.N;
+    checkBack(TM, q);
+  }
+  /* working backwards from the interest: first share it over the years */
+  function shareYears(sc, q){
+    sc.i0 = ST.length;
+    const z = pt(sc, 0), all = pt(sc, q.N); z.sP = z.sH = sc.i0; all.sP = all.sH = sc.i0;
+    const cam = Math.max(MIN_CAM, q.N * 1.18);
+    ST.push({ sc:sc.n, ph:"one", t:`The interest for ${tW(q.N, "year")}`, btn:"Start", cam, gx:sc.gx0, m:`${Mp(sc, q.N)}${AR}${P$(q.I)}`,
+      tip:`The ${fmt$(q.I)} is the interest for all ${tW(q.N, "year")}. Simple interest is the same every year, so time and interest are in proportion.` });
+    sc.target = { p:1, ts:"?", hs:"1 year", from:sc.i0 };
+    sc.gradIdx = pushMove(sc, { from:q.N, to:1, kind:"div", k:q.N }, { t:"One year", top:`÷${fn(q.N)}`, bot:`÷${fn(q.N)}`, cam,
+      m:`${Mp(sc, 1)}${AR}${P$(q.I)} ÷ ${X(fn(q.N))} = ${A$(q.I1)}${nc(q.I1)}`,
+      tip:`${tW(q.N, "year")} shrink to 1 year, so divide both lines by ${fn(q.N)}. One year's interest is ${fmt$(q.I1)}.` });
+    pt(sc, 1).ans = true; sc.ansP = 1;
+  }
+  function buildR(TM, PCT){
+    const q = S.q, u = PCT.rate;
+    shareYears(TM, q);
+    S.hIdx = PCT.i0 = ST.length;
+    const z = pt(PCT, 0), h = pt(PCT, 100); z.sP = z.sH = PCT.i0; h.sP = h.sH = PCT.i0; h.anchor = true;
+    PCT.target = { p:q.R, ts:fmt$(q.I1), tsCol:"var(--pay)", hs:"?", from:PCT.i0 };
+    PCT.gxZ = [10, 20, 25, 50, 100].find(v => v >= q.R * 1.5) || 100;
+    S.carry = { pa:1, pb:q.R, v:q.I1 };
+    ST.push({ sc:1, ph:"hand", t:"What percent of the principal?", btn:"As a percent", cam:CAM_C, gx:100, m:`${P$(q.I1)} <span class="w">is what percent of</span> ${P$(q.P)}<span class="w">?</span>`,
+      tip:`One year's interest is a part of the principal. The principal is 100%, so where does ${fmt$(q.I1)} sit on the percent line?` });
+    PCT.gradIdx = pushMove(PCT, { from:100, to:1, kind:"div", k:100 }, { late:true, t:"1%", top:"÷100", bot:"÷100", cam:Math.max(2.7, q.R * 1.18),
+      m:`${Mp(PCT, 1)}${AR}${P$(q.P)} ÷ ${X(100)} = ${P$(u)}`, tip:`1% is one hundredth of the principal, so divide both lines by 100: ${fmt$(u)}.` });
+    pushMove(PCT, { from:1, to:q.R, kind:"mul", k:q.R }, { t:"How many lots of 1%?", btn:`×${dec(q.R)}`, top:`×${dec(q.R)}`, bot:`×${dec(q.R)}`, cam:Math.max(2.7, q.R * 1.18),
+      m:`${P$(q.I1)} ÷ ${P$(u)} = ${X(dec(q.R))}${AR}<span class="cA">${pcS(q.R)}&nbsp;p.a.</span>`,
+      tip:`How many lots of ${fmt$(u)} make ${fmt$(q.I1)}? ${num(q.I1)} ÷ ${num(u)} = ${dec(q.R)}, so the rate is ${pcS(q.R)} p.a.` });
+    pt(PCT, q.R).ans = true; PCT.ansP = q.R;
+    checkBack(PCT, q);
+  }
+  function buildP(TM, PCT){
+    const q = S.q, u = PCT.rate, camR = Math.max(MIN_CAM, q.R * 1.3);
+    shareYears(TM, q);
+    S.hIdx = PCT.i0 = ST.length;
+    const z = pt(PCT, 0), r = pt(PCT, q.R); z.sP = z.sH = PCT.i0; r.sP = r.sH = PCT.i0;
+    PCT.target = { p:100, ts:"?", hs:"100%", from:PCT.i0 };
+    PCT.gxZ = [10, 20, 25, 50, 100].find(v => v >= q.R * 1.5) || 100;
+    S.carry = { pa:1, pb:q.R, v:q.I1 };
+    ST.push({ sc:1, ph:"hand", t:`It is ${pcS(q.R)} of the principal`, btn:pcS(q.R), cam:camR, gx:PCT.gxZ, m:`${Mp(PCT, q.R)}${AR}${P$(q.I1)}`,
+      tip:`One year's interest is ${pcS(q.R)} of the principal, so ${pcS(q.R)} pairs with ${fmt$(q.I1)}. The principal is the whole amount: 100%.` });
+    PCT.gradIdx = PCT.i0;
+    if(q.R !== 1) pushMove(PCT, { from:q.R, to:1, kind:"div", k:q.R }, { t:"1%", top:`÷${dec(q.R)}`, bot:`÷${dec(q.R)}`, cam:camR,
+      m:`${Mp(PCT, 1)}${AR}${P$(q.I1)} ÷ ${X(dec(q.R))} = ${P$(u)}`, tip:`${pcS(q.R)} shrinks to 1%, so divide both lines by ${dec(q.R)}: 1% of the principal is ${fmt$(u)}.` });
+    pushMove(PCT, { from:1, to:100, kind:"mul", k:100 }, { t:"100%", top:"×100", bot:"×100", cam:CAM_C, gx:100,
+      m:`${Mp(PCT, 100)}${AR}${P$(u)} × ${X(100)} = ${A$(q.P)}`, tip:`The principal is the whole amount: 100 lots of 1%. Multiply both lines by 100, so the principal is ${fmt$(q.P)}.` });
+    pt(PCT, 100).ans = true; PCT.ansP = 100;
+    checkBack(PCT, q);
+  }
+  function checkBack(sc, q){
+    if(!S.set.formula) return;
+    const g = (on, s) => on ? `<span class="cA">${s}</span>` : s, f = q.find;
+    ST.push({ sc:sc.n, ph:"check", t:"Check with I = PRN", btn:"Check it", cam:ST[ST.length - 1].cam, gx:ST[ST.length - 1].gx,
+      m:`<i>I</i> = <i>PRN</i> = ${g(f === "P", f === "P" ? fmt$(q.P) : P$(q.P))} × ${g(f === "R", f === "R" ? pcS(q.R) : `<span class="cR">${pcS(q.R)}</span>`)} × ${g(f === "T", f === "T" ? fn(q.N) : `<span class="cH">${fn(q.N)}</span>`)} = ${P$(q.I)}`,
+      tip:`Put the answer back into the formula: ${fmt$(q.P)} × ${pcS(q.R)} × ${fn(q.N)} gives the ${fmt$(q.I)} interest in the question.` });
+  }
+
+  function buildSteps(){
+    const q = S.q, f = q.find;
+    ST = [{ ph:"card", t:"The question", sc:0, cam:MIN_CAM }];
+    S.hIdx = S.sumIdx = -1; S.carry = null;
+    const pctFirst = f === "I" || f === "A" || f === "T";
+    SC = pctFirst ? [scene(0, "pct"), scene(1, "time")] : [scene(0, "time"), scene(1, "pct")];
+    const PCT = SC[pctFirst ? 0 : 1], TM = SC[pctFirst ? 1 : 0];
+    PCT.rate = q.P / 100; TM.rate = q.I1; TM.unit = q.per; TM.gx0 = niceX(q.N);
+    if(f === "T") buildT(PCT, TM); else if(f === "R") buildR(TM, PCT); else if(f === "P") buildP(TM, PCT); else buildForward(PCT, TM);
+    SC[0].i1 = S.hIdx - 1; SC[1].i1 = ST.length - 1;
+    S.ans = f === "A" ? q.A : f === "R" ? q.R : f === "T" ? q.N : f === "P" ? q.P : q.I;
+  }
+  const lastStep = () => ST.length - 1;
+
+  function stepA(i, a, b){
+    if(i == null || i < 0 || !isFinite(i)) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  const labA = i => !isFinite(i) ? 0 : ease(stepA(i, i === 1 ? .72 : .66, 1));
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* ---------------- camera: each scene shows its middle line from 0 to cam ----------------
+     Most steps zoom first and then move. A "late" step (÷10 or ÷100 from the whole) draws its move across the
+     whole line first, then zooms in to where it landed. */
+  const camWin = st => st && st.late ? [.5, .95] : [0, .42];
+  function sceneLog(sc, prop, dflt){
+    const g = s => Math.log(s[prop] || dflt), k = S.step;
+    if(k <= sc.i0) return g(ST[sc.i0]);
+    if(k > sc.i1) return g(ST[sc.i1]);
+    const w = camWin(ST[k]);
+    return lerp(g(ST[k - 1]), g(ST[k]), ease(seg(S.pr, w[0], w[1])));
+  }
+  const sceneCam = sc => Math.exp(sceneLog(sc, "cam", MIN_CAM));
+  const probeCamTarget = () => Math.max(cur().type === "pct" ? 2.7 : MIN_CAM, S.probe.h * 1.3);
+  const curCam = sc => S.probe.act && S.probe.lc != null && sc === cur() ? Math.exp(S.probe.lc) : sceneCam(sc);
+
+  /* ---------------- the question card ---------------- */
+  function qTokens(){
+    const q = S.q, w = s => s.split(" ").filter(Boolean);
+    const pill = (cls, s) => `<span class="qPill ${cls}">${s}</span>`;
+    const inv = q.ctx === "inv", nm = q.name;
+    const pP = pill("pay", fmt$(q.P)), pR = pill("pct", `${pcS(q.R)} ${PERW[q.per]}`), pT = pill("hrs", timeWords(q)), pI = pill("pay", fmt$(q.I));
+    if(q.find === "R") return [...w(`${nm} ${inv ? "invests" : "borrows"}`), pP, "for", pT, ...w(`and ${inv ? "earns" : "pays"}`), pI, ...w("simple interest. What is the"), pill("pct", "interest rate"), ...w("per annum?")];
+    if(q.find === "T") return [...w(`${nm} ${inv ? "invests" : "borrows"}`), pP, "at", pR, ...w(`simple interest and ${inv ? "earns" : "pays"}`), pI, ...w("interest."), ...w(inv ? "How long is the money" : "How long is the"), pill("hrs", inv ? "invested" : "loan") + "?"];
+    if(q.find === "P") return [...w(`${nm} ${inv ? "earns" : "pays"}`), pI, ...w("simple interest in"), pT, "at", pR + ".", ...w(`How much did ${nm}`), pill("pay", inv ? "invest" : "borrow") + "?"];
+    const head = [...w(`${nm} ${inv ? "invests" : "borrows"}`), pP, "at", pR, ...w("simple interest for"), pT + "."];
+    if(q.find === "A") return [...head, ...w(inv ? "What is the investment" : `How much does ${nm}`), pill("ask", inv ? "worth at the end" : "repay altogether") + "?"];
+    return [...head, ...w(`How much interest does ${nm}`), (inv ? "earn" : "pay") + "?"];
+  }
+  /* The card decides where the lines break; the board and the flying copy use exactly those breaks, so the morph
+     is a pure move + scale with nothing re-wrapping on the way. */
+  function paintQuestion(){
+    const toks = qTokens(), slot = $("qSlotIn");
+    sizeText();
+    slot.classList.remove("nw");
+    slot.innerHTML = toks.map(k => `<span class="tk">${k}</span>`).join(" ");
+    const lines = []; let top = null;
+    slot.querySelectorAll(".tk").forEach((s, i) => {
+      const y = s.getBoundingClientRect().top;
+      if(top == null || y > top + 2){ lines.push([]); top = y; }
+      lines[lines.length - 1].push(toks[i]);
+    });
+    const html = lines.map(l => l.join(" ")).join("<br>");
+    ["qWordsIn", "qSlotIn", "qFlyIn"].forEach(id => { $(id).innerHTML = html; $(id).classList.add("nw"); });
+    const q = S.q;
+    $("qAva").textContent = q.name[0];
+    $("qWho").innerHTML = `${q.name}<small>${q.ctx === "inv" ? "An investment" : "A loan"}</small>`;
+    $("qTagT").textContent = { I:"Simple interest", A:"Interest and the total", R:"Find the rate", T:"Find the time", P:"Find the principal" }[q.find];
+    sizeText();
+  }
+  let Fc = 36, Fb = 19;
+  function sizeText(){
+    const fsz = $("app").dataset.fsz || "s";
+    const base = fsz === "l" ? 25 : fsz === "m" ? 22 : 19, em = 24.2;
+    const bw = $("qWords").clientWidth - 16;
+    Fb = Math.max(10, Math.min(base, bw / em));
+    $("qWords").style.fontSize = Fb + "px";
+    const cw = $("qSlotWrap").clientWidth;
+    Fc = Math.max(14, Math.min(38, cw / em));
+    $("qSlot").style.fontSize = Fc + "px";
+    const tb = document.querySelector(".mmtTopbar"), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+    const avail = window.innerHeight - top - 40, box = $("qBox"), hBox = box.offsetHeight, fixed = 190;
+    if(hBox > avail && hBox > fixed + 20){
+      Fc = Math.max(14, Fc * Math.max(.4, (avail - fixed) / (hBox - fixed)));
+      $("qSlot").style.fontSize = Fc + "px";
+    }
+    $("qFly").style.fontSize = Fc + "px";
+  }
+  function morphPair(slotEl, boardEl, fly, e, show){
+    if(!show){ fly.hidden = true; if(boardEl) boardEl.style.visibility = "visible"; return; }
+    boardEl.style.visibility = "hidden"; fly.hidden = false;
+    const sr = slotEl.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const s0 = slotEl.offsetWidth ? sr.width / slotEl.offsetWidth : 1;      /* < 1 while the card is still popping in */
+    fly.style.width = (slotEl.offsetWidth + 1) + "px";
+    const s = lerp(s0, Fb / Fc, e), x = lerp(sr.left, br.left, e) - .5, y = lerp(sr.top, br.top, e);
+    fly.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function renderIntro(){
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .5)), bo = ease(seg(m, 0, .36));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    veil.style.pointerEvents = m < .25 ? "auto" : "none";
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-16 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    morphPair($("qSlotIn"), $("qWordsIn"), $("qFly"), ease(seg(m, 0, .64)), m < .64);
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    [$("qVeil"), $("qFly")].forEach(n => { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); });
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(n => n.classList.remove("pop")); });
+
+  /* ---------------- SVG helpers ---------------- */
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, str, size, fill, anchor, weight, font){
+    const t = el("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":size.toFixed(1), fill, "dominant-baseline":"central" }, parent);
+    t.style.textAnchor = anchor || "middle";
+    if(weight) t.style.fontWeight = weight;
+    if(font) t.style.fontFamily = font;
+    t.textContent = str; return t;
+  }
+  const MATH = getComputedStyle(document.documentElement).getPropertyValue("--mathFont") || "serif";
+  const UI = getComputedStyle(document.documentElement).getPropertyValue("--uiFont") || "sans-serif";
+  const mctx = document.createElement("canvas").getContext("2d");
+  const tw = (s, size, font, weight) => { mctx.font = `${weight || 700} ${size}px ${font || MATH}`; return mctx.measureText(s).width; };
+  function pill(parent, x, y, s, size, col, bg, o, font, tcol){
+    const w = tw(s, size, font) + size * .9, h = size * 1.45;
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("rect", { x:(x - w / 2).toFixed(1), y:(y - h / 2).toFixed(1), width:w.toFixed(1), height:h.toFixed(1), rx:(h / 2).toFixed(1), fill:bg, stroke:col, "stroke-width":1.5 }, g);
+    txt(g, x, y + size * .04, s, size, tcol || col, "middle", 700, font);
+    return g;
+  }
+  function arc(parent, x1, x2, y, hgt, dir, f, col, w, o){
+    if(f <= 0 || o <= 0) return null;
+    const cx = (x1 + x2) / 2, cy = y + dir * hgt * 2;
+    const pt2 = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const n = 36, pts = [];
+    for(let i = 0; i <= n; i++) pts.push(pt2(f * i / n));
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("path", { d:"M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"), fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round" }, g);
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = w * 3.4;
+    if(Math.hypot(b[0] - a[0], b[1] - a[1]) > .01)
+      el("path", { d:`M${(b[0] - L * Math.cos(ang - .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang - .5)).toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${(b[0] - L * Math.cos(ang + .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang + .5)).toFixed(1)}`,
+        fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round", "stroke-linejoin":"round" }, g);
+    return { apex:pt2(.5) };
+  }
+
+  /* ---------------- the number lines ----------------
+     Dollars on top; under them the line the relationship is about (percent, or time). A third line (months under
+     years, or years under months) slides in when the time is not in the rate's own period.
+     A point is one x across every line. Everything is a pure function of (step, progress, probe), so Back plays
+     every motion in reverse. Each scene has its own camera, from 0 to cam, zooming in log space between steps. */
+  let DL = null, GEO = [];
+  function geom(sc, W, H, fs){
+    const m3 = !!sc.third, wP = m3 ? ease(stepA(sc.thirdIdx, .05, .5)) : 0;
+    const yM = H / 2, yP = yM - lerp(1.3, 2.75, wP) * fs, yH = yM + lerp(1.3, -.05, wP) * fs, yW = yM + 2.8 * fs;
+    const X0 = fs * 4.4, X1 = W - fs * 4.4, span = X1 - X0, cam = curCam(sc);
+    return { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf:p => X0 + p / cam * span, rowY:{ t:yP - fs * .95, h:yH + fs * .95, w:yW + fs * .95 } };
+  }
+  function renderBoard(){
+    const svg = $("board"), wrap = $("boardWrap");
+    const W = Math.max(280, wrap.clientWidth), H = Math.max(160, wrap.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.textContent = "";
+    const any3 = SC.some(s => s.third), fs = clamp(Math.min(H / (any3 ? 15.4 : 13.2), W / 23), 11, 30);
+    const k = S.step, h = S.hIdx;
+    GEO = [geom(SC[0], W, H, fs), geom(SC[1], W, H, fs)];
+    DL = GEO[cur().n];
+    el("rect", { x:0, y:0, width:W, height:H }, el("clipPath", { id:"bclip" }, el("defs", {}, svg)));
+    const aA = k < h ? 1 : k === h ? 1 - ease(seg(S.pr, 0, .38)) : 0, aB = k < h ? 0 : 1;
+    const said = [];
+    if(aA > .005) renderScene(svg, SC[0], GEO[0], aA, said);
+    if(aB > .005) renderScene(svg, SC[1], GEO[1], aB, said);
+    /* the hand-over: one period's interest leaves the first lines and lands on the second */
+    if(k === h && S.pr < 1 && S.carry){
+      const c = S.carry, A = GEO[0], B = GEO[1], e = ease(seg(S.pr, .15, .7)), fo = 1 - ease(seg(S.pr, .82, 1));
+      const x = lerp(A.xOf(c.pa), B.xOf(c.pb), e), yP = lerp(A.yP, B.yP, e), yH = lerp(A.yH, B.yH, e);
+      const g = el("g", { opacity:fo.toFixed(3) }, svg), lift = Math.sin(Math.PI * e) * fs * .5;
+      el("line", { x1:x, y1:yP, x2:x, y2:yH, stroke:"var(--ans)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.7 }, g);
+      [yP, yH].forEach(y => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:"var(--ans)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round" }, g));
+      txt(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift, fmt$(c.v), fs * (.95 + .12 * Math.sin(Math.PI * e)), "var(--ans)", "middle", 700);
+      if(c.cap){ const co = Math.sin(Math.PI * seg(S.pr, .12, .8)); if(co > .01) pill(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift - fs * 1.35, c.cap, fs * .6, "var(--ans)", "#fff", co, UI); }
+      const mo = 1 - ease(seg(S.pr, .1, .45));
+      if(mo > .01) txt(g, x, lerp(A.rowY.h, B.rowY.h, e), SC[0].hl(c.pa), fs * .9, "var(--ans)", "middle", 700).setAttribute("opacity", mo.toFixed(3));
+    }
+    svg.setAttribute("aria-label", said.length ? `Number lines: ${said.join("; ")}.` : "The number lines appear with the first step.");
+  }
+
+  function renderScene(svg, sc, D, alpha, said){
+    const { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf, rowY } = D;
+    const isCur = sc === cur();
+    const lineP = S.step < sc.i0 ? 0 : sc.n ? ease(stepA(sc.i0, .22, .6)) : ease(stepA(sc.i0, .42, .78));      /* the second lines draw in under the hand-over */
+    if(lineP <= 0) return;
+    const root = el("g", { opacity:alpha.toFixed(3) }, svg);
+    const lx = X0 + (X1 + fs * .5 - X0) * lineP;
+    const gL = el("g", {}, root);
+    const names = sc.type === "pct" ? ["dollars", "percent"] : ["interest", sc.unit + "s", sc.third ? sc.third.unit + "s" : ""];
+    const LINES = [[yP, names[0], "var(--pay)", lineP], [yH, names[1], sc.col, lineP]];
+    if(m3) LINES.push([yW, names[2], "var(--wk)", wP]);
+    LINES.forEach(([y, name, col, o]) => {
+      if(o <= .005) return;
+      el("line", { x1:X0, y1:y, x2:lx, y2:y, stroke:"var(--line)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gL);
+      const t = txt(gL, X0 - fs * .6, y, name, fs * .46, col, "end", 900, UI);
+      t.setAttribute("opacity", o.toFixed(3)); t.style.letterSpacing = ".06em"; t.style.textTransform = "uppercase";
+    });
+    /* faint shared subdivisions: the same marks on the top two lines, because they are in proportion */
+    const gM = el("g", {}, root);
+    const sub = (x, y, o, col) => el("line", { x1:x, y1:y - fs * .2, x2:x, y2:y + fs * .2, stroke:col || "var(--line-soft)", "stroke-width":1.3, opacity:o.toFixed(3) }, gM);
+    [1, 5, 10, 50].forEach(s => {
+      const px = s / cam * span, o = clamp((px - 9) / 18, 0, 1) * .5 * lineP;
+      if(o > .01) for(let p = s; p <= cam + 1e-9; p += s){
+        const x = xOf(p); if(x > lx) break;
+        sub(x, yP, o); sub(x, yH, o);
+      }
+    });
+    if(m3) sc.third.ticks.forEach(s => {
+      const pw = sc.toP(s) / cam * span, ow = clamp((pw - 9) / 18, 0, 1) * .5 * wP * lineP;
+      if(ow > .01) for(let w = s; sc.toP(w) <= cam + 1e-9; w += s){
+        const x = xOf(sc.toP(w)); if(x > lx) break;
+        sub(x, yW, ow);
+      }
+    });
+    const labels = [], gP = el("g", {}, root);
+    const edge = x => clamp((X1 + fs * 1.1 - x) / (fs * 1.1), 0, 1);
+    const tick = (x, y, col, o) => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:col, "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gP);
+    const link = (x, y1, y2, o, col) => el("line", { x1:x, y1, x2:x, y2, stroke:col || "var(--line-soft)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:o.toFixed(3) }, gP);
+    const edgeTag = (y, s, col, o) => {
+      if(o <= .01) return;
+      const x = X1 + fs * .85, str = s + " ▸", size = Math.min(fs * .56, (W - 3 - x) / tw(str, 1, UI, 900));      /* always inside the board */
+      txt(gP, x, y, str, size, col, "start", 900, UI).setAttribute("opacity", o.toFixed(3));
+    };
+
+    /* what we're after */
+    const T = sc.target, AP = T ? sc.PT.get(key(T.p)) : null;
+    const tA = T ? ease(stepA(T.from, .45, .9)) * lineP : 0;
+    if(tA > .01){
+      const x = xOf(T.p), inside = clamp((X1 - x) / fs + 1, 0, 1);
+      const oT = tA * (1 - labA(AP.sP)), oH = tA * (1 - labA(AP.sH)), oW = T.ws ? tA * wP * (1 - labA(AP.sW)) : 0;
+      const soft = "var(--line-soft)", hCol = T.hs === "?" ? soft : sc.col, tCol = T.tsCol || soft;
+      if(inside > .01){
+        const k = inside * edge(x);
+        link(x, yP, T.ws ? yW : yH, Math.max(oT, oH, oW) * k * .8);
+        if(oH > .01) tick(x, yH, soft, oH * k);
+        if(oT > .01 && T.tsCol) tick(x, yP, soft, oT * k);
+        if(oW > .01) tick(x, yW, "var(--wk)", oW * k);
+        labels.push({ row:"t", x, s:T.ts, size:fs * .95, col:tCol, o:oT * k, pri:80 });
+        labels.push({ row:"h", x, s:T.hs, size:fs * .9, col:hCol, o:oH * k, pri:80 });
+        if(T.ws) labels.push({ row:"w", x, s:T.ws, size:fs * .9, col:"var(--wk)", o:oW * k, pri:80 });
+      }
+      if(inside < .99){
+        const k = 1 - inside;
+        edgeTag(yP, T.ts, tCol, oT * k); edgeTag(yH, T.hs, hCol, oH * k);
+        if(T.ws) edgeTag(yW, T.ws, "var(--wk)", oW * k);
+      }
+    }
+
+    /* the points we know: each line's label arrives with the step that found it */
+    ptList(sc).forEach(o => {
+      const x = xOf(o.p);
+      const lP = labA(o.sP), lH = labA(o.sH), lW = m3 && o.w != null ? labA(o.sW) * wP : 0;
+      if(lP > .5 && !o.zero) said.push(`${isFinite(o.sH) ? sc.hl(o.p) : o.w != null ? sc.wl(o.w) : ""} is ${fmt$(o.v)}`);
+      if(x > X1 + fs * 1.2){
+        /* the whole amount, once we have zoomed in: still there, off to the right */
+        if(o.anchor){
+          const k = clamp((x - X1) / fs - .6, 0, 1) * lineP;
+          edgeTag(yP, fmt$(o.v), "var(--pay)", lP * k); edgeTag(yH, sc.hl(o.p), sc.col, lH * k);
+        }
+        return;
+      }
+      const e = edge(x) * lineP, aP = lP * e, aH = lH * e, aW = lW * e;
+      if(aP + aH + aW <= .01) return;
+      const isAns = o.ans && lP > .5;
+      const ink = isAns ? "var(--ans)" : "var(--ink)";
+      if(aP > .01) link(x, yP, yH, Math.min(aP, Math.max(aH, aW)) * .7);
+      if(aW > .01) link(x, yH, yW, Math.min(Math.max(aH, aP), aW) * .7);
+      if(aP > .01) tick(x, yP, ink, aP);
+      if(aH > .01) tick(x, yH, ink, aH);
+      else if(aP > .01 && aW > .01) tick(x, yH, "var(--line-soft)", Math.min(aP, aW) * .6);
+      if(aW > .01) tick(x, yW, isAns ? "var(--ans)" : "var(--wk)", aW);
+      const recent = Math.max(o.sP === S.step ? 1 : 0, o.sH === S.step ? 1 : 0, o.sW === S.step ? 1 : 0);
+      const pri = o.zero ? 10 : isAns ? 95 : recent ? 90 : o.ans ? 85 : o.rate || o.anchor ? 70 : 40 + Math.min(o.sP, o.sH, 50) / 2;      /* an answer, once found, is never hidden */
+      const c = dflt => isAns ? "var(--ans)" : dflt;
+      if(aP > .01) labels.push({ row:"t", x, s:o.zero ? "$0" : fmt$(o.v), size:fs * (o.zero ? .75 : .95), col:c("var(--pay)"), o:aP, pri, dy:-(1 - lP) * fs * .45 });
+      if(aH > .01) labels.push({ row:"h", x, s:o.zero ? "0" : sc.hl(o.p), size:fs * (o.zero ? .75 : .9), col:c(sc.col), o:aH, pri, dy:(1 - lH) * fs * .45 });
+      if(aW > .01) labels.push({ row:"w", x, s:o.zero ? "0" : sc.wl(o.w), size:fs * (o.zero ? .75 : .9), col:c("var(--wk)"), o:aW, pri, dy:(1 - labA(o.sW)) * fs * .45 });
+    });
+
+    /* the probe from the graph */
+    const Pp = S.probe;
+    if(isCur && Pp.w > .01 && (Pp.on || Pp.last != null)){
+      const p = Pp.on ? Pp.h : Pp.last, v = p * sc.rate, x = xOf(p), o = ease(Pp.w) * lineP * edge(x);
+      if(o > .01){
+        el("line", { x1:x, y1:yP, x2:x, y2:lerp(yH, yW, wP), stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:o.toFixed(3) }, gP);
+        tick(x, yP, "var(--probe)", o); tick(x, yH, "var(--probe)", o); if(m3) tick(x, yW, "var(--probe)", o * wP);
+        labels.push({ row:"t", x, s:fmt$(v), size:fs * .9, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        labels.push({ row:"h", x, s:sc.hl(p), size:fs * .86, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        if(m3) labels.push({ row:"w", x, s:sc.wl(p * sc.third.ratio), size:fs * .86, col:"var(--probe)", o:o * wP, pri:100, pill:"var(--probe)", tcol:"#fff" });
+      }
+    }
+
+    /* arcs: this step's move, and the last step's fading as this one arrives */
+    const gA = el("g", { "clip-path":"url(#bclip)" }, root), Xe = X1 + fs * 1.5;
+    const drawMove = (st, f, o) => {
+      const mv = st.mv, w = Math.max(2.1, fs * .085);
+      let xa = xOf(mv.from), xb = xOf(mv.to);
+      /* an end that is off to the right: the arc comes in over the edge, as the tail of a longer jump */
+      if(Math.min(xa, xb) >= Xe) return;
+      if(xa > xb) xa = Math.min(xa, xb + 2 * (Xe - xb)); else xb = Math.min(xb, xa + 2 * (Xe - xa));
+      const hgt = clamp(Math.abs(xb - xa) * .42, fs * .55, fs * 1.55), lo = o * ease(seg(f, .55, 1));
+      const outer = (y, dir, lab, k) => {
+        if(o * k <= .01) return;
+        const t = arc(gA, xa, xb, y + dir * fs * 1.75, hgt, dir, f, "var(--mv)", w, o * k);
+        if(t && lo * k > .01) pill(gA, t.apex[0], t.apex[1] + dir * fs * .62, lab, fs * .78, "var(--mv)", "var(--mvT)", lo * k);
+      };
+      const inner = (lab, k) => {        /* the middle line's own arc, in the gap above it */
+        if(o * k <= .01) return;
+        const t = arc(gA, xa, xb, yH - fs * .42, clamp(Math.abs(xb - xa) * .3, fs * .3, fs * .7), -1, f, "var(--mv)", w * .85, o * k);
+        if(t && lo * k > .01) pill(gA, t.apex[0], t.apex[1] - fs * .38, lab, fs * .56, "var(--mv)", "var(--mvT)", lo * k);
+      };
+      if(st.line === "pm"){ outer(yP, -1, st.top, 1); outer(yW, 1, st.wop, wP); }
+      else { outer(yP, -1, st.top, 1); if(m3){ inner(st.bot, wP); outer(yH, 1, st.bot, 1 - wP); } else outer(yH, 1, st.bot, 1); }
+    };
+    const curSt = ST[S.step];
+    if(curSt && curSt.mv && curSt.sc === sc.n) drawMove(curSt, curSt.late ? ease(stepA(S.step, .04, .46)) : ease(stepA(S.step, .3, .78)), lineP);
+    const prevSt = ST[S.step - 1];
+    if(prevSt && prevSt.mv && prevSt.sc === sc.n && S.pr < 1){ const fo = 1 - ease(seg(S.pr, 0, .3)); if(fo > .01) drawMove(prevSt, 1, fo * lineP); }
+
+    /* labels last, by priority: a label that would sit on a more important one fades out of its way */
+    const gT = el("g", {}, root), placed = { t:[], h:[], w:[] };
+    labels.sort((a, b) => b.pri - a.pri).forEach(L => {
+      const w = tw(L.s, L.size) + (L.pill ? L.size * .9 : 0), x = L.x;
+      let f = 1;
+      placed[L.row].forEach(Q => { const gap = Math.abs(Q.x - x) - (Q.w + w) / 2; f = Math.min(f, clamp((gap - 1) / 9, 0, 1)); });
+      const o = L.o * f;
+      if(o > .5) placed[L.row].push({ x, w });
+      if(o <= .01) return;
+      const y = rowY[L.row] + (L.dy || 0);
+      if(L.pill) pill(gT, x, y, L.s, L.size, L.col, L.pill, o, null, L.tcol);
+      else txt(gT, x, y, L.s, L.size, L.col, "middle", 700).setAttribute("opacity", o.toFixed(3));
+    });
+  }
+
+  /* ---------------- the record under the lines ---------------- */
+  function renderChain(){
+    const box = $("chain"), items = [], sc = cur(), fade = S.step === S.hIdx ? ease(seg(S.pr, .5, .9)) : 1;
+    ptList(sc).forEach(o => {
+      if(o.zero || !isFinite(o.sP)) return;
+      const a = labA(o.sP) * (sc.n === 1 ? fade : 1); if(a <= .01) return;
+      const left = !isFinite(o.sH) && o.w != null ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
+        : sc.third && o.w != null && isFinite(o.sW) && sc.third.ratio > 1 && o.w !== sc.third.ratio ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
+        : `<span class="${sc.cls}">${nb(sc.hl(o.p))}</span>`;
+      items.push({ s:o.sP, a, ans:o.ans, html:`${left}<span class="ar">→</span><span class="${o.ans ? "cA" : "cP"}">${fmt$(o.v)}</span>` });
+    });
+    if(S.sumIdx >= 0 && sc.n === 1){ const a = labA(S.sumIdx); if(a > .01) items.push({ s:S.sumIdx, a, html:`<span class="cP">total</span><span class="ar">→</span><span class="cT">${fmt$(S.q.A)}</span>` }); }
+    items.sort((a, b) => a.s - b.s);
+    const sig = items.map(i => i.html + i.a.toFixed(2)).join("|");
+    if(box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = items.map(i => `<span class="chip${i.ans ? " ans" : ""}" style="opacity:${i.a.toFixed(3)}">${i.html}</span>`).join("");
+    while(box.children.length > 1 && box.scrollWidth > box.clientWidth + 1) box.removeChild(box.firstChild);   /* keep the newest */
+  }
+
+  /* ---------------- the step text keeps ONE height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = ST.map(s => s.t + (s.tip || "")).join("|") + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b>${s.tip || ""}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep;
+    hint.style.minHeight = mx + "px";
+  }
+
+  /* ---------------- statement + hint: hand over, never blank ---------------- */
+  function renderText(){
+    const k = S.step, st = ST[k], prev = k >= 2 ? ST[k - 1] : null;
+    const handing = prev && S.pr < .42;
+    const show = handing ? prev : st, n = handing ? k - 1 : k;
+    const o = k === 0 ? 0 : handing ? 1 - ease(seg(S.pr, .1, .42)) : k === 1 ? ease(seg(S.pr, .62, .92)) : ease(seg(S.pr, .64, .92));
+    const s = $("stmt"), si = $("stmtIn"), html = show.m || "";
+    const fk = html + "@" + s.clientWidth + "/" + ($("app").dataset.fsz || "s");
+    if(s.dataset.sig !== fk){
+      s.dataset.sig = fk; si.innerHTML = html; si.style.fontSize = "";
+      const need = si.scrollWidth, room = s.clientWidth - 8;
+      if(need > room && room > 0) si.style.fontSize = Math.max(.45, room / need).toFixed(3) + "em";
+    }
+    s.style.opacity = o.toFixed(3);
+    const hint = $("bHint"), h = k === 0 ? "" : `<span><b>${n}. ${show.t}</b>${show.tip || ""}</span>`;
+    fitHint(hint);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    hint.style.opacity = o.toFixed(3);
+    /* which relationship is on the board */
+    const tag = $("sceneTag"), sc = cur(), on = k > 0;
+    tag.hidden = !on;
+    if(on){
+      const pct = (k === S.hIdx && S.pr < .5 ? SC[0] : sc).type === "pct", lab = pct ? "1 · A percentage of the principal" : "2 · Interest over time";
+      const name = SC[0].type === "pct" ? lab : (pct ? "2 · A percentage of the principal" : "1 · Interest over time");
+      if(tag.textContent !== name){ tag.textContent = name; tag.className = "sceneTag " + (pct ? "pct" : "time"); }
+    }
+  }
+
+  /* ---------------- the graph: each relationship is a straight line ----------------
+     Scene "pct": dollars against percent of the principal. Scene "time": interest against time, and (as an
+     option, or when the total is asked for) the total value: the same gradient, starting at the principal.
+     The axes zoom with the number lines; ticks fade in and out by spacing so nothing jumps. */
+  let G = null;
+  const tfOf = () => { const fsz = $("app").dataset.fsz || "s"; return fsz === "l" ? 1.3 : fsz === "m" ? 1.15 : 1; };
+  const YC = []; for(let k = 2; k <= 9; k++) [1, 2].forEach(m => YC.push(m * Math.pow(10, k)));          /* each divides the next */
+  const canTotal = () => { const f = S.q.find; return f === "A" || (S.set.total && (f === "I" || f === "T")); };
+  const totalAlpha = () => !canTotal() ? 0 : S.set.total ? ease(stepA(S.hIdx, .6, 1)) : ease(stepA(S.sumIdx, .05, .6));
+  function graphScene(){
+    const k = S.step, h = S.hIdx;
+    if(k === h && S.pr < .5) return [SC[0], 1 - ease(seg(S.pr, .08, .46))];
+    if(k === h) return [SC[1], ease(seg(S.pr, .5, .9))];
+    return [cur(), 1];
+  }
+  function renderGraph(){
+    const svg = $("graph"), box = $("graphBox");
+    const W = Math.max(220, box.clientWidth), Hh = Math.max(160, box.clientHeight), tf = tfOf();
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    svg.textContent = "";
+    const [sc, alpha] = graphScene(), q = S.q, r = sc.rate, pct = sc.type === "pct";
+    svg.style.opacity = alpha.toFixed(3);
+    const xmax = Math.exp(sceneLog(sc, "gx", sc.gx0)), totA = pct ? 0 : totalAlpha();
+    const yI = r * xmax * 1.08, yT = (q.P + r * xmax) * 1.08, ymax = lerp(yI, yT, totA);
+    const widest = pct ? q.P * 1.08 : (canTotal() ? (q.P + r * sc.gx0) * 1.08 : r * sc.gx0 * 1.08);
+    const mL = tw(fmtAxis(widest), 11.5 * tf, UI, 800) + 44 * tf, mR = 18, mT = 16, mB = 46 * tf;
+    const pw = W - mL - mR, phh = Hh - mT - mB;
+    const px = x => mL + x / xmax * pw, py = c => Hh - mB - c / ymax * phh;
+    G = { W, H:Hh, mL, mR, mT, mB, xmax, ymax, px, py, ix:X => (X - mL) / pw * xmax, sc };
+    const gG = el("g", {}, svg), bigY = ymax >= 1200000;
+    const axisLab = c => bigY && c >= 100000 ? "$" + (c / 100000).toLocaleString("en-AU") + "k" : "$" + (c / 100).toLocaleString("en-AU");
+    const fade = (cands, perUnit, lo, hi) => { const m = new Map(); cands.forEach(c => { const a = clamp((c * perUnit - lo) / (hi - lo), 0, 1); if(a > .01) m.set(c, a); }); return m; };
+    const ticks = (cm, max) => { const t = new Map(); cm.forEach((a, c) => { const n = Math.floor(max / c + 1e-6); if(n > 60) return; for(let i = 1; i <= n; i++){ const v = c * i; t.set(v, Math.max(t.get(v) || 0, a)); } }); return t; };
+    ticks(fade(YC, phh / ymax, 30, 56), ymax).forEach((a, c) => {
+      el("line", { x1:mL, y1:py(c), x2:W - mR, y2:py(c), stroke:"var(--border)", "stroke-width":1, opacity:a.toFixed(3) }, gG);
+      txt(gG, mL - 7, py(c), axisLab(c), 11.5 * tf, "var(--line-soft)", "end", 800, UI).setAttribute("opacity", a.toFixed(3));
+    });
+    ticks(fade(pct ? [1, 5, 10, 50] : [1, 2, 10, 20, 100], pw / xmax, pct ? 30 : 20, pct ? 44 : 32), xmax).forEach((a, x) => {
+      el("line", { x1:px(x), y1:mT, x2:px(x), y2:Hh - mB, stroke:"var(--border)", "stroke-width":1, opacity:(a * .6).toFixed(3) }, gG);
+      txt(gG, px(x), Hh - mB + 13 * tf, pct ? x + "%" : String(x), 11.5 * tf, "var(--line-soft)", "middle", 800, UI).setAttribute("opacity", a.toFixed(3));
+    });
+    /* axes */
+    el("line", { x1:mL, y1:Hh - mB, x2:W - mR, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    el("line", { x1:mL, y1:mT - 4, x2:mL, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    txt(gG, (mL + W - mR) / 2, Hh - 10, pct ? "percent of the principal" : `time (${sc.unit}s)`, 12 * tf, sc.col, "middle", 900, UI);
+    const yt = txt(gG, 13, (mT + Hh - mB) / 2, pct ? "dollars ($)" : totA > .5 ? "dollars ($)" : "interest ($)", 12 * tf, "var(--pay)", "middle", 900, UI);
+    yt.setAttribute("transform", `rotate(-90 13 ${((mT + Hh - mB) / 2).toFixed(1)})`);
+    el("rect", { x:mL, y:mT - 6, width:W - mL - mR + 6, height:Hh - mT - mB + 8 }, el("clipPath", { id:"gclip" }, el("defs", {}, svg)));
+    const plot = el("g", { "clip-path":"url(#gclip)" }, svg);
+
+    const lineA = S.step < sc.i0 ? 0 : ease(stepA(sc.i0, .55, 1));
+    const xEnd = (pct ? 100 : xmax * 1.02) * lineA;
+    if(lineA > .005) el("line", { x1:px(0), y1:py(0), x2:px(xEnd), y2:py(r * xEnd), stroke:"var(--pay)", "stroke-width":3, "stroke-linecap":"round" }, plot);
+    if(totA > .01){
+      const xe = xmax * 1.02 * totA;
+      el("line", { x1:px(0), y1:py(q.P), x2:px(xe), y2:py(q.P + r * xe), stroke:"var(--tot)", "stroke-width":3, "stroke-linecap":"round", opacity:totA.toFixed(3) }, plot);
+      el("circle", { cx:px(0), cy:py(q.P), r:4.6, fill:"var(--tot)", stroke:"#fff", "stroke-width":2, opacity:totA.toFixed(3) }, svg);
+      const la = clamp((totA - .7) / .3, 0, 1);
+      if(la > .01){
+        const xl = xmax * .24, k = (py(0) - py(r)) / (px(1) - px(0));           /* the lines' slope on screen */
+        const t1 = txt(svg, px(xl), py(q.P + r * xl) - 13 * tf, q.ctx === "inv" ? "total value" : "total owed", 11.5 * tf, "var(--tot)", "middle", 850, UI); t1.setAttribute("opacity", la.toFixed(3));
+        const t2 = txt(svg, px(xmax * .62), py(r * xmax * .62) + 14 * tf + Math.min(10, k * 6), "interest", 11.5 * tf, "var(--pay)", "middle", 850, UI); t2.setAttribute("opacity", la.toFixed(3));
+      }
+    }
+    const hov = S.probe.hover, known = lineKnown();
+    if(hov != null && !S.probe.drag && known && alpha > .99)
+      el("line", { x1:px(hov), y1:Hh - mB, x2:px(hov), y2:mT, stroke:"var(--probe)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.35 }, plot);
+    /* pairs found on the number lines are points on the line */
+    ptList(sc).forEach(o => {
+      if(o.zero || !isFinite(o.sP) || o.p > xmax * 1.05) return;
+      const a = labA(o.sP) * lineA; if(a <= .01) return;
+      const isAns = o.ans && labA(o.sP) > .5;
+      if(isAns) el("path", { d:`M${px(o.p)} ${Hh - mB}L${px(o.p)} ${py(o.v)}L${mL} ${py(o.v)}`, fill:"none", stroke:"var(--ans)", "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(a * .85).toFixed(3) }, plot);
+      el("circle", { cx:px(o.p), cy:py(o.v), r:isAns ? 6.5 : 4.6, fill:isAns ? "var(--ans)" : "var(--pay)", stroke:"#fff", "stroke-width":2, opacity:a.toFixed(3) }, plot);
+    });
+    /* the total asked for: the interest, lifted by the principal */
+    if(!pct && S.sumIdx >= 0){
+      const a = labA(S.sumIdx);
+      if(a > .01){
+        const x = px(q.N), y1 = py(q.I), y2 = py(q.A), lab = "+" + fmt$(q.P), sz = 12.5 * tf, lw = tw(lab, sz) + sz * .9;
+        el("line", { x1:x, y1, x2:x, y2, stroke:"var(--mv)", "stroke-width":4, "stroke-linecap":"round", opacity:(a * .9).toFixed(3) }, plot);
+        el("path", { d:`M${x} ${y2}L${mL} ${y2}`, fill:"none", stroke:"var(--tot)", "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(a * .85).toFixed(3) }, plot);
+        el("circle", { cx:x, cy:y2, r:6.5, fill:"var(--tot)", stroke:"#fff", "stroke-width":2, opacity:a.toFixed(3) }, plot);
+        pill(svg, clamp(x - lw / 2 - 9, mL + lw / 2 + 2, W - mR - lw / 2), (y1 + y2) / 2, lab, sz, "var(--mv)", "var(--mvT)", a);
+        const s2 = fmt$(q.A), w2 = tw(s2, sz) + sz * .9;
+        pill(svg, clamp(x + (x < W * .7 ? w2 / 2 + 11 : -w2 / 2 - 11), mL + w2 / 2 + 2, W - mR - w2 / 2), Math.max(mT + 11, y2 - 4), s2, sz, "var(--tot)", "#fff", a);
+      }
+    }
+    /* the probe: one value on the x-axis, read across to the dollars */
+    const Pp = S.probe;
+    if(Pp.w > .01 && (Pp.on || Pp.last != null) && sc === cur()){
+      const h = Pp.on ? Pp.h : Pp.last, o = ease(Pp.w) * alpha, g = el("g", { opacity:o.toFixed(3) }, svg), v = r * h;
+      if(h <= xmax + 1e-6){
+        el("path", { d:`M${px(h)} ${Hh - mB}L${px(h)} ${py(totA > .5 ? q.P + v : v)}`, fill:"none", stroke:"var(--probe)", "stroke-width":2.2, "stroke-dasharray":"7 5" }, g);
+        el("path", { d:`M${px(h)} ${py(v)}L${mL} ${py(v)}`, fill:"none", stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"7 5" }, g);
+        el("circle", { cx:px(h), cy:py(v), r:7, fill:"var(--probe)", stroke:"#fff", "stroke-width":2.4 }, g);
+        const right = px(h) < W * .6, sz = 13.5 * tf;
+        const tag = (s, y, col, bg, tcol, size) => { const w = tw(s, size) + size * .9; pill(g, right ? Math.min(px(h) + 12 + w / 2, W - mR - w / 2) : Math.max(px(h) - 12 - w / 2, mL + w / 2), clamp(y, mT + 10, Hh - mB - 10), s, size, col, bg, 1, null, tcol); };
+        tag(`${sc.hl(h)} → ${fmt$(v)}`, py(v) + (right ? 18 : -18) * tf, "var(--probe)", "var(--probe)", "#fff", sz);
+        if(totA > .5){
+          el("circle", { cx:px(h), cy:py(q.P + v), r:5.5, fill:"#fff", stroke:"var(--tot)", "stroke-width":2.4 }, g);
+          tag(`total ${fmt$(q.P + v)}`, py(q.P + v) - 16 * tf, "var(--tot)", "#fff", "var(--tot)", 12 * tf);
+        }
+        pill(g, px(h), Hh - mB + 13 * tf, pct ? h + "%" : String(h), 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+        const yl = fmt$(v), wl2 = tw(yl, 12.5 * tf, UI) + 12.5 * tf * .9; pill(g, Math.max(wl2 / 2 + 2, mL - wl2 / 2 - 3), py(v), yl, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+      }
+    }
+    /* the equation of the line, once its gradient is known */
+    const ga = sc.gradIdx < 0 ? 0 : labA(sc.gradIdx) * alpha;
+    const eq = pct ? `<i>D</i> = ${num(r)}<i>p</i><span class="g">gradient ${fmt$(r)} for each 1%</span>`
+      : totA > .5 ? `<i>A</i> = ${num(q.P)} + ${num(r)}<i>n</i><span class="g" style="color:var(--tot)">starts at ${fmt$(q.P)}</span>`
+      : `<i>I</i> = ${num(r)}<i>n</i><span class="g">gradient ${fmt$(r)} per ${sc.unit}</span>`;
+    const chip = $("eqChip");
+    if(chip.dataset.sig !== eq){ chip.innerHTML = eq; chip.dataset.sig = eq; }
+    chip.style.opacity = ga.toFixed(3); chip.style.visibility = ga > .01 ? "visible" : "hidden";
+    $("probeX").hidden = !S.probe.on;
+    const note = $("gNote"), nt = noteText(sc);
+    if(!note.classList.contains("warn") && note.textContent !== nt) note.textContent = nt;
+    $("pTitle").textContent = pct ? "Dollars against percent" : "Interest against time";
+  }
+  const noteText = sc => `Click or drag on the graph to pick ${sc.type === "pct" ? "a percentage" : "a number of " + sc.unit + "s"}.`;
+
+  /* ---------------- one frame of everything ---------------- */
+  let storySig = "";
+  function draw(){
+    sizeText();
+    renderIntro();
+    renderText();
+    renderBoard();
+    renderChain();
+    renderGraph();
+    const sig = S.step + "|" + ST.length;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+    $("qStart").innerHTML = ST[1] ? (ST[1].btn + " ▸") : "Start ▸";
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  const DUR = { one:1500, hand:2600, third:1400, move:1500, check:1300, sum:1400 };
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    const Pp = S.probe, tgt = Pp.on ? 1 : 0;
+    const kw = reduceMotion ? 1 : 1 - Math.exp(-dt / 190);
+    if(Pp.w !== tgt){ Pp.w += (tgt - Pp.w) * kw; if(Math.abs(tgt - Pp.w) < .003) Pp.w = tgt; else busy = true; }
+    if(Pp.act){
+      /* a critically damped spring in log space: eases out AND in, to the probe and back to the step's view */
+      const tl = Math.log(Pp.on ? probeCamTarget() : sceneCam(cur()));
+      if(reduceMotion){ Pp.lc = tl; Pp.vc = 0; }
+      else {
+        const om = 5.5, h = dt / 1000;
+        Pp.vc += ((tl - Pp.lc) * om * om - 2 * om * Pp.vc) * h;
+        Pp.lc += Pp.vc * h;
+        if(Math.abs(tl - Pp.lc) < .002 && Math.abs(Pp.vc) < .01){ Pp.lc = tl; Pp.vc = 0; } else busy = true;
+      }
+      if(!Pp.on && Pp.vc === 0 && Math.abs(Pp.lc - Math.log(sceneCam(cur()))) < .003){ Pp.act = false; Pp.lc = null; }
+    }
+    if(Pp.w === 0 && !Pp.on) Pp.last = null;
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  const dropProbe = () => Object.assign(S.probe, { on:false, w:0, lc:null, vc:0, act:false, last:null, hover:null });
+  function startTw(dir){
+    const st = ST[S.step];
+    if(S.step === S.hIdx) dropProbe();                                    /* the probe belongs to one relationship */
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || (st.late ? 2500 : st.ph === "one" && S.step === 1 ? 1700 : DUR[st.ph]) || 1400 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; dropProbe(); if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; dropProbe(); S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = derive(q); S.step = 0; S.pr = 1;
+    dropProbe();
+    buildSteps(); paintQuestion(); storySig = ""; popCard(); draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- the graph probe: click or drag ---------------- */
+  function valueAt(ev){
+    const svg = $("graph"), b = svg.getBoundingClientRect();
+    return clamp(Math.round(G.ix((ev.clientX - b.left) / b.width * G.W)), 0, Math.floor(G.xmax + 1e-6));
+  }
+  function lineKnown(){ const sc = cur(); return !S.tw || S.step !== S.hIdx ? (S.step > sc.i0 || (S.step === sc.i0 && S.pr >= .99)) : false; }
+  function warn(){
+    const n = $("gNote");
+    n.textContent = S.step === 0 ? "Start the question first: the line is drawn from its first step." : "Wait for the new line to be drawn."; n.classList.add("warn"); clearTimeout(warn.t);
+    warn.t = setTimeout(() => { n.classList.remove("warn"); n.textContent = noteText(cur()); }, 2400);
+  }
+  function setProbe(h){
+    const Pp = S.probe;
+    if(!Pp.act){ Pp.lc = Math.log(sceneCam(cur())); Pp.vc = 0; Pp.act = true; }
+    Pp.on = true; Pp.h = h; Pp.last = h; wake();
+  }
+  function clearProbe(){ if(S.probe.on){ S.probe.on = false; wake(); } }
+  const gsvg = $("graph");
+  gsvg.addEventListener("pointerdown", ev => {
+    if(!lineKnown()){ warn(); return; }
+    S.probe.drag = true; try { gsvg.setPointerCapture(ev.pointerId); } catch(e){}
+    setProbe(valueAt(ev)); ev.preventDefault();
+  });
+  gsvg.addEventListener("pointermove", ev => {
+    if(!G) return;
+    if(S.probe.drag){ const h = valueAt(ev); if(h !== S.probe.h) setProbe(h); return; }
+    if(ev.pointerType === "mouse" && lineKnown()){ const h = valueAt(ev); if(h !== S.probe.hover){ S.probe.hover = h; renderGraph(); } }
+  });
+  const endDrag = () => { S.probe.drag = false; };
+  gsvg.addEventListener("pointerup", endDrag); gsvg.addEventListener("pointercancel", endDrag);
+  gsvg.addEventListener("pointerleave", () => { if(S.probe.hover != null){ S.probe.hover = null; renderGraph(); } });
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- your own question ---------------- */
+  const backMode = () => S.set.mode === "back";
+  function paintOwn(){
+    const b = backMode(), f = $("ownFindB").value;
+    $("ownPop").querySelectorAll("[data-m]").forEach(r => { r.hidden = r.dataset.m !== (b ? "back" : "int"); });
+    $("rowP").hidden = b && f === "P"; $("rowR").hidden = b && f === "R"; $("rowT").hidden = b && f === "T";
+    $("ownPer").hidden = b; $("ownUnit").hidden = b;
+    $("rowT").querySelector(".lbl").textContent = b ? "Time (years)" : "Time";
+  }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q, b = backMode();
+    $("ownP").value = num(q.P); $("ownR").value = dec(q.R); $("ownI").value = num(q.I);
+    $("ownPer").value = b ? "year" : q.per; $("ownUnit").value = b ? "year" : q.tUnit; $("ownT").value = dec(b ? q.N : q.T);
+    $("ownFind").value = q.find === "A" ? "A" : "I";
+    if(b && "RTP".includes(q.find)) $("ownFindB").value = q.find;
+    paintOwn();
+    $("ownMsg").textContent = "";
+    setTimeout(() => { const first = [...p.querySelectorAll(".row:not([hidden]) input")][0]; if(first) first.select(); }, 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  const okDp = (v, dp) => Math.abs(v * Math.pow(10, dp) - Math.round(v * Math.pow(10, dp))) < 1e-6;
+  function useOwn(){
+    const who0 = { name:S.q.name, ctx:S.q.ctx };
+    const Pv = Number($("ownP").value), Rv = Number($("ownR").value), Tv = Number($("ownT").value), Iv = Number($("ownI").value);
+    const chkP = () => !isFinite(Pv) || Pv < 50 || Pv > 1000000 || !okDp(Pv, 0) ? (bad("ownP", "Choose a principal from $50 to $1,000,000, in whole dollars."), false) : true;
+    const chkR = () => !isFinite(Rv) || Rv < .1 || Rv > 60 || !okDp(Rv, 2) ? (bad("ownR", "Choose a rate from 0.1% to 60%, with up to 2 decimal places."), false) : true;
+    if(backMode()){
+      const f = $("ownFindB").value;
+      if(f !== "P" && !chkP()) return;
+      if(f !== "R" && !chkR()) return;
+      if(f !== "T" && (!isFinite(Tv) || Tv < .5 || Tv > 50 || !okDp(Tv * 2, 0))) return bad("ownT", "Choose a time from ½ to 50 years, in whole or half years.");
+      if(!isFinite(Iv) || Iv <= 0 || !okDp(Iv, 2)) return bad("ownI", "Type the total interest, in dollars and cents.");
+      let P = Pv * 100, R = Rv, T = Tv;
+      if(f === "R"){ R = Iv * 100 / (P / 100 * T); if(R < .1 || R > 60 || !okDp(R, 2)) return bad("ownI", `That gives a rate of ${+R.toFixed(4)}%. Choose numbers that give a rate with up to 2 decimal places.`); R = +R.toFixed(2); }
+      if(f === "T"){ T = Iv * 100 / (P * R / 100); if(T < .5 || T > 50 || !okDp(T * 4, 0)) return bad("ownI", `That takes ${+T.toFixed(3)} years. Choose numbers that give whole, half or quarter years.`); T = +T.toFixed(2); }
+      if(f === "P"){ P = Iv * 100 / (R / 100 * T); if(P < 5000 || P > 1e8 || !okDp(P, 0)) return bad("ownI", `That gives a principal of ${fmt$(P)}. Choose numbers that give a principal in dollars and cents.`); P = Math.round(P); }
+      closeOwn();
+      return setQuestion({ ...who0, P, R, per:"year", T, tUnit:"year", find:f });
+    }
+    if(!chkP() || !chkR()) return;
+    const per = $("ownPer").value, tUnit = $("ownUnit").value;
+    if(per !== "year" && tUnit !== per && tUnit !== "year") return bad("ownT", `With a rate ${PERW[per]}, give the time in ${per}s or in years.`);
+    const halves = tUnit === "year" && per === "year";
+    if(!isFinite(Tv) || Tv <= 0 || Tv > (tUnit === "year" ? 50 : 120) || !okDp(halves ? Tv * 2 : Tv, 0))
+      return bad("ownT", halves ? "Choose a time up to 50 years, in whole or half years." : `Choose a whole number of ${tUnit}s.`);
+    if(per !== "year" && tUnit === "year" && Tv * PPY[per] > 120) return bad("ownT", "Choose a shorter time.");
+    closeOwn();
+    setQuestion({ ...who0, P:Pv * 100, R:Rv, per, T:Tv, tUnit, find:$("ownFind").value });
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownFindB").addEventListener("change", paintOwn);
+  ["ownP", "ownR", "ownT", "ownI"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- interest or working backwards; settings ---------------- */
+  function paintMode(){
+    const b = backMode();
+    $("modeInt").setAttribute("aria-selected", b ? "false" : "true");
+    $("modeBack").setAttribute("aria-selected", b ? "true" : "false");
+  }
+  function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); newQ(); }
+  $("modeInt").addEventListener("click", () => setMode("int"));
+  $("modeBack").addEventListener("click", () => setMode("back"));
+  $("benchToggle").checked = S.set.bench;
+  $("stratToggle").checked = S.set.strat;
+  $("formulaToggle").checked = S.set.formula;
+  $("kindSel").value = S.set.kind;
+  $("askSel").value = S.set.ask;
+  $("backSel").value = S.set.back;
+  $("friendlyToggle").checked = S.set.friendly;
+  $("totalToggle").checked = S.set.total;
+  /* a change to how it is worked out keeps the question and rebuilds its steps */
+  const rebuild = () => {
+    const atEnd = S.step >= lastStep();
+    S.tw = null; dropProbe(); buildSteps(); storySig = "";
+    S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, 1); S.pr = 1;
+    draw();
+  };
+  $("benchToggle").addEventListener("change", e => { S.set.bench = e.target.checked; save(); rebuild(); });
+  $("stratToggle").addEventListener("change", e => { S.set.strat = e.target.checked; save(); rebuild(); });
+  $("formulaToggle").addEventListener("change", e => { S.set.formula = e.target.checked; save(); rebuild(); });
+  const intSet = () => { S.set.mode = "int"; save(); paintMode(); newQ(); };
+  $("kindSel").addEventListener("change", e => { S.set.kind = e.target.value; intSet(); });
+  $("askSel").addEventListener("change", e => { S.set.ask = e.target.value; intSet(); });
+  $("backSel").addEventListener("change", e => { S.set.back = e.target.value; S.set.mode = "back"; save(); paintMode(); newQ(); });
+  $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+  $("totalToggle").addEventListener("change", e => { S.set.total = e.target.checked; save(); draw(); });
+
+  /* ---------------- boot ---------------- */
+  const shell = MMTShell({
+    store:STORE + ".shell",
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); clearProbe(); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } return false; },
+    modes:{ "1":() => setMode("int"), "2":() => setMode("back") }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("graphBox"));
+  paintMode();
+  setQuestion(backMode() ? makeQ() : { name:"Mia", ctx:"inv", P:400000, R:6, per:"year", T:5, tUnit:"year", find:"I" });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintQuestion(); draw(); });
+
+  window.__SI__ = {
+    S, get ST(){ return ST; }, get SC(){ return SC; }, get DL(){ return DL; }, get GEO(){ return GEO; }, get G(){ return G; },
+    fmt$, fn, pcS, tW, strategy, stratN, pctPlan, derive, buildSteps, makeQ, makeFwd, makeBack, setQuestion, next, back, again, showAll, newQ, draw,
+    setProbe, clearProbe, sceneCam, cur, introM, labA, setMode, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

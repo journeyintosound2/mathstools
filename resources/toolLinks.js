@@ -4223,6 +4223,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "earning money", "wages", "salary", "penalty rates", "overtime", "timesheet", "linear graph", "commission", "piecework", "leave loading", "stage 5"]
     },
     {
+      title: "Simple Interest — A Percentage, Then Over Time",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/simple-interest/",
+      ideas: ["simple-interest"],
+      note: "Simple interest as two proportional relationships, each on a double number line with its linear graph beside it. First a percentage of the principal: 100% is the principal, and benchmarks (10%, 5%, 1%) or the unit of 1% reach the rate. That amount then moves to a new pair of lines as the interest for one year and is multiplied out over the time, with months and part years on a third line and monthly or quarterly rates. The total to repay or final value can share the graph. Working backwards finds the rate, the time or the principal. I = PRN arrives as the last step. Click or drag on the graph to read any point.",
+      tags: ["interactive", "teaching tool", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "double number line", "benchmark percentages", "linear relationship", "gradient", "I = PRN", "months", "working backwards", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
