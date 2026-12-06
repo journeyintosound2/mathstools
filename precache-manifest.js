@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "0585765eec",
+ "version": "8babbbb1ad",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1230,6 +1230,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry-d.html",
   "online-quizzes/stage-5/measurement-space/volume-a.html",
   "online-quizzes/stage-5/measurement-space/volume-b.html",
+  "online-quizzes/stage-5/number/earning-money-quiz/quiz.css",
+  "online-quizzes/stage-5/number/earning-money-quiz/quiz.js",
+  "online-quizzes/stage-5/number/earning-money.html",
   "online-quizzes/stage-5/number/financial-mathematics-a.html",
   "online-quizzes/stage-5/number/financial-mathematics-b.html",
   "online-quizzes/stage-5/number/indices-a.html",

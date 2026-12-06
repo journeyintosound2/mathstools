@@ -4207,6 +4207,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "public holiday", "pay periods", "weekly", "fortnightly", "monthly", "linear relationship", "gradient", "stage 5", "timesheet", "double number line", "paid hours", "salary or wage"]
     },
     {
+      title: "Earning Money — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/earning-money.html",
+      ideas: ["earning"],
+      note: "Ten questions, Sweet to Spicy: hourly pay and pay periods (52 weeks in a year), penalty rates and paid hours, overtime with one and two tiers, timesheets, why a month is not 4 weeks, salary or wage, and working backwards from the pay. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "timesheet", "pay periods", "calculator", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",

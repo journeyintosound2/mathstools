@@ -1078,6 +1078,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Stage 3 whole-topic quiz (MA3-CHAN-01; Part A and Parts A and B levels), questions from online-quizzes/stage-3/topic-quiz/s3.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
   },
   {
+    toolId: "earning-money-quiz", title: "Earning Money — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "earning-money-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/earning-money.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 earning money, Sweet to Spicy: hourly pay, pay periods, penalty rates, overtime (one and two tiers), timesheets, salary or wage, working backwards. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (em-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",
