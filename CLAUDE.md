@@ -24,10 +24,17 @@
 - Exceptions — do NOT add it to: `vibe-code/` (a handout other teachers copy; they must
   not report into Jeff's account), `game-platforms/mills-maths-adventure-source/` dev
   copies other than its `index.html` (that one IS tagged, so every Adventure build
-  carries it), and internal test pages (`assessment/exam-builder/layout-check.html`,
-  `assessment/placeholder.html`).
+  carries it), internal test pages (`assessment/exam-builder/layout-check.html`,
+  `assessment/placeholder.html`), `Claude outputs/` (a scratch/export folder for
+  work in progress — gitignored, nothing links to it, never deployed), and build
+  SOURCES that are never served directly: `tools/tool-shell/src/*.html`,
+  `tools/worksheet-frame/src/*.html` (rebuild.py assembles the real page
+  elsewhere), `tools/whole-topic-worksheets/frame/{head,body}.html` (template
+  fragments joined by assemble.py) and `tools/bin-toss-student-interactive/
+  {thumbs.html, parts/body.html}` (internal build pieces, not served pages).
 - Check before a push: `grep -rL cloudflareinsights --include='*.html' .` should list
-  only those exceptions.
+  only those exceptions (full audit done 2026-12-06: every one of the ~76 hits
+  traced to an entry on this list; no live page was missing the tag).
 
 ## Hosting (2026-10-13)
 - GitHub Pages serves the site; custom domain `millsmathstools.au` (no www — `www`
