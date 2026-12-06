@@ -1,0 +1,1766 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Commission, Piecework and Royalties | Mills Maths Tools</title>
+  <meta name="description" content="Earning without a wage: commission as a percentage of sales, piecework as a rate for each item, and royalties as a percentage of every sale. Each is a proportional relationship on a double number line, with its straight-line graph beside it." />
+  <style>
+/*@SHELL_CSS@*/
+/*@SHELL_CSS@*/
+        /* ================= Commission, Piecework and Royalties (2026-12-06; the two-scene engine from Simple Interest) ================= */
+    :root{ --pay:#1d4ed8; --payT:rgba(37,99,235,.11); --hrs:#0f766e; --hrsT:rgba(15,118,110,.11); --wk:#475569; --wkT:rgba(71,85,105,.1);
+      --mv:#7c3aed; --mvT:#f5f3ff; --ans:#15803d; --ansT:rgba(34,197,94,.14); --probe:#0f172a; --probeT:#ffffff;
+      --sal:#b45309; --salT:rgba(180,83,9,.13); --sat:#ea580c; --satT:rgba(234,88,12,.12); --sun:#dc2626; --sunT:rgba(220,38,38,.1); --ph:#a21caf; --phT:rgba(162,28,175,.1);
+      --pct:#b45309; --pctT:rgba(180,83,9,.13); --tot:#a21caf; --totT:rgba(162,28,175,.1); }
+    .cP{ color:var(--pay); } .cH{ color:var(--hrs); } .cW{ color:var(--wk); } .cX{ color:var(--mv); } .cA{ color:var(--ans); } .cQ{ color:var(--line-soft); } .cK{ color:var(--probe); } .cS{ color:var(--sal); } .cR{ color:var(--pct); } .cT{ color:var(--tot); }
+
+    /* layout: the panel is HALF the screen, and full screen keeps both halves */
+    .app:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .side{ min-height:0; }
+    @media (max-width:980px){
+      .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); }
+      .side{ height:min(78vh,520px); }
+      /* stacked: the board is as tall as the lines need, not the window, so no gap opens above them */
+      .boardWrap{ flex:none !important; height:clamp(230px, 64vw, 380px); }
+    }
+
+    /* board */
+    .topRight{ display:flex; align-items:center; gap:8px; }
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:290px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownPop .row{ display:flex; align-items:center; gap:8px; }
+    .ownPop .lbl{ font-weight:900; font-size:.86rem; color:var(--ink); min-width:92px; }
+    .ownPop .row[hidden]{ display:none; }
+    .ownPop input.wide{ width:128px; }
+    .ownPop .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .ownPop input{ width:92px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.25rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .msg{ font-size:.76rem; font-weight:800; color:var(--red); min-height:1em; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 8px; font-weight:850; font-size:.9rem; color:var(--ink); background:#fff; }
+
+    .qWords{ text-align:center; padding:8px 8px 0; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qwIn{ display:inline-block; max-width:23.6em; text-align:center; }
+    .qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .qPill.pay{ background:var(--payT); color:var(--pay); }
+    .qPill.hrs{ background:var(--hrsT); color:var(--hrs); }
+    .qPill.mon{ background:var(--wkT); color:var(--wk); } .qPill.salp{ background:var(--salT); color:var(--sal); }
+    .qPill.pct{ background:var(--pctT); color:var(--pct); } .qPill.ask{ background:var(--ansT); color:var(--ans); font-family:var(--uiFont); font-weight:850; }
+    .qPill.sat{ background:var(--satT); color:var(--sat); } .qPill.sun{ background:var(--sunT); color:var(--sun); } .qPill.ph{ background:var(--phT); color:var(--ph); }
+    /* the timesheet: em-sized throughout so the card copy and the board copy are the same table at two sizes */
+    .sheetBox{ text-align:center; line-height:1.2; }
+    .sheet{ display:inline-table; border-collapse:separate; border-spacing:0; font-size:.74em; font-weight:800; color:var(--ink);
+      border:.09em solid var(--border); border-radius:.7em; overflow:hidden; background:#fff; }
+    .sheet th, .sheet td{ padding:.32em .7em; text-align:center; border-left:.07em solid var(--border); white-space:nowrap; min-width:2.6em; }
+    .sheet tr + tr th, .sheet tr + tr td{ border-top:.07em solid var(--border); }
+    .sheet th:first-child{ border-left:none; text-align:right; font-size:.82em; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; background:#f8fafc; }
+    .sheet thead th{ background:#f8fafc; font-weight:950; color:var(--ink); }
+    .sheet thead th small{ display:block; font-size:.66em; font-weight:850; color:var(--ph); text-transform:none; letter-spacing:0; }
+    .sheet td{ font-family:var(--mathFont); font-weight:700; font-size:1.08em; }
+    .sheet .rr td{ font-size:1em; }
+    .sheet .tot{ background:#f8fafc; }
+    .sheet .cv{ display:grid; } .sheet .cv > span{ grid-area:1/1; }
+    .sheet .qm{ color:var(--line-soft); }
+    .sheet .pv{ color:var(--hrs); } .sheet .pv.ans{ color:var(--hrs); }
+    .sheet td.hi{ box-shadow:inset 0 0 0 999px var(--hiC, rgba(124,58,237,0)); }
+    .qSheet{ margin-top:.55em; }
+    .qSlot .qSheet, .qFly .qSheet{ display:block; }
+    .stmt{ height:1.42em; flex-wrap:nowrap; font-size:clamp(1.45rem,2.2vw,2.15rem); padding-top:2px; }
+    .stmtIn{ white-space:nowrap; display:inline-block; }
+    /* 1 Tier / 2 Tier: one click slides it across */
+    .tierSw{ position:relative; appearance:none; display:grid; grid-template-columns:1fr 1fr; align-items:center; border:1.5px solid var(--border);
+      background:#eef2f7; border-radius:999px; padding:3px; cursor:pointer; font:inherit; width:100%; }
+    .tierSw[hidden]{ display:none; }
+    .tierSw .knob{ position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px); border-radius:999px; background:#fff;
+      box-shadow:0 2px 8px rgba(15,23,42,.2); transition:transform .26s cubic-bezier(.3,.8,.3,1); }
+    .tierSw[aria-checked="true"] .knob{ transform:translateX(100%); }
+    .tierSw .tOpt{ position:relative; z-index:1; padding:7px 12px; font-weight:900; font-size:.82rem; color:var(--muted); white-space:nowrap; text-align:center; transition:color .2s ease; }
+    .tierSw[aria-checked="false"] .tOpt.a, .tierSw[aria-checked="true"] .tOpt.b{ color:var(--ink); }
+    .tierSw:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.2); }
+    .qFoot .tierSw{ width:auto; }
+    @media (max-width:760px){ .modeSwitch{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+    .qwFold{ overflow:hidden; }
+    .bSheet{ padding:6px 8px 0; text-align:center; }
+    .bSheet[hidden]{ display:none; }
+    .stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; user-select:none; -webkit-user-select:none; }
+    #board text{ pointer-events:none; }
+    .chain{ display:flex; justify-content:center; gap:7px; flex-wrap:nowrap; overflow:hidden; height:36px; padding:2px 6px 4px; }
+    .chip{ display:inline-flex; align-items:center; gap:.35em; padding:4px 11px; border-radius:999px; border:1.5px solid var(--border); background:#f8fafc;
+      font-family:var(--mathFont); font-weight:700; font-size:1rem; white-space:nowrap; }
+    .chip .ar{ color:var(--line-soft); font-family:var(--uiFont); font-weight:900; }
+    .chip.ans{ border-color:rgba(21,128,61,.4); background:var(--ansT); }
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:6px 2px 2px; border-top:1px solid var(--border); }
+    .boardFoot .bHint{ flex:1 1 auto; min-width:0; font-size:.92rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em;
+      display:flex; align-items:center; }
+    .boardFoot .bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,52%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.05rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(920px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    .qFly.pop{ animation:veilIn .45s ease backwards; }
+    .qwIn.nw{ white-space:nowrap; max-width:none !important; }
+    .qwIn .tk{ display:inline; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 24px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--pay),var(--pct),var(--hrs)); }
+    .qHead{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-weight:950; font-size:1.45rem; color:#fff;
+      background:linear-gradient(135deg,var(--pay),var(--mv)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); }
+    .qTag{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      padding:7px 12px; border-radius:999px; background:var(--payT); color:var(--pay); }
+    .qTag svg{ width:15px; height:15px; }
+    .qSlotWrap{ text-align:center; padding:10px 0 18px; }
+    .qSlot{ visibility:hidden; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; text-align:center; color:var(--ink); line-height:1.38; font-weight:800;
+      pointer-events:none; will-change:transform; }
+    .qFly[hidden]{ display:none; }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .boardFoot .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; } }
+    @media (max-width:640px){ .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } }
+
+    /* the panel: the linear relationship, and nothing else */
+    .graphCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:12px 14px 10px; }
+    .gHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .gHead .pTitle{ margin-right:auto; }
+    .eqChip{ font-family:var(--mathFont); font-weight:700; font-size:1.18rem; color:var(--ink); background:#f8fafc; border:1.5px solid var(--border);
+      border-radius:12px; padding:3px 12px; transition:opacity .3s ease; white-space:nowrap; }
+    .eqChip i{ font-style:italic; }
+    .eqChip .g{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--mv); margin-left:6px; }
+    .probeX{ appearance:none; border:1.5px solid rgba(219,39,119,.35); background:var(--probeT); color:var(--probe); border-radius:999px;
+      padding:4px 10px 4px 9px; font-weight:900; font-size:.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .probeX[hidden]{ display:none; }
+    .gNote{ font-size:.78rem; font-weight:800; color:var(--line-soft); margin-top:3px; min-height:1.2em; transition:color .2s ease; }
+    .gNote.warn{ color:var(--probe); }
+    .graphBox{ position:relative; flex:1 1 auto; min-height:0; margin-top:4px; }
+    #graph{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+    #graph text{ pointer-events:none; }
+    .ownPop{ width:330px; }
+    .ownPop input.mid{ width:74px; }
+    .ownPop select.sm{ max-width:118px; }
+    .stmt i{ font-style:italic; }
+    .sceneTag{ display:inline-flex; align-items:center; gap:6px; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; border-radius:999px; white-space:nowrap; transition:background .3s ease, color .3s ease; }
+    .sceneTag.pct{ background:var(--pctT); color:var(--pct); } .sceneTag.time{ background:var(--hrsT); color:var(--hrs); }
+    .sceneTag[hidden]{ display:none; }
+    .boardWrap{ position:relative; } .boardWrap .sceneTag{ position:absolute; left:4px; top:2px; z-index:2; }
+    .eqChip{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+    /* three tabs on half a screen */
+    .modeBtn small{ display:none; }
+    .modeBtn{ padding:6px 11px 6px 6px; font-size:.86rem; gap:7px; } .modeBtn .sym{ width:27px; height:27px; border-radius:8px; } .modeBtn .sym svg{ width:18px; height:18px; }
+    @media (min-width:761px){ .boardTop{ flex-wrap:nowrap; } .modeSwitch{ flex-wrap:nowrap; } }
+    @media (max-width:760px){ .modeSwitch{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
+    @media (max-width:560px){ .modeBtn .txt{ font-size:.8rem; } .modeBtn .sym{ display:none; } .modeBtn{ padding:8px 6px; } }
+    @media (max-width:1500px){ .ownBtn span{ display:none; } .ownBtn{ padding:0 11px; } }
+    @media (max-width:2100px){ .topRight .typeTag{ display:none; } }
+    .qPill.cnt{ background:var(--hrsT); color:var(--hrs); }
+    .qPill.ret{ background:var(--totT); color:var(--tot); }
+    .ownPop .row[hidden]{ display:none; }
+    .ownPop .lbl{ min-width:84px; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Commission, Piecework and Royalties</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>Use benchmark percentages</span></label>
+            <p class="settingsNote">On: build the rate from 10%, 5% and 1% (6% is 5% + 1%). Off: always go through 1% (&divide;100, then &times; the rate).</p>
+            <label class="sw"><input type="checkbox" id="stratToggle" checked><span class="track"></span><span>Use strategies for multiplying</span></label>
+            <p class="settingsNote">On: count up in friendly steps (&times;10, &times;100, then the rest). Off: one multiplication straight to the number asked.</p>
+            <label class="sw"><input type="checkbox" id="lineToggle" checked><span class="track"></span><span>Finish with one line</span></label>
+            <p class="settingsNote">A last step writes the whole calculation as one line of working.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Questions</div>
+            <label class="selRow"><span>Commission</span>
+              <select id="comSel" aria-label="What kind of commission question to ask">
+                <option value="mix" selected>A mix</option>
+                <option value="straight">A percentage of sales</option>
+                <option value="retainer">A retainer plus commission</option>
+                <option value="tiered">A sliding scale (two rates)</option>
+                <option value="back">Working backwards (find the sales)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Piecework</span>
+              <select id="pieSel" aria-label="What kind of piecework question to ask">
+                <option value="mix" selected>A mix</option>
+                <option value="items">A rate for each item</option>
+                <option value="batch">A rate for every 100 or 1,000</option>
+                <option value="two">Two piece rates</option>
+                <option value="hourly">As an hourly rate</option>
+                <option value="back">Working backwards (how many?)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Royalties</span>
+              <select id="roySel" aria-label="What kind of royalty question to ask">
+                <option value="mix" selected>A mix</option>
+                <option value="copy">A percentage of each sale</option>
+                <option value="sales">A percentage of total sales</option>
+                <option value="flat">An amount each time</option>
+              </select>
+            </label>
+            <p class="settingsNote">A mix leaves out working backwards: choose it to ask for the sales or the number of items.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Numbers</div>
+            <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
+            <p class="settingsNote">Round sales, whole or half percents and round counts, so every step can be done in your head. Off: any sales, rates like 3.25%, any count.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/interactive-tools/stage-5/number/earning-money/">Earning Money: Wages and Salaries<small>Pay for time worked: the same number lines, with hours on the bottom line</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/number/leave-loading/">Leave Loading<small>17.5% on top of normal pay for the weeks of annual leave</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/number/simple-interest/">Simple Interest<small>A percentage of the principal, then the same amount every year</small></a>
+            <span class="toolLink soon" aria-disabled="true">Worksheet Creator<small>Coming soon</small></span>
+            <span class="toolLink soon" aria-disabled="true">Student Quiz<small>Coming soon</small></span>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Commission, piecework or royalties">
+            <button class="modeBtn" id="modeCom" role="tab" aria-selected="true" type="button" title="Commission (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg></span>
+              <span class="txt">Commission<small>a percentage of sales</small></span>
+            </button>
+            <button class="modeBtn" id="modePie" role="tab" aria-selected="false" type="button" title="Piecework (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="13" width="7" height="7" rx="1.4"/><rect x="13.5" y="13" width="7" height="7" rx="1.4"/><rect x="8.5" y="4" width="7" height="7" rx="1.4"/></svg></span>
+              <span class="txt">Piecework<small>a rate for each item</small></span>
+            </button>
+            <button class="modeBtn" id="modeRoy" role="tab" aria-selected="false" type="button" title="Royalties (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 21H19"/><path d="M9.5 8h5.5"/></svg></span>
+              <span class="txt">Royalties<small>paid when your work sells</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-FIN-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="row" data-m="com"><span class="lbl">Sales</span><span class="unit">$</span><input class="wide" id="ownS" type="number" inputmode="decimal" step="500" aria-label="Sales in dollars"></div>
+                <div class="row" data-m="com"><span class="lbl">Commission</span><input class="mid" id="ownR" type="number" inputmode="decimal" step="0.5" aria-label="Commission rate, percent"><span class="unit">% of sales</span></div>
+                <div class="row" data-m="com"><span class="lbl">Retainer</span><span class="unit">$</span><input class="wide" id="ownRet" type="number" inputmode="decimal" step="50" aria-label="Retainer in dollars; leave at 0 for none"></div>
+                <div class="row" data-m="pie"><span class="lbl">Paid</span><span class="unit">$</span><input class="mid" id="ownPr" type="number" inputmode="decimal" step="0.1" aria-label="The piece rate in dollars">
+                  <select class="sm" id="ownB" aria-label="The rate is for"><option value="1">for each one</option><option value="100">for every 100</option><option value="1000">for every 1,000</option></select></div>
+                <div class="row" data-m="pie"><span class="lbl">How many</span><input class="wide" id="ownN" type="number" inputmode="numeric" step="1" aria-label="How many are made"></div>
+                <div class="row" data-m="roy"><span class="lbl">Price</span><span class="unit">$</span><input class="mid" id="ownPrice" type="number" inputmode="decimal" step="1" aria-label="The price of one, in dollars"><span class="unit">each</span></div>
+                <div class="row" data-m="roy"><span class="lbl">Royalty</span><input class="mid" id="ownRR" type="number" inputmode="decimal" step="0.5" aria-label="Royalty rate, percent"><span class="unit">% of the price</span></div>
+                <div class="row" data-m="roy"><span class="lbl">Number sold</span><input class="wide" id="ownNN" type="number" inputmode="numeric" step="100" aria-label="How many are sold"></div>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="qWords" id="qWords"><div class="qwFold" id="qwFold"><span class="qwIn" id="qWordsIn"></span></div></div>
+        <div class="stmt" id="stmt" aria-live="polite"><span class="stmtIn" id="stmtIn"></span></div>
+        <div class="boardWrap" id="boardWrap">
+          <span class="sceneTag pct" id="sceneTag" hidden></span>
+          <svg id="board" role="img" aria-label="Number lines pairing dollars with a percentage or with a count"></svg>
+        </div>
+        <div class="chain" id="chain" aria-label="What we know so far"></div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card graphCard" aria-label="The linear relationship">
+          <div class="gHead">
+            <span class="pTitle" id="pTitle">The linear relationship</span>
+            <span class="eqChip" id="eqChip"></span>
+            <button class="probeX" id="probeX" type="button" hidden title="Take the marker off the graph (Esc)">&times; Clear</button>
+          </div>
+          <div class="gNote" id="gNote">Click or drag on the graph.</div>
+          <div class="graphBox" id="graphBox"><svg id="graph" role="img" aria-label="Graph of the earnings as a straight line" tabindex="0"></svg></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qSlot">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho" id="qWho"></div>
+          <span class="qTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg><span id="qTagT">Commission</span></span>
+        </div>
+        <div class="qSlotWrap" id="qSlotWrap"><div class="qSlot" id="qSlot"><span class="qwIn" id="qSlotIn"></span></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true"><span class="qwIn" id="qFlyIn"></span></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+    "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+
+  /* ---------------- money in CENTS; rates in percent; time in the rate's own periods ---------------- */
+  function fmt$(c){
+    /* a part of a cent is shown, never hidden, so every line of working stays true as written (answers are rounded: r$) */
+    if(Math.abs(c - Math.round(c)) > 1e-6) return (c < 0 ? "−$" : "$") + (+(Math.abs(c) / 100).toFixed(4)).toLocaleString("en-AU", { minimumFractionDigits:3, maximumFractionDigits:4 });
+    const neg = c < 0, a = Math.abs(Math.round(c)), d = Math.floor(a / 100), ct = a % 100;
+    return (neg ? "−$" : "$") + d.toLocaleString("en-AU") + (ct ? "." + String(ct).padStart(2, "0") : "");
+  }
+  const num = c => { const a = Math.round(c); return a % 100 ? (a / 100).toFixed(2) : String(a / 100); };
+  const fmtAxis = c => { const d = c / 100; return "$" + (d >= 10000 ? (d / 1000).toLocaleString("en-AU") + "k" : d.toLocaleString("en-AU")); };
+  const cents = v => Math.abs(v - Math.round(v)) < 1e-6;
+  const whole$ = v => Math.abs(v / 100 - Math.round(v / 100)) < 1e-7;
+  const nc = v => cents(v) ? "" : ` <span class="w">(to the nearest cent)</span>`;
+  const dec = x => String(+(+x).toFixed(4));
+  const FR = [[0, ""], [.25, "¼"], [.5, "½"], [.75, "¾"], [1 / 3, "⅓"], [2 / 3, "⅔"]];
+  const fr = x => { const n = Math.floor(x + 1e-9), f = x - n; for(const [v, s] of FR) if(Math.abs(f - v) < 1e-6) return n === 0 && s ? s : n + s; return null; };
+  const fn = x => fr(x) ?? String(+(+x).toFixed(2));
+  const pcS = r => dec(+(+r).toFixed(2)) + "%";
+  const tW = (p, unit) => `${fn(p)} ${unit}${p > 1 + 1e-9 ? "s" : ""}`;
+  const nb = s => s.replace(/ /g, "&nbsp;");
+
+  /* ================= Commission, Piecework and Royalties =================
+     Three ways of being paid for what is sold or made, not for time. Each is a rate × a quantity:
+       commission  a percentage of sales          (dollars against percent of the sales; the graph is commission against sales)
+       piecework   a rate for each item           (pay against items)
+       royalties   a percentage of every sale     (a percentage of the price, then that amount for every copy sold) */
+  const UN = (one, many) => ({ one, many:many || one + "s" });
+  const HOUR = UN("hour");
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const n$ = c => fmt$(c).slice(1);                                          /* 24,000 */
+  const NAMES = ["Ruben","Priya","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Marco","Lily"];
+
+  /* commission: who sells what. lo, hi, st are sales in thousands of dollars; ret = retainer [lo, hi, step] */
+  const COM = [
+    { who:"is a real estate agent", on:"the sale price", onThe:"the sale price", act:"sells a house for", per:"", lo:420, hi:1480, st:10, R:[1.5, 2, 2.5, 3], X:[300, 400, 500], hiFirst:true },
+    { who:"sells cars", on:"sales", onThe:"the sales", act:"sells cars worth", per:"week", lo:35, hi:160, st:5, R:[1, 1.5, 2, 2.5], ret:[400, 700, 50], X:[40, 50, 60] },
+    { who:"sells furniture", on:"sales", onThe:"the sales", act:"makes sales of", per:"week", lo:6, hi:26, st:1, R:[3, 4, 5, 6, 8], ret:[350, 600, 50], X:[5, 8, 10] },
+    { who:"sells phones and plans", on:"sales", onThe:"the sales", act:"makes sales of", per:"week", lo:4, hi:14, st:1, R:[5, 6, 8, 10, 12], ret:[300, 500, 20], X:[4, 5, 6] },
+    { who:"sells solar panels", on:"sales", onThe:"the sales", act:"makes sales of", per:"month", lo:24, hi:95, st:1, R:[3, 4, 5, 6], ret:[1600, 2600, 100], X:[20, 30, 40] },
+    { who:"is a travel agent", on:"bookings", onThe:"the bookings", act:"books holidays worth", per:"month", lo:30, hi:120, st:5, R:[2, 3, 4, 5], ret:[1800, 2800, 100], X:[30, 40, 50] },
+    { who:"sells software to businesses", on:"sales", onThe:"the sales", act:"makes sales of", per:"month", lo:40, hi:150, st:5, R:[4, 5, 6, 8, 10], ret:[2000, 3200, 100], X:[40, 50, 60] }
+  ];
+  /* piecework: r = the rate [lo, hi, step] in cents; N = how many [lo, hi]; H = hours it might take */
+  const PIE = [
+    { who:"picks apples", pay:"for each bin picked", u:UN("bin"), r:[3200, 4600, 100], N:[8, 38], per:"This week", v:"picks", v1:"pick" },
+    { who:"picks strawberries", pay:"for each tray picked", u:UN("tray"), r:[350, 620, 10], N:[32, 96], per:"Today", v:"picks", v1:"pick", H:[6, 8] },
+    { who:"sews shirts", pay:"for each shirt sewn", u:UN("shirt"), r:[280, 540, 10], N:[45, 190], per:"This week", v:"sews", v1:"sew", H:[30, 36, 40] },
+    { who:"shears sheep", pay:"for each sheep shorn", u:UN("sheep", "sheep"), r:[380, 520, 10], N:[90, 190], per:"Today", v:"shears", v1:"shear", H:[8] },
+    { who:"delivers parcels", pay:"for each parcel delivered", u:UN("parcel"), r:[160, 320, 10], N:[60, 160], per:"Today", v:"delivers", v1:"deliver", H:[8, 10] },
+    { who:"washes cars", pay:"for each car washed", u:UN("car"), r:[900, 1600, 50], N:[12, 38], per:"Today", v:"washes", v1:"wash", H:[6, 8] },
+    { who:"makes coffee mugs", pay:"for each mug made", u:UN("mug"), r:[450, 900, 50], N:[24, 120], per:"This week", v:"makes", v1:"make", H:[30, 36, 40] }
+  ];
+  const PIE_B = [                                                           /* a rate for every 100 or 1,000: N counts the lots */
+    { who:"delivers leaflets", pay:"for every 100 leaflets delivered", u:UN("leaflet"), b:100, r:[420, 780, 20], N:[12, 85], per:"This week", v:"delivers" },
+    { who:"packs seedlings", pay:"for every 100 seedlings packed", u:UN("seedling"), b:100, r:[650, 1200, 50], N:[8, 46], per:"This week", v:"packs" },
+    { who:"lays bricks", pay:"for every 1,000 bricks laid", u:UN("brick"), b:1000, r:[90000, 125000, 5000], N:[2, 9], per:"This week", v:"lays" },
+    { who:"types up interviews", pay:"for every 1,000 words typed", u:UN("word"), b:1000, r:[2200, 3600, 100], N:[4, 26], per:"This week", v:"types" }
+  ];
+  const PIE_2 = [
+    { who:"sews clothes", a:{ u:UN("shirt"), r:[280, 480, 10], N:[20, 70] }, b2:{ u:UN("jacket"), r:[620, 980, 20], N:[8, 36] }, per:"This week", v:"sews" },
+    { who:"makes pottery", a:{ u:UN("mug"), r:[450, 800, 50], N:[20, 60] }, b2:{ u:UN("bowl"), r:[900, 1500, 50], N:[8, 30] }, per:"This week", v:"makes" },
+    { who:"builds furniture", a:{ u:UN("chair"), r:[2800, 4200, 100], N:[6, 20] }, b2:{ u:UN("table"), r:[6500, 9500, 500], N:[3, 9] }, per:"This month", v:"builds" }
+  ];
+  /* royalties: a percentage of the price of each one sold (N × nb are sold) … */
+  const ROY_C = [
+    { who:"writes a novel", item:"book", u:UN("copy", "copies"), price:[18, 40], R:[8, 10, 12, 12.5, 15], N:[8, 95], nb:100 },
+    { who:"records an album", item:"album", u:UN("copy", "copies"), price:[12, 25], R:[10, 12, 15, 20], N:[15, 200], nb:100 },
+    { who:"makes a phone game", item:"game", u:UN("copy", "copies"), price:[4, 10], R:[70], N:[3, 40], nb:1000 },
+    { who:"designs a board game", item:"game", u:UN("copy", "copies"), price:[40, 80], R:[5, 6, 8, 10], N:[6, 50], nb:100 },
+    { who:"sells prints of a photo", item:"print", u:UN("print"), price:[60, 150], R:[20, 25, 30, 40], N:[3, 20], nb:10 }
+  ];
+  /* … a percentage of total sales (lo, hi, st in thousands of dollars) … */
+  const ROY_S = [
+    { who:"invented a camping stove", lo:80, hi:600, st:10, R:[3, 4, 5, 6] },
+    { who:"wrote a textbook", lo:40, hi:260, st:5, R:[8, 10, 12, 15] },
+    { who:"designed a range of T-shirts", lo:12, hi:90, st:1, R:[5, 6, 8, 10] },
+    { who:"wrote the music for a film", lo:150, hi:900, st:10, R:[1.5, 2, 2.5, 3] }
+  ];
+  /* … or an amount each time */
+  const ROY_F = [
+    { who:"records a song", pay:"for every 1,000 streams", u:UN("stream"), b:1000, r:[300, 600, 20], N:[40, 900] },
+    { who:"takes photos for a picture library", pay:"each time a photo is downloaded", u:UN("download"), r:[80, 250, 10], N:[120, 950] },
+    { who:"wrote a play", pay:"for each show", u:UN("show"), r:[8500, 22000, 500], N:[6, 48] },
+    { who:"wrote a song", pay:"each time it is played on the radio", u:UN("play"), r:[120, 350, 10], N:[150, 2400] }
+  ];
+
+  /* ---------------- state ---------------- */
+  const STORE = "mmt.commission.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, lastName:"", hIdx:-1, sumIdx:-1, carry:null, kept:[],
+    probe:{ on:false, h:0, w:0, lc:null, vc:0, act:false, hover:null, drag:false, last:null },
+    set:{ bench:true, strat:true, oneLine:true, friendly:true, com:"mix", pie:"mix", roy:"mix", mode:"com" }
+  };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(!["com", "pie", "roy"].includes(S.set.mode)) S.set.mode = "com";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ---------------- questions ----------------
+     q = { mode, kind, name, c (the context) } and
+       com: S (sales, cents), R (%), ret (retainer), X + R2 (a sliding scale: R on the first X, R2 on the rest)
+       pie: r (cents for one lot), N (lots; a lot is c.b items), r2 + N2 (a second rate), H (hours), T (the pay wanted)
+       roy: price + R + N (a percentage of each sale), S + R (a percentage of total sales), r + N (an amount each time)
+     prep() adds the answers. */
+  function prep(q){
+    if(q.kind === "tiered"){ q.rest = q.S - q.X; q.C1 = q.X * q.R / 100; q.C2 = q.rest * q.R2 / 100; q.C = q.pay = q.C1 + q.C2; q.ans = q.C; }
+    else if(q.S != null){ q.C = q.S * q.R / 100; q.pay = q.C + (q.ret || 0); q.ans = q.kind === "back" ? q.S : q.pay; }
+    else if(q.price != null){ q.r1 = q.price * q.R / 100; q.pay = q.r1 * q.N; q.ans = q.pay; }
+    else {
+      q.payA = q.r * q.N; q.pay = q.payA + (q.kind === "two" ? q.r2 * q.N2 : 0); q.ans = q.pay;
+      if(q.kind === "two") q.payB = q.r2 * q.N2;
+      if(q.kind === "hourly"){ q.rate = q.pay / q.H; q.ans = q.rate; }
+      if(q.kind === "back"){ q.T = q.pay; q.ans = q.N; }
+    }
+    return q;
+  }
+  function who(){
+    let name = pick(NAMES); if(name === S.lastName) name = pick(NAMES);
+    S.lastName = name;
+    return { name };
+  }
+  const stepped = a => a[2] * rnd(Math.ceil(a[0] / a[2]), Math.floor(a[1] / a[2]));
+  const count = (a, f) => { let n = rnd(a[0], a[1]); if(f && n >= 100) n = +n.toPrecision(2); else if(f && n > 40) n = 5 * Math.round(n / 5); return n; };
+  const planOK = (R, whole) => pctPlan(R, true).every(mv => whole$(mv.to * whole / 100));
+  function salesOf(c, f){
+    const unit = f ? c.st * 1000 : c.st * 50;
+    return 100 * unit * rnd(Math.ceil(c.lo * 1000 / unit), Math.floor(c.hi * 1000 / unit));
+  }
+  function makeCom(force){
+    const f = S.set.friendly, w = who(), k0 = force || S.set.com;
+    const kind = k0 === "mix" ? pick(["straight", "straight", "retainer", "retainer", "tiered"]) : k0;
+    let q;
+    for(let tries = 0; tries < 400; tries++){
+      const c = pick(COM.filter(c => kind !== "retainer" || c.ret));
+      q = { mode:"com", kind, ...w, c, S:salesOf(c, f), R:pick(c.R) };
+      if(!f && kind !== "tiered") q.R += pick([0, .25, .5, .75]);
+      if(kind === "back" && f) q.R = Math.max(2, Math.round(q.R));
+      if(kind === "retainer") q.ret = 100 * (f ? stepped(c.ret) : rnd(c.ret[0], c.ret[1]));
+      if(kind === "tiered"){
+        q.X = 100000 * pick(c.X);
+        if(q.S < q.X * 1.2) continue;
+        const rs = [...c.R].sort((a, b) => a - b), i = rnd(0, rs.length - 2), j = rnd(i + 1, rs.length - 1);
+        [q.R, q.R2] = c.hiFirst ? [rs[j], rs[i]] : [rs[i], rs[j]];
+      }
+      prep(q);
+      if(!f) break;
+      if(kind === "tiered" ? planOK(q.R, q.X) && planOK(q.R2, q.rest) : planOK(q.R, q.S) && whole$(q.S / 100)) break;
+    }
+    return q;
+  }
+  function makePie(force){
+    const f = S.set.friendly, w = who(), k0 = force || S.set.pie;
+    const kind = k0 === "mix" ? pick(["items", "items", "batch", "two", "hourly"]) : k0;
+    let q;
+    for(let tries = 0; tries < 200; tries++){
+      if(kind === "two"){
+        const c = pick(PIE_2);
+        q = { mode:"pie", kind, ...w, c, r:stepped(c.a.r), N:count(c.a.N, f), r2:stepped(c.b2.r), N2:count(c.b2.N, f) };
+      } else if(kind === "batch"){
+        const c = pick(PIE_B);
+        q = { mode:"pie", kind, ...w, c, r:stepped(c.r), N:rnd(c.N[0], c.N[1]) + (!f && Math.random() < .4 ? .5 : 0) };
+      } else {
+        const c = pick(PIE.filter(c => kind !== "hourly" || c.H));
+        q = { mode:"pie", kind, ...w, c, r:stepped(c.r), N:count(c.N, f) };
+        if(kind === "hourly"){ q.H = pick(c.H); const lo = Math.max(2, Math.ceil(c.N[0] / q.H)); q.N = q.H * rnd(lo, Math.max(lo, Math.floor(c.N[1] / q.H))); }
+      }
+      prep(q);
+      if(q.N !== 1 && (kind !== "hourly" || (cents(q.rate) && q.rate >= 2400 && q.rate <= 9500))) break;      /* an hourly rate someone would work for */
+    }
+    return q;
+  }
+  function makeRoy(force){
+    const f = S.set.friendly, w = who(), k0 = force || S.set.roy;
+    const kind = k0 === "mix" ? pick(["copy", "copy", "sales", "flat"]) : k0;
+    let q;
+    for(let tries = 0; tries < 400; tries++){
+      if(kind === "sales"){
+        const c = pick(ROY_S);
+        q = { mode:"roy", kind, ...w, c, S:salesOf(c, f), R:pick(c.R) + (f ? 0 : pick([0, .25, .5, .75])) };
+        prep(q);
+        if(!f || planOK(q.R, q.S)) break;
+      } else if(kind === "flat"){
+        const c = pick(ROY_F);
+        q = prep({ mode:"roy", kind, ...w, c, r:stepped(c.r), N:count(c.N, f) });
+        break;
+      } else {
+        const c = pick(ROY_C);
+        q = { mode:"roy", kind, ...w, c, price:100 * rnd(c.price[0], c.price[1]) - (f ? 0 : pick([0, 5, 1, 50])), R:pick(c.R), N:c.nb * count(c.N, f) };
+        if(!f) q.N = Math.max(c.nb, q.N + rnd(-4, 4) * c.nb / 10);
+        prep(q);
+        if(!f){ if(Math.abs(q.r1 * 100 - Math.round(q.r1 * 100)) < 1e-6) break; continue; }
+        if(Math.abs(q.r1 / 5 - Math.round(q.r1 / 5)) < 1e-9 && pctPlan(q.R, true).every(mv => cents(mv.to * q.price / 100))) break;
+      }
+    }
+    return q;
+  }
+  const makeQ = force => S.set.mode === "pie" ? makePie(force) : S.set.mode === "roy" ? makeRoy(force) : makeCom(force);
+
+  /* ---------------- counts and units ---------------- */
+  const cnt = n => n >= 1000 ? (+(+n).toFixed(2)).toLocaleString("en-AU") : (fr(n) ?? String(+(+n).toFixed(2)));
+  const U = (p, u) => `${cnt(p)} ${p > 1 + 1e-9 ? u.many : u.one}`;
+  const rateS = c => cents(c) ? num(c) : dec(c / 100);                      /* a rate in dollars, for an equation */
+  const niceX = n => { const t = Math.max(2, n * 1.15), k = Math.pow(10, Math.floor(Math.log10(t))); return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => +(m * k).toPrecision(4)).find(v => v >= t - 1e-9); };
+  const snapOf = x => x <= 120 ? 1 : Math.pow(10, Math.floor(Math.log10(x / 30)));
+
+  /* ---------------- strategies ----------------
+     Every move starts from a pair already known and does the SAME thing to both lines. */
+  /* counting up from 1 lot to H lots: place value first (×10, ×100, ×1000 in one move), then the leading digit,
+     then add what is left or come back from the next one up */
+  function countPlan(H, use){
+    const M = (from, to, kind, k, halfOf) => ({ from, to, kind, k, halfOf });
+    const whole = Math.abs(H - Math.round(H)) < 1e-9, half = !whole && Math.abs(H * 2 - Math.round(H * 2)) < 1e-9;
+    if(Math.abs(H - 1) < 1e-9) return [];
+    if(Math.abs(H - .5) < 1e-9) return [M(1, .5, "div", 2)];
+    if(!use || (!whole && !half)) return [M(1, H, "mul", H)];
+    const n = Math.floor(H + 1e-9), out = [];
+    if(n >= 2){
+      if(n <= 7 && n !== 5) out.push(M(1, n, "mul", n));
+      else if(n === 5) out.push(M(1, 10, "mul", 10), M(10, 5, "div", 2));
+      else if(n === 8) out.push(M(1, 10, "mul", 10), M(10, 8, "sub", 2));
+      else if(n === 9) out.push(M(1, 10, "mul", 10), M(10, 9, "sub", 1));
+      else {
+        const m = Math.pow(10, Math.floor(Math.log10(n) + 1e-9)), a = Math.floor(n / m + 1e-9), rest = n - a * m;
+        const up = rest > m / 2 && m - rest <= .4 * m;                      /* nearer the next one up: go past it and come back */
+        const lead = up ? a + 1 : a, base = lead * m;
+        if(lead === 10) out.push(M(1, base, "mul", base));
+        else { out.push(M(1, m, "mul", m)); if(lead > 1) out.push(M(m, base, "mul", lead)); }
+        if(up) out.push(M(base, n, "sub", m - rest));
+        else if(rest > 0) out.push(M(base, n, "add", rest, rest * 2 === m ? m : undefined));
+      }
+    }
+    if(half) out.push(M(n, H, "add", .5, 1));
+    return out;
+  }
+  /* the percentage: from 100% down to R%. Benchmarks build it from 10%, 5% and 1%; otherwise through 1%. */
+  function pctPlan(R, bench){
+    const M = (from, to, kind, k, d) => ({ from, to, kind, k, d });
+    const through = () => R === 1 ? [M(100, 1, "div", 100)] : [M(100, 1, "div", 100), M(1, R, "mul", R)];
+    if(!bench || Math.abs(R * 2 - Math.round(R * 2)) > 1e-9 || R > 60) return through();
+    const out = [M(100, 10, "div", 10)], known = new Set([100, 10]);
+    const need1 = () => { if(!known.has(1)){ out.push(M(10, 1, "div", 10)); known.add(1); } };
+    const need5 = () => { if(!known.has(5)){ out.push(M(10, 5, "div", 2)); known.add(5); } };
+    const tens = k => { if(k > 1){ out.push(M(10, 10 * k, "mul", k)); known.add(10 * k); } return 10 * k; };
+    if(Math.abs(R % 5 - 2.5) < 1e-9){                                       /* 2.5, 7.5, 12.5: a half of 5% */
+      const b = R - 2.5;                                                    /* 17.5% is 10% + 5% + 2.5%: each half of the one before */
+      if(b > 20) return through();
+      need5(); out.push(M(5, 2.5, "div", 2));
+      if(b === 15) out.push(M(10, 15, "add", 5, 5));
+      else if(b === 20) tens(2);
+      if(b > 0) out.push(M(b, R, "add", 2.5, 2.5));
+      return out;
+    }
+    const n = Math.floor(R + 1e-9), half = R - n > .25;
+    if(n === 0){ need1(); out.push(M(1, .5, "div", 2)); return out; }
+    const t = Math.floor(n / 10), d = n - 10 * t;
+    let at = n;
+    if(d === 0) tens(t);
+    else if(t === 0 && d <= 4){ need1(); if(d > 1) out.push(M(1, d, "mul", d)); }
+    else if(d === 5){ need5(); if(t > 0){ const b = tens(t); out.push(M(b, b + 5, "add", 5, 5)); } }
+    else if(d <= 4){ const b = tens(t); need1(); out.push(M(b, n, "add", d, d)); }
+    else if(d <= 7 && t === 0){ need5(); need1(); out.push(M(5, d, "add", d - 5, d - 5)); }
+    else { const b = tens(t + 1); need1(); out.push(M(b, n, "sub", 10 - d, 10 - d)); }
+    if(half){ need1(); out.push(M(at, at + .5, "add", .5, .5)); }
+    return out;
+  }
+
+  /* ---------------- the steps (data) ----------------
+     A question is one or two SCENES, each a proportional relationship with its own number lines and its own graph:
+       "pct"  dollars against percent of a whole (100% pairs with the whole)
+       "cnt"  dollars against a count (one lot pairs with its rate)
+     When there are two, the hand-over step (S.hIdx) takes the first answer across to the second. */
+  let ST = [], SC = [];
+  const r$ = c => fmt$(Math.round(c));                                      /* an answer, to the nearest cent */
+  const P$ = c => `<span class="cP">${fmt$(c)}</span>`, X = s => `<span class="cX">${s}</span>`, A$ = c => `<span class="cA">${r$(c)}</span>`, T$ = c => `<span class="cT">${fmt$(c)}</span>`;
+  const Wd = s => `<span class="w">${s}</span>`;
+  const AR = ` <span class="cQ">→</span> `;
+  const MIN_CAM = 1.6, CAM_C = 118;
+  const key = p => Math.round(p * 120);
+  const SUBS = [1, 5, 10, 50, 100, 500, 1e3, 5e3, 1e4, 5e4, 1e5, 5e5, 1e6];
+  function scene(n, o){
+    const pct = o.type === "pct";
+    const sc = Object.assign({ n, PT:new Map(), rate:0, third:null, thirdIdx:-1, i0:-1, i1:-1, gradIdx:-1, target:null, ansP:null, gx0:100, scale:1, tag:"" }, o);
+    sc.col = pct ? "var(--pct)" : "var(--hrs)";
+    sc.cls = pct ? "cR" : "cH";
+    if(!sc.hl) sc.hl = p => pct ? pcS(p) : U(p, sc.unit);
+    if(!sc.ll) sc.ll = p => pct || sc.unit.many.length <= 6 ? sc.hl(p) : cnt(p);      /* on the line itself a long unit is left to the line's name */
+    sc.wl = w => U(w, sc.third.unit);
+    sc.toP = w => w / sc.third.ratio;
+    sc.minCam = pct ? 2.7 : MIN_CAM * sc.scale;
+    if(!sc.names) sc.names = pct ? ["dollars", "percent"] : ["pay", sc.unit.many];
+    return sc;
+  }
+  function pt(sc, p){
+    let o = sc.PT.get(key(p));
+    if(!o){ o = { p, v:p * sc.rate, w:null, sP:Infinity, sH:Infinity, sW:Infinity, ans:false, zero:p === 0, rate:false, anchor:false }; sc.PT.set(key(p), o); }
+    return o;
+  }
+  const Mp = (sc, p) => `<span class="${sc.cls}">${nb(sc.hl(p))}</span>`;
+  const ptList = sc => [...sc.PT.values()].sort((a, b) => a.p - b.p);
+  const cur = () => SC[S.hIdx >= 0 && S.step >= S.hIdx ? 1 : 0];
+
+  function pushMove(sc, mv, o){
+    const idx = ST.length, p = pt(sc, mv.to);
+    p.sP = Math.min(p.sP, idx);
+    if(o.mid !== false) p.sH = Math.min(p.sH, idx);
+    if(o.w != null && p.w == null){ p.w = o.w; p.sW = idx; }
+    ST.push({ sc:sc.n, ph:"move", line:o.line || "pay", late:!!o.late, mv, t:o.t, btn:o.btn || o.bot, cam:o.cam, gx:o.gx || sc.gxZ || sc.gx0, m:o.m, tip:o.tip, top:o.top, bot:o.bot, wop:o.wop });
+    return idx;
+  }
+
+  /* a percentage of the whole, from 100% */
+  function pctMoves(sc, R, opt){
+    const u = sc.rate, plan = pctPlan(R, S.set.bench);
+    plan.forEach((mv, i) => {
+      const last = i === plan.length - 1, out = last && opt.green !== false ? A$ : P$;
+      const vf = mv.from * u, v = mv.to * u;
+      let calc, tip, top, bot;
+      if(mv.kind === "div"){
+        calc = `${P$(vf)} ÷ ${X(mv.k)}`; top = bot = `÷${mv.k}`;
+        tip = mv.k === 2 ? `${pcS(mv.to)} is half of ${pcS(mv.from)}, so halve both lines.`
+          : `${pcS(mv.to)} is one ${mv.k === 10 ? "tenth" : "hundredth"} of ${pcS(mv.from)}, so divide both lines by ${mv.k}.`;
+      } else if(mv.kind === "mul"){
+        calc = `${P$(vf)} × ${X(dec(mv.k))}`; top = bot = `×${dec(mv.k)}`;
+        tip = `${pcS(mv.to)} is ${dec(mv.k)} lots of ${pcS(mv.from)}, so multiply both lines by ${dec(mv.k)}.`;
+      } else {
+        const dv = mv.d * u, add = mv.kind === "add", sg = add ? "+" : "−";
+        calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`; top = sg + fmt$(dv); bot = sg + pcS(mv.d);
+        const what = mv.d === .5 ? `0.5% is half of 1%: half of ${fmt$(u)} is ${fmt$(dv)}.`
+          : mv.d === 1 ? `1% is ${fmt$(u)}.`
+          : mv.d < 5 && Number.isInteger(mv.d) ? `${pcS(mv.d)} is ${mv.d} × ${fmt$(u)} = ${fmt$(dv)}.`
+          : `${pcS(mv.d)} is ${fmt$(dv)}.`;
+        tip = `${pcS(mv.to)} is ${pcS(mv.d)} ${add ? "more" : "less"} than ${pcS(mv.from)}. ${what} ${add ? "Add it on" : "Take it away on"} both lines.`;
+      }
+      if(last && opt.tail) tip += opt.tail(v);
+      const first = mv.from === 100;
+      pushMove(sc, mv, { t:pcS(mv.to), tip, top, bot, late:first, cam:Math.max(opt.camMin || 0, first ? (mv.to === 10 ? 11.8 : 2.7) : Math.max(MIN_CAM, Math.max(mv.from, mv.to) * 1.18)),
+        m:`${Mp(sc, mv.to)}${AR}${calc} = ${out(v)}${last && opt.green !== false ? nc(v) : ""}` });
+    });
+    return plan;
+  }
+
+  /* counting up in lots: c = { r1 (cents for one lot) }; a lot is sc.scale of the scene's units (1 shirt, 100 leaflets) */
+  function countMoves(sc, plan, c, opt){
+    const r1 = c.r1, k0 = sc.scale, val = new Map([[1, r1]]);
+    const Uc = n => U(n * k0, sc.unit), short = n => sc.unit.many.length > 7 ? cnt(n * k0) : Uc(n);
+    plan.forEach((mv, i) => {
+      const vf = val.get(mv.from), last = i === plan.length - 1, out = last && opt.green !== false ? A$ : P$, kf = cnt(mv.k);
+      let v, calc, tip, t, top, bot;
+      if(mv.kind === "mul"){
+        v = vf * mv.k; calc = `${P$(vf)} × ${X(kf)}`; t = Uc(mv.to); top = bot = `×${kf}`;
+        tip = `${Uc(mv.to)} is ${kf} lots of ${Uc(mv.from)}, so multiply both lines by ${kf}.`;
+      } else if(mv.kind === "div"){
+        v = vf / mv.k; calc = `${P$(vf)} ÷ ${X(mv.k)}`; t = Uc(mv.to); top = bot = `÷${mv.k}`;
+        tip = `${Uc(mv.to)} is half of ${Uc(mv.from)}, so divide both lines by ${mv.k}.`;
+      } else {
+        const add = mv.kind === "add", sg = add ? "+" : "−";
+        const dv = mv.halfOf ? val.get(mv.halfOf) / 2 : mv.k * r1;
+        v = vf + (add ? 1 : -1) * dv; calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`;
+        t = add ? `${Uc(mv.k)} more` : `Back ${Uc(mv.k)}`;
+        const what = mv.halfOf ? `${Uc(mv.k)} is half of ${Uc(mv.halfOf)}: half of ${fmt$(val.get(mv.halfOf))} is ${fmt$(dv)}.`
+          : mv.k === 1 ? `${Uc(1)} is ${fmt$(r1)}.` : `${Uc(mv.k)} is ${cnt(mv.k)} × ${fmt$(r1)} = ${fmt$(dv)}.`;
+        tip = `${Uc(mv.to)} is ${Uc(mv.k)} ${add ? "more" : "less"} than ${Uc(mv.from)}. ${what} ${add ? "Add it on" : "Take it away on"} both lines.`;
+        top = sg + fmt$(dv); bot = sg + short(mv.k);
+      }
+      val.set(mv.to, v);
+      const from = mv.from * k0, to = mv.to * k0;
+      if(last && opt.tail) tip += opt.tail(v);
+      pushMove(sc, { from, to, kind:mv.kind }, { t, tip, top, bot, cam:Math.max(sc.minCam, Math.max(from, to) * 1.18),
+        m:`${Mp(sc, to)}${AR}${calc} = ${out(v)}${last && opt.green !== false ? nc(v) : ""}` });
+    });
+    return plan;
+  }
+
+  /* a percentage scene: 100% pairs with the whole (cents); build R% of it.  o = { whole, R, t, tip, btn, hand, m, tail, green } */
+  function pctScene(sc, o){
+    sc.rate = o.whole / 100;
+    sc.i0 = ST.length;
+    const z = pt(sc, 0), h = pt(sc, 100); z.sP = z.sH = sc.i0; h.sP = h.sH = sc.i0; h.anchor = true;
+    const plan = pctPlan(o.R, S.set.bench), far = Math.max(o.R * 1.5, ...plan.map(m => m.to * 1.06));
+    sc.gxZ = sc.gxFixed || [10, 20, 25, 50, 100].find(v => v >= far) || 100;
+    ST.push({ sc:sc.n, ph:o.hand ? "hand" : "one", t:o.t, btn:o.btn || "Start", cam:CAM_C, gx:sc.gxFixed || 100, m:o.m || `${Mp(sc, 100)}${AR}${P$(o.whole)}`, tip:o.tip });
+    sc.gradIdx = ST.length;
+    sc.target = { p:o.R, ts:"?", hs:pcS(o.R), from:sc.i0 };
+    pctMoves(sc, o.R, { tail:o.tail, green:o.green, camMin:o.R >= 10 ? o.R * 1.18 : 0 });
+    const a = pt(sc, o.R); a.ans = o.green !== false; sc.ansP = o.R;
+    return a;
+  }
+  /* a counting scene: one lot pairs with r1 (cents); count up to N lots.  o = { r1, N, t, tip, btn, hand, m, tail, green } */
+  function cntScene(sc, o){
+    const k0 = sc.scale;
+    sc.rate = o.r1 / k0;
+    sc.i0 = ST.length;
+    const z = pt(sc, 0), one = pt(sc, k0); z.sP = z.sH = sc.i0; one.sP = one.sH = sc.i0; one.rate = true;
+    sc.gradIdx = sc.i0;
+    ST.push({ sc:sc.n, ph:o.hand ? "hand" : "one", t:o.t, btn:o.btn || "Start", cam:sc.minCam, gx:sc.gx0, m:o.m || `${Mp(sc, k0)}${AR}${P$(o.r1)}`, tip:o.tip });
+    if(o.N == null) return one;
+    sc.target = { p:o.N * k0, ts:"?", hs:sc.ll(o.N * k0), from:sc.i0 };
+    sc.plan = countMoves(sc, countPlan(o.N, S.set.strat), { r1:o.r1 }, { tail:o.tail, green:o.green });
+    const a = pt(sc, o.N * k0); a.ans = o.green !== false; sc.ansP = o.N * k0;
+    return a;
+  }
+  /* a result that stays in the record under the lines from step s on */
+  const keep = (s, left, c, ans) => S.kept.push({ s, ans:!!ans, html:`${left}<span class="ar">→</span><span class="${ans ? "cA" : "cP"}">${ans ? r$(c) : fmt$(c)}</span>` });
+  const lastStep = () => ST.length - 1;
+  const lastCam = () => ST[ST.length - 1].cam, lastGx = () => ST[ST.length - 1].gx;
+
+  /* ---------------- building the steps ---------------- */
+  const pcC = R => `<span class="cR">${pcS(R)}</span>`, dC = R => `<span class="cR">${dec(R / 100)}</span>`, nC = n => `<span class="cH">${cnt(n)}</span>`;
+  const perOf = c => c.per ? `this ${c.per}` : "";
+  /* earnings against sales: the x-axis is the whole amount, in dollars */
+  function salesGraph(q, o){
+    return Object.assign({ kind:"sales", x:"sales ($)", xcol:"var(--pay)", y:`${o.word} ($)`, title:`${cap(o.word)} against sales`, xf:kfmt, xs:h => fmt$(h * 100),
+      chain:CH12.filter(v => v >= 100), snap:snapOf(o.gx), note:"Click or drag on the graph to pick an amount of sales." }, o);
+  }
+
+  /* a percentage of sales (commission; a royalty on total sales), with or without a retainer */
+  function buildStraight(word){
+    const q = S.q, c = q.c, Sd = q.S / 100, gx = niceX(Sd * 1.3), isC = word === "commission";
+    const sc = SC[0] = scene(0, { type:"pct", tag:"A percentage of the sales", gx0:gx, gxFixed:gx });
+    const a = pctScene(sc, { whole:q.S, R:q.R, green:!q.ret, t:"The sales are 100%",
+      tip:`${isC ? "Commission is" : "This royalty is"} a percentage of what is sold. The sales are the whole amount, so 100% pairs with ${fmt$(q.S)}. Percent and dollars stay in proportion.`,
+      tail:v => ` So the ${isC ? "commission" : "royalty"} is ${fmt$(v)}.` });
+    if(q.ret){
+      S.sumIdx = ST.length;
+      ST.push({ sc:0, ph:"sum", t:"Add the retainer", btn:"Total", cam:lastCam(), gx, m:`${T$(q.ret)} + ${P$(q.C)} = ${A$(q.pay)}${nc(q.pay)}`,
+        tip:`The retainer is paid whatever is sold, so add it on: ${fmt$(q.pay)} for the ${c.per}. On the graph the pay starts at ${fmt$(q.ret)} and climbs with the same gradient.` });
+      keep(S.sumIdx, `<span class="cT">pay</span>`, q.pay, true);
+    }
+    if(S.set.oneLine) ST.push({ sc:0, ph:"check", t:"In one line", btn:"One line", cam:lastCam(), gx,
+      m:q.ret ? `${T$(q.ret)} + ${dC(q.R)} × ${P$(q.S)} = ${A$(q.pay)}${nc(q.pay)}` : `${pcC(q.R)} × ${P$(q.S)} = ${dC(q.R)} × ${n$(q.S)} = ${A$(q.C)}${nc(q.C)}`,
+      tip:`As a decimal ${pcS(q.R)} is ${dec(q.R / 100)}: one multiplication, ${dec(q.R / 100)} × ${n$(q.S)}${q.ret ? ", then the retainer" : ""}. That is the gradient on the graph: every $100 of sales earns ${fmt$(q.R * 100)}.` });
+    const sumA = () => S.sumIdx < 0 ? 0 : ease(stepA(S.sumIdx, .05, .6));
+    sc.g = salesGraph(q, { word, gx, f:x => x * q.R, rescale:h => h, lab:isC ? "commission" : "royalties",
+      eqA:() => labA(sc.i0),
+      eq:() => q.ret && S.step >= S.sumIdx ? `<i>P</i> = ${n$(q.ret)} + ${dec(q.R / 100)}<i>s</i><span class="g" style="color:var(--tot)">starts at ${fmt$(q.ret)}</span>`
+        : `<i>${isC ? "C" : "R"}</i> = ${dec(q.R / 100)}<i>s</i><span class="g">${fmt$(q.R * 100)} for every $100 of sales</span>`,
+      curves:() => q.ret ? [{ f:x => q.ret + x * q.R, col:"var(--tot)", a:sumA(), dot0:true, lab:"pay, with the retainer", labX:.3, tag:(h, v) => `pay ${r$(v)}` }] : [],
+      under:k => vGuide(k, Sd, `sales ${fmt$(q.S)}`, ease(stepA(sc.i0, .6, 1))),
+      dots:() => [{ x:Sd, y:q.C, a:labA(a.sP), ans:!q.ret }],
+      extra:k => { if(q.ret) sumMark(k, Sd, q.C, q.pay, "+" + fmt$(q.ret), r$(q.pay), labA(S.sumIdx), "var(--ans)"); } });
+  }
+
+  /* a sliding scale: one rate on the first X, another on the rest */
+  function buildTiered(){
+    const q = S.q, Xd = q.X / 100, Sd = q.S / 100, gx = niceX(Sd * 1.3);
+    const A = SC[0] = scene(0, { type:"pct", tag:`1 · The first ${fmt$(q.X)}`, gx0:gx, gxFixed:gx }), B = SC[1] = scene(1, { type:"pct", tag:"2 · The rest of the sales", gx0:gx, gxFixed:gx });
+    const a1 = pctScene(A, { whole:q.X, R:q.R, green:false, t:`The first ${fmt$(q.X)} is 100%`,
+      tip:`There are two rates, so the sales are split in two. Start with the first ${fmt$(q.X)}: it is the whole amount for the ${pcS(q.R)} rate, so 100% pairs with ${fmt$(q.X)}.`,
+      tail:v => ` So the first ${fmt$(q.X)} of sales earns ${fmt$(v)}.` });
+    S.hIdx = ST.length;
+    const a2 = pctScene(B, { hand:true, whole:q.rest, R:q.R2, green:false, btn:"The rest", t:"The rest of the sales",
+      m:`${P$(q.S)} − ${P$(q.X)} = ${P$(q.rest)}${AR}${Mp(B, 100)}`,
+      tip:`${fmt$(q.S)} − ${fmt$(q.X)} leaves ${fmt$(q.rest)}, and it earns the other rate, ${pcS(q.R2)}. On fresh lines, 100% pairs with ${fmt$(q.rest)}.`,
+      tail:v => ` So the rest of the sales earns ${fmt$(v)}.` });
+    keep(S.hIdx, `<span class="cR">first ${fmt$(q.X)}</span>`, q.C1);
+    S.sumIdx = ST.length;
+    ST.push({ sc:1, ph:"sum", t:"Add the two parts", btn:"Total", cam:lastCam(), gx, m:`${P$(q.C1)} + ${P$(q.C2)} = ${A$(q.C)}${nc(q.C)}`,
+      tip:`The commission is the two parts together: ${fmt$(q.C1)} + ${fmt$(q.C2)} = ${fmt$(q.C)}. On the graph the line bends at ${fmt$(q.X)}, where the rate changes.` });
+    keep(S.sumIdx, `<span class="cT">commission</span>`, q.C, true);
+    if(S.set.oneLine) ST.push({ sc:1, ph:"check", t:"In one line", btn:"One line", cam:lastCam(), gx,
+      m:`${dC(q.R)} × ${P$(q.X)} + ${dC(q.R2)} × ${P$(q.rest)} = ${A$(q.C)}${nc(q.C)}`,
+      tip:`Each part of the sales is multiplied by its own rate as a decimal, then the two are added. A different rate is a different gradient: ${fmt$(q.R * 100)} for every $100 at first, then ${fmt$(q.R2 * 100)}.` });
+    const f = x => x <= Xd ? x * q.R : Xd * q.R + (x - Xd) * q.R2, hand = () => S.step >= S.hIdx;
+    A.g = B.g = salesGraph(q, { word:"commission", gx, f, brk:[Xd], noLine:true,
+      reveal:xm => hand() ? Xd + (xm * 1.02 - Xd) * ease(stepA(S.hIdx, .5, .95)) : Xd * ease(stepA(A.i0, .55, 1)),
+      eqA:() => labA(A.i0),
+      eq:() => hand() ? `<i>C</i> = ${n$(q.C1)} + ${dec(q.R2 / 100)}(<i>s</i> − ${n$(q.X)})<span class="g">after the first ${fmt$(q.X)}</span>`
+        : `<i>C</i> = ${dec(q.R / 100)}<i>s</i><span class="g">for the first ${fmt$(q.X)}</span>`,
+      under:k => { vGuide(k, Xd, `first ${kfmt(Xd)}`, ease(stepA(A.i0, .6, 1)), "end"); vGuide(k, Sd, `sales ${fmt$(q.S)}`, ease(stepA(A.i0, .6, 1)), "start"); },
+      dots:() => [{ x:Xd, y:q.C1, a:labA(a1.sP) }],
+      extra:k => sumMark(k, Sd, q.C1, q.C, "+" + fmt$(q.C2), r$(q.C), labA(a2.sP), "var(--ans)", labA(S.sumIdx), true) });
+  }
+
+  /* working backwards: the commission wanted is R% of the sales, so what is 100%? */
+  function buildComBack(){
+    const q = S.q, Sd = q.S / 100, gx = niceX(Sd * 1.3), u = q.S / 100;
+    const sc = SC[0] = scene(0, { type:"pct", tag:"A percentage of the sales", gx0:gx, gxFixed:gx, gxZ:gx });
+    sc.rate = u; sc.i0 = ST.length;
+    const z = pt(sc, 0), r = pt(sc, q.R); z.sP = z.sH = sc.i0; r.sP = r.sH = sc.i0; r.rate = true;
+    const camR = Math.max(MIN_CAM, q.R * 1.3);
+    sc.target = { p:100, ts:"?", hs:"100%", from:sc.i0 };
+    ST.push({ sc:0, ph:"one", t:`${pcS(q.R)} of the sales is ${fmt$(q.C)}`, btn:"Start", cam:camR, gx, m:`${Mp(sc, q.R)}${AR}${P$(q.C)}`,
+      tip:`The commission is ${pcS(q.R)} of the sales, so ${pcS(q.R)} pairs with ${fmt$(q.C)}. The sales are the whole amount: 100%.` });
+    sc.gradIdx = sc.i0;
+    if(q.R !== 1) pushMove(sc, { from:q.R, to:1, kind:"div", k:q.R }, { t:"1%", top:`÷${dec(q.R)}`, bot:`÷${dec(q.R)}`, cam:camR,
+      m:`${Mp(sc, 1)}${AR}${P$(q.C)} ÷ ${X(dec(q.R))} = ${P$(u)}`, tip:`${pcS(q.R)} shrinks to 1%, so divide both lines by ${dec(q.R)}: 1% of the sales is ${fmt$(u)}.` });
+    const end = pushMove(sc, { from:1, to:100, kind:"mul", k:100 }, { t:"100%", top:"×100", bot:"×100", cam:CAM_C,
+      m:`${Mp(sc, 100)}${AR}${P$(u)} × ${X(100)} = ${A$(q.S)}`, tip:`The sales are the whole amount: 100 lots of 1%. Multiply both lines by 100, so ${q.c.onThe} must be ${fmt$(q.S)}.` });
+    pt(sc, 100).ans = true; sc.ansP = 100;
+    if(S.set.oneLine) ST.push({ sc:0, ph:"check", t:"Check it", btn:"Check it", cam:CAM_C, gx, m:`${pcC(q.R)} × <span class="cA">${fmt$(q.S)}</span> = ${P$(q.C)}`,
+      tip:`Put the answer back in: ${pcS(q.R)} of ${fmt$(q.S)} is ${dec(q.R / 100)} × ${n$(q.S)} = ${fmt$(q.C)}, the commission wanted.` });
+    sc.g = salesGraph(q, { word:"commission", gx, f:x => x * q.R, noLine:true, eqA:() => labA(sc.i0),
+      eq:() => `<i>C</i> = ${dec(q.R / 100)}<i>s</i><span class="g">${fmt$(q.R * 100)} for every $100 of sales</span>`,
+      under:k => hGuide(k, q.C, `commission wanted ${fmt$(q.C)}`, ease(stepA(sc.i0, .6, 1))),
+      dots:() => [{ x:Sd, y:q.C, a:labA(end), ans:true }] });
+  }
+
+  /* a rate for each one (or for every 100 or 1,000): piecework, and a royalty paid each time */
+  function buildCount(word){
+    const q = S.q, c = q.c, k0 = c.b || 1, u = c.u, isP = word === "pay", back = q.kind === "back", hourly = q.kind === "hourly";
+    const lot = k0 > 1 ? `every ${cnt(k0)} ${u.many}` : `each ${u.one}`;
+    const sc = SC[0] = scene(0, { type:"cnt", unit:u, scale:k0, tag:`${hourly ? "1 · " : ""}A rate for ${lot}`, names:[isP ? "pay" : "royalties", u.many], gx0:niceX(q.N * k0 * (back ? 1.25 : 1)) });
+    const first = { r1:q.r, t:k0 > 1 ? `${cap(lot)}` : `One ${u.one}`,
+      tip:isP ? `${q.name} is paid for what is done, not for the time it takes: ${lot} earns ${fmt$(q.r)}. ${cap(u.many)} and pay stay in proportion.`
+              : `The royalty is paid ${k0 > 1 ? "for " + lot : "each time"}: ${U(k0, u)} ${k0 > 1 ? "pair" : "pairs"} with ${fmt$(q.r)}. ${cap(u.many)} and royalties stay in proportion.` };
+    if(back){
+      cntScene(sc, first);
+      sc.target = { p:q.N, ts:fmt$(q.T), tsCol:"var(--pay)", hs:"?", from:sc.i0 };
+      pushMove(sc, { from:1, to:q.N, kind:"mul", k:q.N }, { t:`How many ${u.many}?`, btn:`×${cnt(q.N)}`, top:`×${cnt(q.N)}`, bot:`×${cnt(q.N)}`, cam:Math.max(MIN_CAM, q.N * 1.18),
+        m:`${P$(q.T)} ÷ ${P$(q.r)} = ${X(cnt(q.N))}${AR}<span class="cA">${nb(U(q.N, u))}</span>`,
+        tip:`How many lots of ${fmt$(q.r)} make ${fmt$(q.T)}? ${num(q.T)} ÷ ${num(q.r)} = ${cnt(q.N)}, so ${q.name} must ${c.v1} ${U(q.N, u)}.` });
+      pt(sc, q.N).ans = true; sc.ansP = q.N;
+      if(S.set.oneLine) ST.push({ sc:0, ph:"check", t:"Check it", btn:"Check it", cam:lastCam(), gx:sc.gx0, m:`<span class="cA">${cnt(q.N)}</span> × ${P$(q.r)} = ${P$(q.T)}`,
+        tip:`Put the answer back in: ${U(q.N, u)} at ${fmt$(q.r)} each is ${fmt$(q.T)}, the pay wanted.` });
+    } else {
+      cntScene(sc, Object.assign(first, { N:q.N, green:!hourly, tail:v => isP ? ` So ${q.name} earns ${fmt$(v)}.` : ` So ${q.name} earns ${fmt$(v)} in royalties.` }));
+      if(hourly){
+        const B = SC[1] = scene(1, { type:"cnt", unit:HOUR, tag:"2 · Shared over the hours", gx0:niceX(q.H) }), camH = Math.max(MIN_CAM, q.H * 1.18);
+        B.rate = q.rate; B.i0 = S.hIdx = ST.length;
+        const z = pt(B, 0), all = pt(B, q.H); z.sP = z.sH = B.i0; all.sP = all.sH = B.i0; all.anchor = true;
+        S.carry = { pa:q.N * k0, pb:q.H, v:q.pay, cap:`in ${U(q.H, HOUR)}` };
+        ST.push({ sc:1, ph:"hand", t:`It took ${U(q.H, HOUR)}`, btn:"The hours", cam:camH, gx:B.gx0, m:`${Mp(B, q.H)}${AR}${P$(q.pay)}`,
+          tip:`The ${fmt$(q.pay)} took ${U(q.H, HOUR)} to earn. On fresh lines, ${U(q.H, HOUR)} pairs with ${fmt$(q.pay)}: pay against time, as for a wage.` });
+        B.target = { p:1, ts:"?", hs:"1 hour", from:B.i0 };
+        B.gradIdx = pushMove(B, { from:q.H, to:1, kind:"div", k:q.H }, { late:q.H > 12, t:"One hour", top:`÷${q.H}`, bot:`÷${q.H}`, cam:q.H > 12 ? 2.7 : camH,
+          m:`${Mp(B, 1)}${AR}${P$(q.pay)} ÷ ${X(q.H)} = ${A$(q.rate)}${nc(q.rate)}`,
+          tip:`${U(q.H, HOUR)} shrink to 1 hour, so divide both lines by ${q.H}. At this pace the piecework is worth the same as a wage of ${fmt$(q.rate)} an hour.` });
+        pt(B, 1).ans = true; B.ansP = 1;
+        keep(S.hIdx, Mp(sc, q.N * k0), q.pay);
+        B.g = gCnt(B, { title:"Pay against hours", eq:() => `<i>P</i> = ${rateS(q.rate)}<i>h</i><span class="g">gradient ${fmt$(q.rate)} per hour</span>` });
+      } else if(S.set.oneLine && sc.plan.length > 1){
+        ST.push({ sc:0, ph:"check", line:"pay", mv:{ from:k0, to:q.N * k0, kind:"mul", k:q.N }, top:`×${cnt(q.N)}`, bot:`×${cnt(q.N)}`, t:"In one multiplication", btn:"Check it", cam:lastCam(), gx:sc.gx0,
+          m:`${nC(q.N)} × ${P$(q.r)} = ${A$(q.pay)}${nc(q.pay)}`,
+          tip:`${U(q.N * k0, u)} is ${cnt(q.N)} lots of ${U(k0, u)}, so one multiplication gives the same answer: ${cnt(q.N)} × ${fmt$(q.r)}. On the graph the rate is the gradient.` });
+      }
+    }
+    sc.g = gCnt(sc, isP ? {} : { y:"royalties ($)", title:`Royalties against ${u.many}` });
+  }
+
+  /* two piece rates: each kind on its own lines, then add */
+  function buildTwo(){
+    const q = S.q, c = q.c, ua = c.a.u, ub = c.b2.u;
+    const A = SC[0] = scene(0, { type:"cnt", unit:ua, tag:`1 · ${cap(ua.many)}`, gx0:niceX(q.N) }), B = SC[1] = scene(1, { type:"cnt", unit:ub, tag:`2 · ${cap(ub.many)}`, gx0:niceX(q.N2) });
+    cntScene(A, { r1:q.r, N:q.N, green:false, t:`One ${ua.one}`, tip:`There are two rates, so work out each kind on its own. Start with the ${ua.many}: every ${ua.one} earns ${fmt$(q.r)}.`, tail:v => ` So the ${ua.many} earn ${fmt$(v)}.` });
+    S.hIdx = ST.length;
+    cntScene(B, { hand:true, r1:q.r2, N:q.N2, green:false, btn:cap(ub.many), t:`One ${ub.one}`, tip:`Now the ${ub.many}, on fresh lines: every ${ub.one} earns ${fmt$(q.r2)}.`, tail:v => ` So the ${ub.many} earn ${fmt$(v)}.` });
+    keep(S.hIdx, Mp(A, q.N), q.payA);
+    S.sumIdx = ST.length;
+    ST.push({ sc:1, ph:"sum", t:"Add the two parts", btn:"Total", cam:lastCam(), gx:B.gx0, m:`${P$(q.payA)} + ${P$(q.payB)} = ${A$(q.pay)}${nc(q.pay)}`,
+      tip:`${q.name}'s pay is the two parts together: ${fmt$(q.payA)} for the ${ua.many} and ${fmt$(q.payB)} for the ${ub.many}.` });
+    keep(S.sumIdx, `<span class="cT">pay</span>`, q.pay, true);
+    if(S.set.oneLine) ST.push({ sc:1, ph:"check", t:"In one line", btn:"One line", cam:lastCam(), gx:B.gx0,
+      m:`${nC(q.N)} × ${P$(q.r)} + ${nC(q.N2)} × ${P$(q.r2)} = ${A$(q.pay)}${nc(q.pay)}`,
+      tip:`Each count is multiplied by its own rate, then the two are added. Each kind has its own straight line on the graph, with its rate as the gradient.` });
+    A.g = gCnt(A, {}); B.g = gCnt(B, {});
+  }
+
+  /* a royalty on each one sold: a percentage of the price, then that amount for every copy */
+  function buildCopy(){
+    const q = S.q, c = q.c, u = c.u;
+    const A = SC[0] = scene(0, { type:"pct", tag:"1 · A percentage of the price" }), B = SC[1] = scene(1, { type:"cnt", unit:u, tag:`2 · The same for every ${u.one}`, names:["royalties", u.many], gx0:niceX(q.N) });
+    pctScene(A, { whole:q.price, R:q.R, t:"The price is 100%",
+      tip:`The royalty is a percentage of the price, so the price of one ${c.item} is the whole amount: 100% pairs with ${fmt$(q.price)}.`,
+      tail:v => ` So each ${c.item} sold earns ${q.name} ${fmt$(v)}.` });
+    S.hIdx = ST.length;
+    S.carry = { pa:q.R, pb:1, v:q.r1, cap:`every ${u.one}` };
+    cntScene(B, { hand:true, r1:q.r1, N:q.N, btn:`1 ${u.one}`, t:`Every ${u.one} earns the same`,
+      tip:`Every ${u.one} sold earns the same ${fmt$(q.r1)}. 1 ${u.one} pairs with ${fmt$(q.r1)}: a new proportional relationship, royalties against ${u.many} sold.`,
+      tail:v => ` So ${q.name} earns ${fmt$(v)} in royalties.` });
+    if(S.set.oneLine) ST.push({ sc:1, ph:"check", t:"In one line", btn:"One line", cam:lastCam(), gx:B.gx0,
+      m:`${pcC(q.R)} × ${P$(q.price)} × ${nC(q.N)} = ${A$(q.pay)}${nc(q.pay)}`,
+      tip:`Both relationships in one line: ${pcS(q.R)} × ${fmt$(q.price)} is the royalty on one ${c.item}, and × ${cnt(q.N)} repeats it for every ${u.one} sold. It is also ${pcS(q.R)} of the total sales, ${fmt$(q.price * q.N)}.` });
+    A.g = gPct(A, { x:"percent of the price", title:"Dollars against percent of the price" });
+    B.g = gCnt(B, { y:"royalties ($)", title:`Royalties against ${u.many} sold`, eq:() => `<i>R</i> = ${rateS(q.r1)}<i>n</i><span class="g">gradient ${fmt$(q.r1)} for each ${u.one}</span>` });
+  }
+
+  function buildSteps(){
+    const q = S.q;
+    ST = [{ ph:"card", t:"The question", sc:0, cam:MIN_CAM }];
+    SC = []; S.hIdx = S.sumIdx = -1; S.carry = null; S.kept = [];
+    if(q.mode === "com") q.kind === "tiered" ? buildTiered() : q.kind === "back" ? buildComBack() : buildStraight("commission");
+    else if(q.mode === "pie") q.kind === "two" ? buildTwo() : buildCount("pay");
+    else q.kind === "copy" ? buildCopy() : q.kind === "sales" ? buildStraight("royalties") : buildCount("royalties");
+    SC[0].i1 = S.hIdx >= 0 ? S.hIdx - 1 : ST.length - 1;
+    if(SC[1]) SC[1].i1 = ST.length - 1;
+    S.ans = q.ans;
+  }
+
+  /* ---------------- the question in words ---------------- */
+  function qTokens(){
+    const q = S.q, c = q.c, n = q.name, w = s => s.split(" ").filter(Boolean);
+    const pill = (cls, s) => `<span class="qPill ${cls}">${s}</span>`, $p = v => pill("pay", fmt$(v)), pc = R => pill("pct", pcS(R));
+    if(q.mode === "com"){
+      const per = perOf(c), sold = [...w(`${per ? cap(per) + " " : ""}${n} ${c.act}`), $p(q.S) + "."];
+      if(q.kind === "back") return [...w(`${n} ${c.who} and is paid a commission of`), pc(q.R), ...w(`of ${c.on}. ${n} wants to earn`), $p(q.C), ...w(`in commission${per ? " " + per : ""}. What must`), pill("ask", c.onThe), "be?"];
+      if(q.kind === "tiered") return [...w(`${n} ${c.who}. The commission is`), pc(q.R), ...w("of the first"), $p(q.X), ...w(`of ${c.on === "the sale price" ? "the price" : c.on} and`), pc(q.R2), ...w("of the rest."), ...sold, ...w(`How much commission does ${n}`), "earn?"];
+      if(q.kind === "retainer") return [...w(`${n} ${c.who} and is paid a retainer of`), pill("ret", fmt$(q.ret)), ...w(`a ${c.per} plus a commission of`), pc(q.R), ...w(`of ${c.on}.`), ...sold, ...w(`What is ${n}'s`), pill("ask", `pay for the ${c.per}`) + "?"];
+      return [...w(`${n} ${c.who} and is paid a commission of`), pc(q.R), ...w(`of ${c.on}.`), ...sold, ...w(`How much commission does ${n}`), "earn?"];
+    }
+    if(q.mode === "pie"){
+      const k0 = c.b || 1;
+      if(q.kind === "two") return [...w(`${n} ${c.who} and is paid`), $p(q.r), ...w(`for each ${c.a.u.one} and`), $p(q.r2), ...w(`for each ${c.b2.u.one}. ${c.per} ${n} ${c.v}`), pill("cnt", U(q.N, c.a.u)), "and", pill("cnt", U(q.N2, c.b2.u)) + ".", ...w(`How much does ${n}`), "earn?"];
+      const head = [...w(`${n} ${c.who} and is paid`), $p(q.r), ...w(c.pay + ".")];
+      if(q.kind === "back") return [...head, ...w("How many"), pill("ask", c.u.many), ...w(`must ${n} ${c.v1} to earn`), $p(q.T) + "?"];
+      if(q.kind === "hourly") return [...head, ...w(`${n} ${c.v}`), pill("cnt", U(q.N, c.u)), "in", pill("mon", U(q.H, HOUR)) + ".", ...w("How much is that for"), pill("ask", "each hour") + "?"];
+      return [...head, ...w(`${c.per} ${n} ${c.v}`), pill("cnt", U(q.N * k0, c.u)) + ".", ...w(`How much does ${n}`), "earn?"];
+    }
+    const tail = [...w(`How much does ${n} earn in`), "royalties?"];
+    if(q.kind === "sales") return [...w(`${n} ${c.who} and is paid a royalty of`), pc(q.R), ...w("of sales. This year the sales are"), $p(q.S) + ".", ...tail];
+    if(q.kind === "flat") return [...w(`${n} ${c.who} and is paid a royalty of`), $p(q.r), ...w(c.pay + "."), ...w("This year there are"), pill("cnt", U(q.N * (c.b || 1), c.u)) + ".", ...tail];
+    return [...w(`${n} ${c.who} and is paid a royalty of`), pc(q.R), ...w(`of the price of each ${c.item} sold. The ${c.item} sells for`), $p(q.price), "and", pill("cnt", U(q.N, c.u)), ...w("are sold."), ...tail];
+  }
+  const KIND_TAG = { straight:"Commission", retainer:"Retainer plus commission", tiered:"A sliding scale", items:"Piecework", batch:"Piecework", two:"Two piece rates", hourly:"As an hourly rate", copy:"Royalties", sales:"Royalties", flat:"Royalties" };
+  const cardHead = () => { const q = S.q;
+    return { small:q.mode === "com" ? "Paid on commission" : q.mode === "pie" ? "Paid by the piece" : "Paid in royalties", tag:q.kind === "back" ? (q.mode === "com" ? "Find the sales" : "How many?") : KIND_TAG[q.kind] }; };
+
+  function stepA(i, a, b){
+    if(i == null || i < 0 || !isFinite(i)) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  const labA = i => !isFinite(i) ? 0 : ease(stepA(i, i === 1 ? .72 : .66, 1));
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* ---------------- camera: each scene shows its middle line from 0 to cam ----------------
+     Most steps zoom first and then move. A "late" step (÷10 or ÷100 from the whole) draws its move across the
+     whole line first, then zooms in to where it landed. */
+  const camWin = st => st && st.late ? [.5, .95] : [0, .42];
+  function sceneLog(sc, prop, dflt){
+    const g = s => Math.log(s[prop] || dflt), k = S.step;
+    if(k <= sc.i0) return g(ST[sc.i0]);
+    if(k > sc.i1) return g(ST[sc.i1]);
+    const w = camWin(ST[k]);
+    return lerp(g(ST[k - 1]), g(ST[k]), ease(seg(S.pr, w[0], w[1])));
+  }
+  const sceneCam = sc => Math.exp(sceneLog(sc, "cam", MIN_CAM));
+  const probeCamTarget = () => Math.max(cur().minCam, S.probe.h * 1.3);
+  const curCam = sc => S.probe.act && S.probe.lc != null && sc === cur() ? Math.exp(S.probe.lc) : sceneCam(sc);
+
+  /* ---------------- the question card ----------------
+     The card decides where the lines break; the board and the flying copy use exactly those breaks, so the morph
+     is a pure move + scale with nothing re-wrapping on the way. */
+  function paintQuestion(){
+    const toks = qTokens(), slot = $("qSlotIn");
+    sizeText();
+    slot.classList.remove("nw");
+    slot.innerHTML = toks.map(k => `<span class="tk">${k}</span>`).join(" ");
+    const lines = []; let top = null;
+    slot.querySelectorAll(".tk").forEach((s, i) => {
+      const y = s.getBoundingClientRect().top;
+      if(top == null || y > top + 2){ lines.push([]); top = y; }
+      lines[lines.length - 1].push(toks[i]);
+    });
+    const html = lines.map(l => l.join(" ")).join("<br>");
+    ["qWordsIn", "qSlotIn", "qFlyIn"].forEach(id => { $(id).innerHTML = html; $(id).classList.add("nw"); });
+    const h = cardHead();
+    $("qAva").textContent = S.q.name[0];
+    $("qWho").innerHTML = `${S.q.name}<small>${h.small}</small>`;
+    $("qTagT").textContent = h.tag;
+    sizeText();
+  }
+  let Fc = 36, Fb = 19;
+  function sizeText(){
+    const fsz = $("app").dataset.fsz || "s";
+    const base = fsz === "l" ? 25 : fsz === "m" ? 22 : 19, em = 24.2;
+    const bw = $("qWords").clientWidth - 16;
+    Fb = Math.max(10, Math.min(base, bw / em));
+    $("qWords").style.fontSize = Fb + "px";
+    const cw = $("qSlotWrap").clientWidth;
+    Fc = Math.max(14, Math.min(38, cw / em));
+    $("qSlot").style.fontSize = Fc + "px";
+    const tb = document.querySelector(".mmtTopbar"), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+    const avail = window.innerHeight - top - 40, box = $("qBox"), hBox = box.offsetHeight, fixed = 190;
+    if(hBox > avail && hBox > fixed + 20){
+      Fc = Math.max(14, Fc * Math.max(.4, (avail - fixed) / (hBox - fixed)));
+      $("qSlot").style.fontSize = Fc + "px";
+    }
+    $("qFly").style.fontSize = Fc + "px";
+  }
+  function morphPair(slotEl, boardEl, fly, e, show){
+    if(!show){ fly.hidden = true; if(boardEl) boardEl.style.visibility = "visible"; return; }
+    boardEl.style.visibility = "hidden"; fly.hidden = false;
+    const sr = slotEl.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const s0 = slotEl.offsetWidth ? sr.width / slotEl.offsetWidth : 1;      /* < 1 while the card is still popping in */
+    fly.style.width = (slotEl.offsetWidth + 1) + "px";
+    const s = lerp(s0, Fb / Fc, e), x = lerp(sr.left, br.left, e) - .5, y = lerp(sr.top, br.top, e);
+    fly.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function renderIntro(){
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .5)), bo = ease(seg(m, 0, .36));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    veil.style.pointerEvents = m < .25 ? "auto" : "none";
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-16 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    morphPair($("qSlotIn"), $("qWordsIn"), $("qFly"), ease(seg(m, 0, .64)), m < .64);
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    [$("qVeil"), $("qFly")].forEach(n => { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); });
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(n => n.classList.remove("pop")); });
+
+  /* ---------------- SVG helpers ---------------- */
+  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
+  function txt(parent, x, y, str, size, fill, anchor, weight, font){
+    const t = el("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":size.toFixed(1), fill, "dominant-baseline":"central" }, parent);
+    t.style.textAnchor = anchor || "middle";
+    if(weight) t.style.fontWeight = weight;
+    if(font) t.style.fontFamily = font;
+    t.textContent = str; return t;
+  }
+  const MATH = getComputedStyle(document.documentElement).getPropertyValue("--mathFont") || "serif";
+  const UI = getComputedStyle(document.documentElement).getPropertyValue("--uiFont") || "sans-serif";
+  const mctx = document.createElement("canvas").getContext("2d");
+  const tw = (s, size, font, weight) => { mctx.font = `${weight || 700} ${size}px ${font || MATH}`; return mctx.measureText(s).width; };
+  function pill(parent, x, y, s, size, col, bg, o, font, tcol){
+    const w = tw(s, size, font) + size * .9, h = size * 1.45;
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("rect", { x:(x - w / 2).toFixed(1), y:(y - h / 2).toFixed(1), width:w.toFixed(1), height:h.toFixed(1), rx:(h / 2).toFixed(1), fill:bg, stroke:col, "stroke-width":1.5 }, g);
+    txt(g, x, y + size * .04, s, size, tcol || col, "middle", 700, font);
+    return g;
+  }
+  function arc(parent, x1, x2, y, hgt, dir, f, col, w, o){
+    if(f <= 0 || o <= 0) return null;
+    const cx = (x1 + x2) / 2, cy = y + dir * hgt * 2;
+    const pt2 = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * y];
+    const n = 36, pts = [];
+    for(let i = 0; i <= n; i++) pts.push(pt2(f * i / n));
+    const g = el("g", { opacity:o.toFixed(3) }, parent);
+    el("path", { d:"M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"), fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round" }, g);
+    const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = w * 3.4;
+    if(Math.hypot(b[0] - a[0], b[1] - a[1]) > .01)
+      el("path", { d:`M${(b[0] - L * Math.cos(ang - .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang - .5)).toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${(b[0] - L * Math.cos(ang + .5)).toFixed(1)} ${(b[1] - L * Math.sin(ang + .5)).toFixed(1)}`,
+        fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round", "stroke-linejoin":"round" }, g);
+    return { apex:pt2(.5) };
+  }
+
+  /* ---------------- the number lines ----------------
+     Dollars on top; under them the line the relationship is about (percent, or time). A third line (months under
+     years, or years under months) slides in when the time is not in the rate's own period.
+     A point is one x across every line. Everything is a pure function of (step, progress, probe), so Back plays
+     every motion in reverse. Each scene has its own camera, from 0 to cam, zooming in log space between steps. */
+  let DL = null, GEO = [];
+  const PILLS = [];
+  function geom(sc, W, H, fs){
+    const m3 = !!sc.third, wP = m3 ? ease(stepA(sc.thirdIdx, .05, .5)) : 0;
+    const yM = H / 2, yP = yM - lerp(1.3, 2.75, wP) * fs, yH = yM + lerp(1.3, -.05, wP) * fs, yW = yM + 2.8 * fs;
+    const X0 = fs * 4.4, X1 = W - fs * 4.4, span = X1 - X0, cam = curCam(sc);
+    return { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf:p => X0 + p / cam * span, rowY:{ t:yP - fs * .95, h:yH + fs * .95, w:yW + fs * .95 } };
+  }
+  function renderBoard(){
+    const svg = $("board"), wrap = $("boardWrap");
+    const W = Math.max(280, wrap.clientWidth), H = Math.max(160, wrap.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.textContent = "";
+    const any3 = SC.some(s => s.third), fs = clamp(Math.min(H / (any3 ? 15.4 : 13.2), W / 23), 11, 30);
+    const k = S.step, h = S.hIdx;
+    GEO = SC.map(sc => geom(sc, W, H, fs));
+    DL = GEO[cur().n];
+    el("rect", { x:0, y:0, width:W, height:H }, el("clipPath", { id:"bclip" }, el("defs", {}, svg)));
+    const aA = h < 0 || k < h ? 1 : k === h ? 1 - ease(seg(S.pr, 0, .38)) : 0, aB = h < 0 || k < h ? 0 : 1;
+    const said = []; PILLS.length = 0;
+    if(aA > .005) renderScene(svg, SC[0], GEO[0], aA, said);
+    if(aB > .005) renderScene(svg, SC[1], GEO[1], aB, said);
+    /* the hand-over: one period's interest leaves the first lines and lands on the second */
+    if(k === h && S.pr < 1 && S.carry){
+      const c = S.carry, A = GEO[0], B = GEO[1], e = ease(seg(S.pr, .15, .7)), fo = 1 - ease(seg(S.pr, .82, 1));
+      const x = lerp(A.xOf(c.pa), B.xOf(c.pb), e), yP = lerp(A.yP, B.yP, e), yH = lerp(A.yH, B.yH, e);
+      const g = el("g", { opacity:fo.toFixed(3) }, svg), lift = Math.sin(Math.PI * e) * fs * .5;
+      el("line", { x1:x, y1:yP, x2:x, y2:yH, stroke:"var(--ans)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.7 }, g);
+      [yP, yH].forEach(y => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:"var(--ans)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round" }, g));
+      txt(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift, fmt$(c.v), fs * (.95 + .12 * Math.sin(Math.PI * e)), "var(--ans)", "middle", 700);
+      if(c.cap){ const co = Math.sin(Math.PI * seg(S.pr, .12, .8)); if(co > .01) pill(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift - fs * 1.35, c.cap, fs * .6, "var(--ans)", "#fff", co, UI); }
+      const mo = 1 - ease(seg(S.pr, .1, .45));
+      if(mo > .01) txt(g, x, lerp(A.rowY.h, B.rowY.h, e), SC[0].hl(c.pa), fs * .9, "var(--ans)", "middle", 700).setAttribute("opacity", mo.toFixed(3));
+    }
+    svg.setAttribute("aria-label", said.length ? `Number lines: ${said.join("; ")}.` : "The number lines appear with the first step.");
+    /* the scene's name steps aside while a move's label is up in its corner */
+    const tag = $("sceneTag"); let hide = 0;
+    if(!tag.hidden){
+      const r = tag.offsetLeft + tag.offsetWidth + 6, b = tag.offsetTop + tag.offsetHeight + 4;
+      PILLS.forEach(p => { if(p.x - p.w / 2 < r && p.y - p.h / 2 < b) hide = Math.max(hide, p.o); });
+    }
+    tag.style.opacity = (1 - hide).toFixed(3);
+  }
+
+  function renderScene(svg, sc, D, alpha, said){
+    const { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf, rowY } = D;
+    const isCur = sc === cur();
+    const lineP = S.step < sc.i0 ? 0 : sc.n ? ease(stepA(sc.i0, .22, .6)) : ease(stepA(sc.i0, .42, .78));      /* the second lines draw in under the hand-over */
+    if(lineP <= 0) return;
+    const root = el("g", { opacity:alpha.toFixed(3) }, svg);
+    const lx = X0 + (X1 + fs * .5 - X0) * lineP;
+    const gL = el("g", {}, root);
+    const names = sc.names;
+    const LINES = [[yP, names[0], "var(--pay)", lineP], [yH, names[1], sc.col, lineP]];
+    if(m3) LINES.push([yW, names[2], "var(--wk)", wP]);
+    LINES.forEach(([y, name, col, o]) => {
+      if(o <= .005) return;
+      el("line", { x1:X0, y1:y, x2:lx, y2:y, stroke:"var(--line)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gL);
+      const t = txt(gL, X0 - fs * .6, y, name, fs * .46, col, "end", 900, UI);
+      t.setAttribute("opacity", o.toFixed(3)); t.style.letterSpacing = ".06em"; t.style.textTransform = "uppercase";
+    });
+    /* faint shared subdivisions: the same marks on the top two lines, because they are in proportion */
+    const gM = el("g", {}, root);
+    const sub = (x, y, o, col) => el("line", { x1:x, y1:y - fs * .2, x2:x, y2:y + fs * .2, stroke:col || "var(--line-soft)", "stroke-width":1.3, opacity:o.toFixed(3) }, gM);
+    SUBS.forEach(s => {
+      const px = s / cam * span, o = clamp((px - 9) / 18, 0, 1) * .5 * lineP;
+      if(o > .01) for(let p = s; p <= cam + 1e-9; p += s){
+        const x = xOf(p); if(x > lx) break;
+        sub(x, yP, o); sub(x, yH, o);
+      }
+    });
+    if(m3) sc.third.ticks.forEach(s => {
+      const pw = sc.toP(s) / cam * span, ow = clamp((pw - 9) / 18, 0, 1) * .5 * wP * lineP;
+      if(ow > .01) for(let w = s; sc.toP(w) <= cam + 1e-9; w += s){
+        const x = xOf(sc.toP(w)); if(x > lx) break;
+        sub(x, yW, ow);
+      }
+    });
+    const labels = [], gP = el("g", {}, root);
+    const edge = x => clamp((X1 + fs * 1.1 - x) / (fs * 1.1), 0, 1);
+    const tick = (x, y, col, o) => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:col, "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gP);
+    const link = (x, y1, y2, o, col) => el("line", { x1:x, y1, x2:x, y2, stroke:col || "var(--line-soft)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:o.toFixed(3) }, gP);
+    const edgeTag = (y, s, col, o) => {
+      if(o <= .01) return;
+      const x = X1 + fs * .85, str = s + " ▸", size = Math.min(fs * .56, (W - 3 - x) / tw(str, 1, UI, 900));      /* always inside the board */
+      txt(gP, x, y, str, size, col, "start", 900, UI).setAttribute("opacity", o.toFixed(3));
+    };
+
+    /* what we're after */
+    const T = sc.target, AP = T ? sc.PT.get(key(T.p)) : null;
+    const tA = T ? ease(stepA(T.from, .45, .9)) * lineP : 0;
+    if(tA > .01){
+      const x = xOf(T.p), inside = clamp((X1 - x) / fs + 1, 0, 1);
+      const oT = tA * (1 - labA(AP.sP)), oH = tA * (1 - labA(AP.sH)), oW = T.ws ? tA * wP * (1 - labA(AP.sW)) : 0;
+      const soft = "var(--line-soft)", hCol = T.hs === "?" ? soft : sc.col, tCol = T.tsCol || soft;
+      if(inside > .01){
+        const k = inside * edge(x);
+        link(x, yP, T.ws ? yW : yH, Math.max(oT, oH, oW) * k * .8);
+        if(oH > .01) tick(x, yH, soft, oH * k);
+        if(oT > .01 && T.tsCol) tick(x, yP, soft, oT * k);
+        if(oW > .01) tick(x, yW, "var(--wk)", oW * k);
+        labels.push({ row:"t", x, s:T.ts, size:fs * .95, col:tCol, o:oT * k, pri:80 });
+        labels.push({ row:"h", x, s:T.hs, size:fs * .9, col:hCol, o:oH * k, pri:80 });
+        if(T.ws) labels.push({ row:"w", x, s:T.ws, size:fs * .9, col:"var(--wk)", o:oW * k, pri:80 });
+      }
+      if(inside < .99){
+        const k = 1 - inside;
+        edgeTag(yP, T.ts, tCol, oT * k); edgeTag(yH, T.hs, hCol, oH * k);
+        if(T.ws) edgeTag(yW, T.ws, "var(--wk)", oW * k);
+      }
+    }
+
+    /* the points we know: each line's label arrives with the step that found it.
+       A graph whose x-axis is the WHOLE amount (sales) re-scales the dollars on this line while its marker is on. */
+    const Pq = S.probe, RS = isCur && sc.g.rescale && graphScene()[0] === sc && Pq.w > .01 && (Pq.on || Pq.last != null)
+      ? { on:Pq.w > .5, k:Math.abs(2 * Pq.w - 1), rate:sc.g.rescale(Pq.on ? Pq.h : Pq.last) } : null;
+    const rsS = o => RS && RS.on ? r$(o.p * RS.rate) : fmt$(o.v), rsK = o => RS && !o.zero ? RS.k : 1;
+    if(RS && RS.on && RS.k > .01){ const s = "if the sales were " + r$(RS.rate * 100), sz = fs * .62; pill(root, X1 + fs * 1.6 - (tw(s, sz, UI) + sz * .9) / 2, fs * .85, s, sz, "var(--probe)", "var(--probe)", RS.k, UI, "#fff"); }
+    ptList(sc).forEach(o => {
+      const x = xOf(o.p);
+      const lP = labA(o.sP), lH = labA(o.sH), lW = m3 && o.w != null ? labA(o.sW) * wP : 0;
+      if(lP > .5 && !o.zero) said.push(`${isFinite(o.sH) ? sc.hl(o.p) : o.w != null ? sc.wl(o.w) : ""} is ${fmt$(o.v)}`);
+      if(x > X1 + fs * 1.2){
+        /* the whole amount, once we have zoomed in: still there, off to the right */
+        if(o.anchor){
+          const k = clamp((x - X1) / fs - .6, 0, 1) * lineP;
+          edgeTag(yP, rsS(o), RS && RS.on ? "var(--probe)" : "var(--pay)", lP * k * rsK(o)); edgeTag(yH, sc.ll(o.p), sc.col, lH * k);
+        }
+        return;
+      }
+      const e = edge(x) * lineP, aP = lP * e, aH = lH * e, aW = lW * e;
+      if(aP + aH + aW <= .01) return;
+      const isAns = o.ans && lP > .5;
+      const ink = isAns ? "var(--ans)" : "var(--ink)";
+      if(aP > .01) link(x, yP, yH, Math.min(aP, Math.max(aH, aW)) * .7);
+      if(aW > .01) link(x, yH, yW, Math.min(Math.max(aH, aP), aW) * .7);
+      if(aP > .01) tick(x, yP, ink, aP);
+      if(aH > .01) tick(x, yH, ink, aH);
+      else if(aP > .01 && aW > .01) tick(x, yH, "var(--line-soft)", Math.min(aP, aW) * .6);
+      if(aW > .01) tick(x, yW, isAns ? "var(--ans)" : "var(--wk)", aW);
+      const recent = Math.max(o.sP === S.step ? 1 : 0, o.sH === S.step ? 1 : 0, o.sW === S.step ? 1 : 0);
+      const pri = o.zero ? 10 : isAns ? 95 : recent ? 90 : o.ans ? 85 : o.rate || o.anchor ? 70 : 40 + Math.min(o.sP, o.sH, 50) / 2;      /* an answer, once found, is never hidden */
+      const c = dflt => isAns ? "var(--ans)" : dflt;
+      if(aP > .01) labels.push({ row:"t", x, s:o.zero ? "$0" : rsS(o), size:fs * (o.zero ? .75 : .95), col:RS && RS.on && !o.zero ? "var(--probe)" : c("var(--pay)"), o:aP * rsK(o), pri, dy:-(1 - lP) * fs * .45 });
+      if(aH > .01) labels.push({ row:"h", x, s:o.zero ? "0" : sc.ll(o.p), size:fs * (o.zero ? .75 : .9), col:c(sc.col), o:aH, pri, dy:(1 - lH) * fs * .45 });
+      if(aW > .01) labels.push({ row:"w", x, s:o.zero ? "0" : sc.wl(o.w), size:fs * (o.zero ? .75 : .9), col:c("var(--wk)"), o:aW, pri, dy:(1 - labA(o.sW)) * fs * .45 });
+    });
+
+    /* the probe from the graph */
+    const Pp = S.probe;
+    if(isCur && !sc.g.rescale && !sc.g.noLine && graphScene()[0] === sc && Pp.w > .01 && (Pp.on || Pp.last != null)){
+      const p = Pp.on ? Pp.h : Pp.last, v = p * sc.rate, x = xOf(p), o = ease(Pp.w) * lineP * edge(x);
+      if(o > .01){
+        el("line", { x1:x, y1:yP, x2:x, y2:lerp(yH, yW, wP), stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:o.toFixed(3) }, gP);
+        tick(x, yP, "var(--probe)", o); tick(x, yH, "var(--probe)", o); if(m3) tick(x, yW, "var(--probe)", o * wP);
+        labels.push({ row:"t", x, s:r$(v), size:fs * .9, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        labels.push({ row:"h", x, s:sc.ll(p), size:fs * .86, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
+        if(m3) labels.push({ row:"w", x, s:sc.wl(p * sc.third.ratio), size:fs * .86, col:"var(--probe)", o:o * wP, pri:100, pill:"var(--probe)", tcol:"#fff" });
+      }
+    }
+
+    /* arcs: this step's move, and the last step's fading as this one arrives */
+    const gA = el("g", { "clip-path":"url(#bclip)" }, root), Xe = X1 + fs * 1.5;
+    const drawMove = (st, f, o) => {
+      const mv = st.mv, w = Math.max(2.1, fs * .085);
+      let xa = xOf(mv.from), xb = xOf(mv.to);
+      /* an end that is off to the right: the arc comes in over the edge, as the tail of a longer jump */
+      if(Math.min(xa, xb) >= Xe) return;
+      if(xa > xb) xa = Math.min(xa, xb + 2 * (Xe - xb)); else xb = Math.min(xb, xa + 2 * (Xe - xa));
+      const hgt = clamp(Math.abs(xb - xa) * .42, fs * .55, fs * 1.55), lo = o * ease(seg(f, .55, 1));
+      const outer = (y, dir, lab, k) => {
+        if(o * k <= .01) return;
+        const t = arc(gA, xa, xb, y + dir * fs * 1.75, hgt, dir, f, "var(--mv)", w, o * k);
+        if(t && lo * k > .01){
+          pill(gA, t.apex[0], t.apex[1] + dir * fs * .62, lab, fs * .78, "var(--mv)", "var(--mvT)", lo * k);
+          if(dir < 0) PILLS.push({ x:t.apex[0], y:t.apex[1] - fs * .62, w:tw(lab, fs * .78) + fs * .7, h:fs * 1.13, o:lo * k * alpha });
+        }
+      };
+      const inner = (lab, k) => {        /* the middle line's own arc, in the gap above it */
+        if(o * k <= .01) return;
+        const t = arc(gA, xa, xb, yH - fs * .42, clamp(Math.abs(xb - xa) * .3, fs * .3, fs * .7), -1, f, "var(--mv)", w * .85, o * k);
+        if(t && lo * k > .01) pill(gA, t.apex[0], t.apex[1] - fs * .38, lab, fs * .56, "var(--mv)", "var(--mvT)", lo * k);
+      };
+      if(st.line === "pm"){ outer(yP, -1, st.top, 1); outer(yW, 1, st.wop, wP); }
+      else { outer(yP, -1, st.top, 1); if(m3){ inner(st.bot, wP); outer(yH, 1, st.bot, 1 - wP); } else outer(yH, 1, st.bot, 1); }
+    };
+    const curSt = ST[S.step];
+    if(curSt && curSt.mv && curSt.sc === sc.n) drawMove(curSt, curSt.late ? ease(stepA(S.step, .04, .46)) : ease(stepA(S.step, .3, .78)), lineP);
+    const prevSt = ST[S.step - 1];
+    if(prevSt && prevSt.mv && prevSt.sc === sc.n && S.pr < 1){ const fo = 1 - ease(seg(S.pr, 0, .3)); if(fo > .01) drawMove(prevSt, 1, fo * lineP); }
+
+    /* labels last, by priority: a label that would sit on a more important one fades out of its way */
+    const gT = el("g", {}, root), placed = { t:[], h:[], w:[] };
+    labels.sort((a, b) => b.pri - a.pri).forEach(L => {
+      const w = tw(L.s, L.size) + (L.pill ? L.size * .9 : 0), x = L.x;
+      let f = 1;
+      placed[L.row].forEach(Q => { const gap = Math.abs(Q.x - x) - (Q.w + w) / 2; f = Math.min(f, clamp((gap - 1) / 9, 0, 1)); });
+      const o = L.o * f;
+      if(o > .5) placed[L.row].push({ x, w });
+      if(o <= .01) return;
+      const y = rowY[L.row] + (L.dy || 0);
+      if(L.pill) pill(gT, x, y, L.s, L.size, L.col, L.pill, o, null, L.tcol);
+      else txt(gT, x, y, L.s, L.size, L.col, "middle", 700).setAttribute("opacity", o.toFixed(3));
+    });
+  }
+
+  /* ---------------- the record under the lines ---------------- */
+  function renderChain(){
+    const box = $("chain"), items = [], sc = cur(), fade = S.step === S.hIdx ? ease(seg(S.pr, .5, .9)) : 1;
+    ptList(sc).forEach(o => {
+      if(o.zero || !isFinite(o.sP)) return;
+      const a = labA(o.sP) * (sc.n === 1 ? fade : 1); if(a <= .01) return;
+      const left = !isFinite(o.sH) && o.w != null ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
+        : sc.third && o.w != null && isFinite(o.sW) && sc.third.ratio > 1 && o.w !== sc.third.ratio ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
+        : `<span class="${sc.cls}">${nb(sc.hl(o.p))}</span>`;
+      items.push({ s:o.sP, a, ans:o.ans, html:`${left}<span class="ar">→</span><span class="${o.ans ? "cA" : "cP"}">${fmt$(o.v)}</span>` });
+    });
+    S.kept.forEach(kp => { const a = labA(kp.s); if(a > .01) items.push({ s:kp.s - .5, a, ans:kp.ans, html:kp.html }); });      /* results carried forward, and totals */
+    items.sort((a, b) => a.s - b.s);
+    const sig = items.map(i => i.html + i.a.toFixed(3)).join("|");
+    if(box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = items.map(i => `<span class="chip${i.ans ? " ans" : ""}" style="opacity:${i.a.toFixed(3)}">${i.html}</span>`).join("");
+    while(box.children.length > 1 && box.scrollWidth > box.clientWidth + 1) box.removeChild(box.firstChild);   /* keep the newest */
+  }
+
+  /* ---------------- the step text keeps ONE height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = ST.map(s => s.t + (s.tip || "")).join("|") + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b>${s.tip || ""}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep;
+    hint.style.minHeight = (mx + 1) + "px";
+  }
+
+  /* ---------------- statement + hint: hand over, never blank ---------------- */
+  function renderText(){
+    const k = S.step, st = ST[k], prev = k >= 2 ? ST[k - 1] : null;
+    const handing = prev && S.pr < .42;
+    const show = handing ? prev : st, n = handing ? k - 1 : k;
+    const o = k === 0 ? 0 : handing ? 1 - ease(seg(S.pr, .1, .42)) : k === 1 ? ease(seg(S.pr, .62, .92)) : ease(seg(S.pr, .64, .92));
+    const s = $("stmt"), si = $("stmtIn"), html = show.m || "";
+    const fk = html + "@" + s.clientWidth + "/" + ($("app").dataset.fsz || "s");
+    if(s.dataset.sig !== fk){
+      s.dataset.sig = fk; si.innerHTML = html; si.style.fontSize = "";
+      const need = si.scrollWidth, room = s.clientWidth - 8;
+      if(need > room && room > 0) si.style.fontSize = Math.max(.45, room / need).toFixed(3) + "em";
+    }
+    s.style.opacity = o.toFixed(3);
+    const hint = $("bHint"), h = k === 0 ? "" : `<span><b>${n}. ${show.t}</b>${show.tip || ""}</span>`;
+    fitHint(hint);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    hint.style.opacity = o.toFixed(3);
+    /* which relationship is on the board */
+    const tag = $("sceneTag"), sc = cur(), on = k > 0;
+    tag.hidden = !on;
+    if(on){
+      const sh = k === S.hIdx && S.pr < .5 ? SC[0] : sc, name = sh.tag || "";
+      if(tag.textContent !== name){ tag.textContent = name; tag.className = "sceneTag " + (sh.type === "pct" ? "pct" : "time"); }
+      tag.hidden = !name;
+    }
+  }
+
+  /* ---------------- the graph: each relationship is a straight line ----------------
+     A scene says what its graph is in sc.g:
+       x, y, title, note      the words
+       f(x)                   the main line, in cents (brk: where its gradient changes)
+       xf(x), chain, lo, hi   x tick text; tick sizes (each divides the next); the spacing in px where they fade in
+       snap                   what the marker snaps to
+       curves()               other lines: { f, col, a (0..1, drawn in with it), dash, brk, lab, labX, tag(h) }
+       dots()                 points on the graph (default: the pairs found on the number lines)
+       extra(ctx)             anything else (a total lifted off the line, a guide)
+       eq(), eqA()            the equation chip and when it shows
+       reveal(xmax)           how far along x the main line is drawn (default: all of it, drawn in with the scene)
+       rescale(h)             the x-axis is the WHOLE (sales): the marker re-scales the dollars on the percent line
+       noLine                 the marker stays on the graph only
+     The axes zoom with the number lines; ticks fade in and out by spacing so nothing jumps. */
+  let G = null;
+  const tfOf = () => { const fsz = $("app").dataset.fsz || "s"; return fsz === "l" ? 1.3 : fsz === "m" ? 1.15 : 1; };
+  const YC = []; for(let k = 1; k <= 9; k++) [1, 2].forEach(m => YC.push(m * Math.pow(10, k)));          /* each divides the next */
+  const CH12 = []; for(let k = 0; k <= 7; k++) [1, 2].forEach(m => CH12.push(m * Math.pow(10, k)));
+  const kfmt = x => "$" + (x >= 1e6 ? +(x / 1e6).toFixed(2) + "m" : x >= 1000 ? +(x / 1000).toFixed(1) + "k" : x.toLocaleString("en-AU"));
+  const gPct = (sc, o) => Object.assign({ kind:"pct", x:"percent", y:"dollars ($)", title:"Dollars against percent", xf:x => x + "%", chain:[1, 5, 10, 50], lo:30, hi:44, snap:1,
+    f:x => x * sc.rate, full:xm => Math.max(100, xm * 1.02), note:"Click or drag on the graph to pick a percentage.",
+    eq:() => `<i>D</i> = ${rateS(sc.rate)}<i>p</i><span class="g">gradient ${fmt$(sc.rate)} for each 1%</span>` }, o);
+  const gCnt = (sc, o) => Object.assign({ kind:"cnt", x:sc.unit.many, y:"pay ($)", title:`Pay against ${sc.unit.many}`, xf:x => cnt(x), chain:CH12, snap:snapOf(sc.gx0),
+    f:x => x * sc.rate, note:`Click or drag on the graph to pick a number of ${sc.unit.many}.`,
+    eq:() => `<i>P</i> = ${rateS(sc.rate)}<i>n</i><span class="g">gradient ${fmt$(sc.rate * sc.scale)} for ${sc.scale > 1 ? "every " + U(sc.scale, sc.unit) : "each " + sc.unit.one}</span>` }, o);
+  const noteText = sc => sc.g.note;
+  function graphScene(){
+    const k = S.step, h = S.hIdx, st = ST[k];
+    if(st && st.gsc != null && st.gsc !== cur().n)                           /* a last step that goes back to the first relationship's graph */
+      return S.pr < .5 ? [cur(), 1 - ease(seg(S.pr, .08, .46))] : [SC[st.gsc], ease(seg(S.pr, .5, .9))];
+    if(h >= 0 && k === h && SC[0].g !== SC[1].g) return S.pr < .5 ? [SC[0], 1 - ease(seg(S.pr, .08, .46))] : [SC[1], ease(seg(S.pr, .5, .9))];
+    return [cur(), 1];
+  }
+  /* a total lifted off the line: +lab from (x, y1) up to (x, y2), and the total in its own colour */
+  function sumMark(c, x, y1, y2, lab, total, a, col, aT, right){
+    if(a <= .01) return;
+    if(aT == null) aT = a;
+    const { svg, plot, px, py, W, mL, mR, mT, tf } = c, X = px(x), Y1 = py(y1), Y2 = py(y2), sz = 12.5 * tf, lw = tw(lab, sz) + sz * .9;
+    el("line", { x1:X, y1:Y1, x2:X, y2:Y2, stroke:"var(--mv)", "stroke-width":4, "stroke-linecap":"round", opacity:(a * .9).toFixed(3) }, plot);
+    pill(svg, clamp(X + (right ? 1 : -1) * (lw / 2 + 9), mL + lw / 2 + 2, W - mR - lw / 2), right === 2 ? Y1 + 15 * tf : (Y1 + Y2) / 2, lab, sz, "var(--mv)", "var(--mvT)", a);      /* right = 2: below a line that rises through the foot */
+    if(aT <= .01) return;
+    el("path", { d:`M${X} ${Y2}L${mL} ${Y2}`, fill:"none", stroke:col, "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(aT * .85).toFixed(3) }, plot);
+    el("circle", { cx:X, cy:Y2, r:6.5, fill:col, stroke:"#fff", "stroke-width":2, opacity:aT.toFixed(3) }, plot);
+    const w2 = tw(total, sz) + sz * .9;
+    pill(svg, clamp(X + (X < W * .7 && !right ? w2 / 2 + 11 : -w2 / 2 - 11), mL + w2 / 2 + 2, W - mR - w2 / 2), Math.max(mT + 11, Y2 - (right ? 16 * tf : 4)), total, sz, col, "#fff", aT);
+  }
+  /* soft guides: an amount marked on the x-axis, or on the y-axis */
+  function vGuide(c, x, lab, a, anchor){
+    if(a <= .01 || x > c.xmax) return;
+    const sz = 11 * c.tf, w = tw(lab, sz, UI, 850), X = c.px(x), off = anchor === "end" ? -w / 2 - 4 : anchor === "start" ? w / 2 + 4 : 0;
+    el("line", { x1:X, y1:c.mT + sz, x2:X, y2:c.Hh - c.mB, stroke:"var(--line-soft)", "stroke-width":1.4, "stroke-dasharray":"2 5", opacity:(a * .9).toFixed(3) }, c.plot);
+    txt(c.svg, clamp(X + off, c.mL + w / 2 + 4, c.W - c.mR - w / 2), c.mT + sz * .2, lab, sz, "var(--line-soft)", "middle", 850, UI).setAttribute("opacity", a.toFixed(3));
+  }
+  function hGuide(c, y, lab, a){
+    if(a <= .01) return;
+    const Y = c.py(y), sz = 11 * c.tf;
+    el("line", { x1:c.mL, y1:Y, x2:c.W - c.mR, y2:Y, stroke:"var(--line-soft)", "stroke-width":1.4, "stroke-dasharray":"2 5", opacity:(a * .9).toFixed(3) }, c.plot);
+    txt(c.svg, c.W - c.mR - 2, Y - sz * .75, lab, sz, "var(--line-soft)", "end", 850, UI).setAttribute("opacity", a.toFixed(3));
+  }
+  function renderGraph(){
+    const svg = $("graph"), box = $("graphBox");
+    const W = Math.max(220, box.clientWidth), Hh = Math.max(160, box.clientHeight), tf = tfOf();
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    svg.textContent = "";
+    const [sc, alpha] = graphScene(), g = sc.g;
+    svg.style.opacity = alpha.toFixed(3);
+    const xmax = Math.exp(sceneLog(sc, "gx", sc.gx0));
+    const all = g.curves ? g.curves() : [], curves = all.filter(c => c.a > .005);
+    let ymax = g.f(xmax) * 1.08;
+    curves.forEach(c => { ymax = lerp(ymax, Math.max(ymax, c.f(xmax) * 1.08), c.a); });
+    let wide = 0;
+    ST.forEach(s => { if(s.sc === sc.n && s.gx) wide = Math.max(wide, g.f(s.gx), ...all.map(c => c.f(s.gx))); });
+    const wl = tw(g.xf(+(xmax * .9).toPrecision(2)), 11.5 * tf, UI, 800);                              /* a wide last tick label needs room on the right */
+    const mL = tw(fmtAxis(Math.max(wide, ymax) * 1.08), 11.5 * tf, UI, 800) + 44 * tf, mR = Math.max(18, wl / 2 + 6), mT = 16, mB = 46 * tf;
+    const pw = W - mL - mR, phh = Hh - mT - mB;
+    const px = x => mL + x / xmax * pw, py = c => Hh - mB - c / ymax * phh;
+    G = { W, H:Hh, mL, mR, mT, mB, xmax, ymax, px, py, ix:X => (X - mL) / pw * xmax, sc, snap:g.snap || 1 };
+    const gG = el("g", {}, svg), bigY = ymax >= 1200000;
+    const axisLab = c => c < 100 ? c + "c" : bigY && c >= 100000 ? "$" + (c / 100000).toLocaleString("en-AU") + "k" : "$" + (c / 100).toLocaleString("en-AU");
+    const fade = (cands, perUnit, lo, hi) => { const m = new Map(); cands.forEach(c => { const a = clamp((c * perUnit - lo) / (hi - lo), 0, 1); if(a > .01) m.set(c, a); }); return m; };
+    const ticks = (cm, max) => { const t = new Map(); cm.forEach((a, c) => { const n = Math.floor(max / c + 1e-6); if(n > 60) return; for(let i = 1; i <= n; i++){ const v = +(c * i).toPrecision(12); t.set(v, Math.max(t.get(v) || 0, a)); } }); return t; };
+    ticks(fade(YC, phh / ymax, 30, 56), ymax).forEach((a, c) => {
+      el("line", { x1:mL, y1:py(c), x2:W - mR, y2:py(c), stroke:"var(--border)", "stroke-width":1, opacity:a.toFixed(3) }, gG);
+      txt(gG, mL - 7, py(c), axisLab(c), 11.5 * tf, "var(--line-soft)", "end", 800, UI).setAttribute("opacity", a.toFixed(3));
+    });
+    const lo = g.lo || Math.max(20, wl + 8), hi = g.hi || lo + 14;
+    ticks(fade(g.chain, pw / xmax, lo, hi), xmax).forEach((a, x) => {
+      el("line", { x1:px(x), y1:mT, x2:px(x), y2:Hh - mB, stroke:"var(--border)", "stroke-width":1, opacity:(a * .6).toFixed(3) }, gG);
+      txt(gG, px(x), Hh - mB + 13 * tf, g.xf(x), 11.5 * tf, "var(--line-soft)", "middle", 800, UI).setAttribute("opacity", a.toFixed(3));
+    });
+    /* axes */
+    el("line", { x1:mL, y1:Hh - mB, x2:W - mR, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    el("line", { x1:mL, y1:mT - 4, x2:mL, y2:Hh - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    txt(gG, (mL + W - mR) / 2, Hh - 10, g.x, 12 * tf, g.xcol || sc.col, "middle", 900, UI);
+    const yt = txt(gG, 13, (mT + Hh - mB) / 2, g.y, 12 * tf, "var(--pay)", "middle", 900, UI);
+    yt.setAttribute("transform", `rotate(-90 13 ${((mT + Hh - mB) / 2).toFixed(1)})`);
+    el("rect", { x:mL, y:mT - 6, width:W - mL - mR + 6, height:Hh - mT - mB + 8 }, el("clipPath", { id:"gclip" }, el("defs", {}, svg)));
+    const plot = el("g", { "clip-path":"url(#gclip)" }, svg);
+    const ctx = { svg, plot, px, py, W, Hh, mL, mR, mT, mB, tf, xmax, ymax, sc };
+
+    const lineA = S.step < sc.i0 ? 0 : ease(stepA(sc.i0, .55, 1));
+    const poly = (f, brk, x1, attrs) => {
+      if(x1 <= 0) return;
+      const xs = [0, ...(brk || []).filter(b => b > 0 && b < x1), x1];
+      el("path", Object.assign({ d:"M" + xs.map(x => px(x).toFixed(1) + " " + py(f(x)).toFixed(1)).join("L"), fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round" }, attrs), plot);
+    };
+    const full = typeof g.full === "function" ? g.full(xmax) : g.full || xmax * 1.02;
+    curves.forEach(c => {
+      if(c.under) poly(c.f, c.brk, xmax * 1.02 * c.a, Object.assign({ stroke:c.col, "stroke-width":c.w || 3, opacity:c.a.toFixed(3) }, c.dash ? { "stroke-dasharray":c.dash } : {}));
+    });
+    poly(g.f, g.brk, g.reveal ? g.reveal(xmax) : full * lineA, { stroke:"var(--pay)", "stroke-width":3 });
+    curves.forEach(c => {
+      if(!c.under) poly(c.f, c.brk, xmax * 1.02 * c.a, Object.assign({ stroke:c.col, "stroke-width":c.w || 3, opacity:c.a.toFixed(3) }, c.dash ? { "stroke-dasharray":c.dash } : {}));
+      if(c.dot0) el("circle", { cx:px(0), cy:py(c.f(0)), r:4.6, fill:c.col, stroke:"#fff", "stroke-width":2, opacity:c.a.toFixed(3) }, svg);
+      const la = clamp((c.a - .7) / .3, 0, 1);
+      if(c.lab && la > .01){
+        const xl = xmax * (c.labX || .3);
+        txt(svg, px(xl) - 7 * tf, py(c.f(xl)) - 11 * tf, c.lab, 11.5 * tf, c.col, "end", 850, UI).setAttribute("opacity", la.toFixed(3));      /* up and to the left of a rising line */
+      }
+    });
+    if(g.lab && curves.some(c => c.lab)){
+      const la = Math.max(...curves.map(c => clamp((c.a - .7) / .3, 0, 1))), xl = xmax * (g.labX || .8);
+      if(la > .01) txt(svg, px(xl) + 7 * tf, py(g.f(xl)) + 12 * tf, g.lab, 11.5 * tf, "var(--pay)", "start", 850, UI).setAttribute("opacity", la.toFixed(3));
+    }
+    const hov = S.probe.hover, known = lineKnown();
+    if(hov != null && !S.probe.drag && known && alpha > .99)
+      el("line", { x1:px(hov), y1:Hh - mB, x2:px(hov), y2:mT, stroke:"var(--probe)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.35 }, plot);
+    if(g.under) g.under(ctx);
+    /* pairs found on the number lines are points on the line */
+    const dots = g.dots ? g.dots() : ptList(sc).filter(o => !o.zero && isFinite(o.sP)).map(o => ({ x:o.p, y:o.v, a:labA(o.sP) * lineA, ans:o.ans && labA(o.sP) > .5 }));
+    dots.forEach(d => {
+      if(d.a <= .01 || d.x > xmax * 1.05) return;
+      const col = d.col || (d.ans ? "var(--ans)" : "var(--pay)");
+      if(d.ans) el("path", { d:`M${px(d.x)} ${Hh - mB}L${px(d.x)} ${py(d.y)}L${mL} ${py(d.y)}`, fill:"none", stroke:col, "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:(d.a * .85).toFixed(3) }, plot);
+      el("circle", { cx:px(d.x), cy:py(d.y), r:d.ans ? 6.5 : 4.6, fill:col, stroke:"#fff", "stroke-width":2, opacity:d.a.toFixed(3) }, plot);
+    });
+    if(g.extra) g.extra(ctx);
+    /* the marker: one value on the x-axis, read across to the dollars */
+    const Pp = S.probe;
+    if(Pp.w > .01 && (Pp.on || Pp.last != null)){
+      const h = Pp.on ? Pp.h : Pp.last, o = ease(Pp.w) * alpha, gp = el("g", { opacity:o.toFixed(3) }, svg), v = g.f(h);
+      if(h <= xmax + 1e-6){
+        const tagged = curves.filter(c => c.tag && c.a > .5), top = Math.max(v, ...tagged.map(c => c.f(h)));
+        el("path", { d:`M${px(h)} ${Hh - mB}L${px(h)} ${py(top)}`, fill:"none", stroke:"var(--probe)", "stroke-width":2.2, "stroke-dasharray":"7 5" }, gp);
+        el("path", { d:`M${px(h)} ${py(v)}L${mL} ${py(v)}`, fill:"none", stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"7 5" }, gp);
+        el("circle", { cx:px(h), cy:py(v), r:7, fill:"var(--probe)", stroke:"#fff", "stroke-width":2.4 }, gp);
+        const right = px(h) < W * .6, sz = 13.5 * tf;
+        const tag = (s, y, col, bg, tcol, size) => { const w = tw(s, size) + size * .9; pill(gp, right ? Math.min(px(h) + 12 + w / 2, W - mR - w / 2) : Math.max(px(h) - 12 - w / 2, mL + w / 2), clamp(y, mT + 10, Hh - mB - 10), s, size, col, bg, 1, null, tcol); };
+        tag(g.ptag ? g.ptag(h, v) : `${(g.xs || sc.hl)(h)} → ${r$(v)}`, py(v) + (right ? 18 : -18) * tf, "var(--probe)", "var(--probe)", "#fff", sz);
+        tagged.forEach(c => {
+          el("circle", { cx:px(h), cy:py(c.f(h)), r:5.5, fill:"#fff", stroke:c.col, "stroke-width":2.4 }, gp);
+          tag(c.tag(h, c.f(h)), py(c.f(h)) - 16 * tf, c.col, "#fff", c.col, 12 * tf);
+        });
+        pill(gp, px(h), Hh - mB + 13 * tf, g.xf(h), 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+        const yl = r$(v), wl2 = tw(yl, 12.5 * tf, UI) + 12.5 * tf * .9; pill(gp, Math.max(wl2 / 2 + 2, mL - wl2 / 2 - 3), py(v), yl, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+      }
+    }
+    /* the equation of the line, once its gradient is known */
+    const ga = (g.eqA ? g.eqA() : sc.gradIdx < 0 ? 0 : labA(sc.gradIdx)) * alpha, eq = g.eq();
+    const chip = $("eqChip");
+    if(chip.dataset.sig !== eq){ chip.innerHTML = eq; chip.dataset.sig = eq; }
+    chip.style.opacity = ga.toFixed(3); chip.style.visibility = ga > .01 ? "visible" : "hidden";
+    $("probeX").hidden = !S.probe.on;
+    const note = $("gNote");
+    if(!note.classList.contains("warn") && note.textContent !== g.note) note.textContent = g.note;
+    if($("pTitle").textContent !== g.title) $("pTitle").textContent = g.title;
+  }
+
+  /* ---------------- one frame of everything ---------------- */
+  let storySig = "";
+  function draw(){
+    sizeText();
+    renderIntro();
+    renderText();
+    renderBoard();
+    renderChain();
+    renderGraph();
+    const sig = S.step + "|" + ST.length;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+    $("qStart").innerHTML = ST[1] ? (ST[1].btn + " ▸") : "Start ▸";
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  const DUR = { one:1500, hand:2600, third:1400, move:1500, check:1300, sum:1400 };
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    const Pp = S.probe, tgt = Pp.on ? 1 : 0;
+    const kw = reduceMotion ? 1 : 1 - Math.exp(-dt / 190);
+    if(Pp.w !== tgt){ Pp.w += (tgt - Pp.w) * kw; if(Math.abs(tgt - Pp.w) < .003) Pp.w = tgt; else busy = true; }
+    if(Pp.act){
+      /* a critically damped spring in log space: eases out AND in, to the probe and back to the step's view */
+      const tl = Math.log(Pp.on ? probeCamTarget() : sceneCam(cur()));
+      if(reduceMotion){ Pp.lc = tl; Pp.vc = 0; }
+      else {
+        const om = 5.5, h = dt / 1000;
+        Pp.vc += ((tl - Pp.lc) * om * om - 2 * om * Pp.vc) * h;
+        Pp.lc += Pp.vc * h;
+        if(Math.abs(tl - Pp.lc) < .002 && Math.abs(Pp.vc) < .01){ Pp.lc = tl; Pp.vc = 0; } else busy = true;
+      }
+      if(!Pp.on && Pp.vc === 0 && Math.abs(Pp.lc - Math.log(sceneCam(cur()))) < .003){ Pp.act = false; Pp.lc = null; }
+    }
+    if(Pp.w === 0 && !Pp.on) Pp.last = null;
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  const dropProbe = () => Object.assign(S.probe, { on:false, w:0, lc:null, vc:0, act:false, last:null, hover:null });
+  function startTw(dir){
+    const st = ST[S.step];
+    if(S.step === S.hIdx || st.gsc != null) dropProbe();                  /* the probe belongs to one graph */
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || (st.late ? 2500 : st.ph === "one" && S.step === 1 ? 1700 : DUR[st.ph]) || 1400 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; dropProbe(); if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; dropProbe(); S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = prep(q); S.step = 0; S.pr = 1;
+    dropProbe();
+    buildSteps(); paintQuestion(); storySig = ""; popCard(); draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- the graph probe: click or drag ---------------- */
+  function valueAt(ev){
+    const svg = $("graph"), b = svg.getBoundingClientRect();
+    const s = G.snap;
+    return clamp(Math.round(G.ix((ev.clientX - b.left) / b.width * G.W) / s) * s, 0, Math.floor(G.xmax / s + 1e-6) * s);
+  }
+  function lineKnown(){ const sc = cur(); return !S.tw || S.step !== S.hIdx ? (S.step > sc.i0 || (S.step === sc.i0 && S.pr >= .99)) : false; }
+  function warn(){
+    const n = $("gNote");
+    n.textContent = S.step === 0 ? "Start the question first: the line is drawn from its first step." : "Wait for the new line to be drawn."; n.classList.add("warn"); clearTimeout(warn.t);
+    warn.t = setTimeout(() => { n.classList.remove("warn"); n.textContent = noteText(graphScene()[0]); }, 2400);
+  }
+  function setProbe(h){
+    const Pp = S.probe;
+    if(!Pp.act && G && G.sc === cur() && !G.sc.g.rescale && !G.sc.g.noLine){ Pp.lc = Math.log(sceneCam(cur())); Pp.vc = 0; Pp.act = true; }      /* only a marker that sits on these lines moves their camera */
+    Pp.on = true; Pp.h = h; Pp.last = h; wake();
+  }
+  function clearProbe(){ if(S.probe.on){ S.probe.on = false; wake(); } }
+  const gsvg = $("graph");
+  gsvg.addEventListener("pointerdown", ev => {
+    if(!lineKnown()){ warn(); return; }
+    S.probe.drag = true; try { gsvg.setPointerCapture(ev.pointerId); } catch(e){}
+    setProbe(valueAt(ev)); ev.preventDefault();
+  });
+  gsvg.addEventListener("pointermove", ev => {
+    if(!G) return;
+    if(S.probe.drag){ const h = valueAt(ev); if(h !== S.probe.h) setProbe(h); return; }
+    if(ev.pointerType === "mouse" && lineKnown()){ const h = valueAt(ev); if(h !== S.probe.hover){ S.probe.hover = h; renderGraph(); } }
+  });
+  const endDrag = () => { S.probe.drag = false; };
+  gsvg.addEventListener("pointerup", endDrag); gsvg.addEventListener("pointercancel", endDrag);
+  gsvg.addEventListener("pointerleave", () => { if(S.probe.hover != null){ S.probe.hover = null; renderGraph(); } });
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- your own question ---------------- */
+  function paintOwn(){ $("ownPop").querySelectorAll("[data-m]").forEach(r => { r.hidden = r.dataset.m !== S.set.mode; }); }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q;
+    if(q.mode === "com"){ $("ownS").value = num(q.S); $("ownR").value = dec(q.R); $("ownRet").value = q.ret ? num(q.ret) : 0; }
+    else if(q.mode === "pie"){ $("ownPr").value = num(q.r); $("ownB").value = String(q.c.b || 1); $("ownN").value = q.N * (q.c.b || 1); }
+    else { const cp = q.kind === "copy"; $("ownPrice").value = cp ? num(q.price) : 30; $("ownRR").value = cp ? dec(q.R) : 10; $("ownNN").value = cp ? q.N : 2400; }
+    paintOwn();
+    $("ownMsg").textContent = "";
+    setTimeout(() => { const first = [...p.querySelectorAll(".row:not([hidden]) input")][0]; if(first && !p.contains(document.activeElement)) first.select(); }, 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  const okDp = (v, dp) => Math.abs(v * Math.pow(10, dp) - Math.round(v * Math.pow(10, dp))) < 1e-6;
+  const val = id => $(id).value.trim() === "" ? NaN : Number($(id).value);
+  function useOwn(){
+    const q0 = S.q, name = q0.name, m = S.set.mode;
+    if(m === "com"){
+      const Sv = val("ownS"), Rv = val("ownR"), ret = $("ownRet").value.trim() === "" ? 0 : Number($("ownRet").value);
+      if(!isFinite(Sv) || Sv < 100 || Sv > 5000000 || !okDp(Sv, 0)) return bad("ownS", "Choose sales from $100 to $5,000,000, in whole dollars.");
+      if(!isFinite(Rv) || Rv < .1 || Rv > 60 || !okDp(Rv, 2)) return bad("ownR", "Choose a rate from 0.1% to 60%, with up to 2 decimal places.");
+      if(!isFinite(ret) || ret < 0 || ret > 20000 || !okDp(ret, 2)) return bad("ownRet", "Choose a retainer up to $20,000, or 0 for none.");
+      const c = ret && !q0.c.ret ? COM[2] : q0.c;
+      closeOwn();
+      return setQuestion({ mode:"com", kind:ret ? "retainer" : "straight", name, c, S:Sv * 100, R:Rv, ret:Math.round(ret * 100) || undefined });
+    }
+    if(m === "pie"){
+      const r = val("ownPr"), b = Number($("ownB").value), N = val("ownN");
+      if(!isFinite(r) || r < .01 || r > 5000 || !okDp(r, 2)) return bad("ownPr", "Choose a rate from 1 cent to $5,000, in dollars and cents.");
+      if(!isFinite(N) || N < 2 || N > 2000000 || !okDp(N, 0)) return bad("ownN", "Choose a whole number from 2 to 2,000,000.");
+      if(b > 1 && !okDp(N / b * 2, 0)) return bad("ownN", `With a rate for every ${cnt(b)}, choose a multiple of ${cnt(b / 2)}.`);
+      const src = q0.c.u ? q0.c : PIE[2], u = src.u;
+      const c = { who:src.who, u, b:b > 1 ? b : undefined, per:src.per || "This week", v:src.v, v1:src.v1, pay:b > 1 ? `for every ${cnt(b)} ${u.many}` : src.b ? `for each ${u.one}` : src.pay };
+      if(N / b === 1) return bad("ownN", "Choose more than one lot.");
+      closeOwn();
+      return setQuestion({ mode:"pie", kind:b > 1 ? "batch" : "items", name, c, r:Math.round(r * 100), N:N / b });
+    }
+    const pr = val("ownPrice"), Rv = val("ownRR"), N = val("ownNN");
+    if(!isFinite(pr) || pr < .5 || pr > 5000 || !okDp(pr, 2)) return bad("ownPrice", "Choose a price from 50 cents to $5,000.");
+    if(!isFinite(Rv) || Rv < .5 || Rv > 90 || !okDp(Rv, 2)) return bad("ownRR", "Choose a royalty from 0.5% to 90%, with up to 2 decimal places.");
+    if(!isFinite(N) || N < 2 || N > 2000000 || !okDp(N, 0)) return bad("ownNN", "Choose a whole number from 2 to 2,000,000.");
+    closeOwn();
+    setQuestion({ mode:"roy", kind:"copy", name, c:q0.kind === "copy" ? q0.c : ROY_C[0], price:Math.round(pr * 100), R:Rv, N });
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  ["ownS", "ownR", "ownRet", "ownPr", "ownN", "ownPrice", "ownRR", "ownNN"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- commission, piecework or royalties; settings ---------------- */
+  const MODES = { com:"modeCom", pie:"modePie", roy:"modeRoy" };
+  function paintMode(){ for(const m in MODES) $(MODES[m]).setAttribute("aria-selected", S.set.mode === m ? "true" : "false"); }
+  function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); newQ(); }
+  for(const m in MODES) $(MODES[m]).addEventListener("click", () => setMode(m));
+  $("benchToggle").checked = S.set.bench;
+  $("stratToggle").checked = S.set.strat;
+  $("lineToggle").checked = S.set.oneLine;
+  $("comSel").value = S.set.com; $("pieSel").value = S.set.pie; $("roySel").value = S.set.roy;
+  $("friendlyToggle").checked = S.set.friendly;
+  /* a change to how it is worked out keeps the question and rebuilds its steps */
+  const rebuild = () => {
+    const atEnd = S.step >= lastStep();
+    S.tw = null; dropProbe(); buildSteps(); storySig = "";
+    S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, 1); S.pr = 1;
+    draw();
+  };
+  $("benchToggle").addEventListener("change", e => { S.set.bench = e.target.checked; save(); rebuild(); });
+  $("stratToggle").addEventListener("change", e => { S.set.strat = e.target.checked; save(); rebuild(); });
+  $("lineToggle").addEventListener("change", e => { S.set.oneLine = e.target.checked; save(); rebuild(); });
+  const kindSet = (id, m) => $(id).addEventListener("change", e => { S.set[m] = e.target.value; S.set.mode = m; save(); paintMode(); newQ(); });
+  kindSet("comSel", "com"); kindSet("pieSel", "pie"); kindSet("roySel", "roy");
+  $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+
+  /* ---------------- boot ---------------- */
+  const shell = MMTShell({
+    store:STORE + ".shell",
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); clearProbe(); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } return false; },
+    modes:{ "1":() => setMode("com"), "2":() => setMode("pie"), "3":() => setMode("roy") }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("graphBox"));
+  paintMode();
+  setQuestion(S.set.mode === "com" && S.set.com === "mix" ? { mode:"com", kind:"straight", name:"Mia", c:COM[2], S:1200000, R:5 } : makeQ());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintQuestion(); draw(); });
+
+  window.__CPR__ = {
+    S, get ST(){ return ST; }, get SC(){ return SC; }, get DL(){ return DL; }, get GEO(){ return GEO; }, get G(){ return G; },
+    fmt$, cnt, U, pcS, countPlan, pctPlan, prep, buildSteps, makeQ, makeCom, makePie, makeRoy, setQuestion, next, back, again, showAll, newQ, draw,
+    setProbe, clearProbe, sceneCam, cur, introM, labA, setMode, graphScene, COM, PIE, PIE_B, PIE_2, ROY_C, ROY_S, ROY_F, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

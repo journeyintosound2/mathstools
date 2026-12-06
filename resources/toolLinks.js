@@ -4247,6 +4247,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "earning money", "wages", "salary", "penalty rates", "overtime", "timesheet", "linear graph", "commission", "piecework", "leave loading", "stage 5"]
     },
     {
+      title: "Commission, Piecework and Royalties",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/commission-piecework-royalties/",
+      ideas: ["earning"],
+      note: "Earning without a wage, as a rate × a quantity on number lines with the straight-line graph beside them. Commission: a percentage of sales built from benchmarks (10%, 5%, 1%), a retainer added on, a sliding scale of two rates, and working backwards to the sales; the graph is commission against sales, and its marker re-scales the percent line. Piecework: a rate for each item, or for every 100 or 1,000, counted up with strategies for multiplying; two piece rates; piecework as an hourly rate. Royalties: a percentage of the price, then that amount for every copy sold. Click or drag on the graph to read any point.",
+      tags: ["interactive", "teaching tool", "earning money", "non-wage earnings", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "royalty", "percentage of sales", "percentage of an amount", "benchmark percentages", "double number line", "linear relationship", "gradient", "stage 5"]
+    },
+    {
+      title: "Leave Loading",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/leave-loading/",
+      ideas: ["earning"],
+      note: "Annual leave loading as two proportional relationships. Normal pay for the weeks of leave on a double number line (from weekly or fortnightly pay, or a salary ÷ 52), then that pay becomes 100% and the loading is built as 10% + 5% + 2.5% = 17.5%. Holiday pay sits at 117.5% on the same line, and a last step writes it as × 1.175 with the steeper line on the graph of pay against weeks. Other weeks of leave and loading rates in Settings.",
+      tags: ["interactive", "teaching tool", "earning money", "leave loading", "annual leave loading", "holiday pay", "holiday loading", "17.5%", "117.5%", "percentage of an amount", "benchmark percentages", "normal pay", "salary", "double number line", "linear relationship", "stage 5"]
+    },
+    {
       title: "Simple Interest — A Percentage, Then Over Time",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/simple-interest/",
