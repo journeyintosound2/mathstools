@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Income Tax and Take-home Pay | Mills Maths Tools</title>
+  <meta name="description" content="Income tax as a chain of straight lines: drag along the ATO resident tax rates graph, read a row of the table as a point and a gradient, see what deductions save, then divide by 52 for weekly PAYG tax with the Medicare levy and the ATO's weekly tax table." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ================= Income Tax and Take-home Pay (2026-12-07) ================= */
+    :root{
+      --r0:#64748b; --r0T:rgba(100,116,139,.10); --r1:#0f766e; --r1T:rgba(15,118,110,.10); --r2:#1d4ed8; --r2T:rgba(37,99,235,.09);
+      --r3:#7c3aed; --r3T:rgba(124,58,237,.09); --r4:#be185d; --r4T:rgba(190,24,93,.09);
+      --ans:#15803d; --ansT:rgba(34,197,94,.14); --med:#b45309; --medT:rgba(180,83,9,.12); --ato:#16a34a; --myth:#dc2626; --mythT:rgba(220,38,38,.1);
+      --avg:#ea580c; --mk:#0f172a; --save:#15803d; --extra:#c2410c; --wh:#475569; --probe:#db2777;
+    }
+    .cA{ color:var(--ans); } .cM{ color:var(--med); } .cR0{ color:var(--r0); } .cR1{ color:var(--r1); } .cR2{ color:var(--r2); } .cR3{ color:var(--r3); } .cR4{ color:var(--r4); }
+
+    /* layout: the graph is the board; the panel holds the tables and the working */
+    .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) clamp(350px,30vw,460px); }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .side{ min-height:0; gap:10px; overflow-y:auto; overflow-x:hidden; padding-bottom:2px; }
+    .side > .card{ flex-shrink:0; }
+    @media (max-width:980px){
+      .app:not(.noPanel) .layout, .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); }
+      .boardWrap{ flex:none !important; height:clamp(300px, 70vw, 470px); }
+    }
+
+    /* board top */
+    .modeBtn small{ display:none; }
+    .modeBtn{ padding:6px 12px 6px 6px; font-size:.9rem; gap:8px; } .modeBtn .sym{ width:28px; height:28px; border-radius:8px; } .modeBtn .sym svg{ width:19px; height:19px; }
+    @media (min-width:761px){ .boardTop{ flex-wrap:nowrap; } .modeSwitch{ flex-wrap:nowrap; } }
+    @media (max-width:760px){ .modeSwitch{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
+    .topRight{ display:flex; align-items:center; gap:8px; }
+    .yrWrap{ position:relative; display:inline-flex; align-items:center; }
+    .yrSel{ appearance:none; -webkit-appearance:none; height:42px; border:1.5px solid var(--border); border-radius:13px; background:#fff; color:var(--ink);
+      font-weight:900; font-size:.88rem; padding:0 30px 0 12px; cursor:pointer; }
+    .yrSel:hover{ border-color:var(--blue); background:#eef2ff; }
+    .yrSel:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .yrWrap::after{ content:"\25BE"; position:absolute; right:11px; pointer-events:none; color:var(--muted); font-size:.8rem; }
+    @media (max-width:1500px){ .ownBtn span{ display:none; } .ownBtn{ padding:0 11px; } }
+    @media (max-width:1400px){ .topRight .typeTag{ display:none; } }
+    @media (max-width:1180px){ .modeBtn .txt{ font-size:.84rem; } }
+
+    /* your own */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:330px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden], .ownPop .row[hidden]{ display:none; }
+    .ownPop .row{ display:flex; align-items:center; gap:8px; }
+    .ownPop .lbl{ font-weight:900; font-size:.86rem; color:var(--ink); min-width:104px; }
+    .ownPop .unit{ font-weight:800; font-size:.8rem; color:var(--muted); }
+    .ownPop input{ width:120px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.2rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .msg{ font-size:.76rem; font-weight:800; color:var(--red); min-height:1em; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 8px; font-weight:850; font-size:.9rem; color:var(--ink); background:#fff; flex:1 1 auto; }
+    .ownPop .note{ font-size:.74rem; font-weight:750; color:var(--muted); line-height:1.35; }
+
+    /* the question in words, the statement, the graph */
+    .qWords{ text-align:center; padding:6px 8px 0; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qwFold{ overflow:hidden; }
+    .qwIn{ display:inline-block; max-width:30em; text-align:center; }
+    .qwIn.nw{ white-space:nowrap; max-width:none !important; }
+    .qwIn .tk{ display:inline; }
+    .qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .qPill.inc{ background:var(--r2T); color:var(--r2); }
+    .qPill.tax{ background:var(--r1T); color:var(--r1); }
+    .qPill.ded{ background:var(--medT); color:var(--med); }
+    .qPill.yr{ background:#f1f5f9; color:var(--line); font-family:var(--uiFont); font-weight:850; }
+    .qPill.per{ background:var(--r3T); color:var(--r3); font-family:var(--uiFont); font-weight:850; }
+    .qPill.ask{ background:var(--ansT); color:var(--ans); font-family:var(--uiFont); font-weight:850; }
+    .stmt{ height:1.42em; flex-wrap:nowrap; font-size:clamp(1.35rem,2vw,2rem); padding-top:2px; }
+    .stmtIn{ white-space:nowrap; display:inline-block; }
+    .stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+    .stmt b.cA, .sLine b.cA{ color:var(--ans); }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+    #board text{ pointer-events:none; }
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:6px 2px 2px; border-top:1px solid var(--border); }
+    .boardFoot .bHint{ flex:1 1 auto; min-width:0; font-size:.92rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em; display:flex; align-items:center; }
+    .boardFoot .bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(410px,48%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.05rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .boardFoot .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; } }
+    .probeX{ position:absolute; right:8px; top:6px; z-index:3; appearance:none; border:1.5px solid rgba(219,39,119,.35); background:#fff; color:var(--probe); border-radius:999px;
+      padding:4px 10px 4px 9px; font-weight:900; font-size:.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 4px 12px rgba(15,23,42,.08); }
+    .probeX[hidden]{ display:none; }
+
+    /* the side panel */
+    .pCard{ padding:11px 13px 10px; flex:0 0 auto; }
+    .pCard[hidden]{ display:none; }
+    .pCard .pHead{ margin-bottom:7px; }
+    .pSub{ font-size:.72rem; font-weight:850; color:var(--line-soft); }
+    .rates{ width:100%; border-collapse:separate; border-spacing:0 3px; font-size:.84rem; }
+    .rates th{ text-align:left; font-size:.66rem; font-weight:950; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:0 6px 2px; }
+    .rates td{ padding:6px 7px; background:#f8fafc; font-weight:800; color:var(--line); line-height:1.25; transition:background .25s ease, box-shadow .25s ease; vertical-align:middle; }
+    .rates td:first-child{ border-radius:10px 0 0 10px; white-space:nowrap; font-family:var(--mathFont); font-weight:700; font-size:.98rem; border-left:5px solid var(--rc); }
+    .rates td:last-child{ border-radius:0 10px 10px 0; }
+    .rates td .m{ font-family:var(--mathFont); font-weight:700; font-size:1.02em; }
+    .rates tr{ cursor:pointer; }
+    .rates tr:hover td{ background:#eef2ff; }
+    .rates tr.on td{ background:var(--rcT); color:var(--ink); box-shadow:inset 0 1.5px 0 var(--rc), inset 0 -1.5px 0 var(--rc); }
+    .rates tr.on td:first-child{ box-shadow:inset 0 1.5px 0 var(--rc), inset 0 -1.5px 0 var(--rc); }
+    .rates tr.on td:last-child{ box-shadow:inset 0 1.5px 0 var(--rc), inset 0 -1.5px 0 var(--rc), inset -1.5px 0 0 var(--rc); }
+    .ratesCard.compact .rates tr:not(.on){ display:none; }
+    .ratesCard.compact .rates thead{ display:none; }
+    .ratesCard.compact.none .rates tr{ display:table-row; }
+    .ratesCard .foot, .pCard .foot{ font-size:.72rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin-top:5px; }
+    .moreBtn{ appearance:none; border:none; background:none; color:var(--blue-dark); font-weight:900; font-size:.74rem; cursor:pointer; padding:0; }
+
+    /* receipts */
+    .rcpts{ display:grid; gap:6px; padding:0 6px; }
+    .rc{ position:relative; display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:12px; border:1.5px solid var(--border); background:#fff;
+      transition:transform .55s cubic-bezier(.3,.8,.3,1), background .3s ease, border-color .3s ease, opacity .3s ease; cursor:pointer; }
+    .rc:hover{ border-color:#c7d2fe; }
+    .rc:focus{ outline:none; } .rc:focus-visible{ box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .rc .ic{ width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:#f1f5f9; color:var(--line); flex:0 0 auto; font-weight:950; font-size:.9rem; }
+    .rc .nm{ flex:1 1 auto; min-width:0; font-weight:850; font-size:.86rem; color:var(--ink); line-height:1.2; }
+    .rc .nm small{ display:block; font-weight:750; font-size:.72rem; color:var(--muted); margin-top:1px; max-height:0; overflow:hidden; opacity:0; transition:max-height .35s ease, opacity .35s ease;
+      white-space:nowrap; text-overflow:ellipsis; }
+    .rc .amt{ font-family:var(--mathFont); font-weight:700; font-size:1.06rem; color:var(--ink); white-space:nowrap; }
+    .rc .gs{ position:absolute; right:-6px; top:-7px; font-size:.64rem; font-weight:950; border-radius:999px; padding:1px 6px; background:#fff; border:1.5px solid var(--border); color:var(--muted); }
+    .rc .gs:empty{ display:none; }
+    .rcpts.sorted .rc.yes{ transform:translateX(-6px); border-color:rgba(21,128,61,.45); background:rgba(34,197,94,.08); }
+    .rcpts.sorted .rc.yes .ic{ background:var(--ans); color:#fff; }
+    .rcpts.sorted .rc.no{ transform:translateX(6px); border-color:rgba(220,38,38,.35); background:rgba(220,38,38,.05); opacity:.72; }
+    .rcpts.sorted .rc.no .ic{ background:var(--myth); color:#fff; }
+    .rcpts.sorted .rc.no .amt{ text-decoration:line-through; color:var(--muted); }
+    .rcpts.sorted .rc .nm small{ max-height:1.5em; opacity:1; }
+    .rcpts.sorted .rc .gs.ok{ border-color:var(--ans); color:var(--ans); }
+    .rcpts.sorted .rc .gs.bad{ border-color:var(--myth); color:var(--myth); }
+    .rc .tagStd{ display:inline-block; font-size:.62rem; font-weight:950; text-transform:uppercase; letter-spacing:.05em; color:var(--r1); background:var(--r1T); border-radius:6px; padding:0 5px; margin-left:4px; vertical-align:1px; }
+    .rcSum{ display:none; margin-top:7px; border-top:1px dashed var(--border); padding-top:6px; font-size:.82rem; font-weight:850; color:var(--line); }
+    .rcSum.on{ display:block; }
+    .rcSum .row{ display:flex; justify-content:space-between; gap:8px; }
+    .rcSum .m{ font-family:var(--mathFont); font-weight:700; font-size:1.05em; }
+    .rcSum .row.tot{ color:var(--ink); font-weight:950; }
+
+    /* ATO table, payslip, return */
+    #atoCard .pHead{ flex-direction:column; align-items:flex-start; gap:1px; }
+    .ato{ width:100%; border-collapse:collapse; font-size:.86rem; }
+    .ato th{ font-size:.66rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:right; padding:3px 8px; border-bottom:1.5px solid var(--border); }
+    .ato th:first-child{ text-align:left; }
+    .ato td{ font-family:var(--mathFont); font-weight:700; font-size:1.02rem; color:var(--line); padding:4px 8px; text-align:right; border-bottom:1px solid #f1f5f9; transition:background .25s ease; }
+    .ato td:first-child{ text-align:left; }
+    .ato tr.on td{ background:var(--ansT); color:var(--ink); }
+    .ato tr.on td:last-child{ color:var(--ans); }
+    .slip{ display:grid; gap:4px; }
+    .slip .row{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:5px 9px; border-radius:9px; background:#f8fafc; font-weight:850; font-size:.86rem; color:var(--line); }
+    .slip .row .v{ font-family:var(--mathFont); font-weight:700; font-size:1.08rem; color:var(--ink); transition:opacity .3s ease; }
+    .slip .row .v.q{ color:var(--line-soft); }
+    .slip .row.net{ background:var(--ansT); color:var(--ink); }
+    .slip .row.net .v{ color:var(--ans); }
+    .slip .row.neg .v{ color:var(--myth); }
+
+    /* working */
+    .workCard{ flex:1 0 auto; min-height:150px; display:flex; flex-direction:column; padding:11px 13px 10px; }
+    .workScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .workEmpty{ font-size:.8rem; font-weight:750; color:var(--line-soft); padding:4px 2px; }
+    .sLine .m{ font-size:1.08rem; }
+    @media (max-width:980px){ .workCard{ min-height:0; } .workScroll{ overflow:visible; } }
+
+    /* the question card, on its own over the dulled page */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(920px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    .qFly.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 24px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r4)); }
+    .qHead{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-weight:950; font-size:1.45rem; color:#fff;
+      background:linear-gradient(135deg,var(--r1),var(--r2)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); }
+    .qTag{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase;
+      padding:7px 12px; border-radius:999px; background:var(--r2T); color:var(--r2); white-space:nowrap; }
+    .qTag svg{ width:15px; height:15px; }
+    .qSlotWrap{ text-align:center; padding:10px 0 14px; }
+    .qSlot{ visibility:hidden; color:var(--ink); line-height:1.38; font-weight:800; }
+    .qExtra{ display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:0 0 16px; }
+    .qExtra[hidden]{ display:none; }
+    .qExtra .rq{ display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:12px; border:1.5px dashed #cbd5e1; background:#f8fafc; font-weight:850; font-size:.9rem; color:var(--line); }
+    .qExtra .rq b{ font-family:var(--mathFont); font-weight:700; font-size:1.06rem; color:var(--ink); }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); flex-wrap:wrap; }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; text-align:center; color:var(--ink); line-height:1.38; font-weight:800;
+      pointer-events:none; will-change:transform; }
+    .qFly[hidden]{ display:none; }
+    @media (max-width:640px){ .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } }
+    .settingsMenu .selRow select{ max-width:190px; }
+    #toolsMenu{ min-width:330px; }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Income Tax and Take-home Pay</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">The steps</div>
+            <label class="sw"><input type="checkbox" id="slicesToggle" checked><span class="track"></span><span>Show the slices of income</span></label>
+            <p class="settingsNote">A strip under the axis cuts the income into the table's rows, each taxed at its own rate.</p>
+            <label class="sw"><input type="checkbox" id="avgToggle" checked><span class="track"></span><span>Finish with the average rate</span></label>
+            <p class="settingsNote">Tax &divide; income, drawn as a line from 0, beside the rate on the next $1.</p>
+            <label class="sw"><input type="checkbox" id="mythToggle"><span class="track"></span><span>Add the &ldquo;all of it is taxed more&rdquo; myth</span></label>
+            <p class="settingsNote">Shows the jump that would happen if crossing a threshold taxed every dollar at the new rate, and why the real line has none.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Questions</div>
+            <label class="selRow"><span>Tax on a year</span>
+              <select id="askA" aria-label="Questions for Tax on a year">
+                <option value="mix" selected>A mix</option>
+                <option value="tax">Find the tax</option>
+                <option value="back">Work backwards from the tax</option>
+                <option value="rise">A pay rise</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Deductions</span>
+              <select id="askB" aria-label="Questions for Deductions">
+                <option value="mix" selected>A mix</option>
+                <option value="ded">Sort receipts, find the tax</option>
+                <option value="two">Same deduction, two incomes</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Pay day</span>
+              <select id="askC" aria-label="Questions for Pay day">
+                <option value="mix" selected>A mix</option>
+                <option value="52">Paid weekly</option>
+                <option value="26">Paid fortnightly</option>
+                <option value="12">Paid monthly</option>
+                <option value="ret">A tax return</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="friendlyToggle" checked><span class="track"></span><span>Friendly numbers</span></label>
+            <p class="settingsNote">Incomes in hundreds, so the tax comes to whole dollars, and pay that divides evenly into weeks. Off: any income to the dollar.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Compare with</span>
+              <select id="cmpSel" aria-label="Draw another year's tax line too">
+                <option value="" selected>No other year</option>
+                <option value="2025-26">2025–26 rates</option>
+                <option value="2026-27">2026–27 rates</option>
+                <option value="2027-28">2027–28 rates</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <div class="settingsHead">Published tables and calculators</div>
+            <a class="toolLink" href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener"><span>ATO: tax rates for Australian residents<small>The table this graph is drawn from</small></span></a>
+            <a class="toolLink" href="https://www.ato.gov.au/tax-rates-and-codes/tax-table-weekly" target="_blank" rel="noopener"><span>ATO: weekly tax table<small>The amount an employer withholds from each week's pay</small></span></a>
+            <a class="toolLink" href="https://www.ato.gov.au/calculators-and-tools/tax-withheld-calculator" target="_blank" rel="noopener"><span>ATO: tax withheld calculator<small>Weekly, fortnightly or monthly pay, online</small></span></a>
+            <a class="toolLink" href="https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/standard-deduction-for-work-related-expenses" target="_blank" rel="noopener"><span>ATO: the $1,000 standard deduction<small>Work expenses from 2026&ndash;27</small></span></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink soon" aria-disabled="true"><span>Worksheet Creator<small>Coming soon</small></span></a>
+            <a class="toolLink soon" aria-disabled="true"><span>Student Quiz<small>Coming soon</small></span></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-5/number/earning-money/"><span>Earning Money: Wages and Salaries<small>Where the gross pay comes from</small></span></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/number/leave-loading/"><span>Leave Loading<small>Extra pay for annual leave</small></span></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/number/commission-piecework-royalties/"><span>Commission, Piecework and Royalties<small>Earning without a wage</small></span></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Part of the tool">
+            <button class="modeBtn" id="modeA" role="tab" aria-selected="true" type="button" title="Tax on a year (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M4 19l5-1.5 5-4 6.5-9"/><circle cx="14" cy="13.5" r="1.6"/></svg></span>
+              <span class="txt">Tax on a year<small>the tax rates graph</small></span>
+            </button>
+            <button class="modeBtn" id="modeB" role="tab" aria-selected="false" type="button" title="Deductions (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg></span>
+              <span class="txt">Deductions<small>receipts and taxable income</small></span>
+            </button>
+            <button class="modeBtn" id="modeC" role="tab" aria-selected="false" type="button" title="Pay day (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.4"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg></span>
+              <span class="txt">Pay day<small>PAYG tax from each pay</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-FIN-C-01</span>
+            <span class="yrWrap"><select class="yrSel" id="yearSel" aria-label="Tax year" title="Tax year">
+              <option value="2025-26">2025–26</option>
+              <option value="2026-27" selected>2026–27</option>
+              <option value="2027-28">2027–28</option>
+            </select></span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="row" data-m="A"><span class="lbl">Find</span><select id="ownFindA" aria-label="What to find"><option value="tax">The tax</option><option value="back">The income, from the tax</option><option value="rise">The tax on a pay rise</option></select></div>
+                <div class="row" data-m="A" id="ownIncRow"><span class="lbl" id="ownIncLbl">Taxable income</span><span class="unit">$</span><input id="ownInc" type="number" inputmode="numeric" step="100" aria-label="Taxable income in dollars"></div>
+                <div class="row" data-m="A" id="ownTaxRow" hidden><span class="lbl">Tax paid</span><span class="unit">$</span><input id="ownTax" type="number" inputmode="decimal" step="10" aria-label="Tax paid in dollars"></div>
+                <div class="row" data-m="A" id="ownRiseRow" hidden><span class="lbl">Pay rise</span><span class="unit">$</span><input id="ownRise" type="number" inputmode="numeric" step="100" aria-label="Pay rise in dollars"></div>
+                <div class="row" data-m="B"><span class="lbl">Income</span><span class="unit">$</span><input id="ownG" type="number" inputmode="numeric" step="100" aria-label="Income in dollars"></div>
+                <div class="row" data-m="B"><span class="lbl">Work expenses</span><span class="unit">$</span><input id="ownW" type="number" inputmode="numeric" step="10" aria-label="Work expenses in dollars"></div>
+                <div class="row" data-m="B"><span class="lbl">Union fees</span><span class="unit">$</span><input id="ownU" type="number" inputmode="numeric" step="10" aria-label="Union fees in dollars"></div>
+                <div class="row" data-m="B"><span class="lbl">Donations</span><span class="unit">$</span><input id="ownDn" type="number" inputmode="numeric" step="10" aria-label="Donations in dollars"></div>
+                <div class="row" data-m="C"><span class="lbl">Find</span><select id="ownFindC" aria-label="What to find"><option value="pay">Tax on each pay</option><option value="ret">A tax return</option></select></div>
+                <div class="row" data-m="C"><span class="lbl">Salary</span><span class="unit">$</span><input id="ownS" type="number" inputmode="numeric" step="100" aria-label="Salary for a year in dollars"><span class="unit">a year</span></div>
+                <div class="row" data-m="C" id="ownPerRow"><span class="lbl">Paid</span><select id="ownPer" aria-label="How often"><option value="52">Weekly</option><option value="26">Fortnightly</option><option value="12">Monthly</option></select></div>
+                <div class="row" data-m="C" id="ownDRow" hidden><span class="lbl">Deductions</span><span class="unit">$</span><input id="ownD" type="number" inputmode="numeric" step="10" aria-label="Deductions in dollars"></div>
+                <div class="note" id="ownNote"></div>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="qWords" id="qWords"><div class="qwFold"><span class="qwIn" id="qWordsIn"></span></div></div>
+        <div class="stmt" id="stmt" aria-live="polite"><span class="stmtIn" id="stmtIn"></span></div>
+        <div class="boardWrap" id="boardWrap">
+          <svg id="board" role="img" aria-label="Graph of tax payable against taxable income" tabindex="0"></svg>
+          <button class="probeX" id="probeX" type="button" hidden title="Take the marker off the graph (Esc)">&times; Clear</button>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card pCard" id="rcptCard" hidden aria-label="Receipts">
+          <div class="pHead"><span class="pTitle">Receipts</span><span class="pSub" id="rcptSub">Click one to guess: claim or not?</span></div>
+          <div class="rcpts" id="rcpts"></div>
+          <div class="rcSum" id="rcSum"></div>
+        </section>
+        <section class="card pCard ratesCard" id="ratesCard" aria-label="Resident tax rates">
+          <div class="pHead"><span class="pTitle" id="ratesTitle">Resident tax rates 2026–27</span><button class="moreBtn" id="ratesMore" type="button" hidden>Show all</button></div>
+          <table class="rates" id="rates"><thead><tr><th>Taxable income</th><th>Tax on this income</th></tr></thead><tbody id="ratesBody"></tbody></table>
+          <div class="foot" id="ratesFoot"></div>
+        </section>
+        <section class="card pCard" id="atoCard" hidden aria-label="ATO weekly tax table">
+          <div class="pHead"><span class="pTitle">ATO weekly tax table</span><span class="pSub" id="atoTitle">2026–27</span></div>
+          <table class="ato" id="ato"><thead><tr><th>Weekly earnings</th><th>Amount to withhold</th></tr></thead><tbody id="atoBody"></tbody></table>
+          <div class="foot" id="atoFoot"></div>
+        </section>
+        <section class="card pCard" id="slipCard" hidden aria-label="Payslip">
+          <div class="pHead"><span class="pTitle" id="slipTitle">Payslip</span><span class="pSub" id="slipSub"></span></div>
+          <div class="slip" id="slip"></div>
+        </section>
+        <section class="card workCard" aria-label="The working">
+          <div class="pHead"><span class="pTitle">The working</span><span class="pCount" id="workCount"></span></div>
+          <div class="workScroll" id="workScroll"><div id="work"></div></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qSlot">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho" id="qWho"></div>
+          <span class="qTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M4 19l5-1.5 5-4 6.5-9"/></svg><span id="qTagT">Income tax</span></span>
+        </div>
+        <div class="qSlotWrap" id="qSlotWrap"><div class="qSlot" id="qSlot"><span class="qwIn" id="qSlotIn"></span></div></div>
+        <div class="qExtra" id="qExtra" hidden></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <button class="small" id="qExplore" type="button" title="Put the question away and drag along the graph">Just explore the graph</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true"><span class="qwIn" id="qFlyIn"></span></div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const roundTo = (v, s) => Math.round(v / s) * s;
+
+  /* ---------------- money: dollars, shown to the cent only when there are cents ---------------- */
+  const r2 = v => Math.round(v * 100 + (v >= 0 ? 1e-6 : -1e-6)) / 100;
+  function money(v, dp){
+    const neg = v < -.004, a = Math.abs(r2(v));
+    let d = Math.floor(a + 1e-9), c = Math.round((a - d) * 100); if(c === 100){ d++; c = 0; }
+    return (neg ? "−" : "") + "$" + d.toLocaleString("en-AU") + (c || dp === 2 ? "." + String(c).padStart(2, "0") : "");
+  }
+  const M = v => money(v), M2 = v => money(v, 2);
+  const hasC = v => Math.abs(r2(v) - Math.round(r2(v))) > .004;
+  const Mx = v => hasC(v) ? M2(v) : M(v);
+  const cts = r => Math.round(r * 100) + "c";
+  const dec = r => r.toFixed(2);
+  const pctS = v => (+(v * 100).toFixed(1)) + "%";
+  const nb = s => String(s).replace(/ /g, "&nbsp;");
+  const A$ = v => `<b class="cA">${v}</b>`;
+
+  /* ---------------- the tax rates (ATO, Australian residents; the Medicare levy is separate) ----------------
+     2025–26 and 2026–27: ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents. 2027–28: legislated in the
+     Treasury Laws Amendment (More Cost of Living Relief) Act 2025 (14% on the first bracket). The bases are computed
+     from the rates, so every row of every year is consistent: 15c × $26,800 = $4,020 and so on.
+     payg = Schedule 1, Scale 2 (tax-free threshold claimed; includes the Medicare levy), weekly coefficients [less than, a, b]:
+     withholding y = a·x − b with x = weekly earnings in whole dollars + 99c, rounded to the nearest dollar.
+     The ATO publishes the 2027–28 schedule in June 2027, so that year has none yet. */
+  const YRS = {
+    "2025-26":{ lab:"2025–26", r:[.16, .30, .37, .45], std:false,
+      payg:[[361, 0, 0], [500, .16, 57.8462], [625, .26, 107.8462], [721, .18, 57.8462], [865, .189, 64.3365], [1282, .3227, 180.0385], [2596, .32, 176.5769], [3653, .39, 358.3077], [Infinity, .47, 650.6154]] },
+    "2026-27":{ lab:"2026–27", r:[.15, .30, .37, .45], std:true,
+      payg:[[362, 0, 0], [538, .15, 54.3462], [673, .25, 108.2135], [721, .17, 54.3473], [865, .179, 60.8377], [1282, .3227, 185.1935], [2596, .32, 181.7319], [3653, .39, 363.4627], [Infinity, .47, 655.7704]] },
+    "2027-28":{ lab:"2027–28", r:[.14, .30, .37, .45], std:true, payg:null }
+  };
+  const TH = [0, 18200, 45000, 135000, 190000];
+  const RC = ["var(--r0)", "var(--r1)", "var(--r2)", "var(--r3)", "var(--r4)"];
+  const RCT = ["var(--r0T)", "var(--r1T)", "var(--r2T)", "var(--r3T)", "var(--r4T)"];
+  const MEDI = .02;
+  const ROWS = {};
+  const yr = () => S.set.year;
+  function rows(y){
+    y = y || yr();
+    if(ROWS[y]) return ROWS[y];
+    const out = []; let base = 0;
+    for(let i = 0; i < 5; i++){
+      const lo = TH[i], hi = i < 4 ? TH[i + 1] : Infinity, r = i ? YRS[y].r[i - 1] : 0;
+      out.push({ i, lo, hi, r, base });
+      if(hi < Infinity) base = r2(base + r * (hi - lo));
+    }
+    return (ROWS[y] = out);
+  }
+  function rowOf(x, y){ const R = rows(y); for(let i = 4; i > 0; i--) if(x > R[i].lo + 1e-9) return R[i]; return R[0]; }
+  const taxF = (x, y) => { const R = rowOf(x, y); return R.base + R.r * (x - R.lo); };
+  const tax = (x, y) => r2(taxF(x, y));
+  function taxInv(T, y){
+    const R = rows(y); if(T <= 0) return TH[1];
+    for(let i = 4; i > 0; i--) if(T > R[i].base + 1e-9) return R[i].lo + (T - R[i].base) / R[i].r;
+    return TH[1];
+  }
+  const myth = (x, y) => rowOf(x, y).r * x;
+  const medi = x => r2(MEDI * x);
+  function rowRange(R){ return R.i === 0 ? "0 – $18,200" : R.hi === Infinity ? `${M(R.lo + 1)} and over` : `${M(R.lo + 1)} – ${M(R.hi)}`; }
+  function rowRule(R){ return R.i === 0 ? "Nil" : (R.base ? `${M(R.base)} plus ` : "") + `${cts(R.r)} for each $1 over ${M(R.lo)}`; }
+  /* pieces of income between a and b (a < b), cut at the thresholds */
+  function pieces(a, b, y){
+    const out = []; let x = a;
+    while(x < b - 1e-9){
+      const R = rowOf(x + 1e-6, y), e = Math.min(b, R.hi);
+      out.push({ a:x, b:e, r:R.r, i:R.i, d:e - x, t:r2(R.r * (e - x)) });
+      x = e;
+    }
+    return out;
+  }
+
+  /* PAYG withholding, Schedule 1 Scale 2 */
+  function wk(E, y){
+    const P = YRS[y || yr()].payg; if(!P) return null;
+    const x = Math.floor(E + 1e-9) + .99;
+    for(const [up, a, b] of P) if(x < up){ if(!a) return 0; return Math.max(0, Math.floor(Math.round((a * x - b) * 1e6) / 1e6 + .5)); }
+    return null;
+  }
+  function wkLine(E, y){ const P = YRS[y || yr()].payg; if(!P) return null; for(const [up, a, b] of P) if(E < up) return Math.max(0, a * E - b); return null; }
+  const fixMonth = m => { m = r2(m); return Math.round(m * 100) % 100 === 33 ? r2(m + .01) : m; };
+  function weekOf(pay, per){ return per === 52 ? Math.floor(pay + 1e-9) : per === 26 ? Math.floor(pay / 2 + 1e-9) : Math.floor(fixMonth(pay) * 3 / 13 + 1e-9); }
+  function withFor(pay, per, y){
+    y = y || yr(); if(!YRS[y].payg) return null;
+    const w = wk(weekOf(pay, per), y);
+    return per === 52 ? w : per === 26 ? 2 * w : Math.floor(w * 13 / 3 + .5);
+  }
+
+  /* ---------------- people ---------------- */
+  const NAMES = ["Priya","Marco","Amira","Jordan","Mia","Tane","Leo","Aisha","Noah","Grace","Hassan","Ella","Kai","Zara","Oliver","Sana","Billy","Chloe","Ben","Lily","Nadia","Jo","Ruben","Mei","Liam","Ava","Omar","Isla","Jack","Ruby"];
+  const JOBS = [
+    { k:"barista", t:"a part-time barista", lo:9000, hi:17800, ex:["course"] },
+    { k:"retail", t:"a retail assistant", lo:24000, hi:44500, ex:["course", "suitW"] },
+    { k:"apprentice", t:"an apprentice electrician", lo:30000, hi:46000, ex:["tools", "boots", "hivis", "course"] },
+    { k:"farmhand", t:"a farmhand", lo:47000, hi:62000, ex:["boots", "tools", "hivis"] },
+    { k:"childcare", t:"an early childhood educator", lo:52000, hi:66000, ex:["course", "books", "class"] },
+    { k:"chef", t:"a chef", lo:56000, hi:74000, ex:["knives", "chefu", "course"] },
+    { k:"designer", t:"a graphic designer", lo:60000, hi:88000, ex:["software", "laptop", "wfh"] },
+    { k:"truckie", t:"a truck driver", lo:64000, hi:90000, ex:["hivis", "tolls", "boots"] },
+    { k:"nurse", t:"a nurse", lo:68000, hi:98000, ex:["scrubs", "course", "books"] },
+    { k:"plumber", t:"a plumber", lo:70000, hi:112000, ex:["tools", "boots", "hivis", "course"] },
+    { k:"electrician", t:"an electrician", lo:72000, hi:110000, ex:["tools", "boots", "hivis", "course"] },
+    { k:"police", t:"a police officer", lo:78000, hi:106000, ex:["boots", "course", "books"] },
+    { k:"physio", t:"a physiotherapist", lo:78000, hi:104000, ex:["course", "books", "wfh"] },
+    { k:"teacher", t:"a teacher", lo:80000, hi:124000, ex:["class", "course", "wfh"] },
+    { k:"pharmacist", t:"a pharmacist", lo:90000, hi:120000, ex:["course", "books", "wfh"] },
+    { k:"developer", t:"a software developer", lo:95000, hi:160000, ex:["laptop", "course", "wfh"] },
+    { k:"engineer", t:"a mining engineer", lo:140000, hi:230000, ex:["hivis", "boots", "course"] },
+    { k:"pilot", t:"an airline pilot", lo:150000, hi:260000, ex:["course", "books"] },
+    { k:"surgeon", t:"a surgeon", lo:240000, hi:420000, ex:["course", "books"] }
+  ];
+  const EXP = {
+    tools:{ n:"Tools and equipment", k:"work", lo:250, hi:900, why:"Used to earn the income" },
+    boots:{ n:"Safety boots", k:"work", lo:140, hi:260, why:"Protective clothing for work" },
+    hivis:{ n:"Hi-vis work shirts", k:"work", lo:80, hi:180, why:"Protective clothing for work" },
+    scrubs:{ n:"Scrubs with the hospital's logo", k:"work", lo:120, hi:240, why:"A uniform with the employer's logo" },
+    course:{ n:"A course for work", k:"work", lo:250, hi:700, why:"Study linked to the job" },
+    books:{ n:"Textbooks for work", k:"work", lo:60, hi:180, why:"Used to earn the income" },
+    wfh:{ n:"Working from home costs", k:"work", lo:150, hi:450, why:"Power and internet while working from home" },
+    laptop:{ n:"Laptop (the work share)", k:"work", lo:400, hi:950, why:"The part used for work" },
+    knives:{ n:"Chef's knives", k:"work", lo:160, hi:380, why:"Tools used to earn the income" },
+    chefu:{ n:"Chef's uniform", k:"work", lo:100, hi:200, why:"A uniform for work" },
+    class:{ n:"Classroom resources", k:"work", lo:150, hi:450, why:"Bought for work and not paid back" },
+    tolls:{ n:"Tolls between work sites", k:"work", lo:90, hi:350, why:"Travel between work sites" },
+    software:{ n:"Design software", k:"work", lo:250, hi:650, why:"Used to earn the income" },
+    suitW:{ n:"Name badge and work polo", k:"work", lo:40, hi:90, why:"A uniform with the shop's logo" },
+    union:{ n:"Union fees", k:"extra", lo:300, hi:700, why:"Claimed as well as work expenses" },
+    assoc:{ n:"Professional association fee", k:"extra", lo:150, hi:450, why:"Claimed as well as work expenses" },
+    donate:{ n:"Donation to a registered charity", k:"extra", lo:50, hi:500, why:"A gift to a registered charity" },
+    agent:{ n:"Tax agent's fee", k:"extra", lo:120, hi:260, why:"The cost of doing a tax return" },
+    drive:{ n:"Driving from home to work", k:"no", lo:800, hi:2400, why:"Trips between home and work are private" },
+    lunch:{ n:"Lunches at work", k:"no", lo:900, hi:2000, why:"Food is a private expense" },
+    suit:{ n:"A suit to wear to work", k:"no", lo:250, hi:600, why:"Everyday clothes are private, even worn to work" },
+    care:{ n:"Childcare", k:"no", lo:2000, hi:6000, why:"Childcare is a private expense" },
+    fine:{ n:"Parking fine", k:"no", lo:90, hi:180, why:"Fines can't be claimed" },
+    raffle:{ n:"Charity raffle tickets", k:"no", lo:20, hi:60, why:"Not a gift: there was a chance to win" },
+    gym:{ n:"Gym membership", k:"no", lo:500, hi:900, why:"Keeping fit is private" }
+  };
+  const UNION = ["apprentice", "farmhand", "childcare", "chef", "truckie", "nurse", "plumber", "electrician", "police", "teacher", "retail"];
+  const ASSOC = ["nurse", "physio", "pharmacist", "engineer", "developer", "teacher", "designer", "pilot", "surgeon"];
+  const jobFor = x => { const c = JOBS.filter(j => x >= j.lo && x <= j.hi); return c.length ? pick(c) : null; };
+  function who(x, avoid){
+    let name = pick(NAMES); for(let t = 0; t < 6 && (name === S.lastName || (avoid && avoid.includes(name))); t++) name = pick(NAMES);
+    if(!avoid) S.lastName = name;
+    const j = jobFor(x);
+    return { name, job:j ? j.t : "", jk:j ? j.k : "" };
+  }
+
+  /* ---------------- state ---------------- */
+  const STORE = "mmt.incomeTax.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, lastName:"", explore:false, hov:-1, guess:{},
+    probe:{ on:false, x:0, w:0, drag:false, hover:null, last:null },
+    set:{ mode:"A", year:"2026-27", cmp:"", slices:true, avg:true, myth:false, askA:"mix", askB:"mix", askC:"mix", friendly:true }
+  };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(!YRS[S.set.year]) S.set.year = "2026-27";
+  if(!["A", "B", "C"].includes(S.set.mode)) S.set.mode = "A";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+
+  /* ---------------- questions ----------------
+     q.mode A: type "tax" { X } · "back" { X } (the tax is shown, the income found) · "rise" { X, D }
+     q.mode B: type "ded" { G, chips[] } · "two" { P:[{name,job,X},{…}], D }
+     q.mode C: type "pay" { Sal, per } · "ret" { Sal, D }
+     prep() works every number out for the year on the board, so switching the year keeps the question. */
+  const fr = () => S.set.friendly;
+  function incomeIn(lo, hi, step){ step = step || (fr() ? 100 : 1); return roundTo(rnd(Math.ceil(lo / step), Math.floor(hi / step)) * step, step); }
+  function makeA(force){
+    let type = force || S.set.askA;
+    if(type === "mix"){ const u = Math.random(); type = u < .55 ? "tax" : u < .8 ? "back" : "rise"; }
+    if(type === "tax"){
+      const u = Math.random(), band = u < .1 ? [9000, 18000] : u < .3 ? [21000, 44800] : u < .8 ? [46000, 131000] : u < .92 ? [138000, 186000] : [196000, 380000];
+      const X = incomeIn(band[0], band[1]), p = who(X);
+      return { mode:"A", type, X, ...p };
+    }
+    if(type === "back"){
+      const u = Math.random(), band = u < .25 ? [22000, 44000] : u < .85 ? [48000, 130000] : [140000, 185000];
+      const X = incomeIn(band[0], band[1], fr() ? 1000 : 100), p = who(X);
+      return { mode:"A", type, X, ...p };
+    }
+    /* a pay rise: usually inside one row, sometimes across a threshold */
+    const cross = Math.random() < .3;
+    let X, D;
+    if(cross){
+      const t = pick([45000, 45000, 135000, 18200]);
+      D = pick([2000, 3000, 4000, 5000, 6000]);
+      X = t - roundTo(D * (.25 + Math.random() * .5), fr() ? 500 : 100);
+    } else {
+      const band = pick([[24000, 40000], [48000, 70000], [70000, 125000], [140000, 180000]]);
+      D = pick([1000, 2000, 2500, 3000, 4000, 5000]);
+      X = incomeIn(band[0], band[1] - D, 1000);
+    }
+    const p = who(X);
+    return { mode:"A", type:"rise", X, D, ...p };
+  }
+  function amt(e){ const E = EXP[e]; return fr() ? roundTo(rnd(E.lo, E.hi), 10) : rnd(E.lo, E.hi); }
+  function makeB(force){
+    let type = force || S.set.askB;
+    if(type === "mix") type = Math.random() < .78 ? "ded" : "two";
+    if(type === "two"){
+      const D = pick([500, 1000, 1000, 1500, 2000]);
+      const XA = incomeIn(18200 + D + 3000, 44000, 1000), XB = Math.random() < .7 ? incomeIn(135000 + D + 3000, 186000, 1000) : incomeIn(195000 + D, 320000, 1000);
+      const a = who(XA), b = who(XB, [a.name]);
+      return { mode:"B", type, D, P:[{ X:XA, ...a }, { X:XB, ...b }] };
+    }
+    const pool = JOBS.filter(j => j.lo >= 30000 && j.hi <= 240000);
+    for(let t = 0; t < 200; t++){
+      const j = pick(pool), small = YRS[yr()].std && Math.random() < .45;
+      const work = shuffle(j.ex).slice(0, rnd(2, Math.min(3, j.ex.length)));
+      const chips = work.map(e => ({ e, v:amt(e) }));
+      const W = chips.reduce((s, c) => s + c.v, 0);
+      if(small ? W >= 1000 : W < 1100) continue;
+      const extras = [];
+      if(UNION.includes(j.k) && Math.random() < .55) extras.push("union");
+      if(ASSOC.includes(j.k) && Math.random() < .35) extras.push("assoc");
+      if(Math.random() < .45) extras.push("donate");
+      if(Math.random() < .2) extras.push("agent");
+      extras.slice(0, 2).forEach(e => chips.push({ e, v:amt(e) }));
+      shuffle(["drive", "lunch", "suit", "care", "fine", "raffle", "gym"]).slice(0, rnd(1, 2)).forEach(e => chips.push({ e, v:amt(e) }));
+      if(chips.length > 6) chips.length = 6;
+      const D = claimOf(chips, yr()).D;
+      const cross = Math.random() < .2;
+      let G;
+      if(cross){
+        const ts = [45000, 135000].filter(t => t > j.lo && t < j.hi + D);
+        if(!ts.length) continue;
+        const th = pick(ts);
+        G = th + roundTo(rnd(Math.ceil(D * .2), Math.floor(D * .7)), fr() ? 100 : 1);
+      } else G = incomeIn(j.lo, j.hi);
+      const X = G - D;
+      if(X <= 18200 + 500) continue;
+      if(!cross && rowOf(X).i !== rowOf(G).i) continue;
+      const p = who(G); p.job = j.t; p.jk = j.k;
+      return { mode:"B", type:"ded", G, chips:shuffle(chips), ...p };
+    }
+    return { mode:"B", type:"ded", G:72500, name:"Marco", job:"an electrician", jk:"electrician",
+      chips:[{ e:"tools", v:640 }, { e:"drive", v:1200 }, { e:"union", v:480 }, { e:"boots", v:190 }, { e:"donate", v:150 }] };
+  }
+  /* what can be claimed: from 2026–27 work expenses of $1,000 or less are replaced by the $1,000 standard deduction */
+  function claimOf(chips, y){
+    const W = chips.filter(c => EXP[c.e].k === "work").reduce((s, c) => s + c.v, 0);
+    const Ex = chips.filter(c => EXP[c.e].k === "extra").reduce((s, c) => s + c.v, 0);
+    const std = YRS[y].std && W < 1000;
+    const workClaim = std ? 1000 : W;
+    return { W, Ex, std, workClaim, D:workClaim + Ex };
+  }
+  function makeC(force){
+    let type = force || S.set.askC;
+    if(type === "mix"){ const u = Math.random(); type = u < .38 ? "52" : u < .62 ? "26" : u < .8 ? "12" : "ret"; }
+    if(type === "ret"){
+      const w = fr() ? roundTo(rnd(1350, 2500), 10) : rnd(1350, 2500), Sal = fr() ? w * 52 : roundTo(w * 52, 100);
+      const D = fr() ? roundTo(rnd(400, 3200), 10) : rnd(400, 3200);
+      const p = who(Sal);
+      return { mode:"C", type:"ret", Sal, D, ...p };
+    }
+    const per = +type;
+    let Sal;
+    if(fr()){
+      if(per === 52) Sal = roundTo(rnd(800, 2600), 10) * 52;
+      else if(per === 26) Sal = roundTo(rnd(1700, 5000), 20) * 26;
+      else Sal = roundTo(rnd(3800, 11000), 100) * 12;
+    } else Sal = roundTo(rnd(42000, 135000), 100);
+    const p = who(Sal);
+    return { mode:"C", type:"pay", Sal, per, ...p };
+  }
+  function makeQ(){ const m = S.set.mode; return m === "B" ? makeB() : m === "C" ? makeC() : makeA(); }
+
+  function prep(q){
+    const y = yr(), n = {};
+    if(q.type === "tax"){ n.R = rowOf(q.X, y); n.T = tax(q.X, y); n.over = q.X - n.R.lo; n.part = r2(n.R.r * n.over); n.avg = n.T / q.X; n.myth = r2(myth(q.X, y)); }
+    if(q.type === "back"){ n.T = tax(q.X, y); n.R = rowOf(q.X, y); n.part = r2(n.T - n.R.base); n.over = q.X - n.R.lo; }
+    if(q.type === "rise"){ n.X1 = q.X + q.D; n.T0 = tax(q.X, y); n.T1 = tax(n.X1, y); n.extra = r2(n.T1 - n.T0); n.keep = r2(q.D - n.extra); n.pc = pieces(q.X, n.X1, y); n.R0 = rowOf(q.X, y); n.R1 = rowOf(n.X1, y); }
+    if(q.type === "ded"){
+      Object.assign(n, claimOf(q.chips, y));
+      n.X = q.G - n.D; n.R = rowOf(n.X, y); n.T = tax(n.X, y); n.over = n.X - n.R.lo; n.part = r2(n.R.r * n.over);
+      n.TG = tax(q.G, y); n.saved = r2(n.TG - n.T); n.pc = pieces(n.X, q.G, y);
+    }
+    if(q.type === "two"){ n.P = q.P.map(p => { const X1 = p.X - q.D, T0 = tax(p.X, y), T1 = tax(X1, y); return { X1, T0, T1, saved:r2(T0 - T1), R:rowOf(p.X, y), pc:pieces(X1, p.X, y) }; }); n.diff = r2(n.P[1].saved - n.P[0].saved); }
+    if(q.type === "pay"){
+      n.per = q.per; n.pay = q.Sal / q.per; n.R = rowOf(q.Sal, y); n.T = tax(q.Sal, y); n.over = q.Sal - n.R.lo;
+      n.Tp = n.T / q.per; n.mp = MEDI * n.pay; n.est = r2(r2(n.Tp) + r2(n.mp));
+      n.E0 = weekOf(n.pay, q.per); n.w = wk(n.E0, y); n.with = withFor(n.pay, q.per, y);
+      n.wd = n.with == null ? Math.round(n.est) : n.with;
+      n.net = r2(r2(n.pay) - n.wd);
+    }
+    if(q.type === "ret"){
+      n.per = 52; n.pay = q.Sal / 52; n.E0 = Math.floor(n.pay + 1e-9);
+      n.w = wk(n.E0, y); if(n.w == null) n.w = Math.round((tax(q.Sal, y) + MEDI * q.Sal) / 52);
+      n.Wd = 52 * n.w; n.X = q.Sal - q.D; n.R = rowOf(n.X, y); n.T = tax(n.X, y); n.over = n.X - n.R.lo; n.M = medi(n.X); n.due = r2(n.T + n.M); n.diff = r2(n.Wd - n.due);
+    }
+    q.n = n;
+    return q;
+  }
+
+  /* ---------------- the steps ----------------
+     A step is a STATE: the elements on the graph (each with an id), the camera (cam = the largest income on screen),
+     wk (0 a year, 1 a pay period), the highlighted row of the table, and what the panel shows. Everything on screen
+     blends from step k−1 to step k, so Back plays every move in reverse. */
+  let ST = [];
+  const camFor = x => { const v = Math.max(60000, x * 1.3), p = Math.pow(10, Math.floor(Math.log10(v))); for(const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if(m * p >= v - 1e-6) return m * p; return 10 * p; };
+  function builder(cam){
+    let sc = [];
+    const B = {
+      ST:[],
+      add(...els){ els.forEach(e => { sc = sc.filter(o => o.id !== e.id); sc.push(e); }); return B; },
+      upd(id, p){ sc = sc.map(o => o.id === id ? Object.assign({}, o, p) : o); return B; },
+      drop(...ids){ sc = sc.filter(o => !ids.includes(o.id)); return B; },
+      step(s){
+        const prev = B.ST[B.ST.length - 1] || { cam, wk:0, per:52, hi:-1, panel:{} };
+        B.ST.push(Object.assign({ cam:prev.cam, wk:prev.wk, per:prev.per, hi:prev.hi }, s, { panel:Object.assign({}, prev.panel, s.panel || {}), sc:sc.map(o => Object.assign({}, o)) }));
+        return B;
+      }
+    };
+    return B;
+  }
+  const E = {
+    band:(i) => ({ id:"band", k:"band", row:i, a:1 }),
+    mk:(id, x, o) => Object.assign({ id, k:"mk", x, a:1, pa:1, cv:0 }, o),
+    gh:(id, x, o) => Object.assign({ id, k:"gh", x, a:1, cv:0 }, o),
+    base:(R) => ({ id:"base", k:"base", x:R.lo, y:R.base, row:R.i, a:1 }),
+    run:(x0, x1, y, lab, col) => ({ id:"run", k:"run", x0, x1, y, lab, col, a:1 }),
+    rise:(x, y0, y1, lab, col, id) => ({ id:id || "rise", k:"rise", x, y0, y1, lab, col, a:1 }),
+    ybr:(y0, y1, lab) => ({ id:"ybr", k:"ybr", y0, y1, lab, a:1 }),
+    yin:(y) => ({ id:"yin", k:"yin", y, a:1 }),
+    sl:(x) => ({ id:"sl", k:"sl", x, a:1 }),
+    stack:(x) => ({ id:"stack", k:"stack", x, a:1 }),
+    ray:(x) => ({ id:"ray", k:"ray", x, a:1 }),
+    myth:(x) => ({ id:"myth", k:"myth", x, a:1 }),
+    med:() => ({ id:"med", k:"med", a:1 }),
+    ato:() => ({ id:"ato", k:"ato", a:1 }),
+    tri:(id, x0, x1, col, labs) => ({ id, k:"tri", x0, x1, col, labs, a:1 }),
+    lvl:(y, lab) => ({ id:"lvl", k:"lvl", y, lab, a:1 })
+  };
+  const slOn = () => S.set.slices;
+
+  /* the row of the table as a calculation: “$4,020 + 0.30 × $23,400” */
+  const rowCalc = (R, over) => R.i === 0 ? "$0" : R.base ? `${M(R.base)} + ${dec(R.r)} × ${M(over)}` : `${dec(R.r)} × ${M(over)}`;
+  const baseTip = (R, y) => {
+    if(R.i <= 1) return R.i ? "The first $18,200 is tax-free, so the tax starts at $0." : "";
+    const P = rows(y)[R.i - 1];
+    return `${M(R.base)} is the tax on the first ${M(R.lo)}: ${P.base ? M(P.base) + " + " : ""}${dec(P.r)} × ${M(R.lo - P.lo)} = ${M(R.base)}.`;
+  };
+
+  function buildSteps(){
+    const q = S.q, n = q.n, y = yr();
+    let B;
+    if(q.type === "tax"){
+      const R = n.R, X = q.X;
+      B = builder(camFor(X));
+      B.step({ t:"The question", m:`Tax on ${M(X)}?` });
+      B.add(E.band(R.i), E.mk("m", X, { pa:0 })).step({ t:"Find the income", btn:"Find the income", hi:R.i,
+        m:`Taxable income ${M(X)}`, tip:`${M(X)} is in the row ${rowRange(R)}: the ${R.i ? cts(R.r) : "tax-free"} part of the line.` });
+      if(R.i === 0){
+        B.upd("m", { pa:1, ans:1 }).step({ t:"Read its row", btn:"Read its row", m:`The first $18,200 is tax-free: tax ${A$("$0")}`,
+          tip:"The line is flat here: a gradient of 0. Not one cent of tax until the income passes $18,200." });
+      } else {
+        const b1 = R.i === 1;
+        B.add(E.base(R)); if(slOn()) B.add(E.sl(R.lo));
+        B.step({ t:"Read its row", btn:"Read its row", m:rowRule(R), tip:b1 ? "The first $18,200 is tax-free, then 15c of tax for every $1 above it." : baseTip(R, y) });
+        B.add(E.run(R.lo, X, R.base, `${M(n.over)} over ${M(R.lo)}`, RC[R.i])); if(slOn()) B.upd("sl", { x:X });
+        B.step({ t:`How much is over ${M(R.lo)}?`, btn:"How much is over?", m:`${M(X)} − ${M(R.lo)} = ${M(n.over)}`,
+          tip:`Only these ${M(n.over)} are taxed at ${cts(R.r)} in the dollar.` });
+        if(b1){
+          B.add(E.rise(X, 0, n.T, `× ${dec(R.r)} = ${Mx(n.part)}`, RC[R.i])).upd("m", { pa:1, ans:1 }).add(E.stack(X));
+          B.step({ t:"Tax on the part over", btn:"Tax on the part over", m:`${dec(R.r)} × ${M(n.over)} = ${A$(Mx(n.T))}`,
+            tip:`The line rises ${cts(R.r)} for each $1 across: its gradient is ${dec(R.r)}.` });
+        } else {
+          B.add(E.rise(X, R.base, n.T, `× ${dec(R.r)} = ${Mx(n.part)}`, RC[R.i]));
+          B.step({ t:"Tax on the part over", btn:"Tax on the part over", m:`${dec(R.r)} × ${M(n.over)} = ${Mx(n.part)}`,
+            tip:`The line rises ${cts(R.r)} for each $1 across: its gradient is ${dec(R.r)}.` });
+          B.upd("m", { pa:1, ans:1 }).add(E.stack(X));
+          B.step({ t:"Add the two parts", btn:"Add them", m:`${M(R.base)} + ${Mx(n.part)} = ${A$(Mx(n.T))}`,
+            tip:`Tax on the first ${M(R.lo)}, plus tax on the ${M(n.over)} over it. The point is on the line.` });
+        }
+        if(S.set.avg){
+          B.add(E.ray(X)).step({ t:"The average rate", btn:"The average rate", m:`${Mx(n.T)} ÷ ${M(X)} ≈ ${pctS(n.avg)}`,
+            tip:`${(+(n.avg * 100).toFixed(1))}c of each $1 on average, but ${cts(R.r)} on the next $1: the rate in the table is the marginal rate.` });
+        }
+        if(S.set.myth){
+          B.drop("ray").add(E.myth(X)).step({ t:"A myth", btn:"A myth", m:`Not ${dec(R.r)} × ${M(X)} = ${Mx(n.myth)}`,
+            tip:`Only the dollars over ${M(R.lo)} are taxed at ${cts(R.r)}, so the real line has no jump.` });
+        }
+      }
+    }
+    else if(q.type === "back"){
+      const R = n.R, X = q.X;
+      B = builder(camFor(X));
+      B.step({ t:"The question", m:`Tax ${Mx(n.T)}: income?` });
+      B.add(E.yin(n.T)).step({ t:"Find the tax", btn:"Find the tax", m:`Tax ${Mx(n.T)}`, tip:"Start on the tax axis and go across to the line." });
+      const nb2 = rows(y)[R.i + 1];
+      B.add(E.base(R), E.band(R.i)).step({ t:"Which row?", btn:"Which row?", hi:R.i,
+        m:nb2 ? `${M(R.base)} < ${Mx(n.T)} < ${M(nb2.base)}` : `${Mx(n.T)} > ${M(R.base)}`,
+        tip:`So the income is in the row ${rowRange(R)}: ${rowRule(R)}.` });
+      if(R.base){
+        B.add(E.ybr(R.base, n.T, Mx(n.part))).step({ t:`Tax on the part over ${M(R.lo)}`, btn:"Tax on the part over", m:`${Mx(n.T)} − ${M(R.base)} = ${Mx(n.part)}`,
+          tip:`${M(R.base)} is the tax on the first ${M(R.lo)}. The rest came from the dollars over it.` });
+      }
+      B.add(E.run(R.lo, X, R.base, `${M(n.over)} over ${M(R.lo)}`, RC[R.i])).step({ t:"Undo the rate", btn:"Divide by the rate", m:`${Mx(n.part)} ÷ ${dec(R.r)} = ${M(n.over)}`,
+        tip:`Each $1 over ${M(R.lo)} adds ${cts(R.r)} of tax, so divide by ${dec(R.r)} to find how many dollars.` });
+      B.add(E.mk("m", X, { pa:1, ansX:1 }), E.rise(X, R.base, n.T, `${Mx(n.part)}`, RC[R.i])).drop("yin").step({ t:"Add to the start of the row", btn:"Add to the start of the row", m:`${M(R.lo)} + ${M(n.over)} = ${A$(M(X))}`,
+        tip:`Check: ${rowCalc(R, n.over)} = ${Mx(n.T)} ✓` });
+    }
+    else if(q.type === "rise"){
+      const X1 = n.X1;
+      B = builder(camFor(X1));
+      B.step({ t:"The question", m:`${M(q.X)} + ${M(q.D)} rise: extra tax?` });
+      B.add(E.band(n.R0.i), E.mk("m", q.X, { pa:1 })).step({ t:"The income now", btn:"Find the income now", hi:n.R0.i, m:`Tax on ${M(q.X)} = ${rowCalc(n.R0, q.X - n.R0.lo)} = ${Mx(n.T0)}`,
+        tip:`From the row ${rowRange(n.R0)}.` });
+      B.add(E.gh("g", q.X, { lab:"before", side:"l" })).upd("m", { x:X1, pa:0 }).upd("band", { row:n.R1.i }).step({ t:"Add the pay rise", btn:"Add the pay rise", hi:n.R1.i, m:`${M(q.X)} + ${M(q.D)} = ${M(X1)}`,
+        tip:n.pc.length > 1 ? `The rise crosses ${M(n.pc[0].b)}: part of it is in each row.` : `Still in the same row, so every extra $1 is taxed ${cts(n.R1.r)}.` });
+      const lab = n.pc.map(p => `${M(p.d)} × ${dec(p.r)}`).join(" + ");
+      B.upd("m", { pa:1 }).add(E.tri("t", q.X, X1, "var(--extra)", n.pc.map(p => ({ run:M(p.d), rise:Mx(p.t) }))));
+      B.step({ t:"The extra tax", btn:"The extra tax", m:n.pc.length > 1 ? `${lab} = ${n.pc.map(p => Mx(p.t)).join(" + ")} = ${A$(Mx(n.extra))}` : `${lab} = ${A$(Mx(n.extra))}`,
+        tip:"Only the extra dollars are taxed at the rate on the line where they land." });
+      B.step({ t:"What is kept", btn:"What is kept", m:`${M(q.D)} − ${Mx(n.extra)} = ${A$(Mx(n.keep))}`,
+        tip:"No $1 is ever taxed more than 45c, so a pay rise always leaves more money, never less." });
+    }
+    else if(q.type === "ded"){
+      const R = n.R, X = n.X;
+      B = builder(camFor(q.G));
+      B.step({ t:"The question", m:`${M(q.G)} and ${q.chips.length} receipts`, panel:{ chips:0 } });
+      B.add(E.mk("m", q.G, { pa:0 })).step({ t:"Sort the receipts", btn:"Sort the receipts", panel:{ chips:1 },
+        m:`${q.chips.filter(c => EXP[c.e].k !== "no").length} of ${q.chips.length} can be claimed`,
+        tip:"Work costs you paid, union fees and gifts to registered charities can be claimed. Private costs can't." });
+      const yes = q.chips.filter(c => EXP[c.e].k !== "no"), work = yes.filter(c => EXP[c.e].k === "work"), ext = yes.filter(c => EXP[c.e].k === "extra");
+      let m2, tip2;
+      if(n.std){
+        m2 = `$1,000` + (ext.length ? " + " + ext.map(c => M(c.v)).join(" + ") : "") + ` = ${M(n.D)}`;
+        tip2 = `Work expenses are ${M(n.W)}, so the $1,000 standard deduction is better.` + (ext.length ? " Union fees and donations go on top." : "");
+      } else {
+        m2 = yes.map(c => M(c.v)).join(" + ") + ` = ${M(n.D)}`;
+        tip2 = YRS[y].std ? `Work expenses are ${M(n.W)}: more than $1,000, so claim them all.` : "Every claimable expense is listed: the $1,000 standard deduction starts in 2026–27.";
+      }
+      B.step({ t:"Add up the deductions", btn:"Add them up", m:m2, tip:tip2, panel:{ ded:1 } });
+      B.add(E.gh("g", q.G, { lab:"income", side:"r" }), E.band(R.i)).upd("m", { x:X }).step({ t:"Taxable income", btn:"Taxable income", hi:R.i,
+        m:`${M(q.G)} − ${M(n.D)} = ${M(X)}`, tip:"Taxable income is what is left after deductions: the point slides left along the line." });
+      if(R.i >= 1){
+        B.add(E.base(R), E.run(R.lo, X, R.base, `${M(n.over)} over ${M(R.lo)}`, RC[R.i])).step({ t:`How much is over ${M(R.lo)}?`, btn:"How much is over?",
+          m:`${M(X)} − ${M(R.lo)} = ${M(n.over)}`, tip:`From the row ${rowRange(R)}: ${rowRule(R)}.` });
+      }
+      B.upd("m", { pa:1, ans:1 }).add(E.rise(X, R.base, n.T, `× ${dec(R.r)} = ${Mx(n.part)}`, RC[R.i]));
+      B.step({ t:"The tax", btn:"Find the tax", m:`${rowCalc(R, n.over)} = ${A$(Mx(n.T))}`, tip:`The tax on the taxable income, not on the whole ${M(q.G)}.` });
+      const lab = n.pc.map(p => `${M(p.d)} × ${dec(p.r)}`).join(" + ");
+      B.drop("run", "rise", "base").add(E.tri("s", X, q.G, "var(--save)", n.pc.map(p => ({ run:M(p.d), rise:Mx(p.t) }))));
+      B.step({ t:"What the deductions saved", btn:"What did they save?", m:`${lab} = ${A$(Mx(n.saved))}`,
+        tip:`Check: ${Mx(n.TG)} − ${Mx(n.T)} = ${Mx(n.saved)}. A deduction saves its size × the gradient, not its whole size.` });
+    }
+    else if(q.type === "two"){
+      const [a, b] = q.P, [na, nb3] = n.P;
+      B = builder(camFor(b.X));
+      B.step({ t:"The question", m:`${M(q.D)} off ${M(a.X)} and ${M(b.X)}` });
+      B.add(E.gh("ga", a.X, { lab:a.name, side:"r" }), E.mk("ma", na.X1, { pa:1 })).step({ t:`${a.name}'s taxable income`, btn:`${a.name}'s deduction`, hi:na.R.i,
+        m:`${M(a.X)} − ${M(q.D)} = ${M(na.X1)}`, tip:`${a.name} is in the row ${rowRange(na.R)}.` });
+      B.add(E.tri("ta", na.X1, a.X, "var(--save)", na.pc.map(p => ({ run:M(p.d), rise:Mx(p.t) })))).step({ t:`What it saves ${a.name}`, btn:"What it saves",
+        m:`${na.pc.map(p => `${M(p.d)} × ${dec(p.r)}`).join(" + ")} = ${A$(Mx(na.saved))}`, tip:`On ${a.name}'s part of the line each $1 is taxed ${cts(na.R.r)}.` });
+      B.upd("ta", { a:.35 }).add(E.gh("gb", b.X, { lab:b.name, side:"r" }), E.mk("mb", nb3.X1, { pa:1 })).step({ t:`${b.name}'s taxable income`, btn:`${b.name}'s deduction`, hi:nb3.R.i,
+        m:`${M(b.X)} − ${M(q.D)} = ${M(nb3.X1)}`, tip:`${b.name} is in the row ${rowRange(nb3.R)}.` });
+      B.drop("ta").add(E.tri("tb", nb3.X1, b.X, "var(--save)", nb3.pc.map(p => ({ run:M(p.d), rise:Mx(p.t) })))).step({ t:`What it saves ${b.name}`, btn:"What it saves",
+        m:`${nb3.pc.map(p => `${M(p.d)} × ${dec(p.r)}`).join(" + ")} = ${A$(Mx(nb3.saved))}`, tip:`On ${b.name}'s part of the line each $1 is taxed ${cts(nb3.R.r)}.` });
+      B.step({ t:"Compare", btn:"Compare", m:`${Mx(nb3.saved)} − ${Mx(na.saved)} = ${A$(Mx(n.diff))}`,
+        tip:`The same ${M(q.D)} saves ${b.name} ${Mx(n.diff)} more: a deduction is worth more where the line is steeper.` });
+    }
+    else if(q.type === "pay"){
+      const R = n.R, per = q.per, pw = { 52:"week", 26:"fortnight", 12:"month" }[per];
+      B = builder(camFor(q.Sal));
+      B.step({ t:"The question", m:`${M(q.Sal)} a year, paid each ${pw}`, per, panel:{ slip:0, ato:0 } });
+      B.add(E.band(R.i), E.mk("m", q.Sal, { pa:1 })).step({ t:"Tax on a year", btn:"Tax on a year", hi:R.i,
+        m:`${rowCalc(R, n.over)} = ${Mx(n.T)}`, tip:`From the tax rates: ${M(q.Sal)} is in the row ${rowRange(R)}.` });
+      B.step({ t:`Divide by ${per}`, btn:`Divide by ${per}`, wk:1, panel:{ slip:1 },
+        m:`${M(q.Sal)} ÷ ${per} ${hasC(n.pay) || Math.abs(n.pay - r2(n.pay)) > 1e-9 ? "≈" : "="} ${Mx(n.pay)} · ${Mx(n.T)} ÷ ${per} ${Math.abs(n.Tp - r2(n.Tp)) > 1e-9 ? "≈" : "="} ${Mx(n.Tp)}`,
+        tip:`Both axes ÷ ${per}: the same line, the same gradients, in dollars a ${pw}.` });
+      B.add(E.med()).upd("m", { cv:1 }).step({ t:"Add the Medicare levy", btn:"Add the Medicare levy", panel:{ slip:1 },
+        m:`${Mx(n.Tp)} + 2% × ${Mx(n.pay)} = ${Mx(n.Tp)} + ${Mx(n.mp)} = ${Mx(n.est)}`,
+        tip:"The Medicare levy is 2% of taxable income: every gradient goes up by 0.02." });
+      if(n.with != null){
+        const wm = per === 52 ? `${Mx(n.pay)} → ${M(n.E0)} → ${A$(M(n.with))}` : per === 26 ? `${Mx(n.pay)} ÷ 2 → ${M(n.E0)} → ${M(n.w)} × 2 = ${A$(M(n.with))}`
+          : `${Mx(n.pay)} × 3 ÷ 13 → ${M(n.E0)} → ${M(n.w)} × 13 ÷ 3 ≈ ${A$(M(n.with))}`;
+        const diff = Math.abs(n.with - n.est);
+        B.add(E.ato()).upd("m", { cv:2, wy:n.with * per, ans:1 }).step({ t:"The ATO's tax table", btn:"Use the ATO's table", panel:{ ato:1, slip:2 }, m:wm,
+          tip:per === 26 ? "Fortnightly: halve the pay (ignore the cents), read the weekly table, then double it." : per === 12 ? "Monthly: × 3 ÷ 13 for a week (ignore the cents), read the weekly table, then × 13 ÷ 3."
+            : diff < 2 ? `Within ${M(Math.ceil(diff) || 1)} of the estimate: the table is this line, rounded to the dollar.` : "Close to the estimate: the table also allows for tax offsets on lower incomes." });
+      } else {
+        B.upd("m", { cv:1, ans:1, rd:1 }).step({ t:"Round to the dollar", btn:"Round to the dollar", panel:{ slip:2 }, m:`${Mx(n.est)} ≈ ${A$(M(n.wd))}`,
+          tip:"The ATO publishes the 2027–28 tax tables in June 2027. Until then, the estimate is the best guide." });
+      }
+      B.step({ t:"Take-home pay", btn:"Take-home pay", panel:{ slip:3 }, m:`${Mx(n.pay)} − ${M(n.wd)} = ${A$(Mx(n.net))}`,
+        tip:`The net pay: what reaches the bank each ${pw}.` });
+    }
+    else if(q.type === "ret"){
+      const R = n.R, X = n.X;
+      B = builder(camFor(q.Sal));
+      B.step({ t:"The question", m:`${M(q.Sal)} − ${M(q.D)} deductions: refund?`, panel:{ ret:0 } });
+      B.add(E.lvl(n.Wd, `withheld ${M(n.Wd)}`)).step({ t:"Tax withheld in the year", btn:"Tax withheld in the year", panel:{ ret:1 },
+        m:`52 × ${M(n.w)} = ${M(n.Wd)}`, tip:"The tax taken from 52 pays. It already includes the Medicare levy." });
+      B.add(E.gh("g", q.Sal, { lab:"salary", side:"r" }), E.mk("m", X, { pa:0 }), E.band(R.i)).step({ t:"Taxable income", btn:"Taxable income", hi:R.i, panel:{ ret:2 },
+        m:`${M(q.Sal)} − ${M(q.D)} = ${M(X)}`, tip:"The deductions only count at tax time, so the tax withheld was worked out on the whole salary." });
+      B.upd("m", { pa:1 }).step({ t:"The tax", btn:"The tax", panel:{ ret:3 }, m:`${rowCalc(R, n.over)} = ${Mx(n.T)}`, tip:`From the row ${rowRange(R)}: ${rowRule(R)}.` });
+      B.add(E.med()).upd("m", { cv:1 }).step({ t:"Add the Medicare levy", btn:"Add the Medicare levy", panel:{ ret:4 },
+        m:`2% × ${M(X)} = ${Mx(n.M)} → ${Mx(n.T)} + ${Mx(n.M)} = ${Mx(n.due)}`, tip:"The tax and the levy that are really owed for the year." });
+      const ref = n.diff >= 0;
+      B.add(E.rise(X, n.due, n.Wd, `${ref ? "refund" : "to pay"} ${Mx(Math.abs(n.diff))}`, ref ? "var(--save)" : "var(--myth)", "gap")).step({ t:ref ? "A refund" : "A tax bill", btn:"Refund or bill?", panel:{ ret:5 },
+        m:ref ? `${M(n.Wd)} − ${Mx(n.due)} = ${A$(Mx(n.diff))} refund` : `${Mx(n.due)} − ${M(n.Wd)} = ${A$(Mx(-n.diff))} to pay`,
+        tip:ref ? "More was withheld than is owed, so the ATO pays it back. (Real returns also count tax offsets.)" : "Less was withheld than is owed, so the difference is paid to the ATO." });
+    }
+    ST = B.ST;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const pill = (cls, t) => `<span class="qPill ${cls}">${nb(t)}</span>`;
+  function qHTML(){
+    const q = S.q, n = q.n, Y = YRS[yr()].lab, job = q.job ? `, ${q.job},` : "";
+    if(q.type === "tax") return `${q.name}${job} has a taxable income of ${pill("inc", M(q.X))} (${pill("yr", Y)}). ${pill("ask", "How much income tax")} does ${q.name} pay?`;
+    if(q.type === "back") return `${q.name}${job} paid ${pill("tax", Mx(n.T))} in income tax (${pill("yr", Y)}). ${pill("ask", "What was the taxable income?")}`;
+    if(q.type === "rise") return `${q.name}${job} earns ${pill("inc", M(q.X))} and gets a ${pill("ded", M(q.D))} pay rise (${pill("yr", Y)}). ${pill("ask", "How much more tax")} is paid, and how much of the rise is kept?`;
+    if(q.type === "ded") return `${q.name}${job} earns ${pill("inc", M(q.G))} (${pill("yr", Y)}). Which receipts can be claimed? ${pill("ask", "Find the taxable income, the tax")} and what the deductions save.`;
+    if(q.type === "two") return `${q.P[0].name} earns ${pill("inc", M(q.P[0].X))} and ${q.P[1].name} earns ${pill("inc", M(q.P[1].X))} (${pill("yr", Y)}). Each gives ${pill("ded", M(q.D))} to a registered charity and claims it. ${pill("ask", "How much tax does it save each?")}`;
+    if(q.type === "pay"){ const pw = { 52:"weekly", 26:"fortnightly", 12:"monthly" }[q.per], pp = { 52:"week", 26:"fortnight", 12:"month" }[q.per];
+      return `${q.name}${job} earns ${pill("inc", M(q.Sal))} a year, paid ${pill("per", pw)} (${pill("yr", Y)}). ${pill("ask", "How much tax is withheld")} each ${pp}, and what is the take-home pay?`; }
+    if(q.type === "ret") return `${q.name}${job} earns ${pill("inc", M(q.Sal))} (${pill("yr", Y)}), paid weekly with ${pill("tax", M(n.w))} withheld each week, and claims ${pill("ded", M(q.D))} of deductions. ${pill("ask", "A refund or a bill, and how much?")}`;
+    return "";
+  }
+  const qTokens = () => qHTML().match(/\(?<span[^>]*>.*?<\/span>[.,?!;:)]*|[^\s<]+/g) || [];
+  function cardHead(){
+    const q = S.q;
+    const tag = q.mode === "B" ? "Deductions" : q.mode === "C" ? (q.type === "ret" ? "Tax return" : "Pay day") : "Income tax";
+    const small = q.type === "two" ? `and ${q.P[1].name}` : (q.job ? q.job[0].toUpperCase() + q.job.slice(1) : "Taxpayer");
+    return { tag, small, name:q.type === "two" ? q.P[0].name : q.name };
+  }
+  function paintQuestion(){
+    const toks = qTokens(), slot = $("qSlotIn");
+    sizeText();
+    slot.classList.remove("nw");
+    slot.innerHTML = toks.map(k => `<span class="tk">${k}</span>`).join(" ");
+    const lines = []; let top = null;
+    slot.querySelectorAll(".tk").forEach((s, i) => {
+      const yv = s.getBoundingClientRect().top;
+      if(top == null || yv > top + 2){ lines.push([]); top = yv; }
+      lines[lines.length - 1].push(toks[i]);
+    });
+    const html = lines.map(l => l.join(" ")).join("<br>");
+    ["qWordsIn", "qSlotIn", "qFlyIn"].forEach(id => { $(id).innerHTML = html; $(id).classList.add("nw"); });
+    const h = cardHead();
+    $("qAva").textContent = h.name[0];
+    $("qWho").innerHTML = `${h.name}<small>${h.small}</small>`;
+    $("qTagT").textContent = h.tag;
+    const ex = $("qExtra");
+    if(S.q.type === "ded"){ ex.hidden = false; ex.innerHTML = S.q.chips.map(c => `<span class="rq">${EXP[c.e].n} <b>${M(c.v)}</b></span>`).join(""); }
+    else { ex.hidden = true; ex.innerHTML = ""; }
+    sizeText();
+  }
+  let Fc = 36, Fb = 19;
+  function sizeText(){
+    const fsz = $("app").dataset.fsz || "s";
+    const base = fsz === "l" ? 24 : fsz === "m" ? 21 : 18, em = 30.6;
+    const bw = $("qWords").clientWidth - 16;
+    Fb = Math.max(10, Math.min(base, bw / em));
+    $("qWords").style.fontSize = Fb + "px";
+    const cw = $("qSlotWrap").clientWidth;
+    Fc = Math.max(14, Math.min(36, cw / em));
+    $("qSlot").style.fontSize = Fc + "px";
+    const tb = document.querySelector(".mmtTopbar"), top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+    const avail = window.innerHeight - top - 40, box = $("qBox"), hBox = box.offsetHeight, fixed = 190 + $("qExtra").offsetHeight;
+    if(hBox > avail && hBox > fixed + 20){
+      Fc = Math.max(14, Fc * Math.max(.4, (avail - fixed) / (hBox - fixed)));
+      $("qSlot").style.fontSize = Fc + "px";
+    }
+    $("qFly").style.fontSize = Fc + "px";
+  }
+  function morphPair(slotEl, boardEl, fly, e, show){
+    if(!show){ fly.hidden = true; boardEl.style.visibility = "visible"; return; }
+    boardEl.style.visibility = "hidden"; fly.hidden = false;
+    const sr = slotEl.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const s0 = slotEl.offsetWidth ? sr.width / slotEl.offsetWidth : 1;
+    fly.style.width = (slotEl.offsetWidth + 1) + "px";
+    const s = lerp(s0, Fb / Fc, e), x = lerp(sr.left, br.left, e) - .5, yv = lerp(sr.top, br.top, e);
+    fly.style.transform = `translate(${x.toFixed(2)}px, ${yv.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  const introM = () => S.explore ? 1 : S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function renderIntro(){
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .5)), bo = ease(seg(m, 0, .36));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    veil.style.pointerEvents = m < .25 ? "auto" : "none";
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-16 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    morphPair($("qSlotIn"), $("qWordsIn"), $("qFly"), ease(seg(m, 0, .64)), m < .64);
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    [$("qVeil"), $("qFly")].forEach(nd => { nd.classList.remove("pop"); void nd.offsetWidth; nd.classList.add("pop"); });
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(nd => nd.classList.remove("pop")); });
+
+  /* ---------------- SVG helpers ---------------- */
+  function el(tag, attrs, parent){ const nd = document.createElementNS(NS, tag); for(const k in attrs) nd.setAttribute(k, attrs[k]); if(parent) parent.appendChild(nd); return nd; }
+  function txt(parent, x, yv, str, size, fill, anchor, weight, font){
+    const t = el("text", { x:x.toFixed(1), y:yv.toFixed(1), "font-size":size.toFixed(1), fill, "dominant-baseline":"central" }, parent);
+    t.style.textAnchor = anchor || "middle";
+    if(weight) t.style.fontWeight = weight;
+    if(font) t.style.fontFamily = font;
+    t.textContent = str; return t;
+  }
+  const MATH = getComputedStyle(document.documentElement).getPropertyValue("--mathFont") || "serif";
+  const UI = getComputedStyle(document.documentElement).getPropertyValue("--uiFont") || "sans-serif";
+  const mctx = document.createElement("canvas").getContext("2d");
+  const tw = (s, size, font, weight) => { mctx.font = `${weight || 700} ${size}px ${font || MATH}`; return mctx.measureText(s).width; };
+  function tag(parent, x, yv, s, size, col, bg, o, font, tcol, anchor){
+    const w = tw(s, size, font, 800) + size * .9, h = size * 1.5;
+    const cx = anchor === "start" ? x + w / 2 : anchor === "end" ? x - w / 2 : x;
+    const g = el("g", { opacity:clamp(o, 0, 1).toFixed(3) }, parent);
+    el("rect", { x:(cx - w / 2).toFixed(1), y:(yv - h / 2).toFixed(1), width:w.toFixed(1), height:h.toFixed(1), rx:(h / 2).toFixed(1), fill:bg, stroke:col, "stroke-width":1.5 }, g);
+    txt(g, cx, yv + size * .04, s, size, tcol || col, "middle", 800, font);
+    return { g, w, h, cx };
+  }
+  function arrowHead(parent, x, yv, ang, col, w, o){
+    const L = 9, a = .45;
+    el("path", { d:`M${(x - L * Math.cos(ang - a)).toFixed(1)} ${(yv - L * Math.sin(ang - a)).toFixed(1)}L${x.toFixed(1)} ${yv.toFixed(1)}L${(x - L * Math.cos(ang + a)).toFixed(1)} ${(yv - L * Math.sin(ang + a)).toFixed(1)}`,
+      fill:"none", stroke:col, "stroke-width":w, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:o.toFixed(3) }, parent);
+  }
+  const niceStep = (span, n) => { const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))); for(const m of [1, 2, 2.5, 5, 10]) if(m * p >= raw - 1e-9) return m * p; return 10 * p; };
+  const kfmt = v => v === 0 ? "0" : "$" + (v >= 1000 ? (+(v / 1000).toFixed(1)).toLocaleString("en-AU") + "k" : Math.round(v).toLocaleString("en-AU"));
+  const sfmt = v => v === 0 ? "0" : "$" + (+v.toFixed(2)).toLocaleString("en-AU");
+  const tfOf = () => { const fsz = $("app").dataset.fsz || "s"; return fsz === "l" ? 1.28 : fsz === "m" ? 1.14 : 1; };
+
+  /* ---------------- the view at this moment: step k−1 blending into step k ---------------- */
+  function view(){
+    const k = S.step, cur = ST[k], prv = k > 0 ? ST[k - 1] : cur;
+    const e = k === 0 ? 1 : ease(S.pr);
+    const cam = Math.exp(lerp(Math.log(prv.cam), Math.log(cur.cam), e));
+    const wkv = lerp(prv.wk, cur.wk, e);
+    const map = new Map();
+    prv.sc.forEach(o => map.set(o.id, { p:o, c:null }));
+    cur.sc.forEach(o => { const m = map.get(o.id); if(m) m.c = o; else map.set(o.id, { p:null, c:o }); });
+    const els = [];
+    map.forEach(({ p, c }) => {
+      if(p && c){ const o = Object.assign({}, c); for(const key in c) if(typeof c[key] === "number" && typeof p[key] === "number" && key !== "row") o[key] = lerp(p[key], c[key], e); if(c.row !== p.row) o.row = e < .5 ? p.row : c.row; els.push(o); }
+      else if(c){ const o = Object.assign({}, c); o.a = (c.a == null ? 1 : c.a) * e; els.push(o); }
+      else { const o = Object.assign({}, p); o.a = (p.a == null ? 1 : p.a) * (1 - e); els.push(o); }
+    });
+    return { cam, wk:wkv, per:cur.per || 52, els, e };
+  }
+
+  /* ---------------- the graph ---------------- */
+  let G = null;
+  function renderGraph(){
+    const svg = $("board"), box = $("boardWrap");
+    const W = Math.max(280, box.clientWidth), H = Math.max(220, box.clientHeight), tf = tfOf();
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.textContent = "";
+    const V = view(), y = yr(), cam = V.cam, per = V.per, wkv = V.wk;
+    const get = kd => V.els.filter(o => o.k === kd);
+    const aOf = kd => get(kd).reduce((s, o) => Math.max(s, o.a), 0);
+    const medA = aOf("med"), atoA = aOf("ato"), mythA = aOf("myth"), lvl = get("lvl")[0];
+    const cmpY = S.set.cmp && S.set.cmp !== y && YRS[S.set.cmp] ? S.set.cmp : null;
+    const fT = x => taxF(x, y), fM = x => fT(x) + MEDI * x;
+    const fA = x => { const v = wkLine(x / 52, y); return v == null ? fM(x) : 52 * v; };
+    let ym = fT(cam);
+    ym = Math.max(ym, lerp(ym, fM(cam), medA), lerp(ym, fA(cam), atoA), lerp(ym, myth(cam, y), mythA));
+    if(lvl) ym = Math.max(ym, lerp(ym, lvl.y * 1.04, lvl.a));
+    if(cmpY) ym = Math.max(ym, taxF(cam, cmpY));
+    get("yin").forEach(o => { ym = Math.max(ym, o.y * 1.05); });
+    const ymax = Math.max(ym * 1.1, 1500);
+    /* the tick labels: a year, or a pay period (wk) */
+    const lab = (v, sc) => sc ? sfmt(v / per) : kfmt(v);
+    const yStepA = niceStep(ymax, 7), yStepS = niceStep(ymax / per, 7) * per;
+    let lw = 0;
+    for(let v = 0; v <= ymax + 1e-6; v += yStepA) lw = Math.max(lw, (1 - wkv) * tw(lab(v, false), 11.5 * tf, UI, 800));
+    for(let v = 0; v <= ymax + 1e-6; v += yStepS) lw = Math.max(lw, wkv * tw(lab(v, true), 11.5 * tf, UI, 800));
+    const slicesRoom = (S.q.mode !== "C" && S.set.slices) ? 24 * tf : 0;
+    const pillW = tw(wkv > .5 ? M2(ymax / per) : M(ymax), 12.5 * tf, UI, 800) + 14 * tf;
+    const mL = Math.max(54, Math.max(lw, pillW) + 30 * tf), mR = 18, mT = 30 * tf, mB = 44 * tf + slicesRoom;
+    const pw = W - mL - mR, ph = H - mT - mB;
+    const px = x => mL + x / cam * pw, py = v => H - mB - v / ymax * ph;
+    const ix = X => (X - mL) / pw * cam, iy = Y => (H - mB - Y) / ph * ymax;
+    G = { W, H, mL, mR, mT, mB, cam, ymax, px, py, ix, iy, per, wk:wkv, fT, fM, fA };
+    const gB = el("g", {}, svg);
+    /* the rows of the table as bands */
+    const band = get("band")[0], R = rows(y);
+    R.forEach(r => {
+      if(r.lo >= cam) return;
+      const x0 = px(r.lo), x1 = px(Math.min(r.hi, cam));
+      const hiA = (band && band.row === r.i ? band.a : 0), hovA = S.hov === r.i ? 1 : 0;
+      el("rect", { x:x0, y:mT, width:Math.max(0, x1 - x0), height:ph, fill:RCT[r.i], opacity:(.5 + .9 * Math.max(hiA, hovA)).toFixed(3) }, gB);
+      if(r.i) el("line", { x1:x0, y1:mT - 4, x2:x0, y2:H - mB, stroke:RC[r.i], "stroke-width":1.2, "stroke-dasharray":"4 5", opacity:.55 }, gB);
+      const bw = x1 - x0, big = r.i ? cts(r.r) + " per $1" : "Nil", small = r.i ? cts(r.r) : "Nil", fs = 12.5 * tf;
+      const s = tw(big, fs, UI, 900) + 10 < bw ? big : tw(small, fs, UI, 900) + 6 < bw ? small : "";
+      if(s) txt(gB, (x0 + x1) / 2, mT - 13 * tf, s, fs, RC[r.i], "middle", 900, UI);
+    });
+    /* grid and ticks */
+    const gG = el("g", {}, svg);
+    const yTicks = (step, a, sc) => { if(a < .01) return; for(let v = step; v <= ymax + 1e-6; v += step){
+      el("line", { x1:mL, y1:py(v), x2:W - mR, y2:py(v), stroke:"var(--border)", "stroke-width":1, opacity:(a * .9).toFixed(3) }, gG);
+      txt(gG, mL - 8, py(v), lab(v, sc), 11.5 * tf, "var(--line-soft)", "end", 800, UI).setAttribute("opacity", a.toFixed(3)); } };
+    yTicks(yStepA, 1 - wkv, false); yTicks(yStepS, wkv, true);
+    txt(gG, mL - 8, H - mB, "0", 11.5 * tf, "var(--line-soft)", "end", 800, UI);
+    const xRow = H - mB + 13 * tf + slicesRoom;
+    const placed = [];
+    const free = (x0, x1) => !placed.some(([a, b]) => x1 > a - 6 && x0 < b + 6);
+    const topBusy = [];
+    const thrLab = (a, sc) => { if(a < .01) return; for(let i = 4; i >= 1; i--){ const t = TH[i]; if(t > cam * .985) continue;
+      const s = sc ? sfmt(Math.round(t / per)) : M(t), w = tw(s, 11.5 * tf, UI, 900);
+      if(free(px(t) - w / 2, px(t) + w / 2) && px(t) + w / 2 <= W - 2){
+        placed.push([px(t) - w / 2, px(t) + w / 2]);
+        txt(gG, px(t), xRow, s, 11.5 * tf, RC[i], "middle", 900, UI).setAttribute("opacity", a.toFixed(3));
+      } else if(!topBusy.some(([l, r]) => px(t) + 4 < r + 6 && px(t) + 4 + w > l - 6)){
+        /* no room under the axis (a marker is there): write it at the top of its dashed line instead */
+        topBusy.push([px(t) + 4, px(t) + 4 + w]);
+        txt(gG, px(t) + 4, mT + 9 * tf, s, 11 * tf, RC[i], "start", 900, UI).setAttribute("opacity", a.toFixed(3));
+      } } };
+    const xTicks = (a, sc) => { if(a < .01) return; const step = sc ? niceStep(cam / per, Math.max(2, Math.floor(pw / 78))) * per : niceStep(cam, Math.max(2, Math.floor(pw / 78)));
+      for(let v = step; v <= cam * 1.0001; v += step){
+        const s = lab(v, sc), w = tw(s, 11.5 * tf, UI, 800);
+        if(!free(px(v) - w / 2, px(v) + w / 2) || px(v) + w / 2 > W - 2) continue;
+        placed.push([px(v) - w / 2, px(v) + w / 2]);
+        txt(gG, px(v), xRow, s, 11.5 * tf, "var(--line-soft)", "middle", 800, UI).setAttribute("opacity", a.toFixed(3)); } };
+    const pins = [];
+    V.els.forEach(o => { if((o.k === "mk" || o.k === "gh") && o.a > .2 && o.x <= cam) pins.push(o.x); });
+    if(S.probe.w > .2 && (S.probe.on || S.probe.last != null)) pins.push(S.probe.on ? S.probe.x : S.probe.last);
+    const reserve = sc => { placed.length = 0; placed.push([mL - 8, mL + 8]);
+      pins.forEach(x => { const w = tw(sc ? M2(x / per) : M(x), 12.5 * tf, UI, 800) + 12.5 * tf * .9; placed.push([px(x) - w / 2, px(x) + w / 2]); }); };
+    reserve(false); topBusy.length = 0; thrLab(1 - wkv, false); xTicks(1 - wkv, false);
+    reserve(true); topBusy.length = 0; thrLab(wkv, true); xTicks(wkv, true);
+    txt(gG, mL, xRow, "0", 11.5 * tf, "var(--line-soft)", "middle", 800, UI);
+    el("line", { x1:mL, y1:H - mB, x2:W - mR, y2:H - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    el("line", { x1:mL, y1:mT - 6, x2:mL, y2:H - mB, stroke:"var(--line)", "stroke-width":2 }, gG);
+    const xTitleA = S.q.mode === "C" ? ["Income for a year ($)", `Pay each ${{ 52:"week", 26:"fortnight", 12:"month" }[per]} ($)`] : ["Taxable income ($)", ""];
+    const yTitleA = ["Tax payable ($)", `Tax each ${{ 52:"week", 26:"fortnight", 12:"month" }[per]} ($)`];
+    [[xTitleA[0], 1 - wkv], [xTitleA[1], wkv]].forEach(([s, a]) => { if(s && a > .01) txt(gG, (mL + W - mR) / 2, H - 9 * tf, s, 12 * tf, "var(--ink)", "middle", 900, UI).setAttribute("opacity", a.toFixed(3)); });
+    [[yTitleA[0], 1 - wkv], [yTitleA[1], wkv]].forEach(([s, a]) => { if(a > .01){ const t = txt(gG, 13 * tf, (mT + H - mB) / 2, s, 12 * tf, "var(--ink)", "middle", 900, UI); t.setAttribute("opacity", a.toFixed(3)); t.setAttribute("transform", `rotate(-90 ${(13 * tf).toFixed(1)} ${((mT + H - mB) / 2).toFixed(1)})`); } });
+    el("rect", { x:mL, y:mT - 8, width:pw + 8, height:ph + 10 }, el("clipPath", { id:"gclip" }, el("defs", {}, svg)));
+    const plot = el("g", { "clip-path":"url(#gclip)" }, svg);
+    const path = (pts, attrs, parent) => el("path", Object.assign({ d:"M" + pts.map(p => px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join("L"), fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round" }, attrs), parent || plot);
+    /* another year's line, faint */
+    if(cmpY) R.forEach(r => { if(r.lo >= cam) return; const e2 = Math.min(r.hi, cam); path([[r.lo, taxF(r.lo + 1e-6, cmpY)], [e2, taxF(e2, cmpY)]], { stroke:"var(--line-soft)", "stroke-width":2.2, "stroke-dasharray":"8 6" }); });
+    if(cmpY){ const xl = cam * .9; txt(plot, px(xl), py(taxF(xl, cmpY)) + 14 * tf, YRS[cmpY].lab, 11.5 * tf, "var(--line-soft)", "middle", 900, UI); }
+    /* the myth: each row's rate on ALL the income (it jumps) */
+    if(mythA > .01){
+      const gm = el("g", { opacity:mythA.toFixed(3) }, plot);
+      R.forEach(r => { if(!r.i || r.lo >= cam) return; const e2 = Math.min(r.hi, cam);
+        path([[r.lo, r.r * r.lo], [e2, r.r * e2]], { stroke:"var(--myth)", "stroke-width":3, "stroke-dasharray":"9 6" }, gm);
+        if(r.i > 1) path([[r.lo, R[r.i - 1].r * r.lo], [r.lo, r.r * r.lo]], { stroke:"var(--myth)", "stroke-width":2.4, "stroke-dasharray":"3 4" }, gm); });
+      get("myth").forEach(o => { const Rq = rowOf(o.x, y); if(Rq.i < 2 || Rq.lo >= cam) return;
+        const j = (Rq.r - R[Rq.i - 1].r) * Rq.lo, ym2 = (R[Rq.i - 1].r * Rq.lo + Rq.r * Rq.lo) / 2;
+        tag(gm, px(Rq.lo) - 8, py(ym2), `a jump of ${M(j)}?`, 11.5 * tf, "var(--myth)", "#fff", 1, UI, null, "end"); });
+    }
+    /* the tax line, coloured by row (thicker where the step is looking) */
+    R.forEach(r => {
+      if(r.lo >= cam) return;
+      const e2 = Math.min(r.hi, cam), pts = [[r.lo, fT(r.lo + 1e-9)], [e2, fT(e2)]];
+      const hiA = Math.max(band && band.row === r.i ? band.a : 0, S.hov === r.i ? 1 : 0);
+      if(hiA > .01) path(pts, { stroke:RC[r.i], "stroke-width":14, opacity:(.16 * hiA).toFixed(3) });
+      path(pts, { stroke:RC[r.i], "stroke-width":4.2 });
+    });
+    if(medA > .01){
+      const pts = [0, ...TH.filter(t => t > 0 && t < cam), cam].map(x => [x, fM(x)]);
+      path(pts, { stroke:"var(--med)", "stroke-width":3, "stroke-dasharray":"10 6", opacity:medA.toFixed(3) });
+      const xl = cam * .93; tag(plot, px(xl), py(fM(xl)) - 16 * tf, "+ Medicare levy 2%", 11 * tf, "var(--med)", "#fff", medA, UI, null, "end");
+    }
+    if(atoA > .01 && YRS[y].payg){
+      const P = YRS[y].payg, pts = [[0, 0]];
+      P.forEach(([up]) => { if(up !== Infinity && up * 52 < cam){ pts.push([up * 52 - 1, fA(up * 52 - 1)]); pts.push([up * 52, fA(up * 52)]); } });
+      pts.push([cam, fA(cam)]);
+      path(pts, { stroke:"var(--ato)", "stroke-width":2.4, opacity:atoA.toFixed(3) });
+      const xl = cam * .8; tag(plot, px(xl), py(fA(xl)) + 18 * tf, "ATO tax table", 11 * tf, "var(--ato)", "#fff", atoA, UI, null, "start");
+    }
+    /* the level of tax withheld over a year */
+    if(lvl && lvl.a > .01){
+      el("line", { x1:mL, y1:py(lvl.y), x2:W - mR, y2:py(lvl.y), stroke:"var(--wh)", "stroke-width":2, "stroke-dasharray":"3 6", opacity:lvl.a.toFixed(3) }, plot);
+      tag(plot, mL + 10, py(lvl.y) - 14 * tf, lvl.lab, 11.5 * tf, "var(--wh)", "#fff", lvl.a, UI, null, "start");
+    }
+    /* the slices of income under the axis, and the tax each slice adds */
+    const sl = get("sl")[0];
+    if(sl && sl.a > .01 && slicesRoom){
+      const yS = H - mB + 3, hS = 18 * tf;
+      R.forEach(r => { if(r.lo >= sl.x - 1e-6) return; const b = Math.min(r.hi, sl.x), x0 = px(r.lo), x1 = px(b), wv = x1 - x0;
+        el("rect", { x:x0 + .5, y:yS, width:Math.max(0, wv - 1), height:hS, rx:4, fill:RC[r.i], opacity:(.88 * sl.a).toFixed(3) }, svg);
+        const d = b - r.lo, long = r.i ? `${M(d)} × ${cts(r.r)}` : `${M(d)} tax-free`, short = r.i ? cts(r.r) : "nil", fs = 10.5 * tf;
+        const s = tw(long, fs, UI, 850) + 8 < wv ? long : tw(short, fs, UI, 850) + 6 < wv ? short : "";
+        if(s) txt(svg, (x0 + x1) / 2, yS + hS / 2, s, fs, "#fff", "middle", 850, UI).setAttribute("opacity", sl.a.toFixed(3)); });
+    }
+    const stack = get("stack")[0];
+    if(stack && stack.a > .01){
+      const bw = 7;
+      R.forEach(r => { if(!r.i || r.lo >= stack.x - 1e-6) return; const b = Math.min(r.hi, stack.x), y0 = py(fT(r.lo + 1e-9)), y1 = py(fT(b));
+        el("rect", { x:mL + 2, y:y1, width:bw, height:Math.max(0, y0 - y1), fill:RC[r.i], opacity:(.9 * stack.a).toFixed(3) }, svg);
+        const piece = r2(r.r * (b - r.lo));
+        if(y0 - y1 > 15 * tf) txt(svg, mL + bw + 8, (y0 + y1) / 2, Mx(piece), 11 * tf, RC[r.i], "start", 900, MATH).setAttribute("opacity", stack.a.toFixed(3)); });
+    }
+    /* the average rate: a line from 0 through the point */
+    get("ray").forEach(o => {
+      if(o.a <= .01) return;
+      const T = fT(o.x), g = T / o.x, xe = Math.min(cam, ymax / g);
+      path([[0, 0], [xe, g * xe]], { stroke:"var(--avg)", "stroke-width":2.6, "stroke-dasharray":"7 6", opacity:o.a.toFixed(3) });
+      const xl = o.x + (Math.min(cam, xe) - o.x) * .62; tag(plot, px(xl), py(g * xl) + 18 * tf, `average ${(+(g * 100).toFixed(1))}c per $1`, 11.5 * tf, "var(--avg)", "#fff", o.a, UI, null, "middle");
+    });
+    /* the myth point */
+    get("myth").forEach(o => {
+      if(o.a <= .01) return;
+      const yv = myth(o.x, y);
+      el("circle", { cx:px(o.x), cy:py(yv), r:6, fill:"#fff", stroke:"var(--myth)", "stroke-width":2.6, opacity:o.a.toFixed(3) }, svg);
+      tag(svg, px(o.x) - 12, py(yv), `${Mx(yv)}? no`, 12 * tf, "var(--myth)", "#fff", o.a, MATH, null, "end");
+    });
+    /* the row's starting point */
+    get("base").forEach(o => {
+      if(o.a <= .01) return;
+      el("circle", { cx:px(o.x), cy:py(o.y), r:6.5, fill:RC[o.row], stroke:"#fff", "stroke-width":2.4, opacity:o.a.toFixed(3) }, svg);
+      const s = o.y ? M(o.y) : "$0", s2 = o.y ? `tax on the first ${M(o.x)}` : "tax-free to here";
+      const left = px(o.x) > mL + 150;
+      tag(svg, px(o.x) + (left ? -12 : 12), py(o.y) - 18 * tf, s, 13 * tf, RC[o.row], "#fff", o.a, MATH, null, left ? "end" : "start");
+      const t2 = txt(svg, px(o.x) + (left ? -12 : 12), py(o.y) - 36 * tf, s2, 10.5 * tf, RC[o.row], left ? "end" : "start", 850, UI);
+      t2.setAttribute("opacity", o.a.toFixed(3)); t2.style.paintOrder = "stroke"; t2.style.stroke = "#fff"; t2.style.strokeWidth = "4px"; t2.style.strokeLinejoin = "round";
+    });
+    /* run: a horizontal measure along the bottom of the gradient triangle */
+    get("run").forEach(o => {
+      if(o.a <= .01) return;
+      const x0 = px(o.x0), x1 = px(o.x1), yv = py(o.y);
+      const gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("line", { x1:x0, y1:yv, x2:x1, y2:yv, stroke:o.col, "stroke-width":2.4 }, gr);
+      if(x1 - x0 > 20){ arrowHead(gr, x1, yv, 0, o.col, 2.4, 1); arrowHead(gr, x0, yv, Math.PI, o.col, 2.4, 1); }
+      tag(gr, (x0 + x1) / 2, yv + 16 * tf, o.lab, 12 * tf, o.col, "#fff", 1, MATH);
+    });
+    /* rise: up the side of the triangle */
+    get("rise").forEach(o => {
+      if(o.a <= .01) return;
+      const xv = px(o.x), y0 = py(o.y0), y1 = py(o.y1);
+      const gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("line", { x1:xv, y1:y0, x2:xv, y2:y1, stroke:o.col, "stroke-width":2.6 }, gr);
+      if(Math.abs(y0 - y1) > 16) arrowHead(gr, xv, y1, y1 < y0 ? -Math.PI / 2 : Math.PI / 2, o.col, 2.6, 1);
+      const right = xv < W - 170;
+      tag(gr, xv + (right ? 12 : -12), (y0 + y1) / 2, o.lab, 12.5 * tf, o.col, "#fff", 1, MATH, null, right ? "start" : "end");
+    });
+    /* a bracket up the tax axis (working backwards) */
+    get("ybr").forEach(o => {
+      if(o.a <= .01) return;
+      const y0 = py(o.y0), y1 = py(o.y1), xv = mL + 10, gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("path", { d:`M${xv + 6} ${y0}L${xv} ${y0}L${xv} ${y1}L${xv + 6} ${y1}`, fill:"none", stroke:"var(--r1)", "stroke-width":2.4 }, gr);
+      tag(gr, xv + 12, (y0 + y1) / 2, o.lab, 12 * tf, "var(--r1)", "#fff", 1, MATH, null, "start");
+    });
+    /* the gradient triangles of a change of income (a pay rise, a deduction) */
+    get("tri").forEach(o => drawTri(svg, o, tf, false));
+    /* reading across from the tax axis */
+    get("yin").forEach(o => {
+      if(o.a <= .01) return;
+      const xv = taxInv(o.y, y), gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("line", { x1:mL, y1:py(o.y), x2:px(xv), y2:py(o.y), stroke:"var(--mk)", "stroke-width":2, "stroke-dasharray":"7 5" }, gr);
+      arrowHead(gr, px(xv) - 6, py(o.y), 0, "var(--mk)", 2, 1);
+      const s = wkv > .5 ? M2(o.y / per) : Mx(o.y), w = tw(s, 12.5 * tf, UI, 800) + 12;
+      tag(gr, Math.max(w / 2 + 2, mL - w / 2 - 3), py(o.y), s, 12.5 * tf, "var(--mk)", "var(--mk)", 1, UI, "#fff");
+    });
+    /* ghosts (where the income was) and markers */
+    const yOf = (o) => { const t = fT(o.x), m = fM(o.x), a = o.wy != null ? o.wy : fA(o.x); return o.cv <= 1 ? lerp(t, m, o.cv) : lerp(m, a, o.cv - 1); };
+    get("gh").forEach(o => {
+      if(o.a <= .01) return;
+      const yv = yOf(o), gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("line", { x1:px(o.x), y1:H - mB, x2:px(o.x), y2:py(yv), stroke:"var(--line-soft)", "stroke-width":1.6, "stroke-dasharray":"4 5" }, gr);
+      el("circle", { cx:px(o.x), cy:py(yv), r:6.5, fill:"#fff", stroke:"var(--line)", "stroke-width":2.4 }, gr);
+      if(o.lab){ const r = o.side === "r", ly = py(yv) + 17 * tf > H - mB - 10 ? py(yv) - 17 * tf : py(yv) + 17 * tf; txt(gr, px(o.x) + (r ? 10 : -10), ly, o.lab, 11 * tf, "var(--line)", r ? "start" : "end", 900, UI); }
+    });
+    get("mk").forEach(o => {
+      if(o.a <= .01) return;
+      const yv = yOf(o), xv = px(o.x), gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+      el("line", { x1:xv, y1:H - mB, x2:xv, y2:o.pa > .01 ? py(yv) : mT, stroke:"var(--mk)", "stroke-width":2.2, "stroke-dasharray":"7 5", opacity:(o.pa > .01 ? 1 : .55).toFixed(3) }, gr);
+      [[1 - wkv, false], [wkv, true]].forEach(([a, sc]) => { if(a < .02) return;
+        const s = sc ? M2(o.x / per) : M(o.x), cx = o.ansX ? "var(--ans)" : "var(--mk)"; tag(gr, xv, xRow, s, 12.5 * tf, cx, cx, a, UI, "#fff"); });
+      if(o.pa > .01){
+        const gp = el("g", { opacity:o.pa.toFixed(3) }, gr), col = o.ans ? "var(--ans)" : "var(--mk)";
+        el("line", { x1:xv, y1:py(yv), x2:mL, y2:py(yv), stroke:col, "stroke-width":2, "stroke-dasharray":"7 5" }, gp);
+        el("circle", { cx:xv, cy:py(yv), r:7.5, fill:col, stroke:"#fff", "stroke-width":2.6 }, gp);
+        [[1 - wkv, false], [wkv, true]].forEach(([a, sc]) => { if(a < .02) return;
+          const v = yv / (sc ? per : 1), s = sc ? (o.cv > 1.98 || o.rd > .5 ? M(Math.round(v)) : M2(v)) : Mx(r2(v)), w = tw(s, 12.5 * tf, UI, 800) + 12;
+          tag(gp, Math.max(w / 2 + 2, mL - w / 2 - 3), py(yv), s, 12.5 * tf, col, col, a, UI, "#fff"); });
+      }
+    });
+    get("tri").forEach(o => drawTri(svg, o, tf, true));
+    drawProbe(svg, tf, xRow);
+    if(S.explore && S.step === 0 && !S.probe.on && S.probe.w < .01){
+      txt(svg, mL + pw / 2, mT + ph * .3, "Drag along the graph, or up the tax axis", 15 * tf, "var(--line-soft)", "middle", 900, UI);
+    }
+    $("probeX").hidden = !S.probe.on;
+  }
+
+  /* a change of income as a staircase: across (run) and up (rise) for each row it passes through.
+     When the change is too small to see, a magnified copy sits in the empty top-left of the graph. */
+  function drawTri(svg, o, tf, lens){
+    if(o.a <= .01) return;
+    const { px, py, fT, mL, mT, W, H, mB } = G, y = yr();
+    const pc = pieces(o.x0, o.x1, y), wpx = px(o.x1) - px(o.x0);
+    const gr = el("g", { opacity:o.a.toFixed(3) }, svg);
+    const stair = (P, Y, g2, fs, lab) => {
+      pc.forEach((p, i) => {
+        const xa = P(p.a), xb = P(p.b), ya = Y(fT(p.a)), yb = Y(fT(p.b));
+        el("line", { x1:xa, y1:ya, x2:xb, y2:ya, stroke:o.col, "stroke-width":2.4 }, g2);
+        el("line", { x1:xb, y1:ya, x2:xb, y2:yb, stroke:o.col, "stroke-width":2.6 }, g2);
+        if(lab && o.labs && o.labs[i]){
+          tag(g2, (xa + xb) / 2, ya + 15 * tf, o.labs[i].run, fs, o.col, "#fff", 1, MATH);
+          const last = i === pc.length - 1;
+          tag(g2, xb + (last ? 10 : -8), (ya + yb) / 2, o.labs[i].rise, fs, o.col, "#fff", 1, MATH, null, last ? "start" : "end");
+        }
+      });
+    };
+    if(wpx >= 120){ if(!lens) stair(px, py, gr, 12 * tf, true); else gr.remove(); return; }
+    if(!lens){ gr.remove(); return; }
+    /* the magnifier: in the empty corner above the line on the left, or under it on the right */
+    const x0 = o.x0, x1 = o.x1, d = x1 - x0, xa = x0 - d * .45, xb = x1 + d * .65;
+    const ya = fT(xa), yb = fT(xb);
+    const pw = W - mL - G.mR, ph = H - mB - mT, wMax = Math.min(330 * tf, pw * .44), hMax = Math.min(190 * tf, ph * .55);
+    const topRoom = py(fT(x1)) - mT - 22, brW = W - G.mR - px(x1) - 26, brH = H - mB - py(fT(W)) - 30;
+    let bw, bh, bx, by;
+    const aTop = Math.min(wMax, px(x0) - mL - 30) * Math.min(hMax, topRoom), aBr = Math.min(wMax, brW) * Math.min(hMax, H - mB - (py(fT(x1)) + 30) - 26);
+    if(aTop >= aBr || brW < 150){ bw = Math.max(150, Math.min(wMax, px(x0) - mL - 30)); bh = Math.max(96, Math.min(hMax, topRoom)); bx = mL + 14; by = mT + 6; }
+    else { bw = Math.min(wMax, brW); bh = Math.max(96, Math.min(hMax, H - mB - (py(fT(x1)) + 30) - 26)); bx = W - G.mR - bw - 8; by = H - mB - bh - 26; }
+    const pad = 22 * tf, ipx = v => bx + pad + (v - xa) / (xb - xa) * (bw - pad * 2.4), ipy = v => by + bh - pad - (v - ya) / Math.max(1e-6, yb - ya) * (bh - pad * 2.2);
+    /* where on the real graph it is */
+    const rx0 = px(x0) - 7, rx1 = px(x1) + 7, ry0 = py(fT(x1)) - 7, ry1 = py(fT(x0)) + 7;
+    el("rect", { x:rx0, y:ry0, width:rx1 - rx0, height:ry1 - ry0, rx:4, fill:"none", stroke:o.col, "stroke-width":1.8 }, gr);
+    const cxr = (rx0 + rx1) / 2, cyr = (ry0 + ry1) / 2, kx = Math.abs(bx - cxr) < Math.abs(bx + bw - cxr) ? bx : bx + bw, ky = Math.abs(by - cyr) < Math.abs(by + bh - cyr) ? by : by + bh;
+    el("line", { x1:cxr, y1:cyr, x2:kx, y2:ky, stroke:o.col, "stroke-width":1.2, "stroke-dasharray":"3 4" }, gr);
+    el("rect", { x:bx, y:by, width:bw, height:bh, rx:12, fill:"#fff", stroke:o.col, "stroke-width":1.8, style:"filter:drop-shadow(0 6px 14px rgba(15,23,42,.14))" }, gr);
+    txt(gr, bx + 10, by + 12 * tf, "Zoomed in", 10.5 * tf, "var(--muted)", "start", 900, UI);
+    const ig = el("g", {}, gr);
+    const cl = el("clipPath", { id:"iclip" + o.id }, el("defs", {}, gr)); el("rect", { x:bx + 2, y:by + 2, width:bw - 4, height:bh - 4, rx:10 }, cl);
+    ig.setAttribute("clip-path", `url(#iclip${o.id})`);
+    const segs = pieces(xa, xb, y);
+    segs.forEach(p => el("line", { x1:ipx(p.a), y1:ipy(fT(p.a)), x2:ipx(p.b), y2:ipy(fT(p.b)), stroke:RC[p.i], "stroke-width":4, "stroke-linecap":"round" }, ig));
+    stair(ipx, ipy, gr, 11.5 * tf, true);
+    el("circle", { cx:ipx(x0), cy:ipy(fT(x0)), r:5.5, fill:"var(--mk)", stroke:"#fff", "stroke-width":2 }, gr);
+    el("circle", { cx:ipx(x1), cy:ipy(fT(x1)), r:5.5, fill:"#fff", stroke:"var(--line)", "stroke-width":2.2 }, gr);
+  }
+
+  /* ---------------- the probe: drag along the graph, or up the tax axis ---------------- */
+  function drawProbe(svg, tf, xRow){
+    const Pp = S.probe; if(Pp.w <= .01 || (!Pp.on && Pp.last == null)) return;
+    const { px, py, fT, mL, H, mB, W, per, wk:wkv, cam } = G, y = yr();
+    const x = Pp.on ? Pp.x : Pp.last; if(x > cam) return;
+    const T = fT(x), o = ease(Pp.w), gp = el("g", { opacity:o.toFixed(3) }, svg), sc = wkv > .5, k = sc ? per : 1;
+    el("line", { x1:px(x), y1:H - mB, x2:px(x), y2:py(T), stroke:"var(--probe)", "stroke-width":2.2, "stroke-dasharray":"7 5" }, gp);
+    el("line", { x1:px(x), y1:py(T), x2:mL, y2:py(T), stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"7 5" }, gp);
+    el("circle", { cx:px(x), cy:py(T), r:7.5, fill:"var(--probe)", stroke:"#fff", "stroke-width":2.6 }, gp);
+    const xs = sc ? M2(x / per) : M(x), ys = sc ? M2(T / per) : Mx(r2(T));
+    tag(gp, px(x), xRow, xs, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+    const w = tw(ys, 12.5 * tf, UI, 800) + 12; tag(gp, Math.max(w / 2 + 2, mL - w / 2 - 3), py(T), ys, 12.5 * tf, "var(--probe)", "var(--probe)", 1, UI, "#fff");
+    const R = rowOf(x, y), lines = [];
+    if(sc){
+      lines.push(`${xs} → ${ys} tax (÷ ${per})`);
+      const wv = YRS[y].payg ? withFor(x / per, per, y) : null;
+      if(wv != null) lines.push(`ATO table: ${M(wv)} withheld`);
+    } else {
+      lines.push(`${xs} → tax ${ys}`);
+      lines.push(`${cts(R.r)} on the next $1 · average ${x > 0 ? (+(T / x * 100).toFixed(1)) : 0}%`);
+      const cmpY = S.set.cmp && S.set.cmp !== y && YRS[S.set.cmp] ? S.set.cmp : null;
+      if(cmpY){ const T2 = tax(x, cmpY), d = r2(T - T2); lines.push(`${YRS[cmpY].lab}: ${Mx(T2)} (${d <= 0 ? Mx(-d) + " more" : Mx(d) + " less"})`); }
+    }
+    const fs = 12 * tf, bw = Math.max(...lines.map(s => tw(s, fs, UI, 850))) + 20, bh = lines.length * fs * 1.45 + 12;
+    let bx = px(x) + 16, by = py(T) + 14;
+    if(bx + bw > W - 6) bx = px(x) - 16 - bw;
+    if(by + bh > H - mB - 4) by = py(T) - 14 - bh;
+    el("rect", { x:bx, y:by, width:bw, height:bh, rx:10, fill:"#fff", stroke:"var(--probe)", "stroke-width":1.6, style:"filter:drop-shadow(0 6px 14px rgba(15,23,42,.14))" }, gp);
+    lines.forEach((s, i) => txt(gp, bx + 10, by + 6 + fs * .72 + i * fs * 1.45, s, fs, i ? "var(--line)" : "var(--probe)", "start", i ? 800 : 950, UI));
+  }
+  function probeAt(ev){
+    if(!G) return null;
+    const svg = $("board"), b = svg.getBoundingClientRect();
+    const X = (ev.clientX - b.left) / b.width * G.W, Y = (ev.clientY - b.top) / b.height * G.H;
+    const sc = G.wk > .5, snapX = sc ? G.per : 100, snapT = sc ? G.per : 10;
+    let x;
+    if(X < G.mL - 2 || S.probe.byY){ const T = clamp(roundTo(G.iy(Y), snapT), 0, G.fT(G.cam)); x = T <= 0 ? 0 : taxInv(T, yr()); S.probe.byY = true; }
+    else x = roundTo(G.ix(X), snapX);
+    return clamp(x, 0, G.cam);
+  }
+  function setProbe(x){ S.probe.on = true; S.probe.x = x; S.probe.last = x; wake(); }
+  function clearProbe(){ if(S.probe.on){ S.probe.on = false; wake(); } }
+  const bsvg = $("board");
+  bsvg.addEventListener("pointerdown", ev => {
+    if(introM() < .9) return;
+    S.probe.drag = true; S.probe.byY = false;
+    try { bsvg.setPointerCapture(ev.pointerId); } catch(e){}
+    const x = probeAt(ev); if(x != null) setProbe(x); ev.preventDefault();
+  });
+  bsvg.addEventListener("pointermove", ev => { if(S.probe.drag){ const x = probeAt(ev); if(x != null && x !== S.probe.x) setProbe(x); } });
+  const endDrag = () => { S.probe.drag = false; S.probe.byY = false; };
+  bsvg.addEventListener("pointerup", endDrag); bsvg.addEventListener("pointercancel", endDrag);
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- the panel ---------------- */
+  let ratesSig = "", rcSig = "", atoSig = "", slipSig = "", workSig = "";
+  function renderPanel(){
+    const q = S.q, n = q.n, y = yr(), st = ST[S.step], P = st.panel || {};
+    /* the tax rates */
+    const R = rows(y), hi = st.hi;
+    const showRates = q.mode !== "C" || q.type === "ret";
+    $("ratesCard").hidden = !showRates;
+    if(showRates){
+      const compact = q.mode !== "A" && !S.ratesOpen;
+      const rs = R.map(r => `${r.i}`).join() + y + hi + compact;
+      if(ratesSig !== rs){
+        ratesSig = rs;
+        $("ratesTitle").textContent = `Resident tax rates ${YRS[y].lab}`;
+        $("ratesBody").innerHTML = R.map(r => `<tr data-row="${r.i}" class="${r.i === hi ? "on" : ""}" style="--rc:${RC[r.i]};--rcT:${RCT[r.i]}"><td>${rowRange(r)}</td><td>${r.i ? `<span class="m">${r.base ? M(r.base) + " plus " : ""}${cts(r.r)}</span> for each $1 over <span class="m">${M(r.lo)}</span>` : "Nil"}</td></tr>`).join("");
+        const card = $("ratesCard"); card.classList.toggle("compact", compact); card.classList.toggle("none", compact && hi < 0);
+        $("ratesMore").hidden = q.mode === "A"; $("ratesMore").textContent = S.ratesOpen ? "Show one row" : "Show all";
+        $("ratesFoot").innerHTML = q.mode === "A" ? "Not counted here: the 2% Medicare levy (see Pay day) and tax offsets, such as the low income tax offset, that lower the tax for some people." + (y === "2027-28" ? " 2027–28: legislated rates." : "")
+          : "";
+      }
+    }
+    /* receipts */
+    const showR = q.type === "ded";
+    $("rcptCard").hidden = !showR;
+    if(showR){
+      const sorted = !!P.chips, rsig = q.chips.map(c => c.e + c.v + (S.guess[c.e] || "")).join() + sorted + y + (P.ded || 0);
+      if(rcSig !== rsig){
+        rcSig = rsig;
+        const box = $("rcpts");
+        if(!box.dataset.q || box.dataset.q !== q.uid){
+          box.dataset.q = q.uid;
+          box.innerHTML = q.chips.map(c => { const X = EXP[c.e];
+            return `<div class="rc ${X.k === "no" ? "no" : "yes"}" data-e="${c.e}" role="button" tabindex="0"><span class="ic">${X.k === "no" ? "✕" : "✓"}</span><span class="nm">${X.n}<small></small></span><span class="amt">${M(c.v)}</span><span class="gs"></span></div>`; }).join("");
+        }
+        box.classList.toggle("sorted", sorted);
+        box.querySelectorAll(".rc").forEach(d => {
+          const e = d.dataset.e, X = EXP[e], g = S.guess[e], gs = d.querySelector(".gs");
+          d.querySelector(".ic").textContent = sorted ? (X.k === "no" ? "✕" : "✓") : "?";
+          const std = YRS[y].std && X.k === "work" && n.std ? `<span class="tagStd">in the $1,000</span>` : YRS[y].std && X.k === "extra" ? `<span class="tagStd">on top</span>` : "";
+          d.querySelector("small").innerHTML = X.why;
+          const nm = d.querySelector(".nm"); let tg = nm.querySelector(".tagStd"); if(tg) tg.remove();
+          if(sorted && std) nm.firstChild.after(document.createRange().createContextualFragment(std));
+          gs.textContent = g ? (g === "y" ? "you: claim" : "you: no") : "";
+          gs.className = "gs" + (g && sorted ? ((g === "y") === (X.k !== "no") ? " ok" : " bad") : "");
+        });
+        $("rcptSub").textContent = sorted ? (P.ded ? `Deductions ${M(n.D)}` : "Sorted") : "Click one to guess: claim or not?";
+        const sum = $("rcSum");
+        sum.classList.toggle("on", !!P.ded);
+        if(P.ded){
+          sum.innerHTML = (n.std ? `<div class="row"><span>Work expenses ${M(n.W)} → standard deduction</span><span class="m">$1,000</span></div>` : n.W ? `<div class="row"><span>Work expenses</span><span class="m">${M(n.W)}</span></div>` : "")
+            + (n.Ex ? `<div class="row"><span>Union fees and donations</span><span class="m">${M(n.Ex)}</span></div>` : "")
+            + `<div class="row tot"><span>Deductions</span><span class="m">${M(n.D)}</span></div>`;
+        }
+      }
+    }
+    /* the ATO table, the payslip, the tax return */
+    const showAto = q.mode === "C";
+    $("atoCard").hidden = !showAto || q.type === "ret"; $("slipCard").hidden = !showAto;
+    if(showAto){
+      const E0 = n.E0, on = !!P.ato || q.type === "ret", known = (P.slip || 0) >= 1, asig = `${E0}|${y}|${on}|${known}`;
+      if(atoSig !== asig){
+        atoSig = asig;
+        $("atoTitle").textContent = `${YRS[y].lab} · tax-free threshold claimed`;
+        if(YRS[y].payg && !known){
+          $("atoBody").innerHTML = `<tr><td colspan="2" style="text-align:left;font-family:var(--uiFont);font-size:.84rem;font-weight:800;color:var(--muted)">The rows near the pay appear once a week's pay is found.</td></tr>`;
+          $("atoFoot").textContent = "Scale 2: the tax-free threshold is claimed. Includes the Medicare levy. Cents are ignored in the earnings.";
+        } else if(YRS[y].payg){
+          const rws = []; for(let e = E0 - 3; e <= E0 + 3; e++) rws.push(`<tr class="${e === E0 && on ? "on" : ""}"><td>${M(e)}</td><td>${M(wk(e, y))}.00</td></tr>`);
+          $("atoBody").innerHTML = rws.join("");
+          $("atoFoot").textContent = "Scale 2: the tax-free threshold is claimed. Includes the Medicare levy. Cents are ignored in the earnings.";
+        } else {
+          $("atoBody").innerHTML = `<tr><td colspan="2" style="text-align:left;font-family:var(--uiFont);font-size:.84rem;font-weight:800;color:var(--muted)">Published in June 2027</td></tr>`;
+          $("atoFoot").textContent = "The ATO publishes each year's tax tables just before the year starts. Until then, estimate: tax ÷ pays + 2% Medicare levy.";
+        }
+      }
+      const ret = q.type === "ret", k = ret ? (P.ret || 0) : (P.slip || 0);
+      const pw = ret ? "" : { 52:"Week", 26:"Fortnight", 12:"Month" }[q.per];
+      const v = (show, s, cls) => `<span class="v ${show ? "" : "q"}">${show ? s : "?"}</span>`;
+      const ssig = `${q.uid}|${y}|${k}|${ret}`;
+      if(slipSig !== ssig){
+        slipSig = ssig;
+        $("slipTitle").textContent = ret ? `Tax return ${YRS[y].lab}` : "Payslip";
+        $("slipSub").textContent = ret ? q.name : `${pw} · ${q.name}`;
+        $("slip").innerHTML = ret
+          ? `<div class="row"><span>Tax withheld (52 pays)</span>${v(k >= 1, M(n.Wd))}</div><div class="row"><span>Taxable income</span>${v(k >= 2, M(n.X))}</div><div class="row"><span>Tax</span>${v(k >= 3, Mx(n.T))}</div><div class="row"><span>Medicare levy</span>${v(k >= 4, Mx(n.M))}</div><div class="row net ${n.diff < 0 ? "neg" : ""}"><span>${k >= 5 ? (n.diff >= 0 ? "Refund" : "To pay") : "Refund or bill"}</span>${v(k >= 5, Mx(Math.abs(n.diff)))}</div>`
+          : `<div class="row"><span>Gross pay</span>${v(k >= 1, M2(n.pay))}</div><div class="row"><span>Tax withheld (PAYG)</span>${v(k >= 2, M(n.wd) + ".00")}</div><div class="row net"><span>Net pay</span>${v(k >= 3, M2(n.net))}</div>`;
+      }
+    }
+    /* the working */
+    const wsig = S.step + "|" + ST.map(s => s.m).join("|");
+    if(workSig !== wsig){
+      workSig = wsig;
+      let html = "";
+      for(let i = 1; i <= S.step; i++){
+        const s = ST[i];
+        html += `<div class="sLine ${i === S.step ? (i === ST.length - 1 ? "done" : "cur") : "done"}"><div class="lab"><span class="n">${i}</span><span>${s.t}</span></div>${s.m ? `<div class="m">${s.m}</div>` : ""}</div>`;
+      }
+      $("work").innerHTML = html || `<div class="workEmpty">The steps are written here as you go.</div>`;
+      const sc = $("workScroll"); sc.scrollTop = sc.scrollHeight;
+    }
+    $("workCount").textContent = S.step ? `Step ${S.step} of ${ST.length - 1}` : "";
+  }
+  $("ratesBody").addEventListener("pointerover", e => { const tr = e.target.closest("tr"); const i = tr ? +tr.dataset.row : -1; if(i !== S.hov){ S.hov = i; renderGraph(); } });
+  $("ratesBody").addEventListener("pointerleave", () => { if(S.hov !== -1){ S.hov = -1; renderGraph(); } });
+  $("ratesBody").addEventListener("click", e => {
+    const tr = e.target.closest("tr"); if(!tr || !G) return;
+    const r = rows()[+tr.dataset.row], hiX = Math.min(r.hi, G.cam * .96);
+    if(r.lo >= G.cam) return;
+    setProbe(roundTo((r.lo + hiX) / 2, 100));
+  });
+  $("ratesMore").addEventListener("click", () => { S.ratesOpen = !S.ratesOpen; ratesSig = ""; draw(); });
+  $("rcpts").addEventListener("click", e => {
+    const d = e.target.closest(".rc"); if(!d) return;
+    if(ST[S.step].panel && ST[S.step].panel.chips) return;
+    const k = d.dataset.e, g = S.guess[k]; S.guess[k] = !g ? "y" : g === "y" ? "n" : undefined; rcSig = ""; renderPanel();
+  });
+  $("rcpts").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); e.target.click(); } });
+
+  /* ---------------- statement + hint: hand over, never blank ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = ST.map(s => s.t + (s.tip || "")).join("|") + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b>${s.tip || ""}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep;
+    hint.style.minHeight = (mx + 1) + "px";
+  }
+  function renderText(){
+    const k = S.step, st = ST[k], prev = k >= 2 ? ST[k - 1] : null;
+    const handing = prev && S.pr < .42;
+    const show = handing ? prev : st, n = handing ? k - 1 : k;
+    const o = k === 0 ? (S.explore ? 1 : 0) : handing ? 1 - ease(seg(S.pr, .1, .42)) : k === 1 && !S.explore ? ease(seg(S.pr, .62, .92)) : ease(seg(S.pr, .5, .9));
+    const s = $("stmt"), si = $("stmtIn"), html = k === 0 ? (S.explore ? `<span class="w">Exploring: drag on the graph, or press Start for the question</span>` : "") : (show.m || "");
+    const fk = html + "@" + s.clientWidth + "/" + ($("app").dataset.fsz || "s");
+    if(s.dataset.sig !== fk){
+      s.dataset.sig = fk; si.innerHTML = html; si.style.fontSize = "";
+      const need = si.scrollWidth, room = s.clientWidth - 8;
+      if(need > room && room > 0) si.style.fontSize = Math.max(.42, room / need).toFixed(3) + "em";
+    }
+    s.style.opacity = o.toFixed(3);
+    const hint = $("bHint"), h = k === 0 ? (S.explore ? `<span><b>Explore.</b>Drag along the graph to read the tax on any income; drag up the tax axis to work backwards. Click a row of the table to jump to it.</span>` : "") : `<span><b>${n}. ${show.t}</b>${show.tip || ""}</span>`;
+    fitHint(hint);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    hint.style.opacity = (k === 0 ? (S.explore ? 1 : 0) : o).toFixed(3);
+  }
+
+  /* ---------------- one frame of everything ---------------- */
+  function draw(){
+    sizeText();
+    renderIntro();
+    renderText();
+    renderGraph();
+    renderPanel();
+    shell.story(ST, S.step, { busy:false });
+    $("qStart").innerHTML = ST[1] ? (ST[1].btn + " ▸") : "Start ▸";
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    const Pp = S.probe, tgt = Pp.on ? 1 : 0, kw = reduceMotion ? 1 : 1 - Math.exp(-dt / 160);
+    if(Pp.w !== tgt){ Pp.w += (tgt - Pp.w) * kw; if(Math.abs(tgt - Pp.w) < .003) Pp.w = tgt; else busy = true; }
+    if(Pp.w === 0 && !Pp.on) Pp.last = null;
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  const lastStep = () => ST.length - 1;
+  function startTw(dir){
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    const st = ST[S.step];
+    S.tw = { dir, dur:st.dur || (S.step === 1 ? 1500 : st.wk !== (ST[S.step - 1] || st).wk ? 2200 : 1450) };
+    wake();
+  }
+  function next(){
+    if(S.tw){ if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); } else { S.tw.dir = 1; wake(); } return; }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){ if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); } else { S.tw.dir = -1; wake(); } return; }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; S.explore = false; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.explore = false; S.step = lastStep(); S.pr = 1; draw(); }
+  let uid = 0;
+  function setQuestion(q, keepStep){
+    S.tw = null; if(q.mode && S.set.mode !== q.mode){ S.set.mode = q.mode; save(); }
+    paintMode();
+    S.q = prep(q); if(!q.uid) q.uid = "q" + (++uid);
+    const was = S.step;
+    buildSteps();
+    if(keepStep){ S.step = Math.min(was, lastStep()); }
+    else { S.step = 0; S.guess = {}; S.explore = false; S.ratesOpen = false; }
+    S.pr = 1; hintKey = ""; ratesSig = rcSig = atoSig = slipSig = workSig = "";
+    paintQuestion(); if(!keepStep) popCard(); draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- your own question ---------------- */
+  function paintOwn(){
+    const m = S.set.mode;
+    document.querySelectorAll("#ownPop .row[data-m]").forEach(r => { r.hidden = r.dataset.m !== m; });
+    if(m === "A"){
+      const f = $("ownFindA").value;
+      $("ownIncRow").hidden = f === "back"; $("ownTaxRow").hidden = f !== "back"; $("ownRiseRow").hidden = f !== "rise";
+      $("ownIncLbl").textContent = f === "rise" ? "Income now" : "Taxable income";
+    }
+    if(m === "C"){ const f = $("ownFindC").value; $("ownPerRow").hidden = f === "ret"; $("ownDRow").hidden = f !== "ret"; }
+    $("ownNote").textContent = m === "B" ? `${YRS[yr()].std ? "Work expenses under $1,000 are replaced by the $1,000 standard deduction. " : ""}Union fees and donations are claimed as well.` : m === "C" ? "Tax and the Medicare levy are worked out on the salary." : "";
+  }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q, n = q.n;
+    if(q.mode === "A"){ $("ownFindA").value = q.type; $("ownInc").value = q.X; $("ownTax").value = n.T != null ? n.T : ""; $("ownRise").value = q.D || 2000; }
+    if(q.mode === "B"){ $("ownG").value = q.type === "ded" ? q.G : 75000; $("ownW").value = q.type === "ded" ? n.W : 600; $("ownU").value = q.type === "ded" ? q.chips.filter(c => c.e === "union" || c.e === "assoc").reduce((s, c) => s + c.v, 0) : 0; $("ownDn").value = q.type === "ded" ? q.chips.filter(c => c.e === "donate" || c.e === "agent").reduce((s, c) => s + c.v, 0) : 0; }
+    if(q.mode === "C"){ $("ownFindC").value = q.type; $("ownS").value = q.Sal; $("ownPer").value = q.per || 52; $("ownD").value = q.D || 1500; }
+    paintOwn(); $("ownMsg").textContent = "";
+    setTimeout(() => { const first = [...p.querySelectorAll("input")].find(i => !i.closest(".row").hidden); if(first && !p.contains(document.activeElement)) first.select(); }, 30);
+  }
+  function closeOwn(){ const p = $("ownPop"); if(p.contains(document.activeElement)) document.activeElement.blur(); p.hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  const val = id => $(id).value.trim() === "" ? NaN : Number($(id).value);
+  const whole = v => Math.abs(v - Math.round(v)) < 1e-9;
+  function useOwn(){
+    const m = S.set.mode, y = yr();
+    const name = S.q.type === "two" ? S.q.P[0].name : S.q.name;
+    if(m === "A"){
+      const f = $("ownFindA").value;
+      if(f === "back"){
+        const T = val("ownTax");
+        if(!isFinite(T) || T <= 0 || T > 400000 || !whole(T * 100)) return bad("ownTax", "Choose a tax from $1 to $400,000.");
+        let X = taxInv(T, y);
+        if(Math.abs(X - Math.round(X)) > 1e-6){ const Xr = Math.round(X); return bad("ownTax", `That tax doesn't come from a whole-dollar income. Try ${Mx(tax(Xr, y))} (income ${M(Xr)}).`); }
+        X = Math.round(X);
+        closeOwn(); return setQuestion({ mode:"A", type:"back", X, name, job:"", jk:"" });
+      }
+      const X = val("ownInc");
+      if(!isFinite(X) || X < 1000 || X > 1000000 || !whole(X)) return bad("ownInc", "Choose a whole-dollar income from $1,000 to $1,000,000.");
+      if(f === "rise"){
+        const D = val("ownRise");
+        if(!isFinite(D) || D < 100 || D > 100000 || !whole(D)) return bad("ownRise", "Choose a pay rise from $100 to $100,000.");
+        closeOwn(); return setQuestion({ mode:"A", type:"rise", X, D, name, job:"", jk:"" });
+      }
+      closeOwn(); return setQuestion({ mode:"A", type:"tax", X, name, job:"", jk:"" });
+    }
+    if(m === "B"){
+      const Gv = val("ownG"), Wv = val("ownW"), U = val("ownU") || 0, Dn = val("ownDn") || 0;
+      if(!isFinite(Gv) || Gv < 20000 || Gv > 1000000 || !whole(Gv)) return bad("ownG", "Choose a whole-dollar income from $20,000 to $1,000,000.");
+      if(!isFinite(Wv) || Wv < 0 || Wv > 50000 || !whole(Wv)) return bad("ownW", "Choose work expenses from $0 to $50,000, in whole dollars.");
+      if(!isFinite(U) || U < 0 || U > 5000 || !whole(U)) return bad("ownU", "Choose union fees from $0 to $5,000.");
+      if(!isFinite(Dn) || Dn < 0 || Dn > 50000 || !whole(Dn)) return bad("ownDn", "Choose donations from $0 to $50,000.");
+      const chips = [{ e:"workT", v:Wv }]; if(U) chips.push({ e:"unionT", v:U }); if(Dn) chips.push({ e:"donateT", v:Dn });
+      const c = claimOf(chips, y); if(Gv - c.D <= 18200 + 100) return bad("ownW", "The deductions take the income below the tax-free threshold. Choose less.");
+      closeOwn(); return setQuestion({ mode:"B", type:"ded", G:Gv, chips, name, job:"", jk:"" });
+    }
+    const f = $("ownFindC").value, Sv = val("ownS");
+    if(!isFinite(Sv) || Sv < 20000 || Sv > 600000 || !whole(Sv)) return bad("ownS", "Choose a whole-dollar salary from $20,000 to $600,000.");
+    if(f === "ret"){
+      const D = val("ownD");
+      if(!isFinite(D) || D < 0 || D > Sv - 18300 || !whole(D)) return bad("ownD", "Choose whole-dollar deductions that leave the income above $18,200.");
+      closeOwn(); return setQuestion({ mode:"C", type:"ret", Sal:Sv, D, name, job:"", jk:"" });
+    }
+    closeOwn(); return setQuestion({ mode:"C", type:"pay", Sal:Sv, per:+$("ownPer").value, name, job:"", jk:"" });
+  }
+  /* typed totals use their own receipts */
+  EXP.workT = { n:"Work expenses", k:"work", lo:0, hi:0, why:"Used to earn the income" };
+  EXP.unionT = { n:"Union fees", k:"extra", lo:0, hi:0, why:"Claimed as well as work expenses" };
+  EXP.donateT = { n:"Donations to registered charities", k:"extra", lo:0, hi:0, why:"Gifts to registered charities" };
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownFindA").addEventListener("change", paintOwn); $("ownFindC").addEventListener("change", paintOwn);
+  $("ownPop").querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); S.explore = true; draw(); setTimeout(openOwn, 0); });
+  $("qExplore").addEventListener("click", () => { S.explore = true; draw(); });
+  /* a click on the dulled page around the card puts the card away, to explore or switch parts */
+  $("qVeil").addEventListener("click", e => { if(!e.target.closest(".qBox") && S.step === 0 && !S.explore){ S.explore = true; draw(); } });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- parts, year, settings ---------------- */
+  function paintMode(){ ["A", "B", "C"].forEach(m => $("mode" + m).setAttribute("aria-selected", S.set.mode === m ? "true" : "false")); }
+  function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); closeOwn(); clearProbe(); S.probe.last = null; S.probe.w = 0; newQ(); }
+  $("modeA").addEventListener("click", () => setMode("A"));
+  $("modeB").addEventListener("click", () => setMode("B"));
+  $("modeC").addEventListener("click", () => setMode("C"));
+  $("yearSel").value = S.set.year;
+  $("yearSel").addEventListener("change", e => {
+    S.set.year = e.target.value; save();
+    const q = S.q;
+    if(q.type === "ded" && !YRS[yr()].std){ /* nothing changes in the receipts; the claim does */ }
+    setQuestion(q, true);
+    e.target.blur();
+  });
+  $("slicesToggle").checked = S.set.slices; $("avgToggle").checked = S.set.avg; $("mythToggle").checked = S.set.myth;
+  $("friendlyToggle").checked = S.set.friendly; $("cmpSel").value = S.set.cmp;
+  $("askA").value = S.set.askA; $("askB").value = S.set.askB; $("askC").value = S.set.askC;
+  const rebuild = () => { const atEnd = S.step >= lastStep(); S.tw = null; buildSteps(); hintKey = ""; workSig = ""; S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, lastStep()); S.pr = 1; draw(); };
+  $("slicesToggle").addEventListener("change", e => { S.set.slices = e.target.checked; save(); rebuild(); });
+  $("avgToggle").addEventListener("change", e => { S.set.avg = e.target.checked; save(); rebuild(); });
+  $("mythToggle").addEventListener("change", e => { S.set.myth = e.target.checked; save(); rebuild(); });
+  $("friendlyToggle").addEventListener("change", e => { S.set.friendly = e.target.checked; save(); newQ(); });
+  $("cmpSel").addEventListener("change", e => { S.set.cmp = e.target.value; save(); draw(); });
+  [["askA", "A"], ["askB", "B"], ["askC", "C"]].forEach(([id, m]) => $(id).addEventListener("change", e => {
+    S.set[id] = e.target.value; if(S.set.mode !== m){ S.set.mode = m; paintMode(); } save(); newQ(); }));
+
+  /* ---------------- boot ---------------- */
+  const shell = MMTShell({
+    store:STORE + ".shell",
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); clearProbe(); },
+    modes:{ "1":() => setMode("A"), "2":() => setMode("B"), "3":() => setMode("C") }
+  });
+  window.addEventListener("resize", () => draw());
+  paintMode();
+  const plain = S.set.askA === "mix" && S.set.askB === "mix" && S.set.askC === "mix" && S.set.friendly;
+  const first = { A:{ mode:"A", type:"tax", X:68400, name:"Priya", job:"a nurse", jk:"nurse" },
+    B:{ mode:"B", type:"ded", G:72500, name:"Marco", job:"an electrician", jk:"electrician", chips:[{ e:"tools", v:640 }, { e:"drive", v:1200 }, { e:"union", v:480 }, { e:"boots", v:190 }, { e:"donate", v:150 }] },
+    C:{ mode:"C", type:"pay", Sal:68400, per:52, name:"Priya", job:"a nurse", jk:"nurse" } }[S.set.mode];
+  setQuestion(plain ? first : makeQ());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintQuestion(); draw(); });
+
+  window.__TAX__ = {
+    S, get ST(){ return ST; }, get G(){ return G; }, YRS, rows, rowOf, tax, taxInv, pieces, wk, withFor, weekOf, claimOf, prep, makeA, makeB, makeC, makeQ,
+    setQuestion, buildSteps, next, back, again, showAll, newQ, draw, view, setMode, setProbe, clearProbe, money, EXP, JOBS, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

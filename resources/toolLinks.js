@@ -4295,6 +4295,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "earning money", "leave loading", "annual leave loading", "holiday pay", "17.5%", "salary", "hourly rate", "linear graph", "working backwards", "stage 5"]
     },
     {
+      title: "Income Tax and Take-home Pay",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/income-tax/",
+      ideas: ["earning"],
+      note: "Income tax as a chain of straight lines. Drag along the ATO resident tax rates graph (2025–26, 2026–27 or 2027–28) to read the tax on any income, or up the tax axis to work backwards. Each row of the table is a point and a gradient: the tax on the first part, then the rate on each dollar over. Deductions: sort the receipts (with the $1,000 standard deduction from 2026–27), slide back to the taxable income and see the saving as deduction × gradient. Pay day: ÷ 52, 26 or 12, add the 2% Medicare levy, then the ATO's weekly tax table, a payslip and a tax return.",
+      tags: ["interactive", "teaching tool", "earning money", "income tax", "tax rates", "tax brackets", "marginal tax rate", "average tax rate", "PAYG", "tax withheld", "ATO tax table", "Medicare levy", "deductions", "standard deduction", "taxable income", "net pay", "take-home pay", "tax return", "refund", "gradient", "stage 5"]
+    },
+    {
       title: "Simple Interest — A Percentage, Then Over Time",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/simple-interest/",

@@ -94,6 +94,37 @@
 > The bridge also has **NO network access**, so `git push` is always Jeff's
 > Terminal, never Claude's.
 >
+> **NEW (2026-12-07, later): INCOME TAX AND TAKE-HOME PAY — Stage 5 teaching tool** at
+> `interactive-tools/stage-5/number/income-tax/` (tool-shell: edit `tools/tool-shell/src/income-tax.html`, then
+> `python3 build.py src/income-tax.html ../../interactive-tools/stage-5/number/income-tax/index.html` from `tools/tool-shell/`).
+> MA5-FIN-C-01 idea `earning` (toolLinks row; homepage Interactive card; linked from the Tools menus of Earning Money, Leave
+> Loading and CPR). No Firebase. localStorage `mmt.incomeTax.v1`; hook `window.__TAX__`. Project doc `claude/income-tax-design.md`.
+> Worksheet Creator and Student Quiz are greyed "Coming soon" rows in its Tools menu.
+> * **THE BOARD IS THE GRAPH:** tax payable against taxable income, one coloured segment per row of the ATO table (bands behind
+>   with "15c per $1" etc.). Drag on the graph (probe: tax, rate on the next $1, average %) or up the tax axis (works backwards);
+>   click a row of the table to jump to it. "Just explore the graph" on the question card (or a click outside the card) puts
+>   the card away. Three parts (keys 1–3): **Tax on a year** (find the tax · work backwards · a pay rise) · **Deductions**
+>   (sort receipts, then taxable income, tax, and the saving = deduction × gradient · the same donation on two incomes) ·
+>   **Pay day** (tax on a year → ÷ 52/26/12 with the axes relabelled, same line → + 2% Medicare levy → the ATO table → net pay,
+>   with a payslip; and a tax return: 52 × withheld vs tax + levy on the taxable income → refund or bill).
+> * **DATA (`YRS`):** resident rates 2025–26 (16%), 2026–27 (15%), 2027–28 (14%, legislated); the row bases are COMPUTED from the
+>   rates (`rows()`). PAYG = Schedule 1 Scale 2 weekly coefficients for 2025–26 and 2026–27 (y = a·x − b, x = whole dollars + 99c,
+>   nearest dollar); fortnightly = halve, ignore cents, × 2; monthly = (33c → +1c) × 3/13, ignore cents, × 13/3. Checked against
+>   the ATO's own examples ($1,333.45 → $245; $5,400.33 → $940) and published NAT 1005 rows. **2027–28 has no table** (the ATO
+>   publishes it in June 2027): Pay day rounds the estimate instead and says so. **Add each new year's rates and coefficients to
+>   `YRS` (and the year select) when the ATO publishes them.**
+> * **Deductions:** `EXP` receipts are `work` (covered by the $1,000 standard deduction from 2026–27: claim max($1,000, work
+>   expenses)), `extra` (union and professional fees, donations to registered charities, tax agent fees: on top) or `no` (private,
+>   with the reason). Students can click receipts to guess before the sort step. The Medicare levy is a flat 2% (footnoted); tax
+>   offsets (LITO) are left out of the rates part (footnoted) and tax returns use salaries of $70,000+ where they no longer apply.
+> * Steps are STATES (keyed elements blended step to step, `view()`), so Back plays every move in reverse. Small changes (a pay
+>   rise, a deduction) get a "Zoomed in" magnifier in the graph's empty corner (`drawTri`). Settings: slices of income under the
+>   axis (on), average-rate step (on), the "all of it is taxed more" myth step (off), questions per part, friendly numbers,
+>   compare with another year's line.
+> * Verified (Playwright): 6,480 generated questions over all years, parts and number settings (every number re-derived from the
+>   ATO tables and Scale 2 independently, 30,600 printed equations checked true, no NaN/undefined), 21 interaction checks, layouts
+>   at 1920×1080, 1366×768, 1280×720, 1024×768 and 390 with no page scroll on desktop.
+>
 > **NEW (2026-12-07): COMMISSION, PIECEWORK AND ROYALTIES + LEAVE LOADING — STUDENT QUIZZES AND WORKSHEET CREATORS.**
 > Both families are complete (MA5-FIN-C-01 idea `earning`: toolLinks "Student quiz" + "Worksheet maker" rows, `MMT_TOOL_FAMILIES`
 > lines folding both into each tool's row, homepage quiz and worksheet mini cards, the tools' Tools menus). Project docs
