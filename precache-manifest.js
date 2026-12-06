@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "1699912765",
+ "version": "f6306e2525",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1234,6 +1234,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry-d.html",
   "online-quizzes/stage-5/measurement-space/volume-a.html",
   "online-quizzes/stage-5/measurement-space/volume-b.html",
+  "online-quizzes/stage-5/number/commission-piecework-royalties-quiz/quiz.css",
+  "online-quizzes/stage-5/number/commission-piecework-royalties-quiz/quiz.js",
+  "online-quizzes/stage-5/number/commission-piecework-royalties.html",
   "online-quizzes/stage-5/number/compound-interest-quiz/quiz.css",
   "online-quizzes/stage-5/number/compound-interest-quiz/quiz.js",
   "online-quizzes/stage-5/number/compound-interest.html",
@@ -1245,6 +1248,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/number/indices-a.html",
   "online-quizzes/stage-5/number/indices-b.html",
   "online-quizzes/stage-5/number/indices-c.html",
+  "online-quizzes/stage-5/number/leave-loading-quiz/quiz.css",
+  "online-quizzes/stage-5/number/leave-loading-quiz/quiz.js",
+  "online-quizzes/stage-5/number/leave-loading.html",
   "online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
   "online-quizzes/stage-5/number/simple-interest-quiz/quiz.css",
   "online-quizzes/stage-5/number/simple-interest-quiz/quiz.js",
@@ -1509,6 +1515,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/unit-circle-trig.html",
   "worksheet-creators/stage-5/measurement-space/volume-a/index.html",
   "worksheet-creators/stage-5/measurement-space/volume-b/index.html",
+  "worksheet-creators/stage-5/number/commission-piecework-royalties.html",
   "worksheet-creators/stage-5/number/compound-interest.html",
   "worksheet-creators/stage-5/number/earning-money.html",
   "worksheet-creators/stage-5/number/financial-mathematics-a/index.html",
@@ -1516,6 +1523,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/number/indices-a/index.html",
   "worksheet-creators/stage-5/number/indices-b/index.html",
   "worksheet-creators/stage-5/number/indices-c/index.html",
+  "worksheet-creators/stage-5/number/leave-loading.html",
   "worksheet-creators/stage-5/number/numbers-of-any-magnitude/index.html",
   "worksheet-creators/stage-5/number/simple-interest.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/index.html",

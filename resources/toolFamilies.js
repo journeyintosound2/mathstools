@@ -156,6 +156,14 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/earning-money.html",
     "/online-quizzes/stage-5/number/earning-money.html"
   ],
+  "/interactive-tools/stage-5/number/commission-piecework-royalties/": [
+    "/worksheet-creators/stage-5/number/commission-piecework-royalties.html",
+    "/online-quizzes/stage-5/number/commission-piecework-royalties.html"
+  ],
+  "/interactive-tools/stage-5/number/leave-loading/": [
+    "/worksheet-creators/stage-5/number/leave-loading.html",
+    "/online-quizzes/stage-5/number/leave-loading.html"
+  ],
   "/interactive-tools/stage-5/number/simple-interest/": [
     "/worksheet-creators/stage-5/number/simple-interest.html",
     "/online-quizzes/stage-5/number/simple-interest.html"

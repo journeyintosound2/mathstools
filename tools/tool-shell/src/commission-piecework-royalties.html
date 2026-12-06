@@ -247,11 +247,11 @@
         <div class="menuWrap">
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-5/number/commission-piecework-royalties.html">Worksheet Creator<small>Commission, piecework and royalties, Sweet to Spicy, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/commission-piecework-royalties.html">Student Quiz<small>Ten questions, Sweet to Spicy, with these number lines and a calculator</small></a>
             <a class="toolLink" href="/interactive-tools/stage-5/number/earning-money/">Earning Money: Wages and Salaries<small>Pay for time worked: the same number lines, with hours on the bottom line</small></a>
             <a class="toolLink" href="/interactive-tools/stage-5/number/leave-loading/">Leave Loading<small>17.5% on top of normal pay for the weeks of annual leave</small></a>
             <a class="toolLink" href="/interactive-tools/stage-5/number/simple-interest/">Simple Interest<small>A percentage of the principal, then the same amount every year</small></a>
-            <span class="toolLink soon" aria-disabled="true">Worksheet Creator<small>Coming soon</small></span>
-            <span class="toolLink soon" aria-disabled="true">Student Quiz<small>Coming soon</small></span>
           </nav>
         </div>
         <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
@@ -452,7 +452,7 @@
   /* ---------------- state ---------------- */
   const STORE = "mmt.commission.v1";
   const S = {
-    step:0, pr:1, tw:null, q:null, lastName:"", hIdx:-1, sumIdx:-1, carry:null, kept:[],
+    step:0, pr:1, tw:null, q:null, lastName:"", hands:[], carries:[], sumIdx:-1, kept:[],
     probe:{ on:false, h:0, w:0, lc:null, vc:0, act:false, hover:null, drag:false, last:null },
     set:{ bench:true, strat:true, oneLine:true, friendly:true, com:"mix", pie:"mix", roy:"mix", mode:"com" }
   };
@@ -632,7 +632,8 @@
      A question is one or two SCENES, each a proportional relationship with its own number lines and its own graph:
        "pct"  dollars against percent of a whole (100% pairs with the whole)
        "cnt"  dollars against a count (one lot pairs with its rate)
-     When there are two, the hand-over step (S.hIdx) takes the first answer across to the second. */
+     When there is more than one, a hand-over step takes each answer across to the next scene, where it becomes the rate:
+     S.hands[i] is the step where scene i + 1 takes over, S.carries[i] the value that flies across. */
   let ST = [], SC = [];
   const r$ = c => fmt$(Math.round(c));                                      /* an answer, to the nearest cent */
   const P$ = c => `<span class="cP">${fmt$(c)}</span>`, X = s => `<span class="cX">${s}</span>`, A$ = c => `<span class="cA">${r$(c)}</span>`, T$ = c => `<span class="cT">${fmt$(c)}</span>`;
@@ -661,7 +662,12 @@
   }
   const Mp = (sc, p) => `<span class="${sc.cls}">${nb(sc.hl(p))}</span>`;
   const ptList = sc => [...sc.PT.values()].sort((a, b) => a.p - b.p);
-  const cur = () => SC[S.hIdx >= 0 && S.step >= S.hIdx ? 1 : 0];
+  const sceneAt = k => { let n = 0; for(const h of S.hands) if(k >= h) n++; return n; };
+  const handNow = () => { const n = sceneAt(S.step); return n ? S.hands[n - 1] : -1; };       /* the latest hand-over at or before this step */
+  const carryNow = () => { const n = sceneAt(S.step); return n ? S.carries[n - 1] : null; };
+  const handOver = carry => { S.hands.push(ST.length); S.carries.push(carry || null); return ST.length; };      /* call it just before the next scene's first step */
+  const closeScenes = () => SC.forEach((sc, i) => { sc.i1 = (S.hands[i] != null ? S.hands[i] : ST.length) - 1; });
+  const cur = () => SC[sceneAt(S.step)];
 
   function pushMove(sc, mv, o){
     const idx = ST.length, p = pt(sc, mv.to);
@@ -811,12 +817,12 @@
     const a1 = pctScene(A, { whole:q.X, R:q.R, green:false, t:`The first ${fmt$(q.X)} is 100%`,
       tip:`There are two rates, so the sales are split in two. Start with the first ${fmt$(q.X)}: it is the whole amount for the ${pcS(q.R)} rate, so 100% pairs with ${fmt$(q.X)}.`,
       tail:v => ` So the first ${fmt$(q.X)} of sales earns ${fmt$(v)}.` });
-    S.hIdx = ST.length;
+    const h = handOver();
     const a2 = pctScene(B, { hand:true, whole:q.rest, R:q.R2, green:false, btn:"The rest", t:"The rest of the sales",
       m:`${P$(q.S)} − ${P$(q.X)} = ${P$(q.rest)}${AR}${Mp(B, 100)}`,
       tip:`${fmt$(q.S)} − ${fmt$(q.X)} leaves ${fmt$(q.rest)}, and it earns the other rate, ${pcS(q.R2)}. On fresh lines, 100% pairs with ${fmt$(q.rest)}.`,
       tail:v => ` So the rest of the sales earns ${fmt$(v)}.` });
-    keep(S.hIdx, `<span class="cR">first ${fmt$(q.X)}</span>`, q.C1);
+    keep(h, `<span class="cR">first ${fmt$(q.X)}</span>`, q.C1);
     S.sumIdx = ST.length;
     ST.push({ sc:1, ph:"sum", t:"Add the two parts", btn:"Total", cam:lastCam(), gx, m:`${P$(q.C1)} + ${P$(q.C2)} = ${A$(q.C)}${nc(q.C)}`,
       tip:`The commission is the two parts together: ${fmt$(q.C1)} + ${fmt$(q.C2)} = ${fmt$(q.C)}. On the graph the line bends at ${fmt$(q.X)}, where the rate changes.` });
@@ -824,9 +830,9 @@
     if(S.set.oneLine) ST.push({ sc:1, ph:"check", t:"In one line", btn:"One line", cam:lastCam(), gx,
       m:`${dC(q.R)} × ${P$(q.X)} + ${dC(q.R2)} × ${P$(q.rest)} = ${A$(q.C)}${nc(q.C)}`,
       tip:`Each part of the sales is multiplied by its own rate as a decimal, then the two are added. A different rate is a different gradient: ${fmt$(q.R * 100)} for every $100 at first, then ${fmt$(q.R2 * 100)}.` });
-    const f = x => x <= Xd ? x * q.R : Xd * q.R + (x - Xd) * q.R2, hand = () => S.step >= S.hIdx;
+    const f = x => x <= Xd ? x * q.R : Xd * q.R + (x - Xd) * q.R2, hand = () => S.step >= h;
     A.g = B.g = salesGraph(q, { word:"commission", gx, f, brk:[Xd], noLine:true,
-      reveal:xm => hand() ? Xd + (xm * 1.02 - Xd) * ease(stepA(S.hIdx, .5, .95)) : Xd * ease(stepA(A.i0, .55, 1)),
+      reveal:xm => hand() ? Xd + (xm * 1.02 - Xd) * ease(stepA(h, .5, .95)) : Xd * ease(stepA(A.i0, .55, 1)),
       eqA:() => labA(A.i0),
       eq:() => hand() ? `<i>C</i> = ${n$(q.C1)} + ${dec(q.R2 / 100)}(<i>s</i> − ${n$(q.X)})<span class="g">after the first ${fmt$(q.X)}</span>`
         : `<i>C</i> = ${dec(q.R / 100)}<i>s</i><span class="g">for the first ${fmt$(q.X)}</span>`,
@@ -880,9 +886,8 @@
       cntScene(sc, Object.assign(first, { N:q.N, green:!hourly, tail:v => isP ? ` So ${q.name} earns ${fmt$(v)}.` : ` So ${q.name} earns ${fmt$(v)} in royalties.` }));
       if(hourly){
         const B = SC[1] = scene(1, { type:"cnt", unit:HOUR, tag:"2 · Shared over the hours", gx0:niceX(q.H) }), camH = Math.max(MIN_CAM, q.H * 1.18);
-        B.rate = q.rate; B.i0 = S.hIdx = ST.length;
+        B.rate = q.rate; B.i0 = handOver({ pa:q.N * k0, pb:q.H, v:q.pay, cap:`in ${U(q.H, HOUR)}` });
         const z = pt(B, 0), all = pt(B, q.H); z.sP = z.sH = B.i0; all.sP = all.sH = B.i0; all.anchor = true;
-        S.carry = { pa:q.N * k0, pb:q.H, v:q.pay, cap:`in ${U(q.H, HOUR)}` };
         ST.push({ sc:1, ph:"hand", t:`It took ${U(q.H, HOUR)}`, btn:"The hours", cam:camH, gx:B.gx0, m:`${Mp(B, q.H)}${AR}${P$(q.pay)}`,
           tip:`The ${fmt$(q.pay)} took ${U(q.H, HOUR)} to earn. On fresh lines, ${U(q.H, HOUR)} pairs with ${fmt$(q.pay)}: pay against time, as for a wage.` });
         B.target = { p:1, ts:"?", hs:"1 hour", from:B.i0 };
@@ -890,7 +895,7 @@
           m:`${Mp(B, 1)}${AR}${P$(q.pay)} ÷ ${X(q.H)} = ${A$(q.rate)}${nc(q.rate)}`,
           tip:`${U(q.H, HOUR)} shrink to 1 hour, so divide both lines by ${q.H}. At this pace the piecework is worth the same as a wage of ${fmt$(q.rate)} an hour.` });
         pt(B, 1).ans = true; B.ansP = 1;
-        keep(S.hIdx, Mp(sc, q.N * k0), q.pay);
+        keep(B.i0, Mp(sc, q.N * k0), q.pay);
         B.g = gCnt(B, { title:"Pay against hours", eq:() => `<i>P</i> = ${rateS(q.rate)}<i>h</i><span class="g">gradient ${fmt$(q.rate)} per hour</span>` });
       } else if(S.set.oneLine && sc.plan.length > 1){
         ST.push({ sc:0, ph:"check", line:"pay", mv:{ from:k0, to:q.N * k0, kind:"mul", k:q.N }, top:`×${cnt(q.N)}`, bot:`×${cnt(q.N)}`, t:"In one multiplication", btn:"Check it", cam:lastCam(), gx:sc.gx0,
@@ -906,9 +911,9 @@
     const q = S.q, c = q.c, ua = c.a.u, ub = c.b2.u;
     const A = SC[0] = scene(0, { type:"cnt", unit:ua, tag:`1 · ${cap(ua.many)}`, gx0:niceX(q.N) }), B = SC[1] = scene(1, { type:"cnt", unit:ub, tag:`2 · ${cap(ub.many)}`, gx0:niceX(q.N2) });
     cntScene(A, { r1:q.r, N:q.N, green:false, t:`One ${ua.one}`, tip:`There are two rates, so work out each kind on its own. Start with the ${ua.many}: every ${ua.one} earns ${fmt$(q.r)}.`, tail:v => ` So the ${ua.many} earn ${fmt$(v)}.` });
-    S.hIdx = ST.length;
+    const h = handOver();
     cntScene(B, { hand:true, r1:q.r2, N:q.N2, green:false, btn:cap(ub.many), t:`One ${ub.one}`, tip:`Now the ${ub.many}, on fresh lines: every ${ub.one} earns ${fmt$(q.r2)}.`, tail:v => ` So the ${ub.many} earn ${fmt$(v)}.` });
-    keep(S.hIdx, Mp(A, q.N), q.payA);
+    keep(h, Mp(A, q.N), q.payA);
     S.sumIdx = ST.length;
     ST.push({ sc:1, ph:"sum", t:"Add the two parts", btn:"Total", cam:lastCam(), gx:B.gx0, m:`${P$(q.payA)} + ${P$(q.payB)} = ${A$(q.pay)}${nc(q.pay)}`,
       tip:`${q.name}'s pay is the two parts together: ${fmt$(q.payA)} for the ${ua.many} and ${fmt$(q.payB)} for the ${ub.many}.` });
@@ -926,8 +931,7 @@
     pctScene(A, { whole:q.price, R:q.R, t:"The price is 100%",
       tip:`The royalty is a percentage of the price, so the price of one ${c.item} is the whole amount: 100% pairs with ${fmt$(q.price)}.`,
       tail:v => ` So each ${c.item} sold earns ${q.name} ${fmt$(v)}.` });
-    S.hIdx = ST.length;
-    S.carry = { pa:q.R, pb:1, v:q.r1, cap:`every ${u.one}` };
+    handOver({ pa:q.R, pb:1, v:q.r1, cap:`every ${u.one}` });
     cntScene(B, { hand:true, r1:q.r1, N:q.N, btn:`1 ${u.one}`, t:`Every ${u.one} earns the same`,
       tip:`Every ${u.one} sold earns the same ${fmt$(q.r1)}. 1 ${u.one} pairs with ${fmt$(q.r1)}: a new proportional relationship, royalties against ${u.many} sold.`,
       tail:v => ` So ${q.name} earns ${fmt$(v)} in royalties.` });
@@ -941,12 +945,11 @@
   function buildSteps(){
     const q = S.q;
     ST = [{ ph:"card", t:"The question", sc:0, cam:MIN_CAM }];
-    SC = []; S.hIdx = S.sumIdx = -1; S.carry = null; S.kept = [];
+    SC = []; S.hands = []; S.carries = []; S.sumIdx = -1; S.kept = [];
     if(q.mode === "com") q.kind === "tiered" ? buildTiered() : q.kind === "back" ? buildComBack() : buildStraight("commission");
     else if(q.mode === "pie") q.kind === "two" ? buildTwo() : buildCount("pay");
     else q.kind === "copy" ? buildCopy() : q.kind === "sales" ? buildStraight("royalties") : buildCount("royalties");
-    SC[0].i1 = S.hIdx >= 0 ? S.hIdx - 1 : ST.length - 1;
-    if(SC[1]) SC[1].i1 = ST.length - 1;
+    closeScenes();
     S.ans = q.ans;
   }
 
@@ -1123,17 +1126,17 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.textContent = "";
     const any3 = SC.some(s => s.third), fs = clamp(Math.min(H / (any3 ? 15.4 : 13.2), W / 23), 11, 30);
-    const k = S.step, h = S.hIdx;
+    const k = S.step, h = handNow(), n = sceneAt(k);
     GEO = SC.map(sc => geom(sc, W, H, fs));
     DL = GEO[cur().n];
     el("rect", { x:0, y:0, width:W, height:H }, el("clipPath", { id:"bclip" }, el("defs", {}, svg)));
-    const aA = h < 0 || k < h ? 1 : k === h ? 1 - ease(seg(S.pr, 0, .38)) : 0, aB = h < 0 || k < h ? 0 : 1;
+    const aP = n > 0 && k === h ? 1 - ease(seg(S.pr, 0, .38)) : 0;      /* the scene before, fading out through a hand-over */
     const said = []; PILLS.length = 0;
-    if(aA > .005) renderScene(svg, SC[0], GEO[0], aA, said);
-    if(aB > .005) renderScene(svg, SC[1], GEO[1], aB, said);
-    /* the hand-over: one period's interest leaves the first lines and lands on the second */
-    if(k === h && S.pr < 1 && S.carry){
-      const c = S.carry, A = GEO[0], B = GEO[1], e = ease(seg(S.pr, .15, .7)), fo = 1 - ease(seg(S.pr, .82, 1));
+    if(aP > .005) renderScene(svg, SC[n - 1], GEO[n - 1], aP, said);
+    renderScene(svg, SC[n], GEO[n], 1, said);
+    /* a hand-over: the answer leaves one scene's lines and lands on the next, where it is the rate */
+    if(k === h && S.pr < 1 && carryNow()){
+      const c = carryNow(), A = GEO[n - 1], B = GEO[n], e = ease(seg(S.pr, .15, .7)), fo = 1 - ease(seg(S.pr, .82, 1));
       const x = lerp(A.xOf(c.pa), B.xOf(c.pb), e), yP = lerp(A.yP, B.yP, e), yH = lerp(A.yH, B.yH, e);
       const g = el("g", { opacity:fo.toFixed(3) }, svg), lift = Math.sin(Math.PI * e) * fs * .5;
       el("line", { x1:x, y1:yP, x2:x, y2:yH, stroke:"var(--ans)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:.7 }, g);
@@ -1141,7 +1144,7 @@
       txt(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift, fmt$(c.v), fs * (.95 + .12 * Math.sin(Math.PI * e)), "var(--ans)", "middle", 700);
       if(c.cap){ const co = Math.sin(Math.PI * seg(S.pr, .12, .8)); if(co > .01) pill(g, x, lerp(A.rowY.t, B.rowY.t, e) - lift - fs * 1.35, c.cap, fs * .6, "var(--ans)", "#fff", co, UI); }
       const mo = 1 - ease(seg(S.pr, .1, .45));
-      if(mo > .01) txt(g, x, lerp(A.rowY.h, B.rowY.h, e), SC[0].hl(c.pa), fs * .9, "var(--ans)", "middle", 700).setAttribute("opacity", mo.toFixed(3));
+      if(mo > .01) txt(g, x, lerp(A.rowY.h, B.rowY.h, e), SC[n - 1].hl(c.pa), fs * .9, "var(--ans)", "middle", 700).setAttribute("opacity", mo.toFixed(3));
     }
     svg.setAttribute("aria-label", said.length ? `Number lines: ${said.join("; ")}.` : "The number lines appear with the first step.");
     /* the scene's name steps aside while a move's label is up in its corner */
@@ -1317,10 +1320,10 @@
 
   /* ---------------- the record under the lines ---------------- */
   function renderChain(){
-    const box = $("chain"), items = [], sc = cur(), fade = S.step === S.hIdx ? ease(seg(S.pr, .5, .9)) : 1;
+    const box = $("chain"), items = [], sc = cur(), fade = S.step === handNow() ? ease(seg(S.pr, .5, .9)) : 1;
     ptList(sc).forEach(o => {
       if(o.zero || !isFinite(o.sP)) return;
-      const a = labA(o.sP) * (sc.n === 1 ? fade : 1); if(a <= .01) return;
+      const a = labA(o.sP) * (sc.n >= 1 ? fade : 1); if(a <= .01) return;
       const left = !isFinite(o.sH) && o.w != null ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
         : sc.third && o.w != null && isFinite(o.sW) && sc.third.ratio > 1 && o.w !== sc.third.ratio ? `<span class="cW">${nb(sc.wl(o.w))}</span>`
         : `<span class="${sc.cls}">${nb(sc.hl(o.p))}</span>`;
@@ -1370,7 +1373,7 @@
     const tag = $("sceneTag"), sc = cur(), on = k > 0;
     tag.hidden = !on;
     if(on){
-      const sh = k === S.hIdx && S.pr < .5 ? SC[0] : sc, name = sh.tag || "";
+      const sh = k === handNow() && S.pr < .5 ? SC[sc.n - 1] : sc, name = sh.tag || "";
       if(tag.textContent !== name){ tag.textContent = name; tag.className = "sceneTag " + (sh.type === "pct" ? "pct" : "time"); }
       tag.hidden = !name;
     }
@@ -1403,10 +1406,10 @@
     eq:() => `<i>P</i> = ${rateS(sc.rate)}<i>n</i><span class="g">gradient ${fmt$(sc.rate * sc.scale)} for ${sc.scale > 1 ? "every " + U(sc.scale, sc.unit) : "each " + sc.unit.one}</span>` }, o);
   const noteText = sc => sc.g.note;
   function graphScene(){
-    const k = S.step, h = S.hIdx, st = ST[k];
-    if(st && st.gsc != null && st.gsc !== cur().n)                           /* a last step that goes back to the first relationship's graph */
+    const k = S.step, h = handNow(), n = sceneAt(k), st = ST[k];
+    if(st && st.gsc != null && st.gsc !== cur().n)                           /* a last step that goes back to an earlier relationship's graph */
       return S.pr < .5 ? [cur(), 1 - ease(seg(S.pr, .08, .46))] : [SC[st.gsc], ease(seg(S.pr, .5, .9))];
-    if(h >= 0 && k === h && SC[0].g !== SC[1].g) return S.pr < .5 ? [SC[0], 1 - ease(seg(S.pr, .08, .46))] : [SC[1], ease(seg(S.pr, .5, .9))];
+    if(k === h && SC[n - 1].g !== SC[n].g) return S.pr < .5 ? [SC[n - 1], 1 - ease(seg(S.pr, .08, .46))] : [SC[n], ease(seg(S.pr, .5, .9))];
     return [cur(), 1];
   }
   /* a total lifted off the line: +lab from (x, y1) up to (x, y2), and the total in its own colour */
@@ -1595,7 +1598,7 @@
   const dropProbe = () => Object.assign(S.probe, { on:false, w:0, lc:null, vc:0, act:false, last:null, hover:null });
   function startTw(dir){
     const st = ST[S.step];
-    if(S.step === S.hIdx || st.gsc != null) dropProbe();                  /* the probe belongs to one graph */
+    if(S.step === handNow() || st.gsc != null) dropProbe();                /* the probe belongs to one graph */
     if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
     S.tw = { dir, dur:st.dur || (st.late ? 2500 : st.ph === "one" && S.step === 1 ? 1700 : DUR[st.ph]) || 1400 };
     wake();
@@ -1633,7 +1636,7 @@
     const s = G.snap;
     return clamp(Math.round(G.ix((ev.clientX - b.left) / b.width * G.W) / s) * s, 0, Math.floor(G.xmax / s + 1e-6) * s);
   }
-  function lineKnown(){ const sc = cur(); return !S.tw || S.step !== S.hIdx ? (S.step > sc.i0 || (S.step === sc.i0 && S.pr >= .99)) : false; }
+  function lineKnown(){ const sc = cur(); return !S.tw || S.step !== handNow() ? (S.step > sc.i0 || (S.step === sc.i0 && S.pr >= .99)) : false; }
   function warn(){
     const n = $("gNote");
     n.textContent = S.step === 0 ? "Start the question first: the line is drawn from its first step." : "Wait for the new line to be drawn."; n.classList.add("warn"); clearTimeout(warn.t);

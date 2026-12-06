@@ -4255,12 +4255,44 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "earning money", "non-wage earnings", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "royalty", "percentage of sales", "percentage of an amount", "benchmark percentages", "double number line", "linear relationship", "gradient", "stage 5"]
     },
     {
+      title: "Commission, Piecework and Royalties — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/commission-piecework-royalties.html",
+      ideas: ["earning"],
+      note: "Ten questions, Sweet to Spicy: commission as a percentage of sales (from 10%, 5% and 1%), a retainer, a sliding scale, piecework for each item or every 100, two piece rates, piecework as an hourly rate, royalties on each copy, working backwards to the sales, comparing offers and break-even sales, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "earning money", "non-wage earnings", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "percentage of sales", "break-even", "working backwards", "calculator", "stage 5"]
+    },
+    {
+      title: "Commission, Piecework and Royalties — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/commission-piecework-royalties.html",
+      ideas: ["earning"],
+      note: "Printable A4 worksheets, Sweet to Spicy: commission from benchmark percentages, the teaching tool's double number lines to fill in, a retainer plus commission (tables of weeks), sliding scales (step by step, in a table, a real estate scale backwards), piecework (per item, per 100 or 1,000, a week's tally, a bonus rate past a target, a guaranteed minimum), piecework as an hourly rate, royalties (each copy, sales, streams, an advance), pay as a linear graph (two offers crossing), working backwards, comparing offers and break-even sales, and spot the mistake; fluency to add. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "earning money", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "advance", "linear graph", "break-even", "working backwards", "stage 5"]
+    },
+    {
       title: "Leave Loading",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/leave-loading/",
       ideas: ["earning"],
       note: "Annual leave loading as two proportional relationships. Normal pay for the weeks of leave on a double number line (from weekly or fortnightly pay, or a salary ÷ 52), then that pay becomes 100% and the loading is built as 10% + 5% + 2.5% = 17.5%. Holiday pay sits at 117.5% on the same line, and a last step writes it as × 1.175 with the steeper line on the graph of pay against weeks. Other weeks of leave and loading rates in Settings.",
       tags: ["interactive", "teaching tool", "earning money", "leave loading", "annual leave loading", "holiday pay", "holiday loading", "17.5%", "117.5%", "percentage of an amount", "benchmark percentages", "normal pay", "salary", "double number line", "linear relationship", "stage 5"]
+    },
+    {
+      title: "Leave Loading — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/leave-loading.html",
+      ideas: ["earning"],
+      note: "Ten questions, Sweet to Spicy: the 17.5% loading on the normal pay for the leave (from 10%, 5% and 2.5%), holiday pay, a week's pay from a fortnight, an hourly rate or a salary, the year's income with the loading, other rates and weeks, working backwards to the pay, the rate or the weeks, comparing two jobs, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "earning money", "leave loading", "annual leave loading", "holiday pay", "17.5%", "117.5%", "salary", "hourly rate", "year's income", "working backwards", "calculator", "stage 5"]
+    },
+    {
+      title: "Leave Loading — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/leave-loading.html",
+      ideas: ["earning"],
+      note: "Printable A4 worksheets, Sweet to Spicy: the loading from 10%, 5% and 2.5%, the teaching tool's double number lines to fill in, holiday pay (× 1.175), a week's pay from a fortnight, an hourly rate, a salary or a monthly pay, the year's income (and the loading as a percentage of it), other rates, leave in parts and part weeks, tables to complete, holiday pay as a linear graph, working backwards, comparing two jobs, and spot the mistake; fluency to add. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "earning money", "leave loading", "annual leave loading", "holiday pay", "17.5%", "salary", "hourly rate", "linear graph", "working backwards", "stage 5"]
     },
     {
       title: "Simple Interest — A Percentage, Then Over Time",

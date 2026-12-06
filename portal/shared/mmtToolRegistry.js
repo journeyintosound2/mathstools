@@ -1102,6 +1102,22 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-02 compound interest and depreciation, Sweet to Spicy: the next year, year-by-year tables, the multiplier and its power, final amounts and interest, half-yearly, quarterly and monthly compounding, depreciation, compound against simple, overall percentage change, the principal and the time, spot the mistake. The teaching tool's bars beside every question (Show me), a calculator with a power key (?calc=0 hides it). Saves types[] in the object shape ci-* plus level and calc."
   },
   {
+    toolId: "commission-piecework-royalties-quiz", title: "Commission, Piecework and Royalties — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "commission-piecework-royalties-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/commission-piecework-royalties.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 earning money (non-wage), Sweet to Spicy: commission as a percentage of sales, a retainer, a sliding scale, piecework for each item or every 100, two piece rates, piecework as an hourly rate, royalties on each copy, on sales and each time, working backwards, comparing offers and break-even sales, spot the mistake. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (cpr-* categories) + level and calc facets.",
+  },
+  {
+    toolId: "leave-loading-quiz", title: "Leave Loading — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "leave-loading-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/leave-loading.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 annual leave loading, Sweet to Spicy: 17.5% of the normal pay for the leave, holiday pay, a week's pay from a fortnight, an hourly rate or a salary, the year's income with the loading, other rates and weeks, working backwards to the pay, rate or weeks, comparing jobs, spot the mistake. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (ll-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",
