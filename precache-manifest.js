@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "8babbbb1ad",
+ "version": "ada3e694b2",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1499,6 +1499,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/unit-circle-trig.html",
   "worksheet-creators/stage-5/measurement-space/volume-a/index.html",
   "worksheet-creators/stage-5/measurement-space/volume-b/index.html",
+  "worksheet-creators/stage-5/number/earning-money.html",
   "worksheet-creators/stage-5/number/financial-mathematics-a/index.html",
   "worksheet-creators/stage-5/number/financial-mathematics-b/index.html",
   "worksheet-creators/stage-5/number/indices-a/index.html",

@@ -153,6 +153,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/area-of-a-trapezium.html"
   ],
   "/interactive-tools/stage-5/number/earning-money/": [
+    "/worksheet-creators/stage-5/number/earning-money.html",
     "/online-quizzes/stage-5/number/earning-money.html"
   ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": [

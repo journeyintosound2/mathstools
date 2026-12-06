@@ -4215,6 +4215,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "timesheet", "pay periods", "calculator", "stage 5"]
     },
     {
+      title: "Earning Money — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/earning-money.html",
+      ideas: ["earning"],
+      note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: hourly pay (start and finish times, breaks), the teaching tool's double and triple number lines to fill in, pay periods (52 weeks, why a month is not 4 weeks, comparing offers, a pay rise), penalty rates with award rate tables, overtime in one or two tiers and daily overtime from a table, timesheets to complete (to net pay), pay as a linear graph (read, draw, compare, the overtime bend, where a salary and a wage cross), salary or wage, working backwards and spot the mistake; commission, piecework, leave loading and fluency to add. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "earning money", "wages", "salary", "penalty rates", "overtime", "timesheet", "linear graph", "commission", "piecework", "leave loading", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",

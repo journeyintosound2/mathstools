@@ -87,6 +87,15 @@
 > The bridge also has **NO network access**, so `git push` is always Jeff's
 > Terminal, never Claude's.
 >
+> **NEW (2026-12-06): EARNING MONEY — WORKSHEET CREATOR.** `worksheet-creators/stage-5/number/earning-money.html`, on the
+> worksheet kit: `tools/worksheet-frame/src/earning-money.html` (page, types, cards) + `src/_em_core.js` (the bank, number lines,
+> graphs, tables) — edit them, then `python3 tools/worksheet-frame/rebuild.py . earning-money`. MA5-FIN-C-01 idea `earning`.
+> Sections A hourly pay · B the tool's number lines · C pay periods · D penalty rates · E overtime (1/2 tiers, daily from a table) ·
+> F timesheets · G linear graphs · H salary or wage · I working backwards · J spot the mistake; K commission, L piecework,
+> M leave loading, N fluency off by default. **Every key reason is written as `.eqn` spans (`eq`/`eqm`), and the test re-evaluates
+> every one** (10,080 generated questions, 28k equations). Money in cents; Medium/Spicy rates are multiples of 4c so ×1¼…×2½ stay
+> whole cents. Project doc `claude/earning-money-worksheet.md`.
+>
 > **NEW (2026-12-06): EARNING MONEY — STUDENT QUIZ.** `online-quizzes/stage-5/number/earning-money.html` + `earning-money-quiz/`
 > (registry `earning-money-quiz`, tool `earning-money-student-quiz`, MA5-FIN-C-01 idea `earning`). **Built by
 > `python3 tools/earning-money-quiz/build.py`** — the teaching tool's number-line engine is cut from
