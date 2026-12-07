@@ -1126,6 +1126,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-01 income tax and take-home pay, Sweet to Spicy, this financial year's ATO resident rates: tax from the rates, the tax-free threshold, average and marginal rates, pay rises, taxable income and which receipts can be claimed (the $1,000 standard deduction from 2026–27), what a deduction saves, PAYG from the weekly tax table (weekly, fortnightly, monthly), take-home pay, the Medicare levy, a refund or a tax bill, working backwards, spot the mistake. The teaching tool's graph of tax against income beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (it-* categories) + level and calc facets.",
   },
   {
+    toolId: "paying-over-time-quiz", title: "Paying Over Time — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "paying-over-time-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/paying-over-time.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 spending money, Sweet to Spicy: buying on terms, flat interest rates and repayments, the rate on what is really owed, buy now pay later and late fees (the 25% cap), an account with a monthly fee, small loans at the legal limit and a quote checked against the law, renting household goods, saving up instead, working backwards, spot the mistake, and judging the better deal (two plans, three ways to pay, the way that suits a person). The teaching tool's payment staircase beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (pot-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

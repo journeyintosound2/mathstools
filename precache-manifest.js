@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "bbfc987091",
+ "version": "8e8417e44a",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1257,6 +1257,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/number/leave-loading-quiz/quiz.js",
   "online-quizzes/stage-5/number/leave-loading.html",
   "online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
+  "online-quizzes/stage-5/number/paying-over-time-quiz/quiz.css",
+  "online-quizzes/stage-5/number/paying-over-time-quiz/quiz.js",
+  "online-quizzes/stage-5/number/paying-over-time.html",
   "online-quizzes/stage-5/number/simple-interest-quiz/quiz.css",
   "online-quizzes/stage-5/number/simple-interest-quiz/quiz.js",
   "online-quizzes/stage-5/number/simple-interest.html",
@@ -1531,6 +1534,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/number/indices-c/index.html",
   "worksheet-creators/stage-5/number/leave-loading.html",
   "worksheet-creators/stage-5/number/numbers-of-any-magnitude/index.html",
+  "worksheet-creators/stage-5/number/paying-over-time.html",
   "worksheet-creators/stage-5/number/simple-interest.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/index.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-b/index.html",

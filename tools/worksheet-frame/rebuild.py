@@ -30,6 +30,7 @@ MAP = {
   'commission-piecework-royalties': ('worksheet-creators/stage-5/number/commission-piecework-royalties.html', 'cpr'),
   'leave-loading': ('worksheet-creators/stage-5/number/leave-loading.html', 'll'),
   'income-tax': ('worksheet-creators/stage-5/number/income-tax.html', 'it'),
+  'paying-over-time': ('worksheet-creators/stage-5/number/paying-over-time.html', 'pot'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

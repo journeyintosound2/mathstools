@@ -164,6 +164,10 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/leave-loading.html",
     "/online-quizzes/stage-5/number/leave-loading.html"
   ],
+  "/interactive-tools/stage-5/number/paying-over-time/": [
+    "/worksheet-creators/stage-5/number/paying-over-time.html",
+    "/online-quizzes/stage-5/number/paying-over-time.html"
+  ],
   "/interactive-tools/stage-5/number/income-tax/": [
     "/worksheet-creators/stage-5/number/income-tax.html",
     "/online-quizzes/stage-5/number/income-tax.html"

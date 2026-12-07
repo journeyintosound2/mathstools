@@ -4351,6 +4351,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "spending money", "buying on terms", "hire purchase", "deposit", "repayments", "flat rate", "interest free", "buy now pay later", "BNPL", "pay in 4", "late fees", "account fee", "small loan", "payday loan", "small amount credit contract", "consumer lease", "rent to own", "lay-by", "No Interest Loan", "NILS", "saving up", "cost of credit", "compare borrowing costs", "stage 5"]
     },
     {
+      title: "Paying Over Time — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/paying-over-time.html",
+      ideas: ["spending"],
+      note: "Ten questions, Sweet to Spicy, on paying over time: buying on terms (the total, the extra, the extra as a percentage), flat interest rates and repayments, the rate on what is really owed, buy now pay later and its late fees (with the 25% cap), an account with a monthly fee, small loans at the legal limit, renting household goods, saving up instead, working backwards, spot the mistake, and judging the better deal: two plans, three ways to pay, and the way that suits a person. The teaching tool's payment staircase beside every question to step through (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "spending money", "buying on terms", "flat interest", "interest free", "buy now pay later", "pay in 4", "late fees", "small loans", "payday loans", "consumer lease", "renting", "lay-by", "saving up", "comparing deals", "calculator", "stage 5"]
+    },
+    {
+      title: "Paying Over Time — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/paying-over-time.html",
+      ideas: ["spending"],
+      note: "Printable A4 worksheets, Sweet to Spicy, with each offer printed beside its question: buying on terms, reading the payment staircase (graphs dated from today), flat interest and I = Prn, buy now pay later and late fees, small loans and a quote checked against the law, renting household goods and its legal limit, saving up instead, comparing and choosing for a person, drawing the staircase, working backwards and spot the mistake; fluency to add. Answer key with the working and the staircases drawn.",
+      tags: ["worksheet generator", "printable", "spending money", "buying on terms", "flat interest", "simple interest", "interest free", "buy now pay later", "late fees", "small loans", "consumer lease", "renting", "lay-by", "saving up", "comparing deals", "payment staircase", "graphs", "working backwards", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
