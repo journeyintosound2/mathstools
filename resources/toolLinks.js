@@ -4343,6 +4343,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "repayments", "buying on terms", "deposit", "linear graph", "I = PRN", "working backwards", "stage 5"]
     },
     {
+      title: "Paying Over Time — Terms, Buy Now Pay Later and Small Loans",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/paying-over-time/",
+      ideas: ["spending"],
+      note: "Spending money as a payment staircase: what is paid, and when, against the cash price, dated from today. Buying on terms (a deposit and repayments, the flat rate and the rate on what is really owed, interest-free deals with fees), buy now, pay later (pay in 4, what a late payment costs, a monthly account fee) and small loans (the legal limits on a loan of $2,000 or less, renting household goods, a No Interest Loan). Each ends on the extra cost and what saving up instead would have meant. Compare puts five ways to pay for one thing on one graph, with the class's estimates locked in first. The businesses are made up.",
+      tags: ["interactive", "teaching tool", "spending money", "buying on terms", "hire purchase", "deposit", "repayments", "flat rate", "interest free", "buy now pay later", "BNPL", "pay in 4", "late fees", "account fee", "small loan", "payday loan", "small amount credit contract", "consumer lease", "rent to own", "lay-by", "No Interest Loan", "NILS", "saving up", "cost of credit", "compare borrowing costs", "stage 5"]
+    },
+    {
       title: "Financial Expectation Spinner",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
