@@ -1118,6 +1118,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-01 annual leave loading, Sweet to Spicy: 17.5% of the normal pay for the leave, holiday pay, a week's pay from a fortnight, an hourly rate or a salary, the year's income with the loading, other rates and weeks, working backwards to the pay, rate or weeks, comparing jobs, spot the mistake. The teaching tool's number lines beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (ll-* categories) + level and calc facets.",
   },
   {
+    toolId: "income-tax-quiz", title: "Income Tax and Take-home Pay — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "income-tax-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/income-tax.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FIN-C-01 income tax and take-home pay, Sweet to Spicy, this financial year's ATO resident rates: tax from the rates, the tax-free threshold, average and marginal rates, pay rises, taxable income and which receipts can be claimed (the $1,000 standard deduction from 2026–27), what a deduction saves, PAYG from the weekly tax table (weekly, fortnightly, monthly), take-home pay, the Medicare levy, a refund or a tax bill, working backwards, spot the mistake. The teaching tool's graph of tax against income beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (it-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

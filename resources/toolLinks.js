@@ -4303,6 +4303,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "earning money", "income tax", "tax rates", "tax brackets", "marginal tax rate", "average tax rate", "PAYG", "tax withheld", "ATO tax table", "Medicare levy", "deductions", "standard deduction", "taxable income", "net pay", "take-home pay", "tax return", "refund", "gradient", "stage 5"]
     },
     {
+      title: "Income Tax and Take-home Pay — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/income-tax.html",
+      ideas: ["earning"],
+      note: "Ten questions, Sweet to Spicy, on this financial year's ATO resident tax rates: tax from the rates, the tax-free threshold, average and marginal rates, pay rises, taxable income and which receipts can be claimed (with the $1,000 standard deduction from 2026–27), what a deduction saves, PAYG from the weekly tax table for weekly, fortnightly and monthly pay, take-home pay, the Medicare levy, a refund or a tax bill, and working backwards. The teaching tool's graph of tax against income beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "earning money", "income tax", "tax rates", "marginal tax rate", "average tax rate", "PAYG", "tax withheld", "ATO tax table", "Medicare levy", "deductions", "standard deduction", "taxable income", "take-home pay", "tax return", "refund", "calculator", "stage 5"]
+    },
+    {
+      title: "Income Tax and Take-home Pay — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/income-tax.html",
+      ideas: ["earning"],
+      note: "Printable A4 worksheets, Sweet to Spicy, for 2025–26, 2026–27 or 2027–28 (the resident rates printed on page 1): tax from the rates step by step, the tax line graph and its gradients, average and marginal rates (and the income with a given average rate), receipts to sort and taxable income (with the $1,000 standard deduction), what a deduction saves, pay rises across a threshold, PAYG from a weekly tax table extract, payslips dated today with super and year-to-date totals, the Medicare levy and refund or tax bill, working backwards, and spot the mistake; fluency to add. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "earning money", "income tax", "tax rates", "marginal tax rate", "average tax rate", "PAYG", "ATO tax table", "payslip", "Medicare levy", "deductions", "receipts", "taxable income", "tax return", "refund", "working backwards", "stage 5"]
+    },
+    {
       title: "Simple Interest — A Percentage, Then Over Time",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/simple-interest/",

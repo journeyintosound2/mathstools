@@ -453,8 +453,8 @@
             <a class="toolLink" href="https://www.ato.gov.au/calculators-and-tools/tax-withheld-calculator" target="_blank" rel="noopener"><span>ATO: tax withheld calculator<small>Weekly, fortnightly or monthly pay, online</small></span></a>
             <a class="toolLink" href="https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/standard-deduction-for-work-related-expenses" target="_blank" rel="noopener"><span>ATO: the $1,000 standard deduction<small>Work expenses from 2026&ndash;27</small></span></a>
             <div class="menuRule" role="separator"></div>
-            <a class="toolLink soon" aria-disabled="true"><span>Worksheet Creator<small>Coming soon</small></span></a>
-            <a class="toolLink soon" aria-disabled="true"><span>Student Quiz<small>Coming soon</small></span></a>
+            <a class="toolLink" href="/worksheet-creators/stage-5/number/income-tax.html"><span>Worksheet Creator<small>Printable A4 papers, Sweet to Spicy, with an answer key</small></span></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/income-tax.html"><span>Student Quiz<small>Ten questions with this graph beside each one</small></span></a>
             <div class="menuRule" role="separator"></div>
             <a class="toolLink" href="/interactive-tools/stage-5/number/earning-money/"><span>Earning Money: Wages and Salaries<small>Where the gross pay comes from</small></span></a>
             <a class="toolLink" href="/interactive-tools/stage-5/number/leave-loading/"><span>Leave Loading<small>Extra pay for annual leave</small></span></a>
@@ -1329,7 +1329,8 @@
     const pw = W - mL - mR, ph = H - mT - mB;
     const px = x => mL + (x - xa) / xw * pw, py = v => H - mB - (v - ya) / yw * ph;
     const ix = X => xa + (X - mL) / pw * xw, iy = Y => ya + (H - mB - Y) / ph * yw;
-    G = { W, H, mL, mR, mT, mB, cam, ymax, xa, xb, ya, yb, px, py, ix, iy, inX, inY, per, wk:wkv, fT, fM, fA, zoomed:xw < cam * .97 };
+    G = { W, H, mL, mR, mT, mB, cam, ymax, xa, xb, ya, yb, px, py, ix, iy, inX, inY, per, wk:wkv, fT, fM, fA, zoomed:xw < cam * .97, boxes:[],
+      hit:(l, r, tp, bt) => G.boxes.some(q => r > q.l + 2 && l < q.r - 2 && bt > q.t + 2 && tp < q.b - 2) };
     const defs = el("defs", {}, svg);
     el("rect", { x:mL, y:mT - 8, width:pw + 8, height:ph + 10 }, el("clipPath", { id:"gclip" }, defs));
     el("rect", { x:mL, y:0, width:W - mL, height:H - mB + 1 }, el("clipPath", { id:"oclip" }, defs));
@@ -1365,10 +1366,12 @@
       if(free(px(t) - w / 2, px(t) + w / 2) && px(t) + w / 2 <= W - 2){
         placed.push([px(t) - w / 2, px(t) + w / 2]);
         txt(gG, px(t), xRow, s, 11.5 * tf, RC[i], "middle", 900, UI).setAttribute("opacity", a.toFixed(3));
-      } else if(!topBusy.some(([l, r]) => px(t) + 4 < r + 6 && px(t) + 4 + w > l - 6)){
-        /* no room under the axis (a marker is there): write it at the top of its dashed line instead */
-        topBusy.push([px(t) + 4, px(t) + 4 + w]);
-        txt(gG, px(t) + 4, mT + 9 * tf, s, 11 * tf, RC[i], "start", 900, UI).setAttribute("opacity", a.toFixed(3));
+      } else {
+        /* no room under the axis (a marker is there): write it at the top of its dashed line instead (on its left near the right edge) */
+        const rt = px(t) + 4 + w <= W - 2, l0 = rt ? px(t) + 4 : px(t) - 4 - w;
+        if(topBusy.some(([l, r]) => l0 < r + 6 && l0 + w > l - 6)) continue;
+        topBusy.push([l0, l0 + w]);
+        txt(gG, rt ? px(t) + 4 : px(t) - 4, mT + 9 * tf, s, 11 * tf, RC[i], rt ? "start" : "end", 900, UI).setAttribute("opacity", a.toFixed(3));
       } } };
     const xTicks = (a, sc) => { if(a < .01) return; const n = Math.max(2, Math.floor(pw / 86)), step = sc ? niceStep(xw / per, n) * per : niceStep(xw, n);
       ticks(xa, xb, step).forEach(v => {
@@ -1463,14 +1466,6 @@
         const piece = r2(r.r * (b - r.lo)), ym3 = (y0 + y1) / 2;
         if(y0 - y1 > 15 * tf && ym3 > mT && ym3 < H - mB) txt(ov, mL + bw + 8, ym3, Mx(piece), 11 * tf, RC[r.i], "start", 900, MATH).setAttribute("opacity", stack.a.toFixed(3)); });
     }
-    /* the average rate: a line from 0 through the point */
-    get("ray").forEach(o => {
-      if(o.a <= .01) return;
-      const T = fT(o.x), g = T / o.x, x0 = Math.max(xa, ya / g, 0), x1 = Math.min(xb, yb / g);
-      if(x1 <= x0) return;
-      path([[x0, g * x0], [x1, g * x1]], { stroke:"var(--avg)", "stroke-width":2.6, "stroke-dasharray":"7 6", opacity:o.a.toFixed(3) });
-      if(x1 > o.x){ const xl = o.x + (x1 - o.x) * .62; tag(ov, px(xl), py(g * xl) + 18 * tf, `average ${(+(g * 100).toFixed(1))}c per $1`, 11.5 * tf, "var(--avg)", "#fff", o.a, UI, null, "middle"); }
-    });
     /* the myth point */
     get("myth").forEach(o => {
       if(o.a <= .01) return;
@@ -1495,8 +1490,10 @@
       const gr = el("g", { opacity:o.a.toFixed(3) }, ov);
       el("line", { x1:x0, y1:yv, x2:x1, y2:yv, stroke:o.col, "stroke-width":2.4 }, gr);
       if(x1 - x0 > 20){ arrowHead(gr, x1, yv, 0, o.col, 2.4, 1); arrowHead(gr, x0, yv, Math.PI, o.col, 2.4, 1); }
-      /* under the run, or over it when the run lies along the axis */
-      tag(gr, (x0 + x1) / 2, yv + 25 * tf < H - mB ? yv + 16 * tf : yv - 16 * tf, o.lab, 12 * tf, o.col, "#fff", 1, MATH);
+      /* under the run, or over it when the run lies along the axis; a run too short for its label has it start at the run's start */
+      const under = yv + 25 * tf < H - mB, lwR = tw(o.lab, 12 * tf, MATH, 800) + 12 * tf * .9, short = !under && lwR / 2 > (x1 - x0) / 2 + 4;
+      const ty = under ? yv + 16 * tf : yv - 16 * tf, tg = tag(gr, short ? x0 + 6 : (x0 + x1) / 2, ty, o.lab, 12 * tf, o.col, "#fff", 1, MATH, null, short ? "start" : undefined);
+      G.boxes.push({ l:tg.cx - tg.w / 2, r:tg.cx + tg.w / 2, t:ty - tg.h / 2, b:ty + tg.h / 2 });
     });
     /* rise: up the side of the triangle */
     get("rise").forEach(o => {
@@ -1506,7 +1503,28 @@
       el("line", { x1:xv, y1:y0, x2:xv, y2:y1, stroke:o.col, "stroke-width":2.6 }, gr);
       if(Math.abs(y0 - y1) > 16) arrowHead(gr, xv, y1, y1 < y0 ? -Math.PI / 2 : Math.PI / 2, o.col, 2.6, 1);
       const wl = tw(o.lab, 12.5 * tf, MATH, 800) + 12.5 * tf * .9, right = xv + 12 + wl < W - 4, xl = right ? xv + 12 : Math.max(xv - 12, mL + wl + 2);
-      tag(gr, xl, clamp((y0 + y1) / 2, mT + 10 * tf, H - mB - 13 * tf), o.lab, 12.5 * tf, o.col, "#fff", 1, MATH, null, right ? "start" : "end");
+      /* a rise too short to label beside it, or whose label would sit on another, is labelled above its top */
+      const hl = 12.5 * tf * 1.5, lx0 = right ? xl : xl - wl, mid = clamp((y0 + y1) / 2, mT + 10 * tf, H - mB - 13 * tf);
+      const yl = Math.abs(y0 - y1) < 30 * tf || G.hit(lx0, lx0 + wl, mid - hl / 2, mid + hl / 2) ? clamp(Math.min(y0, y1) - 34 * tf, mT + 10 * tf, H - mB - 13 * tf) : mid;
+      tag(gr, xl, yl, o.lab, 12.5 * tf, o.col, "#fff", 1, MATH, null, right ? "start" : "end");
+      G.boxes.push({ l:lx0, r:lx0 + wl, t:yl - hl / 2, b:yl + hl / 2 });
+    });
+    /* the average rate: a line from 0 through the point */
+    get("ray").forEach(o => {
+      if(o.a <= .01) return;
+      const T = fT(o.x), g = T / o.x, x0 = Math.max(xa, ya / g, 0), x1 = Math.min(xb, yb / g);
+      if(x1 <= x0) return;
+      path([[x0, g * x0], [x1, g * x1]], { stroke:"var(--avg)", "stroke-width":2.6, "stroke-dasharray":"7 6", opacity:o.a.toFixed(3) });
+      if(x1 > o.x){
+        const s = `average ${(+(g * 100).toFixed(1))}c per $1`, w = tw(s, 11.5 * tf, UI, 800) + 11.5 * tf * .9, h = 11.5 * tf * 1.5;
+        let xl = o.x + (x1 - o.x) * .62, yl = Math.min(py(g * xl) + 18 * tf, py(g * xl) - 18 * tf);
+        find: for(const f of [.62, .82, .42, .92]) for(const dy of [18, -18]){
+          const xf = o.x + (x1 - o.x) * f, yf = py(g * xf) + dy * tf;
+          if(yf + h / 2 > H - mB - 2 || yf - h / 2 < mT) continue;
+          if(!G.hit(px(xf) - w / 2, px(xf) + w / 2, yf - h / 2, yf + h / 2)){ xl = xf; yl = yf; break find; }
+        }
+        tag(ov, px(xl), yl, s, 11.5 * tf, "var(--avg)", "#fff", o.a, UI, null, "middle");
+      }
     });
     /* a bracket up the tax axis (working backwards) */
     get("ybr").forEach(o => {
@@ -1906,13 +1924,30 @@
   /* ---------------- the lens: a side card, large, over the darkened page ---------------- */
   let lensSig = "", lensAnim = null;
   const SUPER = .12;
-  function payDates(per){
-    const y0 = +yr().slice(0, 4);
-    if(per === 12) return { s:new Date(y0, 10, 1), e:new Date(y0, 10, 30), pay:new Date(y0, 10, 30), count:5 };
-    const e = new Date(y0, 11, 1); while(e.getDay() !== 0) e.setDate(e.getDate() + 1);
-    const len = per === 52 ? 7 : 14, s = new Date(e); s.setDate(s.getDate() - len + 1);
-    const pay = new Date(e); pay.setDate(pay.getDate() + 4);
-    const f = new Date(y0, 6, 1); let count = 0; const t = new Date(e); while(t >= f){ count++; t.setDate(t.getDate() - len); }
+  /* THE PAYSLIP IS DATED TODAY (Jeff, 2026-12-07): the pay date is the day the page was opened, moved into the tax year
+     chosen in Settings when today is outside it (same day and month: July–December in its first year, January–June in its
+     second). A week or a fortnight ends on the last Sunday before the pay date; a month runs to the day before it.
+     "Pays this year" counts the pay dates from 1 July up to and including this one. */
+  const TODAY = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+  function payDay(now){
+    now = now || TODAY;
+    const y0 = +yr().slice(0, 4), f = new Date(y0, 6, 1), l = new Date(y0 + 1, 5, 30);
+    if(now >= f && now <= l) return new Date(now);
+    const m = now.getMonth(), y = m >= 6 ? y0 : y0 + 1;
+    return new Date(y, m, Math.min(now.getDate(), new Date(y, m + 1, 0).getDate()));
+  }
+  function monthBack(d, k, day){ const y = d.getFullYear(), m = d.getMonth() - k; return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())); }
+  function payDates(per, now){
+    const pay = payDay(now), f = new Date(+yr().slice(0, 4), 6, 1);
+    if(per === 12){
+      const day = pay.getDate(), s = monthBack(pay, 1, day), e = new Date(pay); e.setDate(e.getDate() - 1);
+      let count = 0; while(monthBack(pay, count, day) >= f) count++;
+      return { s, e, pay, count };
+    }
+    const len = per === 52 ? 7 : 14, e = new Date(pay);
+    do e.setDate(e.getDate() - 1); while(e.getDay() !== 0);
+    const s = new Date(e); s.setDate(s.getDate() - len + 1);
+    let count = 0; const t = new Date(pay); while(t >= f){ count++; t.setDate(t.getDate() - len); }
     return { s, e, pay, count };
   }
   const stepOf = key => ST.findIndex(s => s.key === key);
@@ -2366,7 +2401,7 @@
   window.__TAX__ = {
     S, get ST(){ return ST; }, get G(){ return G; }, YRS, rows, rowOf, tax, taxInv, pieces, wk, withFor, weekOf, claimOf, prep, makeA, makeB, makeC, makeQ,
     setQuestion, buildSteps, next, back, again, showAll, newQ, draw, view, setMode, setProbe, clearProbe, money, EXP, JOBS, shell:() => shell,
-    openLens, closeLens, lensTour, payDates, winFor, blendWin
+    openLens, closeLens, lensTour, payDates, payDay, TODAY, winFor, blendWin
   };
 })();
 </script>

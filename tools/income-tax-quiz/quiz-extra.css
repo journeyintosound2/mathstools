@@ -1,0 +1,142 @@
+/* ================= Income Tax quiz (2026-12-07): the teaching tool's colours, graph, tables and receipts ================= */
+:root{
+  --r0:#64748b; --r0T:rgba(100,116,139,.10); --r1:#0f766e; --r1T:rgba(15,118,110,.10); --r2:#1d4ed8; --r2T:rgba(37,99,235,.09);
+  --r3:#7c3aed; --r3T:rgba(124,58,237,.09); --r4:#be185d; --r4T:rgba(190,24,93,.09);
+  --ans:#15803d; --ansT:rgba(34,197,94,.14); --med:#b45309; --medT:rgba(180,83,9,.12); --ato:#16a34a; --myth:#dc2626; --mythT:rgba(220,38,38,.1);
+  --avg:#ea580c; --mk:#0f172a; --save:#15803d; --extra:#c2410c; --wh:#475569; --probe:#db2777;
+}
+.cA{ color:var(--ans); } .cM{ color:var(--med); } .cQ{ color:var(--line-soft); }
+.qPill{ display:inline; padding:.02em .3em; border-radius:.35em; font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+.qPill.inc{ background:var(--r2T); color:var(--r2); }
+.qPill.tax{ background:var(--r1T); color:var(--r1); }
+.qPill.ded{ background:var(--medT); color:var(--med); }
+.qPill.per{ background:var(--r3T); color:var(--r3); font-family:var(--uiFont); font-weight:850; }
+.qPill.ask{ background:var(--ansT); color:var(--ans); font-family:var(--uiFont); font-weight:850; }
+.qText{ font-weight:850; line-height:1.5; }
+.qText.ask{ font-weight:950; }
+.qText .note{ display:block; margin-top:6px; font-size:.86em; font-weight:750; color:var(--line); background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:5px 10px; line-height:1.4; }
+.qText .note b{ font-weight:950; color:#92400e; }
+.qBody .working{ text-align:left; line-height:1.55; }
+.qBody .eq{ font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+.fb .eq, .mcOpt .eq{ white-space:normal; }
+.mcOpt .eq{ font-size:1em; }
+
+/* the answer box: a $ in front for money */
+.ansRow .pre{ font-family:var(--mathFont); font-size:clamp(1.4rem,2.2vw,1.8rem); color:var(--line); margin-right:-8px; }
+.ansRow .unit:empty{ display:none; }
+@media (min-width:561px){
+  .ansRow{ flex-wrap:nowrap; }
+  .ansRow .lab{ min-width:0; white-space:nowrap; }
+  .ansRow .cell.ans{ flex:0 1 220px; min-width:120px; }
+}
+/* a refund or a tax bill */
+.seg{ display:inline-flex; border:2px solid var(--border); border-radius:14px; overflow:hidden; background:#fff; }
+.segB{ appearance:none; border:none; background:#fff; padding:9px 16px; font-weight:900; font-size:1rem; color:var(--line); cursor:pointer; }
+.segB + .segB{ border-left:2px solid var(--border); }
+.segB:hover:not(:disabled){ background:#eef2ff; }
+.segB.on{ background:var(--blue); color:#fff; }
+.segB.on.right{ background:var(--green-dark); }
+.segB.on.wrong{ background:var(--red); }
+.segB:disabled{ cursor:default; }
+.segB:focus-visible{ outline:none; box-shadow:inset 0 0 0 3px rgba(37,99,235,.4); }
+
+/* the tables on the card, in the ATO's look: a navy head, ruled and banded rows */
+.tbox{ text-align:left; }
+.tHead{ font-size:.8rem; font-weight:950; color:#1e3354; margin:0 0 4px; letter-spacing:.01em; }
+.tHead small{ display:block; font-weight:750; color:var(--muted); font-size:.92em; letter-spacing:0; }
+.rtab, .atab{ width:100%; border-collapse:collapse; font-family:var(--uiFont); font-size:.86rem; }
+.rtab thead th, .atab thead th{ background:#1e3354; color:#fff; font-weight:850; font-size:.74rem; text-align:left; padding:5px 8px; border:1px solid #1e3354; }
+.rtab td, .atab td{ padding:4px 8px; border:1px solid #d6dce5; color:#1f2937; font-weight:650; line-height:1.3; background:#fff; }
+.rtab tbody tr:nth-child(even) td, .atab tbody tr:nth-child(even) td{ background:#f3f5f8; }
+.rtab td:first-child{ white-space:nowrap; }
+.rtab tr.on td{ background:var(--ansT) !important; color:#0f172a; font-weight:850; }
+.atab{ width:auto; min-width:min(100%, 330px); }
+.atab th:last-child, .atab td:last-child{ text-align:right; }
+.atab td{ font-variant-numeric:tabular-nums; padding:3px 10px; }
+.atab tr.on td{ background:var(--ansT) !important; color:#0f172a; font-weight:900; }
+.atab tr.on td:last-child{ color:var(--ans); }
+.tNote{ font-size:.74rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+
+/* receipts: a slip of paper each; Claim or Can't claim (sorting questions); the verdict once settled */
+.rcps{ display:grid; grid-template-columns:repeat(var(--cols,3), minmax(0,1fr)); gap:10px 12px; text-align:left; }
+.rc{ display:flex; flex-direction:column; gap:6px; min-width:0; border-radius:12px; }
+.rc .paper{ flex:1 1 auto; }
+.rc .paper{ position:relative; background:#fff; color:#1f2937; padding:.6em .75em 1em; font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
+  font-size:.8rem; line-height:1.32; box-shadow:0 .4em 1em rgba(15,23,42,.12), 0 .1em .25em rgba(15,23,42,.08); border:1px solid #e5e7eb;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - .45em),95% 100%,90% calc(100% - .45em),85% 100%,80% calc(100% - .45em),75% 100%,70% calc(100% - .45em),65% 100%,60% calc(100% - .45em),55% 100%,50% calc(100% - .45em),45% 100%,40% calc(100% - .45em),35% 100%,30% calc(100% - .45em),25% 100%,20% calc(100% - .45em),15% 100%,10% calc(100% - .45em),5% 100%,0 calc(100% - .45em)); }
+.rc .shop{ font-weight:800; text-align:center; color:#0f172a; line-height:1.2; }
+.rc .sub{ text-align:center; font-size:.82em; color:#64748b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rc .it{ border-top:1.5px dashed #cbd5e1; border-bottom:1.5px dashed #cbd5e1; margin:.35em 0; padding:.25em 0; }
+.rc .tot{ display:flex; justify-content:space-between; font-weight:800; font-size:1.08em; color:#0f172a; }
+.rc .rv{ display:flex; gap:5px; }
+.rc .rv button{ flex:1 1 0; appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:10px; padding:5px 4px; font-weight:900; font-size:.8rem; color:var(--line); cursor:pointer; white-space:nowrap; }
+.rc .rv button:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; }
+.rc .rv button.y.on{ background:#16a34a; border-color:#16a34a; color:#fff; }
+.rc .rv button.n.on{ background:#dc2626; border-color:#dc2626; color:#fff; }
+.rc .rv button:disabled{ cursor:default; opacity:.85; }
+.rc .rv button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.35); }
+.rc.right{ box-shadow:0 0 0 3px rgba(22,163,74,.55); }
+.rc.wrong{ box-shadow:0 0 0 3px rgba(220,38,38,.55); }
+/* once settled, each receipt is stamped, as on the teaching tool's desk (the reason is its tooltip and in the feedback) */
+.rc .pw{ position:relative; flex:1 1 auto; display:flex; flex-direction:column; }
+.rc .vb{ position:absolute; left:50%; top:52%; transform:translate(-50%,-50%) rotate(-11deg); z-index:2; pointer-events:auto; cursor:help; white-space:nowrap;
+  font-family:var(--uiFont); font-weight:950; font-size:.78rem; letter-spacing:.07em; text-transform:uppercase; padding:.12em .5em; border:.18em solid currentColor; border-radius:.35em;
+  background:rgba(255,255,255,.78); }
+.rc .vb.ok{ color:#15803d; } .rc .vb.no{ color:#dc2626; }
+
+/* a long card is set smaller rather than scrolled (fitCard) */
+.qCard.tight{ padding-top:16px; padding-bottom:16px; }
+.qCard.top{ justify-content:flex-start; }
+.qCard.tight .qBody{ gap:10px; }
+.qCard.tight .qText{ font-size:1.08rem; line-height:1.32; }
+.qCard.tight .working{ font-size:1.08rem; padding:8px 12px; }
+.qCard.tight .rtab, .qCard.tight .atab{ font-size:.8rem; } .qCard.tight .rtab td, .qCard.tight .atab td{ padding-top:3px; padding-bottom:3px; }
+.qCard.tight .rc .paper{ font-size:.74rem; }
+.qCard.tight .mcList{ gap:6px; } .qCard.tight .mcOpt{ padding:7px 11px; font-size:.95rem; }
+.qCard.tight .fb{ font-size:.9rem; line-height:1.4; }
+.qCard.tight .ansRow .cell.ans{ padding:5px 10px; font-size:1.45rem; }
+.qCard.tighter{ padding-top:12px; padding-bottom:12px; }
+.qCard.tighter .qBody{ gap:7px; }
+.qCard.tighter .qText{ font-size:.98rem; } .qCard.tighter .working{ font-size:.98rem; padding:6px 10px; }
+.qCard.tighter .rtab, .qCard.tighter .atab{ font-size:.74rem; } .qCard.tighter .rtab td, .qCard.tighter .atab td{ padding:2px 7px; }
+.qCard.tighter .tNote{ font-size:.68rem; }
+.qCard.tighter .rc .paper{ font-size:.68rem; padding:.45em .6em .8em; }
+.qCard.tighter .mcOpt{ padding:5px 10px; font-size:.88rem; } .qCard.tighter .mcOpt .key{ width:22px; height:22px; }
+.qCard.tighter .fb{ font-size:.84rem; line-height:1.35; }
+.qCard.tighter .checkBtn{ padding-top:8px; padding-bottom:8px; }
+
+/* the model: the step's sum over the graph, the graph, the step's words under it */
+.boardCard .stmt{ display:flex; align-items:center; justify-content:center; height:1.42em; flex-wrap:nowrap; margin:2px 0 0; overflow:hidden;
+  font-family:var(--mathFont); font-weight:700; font-size:clamp(1.2rem,1.8vw,1.65rem); line-height:1.2; color:var(--line); }
+.stmtIn{ white-space:nowrap; display:inline-block; }
+.stmt .w{ font-family:var(--uiFont); font-weight:850; font-size:.52em; color:var(--muted); }
+.stmt b.cA{ color:var(--ans); }
+.boardWrap{ height:clamp(240px, calc(100dvh - 400px), 600px); }
+#board{ cursor:crosshair; touch-action:none; }
+#board:focus-visible{ outline:3px solid rgba(37,99,235,.35); outline-offset:-3px; border-radius:12px; }
+.dragHint{ font-size:.74rem; font-weight:900; color:var(--muted); background:#f1f5f9; border:1px solid var(--border); border-radius:999px; padding:3px 10px;
+  pointer-events:none; transition:opacity .3s ease; white-space:nowrap; margin-left:8px; }
+.dragHint::before{ content:"\2194\00a0"; }
+.dragHint.off{ opacity:0; }
+.bHint{ font-size:.86rem; font-weight:750; color:var(--muted); line-height:1.35; min-height:2.7em; display:flex; align-items:center; padding:4px 6px 2px; border-top:1px solid var(--border); }
+.bHint b{ color:var(--ink); font-weight:900; margin-right:.4em; }
+.probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 10px; font-weight:900; font-size:.78rem; cursor:pointer; }
+.probeX[hidden]{ display:none; }
+.probeX:hover{ border-color:var(--blue); color:var(--blue-dark); }
+.stepCap{ max-width:21em; }
+
+/* the calculator switch in the top bar */
+.calcTop .knob{ position:relative; width:30px; height:17px; border-radius:999px; background:rgba(255,255,255,.35); flex:0 0 auto; transition:.18s ease; }
+.calcTop .knob::after{ content:""; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:#fff; transition:.18s ease; }
+.calcTop.on .knob{ background:var(--green); }
+.calcTop.on .knob::after{ transform:translateX(13px); }
+.calcTop[hidden]{ display:none; }
+.ck.eq.w3{ grid-column:span 3; }
+
+@media (max-width:980px){ .boardWrap{ height:clamp(260px,64vw,400px); } }
+@media (max-width:560px){
+  .dragHint{ font-size:.7rem; }
+  .rcps{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .rtab td:first-child{ white-space:normal; }
+  .seg{ display:flex; width:100%; } .segB{ flex:1 1 0; }
+}

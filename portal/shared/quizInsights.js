@@ -16,7 +16,7 @@
  * A new quiz that saves "key:right/total" strings needs nothing here; add its
  * keys to SKILL_LABELS for nicer names.
  */
-import { summarise } from "./resultUtils.js?v=00617a7d";
+import { summarise } from "./resultUtils.js?v=25b09295";
 
 /* ---------- labels ---------- */
 export const SKILL_LABELS = {

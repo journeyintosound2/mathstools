@@ -26,7 +26,7 @@
    =========================================================================== */
 (function(){
   'use strict';
-  var CLOUD_URL = '/day-book/cloud.js?v=65be9884';      // the same ?v= as day-book/index.html
+  var CLOUD_URL = '/day-book/cloud.js?v=17ce6a0a';      // the same ?v= as day-book/index.html
   var TARGET = 'mmt-plan-target', LS_DB = 'mmt.dayBook.v1.t.';
   var DAYS = 14;
   var cloudP = null, DATA = null, POP = null, TOASTT = null;

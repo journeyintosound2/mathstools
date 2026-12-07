@@ -164,6 +164,10 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/leave-loading.html",
     "/online-quizzes/stage-5/number/leave-loading.html"
   ],
+  "/interactive-tools/stage-5/number/income-tax/": [
+    "/worksheet-creators/stage-5/number/income-tax.html",
+    "/online-quizzes/stage-5/number/income-tax.html"
+  ],
   "/interactive-tools/stage-5/number/simple-interest/": [
     "/worksheet-creators/stage-5/number/simple-interest.html",
     "/online-quizzes/stage-5/number/simple-interest.html"

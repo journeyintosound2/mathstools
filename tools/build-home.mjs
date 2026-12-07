@@ -246,8 +246,9 @@ export async function buildHome(root, { dry = false, today } = {}) {
     const row = linkRow.get(c.key);
     if (row && row.note && !/<p[\s>]/.test(c.inner)) add += ' data-note="' + attrEsc(row.note) + '"';
     if (!/\sdata-added="/.test(tag)) { add += ' data-added="' + day + '"'; stamped++; }
-    tag = tag.replace(/(\sdata-topic="[^"]*")/, '$1' + add);
-    if (!tag.includes(add)) tag = tag.replace(/\s*>$/, add + '>');
+    /* a function, not a string: a note such as "the $1,000 deduction" must not be read as $1 (2026-12-07) */
+    tag = tag.replace(/(\sdata-topic="[^"]*")/, (m, g) => g + add);
+    if (!tag.includes(add)) tag = tag.replace(/\s*>$/, () => add + '>');
     if (tag !== c.tag) changed++;
     out += tag;
   }

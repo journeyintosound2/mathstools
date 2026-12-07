@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "ae77db0baa",
+ "version": "b0f1378d5f",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1246,6 +1246,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/number/earning-money.html",
   "online-quizzes/stage-5/number/financial-mathematics-a.html",
   "online-quizzes/stage-5/number/financial-mathematics-b.html",
+  "online-quizzes/stage-5/number/income-tax-quiz/quiz.css",
+  "online-quizzes/stage-5/number/income-tax-quiz/quiz.js",
+  "online-quizzes/stage-5/number/income-tax.html",
   "online-quizzes/stage-5/number/indices-a.html",
   "online-quizzes/stage-5/number/indices-b.html",
   "online-quizzes/stage-5/number/indices-c.html",
@@ -1521,6 +1524,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/number/earning-money.html",
   "worksheet-creators/stage-5/number/financial-mathematics-a/index.html",
   "worksheet-creators/stage-5/number/financial-mathematics-b/index.html",
+  "worksheet-creators/stage-5/number/income-tax.html",
   "worksheet-creators/stage-5/number/indices-a/index.html",
   "worksheet-creators/stage-5/number/indices-b/index.html",
   "worksheet-creators/stage-5/number/indices-c/index.html",
