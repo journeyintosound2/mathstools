@@ -309,6 +309,18 @@
     .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
     #board .grab{ cursor:ew-resize; }
     /* the side panel holds the working and nothing else */
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(980px,94vw); height:min(82vh,780px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
     .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
     .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
     .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.2em; }
@@ -643,8 +655,9 @@
       </section>
 
       <aside class="side">
-        <section class="card panel workCard" id="workCol" aria-label="The working">
-          <div class="pHead"><span class="pTitle">The working</span></div>
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
           <div class="workBody">
             <div class="workIn" id="workIn"></div>
             <div class="wNote" id="wNote"></div>
@@ -1167,11 +1180,12 @@ function MMTShell(o){
     v:6.4, sh:6.4,                                 /* x: its free length and the length drawn now (in units) */
     probe:{ on:false, val:null, w:0 }, drag:null, dragged:false,
     rows:[], sel:-1, note:"", lastSig:"", vary:null, named:new Set(), hl:null,
-    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", neg:"any", coef:"one", letters:"mix", model:"take", mult:true, miscon:false, grid:true }
+    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", neg:"any", coef:"one", letters:"mix", model:"signed", mult:true, miscon:false, grid:true }
   };
   try {
     const sv = JSON.parse(localStorage.getItem(STORE) || "null");
     if(sv && sv.set) Object.assign(S.set, sv.set);
+    if(sv && !sv.m2) S.set.model = "signed";      /* 2026-12-08: the default became Signed pieces; earlier saves follow it once */
     if(sv && sv.dragged) S.dragged = true;
   } catch(e){}
   if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
@@ -1184,7 +1198,7 @@ function MMTShell(o){
   if([1, 2, 3].includes(+URLP.get("tab"))) urlSet("tab", +URLP.get("tab"));
   const save = () => { try {
     const set = Object.assign({}, S.set); URLKEYS.forEach(k => { set[k] = URLORIG[k]; });
-    localStorage.setItem(STORE, JSON.stringify({ set, dragged:S.dragged }));
+    localStorage.setItem(STORE, JSON.stringify({ set, dragged:S.dragged, m2:1 }));
   } catch(e){} };
   /* the teacher chose it: it is theirs now */
   const mine = (k, v) => { S.set[k] = v; URLKEYS.delete(k); save(); };
@@ -1379,13 +1393,14 @@ function MMTShell(o){
   let workFit = "";
   function fitWork(){
     const col = $("workCol"), inn = $("workIn");
-    const key = qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    const big = col.classList.contains("lensOn");
+    const key = big + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
     if(key === workFit) return;
     workFit = key;
     const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
-    const stacked = col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
     const wIn = Math.max(120, inn.clientWidth);
-    let f = clamp(Math.min(wIn / 8.4, stacked ? 28 : 34) * fz, 16, 42);
+    let f = clamp(Math.min(wIn / 8.4, big ? 60 : stacked ? 28 : 34) * fz, 16, big ? 68 : 42);
     inn.style.setProperty("--wf", f + "px");
     /* every line is measured on one row, in a hidden copy (a break opportunity would let the real one wrap).
        A line may shrink to fit, but not below 24px (scaled): past that a long line wraps between its terms instead,
@@ -1402,7 +1417,7 @@ function MMTShell(o){
       mz.remove(); return { all, fixed };
     };
     const room = wIn - 6, f0 = f, need = widths();
-    if(need.all > room && need.all > 0) f = Math.max(Math.min(f0, 24 * fz), f0 * room / need.all);
+    if(need.all > room && need.all > 0) f = Math.max(Math.min(f0, (big ? 34 : 24) * fz), f0 * room / need.all);
     if(need.fixed * f / f0 > room) f = Math.max(15, f0 * room / need.fixed);
     inn.style.setProperty("--wf", f + "px");
     const hNeed = inn.scrollHeight + 50, hRoom = inn.parentElement.clientHeight;
@@ -1924,7 +1939,7 @@ function MMTShell(o){
         const named = na >= .5, txt = named ? HIDE("pc", tStr(T(pc.c, pc.p), l, true)) : "?";
         const w = c.x1 - c.x0, h = c.y1 - c.y0, base = fs * 1.3;
         const f = fitLab(txt, w, h, base) * (1 + pop);
-        let o = pIn * (1 - (collected.includes(pc.p) && S.R.cnt[pc.p] > 1 ? .62 * ease(seg(A.co, 0, .25)) : 0));
+        let o = pIn; void collected;
         const col = !named ? "#64748b" : r.s < 0 ? PINKD : TEXT[r.k];
         const cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2 - (A.probeOn && named ? f * .3 : 0);
         mtext(g, txt, cx, cy, f, col, "middle", o.toFixed(3), { "font-weight":"700" });
@@ -1980,39 +1995,31 @@ function MMTShell(o){
   }
   function drawCollect(root, co, an){
     const geo = laneGeo(), g = E("g", {}, root), l = S.q.l;
-    const all = [];
-    S.R.lanes.forEach(ln => { ln.pos.forEach(it => all.push(it)); ln.neg.forEach(it => all.push(it)); });
-    const N = all.length;
-    const pf = seg(co, .74, .84), cp = ease(seg(co, .84, .95));
-    all.forEach((it, n) => {
-      const L = geo[it.p]; if(!L) return;
-      const t = ease(seg(co, .04 + .5 * n / N, .04 + .5 * n / N + .22));
-      if(t <= 0) return;
-      const src = itemSrc(it);
-      const tgtS = it.paired ? it.slot : lerp(it.slot, it.fin, cp);
-      const tg = L.slot(tgtS);
-      const srcH = src.w >= src.h, tgtH = tg.w >= tg.h;
-      const rot = it.p === 1 && srcH !== tgtH ? 90 * t : 0;
-      const cx = lerp(src.cx, tg.cx, t), cy = lerp(src.cy, tg.cy, t) - Math.sin(Math.PI * t) * G.fs * .6;
-      let o = it.paired ? 1 - pf : 1;
-      if(o <= .01) return;
-      const neg = it.s < 0;
-      const ig = E("g", { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(1)})`, opacity:o.toFixed(3) }, g);
-      E("rect", { x:-src.w / 2 + .6, y:-src.h / 2 + .6, width:Math.max(1, src.w - 1.2), height:Math.max(1, src.h - 1.2), rx:2,
-        fill:neg ? "url(#ihatch)" : FILL[KIND[it.p]], stroke:neg ? PINK : STROKE[KIND[it.p]], "stroke-width":neg ? 2 : 1.4, "stroke-dasharray":neg ? "5 3" : null }, ig);
+    /* the like pieces glow where they are (nothing is copied, so the board never holds more than the question does) */
+    const lanes = S.R.lanes.filter(ln => ln.pos.length + ln.neg.length > 1 || ln.pairs > 0);
+    const NL = Math.max(1, lanes.length), fade = 1 - ease(an);
+    lanes.forEach((ln, n) => {
+      const t = ease(seg(co, .04 + .5 * n / NL, .04 + .5 * n / NL + .3));
+      if(t <= 0 || fade <= .01) return;
+      const gl = E("g", { opacity:(t * fade).toFixed(3) }, g);
+      [...ln.pos, ...ln.neg].forEach(it => {
+        const r = itemSrc(it), neg = it.s < 0, col = neg ? PINK : STROKE[KIND[it.p]];
+        E("rect", { x:r.cx - r.w / 2 - 1, y:r.cy - r.h / 2 - 1, width:r.w + 2, height:r.h + 2, rx:4, fill:"none", stroke:col, "stroke-width":9, opacity:.28 }, gl);
+        E("rect", { x:r.cx - r.w / 2 + .6, y:r.cy - r.h / 2 + .6, width:Math.max(1, r.w - 1.2), height:Math.max(1, r.h - 1.2), rx:3, fill:"none", stroke:col, "stroke-width":3 }, gl);
+      });
     });
-    /* zero pairs: a little 0 where each pair was */
-    if(pf > 0 && pf < 1) S.R.lanes.forEach(ln => { const L = geo[ln.p]; for(let s = 0; s < ln.pairs; s++){ const tg = L.slot(s); mtext(g, "0", tg.cx, tg.cy, G.fs * .9, PINKD, "middle", Math.sin(Math.PI * pf).toFixed(3)); } });
-    /* what each kind adds up to */
-    const la = ease(seg(co, .9, 1));
-    if(la > 0) S.R.lanes.forEach(ln => {
-      const L = geo[ln.p], txt = ln.total === 0 ? "0" : tStr(T(ln.total, ln.p), l, true);
+    /* what each glowing kind adds up to, written under the row it came from, and gone again at the answer */
+    const la = ease(seg(co, .7, .95)) * fade;
+    if(la > 0.01) lanes.forEach(ln => {
+      const L = geo[ln.p], own = S.R.ps.filter(pc => pc.p === ln.p).map(pc => T(pc.c, pc.p));
+      const sum = ln.total === 0 ? "0" : tStr(T(ln.total, ln.p), l, true);
+      const txt = HIDE("lane", (own.length > 1 ? own.map((t, i) => tStr(t, l, i === 0)).join("") + " = " : "") + sum), sz = G.fs * 1.02, w = tw(txt) * sz;
       let x, y;
-      if(L.vert){ x = L.x0 + Math.max(1, ln.left) * G.u * 1.1 / 2; y = L.y0 + G.X * G.u + G.fs * .95; }
-      else { const dmF = laneDims({ p:ln.p, slots:Math.max(1, ln.left) }, G.X); x = L.x0 + dmF.w * G.u / 2; y = L.y0 + dmF.h * G.u + G.fs * .95; }
-      mtext(g, HIDE("lane", txt), x, y, G.fs * 1.08, ln.total < 0 ? PINKD : TEXT[KIND[ln.p]], "middle", la.toFixed(3), { "font-weight":"700" });
+      if(L.vert){ x = L.x0 + w / 2; y = L.y0 + G.X * G.u + G.fs * .95; }
+      else { const dmF = laneDims({ p:ln.p, slots:Math.max(1, ln.left) }, G.X); x = L.x0 + dmF.w * G.u / 2; y = L.y0 + G.fs * .95; }
+      x = clamp(x, w / 2 + 4, G.W - w / 2 - 4);
+      mtext(g, txt, x, y, sz, ln.total < 0 ? PINKD : TEXT[KIND[ln.p]], "middle", la.toFixed(3), { "font-weight":"700" });
     });
-    void an;
   }
 
   /* ---------------- the tempting mistake ---------------- */
@@ -2043,8 +2050,7 @@ function MMTShell(o){
       const geo = laneGeo(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       R.lanes.forEach(ln => { const L = geo[ln.p], dm = laneDims({ p:ln.p, slots:Math.max(1, ln.left) }, G.X);
         x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x0 + dm.w * u); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y0 + dm.h * u + fs * 1.8); });
-      E("rect", { x:x0 - 6, y:y0 - 6, width:x1 - x0 + 12, height:y1 - y0 + 8, rx:8, fill:"none", stroke:GREEN, "stroke-width":3 }, g);
-      bx = (x0 + x1) / 2; by = y1 + fs * 1.4;
+      bx = (x0 + x1) / 2; by = y0 + fs * 1.6; void y1;
     }
     const pa = ease(seg(an, .1, .32));
     if(pa > 0){
@@ -2190,6 +2196,20 @@ function MMTShell(o){
   $("probeX").addEventListener("click", clearProbe);
   /* Test it with numbers opens from the board, so the side panel is the working and nothing else.
      It stays open while the class steps on; ✕, the button again or Esc closes it. */
+  /* the working opens large, in the middle of the screen, with the page dimmed behind it */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest(".tm[data-pc]") && !lensOpen()) return; if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
   const testOpen = () => !$("testPop").hidden;
   function openTest(){
     if(S.step === 0) return;
@@ -2466,7 +2486,7 @@ function MMTShell(o){
     store:STORE,
     layout:() => fitChrome(), render:() => draw(),
     next, back, again, all:showAll, newQ,
-    escape:() => { if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
     key:e => {
       if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
       if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
