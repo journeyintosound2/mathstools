@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "484813fb66",
+ "version": "68f1b5f586",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1209,6 +1209,9 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-4/topic-quiz/legacy-start.js",
   "online-quizzes/stage-4/topic-quiz/start-screen.css",
   "online-quizzes/stage-4/topic-quiz/start-screen.js",
+  "online-quizzes/stage-5/algebra/algebraic-fractions-quiz/quiz.css",
+  "online-quizzes/stage-5/algebra/algebraic-fractions-quiz/quiz.js",
+  "online-quizzes/stage-5/algebra/algebraic-fractions.html",
   "online-quizzes/stage-5/algebra/algebraic-techniques-a.html",
   "online-quizzes/stage-5/algebra/algebraic-techniques-b.html",
   "online-quizzes/stage-5/algebra/algebraic-techniques-c.html",

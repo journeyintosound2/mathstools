@@ -1134,6 +1134,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-FIN-C-01 spending money, Sweet to Spicy: buying on terms, flat interest rates and repayments, the rate on what is really owed, buy now pay later and late fees (the 25% cap), an account with a monthly fee, small loans at the legal limit and a quote checked against the law, renting household goods, saving up instead, working backwards, spot the mistake, and judging the better deal (two plans, three ways to pay, the way that suits a person). The teaching tool's payment staircase beside every question (answer hidden until checked), optional calculator. Saves types[] in the object shape (pot-* categories) + level and calc facets.",
   },
   {
+    toolId: "algebraic-fractions-quiz", title: "Adding and Subtracting Algebraic Fractions — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "algebraic-fractions-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/algebraic-fractions.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-C-01 adding and subtracting algebraic fractions with numerical denominators, Sweet to Spicy: same denominators, renaming and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals, negative answers, substituting and solving, worded questions, working backwards (a missing fraction or denominator), spot the mistake. The teaching tool's bar model beside every question (it stops a step before the answer, which stays hidden until checked), answers typed as a fraction (top and bottom boxes), optional calculator. Saves types[] in the object shape (af-* categories) + level and calc facets.",
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

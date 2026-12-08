@@ -540,7 +540,8 @@
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
             <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Worksheet Creator<small>Algebraic Techniques A: algebraic fractions and expanding, with an answer key</small></a>
-            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Student Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-fractions.html">Student Quiz<small>This tool's quiz, Sweet to Spicy, with the bar model beside every question</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Whole-topic Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
             <div class="menuRule" role="separator"></div>
             <a class="toolLink" href="/interactive-tools/stage-4/number/adding-fractions/">Adding and Subtracting Fractions<small>The same moves with numbers: the whole is 1, not <i>x</i></small></a>
             <a class="toolLink" href="/interactive-tools/stage-4/algebra/collecting-like-terms/">Collecting Like Terms<small>Only like terms can be counted together</small></a>
@@ -860,6 +861,8 @@ function MMTShell(o){
   if(S.set.mode !== "sub") S.set.mode = "add";
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, dragged:S.dragged })); } catch(e){} };
   const VMIN = .3;
+  /* the student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
 
   /* ---------------- questions ---------------- */
   const SHORT = { same:"Same denominators", rel:"Related denominators", unrel:"Different denominators", whole:"A whole and a fraction", two:"Two pronumerals" };
@@ -990,7 +993,7 @@ function MMTShell(o){
     if(r.sim) ids.push("sim");
     ids.push("ans");
     IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
-    ST = ids.map(id => { const t = stepText(id); t.tip = glue(t.tip); t.t = glue(t.t); return Object.assign({ id }, t); });
+    ST = ids.map(id => { const t = stepText(id); t.tip = glue(HIDE("tip:" + id, t.tip)); t.t = glue(HIDE("t:" + id, t.t)); return Object.assign({ id }, t); });
   }
   const lastStep = () => ST.length - 1;
   /* a fraction keeps the punctuation after it on its own line */
@@ -1100,7 +1103,7 @@ function MMTShell(o){
       L.push({ s:"sim", cls:"", html:`<span class="eq">=</span>${body}` });
     }
     WL = L;
-    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${x.html}</div>`).join("");
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
     $("wNote").innerHTML = "";
     workFit = "";
   }
@@ -1469,7 +1472,7 @@ function MMTShell(o){
           const nn = 14; for(let s = 1; s <= nn; s++){ const t = f * s / nn, it = 1 - t; dd += ` L${(it * it * x0 + 2 * it * t * cx + t * t * x1).toFixed(1)},${(it * it * y0 + 2 * it * t * cyy + t * t * y0).toFixed(1)}`; }
           E("path", { d:dd, fill:"none", stroke:colH, "stroke-width":2.4, "stroke-linecap":"round" }, g);
           const la = seg(cn, t1 - .01, Math.min(1, t1 + .06));
-          if(la > 0 && show(j)) mtext(g, minus(N1 + dir * j), x1, ly, fsn, j === N2 ? ink : colH, "middle", la.toFixed(3));
+          if(la > 0 && show(j)) mtext(g, j === N2 ? HIDE("cnt", minus(N1 + dir * j)) : minus(N1 + dir * j), x1, ly, fsn, j === N2 ? ink : colH, "middle", la.toFixed(3));
         }
       } else {
         /* two kinds: number each kind's pieces on its own, then name each kind */
@@ -1484,7 +1487,7 @@ function MMTShell(o){
           if(a <= 0) return;
           const tg = E("g", { opacity:a.toFixed(3) }, g), y = above ? G.yJ - fs * .4 : yL + fs * .5, s = above ? -1 : 1;
           E("path", { d:`M${x0 + 2},${y - s * fs * .3} V${y} H${x1 - 2} V${y - s * fs * .3}`, fill:"none", stroke:col, "stroke-width":2, "stroke-linejoin":"round" }, tg);
-          mfrac(tg, cf(n) + l, D, (x0 + x1) / 2, y + s * fs * 1.3, fs * .88, col);
+          mfrac(tg, HIDE("term", cf(n) + l), D, (x0 + x1) / 2, y + s * fs * 1.3, fs * .88, col);
         };
         const bx0 = add ? G.X0 + aLen : G.X0 + aLen - bLen;
         lab(G.X0, r.N1, uA, colA, .04, .4);
@@ -1511,8 +1514,9 @@ function MMTShell(o){
       E("line", { x1:ansX, x2:ansX, y1:yL - fs * .5, y2:yL + fs * .5, stroke:"#15803d", "stroke-width":3.2, "stroke-linecap":"round", opacity:a1.toFixed(3) }, root);
       const pa = ease(seg(an, .1, .32));
       if(pa > 0){
-        const num = r.two ? `${cf(r.rn1)}${A.l} ${r.rn2 < 0 ? "−" : "+"} ${cf(Math.abs(r.rn2))}${B.l}` : (r.rn < 0 ? "−" : "") + cf(Math.abs(r.rn)) + A.l;
-        const den = r.rd, sz = fs * 1.08;
+        const hid = HIDE("ans", "") === "?";
+        const num = hid ? "?" : r.two ? `${cf(r.rn1)}${A.l} ${r.rn2 < 0 ? "−" : "+"} ${cf(Math.abs(r.rn2))}${B.l}` : (r.rn < 0 ? "−" : "") + cf(Math.abs(r.rn)) + A.l;
+        const den = hid ? 1 : r.rd, sz = fs * 1.08;
         const w = (den === 1 ? tw(num) * sz * 1.05 : Math.max(tw(num), tw(String(den))) * sz) + fs * 1.3, h = den === 1 ? fs * 1.9 : fs * 2.55;
         const cx = clamp(ansX, w / 2 + 4, G.W - w / 2 - 4), cy = G.yJ - h / 2 - fs * .3;
         const g = E("g", { opacity:pa.toFixed(3) }, root);
@@ -1547,15 +1551,17 @@ function MMTShell(o){
       L.forEach((l, i) => { if(vv[l] != null) pills.push({ x:G.X0 + V[l] * G.slot, t:`${l} = ${vv[l]}`, col:i ? colB : colA, conn:!r.two }); });
       if(jn >= 1 && L.every(l => vv[l] != null)){
         const val = qVal(vv), ok = an > 0;
-        pills.push({ x:ansX, t:val[1] === 1 ? minus(val[0]) : null, r:val, col:ok ? "#15803d" : ink, conn:true });
+        const vh = HIDE("val", "") === "?";
+        pills.push({ x:ansX, t:vh ? "?" : val[1] === 1 ? minus(val[0]) : null, r:val, col:ok ? "#15803d" : ink, conn:true });
       }
       /* a value that isn't whole is shown as a mixed number, as in the table */
       const mix = rr => { const a = Math.abs(rr[0]), w = Math.floor(a / rr[1]); return { neg:rr[0] < 0, w, f:a - w * rr[1], d:rr[1] }; };
       const pw0 = p => { if(p.t) return tw(p.t) * fs * .9 + fs * 1.1; const m = mix(p.r);
         return (m.neg ? fs * .5 : 0) + (m.w ? tw(String(m.w)) * fs * .9 + fs * .15 : 0) + Math.max(tw(String(m.f)), tw(String(m.d))) * fs * .72 + fs * 1.3; };
       pills.forEach((p, i) => { p.w = pw0(p); p.y = y; for(let j = 0; j < i; j++){ const o = pills[j]; if(Math.abs(o.x - p.x) < (o.w + p.w) / 2 + 4 && Math.abs(o.y - p.y) < fs) p.y = o.y + fs * 1.75; } });
+      const rh = HIDE("ruler", "") === "?";          /* the quiz hides the scale until the value is checked */
       for(let v = v0; v <= v1; v++){
-        if(v % stepM !== 0) continue;
+        if(v % stepM !== 0 || (rh && v !== 0)) continue;
         const x = G.X0 + v * up, big = v % stepL === 0;
         E("line", { x1:x, x2:x, y1:y - (big ? fs * .32 : fs * .18), y2:y + (big ? fs * .32 : fs * .18), stroke:soft, "stroke-width":big ? 1.6 : 1.1 }, g);
         if(big && !pills.some(p => Math.abs(p.x - x) < p.w / 2 + fs * .6 && p.y === y)) mtext(g, minus(v), x, y + fs * 1.0, fs * .82, "#64748b");
@@ -1722,7 +1728,7 @@ function MMTShell(o){
   }
   svgEl.addEventListener("pointerdown", ev => {
     const x = ptX(ev), y = ptY(ev), h = hitGrab(x, y);
-    if(!h) return;
+    if(!h || S.noDrag) return;
     ev.preventDefault();
     try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
     endVary(false);
@@ -1742,7 +1748,7 @@ function MMTShell(o){
       } else S.v[l] = v;
       wake(); return;
     }
-    svgEl.style.cursor = hitGrab(x, ptY(ev)) ? "ew-resize" : "";
+    svgEl.style.cursor = !S.noDrag && hitGrab(x, ptY(ev)) ? "ew-resize" : "";
   });
   const endDrag = () => { if(S.drag){ S.drag = null; wake(); } };
   svgEl.addEventListener("pointerup", endDrag);

@@ -4023,6 +4023,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "pronumeral", "variable", "like terms", "two pronumerals", "simplify", "substitution", "bar model", "stage 5"]
     },
     {
+      title: "Adding and Subtracting Algebraic Fractions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/algebraic-fractions.html",
+      ideas: ["fractions-numerical"],
+      note: "Ten questions, Sweet to Spicy, on adding and subtracting algebraic fractions with numerical denominators: same denominators, renaming into a common denominator and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals (x/2 + y/3), negative answers, substituting a value and solving x/3 + x/4 = 14, working backwards to a missing fraction or denominator, worded questions, and spot the mistake (adding the bottoms, unlike terms, one value doesn't prove it, cancelling only one term). The teaching tool's bar model beside every question to step through and stretch (the answer stays hidden until checked), answers typed as a real fraction, and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "equivalent fractions", "simplest form", "two pronumerals", "like terms", "substitution", "solving equations", "working backwards", "spot the mistake", "bar model", "calculator", "stage 5"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
