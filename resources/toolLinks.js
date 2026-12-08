@@ -4031,6 +4031,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "equivalent fractions", "simplest form", "two pronumerals", "like terms", "substitution", "solving equations", "working backwards", "spot the mistake", "bar model", "calculator", "stage 5"]
     },
     {
+      title: "Adding and Subtracting Algebraic Fractions — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/algebraic-fractions.html",
+      ideas: ["fractions-numerical"],
+      note: "Printable A4 worksheets, Sweet to Spicy, with the teaching tool's bars printed: the bar model (shade the join, rename, count), same denominators, equivalent fractions and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals, true for every value (substitute into the question and its answer; a wrong answer that only works for x = 0), working backwards and solving, worded questions and spot the mistake; fluency to add. Renaming boxes faded by level. Adding, subtracting or both; x only or other letters. Answer key with the bars shaded and the working.",
+      tags: ["worksheet generator", "printable", "algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "equivalent fractions", "simplest form", "two pronumerals", "like terms", "substitution", "bar model", "working backwards", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",

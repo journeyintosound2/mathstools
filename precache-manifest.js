@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "c7846bddc0",
+ "version": "b870a65e90",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -908,6 +908,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/three.module.min.js",
   "interactive-tools/stage-5/algebra/algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/complete-the-square/index.html",
+  "interactive-tools/stage-5/algebra/expanding-brackets/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
@@ -1497,6 +1498,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-4/statistics-probability/data-analysis/index.html",
   "worksheet-creators/stage-4/statistics-probability/data-classification-visualisation/index.html",
   "worksheet-creators/stage-4/statistics-probability/probability/index.html",
+  "worksheet-creators/stage-5/algebra/algebraic-fractions.html",
   "worksheet-creators/stage-5/algebra/algebraic-techniques-a/index.html",
   "worksheet-creators/stage-5/algebra/algebraic-techniques-b/index.html",
   "worksheet-creators/stage-5/algebra/algebraic-techniques-c/index.html",

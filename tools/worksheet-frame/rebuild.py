@@ -31,6 +31,7 @@ MAP = {
   'leave-loading': ('worksheet-creators/stage-5/number/leave-loading.html', 'll'),
   'income-tax': ('worksheet-creators/stage-5/number/income-tax.html', 'it'),
   'paying-over-time': ('worksheet-creators/stage-5/number/paying-over-time.html', 'pot'),
+  'algebraic-fractions': ('worksheet-creators/stage-5/algebra/algebraic-fractions.html', 'af'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

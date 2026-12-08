@@ -169,6 +169,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/paying-over-time.html"
   ],
   "/interactive-tools/stage-5/algebra/algebraic-fractions/": [
+    "/worksheet-creators/stage-5/algebra/algebraic-fractions.html",
     "/online-quizzes/stage-5/algebra/algebraic-fractions.html"
   ],
   "/interactive-tools/stage-5/number/income-tax/": [
