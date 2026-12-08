@@ -103,9 +103,13 @@ function freshLengths(L){
 }
 function limitStep(){
   if(!MQ) return 1;
-  if(MQ.settled || !MQ.stop) return lastStep();
-  if(MQ.stop === "beforeAns") return Math.max(1, IDX.ans - 1);
-  return IDX[MQ.stop] != null ? IDX[MQ.stop] : lastStep();
+  if(MQ.settled) return lastStep();
+  /* before checking, only the first two steps (what they mean, join on the line): past that is just counting the answer */
+  const OPEN = 2;
+  let lim = lastStep();
+  if(MQ.stop === "beforeAns") lim = Math.max(1, IDX.ans - 1);
+  else if(MQ.stop && IDX[MQ.stop] != null) lim = IDX[MQ.stop];
+  return Math.min(OPEN, lim);
 }
 function loadModel(it, force){
   if(MQ === it && !force) return;
