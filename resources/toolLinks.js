@@ -4005,6 +4005,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "factorising", "binomial products", "monic quadratics"]
     },
     {
+      title: "Simplifying Algebraic Fractions: Factors and Indices",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
+      ideas: ["fractions-pronumerals"],
+      note: "Every number and pronumeral becomes its factors, as tiles: a factor on top and the same factor underneath make a pair, and each pair is 1 (a/a = 1 for every a except 0). What's left stays on its own side, so the index law is seen, not remembered. Simplify (with indices), multiply and divide (turn the second over), and add and subtract (the common denominator built from the factors of each bottom, then a check that a factor only divides out of a sum if it is in every term). Test it with numbers, including the value that makes a bottom 0.",
+      tags: ["algebraic fractions", "simplifying algebraic fractions", "pronumerals in the denominator", "indices", "index laws", "highest common factor", "lowest common denominator", "common denominator", "multiplying algebraic fractions", "dividing algebraic fractions", "reciprocal", "adding algebraic fractions", "subtracting algebraic fractions", "cancelling", "prime factors", "negative indices", "substitution", "stage 5", "path"]
+    },
+    {
       title: "Complete the Square",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/",
