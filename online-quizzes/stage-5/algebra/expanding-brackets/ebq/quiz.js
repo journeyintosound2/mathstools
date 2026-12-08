@@ -1143,7 +1143,7 @@ function keyCmp(a, b){
 }
 const pKeys = P => Object.keys(pClean(P)).sort(keyCmp);
 /* HTML: letters italic, powers raised */
-function monoH(key){ return (key.match(/[a-z](\^\d+)?/g) || []).map(t => LV(t[0]) + (t.length > 1 ? (SUP[t.slice(2)] || "<sup>" + t.slice(2) + "</sup>") : "")).join(""); }
+function monoH(key){ return (key.match(/[a-z](\^\d+)?/g) || []).map(t => LV(t[0]) + (t.length > 1 ? '<sup class="pw">' + t.slice(2) + "</sup>" : "")).join(""); }
 function monoS(key){ return (key.match(/[a-z](\^\d+)?/g) || []).map(t => t[0] + (t.length > 1 ? (SUP[t.slice(2)] || "^" + t.slice(2)) : "")).join(""); }
 const kCls = key => { const d = degOf(key); return d >= 2 ? "k2" : d === 1 ? "k1" : "k0"; };
 function bodyH(c, key){ const a = Math.abs(c); return (a === 1 && key ? "" : String(a)) + monoH(key); }

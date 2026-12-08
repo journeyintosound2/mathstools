@@ -9,7 +9,8 @@
 /*@FRAME_CSS@*/
     /* ---------- Expanding Brackets' own pieces ---------- */
     .lvChip small{ font-family:var(--uiFont); font-size:12.5px; font-weight:800; }
-    i{ font-family:var(--mathFont); font-style:italic; }
+    i{ font-family:var(--mathFont); font-style:italic; padding:0 .04em 0 .02em; }
+    sup.pw{ font-family:var(--mathFont); font-style:normal; font-weight:inherit; font-size:.64em; line-height:0; vertical-align:.62em; margin-left:.06em; margin-right:.02em; }
     .op{ margin:0 .22em; }
     .op.tx{ margin:0 .16em; }
     .nw{ white-space:nowrap; }
@@ -212,7 +213,9 @@
   /* a card that needs more than one column: two area models side by side, or a long worked solution */
   const gridMode = (q, o) => q.kind === "grid" || (q.kind === "ex" && modeOf(q, o) === "grid");
   function spanOf(q, o){
+    if(q.kind === "ex" && !gridMode(q, o) && exS(q.ex).length > (o.density === "roomy" ? 15 : o.density === "tight" ? 12 : 17)) return 2;
     if(gridMode(q, o)) return gridsOf(q.ex).length > 1 ? 2 : 1;
+    if(q.kind === "back") return exS(q.ex).length + pS(exPoly(q.ex)).length > (o.density === "roomy" ? 20 : 22) ? 2 : 1;
     if(q.kind === "work"){
       /* how long the longest line is, counting the room round each sign and each box */
       const len = Math.max(exS(q.ex).length, ...q.lines.map(ln => { const h = ln.toks.map(t => t.h).join("");
@@ -312,8 +315,9 @@
   }
   /* G: what number goes in the box? */
   function backCard(q, n, opts, key){
+    const st = spanSt(q, opts);
     const line = `<span class="nw">${q.qh(key)}</span>${EQ}<span class="nw">${ansOf(q.ex)}</span>`;
-    return `<div class="qCard eb bk"><div class="qTop"><span class="qNum ${q.cls}">${n}</span><span class="mq">${line}</span></div>`
+    return `<div class="qCard eb bk"${st}><div class="qTop"><span class="qNum ${q.cls}">${n}</span><span class="mq">${line}</span></div>`
       + (key ? `<div class="keyWhy ind">${q.why}<br>${chainOf(q.ex)}</div>` : wls(1)) + "</div>";
   }
   /* H: spot the mistake */
@@ -407,7 +411,7 @@
       desc:"A missing number in a bracket: 3(x + □) = 3x + 21, □(x − 5) = 4x − 20, (x + □)(x + 2) = x² + 7x + 10. Use the piece the number makes.",
       ex:() => M_(`(${Xi} + □)(${Xi} + 2) = ${Xi}² + 7${Xi} + 10`),
       head:() => "Work backwards. What number goes in the box? Find the piece it makes.", headHTML:hh("Work backwards. What number goes in the box? Find the piece it makes."),
-      make:mk(qBack), card },
+      span:spanOf, make:mk(qBack), card },
     { k:"H", col:"#dc2626", bg:"#fef2f2", n:2, title:"Spot the mistake",
       desc:"A worked answer with a classic slip: the second term not multiplied, a sign, the − in front of a bracket, adding before multiplying, only the corners of a binomial product, x × x = 2x.",
       ex:() => M_(`“(${Xi} + 3)(${Xi} + 2) = ${Xi}² + 6”`),
