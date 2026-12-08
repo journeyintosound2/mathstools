@@ -919,6 +919,9 @@ function panelHead(){
 }
 function drawModel(){
   if(!MQ) return;
+  /* before checking the working is only the question again: hide it until the answer is in */
+  const hideW = !MQ.settled;
+  if($("workCol").hidden !== hideW) $("workCol").hidden = hideW;
   renderBoard(); renderWork(); renderHint(); panelHead();
   MQ.mStep = S.step;
 }

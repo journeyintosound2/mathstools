@@ -1,0 +1,1973 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Expanding Brackets: the Area Model | Mills Maths Tools</title>
+  <meta name="description" content="Expand brackets with the area model. The rectangle is the expression and every cut is one line of working. x is a length that can be any size: drag it and every piece stretches, so the expansion is true for every value." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Expanding Brackets (2026-12-08) ================= */
+    :root{ --k2:#6d28d9; --k2F:#ddd6fe; --k2S:#7c3aed; --k1:#1d4ed8; --k1F:#bfdbfe; --k1S:#2563eb; --k0:#92400e; --k0F:#fde68a; --k0S:#d97706;
+      --take:#db2777; --takeT:rgba(219,39,119,.11); --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); }
+    .k0{ color:var(--k0); } .k1{ color:var(--k1); } .k2{ color:var(--k2); } .kT{ color:var(--take); } .cG{ color:var(--ans); } .cM{ color:var(--mis); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .tm{ display:inline-block; border-radius:.3em; padding:0 .06em; transition:opacity .25s ease, background-color .25s ease, box-shadow .25s ease; cursor:default; }
+    .tm[data-pc]{ cursor:pointer; }
+    .tm.hl{ background:rgba(250,204,21,.38); box-shadow:0 0 0 .08em rgba(202,138,4,.55); }
+
+    /* board: the picture and the working side by side */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; gap:10px; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    #board .grab{ cursor:ew-resize; }
+    .workCol{ flex:0 0 clamp(230px,30%,380px); min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 0 4px 12px;
+      border-left:1px solid var(--border); overflow:hidden; }
+    .wHead{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--line-soft); margin:0 0 .55em .45em; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:baseline; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.35; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .why{ display:block; font-family:var(--uiFont); font-size:.42em; font-weight:850; letter-spacing:.02em; color:var(--line-soft); margin:.1em 0 0; white-space:nowrap; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.cur .why{ color:#4f46e5; }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq, .wl.ansL .why{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq, .wl.misL .why{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.45; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    /* mode tabs: three, so keep them tight */
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    .ownBtn.on{ border-color:var(--k2S); background:#f5f3ff; color:var(--k2); }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:360px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--k2S),var(--k1S),var(--k0S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--k2S),var(--k1S)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--k2); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.4rem,7vw,4.2rem); line-height:1.1; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+
+    /* the panel: test it with numbers */
+    .testCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 11px;
+      font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .probeX:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .probeX[hidden]{ display:none; }
+    .tNote{ margin:0 0 10px; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
+    .tNote .lv{ color:var(--ink); font-size:1.1em; }
+    .tNote .warn{ color:var(--orange-dark); }
+    .tIn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tVar{ display:inline-flex; align-items:center; gap:6px; font-family:var(--mathFont); font-weight:700; font-size:1.35rem; color:var(--ink); }
+    .tVar .numIn{ width:3.1em; height:42px; font-size:1.3rem; }
+    .tGo{ margin-left:auto; appearance:none; border:none; border-radius:12px; padding:10px 15px; font-weight:950; font-size:.9rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 8px 18px rgba(37,99,235,.25); }
+    .tGo:hover{ transform:translateY(-1px); }
+    .tChips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .tChips .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:1rem; padding:5px 10px; }
+    .tChips .chipBtn .lv{ font-size:1.05em; }
+    .tWrap{ flex:1 1 auto; min-height:96px; overflow:auto; margin-top:11px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .tTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; color:var(--ink); }
+    .tTab th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-size:.98rem; font-weight:700; padding:7px 6px; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+    .tTab td{ text-align:center; padding:7px 6px; font-size:1.1rem; border-top:1px solid #eef2f6; cursor:pointer; white-space:nowrap; }
+    .tTab tbody tr:first-child td{ border-top:none; }
+    .tTab tbody tr:hover td{ background:#f8fafc; }
+    .tTab tr.sel td{ background:#eef2ff; }
+    .tTab .ok{ color:var(--ans); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .no{ color:var(--mis); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .hid{ color:var(--line-soft); }
+    .tTab th.an{ color:var(--ans); } .tTab th.ms, .tTab td.ms{ color:var(--mis); }
+    .tTab td.empty{ cursor:default; font-family:var(--uiFont); font-size:.82rem; font-weight:750; color:var(--line-soft); padding:16px 12px; white-space:normal; }
+    .tTab td.empty:hover{ background:none; }
+    .tWork{ margin-top:10px; padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont);
+      font-weight:700; font-size:1.04rem; color:var(--line); line-height:1.5; }
+    .tWork[hidden]{ display:none; }
+    .tWork .row{ display:flex; align-items:center; flex-wrap:wrap; gap:.12em .25em; }
+    .tWork .row + .row{ margin-top:4px; }
+    .tWork .sg{ display:inline-flex; align-items:center; gap:.25em; white-space:nowrap; }
+    .tWork .lbl{ font-family:var(--uiFont); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--line-soft); width:100%; }
+    .tWork .both{ font-family:var(--uiFont); font-size:.84rem; font-weight:900; color:var(--ans); }
+
+    @keyframes hpulse{ 0%{ transform:scale(1); opacity:.5; } 100%{ transform:scale(2.2); opacity:0; } }
+    .hPulse{ transform-box:fill-box; transform-origin:center; animation:hpulse 1.7s ease-out infinite; }
+    @media (prefers-reduced-motion:reduce){ .hPulse{ animation:none; opacity:0; } }
+
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(290px,52vw,470px); }
+      .side{ min-height:0; }
+      .testCard{ flex:none; }
+      .tWrap{ flex:none; max-height:300px; }
+    }
+    @media (max-width:700px){
+      .boardMain{ flex-direction:column; }
+      .boardMain .boardWrap{ flex:none; height:clamp(260px,80vw,400px); }
+      .workCol{ flex:none; border-left:none; border-top:1px solid var(--border); padding:8px 0 2px; align-items:center; }
+      .wHead{ align-self:flex-start; }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(360px,92vw); right:auto; left:50%; transform:translateX(-50%); } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Expanding Brackets</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <label class="selRow"><span>Negatives</span>
+              <select id="negSel" aria-label="Where negatives can appear">
+                <option value="none">None</option>
+                <option value="in">Inside the brackets</option>
+                <option value="any" selected>Anywhere</option>
+              </select>
+            </label>
+            <label class="selRow"><span>First terms</span>
+              <select id="coefSel" aria-label="Coefficients on the pronumeral">
+                <option value="one" selected>Just <i>x</i></option>
+                <option value="up3">With coefficients (2x, 3x)</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Pronumerals</span>
+              <select id="letSel" aria-label="Which letters to use">
+                <option value="mix" selected>Mixed letters</option>
+                <option value="x">x only</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="selRow"><span>Negatives drawn as</span>
+              <select id="modelSel" aria-label="How negatives are drawn">
+                <option value="take" selected>Taken away, to scale</option>
+                <option value="signed">Signed pieces</option>
+              </select>
+            </label>
+            <p class="settingsNote">Taken away: every region is a real area, and a negative is cut back or lifted out. Signed pieces: every piece at its own size, red when negative. Change it in the middle of a question to compare the two.</p>
+            <label class="sw"><input type="checkbox" id="multToggle" checked><span class="track"></span><span>Show each multiplication</span></label>
+            <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <label class="sw"><input type="checkbox" id="gridToggle" checked><span class="track"></span><span>Two brackets: end with the grid</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Worksheet Creator<small>Algebraic Techniques A: algebraic fractions and expanding, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Whole-topic Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/">Area Model for Multiplication<small>The same picture with numbers: 13 &times; 12 = 100 + 30 + 20 + 6</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/collecting-like-terms/">Collecting Like Terms<small>Zero pairs, and why only like terms join</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/algebraic-fractions/">Adding and Subtracting Algebraic Fractions<small>x as a length that can be any size</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/complete-the-square/">Complete the Square<small>The area model, run backwards (Path)</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of expansion">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="One bracket (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.6"/><path d="M14 7v10"/></svg></span>
+              <span class="txt">One bracket<small>a term times a sum</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Expand and simplify (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="8" width="9" height="8" rx="1.4"/><rect x="13.5" y="8" width="9" height="8" rx="1.4"/></svg></span>
+              <span class="txt">Expand and simplify<small>then collect like terms</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Two brackets (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M14 3v18M3 14h18"/></svg></span>
+              <span class="txt">Two brackets<small>binomial products</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-ALG-C-01</span>
+            <button class="ownBtn" id="varyBtn" type="button" title="Watch the pronumeral change (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Vary <i class="lv" id="varyL">x</i></span></button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle">Your own question</div>
+                <input id="ownIn" type="text" autocomplete="off" spellcheck="false" aria-label="An expression to expand" placeholder="(x + 3)(x − 2)">
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote">One pronumeral. Brackets of two terms: a term times a bracket, two brackets, or brackets added and taken away. The tab follows what you type.</p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="A rectangle whose sides are the brackets, cut into pieces"></svg>
+          </div>
+          <div class="workCol" id="workCol" aria-label="The working">
+            <div class="wHead">The working</div>
+            <div class="workIn" id="workIn"></div>
+            <div class="wNote" id="wNote"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel testCard" aria-label="Test it with numbers">
+          <div class="pHead"><span class="pTitle">Test it with numbers</span><button class="probeX" id="probeX" type="button" hidden title="Let the pronumeral be any length again (Esc)">&times; Let <i class="lv" id="probeXL">x</i> vary</button></div>
+          <p class="tNote" id="tNote"></p>
+          <div class="tIn">
+            <label class="tVar" id="vxWrap"><i class="lv" id="vxL">x</i> = <input class="numIn" id="vx" inputmode="numeric" autocomplete="off" aria-label="A value for the pronumeral"></label>
+            <button class="tGo" id="tryBtn" type="button">Try it</button>
+          </div>
+          <div class="tChips" id="tChips"></div>
+          <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
+          <div class="tWork" id="tWork" hidden></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Expand</span><small id="qSub">One bracket</small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"><span class="wexp nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="wexp nw" id="qFlyIn"></span></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const minus = n => n < 0 ? "−" + Math.abs(n) : String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const word = n => WORD[n] || String(n);
+
+  /* =====================================================================
+     TERMS. A term is { c, p }: c the signed coefficient, p the power of the
+     letter (0 a number, 1 the letter, 2 its square). A factor is a list of
+     terms. A model is one rectangle: rows F (down the side) × columns G
+     (along the top). "maths" section: the quiz and worksheet can cut from here.
+     ===================================================================== */
+  const T = (c, p) => ({ c, p });
+  const KIND = ["k0", "k1", "k2"];
+  /* plain text (SVG), with a real minus sign */
+  function tBody(t, l){ const a = Math.abs(t.c); return (a === 1 && t.p ? "" : String(a)) + (t.p ? l : "") + (t.p === 2 ? "²" : ""); }
+  function tStr(t, l, first){ return first ? (t.c < 0 ? "−" : "") + tBody(t, l) : (t.c < 0 ? " − " : " + ") + tBody(t, l); }
+  const facStr = (F, l) => F.map((t, i) => tStr(t, l, i === 0)).join("");
+  /* the written multiplier in front of a bracket: 3, −3, x, 2x, − */
+  const mulStr = (t, l) => t.p === 0 && Math.abs(t.c) === 1 ? (t.c < 0 ? "−" : "") : tStr(t, l, true);
+  /* HTML */
+  const LV = l => `<i class="lv">${l}</i>`;
+  function tBodyH(t, l){ const a = Math.abs(t.c); return (a === 1 && t.p ? "" : String(a)) + (t.p ? LV(l) : "") + (t.p === 2 ? "²" : ""); }
+  const opH = c => `<span class="op">${c < 0 ? "−" : "+"}</span>`;
+  function tH(t, l, first, cls, pc, brk){
+    const sg = first ? (t.c < 0 ? "−" : "") : opH(t.c);
+    const at = pc != null ? ` data-pc="${pc}"` : "";
+    return `${sg && !first ? sg + (brk ? "<wbr>" : "") : ""}<span class="tm ${cls || ""}"${at}>${first ? sg : ""}${tBodyH(t, l)}</span>`;
+  }
+  const facH = (F, l) => F.map((t, i) => tH(t, l, i === 0)).join("");
+  const mulH = (t, l) => t.p === 0 && Math.abs(t.c) === 1 ? (t.c < 0 ? "−" : "") : (t.c < 0 ? "−" : "") + tBodyH(t, l);
+  /* a term inside a product: negatives in brackets */
+  const fxH = (t, l) => t.c < 0 ? `(−${tBodyH(t, l)})` : tBodyH(t, l);
+  const fxS = (t, l) => t.c < 0 ? `(−${tBody(t, l)})` : tBody(t, l);
+
+  /* polynomials as [c0, c1, c2] */
+  function polyOf(list){ const r = [0, 0, 0]; list.forEach(t => { r[t.p] += t.c; }); return r; }
+  const polyTerms = P => [2, 1, 0].filter(p => P[p] !== 0).map(p => T(P[p], p));
+  function polyStr(P, l){ const ts = polyTerms(P); return ts.length ? ts.map((t, i) => tStr(t, l, i === 0)).join("") : "0"; }
+  function polyH(P, l, colour){ const ts = polyTerms(P); return ts.length ? ts.map((t, i) => tH(t, l, i === 0, colour ? KIND[t.p] : "")).join("") : "0"; }
+  const polyEq = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const polyAt = (P, v) => P[0] + P[1] * v + P[2] * v * v;
+  const facAt = (F, v) => F.reduce((s, t) => s + t.c * Math.pow(v, t.p), 0);
+
+  /* =====================================================================
+     QUESTIONS. q = { tab, l, kind, models:[ { op, F, G, lone, wm } ] }
+       tab 1: one model, F = [the multiplier], G = the bracket
+       tab 2: a model per part. op is the sign written in front of the part;
+              F carries the sign, wm is the multiplier as written (no sign).
+              A lone term is F = [1], G = [the term, signed].
+       tab 3: one model, F and G the two brackets
+     ===================================================================== */
+  const ONE = ["x", "a", "m", "n", "p", "t", "k", "w", "y"];
+  const KINDS = {
+    1:[["mix", "A mix of everything"], ["num", "A number in front"], ["neg", "A negative number in front"], ["letter", "A pronumeral in front"]],
+    2:[["mix", "A mix of everything"], ["sum", "Adding two brackets"], ["diff", "Taking a bracket away"], ["lone", "A term and a bracket"], ["letter", "A pronumeral in front"]],
+    3:[["mix", "A mix of everything"], ["pos", "Both positive"], ["one", "One negative"], ["two", "Two negatives"], ["coef", "With coefficients"]]
+  };
+  const SHORT = { num:"A number in front", neg:"A negative in front", letter:"A pronumeral in front", sum:"Adding brackets", diff:"Taking a bracket away",
+    lone:"A term and a bracket", pos:"Binomial product", one:"Binomial product", two:"Binomial product", coef:"Binomial product", own:"Your own" };
+
+  function partModel(op, wm, G){ const s = op === "−" ? -1 : 1; return { op, F:[T(s * wm.c, wm.p)], G, lone:false, wm }; }
+  function loneModel(op, t){ const s = op === "−" ? -1 : 1; return { op, F:[T(1, 0)], G:[T(s * t.c, t.p)], lone:true, wm:t }; }
+
+  /* the question as text: the card, the working's first line and the table header */
+  function modelText(q, m, k){
+    const l = q.l;
+    if(q.tab === 3) return `(${facStr(m.F, l)})(${facStr(m.G, l)})`;
+    if(q.tab === 1) return `${mulStr(m.F[0], l)}(${facStr(m.G, l)})`;
+    const lead = k === 0 ? (m.op === "−" ? "−" : "") : ` ${m.op} `;
+    return lead + (m.lone ? tBody(m.wm, l) : `${mulStr(m.wm, l)}(${facStr(m.G, l)})`);
+  }
+  const qText = q => q.models.map((m, k) => modelText(q, m, k)).join("");
+  function modelH(q, m, k){
+    const l = q.l;
+    if(q.tab === 3) return `(${facH(m.F, l)})(${facH(m.G, l)})`;
+    if(q.tab === 1) return `${mulH(m.F[0], l)}(${facH(m.G, l)})`;
+    const lead = k === 0 ? (m.op === "−" ? "−" : "") : `<span class="op">${m.op}</span>`;
+    return lead + (m.lone ? tBodyH(m.wm, l) : `${mulH(m.wm, l)}(${facH(m.G, l)})`);
+  }
+  const qH = q => q.models.map((m, k) => modelH(q, m, k)).join("");
+  const qSig = q => q.tab + ":" + qText(q);
+
+  /* ---------------- making questions ---------------- */
+  const letter = () => S.set.letters === "x" || Math.random() < .55 ? "x" : pick(ONE);
+  const negIn = () => S.set.neg !== "none";
+  const negOut = () => S.set.neg === "any";
+  const sgn = on => on && Math.random() < .5 ? -1 : 1;
+  /* a bracket ax ± b, with a coefficient only when allowed */
+  function bracket(coef, neg, bmax){
+    const a = coef ? pick([2, 2, 3]) : 1, b = rnd(1, bmax || 6);
+    return [T(a, 1), T(sgn(neg) * b, 0)];
+  }
+  function gen1(kind){
+    const l = letter(), coef = S.set.coef === "up3" && Math.random() < .4;
+    if(kind === "mix"){ const x = Math.random(); kind = x < .45 ? "num" : x < .7 && negOut() ? "neg" : "letter"; }
+    if(kind === "neg" && !negOut()) kind = "num";
+    let M;
+    if(kind === "num") M = T(rnd(2, 6), 0);
+    else if(kind === "neg") M = T(-rnd(2, 6), 0);
+    else { const c = S.set.coef === "up3" && Math.random() < .35 ? pick([2, 3]) : 1; M = T((negOut() && Math.random() < .25 ? -1 : 1) * c, 1); }
+    const G = bracket(coef && kind !== "letter", negIn());
+    return { tab:1, l, kind, models:[{ op:"+", F:[M], G, lone:false, wm:M }] };
+  }
+  function gen2(kind){
+    const l = letter(), coef = S.set.coef === "up3";
+    if(kind === "mix"){ const x = Math.random(); kind = x < .3 ? "sum" : x < .62 && negIn() ? "diff" : x < .84 ? "lone" : "letter"; }
+    if(kind === "diff" && !negIn()) kind = "sum";
+    const br = () => bracket(coef && Math.random() < .35, negIn(), 5);
+    const k = () => T(rnd(2, 5), 0);
+    if(kind === "sum") return { tab:2, l, kind, models:[partModel("+", k(), br()), partModel("+", k(), br())] };
+    if(kind === "diff") return { tab:2, l, kind, models:[partModel("+", k(), br()), partModel("−", k(), br())] };
+    if(kind === "letter"){
+      const op = negIn() && Math.random() < .5 ? "−" : "+";
+      return { tab:2, l, kind, models:[partModel("+", T(1, 1), [T(1, 1), T(sgn(negIn()) * rnd(1, 6), 0)]), partModel(op, k(), br())] };
+    }
+    /* a term and a bracket: x + 3(x − 2), 5 − 2(x + 1), 4(x + 3) − x */
+    const form = rnd(0, 2), op = negIn() && Math.random() < .5 ? "−" : "+";
+    if(form === 0) return { tab:2, l, kind, models:[loneModel("+", T(rnd(1, 3), 1)), partModel(op, k(), br())] };
+    if(form === 1) return { tab:2, l, kind, models:[loneModel("+", T(rnd(2, 9), 0)), partModel(op, k(), br())] };
+    return { tab:2, l, kind, models:[partModel("+", k(), br()), loneModel(op, T(rnd(1, 3), Math.random() < .6 ? 1 : 0))] };
+  }
+  function gen3(kind){
+    const l = letter();
+    if(kind === "mix"){
+      const x = Math.random();
+      kind = !negIn() ? (S.set.coef === "up3" && x < .3 ? "coef" : "pos")
+        : x < .26 ? "pos" : x < .6 ? "one" : x < .82 ? "two" : S.set.coef === "up3" ? "coef" : "one";
+    }
+    if((kind === "one" || kind === "two") && !negIn()) kind = "pos";
+    const a = rnd(1, 6), b = rnd(1, 6);
+    if(kind === "pos") return { tab:3, l, kind, models:[{ op:"+", F:[T(1, 1), T(a, 0)], G:[T(1, 1), T(b, 0)], lone:false }] };
+    if(kind === "one"){ const first = Math.random() < .5;
+      return { tab:3, l, kind, models:[{ op:"+", F:[T(1, 1), T(first ? -a : a, 0)], G:[T(1, 1), T(first ? b : -b, 0)], lone:false }] }; }
+    if(kind === "two") return { tab:3, l, kind, models:[{ op:"+", F:[T(1, 1), T(-a, 0)], G:[T(1, 1), T(-b, 0)], lone:false }] };
+    /* coefficients: one bracket (or both) has 2x or 3x */
+    const c1 = pick([2, 3]), c2 = Math.random() < .25 ? 2 : 1;
+    const F = [T(c1, 1), T(sgn(negIn()) * rnd(1, 5), 0)], G = [T(c2, 1), T(sgn(negIn()) * rnd(1, 5), 0)];
+    return { tab:3, l, kind:"coef", models:Math.random() < .5 ? [{ op:"+", F, G, lone:false }] : [{ op:"+", F:G, G:F, lone:false }] };
+  }
+  function okQ(q, own){
+    const P = polyOf(pieces(q));
+    if(polyTerms(P).length === 0) return false;
+    if(q.tab === 2){
+      const cnt = [0, 0, 0]; pieces(q).forEach(pc => { cnt[pc.p]++; });
+      if(!cnt.some(n => n >= 2)) return false;                         /* something to collect */
+      const units = pieces(q).reduce((s, pc) => s + (pc.p === 0 ? Math.abs(pc.c) : 0), 0);
+      if(!own && units > 44) return false;
+    }
+    if(q.tab === 3 && !own){
+      const m = q.models[0];
+      if(m.F[1].c === -m.G[1].c && m.F[0].c === m.G[0].c && Math.random() < .85) return false;   /* (x + 3)(x − 3) now and then */
+    }
+    if(!own && qSig(q) === S.lastSig) return false;
+    const xr = xRange(q);
+    if(!own && S.set.model === "take" && (xr.lo > 8.4 || xr.hi - xr.lo < 1.5)) return false;
+    return true;
+  }
+  function makeQ(){
+    const tab = S.set.tab, kind = S.set["kind" + tab] || "mix";
+    for(let t = 0; t < 400; t++){
+      const q = tab === 1 ? gen1(kind) : tab === 2 ? gen2(kind) : gen3(kind);
+      if(q && okQ(q)) return q;
+    }
+    return DEFAULTQ[tab]();
+  }
+  const DEFAULTQ = {
+    1:() => ({ tab:1, l:"x", kind:"num", models:[{ op:"+", F:[T(3, 0)], G:[T(1, 1), T(4, 0)], lone:false, wm:T(3, 0) }] }),
+    2:() => ({ tab:2, l:"x", kind:"diff", models:[partModel("+", T(3, 0), [T(1, 1), T(2, 0)]), partModel("−", T(2, 0), [T(1, 1), T(-5, 0)])] }),
+    3:() => ({ tab:3, l:"x", kind:"pos", models:[{ op:"+", F:[T(1, 1), T(3, 0)], G:[T(1, 1), T(2, 0)], lone:false }] })
+  };
+
+  /* ---------------- pieces: every term of F times every term of G ---------------- */
+  function pieces(q){
+    const out = [];
+    q.models.forEach((m, k) => m.F.forEach((f, i) => m.G.forEach((g, j) => {
+      out.push({ id:out.length, m:k, i, j, c:f.c * g.c, p:f.p + g.p, f, g, lone:m.lone });
+    })));
+    return out;
+  }
+
+  /* ---------------- how long x may be on the board ----------------
+     Taken away: every factor that is not all negative must keep a real length:
+     (its positive terms) − (its negative terms) ≥ 1. */
+  const XHI = 10;
+  function xRange(q){
+    let lo = 1, hi = XHI;
+    q.models.forEach(m => [m.F, m.G].forEach(F => {
+      if(F.every(t => t.c < 0)) return;
+      let A = 0, B = 0;
+      F.forEach(t => { if(t.p === 1) A += t.c; else B += t.c; });
+      if(A > 0) lo = Math.max(lo, (1 - B) / A);
+      else if(A < 0) hi = Math.min(hi, (B - 1) / -A);
+      else if(B < 1) hi = -1;
+    }));
+    /* and small enough to fit: a side at most about 16 units, Expand and simplify's row about 30 */
+    const sz = (F, cap) => { let A = 0, B = 0; F.forEach(t => { if(t.p === 1) A += Math.abs(t.c); else B += Math.abs(t.c); }); return A ? (cap - B) / A : XHI; };
+    let cap = XHI;
+    q.models.forEach(m => { cap = Math.min(cap, sz(m.F, 16), sz(m.G, 16)); });
+    if(q.tab === 2) cap = Math.min(cap, sz(q.models.flatMap(m => m.G), 25));
+    hi = Math.min(hi, Math.max(cap, lo + 1.5));
+    return { lo, hi, cap:Math.max(2.5, cap) };
+  }
+
+  /* ---------------- the tempting mistake ---------------- */
+  function mistakeOf(q, P){
+    const ps = pieces(q);
+    let mis = null;
+    if(q.tab === 3){
+      const a = ps.find(p => p.i === 0 && p.j === 0), b = ps.find(p => p.i === 1 && p.j === 1);
+      mis = { kind:"corners", poly:polyOf([a, b]), pcs:ps.filter(p => p.i !== p.j).map(p => p.id) };
+    } else {
+      const parts = q.models.map((m, k) => ({ m, k })).filter(o => !o.m.lone);
+      const subt = parts.find(o => o.m.F[0].c < 0);
+      if(subt && (q.tab === 2 || subt.m.F[0].c < 0)){
+        const pc = ps.find(p => p.m === subt.k && p.j === 1);
+        mis = { kind:"sign", poly:polyOf(ps.map(p => p.id === pc.id ? T(-p.c, p.p) : p)), pcs:[pc.id] };
+      } else {
+        const o = parts[0], pc = ps.find(p => p.m === o.k && p.j === 1);
+        mis = { kind:"forgot", poly:polyOf(ps.map(p => p.id === pc.id ? pc.g : p)), pcs:[pc.id] };
+      }
+    }
+    if(!mis || polyEq(mis.poly, P)) return null;
+    return mis;
+  }
+
+  /* ---------------- everything that follows from the question ---------------- */
+  function derive(q){
+    const ps = pieces(q), P = polyOf(ps), xr = xRange(q);
+    const forced = S.set.model === "take" && (xr.hi - xr.lo < 1.2 || xr.lo > XHI - 1);
+    const signed = S.set.model === "signed" || forced;
+    const cnt = [0, 0, 0]; ps.forEach(pc => { cnt[pc.p]++; });
+    /* what gets gathered: in Expand and simplify, everything (the collected row is the answer);
+       with two brackets, only the kinds that have more than one piece (the strips of x) */
+    const kinds = q.tab === 2 ? [2, 1, 0].filter(p => cnt[p] > 0) : q.tab === 3 ? [2, 1, 0].filter(p => cnt[p] > 1) : [];
+    const R = { ps, P, signed, forced, xlo:signed ? 1 : xr.lo, xhi:signed ? Math.min(XHI, xr.cap) : Math.min(XHI, xr.hi), kinds, collect:kinds.length > 0 && kinds.some(p => cnt[p] > 1),
+      mis:mistakeOf(q, P), cnt };
+    R.lanes = R.collect ? lanesOf(q, R) : [];
+    return R;
+  }
+
+  /* the collected row: every piece of a kind broken into its unit items (an x², a strip of x, a 1) */
+  function itemsOf(pc){
+    const f = pc.f, g = pc.g, out = [];
+    for(let b = 0; b < Math.abs(f.c); b++) for(let a = 0; a < Math.abs(g.c); a++) out.push({ pc:pc.id, a, b, p:pc.p, s:Math.sign(pc.c), gp:g.p, fp:f.p });
+    return out;
+  }
+  function lanesOf(q, R){
+    return R.kinds.map(p => {
+      const pos = [], neg = [];
+      R.ps.filter(pc => pc.p === p).forEach(pc => itemsOf(pc).forEach(it => (it.s > 0 ? pos : neg).push(it)));
+      pos.forEach((it, i) => { it.slot = i; }); neg.forEach((it, i) => { it.slot = i; });
+      const pairs = Math.min(pos.length, neg.length), left = Math.abs(pos.length - neg.length);
+      [pos, neg].forEach(arr => arr.forEach(it => { it.paired = it.slot < pairs; it.fin = it.slot - pairs; }));
+      return { p, pos, neg, pairs, left, slots:Math.max(pos.length, neg.length), total:pos.length - neg.length };
+    });
+  }
+
+  /* =====================================================================
+     YOUR OWN: 3(x − 4), (x + 3)(x − 2), 2(x + 1) − 3(x − 4), x + 3(x − 2)
+     ===================================================================== */
+  function parseOwn(src){
+    let s = String(src || "").replace(/[−–—]/g, "-").replace(/[×*·]/g, "").replace(/\s+/g, "").replace(/²/g, "^2").toLowerCase();
+    if(!s) return { err:"Type an expression with brackets, like 3(x − 4) or (x + 3)(x − 2)." };
+    if(/[^0-9a-z()+\-^]/.test(s)) return { err:"Use numbers, one letter, brackets, + and −." };
+    const letters = new Set((s.match(/[a-z]/g) || []));
+    if(letters.size > 1) return { err:"One pronumeral only, for now: use the same letter all the way through." };
+    const l = letters.size ? [...letters][0] : "x";
+    if(!letters.size) return { err:"Put a pronumeral in it: these are about a length that can be any size." };
+    let i = 0;
+    const peek = () => s[i];
+    function num(){ let st = i; while(i < s.length && /[0-9]/.test(s[i])) i++; return st === i ? null : Number(s.slice(st, i)); }
+    /* a term: [number][letter] (at least one) */
+    function term(){
+      const n = num(); let p = 0;
+      if(peek() === l){ i++; p = 1; }
+      if(n == null && p === 0) return null;
+      if(peek() === "^") return { err:"Keep the squares out of the brackets: expand will make them." };
+      return T(n == null ? 1 : n, p);
+    }
+    function brk(){
+      if(peek() !== "(") return null;
+      i++;
+      const ts = [];
+      let first = true;
+      while(i < s.length && peek() !== ")"){
+        let sg = 1;
+        if(peek() === "+" || peek() === "-"){ sg = peek() === "-" ? -1 : 1; i++; }
+        else if(!first) return { err:"Something is missing between the terms in a bracket." };
+        const t = term();
+        if(!t) return { err:"Each term in a bracket needs a number or the letter." };
+        if(t.err) return t;
+        ts.push(T(sg * t.c, t.p)); first = false;
+      }
+      if(peek() !== ")") return { err:"A bracket is open: close it with )." };
+      i++;
+      if(ts.length !== 2) return { err:"Use brackets with two terms, like (x + 3)." };
+      if(ts[0].p === ts[1].p) return { err:`Those two terms are like terms: collect them first (${facStr(ts, l)}).` };
+      return { F:ts };
+    }
+    const parts = [];
+    while(i < s.length){
+      let op = "+";
+      if(peek() === "+" || peek() === "-"){ op = peek() === "-" ? "−" : "+"; i++; }
+      else if(parts.length) return { err:"Put + or − between the parts." };
+      const t = term();
+      if(t && t.err) return t;
+      const b1 = brk();
+      if(b1 && b1.err) return b1;
+      let b2 = null, sq = false;
+      if(b1){
+        if(peek() === "^"){ if(s.slice(i, i + 2) !== "^2") return { err:"Only squares (²), please." }; i += 2; sq = true; }
+        else { b2 = brk(); if(b2 && b2.err) return b2; }
+      }
+      if(!t && !b1) return { err:"Something is missing: check the signs and brackets." };
+      parts.push({ op, t, b1:b1 && b1.F, b2:sq ? b1.F.map(x => T(x.c, x.p)) : b2 && b2.F });
+    }
+    const big = parts.some(pt => [pt.t].concat(pt.b1 || [], pt.b2 || []).some(x => x && (x.p === 0 ? Math.abs(x.c) > 12 : Math.abs(x.c) > 5)));
+    if(big) return { err:"Keep the numbers to 12 and the coefficients of the letter to 5, so the pieces fit on the board." };
+    /* which tab */
+    if(parts.length === 1){
+      const pt = parts[0];
+      if(pt.b1 && pt.b2){
+        if(pt.t || pt.op === "−") return { err:"Two brackets on their own, please: (x + 3)(x − 2)." };
+        return { q:{ tab:3, l, kind:"own", models:[{ op:"+", F:pt.b1, G:pt.b2, lone:false }] } };
+      }
+      if(pt.b1 && (pt.t || pt.op === "−")){
+        const M = pt.t ? T((pt.op === "−" ? -1 : 1) * pt.t.c, pt.t.p) : T(-1, 0);
+        if(M.p === 0 && Math.abs(M.c) > 9) return { err:"Keep the number in front to 9 or less." };
+        return { q:{ tab:1, l, kind:"own", models:[{ op:"+", F:[M], G:pt.b1, lone:false, wm:M }] } };
+      }
+      if(pt.b1) return { err:"There's nothing to expand: put a number or the letter in front of the bracket." };
+      return { err:"There's no bracket to expand." };
+    }
+    if(parts.length > 3) return { err:"Three parts at most, so they fit on the board." };
+    if(parts.some(pt => pt.b2)) return { err:"Two brackets multiplied go on their own (the Two brackets tab)." };
+    if(!parts.some(pt => pt.b1)) return { err:"There's no bracket to expand." };
+    const models = parts.map(pt => pt.b1
+      ? partModel(pt.op, pt.t ? T(pt.t.c, pt.t.p) : T(1, 0), pt.b1)
+      : loneModel(pt.op, T(pt.t.c, pt.t.p)));
+    if(models.some(m => !m.lone && m.wm.p === 0 && m.wm.c > 9)) return { err:"Keep the number in front of each bracket to 9 or less." };
+    return { q:{ tab:2, l, kind:"own", models } };
+  }
+
+  /* =====================================================================
+     STATE
+     ===================================================================== */
+  const STORE = "mmt.expandingBrackets.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, R:null, speed:1, settle:0,
+    v:6.4, sh:6.4,                                 /* x: its free length and the length drawn now (in units) */
+    probe:{ on:false, val:null, w:0 }, drag:null, dragged:false,
+    rows:[], sel:-1, note:"", lastSig:"", vary:null, named:new Set(), hl:null,
+    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", neg:"any", coef:"one", letters:"mix", model:"take", mult:true, miscon:false, grid:true }
+  };
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && sv.set) Object.assign(S.set, sv.set);
+    if(sv && sv.dragged) S.dragged = true;
+  } catch(e){}
+  if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, dragged:S.dragged })); } catch(e){} };
+  /* the student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {};
+  function buildSteps(){
+    const q = S.q, R = S.R, ids = ["card", "sides", "area"];
+    if(q.tab === 3) ids.push("rows");
+    ids.push("cut");
+    if(S.set.miscon && R.mis) ids.push("mis");
+    ids.push("name");
+    if(R.collect) ids.push("collect");
+    ids.push("ans");
+    if(q.tab === 3 && S.set.grid) ids.push("grid");
+    IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
+    ST = ids.map(id => { const t = stepText(id); t.tip = HIDE("tip:" + id, t.tip); t.t = HIDE("t:" + id, t.t); return Object.assign({ id }, t); });
+  }
+  const lastStep = () => ST.length - 1;
+  function stepA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  /* on screen during its own step only, fading out over the start of the next one */
+  function onlyA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step === i) return seg(S.pr, a, b);
+    if(S.step === i + 1) return 1 - seg(S.pr, 0, .3);
+    return 0;
+  }
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* how much each piece is named: clicked early, or in turn during "Name the pieces" */
+  function nameA(id){
+    const pc = S.R.ps[id];
+    if(pc.lone) return stepA("cut", .5, .9);
+    if(S.named.has(id)) return 1;
+    const i = IDX.name; if(i == null) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    const rest = S.R.ps.filter(p => !p.lone && !S.named.has(p.id)), k = rest.findIndex(p => p.id === id), n = rest.length;
+    return ease(seg(S.pr, .06 + .8 * k / n, .06 + .8 * (k + .7) / n));
+  }
+
+  /* ---------------- the words ---------------- */
+  const MX = s => `<span class="mx">${String(s).replace(/[a-z]/g, ch => LV(ch))}</span>`;
+  function lenDesc(F, l, signed){
+    if(signed && F.some(t => t.c < 0)) return `${F.filter(t => t.c > 0).map(t => xPh(t, l)).join(" and ")}, then a red ${MX(F.filter(t => t.c < 0).map(t => "−" + tBody(t, l)).join(", "))}: a negative length`;
+    const pos = F.filter(t => t.c > 0), neg = F.filter(t => t.c < 0);
+    let s = pos.map((t, i) => i === 0 ? xPh(t, l) : `${MX(tBody(t, l))} more`).join(" and ");
+    if(neg.length) s += ` with ${neg.map(t => MX(tBody(t, l))).join(" and ")} cut back off the end`;
+    return s;
+  }
+  const xPh = (t, l) => t.p ? (t.c === 1 ? `an ${MX(l)}` : `${t.c} lots of ${MX(l)}`) : MX(tBody(t, l));
+  function prodTxt(pc, l){ return `${MX(fxS(pc.f, l))} × ${MX(fxS(pc.g, l))} = ${MX(tStr(T(pc.c, pc.p), l, true))}`; }
+
+  function stepText(id){
+    const q = S.q, R = S.R, l = q.l, X = MX(l), m0 = q.models[0], signed = R.signed, take = !signed;
+    const hasNeg = R.ps.some(pc => pc.f.c < 0 || pc.g.c < 0);
+    let tip = "";
+    switch(id){
+      case "card": return { t:"The question", tip:"", btn:"Start" };
+      case "sides": {
+        if(q.tab === 3){
+          tip = `${MX(facStr(m0.F, l))} is a length: ${lenDesc(m0.F, l, signed)}. ${MX(facStr(m0.G, l))} is ${lenDesc(m0.G, l, signed)}. `
+            + `They are the same ${X}, so they stretch together. ${X} can be any length: drag the end of either ${X}.`;
+        } else if(q.tab === 1){
+          const M = m0.F[0];
+          const side = M.p ? `${MX(mulStr(M, l) || l)} is the other side: the same ${X}` + (M.c < 0 ? (take ? `, and the − in front means take it all away` : `, drawn in red because it is negative`) : "")
+            : M.c > 0 ? `${MX(M.c)} is the other side`
+            : take ? `The − in ${MX(tStr(M, l, true))} means take away: first draw ${MX(-M.c)} lots of (${MX(facStr(m0.G, l))})` : `${MX(tStr(M, l, true))} is the other side, drawn in red: a negative length`;
+          tip = `${MX(facStr(m0.G, l))} is a length: ${lenDesc(m0.G, l, signed)}. ${side}. ${X} can be any length: drag the end of it.`;
+        } else {
+          const parts = q.models.map((m, k) => m.lone ? `${MX(tBody(m.wm, l))} is a strip on its own` : `${MX(mulStr(m.wm, l) || "1")} by (${MX(facStr(m.G, l))})`);
+          const sub = q.models.find(m => m.op === "−");
+          tip = `Each part is its own rectangle: ${parts.join(", and ")}.` + (sub ? ` The − in front of ${MX(sub.lone ? tBody(sub.wm, l) : mulStr(sub.wm, l) + "(" + facStr(sub.G, l) + ")")} takes it away.` : "")
+            + ` ${X} can be any length: drag the end of it.`;
+        }
+        return { t:"The sides", tip, btn:"Start", dur:2600 };
+      }
+      case "area": {
+        if(q.tab === 2){
+          const sub = q.models.some(m => m.F[0].c < 0 || m.G.every(t => t.c < 0));
+          tip = `Each rectangle's area is its part of the question.` + (sub ? (take ? ` The part taken away is hatched: it is a negative amount.` : ` The part taken away will have red pieces.`) : "");
+        } else {
+          tip = `Make a rectangle with these sides. Its area is ${MX(qText(q))}: the question is another way to write this area.`;
+          if(take && m0.F.every(t => t.c < 0)) tip += ` The − takes it all away, so the whole area is hatched: a negative amount.`;
+          else if(take && hasNeg) tip += ` The dashed part was cut back, so it isn't in the area.`;
+          else if(signed && hasNeg) tip += ` With signed pieces the outside isn't the real area: the pieces will carry the signs.`;
+        }
+        return { t:q.tab === 2 ? "The areas" : "The area", tip, btn:"Area", dur:2300 };
+      }
+      case "rows": {
+        const F = m0.F, G = MX(facStr(m0.G, l));
+        const row = t => MX(`${mulStr(t, l) || "1"}(${facStr(m0.G, l)})`);
+        if(take && F[1].c < 0) tip = `The ${X} row is ${row(F[0])}. The ${MX(-F[1].c)} cut back is a row taken away: ${row(F[1])}. Each row is a one-bracket question.`;
+        else tip = `Cut across where ${MX(tBody(F[0], l))} meets ${MX(tBody(F[1], l))}. Two rows: ${row(F[0])} and ${row(F[1])}. Each row is a one-bracket question you already know.`;
+        return { t:"Split the side", tip, btn:"Split", dur:2200 };
+      }
+      case "cut": {
+        if(q.tab === 3) tip = (take && m0.G[1].c < 0 && m0.G[0].c > 0 ? `Cut down where the ${MX(-m0.G[1].c)} was cut back.` : `Cut down where ${MX(tBody(m0.G[0], l))} meets ${MX(tBody(m0.G[1], l))}.`)
+          + ` Four pieces: every term in the first bracket times every term in the second.` + (take && R.ps.some(pc => pc.f.c < 0 && pc.g.c < 0) ? ` The corner has been taken away twice.` : ``) + ` Click a piece to name it.`;
+        else if(q.tab === 1){
+          const M = m0.F[0], g = m0.G;
+          if(take && g[1].c < 0 && g[0].c > 0) tip = `Cut where ${X} ends. ${MX(fxS(M, l))} × ${MX(tBody(g[0], l))} reaches the end of ${MX(tBody(g[0], l))}: ${MX(-g[1].c)} too far. So ${MX(fxS(M, l))} × ${MX(-g[1].c)} is taken away. Click a piece to name it.`;
+          else tip = `Cut where ${MX(tBody(g[0], l))} meets ${MX(tBody(g[1], l))}. Two pieces: ${MX(fxS(M, l))} × ${MX(fxS(g[0], l))} and ${MX(fxS(M, l))} × ${MX(fxS(g[1], l))}. Click a piece to name it.`;
+        } else tip = `Cut each rectangle where ${X} meets the number. Every term in a bracket is multiplied by what is in front of it, sign and all. Click a piece to name it.`;
+        return { t:q.tab === 3 ? "Split the top" : q.tab === 2 ? "Cut each one" : "Cut it", tip, btn:q.tab === 3 ? "Split" : "Cut", dur:2200 };
+      }
+      case "mis": {
+        const mis = R.mis, ms = MX(polyStr(mis.poly, l));
+        if(mis.kind === "corners") tip = `${ms}? That counts the two corners and misses the other two pieces. All four pieces are in the area.`;
+        else {
+          const pc = R.ps[mis.pcs[0]];
+          tip = mis.kind === "forgot"
+            ? `${ms}? That piece is ${MX(fxS(pc.f, l))} by ${MX(tBody(pc.g, l))}: ${prodTxt(pc, l)}, not ${MX(tStr(pc.g, l, true))}. Every term in the bracket is multiplied.`
+            : `${ms}? That piece is ${prodTxt(pc, l)}` + (pc.c > 0 ? (take ? `: taking away a piece that was taken away gives it back.` : `: a negative times a negative is positive.`) : `.`);
+        }
+        return { t:"A tempting mistake", tip, btn:"The mistake", dur:1800 };
+      }
+      case "name": {
+        const list = R.ps.filter(pc => !pc.lone).map(pc => prodTxt(pc, l));
+        tip = `Height × width for each piece: ${list.join(", ")}.`;
+        const nn = R.ps.find(pc => pc.f.c < 0 && pc.g.c < 0);
+        if(nn) tip += take ? (q.tab === 3 ? ` The corner was taken away twice, once by each cut-back, so one is given back: +${nn.c}.` : ` Taking away a piece that was taken away gives it back: +${MX(tBody(T(nn.c, nn.p), l))}.`)
+          : ` A negative times a negative is positive.`;
+        return { t:"Name the pieces", tip, btn:"Name", dur:clamp(700 + 520 * R.ps.length, 1800, 4200) };
+      }
+      case "collect": {
+        const ans = MX(polyStr(R.P, l));
+        if(q.tab === 3){
+          const ln = R.lanes.find(a => a.p === 1), xs = R.ps.filter(pc => pc.p === 1).map(pc => MX(tStr(T(pc.c, pc.p), l, true)));
+          if(ln && ln.pairs) tip = `${xs.join(" and ")}: a strip and a taken-away strip make nothing (a zero pair). ${cap(word(ln.pairs))} ${ln.pairs === 1 ? "pair cancels" : "pairs cancel"}`
+            + (ln.left ? `, and ${MX(tStr(T(ln.total, 1), l, true))} is left.` : `, and nothing is left.`) + ` So ${MX(qText(q))} = ${ans}.`;
+          else tip = `${xs.join(" and ")} are both strips of ${X}, 1 wide. Turn them the same way and put them together: ${Math.abs(ln.total)} ${ln.total < 0 ? "taken-away " : ""}strips, ${MX(tStr(T(ln.total, 1), l, true))}.`;
+        } else {
+          const pairs = R.lanes.some(a => a.pairs);
+          tip = `Gather like pieces: strips of ${X} with strips of ${X}, ones with ones` + (R.cnt[2] ? `, ${MX(l + "²")} with ${MX(l + "²")}` : "") + `. `
+            + (pairs ? `A piece and a taken-away piece make nothing (a zero pair). ` : "") + `What is left is the answer: ${ans}.`;
+        }
+        return { t:"Collect like terms", tip, btn:"Collect", dur:clamp(1800 + 60 * R.lanes.reduce((s, a) => s + a.pos.length + a.neg.length, 0), 2400, 4400) };
+      }
+      case "ans": {
+        tip = `Watch ${X} change (press Vary ${X} to see it again): every piece stretches with it, and it is still ${MX(polyStr(R.P, l))}. So it is true for every value of ${X}.`;
+        return { t:`True for every ${X}`, tip, btn:"Answer", dur:2900 };
+      }
+      case "grid": {
+        tip = `You don't have to draw it to scale. Every term in the first bracket times every term in the second, in a grid: then collect like terms.`;
+        return { t:"The grid", tip, btn:"The grid", dur:1900 };
+      }
+    }
+    return { t:"", tip:"", btn:"Next" };
+  }
+
+  /* =====================================================================
+     THE WORKING, built line by line
+     ===================================================================== */
+  let WL = [];
+  function buildWork(){
+    const q = S.q, R = S.R, l = q.l, m0 = q.models[0], L = [];
+    L.push({ s:"sides", cls:"", html:`<span class="eq"></span><span class="wx"><span class="wexp nw" id="wQ">${qH(q)}</span></span>` });
+    if(q.tab === 3){
+      const rows = m0.F.map((t, i) => (i === 0 ? (t.c < 0 ? "−" : "") : opH(t.c) + "<wbr>") + `<span class="nw">${tBodyH(T(Math.abs(t.c), t.p), l) || "1"}(${facH(m0.G, l)})</span>`).join("");
+      L.push({ s:"rows", cls:"", html:`<span class="eq">=</span><span class="wx">${rows}</span>` });
+    }
+    if(S.set.mult){
+      let first = true;
+      const pr = R.ps.map(pc => {
+        let h;
+        if(pc.lone) h = (first ? (pc.c < 0 ? "−" : "") : opH(pc.c)) + `<span class="nw">${tBodyH(T(pc.c, pc.p), l)}</span>`;
+        else h = (first ? "" : opH(1) + "<wbr>") + `<span class="nw">${fxH(pc.f, l)} × ${fxH(pc.g, l)}</span>`;
+        first = false; return h;
+      }).join("");
+      L.push({ s:"cut", cls:"", html:`<span class="eq">=</span><span class="wx">${pr}</span>` });
+    }
+    if(IDX.mis != null) L.push({ s:"mis", cls:"misL", html:`<span class="eq">≠</span><span class="wx">${polyH(R.mis.poly, l)}</span>` });
+    const nm = R.ps.map((pc, i) => tH(T(pc.c, pc.p), l, i === 0, KIND[pc.p], pc.id, true)).join("");
+    L.push({ s:"name", cls:"", html:`<span class="eq">=</span><span class="wx">${nm}</span>` });
+    if(R.collect) L.push({ s:"collect", cls:"", html:`<span class="eq">=</span><span class="wx">${polyH(R.P, l, true)}</span>` });
+    WL = L;
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
+    $("wNote").innerHTML = "";
+    workFit = "";
+  }
+  const lineStep = { sides:"sides", area:"sides", rows:"rows", cut:"cut", mis:"mis", name:"name", collect:"collect", ans:null, grid:null };
+  let workFit = "";
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const key = qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const stacked = col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    let f = clamp(Math.min(col.clientWidth / 8.4, stacked ? 26 : 32) * fz, 16, 40);
+    inn.style.setProperty("--wf", f + "px");
+    /* the widest line on one row: shrink to fit, but no smaller than 15px (then it wraps between terms) */
+    /* each line measured on one row, in a hidden copy (a break opportunity would let the real one wrap) */
+    const widest = () => {
+      const mz = document.createElement("div");
+      mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+      mz.className = "workIn"; mz.style.setProperty("--wf", getComputedStyle(inn).getPropertyValue("--wf"));
+      mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML.replace(/<wbr>/g, "")}</div>`).join("");
+      col.appendChild(mz);
+      let w = 0; [...mz.children].forEach(c => { w = Math.max(w, c.getBoundingClientRect().width); });
+      mz.remove(); return w;
+    };
+    const room = col.clientWidth - 18, need = widest();
+    if(need > room && need > 0) f = Math.max(15, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 60, hRoom = col.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(13, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, m = introM(), id = ST[S.step] ? ST[S.step].id : "card";
+    const curS = lineStep[id];
+    const lastI = WL.length - 1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      let a;
+      if(x.s === "sides") a = m >= .3 ? 1 : 0;              /* the card's words land here */
+      else if(x.s === "name"){
+        a = Math.max(stepA("name", 0, .08), S.R.ps.some(pc => !pc.lone && S.named.has(pc.id)) && S.step >= IDX.cut ? 1 : 0);
+        el.querySelectorAll(".tm[data-pc]").forEach(t => { t.style.opacity = nameA(+t.dataset.pc).toFixed(3); });
+      }
+      else if(x.s === "mis") a = stepA("mis", .38, .72);
+      else if(x.s === "collect") a = stepA("collect", .82, 1);
+      else a = stepA(x.s, .55, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      const fin = (id === "ans" || id === "grid") && i === lastI;
+      el.classList.toggle("cur", x.s === curS && !fin);
+      el.classList.toggle("ansL", fin);
+      if(x.s === "mis") el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
+    });
+    const note = id === "ans" || id === "grid" ? `True for every ${LV(S.q.l)}` : "";
+    const wn = $("wNote");
+    if(wn.dataset.sig !== note){ wn.innerHTML = note; wn.dataset.sig = note; }
+    wn.style.opacity = id === "ans" ? ease(seg(S.pr, .2, .45)).toFixed(3) : id === "grid" ? "1" : "0";
+    /* a term pointed at on the board lights up here */
+    const hl = S.hl && performance.now() - S.hl.t < 1600 ? S.hl.pc : -1;
+    $("workIn").querySelectorAll(".tm[data-pc]").forEach(t => t.classList.toggle("hl", +t.dataset.pc === hl));
+  }
+
+  /* ---------------- the question card ---------------- */
+  const AVA = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.6"/><path d="M14 7v10"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="8" width="9" height="8" rx="1.4"/><rect x="13.5" y="8" width="9" height="8" rx="1.4"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M14 3v18M3 14h18"/></svg>`
+  };
+  function paintCard(){
+    const q = S.q;
+    $("qExp").innerHTML = qH(q); $("qFlyIn").innerHTML = qH(q);
+    $("qAva").innerHTML = AVA[q.tab];
+    $("qTitle").textContent = q.tab === 1 ? "Expand" : "Expand and simplify";
+    $("qSub").textContent = q.tab === 1 ? "One bracket" : q.tab === 2 ? "Expand each part, then collect like terms" : "Two brackets: a binomial product";
+    $("qTag").textContent = SHORT[q.kind] || "";
+    $("qNote").innerHTML = `${LV(q.l)} can be any number.` + (S.R.forced ? ` <span style="color:var(--orange-dark)">This one can't be drawn to scale, so it uses signed pieces.</span>` : "");
+    $("qStart").innerHTML = "Start &#9656;";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const fly = $("qFly"), src = $("qExp"), tgt = $("wQ");
+    const flying = m > 0 && m < .3 && tgt && !reduceMotion;
+    if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
+    fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
+    const e = ease(seg(m, 0, .3));
+    const sr = src.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const Fc = parseFloat(getComputedStyle(src).fontSize), Ft = parseFloat(getComputedStyle(tgt).fontSize);
+    const s0 = src.offsetWidth ? sr.width / src.offsetWidth : 1;
+    fly.style.fontSize = Fc + "px";
+    const s = lerp(s0, Ft / Fc, e);
+    fly.style.transform = `translate(${lerp(sr.left, tr.left, e).toFixed(2)}px, ${lerp(sr.top, tr.top, e).toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+
+  /* ---------------- the step text: one height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     THE BOARD ("drawing" section: everything the picture needs is in here)
+     ===================================================================== */
+  function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
+  const tw = s => [...String(s)].reduce((a, ch) => a + (ch === " " ? .27 : /[a-z]/.test(ch) ? .5 : ch === "²" ? .34 : ch === "+" || ch === "−" || ch === "=" || ch === "×" ? .62 : ch === "(" || ch === ")" ? .33 : ch === "?" ? .5 : .52), 0);
+  /* text with every letter in italics */
+  function mtext(p, str, x, y, size, fill, anchor, op, extra){
+    const t = E("text", Object.assign({ x, y, "font-size":size.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op }, extra || {}), p);
+    String(str).split(/([a-z])/).forEach(s => { if(!s) return; const sp = E("tspan", /^[a-z]$/.test(s) ? { "font-style":"italic" } : {}, t); sp.textContent = s; });
+    return t;
+  }
+  function brace(p, x1, x2, y, h, col, op){
+    if(x2 - x1 < 6) return;
+    const m = (x1 + x2) / 2, q = Math.min(Math.abs(h), (x2 - x1) / 4), hy = y + h * .5;
+    const d = `M${x1},${y} Q${x1},${hy} ${x1 + q},${hy} L${m - q},${hy} Q${m},${hy} ${m},${y + h} Q${m},${hy} ${m + q},${hy} L${x2 - q},${hy} Q${x2},${hy} ${x2},${y}`;
+    E("path", { d, fill:"none", stroke:col, "stroke-width":1.7, "stroke-linejoin":"round", "stroke-linecap":"round", opacity:op }, p);
+  }
+  function vbrace(p, y1, y2, x, w, col, op){
+    if(y2 - y1 < 6) return;
+    const m = (y1 + y2) / 2, q = Math.min(Math.abs(w), (y2 - y1) / 4), hx = x + w * .5;
+    const d = `M${x},${y1} Q${hx},${y1} ${hx},${y1 + q} L${hx},${m - q} Q${hx},${m} ${x + w},${m} Q${hx},${m} ${hx},${m + q} L${hx},${y2 - q} Q${hx},${y2} ${x},${y2}`;
+    E("path", { d, fill:"none", stroke:col, "stroke-width":1.7, "stroke-linejoin":"round", "stroke-linecap":"round", opacity:op }, p);
+  }
+  function pill(p, x, y, w, h, fill, op){ return E("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h / 2, fill, opacity:op }, p); }
+
+  const FILL = { k0:"#fde68a", k1:"#bfdbfe", k2:"#ddd6fe", n:"#e2e8f0" };
+  const STROKE = { k0:"#d97706", k1:"#2563eb", k2:"#7c3aed", n:"#475569" };
+  const TEXT = { k0:"#92400e", k1:"#1e3a8a", k2:"#4c1d95", n:"#0f172a" };
+  const PINK = "#db2777", PINKD = "#9d174d", INK = "#0f172a", SOFT = "#94a3b8", GREEN = "#15803d", RED = "#dc2626";
+
+  /* one factor along an axis, in units. Taken away: the positive terms end to end, then each negative
+     term cut back from the end. A factor that is all negative is drawn as its size and the model is negative. */
+  function axisL(F, X, signed){
+    const len = t => Math.abs(t.c) * (t.p ? X : 1);
+    if(signed){ let p = 0; const segs = F.map(t => { const s = { a:p, b:p + len(t), neg:t.c < 0 }; p += len(t); return s; }); return { segs, ext:p, net:p, flip:false }; }
+    const flip = F.every(t => t.c < 0), sg = t => flip ? -t.c : t.c;
+    let p = 0; const segs = [];
+    F.forEach((t, i) => { if(sg(t) > 0){ segs[i] = { a:p, b:p + len(t), neg:false }; p += len(t); } });
+    let e = p;
+    F.forEach((t, i) => { if(sg(t) < 0){ segs[i] = { a:e - len(t), b:e, neg:true }; e -= len(t); } });
+    return { segs, ext:p, net:e, flip };
+  }
+  /* the label beside a term on an axis */
+  function axLab(t, l, md, side){
+    if(side === "F" && S.q.tab === 2 && !md.m.lone) return tBody(md.m.wm, l) || "1";
+    return tStr(t, l, true);
+  }
+
+  let G = null;
+  function geom(){
+    const wrap = $("boardWrap");
+    const W = Math.max(240, wrap.clientWidth), H = Math.max(180, wrap.clientHeight);
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const fs = clamp(Math.min(W / 40, H / 23), 11, 23) * fz;
+    const q = S.q, R = S.R, signed = R.signed, l = q.l, X = vNow();
+    const negRow = F => !signed && F.some(t => t.c < 0) && !F.every(t => t.c < 0);
+    const anyNegG = q.models.some(m => negRow(m.G)), anyNegF = q.models.some(m => negRow(m.F));
+    const mT = fs * (2.3 + (anyNegG ? 1.75 : 0));
+    const sideW = md => {
+      if(md.m.lone) return fs * .4;
+      const nr = negRow(md.m.F), pw = Math.max(...md.m.F.map(t => nr && t.c < 0 ? 0 : tw(axLab(t, l, md, "F") + (t.p ? " = 10" : "")) * 1.02), .6);
+      const nw = nr ? Math.max(...md.m.F.filter(t => t.c < 0).map(t => tw(axLab(t, l, md, "F")) * 1.02)) + 1.45 : 0;
+      return fs * (1.15 + pw + nw);
+    };
+    const mods = q.models.map((m, k) => {
+      const md = { m, k, F0:axisL(m.F, R.xhi, signed), G0:axisL(m.G, R.xhi, signed), F:axisL(m.F, X, signed), G:axisL(m.G, X, signed) };
+      md.sw = sideW(md); md.opW = q.tab === 2 && (k > 0 || m.op === "−") ? fs * 1.9 : 0;
+      return md;
+    });
+    let u, ox, oy, row = null;
+    if(q.tab !== 2){
+      const md = mods[0], eG = md.G0.ext, eF = md.F0.ext;
+      const braceR = fs * 1.9 + tw(q.tab === 1 ? mulStr(md.m.F[0], l) || "1" : facStr(md.m.F, l)) * fs * 1.05;
+      const lane = R.lanes.find(a => a.p === 1), cw = q.tab === 3 && lane ? lane.slots * 1.1 + .4 : 0;
+      const bottom = fs * 3.6;
+      const u1 = (W - md.sw - braceR - fs * .6) / eG, u2 = cw ? (W - md.sw - fs * 2.4) / (eG + cw) : 1e9, uh = (H - mT - bottom) / eF;
+      u = Math.max(2, Math.min(u1, u2, uh));
+      const needW = md.sw + eG * u + Math.max(braceR, cw ? cw * u + fs * 1.8 : 0);
+      ox = md.sw + Math.max(0, (W - needW) / 2);
+      oy = mT + Math.max(0, (H - mT - bottom - eF * u) * .42);
+      md.ox = ox; md.oy = oy;
+    } else {
+      const eSum = mods.reduce((s, md) => s + md.G0.ext, 0), fixedW = mods.reduce((s, md) => s + md.sw + md.opW, 0) + fs * 1.2;
+      const maxH = Math.max(...mods.map(md => md.F0.ext));
+      const lw = lanesWidth(R.xhi);
+      const rowGap = fs * 2.7, bottom = fs * 4.4;
+      const u1 = (W - fixedW) / eSum, u2 = (W - fs * 2) / Math.max(1, lw.w), uh = (H - mT - rowGap - bottom) / (maxH + lw.h);
+      u = Math.max(2, Math.min(u1, u2, uh));
+      const needW = Math.max(fixedW + eSum * u, lw.w * u + fs);
+      let x = Math.max(fs * .4, (W - needW) / 2);
+      oy = mT + Math.max(0, (H - mT - rowGap - bottom - (maxH + lw.h) * u) * .35);
+      const x0 = x;
+      mods.forEach(md => { x += md.opW + md.sw; md.ox = x; md.oy = oy; x += md.G0.ext * u; });
+      row = { x:x0 + fs * .2, y:oy + maxH * u + rowGap };
+      ox = mods[0].ox;
+    }
+    G = { W, H, fs, u, X, mods, ox, oy, row, signed, mT, hd:[], hits:[] };
+  }
+
+  /* the width and height of the collected row (Expand and simplify), in units, for x = X */
+  function lanesWidth(X){
+    let w = 0, h = 0;
+    S.R.lanes.forEach((ln, i) => {
+      const d = laneDims(ln, X);
+      w += d.w + (i ? 1.8 : 0); h = Math.max(h, d.h);
+    });
+    return { w, h };
+  }
+  const H0 = n => Math.max(1, Math.min(n, 5));
+  function laneDims(ln, X){
+    const n = Math.max(1, ln.slots);
+    if(ln.p === 2) return { w:n * X + (n - 1) * .35, h:X };
+    if(ln.p === 1){ const cols = Math.ceil(n / 8); return { w:cols * X + (cols - 1) * .5, h:Math.min(n, 8) }; }
+    const h0 = H0(n); return { w:Math.ceil(n / h0), h:h0 };
+  }
+
+  /* cells: the board cut along every edge; each cell knows how many pieces cover it, and their signs */
+  function cellsOf(rects){
+    const xs = [...new Set(rects.flatMap(r => [r.x0, r.x1]).map(v => +v.toFixed(3)))].sort((a, b) => a - b);
+    const ys = [...new Set(rects.flatMap(r => [r.y0, r.y1]).map(v => +v.toFixed(3)))].sort((a, b) => a - b);
+    const out = [];
+    for(let a = 0; a < xs.length - 1; a++) for(let b = 0; b < ys.length - 1; b++){
+      if(xs[a + 1] - xs[a] < .01 || ys[b + 1] - ys[b] < .01) continue;
+      const cx = (xs[a] + xs[a + 1]) / 2, cy = (ys[b] + ys[b + 1]) / 2;
+      const cov = rects.filter(r => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1);
+      if(!cov.length) continue;
+      const nP = cov.filter(r => r.s > 0).length, nN = cov.length - nP;
+      const own = cov.filter(r => r.s > 0);
+      out.push({ x0:xs[a], x1:xs[a + 1], y0:ys[b], y1:ys[b + 1], net:nP - nN, nP, nN, cov, owner:own[own.length - 1] });
+    }
+    return out;
+  }
+  function paintCells(p, cells, op){
+    const g = E("g", { opacity:op.toFixed(3), "shape-rendering":"crispEdges" }, p);
+    cells.forEach(c => {
+      const at = { x:c.x0, y:c.y0, width:c.x1 - c.x0 + .4, height:c.y1 - c.y0 + .4 };
+      if(c.net >= 1) E("rect", Object.assign({ fill:FILL[c.owner.k] || FILL.n }, at), g);
+      else if(c.net === 0) E("rect", Object.assign({ fill:"url(#ghost)" }, at), g);
+      else { E("rect", Object.assign({ fill:"url(#hatch)" }, at), g); if(c.nP >= 1 || c.net <= -2) E("rect", Object.assign({ fill:"url(#hatch2)" }, at), g); }
+    });
+    return g;
+  }
+  /* where a piece's name goes: its own part of the picture, not a part it shares */
+  function labelCell(r, cells){
+    const mine = cells.filter(c => c.cov.includes(r));
+    if(!mine.length) return r;
+    let best = mine[0], bs = -1;
+    mine.forEach(c => {
+      const area = (c.x1 - c.x0) * (c.y1 - c.y0), same = c.cov.filter(o => o !== r && Math.sign(o.s) === Math.sign(r.s)).length;
+      let sc = area * (same ? .12 : 1);
+      if(r.s > 0 && c.net < 1) sc *= .25;
+      if(r.s < 0 && c.net >= 1) sc *= .25;
+      if(sc > bs){ bs = sc; best = c; }
+    });
+    return best;
+  }
+  /* every piece gets its own cell for its name: pieces with one choice first, then the rest avoid cells already used */
+  function assignLabels(rs, cells){
+    const area = c => (c.x1 - c.x0) * (c.y1 - c.y0);
+    const cand = rs.map(r => {
+      const mine = cells.filter(c => c.cov.includes(r));
+      const sc = mine.map(c => { const same = c.cov.filter(o => o !== r && Math.sign(o.s) === Math.sign(r.s)).length;
+        let v = area(c) * (same ? .12 : 1) / c.cov.length;
+        if(r.s > 0 && c.net < 1 && c.cov.length > 1) v *= .25;
+        return { c, v }; }).sort((a, b) => b.v - a.v);
+      return { r, sc };
+    }).sort((a, b) => a.sc.length - b.sc.length);
+    const taken = new Set(), out = new Map();
+    cand.forEach(o => { const pk = o.sc.find(s => !taken.has(s.c)) || o.sc[0]; if(pk){ taken.add(pk.c); out.set(o.r.id, pk.c); } else out.set(o.r.id, o.r); });
+    return out;
+  }
+  function fitLab(text, w, h, base){ const em = Math.max(.6, tw(text)); return clamp(Math.min(w * .84 / em, h * .66, base), Math.min(base, 10), base); }
+
+  /* x breathes: as the sides arrive ("it can be any length"), and at the answer ("and the expansion stays") */
+  function breath(){
+    if(reduceMotion || S.drag || S.vary || S.probe.on || S.probe.w > .01 || !S.R) return 0;
+    const bump = (t, a, b) => { const s = seg(t, a, b); return s > 0 && s < 1 ? Math.sin(Math.PI * s) : 0; };
+    let p = 0;
+    if(S.step === IDX.sides) p = bump(S.pr, .72, 1);
+    else if(S.step === IDX.ans) p = bump(S.pr, .38, .98);
+    if(!p) return 0;
+    const lo = S.R.xlo, hi = S.R.xhi, v = S.sh;
+    const to = v > (lo + hi) / 2 ? Math.max(lo, v * .72) : Math.min(hi, v * 1.3);
+    return (to - v) * p;
+  }
+  const vNow = () => clamp(S.sh + breath(), S.R ? S.R.xlo : 1, S.R ? S.R.xhi : XHI);
+
+  function renderBoard(){
+    const svg = $("board");
+    if(!S.q){ svg.textContent = ""; return; }
+    geom();
+    svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    svg.textContent = "";
+    if(S.step === 0) return;
+    const q = S.q, R = S.R, l = q.l, fs = G.fs, u = G.u, X = G.X, signed = G.signed;
+    const d = E("defs", {}, svg);
+    const hatch = (id, rot, bg, col, w) => { const pt = E("pattern", { id, width:9, height:9, patternUnits:"userSpaceOnUse", patternTransform:`rotate(${rot})` }, d);
+      if(bg) E("rect", { width:9, height:9, fill:bg }, pt); E("line", { x1:0, y1:0, x2:0, y2:9, stroke:col, "stroke-width":w }, pt); };
+    hatch("hatch", 45, "#fce7f3", PINK, 2.6);
+    hatch("hatch2", -45, null, PINK, 2.2);
+    hatch("ghost", 45, "#fff7fb", "rgba(219,39,119,.34)", 1.4);
+    hatch("ihatch", 45, "#fce7f3", PINK, 2.4);
+
+    const sd = stepA("sides"), ar = stepA("area"), rw = stepA("rows"), ct = stepA("cut"), co = stepA("collect"), an = stepA("ans"), gr = stepA("grid");
+    const picO = 1 - ease(seg(gr, 0, .55));
+    const root = E("g", { opacity:picO.toFixed(3) }, svg);
+    const probeOn = S.probe.w > .01;
+
+    G.mods.forEach(md => drawModel(root, md, { sd, ar, rw, ct, co, an, probeOn }));
+
+    /* the signs between the parts (Expand and simplify) */
+    if(q.tab === 2) G.mods.forEach(md => {
+      if(!md.opW) return;
+      const x = md.ox - md.sw - md.opW / 2, y = md.oy + Math.max(md.F.ext * u, fs) / 2;
+      mtext(root, md.m.op === "−" ? "−" : "+", x, y, fs * 1.7, md.m.op === "−" ? PINK : INK, "middle", ease(seg(sd, .1, .5)).toFixed(3));
+    });
+
+    if(R.collect && co > 0 && picO > .01) drawCollect(root, co, an);
+    drawMistake(root);
+    if(an > 0) drawAnswer(root, an);
+
+    /* the handles, on top: drag one and x changes everywhere */
+    const ho = ease(seg(sd, .6, 1)) * picO;
+    G.hd.forEach(h => {
+      const hg = E("g", { opacity:ho.toFixed(3), class:"grab" }, svg), hx = h.x, hy = h.y, hr = h.r;
+      if(!S.dragged) E("circle", { cx:hx, cy:hy, r:hr, fill:"none", stroke:STROKE.k1, "stroke-width":3, class:"hPulse" }, hg);
+      E("circle", { cx:hx, cy:hy, r:hr, fill:"#fff", stroke:INK, "stroke-width":2.2 }, hg);
+      const c = hr * .42;
+      const dd = h.vert
+        ? `M${hx - c},${hy - c * .25} L${hx},${hy - c * 1.15} L${hx + c},${hy - c * .25} M${hx - c},${hy + c * .25} L${hx},${hy + c * 1.15} L${hx + c},${hy + c * .25}`
+        : `M${hx - c * .25},${hy - c} L${hx - c * 1.15},${hy} L${hx - c * .25},${hy + c} M${hx + c * .25},${hy - c} L${hx + c * 1.15},${hy} L${hx + c * .25},${hy + c}`;
+      E("path", { d:dd, fill:"none", stroke:INK, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }, hg);
+    });
+    if(gr > 0) drawGrid(svg, ease(seg(gr, .35, 1)));
+  }
+
+  /* the rectangles of one set of pieces, in pixels */
+  function rectsOf(md, set){
+    const u = G.u, ox = md.ox, oy = md.oy, F = md.F, Gx = md.G, m = md.m, R = S.R;
+    const X0 = v => ox + v * u, Y0 = v => oy + v * u;
+    const sF = F.flip ? -1 : 1, sG = Gx.flip ? -1 : 1;
+    if(set === "area"){
+      const w = G.signed ? Gx.ext : Gx.net, h = G.signed ? F.ext : F.net;
+      return [{ x0:X0(0), x1:X0(w), y0:Y0(0), y1:Y0(h), s:G.signed ? 1 : sF * sG, k:"n", id:"a" + md.k }];
+    }
+    if(set === "rows"){
+      const w = G.signed ? Gx.ext : Gx.net;
+      return m.F.map((t, i) => ({ x0:X0(0), x1:X0(w), y0:Y0(F.segs[i].a), y1:Y0(F.segs[i].b), s:Math.sign(t.c) * (G.signed ? 1 : sG), k:"n", id:"r" + i, i }));
+    }
+    return R.ps.filter(pc => pc.m === md.k).map(pc => ({ x0:X0(Gx.segs[pc.j].a), x1:X0(Gx.segs[pc.j].b), y0:Y0(F.segs[pc.i].a), y1:Y0(F.segs[pc.i].b),
+      s:Math.sign(pc.c), k:KIND[pc.p], id:pc.id, pc }));
+  }
+
+  function drawModel(root, md, A){
+    const q = S.q, R = S.R, l = q.l, fs = G.fs, u = G.u, X = G.X, signed = G.signed, m = md.m;
+    const ox = md.ox, oy = md.oy, F = md.F, Gx = md.G;
+    const X0 = v => ox + v * u, Y0 = v => oy + v * u;
+    const g = E("g", {}, root);
+
+    /* ---- the sides ---- */
+    const axA = ease(seg(A.sd, .05, .55)), labA = ease(seg(A.sd, .3, .7));
+    const ay = oy - fs * .55, axx = ox - fs * .55;
+    const lineCol = t => t.c < 0 && (signed || !F.flip) ? PINK : INK;
+    if(axA > 0){
+      const ag = E("g", {}, g);
+      /* along the top: the cut-backs ride above the term labels */
+      const visMid = (sgm, net) => sgm.b > net + 1e-6 && net > sgm.a + 1e-6 && !signed ? (sgm.a + net) / 2 : (sgm.a + sgm.b) / 2;
+      m.G.forEach((t, j) => {
+        const sgm = Gx.segs[j], x1 = X0(sgm.a), x2 = X0(sgm.a + (sgm.b - sgm.a) * axA);
+        const neg = sgm.neg || (signed && t.c < 0), cut = sgm.neg && !signed;
+        const lab = probeLab(t, l, axLab(t, l, md, "G"));
+        if(cut){
+          const yc = ay - fs * 1.6;
+          E("line", { x1:X0(sgm.b), x2:X0(sgm.b - (sgm.b - sgm.a) * axA), y1:yc, y2:yc, stroke:PINK, "stroke-width":2.4, "stroke-dasharray":"5 4", "stroke-linecap":"round" }, ag);
+          if(axA > .9) E("path", { d:`M${x1 + fs * .35},${yc - fs * .25} L${x1},${yc} L${x1 + fs * .35},${yc + fs * .25}`, fill:"none", stroke:PINK, "stroke-width":2.2, "stroke-linecap":"round", "stroke-linejoin":"round" }, ag);
+          E("line", { x1:X0(sgm.b), x2:X0(sgm.b), y1:yc, y2:ay, stroke:PINK, "stroke-width":1.4, "stroke-dasharray":"3 3", opacity:axA.toFixed(3) }, ag);
+          E("line", { x1:x1, x2:x1, y1:yc, y2:ay, stroke:PINK, "stroke-width":1.4, "stroke-dasharray":"3 3", opacity:(axA > .9 ? 1 : 0) }, ag);
+          mtext(ag, lab, (x1 + X0(sgm.b)) / 2, yc - fs * .72, fs * 1.02, PINKD, "middle", labA.toFixed(3));
+        } else {
+          E("line", { x1, x2, y1:ay, y2:ay, stroke:neg ? PINK : INK, "stroke-width":2.4, "stroke-linecap":"round" }, ag);
+          [x1, X0(sgm.b)].forEach(xx => E("line", { x1:xx, x2:xx, y1:ay - fs * .26, y2:ay + fs * .26, stroke:neg ? PINK : INK, "stroke-width":2, opacity:axA.toFixed(3) }, ag));
+          mtext(ag, lab, X0(visMid(sgm, Gx.net)), ay - fs * .78, fs * 1.02, neg ? PINKD : INK, "middle", labA.toFixed(3));
+        }
+      });
+      /* down the side: the cut-backs sit outside the term labels */
+      if(!m.lone){
+        const posW = Math.max(...m.F.map((t, i) => F.segs[i].neg && !signed ? 0 : tw(probeLab(t, l, axLab(t, l, md, "F"))) * fs * 1.02), fs * .6);
+        const t2 = q.tab === 2;
+        m.F.forEach((t, i) => {
+          const sgm = F.segs[i], y1 = Y0(sgm.a), y2 = Y0(sgm.a + (sgm.b - sgm.a) * axA);
+          const neg = sgm.neg || (signed && t.c < 0) || (F.flip && !t2), cut = sgm.neg && !signed;
+          const lab = probeLab(t, l, axLab(t, l, md, "F"));
+          const lcol = t2 ? (m.op === "−" ? PINKD : INK) : neg ? PINKD : INK;
+          if(cut){
+            const xc = axx - fs * .55 - posW - fs * .5;
+            E("line", { x1:xc, x2:xc, y1:Y0(sgm.b), y2:Y0(sgm.b - (sgm.b - sgm.a) * axA), stroke:PINK, "stroke-width":2.4, "stroke-dasharray":"5 4", "stroke-linecap":"round" }, ag);
+            if(axA > .9) E("path", { d:`M${xc - fs * .25},${y1 + fs * .35} L${xc},${y1} L${xc + fs * .25},${y1 + fs * .35}`, fill:"none", stroke:PINK, "stroke-width":2.2, "stroke-linecap":"round", "stroke-linejoin":"round" }, ag);
+            E("line", { x1:xc, x2:axx, y1:Y0(sgm.b), y2:Y0(sgm.b), stroke:PINK, "stroke-width":1.4, "stroke-dasharray":"3 3", opacity:axA.toFixed(3) }, ag);
+            E("line", { x1:xc, x2:axx, y1:y1, y2:y1, stroke:PINK, "stroke-width":1.4, "stroke-dasharray":"3 3", opacity:(axA > .9 ? 1 : 0) }, ag);
+            mtext(ag, lab, xc - fs * .4, (y1 + Y0(sgm.b)) / 2, fs * 1.02, PINKD, "end", labA.toFixed(3));
+          } else {
+            E("line", { x1:axx, x2:axx, y1, y2, stroke:neg ? PINK : INK, "stroke-width":2.4, "stroke-linecap":"round" }, ag);
+            [y1, Y0(sgm.b)].forEach(yy => E("line", { x1:axx - fs * .26, x2:axx + fs * .26, y1:yy, y2:yy, stroke:neg ? PINK : INK, "stroke-width":2, opacity:axA.toFixed(3) }, ag));
+            mtext(ag, lab, axx - fs * .5, Y0(visMid(sgm, F.net)), fs * 1.02, lcol, "end", labA.toFixed(3));
+          }
+        });
+      }
+      /* handles: on the end of the first x along the top, and down the side */
+      if(md.k === firstX()){
+        const hj = m.G.findIndex(t => t.p === 1 && !Gx.segs[m.G.indexOf(t)].neg);
+        if(hj >= 0){ const sgm = Gx.segs[hj]; G.hd.push({ x:X0(sgm.b), y:ay, r:clamp(fs * .62, 9, 15), vert:false, md, axis:"G", start:sgm.a, coef:Math.abs(m.G[hj].c) }); }
+        const hi = m.F.findIndex(t => t.p === 1 && !F.segs[m.F.indexOf(t)].neg);
+        if(hi >= 0 && !m.lone){ const sgm = F.segs[hi]; G.hd.push({ x:axx, y:Y0(sgm.b), r:clamp(fs * .62, 9, 15), vert:true, md, axis:"F", start:sgm.a, coef:Math.abs(m.F[hi].c) }); }
+      }
+    }
+
+    /* ---- the factor names: braces, while the sides and the area are the story ---- */
+    const brA = ease(seg(A.sd, .5, .9)) * (1 - ease(seg(q.tab === 3 ? A.rw : A.ct, 0, .35)));
+    if(brA > .01 && q.tab !== 2 && !signed){
+      const wN = Gx.net * u, hN = F.net * u;
+      brace(g, X0(0) + 1, X0(0) + wN - 1, oy + hN + fs * .3, fs * .5, "#64748b", brA.toFixed(3));
+      mtext(g, facStr(m.G, l), X0(0) + wN / 2, oy + hN + fs * 1.45, fs * 1.02, INK, "middle", brA.toFixed(3));
+      vbrace(g, oy + 1, oy + hN - 1, X0(0) + wN + fs * .3, fs * .5, "#64748b", brA.toFixed(3));
+      mtext(g, q.tab === 1 ? (mulStr(m.F[0], l) || "1") : facStr(m.F, l), X0(0) + wN + fs * 1.05, oy + hN / 2, fs * 1.02, INK, "start", brA.toFixed(3));
+    }
+
+    /* ---- the area, then the rows, then the pieces: each drawn over the one before ---- */
+    const aIn = ease(seg(A.ar, 0, .45)), rIn = ease(seg(A.rw, .25, .65)), pIn = ease(seg(A.ct, .3, .7));
+    const showArea = aIn > 0 && pIn < 1 && rIn < 1, showRows = q.tab === 3 && rIn > 0 && pIn < 1;
+    /* the whole extent, dashed: what was drawn before anything was cut back */
+    if(aIn > 0 && !signed && (Gx.net < Gx.ext - .01 || F.net < F.ext - .01)){
+      E("rect", { x:X0(0), y:Y0(0), width:Gx.ext * u, height:F.ext * u, fill:"none", stroke:SOFT, "stroke-width":1.4, "stroke-dasharray":"5 4", opacity:aIn.toFixed(3) }, g);
+    }
+    if(showArea){
+      const rs = rectsOf(md, "area"), r = rs[0];
+      const grow = aIn, flipNeg = r.s < 0, sweep = flipNeg ? ease(seg(A.ar, .5, .95)) : 0;
+      const rr = Object.assign({}, r, { x1:r.x0 + (r.x1 - r.x0) * grow });
+      paintCells(g, cellsOf([Object.assign({}, rr, { s:1 })]), 1);
+      if(flipNeg && sweep > 0){
+        const cid = "clipA" + md.k, cp = E("clipPath", { id:cid }, g);
+        E("rect", { x:r.x0, y:r.y0 - 2, width:(r.x1 - r.x0) * sweep, height:r.y1 - r.y0 + 4 }, cp);
+        const hg = E("g", { "clip-path":`url(#${cid})` }, g);
+        paintCells(hg, cellsOf([rr]), 1);
+      }
+      E("rect", { x:r.x0, y:r.y0, width:Math.max(0, rr.x1 - r.x0), height:r.y1 - r.y0, fill:"none", stroke:flipNeg && sweep > .5 ? PINK : "#475569", "stroke-width":2.2,
+        "stroke-dasharray":flipNeg && sweep > .5 ? "7 4" : null }, g);
+      const la = ease(seg(A.ar, .35, .75)) * (1 - (q.tab === 3 ? rIn : pIn));
+      if(la > .01){
+        const txt = q.tab === 2 ? modelText(q, m, 0).trim() : qText(q).trim();
+        const w = r.x1 - r.x0, h = r.y1 - r.y0, f = fitLab(txt, w, h, fs * 1.25);
+        mtext(g, txt, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, f, flipNeg && sweep > .5 ? PINKD : INK, "middle", la.toFixed(3), { "font-weight":"700" });
+      }
+    }
+    if(showRows){
+      const rs = rectsOf(md, "rows"), cells = cellsOf(rs);
+      paintCells(g, cells, rIn);
+      /* the cut, sweeping across */
+      const cutT = ease(seg(A.rw, 0, .45));
+      rs.forEach((r, i) => { if(i === 0) return; const yy = F.segs[i].neg ? r.y0 : r.y0;
+        E("line", { x1:X0(0), x2:X0(0) + (Gx.ext * u) * cutT, y1:yy, y2:yy, stroke:INK, "stroke-width":2.6, "stroke-linecap":"round" }, g); });
+      rs.forEach(r => E("rect", { x:r.x0, y:r.y0, width:r.x1 - r.x0, height:r.y1 - r.y0, fill:"none", stroke:r.s < 0 ? PINK : "#475569", "stroke-width":2,
+        "stroke-dasharray":r.s < 0 ? "7 4" : null, opacity:rIn.toFixed(3) }, g));
+      const la = rIn * (1 - pIn);
+      const labsR = assignLabels(rs, cells);
+      rs.forEach(r => {
+        const c = labsR.get(r.id) || r, t = m.F[r.i];
+        const txt = `${mulStr(t, l) || (t.c < 0 ? "−1" : "1")}(${facStr(m.G, l)})`;
+        mtext(g, txt, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, fitLab(txt, c.x1 - c.x0, c.y1 - c.y0, fs * 1.15), r.s < 0 ? PINKD : INK, "middle", la.toFixed(3), { "font-weight":"700" });
+      });
+    }
+    if(pIn > 0){
+      const rs = rectsOf(md, "pieces");
+      const back = r => !signed && r.pc.f.c < 0 && r.pc.g.c < 0 && !(F.flip || Gx.flip);
+      const live = rs.filter(r => !back(r) || nameA(r.pc.id) >= .5), cells = cellsOf(live), labs = assignLabels(live, cells);
+      paintCells(g, cells, pIn);
+      /* the structure inside each piece: unit squares, strips of x */
+      const sg = E("g", { opacity:(pIn * .9).toFixed(3) }, g);
+      rs.forEach(r => {
+        const pc = r.pc, f = pc.f, gg = pc.g, col = r.s > 0 ? "#fff" : "rgba(157,23,77,.5)";
+        const stepX = gg.p ? X * u : u, nX = Math.abs(gg.c) * (gg.p ? 1 : 1);
+        const stepY = f.p ? X * u : u;
+        if(!(gg.p && Math.abs(gg.c) === 1)) for(let k = 1; k < (gg.p ? Math.abs(gg.c) : Math.abs(gg.c)); k++){ const xx = r.x0 + k * stepX; if(xx < r.x1 - 1) E("line", { x1:xx, x2:xx, y1:r.y0 + 1, y2:r.y1 - 1, stroke:col, "stroke-width":1.5 }, sg); }
+        if(!(f.p && Math.abs(f.c) === 1)) for(let k = 1; k < Math.abs(f.c); k++){ const yy = r.y0 + k * stepY; if(yy < r.y1 - 1) E("line", { x1:r.x0 + 1, x2:r.x1 - 1, y1:yy, y2:yy, stroke:col, "stroke-width":1.5 }, sg); }
+        void nX;
+      });
+      /* the cuts, sweeping */
+      const cutT = ease(seg(A.ct, 0, .45));
+      if(cutT < 1 || S.step === IDX.cut){
+        const yTop = Y0(0), yBot = Y0(F.ext);
+        Gx.segs.forEach((sgm, j) => { if(j === 0 && !sgm.neg) return; const xx = sgm.neg ? X0(sgm.a) : X0(sgm.a);
+          E("line", { x1:xx, x2:xx, y1:yTop, y2:yTop + (yBot - yTop) * cutT, stroke:INK, "stroke-width":2.6, "stroke-linecap":"round", opacity:(1 - seg(A.ct, .75, 1)).toFixed(3) }, g); });
+      }
+      /* outlines */
+      rs.forEach(r => E("rect", { x:r.x0 + .5, y:r.y0 + .5, width:Math.max(0, r.x1 - r.x0 - 1), height:Math.max(0, r.y1 - r.y0 - 1), fill:"none",
+        stroke:r.s < 0 ? PINK : STROKE[r.k], "stroke-width":r.s < 0 ? 2.2 : 1.6, "stroke-dasharray":r.s < 0 ? "7 4" : null, opacity:pIn.toFixed(3) }, g));
+      /* a unit grid when x is a number: (x + 3)(x + 2) at x = 10 is 13 × 12 */
+      if(A.probeOn){
+        const pg = E("g", { opacity:(S.probe.w * .5).toFixed(3) }, g);
+        for(let k = 1; k < Gx.ext - 1e-6; k++) E("line", { x1:X0(k), x2:X0(k), y1:Y0(0), y2:Y0(F.ext), stroke:"#334155", "stroke-width":.7 }, pg);
+        for(let k = 1; k < F.ext - 1e-6; k++) E("line", { x1:X0(0), x2:X0(Gx.ext), y1:Y0(k), y2:Y0(k), stroke:"#334155", "stroke-width":.7 }, pg);
+      }
+      /* the names: "?" until each piece is named */
+      const collected = S.R.kinds || [];
+      rs.forEach(r => {
+        const pc = r.pc, c = labs.get(r.id) || r, na = nameA(pc.id), pop = na > 0 && na < 1 ? Math.sin(Math.PI * na) * .28 : 0;
+        const named = na >= .5, txt = named ? HIDE("pc", tStr(T(pc.c, pc.p), l, true)) : "?";
+        const w = c.x1 - c.x0, h = c.y1 - c.y0, base = fs * 1.3;
+        const f = fitLab(txt, w, h, base) * (1 + pop);
+        let o = pIn * (1 - (collected.includes(pc.p) && S.R.cnt[pc.p] > 1 ? .62 * ease(seg(A.co, 0, .25)) : 0));
+        const col = !named ? "#64748b" : r.s < 0 ? PINKD : TEXT[r.k];
+        const cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2 - (A.probeOn && named ? f * .3 : 0);
+        mtext(g, txt, cx, cy, f, col, "middle", o.toFixed(3), { "font-weight":"700" });
+        if(A.probeOn && named && S.probe.val != null){
+          const v = pc.c * Math.pow(S.probe.val, pc.p);
+          mtext(g, "= " + minus(v), cx, cy + f * .78, Math.max(9, f * .62), col, "middle", (o * S.probe.w).toFixed(3));
+        }
+        G.hits.push({ x0:c.x0, x1:c.x1, y0:c.y0, y1:c.y1, pc:pc.id, r });
+        /* pointed at in the working */
+        if(S.hl && S.hl.pc === pc.id && performance.now() - S.hl.t < 1600){
+          const a = 1 - (performance.now() - S.hl.t) / 1600;
+          E("rect", { x:r.x0 - 2, y:r.y0 - 2, width:r.x1 - r.x0 + 4, height:r.y1 - r.y0 + 4, fill:"none", stroke:"#ca8a04", "stroke-width":4, opacity:a.toFixed(3), rx:3 }, g);
+        }
+      });
+    }
+  }
+  /* the model whose x has the handles: the first one with an x along the top */
+  const firstX = () => { const i = G.mods.findIndex(md => md.m.G.some(t => t.p === 1) && !md.m.lone); return i < 0 ? 0 : i; };
+  /* with a number in from the panel, x reads x = 10 */
+  function probeLab(t, l, lab){
+    if(!(S.probe.w > .5 && S.probe.val != null && t.p === 1)) return lab;
+    return `${lab} = ${minus(Math.abs(t.c) * S.probe.val * (lab.startsWith("−") ? -1 : 1))}`;
+  }
+
+  /* ---------------- collecting like terms: copies of the pieces travel and join ---------------- */
+  function laneGeo(){
+    const q = S.q, u = G.u, X = G.X, out = {};
+    if(q.tab === 3){
+      const md = G.mods[0], lx = md.ox + md.G.ext * u + G.fs * 1.7, ly = md.oy;
+      S.R.lanes.forEach(ln => {
+        out[ln.p] = { ln, slot:s => ({ cx:lx + (s + .5) * u * 1.1, cy:ly + X * u / 2, w:u, h:X * u }), lab:{ x:lx + ln.slots * u * 1.1 / 2, y:ly + X * u + G.fs * .95 },
+          labF:s => ({ x:lx + Math.max(1, s) * u * 1.1 / 2 }) , vert:true, x0:lx, y0:ly };
+      });
+      return out;
+    }
+    let x = G.row.x;
+    S.R.lanes.forEach(ln => {
+      const dm = laneDims(ln, X), x0 = x, y0 = G.row.y;
+      let slot;
+      if(ln.p === 2) slot = s => ({ cx:x0 + (s * (X + .35) + X / 2) * u, cy:y0 + X * u / 2, w:X * u, h:X * u });
+      else if(ln.p === 1) slot = s => { const c = Math.floor(s / 8), r = s % 8; return { cx:x0 + (c * (X + .5) + X / 2) * u, cy:y0 + (r + .5) * u, w:X * u, h:u }; };
+      else { const h0 = H0(Math.max(1, ln.slots)); slot = s => ({ cx:x0 + (Math.floor(s / h0) + .5) * u, cy:y0 + (s % h0 + .5) * u, w:u, h:u }); }
+      out[ln.p] = { ln, slot, x0, y0, dm, vert:false };
+      x += (dm.w + 1.8) * u;
+    });
+    return out;
+  }
+  function itemSrc(it){
+    const pc = S.R.ps[it.pc], md = G.mods[pc.m], u = G.u, X = G.X;
+    const bw = pc.g.p ? X : 1, bh = pc.f.p ? X : 1;
+    const x0 = md.ox + (md.G.segs[pc.j].a + it.a * bw) * u, y0 = md.oy + (md.F.segs[pc.i].a + it.b * bh) * u;
+    return { cx:x0 + bw * u / 2, cy:y0 + bh * u / 2, w:bw * u, h:bh * u };
+  }
+  function drawCollect(root, co, an){
+    const geo = laneGeo(), g = E("g", {}, root), l = S.q.l;
+    const all = [];
+    S.R.lanes.forEach(ln => { ln.pos.forEach(it => all.push(it)); ln.neg.forEach(it => all.push(it)); });
+    const N = all.length;
+    const pf = seg(co, .74, .84), cp = ease(seg(co, .84, .95));
+    all.forEach((it, n) => {
+      const L = geo[it.p]; if(!L) return;
+      const t = ease(seg(co, .04 + .5 * n / N, .04 + .5 * n / N + .22));
+      if(t <= 0) return;
+      const src = itemSrc(it);
+      const tgtS = it.paired ? it.slot : lerp(it.slot, it.fin, cp);
+      const tg = L.slot(tgtS);
+      const srcH = src.w >= src.h, tgtH = tg.w >= tg.h;
+      const rot = it.p === 1 && srcH !== tgtH ? 90 * t : 0;
+      const cx = lerp(src.cx, tg.cx, t), cy = lerp(src.cy, tg.cy, t) - Math.sin(Math.PI * t) * G.fs * .6;
+      let o = it.paired ? 1 - pf : 1;
+      if(o <= .01) return;
+      const neg = it.s < 0;
+      const ig = E("g", { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(1)})`, opacity:o.toFixed(3) }, g);
+      E("rect", { x:-src.w / 2 + .6, y:-src.h / 2 + .6, width:Math.max(1, src.w - 1.2), height:Math.max(1, src.h - 1.2), rx:2,
+        fill:neg ? "url(#ihatch)" : FILL[KIND[it.p]], stroke:neg ? PINK : STROKE[KIND[it.p]], "stroke-width":neg ? 2 : 1.4, "stroke-dasharray":neg ? "5 3" : null }, ig);
+    });
+    /* zero pairs: a little 0 where each pair was */
+    if(pf > 0 && pf < 1) S.R.lanes.forEach(ln => { const L = geo[ln.p]; for(let s = 0; s < ln.pairs; s++){ const tg = L.slot(s); mtext(g, "0", tg.cx, tg.cy, G.fs * .9, PINKD, "middle", Math.sin(Math.PI * pf).toFixed(3)); } });
+    /* what each kind adds up to */
+    const la = ease(seg(co, .9, 1));
+    if(la > 0) S.R.lanes.forEach(ln => {
+      const L = geo[ln.p], txt = ln.total === 0 ? "0" : tStr(T(ln.total, ln.p), l, true);
+      let x, y;
+      if(L.vert){ x = L.x0 + Math.max(1, ln.left) * G.u * 1.1 / 2; y = L.y0 + G.X * G.u + G.fs * .95; }
+      else { const dmF = laneDims({ p:ln.p, slots:Math.max(1, ln.left) }, G.X); x = L.x0 + dmF.w * G.u / 2; y = L.y0 + dmF.h * G.u + G.fs * .95; }
+      mtext(g, HIDE("lane", txt), x, y, G.fs * 1.08, ln.total < 0 ? PINKD : TEXT[KIND[ln.p]], "middle", la.toFixed(3), { "font-weight":"700" });
+    });
+    void an;
+  }
+
+  /* ---------------- the tempting mistake ---------------- */
+  function drawMistake(root){
+    const ma = ease(onlyA("mis", .1, .45));
+    if(ma <= 0 || !S.R.mis) return;
+    const g = E("g", { opacity:ma.toFixed(3) }, root), l = S.q.l, fs = G.fs;
+    S.R.mis.pcs.forEach(id => {
+      const pc = S.R.ps[id], md = G.mods[pc.m], r = rectsOf(md, "pieces").find(x => x.id === id);
+      E("rect", { x:r.x0 - 3, y:r.y0 - 3, width:r.x1 - r.x0 + 6, height:r.y1 - r.y0 + 6, rx:4, fill:"none", stroke:RED, "stroke-width":2.6, "stroke-dasharray":"6 4" }, g);
+      const txt = S.R.mis.kind === "corners" ? "missed" : `${fxS(pc.f, l)} × ${fxS(pc.g, l)} = ${tStr(T(pc.c, pc.p), l, true)}`;
+      const w = tw(txt) * fs * .82 + fs * 1.1, cx = clamp((r.x0 + r.x1) / 2, w / 2 + 2, G.W - w / 2 - 2), cy = clamp(r.y0 - fs * .2, fs * .8, G.H - fs);
+      pill(g, cx, cy, w, fs * 1.4, RED);
+      mtext(g, txt, cx, cy + 1, fs * .82, "#fff", "middle");
+    });
+  }
+
+  /* ---------------- the answer ---------------- */
+  function drawAnswer(root, an){
+    const q = S.q, R = S.R, fs = G.fs, u = G.u, l = q.l;
+    const a1 = ease(seg(an, 0, .3)), g = E("g", { opacity:a1.toFixed(3) }, root);
+    let bx, by;
+    if(q.tab !== 2){
+      const md = G.mods[0], w = (G.signed ? md.G.ext : md.G.net) * u, h = (G.signed ? md.F.ext : md.F.net) * u;
+      E("rect", { x:md.ox - 3, y:md.oy - 3, width:w + 6, height:h + 6, rx:5, fill:"none", stroke:GREEN, "stroke-width":3.2 }, g);
+      bx = md.ox + Math.max(w, md.G.ext * u) / 2; by = md.oy + Math.max(h, md.F.ext * u) + fs * 1.55;
+    } else {
+      const geo = laneGeo(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      R.lanes.forEach(ln => { const L = geo[ln.p], dm = laneDims({ p:ln.p, slots:Math.max(1, ln.left) }, G.X);
+        x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x0 + dm.w * u); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y0 + dm.h * u + fs * 1.8); });
+      E("rect", { x:x0 - 6, y:y0 - 6, width:x1 - x0 + 12, height:y1 - y0 + 8, rx:8, fill:"none", stroke:GREEN, "stroke-width":3 }, g);
+      bx = (x0 + x1) / 2; by = y1 + fs * 1.4;
+    }
+    const pa = ease(seg(an, .1, .32));
+    if(pa > 0){
+      const txt = HIDE("ans", polyStr(R.P, l)), sz = fs * 1.1, w = tw(txt) * sz + fs * 1.4, h = fs * 1.9;
+      const cx = clamp(bx, w / 2 + 4, G.W - w / 2 - 4), cy = clamp(by, h / 2 + 2, G.H - h / 2 - 2);
+      const pg = E("g", { opacity:pa.toFixed(3) }, root);
+      E("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:h / 2, fill:GREEN }, pg);
+      mtext(pg, txt, cx, cy, sz, "#fff");
+    }
+  }
+
+  /* ---------------- the grid: the same products without the scale ---------------- */
+  function drawGrid(svg, ga){
+    const q = S.q, R = S.R, l = q.l, fs = G.fs, m = q.models[0];
+    const nC = m.G.length, nR = m.F.length;
+    const cw = clamp((G.W - fs * 8) / nC, fs * 4, fs * 8), ch = clamp((G.H - fs * 7) / nR, fs * 2.6, fs * 5.2);
+    const x0 = (G.W - (nC * cw + fs * 3.4)) / 2 + fs * 3.4, y0 = (G.H - (nR * ch + fs * 2.4)) / 2 + fs * 2.4;
+    const g = E("g", { opacity:ga.toFixed(3) }, svg);
+    m.G.forEach((t, j) => mtext(g, tStr(t, l, true), x0 + (j + .5) * cw, y0 - fs * 1.05, fs * 1.2, t.c < 0 ? PINKD : INK, "middle", null, { "font-weight":"700" }));
+    m.F.forEach((t, i) => mtext(g, tStr(t, l, true), x0 - fs * .7, y0 + (i + .5) * ch, fs * 1.2, t.c < 0 ? PINKD : INK, "end", null, { "font-weight":"700" }));
+    R.ps.forEach(pc => {
+      const x = x0 + pc.j * cw, y = y0 + pc.i * ch, neg = pc.c < 0;
+      E("rect", { x, y, width:cw, height:ch, fill:neg ? "url(#hatch)" : FILL[KIND[pc.p]], stroke:"#fff", "stroke-width":3 }, g);
+      mtext(g, tStr(T(pc.c, pc.p), l, true), x + cw / 2, y + ch / 2, fs * 1.3, neg ? PINKD : TEXT[KIND[pc.p]], "middle", null, { "font-weight":"700",
+        stroke:neg ? "#fff" : null, "stroke-width":neg ? 4 : null, "paint-order":neg ? "stroke" : null });
+    });
+    E("rect", { x:x0, y:y0, width:nC * cw, height:nR * ch, fill:"none", stroke:INK, "stroke-width":2.4, rx:4 }, g);
+    const txt = HIDE("ans", polyStr(R.P, l)), sz = fs * 1.15, w = tw(txt) * sz + fs * 1.6, h = fs * 2;
+    const cx = x0 + nC * cw / 2, cy = Math.min(G.H - h / 2 - 2, y0 + nR * ch + fs * 1.7);
+    E("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:h / 2, fill:GREEN }, g);
+    mtext(g, txt, cx, cy, sz, "#fff");
+  }
+
+  /* =====================================================================
+     THE PANEL: test it with numbers
+     ===================================================================== */
+  let panelSig = "";
+  const curVal = () => S.probe.on ? S.probe.val : (S.sel >= 0 ? S.rows[S.sel] : null);
+  const qAt = v => S.q.models.reduce((s, m) => s + facAt(m.F, v) * facAt(m.G, v), 0);
+  const vS = (v, first) => v < 0 && !first ? `(${minus(v)})` : minus(v);
+  /* a factor with the number put in: (10 + 3), 2 × 10 − 5 */
+  function facSub(F, v){
+    return F.map((t, i) => {
+      const a = Math.abs(t.c), sg = i === 0 ? (t.c < 0 ? "−" : "") : (t.c < 0 ? " − " : " + ");
+      const body = t.p === 0 ? String(a) : a === 1 ? vS(v, i === 0 && t.c > 0) : `${a} × ${v < 0 ? "(" + minus(v) + ")" : v}`;
+      return sg + body;
+    }).join("");
+  }
+  function substLines(v){
+    const q = S.q, l = q.l;
+    const parts = q.models.map((m, k) => {
+      const lead = q.tab === 2 ? (k === 0 ? (m.op === "−" ? "−" : "") : ` ${m.op} `) : "";
+      if(q.tab === 3) return `(${facSub(m.F, v)})(${facSub(m.G, v)})`;
+      if(m.lone) return lead + facSub([m.wm], v).replace(/^−/, "");
+      const M = q.tab === 1 ? m.F[0] : m.wm;
+      const mul = M.p === 0 ? (Math.abs(M.c) === 1 ? (M.c < 0 ? "−" : "") : minus(M.c)) : facSub([M], v);
+      return lead + `${mul}${M.p ? " × " : ""}(${facSub(m.G, v)})`;
+    });
+    const vals = q.models.map((m, k) => {
+      const lead = q.tab === 2 ? (k === 0 ? (m.op === "−" ? "−" : "") : ` ${m.op} `) : "";
+      if(q.tab === 3) return `${vS(facAt(m.F, v), true)} × ${vS(facAt(m.G, v))}`;
+      const first = q.tab === 1 || (k === 0 && m.op !== "−");
+      if(m.lone) return lead + vS(facAt([m.wm], v), first);
+      const M = q.tab === 1 ? m.F[0] : m.wm;
+      return lead + `${vS(facAt([M], v), first)} × ${vS(facAt(m.G, v))}`;
+    });
+    return { q:parts.join(""), mid:vals.join(""), val:qAt(v) };
+  }
+  function renderPanel(){
+    const q = S.q, R = S.R, l = q.l;
+    const rev = IDX.ans != null && S.step >= IDX.ans, misOn = IDX.mis != null && S.step >= IDX.mis;
+    const cur = curVal();
+    const sig = [qKey, JSON.stringify(S.rows), S.sel, rev, misOn, S.probe.on, S.probe.val, S.note, S.step > 0].join("|");
+    if(sig === panelSig) return;
+    panelSig = sig;
+    $("tNote").innerHTML = (rev ? `The question and the expansion give the same number, for every value you try.`
+      : `Choose a value for ${LV(l)} and put it into the question. Which expansion gives the same number every time? Try ${LV(l)} = 10.`)
+      + (S.note ? ` <span class="warn">${S.note}</span>` : "");
+    $("probeX").hidden = !S.probe.on;
+    $("probeXL").textContent = l;
+    const head = `<thead><tr><th>${LV(l)}</th><th>${qH(q)}</th><th class="an">${rev ? HIDE("pAns", polyH(R.P, l)) : "?"}</th>${misOn ? `<th class="ms">${polyH(R.mis.poly, l)}</th>` : ""}</tr></thead>`;
+    const cols = 3 + (misOn ? 1 : 0);
+    let body = "";
+    if(!S.rows.length) body = `<tr><td class="empty" colspan="${cols}">Try a value of ${LV(l)} to fill the table.</td></tr>`;
+    S.rows.forEach((v, i) => {
+      const qv = qAt(v), av = polyAt(R.P, v), mv = misOn ? polyAt(R.mis.poly, v) : null;
+      body += `<tr class="${i === S.sel ? "sel" : ""}" data-i="${i}"><td>${minus(v)}</td><td>${minus(qv)}</td>` +
+        `<td class="${rev ? "" : "hid"}">${rev ? minus(av) + (av === qv ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`) : "?"}</td>` +
+        (misOn ? `<td class="ms">${minus(mv)}${mv === qv ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`}</td>` : "") + `</tr>`;
+    });
+    $("tTab").innerHTML = head + `<tbody>${body}</tbody>`;
+    const tw0 = $("tWork");
+    if(cur == null){ tw0.hidden = true; return; }
+    tw0.hidden = false;
+    const sb = substLines(cur), sgs = x => `<span class="sg">${MX(x)}</span>`;
+    let h = `<div class="row"><span class="lbl">${l} = ${minus(cur)}</span></div>`;
+    h += `<div class="row">${sgs(qText(q))}${sgs("= " + sb.q)}${sgs("= " + sb.mid)}${sgs("= " + minus(sb.val))}</div>`;
+    if(rev){
+      const ts = polyTerms(R.P), av = polyAt(R.P, cur);
+      const sub = ts.map((t, i) => { const a = Math.abs(t.c), sg = i === 0 ? (t.c < 0 ? "−" : "") : (t.c < 0 ? " − " : " + ");
+        const vv = cur < 0 ? `(${minus(cur)})` : String(cur);
+        return sg + (t.p === 0 ? a : t.p === 1 ? (a === 1 ? vv : `${a} × ${vv}`) : (a === 1 ? `${vv}²` : `${a} × ${vv}²`)); }).join("");
+      const each = ts.map((t, i) => { const val = t.c * Math.pow(cur, t.p); return i === 0 ? minus(val) : (val < 0 ? " − " + (-val) : " + " + val); }).join("");
+      h += `<div class="row">${sgs(polyStr(R.P, l))}${sgs("= " + sub)}${ts.length > 1 ? sgs("= " + each) : ""}${sgs("= " + minus(av))}</div>`;
+      h += `<div class="row"><span class="both">${av === sb.val ? "Both give " + minus(av) + " ✓" : ""}</span></div>`;
+    }
+    tw0.innerHTML = h;
+  }
+  function setInputs(){
+    const l = S.q.l;
+    $("vxL").textContent = l; $("varyL").textContent = l; $("varyBtn").title = `Watch ${l} change (V)`;
+    $("vx").value = 10;
+    const lo = Math.ceil(S.R.xlo - 1e-9);
+    const sugg = [10, Math.max(lo, 5), 0, -2].filter((v, i, a) => a.indexOf(v) === i);
+    $("tChips").innerHTML = sugg.map((v, i) => `<button class="chipBtn" type="button" data-i="${i}">${LV(l)} = ${minus(v)}</button>`).join("");
+    $("tChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => tryVal(sugg[+b.dataset.i])));
+  }
+  function tryVal(v){
+    if(S.step === 0) return;
+    endVary(false);
+    let i = S.rows.indexOf(v);
+    if(i < 0){ S.rows.push(v); if(S.rows.length > 8) S.rows.shift(); i = S.rows.length - 1; }
+    S.sel = i;
+    const lo = S.R.xlo, hi = S.R.xhi;
+    if(v >= lo - 1e-9 && v <= hi + 1e-9 && v >= 1){ S.probe.on = true; S.probe.val = v; S.v = v; S.note = ""; }
+    else {
+      S.probe.on = false;
+      S.note = v < 1 ? `${LV(S.q.l)} = ${minus(v)} can't be a length on the board, but the algebra still works: see the table.`
+        : v > hi ? `${LV(S.q.l)} = ${v} is too long for the board, but the algebra still works: see the table.`
+        : `${LV(S.q.l)} = ${v} is shorter than the numbers cut back, so it can't be drawn to scale, but the algebra still works: see the table.`;
+    }
+    $("vx").value = v; wake();
+  }
+  function readTry(){
+    const el = $("vx"), n = Number(el.value);
+    if(el.value.trim() === "" || !Number.isInteger(n) || Math.abs(n) > 99){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); S.note = "Use a whole number from −99 to 99."; panelSig = ""; wake(); return; }
+    el.classList.remove("bad"); tryVal(n);
+  }
+  $("tryBtn").addEventListener("click", readTry);
+  $("vx").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); readTry(); } });
+  $("tTab").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); if(tr) tryVal(S.rows[+tr.dataset.i]); });
+  function clearProbe(){ endVary(false); if(S.probe.on || S.sel >= 0 || S.note){ S.probe.on = false; S.sel = -1; S.note = ""; wake(); } }
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- vary: x sweeps long and short on its own ---------------- */
+  function startVary(){
+    if(S.step === 0 || !S.q) return;
+    if(S.vary){ endVary(true); return; }
+    S.vary = { t:0, dur:3200, base:S.v, pv:S.probe.on ? S.probe.val : null };
+    wake();
+  }
+  function endVary(restore){
+    if(!S.vary) return;
+    if(restore){ S.v = S.vary.base; if(S.probe.on && S.vary.pv != null){ S.probe.val = S.vary.pv; S.v = S.vary.pv; } }
+    S.vary = null; if(S.probe.on){ S.sel = S.rows.indexOf(S.probe.val); $("vx").value = S.probe.val; } wake();
+  }
+  function varyTick(dt){
+    const V0 = S.vary; V0.t += dt;
+    const p = V0.t / V0.dur, lo = S.R.xlo, hi = S.R.xhi;
+    if(p >= 1){ endVary(true); return; }
+    const w = Math.sin(2 * Math.PI * p);
+    if(S.probe.on && V0.pv != null){
+      const b = V0.pv, n = clamp(Math.round(b + (w > 0 ? Math.floor(hi) - b : b - Math.ceil(lo)) * w), Math.ceil(lo), Math.floor(hi));
+      if(n !== S.probe.val){ S.probe.val = n; S.v = n; S.sel = S.rows.indexOf(n); $("vx").value = n; panelSig = ""; }
+    } else { const b = V0.base; S.v = b + (w > 0 ? hi - b : b - lo) * w; }
+  }
+  $("varyBtn").addEventListener("click", startVary);
+
+  /* ---------------- dragging x; clicking a piece names it ---------------- */
+  const svgEl = $("board");
+  const ptX = ev => { const b = svgEl.getBoundingClientRect(); return (ev.clientX - b.left) / b.width * G.W; };
+  const ptY = ev => { const b = svgEl.getBoundingClientRect(); return (ev.clientY - b.top) / b.height * G.H; };
+  function hitHandle(x, y){
+    if(!G || S.step === 0 || stepA("sides") < .6) return null;
+    for(const h of G.hd) if(Math.hypot(x - h.x, y - h.y) <= h.r * 1.8) return h;
+    return null;
+  }
+  function hitPiece(x, y){
+    if(!G || IDX.cut == null || S.step < IDX.cut || (IDX.grid != null && S.step >= IDX.grid)) return null;
+    /* each piece's name has a cell of its own: try those first, then the smallest piece under the pointer */
+    for(const h of G.hits) if(x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h;
+    const under = G.hits.filter(h => x >= h.r.x0 && x <= h.r.x1 && y >= h.r.y0 && y <= h.r.y1);
+    under.sort((a, b) => (a.r.x1 - a.r.x0) * (a.r.y1 - a.r.y0) - (b.r.x1 - b.r.x0) * (b.r.y1 - b.r.y0));
+    return under[0] || null;
+  }
+  svgEl.addEventListener("pointerdown", ev => {
+    const x = ptX(ev), y = ptY(ev), h = hitHandle(x, y);
+    if(h){
+      ev.preventDefault();
+      try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
+      endVary(false);
+      S.drag = { axis:h.axis, k:h.md.k, start:h.start, coef:h.coef };
+      if(!S.dragged){ S.dragged = true; save(); }
+      wake(); return;
+    }
+    const p = hitPiece(x, y);
+    if(p){
+      const pc = S.R.ps[p.pc];
+      if(!pc.lone && !S.named.has(pc.id) && nameA(pc.id) < .5){ S.named.add(pc.id); }
+      S.hl = { pc:pc.id, t:performance.now() }; S.settle = performance.now() + 1650; wake();
+    }
+  });
+  svgEl.addEventListener("pointermove", ev => {
+    if(!G) return;
+    const x = ptX(ev), y = ptY(ev);
+    if(S.drag){
+      const md = G.mods[S.drag.k], pos = S.drag.axis === "G" ? (x - md.ox) / G.u : (y - md.oy) / G.u;
+      const v = clamp((pos - S.drag.start) / S.drag.coef, S.R.xlo, S.R.xhi);
+      if(S.probe.on){
+        const n = clamp(Math.round(v), Math.ceil(S.R.xlo - 1e-9), Math.floor(S.R.xhi));
+        if(n !== S.probe.val){ S.probe.val = n; S.v = n; S.sel = S.rows.indexOf(n); $("vx").value = n; panelSig = ""; }
+      } else S.v = v;
+      wake(); return;
+    }
+    const h = hitHandle(x, y), p = h ? null : hitPiece(x, y);
+    svgEl.style.cursor = h ? (h.vert ? "ns-resize" : "ew-resize") : p ? "pointer" : "";
+  });
+  const endDrag = () => { if(S.drag){ S.drag = null; wake(); } };
+  svgEl.addEventListener("pointerup", endDrag);
+  svgEl.addEventListener("pointercancel", endDrag);
+  /* a term in the working lights its piece */
+  $("workIn").addEventListener("pointerover", e => { const t = e.target.closest(".tm[data-pc]"); if(t && +t.style.opacity > .5){ S.hl = { pc:+t.dataset.pc, t:performance.now() }; S.settle = performance.now() + 1650; wake(); } });
+  $("workIn").addEventListener("click", e => { const t = e.target.closest(".tm[data-pc]"); if(t){ S.hl = { pc:+t.dataset.pc, t:performance.now() }; S.settle = performance.now() + 1650; wake(); } });
+
+  /* =====================================================================
+     ONE FRAME, AND THE MOTION
+     ===================================================================== */
+  let storySig = "", qKey = 0;
+  function draw(){
+    if(!S.q) return;
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    renderPanel();
+    const vb = $("varyBtn"); vb.disabled = S.step === 0; vb.classList.toggle("on", !!S.vary);
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; tidyNamed(); }
+      else busy = true;
+    }
+    if(S.vary){ varyTick(dt); busy = true; }
+    const k = reduceMotion ? 1 : 1 - Math.exp(-dt / 140);
+    const t = S.probe.on && S.probe.val != null ? S.probe.val : S.v;
+    if(S.drag && !S.probe.on) S.sh = t;
+    else if(Math.abs(S.sh - t) > 1e-4){ S.sh += (t - S.sh) * k; busy = true; } else S.sh = t;
+    const pt = S.probe.on ? 1 : 0;
+    if(S.probe.w !== pt){ S.probe.w += (pt - S.probe.w) * k; if(Math.abs(pt - S.probe.w) < .004) S.probe.w = pt; else busy = true; }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  /* clicking a piece names it early; going back before the cut forgets that */
+  function tidyNamed(){ if(IDX.cut == null || S.step < IDX.cut) S.named.clear(); }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; tidyNamed(); } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || 1600 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; tidyNamed(); draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; S.named.clear(); if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  /* x starts at a new length every question, never a whole number of units */
+  function freshX(){
+    const R = S.R, w = R.xhi - R.xlo, lo = clamp(5.2, R.xlo + .15 * w, R.xhi - .25 * w), hi = clamp(8.8, lo + .1, R.xhi - .08 * w);
+    let v, n = 0;
+    do { v = lo + Math.random() * (hi - lo); n++; } while(Math.abs(v - Math.round(v)) < .22 && n < 40);
+    return clamp(v, R.xlo, R.xhi);
+  }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.lastSig = qSig(q); S.named.clear(); S.hl = null;
+    if(S.set.tab !== q.tab){ S.set.tab = q.tab; save(); paintMode(); }
+    S.v = freshX(); S.sh = S.v;
+    S.probe.on = false; S.probe.w = 0; S.probe.val = null; S.drag = null; S.vary = null;
+    S.rows = []; S.sel = -1; S.note = "";
+    qKey++;
+    buildSteps(); buildWork(); paintCard(); setInputs();
+    storySig = ""; panelSig = ""; hintKey = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    S.v = clamp(S.v, S.R.xlo, S.R.xhi); S.sh = clamp(S.sh, S.R.xlo, S.R.xhi);
+    if(S.probe.on && (S.probe.val < S.R.xlo || S.probe.val > S.R.xhi)){ S.probe.on = false; S.probe.w = 0; }
+    buildSteps(); buildWork(); paintCard(); setInputs();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; panelSig = ""; hintKey = "";
+    draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* =====================================================================
+     YOUR OWN
+     ===================================================================== */
+  const OWNEX = ["3(x − 4)", "−2(x + 5)", "(x + 3)(x − 2)", "(2x − 1)(x + 4)", "3(x + 2) − 2(x − 5)"];
+  $("ownEx").innerHTML = OWNEX.map((s, i) => `<button class="chipBtn" type="button" data-i="${i}">${MX(s)}</button>`).join("");
+  $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[+b.dataset.i]; useOwn(); }));
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    $("ownIn").value = qText(S.q); $("ownMsg").textContent = ""; $("ownIn").classList.remove("bad");
+    setTimeout(() => $("ownIn").select(), 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value), el = $("ownIn");
+    if(r.err){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); $("ownMsg").textContent = r.err; return; }
+    if(!okQ(r.q, true)){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad");
+      $("ownMsg").textContent = r.q.tab === 2 ? "Nothing to collect there: try parts that share a kind of term." : "That expands to 0. Try another."; return; }
+    closeOwn();
+    setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S.set["kind" + t] || "mix";
+  }
+  function paintMode(){
+    [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; S.set.tab = t; save(); paintMode(); newQ(); }
+  [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  $("negSel").value = S.set.neg; $("coefSel").value = S.set.coef; $("letSel").value = S.set.letters; $("modelSel").value = S.set.model;
+  $("multToggle").checked = S.set.mult; $("misconToggle").checked = S.set.miscon; $("gridToggle").checked = S.set.grid;
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+  $("negSel").addEventListener("change", e => { S.set.neg = e.target.value; save(); newQ(); });
+  $("coefSel").addEventListener("change", e => { S.set.coef = e.target.value; save(); newQ(); });
+  $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
+  $("modelSel").addEventListener("change", e => { S.set.model = e.target.value; save(); rework(); });
+  $("multToggle").addEventListener("change", e => { S.set.mult = e.target.checked; save(); rework(); });
+  $("misconToggle").addEventListener("change", e => { S.set.miscon = e.target.checked; save(); rework(); });
+  $("gridToggle").addEventListener("change", e => { S.set.grid = e.target.checked; save(); rework(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); clearProbe(); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } if(e.key === "v" || e.key === "V"){ startVary(); return true; } return false; },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
+  paintMode();
+  setQuestion(DEFAULTQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
+
+  window.__EXB__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    derive, makeQ, gen1, gen2, gen3, okQ, pieces, polyOf, polyAt, polyStr, qText, qAt, xRange, parseOwn, mistakeOf, axisL, cellsOf, rectsOf, laneGeo, itemSrc,
+    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, vNow, nameA, T, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>
