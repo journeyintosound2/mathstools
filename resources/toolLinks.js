@@ -2160,6 +2160,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["algebra", "substitution", "evaluating", "expressions"]
     },
     {
+      title: "Expanding Brackets",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/expanding-brackets/?stage=4",
+      ideas: ["distributive"],
+      note: "Opens on one bracket with positive terms: 3(x + 4) and x(x + 5) as rectangles, the bracket as one side and each term a piece. The working builds line by line in the side panel; drag x and every piece stretches, so the expansion is true for every value. Negatives, collecting like terms and two brackets (Stage 5) are a click away.",
+      tags: ["expanding brackets", "expand", "distributive law", "area model", "grouping symbols", "pronumeral", "stage 4"]
+    },
+    {
       title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html",
@@ -4037,6 +4045,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["fractions-numerical"],
       note: "Printable A4 worksheets, Sweet to Spicy, with the teaching tool's bars printed: the bar model (shade the join, rename, count), same denominators, equivalent fractions and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals, true for every value (substitute into the question and its answer; a wrong answer that only works for x = 0), working backwards and solving, worded questions and spot the mistake; fluency to add. Renaming boxes faded by level. Adding, subtracting or both; x only or other letters. Answer key with the bars shaded and the working.",
       tags: ["worksheet generator", "printable", "algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "equivalent fractions", "simplest form", "two pronumerals", "like terms", "substitution", "bar model", "working backwards", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      ideas: ["distributive"],
+      note: "The area model, built in front of the class: 3(x + 4), 2(x + 3) − 4(x − 1) and (x − 3)(x − 2) as rectangles whose sides are the brackets, cut into one piece per term. Negative terms are taken away to scale (or drawn as signed areas), so the corner of (x − 3)(x − 2) is taken away twice and given back. Three tabs: one bracket, expand and simplify (collect like terms), two brackets. The working builds line by line in the side panel. Drag x or press Vary x and every piece stretches; try a number to check the expansion; type your own.",
+      tags: ["expanding brackets", "expand", "expansion", "distributive law", "area model", "grouping symbols", "collect like terms", "negative coefficients", "binomial products", "two brackets", "grid method", "signed area", "pronumeral", "substitution", "stage 5"]
     },
     {
       title: "Multi-Step Equations on the Double Number Line",

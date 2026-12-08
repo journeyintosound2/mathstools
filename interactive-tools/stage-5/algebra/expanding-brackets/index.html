@@ -305,24 +305,23 @@
     .tm.hl{ background:rgba(250,204,21,.38); box-shadow:0 0 0 .08em rgba(202,138,4,.55); }
 
     /* board: the picture and the working side by side */
-    .boardMain{ flex:1 1 auto; min-height:0; display:flex; gap:10px; margin-top:6px; }
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
     .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
     #board .grab{ cursor:ew-resize; }
-    .workCol{ flex:0 0 clamp(230px,30%,380px); min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 0 4px 12px;
-      border-left:1px solid var(--border); overflow:hidden; }
-    .wHead{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--line-soft); margin:0 0 .55em .45em; }
-    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    /* the side panel holds the working and nothing else */
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.2em; }
     .wl{ display:flex; align-items:baseline; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
       transition:background-color .3s ease, box-shadow .3s ease; line-height:1.35; }
     .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
     .wl .wx{ white-space:normal; }
-    .wl .why{ display:block; font-family:var(--uiFont); font-size:.42em; font-weight:850; letter-spacing:.02em; color:var(--line-soft); margin:.1em 0 0; white-space:nowrap; }
+    .wl .op{ margin:0 .34em; }
     .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
-    .wl.cur .why{ color:#4f46e5; }
     .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
-    .wl.ansL .eq, .wl.ansL .why{ color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
     .wl.misL{ color:var(--mis); }
-    .wl.misL .eq, .wl.misL .why{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
     .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
     .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
     .wNote .lv{ font-size:1.12em; }
@@ -355,6 +354,14 @@
     @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
     .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
     .ownBtn.on{ border-color:var(--k2S); background:#f5f3ff; color:var(--k2); }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    /* a narrow board (the panel takes its share on a laptop): the buttons go to icons and the hint sits over the steps */
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
     .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
     .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:360px; background:#fff; border:1px solid var(--border);
       border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
@@ -407,12 +414,16 @@
     .qFly[hidden]{ display:none; }
 
     /* the panel: test it with numbers */
-    .testCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .testPop{ left:0; right:auto; width:410px; max-height:min(560px, calc(100vh - 190px)); overflow:auto; gap:9px; }
+    .testPop .pHead{ display:flex; align-items:center; gap:8px; margin:0; }
+    .testPop .pTitle{ margin-right:auto; }
+    .popX{ appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; font-size:1.2rem; font-weight:900; cursor:pointer; line-height:1; }
+    .popX:hover{ background:#e2e8f0; color:var(--ink); }
     .probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 11px;
       font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
     .probeX:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
     .probeX[hidden]{ display:none; }
-    .tNote{ margin:0 0 10px; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
+    .tNote{ margin:0; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
     .tNote .lv{ color:var(--ink); font-size:1.1em; }
     .tNote .warn{ color:var(--orange-dark); }
     .tIn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -421,10 +432,10 @@
     .tGo{ margin-left:auto; appearance:none; border:none; border-radius:12px; padding:10px 15px; font-weight:950; font-size:.9rem; color:#fff; cursor:pointer;
       background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 8px 18px rgba(37,99,235,.25); }
     .tGo:hover{ transform:translateY(-1px); }
-    .tChips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .tChips{ display:flex; gap:6px; flex-wrap:wrap; }
     .tChips .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:1rem; padding:5px 10px; }
     .tChips .chipBtn .lv{ font-size:1.05em; }
-    .tWrap{ flex:1 1 auto; min-height:96px; overflow:auto; margin-top:11px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .tWrap{ max-height:210px; min-height:60px; overflow:auto; margin-top:2px; border:1px solid var(--border); border-radius:14px; background:#fff; }
     .tTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; color:var(--ink); }
     .tTab th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-size:.98rem; font-weight:700; padding:7px 6px; border-bottom:1.5px solid var(--border); white-space:nowrap; }
     .tTab td{ text-align:center; padding:7px 6px; font-size:1.1rem; border-top:1px solid #eef2f6; cursor:pointer; white-space:nowrap; }
@@ -437,7 +448,7 @@
     .tTab th.an{ color:var(--ans); } .tTab th.ms, .tTab td.ms{ color:var(--mis); }
     .tTab td.empty{ cursor:default; font-family:var(--uiFont); font-size:.82rem; font-weight:750; color:var(--line-soft); padding:16px 12px; white-space:normal; }
     .tTab td.empty:hover{ background:none; }
-    .tWork{ margin-top:10px; padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont);
+    .tWork{ padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont);
       font-weight:700; font-size:1.04rem; color:var(--line); line-height:1.5; }
     .tWork[hidden]{ display:none; }
     .tWork .row{ display:flex; align-items:center; flex-wrap:wrap; gap:.12em .25em; }
@@ -452,20 +463,16 @@
 
     @media (max-width:980px){
       .boardMain{ flex:none; }
-      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(290px,52vw,470px); }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(290px,60vw,500px); }
       .side{ min-height:0; }
-      .testCard{ flex:none; }
-      .tWrap{ flex:none; max-height:300px; }
+      .workCard{ flex:none; }
     }
     @media (max-width:700px){
-      .boardMain{ flex-direction:column; }
-      .boardMain .boardWrap{ flex:none; height:clamp(260px,80vw,400px); }
-      .workCol{ flex:none; border-left:none; border-top:1px solid var(--border); padding:8px 0 2px; align-items:center; }
-      .wHead{ align-self:flex-start; }
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(260px,82vw,420px); }
     }
     @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
       .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
-      .qTag{ display:none; } .ownPop{ width:min(360px,92vw); right:auto; left:50%; transform:translateX(-50%); } }
+      .qTag{ display:none; } .ownPop{ width:min(360px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -573,6 +580,25 @@
             <span class="typeTag green">MA5-ALG-C-01</span>
             <button class="ownBtn" id="varyBtn" type="button" title="Watch the pronumeral change (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Vary <i class="lv" id="varyL">x</i></span></button>
             <div class="ownWrap">
+              <button class="ownBtn" id="testBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Test it with numbers (T)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7 21M17 3l-2 18M4 8.5h16M3 15.5h16"/></svg>
+                <span id="testBtnTxt">Try a number</span>
+              </button>
+              <div class="ownPop testPop" id="testPop" hidden aria-label="Test it with numbers">
+                <div class="pHead"><span class="pTitle">Test it with numbers</span>
+                  <button class="probeX" id="probeX" type="button" hidden title="Let the pronumeral be any length again (Esc)">&times; Let <i class="lv" id="probeXL">x</i> vary</button>
+                  <button class="popX" id="testX" type="button" aria-label="Close" title="Close (Esc)">&times;</button></div>
+                <p class="tNote" id="tNote"></p>
+                <div class="tIn">
+                  <label class="tVar" id="vxWrap"><i class="lv" id="vxL">x</i> = <input class="numIn" id="vx" inputmode="numeric" autocomplete="off" aria-label="A value for the pronumeral"></label>
+                  <button class="tGo" id="tryBtn" type="button">Try it</button>
+                </div>
+                <div class="tChips" id="tChips"></div>
+                <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
+                <div class="tWork" id="tWork" hidden></div>
+              </div>
+            </div>
+            <div class="ownWrap">
               <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
                 <span>Your own</span>
@@ -604,11 +630,6 @@
           <div class="boardWrap" id="boardWrap">
             <svg id="board" role="img" aria-label="A rectangle whose sides are the brackets, cut into pieces"></svg>
           </div>
-          <div class="workCol" id="workCol" aria-label="The working">
-            <div class="wHead">The working</div>
-            <div class="workIn" id="workIn"></div>
-            <div class="wNote" id="wNote"></div>
-          </div>
         </div>
         <div class="boardFoot">
           <div class="bHint" id="bHint" aria-live="polite"></div>
@@ -622,16 +643,12 @@
       </section>
 
       <aside class="side">
-        <section class="card panel testCard" aria-label="Test it with numbers">
-          <div class="pHead"><span class="pTitle">Test it with numbers</span><button class="probeX" id="probeX" type="button" hidden title="Let the pronumeral be any length again (Esc)">&times; Let <i class="lv" id="probeXL">x</i> vary</button></div>
-          <p class="tNote" id="tNote"></p>
-          <div class="tIn">
-            <label class="tVar" id="vxWrap"><i class="lv" id="vxL">x</i> = <input class="numIn" id="vx" inputmode="numeric" autocomplete="off" aria-label="A value for the pronumeral"></label>
-            <button class="tGo" id="tryBtn" type="button">Try it</button>
+        <section class="card panel workCard" id="workCol" aria-label="The working">
+          <div class="pHead"><span class="pTitle">The working</span></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+            <div class="wNote" id="wNote"></div>
           </div>
-          <div class="tChips" id="tChips"></div>
-          <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
-          <div class="tWork" id="tWork" hidden></div>
         </section>
       </aside>
     </main>
@@ -1158,7 +1175,19 @@ function MMTShell(o){
     if(sv && sv.dragged) S.dragged = true;
   } catch(e){}
   if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, dragged:S.dragged })); } catch(e){} };
+  /* a link may set things for this visit only (?stage=4: One bracket, no negatives, just x): they are not saved
+     over the teacher's own settings unless the teacher changes them */
+  const URLP = new URLSearchParams(location.search), URLKEYS = new Set(), URLORIG = {};
+  const urlSet = (k, v) => { if(!URLKEYS.has(k)) URLORIG[k] = S.set[k]; S.set[k] = v; URLKEYS.add(k); };
+  const STAGE4 = URLP.get("stage") === "4";
+  if(STAGE4){ urlSet("tab", 1); urlSet("neg", "none"); urlSet("coef", "one"); }
+  if([1, 2, 3].includes(+URLP.get("tab"))) urlSet("tab", +URLP.get("tab"));
+  const save = () => { try {
+    const set = Object.assign({}, S.set); URLKEYS.forEach(k => { set[k] = URLORIG[k]; });
+    localStorage.setItem(STORE, JSON.stringify({ set, dragged:S.dragged }));
+  } catch(e){} };
+  /* the teacher chose it: it is theirs now */
+  const mine = (k, v) => { S.set[k] = v; URLKEYS.delete(k); save(); };
   /* the student quiz masks the answer through this; in the tool it changes nothing */
   const HIDE = (k, s) => s;
 
@@ -1332,7 +1361,7 @@ function MMTShell(o){
       const pr = R.ps.map(pc => {
         let h;
         if(pc.lone) h = (first ? (pc.c < 0 ? "−" : "") : opH(pc.c)) + `<span class="nw">${tBodyH(T(pc.c, pc.p), l)}</span>`;
-        else h = (first ? "" : opH(1) + "<wbr>") + `<span class="nw">${fxH(pc.f, l)} × ${fxH(pc.g, l)}</span>`;
+        else h = (first ? "" : opH(1) + "<wbr>") + `<span class="nw">${fxH(pc.f, l)}&#8201;×&#8201;${fxH(pc.g, l)}</span>`;
         first = false; return h;
       }).join("");
       L.push({ s:"cut", cls:"", html:`<span class="eq">=</span><span class="wx">${pr}</span>` });
@@ -1355,23 +1384,28 @@ function MMTShell(o){
     workFit = key;
     const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
     const stacked = col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
-    let f = clamp(Math.min(col.clientWidth / 8.4, stacked ? 26 : 32) * fz, 16, 40);
+    const wIn = Math.max(120, inn.clientWidth);
+    let f = clamp(Math.min(wIn / 8.4, stacked ? 28 : 34) * fz, 16, 42);
     inn.style.setProperty("--wf", f + "px");
-    /* the widest line on one row: shrink to fit, but no smaller than 15px (then it wraps between terms) */
-    /* each line measured on one row, in a hidden copy (a break opportunity would let the real one wrap) */
-    const widest = () => {
+    /* every line is measured on one row, in a hidden copy (a break opportunity would let the real one wrap).
+       A line may shrink to fit, but not below 24px (scaled): past that a long line wraps between its terms instead,
+       because the panel is tall and the working has to read from the back of the room. A line with nowhere to
+       break (the question) must fit on its row, down to 15px. */
+    const widths = () => {
       const mz = document.createElement("div");
       mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
       mz.className = "workIn"; mz.style.setProperty("--wf", getComputedStyle(inn).getPropertyValue("--wf"));
       mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML.replace(/<wbr>/g, "")}</div>`).join("");
       col.appendChild(mz);
-      let w = 0; [...mz.children].forEach(c => { w = Math.max(w, c.getBoundingClientRect().width); });
-      mz.remove(); return w;
+      let all = 0, fixed = 0;
+      [...mz.children].forEach((c, i) => { const w = c.getBoundingClientRect().width; all = Math.max(all, w); if(!inn.children[i].innerHTML.includes("<wbr>")) fixed = Math.max(fixed, w); });
+      mz.remove(); return { all, fixed };
     };
-    const room = col.clientWidth - 18, need = widest();
-    if(need > room && need > 0) f = Math.max(15, f * room / need);
+    const room = wIn - 6, f0 = f, need = widths();
+    if(need.all > room && need.all > 0) f = Math.max(Math.min(f0, 24 * fz), f0 * room / need.all);
+    if(need.fixed * f / f0 > room) f = Math.max(15, f0 * room / need.fixed);
     inn.style.setProperty("--wf", f + "px");
-    const hNeed = inn.scrollHeight + 60, hRoom = col.clientHeight;
+    const hNeed = inn.scrollHeight + 50, hRoom = inn.parentElement.clientHeight;
     if(hRoom > 120 && hNeed > hRoom) f = Math.max(13, f * hRoom / hNeed);
     inn.style.setProperty("--wf", f.toFixed(2) + "px");
   }
@@ -1439,7 +1473,8 @@ function MMTShell(o){
     box.style.opacity = (1 - bo).toFixed(3);
     box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
     const fly = $("qFly"), src = $("qExp"), tgt = $("wQ");
-    const flying = m > 0 && m < .3 && tgt && !reduceMotion;
+    const tgtOn = tgt && tgt.getBoundingClientRect().width > 0;
+    const flying = m > 0 && m < .3 && tgtOn && !reduceMotion;
     if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
     fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
     const e = ease(seg(m, 0, .3));
@@ -2153,6 +2188,40 @@ function MMTShell(o){
   $("tTab").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); if(tr) tryVal(S.rows[+tr.dataset.i]); });
   function clearProbe(){ endVary(false); if(S.probe.on || S.sel >= 0 || S.note){ S.probe.on = false; S.sel = -1; S.note = ""; wake(); } }
   $("probeX").addEventListener("click", clearProbe);
+  /* Test it with numbers opens from the board, so the side panel is the working and nothing else.
+     It stays open while the class steps on; ✕, the button again or Esc closes it. */
+  const testOpen = () => !$("testPop").hidden;
+  function openTest(){
+    if(S.step === 0) return;
+    closeOwn();
+    $("testPop").hidden = false; $("testBtn").setAttribute("aria-expanded", "true");
+    panelSig = ""; renderPanel();
+    if(!S.rows.length) setTimeout(() => { const el = $("vx"); el.focus(); el.select(); }, 30);
+  }
+  function closeTest(){ $("testPop").hidden = true; $("testBtn").setAttribute("aria-expanded", "false"); }
+  $("testBtn").addEventListener("click", e => { e.stopPropagation(); testOpen() ? closeTest() : openTest(); });
+  $("testX").addEventListener("click", closeTest);
+  $("testPop").addEventListener("click", e => e.stopPropagation());
+  /* the board's own row of buttons must never be wider than the board */
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    /* measured with the two popovers put away: they may hang past the row, the buttons may not */
+    const pops = [$("testPop"), $("ownPop")], was = pops.map(e => e.hidden);
+    pops.forEach(e => { e.hidden = true; });
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1;
+    if(card.clientWidth < 760 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pops.forEach((e, i) => { e.hidden = was[i]; });
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+  function paintTestBtn(){
+    const b = $("testBtn"), on = S.probe.on && S.probe.val != null;
+    b.disabled = S.step === 0; b.classList.toggle("on", on);
+    const t = on ? `${LV(S.q.l)} = ${minus(S.probe.val)}` : "Try a number";
+    if($("testBtnTxt").dataset.sig !== t){ $("testBtnTxt").innerHTML = t; $("testBtnTxt").dataset.sig = t; fitChrome(); }
+  }
 
   /* ---------------- vary: x sweeps long and short on its own ---------------- */
   function startVary(){
@@ -2246,6 +2315,7 @@ function MMTShell(o){
     renderText();
     renderPanel();
     const vb = $("varyBtn"); vb.disabled = S.step === 0; vb.classList.toggle("on", !!S.vary);
+    paintTestBtn();
     const sig = S.step + "|" + ST.length + "|" + qKey;
     if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
   }
@@ -2309,10 +2379,11 @@ function MMTShell(o){
   }
   function setQuestion(q){
     S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.lastSig = qSig(q); S.named.clear(); S.hl = null;
-    if(S.set.tab !== q.tab){ S.set.tab = q.tab; save(); paintMode(); }
+    if(S.set.tab !== q.tab){ mine("tab", q.tab); paintMode(); }
     S.v = freshX(); S.sh = S.v;
     S.probe.on = false; S.probe.w = 0; S.probe.val = null; S.drag = null; S.vary = null;
     S.rows = []; S.sel = -1; S.note = "";
+    closeTest();
     qKey++;
     buildSteps(); buildWork(); paintCard(); setInputs();
     storySig = ""; panelSig = ""; hintKey = "";
@@ -2373,13 +2444,13 @@ function MMTShell(o){
     [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
     paintKinds();
   }
-  function setMode(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; S.set.tab = t; save(); paintMode(); newQ(); }
+  function setMode(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; mine("tab", t); paintMode(); newQ(); }
   [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
   $("negSel").value = S.set.neg; $("coefSel").value = S.set.coef; $("letSel").value = S.set.letters; $("modelSel").value = S.set.model;
   $("multToggle").checked = S.set.mult; $("misconToggle").checked = S.set.miscon; $("gridToggle").checked = S.set.grid;
   $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
-  $("negSel").addEventListener("change", e => { S.set.neg = e.target.value; save(); newQ(); });
-  $("coefSel").addEventListener("change", e => { S.set.coef = e.target.value; save(); newQ(); });
+  $("negSel").addEventListener("change", e => { mine("neg", e.target.value); newQ(); });
+  $("coefSel").addEventListener("change", e => { mine("coef", e.target.value); newQ(); });
   $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
   $("modelSel").addEventListener("change", e => { S.set.model = e.target.value; save(); rework(); });
   $("multToggle").addEventListener("change", e => { S.set.mult = e.target.checked; save(); rework(); });
@@ -2389,24 +2460,34 @@ function MMTShell(o){
   /* =====================================================================
      BOOT
      ===================================================================== */
+  /* the working lives in the side panel, so it starts open on a narrow laptop too (the shell would fold it at 980–1099 px) */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
   const shell = MMTShell({
     store:STORE,
-    layout:() => {}, render:() => draw(),
+    layout:() => fitChrome(), render:() => draw(),
     next, back, again, all:showAll, newQ,
-    escape:() => { closeOwn(); clearProbe(); },
-    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } if(e.key === "v" || e.key === "V"){ startVary(); return true; } return false; },
+    escape:() => { if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
+      if(e.key === "v" || e.key === "V"){ startVary(); return true; }
+      if(e.key === "t" || e.key === "T"){ testOpen() ? closeTest() : openTest(); return true; }
+      return false;
+    },
     modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
   });
   window.addEventListener("resize", () => draw());
   if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
+  if(STAGE4){ const tg = document.querySelector(".topRight .typeTag"); if(tg) tg.textContent = "MA4-ALG-C-01"; }
   paintMode();
+  fitChrome();
   setQuestion(DEFAULTQ[S.set.tab]());
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
 
   window.__EXB__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
     derive, makeQ, gen1, gen2, gen3, okQ, pieces, polyOf, polyAt, polyStr, qText, qAt, xRange, parseOwn, mistakeOf, axisL, cellsOf, rectsOf, laneGeo, itemSrc,
-    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, vNow, nameA, T, shell:() => shell
+    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, vNow, nameA, T, openTest, closeTest, shell:() => shell
   };
 })();
 </script>
