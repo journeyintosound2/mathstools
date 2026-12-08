@@ -2168,6 +2168,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["expanding brackets", "expand", "distributive law", "area model", "grouping symbols", "pronumeral", "stage 4"]
     },
     {
+      title: "Expanding Brackets: One Bracket — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
+      ideas: ["distributive"],
+      note: "For Stage 4, set it at Sweet (everything positive) or Mild (a negative inside the bracket). Ten questions, Sweet to Spicy, on expanding one bracket: 4(x + 3) and x(x + 5), a negative inside (3(x − 4), 2x(3x − 4)), a negative in front (−2(x − 5), −(x − 7)), then −3x(2x − 5), two pronumerals and three-term brackets. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "expanding brackets", "expand", "distributive law", "area model", "negative coefficients", "grouping symbols", "working backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Expanding Brackets — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/expanding-brackets.html",
+      ideas: ["distributive"],
+      note: "For Stage 4, tick One bracket only, at Sweet and Mild. Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: fill the area model (sides printed, then left to write as the level rises), one bracket, expand and simplify, binomial products, fill the missing values in a worked solution, true for every value (a table of substitutions; Spicy: a wrong expansion that works for one value), work backwards, spot the mistake, and worded questions with diagrams (garden beds, a corner cut out, a path round a pool). Squares of binomials, two pronumerals and three-term brackets, and fluency to add. Choose which kinds of bracket; answer space faded by level (area model, term boxes, lines). Answer key with every area model filled and the working.",
+      tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
+    },
+    {
       title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html",
@@ -4053,6 +4069,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["distributive"],
       note: "The area model, built in front of the class: 3(x + 4), 2(x + 3) − 4(x − 1) and (x − 3)(x − 2) as rectangles whose sides are the brackets, cut into one piece per term. Negative terms are taken away to scale (or drawn as signed areas), so the corner of (x − 3)(x − 2) is taken away twice and given back. Three tabs: one bracket, expand and simplify (collect like terms), two brackets. The working builds line by line in the side panel. Drag x or press Vary x and every piece stretches; try a number to check the expansion; type your own.",
       tags: ["expanding brackets", "expand", "expansion", "distributive law", "area model", "grouping symbols", "collect like terms", "negative coefficients", "binomial products", "two brackets", "grid method", "signed area", "pronumeral", "substitution", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets: One Bracket — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
+      ideas: ["distributive"],
+      note: "Ten questions, Sweet to Spicy, on expanding one bracket: 4(x + 3) and x(x + 5), a negative inside (3(x − 4), 2x(3x − 4)), a negative in front (−2(x − 5), −(x − 7)), then −3x(2x − 5), two pronumerals and three-term brackets. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "expanding brackets", "expand", "distributive law", "area model", "negative coefficients", "grouping symbols", "working backwards", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets: Expand and Simplify — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html",
+      ideas: ["distributive"],
+      note: "Ten questions, Sweet to Spicy, on expanding and collecting like terms: 3(x + 2) + 4, two brackets added, a negative inside, a bracket taken away (3(x + 2) − 2(x − 5), 5 − 2(x + 1)), x² terms that cancel, two pronumerals. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "expanding brackets", "expand and simplify", "collect like terms", "distributive law", "area model", "negative coefficients", "order of operations", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets: Binomial Products — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html",
+      ideas: ["distributive"],
+      note: "Ten questions, Sweet to Spicy, on binomial products: (x + 3)(x + 2), one or two negatives, coefficients, the difference of two squares, (5 − x)(x + 2), squares of binomials and three-term brackets. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "binomial products", "two brackets", "expanding brackets", "area model", "difference of two squares", "perfect squares", "squares of binomials", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html",
+      ideas: ["distributive"],
+      note: "Ten questions at one level, Sweet to Spicy: three on one bracket, three on expanding and simplifying, four binomial products. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "expanding brackets", "binomial products", "collect like terms", "distributive law", "area model", "mixed", "stage 5"]
+    },
+    {
+      title: "Expanding Brackets — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/expanding-brackets.html",
+      ideas: ["distributive"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: fill the area model (sides printed, then left to write as the level rises), one bracket, expand and simplify, binomial products, fill the missing values in a worked solution, true for every value (a table of substitutions; Spicy: a wrong expansion that works for one value), work backwards, spot the mistake, and worded questions with diagrams (garden beds, a corner cut out, a path round a pool). Squares of binomials, two pronumerals and three-term brackets, and fluency to add. Choose which kinds of bracket; answer space faded by level (area model, term boxes, lines). Answer key with every area model filled and the working.",
+      tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 5"]
     },
     {
       title: "Multi-Step Equations on the Double Number Line",

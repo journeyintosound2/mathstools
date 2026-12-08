@@ -32,10 +32,12 @@
     .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
     .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
     .lensBk[hidden]{ display:none; }
-    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(980px,94vw); height:min(82vh,780px); flex:none;
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(84vh,820px); flex:none;
       box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
     .workCard.lensOn .pTitle{ font-size:.85rem; }
     .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
     @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
     @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
     .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
@@ -202,6 +204,9 @@
     @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
       .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
       .qTag{ display:none; } .ownPop{ width:min(360px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+      /* the Tools menu has twelve rows: it scrolls on a short screen rather than running off it */
+    #toolsMenu{ max-height:calc(100dvh - 86px); overflow:auto; width:min(420px, 92vw); }
+    #toolsMenu .toolLink{ padding:8px 12px; }
   </style>
 <!--@HEAD@-->
 </head>
@@ -257,8 +262,14 @@
         <div class="menuWrap">
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
-            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Worksheet Creator<small>Algebraic Techniques A: algebraic fractions and expanding, with an answer key</small></a>
-            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Whole-topic Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/expanding-brackets.html">Worksheet Creator<small>Area models to fill, the working, true for every value, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html">Student Quiz: One Bracket<small>3(x &minus; 4), &minus;2(x + 5): saves to the student dashboard</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html">Student Quiz: Expand and Simplify<small>3(x + 2) &minus; 2(x &minus; 5)</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html">Student Quiz: Binomial Products<small>(x + 3)(x &minus; 2)</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html">Student Quiz: Mixed<small>All three kinds on one quiz</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Whole-topic Worksheet<small>Algebraic Techniques A, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Whole-topic Quiz<small>Algebraic Techniques A</small></a>
             <div class="menuRule" role="separator"></div>
             <a class="toolLink" href="/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/">Area Model for Multiplication<small>The same picture with numbers: 13 &times; 12 = 100 + 30 + 20 + 6</small></a>
             <a class="toolLink" href="/interactive-tools/stage-4/algebra/collecting-like-terms/">Collecting Like Terms<small>Zero pairs, and why only like terms join</small></a>
@@ -972,11 +983,13 @@
       mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML.replace(/<wbr>/g, "")}</div>`).join("");
       col.appendChild(mz);
       let all = 0, fixed = 0;
-      [...mz.children].forEach((c, i) => { const w = c.getBoundingClientRect().width; all = Math.max(all, w); if(!inn.children[i].innerHTML.includes("<wbr>")) fixed = Math.max(fixed, w); });
+      [...mz.children].forEach((c, i) => { const w = c.offsetWidth; all = Math.max(all, w); if(!inn.children[i].innerHTML.includes("<wbr>")) fixed = Math.max(fixed, w); });
       mz.remove(); return { all, fixed };
     };
     const room = wIn - 6, f0 = f, need = widths();
-    if(need.all > room && need.all > 0) f = Math.max(Math.min(f0, (big ? 34 : 24) * fz), f0 * room / need.all);
+    /* enlarged: every line on one row, so it shrinks as far as it must (it is never smaller than the panel's) */
+    if(big){ if(need.all > room && need.all > 0) f = Math.max(16, f0 * room / need.all); }
+    else if(need.all > room && need.all > 0) f = Math.max(Math.min(f0, 24 * fz), f0 * room / need.all);
     if(need.fixed * f / f0 > room) f = Math.max(15, f0 * room / need.fixed);
     inn.style.setProperty("--wf", f + "px");
     const hNeed = inn.scrollHeight + 50, hRoom = inn.parentElement.clientHeight;
@@ -1360,7 +1373,7 @@
       m.G.forEach((t, j) => {
         const sgm = Gx.segs[j], x1 = X0(sgm.a), x2 = X0(sgm.a + (sgm.b - sgm.a) * axA);
         const neg = sgm.neg || (signed && t.c < 0), cut = sgm.neg && !signed;
-        const lab = probeLab(t, l, axLab(t, l, md, "G"));
+        const lab = HIDE("ax:" + md.k + ":G" + j, probeLab(t, l, axLab(t, l, md, "G")));
         if(cut){
           const yc = ay - fs * 1.6;
           E("line", { x1:X0(sgm.b), x2:X0(sgm.b - (sgm.b - sgm.a) * axA), y1:yc, y2:yc, stroke:PINK, "stroke-width":2.4, "stroke-dasharray":"5 4", "stroke-linecap":"round" }, ag);
@@ -1376,12 +1389,12 @@
       });
       /* down the side: the cut-backs sit outside the term labels */
       if(!m.lone){
-        const posW = Math.max(...m.F.map((t, i) => F.segs[i].neg && !signed ? 0 : tw(probeLab(t, l, axLab(t, l, md, "F"))) * fs * 1.02), fs * .6);
+        const posW = Math.max(...m.F.map((t, i) => F.segs[i].neg && !signed ? 0 : tw(HIDE("ax:" + md.k + ":F" + i, probeLab(t, l, axLab(t, l, md, "F")))) * fs * 1.02), fs * .6);
         const t2 = q.tab === 2;
         m.F.forEach((t, i) => {
           const sgm = F.segs[i], y1 = Y0(sgm.a), y2 = Y0(sgm.a + (sgm.b - sgm.a) * axA);
           const neg = sgm.neg || (signed && t.c < 0) || (F.flip && !t2), cut = sgm.neg && !signed;
-          const lab = probeLab(t, l, axLab(t, l, md, "F"));
+          const lab = HIDE("ax:" + md.k + ":F" + i, probeLab(t, l, axLab(t, l, md, "F")));
           const lcol = t2 ? (m.op === "−" ? PINKD : INK) : neg ? PINKD : INK;
           if(cut){
             const xc = axx - fs * .55 - posW - fs * .5;
@@ -1411,9 +1424,9 @@
     if(brA > .01 && q.tab !== 2 && !signed){
       const wN = Gx.net * u, hN = F.net * u;
       brace(g, X0(0) + 1, X0(0) + wN - 1, oy + hN + fs * .3, fs * .5, "#64748b", brA.toFixed(3));
-      mtext(g, facStr(m.G, l), X0(0) + wN / 2, oy + hN + fs * 1.45, fs * 1.02, INK, "middle", brA.toFixed(3));
+      mtext(g, HIDE("brace:" + md.k + ":G", facStr(m.G, l)), X0(0) + wN / 2, oy + hN + fs * 1.45, fs * 1.02, INK, "middle", brA.toFixed(3));
       vbrace(g, oy + 1, oy + hN - 1, X0(0) + wN + fs * .3, fs * .5, "#64748b", brA.toFixed(3));
-      mtext(g, q.tab === 1 ? (mulStr(m.F[0], l) || "1") : facStr(m.F, l), X0(0) + wN + fs * 1.05, oy + hN / 2, fs * 1.02, INK, "start", brA.toFixed(3));
+      mtext(g, HIDE("brace:" + md.k + ":F", q.tab === 1 ? (mulStr(m.F[0], l) || "1") : facStr(m.F, l)), X0(0) + wN + fs * 1.05, oy + hN / 2, fs * 1.02, INK, "start", brA.toFixed(3));
     }
 
     /* ---- the area, then the rows, then the pieces: each drawn over the one before ---- */
@@ -1438,7 +1451,7 @@
         "stroke-dasharray":flipNeg && sweep > .5 ? "7 4" : null }, g);
       const la = ease(seg(A.ar, .35, .75)) * (1 - (q.tab === 3 ? rIn : pIn));
       if(la > .01){
-        const txt = q.tab === 2 ? modelText(q, m, 0).trim() : qText(q).trim();
+        const txt = HIDE("area:" + md.k, q.tab === 2 ? modelText(q, m, 0).trim() : qText(q).trim());
         const w = r.x1 - r.x0, h = r.y1 - r.y0, f = fitLab(txt, w, h, fs * 1.25);
         mtext(g, txt, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, f, flipNeg && sweep > .5 ? PINKD : INK, "middle", la.toFixed(3), { "font-weight":"700" });
       }
@@ -1456,7 +1469,7 @@
       const labsR = assignLabels(rs, cells);
       rs.forEach(r => {
         const c = labsR.get(r.id) || r, t = m.F[r.i];
-        const txt = `${mulStr(t, l) || (t.c < 0 ? "−1" : "1")}(${facStr(m.G, l)})`;
+        const txt = HIDE("row:" + r.i, `${mulStr(t, l) || (t.c < 0 ? "−1" : "1")}(${facStr(m.G, l)})`);
         mtext(g, txt, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, fitLab(txt, c.x1 - c.x0, c.y1 - c.y0, fs * 1.15), r.s < 0 ? PINKD : INK, "middle", la.toFixed(3), { "font-weight":"700" });
       });
     }
