@@ -4015,6 +4015,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "algebraic fractions", "expanding", "factorising"]
     },
     {
+      title: "Adding and Subtracting Algebraic Fractions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/algebraic-fractions/",
+      ideas: ["fractions-numerical"],
+      note: "x/3 + x/4 as lengths: a bar called x, cut into equal pieces, renamed in twelfths of x and counted. Drag x (or press Vary x) and every piece stretches while the count stays the same, so the answer is true for every value. Same denominators, related, different, a whole and a fraction, and two pronumerals (x/2 + y/3, where same denominator does not mean like terms). Test it with numbers in the panel.",
+      tags: ["algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "pronumeral", "variable", "like terms", "two pronumerals", "simplify", "substitution", "bar model", "stage 5"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",

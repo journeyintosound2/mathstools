@@ -1,0 +1,1923 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Adding and Subtracting Algebraic Fractions | Mills Maths Tools</title>
+  <meta name="description" content="A pronumeral is a length that can be any size. Cut it into equal pieces, rename both fractions in the same pieces, then count. Drag x and every piece stretches with it: the answer is true for every value." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ================= Algebraic Fractions (2026-12-08) ================= */
+    :root{ --cA:#7c3aed; --cAT:rgba(124,58,237,.12); --cB:#2563eb; --cBT:rgba(37,99,235,.11); --take:#db2777; --takeT:rgba(219,39,119,.11);
+      --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); }
+    .cA{ color:var(--cA); } .cB{ color:var(--cB); } .cT{ color:var(--take); } .cG{ color:var(--ans); } .cM{ color:var(--mis); }
+
+    /* maths in HTML: letters italic, stacked fractions */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .07em; }
+    .fr > .fn{ padding:0 .16em .06em; border-bottom:.07em solid currentColor; white-space:nowrap; }
+    .fr > .fd{ padding:.06em .16em 0; }
+    .fr.sm{ font-size:.7em; margin-left:.08em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline-flex; align-items:center; white-space:nowrap; }
+    .op{ margin:0 .22em; }
+    .frm{ display:inline-flex; align-items:stretch; vertical-align:middle; --mk:#64748b; }
+    .frm.cA{ --mk:var(--cA); } .frm.cB{ --mk:var(--cB); } .frm.cT{ --mk:var(--take); } .frm.cG{ --mk:var(--ans); }
+    .mks{ display:flex; flex-direction:column; justify-content:space-around; margin-left:.1em; }
+    .mks span{ font-family:var(--uiFont); font-size:.46em; font-weight:900; line-height:1; color:#fff; background:var(--mk); border-radius:.7em; padding:.2em .38em; font-style:normal; }
+
+    /* board: the picture and the working side by side */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; gap:10px; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    #board .grab{ cursor:ew-resize; }
+    .workCol{ flex:0 0 clamp(220px,27%,350px); min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 0 4px 12px;
+      border-left:1px solid var(--border); overflow:hidden; }
+    .wHead{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--line-soft); margin:0 0 .55em .45em; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.7rem); display:flex; flex-direction:column; gap:.14em; }
+    .wl{ display:flex; align-items:center; padding:.18em .42em; border-radius:.42em; white-space:nowrap; width:max-content; max-width:none;
+      transition:background-color .3s ease, box-shadow .3s ease; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.ansL .frm{ --mk:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.45; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.88em; color:var(--ink); }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    /* your own question */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    .ownBtn.on{ border-color:var(--cA); background:var(--cAT); color:var(--cA); }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:340px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownEq{ display:flex; align-items:center; justify-content:center; gap:10px; }
+    .oFr{ display:inline-flex; flex-direction:column; align-items:center; gap:4px; }
+    .oTop{ display:inline-flex; gap:4px; }
+    .oFr .bar{ width:100%; height:3px; border-radius:2px; background:var(--ink); }
+    .ownPop input{ width:50px; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font-family:var(--mathFont);
+      font-weight:700; font-size:1.25rem; color:var(--ink); -moz-appearance:textfield; }
+    .ownPop input::-webkit-outer-spin-button,.ownPop input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .ownPop input:focus, .ownPop select:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownPop select{ height:40px; border:1.5px solid var(--border); border-radius:11px; padding:0 6px; font-family:var(--mathFont); font-style:italic;
+      font-weight:700; font-size:1.2rem; color:var(--ink); background:#fff; }
+    .ownPop select.opSel{ font-style:normal; font-size:1.35rem; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--cA),var(--cB),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-family:var(--mathFont); font-weight:700; font-size:2.1rem; line-height:1;
+      color:#fff; background:linear-gradient(135deg,var(--cA),var(--cB)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:var(--cAT); color:var(--cA); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.6rem,7.4vw,4.4rem); line-height:1.1; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+
+    /* the panel: test it with numbers */
+    .testCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 11px;
+      font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .probeX:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .probeX[hidden]{ display:none; }
+    .tNote{ margin:0 0 10px; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
+    .tNote .lv{ color:var(--ink); font-size:1.1em; }
+    .tNote .fr{ font-family:var(--mathFont); font-size:.9em; color:var(--ink); }
+    .tNote .warn{ color:var(--orange-dark); }
+    .tIn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tVar{ display:inline-flex; align-items:center; gap:6px; font-family:var(--mathFont); font-weight:700; font-size:1.35rem; color:var(--ink); }
+    .tVar .numIn{ width:3.1em; height:42px; font-size:1.3rem; }
+    .tVar[hidden]{ display:none; }
+    .tGo{ margin-left:auto; appearance:none; border:none; border-radius:12px; padding:10px 15px; font-weight:950; font-size:.9rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 8px 18px rgba(37,99,235,.25); }
+    .tGo:hover{ transform:translateY(-1px); }
+    .tChips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .tChips .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:1rem; padding:5px 10px; }
+    .tChips .chipBtn .lv{ font-size:1.05em; }
+    .tWrap{ flex:1 1 auto; min-height:96px; overflow:auto; margin-top:11px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .tTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; color:var(--ink); }
+    .tTab th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-size:1.02rem; font-weight:700; padding:7px 6px; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+    .tTab th .fr{ font-size:.92em; }
+    .tTab td{ text-align:center; padding:7px 6px; font-size:1.12rem; border-top:1px solid #eef2f6; cursor:pointer; white-space:nowrap; }
+    .tTab tbody tr:first-child td{ border-top:none; }
+    .tTab tbody tr:hover td{ background:#f8fafc; }
+    .tTab tr.sel td{ background:#eef2ff; }
+    .tTab .ok{ color:var(--ans); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .no{ color:var(--mis); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .hid{ color:var(--line-soft); }
+    .tTab th.an{ color:var(--ans); } .tTab th.ms, .tTab td.ms{ color:var(--mis); }
+    .tTab td.empty{ cursor:default; font-family:var(--uiFont); font-size:.82rem; font-weight:750; color:var(--line-soft); padding:16px 12px; white-space:normal; }
+    .tTab td.empty:hover{ background:none; }
+    .tWork{ margin-top:10px; padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont);
+      font-weight:700; font-size:1.08rem; color:var(--line); line-height:1.5; }
+    .tWork[hidden]{ display:none; }
+    .tWork .row{ display:flex; align-items:center; flex-wrap:wrap; gap:.12em .25em; }
+    .tWork .row + .row{ margin-top:4px; }
+    .tWork .sg{ display:inline-flex; align-items:center; gap:.25em; white-space:nowrap; }
+    .tWork .lbl{ font-family:var(--uiFont); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--line-soft); width:100%; }
+    .tWork .both{ font-family:var(--uiFont); font-size:.84rem; font-weight:900; color:var(--ans); }
+
+    @keyframes hpulse{ 0%{ transform:scale(1); opacity:.5; } 100%{ transform:scale(2.2); opacity:0; } }
+    .hPulse{ transform-box:fill-box; transform-origin:center; animation:hpulse 1.7s ease-out infinite; }
+    @media (prefers-reduced-motion:reduce){ .hPulse{ animation:none; opacity:0; } }
+
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(270px,48vw,440px); }
+      .side{ min-height:0; }
+      .testCard{ flex:none; }
+      .tWrap{ flex:none; max-height:300px; }
+    }
+    @media (max-width:700px){
+      .boardMain{ flex-direction:column; }
+      .boardMain .boardWrap{ flex:none; height:clamp(240px,72vw,380px); }
+      .workCol{ flex:none; border-left:none; border-top:1px solid var(--border); padding:8px 0 2px; align-items:center; }
+      .wHead{ align-self:flex-start; }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(340px,92vw); right:auto; left:50%; transform:translateX(-50%); } }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Algebraic Fractions</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask">
+                <option value="mix" selected>A mix of everything</option>
+                <option value="same">Same denominators</option>
+                <option value="rel">One denominator a multiple of the other</option>
+                <option value="unrel">Different denominators</option>
+                <option value="whole">A whole and a fraction</option>
+                <option value="two">Two pronumerals</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Pronumerals</span>
+              <select id="letSel" aria-label="Which letters to use">
+                <option value="mix" selected>Mixed letters</option>
+                <option value="xy">x (and y) only</option>
+              </select>
+            </label>
+            <label class="sw"><input type="checkbox" id="negToggle"><span class="track"></span><span>Negative answers when subtracting</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="selRow"><span>Rename using</span>
+              <select id="denSel" aria-label="Which common denominator to use">
+                <option value="lcm" selected>Smallest common denominator</option>
+                <option value="prod">Multiply the denominators</option>
+              </select>
+            </label>
+            <p class="settingsNote">Multiplying the denominators can leave a Simplify step at the end. Change it in the middle of a question to compare the two ways. Questions with two pronumerals always use the smallest.</p>
+            <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <p class="settingsNote">Adding: a step shows where &ldquo;add the tops, add the bottoms&rdquo; lands, and the panel gives it its own column, which never matches.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Worksheet Creator<small>Algebraic Techniques A: algebraic fractions and expanding, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Student Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/adding-fractions/">Adding and Subtracting Fractions<small>The same moves with numbers: the whole is 1, not <i>x</i></small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/collecting-like-terms/">Collecting Like Terms<small>Only like terms can be counted together</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/algebra/substitution/">Substitution in Algebra<small>Put a number in place of the letter</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Adding or subtracting">
+            <button class="modeBtn" id="modeAdd" role="tab" aria-selected="true" type="button" title="Adding (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="txt">Adding<small>join the lengths</small></span>
+            </button>
+            <button class="modeBtn" id="modeSub" role="tab" aria-selected="false" type="button" title="Subtracting (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
+              <span class="txt">Subtracting<small>take a length away</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA5-ALG-C-01</span>
+            <button class="ownBtn" id="varyBtn" type="button" title="Watch the pronumeral change (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Vary <i class="lv" id="varyL">x</i></span></button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle">Your own question</div>
+                <div class="ownEq">
+                  <span class="oFr"><span class="oTop"><input id="oC1" type="number" inputmode="numeric" aria-label="First numerator: the number"><select id="oL1" aria-label="First numerator: the letter"></select></span><span class="bar"></span><input id="oD1" type="number" inputmode="numeric" aria-label="First denominator"></span>
+                  <select class="opSel" id="oOp" aria-label="Add or subtract"><option value="+">+</option><option value="-">&minus;</option></select>
+                  <span class="oFr"><span class="oTop"><input id="oC2" type="number" inputmode="numeric" aria-label="Second numerator: the number"><select id="oL2" aria-label="Second numerator: the letter"></select></span><span class="bar"></span><input id="oD2" type="number" inputmode="numeric" aria-label="Second denominator"></span>
+                </div>
+                <p class="settingsNote">Put 1 on the bottom for a whole term, like 2<i>x</i>. Choose a different letter for the second one for two pronumerals.</p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="Bars of length x cut into equal pieces, joined on a number line"></svg>
+          </div>
+          <div class="workCol" id="workCol" aria-label="The working">
+            <div class="wHead">The working</div>
+            <div class="workIn" id="workIn"></div>
+            <div class="wNote" id="wNote"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card panel testCard" aria-label="Test it with numbers">
+          <div class="pHead"><span class="pTitle">Test it with numbers</span><button class="probeX" id="probeX" type="button" hidden title="Let the pronumeral be any length again (Esc)">&times; Let <i class="lv" id="probeXL">x</i> vary</button></div>
+          <p class="tNote" id="tNote"></p>
+          <div class="tIn">
+            <label class="tVar" id="vxWrap"><i class="lv" id="vxL">x</i> = <input class="numIn" id="vx" inputmode="numeric" autocomplete="off" aria-label="A value for the first pronumeral"></label>
+            <label class="tVar" id="vyWrap" hidden><i class="lv" id="vyL">y</i> = <input class="numIn" id="vy" inputmode="numeric" autocomplete="off" aria-label="A value for the second pronumeral"></label>
+            <button class="tGo" id="tryBtn" type="button">Try it</button>
+          </div>
+          <div class="tChips" id="tChips"></div>
+          <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
+          <div class="tWork" id="tWork" hidden></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true">+</div>
+          <div class="qWho"><span id="qTitle">Write as a single fraction</span><small id="qSub">Adding algebraic fractions</small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"><span class="wexp" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="wexp" id="qFlyIn"></span></div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* a sub-phase of a step's entry: 0 before a, 1 after b, linear between (each phase eases itself) */
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ const t = a % b; a = b; b = t; } return a; }
+  const lcm = (a, b) => a / gcd(a, b) * b;
+
+  /* exact numbers for the table: [numerator, denominator] */
+  const rat = (n, d) => { if(d == null) d = 1; if(d < 0){ n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; };
+  const rAdd = (a, b) => rat(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+  const rEq = (a, b) => a[0] * b[1] === b[0] * a[1];
+
+  const ORD = { 1:"whole", 2:"half", 3:"third", 4:"quarter", 5:"fifth", 6:"sixth", 7:"seventh", 8:"eighth", 9:"ninth", 10:"tenth", 11:"eleventh", 12:"twelfth",
+    13:"thirteenth", 14:"fourteenth", 15:"fifteenth", 16:"sixteenth", 18:"eighteenth", 20:"twentieth", 21:"twenty-first", 22:"twenty-second", 24:"twenty-fourth" };
+  const ord = d => ORD[d] || d + "th";
+  const ordPl = d => d === 2 ? "halves" : ord(d) + "s";
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const minus = n => n < 0 ? "−" + Math.abs(n) : String(n);
+
+  /* ---------------- maths in HTML ---------------- */
+  const LV = l => `<i class="lv">${l}</i>`;
+  const cf = c => c === 1 ? "" : String(c);
+  const hf = (n, d, cls) => `<span class="fr${cls ? " " + cls : ""}"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+  const hNum = (c, l) => cf(c) + LV(l);
+  function hTerm(T, cls){ return T.d === 1 ? `<span class="${cls || ""}">${hNum(T.c, T.l)}</span>` : hf(hNum(T.c, T.l), T.d, cls); }
+  /* a renamed fraction with ×k (or ÷k) on its top and bottom */
+  function hMk(c, l, d, k, cls, sym){
+    const f = d === 1 ? hNum(c, l) : hf(hNum(c, l), d);
+    if(k === 1 || d === 1) return `<span class="${cls || ""}">${f}</span>`;
+    return `<span class="frm ${cls || ""}">${f}<span class="mks"><span>${sym || "×"}${k}</span><span>${sym || "×"}${k}</span></span></span>`;
+  }
+  /* n·l/d for any whole n */
+  function hLin(n, d, l, cls){
+    if(n === 0) return `<span class="${cls || ""}">0</span>`;
+    return (n < 0 ? `<span class="${cls || ""}">−</span>` : "") + hTerm({ c:Math.abs(n), l, d }, cls);
+  }
+  /* (n1·lx ± n2·ly)/d, with n2 carrying its sign */
+  function hTwo(n1, n2, d, lx, ly, cls){
+    const num = `${hNum(n1, lx)}<span class="op">${n2 < 0 ? "−" : "+"}</span>${hNum(Math.abs(n2), ly)}`;
+    return d === 1 ? `<span class="${cls || ""}">${num}</span>` : hf(num, d, cls);
+  }
+  /* an exact number: whole, or a mixed number */
+  function hRat(r){
+    const n = r[0], d = r[1];
+    if(d === 1) return minus(n);
+    const a = Math.abs(n), w = Math.floor(a / d), f = a - w * d;
+    return (n < 0 ? "−" : "") + (w ? w : "") + hf(f, d, "sm");
+  }
+  const hRatP = r => r[0] < 0 ? "(" + hRat(r) + ")" : hRat(r);
+
+  /* ---------------- state ---------------- */
+  const STORE = "mmt.algebraicFractions.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, R:null, speed:1, settle:0,
+    v:{}, sh:{},                                  /* each pronumeral's free length, and the length drawn now (fractions of the slot) */
+    probe:{ on:false, val:{}, w:0 }, drag:null, dragged:false,
+    rows:[], sel:-1, note:"", lastSig:"", vary:null,
+    set:{ mode:"add", kind:"mix", den:"lcm", letters:"mix", neg:false, miscon:false }
+  };
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && sv.set) Object.assign(S.set, sv.set);
+    if(sv && sv.dragged) S.dragged = true;
+  } catch(e){}
+  if(S.set.mode !== "sub") S.set.mode = "add";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, dragged:S.dragged })); } catch(e){} };
+  const VMIN = .3;
+
+  /* ---------------- questions ---------------- */
+  const SHORT = { same:"Same denominators", rel:"Related denominators", unrel:"Different denominators", whole:"A whole and a fraction", two:"Two pronumerals" };
+  const ONE = ["x", "a", "m", "n", "p", "t", "k", "w"];
+  const TWO = [["x", "y"], ["a", "b"], ["m", "n"], ["p", "q"], ["s", "t"]];
+  const oneL = () => S.set.letters === "xy" || Math.random() < .45 ? "x" : pick(ONE);
+  const twoL = () => S.set.letters === "xy" || Math.random() < .45 ? ["x", "y"] : pick(TWO);
+  const PROPER = d => { const a = []; for(let c = 1; c < d; c++) if(gcd(c, d) === 1) a.push(c); return a; };
+  const smallC = d => Math.random() < .55 ? 1 : (pick(PROPER(d).filter(c => c <= 3)) || 1);
+  const REL = [[2, 4], [2, 6], [2, 8], [3, 6], [3, 9], [3, 12], [4, 8], [4, 12], [5, 10], [6, 12], [2, 10]];
+  const UNREL = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 6], [6, 8], [3, 8], [2, 7], [4, 10], [6, 9], [2, 9], [8, 12], [3, 7], [6, 10]];
+  const TWOD = [[2, 3], [2, 5], [3, 4], [2, 4], [3, 6], [4, 6], [2, 6], [3, 5]];
+  function classify(q){
+    if(q.A.l !== q.B.l) return "two";
+    if(q.A.d === 1 || q.B.d === 1) return "whole";
+    if(q.A.d === q.B.d) return "same";
+    return q.A.d % q.B.d === 0 || q.B.d % q.A.d === 0 ? "rel" : "unrel";
+  }
+  function denOf(q){
+    const two = q.A.l !== q.B.l;
+    if(q.A.d === q.B.d) return q.A.d;
+    return S.set.den === "prod" && !two ? q.A.d * q.B.d : lcm(q.A.d, q.B.d);
+  }
+  function derive(q){
+    const A = q.A, B = q.B, two = A.l !== B.l, sgn = q.op === "+" ? 1 : -1;
+    const D = denOf(q), k1 = D / A.d, k2 = D / B.d, N1 = A.c * k1, N2 = B.c * k2;
+    const r = { two, sgn, D, k1, k2, N1, N2, ren:k1 !== 1 || k2 !== 1, same:A.d === B.d };
+    if(!two){ r.S = N1 + sgn * N2; r.g = r.S === 0 ? 1 : gcd(r.S, D); r.rn = r.S / r.g; r.rd = D / r.g; }
+    else { r.g = gcd(gcd(N1, N2), D) || 1; r.rn1 = N1 / r.g; r.rn2 = sgn * N2 / r.g; r.rd = D / r.g; }
+    r.sim = r.g > 1;
+    return r;
+  }
+  function genKind(kind, add){
+    const op = add ? "+" : "-";
+    const wantNeg = !add && S.set.neg && Math.random() < .3;
+    const order = (c1, d1, c2, d2) => {          /* subtracting: the bigger one first, unless a negative answer is wanted */
+      if(add) return [c1, d1, c2, d2];
+      const big = c1 / d1 > c2 / d2;
+      return big !== wantNeg ? [c1, d1, c2, d2] : [c2, d2, c1, d1];
+    };
+    const mk = (c1, l1, d1, c2, l2, d2) => ({ op, A:{ c:c1, l:l1, d:d1 }, B:{ c:c2, l:l2, d:d2 }, kind });
+    const prodOK = p => S.set.den !== "prod" || p[0] * p[1] <= 24;
+    if(kind === "same"){
+      const d = pick([3, 4, 5, 5, 6, 7, 8, 9, 10]), l = oneL(), P = PROPER(d);
+      const [c1, , c2] = order(pick(P), d, pick(P), d);
+      return mk(c1, l, d, c2, l, d);
+    }
+    if(kind === "rel" || kind === "unrel"){
+      let p = pick((kind === "rel" ? REL : UNREL).filter(prodOK));
+      if(Math.random() < .5) p = [p[1], p[0]];
+      const l = oneL(), o = order(smallC(p[0]), p[0], smallC(p[1]), p[1]);
+      return mk(o[0], l, o[1], o[2], l, o[3]);
+    }
+    if(kind === "whole"){
+      const l = oneL(), d = pick([2, 3, 3, 4, 4, 5, 6]), c = smallC(d), w = add ? (Math.random() < .8 ? 1 : 2) : pick([1, 1, 2]);
+      if(add && Math.random() < .3) return mk(c, l, d, w, l, 1);
+      if(wantNeg) return mk(c, l, d, 1, l, 1);
+      return mk(w, l, 1, c, l, d);
+    }
+    /* two pronumerals: the same denominator sometimes, so "same denominator, not like terms" comes up */
+    const L = twoL();
+    if(Math.random() < .22){ const d = pick([3, 4, 5]); return mk(smallC(d), L[0], d, smallC(d), L[1], d); }
+    let p = pick(TWOD); if(Math.random() < .5) p = [p[1], p[0]];
+    return mk(Math.random() < .75 ? 1 : smallC(p[0]), L[0], p[0], Math.random() < .75 ? 1 : smallC(p[1]), L[1], p[1]);
+  }
+  const qSig = q => `${q.A.c}${q.A.l}/${q.A.d}${q.op}${q.B.c}${q.B.l}/${q.B.d}`;
+  function okQ(q, own){
+    const r = derive(q), add = q.op === "+";
+    if(r.D > 24 || r.N1 + r.N2 > 36) return false;
+    if(!r.two && r.S === 0) return false;
+    if(!own && !add && !r.two && r.S < 0 && !S.set.neg) return false;
+    if(q.A.c > 2 * q.A.d || q.B.c > 2 * q.B.d) return false;
+    if(!r.two && Math.abs(r.S) > 2 * r.D) return false;
+    if(!own && qSig(q) === S.lastSig) return false;
+    return true;
+  }
+  function makeQ(){
+    const add = S.set.mode === "add";
+    for(let t = 0; t < 400; t++){
+      let kind = S.set.kind;
+      if(kind === "mix"){ const x = Math.random(); kind = x < .13 ? "same" : x < .38 ? "rel" : x < .7 ? "unrel" : x < .83 ? "whole" : "two"; }
+      const q = genKind(kind, add);
+      if(q && okQ(q)) return q;
+    }
+    return add ? { op:"+", A:{ c:1, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" } : { op:"-", A:{ c:2, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" };
+  }
+  const letters = () => S.q.A.l === S.q.B.l ? [S.q.A.l] : [S.q.A.l, S.q.B.l];
+  const vmax = () => Math.max(12, 2 * S.R.D);       /* the biggest value the board can draw */
+
+  /* lengths, in slots (one slot = the longest a pronumeral can be drawn) */
+  function measure(v){
+    const q = S.q, A = q.A, B = q.B, sg = q.op === "+" ? 1 : -1;
+    const a = A.c / A.d * v[A.l], b = B.c / B.d * v[B.l];
+    return { a, b, ans:a + sg * b, rowA:Math.max(1, Math.ceil(A.c / A.d)) * v[A.l], rowB:Math.max(1, Math.ceil(B.c / B.d)) * v[B.l],
+      mis:sg > 0 ? (A.c * v[A.l] + B.c * v[B.l]) / (A.d + B.d) : null };
+  }
+  function range(){
+    const lo0 = Math.min(VMIN, 1 / vmax());                /* a number from the panel can be shorter than a drag can make it */
+    const L = letters(), C = L.length === 1 ? [[lo0], [1]] : [[lo0, lo0], [lo0, 1], [1, lo0], [1, 1]];
+    let lo = 0, hi = 1;
+    C.forEach(c => {
+      const v = {}; L.forEach((l, i) => { v[l] = c[i]; });
+      const m = measure(v);
+      [m.a, m.ans, m.rowA, m.rowB, m.mis].forEach(z => { if(z == null) return; hi = Math.max(hi, z); lo = Math.min(lo, z); });
+    });
+    return { lo:lo < 0 ? lo - .015 : 0, hi };
+  }
+
+  /* exact values for the table */
+  function qVal(v){ const A = S.q.A, B = S.q.B, t1 = rat(A.c * v[A.l], A.d), t2 = rat(B.c * v[B.l], B.d); return S.R.sgn > 0 ? rAdd(t1, t2) : rAdd(t1, [-t2[0], t2[1]]); }
+  function aVal(v){ const r = S.R, q = S.q; return r.two ? rat(r.rn1 * v[q.A.l] + r.rn2 * v[q.B.l], r.rd) : rat(r.rn * v[q.A.l], r.rd); }
+  function mVal(v){ const A = S.q.A, B = S.q.B; return rat(A.c * v[A.l] + B.c * v[B.l], A.d + B.d); }
+  function hQ(){ const q = S.q, add = q.op === "+"; return `${hTerm(q.A, "cA")}<span class="op">${add ? "+" : "−"}</span>${hTerm(q.B, add ? "cB" : "cT")}`; }
+  function hAns(cls){ const r = S.R, q = S.q; return r.two ? hTwo(r.rn1, r.rn2, r.rd, q.A.l, q.B.l, cls) : hLin(r.rn, r.rd, q.A.l, cls); }
+  function hMis(cls){
+    const A = S.q.A, B = S.q.B;
+    return A.l === B.l ? hf(hNum(A.c + B.c, A.l), A.d + B.d, cls) : hf(`${hNum(A.c, A.l)}<span class="op">+</span>${hNum(B.c, B.l)}`, A.d + B.d, cls);
+  }
+
+  /* ---------------- the steps ---------------- */
+  let ST = [], IDX = {};
+  function buildSteps(){
+    const r = S.R, add = S.q.op === "+";
+    const ids = ["card", "read", "join"];
+    if(S.set.miscon && add) ids.push("mis");
+    if(r.ren) ids.push("ren");
+    ids.push("cnt");
+    if(r.sim) ids.push("sim");
+    ids.push("ans");
+    IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
+    ST = ids.map(id => { const t = stepText(id); t.tip = glue(t.tip); t.t = glue(t.t); return Object.assign({ id }, t); });
+  }
+  const lastStep = () => ST.length - 1;
+  /* a fraction keeps the punctuation after it on its own line */
+  const glue = h => (h || "").replace(/(<span class="fr[^"]*"><span class="fn">[\s\S]*?<\/span><span class="fd">[^<]*<\/span><\/span>)([.,:;?])/g, '<span class="nw">$1$2</span>');
+  function stepA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  /* on screen during its own step only, fading out over the start of the next one */
+  function onlyA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step === i) return seg(S.pr, a, b);
+    if(S.step === i + 1) return 1 - seg(S.pr, 0, .3);
+    return 0;
+  }
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  function stepText(id){
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B;
+    const hA = hTerm(A, "cA"), hB = hTerm(B, add ? "cB" : "cT"), l = A.l, L = LV(l), L1 = LV(A.l), L2 = LV(B.l);
+    const unit = (ll, d) => hf(LV(ll), d);
+    const pw = T => T.d === 1 ? `a whole ${LV(T.l)}` : `${ordPl(T.d)} of ${LV(T.l)}`;
+    let tip = "";
+    switch(id){
+      case "card": return { t:"The question", tip:"", btn:"Start" };
+      case "read": {
+        if(r.two) return { t:`${L1} and ${L2} can change`, btn:"Start", dur:3300,
+          tip:`${L1} and ${L2} are different pronumerals: they can be different lengths, and each one can change on its own. Drag the end of either bar.` };
+        const means = (T, first) => T.d === 1 ? (T.c === 1 ? `${L} is the whole bar` : `${hTerm(T, T === A ? "cA" : add ? "cB" : "cT")} is ${T.c === 2 ? "two" : T.c} whole ${L} bars`)
+          : `${hTerm(T, T === A ? "cA" : add ? "cB" : "cT")} is ${T.c === 1 ? "one" : T.c} of ${T.d} equal pieces${first || A.d === 1 ? ` of ${L}` : ""}`;
+        tip = `${cap(means(A, true))}, and ${means(B, false)}. We don't know how long ${L} is: it can be any length. Drag the end of a bar.`;
+        return { t:"What they mean", tip, btn:"Start", dur:3100 };
+      }
+      case "join": {
+        const diff = r.two
+          ? (A.d === B.d ? `Both are ${ordPl(A.d)}, but ${ordPl(A.d)} of ${L1} and ${ordPl(B.d)} of ${L2} are different sizes` : `${cap(pw(A))} and ${pw(B)} are different sizes`)
+          : `${cap(pw(A))} and ${pw(B)} are different sizes`;
+        if(add) tip = `Put ${hB} on the end of ${hA}. ` + (!r.two && r.same ? `Every piece is ${unit(l, A.d)}, so we can just count them.` : `${diff}, so the total has no name yet.`);
+        else tip = `Start with ${hA} and take ${hB} off the end. ` + (!r.two && r.same ? `Every piece is ${unit(l, A.d)}, so we can count back.` : `${diff}, so what is left has no name yet.`)
+          + (!r.two && r.S < 0 ? " The take-away is longer, so it reaches past 0." : "");
+        return { t:add ? "Join the pieces" : "Take it away", tip, btn:add ? "Join" : "Take away", dur:1900 };
+      }
+      case "mis": {
+        const hm = hMis("cM");
+        if(r.two) tip = `Adding the tops and the bottoms gives ${hm}. That is shorter than the two pieces joined, whatever ${L1} and ${L2} are. Drag them and see.`;
+        else {
+          const va = A.c / A.d, vb = B.c / B.d;
+          tip = va === vb ? `Adding the tops and the bottoms gives ${hm}: no longer than ${hA} on its own. Joining two pieces has to make something longer.`
+            : `Adding the tops and the bottoms gives ${hm}. It lands short of ${va > vb ? hA : hB} on its own, and joining two lengths can't make something shorter.`;
+        }
+        return { t:"A tempting mistake", tip, btn:"The mistake", dur:1600 };
+      }
+      case "ren": {
+        const D = r.D;
+        const cut = (T, k) => T.d === 1 ? `cut the whole ${LV(T.l)} into ${k} ${ordPl(D)}` : `cut each ${ord(T.d)}${r.two ? " of " + LV(T.l) : ""} into ${k}`;
+        if(r.two){
+          tip = cap([r.k1 > 1 ? cut(A, r.k1) : null, r.k2 > 1 ? cut(B, r.k2) : null].filter(Boolean).join(" and "))
+            + `. Both are now ${ordPl(D)}, but a ${ord(D)} of ${L1} and a ${ord(D)} of ${L2} are different sizes.`;
+        } else if(r.k1 > 1 && r.k2 > 1) tip = `${cap(cut(A, r.k1))} and ${cut(B, r.k2)}. Every piece is now ${unit(l, D)}: nothing moved and nothing grew.`;
+        else {
+          const T = r.k1 > 1 ? A : B, O = r.k1 > 1 ? B : A, k = r.k1 > 1 ? r.k1 : r.k2;
+          tip = `The ${ordPl(O.d)} already fit. ${cap(cut(T, k))}, so every piece is ${unit(l, D)}. Nothing moved and nothing grew.`;
+        }
+        return { t:r.two ? `Rename in ${ordPl(D)}` : `Rename in ${ordPl(D)} of ${L}`, tip, btn:"Rename", dur:2100 };
+      }
+      case "cnt": {
+        if(r.two){
+          tip = `${r.N1} ${r.N1 === 1 ? "piece" : "pieces"} of ${unit(A.l, r.D)} and ${r.N2} of ${unit(B.l, r.D)}. They are different sizes, so ${r.N1} and ${r.N2} can't be ${add ? "added" : "subtracted"}: the answer keeps both terms over ${r.D}.`;
+          return { t:"Count each kind", tip, btn:"Count", dur:clamp(900 + 260 * (r.N1 + r.N2), 1600, 3600) };
+        }
+        const list = []; for(let j = 1; j <= r.N2; j++) list.push(minus(r.N1 + r.sgn * j));
+        const said = list.length <= 6 ? list.join(", ") : `${list[0]}, ${list[1]}, … ${list[list.length - 1]}`;
+        tip = `Every piece is ${unit(l, r.D)}. Count ${add ? "on" : "back"} ${r.N2} from ${r.N1}: ${said}.` + (r.S < 0 ? " We passed 0, so the answer is negative." : "");
+        return { t:add ? "Count on" : "Count back", tip, btn:add ? "Count" : "Count back", dur:clamp(800 + 330 * r.N2, 1500, 3800) };
+      }
+      case "sim": {
+        const g = r.g;
+        if(r.two) tip = `Every term on the top and the bottom shares a factor of ${g}. Group the pieces in ${g}s and divide them all by ${g}.`;
+        else tip = r.rd === 1 ? `Every ${g} pieces of ${unit(l, r.D)} make a whole ${L}. Divide the top and the bottom by ${g}.`
+          : `Every ${g} pieces of ${unit(l, r.D)} make one piece of ${unit(l, r.rd)}. Divide the top and the bottom by ${g}.`;
+        return { t:"Simplify", tip, btn:"Simplify", dur:2000 };
+      }
+      case "ans": {
+        if(r.two) tip = `Watch ${L1} and ${L2} change (press Vary to see it again): the pieces stretch, and the counts stay the same. So the answer is true for every value of ${L1} and ${L2}.`;
+        else tip = `Watch ${L} change (press Vary ${L} to see it again): every piece stretches with it, and the answer is still ${hAns("cG")}. So it is true for every value of ${L}.`;
+        return { t:r.two ? `True for every ${L1} and ${L2}` : `True for every ${L}`, tip, btn:"Answer", dur:2900 };
+      }
+    }
+    return { t:"", tip:"", btn:"Next" };
+  }
+
+  /* ---------------- the working, built line by line ---------------- */
+  let WL = [];
+  function buildWork(){
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, cB = add ? "cB" : "cT";
+    const op = `<span class="op">${add ? "+" : "−"}</span>`;
+    const L = [];
+    L.push({ s:"read", cls:"", html:`<span class="eq"></span><span class="wexp" id="wQ">${hQ()}</span>` });
+    if(IDX.mis != null) L.push({ s:"mis", cls:"misL", html:`<span class="eq">≠</span>${hMis("")}` });
+    if(r.ren) L.push({ s:"ren", cls:"", html:`<span class="eq">=</span>${hMk(r.N1, A.l, r.D, r.k1, "cA")}${op}${hMk(r.N2, B.l, r.D, r.k2, cB)}` });
+    L.push({ s:"cnt", cls:"", html:`<span class="eq">=</span>${r.two ? hTwo(r.N1, r.sgn * r.N2, r.D, A.l, B.l, "") : hLin(r.S, r.D, A.l, "")}` });
+    if(r.sim){
+      const body = r.two ? hTwo(r.rn1, r.rn2, r.rd, A.l, B.l, "")
+        : (r.rn < 0 ? "−" : "") + hMk(Math.abs(r.rn), A.l, r.rd, r.g, "", "÷");
+      L.push({ s:"sim", cls:"", html:`<span class="eq">=</span>${body}` });
+    }
+    WL = L;
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${x.html}</div>`).join("");
+    $("wNote").innerHTML = "";
+    workFit = "";
+  }
+  const lineStep = { read:"read", join:"read", mis:"mis", ren:"ren", cnt:"cnt", sim:"sim" };
+  let workFit = "";
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const key = qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s");
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const stacked = col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    let f = clamp(Math.min(col.clientWidth / 7.6, stacked ? 27 : 36) * fz, 17, 44);
+    inn.style.setProperty("--wf", f + "px");
+    let need = 0; [...inn.children].forEach(c => { need = Math.max(need, c.scrollWidth); });
+    const room = col.clientWidth - 18;
+    if(need > room && need > 0) f = Math.max(13, f * room / need);
+    /* and the height: every line is laid out from the start, so nothing shifts as they appear */
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 60, hRoom = col.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(13, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, m = introM(), id = ST[S.step] ? ST[S.step].id : "card";
+    const curS = lineStep[id];
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      let a;
+      if(x.s === "read") a = m >= .3 ? 1 : 0;              /* the card's words land here */
+      else if(x.s === "mis") a = stepA("mis", .38, .72);
+      else if(x.s === "ren") a = stepA("ren", .64, .95);
+      else if(x.s === "cnt") a = stepA("cnt", .8, 1);
+      else a = stepA(x.s, .62, .92);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      const last = i === WL.length - 1;
+      el.classList.toggle("cur", x.s === curS && !(id === "ans" && last));
+      el.classList.toggle("ansL", id === "ans" && last);
+      if(x.s === "mis") el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
+    });
+    const r = S.R, q = S.q;
+    const note = id === "ans" ? (r.two ? `True for every ${LV(q.A.l)} and ${LV(q.B.l)}` : `True for every ${LV(q.A.l)}`) : "";
+    const wn = $("wNote");
+    if(wn.dataset.sig !== note){ wn.innerHTML = note; wn.dataset.sig = note; }
+    wn.style.opacity = id === "ans" ? ease(seg(S.pr, .2, .45)).toFixed(3) : "0";
+  }
+
+  /* ---------------- the question card ---------------- */
+  function paintCard(){
+    const q = S.q, add = q.op === "+", two = q.A.l !== q.B.l;
+    $("qExp").innerHTML = hQ(); $("qFlyIn").innerHTML = hQ();
+    $("qAva").textContent = add ? "+" : "−";
+    $("qSub").textContent = add ? "Adding algebraic fractions" : "Subtracting algebraic fractions";
+    $("qTag").textContent = q.kind === "own" ? "Your own" : SHORT[q.kind] || SHORT[classify(q)];
+    $("qNote").innerHTML = two ? `${LV(q.A.l)} and ${LV(q.B.l)} can be any numbers.` : `${LV(q.A.l)} can be any number.`;
+    $("qStart").innerHTML = "Start &#9656;";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const fly = $("qFly"), src = $("qExp"), tgt = $("wQ");
+    const flying = m > 0 && m < .3 && tgt && !reduceMotion;
+    if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
+    fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
+    const e = ease(seg(m, 0, .3));
+    const sr = src.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const Fc = parseFloat(getComputedStyle(src).fontSize), Ft = parseFloat(getComputedStyle(tgt).fontSize);
+    const s0 = src.offsetWidth ? sr.width / src.offsetWidth : 1;
+    fly.style.fontSize = Fc + "px";
+    const s = lerp(s0, Ft / Fc, e);
+    fly.style.transform = `translate(${lerp(sr.left, tr.left, e).toFixed(2)}px, ${lerp(sr.top, tr.top, e).toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+
+  /* ---------------- the step text: one height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";            /* repaint after measuring */
+    hint.style.minHeight = mx + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* ---------------- the board ---------------- */
+  function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
+  const tw = s => [...String(s)].reduce((a, ch) => a + (ch === " " ? .27 : /[a-z]/.test(ch) ? .5 : ch === "+" || ch === "−" || ch === "=" ? .62 : ch === "(" || ch === ")" ? .33 : .52), 0);
+  /* text with every letter in italics */
+  function mtext(p, str, x, y, size, fill, anchor, op){
+    const t = E("text", { x, y, "font-size":size.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op }, p);
+    String(str).split(/([a-z])/).forEach(s => { if(!s) return; const sp = E("tspan", /^[a-z]$/.test(s) ? { "font-style":"italic" } : {}, t); sp.textContent = s; });
+    return t;
+  }
+  function mfrac(p, num, den, x, y, size, fill, anchor, op){
+    const w = Math.max(tw(num), tw(String(den))) * size + size * .3;
+    const cx = anchor === "start" ? x + w / 2 : anchor === "end" ? x - w / 2 : x;
+    const g = E("g", { opacity:op }, p);
+    mtext(g, num, cx, y - size * .6, size, fill);
+    E("line", { x1:cx - w / 2, x2:cx + w / 2, y1:y, y2:y, stroke:fill, "stroke-width":Math.max(1.6, size * .075).toFixed(2), "stroke-linecap":"round" }, g);
+    mtext(g, den, cx, y + size * .63, size, fill);
+    return w;
+  }
+  /* a term c·l/d (or a signed n·l/d) */
+  function mterm(p, c, l, d, x, y, size, fill, anchor, op){
+    const num = (c < 0 ? "−" : "") + cf(Math.abs(c)) + l;
+    if(d === 1){ mtext(p, num, x, y, size * 1.05, fill, anchor, op); return tw(num) * size; }
+    return mfrac(p, num, d, x, y, size, fill, anchor, op);
+  }
+  function brace(p, x1, x2, y, h, col, op){
+    if(x2 - x1 < 6) return;
+    const m = (x1 + x2) / 2, q = Math.min(h, (x2 - x1) / 4), hy = y + h * .5;
+    const d = `M${x1},${y} Q${x1},${hy} ${x1 + q},${hy} L${m - q},${hy} Q${m},${hy} ${m},${y + h} Q${m},${hy} ${m + q},${hy} L${x2 - q},${hy} Q${x2},${hy} ${x2},${y}`;
+    E("path", { d, fill:"none", stroke:col, "stroke-width":1.7, "stroke-linejoin":"round", "stroke-linecap":"round", opacity:op }, p);
+  }
+  function pill(p, x, y, w, h, fill, op){ return E("rect", { x:x - w / 2, y:y - h / 2, width:w, height:h, rx:h / 2, fill, opacity:op }, p); }
+
+  let G = null;
+  function geom(){
+    const wrap = $("boardWrap");
+    const W = Math.max(240, wrap.clientWidth), H = Math.max(180, wrap.clientHeight);
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const fs = clamp(Math.min(W / 36, H / 18), 11.5, 26) * fz;
+    const braceH = fs * 1.95, rowGap = fs * .35, arcH = fs * 3.2, gapL = fs * .45, lineLab = fs * 1.5, rulerH = fs * 2.9, padT = fs * .35, padB = fs * .15;
+    const fixed = padT + 2 * braceH + rowGap + arcH + gapL + lineLab + rulerH + padB;
+    const barH = clamp((H - fixed) / 3, 15, fs * 3);
+    const extra = Math.max(0, H - fixed - 3 * barH);
+    const yA = padT + extra * .38, yB = yA + barH + braceH + rowGap, yJ = yB + barH + braceH + arcH, yL = yJ + barH + gapL, yR = yL + lineLab + fs * 1.1;
+    const labW = fs * 3.6, padL = fs * .2, padR = fs * 1.9;
+    const rg = range();
+    const slot = (W - padL - labW - padR) / (rg.hi - rg.lo);
+    const X0 = padL + labW - rg.lo * slot;
+    G = { W, H, fs, barH, braceH, arcH, yA, yB, yJ, yL, yR, labW, padL, slot, X0, lo:rg.lo, hi:rg.hi, rx:Math.min(8, barH * .24), hd:[], grab:[] };
+  }
+  const X = u => G.X0 + u * G.slot;
+
+  /* x breathes: once as the bars arrive ("it can be any length"), and once at the answer ("and the count stays") */
+  function breath(l){
+    if(reduceMotion || S.drag || S.vary || S.probe.on || S.probe.w > .01) return 0;
+    const L = letters(), i = L.indexOf(l), two = L.length > 1;
+    const bump = (t, a, b) => { const s = seg(t, a, b); return s > 0 && s < 1 ? Math.sin(Math.PI * s) : 0; };
+    let p = 0;
+    if(S.step === IDX.read) p = two ? bump(S.pr, i ? .85 : .7, i ? 1 : .85) : bump(S.pr, .72, 1);
+    else if(S.step === IDX.ans) p = two ? bump(S.pr, i ? .68 : .38, i ? .98 : .68) : bump(S.pr, .38, .98);
+    if(!p) return 0;
+    const v = S.sh[l], amp = v > .72 ? -.26 : Math.min(.32, 1 / v - 1);
+    return amp * p;
+  }
+  const vNow = l => clamp(S.sh[l] * (1 + breath(l)), .05, 1.0001);
+
+  function renderBoard(){
+    geom();
+    const svg = $("board");
+    svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    svg.textContent = "";
+    if(S.step === 0 || !S.q) return;
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, fs = G.fs, bh = G.barH, D = r.D;
+    const d = E("defs", {}, svg);
+    const pat = E("pattern", { id:"hatch", width:8, height:8, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)" }, d);
+    E("rect", { width:8, height:8, fill:"rgba(219,39,119,.15)" }, pat);
+    E("line", { x1:0, y1:0, x2:0, y2:8, stroke:"#db2777", "stroke-width":3 }, pat);
+
+    const V = {}; letters().forEach(l => { V[l] = vNow(l); });
+    const M = measure(V);
+    const LA = V[A.l] * G.slot, LB = V[B.l] * G.slot;
+    const uA = LA / D, uB = LB / D;                       /* one renamed piece */
+    const colA = "#7c3aed", colB = add ? "#2563eb" : "#db2777", ink = "#0f172a", soft = "#94a3b8";
+    const rd = stepA("read"), fr = ease(seg(rd, .26, .46)), ct = seg(rd, .42, .58), sh = ease(seg(rd, .54, .68));
+    const jn = stepA("join"), jA = ease(seg(jn, .04, .55)), jB = ease(seg(jn, .32, .9));
+    const rn = stepA("ren"), cn = stepA("cnt"), sm = stepA("sim"), an = stepA("ans");
+    const aOut = ease(seg(an, 0, .3));
+    const cntVis = IDX.cnt == null ? 0 : S.step === IDX.cnt ? 1 : S.step === IDX.cnt + 1 ? 1 - seg(S.pr, 0, .3) : 0;
+    const xmin = X(G.lo), xmax = X(G.hi);
+    const sweep = x => rn <= 0 ? 0 : rn >= 1 ? 1 : clamp((rn - (.06 + .68 * (x - xmin) / Math.max(1, xmax - xmin))) / .14, 0, 1);
+    const simKeep = 1 - ease(seg(sm, .5, .8));
+    const root = E("g", {}, svg);
+
+    /* ---- the number line ---- */
+    const yL = G.yL;
+    const gl = E("g", { opacity:fr.toFixed(3) }, root);
+    const lx2 = xmax + fs * 1.3;
+    E("line", { x1:xmin - fs * .2, x2:lx2, y1:yL, y2:yL, stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round" }, gl);
+    E("path", { d:`M${lx2 - fs * .5},${yL - fs * .34} L${lx2},${yL} L${lx2 - fs * .5},${yL + fs * .34}`, fill:"none", stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round", "stroke-linejoin":"round" }, gl);
+    if(!r.two){
+      /* the fine ticks once x is renamed: every piece of x/D */
+      if(rn > 0){
+        const i0 = Math.ceil((xmin - G.X0) / uA - 1e-6), i1 = Math.floor((xmax - G.X0) / uA + 1e-6);
+        if(i1 - i0 < 400) for(let i = i0; i <= i1; i++){
+          if(i % D === 0) continue;
+          const x = G.X0 + i * uA; let a = sweep(x) * .9;
+          if(r.sim && i % r.g !== 0) a *= simKeep;
+          if(a < .02) continue;
+          E("line", { x1:x, x2:x, y1:yL - fs * .24, y2:yL + fs * .24, stroke:soft, "stroke-width":1.4, opacity:a.toFixed(3) }, gl);
+        }
+      }
+      const k0 = Math.ceil((xmin - G.X0) / LA - 1e-6), k1 = Math.floor((xmax + fs - G.X0) / LA + 1e-6);
+      for(let k = k0; k <= k1; k++){
+        const x = G.X0 + k * LA;
+        E("line", { x1:x, x2:x, y1:yL - fs * .42, y2:yL + fs * .42, stroke:"#1e293b", "stroke-width":2.2, "stroke-linecap":"round" }, gl);
+        mtext(gl, k === 0 ? "0" : (k < 0 ? "−" : "") + cf(Math.abs(k)) + A.l, x, yL + fs * 1.05, fs * 1.02, "#334155");
+      }
+    } else {
+      E("line", { x1:G.X0, x2:G.X0, y1:yL - fs * .42, y2:yL + fs * .42, stroke:"#1e293b", "stroke-width":2.2, "stroke-linecap":"round" }, gl);
+      mtext(gl, "0", G.X0, yL + fs * 1.05, fs * 1.02, "#334155");
+    }
+
+    /* ---- the two rows: each pronumeral as a bar of its own ---- */
+    const rowOf = (T, y, L, col, cls, moved) => {
+      const wb = Math.max(1, Math.ceil(T.c / T.d)), k = D / T.d, tot = wb * L * fr;
+      if(tot <= .5) return;
+      const g = E("g", {}, root);
+      mterm(g, T.c, T.l, T.d, G.padL + G.labW * .44, y + bh / 2, fs * 1.18, col, "middle", fr.toFixed(3));
+      for(let w = 0; w < wb; w++){
+        const x = G.X0 + w * L, ww = clamp(tot - w * L, 0, L);
+        if(ww <= 0) break;
+        E("rect", { x, y, width:ww, height:bh, rx:G.rx, fill:"#fff", stroke:"#cbd5e1", "stroke-width":1.6 }, g);
+        for(let i = 1; i < T.d; i++){                       /* its own denominator's cuts */
+          const xi = x + i * L / T.d; if(xi > x + ww - 1) break;
+          const a = clamp((ct - .7 * (i - 1) / Math.max(1, T.d - 1)) / .3, 0, 1); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh / 2 - (bh / 2 - 4) * a, y2:y + bh / 2 + (bh / 2 - 4) * a, stroke:"#cbd5e1", "stroke-width":1.7 }, g);
+        }
+        if(k > 1 && rn > 0) for(let i = 1; i < D; i++){        /* the renamed pieces, faint */
+          if(i % k === 0) continue;
+          const xi = x + i * L / D; if(xi > x + ww - 1) break;
+          const a = sweep(xi); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh * .3, y2:y + bh * .7, stroke:"#cbd5e1", "stroke-width":1.3, opacity:a.toFixed(3) }, g);
+        }
+      }
+      /* where the piece was, once it has gone to the line */
+      if(moved > 0){
+        const wv = T.c / T.d * L;
+        E("rect", { x:G.X0, y:y + 1, width:wv, height:bh - 2, rx:G.rx, fill:col, "fill-opacity":(.07 * moved).toFixed(3), stroke:col, "stroke-width":1.6,
+          "stroke-dasharray":"6 5", "stroke-opacity":(.55 * moved).toFixed(3) }, g);
+      }
+      /* the brace names the whole: x (or x = 12 with a number in) */
+      const by = y + bh + fs * .28;
+      brace(g, G.X0 + 1, G.X0 + L - 1, by, fs * .42, "#64748b", fr.toFixed(3));
+      const lab = S.probe.on && S.probe.val[T.l] != null && S.probe.w > .5 ? `${T.l} = ${S.probe.val[T.l]}` : T.l;
+      mtext(g, lab, G.X0 + L / 2, by + fs * 1.05, fs * 1.08, "#0f172a", "middle", fr.toFixed(3));
+      G.grab.push({ l:T.l, x0:G.X0, x1:G.X0 + wb * L, y0:y, y1:y + bh });
+      if(sh > .4) G.hd.push({ l:T.l, x:G.X0 + L, y:y + bh / 2, r:clamp(bh * .36, 9, 16), col, o:ease(seg(sh, .4, 1)) });
+    };
+    rowOf(A, G.yA, LA, colA, "cA", jA);
+    rowOf(B, G.yB, LB, colB, "cB", jB);
+
+    /* ---- the pieces: in their rows, then on the line ---- */
+    const aLen = M.a * G.slot, bLen = M.b * G.slot;
+    const ansX = X(M.ans), endJ = add ? X(M.a + M.b) : X(M.a - M.b);
+    /* a run of n equal pieces of width u; the old cuts (every k) always show, the new ones sweep in with the rename */
+    function run(p, x, y, n, u, k, opt){
+      const g = E("g", { opacity:opt.op == null ? 1 : opt.op }, p);
+      const w = n * u;
+      E("rect", { x, y, width:Math.max(0, w), height:bh, rx:G.rx, fill:opt.hatch ? "url(#hatch)" : opt.col, "fill-opacity":opt.hatch ? 1 : .9,
+        stroke:opt.hatch ? opt.col : "none", "stroke-width":opt.hatch ? 2.2 : 0 }, g);
+      for(let i = 1; i < n; i++){
+        const xi = x + i * u;
+        let a = i % k === 0 ? 1 : sweep(xi);
+        if(opt.grp && opt.inAns(opt.i0 + i) && (opt.i0 + i) % opt.grp !== 0) a *= simKeep;
+        if(a <= .02) continue;
+        const half = (bh / 2 - 3) * a;
+        E("line", { x1:xi, x2:xi, y1:y + bh / 2 - half, y2:y + bh / 2 + half, stroke:opt.hatch ? opt.col : "#fff", "stroke-width":opt.hatch ? 2 : 2.6,
+          "stroke-linecap":"round", opacity:Math.min(1, a * 1.2).toFixed(3) }, g);
+      }
+      return g;
+    }
+    if(sh > 0){
+      const pg = E("g", { opacity:sh.toFixed(3) }, root);
+      const sgS = r.two ? 1 : Math.sign(r.S) || 1, aS = r.two ? 0 : Math.abs(r.S);
+      const inAns = i => !r.two && (sgS > 0 ? i > 0 && i < aS : i < 0 && i > -aS);
+      const ay = lerp(G.yA, G.yJ, jA) - Math.sin(Math.PI * jA) * fs * .3;
+      run(pg, G.X0, ay, r.N1, uA, r.k1, { col:colA, grp:r.sim && !r.two ? r.g : 0, inAns, i0:0 });
+      const bx1 = add ? G.X0 + aLen : G.X0 + aLen - bLen;
+      const bx = lerp(G.X0, bx1, jB), by = lerp(G.yB, G.yJ, jB) - Math.sin(Math.PI * jB) * fs * .3;
+      run(pg, bx, by, r.N2, uB, r.k2, { col:colB, hatch:!add, grp:r.sim && !r.two ? r.g : 0, inAns, i0:add ? r.N1 : r.N1 - r.N2 });
+      if(r.two && r.sim && sm > 0) {
+        /* two pronumerals: group each kind on its own */
+        const ringsOf = (x0, n, u, col) => { for(let j = 0; j < n / r.g; j++){ const a = seg(sm, .05 + .4 * j / (n / r.g), .14 + .4 * j / (n / r.g)) * (1 - seg(sm, .86, 1)); if(a <= 0) continue;
+          E("rect", { x:x0 + j * r.g * u + 1.5, y:G.yJ - 4, width:r.g * u - 3, height:bh + 8, rx:G.rx + 3, fill:"none", stroke:col, "stroke-width":2.2, "stroke-dasharray":"6 4", opacity:a.toFixed(3) }, pg); } };
+        ringsOf(G.X0, r.N1, uA, ink); ringsOf(bx1, r.N2, uB, ink);
+      }
+      /* subtracting, at the answer: what was taken away fades */
+      if(!add && aOut > 0){
+        const c0 = Math.max(X(M.ans), G.X0), c1 = G.X0 + aLen;
+        if(c1 > c0) E("rect", { x:c0 - 1, y:G.yJ - 2, width:c1 - c0 + 2, height:bh + 4, fill:"#fff", opacity:(.66 * aOut).toFixed(3) }, root);
+      }
+    }
+
+    /* ---- one letter: the answer becomes one bar of its own pieces ---- */
+    const merge = r.two ? 0 : Math.max(r.sim ? ease(seg(sm, .5, .85)) : 0, ease(seg(an, 0, .3)));
+    if(merge > 0 && sh > 0){
+      const n = Math.abs(r.rn), uu = uA * r.g, x0 = Math.min(G.X0, ansX);
+      const g = E("g", { opacity:merge.toFixed(3) }, root);
+      E("rect", { x:x0, y:G.yJ, width:n * uu, height:bh, rx:G.rx, fill:"#16a34a" }, g);
+      for(let i = 1; i < n; i++) E("line", { x1:x0 + i * uu, x2:x0 + i * uu, y1:G.yJ + 3, y2:G.yJ + bh - 3, stroke:"#fff", "stroke-width":2.6, "stroke-linecap":"round" }, g);
+    }
+
+    /* ---- "?": the end of the total has no name yet ---- */
+    const qmA = ease(onlyA("join", .82, 1));
+    if(qmA > 0){
+      const cx = endJ, cy = G.yJ - fs * 1.25;
+      const g = E("g", { opacity:qmA.toFixed(3) }, root);
+      E("line", { x1:cx, x2:cx, y1:cy + fs * .7, y2:G.yJ - 2, stroke:"#db2777", "stroke-width":2 }, g);
+      E("circle", { cx, cy, r:fs * .72, fill:"#fff", stroke:"#db2777", "stroke-width":2.2 }, g);
+      mtext(g, "?", cx, cy + fs * .03, fs * 1.05, "#db2777");
+    }
+
+    /* ---- the tempting mistake: add the tops, add the bottoms ---- */
+    const misA = ease(onlyA("mis", .08, .45));
+    if(misA > 0 && M.mis != null){
+      const g = E("g", { opacity:misA.toFixed(3) }, root);
+      const y = G.yJ - fs * 1.45, h = Math.max(8, bh * .36), w = M.mis * G.slot * ease(seg(onlyA("mis", .1, .55), 0, 1));
+      E("rect", { x:G.X0, y, width:Math.max(0, w), height:h, rx:h / 2, fill:"rgba(220,38,38,.12)", stroke:"#dc2626", "stroke-width":2, "stroke-dasharray":"6 4" }, g);
+      E("line", { x1:G.X0 + w, x2:G.X0 + w, y1:y - fs * .2, y2:G.yJ + bh + 2, stroke:"#dc2626", "stroke-width":2, "stroke-dasharray":"4 3" }, g);
+      const num = A.l === B.l ? cf(A.c + B.c) + A.l : `${cf(A.c)}${A.l} + ${cf(B.c)}${B.l}`;
+      const lw = mfrac(g, num, A.d + B.d, G.X0 + w + fs * .55, y + h / 2, fs * .95, "#dc2626", "start");
+      mtext(g, "?", G.X0 + w + fs * .85 + lw, y + h / 2, fs * 1.1, "#dc2626", "start");
+    }
+
+    /* ---- counting ---- */
+    if(cntVis > 0 && cn > 0){
+      const g = E("g", { opacity:cntVis.toFixed(3) }, root);
+      const fsn = fs * .92, ly = G.yJ - G.arcH * .64;
+      if(!r.two){
+        const dir = r.sgn, N1 = r.N1, N2 = r.N2, colH = add ? colB : "#db2777";
+        const show = j => uA >= fs * 1.15 || j === 0 || j === N2 || (N2 > 6 && (N1 + dir * j) % 5 === 0);
+        const a0 = seg(cn, 0, .1);
+        if(a0 > 0) mtext(g, minus(N1), G.X0 + N1 * uA, ly, fsn, ink, "middle", a0.toFixed(3));
+        for(let j = 1; j <= N2; j++){
+          const t0 = .1 + .76 * (j - 1) / N2, t1 = .1 + .76 * j / N2, f = seg(cn, t0, t1);
+          if(f <= 0) break;
+          const x0 = G.X0 + (N1 + dir * (j - 1)) * uA, x1 = G.X0 + (N1 + dir * j) * uA, y0 = G.yJ - 3;
+          const hA = Math.min(G.arcH * .4, Math.abs(x1 - x0) * .55 + fs * .35), cx = (x0 + x1) / 2, cyy = y0 - 2 * hA;
+          let dd = `M${x0},${y0}`;
+          const nn = 14; for(let s = 1; s <= nn; s++){ const t = f * s / nn, it = 1 - t; dd += ` L${(it * it * x0 + 2 * it * t * cx + t * t * x1).toFixed(1)},${(it * it * y0 + 2 * it * t * cyy + t * t * y0).toFixed(1)}`; }
+          E("path", { d:dd, fill:"none", stroke:colH, "stroke-width":2.4, "stroke-linecap":"round" }, g);
+          const la = seg(cn, t1 - .01, Math.min(1, t1 + .06));
+          if(la > 0 && show(j)) mtext(g, minus(N1 + dir * j), x1, ly, fsn, j === N2 ? ink : colH, "middle", la.toFixed(3));
+        }
+      } else {
+        /* two kinds: number each kind's pieces on its own, then name each kind */
+        const lab = (x0, n, u, col, t0, t1) => {
+          for(let j = 1; j <= n; j++){
+            const a = seg(cn, t0 + (t1 - t0) * (j - 1) / n, t0 + (t1 - t0) * j / n); if(a <= 0) break;
+            if(u >= fs * .9 || j === n){ const t = mtext(g, String(j), x0 + (j - .5) * u, G.yJ + bh / 2, fs * .86, add || col === colA ? "#fff" : colB, "middle", a.toFixed(3));
+              if(!(add || col === colA)){ t.setAttribute("stroke", "#fff"); t.setAttribute("stroke-width", 3.5); t.setAttribute("paint-order", "stroke"); } }
+          }
+        };
+        const term = (x0, x1, n, l, col, above, a) => {
+          if(a <= 0) return;
+          const tg = E("g", { opacity:a.toFixed(3) }, g), y = above ? G.yJ - fs * .4 : yL + fs * .5, s = above ? -1 : 1;
+          E("path", { d:`M${x0 + 2},${y - s * fs * .3} V${y} H${x1 - 2} V${y - s * fs * .3}`, fill:"none", stroke:col, "stroke-width":2, "stroke-linejoin":"round" }, tg);
+          mfrac(tg, cf(n) + l, D, (x0 + x1) / 2, y + s * fs * 1.3, fs * .88, col);
+        };
+        const bx0 = add ? G.X0 + aLen : G.X0 + aLen - bLen;
+        lab(G.X0, r.N1, uA, colA, .04, .4);
+        if(add) lab(bx0, r.N2, uB, colB, .44, .8);          /* taking away: the bracket names those pieces, so A's numbers stay readable */
+        term(G.X0, G.X0 + aLen, r.N1, A.l, colA, true, ease(seg(cn, .82, 1)));
+        term(bx0, bx0 + bLen, r.N2, B.l, colB, add, ease(seg(cn, .86, 1)));
+      }
+    }
+
+    /* ---- simplify: group the pieces ---- */
+    if(r.sim && !r.two && sm > 0){
+      const n = Math.abs(r.S), sgS = Math.sign(r.S), groups = n / r.g;
+      for(let j = 0; j < groups; j++){
+        const a = seg(sm, .05 + .4 * j / groups, .14 + .4 * j / groups) * (1 - seg(sm, .86, 1)); if(a <= 0) continue;
+        const xa = G.X0 + sgS * j * r.g * uA, xb = G.X0 + sgS * (j + 1) * r.g * uA;
+        E("rect", { x:Math.min(xa, xb) + 1.5, y:G.yJ - 4, width:Math.abs(xb - xa) - 3, height:bh + 8, rx:G.rx + 3, fill:"none", stroke:ink, "stroke-width":2.2, "stroke-dasharray":"6 4", opacity:a.toFixed(3) }, root);
+      }
+    }
+
+    /* ---- the answer ---- */
+    if(an > 0){
+      const a1 = ease(seg(an, 0, .3)), x0 = Math.min(G.X0, ansX), x1 = Math.max(G.X0, ansX);
+      E("rect", { x:x0 - 2, y:G.yJ - 3, width:x1 - x0 + 4, height:bh + 6, rx:G.rx + 2, fill:"none", stroke:"#15803d", "stroke-width":3, opacity:a1.toFixed(3) }, root);
+      E("line", { x1:ansX, x2:ansX, y1:yL - fs * .5, y2:yL + fs * .5, stroke:"#15803d", "stroke-width":3.2, "stroke-linecap":"round", opacity:a1.toFixed(3) }, root);
+      const pa = ease(seg(an, .1, .32));
+      if(pa > 0){
+        const num = r.two ? `${cf(r.rn1)}${A.l} ${r.rn2 < 0 ? "−" : "+"} ${cf(Math.abs(r.rn2))}${B.l}` : (r.rn < 0 ? "−" : "") + cf(Math.abs(r.rn)) + A.l;
+        const den = r.rd, sz = fs * 1.08;
+        const w = (den === 1 ? tw(num) * sz * 1.05 : Math.max(tw(num), tw(String(den))) * sz) + fs * 1.3, h = den === 1 ? fs * 1.9 : fs * 2.55;
+        const cx = clamp(ansX, w / 2 + 4, G.W - w / 2 - 4), cy = G.yJ - h / 2 - fs * .3;
+        const g = E("g", { opacity:pa.toFixed(3) }, root);
+        E("path", { d:`M${ansX - fs * .4},${cy + h / 2 - 1} L${ansX},${cy + h / 2 + fs * .42} L${ansX + fs * .4},${cy + h / 2 - 1} Z`, fill:"#15803d" }, g);
+        E("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:Math.min(14, h / 2), fill:"#15803d" }, g);
+        if(den === 1) mtext(g, num, cx, cy, sz * 1.05, "#fff");
+        else if(!r.two && r.rn < 0){ mtext(g, "−", cx - fs * .55, cy, sz * 1.05, "#fff"); mfrac(g, num.slice(1), den, cx + fs * .3, cy, sz, "#fff"); }
+        else mfrac(g, num, den, cx, cy, sz, "#fff");
+      }
+    }
+
+    /* ---- the handles, on top of everything: drag one and the pronumeral changes ---- */
+    G.hd.forEach(h => {
+      const hg = E("g", { opacity:h.o.toFixed(3), class:"grab" }, root), hx = h.x, hy = h.y, hr = h.r;
+      if(!S.dragged) E("circle", { cx:hx, cy:hy, r:hr, fill:"none", stroke:h.col, "stroke-width":3, class:"hPulse" }, hg);
+      E("circle", { cx:hx, cy:hy, r:hr, fill:"#fff", stroke:ink, "stroke-width":2.2 }, hg);
+      const c = hr * .42;
+      E("path", { d:`M${hx - c * .25},${hy - c} L${hx - c * 1.15},${hy} L${hx - c * .25},${hy + c} M${hx + c * .25},${hy - c} L${hx + c * 1.15},${hy} L${hx + c * .25},${hy + c}`,
+        fill:"none", stroke:ink, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }, hg);
+    });
+
+    /* ---- a number for the pronumeral: the ruler ---- */
+    const pw = S.probe.w;
+    if(pw > .01){
+      const g = E("g", { opacity:pw.toFixed(3) }, root);
+      const Vm = vmax(), up = G.slot / Vm, y = G.yR;
+      const v0 = Math.ceil(G.lo * Vm - 1e-6), v1 = Math.floor(G.hi * Vm + 1e-6);
+      const stepL = [1, 2, 5, 10, 20, 50].find(s => s * up >= fs * 2.1) || 50, stepM = [1, 2, 5, 10].find(s => s * up >= 6) || 10;
+      E("line", { x1:G.X0 + v0 * up, x2:G.X0 + v1 * up, y1:y, y2:y, stroke:soft, "stroke-width":1.6 }, g);
+      const pills = [];
+      const vv = S.probe.val, L = letters();
+      L.forEach((l, i) => { if(vv[l] != null) pills.push({ x:G.X0 + V[l] * G.slot, t:`${l} = ${vv[l]}`, col:i ? colB : colA, conn:!r.two }); });
+      if(jn >= 1 && L.every(l => vv[l] != null)){
+        const val = qVal(vv), ok = an > 0;
+        pills.push({ x:ansX, t:val[1] === 1 ? minus(val[0]) : null, r:val, col:ok ? "#15803d" : ink, conn:true });
+      }
+      /* a value that isn't whole is shown as a mixed number, as in the table */
+      const mix = rr => { const a = Math.abs(rr[0]), w = Math.floor(a / rr[1]); return { neg:rr[0] < 0, w, f:a - w * rr[1], d:rr[1] }; };
+      const pw0 = p => { if(p.t) return tw(p.t) * fs * .9 + fs * 1.1; const m = mix(p.r);
+        return (m.neg ? fs * .5 : 0) + (m.w ? tw(String(m.w)) * fs * .9 + fs * .15 : 0) + Math.max(tw(String(m.f)), tw(String(m.d))) * fs * .72 + fs * 1.3; };
+      pills.forEach((p, i) => { p.w = pw0(p); p.y = y; for(let j = 0; j < i; j++){ const o = pills[j]; if(Math.abs(o.x - p.x) < (o.w + p.w) / 2 + 4 && Math.abs(o.y - p.y) < fs) p.y = o.y + fs * 1.75; } });
+      for(let v = v0; v <= v1; v++){
+        if(v % stepM !== 0) continue;
+        const x = G.X0 + v * up, big = v % stepL === 0;
+        E("line", { x1:x, x2:x, y1:y - (big ? fs * .32 : fs * .18), y2:y + (big ? fs * .32 : fs * .18), stroke:soft, "stroke-width":big ? 1.6 : 1.1 }, g);
+        if(big && !pills.some(p => Math.abs(p.x - x) < p.w / 2 + fs * .6 && p.y === y)) mtext(g, minus(v), x, y + fs * 1.0, fs * .82, "#64748b");
+      }
+      pills.forEach(p => {
+        if(p.conn) E("line", { x1:p.x, x2:p.x, y1:yL + fs * .5, y2:p.y - fs * .7, stroke:p.col, "stroke-width":1.6, "stroke-dasharray":"4 3" }, g);
+        const h = p.t ? fs * 1.45 : fs * 2.1;
+        pill(g, clamp(p.x, p.w / 2 + 2, G.W - p.w / 2 - 2), p.y, p.w, h, p.col);
+        const cx = clamp(p.x, p.w / 2 + 2, G.W - p.w / 2 - 2);
+        if(p.t) mtext(g, p.t, cx, p.y + fs * .02, fs * .9, "#fff");
+        else {
+          const m = mix(p.r); let x = cx - p.w / 2 + fs * .62;
+          if(m.neg){ mtext(g, "−", x, p.y, fs * .85, "#fff", "start"); x += fs * .5; }
+          if(m.w){ mtext(g, String(m.w), x, p.y, fs * .9, "#fff", "start"); x += tw(String(m.w)) * fs * .9 + fs * .12; }
+          mfrac(g, String(m.f), m.d, x, p.y, fs * .72, "#fff", "start");
+        }
+      });
+    }
+  }
+
+  /* ---------------- the panel: test it with numbers ---------------- */
+  let panelSig = "";
+  function curVals(){ return S.probe.on ? S.probe.val : (S.sel >= 0 ? S.rows[S.sel] : null); }
+  function substHTML(T, v){
+    const x = v[T.l], vs = x < 0 ? `(−${-x})` : String(x), top = T.c === 1 ? vs : `${T.c} × ${vs}`;
+    return T.d === 1 ? top : hf(top, T.d);
+  }
+  function renderPanel(){
+    const q = S.q, r = S.R, L = letters(), add = q.op === "+";
+    const rev = IDX.ans != null && S.step >= IDX.ans, misOn = IDX.mis != null && S.step >= IDX.mis;
+    const cur = curVals();
+    const sig = [qKey, JSON.stringify(S.rows), S.sel, rev, misOn, S.probe.on, JSON.stringify(S.probe.val), S.note, S.step > 0].join("|");
+    if(sig === panelSig) return;
+    panelSig = sig;
+    const lv = L.map(LV).join(" and ");
+    $("tNote").innerHTML = (rev ? `The question and the answer give the same number, for every value you try.`
+      : `Choose a value for ${lv} and substitute it into the question. Which single fraction gives the same number every time?`)
+      + (S.note ? ` <span class="warn">${S.note}</span>` : "");
+    $("probeX").hidden = !S.probe.on;
+    $("probeXL").textContent = L.length > 1 ? `${L[0]} and ${L[1]}` : L[0];
+    /* the table */
+    const head = `<thead><tr>${L.map(l => `<th>${LV(l)}</th>`).join("")}<th>${hQ()}</th><th class="an">${rev ? hAns("") : "?"}</th>${misOn ? `<th class="ms">${hMis("")}</th>` : ""}</tr></thead>`;
+    const cols = L.length + 2 + (misOn ? 1 : 0);
+    let body = "";
+    if(!S.rows.length) body = `<tr><td class="empty" colspan="${cols}">Try a value of ${lv} to fill the table.</td></tr>`;
+    S.rows.forEach((row, i) => {
+      const qv = qVal(row), av = aVal(row), mv = misOn ? mVal(row) : null;
+      body += `<tr class="${i === S.sel ? "sel" : ""}" data-i="${i}">${L.map(l => `<td>${minus(row[l])}</td>`).join("")}<td>${hRat(qv)}</td>` +
+        `<td class="${rev ? "" : "hid"}">${rev ? hRat(av) + (rEq(av, qv) ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`) : "?"}</td>` +
+        (misOn ? `<td class="ms">${hRat(mv)}${rEq(mv, qv) ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`}</td>` : "") + `</tr>`;
+    });
+    $("tTab").innerHTML = head + `<tbody>${body}</tbody>`;
+    /* the substitution, written out */
+    const tw0 = $("tWork");
+    if(!cur || L.some(l => cur[l] == null)){ tw0.hidden = true; return; }
+    tw0.hidden = false;
+    const A = q.A, B = q.B, t1 = rat(A.c * cur[A.l], A.d), t2 = rat(B.c * cur[B.l], B.d), qv = qVal(cur);
+    const sg = add ? "+" : "−";
+    let h = `<div class="row"><span class="lbl">${L.map(l => `${l} = ${minus(cur[l])}`).join(", ")}</span></div>`;
+    const sgs = x => `<span class="sg">${x}</span>`;
+    h += `<div class="row">${sgs(hQ())}${sgs(`= ${substHTML(A, cur)} ${sg} ${substHTML(B, cur)}`)}${sgs(`= ${hRat(t1)} ${sg} ${hRatP(t2)}`)}${sgs(`= ${hRat(qv)}`)}</div>`;
+    if(rev){
+      const av = aVal(cur);
+      let top;
+      if(r.two){ const p = (n, v) => `${Math.abs(n) === 1 ? "" : Math.abs(n) + " × "}${v < 0 ? "(" + minus(v) + ")" : v}`;
+        top = `${r.rn1 < 0 ? "−" : ""}${p(r.rn1, cur[A.l])} ${r.rn2 < 0 ? "−" : "+"} ${p(r.rn2, cur[B.l])}`; }
+      else { const v = cur[A.l]; top = `${r.rn < 0 ? "−" : ""}${Math.abs(r.rn) === 1 ? "" : Math.abs(r.rn) + " × "}${v < 0 ? "(" + minus(v) + ")" : v}`; }
+      h += `<div class="row">${sgs(hAns("cG"))}${sgs(`= ${r.rd === 1 ? top : hf(top, r.rd)}`)}${sgs(`= ${hRat(av)}`)}</div>`;
+      h += `<div class="row"><span class="both">${rEq(av, qv) ? "Both give " + hRat(qv) + " ✓" : ""}</span></div>`;
+    }
+    tw0.innerHTML = h;
+  }
+  function setNote(t){ S.note = t || ""; }
+  function syncInputs(){ const L = letters(), v = S.probe.on ? S.probe.val : null; if(v){ $("vx").value = v[L[0]]; if(L[1]) $("vy").value = v[L[1]]; } }
+  function setInputs(){
+    const L = letters(), D = S.R.D;
+    $("vxL").textContent = L[0]; $("vyL").textContent = L[1] || "y";
+    $("varyL").textContent = L.length > 1 ? "" : L[0]; $("varyBtn").title = `Watch ${L.join(" and ")} change (V)`;
+    $("vyWrap").hidden = L.length < 2;
+    $("vx").value = D; $("vy").value = L.length > 1 ? Math.min(vmax(), 2 * D) : "";
+    /* suggestions: the common denominator is friendly; another value shows fractions still agree */
+    const Vm = vmax(), seen = new Set(), sugg = [];
+    const add = v => { const k = JSON.stringify(v); if(seen.has(k) || L.some(l => v[l] < 1 || v[l] > Vm || !Number.isInteger(v[l]))) return; seen.add(k); sugg.push(v); };
+    if(L.length === 1){ [D, 2 * D, D / 2, 5, 7, 1].forEach(x => { if(sugg.length < 4) add({ [L[0]]:x }); }); }
+    else { [[D, D], [2 * D, D], [D, 2 * D], [5, 2], [3, 7]].forEach(p => { if(sugg.length < 4) add({ [L[0]]:p[0], [L[1]]:p[1] }); }); }
+    $("tChips").innerHTML = sugg.map((v, i) => `<button class="chipBtn" type="button" data-i="${i}">${L.map(l => `${LV(l)} = ${v[l]}`).join(", ")}</button>`).join("");
+    $("tChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => tryVals(sugg[+b.dataset.i])));
+  }
+  const rowKey = v => letters().map(l => v[l]).join(",");
+  const matchRow = () => S.rows.findIndex(r => rowKey(r) === rowKey(S.probe.val));
+  function tryVals(v){
+    if(S.step === 0) return;
+    endVary(false);
+    const L = letters(), Vm = vmax();
+    let i = S.rows.findIndex(r => rowKey(r) === rowKey(v));
+    if(i < 0){ S.rows.push(Object.assign({}, v)); if(S.rows.length > 8) S.rows.shift(); i = S.rows.length - 1; }
+    S.sel = i;
+    const bad = L.filter(l => v[l] < 1 || v[l] > Vm);
+    if(!bad.length){
+      S.probe.on = true; S.probe.val = Object.assign({}, v); L.forEach(l => { S.v[l] = v[l] / Vm; }); setNote("");
+    } else {
+      S.probe.on = false;
+      const l = bad[0];
+      setNote(v[l] < 1 ? `${LV(l)} = ${minus(v[l])} can't be a length on the board, but the algebra still works: see the table.`
+        : `${LV(l)} = ${v[l]} is too long for the board, but the algebra still works: see the table.`);
+    }
+    syncInputs(); wake();
+  }
+  function readTry(){
+    const L = letters(), v = {}; let ok = true;
+    [["vx", L[0]], ["vy", L[1]]].forEach(([id, l]) => {
+      if(!l) return;
+      const el = $(id), n = Number(el.value);
+      if(el.value.trim() === "" || !Number.isInteger(n) || Math.abs(n) > 99){ ok = false; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+      else { el.classList.remove("bad"); v[l] = n; }
+    });
+    if(!ok){ setNote("Use whole numbers from −99 to 99."); panelSig = ""; wake(); return; }
+    tryVals(v);
+  }
+  $("tryBtn").addEventListener("click", readTry);
+  ["vx", "vy"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); readTry(); } }));
+  $("tTab").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); if(tr) tryVals(S.rows[+tr.dataset.i]); });
+  function clearProbe(){ endVary(false); if(S.probe.on || S.sel >= 0 || S.note){ S.probe.on = false; S.sel = -1; setNote(""); wake(); } }
+  $("probeX").addEventListener("click", clearProbe);
+
+  /* ---------------- vary: the pronumeral sweeps long and short on its own ---------------- */
+  function startVary(){
+    if(S.step === 0 || !S.q) return;
+    if(S.vary){ endVary(true); return; }
+    const L = letters();
+    S.vary = { t:0, dur:L.length > 1 ? 5000 : 3000, base:{}, pv:{} };
+    L.forEach(l => { S.vary.base[l] = S.v[l]; S.vary.pv[l] = S.probe.val[l]; });
+    wake();
+  }
+  function endVary(restore){
+    if(!S.vary) return;
+    if(restore) letters().forEach(l => { S.v[l] = S.vary.base[l]; if(S.probe.on && S.vary.pv[l] != null) S.probe.val[l] = S.vary.pv[l]; });
+    S.vary = null; if(S.probe.on){ S.sel = matchRow(); syncInputs(); } wake();
+  }
+  /* one sweep: up to the longest, down to the shortest, back to where it was (two letters take turns) */
+  function varyTick(dt){
+    const V0 = S.vary; V0.t += dt;
+    const p = V0.t / V0.dur, L = letters(), Vm = vmax();
+    if(p >= 1){ endVary(true); return; }
+    L.forEach((l, i) => {
+      const lp = L.length > 1 ? seg(p, i * .5, i * .5 + .5) : p, w = Math.sin(2 * Math.PI * lp);
+      if(S.probe.on && V0.pv[l] != null){
+        const b = V0.pv[l], n = clamp(Math.round(b + (w > 0 ? Vm - b : b - 1) * w), 1, Vm);
+        if(n !== S.probe.val[l]){ S.probe.val[l] = n; S.sel = matchRow(); syncInputs(); }
+      } else { const b = V0.base[l]; S.v[l] = b + (w > 0 ? 1 - b : b - VMIN) * w; }
+    });
+  }
+  $("varyBtn").addEventListener("click", startVary);
+
+  /* ---------------- dragging a pronumeral ---------------- */
+  const svgEl = $("board");
+  const ptX = ev => { const b = svgEl.getBoundingClientRect(); return (ev.clientX - b.left) / b.width * G.W; };
+  const ptY = ev => { const b = svgEl.getBoundingClientRect(); return (ev.clientY - b.top) / b.height * G.H; };
+  function hitGrab(x, y){
+    if(!G || S.step === 0) return null;
+    for(const h of G.hd) if(Math.hypot(x - h.x, y - h.y) <= h.r * 1.8) return { l:h.l, handle:true };
+    for(const b of G.grab) if(x >= b.x0 - 2 && x <= b.x1 + 6 && y >= b.y0 - 4 && y <= b.y1 + 4) return { l:b.l, handle:false };
+    return null;
+  }
+  svgEl.addEventListener("pointerdown", ev => {
+    const x = ptX(ev), y = ptY(ev), h = hitGrab(x, y);
+    if(!h) return;
+    ev.preventDefault();
+    try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
+    endVary(false);
+    const v0 = S.sh[h.l];
+    S.drag = { l:h.l, v0, px0:h.handle ? v0 * G.slot : Math.max(G.fs, x - G.X0) };
+    if(!S.dragged){ S.dragged = true; save(); }
+    wake();
+  });
+  svgEl.addEventListener("pointermove", ev => {
+    if(!G) return;
+    const x = ptX(ev);
+    if(S.drag){
+      const l = S.drag.l, v = clamp(S.drag.v0 * (x - G.X0) / S.drag.px0, VMIN, 1);
+      if(S.probe.on){
+        const n = clamp(Math.round(v * vmax()), 1, vmax());
+        if(n !== S.probe.val[l]){ S.probe.val[l] = n; S.v[l] = n / vmax(); S.sel = matchRow(); syncInputs(); }
+      } else S.v[l] = v;
+      wake(); return;
+    }
+    svgEl.style.cursor = hitGrab(x, ptY(ev)) ? "ew-resize" : "";
+  });
+  const endDrag = () => { if(S.drag){ S.drag = null; wake(); } };
+  svgEl.addEventListener("pointerup", endDrag);
+  svgEl.addEventListener("pointercancel", endDrag);
+
+  /* ---------------- one frame of everything ---------------- */
+  let storySig = "", qKey = 0;
+  function draw(){
+    if(!S.q) return;
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    renderPanel();
+    const vb = $("varyBtn"); vb.disabled = S.step === 0; vb.classList.toggle("on", !!S.vary);
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+
+  /* ---------------- motion: one loop, reversible at any moment ---------------- */
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.vary){ varyTick(dt); busy = true; }
+    /* each pronumeral's length eases to where it should be: free, or a number from the panel */
+    const k = reduceMotion ? 1 : 1 - Math.exp(-dt / 140), Vm = vmax();
+    letters().forEach(l => {
+      const t = S.probe.on && S.probe.val[l] != null ? S.probe.val[l] / Vm : S.v[l];
+      if(S.drag && S.drag.l === l && !S.probe.on){ S.sh[l] = t; return; }
+      if(Math.abs(S.sh[l] - t) > 1e-4){ S.sh[l] += (t - S.sh[l]) * k; busy = true; } else S.sh[l] = t;
+    });
+    const pt = S.probe.on ? 1 : 0;
+    if(S.probe.w !== pt){ S.probe.w += (pt - S.probe.w) * k; if(Math.abs(pt - S.probe.w) < .004) S.probe.w = pt; else busy = true; }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || 1600 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.lastSig = qSig(q);
+    const m = q.op === "+" ? "add" : "sub"; if(S.set.mode !== m){ S.set.mode = m; save(); paintMode(); }
+    /* a new length for every pronumeral: x is never the same size twice */
+    const L = letters();
+    if(L.length === 1) S.v = { [L[0]]:.6 + Math.random() * .32 };
+    else { let a, b; do { a = .5 + Math.random() * .45; b = .36 + Math.random() * .5; } while(Math.abs(a - b) < .2); S.v = { [L[0]]:a, [L[1]]:b }; }
+    S.sh = Object.assign({}, S.v);
+    S.probe.on = false; S.probe.w = 0; S.probe.val = {}; S.drag = null; S.vary = null;
+    S.rows = []; S.sel = -1; S.note = "";
+    qKey++;
+    buildSteps(); buildWork(); paintCard(); setInputs();
+    storySig = ""; panelSig = ""; hintKey = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep();
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); setInputs();
+    S.step = atEnd && S.step > 1 ? lastStep() : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; panelSig = ""; hintKey = "";
+    draw();
+  }
+  const newQ = () => { closeOwn(); setQuestion(makeQ()); };
+
+  /* ---------------- your own question ---------------- */
+  const OWNL = ["x", "y", "a", "b", "m", "n", "p", "q", "t", "k", "w"];
+  ["oL1", "oL2"].forEach(id => { $(id).innerHTML = OWNL.map(l => `<option value="${l}">${l}</option>`).join(""); });
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q;
+    $("oC1").value = q.A.c; $("oL1").value = q.A.l; $("oD1").value = q.A.d;
+    $("oC2").value = q.B.c; $("oL2").value = q.B.l; $("oD2").value = q.B.d;
+    $("oOp").value = q.op; $("ownMsg").textContent = "";
+    setTimeout(() => $("oC1").select(), 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  function useOwn(){
+    const n = id => Number($(id).value);
+    for(const id of ["oC1", "oC2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 12) return bad(id, "Use a whole number from 1 to 12 on the top.");
+    for(const id of ["oD1", "oD2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 12) return bad(id, "Use a whole number from 1 to 12 on the bottom (1 for a whole term like 2x).");
+    const q = { op:$("oOp").value, A:{ c:n("oC1"), l:$("oL1").value, d:n("oD1") }, B:{ c:n("oC2"), l:$("oL2").value, d:n("oD2") }, kind:"own" };
+    if(q.A.d === 1 && q.B.d === 1) return bad("oD1", "Make at least one of them a fraction.");
+    if(q.A.c > 2 * q.A.d) return bad("oC1", "Keep each one to 2 whole bars or less: the top at most twice the bottom.");
+    if(q.B.c > 2 * q.B.d) return bad("oC2", "Keep each one to 2 whole bars or less: the top at most twice the bottom.");
+    const r = derive(q);
+    if(r.D > 24) return bad("oD2", "That needs pieces smaller than a twenty-fourth. Choose smaller denominators" + (S.set.den === "prod" ? ", or rename using the smallest common denominator." : "."));
+    if(r.N1 + r.N2 > 36) return bad("oC2", "That is too many pieces to count. Choose smaller numbers.");
+    if(!r.two && r.S === 0) return bad("oC2", "Those two cancel out to 0. Choose different fractions.");
+    closeOwn();
+    if((q.op === "+") !== (S.set.mode === "add")){ S.set.mode = q.op === "+" ? "add" : "sub"; save(); paintMode(); }
+    setQuestion(q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  ["oC1", "oD1", "oC2", "oD2"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- modes and settings ---------------- */
+  function paintMode(){
+    const sub = S.set.mode === "sub";
+    $("modeAdd").setAttribute("aria-selected", sub ? "false" : "true");
+    $("modeSub").setAttribute("aria-selected", sub ? "true" : "false");
+  }
+  function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); newQ(); }
+  $("modeAdd").addEventListener("click", () => setMode("add"));
+  $("modeSub").addEventListener("click", () => setMode("sub"));
+  $("kindSel").value = S.set.kind; $("letSel").value = S.set.letters; $("denSel").value = S.set.den;
+  $("negToggle").checked = S.set.neg; $("misconToggle").checked = S.set.miscon;
+  $("kindSel").addEventListener("change", e => { S.set.kind = e.target.value; save(); newQ(); });
+  $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
+  $("negToggle").addEventListener("change", e => { S.set.neg = e.target.checked; save(); if(S.set.mode === "sub") newQ(); });
+  $("denSel").addEventListener("change", e => { S.set.den = e.target.value; save(); if(derive(S.q).D > 24){ newQ(); } else rework(); });
+  $("misconToggle").addEventListener("change", e => { S.set.miscon = e.target.checked; save(); rework(); });
+
+  /* ---------------- boot ---------------- */
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => {}, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { closeOwn(); clearProbe(); },
+    key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } if(e.key === "v" || e.key === "V"){ startVary(); return true; } return false; },
+    modes:{ "1":() => setMode("add"), "2":() => setMode("sub") }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
+  paintMode();
+  setQuestion(S.set.mode === "sub" ? { op:"-", A:{ c:2, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" } : { op:"+", A:{ c:1, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
+
+  window.__ALGF__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    derive, makeQ, genKind, okQ, setQuestion, next, back, again, showAll, newQ, draw, tryVals, clearProbe, measure, vNow, letters, vmax,
+    qVal, aVal, mVal, setMode, rework, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

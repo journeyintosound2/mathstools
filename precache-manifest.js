@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "8e8417e44a",
+ "version": "484813fb66",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -906,6 +906,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/index.html",
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/meshopt_decoder.module.js",
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/three.module.min.js",
+  "interactive-tools/stage-5/algebra/algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/complete-the-square/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
