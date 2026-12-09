@@ -1,5 +1,6 @@
   /* =====================================================================
-     ADDING AND SUBTRACTING ALGEBRAIC FRACTIONS — WORKSHEET CREATOR: the question bank (2026-12-08)
+     ADDING AND SUBTRACTING ALGEBRAIC FRACTIONS — WORKSHEET CREATOR: the question bank (2026-12-08;
+     binomial numerators, Path MA5-ALG-P-02, added 2026-12-09: see the end of this file)
      MA5-ALG-C-01, idea `fractions-numerical`: apply the 4 operations to simplify algebraic
      fractions with numerical denominators (here: adding and subtracting). Built beside the
      teaching tool (interactive-tools/stage-5/algebra/algebraic-fractions/) and its Student Quiz.
@@ -654,4 +655,334 @@
       [gThree(o, sgn3(o, i), false), gTwo(o, COP, sgn, "small"), gPair(o, SHARED, sgn, "both"), gWhole(o, -1, [2, 3])]][lv][j];
     const f = find(G, (ts, c) => pos(ts, c), used, WH);
     return { expr:sumHTML(f.ts), ans:ansOf(f.c), ts:f.ts, c:f.c, val:{ tops:f.c.st, den:f.c.sd, order:f.c.order }, why:chainOf(f.ts) };
+  }
+
+  /* =====================================================================
+     PATH, MA5-ALG-P-02: BINOMIAL NUMERATORS OVER NUMERICAL DENOMINATORS (2026-12-09)
+     (x + 1)/2 − (x − 2)/3, as the teaching tool's Path tab draws it: two lanes, the x parts and
+     the numbers. Renaming multiplies the WHOLE top; taking away takes away the WHOLE top.
+     Sections M to Q (lettered A to E when the paper is binomial tops only).
+     A term here is { c, l, d, k, s }: (c·l + k)/d, with s = +1 or −1 in front of it.
+     ===================================================================== */
+  const B_ = (c, l, d, k, s) => ({ c, l, d, k:k || 0, s:s || 1 });
+  const pmS = k => `<span class="op">${k < 0 ? MINUS : "+"}</span>`;
+  /* a top c·l ± k (c may be negative, or 0 for a number alone) */
+  function bTop(c, l, k){
+    if(!c) return (k < 0 ? MINUS : "") + Math.abs(k);
+    return (c < 0 ? MINUS : "") + mono(Math.abs(c), l) + (k ? pmS(k) + Math.abs(k) : "");
+  }
+  const bBody = T => { const t = bTop(T.c, T.l, T.k); return T.d === 1 ? (T.k ? `(${t})` : t) : fr(t, T.d); };
+  const bSum = ts => ts.map((T, i) => (i ? opS(T.s) : T.s < 0 ? MINUS : "") + bBody(T)).join("");
+  /* rename every term in the lowest common denominator, add up the letter parts and the numbers, simplify */
+  function bComb(ts){
+    const l = ts[0].l, D = ts.reduce((a, T) => lcm(a, T.d), 1);
+    const ren = ts.map(T => ({ m:D / T.d, N:T.c * D / T.d, K:T.k * D / T.d, s:T.s }));
+    const N = ren.reduce((a, Rn) => a + Rn.s * Rn.N, 0), K = ren.reduce((a, Rn) => a + Rn.s * Rn.K, 0);
+    const g = gcd(gcd(N, K), D) || 1;
+    return { l, D, ren, N, K, g, rn:N / g, rk:K / g, rd:D / g, anyRen:ren.some(Rn => Rn.m !== 1) };
+  }
+  const bFrac = (n, k, d, l) => d === 1 ? bTop(n, l, k) : fr(bTop(n, l, k), d);
+  const bAns = c => bFrac(c.rn, c.rk, c.rd, c.l);
+  const bRenT = (T, Rn, br) => T.k ? (Rn.m === 1 ? (br ? `(${bTop(T.c, T.l, T.k)})` : bTop(T.c, T.l, T.k)) : `${Rn.m}(${bTop(T.c, T.l, T.k)})`) : mono(Rn.N, T.l);
+  /* the working: question = renamed = one fraction (brackets) = expanded = collected = simplest form; a line that only repeats the last is left out */
+  function bSteps(ts){
+    const c = bComb(ts), l = c.l, D = c.D, out = [bSum(ts)], sg = (T, i) => i ? opS(T.s) : T.s < 0 ? MINUS : "";
+    if(c.anyRen) out.push(ts.map((T, i) => sg(T, i) + fr(bRenT(T, c.ren[i]), D)).join(""));
+    out.push(fr(ts.map((T, i) => sg(T, i) + bRenT(T, c.ren[i], i > 0 && T.s < 0)).join(""), D));
+    out.push(fr(ts.map((T, i) => { const Rn = c.ren[i]; return sg(T, i) + mono(Rn.N, l) + (Rn.K ? pmS(T.s * Rn.K) + Math.abs(Rn.K) : ""); }).join(""), D));
+    out.push(fr(bTop(c.N, l, c.K), D));
+    if(c.g > 1) out.push(bAns(c));
+    const plain = h => h.replace(/<[^>]+>|[()]/g, "").replace(/\s+/g, "");
+    return { out:out.filter((h, i) => !i || plain(h) !== plain(out[i - 1])), c };
+  }
+  const bChain = ts => eqn(bSteps(ts).out.join(" = "));
+  const bSig = ts => "b:" + ts.map(T => `${T.s}${T.c}${T.l}${T.k}/${T.d}`).join("");
+  /* the exact value for a number put in: [top, bottom] */
+  function bVal(ts, v){
+    let n = 0, d = 1;
+    ts.forEach(T => { const tn = T.s * (T.c * v + T.k), td = T.d; n = n * td + tn * d; d = d * td; const g = gcd(n, d) || 1; n /= g; d /= g; });
+    return [n, d];
+  }
+  const bValC = (c, v) => { const n = c.rn * v + c.rk, g = gcd(n, c.rd) || 1; return [n / g, c.rd / g]; };
+
+  /* ---- the numbers ---- */
+  const BSAME = [3, 4, 5, 6, 7, 8];
+  const BREL = [[2, 4], [2, 6], [3, 6], [4, 8], [2, 8], [3, 9], [4, 12], [3, 12], [6, 12], [5, 10]];
+  const BCOP = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5]];
+  const BSH = [[4, 6], [6, 8], [6, 9], [4, 10]];
+  const kv = (mode, d) => { if(!mode) return 0; const k = R(1, Math.min(9, 2 * d)); return mode === "neg" ? -k : mode === "any" ? (Math.random() < .5 ? -k : k) : k; };
+  const cOf = (arr, d) => { const a = (arr || [1]).filter(c => c <= 2 * d); return a.length ? pick(a) : 1; };
+  /* opt: { cA, cB (numbers in front), kA, kB ("pos", "neg", "any" or 0) } */
+  const gB2 = (o, pairs, sgn, opt) => () => { const p = ord2(pick(pairs)), l = L1(o);
+    return [B_(cOf(opt.cA, p[0]), l, p[0], kv(opt.kA, p[0])), B_(cOf(opt.cB, p[1]), l, p[1], kv(opt.kB, p[1]), sgn)]; };
+  const gBs = (o, sgn, opt) => () => { const d = pick(BSAME), l = L1(o); return [B_(cOf(opt.cA, d), l, d, kv(opt.kA, d)), B_(cOf(opt.cB, d), l, d, kv(opt.kB, d), sgn)]; };
+  /* a whole binomial and a fraction: (x + 2) − (x + 1)/3, or the fraction first (adding) */
+  const gBw = (o, sgn, fracFirst) => () => { const l = L1(o), d = pick([2, 3, 4, 5]), W = B_(1, l, 1, R(1, 5) * (Math.random() < .5 ? -1 : 1)), Fr = B_(cOf([1, 1, 2], d), l, d, kv("any", d));
+    return fracFirst ? [Fr, B_(W.c, l, 1, W.k, sgn)] : [W, B_(Fr.c, l, d, Fr.k, sgn)]; };
+  const bSimpT = T => gcd(gcd(T.c, Math.abs(T.k)), T.d) === 1;
+  function bFits(ts, c){
+    if(!ts.some(T => T.k) || !ts.every(bSimpT)) return false;
+    if(c.D > 24 || c.N <= 0 || !c.K) return false;
+    if(ts.some(T => T.d > 1 && T.c > 2 * T.d)) return false;
+    return c.N <= 40 && Math.abs(c.K) <= 60;
+  }
+  /* a known slip that lands on the right answer would teach the wrong thing: never asked */
+  function bLucky(ts, c){
+    if(ts.length !== 2) return false;
+    const [A, B] = ts, eq = (n, k, d) => n * c.rd === c.rn * d && k * c.rd === c.rk * d;
+    if(c.anyRen && eq(c.N, A.k + B.s * B.k, c.D)) return true;                         /* the numbers not renamed */
+    if(B.s < 0 && B.k && eq(c.N, c.ren[0].K + c.ren[1].K, c.D)) return true;          /* the − not given to the number */
+    if(A.d > 1 && B.d > 1 && eq(A.c + B.s * B.c, A.k + B.s * B.k, A.d + B.d)) return true;
+    return false;
+  }
+  function bFind(gen, ok, used){
+    let last = null;
+    for(let t = 0; t < 600; t++){
+      const ts = gen(); if(!ts) continue;
+      const c = bComb(ts);
+      if(!bFits(ts, c) || (ok && !ok(ts, c))) continue;
+      last = { ts, c };
+      if(used.has(bSig(ts)) || bLucky(ts, c)) continue;
+      used.add(bSig(ts));
+      return last;
+    }
+    if(last) return last;
+    throw new Error("no binomial question found");
+  }
+  const bNoSim = (ts, c) => c.g === 1;
+  const PB = (lab, ask, c, why, o) => Object.assign({ lab, ask, ansLab:"", pre:"=", fa:true, ans:bAns(c), why, vk:"bf", work:1 }, o || {});
+
+  /* ---- the two lanes, drawn small: each top's letter part on an x bar, its number part on a bar of 1 ---- */
+  function laneSVG(ts, opts, wmm){
+    const id = ++svgN, C = C_(opts.bw), W = Math.min(wmm || 92, 96), labW = 13, x0 = labW + 1.5, laneW = (W - x0 - 9) * .58, nx0 = x0 + laneW + 8, u1 = W - nx0 - 3;
+    const h = 5.2, gapR = 8.6;
+    let g = `<defs><pattern id="HT${id}" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.4" height="1.4" fill="${opts.bw ? "#fff" : "#fce7f3"}"/><line x1="0" y1="0" x2="0" y2="1.4" stroke="${opts.bw ? "#111827" : "#db2777"}" stroke-width=".45"/></pattern></defs>`;
+    const cap = (x, y, s) => `<text x="${n2(x)}" y="${n2(y)}" font-size="2.3" fill="#64748b" font-weight="800" letter-spacing=".25">${s}</text>`;
+    g += cap(x0, 2.1, `THE <tspan font-family="Georgia, serif" font-style="italic" font-size="2.7" letter-spacing="0">${ts[0].l}</tspan> PARTS`) + cap(nx0, 2.1, "THE NUMBERS");
+    g += `<line x1="${n2(nx0 - 4)}" x2="${n2(nx0 - 4)}" y1="1" y2="${n2(4 + ts.length * (h + gapR))}" stroke="#cbd5e1" stroke-width=".3" stroke-dasharray="1 1"/>`;
+    let y = 4;
+    ts.forEach((T, i) => {
+      const col = i ? (opts.bw ? "#111827" : "#2563eb") : (opts.bw ? "#111827" : "#7c3aed"), fill = i ? (opts.bw ? "#d1d5db" : "#93c5fd") : (opts.bw ? "#d1d5db" : "#c4b5fd");
+      const lbl = T.d === 1 ? `<text x="${n2(labW / 2)}" y="${n2(y + h / 2)}" font-size="3.1" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-weight="700">${esc(bTopPlain(T))}</text>`
+        : `<text x="${n2(labW / 2)}" y="${n2(y + h / 2 - 1.8)}" font-size="3" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-weight="700">${esc(bTopPlain(T))}</text>`
+          + `<line x1="${n2(1)}" x2="${n2(labW - 1)}" y1="${n2(y + h / 2)}" y2="${n2(y + h / 2)}" stroke="${col}" stroke-width=".3"/>`
+          + `<text x="${n2(labW / 2)}" y="${n2(y + h / 2 + 1.9)}" font-size="3" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-weight="700">${T.d}</text>`;
+      g += lbl;
+      /* the letter part: c/d of a bar x long */
+      const wb = Math.max(1, Math.ceil(T.c / T.d)), Lx = laneW / Math.max(1, wb);
+      for(let w = 0; w < wb; w++){
+        const bx = x0 + w * Lx;
+        g += `<rect x="${n2(bx)}" y="${n2(y)}" width="${n2(Lx)}" height="${h}" fill="#fff" stroke="#111827" stroke-width=".3" rx=".5"/>`;
+        for(let k = 1; k < T.d; k++) g += `<line x1="${n2(bx + Lx * k / T.d)}" x2="${n2(bx + Lx * k / T.d)}" y1="${n2(y)}" y2="${n2(y + h)}" stroke="${C.cut}" stroke-width=".25"/>`;
+      }
+      g += `<rect x="${n2(x0)}" y="${n2(y)}" width="${n2(Lx * T.c / T.d)}" height="${h}" fill="${fill}" fill-opacity=".85" stroke="${col}" stroke-width=".35" rx=".5"/>`;
+      g += braceP(x0, x0 + Lx, y + h + .4, 1.8, "#64748b") + itl(x0 + Lx / 2, y + h + 3.6, T.l, C.ink, 2.8);
+      /* the number part: |k|/d of 1 (hatched when it is taken away) */
+      if(T.k){
+        g += `<text x="${n2(nx0 - 4)}" y="${n2(y + h / 2)}" font-size="3.6" fill="${C.ink}" text-anchor="middle" dominant-baseline="central" font-weight="800">${T.k < 0 ? MINUS : "+"}</text>`;
+        const kk = Math.abs(T.k), nb = Math.max(1, Math.ceil(kk / T.d)), U = Math.min(u1 / nb, 22);
+        for(let w = 0; w < nb; w++){
+          const bx = nx0 + w * U;
+          g += `<rect x="${n2(bx)}" y="${n2(y)}" width="${n2(U)}" height="${h}" fill="#fff" stroke="#111827" stroke-width=".3" rx=".5"/>`;
+          for(let k = 1; k < T.d; k++) g += `<line x1="${n2(bx + U * k / T.d)}" x2="${n2(bx + U * k / T.d)}" y1="${n2(y)}" y2="${n2(y + h)}" stroke="${C.cut}" stroke-width=".25"/>`;
+        }
+        g += `<rect x="${n2(nx0)}" y="${n2(y)}" width="${n2(U * kk / T.d)}" height="${h}" fill="${T.k < 0 ? `url(#HT${id})` : fill}" fill-opacity="${T.k < 0 ? 1 : .85}" stroke="${T.k < 0 ? (opts.bw ? "#111827" : "#db2777") : col}" stroke-width=".35" rx=".5"/>`;
+        g += braceP(nx0, nx0 + U, y + h + .4, 1.8, "#64748b") + `<text x="${n2(nx0 + U / 2)}" y="${n2(y + h + 3.6)}" font-size="2.8" fill="${C.ink}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-weight="700">1</text>`;
+      }
+      y += h + gapR;
+    });
+    const H = y - gapR + 6;
+    return `<svg class="model" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
+  }
+  const bTopPlain = T => (T.c === 1 ? "" : T.c) + T.l + (T.k ? (T.k < 0 ? " − " : " + ") + Math.abs(T.k) : "");
+
+  /* =====================================================================
+     M — WHAT A BINOMIAL TOP MEANS: the bottom shares out the WHOLE top.
+     ===================================================================== */
+  function qMean(L, i, o, used){
+    const lv = LVI[L], l = L1(o), X = LV(l);
+    /* each part a different top: a new number and a new bottom */
+    const ks = new Set(), ds = new Set();
+    const one = (mode, coefs) => { for(let t = 0; t < 200; t++){ const d = pick([2, 3, 4, 5, 6, 7, 8]), T = B_(cOf(coefs, d), l, d, kv(mode, d));
+      if(T.k && bSimpT(T) && !ks.has(Math.abs(T.k)) && !ds.has(d) && !used.has("mn:" + bSig([T]))){ used.add("mn:" + bSig([T])); ks.add(Math.abs(T.k)); ds.add(d); return T; } } return B_(1, l, 4, 3); };
+    const split = T => PM("", "", key => `${bBody(T)}${EQ}${slot({ top:mono(T.c, l), den:T.d }, key)}${pmS(T.k)}${slot({ top:Math.abs(T.k), den:T.d }, key)}`,
+      eqn(`${bBody(T)} = ${fr(mono(T.c, l), T.d)} ${T.k < 0 ? MINUS : "+"} ${fr(Math.abs(T.k), T.d)}`));
+    const join = T => PM("", "", key => `${fr(mono(T.c, l), T.d)}${pmS(T.k)}${fr(Math.abs(T.k), T.d)}${EQ}${slot({ top:bTop(T.c, l, T.k), den:T.d, wide:true }, key)}`,
+      eqn(`${fr(mono(T.c, l), T.d)} ${T.k < 0 ? MINUS : "+"} ${fr(Math.abs(T.k), T.d)} = ${bBody(T)}`));
+    if(lv === 0) return { text:`The bottom shares out the WHOLE top. Fill in the boxes.`, parts:withLabs([split(one("pos")), split(one("pos")), split(one("pos"))]) };
+    if(lv === 1) return { text:`The bottom shares out the WHOLE top. Fill in the boxes.`, parts:withLabs([split(one("neg")), split(one("any", [2, 3])), split(one("neg", [1, 2]))]) };
+    if(lv === 2) return { text:`Fill in the boxes: two fractions with the same bottom make one fraction with a binomial top.`, parts:withLabs([join(one("pos", [1, 2])), join(one("neg", [1, 2, 3])), split(one("neg", [2, 3]))]) };
+    /* Spicy: the cancelling trap */
+    const d = pick([2, 3, 4, 5]), m = R(1, 3), k = d * m, N = person(used), v = pick([1, 2, 4, 5, 7].filter(x => x % d));
+    const T = B_(1, l, d, k), lhs = rat2(v + k, d);
+    return { text:`${N} says that ${bBody(T)} = ${bTop(1, l, m)}, because ${k} ÷ ${d} = ${m}.`, full:true,
+      parts:withLabs([PT("", `Is ${N} right? Test it with ${X} = ${v}.`, `No. With ${X} = ${v}: ${eqnAt(`${fr(`${v} + ${k}`, d)} = ${vSb(lhs)}`, { [l]:v })}, but ${eqnAt(`${v} + ${m} = ${v + m}`, { [l]:v })}.`, "", { lines:1 }),
+        PT("", `What should ${N} have written?`, `The ${d} shares out the WHOLE top, the ${X} as well as the ${k}: ${eqn(`${bBody(T)} = ${fr(X, d)} + ${m}`)}. Only the ${k} was divided by ${d}.`, "", { lines:1 })]) };
+  }
+  const rat2 = (n, d) => { const g = gcd(n, d) || 1; return d / g < 0 ? [-n / g, -d / g] : [n / g, d / g]; };
+  const vSb = r => r[1] === 1 ? numS(r[0]) : (r[0] < 0 ? MINUS : "") + fr(Math.abs(r[0]), r[1]);
+
+  /* =====================================================================
+     N — RENAME THE WHOLE TOP: multiply the WHOLE top by the same number as the bottom.
+     ===================================================================== */
+  function qRenB(L, i, o, used){
+    const lv = LVI[L];
+    const renPart = (T, D, denBox) => { const m = D / T.d;
+      return PM("", "", key => `${bBody(T)}${EQ}${slot({ top:bTop(T.c * m, T.l, T.k * m), den:D, wide:true, denBox }, key)}`,
+        eqn(`${bBody(T)} = ${fr(`${m}(${bTop(T.c, T.l, T.k)})`, `${T.d} ${TIMES} ${m}`)} = ${fr(bTop(T.c * m, T.l, T.k * m), D)}`)); };
+    if(lv === 0){
+      const parts = [];
+      for(let j = 0; j < 3; j++){ const f = bFind(gB2(o, BREL, 1, { kA:"pos", kB:"pos" }), (ts, c) => c.ren[0].m > 1, used); const T = f.ts[0]; parts.push(renPart(T, f.c.D)); }
+      return { text:"Fill in the box. Multiply the WHOLE top by the same number as the bottom.", parts:withLabs(parts) };
+    }
+    const lcdWhy = (ds, D) => { const big = Math.max(...ds), mm = []; for(let k = 1; k * big <= D; k++) mm.push(k * big);
+      return `Multiples of ${big}: ${mm.join(", ")}. The first one that ${ds.filter(d => d !== big).join(" and ")} divides into is ${D}.`; };
+    if(lv === 1 || lv === 2){
+      const f = bFind(gB2(o, lv === 1 ? BCOP.concat(BSH.slice(0, 1)) : BSH.concat(BCOP), 1, lv === 1 ? { kA:"pos", kB:"any" } : { cA:[1, 2, 3], cB:[1, 2, 3], kA:"any", kB:"neg" }), (ts, c) => c.ren.every(Rn => Rn.m > 1), used);
+      const [A, B] = f.ts;
+      return { text:`To work out ${bSum([A, B_(B.c, B.l, B.d, B.k, lv === 2 ? -1 : 1)])}, both fractions need the same denominator.`,
+        parts:withLabs([PN("", `What is the lowest common denominator of ${bBody(A)} and ${bBody(B)}?`, f.c.D, "", lcdWhy([A.d, B.d], f.c.D), { work:0, pre:"" }),
+          renPart(A, f.c.D, lv === 2), renPart(B, f.c.D, lv === 2)]) };
+    }
+    /* Spicy: the missing numbers in an equivalence */
+    const l = L1(o), mkE = () => { for(let t = 0; t < 100; t++){ const d = pick([2, 3, 4, 5]), m = pick([2, 3, 4]), T = B_(cOf([1, 2, 3], d), l, d, kv("any", d)); if(bSimpT(T) && T.k) return { T, m }; } return { T:B_(1, l, 3, 2), m:2 }; };
+    const e = [mkE(), mkE(), mkE()], big = r => B_(r.T.c * r.m, l, r.T.d * r.m, r.T.k * r.m);
+    const kb = (r, key) => `${mono(r.T.c, l)}${pmS(r.T.k)}${box(Math.abs(r.T.k), key, " sm")}`;
+    const lines = [
+      [key => `${fr(kb(e[0], key), e[0].T.d)}${EQ}${bBody(big(e[0]))}`, e[0]],
+      [key => `${bBody(e[1].T)}${EQ}${fr(bTop(big(e[1]).c, l, big(e[1]).k), box(big(e[1]).d, key, " sm"))}`, e[1]],
+      [key => `${fr(`${box(e[2].T.c, key, " sm")}${LV(l)}${pmS(e[2].T.k)}${Math.abs(e[2].T.k)}`, e[2].T.d)}${EQ}${bBody(big(e[2]))}`, e[2]]];
+    return { text:"Fill in the missing numbers so that the two fractions are equal.",
+      parts:withLabs(lines.map(([fn, r]) => PM("", "", fn, eqn(`${bBody(r.T)} = ${bBody(big(r))}`)))) };
+  }
+
+  /* =====================================================================
+     O — ADD AND SUBTRACT: rename, put over one bottom (brackets), expand, collect, simplify.
+     ===================================================================== */
+  function qAddB(L, i, o, used){
+    const lv = LVI[L], sgn = opFor(o, i);
+    let f;
+    if(lv === 0) f = i % 2 === 0 ? bFind(gBs(o, sgn, { kA:"pos", kB:sgn > 0 ? "pos" : 0, cA:sgn > 0 ? [1, 2] : [2, 3] }), bNoSim, used)
+      : bFind(gB2(o, BREL, sgn, { kA:"pos", kB:sgn > 0 ? "pos" : 0 }), bNoSim, used);
+    else if(lv === 1) f = bFind(gB2(o, BCOP, sgn, sgn > 0 ? { kA:"any", kB:"any" } : { kA:"any", kB:"pos" }), bNoSim, used);
+    else if(lv === 2) f = sgn < 0 ? bFind(gB2(o, BCOP.concat(BREL), -1, { cA:[1, 2, 3], kA:"any", kB:"neg" }), (ts, c) => i % 4 === 3 ? c.g > 1 : true, used)
+      : bFind(gB2(o, BCOP.concat(BREL, BSH), 1, { cA:[1, 2, 3], cB:[1, 2], kA:"any", kB:"any" }), (ts, c) => i % 4 === 2 ? c.g > 1 : ts.some(T => T.c > 1), used);
+    else f = i % 3 === 0 ? bFind(gBw(o, sgn, sgn > 0 && i % 2 === 1), null, used)
+      : bFind(gB2(o, BSH.concat(BCOP), sgn, { cA:[1, 2, 3], cB:[1, 2, 3], kA:"any", kB:sgn < 0 ? "neg" : "any" }), (ts, c) => ts.every(T => T.c > 1) || c.g > 1, used);
+    const st = bSteps(f.ts);
+    return { kind:"bx", ts:f.ts, c:f.c, mq:st.out[0], rest:st.out.slice(1).join(" = "), ans:bAns(f.c), simp:f.c.g > 1 };
+  }
+  /* the boxes: the renamed tops, the top over one bottom with the brackets expanded, the top collected; faded by level */
+  function bCard(q, n, opts, key){
+    const top = `<div class="qTop"><span class="qNum ${q.cls}">${n}</span><span class="mq">${q.mq}</span>`;
+    if(key) return `<div class="qCard ex">${top}</div><div class="keyAns"><span class="eqn">${EQ}${q.rest}</span></div></div>`;
+    if(opts.work === "answer") return `<div class="qCard ex">${top}<span class="eqS">=</span><span class="ln"></span></div></div>`;
+    const lv = LVI[q.level], mode = opts.boxes, c = q.c, ts = q.ts;
+    let h = `<div class="qCard ex">${top}</div>`;
+    if(mode === "none" || (mode === "fade" && lv >= 3)){
+      return h + `<div class="say">${'<div class="wl"></div>'.repeat(Math.max(2, Math.min(4, q.rest.split(" = ").length - 1)))}</div>` + bFinal(q) + "</div>";
+    }
+    const denBox = mode === "fade" && lv >= 2, D = c.D, l = c.l;
+    const rows = [];
+    if(c.anyRen) rows.push(k => EQ + ts.map((T, j) => (j ? opS(T.s) : "") + (c.ren[j].m === 1 ? bBody(T) : slot({ top:bTop(T.c * c.ren[j].m, l, T.k * c.ren[j].m), den:D, wide:true, denBox }, k))).join(""));
+    const exp = ts.map((T, j) => { const Rn = c.ren[j]; return (j ? opS(T.s) : "") + mono(Rn.N, l) + (Rn.K ? pmS(T.s * Rn.K) + Math.abs(Rn.K) : ""); }).join("");
+    rows.push(k => EQ + slot({ top:exp, den:D, wide:true, denBox }, k));
+    rows.push(k => EQ + slot({ top:bTop(c.N, l, c.K), den:D, wide:true, denBox }, k));
+    h += rows.map(r => `<div class="mrow">${r(false)}</div>`).join("");
+    if(lv > 0 || q.simp) h += bFinal(q);
+    return h + "</div>";
+  }
+  const bFinal = () => `<div class="ansLine fa"><span class="lab big">Simplest form</span><span class="pre">=</span><span class="ln"></span></div>`;
+
+  /* =====================================================================
+     P — TRUE FOR EVERY VALUE: put numbers in, the way the tool's panel does.
+     ===================================================================== */
+  function qEveryB(L, i, o, used){
+    const lv = LVI[L], sgn = opFor(o, i), N = person(used);
+    /* values of x that make every fraction a whole number */
+    const goodX = (ts, from) => { const out = []; for(let v = from; v <= 80 && out.length < 3; v++) if(ts.every(T => (T.c * v + T.k) % T.d === 0) && v !== 0) out.push(v); return out; };
+    if(lv === 3){
+      /* a check that proves nothing: every top is 0 */
+      for(let t = 0; t < 200; t++){
+        const p = pick([[2, 3], [2, 5], [3, 4], [3, 5]]), k = R(1, 4), l = "x", ts = [B_(1, l, p[0], k), B_(1, l, p[1], k)], c = bComb(ts);
+        if(used.has(bSig(ts))) continue; used.add(bSig(ts));
+        const vals = [-k].concat(goodX(ts, 1).slice(0, 2)), claim = B_(2, l, p[0] + p[1], 2 * k), X = LV(l);
+        const rows = [[X, bBody(ts[0]), bBody(ts[1]), bSum(ts), `${N}: ${bBody(claim)}`]].concat(vals.map(v => [numS(v), Bk(vSb(bVal([ts[0]], v))), Bk(vSb(bVal([ts[1]], v))), Bk(vSb(bVal(ts, v))), Bk(vSb(bVal([claim], v)))]));
+        return { text:`${N} says that ${bSum(ts)} = ${bBody(claim)}, and checked it with ${X} = ${MINUS}${k}: both sides came to 0. Complete the table.`, full:true, side:false, ts, c,
+          parts:withLabs([PT("", `Explain why checking with ${X} = ${MINUS}${k} is not enough.`, `With ${X} = ${MINUS}${k} every top is 0, so both sides are 0 whatever the bottoms are. The other rows show ${N} is wrong.`, "", { lines:2 }),
+            PB("", `Write ${bSum(ts)} as a single fraction.`, c, bChain(ts))]),
+          fig:(opts, key) => tableHTML(rows, opts, key, "every") };
+      }
+    }
+    const f = bFind(lv === 0 ? gB2(o, BREL, sgn, { kA:"pos", kB:sgn > 0 ? "pos" : 0 }) : gB2(o, BCOP, sgn, { kA:"any", kB:"any" }), (ts, c) => bNoSim(ts, c) && c.D <= 12 && goodX(ts, 1).length === 3, used);
+    const { ts, c } = f, [A, B] = ts, X = LV(c.l), vals = goodX(ts, 1);
+    /* Medium: the tempting slip as a column of its own */
+    const slip = lv === 2 ? (B.s < 0 && B.k ? { n:c.N, k:c.ren[0].K + c.ren[1].K, why:`the ${MINUS} was not given to the number in ${bBody(B_(B.c, B.l, B.d, B.k))}` } : c.anyRen ? { n:c.N, k:A.k + B.s * B.k, why:"the numbers on top were not multiplied when the bottoms were" } : null) : null;
+    const sl = slip ? B_(slip.n, c.l, c.D, slip.k) : null;
+    const head = [X, bBody(A), bBody(B_(B.c, B.l, B.d, B.k)), bSum(ts), bAns(c)].concat(sl ? [`${N}: ${bBody(sl)}`] : []);
+    const rows = [head].concat(vals.map((v, ri) => { const given = lv === 0 && ri === 0, cell = r => given ? vSb(r) : Bk(vSb(r));
+      return [numS(v), cell(bVal([A], v)), cell(bVal([B_(B.c, B.l, B.d, B.k)], v)), cell(bVal(ts, v)), cell(bValC(c, v))].concat(sl ? [Bk(vSb(bVal([sl], v)))] : []); }));
+    const parts = [PT("", `What do you notice about the ${bSum(ts)} and ${bAns(c)} columns?`, `They are equal in every row: ${bSum(ts)} and ${bAns(c)} are the same for every value of ${X}.`, "", { lines:1 })];
+    if(sl) parts.push(PT("", `${N} got ${bBody(sl)}. What went wrong?`, `${N}'s column doesn't match: ${slip.why}. ${bChain(ts)}.`, "", { lines:2 }));
+    else if(lv >= 1){ const w = c.D * 5 + vals[0];
+      parts.push(PT("", `Choose your own value of ${X} and check again.`, `Any value works. For example, ${X} = ${w}: ${eqnAt(`${bSum(ts)} = ${vSb(bVal(ts, w))}`, { [c.l]:w })} and ${eqnAt(`${bAns(c)} = ${vSb(bValC(c, w))}`, { [c.l]:w })}.`, "", { lines:1 })); }
+    return { text:`Put each value of ${X} into the question and into its answer. Complete the table.${lv === 0 ? " The first row is done for you." : ""}`,
+      parts:withLabs(parts), full:true, side:false, ts, c,
+      fig:(opts, key) => tableHTML(rows, opts, key, "every") };
+  }
+
+  /* =====================================================================
+     Q — SPOT THE MISTAKE (binomial tops)
+     ===================================================================== */
+  const BMK = [["bottoms", 0], ["ren", 1], ["onlyX", 1], ["sign", 2], ["back", 2], ["cancel", 3], ["minusAll", 3]];
+  function qMisB(L, i, o, used){
+    const N = person(used), lv = LVI[L];
+    const pool = BMK.filter(m => m[1] <= lv).map(m => m[0]), fresh = BMK.filter(m => m[1] === lv).map(m => m[0]);
+    if(!used.bmk || !used.bmk.length) used.bmk = shuffle(pool);
+    let k = i % 2 === 0 && fresh.length ? pick(fresh) : used.bmk.pop();
+    if(used.has("bmk:" + k)){ const alt = pool.find(x => !used.has("bmk:" + x)); if(alt) k = alt; }
+    used.add("bmk:" + k);
+    const W = (...a) => a.join(" = ");
+    let f, work, fix;
+    if(k === "bottoms"){
+      f = bFind(gBs(o, 1, { kA:"pos", kB:"pos" }), bNoSim, used); const [A, B] = f.ts;
+      work = W(bSum(f.ts), fr(bTop(A.c + B.c, A.l, A.k + B.k), 2 * A.d));
+      fix = `The bottoms were added. Both fractions are already in ${ordPl(A.d)}: add the tops, and the bottom stays ${A.d}.`;
+    } else if(k === "ren" || k === "onlyX"){
+      f = bFind(gB2(o, BCOP, 1, { kA:"pos", kB:"any" }), (ts, c) => bNoSim(ts, c) && c.ren.every(Rn => Rn.m > 1), used); const [A, B] = f.ts, c = f.c, l = c.l;
+      if(k === "ren"){ work = W(bSum(f.ts), `${fr(bTop(c.ren[0].N, l, A.k), c.D)}${opS(1)}${fr(bTop(c.ren[1].N, l, B.k), c.D)}`, fr(bTop(c.N, l, A.k + B.k), c.D));
+        fix = `Only the ${LV(l)} terms were multiplied. The bottom of ${bBody(A)} was multiplied by ${c.ren[0].m}, so the WHOLE top must be: ${eqn(`${c.ren[0].m}(${bTop(A.c, l, A.k)}) = ${bTop(c.ren[0].N, l, c.ren[0].K)}`)}.`; }
+      else { work = W(bSum(f.ts), `${fr(mono(A.c, l), A.d)}${pmS(A.k)}${Math.abs(A.k)}${opS(1)}${fr(mono(B.c, l), B.d)}${B.k ? pmS(B.k) + Math.abs(B.k) : ""}`);
+        fix = `Only the ${LV(l)} was divided by the bottom. The bottom shares out the WHOLE top: ${eqn(`${bBody(A)} = ${fr(mono(A.c, l), A.d)} ${A.k < 0 ? MINUS : "+"} ${fr(Math.abs(A.k), A.d)}`)}, not ${fr(mono(A.c, l), A.d)} ${A.k < 0 ? MINUS : "+"} ${Math.abs(A.k)}.`; }
+    } else if(k === "sign" || k === "back"){
+      f = bFind(gB2(o, BCOP.concat(BREL), -1, { kA:"pos", kB:"neg" }), (ts, c) => bNoSim(ts, c) && c.ren[1].m > 1 && (k === "back" || c.ren[0].K + c.ren[1].K !== 0), used); const [A, B] = f.ts, c = f.c, l = c.l, R0 = c.ren[0], R1 = c.ren[1];
+      if(k === "sign"){ const wk = R0.K + R1.K;
+        work = W(bSum(f.ts), fr(`${bRenT(A, R0)}${opS(-1)}${R1.m}(${bTop(B.c, l, B.k)})`, c.D), fr(`${bTop(R0.N, l, R0.K)}${opS(-1)}${mono(R1.N, l)}${pmS(-1)}${Math.abs(R1.K)}`, c.D), bFrac(c.N, wk, c.D, l));
+        fix = `The ${MINUS} takes away ALL of ${R1.m}(${bTop(B.c, l, B.k)}), so it goes to the number too: ${eqn(`${MINUS}${R1.m}(${bTop(B.c, l, B.k)}) = ${MINUS}${mono(R1.N, l)} + ${Math.abs(R1.K)}`)}. A number taken away, taken away again, comes back.`; }
+      else { work = W(bSum(f.ts), `${fr(bTop(R0.N, l, R0.K), c.D)}${opS(-1)}${fr(bTop(R1.N, l, R1.K), c.D)}`, fr(`${bTop(R0.N, l, R0.K)}${opS(-1)}${bTop(R1.N, l, R1.K)}`, c.D), bFrac(c.N, R0.K + R1.K, c.D, l));
+        fix = `Over one bottom, the second top lost its brackets, so only the ${mono(R1.N, l)} was taken away. The WHOLE of the second top is taken away: ${eqn(`${MINUS}(${bTop(R1.N, l, R1.K)}) = ${MINUS}${mono(R1.N, l)} + ${Math.abs(R1.K)}`)}.`; }
+    } else if(k === "cancel"){
+      let ts, c;
+      for(let t = 0; t < 200; t++){ const d = pick([4, 6, 8]), l = L1(o), p = R(1, d - 1); ts = [B_(1, l, d, p), B_(1, l, d, d - p)]; c = bComb(ts); if(!used.has(bSig(ts))) break; }
+      used.add(bSig(ts)); f = { ts, c }; const l = c.l, d = c.D;
+      work = W(bSum(ts), fr(bTop(2, l, d), d), bTop(2, l, 1));
+      fix = `Only the ${d} on top was divided by ${d}. EVERY term on the top must be divided by the same number: ${eqn(`${fr(bTop(2, l, d), d)} = ${bAns(c)}`)} (dividing the top and the bottom by 2).`;
+    } else {
+      /* minusAll: a whole binomial taken away, its brackets lost */
+      f = bFind(gBw(o, -1, false), (ts, c) => ts[0].k !== 0 && ts[1].k !== 0, used); const [Wt, Fr] = f.ts, c = f.c, l = c.l, m = Fr.d;
+      work = W(bSum(f.ts), fr(`${m}(${bTop(Wt.c, l, Wt.k)})${opS(-1)}${bTop(Fr.c, l, Fr.k)}`, m), fr(`${bTop(m * Wt.c, l, m * Wt.k)}${opS(-1)}${mono(Fr.c, l)}${pmS(Fr.k)}${Math.abs(Fr.k)}`, m), bFrac(c.N, m * Wt.k + Fr.k, m, l));
+      fix = `The ${MINUS} takes away the WHOLE top ${bTop(Fr.c, l, Fr.k)}, the number as well: ${eqn(`${MINUS}(${bTop(Fr.c, l, Fr.k)}) = ${bTop(-Fr.c, l, -Fr.k)}`)}.`;
+    }
+    return { said:{ intro:`${N} worked out ${bSum(f.ts)} like this:`, work }, full:true, pc:2, ts:f.ts, c:f.c, mk:k,
+      parts:withLabs([PT("", "What went wrong?", fix, "", { lines:2 }), PB("", "Find the correct answer.", f.c, bChain(f.ts))]) };
+  }
+
+  /* ---------------------------------------------------------- the worked example: (x + 1)/2 + (x − 2)/3 in two lanes */
+  function exampleB(opts){
+    const A = B_(1, "x", 2, 1), B = B_(1, "x", 3, -2), X = LV("x"), fig = laneSVG([A, B], opts, 78);
+    return `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span style="text-transform:none;letter-spacing:0">${bSum([A, B])}</span></div>`
+      + `<div class="exLine"><span class="k">WHAT THEY MEAN</span>${bBody(A)} = ${fr(X, 2)} + ${fr(1, 2)}: the bottom shares out the WHOLE top</div>`
+      + `<div class="exLine"><span class="k">RENAME</span>${bBody(A)} = ${fr(`3(${bTop(1, "x", 1)})`, 6)}, ${bBody(B)} = ${fr(`2(${bTop(1, "x", -2)})`, 6)}</div>`
+      + `<div class="exLine"><span class="k">ADD</span>${fr(`3${X} + 3 + 2${X} ${MINUS} 4`, 6)} = ${fr(`5${X} ${MINUS} 1`, 6)}</div>`
+      + `<div class="exLine"><span class="k">TAKE AWAY</span>${bBody(A)} ${MINUS} ${bBody(B)} = ${fr(`3${X} + 3 ${MINUS} 2${X} + 4`, 6)} = ${fr(`${X} + 7`, 6)}: the ${MINUS} goes to the 4 too</div></div></div>`;
   }

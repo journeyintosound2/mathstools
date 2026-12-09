@@ -184,7 +184,8 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-5/algebra/algebraic-fractions/": [
     "/worksheet-creators/stage-5/algebra/algebraic-fractions.html",
-    "/online-quizzes/stage-5/algebra/algebraic-fractions.html"
+    "/online-quizzes/stage-5/algebra/algebraic-fractions.html",
+    "/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html"
   ],
   "/interactive-tools/stage-5/number/income-tax/": [
     "/worksheet-creators/stage-5/number/income-tax.html",

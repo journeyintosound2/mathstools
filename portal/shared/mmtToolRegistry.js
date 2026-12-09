@@ -1142,6 +1142,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-ALG-C-01 adding and subtracting algebraic fractions with numerical denominators, Sweet to Spicy: same denominators, renaming and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals, negative answers, substituting and solving, worded questions, working backwards (a missing fraction or denominator), spot the mistake. The teaching tool's bar model beside every question (it stops a step before the answer, which stays hidden until checked), answers typed as a fraction (top and bottom boxes), optional calculator. Saves types[] in the object shape (af-* categories) + level and calc facets.",
   },
   {
+    toolId: "algebraic-fractions-binomial-quiz", title: "Algebraic Fractions with Binomial Numerators — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "algebraic-fractions-binomial-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-P-02 adding and subtracting algebraic fractions with binomial numerators and numerical denominators ((x + 1)/2 − (x − 2)/3), Sweet to Spicy: what a binomial top means, same and related denominators, renaming the whole top, the lowest common denominator, different denominators, negative numbers on top (from Mild), taking away a top with a negative number (the sign changes), coefficients, simplest form, a whole and a fraction, substituting and solving, worded questions, working backwards, spot the mistake (the number not renamed, the sign slip, (2x + 6)/6 = 2x + 1, a check with x = −k). The teaching tool's two-lane bar model (its Path tab) beside every question; it stops a step before the answer, which stays hidden until checked. Tops typed like 5x + 7; brackets left in or like terms not collected are a free nudge. Same page engine as the core quiz (window.AFQ = { scope: 'bin' }). Saves types[] in the object shape (bn-* categories) + level and calc facets. masteryTopic algebraic-fractions-binomial.",
+  },
+  {
     toolId: "expanding-brackets-one-bracket-quiz", title: "Expanding Brackets: One Bracket — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "expanding-brackets-one-bracket-student-quiz", topics: ["algebra"], stage: "Stage 5",

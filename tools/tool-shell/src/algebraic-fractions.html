@@ -30,6 +30,7 @@
     .boardMain{ flex:1 1 auto; min-height:0; display:flex; gap:10px; margin-top:6px; }
     .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
     #board .grab{ cursor:ew-resize; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:900; letter-spacing:.06em; }
     .workCol{ flex:0 0 clamp(220px,27%,350px); min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 0 4px 12px;
       border-left:1px solid var(--border); overflow:hidden; }
     .wHead{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--line-soft); margin:0 0 .55em .45em; }
@@ -54,6 +55,24 @@
     .bHint .lv{ color:var(--ink); font-size:1.1em; }
     .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
     .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* which tops: x/3 + x/4 (Core) or (x + 1)/2 (Path) */
+    .topsSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:13px; padding:3px; gap:3px; }
+    .topsBtn{ appearance:none; border:none; background:transparent; border-radius:10px; padding:4px 10px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+      color:var(--muted); font-weight:900; transition:.16s ease; }
+    .topsBtn .tm{ font-family:var(--mathFont); font-weight:700; font-size:.98rem; color:inherit; display:inline-flex; align-items:center; }
+    .topsBtn .tm .fr{ font-size:.82em; }
+    .topsBtn small{ font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; font-weight:950; line-height:1.15; text-align:left; }
+    .topsBtn:hover{ color:var(--ink); }
+    .topsBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .topsBtn[aria-selected="true"] small{ color:var(--green-dark); }
+    .topsBtn#topsBin[aria-selected="true"] small{ color:var(--purple-dark); }
+    .topsBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    @media (max-width:1280px){ .topsBtn small{ display:none; } }
+    .wl .hlT{ color:var(--take); }
+    .ownPop .oK{ display:inline-flex; align-items:center; gap:4px; }
+    .ownPop .oK[hidden]{ display:none; }
+    .ownPop select.sgSel{ font-style:normal; font-size:1.2rem; padding:0 2px; }
 
     /* the panel stays in full screen */
     .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
@@ -202,7 +221,13 @@
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
             <div class="settingsHead">New questions</div>
-            <label class="selRow"><span>Questions</span>
+            <label class="selRow"><span>On top</span>
+              <select id="topsSel" aria-label="What goes on top of each fraction">
+                <option value="mono">A pronumeral, like x/3 (Core C-01)</option>
+                <option value="bin">A binomial, like (x + 1)/2 (Path P-02)</option>
+              </select>
+            </label>
+            <label class="selRow" id="kindRow"><span>Questions</span>
               <select id="kindSel" aria-label="What kind of question to ask">
                 <option value="mix" selected>A mix of everything</option>
                 <option value="same">Same denominators</option>
@@ -210,6 +235,17 @@
                 <option value="unrel">Different denominators</option>
                 <option value="whole">A whole and a fraction</option>
                 <option value="two">Two pronumerals</option>
+              </select>
+            </label>
+            <label class="selRow" id="binKindRow" hidden><span>Questions</span>
+              <select id="binKindSel" aria-label="What kind of binomial question to ask">
+                <option value="mix" selected>A mix of everything</option>
+                <option value="one">One binomial top</option>
+                <option value="both">Two binomial tops</option>
+                <option value="neg">Negative numbers on top</option>
+                <option value="coef">A number in front of x</option>
+                <option value="whole">A whole and a fraction</option>
+                <option value="sim">Answers that simplify</option>
               </select>
             </label>
             <label class="selRow"><span>Pronumerals</span>
@@ -229,7 +265,7 @@
             </label>
             <p class="settingsNote">Multiplying the denominators can leave a Simplify step at the end. Change it in the middle of a question to compare the two ways. Questions with two pronumerals always use the smallest.</p>
             <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
-            <p class="settingsNote">Adding: a step shows where &ldquo;add the tops, add the bottoms&rdquo; lands, and the panel gives it its own column, which never matches.</p>
+            <p class="settingsNote" id="misNote">Adding: a step shows where &ldquo;add the tops, add the bottoms&rdquo; lands, and the panel gives it its own column, which never matches.</p>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <!--@FSZ@-->
@@ -240,6 +276,8 @@
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
             <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-fractions.html">Worksheet Creator<small>This tool's worksheets, Sweet to Spicy, with the bars printed and an answer key</small></a>
             <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-fractions.html">Student Quiz<small>This tool's quiz, Sweet to Spicy, with the bar model beside every question</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html">Binomial Numerators Quiz<small>The Path tab's quiz, Sweet to Spicy: (<i>x</i> + 1)/2 &minus; (<i>x</i> &minus; 2)/3 in two lanes</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-fractions.html?tops=bin">Binomial Numerators Worksheets<small>The Path tab's worksheets: rename the whole top, keep the brackets, with an answer key</small></a>
             <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-a.html">Whole-topic Quiz<small>Algebraic Techniques A: saves to the student dashboard</small></a>
             <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-a/">Whole-topic Worksheet<small>Algebraic Techniques A: algebraic fractions and expanding, with an answer key</small></a>
             <div class="menuRule" role="separator"></div>
@@ -268,7 +306,10 @@
             </button>
           </div>
           <div class="topRight">
-            <span class="typeTag green">MA5-ALG-C-01</span>
+            <div class="topsSwitch" role="tablist" aria-label="Which numerators">
+              <button class="topsBtn" id="topsMono" role="tab" aria-selected="true" type="button" title="A pronumeral on top: Core, MA5-ALG-C-01 (3)"><span class="tm"><span class="fr"><span class="fn"><i class="lv">x</i></span><span class="fd">3</span></span></span><small>Core<br>C-01</small></button>
+              <button class="topsBtn" id="topsBin" role="tab" aria-selected="false" type="button" title="Binomial numerators: Path, MA5-ALG-P-02 (4)"><span class="tm"><span class="fr"><span class="fn"><i class="lv">x</i> + 1</span><span class="fd">2</span></span></span><small>Path<br>P-02</small></button>
+            </div>
             <button class="ownBtn" id="varyBtn" type="button" title="Watch the pronumeral change (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span>Vary <i class="lv" id="varyL">x</i></span></button>
             <div class="ownWrap">
               <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
@@ -278,11 +319,11 @@
               <div class="ownPop" id="ownPop" hidden>
                 <div class="ownTitle">Your own question</div>
                 <div class="ownEq">
-                  <span class="oFr"><span class="oTop"><input id="oC1" type="number" inputmode="numeric" aria-label="First numerator: the number"><select id="oL1" aria-label="First numerator: the letter"></select></span><span class="bar"></span><input id="oD1" type="number" inputmode="numeric" aria-label="First denominator"></span>
+                  <span class="oFr"><span class="oTop"><input id="oC1" type="number" inputmode="numeric" aria-label="First numerator: the number"><select id="oL1" aria-label="First numerator: the letter"></select><span class="oK" id="oKw1" hidden><select class="sgSel" id="oS1" aria-label="First numerator: plus or minus"><option value="+">+</option><option value="-">&minus;</option></select><input id="oK1" type="number" inputmode="numeric" aria-label="First numerator: the number added"></span></span><span class="bar"></span><input id="oD1" type="number" inputmode="numeric" aria-label="First denominator"></span>
                   <select class="opSel" id="oOp" aria-label="Add or subtract"><option value="+">+</option><option value="-">&minus;</option></select>
-                  <span class="oFr"><span class="oTop"><input id="oC2" type="number" inputmode="numeric" aria-label="Second numerator: the number"><select id="oL2" aria-label="Second numerator: the letter"></select></span><span class="bar"></span><input id="oD2" type="number" inputmode="numeric" aria-label="Second denominator"></span>
+                  <span class="oFr"><span class="oTop"><input id="oC2" type="number" inputmode="numeric" aria-label="Second numerator: the number"><select id="oL2" aria-label="Second numerator: the letter"></select><span class="oK" id="oKw2" hidden><select class="sgSel" id="oS2" aria-label="Second numerator: plus or minus"><option value="+">+</option><option value="-">&minus;</option></select><input id="oK2" type="number" inputmode="numeric" aria-label="Second numerator: the number added"></span></span><span class="bar"></span><input id="oD2" type="number" inputmode="numeric" aria-label="Second denominator"></span>
                 </div>
-                <p class="settingsNote">Put 1 on the bottom for a whole term, like 2<i>x</i>. Choose a different letter for the second one for two pronumerals.</p>
+                <p class="settingsNote" id="ownNote">Put 1 on the bottom for a whole term, like 2<i>x</i>. Choose a different letter for the second one for two pronumerals.</p>
                 <div class="msg" id="ownMsg"></div>
                 <button class="go" id="ownGo" type="button">Use this question</button>
               </div>
@@ -380,7 +421,18 @@
   const cf = c => c === 1 ? "" : String(c);
   const hf = (n, d, cls) => `<span class="fr${cls ? " " + cls : ""}"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
   const hNum = (c, l) => cf(c) + LV(l);
-  function hTerm(T, cls){ return T.d === 1 ? `<span class="${cls || ""}">${hNum(T.c, T.l)}</span>` : hf(hNum(T.c, T.l), T.d, cls); }
+  /* a top c·l ± k (k is the number on a binomial top; 0 or missing for a pronumeral alone) */
+  const hTop = (c, l, k) => (c < 0 ? "−" : "") + hNum(Math.abs(c), l) + (k ? `<span class="op">${k < 0 ? "−" : "+"}</span>${Math.abs(k)}` : "");
+  function hTerm(T, cls){
+    if(T.k) return T.d === 1 ? `<span class="${cls || ""}">(${hTop(T.c, T.l, T.k)})</span>` : hf(hTop(T.c, T.l, T.k), T.d, cls);   /* a whole binomial keeps its brackets: x − (x + 3) */
+    return T.d === 1 ? `<span class="${cls || ""}">${hNum(T.c, T.l)}</span>` : hf(hNum(T.c, T.l), T.d, cls);
+  }
+  /* (n·l ± k)/d for any whole n and k: a binomial answer */
+  function hBin(n, k, d, l, cls){
+    if(n === 0) return d === 1 ? `<span class="${cls || ""}">${minus(k)}</span>` : hf(minus(k), d, cls);
+    const top = hTop(n, l, k);
+    return d === 1 ? `<span class="${cls || ""}">${top}</span>` : hf(top, d, cls);
+  }
   /* a renamed fraction with ×k (or ÷k) on its top and bottom */
   function hMk(c, l, d, k, cls, sym){
     const f = d === 1 ? hNum(c, l) : hf(hNum(c, l), d);
@@ -413,7 +465,7 @@
     v:{}, sh:{},                                  /* each pronumeral's free length, and the length drawn now (fractions of the slot) */
     probe:{ on:false, val:{}, w:0 }, drag:null, dragged:false,
     rows:[], sel:-1, note:"", lastSig:"", vary:null,
-    set:{ mode:"add", kind:"mix", den:"lcm", letters:"mix", neg:false, miscon:false }
+    set:{ mode:"add", kind:"mix", den:"lcm", letters:"mix", neg:false, miscon:false, tops:"mono", binKind:"mix" }
   };
   try {
     const sv = JSON.parse(localStorage.getItem(STORE) || "null");
@@ -421,13 +473,19 @@
     if(sv && sv.dragged) S.dragged = true;
   } catch(e){}
   if(S.set.mode !== "sub") S.set.mode = "add";
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, dragged:S.dragged })); } catch(e){} };
+  if(S.set.tops !== "bin") S.set.tops = "mono";
+  /* ?tab=2 opens the binomial numerators (Path) for this visit only; ?tab=1 the pronumeral tops */
+  let savedTops = S.set.tops;
+  const URLTAB = (location.search.match(/[?&]tab=(1|2)\b/) || [])[1];
+  if(URLTAB) S.set.tops = URLTAB === "2" ? "bin" : "mono";
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:Object.assign({}, S.set, { tops:savedTops }), dragged:S.dragged })); } catch(e){} };
   const VMIN = .3;
   /* the student quiz masks the answer through this; in the tool it changes nothing */
   const HIDE = (k, s) => s;
 
   /* ---------------- questions ---------------- */
-  const SHORT = { same:"Same denominators", rel:"Related denominators", unrel:"Different denominators", whole:"A whole and a fraction", two:"Two pronumerals" };
+  const SHORT = { same:"Same denominators", rel:"Related denominators", unrel:"Different denominators", whole:"A whole and a fraction", two:"Two pronumerals",
+    one:"One binomial top", both:"Binomial tops", neg:"Negative numbers on top", coef:"A number in front", sim:"An answer that simplifies", bwhole:"A whole and a fraction" };
   const ONE = ["x", "a", "m", "n", "p", "t", "k", "w"];
   const TWO = [["x", "y"], ["a", "b"], ["m", "n"], ["p", "q"], ["s", "t"]];
   const oneL = () => S.set.letters === "xy" || Math.random() < .45 ? "x" : pick(ONE);
@@ -455,6 +513,17 @@
     if(!two){ r.S = N1 + sgn * N2; r.g = r.S === 0 ? 1 : gcd(r.S, D); r.rn = r.S / r.g; r.rd = D / r.g; }
     else { r.g = gcd(gcd(N1, N2), D) || 1; r.rn1 = N1 / r.g; r.rn2 = sgn * N2 / r.g; r.rd = D / r.g; }
     r.sim = r.g > 1;
+    /* Path: a number on a top. Every piece of each lane (x and 1) is renamed by the same k: the WHOLE top is multiplied */
+    if(!two && (A.k || B.k)){
+      r.bin = true;
+      r.K1 = (A.k || 0) * k1; r.K2 = (B.k || 0) * k2; r.Kt = r.K1 + sgn * r.K2;
+      r.g = gcd(gcd(r.S, r.Kt), D) || 1; r.rn = r.S / r.g; r.rk = r.Kt / r.g; r.rd = D / r.g; r.sim = r.g > 1;
+      /* the tempting mistake: subtracting, the − not given to the number in the second bracket; adding, the number not renamed */
+      if(sgn < 0 && B.k){ r.misKind = "sign"; r.misK = r.K1 + r.K2; }
+      else if((A.k && k1 > 1) || (B.k && k2 > 1)){ r.misKind = "ren"; r.misK = (A.k || 0) + sgn * (B.k || 0); }
+      else r.misKind = null;
+      if(r.misKind && r.misK === r.Kt) r.misKind = null;            /* a slip that happens to land on the answer is no lesson */
+    }
     return r;
   }
   function genKind(kind, add){
@@ -490,7 +559,59 @@
     let p = pick(TWOD); if(Math.random() < .5) p = [p[1], p[0]];
     return mk(Math.random() < .75 ? 1 : smallC(p[0]), L[0], p[0], Math.random() < .75 ? 1 : smallC(p[1]), L[1], p[1]);
   }
-  const qSig = q => `${q.A.c}${q.A.l}/${q.A.d}${q.op}${q.B.c}${q.B.l}/${q.B.d}`;
+  /* Path: binomial numerators over numbers. Denominators to 6, the common one to 12 (the number lane is cut into D pieces of 1) */
+  const BIN_PAIRS = [[2, 3], [2, 4], [3, 4], [2, 6], [3, 6], [4, 6], [2, 5], [2, 3], [3, 4], [2, 4]];
+  const BIN_SAME = [3, 4, 5, 6];
+  const binK = d => rnd(1, Math.min(5, 2 * d - 1));
+  function genBin(kind, add){
+    const op = add ? "+" : "-", l = oneL();
+    if(kind === "mix"){ const x = Math.random(); kind = x < .18 ? "one" : x < .42 ? "both" : x < .72 ? "neg" : x < .87 ? "coef" : "bwhole"; }
+    else if(kind === "whole") kind = "bwhole";
+    const T0 = (c, d, k) => ({ c, l, d, k });
+    const ok1 = (c, d, k) => gcd(gcd(c, Math.abs(k || 0)), d) === 1;          /* each fraction in simplest form already */
+    if(kind === "bwhole"){
+      const d = pick([2, 3, 4, 5]), k = binK(d) * (Math.random() < .5 ? -1 : 1), c = Math.random() < .7 ? 1 : 2;
+      if(!ok1(c, d, k)) return null;
+      return Math.random() < .55 ? { op, A:T0(1, 1, 0), B:T0(c, d, k), kind } : { op, A:T0(c, d, k), B:T0(1, 1, 0), kind };
+    }
+    let p = Math.random() < .22 ? (d => [d, d])(pick(BIN_SAME)) : pick(BIN_PAIRS).slice();
+    if(Math.random() < .5) p = [p[1], p[0]];
+    let c1 = kind === "coef" ? pick([1, 2, 3].filter(c => c <= 2 * p[0])) : 1, c2 = kind === "coef" ? pick([1, 2, 2, 3].filter(c => c <= 2 * p[1])) : 1;
+    if(kind === "coef" && c1 === 1 && c2 === 1){ if(Math.random() < .5) c1 = 2; else c2 = 2; }
+    let k1 = binK(p[0]), k2 = binK(p[1]);
+    if(kind === "one"){ if(Math.random() < .5) k1 = 0; else k2 = 0; }
+    if(kind === "neg" || (kind !== "one" && kind !== "both" && Math.random() < .4)){
+      const w = Math.random(); if(w < .4) k1 = -k1; else if(w < .8) k2 = -k2; else { k1 = -k1; k2 = -k2; }
+    }
+    if(!ok1(c1, p[0], k1) || !ok1(c2, p[1], k2)) return null;
+    return { op, A:T0(c1, p[0], k1), B:T0(c2, p[1], k2), kind };
+  }
+  /* where every piece of the number lane can be (in 1s): each row's own piece, and the line */
+  function numSpan(q){
+    const r = derive(q), a0 = (q.A.k || 0) / q.A.d, b0 = (q.B.k || 0) / q.B.d, e = r.sgn * b0, D = r.D;
+    const pts = [0, a0, a0 + e, Math.ceil(Math.abs(a0) - 1e-9), Math.ceil(Math.abs(b0) - 1e-9), r.Kt / D];   /* each row draws whole 1s */
+    if(r.misKind) pts.push(r.misK / D);
+    return { lo:Math.min(...pts), hi:Math.max(1, ...pts) };
+  }
+  function okBin(q, own){
+    const r = derive(q), add = q.op === "+";
+    if(!r.bin || q.A.l !== q.B.l) return false;
+    if(r.D > 12 || r.S === 0 || r.Kt === 0) return false;
+    if(!own && !add && r.S < 0 && !S.set.neg) return false;
+    if(q.A.c > 2 * q.A.d || q.B.c > 2 * q.B.d) return false;
+    if(Math.abs(r.S) > 2 * r.D) return false;
+    const ns = numSpan(q); if(ns.hi - ns.lo > 4.2) return false;
+    if(Math.abs(r.K1) + Math.abs(r.K2) > 30) return false;
+    if(!own){
+      const bk = S.set.binKind;
+      if(bk === "sim" && !r.sim) return false;
+      if(bk === "neg" && !((q.A.k || 0) < 0 || (q.B.k || 0) < 0)) return false;
+      if(bk === "both" && (!q.A.k || !q.B.k)) return false;
+      if(qSig(q) === S.lastSig) return false;
+    }
+    return true;
+  }
+  const qSig = q => `${q.A.c}${q.A.l}${q.A.k || ""}/${q.A.d}${q.op}${q.B.c}${q.B.l}${q.B.k || ""}/${q.B.d}`;
   function okQ(q, own){
     const r = derive(q), add = q.op === "+";
     if(r.D > 24 || r.N1 + r.N2 > 36) return false;
@@ -503,6 +624,10 @@
   }
   function makeQ(){
     const add = S.set.mode === "add";
+    if(S.set.tops === "bin"){
+      for(let t = 0; t < 2000; t++){ const q = genBin(S.set.binKind, add); if(q && okBin(q)) return q; }
+      return add ? { op:"+", A:{ c:1, l:"x", d:2, k:1 }, B:{ c:1, l:"x", d:4, k:3 }, kind:"both" } : { op:"-", A:{ c:1, l:"x", d:2, k:1 }, B:{ c:1, l:"x", d:3, k:-2 }, kind:"neg" };
+    }
     for(let t = 0; t < 400; t++){
       let kind = S.set.kind;
       if(kind === "mix"){ const x = Math.random(); kind = x < .13 ? "same" : x < .38 ? "rel" : x < .7 ? "unrel" : x < .83 ? "whole" : "two"; }
@@ -519,7 +644,7 @@
     const q = S.q, A = q.A, B = q.B, sg = q.op === "+" ? 1 : -1;
     const a = A.c / A.d * v[A.l], b = B.c / B.d * v[B.l];
     return { a, b, ans:a + sg * b, rowA:Math.max(1, Math.ceil(A.c / A.d)) * v[A.l], rowB:Math.max(1, Math.ceil(B.c / B.d)) * v[B.l],
-      mis:sg > 0 ? (A.c * v[A.l] + B.c * v[B.l]) / (A.d + B.d) : null };
+      mis:sg > 0 && !(S.R && S.R.bin) ? (A.c * v[A.l] + B.c * v[B.l]) / (A.d + B.d) : null };
   }
   function range(){
     const lo0 = Math.min(VMIN, 1 / vmax());                /* a number from the panel can be shorter than a drag can make it */
@@ -534,13 +659,14 @@
   }
 
   /* exact values for the table */
-  function qVal(v){ const A = S.q.A, B = S.q.B, t1 = rat(A.c * v[A.l], A.d), t2 = rat(B.c * v[B.l], B.d); return S.R.sgn > 0 ? rAdd(t1, t2) : rAdd(t1, [-t2[0], t2[1]]); }
-  function aVal(v){ const r = S.R, q = S.q; return r.two ? rat(r.rn1 * v[q.A.l] + r.rn2 * v[q.B.l], r.rd) : rat(r.rn * v[q.A.l], r.rd); }
-  function mVal(v){ const A = S.q.A, B = S.q.B; return rat(A.c * v[A.l] + B.c * v[B.l], A.d + B.d); }
-  function hQ(){ const q = S.q, add = q.op === "+"; return `${hTerm(q.A, "cA")}<span class="op">${add ? "+" : "−"}</span>${hTerm(q.B, add ? "cB" : "cT")}`; }
-  function hAns(cls){ const r = S.R, q = S.q; return r.two ? hTwo(r.rn1, r.rn2, r.rd, q.A.l, q.B.l, cls) : hLin(r.rn, r.rd, q.A.l, cls); }
+  function qVal(v){ const A = S.q.A, B = S.q.B, t1 = rat(A.c * v[A.l] + (A.k || 0), A.d), t2 = rat(B.c * v[B.l] + (B.k || 0), B.d); return S.R.sgn > 0 ? rAdd(t1, t2) : rAdd(t1, [-t2[0], t2[1]]); }
+  function aVal(v){ const r = S.R, q = S.q; return r.bin ? rat(r.rn * v[q.A.l] + r.rk, r.rd) : r.two ? rat(r.rn1 * v[q.A.l] + r.rn2 * v[q.B.l], r.rd) : rat(r.rn * v[q.A.l], r.rd); }
+  function mVal(v){ const A = S.q.A, B = S.q.B, r = S.R; if(r.bin) return rat(r.S * v[A.l] + r.misK, r.D); return rat(A.c * v[A.l] + B.c * v[B.l], A.d + B.d); }
+  function hQ(){ const q = S.q, add = q.op === "+"; return `${hTerm(q.A, "cA")}<span class="op">${add ? "+" : "−"}</span>${hTerm(q.B, add || (S.R && S.R.bin) ? "cB" : "cT")}`; }
+  function hAns(cls){ const r = S.R, q = S.q; return r.bin ? hBin(r.rn, r.rk, r.rd, q.A.l, cls) : r.two ? hTwo(r.rn1, r.rn2, r.rd, q.A.l, q.B.l, cls) : hLin(r.rn, r.rd, q.A.l, cls); }
   function hMis(cls){
-    const A = S.q.A, B = S.q.B;
+    const A = S.q.A, B = S.q.B, r = S.R;
+    if(r.bin) return hBin(r.S, r.misK, r.D, A.l, cls);
     return A.l === B.l ? hf(hNum(A.c + B.c, A.l), A.d + B.d, cls) : hf(`${hNum(A.c, A.l)}<span class="op">+</span>${hNum(B.c, B.l)}`, A.d + B.d, cls);
   }
 
@@ -549,9 +675,17 @@
   function buildSteps(){
     const r = S.R, add = S.q.op === "+";
     const ids = ["card", "read", "join"];
-    if(S.set.miscon && add) ids.push("mis");
-    if(r.ren) ids.push("ren");
-    ids.push("cnt");
+    if(r.bin){
+      /* Path: join each lane, rename both lanes, count each lane, (the mistake), back together, (simplify), true for every x */
+      if(r.ren) ids.push("ren");
+      ids.push("cnt");
+      if(S.set.miscon && r.misKind) ids.push("mis");
+      ids.push("back");
+    } else {
+      if(S.set.miscon && add) ids.push("mis");
+      if(r.ren) ids.push("ren");
+      ids.push("cnt");
+    }
     if(r.sim) ids.push("sim");
     ids.push("ans");
     IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
@@ -575,8 +709,71 @@
   }
   const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
 
+  /* Path: the step words for a binomial top, in two lanes (the x parts and the numbers) */
+  const nP = (n, d) => d === 2 && n === 1 ? "half" : n === 1 ? `a ${ord(d)}` : `${n} ${ordPl(d)}`;
+  function stepTextBin(id){
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, l = A.l, L = LV(l), D = r.D;
+    const cB = "cB", hA = hTerm(A, "cA"), hB = hTerm(B, cB);
+    const means = (T, h) => {
+      if(T.d === 1) return `${h} is ${T.c === 1 ? "a whole " + L : T.c + " whole " + L + "s"}`;
+      const xs = `${nP(T.c, T.d)} of ${L}`;
+      if(!T.k) return `${h} is ${xs}`;
+      return `${h} is ${xs} and ${nP(Math.abs(T.k), T.d)} of 1${T.k < 0 ? " taken away" : ""}`;
+    };
+    const pc = T => T.d === 1 ? `whole ${L}s` : ordPl(T.d);
+    const c2 = r.sgn * r.K2;
+    let tip = "";
+    switch(id){
+      case "card": return { t:"The question", tip:"", btn:"Start" };
+      case "read":
+        tip = `${cap(means(A, hA))}, and ${means(B, hB)}: the WHOLE top is cut into equal pieces. The ${L} parts go in the ${L} lane and the numbers in the number lane. Drag the end of an ${L} bar: ${L} can be any length, but 1 is always 1.`;
+        return { t:"What they mean", tip, btn:"Start", dur:3300 };
+      case "join": {
+        const named = r.same ? ` Every piece is a ${ord(D)}, so each lane can be counted.` : ` ${cap(pc(A))} and ${pc(B)} are different sizes, so the totals have no name yet.`;
+        if(add) tip = `Join each lane: the ${L} parts on one line, the numbers on the other.` + named;
+        else tip = `Take away ALL of ${hB}. Its ${L} part comes off the end of the ${L} lane`
+          + (B.k < 0 ? `, and its ${nP(-B.k, B.d)} of 1 (taken away) is taken away again, so it comes back: it is added on.`
+             : B.k > 0 ? `, and its ${nP(B.k, B.d)} of 1 comes off the end of the number lane.` : ".") + named;
+        return { t:add ? "Join each lane" : "Take it all away", tip, btn:add ? "Join" : "Take away", dur:2300 };
+      }
+      case "ren": {
+        const T = (A.k && r.k1 > 1) ? A : (B.k && r.k2 > 1) ? B : null, k = T === A ? r.k1 : r.k2;
+        tip = `Cut every piece, in BOTH lanes, into ${ordPl(D)}: pieces of ${hf(L, D)} and pieces of ${hf("1", D)}. Nothing moved and nothing grew.`
+          + (T ? ` ${T === A ? hA : hB} = ${hf(`${k}(${hTop(T.c, l, T.k)})`, D)}: the number on top is cut into ${k} as well as the ${L}. The whole top is multiplied.` : "");
+        return { t:`Rename in ${ordPl(D)}`, tip, btn:"Rename", dur:2300 };
+      }
+      case "cnt": {
+        const xs = `${r.N1} ${add ? "+" : "−"} ${r.N2} = ${minus(r.S)}`;
+        const ns = r.K1 && c2 ? `${minus(r.K1)} ${c2 < 0 ? "−" : "+"} ${Math.abs(c2)} = ${minus(r.Kt)}` : minus(r.Kt);
+        const pcs = (n, u) => n < 0 ? `, so ${-n} ${n === -1 ? "piece" : "pieces"} of ${u} below 0` : ` ${n === 1 ? "piece" : "pieces"} of ${u}`;
+        tip = `Count each lane. ${cap(L)} lane: ${xs}${pcs(r.S, hf(L, D))}. Number lane: ${ns}${pcs(r.Kt, hf("1", D))}.`;
+        return { t:"Count each lane", tip, btn:"Count", dur:clamp(1200 + 220 * (r.N2 + Math.abs(c2)), 1800, 3800) };
+      }
+      case "mis": {
+        if(r.misKind === "sign"){
+          const right = `−${hNum(r.N2, l)} ${r.K2 > 0 ? "−" : "+"} ${Math.abs(r.K2)}`, wrong = `−${hNum(r.N2, l)} ${r.K2 > 0 ? "+" : "−"} ${Math.abs(r.K2)}`;
+          tip = `A tempting mistake: ${wrong}. The − is in front of the WHOLE bracket, so the ${Math.abs(r.K2)} is taken away too${r.K2 < 0 ? " (taken away twice: it comes back)" : ""}: ${right}. Its total lands at ${hMis("cM")}, which the panel's red column shows is wrong.`;
+        } else {
+          const T = (A.k && r.k1 > 1) ? A : B, k = T === A ? r.k1 : r.k2;
+          tip = `A tempting mistake: renaming only the ${L}, ${hTerm(T)} = ${hf(hTop(T.c * k, l, T.k), D)}. The number is cut into ${k} pieces too: ${hf(hTop(T.c * k, l, T.k * k), D)}. The mistake lands at ${hMis("cM")}.`;
+        }
+        return { t:"A tempting mistake", tip, btn:"The mistake", dur:1700 };
+      }
+      case "back":
+        tip = `Write the two lanes as one fraction: ${hf(hNum(r.S, l).replace(/^1</, "<"), D)} and ${hf(minus(r.Kt), D)} make ${hBin(r.S, r.Kt, D, l, "")}. Drag ${L}: one part stretches and the other doesn't, so ${hNum(Math.abs(r.S), l)} and ${Math.abs(r.Kt)} can't be joined.`;
+        return { t:"Back together", tip, btn:"Together", dur:2000 };
+      case "sim":
+        tip = `${Math.abs(r.S)}, ${Math.abs(r.Kt)} and ${D} all share a factor of ${r.g}. Group the pieces in ${r.g}s in both lanes: divide the WHOLE top and the bottom by ${r.g}.`;
+        return { t:"Simplify", tip, btn:"Simplify", dur:2000 };
+      case "ans":
+        tip = `Watch ${L} change (press Vary ${L}): the ${L} lane stretches and the number lane stays, and the answer is still ${hAns("cG")}. So it is true for every value of ${L}.`;
+        return { t:`True for every ${L}`, tip, btn:"Answer", dur:2900 };
+    }
+    return { t:"", tip:"", btn:"Next" };
+  }
   function stepText(id){
     const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B;
+    if(r.bin) return stepTextBin(id);
     const hA = hTerm(A, "cA"), hB = hTerm(B, add ? "cB" : "cT"), l = A.l, L = LV(l), L1 = LV(A.l), L2 = LV(B.l);
     const unit = (ll, d) => hf(LV(ll), d);
     const pw = T => T.d === 1 ? `a whole ${LV(T.l)}` : `${ordPl(T.d)} of ${LV(T.l)}`;
@@ -651,25 +848,52 @@
 
   /* ---------------- the working, built line by line ---------------- */
   let WL = [];
+  /* Path: question, renamed (k on the whole top), one fraction (brackets kept), expanded, (≠ the mistake), back together, (simplified) */
+  function workLinesBin(){
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, l = A.l, D = r.D, sg = add ? "+" : "−";
+    const op = s => `<span class="op">${s}</span>`;
+    const ren = (T, k, N, brk) => T.k ? (k > 1 ? `${k}(${hTop(T.c, l, T.k)})` : brk ? `(${hTop(T.c, l, T.k)})` : hTop(T.c, l, T.k)) : hNum(N, l);
+    const termsH = (list, first) => list.filter(x => x.c).map((x, i) => { const neg = x.c < 0, a = Math.abs(x.c), body = x.l ? hNum(a, x.l) : String(a);
+      return first && i === 0 ? (neg ? "−" : "") + body : op(neg ? "−" : "+") + body; }).join("");
+    const exp = (tA, tB) => termsH(tA, true) + (add ? termsH(tB, false) : `<span class="hlT">${termsH(tB, false)}</span>`);
+    const L = [];
+    L.push({ s:"read", cls:"", html:`<span class="eq"></span><span class="wexp" id="wQ">${hQ()}</span>` });
+    if(r.ren) L.push({ s:"ren", cls:"", html:`<span class="eq">=</span>${hf(ren(A, r.k1, r.N1, false), D, "cA")}${op(sg)}${hf(ren(B, r.k2, r.N2, false), D, "cB")}` });
+    L.push({ s:"cnt1", cls:"", html:`<span class="eq">=</span>${hf(ren(A, r.k1, r.N1, false) + op(sg) + ren(B, r.k2, r.N2, !add), D)}` });
+    L.push({ s:"cnt2", cls:"", html:`<span class="eq">=</span>${hf(exp([{ c:r.N1, l }, { c:r.K1 }], [{ c:r.sgn * r.N2, l }, { c:r.sgn * r.K2 }]), D)}` });
+    if(IDX.mis != null){
+      const tA = r.misKind === "ren" ? [{ c:r.N1, l }, { c:A.k || 0 }] : [{ c:r.N1, l }, { c:r.K1 }];
+      const tB = r.misKind === "ren" ? [{ c:r.sgn * r.N2, l }, { c:r.sgn * (B.k || 0) }] : [{ c:-r.N2, l }, { c:r.K2 }];
+      L.push({ s:"mis", cls:"misL", html:`<span class="eq">≠</span>${hf(termsH(tA, true) + termsH(tB, false), D)}` });
+    }
+    L.push({ s:"back", cls:"", html:`<span class="eq">=</span>${hBin(r.S, r.Kt, D, l, "")}` });
+    if(r.sim) L.push({ s:"sim", cls:"", html:`<span class="eq">=</span><span class="frm">${hBin(r.rn, r.rk, r.rd, l, "")}${r.rd === 1 ? "" : `<span class="mks"><span>÷${r.g}</span><span>÷${r.g}</span></span>`}</span>` });
+    /* a line that only repeats the one before it goes */
+    return L.filter((x, i) => i === 0 || x.html.replace(/<span class="hlT">|<\/span>/g, "") !== L[i - 1].html.replace(/<span class="hlT">|<\/span>/g, "") || x.s === "mis");
+  }
   function buildWork(){
     const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, cB = add ? "cB" : "cT";
     const op = `<span class="op">${add ? "+" : "−"}</span>`;
-    const L = [];
-    L.push({ s:"read", cls:"", html:`<span class="eq"></span><span class="wexp" id="wQ">${hQ()}</span>` });
-    if(IDX.mis != null) L.push({ s:"mis", cls:"misL", html:`<span class="eq">≠</span>${hMis("")}` });
-    if(r.ren) L.push({ s:"ren", cls:"", html:`<span class="eq">=</span>${hMk(r.N1, A.l, r.D, r.k1, "cA")}${op}${hMk(r.N2, B.l, r.D, r.k2, cB)}` });
-    L.push({ s:"cnt", cls:"", html:`<span class="eq">=</span>${r.two ? hTwo(r.N1, r.sgn * r.N2, r.D, A.l, B.l, "") : hLin(r.S, r.D, A.l, "")}` });
-    if(r.sim){
-      const body = r.two ? hTwo(r.rn1, r.rn2, r.rd, A.l, B.l, "")
-        : (r.rn < 0 ? "−" : "") + hMk(Math.abs(r.rn), A.l, r.rd, r.g, "", "÷");
-      L.push({ s:"sim", cls:"", html:`<span class="eq">=</span>${body}` });
+    let L = [];
+    if(r.bin) L = workLinesBin();
+    else {
+      L.push({ s:"read", cls:"", html:`<span class="eq"></span><span class="wexp" id="wQ">${hQ()}</span>` });
+      if(IDX.mis != null) L.push({ s:"mis", cls:"misL", html:`<span class="eq">≠</span>${hMis("")}` });
+      if(r.ren) L.push({ s:"ren", cls:"", html:`<span class="eq">=</span>${hMk(r.N1, A.l, r.D, r.k1, "cA")}${op}${hMk(r.N2, B.l, r.D, r.k2, cB)}` });
+      L.push({ s:"cnt", cls:"", html:`<span class="eq">=</span>${r.two ? hTwo(r.N1, r.sgn * r.N2, r.D, A.l, B.l, "") : hLin(r.S, r.D, A.l, "")}` });
+      if(r.sim){
+        const body = r.two ? hTwo(r.rn1, r.rn2, r.rd, A.l, B.l, "")
+          : (r.rn < 0 ? "−" : "") + hMk(Math.abs(r.rn), A.l, r.rd, r.g, "", "÷");
+        L.push({ s:"sim", cls:"", html:`<span class="eq">=</span>${body}` });
+      }
     }
     WL = L;
     $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
     $("wNote").innerHTML = "";
     workFit = "";
   }
-  const lineStep = { read:"read", join:"read", mis:"mis", ren:"ren", cnt:"cnt", sim:"sim" };
+  const lineStep = { read:"read", join:"read", mis:"mis", ren:"ren", cnt:"cnt", sim:"sim", back:"back" };
+  const lineOf = s => s === "cnt1" || s === "cnt2" ? "cnt" : s;
   let workFit = "";
   function fitWork(){
     const col = $("workCol"), inn = $("workIn");
@@ -700,11 +924,14 @@
       else if(x.s === "mis") a = stepA("mis", .38, .72);
       else if(x.s === "ren") a = stepA("ren", .64, .95);
       else if(x.s === "cnt") a = stepA("cnt", .8, 1);
+      else if(x.s === "cnt1") a = stepA("cnt", .12, .4);
+      else if(x.s === "cnt2") a = stepA("cnt", .55, .9);
+      else if(x.s === "back") a = stepA("back", .45, .85);
       else a = stepA(x.s, .62, .92);
       el.style.opacity = a.toFixed(3);
       el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
       const last = i === WL.length - 1;
-      el.classList.toggle("cur", x.s === curS && !(id === "ans" && last));
+      el.classList.toggle("cur", lineOf(x.s) === curS && !(id === "ans" && last));
       el.classList.toggle("ansL", id === "ans" && last);
       if(x.s === "mis") el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
     });
@@ -720,7 +947,7 @@
     const q = S.q, add = q.op === "+", two = q.A.l !== q.B.l;
     $("qExp").innerHTML = hQ(); $("qFlyIn").innerHTML = hQ();
     $("qAva").textContent = add ? "+" : "−";
-    $("qSub").textContent = add ? "Adding algebraic fractions" : "Subtracting algebraic fractions";
+    $("qSub").textContent = (add ? "Adding algebraic fractions" : "Subtracting algebraic fractions") + (S.R && S.R.bin ? ": binomial numerators" : "");
     $("qTag").textContent = q.kind === "own" ? "Your own" : SHORT[q.kind] || SHORT[classify(q)];
     $("qNote").innerHTML = two ? `${LV(q.A.l)} and ${LV(q.B.l)} can be any numbers.` : `${LV(q.A.l)} can be any number.`;
     $("qStart").innerHTML = "Start &#9656;";
@@ -821,16 +1048,24 @@
     const W = Math.max(240, wrap.clientWidth), H = Math.max(180, wrap.clientHeight);
     const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
     const fs = clamp(Math.min(W / 36, H / 18), 11.5, 26) * fz;
-    const braceH = fs * 1.95, rowGap = fs * .35, arcH = fs * 3.2, gapL = fs * .45, lineLab = fs * 1.5, rulerH = fs * 2.9, padT = fs * .35, padB = fs * .15;
+    const bin = !!(S.R && S.R.bin);
+    const braceH = fs * 1.95, rowGap = fs * .35, arcH = fs * (bin ? 4.5 : 3.2), gapL = fs * .45, lineLab = fs * 1.5, rulerH = fs * 2.9, padT = fs * (bin ? 1.2 : .35), padB = fs * .15;
     const fixed = padT + 2 * braceH + rowGap + arcH + gapL + lineLab + rulerH + padB;
     const barH = clamp((H - fixed) / 3, 15, fs * 3);
     const extra = Math.max(0, H - fixed - 3 * barH);
     const yA = padT + extra * .38, yB = yA + barH + braceH + rowGap, yJ = yB + barH + braceH + arcH, yL = yJ + barH + gapL, yR = yL + lineLab + fs * 1.1;
-    const labW = fs * 3.6, padL = fs * .2, padR = fs * 1.9;
+    const labW = fs * (bin ? 4.7 : 3.6), padL = fs * .2, padR = fs * 1.9;
+    /* Path: the number lane takes the right of the board; the x lane keeps the rest */
+    const NW = bin ? clamp(W * .37, fs * 9, W * .45) : 0;
     const rg = range();
-    const slot = (W - padL - labW - padR) / (rg.hi - rg.lo);
+    const slot = (W - padL - labW - padR - NW) / (rg.hi - rg.lo);
     const X0 = padL + labW - rg.lo * slot;
     G = { W, H, fs, barH, braceH, arcH, yA, yB, yJ, yL, yR, labW, padL, slot, X0, lo:rg.lo, hi:rg.hi, rx:Math.min(8, barH * .24), hd:[], grab:[] };
+    if(bin){
+      const ns = numSpan(S.q), lx = W - NW, nx0 = lx + fs * 1.7, nw = W - fs * 1.6 - nx0;
+      const nu = Math.min(fs * 6.5, nw / (ns.hi - ns.lo));
+      Object.assign(G, { laneX:lx, NW, nu, nlo:ns.lo, nhi:ns.hi, NX0:nx0 - ns.lo * nu });
+    }
   }
   const X = u => G.X0 + u * G.slot;
 
@@ -848,6 +1083,300 @@
   }
   const vNow = l => clamp(S.sh[l] * (1 + breath(l)), .05, 1.0001);
 
+  /* ---------------- Path: the board in two lanes ----------------
+     (x + 1)/2 is half of x AND half of 1. The x parts go in the x lane (on the left: they stretch with x); the numbers
+     go in the number lane (on the right: 1 is always 1). Every move happens in both lanes at once: join, rename (the
+     whole top is multiplied), count. Subtracting takes away ALL of the second fraction: a number that was taken away,
+     taken away again, comes back. Back together, the counts make one fraction. */
+  function renderBin(svg){
+    const q = S.q, r = S.R, add = q.op === "+", A = q.A, B = q.B, l = A.l, fs = G.fs, bh = G.barH, D = r.D;
+    const LX = vNow(l) * G.slot, uX = LX / D, nu = G.nu, uN = nu / D;
+    const NX = u => G.NX0 + u * nu;
+    const colA = "#7c3aed", colB = "#2563eb", take = "#db2777", ink = "#0f172a", soft = "#94a3b8", green = "#15803d";
+    const rd = stepA("read"), fr = ease(seg(rd, .26, .46)), ct = seg(rd, .42, .58), sh = ease(seg(rd, .54, .68));
+    const jn = stepA("join"), jA = ease(seg(jn, .04, .55)), jB = ease(seg(jn, .32, .9));
+    const rn = stepA("ren"), cn = stepA("cnt"), bk = stepA("back"), sm = stepA("sim"), an = stepA("ans");
+    const cntVis = IDX.cnt == null ? 0 : S.step === IDX.cnt ? 1 : S.step === IDX.cnt + 1 ? 1 - seg(S.pr, 0, .3) : 0;
+    const hc = s => HIDE("cnt", s);                    /* the quiz hides every count-made label until the answer is checked */
+    const xmin = X(G.lo), sw1 = NX(G.nhi);
+    const sweep = x => rn <= 0 ? 0 : rn >= 1 ? 1 : clamp((rn - (.06 + .68 * (x - xmin) / Math.max(1, sw1 - xmin))) / .14, 0, 1);
+    const root = E("g", {}, svg);
+    const yA = G.yA, yB = G.yB, yJ = G.yJ, yL = G.yL;
+
+    /* ---- the two lanes: names, and the line between them ---- */
+    const gl = E("g", { opacity:fr.toFixed(3) }, root);
+    E("line", { x1:G.laneX, x2:G.laneX, y1:yA - fs * .9, y2:yL + fs * 1.4, stroke:"#cbd5e1", "stroke-width":1.4, "stroke-dasharray":"5 5" }, gl);
+    mtext(gl, `THE ${l} PARTS`, G.X0, yA - fs * .62, fs * .68, soft, "start").setAttribute("class", "ui");
+    mtext(gl, "THE NUMBERS", Math.min(NX(0), G.W - fs * 6.6), yA - fs * .62, fs * .68, soft, "start").setAttribute("class", "ui");
+
+    /* ---- the number lines ---- */
+    const xl2 = G.laneX - fs * .9;
+    E("line", { x1:xmin - fs * .2, x2:xl2, y1:yL, y2:yL, stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round" }, gl);
+    E("path", { d:`M${xl2 - fs * .5},${yL - fs * .34} L${xl2},${yL} L${xl2 - fs * .5},${yL + fs * .34}`, fill:"none", stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round", "stroke-linejoin":"round" }, gl);
+    const nl1 = NX(G.nlo) - fs * .2, nl2 = Math.min(G.W - fs * .2, NX(G.nhi) + fs * 1.1);
+    E("line", { x1:nl1, x2:nl2, y1:yL, y2:yL, stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round" }, gl);
+    E("path", { d:`M${nl2 - fs * .5},${yL - fs * .34} L${nl2},${yL} L${nl2 - fs * .5},${yL + fs * .34}`, fill:"none", stroke:"#1e293b", "stroke-width":2.4, "stroke-linecap":"round", "stroke-linejoin":"round" }, gl);
+    /* fine ticks once renamed: every piece of x/D, every piece of 1/D */
+    if(rn > 0){
+      const fine = (x0, u, a0, a1, every) => { const i0 = Math.ceil((a0 - x0) / u - 1e-6), i1 = Math.floor((a1 - x0) / u + 1e-6); if(i1 - i0 > 400) return;
+        for(let i = i0; i <= i1; i++){ if(i % every === 0) continue; const x = x0 + i * u, a = sweep(x) * .9; if(a < .02) continue;
+          E("line", { x1:x, x2:x, y1:yL - fs * .24, y2:yL + fs * .24, stroke:soft, "stroke-width":1.4, opacity:a.toFixed(3) }, gl); } };
+      fine(G.X0, uX, xmin, xl2 - fs * .6, D);
+      fine(G.NX0, uN, nl1, nl2 - fs * .6, D);
+    }
+    for(let k = Math.ceil((xmin - G.X0) / LX - 1e-6); G.X0 + k * LX <= xl2 - fs * .4; k++){
+      const x = G.X0 + k * LX;
+      E("line", { x1:x, x2:x, y1:yL - fs * .42, y2:yL + fs * .42, stroke:"#1e293b", "stroke-width":2.2, "stroke-linecap":"round" }, gl);
+      mtext(gl, k === 0 ? "0" : (k < 0 ? "−" : "") + cf(Math.abs(k)) + l, x, yL + fs * 1.05, fs * 1.02, "#334155");
+    }
+    for(let k = Math.ceil(G.nlo - 1e-6); NX(k) <= nl2 - fs * .4; k++){
+      const x = NX(k);
+      E("line", { x1:x, x2:x, y1:yL - fs * .42, y2:yL + fs * .42, stroke:"#1e293b", "stroke-width":2.2, "stroke-linecap":"round" }, gl);
+      mtext(gl, minus(k), x, yL + fs * 1.05, fs * 1.02, "#334155");
+    }
+
+    /* ---- a run of n equal pieces of width u (the old cuts every k always, the new ones sweep in) ---- */
+    function run(p, x, y, n, u, k, o){
+      const g = E("g", { opacity:o.op == null ? 1 : o.op }, p);
+      if(n <= 0 || o.op <= .002) return g;
+      E("rect", { x, y, width:Math.max(0, n * u), height:bh, rx:G.rx, fill:o.hatch ? "url(#hatch)" : o.col, "fill-opacity":o.hatch ? 1 : .9,
+        stroke:o.hatch ? take : "none", "stroke-width":o.hatch ? 2.2 : 0 }, g);
+      for(let i = 1; i < n; i++){
+        const xi = x + i * u; let a = i % k === 0 ? 1 : sweep(xi);
+        if(o.keep && (o.i0 + i) % o.keep !== 0) a *= 1 - ease(seg(sm, .5, .8));
+        if(a <= .02) continue;
+        const half = (bh / 2 - 3) * a;
+        E("line", { x1:xi, x2:xi, y1:y + bh / 2 - half, y2:y + bh / 2 + half, stroke:o.hatch ? take : "#fff", "stroke-width":o.hatch ? 2 : 2.6,
+          "stroke-linecap":"round", opacity:Math.min(1, a * 1.2).toFixed(3) }, g);
+      }
+      return g;
+    }
+
+    /* ---- each fraction's row: its name, its x part, a + or −, its number part ---- */
+    const numStr = T => `${cf(T.c)}${l}${T.k ? (T.k < 0 ? " − " : " + ") + Math.abs(T.k) : ""}`;
+    const rowOf = (T, y, col, moved, isA) => {
+      const g = E("g", {}, root);
+      /* the name: shrinks to fit the label column */
+      const ns = numStr(T), sz0 = fs * 1.08, need = Math.max(tw(ns), tw(String(T.d))) * sz0 + fs * .4, sz = need > G.labW * .96 ? sz0 * G.labW * .96 / need : sz0;
+      if(T.d === 1) mtext(g, ns, G.padL + G.labW * .46, y + bh / 2, sz * 1.04, col, "middle", fr.toFixed(3));
+      else mfrac(g, ns, T.d, G.padL + G.labW * .46, y + bh / 2, sz, col, "middle", fr.toFixed(3));
+      /* the x part: whole bars of x, cut into the fraction's own pieces */
+      const wb = Math.max(1, Math.ceil(T.c / T.d)), tot = wb * LX * fr, k = D / T.d;
+      for(let w = 0; w < wb; w++){
+        const x = G.X0 + w * LX, ww = clamp(tot - w * LX, 0, LX); if(ww <= 0) break;
+        E("rect", { x, y, width:ww, height:bh, rx:G.rx, fill:"#fff", stroke:"#cbd5e1", "stroke-width":1.6 }, g);
+        for(let i = 1; i < T.d; i++){ const xi = x + i * LX / T.d; if(xi > x + ww - 1) break; const a = clamp((ct - .7 * (i - 1) / Math.max(1, T.d - 1)) / .3, 0, 1); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh / 2 - (bh / 2 - 4) * a, y2:y + bh / 2 + (bh / 2 - 4) * a, stroke:"#cbd5e1", "stroke-width":1.7 }, g); }
+        if(k > 1 && rn > 0) for(let i = 1; i < D; i++){ if(i % k === 0) continue; const xi = x + i * LX / D; if(xi > x + ww - 1) break; const a = sweep(xi); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh * .3, y2:y + bh * .7, stroke:"#cbd5e1", "stroke-width":1.3, opacity:a.toFixed(3) }, g); }
+      }
+      if(moved > 0) E("rect", { x:G.X0, y:y + 1, width:T.c / T.d * LX, height:bh - 2, rx:G.rx, fill:col, "fill-opacity":(.07 * moved).toFixed(3), stroke:col, "stroke-width":1.6,
+        "stroke-dasharray":"6 5", "stroke-opacity":(.55 * moved).toFixed(3) }, g);
+      const by = y + bh + fs * .28;
+      brace(g, G.X0 + 1, G.X0 + LX - 1, by, fs * .42, "#64748b", fr.toFixed(3));
+      const lab = S.probe.on && S.probe.val[l] != null && S.probe.w > .5 ? `${l} = ${S.probe.val[l]}` : l;
+      mtext(g, lab, G.X0 + LX / 2, by + fs * 1.05, fs * 1.08, ink, "middle", fr.toFixed(3));
+      G.grab.push({ l, x0:G.X0, x1:G.X0 + wb * LX, y0:y, y1:y + bh });
+      if(sh > .4) G.hd.push({ l, x:G.X0 + LX, y:y + bh / 2, r:clamp(bh * .36, 9, 16), col, o:ease(seg(sh, .4, 1)) });
+      /* the + or − between the lanes, then the number part: whole 1s, cut into the same pieces */
+      if(!T.k) return;
+      mtext(g, T.k < 0 ? "−" : "+", G.laneX, y + bh / 2, fs * 1.25, ink, "middle", fr.toFixed(3));
+      const kk = Math.abs(T.k), nb = Math.max(1, Math.ceil(kk / T.d)), totN = nb * nu * fr;
+      for(let w = 0; w < nb; w++){
+        const x = NX(w), ww = clamp(totN - w * nu, 0, nu); if(ww <= 0) break;
+        E("rect", { x, y, width:ww, height:bh, rx:G.rx, fill:"#fff", stroke:"#cbd5e1", "stroke-width":1.6 }, g);
+        for(let i = 1; i < T.d; i++){ const xi = x + i * nu / T.d; if(xi > x + ww - 1) break; const a = clamp((ct - .7 * (i - 1) / Math.max(1, T.d - 1)) / .3, 0, 1); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh / 2 - (bh / 2 - 4) * a, y2:y + bh / 2 + (bh / 2 - 4) * a, stroke:"#cbd5e1", "stroke-width":1.7 }, g); }
+        if(k > 1 && rn > 0) for(let i = 1; i < D; i++){ if(i % k === 0) continue; const xi = x + i * nu / D; if(xi > x + ww - 1) break; const a = sweep(xi); if(a <= 0) continue;
+          E("line", { x1:xi, x2:xi, y1:y + bh * .3, y2:y + bh * .7, stroke:"#cbd5e1", "stroke-width":1.3, opacity:a.toFixed(3) }, g); }
+      }
+      if(moved > 0) E("rect", { x:NX(0), y:y + 1, width:kk / T.d * nu, height:bh - 2, rx:G.rx, fill:T.k < 0 ? take : col, "fill-opacity":(.07 * moved).toFixed(3),
+        stroke:T.k < 0 ? take : col, "stroke-width":1.6, "stroke-dasharray":"6 5", "stroke-opacity":(.55 * moved).toFixed(3) }, g);
+      brace(g, NX(0) + 1, NX(1) - 1, by, fs * .42, "#64748b", fr.toFixed(3));
+      mtext(g, "1", NX(.5), by + fs * 1.05, fs * 1.08, ink, "middle", fr.toFixed(3));
+    };
+    rowOf(A, yA, colA, jA, true);
+    rowOf(B, yB, colB, jB, false);
+
+    /* ---- the pieces: in their rows, then joined on each lane's line ---- */
+    const sg = r.sgn, aLen = r.N1 * uX, bLen = r.N2 * uX;
+    const xEnd = G.X0 + r.S * uX, nEnd = NX(r.Kt / D);
+    if(sh > 0){
+      const pg = E("g", { opacity:sh.toFixed(3) }, root);
+      const keep = r.sim ? r.g : 0;
+      /* x lane: A from 0; B on its end (adding) or taken off its end (subtracting: B turns into a taken-away piece) */
+      const ay = lerp(yA, yJ, jA) - Math.sin(Math.PI * jA) * fs * .3;
+      run(pg, G.X0, ay, r.N1, uX, r.k1, { col:colA, keep, i0:0, op:1 });
+      const bx1 = add ? G.X0 + aLen : G.X0 + aLen - bLen, bx = lerp(G.X0, bx1, jB), by = lerp(yB, yJ, jB) - Math.sin(Math.PI * jB) * fs * .3;
+      if(add) run(pg, bx, by, r.N2, uX, r.k2, { col:colB, keep, i0:r.N1, op:1 });
+      else { run(pg, bx, by, r.N2, uX, r.k2, { col:colB, op:1 - jB }); run(pg, bx, by, r.N2, uX, r.k2, { col:take, hatch:true, keep, i0:r.N1 - r.N2, op:jB }); }
+      /* number lane: A's number from 0 (a taken-away number goes left of 0) */
+      if(r.K1){
+        const n = Math.abs(r.K1), x1 = r.K1 > 0 ? NX(0) : NX(r.K1 / D);
+        run(pg, lerp(NX(0), x1, jA), ay, n, uN, r.k1, { col:colA, hatch:r.K1 < 0, keep, i0:r.K1 > 0 ? 0 : r.K1, op:1 });
+      }
+      /* B's number: in its row as written; on the line, signed by the operation. Subtracting turns it over:
+         a number taken away (hatched) comes back solid, a number added (solid) is taken away (hatched) */
+      if(r.K2){
+        const c2 = sg * r.K2, n = Math.abs(r.K2), x1 = c2 > 0 ? NX(r.K1 / D) : NX((r.K1 + c2) / D);
+        const x = lerp(NX(0), x1, jB), flip = add ? 0 : jB;
+        const rowHatch = r.K2 < 0, lineHatch = c2 < 0, i0 = c2 > 0 ? r.K1 : r.K1 + c2;
+        if(rowHatch === lineHatch) run(pg, x, by, n, uN, r.k2, { col:colB, hatch:lineHatch, keep, i0, op:1 });
+        else { run(pg, x, by, n, uN, r.k2, { col:colB, hatch:rowHatch, op:1 - flip }); run(pg, x, by, n, uN, r.k2, { col:colB, hatch:lineHatch, keep, i0, op:flip }); }
+        /* the turn-over, said on the board */
+        const fa = add ? 0 : Math.sin(Math.PI * seg(jn, .4, 1));
+        if(fa > .02 && rowHatch !== lineHatch){
+          const t0 = E("g", { opacity:fa.toFixed(3) }, root), tx = clamp(x + n * uN / 2, G.laneX + fs * 2.2, G.W - fs * 2.2), ty = by - fs * .9;
+          const say = lineHatch ? "taken away" : "comes back", pw0 = say.length * fs * .44 + fs * 1.1;
+          pill(t0, tx, ty, pw0, fs * 1.3, lineHatch ? take : colB);
+          const tt = E("text", { x:tx, y:ty + fs * .02, "font-size":(fs * .7).toFixed(1), fill:"#fff", "text-anchor":"middle", "dominant-baseline":"central", "font-weight":900, class:"ui" }, t0);
+          tt.textContent = say;
+        }
+      }
+    }
+
+    /* ---- "?": the totals have no name yet ---- */
+    const qmA = ease(onlyA("join", .82, 1));
+    if(qmA > 0){
+      const g = E("g", { opacity:qmA.toFixed(3) }, root);
+      const ends = [G.X0 + (add ? aLen + bLen : aLen - bLen)];
+      if(r.K1 || r.K2) ends.push(NX((r.K1 + sg * r.K2) / D));
+      ends.forEach(cx => { const cy = yJ - fs * 1.25;
+        E("line", { x1:cx, x2:cx, y1:cy + fs * .7, y2:yJ - 2, stroke:take, "stroke-width":2 }, g);
+        E("circle", { cx, cy, r:fs * .72, fill:"#fff", stroke:take, "stroke-width":2.2 }, g);
+        mtext(g, "?", cx, cy + fs * .03, fs * 1.05, take); });
+    }
+
+    /* ---- counting, lane by lane: hops over the second fraction's pieces ---- */
+    function hops(g, x0, u, start, n, dir, col, t0, t1){
+      const ly = yJ - G.arcH * .64, fsn = fs * .86;
+      /* labels never crowd: every piece when there is room, else the start, the 5s and the end, each kept clear of the others */
+      const xs = j => x0 + (start + dir * j) * u, gap = fs * 2.3;
+      const wide = Math.max(minus(start).length, minus(start + dir * n).length) * fs * .58 + fs * .4;
+      const show = j => { if(j === n) return true; if(u >= wide) return true;
+        const d0 = Math.abs(xs(j) - xs(0)), dn = Math.abs(xs(n) - xs(j));
+        if(j === 0) return dn >= gap;
+        return (start + dir * j) % 5 === 0 && d0 >= gap && dn >= gap; };
+      const a0 = seg(cn, t0, t0 + .06);
+      if(a0 > 0 && show(0)) mtext(g, minus(start), x0 + start * u, ly, fsn, ink, "middle", a0.toFixed(3));
+      for(let j = 1; j <= n; j++){
+        const s0 = t0 + (t1 - t0) * (j - 1) / n, s1 = t0 + (t1 - t0) * j / n, f = seg(cn, s0, s1); if(f <= 0) break;
+        const xa = x0 + (start + dir * (j - 1)) * u, xb = x0 + (start + dir * j) * u, y0 = yJ - 3;
+        const hA = Math.min(G.arcH * .4, Math.abs(xb - xa) * .55 + fs * .35), cx = (xa + xb) / 2, cyy = y0 - 2 * hA;
+        let dd = `M${xa},${y0}`;
+        for(let s = 1; s <= 14; s++){ const tt = f * s / 14, it = 1 - tt; dd += ` L${(it * it * xa + 2 * it * tt * cx + tt * tt * xb).toFixed(1)},${(it * it * y0 + 2 * it * tt * cyy + tt * tt * y0).toFixed(1)}`; }
+        E("path", { d:dd, fill:"none", stroke:col, "stroke-width":2.4, "stroke-linecap":"round" }, g);
+        const la = seg(cn, s1 - .01, Math.min(1, s1 + .05));
+        if(la > 0 && show(j)) mtext(g, j === n ? hc(minus(start + dir * j)) : minus(start + dir * j), xb, ly, fsn, j === n ? ink : col, "middle", la.toFixed(3));
+      }
+    }
+    if(cntVis > 0 && cn > 0){
+      const g = E("g", { opacity:cntVis.toFixed(3) }, root);
+      hops(g, G.X0, uX, r.N1, r.N2, sg, add ? colB : take, .04, .48);
+      const c2 = sg * r.K2;
+      if(c2) hops(g, G.NX0, uN, r.K1, Math.abs(c2), Math.sign(c2), c2 > 0 ? colB : take, .52, .94);
+      else { const a = seg(cn, .52, .6); if(a > 0) mtext(g, hc(minus(r.K1)), NX(r.K1 / D), yJ - G.arcH * .64, fs * .86, ink, "middle", a.toFixed(3)); }
+    }
+
+    /* ---- the tempting mistake: where the number lane would land ---- */
+    const misA = ease(onlyA("mis", .08, .45));
+    if(misA > 0 && r.misKind){
+      const g = E("g", { opacity:misA.toFixed(3) }, root), mx = NX(r.misK / D);
+      E("line", { x1:mx, x2:mx, y1:yJ - fs * 1.5, y2:yL + fs * .5, stroke:"#dc2626", "stroke-width":2.2, "stroke-dasharray":"5 4" }, g);
+      E("circle", { cx:mx, cy:yJ - fs * 1.95, r:fs * .72, fill:"#fff", stroke:"#dc2626", "stroke-width":2.2 }, g);
+      mtext(g, "✗", mx, yJ - fs * 1.92, fs * .95, "#dc2626");
+    }
+
+    /* ---- back together: each lane's total, named; then one fraction ---- */
+    const nameA = ease(seg(bk, .05, .4)) * (1 - ease(seg(an, 0, .25)));
+    if(nameA > 0){
+      const g = E("g", { opacity:nameA.toFixed(3) }, root), y = yJ - fs * .4;
+      const brk = (x0, x1, col, num) => { const a = Math.min(x0, x1), b = Math.max(x0, x1); if(b - a < 4) return;
+        E("path", { d:`M${a + 2},${y + fs * .3} V${y} H${b - 2} V${y + fs * .3}`, fill:"none", stroke:col, "stroke-width":2, "stroke-linejoin":"round" }, g);
+        mfrac(g, hc(num), D, (a + b) / 2, y - fs * 1.25, fs * .86, col); };
+      brk(G.X0, xEnd, colA, (r.S < 0 ? "−" : "") + cf(Math.abs(r.S)) + l);
+      brk(NX(0), nEnd, colA, minus(r.Kt));
+    }
+    /* sim: the pieces grouped in g's, in both lanes */
+    if(r.sim && sm > 0){
+      const rings = (x0, n, u) => { const dir = Math.sign(n), m = Math.abs(n) / r.g;
+        for(let j = 0; j < m; j++){ const a = seg(sm, .05 + .4 * j / m, .14 + .4 * j / m) * (1 - seg(sm, .86, 1)); if(a <= 0) continue;
+          const xa = x0 + dir * j * r.g * u, xb = x0 + dir * (j + 1) * r.g * u;
+          E("rect", { x:Math.min(xa, xb) + 1.5, y:yJ - 4, width:Math.abs(xb - xa) - 3, height:bh + 8, rx:G.rx + 3, fill:"none", stroke:ink, "stroke-width":2.2, "stroke-dasharray":"6 4", opacity:a.toFixed(3) }, root); } };
+      rings(G.X0, r.S, uX); rings(G.NX0, r.Kt, uN);
+    }
+    /* at the answer, what was taken away fades (as in the x/3 tab) */
+    const aOut = ease(seg(an, 0, .3));
+    if(aOut > 0 && sh > 0){
+      const fade = (x0, u, pieces, tot) => {
+        const lo = Math.min(0, ...pieces.flat()), hi = Math.max(0, ...pieces.flat()), rlo = Math.min(0, tot), rhi = Math.max(0, tot);
+        [[lo, rlo], [rhi, hi]].forEach(([a, b]) => { if(b - a > 1e-9) E("rect", { x:x0 + a * u - 1, y:yJ - 2, width:(b - a) * u + 2, height:bh + 4, fill:"#fff", opacity:(.66 * aOut).toFixed(3) }, root); });
+      };
+      fade(G.X0, uX, [[0, r.N1], [r.N1, r.N1 + sg * r.N2]], r.S);
+      fade(G.NX0, uN, [[0, r.K1], [r.K1, r.K1 + sg * r.K2]], r.Kt);
+    }
+    /* the answer: each lane's total becomes one green bar of its own pieces */
+    const merge = Math.max(r.sim ? ease(seg(sm, .5, .85)) : 0, ease(seg(an, 0, .3)));
+    if(merge > 0 && sh > 0){
+      const g = E("g", { opacity:merge.toFixed(3) }, root);
+      const bar = (x0, n, u) => { const a = Math.abs(n), uu = u * r.g, xs = n < 0 ? x0 - a * u : x0;
+        E("rect", { x:xs, y:yJ, width:a * u, height:bh, rx:G.rx, fill:"#16a34a" }, g);
+        for(let i = 1; i < a / r.g; i++) E("line", { x1:xs + i * uu, x2:xs + i * uu, y1:yJ + 3, y2:yJ + bh - 3, stroke:"#fff", "stroke-width":2.6, "stroke-linecap":"round" }, g); };
+      bar(G.X0, r.S, uX); bar(G.NX0, r.Kt, uN);
+    }
+    /* the one fraction, between the lanes: the unsimplified total at "back together", the answer at the end */
+    const fa = ease(seg(bk, .45, .85));
+    if(fa > 0){
+      const fin = an > 0 ? ease(seg(an, .1, .32)) : 0;
+      const hid = HIDE("ans", "") === "?";
+      const topS = (n, k) => `${n < 0 ? "−" : ""}${cf(Math.abs(n))}${l} ${k < 0 ? "−" : "+"} ${Math.abs(k)}`;
+      const big = fin > .5, n = big ? r.rn : r.S, k = big ? r.rk : r.Kt, d = big ? r.rd : D;
+      const num = big ? (hid ? "?" : topS(n, k)) : hc(topS(n, k)), den = big && hid ? 1 : d, sz = fs * 1.02;
+      const w = (den === 1 ? tw(num) * sz * 1.05 : Math.max(tw(num), tw(String(den))) * sz) + fs * 1.3, h = den === 1 ? fs * 1.9 : fs * 2.55;
+      const cx = clamp(G.laneX, w / 2 + 4, G.W - w / 2 - 4), cy = yJ - G.arcH * .76;
+      const g = E("g", { opacity:fa.toFixed(3) }, root), col = fin > 0 ? green : ink;
+      E("rect", { x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:Math.min(14, h / 2), fill:fin > 0 ? green : "#fff", stroke:col, "stroke-width":2.2 }, g);
+      if(den === 1) mtext(g, num, cx, cy, sz * 1.05, fin > 0 ? "#fff" : ink);
+      else mfrac(g, num, den, cx, cy, sz, fin > 0 ? "#fff" : ink);
+      if(an > 0){
+        const a1 = ease(seg(an, 0, .3));
+        const box = (x0, x1) => { const a = Math.min(x0, x1), b = Math.max(x0, x1); E("rect", { x:a - 2, y:yJ - 3, width:b - a + 4, height:bh + 6, rx:G.rx + 2, fill:"none", stroke:green, "stroke-width":3, opacity:a1.toFixed(3) }, root); };
+        box(G.X0, xEnd); box(NX(0), nEnd);
+      }
+    }
+
+    /* ---- the handles, on top of everything ---- */
+    G.hd.forEach(hd => {
+      const hg = E("g", { opacity:hd.o.toFixed(3), class:"grab" }, root), hr = hd.r;
+      if(!S.dragged) E("circle", { cx:hd.x, cy:hd.y, r:hr, fill:"none", stroke:hd.col, "stroke-width":3, class:"hPulse" }, hg);
+      E("circle", { cx:hd.x, cy:hd.y, r:hr, fill:"#fff", stroke:ink, "stroke-width":2.2 }, hg);
+      const c = hr * .42;
+      E("path", { d:`M${hd.x - c * .25},${hd.y - c} L${hd.x - c * 1.15},${hd.y} L${hd.x - c * .25},${hd.y + c} M${hd.x + c * .25},${hd.y - c} L${hd.x + c * 1.15},${hd.y} L${hd.x + c * .25},${hd.y + c}`,
+        fill:"none", stroke:ink, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }, hg);
+    });
+
+    /* ---- a number for x: the ruler under the x lane ---- */
+    const pw = S.probe.w;
+    if(pw > .01 && S.probe.val[l] != null){
+      const g = E("g", { opacity:pw.toFixed(3) }, root);
+      const Vm = vmax(), up = G.slot / Vm, y = G.yR, v1 = Math.floor((xl2 - G.X0) / up);
+      const stepL = [1, 2, 5, 10, 20, 50].find(s => s * up >= fs * 2.1) || 50, stepM = [1, 2, 5, 10].find(s => s * up >= 6) || 10;
+      E("line", { x1:G.X0, x2:G.X0 + v1 * up, y1:y, y2:y, stroke:soft, "stroke-width":1.6 }, g);
+      const px = G.X0 + vNow(l) * G.slot, t = `${l} = ${S.probe.val[l]}`, pwd = tw(t) * fs * .9 + fs * 1.1;
+      const rh = HIDE("ruler", "") === "?";          /* the quiz hides the scale until the value is checked */
+      for(let v = 0; v <= v1; v++){
+        if(v % stepM !== 0 || (rh && v !== 0)) continue;
+        const x = G.X0 + v * up, bigT = v % stepL === 0;
+        E("line", { x1:x, x2:x, y1:y - (bigT ? fs * .32 : fs * .18), y2:y + (bigT ? fs * .32 : fs * .18), stroke:soft, "stroke-width":bigT ? 1.6 : 1.1 }, g);
+        if(bigT && Math.abs(x - px) > pwd / 2 + fs * .6) mtext(g, minus(v), x, y + fs * 1.0, fs * .82, "#64748b");
+      }
+      E("line", { x1:px, x2:px, y1:yL + fs * .5, y2:y - fs * .7, stroke:colA, "stroke-width":1.6, "stroke-dasharray":"4 3" }, g);
+      const cx = clamp(px, pwd / 2 + 2, G.laneX - pwd / 2 - 2);
+      pill(g, cx, y, pwd, fs * 1.45, colA);
+      mtext(g, t, cx, y + fs * .02, fs * .9, "#fff");
+    }
+  }
+
   function renderBoard(){
     geom();
     const svg = $("board");
@@ -859,6 +1388,7 @@
     const pat = E("pattern", { id:"hatch", width:8, height:8, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)" }, d);
     E("rect", { width:8, height:8, fill:"rgba(219,39,119,.15)" }, pat);
     E("line", { x1:0, y1:0, x2:0, y2:8, stroke:"#db2777", "stroke-width":3 }, pat);
+    if(r.bin){ renderBin(svg); return; }
 
     const V = {}; letters().forEach(l => { V[l] = vNow(l); });
     const M = measure(V);
@@ -1148,7 +1678,7 @@
   let panelSig = "";
   function curVals(){ return S.probe.on ? S.probe.val : (S.sel >= 0 ? S.rows[S.sel] : null); }
   function substHTML(T, v){
-    const x = v[T.l], vs = x < 0 ? `(−${-x})` : String(x), top = T.c === 1 ? vs : `${T.c} × ${vs}`;
+    const x = v[T.l], vs = x < 0 ? `(−${-x})` : String(x), top = (T.c === 1 ? vs : `${T.c} × ${vs}`) + (T.k ? ` ${T.k < 0 ? "−" : "+"} ${Math.abs(T.k)}` : "");
     return T.d === 1 ? top : hf(top, T.d);
   }
   function renderPanel(){
@@ -1180,7 +1710,7 @@
     const tw0 = $("tWork");
     if(!cur || L.some(l => cur[l] == null)){ tw0.hidden = true; return; }
     tw0.hidden = false;
-    const A = q.A, B = q.B, t1 = rat(A.c * cur[A.l], A.d), t2 = rat(B.c * cur[B.l], B.d), qv = qVal(cur);
+    const A = q.A, B = q.B, t1 = rat(A.c * cur[A.l] + (A.k || 0), A.d), t2 = rat(B.c * cur[B.l] + (B.k || 0), B.d), qv = qVal(cur);
     const sg = add ? "+" : "−";
     let h = `<div class="row"><span class="lbl">${L.map(l => `${l} = ${minus(cur[l])}`).join(", ")}</span></div>`;
     const sgs = x => `<span class="sg">${x}</span>`;
@@ -1190,7 +1720,7 @@
       let top;
       if(r.two){ const p = (n, v) => `${Math.abs(n) === 1 ? "" : Math.abs(n) + " × "}${v < 0 ? "(" + minus(v) + ")" : v}`;
         top = `${r.rn1 < 0 ? "−" : ""}${p(r.rn1, cur[A.l])} ${r.rn2 < 0 ? "−" : "+"} ${p(r.rn2, cur[B.l])}`; }
-      else { const v = cur[A.l]; top = `${r.rn < 0 ? "−" : ""}${Math.abs(r.rn) === 1 ? "" : Math.abs(r.rn) + " × "}${v < 0 ? "(" + minus(v) + ")" : v}`; }
+      else { const v = cur[A.l]; top = `${r.rn < 0 ? "−" : ""}${Math.abs(r.rn) === 1 ? "" : Math.abs(r.rn) + " × "}${v < 0 ? "(" + minus(v) + ")" : v}` + (r.bin ? ` ${r.rk < 0 ? "−" : "+"} ${Math.abs(r.rk)}` : ""); }
       h += `<div class="row">${sgs(hAns("cG"))}${sgs(`= ${r.rd === 1 ? top : hf(top, r.rd)}`)}${sgs(`= ${hRat(av)}`)}</div>`;
       h += `<div class="row"><span class="both">${rEq(av, qv) ? "Both give " + hRat(qv) + " ✓" : ""}</span></div>`;
     }
@@ -1418,12 +1948,35 @@
     const q = S.q;
     $("oC1").value = q.A.c; $("oL1").value = q.A.l; $("oD1").value = q.A.d;
     $("oC2").value = q.B.c; $("oL2").value = q.B.l; $("oD2").value = q.B.d;
+    [["1", q.A], ["2", q.B]].forEach(([i, T]) => { $("oK" + i).value = Math.abs(T.k || 0); $("oS" + i).value = (T.k || 0) < 0 ? "-" : "+"; });
     $("oOp").value = q.op; $("ownMsg").textContent = "";
     setTimeout(() => $("oC1").select(), 30);
   }
   function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
   function bad(id, msg){ const i = $(id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); $("ownMsg").textContent = msg; }
+  function useOwnBin(){
+    const n = id => Number($(id).value);
+    for(const id of ["oC1", "oC2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 6) return bad(id, "Use a whole number from 1 to 6 in front of the letter.");
+    for(const id of ["oK1", "oK2"]) if($(id).value.trim() === "" || !Number.isInteger(n(id)) || n(id) < 0 || n(id) > 9) return bad(id, "Use a whole number from 0 to 9 for the number on top (0 for none).");
+    for(const id of ["oD1", "oD2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 12) return bad(id, "Use a whole number from 1 to 12 on the bottom (1 for a whole term).");
+    if($("oL1").value !== $("oL2").value) return bad("oC2", "Use the same letter in both: a binomial top has one pronumeral and a number.");
+    const k1 = n("oK1") * ($("oS1").value === "-" ? -1 : 1), k2 = n("oK2") * ($("oS2").value === "-" ? -1 : 1);
+    if(!k1 && !k2) return bad("oK1", "Put a number on at least one top, like (x + 1)/2. (For x/2 + x/3 use the x/3 tab.)");
+    const q = { op:$("oOp").value, A:{ c:n("oC1"), l:$("oL1").value, d:n("oD1"), k:k1 }, B:{ c:n("oC2"), l:$("oL2").value, d:n("oD2"), k:k2 }, kind:"own" };
+    if(q.A.d === 1 && q.B.d === 1) return bad("oD1", "Make at least one of them a fraction.");
+    if(q.A.c > 2 * q.A.d) return bad("oC1", "Keep each one to 2 whole bars of the letter or less: the number in front at most twice the bottom.");
+    if(q.B.c > 2 * q.B.d) return bad("oC2", "Keep each one to 2 whole bars of the letter or less: the number in front at most twice the bottom.");
+    const r = derive(q);
+    if(r.D > 12) return bad("oD2", "That needs pieces smaller than a twelfth. Choose smaller denominators" + (S.set.den === "prod" ? ", or rename using the smallest common denominator." : "."));
+    if(r.S === 0) return bad("oC2", "The x parts cancel out to 0: choose different numbers in front of the letters.");
+    if(r.Kt === 0) return bad("oK2", "The numbers cancel out to 0, so the answer has no number part. Choose different numbers.");
+    if(!okBin(q, true)) return bad("oK2", "That reaches too far for the board: choose smaller numbers.");
+    closeOwn();
+    if((q.op === "+") !== (S.set.mode === "add")){ S.set.mode = q.op === "+" ? "add" : "sub"; save(); paintMode(); }
+    setQuestion(q);
+  }
   function useOwn(){
+    if(S.set.tops === "bin") return useOwnBin();
     const n = id => Number($(id).value);
     for(const id of ["oC1", "oC2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 12) return bad(id, "Use a whole number from 1 to 12 on the top.");
     for(const id of ["oD1", "oD2"]) if(!Number.isInteger(n(id)) || n(id) < 1 || n(id) > 12) return bad(id, "Use a whole number from 1 to 12 on the bottom (1 for a whole term like 2x).");
@@ -1443,7 +1996,7 @@
   $("ownPop").addEventListener("click", e => e.stopPropagation());
   document.addEventListener("click", closeOwn);
   $("ownGo").addEventListener("click", useOwn);
-  ["oC1", "oD1", "oC2", "oD2"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  ["oC1", "oD1", "oC2", "oD2", "oK1", "oK2"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
   $("qNew").addEventListener("click", newQ);
   $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
   $("qStart").addEventListener("click", next);
@@ -1455,9 +2008,24 @@
     $("modeSub").setAttribute("aria-selected", sub ? "true" : "false");
   }
   function setMode(m){ if(S.set.mode === m) return; S.set.mode = m; save(); paintMode(); newQ(); }
+  const NOTE_OWN = $("ownNote").innerHTML, NOTE_MIS = $("misNote").innerHTML;
+  function paintTops(){
+    const bin = S.set.tops === "bin";
+    $("topsMono").setAttribute("aria-selected", bin ? "false" : "true");
+    $("topsBin").setAttribute("aria-selected", bin ? "true" : "false");
+    $("kindRow").hidden = bin; $("binKindRow").hidden = !bin; $("topsSel").value = bin ? "bin" : "mono";
+    $("oKw1").hidden = !bin; $("oKw2").hidden = !bin;
+    $("ownNote").innerHTML = bin ? `A number on a top makes it a binomial, like (<i>x</i> + 1)/2: 0 for none. Use the same letter in both, and 1 on the bottom for a whole term.` : NOTE_OWN;
+    $("misNote").innerHTML = bin ? `A step shows the slip and where it lands: subtracting, the &minus; not given to the number in the second top; adding, the number on top not renamed. The panel gives it its own column, which never matches.` : NOTE_MIS;
+  }
+  function setTops(tp){ if(S.set.tops === tp) return; S.set.tops = tp; savedTops = tp; save(); paintTops(); newQ(); }
+  $("topsMono").addEventListener("click", () => setTops("mono"));
+  $("topsBin").addEventListener("click", () => setTops("bin"));
+  $("topsSel").addEventListener("change", e => setTops(e.target.value));
   $("modeAdd").addEventListener("click", () => setMode("add"));
   $("modeSub").addEventListener("click", () => setMode("sub"));
-  $("kindSel").value = S.set.kind; $("letSel").value = S.set.letters; $("denSel").value = S.set.den;
+  $("kindSel").value = S.set.kind; $("letSel").value = S.set.letters; $("denSel").value = S.set.den; $("binKindSel").value = S.set.binKind;
+  $("binKindSel").addEventListener("change", e => { S.set.binKind = e.target.value; save(); newQ(); });
   $("negToggle").checked = S.set.neg; $("misconToggle").checked = S.set.miscon;
   $("kindSel").addEventListener("change", e => { S.set.kind = e.target.value; save(); newQ(); });
   $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
@@ -1472,18 +2040,19 @@
     next, back, again, all:showAll, newQ,
     escape:() => { closeOwn(); clearProbe(); },
     key:e => { if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; } if(e.key === "v" || e.key === "V"){ startVary(); return true; } return false; },
-    modes:{ "1":() => setMode("add"), "2":() => setMode("sub") }
+    modes:{ "1":() => setMode("add"), "2":() => setMode("sub"), "3":() => setTops("mono"), "4":() => setTops("bin") }
   });
   window.addEventListener("resize", () => draw());
   if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
-  paintMode();
-  setQuestion(S.set.mode === "sub" ? { op:"-", A:{ c:2, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" } : { op:"+", A:{ c:1, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" });
+  paintMode(); paintTops();
+  if(S.set.tops === "bin") setQuestion(S.set.mode === "sub" ? { op:"-", A:{ c:1, l:"x", d:2, k:1 }, B:{ c:1, l:"x", d:3, k:-2 }, kind:"neg" } : { op:"+", A:{ c:1, l:"x", d:2, k:1 }, B:{ c:1, l:"x", d:3, k:2 }, kind:"both" });
+  else setQuestion(S.set.mode === "sub" ? { op:"-", A:{ c:2, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" } : { op:"+", A:{ c:1, l:"x", d:3 }, B:{ c:1, l:"x", d:4 }, kind:"unrel" });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
 
   window.__ALGF__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
-    derive, makeQ, genKind, okQ, setQuestion, next, back, again, showAll, newQ, draw, tryVals, clearProbe, measure, vNow, letters, vmax,
-    qVal, aVal, mVal, setMode, rework, shell:() => shell
+    derive, makeQ, genKind, okQ, genBin, okBin, numSpan, setQuestion, next, back, again, showAll, newQ, draw, tryVals, clearProbe, measure, vNow, letters, vmax,
+    qVal, aVal, mVal, setMode, setTops, rework, shell:() => shell
   };
 })();
 </script>

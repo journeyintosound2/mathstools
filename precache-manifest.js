@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "6f9813718a",
+ "version": "1a15469615",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1212,6 +1212,7 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-4/topic-quiz/legacy-start.js",
   "online-quizzes/stage-4/topic-quiz/start-screen.css",
   "online-quizzes/stage-4/topic-quiz/start-screen.js",
+  "online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html",
   "online-quizzes/stage-5/algebra/algebraic-fractions-quiz/quiz.css",
   "online-quizzes/stage-5/algebra/algebraic-fractions-quiz/quiz.js",
   "online-quizzes/stage-5/algebra/algebraic-fractions.html",

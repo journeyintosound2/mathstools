@@ -3445,6 +3445,30 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/algebraic-techniques-c/",
       note: "Path outcome. Covers operate with algebraic fractions involving binomial numerators and numerical denominators; expand, factorise and simplify algebraic expressions including special products. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "special products", "difference of squares", "perfect squares", "non-monic", "completing the square"]
+    },
+    {
+      title: "Algebraic Fractions: Binomial Numerators (Path tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/algebraic-fractions/?tab=2",
+      ideas: ["binomial-numerators"],
+      note: "The Path tab of Adding and Subtracting Algebraic Fractions: (x + 1)/2 − (x − 2)/3 in two lanes, the x parts and the numbers. x stretches and 1 doesn't, so 3x and 7 never join. Renaming cuts every piece in both lanes (the WHOLE top is multiplied); taking away takes away the WHOLE second fraction, so a number that was taken away comes back. Count each lane, put them back over one denominator, simplify. An optional step shows the tempting mistake (the − not given to the number; the number not renamed) and where it lands. The working is the standard written layout, brackets and all. Test it with numbers; your own question.",
+      tags: ["algebraic fractions", "binomial numerators", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "lowest common denominator", "distributive law", "expanding brackets", "collect like terms", "negative numbers", "bar model", "number line", "stage 5", "path"]
+    },
+    {
+      title: "Algebraic Fractions with Binomial Numerators — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html",
+      ideas: ["binomial-numerators"],
+      note: "Ten questions, Sweet to Spicy, on adding and subtracting algebraic fractions with binomial numerators and numerical denominators: what (x + 3)/4 means, renaming the whole top, the lowest common denominator, negative numbers on top from Mild, taking away a top with a negative number (the sign changes), coefficients, simplest form, a whole and a fraction, substituting and solving, worded questions, working backwards, and spot the mistake. The teaching tool's two-lane model beside every question (the answer stays hidden until checked), tops typed like 5x + 7, and a calculator to switch on. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "binomial numerators", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "lowest common denominator", "distributive law", "collect like terms", "simplest form", "substitution", "solving equations", "working backwards", "spot the mistake", "bar model", "calculator", "stage 5", "path"]
+    },
+    {
+      title: "Algebraic Fractions with Binomial Numerators — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/algebraic-fractions.html?tops=bin",
+      ideas: ["binomial-numerators"],
+      note: "The Adding and Subtracting Algebraic Fractions worksheet creator with binomial tops chosen: what a binomial top means, rename the whole top (and the lowest common denominator), add and subtract (renamed, over one bottom with brackets, expanded, collected; boxes faded by level), true for every value (a classmate's sign slip as its own column; a check with x = −k), and spot the mistake. Sweet to Spicy, the two lanes in the worked example, an answer key with the working. Core and binomial sections can go on one paper.",
+      tags: ["worksheet generator", "printable", "algebraic fractions", "binomial numerators", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "lowest common denominator", "distributive law", "collect like terms", "simplest form", "substitution", "spot the mistake", "answer key", "stage 5", "path"]
     }
   ],
 

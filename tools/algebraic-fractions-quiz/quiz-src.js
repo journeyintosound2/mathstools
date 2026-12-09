@@ -1,6 +1,6 @@
 /* =====================================================================
-   ADDING AND SUBTRACTING ALGEBRAIC FRACTIONS — STUDENT QUIZ (2026-12-08)
-                                                    built file: do not edit
+   ADDING AND SUBTRACTING ALGEBRAIC FRACTIONS — STUDENT QUIZZES
+   (2026-12-08; binomial numerators 2026-12-09)     built file: do not edit
    ---------------------------------------------------------------------
    Source: tools/algebraic-fractions-quiz/quiz-src.js + the teaching tool's
    engine (tools/tool-shell/src/algebraic-fractions.html), joined by
@@ -36,13 +36,32 @@
              a worded two-step question, and two reasoning questions (one
              value doesn't prove an identity; cancelling one term only).
 
+   The SECOND quiz on this engine (its page sets window.AFQ = { scope:"bin" }
+   before this file): BINOMIAL NUMERATORS, Path MA5-ALG-P-02, e.g.
+   (x + 1)/2 − (x − 2)/3, drawn in the teaching tool's two lanes (Path tab).
+     Sweet   same and related denominators, adding: what (x + 3)/4 means,
+             renaming (x + 1)/2 in quarters, a value for x.
+     Mild    different denominators, the lowest common denominator, renaming
+             both, negative numbers on top, taking away, spot the number
+             that wasn't renamed.
+     Medium  taking away a top with a negative number (the sign changes),
+             coefficients, simplest form, a fraction value, a worded question,
+             spot the sign slip.
+     Spicy   a whole and a fraction, work backwards, solve for x, the
+             cancelling trap ((2x + 6)/6 ≠ 2x + 1), harder subtractions, a
+             worded question, and the flaw in a check with x = −k.
+   Its tops are typed like 5x + 7; brackets left in or like terms not
+   collected are a free nudge.
+
    Marking (as the other quizzes): only the FIRST check scores; Check again
    lets them fix it; an empty check or a nudge is free; Next on an
    unanswered question counts as wrong. Nothing typed is ever saved.
    ===================================================================== */
 (() => {
 "use strict";
-const CFG = { tool:"algebraic-fractions-student-quiz", title:"Adding and Subtracting Algebraic Fractions", mastery:"algebraic-fractions" };
+const BIN = !!(window.AFQ && window.AFQ.scope === "bin");
+const CFG = BIN ? { tool:"algebraic-fractions-binomial-student-quiz", title:"Algebraic Fractions with Binomial Numerators", short:"Binomial Numerators", mastery:"algebraic-fractions-binomial" }
+  : { tool:"algebraic-fractions-student-quiz", title:"Adding and Subtracting Algebraic Fractions", short:"Algebraic Fractions", mastery:"algebraic-fractions" };
 const QUIZ_N = 10;
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
@@ -63,7 +82,7 @@ const S = {
   step:1, pr:1, tw:null, q:null, R:null, speed:1, settle:0,
   v:{}, sh:{}, probe:{ on:false, val:{}, w:0 }, drag:null, dragged:false, noDrag:false,
   rows:[], sel:-1, note:"", lastSig:"", vary:null,
-  set:{ mode:"add", kind:"mix", den:"lcm", letters:"mix", neg:false, miscon:false }
+  set:{ mode:"add", kind:"mix", den:"lcm", letters:"mix", neg:false, miscon:false, tops:BIN ? "bin" : "mono", binKind:"mix" }
 };
 const VMIN = .3;
 let qKey = 0;
@@ -229,7 +248,7 @@ const small = d => Math.random() < .55 ? 1 : (pick(COPR(d).filter(c => c <= 3)) 
 const NAMES = ["Ava", "Ben", "Zoe", "Leo", "Mia", "Kai", "Priya", "Noah", "Aisha", "Tane", "Grace", "Hassan", "Lily", "Oliver", "Sana", "Marco", "Chloe", "Jordan", "Ella", "Amira"];
 let lastNames = [];
 function who(){ let n; do { n = pick(NAMES); } while(lastNames.includes(n)); lastNames.unshift(n); lastNames.length = Math.min(lastNames.length, 6); return n; }
-const sig = q => `${q.A.c}${q.A.l}/${q.A.d}${q.op}${q.B.c}${q.B.l}/${q.B.d}`;
+const sig = q => `${q.A.c}${q.A.l}${q.A.k ? "k" + q.A.k : ""}/${q.A.d}${q.op}${q.B.c}${q.B.l}${q.B.k ? "k" + q.B.k : ""}/${q.B.d}`;
 let USED = new Set();
 /* the usual limits: pieces no smaller than twenty-fourths, nothing past 2 wholes */
 function fits(q){
@@ -240,7 +259,7 @@ function fits(q){
 }
 function find(gen, ok){
   for(let i = 0; i < 600; i++){
-    const q = gen(); if(!q || !fits(q) || USED.has(sig(q))) continue;
+    const q = gen(); if(!q || !(q.A.k || q.B.k ? fitsB(q) : fits(q)) || USED.has(sig(q))) continue;
     const r = derive(q); if(ok && !ok(q, r)) continue;
     /* never a question where a known wrong method lands on the right answer (3x/4 − 2x/3: 3 − 2 = 1 over 12) */
     const a = ansOf(q); if(slips(q).some(w => w.test(a.num, a.den))) continue;
@@ -275,12 +294,13 @@ const pos = (q, r) => r.two || r.S > 0;
 const noSim = (q, r) => !r.sim;
 
 /* ---- the colours of the model, in the question too ---- */
-function qHTML(mq){ const add = mq.op === "+"; return `${hTerm(mq.A, "cA")}<span class="op">${add ? "+" : "−"}</span>${hTerm(mq.B, add ? "cB" : "cT")}`; }
-function ansOf(mq){ const r = derive(mq); return r.two ? { num:{ [mq.A.l]:r.rn1, [mq.B.l]:r.rn2 }, den:r.rd } : { num:{ [mq.A.l]:r.rn }, den:r.rd }; }
-function hAnsOf(mq, cls){ const r = derive(mq); return r.two ? hTwo(r.rn1, r.rn2, r.rd, mq.A.l, mq.B.l, cls) : hLin(r.rn, r.rd, mq.A.l, cls); }
+function qHTML(mq){ const add = mq.op === "+"; return `${hTerm(mq.A, "cA")}<span class="op">${add ? "+" : "−"}</span>${hTerm(mq.B, add || BIN ? "cB" : "cT")}`; }
+function ansOf(mq){ const r = derive(mq); if(r.bin) return { num:{ [mq.A.l]:r.rn, "":r.rk }, den:r.rd }; return r.two ? { num:{ [mq.A.l]:r.rn1, [mq.B.l]:r.rn2 }, den:r.rd } : { num:{ [mq.A.l]:r.rn }, den:r.rd }; }
+function hAnsOf(mq, cls){ const r = derive(mq); if(r.bin) return hBin(r.rn, r.rk, r.rd, mq.A.l, cls); return r.two ? hTwo(r.rn1, r.rn2, r.rd, mq.A.l, mq.B.l, cls) : hLin(r.rn, r.rd, mq.A.l, cls); }
 const pw = T0 => T0.d === 1 ? `a whole ${LV(T0.l)}` : `${ordPl(T0.d)} of ${LV(T0.l)}`;
 /* the worked answer: the question, renamed, counted, simplified */
 function solHTML(mq){
+  if(derive(mq).bin) return solBin(mq);
   const r = derive(mq), A = mq.A, B = mq.B, add = mq.op === "+", cB = add ? "cB" : "cT", op = `<span class="op">${add ? "+" : "−"}</span>`;
   let h = qHTML(mq);
   if(r.ren) h += ` = ${hTerm(T(r.N1, A.l, r.D), "cA")}${op}${hTerm(T(r.N2, B.l, r.D), cB)}`;
@@ -292,6 +312,7 @@ function solHTML(mq){
 }
 /* what the model's step text says while the answer is hidden */
 function stdMask(mq){
+  if(derive(mq).bin) return binMask(mq);
   const r = derive(mq), A = mq.A, B = mq.B, add = mq.op === "+", L = LV(A.l);
   const tips = { ans:LOCK };
   tips.cnt = r.two ? `Count each kind of piece: pieces of ${hf(LV(A.l), r.D)} and pieces of ${hf(LV(B.l), r.D)}. Are they the same size? Can they be counted together?`
@@ -307,6 +328,7 @@ function sameVal(t, den, num, d){
   return true;
 }
 function slips(mq){
+  if(derive(mq).bin) return slipsBin(mq);
   const r = derive(mq), A = mq.A, B = mq.B, add = mq.op === "+", sg = add ? 1 : -1, out = [];
   const at = (num, d, msg) => { if(d) out.push({ test:(t, den) => sameVal(t, den, num, d), msg }); };
   if(!r.two){
@@ -372,7 +394,7 @@ function qRename(mq, both){
     why:why(`Multiply the top and the bottom by the same number: <span class="sol">${mul(A, r.k1)}</span>${both ? ` and <span class="sol">${mul(B, r.k2)}</span>` : ""}.`) });
 }
 /* the lowest common denominator */
-function qLCD(mq){
+function qLCD(mq, cat){
   const r = derive(mq), A = mq.A, B = mq.B, big = Math.max(A.d, B.d), sm = Math.min(A.d, B.d);
   const m = stdMask(mq);
   m.lines = ["ren", "cnt", "sim"]; m.ren = true;
@@ -380,23 +402,32 @@ function qLCD(mq){
   m.titles = { ren:"Rename in the same pieces" };
   m.tips.ren = `Cut both into pieces of the same size, as big as they can be. How many of those pieces make one whole ${LV(A.l)}?`;
   const mult = []; for(let k = 1; k * big <= r.D; k++) mult.push(k * big);
-  return item({ mq, cat:"af-rename", mask:m, stop:"ren",
+  return item({ mq, cat:cat || "af-rename", mask:m, stop:"ren",
     q:`What is the lowest common denominator of ${hTerm(A, "cA")} and ${hTerm(B, "cB")}?`,
     lines:[`<span class="whenL">Lowest common denominator</span><span class="eqS">=</span>@F0@`],
     fields:[{ t:"num", ans:[r.D, 1], wrongs:[{ v:A.d * B.d, msg:`${A.d * B.d} works, but it isn't the lowest: ${r.D} is a multiple of both ${sm} and ${big}.` }] }],
     why:why(`Multiples of ${big}: ${mult.join(", ")}. The first one that ${sm} also divides into is ${r.D}.`) });
 }
 /* a value for the pronumeral: the model draws it on a ruler, the total stays "?" */
-function valOf(mq, v){ const A = mq.A, B = mq.B, t1 = rat(A.c * v, A.d), t2 = rat(B.c * v, B.d); return mq.op === "+" ? rAdd(t1, t2) : rAdd(t1, [-t2[0], t2[1]]); }
-function substHTML(T0, v){ const top = T0.c === 1 ? String(v) : `${T0.c} × ${v}`; return T0.d === 1 ? top : hf(top, T0.d); }
+function valOf(mq, v){ const A = mq.A, B = mq.B, t1 = rat(A.c * v + (A.k || 0), A.d), t2 = rat(B.c * v + (B.k || 0), B.d); return mq.op === "+" ? rAdd(t1, t2) : rAdd(t1, [-t2[0], t2[1]]); }
+function substHTML(T0, v){ const top = (T0.c === 1 ? String(v) : `${T0.c} × ${v}`) + (T0.k ? ` ${T0.k < 0 ? "−" : "+"} ${Math.abs(T0.k)}` : ""); return T0.d === 1 ? (T0.k ? `(${top})` : top) : hf(top, T0.d); }
 function qValue(mq, v){
   const A = mq.A, B = mq.B, l = A.l, val = valOf(mq, v), r = derive(mq), sg = mq.op === "+" ? "+" : "−";
-  const viaAns = `${hAnsOf(mq, "")} = ${r.rd === 1 ? `${r.rn === 1 ? "" : r.rn + " × "}${v}` : hf(`${r.rn === 1 ? "" : r.rn + " × "}${v}`, r.rd)} = ${hRat(val)}`;
-  return item({ mq, cat:"af-value", mask:{ val:true, tips:{} }, stop:null, probe:{ [l]:v }, noDrag:true,
+  const aTop = `${r.rn === 1 ? "" : r.rn + " × "}${v}` + (r.bin ? ` ${r.rk < 0 ? "−" : "+"} ${Math.abs(r.rk)}` : "");
+  const viaAns = `${hAnsOf(mq, "")} = ${r.rd === 1 ? aTop : hf(aTop, r.rd)} = ${hRat(val)}`;
+  /* with a number on top: the usual slips are dividing only the letter part, and the − missing the second number */
+  const wrongs = [];
+  if(r.bin){
+    const sgn = mq.op === "+" ? 1 : -1, T0 = A.k && A.d > 1 ? A : B, pm = T0.k < 0 ? "−" : "+";
+    const lx = T1 => rat(T1.c * v + T1.k * T1.d, T1.d), onlyX = rAdd(lx(A), [sgn * lx(B)[0], lx(B)[1]]);
+    if(!rEq(onlyX, val) && T0.d > 1) wrongs.push({ v:onlyX[0] / onlyX[1], msg:`The bottom shares out the WHOLE top, the number as well: ${hTerm(T0)} = (${T0.c * v} ${pm} ${Math.abs(T0.k)}) ÷ ${T0.d} when ${LV(l)} = ${v}, not ${T0.c * v} ÷ ${T0.d} ${pm} ${Math.abs(T0.k)}.` });
+    if(sgn < 0 && B.k){ const s2 = rAdd(rat(A.c * v + A.k, A.d), rat(-(B.c * v) + B.k, B.d)); if(!rEq(s2, val)) wrongs.push({ v:s2[0] / s2[1], msg:`The − takes away ALL of ${hTerm(B)}, its number as well: ${hTerm(B)} = ${hRat(rat(B.c * v + B.k, B.d))} when ${LV(l)} = ${v}.` }); }
+  }
+  return item({ mq, cat:r.bin ? "bn-value" : "af-value", mask:{ val:true, tips:{} }, stop:null, probe:{ [l]:v }, noDrag:true,
     q:`Find the value of this expression when ${LV(l)} = ${v}.`,
     lines:[`${qHTML(mq)}<span class="eqS">=</span>@F0@`],
-    fields:[{ t:"num", ans:val, wrongs:[] }],
-    why:why(`<span class="sol">${qHTML(mq)} = ${substHTML(A, v)} ${sg} ${substHTML(B, v)} = ${hRat(rat(A.c * v, A.d))} ${sg} ${hRat(rat(B.c * v, B.d))} = ${hRat(val)}</span>. Or use the single fraction: <span class="sol">${viaAns}</span>.`) });
+    fields:[{ t:"num", ans:val, wrongs }],
+    why:why(`<span class="sol">${qHTML(mq)} = ${substHTML(A, v)} ${sg} ${substHTML(B, v)} = ${hRat(rat(A.c * v + (A.k || 0), A.d))} ${sg} ${hRat(rat(B.c * v + (B.k || 0), B.d))} = ${hRat(val)}</span>. Or use the single fraction: <span class="sol">${viaAns}</span>.`) });
 }
 /* solve: the single fraction equals a number */
 function qSolve(mq, mult){
@@ -530,22 +561,327 @@ function qMistake(kind){
     why:`To divide a fraction's top by ${b}, EVERY term on the top must be divided. ${cf(a)}${LV(L2[1])} can't be, so <span class="sol">${hf(`${cf(b)}${LV(L2[0])} + ${cf(a)}${LV(L2[1])}`, D)}</span> stays as it is.` });
 }
 
+/* =====================================================================
+   THE QUESTIONS — BINOMIAL NUMERATORS (Path, MA5-ALG-P-02)
+   The second quiz on this page's engine (window.AFQ = { scope:"bin" }):
+   (x + 1)/2 + (x − 2)/3 and the like, in the teaching tool's two lanes.
+   ===================================================================== */
+const TB = (c, l, d, k) => ({ c, l, d, k:k || 0 });
+const B_SAME = [[3, 3], [4, 4], [5, 5], [6, 6], [7, 7]];
+const B_REL = [[2, 4], [2, 6], [3, 6], [4, 8], [2, 8], [3, 9], [4, 12], [3, 12], [6, 12], [2, 10], [5, 10]];
+const B_COP = [[2, 3], [2, 5], [3, 4]];
+const B_SHARED = [[4, 6]];
+/* the number on a top: "pos", "neg", "any" or 0 (none) */
+const kOf = (mode, d) => { if(!mode) return 0; const k = rnd(1, Math.min(6, 2 * d)); return mode === "neg" ? -k : mode === "any" ? (Math.random() < .5 ? -k : k) : k; };
+const simpTop = T => gcd(gcd(T.c, Math.abs(T.k || 0)), T.d) === 1;
+/* o: { cA, cB (lists of numbers in front), kA, kB (as kOf), l } */
+const gB = (pairs, op, o) => () => {
+  const p = ord2(pick(pairs)), l = o.l || LET1();
+  const c = (arr, d) => { const a = (arr || [1]).filter(v => v <= 2 * d); return a.length ? pick(a) : 1; };
+  return mkQ(TB(c(o.cA, p[0]), l, p[0], kOf(o.kA, p[0])), op, TB(c(o.cB, p[1]), l, p[1], kOf(o.kB, p[1])));
+};
+/* a whole binomial and a fraction: (x + 2) − (x + 1)/3, or the fraction first */
+const gWholeB = (op, fracFirst) => () => {
+  const l = LET1(), d = pick([2, 3, 4, 5]), W = TB(1, l, 1, rnd(1, 4) * (Math.random() < .5 ? -1 : 1)), Fr = TB(pick([1, 1, 2]), l, d, kOf("any", d));
+  return fracFirst ? mkQ(Fr, op, W) : mkQ(W, op, Fr);
+};
+/* the board's limits (pieces no smaller than twelfths, the number lane fits), each fraction in simplest form, a positive x part */
+function fitsB(q){
+  if(!q || q.A.l !== q.B.l || !(q.A.k || q.B.k)) return false;
+  if(!simpTop(q.A) || !simpTop(q.B)) return false;
+  if(!okBin(q, true)) return false;
+  return derive(q).S > 0;
+}
+const topOf = T => hTop(T.c, T.l, T.k);
+/* (n·l + k)/d in lowest terms */
+function redBin(n, k, d, l, cls){ const g = gcd(gcd(n, k), d) || 1; let a = n / g, b = k / g, e = d / g; if(e < 0){ a = -a; b = -b; e = -e; } return hBin(a, b, e, l, cls); }
+
+/* the worked answer: renamed, in one fraction with the brackets, expanded, collected, simplified */
+function solBin(mq){
+  const r = derive(mq), A = mq.A, B = mq.B, l = A.l, add = mq.op === "+", D = r.D, sgS = add ? "+" : "−";
+  const op = s => `<span class="op">${s}</span>`;
+  const renT = (T, k, br) => T.k ? (k === 1 ? (br ? `(${topOf(T)})` : topOf(T)) : `${k}(${topOf(T)})`) : hNum(T.c * k, l);
+  const out = [qHTML(mq)];
+  if(r.ren) out.push(`${hf(renT(A, r.k1), D, "cA")}${op(sgS)}${hf(renT(B, r.k2), D, "cB")}`);
+  out.push(hf(`${renT(A, r.k1)}${op(sgS)}${renT(B, r.k2, !add)}`, D));
+  /* the brackets expanded: taking away, the − goes to EVERY term of the second top */
+  const bK = r.sgn * r.K2;
+  out.push(hf(`${hTop(r.N1, l, r.K1)}${op(sgS)}${hNum(r.N2, l)}${r.K2 ? op(bK < 0 ? "−" : "+") + Math.abs(r.K2) : ""}`, D));
+  out.push(hBin(r.S, r.Kt, D, l, r.sim ? "" : "cG"));
+  if(r.sim) out.push(hBin(r.rn, r.rk, r.rd, l, "cG"));
+  const plain = h => h.replace(/<[^>]+>|[()]/g, "").replace(/\s+/g, "");
+  return `<span class="sol">${out.filter((h, i) => !i || plain(h) !== plain(out[i - 1])).join(" = ")}</span>`;
+}
+function binMask(mq){
+  const r = derive(mq), L = LV(mq.A.l);
+  return { cnt:true, ans:true, lines:["cnt1", "cnt2", "back", "sim"],
+    tips:{ ans:LOCK, back:LOCK, sim:LOCK, cnt:`Count each lane: the ${L} pieces and the number pieces are all ${ordPl(r.D)}.` } };
+}
+/* the usual mistakes with a number on top, each with its own message */
+function slipsBin(mq){
+  const r = derive(mq), A = mq.A, B = mq.B, l = A.l, L = LV(l), add = mq.op === "+", sg = r.sgn, D = r.D, out = [];
+  const at = (x, k, d, msg) => { if(d > 0) out.push({ test:(t, den) => sameVal(t, den, { [l]:x, "":k }, d), msg }); };
+  const hA = hTerm(A), hB = hTerm(B);
+  /* taking away: the − given to the x of the second top only */
+  if(!add && B.k) at(r.S, r.K1 + r.K2, D, `The − takes away ALL of ${hB}, so it goes to the number too: −${r.k2 === 1 ? "" : r.k2}(${topOf(B)}) = −${hNum(r.N2, l)} ${B.k < 0 ? "+" : "−"} ${Math.abs(r.K2)}.`
+    + (B.k < 0 ? ` A number that is taken away, taken away again, comes back.` : ""));
+  /* the bottom renamed but not the number on top */
+  const kAs = [r.K1], kBs = [r.K2];
+  if(A.k && r.k1 > 1) kAs.push(A.k);
+  if(B.k && r.k2 > 1) kBs.push(B.k);
+  kAs.forEach((a, i) => kBs.forEach((b, j) => { if(!i && !j) return;
+    const T0 = i ? A : B, k0 = i ? r.k1 : r.k2;
+    at(r.S, a + sg * b, D, `The bottom of ${hTerm(T0)} was multiplied by ${k0}, so the WHOLE top must be too: ${k0}(${topOf(T0)}) = ${hTop(T0.c * k0, l, T0.k * k0)}. The number is multiplied as well as the ${L}.`);
+  }));
+  /* the bottoms added (or taken away) */
+  const dd = A.d + sg * B.d;
+  if(A.d !== 1 && B.d !== 1 && dd > 0) at(A.c + sg * B.c, A.k + sg * B.k, dd, A.d === B.d
+    ? `The bottoms were ${add ? "added" : "taken away"} too. ${cap(ordPl(A.d))} ${add ? "and" : "take away"} ${ordPl(A.d)} are still ${ordPl(A.d)}: ${add ? "add" : "take away"} the tops only.`
+    : `The bottoms were ${add ? "added" : "taken away"}. ${cap(ordPl(A.d))} and ${ordPl(B.d)} are different sizes: rename both in ${ordPl(D)} first.`);
+  /* a whole counted as one piece */
+  if(A.d === 1 || B.d === 1){
+    const W = A.d === 1 ? A : B, Fr = A.d === 1 ? B : A;
+    at(A.c + sg * B.c, A.k + sg * B.k, Fr.d, `The whole ${hTerm(W)} was counted as if it were ${ordPl(Fr.d)}. A whole is ${Fr.d} ${ordPl(Fr.d)}, so ${hTerm(W)} = ${hf(`${Fr.d}(${topOf(W)})`, Fr.d)}.`);
+  }
+  /* numbers left off the top */
+  at(r.S, 0, D, `The numbers on top were left out. The WHOLE top is cut into pieces: count the number lane as well as the ${L} lane.`);
+  if(r.K1 && r.K2){
+    at(r.S, r.K1, D, `The number from ${hB} was left out. Every term on the top is renamed and counted.`);
+    at(r.S, sg * r.K2, D, `The number from ${hA} was left out. Every term on the top is renamed and counted.`);
+  }
+  if(!add) at(-r.rn, -r.rk, r.rd, `That is the right size, but every sign is the wrong way round: that is ${hB} take away ${hA}.`);
+  return out;
+}
+
+/* rename one (or both) in the common denominator: the WHOLE top is multiplied */
+function qRenameBin(mq, both, cat){
+  const r = derive(mq), A = mq.A, B = mq.B, l = A.l, L = LV(l);
+  const m = stdMask(mq); m.ren = true;
+  m.tips.ren = `Cut every piece, in both lanes, into ${ordPl(r.D)}. How many pieces of ${hf(L, r.D)} and of ${hf("1", r.D)} make each top?`;
+  const fld = (T, k, N, K) => ({ t:"frac", fixDen:r.D, ans:F({ [l]:N, "":K }, r.D), wrongs:[
+    { test:t => !!T.k && sameVal(t, r.D, { [l]:N, "":T.k }, r.D), msg:`The ${L} was multiplied by ${k} but the number wasn't. The WHOLE top is multiplied: ${k}(${topOf(T)}) = ${hTop(N, l, K)}.` },
+    { test:t => sameVal(t, r.D, { [l]:T.c, "":K }, r.D), msg:`The number was multiplied by ${k} but the ${L} wasn't. The WHOLE top is multiplied: ${k}(${topOf(T)}) = ${hTop(N, l, K)}.` },
+    { test:t => sameVal(t, r.D, { [l]:T.c, "":T.k }, r.D), msg:`${hf(L, r.D)} is a smaller piece than ${hf(L, T.d)}: you need ${k} times as many. Multiply the WHOLE top by ${k}, the same as the bottom.` }] });
+  const mul = (T, k, N, K) => `${hTerm(T)} = ${hf(`${k}(${topOf(T)})`, `${T.d} × ${k}`)} = ${hf(hTop(N, l, K), r.D)}`;
+  return item({ mq, cat:cat || "bn-rename", mask:m, stop:"ren",
+    q:`To work out ${qHTML(mq)}, rename ${both ? "both fractions" : hTerm(A, "cA")} in ${ordPl(r.D)}${both ? "" : ` (${hTerm(B, "cB")} is in ${ordPl(r.D)} already)`}.`,
+    lines:both ? [`${hTerm(A, "cA")}<span class="eqS">=</span>@F0@`, `${hTerm(B, "cB")}<span class="eqS">=</span>@F1@`] : [`${hTerm(A, "cA")}<span class="eqS">=</span>@F0@`],
+    fields:both ? [fld(A, r.k1, r.N1, r.K1), fld(B, r.k2, r.N2, r.K2)] : [fld(A, r.k1, r.N1, r.K1)],
+    why:why(`Multiply the WHOLE top and the bottom by the same number: <span class="sol">${mul(A, r.k1, r.N1, r.K1)}</span>${both ? ` and <span class="sol">${mul(B, r.k2, r.N2, r.K2)}</span>` : ""}.`) });
+}
+/* solve: the single fraction equals a whole number */
+function solveOpts(mq){
+  const r = derive(mq), out = [];
+  if(r.rd === 1) return out;
+  for(let t = 1; t <= 12; t++){ const x = (t * r.rd - r.rk) / r.rn; if(Number.isInteger(x) && x >= 1 && x <= 40) out.push([t, x]); }
+  return out;
+}
+function qSolveBin(mq){
+  const r = derive(mq), l = mq.A.l, L = LV(l), [tot, x] = pick(solveOpts(mq)), T2 = tot * r.rd;
+  const wr = [
+    { v:(T2 + r.rk) / r.rn, msg:`The number on top went the wrong way: ${hTop(r.rn, l, r.rk)} = ${T2}, so ${cf(r.rn)}${L} = ${T2} ${r.rk < 0 ? "+" : "−"} ${Math.abs(r.rk)}.` },
+    { v:T2 / r.rn, msg:`The number on top was left out: ${hTop(r.rn, l, r.rk)} = ${T2}, so take ${minus(r.rk)} away from both sides first.` },
+    { v:(tot - r.rk) * r.rd / r.rn, msg:`The ${Math.abs(r.rk)} is on the top of the fraction, so it is divided by ${r.rd} too. Multiply both sides by ${r.rd} first.` }]
+    .filter((w, i, a) => Math.abs(w.v - x) > 1e-9 && a.findIndex(o => Math.abs(o.v - w.v) < 1e-9) === i);
+  return item({ mq, cat:"bn-value", mask:null, stop:null, tot,
+    q:`Find the value of ${L}.`,
+    given:`${qHTML(mq)}<span class="eqS">=</span>${tot}`,
+    lines:[`${L}<span class="eqS">=</span>@F0@`],
+    fields:[{ t:"num", ans:[x, 1], wrongs:wr }],
+    why:why(`<span class="sol">${qHTML(mq)} = ${hAnsOf(mq, "")}</span>, so <span class="sol">${hAnsOf(mq, "")} = ${tot}</span>. Multiply both sides by ${r.rd}: <span class="sol">${hTop(r.rn, l, r.rk)} = ${T2}</span>, so <span class="sol">${cf(r.rn)}${L} = ${T2 - r.rk}</span>${r.rn === 1 ? "" : ` and <span class="sol">${L} = ${T2 - r.rk} ÷ ${r.rn} = ${x}</span>`}.`) });
+}
+/* work backwards: known + ? = total, worked as total − known */
+function qMissingBin(){
+  for(let i = 0; i < 600; i++){
+    const l = LET1(), p = ord2(pick(B_COP.concat(B_REL)));
+    const K = TB(1, l, p[0], kOf("pos", p[0])), M = TB(1, l, p[1], kOf("any", p[1]));
+    const sum = derive(mkQ(K, "+", M));
+    if(sum.rd === 1 || sum.rn > 2 * sum.rd || !sum.rk) continue;
+    const Tot = TB(sum.rn, l, sum.rd, sum.rk), mq = mkQ(Tot, "-", K);
+    if(!fitsB(mq) || USED.has(sig(mq))) continue;
+    const r = derive(mq), a0 = ansOf(mq);
+    if(!sameVal(a0.num, a0.den, { [l]:M.c, "":M.k }, M.d)) continue;
+    if(slips(mq).some(w => w.test(a0.num, a0.den))) continue;
+    USED.add(sig(mq));
+    const known = hTerm(K, "cB"), total = hTerm(Tot, "cA"), plus = ansOf(mkQ(Tot, "+", K));
+    return item({ mq, cat:"bn-back", mask:stdMask(mq), stop:"beforeAns",
+      note:`<b>The model</b> works it out as ${qHTML(mq)}: take the fraction you know away from the total.`,
+      q:`Find the missing fraction. Write it in simplest form.`,
+      lines:[`${known}<span class="op">+</span>@F0@<span class="eqS">=</span>${total}`],
+      fields:[{ t:"frac", ans:a0, wrongs:[{ test:(t, dd) => sameVal(t, dd, plus.num, plus.den), msg:`That adds ${known} on. The missing fraction is what is left when ${known} is taken away from ${total}.` }].concat(slips(mq)) }],
+      why:why(`${solBin(mq)} Check: <span class="sol">${hTerm(K)} + ${hTerm(M)} = ${total}</span>.`) });
+  }
+  throw new Error("no missing question");
+}
+
+/* ---- multiple choice ---- */
+function qMeaningBin(){
+  const mq = find(gB(B_SAME, "+", { kA:"pos", kB:"pos" }), (q, r) => !r.sim && q.A.k > 1 && q.A.c === 1);
+  const A = mq.A, l = A.l, L = LV(l), d = A.d, k = A.k;
+  const m = stdMask(mq);
+  m.tips.read = `Each top is drawn in two parts: the ${L} part in the ${L} lane and the number part in the number lane. How is each part cut?`;
+  return mcItem(mq, "bn-meaning", { mask:m, q:`Which of these is equal to ${hTerm(A, "cA")}?`,
+    opts:[ `${hf(L, d)} + ${hf(k, d)}`, `${hf(L, d)} + ${k}`, `${L} + ${hf(k, d)}`, hf(k + L, d) ],
+    why:`The bottom shares out the WHOLE top: <span class="sol">${hTerm(A)} = ${hf(L, d)} + ${hf(k, d)}</span>. On the model, the ${L} lane has ${nP(1, d)} of ${L} and the number lane has ${nP(k, d)} of 1.` });
+}
+function qEquivBin(){
+  const mq = find(gB(B_COP, "+", { kA:"pos", kB:"any" }), (q, r) => !r.sim), A = mq.A, B = mq.B, l = A.l, r = derive(mq);
+  const cand = [hAnsOf(mq, ""), redBin(A.c + B.c, A.k + B.k, A.d + B.d, l), redBin(r.S, A.k + B.k, r.D, l), redBin(r.S, r.Kt, A.d + B.d, l), redBin(r.S, 0, r.D, l), redBin(r.S, r.K1, r.D, l)];
+  const opts = cand.filter((h, i) => cand.indexOf(h) === i).slice(0, 4);
+  return mcItem(mq, "bn-diff", { mask:stdMask(mq), q:`Which single fraction is equal to ${qHTML(mq)}?`, opts,
+    why:`Rename both in ${ordPl(r.D)}: the WHOLE top is multiplied. ${solBin(mq)}` });
+}
+function qMistakeBin(kind){
+  const n = who(), op = s => `<span class="op">${s}</span>`;
+  if(kind === "ren"){
+    const mq = find(gB(B_COP, "+", { kA:"pos", kB:"pos" }), (q, r) => !r.sim && r.k1 > 1 && r.k2 > 1), A = mq.A, B = mq.B, l = A.l, L = LV(l), r = derive(mq);
+    return mcItem(mq, "bn-mistake", { ask:`What went wrong?`,
+      working:`<span class="who">${n} added two algebraic fractions:</span>${qHTML(mq)} = ${hf(hTop(r.N1, l, A.k), r.D)} + ${hf(hTop(r.N2, l, B.k), r.D)} = ${hf(hTop(r.S, l, A.k + B.k), r.D)}`,
+      opts:[ `Only the ${L} terms were multiplied. The bottom of ${hTerm(A)} was multiplied by ${r.k1}, so the WHOLE top must be: ${r.k1}(${topOf(A)}) = ${hTop(r.N1, l, r.K1)}.`,
+             `${r.D} is the wrong denominator: ${ordPl(A.d)} and ${ordPl(B.d)} should be renamed in ${ordPl(A.d + B.d)}.`,
+             `The numbers on top should have been left out, because only the ${L} terms are renamed.`,
+             `Nothing: the numbers on top are whole numbers already, so they stay the same.` ],
+      why:`The WHOLE top is multiplied by the same number as the bottom. ${solBin(mq)}` });
+  }
+  if(kind === "sign"){
+    const mq = find(gB(B_COP.concat(B_REL), "-", { kA:"pos", kB:"neg" }), (q, r) => !r.sim && r.k2 > 1 && gcd(gcd(r.S, r.K1 + r.K2), r.D) === 1 && r.K1 + r.K2 !== 0);
+    const A = mq.A, B = mq.B, l = A.l, L = LV(l), r = derive(mq), b = Math.abs(r.K2);
+    const fA = r.k1 === 1 ? topOf(A) : `${r.k1}(${topOf(A)})`;
+    return mcItem(mq, "bn-mistake", { ask:`What went wrong?`,
+      working:`<span class="who">${n} took away an algebraic fraction:</span>${qHTML(mq)} = ${hf(`${fA}${op("−")}${r.k2}(${topOf(B)})`, r.D)} = ${hf(`${hTop(r.N1, l, r.K1)}${op("−")}${hNum(r.N2, l)}${op("−")}${b}`, r.D)} = ${hBin(r.S, r.K1 + r.K2, r.D, l)}`,
+      opts:[ `The − takes away ALL of ${r.k2}(${topOf(B)}): −${r.k2}(${topOf(B)}) = −${hNum(r.N2, l)} + ${b}, not −${hNum(r.N2, l)} − ${b}.`,
+             `Only the ${L} should be multiplied by ${r.k2}: ${r.k2}(${topOf(B)}) is ${hNum(r.N2, l)} − ${Math.abs(B.k)}.`,
+             `The bottom should be ${A.d + B.d}: when one fraction is taken away from another, the bottoms are added.`,
+             `Nothing: the − only belongs to the first term in the brackets, so the working is right.` ],
+      why:`Taking away ${hTerm(B)} takes away its number too, and a number that is taken away, taken away again, comes back. ${solBin(mq)}` });
+  }
+  if(kind === "cancel"){
+    for(let i = 0; i < 200; i++){
+      const d = pick([4, 6, 8]), l = LET1(), p = rnd(1, d - 1), mq = mkQ(TB(1, l, d, p), "+", TB(1, l, d, d - p));
+      if(!fitsB(mq) || USED.has(sig(mq))) continue;
+      USED.add(sig(mq));
+      const L = LV(l), top = `2${L} + ${d}`, h = d / 2;
+      return mcItem(mq, "bn-mistake", { ask:`What went wrong?`,
+        working:`<span class="who">${n} added two algebraic fractions, then simplified:</span>${qHTML(mq)} = ${hf(top, d)} = 2${L} + 1`,
+        opts:[ `Only the ${d} on top was divided by ${d}, not the 2${L}. EVERY term on the top must be divided: ${hf(top, d)} = ${hf(`${L} + ${h}`, h)}.`,
+               `${hf(top, d)} can't be simplified at all, because the top has an ${L} in it.`,
+               `The bottoms should have been added, to give ${hf(top, 2 * d)}.`,
+               `Nothing: ${d} ÷ ${d} = 1, so the answer is 2${L} + 1.` ],
+        why:`To divide the top by ${d}, EVERY term on the top must be divided, and 2${L} ÷ ${d} isn't 2${L}. Divide the top and the bottom by 2: ${solBin(mq)}` });
+    }
+    throw new Error("no cancel question");
+  }
+  /* identity: a value that makes every top 0 proves nothing */
+  for(let i = 0; i < 200; i++){
+    const l = "x", pr = pick([[2, 3], [2, 5], [3, 4]]), a = pr[0], b = pr[1], k = pick([1, 2, 3]);
+    const mq = mkQ(TB(1, l, a, k), "+", TB(1, l, b, k));
+    if(!fitsB(mq) || USED.has(sig(mq))) continue;
+    USED.add(sig(mq));
+    const L = LV(l), v = a * b - k, Rv = rat(2 * a * b, a + b), claim = hf(hTop(2, l, 2 * k), a + b);
+    return mcItem(mq, "bn-mistake", { q:`${n} says that ${qHTML(mq)} = ${claim}. To check, ${n} put in ${L} = −${k}, and both sides came to 0.`, ask:`What is wrong with ${n}'s check?`,
+      opts:[ `With ${L} = −${k} every top is 0, so both sides are 0 whatever the bottoms are. That proves nothing: with ${nw(`${L} = ${v}`)}, the left side is ${a + b} but the right side is ${hRat(Rv)}.`,
+             `Nothing: if both sides are equal for one value of ${L}, they are equal for every value of ${L}.`,
+             `${nw(`${L} = −${k}`)} isn't allowed: a negative number can't go on the top of a fraction.`,
+             `The check is fine: a negative value is the best one to try, because it tests the signs.` ],
+      why:`Both sides must be equal for EVERY value of ${L}. With ${L} = −${k}, every top is 0, so any bottoms would give 0. ${solBin(mq)}, not ${claim}: with ${L} = ${v}, ${a + b} ≠ ${hRat(Rv)}.` });
+  }
+  throw new Error("no identity question");
+}
+/* ---- worded questions ---- */
+function qContextBin(kind){
+  const n = who();
+  if(kind === "sum"){
+    const mq = find(gB(B_COP.concat(B_REL), "+", { kA:"pos", kB:"any", l:"x" }), noSim);
+    return qSingle(mq, "bn-context", { q:`Two pieces of pipe are joined end to end. One is ${hTerm(mq.A, "cA")} m long and the other is ${hTerm(mq.B, "cB")} m long. How long is the joined pipe? Write it as a single fraction.`,
+      line:`<span class="whenL">Length</span><span class="eqS">=</span>@F0@<span class="unitW">m</span>` });
+  }
+  if(kind === "diff"){
+    const mq = find(gB(B_COP.concat(B_REL), "-", { kA:"pos", kB:"any", l:"x" }), (q, r) => noSim(q, r) && r.Kt > 0);
+    return qSingle(mq, "bn-context", { q:`A plank is ${hTerm(mq.A, "cA")} m long. ${n} cuts a piece ${hTerm(mq.B, "cB")} m long off it. How long is the piece that is left? Write it as a single fraction.`,
+      line:`<span class="whenL">Left</span><span class="eqS">=</span>@F0@<span class="unitW">m</span>` });
+  }
+  const mq = find(gB(B_COP.concat(B_REL), "+", { cA:[1, 2, 3], cB:[1, 2], kA:"any", kB:"any", l:"x" }), (q, r) => noSim(q, r) && (q.A.c > 1 || q.B.c > 1) && r.Kt > 0);
+  return qSingle(mq, "bn-context", { q:`${n} cycles ${hTerm(mq.A, "cA")} km in the morning and ${hTerm(mq.B, "cB")} km in the afternoon. How far does ${n} cycle altogether? Write it as a single fraction.`,
+    line:`<span class="whenL">Distance</span><span class="eqS">=</span>@F0@<span class="unitW">km</span>` });
+}
+
 /* ---- the levels ---- */
-const LEVELS = {
+const LEVELS_BN = {
+  sweet:  { name:"Sweet",  ico:"\u{1F36C}", d:"Same and related denominators with a number on top: what (x + 3)/4 means, renaming (x + 1)/2 in quarters, adding, and putting in a value for x." },
+  mild:   { name:"Mild",   ico:"\u{1F343}", d:"Different denominators: the lowest common denominator, renaming both tops (the WHOLE top is multiplied), negative numbers on top, taking away, and a mistake to spot." },
+  medium: { name:"Medium", ico:"\u{1F336}️", d:"Taking away a top with a negative number (the sign changes), numbers in front of x, answers that simplify, a value that is a fraction, a worded question and a mistake to spot." },
+  spicy:  { name:"Spicy",  ico:"\u{1F525}", d:"A whole and a fraction, work backwards to a missing fraction, solve for x, the cancelling trap, harder subtractions, and the flaw in someone's check." }
+};
+function buildPaperBin(level){
+  USED = new Set(); lastNames = [];
+  if(level === "sweet") return [
+    qSingle(find(gB(B_SAME, "+", { kA:"pos", kB:"pos" }), (q, r) => !r.sim && r.S < r.D), "bn-same"),
+    qMeaningBin(),
+    qRenameBin(find(gB(B_REL, "+", { kA:"pos", kB:"pos" }), (q, r) => r.k1 > 1 && r.k2 === 1), false),
+    qSingle(find(gB(B_REL, "+", { kA:"pos", kB:0 }), (q, r) => !r.sim), "bn-diff"),
+    qSingle(find(gB(B_SAME, "-", { cA:[2, 3], kA:"pos", kB:0 }), (q, r) => !r.sim), "bn-same"),
+    valueQ(gB(B_REL, "+", { kA:"pos", kB:"pos" }), noSim, false),
+    qSingle(find(gB(B_REL, "+", { kA:"pos", kB:"pos" }), (q, r) => !r.sim), "bn-diff"),
+    qRenameBin(find(gB(B_REL, "+", { cA:[2, 3], kA:"pos", kB:"pos" }), (q, r) => r.k1 > 1 && r.k2 === 1 && q.A.c > 1), false),
+    qSingle(find(gB(B_SAME, "+", { cA:[1, 2], cB:[1, 2], kA:"pos", kB:"pos" }), (q, r) => !r.sim && q.A.c + q.B.c >= 3), "bn-same"),
+    qSingle(find(gB(B_REL, "+", { cA:[1, 2], cB:[1, 2], kA:"pos", kB:"pos" }), (q, r) => !r.sim && (q.A.c > 1 || q.B.c > 1)), "bn-diff")
+  ];
+  if(level === "mild") return [
+    qSingle(find(gB(B_COP, "+", { kA:"pos", kB:"pos" }), noSim), "bn-diff"),
+    qLCD(find(gB(B_SHARED, "+", { kA:"pos", kB:"any" })), "bn-rename"),
+    qRenameBin(find(gB(B_COP, "+", { kA:"pos", kB:"neg" }), (q, r) => r.k1 > 1 && r.k2 > 1), true),
+    qSingle(find(gB(B_COP, "+", { kA:"neg", kB:"pos" }), noSim), "bn-diff"),
+    qSingle(find(gB(B_COP.concat(B_REL), "-", { kA:"pos", kB:"pos" }), noSim), "bn-subtract"),
+    qSingle(find(gB(B_COP, "-", { cA:[2, 3], kA:"any", kB:0 }), noSim), "bn-diff"),
+    valueQ(gB(B_COP, "+", { kA:"any", kB:"any" }), noSim, false),
+    qMistakeBin("ren"),
+    qSingle(find(gB(B_COP.concat(B_REL), "+", { kA:"neg", kB:"neg" }), noSim), "bn-diff"),
+    qEquivBin()
+  ];
+  if(level === "medium") return [
+    qSingle(find(gB(B_COP.concat(B_REL), "-", { kA:"pos", kB:"neg" }), noSim), "bn-subtract"),
+    qSingle(find(gB(B_COP.concat(B_REL), "+", { cA:[1, 2, 3], cB:[1, 2, 3], kA:"any", kB:"any" }), (q, r) => noSim(q, r) && (q.A.c > 1 || q.B.c > 1)), "bn-diff"),
+    qSingle(find(gB(B_REL.concat(B_SHARED), "+", { kA:"any", kB:"any" }), (q, r) => r.sim), "bn-simplify"),
+    qMistakeBin("sign"),
+    qSingle(find(gB(B_COP.concat(B_REL), "-", { cA:[1, 2, 3], cB:[1, 2], kA:"any", kB:"any" }), (q, r) => noSim(q, r) && (q.A.c > 1 || q.B.c > 1) && q.B.k !== 0), "bn-subtract"),
+    qRenameBin(find(gB(B_COP, "-", { cA:[1, 2, 3], cB:[1, 2, 3], kA:"any", kB:"neg" }), (q, r) => r.k1 > 1 && r.k2 > 1 && (q.A.c > 1 || q.B.c > 1)), true),
+    valueQ(gB(B_COP, "-", { kA:"any", kB:"any" }), noSim, true),
+    qContextBin("diff"),
+    qSingle(find(gB(B_REL.concat(B_COP, B_SHARED), "-", { kA:"any", kB:"neg" }), (q, r) => r.sim), "bn-simplify"),
+    qSingle(find(gB(B_COP, "-", { kA:"neg", kB:"pos" }), (q, r) => noSim(q, r) && r.Kt < 0), "bn-subtract")
+  ];
+  return [
+    qSingle(find(gWholeB("-", false), noSim), "bn-whole"),
+    qMissingBin(),
+    qSolveBin(find(gB(B_COP.concat(B_REL), "+", { kA:"any", kB:"any" }), (q, r) => noSim(q, r) && solveOpts(q).length > 0)),
+    qMistakeBin("cancel"),
+    qSingle(find(gB(B_COP.concat(B_SHARED), "-", { cA:[2, 3], cB:[1, 2, 3], kA:"any", kB:"neg" }), (q, r) => noSim(q, r) && q.A.c > 1 && q.B.c > 1), "bn-subtract"),
+    qMistakeBin("identity"),
+    qSingle(find(gB(B_REL.concat(B_SHARED, B_COP), "-", { cA:[1, 2, 3], cB:[1, 2, 3], kA:"any", kB:"any" }), (q, r) => r.sim && (q.A.c > 1 || q.B.c > 1)), "bn-simplify"),
+    qContextBin("trip"),
+    qSolveBin(find(gB(B_COP, "-", { kA:"any", kB:"any" }), (q, r) => noSim(q, r) && solveOpts(q).length > 0)),
+    qSingle(find(gWholeB("+", true), noSim), "bn-whole")
+  ];
+}
+
+/* ---- the levels ---- */
+const LEVELS_AF = {
   sweet:  { name:"Sweet",  ico:"\u{1F36C}", d:"Same denominators, renaming into a denominator that fits (halves into quarters), adding and subtracting with those, and putting in a value for the pronumeral." },
   mild:   { name:"Mild",   ico:"\u{1F343}", d:"Different denominators: the lowest common denominator, renaming both, a whole and a fraction, simplest form, a value, a worded question and a mistake to spot." },
   medium: { name:"Medium", ico:"\u{1F336}️", d:"Two pronumerals, denominators with a common factor, simplest form, negative answers, a whole minus a fraction, worded questions and a mistake to spot." },
   spicy:  { name:"Spicy",  ico:"\u{1F525}", d:"Work backwards to a missing fraction or denominator, solve for the pronumeral, two pronumerals subtracted, and spot the flaw in someone's reasoning." }
 };
+const LEVELS = BIN ? LEVELS_BN : LEVELS_AF;
 const ORDER = ["sweet", "mild", "medium", "spicy"];
 /* values of the pronumeral that sit on the ruler (vmax() for this question) and give a whole number, or a half or quarter */
 function valueOpts(mq, frac){
   const r = derive(mq), Vm = Math.max(12, 2 * r.D), opts = [];
-  for(let v = 2; v <= Vm; v++){ const val = valOf(mq, v); if(frac ? [2, 4].includes(val[1]) : val[1] === 1) opts.push(v); }
+  for(let v = 2; v <= Vm; v++){ const val = valOf(mq, v); if(frac ? (r.bin ? [2, 3, 4] : [2, 4]).includes(val[1]) : val[1] === 1) opts.push(v); }
   return opts;
 }
 const valueQ = (gen, ok, frac) => { const mq = find(gen, (q, r) => (!ok || ok(q, r)) && valueOpts(q, frac).length > 0); return qValue(mq, pick(valueOpts(mq, frac))); };
 function buildPaper(level){
+  if(BIN) return buildPaperBin(level);
   USED = new Set(); lastNames = [];
   if(level === "sweet") return [
     qSingle(find(gSame("+"), (q, r) => !r.sim && r.S < r.D), "af-same"),
@@ -607,7 +943,7 @@ function parseLin(raw){
   let s = String(raw == null ? "" : raw).toLowerCase().replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/[×*·]/g, "");
   if(!s) return null;
   if(/^\(.*\)$/.test(s)) s = s.slice(1, -1);
-  const terms = {}; let i = 0, any = false;
+  const terms = {}, seen = new Set(); let i = 0, any = false, dup = false;
   while(i < s.length){
     let sign = 1;
     if(s[i] === "+" || s[i] === "-"){ sign = s[i] === "-" ? -1 : 1; i++; }
@@ -616,11 +952,12 @@ function parseLin(raw){
     let lets = ""; while(i < s.length && /[a-z]/.test(s[i])) lets += s[i++];
     if(!num && !lets) return { bad:true };
     const key = lets.split("").sort().join("");
+    if(seen.has(key)) dup = true; seen.add(key);
     terms[key] = (terms[key] || 0) + (num ? parseInt(num, 10) : 1) * sign;
     any = true;
   }
   for(const k in terms) if(terms[k] === 0) delete terms[k];
-  return { terms };
+  return { terms, dup };
 }
 function parseNum(raw){
   let s = String(raw == null ? "" : raw).trim().toLowerCase().replace(/[−–—]/g, "-").replace(/^[a-z]\s*=\s*/, "").replace(/,/g, "").replace(/\s+/g, " ").trim();
@@ -647,14 +984,16 @@ function markFrac(f, vNum, vDen){
   if(empty(vNum) && (fixed || empty(vDen))) return { invalid:"Type your answer first." };
   if(empty(vNum)) return { invalid:"Fill in the top of the fraction too." };
   if(!fixed && empty(vDen) && f.ans.den !== 1) return { invalid:"Fill in the bottom of the fraction too." };
+  if(BIN && /[()]/.test(String(vNum).trim().replace(/^\((.*)\)$/, "$1"))) return { invalid:"Expand the brackets and collect like terms first: type the top like 5x + 7." };
   const p = parseLin(vNum);
-  if(!p || p.bad) return { invalid:"Type the top like 7x, −x or 3x + 2y: whole numbers and the letters." };
+  if(!p || p.bad) return { invalid:BIN ? "Type the top like 5x + 7 or 2x − 3: whole numbers and the letter." : "Type the top like 7x, −x or 3x + 2y: whole numbers and the letters." };
   let den = fixed ? f.fixDen : empty(vDen) ? 1 : Number(String(vDen).trim().replace(/[−–—]/g, "-"));
   if(!Number.isInteger(den)) return { invalid:"Type the bottom as a whole number, like 12." };
   if(den === 0) return { invalid:"The bottom of a fraction can't be 0." };
   const t = p.terms;
   if(sameVal(t, den, f.ans.num, f.ans.den)){
     if(den < 0) return { nudge:"Right value. Now put the negative sign on the top, not the bottom." };
+    if(BIN && p.dup) return { nudge:"Right value. Now collect the like terms: the top should have one term with the letter and one number." };
     if(!fixed && !simplest(t, den)) return { nudge:"That is equal to the answer, but it isn't in simplest form yet. Divide the top and the bottom by a common factor." };
     return { ok:true };
   }
@@ -726,8 +1065,9 @@ function answerHTML(it, s){
     }).join("") + `</div>`;
   }
   let h = it.lines.map(L => `<div class="eqLine">${L.replace(/@F(\d)@/g, (_, j) => fieldHTML(s, s.fields[+j], +j))}</div>`).join("");
-  if(s.fields.some(f => f.t === "frac" && !f.fixDen) && !(s.last || s.skipped)) h += `<div class="typeHint">Top: like <kbd>7x</kbd>, <kbd>−x</kbd> or <kbd>3x + 2y</kbd> &nbsp;·&nbsp; bottom: a number</div>`;
-  else if(s.fields.some(f => f.fixDen) && !(s.last || s.skipped)) h += `<div class="typeHint">Type the top, like <kbd>4x</kbd></div>`;
+  if(s.fields.some(f => f.t === "frac" && !f.fixDen) && !(s.last || s.skipped)) h += BIN ? `<div class="typeHint">Top: like <kbd>5x + 7</kbd> or <kbd>2x − 3</kbd> &nbsp;·&nbsp; bottom: a number</div>`
+    : `<div class="typeHint">Top: like <kbd>7x</kbd>, <kbd>−x</kbd> or <kbd>3x + 2y</kbd> &nbsp;·&nbsp; bottom: a number</div>`;
+  else if(s.fields.some(f => f.fixDen) && !(s.last || s.skipped)) h += `<div class="typeHint">Type the top, like <kbd>${BIN ? "3x + 6" : "4x"}</kbd></div>`;
   return h;
 }
 const CALC_ICO = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor"/><circle cx="8.6" cy="13.2" r="1.25" fill="currentColor"/><circle cx="12" cy="13.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="13.2" r="1.25" fill="currentColor"/><circle cx="8.6" cy="17.2" r="1.25" fill="currentColor"/><circle cx="12" cy="17.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="17.2" r="1.25" fill="currentColor"/></svg>`;
@@ -958,9 +1298,13 @@ const Calc = (() => {
 /* =====================================================================
    SCORES, CERTIFICATE, SAVE
    ===================================================================== */
-const CAT_NAMES = { "af-same":"Same denominators", "af-rename":"Renaming and the lowest common denominator", "af-diff":"Different denominators",
+const CAT_BN = { "bn-meaning":"What a binomial top means", "bn-same":"Same denominators", "bn-rename":"Renaming the whole top", "bn-diff":"Different denominators",
+  "bn-subtract":"Taking away (the sign changes)", "bn-simplify":"Simplest form", "bn-whole":"A whole and a fraction", "bn-value":"Substituting and solving",
+  "bn-context":"Worded questions", "bn-back":"Working backwards", "bn-mistake":"Spot the mistake" };
+const CAT_AF = { "af-same":"Same denominators", "af-rename":"Renaming and the lowest common denominator", "af-diff":"Different denominators",
   "af-simplify":"Simplest form", "af-whole":"A whole and a fraction", "af-two":"Two pronumerals", "af-negative":"Negative answers",
   "af-value":"Substituting and solving", "af-context":"Worded questions", "af-back":"Working backwards", "af-mistake":"Spot the mistake" };
+const CAT_NAMES = BIN ? CAT_BN : CAT_AF;
 const CATS = Object.keys(CAT_NAMES);
 function isPartial(){ return !!(window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial()); }
 function scores(){
@@ -975,7 +1319,7 @@ function renderCert(){
   const s = scores(), L0 = lv();
   const pct = s.total ? Math.round(s.score / s.total * 100) : 0;
   $("certScore").textContent = `${s.score} / ${s.total}`;
-  $("certLine").innerHTML = `Algebraic Fractions &middot; ${L0.name} &middot; ${pct}%`;   // .certSub belongs to the sign-in script
+  $("certLine").innerHTML = `${CFG.short} &middot; ${L0.name} &middot; ${pct}%`;   // .certSub belongs to the sign-in script
   $("certBreak").innerHTML = CATS.filter(c => s.cats[c]).map(c => `${CAT_NAMES[c]}: ${s.cats[c][0]} / ${s.cats[c][1]}`).join("<br>");
   return { s, pct };
 }
@@ -993,7 +1337,7 @@ function finish(){
     score:s.score, total:s.total, percent:pct,
     masteryTopic:CFG.mastery,
     types,
-    certificateText:"Algebraic Fractions — " + L0.name + ": " + s.score + "/" + s.total,
+    certificateText:CFG.short + " — " + L0.name + ": " + s.score + "/" + s.total,
     ...(window.MMTSubmit && window.MMTSubmit.fields ? window.MMTSubmit.fields() : {})
   });
 }
@@ -1071,6 +1415,6 @@ const lvParam = (location.search.match(/[?&]level=(sweet|mild|medium|spicy)\b/) 
 if(lvParam) startLevel(lvParam);
 
 /* a small surface for the automated checks; nothing in the page reads it */
-window.__AFQ__ = { S, Q, LEVELS, ORDER, buildPaper, startLevel, scores, finish, next, check, paint, markStep, markFrac, markNum, parseLin, parseNum, Calc,
+window.__AFQ__ = { BIN, CFG, S, Q, LEVELS, ORDER, buildPaper, fitsB, solBin, slipsBin, qSig:sig, solveOpts, slips, stdMask, startLevel, scores, finish, next, check, paint, markStep, markFrac, markNum, parseLin, parseNum, Calc,
   modelNext, modelBack, limitStep, HIDE, drawModel, derive, ansOf, valOf, sameVal, get ST(){ return ST; }, get IDX(){ return IDX; }, get MQ(){ return MQ; }, get G(){ return G; } };
 })();

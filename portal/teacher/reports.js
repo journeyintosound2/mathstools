@@ -16,7 +16,7 @@
  * each student is drawn at the fullest detail that fits (measured in an off-screen probe),
  * stepping down through DENSITY (fewer quiz rows, shorter lists, smaller type).
  */
-import { skillsOf, levelOf, levelRank, quizKey, recordFitsTask } from "../shared/quizInsights.js?v=7b359db5";
+import { skillsOf, levelOf, levelRank, quizKey, recordFitsTask } from "../shared/quizInsights.js?v=1c8c36be";
 
 export const DAY = 86400000;
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
