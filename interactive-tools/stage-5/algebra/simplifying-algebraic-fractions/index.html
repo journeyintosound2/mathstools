@@ -297,7 +297,8 @@
 
     /* maths in HTML */
     i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
-    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.02em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
     .nw{ white-space:nowrap; }
     .wexp{ display:inline; }
     .op{ margin:0 .2em; }
@@ -968,7 +969,7 @@ function MMTShell(o){
   }
   /* width of a segment list in ems (math font, bold) */
   function segW(segs){
-    return segs.reduce((w, s) => w + (s.sup ? .36 * s.t.length : s.op ? .34 * (s.t.match(/ /g) || []).length + .62 : s.it ? .52 : s.t === "−" ? .62 : .54 * s.t.length), 0);
+    return segs.reduce((w, s) => w + (s.sup ? .36 * s.t.length + .13 : s.op ? .34 * (s.t.match(/ /g) || []).length + .62 : s.it ? .52 : s.t === "−" ? .62 : .54 * s.t.length), 0);
   }
 
   /* =====================================================================
@@ -2102,13 +2103,13 @@ function MMTShell(o){
   }
   function mtext(p, segs, x, y, h, fill, op, anchor){
     const t = E("text", { x, y, "font-size":h.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op, class:"mt" }, p);
-    let up = false;
+    let up = false, prevIt = false;
     segs.forEach(sg => {
       const at = {};
       if(sg.it) at["font-style"] = "italic";
-      if(sg.sup){ at["font-size"] = (h * .6).toFixed(1); if(!up){ at.dy = (-h * .4).toFixed(1); up = true; } }
+      if(sg.sup){ at["font-size"] = (h * .6).toFixed(1); at.dx = (h * (prevIt ? .13 : .07)).toFixed(1); if(!up){ at.dy = (-h * .4).toFixed(1); up = true; } }
       else if(up){ at.dy = (h * .4).toFixed(1); up = false; }
-      const sp = E("tspan", at, t); sp.textContent = sg.t.replace(/ /g, " ");
+      const sp = E("tspan", at, t); sp.textContent = sg.t.replace(/ /g, " "); prevIt = !!sg.it;
     });
     return t;
   }
@@ -2300,10 +2301,27 @@ function MMTShell(o){
     if(S.step === 0 || !lettersOf(S.q).length) return;
     closeOwn();
     $("testPop").hidden = false; $("testBtn").setAttribute("aria-expanded", "true");
-    panelSig = ""; renderPanel();
+    panelSig = ""; renderPanel(); placeTest();
     if(!S.rows.length) setTimeout(() => { const el = $("tVars").querySelector("input"); if(el){ el.focus(); el.select(); } }, 30);
   }
   function closeTest(){ $("testPop").hidden = true; $("testBtn").setAttribute("aria-expanded", "false"); }
+  /* the popover stays inside the board card: it slides left when the buttons sit at the far right (panel hidden,
+     full screen), never wider than the card, and never taller than the room under it */
+  function placeTest(){
+    const pop = $("testPop"); if(pop.hidden) return;
+    pop.style.left = ""; pop.style.width = ""; pop.style.maxHeight = "";
+    if(getComputedStyle(pop).position === "fixed") return;
+    const card = $("boardCard").getBoundingClientRect(), pad = 12;
+    pop.style.width = Math.min(440, card.width - 2 * pad) + "px";
+    let r = pop.getBoundingClientRect();
+    let dx = 0;
+    if(r.right > card.right - pad) dx = (card.right - pad) - r.right;
+    if(r.left + dx < card.left + pad) dx = (card.left + pad) - r.left;
+    if(dx) pop.style.left = dx + "px";
+    r = pop.getBoundingClientRect();
+    pop.style.maxHeight = Math.max(220, Math.min(window.innerHeight, card.bottom) - r.top - pad) + "px";
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(placeTest));
   $("testBtn").addEventListener("click", e => { e.stopPropagation(); testOpen() ? closeTest() : openTest(); });
   $("testX").addEventListener("click", closeTest);
   $("testPop").addEventListener("click", e => e.stopPropagation());
@@ -2324,7 +2342,7 @@ function MMTShell(o){
     const b = $("testBtn"), on = S.probe.on && S.probe.V;
     b.disabled = S.step === 0 || !lettersOf(S.q).length; b.classList.toggle("on", !!on);
     const t = on ? vLine(S.probe.V) : "Try numbers";
-    if($("testBtnTxt").dataset.sig !== t){ $("testBtnTxt").innerHTML = t; $("testBtnTxt").dataset.sig = t; fitChrome(); }
+    if($("testBtnTxt").dataset.sig !== t){ $("testBtnTxt").innerHTML = t; $("testBtnTxt").dataset.sig = t; fitChrome(); placeTest(); }
   }
 
   /* =====================================================================
@@ -2471,7 +2489,7 @@ function MMTShell(o){
   try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
   const shell = MMTShell({
     store:STORE,
-    layout:() => fitChrome(), render:() => draw(),
+    layout:() => { fitChrome(); placeTest(); }, render:() => draw(),
     next, back, again, all:showAll, newQ,
     escape:() => { if(lensOpen()){ setLens(false); return; } if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
     key:e => {
@@ -2491,7 +2509,7 @@ function MMTShell(o){
 
   window.__SAF__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; },
-    derive, makeQ, okQ, qText, qVal, fracVal, fracStr, parseOwn, factorsOf, simplest, mistakeOf, frameSprites, Mo, FR, rEq,
+    placeTest, derive, makeQ, okQ, qText, qVal, fracVal, fracStr, parseOwn, factorsOf, simplest, mistakeOf, frameSprites, Mo, FR, rEq,
     setQuestion, next, back, again, showAll, newQ, draw, tryVals, clearProbe, setMode, rework, openTest, closeTest, shell:() => shell
   };
 })();

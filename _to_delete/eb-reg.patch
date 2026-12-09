@@ -1,0 +1,357 @@
+commit 01ecea4c125614ffe0facd0c4482013390b232fa
+Author: Jeff Mills <jeff.mills2@education.nsw.gov.au>
+Date:   Wed Dec 9 08:45:54 2026 +1100
+
+    Expanding Brackets: four student quizzes and worksheet creator, with listings and Tools menu links
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 48a6582..88a710e 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -94,6 +94,40 @@
+ > The bridge also has **NO network access**, so `git push` is always Jeff's
+ > Terminal, never Claude's.
+ >
++> **NEW (2026-12-09): EXPANDING BRACKETS — FOUR STUDENT QUIZZES AND THE WORKSHEET CREATOR.** Project doc
++> `claude/expanding-brackets-quiz-worksheet.md`. MA5-ALG-C-01 idea `distributive` (One bracket quiz and the worksheet also under MA4-ALG-C-01).
++> * **Quizzes** `online-quizzes/stage-5/algebra/expanding-brackets/{one-bracket,expand-and-simplify,two-brackets,mixed}.html` + `ebq/quiz.js`,
++>   `ebq/quiz.css`, BUILT by `python3 tools/expanding-brackets-quiz/build.py` from `quiz-src.js` (+ `base.css` = the Algebraic Fractions quiz's,
++>   `quiz-extra.css`, `shell.html`). **build.py cuts the teaching tool's maths, steps and board out of `tools/tool-shell/src/expanding-brackets.html`**
++>   by section comments and asserts the `HIDE(kind, s)` hooks (identity in the tool; masks in the quiz): change the tool's engine → re-run it.
++>   Registry `expanding-brackets-{one-bracket,simplify,two-brackets,mixed}-quiz` → tool `expanding-brackets-<slug>-student-quiz`, masteryTopic
++>   `expanding-brackets-<slug>`. One engine, `window.EBQ.scope` = one | simplify | two | mix (Mixed = 3 + 3 + 4 of the others at the chosen level).
++>   * **Only the area model is revealed** (no "working" panel): the tool's board for THIS question, signed pieces, Show me ▸ / ◀, Vary.
++>     Before checking it stops at the cut and every piece reads "?"; after checking the whole story unlocks (a wrong first answer plays it to the end).
++>     **Beside the question at Sweet and Mild; on request at Medium and Spicy** ("Show the area model", recorded as `model:n/total` in types[]).
++>   * Answers: **term boxes at Sweet and Mild** (a coefficient box before each printed pronumeral; ± buttons between terms at Mild, a typed sign
++>     moves onto its button), **typed from Medium** (`parseEx`, any order; brackets left in, like terms not collected, x2 for x² = free nudges).
++>   * Kinds (`types[]` object shape): eb-expand, eb-model (fill the grid), **eb-working (fill missing values in a worked solution; never the answer
++>     line, never both factors of one product)**, eb-value (true for every x), eb-context, eb-back (missing number in a bracket), eb-mistake
++>     (which is right / what went wrong), eb-extra (Spicy: squares, two pronumerals, three-term brackets, two products subtracted; no model).
++>     Slips with their own message (`slipsOf`). First check scores; no typed answer saved. Test hook `window.__EBQ__`.
++>   * A long worked solution puts the question on its own line (`.wSol.split`); a line of maths shrinks to 60% before it may wrap (`fitEqs`).
++> * **Worksheet** `worksheet-creators/stage-5/algebra/expanding-brackets.html` on the worksheet frame: `tools/worksheet-frame/src/expanding-brackets.html`
++>   + `src/_eb_core.js` (MAP `'expanding-brackets'`, core `eb`). The core COPIES the quizzes' algebra (`keyOf` … `slipsOf`, `parseEx`, `workLines`)
++>   and templates: keep them in step. Settings: levels, **The expansions** (one bracket / expand and simplify / binomial products switches; one
++>   stays on; every mixed section deals the ticked kinds in turn), pronumerals, **answer space** (faded: Sweet an area model to fill, Mild term
++>   boxes with a circle for each sign, Medium/Spicy lines · area model every level · boxes · lines · answer only), **area model sides** (faded:
++>   both printed Sweet/Mild, the top to write Medium, both Spicy · always printed). Sections A area model · B one bracket · C expand and simplify ·
++>   D binomial products · E fill the working · F true for every value (Spicy: a wrong expansion that works for one value) · G work backwards ·
++>   H spot the mistake · I in context (figures: garden bed, cut-out corner, lawn, deck, path round a pool) · J squares (off) · K two pronumerals
++>   and three-term brackets (off) · L fluency (off). Grids are SVG in mm (`gridSVG`); the key shades them as the tool does (negative pieces
++>   hatched). Two grids side by side or a long worked solution span two columns (`spanOf`). Every key chain is an `.eqn`. Test hook `window.__WS__`.
++> * Verified (Playwright): quizzes 2,400 generated questions (expansion re-derived by evaluating the question, right answers accepted, wrong ones
++>   and every slip refused with a message, MC one right and distinct), all four pages × four levels played to 10/10 and with a wrong first answer
++>   at 1366×768, 1024×768 and 390 (no answer on screen before checking, payload keys whitelisted, model tag); worksheet 50 configurations
++>   (every level set × kinds × answer space × spacing × colour): nothing past a page or card, key mirrors the paper, no answers on student pages,
++>   3,000+ key equations true (worked solutions, filled boxes and substitutions included), every "mistake" really wrong, PDF pages = preview, 390 wide.
++>
+ > **NEW (2026-12-08, last): EXPANDING BRACKETS — Stage 5 teaching tool (the area model)** at
+ > `interactive-tools/stage-5/algebra/expanding-brackets/` (tool-shell: edit `tools/tool-shell/src/expanding-brackets.html`, then
+ > `python3 build.py src/expanding-brackets.html ../../interactive-tools/stage-5/algebra/expanding-brackets/index.html` from
+diff --git a/day-book/cloud.js b/day-book/cloud.js
+index 91939df..bff698e 100644
+--- a/day-book/cloud.js
++++ b/day-book/cloud.js
+@@ -25,9 +25,9 @@ import {
+   initPortal, loginTeacher, logout, getDb, getSession, normaliseCode, onAuth, createDashboardTask,
+ } from '../portal/shared/codeExchangeClient.js?v=ca0c5c39';
+ /* The Teacher Platform's own registry and result rules, at the SAME ?v= it loads them with. */
+-import { getEnabledTools } from '../portal/shared/mmtToolRegistry.js?v=369052bd';
+-import { normaliseAchievement } from '../portal/shared/resultUtils.js?v=207041ab';
+-import { recordFitsTask } from '../portal/shared/quizInsights.js?v=ce35d9df';
++import { getEnabledTools } from '../portal/shared/mmtToolRegistry.js?v=60aaa7a3';
++import { normaliseAchievement } from '../portal/shared/resultUtils.js?v=c344a415';
++import { recordFitsTask } from '../portal/shared/quizInsights.js?v=cf5f03d3';
+ 
+ /* Same SDK version as portal/shared/firebaseConfig.js — keep them in step. */
+ import {
+diff --git a/day-book/index.html b/day-book/index.html
+index 9a73380..50792fa 100644
+--- a/day-book/index.html
++++ b/day-book/index.html
+@@ -704,8 +704,8 @@
+ 
+   <script src="../resources/resourcesManifest.js?v=57ce8ffc"></script>
+   <script src="../resources/contentStatements.js?v=df0ed01c"></script>
+-  <script src="../resources/toolLinks.js?v=40e6ad87"></script>
+-  <script src="../resources/toolFamilies.js?v=010add39"></script>
++  <script src="../resources/toolLinks.js?v=9bcc34f4"></script>
++  <script src="../resources/toolFamilies.js?v=d424201f"></script>
+   <script src="../portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
+   <script>
+   (function(){
+@@ -2474,7 +2474,7 @@
+   async function loadCloud(){
+     if (location.protocol === 'file:'){ setSync('local'); return; }
+     try {
+-      CLOUD = await import('./cloud.js?v=76909db6');
++      CLOUD = await import('./cloud.js?v=46af8b67');
+       CLOUD.init(); SYNC.available = true; renderAcct(); render();
+       CLOUD.onCloudAuth((t, hasUser) => onAuthChange(t, hasUser));
+     } catch(e){
+diff --git a/day-book/plan.js b/day-book/plan.js
+index a772978..719b861 100644
+--- a/day-book/plan.js
++++ b/day-book/plan.js
+@@ -26,7 +26,7 @@
+    =========================================================================== */
+ (function(){
+   'use strict';
+-  var CLOUD_URL = '/day-book/cloud.js?v=76909db6';      // the same ?v= as day-book/index.html
++  var CLOUD_URL = '/day-book/cloud.js?v=46af8b67';      // the same ?v= as day-book/index.html
+   var TARGET = 'mmt-plan-target', LS_DB = 'mmt.dayBook.v1.t.';
+   var DAYS = 14;
+   var cloudP = null, DATA = null, POP = null, TOASTT = null;
+diff --git a/index.html b/index.html
+index 8312d68..896771a 100644
+--- a/index.html
++++ b/index.html
+@@ -2510,6 +2510,10 @@
+   <span class="mini-ico" aria-hidden="true">📝</span>
+   <span class="mini-body"><h4>Adding and Subtracting Algebraic Fractions</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
+ </a>
++<a class="resource-card mini" href="worksheet-creators/stage-5/algebra/expanding-brackets.html" target="_blank" rel="noopener" data-type="worksheet" data-stage="Stage 5" data-topic="Algebra" data-stages="4 5" data-codes="MA5-ALG-C-01 MA4-ALG-C-01" data-fam="aee880" data-ideas="MA4-ALG-C-01/distributive MA5-ALG-C-01/distributive" data-note="For Stage 4, tick One bracket only, at Sweet and Mild. Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: fill the area model (sides printed, then left to write as the level rises), one bracket, expand and simplify, binomial products, fill the missing values in a worked solution, true for every value (a table of substitutions; Spicy: a wrong expansion that works for one value), work backwards, spot the mistake, and worded questions with diagrams (garden beds, a corner cut out, a path round a pool). Squares of binomials, two pronumerals and three-term brackets, and fluency to add. Choose which kinds of bracket; answer space faded by level (area model, term boxes, lines). Answer key with every area model filled and the working." data-added="2026-12-08" data-search="worksheet worksheet creator printable answer key fill the area model fill the working true for every value substitution working backwards spot the mistake binomial products difference of two squares squares of binomials stage 4 ma4-alg-c-01 expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients sweet mild medium spicy algebraic techniques stage 5 years 9 10 algebra ma5-alg-c-01">
++  <span class="mini-ico" aria-hidden="true">📝</span>
++  <span class="mini-body"><h4>Expanding Brackets</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
++</a>
+ <a class="resource-card mini" href="worksheet-creators/stage-5/measurement-space/unit-circle-trig.html" target="_blank" rel="noopener" data-type="worksheet" data-stage="Stage 5" data-topic="Measurement" data-stages="5" data-codes="MA5-TRG-P-02" data-fam="0b379b" data-ideas="MA5-TRG-P-02/trig-equations MA5-TRG-P-02/unit-circle" data-note="Differentiated A4 worksheets: read the unit circle, signs by quadrant, related angles, exact values (and Spicy expressions), complementary and supplementary angles, solve 0° to 360° (exact, two-step and calculator), read the sine and cosine graphs, worded problems from the tool (Ferris wheel, the tide at Coffs Harbour, a pendulum, hours of daylight) and spot the mistake. Sweet to Spicy ladder, answer key with reasons." data-added="2026-11-19" data-search="worksheet worksheet creator unit circle trigonometric ratios of any angle trigonometry sin cos tan related angle reference angle signs quadrants astc exact values complementary supplementary solve trig equations 0 to 360 two-step calculator nearest degree sine graph cosine graph worded problems ferris wheel tide coffs harbour pendulum daylight spot the mistake differentiated sweet mild medium spicy answer key a4 stage 5 ma5-trg-p-02">
+   <span class="mini-ico" aria-hidden="true">&#9711;</span>
+   <span class="mini-body"><h4>The Unit Circle</h4><span class="mini-topic">Trigonometry &middot; Ratios of Any Angle</span></span>
+@@ -4178,6 +4182,22 @@
+   <span class="mini-ico" aria-hidden="true">✅</span>
+   <span class="mini-body"><h4>Adding and Subtracting Algebraic Fractions</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
+ </a>
++<a class="resource-card mini" href="online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html" target="_blank" rel="noopener" data-type="quiz" data-stage="Stage 5" data-topic="Algebra" data-stages="4 5" data-codes="MA5-ALG-C-01 MA4-ALG-C-01" data-fam="aee880" data-ideas="MA4-ALG-C-01/distributive MA5-ALG-C-01/distributive" data-note="For Stage 4, set it at Sweet (everything positive) or Mild (a negative inside the bracket). Ten questions, Sweet to Spicy, on expanding one bracket: 4(x + 3) and x(x + 5), a negative inside (3(x − 4), 2x(3x − 4)), a negative in front (−2(x − 5), −(x − 7)), then −3x(2x − 5), two pronumerals and three-term brackets. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard." data-added="2026-12-08" data-search="student quiz online quiz one bracket stage 4 years 7 8 ma4-alg-c-01 fill the working worked solution spot the mistake expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients sweet mild medium spicy algebraic techniques stage 5 years 9 10 algebra ma5-alg-c-01">
++  <span class="mini-ico" aria-hidden="true">✅</span>
++  <span class="mini-body"><h4>Expanding Brackets: One Bracket</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
++</a>
++<a class="resource-card mini" href="online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html" target="_blank" rel="noopener" data-type="quiz" data-stage="Stage 5" data-topic="Algebra" data-stages="5" data-codes="MA5-ALG-C-01" data-fam="aee880" data-ideas="MA5-ALG-C-01/distributive" data-note="Ten questions, Sweet to Spicy, on expanding and collecting like terms: 3(x + 2) + 4, two brackets added, a negative inside, a bracket taken away (3(x + 2) − 2(x − 5), 5 − 2(x + 1)), x² terms that cancel, two pronumerals. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard." data-added="2026-12-08" data-search="student quiz online quiz expand and simplify simplifying fill the working worked solution spot the mistake expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients sweet mild medium spicy algebraic techniques stage 5 years 9 10 algebra ma5-alg-c-01">
++  <span class="mini-ico" aria-hidden="true">✅</span>
++  <span class="mini-body"><h4>Expanding Brackets: Expand and Simplify</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
++</a>
++<a class="resource-card mini" href="online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html" target="_blank" rel="noopener" data-type="quiz" data-stage="Stage 5" data-topic="Algebra" data-stages="5" data-codes="MA5-ALG-C-01" data-fam="aee880" data-ideas="MA5-ALG-C-01/distributive" data-note="Ten questions, Sweet to Spicy, on binomial products: (x + 3)(x + 2), one or two negatives, coefficients, the difference of two squares, (5 − x)(x + 2), squares of binomials and three-term brackets. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard." data-added="2026-12-08" data-search="student quiz online quiz binomial products two brackets difference of two squares squares of binomials perfect squares fill the working spot the mistake expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients sweet mild medium spicy algebraic techniques stage 5 years 9 10 algebra ma5-alg-c-01">
++  <span class="mini-ico" aria-hidden="true">✅</span>
++  <span class="mini-body"><h4>Expanding Brackets: Binomial Products</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
++</a>
++<a class="resource-card mini" href="online-quizzes/stage-5/algebra/expanding-brackets/mixed.html" target="_blank" rel="noopener" data-type="quiz" data-stage="Stage 5" data-topic="Algebra" data-stages="5" data-codes="MA5-ALG-C-01" data-fam="aee880" data-ideas="MA5-ALG-C-01/distributive" data-note="Ten questions at one level, Sweet to Spicy: three on one bracket, three on expanding and simplifying, four binomial products. The teaching tool's area model beside the question at Sweet and Mild and on request at Medium and Spicy (it never shows the answer before checking). Answers in term boxes at Sweet and Mild, typed from Medium. Fill the missing values in a worked solution, fill the area model, true for every value, missing numbers in a bracket, worded questions and spot the mistake. Saves to the student dashboard." data-added="2026-12-08" data-search="student quiz online quiz mixed binomial products expand and simplify one bracket expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients sweet mild medium spicy algebraic techniques stage 5 years 9 10 algebra ma5-alg-c-01">
++  <span class="mini-ico" aria-hidden="true">✅</span>
++  <span class="mini-body"><h4>Expanding Brackets: Mixed</h4><span class="mini-topic">Algebra · Algebraic techniques</span></span>
++</a>
+ <a class="resource-card mini" href="online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html" target="_blank" rel="noopener" data-type="quiz" data-stage="Stage 4" data-topic="Measurement" data-stages="3 4" data-codes="MA4-LEN-C-01 MA3-2DS-02" data-fam="185739" data-ideas="MA3-2DS-02/rectangles MA4-LEN-C-01/perimeter" data-note="Ten questions with a live area model: find each piece and add the edges, split it yourself, double the half, make a ten, cut-out shapes and missing numbers. Sweet to Spicy. Saves to the student dashboard." data-added="2026-06-24" data-search="quiz online quizzes area model area and perimeter rectangles perimeter partitioning split place value add the edges tens and ones double the half make a ten cut-out shapes composite missing numbers stage 4 measurement interactive linked saves progress area perimeter practice sweet mild medium spicy.">
+   <span class="mini-ico" aria-hidden="true">✅</span>
+   <span class="mini-body"><h4>Area Model — Area &amp; Perimeter</h4><span class="mini-topic">Measurement · Perimeter &amp; Area</span></span>
+@@ -5074,7 +5094,7 @@
+   <div class="resource-meta"><span>Years 7&#8211;10</span><span>Algebra</span></div>
+   <span class="resource-link">Open &rarr;</span>
+ </a>
+-<a class="resource-card " href="interactive-tools/stage-5/algebra/expanding-brackets/index.html" target="_blank" rel="noopener" data-type="interactive" data-stage="Years 7&#8211;10" data-topic="Algebra" data-stages="4 5" data-codes="MA5-ALG-C-01 MA4-ALG-C-01" data-ideas="MA4-ALG-C-01/distributive MA5-ALG-C-01/distributive" data-added="2026-12-08" data-search="interactive interactive tools expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients binomial products two brackets grid method signed area pronumeral variable substitution stage 4 stage 5 years 7&#8211;10 algebra ma5-alg-c-01 ma4-alg-c-01 whole-class teaching 3(x + 4) as a rectangle, (x &#8722; 3)(x &#8722; 2) with the corner taken away twice">
++<a class="resource-card " href="interactive-tools/stage-5/algebra/expanding-brackets/index.html" target="_blank" rel="noopener" data-type="interactive" data-stage="Years 7&#8211;10" data-topic="Algebra" data-stages="4 5" data-codes="MA5-ALG-C-01 MA4-ALG-C-01" data-fam="aee880" data-ideas="MA4-ALG-C-01/distributive MA5-ALG-C-01/distributive" data-added="2026-12-08" data-search="interactive interactive tools expanding brackets expand expansion distributive law area model grouping symbols removing brackets collect like terms negative coefficients binomial products two brackets grid method signed area pronumeral variable substitution stage 4 stage 5 years 7&#8211;10 algebra ma5-alg-c-01 ma4-alg-c-01 whole-class teaching 3(x + 4) as a rectangle, (x &#8722; 3)(x &#8722; 2) with the corner taken away twice">
+   <div class="resource-top">
+     <span class="resource-type"><span>&#129513;</span>Interactive Tool</span>
+     <span class="status-label">Whole-class teaching</span>
+@@ -6699,6 +6719,6 @@ W.__HOME__ = { items:ITEMS, topics:TOPICS, state:S, parse:parseQuery, compute:co
+ })();
+ </script>
+ <script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
+-<script src="/day-book/plan.js?v=60008d55" defer></script>
++<script src="/day-book/plan.js?v=85720d7d" defer></script>
+ </body>
+ </html>
+diff --git a/portal/shared/mmtToolRegistry.js b/portal/shared/mmtToolRegistry.js
+index b22644d..6e2f7f1 100644
+--- a/portal/shared/mmtToolRegistry.js
++++ b/portal/shared/mmtToolRegistry.js
+@@ -1141,6 +1141,38 @@ export const MMT_TOOLS = Object.freeze([
+     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+     notes: "MA5-ALG-C-01 adding and subtracting algebraic fractions with numerical denominators, Sweet to Spicy: same denominators, renaming and the lowest common denominator, different denominators, a whole and a fraction, simplest form, two pronumerals, negative answers, substituting and solving, worded questions, working backwards (a missing fraction or denominator), spot the mistake. The teaching tool's bar model beside every question (it stops a step before the answer, which stays hidden until checked), answers typed as a fraction (top and bottom boxes), optional calculator. Saves types[] in the object shape (af-* categories) + level and calc facets.",
+   },
++  {
++    toolId: "expanding-brackets-one-bracket-quiz", title: "Expanding Brackets: One Bracket — Student Quiz", category: "Quiz",
++    enabled: true, resultCollection: "achievements", richCollection: null,
++    achievementToolName: "expanding-brackets-one-bracket-student-quiz", topics: ["algebra"], stage: "Stage 5",
++    launchUrl: "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
++    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
++    notes: "MA5-ALG-C-01 expanding brackets with the area model, Sweet to Spicy: a(x ± b), x(x + b), negatives inside then in front, −3x(2x − 5). The teaching tool's area model beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); term boxes at Sweet and Mild, typed answers from Medium; fill the missing values in a worked solution, true for every value, missing numbers in a bracket, worded questions, spot the mistake. Saves types[] in the object shape (eb-* categories) + level, scope and model facets.",
++  },
++  {
++    toolId: "expanding-brackets-simplify-quiz", title: "Expanding Brackets: Expand and Simplify — Student Quiz", category: "Quiz",
++    enabled: true, resultCollection: "achievements", richCollection: null,
++    achievementToolName: "expanding-brackets-simplify-student-quiz", topics: ["algebra"], stage: "Stage 5",
++    launchUrl: "/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html",
++    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
++    notes: "MA5-ALG-C-01 expanding brackets with the area model, Sweet to Spicy: a(x + b) + c, two brackets added, a bracket taken away, 5 − 2(x + 1), x² terms that cancel. The teaching tool's area model beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); term boxes at Sweet and Mild, typed answers from Medium; fill the missing values in a worked solution, true for every value, missing numbers in a bracket, worded questions, spot the mistake. Saves types[] in the object shape (eb-* categories) + level, scope and model facets.",
++  },
++  {
++    toolId: "expanding-brackets-two-brackets-quiz", title: "Expanding Brackets: Binomial Products — Student Quiz", category: "Quiz",
++    enabled: true, resultCollection: "achievements", richCollection: null,
++    achievementToolName: "expanding-brackets-two-brackets-student-quiz", topics: ["algebra"], stage: "Stage 5",
++    launchUrl: "/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html",
++    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
++    notes: "MA5-ALG-C-01 expanding brackets with the area model, Sweet to Spicy: (x + a)(x + b), negatives, coefficients, the difference of two squares, squares of binomials. The teaching tool's area model beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); term boxes at Sweet and Mild, typed answers from Medium; fill the missing values in a worked solution, true for every value, missing numbers in a bracket, worded questions, spot the mistake. Saves types[] in the object shape (eb-* categories) + level, scope and model facets.",
++  },
++  {
++    toolId: "expanding-brackets-mixed-quiz", title: "Expanding Brackets: Mixed — Student Quiz", category: "Quiz",
++    enabled: true, resultCollection: "achievements", richCollection: null,
++    achievementToolName: "expanding-brackets-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
++    launchUrl: "/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html",
++    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
++    notes: "MA5-ALG-C-01 expanding brackets with the area model, Sweet to Spicy: 3 one bracket + 3 expand and simplify + 4 binomial products at the level chosen. The teaching tool's area model beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); term boxes at Sweet and Mild, typed answers from Medium; fill the missing values in a worked solution, true for every value, missing numbers in a bracket, worded questions, spot the mistake. Saves types[] in the object shape (eb-* categories) + level, scope and model facets.",
++  },
+   {
+     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
+     enabled: true, resultCollection: "achievements", richCollection: null,
+diff --git a/portal/shared/quizInsights.js b/portal/shared/quizInsights.js
+index 61ec38d..94ef650 100644
+--- a/portal/shared/quizInsights.js
++++ b/portal/shared/quizInsights.js
+@@ -16,7 +16,7 @@
+  * A new quiz that saves "key:right/total" strings needs nothing here; add its
+  * keys to SKILL_LABELS for nicer names.
+  */
+-import { summarise } from "./resultUtils.js?v=207041ab";
++import { summarise } from "./resultUtils.js?v=c344a415";
+ 
+ /* ---------- labels ---------- */
+ export const SKILL_LABELS = {
+diff --git a/portal/shared/resultUtils.js b/portal/shared/resultUtils.js
+index 6c6af6c..5802606 100644
+--- a/portal/shared/resultUtils.js
++++ b/portal/shared/resultUtils.js
+@@ -3,7 +3,7 @@
+  * normalise compact `achievements` records, compute summary stats, build CSV +
+  * copy-summary text. Used by both the Student and Teacher platforms.
+  */
+-import { toolIdForAchievement } from "./mmtToolRegistry.js?v=369052bd";
++import { toolIdForAchievement } from "./mmtToolRegistry.js?v=60aaa7a3";
+ 
+ export function num(v, d = 0) { const n = Number(v); return Number.isFinite(n) ? n : d; }
+ 
+diff --git a/portal/student/index.html b/portal/student/index.html
+index b5dfda9..2e7af55 100644
+--- a/portal/student/index.html
++++ b/portal/student/index.html
+@@ -264,9 +264,9 @@ import { initPortal, loginStudent, logout, getProfile, getRole, normaliseCode }
+ import { COLLECTIONS } from "../shared/firebaseConfig.js";
+ import { getDb } from "../shared/codeExchangeClient.js?v=ca0c5c39";
+ import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+-import { getEnabledTools } from "../shared/mmtToolRegistry.js?v=369052bd";
+-import { normaliseAchievement, summarise, formatDate, partialLabel } from "../shared/resultUtils.js?v=207041ab";
+-import { recordFitsTask } from "../shared/quizInsights.js?v=ce35d9df";
++import { getEnabledTools } from "../shared/mmtToolRegistry.js?v=60aaa7a3";
++import { normaliseAchievement, summarise, formatDate, partialLabel } from "../shared/resultUtils.js?v=c344a415";
++import { recordFitsTask } from "../shared/quizInsights.js?v=cf5f03d3";
+ import * as RO from "../shared/rollover.js?v=f565ba24";
+ 
+ const $ = (id) => document.getElementById(id);
+diff --git a/portal/teacher/analytics.js b/portal/teacher/analytics.js
+index 6d30d44..7eef7fe 100644
+--- a/portal/teacher/analytics.js
++++ b/portal/teacher/analytics.js
+@@ -10,7 +10,7 @@
+  * marks were lost (per question type), reteach groups + matching teaching
+  * tools, levels, and a student × question-type grid.
+  */
+-import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=ce35d9df";
++import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=cf5f03d3";
+ 
+ let C = null;
+ const A = { tab: "overview", cls: "", win: 28, view: null, taskFilter: "open", sort: { key: "best", dir: 1 }, attempts: { tool: "", q: "" } };
+diff --git a/portal/teacher/index.html b/portal/teacher/index.html
+index 0984f1e..33dbf28 100644
+--- a/portal/teacher/index.html
++++ b/portal/teacher/index.html
+@@ -1348,9 +1348,9 @@ import { mountSchoolPicker, loadSchools } from "../shared/schoolPicker.js";
+ import { ADVENTURE_NPCS, getStageTopics } from "../shared/adventureManifest.js";
+ import { collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+ // Chart.js is loaded as a classic global script in <head>; referenced as `Chart`.
+-import { getEnabledTools, getAllTools } from "../shared/mmtToolRegistry.js?v=369052bd";
+-import { normaliseAchievement, summarise, rollupByStudent, toCSV, summaryText, partialLabel } from "../shared/resultUtils.js?v=207041ab";
+-import { recordFitsTask } from "../shared/quizInsights.js?v=ce35d9df";
++import { getEnabledTools, getAllTools } from "../shared/mmtToolRegistry.js?v=60aaa7a3";
++import { normaliseAchievement, summarise, rollupByStudent, toCSV, summaryText, partialLabel } from "../shared/resultUtils.js?v=c344a415";
++import { recordFitsTask } from "../shared/quizInsights.js?v=cf5f03d3";
+ 
+ const $ = (id)=>document.getElementById(id);
+ let teacher=null, students=[], all=[], attemptsByCode=new Map();
+@@ -2191,7 +2191,7 @@ function loadSyllabus(){
+   if(!syllabusP){
+     const load=Promise.all([
+       window.MMT_RESOURCES ? null : loadScriptOnce(new URL("../../resources/resourcesManifest.js?v=57ce8ffc", location.href).href),
+-      window.MMT_TOOL_LINKS ? null : loadScriptOnce(new URL("../../resources/toolLinks.js?v=40e6ad87", location.href).href),
++      window.MMT_TOOL_LINKS ? null : loadScriptOnce(new URL("../../resources/toolLinks.js?v=9bcc34f4", location.href).href),
+     ]).then(()=>true, ()=>{ syllabusP=null; return false; });
+     syllabusP=Promise.race([load, new Promise(r=>setTimeout(()=>r(false), 5000))]);
+   }
+@@ -4354,7 +4354,7 @@ function roWireStudent(stu){
+ // Results & Analytics (2026-10-29): the revamped page lives in ./analytics.js
+ // (Overview · Tasks · Quizzes · Skills · All attempts + per-quiz reports). If that
+ // module can't load, the classic page below still opens.
+-const ANALYTICS_URL="./analytics.js?v=bad82157";
++const ANALYTICS_URL="./analytics.js?v=aae237b6";
+ function anCtx(){ return {
+   get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
+   get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
+@@ -4546,7 +4546,7 @@ function openShareClass(pre){
+ }
+ 
+ // ---- Progress reports (2026-12-03): ./reports.js, one A4 page per student ----
+-const REPORTS_URL="./reports.js?v=e976d490";
++const REPORTS_URL="./reports.js?v=11c508d7";
+ function reportsCtx(){ return {
+   get all(){ return all; }, get students(){ return students; }, get classes(){ return classes; },
+   get dashAssignments(){ return dashAssignments; }, get teacher(){ return teacher; },
+diff --git a/portal/teacher/reports.js b/portal/teacher/reports.js
+index 9446535..f46a6db 100644
+--- a/portal/teacher/reports.js
++++ b/portal/teacher/reports.js
+@@ -16,7 +16,7 @@
+  * each student is drawn at the fullest detail that fits (measured in an off-screen probe),
+  * stepping down through DENSITY (fewer quiz rows, shorter lists, smaller type).
+  */
+-import { skillsOf, levelOf, levelRank, quizKey, recordFitsTask } from "../shared/quizInsights.js?v=ce35d9df";
++import { skillsOf, levelOf, levelRank, quizKey, recordFitsTask } from "../shared/quizInsights.js?v=cf5f03d3";
+ 
+ export const DAY = 86400000;
+ const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+diff --git a/resources/index.html b/resources/index.html
+index fbed55c..9f78537 100644
+--- a/resources/index.html
++++ b/resources/index.html
+@@ -611,8 +611,8 @@
+ </div>
+ 
+ <script src="resourcesManifest.js?v=57ce8ffc"></script>
+-<script src="toolLinks.js?v=40e6ad87"></script>
+-<script src="toolFamilies.js?v=010add39"></script>
++<script src="toolLinks.js?v=9bcc34f4"></script>
++<script src="toolFamilies.js?v=d424201f"></script>
+ <script src="contentStatements.js?v=df0ed01c"></script>
+ <script>
+ (function(){
+@@ -1448,6 +1448,6 @@
+ })();
+ </script>
+ <script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
+-<script src="/day-book/plan.js?v=60008d55" defer></script>
++<script src="/day-book/plan.js?v=85720d7d" defer></script>
+ </body>
+ </html>
+diff --git a/resources/toolFamilies.js b/resources/toolFamilies.js
+index 5b87b76..10dfbbf 100644
+--- a/resources/toolFamilies.js
++++ b/resources/toolFamilies.js
+@@ -168,6 +168,13 @@ window.MMT_TOOL_FAMILIES = {
+     "/worksheet-creators/stage-5/number/paying-over-time.html",
+     "/online-quizzes/stage-5/number/paying-over-time.html"
+   ],
++  "/interactive-tools/stage-5/algebra/expanding-brackets/": [
++    "/worksheet-creators/stage-5/algebra/expanding-brackets.html",
++    "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
++    "/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html",
++    "/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html",
++    "/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html"
++  ],
+   "/interactive-tools/stage-5/algebra/algebraic-fractions/": [
+     "/worksheet-creators/stage-5/algebra/algebraic-fractions.html",
+     "/online-quizzes/stage-5/algebra/algebraic-fractions.html"
