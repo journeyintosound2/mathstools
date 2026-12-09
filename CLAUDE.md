@@ -113,7 +113,7 @@
 > * toolLinks: three rows under MA5-ALG-P-02 / `binomial-numerators`; toolFamilies: the quiz in the Algebraic Fractions family;
 >   homepage quiz mini card; the tool's Tools menu links the new quiz and the worksheet with binomial tops.
 >
-> **NEW (2026-12-09, newest; REWORKED 2026-12-10 on Jeff's feedback): FACTORISING: THE AREA MODEL — Stage 5 Path teaching tool** at
+> **NEW (2026-12-09, newest; REWORKED 2026-12-10 on Jeff's feedback, twice): FACTORISING: THE AREA MODEL — Stage 5 Path teaching tool** at
 > `interactive-tools/stage-5/algebra/factorising/` (tool-shell: edit `tools/tool-shell/src/factorising.html`, then
 > `python3 build.py src/factorising.html ../../interactive-tools/stage-5/algebra/factorising/index.html` from `tools/tool-shell/`).
 > MA5-ALG-P-01 ideas `common-factor` + `binomial-monic`, and (2026-12-10) a second toolLinks row under **MA5-ALG-P-02**
@@ -128,7 +128,31 @@
 >   Outcome tag: MA5-ALG-P-02 on tab 3 and for a perfect square or difference of two squares (also typed), else MA5-ALG-P-01.
 > * **Common factor:** factor tiles (the tiles in every term glow, lift into the HCF box, what's left of each term is its width),
 >   then the rectangle (to scale for one letter up to degree 2, else the grid); "take out −1 too"; "Fully factorised?" check.
-> * **ALGEBRA TILES (Settings › Algebra tiles, ON by default; tabs 2 and 3 only), the major change of 2026-12-10.** Steps: card →
+> * **SECOND FEEDBACK ROUND (2026-12-10, later): A TILES PANEL, TILES ON THE COMMON FACTOR TAB, EQUATION-EDITOR TYPE.**
+>   - **The tiles are CHOSEN, not given** (Jeff: "(x² − 9) ÷ (x − 3) is not intuitive as you can't see the tiles"). Settings ›
+>     Algebra tiles has a sub-switch `#palToggle` (`S.set.pal`, ON by default; off = the tiles for the area are given, as before).
+>     The tray starts EMPTY; a panel (`drawPal`, in the tray's flow, fixed pixel size `palDims`) holds x², x, 1 and the take-away
+>     −x, −1 (no −x² on purpose: no question needs it). Click a panel tile to take one, drag one onto the board, drag a tile back
+>     onto the panel to put it away (the panel turns red "put it back"). New tiles get ids "n" + nid (`newTile`); max 90.
+>     The area step is "Make the area": `#tbSum` shows "Your tiles x² + 3x − 3x − 9 = x² − 9 ✓ the area" (`tilesExpr`/`netExpr`);
+>     Check names a wrong net ("Your tiles make …, but the area is …"). Zero pairs come from the panel (the − n + stepper is hidden).
+>     Show me at the area step (`makeArea`) takes the exact tiles; at the build step `solveT` → `ensureT` adds what is missing.
+>     **The tray's layout follows CAPACITY counts (`capOf`), not live counts**, or every click moved the panel under the mouse.
+>     Take-away labels in the panel sit on a small white label (hatching ran through them).
+>   - **Common factor tab with tiles** (one letter, HCF of degree ≤ 1: 12x + 18, 6x² + 9x, `quad1(q)` → `q.qt`, quad fields with
+>     k = 1): built like the quadratics; steps area · build · read · [full: the HCF?] · ans. A rectangle with the common factor
+>     ACROSS the top is turned round on lock (`res.turn`). The rows restack by the common factor (staggered, `t.sk`). Two letters
+>     or the tiles off: the factor-tile story as before. `tilesOn(q)`.
+>   - **Typography = Word's equation editor:** `--mathFont` leads with Cambria Math, weight `--mathWeight` 500; letters drawn from
+>     Unicode's math-italic alphabet when the font has it (`MALPHA`, canvas width test; `mi()`, `LV()`; html class `malpha`), else CSS
+>     italic. The working uses × (`.tms`), never a dot.
+>   - **Your own = a small equation editor:** `tidyOwn` turns ^2 into ², − × ÷ and spaces as you type (caret kept; Backspace takes a
+>     sign with its spaces); a keypad of ² · xⁿ · fraction · √ · ( ) + − × ÷ (SVG icons for the first three); a live preview stacks
+>     a top-level "/" as a fraction and draws a root with a vinculum. A root is refused with a reason (whole-number sides only).
+>   - Also: a long list of factor pairs on the grid shrinks or goes into two columns (it ran off the board for 6x² + x − 15).
+>   - Verified: verify3 (now tab 1 tiles too, panel on and off alternating) at five sizes, 0 fails; ui3 25 checks (given mode);
+>     panel flow (take, drag, put back, net check, Show me with zero pairs), Common factor panel flow, editor checks.
+> * **ALGEBRA TILES (Settings › Algebra tiles, ON by default; tabs 2 and 3, and one-letter Common factor since the second round), the major change of 2026-12-10.** Steps: card →
 >   The pieces (Next reads "Build it ▸") → **Build it** (Next reads "Show me ▸" until locked) → read the sides → [full: a common
 >   factor regrouped] → [mistake] → perimeter + x = 10 for a context, or true for every x → [grid]. Not factorisable: → "Does it factorise?".
 >   - Model: area k(a x² + b x + c) = (sx x + sn)(tx x + tn), side bracket down the left. Tiles: squares, 1-by-x strips, ones;
