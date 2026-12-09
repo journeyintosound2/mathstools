@@ -4053,6 +4053,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "simplifying algebraic fractions", "algebraic fractions", "factor tiles", "indices", "index laws", "highest common factor", "lowest common denominator", "multiplying algebraic fractions", "dividing algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "pronumerals in the denominator", "negative indices", "substitution", "working backwards", "spot the mistake", "answer key", "stage 5", "path"]
     },
     {
+      title: "Factorising: the Area Model",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/factorising/",
+      ideas: ["common-factor", "binomial-monic"],
+      note: "Factorising is expanding run backwards: the expression is the area and the sides are found. Take out the highest common factor with factor tiles (the tiles in every term lift out to become the height, and what's left of each term is its width), drawn to scale or as a grid, with indices, two pronumerals and negatives. Factorise monic quadratics by choosing the corner from the factor pairs of c: each pair shows the strips it needs against the strips there are, and zero pairs appear when the signs differ. Each tab starts with one side given (divide). Then factorise fully and solve problems (the sides, the perimeter, and the numbers at x = 10). The working switches between split the middle and two numbers; test it with numbers (156 = 12 × 13).",
+      tags: ["factorising", "factorise", "factorisation", "common factor", "highest common factor", "HCF", "taking out a common factor", "monic quadratics", "quadratic trinomials", "factor pairs", "split the middle", "grouping", "two numbers that multiply and add", "area model", "binomial products", "zero pairs", "negative common factor", "indices", "fully factorise", "perimeter", "division", "stage 5", "path"]
+    },
+    {
       title: "Complete the Square",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/",

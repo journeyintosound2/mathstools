@@ -94,6 +94,37 @@
 > The bridge also has **NO network access**, so `git push` is always Jeff's
 > Terminal, never Claude's.
 >
+> **NEW (2026-12-09, newest): FACTORISING: THE AREA MODEL — Stage 5 Path teaching tool** at
+> `interactive-tools/stage-5/algebra/factorising/` (tool-shell: edit `tools/tool-shell/src/factorising.html`, then
+> `python3 build.py src/factorising.html ../../interactive-tools/stage-5/algebra/factorising/index.html` from `tools/tool-shell/`).
+> MA5-ALG-P-01 ideas `common-factor` + `binomial-monic` (toolLinks row, `toolLinks.js?v=` bumped in resources, teacher portal and
+> Day Book; homepage Interactive card after Expanding Brackets). Expanding Brackets and Simplifying Algebraic Fractions link to it
+> from their Tools menus (both rebuilt). Stage 5 Path only (Jeff). No Firebase. localStorage `mmt.factorising.v1`; hook
+> `window.__FAC__`. Project doc `claude/factorising-design.md`. No quiz or worksheet yet.
+> * **THE IDEA: expanding gives the sides and asks for the area; factorising gives the area and asks for the sides.** Tabs (keys 1–3):
+>   **1 Common factor** (factor tiles as Simplifying's: the tiles in every term glow, lift into the HCF box, what's left of each term
+>   is its width; then the rectangle, to scale for one letter up to degree 2, else the grid; "take out −1 too" adds −1 × −1 to the
+>   positive terms; "Fully factorised?" check) · **2 Quadratics** (the area as pieces in a tray → the square in the corner → the
+>   pairs of c as chips → ONE STEP PER TRY up to the right pair: each try shows the strips it needs against the strips there are,
+>   "2 short" / "too many" / "can't close"; the right one closes, ZERO PAIRS appear when the signs differ → the two rows → read the
+>   sides → drag x → the grid, where the rule is named) · **3 Fully factorise and problems** (k copies: the pieces share into k
+>   equal groups, −1 flips every piece; x(x + b) with no ones; problems: one side given or find the sides, then the perimeter and
+>   the numbers at x = 10).
+> * **Each tab opens on its "one side given" question** (Settings › Start each tab with one side given): the area ÷ one side, filled
+>   row by row (x² ÷ x, the side's row of strips, the rest in the x row, the corner checked). New question then follows Questions.
+> * **The board is keyed scenes:** every step builds a map of sprites by id (`sceneQ`, `scene1`), a frame blends step k−1 with step k
+>   (`blend`; windows `w0` move, `fw` fade in, `ow`/`to` leave), so Back reverses everything. A chip click is `jump(id)`, which blends
+>   from the step on screen (`S.from`). Strips are 1 × x sprites turned 90° to lie down; `fillPlan(b, tp, sd, order)` says which
+>   strip fills which slot, the spares and the zero pairs. Tray under the rectangle or beside it, whichever draws bigger (`geomQ`).
+> * **The working** (side panel) has a method switch in its head: Split, then group (default) or Two numbers, one at a time
+>   (`S.set.method`). Test it with numbers: 156 = 12 × 13 ("factorising the area factorised the number"); two letters get two boxes.
+> * Your own: an area (any monic quadratic, "doesn't factorise" if no pair works; a common factor times one → tab 3; else tab 1)
+>   or area ÷ side. Caps: c ≤ 36, b ≤ 24, powers ≤ 4, three terms.
+> * Verified (Playwright): 72 generated questions per size × every step × four progress values at 1366, 1024, 1920, 1280×720,
+>   1440×900, 390 (answers expand back to the area for 36 values, tiles multiply to the HCF and widths, plans and tries agree with
+>   p + q = b, no NaN, nothing off the board, no label overlaps, no page scroll on desktop) + 24 UI checks (keys, chip jump, Back
+>   mid-step, drag x, test panel, method switch, your own, settings, lens, vary).
+>
 > **NEW (2026-12-09, latest): SIMPLIFYING ALGEBRAIC FRACTIONS — FOUR STUDENT QUIZZES AND THE WORKSHEET CREATOR.** Project doc
 > `claude/simplifying-algebraic-fractions-quiz-worksheet.md`. MA5-ALG-P-01 (Path) idea `fractions-pronumerals`, both dot points.
 > * **Quizzes** `online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/{simplify,multiply-and-divide,add-and-subtract,mixed}.html` + `safq/quiz.js`,

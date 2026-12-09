@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "2d3cdf3eec",
+ "version": "6f9813718a",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -909,6 +909,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/complete-the-square/index.html",
   "interactive-tools/stage-5/algebra/expanding-brackets/index.html",
+  "interactive-tools/stage-5/algebra/factorising/index.html",
   "interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
