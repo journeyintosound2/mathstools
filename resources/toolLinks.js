@@ -4013,6 +4013,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["algebraic fractions", "simplifying algebraic fractions", "pronumerals in the denominator", "indices", "index laws", "highest common factor", "lowest common denominator", "common denominator", "multiplying algebraic fractions", "dividing algebraic fractions", "reciprocal", "adding algebraic fractions", "subtracting algebraic fractions", "cancelling", "prime factors", "negative indices", "substitution", "stage 5", "path"]
     },
     {
+      title: "Simplifying Algebraic Fractions: Simplify — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/simplify.html",
+      ideas: ["fractions-pronumerals"],
+      note: "Ten questions, Sweet to Spicy, on simplifying algebraic fractions with indices: one and two pronumerals (6x³/2x, 12a²b/18ab³), leftovers on top and underneath, the missing index, the highest common factor, negatives, filling in the working, checking with numbers, a worded question and spot the mistake; Spicy adds indices to 8, where a fraction has no value, and negative indices. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the answer, which stays hidden until checked). Answers typed as a fraction (top and bottom boxes), with free nudges for an unsimplified or index-form answer. Saves to the student dashboard.",
+      tags: ["student quiz", "simplifying algebraic fractions", "algebraic fractions", "indices", "index laws", "highest common factor", "cancelling", "factor tiles", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Simplifying Algebraic Fractions: Multiply and Divide — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/multiply-and-divide.html",
+      ideas: ["fractions-pronumerals"],
+      note: "Ten questions, Sweet to Spicy, on multiplying and dividing algebraic fractions with pronumerals and indices in the denominator: one fraction from two (a²/3b × 6b²/a⁵), turning the second over to divide, negatives, filling in the working, a missing fraction, a worded question and spot the mistake; Spicy adds three fractions at once. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the answer, which stays hidden until checked). Answers typed as a fraction (top and bottom boxes), with free nudges for an unsimplified or index-form answer. Saves to the student dashboard.",
+      tags: ["student quiz", "multiplying algebraic fractions", "dividing algebraic fractions", "reciprocal", "pronumerals in the denominator", "indices", "factor tiles", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Simplifying Algebraic Fractions: Add and Subtract — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html",
+      ideas: ["fractions-pronumerals"],
+      note: "Ten questions, Sweet to Spicy, on adding and subtracting algebraic fractions with pronumerals and indices in the denominator: the lowest common denominator, renaming, different numbers, powers and pronumerals underneath (3/2x + 5/3x, 1/x + 1/x², 2/a − 3/b, 5/6a²b − 1/4ab³), filling in the working, a missing fraction, why a factor can't come out of a sum, a worded question and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the answer, which stays hidden until checked). Answers typed as a fraction (top and bottom boxes), with free nudges for an unsimplified or index-form answer. Saves to the student dashboard.",
+      tags: ["student quiz", "adding algebraic fractions", "subtracting algebraic fractions", "lowest common denominator", "common denominator", "pronumerals in the denominator", "factor tiles", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Simplifying Algebraic Fractions: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html",
+      ideas: ["fractions-pronumerals"],
+      note: "Ten questions at one level, Sweet to Spicy: three on simplifying, three on multiplying and dividing, four on adding and subtracting algebraic fractions. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the answer, which stays hidden until checked). Answers typed as a fraction (top and bottom boxes), with free nudges for an unsimplified or index-form answer. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "simplifying algebraic fractions", "four operations", "indices", "pronumerals in the denominator", "factor tiles", "mixed", "stage 5", "path"]
+    },
+    {
+      title: "Simplifying Algebraic Fractions — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
+      ideas: ["fractions-pronumerals"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's factor tiles: join the pairs on the tiles (printed, then left to write as the level rises), simplify, the index law as pairs (the missing index), multiply and divide, the common denominator (each bottom's tiles in their columns, the LCD row to fill), add and subtract, fill the missing values in a worked solution, true for every value (a table of substitutions, and where the question has no value; Spicy: a wrong answer that works for one value), work backwards, worded questions and spot the mistake. Negative indices, three fractions and fluency to add. Choose the operations; rows to fill faded by level. Answer key with every pair joined and struck, and the working.",
+      tags: ["worksheet generator", "printable", "simplifying algebraic fractions", "algebraic fractions", "factor tiles", "indices", "index laws", "highest common factor", "lowest common denominator", "multiplying algebraic fractions", "dividing algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "pronumerals in the denominator", "negative indices", "substitution", "working backwards", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
       title: "Complete the Square",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/",

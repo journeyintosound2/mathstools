@@ -168,6 +168,13 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/paying-over-time.html",
     "/online-quizzes/stage-5/number/paying-over-time.html"
   ],
+  "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/": [
+    "/worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
+    "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/simplify.html",
+    "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/multiply-and-divide.html",
+    "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html",
+    "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/expanding-brackets/": [
     "/worksheet-creators/stage-5/algebra/expanding-brackets.html",
     "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",

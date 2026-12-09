@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "2404172017",
+ "version": "2d3cdf3eec",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1235,6 +1235,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/non-linear-relationships-b.html",
   "online-quizzes/stage-5/algebra/non-linear-relationships-c.html",
   "online-quizzes/stage-5/algebra/polynomials.html",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/multiply-and-divide.html",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/safq/quiz.css",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/safq/quiz.js",
+  "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/simplify.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
   "online-quizzes/stage-5/measurement-space/circle-geometry.html",
@@ -1523,6 +1529,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/non-linear-relationships-b/index.html",
   "worksheet-creators/stage-5/algebra/non-linear-relationships-c/index.html",
   "worksheet-creators/stage-5/algebra/polynomials/index.html",
+  "worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/index.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",
