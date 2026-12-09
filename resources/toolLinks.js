@@ -3447,6 +3447,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "special products", "difference of squares", "perfect squares", "non-monic", "completing the square"]
     },
     {
+      title: "Factorising: the Area Model (Non-monic tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/factorising/?tab=3",
+      ideas: ["special-products"],
+      note: "The Non-monic tab of Factorising: the Area Model. 6x² + 5x − 6 built with algebra tiles: drag the squares, strips and ones into a rectangle, add the zero pairs it needs, and Check to lock it in (Check says why an arrangement isn't a rectangle yet). Take out the common factor first (2x² + 10x + 12), then regroup. With the tiles off it is the grid and split the middle. Perfect squares and the difference of two squares are on the Monic tab. One side given turns a question into a labelled diagram (a garden bed, a rug) that stays on the board.",
+      tags: ["factorising", "non-monic quadratics", "special products", "perfect squares", "difference of two squares", "algebra tiles", "split the middle", "grouping", "zero pairs", "area model", "fully factorise", "stage 5", "path"]
+    },
+    {
       title: "Algebraic Fractions: Binomial Numerators (Path tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/algebraic-fractions/?tab=2",
@@ -4081,8 +4089,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/factorising/",
       ideas: ["common-factor", "binomial-monic"],
-      note: "Factorising is expanding run backwards: the expression is the area and the sides are found. Take out the highest common factor with factor tiles (the tiles in every term lift out to become the height, and what's left of each term is its width), drawn to scale or as a grid, with indices, two pronumerals and negatives. Factorise monic quadratics by choosing the corner from the factor pairs of c: each pair shows the strips it needs against the strips there are, and zero pairs appear when the signs differ. Each tab starts with one side given (divide). Then factorise fully and solve problems (the sides, the perimeter, and the numbers at x = 10). The working switches between split the middle and two numbers; test it with numbers (156 = 12 × 13).",
-      tags: ["factorising", "factorise", "factorisation", "common factor", "highest common factor", "HCF", "taking out a common factor", "monic quadratics", "quadratic trinomials", "factor pairs", "split the middle", "grouping", "two numbers that multiply and add", "area model", "binomial products", "zero pairs", "negative common factor", "indices", "fully factorise", "perimeter", "division", "stage 5", "path"]
+      note: "Factorising is expanding run backwards: the expression is the area and the sides are found. Three tabs. Common factor: factor tiles, where the tiles in every term lift out to become the height and what's left of each term is its width (indices, two pronumerals, negatives). Monic and Non-monic: with Algebra tiles on (Settings, on by default) the class drags the square, the strips and the ones into a rectangle, tries different arrangements and presses Check to lock it in. Check says why an arrangement isn't a rectangle yet; zero pairs come in when the signs differ; Fill the corner and Show me help. With the tiles off: choose the corner from the factor pairs (monic), or the grid and split the middle (non-monic). One side given (a switch on the question card) turns the question into a labelled drawing of a garden bed, rug or courtyard that stays on the board round the working, then the perimeter and the numbers at x = 10. The working switches between split the middle and two numbers; test it with numbers (156 = 12 × 13).",
+      tags: ["factorising", "factorise", "factorisation", "common factor", "highest common factor", "HCF", "taking out a common factor", "monic quadratics", "non-monic quadratics", "quadratic trinomials", "algebra tiles", "factor pairs", "split the middle", "grouping", "two numbers that multiply and add", "area model", "binomial products", "zero pairs", "negative common factor", "indices", "fully factorise", "perimeter", "division", "diagram", "stage 5", "path"]
     },
     {
       title: "Complete the Square",

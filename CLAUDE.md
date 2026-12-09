@@ -113,36 +113,53 @@
 > * toolLinks: three rows under MA5-ALG-P-02 / `binomial-numerators`; toolFamilies: the quiz in the Algebraic Fractions family;
 >   homepage quiz mini card; the tool's Tools menu links the new quiz and the worksheet with binomial tops.
 >
-> **NEW (2026-12-09, newest): FACTORISING: THE AREA MODEL — Stage 5 Path teaching tool** at
+> **NEW (2026-12-09, newest; REWORKED 2026-12-10 on Jeff's feedback): FACTORISING: THE AREA MODEL — Stage 5 Path teaching tool** at
 > `interactive-tools/stage-5/algebra/factorising/` (tool-shell: edit `tools/tool-shell/src/factorising.html`, then
 > `python3 build.py src/factorising.html ../../interactive-tools/stage-5/algebra/factorising/index.html` from `tools/tool-shell/`).
-> MA5-ALG-P-01 ideas `common-factor` + `binomial-monic` (toolLinks row, `toolLinks.js?v=` bumped in resources, teacher portal and
-> Day Book; homepage Interactive card after Expanding Brackets). Expanding Brackets and Simplifying Algebraic Fractions link to it
-> from their Tools menus (both rebuilt). Stage 5 Path only (Jeff). No Firebase. localStorage `mmt.factorising.v1`; hook
-> `window.__FAC__`. Project doc `claude/factorising-design.md`. No quiz or worksheet yet.
-> * **THE IDEA: expanding gives the sides and asks for the area; factorising gives the area and asks for the sides.** Tabs (keys 1–3):
->   **1 Common factor** (factor tiles as Simplifying's: the tiles in every term glow, lift into the HCF box, what's left of each term
->   is its width; then the rectangle, to scale for one letter up to degree 2, else the grid; "take out −1 too" adds −1 × −1 to the
->   positive terms; "Fully factorised?" check) · **2 Quadratics** (the area as pieces in a tray → the square in the corner → the
->   pairs of c as chips → ONE STEP PER TRY up to the right pair: each try shows the strips it needs against the strips there are,
->   "2 short" / "too many" / "can't close"; the right one closes, ZERO PAIRS appear when the signs differ → the two rows → read the
->   sides → drag x → the grid, where the rule is named) · **3 Fully factorise and problems** (k copies: the pieces share into k
->   equal groups, −1 flips every piece; x(x + b) with no ones; problems: one side given or find the sides, then the perimeter and
->   the numbers at x = 10).
-> * **Each tab opens on its "one side given" question** (Settings › Start each tab with one side given): the area ÷ one side, filled
->   row by row (x² ÷ x, the side's row of strips, the rest in the x row, the corner checked). New question then follows Questions.
-> * **The board is keyed scenes:** every step builds a map of sprites by id (`sceneQ`, `scene1`), a frame blends step k−1 with step k
->   (`blend`; windows `w0` move, `fw` fade in, `ow`/`to` leave), so Back reverses everything. A chip click is `jump(id)`, which blends
->   from the step on screen (`S.from`). Strips are 1 × x sprites turned 90° to lie down; `fillPlan(b, tp, sd, order)` says which
->   strip fills which slot, the spares and the zero pairs. Tray under the rectangle or beside it, whichever draws bigger (`geomQ`).
-> * **The working** (side panel) has a method switch in its head: Split, then group (default) or Two numbers, one at a time
->   (`S.set.method`). Test it with numbers: 156 = 12 × 13 ("factorising the area factorised the number"); two letters get two boxes.
-> * Your own: an area (any monic quadratic, "doesn't factorise" if no pair works; a common factor times one → tab 3; else tab 1)
->   or area ÷ side. Caps: c ≤ 36, b ≤ 24, powers ≤ 4, three terms.
-> * Verified (Playwright): 72 generated questions per size × every step × four progress values at 1366, 1024, 1920, 1280×720,
->   1440×900, 390 (answers expand back to the area for 36 values, tiles multiply to the HCF and widths, plans and tries agree with
->   p + q = b, no NaN, nothing off the board, no label overlaps, no page scroll on desktop) + 24 UI checks (keys, chip jump, Back
->   mid-step, drag x, test panel, method switch, your own, settings, lens, vary).
+> MA5-ALG-P-01 ideas `common-factor` + `binomial-monic`, and (2026-12-10) a second toolLinks row under **MA5-ALG-P-02**
+> `special-products` at `…/factorising/?tab=3` (the Non-monic tab); `toolLinks.js?v=` bumped in resources, teacher portal and Day Book;
+> homepage Interactive card after Expanding Brackets. Expanding Brackets and Simplifying Algebraic Fractions link to it from their
+> Tools menus. Stage 5 Path only. No Firebase. localStorage `mmt.factorising.v1` (settings incl. `tiles`, `side`, tab; `?tab=1|2|3`
+> and `?tiles=0|1` in the URL set them for that visit only); hook `window.__FAC__`. Project doc `claude/factorising-design.md`.
+> No quiz or worksheet yet.
+> * **THE IDEA: expanding gives the sides and asks for the area; factorising gives the area and asks for the sides.**
+> * **Tabs (Jeff 2026-12-10: "just monic and non-monic"): 1 Common factor · 2 Monic · 3 Non-monic.** Common factor stayed its own
+>   tab; "take out the common factor first" (2x² + 10x + 12) is a Non-monic question; the old cfx / flip / dims kinds are gone.
+>   Outcome tag: MA5-ALG-P-02 on tab 3 and for a perfect square or difference of two squares (also typed), else MA5-ALG-P-01.
+> * **Common factor:** factor tiles (the tiles in every term glow, lift into the HCF box, what's left of each term is its width),
+>   then the rectangle (to scale for one letter up to degree 2, else the grid); "take out −1 too"; "Fully factorised?" check.
+> * **ALGEBRA TILES (Settings › Algebra tiles, ON by default; tabs 2 and 3 only), the major change of 2026-12-10.** Steps: card →
+>   The pieces (Next reads "Build it ▸") → **Build it** (Next reads "Show me ▸" until locked) → read the sides → [full: a common
+>   factor regrouped] → [mistake] → perimeter + x = 10 for a context, or true for every x → [grid]. Not factorisable: → "Does it factorise?".
+>   - Model: area k(a x² + b x + c) = (sx x + sn)(tx x + tn), side bracket down the left. Tiles: squares, 1-by-x strips, ones;
+>     taken-away pieces pink and hatched. **Positions are symbolic** `at = {x:[nx, nu], y:[nx, nu], o:"v"|"h"}` (nx·X + nu), so a
+>     built rectangle survives Vary x. Contact snapping (the corner, the axes, other tiles); a strip turns itself to fit, double-click turns it.
+>   - Tray (bottom or right, whichever draws bigger; piles show only the top label) + bar `#tileBar`: **Check ✓** · **Fill the corner**
+>     · **Clear** · **Zero pairs − n +** (only when the question needs them) · after locking **Try another way**.
+>   - **Check** (`checkT`) in order: every piece used ("Use every piece: …"); one rectangle at two values of x; strip signs per column
+>     and row (a strip beside a taken-away strip = "a zero pair this rectangle doesn't need"); each one = column sign × row sign; with
+>     one side given, that side down the left ("…runs along the top: turn it round"). Messages go in the step hint (`.tmsg`), pieces ringed.
+>   - **Show me** (`solveT`) adds exactly the zero pairs needed and flies every piece home, then locks. After the lock the tray leaves
+>     (`T.tk` → 0) and the working is read from the rectangle actually built (`rectOf(q)` = `q.got`).
+>   - Tiles off: monic = the old corner-and-pairs story (one step per try, verdict pills, zero pairs) or the division story;
+>     non-monic = the grid story (corners, pairs of ac, split, rows, columns, read) or, side given, the grid from the side.
+> * **ONE SIDE GIVEN IS A SWITCH ON THE QUESTION CARD** (`#qSide`, off by default, remembered; disabled for a question that
+>   doesn't factorise). `withSide(q, on)` converts the current question both ways (same area). It is a **diagram question**: the
+>   context's drawing (garden bed, rug, photo, courtyard…) at the current x with the area inside (under the shape when too narrow to
+>   read at 16px) and dimension lines: the side, and "? m" (`paintDia`; words are HTML in foreignObjects, maths italic, **units
+>   upright**, a plain number unbracketed: "4 cm"). On Start a copy flies to the board and **the drawing stays as a frame round the
+>   working**; labels sit outside it. A real context (every length positive) adds the perimeter and x = 10 steps.
+>   Board text: `‹…›` inside a label marks upright words (`mtext` in board.js).
+> * **The board is keyed scenes** (`scene1`, `sceneT` tiles, `sceneG` grid, `sceneQ` monic); `blend` mixes step k−1 and k, so Back
+>   reverses. Sprites z < 2, then the tile layer (`drawTiles`), then z ≥ 2. **The rAF loop must only be requested when none is pending**
+>   (`if(busy && !raf)`): drawTiles calls wake(), which once doubled the loop every frame (2 fps).
+> * The working (side panel): Split, then group (default) or Two numbers. Test it with numbers (156 = 12 × 13). Your own: an area or
+>   "(area) ÷ side"; a non-monic quadratic that doesn't factorise is refused with a reason.
+> * Verified (Playwright, 2026-12-10): every tab × kind × side on/off × tiles on/off, every step at four progress values, at 1366×768,
+>   1024×768, 1920×1080, 1280×720 and 390 (up to 270 questions / 7,256 frames a size; answers expand back to the area at 36 values,
+>   brackets multiply back, Show me locks every factorisable question, no NaN, nothing off the board, no overlaps, no page scroll on
+>   desktop); Check messages; 23 UI checks (tabs, card switch both ways, Build it / Show me labels, zero pairs, Show me, Try another
+>   way, Clear, Fill the corner, a hand build locks, tray leaves, Vary x, settings persist, outcome tags); a real-mouse drag build.
 >
 > **NEW (2026-12-09, latest): SIMPLIFYING ALGEBRAIC FRACTIONS — FOUR STUDENT QUIZZES AND THE WORKSHEET CREATOR.** Project doc
 > `claude/simplifying-algebraic-fractions-quiz-worksheet.md`. MA5-ALG-P-01 (Path) idea `fractions-pronumerals`, both dot points.

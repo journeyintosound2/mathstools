@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Factorising: the Area Model | Mills Maths Tools</title>
-  <meta name="description" content="Factorise with the area model: the expression is the area, and factorising finds the sides. Take out the highest common factor with factor tiles, factorise monic quadratics by choosing the corner from the factor pairs, then factorise fully and solve problems. x is a length that can be any size." />
+  <meta name="description" content="Factorise with the area model: the expression is the area and factorising finds the sides. Take out the highest common factor with factor tiles, then build monic and non-monic quadratics into a rectangle with algebra tiles, zero pairs and all, or solve a diagram problem with one side given." />
   <style>
 /*@SHELL_CSS@*/
     /* ================= Factorising (2026-12-09) ================= */
@@ -220,6 +220,7 @@
     .wl .wp{ transition:opacity .25s ease; }
     .wl .wlab{ font-family:var(--uiFont); font-size:.62em; font-weight:900; letter-spacing:.02em; color:var(--muted); margin-right:.5em; white-space:nowrap; }
     .wl .ok{ color:var(--ans); font-family:var(--uiFont); font-size:.8em; font-weight:950; margin-left:.15em; }
+    .wl .nf{ font-family:var(--uiFont); font-style:normal; font-size:.82em; font-weight:900; color:var(--mis); }
     .wl .no{ color:var(--mis); font-family:var(--uiFont); font-size:.8em; font-weight:950; margin-left:.15em; }
     .wl .pr{ display:inline-block; margin-right:.75em; white-space:nowrap; }
     .wl .cmk{ border-radius:.25em; padding:0 .05em; transition:background-color .3s ease, box-shadow .3s ease; }
@@ -229,6 +230,46 @@
     .tIn .tVar + .tVar{ margin-left:4px; }
     .qSlot .qSide{ display:block; font-size:.52em; color:var(--muted); margin-top:.35em; }
     .qSlot .qSide .lv{ color:var(--ink); }
+    /* the diagram on the card, and the copy that flies to the board */
+    .qDia{ display:block; width:100%; height:auto; max-height:250px; margin:6px 0 0; }
+    .qDia[hidden]{ display:none; }
+    .qSlot[hidden]{ display:none; }
+    .diaLab{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--ink); line-height:1.1; white-space:nowrap; }
+    .diaLab.end{ justify-content:flex-end; } .diaLab.top{ align-items:flex-end; padding-bottom:2px; }
+    .diaLab .mx{ font-family:var(--mathFont); font-weight:700; }
+    .diaLab .pill{ background:rgba(255,255,255,.95); border:1px solid #cbd5e1; border-radius:.45em; padding:.12em .5em; }
+    .diaLab .un{ font-family:var(--uiFont); font-weight:700; font-style:normal; margin-left:.28em; }
+    .diaLab .un sup{ font-size:.62em; }
+    .diaLab .q{ color:#2563eb; font-weight:950; margin-right:.2em; }
+    .qDiaFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; pointer-events:none; }
+    .qDiaFly[hidden]{ display:none; }
+    .qDiaFly svg{ display:block; }
+    .qSw{ font-size:.86rem; margin-left:4px; }
+    .qSw .track{ width:44px; height:25px; } .qSw .track::after{ width:19px; height:19px; } .qSw input:checked + .track::after{ transform:translateX(19px); }
+    .qSw input:disabled + .track{ opacity:.4; } .qSw:has(input:disabled){ cursor:not-allowed; color:var(--line-soft); }
+    /* the buttons beside the tray of algebra tiles */
+    .boardWrap{ position:relative; }
+    .tileBar{ position:absolute; left:0; top:0; z-index:4; width:max-content; max-width:300px; display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:8px; background:#fff;
+      border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 22px rgba(15,23,42,.08); }
+    .tileBar[hidden]{ display:none; }
+    .tbChk{ appearance:none; border:none; border-radius:10px; padding:8px 13px; font-weight:950; font-size:.88rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--ans),#16a34a); box-shadow:0 6px 14px rgba(21,128,61,.28); white-space:nowrap; }
+    .tbChk:hover{ transform:translateY(-1px); }
+    .tbChk.again{ background:#fff; color:var(--line); border:1.5px solid var(--border); box-shadow:none; }
+    .tbChk.again:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .tbChk[hidden], .tbBtn[hidden]{ display:none; }
+    .tbBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:10px; padding:7px 9px;
+      font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .tbBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .tbBtn:disabled{ opacity:.4; cursor:default; }
+    .tbZero{ display:flex; align-items:center; gap:6px; font-size:.76rem; font-weight:900; color:var(--muted); flex-basis:100%; }
+    .tbZero[hidden]{ display:none; }
+    .tbZero span{ margin-right:auto; }
+    .tbZero button{ appearance:none; width:27px; height:27px; border-radius:8px; border:1.5px solid var(--border); background:#fff; font-weight:950; font-size:1rem; color:var(--line); cursor:pointer; line-height:1; }
+    .tbZero button:hover:not(:disabled){ border-color:#db2777; color:#9d174d; background:#fdf2f8; }
+    .tbZero button:disabled{ opacity:.35; cursor:default; }
+    .tbZero b{ min-width:1.3em; text-align:center; color:var(--ink); }
+    .bHint .tmsg{ font-weight:850; } .bHint .tmsg.ok{ color:var(--ans); } .bHint .tmsg.bad{ color:var(--mis); } .bHint .tmsg.info{ color:#b45309; }
     .qProb{ font-size:1.08rem; font-weight:800; color:var(--line); line-height:1.5; text-align:left; margin:0 0 6px; }
     .qProb .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
   </style>
@@ -259,13 +300,13 @@
                 <option value="x">x only</option>
               </select>
             </label>
-            <label class="sw"><input type="checkbox" id="divToggle" checked><span class="track"></span><span>Start each tab with one side given</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="tilesToggle" checked><span class="track"></span><span>Algebra tiles (Monic and Non-monic)</span></label>
             <label class="sw"><input type="checkbox" id="negToggle" checked><span class="track"></span><span>First term negative: take out &minus;1 too</span></label>
             <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
-            <label class="sw"><input type="checkbox" id="gridToggle" checked><span class="track"></span><span>Quadratics: end with the grid</span></label>
-            <p class="settingsNote">The written method (split the middle, or two numbers) is switched in the working panel.</p>
+            <label class="sw"><input type="checkbox" id="gridToggle" checked><span class="track"></span><span>End with the grid</span></label>
+            <p class="settingsNote">With the algebra tiles on, the class drags the pieces into a rectangle and presses Check; off, the board works it through step by step. The written method (split the middle, or two numbers) is switched in the working panel. One side given is the switch on the question card.</p>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <!--@FSZ@-->
@@ -297,13 +338,13 @@
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="4" width="7" height="7" rx="1.6"/><rect x="14.5" y="4" width="7" height="7" rx="1.6"/><path d="M6 15v5M18 15v5M6 20h12"/></svg></span>
               <span class="txt">Common factor<small>take out the HCF</small></span>
             </button>
-            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Quadratics (2)">
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Monic quadratics (2)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M14 3v18M3 14h18"/></svg></span>
-              <span class="txt">Quadratics<small>monic, x&sup2; + bx + c</small></span>
+              <span class="txt">Monic<small>x&sup2; + bx + c</small></span>
             </button>
-            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Fully factorise and problems (3)">
-              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="6" width="9.5" height="12" rx="1.4"/><rect x="13" y="6" width="9.5" height="12" rx="1.4"/></svg></span>
-              <span class="txt">Fully factorise<small>and problems</small></span>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Non-monic quadratics (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="1.6"/><path d="M8.5 4v16M15.5 4v16M1.5 15h21"/></svg></span>
+              <span class="txt">Non-monic<small>ax&sup2; + bx + c</small></span>
             </button>
           </div>
           <div class="topRight">
@@ -337,7 +378,7 @@
                 <div class="ownTitle">Your own question</div>
                 <input id="ownIn" type="text" autocomplete="off" spellcheck="false" aria-label="An expression to factorise" placeholder="x^2 + 5x + 6">
                 <div class="ownEx" id="ownEx"></div>
-                <p class="settingsNote">Type an area to factorise (use ^ for a power), or an area &divide; one side. A monic quadratic goes to Quadratics; a common factor in front of one goes to Fully factorise; anything else with a common factor goes to Common factor.</p>
+                <p class="settingsNote">Type an area to factorise (use ^ for a power), or an area &divide; one side. A quadratic starting with x&sup2; goes to Monic; 2x&sup2;, 3x&sup2;&hellip; go to Non-monic; anything else to Common factor.</p>
                 <div class="msg" id="ownMsg"></div>
                 <button class="go" id="ownGo" type="button">Use this question</button>
               </div>
@@ -348,6 +389,13 @@
         <div class="boardMain">
           <div class="boardWrap" id="boardWrap">
             <svg id="board" role="img" aria-label="An area, and the sides it is made of"></svg>
+            <div class="tileBar" id="tileBar" hidden>
+              <button class="tbChk" id="tbCheck" type="button">Check &#10003;</button>
+              <button class="tbChk again" id="tbAgain" type="button" hidden>Try another way</button>
+              <button class="tbBtn" id="tbFill" type="button" title="Put ones in every empty corner square">Fill the corner</button>
+              <button class="tbBtn" id="tbClear" type="button" title="Everything back in the tray">Clear</button>
+              <div class="tbZero" id="tbZero"><span>Zero pairs</span><button type="button" id="tbZm" aria-label="One zero pair fewer" title="One zero pair fewer">&minus;</button><b id="tbZn">0</b><button type="button" id="tbZp" aria-label="Add a zero pair" title="Add a zero pair: a strip and a taken-away strip">+</button></div>
+            </div>
           </div>
         </div>
         <div class="boardFoot">
@@ -383,10 +431,11 @@
           <div class="qWho"><span id="qTitle">Factorise</span><small id="qSub">Take out the highest common factor</small></div>
           <span class="qTag" id="qTag"></span>
         </div>
-        <div class="qSlotWrap"><div class="qProb" id="qProb" hidden></div><div class="qSlot" id="qSlot"><span class="wexp nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qSlotWrap"><div class="qProb" id="qProb" hidden></div><svg class="qDia" id="qDia" hidden aria-label="A diagram of the rectangle"></svg><div class="qSlot" id="qSlot"><span class="wexp nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
         <div class="qFoot">
           <button class="small" id="qNew" type="button">New question</button>
           <button class="small" id="qOwn" type="button">Your own</button>
+          <label class="sw qSw" id="qSideWrap"><input type="checkbox" id="qSide"><span class="track"></span><span>One side given</span></label>
           <span class="kh">or press <kbd>&rarr;</kbd></span>
           <button class="qStart" id="qStart" type="button">Start &#9656;</button>
         </div>
@@ -394,6 +443,7 @@
     </div>
   </div>
   <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="wexp nw" id="qFlyIn"></span></div>
+  <div class="qDiaFly" id="qDiaFly" aria-hidden="true" hidden></div>
 
 <script>
 /*@SHELL_JS@*/
@@ -466,8 +516,9 @@
   const kindOf = t => KIND[Math.min(2, degOf(t))];
 
   /* =====================================================================
-     QUADRATICS: k(x² + bx + c) = k(x + sd)(x + tp). tp runs along the top,
-     sd down the side. A pair is [tp, sd]; the bigger size goes along the top.
+     QUADRATICS. The area is k(ax² + bx + c) = k(sx·x + sn)(tx·x + tn):
+     (sx·x + sn) runs down the side, (tx·x + tn) along the top. A monic one
+     keeps its older names too: tp = tn along the top, sd = sn down the side.
      ===================================================================== */
   function pairsOf(b, c){
     const out = [], m = Math.abs(c);
@@ -486,45 +537,76 @@
   }
   const cxS = (n, l) => mStr(Mo(n, n ? { [l]:1 } : {}), true);                       /* 3x, −x, x */
   const pcx = (n, l) => n < 0 ? "(" + cxS(n, l) + ")" : cxS(n, l);
-  /* the middle split in two: x² + 3x + 2x + 6 */
-  const splitStr = (q, l) => sumStr([Mo(1, { [l]:2 }), Mo(q.tp, { [l]:1 }), Mo(q.sd, { [l]:1 }), Mo(q.c, {})].filter(t => t.c !== 0));
-  const facS = (v, l) => v === 0 ? l : `${l} ${v < 0 ? "−" : "+"} ${Math.abs(v)}`;           /* x + 3 */
-  const bin = (v, l) => `(${facS(v, l)})`;
-  /* the answer, written: (x + 2)(x + 3), 2(x + 2)(x + 3), −(x + 2)(x + 3), x(x + 5) */
-  function quadAns(q){
-    const l = q.l, k = q.k;
-    const front = k === 1 ? "" : k === -1 ? "−" : minus(k);
-    if(q.mode === "cfx") return `${front}${l}${bin(q.tp, l)}`;
-    if(q.sd === q.tp) return `${front}${bin(q.tp, l)}²`;
-    return `${front}${bin(q.sd, l)}${bin(q.tp, l)}`;
+  /* a bracket's inside: x + 3, 2x − 1, x */
+  const facS = (v, l, cx) => { const xs = cxS(cx == null ? 1 : cx, l); return v === 0 ? xs : `${xs} ${v < 0 ? "−" : "+"} ${Math.abs(v)}`; };
+  const bin = (v, l, cx) => `(${facS(v, l, cx)})`;
+  /* the middle split in two, and grouped: x² + 3x + 2x + 6 = x(x + 3) + 2(x + 3) */
+  const splitStr = (f, l) => sumStr([Mo(f.sx * f.tx, { [l]:2 }), Mo(f.sx * f.tn, { [l]:1 }), Mo(f.sn * f.tx, { [l]:1 }), Mo(f.sn * f.tn, {})].filter(t => t.c !== 0));
+  const groupStr = (f, l) => `${cxS(f.sx, l)}(${facS(f.tn, l, f.tx)}) ${f.sn < 0 ? "−" : "+"} ${Math.abs(f.sn)}(${facS(f.tn, l, f.tx)})`;
+  const sameBr = f => f.sx === f.tx && f.sn === f.tn;
+  /* a product, written: (x + 2)(x + 3), 2(x + 2)(x + 3), (x + 3)² */
+  function prodTxt(f, l){
+    const front = f.k === 1 ? "" : f.k === -1 ? "−" : minus(f.k);
+    if(sameBr(f)) return `${front}${bin(f.sn, l, f.sx)}²`;
+    return `${front}${bin(f.sn, l, f.sx)}${bin(f.tn, l, f.tx)}`;
   }
-  const quadP = q => [q.k * q.c, q.k * q.b, q.k];
+  /* a factorisation with every common factor in front */
+  function pulled(f){
+    const g1 = gcd(f.sx, f.sn) || 1, g2 = gcd(f.tx, f.tn) || 1;
+    return { k:(f.k || 1) * g1 * g2, sx:f.sx / g1, sn:f.sn / g1, tx:f.tx / g2, tn:f.tn / g2 };
+  }
+  /* the rectangle on show: the one locked in with the tiles, or the question's own with k along the top */
+  const rectOf = q => q.got || { k:1, sx:q.sx, sn:q.sn, tx:q.k * q.tx, tn:q.k * q.tn };
+  const finalOf = q => pulled(rectOf(q));
+  const quadP = q => [q.k * q.c, q.k * q.b, q.k * q.a];
+  /* two brackets, the wider one along the top */
+  function orderBr(x1, n1, x2, n2){
+    const top1 = x1 > x2 || (x1 === x2 && Math.abs(n1) >= Math.abs(n2));
+    return top1 ? { tx:x1, tn:n1, sx:x2, sn:n2 } : { tx:x2, tn:n2, sx:x1, sn:n1 };
+  }
+  /* A x² + B x + C over the whole numbers (A > 0), or null */
+  function factorQuad(A, B, C){
+    const k = gcd(gcd(A, B), C) || 1, a = A / k, b = B / k, c = C / k;
+    const D = b * b - 4 * a * c;
+    if(D < 0) return null;
+    const r = Math.round(Math.sqrt(D));
+    if(r * r !== D) return null;
+    const br = num => { let p = num, d = 2 * a; const g = gcd(p, d) || 1; p /= g; d /= g; if(d < 0){ p = -p; d = -d; } return [d, -p]; };
+    const [x1, n1] = br(-b + r), [x2, n2] = br(-b - r);
+    if(x1 * x2 !== a || n1 * n2 !== c) return null;
+    return Object.assign({ k }, orderBr(x1, n1, x2, n2));
+  }
 
   /* =====================================================================
      QUESTIONS
-       tab 1: { tab:1, kind, ts, h, ws, L, l, div, negStep, scale }
-       tab 2/3: { tab, kind, l, k, b, c, tp, sd, pairs, right, mode, prob }
-         mode "tries" (every pair tried in turn), "fit" (the right pair at once),
-         "div" (one side given), "cfx" (no ones: x(x + b))
+       tab 1: { tab:1, kind, ts, h, ws, L, l, div, side, negStep, scale, ctx }
+       tab 2 (monic) and 3 (non-monic): { tab, kind, l, k, a, b, c, sx, sn, tx, tn, fac, side, ctx, pairs, right }
+         Monic also keeps tp, sd and mode "tries" (every pair tried in turn) or "div" (one side given).
+       side: one side is given (the switch on the question card). ctx: what the rectangle is.
      ===================================================================== */
   const ONE = ["x", "a", "m", "n", "p", "t", "k", "w", "y"];
   const TWO = [["a", "b"], ["x", "y"], ["m", "n"], ["p", "q"]];
   const KINDS = {
-    1:[["mix", "A mix of everything"], ["div", "One side given (divide)"], ["num", "A number in common"], ["letter", "A pronumeral in common"],
+    1:[["mix", "A mix of everything"], ["num", "A number in common"], ["letter", "A pronumeral in common"],
        ["index", "Indices and two pronumerals"], ["three", "Three terms"], ["neg", "Negatives"]],
-    2:[["mix", "A mix of everything"], ["div", "One side given (divide)"], ["pos", "Both signs positive"], ["negb", "Middle term negative"],
-       ["negc", "Last term negative"], ["none", "Doesn't factorise"]],
-    3:[["mix", "A mix of everything"], ["side", "Problem: one side given"], ["full", "Common factor, then a quadratic"], ["cfx", "No number term: x(x + b)"],
-       ["dims", "Problem: find the sides"]]
+    2:[["mix", "A mix of everything"], ["pos", "Both signs positive"], ["negb", "Middle term negative"], ["negc", "Last term negative"],
+       ["square", "Perfect squares"], ["diff", "Difference of two squares"], ["none", "Doesn't factorise"]],
+    3:[["mix", "A mix of everything"], ["plain", "Both signs positive"], ["neg", "Negatives"], ["cf", "A common factor first"]]
   };
-  const SHORT = { div:"One side given", num:"A number in common", letter:"A pronumeral in common", index:"Indices", three:"Three terms",
-    neg:"Negatives", pos:"A monic quadratic", negb:"A monic quadratic", negc:"A monic quadratic", none:"Does it factorise?",
-    side:"A problem", dims:"A problem", full:"Factorise fully", cfx:"Factorise fully", own:"Your own" };
+  const SHORT = { num:"A number in common", letter:"A pronumeral in common", index:"Indices", three:"Three terms",
+    neg:"Negatives", pos:"A monic quadratic", negb:"A monic quadratic", negc:"A monic quadratic", square:"A perfect square",
+    diff:"Two squares", none:"Does it factorise?", plain:"A non-monic quadratic", cf:"Factorise fully", own:"Your own" };
+  const CTX = [
+    { what:"rectangular garden bed", u:"m", art:"bed" }, { what:"rectangular rug", u:"m", art:"rug" }, { what:"photo", u:"cm", art:"photo" },
+    { what:"poster", u:"cm", art:"poster" }, { what:"courtyard", u:"m", art:"pave" }, { what:"vegetable patch", u:"m", art:"veg" },
+    { what:"school banner", u:"cm", art:"banner" }, { what:"swimming pool", u:"m", art:"pool" }
+  ];
+  const PLAIN = { what:"rectangle", u:"", art:"plain", plain:true };
   const letter = () => S.set.letters === "x" || Math.random() < .6 ? "x" : pick(ONE);
   const negOn = () => S.set.neg !== "none";
 
   /* ---------------- tab 1 ---------------- */
-  function cfQ(ts, kind, side){
+  function cfQ(ts, kind, side, ctx){
     const L = [...new Set(ts.flatMap(letsOf))].sort();
     const h = side || hcfOf(ts, S.set.takeNeg);
     const ws = ts.map(t => mDiv(t, h));
@@ -533,8 +615,12 @@
     const unit = t => degOf(t) ? 5 : 12;
     const scale = L.length === 1 && degOf(h) <= 1 && ws.every(w => degOf(w) <= 1) && Math.abs(h.c) <= (degOf(h) ? 4 : 6)
       && ws.every(w => Math.abs(w.c) <= unit(w)) && ws.length <= 3;
-    return { tab:1, kind, ts, h, ws, L, l, div:!!side, side:side || null, negStep, scale };
+    const q = { tab:1, kind, ts, h, ws, L, l, div:!!side, side:!!side, negStep, scale, ctx:side ? ctx || null : null };
+    if(q.side && !q.ctx) q.ctx = PLAIN;
+    return q;
   }
+  /* a real thing (a rug, a pool…) only when every length is positive and drawn to scale */
+  const realOK1 = q => q.scale && q.L.length === 1 && q.h.c > 0 && q.ws.every(w => w.c > 0);
   /* widths with nothing in common, so the HCF really is the highest */
   function coprimeW(ws){
     let g = 0; ws.forEach(w => { g = gcd(g, w.c); });
@@ -542,21 +628,20 @@
     const L = [...new Set(ws.flatMap(letsOf))];
     return !L.some(k => ws.every(w => (w.e[k] || 0) > 0));
   }
-  function gen1(kind){
+  function gen1(kind, side){
+    if(side && !["num", "letter"].includes(kind)) kind = pick(["num", "letter", "letter"]);
     if(kind === "mix"){
       const opts = ["num", "num", "letter", "letter", "index", "three"]; if(negOn()) opts.push("neg", "neg");
       kind = pick(opts);
     }
     if(kind === "neg" && !negOn()) kind = "num";
-    const l = letter(), sg = () => negOn() && Math.random() < .3 ? -1 : 1;
+    const l = letter(), sg = () => !side && negOn() && Math.random() < .3 ? -1 : 1;
     for(let t = 0; t < 200; t++){
-      let h, ws, side = null;
-      if(kind === "num" || kind === "div"){
+      let h, ws;
+      if(kind === "num"){
         h = Mo(rnd(2, 6), {});
-        if(Math.random() < .25 && S.set.letters !== "x" && kind === "num"){ const [a, b] = pick(TWO); ws = [Mo(rnd(1, 5), { [a]:1 }), Mo(sg() * rnd(1, 5), { [b]:1 })]; }
+        if(Math.random() < .25 && S.set.letters !== "x" && !side){ const [a, b] = pick(TWO); ws = [Mo(rnd(1, 5), { [a]:1 }), Mo(sg() * rnd(1, 5), { [b]:1 })]; }
         else ws = [Mo(rnd(1, 5), { [l]:1 }), Mo(sg() * rnd(1, 9), {})];
-        if(kind === "div" && Math.random() < .45){ h = Mo(rnd(1, 4), { [l]:1 }); ws = [Mo(rnd(1, 4), { [l]:1 }), Mo(sg() * rnd(1, 9), {})]; }
-        if(kind === "div") side = h;
       } else if(kind === "letter"){
         h = Mo(rnd(1, 4), { [l]:1 });
         ws = [Mo(rnd(1, 4), { [l]:1 }), Mo(sg() * rnd(1, 9), {})];
@@ -580,7 +665,8 @@
       if(ts.some(t => Math.abs(t.c) > 72)) continue;
       if(ts.some(t => tilesOf(t).length > 8)) continue;
       if(ts.every(t => !letsOf(t).length)) continue;
-      const q = cfQ(ts, kind, side);
+      const q = side ? cfQ(ts, kind, h, pick(CTX)) : cfQ(ts, kind);
+      if(side && !realOK1(q)) continue;
       if(kind !== "index" && kind !== "three" && !q.scale && Math.random() < .8) continue;
       if(hcfIsOne(q)) continue;
       return q;
@@ -589,122 +675,157 @@
   }
   const hcfIsOne = q => q.h.c === 1 && !letsOf(q.h).length;
 
-  /* ---------------- tabs 2 and 3 ---------------- */
-  function quadNums(kind, big){
-    const hiT = big ? 9 : 5, hiS = big ? 6 : 4;
+  /* ---------------- tab 2: monic ---------------- */
+  function quadNums(kind, cmax){
     for(let t = 0; t < 300; t++){
       let tp, sd;
-      if(kind === "pos"){ sd = rnd(1, hiS); tp = rnd(sd, hiT); }
-      else if(kind === "negb"){ sd = -rnd(1, hiS); tp = -rnd(-sd, hiT); }
-      else { const a = rnd(1, Math.min(hiS, 5)), bb = rnd(a + 1, hiT); if(Math.random() < .5){ tp = bb; sd = -a; } else { tp = -bb; sd = a; } }
+      if(kind === "pos"){ sd = rnd(1, 6); tp = rnd(sd, 9); }
+      else if(kind === "negb"){ sd = -rnd(1, 6); tp = -rnd(-sd, 9); }
+      else if(kind === "square"){ const n = rnd(1, 5) * (negOn() && Math.random() < .4 ? -1 : 1); tp = n; sd = n; }
+      else if(kind === "diff"){ const n = rnd(2, 5); tp = n; sd = -n; }
+      else { const a = rnd(1, 5), bb = rnd(a + 1, 9); if(Math.random() < .5){ tp = bb; sd = -a; } else { tp = -bb; sd = a; } }
       const c = tp * sd, b = tp + sd;
-      if(Math.abs(c) > (big ? 36 : 20) || b === 0) continue;
+      if(Math.abs(c) > cmax) continue;
+      if(b === 0 && kind !== "diff") continue;
       return { tp, sd, b, c };
     }
-    return { tp:3, sd:2, b:5, c:6 };
+    return { tp:4, sd:3, b:7, c:12 };
   }
   function quadQ(tab, kind, o){
-    const q = Object.assign({ tab, kind, l:o.l || letter(), k:1, mode:"tries", prob:null }, o);
+    const q = Object.assign({ tab, kind, l:o.l || letter(), k:1, a:1, side:false, ctx:null }, o);
     q.pairs = pairsOf(q.b, q.c);
-    q.right = q.mode === "cfx" ? -1 : q.pairs.findIndex(p => p[0] + p[1] === q.b);
-    if(q.right >= 0){ q.tp = q.pairs[q.right][0]; q.sd = q.pairs[q.right][1]; }
-    if(q.mode === "div" && o.sd != null){ q.sd = o.sd; q.tp = o.b - o.sd; }
+    q.right = q.pairs.findIndex(p => p[0] + p[1] === q.b);
+    q.fac = q.right >= 0;
+    if(q.fac){ q.tp = q.pairs[q.right][0]; q.sd = q.pairs[q.right][1]; }
+    if(q.side && o.sd != null){ q.sd = o.sd; q.tp = q.b - o.sd; }
+    q.mode = q.side ? "div" : "tries";
+    q.sx = 1; q.tx = 1; q.sn = q.sd; q.tn = q.tp;
+    if(q.side && !q.ctx) q.ctx = PLAIN;
     return q;
   }
-  const negKinds = () => negOn() ? ["pos", "negb", "negc"] : ["pos"];
-  function gen2(kind){
-    if(kind === "mix") kind = pick(negOn() ? ["pos", "pos", "negb", "negc", "negc"] : ["pos"]);
-    if((kind === "negb" || kind === "negc") && !negOn()) kind = "pos";
+  const tileCap = () => S.set.tiles ? 24 : 36;
+  function gen2(kind, side){
+    if(side){ const n = quadNums("pos", 24); return quadQ(2, kind === "mix" ? "pos" : kind, { b:n.b, c:n.c, side:true, sd:n.sd, ctx:pick(CTX) }); }
+    if(kind === "mix") kind = pick(negOn() ? ["pos", "pos", "negb", "negc", "negc", "square", "diff"] : ["pos", "pos", "pos", "square"]);
+    if(["negb", "negc", "diff"].includes(kind) && !negOn()) kind = "pos";
     for(let t = 0; t < 300; t++){
       if(kind === "none"){
-        const c = (negOn() && Math.random() < .35 ? -1 : 1) * rnd(4, 24), ps = pairsOf(1, c).concat(c > 0 ? pairsOf(-1, c) : []);
+        const c = (negOn() && Math.random() < .35 ? -1 : 1) * rnd(4, 20), ps = pairsOf(1, c).concat(c > 0 ? pairsOf(-1, c) : []);
         const sums = ps.map(p => p[0] + p[1]);
         const b0 = pick(sums.filter(s => s > 0)), b = b0 + pick([-1, 1]);
-        if(!b0 || b === 0 || Math.abs(b) > 14 || sums.includes(b)) continue;
-        const q = quadQ(2, "none", { b, c, tp:null, sd:null });
-        if(q.pairs.length > 4 || q.right >= 0) continue;
+        if(!b0 || b === 0 || Math.abs(b) > 12 || sums.includes(b)) continue;
+        const q = quadQ(2, "none", { b, c });
+        if(q.pairs.length > 4 || q.fac) continue;
         return q;
       }
-      const n = quadNums(kind === "div" ? pick(negKinds()) : kind, true);
-      const q = quadQ(2, kind, { b:n.b, c:n.c, mode:kind === "div" ? "div" : "tries", sd:kind === "div" ? n.sd : null });
-      if(kind !== "div"){
-        if(q.right < 0 || q.right > 3) continue;
-        if(q.right === 0 && Math.random() < .7) continue;
-      }
+      const n = quadNums(kind, tileCap());
+      const q = quadQ(2, kind, { b:n.b, c:n.c });
+      if(q.right < 0 || q.right > 3) continue;
+      if(q.right === 0 && q.pairs.length > 1 && Math.random() < .6) continue;
       return q;
     }
     return DEFAULTQ[2]();
   }
-  const CTX = [
-    { what:"rectangular garden bed", u:"m" }, { what:"rectangular rug", u:"m" }, { what:"photo", u:"cm" }, { what:"poster", u:"cm" },
-    { what:"rectangular courtyard", u:"m" }, { what:"vegetable patch", u:"m" }, { what:"school banner", u:"cm" }, { what:"picture frame", u:"cm" }
-  ];
-  function gen3(kind){
-    if(kind === "mix") kind = pick(["full", "full", "cfx", "dims", "side"]);
+
+  /* ---------------- tab 3: non-monic ---------------- */
+  function nmQ(kind, o){
+    const q = Object.assign({ tab:3, kind, l:o.l || letter(), k:1, side:false, ctx:null, mode:"grid" }, o);
+    q.a = q.sx * q.tx; q.b = q.sx * q.tn + q.sn * q.tx; q.c = q.sn * q.tn; q.fac = true;
+    q.pairs = pairsOf(q.b, q.a * q.c); q.right = q.pairs.findIndex(p => p[0] + p[1] === q.b);
+    if(q.side && !q.ctx) q.ctx = PLAIN;
+    return q;
+  }
+  /* two brackets with nothing in common inside either, the x² terms making 2 to 6 squares */
+  function nmBrackets(neg, aMax, lim){
+    for(let t = 0; t < 500; t++){
+      const a = pick([2, 2, 3, 3, 4, 5, 6].filter(v => v <= aMax));
+      const fs = []; for(let d = 1; d <= a; d++) if(a % d === 0) fs.push([d, a / d]);
+      const [x1, x2] = pick(fs);
+      let n1 = rnd(1, lim), n2 = rnd(1, lim);
+      if(neg){ const r = Math.random(); if(r < .4) n2 = -n2; else if(r < .7) n1 = -n1; else { n1 = -n1; n2 = -n2; } }
+      if(gcd(x1, n1) !== 1 || gcd(x2, n2) !== 1) continue;
+      const b = x1 * n2 + n1 * x2, c = n1 * n2;
+      if(b === 0 || Math.abs(b) > 15 || Math.abs(c) > 20) continue;
+      return orderBr(x1, n1, x2, n2);
+    }
+    return { sx:1, sn:3, tx:2, tn:1 };
+  }
+  function gen3(kind, side){
+    if(side) kind = kind === "cf" ? "cf" : "plain";
+    if(kind === "mix") kind = pick(negOn() ? ["plain", "plain", "neg", "neg", "cf"] : ["plain", "plain", "cf"]);
+    if(kind === "neg" && !negOn()) kind = "plain";
     for(let t = 0; t < 300; t++){
-      if(kind === "cfx"){
-        const b = (negOn() && Math.random() < .35 ? -1 : 1) * rnd(2, 9);
-        return quadQ(3, "cfx", { b, c:0, tp:b, sd:0, mode:"cfx" });
-      }
-      if(kind === "full"){
-        const ks = negOn() ? [2, 2, 3, 3, -1, -2] : [2, 2, 3];
-        const k = pick(ks), n = quadNums(pick(negKinds()), false);
-        if(Math.abs(k) === 3 && Math.abs(n.c) > 12) continue;
-        const q = quadQ(3, "full", { b:n.b, c:n.c, k, mode:"fit" });
-        if(q.right < 0) continue;
-        return q;
-      }
-      /* problems: lengths that are positive for every x the board draws */
-      const n = quadNums(Math.random() < .25 && negOn() ? "negc" : "pos", true);
-      if(Math.abs(n.c) > 30) continue;
-      if(n.sd < 0 && n.sd < -2) continue;
-      const prob = pick(CTX);
-      if(kind === "side") return quadQ(3, "side", { b:n.b, c:n.c, mode:"div", sd:n.sd, prob });
-      const q = quadQ(3, "dims", { b:n.b, c:n.c, mode:"fit", prob });
-      if(q.right < 0) continue;
-      return q;
+      let o;
+      if(kind === "cf"){
+        const k = pick([2, 2, 3]), neg = !side && negOn() && Math.random() < .45;
+        let br;
+        if(Math.random() < .55){ const n = quadNums(neg ? pick(["negb", "negc"]) : "pos", 12); br = orderBr(1, n.tp, 1, n.sd); }
+        else br = nmBrackets(neg, 3, 4);
+        o = Object.assign({ k }, br);
+        const A = k * br.sx * br.tx, B = k * (br.sx * br.tn + br.sn * br.tx), C = k * br.sn * br.tn;
+        if(A > 6 || Math.abs(B) > 18 || Math.abs(C) > 24 || B === 0) continue;
+      } else o = nmBrackets(kind === "neg", 6, 5);
+      if(side && (o.sn <= 0 || o.tn <= 0)) continue;
+      if(side) Object.assign(o, { side:true, ctx:pick(CTX) });
+      return nmQ(kind, o);
     }
     return DEFAULTQ[3]();
   }
-  const qSig = q => q.tab === 1 ? "1:" + sumStr(q.ts) + (q.div ? "/" + mStr(q.side, true) : "") : q.tab + ":" + q.mode + ":" + q.k + ":" + q.b + ":" + q.c + ":" + q.l;
+
+  const qSig = q => q.tab === 1 ? "1:" + sumStr(q.ts) + (q.side ? "/" + mStr(q.h, true) : "") : q.tab + ":" + q.k + ":" + q.a + ":" + q.b + ":" + q.c + ":" + q.l + (q.side ? "/s" : "");
   function okQ(q, own){
     if(!own && qSig(q) === S.lastSig) return false;
     return true;
   }
-  function makeQ(first){
-    const tab = S.set.tab;
-    let kind = S.set["kind" + tab] || "mix";
-    if(first && S.set.divFirst) kind = tab === 3 ? "side" : "div";
+  function makeQ(){
+    const tab = S.set.tab, kind = S.set["kind" + tab] || "mix", side = !!S.set.side;
     for(let t = 0; t < 60; t++){
-      const q = tab === 1 ? gen1(kind) : tab === 2 ? gen2(kind) : gen3(kind);
+      const q = tab === 1 ? gen1(kind, side) : tab === 2 ? gen2(kind, side) : gen3(kind, side);
       if(q && okQ(q)) return q;
     }
-    return DEFAULTQ[tab]();
+    return side ? withSide(DEFAULTQ[tab](), true) : DEFAULTQ[tab]();
   }
   const DEFAULTQ = {
     1:() => cfQ([Mo(6, { x:2 }), Mo(9, { x:1 })], "letter"),
-    2:() => quadQ(2, "pos", { l:"x", b:5, c:6 }),
-    3:() => quadQ(3, "full", { l:"x", b:5, c:6, k:2, mode:"fit" })
+    2:() => quadQ(2, "pos", { l:"x", b:7, c:12 }),
+    3:() => nmQ("plain", { l:"x", sx:1, sn:3, tx:2, tn:1 })
   };
-  /* the first question of a tab: one side given */
-  const DIVQ = {
-    1:() => cfQ([Mo(6, { x:1 }), Mo(9, {})], "div", Mo(3, {})),
-    2:() => quadQ(2, "div", { l:"x", b:7, c:12, mode:"div", sd:3 }),
-    3:() => quadQ(3, "side", { l:"x", b:7, c:12, mode:"div", sd:3, prob:CTX[0] })
-  };
+  /* the same area with one side given (the switch on the card), or not */
+  function withSide(q, on){
+    if(!!q.side === !!on) return q;
+    if(q.tab === 1){
+      if(!on) return Object.assign(cfQ(q.ts, q.kind), { own:q.own, ctx0:q.ctx0 });
+      const h = hcfOf(q.ts, S.set.takeNeg), p = cfQ(q.ts, q.kind, h, PLAIN);
+      const ctx = realOK1(p) ? (q.ctx0 || pick(CTX)) : PLAIN;
+      return Object.assign(cfQ(q.ts, q.kind, h, ctx), { own:q.own, ctx0:ctx.plain ? q.ctx0 : ctx });
+    }
+    if(!q.fac) return null;
+    const real = q.k * q.a > 0 && q.sn > 0 && q.tn > 0 && q.b > 0 && q.c > 0;
+    const ctx = on ? (real ? (q.ctx0 || pick(CTX)) : PLAIN) : null;
+    if(q.tab === 2) return Object.assign(quadQ(2, q.kind, { l:q.l, b:q.b, c:q.c, side:on, sd:on ? q.sd : null, ctx }), { own:q.own, ctx0:ctx && !ctx.plain ? ctx : q.ctx0 });
+    return Object.assign(nmQ(q.kind, { l:q.l, k:q.k, sx:q.sx, sn:q.sn, tx:q.tx, tn:q.tn, side:on, ctx }), { own:q.own, ctx0:ctx && !ctx.plain ? ctx : q.ctx0 });
+  }
+  /* can this question have one side given? (one that doesn't factorise can't) */
+  const sideable = q => q.tab === 1 ? !hcfIsOne(cfQ(q.ts, q.kind)) : !!q.fac;
+  const realCtx = q => !!(q.ctx && !q.ctx.plain);
 
   /* the question as text: the card, the working's first line, the table header */
   function areaStr(q){ return q.tab === 1 ? sumStr(q.ts) : polyStr(quadP(q), q.l); }
-  function ansStr(q){ return q.tab === 1 ? prodStr(q.h, q.ws) : q.mode === "tries" && q.right < 0 ? null : quadAns(q); }
-  const sideStr = q => q.tab === 1 ? mStr(q.side, true) : facS(q.sd, q.l);
-  const isDiv = q => q.tab === 1 ? q.div : q.mode === "div";
+  /* the answer: fully factorised. A division question's answer is the other side */
+  function ansStr(q){ return q.tab === 1 ? prodStr(q.h, q.ws) : !q.fac ? null : prodTxt(finalOf(q), q.l); }
+  /* the rectangle as built (it may still have a common factor in a side) */
+  function rectStr(q){ return q.tab === 1 ? prodStr(q.h, q.ws) : !q.fac ? null : prodTxt(rectOf(q), q.l); }
+  const brk = s => /^−?\d+$/.test(String(s).trim()) ? String(s) : "(" + s + ")";
+  const sideStr = q => q.tab === 1 ? mStr(q.h, true) : facS(q.sn, q.l, q.sx);
+  /* the other side when one is given */
+  const otherStr = q => q.tab === 1 ? sumStr(q.ws) : facS(q.k * q.tn, q.l, q.k * q.tx);
+  const isDiv = q => !!q.side;
   const valsOf = (q, v, v2) => { const V = {}; (q.tab === 1 ? q.L : [q.l]).forEach((k, i) => { V[k] = i === 0 ? v : v2; }); return V; };
   const qAt = (q, V) => q.tab === 1 ? sumAt(q.ts, V) : polyAt(quadP(q), V[q.l]);
   function ansAt(q, V){
     if(q.tab === 1) return mAt(q.h, V) * sumAt(q.ws, V);
-    const x = V[q.l];
-    if(q.mode === "cfx") return q.k * x * (x + q.tp);
-    return q.k * (x + q.sd) * (x + q.tp);
+    const x = V[q.l], f = finalOf(q);
+    return f.k * (f.sx * x + f.sn) * (f.tx * x + f.tn);
   }
 
   /* ---------------- the tempting mistake ---------------- */
@@ -723,15 +844,23 @@
       const ws = q.ws.map((w, i) => i === 0 ? w : q.ts[i]);
       return { kind:"one", str:prodStr(q.h, ws), at:V => mAt(q.h, V) * sumAt(ws, V), same:false };
     }
-    if(q.mode === "cfx" || (q.mode === "tries" && q.right < 0)) return null;
-    if(q.tab === 3 && q.kind === "full"){
-      return { kind:"forgot", str:`${bin(q.sd, l)}${bin(q.tp, l)}`, at:V => (V[l] + q.sd) * (V[l] + q.tp), same:false };
+    if(!q.fac || q.side) return null;
+    const f = finalOf(q), r = rectOf(q);
+    if(f.k > 1 && !sameAll(f, r)) return { kind:"high", str:prodTxt(r, l), at:V => (r.sx * V[l] + r.sn) * (r.tx * V[l] + r.tn), same:true };
+    if(q.k > 1) return { kind:"forgot", str:prodTxt({ k:1, sx:f.sx, sn:f.sn, tx:f.tx, tn:f.tn }, l), at:V => (f.sx * V[l] + f.sn) * (f.tx * V[l] + f.tn), same:false };
+    if(q.a === 1){
+      if(q.c < 0) return { kind:"signs", str:prodTxt({ k:1, sx:1, sn:-f.sn, tx:1, tn:-f.tn }, l), at:V => (V[l] - f.sn) * (V[l] - f.tn), same:false };
+      const wrong = q.pairs.find(p => p[0] + p[1] !== q.b);
+      if(!wrong) return null;
+      return { kind:"sum", pair:wrong, str:`${bin(wrong[1], l)}${bin(wrong[0], l)}`, at:V => (V[l] + wrong[1]) * (V[l] + wrong[0]), same:false };
     }
-    if(q.c < 0) return { kind:"signs", str:`${bin(-q.sd, l)}${bin(-q.tp, l)}`, at:V => (V[l] - q.sd) * (V[l] - q.tp), same:false };
-    const wrong = q.pairs.find(p => p[0] + p[1] !== q.b);
-    if(!wrong) return null;
-    return { kind:"sum", pair:wrong, str:`${bin(wrong[1], l)}${bin(wrong[0], l)}`, at:V => (V[l] + wrong[1]) * (V[l] + wrong[0]), same:false };
+    /* non-monic: the numbers in the wrong brackets */
+    const w = { k:1, sx:f.sx, sn:f.tn, tx:f.tx, tn:f.sn };
+    const wb = w.sx * w.tn + w.sn * w.tx;
+    if(wb === q.b || f.sx === f.tx || f.sn === f.tn) return null;
+    return { kind:"swap", str:prodTxt(w, l), mid:wb, at:V => (w.sx * V[l] + w.sn) * (w.tx * V[l] + w.tn), same:false };
   }
+  const sameAll = (a, b) => a.k === b.k && a.sx === b.sx && a.sn === b.sn && a.tx === b.tx && a.tn === b.tn;
 
   /* =====================================================================
      YOUR OWN: an area, or an area ÷ one side
@@ -757,10 +886,12 @@
     if(new Set(keys).size !== keys.length) return { err:"Two of those are like terms: collect them first." };
     return { ts };
   }
+  const BIG = "Keep it to 8 squares, 24 strips and 36 ones, so the pieces fit on the board.";
+  const tooBig = (A, B, C) => A > 8 || Math.abs(B) > 24 || Math.abs(C) > 36;
   function parseOwn(src){
     let s = String(src || "").replace(/[−–—]/g, "-").replace(/[×*·]/g, "").replace(/\s+/g, "").toLowerCase()
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "^" + unsup(m)).replace(/÷/g, "/");
-    if(!s) return { err:"Type an area to factorise, like x² + 5x + 6 or 6x² + 9x." };
+    if(!s) return { err:"Type an area to factorise, like x² + 5x + 6, 2x² + 7x + 3 or 6x² + 9x." };
     let side = null;
     if(s.includes("/")){
       const [a, b] = s.split("/");
@@ -787,20 +918,26 @@
         const ok = ts.every(t => Number.isInteger(t.c / h.c) && letsOf(h).every(k => (t.e[k] || 0) >= h.e[k]));
         if(!ok) return { err:`${mStr(h, true)} doesn't go into every term, so it can't be a side.` };
         if(Math.abs(h.c) === 1 && !letsOf(h).length) return { err:"A side of 1 leaves the area as it is: try a bigger side." };
-        const q = cfQ(ts, "own", h);
         if(ts.some(t => tilesOf(t).length > 9)) return { err:"Keep the numbers smaller, so the tiles fit." };
+        const q = cfQ(ts, "own", h, PLAIN);
+        if(realOK1(q)) q.ctx = pick(CTX);
         return { q };
       }
       if(!quad) return { err:"Divide by a bracket only when the area is a quadratic like x² + 7x + 12." };
       const P = [0, 0, 0]; ts.forEach(t => { P[degOf(t)] = t.c; });
-      if(P[2] !== 1) return { err:"With a bracket for the side, start with x² (one square): 2x² comes later." };
-      if(sr.ts.length !== 2 || degOf(sr.ts[0]) !== 1 || sr.ts[0].c !== 1 || degOf(sr.ts[1]) !== 0 || letsOf(sr.ts[0])[0] !== l)
-        return { err:`The side should be like (${l} + 3).` };
-      const sd = sr.ts[1].c;
-      if(polyAt(P, -sd) !== 0) return { err:`(${facS(sd, l)}) isn't a side: the pieces can't make a rectangle with it.` };
-      if(Math.abs(P[0]) > 36 || Math.abs(P[1]) > 24) return { err:"Keep the number term to 36 and the middle to 24, so the pieces fit." };
-      if(P[0] === 0) return { err:"With no number term, the side is just the common factor: type it without the ÷." };
-      return { q:quadQ(2, "own", { l, b:P[1], c:P[0], mode:"div", sd }) };
+      const [C, B, A] = P;
+      if(A < 0) return { err:"Start with a positive square term: take out −1 first." };
+      if(sr.ts.length !== 2 || degOf(sr.ts[0]) !== 1 || sr.ts[0].c < 1 || degOf(sr.ts[1]) !== 0 || letsOf(sr.ts[0])[0] !== l)
+        return { err:`The side should be like (${l} + 3) or (2${l} − 1).` };
+      const sx = sr.ts[0].c, sn = sr.ts[1].c;
+      if(gcd(sx, sn) !== 1) return { err:`Take the common factor out of (${facS(sn, l, sx)}) first.` };
+      const tx = A / sx, tn = (B - tx * sn) / sx;
+      if(!Number.isInteger(tx) || !Number.isInteger(tn) || tn * sn !== C) return { err:`(${facS(sn, l, sx)}) isn't a side: the pieces can't make a rectangle with it.` };
+      if(C === 0) return { err:"With no number term, the side is just the common factor: type it without the ÷." };
+      if(tooBig(A, B, C)) return { err:BIG };
+      const real = sn > 0 && tn > 0 && B > 0 && C > 0, ctx = real ? pick(CTX) : PLAIN;
+      if(A === 1) return { q:Object.assign(quadQ(2, "own", { l, b:B, c:C, side:true, sd:sn, ctx }), { own:true }) };
+      return { q:Object.assign(nmQ("own", { l, k:1, sx, sn, tx, tn, side:true, ctx }), { own:true }) };
     }
     if(quad){
       const P = [0, 0, 0]; ts.forEach(t => { P[degOf(t)] = t.c; });
@@ -808,29 +945,29 @@
       if(c === 0){
         const q = cfQ(ts, "own");
         if(hcfIsOne(q)) return { err:"Nothing to take out: the HCF is 1." };
-        if((a === 1 || a === -1) && S.set.tab !== 1){ if(Math.abs(b) <= 12) return { q:quadQ(3, "own", { l, b:a * b, c:0, tp:a * b, sd:0, k:a, mode:"cfx" }) }; }
         return { q };
       }
+      if(a < 0) return { err:`Start with a positive square term: take out −1 first, −(${polyStr([-c, -b, -a], l)}).` };
       if(a === 1){
-        if(Math.abs(c) > 36 || Math.abs(b) > 24) return { err:"Keep the number term to 36 and the middle to 24, so the pieces fit." };
+        if(tooBig(1, b, c)) return { err:BIG };
         const q = quadQ(2, "own", { l, b, c });
-        if(q.right < 0 && q.pairs.length > 6) return { err:`No pair of ${minus(c)} adds to ${minus(b)}, so it doesn't factorise with whole numbers (and there are too many pairs to try on the board).` };
+        if(!q.fac && q.pairs.length > 6) return { err:`No pair of ${minus(c)} adds to ${minus(b)}, so it doesn't factorise with whole numbers (and there are too many pairs to try on the board).` };
         return { q };
       }
-      if(b % a === 0 && c % a === 0){
-        const ib = b / a, ic = c / a, inner = quadQ(3, "own", { l, b:ib, c:ic, k:a, mode:"fit" });
-        if(inner.right >= 0 && Math.abs(a) <= 3 && Math.abs(ic) <= 20) return { q:inner };
+      const f = factorQuad(a, b, c);
+      if(!f){
+        const q = cfQ(ts, "own");
+        if(!hcfIsOne(q)) return { q };
+        return { err:`${polyStr(P, l)} doesn't factorise with whole numbers: no pair of ${a * c} (that's ${a} × ${fx(c)}) adds to ${minus(b)}.` };
       }
-      const q = cfQ(ts, "own");
-      if(hcfIsOne(q)) return { err:"That quadratic doesn't start with x² (or a common factor times x²): non-monic quadratics come later." };
-      return { q };
+      if(tooBig(a, b, c)) return { err:BIG };
+      return { q:nmQ("own", Object.assign({ l }, f)) };
     }
     const q = cfQ(ts, "own");
     if(hcfIsOne(q)) return { err:"These terms have nothing in common: the HCF is 1." };
     if(ts.some(t => tilesOf(t).length > 9)) return { err:"Keep the numbers and powers smaller, so the tiles fit." };
     return { q };
   }
-
   /* =====================================================================
      STATE
      ===================================================================== */
@@ -839,8 +976,8 @@
     step:0, pr:1, tw:null, q:null, R:null, speed:1, settle:0,
     v:5.4, sh:5.4,
     probe:{ on:false, val:null, w:0 }, drag:null, dragged:false,
-    rows:[], sel:-1, note:"", lastSig:"", vary:null, hl:null, seen:{},
-    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", neg:"any", letters:"mix", divFirst:true, takeNeg:true, miscon:false, grid:true, method:"split" }
+    rows:[], sel:-1, note:"", lastSig:"", vary:null, hl:null, seen:{}, T:null,
+    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", neg:"any", letters:"mix", side:false, tiles:true, takeNeg:true, miscon:false, grid:true, method:"split" }
   };
   try {
     const sv = JSON.parse(localStorage.getItem(STORE) || "null");
@@ -848,9 +985,11 @@
     if(sv && sv.dragged) S.dragged = true;
   } catch(e){}
   if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  ["kind1", "kind2", "kind3"].forEach((k, i) => { if(!KINDS[i + 1].some(o => o[0] === S.set[k])) S.set[k] = "mix"; });
   const URLP = new URLSearchParams(location.search), URLKEYS = new Set(), URLORIG = {};
   const urlSet = (k, v) => { if(!URLKEYS.has(k)) URLORIG[k] = S.set[k]; S.set[k] = v; URLKEYS.add(k); };
   if([1, 2, 3].includes(+URLP.get("tab"))) urlSet("tab", +URLP.get("tab"));
+  if(URLP.get("tiles") === "0" || URLP.get("tiles") === "1") urlSet("tiles", URLP.get("tiles") === "1");
   const save = () => { try {
     const set = Object.assign({}, S.set); URLKEYS.forEach(k => { set[k] = URLORIG[k]; });
     localStorage.setItem(STORE, JSON.stringify({ set, dragged:S.dragged }));
@@ -858,13 +997,14 @@
   const mine = (k, v) => { S.set[k] = v; URLKEYS.delete(k); save(); };
   /* the student quiz masks the answer through this; in the tool it changes nothing */
   const HIDE = (k, s) => s;
+  const tilesOn = q => !!(q && q.tab !== 1 && S.set.tiles);
 
   /* =====================================================================
      WHAT FOLLOWS FROM THE QUESTION
      ===================================================================== */
-  /* which strip goes where. Slots run in the order given ("v": the strips standing along the top, one for each of tp;
-     "h": the strips lying down the side, one for each of sd). The strips there are fill the slots of their own sign;
-     slots still empty must come in equal numbers of each sign: those are zero pairs. */
+  /* which strip goes where (monic, without the tiles). Slots run in the order given ("v": the strips standing along
+     the top, one for each of tp; "h": the strips lying down the side, one for each of sd). The strips there are fill
+     the slots of their own sign; slots still empty must come in equal numbers of each sign: those are zero pairs. */
   function fillPlan(b, tp, sd, order){
     const sb = Math.sign(b), A = Math.abs(b), slots = [];
     order.forEach(r => { const n = r === "v" ? tp : sd; for(let j = 0; j < Math.abs(n); j++) slots.push({ r, j, s:Math.sign(n), fill:null }); });
@@ -893,16 +1033,27 @@
   function derive(q){
     const R = { xlo:2.2, xhi:6.5, mis:mistakeOf(q) };
     if(q.tab === 1){ R.tm = tileModel(q); return R; }
-    R.K = Math.abs(q.k); R.ks = Math.sign(q.k); R.A = Math.abs(q.b); R.C = Math.abs(q.c);
-    if(q.mode === "tries"){
-      const n = q.right >= 0 ? q.right + 1 : q.pairs.length;
-      R.tries = q.pairs.slice(0, n).map(p => fillPlan(q.b, p[0], p[1], ["v", "h"]));
+    R.story = tilesOn(q) ? "tiles" : q.a === 1 && q.k === 1 ? "monic" : "grid";
+    if(R.story === "tiles"){ R.xlo = 2; R.xhi = 5.4; }
+    R.K = 1; R.ks = 1; R.A = Math.abs(q.b); R.C = Math.abs(q.c);
+    if(R.story === "monic"){
+      if(q.mode === "tries"){
+        const n = q.right >= 0 ? q.right + 1 : q.pairs.length;
+        R.tries = q.pairs.slice(0, n).map(p => fillPlan(q.b, p[0], p[1], ["v", "h"]));
+      }
+      if(q.tp != null) R.plan = fillPlan(q.b, q.tp, q.sd, q.mode === "div" ? ["h", "v"] : ["v", "h"]);
+      const all = (R.tries || []).concat(R.plan ? [R.plan] : []);
+      R.P = Math.max(1, ...all.map(p => Math.abs(p.tp)));
+      R.Q = Math.max(0, ...all.map(p => Math.abs(p.sd)));
+      R.Z = Math.max(0, ...all.map(p => p.z));
     }
-    if(q.tp != null) R.plan = fillPlan(q.b, q.tp, q.sd, q.mode === "div" ? ["h", "v"] : ["v", "h"]);
-    const all = (R.tries || []).concat(R.plan ? [R.plan] : []);
-    R.P = Math.max(1, ...all.map(p => Math.abs(p.tp)));
-    R.Q = Math.max(0, ...all.map(p => Math.abs(p.sd)));
-    R.Z = Math.max(0, ...all.map(p => p.z));
+    if(R.story === "grid"){
+      /* the grid: inner coefficients (k comes out first); one side given keeps k in the other side */
+      const f = q.side ? { sx:q.sx, sn:q.sn, tx:q.k * q.tx, tn:q.k * q.tn } : { sx:q.sx, sn:q.sn, tx:q.tx, tn:q.tn };
+      R.g = { f, a:f.sx * f.tx, c:f.sn * f.tn, m:f.sx * f.tn, n:f.sn * f.tx, b:f.sx * f.tn + f.sn * f.tx };
+      R.g.ac = R.g.a * R.g.c;
+      R.g.pairs = pairsOf(R.g.b, R.g.ac);
+    }
     return R;
   }
 
@@ -913,8 +1064,28 @@
   function stepIds(){
     const q = S.q, R = S.R, mis = S.set.miscon && R.mis;
     if(q.tab === 1){
-      if(q.div) return ["card", "tiles", "find", "divide", "rect", "ans"];
+      if(q.side) return ["card", "tiles", "find", "divide", "rect"].concat(realCtx(q) ? ["perim", "num"] : ["ans"]);
       return ["card", "tiles"].concat(q.negStep ? ["neg"] : [], ["common", "hcf", "divide", "rect"], mis ? ["mis"] : [], ["check", "ans"]);
+    }
+    const ends = () => realCtx(q) ? ["perim", "num"] : ["ans"];
+    if(R.story === "tiles"){
+      const ids = ["card", "area", "build"];
+      if(!q.fac){ ids.push("none"); return ids; }
+      ids.push("read");
+      if(q.k > 1 && !q.side) ids.push("full");
+      if(mis) ids.push("mis");
+      ids.push(...ends());
+      if(S.set.grid && !q.side) ids.push("grid");
+      return ids;
+    }
+    if(R.story === "grid"){
+      if(q.side) return ["card", "gside", "c1", "bl", "tr", "c2", "chk", "read"].concat(ends());
+      const ids = ["card"];
+      if(q.k > 1) ids.push("take");
+      ids.push("grid", "corners", "pairs", "split", "rows", "cols", "read");
+      if(mis) ids.push("mis");
+      ids.push("ans");
+      return ids;
     }
     const ids = ["card", "area"];
     if(q.mode === "tries"){
@@ -927,17 +1098,8 @@
       if(S.set.grid) ids.push("grid");
       return ids;
     }
-    if(q.mode === "div"){
-      ids.push("x2", "qrow", "xrow", "units", "read");
-      if(q.prob) ids.push("perim", "num");
-      else { ids.push("ans"); if(S.set.grid) ids.push("grid"); }
-      return ids;
-    }
-    if(R.K > 1) ids.push("share");
-    if(q.k < 0) ids.push("flip");
-    ids.push("corner", q.mode === "cfx" ? "fitx" : "fit", "read");
-    if(mis) ids.push("mis");
-    if(q.prob) ids.push("perim", "num"); else ids.push("ans");
+    ids.push("x2", "qrow", "xrow", "units", "read");
+    ids.push(...ends());
     return ids;
   }
   function buildSteps(){
@@ -961,14 +1123,13 @@
   const pairTxt = p => `${minus(p[0])} × ${fx(p[1])}`;
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   function strips(n){ return n === 0 ? "no strips" : n > 0 ? plural(n, "strip") : plural(-n, "taken-away strip"); }
-  function piecesTxt(k, b, c, l){
-    const K = Math.abs(k), sq = (k < 0 ? (K === 1 ? "one taken-away " : `${K} taken-away `) : K === 1 ? "one " : `${K} `) + `${MX(l + "²")} square${K === 1 ? "" : "s"}`;
-    const B = k * b, C = k * c;
+  function piecesTxt(A, B, C, l){
+    const sq = `${A === 1 ? "one" : A} ${MX(l + "²")} square${A === 1 ? "" : "s"}`;
     const st = B === 0 ? "no strips" : `${Math.abs(B)} ${B < 0 ? "taken-away " : ""}strip${Math.abs(B) === 1 ? "" : "s"} of ${MX(l)} (each ${MX(l)} by 1)`;
     const un = C === 0 ? "no ones" : `${Math.abs(C)} ${C < 0 ? "taken-away " : ""}one${Math.abs(C) === 1 ? "" : "s"}`;
     return `${sq}, ${st} and ${un}`;
   }
-  const inner = q => polyStr([q.c, q.b, 1], q.l);
+  const inner = q => polyStr([q.c, q.b, q.a], q.l);
   const facsTxt = t => tilesOf(t).map(k => k === "-1" ? "(−1)" : k).join(" × ") || "1";
   /* what the tiles in every term are, in words: "a 3 and an x", "two x's" */
   function tileWords(keys){
@@ -991,6 +1152,21 @@
       s += `: ${Math.abs(d)} ${d > 0 ? "short" : "too many"} ✗.`;
     } else s += `: it can't close ✗.`;
     return s;
+  }
+  /* perimeter and x = 10, for a real thing */
+  function perimOf(q){
+    const l = q.l;
+    if(q.tab === 1){
+      const terms = [q.h].concat(q.ws), P = {};
+      terms.forEach(t => { const k = JSON.stringify(t.e); P[k] = (P[k] || 0) + 2 * t.c; });
+      const ts = Object.keys(P).map(k => Mo(P[k], JSON.parse(k))).filter(t => t.c).sort((a, b) => degOf(b) - degOf(a));
+      const V = { [l]:10 }, a = mAt(q.h, V), w = sumAt(q.ws, V);
+      return { work:`2(${mStr(q.h, true)}) + 2(${sumStr(q.ws)}) = ${sumStr(ts)}`, P:sumStr(ts), a, w, area:a * w, pv:2 * (a + w), sideS:mStr(q.h, true), otherS:sumStr(q.ws) };
+    }
+    const sx = q.sx, sn = q.sn, ox = q.k * q.tx, on = q.k * q.tn;
+    const P = sumStr([Mo(2 * (sx + ox), { [l]:1 }), Mo(2 * (sn + on), {})].filter(t => t.c));
+    const a = 10 * sx + sn, w = 10 * ox + on;
+    return { work:`2(${facS(sn, l, sx)}) + 2(${facS(on, l, ox)}) = ${P}`, P, a, w, area:a * w, pv:2 * (a + w), sideS:facS(sn, l, sx), otherS:facS(on, l, ox) };
   }
 
   function stepText(id){
@@ -1032,60 +1208,113 @@
           }
           return { t:"A tempting mistake", tip:`${MX(m.str)}? Only the first term was divided by ${hs}. Expand it: it isn't ${A} ✗.`, dur:1800 };
         }
+        case "perim": { const p = perimOf(q); return { t:"The perimeter", tip:`The perimeter goes all the way round: ${MX(p.work)} ${q.ctx.u}.`, dur:2000 }; }
+        case "num": { const p = perimOf(q), u = q.ctx.u; return { t:`When ${q.l} = 10`, tip:`When ${MX(q.l + " = 10")} the sides are ${p.a} ${u} and ${p.w} ${u}: the area is ${MX(minus(qAt(q, { [q.l]:10 })))} ${u}² (${p.a} × ${p.w} = ${p.area} ✓) and the perimeter is ${p.pv} ${u}.`, dur:1900 }; }
         case "check": return { t:"Fully factorised?", tip:`Is anything still in every width? ${q.ws.map(w => MX(mStr(w, true))).join(q.ws.length > 2 ? ", " : " and ")} have no factor in common, so it's fully factorised ✓.`, dur:1700 };
         case "ans": return { t:q.L.length > 1 ? "True for all values" : `True for every ${X}`, tip:q.scale ? `Drag ${X} (or press Vary ${X}): every piece stretches, and it is still ${hs} by ${wsum}. ${A} = ${MX(ans)} for every value of ${X}.`
             : `Expand to check: ${q.ws.map((w, i) => MX(`${mStr(q.h, true)} × ${fx2(w)} = ${mStr(q.ts[i], true)}`)).join(", ")} ✓. Test it with numbers too.`, dur:2600 };
       }
       return { t:"", tip:"" };
     }
-    const k = q.k, K = R.K, b = q.b, c = q.c, sd = q.sd, tp = q.tp;
-    const side = () => MX(facS(sd, l)), top = () => MX(facS(tp, l));
+    const K = q.k;
+    const AA = K * q.a, BB = K * q.b, CC = K * q.c;
+    const side = () => MX(facS(q.sn, l, q.sx));
+    if(R.story === "tiles"){
+      const r = q.got || rectOf(q), f = pulled(r);
+      const sS = MX(facS(r.sn, l, r.sx)), tS = MX(facS(r.tn, l, r.tx));
+      const negs = BB < 0 || CC < 0 || BB === 0;
+      switch(id){
+        case "area": {
+          let tip = (q.side ? `The area is ${A} and one side is ${side()}: ` : `The area is ${A}: `) + piecesTxt(AA, BB, CC, l) + ".";
+          tip += q.side ? " Build the rectangle on that side to find the other." : " Factorising finds the sides of the rectangle they make.";
+          if(negs) tip += " The pink pieces are taken away.";
+          return { t:"The pieces", tip, dur:1600 };
+        }
+        case "build": {
+          let tip;
+          if(q.side) tip = `Build the rectangle ${side()} high: the pieces go in rows along that side. Press Check to lock it in.`;
+          else if(AA === 1) tip = `Drag the pieces into one rectangle: the square goes in the corner, then try different ways of sharing the strips between its two sides. Press Check to lock it in.`;
+          else tip = `Make one rectangle from all the pieces: the ${AA} squares go together in the corner, then the strips along two sides. Try different ways, then press Check to lock it in.`;
+          if(CC < 0) tip += " Not enough strips to close it? Add a zero pair: a strip and a taken-away strip make nothing.";
+          return { t:q.side ? "Build it on the side" : "Make a rectangle", tip, dur:900, btn:"Build it" };
+        }
+        case "read": {
+          const sq = sameBr(r);
+          const tip = q.side ? `The side given is ${sS}, so the other side is ${tS}: ${A} = ${MX(prodTxt(r, l))}.`
+            : (sq ? `It's a square: ${sS} by ${sS}. ` : `Read the sides: ${sS} down the side and ${tS} along the top. `) + `${A} = ${MX(prodTxt(r, l))}.`;
+          return { t:q.side ? "The other side" : sq ? "A square" : "Read the sides", tip, dur:1700, btn:"Read the sides" };
+        }
+        case "full": {
+          const g1 = gcd(r.sx, r.sn), g2 = gcd(r.tx, r.tn), parts = [];
+          if(g1 > 1) parts.push(`${sS} = ${MX(g1 + bin(r.sn / g1, l, r.sx / g1))}`);
+          if(g2 > 1) parts.push(`${tS} = ${MX(g2 + bin(r.tn / g2, l, r.tx / g2))}`);
+          return { t:"Fully factorised?", tip:`A side still has a common factor: ${parts.join(" and ")}. Take it out, and the rectangle is ${f.k} equal rectangles: ${A} = ${MX(prodTxt(f, l))}.`, dur:2300 };
+        }
+        case "mis": return misText(q);
+        case "ans": return { t:`True for every ${X}`, tip:`Drag ${X} (or press Vary ${X}): every tile stretches and it's still a rectangle, ${sS} by ${tS}, for every value of ${X}.`, dur:2600 };
+        case "perim": { const p = perimOf(q); return { t:"The perimeter", tip:`The perimeter goes all the way round: ${MX(p.work)} ${q.ctx.u}.`, dur:2000 }; }
+        case "num": { const p = perimOf(q), u = q.ctx.u; return { t:`When ${l} = 10`, tip:`When ${X} = 10 the sides are ${p.a} ${u} and ${p.w} ${u}: the area is ${MX(minus(qAt(q, { [l]:10 })))} ${u}² (${p.a} × ${p.w} = ${p.area} ✓) and the perimeter is ${p.pv} ${u}.`, dur:1900 }; }
+        case "grid": {
+          const m = r.sx * r.tn, n = r.sn * r.tx;
+          return { t:"The grid", tip:`Without the tiles: the same rectangle as a grid. The corner cells multiply to ${MX(cxS(AA * CC, l).replace(l, l + "²"))}, and so do the middle ones (${MX(cxS(m, l) + " × " + pcx(n, l))}): two terms that multiply to ${MX(String(AA * CC))} and add to ${MX(minus(BB))}.`, dur:1900 };
+        }
+        case "none": { const pT = AA === 1 ? minus(CC) : `${AA} × ${CC < 0 ? "(" + minus(CC) + ")" : CC} = ${minus(AA * CC)}`;
+          return { t:"Does it factorise?", tip:`However the strips go, the ones never fill the corner: no two numbers multiply to ${MX(pT)} and add to ${MX(minus(BB))}, so ${A} doesn't make a rectangle with whole-number sides. It doesn't factorise (with whole numbers).`, dur:1900 }; }
+      }
+      return { t:"", tip:"" };
+    }
+    if(R.story === "grid"){
+      const g = R.g, f = g.f, a = g.a, c = g.c, ga = MX(polyStr([0, 0, a], l)), gc = MX(minus(c));
+      const ox = f.tx, on = f.tn;
+      switch(id){
+        case "take": return { t:"Take out the common factor", tip:`Every term has ${MX(String(K))} in it, so take it out first: ${A} = ${MX(K + "(" + inner(q) + ")")}.`, dur:2000 };
+        case "grid": return { t:"The grid", tip:`Put ${K > 1 ? MX(inner(q)) : "the area"} in a grid: ${ga} in one corner, ${gc} in the other. The two middle cells share the ${MX(cxS(g.b, l))}.`, dur:1800 };
+        case "corners": return { t:"Multiply the corners", tip:`${ga} × ${gc} = ${MX(polyStr([0, 0, g.ac], l))}. In a grid like this the middle cells multiply to the same, ${MX(polyStr([0, 0, g.ac], l))}.`, dur:1900 };
+        case "pairs": {
+          const list = g.pairs.map(p => `${MX(pairTxt(p))} → ${minus(p[0] + p[1])}${p[0] + p[1] === g.b ? " ✓" : ""}`).join(", ");
+          return { t:"Two numbers", tip:`Pairs that multiply to ${MX(minus(g.ac))}, and what they add to: ${list}. Only ${MX(minus(g.m))} and ${MX(minus(g.n))} add to ${MX(minus(g.b))}.`, dur:2200 };
+        }
+        case "split": return { t:"Split the middle", tip:`${MX(cxS(g.b, l))} = ${MX(cxS(g.m, l) + " + " + pcx(g.n, l))}: they go in the middle cells.`, dur:1800 };
+        case "rows": return { t:"Down the side", tip:`Take out the HCF of each row: ${MX(polyStr([0, g.m, a], l) + " = " + cxS(f.sx, l) + bin(on, l, ox))} and ${MX(polyStr([c, g.n, 0], l) + " = " + minus(f.sn) + bin(on, l, ox))}. Down the side: ${MX(facS(f.sn, l, f.sx))}.`, dur:2300 };
+        case "cols": return { t:"Along the top", tip:`Each cell ÷ its row: ${MX(polyStr([0, 0, a], l) + " ÷ " + cxS(f.sx, l) + " = " + cxS(ox, l))} and ${MX(cxS(g.m, l) + " ÷ " + cxS(f.sx, l) + " = " + minus(on))}. Along the top: ${MX(facS(on, l, ox))}.`, dur:2200 };
+        case "read": return { t:"Read the sides", tip:`${A} = ${MX(ansStr(q))}.` + (K > 1 ? ` The ${MX(String(K))} taken out first goes in front.` : ""), dur:1700 };
+        case "mis": return misText(q);
+        case "ans": return { t:`True for every ${X}`, tip:`Expand it to check, or test it with numbers: ${MX(ansStr(q))} gives the same number as ${A} for every value of ${X}.`, dur:2000 };
+        case "gside": return { t:"The side goes down the grid", tip:`The area is ${A} and one side is ${side()}: put the side down the grid, ${MX(polyStr([0, 0, a], l))} in the top corner and ${gc} in the bottom one.`, dur:1800 };
+        case "c1": return { t:"The first column", tip:`${MX(polyStr([0, 0, a], l) + " ÷ " + cxS(f.sx, l) + " = " + cxS(ox, l))}: the other side starts with ${MX(cxS(ox, l))}.`, dur:1800 };
+        case "bl": return { t:"Fill the column", tip:`${MX(fx(f.sn) + " × " + cxS(ox, l) + " = " + cxS(g.n, l))}.`, dur:1600 };
+        case "tr": return { t:"The middle cells", tip:`The middle cells add to ${MX(cxS(g.b, l))}, so the other one is ${MX(cxS(g.b, l) + " − " + pcx(g.n, l) + " = " + cxS(g.m, l))}.`, dur:1900 };
+        case "c2": return { t:"The second column", tip:`${MX(cxS(g.m, l) + " ÷ " + cxS(f.sx, l) + " = " + minus(on))}: the other side is ${MX(facS(on, l, ox))}.`, dur:1800 };
+        case "chk": return { t:"Check the corner", tip:`${MX(minus(f.sn) + " × " + fx(on) + " = " + minus(c))} ✓: it matches the last cell, so nothing is left over.`, dur:1700 };
+        case "perim": { const p = perimOf(q); return { t:"The perimeter", tip:`The perimeter goes all the way round: ${MX(p.work)} ${q.ctx.u}.`, dur:2000 }; }
+        case "num": { const p = perimOf(q), u = q.ctx.u; return { t:`When ${l} = 10`, tip:`When ${X} = 10 the sides are ${p.a} ${u} and ${p.w} ${u}: the area is ${MX(minus(qAt(q, { [l]:10 })))} ${u}² (${p.a} × ${p.w} = ${p.area} ✓) and the perimeter is ${p.pv} ${u}.`, dur:1900 }; }
+      }
+      return { t:"", tip:"" };
+    }
+    /* monic, without the tiles */
+    const b = q.b, c = q.c, sd = q.sd, tp = q.tp;
+    const top = () => MX(facS(tp, l));
     switch(id){
       case "area": {
-        let tip = q.mode === "div" ? `The area is ${A} and one side is ${side()}. Area ÷ one side = the other side: ${piecesTxt(k, b, c, l)}.`
-          : `The area is ${A}: ${piecesTxt(k, b, c, l)}. Factorising finds the sides of the rectangle they make.`;
-        if(k * b < 0 || k * c < 0 || k < 0) tip += " The pink pieces are taken away.";
+        let tip = q.mode === "div" ? `The area is ${A} and one side is ${side()}. Area ÷ one side = the other side: ${piecesTxt(1, b, c, l)}.`
+          : `The area is ${A}: ${piecesTxt(1, b, c, l)}. Factorising finds the sides of the rectangle they make.`;
+        if(b < 0 || c < 0) tip += " The pink pieces are taken away.";
         return { t:"The area", tip, dur:1900 };
       }
-      case "share": {
-        const each = polyStr([q.c * R.ks, q.b * R.ks, R.ks], l);
-        return { t:"Equal groups", tip:`Everything shares into ${K} equal groups, each ${MX(each)}. So ${A} = ${MX(K + "(" + each + ")")}.`, dur:2200 };
-      }
-      case "flip": {
-        const each = polyStr([-q.c, -q.b, -1], l);
-        return { t:"Take out −1", tip:`The ${MX(l + "²")} is taken away, so take out −1 as well: every piece flips. ${MX(each)} = ${MX("−(" + inner(q) + ")")}.`, dur:1900 };
-      }
-      case "corner": return { t:"The corner", tip:K > 1 ? `Each group's ${MX(l + "²")} goes in its own corner: every side starts with ${X}.`
-          : `There is one ${MX(l + "²")}, so it goes in the corner: both sides start with ${X}. ${X} can be any length: drag the end of it.`, dur:1700 };
+      case "corner": return { t:"The corner", tip:`There is one ${MX(l + "²")}, so it goes in the corner: both sides start with ${X}. ${X} can be any length: drag the end of it.`, dur:1700 };
       case "pairs": {
         const chips = q.pairs.map(p => MX(pairTxt(p))).join(", ");
         const tip = c > 0 ? `The ${R.C} ones make the corner rectangle, so its sides multiply to ${R.C}: ${chips}. Which pair closes the rectangle? Click one to try it.`
           : `The ${R.C} ones are taken away, so the corner's sides multiply to ${minus(c)}: one is negative. ${chips}. Click one to try it.`;
         return { t:"Pairs that make the corner", tip, dur:1300 };
       }
-      case "fit": {
-        const tried = q.pairs.map((p, i) => `${MX(pairTxt(p))} → ${minus(p[0] + p[1])}${i === q.right ? " ✓" : ""}`).join(", ");
-        let tip = `Pairs of ${MX(minus(c))}, and the strips each needs: ${tried}. Only ${MX(pairTxt([tp, sd]))} needs ${strips(b)}`;
-        tip += R.plan.z ? `: add ${plural(R.plan.z, "zero pair")} and ${K > 1 ? "every rectangle closes" : "the rectangle closes"} ✓.` : `: ${K > 1 ? "every rectangle closes" : "the rectangle closes"} ✓.`;
-        return { t:"Choose the corner", tip, dur:2400 };
-      }
-      case "fitx": return { t:"No corner", tip:`There are no ones, so there's no corner: all ${strips(b)} stand beside the square, each ${X} tall.`, dur:1900 };
       case "rows": return { t:"Two rows", tip:`The ${X} row is ${MX(`${l}(${facS(tp, l)})`)} and the ${MX(minus(sd))} row is ${MX(`${minus(sd)}(${facS(tp, l)})`)}. Both have ${top()} in them: that's the other side.`, dur:1800 };
       case "read": {
-        let tip;
-        if(q.mode === "cfx") tip = `${X} tall and ${top()} wide: ${A} = ${MX(ans)}. The common factor is ${X}.`;
-        else if(q.mode === "div") tip = `The other side is ${top()}: ${A} = ${MX(ans)}.`;
-        else if(K > 1 || k < 0) tip = `Each rectangle is ${MX(bin(sd, l) + bin(tp, l))}` + (K > 1 ? ` and there are ${K}` : "") + `: ${A} = ${MX(ans)}.`;
-        else tip = `Read the sides: ${side()} down the side and ${top()} along the top. ${A} = ${MX(ans)}.`;
+        const tip = q.mode === "div" ? `The other side is ${top()}: ${A} = ${MX(rectStr(q))}.` : `Read the sides: ${side()} down the side and ${top()} along the top. ${A} = ${MX(ansStr(q))}.`;
         return { t:q.mode === "div" ? "The other side" : "Read the sides", tip, dur:1900 };
       }
-      case "mis": {
-        const m = R.mis, ex = MX(polyStr([m.kind === "sum" ? m.pair[0] * m.pair[1] : m.kind === "signs" ? c : c, m.kind === "sum" ? m.pair[0] + m.pair[1] : m.kind === "signs" ? -b : b, 1], l));
-        if(m.kind === "sum") return { t:"A tempting mistake", tip:`${MX(m.str)}? Its corner is right (${MX(pairTxt(m.pair) + " = " + minus(c))}), but it needs ${strips(m.pair[0] + m.pair[1])} and there are ${strips(b)}. Expand it: ${ex} ✗.`, dur:1800 };
-        if(m.kind === "signs") return { t:"A tempting mistake", tip:`${MX(m.str)}? The signs are the wrong way round: expand it and it's ${ex}, with ${MX(cxS(-b, l))} in the middle, not ${MX(cxS(b, l))} ✗.`, dur:1800 };
-        return { t:"A tempting mistake", tip:`${MX(m.str)}? That's one rectangle, and there are ${K}: leave out the ${MX(minus(k))} and the area is wrong ✗.`, dur:1800 };
-      }
-      case "ans": return { t:`True for every ${X}`, tip:`Drag ${X} (or press Vary ${X}): the pieces stretch and it's still a rectangle, ${q.mode === "cfx" ? X + " by " + top() : side() + " by " + top()}${K > 1 ? `, ${K} of them` : ""}, for every value of ${X}.`, dur:2900 };
+      case "mis": return misText(q);
+      case "ans": return { t:`True for every ${X}`, tip:`Drag ${X} (or press Vary ${X}): the pieces stretch and it's still a rectangle, ${side()} by ${top()}, for every value of ${X}.`, dur:2900 };
       case "grid": return { t:"The grid", tip:`Without the scale: the same area in a grid. The corner multiplies to ${MX(minus(c))} and the two middle pieces add to ${MX(cxS(b, l))}: two numbers that multiply to ${MX(minus(c))} and add to ${MX(minus(b))}.`, dur:1900 };
       case "none": return { t:"Does it factorise?", tip:`No pair of ${MX(minus(c))} gives ${strips(b)}, so ${A} can't make a rectangle with whole-number sides: it doesn't factorise (with whole numbers).`, dur:1900 };
       case "x2": return { t:"The square", tip:`The ${MX(l + "²")} sits on the ${X} of the side: ${MX(l + "² ÷ " + l + " = " + l)}, so the other side starts with ${X}.`, dur:1700 };
@@ -1097,94 +1326,128 @@
       }
       case "xrow": return { t:`The ${l} row`, tip:`The ${strips(tp)} left go in the ${X} row: ${MX(`${cxS(tp, l)} ÷ ${l} = ${minus(tp)}`)}. So the other side is ${top()}.`, dur:2000 };
       case "units": return { t:"The corner", tip:`The corner is ${Math.abs(sd)} by ${Math.abs(tp)}: ${MX(`${minus(sd)} × ${fx(tp)} = ${minus(c)}`)}, and there are ${R.C} ${c < 0 ? "taken-away " : ""}ones ✓. Nothing is left over.`, dur:1800 };
-      case "perim": return { t:"The perimeter", tip:`The perimeter goes all the way round: ${MX(`2(${facS(sd, l)}) + 2(${facS(tp, l)}) = 4${l} ${2 * b < 0 ? "−" : "+"} ${Math.abs(2 * b)}`)} ${q.prob.u}.`, dur:2000 };
-      case "num": {
-        const a = 10 + sd, w = 10 + tp, u = q.prob.u;
-        return { t:`When ${l} = 10`, tip:`When ${X} = 10 the sides are ${a} ${u} and ${w} ${u}: the area is ${MX(minus(polyAt(quadP(q), 10)))} ${u}² (${a} × ${w} = ${a * w} ✓) and the perimeter is ${2 * (a + w)} ${u}.`, dur:1900 };
-      }
+      case "perim": { const p = perimOf(q); return { t:"The perimeter", tip:`The perimeter goes all the way round: ${MX(p.work)} ${q.ctx.u}.`, dur:2000 }; }
+      case "num": { const p = perimOf(q), u = q.ctx.u; return { t:`When ${l} = 10`, tip:`When ${X} = 10 the sides are ${p.a} ${u} and ${p.w} ${u}: the area is ${MX(minus(qAt(q, { [l]:10 })))} ${u}² (${p.a} × ${p.w} = ${p.area} ✓) and the perimeter is ${p.pv} ${u}.`, dur:1900 }; }
     }
     if(/^t\d+$/.test(id)){ const i = +id.slice(1), p = R.tries[i]; return { t:`Try ${pairTxt([p.tp, p.sd])}`, tip:tryMsg(p, q), dur:2300 }; }
+    return { t:"", tip:"" };
+  }
+  function misText(q){
+    const m = S.R.mis, A = MX(areaStr(q)), l = q.l;
+    if(!m) return { t:"", tip:"" };
+    if(m.kind === "high") return { t:"A tempting mistake", tip:`${MX(m.str)}? It's true (expand it and it's ${A}), but a side still has a common factor, so it isn't fully factorised. ${MX(ansStr(q))} is.`, dur:1800 };
+    if(m.kind === "forgot") return { t:"A tempting mistake", tip:`${MX(m.str)}? That's only one of the ${q.k} equal rectangles: leave out the ${MX(String(q.k))} and the area is wrong ✗.`, dur:1800 };
+    if(m.kind === "swap") return { t:"A tempting mistake", tip:`${MX(m.str)}? The right numbers in the wrong brackets: expand it and the middle is ${MX(cxS(m.mid, l))}, not ${MX(cxS(q.b, l))} ✗.`, dur:1800 };
+    if(m.kind === "sum"){ const ex = MX(polyStr([m.pair[0] * m.pair[1], m.pair[0] + m.pair[1], 1], l));
+      return { t:"A tempting mistake", tip:`${MX(m.str)}? Its corner is right (${MX(pairTxt(m.pair) + " = " + minus(q.c))}), but it needs ${strips(m.pair[0] + m.pair[1])} and there are ${strips(q.b)}. Expand it: ${ex} ✗.`, dur:1800 }; }
+    if(m.kind === "signs") return { t:"A tempting mistake", tip:`${MX(m.str)}? The signs are the wrong way round: expand it and it's ${MX(polyStr([q.c, -q.b, 1], l))}, with ${MX(cxS(-q.b, l))} in the middle, not ${MX(cxS(q.b, l))} ✗.`, dur:1800 };
     return { t:"", tip:"" };
   }
   const fx2 = w => w.c < 0 ? "(" + mStr(w, true) + ")" : mStr(w, true);
 
   /* =====================================================================
      THE WORKING, built line by line. A part of a line with data-s arrives
-     with its own step.
+     with its own step; a line with s "lock" arrives when the tiles are locked in.
      ===================================================================== */
   let WL = [];
   const wp = (s, h, cls) => `<span class="wp ${cls || ""}" data-s="${s}">${h}</span>`;
   const EQ = `<span class="eq">=</span>`, NOEQ = `<span class="eq"></span>`;
   const wx = h => `<span class="wx">${h}</span>`;
+  const OK = `<span class="ok">✓</span>`, NO = `<span class="no">✗</span>`;
+  function perimLines(q, line){
+    if(!realCtx(q)) return;
+    const p = perimOf(q), l = q.l;
+    line("perim", NOEQ + wx(`<span class="wlab">Perimeter</span><span class="nw">${mh(p.work)}</span>`));
+    line("num", NOEQ + wx(`<span class="wlab">${mh(l)} = 10</span><span class="nw">${mh(`${p.a} × ${p.w} = ${p.area}`)}</span>`));
+  }
   function buildWork(){
     const q = S.q, R = S.R, l = q.l, L = [], two = S.set.method === "two";
     const line = (s, html, cls) => L.push({ s, html, cls:cls || "" });
+    const first = q.side ? `(${areaStr(q)}) ÷ ${brk(sideStr(q))}` : areaStr(q);
     if(q.tab === 1){
-      line("tiles", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(areaStr(q))}</span>`));
+      line("tiles", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(first)}</span>`));
       /* the factors, the ones in every term marked */
       const fl = R.tm.map((row, i) => {
         const keys = row.extra.concat(row.base), com = new Set(row.com.map(x => x.id));
-        const neg = row.t.c < 0 && i > 0 ? "" : "";
         const parts = keys.map((x, j) => {
           const txt = x.k === "-1" ? (j === 0 && i === 0 ? "−1" : "(−1)") : x.k;
           const h = `<span class="cmk${com.has(x.id) ? " c" : ""}">${mh(txt)}</span>`;
           return row.extra.includes(x) ? wp("neg", h + `<span class="dot">·</span>`, "col") : h + (j < keys.length - 1 ? `<span class="dot">·</span>` : "");
         }).join("");
-        return (i === 0 ? "" : `<span class="op">+</span>`) + `<span class="nw">${parts}</span>` + neg;
+        return (i === 0 ? "" : `<span class="op">+</span>`) + `<span class="nw">${parts}</span>`;
       }).join("");
       line("tiles", EQ + wx(fl));
-      line(q.div ? "find" : "hcf", NOEQ + wx(`<span class="wlab">${q.div ? "One side" : "HCF"}</span>${mh(mStr(q.h, true))}`));
+      line(q.side ? "find" : "hcf", NOEQ + wx(`<span class="wlab">${q.side ? "One side" : "HCF"}</span>${mh(mStr(q.h, true))}`));
       line("divide", NOEQ + wx(q.ts.map((t, i) => `<span class="pr">${mh(mStr(t, true) + " ÷ " + fx2(q.h) + " = " + mStr(q.ws[i], true))}</span>`).join("")));
-      line("rect", EQ + wx(`<span class="nw">${mh(ansStr(q))}</span>`));
+      line("rect", q.side ? NOEQ + wx(`<span class="wlab">The other side</span><span class="nw">${mh(sumStr(q.ws))}</span>`) : EQ + wx(`<span class="nw">${mh(ansStr(q))}</span>`));
+      perimLines(q, line);
+    } else if(R.story === "tiles"){
+      line("area", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(first)}</span>`));
+      if(!q.fac) line("none", NOEQ + wx(`<span class="wlab">No pair multiplies to ${minus(q.k * q.a * q.k * q.c)} and adds to ${minus(q.k * q.b)}:</span><span class="nf">doesn't factorise</span>`), "misL");
+      else {
+        const r = q.got || rectOf(q), AA = q.k * q.a, BB = q.k * q.b, CC = q.k * q.c, m = r.sx * r.tn, n = r.sn * r.tx;
+        if(two){
+          const lab = AA === 1 ? `Multiply to ${minus(CC)}, add to ${minus(BB)}:` : `Multiply to ${minus(AA)} × ${fx(CC)} = ${minus(AA * CC)}, add to ${minus(BB)}:`;
+          line("lock", NOEQ + wx(`<span class="wlab">${lab}</span>` + mh(`${minus(m)} and ${minus(n)}`) + OK));
+          if(AA !== 1){ line("lock", EQ + wx(`<span class="nw">${mh(splitStr(r, l))}</span>`)); line("lock", EQ + wx(`<span class="nw">${mh(groupStr(r, l))}</span>`)); }
+        } else {
+          line("lock", EQ + wx(`<span class="nw">${mh(splitStr(r, l))}</span>`));
+          line("lock", EQ + wx(`<span class="nw">${mh(groupStr(r, l))}</span>`));
+        }
+        line("read", EQ + wx(`<span class="nw">${mh(prodTxt(r, l))}</span>`));
+        if(q.side) line("read", NOEQ + wx(`<span class="wlab">The other side</span><span class="nw">${mh(facS(r.tn, l, r.tx))}</span>`));
+        if(IDX.full != null) line("full", EQ + wx(`<span class="nw">${mh(ansStr(q))}</span>`));
+        perimLines(q, line);
+      }
+    } else if(R.story === "grid"){
+      const g = R.g, f = g.f, K = q.k;
+      line(q.side ? "gside" : (K > 1 ? "take" : "grid"), NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(first)}</span>`));
+      if(q.side){
+        const a = g.a, c = g.c;
+        line("c1", NOEQ + wx(mh(`${polyStr([0, 0, a], l)} ÷ ${cxS(f.sx, l)} = ${cxS(f.tx, l)}`)));
+        line("bl", NOEQ + wx(mh(`${fx(f.sn)} × ${cxS(f.tx, l)} = ${cxS(g.n, l)}`)));
+        line("tr", NOEQ + wx(mh(`${cxS(g.b, l)} − ${pcx(g.n, l)} = ${cxS(g.m, l)}`)));
+        line("c2", NOEQ + wx(mh(`${cxS(g.m, l)} ÷ ${cxS(f.sx, l)} = ${minus(f.tn)}`)));
+        line("chk", NOEQ + wx(mh(`${minus(f.sn)} × ${fx(f.tn)} = ${minus(c)}`) + OK));
+        line("read", NOEQ + wx(`<span class="nw">${mh(areaStr(q) + " = " + prodTxt(rectOf(q), l))}</span>`));
+        line("read", NOEQ + wx(`<span class="wlab">The other side</span><span class="nw">${mh(facS(f.tn, l, f.tx))}</span>`));
+        perimLines(q, line);
+      } else {
+        const wrap = s => K > 1 ? `${K}(${s})` : s;
+        if(K > 1) line("take", EQ + wx(`<span class="nw">${mh(wrap(inner(q)))}</span>`));
+        if(two) line("pairs", NOEQ + wx(`<span class="wlab">Multiply to ${minus(g.ac)}, add to ${minus(g.b)}:</span>` + mh(`${minus(g.m)} and ${minus(g.n)}`) + OK));
+        else line("pairs", NOEQ + wx(`<span class="wlab">Pairs of ${minus(g.ac)}</span>` + g.pairs.map(p => `<span class="pr">${mh(pairTxt(p) + " → " + minus(p[0] + p[1]))}${p[0] + p[1] === g.b ? OK : NO}</span>`).join("")));
+        line("split", EQ + wx(`<span class="nw">${mh(wrap(splitStr(f, l)))}</span>`));
+        line("rows", EQ + wx(`<span class="nw">${mh(wrap(groupStr(f, l)))}</span>`));
+        line("read", EQ + wx(`<span class="nw">${mh(ansStr(q))}</span>`));
+      }
     } else if(q.mode === "div"){
-      line("area", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh("(" + areaStr(q) + ") ÷ (" + facS(q.sd, l) + ")")}</span>`));
+      line("area", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(first)}</span>`));
       line("x2", NOEQ + wx(mh(`${l}² ÷ ${l} = ${l}`)));
       line("qrow", NOEQ + wx(mh(`${fx(q.sd)} × ${l} = ${cxS(q.sd, l)}`)));
       line("xrow", NOEQ + wx(`<span class="pr">${mh(`${cxS(q.b, l)} − ${pcx(q.sd, l)} = ${cxS(q.tp, l)}`)}</span><span class="pr">${mh(`${cxS(q.tp, l)} ÷ ${l} = ${minus(q.tp)}`)}</span>`));
-      line("units", NOEQ + wx(mh(`${minus(q.sd)} × ${fx(q.tp)} = ${minus(q.c)}`) + `<span class="ok">✓</span>`));
-      line("read", NOEQ + wx(`<span class="nw">${mh(areaStr(q) + " = " + ansStr(q))}</span>`));
-      if(q.prob){
-        line("perim", NOEQ + wx(`<span class="wlab">Perimeter</span><span class="nw">${mh(`2(${facS(q.sd, l)}) + 2(${facS(q.tp, l)}) = 4${l} ${q.b < 0 ? "−" : "+"} ${Math.abs(2 * q.b)}`)}</span>`));
-        line("num", NOEQ + wx(`<span class="wlab">${mh(l)} = 10</span><span class="nw">${mh(`${10 + q.sd} × ${10 + q.tp} = ${(10 + q.sd) * (10 + q.tp)}`)}</span>`));
-      }
+      line("units", NOEQ + wx(mh(`${minus(q.sd)} × ${fx(q.tp)} = ${minus(q.c)}`) + OK));
+      line("read", NOEQ + wx(`<span class="nw">${mh(areaStr(q) + " = " + rectStr(q))}</span>`));
+      line("read", NOEQ + wx(`<span class="wlab">The other side</span><span class="nw">${mh(facS(q.tp, l))}</span>`));
+      perimLines(q, line);
     } else {
-      line("area", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(areaStr(q))}</span>`));
-      const K = R.K, ks = R.ks;
-      if(K > 1) line("share", EQ + wx(`<span class="nw">${mh(K + "(" + polyStr([q.c * ks, q.b * ks, ks], l) + ")")}</span>`));
-      if(q.k < 0) line("flip", EQ + wx(`<span class="nw">${mh((q.k === -1 ? "−" : minus(q.k)) + "(" + inner(q) + ")")}</span>`));
-      const front = q.k === 1 ? "" : q.k === -1 ? "−" : minus(q.k);
-      const wrap = s => front ? `${front}(${s})` : s;
-      if(q.mode === "cfx"){
-        line("fitx", EQ + wx(`<span class="nw">${mh(wrap(`${l} × ${l} ${q.tp < 0 ? "−" : "+"} ${Math.abs(q.tp)} × ${l}`))}</span>`));
-      } else if(q.mode === "fit"){
-        if(two) line("fit", NOEQ + wx(`<span class="wlab">Multiply to ${minus(q.c)}, add to ${minus(q.b)}:</span>` + mh(`${minus(q.tp)} and ${minus(q.sd)}`) + `<span class="ok">✓</span>`));
-        else {
-          line("fit", NOEQ + wx(`<span class="wlab">Pairs of ${minus(q.c)}</span>` + q.pairs.map((p, i) => `<span class="pr">${mh(pairTxt(p) + " → " + minus(p[0] + p[1]))}${i === q.right ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`}</span>`).join("")));
-          line("fit", EQ + wx(`<span class="nw">${mh(wrap(splitStr(q, l)))}</span>`));
-        }
+      line("area", NOEQ + wx(`<span class="wexp nw" id="wQ">${mh(first)}</span>`));
+      if(two){
+        line("pairs", NOEQ + wx(`<span class="wlab">Multiply to ${minus(q.c)}, add to ${minus(q.b)}</span>`));
+        R.tries.forEach((p, i) => line("t" + i, NOEQ + wx(mh(`${minus(p.tp)} and ${minus(p.sd)}: ${minus(p.tp)} + ${fx(p.sd)} = ${minus(p.need)}`) + (p.ok ? OK : NO))));
       } else {
-        /* tries */
-        if(two){
-          line("pairs", NOEQ + wx(`<span class="wlab">Multiply to ${minus(q.c)}, add to ${minus(q.b)}</span>`));
-          R.tries.forEach((p, i) => line("t" + i, NOEQ + wx(mh(`${minus(p.tp)} and ${minus(p.sd)}: ${minus(p.tp)} + ${fx(p.sd)} = ${minus(p.need)}`) + (p.ok ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`))));
-        } else {
-          line("pairs", NOEQ + wx(`<span class="wlab">Pairs of ${minus(q.c)}</span>` + R.tries.map((p, i) => wp("t" + i, mh(pairTxt([p.tp, p.sd]) + " → " + minus(p.need)) + (p.ok ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`), "pr")).join("")));
-          if(q.right >= 0) line("t" + q.right, EQ + wx(`<span class="nw">${mh(splitStr(q, l))}</span>`));
-        }
-        if(q.right >= 0 && !two) line("rows", EQ + wx(`<span class="nw">${mh(`${l}(${facS(q.tp, l)})`)}</span><span class="op">${q.sd < 0 ? "−" : "+"}</span><span class="nw">${mh(`${Math.abs(q.sd)}(${facS(q.tp, l)})`)}</span>`));
-        if(q.right < 0) line("none", NOEQ + wx(`<span class="wlab">No pair adds to ${minus(q.b)}:</span>doesn't factorise`), "misL");
+        line("pairs", NOEQ + wx(`<span class="wlab">Pairs of ${minus(q.c)}</span>` + R.tries.map((p, i) => wp("t" + i, mh(pairTxt([p.tp, p.sd]) + " → " + minus(p.need)) + (p.ok ? OK : NO), "pr")).join("")));
+        if(q.right >= 0) line("t" + q.right, EQ + wx(`<span class="nw">${mh(splitStr(q, l))}</span>`));
       }
+      if(q.right >= 0 && !two) line("rows", EQ + wx(`<span class="nw">${mh(groupStr(q, l))}</span>`));
+      if(q.right < 0) line("none", NOEQ + wx(`<span class="wlab">No pair adds to ${minus(q.b)}:</span><span class="nf">doesn't factorise</span>`), "misL");
       if(ansStr(q)) line("read", EQ + wx(`<span class="nw">${mh(ansStr(q))}</span>`));
-      if(q.prob){
-        line("perim", NOEQ + wx(`<span class="wlab">Perimeter</span><span class="nw">${mh(`2(${facS(q.sd, l)}) + 2(${facS(q.tp, l)}) = 4${l} ${q.b < 0 ? "−" : "+"} ${Math.abs(2 * q.b)}`)}</span>`));
-        line("num", NOEQ + wx(`<span class="wlab">${mh(l)} = 10</span><span class="nw">${mh(`${10 + q.sd} × ${10 + q.tp} = ${(10 + q.sd) * (10 + q.tp)}`)}</span>`));
-      }
     }
     if(IDX.mis != null && R.mis) L.push({ s:"mis", cls:"misL", html:`<span class="eq">${R.mis.same ? "=" : "≠"}</span>` + wx(`<span class="nw">${mh(R.mis.str)}</span>`) + (R.mis.same ? `<span class="wlab" style="margin-left:.6em">not fully</span>` : "") });
-    WL = L.filter(x => IDX[x.s] != null);
+    WL = L.filter(x => x.s === "lock" ? IDX.build != null : IDX[x.s] != null);
     $("workIn").innerHTML = WL.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
     $("wNote").innerHTML = ""; $("wNote").dataset.sig = "";
-    $("mSeg").hidden = q.tab === 1 || q.mode === "div" || q.mode === "cfx";
+    $("mSeg").hidden = q.tab === 1 || q.side || !q.fac;
     $("mSplit").setAttribute("aria-pressed", two ? "false" : "true"); $("mTwo").setAttribute("aria-pressed", two ? "true" : "false");
     workFit = "";
   }
@@ -1219,14 +1482,19 @@
     if(hRoom > 120 && hNeed > hRoom) f = Math.max(13, f * hRoom / hNeed);
     inn.style.setProperty("--wf", f.toFixed(2) + "px");
   }
+  const locked = () => !!(S.T && S.T.locked);
+  function lineA(x){
+    if(x.s === "lock") return locked() && IDX.build != null && S.step >= IDX.build ? 1 : 0;
+    if(x.s === "mis") return stepA("mis", .35, .7);
+    return stepA(x.s, .5, .85);
+  }
   function renderWork(){
     fitWork();
     const rows = $("workIn").children, m = introM(), id = curId();
     let lastShown = -1;
     WL.forEach((x, i) => {
       const el = rows[i]; if(!el) return;
-      let a = i === 0 ? (m >= .3 ? 1 : 0) : stepA(x.s, .5, .85);
-      if(x.s === "mis") a = stepA("mis", .35, .7);
+      const a = i === 0 ? (m >= .3 ? 1 : 0) : lineA(x);
       el.style.opacity = a.toFixed(3);
       el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
       if(a > .5) lastShown = i;
@@ -1236,51 +1504,189 @@
     /* the factors that are in every term light up once they're found */
     const on = S.q.tab === 1 && S.step >= (IDX.common != null ? IDX.common : IDX.find != null ? IDX.find : 99);
     $("workIn").querySelectorAll(".cmk.c").forEach(e => e.classList.toggle("on", on));
-    const fin = ["ans", "grid", "num", "check"].includes(id) || (id === "read" && !ST[S.step + 1]);
+    const fin = ["ans", "grid", "num", "check", "perim"].includes(id) || (["read", "full", "rect"].includes(id) && !ST[S.step + 1]) || (id === "full");
+    /* the answer line: the last of the read / full / rect lines */
+    let ai = -1; WL.forEach((x, i) => { if(["rect", "read", "full"].includes(x.s) && !/The other side/.test(x.html)) ai = i; });
+    if(S.q.side) WL.forEach((x, i) => { if(/The other side/.test(x.html)) ai = i; });
     [...rows].forEach((el, i) => {
-      const isAns = fin && WL[i] && (WL[i].s === "rect" || WL[i].s === "read");
       el.classList.toggle("cur", i === lastShown && !fin && !el.classList.contains("misL"));
-      el.classList.toggle("ansL", !!isAns);
+      el.classList.toggle("ansL", fin && i === ai);
     });
-    const note = id === "ans" ? (S.q.tab === 1 && S.q.L.length > 1 ? `True for every ${S.q.L.map(LV).join(" and ")}` : `True for every ${LV(S.q.l)}`) : id === "none" ? "" : id === "check" ? "Fully factorised" : "";
+    const note = id === "ans" ? (S.q.tab === 1 && S.q.L.length > 1 ? `True for every ${S.q.L.map(LV).join(" and ")}` : `True for every ${LV(S.q.l)}`) : id === "check" || id === "full" ? "Fully factorised" : "";
     const wn = $("wNote");
     if(wn.dataset.sig !== note){ wn.innerHTML = note; wn.dataset.sig = note; }
     wn.style.opacity = note ? ease(seg(S.pr, .2, .45)).toFixed(3) : "0";
+  }
+
+  /* =====================================================================
+     THE THING ITSELF: a garden bed, a rug, a pool… The same drawing is on
+     the question card and, once the question starts, round the rectangle.
+     ===================================================================== */
+  function drawArt(p, art, x, y, w, h, op){
+    const g = E("g", { opacity:op == null ? 1 : op }, p);
+    const R = (ax, ay, aw, ah, at) => E("rect", Object.assign({ x:ax, y:ay, width:Math.max(0, aw), height:Math.max(0, ah) }, at), g);
+    const m = Math.min(w, h), b = Math.max(2, m * .07);
+    const seeded = (n, f) => { let s = 7; for(let i = 0; i < n; i++){ s = (s * 9301 + 49297) % 233280; f(i, s / 233280); } };
+    switch(art){
+      case "bed": case "veg": {
+        R(x, y, w, h, { fill:"#a16207", rx:3 });
+        R(x + b, y + b, w - 2 * b, h - 2 * b, { fill:"#6b4226", rx:2 });
+        if(art === "bed"){
+          const s = Math.max(16, m / 3), cols = Math.max(1, Math.floor((w - 2 * b) / s)), rows = Math.max(1, Math.floor((h - 2 * b) / s));
+          for(let i = 0; i < cols; i++) for(let j = 0; j < rows; j++){
+            const cx = x + b + (i + .5) * (w - 2 * b) / cols, cy = y + b + (j + .5) * (h - 2 * b) / rows, r = Math.min(s * .26, 13);
+            E("circle", { cx, cy, r, fill:"#22c55e", stroke:"#15803d", "stroke-width":1.2 }, g);
+            E("circle", { cx:cx + r * .35, cy:cy - r * .3, r:r * .42, fill:(i + j) % 3 ? "#86efac" : "#f472b6" }, g);
+          }
+        } else {
+          const rows = Math.max(2, Math.floor((h - 2 * b) / Math.max(14, m / 4)));
+          for(let j = 0; j < rows; j++){
+            const cy = y + b + (j + .5) * (h - 2 * b) / rows, n = Math.max(2, Math.floor((w - 2 * b) / 13));
+            for(let i = 0; i < n; i++) E("ellipse", { cx:x + b + (i + .5) * (w - 2 * b) / n, cy, rx:Math.min(5, m * .05), ry:Math.min(3.4, m * .035), fill:"#4ade80", stroke:"#15803d", "stroke-width":.8 }, g);
+          }
+        }
+        return g;
+      }
+      case "rug": {
+        R(x, y, w, h, { fill:"#9f1239", rx:2 });
+        R(x + b, y + b, w - 2 * b, h - 2 * b, { fill:"none", stroke:"#fda4af", "stroke-width":Math.max(1.5, b * .35) });
+        R(x + 2.1 * b, y + 2.1 * b, w - 4.2 * b, h - 4.2 * b, { fill:"#be123c" });
+        const cx = x + w / 2, cy = y + h / 2, dx = (w - 4.2 * b) * .3, dy = (h - 4.2 * b) * .32;
+        E("path", { d:`M${cx - dx},${cy} L${cx},${cy - dy} L${cx + dx},${cy} L${cx},${cy + dy} Z`, fill:"#fda4af", opacity:.85 }, g);
+        const fr = Math.max(3, m * .05);
+        for(let j = 0; j <= 8; j++){ const yy = y + 3 + j * (h - 6) / 8;
+          E("line", { x1:x, y1:yy, x2:x - fr, y2:yy, stroke:"#fda4af", "stroke-width":1.2 }, g); E("line", { x1:x + w, y1:yy, x2:x + w + fr, y2:yy, stroke:"#fda4af", "stroke-width":1.2 }, g); }
+        return g;
+      }
+      case "photo": {
+        R(x, y, w, h, { fill:"#78350f", rx:2 });
+        const ix = x + b, iy = y + b, iw = w - 2 * b, ih = h - 2 * b;
+        R(ix, iy, iw, ih, { fill:"#bae6fd" });
+        E("circle", { cx:ix + iw * .78, cy:iy + ih * .28, r:Math.min(iw, ih) * .12, fill:"#fde047" }, g);
+        E("path", { d:`M${ix},${iy + ih * .72} Q${ix + iw * .3},${iy + ih * .42} ${ix + iw * .58},${iy + ih * .7} T${ix + iw},${iy + ih * .6} L${ix + iw},${iy + ih} L${ix},${iy + ih} Z`, fill:"#4ade80" }, g);
+        E("path", { d:`M${ix},${iy + ih * .86} Q${ix + iw * .45},${iy + ih * .7} ${ix + iw},${iy + ih * .84} L${ix + iw},${iy + ih} L${ix},${iy + ih} Z`, fill:"#16a34a" }, g);
+        return g;
+      }
+      case "poster": {
+        R(x, y, w, h, { fill:"#fff", stroke:"#cbd5e1", "stroke-width":1.5 });
+        R(x, y, w, h * .24, { fill:"#7c3aed" });
+        R(x + w * .1, y + h * .06, w * .55, h * .08, { fill:"#ede9fe", rx:2 });
+        for(let j = 0; j < 4; j++) R(x + w * .1, y + h * (.36 + j * .14), w * (j === 3 ? .45 : .8), Math.max(2, h * .05), { fill:"#e2e8f0", rx:2 });
+        return g;
+      }
+      case "pave": {
+        R(x, y, w, h, { fill:"#e7e5e4", stroke:"#a8a29e", "stroke-width":1.5 });
+        const s = Math.max(16, m / 3.2);
+        for(let i = 1; i * s < w; i++) E("line", { x1:x + i * s, y1:y, x2:x + i * s, y2:y + h, stroke:"#d6d3d1", "stroke-width":1.4 }, g);
+        for(let j = 1; j * s < h; j++){ const off = j % 2 ? s / 2 : 0; E("line", { x1:x, y1:y + j * s, x2:x + w, y2:y + j * s, stroke:"#d6d3d1", "stroke-width":1.4 }, g); }
+        seeded(6, (i, r) => E("circle", { cx:x + w * (.1 + .8 * r), cy:y + h * (.15 + .7 * ((r * 7) % 1)), r:Math.max(1.5, m * .02), fill:"#a3e635", opacity:.6 }, g));
+        return g;
+      }
+      case "banner": {
+        R(x, y, w, h, { fill:"#2563eb", rx:2 });
+        R(x, y + h * .42, w, h * .16, { fill:"#fff", opacity:.9 });
+        const st = (cx, cy, r) => { let d = ""; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1); } E("path", { d:d + "Z", fill:"#fde047" }, g); };
+        const r = Math.min(h * .14, w * .06);
+        [.15, .5, .85].forEach(fx0 => st(x + w * fx0, y + h * .22, r));
+        [.3, .7].forEach(fx0 => st(x + w * fx0, y + h * .8, r));
+        return g;
+      }
+      case "pool": {
+        R(x, y, w, h, { fill:"#e0f2fe", rx:3, stroke:"#94a3b8", "stroke-width":1.2 });
+        R(x + b, y + b, w - 2 * b, h - 2 * b, { fill:"#38bdf8" });
+        const lanes = Math.max(2, Math.round((h - 2 * b) / Math.max(18, m / 3)));
+        for(let j = 1; j < lanes; j++){ const yy = y + b + j * (h - 2 * b) / lanes; E("line", { x1:x + b + 4, y1:yy, x2:x + w - b - 4, y2:yy, stroke:"#0369a1", "stroke-width":1.6, "stroke-dasharray":"6 4" }, g); }
+        return g;
+      }
+    }
+    R(x, y, w, h, { fill:"#f5f3ff", stroke:"#a78bfa", "stroke-width":1.6, "stroke-dasharray":"7 5", rx:3 });
+    return g;
+  }
+  /* the rectangle's true shape, in units of 1 */
+  function shapeOf(q, X){
+    if(q.tab === 1){
+      if(!q.scale) return { w:1.7, h:1, scale:false };
+      const len = (t, x) => Math.abs(t.c) * (degOf(t) ? x : 1);
+      return { w:q.ws.reduce((s, w) => s + len(w, X), 0), h:len(q.h, X), scale:true };
+    }
+    return { w:Math.abs(q.k * q.tx) * X + Math.abs(q.k * q.tn), h:q.sx * X + Math.abs(q.sn), scale:true };
+  }
+  /* the diagram on the card: the thing, its area, one side and a ? */
+  function paintDia(){
+    const q = S.q, svg = $("qDia"), fly = $("qDiaFly");
+    svg.textContent = ""; fly.textContent = "";
+    svg.toggleAttribute("hidden", !q.side);
+    if(!q.side) return;
+    const VW = 640, VH = 250, fs = 22, real = realCtx(q), u = real ? " " + q.ctx.u : "";
+    const sh = shapeOf(q, S.v), sideT = (real ? brk(sideStr(q)) : sideStr(q)) + u;
+    const leftW = tw(sideT) * fs + 34, topH = 46, at0 = (real ? "(" + areaStr(q) + ")" + u + "²" : areaStr(q));
+    /* the area goes inside the shape, or under it when the shape is too narrow to hold it at a readable size */
+    const fit = bh => Math.min((VW - leftW - 26) / sh.w, (VH - topH - bh) / sh.h);
+    const inside = (fit(12) * sh.w - 24) / (tw("Area = " + at0) + 2) >= 16;
+    const botH = inside ? 12 : 40, s = fit(botH);
+    const w = sh.w * s, h = sh.h * s, x = leftW + Math.max(0, (VW - leftW - 26 - w) / 2), y = topH + Math.max(0, (VH - topH - botH - h) / 2);
+    svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+    drawArt(svg, q.ctx.art, x, y, w, h);
+    E("rect", { id:"qDiaArt", x, y, width:w, height:h, fill:"none" }, svg);
+    /* the words are HTML (maths in the maths font), so they scale with the drawing */
+    const fo = (fx0, fy0, fw0, fh0, html, cls, size) => {
+      const f = E("foreignObject", { x:fx0, y:fy0, width:Math.max(1, fw0), height:Math.max(1, fh0) }, svg);
+      const d = document.createElement("div"); d.className = "diaLab " + (cls || ""); d.style.fontSize = size + "px"; d.innerHTML = html; f.appendChild(d);
+    };
+    const at = (real ? "(" + areaStr(q) + ")" + u + "²" : areaStr(q));
+    const UNI = t => t ? `<span class="un">${t.replace(/²/, "<sup>2</sup>")}</span>` : "";
+    const atH = real ? MX("(" + areaStr(q) + ")") + UNI(q.ctx.u + "²") : MX(areaStr(q));
+    if(inside) fo(x, y, w, h, `<span class="pill">Area = ${atH}</span>`, "", Math.min(fs, (w - 24) / Math.max(4, tw("Area = " + at) + 2)));
+    else fo(0, y + h + 4, VW, 34, `<span class="pill">Area = ${atH}</span>`, "", Math.min(19, (VW - 20) / Math.max(4, tw("Area = " + at) + 1.2)));
+    const dim = (x1, y1, x2, y2) => { E("line", { x1, y1, x2, y2, stroke:INK, "stroke-width":2 }, svg);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L * 7, ny = dx / L * 7;
+      [[x1, y1], [x2, y2]].forEach(([a, c]) => E("line", { x1:a - nx, y1:c - ny, x2:a + nx, y2:c + ny, stroke:INK, "stroke-width":2 }, svg)); };
+    dim(x - 12, y, x - 12, y + h);
+    fo(0, y + h / 2 - fs, x - 22, fs * 2, real ? MX(brk(sideStr(q))) + UNI(q.ctx.u) : MX(sideT), "end", fs);
+    dim(x, y - 12, x + w, y - 12);
+    fo(x - 60, 0, w + 120, y - 16, `<span class="q">?</span>${real ? UNI(q.ctx.u) : ""}`, "top", fs * 1.05);
+    if(!sh.scale) mtext(svg, "not to scale", VW - 6, VH - 8, 13, SOFT, "end", null, { "font-family":"var(--uiFont)", "font-weight":"700" });
+    /* the copy that flies to the board */
+    const fs2 = E("svg", { viewBox:`0 0 ${w.toFixed(1)} ${h.toFixed(1)}`, preserveAspectRatio:"none", width:"100%", height:"100%" }, fly);
+    drawArt(fs2, q.ctx.art, 0, 0, w, h);
   }
 
   /* ---------------- the question card ---------------- */
   const AVA = {
     1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="4" width="7" height="7" rx="1.6"/><rect x="14.5" y="4" width="7" height="7" rx="1.6"/><path d="M6 15v5M18 15v5M6 20h12"/></svg>`,
     2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M14 3v18M3 14h18"/></svg>`,
-    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="6" width="9.5" height="12" rx="1.4"/><rect x="13" y="6" width="9.5" height="12" rx="1.4"/></svg>`
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="1.6"/><path d="M8.5 4v16M15.5 4v16M1.5 15h21"/></svg>`
   };
+  const SUBS = { 1:"Take out the highest common factor", 2:"A monic quadratic: find the sides", 3:"A non-monic quadratic: find the sides" };
   function paintCard(){
     const q = S.q, l = q.l;
     $("qAva").innerHTML = AVA[q.tab];
-    $("qTag").textContent = SHORT[q.kind] || "";
+    $("qTag").textContent = q.side ? "One side given" : SHORT[q.kind] || "";
     const exp = mh(areaStr(q));
     let note = `${LV(l)} can be any number.`;
     if(q.tab === 1 && q.L.length > 1) note = `${q.L.map(LV).join(" and ")} can be any numbers.`;
-    $("qProb").hidden = true;
-    if(q.prob){
-      const p = q.prob;
-      $("qTitle").textContent = "A problem"; $("qSub").textContent = q.mode === "div" ? "One side is given: find the other, and the perimeter" : "Find the sides and the perimeter";
+    $("qProb").hidden = true; $("qSlot").hidden = false;
+    if(q.side){
+      const real = realCtx(q), c = q.ctx;
+      $("qTitle").textContent = real ? "A problem" : "Find the other side";
+      $("qSub").textContent = real ? "One side is given: find the other, and the perimeter" : "The area and one side are given";
       $("qProb").hidden = false;
-      $("qProb").innerHTML = q.mode === "div"
-        ? `A ${p.what} has an area of ${MX("(" + areaStr(q) + ")")} ${p.u}² and one side is ${MX("(" + facS(q.sd, l) + ")")} ${p.u}. Find the other side and the perimeter, then both when ${MX(l + " = 10")}.`
-        : `A ${p.what} has an area of ${MX("(" + areaStr(q) + ")")} ${p.u}². Each side is ${LV(l)} plus a whole number of ${p.u === "m" ? "metres" : "centimetres"}. Find the sides and the perimeter, then both when ${MX(l + " = 10")}.`;
-      $("qExp").innerHTML = exp; $("qFlyIn").innerHTML = exp;
+      $("qProb").innerHTML = real
+        ? `A ${c.what} has an area of ${MX("(" + areaStr(q) + ")")} ${c.u}² and one side is ${MX(brk(sideStr(q)))} ${c.u}. Find the other side and the perimeter, then both when ${MX(l + " = 10")}.`
+        : `A rectangle has an area of ${MX(areaStr(q))} and one side is ${MX(sideStr(q))}. Find the other side.`;
+      $("qSlot").hidden = true;
       note = "";
-    } else if(isDiv(q)){
-      $("qTitle").textContent = "Find the other side"; $("qSub").textContent = "The area and one side are given: divide";
-      $("qExp").innerHTML = exp + `<span class="qSide">one side: ${mh(sideStr(q))}</span>`; $("qFlyIn").innerHTML = exp;
     } else {
-      $("qTitle").textContent = q.tab === 3 || (q.tab === 1 && q.kind === "three") ? "Factorise fully" : "Factorise";
-      $("qSub").textContent = q.tab === 1 ? "Take out the highest common factor" : q.tab === 2 ? "A monic quadratic: find the sides" : q.mode === "cfx" ? "Look for a common factor" : "Take out the common factor, then the quadratic";
-      $("qExp").innerHTML = exp; $("qFlyIn").innerHTML = exp;
+      $("qTitle").textContent = (q.tab === 3 && q.k > 1) || (q.tab === 1 && q.kind === "three") ? "Factorise fully" : "Factorise";
+      $("qSub").textContent = q.tab === 3 && q.k > 1 ? "Take out the common factor, then the quadratic" : SUBS[q.tab];
     }
+    $("qExp").innerHTML = exp; $("qFlyIn").innerHTML = exp;
     $("qNote").innerHTML = note;
     $("qStart").innerHTML = "Start &#9656;";
+    const sw = $("qSide"), ok = sideable(q);
+    sw.checked = !!q.side; sw.disabled = !ok;
+    $("qSideWrap").title = ok ? "Give one side: the question becomes a diagram" : "This one doesn't factorise, so there's no side to give";
+    paintDia();
   }
   function sizeVeil(){
     const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
@@ -1297,7 +1703,16 @@
     const bo = ease(seg(m, 0, .2));
     box.style.opacity = (1 - bo).toFixed(3);
     box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
-    const fly = $("qFly"), src = $("qExp").firstChild ? $("qExp") : null, tgt = $("wQ");
+    /* the diagram flies to the board and stays as the rectangle's frame */
+    const df = $("qDiaFly"), art = $("qDiaArt");
+    if(art && S.q.side && !$("qDia").hasAttribute("hidden") && G && G.frame && m > 0 && m < .3 && !reduceMotion){
+      const e = ease(seg(m, 0, .3)), sr = art.getBoundingClientRect(), b = $("board").getBoundingClientRect();
+      const k = b.width / G.W, tx = b.left + G.frame.x * k, ty = b.top + G.frame.y * k, tw0 = G.frame.w * k, th = G.frame.h * k;
+      df.hidden = false;
+      df.style.width = sr.width + "px"; df.style.height = sr.height + "px";
+      df.style.transform = `translate(${lerp(sr.left, tx, e).toFixed(2)}px, ${lerp(sr.top, ty, e).toFixed(2)}px) scale(${lerp(1, tw0 / sr.width, e).toFixed(4)}, ${lerp(1, th / sr.height, e).toFixed(4)})`;
+    } else df.hidden = true;
+    const fly = $("qFly"), src = $("qExp").firstChild && !$("qSlot").hidden ? $("qExp") : null, tgt = $("wQ");
     const tgtOn = tgt && src && tgt.getBoundingClientRect().width > 0;
     const flying = m > 0 && m < .3 && tgtOn && !reduceMotion;
     if(!flying){ fly.hidden = true; if(src) src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
@@ -1334,10 +1749,503 @@
     const handing = k >= 2 && S.pr < .2;
     const n = handing ? k - 1 : k, s = ST[n];
     const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
-    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    const tm = !handing && S.T && S.T.msg && tStory() && ["area", "build"].includes(s.id) ? S.T.msg : null;
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${tm ? `<span class="tmsg ${tm.ok === true ? "ok" : tm.ok === false ? "bad" : "info"}">${tm.txt}</span>` : s.tip}</span>`;
     if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
     const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
     $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+  /* =====================================================================
+     ALGEBRA TILES (Monic and Non-monic; Settings › Algebra tiles, on).
+     The pieces are dragged by hand into one rectangle and locked in with
+     Check. A place on the board is kept as [how many x, how many 1], so the
+     rectangle still stands when x changes, and Check can test it for every x.
+     ===================================================================== */
+  const SZ = { sq:{ v:[[1, 0], [1, 0]] }, st:{ v:[[0, 1], [1, 0]], h:[[1, 0], [0, 1]] }, un:{ v:[[0, 1], [0, 1]] } };
+  const tsz = (k, o) => SZ[k][o] || SZ[k].v;
+  const sAdd = (a, b) => [a[0] + b[0], a[1] + b[1]], sSub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const sEq = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const sV = (a, X) => a[0] * X + a[1];
+  const sK = a => a[0] + "," + a[1];
+  const EPS = 1e-6;
+  const GROUPS = ["sq", "sp", "sn", "up", "un"];
+  const grpOf = t => t.k === "sq" ? "sq" : t.k === "st" ? (t.s > 0 ? "sp" : "sn") : (t.s > 0 ? "up" : "un");
+  const tStory = () => !!(S.R && S.R.story === "tiles");
+
+  function tileInit(q){
+    const A = q.k * q.a, B = q.k * q.b, C = q.k * q.c, T = [];
+    for(let i = 0; i < A; i++) T.push({ id:"q" + i, k:"sq", s:1 });
+    for(let i = 0; i < Math.abs(B); i++) T.push({ id:"s" + i, k:"st", s:Math.sign(B) });
+    for(let i = 0; i < Math.abs(C); i++) T.push({ id:"u" + i, k:"un", s:Math.sign(C) });
+    T.forEach(t => { t.at = null; });
+    S.T = { tiles:T, zp:0, locked:false, res:null, msg:null, hot:null, ext:null, tk:1, shown:false };
+    q.got = null;
+  }
+  const placedT = () => S.T.tiles.filter(t => t.at);
+  const trayT = g => S.T.tiles.filter(t => !t.at && (!g || grpOf(t) === g));
+  /* zero pairs: a strip and a taken-away strip, which together are nothing */
+  function addZero(){ const T = S.T, i = T.zp++; T.tiles.push({ id:"zp" + i, k:"st", s:1, z:true, at:null }, { id:"zn" + i, k:"st", s:-1, z:true, at:null }); }
+  function dropZero(){
+    const T = S.T; if(!T.zp) return false;
+    const i = --T.zp; T.tiles = T.tiles.filter(t => t.id !== "zp" + i && t.id !== "zn" + i);
+    return true;
+  }
+  function setZero(n){ while(S.T.zp < n) addZero(); while(S.T.zp > n) dropZero(); }
+  const needsZero = q => q.k * q.b <= 0 || q.c < 0;
+
+  /* ---------------- how big the board must be ---------------- */
+  /* the rectangle "Show me" builds: the side given (or the question's own) down the side, k along the top */
+  const solveFac = () => { const q = S.q; return { sx:q.sx, sn:q.sn, tx:q.k * q.tx, tn:q.k * q.tn }; };
+  function extTarget(){
+    const q = S.q, T = S.T, X = G.X;
+    const Xr = T.locked && S.step > IDX.build ? S.R.xhi : X;
+    let w, h;
+    if(q.fac){ const f = solveFac(); w = f.tx * Xr + Math.abs(f.tn); h = f.sx * Xr + Math.abs(f.sn); }
+    else { w = Xr + Math.max(...q.pairs.map(p => Math.abs(p[0]))); h = Xr + Math.max(...q.pairs.map(p => Math.abs(p[1]))); }
+    let pw = 0, ph = 0;
+    placedT().forEach(t => { const [a, b] = tsz(t.k, t.at.o); pw = Math.max(pw, sV(sAdd(t.at.x, a), X)); ph = Math.max(ph, sV(sAdd(t.at.y, b), X)); });
+    const grow = T.locked ? 0 : 1.5;
+    return { w:Math.max(w + (T.locked ? .4 : 1.2), pw + grow, X + 3), h:Math.max(h + (T.locked ? .4 : 1.2), ph + grow, X + 3) };
+  }
+  function grpDims(g, n, X, per){
+    if(!n) return null;
+    if(g === "sq"){ const d = .3 * (n - 1); return { w:X + d, h:X + d }; }
+    if(g === "sp" || g === "sn"){ const p = Math.max(1, Math.min(n, per)), rows = Math.ceil(n / p); return { w:p * 1.15 - .15, h:rows * X + (rows - 1) * .35, per:p }; }
+    const hr = clamp(Math.floor(X), 2, 4), cols = Math.ceil(n / hr);
+    return { w:cols * 1.12 - .12, h:Math.min(n, hr) * 1.12 - .12, hr };
+  }
+  /* the tray: its piles, and the buttons, flowed into rows no wider than maxW (units) */
+  function flowTray(cnt, X, maxW, u, bw, bh){
+    const per = Math.max(3, Math.min(12, Math.floor((maxW + .15) / 1.15)));
+    const items = GROUPS.map(g => ({ g, d:grpDims(g, cnt[g], X, per) })).filter(it => it.d).map(it => ({ g:it.g, d:it.d, w:it.d.w, h:it.d.h, lab:true }));
+    items.push({ g:"bar", w:bw / u, h:bh / u, lab:false });
+    const rows = []; let cur = null;
+    items.forEach(it => {
+      const need = (cur && cur.items.length ? .9 : 0) + it.w;
+      if(!cur || (cur.items.length && cur.w + need > maxW)){ cur = { items:[], w:0, h:0, lab:false }; rows.push(cur); }
+      const x = cur.w + (cur.items.length ? .9 : 0);
+      cur.items.push({ it, x }); cur.w = x + it.w; cur.h = Math.max(cur.h, it.h); cur.lab = cur.lab || it.lab;
+    });
+    return rows;
+  }
+  function geomT(){
+    const q = S.q, T = S.T, fs = G.fs, W = G.W, H = G.H, X = G.X;
+    const cnt = {}; GROUPS.forEach(g => { cnt[g] = 0; }); T.tiles.forEach(t => { cnt[grpOf(t)]++; });
+    if(!T.ext) T.ext = extTarget();
+    const ext = T.ext, tk = T.tk;
+    const bar = $("tileBar"), bw = bar && bar.offsetWidth ? bar.offsetWidth : 300, bh = bar && bar.offsetHeight ? bar.offsetHeight : 90;
+    const r0 = q.fac ? solveFac() : { sx:1, sn:9, tx:1, tn:9 };
+    const labW = fs * Math.max(tw(facS(r0.sn, q.l, r0.sx)), tw(facS(r0.tn, q.l, r0.tx)), tw("x + 10")) * 1.06 + fs * 2.2;
+    const leftM = labW, rightM = fs * .8, topM = lerp(fs * 3.6, fs * 2.2, tk), botM = fs * .6, pad = fs * .6;
+    const labPx = fs * 1.5, gapPx = fs * 1.2, rgap = fs * .5;
+    const aW = W - leftM - rightM, aH = H - topM - botM;
+    const sumH = rows => rows.reduce((s, r) => s + r.h, 0), sumL = rows => rows.reduce((s, r) => s + (r.lab ? labPx : 0), 0) + Math.max(0, rows.length - 1) * rgap;
+    const maxRW = rows => Math.max(0, ...rows.map(r => r.w));
+    /* tray below the board */
+    let uB = 30, rowsB;
+    for(let it = 0; it < 4; it++){
+      rowsB = flowTray(cnt, X, Math.max(4, (W - 2 * pad) / uB), uB, bw, bh);
+      uB = Math.min(aW / ext.w, (W - 2 * pad) / Math.max(.001, maxRW(rowsB)) * .999, (aH - gapPx - sumL(rowsB)) / (ext.h + sumH(rowsB)));
+    }
+    /* or beside it: try a few widths for the tray */
+    let best = null;
+    [6, 8, 10, 12, 14].forEach(wT => {
+      let u = 30, rows;
+      for(let it = 0; it < 4; it++){
+        rows = flowTray(cnt, X, Math.max(wT, bw / u + .01), u, bw, bh);
+        u = Math.min((aW - gapPx) / (ext.w + maxRW(rows)), aH / ext.h, (aH - sumL(rows)) / Math.max(.001, sumH(rows)));
+      }
+      if(!best || u > best.u) best = { u, rows };
+    });
+    const right = best.u > uB * 1.05;
+    const rows = right ? best.rows : rowsB;
+    const uFull = Math.min(aW / ext.w, aH / ext.h);
+    const u = clamp(lerp(uFull, right ? best.u : uB, tk), 6, fs * 3.4);
+    G.u = u; G.right = right;
+    const matW = ext.w * u, matH = ext.h * u, trW = maxRW(rows) * u, trH = sumH(rows) * u + sumL(rows);
+    let ox, oy, tx0, ty0;
+    if(!right){
+      ox = leftM + Math.max(0, (aW - matW) / 2);
+      oy = topM + Math.max(0, (aH - matH - tk * (gapPx + trH)) * .45);
+      tx0 = Math.max(pad, (W - trW) / 2); ty0 = oy + matH + gapPx + (1 - tk) * H * .5;
+    } else {
+      ox = leftM + Math.max(0, (aW - matW - tk * (gapPx + trW)) / 2);
+      oy = topM + Math.max(0, (aH - Math.max(matH, tk * trH)) * .45);
+      tx0 = ox + matW + gapPx + (1 - tk) * W * .5; ty0 = Math.max(fs * .6, oy + Math.min(0, (matH - trH) / 2));
+    }
+    const grp = {}; let y = ty0;
+    G.bar = null;
+    rows.forEach(r => {
+      const rx0 = right ? tx0 : tx0 + (trW - r.w * u) / 2;
+      r.items.forEach(({ it, x }) => {
+        const px = rx0 + x * u;
+        if(it.g === "bar") G.bar = { x:px, y, w:bw, h:bh };
+        else grp[it.g] = { x:px, y, w:it.w * u, h:it.h * u, d:it.d };
+      });
+      y += r.h * u + (r.lab ? labPx : 0) + rgap;
+    });
+    G.ox = ox; G.oy = oy; G.grp = grp; G.ext = ext;
+    G.trayBox = right ? { x0:tx0 - fs * .5, y0:0, x1:W, y1:H } : { x0:0, y0:ty0 - fs * .5, x1:W, y1:H };
+    if(q.side){ const f = solveFac(); G.frame = { x:ox, y:oy, w:(f.tx * X + Math.abs(f.tn)) * u, h:(f.sx * X + Math.abs(f.sn)) * u }; }
+    else G.frame = null;
+    G.info = { x:ox + matW / 2, y:oy + matH + fs * 1.6, dy:fs * 2 };
+  }
+
+  /* ---------------- where each tile goes ---------------- */
+  /* the full step: a side with a common factor regroups into equal rectangles (columns or rows reordered) */
+  function regroup(types, g){
+    const xs = [], us = [];
+    types.forEach((t, i) => (t === "X" ? xs : us).push(i));
+    const nx = xs.length / g, nu = us.length / g, order = [];
+    for(let k = 0; k < g; k++) order.push(...xs.slice(k * nx, (k + 1) * nx), ...us.slice(k * nu, (k + 1) * nu));
+    const start = [], pos = [[0, 0]];
+    order.forEach((old, ni) => { start[old] = pos[ni]; pos.push(sAdd(pos[ni], types[old] === "X" ? [1, 0] : [0, 1])); });
+    return { start, per:nx + nu, nx, nu };
+  }
+  function permOn(){ const T = S.T; return !!(T.res && IDX.full != null && S.step >= IDX.full && curId() !== "grid"); }
+  function placeOf(t){
+    const T = S.T, res = T.res;
+    let x = t.at.x, y = t.at.y;
+    if(res && permOn()){
+      const pc = res.pc, pr = res.pr, x0 = res.bx[0], y0 = res.by[0];
+      if(pc) x = sAdd(x0, pc.start[res.colOf[t.id]]);
+      if(pr) y = sAdd(y0, pr.start[res.rowOf[t.id]]);
+    }
+    return { x, y };
+  }
+  function tileTarget(t){
+    const X = G.X, u = G.u;
+    const big = X * u, one = u;
+    const dims = t.k === "sq" ? [big, big] : t.k === "st" ? [one, big] : [one, one];
+    if(t.at){
+      const p = placeOf(t), [w, h] = tsz(t.k, t.at.o);
+      const x0 = G.ox + sV(p.x, X) * u, y0 = G.oy + sV(p.y, X) * u, W0 = sV(w, X) * u, H0 = sV(h, X) * u;
+      return { cx:x0 + W0 / 2, cy:y0 + H0 / 2, w:dims[0], h:dims[1], rot:t.at.o === "h" ? 90 : 0, key:"m" + sK(p.x) + "|" + sK(p.y) + t.at.o };
+    }
+    const g = grpOf(t), gp = G.grp[g];
+    if(!gp) return { cx:-99, cy:-99, w:dims[0], h:dims[1], rot:0, key:"x" };
+    const list = trayT(g), i = Math.max(0, list.indexOf(t)), d = gp.d;
+    let dx, dy;
+    if(g === "sq"){ dx = i * .3; dy = i * .3; }
+    else if(g === "sp" || g === "sn"){ dx = (i % d.per) * 1.15; dy = Math.floor(i / d.per) * (X + .35); }
+    else { dx = Math.floor(i / d.hr) * 1.12; dy = (i % d.hr) * 1.12; }
+    return { cx:gp.x + dx * u + dims[0] / 2, cy:gp.y + dy * u + dims[1] / 2, w:dims[0], h:dims[1], rot:0, key:"t" + g + i };
+  }
+  function animTile(t, tg, now){
+    if(t.key !== tg.key){
+      if(t.d && !reduceMotion) t.an = { from:Object.assign({}, t.d), t0:now, dur:t.fd || 380, delay:t.dl || 0 };
+      t.key = tg.key; t.fd = 0; t.dl = 0;
+    }
+    let d = tg;
+    if(t.an){
+      const p = (now - t.an.t0 - t.an.delay) / t.an.dur;
+      if(p >= 1) t.an = null;
+      else {
+        const e = ease(clamp(p, 0, 1)), f = t.an.from;
+        d = { cx:lerp(f.cx, tg.cx, e), cy:lerp(f.cy, tg.cy, e), w:lerp(f.w, tg.w, e), h:lerp(f.h, tg.h, e), rot:lerp(f.rot, tg.rot, e), lift:p > 0 && p < 1 };
+        S.T.busy = true;
+      }
+    }
+    t.d = d;
+    return d;
+  }
+
+  /* ---------------- snapping ---------------- */
+  function overlapsT(x, y, w, h, P, X){
+    const ax = sV(x, X), ay = sV(y, X), aw = sV(w, X), ah = sV(h, X);
+    return P.some(p => { const [pw, ph] = tsz(p.k, p.at.o), bx = sV(p.at.x, X), by = sV(p.at.y, X);
+      return ax < bx + sV(pw, X) - EPS && bx < ax + aw - EPS && ay < by + sV(ph, X) - EPS && by < ay + ah - EPS; });
+  }
+  /* the nearest free place that touches the corner, an edge or another piece */
+  function snapT(t, o, wcx, wcy, lim){
+    const X = G.X, u = G.u, [w, h] = tsz(t.k, o), P = S.T.tiles.filter(p => p.at && p !== t);
+    const seen = new Set(), C = [];
+    const add = (x, y) => {
+      if(x[0] < 0 || x[1] < 0 || y[0] < 0 || y[1] < 0) return;
+      const k = sK(x) + "|" + sK(y); if(seen.has(k)) return; seen.add(k);
+      const cx = G.ox + (sV(x, X) + sV(w, X) / 2) * u, cy = G.oy + (sV(y, X) + sV(h, X) / 2) * u;
+      C.push({ x, y, o, d:Math.hypot(cx - wcx, cy - wcy), cx, cy });
+    };
+    add([0, 0], [0, 0]);
+    P.forEach(p => {
+      const [pw, ph] = tsz(p.k, p.at.o), x1 = sAdd(p.at.x, pw), y1 = sAdd(p.at.y, ph);
+      add(x1, p.at.y); add(x1, sSub(y1, h)); add(p.at.x, y1); add(sSub(x1, w), y1);
+      add(sSub(p.at.x, w), p.at.y); add(p.at.x, sSub(p.at.y, h));
+      add(x1, [0, 0]); add([0, 0], y1);
+    });
+    C.sort((a, b) => a.d - b.d);
+    const L = lim || Math.max(u * 1.8, 30);
+    for(const c of C){
+      if(c.d > L) break;
+      if(overlapsT(c.x, c.y, w, h, P, X)) continue;
+      const pw = sV(w, X) * u, ph = sV(h, X) * u;
+      if(c.cx + pw / 2 > G.W + 2 || c.cy + ph / 2 > G.H + 2) continue;
+      return c;
+    }
+    return null;
+  }
+
+  /* ---------------- the grid the pieces make ---------------- */
+  function gridOf(P, X, full){
+    const xs = new Map(), ys = new Map();
+    P.forEach(t => { const [w, h] = tsz(t.k, t.at.o); xs.set(sK(t.at.x), t.at.x); xs.set(sK(sAdd(t.at.x, w)), sAdd(t.at.x, w)); ys.set(sK(t.at.y), t.at.y); ys.set(sK(sAdd(t.at.y, h)), sAdd(t.at.y, h)); });
+    const ord = m => [...m.values()].sort((a, b) => sV(a, X) - sV(b, X));
+    const bx = ord(xs), by = ord(ys);
+    const types = arr => { const out = []; for(let i = 0; i + 1 < arr.length; i++){ const d = sSub(arr[i + 1], arr[i]); if(sEq(d, [1, 0])) out.push("X"); else if(sEq(d, [0, 1])) out.push("U"); else return null; } return out; };
+    const cols = types(bx), rows = types(by);
+    if(!cols || !rows) return null;
+    const ci = new Map(bx.map((a, i) => [sK(a), i])), ri = new Map(by.map((a, i) => [sK(a), i]));
+    const colOf = {}, rowOf = {}, occ = new Set(), bad = [];
+    P.forEach(t => {
+      const [w, h] = tsz(t.k, t.at.o), c = ci.get(sK(t.at.x)), r = ri.get(sK(t.at.y));
+      if(c == null || r == null || sK(bx[c + 1]) !== sK(sAdd(t.at.x, w)) || sK(by[r + 1]) !== sK(sAdd(t.at.y, h))){ bad.push(t); return; }
+      colOf[t.id] = c; rowOf[t.id] = r; occ.add(c + "," + r);
+    });
+    if(bad.length) return { bad };
+    return { bx, by, cols, rows, colOf, rowOf, occ };
+  }
+  const say = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  function trayWords(left){
+    const c = { sq:0, sp:0, sn:0, up:0, un:0 }; left.forEach(t => { c[grpOf(t)]++; });
+    const ws = []; if(c.sq) ws.push(say(c.sq, "square")); if(c.sp) ws.push(say(c.sp, "strip")); if(c.sn) ws.push(say(c.sn, "taken-away strip"));
+    if(c.up) ws.push(say(c.up, "one")); if(c.un) ws.push(say(c.un, "taken-away one"));
+    return ws.length > 1 ? ws.slice(0, -1).join(", ") + " and " + ws[ws.length - 1] : ws[0];
+  }
+  /* Check: is it one rectangle, are the signs right, is it the side given? */
+  function checkT(silent){
+    const q = S.q, T = S.T, X = G.X, l = q.l;
+    const fail = (txt, hot) => { if(!silent){ T.msg = { txt, ok:false }; T.hot = hot && hot.length ? new Set(hot.map(t => t.id)) : null; } return null; };
+    const left = trayT();
+    if(left.length) return fail(`Use every piece: ${trayWords(left)} ${left.length === 1 ? "is" : "are"} still in the tray.`, left);
+    const P = T.tiles;
+    if(!P.length) return fail("Drag the pieces onto the board.");
+    const g = gridOf(P, X);
+    const area = Xv => P.reduce((s, t) => { const [w, h] = tsz(t.k, t.at.o); return s + sV(w, Xv) * sV(h, Xv); }, 0);
+    if(g && !g.bad){
+      const W0 = Xv => sV(g.bx[g.bx.length - 1], Xv) - sV(g.bx[0], Xv), H0 = Xv => sV(g.by[g.by.length - 1], Xv) - sV(g.by[0], Xv);
+      if([X, X + .731].some(Xv => Math.abs(area(Xv) - W0(Xv) * H0(Xv)) > 1e-6)) return fail("Not a rectangle yet: fill the gaps and square off the corners.");
+    } else {
+      /* not lined up: a gap, or a piece across a row */
+      return fail(g && g.bad ? "Not a rectangle yet: line the pieces up in rows and columns." : "Not a rectangle yet: fill the gaps and square off the corners.", g && g.bad);
+    }
+    const { cols, rows, colOf, rowOf } = g;
+    const cS = cols.map(() => 0), rS = rows.map(() => 0);
+    for(const t of P){
+      if(t.k !== "st") continue;
+      const c = colOf[t.id], r = rowOf[t.id];
+      if(cols[c] === "U"){
+        if(cS[c] && cS[c] !== t.s) return fail("One column has a strip and a taken-away strip: they cancel. Every strip in a column must be the same colour.", P.filter(p => p.k === "st" && colOf[p.id] === c));
+        cS[c] = t.s;
+      } else {
+        if(rS[r] && rS[r] !== t.s) return fail("One row has a strip and a taken-away strip: they cancel. Every strip in a row must be the same colour.", P.filter(p => p.k === "st" && rowOf[p.id] === r));
+        rS[r] = t.s;
+      }
+    }
+    const uc = cols.map((c, i) => c === "U" ? cS[i] : 0).filter(Boolean), ur = rows.map((c, i) => c === "U" ? rS[i] : 0).filter(Boolean);
+    if(new Set(uc).size > 1 || new Set(ur).size > 1){
+      const odd = new Set(uc).size > 1 ? P.filter(p => p.k === "st" && cols[colOf[p.id]] === "U" && cS[colOf[p.id]] < 0) : P.filter(p => p.k === "st" && rows[rowOf[p.id]] === "U" && rS[rowOf[p.id]] < 0);
+      return fail("A strip and a taken-away strip side by side make nothing: that's a zero pair this rectangle doesn't need.", odd);
+    }
+    const badU = P.filter(t => t.k === "un" && t.s !== cS[colOf[t.id]] * rS[rowOf[t.id]]);
+    if(badU.length){
+      const want = cS[colOf[badU[0].id]] * rS[rowOf[badU[0].id]];
+      return fail(want < 0 ? "Those ones should be taken away: a strip times a taken-away strip is taken away." : "Those ones should be positive: two taken-aways multiply to a positive.", badU);
+    }
+    const nXc = cols.filter(c => c === "X").length, nXr = rows.filter(c => c === "X").length;
+    const f = { k:1, sx:nXr, sn:(ur[0] || 1) * (rows.length - nXr), tx:nXc, tn:(uc[0] || 1) * (cols.length - nXc) };
+    if(q.side && !(f.sx === q.sx && f.sn === q.sn)){
+      const sS = facS(q.sn, l, q.sx);
+      if(f.tx === q.sx && f.tn === q.sn) return fail(`It's a rectangle, but ${MX(sS)} runs along the top: turn it round so the side given goes down the left.`);
+      return fail(`It's a rectangle, but its height is ${MX(facS(f.sn, l, f.sx))}: build it ${MX(sS)} high, on the side given.`);
+    }
+    const res = Object.assign(g, { f, cS, rS });
+    const g1 = gcd(f.sx, f.sn), g2 = gcd(f.tx, f.tn);
+    res.pr = g1 > 1 ? regroup(rows, g1) : null;
+    res.pc = g2 > 1 ? regroup(cols, g2) : null;
+    return res;
+  }
+  function lockT(res, how){
+    const q = S.q, T = S.T, l = q.l;
+    T.locked = true; T.res = res; T.hot = null; q.got = res.f;
+    const sS = MX(facS(res.f.sn, l, res.f.sx)), tS = MX(facS(res.f.tn, l, res.f.tx));
+    T.msg = { ok:true, txt:(how === "shown" ? "Here's one way: " : "✓ ") + (sameBr(res.f) ? `a square, ${sS} by ${sS}.` : `a rectangle, ${sS} by ${tS}.`) + (how === "shown" ? "" : " Locked in.") };
+    T.shown = how === "shown";
+    onLock();
+  }
+  function unlockT(){
+    const T = S.T; if(!T || !T.locked) return;
+    T.locked = false; T.res = null; T.shown = false; S.q.got = null; T.msg = null;
+    onLock();
+  }
+  /* "Show me": the pieces fly into a rectangle that works */
+  function solveT(){
+    const q = S.q, T = S.T;
+    if(!q.fac) return false;
+    const f = solveFac();
+    const vN = Math.abs(f.tn) * f.sx, vS = Math.sign(f.tn) || 1, hN = f.tx * Math.abs(f.sn), hS = Math.sign(f.sn) || 1;
+    const pos = (vS > 0 ? vN : 0) + (hS > 0 ? hN : 0);
+    setZero(pos - Math.max(q.k * q.b, 0));
+    const cum = n => { const out = [[0, 0]]; n.forEach(t => out.push(sAdd(out[out.length - 1], t === "X" ? [1, 0] : [0, 1]))); return out; };
+    const cols = [...Array(f.tx).fill("X"), ...Array(Math.abs(f.tn)).fill("U")], rows = [...Array(f.sx).fill("X"), ...Array(Math.abs(f.sn)).fill("U")];
+    const bx = cum(cols), by = cum(rows);
+    const pool = { sq:T.tiles.filter(t => t.k === "sq"), sp:T.tiles.filter(t => t.k === "st" && t.s > 0), sn:T.tiles.filter(t => t.k === "st" && t.s < 0), un:T.tiles.filter(t => t.k === "un") };
+    [pool.sp, pool.sn].forEach(a => a.sort((p, r) => (p.z ? 1 : 0) - (r.z ? 1 : 0)));
+    let n = 0;
+    const put = (t, c, r, o, base, step) => { if(!t) return; t.at = { x:bx[c], y:by[r], o }; t.dl = base + step * n++; t.fd = 560; };
+    T.tiles.forEach(t => { t.at = null; });
+    rows.forEach((rt, r) => cols.forEach((ct, c) => {
+      if(rt === "X" && ct === "X"){ n = 0; put(pool.sq.shift(), c, r, "v", 0, 0); }
+    }));
+    n = 0;
+    rows.forEach((rt, r) => cols.forEach((ct, c) => {
+      if(rt === "X" && ct === "U") put((vS > 0 ? pool.sp : pool.sn).shift(), c, r, "v", 140, 45);
+      if(rt === "U" && ct === "X") put((hS > 0 ? pool.sp : pool.sn).shift(), c, r, "h", 140, 45);
+    }));
+    const base = 160 + 45 * n; n = 0;
+    rows.forEach((rt, r) => cols.forEach((ct, c) => { if(rt === "U" && ct === "U") put(pool.un.shift(), c, r, "v", base, 28); }));
+    const res = checkT(true);
+    if(!res) return false;
+    lockT(res, "shown");
+    return true;
+  }
+  /* the corner: ones into every empty one-by-one cell, in reading order */
+  function fillOnes(max){
+    const q = S.q, T = S.T, X = G.X, left = trayT().filter(t => t.k === "un");
+    if(!left.length) return;
+    const P = placedT(), g = P.length ? gridOf(P, X) : null;
+    if(!g || g.bad){ T.msg = { txt:"Line the strips up first: the ones go in the corner they make.", ok:null }; return; }
+    const cells = [];
+    g.rows.forEach((rt, r) => g.cols.forEach((ct, c) => { if(rt === "U" && ct === "U" && !g.occ.has(c + "," + r)) cells.push([c, r]); }));
+    if(!cells.length){ T.msg = { txt:"There's no corner for the ones yet: put strips along two sides of the squares first.", ok:null }; return; }
+    let n = 0;
+    cells.slice(0, Math.min(max || 99, left.length)).forEach(([c, r], i) => { const t = left[i]; t.at = { x:g.bx[c], y:g.by[r], o:"v" }; t.dl = 30 * n++; t.fd = 360; });
+    const rem = left.length - n;
+    T.msg = rem && !max ? { txt:`The corner is full: ${say(rem, "one")} ${rem === 1 ? "doesn't" : "don't"} fit.`, ok:null } : null;
+    T.hot = null;
+    afterMove();
+  }
+  function clearT(){ const T = S.T; T.tiles.forEach(t => { t.at = null; t.dl = 0; }); setZero(0); T.msg = null; T.hot = null; unlockT(); afterMove(); }
+  /* a move made on the board: from the pieces step, it's now the building step */
+  function afterMove(){
+    const T = S.T;
+    if(!T.locked){ T.ext = T.ext || extTarget(); }
+    if(curId() === "area" && IDX.build != null){ S.tw = null; S.from = null; S.step = IDX.build; S.pr = 1; }
+    paintBar(); wake();
+  }
+
+  /* ---------------- the buttons beside the tray ---------------- */
+  function paintBar(){
+    const bar = $("tileBar"), q = S.q, T = S.T;
+    const on = tStory() && S.step > 0 && ["area", "build"].includes(curId());
+    bar.hidden = !on;
+    if(!on) return;
+    const L = T.locked;
+    $("tbCheck").hidden = L; $("tbAgain").hidden = !L;
+    $("tbFill").hidden = L; $("tbClear").hidden = L;
+    $("tbFill").disabled = !trayT().some(t => t.k === "un");
+    $("tbZero").hidden = L || !needsZero(q);
+    $("tbZn").textContent = T.zp; $("tbZm").disabled = !T.zp;
+  }
+
+  /* ---------------- drawing ---------------- */
+  function tileLayerOp(){
+    const id = curId(), k = S.step;
+    if(k === 0) return 0;
+    if(id === "area" && S.from == null) return ease(seg(S.pr, .15, .6));
+    if(id === "grid") return 1 - ease(seg(S.pr, 0, .4));
+    return 1;
+  }
+  function drawTiles(svg){
+    const T = S.T, now = performance.now();
+    T.busy = false;
+    G.tl = [];
+    const op = tileLayerOp();
+    if(op < .01){ T.tiles.forEach(t => { const tg = tileTarget(t); t.key = tg.key; t.d = tg; t.an = null; }); return; }
+    const g = E("g", { opacity:op.toFixed(3) }, svg);
+    const fs = G.fs, dragId = S.td && S.td.moved ? S.td.t.id : null;
+    const order = T.tiles.filter(t => t.at && t.id !== dragId).concat(T.tiles.filter(t => !t.at && t.id !== dragId)).concat(dragId ? [S.td.t] : []);
+    /* where a dragged piece would land */
+    if(S.td && S.td.moved && S.td.cand){
+      const c = S.td.cand, [w, h] = tsz(S.td.t.k, c.o), X = G.X, u = G.u;
+      E("rect", { x:G.ox + sV(c.x, X) * u, y:G.oy + sV(c.y, X) * u, width:sV(w, X) * u, height:sV(h, X) * u, rx:3, fill:"rgba(37,99,235,.10)", stroke:BLUE, "stroke-width":2, "stroke-dasharray":"6 4" }, g);
+    }
+    order.forEach(t => {
+      let d;
+      if(t.id === dragId){ d = S.td.disp; t.d = d; t.key = null; }
+      else d = animTile(t, tileTarget(t), now);
+      const gg = E("g", { transform:`translate(${d.cx.toFixed(1)},${d.cy.toFixed(1)}) rotate(${(d.rot || 0).toFixed(1)})`, "data-tile":t.id, "data-tray":t.at ? null : "1" }, g);
+      const lifted = t.id === dragId || d.lift;
+      if(lifted) E("rect", { x:-d.w / 2 + 3, y:-d.h / 2 + 5, width:d.w, height:d.h, rx:3, fill:"rgba(15,23,42,.18)" }, gg);
+      const kk = t.k === "sq" ? "k2" : t.k === "st" ? "k1" : "k0";
+      const hot = T.hot && T.hot.has(t.id);
+      E("rect", { x:-d.w / 2, y:-d.h / 2, width:Math.max(0, d.w), height:Math.max(0, d.h), rx:t.k === "un" ? 1.6 : 2.6,
+        fill:t.s < 0 ? "url(#hatch)" : FILL[kk], stroke:hot ? RED : t.s < 0 ? PINK : STROKE[kk], "stroke-width":hot ? 3 : t.k === "un" ? 1.2 : 1.6 }, gg);
+      if(t.z) E("rect", { x:-d.w / 2 + 1.8, y:-d.h / 2 + 1.8, width:Math.max(0, d.w - 3.6), height:Math.max(0, d.h - 3.6), rx:2, fill:"none", stroke:"#fff", "stroke-width":1.3, "stroke-dasharray":"2.5 2" }, gg);
+      if(t.k === "sq" && d.w > fs * 2.4 && (!t.at || !trayT("sq").length || true)) mtext(gg, S.q.l + "²", 0, 0, Math.min(fs * 1.2, d.w * .3), TEXT.k2, "middle", null, { "font-weight":"700" });
+      const sw = (d.rot || 0) > 45 ? [d.h, d.w] : [d.w, d.h];
+      G.tl.push({ t, x0:d.cx - sw[0] / 2, x1:d.cx + sw[0] / 2, y0:d.cy - sw[1] / 2, y1:d.cy + sw[1] / 2 });
+    });
+    if(T.busy) wake();
+  }
+
+  /* ---------------- dragging the pieces ---------------- */
+  const canBuild = () => tStory() && !S.T.locked && ["area", "build"].includes(curId()) && S.step > 0;
+  function tileHit(x, y){
+    if(!G || !G.tl) return null;
+    for(let i = G.tl.length - 1; i >= 0; i--){ const r = G.tl[i]; if(x >= r.x0 - 2 && x <= r.x1 + 2 && y >= r.y0 - 2 && y <= r.y1 + 2) return r.t; }
+    return null;
+  }
+  function tDown(x, y){
+    if(!canBuild()) return false;
+    const t = tileHit(x, y); if(!t) return false;
+    const d = t.d || tileTarget(t), o = t.at ? t.at.o : "v";
+    const W0 = o === "h" ? d.h : d.w, H0 = o === "h" ? d.w : d.h;
+    S.td = { t, sx:x, sy:y, moved:false, o, fx:clamp((x - (d.cx - W0 / 2)) / W0, 0, 1), fy:clamp((y - (d.cy - H0 / 2)) / H0, 0, 1), cand:null,
+      disp:Object.assign({}, d), was:t.at };
+    return true;
+  }
+  function tMove(x, y){
+    const td = S.td; if(!td) return;
+    if(!td.moved && Math.hypot(x - td.sx, y - td.sy) < 5) return;
+    td.moved = true;
+    const t = td.t, X = G.X, u = G.u;
+    const want = o => {
+      const [w, h] = tsz(t.k, o), W0 = sV(w, X) * u, H0 = sV(h, X) * u;
+      const fx = o === td.o ? td.fx : td.fy, fy = o === td.o ? td.fy : td.fx;
+      return [x - fx * W0 + W0 / 2, y - fy * H0 + H0 / 2];
+    };
+    let best = null;
+    (t.k === "st" ? ["v", "h"] : ["v"]).forEach(o => { const [cx, cy] = want(o), c = snapT(t, o, cx, cy); if(c && (!best || c.d < best.d)) best = c; });
+    const inTray = G.trayBox && x >= G.trayBox.x0 && y >= G.trayBox.y0;
+    td.cand = inTray ? null : best;
+    if(best && best.o !== td.o && t.k === "st"){ const f = td.fx; td.fx = td.fy; td.fy = f; td.o = best.o; }
+    const [cx, cy] = want(td.o), big = X * u;
+    const dims = t.k === "sq" ? [big, big] : t.k === "st" ? [u, big] : [u, u];
+    const rot0 = td.disp.rot || 0, rot1 = td.o === "h" ? 90 : 0;
+    td.disp = { cx, cy, w:dims[0], h:dims[1], rot:Math.abs(rot1 - rot0) < 2 ? rot1 : lerp(rot0, rot1, .35), lift:true };
+    if(Math.abs(td.disp.rot - rot1) > .5) wake();
+    wake();
+  }
+  function tUp(x, y){
+    const td = S.td; if(!td) return;
+    S.td = null;
+    const t = td.t, T = S.T;
+    if(!td.moved){
+      if(!t.at && t.k === "un"){ fillOnes(1); return; }
+      wake(); return;
+    }
+    const inTray = G.trayBox && x >= G.trayBox.x0 && y >= G.trayBox.y0;
+    t.d = td.disp; t.key = null;
+    if(td.cand && !inTray){ t.at = { x:td.cand.x, y:td.cand.y, o:td.cand.o }; t.fd = 220; }
+    else { t.at = null; t.fd = 320; }
+    T.msg = null; T.hot = null;
+    afterMove();
+  }
+  function tDbl(x, y){
+    if(!canBuild()) return false;
+    const t = tileHit(x, y); if(!t || !t.at) return false;
+    t.at = null; t.fd = 320; S.T.msg = null; S.T.hot = null; afterMove();
+    return true;
   }
 
   /* =====================================================================
@@ -1347,16 +2255,18 @@
      Back plays it in reverse.
      ===================================================================== */
   function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
-  const tw = s => [...String(s)].reduce((a, ch) => a + (ch === " " ? .27 : /[mw]/.test(ch) ? .8 : /[a-z]/.test(ch) ? .52 : SUPC.includes(ch) ? .36 : ch === "+" || ch === "−" || ch === "=" || ch === "×" || ch === "÷" ? .62 : ch === "(" || ch === ")" ? .33 : ch === "·" ? .3 : /[A-Z]/.test(ch) ? .66 : ch === "✓" || ch === "✗" ? .7 : .55), 0);
+  const tw = s => [...String(s)].reduce((a, ch) => a + (ch === "‹" || ch === "›" ? 0 : ch === " " ? .27 : /[mw]/.test(ch) ? .8 : /[a-z]/.test(ch) ? .52 : SUPC.includes(ch) ? .36 : ch === "+" || ch === "−" || ch === "=" || ch === "×" || ch === "÷" ? .62 : ch === "(" || ch === ")" ? .33 : ch === "·" ? .3 : /[A-Z]/.test(ch) ? .66 : ch === "✓" || ch === "✗" ? .7 : .55), 0);
   /* text with every letter in italics and real superscripts */
   function mtext(p, str, x, y, size, fill, anchor, op, extra){
     const t = E("text", Object.assign({ x:(+x).toFixed(1), y:(+y).toFixed(1), "font-size":size.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op }, extra || {}), p);
     let up = 0;
-    if(extra && extra["font-family"] === "var(--uiFont)"){ t.textContent = String(str); return t; }
-    String(str).split(/([a-z]|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/).forEach(s => {
+    if(extra && extra["font-family"] === "var(--uiFont)"){ t.removeAttribute("font-family"); t.style.fontFamily = "var(--uiFont)"; t.textContent = String(str); return t; }
+    /* ‹…› marks words set upright (a unit, m or cm) */
+    String(str).split(/(‹[^›]*›|[a-z]|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/).forEach(s => {
       if(!s) return;
       const at = {};
-      if(/^[a-z]$/.test(s)) at["font-style"] = "italic";
+      if(/^‹/.test(s)){ s = s.slice(1, -1); at["font-family"] = null; at.style = "font-family:var(--uiFont);font-weight:700"; }
+      else if(/^[a-z]$/.test(s)) at["font-style"] = "italic";
       if(/^[⁰¹²³⁴⁵⁶⁷⁸⁹]+$/.test(s)){ at["font-size"] = (size * .64).toFixed(1); at.dy = (-size * .38).toFixed(1); up = size * .38; s = unsup(s); }
       else if(up){ at.dy = up.toFixed(1); up = 0; }
       const sp = E("tspan", at, t); sp.textContent = s;
@@ -1406,7 +2316,7 @@
     const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
     const fs = clamp(Math.min(W / 46, H / 26), 11, 20) * fz;
     G = { W, H, fs, X:vNow(), hd:[], chips:[] };
-    if(S.q.tab === 1) geom1(); else geomQ();
+    if(S.q.tab === 1) geom1(); else if(S.R.story === "tiles") geomT(); else if(S.R.story === "grid") geomG(); else geomQ();
   }
   const hRows = x => clamp(Math.floor(x), 2, 6);
   function geomQ(){
@@ -1440,6 +2350,7 @@
     if(right){ trX0 = ox + rectW(xh) * u + chipSpan + gapR; trX1 = trX0 + trayW(xh) * u; ty = oy; }
     else { trX0 = 0; trX1 = W; ty = oy + rectH(xh) * u + gapB; }
     Object.assign(G, { u, ox, oy, ty, K, chipX, chipW, chips, right });
+    G.frame = q.side ? { x:ox, y:oy, w:(X + Math.abs(q.tp || 0)) * u, h:(X + Math.abs(q.sd || 0)) * u } : null;
     G.cox = k => ox + k * (X + P + 1.6) * u;
     /* where notes about the whole rectangle go */
     G.info = right ? { x:(trX0 + trX1) / 2, y:oy + fs * 1.2, dy:fs * 2.2 } : { x:ox + rectW(X) * u / 2, y:oy + rectH(X) * u + fs * 2.9, dy:fs * 2 };
@@ -1497,11 +2408,13 @@
       const ry = RY0 + fs * 2.9 + Math.max(0, (RH - fs * 6.1 - hU(xh) * u) * .35);
       const xs = []; let acc = 0; q.ws.forEach(w => { xs.push(acc); acc += len(w, X); });
       Object.assign(G, { u, rx, ry, hPx:hU(X) * u, wPx:wU(X) * u, wx:xs.map(a => rx + a * u), wlen:q.ws.map(w => len(w, X) * u) });
+      G.frame = { x:rx, y:ry, w:wU(X) * u, h:hU(X) * u };
     } else {
       const shW = Math.max(fs * 3.4, tw(hs) * fs * 1.3 + fs * 1.2);
       const cw = clamp((RW - shW - fs * 2) / n, fs * 3.2, fs * 7.5), ch = clamp(RH * .3, fs * 2.6, fs * 4.4);
       const gx = RX0 + shW + Math.max(fs * .3, (RW - shW - n * cw) / 2), gy = RY0 + fs * 3 + Math.max(0, (RH - fs * 6.4 - ch) * .4);
       Object.assign(G, { gx, gy, cw, ch, shW });
+      G.frame = { x:gx, y:gy, w:n * cw, h:ch };
     }
   }
 
@@ -1512,7 +2425,8 @@
   const piece = (t, id, pos, extra) => Object.assign({ t, id, z:2 }, pos, extra || {});
   function sceneOf(k){
     if(k <= 0 || !ST[k]) return new Map();
-    return S.q.tab === 1 ? scene1(ST[k].id) : sceneQ(ST[k].id);
+    const id = ST[k].id;
+    return S.q.tab === 1 ? scene1(id) : S.R.story === "tiles" ? sceneT(id) : S.R.story === "grid" ? sceneG(id) : sceneQ(id);
   }
 
   /* ---------------- quadratics ---------------- */
@@ -1542,6 +2456,7 @@
     const trayZero = (g, i) => grouped ? G.grp.z(g, i) : G.pile.z(g * 2 * R.Z + i);
     const trayUnit = (g, n) => grouped ? G.grp.un(g, n) : G.pile.un(g * R.C + n);
     const traySq = g => grouped ? G.grp.sq(g) : G.pile.sq(g);
+    if(q.side && G.frame) put(m, { t:"frame", id:"fr", x:G.frame.x, y:G.frame.y, w:G.frame.w, h:G.frame.h, art:q.ctx.art, z:0, fw:[.28, .36] });
     for(let g = 0; g < K; g++){
       /* the square */
       const sp = sqIn ? { cx:G.cox(g) + X * u / 2, cy:oy + X * u / 2 } : traySq(g);
@@ -1686,24 +2601,18 @@
         }
       }
     }
-    const showAns = ["ans", "mis"].includes(id) || (["read"].includes(id) && q.mode === "cfx") || id === "perim" || id === "num";
+    const showAns = ["ans", "mis"].includes(id);
     const span = G.cox(K - 1) + (X + Math.abs(q.tp || 0)) * u - G.cox(0);
     const ansXY = { x:G.cox(0) + span / 2, y:oy + (X + Math.abs(q.sd || 0)) * u + fs * 1.6 };
     if(showAns || (id === "read" && q.mode !== "tries")){
-      put(m, { t:"pill", id:"ans", cx:ansXY.x, cy:ansXY.y, txt:quadAns(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.25, .6] });
+      put(m, { t:"pill", id:"ans", cx:ansXY.x, cy:ansXY.y, txt:q.side ? rectStr(q) : ansStr(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.25, .6] });
     }
     if(id === "mis" && R.mis){
       put(m, { t:"pill", id:"mis", cx:G.right ? G.info.x : ansXY.x, cy:G.right ? G.info.y : ansXY.y + fs * 2.2, txt:R.mis.str + " ✗", sz:fs * 1.05, fill:RED, z:8, fw:[.2, .55] });
     }
     if(id === "perim" || id === "num"){
-      const c0 = G.cox(0), wR = (X + Math.abs(q.tp)) * u, hR = (X + Math.abs(q.sd)) * u;
-      put(m, { t:"box", id:"po", cx:c0 + wR / 2, cy:oy + hR / 2, w:wR + 16, h:hR + 16, stroke:ORANGE, sw:3, dash:"8 5", rx:8, z:4, fw:[.1, .45] });
-      put(m, { t:"lbl", id:"pR", cx:c0 + wR + fs * .9, cy:oy + hR / 2, txt:facS(q.sd, l), sz:fs * 1.05, col:ORANGE, anchor:"start", z:5, bg:true, fw:[.3, .6] });
-      put(m, { t:"lbl", id:"pB", cx:c0 + wR / 2, cy:oy + hR + fs * 1.0, txt:facS(q.tp, l), sz:fs * 1.05, col:ORANGE, z:5, bg:true, fw:[.3, .6] });
-      const ptxt = id === "perim" ? `P = 4${l} ${q.b < 0 ? "−" : "+"} ${Math.abs(2 * q.b)} ${q.prob.u}`
-        : `${l} = 10: ${10 + q.sd} × ${10 + q.tp} = ${(10 + q.sd) * (10 + q.tp)} ${q.prob.u}², P = ${2 * (20 + q.b)} ${q.prob.u}`;
       m.delete("ans");
-      put(m, { t:"pill", id:"pp" + id, cx:G.right ? G.info.x : c0 + wR / 2, cy:G.right ? G.info.y : oy + hR + fs * 2.9, txt:ptxt, sz:fs * 1.0, fill:id === "perim" ? ORANGE : GREEN, z:8, fw:[.4, .8] });
+      perimSprites(m, G.cox(0), oy, (X + Math.abs(q.tp)) * u, (X + Math.abs(q.sd)) * u, q, id);
     }
     /* the grid: the same products without the scale */
     if(id === "grid"){
@@ -1718,7 +2627,7 @@
         const txt = deg === 2 ? l + "²" : deg === 1 ? cxS(c, l) : minus(c);
         put(m, { t:"cell", id:`gc${i}${j}`, cx:x0 + (j + .5) * cw, cy:y0 + (i + .5) * chh, w:cw, h:chh, k:kd, neg:c < 0, txt, sz:fs * 1.3, z:2, fw:[.45 + .08 * (i * 2 + j), .8 + .05 * (i * 2 + j)] });
       }
-      put(m, { t:"pill", id:"gA", cx:x0 + cw, cy:y0 + 2 * chh + fs * 1.6, txt:quadAns(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.7, .95] });
+      put(m, { t:"pill", id:"gA", cx:x0 + cw, cy:y0 + 2 * chh + fs * 1.6, txt:ansStr(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.7, .95] });
     }
     /* the handles: drag x */
     if(sqIn && id !== "grid"){
@@ -1795,6 +2704,17 @@
       const y = G.rowY(tm.length - 1) + ts * 1.5;
       put(m, { t:"pill", id:"ckp", cx:G.tx0 + ts * 3, cy:Math.min(y, (G.stacked ? G.R0.y : G.H) - fs * 1.2), txt:"nothing else in every width ✓", sz:fs * .95, fill:GREEN, ui:true, z:8, fw:[.4, .8] });
     }
+    /* one side given: the thing itself is on the board from the start, its side labelled */
+    if(q.side && G.frame){
+      const F = G.frame;
+      put(m, { t:"frame", id:"fr", x:F.x, y:F.y, w:F.w, h:F.h, art:q.ctx.art, z:0, fw:[.28, .36] });
+      if(!rectOn){
+        const ax = F.x - fs * .45;
+        put(m, { t:"line", id:"SA", x1:ax, y1:F.y, x2:ax, y2:F.y + F.h, col:INK, tick:true, z:3, fw:[.3, .6] });
+        put(m, { t:"lbl", id:"SL", cx:ax - fs * .5, cy:F.y + F.h / 2, txt:hs, sz:fs * 1.08, col:INK, anchor:"end", z:5, fw:[.3, .6] });
+        put(m, { t:"lbl", id:"fQ", cx:F.x + F.w / 2, cy:F.y - fs * 1.1, txt:"?", sz:fs * 1.2, col:BLUE, z:5, fw:[.35, .7] });
+      }
+    }
     /* the rectangle */
     if(rectOn){
       const hx = G.tx0 + hk.length * ts * 1.16 + ts * .2, hlab = { cx:hx + tw("= " + hs) * G.fl * .55, cy:G.hbY };
@@ -1840,13 +2760,14 @@
       const cy = q.scale ? Math.min(G.ry + G.hPx + fs * 1.7, G.R0.y + G.R0.h - fs * 1.1) : Math.min(G.gy + G.ch + fs * 1.8, G.R0.y + G.R0.h - fs * 1.1);
       put(m, { t:"pill", id:"MP", cx, cy, txt:R.mis.str + (R.mis.same ? ": not fully factorised" : " ✗"), sz:fs * 1.0, fill:RED, z:8, fw:[.2, .55] });
     }
+    if((id === "perim" || id === "num") && G.frame){ m.delete("ANS"); perimSprites(m, G.frame.x, G.frame.y, G.frame.w, G.frame.h, q, id); }
     return m;
   }
 
   /* =====================================================================
      BLENDING TWO SCENES
      ===================================================================== */
-  const NUMF = ["cx", "cy", "w", "h", "rot", "o", "sz", "x1", "y1", "x2", "y2", "d"];
+  const NUMF = ["cx", "cy", "x", "y", "w", "h", "rot", "o", "sz", "x1", "y1", "x2", "y2", "d"];
   function mix(a, b, t, o){
     const r = Object.assign({}, t < .5 ? a : b);
     Object.assign(r, b);
@@ -1892,6 +2813,11 @@
           fill:s.neg ? "url(#hatch)" : FILL[s.k], stroke:s.neg ? PINK : STROKE[s.k], "stroke-width":s.t === "un" ? 1.1 : 1.5 }, g);
         if(s.zero) E("rect", { x:-s.w / 2 + 1.5, y:-s.h / 2 + 1.5, width:s.w - 3, height:s.h - 3, rx:2, fill:"none", stroke:"#fff", "stroke-width":1.2, "stroke-dasharray":"2 2" }, g);
         if(s.t === "sq" && s.w > fs * 2.4) mtext(g, (s.neg ? "−" : "") + S.q.l + "²", 0, 0, Math.min(fs * 1.25, s.w * .3), s.neg ? PINKD : TEXT.k2, "middle", null, { "font-weight":"700" });
+        return;
+      }
+      case "frame": {
+        if(s.w < 2 || s.h < 2) return;
+        drawArt(svg, s.art, s.x, s.y, s.w, s.h, o);
         return;
       }
       case "slot": {
@@ -1984,7 +2910,9 @@
     const B = sceneOf(S.step);
     const sps = blend(A, B, S.pr);
     G.chips = [];
-    sps.forEach(s => drawSp(svg, s));
+    sps.filter(s => (s.z || 0) < 2).forEach(s => drawSp(svg, s));
+    if(S.q.tab !== 1 && S.R.story === "tiles" && S.T) drawTiles(svg);
+    sps.filter(s => (s.z || 0) >= 2).forEach(s => drawSp(svg, s));
     /* the handles, on top */
     const ho = S.tw ? (S.tw.dir > 0 ? seg(S.pr, .6, 1) : 1) : 1;
     G.hd.forEach(h => {
@@ -1999,6 +2927,190 @@
       E("path", { d:dd, fill:"none", stroke:INK, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }, hg);
       h.r = hr;
     });
+  }
+  /* =====================================================================
+     SCENES FOR THE NEW STORIES: the tiles (the pieces themselves are drawn
+     by drawTiles; these are the edges, frames, braces and answers) and the
+     grid (non-monic without the tiles).
+     ===================================================================== */
+  /* the perimeter, for a real thing: an orange outline round it */
+  function perimSprites(m, x0, y0, w, h, q, id, ext){
+    const fs = G.fs, p = perimOf(q), u = `‹${q.ctx.u}›`, e = ext || 0;
+    put(m, { t:"box", id:"po", cx:x0 + w / 2, cy:y0 + h / 2, w:w + (e ? 6 : 16) + 2 * e, h:h + (e ? 6 : 16) + 2 * e, stroke:ORANGE, sw:3, dash:"8 5", rx:8, z:4, fw:[.1, .45] });
+    put(m, { t:"lbl", id:"pR", cx:x0 + w + e + fs * .9, cy:y0 + h / 2, txt:p.sideS, sz:fs * 1.05, col:ORANGE, anchor:"start", z:5, bg:true, fw:[.3, .6] });
+    put(m, { t:"lbl", id:"pB", cx:x0 + w / 2, cy:y0 + h + e + fs * 1.0, txt:p.otherS, sz:fs * 1.05, col:ORANGE, z:5, bg:true, fw:[.3, .6] });
+    const txt = id === "perim" ? `P = ${p.P} ${u}` : `${q.l} = 10: ${p.a} × ${p.w} = ${p.area} ${u}², P = ${p.pv} ${u}`;
+    put(m, { t:"pill", id:"pp" + id, cx:x0 + w / 2, cy:Math.min(y0 + h + e + fs * 2.9, G.H - fs * 1.2), txt, sz:fs * 1.0, fill:id === "perim" ? ORANGE : GREEN, z:8, fw:[.4, .8] });
+  }
+  /* a 2 × 2 grid for (sx x + sn)(tx x + tn), centred at (cx, cy) */
+  function gridCells(m, f, l, cx, cy, fw0){
+    const fs = G.fs, k = f.k || 1;
+    const texts = [polyStr([0, 0, f.sx * f.tx], l), cxS(f.sx * f.tn, l), cxS(f.sn * f.tx, l), minus(f.sn * f.tn)];
+    const cw = clamp(Math.max(...texts.map(tw)) * fs * 1.35 + fs * 2, fs * 4.2, fs * 8), chh = clamp(G.H * .2, fs * 2.6, fs * 4.6);
+    const x0 = cx - cw, y0 = cy - chh;
+    const tops = [cxS(f.tx, l), sgnd(f.tn)], sides = [cxS(f.sx, l), sgnd(f.sn)];
+    tops.forEach((t, j) => put(m, { t:"lbl", id:"gT" + j, cx:x0 + (j + .5) * cw, cy:y0 - fs * 1.0, txt:t, sz:fs * 1.25, col:j && f.tn < 0 ? PINKD : INK, z:5, fw:[fw0, fw0 + .4] }));
+    sides.forEach((t, i) => put(m, { t:"lbl", id:"gS" + i, cx:x0 - fs * .8, cy:y0 + (i + .5) * chh, txt:t, sz:fs * 1.25, col:i && f.sn < 0 ? PINKD : INK, anchor:"end", z:5, fw:[fw0, fw0 + .4] }));
+    const vals = [[f.sx * f.tx, 2], [f.sx * f.tn, 1], [f.sn * f.tx, 1], [f.sn * f.tn, 0]];
+    vals.forEach(([c, deg], n) => {
+      const i = n >> 1, j = n & 1, txt = deg === 2 ? polyStr([0, 0, c], l) : deg === 1 ? cxS(c, l) : minus(c);
+      put(m, { t:"cell", id:`gc${i}${j}`, cx:x0 + (j + .5) * cw, cy:y0 + (i + .5) * chh, w:cw, h:chh, k:KIND[deg], neg:c < 0, txt, sz:Math.min(fs * 1.3, cw * .8 / Math.max(.8, tw(txt))), z:2, fw:[fw0 + .05 + .08 * n, fw0 + .4 + .05 * n] });
+    });
+    return { x0, y0, cw, chh };
+  }
+
+  /* ---------------- the tiles ---------------- */
+  function sceneT(id){
+    const m = new Map(), q = S.q, T = S.T, u = G.u, X = G.X, fs = G.fs, l = q.l, ox = G.ox, oy = G.oy;
+    const at = ST.findIndex(s => s.id === id), past = nm => IDX[nm] != null && at >= IDX[nm];
+    const res = T.res, shown = T.locked && res && at >= IDX.build && id !== "grid";
+    if(id === "grid"){
+      const f = rectOf(q);
+      const gd = gridCells(m, f, l, G.W / 2, G.H / 2 - fs, .35);
+      put(m, { t:"pill", id:"gA", cx:G.W / 2, cy:gd.y0 + 2 * gd.chh + fs * 1.6, txt:ansStr(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.7, .95] });
+      return m;
+    }
+    /* the corner of the board: two edges to build against */
+    if(!shown){
+      const L = (X + 2.2) * u;
+      put(m, { t:"line", id:"mT", x1:ox - 3, y1:oy - 3, x2:ox + L, y2:oy - 3, col:"#94a3b8", sw:4, z:1, fw:[.15, .5] });
+      put(m, { t:"line", id:"mL", x1:ox - 3, y1:oy - 3, x2:ox - 3, y2:oy + L, col:"#94a3b8", sw:4, z:1, fw:[.15, .5] });
+      if(!placedT().length && !q.side) put(m, { t:"lbl", id:"mH", cx:ox + L * .5, cy:oy + L * .45, txt:"build here", sz:fs * .9, col:"#94a3b8", ui:true, z:1, fw:[.4, .8] });
+    }
+    /* one side given: the thing, with that side marked down the left */
+    if(q.side && G.frame){
+      const F = G.frame;
+      put(m, { t:"frame", id:"fr", x:F.x, y:F.y, w:F.w, h:F.h, art:q.ctx.art, z:0, fw:[.28, .36] });
+      if(!past("read")){
+        const ax = F.x - fs * .55;
+        put(m, { t:"line", id:"axS", x1:ax, y1:F.y, x2:ax, y2:F.y + F.h, col:INK, tick:true, z:3, fw:[.3, .6] });
+        put(m, { t:"lbl", id:"lxS", cx:ax - fs * .5, cy:F.y + F.h / 2, txt:facS(q.sn, l, q.sx), sz:fs * 1.08, col:INK, anchor:"end", z:5, fw:[.3, .6] });
+        put(m, { t:"lbl", id:"giv", cx:ax - fs * .5, cy:F.y - fs * .9, txt:"one side", sz:fs * .8, col:SOFT, anchor:"end", z:5, ui:true, fw:[.4, .8] });
+        put(m, { t:"lbl", id:"fQ", cx:F.x + F.w / 2, cy:F.y - fs * 1.25, txt:"?", sz:fs * 1.25, col:BLUE, z:5, fw:[.35, .7] });
+      }
+    }
+    /* the tray's names: what's still in it */
+    if(["area", "build"].includes(id) && !T.locked){
+      const names = { sq:n => polyStr([0, 0, n], l), sp:n => cxS(n, l), sn:n => cxS(-n, l), up:n => String(n), un:n => minus(-n) };
+      Object.keys(G.grp).forEach(g => {
+        const gp = G.grp[g], n = trayT(g).length;
+        const txt = n ? names[g](n) : "";
+        if(txt) put(m, { t:"lbl", id:"tl" + g, cx:gp.x + gp.w / 2, cy:gp.y + gp.h + fs * .85, txt, sz:fs * .98, col:g === "sq" ? TEXT.k2 : g[0] === "s" ? (g === "sn" ? PINKD : TEXT.k1) : (g === "un" ? PINKD : TEXT.k0), z:5, fw:[.4, .8] });
+      });
+    }
+    if(id === "none") put(m, { t:"pill", id:"nn", cx:G.info.x, cy:Math.min(G.info.y, G.H - fs * 1.2), txt:"no rectangle closes: it doesn't factorise", sz:fs * .95, fill:RED, ui:true, z:8, fw:[.4, .8] });
+    if(!shown) return m;
+    /* the rectangle, locked in */
+    const f = res.f, x0 = ox + sV(res.bx[0], X) * u, y0 = oy + sV(res.by[0], X) * u;
+    const w = (sV(res.bx[res.bx.length - 1], X) - sV(res.bx[0], X)) * u, h = (sV(res.by[res.by.length - 1], X) - sV(res.by[0], X)) * u;
+    const perimOn = id === "perim" || id === "num";
+    if(!perimOn) put(m, { t:"box", id:"lockO", cx:x0 + w / 2, cy:y0 + h / 2, w:w + 8, h:h + 8, stroke:GREEN, sw:3.2, rx:6, z:4, fw:[.1, .45] });
+    const fullOn = past("full");
+    if(past("read")){
+      const g1 = gcd(f.sx, f.sn), g2 = gcd(f.tx, f.tn);
+      const topT = fullOn && g2 > 1 ? g2 + bin(f.tn / g2, l, f.tx / g2) : facS(f.tn, l, f.tx);
+      const sideT = fullOn && g1 > 1 ? g1 + bin(f.sn / g1, l, f.sx / g1) : facS(f.sn, l, f.sx);
+      const by = y0 - fs * 1.2, bx = x0 - fs * 1.2;
+      put(m, { t:"brh", id:"bT", x1:x0 + 1, x2:x0 + w - 1, y1:by, d:-fs * .5, col:"#64748b", z:3, fw:[.2, .55] });
+      put(m, { t:"lbl", id:"bTL" + (fullOn && g2 > 1 ? "f" : ""), cx:x0 + w / 2, cy:by - fs * 1.05, txt:topT, sz:fs * 1.1, col:INK, z:5, bg:true, fw:[.3, .65] });
+      put(m, { t:"brv", id:"bS", y1:y0 + 1, y2:y0 + h - 1, x1:bx, d:-fs * .5, col:"#64748b", z:3, fw:[.2, .55] });
+      put(m, { t:"lbl", id:"bSL" + (fullOn && g1 > 1 ? "f" : ""), cx:bx - fs * .75, cy:y0 + h / 2, txt:sideT, sz:fs * 1.1, col:INK, anchor:"end", z:5, bg:true, fw:[.3, .65] });
+      /* equal rectangles: the side with a common factor, cut into that many groups */
+      if(fullOn && id !== "mis"){
+        if(res.pc) for(let k = 1; k < g2; k++){ const xx = x0 + k * sV([res.pc.nx, res.pc.nu], X) * u;
+          put(m, { t:"line", id:"cut" + k, x1:xx, y1:y0 - 6, x2:xx, y2:y0 + h + 6, col:ORANGE, sw:3, dash:"7 5", z:6, fw:[.55, .85] }); }
+        if(res.pr) for(let k = 1; k < g1; k++){ const yy = y0 + k * sV([res.pr.nx, res.pr.nu], X) * u;
+          put(m, { t:"line", id:"cuth" + k, x1:x0 - 6, y1:yy, x2:x0 + w + 6, y2:yy, col:ORANGE, sw:3, dash:"7 5", z:6, fw:[.55, .85] }); }
+      }
+    }
+    const ansXY = { x:x0 + w / 2, y:Math.min(y0 + h + fs * 1.7, G.H - fs * 1.2) };
+    if(!perimOn && past("read")){
+      const txt = fullOn ? ansStr(q) : prodTxt(f, l);
+      put(m, { t:"pill", id:"ans" + (fullOn ? "f" : ""), cx:ansXY.x, cy:ansXY.y, txt, sz:fs * 1.15, fill:GREEN, z:8, fw:[.25, .6] });
+    }
+    if(id === "mis" && S.R.mis) put(m, { t:"pill", id:"mis", cx:ansXY.x, cy:Math.min(ansXY.y + fs * 2.2, G.H - fs * 1.2), txt:S.R.mis.str + (S.R.mis.same ? ": not fully" : " ✗"), sz:fs * 1.05, fill:RED, z:8, fw:[.2, .55] });
+    if(perimOn) perimSprites(m, x0, y0, w, h, q, id);
+    /* drag x: the end of the first x column, and of the first x row */
+    if(id === "ans"){
+      const ci = res.cols.indexOf("X"), ri = res.rows.indexOf("X");
+      const permX = permOn() && res.pc ? sAdd(res.bx[0], res.pc.start[ci]) : res.bx[ci];
+      const e1 = sAdd(permX, [1, 0]);
+      G.hd.push({ x:ox + sV(e1, X) * u, y:y0 - fs * .45, vert:false, ox, coef:e1[0], start:e1[1] });
+      const permY = permOn() && res.pr ? sAdd(res.by[0], res.pr.start[ri]) : res.by[ri];
+      const e2 = sAdd(permY, [1, 0]);
+      G.hd.push({ x:x0 - fs * .45, y:oy + sV(e2, X) * u, vert:true, oy, coef:e2[0], start:e2[1] });
+    }
+    return m;
+  }
+
+  /* ---------------- the grid (non-monic, no tiles) ---------------- */
+  function geomG(){
+    const q = S.q, R = S.R, g = R.g, f = g.f, fs = G.fs, W = G.W, H = G.H, l = q.l;
+    const texts = [polyStr([0, 0, g.a], l), cxS(g.m, l), cxS(g.n, l), minus(g.c), cxS(g.b, l)];
+    const cw = clamp(Math.max(...texts.map(tw)) * fs * 1.35 + fs * 2, Math.max(fs * 4.6, W * .1), fs * 9);
+    const ch = clamp(H * .19, fs * 3, fs * 5);
+    const chips = !q.side;
+    const chipW = chips ? fs * Math.max(6, Math.max(...g.pairs.map(p => tw(pairTxt(p) + " → " + minus(p[0] + p[1])))) * .95 + 2.6) : 0;
+    const sideW = fs * 1.3 * Math.max(tw(cxS(f.sx, l)), tw(sgnd(f.sn)), 1.2) + fs * (q.side ? 2.4 : 1.6);
+    const total = sideW + 2 * cw + (chips ? fs * 2 + chipW : 0);
+    const gx = Math.max(sideW, (W - total) / 2 + sideW), gy = fs * (q.side ? 4.9 : 4.2) + Math.max(0, (H - fs * 4.2 - 2 * ch - fs * 5) * .4);
+    Object.assign(G, { gx, gy, cw, ch, chipX:gx + 2 * cw + fs * 2, chipW, chips });
+    const pad = fs * .9;
+    G.frame = q.side ? { x:gx - pad, y:gy - pad, w:2 * cw + 2 * pad, h:2 * ch + 2 * pad } : null;
+    G.info = { x:gx + cw, y:gy + 2 * ch + fs * 2.4, dy:fs * 2 };
+  }
+  function sceneG(id){
+    const m = new Map(), q = S.q, R = S.R, g = R.g, f = g.f, fs = G.fs, l = q.l, gx = G.gx, gy = G.gy, cw = G.cw, ch = G.ch;
+    const at = ST.findIndex(s => s.id === id), past = nm => IDX[nm] != null && at >= IDX[nm];
+    if(q.side && G.frame) put(m, { t:"frame", id:"fr", x:G.frame.x, y:G.frame.y, w:G.frame.w, h:G.frame.h, art:q.ctx.art, z:0, fw:[.28, .36] });
+    const cell = (i, j, txt, deg, c, known) => {
+      const key = `gc${i}${j}` + (known ? "" : "q");
+      put(m, { t:"cell", id:key, cx:gx + (j + .5) * cw, cy:gy + (i + .5) * ch, w:cw, h:ch, k:known ? KIND[deg] : "hd", neg:known && c < 0,
+        txt:known ? txt : "?", col:known ? null : SOFT, sz:Math.min(fs * 1.3, cw * .8 / Math.max(.8, tw(txt))), z:2, fw:[.3 + .06 * (i * 2 + j), .7 + .05 * (i * 2 + j)] });
+    };
+    const startOn = q.side ? past("gside") : past("grid");
+    if(!startOn){
+      if(id === "take") put(m, { t:"pill", id:"tk", cx:G.W / 2, cy:G.H / 2, txt:`${areaStr(q)} = ${q.k}(${inner(q)})`, sz:fs * 1.2, fill:BLUE, z:8, fw:[.3, .7] });
+      return m;
+    }
+    const midOn = q.side ? null : past("split");
+    cell(0, 0, polyStr([0, 0, g.a], l), 2, g.a, true);
+    cell(1, 1, minus(g.c), 0, g.c, true);
+    cell(0, 1, cxS(g.m, l), 1, g.m, q.side ? past("tr") : midOn);
+    cell(1, 0, cxS(g.n, l), 1, g.n, q.side ? past("bl") : midOn);
+    if(q.k > 1 && !q.side) put(m, { t:"lbl", id:"kk", cx:gx + cw, cy:gy - fs * 2.6, txt:`${areaStr(q)} = ${q.k}(${inner(q)})`, sz:fs * 1.0, col:"#475569", z:5, fw:[.3, .7] });
+    /* the side down the grid; the top along it */
+    const sideOn = q.side || past("rows"), top0 = q.side ? past("c1") : past("cols"), top1 = q.side ? past("c2") : past("cols");
+    [[cxS(f.sx, l), 0, f.sx], [sgnd(f.sn), 1, f.sn]].forEach(([t, i, v]) => {
+      put(m, { t:"lbl", id:"gS" + i + (sideOn ? "" : "q"), cx:gx - (q.side ? fs * 1.6 : fs * .8), cy:gy + (i + .5) * ch, txt:sideOn ? t : "?", sz:fs * 1.25, col:sideOn ? (i && v < 0 ? PINKD : INK) : SOFT, anchor:"end", z:5, fw:[.4, .8] });
+    });
+    [[cxS(f.tx, l), 0, f.tx, top0], [sgnd(f.tn), 1, f.tn, top1]].forEach(([t, j, v, on]) => {
+      put(m, { t:"lbl", id:"gT" + j + (on ? "" : "q"), cx:gx + (j + .5) * cw, cy:gy - (q.side ? fs * 1.95 : fs * 1.0), txt:on ? t : "?", sz:fs * 1.25, col:on ? (j && v < 0 ? PINKD : INK) : SOFT, z:5, fw:[.4, .8] });
+    });
+    if(id === "corners"){
+      [[0, 0], [1, 1]].forEach(([i, j]) => put(m, { t:"box", id:"cr" + i, cx:gx + (j + .5) * cw, cy:gy + (i + .5) * ch, w:cw - 6, h:ch - 6, stroke:AMBER, sw:3.4, rx:8, z:4, fw:[.1, .5] }));
+      put(m, { t:"pill", id:"crp", cx:G.info.x, cy:G.info.y, txt:`${polyStr([0, 0, g.a], l)} × ${fx(g.c)} = ${polyStr([0, 0, g.ac], l)}`, sz:fs * 1.05, fill:AMBER, z:8, fw:[.4, .8] });
+    }
+    if(G.chips && past("pairs") && !past("rows")){
+      const chh = fs * 1.62, gap = fs * .42, x0 = G.chipX, cwp = G.chipW;
+      put(m, { t:"lbl", id:"chH", cx:x0, cy:gy - fs * 1.2, txt:`Multiply to ${minus(g.ac)}, add to ${minus(g.b)}`, sz:fs * .86, col:"#64748b", anchor:"start", ui:true, z:5, fw:[.2, .6] });
+      g.pairs.forEach((p, i) => {
+        const ok = p[0] + p[1] === g.b;
+        put(m, { t:"chip", id:"ch" + i, cx:x0 + cwp / 2, cy:gy + chh / 2 + i * (chh + gap), w:cwp, h:chh, txt:`${pairTxt(p)} → ${minus(p[0] + p[1])}`, st:ok ? "ok" : "no", sz:fs * .95, z:6,
+          fw:[.15 + .4 * i / g.pairs.length, .45 + .4 * i / g.pairs.length], go:null, mark:ok ? "✓" : "✗" });
+      });
+    }
+    if(id === "rows") [0, 1].forEach(i => put(m, { t:"box", id:"rb" + i, cx:gx + cw, cy:gy + (i + .5) * ch, w:2 * cw + 8, h:ch - 4, stroke:i ? (f.sn < 0 ? PINK : AMBER) : BLUE, sw:3, rx:6, z:4, fw:[.1 + .25 * i, .45 + .25 * i] }));
+    if(id === "cols" || id === "c1" || id === "c2"){ const j = id === "c2" ? 1 : 0; [j].concat(id === "cols" ? [1] : []).forEach(jj => put(m, { t:"box", id:"cb" + jj, cx:gx + (jj + .5) * cw, cy:gy + ch, w:cw - 4, h:2 * ch + 8, stroke:BLUE, sw:3, rx:6, z:4, fw:[.1, .45] })); }
+    if(id === "chk") put(m, { t:"box", id:"ck", cx:gx + 1.5 * cw, cy:gy + 1.5 * ch, w:cw - 6, h:ch - 6, stroke:GREEN, sw:3.4, rx:8, z:4, fw:[.1, .5] });
+    const perimOn = id === "perim" || id === "num";
+    if(past("read") && !perimOn){
+      put(m, { t:"box", id:"ro", cx:gx + cw, cy:gy + ch, w:2 * cw + 10, h:2 * ch + 10, stroke:GREEN, sw:3.2, rx:6, z:4, fw:[.1, .45] });
+      put(m, { t:"pill", id:"ans", cx:G.info.x, cy:G.info.y, txt:q.side ? prodTxt(rectOf(q), l) : ansStr(q), sz:fs * 1.15, fill:GREEN, z:8, fw:[.3, .65] });
+    }
+    if(id === "mis" && R.mis) put(m, { t:"pill", id:"mis", cx:G.info.x, cy:G.info.y + fs * 2.3, txt:R.mis.str + (R.mis.same ? ": not fully" : " ✗"), sz:fs * 1.05, fill:RED, z:8, fw:[.2, .55] });
+    if(perimOn) perimSprites(m, gx, gy, 2 * cw, 2 * ch, q, id, q.side ? fs * .9 : 0);
+    return m;
   }
 
   /* =====================================================================
@@ -2024,8 +3136,7 @@
   function polyTerms(q){ const P = quadP(q); return [2, 1, 0].filter(p => P[p] !== 0).map(p => Mo(P[p], p ? { [q.l]:p } : {})); }
   function ansSub(q, V){
     if(q.tab === 1){ const hv = mAt(q.h, V), wv = sumAt(q.ws, V); return { mid:`${vS(hv)} × ${vS(wv)}`, val:hv * wv }; }
-    const x = V[q.l], a = x + q.sd, b = x + q.tp, k = q.k;
-    if(q.mode === "cfx") return { mid:(k === 1 ? "" : vS(k) + " × ") + `${vS(x)} × ${vS(b)}`, val:k * x * b };
+    const x = V[q.l], f = finalOf(q), a = f.sx * x + f.sn, b = f.tx * x + f.tn, k = f.k;
     return { mid:(k === 1 ? "" : vS(k) + " × ") + `${vS(a)} × ${vS(b)}`, val:k * a * b };
   }
   function renderPanel(){
@@ -2076,7 +3187,7 @@
     $("tChips").innerHTML = sugg.map((v, i) => `<button class="chipBtn" type="button" data-i="${i}">${LL.map((k, j) => `${LV(k)} = ${minus(v[j])}`).join(", ")}</button>`).join("");
     $("tChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => tryVal(sugg[+b.dataset.i])));
   }
-  const drawable = () => S.q.tab !== 1 || S.q.scale;
+  const drawable = () => S.q.tab === 1 ? S.q.scale : S.R.story === "monic" || (S.R.story === "tiles" && locked() && S.step > IDX.build);
   function tryVal(vs){
     if(S.step === 0) return;
     endVary(false);
@@ -2194,7 +3305,13 @@
   }
   const hitChip = (x, y) => G ? G.chips.find(c => x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1) : null;
   svgEl.addEventListener("pointerdown", ev => {
-    const x = ptX(ev), y = ptY(ev), hi = hitHandle(x, y);
+    const x = ptX(ev), y = ptY(ev);
+    if(ev.button === 0 && tDown(x, y)){
+      ev.preventDefault();
+      try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
+      endVary(false); wake(); return;
+    }
+    const hi = hitHandle(x, y);
     if(hi >= 0){
       ev.preventDefault();
       try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
@@ -2209,6 +3326,7 @@
   svgEl.addEventListener("pointermove", ev => {
     if(!G) return;
     const x = ptX(ev), y = ptY(ev);
+    if(S.td){ tMove(x, y); return; }
     if(S.drag){
       const h = G.hd[S.drag.i] || G.hd[0]; if(!h) return;
       const u = G.u, pos = h.vert ? (y - h.oy) / u : (x - h.ox) / u;
@@ -2220,11 +3338,12 @@
       wake(); return;
     }
     const hh = hitHandle(x, y);
-    svgEl.style.cursor = hh >= 0 ? (G.hd[hh].vert ? "ns-resize" : "ew-resize") : hitChip(x, y) ? "pointer" : "";
+    svgEl.style.cursor = hh >= 0 ? (G.hd[hh].vert ? "ns-resize" : "ew-resize") : hitChip(x, y) ? "pointer" : canBuild() && tileHit(x, y) ? "grab" : "";
   });
   const endDrag = () => { if(S.drag){ S.drag = null; wake(); } };
-  svgEl.addEventListener("pointerup", endDrag);
-  svgEl.addEventListener("pointercancel", endDrag);
+  svgEl.addEventListener("pointerup", ev => { if(S.td){ tUp(ptX(ev), ptY(ev)); return; } endDrag(); });
+  svgEl.addEventListener("pointercancel", ev => { if(S.td){ const t = S.td.t; S.td = null; t.key = null; wake(); return; } endDrag(); });
+  svgEl.addEventListener("dblclick", ev => { if(tDbl(ptX(ev), ptY(ev))) ev.preventDefault(); });
 
   /* =====================================================================
      ONE FRAME, AND THE MOTION
@@ -2239,8 +3358,26 @@
     renderPanel();
     const vb = $("varyBtn"); vb.disabled = S.step === 0 || !drawable(); vb.classList.toggle("on", !!S.vary);
     paintTestBtn();
-    const sig = S.step + "|" + ST.length + "|" + qKey;
-    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+    placeBar();
+    const showMe = tStory() && curId() === "build" && !locked() && S.q.fac;
+    const sig = S.step + "|" + ST.length + "|" + qKey + "|" + showMe;
+    if(sig !== storySig){
+      storySig = sig; shell.story(ST, S.step, { busy:false });
+      if(showMe) ["nextBtn", "miniNext"].forEach(i => { const b = $(i); if(b) b.innerHTML = "Show me &#9656;"; });
+    }
+  }
+  function placeBar(){
+    paintBar();
+    const bar = $("tileBar");
+    if(bar.hidden || !G || !G.bar) return;
+    bar.style.left = G.bar.x.toFixed(1) + "px"; bar.style.top = G.bar.y.toFixed(1) + "px";
+  }
+  /* the tiles were locked in (or let go): the words and the working follow the rectangle */
+  function onLock(){
+    S.R.mis = mistakeOf(S.q);
+    buildSteps(); buildWork();
+    storySig = ""; panelSig = ""; hintKey = "";
+    wake();
   }
   let raf = 0, lastT = 0;
   function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
@@ -2262,8 +3399,19 @@
     const pt = S.probe.on ? 1 : 0;
     if(S.probe.w !== pt){ S.probe.w += (pt - S.probe.w) * k; if(Math.abs(pt - S.probe.w) < .004) S.probe.w = pt; else busy = true; }
     if(S.settle && now < S.settle) busy = true;
+    if(tStory() && S.T && G && G.X){
+      const T = S.T, kk = reduceMotion ? 1 : 1 - Math.exp(-dt / 170);
+      const tkT = T.locked && S.step > IDX.build ? 0 : 1;
+      if(Math.abs(T.tk - tkT) > .002){ T.tk += (tkT - T.tk) * kk; busy = true; } else T.tk = tkT;
+      if(!S.td){
+        const e = extTarget();
+        if(!T.ext) T.ext = e;
+        else if(Math.abs(T.ext.w - e.w) > .01 || Math.abs(T.ext.h - e.h) > .01){ T.ext = { w:T.ext.w + (e.w - T.ext.w) * kk, h:T.ext.h + (e.h - T.ext.h) * kk }; busy = true; }
+      }
+      if(T.busy || S.td) busy = true;
+    }
     draw();
-    if(busy) raf = requestAnimationFrame(loop);
+    if(busy && !raf) raf = requestAnimationFrame(loop);
   }
   /* a step played backwards lands on the step it came from */
   function landBack(){ S.step = S.from != null ? S.from : S.step - 1; S.from = null; S.pr = 1; S.tw = null; }
@@ -2280,6 +3428,11 @@
       return;
     }
     if(S.step >= lastStep()) return;
+    if(tStory() && curId() === "build" && !locked() && S.q.fac){
+      const res = checkT(true);
+      if(res) lockT(res, "built");
+      else { solveT(); draw(); return; }
+    }
     S.from = null; S.step++; S.pr = 0; startTw(1);
   }
   function back(){
@@ -2298,31 +3451,56 @@
     if(S.tw){ S.pr = 1; S.tw = null; S.from = null; }
     S.from = S.step; S.step = k; S.pr = 0; startTw(1);
   }
-  function again(){ S.tw = null; S.from = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
-  function showAll(){ S.tw = null; S.from = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function again(){
+    S.tw = null; S.from = null; const was = S.step; S.step = 0; S.pr = 1;
+    if(tStory()){ tileInit(S.q); S.R = derive(S.q); buildSteps(); buildWork(); storySig = ""; panelSig = ""; }
+    if(was) popCard(); draw();
+  }
+  function showAll(){
+    S.tw = null; S.from = null;
+    if(tStory() && !locked() && S.q.fac){ solveT(); S.T.tiles.forEach(t => { t.dl = 0; t.fd = 1; }); }
+    S.step = lastStep(); S.pr = 1; draw();
+  }
   function freshX(){
-    const R = S.R, lo = Math.max(R.xlo + .6, 4), hi = Math.min(R.xhi - .4, 6.2);
+    const R = S.R;
+    if(R.story === "tiles"){ let v; do { v = 3.3 + Math.random() * .55; } while(Math.abs(v - 3.5) < .06); return v; }
+    const lo = Math.max(R.xlo + .6, 4), hi = Math.min(R.xhi - .4, 6.2);
     let v, n = 0;
     do { v = lo + Math.random() * (hi - lo); n++; } while(Math.abs(v - Math.round(v)) < .22 && n < 40);
     return clamp(v, R.xlo, R.xhi);
   }
   function setQuestion(q){
-    S.tw = null; S.from = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.lastSig = qSig(q); S.hl = null;
+    S.tw = null; S.from = null; S.q = q; S.step = 0; S.pr = 1; S.lastSig = qSig(q); S.hl = null; S.td = null;
+    if(tilesOn(q)) tileInit(q); else { S.T = null; q.got = null; }
+    S.R = derive(q);
     if(S.set.tab !== q.tab){ mine("tab", q.tab); paintMode(); }
     S.v = freshX(); S.sh = S.v;
     S.probe.on = false; S.probe.w = 0; S.probe.val = null; S.drag = null; S.vary = null;
     S.rows = []; S.sel = -1; S.note = "";
     closeTest();
     qKey++;
-    buildSteps(); buildWork(); paintCard(); setInputs();
+    buildSteps(); buildWork(); paintCard(); setInputs(); paintTag();
     storySig = ""; panelSig = ""; hintKey = "";
     popCard(); draw();
   }
+  /* the switch on the card: the same area with one side given, or not (the card stays up) */
+  function swapQ(q){
+    S.tw = null; S.from = null; S.q = q; S.step = 0; S.pr = 1; S.td = null;
+    if(tilesOn(q)) tileInit(q); else { S.T = null; q.got = null; }
+    S.R = derive(q); qKey++;
+    buildSteps(); buildWork(); paintCard(); setInputs(); paintTag();
+    storySig = ""; panelSig = ""; hintKey = "";
+    draw();
+  }
+  function paintTag(){ const t = document.querySelector(".topRight .typeTag"); if(t) t.textContent = S.q.tab === 3 || ["square", "diff"].includes(S.q.kind) || special(S.q) ? "MA5-ALG-P-02" : "MA5-ALG-P-01"; }
+  /* a perfect square or a difference of two squares (the special products) */
+  const special = q => q.tab === 2 && q.fac && (q.b === 0 || q.b * q.b === 4 * q.a * q.c);
   /* the same question, worked again (a setting changed) */
   function rework(){
     const atEnd = S.step >= lastStep(), was = curId();
     S.tw = null; S.from = null;
-    if(S.q.tab === 1) S.q = cfQ(S.q.ts, S.q.kind, S.q.side);
+    if(S.q.tab === 1) S.q = Object.assign(cfQ(S.q.ts, S.q.kind, S.q.side ? S.q.h : null, S.q.ctx), { own:S.q.own, ctx0:S.q.ctx0 });
+    if(tilesOn(S.q)){ if(!S.T || S.R.story !== "tiles") tileInit(S.q); } else { S.T = null; S.q.got = null; }
     S.R = derive(S.q); qKey++;
     buildSteps(); buildWork(); paintCard(); setInputs();
     S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
@@ -2334,13 +3512,13 @@
   /* =====================================================================
      YOUR OWN
      ===================================================================== */
-  const OWNEX = ["6x² + 9x", "x² + 5x + 6", "x² + x − 6", "2x² + 10x + 12", "(x² + 7x + 12) ÷ (x + 3)", "12a²b + 8ab²"];
+  const OWNEX = ["6x² + 9x", "x² + 5x + 6", "x² + x − 6", "2x² + 7x + 3", "6x² + 5x − 6", "2x² + 10x + 12", "(x² + 7x + 12) ÷ (x + 3)", "12a²b + 8ab²"];
   $("ownEx").innerHTML = OWNEX.map((s, i) => `<button class="chipBtn" type="button" data-i="${i}">${MX(s)}</button>`).join("");
   $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[+b.dataset.i]; useOwn(); }));
   function openOwn(){
     const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
     p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
-    $("ownIn").value = isDiv(S.q) ? `(${areaStr(S.q)}) ÷ (${sideStr(S.q)})` : areaStr(S.q);
+    $("ownIn").value = isDiv(S.q) ? `(${areaStr(S.q)}) ÷ ${brk(sideStr(S.q))}` : areaStr(S.q);
     $("ownMsg").textContent = ""; $("ownIn").classList.remove("bad");
     setTimeout(() => $("ownIn").select(), 30);
   }
@@ -2373,14 +3551,28 @@
     paintKinds();
   }
   /* a tab opens on its "one side given" question first */
-  function setMode(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; mine("tab", t); paintMode(); closeOwn(); setQuestion(S.set.divFirst ? DIVQ[t]() : makeQ(false)); }
+  function setMode(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; mine("tab", t); paintMode(); closeOwn(); setQuestion(makeQ()); }
   [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
   $("negSel").value = S.set.neg; $("letSel").value = S.set.letters;
-  $("divToggle").checked = S.set.divFirst; $("negToggle").checked = S.set.takeNeg; $("misconToggle").checked = S.set.miscon; $("gridToggle").checked = S.set.grid;
+  $("tilesToggle").checked = S.set.tiles; $("negToggle").checked = S.set.takeNeg; $("misconToggle").checked = S.set.miscon; $("gridToggle").checked = S.set.grid;
   $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
   $("negSel").addEventListener("change", e => { mine("neg", e.target.value); newQ(); });
   $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
-  $("divToggle").addEventListener("change", e => { S.set.divFirst = e.target.checked; save(); });
+  $("tilesToggle").addEventListener("change", e => { mine("tiles", e.target.checked); rework(); });
+  /* the card's switch: one side given */
+  $("qSide").addEventListener("change", e => {
+    const on = e.target.checked, nq = withSide(S.q, on);
+    mine("side", on);
+    if(!nq){ e.target.checked = false; return; }
+    swapQ(nq);
+  });
+  /* the buttons beside the tray */
+  $("tbCheck").addEventListener("click", () => { const r = checkT(false); if(r) lockT(r, "built"); paintBar(); wake(); });
+  $("tbFill").addEventListener("click", () => fillOnes(0));
+  $("tbClear").addEventListener("click", () => clearT());
+  $("tbZp").addEventListener("click", () => { addZero(); S.T.msg = null; afterMove(); });
+  $("tbZm").addEventListener("click", () => { dropZero(); S.T.msg = null; afterMove(); });
+  $("tbAgain").addEventListener("click", () => { unlockT(); if(S.step > IDX.build){ S.step = IDX.build; S.pr = 1; } afterMove(); });
   $("negToggle").addEventListener("change", e => { S.set.takeNeg = e.target.checked; save(); rework(); });
   $("misconToggle").addEventListener("change", e => { S.set.miscon = e.target.checked; save(); rework(); });
   $("gridToggle").addEventListener("change", e => { S.set.grid = e.target.checked; save(); rework(); });
@@ -2408,13 +3600,15 @@
   if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
   paintMode();
   fitChrome();
-  setQuestion(S.set.divFirst ? DIVQ[S.set.tab]() : makeQ(false));
+  setQuestion(makeQ());
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
 
   window.__FAC__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
-    derive, makeQ, gen1, gen2, gen3, cfQ, quadQ, Mo, pairsOf, fillPlan, tileModel, hcfOf, tilesOf, parseOwn, mistakeOf, areaStr, ansStr, qAt, ansAt, polyStr, quadAns, sumStr, mStr,
-    sceneOf, blend, setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, jump, setMethod, vNow, shell:() => shell, DIVQ
+    derive, makeQ, gen1, gen2, gen3, cfQ, quadQ, nmQ, Mo, pairsOf, fillPlan, tileModel, hcfOf, tilesOf, parseOwn, mistakeOf, areaStr, ansStr, rectStr, qAt, ansAt, polyStr, sumStr, mStr,
+    factorQuad, finalOf, rectOf, withSide, prodTxt, perimOf,
+    sceneOf, blend, setQuestion, swapQ, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, jump, setMethod, vNow, shell:() => shell,
+    tileInit, checkT, lockT, unlockT, solveT, fillOnes, clearT, addZero, dropZero, snapT, tileTarget, tDown, tMove, tUp, tDbl, gridOf, extTarget
   };
 })();
 </script>
