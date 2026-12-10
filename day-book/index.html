@@ -459,6 +459,16 @@
     .sdRow.brk{ background:#fffdf5; border-color:#fde68a; }
     .sdRow.brk.oth{ background:#f0fdf4; border-color:#bbf7d0; }
     .sdRow.off{ background:#f8fafc; color:var(--faint); }
+    /* drag a row, or a block on the timeline, to move it through the day */
+    .sdRow[data-k]{ cursor:grab; }
+    .sdRow[data-k] input{ cursor:auto; }
+    .sdGrip{ appearance:none; border:0; background:none; padding:5px 3px; margin:0 -2px 0 -5px; cursor:grab; color:#94a3b8; flex:0 0 auto; touch-action:none; line-height:0; border-radius:6px; }
+    .sdGrip:hover,.sdGrip:focus-visible{ color:#334155; background:#f1f5f9; }
+    .sdGrip svg{ width:12px; height:18px; fill:currentColor; }
+    .sdStrip [data-k]{ cursor:grab; touch-action:none; user-select:none; }
+    .sdRow.dragging,.sdStrip [data-k].dragging{ position:relative; z-index:5; opacity:.92; box-shadow:0 12px 28px rgba(15,23,42,.24); cursor:grabbing; }
+    .sdStrip [data-k].dragging{ position:absolute; }
+    .sdMark{ position:fixed; z-index:200; background:var(--blue); border-radius:3px; pointer-events:none; }
     .sdRow .nm{ display:flex; align-items:center; gap:8px; min-width:0; font-weight:900; }
     .sdRow .nm input{ min-width:0; }
     .sdTag{ font-size:.64rem; font-weight:950; letter-spacing:.06em; border-radius:6px; padding:3px 6px; flex:0 0 auto; }
@@ -1764,7 +1774,7 @@
     }
     if (tab === 'bells'){
       const day = SU.day || 0;
-      let h = '<p class="panelIntro">Your periods, breaks and other times, in order. Periods are numbered by time, and the lesson sequence uses each period\'s length to time your plan.</p>';
+      let h = '<p class="panelIntro">Your periods, breaks and other times, in order. Periods are numbered by time, and the lesson sequence uses each period\'s length to time your plan.</p><p class="panelIntro">Drag a row, or a block on the timeline, to move it. Everything keeps its length, and the times are worked out again around the start of your first period.</p>';
       h += '<div class="sdDays" role="group" aria-label="Which day">' + [0, 1, 2, 3, 4, 5].map(k => '<button type="button" data-act="sdDay" data-d="' + k + '" aria-pressed="' + (k === day) + '">' + (k ? WD[k] : 'Every day') + (k && S.days[k] ? '<i title="Has its own times"></i>' : '') + '</button>').join('') + '</div>';
       if (day && !S.days[day]) return h + '<div class="sdSame"><p><b>' + WD[day] + ' runs like every other day.</b></p><p>Sport in the afternoon, an early finish or a longer roll call? Give ' + WD[day] + ' its own times. Your timetable and lessons stay where they are.</p><button class="pillBtn primary" type="button" data-act="sdDiff">Give ' + WD[day] + ' its own times</button></div>' + sdStripHTML(layout(day));
       const Lo = sdLayout();
@@ -1837,30 +1847,131 @@
   function sdLayout(){ if (SU && SU.day && S.days[SU.day]) return S.days[SU.day]; if (!Array.isArray(S.breaks)) S.breaks = []; return {periods:S.periods, breaks:S.breaks}; }
   function sdStripHTML(Lo){
     const its = [];
-    (Lo.periods || []).forEach((P, p) => { if (P && P.start && P.end) its.push({c:'p', l:'P' + (p + 1), s:toMin(P.start), e:toMin(P.end)}); });
-    (Lo.breaks || []).forEach(B => { if (B.start && B.end) its.push({c:B.other ? 'o' : 'b', l:brkName(B), s:toMin(B.start), e:toMin(B.end)}); });
+    (Lo.periods || []).forEach((P, p) => { if (P && P.start && P.end) its.push({c:'p', k:'p' + p, l:'P' + (p + 1), s:toMin(P.start), e:toMin(P.end)}); });
+    (Lo.breaks || []).forEach((B, b) => { if (B.start && B.end) its.push({c:B.other ? 'o' : 'b', k:'b' + b, l:brkName(B), s:toMin(B.start), e:toMin(B.end)}); });
     if (!its.length) return '';
     const lo = Math.floor(Math.min(...its.map(x => x.s)) / 60) * 60, hi = Math.ceil(Math.max(...its.map(x => x.e)) / 60) * 60, span = Math.max(60, hi - lo);
     const pc = m => ((m - lo) / span * 100).toFixed(2) + '%';
     let h = '<div class="sdStrip" aria-hidden="true">';
-    its.forEach(x => { if (x.e > x.s) h += '<span class="' + x.c + '" style="left:' + pc(x.s) + ';width:calc(' + ((x.e - x.s) / span * 100).toFixed(2) + '% - 2px)" title="' + esc(x.l) + '">' + esc(x.l) + '</span>'; });
+    its.forEach(x => { if (x.e > x.s) h += '<span class="' + x.c + '" data-k="' + x.k + '" style="left:' + pc(x.s) + ';width:calc(' + ((x.e - x.s) / span * 100).toFixed(2) + '% - 2px)" title="' + esc(x.l) + '">' + esc(x.l) + '</span>'; });
     for (let m = lo; m <= hi; m += 60){ const hr = Math.floor(m / 60); h += '<span class="h" style="left:' + pc(m) + '">' + ((hr % 12) || 12) + (hr >= 12 ? 'pm' : 'am') + '</span>'; }
     return h + '</div>';
   }
   function hiddenCount(day, p){ return Object.keys(S.lessons).filter(k => { const a = k.split('|'); return +a[1] === p && (!day || dowOf(a[0]) === day) && !isBlank(S.lessons[k]); }).length; }
+  function sdGrip(name){ return '<button class="sdGrip" type="button" aria-label="Move ' + esc(name) + ' (drag, or press the up and down arrows)" title="Drag to move"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg></button>'; }
+  /* the timed items of a school day, in the order they are listed */
+  function sdSlots(Lo){
+    const out = [];
+    (Lo.periods || []).forEach((P, p) => { if (P && P.start && P.end) out.push({k:'p' + p, per:true, i:p, s:toMin(P.start), e:toMin(P.end)}); });
+    (Lo.breaks || []).forEach((B, b) => { if (B.start && B.end) out.push({k:'b' + b, per:false, i:b, s:toMin(B.start), e:toMin(B.end)}); });
+    return out.sort((a, b) => a.s - b.s || (a.per === b.per ? a.i - b.i : a.per ? -1 : 1));
+  }
+  /* Move one item to place "to" in the day. Everything keeps its length. The first period keeps its start
+     time, the gaps stay where they are in the day, and anything above that period ends where it begins.
+     Periods are numbered by time, so after a swap the lengths move between the period numbers. */
+  function sdMove(key, to){
+    const Lo = sdLayout(), list = sdSlots(Lo), from = list.findIndex(x => x.k === key);
+    if (from < 0) return null;
+    to = Math.max(0, Math.min(list.length - 1, to)); if (to === from) return null;
+    const first = Math.max(0, list.findIndex(x => x.per)), anchor = list[first].s;
+    const gap = (a, b) => Math.max(0, b - a);
+    const before = [], after = [];
+    for (let i = first - 1; i >= 0; i--) before.push(gap(list[i].e, list[i + 1].s));
+    for (let i = first + 1; i < list.length; i++) after.push(gap(list[i - 1].e, list[i].s));
+    const order = list.slice(), moved = order.splice(from, 1)[0]; order.splice(to, 0, moved);
+    const f = Math.max(0, order.findIndex(x => x.per)), at = [];
+    let t = anchor;
+    for (let i = f - 1, n = 0; i >= 0; i--, n++){ const len = gap(order[i].s, order[i].e), e = t - (before[n] || 0); t = e - len; at[i] = [t, e]; }
+    t = anchor;
+    for (let i = f, n = 0; i < order.length; i++, n++){ const len = gap(order[i].s, order[i].e), s = n ? t + (after[n - 1] || 0) : t; t = s + len; at[i] = [s, t]; }
+    if (at.some(a => a[0] < 0 || a[1] > 1439)){ toast('That would run past midnight'); return null; }
+    const slots = list.filter(x => x.per).map(x => x.i).sort((a, b) => a - b);
+    const was = list.filter(x => x.per).map(x => x.i).join();
+    const swapped = order.filter(x => x.per).map(x => x.i).join() !== was;
+    let newKey = key, n = 0;
+    const name = moved.per ? pName(moved.i) : brkName(Lo.breaks[moved.i]);
+    change('Move ' + name, () => {
+      order.forEach((x, i) => {
+        const times = {start:hhmm(at[i][0]), end:hhmm(at[i][1])};
+        if (x.per){ const p = slots[n++]; Lo.periods[p] = times; if (x.k === key) newKey = 'p' + p; }
+        else Object.assign(Lo.breaks[x.i], times);
+      });
+    });
+    renderSetup();
+    toast(swapped ? 'Periods are numbered by time, so lessons stay with their period number' : name + ' moved', true);
+    return newKey;
+  }
+  let DRAG = null;
+  function dragStart(e){
+    if (!SU || SU.tab !== 'bells' || e.button > 0 || DRAG) return;
+    const el = e.target.closest('.sdRow[data-k], .sdStrip [data-k]'); if (!el) return;
+    const strip = !!el.closest('.sdStrip'), grip = !!e.target.closest('.sdGrip');
+    if (!strip && !grip && (e.pointerType === 'touch' || e.target.closest('input, button, label, select, a'))) return;
+    DRAG = {el, strip, key:el.dataset.k, x:e.clientX, y:e.clientY, cx:e.clientX, cy:e.clientY, sc:$('#suBody').scrollTop, on:false, to:null, id:e.pointerId};
+    if (!grip) e.preventDefault();
+  }
+  function dragPaint(){
+    const D = DRAG, body = $('#suBody');
+    if (!D || !body || !D.el.isConnected) return dragStop(false);
+    D.el.style.transform = D.strip ? 'translateX(' + (D.cx - D.x) + 'px)' : 'translateY(' + (D.cy - D.y + body.scrollTop - D.sc) + 'px)';
+    const box = D.strip ? D.el.parentNode : body;
+    const others = sdSlots(sdLayout()).filter(x => x.k !== D.key).map(x => box.querySelector((D.strip ? '' : '.sdRow') + '[data-k="' + x.k + '"]')).filter(Boolean);   // timeline blocks carry data-k too
+    if (!others.length) return;
+    let to = 0;
+    others.forEach(o => { const r = o.getBoundingClientRect(); if (D.strip ? D.cx > r.left + r.width / 2 : D.cy > r.top + r.height / 2) to++; });
+    D.to = to;
+    const r = others[Math.min(to, others.length - 1)].getBoundingClientRect(), end = to >= others.length;
+    Object.assign(D.mark.style, D.strip ? {left:((end ? r.right + 1 : r.left - 3)) + 'px', top:(r.top - 5) + 'px', width:'4px', height:(r.height + 10) + 'px'}
+      : {left:r.left + 'px', top:((end ? r.bottom + 1 : r.top - 5)) + 'px', width:r.width + 'px', height:'4px'});
+  }
+  function dragMove(e){
+    const D = DRAG; if (!D || e.pointerId !== D.id) return;
+    D.cx = e.clientX; D.cy = e.clientY;
+    if (!D.on){
+      if (Math.hypot(D.cx - D.x, D.cy - D.y) < 5) return;
+      D.on = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      D.el.classList.add('dragging');
+      D.mark = document.body.appendChild(Object.assign(document.createElement('div'), {className:'sdMark'}));
+      D.timer = setInterval(() => {   // keep scrolling while the pointer is near the top or bottom of the window
+        const b = $('#suBody'); if (!DRAG || DRAG.strip || !b) return;
+        const r = b.getBoundingClientRect(), v = DRAG.cy < r.top + 44 ? -9 : DRAG.cy > r.bottom - 44 ? 9 : 0;
+        if (v){ b.scrollTop += v; dragPaint(); }
+      }, 20);
+    }
+    e.preventDefault(); dragPaint();
+  }
+  function dragStop(drop){
+    const D = DRAG; if (!D) return; DRAG = null;
+    clearInterval(D.timer); if (D.mark) D.mark.remove();
+    D.el.classList.remove('dragging'); D.el.style.transform = '';
+    if (drop && D.on && D.to != null) sdMove(D.key, D.to);
+  }
+  document.addEventListener('pointerdown', dragStart);
+  document.addEventListener('pointermove', dragMove, {passive:false});
+  document.addEventListener('pointerup', e => { if (DRAG && e.pointerId === DRAG.id) dragStop(true); });
+  document.addEventListener('pointercancel', () => dragStop(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && DRAG){ e.preventDefault(); e.stopImmediatePropagation(); dragStop(false); return; }
+    const g = e.target.closest && e.target.closest('.sdGrip'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const k = g.closest('[data-k]').dataset.k, i = sdSlots(sdLayout()).findIndex(x => x.k === k);
+    const nk = sdMove(k, i + (e.key === 'ArrowUp' ? -1 : 1)), el = document.querySelector('.sdRow[data-k="' + (nk || k) + '"] .sdGrip'); if (el) el.focus();
+  }, true);
   function sdPerRow(p, P, day, Lo){
     const on = !!(P && P.start);
     const extra = day && p >= S.periods.length && p === Lo.periods.length - 1;
     const rm = ((!day && p === S.periods.length - 1 && p > 0) || extra) ? '<button class="xBtn" type="button" data-act="rmPer" data-p="' + p + '" aria-label="Remove ' + pName(p) + '">' + ICON.x + '</button>' : '';
     const sw = day && !extra ? '<label class="runSw"><input type="checkbox" data-s="lpOn" data-p="' + p + '"' + (on ? ' checked' : '') + '>On ' + WDS[day] + '</label>' : '';
     if (!on){ const n = hiddenCount(day, p); return '<div class="sdRow off"><div class="nm"><span class="sdTag p">P' + (p + 1) + '</span>' + pName(p) + '</div><span class="offTxt">No ' + pName(p).toLowerCase() + ' on ' + WD[day] + 's' + (n ? '. ' + n + ' planned lesson' + (n > 1 ? 's are' : ' is') + ' hidden while it is off, not deleted.' : '') + '</span><div class="end">' + sw + '</div></div>'; }
-    return '<div class="sdRow"><div class="nm"><span class="sdTag p">P' + (p + 1) + '</span>' + pName(p) + '</div>' +
+    const mv = !!(P.start && P.end);
+    return '<div class="sdRow"' + (mv ? ' data-k="p' + p + '"' : '') + '><div class="nm">' + (mv ? sdGrip(pName(p)) : '') + '<span class="sdTag p">P' + (p + 1) + '</span>' + pName(p) + '</div>' +
       '<input class="inp" type="time" data-s="lpS" data-p="' + p + '" value="' + esc(P.start) + '" aria-label="' + pName(p) + ' starts"><span class="dash">–</span><input class="inp" type="time" data-s="lpE" data-p="' + p + '" value="' + esc(P.end) + '" aria-label="' + pName(p) + ' ends">' +
       '<span class="len">' + Math.max(0, toMin(P.end) - toMin(P.start)) + ' min</span><div class="end">' + sw + rm + '</div></div>';
   }
   function sdBrkRow(b, B){
     const o = !!B.other, kind = o ? 'Other' : 'Break';
-    return '<div class="sdRow brk' + (o ? ' oth' : '') + '"><div class="nm"><span class="sdTag ' + (o ? 'o">Other' : 'b">Break') + '</span><input class="inp" list="' + (o ? 'othNames' : 'brkNames') + '" data-s="lbN" data-b="' + b + '" value="' + esc(B.name || '') + '" placeholder="e.g. ' + (o ? 'Roll call' : 'Recess') + '" aria-label="' + kind + ' name"></div>' +
+    const mv = !!(B.start && B.end);
+    return '<div class="sdRow brk' + (o ? ' oth' : '') + '"' + (mv ? ' data-k="b' + b + '"' : '') + '><div class="nm">' + (mv ? sdGrip(B.name || kind) : '') + '<span class="sdTag ' + (o ? 'o">Other' : 'b">Break') + '</span><input class="inp" list="' + (o ? 'othNames' : 'brkNames') + '" data-s="lbN" data-b="' + b + '" value="' + esc(B.name || '') + '" placeholder="e.g. ' + (o ? 'Roll call' : 'Recess') + '" aria-label="' + kind + ' name"></div>' +
       '<input class="inp" type="time" data-s="lbS" data-b="' + b + '" value="' + esc(B.start || '') + '" aria-label="' + kind + ' starts"><span class="dash">–</span><input class="inp" type="time" data-s="lbE" data-b="' + b + '" value="' + esc(B.end || '') + '" aria-label="' + kind + ' ends">' +
       '<span class="len">' + (B.start && B.end ? Math.max(0, toMin(B.end) - toMin(B.start)) + ' min' : '') + '</span><div class="end"><button class="xBtn" type="button" data-act="rmBrk" data-b="' + b + '" aria-label="Remove ' + esc(B.name || kind.toLowerCase()) + '">' + ICON.x + '</button></div></div>';
   }

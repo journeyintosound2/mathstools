@@ -1391,6 +1391,10 @@
 >   assembly...). An Other is a `S.breaks` entry (or a per-day one) with `other:true`, so bands, per-day times, duties, undo, sync,
 >   printing and the .ics all treat it as a break; it is only coloured green (`.oth`), and in the .ics it is busy (breaks are free).
 >   `brkName()` shows an unnamed one as "Other". Anything new that lists breaks should keep the flag. No rules change.
+> * **DRAG TO REORDER (2026-12-10).** School day rows (grip `.sdGrip`, or the blank part of a row; arrow keys on the grip) and
+>   timeline blocks drag with pointer events. `sdMove` re-times the layout on screen: lengths kept, the first period keeps its
+>   start, gaps stay by position, items above it end where it begins. Periods are numbered by time, so moving a period moves
+>   its LENGTH between numbers; lessons stay keyed to the period number.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry
