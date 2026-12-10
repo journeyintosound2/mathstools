@@ -2850,6 +2850,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-IND-C-01": [
     {
+      title: "Index Laws: Count the Factors (Stage 4)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/index-laws/?stage=4",
+      ideas: ["prime-factors", "index-laws"],
+      note: "The Stage 4 version (numbers only): 2 cubed times 2 to the 4 as a row of 2s joined, 3 to the 5 divided by 3 squared as pairs that are each 1, (2 cubed) squared as an array, and any number written as a product of primes in index form. Each law goes in the Law Book.",
+      tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "stage 4", "numbers"]
+    },
+    {
       title: "Indices — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/indices/",
@@ -3530,6 +3538,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-IND-C-01": [
     {
+      title: "Index Laws: Count the Factors",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/index-laws/",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "A power counts factors, so every index law is seen by counting factor tiles. Multiply: write each term as its factors and join the rows (add the indices). Divide: a factor on top and the same factor underneath make a pair, and each pair is 1 (subtract the indices); when every factor pairs, 1 is left, and the law says x to the 0, so x to the 0 = 1. Powers: n copies of a row make an array (multiply the indices), including a power of a product and of a fraction. Each law ends in a shared Law Book, kept on the computer, with the question that showed it. Test it with numbers, Your own questions, and an optional tempting mistake.",
+      tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "core"]
+    },
+    {
       title: "Indices A: Index Laws, Zero and Negative Indices",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/indices-a.html",
@@ -3547,6 +3563,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-IND-P-01": [
+    {
+      title: "Index Laws: Count the Factors — Below the Line",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/index-laws/?tab=4",
+      ideas: ["negative-algebraic"],
+      note: "Path tab of the Index Laws tool: a negative index means the factors are on the other side of the fraction line. x squared over x to the 5 leaves 1 over x cubed, and the law says x to the minus 3: two ways, one answer. Write with positive or negative indices, multiply and divide with negative indices, and turn a fraction over for a negative power.",
+      tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "path"]
+    },
     {
       title: "Indices B: Negative Indices in Algebra",
       kind: "Student quiz",

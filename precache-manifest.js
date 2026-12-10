@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e56ee8bd7a",
+ "version": "3b5dae5d0f",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -919,6 +919,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/number/earning-money/index-1.html",
   "interactive-tools/stage-5/number/earning-money/index.html",
   "interactive-tools/stage-5/number/income-tax/index.html",
+  "interactive-tools/stage-5/number/index-laws/index.html",
   "interactive-tools/stage-5/number/leave-loading/index.html",
   "interactive-tools/stage-5/number/paying-over-time/index.html",
   "interactive-tools/stage-5/number/simple-interest/index.html",

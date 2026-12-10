@@ -1,0 +1,2726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Index Laws: Count the Factors | Mills Maths Tools</title>
+  <meta name="description" content="The index laws, seen by counting factors. Multiply: join the rows. Divide: a factor on top and the same factor underneath make a pair, and each pair is 1. Powers: copies make an array. Zero and negative indices: the law has to keep working." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Simplifying Algebraic Fractions (2026-12-09) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+
+    /* test it with numbers */
+    .testPop{ left:0; right:auto; width:440px; max-height:min(600px, calc(100vh - 190px)); overflow:auto; gap:9px; }
+    .testPop .pHead{ display:flex; align-items:center; gap:8px; margin:0; }
+    .testPop .pTitle{ margin-right:auto; }
+    .popX{ appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; font-size:1.2rem; font-weight:900; cursor:pointer; line-height:1; }
+    .popX:hover{ background:#e2e8f0; color:var(--ink); }
+    .probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 11px;
+      font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .probeX:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
+    .probeX[hidden]{ display:none; }
+    .tNote{ margin:0; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
+    .tNote .lv{ color:var(--ink); font-size:1.1em; }
+    .tNote .warn{ color:var(--orange-dark); }
+    .tIn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tVar{ display:inline-flex; align-items:center; gap:6px; font-family:var(--mathFont); font-weight:700; font-size:1.35rem; color:var(--ink); }
+    .tVar .numIn{ width:2.9em; height:42px; font-size:1.3rem; }
+    .tGo{ margin-left:auto; appearance:none; border:none; border-radius:12px; padding:10px 15px; font-weight:950; font-size:.9rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 8px 18px rgba(37,99,235,.25); }
+    .tGo:hover{ transform:translateY(-1px); }
+    .tChips{ display:flex; gap:6px; flex-wrap:wrap; }
+    .tChips .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:1rem; padding:5px 10px; }
+    .tChips .chipBtn .lv{ font-size:1.05em; }
+    .tWrap{ max-height:250px; min-height:60px; overflow:auto; margin-top:2px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .tTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; color:var(--ink); }
+    .tTab th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-size:.92rem; font-weight:700; padding:7px 6px; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+    .tTab th .fr{ font-size:.88em; }
+    .tTab td{ text-align:center; padding:6px 6px; font-size:1.06rem; border-top:1px solid #eef2f6; cursor:pointer; white-space:nowrap; }
+    .tTab td .fr{ font-size:.86em; }
+    .tTab tbody tr:first-child td{ border-top:none; }
+    .tTab tbody tr:hover td{ background:#f8fafc; }
+    .tTab tr.sel td{ background:#eef2ff; }
+    .tTab .ok{ color:var(--ans); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .no{ color:var(--mis); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .hid{ color:var(--line-soft); }
+    .tTab .nv{ font-family:var(--uiFont); font-size:.72rem; font-weight:900; color:var(--orange-dark); }
+    .tTab th.an{ color:var(--ans); } .tTab th.ms, .tTab td.ms{ color:var(--mis); }
+    .tTab td.empty{ cursor:default; font-family:var(--uiFont); font-size:.82rem; font-weight:750; color:var(--line-soft); padding:16px 12px; white-space:normal; }
+    .tTab td.empty:hover{ background:none; }
+    .tWork{ padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont);
+      font-weight:700; font-size:1.04rem; color:var(--line); line-height:1.5; }
+    .tWork[hidden]{ display:none; }
+    .tWork .row{ display:flex; align-items:center; flex-wrap:wrap; gap:.15em .3em; }
+    .tWork .row + .row{ margin-top:5px; }
+    .tWork .sg{ display:inline-flex; align-items:center; gap:.25em; white-space:nowrap; }
+    .tWork .lbl{ font-family:var(--uiFont); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--line-soft); width:100%; }
+    .tWork .both{ font-family:var(--uiFont); font-size:.84rem; font-weight:900; color:var(--ans); }
+    .tWork .nvw{ font-family:var(--uiFont); font-size:.84rem; font-weight:850; color:var(--orange-dark); line-height:1.4; }
+
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+    #toolsMenu{ max-height:calc(100dvh - 86px); overflow:auto; width:min(430px, 92vw); }
+    #toolsMenu .toolLink{ padding:8px 12px; }
+    /* ================= Index Laws: Count the Factors (2026-12-10) ================= */
+    .br{ font-weight:400; font-size:1.5em; line-height:0; vertical-align:-.12em; margin:0 .02em; }
+    .qSlot .br{ font-size:1.35em; }
+    .mk.cP{ background:#ede9fe; color:#5b21b6; }
+    .wl .mk{ font-size:.5em; }
+    .wl.twoL{ font-family:var(--uiFont); font-size:.62em; font-weight:850; color:var(--muted); }
+    .wl.twoL .mx, .wl.twoL .lv{ font-family:var(--mathFont); color:var(--ink); font-weight:700; }
+    .wl.twoL b{ color:var(--ans); }
+
+    /* the Law Book: a card in the middle of the screen, the page dimmed behind it */
+    .lbBk{ position:fixed; inset:0; z-index:92; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lbBk[hidden], .lbCard[hidden]{ display:none; }
+    .lbCard{ position:fixed; z-index:93; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1060px,95vw); max-height:min(88vh,900px);
+      background:#fff; border-radius:26px; box-shadow:0 30px 80px rgba(2,6,23,.5); display:flex; flex-direction:column; overflow:hidden; animation:lensCard .26s ease; }
+    .lbHead{ display:flex; align-items:center; gap:12px; padding:18px 22px 12px; border-bottom:1px solid var(--border); }
+    .lbIco{ width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#7c3aed,#2563eb); flex:0 0 auto; }
+    .lbIco svg{ width:26px; height:26px; }
+    .lbTitle{ font-weight:950; font-size:1.2rem; color:var(--ink); line-height:1.15; }
+    .lbTitle small{ display:block; font-weight:800; font-size:.8rem; color:var(--muted); margin-top:2px; }
+    .lbActs{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+    .lbBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:12px; padding:8px 12px; font-weight:900; font-size:.84rem; cursor:pointer; }
+    .lbBtn:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .lbBtn.warn{ border-color:#fecaca; color:#b91c1c; background:#fff5f5; }
+    .lbBody{ overflow:auto; padding:14px 22px 20px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .lbLaw{ border:1.5px solid var(--border); border-radius:18px; padding:12px 14px 12px; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:start; background:#fff; }
+    .lbLaw.found{ border-color:rgba(21,128,61,.35); background:linear-gradient(180deg,#f0fdf4,#fff 70%); }
+    .lbLaw:not(.found){ opacity:.55; }
+    .lbN{ grid-row:span 3; width:30px; height:30px; border-radius:10px; display:grid; place-items:center; font-weight:950; color:#fff; background:var(--line-soft); }
+    .lbLaw.found .lbN{ background:var(--green-dark); }
+    .lbName{ font-weight:950; font-size:.92rem; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .lbName .tag{ font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; font-weight:950; padding:3px 8px; border-radius:999px; background:#f5f3ff; color:#5b21b6; }
+    .lbName .tag.core{ background:#ecfdf5; color:#047857; }
+    .lbRule{ font-family:var(--mathFont); font-weight:700; font-size:1.55rem; color:var(--ink); line-height:1.25; }
+    .lbSay{ font-size:.8rem; font-weight:750; color:var(--muted); line-height:1.4; }
+    .lbEx{ grid-column:2; font-size:.78rem; font-weight:800; color:var(--ans); margin-top:2px; }
+    .lbEx .mx{ font-family:var(--mathFont); font-size:1.12em; }
+    .lbEx.none{ color:var(--line-soft); }
+    .lbFoot{ grid-column:1/-1; font-size:.78rem; font-weight:750; color:var(--muted); line-height:1.45; }
+    #lawBtn.has{ border-color:#bbf7d0; }
+    #lawBtn .cnt{ font-size:.72rem; font-weight:950; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--green-dark); color:#fff; display:inline-grid; place-items:center; }
+    #lawBtn .cnt[hidden]{ display:none; }
+    .lawToast{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6; background:#052e16; color:#dcfce7; border-radius:999px; padding:8px 14px;
+      font-weight:900; font-size:.82rem; box-shadow:0 10px 24px rgba(5,46,22,.3); pointer-events:none; opacity:0; transition:opacity .3s ease; white-space:nowrap; }
+    .lawToast.on{ opacity:1; }
+    @media (max-width:760px){ .lbBody{ grid-template-columns:1fr; } .lbHead{ flex-wrap:wrap; } .lbActs{ margin-left:0; } }
+    @media print{
+      body.lbPrint .app, body.lbPrint .qVeil, body.lbPrint .qFly, body.lbPrint .lbBk{ display:none !important; }
+      body.lbPrint .lbCard{ position:static; transform:none; width:auto; max-height:none; box-shadow:none; animation:none; }
+      body.lbPrint .lbActs{ display:none; }
+      body.lbPrint .lbBody{ overflow:visible; }
+      body.lbPrint .lbLaw{ break-inside:avoid; }
+    }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Index Laws: Count the Factors</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <label class="selRow" id="idxRow"><span>Indices</span>
+              <select id="idxSel" aria-label="The largest index">
+                <option value="3">Up to 3</option>
+                <option value="5" selected>Up to 5</option>
+                <option value="7">Up to 7</option>
+              </select>
+            </label>
+            <label class="selRow" id="letRow"><span>Pronumerals</span>
+              <select id="letSel" aria-label="Which letters to use">
+                <option value="mix" selected>Mixed letters</option>
+                <option value="xy">x and y only</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="lawToggle" checked><span class="track"></span><span>End with the law (and add it to the Law Book)</span></label>
+            <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink soon" aria-disabled="true">Worksheet Creator<small>Coming soon</small></a>
+            <a class="toolLink soon" aria-disabled="true">Student Quizzes<small>Coming soon</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/indices-a.html">Indices A: Whole-topic Quiz<small>Index laws, zero and negative indices (Core): saves to the student dashboard</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-5/number/indices-a/">Indices A: Whole-topic Worksheet<small>Every content statement, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/number/indices-b.html">Indices B: Whole-topic Quiz<small>Negative indices in algebra (Path)</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-5/number/indices-b/">Indices B: Whole-topic Worksheet<small>Negative indices in algebra, with an answer key</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/">Simplifying Algebraic Fractions<small>The same factor tiles, with fractions</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/factorising/">Factorising<small>The same factor tiles: take out the highest common factor</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-4/number/factor-circles/">Factor Circles<small>Factors, primes and products of primes</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/online-quizzes/stage-4/number/indices.html">Stage 4 Indices Quiz<small>Index notation, prime factors and the first index laws</small></a>
+            <a class="toolLink" href="/worksheet-creators/stage-4/number/indices/">Stage 4 Indices Worksheet<small>Whole topic, with an answer key</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="Kind of question">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Multiply (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="8.5" width="5.5" height="5.5" rx="1.3"/><rect x="9.2" y="8.5" width="5.5" height="5.5" rx="1.3"/><rect x="16.4" y="8.5" width="5.5" height="5.5" rx="1.3"/><path d="M4 18.5h16"/></svg></span>
+              <span class="txt">Multiply<small>join the rows</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Divide (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="2.5" width="6" height="6" rx="1.4"/><rect x="13" y="2.5" width="6" height="6" rx="1.4"/><path d="M3 12h18"/><rect x="5" y="15.5" width="6" height="6" rx="1.4"/></svg></span>
+              <span class="txt">Divide<small>pairs are 1</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Powers (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></span>
+              <span class="txt">Powers<small>copies make an array</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Negative indices (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="6" rx="1.4"/><path d="M3 12h18"/><path d="M12 9.5v8M9 14.8l3 3 3-3"/></svg></span>
+              <span class="txt">Below the line<small>negative indices (Path)</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag">MA5-IND-C-01</span>
+            <button class="ownBtn" id="lawBtn" type="button" title="The Law Book: the laws found so far (L)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V4.5M8 7h8M8 11h6"/></svg>
+              <span>Law Book</span><span class="cnt" id="lawCnt" hidden>0</span>
+            </button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="testBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Test it with numbers (T)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7 21M17 3l-2 18M4 8.5h16M3 15.5h16"/></svg>
+                <span id="testBtnTxt">Try numbers</span>
+              </button>
+              <div class="ownPop testPop" id="testPop" hidden aria-label="Test it with numbers">
+                <div class="pHead"><span class="pTitle">Test it with numbers</span>
+                  <button class="probeX" id="probeX" type="button" hidden title="Take the numbers off the board (Esc)">&times; Off the board</button>
+                  <button class="popX" id="testX" type="button" aria-label="Close" title="Close (Esc)">&times;</button></div>
+                <p class="tNote" id="tNote"></p>
+                <div class="tIn"><span id="tVars" style="display:inline-flex;gap:12px;flex-wrap:wrap"></span>
+                  <button class="tGo" id="tryBtn" type="button">Try it</button>
+                </div>
+                <div class="tChips" id="tChips"></div>
+                <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
+                <div class="tWork" id="tWork" hidden></div>
+              </div>
+            </div>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle">Your own question</div>
+                <input id="ownIn" type="text" autocomplete="off" spellcheck="false" aria-label="An expression to simplify" placeholder="3a^2 × 4a^3">
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote">Use ^ for an index (or type &sup2;), × or * to multiply, &divide; or / to divide, and brackets for a power: (2x^3)^2. A negative index goes to Below the line. The tab follows what you type.</p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The question as factors"></svg>
+            <div class="lawToast" id="lawToast" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+            <div class="wNote" id="wNote"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Simplify</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"><span class="wexp nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="wexp nw" id="qFlyIn"></span></div>
+
+  <!-- the Law Book -->
+  <div class="lbBk" id="lbBk" hidden></div>
+  <section class="lbCard" id="lbCard" hidden role="dialog" aria-labelledby="lbTitle">
+    <div class="lbHead">
+      <div class="lbIco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V4.5M8 7h8M8 11h6"/></svg></div>
+      <div class="lbTitle" id="lbTitle">The Law Book<small id="lbSub">The index laws this class has found, and the question that showed each one</small></div>
+      <div class="lbActs">
+        <button class="lbBtn" id="lbPrint" type="button">Print</button>
+        <button class="lbBtn" id="lbClear" type="button">Start a new Law Book</button>
+        <button class="popX" id="lbX" type="button" aria-label="Close" title="Close (Esc)">&times;</button>
+      </div>
+    </div>
+    <div class="lbBody" id="lbBody"></div>
+  </section>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const word = n => WORD[n] || String(n);
+  const listAnd = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+  /* =====================================================================
+     MATHS ("maths" section: the quiz and worksheet can cut from here)
+     A term is { co, nb, b }: co a whole number in front, nb = { base:index } for
+     numbers written as powers (2³), b = { letter:index } (an index may be 0 or negative).
+     A question is a list of items joined by × or ÷: an item is a term, or a fraction
+     { n, d }, to a power p (a power that isn't 1 is written with brackets).
+     A factor is a key: a prime ("2", "3"…), a base number, or a letter. Each one is a tile.
+     ===================================================================== */
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ const t = a % b; a = b; b = t; } return a; };
+  const isLet = k => /^[a-z]$/.test(k);
+  const isNum = k => /^\d+$/.test(k);
+  const keyRank = k => isLet(k) ? 1000 + k.charCodeAt(0) : Number(k);
+  const byKey = (a, b) => keyRank(a) - keyRank(b);
+  function primes(n){ n = Math.abs(n); const out = []; for(let p = 2; p * p <= n; p++) while(n % p === 0){ out.push(p); n /= p; } if(n > 1) out.push(n); return out; }
+  const Tm = (co, nb, b) => ({ co:co == null ? 1 : co, nb:Object.assign({}, nb || {}), b:Object.assign({}, b || {}) });
+  const tL = t => Object.keys(t.b).sort(byKey);
+  const tN = t => Object.keys(t.nb).sort(byKey);
+  const IT = (t, p, op) => ({ t, p:p == null ? 1 : p, op:op || null });
+  const IF = (n, d, p, op) => ({ f:{ n, d }, p:p == null ? 1 : p, op:op || null });
+  const isBr = it => !!it.f || it.p !== 1;
+  const isOneT = t => t.co === 1 && !tN(t).some(k => t.nb[k]) && !tL(t).some(k => t.b[k]);
+  /* the factors a term gives with positive indices: the primes of the number in front, each base and letter as many times as its index */
+  function posKeys(t){
+    const out = [];
+    primes(t.co).forEach(p => out.push(String(p)));
+    tN(t).forEach(p => { for(let i = 0; i < t.nb[p]; i++) out.push(p); });
+    tL(t).forEach(l => { for(let i = 0; i < t.b[l]; i++) out.push(l); });
+    return out;
+  }
+  const negParts = t => tL(t).filter(l => t.b[l] < 0).map(l => ({ key:l, n:-t.b[l] }));
+  const zeroLetters = t => tL(t).filter(l => t.b[l] === 0);
+  /* every factor in the question, counted: + on top, − underneath */
+  function netOf(q){
+    const cnt = {}, nbs = new Set();
+    const add = (t, s) => {
+      primes(t.co).forEach(p => { cnt[p] = (cnt[p] || 0) + s; });
+      tN(t).forEach(p => { cnt[p] = (cnt[p] || 0) + s * t.nb[p]; nbs.add(p); });
+      tL(t).forEach(l => { cnt[l] = (cnt[l] || 0) + s * t.b[l]; });
+    };
+    if(q.kind === "primes"){ add(Tm(q.N), 1); primes(q.N).forEach(p => nbs.add(String(p))); return { cnt, nbs }; }
+    q.items.forEach(it => { const s = (it.op === "÷" ? -1 : 1) * it.p; if(it.f){ add(it.f.n, s); add(it.f.d, -s); } else add(it.t, s); });
+    return { cnt, nbs };
+  }
+  /* the answer with positive indices: what's left on top over what's left underneath */
+  function ansOf(cnt, nbs){
+    const top = Tm(1), bot = Tm(1);
+    Object.keys(cnt).sort(byKey).forEach(k => {
+      const v = cnt[k]; if(!v) return;
+      const side = v > 0 ? top : bot, a = Math.abs(v);
+      if(isLet(k)) side.b[k] = a; else if(nbs.has(k)) side.nb[k] = a; else side.co *= Math.pow(+k, a);
+    });
+    return { top, bot };
+  }
+  /* the answer with negative indices: every pronumeral on top (a number underneath stays a number) */
+  function negOf(cnt){
+    const top = Tm(1), bot = Tm(1);
+    Object.keys(cnt).sort(byKey).forEach(k => { const v = cnt[k]; if(!v) return; if(isLet(k)) top.b[k] = v; else if(v > 0) top.co *= Math.pow(+k, v); else bot.co *= Math.pow(+k, -v); });
+    return { top, bot, neg:true };
+  }
+  function lettersOf(q){
+    if(q.kind === "primes") return [];
+    const s = new Set();
+    q.items.forEach(it => (it.f ? [it.f.n, it.f.d] : [it.t]).forEach(t => tL(t).forEach(l => s.add(l))));
+    return [...s].sort();
+  }
+
+  /* ---------------- exact values (BigInt rationals) for Test it with numbers ---------------- */
+  const BI = v => BigInt(v);
+  const bAbs = v => v < 0n ? -v : v;
+  function bgcd(a, b){ a = bAbs(a); b = bAbs(b); while(b){ const t = a % b; a = b; b = t; } return a; }
+  function rat(p, q){ if(q === 0n) return null; if(q < 0n){ p = -p; q = -q; } const g = bgcd(p, q) || 1n; return { p:p / g, q:q / g }; }
+  const rMul = (a, b) => a && b ? rat(a.p * b.p, a.q * b.q) : null;
+  const rDiv = (a, b) => a && b && b.p !== 0n ? rat(a.p * b.q, a.q * b.p) : null;
+  const rEq = (a, b) => !!a && !!b && a.p === b.p && a.q === b.q;
+  /* b to the power e: 0 to a power that isn't positive has no value */
+  function bPow(b, e){ if(e > 0) return rat(b ** BI(e), 1n); if(b === 0n) return null; return e === 0 ? rat(1n, 1n) : rat(1n, b ** BI(-e)); }
+  function tVal(t, V){ let r = rat(BI(t.co), 1n); for(const p of tN(t)) r = rMul(r, bPow(BI(p), t.nb[p])); for(const l of tL(t)) r = rMul(r, bPow(BI(V[l]), t.b[l])); return r; }
+  function rPow(r, p){ if(!r) return null; if(p > 0) return rat(r.p ** BI(p), r.q ** BI(p)); if(r.p === 0n) return null; return p === 0 ? rat(1n, 1n) : rat(r.q ** BI(-p), r.p ** BI(-p)); }
+  const itVal = (it, V) => rPow(it.f ? rDiv(tVal(it.f.n, V), tVal(it.f.d, V)) : tVal(it.t, V), it.p);
+  function qVal(q, V){
+    if(q.kind === "primes") return rat(BI(q.N), 1n);
+    let r = rat(1n, 1n);
+    for(const it of q.items){ const v = itVal(it, V); if(!v) return null; r = it.op === "÷" ? rDiv(r, v) : rMul(r, v); if(!r) return null; }
+    return r;
+  }
+  function aVal(A, V){ const r = rDiv(tVal(A.top, V), tVal(A.bot, V)); return r && A.sign === -1 ? rat(-r.p, r.q) : r; }
+
+  /* ---------------- writing it: plain text, HTML, and segments for the board ---------------- */
+  const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const supS = n => n === 1 ? "" : (n < 0 ? "⁻" : "") + String(Math.abs(n)).split("").map(d => SUPD[+d]).join("");
+  const supT = n => n < 0 ? "−" + (-n) : String(n);
+  function numParts(t){
+    const ns = tN(t).filter(p => t.nb[p] !== undefined), out = [];
+    if(t.co !== 1 || (!ns.length && !tL(t).length)) out.push({ c:t.co });
+    ns.forEach(p => out.push({ p, e:t.nb[p] }));
+    return out;
+  }
+  function tStr(t){
+    const np = numParts(t), ls = tL(t);
+    const nbJoin = np.filter(x => x.p).length > 1 ? " × " : "";
+    return np.map(x => x.p ? x.p + supS(x.e) : String(x.c)).join(nbJoin) + ls.map(l => l + supS(t.b[l])).join("");
+  }
+  const itStr = it => it.f ? `(${tStr(it.f.n)}/${tStr(it.f.d)})` + supS(it.p) : isBr(it) ? `(${tStr(it.t)})${supS(it.p)}` : tStr(it.t);
+  function qText(q){
+    if(q.kind === "primes") return String(q.N);
+    if(q.frac && q.items.length === 2) return `${itStr(q.items[0])}/${itStr(q.items[1])}`;
+    return q.items.map((it, i) => (i ? ` ${it.op} ` : "") + itStr(it)).join("");
+  }
+  const LV = l => `<i class="lv">${l}</i>`;
+  const supH = n => n === 1 ? "" : `<span class="sp">${supT(n)}</span>`;
+  function tH(t){
+    const np = numParts(t), ls = tL(t);
+    const nbJoin = np.filter(x => x.p).length > 1 ? `<span class="op">×</span>` : "";
+    return np.map(x => x.p ? x.p + supH(x.e) : String(x.c)).join(nbJoin) + ls.map(l => LV(l) + supH(t.b[l])).join("");
+  }
+  const hf = (n, d, cls) => `<span class="fr${cls ? " " + cls : ""}"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+  const brH = (inner, p) => `<span class="br">(</span>${inner}<span class="br">)</span>${p === 1 ? "" : supH(p)}`;
+  function itH(it){
+    if(it.f) return brH(hf(tH(it.f.n), tH(it.f.d)), it.p);
+    return isBr(it) ? `(${tH(it.t)})${supH(it.p)}` : tH(it.t);
+  }
+  function qH(q){
+    if(q.kind === "primes") return String(q.N);
+    if(q.frac && q.items.length === 2) return hf(itH(q.items[0]), itH(q.items[1]));
+    return q.items.map((it, i) => (i ? `<span class="op">${it.op}</span>` : "") + itH(it)).join("");
+  }
+  /* an answer (or a mistake): { top, bot, neg?, sign? } */
+  function aStr(A){
+    const sg = A.sign === -1 ? "−" : "";
+    if(A.neg && A.bot.co !== 1) return sg + `(${A.top.co}/${A.bot.co})` + tL(A.top).map(l => l + supS(A.top.b[l])).join("");
+    if(isOneT(A.bot)) return sg + tStr(A.top);
+    return sg + `${tStr(A.top)}/${tStr(A.bot)}`;
+  }
+  function aH(A){
+    const sg = A.sign === -1 ? "−" : "";
+    if(A.neg && A.bot.co !== 1) return sg + hf(String(A.top.co), String(A.bot.co), "sm") + tL(A.top).map(l => LV(l) + supH(A.top.b[l])).join("");
+    if(isOneT(A.bot)) return sg + tH(A.top);
+    return sg + hf(tH(A.top), tH(A.bot));
+  }
+  /* segments for an SVG text: { t, it (italic), sup, k (the factor a glyph shows: "#" the number in front, a base, a letter) } */
+  function tSeg(t){
+    const out = [], np = numParts(t), ls = tL(t);
+    const many = np.filter(x => x.p).length > 1;
+    np.forEach((x, i) => {
+      if(i && many) out.push({ t:" × ", op:1 });
+      if(x.p){ out.push({ t:x.p, k:x.p }); if(x.e !== 1) out.push({ t:supT(x.e), sup:1, k:x.p }); }
+      else out.push({ t:String(x.c), k:"#" });
+    });
+    ls.forEach(l => { out.push({ t:l, it:1, k:l }); if(t.b[l] !== 1) out.push({ t:supT(t.b[l]), sup:1, k:l }); });
+    return out;
+  }
+  function itSeg(it){
+    if(isBr(it) && !it.f) return [{ t:"(", br:1 }].concat(tSeg(it.t), [{ t:")", br:1 }], it.p !== 1 ? [{ t:supT(it.p), sup:1, pw:1 }] : []);
+    return tSeg(it.t);
+  }
+  const pw = (seg) => seg;
+  /* width of a segment list in ems (math font, bold) */
+  function segW(segs){
+    return segs.reduce((w, s) => {
+      if(s.sup) return w + .36 * s.t.length + .13;
+      if(s.br) return w + .4;
+      if(s.op){ const sp = (s.t.match(/ /g) || []).length; return w + .34 * sp + .6 * (s.t.length - sp); }
+      if(s.it) return w + .52 * s.t.length;
+      if(s.tx) return w + .5 * s.t.length;
+      return w + (s.t === "−" ? .62 : .54 * s.t.length);
+    }, 0);
+  }
+
+  /* =====================================================================
+     QUESTIONS
+       tab 1 Multiply: items joined by ×            (kind primes: { N })
+       tab 2 Divide:   n ÷ d (frac: written as a fraction); use0: one term with a zero index
+       tab 3 Powers:   (term)^p, (n/d)^p; all: (term)^p × term ÷ term
+       tab 4 Below the line: negative indices
+     ===================================================================== */
+  const ONEL = ["x", "a", "m", "n", "p", "t", "k", "y"];
+  const TWOL = [["a", "b"], ["x", "y"], ["m", "n"], ["p", "q"], ["s", "t"]];
+  const KINDS = {
+    1:[["mix", "A mix of everything"], ["num", "Numbers first (2³ × 2⁴)"], ["one", "One pronumeral"], ["coef", "Numbers in front"], ["two", "Two pronumerals"], ["primes", "Prime factors in index form"]],
+    2:[["mix", "A mix of everything"], ["num", "Numbers first (3⁵ ÷ 3²)"], ["one", "One pronumeral"], ["coef", "Numbers in front"], ["two", "Two pronumerals"], ["zero", "It comes to the zero index"], ["use0", "Simplify with the zero index"]],
+    3:[["mix", "A mix of everything"], ["num", "Numbers first ((2³)²)"], ["pow", "A power of a power"], ["prod", "A power of a product"], ["quot", "A power of a fraction"], ["zero", "The power 0"], ["all", "Put it all together"]],
+    4:[["mix", "A mix of everything"], ["show", "Where negative indices come from"], ["rewrite", "Write with positive indices"], ["toneg", "Write with negative indices"], ["prod", "Multiply"], ["quot", "Divide"], ["flip", "A fraction to a negative power"]]
+  };
+  const KINDS4 = { 1:["mix", "num", "primes"], 2:["mix", "num", "zero"], 3:["mix", "num"] };
+  const SHORT = { num:"Numbers first", one:"One pronumeral", coef:"Numbers in front", two:"Two pronumerals", primes:"Prime factors", zero:"The zero index", use0:"The zero index",
+    pow:"A power of a power", prod:"A power of a product", quot:"A power of a fraction", all:"All together", show:"Negative indices", rewrite:"Positive indices",
+    toneg:"Negative indices", flip:"A negative power", own:"Your own" };
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function wpick(ws){ let r = Math.random() * ws.reduce((s, w) => s + w[1], 0); for(const w of ws){ r -= w[1]; if(r < 0) return w[0]; } return ws[0][0]; }
+  const NB = [2, 3, 5];
+  const PRIMEN = (() => { const out = []; for(let n = 12; n <= 500; n++){ const ps = primes(n), ds = new Set(ps); if(ps.length < 3 || ps.length > 7 || ds.size < 2 || ds.size > 3 || ds.size === ps.length || ps[ps.length - 1] > 7) continue; out.push(n); } return out; })();
+
+  function g1(set, kind){
+    const E = Math.min(set.maxE, 6), oneL = set.oneL, twoL = set.twoL;
+    if(kind === "mix") kind = set.s4 ? wpick([["num", .6], ["primes", .4]]) : wpick([["num", .12], ["one", .3], ["coef", .3], ["two", .28]]);
+    if(kind === "primes") return { tab:1, kind, N:pick(PRIMEN), items:[] };
+    const n = Math.random() < .22 ? 3 : 2;
+    if(kind === "num"){ const p = String(pick(NB)); return { tab:1, kind, items:Array.from({ length:n }, (_, i) => IT(Tm(1, { [p]:rnd(1, Math.min(E, 5)) }), 1, i ? "×" : null)) }; }
+    if(kind === "one"){ const l = oneL(); return { tab:1, kind, items:Array.from({ length:n }, (_, i) => IT(Tm(1, null, { [l]:rnd(1, E) }), 1, i ? "×" : null)) }; }
+    if(kind === "coef"){ const l = oneL(); return { tab:1, kind, items:[0, 1].map(i => IT(Tm(pick([2, 3, 4, 5, 6, 7]), null, { [l]:rnd(1, Math.max(1, E - 1)) }), 1, i ? "×" : null)) }; }
+    const [a, b] = twoL();
+    const mk = () => { const e = {}; const ea = rnd(0, Math.min(E, 4)), eb = rnd(0, 3); if(ea) e[a] = ea; if(eb) e[b] = eb; return Tm(pick([1, 2, 3, 4, 5]), null, e); };
+    return { tab:1, kind, items:[0, 1].map(i => IT(mk(), 1, i ? "×" : null)) };
+  }
+  function g2(set, kind){
+    const E = Math.min(set.maxE, 7), oneL = set.oneL, twoL = set.twoL;
+    if(kind === "mix") kind = set.s4 ? wpick([["num", .6], ["zero", .4]]) : wpick([["num", .1], ["one", .22], ["coef", .24], ["two", .24], ["zero", .12], ["use0", .08]]);
+    const fr = Math.random() < .35;
+    const Q = (n, d) => ({ tab:2, kind, frac:fr, items:[IT(n), IT(d, 1, "÷")] });
+    if(kind === "num"){ const p = String(pick(NB)), a = rnd(2, Math.min(E, 6)), b = rnd(1, a - 1); return Q(Tm(1, { [p]:a }), Tm(1, { [p]:b })); }
+    if(kind === "one"){ const l = oneL(), a = rnd(2, E), b = rnd(1, a - 1); return Q(Tm(1, null, { [l]:a }), Tm(1, null, { [l]:b })); }
+    if(kind === "coef"){ const l = oneL(), g = pick([2, 3, 4, 5, 6]), u = pick([1, 2, 3, 4, 5]), a = rnd(2, E), b = rnd(1, a - 1); return Q(Tm(g * u, null, { [l]:a }), Tm(g, null, { [l]:b })); }
+    if(kind === "zero"){
+      if(set.s4){ const p = String(pick(NB)), a = rnd(2, 5); return Q(Tm(1, { [p]:a }), Tm(1, { [p]:a })); }
+      const l = oneL(), a = rnd(2, Math.min(E, 6));
+      if(Math.random() < .5) return Q(Tm(1, null, { [l]:a }), Tm(1, null, { [l]:a }));
+      const g = pick([2, 3, 4, 5]), u = pick([2, 3, 4]); return Q(Tm(g * u, null, { [l]:a }), Tm(g, null, { [l]:a }));
+    }
+    if(kind === "use0"){ const [a, b] = twoL(); const e = Math.random() < .45 ? { [a]:0 } : { [a]:0, [b]:rnd(1, 4) }; return { tab:2, kind, items:[IT(Tm(rnd(2, 9), null, e))] }; }
+    const [a, b] = twoL(), g = pick([1, 2, 3, 4, 5]), u = pick([1, 2, 3, 4]);
+    const ta = rnd(1, Math.min(E, 5)), tb = rnd(1, 4), da = rnd(1, ta), db = rnd(0, tb);
+    const dE = { [a]:da }; if(db) dE[b] = db;
+    return Q(Tm(g * u, null, { [a]:ta, [b]:tb }), Tm(g, null, dE));
+  }
+  function g3(set, kind){
+    const oneL = set.oneL, twoL = set.twoL;
+    if(kind === "mix") kind = set.s4 ? "num" : wpick([["num", .08], ["pow", .26], ["prod", .3], ["quot", .14], ["zero", .06], ["all", .16]]);
+    if(kind === "num"){ const p = String(pick(NB)); return { tab:3, kind, items:[IT(Tm(1, { [p]:rnd(2, 3) }), rnd(2, 3))] }; }
+    if(kind === "pow"){ const l = oneL(); return { tab:3, kind, items:[IT(Tm(1, null, { [l]:rnd(2, Math.min(set.maxE, 5)) }), rnd(2, 4))] }; }
+    if(kind === "prod"){ const two = Math.random() < .55, ls = two ? twoL() : [oneL()], e = {}; ls.forEach(l => { e[l] = rnd(1, 3); }); return { tab:3, kind, items:[IT(Tm(pick(two ? [1, 2, 3] : [2, 3, 4, 5]), null, e), rnd(2, 3))] }; }
+    if(kind === "quot"){ const [a, b] = twoL(); return { tab:3, kind, items:[IF(Tm(pick([1, 1, 2, 3]), null, { [a]:rnd(1, 3) }), Tm(1, null, { [b]:rnd(1, 2) }), rnd(2, 3))] }; }
+    if(kind === "zero"){ const [a, b] = twoL(), e = { [a]:rnd(1, 3) }; if(Math.random() < .5) e[b] = rnd(1, 2); return { tab:3, kind, items:[IT(Tm(rnd(2, 9), null, e), 0)] }; }
+    /* all together: (c lⁱ)ⁿ × d lʲ ÷ e lᵏ */
+    const l = oneL(), i = rnd(1, 2), c = i === 1 ? pick([2, 2, 3]) : pick([1, 2, 3]), n = rnd(2, 3), d = pick([1, 2, 3]), j = rnd(1, 3);
+    const topCo = Math.pow(c, n) * d, divs = [];
+    for(let k = 2; k <= Math.min(12, topCo); k++) if(topCo % k === 0) divs.push(k);
+    const e = divs.length ? pick(divs) : 1, kk = rnd(1, i * n + j);
+    return { tab:3, kind, items:[IT(Tm(c, null, { [l]:i }), n), IT(Tm(d, null, { [l]:j }), 1, "×"), IT(Tm(e, null, { [l]:kk }), 1, "÷")] };
+  }
+  function g4(set, kind){
+    const E = Math.min(set.maxE, 5);
+    if(kind === "mix") kind = wpick([["show", .14], ["rewrite", .22], ["toneg", .14], ["prod", .18], ["quot", .16], ["flip", .16]]);
+    const l = set.oneL(), [a, b] = set.twoL(), fr = Math.random() < .35;
+    if(kind === "show"){ const p = rnd(1, E - 1), r = rnd(p + 1, E); return { tab:4, kind, frac:fr, items:[IT(Tm(1, null, { [l]:p })), IT(Tm(1, null, { [l]:r }), 1, "÷")] }; }
+    if(kind === "rewrite"){
+      const s = rnd(1, 4);
+      if(s === 1) return { tab:4, kind, items:[IT(Tm(pick([1, 2, 3, 5]), null, { [l]:-rnd(1, 4) }))] };
+      if(s === 2) return { tab:4, kind, items:[IT(Tm(pick([1, 2, 3, 4, 5]), null, { [a]:-rnd(1, 3), [b]:rnd(1, 3) }))] };
+      if(s === 3) return { tab:4, kind, items:[IT(Tm(pick([2, 3, 4, 5]), null, { [a]:-rnd(1, 2), [b]:-rnd(1, 3) }))] };
+      return { tab:4, kind, frac:true, items:[IT(Tm(pick([1, 2, 3, 5]))), IT(Tm(1, null, { [l]:-rnd(1, 4) }), 1, "÷")] };
+    }
+    if(kind === "toneg"){
+      const s = rnd(1, 3);
+      if(s === 1) return { tab:4, kind, frac:true, items:[IT(Tm(pick([1, 2, 3, 5, 7]))), IT(Tm(1, null, { [l]:rnd(1, 4) }), 1, "÷")] };
+      if(s === 2) return { tab:4, kind, frac:true, items:[IT(Tm(1, null, { [a]:rnd(1, 3) })), IT(Tm(1, null, { [b]:rnd(1, 3) }), 1, "÷")] };
+      return { tab:4, kind, frac:true, items:[IT(Tm(pick([2, 3, 4, 5]))), IT(Tm(1, null, { [a]:rnd(1, 2), [b]:rnd(1, 2) }), 1, "÷")] };
+    }
+    if(kind === "prod"){
+      const s = rnd(1, 3);
+      if(s === 1) return { tab:4, kind, items:[IT(Tm(1, null, { [l]:-rnd(1, 4) })), IT(Tm(1, null, { [l]:rnd(1, 5) }), 1, "×")] };
+      if(s === 2) return { tab:4, kind, items:[IT(Tm(pick([2, 3, 4]), null, { [l]:-rnd(1, 4) })), IT(Tm(pick([2, 3, 5]), null, { [l]:rnd(1, 5) }), 1, "×")] };
+      return { tab:4, kind, items:[IT(Tm(1, null, { [l]:-rnd(1, 3) })), IT(Tm(1, null, { [l]:-rnd(1, 3) }), 1, "×")] };
+    }
+    if(kind === "quot"){
+      if(Math.random() < .55) return { tab:4, kind, frac:fr, items:[IT(Tm(1, null, { [l]:rnd(1, 4) })), IT(Tm(1, null, { [l]:-rnd(1, 4) }), 1, "÷")] };
+      return { tab:4, kind, frac:fr, items:[IT(Tm(1, null, { [l]:-rnd(1, 3) })), IT(Tm(1, null, { [l]:rnd(1, 4) }), 1, "÷")] };
+    }
+    return { tab:4, kind:"flip", items:[IF(Tm(pick([1, 1, 2, 3]), null, { [a]:rnd(1, 2) }), Tm(1, null, { [b]:rnd(1, 2) }), -rnd(1, 3))] };
+  }
+
+  /* ---------------- everything that follows from a question ---------------- */
+  const tilesFor = (keys, idp) => keys.map((k, i) => ({ id:idp + i, key:k }));
+  /* runs of the same factor in a sorted row; the numbers in front are one run (they get multiplied),
+     a base or a pronumeral is counted */
+  function runsOf(tiles, nbs){
+    const out = [];
+    tiles.forEach((t, i) => {
+      const base = isLet(t.key) || nbs.has(t.key), r = out[out.length - 1];
+      if(r && (r.key === t.key || (r.num && !base))) r.i1 = i;
+      else out.push({ key:t.key, i0:i, i1:i, base, num:!base });
+    });
+    return out;
+  }
+  /* the question's own items, after a fraction is turned over (tab 4: a fraction to a negative power) */
+  function lawOf(q){
+    const k = q.kind;
+    if(q.tab === 1) return k === "primes" ? null : "prod";
+    if(q.tab === 2) return k === "use0" ? null : k === "zero" ? "zero" : "quot";
+    if(q.tab === 3) return k === "num" || k === "pow" ? "pow" : k === "prod" ? "prodpow" : k === "quot" ? "quotpow" : null;
+    return k === "show" || k === "rewrite" ? "neg" : k === "flip" ? "negfrac" : null;
+  }
+  const pairUp = (T, B) => {
+    const used = new Set(), pairs = [];
+    T.forEach((k, i) => { const j = B.findIndex((kb, jj) => kb === k && !used.has(jj)); if(j >= 0){ used.add(j); pairs.push([i, j]); } });
+    const pt = new Set(pairs.map(p => p[0]));
+    return { pairs, tl:T.map((k, i) => i).filter(i => !pt.has(i)), bl:B.map((k, j) => j).filter(j => !used.has(j)) };
+  };
+  function monoOfKeys(keys, nbs){ const c = {}; keys.forEach(k => { c[k] = (c[k] || 0) + 1; }); return ansOf(c, nbs || new Set()).top; }
+
+  function derive(q){
+    const R = { q }, N = netOf(q);
+    R.cnt = N.cnt; R.nbs = N.nbs;
+    R.ans = ansOf(N.cnt, N.nbs);
+    if(q.tab === 4 && q.kind === "toneg") R.ansN = negOf(N.cnt);
+    R.lets = lettersOf(q);
+    R.law = lawOf(q);
+    R.pairs = 0;
+    const k = q.kind;
+    if(k === "primes"){
+      R.flat = tilesFor(primes(q.N).map(String), "f"); R.sorted = R.flat.slice(); R.runs = runsOf(R.sorted, R.nbs);
+      R.story = "row";
+    } else if(q.tab === 1){
+      R.groups = q.items.map((it, i) => tilesFor(posKeys(it.t), "g" + i + "_"));
+      R.flat = R.groups.flat();
+      R.sorted = R.flat.map((t, i) => [t, i]).sort((x, y) => byKey(x[0].key, y[0].key) || x[1] - y[1]).map(x => x[0]);
+      R.runs = runsOf(R.sorted, R.nbs);
+      R.story = "row";
+    } else if(q.tab === 2 && k === "use0"){
+      const t = q.items[0].t;
+      R.tiles = tilesFor(posKeys(t), "u"); R.zeros = zeroLetters(t);
+      R.story = "use0";
+    } else if((q.tab === 3 && k !== "all") || (q.tab === 4 && k === "flip")){
+      const it = q.items[0];
+      if(it.p === 0){ R.story = "zeropow"; }
+      else {
+        R.story = "array";
+        R.turned = q.tab === 4;
+        const f = it.f ? (R.turned ? { n:it.f.d, d:it.f.n } : it.f) : null, n = Math.abs(it.p);
+        R.base = f ? null : it.t; R.bf = f; R.n = n;
+        R.g = f ? IF(f.n, f.d, n) : IT(it.t, n);
+        const keysT = posKeys(f ? f.n : it.t), keysB = f ? posKeys(f.d) : [];
+        R.rowsT = Array.from({ length:n }, (_, i) => tilesFor(keysT, "rt" + i + "_"));
+        R.rowsB = Array.from({ length:n }, (_, i) => tilesFor(keysB, "rb" + i + "_"));
+        const blocks = keys => { const out = []; keys.forEach((key, j) => { const b = out[out.length - 1]; const num = isNum(key) && !R.nbs.has(key);
+          if(b && (b.key === key || (b.num && num))) b.j1 = j; else out.push({ key, j0:j, j1:j, num }); }); return out; };
+        R.blkT = blocks(keysT); R.blkB = blocks(keysB);
+      }
+    } else if(q.tab === 4 && k === "toneg"){
+      R.story = "toneg";
+      R.topT = tilesFor(posKeys(q.items[0].t), "nt");
+      const d = q.items[1].t;
+      R.botGroups = tL(d).map(l => ({ key:l, n:d.b[l], tiles:tilesFor(Array(d.b[l]).fill(l), "nb" + l + "_") }));
+      R.botNum = primes(d.co).map(String);
+    } else {
+      /* the fraction story: every item on top or underneath, negative indices waiting to cross */
+      R.story = "frac";
+      const preT = [], preB = [];
+      const addTerm = (t, side, src, idp) => {
+        const keys = posKeys(t);
+        (side ? preB : preT).push({ type:"t", src, tiles:tilesFor(keys, idp) });
+        negParts(t).forEach(np => (side ? preB : preT).push({ type:"n", src, key:np.key, n:np.n, id:"ng" + idp, ids:Array.from({ length:np.n }, (_, i) => "x" + idp + np.key + i) }));
+      };
+      q.items.forEach((it, i) => {
+        const side = it.op === "÷" ? 1 : 0;
+        if(isBr(it) && !it.f) for(let c = 0; c < it.p; c++) addTerm(it.t, side, "cp" + c, "c" + c + "_");
+        else addTerm(it.t, side, "it" + i, "i" + i + "_");
+      });
+      R.preT = preT; R.preB = preB;
+      R.cross = preT.concat(preB).some(e => e.type === "n");
+      R.top = []; R.bot = []; R.gT = []; R.gB = [];
+      preT.forEach(e => { if(e.type === "t" && e.tiles.length){ R.top.push(...e.tiles); R.gT.push(e.tiles.length); } });
+      preB.forEach(e => { if(e.type === "t" && e.tiles.length){ R.bot.push(...e.tiles); R.gB.push(e.tiles.length); } });
+      /* crossed factors join the far side, in a group of their own */
+      preB.forEach(e => { if(e.type === "n"){ const ts = e.ids.map(id => ({ id, key:e.key, crossed:true })); R.top.push(...ts); R.gT.push(ts.length); } });
+      preT.forEach(e => { if(e.type === "n"){ const ts = e.ids.map(id => ({ id, key:e.key, crossed:true })); R.bot.push(...ts); R.gB.push(ts.length); } });
+      R.P = pairUp(R.top.map(t => t.key), R.bot.map(t => t.key));
+      R.pairs = R.P.pairs.length;
+      R.tl = R.P.tl.map(i => R.top[i]); R.bl = R.P.bl.map(j => R.bot[j]);
+      R.hcf = monoOfKeys(R.P.pairs.map(p => R.top[p[0]].key));
+      /* a pronumeral that pairs away completely: the law says index 0 (or below 0) */
+      const inQ = new Set(R.top.concat(R.bot).map(t => t.key).filter(isLet));
+      R.zeroLets = [...inQ].filter(l => !R.cnt[l]).sort();
+      R.negLets = [...inQ].filter(l => R.cnt[l] < 0).sort();
+      /* dividing that leaves a pronumeral with index 0 shows the zero index */
+      if(q.tab === 2 && R.zeroLets.length) R.law = "zero";
+    }
+    R.mis = misOf(q, R);
+    return R;
+  }
+
+  /* ---------------- the tempting mistake ----------------
+     never one that lands on the right answer (checked by value at two sets of numbers) */
+  const VCHK = [{ a:2, b:3, x:2, y:3, m:2, n:3, p:2, q:3, s:2, t:3, k:2 }, { a:3, b:5, x:5, y:2, m:5, n:2, p:5, q:2, s:5, t:2, k:5 }];
+  function letterIn(q, many){
+    const c = {}; q.items.forEach(it => { if(it.t) tL(it.t).forEach(l => { if(it.t.b[l]) c[l] = (c[l] || 0) + 1; }); });
+    return Object.keys(c).sort().find(l => c[l] >= many);
+  }
+  function misOf(q, R){
+    const A = R.ans, k = q.kind;
+    let m = null;
+    const withB = (key, v) => { const top = Tm(A.top.co, A.top.nb, A.top.b), bot = Tm(A.bot.co, A.bot.nb, A.bot.b); delete top.b[key]; delete bot.b[key]; delete top.nb[key]; delete bot.nb[key];
+      if(v > 0){ if(isLet(key)) top.b[key] = v; else top.nb[key] = v; } else if(v < 0){ if(isLet(key)) bot.b[key] = -v; else bot.nb[key] = -v; } return { top, bot }; };
+    const nbOnly = q.kind !== "primes" && q.items.length > 1 && q.items.every(it => it.t && it.t.co === 1 && !tL(it.t).length && tN(it.t).length === 1) && new Set(q.items.map(it => tN(it.t)[0])).size === 1;
+    if(q.tab === 1 && k !== "primes"){
+      if(nbOnly){
+        const p = tN(q.items[0].t)[0], tot = q.items.reduce((s, it) => s + it.t.nb[p], 0);
+        m = { top:Tm(1, { [String(Math.pow(+p, q.items.length))]:tot }), bot:Tm(1), kind:"mulbase", p };
+      } else if(q.items.filter(it => it.t.co > 1).length >= 2){
+        m = { top:Tm(q.items.reduce((s, it) => s + it.t.co, 0), null, A.top.b), bot:Tm(1), kind:"addco" };
+      } else {
+        const l = letterIn(q, 2);
+        if(l){ const prod = q.items.reduce((s, it) => s * (it.t.b[l] || 1), 1); m = Object.assign(withB(l, prod), { kind:"mulidx", l }); }
+      }
+    } else if(q.tab === 2){
+      if(k === "use0"){ const t = q.items[0].t; m = tL(t).filter(l => t.b[l]).length ? { top:Tm(0), bot:Tm(1), kind:"zero0" } : { top:Tm(1), bot:Tm(1), kind:"all1" }; }
+      else if(k === "zero") m = { top:Tm(0), bot:Tm(1), kind:"zero0" };
+      else {
+        const n = q.items[0].t, d = q.items[1].t;
+        const key = tL(n).concat(tN(n)).find(x => { const a = (n.b[x] || n.nb[x] || 0), b = (d.b[x] || d.nb[x] || 0); return b >= 2 && a % b === 0 && a / b !== a - b; });
+        if(nbOnly){ const p = tN(n)[0]; m = { top:Tm(1, { "1":n.nb[p] - d.nb[p] }), bot:Tm(1), kind:"divbase", p }; }
+        else if((k === "coef" || k === "two" || k === "own") && n.co > d.co && d.co > 1 && n.co % d.co === 0) m = { top:Tm(n.co - d.co, null, A.top.b), bot:A.bot, kind:"subco" };
+        else if(key){ const a = n.b[key] || n.nb[key], b = d.b[key] || d.nb[key]; m = Object.assign(withB(key, a / b), { kind:"dividx", key, a, b }); }
+      }
+    } else if(q.tab === 3){
+      const it = q.items[0];
+      if(k === "zero") m = { top:Tm(it.t.co), bot:Tm(1), kind:"co0" };
+      else if(k === "quot") m = { top:Tm(Math.pow(it.f.n.co, it.p), null, Object.fromEntries(tL(it.f.n).map(l => [l, it.f.n.b[l] * it.p]))), bot:it.f.d, kind:"toponly" };
+      else if(k === "prod" && it.t.co > 1) m = { top:Tm(it.t.co, it.t.nb, Object.fromEntries(tL(it.t).map(l => [l, it.t.b[l] * it.p]))), bot:Tm(1), kind:"coef" };
+      else if(k === "pow" || k === "num" || k === "prod"){
+        const t = it.t, nb = {}, b = {};
+        tN(t).forEach(p => { nb[p] = t.nb[p] + it.p; }); tL(t).forEach(l => { b[l] = t.b[l] + it.p; });
+        m = { top:Tm(Math.pow(t.co, it.p), nb, b), bot:Tm(1), kind:"addidx" };
+      }
+    } else if(q.tab === 4){
+      if(k === "show") m = { top:A.bot, bot:Tm(1), kind:"side" };
+      else if(k === "rewrite" || k === "toneg"){
+        const top = Tm(1), bot = Tm(1);
+        Object.keys(R.cnt).forEach(x => { const v = R.cnt[x]; if(!v) return; if(isLet(x)) top.b[x] = Math.abs(v); else if(v > 0) top.co *= Math.pow(+x, v); else bot.co *= Math.pow(+x, -v); });
+        m = { top, bot, sign:-1, kind:"minus" };
+      }
+      else if(k === "flip") m = { top:R.ans.bot, bot:R.ans.top, sign:-1, kind:"minusflip" };
+      else if(k === "prod"){ const l = letterIn(q, 2); if(l){ const prod = q.items.reduce((s, it) => s * it.t.b[l], 1); m = Object.assign(withB(l, prod), { kind:"mulidx", l }); } }
+      else if(k === "quot"){
+        const n = q.items[0].t, d = q.items[1].t, l = tL(n)[0];
+        if(l && d.b[l] < 0){ const v = n.b[l] + d.b[l]; m = Object.assign(withB(l, v), { kind:"minusminus", l, a:n.b[l], b:d.b[l] }); }
+      }
+    }
+    if(!m) return null;
+    const ok = VCHK.some(V => { const a = aVal(A, V), b = aVal(m, V); return a && b && !rEq(a, b); });
+    return ok ? m : null;
+  }
+
+  /* ---------------- is it a good question for the board? ---------------- */
+  function okQ(q, own){
+    const R = derive(q), L = own ? 1.34 : 1, k = q.kind;
+    const has = t => !isOneT(t) || zeroLetters(t).length;
+    if(q.kind !== "primes" && q.items.some((it, j) => !(j === 0 && q.frac) && (it.t ? !has(it.t) : !has(it.f.n) && !has(it.f.d)))) return { R, why:"one" };
+    if(R.story === "row"){
+      if(R.flat.length > 15 * L) return { R, why:"big" };
+      if(k === "primes") return { R, ok:true };
+      if(R.flat.length < 3) return { R, why:"small" };
+      if(!own){
+        if((k === "num" || k === "one") && !q.items.some(it => (it.t.b[tL(it.t)[0]] || it.t.nb[tN(it.t)[0]]) > 1)) return { R, why:"small" };
+        if(k === "two"){ const ls = new Set(); q.items.forEach(it => tL(it.t).forEach(l => ls.add(l))); if(ls.size < 2 || !letterIn(q, 2)) return { R, why:"shape" }; }
+        if(R.runs.filter(r => !r.num).every(r => r.i0 === r.i1)) return { R, why:"small" };
+      }
+      return { R, ok:true };
+    }
+    if(R.story === "use0") return R.zeros.length ? { R, ok:true } : { R, why:"shape" };
+    if(R.story === "zeropow") return { R, ok:true };
+    if(R.story === "array"){
+      const rowLen = Math.max(R.rowsT[0].length, R.rowsB[0] ? R.rowsB[0].length : 0), rowsN = R.n * (R.bf ? 2 : 1);
+      if(rowLen > (own ? 8 : 6) || rowsN > (own ? 6 : 6) || R.n > (own ? 5 : 4) || rowLen * rowsN > (own ? 36 : 24)) return { R, why:"big" };
+      if(!rowLen) return { R, why:"one" };
+      return { R, ok:true };
+    }
+    if(R.story === "toneg"){ if(R.topT.length + R.botGroups.length > 8 * L) return { R, why:"big" }; return { R, ok:true }; }
+    if(R.top.length > 13 * L || R.bot.length > 13 * L) return { R, why:"big" };
+    if(q.tab === 2 && !R.pairs) return { R, why:"none" };
+    if(q.tab === 3 && !R.pairs) return { R, why:"none" };
+    if(!own){
+      if(q.tab === 2 && k !== "zero" && isOneT(R.ans.top) && isOneT(R.ans.bot)) return { R, why:"one" };
+      if(q.tab === 2 && k !== "zero" && k !== "two" && !isOneT(R.ans.bot)) return { R, why:"shape" };
+      if(q.tab === 3 && (!isOneT(R.ans.bot) || R.ans.top.co > 40)) return { R, why:"shape" };
+      if(q.tab === 4 && k === "rewrite" && R.top.length + R.bot.length > 9) return { R, why:"big" };
+    }
+    return { R, ok:true };
+  }
+  function makeQ(set, tab, kind){
+    const g = { 1:g1, 2:g2, 3:g3, 4:g4 }[tab];
+    for(let n = 0; n < 600; n++){ const q = g(set, kind); if(q && okQ(q).ok) return q; }
+    return DEFAULTQ[tab]();
+  }
+  const DEFAULTQ = {
+    1:() => ({ tab:1, kind:"coef", items:[IT(Tm(3, null, { a:2 })), IT(Tm(4, null, { a:3 }), 1, "×")] }),
+    2:() => ({ tab:2, kind:"one", items:[IT(Tm(1, null, { x:6 })), IT(Tm(1, null, { x:2 }), 1, "÷")] }),
+    3:() => ({ tab:3, kind:"prod", items:[IT(Tm(2, null, { x:3 }), 2)] }),
+    4:() => ({ tab:4, kind:"show", items:[IT(Tm(1, null, { x:2 })), IT(Tm(1, null, { x:5 }), 1, "÷")] })
+  };
+  const DEFAULTQ4 = {
+    1:() => ({ tab:1, kind:"num", items:[IT(Tm(1, { 2:3 })), IT(Tm(1, { 2:4 }), 1, "×")] }),
+    2:() => ({ tab:2, kind:"num", items:[IT(Tm(1, { 3:5 })), IT(Tm(1, { 3:2 }), 1, "÷")] }),
+    3:() => ({ tab:3, kind:"num", items:[IT(Tm(1, { 2:3 }), 2)] })
+  };
+
+  /* =====================================================================
+     YOUR OWN: 3a²b × 4ab³ · x⁶ ÷ x² · 12a⁵/4a² · (2x³)² · (a/b)³ · 3x⁻²y · (2x/y)⁻² · 5a⁰b²
+     ===================================================================== */
+  function parseOwn(src){
+    let s = String(src || "").replace(/[−–—]/g, "-").replace(/[×*·]/g, "*").replace(/[÷:]/g, "÷").replace(/\s+/g, "").toLowerCase();
+    s = s.replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "^" + (m[0] === "⁻" ? "-" : "") + [...m.replace("⁻", "")].map(ch => SUPD.indexOf(ch)).join(""));
+    if(!s) return { err:"Type something to simplify, like 3a²b × 4ab³ or (2x³)²." };
+    if(s.includes("+")) return { err:"Adding terms isn't an index law: use × or ÷ between the terms." };
+    if(/[^0-9a-z()^/*÷\-]/.test(s)) return { err:"Use numbers, letters, ^ for an index, ×, ÷ or /, and brackets for a power." };
+    let i = 0;
+    const peek = () => s[i];
+    function int(){ let sg = 1; if(peek() === "-"){ sg = -1; i++; } const st = i; while(i < s.length && /[0-9]/.test(s[i])) i++; return st === i ? null : sg * Number(s.slice(st, i)); }
+    function term(){
+      let co = 1, any = false; const nb = {}, b = {};
+      if(/[0-9]/.test(peek() || "")){
+        const c = int(); any = true;
+        if(peek() === "^"){ i++; const e = int(); if(e == null) return { err:"Put a number after ^ for the index." }; if(c < 2 || c > 12) return { err:"A number written as a power needs a base from 2 to 12." }; nb[String(c)] = e; }
+        else co = c;
+      }
+      while(i < s.length && /[a-z]/.test(peek())){
+        const l = s[i]; i++; let e = 1;
+        if(peek() === "^"){ i++; e = int(); if(e == null) return { err:"Put a number after ^ for the index." }; }
+        b[l] = (b[l] || 0) + e; any = true;
+      }
+      if(!any) return null;
+      return { t:Tm(co, nb, b) };
+    }
+    function item(){
+      if(peek() === "("){
+        i++;
+        const a = term(); if(!a) return { err:"Something is missing inside the bracket." }; if(a.err) return a;
+        let f = null;
+        if(peek() === "/"){ i++; const d = term(); if(!d) return { err:"Put something under the fraction line." }; if(d.err) return d; f = { n:a.t, d:d.t }; }
+        if(peek() !== ")") return { err:"A bracket is open: close it with )." };
+        i++;
+        let p = 1;
+        if(peek() === "^"){ i++; p = int(); if(p == null) return { err:"Put a number after ^ for the power." }; }
+        return f ? { it:IF(f.n, f.d, p) } : { it:IT(a.t, p) };
+      }
+      const a = term(); if(!a) return null; if(a.err) return a;
+      return { it:IT(a.t) };
+    }
+    const items = []; let slash = false;
+    const first = item(); if(!first) return { err:"Start with a term, like 3a² or (2x)³." }; if(first.err) return first;
+    items.push(first.it);
+    while(i < s.length){
+      const o = peek(); i++;
+      const op = o === "*" ? "×" : o === "÷" || o === "/" ? "÷" : null;
+      if(!op) return { err:"Put × or ÷ between the terms." };
+      if(o === "/") slash = true;
+      const nx = item(); if(!nx) return { err:"Something is missing after " + (op === "×" ? "×" : "÷") + "." }; if(nx.err) return nx;
+      nx.it.op = op; items.push(nx.it);
+    }
+    if(items.length > 3) return { err:"Three terms at most, so it fits on the board." };
+    const terms = items.flatMap(it => it.f ? [it.f.n, it.f.d] : [it.t]);
+    if(terms.some(t => t.co === 0)) return { err:"No zeros, please." };
+    const lone = items.length === 1 && !isBr(items[0]) && !tL(items[0].t).length && !tN(items[0].t).length;
+    if(lone){ const N = items[0].t.co; if(N < 4) return { err:"Type a bigger number to break into prime factors." }; if(N > 2000) return { err:"Keep it to 2000 or less, so the factors fit on the board." }; if(primes(N).length < 2) return { err:N + " is prime: it is its own prime factor. Try another." }; return { q:{ tab:1, kind:"primes", N, items:[] } }; }
+    if(terms.some(t => t.co > 60)) return { err:"Keep the numbers to 60, so the factors fit on the board." };
+    if(terms.some(t => tL(t).some(l => Math.abs(t.b[l]) > 8) || tN(t).some(p => Math.abs(t.nb[p]) > 8))) return { err:"Keep the indices between −8 and 8." };
+    const ls = new Set(terms.flatMap(tL));
+    if(ls.size > 2) return { err:"Two pronumerals at most." };
+    if(items.some(it => Math.abs(it.p) > 5)) return { err:"Keep the power outside a bracket to 5 or less." };
+    const neg = terms.some(t => tL(t).some(l => t.b[l] < 0) || tN(t).some(p => t.nb[p] < 0)) || items.some(it => it.p < 0);
+    if(terms.some(t => tN(t).some(p => t.nb[p] < 0))) return { err:"Negative indices on numbers are the next tool (the Powers Ladder): use a pronumeral here." };
+    const br = items.some(isBr);
+    const q = { tab:1, kind:"own", items, frac:slash && items.length === 2 };
+    if(neg){
+      q.tab = 4;
+      if(items.length === 1 && items[0].f && items[0].p < 0) q.kind = "flip";
+      else if(br) return { err:"A bracket with a negative index inside is a step too far for one board: try (a/b)⁻² or 3x⁻²y." };
+      else if(items.length === 1) q.kind = "rewrite";
+      else if(items.length === 2 && items[1].op === "÷" && !tL(items[0].t).length && !tN(items[0].t).length && items[1].t.co === 1 && !posKeys(items[1].t).length) q.kind = "rewrite";
+      else q.kind = items.some(it => it.op === "÷") ? "quot" : "prod";
+      return { q };
+    }
+    if(br){
+      q.tab = 3;
+      if(items.length > 1) q.kind = "all";
+      else { const it = items[0]; q.kind = it.p === 0 ? "zero" : it.f ? "quot" : tN(it.t).length && !tL(it.t).length ? "num" : (it.t.co === 1 && tL(it.t).length === 1) ? "pow" : "prod"; }
+      if(q.kind === "all" && items.some((it, j) => j && isBr(it))) return { err:"One power at the start, then × or ÷ terms: (2a²)³ × 3a ÷ 6a⁴." };
+      if(q.kind === "all" && !isBr(items[0])) return { err:"Put the bracket first: (2a²)³ × 3a ÷ 6a⁴." };
+      return { q };
+    }
+    if(items.some(it => it.op === "÷")){
+      if(items.length !== 2) return { err:"Divide one term by another: 12a⁵ ÷ 4a²." };
+      q.tab = 2; q.kind = "own";
+      return { q };
+    }
+    if(items.length === 1){
+      const t = items[0].t;
+      if(zeroLetters(t).length){ q.tab = 2; q.kind = "use0"; return { q }; }
+      if(!tL(t).length && !tN(t).length && t.co > 3){ return { q:{ tab:1, kind:"primes", N:t.co, items:[] } }; }
+      return { err:"That's one term already: multiply it by something, or type a number to break into primes." };
+    }
+    return { q };
+  }
+  function ownWhy(q, why){
+    if(why === "none") return "No factor on top is also underneath, so nothing divides out: try another.";
+    if(why === "big") return "That's too many factors to fit on the board: try smaller numbers or indices.";
+    if(why === "one") return "Every term needs something in it: try another.";
+    if(why === "small") return "That's too small to show much: try bigger indices.";
+    return "Try another.";
+  }
+
+  /* =====================================================================
+     STATE
+     ===================================================================== */
+  const STORE = "mmt.indexLaws.v1";
+  const S = {
+    step:0, pr:1, tw:null, q:null, R:null, speed:1, settle:0,
+    probe:{ on:false, V:null }, rows:[], sel:-1, note:"", ex:{},
+    set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", maxE:5, letters:"mix", miscon:false, law:true }
+  };
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && sv.set) Object.assign(S.set, sv.set);
+    if(sv && sv.ex && typeof sv.ex === "object") S.ex = sv.ex;
+  } catch(e){}
+  if(![1, 2, 3, 4].includes(S.set.tab)) S.set.tab = 1;
+  if(![3, 5, 7].includes(+S.set.maxE)) S.set.maxE = 5;
+  /* a link may open a tab, or the Stage 4 version, for this visit only: neither is saved over the teacher's own choice */
+  const URLP = new URLSearchParams(location.search);
+  const S4 = URLP.get("stage") === "4";
+  let urlTab = [1, 2, 3, 4].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(S4 && (urlTab === 4 || (!urlTab && S.set.tab === 4))) urlTab = 1;
+  if(urlTab) S.set.tab = urlTab;
+  const s4Kind = t => { const k = S.set["kind" + t]; return KINDS4[t] && KINDS4[t].includes(k) ? k : "mix"; };
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set, ex:S.ex })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  const genSet = () => ({ maxE:+S.set.maxE, s4:S4,
+    oneL:() => S.set.letters === "xy" ? "x" : pick(ONEL), twoL:() => S.set.letters === "xy" ? ["x", "y"] : pick(TWOL) });
+  /* the student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
+
+  /* =====================================================================
+     THE LAWS (the Law Book is shared by the Indices tools, on this computer)
+     ===================================================================== */
+  const SA = x => `<span class="sp"><i class="lv">${x}</i></span>`;
+  const LAWS = {
+    prod:   { n:1, name:"Multiplying", core:true, tab:1, rule:`${LV("a")}${SA("m")} × ${LV("a")}${SA("n")} = ${LV("a")}${SA("m + n")}`, say:"Join the rows: add the indices.", who:"for any base a and any whole numbers m and n" },
+    quot:   { n:2, name:"Dividing", core:true, tab:2, rule:`${LV("a")}${SA("m")} ÷ ${LV("a")}${SA("n")} = ${LV("a")}${SA("m − n")}`, say:"A factor on top and the same factor underneath make a pair, and each pair is 1: subtract the indices.", who:"for any base a (not 0) and any whole numbers m and n" },
+    zero:   { n:3, name:"The zero index", core:true, tab:2, rule:`${LV("a")}<span class="sp">0</span> = 1`, say:"Every factor pairs, so 1 is left. The law says the index is 0.", who:"for any base a except 0" },
+    pow:    { n:4, name:"A power of a power", core:true, tab:3, rule:`(${LV("a")}${SA("m")})${SA("n")} = ${LV("a")}${SA("mn")}`, say:"n copies of m factors make an array: multiply the indices.", who:"for any base a and any whole numbers m and n" },
+    prodpow:{ n:5, name:"A power of a product", core:true, tab:3, rule:`(${LV("ab")})${SA("n")} = ${LV("a")}${SA("n")}${LV("b")}${SA("n")}`, say:"Every factor in the bracket is copied n times.", who:"for any a and b and any whole number n" },
+    quotpow:{ n:6, name:"A power of a fraction", core:true, tab:3, rule:`${brH(hf(LV("a"), LV("b")), 1)}${SA("n")} = ${hf(LV("a") + SA("n"), LV("b") + SA("n"))}`, say:"The top and the bottom are each copied n times.", who:"for any a and b (b not 0) and any whole number n" },
+    neg:    { n:7, name:"Negative indices", core:false, tab:4, rule:`${LV("a")}${SA("−n")} = ${hf("1", LV("a") + SA("n"))}`, say:"A negative index means the factors are on the other side of the fraction line.", who:"for any base a (not 0) and any whole number n" },
+    negfrac:{ n:8, name:"A fraction to a negative power", core:false, tab:4, rule:`${brH(hf(LV("a"), LV("b")), 1)}${SA("−n")} = ${brH(hf(LV("b"), LV("a")), 1)}${SA("n")}`, say:"Turn the fraction over, and the index becomes positive.", who:"for any a and b (neither 0) and any whole number n" }
+  };
+  const letIt = s => s.replace(/\b([abmn])\b/g, (x, ch) => LV(ch));
+  const LBKEY = "mmt.lawBook.v1";
+  function lbLoad(){ try { const o = JSON.parse(localStorage.getItem(LBKEY) || "null"); if(o && o.laws) return o; } catch(e){} return { v:1, laws:{} }; }
+  function lbSave(o){ try { localStorage.setItem(LBKEY, JSON.stringify(o)); } catch(e){} }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {};
+  function buildSteps(){
+    const q = S.q, R = S.R, k = q.kind, ids = ["card"];
+    if(R.story === "row"){ ids.push("factors"); if(k !== "primes") ids.push("together"); ids.push("count"); }
+    else if(R.story === "use0") ids.push("factors");
+    else if(R.story === "zeropow") ids.push("copies");
+    else if(R.story === "array"){ if(R.turned) ids.push("turn"); ids.push("copies", "factors", "count"); }
+    else if(R.story === "toneg") ids.push("factors", "cross");
+    else {
+      if(q.tab === 3) ids.push("copies");
+      else if(!q.frac) ids.push("asfrac");
+      ids.push("factors");
+      if(R.cross) ids.push("cross");
+      if(R.pairs) ids.push("pairs", "ones", "close");
+      if((q.tab === 2 && R.zeroLets.length) || (q.tab === 4 && k === "show" && R.negLets.length)) ids.push("two");
+    }
+    if(S.set.miscon && R.mis) ids.push("mis");
+    ids.push("ans");
+    if(S.set.law && R.law) ids.push("law");
+    IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
+    ST = ids.map(id => { const t = stepText(id); t.tip = HIDE("tip:" + id, t.tip); t.t = HIDE("t:" + id, t.t); return Object.assign({ id }, t); });
+  }
+  const lastStep = () => ST.length - 1;
+  function stepA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* ---------------- the words ---------------- */
+  const MX = s => `<span class="mx">${String(s).replace(/[a-z]/g, ch => LV(ch))}</span>`;
+  const mxT = t => `<span class="mx">${tH(t)}</span>`;
+  const mxA = A => `<span class="mx">${aH(A)}</span>`;
+  const fH = k => isLet(k) ? LV(k) : k;
+  const prodS = keys => keys.length ? keys.map(fH).join(" × ") : "1";
+  const prodH = keys => `<span class="mx">${prodS(keys)}</span>`;
+  const pw1 = (l, e) => `<span class="mx">${fH(l)}${supH(e)}</span>`;
+  const lettersTxt = q => listAnd(lettersOf(q).map(LV));
+  const idxOf = (t, key) => isLet(key) ? (t.b[key] || 0) : (t.nb[key] || 0);
+  /* how each index was worked out, for each base: "3 + 4 = 7", "6 − 2 = 4", "3 × 2 = 6" */
+  function arith(q, R){
+    if(q.kind === "primes") return [];
+    const keys = Object.keys(R.cnt).filter(k => isLet(k) || R.nbs.has(k)).sort(byKey), out = [];
+    keys.forEach(key => {
+      if(R.story === "array" || R.story === "zeropow"){
+        const it = R.story === "array" ? R.g : q.items[0], f = it.f;
+        const parts = f ? [[f.n, 1], [f.d, -1]] : [[it.t, 1]];
+        parts.forEach(([t, sd]) => { const e = idxOf(t, key); if(e) out.push({ key, str:`${supT(e)} × ${it.p < 0 ? "(" + supT(it.p) + ")" : it.p} = ${supT(e * it.p)}`, side:sd }); });
+        return;
+      }
+      const cs = [];
+      q.items.forEach(it => {
+        const s = it.op === "÷" ? -1 : 1;
+        const add = (t, sd) => { const e = idxOf(t, key) * it.p; if(e || zeroLetters(t).includes(key)) cs.push({ v:e, s:s * sd }); };
+        if(it.f){ add(it.f.n, 1); add(it.f.d, -1); } else add(it.t, 1);
+      });
+      if(cs.length < 2) return;
+      let str = "", tot = 0;
+      cs.forEach((c, i) => {
+        tot += c.v * c.s;
+        if(i === 0){ str += c.s < 0 ? "−" + (c.v < 0 ? "(" + supT(c.v) + ")" : c.v) : supT(c.v); return; }
+        if(c.s < 0) str += " − " + (c.v < 0 ? "(" + supT(c.v) + ")" : c.v);
+        else str += " + " + (c.v < 0 ? "(" + supT(c.v) + ")" : c.v);
+      });
+      out.push({ key, str:`${str} = ${supT(tot)}` });
+    });
+    return out;
+  }
+  const arithH = (q, R) => arith(q, R).map(a => `<span class="mk cP">${isLet(a.key) ? LV(a.key) + ": " : ""}${a.str}</span>`).join("");
+  function coefProd(q){ const cs = q.items.filter(it => it.t && it.t.co > 1).map(it => it.t.co); return cs.length > 1 ? `${cs.join(" × ")} = ${cs.reduce((a, b) => a * b, 1)}` : ""; }
+  const termsOf = q => q.items.map(it => it.t).filter(Boolean);
+  function firstPow(q){ for(const t of termsOf(q)) for(const k of tN(t).concat(tL(t))){ const e = idxOf(t, k); if(e > 1) return [k, e]; } return null; }
+  const allNumbers = q => q.kind === "primes" || !lettersOf(q).length;
+
+  function stepText(id){
+    const q = S.q, R = S.R, k = q.kind;
+    let tip = "";
+    switch(id){
+      case "card": return { t:"The question", tip:"", btn:"Start" };
+      case "factors": {
+        if(k === "primes"){ tip = `Break ${q.N} into its prime factors: ${q.N} = ${prodH(R.flat.map(t => t.key))}.`; return { t:"Prime factors", tip, btn:"Factors", dur:2600 }; }
+        if(R.story === "row"){
+          const fp = firstPow(q);
+          tip = `Write each term as its factors.` + (fp ? ` ${pw1(fp[0], fp[1])} is ${word(fp[1])} factors of ${fH(fp[0])} multiplied: the index counts them.` : "");
+          if(termsOf(q).some(t => t.co > 1 && primes(t.co).length > 1)) tip += ` A number in front is written as its primes, like ${termsOf(q).find(t => t.co > 1 && primes(t.co).length > 1).co} = ${prodH(primes(termsOf(q).find(t => t.co > 1 && primes(t.co).length > 1).co).map(String))}.`;
+          return { t:"Write it as factors", tip, btn:"Factors", dur:2600 };
+        }
+        if(R.story === "use0"){
+          const l = R.zeros[0];
+          tip = `Write it as factors. ${pw1(l, 0)} is no factors of ${LV(l)} at all, and ${pw1(l, 0)} = 1 (the zero index), so it changes nothing.`;
+          return { t:"Write it as factors", tip, btn:"Factors", dur:2400 };
+        }
+        if(R.story === "array"){
+          const rowT = R.rowsT[0].map(t => t.key), many = R.bf;
+          tip = `Each copy becomes a row of its factors: ${R.n} copies, so ${R.n} rows. The factors make an array.` + (many ? ` The tops make one array, the bottoms another.` : "");
+          void rowT;
+          return { t:"Each copy as factors", tip, btn:"Factors", dur:2500 };
+        }
+        if(R.story === "toneg"){ tip = `Write the top and the bottom as factors.`; return { t:"Write it as factors", tip, btn:"Factors", dur:2300 }; }
+        const negs = R.preT.concat(R.preB).filter(e => e.type === "n");
+        tip = `Write the top and the bottom as factors.`;
+        if(negs.length) tip += ` ${listAnd(negs.map(e => pw1(e.key, -e.n)))} ${negs.length === 1 ? "has" : "have"} a negative index: leave ${negs.length === 1 ? "it" : "them"} for now.`;
+        else { const fp = firstPow(q); if(fp) tip += ` ${pw1(fp[0], fp[1])} is ${word(fp[1])} factors of ${fH(fp[0])}.`; }
+        return { t:"Write it as factors", tip, btn:"Factors", dur:2500 };
+      }
+      case "together": {
+        const ks = new Set(R.flat.map(t => t.key)), reorder = R.flat.some((t, i) => t !== R.sorted[i]);
+        if(reorder) tip = `Multiplying can be done in any order, so put the same factors together.`;
+        else tip = ks.size === 1 ? `It's one long row of ${fH([...ks][0])}s, all multiplied.` : `It's one long row of factors, all multiplied.`;
+        return { t:reorder ? "Like factors together" : "One long row", tip, btn:"Together", dur:2200 };
+      }
+      case "count": {
+        if(R.story === "array"){
+          const parts = [];
+          const blk = (blks, rows) => blks.forEach(b => { const cols = b.j1 - b.j0 + 1; if(b.num){ const co = R.bf ? null : R.base.co; parts.push(co ? `${Array(R.n).fill(co).join(" × ")} = ${Math.pow(co, R.n)}` : ""); }
+            else parts.push(`${R.n} rows of ${cols} ${fH(b.key)}${cols === 1 ? "" : "s"}: ${R.n} × ${cols} = ${R.n * cols}`); void rows; });
+          blk(R.blkT); blk(R.blkB);
+          tip = `Count each kind. ${parts.filter(Boolean).join("; ")}.`;
+          return { t:"Count each kind", tip, btn:"Count", dur:2600 };
+        }
+        const parts = R.runs.map(r => { const n = r.i1 - r.i0 + 1, keys = R.sorted.slice(r.i0, r.i1 + 1).map(t => t.key);
+          return r.num ? (n > 1 ? `${keys.join(" × ")} = ${keys.reduce((a, b) => a * +b, 1)}` : "") : `${word(n)} ${fH(r.key)}${n === 1 ? "" : "s"}`; }).filter(Boolean);
+        tip = `Count each kind: ${listAnd(parts)}.`;
+        const ar = arith(q, R);
+        if(ar.length) tip += ` The indices: ${listAnd(ar.map(a => (isLet(a.key) ? LV(a.key) + ": " : "") + a.str))}.`;
+        return { t:"Count each kind", tip, btn:"Count", dur:2500 };
+      }
+      case "asfrac": {
+        if(q.tab === 4 && q.items.every(it => it.op !== "÷")) tip = `Put it on one fraction line: everything on top, 1 underneath. Nothing has changed yet.`;
+        else tip = `Dividing is a fraction: ${MX("")}${hf(itH(q.items[0]), itH(q.items[1]))}${q.items.length > 2 ? " (and so on)" : ""}.`;
+        return { t:q.tab === 4 && q.items.every(it => it.op !== "÷") ? "On one fraction line" : "As a fraction", tip, btn:"As a fraction", dur:2000 };
+      }
+      case "copies": {
+        if(R.story === "zeropow"){ const it = q.items[0]; tip = `${MX("")}(${tH(it.t)})<span class="sp">0</span> is zero copies of ${mxT(it.t)}: nothing multiplied at all. Nothing multiplied is 1 (the zero index).`; return { t:"Zero copies", tip, btn:"Copies", dur:2300 }; }
+        const it = R.story === "array" ? R.g : q.items[0], n = Math.abs(it.p);
+        const base = it.f ? hf(tH(it.f.n), tH(it.f.d), "sm") : mxT(it.t);
+        tip = `A power counts copies: ${MX("")}${itH(it)} is ${word(n)} copies of ${base}, multiplied.`;
+        if(R.story === "frac") tip += ` The ÷ ${mxT(q.items[q.items.length - 1].t)} goes underneath.`;
+        return { t:"Write out the copies", tip, btn:"Copies", dur:2300 };
+      }
+      case "turn": {
+        const it = q.items[0];
+        tip = `A fraction to a negative power: turn it over, and the index becomes positive. ${itH(it)} = ${itH(R.g)}. With numbers: ${brH(hf("2", "3"), -1)} = ${hf("3", "2")}, the reciprocal.`;
+        return { t:"Turn it over", tip, btn:"Turn it over", dur:2200 };
+      }
+      case "cross": {
+        if(R.story === "toneg"){
+          const g = R.botGroups.map(gr => `${pw1(gr.key, gr.n)} underneath is ${pw1(gr.key, -gr.n)} on top`);
+          tip = `A factor can move across the fraction line if its index changes sign: ${listAnd(g)}.`;
+          return { t:"Move it across", tip, btn:"Move across", dur:2300 };
+        }
+        const T = R.preT.filter(e => e.type === "n").map(e => `${pw1(e.key, -e.n)} on top is ${word(e.n)} ${fH(e.key)}${e.n === 1 ? "" : "s"} underneath`);
+        const B = R.preB.filter(e => e.type === "n").map(e => `${pw1(e.key, -e.n)} underneath is ${word(e.n)} ${fH(e.key)}${e.n === 1 ? "" : "s"} on top`);
+        tip = `A negative index means the factors are on the other side of the line: ${listAnd(T.concat(B))}.`;
+        return { t:"Below the line", tip, btn:"Move across", dur:2400 };
+      }
+      case "pairs": {
+        const pl = pairList(R), n = pl.length;
+        tip = `A factor on top and the same factor underneath make a pair. ${cap(word(n))} ${n === 1 ? "pair" : "pairs"}: ${listAnd(pl)}.`;
+        return { t:"Find the pairs", tip, btn:"Pair them", dur:2300 };
+      }
+      case "ones": {
+        const keys = R.P.pairs.map(p => R.top[p[0]].key), num = keys.find(x => !isLet(x)), l1 = keys.find(isLet);
+        const ex = [num ? `${hf(num, num)} = 1` : "", l1 ? `${hf(LV(l1), LV(l1))} = 1 for every value of ${LV(l1)} except 0` : ""].filter(Boolean);
+        tip = `Each pair is something divided by itself: ${listAnd(ex)}. Multiplying by 1 changes nothing, so the ${keys.length === 1 ? "pair goes" : "pairs go"}.`;
+        return { t:"Each pair is 1", tip, btn:"Each is 1", dur:2200 };
+      }
+      case "close": {
+        const tk = R.tl.map(t => t.key), bk = R.bl.map(t => t.key);
+        if(!tk.length && !bk.length) tip = `Every factor was in a pair, and each pair is 1. So the answer is 1, not 0.`;
+        else if(!tk.length) tip = `Every factor on top was in a pair, so the top is 1, not 0. Underneath: ${prodH(bk)}.`;
+        else if(!bk.length) tip = `Every factor underneath was in a pair, so the bottom is 1. On top: ${prodH(tk)}.`;
+        else tip = `What's left: ${prodH(tk)} on top, ${prodH(bk)} underneath.`;
+        const ar = arith(q, R);
+        if(ar.length) tip += ` The indices: ${listAnd(ar.map(a => (isLet(a.key) ? LV(a.key) + ": " : "") + a.str))}.`;
+        return { t:"What's left", tip, btn:"What's left", dur:2000 };
+      }
+      case "two": {
+        if(q.tab === 2){
+          const l = R.zeroLets[0], a = countIn(q, l, 0), b = countIn(q, l, 1);
+          tip = `Two ways, one answer. Every ${LV(l)} paired, so the ${LV(l)}s leave 1. The law says ${pw1(l, a)} ÷ ${pw1(l, b)} = ${LV(l)}<span class="sp">${a} − ${b}</span> = ${pw1(l, 0)}. Both are right, so ${pw1(l, 0)} = 1, for every value of ${LV(l)} except 0.`;
+          return { t:"Two ways, one answer", tip, btn:"Two ways", dur:2800 };
+        }
+        const l = R.negLets[0], a = countIn(q, l, 0), b = countIn(q, l, 1), c = b - a;
+        tip = `Two ways, one answer. The pairs leave ${hf("1", LV(l) + supH(c))}. The law says ${pw1(l, a)} ÷ ${pw1(l, b)} = ${LV(l)}<span class="sp">${a} − ${b}</span> = ${pw1(l, -c)}. Both are right, so ${pw1(l, -c)} = ${hf("1", LV(l) + supH(c))}.`;
+        return { t:"Two ways, one answer", tip, btn:"Two ways", dur:2800 };
+      }
+      case "mis": {
+        const m = R.mis, mf = mxA(m);
+        if(m.kind === "mulbase") tip = `${mf}? The bases aren't multiplied: it's still a row of ${m.p}s, and 2 rows joined is still ${m.p}s.`;
+        else if(m.kind === "addco") tip = `${mf}? The numbers in front are multiplied, not added: ${coefProd(q)}.`;
+        else if(m.kind === "mulidx") tip = `${mf}? Joining the rows adds the counts: the indices aren't multiplied.`;
+        else if(m.kind === "divbase") tip = `${mf}? The base isn't divided: the pairs leave ${m.p}s, so it is still a power of ${m.p}.`;
+        else if(m.kind === "subco") tip = `${mf}? The numbers in front are divided, not subtracted: ${q.items[0].t.co} ÷ ${q.items[1].t.co} = ${q.items[0].t.co / q.items[1].t.co}.`;
+        else if(m.kind === "dividx") tip = `${mf}? The indices aren't divided: ${m.b} pairs leave ${m.a} − ${m.b} = ${m.a - m.b}.`;
+        else if(m.kind === "zero0") tip = `${mf}? The factors that pair don't leave 0: each pair is 1, so 1 is left.`;
+        else if(m.kind === "all1") tip = `${mf}? Only the factor with index 0 is 1: the number in front stays.`;
+        else if(m.kind === "co0") tip = `${mf}? The power 0 belongs to the whole bracket: zero copies of all of it is 1.`;
+        else if(m.kind === "toponly") tip = `${mf}? The bottom is copied too: each copy is the whole fraction.`;
+        else if(m.kind === "coef") tip = `${mf}? The number in the bracket is copied too: ${R.base.co} × ${R.base.co}${R.n > 2 ? " × " + R.base.co : ""} = ${Math.pow(R.base.co, R.n)}.`;
+        else if(m.kind === "addidx") tip = `${mf}? ${word(R.n)} copies of the row make an array: the indices are multiplied, not added.`;
+        else if(m.kind === "side") tip = `${mf}? The leftovers are underneath, where there were more of them.`;
+        else if(m.kind === "minus" || m.kind === "minusflip") tip = `${mf}? A negative index doesn't make the answer negative: it moves the factors across the line.`;
+        else if(m.kind === "minusminus") tip = `${mf}? Taking away a negative index adds: ${m.a} − (${supT(m.b)}) = ${m.a - m.b}.`;
+        return { t:"A tempting mistake", tip, btn:"The mistake", dur:1900 };
+      }
+      case "ans": {
+        const A = R.story === "toneg" ? R.ansN : R.ans;
+        if(k === "primes") tip = `In index form: ${q.N} = ${mxA(A)}.`;
+        else if(allNumbers(q)){
+          const v = aVal(R.ans, {}), vs = v ? (v.q === 1n ? String(v.p) : `${v.p}/${v.q}`) : "";
+          tip = `Back in index form: ${mxA(A)}.` + (vs && R.story !== "zeropow" ? ` Check it with the numbers: both sides are ${vs}.` : "");
+        } else {
+          tip = R.story === "toneg" ? `With negative indices: ${mxA(A)}.` : R.story === "zeropow" ? `The answer is 1.` : `Back in index form: ${mxA(A)}.`;
+          tip += ` True for every value of ${lettersTxt(q)}${R.story === "row" || R.story === "array" ? "" : " except where it would mean dividing by 0"}. Try it with numbers.`;
+        }
+        return { t:"The answer", tip, btn:"Answer", dur:2200 };
+      }
+      case "law": {
+        const L = LAWS[R.law];
+        tip = `The law, ${letIt(L.who)}: <span class="mx">${L.rule}</span>. ${letIt(L.say)} It goes in the Law Book.`;
+        return { t:"The law", tip, btn:"The law", dur:2600 };
+      }
+    }
+    return { t:"", tip:"", btn:"Next" };
+  }
+  function countIn(q, l, i){ const it = q.items[i]; return it && it.t ? (it.t.b[l] || 0) : 0; }
+  function pairList(R){ return R.P.pairs.map(p => R.top[p[0]].key).sort(byKey).map(fH); }
+
+  /* =====================================================================
+     THE WORKING, built line by line (laid out from the start; lines only fade in)
+     ===================================================================== */
+  let WL = [];
+  const tms = `<span class="tms">×</span>`;
+  const facRow = (tiles, pid) => tiles.length ? tiles.map(t => `<span class="fx${pid && pid.has(t.id) ? " pf" : ""}" data-t="${t.id}">${fH(t.key)}</span>`).join(tms) : "1";
+  const leftRow = tiles => tiles.length ? tiles.map(t => fH(t.key)).join(tms) : "1";
+  const eqS = s => `<span class="eq">${s}</span>`;
+  const sameH = (a, b) => a.replace(/<span class="mk[^>]*>[\s\S]*?<\/span>/g, "").replace(/\s/g, "") === b.replace(/\s/g, "");
+  function preRow(entries){
+    const parts = [];
+    entries.forEach(e => { if(e.type === "t") e.tiles.forEach(t => parts.push(fH(t.key))); else parts.push(`${LV(e.key)}${supH(-e.n)}`); });
+    return parts.length ? parts.join(tms) : "1";
+  }
+  function buildWork(){
+    const q = S.q, R = S.R, L = [];
+    let lastH = "";
+    const push = (s, a, b, html, cls, eq) => { L.push({ s, a, b, cls:cls || "", html:`${eqS(eq == null ? "=" : eq)}<span class="wx">${html}</span>` }); if(s !== "mis" && s !== "two") lastH = html; };
+    L.push({ s:"q", a:0, b:1, cls:"", html:`${eqS("")}<span class="wx"><span class="wexp nw" id="wQ">${qH(q)}</span></span>` });
+    lastH = qH(q);
+    const ar = arithH(q, R);
+    if(R.story === "row"){
+      if(q.kind === "primes"){ push("factors", .5, .9, facRow(R.flat)); push("count", .45, .85, aH(R.ans)); }
+      else {
+        push("factors", .55, .9, R.groups.map(g => facRow(g)).join(`<span class="op">×</span>`));
+        if(IDX.together != null && R.flat.some((t, i) => t !== R.sorted[i])) push("together", .5, .9, facRow(R.sorted));
+        const cp = coefProd(q);
+        push("count", .45, .85, aH(R.ans) + (cp ? `<span class="mk cG">${cp}</span>` : "") + ar);
+      }
+    } else if(R.story === "use0"){
+      const t = q.items[0].t;
+      const parts = posKeys(Tm(t.co)).map(fH).concat(R.zeros.map(() => "1"), tL(t).filter(l => t.b[l] > 0).flatMap(l => Array(t.b[l]).fill(LV(l))));
+      push("factors", .5, .9, parts.join(tms));
+    } else if(R.story === "zeropow"){
+      push("copies", .5, .9, "1" + `<span class="mk cP">no copies</span>`);
+    } else if(R.story === "array"){
+      if(R.turned) push("turn", .5, .9, itH(R.g));
+      const g = R.g, n = R.n;
+      const one = g.f ? hf(tH(g.f.n), tH(g.f.d)) : tH(g.t);
+      push("copies", .5, .9, Array(n).fill(one).join(`<span class="op">×</span>`));
+      if(g.f) push("factors", .5, .9, hf(R.rowsT.map(r => leftRow(r)).join(tms), R.rowsB.map(r => leftRow(r)).join(tms)));
+      else push("factors", .5, .9, R.rowsT.map(r => leftRow(r)).join(tms));
+      push("count", .45, .85, aH(R.ans) + ar);
+    } else if(R.story === "toneg"){
+      push("factors", .5, .9, hf(R.topT.length ? leftRow(R.topT) : "1", R.botNum.concat(R.botGroups.flatMap(gr => gr.tiles.map(t => t.key))).map(fH).join(tms)));
+      push("cross", .5, .9, aH(R.ansN));
+    } else {
+      if(IDX.copies != null){
+        const it = q.items[0], cps = Array(it.p).fill(tH(it.t)).join(tms);
+        const rest = q.items.slice(1).filter(x => x.op === "×").map(x => tH(x.t)), div = q.items.filter(x => x.op === "÷").map(x => tH(x.t));
+        push("copies", .5, .9, hf([cps].concat(rest).join(tms), div.join(tms) || "1"));
+      }
+      if(IDX.asfrac != null){
+        const tops = q.items.filter(x => x.op !== "÷").map(x => itH(x)), bots = q.items.filter(x => x.op === "÷").map(x => itH(x));
+        push("asfrac", .5, .9, hf(tops.join(tms), bots.join(tms) || "1"));
+      }
+      const pid = new Set(R.P.pairs.flatMap(p => [R.top[p[0]].id, R.bot[p[1]].id]));
+      if(R.cross){
+        push("factors", .55, .9, hf(preRow(R.preT), preRow(R.preB)));
+        push("cross", .55, .9, hf(facRow(R.top, pid), facRow(R.bot, pid)));
+      } else push("factors", .55, .9, hf(facRow(R.top, pid), facRow(R.bot, pid)));
+      if(R.pairs){
+        const lt = leftRow(R.tl), lb = leftRow(R.bl);
+        push("close", .5, .9, (R.bl.length ? hf(lt, lb) : lt) + `<span class="mk cG">÷ ${tH(R.hcf)}</span>` + ar);
+      }
+      if(IDX.two != null){
+        if(q.tab === 2){ const l = R.zeroLets[0], a = countIn(q, l, 0), b = countIn(q, l, 1);
+          L.push({ s:"two", a:.5, b:.95, cls:"twoL", html:`${eqS("")}<span class="wx">Two ways: <span class="mx">${LV(l)}<span class="sp">${a} − ${b}</span> = ${LV(l)}<span class="sp">0</span></span> and the pairs leave 1, so <b class="mx">${LV(l)}<span class="sp">0</span> = 1</b></span>` }); }
+        else { const l = R.negLets[0], a = countIn(q, l, 0), b = countIn(q, l, 1), c = b - a;
+          L.push({ s:"two", a:.5, b:.95, cls:"twoL", html:`${eqS("")}<span class="wx">Two ways: <span class="mx">${LV(l)}<span class="sp">${a} − ${b}</span> = ${LV(l)}${supH(-c)}</span> and the pairs leave <span class="mx">${hf("1", LV(l) + supH(c), "sm")}</span>, so <b class="mx">${LV(l)}${supH(-c)} = ${hf("1", LV(l) + supH(c), "sm")}</b></span>` }); }
+      }
+    }
+    const A = R.story === "toneg" ? R.ansN : R.ans, ansH = aH(A);
+    const lastI = (() => { for(let i = L.length - 1; i >= 0; i--) if(L[i].s !== "two") return i; return 0; })();
+    if(IDX.mis != null) push("mis", .38, .72, aH(R.mis), "misL", "≠");
+    if(sameH(lastH, ansH) && lastI > 0) L[lastI].ansLine = true;
+    else push("ans", .1, .4, ansH + (R.story === "frac" || R.story === "use0" ? "" : ""));
+    WL = L;
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
+    $("wNote").innerHTML = "";
+    workFit = "";
+  }
+  let workFit = "";
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, inn.clientWidth);
+    let f = clamp(Math.min(wIn / 8.4, big ? 58 : stacked ? 27 : 32) * fz, 15, big ? 64 : 40);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 40, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(12, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, m = introM(), id = ST[S.step] ? ST[S.step].id : "card";
+    const fin = id === "ans" || id === "law";
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s === "q" ? (m >= .3 ? 1 : 0) : stepA(x.s, x.a, x.b);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.s !== "q" && x.s !== "two") cur = i;
+      if(x.s === "mis") el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
+    });
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      el.classList.toggle("ansL", !!(fin && (x.s === "ans" || x.ansLine) && (id === "law" || S.pr > .3)));
+      el.classList.toggle("cur", !fin && i === cur && x.s !== "mis");
+    });
+    const cut = stepA("ones", .35, .6) > .5;
+    $("workIn").querySelectorAll(".fx.pf").forEach(t => t.classList.toggle("cut", cut));
+    const note = fin && lettersOf(S.q).length && S.R.story !== "zeropow" ? `True for every value of ${lettersTxt(S.q)} where the question has a value` : "";
+    const wn = $("wNote");
+    if(wn.dataset.sig !== note){ wn.innerHTML = note; wn.dataset.sig = note; }
+    wn.style.opacity = fin ? (id === "law" ? "1" : ease(seg(S.pr, .3, .6)).toFixed(3)) : "0";
+  }
+
+  /* ---------------- the question card ---------------- */
+  const AVA = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="2.5" width="6" height="6" rx="1.4"/><rect x="13" y="2.5" width="6" height="6" rx="1.4"/><path d="M3 12h18"/><rect x="5" y="15.5" width="6" height="6" rx="1.4"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="6" rx="1.4"/><path d="M3 12h18"/><path d="M12 9.5v8M9 14.8l3 3 3-3"/></svg>`
+  };
+  function paintCard(){
+    const q = S.q, R = S.R, k = q.kind;
+    $("qExp").innerHTML = qH(q); $("qFlyIn").innerHTML = qH(q);
+    $("qAva").innerHTML = AVA[q.tab];
+    $("qTitle").textContent = k === "primes" ? "Write it in index form" : k === "toneg" ? "Write it with negative indices" : k === "rewrite" ? "Write it with positive indices" : "Simplify";
+    $("qSub").textContent = k === "primes" ? "As a product of prime factors, with indices" : R.story === "toneg" ? "Every pronumeral on top" : "Write the answer in index form" + (q.tab === 4 ? ", with positive indices" : "");
+    $("qTag").textContent = SHORT[k] || "";
+    const ls = lettersOf(q);
+    $("qNote").innerHTML = !ls.length ? (k === "primes" ? `Every whole number is a product of primes.` : `Numbers first: the same moves work with pronumerals.`) :
+      `${lettersTxt(q)} can be any ${ls.length > 1 ? "numbers" : "number"}${R.story === "row" || R.story === "array" ? "" : ls.length > 1 ? " that don't make it divide by 0" : " that doesn't make it divide by 0"}.`;
+    $("qStart").innerHTML = "Start &#9656;";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const fly = $("qFly"), src = $("qExp"), tgt = $("wQ");
+    const tgtOn = tgt && tgt.getBoundingClientRect().width > 0;
+    const flying = m > 0 && m < .3 && tgtOn && !reduceMotion;
+    if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
+    fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
+    const e = ease(seg(m, 0, .3));
+    const sr = src.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const Fc = parseFloat(getComputedStyle(src).fontSize), Ft = parseFloat(getComputedStyle(tgt).fontSize);
+    const s0 = src.offsetWidth ? sr.width / src.offsetWidth : 1;
+    fly.style.fontSize = Fc + "px";
+    const s = lerp(s0, Ft / Fc, e);
+    fly.style.transform = `translate(${lerp(sr.left, tr.left, e).toFixed(2)}px, ${lerp(sr.top, tr.top, e).toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+
+  /* ---------------- the step text: one height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     THE BOARD ("drawing" section: everything the picture needs is in here)
+     Every step is a list of keyframe scenes. A scene is a map of sprites (a tile,
+     a chip of text, a fraction bar, a pair's ring, a "1", a brace...). A frame blends
+     the scene before with the scene after, so a step is a pure function of the step
+     and its progress, and Back plays it in reverse.
+     ===================================================================== */
+  function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
+  const INK = "#0f172a", SOFT = "#94a3b8", GREEN = "#15803d", ONEC = "#16a34a", RED = "#dc2626";
+  const PAL = {
+    num:{ f:"#fde68a", s:"#d97706", t:"#92400e" },
+    l0:{ f:"#ddd6fe", s:"#7c3aed", t:"#4c1d95" }, l1:{ f:"#99f6e4", s:"#0d9488", t:"#134e4a" }, l2:{ f:"#bfdbfe", s:"#2563eb", t:"#1e3a8a" }
+  };
+  let LETS = [];
+  const palOf = k => isLet(k) ? (PAL["l" + Math.min(2, Math.max(0, LETS.indexOf(k)))] || PAL.l2) : PAL.num;
+
+  /* ---------------- sprites and scenes ---------------- */
+  const put = (m, o) => { m.set(o.id, o); return o; };
+  const cloneM = m => new Map([...m].map(([k, v]) => [k, Object.assign({}, v)]));
+  const STP = s => s * 1.16;
+  const rows = (cy, s) => ({ yT:cy - s * .77, yB:cy + s * .77 });
+  function rowX(n, cx, s){ const st = STP(s); return Array.from({ length:n }, (_, i) => cx + (i - (n - 1) / 2) * st); }
+  /* a row in groups (the factors of each term kept together), a gap between the groups */
+  function rowXg(groups, cx, s, gap){
+    const st = STP(s), gp = s * (gap == null ? .5 : gap), xs = []; let x = 0, started = false;
+    groups.forEach(n => { if(!n) return; if(started) x += gp; for(let i = 0; i < n; i++){ xs.push(x); x += st; } started = true; });
+    const w = xs.length ? xs[xs.length - 1] - xs[0] : 0, off = cx - w / 2 - (xs[0] || 0);
+    return xs.map(v => v + off);
+  }
+  const spanOf = xs => xs.length ? xs[xs.length - 1] - xs[0] : 0;
+  const tileS = (id, key, x, y, s, o) => Object.assign({ id, k:"tile", key, x, y, s, z:3 }, o || {});
+  const barS = (id, x, y, w, o) => Object.assign({ id, k:"bar", x, y, w, z:2 }, o || {});
+  const chipS = (id, segs, x, y, h, o) => Object.assign({ id, k:"chip", segs, x, y, h, w:segW(segs) * h, z:3 }, o || {});
+  const txtS = (id, t, x, y, h, o) => Object.assign({ id, k:"chip", segs:[{ t, op:1 }], x, y, h, w:.7 * h, z:3 }, o || {});
+  const chipH = s => s * .8;
+  const ONE = [{ t:"1", k:"#" }];
+
+  /* a line of maths made of parts: { s:segs } a chip, { f:[top, bottom] } a fraction, { gap } room */
+  function partW(p, h){
+    if(p.gap) return p.gap * h;
+    if(p.f) return Math.max(segW(p.f[0]), segW(p.f[1])) * h * .84 + h * .5;
+    return segW(p.s) * h * (p.k || 1);
+  }
+  const emW = parts => parts.reduce((w, p) => w + partW(p, 1), 0);
+  function rowParts(m, parts, cx, cy, h, o){
+    o = o || {};
+    const ws = parts.map(p => partW(p, h)), tot = ws.reduce((a, b) => a + b, 0), out = [];
+    let x = cx - tot / 2;
+    parts.forEach((p, i) => {
+      const w = ws[i], xc = x + w / 2; x += w;
+      if(p.gap) return;
+      const ex = { col:o.col, dl:o.dl, de:o.de, from:o.from ? Object.assign({}, o.from) : undefined };
+      if(p.f){
+        const hf = h * .84, dy = h * .68, ids = p.ids || {};
+        const n = put(m, chipS(ids.n || p.id + ":n", p.f[0], xc, cy - dy, hf, ex));
+        const d = put(m, chipS(ids.d || p.id + ":d", p.f[1], xc, cy + dy, hf, ex));
+        put(m, barS(ids.bar || p.id + ":bar", xc, cy, w - h * .22, Object.assign({}, ex, { th:Math.max(2, h * .065) })));
+        out.push({ p, n, d, x:xc, w });
+      } else out.push({ p, c:put(m, chipS(p.id, p.s, xc, cy + (p.dyk || 0) * h, h * (p.k || 1), ex)), x:xc, w });
+    });
+    return { w:tot, out, lo:cx - tot / 2, hi:cx + tot / 2 };
+  }
+  const opP = (id, op) => ({ id, s:[{ t:" " + op + " ", op:1 }] });
+  const brP = (id, ch) => ({ id, s:[{ t:ch, br:1 }], k:1.6 });
+  const supP = (id, t) => ({ id, s:[{ t, tx:1 }], k:.62, dyk:-1.02 });
+  /* the question as parts: item i is the chip "q" + i (a fraction item: "q" + i + ":n" / ":d") */
+  function qParts(q){
+    if(q.kind === "primes") return [{ id:"q0", s:[{ t:String(q.N), k:"#" }] }];
+    if(q.frac && q.items.length === 2) return [{ id:"qf", f:[itSeg(q.items[0]), itSeg(q.items[1])] }];
+    const out = [];
+    q.items.forEach((it, i) => {
+      if(i) out.push(opP("qop" + i, it.op));
+      if(it.f){ out.push(brP("qb" + i + "a", "("), { id:"q" + i, f:[tSeg(it.f.n), tSeg(it.f.d)] }, brP("qb" + i + "b", ")"), supP("qp" + i, supT(it.p))); }
+      else out.push({ id:"q" + i, s:itSeg(it) });
+    });
+    return out;
+  }
+  function aParts(A, P){
+    P = P || "a";
+    const sg = A.sign === -1 ? [{ id:P + "sg", s:[{ t:"−", op:1 }] }] : [];
+    if(A.neg && A.bot.co !== 1){
+      const ls = tL(A.top).flatMap(l => [{ t:l, it:1, k:l }].concat(A.top.b[l] !== 1 ? [{ t:supT(A.top.b[l]), sup:1, k:l }] : []));
+      return sg.concat([{ id:P + "f", f:[[{ t:String(A.top.co), k:"#" }], [{ t:String(A.bot.co), k:"#" }]] }], ls.length ? [{ id:P + "l", s:ls }] : []);
+    }
+    if(isOneT(A.bot)) return sg.concat([{ id:P, s:tSeg(A.top) }]);
+    return sg.concat([{ id:P, f:[tSeg(A.top), tSeg(A.bot)] }]);
+  }
+  /* where each factor sits in a chip of text: its tile grows out of it (or shrinks back into it) */
+  function glyphs(c){
+    const out = []; let x = c.x - c.w / 2;
+    c.segs.forEach(sg => { const w = segW([sg]) * c.h; out.push({ k:sg.k, x:x + w / 2, sup:sg.sup }); x += w; });
+    return out;
+  }
+  function glyphOf(c, key){
+    const gs = glyphs(c);
+    const g = gs.find(g => g.k === key && !g.sup) || gs.find(g => g.k === key) || (!isLet(key) && gs.find(g => g.k === "#"));
+    return g ? g.x : c.x;
+  }
+  function spawn(m, tiles, c, o){ if(!c) return; tiles.forEach(t => { const sp = m.get(t.id); if(sp) sp.from = Object.assign({ x:glyphOf(c, t.key), y:c.y, sc:.42, o:0 }, o || {}); }); }
+  function bounds(m){
+    let lo = 1e9, hi = -1e9;
+    m.forEach(o => { if(o.o === 0 || o.k === "lbl") return; const hw = o.k === "tile" ? o.s / 2 : (o.w || 0) / 2; lo = Math.min(lo, o.x - hw); hi = Math.max(hi, o.x + hw); });
+    return lo > hi ? { lo:0, hi:0, w:0 } : { lo, hi, w:hi - lo };
+  }
+  const xTimes = (m, id, xa, xb, y, h) => put(m, txtS(id, "×", (xa + xb) / 2, y, h * .72, { col:SOFT }));
+  /* the × between groups in a row */
+  function groupTimes(m, P, groups, xs, y, h){
+    let i = 0, n = 0;
+    groups.forEach((g, gi) => { if(!g) return; if(n) xTimes(m, P + gi, xs[i - 1], xs[i], y, h); i += g; n++; });
+  }
+
+  /* ---------------- the simplify block: factors, pairs, each pair is 1, what's left ---------------- */
+  function simpBlock(R, cx, cy, s, gT, gB){
+    const { yT, yB } = rows(cy, s), st = STP(s), out = {}, h = chipH(s);
+    const nat = new Map();
+    const xT = rowXg(gT || [R.top.length], cx, s), xB = rowXg(gB || [R.bot.length], cx, s);
+    R.top.forEach((t, i) => put(nat, tileS(t.id, t.key, xT[i], yT, s)));
+    R.bot.forEach((t, i) => put(nat, tileS(t.id, t.key, xB[i], yB, s)));
+    if(!R.top.length) put(nat, chipS("one:t", ONE, cx, yT, h));
+    if(!R.bot.length) put(nat, chipS("one:b", ONE, cx, yB, h));
+    put(nat, barS("bar", cx, cy, Math.max(spanOf(xT), spanOf(xB)) + s * 1.6));
+    out.nat = nat;
+    const pairs = R.P.pairs.slice().sort((a, b) => byKey(R.top[a[0]].key, R.top[b[0]].key) || a[0] - b[0]);
+    const np = pairs.length, nl = Math.max(R.tl.length, R.bl.length), pst = s * 1.42;
+    const gapL = pst / 2 + s * .55 + st / 2;
+    const totW = Math.max(0, np - 1) * pst + Math.max(0, nl - 1) * st + (np && nl ? gapL : 0);
+    const x0 = cx - totW / 2, colX = [];
+    const pr = new Map();
+    pairs.forEach((p, i) => {
+      const x = x0 + i * pst, dl = Math.min(.4, i * .05);
+      colX.push(x);
+      put(pr, tileS(R.top[p[0]].id, R.top[p[0]].key, x, yT, s, { dl, de:Math.min(1, dl + .6) }));
+      put(pr, tileS(R.bot[p[1]].id, R.bot[p[1]].key, x, yB, s, { dl, de:Math.min(1, dl + .6) }));
+      put(pr, { id:"cap" + i, k:"cap", x, y:cy, w:s * 1.3, hh:(yB - yT) + s * 1.36, z:1, dl:.6, de:1, key:R.top[p[0]].key });
+    });
+    const lx0 = np ? x0 + (np - 1) * pst + gapL : x0;
+    R.tl.forEach((t, i) => put(pr, tileS(t.id, t.key, lx0 + i * st, yT, s, { dl:.15, de:.75 })));
+    R.bl.forEach((t, i) => put(pr, tileS(t.id, t.key, lx0 + i * st, yB, s, { dl:.15, de:.75 })));
+    if(!R.top.length) put(pr, chipS("one:t", ONE, cx, yT, h));
+    if(!R.bot.length) put(pr, chipS("one:b", ONE, cx, yB, h));
+    put(pr, barS("bar", cx, cy, totW + s * 1.6));
+    pr.forEach(o => { if(o.k !== "tile") return; const a = nat.get(o.id); if(!a) return; const dx = o.x - a.x;
+      if(Math.abs(dx) > s * .3) o.arcY = (o.y < cy ? -1 : 1) * (dx > 0 ? s * .62 : s * .12); });
+    out.pr = pr; out.colX = colX;
+    const ones = cloneM(pr);
+    ones.forEach(o => { delete o.dl; delete o.de; delete o.arcY; });
+    pairs.forEach((p, i) => {
+      const dl = Math.min(.35, i * .06);
+      [R.top[p[0]].id, R.bot[p[1]].id].forEach((id, j) => Object.assign(ones.get(id), { y:cy + (j ? 1 : -1) * s * .25, o:0, sc:.55, dl, de:dl + .45 }));
+      put(ones, { id:"one" + i, k:"one", x:colX[i], y:cy, r:s * .34, key:R.top[p[0]].key, z:4, dl:dl + .3, de:Math.min(1, dl + .75), from:{ x:colX[i], y:cy, sc:.2, o:0 } });
+      Object.assign(ones.get("cap" + i), { o:.55 });
+    });
+    out.ones = ones;
+    const cl = new Map();
+    const xtl = rowX(R.tl.length, cx, s), xbl = rowX(R.bl.length, cx, s);
+    R.tl.forEach((t, i) => put(cl, tileS(t.id, t.key, xtl[i], yT, s)));
+    R.bl.forEach((t, i) => put(cl, tileS(t.id, t.key, xbl[i], yB, s)));
+    if(!R.tl.length) put(cl, chipS("one:t", ONE, cx, yT, h, R.top.length ? { from:{ x:colX[0] || cx, y:cy, o:0 }, dl:.25 } : {}));
+    if(!R.bl.length) put(cl, chipS("one:b", ONE, cx, yB, h, R.bot.length ? { from:{ x:colX[np - 1] || cx, y:cy, o:0 }, dl:.25 } : {}));
+    put(cl, barS("bar", cx, cy, Math.max(spanOf(xtl), spanOf(xbl)) + s * 1.6));
+    out.cl = cl;
+    return out;
+  }
+  /* the answer, back in index form: the tiles shrink into the text */
+  function ansScene(A, tiles, cx, cy, s){
+    const m = new Map(), h = chipH(s) * 1.15;
+    const r = rowParts(m, aParts(A, "ans"), cx, cy, h, { dl:.32 });
+    const chips = [];
+    r.out.forEach(o => { if(o.n){ chips.push({ c:o.n, side:0 }); chips.push({ c:o.d, side:1 }); } else chips.push({ c:o.c, side:-1 }); });
+    const has = (c, key) => c.segs.some(sg => sg.k === key || (sg.k === "#" && !isLet(key)));
+    tiles.forEach(t => {
+      const side = t.side || 0;
+      const ch = (chips.find(x => (x.side === side || x.side === -1) && has(x.c, t.key)) || chips.find(x => has(x.c, t.key)) || chips.find(x => x.side === side) || chips[0]).c;
+      put(m, tileS(t.id, t.key, glyphOf(ch, t.key), ch.y, s, { o:0, sc:.4, de:.55 }));
+    });
+    const fr = r.out.some(o => o.n);
+    put(m, { id:"box", k:"box", x:cx, y:cy, w:r.w + s * 1.1, hh:fr ? h * 3.1 : h * 1.75, z:1, dl:.4, de:1, from:{ x:cx, y:cy, o:0, sc:.9 } });
+    return m;
+  }
+  /* the tempting mistake, in red, beside what we have */
+  function misScene(left, A, cx, cy, s){
+    const m = new Map(), h = chipH(s) * 1.1;
+    const lb = bounds(left), mp = aParts(A, "mis"), fw0 = emW(mp) * h, opW0 = s * 1.4;
+    const k = Math.min(1, G.W * .93 / (lb.w + opW0 + fw0));
+    const lw = lb.w * k, fw = fw0 * k, opW = opW0 * k, tot = lw + opW + fw, lc = lb.lo + lb.w / 2, nc = cx - tot / 2 + lw / 2;
+    left.forEach((o, key) => {
+      if(o.k === "brace" || o.k === "blk" || o.k === "lbl") return;
+      const c = Object.assign({}, o);
+      delete c.from; delete c.dl; delete c.de; delete c.arcY; delete c.arcX;
+      c.x = nc + (o.x - lc) * k; c.y = cy + (o.y - cy) * k;
+      ["s", "h", "w", "hh", "r"].forEach(f => { if(c[f] != null) c[f] *= k; });
+      m.set(key, c);
+    });
+    const xm = cx + tot / 2 - fw / 2;
+    rowParts(m, mp, xm, cy, h * k, { col:RED });
+    put(m, txtS("neq", "≠", cx - tot / 2 + lw + opW / 2, cy, chipH(s * k) * 1.1, { col:RED }));
+    /* the label sits over the mistake, clear of what we have on its left */
+    const lh = Math.max(11, s * .22), lwid = 18 * lh * .66, mfr = mp.some(x => x.f), leftHi = cx - tot / 2 + lw;
+    const want = Math.max(xm, leftHi + lwid / 2 + 8), lx = clamp(want, lwid / 2 + 4, G.W - lwid / 2 - 4), mTop = cy - h * k * (mfr ? 1.75 : 1.05);
+    let ly = Math.max(lh * 1.1, mTop - lh * .7);
+    if(want > lx + 1){
+      /* no room beside: above everything, or below everything */
+      let top = mTop, bot = cy + h * k * (mfr ? 1.75 : 1.05);
+      m.forEach(o => { const hh = o.k === "tile" ? o.s / 2 : o.k === "chip" ? o.h * .6 : 0; top = Math.min(top, o.y - hh); bot = Math.max(bot, o.y + hh); });
+      ly = top - lh * .9 > lh * .7 ? top - lh * .9 : bot + lh * .9;
+    }
+    put(m, { id:"misLbl", k:"lbl", t:"a tempting mistake", x:lx, y:ly, h:lh, col:RED, z:5 });
+    return m;
+  }
+
+  /* ---------------- the timelines, one per story ---------------- */
+  let G = null, TL = [], tlKey = "";
+  const K = (id, kfs) => { if(IDX[id] != null) TL[IDX[id]] = kfs.map(([p, sc]) => ({ p, sc })); };
+  function sizeFor(cols, rowsH){ return clamp(Math.min(G.W * .9 / (cols * 1.16), G.H / rowsH, 88 * G.fz), 13, 120); }
+  /* the question, as big as it can be (it shrinks to fit the board) */
+  function qScene(q, cx, cy, s){
+    const m = new Map(), parts = qParts(q);
+    const h = Math.min(chipH(s) * 1.2, G.W * .86 / Math.max(1, emW(parts)));
+    rowParts(m, parts, cx, cy, h);
+    return m;
+  }
+  function buildTL(){
+    TL = ST.map(() => [{ p:1, sc:new Map() }]);
+    LETS = lettersOf(S.q);
+    ({ row:tlRow, use0:tlUse0, zeropow:tlZero, array:tlArray, toneg:tlToNeg, frac:tlFrac })[S.R.story]();
+    if(IDX.law != null) K("law", [[1, lawScene()]]);
+  }
+  function endSteps(pre, A, tiles, cx, cy, s){
+    if(IDX.mis != null) K("mis", [[1, misScene(pre, S.R.mis, cx, cy, s)]]);
+    K("ans", [[1, ansScene(A, tiles, cx, cy, s)]]);
+  }
+  /* braces under each run: how many of each */
+  function braceS(id, x0, x1, y, s, lab, col, o){
+    const lh = Math.max(12, s * .4);
+    return Object.assign({ id, k:"brace", x:(x0 + x1) / 2, w:x1 - x0, x0, x1, y, d:s * .3, lab, lh, col, z:2 }, o || {});
+  }
+
+  /* tab 1 (and prime factors): join the rows, like factors together, count */
+  function tlRow(){
+    const q = S.q, R = S.R, cx = G.W / 2, cy = G.H * .44;
+    const groups = R.groups || [R.flat], gl = groups.map(g => g.length);
+    const cols = R.flat.length + (groups.length - 1) * .85 + 1.3;
+    const s = sizeFor(Math.max(cols, emW(qParts(q)) * .7), 4.4); G.s = s;
+    const h = chipH(s);
+    const Q = qScene(q, cx, cy, s);
+    const F = new Map(), xs = rowXg(gl, cx, s, .95);
+    let i = 0;
+    groups.forEach(g => g.forEach(t => { put(F, tileS(t.id, t.key, xs[i], cy, s)); i++; }));
+    groupTimes(F, "gx", gl, xs, cy, h);
+    groups.forEach((g, gi) => spawn(F, g, Q.get(q.kind === "primes" ? "q0" : "q" + gi)));
+    K("factors", [[.3, Q], [1, F]]);
+    let last = F, xsS = xs;
+    if(IDX.together != null){
+      const T = new Map(), runs = R.runs, gaps = [];
+      runs.forEach(r => gaps.push(r.i1 - r.i0 + 1));
+      xsS = rowXg(gaps, cx, s, .32);
+      const at = new Map(R.flat.map((t, j) => [t.id, xs[j]]));
+      R.sorted.forEach((t, j) => { const dx = xsS[j] - at.get(t.id);
+        put(T, tileS(t.id, t.key, xsS[j], cy, s, Math.abs(dx) > s * .6 ? { arcY:(dx > 0 ? -1 : 1) * s * .85, dl:Math.min(.3, j * .02) } : {})); });
+      K("together", [[1, T]]);
+      last = T;
+    }
+    const C = cloneM(last);
+    C.forEach(o => { delete o.arcY; delete o.dl; delete o.from; });
+    R.runs.forEach((r, ri) => {
+      const n = r.i1 - r.i0 + 1, keys = R.sorted.slice(r.i0, r.i1 + 1).map(t => t.key);
+      const lab = r.num ? (n > 1 ? `${keys.join(" × ")} = ${keys.reduce((a, b) => a * +b, 1)}` : "") : String(n);
+      if(!lab) return;
+      const dl = Math.min(.5, ri * .12);
+      put(C, braceS("br" + ri, xsS[r.i0] - s * .46, xsS[r.i1] + s * .46, cy + s * .64, s, [{ t:lab }], palOf(r.key).s, { dl, de:Math.min(1, dl + .45), from:{ o:0 } }));
+    });
+    K("count", [[1, C]]);
+    endSteps(C, R.ans, R.sorted, cx, cy, s);
+  }
+
+  /* tab 2, the zero index in a term: a⁰ is no factors of a, so 1 */
+  function tlUse0(){
+    const q = S.q, R = S.R, t = q.items[0].t, cx = G.W / 2, cy = G.H * .44;
+    const co = primes(t.co).map(String), pos = R.tiles.filter(x => isLet(x.key));
+    const groups = [], tilesIn = [];
+    if(co.length){ groups.push({ tiles:R.tiles.slice(0, co.length) }); }
+    tL(t).forEach(l => { if(t.b[l] === 0) groups.push({ slot:l }); else groups.push({ tiles:pos.filter(x => x.key === l) }); });
+    const n = groups.reduce((a, g) => a + (g.slot ? 1 : g.tiles.length), 0);
+    const s = sizeFor(Math.max(n + groups.length * .85 + 1.4, emW(qParts(q)) * .7), 4.6); G.s = s;
+    const h = chipH(s);
+    const Q = qScene(q, cx, cy, s), qc = Q.get("q0");
+    const F = new Map(), xs = rowXg(groups.map(g => g.slot ? 1 : g.tiles.length), cx, s, .95);
+    let i = 0;
+    groups.forEach((g, gi) => {
+      if(gi) xTimes(F, "gx" + gi, xs[i - 1], xs[i], cy, h);
+      if(g.slot){ put(F, { id:"slot" + g.slot, k:"slot", key:g.slot, x:xs[i], y:cy, s, z:3, from:{ x:glyphOf(qc, g.slot), y:cy, sc:.42, o:0 } });
+        put(F, { id:"slotL" + g.slot, k:"lbl", sent:1, t:"no " + g.slot + " at all", x:xs[i], y:cy + s * 1.02, h:Math.max(11, s * .26), col:SOFT, z:5, dl:.4 }); i++; }
+      else g.tiles.forEach(x => { put(F, tileS(x.id, x.key, xs[i], cy, s, { from:{ x:glyphOf(qc, x.key), y:cy, sc:.42, o:0 } })); tilesIn.push(x); i++; });
+    });
+    K("factors", [[.3, Q], [1, F]]);
+    endSteps(F, R.ans, tilesIn, cx, cy, s);
+  }
+
+  /* tab 3, the power 0: zero copies, nothing multiplied, 1 */
+  function tlZero(){
+    const q = S.q, R = S.R, cx = G.W / 2, cy = G.H * .5;
+    const s = sizeFor(Math.max(6, emW(qParts(q)) * .8), 6); G.s = s;
+    const Q = qScene(q, cx, cy, s);
+    const C = new Map(), up = cy - s * 1.45;
+    Q.forEach((o, id) => put(C, Object.assign({}, o, { y:o.y - (cy - up), h:o.h * .8, w:o.w * .8, x:cx + (o.x - cx) * .8 })));
+    put(C, { id:"tray", k:"tray", x:cx, y:cy + s * .65, w:s * 3.6, hh:s * 1.6, z:0, dl:.25, from:{ x:cx, y:cy + s * .65, o:0, sc:.85 } });
+    put(C, { id:"trayL", k:"lbl", t:"no copies: nothing multiplied", x:cx, y:cy + s * 1.85, h:Math.max(11, s * .26), col:SOFT, z:5, dl:.35 });
+    put(C, { id:"one0", k:"one", x:cx, y:cy + s * .65, r:s * .38, key:"#", z:4, dl:.55, from:{ x:cx, y:cy + s * .65, sc:.2, o:0 } });
+    K("copies", [[.3, Q], [1, C]]);
+    endSteps(C, R.ans, [], cx, cy, s);
+  }
+
+  /* tab 3 (and a fraction to a negative power): copies, each copy a row, the array, count the columns */
+  function tlArray(){
+    const q = S.q, R = S.R, g = R.g, n = R.n, fr = !!R.bf, cx = G.W / 2;
+    const rowLen = Math.max(R.rowsT[0].length, fr ? R.rowsB[0].length : 0);
+    const one = fr ? { f:[tSeg(R.bf.n), tSeg(R.bf.d)] } : { s:tSeg(R.base) };
+    const cps = [];
+    for(let c = 0; c < n; c++){ if(c) cps.push(opP("cx" + c, "×")); cps.push(Object.assign({ id:"cp" + c }, one)); }
+    const rowsH = fr ? 2 * n + 3.4 : n + 3.2;
+    const s = sizeFor(Math.max(rowLen + 3, emW(cps) * .78, emW(qParts(q)) * .7), rowsH); G.s = s;
+    const st = STP(s), h = chipH(s), cy = G.H * (fr ? .5 : .47);
+    let Q = qScene(q, cx, cy, s);
+    if(IDX.turn != null){
+      /* turn it over: the top and the bottom swap places, the index loses its minus */
+      const it = q.items[0], T = new Map();
+      const parts = [brP("qb0a", "("), { id:"q0", f:[tSeg(it.f.d), tSeg(it.f.n)], ids:{ n:"q0:d", d:"q0:n", bar:"q0:bar" } }, brP("qb0b", ")"), supP("qpT", supT(g.p))];
+      const hh = Q.get("q0:n").h / .84;
+      rowParts(T, parts, cx, cy, hh);
+      const w = Math.max(Q.get("q0:n").w, Q.get("q0:d").w);
+      T.get("q0:d").arcX = w * .6 + s * .3; T.get("q0:n").arcX = -(w * .6 + s * .3);
+      T.get("qpT").dl = .45;
+      K("turn", [[.3, Q], [1, T]]);
+      Q = T;
+    }
+    /* the copies, written out */
+    const C = new Map();
+    const hc = Math.min(h * 1.05, G.W * .9 / Math.max(1, emW(cps)));
+    const rc = rowParts(C, cps, cx, cy, hc, { from:{ x:cx, y:cy, o:0, sc:.6 } });
+    rc.out.forEach((o, i) => { const d = Math.min(.4, i * .05); [o.c, o.n, o.d].forEach(c => { if(c){ c.dl = d; c.de = Math.min(1, d + .55); } }); });
+    if(IDX.turn != null) K("copies", [[1, C]]); else K("copies", [[.3, Q], [1, C]]);
+    /* the array: copy c is row c */
+    const A = new Map(), xs = rowX(rowLen, cx, s);
+    const yOf = (side, c) => !fr ? cy + (c - (n - 1) / 2) * st : side ? cy + s * .78 + c * st : cy - s * .78 - (n - 1 - c) * st;
+    const cpOf = c => C.get("cp" + c) || C.get("cp" + c + ":n");
+    const lh = Math.max(10, s * .24), lx = cx - spanOf(xs) / 2 - s * .62 - 6 * lh * .3;
+    for(let c = 0; c < n; c++){
+      R.rowsT[c].forEach((t, j) => put(A, tileS(t.id, t.key, xs[j], yOf(0, c), s, { dl:Math.min(.4, c * .1), de:Math.min(1, c * .1 + .6) })));
+      spawn(A, R.rowsT[c], fr ? C.get("cp" + c + ":n") : cpOf(c));
+      if(fr){ R.rowsB[c].forEach((t, j) => put(A, tileS(t.id, t.key, xs[j], yOf(1, c), s, { dl:Math.min(.4, c * .1), de:Math.min(1, c * .1 + .6) }))); spawn(A, R.rowsB[c], C.get("cp" + c + ":d")); }
+      put(A, { id:"rl" + c, k:"lbl", t:"copy " + (c + 1), x:lx, y:yOf(0, c), h:lh, col:SOFT, z:5, dl:.5 });
+    }
+    if(fr) put(A, barS("abar", cx, cy, spanOf(xs) + s * 1.6, { dl:.3 }));
+    K("factors", [[1, A]]);
+    /* count: each kind is a block of columns, rows × columns */
+    const B = cloneM(A);
+    B.forEach(o => { delete o.dl; delete o.de; delete o.from; });
+    const labs = [];
+    const blocks = (blks, side) => blks.forEach((b, bi) => {
+      const x0 = xs[b.j0] - s * .53, x1 = xs[b.j1] + s * .53, ya = yOf(side, 0), yb = yOf(side, n - 1);
+      const cols = b.j1 - b.j0 + 1;
+      let lab;
+      if(b.num){ const c = side ? R.bf.d.co : fr ? R.bf.n.co : R.base.co; lab = n <= 3 ? `${Array(n).fill(c).join(" × ")} = ${Math.pow(c, n)}` : `${c}${supS(n)} = ${Math.pow(c, n)}`; }
+      else lab = `${n} × ${cols} = ${n * cols}`;
+      const dl = Math.min(.5, bi * .14 + side * .2);
+      const ly = side || !fr ? yb + s * .98 : ya - s * .98;
+      put(B, { id:"blk" + side + bi, k:"blk", key:b.key, x:(x0 + x1) / 2, y:(ya + yb) / 2, w:x1 - x0, hh:Math.abs(yb - ya) + s * 1.16, z:1, dl, de:Math.min(1, dl + .45), from:{ o:0 } });
+      labs.push(put(B, { id:"blkL" + side + bi, k:"lbl", t:lab, x:(x0 + x1) / 2, y:ly, h:Math.max(11, s * .3), col:palOf(b.key).t, z:5, math:1, dl:dl + .15, de:Math.min(1, dl + .55), side }));
+    });
+    blocks(R.blkT, 0); if(fr) blocks(R.blkB, 1);
+    /* labels side by side never overlap: push right, then pull the row back inside the board */
+    [0, 1].forEach(sd => {
+      const ls = labs.filter(o => o.side === sd), gap = s * .35;
+      const wOf = o => o.t.length * o.h * .54;
+      for(let i = 1; i < ls.length; i++){ const a = ls[i - 1], b = ls[i], min = a.x + wOf(a) / 2 + gap + wOf(b) / 2; if(b.x < min) b.x = min; }
+      if(ls.length){ const hi = ls[ls.length - 1].x + wOf(ls[ls.length - 1]) / 2, over = hi - (G.W - 6); if(over > 0) ls.forEach(o => { o.x -= over; }); }
+    });
+    K("count", [[1, B]]);
+    const tiles = [];
+    for(let c = 0; c < n; c++){ R.rowsT[c].forEach(t => tiles.push({ id:t.id, key:t.key, side:0 })); if(fr) R.rowsB[c].forEach(t => tiles.push({ id:t.id, key:t.key, side:1 })); }
+    endSteps(B, R.ans, tiles, cx, cy, s);
+  }
+
+  /* tab 4: write it with negative indices (a factor underneath moves up, its index turns negative) */
+  function tlToNeg(){
+    const q = S.q, R = S.R, cx = G.W / 2, cy = G.H * .46;
+    const nB = R.botNum.length + R.botGroups.reduce((a, g) => a + g.n, 0);
+    const s = sizeFor(Math.max(R.topT.length + R.botGroups.length * 1.8 + 2, nB + R.botGroups.length * .6 + 2, emW(qParts(q)) * .7), 5.4); G.s = s;
+    const { yT, yB } = rows(cy, s), h = chipH(s);
+    const Q = qScene(q, cx, cy, s);
+    const F = new Map();
+    const xT = rowX(R.topT.length, cx, s);
+    R.topT.forEach((t, i) => put(F, tileS(t.id, t.key, xT[i], yT, s)));
+    if(!R.topT.length) put(F, chipS("one:t", ONE, cx, yT, h));
+    const numT = R.botNum.map((k, i) => ({ id:"bn" + i, key:k }));
+    const gB = [numT.length].concat(R.botGroups.map(g => g.n)), xB = rowXg(gB, cx, s, .6);
+    const botT = numT.concat(R.botGroups.flatMap(g => g.tiles));
+    botT.forEach((t, i) => put(F, tileS(t.id, t.key, xB[i], yB, s)));
+    put(F, barS("bar", cx, cy, Math.max(spanOf(xT), spanOf(xB)) + s * 1.6));
+    spawn(F, R.topT, Q.get("qf:n")); spawn(F, botT, Q.get("qf:d"));
+    K("factors", [[.3, Q], [1, F]]);
+    /* across the line */
+    const X = new Map(), keep = !!numT.length, ry = keep ? yT : cy;
+    const nchW = gr => segW([{ t:gr.key, it:1 }, { t:supT(-gr.n), sup:1 }]) * h + s * .5;
+    const tw = Math.max(0, R.topT.length) * STP(s) + R.botGroups.reduce((a, gr) => a + nchW(gr) + s * .2, 0);
+    let x = cx - tw / 2;
+    R.topT.forEach(t => { put(X, tileS(t.id, t.key, x + STP(s) / 2, ry, s)); x += STP(s); });
+    if(!R.topT.length) put(X, chipS("one:t", ONE, cx - tw / 2, ry, h, { o:0 }));
+    R.botGroups.forEach((gr, gi) => {
+      const w = nchW(gr), xc = x + w / 2 + s * .1;
+      put(X, chipS("nc" + gr.key, [{ t:gr.key, it:1, k:gr.key }, { t:supT(-gr.n), sup:1, k:gr.key }], xc, ry, h, { ring:palOf(gr.key).s, dl:.35 + gi * .1, from:{ x:xc, y:yB, o:0, sc:.5 } }));
+      gr.tiles.forEach(t => put(X, tileS(t.id, t.key, xc, ry, s, { o:0, sc:.4, de:.6, arcX:0 })));
+      x += w + s * .2;
+    });
+    const xN = rowX(numT.length, cx, s);
+    numT.forEach((t, i) => put(X, tileS(t.id, t.key, xN[i], yB, s)));
+    put(X, barS("bar", cx, cy, keep ? Math.max(tw, spanOf(xN)) + s * 1.6 : 0, keep ? {} : { o:0 }));
+    K("cross", [[1, X]]);
+    const tiles = R.topT.map(t => ({ id:t.id, key:t.key, side:0 })).concat(numT.map(t => ({ id:t.id, key:t.key, side:1 })));
+    endSteps(X, R.ansN, tiles, cx, cy, s);
+  }
+
+  /* tabs 2, 3 (all together) and 4: everything on one fraction line, factors, across the line, pairs, what's left */
+  function tlFrac(){
+    const q = S.q, R = S.R, cx = G.W / 2, cy = G.H * .46;
+    const preW = es => es.reduce((a, e) => a + (e.type === "t" ? e.tiles.length : 1.7) + .5, 0);
+    const cols = Math.max(preW(R.preT), preW(R.preB), R.top.length + R.gT.length * .45, R.bot.length + R.gB.length * .45,
+      R.pairs * 1.22 + Math.max(R.tl.length, R.bl.length) + 1.1) + 1.6;
+    let s = sizeFor(Math.max(cols, emW(qParts(q)) * .66), 5.8);
+    G.s = s;
+    const { yT, yB } = rows(cy, s), h = chipH(s);
+    const Q = qScene(q, cx, cy, s);
+    let pre = Q;
+    const fq = q.frac && q.items.length === 2;
+    const srcOf = src => fq ? (src === "it0" ? Q.get("qf:n") : Q.get("qf:d")) : null;
+    let SRC = srcOf;
+    const fracOf = (tops, bots, m) => {
+      /* tops and bottoms as parts on one line each, with a bar */
+      const hh = Math.min(h * 1.02, G.W * .86 / Math.max(1, emW(tops), emW(bots)));
+      const rt = rowParts(m, tops.length ? tops : [{ id:"one:t", s:ONE }], cx, yT, hh);
+      const rb = rowParts(m, bots.length ? bots : [{ id:"one:b", s:ONE }], cx, yB, hh);
+      put(m, barS("bar", cx, cy, Math.max(rt.w, rb.w) + s * .7));
+    };
+    const join = its => { const out = []; its.forEach((x, j) => { if(j) out.push(opP("fx" + x.id, "×")); out.push(x); }); return out; };
+    if(IDX.copies != null){
+      /* (c aⁱ)ⁿ written out as n copies, the × terms on top, the ÷ terms underneath */
+      const it = q.items[0], C = new Map(), tops = [];
+      for(let c = 0; c < it.p; c++) tops.push({ id:"cp" + c, s:tSeg(it.t) });
+      q.items.slice(1).forEach((x, j) => { if(x.op === "×") tops.push({ id:"q" + (j + 1), s:tSeg(x.t) }); });
+      const bots = q.items.slice(1).map((x, j) => ({ x, j })).filter(o => o.x.op === "÷").map(o => ({ id:"q" + (o.j + 1), s:tSeg(o.x.t) }));
+      fracOf(join(tops), join(bots), C);
+      const q0 = Q.get("q0");
+      for(let c = 0; c < it.p; c++){ const o = C.get("cp" + c); if(o){ o.from = { x:q0.x, y:q0.y, o:0, sc:.6 }; o.dl = Math.min(.4, c * .08); } }
+      K("copies", [[.3, Q], [1, C]]);
+      pre = C;
+      SRC = src => C.get(src.startsWith("cp") ? src : "q" + src.slice(2));
+    } else if(IDX.asfrac != null){
+      const AF = new Map();
+      const tops = q.items.map((x, i) => ({ x, i })).filter(o => o.x.op !== "÷").map(o => ({ id:"q" + o.i, s:itSeg(o.x) }));
+      const bots = q.items.map((x, i) => ({ x, i })).filter(o => o.x.op === "÷").map(o => ({ id:"q" + o.i, s:itSeg(o.x) }));
+      fracOf(join(tops), join(bots), AF);
+      const one = AF.get("one:b"); if(one) one.dl = .4;
+      K("asfrac", [[.3, Q], [1, AF]]);
+      pre = AF;
+      SRC = src => AF.get("q" + src.slice(2));
+    }
+    /* the factors, a negative index left as it is for now */
+    const B = simpBlock(R, cx, cy, s, R.gT, R.gB);
+    const P = new Map();
+    const lay = (es, y, side) => {
+      const widths = es.map(e => e.type === "t" ? e.tiles.length : 0);
+      const items = [];
+      es.forEach(e => { if(e.type === "t"){ if(e.tiles.length) items.push({ e, n:e.tiles.length }); } else items.push({ e, n:1.55 }); });
+      const st = STP(s), gp = s * .5;
+      const tot = items.reduce((a, it) => a + it.n * st, 0) + Math.max(0, items.length - 1) * gp;
+      let x = cx - tot / 2;
+      items.forEach(it => {
+        const e = it.e, src = SRC(e.src);
+        if(e.type === "t"){ e.tiles.forEach(t => { put(P, tileS(t.id, t.key, x + st / 2, y, s)); x += st; }); spawn(P, e.tiles, src); }
+        else { const w = it.n * st, xc = x + w / 2;
+          put(P, chipS(e.id, [{ t:e.key, it:1, k:e.key }, { t:supT(-e.n), sup:1, k:e.key }], xc, y, h, { ring:palOf(e.key).s, from:src ? { x:glyphOf(src, e.key), y:src.y, o:0, sc:.5 } : { o:0 } }));
+          x += w; }
+        x += gp;
+      });
+      void widths;
+      if(!items.length) put(P, chipS(side ? "one:b" : "one:t", ONE, cx, y, h));
+      return tot;
+    };
+    const wT = lay(R.preT, yT, 0), wB = lay(R.preB, yB, 1);
+    put(P, barS("bar", cx, cy, Math.max(wT, wB) + s * 1.6));
+    if(R.cross){
+      K("factors", pre === Q ? [[.3, Q], [1, P]] : [[1, P]]);
+      /* across the line: the factors of each negative index fly to the other side */
+      const X = cloneM(B.nat);
+      R.preT.concat(R.preB).forEach(e => {
+        if(e.type !== "n") return;
+        const nc = P.get(e.id);
+        const tiles = e.ids.map(id => X.get(id)).filter(Boolean);
+        const tx = tiles.length ? tiles.reduce((a, t) => a + t.x, 0) / tiles.length : cx, ty = tiles.length ? tiles[0].y : cy;
+        put(X, Object.assign({}, nc, { x:tx, y:ty, o:0, sc:.6, from:undefined, de:.55 }));
+        tiles.forEach((t, j) => { t.from = { x:nc.x, y:nc.y, o:0, sc:.45 }; t.dl = .25 + j * .04; t.de = Math.min(1, .7 + j * .04); });
+      });
+      K("cross", [[1, X]]);
+    } else {
+      R.top.concat(R.bot).forEach(t => { const a = P.get(t.id), b = B.nat.get(t.id); if(a && b && a.from) b.from = a.from; });
+      K("factors", pre === Q ? [[.3, Q], [1, B.nat]] : [[1, B.nat]]);
+    }
+    let last = R.cross ? null : B.nat;
+    if(R.pairs){
+      K("pairs", [[1, B.pr]]); K("ones", [[1, B.ones]]); K("close", [[1, B.cl]]);
+      last = B.cl;
+    } else last = B.nat;
+    if(IDX.two != null){ K("two", [[1, twoScene(last, R, cx, cy, s)]]); }
+    const tiles = R.pairs ? R.tl.map(t => ({ id:t.id, key:t.key, side:0 })).concat(R.bl.map(t => ({ id:t.id, key:t.key, side:1 })))
+      : R.top.map(t => ({ id:t.id, key:t.key, side:0 })).concat(R.bot.map(t => ({ id:t.id, key:t.key, side:1 })));
+    endSteps(last, R.ans, tiles, cx, cy, s);
+  }
+  /* two ways, one answer: what the pairs leave, and what the law says */
+  function twoScene(left, R, cx, cy, s){
+    const q = S.q, m = new Map(), h = chipH(s) * 1.1;
+    const l = q.tab === 2 ? R.zeroLets[0] : R.negLets[0], a = countIn(q, l, 0), b = countIn(q, l, 1), c = b - a;
+    const L = q.tab === 2 ? [{ id:"twl", s:ONE }] : [{ id:"twl", f:[ONE, [{ t:l, it:1, k:l }].concat(c !== 1 ? [{ t:String(c), sup:1, k:l }] : [])] }];
+    const Rt = [{ id:"twr", s:[{ t:l, it:1, k:l }, { t:`${a} − ${b}`, sup:1 }, { t:" = ", op:1 }, { t:l, it:1, k:l }, { t:supT(a - b), sup:1, k:l }] }];
+    const wl = emW(L) * h, wr = emW(Rt) * h, gap = s * 1.9;
+    const k = Math.min(1, G.W * .9 / (wl + wr + gap + s * 2.4));
+    const hk = h * k, tot = (wl + wr) * k + gap * k, xl = cx - tot / 2 + wl * k / 2, xr = cx + tot / 2 - wr * k / 2, y = cy + s * .25;
+    rowParts(m, L, xl, y, hk, { dl:.35 });
+    rowParts(m, Rt, xr, y, hk, { dl:.55 });
+    const bh = q.tab === 2 ? hk * 2.1 : hk * 3.3;
+    put(m, { id:"twbl", k:"box", x:xl, y, w:wl * k + s * .9, hh:bh, z:1, soft:1, dl:.25, from:{ x:xl, y, o:0, sc:.9 } });
+    put(m, { id:"twbr", k:"box", x:xr, y, w:wr * k + s * .9, hh:bh, z:1, soft:1, dl:.45, from:{ x:xr, y, o:0, sc:.9 } });
+    put(m, txtS("tweq", "=", (xl + wl * k / 2 + xr - wr * k / 2) / 2, y, hk * 1.1, { col:GREEN, dl:.7 }));
+    const lh = Math.min(Math.max(11, s * .26), (xr - xl - 12) / (20 * .54)), ly = y - bh / 2 - lh * 1.2;
+    put(m, { id:"twLl", k:"lbl", t:"what the pairs leave", x:xl, y:ly, h:lh, col:SOFT, z:5, dl:.3 });
+    put(m, { id:"twLr", k:"lbl", t:"what the law says", x:xr, y:ly, h:lh, col:SOFT, z:5, dl:.5 });
+    put(m, { id:"twT", k:"lbl", t:"Two ways, one answer", x:cx, y:Math.max(lh * 1.5, ly - lh * 2), h:lh * 1.25, col:GREEN, z:5, dl:.75 });
+    /* the leftovers shrink into the left-hand answer */
+    const tgt = m.get("twl") || m.get("twl:d");
+    left.forEach((o, id) => { if(o.k === "tile") put(m, Object.assign({}, o, { x:tgt.x, y:tgt.y, o:0, sc:.4, de:.5, from:undefined, dl:0, arcY:0 })); });
+    return m;
+  }
+
+  /* the law: every question this session that showed it, then the law for any base and any whole numbers */
+  function txtSegs(str){
+    const out = [];
+    for(const ch of String(str)){
+      let sg;
+      const d = SUPD.indexOf(ch);
+      if(d >= 0) sg = { t:String(d), sup:1 }; else if(ch === "⁻") sg = { t:"−", sup:1 };
+      else if(/[a-z]/.test(ch)) sg = { t:ch, it:1 }; else sg = { t:ch, tx:1 };
+      const last = out[out.length - 1];
+      if(last && !!last.sup === !!sg.sup && !!last.it === !!sg.it && !sg.it) last.t += sg.t; else out.push(sg);
+    }
+    return out;
+  }
+  const A_ = { t:"a", it:1 }, B_ = { t:"b", it:1 };
+  const SUP = t => ({ t, sup:1, it:1 });
+  const LAWPARTS = {
+    prod:[{ id:"lr", s:[A_, SUP("m"), { t:" × ", op:1 }, A_, SUP("n"), { t:" = ", op:1 }, A_, SUP("m + n")] }],
+    quot:[{ id:"lr", s:[A_, SUP("m"), { t:" ÷ ", op:1 }, A_, SUP("n"), { t:" = ", op:1 }, A_, SUP("m − n")] }],
+    zero:[{ id:"lr", s:[A_, { t:"0", sup:1 }, { t:" = 1", op:1 }] }],
+    pow:[{ id:"lr", s:[{ t:"(", br:1 }, A_, SUP("m"), { t:")", br:1 }, SUP("n"), { t:" = ", op:1 }, A_, SUP("mn")] }],
+    prodpow:[{ id:"lr", s:[{ t:"(", br:1 }, A_, B_, { t:")", br:1 }, SUP("n"), { t:" = ", op:1 }, A_, SUP("n"), B_, SUP("n")] }],
+    quotpow:[brP("lb1", "("), { id:"lf1", f:[[A_], [B_]] }, brP("lb2", ")"), { id:"ln", s:[{ t:"n", it:1 }], k:.62, dyk:-1.02 }, { id:"leq", s:[{ t:" = ", op:1 }] }, { id:"lf2", f:[[A_, SUP("n")], [B_, SUP("n")]] }],
+    neg:[{ id:"lr", s:[A_, SUP("−n"), { t:" = ", op:1 }] }, { id:"lf", f:[[{ t:"1" }], [A_, SUP("n")]] }],
+    negfrac:[brP("lb1", "("), { id:"lf1", f:[[A_], [B_]] }, brP("lb2", ")"), { id:"ln", s:[{ t:"−n", it:1 }], k:.62, dyk:-1.02 }, { id:"leq", s:[{ t:" = ", op:1 }] },
+      brP("lb3", "("), { id:"lf2", f:[[B_], [A_]] }, brP("lb4", ")"), { id:"ln2", s:[{ t:"n", it:1 }], k:.62, dyk:-1.02 }]
+  };
+  function exText(){ const R = S.R; return `${qText(S.q)} = ${aStr(R.story === "toneg" ? R.ansN : R.ans)}`; }
+  function lawScene(){
+    const law = S.R.law, m = new Map(), cx = G.W / 2;
+    const s = clamp(Math.min(G.W / 15, G.H / 8.6), 18, 96 * G.fz);
+    const cur = exText();
+    const exs = [cur].concat((S.ex[law] || []).filter(t => t !== cur)).slice(0, 3);
+    const lh = Math.max(11, s * .28), hx = Math.min(s * .52, G.W * .8 / Math.max(6, ...exs.map(t => segW(txtSegs(t)))));
+    put(m, { id:"lwT", k:"lbl", t:exs.length > 1 ? "Every question so far:" : "This question:", x:cx, y:G.H * .1, h:lh, col:SOFT, z:5, dl:.1 });
+    exs.forEach((t, i) => put(m, chipS("lwx" + i, txtSegs(t), cx, G.H * .1 + lh * 1.3 + (i + .55) * hx * 1.55, hx, { col:i ? "#475569" : INK, dl:.15 + i * .1, de:Math.min(1, .55 + i * .1) })));
+    const parts = LAWPARTS[law], hr = Math.min(s * .95, G.W * .8 / Math.max(1, emW(parts)));
+    const fr = parts.some(p => p.f), ry = G.H * (exs.length > 2 ? .72 : .66);
+    const rr = rowParts(m, parts, cx, ry, hr, { dl:.45 });
+    put(m, { id:"lwBox", k:"box", x:cx, y:ry, w:rr.w + s * 1.2, hh:fr ? hr * 3.2 : hr * 1.9, z:1, dl:.45, from:{ x:cx, y:ry, o:0, sc:.9 } });
+    const lwT = "The law, " + LAWS[law].who;
+    put(m, { id:"lwL", k:"lbl", sent:1, t:lwT, h:Math.min(lh, G.W * .94 / (lwT.length * .54)), x:cx, y:ry - (fr ? hr * 1.6 : hr * .95) - lh * 1.1, col:GREEN, z:5, dl:.5 });
+    return m;
+  }
+
+  /* ---------------- one frame: blend the keyframes either side of now ---------------- */
+  const NUMK = ["x", "y", "s", "h", "w", "hh", "o", "sc", "hl", "r", "x0", "x1", "d"];
+  const DEF = { o:1, sc:1, hl:0 };
+  function blend(A, B, t){
+    const out = [];
+    const ids = new Set([...A.keys(), ...B.keys()]);
+    ids.forEach(id => {
+      const a = A.get(id), b = B.get(id);
+      if(a && b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const o = Object.assign({}, b);
+        NUMK.forEach(k => { const va = a[k] == null ? DEF[k] : a[k], vb = b[k] == null ? DEF[k] : b[k]; if(va != null && vb != null) o[k] = lerp(va, vb, lt); });
+        if(b.arcX) o.x += b.arcX * Math.sin(Math.PI * lt);
+        if(b.arcY) o.y += b.arcY * Math.sin(Math.PI * lt);
+        out.push(o);
+      } else if(b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const f = b.from || {}, o = Object.assign({}, b);
+        ["x", "y", "sc"].forEach(k => { if(f[k] != null) o[k] = lerp(f[k], b[k] == null ? DEF[k] : b[k], lt); });
+        o.o = lerp(f.o == null ? 0 : f.o, b.o == null ? 1 : b.o, lt);
+        out.push(o);
+      } else {
+        const lt = ease(seg(t, 0, .6));
+        const o = Object.assign({}, a); o.o = (a.o == null ? 1 : a.o) * (1 - lt); out.push(o);
+      }
+    });
+    return out;
+  }
+  const EMPTY = new Map();
+  function frameSprites(){
+    const k = S.step, tl = TL[k] || [];
+    const pl = k > 0 && TL[k - 1] ? TL[k - 1] : null;
+    let a = { p:0, sc:pl ? pl[pl.length - 1].sc : EMPTY };
+    for(const kf of tl){
+      if(S.pr <= kf.p + 1e-9){ const t = kf.p > a.p ? (S.pr - a.p) / (kf.p - a.p) : 1; return blend(a.sc, kf.sc, t); }
+      a = kf;
+    }
+    return blend(a.sc, a.sc, 1);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function geom(){
+    const wrap = $("boardWrap");
+    const W = Math.max(240, wrap.clientWidth), H = Math.max(180, wrap.clientHeight);
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const key = [qKey, W, H, fz, ST.map(s => s.id).join(","), JSON.stringify(S.ex[S.R.law] || [])].join("|");
+    if(key !== tlKey || !G){ tlKey = key; G = { W, H, fz }; buildTL(); }
+  }
+  function mtext(p, segs, x, y, h, fill, op, anchor){
+    const t = E("text", { x, y, "font-size":h.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op, class:"mt" }, p);
+    let up = false, prevIt = false;
+    segs.forEach(sg => {
+      const at = {};
+      if(sg.it) at["font-style"] = "italic";
+      if(sg.sup){ at["font-size"] = (h * .6).toFixed(1); at.dx = (h * (prevIt ? .13 : .07)).toFixed(1); if(!up){ at.dy = (-h * .4).toFixed(1); up = true; } }
+      else if(up){ at.dy = (h * .4).toFixed(1); up = false; }
+      if(sg.br) at["font-weight"] = "400";
+      const sp = E("tspan", at, t); sp.textContent = sg.t.replace(/ /g, " "); prevIt = !!sg.it;
+    });
+    return t;
+  }
+  function valOf(key){ const V = S.probe.on && S.probe.V; if(!V) return null; return isLet(key) ? V[key] : Number(key); }
+  const vtxt = v => v < 0 ? "−" + Math.abs(v) : String(v);
+  function drawTile(g, o){
+    const s = o.s * (o.sc == null ? 1 : o.sc), pal = palOf(o.key), op = clamp(o.o == null ? 1 : o.o, 0, 1);
+    if(op < .005 || s < 1) return;
+    const gg = E("g", { opacity:op.toFixed(3) }, g);
+    E("rect", { x:o.x - s / 2, y:o.y - s / 2, width:s, height:s, rx:s * .22, fill:pal.f, stroke:pal.s, "stroke-width":Math.max(1.4, s * .045).toFixed(2) }, gg);
+    const lab = o.key, fz = s * (lab.length > 2 ? .4 : lab.length > 1 ? .48 : .58);
+    mtext(gg, [{ t:lab, it:isLet(o.key) ? 1 : 0 }], o.x, o.y + s * .02, fz, pal.t);
+    const v = isLet(o.key) ? valOf(o.key) : null;
+    if(v != null){
+      const t = vtxt(v), bw = Math.max(s * .42, (t.length * .58 + .5) * s * .27), bh = s * .34, bx = o.x + s / 2 - bw * .35, by = o.y - s / 2 - bh * .25;
+      E("rect", { x:bx - bw / 2, y:by - bh / 2, width:bw, height:bh, rx:bh / 2, fill:v === 0 ? RED : "#0f766e" }, gg);
+      E("text", { x:bx, y:by, "font-size":(bh * .78).toFixed(1), fill:"#fff", "text-anchor":"middle", "dominant-baseline":"central", class:"ui" }, gg).textContent = t;
+    }
+  }
+  function drawOne(g, o){
+    const r = o.r * (o.sc == null ? 1 : o.sc), op = clamp(o.o == null ? 1 : o.o, 0, 1);
+    if(op < .005) return;
+    const v = isLet(o.key) ? valOf(o.key) : null, zero = v === 0;
+    const gg = E("g", { opacity:op.toFixed(3) }, g);
+    E("circle", { cx:o.x, cy:o.y, r, fill:"#fff", stroke:zero ? RED : ONEC, "stroke-width":Math.max(2, r * .16).toFixed(2) }, gg);
+    mtext(gg, [{ t:zero ? "?" : "1" }], o.x, o.y + r * .04, r * 1.25, zero ? RED : ONEC);
+    if(v != null){
+      const t = `${vtxt(v)} ÷ ${vtxt(v)}`;
+      E("text", { x:o.x, y:o.y + r * 1.75, "font-size":Math.max(10, r * .62).toFixed(1), fill:zero ? RED : "#475569", "text-anchor":"middle", "dominant-baseline":"central", class:"ui" }, gg).textContent = zero ? "0 ÷ 0: no value" : t;
+    }
+  }
+  function drawSprite(g, o){
+    const op = clamp(o.o == null ? 1 : o.o, 0, 1);
+    if(op < .005) return;
+    const sc = o.sc == null ? 1 : o.sc, opS = op.toFixed(3);
+    switch(o.k){
+      case "tile": drawTile(g, o); break;
+      case "one": drawOne(g, o); break;
+      case "chip": {
+        if(o.ring){ const w = o.w * sc + o.h * .5, hh = o.h * sc * 1.45; E("rect", { x:o.x - w / 2, y:o.y - hh / 2, width:w, height:hh, rx:hh * .3, fill:"#fff", stroke:o.ring, "stroke-width":2, "stroke-dasharray":"6 4", opacity:opS }, g); }
+        mtext(g, o.segs, o.x, o.y, o.h * sc, o.col || INK, opS); break;
+      }
+      case "bar": if(o.w > 1) E("line", { x1:o.x - o.w / 2, x2:o.x + o.w / 2, y1:o.y, y2:o.y, stroke:o.col || INK, "stroke-width":(o.th || Math.max(2.2, (G.s || 40) * .055)).toFixed(2), "stroke-linecap":"round", opacity:opS }, g); break;
+      case "cap": E("rect", { x:o.x - o.w / 2, y:o.y - o.hh / 2, width:o.w, height:o.hh, rx:o.w / 2, fill:"rgba(34,197,94,.1)", stroke:ONEC, "stroke-width":1.8, "stroke-dasharray":"6 5", opacity:opS }, g); break;
+      case "tray": E("rect", { x:o.x - o.w / 2 * sc, y:o.y - o.hh / 2 * sc, width:o.w * sc, height:o.hh * sc, rx:Math.min(o.hh, o.w) * .28, fill:"rgba(148,163,184,.08)", stroke:SOFT, "stroke-width":1.8, "stroke-dasharray":"7 6", opacity:opS }, g); break;
+      case "lbl": {
+        if(o.math){ mtext(g, txtSegs(o.t), o.x, o.y, o.h * 1.08, o.col || SOFT, opS); break; }
+        if(o.sent){
+          /* a sentence in the board's own words, a single letter set as maths */
+          const t = E("text", { x:o.x, y:o.y, "font-size":o.h.toFixed(1), fill:o.col || SOFT, "text-anchor":"middle", "dominant-baseline":"central", class:"ui", opacity:opS }, g);
+          o.t.split(/(\b[a-z]\b)/).forEach(w => { if(!w) return; const sp = E("tspan", /^[a-z]$/.test(w) ? { class:"mt", "font-style":"italic", "font-size":(o.h * 1.15).toFixed(1) } : {}, t); sp.textContent = w; });
+          break;
+        }
+        E("text", { x:o.x, y:o.y, "font-size":o.h.toFixed(1), fill:o.col || SOFT, "text-anchor":"middle", "dominant-baseline":"central", class:"ui lbl", opacity:opS }, g).textContent = o.t; break;
+      }
+      case "box": { const w = o.w * sc, hh = o.hh * sc; E("rect", { x:o.x - w / 2, y:o.y - hh / 2, width:w, height:hh, rx:Math.min(26, hh * .22), fill:o.soft ? "rgba(148,163,184,.07)" : "rgba(34,197,94,.1)", stroke:o.soft ? "#cbd5e1" : GREEN, "stroke-width":o.soft ? 1.8 : 2.4, opacity:opS }, g); break; }
+      case "brace": {
+        const x0 = o.x0, x1 = o.x1, y = o.y, d = Math.min(o.d, (x1 - x0) / 4), xm = (x0 + x1) / 2;
+        const p = `M${x0},${y} q0,${d} ${d},${d} L${xm - d},${y + d} q${d},0 ${d},${d} q0,${-d} ${d},${-d} L${x1 - d},${y + d} q${d},0 ${d},${-d}`;
+        E("path", { d:p, fill:"none", stroke:o.col || SOFT, "stroke-width":Math.max(2, o.d * .16).toFixed(2), "stroke-linecap":"round", "stroke-linejoin":"round", opacity:opS }, g);
+        mtext(g, o.lab, xm, y + 2 * d + o.lh * .78, o.lh, o.col || SOFT, opS);
+        break;
+      }
+      case "blk": {
+        const pal = palOf(o.key);
+        E("rect", { x:o.x - o.w / 2, y:o.y - o.hh / 2, width:o.w, height:o.hh, rx:Math.min(18, o.w * .2), fill:pal.f, "fill-opacity":.28, stroke:pal.s, "stroke-width":2.2, opacity:opS }, g);
+        break;
+      }
+      case "slot": {
+        const s = o.s * sc, gg = E("g", { opacity:opS }, g);
+        E("rect", { x:o.x - s / 2, y:o.y - s / 2, width:s, height:s, rx:s * .22, fill:"#fff", stroke:palOf(o.key).s, "stroke-width":2, "stroke-dasharray":"6 5" }, gg);
+        mtext(gg, [{ t:"1" }], o.x, o.y + s * .02, s * .55, ONEC);
+        break;
+      }
+    }
+  }
+  function renderBoard(){
+    const svg = $("board");
+    if(!S.q){ svg.textContent = ""; return; }
+    geom();
+    svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    svg.textContent = "";
+    if(S.step === 0) return;
+    const sp = frameSprites().sort((a, b) => (a.z || 0) - (b.z || 0));
+    const root = E("g", {}, svg);
+    sp.forEach(o => drawSprite(root, o));
+  }
+
+  /* =====================================================================
+     TEST IT WITH NUMBERS (a popover from the board)
+     ===================================================================== */
+  let panelSig = "";
+  const vS = (v, first) => v < 0 && !first ? `(−${-v})` : v < 0 ? "−" + -v : String(v);
+  function ratH(r){
+    if(!r) return `<span class="nv">no value</span>`;
+    const neg = r.p < 0n, p = neg ? -r.p : r.p;
+    if(r.q === 1n) return (neg ? "−" : "") + p;
+    return (neg ? "−" : "") + hf(String(p), String(r.q), "sm");
+  }
+  const ratS = r => !r ? "no value" : r.q === 1n ? String(r.p).replace("-", "−") : `${String(r.p).replace("-", "−")}/${r.q}`;
+  /* a term with the numbers put in: 3 × 2⁴ × 5² */
+  function tSub(t, V){
+    const parts = [], ls = tL(t), ns = tN(t);
+    if(t.co !== 1 || (!ls.length && !ns.length)) parts.push(String(t.co));
+    ns.forEach(p => parts.push(p + supH(t.nb[p])));
+    ls.forEach(l => { const v = V[l], b = v < 0 ? `(−${-v})` : String(v); parts.push(b + supH(t.b[l])); });
+    return parts.join(" × ");
+  }
+  function itSub(it, V){
+    if(it.f) return brH(hf(tSub(it.f.n, V), tSub(it.f.d, V), "sm"), it.p);
+    return isBr(it) ? `(${tSub(it.t, V)})${supH(it.p)}` : tSub(it.t, V);
+  }
+  function qSub(q, V){
+    if(q.frac && q.items.length === 2) return hf(itSub(q.items[0], V), itSub(q.items[1], V), "sm");
+    return q.items.map((it, i) => (i ? `<span class="op">${it.op}</span>` : "") + itSub(it, V)).join("");
+  }
+  function aSub(A, V){
+    const sg = A.sign === -1 ? "−" : "";
+    if(A.neg && A.bot.co !== 1) return sg + hf(String(A.top.co), String(A.bot.co), "sm") + " × " + tSub(Tm(1, null, A.top.b), V);
+    return sg + (isOneT(A.bot) ? tSub(A.top, V) : hf(tSub(A.top, V), tSub(A.bot, V), "sm"));
+  }
+  const vLine = V => lettersOf(S.q).map(l => `${LV(l)} = ${vS(V[l], true)}`).join(", ");
+  const curRow = () => S.sel >= 0 ? S.rows[S.sel] : null;
+  const finalA = () => S.R.story === "toneg" ? S.R.ansN : S.R.ans;
+  function renderPanel(){
+    const q = S.q, R = S.R, ls = lettersOf(q);
+    const rev = IDX.ans != null && S.step >= IDX.ans, misOn = IDX.mis != null && S.step >= IDX.mis;
+    const sig = [qKey, JSON.stringify(S.rows), S.sel, rev, misOn, S.note, S.step > 0].join("|");
+    if(sig === panelSig) return;
+    panelSig = sig;
+    const A = finalA();
+    $("tNote").innerHTML = (rev ? `The question and the answer give the same number for every value you try (unless the question has no value there).`
+      : `Choose ${ls.length > 1 ? "values" : "a value"} for ${lettersTxt(q)} and work out the question. Which simpler expression gives the same number every time? The numbers also go on the board.`)
+      + (S.note ? ` <span class="warn">${S.note}</span>` : "");
+    $("probeX").hidden = !S.probe.on;
+    const head = `<thead><tr><th>${ls.map(LV).join(", ")}</th><th>${qH(q)}</th><th class="an">${rev ? HIDE("pAns", aH(A)) : "?"}</th>${misOn ? `<th class="ms">${aH(R.mis)}</th>` : ""}</tr></thead>`;
+    const cols = 3 + (misOn ? 1 : 0);
+    let body = "";
+    if(!S.rows.length) body = `<tr><td class="empty" colspan="${cols}">Try some values to fill the table.</td></tr>`;
+    S.rows.forEach((V, i) => {
+      const qv = qVal(q, V), av = aVal(A, V), mv = misOn ? aVal(R.mis, V) : null;
+      const tick = (a, b) => !a ? "" : rEq(a, b) ? `<span class="ok">✓</span>` : `<span class="no">✗</span>`;
+      body += `<tr class="${i === S.sel ? "sel" : ""}" data-i="${i}"><td>${ls.map(l => vS(V[l], true)).join(", ")}</td><td>${ratH(qv)}</td>` +
+        `<td class="${rev ? "" : "hid"}">${rev ? ratH(av) + tick(qv, av) : "?"}</td>` +
+        (misOn ? `<td class="ms">${ratH(mv)}${tick(qv, mv)}</td>` : "") + `</tr>`;
+    });
+    $("tTab").innerHTML = head + `<tbody>${body}</tbody>`;
+    const tw0 = $("tWork"), V = curRow();
+    if(!V){ tw0.hidden = true; return; }
+    tw0.hidden = false;
+    const qv = qVal(q, V), sgs = x => `<span class="sg">${x}</span>`;
+    let h = `<div class="row"><span class="lbl">${ls.map(l => `${l} = ${vS(V[l], true)}`).join(", ")}</span></div>`;
+    if(!qv){
+      h += `<div class="row">${sgs(qH(q))}${sgs("= " + qSub(q, V))}</div>`;
+      const av = rev ? aVal(A, V) : null;
+      h += `<div class="row"><span class="nvw">This value puts a 0 underneath (or 0 to the power 0, or to a negative index), and that has no value. So the question has no value here.${av ? ` The answer gives ${ratS(av)}, so the two are equal wherever the question has a value.` : ""}</span></div>`;
+    } else {
+      h += `<div class="row">${sgs(qH(q))}${sgs("= " + qSub(q, V))}${sgs("= " + ratH(qv))}</div>`;
+      if(rev){
+        const av = aVal(A, V);
+        h += `<div class="row">${sgs(aH(A))}${sgs("= " + aSub(A, V))}${sgs("= " + ratH(av))}</div>`;
+        h += `<div class="row"><span class="both">${rEq(av, qv) ? "Both give " + ratS(av) + " ✓" : ""}</span></div>`;
+      }
+    }
+    tw0.innerHTML = h;
+  }
+  function setInputs(){
+    const ls = lettersOf(S.q);
+    $("tVars").innerHTML = ls.map(l => `<label class="tVar"><i class="lv">${l}</i> = <input class="numIn" id="v_${l}" inputmode="numeric" autocomplete="off" aria-label="A value for ${l}"></label>`).join("");
+    ls.forEach(l => { $("v_" + l).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); readTry(); } }); });
+    /* suggestions: small numbers, a negative, and 0 where it matters (a bottom, a zero or negative index) */
+    const base = ls.length > 1 ? [[2, 3], [3, 2], [-1, 2]] : [[2], [3], [-2]];
+    const sugg = base.map(vs => { const V = {}; ls.forEach((l, i) => { V[l] = vs[i]; }); return V; });
+    if(S.q.tab !== 1 && ls.length){ const V = {}; ls.forEach((l, i) => { V[l] = i ? 2 : 0; }); sugg.push(V); }
+    S.sugg = sugg;
+    $("tChips").innerHTML = sugg.map((V, i) => `<button class="chipBtn" type="button" data-i="${i}">${vLine(V)}</button>`).join("");
+    $("tChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => tryVals(S.sugg[+b.dataset.i])));
+    if(sugg[0]) ls.forEach(l => { $("v_" + l).value = sugg[0][l]; });
+    const none = !ls.length;
+    $("testBtn").disabled = none || S.step === 0;
+    $("testBtn").title = none ? "Numbers only: the answer is checked on the board" : "Test it with numbers (T)";
+  }
+  function tryVals(V){
+    if(S.step === 0) return;
+    const ls = lettersOf(S.q);
+    let i = S.rows.findIndex(r => ls.every(l => r[l] === V[l]));
+    if(i < 0){ S.rows.push(Object.assign({}, V)); if(S.rows.length > 8) S.rows.shift(); i = S.rows.length - 1; }
+    S.sel = i; S.note = "";
+    S.probe.on = true; S.probe.V = Object.assign({}, V);
+    ls.forEach(l => { const el = $("v_" + l); if(el) el.value = V[l]; });
+    panelSig = ""; wake();
+  }
+  function readTry(){
+    const ls = lettersOf(S.q), V = {};
+    for(const l of ls){
+      const el = $("v_" + l), n = Number(el.value);
+      if(el.value.trim() === "" || !Number.isInteger(n) || Math.abs(n) > 12){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); S.note = "Use whole numbers from −12 to 12."; panelSig = ""; wake(); return; }
+      el.classList.remove("bad"); V[l] = n;
+    }
+    tryVals(V);
+  }
+  $("tryBtn").addEventListener("click", readTry);
+  $("tTab").addEventListener("click", e => { const tr = e.target.closest("tr[data-i]"); if(tr) tryVals(S.rows[+tr.dataset.i]); });
+  function clearProbe(){ if(S.probe.on || S.sel >= 0 || S.note){ S.probe.on = false; S.probe.V = null; S.sel = -1; S.note = ""; panelSig = ""; wake(); } }
+  $("probeX").addEventListener("click", clearProbe);
+  /* the working opens large, in the middle of the screen, with the page dimmed behind it */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  const testOpen = () => !$("testPop").hidden;
+  function openTest(){
+    if(S.step === 0 || !lettersOf(S.q).length) return;
+    closeOwn();
+    $("testPop").hidden = false; $("testBtn").setAttribute("aria-expanded", "true");
+    panelSig = ""; renderPanel(); placeTest();
+    if(!S.rows.length) setTimeout(() => { const el = $("tVars").querySelector("input"); if(el){ el.focus(); el.select(); } }, 30);
+  }
+  function closeTest(){ $("testPop").hidden = true; $("testBtn").setAttribute("aria-expanded", "false"); }
+  function placeTest(){
+    const pop = $("testPop"); if(pop.hidden) return;
+    pop.style.left = ""; pop.style.width = ""; pop.style.maxHeight = "";
+    if(getComputedStyle(pop).position === "fixed") return;
+    const card = $("boardCard").getBoundingClientRect(), pad = 12;
+    pop.style.width = Math.min(440, card.width - 2 * pad) + "px";
+    let r = pop.getBoundingClientRect();
+    let dx = 0;
+    if(r.right > card.right - pad) dx = (card.right - pad) - r.right;
+    if(r.left + dx < card.left + pad) dx = (card.left + pad) - r.left;
+    if(dx) pop.style.left = dx + "px";
+    r = pop.getBoundingClientRect();
+    pop.style.maxHeight = Math.max(220, Math.min(window.innerHeight, card.bottom) - r.top - pad) + "px";
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(placeTest));
+  $("testBtn").addEventListener("click", e => { e.stopPropagation(); testOpen() ? closeTest() : openTest(); });
+  $("testX").addEventListener("click", closeTest);
+  $("testPop").addEventListener("click", e => e.stopPropagation());
+  /* the board's own row of buttons must never be wider than the board */
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pops = [$("testPop"), $("ownPop")], was = pops.map(e => e.hidden);
+    pops.forEach(e => { e.hidden = true; });
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1;
+    if(card.clientWidth < 820 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pops.forEach((e, i) => { e.hidden = was[i]; });
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+  function paintTestBtn(){
+    const b = $("testBtn"), on = S.probe.on && S.probe.V;
+    b.disabled = S.step === 0 || !lettersOf(S.q).length; b.classList.toggle("on", !!on);
+    const t = on ? vLine(S.probe.V) : "Try numbers";
+    if($("testBtnTxt").dataset.sig !== t){ $("testBtnTxt").innerHTML = t; $("testBtnTxt").dataset.sig = t; fitChrome(); placeTest(); }
+  }
+
+  /* =====================================================================
+     THE LAW BOOK (shared by the Indices tools on this computer)
+     ===================================================================== */
+  const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const exH = t => `<span class="mx">${escH(t).replace(/[a-z]/g, ch => LV(ch))}</span>`;
+  const TABNAME = { 1:"Multiply", 2:"Divide", 3:"Powers", 4:"Below the line" };
+  function lbPaint(){
+    const lb = lbLoad(), n = Object.keys(lb.laws).filter(k => LAWS[k] && (!S4 || LAWS[k].core)).length;
+    $("lawCnt").hidden = !n; $("lawCnt").textContent = n; $("lawBtn").classList.toggle("has", !!n);
+  }
+  function lbBody(){
+    const lb = lbLoad();
+    const keys = Object.keys(LAWS).filter(k => !S4 || LAWS[k].core).sort((a, b) => LAWS[a].n - LAWS[b].n);
+    const found = keys.filter(k => lb.laws[k]).length;
+    $("lbSub").textContent = found ? `${found} of ${keys.length} found, with the question that showed each one` : "The index laws this class finds, and the question that showed each one";
+    $("lbBody").innerHTML = keys.map(k => {
+      const L = LAWS[k], f = lb.laws[k];
+      const ex = f && typeof f.ex === "string" ? `Found with ${exH(f.ex)}` : `Not found yet: try the ${TABNAME[L.tab]} tab.`;
+      return `<div class="lbLaw${f ? " found" : ""}"><div class="lbN">${L.n}</div>` +
+        `<div class="lbName">${L.name}<span class="tag${L.core ? " core" : ""}">${L.core ? "Core" : "Path"}</span></div>` +
+        `<div class="lbRule">${L.rule}</div><div class="lbSay">${letIt(L.say)}</div>` +
+        `<div class="lbEx${f ? "" : " none"}">${ex}</div></div>`;
+    }).join("") + `<div class="lbFoot">The Law Book is kept on this computer, for every Indices tool. Print it, or start a new one for another class.</div>`;
+  }
+  const lbOpenNow = () => !$("lbCard").hidden;
+  function lbOpen(){ closeOwn(); closeTest(); lbBody(); $("lbBk").hidden = false; $("lbCard").hidden = false; clearArm(); setTimeout(() => $("lbX").focus(), 30); }
+  function lbClose(){ $("lbBk").hidden = true; $("lbCard").hidden = true; clearArm(); }
+  let armT = 0;
+  function clearArm(){ clearTimeout(armT); const b = $("lbClear"); b.classList.remove("warn"); b.textContent = "Start a new Law Book"; b.dataset.arm = ""; }
+  $("lbClear").addEventListener("click", () => {
+    const b = $("lbClear");
+    if(!b.dataset.arm){ b.dataset.arm = "1"; b.classList.add("warn"); b.textContent = "Click again to clear it"; armT = setTimeout(clearArm, 4000); return; }
+    lbSave({ v:1, laws:{} }); S.ex = {}; save(); clearArm(); lbBody(); lbPaint(); tlKey = ""; draw();
+  });
+  $("lbPrint").addEventListener("click", () => { document.body.classList.add("lbPrint"); window.print(); });
+  window.addEventListener("afterprint", () => document.body.classList.remove("lbPrint"));
+  $("lbX").addEventListener("click", lbClose);
+  $("lbBk").addEventListener("click", lbClose);
+  $("lawBtn").addEventListener("click", e => { e.stopPropagation(); lbOpen(); });
+  let toastT = 0;
+  function toast(t){ const el = $("lawToast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); }
+  /* reaching the law: the example joins the list, and the law goes in the Law Book */
+  let lawDone = -1;
+  function reachLaw(){
+    if(IDX.law == null || S.step !== IDX.law || S.pr < .6 || lawDone === qKey) return;
+    lawDone = qKey;
+    const law = S.R.law, t = exText();
+    S.ex[law] = [t].concat((S.ex[law] || []).filter(x => x !== t)).slice(0, 4); save();
+    const lb = lbLoad(), was = !!lb.laws[law];
+    lb.laws[law] = { at:Date.now(), ex:t };
+    lbSave(lb); lbPaint();
+    toast(was ? `Law ${LAWS[law].n} again: the Law Book now shows this question` : `Law ${LAWS[law].n} goes in the Law Book: ${LAWS[law].name}`);
+  }
+  window.addEventListener("storage", e => { if(e.key === LBKEY){ lbPaint(); if(lbOpenNow()) lbBody(); } });
+
+  /* =====================================================================
+     ONE FRAME, AND THE MOTION
+     ===================================================================== */
+  let storySig = "", qKey = 0;
+  function draw(){
+    if(!S.q) return;
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    renderPanel();
+    paintTestBtn();
+    reachLaw();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || 1800 };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function paintTag(){
+    const t = S.q ? S.q.tab : S.set.tab;
+    $("outTag").textContent = S4 ? "MA4-IND-C-01" : t === 4 ? "MA5-IND-P-01" : "MA5-IND-C-01";
+    $("outTag").title = S4 ? "Stage 4: index notation and the index laws with numbers" : t === 4 ? "Path: negative indices with pronumerals" : "Core: the index laws, the zero index";
+  }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    S.probe.on = false; S.probe.V = null; S.rows = []; S.sel = -1; S.note = "";
+    closeTest(); $("lawToast").classList.remove("on");
+    qKey++;
+    buildSteps(); buildWork(); paintCard(); setInputs(); paintTag();
+    storySig = ""; panelSig = ""; hintKey = ""; tlKey = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard(); setInputs();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; panelSig = ""; hintKey = ""; tlKey = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qText(S.q) : "";
+    const kind = S4 ? s4Kind(t) : (S.set["kind" + t] || "mix");
+    let q = null;
+    for(let i = 0; i < 6; i++){ q = makeQ(genSet(), t, kind); if(qText(q) !== cur) break; }
+    setQuestion(q);
+  }
+
+  /* =====================================================================
+     YOUR OWN
+     ===================================================================== */
+  const OWNEX = S4 ? ["2³ × 2⁴", "3⁵ ÷ 3²", "(2³)²", "360"] : ["3a²b × 4ab³", "x⁶ ÷ x²", "12a⁵/4a²", "(2x³)²", "(a/b)³", "5a⁰b²", "3x⁻²y", "(2x/y)⁻²"];
+  $("ownEx").innerHTML = OWNEX.map((s, i) => `<button class="chipBtn" type="button" data-i="${i}">${MX(s)}</button>`).join("");
+  $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[+b.dataset.i]; useOwn(); }));
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    closeTest();
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    $("ownIn").value = qText(S.q); $("ownMsg").textContent = ""; $("ownIn").classList.remove("bad");
+    setTimeout(() => $("ownIn").select(), 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value), el = $("ownIn");
+    const bad = msg => { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); $("ownMsg").textContent = msg; };
+    if(r.err){ bad(r.err); return; }
+    if(S4 && r.q.tab === 4){ bad("Negative indices are Stage 5: try one with positive indices."); return; }
+    const c = okQ(r.q, true);
+    if(!c.ok){ bad(ownWhy(r.q, c.why)); return; }
+    closeOwn();
+    setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintKinds(){
+    const t = S.set.tab;
+    const ks = S4 ? KINDS[t].filter(([v]) => KINDS4[t].includes(v)) : KINDS[t];
+    $("kindSel").innerHTML = ks.map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S4 ? s4Kind(t) : (S.set["kind" + t] || "mix");
+  }
+  function paintMode(){
+    [1, 2, 3, 4].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3, 4].includes(t) || (S4 && t === 4)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
+  [1, 2, 3, 4].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  if(S4){
+    $("mode4").hidden = true; $("letRow").hidden = true;
+    document.querySelector(".mmtTopTitle").textContent = "Index Laws: Count the Factors (Stage 4)";
+  }
+  $("idxSel").value = String(S.set.maxE); $("letSel").value = S.set.letters;
+  $("misconToggle").checked = S.set.miscon; $("lawToggle").checked = S.set.law;
+  $("kindSel").addEventListener("change", e => { if(!S4){ S.set["kind" + S.set.tab] = e.target.value; save(); } else S.set["kind" + S.set.tab] = e.target.value; newQ(); });
+  $("idxSel").addEventListener("change", e => { S.set.maxE = +e.target.value; save(); newQ(); });
+  $("letSel").addEventListener("change", e => { S.set.letters = e.target.value; save(); newQ(); });
+  $("misconToggle").addEventListener("change", e => { S.set.miscon = e.target.checked; save(); rework(); });
+  $("lawToggle").addEventListener("change", e => { S.set.law = e.target.checked; save(); rework(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); placeTest(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lbOpenNow()){ lbClose(); return; } if(lensOpen()){ setLens(false); return; } if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(lbOpenNow()) return e.key !== "Escape";
+      if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
+      if(e.key === "t" || e.key === "T"){ testOpen() ? closeTest() : openTest(); return true; }
+      if(e.key === "l" || e.key === "L"){ lbOpen(); return true; }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
+  paintMode();
+  lbPaint();
+  fitChrome();
+  setQuestion((S4 ? DEFAULTQ4 : DEFAULTQ)[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; draw(); });
+
+  window.__IDX__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; },
+    derive, makeQ, okQ, qText, qVal, aVal, aStr, parseOwn, netOf, ansOf, primes, frameSprites, Tm, IT, IF, rEq, genSet, KINDS, KINDS4, S4,
+    setQuestion, next, back, again, showAll, newQ, draw, tryVals, clearProbe, setMode, rework, openTest, closeTest, lbOpen, lbClose, lbLoad,
+    placeTest, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>
