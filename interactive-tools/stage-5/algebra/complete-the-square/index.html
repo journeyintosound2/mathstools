@@ -1053,9 +1053,10 @@ function MMTShell(o){
     return derive({ tab:1, a:1, b:6, c:4, form:"zero", text:"x² + 6x + 4" });
   }
   function makeSolve(set){
+    /* chosen once: a question thrown away below must not shift the mix towards "no real solutions" */
+    const want = set.ans === "mix" ? pick(["whole", "whole", "surd", "one", "none"]) : set.ans === "whole" ? "whole" : pick(["whole", "surd", "surd"]);
     for(let tries = 0; tries < 400; tries++){
       const a = set.lead === "a" && Math.random() < .5 ? pick([2, 3, 2, 4]) : 1;
-      const want = set.ans === "mix" ? pick(["whole", "whole", "surd", "one", "none"]) : set.ans === "whole" ? "whole" : pick(["whole", "surd", "surd"]);
       let B, C;
       if(want === "whole"){
         /* from the answers: (x − r1)(x − r2), r1 + r2 even unless halves are allowed */
@@ -1076,6 +1077,14 @@ function MMTShell(o){
       if(B === 0) continue;
       const form = set.eq === "mix" ? pick(["zero", "move"]) : set.eq;
       const q = derive({ tab:2, a, b:a * B, c:a * C, form });
+      /* the picture is drawn at the answer, so the two sides have the same area: a random question needs a positive
+         answer that can be drawn (both answers negative: x isn't a length; typed questions still allow it) */
+      if(q.k.n >= 0){
+        const pin = pinX(q), Hh = Math.abs(fV(q.h)), m = Math.sqrt(fV(q.k)), least = Math.max(.6, .2 * Hh);
+        if(pin == null) continue;
+        /* drawn at the answer, x (or the square x − h) must be big enough to see beside the strips */
+        if(q.h.n > 0 ? pin < least : q.k.n > 0 && m < least) continue;
+      }
       q.text = form === "zero" || q.c === 0 ? `${quadW(q.a, q.b, q.c)} = 0` : `${quadW(q.a, q.b, 0)} = ${nfmt(-q.c)}`;
       if(q.c === 0) q.form = "zero";
       q.sol = sols(q);
@@ -1490,10 +1499,22 @@ function MMTShell(o){
      LENGTHS. x is a length that can be any size: dragged or varied.
      H is half the strip (|b|/2a), drawn to the same scale as x, so the
      corner is H by H whatever x is. The proof draws b/a at a made-up size.
+     AN EQUATION'S TWO SIDES ARE DRAWN WITH THE SAME AREA, AT EVERY STEP (Jeff,
+     2026-12-10): in the proof −c/a is drawn as big as x² + (b/a)x for the x on
+     the board (so it follows x when x is dragged: c is any number); in Solve x
+     is drawn at the answer (pinX), so the L has exactly the area of the tiles.
      ===================================================================== */
   const isUp = () => S.q.tab === 3 || S.q.h.n > 0;
   const Hnum = () => S.q.tab === 3 ? 1.25 : Math.abs(fV(S.q.h));
-  const PROOF_C = 2.6;                       /* the area drawn for −c/a in the proof */
+  /* Solve: the length x that makes the two sides equal (the larger positive answer), or null when no length can.
+     Then x is fixed: no handle, no Vary (the picture would stop being true). */
+  function pinX(q){
+    if(!q || q.tab !== 2 || q.k.n < 0) return null;
+    const H = Math.abs(fV(q.h)), m = Math.sqrt(fV(q.k));
+    if(q.h.n > 0){ const r = m - H; return r >= .1 ? r : null; }
+    return H + m;                               /* x − h may be 0: one answer, the square has side 0 */
+  }
+  const pinned = () => !!(S.q && S.q.tab === 2 && S.q.pin != null);
   function xRange(){
     const H = Hnum(), up = isUp();
     const lo = up ? .9 : H + 1;
@@ -1505,11 +1526,14 @@ function MMTShell(o){
     let X = up ? Math.max(3.2, 1.8 * H) : H + Math.max(2.8, 1.5 * H);
     if(q.tab === 2 && q.sq && q.k.n > 0){ const m = fV(q.sq), side = up ? X + H : X - H; if(side < m + 1.6) X += m + 1.6 - side; }
     if(q.tab === 3) X = 3.6;
+    /* pinned, S.V.x is only the x of "another way" (a square take a square), which needs x bigger than the answer */
+    if(q.tab === 2){ q.pin = pinX(q); if(q.pin != null) X = q.sq ? q.pin + Math.max(1.6, .35 * fV(q.sq)) : q.pin; }
     S.V.x = X + .013;
   }
   /* the x drawn now: a tried number, a sweep, or the free length */
   function xNow(){
     if(S.probe.on && S.probe.draw != null) return S.probe.draw;
+    if(pinned()) return S.q.pin;
     if(S.vary){ const v = S.vary, t = (performance.now() - v.t0) / v.dur;
       if(t >= 1){ S.vary = null; return S.V.x; }
       const w = (1 - Math.cos(t * Math.PI * 2)) / 2;
@@ -1538,7 +1562,7 @@ function MMTShell(o){
     const st = $("stmt");
     const tp = $("testPop"), side = !tp.hidden && innerWidth > 640 ? Math.min(W * .55, tp.offsetWidth + fs * .8) : 0;
     $("app").style.setProperty("--side", side + "px");
-    const top = st.offsetTop + st.offsetHeight + fs * .4;
+    const top = st.offsetTop + Math.max(st.offsetHeight, S.q ? stmtReserve() : 0) + fs * .4;
     /* room on the left for the widest side label the story will write there */
     const q = S.q, xhL = q.tab === 3 ? `x + ${F("b", "2a")}` : W.xh || "x + 1";
     const leftLab = q.tab === 2 && q.sq && S.set.bridge ? `${xhL} − ${fW(q.sq)}` : xhL;
@@ -1553,18 +1577,23 @@ function MMTShell(o){
   }
   function scaleFor(box){
     const r = xRange();
-    let X = Math.min(r.hi, Math.max(S.V.x * 1.4, S.V.x + 1.5));
-    if(S.probe.on && S.probe.draw != null) X = Math.max(X, S.probe.draw);
+    /* room to drag x bigger; pinned, x doesn't move (only "another way" draws a bigger one) */
+    /* the proof's right side grows with x too, so it gets a little less room to grow */
+    const room = S.q.tab === 3 ? Math.max(S.V.x * 1.25, S.V.x + .9) : Math.max(S.V.x * 1.4, S.V.x + 1.5);
+    let X = pinned() ? S.q.pin : Math.min(r.hi, room), Xd = pinned() ? S.V.x : X;
+    if(S.probe.on && S.probe.draw != null){ X = Math.max(X, S.probe.draw); Xd = Math.max(Xd, S.probe.draw); }
     const fs = G ? G.fs : 16;
-    let res = measureAt(box, X, 1.5);
+    let res = measureAt(box, X, 1.5, Xd);
     /* the gap either side of "=" is at least a few letters wide, whatever the scale: measure again with it */
     const g2 = Math.max(1.5, fs * 2.6 / res.u);
-    if(g2 > 1.5){ res = measureAt(box, X, g2); res.g2 = Math.max(1.5, Math.min(g2, fs * 2.6 / res.u)); }
+    if(g2 > 1.5){ res = measureAt(box, X, g2, Xd); res.g2 = Math.max(1.5, Math.min(g2, fs * 2.6 / res.u)); }
     else res.g2 = 1.5;
     return res;
   }
-  function measureAt(box, X, g2){
-    const tl = buildScenes({ ox:0, oy:0, u:1, X, measure:true, g2 });
+  /* the x of "another way" (a square take a square): pinned, bigger than the answer */
+  const xDos = () => S.probe.on && S.probe.draw != null ? S.probe.draw : pinned() ? S.V.x : xNow();
+  function measureAt(box, X, g2, Xd){
+    const tl = buildScenes({ ox:0, oy:0, u:1, X, Xd, measure:true, g2 });
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const grow = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
     tl.forEach(kfs => kfs.forEach(kf => kf.sc.forEach(o => {
@@ -1604,14 +1633,19 @@ function MMTShell(o){
      THE SCENES
      ===================================================================== */
   function buildScenes(g){
-    const q = S.q, u = g.u, ox = g.ox, oy = g.oy, X = g.X, fs = G ? G.fs : 16, meas = !!g.measure;
+    const q = S.q, u = g.u, ox = g.ox, oy = g.oy, fs = G ? G.fs : 16, meas = !!g.measure;
     const H = Hnum(), up = isUp(), proof = q.tab === 3;
     const P = (x, y) => [ox + x * u, oy + y * u];
-    const XU = X * u, HU = H * u;
+    const HU = H * u;
     const g1 = .9, g2 = g.g2 || (SC && SC.g2) || 1.5;
-    const figR = X + g1 + 2 * H;                 /* the right edge of the widest figure */
-    const eqX = figR + g2 * .55, rx = figR + g2 * 1.1;
-    const pileX = figR + g2;
+    /* x for this step: "another way" (a square take a square) may draw a bigger x than the rest */
+    let X, XU, figR, eqX, rx, pileX;
+    const setX = v => {
+      X = v; XU = X * u;
+      figR = X + g1 + 2 * H;                     /* the right edge of the widest figure */
+      eqX = figR + g2 * .55; rx = figR + g2 * 1.1; pileX = figR + g2;
+    };
+    setX(g.X);
     const gH = unitLines(proof ? 0 : H);
     /* the words on the pieces */
     const L = proof ? { x2:"x²", strip:`${F("b", "a")}x`, half:`${F("b", "2a")}x`, corner:`(${F("b", "2a")})²`, H:F("b", "2a"), B:F("b", "a"), xh:`x + ${F("b", "2a")}` }
@@ -1637,9 +1671,13 @@ function MMTShell(o){
           put(sc, rotS("s2", ox + XU / 2, oy + XU + HU / 2, HU, XU, 90, sk, L.half, { gx:gH }));
         } else {
           put(sc, pcS("s1", ox + XU - HU, oy, HU, XU, sk, L.half, { gx:gH, z:3 }));
-          put(sc, rotS("s2", ox + XU / 2, oy + XU - HU / 2, HU, XU, 90, sk2, L.half, { gx:gH, z:3, lx:ox + (X - H) / 2 * u, ly:oy + XU - HU / 2, lbw:(X - H) * u, lbh:HU }));
-          mod(sc, "s1", { ly:oy + (X - H) / 2 * u, lbh:(X - H) * u });
-          mod(sc, "sq", { lx:ox + (X - H) / 2 * u, ly:oy + (X - H) / 2 * u, lbw:(X - H) * u, lbh:(X - H) * u });
+          /* the strips' words go where only one strip is; when x − h is small (one answer: none) they share the square, so apart */
+          const sm = X - H < 1, at = sm ? X * .28 : (X - H) / 2, room = sm ? X * .5 : X - H;
+          put(sc, rotS("s2", ox + XU / 2, oy + XU - HU / 2, HU, XU, 90, sk2, L.half, { gx:gH, z:3, lx:ox + at * u, ly:oy + XU - HU / 2, lbw:room * u, lbh:HU }));
+          mod(sc, "s1", { ly:oy + at * u, lbh:room * u });
+          /* once the corner is back it covers them: no words under it */
+          if(sm && (stage === "add" || stage === "read")){ mod(sc, "s1", { lab:"" }); mod(sc, "s2", { lab:"" }); }
+          mod(sc, "sq", { lx:ox + (X - H) / 2 * u, ly:oy + (X - H) / 2 * u, lbw:Math.max(.001, (X - H) * u), lbh:Math.max(.001, (X - H) * u) });
         }
       }
       /* the side lengths */
@@ -1708,21 +1746,28 @@ function MMTShell(o){
     const copyPos = () => up ? [X + H + g1 * .7, X] : [X + g1 * .8, X - H];
     const copyS = (sc, lab) => { const [cx, cy] = copyPos(); put(sc, pcS("cp", ox + cx * u, oy + cy * u, HU, HU, "take", lab || "−" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 })); };
     /* tab 2 and the proof: the right-hand side */
-    const eqSign = sc => put(sc, eqS("eqs", ox + eqX * u, oy + Math.min(X, 4) / 2 * u));
+    /* "≠" when a tried x doesn't solve it: the two sides' areas really differ then */
+    const eqSign = (sc, ne) => put(sc, eqS("eqs", ox + eqX * u, oy + Math.min(X, 4) / 2 * u, { ne:ne || (q.tab === 2 && S.probe.on && S.probe.draw != null && Math.abs(X * X + fV(q.B) * X + fV(q.C)) > 1e-6) ? 1 : 0 }));
+    /* the proof's −c/a: the area of x² + (b/a)x, drawn as wide as the square x + b/2a will be (so the corner, added, makes a strip under it) */
+    const pS = () => X + H, pA = () => X * X + 2 * H * X;
+    const rcS = (sc, lab, more) => put(sc, pcS("rc", ox + rx * u, oy, pS() * u, pA() / pS() * u, "k0", lab == null ? `−${F("c", "a")}` : lab, Object.assign({ z:3 }, more || {})));
     const rightD = sc => {
-      if(proof){ const w = 1.9, h = PROOF_C / 1.9; put(sc, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); return { w, h }; }
+      if(proof){ rcS(sc); return { w:pS(), h:pA() / pS() }; }
       const d = fN(q.C);
       if(d.n === 0){ put(sc, txS("r0", ox + (rx + .15) * u, oy + Math.min(X, 4) / 2 * u, "0", { hs:1.9, anchor:"start" })); return { w:1, h:1 }; }
       const r = tiles(sc, "d", d, rx, 0, colsFor(d), d.n < 0 ? "take" : "k0");
       put(sc, tagS("dtag", rx, 0, fW(d), d.n < 0 ? "take" : "k0"));
       return r;
     };
+    /* the proof's corner goes just under −c/a: it will spread into the strip that makes −c/a a square */
+    const rcpAt = () => [rx, pA() / pS() + .35];
     const rightAdd = (sc, wd) => {
+      if(proof){ const [a0, b0] = rcpAt(); put(sc, pcS("rcp", ox + a0 * u, oy + b0 * u, HU, HU, "k0", "+" + L.corner, { z:4 })); return; }
       const x0 = rx + wd + .5;
       put(sc, pcS("rcp", ox + x0 * u, oy, HU, HU, "k0", "+" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 }));
     };
     /* the right side as one square of area k (or the proof's (b² − 4ac)/4a²) */
-    const kSide = () => proof ? Math.sqrt(PROOF_C + H * H) : Math.sqrt(Math.max(0, fV(q.k)));
+    const kSide = () => proof ? X + H : Math.sqrt(Math.max(0, fV(q.k)));
     const rightSquare = (sc, lab, more) => {
       const s = kSide();
       const gl = !proof && q.sq && fInt(q.sq) ? unitLines(s) : [];
@@ -1733,6 +1778,7 @@ function MMTShell(o){
     const TLx = [];
     ST.forEach((st, k) => {
       const sid = st.id;
+      setX(/^dos/.test(sid) && g.Xd != null ? g.Xd : g.X);
       let kf;
       const base = stage => { const sc = new Map(); fig(sc, stage); if(q.tab === 1) cPile(sc); return sc; };
       const withRight = (sc, stage) => {
@@ -1753,8 +1799,11 @@ function MMTShell(o){
         else { was = q.tab === 3 ? "ax² + bx + c = 0" : q.a !== 1 ? divL : q.text; now = moveL; }
         const sc = new Map(), wide = Math.max(emW(was), emW(now), 4);
         const hs = Math.min(2.7, .84 * G.W / (wide * fs));
-        put(sc, txS("algW", G.W / 2, G.H * .36, was, { hs:hs * .72, o:.5 }));
-        put(sc, txS("algN", G.W / 2, G.H * .36 + fs * hs * 1.9, now, { hs, col:q.tab === 3 && sid === "div" ? "ink" : "ink" }));
+        /* keyed by the line itself: the line that was large moves up and fades back, the new line fades in
+           under it, and the line above that goes. The first line comes off the question at the top. */
+        const first = !["out", "div", "move"].includes(stepId(k - 1));
+        put(sc, txS("al:" + was, G.W / 2, G.H * .36, was, { hs:hs * .72, o:.5, de:.62, fromQ:first ? 1 : 0, outE:.4, outDy:fs * hs * 1.2 }));
+        put(sc, txS("al:" + now, G.W / 2, G.H * .36 + fs * hs * 1.9, now, { hs, dl:.42 }));
         kf = KF([1, sc]);
       }
       else if(sid === "pieces" || sid === "halve" || sid === "L" || sid === "corner" || sid === "add"){
@@ -1775,7 +1824,7 @@ function MMTShell(o){
         if(q.tab === 1) copyS(sc);
         else {
           eqSign(sc);
-          if(proof){ const w = 1.9, h = PROOF_C / 1.9; put(sc, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); put(sc, pcS("rcp", ox + (rx + w + .5) * u, oy, HU, HU, "k0", F("b²", "4a²"), { z:4 })); }
+          if(proof){ rcS(sc); const [a0, b0] = rcpAt(); put(sc, pcS("rcp", ox + a0 * u, oy + b0 * u, HU, HU, "k0", F("b²", "4a²"), { z:4 })); }
           else if(q.k.n > 0) rightSquare(sc, fW(q.k));
           else if(q.k.n === 0) put(sc, txS("r0", ox + (rx + .15) * u, oy + Math.min(X, 4) / 2 * u, "0", { hs:1.9, anchor:"start" }));
           else { tiles(sc, "kn", q.k, rx, 0, colsFor(q.k), "take"); put(sc, tagS("ktag", rx, 0, fW(q.k), "take")); }
@@ -1831,7 +1880,7 @@ function MMTShell(o){
       else if(q.tab === 2 && (sid === "root" || sid === "solve" || sid === "zero" || sid === "none" || sid === "check" || sid === "mis")){
         const sc = base("read"); eqSign(sc);
         if(sid === "mis" && q.mis.kind === "oneside"){
-          rightD(sc); mod(sc, "cor", { hl:1, hc:"mis" });
+          rightD(sc); mod(sc, "cor", { hl:1, hc:"mis" }); if(pinned()) mod(sc, "eqs", { ne:1 });
         } else if(q.k.n > 0){
           rightSquare(sc, fW(q.k));
           const s = kSide();
@@ -1866,7 +1915,7 @@ function MMTShell(o){
           kf = KF([.15, k0], [1, k1]);
         } else {
           const kA = L1();
-          const kB = cloneM(kA); mod(kB, "bot", { y:oy + SU + (meas ? .5 : fs * .6), hl:1 }); put(kB, cutS("cut", ox - fs * .3, oy + DU, ox + DU + fs * .3, oy + DU));
+          const kB = cloneM(kA); mod(kB, "bot", { y:oy + DU + .7 * u, hl:1 }); put(kB, cutS("cut", ox - fs * .3, oy + DU, ox + DU + fs * .3, oy + DU));
           const kC = new Map();
           put(kC, pcS("top", ox, oy, SU, DU, "k2", "", { z:2 }));
           put(kC, rotS("bot", ox + SU + MU / 2, oy + DU / 2, DU, MU, 90, "k2", "", { z:2 }));
@@ -1885,23 +1934,25 @@ function MMTShell(o){
       else if(sid === "one" || sid === "root" || sid === "formula" || sid === "disc"){
         const sc = base("read"); eqSign(sc);
         const s = kSide();
-        if(sid === "one"){ const k0 = base("read"); eqSign(k0); const w = 1.9, h = PROOF_C / 1.9; put(k0, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); put(k0, pcS("rcp", ox + (rx + w + .5) * u, oy, HU, HU, "k0", F("b²", "4a²"), { z:4 }));
-          const area = PROOF_C + H * H, w2 = Math.max(s, 2.6), h2 = area / w2;
-          put(sc, pcS("rk", ox + rx * u, oy, w2 * u, h2 * u, "k0", F("b² − 4ac", "4a²")));
-          kf = KF([.4, k0], [1, sc]);
+        if(sid === "one"){
+          /* the corner (b/2a)² spreads into a strip under −c/a: the same area, and now one square, as big as the one on the left */
+          const [a0, b0] = rcpAt(), k0 = base("read"); eqSign(k0); rcS(k0); put(k0, pcS("rcp", ox + a0 * u, oy + b0 * u, HU, HU, "k0", F("b²", "4a²"), { z:4 }));
+          const hA = pA() / s, k1 = base("read"); eqSign(k1); rcS(k1); put(k1, pcS("rcp", ox + rx * u, oy + hA * u, s * u, (s - hA) * u, "k0", F("b²", "4a²"), { z:4 }));
+          rcS(sc, F("b² − 4ac", "4a²"), { h:s * u }); put(sc, pcS("rcp", ox + rx * u, oy + hA * u, s * u, (s - hA) * u, "k0", "", { z:4, o:0 }));
+          kf = KF([.25, k0], [.62, k1], [1, sc]);
         } else if(sid === "disc"){
           /* three cases: a square, a square of side 0, no square */
           const c1 = 1.8, gap = 1.1;
-          put(sc, pcS("d1", ox + rx * u, oy, c1 * u, c1 * u, "k0", "", { z:3 }));
+          put(sc, pcS("rc", ox + rx * u, oy, c1 * u, c1 * u, "k0", "", { z:3 }));
           put(sc, txS("d1t", ox + (rx + c1 / 2) * u, oy + c1 * u + fs * 1.1, "> 0: two", { ui:1, hs:.8 }));
           put(sc, okS("d2", ox + (rx + c1 + gap + .2) * u, oy + c1 / 2 * u, { dot:1 }));
           put(sc, txS("d2t", ox + (rx + c1 + gap + .2) * u, oy + c1 * u + fs * 1.1, "0: one", { ui:1, hs:.8 }));
           put(sc, frS("d3", ox + (rx + c1 + 2 * gap) * u, oy, c1 * u, c1 * u, "mis", { dash:1, lab:"?", z:3 }));
           put(sc, txS("d3t", ox + (rx + c1 * 1.5 + 2 * gap) * u, oy + c1 * u + fs * 1.1, "< 0: none", { ui:1, hs:.8 }));
-          const k0 = base("read"); eqSign(k0); put(k0, pcS("d1", ox + rx * u, oy, s * u, s * u, "k0", F("b² − 4ac", "4a²")));
+          const k0 = base("read"); eqSign(k0); rcS(k0, F("b² − 4ac", "4a²"), { h:s * u });
           kf = KF([.35, k0], [1, sc]);
         } else {
-          put(sc, pcS("rk", ox + rx * u, oy, s * u, s * u, "k0", F("b² − 4ac", "4a²"), { z:3 }));
+          rcS(sc, F("b² − 4ac", "4a²"), { h:s * u });
           put(sc, brS("brk", ox + rx * u, oy, ox + (rx + s) * u, oy, "t", F(R("b² − 4ac"), "2a"), { col:"k0" }));
           mod(sc, "sqf", { lw:3.6 });
           kf = KF([1, sc]);
@@ -1912,7 +1963,7 @@ function MMTShell(o){
     });
     return TLx;
   }
-  function buildTL(){ TL = buildScenes({ ox:G.ox, oy:G.oy, u:G.u, X:xNow() }); }
+  function buildTL(){ TL = buildScenes({ ox:G.ox, oy:G.oy, u:G.u, X:xNow(), Xd:xDos() }); }
 
   /* =====================================================================
      ONE FRAME: blend the keyframes either side of now
@@ -1939,16 +1990,26 @@ function MMTShell(o){
         } else out.push(o);
       } else if(b){
         const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
-        const o = Object.assign({}, b), f = b.from || {};
+        const o = Object.assign({}, b), f = (b.fromQ && qFrom()) || b.from || {};
         ["x", "y"].forEach(k => { if(f[k] != null) o[k] = lerp(f[k], b[k], lt); });
-        o.o = (b.o == null ? 1 : b.o) * lt;
+        if(f.hs != null){ o.hs = lerp(f.hs, b.hs == null ? 1 : b.hs, lt); o.o = lerp(1, b.o == null ? 1 : b.o, lt); }
+        else o.o = (b.o == null ? 1 : b.o) * lt;
         out.push(o);
       } else {
-        const lt = ease(seg(t, 0, .55));
-        out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * (1 - lt) }));
+        /* a sprite may say how it leaves: quicker (outE), drifting up as it fades (outDy) */
+        const lt = ease(seg(t, 0, a.outE || .55)), o = Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * (1 - lt) });
+        if(a.outDy) o.y = a.y - a.outDy * lt;
+        out.push(o);
       }
     });
     return out;
+  }
+  /* where the question sits on the board, as a text sprite would be drawn there */
+  function qFrom(){
+    const e = $("sQ"), sv = $("board"); if(!e || !sv || !G) return null;
+    const r = e.getBoundingClientRect(), b = sv.getBoundingClientRect(); if(!r.width || !b.width) return null;
+    const k = G.W / b.width, fz = parseFloat(getComputedStyle(e).fontSize) || G.fs;
+    return { x:(r.left + r.width / 2 - b.left) * k, y:(r.top + r.height / 2 - b.top) * k, hs:fz * k / G.fs };
   }
   const EMPTY = new Map();
   function frameSprites(){
@@ -2097,7 +2158,7 @@ function MMTShell(o){
         tx(o.s, o.mix == null ? 1 : o.mix); if(o.s2 && o.mix != null && o.mix < 1) tx(o.s2, 1 - o.mix);
         break;
       }
-      case "eqs": mtext(g, "=", o.x, o.y, G.fs * 2.3, TXC.ink, op.toFixed(3)); break;
+      case "eqs": mtext(g, o.ne ? "≠" : "=", o.x, o.y, G.fs * 2.3, o.ne ? TXC.mis : TXC.ink, op.toFixed(3)); break;
       case "ok": {
         if(o.dot){ E("circle", { cx:o.x, cy:o.y, r:G.fs * .28, fill:PAL.k0.s, opacity:op.toFixed(3) }, g); break; }
         const r = G.fs * .78, gg = E("g", { opacity:op.toFixed(3) }, g);
@@ -2111,7 +2172,7 @@ function MMTShell(o){
   /* the handle: drag x along the top edge (or, for the smallest value, the side x + h) */
   const HANDLE_STEPS = new Set(["pieces", "halve", "L", "corner", "add", "read", "back", "left", "mis", "min", "root", "solve", "zero", "none", "check", "one", "formula", "disc"]);
   function handlesNow(){
-    if(S.tw || S.probe.on || S.vary || S.step === 0) return [];
+    if(S.tw || S.probe.on || S.vary || S.step === 0 || pinned()) return [];
     const sid = stepId(S.step);
     if(!HANDLE_STEPS.has(sid)) return [];
     const X = xNow(), u = G.u, H = Hnum(), up = isUp();
@@ -2150,22 +2211,41 @@ function MMTShell(o){
   }
   let stmtSig = "";
   function renderStmt(){
-    const q = S.q, ok = reached(ansStepId());
+    const { html, chips } = stmtParts(false);
+    const sig = html + "|" + chips.join("");
+    if(sig !== stmtSig){ stmtSig = sig; $("stmtQ").innerHTML = html; $("abRow").innerHTML = chips.join(""); fitStmt(); }
+    $("stmt").style.visibility = S.step === 0 ? "hidden" : "";
+  }
+  /* the statement now, or (all) as it will be at the end: the answer written and every chip there */
+  function stmtParts(all, noAns){
+    const q = S.q, ok = !noAns && (all || reached(ansStepId()));
+    const reached2 = (sid, at) => all ? IDX[sid] != null : reached(sid, at);
     let html;
     if(q.tab === 1) html = `<span id="sQ">${MH(q.text)}</span>` + (ok ? ` = <span class="eqA">${ansHTML()}</span>` : ` <span class="eqQ">= ?</span>`);
     else html = `<span id="sQ">${MH(q.text)}</span>` + (ok ? `<span class="eqS">:&ensp;${ansHTML()}</span>` : "");
     const chips = [];
     if(q.tab === 3){
-      if(reached("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${F("b", "a")} = ${F("b", "2a")}`)}</span>`);
-      if(reached("corner", .3)) chips.push(`<span class="abChip h">${MH(`(${F("b", "2a")})² = ${F("b²", "4a²")}`)}</span>`);
+      if(reached2("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${F("b", "a")} = ${F("b", "2a")}`)}</span>`);
+      if(reached2("corner", .3)) chips.push(`<span class="abChip h">${MH(`(${F("b", "2a")})² = ${F("b²", "4a²")}`)}</span>`);
     } else {
-      if(reached("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${W.B} = ${W.H}`)}</span>`);
-      if(reached("corner", .3)) chips.push(`<span class="abChip h">${MH(`${W.Hp}² = ${W.h2}`)}</span>`);
-      if(q.tab === 1 && q.a !== 1 && reached("out", .3)) chips.unshift(`<span class="abChip n">${q.a} outside the bracket</span>`);
+      if(reached2("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${W.B} = ${W.H}`)}</span>`);
+      if(reached2("corner", .3)) chips.push(`<span class="abChip h">${MH(`${W.Hp}² = ${W.h2}`)}</span>`);
+      if(q.tab === 1 && q.a !== 1 && reached2("out", .3)) chips.unshift(`<span class="abChip n">${q.a} outside the bracket</span>`);
     }
-    const sig = html + "|" + chips.join("");
-    if(sig !== stmtSig){ stmtSig = sig; $("stmtQ").innerHTML = html; $("abRow").innerHTML = chips.join(""); fitStmt(); }
-    $("stmt").style.visibility = S.step === 0 ? "hidden" : "";
+    return { html, chips };
+  }
+  /* the height the statement will need at its tallest, so the board's scale never changes as it grows (Jeff, 2026-12-10) */
+  let stmtRes = { key:"", h:0 };
+  function stmtReserve(){
+    const st = $("stmt"), key = [S.q.uid, st.clientWidth, $("app").dataset.fsz || "s", ST.length].join("|");
+    if(stmtRes.key === key) return stmtRes.h;
+    const qEl = $("stmtQ"), ab = $("abRow"), q0 = qEl.innerHTML, a0 = ab.innerHTML, f0 = qEl.style.fontSize;
+    /* every chip, with the answer and without it (a wide answer shrinks the type, so the line before it can be taller) */
+    let h = 0;
+    [false, true].forEach(na => { const f = stmtParts(true, na); qEl.innerHTML = f.html; ab.innerHTML = f.chips.join(""); fitStmt(); h = Math.max(h, st.offsetHeight); });
+    qEl.innerHTML = q0; ab.innerHTML = a0; qEl.style.fontSize = f0;
+    stmtRes = { key, h };
+    return h;
   }
 
   /* a long statement (the formula, on a phone) is set smaller rather than cut off */
@@ -2419,7 +2499,7 @@ function MMTShell(o){
   $("board").addEventListener("pointerup", endDrag);
   $("board").addEventListener("pointercancel", endDrag);
   function startVary(dur){
-    if(S.step === 0 || S.q.tab === 3 && stepId(S.step) === "card") return;
+    if(S.step === 0 || S.q.tab === 3 && stepId(S.step) === "card" || pinned()) return;
     clearProbe(true);
     const lim = xLims(), base = S.V.x, min = stepId(S.step) === "min";
     S.vary = min ? { t0:performance.now(), dur:dur || 3600, base, lo:lim.lo, hi:lim.hi, dir:-1 }
@@ -2540,7 +2620,10 @@ function MMTShell(o){
     const b = $("testBtn"), on = S.probe.on;
     b.classList.toggle("on", on);
     $("testBtnTxt").innerHTML = on ? MH(testLets().map(l => `${l} = ${nfmt(r2(S.probe.V[l]))}`).join(", ")) : "Try a number";
-    $("varyBtn").disabled = S.q.tab === 3 && false;
+    /* Solve, drawn at the answer: x is the one length that makes both sides equal, so it doesn't vary */
+    const vb = $("varyBtn"), pin = pinned();
+    vb.disabled = pin;
+    vb.title = pin ? "x is fixed here: it's the length that makes the two sides equal. Try a number to see another x." : "Watch x change (V)";
   }
   function openTest(){ closeOwn(); stmtSig = ""; $("testPop").hidden = false; $("app").classList.add("testOn"); $("testBtn").setAttribute("aria-expanded", "true"); paintTest(); draw(); setTimeout(() => { const i = $("tIn").querySelector("input"); if(i) i.focus(); }, 30); }
   function closeTest(quiet){ const was = !$("testPop").hidden; if(was) stmtSig = ""; $("testPop").hidden = true; $("app").classList.remove("testOn"); $("testBtn").setAttribute("aria-expanded", "false"); if(was && S.q && !quiet) draw(); }
@@ -2643,7 +2726,7 @@ function MMTShell(o){
   window.__CTS = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; }, get W(){ return W; },
     makeQ, makeForm, makeSolve, makeProof, parseOwn, derive, sols, mistakeOf, Fr, fV, fW, PT, MH, mparse, xRange, xLims, frameSprites,
-    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setTab, rework, startVary, openTest, closeTest, handlesNow, shell:() => shell
+    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setTab, rework, startVary, openTest, closeTest, handlesNow, pinX, pinned, xNow, xDos, qFrom, buildTL, selectRow, shell:() => shell
   };
 })();
 </script>
