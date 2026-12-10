@@ -152,6 +152,27 @@
 >   - Also: a long list of factor pairs on the grid shrinks or goes into two columns (it ran off the board for 6x² + x − 15).
 >   - Verified: verify3 (now tab 1 tiles too, panel on and off alternating) at five sizes, 0 fails; ui3 25 checks (given mode);
 >     panel flow (take, drag, put back, net check, Show me with zero pairs), Common factor panel flow, editor checks.
+> * **THIRD ROUND (2026-12-10, latest): THE BUILD STEPS GOT THEIR OWN LAYOUT (Jeff: "a nice clear panel like Polypad… a clear white
+>   panel for the working space… the check options").** While a rectangle is being built (area and build steps, `tk` = 1):
+>   - **The panel is HTML now** (`#tilePanel`, navy MMT gradient, over the left of the board; `panelLayout()` sizes it: measured
+>     205px of frames + 68 slider + 73 help, tiles `--pu` 11–34px; a strip along the top when the board is under 600px wide).
+>     Tiles as a times table: 1 and x (lying down) along the top, x (standing up) down the side, x² where they meet; the same in
+>     Take away, **now with −x²** (`qn` group everywhere: tally, sums, piles, `checkT` refuses a rectangle that uses one).
+>     A "Length of x" slider sets `S.v`; help text when there's room. Pressing a panel tile calls `palStart` and hands the pointer
+>     to the board (`svgEl.setPointerCapture`), so the board's own drag carries on; Enter/Space on a tile = `palTake` (its own
+>     keydown, stopped before the shell's keys, which blur buttons and use Enter for New question). `palT()` reads the tiles'
+>     places from the DOM (cached). A piece being dragged is drawn on `#boardTop`, an SVG layer above the panel.
+>   - **The workspace** (`G.ws`, `drawWorkspace`): white rounded board on a soft grey surround; `geomT` lays the build area and the
+>     tray out inside it. `.boardWrap` has `isolation:isolate` so the panel never covers the Your own / Try a number pop-ups.
+>   - **The bar is the workspace's footer** (`#tileBar`, bottom-aligned, `T.bh` = the tallest it has been): a message row
+>     `#tbMsg.tmsg` (Check's verdict, ringed pieces red; or what to do next from `barNote()`, incl. the zero-pair hint), then
+>     Your tiles (sum, ✓ the area) and the actions: Clear (quiet), Fill the corner (only with ones left in the tray), Check (primary,
+>     build step only), Try another way after the lock; Zero pairs only in given mode. `.narrow` under 560px. Check's messages no
+>     longer go in the step hint, and the step hints are shorter. On a tablet or phone `.app.building` makes the board taller.
+>   - After the lock and past the build step, `tk` → 0: the panel slides off, the surround fades, the rectangle gets the board.
+>   - Also: a perimeter pill with no room under the shape goes beside it; tab-1 factor-tile labels get more room; the monic tray a
+>     little more right margin. Tests: verify3 5 sizes 0 fails; ui3 25; pal, pal2 (keyboard, −x², slider, lying-down strip,
+>     panel/bar leave); own, chk, t1tiles, card.
 > * **ALGEBRA TILES (Settings › Algebra tiles, ON by default; tabs 2 and 3, and one-letter Common factor since the second round), the major change of 2026-12-10.** Steps: card →
 >   The pieces (Next reads "Build it ▸") → **Build it** (Next reads "Show me ▸" until locked) → read the sides → [full: a common
 >   factor regrouped] → [mistake] → perimeter + x = 10 for a context, or true for every x → [grid]. Not factorisable: → "Does it factorise?".

@@ -233,6 +233,9 @@
     @media (max-width:700px){
       .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(260px,82vw,420px); }
     }
+    /* building with tiles on a tablet or phone: the board grows to hold the panel, the workspace and its bar */
+    @media (max-width:980px){ .app.building .boardMain .boardWrap{ height:clamp(480px,78vw,640px); } }
+    @media (max-width:700px){ .app.building .boardMain .boardWrap{ height:clamp(520px,150vw,640px); } }
     @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
       .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
       .qTag{ display:none; } .ownPop{ width:min(360px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
@@ -279,41 +282,105 @@
     .qSw{ font-size:.86rem; margin-left:4px; }
     .qSw .track{ width:44px; height:25px; } .qSw .track::after{ width:19px; height:19px; } .qSw input:checked + .track::after{ transform:translateX(19px); }
     .qSw input:disabled + .track{ opacity:.4; } .qSw:has(input:disabled){ cursor:not-allowed; color:var(--line-soft); }
-    /* the buttons beside the tray of algebra tiles */
-    .boardWrap{ position:relative; }
-    .tileBar{ position:absolute; left:0; top:0; z-index:4; width:max-content; max-width:300px; display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:8px; background:#fff;
-      border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 22px rgba(15,23,42,.08); }
+    /* ===== the build steps: the panel of tiles, the white workspace, and its bar ===== */
+    .boardWrap{ position:relative; isolation:isolate; }
+    #boardTop{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:8; overflow:visible; }
+    .tilePanel{ position:absolute; left:8px; top:8px; z-index:6; box-sizing:border-box; display:flex; flex-direction:column; gap:9px; padding:12px 11px 11px;
+      border-radius:16px; color:#fff; font-family:var(--uiFont); user-select:none; -webkit-user-select:none; overflow:hidden;
+      background:linear-gradient(168deg,#0a1b45 0%,#102a79 62%,#173fae 100%); box-shadow:0 12px 28px rgba(10,27,69,.26), inset 0 1px 0 rgba(255,255,255,.08); }
+    .tilePanel[hidden]{ display:none; }
+    .tpHead{ display:flex; align-items:center; gap:8px; font-size:.98rem; font-weight:850; letter-spacing:-.01em; padding:0 2px; }
+    .tpHead .tpIco{ width:24px; height:24px; border-radius:7px; display:grid; place-items:center; background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#422006; flex:none; }
+    .tpHead .tpIco svg{ width:15px; height:15px; }
+    .tpSec{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.11); border-radius:12px; padding:7px 8px 9px; }
+    .tpLab{ display:block; font-size:.63rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:#bfdbfe; margin:0 0 6px 1px; }
+    .tpSec.neg .tpLab{ color:#f9a8d4; }
+    .tpGrid{ display:grid; grid-template-columns:var(--pu) calc(var(--pu) * var(--pxl)); grid-template-rows:var(--pu) calc(var(--pu) * var(--pxl)); gap:6px; justify-content:center; }
+    .tpTile{ appearance:none; border:0; padding:0; margin:0; background:none; cursor:grab; position:relative; display:block; touch-action:none; border-radius:5px; }
+    .tpTile:active{ cursor:grabbing; }
+    .tpTile[data-pos="1"]{ grid-area:1 / 1; width:var(--pu); height:var(--pu); }
+    .tpTile[data-pos="xh"]{ grid-area:1 / 2; width:calc(var(--pu) * var(--pxl)); height:var(--pu); }
+    .tpTile[data-pos="xv"]{ grid-area:2 / 1; width:var(--pu); height:calc(var(--pu) * var(--pxl)); }
+    .tpTile[data-pos="sq"]{ grid-area:2 / 2; width:calc(var(--pu) * var(--pxl)); height:calc(var(--pu) * var(--pxl)); }
+    .tpShape{ position:absolute; inset:0; box-sizing:border-box; border:2px solid; border-radius:4px; display:grid; place-items:center; transition:transform .14s ease, box-shadow .14s ease; }
+    .tpTile.k2 .tpShape{ background:#ddd6fe; border-color:#7c3aed; color:#4c1d95; }
+    .tpTile.k1 .tpShape{ background:#bfdbfe; border-color:#2563eb; color:#1e3a8a; }
+    .tpTile.k0 .tpShape{ background:#fde68a; border-color:#d97706; color:#92400e; }
+    .tpTile.neg .tpShape{ background:repeating-linear-gradient(135deg,#db2777 0 2.2px,#fce7f3 2.2px 8.6px); border-color:#db2777; color:#9d174d; }
+    .tpName{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:calc(var(--pu) * .62); line-height:1; white-space:nowrap; pointer-events:none; }
+    .tpTile[data-pos="sq"] .tpName{ font-size:calc(var(--pu) * .82); }
+    .tpTile.neg .tpName{ background:#fff; border-radius:5px; padding:.12em .22em; box-shadow:0 0 0 1px #fbcfe8; }
+    .tpTile[data-pos="xv"] .tpName{ font-size:calc(var(--pu) * .56); }
+    .tpTile:hover .tpShape, .tpTile:focus-visible .tpShape{ transform:translateY(-1px) scale(1.05); box-shadow:0 0 0 3px rgba(255,255,255,.55), 0 6px 14px rgba(0,0,0,.28); }
+    .tpTile:focus-visible{ outline:none; }
+    .tpX{ display:flex; flex-direction:column; gap:6px; padding:8px 9px 9px; border-radius:12px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.11); }
+    .tpX .tpXLab{ font-size:.63rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:#bfdbfe; }
+    .tpX .tpXLab i{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.5em; letter-spacing:0; text-transform:none; color:#fff; font-style:italic; }
+    html.malpha .tpX .tpXLab i{ font-style:normal; }
+    .tpX input[type=range]{ width:100%; margin:0; accent-color:#fbbf24; cursor:pointer; }
+    .tpHelp{ margin:0; font-size:.72rem; line-height:1.38; color:#c7d2fe; font-weight:650; padding:0 2px; }
+    .tpHelp b{ color:#fff; font-weight:850; }
+    .tilePanel.noHelp .tpHelp, .tilePanel.noX .tpX{ display:none; }
+    .tilePanel.off .tpSec{ opacity:.42; pointer-events:none; }
+    .tpDrop{ position:absolute; inset:6px; border-radius:12px; display:none; place-items:center; text-align:center; padding:14px; font-weight:850; font-size:.95rem;
+      color:#fff; background:rgba(190,18,60,.82); border:2px dashed #fecdd3; pointer-events:none; }
+    .tilePanel.hot .tpDrop{ display:grid; }
+    /* a narrow board: the panel is a strip along the top */
+    .tilePanel.top{ flex-direction:row; align-items:center; gap:8px; padding:7px 9px; }
+    .tilePanel.top .tpHead, .tilePanel.top .tpLab, .tilePanel.top .tpX, .tilePanel.top .tpHelp{ display:none; }
+    .tilePanel.top .tpSec{ padding:5px 6px; flex:1 1 auto; }
+    .tilePanel.top .tpGrid{ display:flex; align-items:flex-end; justify-content:center; gap:5px; }
+    .tilePanel.top .tpTile[data-pos="xh"]{ display:none; }
+    .tilePanel.top .tpTile[data-pos="sq"]{ order:-2; } .tilePanel.top .tpTile[data-pos="xv"]{ order:-1; }
+    .tilePanel.top .tpDrop{ font-size:.8rem; padding:4px; }
+    /* the bar along the foot of the workspace */
+    .tileBar{ position:absolute; left:0; top:0; z-index:5; box-sizing:border-box; display:flex; flex-direction:column; gap:8px; padding:9px 12px 11px;
+      background:#f8fafc; border-top:1px solid #e2e8f0; border-radius:0 0 14px 14px; font-family:var(--uiFont); }
     .tileBar[hidden]{ display:none; }
-    .tileBar.pal{ width:272px; max-width:272px; }
-    @media (max-width:600px){ .tileBar.pal{ width:min(272px, 56vw); } .tbSum .mx{ white-space:normal; } .tbSum{ font-size:.92em; } }
-    .tbSum{ flex-basis:100%; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.35em; row-gap:2px; padding:4px 8px 6px; border-radius:10px;
-      background:#f8fafc; border:1px solid var(--border); color:var(--ink); font-size:1.02rem; min-height:2.1em; }
+    .tbMsg{ display:flex; align-items:flex-start; gap:9px; min-height:calc(2.7em + 12px); box-sizing:border-box; padding:7px 11px; border-radius:11px;
+      font-size:.92rem; font-weight:750; line-height:1.35; border:1px solid #e2e8f0; background:#fff; color:#475569; }
+    .tbMsg .tbIco{ flex:none; width:19px; height:19px; margin-top:.05em; color:#2563eb; }
+    .tbMsg .tbTxt{ flex:1 1 auto; min-width:0; }
+    .tbMsg .mx{ font-family:var(--mathFont); font-weight:var(--mathWeight); white-space:nowrap; color:inherit; font-size:1.08em; }
+    .tbMsg.ok{ background:#f0fdf4; border-color:#86efac; color:#166534; } .tbMsg.ok .tbIco{ color:#16a34a; }
+    .tbMsg.bad{ background:#fff1f2; border-color:#fda4af; color:#9f1239; } .tbMsg.bad .tbIco{ color:#e11d48; }
+    .tbMsg.warn{ background:#fffbeb; border-color:#fcd34d; color:#92400e; } .tbMsg.warn .tbIco{ color:#d97706; }
+    .tbMsg.pop{ animation:tbPop .38s ease; }
+    @keyframes tbPop{ 0%{ transform:translateY(3px); opacity:.35; } 60%{ transform:translateY(-1px); opacity:1; } 100%{ transform:none; } }
+    .tbRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tbSum{ flex:1 1 220px; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.4em; row-gap:2px; color:var(--ink); font-size:1.05rem; }
     .tbSum[hidden]{ display:none; }
-    .tbSum.ok{ background:#f0fdf4; border-color:#86efac; }
-    .tbSum .tbLab{ font-family:var(--uiFont); font-size:.68rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); flex-basis:100%; }
-    .tbSum .tbNone{ font-family:var(--uiFont); font-size:.82rem; font-weight:700; color:var(--line-soft); }
+    .tbSum .tbLab{ font-size:.64rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-right:.3em; }
+    .tbSum .tbNone{ font-size:.86rem; font-weight:700; color:var(--line-soft); }
     .tbSum .mx{ font-family:var(--mathFont); font-weight:var(--mathWeight); white-space:nowrap; }
-    .tbSum .tbOk{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; color:var(--ans); margin-left:auto; }
-    #board .palG{ cursor:grab; }
-    label.sw.sub{ margin-left:22px; font-size:.86rem; }
-    label.sw.sub:has(input:disabled){ opacity:.5; }
-    .tbChk{ appearance:none; border:none; border-radius:10px; padding:8px 13px; font-weight:950; font-size:.88rem; color:#fff; cursor:pointer;
-      background:linear-gradient(135deg,var(--ans),#16a34a); box-shadow:0 6px 14px rgba(21,128,61,.28); white-space:nowrap; }
-    .tbChk:hover{ transform:translateY(-1px); }
-    .tbChk.again{ background:#fff; color:var(--line); border:1.5px solid var(--border); box-shadow:none; }
+    .tbSum .tbOk{ font-size:.74rem; font-weight:900; color:#fff; background:var(--ans); border-radius:999px; padding:3px 9px; align-self:center; margin-left:.3em; }
+    .tbActs{ display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+    .tbChk{ appearance:none; border:none; border-radius:11px; padding:10px 20px; font-weight:950; font-size:.95rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--ans),#16a34a); box-shadow:0 6px 14px rgba(21,128,61,.28); white-space:nowrap; font-family:inherit; }
+    .tbChk:hover{ transform:translateY(-1px); box-shadow:0 8px 18px rgba(21,128,61,.32); }
+    .tbChk.again{ background:#fff; color:var(--line); border:1.5px solid var(--border); box-shadow:none; padding:9px 16px; }
     .tbChk.again:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
     .tbChk[hidden], .tbBtn[hidden]{ display:none; }
-    .tbBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:10px; padding:7px 9px;
-      font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .tbBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; gap:6px;
+      font-weight:850; font-size:.84rem; cursor:pointer; white-space:nowrap; font-family:inherit; }
+    .tbBtn svg{ width:15px; height:15px; flex:none; }
     .tbBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
     .tbBtn:disabled{ opacity:.4; cursor:default; }
-    .tbZero{ display:flex; align-items:center; gap:6px; font-size:.76rem; font-weight:900; color:var(--muted); flex-basis:100%; }
+    .tbBtn.quiet{ border-color:transparent; background:transparent; color:var(--muted); }
+    .tbBtn.quiet:hover:not(:disabled){ border-color:var(--border); background:#fff; color:var(--line); }
+    .tbZero{ display:flex; align-items:center; gap:6px; font-size:.8rem; font-weight:900; color:var(--muted); padding:3px 4px 3px 10px; border:1.5px solid var(--border); border-radius:10px; background:#fff; }
     .tbZero[hidden]{ display:none; }
-    .tbZero span{ margin-right:auto; }
     .tbZero button{ appearance:none; width:27px; height:27px; border-radius:8px; border:1.5px solid var(--border); background:#fff; font-weight:950; font-size:1rem; color:var(--line); cursor:pointer; line-height:1; }
     .tbZero button:hover:not(:disabled){ border-color:#db2777; color:#9d174d; background:#fdf2f8; }
     .tbZero button:disabled{ opacity:.35; cursor:default; }
     .tbZero b{ min-width:1.3em; text-align:center; color:var(--ink); }
+    .tileBar.narrow{ padding:7px 9px 9px; gap:6px; }
+    .tileBar.narrow .tbMsg{ font-size:.82rem; padding:5px 8px; gap:7px; } .tileBar.narrow .tbMsg .tbIco{ width:16px; height:16px; }
+    .tileBar.narrow .tbSum{ font-size:.95rem; flex-basis:100%; } .tileBar.narrow .tbSum .tbLab{ display:none; }
+    .tileBar.narrow .tbChk{ padding:8px 14px; font-size:.88rem; } .tileBar.narrow .tbBtn{ padding:6px 9px; font-size:.78rem; }
+    @media (max-width:640px){ .tileBar{ padding:7px 8px 8px; gap:6px; } .tbMsg{ font-size:.82rem; padding:5px 8px; } .tbChk{ padding:8px 14px; font-size:.88rem; } .tbBtn{ padding:6px 9px; font-size:.78rem; } }
+    label.sw.sub{ margin-left:22px; font-size:.86rem; }
+    label.sw.sub:has(input:disabled){ opacity:.5; }
     .bHint .tmsg{ font-weight:850; } .bHint .tmsg.ok{ color:var(--ans); } .bHint .tmsg.bad{ color:var(--mis); } .bHint .tmsg.info{ color:#b45309; }
     .qProb{ font-size:1.08rem; font-weight:800; color:var(--line); line-height:1.5; text-align:left; margin:0 0 6px; }
     .qProb .mx{ font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); white-space:nowrap; }
@@ -448,14 +515,28 @@
         <div class="boardMain">
           <div class="boardWrap" id="boardWrap">
             <svg id="board" role="img" aria-label="An area, and the sides it is made of"></svg>
-            <div class="tileBar" id="tileBar" hidden>
-              <div class="tbSum" id="tbSum" hidden aria-live="polite"></div>
-              <button class="tbChk" id="tbCheck" type="button">Check &#10003;</button>
-              <button class="tbChk again" id="tbAgain" type="button" hidden>Try another way</button>
-              <button class="tbBtn" id="tbFill" type="button" title="Put ones in every empty corner square">Fill the corner</button>
-              <button class="tbBtn" id="tbClear" type="button" title="Everything back in the tray">Clear</button>
-              <div class="tbZero" id="tbZero"><span>Zero pairs</span><button type="button" id="tbZm" aria-label="One zero pair fewer" title="One zero pair fewer">&minus;</button><b id="tbZn">0</b><button type="button" id="tbZp" aria-label="Add a zero pair" title="Add a zero pair: a strip and a taken-away strip">+</button></div>
+            <div class="tilePanel" id="tilePanel" hidden aria-label="Algebra tiles">
+              <div class="tpHead"><span class="tpIco" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="3.6" height="3.6" rx=".8"/><rect x="5.8" y="1" width="9.2" height="3.6" rx=".8"/><rect x="1" y="5.8" width="3.6" height="9.2" rx=".8"/><rect x="5.8" y="5.8" width="9.2" height="9.2" rx="1"/></svg></span>Algebra tiles</div>
+              <div class="tpSec"><span class="tpLab">Tiles</span><div class="tpGrid" id="tpPos"></div></div>
+              <div class="tpSec neg"><span class="tpLab">Take away</span><div class="tpGrid" id="tpNeg"></div></div>
+              <label class="tpX"><span class="tpXLab">Length of <i id="tpXL">x</i></span><input type="range" id="tpX" min="1" max="10" step="any" aria-label="The length of the pronumeral"></label>
+              <p class="tpHelp"><b>Click</b> a tile to take one, or <b>drag</b> it onto the board. Drag a tile back here to put it away.</p>
+              <div class="tpDrop" aria-hidden="true">Drop it here to put it back</div>
             </div>
+            <div class="tileBar" id="tileBar" hidden>
+              <div class="tbMsg tmsg tip" id="tbMsg" aria-live="polite"></div>
+              <div class="tbRow">
+                <div class="tbSum" id="tbSum" hidden aria-live="polite"></div>
+                <div class="tbActs">
+                  <div class="tbZero" id="tbZero"><span>Zero pairs</span><button type="button" id="tbZm" aria-label="One zero pair fewer" title="One zero pair fewer">&minus;</button><b id="tbZn">0</b><button type="button" id="tbZp" aria-label="Add a zero pair" title="Add a zero pair: a strip and a taken-away strip">+</button></div>
+                  <button class="tbBtn quiet" id="tbClear" type="button" title="Start the build again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Clear</button>
+                  <button class="tbBtn" id="tbFill" type="button" title="Put ones in every empty corner square">Fill the corner</button>
+                  <button class="tbChk" id="tbCheck" type="button">Check &#10003;</button>
+                  <button class="tbChk again" id="tbAgain" type="button" hidden>Try another way</button>
+                </div>
+              </div>
+            </div>
+            <svg id="boardTop" aria-hidden="true"></svg>
           </div>
         </div>
         <div class="boardFoot">
@@ -1296,7 +1377,7 @@
     switch(id){
       case "area": {
         if(S.set.pal !== false){
-          const tip = (q.side ? `The area is ${A} and one side is ${hs}. ` : `The area is ${A}. `) + `Make it with tiles: click a tile in the panel to take one, or drag it onto the board. The pink tiles are taken away. A common factor is one side of a rectangle they make.`;
+          const tip = (q.side ? `The area is ${A} and one side is ${hs}. ` : `The area is ${A}. `) + `Take the tiles that make it: a common factor is one side of the rectangle they make.`;
           return { t:"Make the area", tip, dur:1600 };
         }
         let tip = (q.side ? `The area is ${A} and one side is ${hs}: ` : `The area is ${A}: `) + piecesTxt(AA, BB, CC, l) + ".";
@@ -1305,8 +1386,8 @@
         return { t:"The pieces", tip, dur:1600 };
       }
       case "build": {
-        const tip = q.side ? `Build the rectangle ${hs} high: the pieces go in rows along that side, every row the same. Press Check to lock it in.`
-          : `Make one rectangle from all the pieces, in rows that are all the same. Try different numbers of rows, then press Check to lock it in.`;
+        const tip = q.side ? `Build the rectangle ${hs} high: the tiles go in rows along that side, every row the same.`
+          : `Make one rectangle from all the tiles, in rows that are all the same. Try different numbers of rows.`;
         return { t:q.side ? "Build it on the side" : "Make a rectangle", tip, dur:900, btn:"Build it" };
       }
       case "read": {
@@ -1380,7 +1461,7 @@
       switch(id){
         case "area": {
           if(S.set.pal !== false){
-            const tip = (q.side ? `The area is ${A} and one side is ${side()}. ` : `The area is ${A}. `) + `Make it with tiles: click a tile in the panel to take one, or drag it onto the board. The pink tiles are taken away. Factorising finds the sides of the rectangle they make.`;
+            const tip = (q.side ? `The area is ${A} and one side is ${side()}. ` : `The area is ${A}. `) + `Take the tiles that make it: factorising finds the sides of the rectangle they make.`;
             return { t:"Make the area", tip, dur:1600 };
           }
           let tip = (q.side ? `The area is ${A} and one side is ${side()}: ` : `The area is ${A}: `) + piecesTxt(AA, BB, CC, l) + ".";
@@ -1390,11 +1471,9 @@
         }
         case "build": {
           let tip;
-          if(q.side) tip = `Build the rectangle ${side()} high: the pieces go in rows along that side. Press Check to lock it in.`;
-          else if(AA === 1) tip = `Drag the pieces into one rectangle: the square goes in the corner, then try different ways of sharing the strips between its two sides. Press Check to lock it in.`;
-          else tip = `Make one rectangle from all the pieces: the ${AA} squares go together in the corner, then the strips along two sides. Try different ways, then press Check to lock it in.`;
-          if(CC < 0) tip += S.set.pal !== false ? ` Not enough strips to close it? Add a zero pair: a ${X} strip and a ${MX("−" + l)} strip from the panel make nothing.`
-            : " Not enough strips to close it? Add a zero pair: a strip and a taken-away strip make nothing.";
+          if(q.side) tip = `Build the rectangle ${side()} high: the tiles go in rows along that side.`;
+          else if(AA === 1) tip = `The square goes in the corner, then try different ways of sharing the strips between its two sides.`;
+          else tip = `The ${AA} squares go together in the corner, then the strips along two sides. Try different ways.`;
           return { t:q.side ? "Build it on the side" : "Make a rectangle", tip, dur:900, btn:"Build it" };
         }
         case "read": {
@@ -1921,7 +2000,7 @@
     const handing = k >= 2 && S.pr < .2;
     const n = handing ? k - 1 : k, s = ST[n];
     const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
-    const tm = !handing && S.T && S.T.msg && tStory() && ["area", "build"].includes(s.id) ? S.T.msg : null;
+    const tm = null; /* Check's messages are in the bar, beside the button */
     const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${tm ? `<span class="tmsg ${tm.ok === true ? "ok" : tm.ok === false ? "bad" : "info"}">${tm.txt}</span>` : s.tip}</span>`;
     if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
     const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
@@ -1940,8 +2019,8 @@
   const sV = (a, X) => a[0] * X + a[1];
   const sK = a => a[0] + "," + a[1];
   const EPS = 1e-6;
-  const GROUPS = ["sq", "sp", "sn", "up", "un"];
-  const grpOf = t => t.k === "sq" ? "sq" : t.k === "st" ? (t.s > 0 ? "sp" : "sn") : (t.s > 0 ? "up" : "un");
+  const GROUPS = ["sq", "qn", "sp", "sn", "up", "un"];
+  const grpOf = t => t.k === "sq" ? (t.s > 0 ? "sq" : "qn") : t.k === "st" ? (t.s > 0 ? "sp" : "sn") : (t.s > 0 ? "up" : "un");
   const tStory = () => !!(S.R && S.R.story === "tiles");
 
   function tileInit(q){
@@ -1957,7 +2036,10 @@
     q.got = null;
   }
   /* ---------------- the panel of tiles to take from ---------------- */
-  const PAL = [{ k:"sq", s:1 }, { k:"st", s:1 }, { k:"un", s:1 }, { k:"st", s:-1 }, { k:"un", s:-1 }];
+  /* the whole one-letter set, as a times table: 1 and x along the top, x down the side, x² where they meet; then the taken-away set */
+  const PAL = [{ k:"un", s:1, pos:"1" }, { k:"st", s:1, o:"h", pos:"xh" }, { k:"st", s:1, o:"v", pos:"xv" }, { k:"sq", s:1, pos:"sq" },
+    { k:"un", s:-1, pos:"1" }, { k:"st", s:-1, o:"h", pos:"xh" }, { k:"st", s:-1, o:"v", pos:"xv" }, { k:"sq", s:-1, pos:"sq" }];
+  const PXL = 2.8;
   const palOn = () => !!(S.T && S.T.pal);
   const MAXT = 90;
   function newTile(k, s, from){
@@ -1967,20 +2049,21 @@
     return t;
   }
   /* how many of each piece: squares, strips, taken-away strips, ones, taken-away ones */
-  function tally(list){ const c = { sq:0, sp:0, sn:0, up:0, un:0 }; (list || S.T.tiles).forEach(t => { c[grpOf(t)]++; }); return c; }
+  function tally(list){ const c = { sq:0, qn:0, sp:0, sn:0, up:0, un:0 }; (list || S.T.tiles).forEach(t => { c[grpOf(t)]++; }); return c; }
   const needOf = () => { const q = S.q, A = q.k * q.a, B = q.k * q.b, C = q.k * q.c; return { A, B, C }; };
-  function madeArea(){ const c = tally(), n = needOf(); return c.sq === n.A && c.sp - c.sn === n.B && c.up - c.un === n.C && S.T.tiles.length > 0; }
+  function madeArea(){ const c = tally(), n = needOf(); return c.sq - c.qn === n.A && c.sp - c.sn === n.B && c.up - c.un === n.C && S.T.tiles.length > 0; }
   /* what the tiles make, written out (the zero pairs show: x² + 3x − 3x − 9) */
   function tilesExpr(c){
     const l = S.q.l, ts = [];
     if(c.sq) ts.push(Mo(c.sq, { [l]:2 }));
+    if(c.qn) ts.push(Mo(-c.qn, { [l]:2 }));
     if(c.sp) ts.push(Mo(c.sp, { [l]:1 }));
     if(c.sn) ts.push(Mo(-c.sn, { [l]:1 }));
     if(c.up) ts.push(Mo(c.up, {}));
     if(c.un) ts.push(Mo(-c.un, {}));
     return ts.length ? sumStr(ts) : "";
   }
-  const netExpr = c => polyStr([c.up - c.un, c.sp - c.sn, c.sq], S.q.l);
+  const netExpr = c => polyStr([c.up - c.un, c.sp - c.sn, c.sq - c.qn], S.q.l);
   /* make the tiles exactly these: keep what's there, take more from the panel, put the rest back */
   function ensureT(want, toTray){
     const T = S.T;
@@ -1988,7 +2071,7 @@
       const have = T.tiles.filter(t => grpOf(t) === g).sort((a, b) => (a.at ? 1 : 0) - (b.at ? 1 : 0));
       const n = want[g] || 0;
       if(have.length > n){ const drop = new Set(have.slice(0, have.length - n)); T.tiles = T.tiles.filter(t => !drop.has(t)); }
-      const p = PAL.find(x => grpOf(x) === g), from = G.palT && G.palT.find(x => x.k === p.k && x.s === p.s);
+      const p = PAL.find(x => grpOf(x) === g && x.o !== "h"), from = palT().find(x => x.k === p.k && x.s === p.s && x.o !== "h");
       for(let i = have.length; i < n; i++) newTile(p.k, p.s, from ? { cx:from.cx, cy:from.cy, w:from.w, h:from.h, rot:0 } : null);
     });
     if(toTray) T.tiles.forEach(t => { t.at = null; });
@@ -1996,27 +2079,47 @@
   /* the tiles a rectangle needs (its zero pairs too), or the area's own when it doesn't factorise */
   function capOf(){
     const q = S.q, { A, B, C } = needOf();
-    if(!q.fac) return { sq:A, sp:Math.max(B, 0), sn:Math.max(-B, 0), up:Math.max(C, 0), un:Math.max(-C, 0) };
+    if(!q.fac) return { sq:A, qn:0, sp:Math.max(B, 0), sn:Math.max(-B, 0), up:Math.max(C, 0), un:Math.max(-C, 0) };
     const f = solveFac(), vN = Math.abs(f.tn) * f.sx, vS = Math.sign(f.tn) || 1, hN = f.tx * Math.abs(f.sn), hS = Math.sign(f.sn) || 1;
-    return { sq:f.sx * f.tx, sp:(vS > 0 ? vN : 0) + (hS > 0 ? hN : 0), sn:(vS < 0 ? vN : 0) + (hS < 0 ? hN : 0), up:Math.max(C, 0), un:Math.max(-C, 0) };
+    return { sq:f.sx * f.tx, qn:0, sp:(vS > 0 ? vN : 0) + (hS > 0 ? hN : 0), sn:(vS < 0 ? vN : 0) + (hS < 0 ? hN : 0), up:Math.max(C, 0), un:Math.max(-C, 0) };
   }
   /* "Show me" on the area step: the area's own tiles, in the tray */
   function makeArea(){
     const { A, B, C } = needOf(), T = S.T;
-    ensureT({ sq:A, sp:Math.max(B, 0), sn:Math.max(-B, 0), up:Math.max(C, 0), un:Math.max(-C, 0) }, true);
+    ensureT({ sq:A, qn:0, sp:Math.max(B, 0), sn:Math.max(-B, 0), up:Math.max(C, 0), un:Math.max(-C, 0) }, true);
     let n = 0; T.tiles.forEach(t => { t.dl = 40 * n++; t.fd = 480; });
     T.msg = { ok:true, txt:`Here are the tiles for ${MX(areaStr(S.q))}.` }; T.hot = null;
     afterMove();
   }
-  function palHit(x, y){
-    if(!palOn() || !G.palT) return null;
-    return G.palT.find(p => x >= p.cx - p.w / 2 - 3 && x <= p.cx + p.w / 2 + 3 && y >= p.cy - p.h / 2 - 3 && y <= p.cy + p.h / 2 + 3) || null;
+  /* the panel is HTML (#tilePanel) over the left of the board; where each of its tiles is, in board units */
+  let palC = { sig:"", list:[] };
+  function palT(){
+    const P = G && G.pnl; if(!P) return [];
+    const sig = [P.orient, P.w, P.h, Math.round(P.pu * 10), Math.round(P.x), Math.round(P.y), G.W, G.H].join("|");
+    if(palC.sig === sig && palC.list.length) return palC.list;
+    const svg = $("board"), b = svg.getBoundingClientRect(); if(!b.width) return [];
+    const kx = G.W / b.width, ky = G.H / b.height, list = [];
+    document.querySelectorAll("#tilePanel .tpTile").forEach(el => {
+      const r = el.getBoundingClientRect(); if(!r.width || el.offsetParent === null) return;
+      const o = el.dataset.o || "v", w = r.width * kx, h = r.height * ky;
+      list.push({ k:el.dataset.k, s:+el.dataset.s, o, cx:(r.left + r.width / 2 - b.left) * kx, cy:(r.top + r.height / 2 - b.top) * ky,
+        w:o === "h" ? h : w, h:o === "h" ? w : h, rot:o === "h" ? 90 : 0 });
+    });
+    if(list.length) palC = { sig, list };
+    return list;
   }
-  const inPal = (x, y) => !!(palOn() && G.pal && x >= G.pal.x && x <= G.pal.x + G.pal.w && y >= G.pal.y && y <= G.pal.y + G.pal.h);
-  /* the panel's size in pixels: x² square, a strip and a one, the taken-away ones underneath */
-  function palDims(){
-    const pu = clamp(G.fs * 1.15, 15, 24), xl = 2.4, pad = pu * .55, gap = pu * .5;
-    return { pu, xl, pad, gap, w:pad * 2 + xl * pu + gap * 2 + pu * 2, h:pad * 2 + xl * pu * 2 + gap * 1.8 + G.fs * 1.05 };
+  const inPal = (x, y) => { const P = palOn() && G.pnl; return !!(P && x >= P.x - 4 && x <= P.x + P.w + 4 && y >= P.y - 4 && y <= P.y + P.h + 4); };
+  /* the panel's size: beside the workspace, or along the top when the board is narrow */
+  function panelLayout(W, H){
+    if(W < 600){
+      const pu = clamp(Math.min((W - 90) / 12.5, 17), 9, 17);
+      return { orient:"top", w:W - 16, h:Math.round(pu * PXL + 26), pu, help:false, slider:false };
+    }
+    /* measured: padding, title and the two sections' frames take 205px; the slider 68 more, the help 73 */
+    const h = H - 16, puOf = fx => ((h - fx) / 2 - 6) / (1 + PXL);
+    const slider = h >= 330, base = 205 - (slider ? 0 : 68), help = puOf(base + 73) >= 21;
+    const pu = clamp(puOf(base + (help ? 73 : 0)), 11, 34);
+    return { orient:"side", w:Math.round(Math.max(W < 760 ? 160 : 184, pu * (1 + PXL) + 6 + 18 + 26)), h, pu, help, slider };
   }
   const placedT = () => S.T.tiles.filter(t => t.at);
   const trayT = g => S.T.tiles.filter(t => !t.at && (!g || grpOf(t) === g));
@@ -2046,17 +2149,15 @@
   }
   function grpDims(g, n, X, per){
     if(!n) return null;
-    if(g === "sq"){ const d = .3 * (n - 1); return { w:X + d, h:X + d }; }
+    if(g === "sq" || g === "qn"){ const d = .3 * (n - 1); return { w:X + d, h:X + d }; }
     if(g === "sp" || g === "sn"){ const p = Math.max(1, Math.min(n, per)), rows = Math.ceil(n / p); return { w:p * 1.15 - .15, h:rows * X + (rows - 1) * .35, per:p }; }
     const hr = clamp(Math.floor(X), 2, 4), cols = Math.ceil(n / hr);
     return { w:cols * 1.12 - .12, h:Math.min(n, hr) * 1.12 - .12, hr };
   }
-  /* the tray: its piles, and the buttons, flowed into rows no wider than maxW (units) */
-  function flowTray(cnt, X, maxW, u, bw, bh, pd){
+  /* the tray: its piles, flowed into rows no wider than maxW (units) */
+  function flowTray(cnt, X, maxW){
     const per = Math.max(3, Math.min(12, Math.floor((maxW + .15) / 1.15)));
     const items = GROUPS.map(g => ({ g, d:grpDims(g, cnt[g], X, per) })).filter(it => it.d).map(it => ({ g:it.g, d:it.d, w:it.d.w, h:it.d.h, lab:true }));
-    if(pd) items.unshift({ g:"pal", w:pd.w / u, h:pd.h / u, lab:false });
-    items.push({ g:"bar", w:bw / u, h:bh / u, lab:false });
     const rows = []; let cur = null;
     items.forEach(it => {
       const need = (cur && cur.items.length ? .9 : 0) + it.w;
@@ -2066,18 +2167,38 @@
     });
     return rows;
   }
+  /* the bar along the foot of the workspace: its height at this width (kept, so the board doesn't breathe as messages change) */
+  function barHeight(ww){
+    const T = S.T, bar = $("tileBar");
+    if(bar && !bar.hidden){
+      const want = Math.round(ww) + "px";
+      if(bar.style.width !== want) bar.style.width = want;
+      bar.classList.toggle("narrow", ww < 560);
+      const h = bar.offsetHeight;
+      if(h){ if(!T.bh || Math.abs((T.bhW || 0) - ww) > 24){ T.bh = h; T.bhW = ww; } else T.bh = Math.max(T.bh, h); }
+    }
+    return T.bh || 92;
+  }
   function geomT(){
-    const q = S.q, T = S.T, fs = G.fs, W = G.W, H = G.H, X = G.X;
+    const q = S.q, T = S.T, fs = G.fs, X = G.X, W0 = G.W, H0 = G.H;
     const cnt = {}; GROUPS.forEach(g => { cnt[g] = 0; }); T.tiles.forEach(t => { cnt[grpOf(t)]++; });
     /* with the panel, room is kept for the tiles a rectangle needs, so nothing moves as tiles are taken */
     if(T.pal){ const cap = capOf(); GROUPS.forEach(g => { cnt[g] = Math.max(cnt[g], cap[g]); }); }
     if(!T.ext) T.ext = extTarget();
     const ext = T.ext, tk = T.tk;
-    const bar = $("tileBar"), bw = bar && bar.offsetWidth ? bar.offsetWidth : 300, bh = bar && bar.offsetHeight ? bar.offsetHeight : 90;
-    const pd = T.pal ? palDims() : null;
+    /* the build steps have a layout of their own: the panel of tiles, then the white workspace with its bar along the foot.
+       tk takes them away (the panel slides off, the workspace grows to the whole board) once the rectangle is locked in */
+    const PL = T.pal ? panelLayout(W0, H0) : null, m = 8 * tk;
+    let wx = m, wy = m, ww = W0 - 2 * m, wh = H0 - 2 * m;
+    if(PL){ if(PL.orient === "side"){ const s = (PL.w + 8) * tk; wx += s; ww -= s; } else { const s = (PL.h + 8) * tk; wy += s; wh -= s; } }
+    G.pnl = PL ? Object.assign({}, PL, PL.orient === "side" ? { x:8 - (1 - tk) * (PL.w + 30), y:8 } : { x:8, y:8 - (1 - tk) * (PL.h + 30) }) : null;
+    const barH = barHeight(ww), bh = (barH + fs * .3) * tk;
+    G.ws = { x:wx, y:wy, w:ww, h:wh, k:tk };
+    G.bar = { x:wx, y:wy + wh - barH, w:ww, h:barH };
+    const W = ww, H = wh - bh;
     const r0 = q.fac ? solveFac() : { sx:1, sn:9, tx:1, tn:9 };
     const labW = fs * Math.max(tw(facS(r0.sn, q.l, r0.sx)), tw(facS(r0.tn, q.l, r0.tx)), tw("x + 10")) * 1.06 + fs * 2.2;
-    const leftM = labW, rightM = fs * .8, topM = lerp(fs * 3.6, fs * 2.2, tk), botM = fs * .6, pad = fs * .6;
+    const leftM = labW, rightM = fs * .8, topM = lerp(fs * 3.6, fs * 2.2, tk), botM = lerp(fs * (q.side ? 3.4 : 2.2), fs * .6, tk), pad = fs * .6;
     const labPx = fs * 1.5, gapPx = fs * 1.2, rgap = fs * .5;
     const aW = W - leftM - rightM, aH = H - topM - botM;
     const sumH = rows => rows.reduce((s, r) => s + r.h, 0), sumL = rows => rows.reduce((s, r) => s + (r.lab ? labPx : 0), 0) + Math.max(0, rows.length - 1) * rgap;
@@ -2085,7 +2206,7 @@
     /* tray below the board */
     let uB = 30, rowsB;
     for(let it = 0; it < 4; it++){
-      rowsB = flowTray(cnt, X, Math.max(4, (W - 2 * pad) / uB), uB, bw, bh, pd);
+      rowsB = flowTray(cnt, X, Math.max(4, (W - 2 * pad) / uB));
       uB = Math.min(aW / ext.w, (W - 2 * pad) / Math.max(.001, maxRW(rowsB)) * .999, (aH - gapPx - sumL(rowsB)) / (ext.h + sumH(rowsB)));
     }
     /* or beside it: try a few widths for the tray */
@@ -2093,7 +2214,7 @@
     [6, 8, 10, 12, 14].forEach(wT => {
       let u = 30, rows;
       for(let it = 0; it < 4; it++){
-        rows = flowTray(cnt, X, Math.max(wT, bw / u + .01, pd ? pd.w / u + .01 : 0), u, bw, bh, pd);
+        rows = flowTray(cnt, X, wT);
         u = Math.min((aW - gapPx) / (ext.w + maxRW(rows)), aH / ext.h, (aH - sumL(rows)) / Math.max(.001, sumH(rows)));
       }
       if(!best || u > best.u) best = { u, rows };
@@ -2114,33 +2235,16 @@
       oy = topM + Math.max(0, (aH - Math.max(matH, tk * trH)) * .45);
       tx0 = ox + matW + gapPx + (1 - tk) * W * .5; ty0 = Math.max(fs * .6, oy + Math.min(0, (matH - trH) / 2));
     }
+    ox += wx; oy += wy; tx0 += wx; ty0 += wy;
     const grp = {}; let y = ty0;
-    G.bar = null; G.pal = null; G.palT = null;
     rows.forEach(r => {
       const rx0 = right ? tx0 : tx0 + (trW - r.w * u) / 2;
-      r.items.forEach(({ it, x }) => {
-        const px = rx0 + x * u;
-        if(it.g === "bar") G.bar = { x:px, y, w:bw, h:bh };
-        else if(it.g === "pal") G.pal = { x:px, y, w:pd.w, h:pd.h };
-        else grp[it.g] = { x:px, y, w:it.w * u, h:it.h * u, d:it.d };
-      });
+      r.items.forEach(({ it, x }) => { grp[it.g] = { x:rx0 + x * u, y, w:it.w * u, h:it.h * u, d:it.d }; });
       y += r.h * u + (r.lab ? labPx : 0) + rgap;
     });
     G.ox = ox; G.oy = oy; G.grp = grp; G.ext = ext;
-    /* the panel's tiles, at its own scale */
-    if(G.pal){
-      const P = G.pal, { pu, xl, pad: pp, gap } = pd, big = xl * pu;
-      const c1 = P.x + pp + big + gap, c2 = c1 + pu + gap, r0 = P.y + pp, r1 = r0 + big + gap * 1.8 + G.fs * 1.05;
-      G.palT = [
-        { k:"sq", s:1, cx:P.x + pp + big / 2, cy:r0 + big / 2, w:big, h:big },
-        { k:"st", s:1, cx:c1 + pu / 2, cy:r0 + big / 2, w:pu, h:big },
-        { k:"un", s:1, cx:c2 + pu / 2, cy:r0 + big - pu / 2, w:pu, h:pu },
-        { k:"st", s:-1, cx:c1 + pu / 2, cy:r1 + big / 2, w:pu, h:big },
-        { k:"un", s:-1, cx:c2 + pu / 2, cy:r1 + big - pu / 2, w:pu, h:pu }
-      ];
-      G.palLab = { x:P.x + pp + big / 2, y:r1 + big / 2, y0:r0 + big + gap * .9 + G.fs * .5 };
-    }
-    G.trayBox = right ? { x0:tx0 - fs * .5, y0:0, x1:W, y1:H } : { x0:0, y0:ty0 - fs * .5, x1:W, y1:H };
+    G.wsIn = { x0:wx, y0:wy, x1:wx + W, y1:wy + H };
+    G.trayBox = right ? { x0:tx0 - fs * .5, y0:wy, x1:wx + ww, y1:wy + wh } : { x0:wx, y0:ty0 - fs * .5, x1:wx + ww, y1:wy + wh };
     if(q.side){ const f = solveFac(); G.frame = { x:ox, y:oy, w:(f.tx * X + Math.abs(f.tn)) * u, h:(f.sx * X + Math.abs(f.sn)) * u }; }
     else G.frame = null;
     G.info = { x:ox + matW / 2, y:oy + matH + fs * 1.6, dy:fs * 2 };
@@ -2194,7 +2298,7 @@
     if(!gp) return { cx:-99, cy:-99, w:dims[0], h:dims[1], rot:0, key:"x" };
     const list = trayT(g), i = Math.max(0, list.indexOf(t)), d = gp.d;
     let dx, dy;
-    if(g === "sq"){ dx = i * .3; dy = i * .3; }
+    if(g === "sq" || g === "qn"){ dx = i * .3; dy = i * .3; }
     else if(g === "sp" || g === "sn"){ dx = (i % d.per) * 1.15; dy = Math.floor(i / d.per) * (X + .35); }
     else { dx = Math.floor(i / d.hr) * 1.12; dy = (i % d.hr) * 1.12; }
     return { cx:gp.x + dx * u + dims[0] / 2, cy:gp.y + dy * u + dims[1] / 2, w:dims[0], h:dims[1], rot:0, key:"t" + g + i };
@@ -2247,7 +2351,8 @@
       if(c.d > L) break;
       if(overlapsT(c.x, c.y, w, h, P, X)) continue;
       const pw = sV(w, X) * u, ph = sV(h, X) * u;
-      if(c.cx + pw / 2 > G.W + 2 || c.cy + ph / 2 > G.H + 2) continue;
+      const B = G.wsIn || { x1:G.W, y1:G.H };
+      if(c.cx + pw / 2 > B.x1 + 2 || c.cy + ph / 2 > B.y1 + 2) continue;
       return c;
     }
     return null;
@@ -2274,8 +2379,8 @@
   }
   const say = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   function trayWords(left){
-    const c = { sq:0, sp:0, sn:0, up:0, un:0 }; left.forEach(t => { c[grpOf(t)]++; });
-    const ws = []; if(c.sq) ws.push(say(c.sq, "square")); if(c.sp) ws.push(say(c.sp, "strip")); if(c.sn) ws.push(say(c.sn, "taken-away strip"));
+    const c = { sq:0, qn:0, sp:0, sn:0, up:0, un:0 }; left.forEach(t => { c[grpOf(t)]++; });
+    const ws = []; if(c.sq) ws.push(say(c.sq, "square")); if(c.qn) ws.push(say(c.qn, "taken-away square")); if(c.sp) ws.push(say(c.sp, "strip")); if(c.sn) ws.push(say(c.sn, "taken-away strip"));
     if(c.up) ws.push(say(c.up, "one")); if(c.un) ws.push(say(c.un, "taken-away one"));
     return ws.length > 1 ? ws.slice(0, -1).join(", ") + " and " + ws[ws.length - 1] : ws[0];
   }
@@ -2285,7 +2390,7 @@
     const fail = (txt, hot) => { if(!silent){ T.msg = { txt, ok:false }; T.hot = hot && hot.length ? new Set(hot.map(t => t.id)) : null; } return null; };
     const left = trayT();
     if(T.pal && !T.tiles.length) return fail("Take tiles from the panel: click a tile to take one, or drag it onto the board.");
-    if(left.length) return fail(T.pal ? `Put every tile on the board, or drag the ones you don't need back to the panel: ${trayWords(left)} ${left.length === 1 ? "is" : "are"} still in the tray.`
+    if(left.length) return fail(T.pal ? `${left.length === 1 ? "The tile" : "The tiles"} ringed in red ${left.length === 1 ? "is" : "are"} still in the tray: put ${left.length === 1 ? "it" : "them"} on the board, or drag ${left.length === 1 ? "it" : "any you don't need"} back to the panel.`
       : `Use every piece: ${trayWords(left)} ${left.length === 1 ? "is" : "are"} still in the tray.`, left);
     const P = T.tiles;
     if(!P.length) return fail("Drag the pieces onto the board.");
@@ -2300,6 +2405,9 @@
       return fail(g && g.bad ? "Not a rectangle yet: line the pieces up in rows and columns." : "Not a rectangle yet: fill the gaps and square off the corners.", g && g.bad);
     }
     const { cols, rows, colOf, rowOf } = g;
+    /* every square in these rectangles is positive: a taken-away one only ever comes with a square to cancel it */
+    const qn = P.filter(t => t.k === "sq" && t.s < 0);
+    if(qn.length) return fail(`No rectangle here needs a taken-away ${MX(l + "²")}: every ${MX(l + "²")} square in it is positive. Drag the ${MX("−" + l + "²")} back to the panel${tally().sq > needOf().A ? ", with a square to cancel it" : ""}.`, qn);
     const cS = cols.map(() => 0), rS = rows.map(() => 0);
     for(const t of P){
       if(t.k !== "st") continue;
@@ -2372,12 +2480,12 @@
     const f = solveFac();
     const vN = Math.abs(f.tn) * f.sx, vS = Math.sign(f.tn) || 1, hN = f.tx * Math.abs(f.sn), hS = Math.sign(f.sn) || 1;
     const pos = (vS > 0 ? vN : 0) + (hS > 0 ? hN : 0), neg = (vS < 0 ? vN : 0) + (hS < 0 ? hN : 0), C = q.k * q.c;
-    if(T.pal) ensureT({ sq:f.sx * f.tx, sp:pos, sn:neg, up:Math.max(C, 0), un:Math.max(-C, 0) });
+    if(T.pal) ensureT({ sq:f.sx * f.tx, qn:0, sp:pos, sn:neg, up:Math.max(C, 0), un:Math.max(-C, 0) });
     else setZero(pos - Math.max(q.k * q.b, 0));
     const cum = n => { const out = [[0, 0]]; n.forEach(t => out.push(sAdd(out[out.length - 1], t === "X" ? [1, 0] : [0, 1]))); return out; };
     const cols = [...Array(f.tx).fill("X"), ...Array(Math.abs(f.tn)).fill("U")], rows = [...Array(f.sx).fill("X"), ...Array(Math.abs(f.sn)).fill("U")];
     const bx = cum(cols), by = cum(rows);
-    const pool = { sq:T.tiles.filter(t => t.k === "sq"), sp:T.tiles.filter(t => t.k === "st" && t.s > 0), sn:T.tiles.filter(t => t.k === "st" && t.s < 0), un:T.tiles.filter(t => t.k === "un") };
+    const pool = { sq:T.tiles.filter(t => t.k === "sq" && t.s > 0), sp:T.tiles.filter(t => t.k === "st" && t.s > 0), sn:T.tiles.filter(t => t.k === "st" && t.s < 0), un:T.tiles.filter(t => t.k === "un") };
     [pool.sp, pool.sn].forEach(a => a.sort((p, r) => (p.z ? 1 : 0) - (r.z ? 1 : 0)));
     let n = 0;
     const put = (t, c, r, o, base, step) => { if(!t) return; t.at = { x:bx[c], y:by[r], o }; t.dl = base + step * n++; t.fd = 560; };
@@ -2422,27 +2530,121 @@
     paintBar(); wake();
   }
 
-  /* ---------------- the buttons beside the tray ---------------- */
+  /* ---------------- the bar along the foot of the workspace ---------------- */
+  const ICO = {
+    tip:'<svg class="tbIco" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v4.9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.25" fill="currentColor"/></svg>',
+    ok:'<svg class="tbIco" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.8 2.8 5.6-6.1" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    bad:'<svg class="tbIco" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 5.4v5.6" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.35" fill="#fff"/></svg>'
+  };
+  ICO.warn = ICO.bad;
+  /* what to do next, when Check has nothing to say */
+  function barNote(){
+    const T = S.T, id = curId();
+    if(T.locked) return null;
+    if(id === "area"){
+      if(!T.pal) return { st:"tip", txt:"Drag the pieces onto the board to start building." };
+      if(!T.tiles.length) return { st:"tip", txt:"Take the tiles for the area from the panel: click a tile, or drag it onto the board." };
+      if(madeArea()) return { st:"ok", txt:"These tiles make the area. Now drag them into one rectangle." };
+      return { st:"tip", txt:"Keep taking tiles until Your tiles shows the area." };
+    }
+    if(T.pal && !madeArea()) return { st:"tip", txt:"Your tiles don't make the area yet: take more from the panel, or drag some back to it." };
+    const q = S.q, l = q.l;
+    const zp = needsZero(q) && q.k * q.c < 0 ? (T.pal ? ` Not enough strips to close it? Take a ${MX(l)} and a ${MX("−" + l)} from the panel: together they make nothing.`
+      : " Not enough strips to close it? Add a zero pair: a strip and a taken-away strip make nothing.") : "";
+    return { st:"tip", txt:"Drag every tile into one rectangle, then press Check." + zp };
+  }
+  let msgSig = "";
   function paintBar(){
     const bar = $("tileBar"), q = S.q, T = S.T;
     const on = tStory() && S.step > 0 && ["area", "build"].includes(curId());
     bar.hidden = !on;
-    if(!on) return;
-    const L = T.locked;
-    $("tbCheck").hidden = L; $("tbAgain").hidden = !L;
-    $("tbFill").hidden = L; $("tbClear").hidden = L;
-    $("tbFill").disabled = !trayT().some(t => t.k === "un");
+    $("app").classList.toggle("building", on);
+    paintPanel(on);
+    if(!on){ msgSig = ""; return; }
+    const L = T.locked, id = curId(), placed = placedT().length;
+    $("tbCheck").hidden = L || id !== "build"; $("tbAgain").hidden = !L;
+    $("tbFill").hidden = L || !placed || !trayT().some(t => t.k === "un");
+    $("tbClear").hidden = L || (T.pal ? !T.tiles.length : !placed && !T.zp);
     $("tbZero").hidden = L || T.pal || !needsZero(q);
     $("tbZn").textContent = T.zp; $("tbZm").disabled = !T.zp;
     /* what the tiles make so far */
-    const sum = $("tbSum"); sum.hidden = !T.pal || L; bar.classList.toggle("pal", !!T.pal && !L);
+    const sum = $("tbSum"); sum.hidden = !T.pal || L;
     if(T.pal && !L){
       const c = tally(), ex = tilesExpr(c), net = netExpr(c), ok = madeArea();
       const html = !T.tiles.length ? `<span class="tbLab">Your tiles</span><span class="tbNone">none yet</span>`
-        : `<span class="tbLab">Your tiles</span><span class="mx">${mh(ex)}</span>` + (ex !== net ? `<span class="mx">${mh(" = " + net)}</span>` : "") + (ok ? `<b class="tbOk">✓ the area</b>` : "");
+        : `<span class="tbLab">Your tiles</span><span class="mx">${mh(ex)}</span>` + (ex !== net ? `<span class="mx">${mh("= " + net)}</span>` : "") + (ok ? `<b class="tbOk">✓ the area</b>` : "");
       if(sum.dataset.sig !== html){ sum.innerHTML = html; sum.dataset.sig = html; }
       sum.classList.toggle("ok", ok);
     }
+    /* the message: what Check found, or what to do next */
+    const M = T.msg ? { st:T.msg.ok === true ? "ok" : T.msg.ok === false ? "bad" : "warn", txt:T.msg.txt, own:true } : barNote();
+    const box = $("tbMsg"), html = M ? ICO[M.st] + `<span class="tbTxt">${M.txt}</span>` : "", sig = (M ? M.st : "") + html;
+    if(sig !== msgSig){
+      const fresh = !!(M && M.own && msgSig);
+      msgSig = sig; box.innerHTML = html; box.className = "tbMsg tmsg " + (M ? M.st : "tip");
+      if(fresh && !reduceMotion){ box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); }
+    }
+    /* a longer message makes the bar taller: lay the board out again so nothing sits under it */
+    if(bar.offsetHeight > (T.bh || 0) + 1) wake();
+  }
+  /* ---------------- the panel of tiles ---------------- */
+  let panSig = "";
+  function tileBtn(p, l){
+    const kk = p.k === "sq" ? "k2" : p.k === "st" ? "k1" : "k0", neg = p.s < 0;
+    const nm = (neg ? "−" : "") + (p.k === "sq" ? LV(l) + "²" : p.k === "st" ? LV(l) : "1"), plain = (neg ? "−" : "") + (p.k === "sq" ? l + "²" : p.k === "st" ? l : "1");
+    const how = p.k === "st" ? (p.o === "h" ? " (lying down)" : " (standing up)") : "";
+    return `<button type="button" class="tpTile ${kk}${neg ? " neg" : ""}" data-k="${p.k}" data-s="${p.s}" data-o="${p.o || "v"}" data-pos="${p.pos}" aria-label="Take a ${neg ? "taken-away " : ""}tile: ${plain}${how}" title="${plain}${how}: click to take one, or drag it onto the board"><span class="tpShape"><span class="tpName">${nm}</span></span></button>`;
+  }
+  function paintPanel(on){
+    const P = $("tilePanel"), T = S.T, pn = G && G.pnl;
+    const show = !!(tStory() && S.step > 0 && T && T.pal && pn && (on || T.tk > .02));
+    if(P.hidden === show) P.hidden = !show;
+    if(!show) return;
+    const l = S.q.l, sig = l + "|" + pn.orient + "|" + pn.help + "|" + pn.slider;
+    if(sig !== panSig){
+      panSig = sig; palC.sig = "";
+      $("tpPos").innerHTML = PAL.filter(p => p.s > 0).map(p => tileBtn(p, l)).join("");
+      $("tpNeg").innerHTML = PAL.filter(p => p.s < 0).map(p => tileBtn(p, l)).join("");
+      $("tpXL").innerHTML = mi(l);
+      P.classList.toggle("top", pn.orient === "top"); P.classList.toggle("noHelp", !pn.help); P.classList.toggle("noX", !pn.slider);
+    }
+    const px = v => Math.round(v) + "px";
+    P.style.left = px(pn.x); P.style.top = px(pn.y); P.style.width = px(pn.w); P.style.height = pn.orient === "top" ? px(pn.h) : ""; P.style.maxHeight = px(pn.h);
+    P.style.setProperty("--pu", pn.pu.toFixed(1) + "px"); P.style.setProperty("--pxl", PXL);
+    P.style.opacity = (tileLayerOp() * clamp(T.tk * 1.4 - .4, 0, 1)).toFixed(3);
+    P.classList.toggle("hot", !!(T.palHot && S.td && S.td.moved));
+    P.classList.toggle("off", !on || T.locked);
+    const sl = $("tpX");
+    if(document.activeElement !== sl){ sl.min = S.R.xlo; sl.max = S.R.xhi; sl.step = "any"; sl.value = S.probe.on && S.probe.val != null ? S.probe.val : S.v; }
+    sl.disabled = !!S.probe.on;
+  }
+  /* a tile taken from the panel: it starts where its button is */
+  function palFrom(el){
+    const svg = $("board"), b = svg.getBoundingClientRect(), r = el.getBoundingClientRect(), kx = G.W / b.width, ky = G.H / b.height, o = el.dataset.o || "v";
+    const w = r.width * kx, h = r.height * ky;
+    return { cx:(r.left + r.width / 2 - b.left) * kx, cy:(r.top + r.height / 2 - b.top) * ky, w:o === "h" ? h : w, h:o === "h" ? w : h, rot:o === "h" ? 90 : 0, k:el.dataset.k, s:+el.dataset.s, o };
+  }
+  function tooMany(){ const T = S.T; if(T.tiles.length < MAXT) return false; T.msg = { txt:"That's plenty of tiles: drag some back to the panel.", ok:null }; paintBar(); return true; }
+  function palStart(el, x, y){
+    if(!canBuild() || tooMany()) return false;
+    const p = palFrom(el), t = newTile(p.k, p.s, { cx:p.cx, cy:p.cy, w:p.w, h:p.h, rot:p.rot });
+    S.td = { t, sx:x, sy:y, moved:false, o:p.o, fx:.5, fy:.5, cand:null, disp:Object.assign({}, t.d), was:null, fromPal:true };
+    return true;
+  }
+  /* from the keyboard: Enter or Space on a panel tile puts one in the tray */
+  function palTake(el){
+    if(!canBuild() || tooMany()) return;
+    const p = palFrom(el); newTile(p.k, p.s, { cx:p.cx, cy:p.cy, w:p.w, h:p.h, rot:p.rot });
+    S.T.msg = null; S.T.hot = null; afterMove();
+  }
+  /* the workspace: a white board on a soft grey surround, while the rectangle is being built */
+  function drawWorkspace(svg){
+    const w = G.ws, T = S.T; if(!w || !T) return;
+    const op = tileLayerOp() * clamp(T.tk * 1.25 - .25, 0, 1);
+    if(op < .01) return;
+    const g = E("g", { opacity:op.toFixed(3) }, svg);
+    E("rect", { x:0, y:0, width:G.W, height:G.H, rx:16, fill:"#eef2f7" }, g);
+    E("rect", { x:w.x, y:w.y, width:w.w, height:w.h, rx:14, fill:"#fff", stroke:"#d6dee9", "stroke-width":1.2 }, g);
   }
 
   /* ---------------- drawing ---------------- */
@@ -2461,7 +2663,8 @@
     if(op < .01){ T.tiles.forEach(t => { const tg = tileTarget(t); t.key = tg.key; t.d = tg; t.an = null; }); return; }
     const g = E("g", { opacity:op.toFixed(3) }, svg);
     const fs = G.fs, dragId = S.td && S.td.moved ? S.td.t.id : null;
-    if(G.pal && G.palT && T.tk > .02) drawPal(g, T.tk);
+    /* the piece being dragged goes on the layer above the panel, so it never slides underneath it */
+    const top = dragId ? E("g", { opacity:op.toFixed(3) }, $("boardTop")) : null;
     const order = T.tiles.filter(t => t.at && t.id !== dragId).concat(T.tiles.filter(t => !t.at && t.id !== dragId)).concat(dragId ? [S.td.t] : []);
     /* where a dragged piece would land */
     if(S.td && S.td.moved && S.td.cand){
@@ -2472,7 +2675,7 @@
       let d;
       if(t.id === dragId){ d = S.td.disp; t.d = d; t.key = null; }
       else d = animTile(t, tileTarget(t), now);
-      const gg = E("g", { transform:`translate(${d.cx.toFixed(1)},${d.cy.toFixed(1)}) rotate(${(d.rot || 0).toFixed(1)})`, "data-tile":t.id, "data-tray":t.at ? null : "1" }, g);
+      const gg = E("g", { transform:`translate(${d.cx.toFixed(1)},${d.cy.toFixed(1)}) rotate(${(d.rot || 0).toFixed(1)})`, "data-tile":t.id, "data-tray":t.at ? null : "1" }, t.id === dragId ? top : g);
       const lifted = t.id === dragId || d.lift;
       if(lifted) E("rect", { x:-d.w / 2 + 3, y:-d.h / 2 + 5, width:d.w, height:d.h, rx:3, fill:"rgba(15,23,42,.18)" }, gg);
       const kk = t.k === "sq" ? "k2" : t.k === "st" ? "k1" : "k0";
@@ -2480,31 +2683,15 @@
       E("rect", { x:-d.w / 2, y:-d.h / 2, width:Math.max(0, d.w), height:Math.max(0, d.h), rx:t.k === "un" ? 1.6 : 2.6,
         fill:t.s < 0 ? "url(#hatch)" : FILL[kk], stroke:hot ? RED : t.s < 0 ? PINK : STROKE[kk], "stroke-width":hot ? 3 : t.k === "un" ? 1.2 : 1.6 }, gg);
       if(t.z) E("rect", { x:-d.w / 2 + 1.8, y:-d.h / 2 + 1.8, width:Math.max(0, d.w - 3.6), height:Math.max(0, d.h - 3.6), rx:2, fill:"none", stroke:"#fff", "stroke-width":1.3, "stroke-dasharray":"2.5 2" }, gg);
-      if(t.k === "sq" && d.w > fs * 2.4 && (!t.at || !trayT("sq").length || true)) mtext(gg, S.q.l + "²", 0, 0, Math.min(fs * 1.2, d.w * .3), TEXT.k2, "middle", null, { "font-weight":"700" });
+      if(t.k === "sq" && d.w > fs * 2.4){
+        const sz = Math.min(fs * 1.2, d.w * .3);
+        if(t.s < 0) E("rect", { x:-sz * 1.05, y:-sz * .6, width:sz * 2.1, height:sz * 1.2, rx:sz * .3, fill:"#fff", stroke:"#fbcfe8", "stroke-width":.8 }, gg);
+        mtext(gg, (t.s < 0 ? "−" : "") + S.q.l + "²", 0, 0, sz, t.s < 0 ? PINKD : TEXT.k2, "middle", null, { "font-weight":"700" });
+      }
       const sw = (d.rot || 0) > 45 ? [d.h, d.w] : [d.w, d.h];
       G.tl.push({ t, x0:d.cx - sw[0] / 2, x1:d.cx + sw[0] / 2, y0:d.cy - sw[1] / 2, y1:d.cy + sw[1] / 2 });
     });
     if(T.busy) wake();
-  }
-
-  function drawPal(svg, tk){
-    const P = G.pal, fs = G.fs, T = S.T, l = S.q.l, hot = T.palHot && S.td && S.td.moved;
-    const g = E("g", { opacity:clamp(tk * 1.6 - .6, 0, 1).toFixed(3), class:"palG" }, svg);
-    E("rect", { x:P.x, y:P.y, width:P.w, height:P.h, rx:12, fill:hot ? "#fef2f2" : "#f8fafc", stroke:hot ? RED : "#cbd5e1", "stroke-width":hot ? 2.2 : 1.3, "stroke-dasharray":hot ? "6 4" : null }, g);
-    const tl = E("title", {}, g); tl.textContent = "Click a tile to take one, or drag it onto the board. Drag a tile back here to put it away.";
-    G.palT.forEach(p => {
-      const kk = p.k === "sq" ? "k2" : p.k === "st" ? "k1" : "k0";
-      const gg = E("g", { transform:`translate(${p.cx.toFixed(1)},${p.cy.toFixed(1)})`, "data-pal":p.k + p.s }, g);
-      E("rect", { x:-p.w / 2, y:-p.h / 2, width:p.w, height:p.h, rx:p.k === "un" ? 1.6 : 2.6, fill:p.s < 0 ? "url(#hatch)" : FILL[kk], stroke:p.s < 0 ? PINK : STROKE[kk], "stroke-width":1.5 }, gg);
-      const txt = (p.s < 0 ? "−" : "") + (p.k === "sq" ? l + "²" : p.k === "st" ? l : "1");
-      /* a take-away tile's name sits on a small white label, so the hatching never runs through it */
-      const sz = p.k === "sq" ? Math.min(fs * 1.05, p.w * .36) : p.s < 0 ? Math.min(fs * .74, (p.w - 3) / 1.4) : Math.min(fs * .82, p.w * .78);
-      if(p.s < 0) E("rect", { x:-sz * .68, y:-sz * .52, width:sz * 1.36, height:sz * 1.04, rx:sz * .3, fill:"#fff", stroke:"#fbcfe8", "stroke-width":.8 }, gg);
-      mtext(gg, txt, 0, 0, sz, p.s < 0 ? PINKD : TEXT[kk], "middle");
-    });
-    const L = G.palLab;
-    mtext(g, hot ? "put it back" : "take away", L.x, L.y, fs * .66, hot ? RED : PINKD, "middle", null, { "font-family":"var(--uiFont)" });
-    if(!hot) mtext(g, "tiles", L.x, L.y0, fs * .66, "#64748b", "middle", null, { "font-family":"var(--uiFont)" });
   }
 
   /* ---------------- dragging the pieces ---------------- */
@@ -2516,14 +2703,6 @@
   }
   function tDown(x, y){
     if(!canBuild()) return false;
-    const p = palHit(x, y);
-    if(p){
-      const T = S.T;
-      if(T.tiles.length >= MAXT){ T.msg = { txt:"That's plenty of tiles: drag some back to the panel.", ok:null }; draw(); return true; }
-      const t = newTile(p.k, p.s, { cx:p.cx, cy:p.cy, w:p.w, h:p.h, rot:0 });
-      S.td = { t, sx:x, sy:y, moved:false, o:"v", fx:.5, fy:.5, cand:null, disp:Object.assign({}, t.d), was:null, fromPal:true };
-      return true;
-    }
     const t = tileHit(x, y); if(!t) return false;
     const d = t.d || tileTarget(t), o = t.at ? t.at.o : "v";
     const W0 = o === "h" ? d.h : d.w, H0 = o === "h" ? d.w : d.h;
@@ -2658,7 +2837,7 @@
     const chipW = chips ? fs * Math.max(5.6, Math.max(...q.pairs.map(p => tw(pairTxt(p) + " → −12"))) * .95 + 2.4) : 0;
     const chipSpan = chips ? fs * 1.1 + chipW : 0;
     const labS = Math.max(tw(q.l + " − " + Math.max(Q, 1)), tw(q.l + " + " + Math.max(Q, 1))) * fs * 1.1;
-    const leftM = fs * 2.5 + labS, rightM = fs * .7;
+    const leftM = fs * 2.5 + labS, rightM = fs * 1.1;
     const topM = fs * 3.3;
     const rectW = x => K * (x + P) + (K - 1) * 1.6, rectH = x => x + Q;
     const nS = K * A, nZ = 2 * Z * K, nU = K * C;
@@ -2720,10 +2899,10 @@
     const hs = mStr(q.h, true);
     const labEm = Math.max(...q.ts.map(t => tw(mStr(t, true) + " ÷ " + fx2(q.h))), tw(q.div ? "One side" : "HCF"));
     const wEm = Math.max(...q.ws.map(w => tw("= " + mStr(w, true))), tw("= " + hs));
-    const tsW = (LW - fs * 1.2) / (labEm * .78 * 1.12 + 1 + nmax * 1.16 + .6 + wEm * .78 * 1.12);
+    const tsW = (LW - fs * 1.2) / (labEm * .78 * 1.2 + 1 + nmax * 1.16 + .6 + wEm * .78 * 1.12);
     const tsH = (LH - fs * 1.4) / (n * 1.75 + 2.6);
     const ts = clamp(Math.min(tsW, tsH), 15, 48), fl = ts * .78;
-    const pad = fs * .6, Lx = pad + labEm * fl * 1.12, tx0 = Lx + .95 * ts;
+    const pad = fs * .6, Lx = pad + labEm * fl * 1.2, tx0 = Lx + .95 * ts;
     const top = (LH - (n * 1.75 + 2.6) * ts) / 2;
     const hbY = Math.max(pad, top) + ts * .9;
     const rowY = i => hbY + ts * 2.25 + i * ts * 1.75;
@@ -3227,9 +3406,11 @@
 
   function renderBoard(){
     const svg = $("board");
+    const top = $("boardTop"); top.textContent = "";
     if(!S.q){ svg.textContent = ""; return; }
     geom();
     svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    top.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
     svg.textContent = "";
     if(S.step === 0) return;
     const d = E("defs", {}, svg);
@@ -3242,6 +3423,7 @@
     const B = sceneOf(S.step);
     const sps = blend(A, B, S.pr);
     G.chips = [];
+    if(S.R.story === "tiles" && S.T) drawWorkspace(svg);
     sps.filter(s => (s.z || 0) < 2).forEach(s => drawSp(svg, s));
     if(S.R.story === "tiles" && S.T) drawTiles(svg);
     sps.filter(s => (s.z || 0) >= 2).forEach(s => drawSp(svg, s));
@@ -3272,7 +3454,13 @@
     put(m, { t:"lbl", id:"pR", cx:x0 + w + e + fs * .9, cy:y0 + h / 2, txt:p.sideS, sz:fs * 1.05, col:ORANGE, anchor:"start", z:5, bg:true, fw:[.3, .6] });
     put(m, { t:"lbl", id:"pB", cx:x0 + w / 2, cy:y0 + h + e + fs * 1.0, txt:p.otherS, sz:fs * 1.05, col:ORANGE, z:5, bg:true, fw:[.3, .6] });
     const txt = id === "perim" ? `P = ${p.P} ${u}` : `${q.l} = 10: ${p.a} × ${p.w} = ${p.area} ${u}², P = ${p.pv} ${u}`;
-    put(m, { t:"pill", id:"pp" + id, cx:x0 + w / 2, cy:Math.min(y0 + h + e + fs * 2.9, G.H - fs * 1.2), txt, sz:fs * 1.0, fill:id === "perim" ? ORANGE : GREEN, z:8, fw:[.4, .8] });
+    /* the pill goes under the shape, or beside it (under the side's label) when there's no room underneath */
+    let pcx = x0 + w / 2, pcy = y0 + h + e + fs * 2.9;
+    if(pcy > G.H - fs * 1.2){
+      const pw = tw(txt.replace(/[‹›]/g, "")) * fs + fs * 1.8, rx = x0 + w + e + fs * .9 + pw / 2;
+      if(rx + pw / 2 <= G.W - 4){ pcx = rx; pcy = y0 + h / 2 + fs * 2.2; } else pcy = G.H - fs * 1.2;
+    }
+    put(m, { t:"pill", id:"pp" + id, cx:pcx, cy:pcy, txt, sz:fs * 1.0, fill:id === "perim" ? ORANGE : GREEN, z:8, fw:[.4, .8] });
   }
   /* a 2 × 2 grid for (sx x + sn)(tx x + tn), centred at (cx, cy) */
   function gridCells(m, f, l, cx, cy, fw0){
@@ -3323,11 +3511,11 @@
     }
     /* the tray's names: what's still in it */
     if(["area", "build"].includes(id) && !T.locked){
-      const names = { sq:n => polyStr([0, 0, n], l), sp:n => cxS(n, l), sn:n => cxS(-n, l), up:n => String(n), un:n => minus(-n) };
+      const names = { sq:n => polyStr([0, 0, n], l), qn:n => polyStr([0, 0, -n], l), sp:n => cxS(n, l), sn:n => cxS(-n, l), up:n => String(n), un:n => minus(-n) };
       Object.keys(G.grp).forEach(g => {
-        const gp = G.grp[g], n = trayT(g).length;
+        const gp = G.grp[g], n = trayT(g).filter(t => !(S.td && S.td.moved && S.td.t === t)).length;
         const txt = n ? names[g](n) : "";
-        if(txt) put(m, { t:"lbl", id:"tl" + g, cx:gp.x + gp.w / 2, cy:gp.y + gp.h + fs * .85, txt, sz:fs * .98, col:g === "sq" ? TEXT.k2 : g[0] === "s" ? (g === "sn" ? PINKD : TEXT.k1) : (g === "un" ? PINKD : TEXT.k0), z:5, fw:[.4, .8] });
+        if(txt) put(m, { t:"lbl", id:"tl" + g, cx:gp.x + gp.w / 2, cy:gp.y + gp.h + fs * .85, txt, sz:fs * .98, col:g === "sq" ? TEXT.k2 : g === "qn" ? PINKD : g[0] === "s" ? (g === "sn" ? PINKD : TEXT.k1) : (g === "un" ? PINKD : TEXT.k0), z:5, fw:[.4, .8] });
       });
     }
     if(id === "none") put(m, { t:"pill", id:"nn", cx:G.info.x, cy:Math.min(G.info.y, G.H - fs * 1.2), txt:"no rectangle closes: it doesn't factorise", sz:fs * .95, fill:RED, ui:true, z:8, fw:[.4, .8] });
@@ -3691,6 +3879,28 @@
   svgEl.addEventListener("pointerup", ev => { if(S.td){ tUp(ptX(ev), ptY(ev)); return; } endDrag(); });
   svgEl.addEventListener("pointercancel", ev => { if(S.td){ const t = S.td.t; S.td = null; t.key = null; wake(); return; } endDrag(); });
   svgEl.addEventListener("dblclick", ev => { if(tDbl(ptX(ev), ptY(ev))) ev.preventDefault(); });
+  /* the panel of tiles: press on one and drag, and the board's own drag takes over (its pointer is handed to the board) */
+  const tpEl = $("tilePanel");
+  tpEl.addEventListener("pointerdown", ev => {
+    const b = ev.target.closest(".tpTile"); if(!b || ev.button !== 0) return;
+    ev.preventDefault();
+    if(!palStart(b, ptX(ev), ptY(ev))) return;
+    try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
+    endVary(false); wake();
+  });
+  tpEl.addEventListener("click", ev => { const b = ev.target.closest(".tpTile"); if(b && ev.detail === 0) palTake(b); });
+  /* Enter or Space on a panel tile takes one (before the page's own keys see it) */
+  tpEl.addEventListener("keydown", ev => {
+    const b = ev.target.closest(".tpTile"); if(!b || (ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault(); ev.stopPropagation(); palTake(b);
+  });
+  $("tpX").addEventListener("input", ev => {
+    if(S.probe.on) return;
+    endVary(false);
+    S.v = clamp(+ev.target.value, S.R.xlo, S.R.xhi);
+    if(!S.dragged){ S.dragged = true; save(); }
+    wake();
+  });
 
   /* =====================================================================
      ONE FRAME, AND THE MOTION
@@ -3717,7 +3927,9 @@
     paintBar();
     const bar = $("tileBar");
     if(bar.hidden || !G || !G.bar) return;
-    bar.style.left = G.bar.x.toFixed(1) + "px"; bar.style.top = G.bar.y.toFixed(1) + "px";
+    /* it sits on the foot of the workspace, whatever its height just now (room is kept for its tallest) */
+    bar.style.width = G.bar.w.toFixed(1) + "px"; bar.style.left = G.bar.x.toFixed(1) + "px";
+    bar.style.top = (G.ws ? G.ws.y + G.ws.h - bar.offsetHeight : G.bar.y).toFixed(1) + "px";
   }
   /* the tiles were locked in (or let go): the words and the working follow the rectangle */
   function onLock(){
@@ -4032,7 +4244,7 @@
     factorQuad, finalOf, rectOf, withSide, prodTxt, perimOf,
     sceneOf, blend, setQuestion, swapQ, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setMode, rework, jump, setMethod, vNow, shell:() => shell,
     tileInit, checkT, lockT, unlockT, solveT, fillOnes, clearT, addZero, dropZero, snapT, tileTarget, tDown, tMove, tUp, tDbl, gridOf, extTarget,
-    makeArea, madeArea, palHit, newTile, tally, inPal
+    makeArea, madeArea, palT, palFrom, newTile, tally, inPal
   };
 })();
 </script>
