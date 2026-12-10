@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "0aedb7b570",
+ "version": "ed8d67f557",
  "files": [
   "./",
   "assessment/exam-builder/app.js",

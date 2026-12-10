@@ -2644,28 +2644,26 @@ function MMTShell(o){
     const aW = W - leftM - rightM, aH = H - topM - botM;
     const sumH = rows => rows.reduce((s, r) => s + r.h, 0), sumL = rows => rows.reduce((s, r) => s + (r.lab ? labPx : 0), 0) + Math.max(0, rows.length - 1) * rgap;
     const maxRW = rows => Math.max(0, ...rows.map(r => r.w));
-    /* tray below the board */
-    let uB = 30, rowsB;
-    for(let it = 0; it < 4; it++){
-      rowsB = flowTray(cnt, X, Math.max(4, (W - 2 * pad) / uB));
-      uB = Math.min(aW / ext.w, (W - 2 * pad) / Math.max(.001, maxRW(rowsB)) * .999, (aH - gapPx - sumL(rowsB)) / (ext.h + sumH(rowsB)));
+    /* the tray is a shelf drawn at its own smaller scale, below the build area or beside it, so taking tiles never shrinks the build area:
+       pick the layout and the biggest tray scale that leave the build area at least 80% of the whole workspace's (else the biggest build area) */
+    const uFull = Math.min(aW / ext.w, aH / ext.h), uMin = Math.max(5, fs * .4);
+    let pick = null;
+    const consider = (right, c, rows) => {
+      const trW = maxRW(rows) * c, trH = sumH(rows) * c + sumL(rows);
+      if(right ? trH > aH : trW > W - 2 * pad) return;
+      const ub = right ? Math.min((aW - gapPx - trW) / ext.w, aH / ext.h) : Math.min(aW / ext.w, (aH - gapPx - trH) / ext.h);
+      const good = ub >= uFull * .8;
+      if(!pick || (good && !pick.good) || (good === pick.good && (good ? c > pick.ut + .5 || (Math.abs(c - pick.ut) <= .5 && ub > pick.ub) : ub > pick.ub))) pick = { right, ut:c, rows, ub, good };
+    };
+    for(let c = Math.min(uFull, fs * 2.6); c >= uMin - .01; c -= 1){
+      consider(false, c, flowTray(cnt, X, Math.max(4, (W - 2 * pad) / c)));
+      [.2, .3, .4].forEach(f => consider(true, c, flowTray(cnt, X, Math.max(3, aW * f / c))));
     }
-    /* or beside it: try a few widths for the tray */
-    let best = null;
-    [6, 8, 10, 12, 14].forEach(wT => {
-      let u = 30, rows;
-      for(let it = 0; it < 4; it++){
-        rows = flowTray(cnt, X, wT);
-        u = Math.min((aW - gapPx) / (ext.w + maxRW(rows)), aH / ext.h, (aH - sumL(rows)) / Math.max(.001, sumH(rows)));
-      }
-      if(!best || u > best.u) best = { u, rows };
-    });
-    const right = best.u > uB * 1.05;
-    const rows = right ? best.rows : rowsB;
-    const uFull = Math.min(aW / ext.w, aH / ext.h);
-    const u = clamp(lerp(uFull, right ? best.u : uB, tk), 6, fs * 3.4);
-    G.u = u; G.right = right;
-    const matW = ext.w * u, matH = ext.h * u, trW = maxRW(rows) * u, trH = sumH(rows) * u + sumL(rows);
+    if(!pick) pick = { right:false, ut:uMin, rows:flowTray(cnt, X, Math.max(4, (W - 2 * pad) / uMin)), ub:uFull };
+    const { right, ut, rows, ub: uB } = pick;
+    const u = clamp(lerp(uFull, Math.min(uB, uFull), tk), 6, fs * 3.4);
+    G.u = u; G.ut = ut; G.right = right;
+    const matW = ext.w * u, matH = ext.h * u, trW = maxRW(rows) * ut, trH = sumH(rows) * ut + sumL(rows);
     let ox, oy, tx0, ty0;
     if(!right){
       ox = leftM + Math.max(0, (aW - matW) / 2);
@@ -2673,15 +2671,15 @@ function MMTShell(o){
       tx0 = Math.max(pad, (W - trW) / 2); ty0 = oy + matH + gapPx + (1 - tk) * H * .5;
     } else {
       ox = leftM + Math.max(0, (aW - matW - tk * (gapPx + trW)) / 2);
-      oy = topM + Math.max(0, (aH - Math.max(matH, tk * trH)) * .45);
-      tx0 = ox + matW + gapPx + (1 - tk) * W * .5; ty0 = Math.max(fs * .6, oy + Math.min(0, (matH - trH) / 2));
+      oy = topM + Math.max(0, (aH - matH) * .45);
+      tx0 = ox + matW + gapPx + (1 - tk) * W * .5; ty0 = topM + Math.max(0, (aH - trH) / 2);
     }
     ox += wx; oy += wy; tx0 += wx; ty0 += wy;
     const grp = {}; let y = ty0;
     rows.forEach(r => {
-      const rx0 = right ? tx0 : tx0 + (trW - r.w * u) / 2;
-      r.items.forEach(({ it, x }) => { grp[it.g] = { x:rx0 + x * u, y, w:it.w * u, h:it.h * u, d:it.d }; });
-      y += r.h * u + (r.lab ? labPx : 0) + rgap;
+      const rx0 = right ? tx0 : tx0 + (trW - r.w * ut) / 2;
+      r.items.forEach(({ it, x }) => { grp[it.g] = { x:rx0 + x * ut, y, w:it.w * ut, h:it.h * ut, d:it.d }; });
+      y += r.h * ut + (r.lab ? labPx : 0) + rgap;
     });
     G.ox = ox; G.oy = oy; G.grp = grp; G.ext = ext;
     G.wsIn = { x0:wx, y0:wy, x1:wx + W, y1:wy + H };
@@ -2735,14 +2733,15 @@ function MMTShell(o){
       const x0 = G.ox + sV(p.x, X) * u, y0 = G.oy + sV(p.y, X) * u, W0 = sV(w, X) * u, H0 = sV(h, X) * u;
       return { cx:x0 + W0 / 2, cy:y0 + H0 / 2, w:dims[0], h:dims[1], rot:t.at.o === "h" ? 90 : 0, key:"m" + sK(p.x) + "|" + sK(p.y) + t.at.o };
     }
-    const g = grpOf(t), gp = G.grp[g];
+    const g = grpOf(t), gp = G.grp[g], ut = G.ut || u;
     if(!gp) return { cx:-99, cy:-99, w:dims[0], h:dims[1], rot:0, key:"x" };
+    const k = ut / u; dims[0] *= k; dims[1] *= k;
     const list = trayT(g), i = Math.max(0, list.indexOf(t)), d = gp.d;
     let dx, dy;
     if(g === "sq" || g === "qn"){ dx = i * .3; dy = i * .3; }
     else if(g === "sp" || g === "sn"){ dx = (i % d.per) * 1.15; dy = Math.floor(i / d.per) * (X + .35); }
     else { dx = Math.floor(i / d.hr) * 1.12; dy = (i % d.hr) * 1.12; }
-    return { cx:gp.x + dx * u + dims[0] / 2, cy:gp.y + dy * u + dims[1] / 2, w:dims[0], h:dims[1], rot:0, key:"t" + g + i };
+    return { cx:gp.x + dx * ut + dims[0] / 2, cy:gp.y + dy * ut + dims[1] / 2, w:dims[0], h:dims[1], rot:0, key:"t" + g + i };
   }
   function animTile(t, tg, now){
     if(t.key !== tg.key){
