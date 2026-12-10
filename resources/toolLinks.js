@@ -3479,6 +3479,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "special products", "difference of squares", "perfect squares", "non-monic", "completing the square"]
     },
     {
+      title: "Special Products",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/special-products/",
+      ideas: ["special-products"],
+      note: "Prove the three special products with pictures: (a + b)\u00b2 as a square of four pieces, (a \u2212 b)\u00b2 as a square with two strips taken away and the corner given back, and a\u00b2 \u2212 b\u00b2 cut and turned into an (a + b)(a \u2212 b) rectangle. Then use them both ways: expand, factorise, mental arithmetic (103\u00b2, 47 \u00d7 53) and spot which pattern fits. Drag a and b, or test with numbers.",
+      tags: ["special products", "perfect squares", "difference of two squares", "difference of squares", "expand", "factorise", "binomial products", "proof", "area model", "mental arithmetic", "spot the pattern", "(a+b)^2", "(a-b)^2", "a^2-b^2", "stage 5", "path"]
+    },
+    {
+      title: "Complete the Square (Completed square form tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1",
+      ideas: ["special-products"],
+      note: "The perfect square run backwards: x\u00b2 + 6x + 4 becomes (x + 3)\u00b2 \u2212 5 as an area, with the corner added and taken away as a zero pair, a \u2260 1 taken outside the bracket, the tempting mistake, and the smallest value as the square shrinks to nothing.",
+      tags: ["complete the square", "completing the square", "completed square form", "perfect square", "special products", "turning point", "minimum value", "area model", "algebra tiles", "zero pairs", "stage 5", "path"]
+    },
+    {
       title: "Factorising: the Area Model (Non-monic tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/factorising/?tab=3",
@@ -4201,7 +4217,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/",
       ideas: ["binomial-monic"],
-      note: "Where (x + p)\u00b2 comes from, as an area: the corner piece that completes the square is b\u00b2/4, seen rather than remembered.",
+      note: "Where (x + h)\u00b2 comes from, as an area: halve the strip, make an L, and the corner that completes the square is (b/2)\u00b2, seen rather than remembered. Three tabs: completed square form (with the smallest value), solve (a difference of two squares as another way), and prove the quadratic formula. Drag x and the corner stays the same.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "expanding", "factorising", "perfect square", "identity", "stage 5"]
     },
     {
@@ -4393,11 +4409,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "quadratic equations", "cubic equations", "inequalities"]
     },
     {
-      title: "Complete the Square",
+      title: "Complete the Square (Solve tab)",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/complete-the-square/",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2",
       ideas: ["monic-quadratic"],
-      note: "Solve a monic quadratic by literally building the square: halve the x-term, put the two halves on two sides, and click the gap to complete it. Handles positive and negative b, and makes the second solution its own step.",
+      note: "Solve by completing the square, as a balance: the corner is added to both sides, the right side becomes a square too, and square rooting both sides gives two answers (or one, or none, and why). Whole-number, surd and no-real-solution questions; a \u2260 1 divided out first; the one-side and one-answer mistakes; and another way through the difference of two squares.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "monic", "roots", "positive and negative b", "second solution", "stage 5"]
     },
     {
@@ -4427,11 +4443,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
     },
     {
-      title: "Complete the Square",
+      title: "Complete the Square (Prove the formula tab)",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/complete-the-square/",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3",
       ideas: ["quadratic-methods"],
-      note: "The tile build for monic quadratics, plus a Prove the formula mode that runs the same eight moves on ax\u00b2 + bx + c = 0 and lands on the quadratic formula.",
+      note: "The same moves on ax\u00b2 + bx + c = 0: take c across, divide by a, complete the square, one fraction over 4a\u00b2, square root both sides, and the quadratic formula lands; then the discriminant as the area of the square on the right (two, one or no real answers). The Solve tab does it with numbers.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "quadratic formula", "proof", "derivation", "discriminant", "non-monic", "stage 5"]
     },
     {

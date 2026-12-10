@@ -253,6 +253,12 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/algebra/complete-the-square/": [
     "/worksheet-creators/stage-5/algebra/complete-the-square.html"
   ],
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2": [
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html"
+  ],
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/": [
     "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
     "/flip-cards/unit-circle-related-angles.html",

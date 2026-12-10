@@ -1,0 +1,2210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Complete the Square | Mills Maths Tools</title>
+  <meta name="description" content="Complete the square as an area: halve the x strip, make an L, and fill the corner. Write any quadratic as a square plus or minus a bit, solve quadratic equations, and prove the quadratic formula, with x any length." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Complete the Square, rebuilt in the family (2026-12-10) ================= */
+    :root{ --mathFont:"Cambria Math","STIX Two Math","Latin Modern Math","Asana Math",Cambria,"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",Georgia,serif; --mathWeight:500;
+      --k2:#6d28d9; --k2F:#ddd6fe; --k2S:#7c3aed; --k1:#1d4ed8; --k1F:#bfdbfe; --k1S:#2563eb; --k0:#92400e; --k0F:#fde68a; --k0S:#d97706;
+      --take:#be185d; --takeS:#db2777; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); }
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:var(--mathWeight); padding:0 .03em; }
+    html.malpha i.lv{ font-style:normal; padding:0; }
+    .mx{ font-family:var(--mathFont); font-weight:var(--mathWeight); white-space:nowrap; }
+    .k0{ color:var(--k0); } .k1{ color:var(--k1); } .k2{ color:var(--k2); } .kT{ color:var(--take); }
+    .ca{ color:var(--k2); background:rgba(124,58,237,.1); border-radius:.3em; padding:0 .18em; }
+    .cb{ color:var(--k0); background:rgba(217,119,6,.13); border-radius:.3em; padding:0 .18em; }
+    .nw{ white-space:nowrap; }
+    .fr{ display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; font-size:.84em; margin:0 .1em; line-height:1.08; text-align:center; position:relative; top:-.06em; }
+    .fr > .fn{ border-bottom:.065em solid currentColor; padding:0 .14em .04em; }
+    .fr > .fd{ padding:.04em .14em 0; }
+    /* an inline-block keeps the radicand's own baseline (a flex box takes the tick's bottom and rides high) */
+    .rad{ display:inline-block; position:relative; padding-left:.58em; vertical-align:baseline; }
+    .rad > .rt{ position:absolute; left:0; top:0; width:.62em; height:100%; overflow:visible; }
+    .rad > .ri{ display:inline-block; border-top:.065em solid currentColor; padding:.08em .1em 0 .06em; }
+    .sq{ color:var(--ans); } .tk{ color:var(--take); }
+    .wl.alt{ color:var(--line); } .wl.alt .wx{ font-size:.92em; }
+    .wl.chk{ font-size:.82em; color:var(--ans); }
+    .wl.noteA{ font-family:var(--uiFont); font-weight:900; font-size:.8em; }
+    .wl .disc{ font-size:.86em; color:var(--line); }
+    #board text.mt{ font-family:var(--mathFont); font-weight:var(--mathWeight); }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board .grab{ cursor:ew-resize; }
+
+    /* the board: the statement on top, the figure, and (factorise) the pattern card */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; position:relative; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+    .stmt2{ position:absolute; left:0; right:0; top:0; z-index:3; text-align:center; pointer-events:none; padding-top:2px; }
+    .stmtQ{ font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); font-size:clamp(1.5rem,2.6vw,2.35rem); line-height:1.15; white-space:nowrap; }
+    .stmtQ .eqA{ color:var(--ans); }
+    .stmtQ .eqQ{ color:var(--line-soft); }
+    .stmtQ .eqS{ color:var(--ans); }
+    .stmtQ .eqN{ color:var(--mis); font-family:var(--uiFont); font-weight:900; font-size:.55em; vertical-align:.25em; margin-left:.4em; }
+    .stmt2{ display:flex; justify-content:center; align-items:center; flex-wrap:wrap; column-gap:16px; row-gap:4px; padding-left:8px; padding-right:8px; }
+    .tw{ font-style:normal; margin:0 .18em; }
+    .abRow{ display:flex; justify-content:center; gap:8px; font-size:clamp(.92rem,1.2vw,1.1rem); }
+    .abRow:empty{ display:none; }
+    .abChip{ font-family:var(--mathFont); font-weight:var(--mathWeight); border-radius:999px; padding:1px 12px; white-space:nowrap; transition:opacity .3s ease; }
+    .abChip.a{ background:rgba(124,58,237,.12); color:var(--k2); box-shadow:inset 0 0 0 1.5px rgba(124,58,237,.35); }
+    .abChip.b{ background:rgba(217,119,6,.14); color:var(--k0); box-shadow:inset 0 0 0 1.5px rgba(217,119,6,.38); }
+    .abChip.h{ background:rgba(217,119,6,.14); color:var(--k0); box-shadow:inset 0 0 0 1.5px rgba(217,119,6,.38); }
+    .abChip.n{ background:#f1f5f9; color:var(--muted); font-family:var(--uiFont); font-weight:800; font-size:.85em; }
+    .stmtQ .qa{ border-radius:.25em; transition:background-color .35s ease, box-shadow .35s ease; }
+    .showAB .stmtQ .qa{ background:rgba(124,58,237,.12); box-shadow:0 0 0 .06em rgba(124,58,237,.35); color:var(--k2); }
+    .showAB .stmtQ .qb{ background:rgba(217,119,6,.14); box-shadow:0 0 0 .06em rgba(217,119,6,.38); color:var(--k0); }
+
+
+
+
+    /* the working: the side panel's only card */
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1400px,95vw); height:min(84vh,820px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.2em; }
+    .wl{ display:flex; align-items:baseline; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%; transition:background-color .3s ease, box-shadow .3s ease; line-height:1.35; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); } .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.note{ font-size:.7em; color:var(--line); }
+    .wl.wr{ font-size:.8em; width:auto; white-space:normal; }
+    .wl.wr .wx{ white-space:normal; }
+    .wl.noteR{ font-family:var(--uiFont); font-weight:900; font-size:.62em; color:var(--mis); }
+    .wl .tm{ transition:opacity .25s ease; }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.45; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .mx{ color:var(--ink); font-size:1.08em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1280px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own, and try a number */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; flex:0 0 auto; }
+    .ownBtn span{ white-space:nowrap; }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    .ownBtn:hover:not(:disabled), .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .app.tightC .modeBtn:not([aria-selected="true"]) .txt{ display:none; }
+    .app.tightC .modeBtn:not([aria-selected="true"]){ padding-right:8px; }
+    .app.tightD .modeBtn .txt{ display:none; }
+    .app.tightD .modeBtn{ padding-right:8px; }
+    .boardTop{ z-index:8; }
+    /* Try a number sits on the right of the board, and the board makes room for it */
+    @media (min-width:641px){
+      .topRight{ position:relative; }
+      .topRight > .ownWrap:has(#testPop){ position:static; }
+      .testPop{ right:0; top:calc(100% + 8px); }
+      .app.testOn .stmt2{ right:var(--side,0px); }
+    }
+    .qAva svg{ width:34px; height:34px; display:block; }
+    .qSub .mx{ font-size:1.08em; color:var(--ink); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:370px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:48px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:var(--mathWeight); font-size:1.35rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    @keyframes shake{ 0%,100%{ transform:none } 25%{ transform:translateX(-5px) } 75%{ transform:translateX(5px) } }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:.98rem; padding:4px 9px; }
+    .ownPrev{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.3rem; color:var(--ink); text-align:center; min-height:1.5em; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+    .testPop{ left:auto; right:0; width:440px; max-height:min(570px, calc(100vh - 190px)); overflow:auto; gap:9px; }
+    .testPop .pHead{ display:flex; align-items:center; gap:8px; margin:0; }
+    .testPop .pTitle{ margin-right:auto; }
+    .popX{ appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; font-size:1.2rem; font-weight:900; cursor:pointer; line-height:1; }
+    .popX:hover{ background:#e2e8f0; color:var(--ink); }
+    .probeX{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:4px 11px; font-weight:900; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .probeX[hidden]{ display:none; }
+    .tNote{ margin:0; font-size:.82rem; font-weight:750; color:var(--muted); line-height:1.42; }
+    .tNote .warn{ color:var(--orange-dark, #c2410c); }
+    .tIn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .tVar{ display:inline-flex; align-items:center; gap:6px; font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.35rem; color:var(--ink); }
+    .tVar .numIn{ width:3.1em; height:42px; font-size:1.3rem; }
+    .tGo{ margin-left:auto; appearance:none; border:none; border-radius:12px; padding:10px 15px; font-weight:950; font-size:.9rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 8px 18px rgba(37,99,235,.25); }
+    .tChips{ display:flex; gap:6px; flex-wrap:wrap; }
+    .tChips .chipBtn{ font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1rem; padding:5px 10px; }
+    .tWrap{ max-height:210px; min-height:60px; overflow:auto; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .tTab{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); }
+    .tTab th{ position:sticky; top:0; z-index:1; background:#f8fafc; font-size:.95rem; font-weight:var(--mathWeight); padding:7px 6px; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+    .tTab td{ text-align:center; padding:7px 6px; font-size:1.08rem; border-top:1px solid #eef2f6; cursor:pointer; white-space:nowrap; }
+    .tTab tbody tr:hover td{ background:#f8fafc; } .tTab tr.sel td{ background:#eef2ff; }
+    .tTab th.an{ color:var(--ans); } .tTab th.ms, .tTab td.ms{ color:var(--mis); }
+    .tTab .ok{ color:var(--ans); font-family:var(--uiFont); font-size:.78em; font-weight:950; margin-left:.3em; }
+    .tTab .hid{ color:var(--line-soft); }
+    .tTab td.empty{ cursor:default; font-family:var(--uiFont); font-size:.82rem; font-weight:750; color:var(--line-soft); padding:16px 12px; white-space:normal; }
+    .tWork{ padding:9px 11px; border-radius:13px; background:#f8fafc; border:1px solid var(--border); font-family:var(--mathFont); font-weight:var(--mathWeight); font-size:1.02rem; color:var(--line); line-height:1.5; }
+    .tWork[hidden]{ display:none; }
+    .tWork .row + .row{ margin-top:4px; }
+    .tWork .lbl{ font-family:var(--uiFont); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:950; color:var(--line-soft); display:block; }
+    .tWork .both{ font-family:var(--uiFont); font-size:.84rem; font-weight:900; color:var(--ans); }
+    .tWork .warn{ font-family:var(--uiFont); font-size:.8rem; font-weight:850; color:#c2410c; }
+
+    /* the question card */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(780px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--k2S),var(--k1S),var(--k0S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--k2S),var(--k1S)); box-shadow:0 8px 18px rgba(37,99,235,.35); flex:0 0 auto;
+      font-family:var(--mathFont); font-weight:700; font-size:1.05rem; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px; background:#f5f3ff; color:var(--k2); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); font-size:clamp(2.3rem,6.6vw,4.1rem); line-height:1.1; white-space:nowrap; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px; font-weight:900; font-size:.9rem; cursor:pointer; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:var(--mathWeight); color:var(--ink); line-height:1.15; pointer-events:none; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+
+    @keyframes hpulse{ 0%{ transform:scale(1); opacity:.5; } 100%{ transform:scale(2.2); opacity:0; } }
+    .hPulse{ transform-box:fill-box; transform-origin:center; animation:hpulse 1.7s ease-out infinite; }
+    @media (prefers-reduced-motion:reduce){ .hPulse{ animation:none; opacity:0; } }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(340px,64vw,560px); }
+      .workCard{ flex:none; min-height:260px; }
+    }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(380px,112vw,560px); } }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } .qTag{ display:none; }
+      .ownPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; max-height:76vh; overflow:auto; } }
+    #toolsMenu{ max-height:calc(100dvh - 86px); overflow:auto; width:min(420px, 92vw); }
+    #toolsMenu .toolLink{ padding:8px 12px; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Complete the Square</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">Questions</div>
+            <label class="selRow"><span>Numbers</span>
+              <select id="numSel" aria-label="The x term">
+                <option value="even">Even x terms: whole halves</option>
+                <option value="any">Odd too: halves like 5/2</option>
+              </select>
+            </label>
+            <label class="selRow"><span>x² term</span>
+              <select id="leadSel" aria-label="The number in front of x²">
+                <option value="1">x² only</option>
+                <option value="a">Sometimes 2x², 3x²: take it out first</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Answers (Solve)</span>
+              <select id="ansSel" aria-label="The answers to Solve">
+                <option value="mix">A mix: whole, surds, one, none</option>
+                <option value="whole">Whole numbers</option>
+                <option value="surd">Surds too</option>
+              </select>
+            </label>
+            <label class="selRow"><span>Equations as</span>
+              <select id="eqSel" aria-label="How the equation is written">
+                <option value="mix">A mix</option>
+                <option value="zero">x² + bx + c = 0</option>
+                <option value="move">x² + bx = d</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="sw"><input type="checkbox" id="misconToggle" checked><span class="track"></span><span>Show the tempting mistake</span></label>
+            <label class="sw"><input type="checkbox" id="minToggle" checked><span class="track"></span><span>The smallest value (Completed square form)</span></label>
+            <label class="sw"><input type="checkbox" id="bridgeToggle" checked><span class="track"></span><span>Another way: a difference of two squares (Solve)</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
+          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/complete-the-square.html">Worksheet Creator<small>Printable A4: the area model, completed square form, solve, use it</small></a>
+            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/equations-c/">Whole-topic Worksheet<small>Equations C, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/equations-c.html">Whole-topic Quiz<small>Equations C</small></a>
+            <div class="menuRule" role="separator"></div>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/special-products/">Special Products<small>Prove (a + b)², (a − b)² and (a + b)(a − b) with moving pictures</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/factorising/">Factorising<small>The area given, the sides found, with algebra tiles</small></a>
+            <a class="toolLink" href="/interactive-tools/stage-5/algebra/expanding-brackets/">Expanding Brackets<small>Any binomial product as a rectangle</small></a>
+          </nav>
+        </div>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What to do">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Completed square form (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 3h13v13H3z"/><path d="M16 16h5v5h-5z" stroke-dasharray="2.4 1.8"/></svg></span>
+              <span class="txt">Completed square form<small>a square, plus or minus a bit</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Solve (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10v10H3z"/><path d="M16 9h5M16 12h5"/><path d="M3 20h18" opacity=".5"/></svg></span>
+              <span class="txt">Solve<small>quadratic equations</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Prove the formula (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M8 4.5l2 4 3-6h6"/><path d="M9 16.5h6M9 20h6" opacity=".55"/></svg></span>
+              <span class="txt">Prove the formula<small>for ax² + bx + c = 0</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag">MA5-EQU-P-02</span>
+            <button class="ownBtn" id="varyBtn" type="button" title="Watch x change (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span id="varyTxt">Vary</span></button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="testBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Try a number (T)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7 21M17 3l-2 18M4 8.5h16M3 15.5h16"/></svg>
+                <span id="testBtnTxt">Try a number</span>
+              </button>
+              <div class="ownPop testPop" id="testPop" hidden aria-label="Try a number">
+                <div class="pHead"><span class="pTitle">Try a number</span>
+                  <button class="probeX" id="probeX" type="button" hidden title="Let x be any length again (Esc)">&times; Any x</button>
+                  <button class="popX" id="testX" type="button" aria-label="Close" title="Close (Esc)">&times;</button></div>
+                <p class="tNote" id="tNote"></p>
+                <div class="tIn" id="tIn"></div>
+                <div class="tChips" id="tChips"></div>
+                <div class="tWrap" id="tWrap"><table class="tTab" id="tTab"></table></div>
+                <div class="tWork" id="tWork" hidden></div>
+              </div>
+            </div>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle">Your own question</div>
+                <input id="ownIn" type="text" autocomplete="off" spellcheck="false" aria-label="A quadratic, or a quadratic equation" placeholder="x² + 6x + 4">
+                <div class="ownPrev" id="ownPrev"></div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote">A quadratic goes to Completed square form; an equation (with =) goes to Solve. Type ^2 or ² for a square.</p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The quadratic as an area"></svg>
+            <div class="stmt2" id="stmt"><div class="stmtQ" id="stmtQ"></div><div class="abRow" id="abRow"></div></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+            <div class="wNote" id="wNote"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Completed square form</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"><span class="nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="nw" id="qFlyIn"></span></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => b <= a ? (p >= b ? 1 : 0) : clamp((p - a) / (b - a), 0, 1);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; };
+  const shuffle = a => { const r = a.slice(); for(let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+
+  /* =====================================================================
+     TYPE. Letters are drawn as Word's equation editor draws them: from the
+     math-italic alphabet when the font has it (MALPHA), else CSS italic.
+     Maths is a plain string with two tokens:
+       ⟨N¦D⟩   a fraction (N over D)
+       √⟪R⟫    a square root with its vinculum over R
+     (F() and R() write them). It is turned into HTML (MH), SVG (svgMath)
+     or plain text (PT) at the last moment.
+     ===================================================================== */
+  function mathItalic(str){
+    let out = "";
+    for(const ch of String(str)){
+      const c = ch.codePointAt(0);
+      if(ch === "h") out += "ℎ";
+      else if(c >= 97 && c <= 122) out += String.fromCodePoint(0x1D44E + c - 97);
+      else out += ch;
+    }
+    return out;
+  }
+  const MATH_STACK = '"Cambria Math","STIX Two Math","Latin Modern Math","Asana Math",Cambria,"Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",Georgia,serif';
+  const MALPHA = (() => { try {
+    const cx = document.createElement("canvas").getContext("2d"); cx.font = "100px " + MATH_STACK;
+    const real = cx.measureText("\u{1D465}\u{1D44E}\u{1D44F}\u{1D450}").width, gone = cx.measureText("").width;
+    const ok = real > 0 && gone > 0 && Math.abs(real - gone) > 1;
+    if(ok) document.documentElement.classList.add("malpha");
+    return ok;
+  } catch(e){ return false; } })();
+  const mi = l => MALPHA ? mathItalic(l) : l;
+  const LV = l => `<i class="lv">${mi(l)}</i>`;
+  const F = (n, d) => `⟨${n}¦${d}⟩`;
+  const R = x => `√⟪${x}⟫`;
+  const pw2 = s => /[⟨√]/.test(s) ? `(${s})²` : `${s}²`;
+  /* parse the tokens into nodes: { t:"s", s } | { t:"f", n, d } | { t:"r", r } */
+  function mparse(s){
+    s = String(s);
+    const out = []; let i = 0, buf = "";
+    const flush = () => { if(buf){ out.push({ t:"s", s:buf }); buf = ""; } };
+    const grab = (open, close, from) => { let d = 0; for(let j = from; j < s.length; j++){ if(s[j] === open) d++; else if(s[j] === close){ d--; if(d === 0) return j; } } return s.length; };
+    while(i < s.length){
+      const ch = s[i];
+      if(ch === "⟨"){
+        flush(); const j = grab("⟨", "⟩", i), body = s.slice(i + 1, j);
+        let d = 0, cut = -1;
+        for(let k = 0; k < body.length; k++){ const c = body[k]; if(c === "⟨" || c === "⟪") d++; else if(c === "⟩" || c === "⟫") d--; else if(c === "¦" && d === 0){ cut = k; break; } }
+        out.push({ t:"f", n:mparse(cut < 0 ? body : body.slice(0, cut)), d:mparse(cut < 0 ? "" : body.slice(cut + 1)) });
+        i = j + 1;
+      } else if(ch === "√" && s[i + 1] === "⟪"){
+        flush(); const j = grab("⟪", "⟫", i + 1);
+        out.push({ t:"r", r:mparse(s.slice(i + 2, j)) });
+        i = j + 1;
+      } else { buf += ch; i++; }
+    }
+    flush();
+    return out;
+  }
+  const esc0 = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const RADSVG = `<svg class="rt" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.6 11.2 L2.8 9.6 L5.4 18.6 L9.6 0.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  function mhNodes(ns){
+    /* letters are pronumerals, but "or", "only" … are words: upright. Escape AFTER, or "&gt;" grows italic letters */
+    return ns.map(n => n.t === "s" ? n.s.replace(/\b(or|and|only|when)\b|([a-z])|([&<>])/g, (m, w, l, e) => w ? `<span class="tw">${w}</span>` : l ? LV(l) : esc0(e))
+      : n.t === "f" ? `<span class="fr"><span class="fn">${mhNodes(n.n)}</span><span class="fd">${mhNodes(n.d)}</span></span>`
+      : `<span class="rad">${RADSVG}<span class="ri">${mhNodes(n.r)}</span></span>`).join("");
+  }
+  /* a maths string as HTML */
+  const MH = s => mhNodes(mparse(s));
+  const MX = s => `<span class="mx">${MH(s)}</span>`;
+  /* as plain text: fractions (N)/(D), roots sqrt(R) */
+  function ptNodes(ns){ return ns.map(n => n.t === "s" ? n.s : n.t === "f" ? `(${ptNodes(n.n)})/(${ptNodes(n.d)})` : `sqrt(${ptNodes(n.r)})`).join(""); }
+  const PT = s => ptNodes(mparse(s));
+  /* a rough width in ems (for fitting labels before drawing) */
+  function emNodes(ns){
+    return ns.reduce((w, n) => w + (n.t === "s" ? [...n.s].reduce((v, ch) => v + (ch === " " ? .26 : /[−+=×±]/.test(ch) ? .72 : /[()]/.test(ch) ? .36 : /[²³⁴]/.test(ch) ? .38 : .56), 0)
+      : n.t === "f" ? Math.max(emNodes(n.n), emNodes(n.d)) * .74 + .2 : emNodes(n.r) + .62), 0);
+  }
+  const emW = s => emNodes(mparse(s));
+  const hasTok = s => /[⟨⟪]/.test(String(s));
+  /* SVG text segments of a run: [{t, it}] */
+  function segsOf(s){
+    const out = [];
+    for(const ch of String(s)){
+      const it = ch >= "a" && ch <= "z";
+      const t = it ? mi(ch) : ch;
+      const last = out[out.length - 1];
+      if(last && last.it === it) last.t += t; else out.push({ t, it });
+    }
+    return out;
+  }
+  /* numbers: 10 000 (a thin space from five digits on), negatives with a real minus */
+  function nfmt(n){
+    const neg = n < 0, a = Math.abs(n);
+    let s = String(Math.round(a * 1e9) / 1e9);
+    if(a >= 10000 && Number.isInteger(a)) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (neg ? "−" : "") + s;
+  }
+
+  /* =====================================================================
+     EXACT NUMBERS. A fraction is { n, d } with d > 0 and no common factor.
+     A surd answer is written from p + q√r over a denominator.
+     ===================================================================== */
+  const Fr = (n, d) => { d = d == null ? 1 : d; if(d < 0){ n = -n; d = -d; } const g = gcd(n, d) || 1; return { n:n / g, d:d / g }; };
+  const fA = (a, b) => Fr(a.n * b.d + b.n * a.d, a.d * b.d);
+  const fS = (a, b) => Fr(a.n * b.d - b.n * a.d, a.d * b.d);
+  const fM = (a, b) => Fr(a.n * b.n, a.d * b.d);
+  const fD = (a, b) => Fr(a.n * b.d, a.d * b.n);
+  const fN = a => Fr(-a.n, a.d);
+  const fV = a => a.n / a.d;
+  const fInt = a => a.d === 1;
+  const fAbs = a => Fr(Math.abs(a.n), a.d);
+  const fEq = (a, b) => a.n === b.n && a.d === b.d;
+  /* written: 3, −5, ⟨5¦2⟩, −⟨21¦4⟩ */
+  const fW = a => (a.n < 0 ? "−" : "") + (a.d === 1 ? nfmt(Math.abs(a.n)) : F(nfmt(Math.abs(a.n)), nfmt(a.d)));
+  /* the square root of a fraction, if it is one */
+  function fSqrt(a){
+    if(a.n < 0) return null;
+    const rn = Math.round(Math.sqrt(a.n)), rd = Math.round(Math.sqrt(a.d));
+    return rn * rn === a.n && rd * rd === a.d ? Fr(rn, rd) : null;
+  }
+  /* √n = m√r with r square-free */
+  function simpSurd(n){ let m = 1, r = n; for(let k = 2; k * k <= r; k++){ while(r % (k * k) === 0){ r /= k * k; m *= k; } } return { m, r }; }
+  /* the side of a square of area k, as simple as it goes: 7/4 → √7/2, 8 → 2√2, 1/2 → √2/2 */
+  function rootW(k){
+    if(k.n < 0) return R(fW(k));
+    const sq = fSqrt(k); if(sq) return fW(sq);
+    const dd = Math.round(Math.sqrt(k.d)), sqd = dd * dd === k.d;
+    const s = simpSurd(sqd ? k.n : k.n * k.d);
+    let m = s.m, den = sqd ? dd : k.d;
+    const g = gcd(m, den); m /= g; den /= g;
+    const top = (m === 1 ? "" : nfmt(m)) + R(nfmt(s.r));
+    return den === 1 ? top : F(top, nfmt(den));
+  }
+  /* "a sum of terms" written with real minus signs: ["x²", "−6x", "+4"] parts already signed */
+  const joinS = parts => parts.filter(p => p !== "" && p != null).map((p, i) => i === 0 ? p : p.startsWith("−") ? " − " + p.slice(1) : " + " + p.replace(/^\+/, "")).join("");
+  /* a coefficient in front of x: 1 → "", −1 → "−", 2 → "2" */
+  const coefX = (c, v) => c === 1 ? v : c === -1 ? "−" + v : nfmt(c) + v;
+  /* ax² + bx + c written */
+  function quadW(a, b, c, letter){
+    const x = letter || "x";
+    return joinS([coefX(a, x + "²"), b ? coefX(b, x) : "", c ? nfmt(c) : ""]);
+  }
+  /* x + h, x − h with h a fraction */
+  const xh = h => h.n === 0 ? "x" : `x ${h.n < 0 ? "−" : "+"} ${fW(fAbs(h))}`;
+  /* a term with a fraction value, signed: + ⟨5¦4⟩ or − 3 */
+  const sgnW = v => (v.n < 0 ? "− " : "+ ") + fW(fAbs(v));
+
+  /* =====================================================================
+     QUESTIONS.
+       tab 1 (form):  ax² + bx + c  =  a(x + h)² + q          h = b/2a, q = c − b²/4a
+       tab 2 (solve): ax² + bx + c = 0, or ax² + bx = d        → (x + h)² = k, k = h² − c/a
+       tab 3 (proof): ax² + bx + c = 0, all letters
+     The picture is always the monic inside: x² + Bx with B = b/a.
+     q = { tab, a, b, c, form ("zero" | "move"), d (for move), B, h, h2, C, k, q, ... }
+     ===================================================================== */
+  function derive(q){
+    q.B = Fr(q.b, q.a); q.C = Fr(q.c, q.a);
+    q.h = fD(q.B, Fr(2)); q.h2 = fM(q.h, q.h);
+    q.qv = fS(Fr(q.c), fM(Fr(q.a), q.h2));            /* form: a(x + h)² + q */
+    q.qin = fS(q.C, q.h2);                              /* the inside: (x + h)² + qin */
+    q.k = fS(q.h2, q.C);                                /* solve: (x + h)² = k */
+    q.sq = q.k.n >= 0 ? fSqrt(q.k) : null;
+    return q;
+  }
+  /* the solutions, written, and their values */
+  function sols(q){
+    const k = q.k;
+    if(k.n < 0) return { n:0, w:[], v:[] };
+    if(k.n === 0) return { n:1, w:[fW(fN(q.h))], v:[-fV(q.h)] };
+    if(q.sq){
+      const r1 = fS(q.sq, q.h), r2 = fS(fN(q.sq), q.h);
+      return { n:2, w:[fW(r1), fW(r2)], v:[fV(r1), fV(r2)], rat:true };
+    }
+    /* x = −h ± √k, k = n/d with d a square (1 or 4 here: d from 4a²) */
+    const dd = Math.round(Math.sqrt(k.d));
+    const s = simpSurd(k.n * (dd * dd === k.d ? 1 : k.d)), den = dd * dd === k.d ? dd : k.d;
+    /* −h = −B/2 = P/Q; write over a common denominator */
+    const mh = fN(q.h), L = den * mh.d / gcd(den, mh.d);
+    let P = mh.n * (L / mh.d), M = s.m * (L / den);
+    const g = gcd(gcd(Math.abs(P), Math.abs(M)), L);
+    P /= g; M /= g; const DD = L / g;
+    const surd = (M === 1 ? "" : nfmt(M)) + R(nfmt(s.r));
+    const top = P === 0 ? `±${surd}` : `${nfmt(P)} ± ${surd}`;
+    const w = DD === 1 ? top : F(top, nfmt(DD));
+    const val = Math.sqrt(fV(k));
+    return { n:2, w:[w], v:[-fV(q.h) + val, -fV(q.h) - val], surd:true, P, M, r:s.r, D:DD };
+  }
+
+  /* random questions. lvl: Settings › Numbers ("even" b, or "any" b with halves), lead: "1" or "a" */
+  function pickB(set){
+    if(set.nums === "even") return pick([-1, 1]) * 2 * rnd(1, 7);
+    let b; do { b = pick([-1, 1]) * rnd(1, 13); } while(b === 0);
+    return b;
+  }
+  function makeForm(set){
+    for(let tries = 0; tries < 200; tries++){
+      const a = set.lead === "a" && Math.random() < .5 ? pick([2, 3, 2, 4, 5]) : 1;
+      const B = pickB(set);
+      const c = pick([1, 1, 1, -1]) * rnd(1, Math.max(4, Math.min(40, Math.round(B * B / 4) + 9)));
+      const h2 = B * B / 4;
+      if(Math.abs(c - h2) < .01) continue;                 /* a perfect square already: Special Products */
+      const q = derive({ tab:1, a, b:a * B, c, form:"zero" });
+      if(Math.abs(fV(q.qv)) > 99) continue;
+      q.text = quadW(q.a, q.b, q.c);
+      return q;
+    }
+    return derive({ tab:1, a:1, b:6, c:4, form:"zero", text:"x² + 6x + 4" });
+  }
+  function makeSolve(set){
+    for(let tries = 0; tries < 400; tries++){
+      const a = set.lead === "a" && Math.random() < .5 ? pick([2, 3, 2, 4]) : 1;
+      const want = set.ans === "mix" ? pick(["whole", "whole", "surd", "one", "none"]) : set.ans === "whole" ? "whole" : pick(["whole", "surd", "surd"]);
+      let B, C;
+      if(want === "whole"){
+        /* from the answers: (x − r1)(x − r2), r1 + r2 even unless halves are allowed */
+        const r1 = pick([-1, 1]) * rnd(1, 9), r2 = pick([-1, 1]) * rnd(0, 9);
+        if(r1 === r2) continue;
+        B = -(r1 + r2); C = r1 * r2;
+        if(set.nums === "even" && B % 2) continue;
+        if(B === 0 && Math.random() < .7) continue;
+      } else if(want === "surd"){
+        B = pickB(set); C = pick([-1, 1]) * rnd(1, 20);
+        const k = B * B / 4 - C; if(k <= 0) continue;
+        if(fSqrt(Fr(B * B - 4 * C, 4))) continue;
+      } else if(want === "one"){
+        const r = pick([-1, 1]) * rnd(1, 7); B = -2 * r; C = r * r;
+      } else {
+        B = pickB(set); C = Math.round(B * B / 4) + rnd(1, 9);
+      }
+      if(B === 0) continue;
+      const form = set.eq === "mix" ? pick(["zero", "move"]) : set.eq;
+      const q = derive({ tab:2, a, b:a * B, c:a * C, form });
+      q.text = form === "zero" || q.c === 0 ? `${quadW(q.a, q.b, q.c)} = 0` : `${quadW(q.a, q.b, 0)} = ${nfmt(-q.c)}`;
+      if(q.c === 0) q.form = "zero";
+      q.sol = sols(q);
+      return q;
+    }
+    const q = derive({ tab:2, a:1, b:6, c:-7, form:"zero", text:"x² + 6x − 7 = 0" }); q.sol = sols(q); return q;
+  }
+  const makeProof = () => ({ tab:3, text:"ax² + bx + c = 0", proof:true });
+
+  /* tempting mistakes, as { kind, s (written), P (a function of x) } that is never the answer */
+  function mistakeOf(q){
+    if(q.tab === 1){
+      const a = q.a, h = q.h, A = a === 1 ? "" : nfmt(a);
+      const kinds = ["forgot", "nohalf"];
+      if(q.b < 0) kinds.push("sign");
+      const kind = pick(kinds);
+      const V = x => a * Math.pow(x + fV(h), 2) + fV(q.qv);
+      if(kind === "forgot") return { kind, s:`${A}(${xh(h)})² ${sgnW(Fr(q.c))}`.replace(/\+ −/, "− "), f:x => a * Math.pow(x + fV(h), 2) + q.c };
+      if(kind === "nohalf"){ const H = q.B, Q = fS(Fr(q.c), fM(Fr(a), fM(H, H))); return { kind, s:`${A}(${xh(H)})² ${sgnW(Q)}`, f:x => a * Math.pow(x + fV(H), 2) + fV(Q) }; }
+      return { kind, s:`${A}(${xh(fN(h))})² ${sgnW(q.qv)}`, f:x => a * Math.pow(x - fV(h), 2) + fV(q.qv), V };
+    }
+    if(q.tab === 2){
+      if(q.k.n > 0 && Math.random() < .55) return { kind:"oneroot" };
+      if(q.C.n !== 0) return { kind:"oneside" };
+      return { kind:"oneroot" };
+    }
+    return null;
+  }
+
+  /* =====================================================================
+     YOUR OWN: x² + 6x + 4 (tab 1), x² + 6x − 7 = 0 or x² + 6x = 7 (tab 2).
+     ===================================================================== */
+  function polyX(src){
+    /* one side: terms in x with whole-number coefficients → [a, b, c] */
+    let s = src.replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/\^2/g, "²").replace(/\*/g, "").replace(/×/g, "");
+    if(!s) return { err:"Each side needs something on it." };
+    if(/[^0-9x²+\-().]/.test(s)) return { err:"Use x, whole numbers, + and −, and ² (or ^2)." };
+    if(/[().]/.test(s)) return { err:"Leave out brackets and decimals: type the quadratic itself, like x² + 6x + 4." };
+    if(!/^[+-]/.test(s)) s = "+" + s;
+    const terms = s.match(/[+-][^+-]*/g) || [];
+    const out = [0, 0, 0];
+    for(const t of terms){
+      const m = t.match(/^([+-])(\d*)(x²|x)?$/);
+      if(!m || (m[2] === "" && !m[3])) return { err:`"${t.replace(/^\+/, "")}" isn't a term I can read: write terms like 3x², −6x or 4.` };
+      const n = (m[1] === "-" ? -1 : 1) * (m[2] === "" ? 1 : +m[2]);
+      out[m[3] === "x²" ? 0 : m[3] === "x" ? 1 : 2] += n;
+    }
+    return { v:out };
+  }
+  function parseOwn(src){
+    const raw = String(src || "").trim();
+    if(!raw) return { err:"Type a quadratic, like x² + 6x + 4, or an equation, like x² + 6x − 7 = 0." };
+    const sides = raw.split("=");
+    if(sides.length > 2) return { err:"One equals sign at most." };
+    const L = polyX(sides[0]); if(L.err) return L;
+    let v = L.v;
+    if(sides.length === 2){ const Rr = polyX(sides[1]); if(Rr.err) return Rr; v = v.map((x, i) => x - Rr.v[i]); }
+    let [a, b, c] = v;
+    const eq = sides.length === 2;
+    if(a === 0) return { err:"There's no x² term, so there's no square to complete." };
+    if(a < 0){ if(!eq) return { err:"Take out −1 first: −(x² …). Then complete the square inside." }; a = -a; b = -b; c = -c; }
+    if(b === 0) return { err:`There's no x term to halve: ${coefX(a, "x²")} ${c < 0 ? "−" : "+"} ${Math.abs(c)} is already a square plus a number.` };
+    if(a > 9 || Math.abs(b) > 60 || Math.abs(c) > 999) return { err:"Keep the numbers smaller (up to 9x², 60x and 999) so the picture can show them." };
+    if(b % a) return { err:`Take ${a} out of the x terms: ${b}x isn't a whole number of ${a}x's, so try ${a}x² + ${b - (b % a)}x + … or ${a}x² + ${b - (b % a) + (b > 0 ? a : -a)}x + ….` };
+    if(!eq){
+      const q = derive({ tab:1, a, b, c, form:"zero", own:true });
+      q.text = quadW(a, b, c);
+      return { q };
+    }
+    const rightOnly = sides[1].trim() && polyX(sides[1]).v.every((x, i) => i === 2 || x === 0) && polyX(sides[0]).v[2] === 0;
+    const q = derive({ tab:2, a, b, c, form:rightOnly ? "move" : "zero", own:true });
+    q.text = q.form === "move" ? `${quadW(a, b, 0)} = ${nfmt(-c)}` : `${quadW(a, b, c)} = 0`;
+    q.sol = sols(q);
+    return { q };
+  }
+
+  /* =====================================================================
+     STATE
+     ===================================================================== */
+  const STORE = "mmt.completeSquare.v2";
+  const S = {
+    step:0, pr:1, tw:null, q:null, speed:1, settle:0,
+    V:{ x:4.2 },                                   /* x is a length (units) */
+    probe:{ on:false, V:null, draw:null }, drag:null, dragged:false, vary:null,
+    rows:[], sel:-1,
+    set:{ tab:1, nums:"even", lead:"1", ans:"mix", eq:"mix", miscon:true, minstep:true, bridge:true }
+  };
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && sv.set) Object.assign(S.set, sv.set);
+    if(sv && sv.dragged) S.dragged = true;
+  } catch(e){}
+  if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  const URLP = new URLSearchParams(location.search), URLKEYS = new Set(), URLORIG = {};
+  const urlSet = (k, v) => { if(!URLKEYS.has(k)) URLORIG[k] = JSON.parse(JSON.stringify(S.set[k])); S.set[k] = v; URLKEYS.add(k); };
+  if([1, 2, 3].includes(+URLP.get("tab"))) urlSet("tab", +URLP.get("tab"));
+  /* the old tool's links: ?mode=proof */
+  if(URLP.get("mode") === "proof") urlSet("tab", 3);
+  const save = () => { try {
+    const set = JSON.parse(JSON.stringify(S.set)); URLKEYS.forEach(k => { set[k] = URLORIG[k]; });
+    localStorage.setItem(STORE, JSON.stringify({ set, dragged:S.dragged }));
+  } catch(e){} };
+  const mine = (k, v) => { S.set[k] = v; URLKEYS.delete(k); save(); };
+  /* a future student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
+
+  function makeQ(){
+    const t = S.set.tab;
+    const q = t === 1 ? makeForm(S.set) : t === 2 ? makeSolve(S.set) : makeProof();
+    if(t !== 3) q.mis = mistakeOf(q);
+    return q;
+  }
+
+  /* =====================================================================
+     NAMES used in the words and the working
+     ===================================================================== */
+  const W = {};       /* filled per question by names() */
+  function names(){
+    const q = S.q;
+    for(const k in W) delete W[k];
+    if(q.tab === 3){
+      Object.assign(W, { x:"x", B:F("b", "a"), hB:F("b", "2a"), h2:`(${F("b", "2a")})²`, xh:`x + ${F("b", "2a")}`, C:F("c", "a") });
+      return;
+    }
+    const h = q.h, H = fAbs(h), up = h.n > 0;
+    W.a = q.a; W.A = q.a === 1 ? "" : nfmt(q.a);
+    W.B = fW(fAbs(q.B)); W.Bx = coefXf(fAbs(q.B)); W.H = fW(H); W.Hx = coefXf(H);
+    W.h2 = fW(q.h2); W.sgn = up ? "+" : "−";
+    W.Hp = hasTok(W.H) ? `(${W.H})` : W.H;           /* (3/2)², not 3/2² */
+    W.xh = xh(h);
+    W.sq = `(${xh(h)})²`;
+    W.inner = `x² ${up ? "+" : "−"} ${W.Bx}`;
+  }
+  /* a fraction coefficient of x: 3x, ⟨5¦2⟩x, x */
+  function coefXf(f){ return f.n === f.d ? "x" : fW(f) + "x"; }
+  const Tsgn = (v, s) => (v.n < 0 ? "− " : "+ ") + s;
+
+  /* =====================================================================
+     THE STEPS. Each is { id, t, tip, btn, dur }.
+     ===================================================================== */
+  let ST = [], IDX = {};
+  function stepIds(){
+    const q = S.q, set = S.set, mis = set.miscon && q.mis ? ["mis"] : [];
+    if(q.tab === 1){
+      const out = ["card"];
+      if(q.a !== 1) out.push("out");
+      out.push("pieces", "halve", "L", "corner", "add", "read");
+      if(q.a !== 1) out.push("back");
+      out.push("left", ...mis);
+      if(set.minstep) out.push("min");
+      return out;
+    }
+    if(q.tab === 2){
+      const out = ["card"];
+      if(q.a !== 1) out.push("div");
+      if(q.C.n !== 0 && q.form === "zero") out.push("move");
+      out.push("pieces", "halve", "L", "corner", "add", "read");
+      const k = q.k;
+      const misT = mis.filter(() => k.n > 0 || q.mis.kind === "oneside");
+      if(k.n < 0) out.push("none", ...misT);
+      else if(k.n === 0) out.push("zero", ...misT);
+      else {
+        /* the tempting mistake straight after the answer it is about; then another way */
+        out.push("root", "solve", ...misT);
+        if(set.bridge && q.sq) out.push("dos1", "dos2", "dos3");
+      }
+      if(q.sol.rat || k.n === 0) out.push("check");
+      return out;
+    }
+    return ["card", "move", "div", "pieces", "halve", "L", "corner", "add", "read", "one", "root", "formula", "disc"];
+  }
+  function stepText(sid){
+    const q = S.q;
+    let t = "", tip = "", btn = "Next", dur = 2000;
+    if(q.tab === 3) return proofText(sid);
+    const up = q.h.n > 0, eq = q.tab === 2;
+    const side = eq ? " on the left" : "";
+    switch(sid){
+      case "card": t = "The question"; break;
+      case "out":
+        t = `Take ${q.a} out of the x terms`;
+        tip = `${MX(`${quadW(q.a, q.b, 0)} = ${q.a}(${W.inner})`)}. Complete the square inside the bracket; the ${MX(nfmt(q.c).replace(/^(\d)/, "+ $1").replace(/^−/, "− "))} waits outside.`;
+        btn = "Take it out"; break;
+      case "div":
+        t = `Divide by ${q.a}`;
+        tip = `A square needs one ${MX("x²")}, so divide every term by ${MX(nfmt(q.a))}: ${MX(`${W.inner} ${Tsgn(q.C, fW(fAbs(q.C)))} = 0`)}.`;
+        btn = "Divide"; break;
+      case "move": {
+        const d = fN(q.C);
+        t = "Move the number";
+        tip = `${d.n > 0 ? "Add" : "Take"} ${MX(fW(fAbs(d)))} ${d.n > 0 ? "to" : "from"} both sides: ${MX(`${W.inner} = ${fW(d)}`)}. The ${MX("x")} terms make the shape; the number waits on the right.`;
+        btn = "Move it"; break;
+      }
+      case "pieces":
+        t = "The pieces";
+        tip = up ? `${MX("x²")} is a square of side ${MX("x")}; ${MX(W.Bx)} is a strip ${MX("x")} long and ${MX(W.B)} wide.`
+          : `${MX("x²")} is a square of side ${MX("x")}; ${MX("−" + W.Bx)} is a strip ${MX(W.B)} wide, taken away.`;
+        if(eq) tip += ` On the right, ${MX(fW(fN(q.C)))}.`;
+        else if(q.a === 1) tip += ` ${MX(nfmt(q.c))} is ${Math.abs(q.c)} one${Math.abs(q.c) === 1 ? "" : "s"}${q.c < 0 ? ", taken away" : ""}.`;
+        btn = "The pieces"; dur = 2200; break;
+      case "halve":
+        t = "Halve the strip";
+        tip = `Cut ${MX((up ? "" : "−") + W.Bx)} down the middle: ${MX((up ? "" : "−") + W.Hx)} and ${MX((up ? "" : "−") + W.Hx)}. Half of ${MX(W.B)} is ${MX(W.H)}.`;
+        btn = "Halve it"; dur = 1800; break;
+      case "L":
+        if(up){ t = "Make an L"; tip = `Put one ${MX(W.Hx)} on the right of the square and turn the other under it${side}: nearly a square of side ${MX(W.xh)}.`; btn = "Make the L"; }
+        else { t = "Take the strips away"; tip = `Take one ${MX(W.Hx)} off the right of the square and one off the bottom. In the top corner is a square of side ${MX(W.xh)}.`; btn = "Take them away"; }
+        dur = 2600; break;
+      case "corner":
+        if(up){ t = "The missing corner"; tip = `The corner is ${MX(W.H)} by ${MX(W.H)}: ${MX(W.sq)} needs ${MX(`${W.Hp}² = ${W.h2}`)} more. It is the same ${MX(W.h2)} whatever ${MX("x")} is.`; }
+        else { t = "Taken away twice"; tip = `The ${MX(W.H)} by ${MX(W.H)} corner was in both strips, so it has been taken away twice. ${MX(W.sq)} takes it away only once: it needs ${MX(W.h2)} back.`; }
+        btn = "The corner"; dur = 1800; break;
+      case "add":
+        if(eq){ t = `Add ${PTs(W.h2)} to both sides`; tip = `Fill the corner with ${MX(W.h2)}, and add ${MX(W.h2)} on the right too, so the two sides stay equal: ${MX(`${fW(fN(q.C))} + ${W.h2} = ${fW(q.k)}`)}.`; }
+        else { t = up ? `Add ${PTs(W.h2)}, and take ${PTs(W.h2)} away` : `Give the corner back`; tip = `${up ? "Fill the corner with" : "Add"} ${MX(W.h2)}${up ? "" : " to give the corner back"}, and take ${MX(W.h2)} away beside it so the value doesn't change: ${MX(`+ ${W.h2} − ${W.h2}`)} is a zero pair.`; }
+        btn = "Fill the corner"; dur = 2600; break;
+      case "read":
+        t = eq ? "Two squares" : "Read the square";
+        if(!eq) tip = `${MX(`${W.inner} + ${W.h2}`)} is the square of side ${MX(W.xh)}: ${MX(W.sq)}.`;
+        else {
+          tip = `The left is ${MX(W.sq)}.`;
+          if(q.k.n < 0) tip += ` The right is ${MX(fW(q.k))}: taken away, less than nothing.`;
+          else if(q.k.n === 0) tip += ` The right is ${MX("0")}.`;
+          else if(q.sq) tip += ` The right is ${MX(fW(q.k))} = ${MX(`${pw2(fW(q.sq))}`)}: a square too.`;
+          else tip += ` The right is ${MX(fW(q.k))}: not a square number, but it is the area of a square of side ${MX(rootW(q.k))}.`;
+        }
+        btn = "Read it"; dur = 2400; break;
+      case "back":
+        t = "Multiply back";
+        tip = `${MX(`${q.a}[${W.sq} − ${W.h2}] = ${q.a}${W.sq} − ${fW(fM(Fr(q.a), q.h2))}`)}.`;
+        btn = "Multiply"; break;
+      case "left": {
+        const qv = q.qv;
+        t = "What's left";
+        const parts = q.a === 1 ? `${MX(`−${W.h2} ${sgnW(Fr(q.c))} = ${fW(qv)}`)}` : `${MX(`−${fW(fM(Fr(q.a), q.h2))} ${sgnW(Fr(q.c))} = ${fW(qv)}`)}`;
+        const ans = `${W.A}${W.sq}${qv.n ? " " + sgnW(qv) : ""}`;
+        tip = `${parts.replace(/\+ −/, "− ")}. So ${MX(`${q.text} = ${ans}`)}` + (qv.n < 0 ? `: ${MX(fW(fAbs(qv)))} short of ${q.a === 1 ? "a square" : `${q.a} squares`}.` : qv.n > 0 ? `: ${MX(fW(qv))} more than ${q.a === 1 ? "a square" : `${q.a} squares`}.` : ": exactly a square.");
+        btn = "What's left"; dur = 2400; break;
+      }
+      case "mis": ({ t, tip } = misText()); btn = "The mistake"; dur = 1800; break;
+      case "min": {
+        const qv = q.qv, x0 = fW(fN(q.h));
+        t = "The smallest value";
+        tip = `A square is never negative, so ${MX(`${W.A}${W.sq}`)} is never less than ${MX("0")} and ${MX(q.text)} is never less than ${MX(fW(qv))}. It is ${MX(fW(qv))} when ${MX(`${W.xh} = 0`)}: ${MX(`x = ${x0}`)}. Drag the side down to nothing.`;
+        btn = "Smallest value"; dur = 2600; break;
+      }
+      case "root":
+        t = "Equal squares, equal sides";
+        tip = q.sq ? `${MX(`${W.sq} = ${fW(q.k)}`)}, so ${MX(`${W.xh} = ${fW(q.sq)}`)}. But ${MX(`(−${fW(q.sq)})² = ${fW(q.k)}`)} too, so ${MX(`${W.xh} = −${fW(q.sq)}`)} is the other answer.`
+          : `The sides match: ${MX(`${W.xh} = ${rootW(q.k)}`)}, or ${MX(`${W.xh} = −${rootW(q.k)}`)}, since a negative squared is positive too: ${MX(`${W.xh} = ±${rootW(q.k)}`)}.`;
+        btn = "Square root"; dur = 2400; break;
+      case "solve":
+        t = "Solve";
+        tip = q.sq ? `${MX(`${W.xh} = ${fW(q.sq)}`)} gives ${MX(`x = ${q.sol.w[0]}`)}; ${MX(`${W.xh} = −${fW(q.sq)}`)} gives ${MX(`x = ${q.sol.w[1]}`)}.`
+          : `Take ${MX((up ? "" : "−") + W.H)} from both sides: ${MX(`x = ${q.sol.w[0]}`)}. Two answers, one for + and one for −.`;
+        btn = "Solve"; break;
+      case "zero":
+        t = "One answer";
+        tip = `A square of area ${MX("0")} has side ${MX("0")}: ${MX(`${W.xh} = 0`)}, so ${MX(`x = ${q.sol.w[0]}`)}. Just one answer.`;
+        btn = "Solve"; break;
+      case "none":
+        t = "No real solutions";
+        tip = `${MX(`${W.sq} = ${fW(q.k)}`)}: a square can't have a negative area, and no real number squared is negative. No real solutions.`;
+        btn = "Solve"; break;
+      case "dos1": {
+        t = "Another way: a square take a square";
+        tip = `${MX(`${W.sq} − ${pw2(fW(q.sq))} = 0`)}: take the ${MX(fW(q.sq))} by ${MX(fW(q.sq))} square out of the corner. A difference of two squares.`;
+        btn = "Another way"; dur = 2400; break;
+      }
+      case "dos2": {
+        t = "Cut and turn";
+        tip = `The L cuts and turns into a rectangle ${MX(`${W.xh} + ${fW(q.sq)}`)} by ${MX(`${W.xh} − ${fW(q.sq)}`)}: ${MX(dosFact(q) + " = 0")}.`;
+        btn = "Cut and turn"; dur = 3000; break;
+      }
+      case "dos3":
+        t = "The same answers";
+        tip = `A product is ${MX("0")} only when a factor is ${MX("0")}: ${MX(`x = ${q.sol.w[1]}`)} or ${MX(`x = ${q.sol.w[0]}`)}, as before ✓.`;
+        btn = "Read it"; break;
+      case "check": {
+        t = "Check";
+        tip = "Put each answer back in: " + q.sol.v.map(v => MX(subCheck(q, v))).join(" and ") + ".";
+        btn = "Check"; break;
+      }
+    }
+    return { id:sid, t, tip, btn, dur };
+  }
+  const PTs = s => PT(s).replace(/\((\d+)\)\/\((\d+)\)/g, "$1/$2");
+  /* (x + 3 + 4)(x + 3 − 4) → (x + 7)(x − 1) */
+  function dosFact(q){
+    const r1 = fA(q.h, q.sq), r2 = fS(q.h, q.sq);
+    return `(${xh(r1)})(${xh(r2)})`;
+  }
+  /* the check: 1² + 6 × 1 − 7 = 0 */
+  function subCheck(q, v){
+    let f = Fr(Math.round(v), 1);
+    for(let d = 1; d <= 24; d++){ const n = Math.round(v * d); if(Math.abs(n / d - v) < 1e-9){ f = Fr(n, d); break; } }
+    const vw = fW(f), vb = f.n < 0 || f.d > 1 ? `(${vw})` : vw;
+    const t1 = q.a === 1 ? `${vb}²` : `${q.a} × ${vb}²`;
+    const t2 = `${nfmt(Math.abs(q.b))} × ${vb}`;
+    /* back into the equation as it was asked */
+    if(q.form === "move") return `${t1} ${q.b < 0 ? "−" : "+"} ${t2} = ${nfmt(-q.c)} ✓`;
+    return `${t1} ${q.b < 0 ? "−" : "+"} ${t2}${q.c ? ` ${q.c < 0 ? "−" : "+"} ${nfmt(Math.abs(q.c))}` : ""} = 0 ✓`;
+  }
+  function misText(){
+    const q = S.q, m = q.mis;
+    if(q.tab === 1){
+      if(m.kind === "forgot") return { t:"A tempting mistake", tip:`${MX(m.s)}? The ${MX(W.h2)} was added to fill the corner but never taken away: that is ${MX(q.a === 1 ? W.h2 : fW(fM(Fr(q.a), q.h2)))} too much.` };
+      if(m.kind === "nohalf") return { t:"A tempting mistake", tip:`${MX(m.s)}? Without halving, the strips are ${MX(W.B)} wide, and ${MX(`(${xh(q.B)})²`)} has ${MX(coefXf(fAbs(fM(Fr(2), q.B))))}, not ${MX(W.Bx)}.` };
+      return { t:"A tempting mistake", tip:`${MX(m.s)}? ${MX(`(${xh(fN(q.h))})²`)} has ${MX("+" + W.Bx)}. Taking strips away gives ${MX(W.sq)}.` };
+    }
+    if(m.kind === "oneroot") return { t:"A tempting mistake", tip:`${MX(`x = ${q.sol.w.length > 1 ? q.sol.w[0] : q.sol.w[0].replace(" ± ", " + ")}`)} only? A negative squared is positive too, so there are two answers.` };
+    return { t:"A tempting mistake", tip:`${MX(`${W.inner} + ${W.h2} = ${fW(fN(q.C))}`)}? Adding ${MX(W.h2)} to one side only breaks the balance: the right needs ${MX("+ " + W.h2)} too.` };
+  }
+  function proofText(sid){
+    let t = "", tip = "", btn = "Next", dur = 2000;
+    const BA = F("b", "a"), B2 = F("b", "2a"), CA = F("c", "a");
+    switch(sid){
+      case "card": t = "The question"; break;
+      case "move": t = "Take c across"; tip = `Subtract ${MX("c")} from both sides: ${MX("ax² + bx = −c")}.`; btn = "Move c"; break;
+      case "div": t = "Divide by a"; tip = `A square needs one ${MX("x²")}, so divide every term by ${MX("a")}: ${MX(`x² + ${BA}x = −${CA}`)}.`; btn = "Divide"; break;
+      case "pieces": t = "The pieces"; tip = `${MX("x²")} and a strip ${MX(`${BA}x`)}, ${MX(BA)} wide. On the right, ${MX(`−${CA}`)}.`; btn = "The pieces"; dur = 2200; break;
+      case "halve": t = "Halve the strip"; tip = `${MX(`${BA}x`)} is two strips ${MX(`${B2}x`)}: half of ${MX(BA)} is ${MX(B2)}.`; btn = "Halve it"; dur = 1800; break;
+      case "L": t = "Make an L"; tip = `One strip on the right, one turned under: nearly a square of side ${MX(`x + ${B2}`)}.`; btn = "Make the L"; dur = 2600; break;
+      case "corner": t = "The missing corner"; tip = `The corner is ${MX(B2)} by ${MX(B2)}: it needs ${MX(`(${B2})²`)}.`; btn = "The corner"; dur = 1800; break;
+      case "add": t = "Add the corner to both sides"; tip = `${MX(`x² + ${BA}x + (${B2})² = (${B2})² − ${CA}`)}.`; btn = "Fill the corner"; dur = 2600; break;
+      case "read": t = "Read the square"; tip = `${MX(`(x + ${B2})² = ${F("b²", "4a²")} − ${CA}`)}.`; btn = "Read it"; dur = 2400; break;
+      case "one": t = "One fraction"; tip = `Over ${MX("4a²")}: ${MX(`${F("b²", "4a²")} − ${F("4ac", "4a²")} = ${F("b² − 4ac", "4a²")}`)}.`; btn = "Simplify"; dur = 2200; break;
+      case "root": t = "Square root both sides"; tip = `${MX(`x + ${B2} = ±${F(R("b² − 4ac"), "2a")}`)}: the side of the square on the right. ${MX(`${R("4a²")} = 2a`)}.`; btn = "Square root"; dur = 2400; break;
+      case "formula": t = "The quadratic formula"; tip = `Take ${MX(B2)} from both sides: ${MX(`x = ${F(`−b ± ${R("b² − 4ac")}`, "2a")}`)}.`; btn = "The formula"; dur = 2000; break;
+      case "disc": t = "The discriminant"; tip = `${MX("b² − 4ac")} decides it. Positive: a real square, two answers. ${MX("0")}: a square of side ${MX("0")}, one answer. Negative: no square has a negative area, no real answers.`; btn = "Discriminant"; dur = 4200; break;
+    }
+    return { id:sid, t, tip, btn, dur };
+  }
+  function buildSteps(){
+    names();
+    ST = stepIds().map(stepText);
+    IDX = {}; ST.forEach((s, i) => { if(IDX[s.id] == null) IDX[s.id] = i; });
+  }
+  const lastStep = () => ST.length - 1;
+  const stepId = k => ST[k] ? ST[k].id : "card";
+  const atLeast = sid => IDX[sid] != null && S.step >= IDX[sid];
+  /* the step at which the answer is on the board */
+  const ansStepId = () => { const q = S.q; if(q.tab === 1) return "left"; if(q.tab === 3) return "formula"; return q.k.n < 0 ? "none" : q.k.n === 0 ? "zero" : "solve"; };
+
+  /* =====================================================================
+     THE WORKING, line by line. A line appears at its step (s).
+     ===================================================================== */
+  let WL = [];
+  const EQ = c => `<span class="eq">${c || ""}</span>`;
+  const K = (cls, s) => `<span class="${cls}">${MH(s)}</span>`;
+  function buildWork(){
+    const q = S.q, L = [];
+    const line = (s, eq, html, cls) => L.push({ s, html:EQ(eq) + `<span class="wx">${html}</span>`, cls:cls || "" });
+    if(q.tab === 3){
+      const BA = F("b", "a"), B2 = F("b", "2a"), CA = F("c", "a");
+      line("card", "", `<span id="wQ" class="nw">${MH("ax² + bx + c = 0")}</span>`);
+      line("move", "", MH("ax² + bx = −c"));
+      line("div", "", `${K("k2", "x²")} + ${K("k1", BA + "x")} = ${K("k0", "−" + CA)}`);
+      line("halve", "", `${K("k2", "x²")} + ${K("k1", B2 + "x")} + ${K("k1", B2 + "x")} = ${K("k0", "−" + CA)}`);
+      line("add", "", `${K("k2", "x²")} + ${K("k1", BA + "x")} + ${K("k0", `(${B2})²`)} = ${K("k0", `(${B2})²`)} ${K("k0", "− " + CA)}`);
+      line("read", "", `${K("sq", `(x + ${B2})²`)} = ${MH(`${F("b²", "4a²")} − ${CA}`)}`);
+      line("one", "", `${K("sq", `(x + ${B2})²`)} = ${MH(F("b² − 4ac", "4a²"))}`);
+      line("root", "", MH(`x + ${B2} = ±${F(R("b² − 4ac"), "2a")}`));
+      line("formula", "", MH(`x = ${F(`−b ± ${R("b² − 4ac")}`, "2a")}`), "ansC");
+      line("disc", "", `<span class="disc">${MH("b² − 4ac > 0")}: two · ${MH("= 0")}: one · ${MH("< 0")}: none</span>`, "note");
+    } else if(q.tab === 1){
+      const up = q.h.n > 0, A = W.A, inside = s => q.a === 1 ? `${s} ${sgnW(Fr(q.c))}`.replace(/ \+ 0$/, "") : `${A}(${s}) ${sgnW(Fr(q.c))}`;
+      const c0 = q.c ? " " + sgnW(Fr(q.c)) : "";
+      line("card", "", `<span id="wQ" class="nw">${MH(q.text)}</span>`);
+      if(q.a !== 1) line("out", "=", MH(`${A}(${W.inner})${c0}`));
+      const sx = up ? "+" : "−";
+      const half = `${K("k2", "x²")} ${sx} ${K("k1", W.Hx)} ${sx} ${K("k1", W.Hx)}`;
+      line("halve", "=", q.a === 1 ? `${half}${MH(c0)}` : `${MH(A)}(${half})${MH(c0)}`);
+      const filled = `${K("k2", "x²")} ${sx} ${K("k1", W.Bx)} ${K("k0", "+ " + W.h2)} ${K("tk", "− " + W.h2)}`;
+      line("add", "=", q.a === 1 ? `${filled}${MH(c0)}` : `${MH(A)}(${filled})${MH(c0)}`);
+      line("read", "=", q.a === 1 ? `${K("sq", W.sq)} ${K("tk", "− " + W.h2)}${MH(c0)}` : `${MH(A)}[${K("sq", W.sq)} ${K("tk", "− " + W.h2)}]${MH(c0)}`);
+      const ah2 = fM(Fr(q.a), q.h2);
+      if(q.a !== 1) line("back", "=", `${MH(A)}${K("sq", W.sq)} ${K("tk", "− " + fW(ah2))}${MH(c0)}`);
+      if(q.mis && IDX.mis != null) line("mis", "≠", MH(q.mis.s), "misL");
+      line("left", "=", MH(`${A}${W.sq}${q.qv.n ? " " + sgnW(q.qv) : ""}`), "ansC");
+      if(IDX.min != null) line("min", "", `smallest value ${MH(fW(q.qv))}, when ${MH(`x = ${fW(fN(q.h))}`)}`, "note");
+    } else {
+      const up = q.h.n > 0, sx = up ? "+" : "−", d = fN(q.C);
+      line("card", "", `<span id="wQ" class="nw">${MH(q.text)}</span>`);
+      if(q.a !== 1) line("div", "", MH(`${W.inner} ${q.C.n ? sgnW(q.C) : ""} = 0`.replace("  ", " ")));
+      if(IDX.move != null) line("move", "", `${K("k2", "x²")} ${sx} ${K("k1", W.Bx)} = ${K(d.n < 0 ? "tk" : "k0", fW(d))}`);
+      line("halve", "", `${K("k2", "x²")} ${sx} ${K("k1", W.Hx)} ${sx} ${K("k1", W.Hx)} = ${MH(fW(d))}`);
+      line("add", "", `${K("k2", "x²")} ${sx} ${K("k1", W.Bx)} ${K("k0", "+ " + W.h2)} = ${MH(fW(d))} ${K("k0", "+ " + W.h2)}`);
+      line("read", "", `${K("sq", W.sq)} = ${MH(fW(q.k))}`);
+      if(q.k.n < 0) line("none", "", `no real solutions`, "ansC noteA");
+      else if(q.k.n === 0){ line("zero", "", MH(`${W.xh} = 0`)); L[L.length - 1].s = "zero"; line("zero", "", MH(`x = ${q.sol.w[0]}`), "ansC"); }
+      else {
+        line("root", "", q.sq ? MH(`${W.xh} = ${fW(q.sq)}  or  ${W.xh} = −${fW(q.sq)}`) : MH(`${W.xh} = ±${rootW(q.k)}`));
+        if(q.mis && IDX.mis != null && q.mis.kind === "oneside") line("mis", "", MH(`${W.inner} + ${W.h2} = ${fW(d)}`) + " ?", "misL");
+        line("solve", "", q.sq ? MH(`x = ${q.sol.w[0]}  or  x = ${q.sol.w[1]}`) : MH(`x = ${q.sol.w[0]}`), "ansC");
+        if(q.mis && IDX.mis != null && q.mis.kind === "oneroot") line("mis", "", MH(`x = ${q.sq ? q.sol.w[0] : q.sol.w[0].replace(" ± ", " + ")}`) + " only?", "misL");
+        if(IDX.dos1 != null){
+          line("dos1", "", MH(`${W.sq} − ${pw2(fW(q.sq))} = 0`), "alt");
+          line("dos2", "", MH(`${dosFact(q)} = 0`), "alt");
+          line("dos3", "", MH(`x = ${q.sol.w[1]}  or  x = ${q.sol.w[0]}`) + " ✓", "alt");
+        }
+      }
+      if(IDX.check != null) q.sol.v.forEach(v => line("check", "", MH(subCheck(q, v)), "chk"));
+    }
+    WL = L;
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
+    $("wNote").innerHTML = "";
+    workFit = "";
+  }
+
+  /* =====================================================================
+     LENGTHS. x is a length that can be any size: dragged or varied.
+     H is half the strip (|b|/2a), drawn to the same scale as x, so the
+     corner is H by H whatever x is. The proof draws b/a at a made-up size.
+     ===================================================================== */
+  const isUp = () => S.q.tab === 3 || S.q.h.n > 0;
+  const Hnum = () => S.q.tab === 3 ? 1.25 : Math.abs(fV(S.q.h));
+  const PROOF_C = 2.6;                       /* the area drawn for −c/a in the proof */
+  function xRange(){
+    const H = Hnum(), up = isUp();
+    const lo = up ? .9 : H + 1;
+    const hi = up ? Math.max(8, 3.4 * H + 2) : H + Math.max(7, 2.6 * H);
+    return { lo, hi };
+  }
+  function seedX(){
+    const q = S.q, H = Hnum(), up = isUp();
+    let X = up ? Math.max(3.2, 1.8 * H) : H + Math.max(2.8, 1.5 * H);
+    if(q.tab === 2 && q.sq && q.k.n > 0){ const m = fV(q.sq), side = up ? X + H : X - H; if(side < m + 1.6) X += m + 1.6 - side; }
+    if(q.tab === 3) X = 3.6;
+    S.V.x = X + .013;
+  }
+  /* the x drawn now: a tried number, a sweep, or the free length */
+  function xNow(){
+    if(S.probe.on && S.probe.draw != null) return S.probe.draw;
+    if(S.vary){ const v = S.vary, t = (performance.now() - v.t0) / v.dur;
+      if(t >= 1){ S.vary = null; return S.V.x; }
+      const w = (1 - Math.cos(t * Math.PI * 2)) / 2;
+      return v.base + (v.dir < 0 ? -w * (v.base - v.lo) : w * (v.hi - v.base)) * (v.amp || 1);
+    }
+    return S.V.x;
+  }
+  /* in the smallest-value step the square's side x + h may shrink to nothing */
+  const inMin = () => stepId(S.step) === "min";
+  function okX(X){
+    if(inMin()) return (isUp() ? X + Hnum() : X - Hnum()) >= -1e-9;
+    const r = xRange(); return X >= r.lo - 1e-9 && X <= r.hi + 1e-9;
+  }
+
+  /* =====================================================================
+     LAYOUT. The whole story is built once in units (ox = oy = 0, u = 1) at
+     the largest x the scale allows; its extent sets the scale, so the
+     board never zooms between steps.
+     ===================================================================== */
+  let G = null, TL = [], tlKey = "", scaleKey = "", SC = null;
+  function layout(){
+    const wrap = $("boardWrap");
+    const W = Math.max(260, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const fs = clamp(Math.min(W / 44, H / 25), 12, 22) * fz;
+    const st = $("stmt");
+    const tp = $("testPop"), side = !tp.hidden && innerWidth > 640 ? Math.min(W * .55, tp.offsetWidth + fs * .8) : 0;
+    $("app").style.setProperty("--side", side + "px");
+    const top = st.offsetTop + st.offsetHeight + fs * .4;
+    /* room on the left for the widest side label the story will write there */
+    const q = S.q, xhL = q.tab === 3 ? `x + ${F("b", "2a")}` : W.xh || "x + 1";
+    const leftLab = q.tab === 2 && q.sq && S.set.bridge ? `${xhL} − ${fW(q.sq)}` : xhL;
+    const ml = fs * Math.max(4.2, 2 + emW(leftLab) * 1.02), mt = fs * 3.7, mr = fs * 1.6, mb = fs * (S.q.tab === 1 && S.set.minstep ? 2.3 : S.q.tab === 2 ? 1.9 : 1.2);
+    const box = { x:fs * .6 + ml, y:top + mt, w:Math.max(80, W - side - fs * 1.2 - ml - mr), h:Math.max(80, H - top - mt - mb) };
+    G = { W, H, fs, fz, top, side, box };
+    const sk = [S.q.uid, W, H, fs, box.w, box.h, ST.length, S.probe.on && S.probe.draw].join("|");
+    if(sk !== scaleKey || !SC){ scaleKey = sk; SC = scaleFor(box); }
+    G.u = SC.u;
+    G.ox = box.x - SC.x0 * SC.u + Math.max(0, (box.w - SC.w * SC.u) / 2);
+    G.oy = box.y - SC.y0 * SC.u + Math.max(0, (box.h - SC.h * SC.u) / 2) * .35;
+  }
+  function scaleFor(box){
+    const r = xRange();
+    let X = Math.min(r.hi, Math.max(S.V.x * 1.4, S.V.x + 1.5));
+    if(S.probe.on && S.probe.draw != null) X = Math.max(X, S.probe.draw);
+    const fs = G ? G.fs : 16;
+    let res = measureAt(box, X, 1.5);
+    /* the gap either side of "=" is at least a few letters wide, whatever the scale: measure again with it */
+    const g2 = Math.max(1.5, fs * 2.6 / res.u);
+    if(g2 > 1.5){ res = measureAt(box, X, g2); res.g2 = Math.max(1.5, Math.min(g2, fs * 2.6 / res.u)); }
+    else res.g2 = 1.5;
+    return res;
+  }
+  function measureAt(box, X, g2){
+    const tl = buildScenes({ ox:0, oy:0, u:1, X, measure:true, g2 });
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const grow = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+    tl.forEach(kfs => kfs.forEach(kf => kf.sc.forEach(o => {
+      if(o.o === 0) return;
+      if(o.k === "pc" || o.k === "fr"){
+        const rot = o.rot || 0, turned = Math.abs(Math.sin(rot * Math.PI / 180)) > .7;
+        const cx = o.x + o.w / 2, cy = o.y + o.h / 2, w = turned ? o.h : o.w, h = turned ? o.w : o.h;
+        grow(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+      } else if(o.k === "eqs") grow(o.x - .6, o.y - .4, o.x + .6, o.y + .4);
+    })));
+    if(x1 < x0){ x0 = 0; y0 = 0; x1 = 6; y1 = 6; }
+    const w = x1 - x0, h = y1 - y0;
+    const u = Math.max(4, Math.min(box.w / w, box.h / h));
+    return { u, x0, y0, w, h, X };
+  }
+
+  /* =====================================================================
+     SPRITES. A scene is a Map id → sprite; a step is a list of keyframes
+     [{ p, sc }]; a frame blends the keyframes either side of now.
+     ===================================================================== */
+  const pcS = (id, x, y, w, h, kind, lab, more) => Object.assign({ id, k:"pc", x, y, w, h, rot:0, kind, lab:lab || "", o:1, go:0, z:2 }, more || {});
+  const rotS = (id, cx, cy, w, h, rot, kind, lab, more) => pcS(id, cx - w / 2, cy - h / 2, w, h, kind, lab, Object.assign({ rot }, more || {}));
+  const brS = (id, x1, y1, x2, y2, side, lab, more) => Object.assign({ id, k:"br", x1, y1, x2, y2, side, lab, lv:0, o:1, z:6, col:"ink" }, more || {});
+  const cutS = (id, x1, y1, x2, y2) => ({ id, k:"cut", x1, y1, x2, y2, o:1, z:5 });
+  const frS = (id, x, y, w, h, col, more) => Object.assign({ id, k:"fr", x, y, w, h, col, o:1, z:4 }, more || {});
+  const txS = (id, x, y, s, more) => Object.assign({ id, k:"tx", x, y, s, o:1, z:7, hs:1 }, more || {});
+  const okS = (id, x, y, more) => Object.assign({ id, k:"ok", x, y, o:1, z:9 }, more || {});
+  const eqS = (id, x, y, more) => Object.assign({ id, k:"eqs", x, y, o:1, z:7 }, more || {});
+  const cloneM = m => { const n = new Map(); m.forEach((v, k) => n.set(k, Object.assign({}, v))); return n; };
+  const put = (m, s) => { m.set(s.id, s); return s; };
+  const mod = (m, id, o) => { const s = m.get(id); if(s) Object.assign(s, o); return s; };
+  const KF = (...kfs) => kfs.map(([p, sc]) => ({ p, sc }));
+  /* unit lines inside a length: 3 → [1/3, 2/3]; 2.5 → [0.4, 0.8] */
+  function unitLines(len){ const out = []; if(len > 24 || Math.abs(len - Math.round(len)) > 1e-6) return out; for(let i = 1; i < len - 1e-6; i++) out.push(i / len); return out; }
+
+  /* =====================================================================
+     THE SCENES
+     ===================================================================== */
+  function buildScenes(g){
+    const q = S.q, u = g.u, ox = g.ox, oy = g.oy, X = g.X, fs = G ? G.fs : 16, meas = !!g.measure;
+    const H = Hnum(), up = isUp(), proof = q.tab === 3;
+    const P = (x, y) => [ox + x * u, oy + y * u];
+    const XU = X * u, HU = H * u;
+    const g1 = .9, g2 = g.g2 || (SC && SC.g2) || 1.5;
+    const figR = X + g1 + 2 * H;                 /* the right edge of the widest figure */
+    const eqX = figR + g2 * .55, rx = figR + g2 * 1.1;
+    const pileX = figR + g2;
+    const gH = unitLines(proof ? 0 : H);
+    /* the words on the pieces */
+    const L = proof ? { x2:"x²", strip:`${F("b", "a")}x`, half:`${F("b", "2a")}x`, corner:`(${F("b", "2a")})²`, H:F("b", "2a"), B:F("b", "a"), xh:`x + ${F("b", "2a")}` }
+      : { x2:"x²", strip:(up ? "" : "−") + W.Bx, half:(up ? "" : "−") + W.Hx, corner:W.h2, H:W.H, B:W.B, xh:W.xh };
+    const fig = (sc, stage) => {
+      /* the x² square, and the strips at this stage */
+      const [sx, sy] = P(0, 0);
+      put(sc, pcS("sq", sx, sy, XU, XU, "k2", L.x2, { z:2 }));
+      const sk = up ? "k1" : "take", sk2 = up ? "k1" : "take2";
+      if(stage === "pieces"){
+        put(sc, pcS("s1", ox + (X + g1) * u, oy, 2 * HU, XU, sk, L.strip, { gx:unitLines(proof ? 0 : 2 * H) }));
+        put(sc, pcS("s2", ox + (X + g1 + H) * u, oy, HU, XU, sk, "", { o:0 }));
+        put(sc, brS("bsw", ox + (X + g1) * u, oy, ox + (X + g1 + 2 * H) * u, oy, "t", L.B, { col:"k0" }));
+      } else if(stage === "halve"){
+        put(sc, pcS("s1", ox + (X + g1) * u, oy, HU, XU, sk, L.half, { gx:gH }));
+        put(sc, pcS("s2", ox + (X + g1 + H + .35) * u, oy, HU, XU, sk, L.half, { gx:gH }));
+        put(sc, brS("bsw", ox + (X + g1) * u, oy, ox + (X + g1 + H) * u, oy, "t", L.H, { col:"k0" }));
+        put(sc, brS("bsw2", ox + (X + g1 + H + .35) * u, oy, ox + (X + g1 + 2 * H + .35) * u, oy, "t", L.H, { col:"k0" }));
+      } else {
+        /* the L: one strip on the right, one turned under (or taken off both edges) */
+        if(up){
+          put(sc, pcS("s1", ox + XU, oy, HU, XU, sk, L.half, { gx:gH }));
+          put(sc, rotS("s2", ox + XU / 2, oy + XU + HU / 2, HU, XU, 90, sk, L.half, { gx:gH }));
+        } else {
+          put(sc, pcS("s1", ox + XU - HU, oy, HU, XU, sk, L.half, { gx:gH, z:3 }));
+          put(sc, rotS("s2", ox + XU / 2, oy + XU - HU / 2, HU, XU, 90, sk2, L.half, { gx:gH, z:3, lx:ox + (X - H) / 2 * u, ly:oy + XU - HU / 2, lbw:(X - H) * u, lbh:HU }));
+          mod(sc, "s1", { ly:oy + (X - H) / 2 * u, lbh:(X - H) * u });
+          mod(sc, "sq", { lx:ox + (X - H) / 2 * u, ly:oy + (X - H) / 2 * u, lbw:(X - H) * u, lbh:(X - H) * u });
+        }
+      }
+      /* the side lengths */
+      if(stage === "pieces" || stage === "halve" || (!up && stage !== "read")){
+        put(sc, brS("bt", sx, sy, sx + XU, sy, "t", "x", { col:"k2", lv:up || stage === "pieces" || stage === "halve" ? 0 : 1 }));
+        /* on the left only before the strips come off: its label would sit on the x − h label */
+        if(up || stage === "pieces" || stage === "halve") put(sc, brS("bl", sx, sy, sx, sy + XU, "l", "x", { col:"k2" }));
+      }
+      if(up && (stage === "L" || stage === "corner" || stage === "add")){
+        put(sc, brS("bt", sx, sy, sx + XU, sy, "t", "x", { col:"k2" }));
+        put(sc, brS("bth", sx + XU, sy, sx + XU + HU, sy, "t", L.H, { col:"k0" }));
+        put(sc, brS("bl", sx, sy, sx, sy + XU, "l", "x", { col:"k2" }));
+        put(sc, brS("blh", sx, sy + XU, sx, sy + XU + HU, "l", L.H, { col:"k0" }));
+      }
+      if(!up && stage !== "pieces" && stage !== "halve"){
+        put(sc, brS("bth", sx + XU - HU, sy, sx + XU, sy, "t", L.H, { col:"k0" }));
+        put(sc, brS("blh", sx, sy + XU - HU, sx, sy + XU, "l", L.H, { col:"k0" }));
+        if(stage === "read" || stage === "corner" || stage === "add"){
+          put(sc, brS("btd", sx, sy, sx + XU - HU, sy, "t", L.xh));
+          put(sc, brS("bld", sx, sy, sx, sy + XU - HU, "l", L.xh));
+        }
+      }
+      if(up && stage === "read"){
+        put(sc, brS("bt", sx, sy, sx + XU, sy, "t", "x", { col:"k2" }));
+        put(sc, brS("bth", sx + XU, sy, sx + XU + HU, sy, "t", L.H, { col:"k0" }));
+        put(sc, brS("btd", sx, sy, sx + XU + HU, sy, "t", L.xh, { lv:1 }));
+        put(sc, brS("bld", sx, sy, sx, sy + XU + HU, "l", L.xh));
+      }
+      /* the corner */
+      const cx = up ? X : X - H;
+      if(stage === "corner"){
+        if(up) put(sc, frS("cor", ox + cx * u, oy + cx * u, HU, HU, "soft", { dash:1, lab:`${L.corner}?`, z:5 }));
+        else { put(sc, frS("cor", ox + cx * u, oy + cx * u, HU, HU, "mis", { z:6, lw:2.6 })); if(!meas) put(sc, txS("twice", ox + (X + .3) * u, oy + (X - H / 2) * u, "taken away twice", { ui:1, anchor:"start", hs:.66, col:"take" })); }
+      }
+      if(stage === "add" || stage === "read"){
+        put(sc, pcS("cor", ox + cx * u, oy + cx * u, HU, HU, "k0", up ? L.corner : "+" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 }));
+      }
+      if(stage === "read"){
+        const side = up ? X + H : X - H;
+        put(sc, frS("sqf", ox, oy, side * u, side * u, "ans", { lw:3.2, z:6 }));
+      }
+      return sc;
+    };
+
+    /* ones: a pile of unit tiles (and a part of one), or one block when there are very many */
+    const tiles = (sc, pre, v, x0, y0, cols, kind, more) => {
+      const a = Math.abs(typeof v === "number" ? v : fV(v)), n = Math.floor(a + 1e-9), f = a - n;
+      if(a < 1e-9) return { w:0, h:0 };
+      if(n > 100){ const w = cols, h = a / cols; put(sc, pcS(pre + "blk", ox + x0 * u, oy + y0 * u, w * u, h * u, kind, "", Object.assign({ z:3 }, more || {}))); return { w, h }; }
+      for(let i = 0; i < n; i++) put(sc, pcS(pre + i, ox + (x0 + i % cols) * u, oy + (y0 + Math.floor(i / cols)) * u, u, u, kind, "", Object.assign({ z:3, tile:1 }, more || {})));
+      if(f > .01) put(sc, pcS(pre + "f", ox + (x0 + n % cols) * u, oy + (y0 + Math.floor(n / cols)) * u, f * u, u, kind, "", Object.assign({ z:3, tile:1 }, more || {})));
+      const k = n + (f > .01 ? 1 : 0);
+      return { w:Math.min(cols, k), h:Math.ceil(k / cols) };
+    };
+    const colsFor = v => clamp(Math.ceil(Math.sqrt(Math.abs(typeof v === "number" ? v : fV(v)))), 2, 8);
+    const tagS = (id, x, y, s, col) => txS(id, ox + x * u, oy + y * u - fs * .75, s, { hs:.9, col, anchor:"start" });
+
+    /* ---------------- tab 1: the c pile (a = 1) or the number outside (a ≠ 1) ---------------- */
+    const cPile = sc => {
+      if(q.tab !== 1 || q.c === 0) return;
+      if(q.a !== 1){ put(sc, txS("cpill", ox + pileX * u, oy + X / 2 * u, nfmt(q.c).replace(/^(\d)/, "+ $1").replace(/^−/, "− "), { hs:1.3, col:q.c < 0 ? "take" : "k0", anchor:"start" })); return; }
+      tiles(sc, "c", q.c, pileX, 0, colsFor(q.c), q.c < 0 ? "take" : "k0");
+      put(sc, tagS("ctag", pileX, 0, nfmt(q.c), q.c < 0 ? "take" : "k0"));
+    };
+    /* the pink copy of the corner: the corner added, and the same taken away */
+    const copyPos = () => up ? [X + H + g1 * .7, X] : [X + g1 * .8, X - H];
+    const copyS = (sc, lab) => { const [cx, cy] = copyPos(); put(sc, pcS("cp", ox + cx * u, oy + cy * u, HU, HU, "take", lab || "−" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 })); };
+    /* tab 2 and the proof: the right-hand side */
+    const eqSign = sc => put(sc, eqS("eqs", ox + eqX * u, oy + Math.min(X, 4) / 2 * u));
+    const rightD = sc => {
+      if(proof){ const w = 1.9, h = PROOF_C / 1.9; put(sc, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); return { w, h }; }
+      const d = fN(q.C);
+      if(d.n === 0){ put(sc, txS("r0", ox + (rx + .15) * u, oy + Math.min(X, 4) / 2 * u, "0", { hs:1.9, anchor:"start" })); return { w:1, h:1 }; }
+      const r = tiles(sc, "d", d, rx, 0, colsFor(d), d.n < 0 ? "take" : "k0");
+      put(sc, tagS("dtag", rx, 0, fW(d), d.n < 0 ? "take" : "k0"));
+      return r;
+    };
+    const rightAdd = (sc, wd) => {
+      const x0 = rx + wd + .5;
+      put(sc, pcS("rcp", ox + x0 * u, oy, HU, HU, "k0", "+" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 }));
+    };
+    /* the right side as one square of area k (or the proof's (b² − 4ac)/4a²) */
+    const kSide = () => proof ? Math.sqrt(PROOF_C + H * H) : Math.sqrt(Math.max(0, fV(q.k)));
+    const rightSquare = (sc, lab, more) => {
+      const s = kSide();
+      const gl = !proof && q.sq && fInt(q.sq) ? unitLines(s) : [];
+      put(sc, pcS("rk", ox + rx * u, oy, s * u, s * u, "k0", lab, Object.assign({ gx:gl, gy:gl, go:gl.length ? 1 : 0, z:3 }, more || {})));
+    };
+
+    /* ---------------- the steps' keyframes ---------------- */
+    const TLx = [];
+    ST.forEach((st, k) => {
+      const sid = st.id;
+      let kf;
+      const base = stage => { const sc = new Map(); fig(sc, stage); if(q.tab === 1) cPile(sc); return sc; };
+      const withRight = (sc, stage) => {
+        eqSign(sc);
+        const r = rightD(sc);
+        if(stage === "add" && !(q.tab === 2 && S.q.mis && sid === "mis")) rightAdd(sc, r.w);
+        return sc;
+      };
+      if(sid === "card") kf = KF([1, new Map()]);
+      else if(sid === "out" || sid === "div" || sid === "move"){
+        /* a step of pure algebra: the line before it, faint, and the new line, large */
+        const P3 = q.tab === 3, c0 = !P3 && q.c ? " " + sgnW(Fr(q.c)) : "", sx = !P3 && q.h.n > 0 ? "+" : "−";
+        const divL = P3 ? `x² + ${F("b", "a")}x = −${F("c", "a")}` : `${W.inner} ${q.C.n ? sgnW(q.C) : ""} = 0`.replace("  ", " ");
+        const moveL = P3 ? "ax² + bx = −c" : `x² ${sx} ${W.Bx} = ${fW(fN(q.C))}`;
+        let was, now;
+        if(sid === "out"){ was = q.text; now = `= ${W.A}(${W.inner})${c0}`; }
+        else if(sid === "div"){ was = q.tab === 3 ? "ax² + bx = −c" : q.text; now = divL; }
+        else { was = q.tab === 3 ? "ax² + bx + c = 0" : q.a !== 1 ? divL : q.text; now = moveL; }
+        const sc = new Map(), wide = Math.max(emW(was), emW(now), 4);
+        const hs = Math.min(2.7, .84 * G.W / (wide * fs));
+        put(sc, txS("algW", G.W / 2, G.H * .36, was, { hs:hs * .72, o:.5 }));
+        put(sc, txS("algN", G.W / 2, G.H * .36 + fs * hs * 1.9, now, { hs, col:q.tab === 3 && sid === "div" ? "ink" : "ink" }));
+        kf = KF([1, sc]);
+      }
+      else if(sid === "pieces" || sid === "halve" || sid === "L" || sid === "corner" || sid === "add"){
+        const sc = base(sid);
+        if(q.tab !== 1) withRight(sc, sid);
+        if(q.tab === 1 && sid === "add") copyS(sc);
+        if(sid === "halve"){ const k0 = base("pieces"); if(q.tab !== 1) withRight(k0, "pieces"); put(k0, cutS("cut", ox + (X + g1 + H) * u, oy - fs * .3, ox + (X + g1 + H) * u, oy + XU + fs * .3)); kf = KF([.35, k0], [1, sc]); }
+        else if(sid === "L" && up){
+          /* the right strip slides in first, then the other turns under */
+          const k0 = cloneM(sc); mod(k0, "s2", { x:ox + (X + g1 + H + .35) * u, y:oy, rot:0, w:HU, h:XU });
+          k0.delete("blh"); k0.delete("bl");
+          kf = KF([.5, k0], [1, sc]);
+        }
+        else kf = KF([1, sc]);
+      }
+      else if(sid === "read"){
+        const sc = base("read");
+        if(q.tab === 1) copyS(sc);
+        else {
+          eqSign(sc);
+          if(proof){ const w = 1.9, h = PROOF_C / 1.9; put(sc, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); put(sc, pcS("rcp", ox + (rx + w + .5) * u, oy, HU, HU, "k0", F("b²", "4a²"), { z:4 })); }
+          else if(q.k.n > 0) rightSquare(sc, fW(q.k));
+          else if(q.k.n === 0) put(sc, txS("r0", ox + (rx + .15) * u, oy + Math.min(X, 4) / 2 * u, "0", { hs:1.9, anchor:"start" }));
+          else { tiles(sc, "kn", q.k, rx, 0, colsFor(q.k), "take"); put(sc, tagS("ktag", rx, 0, fW(q.k), "take")); }
+        }
+        kf = KF([1, sc]);
+      }
+      else if(sid === "back"){
+        const sc = base("read"); copyS(sc, "−" + fW(fM(Fr(q.a), q.h2)));
+        put(sc, txS("times", ox - .3 * u, oy - fs * 2.6, `${q.a} ×`, { hs:1.2, anchor:"end" }));
+        kf = KF([1, sc]);
+      }
+      else if(sid === "left"){
+        const k0 = base("read"); copyS(k0, q.a === 1 ? undefined : "−" + fW(fM(Fr(q.a), q.h2)));
+        const [cx, cy] = copyPos();
+        const k1 = cloneM(k0);
+        /* the ones meet the corner taken away: zero pairs */
+        if(q.a === 1 && q.c > 0){
+          const cols = Math.max(1, Math.floor(H + 1e-9));
+          for(let i = 0; i < q.c && k1.has("c" + i); i++) mod(k1, "c" + i, { x:ox + (cx + (i % cols)) * u, y:oy + (cy + Math.floor(i / cols) % Math.max(1, Math.ceil(H))) * u });
+        }
+        const k2 = base("read"); [...k2.keys()].filter(id => /^c\d|^cf|^cblk|^ctag|^cpill/.test(id)).forEach(id => k2.delete(id));
+        const qv = q.qv;
+        if(q.a === 1){
+          if(qv.n){ tiles(k2, "qv", qv, pileX, 0, colsFor(qv), qv.n < 0 ? "take" : "k0"); put(k2, tagS("qtag", pileX, 0, fW(qv), qv.n < 0 ? "take" : "k0")); }
+          else put(k2, txS("qz", ox + pileX * u, oy + X / 2 * u, "0 left", { ui:1, hs:.9, anchor:"start", col:"soft" }));
+        } else put(k2, txS("cpill", ox + pileX * u, oy + X / 2 * u, sgnW(qv), { hs:1.3, col:qv.n < 0 ? "take" : "k0", anchor:"start" }));
+        if(q.a !== 1) put(k2, txS("times", ox - .3 * u, oy - fs * 2.6, `${q.a} ×`, { hs:1.2, anchor:"end" }));
+        kf = q.a === 1 && q.c > 0 ? KF([.45, k1], [1, k2]) : KF([1, k2]);
+      }
+      else if(sid === "mis" && q.tab === 1){
+        const m = q.mis, sc = base("read");
+        if(m.kind === "forgot"){ mod(sc, "cor", { hl:1, hc:"mis" }); }
+        else if(m.kind === "nohalf"){ copyS(sc); put(sc, frS("mf", ox, oy, (X + 2 * H) * u, (X + 2 * H) * u, "mis", { dash:1, lw:2.4, z:7 })); put(sc, brS("bmf", ox, oy + (X + 2 * H) * u, ox + (X + 2 * H) * u, oy + (X + 2 * H) * u, "b", `x ${up ? "+" : "−"} ${L.B}`, { col:"mis" })); }
+        else { copyS(sc); put(sc, frS("mf", ox, oy, (X + H) * u, (X + H) * u, "mis", { dash:1, lw:2.4, z:7 })); put(sc, brS("bmf", ox, oy + (X + H) * u, ox + (X + H) * u, oy + (X + H) * u, "b", `x + ${L.H}`, { col:"mis" })); }
+        kf = KF([1, sc]);
+      }
+      else if(sid === "min"){
+        const sc = new Map(), side = up ? X + H : X - H, sd = Math.max(0, side);
+        put(sc, pcS("msq", ox, oy, sd * u, sd * u, "k2", sd * u > fs * 1.6 ? W.sq : "", { z:3 }));
+        put(sc, frS("sqf", ox, oy, sd * u, sd * u, "ans", { lw:3.2, z:6 }));
+        put(sc, brS("btd", ox, oy, ox + sd * u, oy, "t", L.xh));
+        const qv = q.qv;
+        if(q.a === 1 && qv.n){ tiles(sc, "qv", qv, pileX, 0, colsFor(qv), qv.n < 0 ? "take" : "k0"); put(sc, tagS("qtag", pileX, 0, fW(qv), qv.n < 0 ? "take" : "k0")); }
+        else if(q.a !== 1){ put(sc, txS("cpill", ox + pileX * u, oy + X / 2 * u, sgnW(qv), { hs:1.3, col:qv.n < 0 ? "take" : "k0", anchor:"start" })); put(sc, txS("times", ox - .3 * u, oy - fs * 2.6, `${q.a} ×`, { hs:1.2, anchor:"end" })); }
+        if(!meas){
+          const x = side - (up ? H : -H), val = q.a * Math.pow(side, 2) + fV(qv);
+          const xs = (Math.round(x * 10) / 10), vs = Math.round(val * 100) / 100;
+          put(sc, txS("rd", ox, oy + sd * u + fs * 1.5, `x = ${nfmt(xs)}:  ${W.A}(${nfmt(Math.round(side * 10) / 10)})² ${sgnW(qv)} = ${nfmt(vs)}`, { hs:1, anchor:"start", col:Math.abs(side) < .05 ? "ans" : "ink" }));
+        }
+        kf = KF([1, sc]);
+      }
+      /* ---------------- tab 2 ---------------- */
+      else if(q.tab === 2 && (sid === "root" || sid === "solve" || sid === "zero" || sid === "none" || sid === "check" || sid === "mis")){
+        const sc = base("read"); eqSign(sc);
+        if(sid === "mis" && q.mis.kind === "oneside"){
+          rightD(sc); mod(sc, "cor", { hl:1, hc:"mis" });
+        } else if(q.k.n > 0){
+          rightSquare(sc, fW(q.k));
+          const s = kSide();
+          put(sc, brS("brk", ox + rx * u, oy, ox + (rx + s) * u, oy, "t", q.sq ? fW(q.sq) : rootW(q.k), { col:"k0" }));
+          if(sid !== "mis"){ mod(sc, "sqf", { lw:3.6 }); mod(sc, "rk", { hl:sid === "root" ? 1 : 0 }); }
+        } else if(q.k.n === 0) put(sc, txS("r0", ox + (rx + .15) * u, oy + Math.min(X, 4) / 2 * u, "0", { hs:1.9, anchor:"start" }));
+        else { tiles(sc, "kn", q.k, rx, 0, colsFor(q.k), "take"); put(sc, tagS("ktag", rx, 0, fW(q.k), "take")); if(sid === "none" && !meas) put(sc, txS("nox", ox + rx * u, oy + (Math.ceil(Math.abs(fV(q.k)) / colsFor(q.k)) + .9) * u + fs * .6, "no square has this area", { ui:1, hs:.7, col:"mis", anchor:"start" })); }
+        kf = KF([1, sc]);
+      }
+      else if(sid === "dos1" || sid === "dos2" || sid === "dos3"){
+        /* (x + h)² − m² = 0: the right square goes into the corner, the L cuts and turns */
+        const Sd = up ? X + H : X - H, m = fV(q.sq), Dd = Sd - m;
+        const SU = Sd * u, MU = m * u, DU = Dd * u;
+        const lbl = (sc, stage) => {
+          put(sc, txS("z0", ox + (Sd + 1.2) * u, oy + Math.min(Sd, 4) / 2 * u, "= 0", { hs:1.5, anchor:"start" }));
+        };
+        const L1 = () => {
+          const sc = new Map();
+          put(sc, pcS("top", ox, oy, SU, DU, "k2", "", { z:2 }));
+          put(sc, rotS("bot", ox + DU / 2, oy + DU + MU / 2, DU, MU, 0, "k2", "", { z:2 }));
+          put(sc, pcS("hole", ox + DU, oy + DU, MU, MU, "take", `−${fW(q.k)}`, { z:3, gx:unitLines(m), gy:unitLines(m), go:fInt(q.sq) ? 1 : 0 }));
+          put(sc, brS("btd", ox, oy, ox + SU, oy, "t", W.xh));
+          put(sc, brS("bld", ox, oy, ox, oy + SU, "l", W.xh));
+          put(sc, brS("bbm", ox + DU, oy + SU, ox + SU, oy + SU, "b", fW(q.sq), { col:"k0" }));
+          lbl(sc); return sc;
+        };
+        if(sid === "dos1"){
+          const k0 = base("read"); eqSign(k0); rightSquare(k0, fW(q.k)); k0.delete("sqf");
+          const k1 = L1();
+          /* the square on the right flies into the corner */
+          mod(k0, "rk", { id:"hole" }); k0.set("hole", Object.assign(k0.get("rk"), { id:"hole", kind:"take" })); k0.delete("rk");
+          kf = KF([.15, k0], [1, k1]);
+        } else {
+          const kA = L1();
+          const kB = cloneM(kA); mod(kB, "bot", { y:oy + SU + (meas ? .5 : fs * .6), hl:1 }); put(kB, cutS("cut", ox - fs * .3, oy + DU, ox + DU + fs * .3, oy + DU));
+          const kC = new Map();
+          put(kC, pcS("top", ox, oy, SU, DU, "k2", "", { z:2 }));
+          put(kC, rotS("bot", ox + SU + MU / 2, oy + DU / 2, DU, MU, 90, "k2", "", { z:2 }));
+          put(kC, pcS("hole", ox + DU, oy + DU, MU, MU, "take", "", { o:0, z:3 }));
+          put(kC, brS("btd", ox, oy, ox + SU, oy, "t", W.xh));
+          put(kC, brS("btm", ox + SU, oy, ox + SU + MU, oy, "t", fW(q.sq), { col:"k0" }));
+          put(kC, brS("bto", ox, oy, ox + SU + MU, oy, "t", `${W.xh} + ${fW(q.sq)}`, { lv:1 }));
+          put(kC, brS("bld", ox, oy, ox, oy + DU, "l", `${W.xh} − ${fW(q.sq)}`));
+          put(kC, frS("rf", ox, oy, SU + MU, DU, "ans", { lw:3, z:6 }));
+          put(kC, txS("z0", ox + (Sd + m + 1.2) * u, oy + Dd / 2 * u, "= 0", { hs:1.5, anchor:"start" }));
+          if(sid === "dos2") kf = KF([.25, kA], [.5, kB], [1, kC]);
+          else { const kD = cloneM(kC); const r1 = fA(q.h, q.sq), r2 = fS(q.h, q.sq); mod(kD, "bto", { lab:xh(r1) }); mod(kD, "bld", { lab:xh(r2) }); kf = KF([1, kD]); }
+        }
+      }
+      /* ---------------- the proof's right side ---------------- */
+      else if(sid === "one" || sid === "root" || sid === "formula" || sid === "disc"){
+        const sc = base("read"); eqSign(sc);
+        const s = kSide();
+        if(sid === "one"){ const k0 = base("read"); eqSign(k0); const w = 1.9, h = PROOF_C / 1.9; put(k0, pcS("rc", ox + rx * u, oy, w * u, h * u, "k0", `−${F("c", "a")}`)); put(k0, pcS("rcp", ox + (rx + w + .5) * u, oy, HU, HU, "k0", F("b²", "4a²"), { z:4 }));
+          const area = PROOF_C + H * H, w2 = Math.max(s, 2.6), h2 = area / w2;
+          put(sc, pcS("rk", ox + rx * u, oy, w2 * u, h2 * u, "k0", F("b² − 4ac", "4a²")));
+          kf = KF([.4, k0], [1, sc]);
+        } else if(sid === "disc"){
+          /* three cases: a square, a square of side 0, no square */
+          const c1 = 1.8, gap = 1.1;
+          put(sc, pcS("d1", ox + rx * u, oy, c1 * u, c1 * u, "k0", "", { z:3 }));
+          put(sc, txS("d1t", ox + (rx + c1 / 2) * u, oy + c1 * u + fs * 1.1, "> 0: two", { ui:1, hs:.8 }));
+          put(sc, okS("d2", ox + (rx + c1 + gap + .2) * u, oy + c1 / 2 * u, { dot:1 }));
+          put(sc, txS("d2t", ox + (rx + c1 + gap + .2) * u, oy + c1 * u + fs * 1.1, "0: one", { ui:1, hs:.8 }));
+          put(sc, frS("d3", ox + (rx + c1 + 2 * gap) * u, oy, c1 * u, c1 * u, "mis", { dash:1, lab:"?", z:3 }));
+          put(sc, txS("d3t", ox + (rx + c1 * 1.5 + 2 * gap) * u, oy + c1 * u + fs * 1.1, "< 0: none", { ui:1, hs:.8 }));
+          const k0 = base("read"); eqSign(k0); put(k0, pcS("d1", ox + rx * u, oy, s * u, s * u, "k0", F("b² − 4ac", "4a²")));
+          kf = KF([.35, k0], [1, sc]);
+        } else {
+          put(sc, pcS("rk", ox + rx * u, oy, s * u, s * u, "k0", F("b² − 4ac", "4a²"), { z:3 }));
+          put(sc, brS("brk", ox + rx * u, oy, ox + (rx + s) * u, oy, "t", F(R("b² − 4ac"), "2a"), { col:"k0" }));
+          mod(sc, "sqf", { lw:3.6 });
+          kf = KF([1, sc]);
+        }
+      }
+      else kf = KF([1, new Map()]);
+      TLx.push(kf);
+    });
+    return TLx;
+  }
+  function buildTL(){ TL = buildScenes({ ox:G.ox, oy:G.oy, u:G.u, X:xNow() }); }
+
+  /* =====================================================================
+     ONE FRAME: blend the keyframes either side of now
+     ===================================================================== */
+  const NUMK = ["x", "y", "w", "h", "rot", "o", "go", "hl", "lo", "lx", "ly", "x1", "y1", "x2", "y2", "lw", "hs"];
+  const DEF = { o:1, go:0, hl:0, lo:1, rot:0, hs:1 };
+  const SIGK = ["kind", "lab", "s", "col", "side", "dash", "lv"];
+  function blend(Am, Bm, t){
+    const out = [];
+    const ids = new Set([...Am.keys(), ...Bm.keys()]);
+    ids.forEach(id => {
+      const a = Am.get(id), b = Bm.get(id);
+      if(a && b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const o = Object.assign({}, b);
+        NUMK.forEach(k => { const va = a[k] == null ? DEF[k] : a[k], vb = b[k] == null ? DEF[k] : b[k]; if(va != null && vb != null) o[k] = lerp(va, vb, lt); });
+        if(a.lx == null && b.lx != null){ o.lx = lerp(a.x + a.w / 2, b.lx, lt); o.ly = lerp(a.y + a.h / 2, b.ly, lt); }
+        else if(a.lx != null && b.lx == null && a.k === "pc"){ o.lx = lerp(a.lx, b.x + b.w / 2, lt); o.ly = lerp(a.ly, b.y + b.h / 2, lt); }
+        const diff = SIGK.some(k => (a[k] || "") !== (b[k] || ""));
+        if(diff && lt < 1){
+          const onlyLab = a.k === b.k && (a.kind || "") === (b.kind || "") && (a.col || "") === (b.col || "") && ((a.lab || "") !== (b.lab || "") || (a.s || "") !== (b.s || ""));
+          if(onlyLab){ o.lab2 = a.lab; o.s2 = a.s; o.mix = lt; out.push(o); }
+          else { const oa = Object.assign({}, o, { kind:a.kind, lab:a.lab, s:a.s, col:a.col, dash:a.dash, side:a.side, o:o.o * (1 - lt) }); const ob = Object.assign({}, o, { o:o.o * lt }); out.push(oa, ob); }
+        } else out.push(o);
+      } else if(b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const o = Object.assign({}, b), f = b.from || {};
+        ["x", "y"].forEach(k => { if(f[k] != null) o[k] = lerp(f[k], b[k], lt); });
+        o.o = (b.o == null ? 1 : b.o) * lt;
+        out.push(o);
+      } else {
+        const lt = ease(seg(t, 0, .55));
+        out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * (1 - lt) }));
+      }
+    });
+    return out;
+  }
+  const EMPTY = new Map();
+  function frameSprites(){
+    const k = S.step, tl = TL[k] || [];
+    const pl = k > 0 && TL[k - 1] ? TL[k - 1] : null;
+    let a = { p:0, sc:pl ? pl[pl.length - 1].sc : EMPTY };
+    for(const kf of tl){
+      if(S.pr <= kf.p + 1e-9){ const t = kf.p > a.p ? (S.pr - a.p) / (kf.p - a.p) : 1; return blend(a.sc, kf.sc, t); }
+      a = kf;
+    }
+    return blend(a.sc, a.sc, 1);
+  }
+  const PAL = {
+    k2:{ f:"#ddd6fe", s:"#7c3aed", t:"#5b21b6" }, k1:{ f:"#bfdbfe", s:"#2563eb", t:"#1e40af" }, k0:{ f:"#fde68a", s:"#d97706", t:"#92400e" },
+    plain:{ f:"#f8fafc", s:"#94a3b8", t:"#475569" }, take:{ f:"rgba(219,39,119,.10)", s:"#db2777", t:"#9d174d", h:"hA" },
+    take2:{ f:"rgba(219,39,119,.10)", s:"#db2777", t:"#9d174d", h:"hB" }, hole:{ f:"rgba(255,255,255,.7)", s:"#db2777", t:"#9d174d", h:"hA", dash:1 },
+    miss:{ f:"none", s:"#94a3b8", t:"#64748b", dash:1 }
+  };
+  const TXC = { ink:"#0f172a", soft:"#64748b", take:"#be185d", mis:"#dc2626", ans:"#15803d", k2:"#6d28d9", k1:"#1d4ed8", k0:"#b45309" };
+  const FRC = { ans:"#16a34a", soft:"#94a3b8", k1:"#2563eb", mis:"#dc2626" };
+  function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
+  /* maths as SVG: text runs, stacked fractions, roots with their vinculum */
+  function svgMath(p, str, x, y, h, fill, op, anchor){
+    const g = E("g", { fill, opacity:op == null ? null : op }, p);
+    const run = (par, nodes, sz, x0, base) => {
+      let cx = x0;
+      for(const n of nodes){
+        if(n.t === "s"){
+          if(!n.s) continue;
+          const t = E("text", { x:cx.toFixed(2), y:base.toFixed(2), "font-size":sz.toFixed(2), class:"mt" }, par);
+          t.setAttribute("xml:space", "preserve");
+          segsOf(n.s).forEach(sg => { const sp = E("tspan", sg.it && !MALPHA ? { "font-style":"italic" } : {}, t); sp.textContent = sg.t.replace(/ /g, "\u00a0"); });
+          let w = 0; try { w = t.getComputedTextLength(); } catch(e){}
+          if(!w) w = emNodes([n]) * sz;
+          cx += w;
+        } else if(n.t === "f"){
+          const s2 = sz * .74, gn = E("g", {}, par), gd = E("g", {}, par);
+          const wn = run(gn, n.n, s2, 0, 0), wd = run(gd, n.d, s2, 0, 0);
+          const w = Math.max(wn, wd) + sz * .26, axis = base - sz * .3;
+          gn.setAttribute("transform", `translate(${(cx + (w - wn) / 2).toFixed(2)},${(axis - sz * .17).toFixed(2)})`);
+          gd.setAttribute("transform", `translate(${(cx + (w - wd) / 2).toFixed(2)},${(axis + s2 * .9).toFixed(2)})`);
+          E("line", { x1:(cx + sz * .07).toFixed(2), x2:(cx + w - sz * .07).toFixed(2), y1:axis.toFixed(2), y2:axis.toFixed(2), stroke:fill, "stroke-width":Math.max(1, sz * .065).toFixed(2), "stroke-linecap":"round", "paint-order":"normal" }, par);
+          cx += w;
+        } else {
+          const gr = E("g", {}, par), wr = run(gr, n.r, sz, 0, 0), tw = sz * .52, top = base - sz * .86;
+          E("path", { d:`M${cx.toFixed(2)},${(base - sz * .34).toFixed(2)}L${(cx + tw * .26).toFixed(2)},${(base - sz * .44).toFixed(2)}L${(cx + tw * .56).toFixed(2)},${(base + sz * .12).toFixed(2)}L${(cx + tw).toFixed(2)},${top.toFixed(2)}H${(cx + tw + wr + sz * .1).toFixed(2)}`,
+            fill:"none", stroke:fill, "stroke-width":Math.max(1, sz * .068).toFixed(2), "stroke-linejoin":"round", "stroke-linecap":"round", "paint-order":"normal" }, par);
+          gr.setAttribute("transform", `translate(${(cx + tw + sz * .04).toFixed(2)},0)`);
+          gr.setAttribute("transform", `translate(${(cx + tw + sz * .04).toFixed(2)},${base.toFixed(2)})`);
+          cx += tw + wr + sz * .16;
+        }
+      }
+      return cx - x0;
+    };
+    const inner = E("g", {}, g);
+    const w = run(inner, mparse(str), h, 0, 0);
+    const dx = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+    inner.setAttribute("transform", `translate(${dx.toFixed(2)},${(y + h * .33).toFixed(2)})`);
+    return g;
+  }
+  function mtext(p, str, x, y, h, fill, op, anchor, ui){
+    if(!ui && hasTok(str)) return svgMath(p, str, x, y, h, fill, op, anchor);
+    const t = E("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":h.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", opacity:op == null ? null : op, class:ui ? "ui" : "mt" }, p);
+    if(ui){ t.textContent = str; return t; }
+    segsOf(str).forEach(sg => { const sp = E("tspan", sg.it && !MALPHA ? { "font-style":"italic" } : {}, t); sp.textContent = sg.t; });
+    return t;
+  }
+  function defs(svg){
+    const d = E("defs", {}, svg);
+    [["hA", 45], ["hB", -45]].forEach(([id, ang]) => {
+      const p = E("pattern", { id, width:9, height:9, patternUnits:"userSpaceOnUse", patternTransform:`rotate(${ang})` }, d);
+      E("line", { x1:0, y1:0, x2:0, y2:9, stroke:"#db2777", "stroke-width":2.2, opacity:.55 }, p);
+    });
+    const f = E("filter", { id:"sh", x:"-20%", y:"-20%", width:"140%", height:"140%" }, d);
+    E("feDropShadow", { dx:0, dy:6, stdDeviation:6, "flood-color":"#0f172a", "flood-opacity":.25 }, f);
+  }
+  function drawPiece(g, o){
+    const op = clamp(o.o == null ? 1 : o.o, 0, 1); if(op < .004 || o.w < .5 || o.h < .5) return;
+    const P = PAL[o.kind] || PAL.plain, cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.rot || 0;
+    const gg = E("g", { opacity:op.toFixed(3) }, g);
+    const tg = E("g", { transform:`translate(${cx.toFixed(2)},${cy.toFixed(2)}) rotate(${r.toFixed(2)})`, filter:o.sh ? "url(#sh)" : null }, gg);
+    const x = -o.w / 2, y = -o.h / 2;
+    if(o.hl > .01){ const pd = 5; E("rect", { x:x - pd, y:y - pd, width:o.w + 2 * pd, height:o.h + 2 * pd, rx:6, fill:"none", stroke:o.hc === "mis" ? "#dc2626" : "#f59e0b", "stroke-width":4, opacity:o.hl.toFixed(3) }, tg); }
+    E("rect", { x, y, width:o.w, height:o.h, rx:2.5, fill:P.f, stroke:"none" }, tg);
+    if(P.h) E("rect", { x, y, width:o.w, height:o.h, rx:2.5, fill:`url(#${P.h})`, stroke:"none" }, tg);
+    /* the structure inside: letters and unit lengths */
+    if(o.go > .01 && ((o.gx && o.gx.length) || (o.gy && o.gy.length))){
+      const gl = E("g", { stroke:P.s, "stroke-width":1.1, opacity:(.45 * o.go).toFixed(3) }, tg);
+      (o.gx || []).forEach(f => E("line", { x1:x + o.w * f, x2:x + o.w * f, y1:y, y2:y + o.h }, gl));
+      (o.gy || []).forEach(f => E("line", { y1:y + o.h * f, y2:y + o.h * f, x1:x, x2:x + o.w }, gl));
+    }
+    E("rect", { x, y, width:o.w, height:o.h, rx:2.5, fill:"none", stroke:P.s, "stroke-width":2, "stroke-dasharray":P.dash ? "7 5" : null }, tg);
+    /* the label stays upright */
+    const lab = o.lab, lab2 = o.lab2, mix = o.mix == null ? 1 : o.mix;
+    const turned = Math.abs(Math.sin(r * Math.PI / 180)) > .7, vw = o.lbw || (turned ? o.h : o.w), vh = o.lbh || (turned ? o.w : o.h);
+    const lx = o.lx != null ? o.lx : cx, ly = o.ly != null ? o.ly : cy, lo = o.lo == null ? 1 : o.lo;
+    /* the size a label can have across the piece; too small, and it goes up the piece instead, or not at all */
+    const fitAt = (s, w, h) => Math.min(G.fs * 1.22, h * (hasTok(s) ? .34 : .52), (w * .86) / Math.max(1, emW(s)));
+    const same = (l, v) => String(l).replace(/[+\s]/g, "") === String(v).replace(/[+\s]/g, "");
+    const val = o.val != null ? (same(lab, o.val) ? String(o.val) : `${lab} = ${o.val}`) : null;
+    const draw = (s, a) => {
+      if(!s || a < .01) return;
+      let h = fitAt(s, vw, vh), up = false;
+      if(h < 9.5){ const hr = fitAt(s, vh, vw); if(hr >= 9.5 && hr > h){ h = hr; up = true; } else if(h < 7.5) return; }
+      const par = up ? E("g", { transform:`rotate(-90 ${lx.toFixed(1)} ${ly.toFixed(1)})` }, gg) : gg;
+      const t = mtext(par, s, lx, ly, h, P.t, (a * lo).toFixed(3)); t.setAttribute("stroke", "rgba(255,255,255,.85)"); t.setAttribute("stroke-width", Math.max(2, h * .16).toFixed(1)); t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke-linejoin", "round"); };
+    if(val) draw(val, 1);
+    else { draw(lab, mix); if(lab2 != null && mix < 1) draw(lab2, 1 - mix); }
+  }
+  function drawBrace(g, o){
+    const op = clamp(o.o, 0, 1); if(op < .004) return;
+    const fs = G.fs, col = TXC[o.col] || TXC.ink, gg = E("g", { opacity:op.toFixed(3) }, g);
+    const lab = o.val != null && String(o.lab).replace(/\s/g, "") !== String(o.val).replace(/\s/g, "") ? `${o.lab} = ${o.val}` : o.lab;
+    const h = fs * 1.02;
+    if(o.side === "t" || o.side === "b"){
+      if(o.x2 - o.x1 < 3) return;
+      const d = fs * .6 + (o.lv || 0) * fs * 1.6, y = o.side === "t" ? o.y1 - d : o.y1 + d, tk = Math.min(fs * .22, (o.x2 - o.x1) * .2);
+      E("path", { d:`M${o.x1 + 2},${y - tk}V${y + tk}M${o.x1 + 2},${y}H${o.x2 - 2}M${o.x2 - 2},${y - tk}V${y + tk}`, stroke:col, "stroke-width":1.6, fill:"none", opacity:.75 }, gg);
+      mtext(gg, lab, (o.x1 + o.x2) / 2, o.side === "t" ? y - fs * .72 : y + fs * .78, h, col);
+    } else {
+      if(o.y2 - o.y1 < 3) return;
+      const d = fs * .6 + (o.lv || 0) * fs * 1.6, x = o.side === "l" ? o.x1 - d : o.x1 + d, tk = Math.min(fs * .22, (o.y2 - o.y1) * .2);
+      E("path", { d:`M${x - tk},${o.y1 + 2}H${x + tk}M${x},${o.y1 + 2}V${o.y2 - 2}M${x - tk},${o.y2 - 2}H${x + tk}`, stroke:col, "stroke-width":1.6, fill:"none", opacity:.75 }, gg);
+      mtext(gg, lab, o.side === "l" ? x - fs * .45 : x + fs * .45, (o.y1 + o.y2) / 2, h, col, null, o.side === "l" ? "end" : "start");
+    }
+  }
+  function drawSprite(g, o){
+    const op = clamp(o.o == null ? 1 : o.o, 0, 1); if(op < .004) return;
+    switch(o.k){
+      case "pc": drawPiece(g, o); break;
+      case "br": drawBrace(g, o); break;
+      case "cut": E("line", { x1:o.x1, y1:o.y1, x2:o.x2, y2:o.y2, stroke:"#0f172a", "stroke-width":1.7, "stroke-dasharray":"7 5", opacity:(.6 * op).toFixed(3) }, g); break;
+      case "fr": {
+        const c = FRC[o.col] || FRC.soft, gg = E("g", { opacity:op.toFixed(3) }, g);
+        E("rect", { x:o.x, y:o.y, width:o.w, height:o.h, rx:3, fill:o.col === "ans" && o.lab ? "rgba(34,197,94,.08)" : "none", stroke:c, "stroke-width":o.lw || 2, "stroke-dasharray":o.dash ? "7 5" : null }, gg);
+        if(o.lab){
+          if(o.lpos === "r") mtext(gg, o.lab, o.x + o.w + G.fs * .5, o.y + o.h / 2, G.fs * 1.05, c, null, "start");
+          else { const h = Math.max(10, Math.min(G.fs * 1.4, o.h * .42, o.w * .86 / Math.max(1, emW(o.lab)))); const t = mtext(gg, o.lab, o.x + o.w / 2, o.y + o.h / 2, h, o.col === "ans" ? "#15803d" : c);
+            t.setAttribute("stroke", "rgba(255,255,255,.9)"); t.setAttribute("stroke-width", (h * .18).toFixed(1)); t.setAttribute("paint-order", "stroke"); }
+        }
+        break;
+      }
+      case "tx": {
+        const h = G.fs * (o.hs || 1), c = TXC[o.col] || TXC.ink;
+        const tx = (s, a) => { const t = mtext(g, s, o.x, o.y, h, c, (op * a).toFixed(3), o.anchor, o.ui); if(o.rot) t.setAttribute("transform", `rotate(${o.rot} ${o.x} ${o.y})`); };
+        tx(o.s, o.mix == null ? 1 : o.mix); if(o.s2 && o.mix != null && o.mix < 1) tx(o.s2, 1 - o.mix);
+        break;
+      }
+      case "eqs": mtext(g, "=", o.x, o.y, G.fs * 2.3, TXC.ink, op.toFixed(3)); break;
+      case "ok": {
+        if(o.dot){ E("circle", { cx:o.x, cy:o.y, r:G.fs * .28, fill:PAL.k0.s, opacity:op.toFixed(3) }, g); break; }
+        const r = G.fs * .78, gg = E("g", { opacity:op.toFixed(3) }, g);
+        E("circle", { cx:o.x, cy:o.y, r, fill:"#16a34a" }, gg);
+        E("path", { d:`M${o.x - r * .45},${o.y + r * .02}L${o.x - r * .1},${o.y + r * .38}L${o.x + r * .5},${o.y - r * .35}`, stroke:"#fff", "stroke-width":r * .26, fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round" }, gg);
+        break;
+      }
+    }
+  }
+  /* the handles: drag a letter's length along the top edge */
+  /* the handle: drag x along the top edge (or, for the smallest value, the side x + h) */
+  const HANDLE_STEPS = new Set(["pieces", "halve", "L", "corner", "add", "read", "back", "left", "mis", "min", "root", "solve", "zero", "none", "check", "one", "formula", "disc"]);
+  function handlesNow(){
+    if(S.tw || S.probe.on || S.vary || S.step === 0) return [];
+    const sid = stepId(S.step);
+    if(!HANDLE_STEPS.has(sid)) return [];
+    const X = xNow(), u = G.u, H = Hnum(), up = isUp();
+    if(sid === "min"){ const side = Math.max(0, up ? X + H : X - H); return [{ x:G.ox + side * u, y:G.oy, col:"ans", min:true }]; }
+    return [{ x:G.ox + X * u, y:G.oy, col:"k2" }];
+  }
+  function renderBoard(){
+    const svg = $("board");
+    svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    svg.textContent = "";
+    defs(svg);
+    if(S.step === 0) return;
+    const sp = frameSprites().sort((a, b) => (a.z || 0) - (b.z || 0));
+    const root = E("g", {}, svg);
+    sp.forEach(o => drawSprite(root, o));
+    handlesNow().forEach(h => {
+      const r = G.fs * .5, c = TXC[h.col];
+      const hg = E("g", { class:"grab" }, svg);
+      if(!S.dragged) E("circle", { cx:h.x, cy:h.y, r, fill:"none", stroke:c, "stroke-width":2.5, class:"hPulse" }, hg);
+      E("circle", { cx:h.x, cy:h.y, r:r * 1.9, fill:"transparent" }, hg);
+      E("circle", { cx:h.x, cy:h.y, r, fill:"#fff", stroke:c, "stroke-width":3 }, hg);
+      E("path", { d:`M${h.x - r * .45},${h.y}h${r * .9}M${h.x - r * .45},${h.y}l${r * .25},${-r * .22}M${h.x - r * .45},${h.y}l${r * .25},${r * .22}M${h.x + r * .45},${h.y}l${-r * .25},${-r * .22}M${h.x + r * .45},${h.y}l${-r * .25},${r * .22}`, stroke:c, "stroke-width":1.6, fill:"none", "stroke-linecap":"round" }, hg);
+    });
+  }
+
+  /* =====================================================================
+     THE STATEMENT AND ITS CHIPS
+     ===================================================================== */
+  function reached(sid, at){ const i = IDX[sid]; if(i == null) return false; return S.step > i || (S.step === i && S.pr >= (at == null ? .55 : at)); }
+  function ansHTML(){
+    const q = S.q;
+    if(q.tab === 3) return MH(`x = ${F(`−b ± ${R("b² − 4ac")}`, "2a")}`);
+    if(q.tab === 1) return MH(`${W.A}${W.sq}${q.qv.n ? " " + sgnW(q.qv) : ""}`);
+    if(q.k.n < 0) return "no real solutions";
+    return MH(q.sol.w.length === 2 ? `x = ${q.sol.w[0]} or x = ${q.sol.w[1]}` : `x = ${q.sol.w[0]}`);
+  }
+  let stmtSig = "";
+  function renderStmt(){
+    const q = S.q, ok = reached(ansStepId());
+    let html;
+    if(q.tab === 1) html = `<span id="sQ">${MH(q.text)}</span>` + (ok ? ` = <span class="eqA">${ansHTML()}</span>` : ` <span class="eqQ">= ?</span>`);
+    else html = `<span id="sQ">${MH(q.text)}</span>` + (ok ? `<span class="eqS">:&ensp;${ansHTML()}</span>` : "");
+    const chips = [];
+    if(q.tab === 3){
+      if(reached("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${F("b", "a")} = ${F("b", "2a")}`)}</span>`);
+      if(reached("corner", .3)) chips.push(`<span class="abChip h">${MH(`(${F("b", "2a")})² = ${F("b²", "4a²")}`)}</span>`);
+    } else {
+      if(reached("halve", .3)) chips.push(`<span class="abChip h">${MH(`½ × ${W.B} = ${W.H}`)}</span>`);
+      if(reached("corner", .3)) chips.push(`<span class="abChip h">${MH(`${W.Hp}² = ${W.h2}`)}</span>`);
+      if(q.tab === 1 && q.a !== 1 && reached("out", .3)) chips.unshift(`<span class="abChip n">${q.a} outside the bracket</span>`);
+    }
+    const sig = html + "|" + chips.join("");
+    if(sig !== stmtSig){ stmtSig = sig; $("stmtQ").innerHTML = html; $("abRow").innerHTML = chips.join(""); fitStmt(); }
+    $("stmt").style.visibility = S.step === 0 ? "hidden" : "";
+  }
+
+  /* a long statement (the formula, on a phone) is set smaller rather than cut off */
+  function fitStmt(){
+    const q = $("stmtQ"), room = $("stmt").clientWidth - 16;
+    q.style.fontSize = "";
+    if(room > 0 && q.scrollWidth > room) q.style.fontSize = Math.max(11, parseFloat(getComputedStyle(q).fontSize) * room / q.scrollWidth) + "px";
+  }
+  window.addEventListener("resize", () => { stmtSig = ""; });
+
+  /* =====================================================================
+     THE WORKING
+     ===================================================================== */
+  let workFit = "";
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "|" + S.q.uid + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const wIn = Math.max(120, inn.clientWidth);
+    let f = clamp(Math.min(wIn / 8.6, big ? 58 : 32) * fz, 15, big ? 66 : 40);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    const need = Math.max(...[...mz.children].filter(c => !c.classList.contains("wr") && !c.classList.contains("note")).map(c => c.offsetWidth), 1);
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room) f = Math.max(big ? 15 : 13, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 40, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(12, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function lineA(sid){
+    const i = IDX[sid]; if(sid === "card") return 1; if(i == null) return 0;
+    if(S.step > i) return 1; if(S.step < i) return 0;
+    return ease(seg(S.pr, .45, .9));
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, cur = stepId(S.step);
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = lineA(x.s);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      el.classList.toggle("cur", x.s === cur && !x.cls.includes("ansC") && !x.cls.includes("note") && S.step > 0);
+      if(x.cls.includes("ansC")) el.classList.toggle("ansL", a > .5);
+      if(x.cls.includes("misL")) el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
+    });
+    const sid = stepId(S.step), q = S.q;
+    const note = sid === "min" || (q.tab === 1 && sid === "left" && S.step === lastStep()) ? "True for every x" : "";
+    const wn = $("wNote");
+    if(wn.dataset.sig !== note){ wn.innerHTML = note; wn.dataset.sig = note; }
+  }
+
+  /* ---------------- the step text: one height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = S.q.uid + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx = Math.max(mx, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const s = ST[k];
+    const h = k === 0 ? `<span>Press Start.</span>` : `<span><b>${k}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = (k === 0 ? 1 : clamp((S.pr - .05) / .25, 0, 1)).toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t}`);
+  }
+
+  /* ---------------- the question card ---------------- */
+  const AVA = {
+    1:`<svg viewBox="0 0 34 34"><rect x="3" y="3" width="20" height="20" fill="#ddd6fe" stroke="#fff" stroke-width="1.6"/><rect x="23" y="3" width="8" height="20" fill="#bfdbfe" stroke="#fff" stroke-width="1.6"/><rect x="3" y="23" width="20" height="8" fill="#bfdbfe" stroke="#fff" stroke-width="1.6"/><rect x="23" y="23" width="8" height="8" fill="#fde68a" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 1.6"/></svg>`,
+    2:`<svg viewBox="0 0 34 34"><rect x="2" y="4" width="16" height="16" fill="#ddd6fe" stroke="#fff" stroke-width="1.6"/><path d="M21 10h5M21 14h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="7" width="4" height="10" fill="#fde68a" stroke="#fff" stroke-width="1.2"/><path d="M3 28h28" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>`,
+    3:`<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h26"/><path d="M8 10l3 4 4-10h13"/><path d="M12 24h10M12 29h10" opacity=".7"/></svg>` };
+  function paintCard(){
+    const q = S.q;
+    $("qExp").innerHTML = MH(q.text); $("qFlyIn").innerHTML = MH(q.text);
+    $("qAva").innerHTML = AVA[q.tab];
+    $("qTitle").textContent = { 1:"Completed square form", 2:"Solve by completing the square", 3:"Prove the quadratic formula" }[q.tab];
+    $("qSub").innerHTML = { 1:"Every quadratic is a square, plus or minus a bit", 2:"Make a square, then square root it", 3:"Complete the square on any quadratic" }[q.tab];
+    $("qTag").textContent = { 1:"Completed square form", 2:"Solve", 3:"Prove it" }[q.tab];
+    $("qNote").innerHTML = q.tab === 1 ? `Write it as <span class="mx">${MH(`${q.a === 1 ? "" : "a"}(x + h)² + k`)}</span>.` : q.tab === 2 ? "Find every value of x that works." : `What is <span class="mx">${MH("x")}</span>, for any <span class="mx">${MH("a")}</span>, <span class="mx">${MH("b")}</span> and <span class="mx">${MH("c")}</span>?`;
+    $("outTag").textContent = q.tab === 1 ? "MA5-ALG-P-02" : "MA5-EQU-P-02";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const fly = $("qFly"), src = $("qExp"), tgt = $("sQ");
+    const tgtOn = tgt && tgt.getBoundingClientRect().width > 0;
+    const flying = m > 0 && m < .3 && tgtOn && !reduceMotion;
+    if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
+    fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
+    const e = ease(seg(m, 0, .3));
+    const sr = src.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const Fc = parseFloat(getComputedStyle(src).fontSize), Ft = parseFloat(getComputedStyle(tgt).fontSize);
+    const s0 = src.offsetWidth ? sr.width / src.offsetWidth : 1;
+    fly.style.fontSize = Fc + "px";
+    const s = lerp(s0, Ft / Fc, e);
+    fly.style.transform = `translate(${lerp(sr.left, tr.left, e).toFixed(2)}px, ${lerp(sr.top, tr.top, e).toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+
+  /* =====================================================================
+     ONE FRAME, AND THE MOTION
+     ===================================================================== */
+  let storySig = "", UID = 0;
+  function draw(){
+    if(!S.q) return;
+    layout();
+    const key = [S.q.uid, G.W, G.H, G.fs, G.ox, G.oy, G.u, ST.length, xNow(), S.probe.on && S.probe.draw].join("|");
+    if(key !== tlKey){ tlKey = key; buildTL(); probeLabels(); }
+    renderIntro();
+    renderStmt();
+    renderBoard();
+    renderWork();
+    renderText();
+    paintTestBtn();
+    const sig = S.step + "|" + ST.length + "|" + S.q.uid;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; const sid = stepId(S.step); if((sid === "min" || sid === ansStepId()) && !reduceMotion && sid !== "none") startVary(sid === "min" ? 3600 : 2600); }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; afterStep(); }
+      else busy = true;
+    }
+    if(S.vary) busy = true;
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:st.dur || 2000 };
+    wake();
+  }
+  function clampX(){ const r = xLims(); S.V.x = clamp(S.V.x, r.lo, r.hi); }
+  function next(){
+    if(S.tw){ if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); } else { S.tw.dir = 1; wake(); } return; }
+    if(S.step >= lastStep()) return;
+    S.vary = null;
+    const was = stepId(S.step);
+    S.step++; S.pr = 0;
+    if(stepId(S.step) === "min") S.xMin0 = S.V.x;
+    if(was === "min") clampX();
+    startTw(1);
+  }
+  function back(){
+    if(S.tw){ if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; afterStep(); draw(); } else { S.tw.dir = -1; wake(); } return; }
+    if(S.step <= 0) return;
+    S.vary = null;
+    /* out of the smallest value: x goes back to where it was before the side was shrunk */
+    if(stepId(S.step) === "min"){ const r = xRange(); if(S.V.x < r.lo || S.V.x > r.hi) S.V.x = S.xMin0 != null ? S.xMin0 : r.lo + .013; }
+    S.pr = 1; startTw(-1);
+  }
+  /* leaving the smallest value: x back where it can be drawn */
+  function afterStep(){ if(stepId(S.step) !== "min"){ const r = xRange(); if(S.V.x < r.lo) S.V.x = r.lo + .013; } }
+  function again(){ S.tw = null; S.vary = null; const was = S.step; S.step = 0; S.pr = 1; afterStep(); if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.vary = null; S.q = q; q.uid = ++UID; S.step = 0; S.pr = 1;
+    if(S.set.tab !== q.tab){ S.set.tab = q.tab; save(); }
+    paintMode();
+    S.probe = { on:false, V:null, draw:null }; S.rows = []; S.sel = -1;
+    closeTest(true);
+    buildSteps();
+    seedX();
+    buildWork(); paintCard(); setInputs();
+    storySig = ""; hintKey = ""; tlKey = ""; stmtSig = ""; scaleKey = "";
+    popCard(); draw();
+  }
+  function rework(){
+    const was = stepId(S.step), atEnd = S.step >= lastStep();
+    S.tw = null;
+    if(S.q.tab !== 3) S.q.mis = S.q.mis || mistakeOf(S.q);
+    buildSteps(); buildWork();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    afterStep();
+    storySig = ""; hintKey = ""; tlKey = ""; stmtSig = ""; scaleKey = "";
+    draw();
+  }
+  function newQ(){
+    let q, tries = 0;
+    do { q = makeQ(); tries++; } while(tries < 30 && S.q && q.text === S.q.text && q.tab !== 3);
+    setQuestion(q);
+  }
+
+  /* ---------------- drag x, or sweep it ---------------- */
+  /* where x may go now: the drawing's limits, or (smallest value) down to a square of side 0 */
+  function xLims(){
+    const r = xRange(), H = Hnum(), up = isUp(), hi = Math.min(r.hi, SC && SC.X ? SC.X : r.hi);
+    if(stepId(S.step) === "min") return { lo:up ? -H : H, hi };
+    let lo = r.lo;
+    if(S.q.tab === 2 && S.q.sq && /^dos/.test(stepId(S.step))){ const m = fV(S.q.sq); lo = Math.max(lo, (up ? -H : H) + m + .4); }
+    return { lo, hi };
+  }
+  function boardPt(e){ const r = $("board").getBoundingClientRect(); return { x:(e.clientX - r.left) * G.W / r.width, y:(e.clientY - r.top) * G.H / r.height }; }
+  $("board").addEventListener("pointerdown", e => {
+    const h = e.target.closest && e.target.closest(".grab"); if(!h) return;
+    e.preventDefault();
+    S.drag = { id:e.pointerId, min:stepId(S.step) === "min" };
+    try { $("board").setPointerCapture(e.pointerId); } catch(err){}
+  });
+  $("board").addEventListener("pointermove", e => {
+    if(!S.drag) return;
+    const p = boardPt(e), lim = xLims(), H = Hnum(), up = isUp();
+    let v = (p.x - G.ox) / G.u;
+    if(S.drag.min){ v = up ? v - H : v + H; v = Math.round(v * 10) / 10; }
+    S.V.x = clamp(v, lim.lo, lim.hi);
+    draw();
+  });
+  const endDrag = () => { if(!S.drag) return; S.drag = null; if(!S.dragged){ S.dragged = true; save(); } draw(); };
+  $("board").addEventListener("pointerup", endDrag);
+  $("board").addEventListener("pointercancel", endDrag);
+  function startVary(dur){
+    if(S.step === 0 || S.q.tab === 3 && stepId(S.step) === "card") return;
+    clearProbe(true);
+    const lim = xLims(), base = S.V.x, min = stepId(S.step) === "min";
+    S.vary = min ? { t0:performance.now(), dur:dur || 3600, base, lo:lim.lo, hi:lim.hi, dir:-1 }
+      : { t0:performance.now(), dur:dur || 3600, base, lo:lim.lo, hi:Math.min(lim.hi, base * 1.45 + .5), dir:base - lim.lo > (lim.hi - base) ? -1 : 1, amp:.85 };
+    wake();
+  }
+  $("varyBtn").addEventListener("click", () => startVary());
+
+  /* =====================================================================
+     TRY A NUMBER (a popover from the board)
+     ===================================================================== */
+  const testOpen = () => !$("testPop").hidden;
+  const testLets = () => S.q.tab === 3 ? ["a", "b", "c"] : ["x"];
+  const r2 = v => Math.round(v * 100) / 100;
+  const fmt2 = v => Math.abs(v - Math.round(v)) < 1e-9 ? nfmt(Math.round(v)) : "≈ " + nfmt(r2(v));
+  function setInputs(){
+    const ls = testLets(), q = S.q;
+    $("tIn").innerHTML = ls.map(l => `<label class="tVar">${LV(l)} = <input class="numIn" data-l="${l}" inputmode="numeric" autocomplete="off" aria-label="A value for ${l}"></label>`).join("") + `<button class="tGo" id="tryBtn" type="button">Try it</button>`;
+    $("tIn").querySelectorAll("input").forEach(inp => inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); tryInputs(); } }));
+    $("tryBtn").addEventListener("click", tryInputs);
+    let chips;
+    if(q.tab === 3) chips = [[1, 6, -7], [2, 5, -3], [1, 4, 4], [1, 2, 5], [1, -2, -1]];
+    else if(q.tab === 2){ const sv = q.sol.v.slice(0, 2).map(v => [Math.round(v * 1e6) / 1e6]); chips = sv.concat([[0], [1], [2]].filter(c => !sv.some(s => s[0] === c[0]))).slice(0, 5); }
+    else chips = [[1], [2], [5], [10], [fV(fN(q.h))]].filter((c, i, A) => A.findIndex(d => d[0] === c[0]) === i);
+    $("tChips").innerHTML = chips.map((c, i) => `<button class="chipBtn" type="button" data-i="${i}">${MH(ls.map((l, j) => `${l} = ${fmt2(c[j]).replace("≈ ", "≈")}`).join(", "))}</button>`).join("");
+    $("tChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const c = chips[+b.dataset.i]; const V = {}; ls.forEach((l, j) => { V[l] = c[j]; }); tryVal(V); }));
+    paintTestBtn();
+  }
+  function tryInputs(){
+    const V = {}; let bad = false;
+    $("tIn").querySelectorAll("input").forEach(inp => { const v = inp.value.trim().replace("−", "-"); if(!/^-?\d{1,3}(\.\d{1,2})?$/.test(v) || (inp.dataset.l === "a" && +v === 0)){ bad = true; inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad"); } else V[inp.dataset.l] = +v; });
+    if(!bad) tryVal(V);
+  }
+  function rowFor(V){
+    const q = S.q;
+    if(q.tab === 3){
+      const { a, b, c } = V, D = b * b - 4 * a * c;
+      const xs = D < 0 ? [] : D === 0 ? [-b / (2 * a)] : [(-b + Math.sqrt(D)) / (2 * a), (-b - Math.sqrt(D)) / (2 * a)];
+      const ok = xs.every(x => Math.abs(a * x * x + b * x + c) < 1e-6);
+      return { V, D, xs, ok };
+    }
+    const x = V.x, qv = q.a * x * x + q.b * x + q.c;
+    if(q.tab === 1) return { V, qv, av:q.a * Math.pow(x + fV(q.h), 2) + fV(q.qv), mv:q.mis && q.mis.f ? q.mis.f(x) : null };
+    return { V, qv, av:Math.pow(x + fV(q.h), 2) - fV(q.k), sol:Math.abs(qv) < 1e-6 };
+  }
+  function tryVal(V){
+    const key = testLets().map(l => V[l]).join(",");
+    let i = S.rows.findIndex(r => r.key === key);
+    if(i < 0){ S.rows.push(Object.assign(rowFor(V), { key })); i = S.rows.length - 1; }
+    selectRow(i);
+  }
+  function drawableFor(V){
+    const q = S.q; if(q.tab === 3) return null;
+    const x = V.x, H = Hnum(), up = isUp();
+    if(stepId(S.step) === "min") return (up ? x + H : x - H) >= 0 && x < 60 ? x : null;
+    if(up ? x < .3 : x - H < .3) return null;
+    if(x > 60) return null;
+    if(q.tab === 2 && q.sq && /^dos/.test(stepId(S.step)) && (up ? x + H : x - H) - fV(q.sq) < .3) return null;
+    return x;
+  }
+  function selectRow(i){
+    S.sel = i;
+    const r = S.rows[i], d = drawableFor(r.V);
+    S.probe = { on:true, V:r.V, draw:d };
+    tlKey = "";
+    paintTest(); draw();
+  }
+  function clearProbe(quiet){ if(!S.probe.on) return; S.probe = { on:false, V:null, draw:null }; S.sel = -1; tlKey = ""; if(!quiet){ paintTest(); draw(); } }
+  /* numbers on the board: every piece's area and every side */
+  function probeLabels(){
+    if(!(S.probe.on && S.probe.draw != null)) return;
+    const u = G.u;
+    TL.forEach(kfs => kfs.forEach(kf => kf.sc.forEach(o => {
+      if(o.k === "pc" && o.lab && !o.tile && ["k2", "k1", "k0", "take", "take2"].includes(o.kind)){
+        const a = Math.round(o.w * o.h / (u * u) * 100) / 100;
+        o.val = (["take", "take2"].includes(o.kind) ? "−" : "") + nfmt(a);
+      }
+      if(o.k === "br"){ const len = (o.side === "t" || o.side === "b" ? o.x2 - o.x1 : o.y2 - o.y1) / u; o.val = nfmt(Math.round(len * 100) / 100); }
+    })));
+  }
+  function paintTest(){
+    const q = S.q, ls = testLets();
+    const ansOn = reached(ansStepId(), .6);
+    let h;
+    if(q.tab === 3){
+      $("tNote").innerHTML = `Put in ${MX("a")}, ${MX("b")} and ${MX("c")}. The formula gives ${MX("x")}; put it back into ${MX("ax² + bx + c")} and you get ${MX("0")}.`;
+      h = `<thead><tr><th>${MH("a, b, c")}</th><th>${MH("b² − 4ac")}</th><th class="an">${MH("x")}</th><th>check</th></tr></thead><tbody>`;
+      if(!S.rows.length) h += `<tr><td class="empty" colspan="4">Type a, b and c, or press a chip.</td></tr>`;
+      S.rows.forEach((r, i) => { h += `<tr data-i="${i}" class="${i === S.sel ? "sel" : ""}"><td>${MH([r.V.a, r.V.b, r.V.c].map(nfmt).join(", "))}</td><td>${nfmt(r.D)}</td><td>${ansOn ? (r.xs.length ? r.xs.map(fmt2).join(", ") : "none") : `<span class="hid">?</span>`}</td><td>${ansOn ? (r.xs.length ? `<span class="ok">0 ✓</span>` : "–") : `<span class="hid">?</span>`}</td></tr>`; });
+    } else if(q.tab === 1){
+      const a2 = `${W.A}${W.sq}${q.qv.n ? " " + sgnW(q.qv) : ""}`;
+      $("tNote").innerHTML = `Put a number in for ${MX("x")}. The question and the completed square form give the same number every time` + (q.mis && q.mis.f ? "; the tempting mistake doesn't." : ".");
+      h = `<thead><tr><th>${MH("x")}</th><th>${MH(q.text)}</th><th class="an">${ansOn ? MH(a2) : "answer"}</th>${q.mis && q.mis.f ? `<th class="ms">${MH(q.mis.s)}</th>` : ""}</tr></thead><tbody>`;
+      if(!S.rows.length) h += `<tr><td class="empty" colspan="4">Type a value or press a chip.</td></tr>`;
+      S.rows.forEach((r, i) => { h += `<tr data-i="${i}" class="${i === S.sel ? "sel" : ""}"><td>${nfmt(r.V.x)}</td><td>${fmt2(r.qv)}</td><td>${ansOn ? fmt2(r.av) + (Math.abs(r.av - r.qv) < 1e-6 ? `<span class="ok">✓</span>` : "") : `<span class="hid">?</span>`}</td>${r.mv != null ? `<td class="ms">${fmt2(r.mv)}</td>` : ""}</tr>`; });
+    } else {
+      const lhs = quadW(q.a, q.b, q.c);
+      $("tNote").innerHTML = `Put a number in for ${MX("x")}. A solution makes ${MX(lhs)} equal ${MX("0")}.`;
+      const kk = q.k.n ? " " + sgnW(fN(q.k)) : "", form = q.a === 1 ? `${W.sq}${kk}` : `${q.a}[${W.sq}${kk}]`;
+      h = `<thead><tr><th>${MH("x")}</th><th>${MH(lhs)}</th><th>${MH(form)}</th><th class="an">solution?</th></tr></thead><tbody>`;
+      if(!S.rows.length) h += `<tr><td class="empty" colspan="4">Type a value or press a chip.</td></tr>`;
+      S.rows.forEach((r, i) => { const av = q.a * r.av; h += `<tr data-i="${i}" class="${i === S.sel ? "sel" : ""}"><td>${fmt2(r.V.x)}</td><td>${fmt2(r.qv)}</td><td>${fmt2(av)}</td><td>${Math.abs(r.qv) < 1e-6 ? `<span class="ok">yes ✓</span>` : "no"}</td></tr>`; });
+    }
+    $("tTab").innerHTML = h + "</tbody>";
+    $("tTab").querySelectorAll("tr[data-i]").forEach(tr => tr.addEventListener("click", () => selectRow(+tr.dataset.i)));
+    const w = $("tWork");
+    if(S.sel < 0 || q.tab === 3){ w.hidden = true; }
+    else {
+      const r = S.rows[S.sel];
+      let wk = `<div class="row"><span class="lbl">With x = ${nfmt(r2(r.V.x))}</span>${MH(q.tab === 1 ? q.text : quadW(q.a, q.b, q.c))} = ${fmt2(r.qv)}</div>`;
+      if(q.tab === 1) wk += `<div class="row">${ansOn ? `${MH(`${W.A}${W.sq}${q.qv.n ? " " + sgnW(q.qv) : ""}`)} = ${fmt2(r.av)} <span class="both">Both ${fmt2(r.qv)}</span>` : `The answer: <span class="hid">?</span>`}</div>`;
+      if(S.probe.draw == null) wk += `<div class="row"><span class="warn">This x can't be a length on the board here, but the algebra still works.</span></div>`;
+      w.innerHTML = wk; w.hidden = false;
+    }
+    $("probeX").hidden = !S.probe.on;
+  }
+  function paintTestBtn(){
+    const b = $("testBtn"), on = S.probe.on;
+    b.classList.toggle("on", on);
+    $("testBtnTxt").innerHTML = on ? MH(testLets().map(l => `${l} = ${nfmt(r2(S.probe.V[l]))}`).join(", ")) : "Try a number";
+    $("varyBtn").disabled = S.q.tab === 3 && false;
+  }
+  function openTest(){ closeOwn(); stmtSig = ""; $("testPop").hidden = false; $("app").classList.add("testOn"); $("testBtn").setAttribute("aria-expanded", "true"); paintTest(); draw(); setTimeout(() => { const i = $("tIn").querySelector("input"); if(i) i.focus(); }, 30); }
+  function closeTest(quiet){ const was = !$("testPop").hidden; if(was) stmtSig = ""; $("testPop").hidden = true; $("app").classList.remove("testOn"); $("testBtn").setAttribute("aria-expanded", "false"); if(was && S.q && !quiet) draw(); }
+  $("testBtn").addEventListener("click", e => { e.stopPropagation(); testOpen() ? closeTest() : openTest(); });
+  $("testPop").addEventListener("click", e => e.stopPropagation());
+  $("testX").addEventListener("click", () => closeTest());
+  $("probeX").addEventListener("click", () => clearProbe());
+
+  /* =====================================================================
+     YOUR OWN
+     ===================================================================== */
+  const OWNEX = ["x² + 6x + 4", "x² − 10x + 30", "x² + 5x + 1", "2x² + 12x + 5", "x² + 6x − 7 = 0", "x² + 4x = 1", "x² − 3x − 2 = 0", "x² + 2x + 5 = 0"];
+  $("ownEx").innerHTML = OWNEX.map((s, i) => `<button class="chipBtn" type="button" data-i="${i}">${MH(s)}</button>`).join("");
+  $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[+b.dataset.i]; preview(); useOwn(); }));
+  const tidyOwn = s => s.replace(/\^2/g, "²").replace(/\*/g, "").replace(/(\S)-(\S)/g, "$1 − $2").replace(/^-/, "−").replace(/\s+-\s+/g, " − ").replace(/([^\s=])=/g, "$1 =").replace(/=([^\s])/g, "= $1");
+  function preview(){ const v = $("ownIn").value; $("ownPrev").innerHTML = v.trim() ? MH(tidyOwn(v)) : ""; }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    closeTest();
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    $("ownIn").value = S.q.tab === 3 ? "" : S.q.text; preview(); $("ownMsg").textContent = ""; $("ownIn").classList.remove("bad");
+    setTimeout(() => $("ownIn").select(), 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value), el = $("ownIn");
+    if(r.err){ el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); $("ownMsg").textContent = r.err; return; }
+    closeOwn();
+    r.q.mis = mistakeOf(r.q);
+    setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", () => { closeOwn(); });
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("input", preview);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- the working, enlarged ---------------- */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){ $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on; workFit = ""; draw(); }
+  $("workCol").addEventListener("click", e => { if(!lensOpen() && !e.target.closest("a")) setLens(true); });
+  $("lensBtn").addEventListener("click", e => { e.stopPropagation(); setLens(!lensOpen()); });
+  $("lensBk").addEventListener("click", () => setLens(false));
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintMode(){ [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false")); }
+  function setTab(t){ if(S.set.tab === t && S.q && S.q.tab === t) return; mine("tab", t); paintMode(); S.q = null; setQuestion(makeQ()); }
+  [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setTab(t)));
+  $("numSel").value = S.set.nums; $("leadSel").value = S.set.lead; $("ansSel").value = S.set.ans; $("eqSel").value = S.set.eq;
+  $("misconToggle").checked = S.set.miscon; $("minToggle").checked = S.set.minstep; $("bridgeToggle").checked = S.set.bridge;
+  $("numSel").addEventListener("change", e => { mine("nums", e.target.value); if(S.set.tab !== 3) newQ(); });
+  $("leadSel").addEventListener("change", e => { mine("lead", e.target.value); if(S.set.tab !== 3) newQ(); });
+  $("ansSel").addEventListener("change", e => { mine("ans", e.target.value); if(S.set.tab === 2) newQ(); });
+  $("eqSel").addEventListener("change", e => { mine("eq", e.target.value); if(S.set.tab === 2) newQ(); });
+  $("misconToggle").addEventListener("change", e => { mine("miscon", e.target.checked); rework(); });
+  $("minToggle").addEventListener("change", e => { mine("minstep", e.target.checked); rework(); });
+  $("bridgeToggle").addEventListener("change", e => { mine("bridge", e.target.checked); rework(); });
+
+  /* the board's own row: buttons to icons when it is narrow */
+  function fitChrome(){
+    const app = $("app"), top = document.querySelector(".boardTop");
+    app.classList.remove("tightA", "tightB", "tightC", "tightD");
+    const over = () => top.scrollWidth > top.clientWidth + 1 || top.getBoundingClientRect().height > 64;
+    if(over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    if(over()) app.classList.add("tightC");
+    if(over()) app.classList.add("tightD");
+  }
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); workFit = ""; hintKey = ""; }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(testOpen()){ closeTest(); return; } if(!$("ownPop").hidden){ closeOwn(); return; } clearProbe(); },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "v" || e.key === "V"){ startVary(); return true; }
+      if(e.key === "t" || e.key === "T"){ testOpen() ? closeTest() : openTest(); return true; }
+      return false;
+    },
+    modes:{ "1":() => setTab(1), "2":() => setTab(2), "3":() => setTab(3) }
+  });
+  window.addEventListener("resize", () => { fitChrome(); draw(); });
+  if(window.ResizeObserver) new ResizeObserver(() => { workFit = ""; draw(); }).observe($("workCol"));
+  paintMode();
+  fitChrome();
+  setQuestion(makeQ());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; stmtSig = ""; tlKey = ""; draw(); });
+
+  window.__CTS = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; }, get W(){ return W; },
+    makeQ, makeForm, makeSolve, makeProof, parseOwn, derive, sols, mistakeOf, Fr, fV, fW, PT, MH, mparse, xRange, xLims, frameSprites,
+    setQuestion, next, back, again, showAll, newQ, draw, tryVal, clearProbe, setTab, rework, startVary, openTest, closeTest, handlesNow, shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>
