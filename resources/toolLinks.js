@@ -2858,6 +2858,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "stage 4", "numbers"]
     },
     {
+      title: "The Powers Ladder (Stage 4)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/powers-ladder/?stage=4",
+      ideas: ["index-laws"],
+      note: "The Stage 4 version: climb down the ladder of 2 from 2 cubed = 8, dividing by 2 at each rung, to the ground rung 2 to the 0 = 1 (the zero index), and see one number on several ladders (64 = 2 to the 6 = 4 cubed = 8 squared). No negative indices. The zero index goes in the Law Book.",
+      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "law book", "stage 4", "numbers"]
+    },
+    {
       title: "Index Laws — Worksheet Creator (Stage 4)",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
@@ -3610,6 +3618,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "core"]
     },
     {
+      title: "The Powers Ladder",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/powers-ladder/",
+      ideas: ["negative-numerical", "variables-zero"],
+      note: "Negative indices as a ladder: each rung up is one more factor of the base (×2), each rung down divides by it (÷2). Down past the ground rung, 2 to the 0 = 1, the rungs below are 1/2, 1/4, 1/8: a negative index counts rungs below the ground, and its mirror rung above gives 2 to the minus 3 = 1 over 2 cubed. An area picture beside the ladder (8 squares, then 1/8 of the square), every value still more than 0, two ways one answer with factor tiles, up and down with the index laws, and numbers like 1/32 or 0.001 written as a power. Many ladders: one number on the ladders of 2, 4 and 8 lined up by value (64 = 2 to the 6 = 4 cubed = 8 squared), changing the base, and which of 2 to the 5 or 3 cubed is bigger. Each law goes in the shared Law Book.",
+      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "law book", "stage 5", "core"]
+    },
+    {
       title: "Index Laws — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/number/index-laws.html",
@@ -3674,6 +3690,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["negative-algebraic"],
       note: "Path tab of the Index Laws tool: a negative index means the factors are on the other side of the fraction line. x squared over x to the 5 leaves 1 over x cubed, and the law says x to the minus 3: two ways, one answer. Write with positive or negative indices, multiply and divide with negative indices, and turn a fraction over for a negative power.",
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "path"]
+    },
+    {
+      title: "The Powers Ladder: Letters",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/powers-ladder/?tab=3",
+      ideas: ["negative-algebraic"],
+      note: "Path tab of the Powers Ladder: the same ladder with a letter. Each rung is a row of x tiles; below the ground they go underneath a fraction line, so x to the minus 3 = 1 over x cubed. Up and down with the index laws (x to the 5 times x to the minus 2), 1 over x squared as a power, and 3x to the minus 2 = 3 over x squared (the 3 stays on top). Try numbers: give x a value and every rung becomes a number.",
+      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "law book", "stage 5", "path", "pronumerals"]
     },
     {
       title: "Index Laws: Negative Indices",
