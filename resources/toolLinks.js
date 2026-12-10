@@ -2858,6 +2858,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "stage 4", "numbers"]
     },
     {
+      title: "Index Laws — Worksheet Creator (Stage 4)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
+      ideas: ["index-laws", "prime-factors"],
+      note: "For Stage 4, keep it at Sweet: numbers first (2³ × 2⁴, 3⁵ ÷ 3², (2³)²), then one pronumeral, with the factor tiles printed, boxes for each index, prime factors in index form and checking the law with numbers. Answer key with the working.",
+      tags: ["worksheet generator", "printable", "answer key", "stage 4", "numbers", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws: Mixed (Stage 4)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/mixed.html",
+      ideas: ["index-laws"],
+      note: "For Stage 4, set it at Sweet: numbers first (2³ × 2⁴, 3⁵ ÷ 3², (2³)²), then one pronumeral, with the factor tiles beside each question and boxes for the index. Saves to the student dashboard.",
+      tags: ["quiz", "stage 4", "numbers", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
       title: "Indices — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/indices/",
@@ -3562,6 +3578,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "core"]
     },
     {
+      title: "Index Laws — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/index-laws.html",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "Printable A4 worksheets on the teaching tool's factor tiles, Sweet to Spicy: the factor tiles (printed, then empty tiles to write in, then a line), writing as a power or as factors and prime factors in index form, multiplying, dividing and the zero index, powers of powers, products and fractions, the missing index, fill in the working, check with numbers (Spicy: a wrong answer that works at x = 1), work backwards, worded questions and spot the mistake. Choose the laws; answer space faded by level (boxes for each index, then lines). Answer key with every pair of tiles joined and struck and the working for every question.",
+      tags: ["worksheet generator", "printable", "answer key", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws: Multiplying",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/multiply.html",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "Ten questions, Sweet to Spicy, on multiplying powers: numbers first (2³ × 2⁴), then x, numbers in front and two pronumerals (3a²b × 4ab³), three terms; write a row of factors as a power, prime factors in index form, the missing index, check with numbers, fill in the working, work backwards, a worded question and spot the mistake; Spicy adds changing the base. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws: Dividing",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/divide.html",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "Ten questions, Sweet to Spicy, on dividing powers and the zero index: numbers first (3⁵ ÷ 3²), then x, numbers in front and two pronumerals, x⁴ ÷ x⁴ = 1 and 5a⁰b² (two ways, one answer), answers with pronumerals underneath, the missing index, fill in the working, work backwards, a worded question and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "zero index", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws: Powers",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/powers.html",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "Ten questions, Sweet to Spicy, on powers: (x³)² as an array, (2x)³, (a/b)³, the power 0, then a power with × and ÷ ((2a²)³ × 3a ÷ 6a⁴); the missing index, check with numbers, fill in the working, work backwards, a square's area or a cube's volume and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "power of a product", "power of a fraction", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws: Mixed",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/mixed.html",
+      ideas: ["variables-zero", "products-quotients"],
+      note: "Ten questions at one level, Sweet to Spicy: three on multiplying, three on dividing and the zero index, four on powers. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
       title: "Indices A: Index Laws, Zero and Negative Indices",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/indices-a.html",
@@ -3586,6 +3642,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["negative-algebraic"],
       note: "Path tab of the Index Laws tool: a negative index means the factors are on the other side of the fraction line. x squared over x to the 5 leaves 1 over x cubed, and the law says x to the minus 3: two ways, one answer. Write with positive or negative indices, multiply and divide with negative indices, and turn a fraction over for a negative power.",
       tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "path"]
+    },
+    {
+      title: "Index Laws: Negative Indices",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
+      ideas: ["negative-algebraic"],
+      note: "Ten questions, Sweet to Spicy, on negative indices: where they come from (x² ÷ x⁵, two ways, one answer), writing with positive or negative indices, 2⁻³ as a fraction, multiplying and dividing with negative indices, a fraction to a negative power ((2x/y)⁻²), two pronumerals, fill in the working and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "negative indices", "path", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+    },
+    {
+      title: "Index Laws — Worksheet Creator (negative indices)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/index-laws.html?laws=neg",
+      ideas: ["negative-algebraic"],
+      note: "The Index Laws worksheet creator opened on negative indices (Path): write with positive or negative indices, multiply and divide with negative indices, a fraction to a negative power, the missing index, fill in the working and spot the mistake, on the teaching tool's factor tiles, Sweet to Spicy, with an answer key. Tick the other laws to mix them in.",
+      tags: ["worksheet generator", "printable", "answer key", "negative indices", "path", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
       title: "Indices B: Negative Indices in Algebra",

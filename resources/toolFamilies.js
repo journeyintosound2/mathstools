@@ -175,6 +175,21 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html",
     "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html"
   ],
+  "/interactive-tools/stage-5/number/index-laws/": [
+    "/worksheet-creators/stage-5/number/index-laws.html",
+    "/online-quizzes/stage-5/number/index-laws/multiply.html",
+    "/online-quizzes/stage-5/number/index-laws/divide.html",
+    "/online-quizzes/stage-5/number/index-laws/powers.html",
+    "/online-quizzes/stage-5/number/index-laws/mixed.html"
+  ],
+  "/interactive-tools/stage-5/number/index-laws/?tab=4": [
+    "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
+    "/worksheet-creators/stage-5/number/index-laws.html?laws=neg"
+  ],
+  "/interactive-tools/stage-5/number/index-laws/?stage=4": [
+    "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
+    "/online-quizzes/stage-5/number/index-laws/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/factorising/": [
     "/worksheet-creators/stage-5/algebra/factorising.html",
     "/online-quizzes/stage-5/algebra/factorising/common-factor.html",

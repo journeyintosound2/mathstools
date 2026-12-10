@@ -115,6 +115,37 @@
 >   checks (SP 21, CTS 36) incl. real-mouse drag, Back mid-flight, keys, persistence, the answer never early.
 > * Not done: Special Products worksheet and quiz (greyed in its Tools menu); a Complete the Square student quiz; portrait phone layouts.
 >
+> **NEW (2026-12-10, last): INDEX LAWS — FIVE STUDENT QUIZZES AND A WORKSHEET CREATOR. The family is complete.**
+> Project doc `claude/index-laws-quiz-worksheet.md`. The tool's Tools menu opens with the Worksheet Creator and the five quizzes.
+> * **Quizzes** `online-quizzes/stage-5/number/index-laws/{multiply,divide,powers,negative-indices,mixed}.html` + `ilq/quiz.js` + `ilq/quiz.css`,
+>   **built by `python3 tools/index-laws-quiz/build.py`** from `quiz-src.js` (+ `base.css` = the SAF quiz's, `quiz-extra.css`, `shell.html`):
+>   it cuts the TOOL's MATHS, THE LAWS and THE BOARD sections out of `tools/tool-shell/src/index-laws.html` and asserts the `HIDE("tip:"` /
+>   `HIDE("t:"` hooks. **Change the tool's engine → re-run build.py.** `window.ILQ.scope` = mul | div | pow | neg | mix (Mixed = 3 + 3 + 4 of
+>   the Core three). Registry `index-laws-<slug>-quiz` → tool `index-laws-<slug>-student-quiz`, masteryTopic `index-laws-<slug>` (registry
+>   `?v=` chain bumped). The factor tiles beside the question at Sweet and Mild, on request at Medium and Spicy (`model:n/total`); before
+>   checking they stop before the count (rows → together, fractions → the pairs, powers → the copies), after checking the whole story plays.
+>   Answers: boxes for the number in front and each index at Sweet/Mild (`frameOf`, a slip in a box gets its message via `impliedA`), typed
+>   from Medium (`readTerm`/`readAns`: 3a^2b, x², 1/x^3, x^-2; any base ≥ 2). Free nudges: repeated factors, a zero index left in, index form
+>   not used, numbers not worked out, a negative index where positive ones are asked (and the reverse on "toneg"), a sign on the bottom.
+>   Kinds (`types[]` objects `il-*`): mult, div, zero, pow, neg, write (power / prime factors), idx (missing index), working (one box per
+>   part, never the answer line), value (check with numbers), back, context, mistake (which is equal / what went wrong), extra (changing
+>   the base, Spicy). Test hook `window.__ILQ__`.
+> * **Worksheet** `worksheet-creators/stage-5/number/index-laws.html` on the worksheet frame: `tools/worksheet-frame/src/index-laws.html` +
+>   `src/_il_core.js` (MAP `'index-laws'`, core `il`). **The core is ASSEMBLED**: the tool's MATHS section verbatim + fH/idxOf/arith/
+>   allNumbers from its steps + the quiz's ALGEBRA section verbatim + the worksheet's own bank (`tilesSVG` in mm: row / fraction / array /
+>   toneg, the key joins and strikes every pair). Keep the copies in step. Laws switches Multiplying / Dividing / Powers (on) / Negative
+>   (off, Path tag). Sections A factor tiles · B write as a power or as factors (prime factors in index form) · C multiplying · D dividing
+>   and the zero index · E powers · F missing index · G fill the working · H check with numbers (Spicy: a wrong answer that works at one
+>   value) · I work backwards · J worded · K spot the mistake · L negative indices (Path) · M changing the base (off) · N fluency (off).
+>   Answer space faded (boxes for each index at Sweet/Mild, then lines); tiles faded (printed, empty tiles, a line). URL `?levels=&laws=&types=&key=1`.
+> * Listings: toolLinks rows under MA5-IND-C-01 (worksheet + Multiplying/Dividing/Powers/Mixed), MA5-IND-P-01 (Negative Indices quiz +
+>   worksheet `?laws=neg`), MA4-IND-C-01 (worksheet `?levels=sweet`, Mixed quiz "for Stage 4: Sweet"); toolFamilies for the tool, `?tab=4`
+>   and `?stage=4`; homepage worksheet + five quiz mini cards.
+> * Verified: quizzes 4,000 generated items (right answers accepted, slips refused, MC one right and distinct), 2,355 printed lines
+>   re-evaluated, every page × level played to 10/10 and wrong-first (77 checks, payload whitelisted, no answer early, 1366/1024/1920/390);
+>   worksheet 2,272 generator questions, 1,719 key equations true, 72 layouts with nothing past a page or card, key mirrors the paper, no
+>   answers on student pages, PDF pages = preview, 390 with no sideways scroll.
+>
 > **NEW (2026-12-10, newest): INDEX LAWS: COUNT THE FACTORS — Stage 5 teaching tool, the first of the Indices series** at
 > `interactive-tools/stage-5/number/index-laws/` (tool-shell: edit `tools/tool-shell/src/index-laws.html`, then from `tools/tool-shell/`:
 > `python3 build.py src/index-laws.html ../../interactive-tools/stage-5/number/index-laws/index.html`). Series plan: project doc
