@@ -1387,6 +1387,10 @@
 >       breaks (TRANSP:TRANSPARENT). Times in UTC from the computer's own clock (daylight saving right), lines folded at 75 octets,
 >       UIDs `<l|d|b…>-<calId>@millsmathstools.au` stable across exports. Choices in localStorage `mmt.dayBook.v1.ics`. It is a
 >       SNAPSHOT (static site, no live feed); the help text says to import into a calendar of its own. Tests: t11.py.
+> * **"OTHER" TIMES (2026-12-10).** Settings › School day has a green "Add other" beside Add a period / Add a break (roll call,
+>   assembly...). An Other is a `S.breaks` entry (or a per-day one) with `other:true`, so bands, per-day times, duties, undo, sync,
+>   printing and the .ics all treat it as a break; it is only coloured green (`.oth`), and in the .ics it is busy (breaks are free).
+>   `brkName()` shows an unnamed one as "Other". Anything new that lists breaks should keep the flag. No rules change.
 > * **RULES AUDIT (2026-11-30).** The LIVE rules Jeff pasted were missing the Bin Toss blocks (never published since 2026-11-28,
 >   so Bin Toss reads were refused) and dayBooks. The audited file is `firestore.golive.claims.rules`: claims read with
 >   `request.auth.token.get(k, '')` (helpers `claim()`, `myClass()`), achievements and adventureAttempts creates must carry

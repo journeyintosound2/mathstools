@@ -457,11 +457,15 @@
     .sdStrip .h{ top:100%; bottom:auto; margin-top:4px; font-size:.64rem; font-weight:800; color:var(--faint); transform:translateX(-50%); display:block; overflow:visible; }
     .sdRow{ display:grid; grid-template-columns:minmax(150px,1fr) 124px 12px 124px 60px minmax(30px,auto); gap:8px; align-items:center; padding:7px 10px; border:1px solid var(--border); border-radius:12px; margin-bottom:6px; background:#fff; }
     .sdRow.brk{ background:#fffdf5; border-color:#fde68a; }
+    .sdRow.brk.oth{ background:#f0fdf4; border-color:#bbf7d0; }
     .sdRow.off{ background:#f8fafc; color:var(--faint); }
     .sdRow .nm{ display:flex; align-items:center; gap:8px; min-width:0; font-weight:900; }
     .sdRow .nm input{ min-width:0; }
     .sdTag{ font-size:.64rem; font-weight:950; letter-spacing:.06em; border-radius:6px; padding:3px 6px; flex:0 0 auto; }
-    .sdTag.p{ background:#dbeafe; color:#1e40af; } .sdTag.b{ background:#fef3c7; color:#92400e; }
+    .sdTag.p{ background:#dbeafe; color:#1e40af; } .sdTag.b{ background:#fef3c7; color:#92400e; } .sdTag.o{ background:#dcfce7; color:#166534; }
+    .sdStrip .o{ background:#dcfce7; color:#166534; border:1px solid #86efac; }
+    .pillBtn.oth{ background:#f0fdf4; border-color:#86efac; color:#166534; }
+    .pillBtn.oth:hover{ background:#dcfce7; }
     .sdRow .len{ font-size:.8rem; color:var(--muted); font-weight:800; font-variant-numeric:tabular-nums; }
     .sdRow .dash{ color:var(--faint); text-align:center; }
     .sdRow .end{ display:flex; gap:6px; align-items:center; justify-content:flex-end; }
@@ -496,6 +500,12 @@
     .ptime{ font-size:.66rem; font-weight:900; color:var(--d); background:#ffffffb0; border-radius:6px; padding:1px 6px; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .dayCard .gapRow{ display:grid; grid-template-columns:64px 1fr; border-top:1px solid var(--border); background:#fffdf5; }
     .dayCard .gapRow .gapH{ border-top:none; padding:6px 8px; background:none; }
+    /* "Other" times (roll call, assembly...) are green wherever breaks are amber */
+    .gapH.oth,.gapC.oth,.dayCard .gapRow.oth{ background:#f0fdf4; }
+    .dayCard .gapRow.oth .gapH,.dayCard .gapRow.oth .gapC{ background:none; }
+    .gapH b span.oth,.gapH.oth b{ color:#166534; }
+    .brkTag.oth{ color:#166534; background:#dcfce7; border-radius:6px; padding:1px 6px; }
+    .noP b.oth{ color:#166534; }
     .dayCard .gapRow .gapC{ border:none; background:none; }
     .ttCell.no{ border:1.5px dashed #e2e8f0; background:repeating-linear-gradient(135deg,#f8fafc 0 6px,#f1f5f9 6px 12px); cursor:not-allowed; color:#cbd5e1; }
     .ttCell.no:hover{ box-shadow:none; }
@@ -612,6 +622,7 @@
     .prWeek td{ border:0.6pt solid #cbd5e1; vertical-align:top; padding:4pt 5pt; height:39mm; overflow:hidden; }
     .prWeek td.per{ width:16mm; font-weight:800; font-size:8pt; } .prWeek td.per small{ display:block; font-weight:600; color:#64748b; font-size:7pt; }
     .prWeek tr.gap td{ height:auto; padding:1.5pt 5pt; font-size:7.5pt; background:#fffbeb; } .prWeek tr.gap td.per{ font-size:7pt; color:#92400e; }
+    .prWeek tr.gap td.oth{ background:#f0fdf4; } .prWeek tr.gap td .oth,.prWeek tr.gap td.per.oth{ color:#166534; }
     .prWeek td.na{ background:#f8fafc; color:#94a3b8; font-size:8pt; }
     .prWeek .pc{ border-left:3pt solid var(--c); padding-left:4pt; max-height:36mm; overflow:hidden; }
     .prWeek .pc .c{ font-weight:900; font-size:7.5pt; color:var(--d); } .prWeek .pc .c span{ color:#64748b; font-weight:700; }
@@ -1034,7 +1045,9 @@
     return (S.duties || []).filter(du => (du.days || []).indexOf(k) >= 0).map(du => { const t = dutyTime(du, info.dow); return t ? {kind:'duty', id:du.id, name:du.what || 'Duty', where:du.where || '', start:t.start, end:t.end} : null; })
       .filter(Boolean).sort((a, b) => toMin(a.start) - toMin(b.start));
   }
-  const breakItems = list => (list || []).filter(b => b.start && b.end).map((b, i) => ({kind:'break', i, name:b.name || 'Break', start:b.start, end:b.end}));
+  /* an "Other" time is a break entry with other:true, so it follows every rule a break does */
+  const brkName = b => b.name || (b.other ? 'Other' : 'Break');
+  const breakItems = list => (list || []).filter(b => b.start && b.end).map((b, i) => ({kind:'break', i, oth:!!b.other, name:brkName(b), start:b.start, end:b.end}));
   function itemsOn(d){ return breakItems(layout(dowOf(d)).breaks).concat(dutiesOn(d)).sort((a, b) => toMin(a.start) - toMin(b.start) || (a.kind === 'break' ? -1 : 1)); }
   /* where each break and duty sits on the week: inside a period that is not on that day (sport in
      Period 5's time), else in the band after the last period that starts at or before it (-1 = before school) */
@@ -1291,25 +1304,28 @@
     for (let k = 0; k < 5; k++){ const d = addD(w.mon, k); const school = inTerm(d, w.ti) && !S.offDays[d]; days.push({d, dow:k + 1, school, pl:school ? placeItems(k + 1, itemsOn(d)) : {gaps:{}, holes:{}}}); }
     const dflt = placeItems(0, breakItems(S.breaks)).gaps, rows = [];
     for (let g = -1; g < np; g++){
-      if ((dflt[g] || []).length || days.some(x => (x.pl.gaps[g] || []).length)) rows.push({gap:g, head:dflt[g] || []});
+      if ((dflt[g] || []).length || days.some(x => (x.pl.gaps[g] || []).length)) rows.push({gap:g, head:dflt[g] || [], oth:allOth((dflt[g] || []).length ? dflt[g] : [].concat(...days.map(x => x.pl.gaps[g] || [])))});
       if (g + 1 < np) rows.push({p:g + 1});
     }
     return {rows, days, np};
   }
+  const allOth = list => list.length > 0 && list.every(x => x.oth);
+  const cellOth = (items, r) => items.length ? allOth(items) : r.oth;
+  const gapName = h => h.map(x => x.oth ? '<span class="oth">' + esc(x.name) + '</span>' : esc(x.name)).join(' · ');
   function gapLabel(r, np){
     const h = r.head;
-    if (h.length) return {name:h.map(x => x.name).join(' · '), time:h.length === 1 ? fmtClock(h[0].start) + ' – ' + fmtClock(h[0].end) : ''};
-    return {name:r.gap < 0 ? 'Before school' : r.gap >= np - 1 ? 'After school' : 'Between periods', time:''};
+    if (h.length) return {html:gapName(h), time:h.length === 1 ? fmtClock(h[0].start) + ' – ' + fmtClock(h[0].end) : ''};
+    return {html:r.gap < 0 ? 'Before school' : r.gap >= np - 1 ? 'After school' : 'Between periods', time:''};
   }
   const sameBreak = (a, b) => (a.name || '').trim().toLowerCase() === (b.name || '').trim().toLowerCase() && a.start === b.start && a.end === b.end;
   function itemChip(it){
-    if (it.kind === 'break') return '<span class="brkTag">' + esc(it.name) + ' ' + fmtClock(it.start) + '–' + fmtClock(it.end) + '</span>';
+    if (it.kind === 'break') return '<span class="brkTag' + (it.oth ? ' oth' : '') + '">' + esc(it.name) + ' ' + fmtClock(it.start) + '–' + fmtClock(it.end) + '</span>';
     return '<button class="duty" type="button" data-act="dutyGo" title="' + esc(it.name + (it.where ? ', ' + it.where : '') + ', ' + fmtTime(it.start) + '–' + fmtTime(it.end)) + '">' + esc(it.name) + (it.where ? '<small>' + esc(it.where) + '</small>' : '') + '</button>';
   }
   function gapCellHTML(items, head){ return items.filter(it => it.kind !== 'break' || !head.some(hd => sameBreak(hd, it))).map(itemChip).join(''); }
   function holeHTML(items, p){
     if (!items.length) return '<div class="noP hatch">No ' + pName(p).toLowerCase() + '</div>';
-    return '<div class="noP hatch">' + items.map(it => it.kind === 'break' ? '<b>' + esc(it.name) + '</b><small>' + fmtTime(it.start) + '–' + fmtTime(it.end) + '</small>' : itemChip(it)).join('') + '</div>';
+    return '<div class="noP hatch">' + items.map(it => it.kind === 'break' ? '<b' + (it.oth ? ' class="oth"' : '') + '>' + esc(it.name) + '</b><small>' + fmtTime(it.start) + '–' + fmtTime(it.end) + '</small>' : itemChip(it)).join('') + '</div>';
   }
   function weekHTML(){
     const w = weekOf(S.ui.week); const t = todayStr(); const nowP = nowPeriod(); const inWk = t >= w.mon && t <= w.fri;
@@ -1320,7 +1336,7 @@
     for (let k = 0; k < 5; k++){ const d = addD(w.mon, k); h += dayHeadHTML(d, w, d === t); }
     R.rows.forEach((r, i) => {
       const row = i + 2;
-      if (r.p == null){ const L = gapLabel(r, R.np); h += '<div class="gapH" style="grid-column:1;grid-row:' + row + '"><b>' + esc(L.name) + '</b>' + (L.time ? '<small>' + L.time + '</small>' : '') + '</div>'; return; }
+      if (r.p == null){ const L = gapLabel(r, R.np); h += '<div class="gapH' + (r.oth ? ' oth' : '') + '" style="grid-column:1;grid-row:' + row + '"><b>' + L.html + '</b>' + (L.time ? '<small>' + L.time + '</small>' : '') + '</div>'; return; }
       const p = r.p, P = S.periods[p];
       h += '<div class="perH' + (nowP === p && inWk ? ' now' : '') + '" style="grid-column:1;grid-row:' + row + '"><b>' + pName(p) + '</b><small>' + (P ? fmtClock(P.start) + ' – ' + fmtClock(P.end) : esc(onlyDays(p))) + '</small></div>';
     });
@@ -1329,7 +1345,7 @@
       if (!x.school){ h += offColHTML(d, w, col, R.rows.length); return; }
       R.rows.forEach((r, i) => {
         const pos = 'grid-column:' + col + ';grid-row:' + (i + 2);
-        if (r.p == null){ h += '<div class="gapC' + tc + '" style="' + pos + '">' + gapCellHTML(x.pl.gaps[r.gap] || [], r.head) + '</div>'; return; }
+        if (r.p == null){ const its = x.pl.gaps[r.gap] || []; h += '<div class="gapC' + (cellOth(its, r) ? ' oth' : '') + tc + '" style="' + pos + '">' + gapCellHTML(its, r.head) + '</div>'; return; }
         if (!per(x.dow, r.p)){ h += '<div class="cell' + tc + '" style="' + pos + '">' + holeHTML(x.pl.holes[r.p] || [], r.p) + '</div>'; return; }
         h += '<div class="cell' + tc + '" style="' + pos + '" data-cell="' + d + '|' + r.p + '">' + cellInner(d, r.p, w, true) + '</div>';
       });
@@ -1346,7 +1362,7 @@
       const dow = k + 1, pl = placeItems(dow, itemsOn(d)), np = nPer();
       for (let g = -1; g < np; g++){
         const its = pl.gaps[g] || [];
-        if (its.length) h += '<div class="gapRow"><div class="gapH"><small>' + fmtClock(its[0].start) + '</small></div><div class="gapC">' + its.map(itemChip).join('') + '</div></div>';
+        if (its.length) h += '<div class="gapRow' + (allOth(its) ? ' oth' : '') + '"><div class="gapH"><small>' + fmtClock(its[0].start) + '</small></div><div class="gapC">' + its.map(itemChip).join('') + '</div></div>';
         if (g + 1 >= np) continue;
         const p = g + 1, P = per(dow, p);
         if (P) h += '<div class="pRow"><div class="perH"><b>P' + (p + 1) + '</b><small>' + fmtTime(P.start) + '</small></div><div class="cell" data-cell="' + d + '|' + p + '">' + cellInner(d, p, w) + '</div></div>';
@@ -1748,7 +1764,7 @@
     }
     if (tab === 'bells'){
       const day = SU.day || 0;
-      let h = '<p class="panelIntro">Your periods and breaks, in order. Periods are numbered by time, and the lesson sequence uses each period\'s length to time your plan.</p>';
+      let h = '<p class="panelIntro">Your periods, breaks and other times, in order. Periods are numbered by time, and the lesson sequence uses each period\'s length to time your plan.</p>';
       h += '<div class="sdDays" role="group" aria-label="Which day">' + [0, 1, 2, 3, 4, 5].map(k => '<button type="button" data-act="sdDay" data-d="' + k + '" aria-pressed="' + (k === day) + '">' + (k ? WD[k] : 'Every day') + (k && S.days[k] ? '<i title="Has its own times"></i>' : '') + '</button>').join('') + '</div>';
       if (day && !S.days[day]) return h + '<div class="sdSame"><p><b>' + WD[day] + ' runs like every other day.</b></p><p>Sport in the afternoon, an early finish or a longer roll call? Give ' + WD[day] + ' its own times. Your timetable and lessons stay where they are.</p><button class="pillBtn primary" type="button" data-act="sdDiff">Give ' + WD[day] + ' its own times</button></div>' + sdStripHTML(layout(day));
       const Lo = sdLayout();
@@ -1760,9 +1776,10 @@
       rows.sort((a, b) => a.t - b.t || (a.p != null ? -1 : 1));
       rows.forEach(r => { h += r.p != null ? sdPerRow(r.p, r.P, day, Lo) : sdBrkRow(r.b, r.B); });
       h += '<datalist id="brkNames">' + ['Recess', 'Lunch', 'Roll call', 'Sport', 'Assembly', 'Pastoral care', 'Lunch 1', 'Lunch 2', 'Morning tea'].map(n => '<option value="' + n + '">').join('') + '</datalist>';
-      h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' + (sdNextP(Lo) < MAXP ? '<button class="pillBtn" type="button" data-act="addPer">' + ICON.plus + 'Add a period</button>' : '') + '<button class="pillBtn" type="button" data-act="addBrk">' + ICON.plus + 'Add a break</button></div>';
+      h += '<datalist id="othNames">' + ['Roll call', 'Assembly', 'Pastoral care', 'Sport', 'Staff meeting', 'Before school', 'After school'].map(n => '<option value="' + n + '">').join('') + '</datalist>';
+      h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' + (sdNextP(Lo) < MAXP ? '<button class="pillBtn" type="button" data-act="addPer">' + ICON.plus + 'Add a period</button>' : '') + '<button class="pillBtn" type="button" data-act="addBrk">' + ICON.plus + 'Add a break</button><button class="pillBtn oth" type="button" data-act="addOth">' + ICON.plus + 'Add other</button></div>';
       h += sdWarnHTML(Lo);
-      if (!SU.wizard) h += '<p class="panelIntro" style="margin-top:14px;font-size:.84rem">Recess, lunch and other breaks show as thin bands on your week. Playground duty and meetings that repeat go in <button class="linkBtn" type="button" data-act="suTab" data-tab="duties">Duties</button>.</p>';
+      if (!SU.wizard) h += '<p class="panelIntro" style="margin-top:14px;font-size:.84rem">Breaks and other times show as thin bands on your week. Playground duty and meetings that repeat go in <button class="linkBtn" type="button" data-act="suTab" data-tab="duties">Duties</button>.</p>';
       return h;
     }
     if (tab === 'duties'){
@@ -1821,7 +1838,7 @@
   function sdStripHTML(Lo){
     const its = [];
     (Lo.periods || []).forEach((P, p) => { if (P && P.start && P.end) its.push({c:'p', l:'P' + (p + 1), s:toMin(P.start), e:toMin(P.end)}); });
-    (Lo.breaks || []).forEach(B => { if (B.start && B.end) its.push({c:'b', l:B.name || 'Break', s:toMin(B.start), e:toMin(B.end)}); });
+    (Lo.breaks || []).forEach(B => { if (B.start && B.end) its.push({c:B.other ? 'o' : 'b', l:brkName(B), s:toMin(B.start), e:toMin(B.end)}); });
     if (!its.length) return '';
     const lo = Math.floor(Math.min(...its.map(x => x.s)) / 60) * 60, hi = Math.ceil(Math.max(...its.map(x => x.e)) / 60) * 60, span = Math.max(60, hi - lo);
     const pc = m => ((m - lo) / span * 100).toFixed(2) + '%';
@@ -1842,14 +1859,15 @@
       '<span class="len">' + Math.max(0, toMin(P.end) - toMin(P.start)) + ' min</span><div class="end">' + sw + rm + '</div></div>';
   }
   function sdBrkRow(b, B){
-    return '<div class="sdRow brk"><div class="nm"><span class="sdTag b">Break</span><input class="inp" list="brkNames" data-s="lbN" data-b="' + b + '" value="' + esc(B.name || '') + '" placeholder="e.g. Recess" aria-label="Break name"></div>' +
-      '<input class="inp" type="time" data-s="lbS" data-b="' + b + '" value="' + esc(B.start || '') + '" aria-label="Break starts"><span class="dash">–</span><input class="inp" type="time" data-s="lbE" data-b="' + b + '" value="' + esc(B.end || '') + '" aria-label="Break ends">' +
-      '<span class="len">' + (B.start && B.end ? Math.max(0, toMin(B.end) - toMin(B.start)) + ' min' : '') + '</span><div class="end"><button class="xBtn" type="button" data-act="rmBrk" data-b="' + b + '" aria-label="Remove ' + esc(B.name || 'break') + '">' + ICON.x + '</button></div></div>';
+    const o = !!B.other, kind = o ? 'Other' : 'Break';
+    return '<div class="sdRow brk' + (o ? ' oth' : '') + '"><div class="nm"><span class="sdTag ' + (o ? 'o">Other' : 'b">Break') + '</span><input class="inp" list="' + (o ? 'othNames' : 'brkNames') + '" data-s="lbN" data-b="' + b + '" value="' + esc(B.name || '') + '" placeholder="e.g. ' + (o ? 'Roll call' : 'Recess') + '" aria-label="' + kind + ' name"></div>' +
+      '<input class="inp" type="time" data-s="lbS" data-b="' + b + '" value="' + esc(B.start || '') + '" aria-label="' + kind + ' starts"><span class="dash">–</span><input class="inp" type="time" data-s="lbE" data-b="' + b + '" value="' + esc(B.end || '') + '" aria-label="' + kind + ' ends">' +
+      '<span class="len">' + (B.start && B.end ? Math.max(0, toMin(B.end) - toMin(B.start)) + ' min' : '') + '</span><div class="end"><button class="xBtn" type="button" data-act="rmBrk" data-b="' + b + '" aria-label="Remove ' + esc(B.name || kind.toLowerCase()) + '">' + ICON.x + '</button></div></div>';
   }
   function sdWarnHTML(Lo){
     const w = [], its = [];
     (Lo.periods || []).forEach((P, p) => { if (P && P.start && P.end) its.push({n:pName(p), s:toMin(P.start), e:toMin(P.end), p}); });
-    (Lo.breaks || []).forEach(B => { if (B.start && B.end) its.push({n:B.name || 'A break', s:toMin(B.start), e:toMin(B.end)}); });
+    (Lo.breaks || []).forEach(B => { if (B.start && B.end) its.push({n:B.name || (B.other ? 'An "Other" time' : 'A break'), s:toMin(B.start), e:toMin(B.end)}); });
     its.forEach(x => { if (x.e <= x.s) w.push(x.n + ' ends before it starts.'); });
     const ps = its.filter(x => x.p != null);
     for (let i = 1; i < ps.length; i++) if (ps[i].s < ps[i - 1].s) w.push(ps[i].n + ' starts before ' + ps[i - 1].n + '. Periods are numbered in order of time, so swap their times.');
@@ -1860,11 +1878,18 @@
   function nextBreak(Lo){
     const ps = Lo.periods.filter(P => P && P.start && P.end).map(P => ({s:toMin(P.start), e:toMin(P.end)})).sort((a, b) => a.s - b.s);
     const used = Lo.breaks.filter(B => B.start && B.end).map(B => ({s:toMin(B.start), e:toMin(B.end)}));
-    const names = Lo.breaks.map(B => (B.name || '').trim().toLowerCase());
+    const names = Lo.breaks.filter(B => !B.other).map(B => (B.name || '').trim().toLowerCase());
     const name = ['Recess', 'Lunch', 'Break'].find(n => names.indexOf(n.toLowerCase()) < 0) || 'Break';
     for (let i = 1; i < ps.length; i++){ const a = ps[i - 1].e, b = ps[i].s; if (b - a >= 10 && !used.some(u => u.s < b && u.e > a)) return {name, start:hhmm(a), end:hhmm(b)}; }
     const end = ps.length ? ps[ps.length - 1].e : 12 * 60;
     return {name, start:hhmm(end), end:hhmm(end + 20)};
+  }
+  /* an "Other" time starts unnamed, in the first free gap between periods, else after the day's last time */
+  function nextOther(Lo){
+    const slot = nextBreak(Lo), s = toMin(slot.start), e = toMin(slot.end);
+    const all = Lo.periods.concat(Lo.breaks).filter(x => x && x.start && x.end).map(x => ({s:toMin(x.start), e:toMin(x.end)}));
+    if (all.some(x => x.s < e && x.e > s)){ const end = Math.max(...all.map(x => x.e)); slot.start = hhmm(end); slot.end = hhmm(end + 20); }
+    return {name:'', start:slot.start, end:slot.end, other:true};
   }
   function dutyCardHTML(du){
     const names = breakNames(); const isBrk = !!(du.at && du.at.indexOf('brk:') === 0); const cur = isBrk ? du.at.slice(4) : '';
@@ -2087,13 +2112,13 @@
     h += '<table class="prWeek"><thead><tr><th style="width:16mm"></th>';
     for (let k = 0; k < 5; k++){ const d = addD(w.mon, k); const i = dayInfo(d); h += '<th>' + fmtShort(d) + (i && !i.off ? ' · Day ' + i.day : '') + '</th>'; }
     h += '</tr></thead><tbody>';
-    const itemTxt = it => esc(it.name) + (it.kind === 'duty' && it.where ? ' (' + esc(it.where) + ')' : '') + (it.kind === 'duty' ? '' : ' ' + fmtClock(it.start) + '–' + fmtClock(it.end));
+    const itemTxt = it => { const t = esc(it.name) + (it.kind === 'duty' && it.where ? ' (' + esc(it.where) + ')' : '') + (it.kind === 'duty' ? '' : ' ' + fmtClock(it.start) + '–' + fmtClock(it.end)); return it.oth ? '<span class="oth">' + t + '</span>' : t; };
     R.rows.forEach((r, ri) => {
       const offTd = x => '<td class="off" rowspan="' + nr + '">' + esc(!inTerm(x.d, w.ti) ? 'School holidays' : S.offDays[x.d]) + '</td>';
       if (r.p == null){
         const L = gapLabel(r, R.np);
-        h += '<tr class="gap"><td class="per">' + esc(L.name) + (L.time ? '<small>' + L.time + '</small>' : '') + '</td>';
-        R.days.forEach(x => { if (!x.school){ if (ri === 0) h += offTd(x); return; } h += '<td>' + (x.pl.gaps[r.gap] || []).filter(it => it.kind !== 'break' || !r.head.some(hd => sameBreak(hd, it))).map(itemTxt).join(' · ') + '</td>'; });
+        h += '<tr class="gap"><td class="per' + (r.oth ? ' oth' : '') + '">' + L.html + (L.time ? '<small>' + L.time + '</small>' : '') + '</td>';
+        R.days.forEach(x => { if (!x.school){ if (ri === 0) h += offTd(x); return; } h += '<td' + (cellOth(x.pl.gaps[r.gap] || [], r) ? ' class="oth"' : '') + '>' + (x.pl.gaps[r.gap] || []).filter(it => it.kind !== 'break' || !r.head.some(hd => sameBreak(hd, it))).map(itemTxt).join(' · ') + '</td>'; });
         h += '</tr>'; return;
       }
       const p = r.p, D = S.periods[p];
@@ -2206,7 +2231,7 @@
     if (ICS.duty || ICS.brk) allWeeks().forEach(w => { for (let k = 0; k < 5; k++){
       const d = addD(w.mon, k); if (d < R.from || d > R.to || !inTerm(d, w.ti) || S.offDays[d]) continue;
       if (ICS.duty) dutiesOn(d).forEach(it => out.push({uid:'d' + it.id + '-' + d, date:d, start:it.start, end:it.end, summary:it.name, location:it.where, desc:'', cat:'Duty', busy:true, alarm:+ICS.alarm || 0}));
-      if (ICS.brk) (layout(k + 1).breaks || []).forEach((B, i) => { if (B.start && B.end && toMin(B.end) > toMin(B.start)) out.push({uid:'b' + i + '-' + d, date:d, start:B.start, end:B.end, summary:B.name || 'Break', location:'', desc:'', cat:'Break', busy:false}); });
+      if (ICS.brk) (layout(k + 1).breaks || []).forEach((B, i) => { if (B.start && B.end && toMin(B.end) > toMin(B.start)) out.push({uid:'b' + i + '-' + d, date:d, start:B.start, end:B.end, summary:brkName(B), location:'', desc:'', cat:B.other ? 'Other' : 'Break', busy:!!B.other}); });
     } });
     return out.filter(e => toMin(e.end) > toMin(e.start)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   }
@@ -2241,7 +2266,7 @@
     const chk = (k, label) => '<label class="chk"><input type="checkbox" data-ics="' + k + '"' + (ICS[k] ? ' checked' : '') + '>' + label + '</label>';
     const nd = (S.duties || []).length;
     let h = '<div class="veil" id="icsVeil" data-veil="ics"><div class="sheet mid" role="dialog" aria-modal="true" aria-label="Add your day book to your calendar"><div class="sheetHead"><h2>Add your day book to your calendar</h2><button class="closeX" type="button" data-act="icsClose" aria-label="Close">' + ICON.x + '</button></div><div class="sheetBody"><div class="icsOpts">';
-    h += '<div><div class="fldHead">What goes in</div><div class="icsChecks">' + chk('les', 'Lessons') + chk('duty', 'Duties and meetings' + (nd ? '' : ' <span style="color:var(--faint)">(none set up yet)</span>')) + chk('brk', 'Recess, lunch and other breaks') + '</div></div>';
+    h += '<div><div class="fldHead">What goes in</div><div class="icsChecks">' + chk('les', 'Lessons') + chk('duty', 'Duties and meetings' + (nd ? '' : ' <span style="color:var(--faint)">(none set up yet)</span>')) + chk('brk', 'Breaks and other times') + '</div></div>';
     if (ICS.les && S.classes.length > 1) h += '<div><div class="fldHead">Classes</div><div class="icsChips">' + S.classes.map(c => '<button class="clsChip" type="button" style="' + cvars(c) + '" data-act="icsCls" data-id="' + c.id + '" aria-pressed="' + ((ICS.off || []).indexOf(c.id) < 0) + '"><i></i>' + esc(c.name || 'Unnamed') + '</button>').join('') + '</div></div>';
     h += '<div><div class="fldHead">Dates</div><div class="sdDays" style="margin:0">' + [['week', 'Week ' + w.week + ', Term ' + (w.ti + 1)], ['term', 'Term ' + (w.ti + 1)], ['rest', 'The rest of the year'], ['year', 'The whole year']].map(r => '<button type="button" data-act="icsRange" data-r="' + r[0] + '" aria-pressed="' + (ICS.range === r[0]) + '">' + r[1] + '</button>').join('') + '</div></div>';
     if (ICS.les) h += '<div>' + chk('plan', 'Put each lesson\'s plan in its notes: learning intention, sequence, resources and a link back here') + '</div>';
@@ -3007,9 +3032,10 @@
       dialog({title:'Remove ' + pName(p) + '?', body:'<p>' + n + ' planned lesson' + (n > 1 ? 's are' : ' is') + ' in ' + pName(p) + (day ? ' on ' + WD[day] + 's' : '') + '. ' + (n > 1 ? 'They stay' : 'It stays') + ' saved and come' + (n > 1 ? '' : 's') + ' back if you add ' + pName(p) + ' again.</p>', actions:[{label:'Cancel'}, {label:'Remove ' + pName(p), danger:true, fn:go}]});
     },
     addBrk:() => { const Lo = sdLayout(); snapshot('Add a break'); Lo.breaks.push(nextBreak(Lo)); invalidate(); save(); renderSetup(); render(); },
-    rmBrk:a => { const Lo = sdLayout(); const b = Lo.breaks[+a.dataset.b]; if (!b) return; change('Remove ' + (b.name || 'break'), () => { Lo.breaks.splice(+a.dataset.b, 1); }); renderSetup(); toast((b.name || 'Break') + ' removed', true); },
+    addOth:() => { const Lo = sdLayout(); snapshot('Add other'); const at = Lo.breaks.push(nextOther(Lo)) - 1; invalidate(); save(); renderSetup(); render(); const el = document.querySelector('[data-s="lbN"][data-b="' + at + '"]'); if (el) el.focus(); },
+    rmBrk:a => { const Lo = sdLayout(); const b = Lo.breaks[+a.dataset.b]; if (!b) return; change('Remove ' + (b.name || (b.other ? 'other' : 'break')), () => { Lo.breaks.splice(+a.dataset.b, 1); }); renderSetup(); toast(brkName(b) + ' removed', true); },
     addDuty:a => {
-      const meet = a.dataset.k === 'meet'; const nm = breakNames(); const brk = nm.find(n => /lunch/i.test(n)) || nm[0];
+      const meet = a.dataset.k === 'meet'; const nm = breakNames(); const brk = nm.find(n => /lunch/i.test(n)) || nm.find(n => !(findBreak(n) || {}).other);
       const du = {id:'d' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), what:meet ? 'Staff meeting' : 'Playground duty', where:'', at:'time', part:'all', start:meet ? '15:20' : '08:30', end:meet ? '16:20' : '08:50', days:[]};
       if (!meet && brk){ const B = findBreak(brk); if (B){ du.at = 'brk:' + brk; du.start = B.start; du.end = B.end; } }
       S.duties.push(du); save(); renderSetup(); render();
