@@ -35,6 +35,7 @@ MAP = {
   'expanding-brackets': ('worksheet-creators/stage-5/algebra/expanding-brackets.html', 'eb'),
   'simplifying-algebraic-fractions': ('worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html', 'saf'),
   'factorising': ('worksheet-creators/stage-5/algebra/factorising.html', 'fac'),
+  'special-products': ('worksheet-creators/stage-5/algebra/special-products.html', 'sp'),
   'index-laws': ('worksheet-creators/stage-5/number/index-laws.html', 'il'),
 }
 only = sys.argv[2:] 

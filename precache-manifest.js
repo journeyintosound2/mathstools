@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e71c221663",
+ "version": "60e08939e3",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1251,6 +1251,11 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/safq/quiz.css",
   "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/safq/quiz.js",
   "online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/simplify.html",
+  "online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html",
+  "online-quizzes/stage-5/algebra/special-products/mixed.html",
+  "online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
+  "online-quizzes/stage-5/algebra/special-products/spq/quiz.css",
+  "online-quizzes/stage-5/algebra/special-products/spq/quiz.js",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
   "online-quizzes/stage-5/measurement-space/circle-geometry.html",
@@ -1548,6 +1553,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/non-linear-relationships-c/index.html",
   "worksheet-creators/stage-5/algebra/polynomials/index.html",
   "worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
+  "worksheet-creators/stage-5/algebra/special-products.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/index.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",

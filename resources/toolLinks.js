@@ -3503,6 +3503,38 @@ window.MMT_TOOL_LINKS = {
       tags: ["special products", "perfect squares", "difference of two squares", "difference of squares", "expand", "factorise", "binomial products", "proof", "area model", "mental arithmetic", "spot the pattern", "(a+b)^2", "(a-b)^2", "a^2-b^2", "stage 5", "path"]
     },
     {
+      title: "Special Products — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/special-products.html",
+      ideas: ["special-products"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's pictures: the area model of each special product (labelled at Sweet and Mild, labelled by the student at Medium, the proof with a and b at Spicy), expand, the same pictures with numbers (103², 98², 47 × 53, 61² − 39²), factorise, which is it (special products and near misses), fill the working, true for every value ((x + 4)² = x² + 16 checked only at x = 0), missing terms (Spicy: both values of k, and completing the square), spot the mistake, using the identities without finding a and b, a common factor first, and in context (a lawn, a sheet of card, a tile, a picture frame). Powers and two brackets, and fluency, to add. Choose the patterns; answer space faded by level. Answer key with every picture filled and the working.",
+      tags: ["worksheet generator", "printable", "special products", "perfect squares", "difference of two squares", "difference of squares", "expand", "factorise", "area model", "proof", "mental arithmetic", "spot the pattern", "near misses", "fill the working", "true for every value", "missing terms", "completing the square", "spot the mistake", "common factor", "in context", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Special Products: Perfect Squares — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
+      ideas: ["special-products"],
+      note: "Ten questions, Sweet to Spicy, on (a + b)² and (a − b)²: find a and b, expand (x + 3)², (2x − 5)², (7 − x)², two pronumerals and (x² + 3)²; 103², 98² and 997² in your head; factorise perfect squares; the working with gaps; test the tempting x² + 9 with a number; the missing term; spot the mistake; worked backwards; a² + b² and ab to (a + b)²; a common factor first. The teaching tool's picture beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is marked. The pattern to fill at Sweet, a and b with the sign to choose at Mild, typed from Medium (equal but not expanded or not factorised is a free nudge; a tempting slip gets its own message). Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "special products", "perfect squares", "expand", "factorise", "area model", "mental arithmetic", "missing term", "spot the mistake", "working backwards", "stage 5", "path"]
+    },
+    {
+      title: "Special Products: Difference of Two Squares — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html",
+      ideas: ["special-products"],
+      note: "Ten questions, Sweet to Spicy, on (a + b)(a − b) = a² − b²: find a and b, expand (x + 5)(x − 5) and (3x + 4)(3x − 4), 47 × 53 and 61² − 39² in your head, factorise x² − 25, 9x² − 16 and 49 − x², the working with gaps, the missing term, spot the mistake, a common factor first (x³ − 9x), x⁴ − 16 fully and (x + 1)² − 9. The teaching tool's picture beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is marked. The pattern to fill at Sweet, a and b with the sign to choose at Mild, typed from Medium (equal but not expanded or not factorised is a free nudge; a tempting slip gets its own message). Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "special products", "difference of two squares", "difference of squares", "expand", "factorise", "area model", "mental arithmetic", "missing term", "spot the mistake", "fully factorise", "stage 5", "path"]
+    },
+    {
+      title: "Special Products: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/special-products/mixed.html",
+      ideas: ["special-products"],
+      note: "Ten questions at one level, Sweet to Spicy, on all three special products: expand, factorise, which pattern is it (and which ones are not), mental arithmetic, the working with gaps, spot the mistake, the missing term, the identities with numbers, a common factor first, powers and two brackets. The teaching tool's picture beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is marked. The pattern to fill at Sweet, a and b with the sign to choose at Mild, typed from Medium (equal but not expanded or not factorised is a free nudge; a tempting slip gets its own message). Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "special products", "perfect squares", "difference of two squares", "mixed", "spot the pattern", "expand", "factorise", "mental arithmetic", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Complete the Square (Completed square form tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1",

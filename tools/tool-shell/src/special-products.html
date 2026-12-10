@@ -277,8 +277,10 @@
         <div class="menuWrap">
           <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
           <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">
-            <span class="toolLink soon">Worksheet Creator<small>Coming soon</small></span>
-            <span class="toolLink soon">Student Quiz<small>Coming soon</small></span>
+            <a class="toolLink" href="/worksheet-creators/stage-5/algebra/special-products.html">Worksheet Creator<small>Area models, expand, factorise, mental arithmetic, with an answer key</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/special-products/perfect-squares.html">Student Quiz: Perfect Squares<small>(a + b)² and (a &minus; b)², Sweet to Spicy</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html">Student Quiz: Difference of Two Squares<small>(a + b)(a &minus; b), Sweet to Spicy</small></a>
+            <a class="toolLink" href="/online-quizzes/stage-5/algebra/special-products/mixed.html">Student Quiz: Mixed<small>All three, and spotting which one</small></a>
             <div class="menuRule" role="separator"></div>
             <a class="toolLink" href="/worksheet-creators/stage-5/algebra/algebraic-techniques-c/">Whole-topic Worksheet<small>Algebraic Techniques C, with an answer key</small></a>
             <a class="toolLink" href="/online-quizzes/stage-5/algebra/algebraic-techniques-c.html">Whole-topic Quiz<small>Algebraic Techniques C</small></a>
@@ -1034,7 +1036,8 @@
           : `Drag ${MX(ls[0])} or press Vary: every piece stretches, and it is still ${MX(q.ans)}. Try a number puts in any ${MX(ls[0])}, negatives too.`; }
         btn = "Answer"; dur = 2600; break;
     }
-    return { id:sid, t, tip, btn, dur };
+    /* the student quiz masks what would give the answer away through HIDE; in the tool it changes nothing */
+    return { id:sid, t:HIDE("t:" + sid, t), tip:HIDE("tip:" + sid, tip), btn, dur };
   }
   function sqTip(){
     const q = S.q;
@@ -1336,6 +1339,26 @@
     const u = Math.max(4, Math.min((box.w - gap) / W, box.h / H));
     return { u, W, H, gap };
   }
+  /* the figure inside the space the page gives it (fig, in board pixels): the scale and the origin */
+  function placeFig(fig){
+    const q = S.q, fs = G.fs, W = G.W, H = G.H;
+    /* room round the figure for the side labels */
+    const lab = [q.A ? aS() : "a", q.B ? bS() : "b"], wide = Math.max(...lab.map(s => s.length)) + (q.id !== "pp" ? 4 : 0);
+    const ml = fs * (1.3 + .62 * Math.min(10, wide)), mt = fs * 3.6, mr = fs * 1.1, mb = fs * (q.mode === "num" || q.mode === "numF" || needsGap() ? 2.2 : 1.1);
+    const box = { x:fig.x + ml, y:fig.y + mt, w:Math.max(60, fig.w - ml - mr), h:Math.max(60, fig.h - mt - mb) };
+    const sk = [q.uid, W, H, fs, box.w, box.h, S.probe.on && JSON.stringify(S.probe.draw)].join("|");
+    if(sk !== scaleKey || !SC){ scaleKey = sk; SC = scaleFor(box); }
+    const fw = SC.W * SC.u + SC.gap, fh = SC.H * SC.u;
+    G.u = SC.u; G.gap = SC.gap;
+    G.ox = box.x + Math.max(0, (box.w - fw) / 2);
+    G.oy = box.y + Math.max(0, (box.h - fh) / 2);
+    G.box = box; G.fig = fig;
+  }
+
+  /* =====================================================================
+     THE PAGE AROUND THE BOARD: the statement, the pattern card and the popover
+     take their room first; the figure gets the rest (the quiz has its own)
+     ===================================================================== */
   function layout(){
     const wrap = $("boardWrap");
     const W = Math.max(260, wrap.clientWidth), H = Math.max(220, wrap.clientHeight);
@@ -1362,17 +1385,7 @@
       }
     } else if(showPat) G.pat = { x:(W - Math.min(560, W - fs)) / 2, y:top + fs, w:Math.min(560, W - fs), big:true };
     else if(noFig && side) G.pat = { x:fs * .5, y:top + fs, w:Math.max(220, W - side - fs), big:true };
-    /* room round the figure for the side labels */
-    const lab = [q.A ? aS() : "a", q.B ? bS() : "b"], wide = Math.max(...lab.map(s => s.length)) + (q.id !== "pp" ? 4 : 0);
-    const ml = fs * (1.3 + .62 * Math.min(10, wide)), mt = fs * 3.6, mr = fs * 1.1, mb = fs * (q.mode === "num" || q.mode === "numF" || needsGap() ? 2.2 : 1.1);
-    const box = { x:fig.x + ml, y:fig.y + mt, w:Math.max(60, fig.w - ml - mr), h:Math.max(60, fig.h - mt - mb) };
-    const sk = [q.uid, W, H, fs, box.w, box.h, S.probe.on && JSON.stringify(S.probe.draw)].join("|");
-    if(sk !== scaleKey || !SC){ scaleKey = sk; SC = scaleFor(box); }
-    const fw = SC.W * SC.u + SC.gap, fh = SC.H * SC.u;
-    G.u = SC.u; G.gap = SC.gap;
-    G.ox = box.x + Math.max(0, (box.w - fw) / 2);
-    G.oy = box.y + Math.max(0, (box.h - fh) / 2);
-    G.box = box; G.fig = fig;
+    placeFig(fig);
   }
 
   /* =====================================================================
@@ -1421,7 +1434,8 @@
     const KF = (...kfs) => kfs.map(([p, sc]) => ({ p, sc }));
     /* the side labels: brackets with a and b, coloured as a² and b² */
     const lb2 = labs("let");
-    const LAB = { a:m === "prove" ? "a" : lb2.a, b:m === "prove" ? "b" : lb2.b };
+    /* the student quiz hides a and b with HIDE while they are the answer (factorising); in the tool nothing changes */
+    const LAB = { a:HIDE("lab:a", m === "prove" ? "a" : lb2.a), b:HIDE("lab:b", m === "prove" ? "b" : lb2.b) };
     const amb = (s1, op, s2) => `${s1} ${op} ${s2}`;
     function braces(sc, which){
       const a = LAB.a, b = LAB.b;

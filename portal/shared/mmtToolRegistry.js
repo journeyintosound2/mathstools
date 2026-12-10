@@ -1246,6 +1246,30 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-ALG-P-01 and MA5-ALG-P-02 factorising, Sweet to Spicy: 3 common factor + 3 monic + 4 non-monic at the level chosen. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles taken from a panel and built into a rectangle, the factor tiles for a common factor, the pairs or the grid when the tiles would be too many), on request at Medium and Spicy (recorded); the model stops before the sides and the tiles' own Check never says them until the question is marked. A frame of boxes at Sweet and Mild (the brackets printed, ± buttons at Mild), typed answers from Medium (equal but not a product, or not fully factorised, is a free nudge; a wrong answer is expanded back). Fill the missing values in a worked solution, read the area model's sides, true for every value, one side given (with a diagram), work backwards, does it factorise, spot the mistake. Saves types[] in the object shape (fq-* categories) + level, scope and model facets. masteryTopic factorising-mixed.",
   },
   {
+    toolId: "special-products-perfect-squares-quiz", title: "Special Products: Perfect Squares — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "special-products-perfect-squares-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-P-02 special products, (a + b)² and (a − b)², Sweet to Spicy: find a and b, expand, factorise, mental arithmetic (103², 98²), the working with gaps, testing with a number, the missing term, spot the mistake, working backwards, the identities with numbers, a common factor first, powers. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium and Spicy (recorded), never showing the answer before it is marked; the pattern to fill at Sweet, a and b with ± at Mild, typed from Medium (equal but not in the right form is a free nudge; named slips get their own message); only the first check scores. Saves types[] in the object shape (sp-* categories) + level, scope and model facets. masteryTopic special-products-perfect-squares."
+  },
+  {
+    toolId: "special-products-difference-of-two-squares-quiz", title: "Special Products: Difference of Two Squares — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "special-products-difference-of-two-squares-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-P-02 special products, (a + b)(a − b) = a² − b², Sweet to Spicy: find a and b, expand, factorise (49 − x², 9x² − 16), mental arithmetic (47 × 53, 61² − 39²), the working with gaps, the missing term, spot the mistake, a common factor first (x³ − 9x), x⁴ − 16 fully. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium and Spicy (recorded), never showing the answer before it is marked; the pattern to fill at Sweet, a and b with ± at Mild, typed from Medium (equal but not in the right form is a free nudge; named slips get their own message); only the first check scores. Saves types[] in the object shape (sp-* categories) + level, scope and model facets. masteryTopic special-products-difference-of-two-squares."
+  },
+  {
+    toolId: "special-products-mixed-quiz", title: "Special Products: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "special-products-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/special-products/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-P-02 special products, all three patterns, Sweet to Spicy: expand, factorise, which pattern is it (with near misses), mental arithmetic, the working, spot the mistake, the missing term, the identities with numbers, a common factor first, powers and two brackets. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium and Spicy (recorded), never showing the answer before it is marked; the pattern to fill at Sweet, a and b with ± at Mild, typed from Medium (equal but not in the right form is a free nudge; named slips get their own message); only the first check scores. Saves types[] in the object shape (sp-* categories) + level, scope and model facets. masteryTopic special-products-mixed."
+  },
+  {
     toolId: "index-laws-multiply-quiz", title: "Index Laws: Multiplying — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "index-laws-multiply-student-quiz", topics: ["number"], stage: "Stage 5",

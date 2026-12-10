@@ -190,6 +190,12 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
     "/online-quizzes/stage-5/number/index-laws/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/special-products/": [
+    "/worksheet-creators/stage-5/algebra/special-products.html",
+    "/online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
+    "/online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html",
+    "/online-quizzes/stage-5/algebra/special-products/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/factorising/": [
     "/worksheet-creators/stage-5/algebra/factorising.html",
     "/online-quizzes/stage-5/algebra/factorising/common-factor.html",
