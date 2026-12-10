@@ -3,7 +3,9 @@
 
    node tools/build-pwa.mjs            writes precache-manifest.js only (run before every push)
                                        It first runs tools/build-home.mjs, which keeps the homepage's
-                                       finder data in step with the syllabus files.
+                                       finder data in step with the syllabus files, then
+                                       tools/build-links.mjs, which writes every Practise / Explore more
+                                       menu and worksheet "Goes with" line (and prints its --check).
    node tools/build-pwa.mjs --inject   also adds/refreshes the <head> block in every HTML page
    node tools/build-pwa.mjs --inject --dry-run   shows what it would change, writes nothing
 
@@ -23,7 +25,7 @@ const DRY = args.has('--dry-run');
 const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', 'tools', 'Claude outputs']);
 const INCLUDE_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg',
   '.webp', '.gif', '.ico', '.woff', '.woff2', '.webmanifest']);
-const SKIP_FILES = new Set(['sw.js', 'precache-manifest.js']);
+const SKIP_FILES = new Set(['sw.js', 'precache-manifest.js', 'toolMenus.js']);   // toolMenus.js: build-time menu data, no page loads it
 const MAX_BYTES = 3 * 1024 * 1024;   // bigger files are saved the first time they're opened instead
 
 // Pages that must NOT get the PWA block (print templates rendered inside iframes, fragments…).
@@ -70,6 +72,17 @@ try {
   console.log((await buildHome(ROOT, { dry: DRY })).summary);
 } catch (e) {
   console.warn('[build-home] skipped, index.html left as it is: ' + e.message);
+}
+
+// ---- Then the menus: every tool's Practise / Explore more, every quiz's Explore more, every worksheet's
+//      Goes with line, written from resources/toolLinks.js, toolFamilies.js and toolMenus.js (2026-12-10).
+if (!DRY) {
+  const { spawnSync } = await import('node:child_process');
+  for (const extra of [[], ['--check']]) {
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'build-links.mjs'), ...extra], { cwd: ROOT, encoding: 'utf8' });
+    const out = ((r.stdout || '') + (r.stderr || '')).trim();
+    if (out) console.log(out);
+  }
 }
 
 const all = (await walk(ROOT)).sort();

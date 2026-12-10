@@ -53,3 +53,12 @@ left = re.findall(r'(/\*@[A-Z_]+@\*/|<!--@[A-Z_]+@-->)', t)
 if left: print('UNREPLACED', left)
 open(out, 'w').write(t)
 print('built', out, len(t))
+# The Practise / Explore more menus are written into the page by tools/build-links.mjs (2026-12-10).
+if '<!-- mmt-links' in t:
+    import os, subprocess
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    try:
+        r = subprocess.run(['node', 'tools/build-links.mjs', '--page', os.path.abspath(out)], cwd=root, capture_output=True, text=True)
+        print((r.stdout or r.stderr).strip())
+    except FileNotFoundError:
+        print('node not found: run  node tools/build-links.mjs  from the repo root to write the menus')

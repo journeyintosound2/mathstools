@@ -1,0 +1,1260 @@
+/* ============================================================================
+   Mills Maths Tools — MENU DATA for build-links.mjs (2026-12-10)
+   ----------------------------------------------------------------------------
+   Read at BUILD time by tools/build-links.mjs, which writes every tool's
+   Practise and Explore more menus, every quiz's Explore more menu and every
+   worksheet's Goes with line. No page loads this file at run time.
+   After changing anything here run  node tools/build-pwa.mjs  (it runs
+   build-links.mjs), then  node tools/build-links.mjs --check .
+
+   The other two files it reads:
+     toolLinks.js     every resource (title, kind, url, outcomes, ideas)
+     toolFamilies.js  MMT_TOOL_FAMILIES: a tool's OWN worksheet, quizzes,
+                      lesson plan and cards (Practise and Teach it come from here)
+
+   MMT_SERIES  tools taught in order, shown as "In this series" ("Indices: 2 of 2").
+     "<id>": { name, tools: [tool url, ...] }
+
+   MMT_TOOL_RELATED  per tool url:
+     related   up to 5 other tools, best first. Two-way: a tool that lists
+               this one is added here too while there is room. Never a tool in
+               the same series (that is "In this series"), at most 2 from one
+               series. Chosen 10 Dec 2026 from the old hand-written menus plus
+               the best content-statement matches; a later audit can refine.
+     also      another tool's quizzes / worksheets, shown in Practise only while
+               this tool has none of its own ("From related tools").
+     practise  extra practice that belongs to this tool: { href, kind:"quiz"|
+               "worksheet"|"practice", group?, label, small }.
+     teach     extra Teach it rows (games, cards, PDFs): { href, label, small }.
+     links     Useful links outside the site: { href, label, small }.
+
+   MMT_MENU_TEXT  "<url>": { label, small }  the words a menu shows for a page.
+     Without an entry: the toolLinks title minus the tool's name, and the
+     first sentence of its note.
+   ============================================================================ */
+
+window.MMT_SERIES = {
+  "place-value": {
+    "name": "Place value",
+    "tools": [
+      "/interactive-tools/stage-3/number/partition-splitter/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      "/interactive-tools/stage-4/number/rounding-decimals/"
+    ]
+  },
+  "add-sub-3": {
+    "name": "Mental addition and subtraction",
+    "tools": [
+      "/interactive-tools/stage-3/number/addition-compensation/",
+      "/interactive-tools/stage-3/number/constant-difference/"
+    ]
+  },
+  "division-3": {
+    "name": "Division strategies",
+    "tools": [
+      "/interactive-tools/stage-3/number/division-grouping-bubbles/",
+      "/interactive-tools/stage-3/number/halve-and-halve-again/",
+      "/interactive-tools/stage-3/number/ratio-table-division/",
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/"
+    ]
+  },
+  "integers": {
+    "name": "Integers",
+    "tools": [
+      "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
+      "/interactive-tools/stage-4/number/integer-addition/",
+      "/interactive-tools/stage-4/number/integer-combined-signs/"
+    ]
+  },
+  "fractions-4": {
+    "name": "Fractions, decimals and percentages",
+    "tools": [
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-4/number/fraction-grid-number-line/",
+      "/interactive-tools/stage-4/number/adding-fractions/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ]
+  },
+  "like-terms": {
+    "name": "Collecting like terms",
+    "tools": [
+      "/interactive-tools/stage-4/algebra/number-groups/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/"
+    ]
+  },
+  "equations": {
+    "name": "Equations on the double number line",
+    "tools": [
+      "/interactive-tools/stage-4/algebra/double-numberline/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ]
+  },
+  "linear": {
+    "name": "Patterns to linear relationships",
+    "tools": [
+      "/interactive-tools/stage-4/algebra/visual-patterns/",
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/"
+    ]
+  },
+  "area": {
+    "name": "Area",
+    "tools": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
+    ]
+  },
+  "perimeter": {
+    "name": "Perimeter and circumference",
+    "tools": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
+    ]
+  },
+  "angles": {
+    "name": "Angles",
+    "tools": [
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/"
+    ]
+  },
+  "ratio": {
+    "name": "Ratio",
+    "tools": [
+      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
+    ]
+  },
+  "indices": {
+    "name": "Indices",
+    "tools": [
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-5/number/powers-ladder/"
+    ]
+  },
+  "algebra-5": {
+    "name": "Algebraic techniques",
+    "tools": [
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/algebraic-fractions/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
+      "/interactive-tools/stage-5/algebra/special-products/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/"
+    ]
+  },
+  "financial": {
+    "name": "Financial mathematics",
+    "tools": [
+      "/interactive-tools/stage-5/number/earning-money/",
+      "/interactive-tools/stage-5/number/commission-piecework-royalties/",
+      "/interactive-tools/stage-5/number/leave-loading/",
+      "/interactive-tools/stage-5/number/income-tax/",
+      "/interactive-tools/stage-5/number/paying-over-time/",
+      "/interactive-tools/stage-5/number/simple-interest/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ]
+  },
+  "multistage": {
+    "name": "Multistage probability",
+    "tools": [
+      "/interactive-tools/stage-5/statistics-probability/battle-royale/",
+      "/interactive-tools/stage-5/statistics-probability/coin-flip/"
+    ]
+  }
+};
+
+window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-3/number/addition-compensation/": {
+    "related": [
+      "/interactive-tools/stage-3/number/partition-splitter/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/constant-difference/": {
+    "related": [
+      "/interactive-tools/stage-3/number/partition-splitter/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/division-grouping-bubbles/": {
+    "related": [
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/fraction-of-amount-division/": {
+    "related": [
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/halve-and-halve-again/": {
+    "related": [
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/multiply-divide-by-ten/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-3/number/halve-and-halve-again/",
+      "/interactive-tools/stage-3/number/division-grouping-bubbles/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/": {
+    "related": [
+      "/interactive-tools/stage-3/number/addition-compensation/",
+      "/interactive-tools/stage-3/number/constant-difference/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/ratio-table-division/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-5/number/earning-money/",
+      "/interactive-tools/stage-5/number/commission-piecework-royalties/",
+      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/"
+    ]
+  },
+  "/interactive-tools/stage-3/number/timestable-chart/": {
+    "related": [
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-3/number/division-grouping-bubbles/",
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ],
+    "teach": [
+      {
+        "href": "/games/Maths%20Memory/",
+        "label": "Maths Memory",
+        "small": "Match the facts: a game for the whole class"
+      },
+      {
+        "href": "/games/dots-and-boxes.html",
+        "label": "Dots and Boxes (multiples)",
+        "small": "A strategy game on multiples"
+      },
+      {
+        "href": "/games/closest-to-100.html",
+        "label": "Closest to 100",
+        "small": "Roll two dice and fill a hundred grid with arrays"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/collecting-like-terms/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/visual-patterns/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/counting-strategies-linear/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/number/income-tax/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/double-numberline/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/number/negatives-on-the-number-line/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/number-groups/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/visual-patterns/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/substitution/": {
+    "related": [
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/",
+      "/interactive-tools/stage-4/algebra/number-groups/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/double-numberline/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ],
+    "links": [
+      {
+        "href": "https://polypad.amplify.com/p#functions",
+        "label": "Polypad Function Machines",
+        "small": "By Amplify (opens a new tab)"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/visual-patterns/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/number-groups/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": {
+    "teach": [
+      {
+        "href": "/flip-cards/Angles-parallel-lines/",
+        "label": "Flip cards: parallel lines",
+        "small": "Name the angle pair, then flip"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/factorising/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/": {
+    "related": [
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-3/number/ratio-table-division/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/adding-fractions/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/algebraic-fractions/",
+      "/interactive-tools/stage-4/number/rounding-decimals/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/factor-circles/": {
+    "related": [
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
+      "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/fraction-bar-number-line/": {
+    "related": [
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-5/number/powers-ladder/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/fraction-grid-number-line/": {
+    "related": [
+      "/interactive-tools/stage-4/number/rounding-decimals/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/fraction-to-percentage/": {
+    "related": [
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-5/number/simple-interest/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/integer-addition/": {
+    "related": [
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/integer-combined-signs/": {
+    "related": [
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": {
+    "related": [
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
+      "/interactive-tools/stage-4/number/rounding-decimals/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/negatives-on-the-number-line/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/double-numberline/",
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/order-of-operations-in-words/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/number/integer-addition/",
+      "/interactive-tools/stage-4/number/integer-combined-signs/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/rounding-decimals/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ],
+    "practise": [
+      {
+        "href": "/online-quizzes/stage-3/number/whole-number-zoom.html",
+        "kind": "quiz",
+        "label": "Rounding whole numbers (Stage 3)",
+        "small": "The same zooming line with whole numbers"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-3/number/ratio-table-division/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html",
+        "label": "Stacked Bar Model quiz",
+        "small": "Share a total, one share known, the difference known"
+      },
+      {
+        "href": "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
+        "label": "Stacked Bar Model worksheet creator",
+        "small": "The same three types on paper, then bars they draw themselves"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-3/number/ratio-table-division/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/bin-toss/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
+    ],
+    "practise": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/",
+        "kind": "quiz",
+        "group": "Student game",
+        "label": "Bin Toss: the student game",
+        "small": "3D: students throw, collect the data and run the stall; saves a check for understanding"
+      },
+      {
+        "href": "/resources/stage-4/probability/bin-toss-worksheet.pdf",
+        "kind": "worksheet",
+        "label": "Student worksheet (PDF)",
+        "small": "Predict, record 30 throws, set a price, play for money"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/algebraic-fractions/": {
+    "related": [
+      "/interactive-tools/stage-4/number/adding-fractions/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/complete-the-square/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/expanding-brackets/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/factorising/": {
+    "related": [
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/": {
+    "related": [
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/special-products/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-5/number/index-laws/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/commission-piecework-royalties/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-3/number/ratio-table-division/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/compound-interest/": {
+    "related": [
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/earning-money/": {
+    "related": [
+      "/interactive-tools/stage-3/number/ratio-table-division/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/income-tax/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ],
+    "links": [
+      {
+        "href": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+        "label": "ATO: tax rates for Australian residents",
+        "small": "The table this graph is drawn from"
+      },
+      {
+        "href": "https://www.ato.gov.au/tax-rates-and-codes/tax-table-weekly",
+        "label": "ATO: weekly tax table",
+        "small": "The amount an employer withholds from each week's pay"
+      },
+      {
+        "href": "https://www.ato.gov.au/calculators-and-tools/tax-withheld-calculator",
+        "label": "ATO: tax withheld calculator",
+        "small": "Weekly, fortnightly or monthly pay, online"
+      },
+      {
+        "href": "https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/standard-deduction-for-work-related-expenses",
+        "label": "ATO: the $1,000 standard deduction",
+        "small": "Work expenses from 2026–27"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/number/index-laws/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/leave-loading/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/paying-over-time/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+    ],
+    "links": [
+      {
+        "href": "https://moneysmart.gov.au/other-ways-to-borrow",
+        "label": "Moneysmart: other ways to borrow",
+        "small": "Buy now pay later, interest-free deals, consumer leases"
+      },
+      {
+        "href": "https://moneysmart.gov.au/student-life-and-money/credit-and-debt",
+        "label": "Moneysmart: credit and debt",
+        "small": "Written for students, including No Interest Loans"
+      },
+      {
+        "href": "https://www.servicesaustralia.gov.au/rent-vs-buy",
+        "label": "Services Australia: rent vs buy",
+        "small": "Renting an appliance against buying it"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/number/powers-ladder/": {
+    "related": [
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
+        "label": "Index Laws quiz: Negative Indices",
+        "small": "Index laws below the line"
+      },
+      {
+        "href": "/online-quizzes/stage-5/number/index-laws/divide.html",
+        "label": "Index Laws quiz: Dividing",
+        "small": "Dividing and the zero index"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/number/index-laws.html",
+        "label": "Index Laws worksheet creator",
+        "small": "Printable worksheets on the factor tiles, with an answer key"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/number/simple-interest/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ]
+  },
+  "/interactive-tools/stage-5/statistics-probability/battle-royale/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
+    ]
+  },
+  "/interactive-tools/stage-5/statistics-probability/coin-flip/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
+    ]
+  },
+  "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/coin-flip/",
+      "/interactive-tools/stage-5/statistics-probability/battle-royale/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/number/paying-over-time/",
+      "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
+    ]
+  },
+  "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
+      "/interactive-tools/stage-3/number/timestable-chart/"
+    ]
+  }
+};
+
+window.MMT_MENU_TEXT = {
+  "/flip-cards/unit-circle-related-angles.html": {
+    "label": "Flip cards: related angles",
+    "small": "Show sin 210°, flip to −sin 30°: ten sets"
+  },
+  "/interactive-tools/stage-3/number/multiply-divide-by-ten/": {
+    "label": "Multiply and Divide by 10"
+  },
+  "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html": {
+    "label": "Class flash cards",
+    "small": "The same moves as a whole-class card routine"
+  },
+  "/interactive-tools/stage-3/number/multiply-divide-by-ten/student-flash.html": {
+    "label": "Student practice",
+    "small": "Students practise the moves themselves"
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html": {
+    "label": "Class flash cards",
+    "small": "Partitioning as a whole-class card routine"
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/student-flash.html": {
+    "label": "Student practice",
+    "small": "Students practise on their own"
+  },
+  "/interactive-tools/stage-4/algebra/collecting-like-terms/": {
+    "label": "Like Terms: Bubbles"
+  },
+  "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "ELPSA sequence for this tool"
+  },
+  "/interactive-tools/stage-4/algebra/double-numberline/": {
+    "label": "One-Step Equations"
+  },
+  "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "ELPSA sequence for this tool"
+  },
+  "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
+    "label": "Multi-Step Equations"
+  },
+  "/interactive-tools/stage-4/algebra/number-groups/": {
+    "label": "Like Terms: Number Groups"
+  },
+  "/interactive-tools/stage-4/algebra/number-groups/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "ELPSA sequence for this tool"
+  },
+  "/interactive-tools/stage-4/algebra/substitution/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "Function machines to substitution"
+  },
+  "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "An ELPSA sequence built around this tool"
+  },
+  "/interactive-tools/stage-4/number/factor-circles/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "A lesson built around the circles"
+  },
+  "/interactive-tools/stage-4/number/integer-addition/": {
+    "label": "Adding and Subtracting Integers"
+  },
+  "/interactive-tools/stage-4/number/integer-combined-signs/": {
+    "label": "Integers: Combined Signs"
+  },
+  "/interactive-tools/stage-4/number/integer-combined-signs/lesson-plan.html": {
+    "label": "Lesson plan",
+    "small": "ELPSA sequence for this tool"
+  },
+  "/interactive-tools/stage-4/number/negatives-on-the-number-line/": {
+    "label": "Number Line: Missing Value"
+  },
+  "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/": {
+    "label": "Student Interactive",
+    "small": "3D game: throw, collect data, run the stall"
+  },
+  "/interactive-tools/stage-5/algebra/algebraic-fractions/?tab=2": {
+    "label": "Binomial numerators",
+    "small": "The Path tab: (x + 1)/2 − (x − 2)/3: MA5-ALG-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1": {
+    "label": "Completed square form",
+    "small": "x² + 6x + 4 = (x + 3)² − 5: MA5-ALG-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2": {
+    "label": "Solve by completing the square",
+    "small": "MA5-EQU-P-01"
+  },
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": {
+    "label": "Prove the quadratic formula",
+    "small": "MA5-EQU-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/expanding-brackets/?stage=4": {
+    "label": "Stage 4 version",
+    "small": "One bracket, positive terms: MA4-ALG-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/factorising/?tab=1": {
+    "label": "Common factor",
+    "small": "Opens on the Common factor tab: MA4-ALG-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/factorising/?tab=3": {
+    "label": "Non-monic quadratics",
+    "small": "Opens on the Non-monic tab: MA5-ALG-P-02"
+  },
+  "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html": {
+    "label": "Lesson plan: introducing the unit circle",
+    "small": "ELPSA sequence with notice and wonder"
+  },
+  "/interactive-tools/stage-5/number/index-laws/?stage=4": {
+    "label": "Stage 4 version",
+    "small": "Numbers only: MA4-IND-C-01"
+  },
+  "/interactive-tools/stage-5/number/index-laws/?tab=4": {
+    "label": "Below the line",
+    "small": "Negative indices, Path: MA5-IND-P-01"
+  },
+  "/interactive-tools/stage-5/number/powers-ladder/?stage=4": {
+    "label": "Stage 4 version",
+    "small": "Down the ladder to the zero index: MA4-IND-C-01"
+  },
+  "/interactive-tools/stage-5/number/powers-ladder/?tab=3": {
+    "label": "Letters",
+    "small": "The same ladder with a letter, Path: MA5-IND-P-01"
+  },
+  "/online-quizzes/stage-3/number/addition-compensation.html": {
+    "label": "Student quiz",
+    "small": "Five levels, ten questions, saved to the dashboard"
+  },
+  "/online-quizzes/stage-3/number/constant-difference.html": {
+    "label": "Student quiz",
+    "small": "Five levels, ten questions, saved to the dashboard"
+  },
+  "/online-quizzes/stage-3/number/division-grouping.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy: the tool in the student's hands, then taken away"
+  },
+  "/online-quizzes/stage-3/number/fraction-of-amount-division.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy, with the bar as a model"
+  },
+  "/online-quizzes/stage-3/number/multiply-divide-by-ten.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy: the level decides how much of the board the student keeps"
+  },
+  "/online-quizzes/stage-4/algebra/collecting-like-terms.html": {
+    "label": "Student quiz",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/algebra/counting-strategies-all-quadrants.html": {
+    "label": "All Quadrants",
+    "small": "The same ladder into the negatives"
+  },
+  "/online-quizzes/stage-4/algebra/counting-strategies-first-quadrant.html": {
+    "label": "First Quadrant",
+    "small": "Sweet to Spicy — counting, tables, plotting, stories"
+  },
+  "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-add-subtract.html": {
+    "label": "Add / Subtract",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-mult-div.html": {
+    "label": "Multiply / Divide",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/algebra/double-numberline/student-quiz.html": {
+    "label": "Mixed",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/algebra/multi-step-equations/fractions-harder.html": {
+    "label": "Fractions and Harder Ones",
+    "small": "(x + 7)/2 = x + 2, two brackets"
+  },
+  "/online-quizzes/stage-4/algebra/multi-step-equations/mixed.html": {
+    "label": "Mixed",
+    "small": "Every kind"
+  },
+  "/online-quizzes/stage-4/algebra/multi-step-equations/pronumerals-both-sides.html": {
+    "label": "Pronumerals on Both Sides",
+    "small": "5x + 2 = 3x + 10, 3(x + 2) = x + 14"
+  },
+  "/online-quizzes/stage-4/algebra/multi-step-equations/two-step-grouping.html": {
+    "label": "Two-Step with Grouping",
+    "small": "3(x + 2) = 15, (x − 1)/4 = 3"
+  },
+  "/online-quizzes/stage-4/algebra/multi-step-equations/two-step.html": {
+    "label": "Two-Step Equations",
+    "small": "3x + 4 = 19, x/4 + 3 = 5, 10 − 2x = 4"
+  },
+  "/online-quizzes/stage-4/algebra/number-groups.html": {
+    "label": "Student quiz",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/algebra/substitution.html": {
+    "label": "Student quiz",
+    "small": "Practise substitution"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-model.html": {
+    "label": "Multiplication",
+    "small": "Split the model yourself, Sweet to Spicy, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-a-parallelogram.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-a-trapezium.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-a-triangle.html": {
+    "label": "Student quiz",
+    "small": "Area of a triangle, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/measurement-space/circumference.html": {
+    "label": "Student quiz",
+    "small": "Parts of a circle, circumference and the perimeter of sectors — Sweet to Spicy"
+  },
+  "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html": {
+    "label": "Area & Perimeter",
+    "small": "Pieces, adding the edges, cut-outs, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html": {
+    "label": "Student quiz",
+    "small": "Sweet to Spicy: the tool in the student's hands, then taken away"
+  },
+  "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html": {
+    "label": "Student quiz",
+    "small": "Read the protractor"
+  },
+  "/online-quizzes/stage-4/number/adding-subtracting-fractions.html": {
+    "label": "Student quiz",
+    "small": "Five levels, secure login, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/number/decimal-zoom.html": {
+    "label": "Rounding decimals (Stage 4)",
+    "small": "Rounding decimals on the zooming line"
+  },
+  "/online-quizzes/stage-4/number/factor-circles.html": {
+    "label": "Student quiz",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/number/fraction-thinking-quest.html": {
+    "label": "Fractions on the Number Line",
+    "small": "Eight stages from placing a fraction to convincing someone"
+  },
+  "/online-quizzes/stage-4/number/fraction-to-percentage.html": {
+    "label": "Student quiz",
+    "small": "Four levels, secure login, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/number/integer-addition.html": {
+    "label": "Student quiz",
+    "small": "Saves to the student dashboard"
+  },
+  "/online-quizzes/stage-4/number/integer-combined-signs.html": {
+    "label": "Student quiz",
+    "small": "Combined signs, saves to the dashboard"
+  },
+  "/online-quizzes/stage-4/number/negatives-on-the-number-line.html": {
+    "label": "Student quiz",
+    "small": "Integers on a number line, Sweet to Extra Hot: find one jump, count to the box, place a number between…"
+  },
+  "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html": {
+    "label": "Student quiz",
+    "small": "Ten questions that save to the teacher dashboard"
+  },
+  "/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html": {
+    "label": "Binomial Numerators",
+    "small": "The Path tab's quiz, Sweet to Spicy: (x + 1)/2 − (x − 2)/3 in two lanes"
+  },
+  "/online-quizzes/stage-5/algebra/algebraic-fractions.html": {
+    "label": "Student quiz",
+    "small": "This tool's quiz, Sweet to Spicy, with the bar model beside every question"
+  },
+  "/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html": {
+    "label": "Expand and Simplify",
+    "small": "3(x + 2) − 2(x − 5)"
+  },
+  "/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html": {
+    "label": "Mixed",
+    "small": "All three kinds on one quiz"
+  },
+  "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html": {
+    "label": "One Bracket",
+    "small": "3(x − 4), −2(x + 5): saves to the student dashboard"
+  },
+  "/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html": {
+    "label": "Binomial Products",
+    "small": "(x + 3)(x − 2)"
+  },
+  "/online-quizzes/stage-5/algebra/factorising/common-factor.html": {
+    "label": "Common Factor",
+    "small": "12x + 18, 6x² + 9x: saves to the student dashboard"
+  },
+  "/online-quizzes/stage-5/algebra/factorising/mixed.html": {
+    "label": "Mixed",
+    "small": "All three kinds on one quiz"
+  },
+  "/online-quizzes/stage-5/algebra/factorising/monic.html": {
+    "label": "Monic Quadratics",
+    "small": "x² + 7x + 12, x² − 49"
+  },
+  "/online-quizzes/stage-5/algebra/factorising/non-monic.html": {
+    "label": "Non-monic Quadratics",
+    "small": "2x² + 7x + 3, 4x² − 9"
+  },
+  "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html": {
+    "label": "Add and Subtract",
+    "small": "Pronumerals and indices underneath"
+  },
+  "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html": {
+    "label": "Mixed",
+    "small": "All three on one quiz"
+  },
+  "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/multiply-and-divide.html": {
+    "label": "Multiply and Divide",
+    "small": "Turn the second over, then one fraction"
+  },
+  "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/simplify.html": {
+    "label": "Simplify",
+    "small": "12a²b over 18ab³: saves to the student dashboard"
+  },
+  "/online-quizzes/stage-5/algebra/special-products/difference-of-two-squares.html": {
+    "label": "Difference of Two Squares",
+    "small": "(a + b)(a − b), Sweet to Spicy"
+  },
+  "/online-quizzes/stage-5/algebra/special-products/mixed.html": {
+    "label": "Mixed",
+    "small": "All three, and spotting which one"
+  },
+  "/online-quizzes/stage-5/algebra/special-products/perfect-squares.html": {
+    "label": "Perfect Squares",
+    "small": "(a + b)² and (a − b)², Sweet to Spicy"
+  },
+  "/online-quizzes/stage-5/number/commission-piecework-royalties.html": {
+    "label": "Student quiz",
+    "small": "Ten questions, Sweet to Spicy, with these number lines and a calculator"
+  },
+  "/online-quizzes/stage-5/number/compound-interest.html": {
+    "label": "Student quiz",
+    "small": "Ten questions, Sweet to Spicy, with these bars and a calculator"
+  },
+  "/online-quizzes/stage-5/number/earning-money.html": {
+    "label": "Student quiz",
+    "small": "Ten questions, Sweet to Spicy, with these number lines"
+  },
+  "/online-quizzes/stage-5/number/income-tax.html": {
+    "label": "Student quiz",
+    "small": "Ten questions with this graph beside each one"
+  },
+  "/online-quizzes/stage-5/number/index-laws/divide.html": {
+    "label": "Dividing",
+    "small": "Dividing and the zero index"
+  },
+  "/online-quizzes/stage-5/number/index-laws/mixed.html": {
+    "label": "Mixed",
+    "small": "Multiplying, dividing and powers together"
+  },
+  "/online-quizzes/stage-5/number/index-laws/multiply.html": {
+    "label": "Multiplying",
+    "small": "Index laws: saves to the student dashboard"
+  },
+  "/online-quizzes/stage-5/number/index-laws/negative-indices.html": {
+    "label": "Negative Indices",
+    "small": "Path: below the line"
+  },
+  "/online-quizzes/stage-5/number/index-laws/powers.html": {
+    "label": "Powers",
+    "small": "Powers of powers, products and fractions"
+  },
+  "/online-quizzes/stage-5/number/leave-loading.html": {
+    "label": "Student quiz",
+    "small": "Ten questions, Sweet to Spicy, with these number lines and a calculator"
+  },
+  "/online-quizzes/stage-5/number/paying-over-time.html": {
+    "label": "Student quiz",
+    "small": "Ten questions with the staircase beside each one"
+  },
+  "/online-quizzes/stage-5/number/simple-interest.html": {
+    "label": "Student quiz",
+    "small": "Ten questions, Sweet to Spicy, with these number lines and a calculator"
+  },
+  "/worksheet-creators/stage-3/number/division-grouping.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4: bubbles to fill, the ladder, remainders, use it"
+  },
+  "/worksheet-creators/stage-3/number/fraction-of-amount-division.html": {
+    "label": "Worksheet creator",
+    "small": "Printable sheets: bar, five forms, build the whole"
+  },
+  "/worksheet-creators/stage-3/number/multiply-divide-by-ten.html": {
+    "label": "Worksheet creator",
+    "small": "Printable questions with an answer key"
+  },
+  "/worksheet-creators/stage-3/number/ratio-table-division.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4: tables to finish, build your own, graph it, use it"
+  },
+  "/worksheet-creators/stage-3/number/times-table-chart-printable.html": {
+    "label": "Printable chart",
+    "small": "Colourful posters and desk copies to print and laminate"
+  },
+  "/worksheet-creators/stage-4/algebra/collecting-like-terms.html": {
+    "label": "Worksheet creator",
+    "small": "Printable like-terms practice"
+  },
+  "/worksheet-creators/stage-4/algebra/counting-strategies-linear.html": {
+    "label": "Worksheet creator",
+    "small": "Sequence, table, graph, equation — printable"
+  },
+  "/worksheet-creators/stage-4/algebra/double-numberline.html": {
+    "label": "Worksheet creator",
+    "small": "Printable one-step equations"
+  },
+  "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 worksheets with an answer key"
+  },
+  "/worksheet-creators/stage-4/algebra/number-groups.html": {
+    "label": "Worksheet creator",
+    "small": "Printable number-groups practice"
+  },
+  "/worksheet-creators/stage-4/algebra/substitution.html": {
+    "label": "Worksheet creator",
+    "small": "Printable substitution practice"
+  },
+  "/worksheet-creators/stage-4/algebra/visual-patterns.html": {
+    "label": "Worksheet creator",
+    "small": "Describe it, draw figures 0 and 4, table, predict, rule"
+  },
+  "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html": {
+    "label": "Worksheet creator",
+    "small": "Printable area of a circle practice"
+  },
+  "/worksheet-creators/stage-4/measurement-space/area-of-a-parallelogram.html": {
+    "label": "Worksheet creator",
+    "small": "Printable parallelogram & rhombus area practice"
+  },
+  "/worksheet-creators/stage-4/measurement-space/area-of-a-trapezium.html": {
+    "label": "Worksheet creator",
+    "small": "Printable trapezium area practice"
+  },
+  "/worksheet-creators/stage-4/measurement-space/area-of-a-triangle.html": {
+    "label": "Worksheet creator",
+    "small": "Printable triangle area practice"
+  },
+  "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html": {
+    "label": "Worksheet creator",
+    "small": "Circumference, arcs and the perimeter of sectors — printable, with an answer key"
+  },
+  "/worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html": {
+    "label": "Worksheet creator",
+    "small": "Printable area and perimeter practice"
+  },
+  "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4: find the side, perimeter, sides missing, work backwards, use it"
+  },
+  "/worksheet-creators/stage-4/measurement-space/unit-conversion.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4: fill a number line, one jump, convert, compare, use it"
+  },
+  "/worksheet-creators/stage-4/number/adding-subtracting-fractions.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 questions, with or without the model"
+  },
+  "/worksheet-creators/stage-4/number/factor-circles.html": {
+    "label": "Worksheet creator",
+    "small": "Printable factor circles"
+  },
+  "/worksheet-creators/stage-4/number/fraction-grid-number-line.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 — shade it, place it, name it"
+  },
+  "/worksheet-creators/stage-4/number/fraction-to-percentage.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 questions, with or without the number line"
+  },
+  "/worksheet-creators/stage-4/number/integer-addition.html": {
+    "label": "Worksheet creator",
+    "small": "Printable number-line questions"
+  },
+  "/worksheet-creators/stage-4/number/multiplying-fractions.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 — shade the model, finish it, read it, or work without one"
+  },
+  "/worksheet-creators/stage-4/number/negatives-on-the-number-line.html": {
+    "label": "Worksheet creator",
+    "small": "One jump then the gap, fill in a whole line, missing values, place, order and compare integers, and spot…"
+  },
+  "/worksheet-creators/stage-4/number/order-of-operations-in-words.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 sheets with the same tile pictures"
+  },
+  "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html": {
+    "label": "Worksheet creator",
+    "small": "The same three types on paper, then bars they draw themselves"
+  },
+  "/worksheet-creators/stage-5/algebra/algebraic-fractions.html": {
+    "label": "Worksheet creator",
+    "small": "This tool's worksheets, Sweet to Spicy, with the bars printed and an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/complete-the-square.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4: the area model, completed square form, solve, use it"
+  },
+  "/worksheet-creators/stage-5/algebra/expanding-brackets.html": {
+    "label": "Worksheet creator",
+    "small": "Area models to fill, the working, true for every value, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/factorising.html": {
+    "label": "Worksheet creator",
+    "small": "Area models to read, frames, the working, true for every value, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html": {
+    "label": "Worksheet creator",
+    "small": "Factor tiles, the index law, the four operations, the working, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/special-products.html": {
+    "label": "Worksheet creator",
+    "small": "Area models, expand, factorise, mental arithmetic, with an answer key"
+  },
+  "/worksheet-creators/stage-5/measurement-space/unit-circle-trig.html": {
+    "label": "Worksheet creator",
+    "small": "Signs, related angles, exact values, equations, applications"
+  },
+  "/worksheet-creators/stage-5/number/commission-piecework-royalties.html": {
+    "label": "Worksheet creator",
+    "small": "Commission, piecework and royalties, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/compound-interest.html": {
+    "label": "Worksheet creator",
+    "small": "Year-by-year tables, the multiplier, depreciation and the curve, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/earning-money.html": {
+    "label": "Worksheet creator",
+    "small": "Every kind of earning-money question, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/income-tax.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 papers, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/index-laws.html": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/index-laws.html?laws=neg": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/leave-loading.html": {
+    "label": "Worksheet creator",
+    "small": "Every kind of leave loading question, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/paying-over-time.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 papers, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/simple-interest.html": {
+    "label": "Worksheet creator",
+    "small": "Every kind of simple interest question, Sweet to Spicy, with an answer key"
+  }
+};
+
+/* MMT_QUIZ_EXTRA  "<quiz url>": html added at the foot of that quiz's Explore more menu, for a page whose own
+   script expects a button there (Perimeter of Plane Shapes: Start this level again). */
+window.MMT_QUIZ_EXTRA = {
+  "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html": "<button class=\"toolLink\" id=\"resetQuizBtn\" type=\"button\"><span class=\"mmtlT\">Start this level again<small>New questions, same level</small></span></button>"
+};

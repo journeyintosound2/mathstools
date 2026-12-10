@@ -898,7 +898,10 @@
     $("topTitle").textContent = `${BANK.title} — Whole-topic Quiz`;
     $("outcomeTag").textContent = BANK.outcome;
     const tm = $("toolsMenu");
-    if (tm) {
+    if (tm && tm.hasAttribute("data-mmtl")) {
+      /* written into the page by tools/build-links.mjs (2026-12-10): keep it; an empty one hides the button */
+      if (!tm.querySelector("a")) $("toolsWrap").hidden = true;
+    } else if (tm) {
       const rel = (BANK.related || []);
       if (!rel.length) $("toolsWrap").hidden = true;
       else tm.innerHTML = rel.map(r => `<a class="toolLink" href="${r.href}">${r.label}<small>${r.small || ""}</small></a>`).join("");

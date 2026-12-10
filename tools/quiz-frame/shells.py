@@ -74,9 +74,7 @@ def shell(q):
         <span id="mmtAuthSlot"></span>
         <span class="lvlChip" id="levelChip" hidden>Sweet</span>
         <div class="menuWrap">
-          <button class="btn" id="toolsBtn" type="button" aria-haspopup="true" aria-expanded="false">Tools &#9662;</button>
-          <nav class="dropMenu" id="toolsMenu" aria-label="Related tools">{tools}
-          </nav>
+          <!-- mmt-links:quiz --><!-- /mmt-links:quiz -->
         </div>
         <button class="btn btn-primary" id="menuBtn" type="button">Change level</button>
       </div>

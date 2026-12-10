@@ -1782,14 +1782,6 @@ window.MMT_RESOURCES = {
           focusArea: "Introduction to networks",
           statement: "solves problems involving the characteristics of graphs/networks, planar graphs and Eulerian trails and circuits",
           resources: [
-            {
-              title: "Number Sum Chain",
-              type: "link",
-              url: "/interactive-tools/stage-5/measurement-space/square-sum-chain/",
-              ideas: ["graphs-networks"],
-              note: "Arrange 1–15 so every pair of neighbours adds to a square number. Free workspace with joins, pen and shared rooms.",
-              tags: ["interactive","networks","paths","problem solving"]
-            }
           ]
         }
       ]

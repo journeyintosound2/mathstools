@@ -4166,6 +4166,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-NET-P-01": [
     {
+      title: "Number Sum Chain",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/square-sum-chain/",
+      ideas: ["graphs-networks"],
+      note: "Arrange 1–15 so every pair of neighbours adds to a square number. Free workspace with joins, pen and shared rooms; the network view traces the graph and reasons it out.",
+      tags: ["interactive", "networks", "paths", "problem solving"]
+    },
+    {
       title: "Introduction to Networks",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/introduction-to-networks.html",
