@@ -3547,7 +3547,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1",
       ideas: ["special-products"],
-      note: "The perfect square run backwards: x\u00b2 + 6x + 4 becomes (x + 3)\u00b2 \u2212 5 as an area, with the corner added and taken away as a zero pair, a \u2260 1 taken outside the bracket, the tempting mistake, and the smallest value as the square shrinks to nothing.",
+      note: "The perfect square run backwards: x\u00b2 + 6x + 11 becomes (x + 3)\u00b2 + 2 as an area, every piece positive: the missing corner is filled with 9 of the 11 ones (a \u2260 1: from the number outside the bracket), the tempting mistake, and the smallest value as the square shrinks to nothing. A minus x term or too few ones to fill the corner is on the Negative examples tab.",
       tags: ["complete the square", "completing the square", "completed square form", "perfect square", "special products", "turning point", "minimum value", "area model", "algebra tiles", "zero pairs", "stage 5", "path"]
     },
     {
@@ -4549,8 +4549,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2",
       ideas: ["monic-quadratic"],
-      note: "Solve by completing the square, as a balance: the corner is added to both sides, the right side becomes a square too, and square rooting both sides gives two answers (or one, or none, and why). Whole-number, surd and no-real-solution questions; a \u2260 1 divided out first; the one-side and one-answer mistakes; and another way through the difference of two squares.",
+      note: "Solve by completing the square, as a balance: the corner is added to both sides, the right side becomes a square too, and square rooting both sides gives two answers with every piece positive (a positive x term and a positive number on the right). Whole-number and surd answers; one answer, no real solutions and minus x terms are on the Negative examples tab; a \u2260 1 divided out first; the one-side and one-answer mistakes; and another way through the difference of two squares.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "monic", "roots", "positive and negative b", "second solution", "stage 5"]
+    },
+    {
+      title: "Complete the Square (Negative examples tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3",
+      ideas: ["monic-quadratic"],
+      note: "Completing the square when some of the area is negative: a minus x term (x\u00b2 \u2212 6x), too few ones to fill the corner (a zero pair), a negative number on the right, one answer or no real solutions. A switch draws a negative strip either taken away inside the square or joined on outside it as a negative piece, with the corner (\u22123)(\u22123) = +9 positive.",
+      tags: ["complete the square", "completing the square", "negative areas", "negative coefficients", "zero pairs", "algebra tiles", "area model", "quadratic equations", "no real solutions", "stage 5", "path"]
     },
     {
       title: "Complete the Square — Worksheet Creator",
@@ -4581,7 +4589,7 @@ window.MMT_TOOL_LINKS = {
     {
       title: "Complete the Square (Prove the formula tab)",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=4",
       ideas: ["quadratic-methods"],
       note: "The same moves on ax\u00b2 + bx + c = 0: take c across, divide by a, complete the square, one fraction over 4a\u00b2, square root both sides, and the quadratic formula lands; then the discriminant as the area of the square on the right (two, one or no real answers). The Solve tab does it with numbers.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "quadratic formula", "proof", "derivation", "discriminant", "non-monic", "stage 5"]

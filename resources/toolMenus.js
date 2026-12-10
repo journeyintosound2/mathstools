@@ -769,13 +769,17 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1": {
     "label": "Completed square form",
-    "small": "x² + 6x + 4 = (x + 3)² − 5: MA5-ALG-P-02"
+    "small": "x² + 6x + 11 = (x + 3)² + 2: MA5-ALG-P-02"
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2": {
     "label": "Solve by completing the square",
     "small": "MA5-EQU-P-01"
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": {
+    "label": "Negative examples",
+    "small": "Minus x terms, too few ones, one or no real answers"
+  },
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=4": {
     "label": "Prove the quadratic formula",
     "small": "MA5-EQU-P-02"
   },
