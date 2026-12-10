@@ -2184,6 +2184,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
     },
     {
+      title: "Factorising: the Area Model (Common factor tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/factorising/?tab=1",
+      ideas: ["factorise"],
+      note: "Opens on the Common factor tab: 12x + 18 and 6x² + 9x built with algebra tiles, the rows restacked by the highest common factor, so the common factor runs down the side and what's left of each term runs across the top. Factor tiles show the factors in every term lift out. Drag x and every piece stretches, so the factorisation is true for every value. Quadratics (Stage 5) are a click away.",
+      tags: ["factorising", "factorise", "common factor", "highest common factor", "HCF", "algebra tiles", "factor tiles", "area model", "stage 4"]
+    },
+    {
+      title: "Factorising: Common Factor — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/common-factor.html",
+      ideas: ["factorise"],
+      note: "For Stage 4, set it at Sweet (a number or the pronumeral in common, everything positive) or Mild (6x² + 9x, a negative inside). Ten questions, Sweet to Spicy, on taking out the highest common factor: 12x + 18 and x² + 5x, then 6x² + 9x, 12x − 18 and three terms, a negative common factor, indices and two pronumerals (−6x − 9, 12x³ + 8x², 6ab + 9a), then 12a²b − 18ab², a bracket in both terms and grouping in pairs. The highest common factor on its own too. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "common factor", "highest common factor", "HCF", "area model", "factor tiles", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Factorising — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/factorising.html",
+      ideas: ["factorise"],
+      note: "For Stage 4, tick Common factor only, at Sweet and Mild. Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: read the sides of an area model (every piece printed, then the corners only, then none), the highest common factor, take out the common factor, monic and non-monic quadratics, perfect squares and the difference of two squares, fill the missing values in a worked solution, true for every value (Spicy: a wrong factorisation that works for one value), work backwards (Spicy: every number that makes it factorise), spot the mistake, and an area with one side given (a garden bed, a rug, a poster) with its perimeter. Does it factorise, grouping, two pronumerals and powers, and fluency to add. Choose the kinds; answer space faded by level (area model with the pair to find, the frame of the answer, lines). Answer key with every area model filled and the working.",
+      tags: ["worksheet generator", "printable", "factorising", "factorise", "common factor", "highest common factor", "HCF", "monic quadratics", "non-monic quadratics", "split the middle", "grouping", "area model", "perfect squares", "difference of two squares", "special products", "fully factorise", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
+    },
+    {
       title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html",
@@ -3455,6 +3479,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["factorising", "non-monic quadratics", "special products", "perfect squares", "difference of two squares", "algebra tiles", "split the middle", "grouping", "zero pairs", "area model", "fully factorise", "stage 5", "path"]
     },
     {
+      title: "Factorising: Non-monic Quadratics — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/non-monic.html",
+      ideas: ["special-products"],
+      note: "Ten questions, Sweet to Spicy, on non-monic quadratics by splitting the middle term: 2x² + 7x + 3 (the x terms printed at Sweet), negatives, perfect squares and the difference of two squares (4x² + 12x + 9, 4x² − 9), any number in front and a common factor first (6x² + 15x + 9), ones that don't factorise, then −2x² + 7x − 3, two pronumerals, 8x² − 18 and 6x³ + 7x² + 2x. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "non-monic quadratics", "split the middle", "grouping", "perfect squares", "difference of two squares", "special products", "fully factorise", "area model", "algebra tiles", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Factorising — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/factorising.html",
+      ideas: ["special-products"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: read the sides of an area model (every piece printed, then the corners only, then none), the highest common factor, take out the common factor, monic and non-monic quadratics, perfect squares and the difference of two squares, fill the missing values in a worked solution, true for every value (Spicy: a wrong factorisation that works for one value), work backwards (Spicy: every number that makes it factorise), spot the mistake, and an area with one side given (a garden bed, a rug, a poster) with its perimeter. Does it factorise, grouping, two pronumerals and powers, and fluency to add. Choose the kinds; answer space faded by level (area model with the pair to find, the frame of the answer, lines). Answer key with every area model filled and the working.",
+      tags: ["worksheet generator", "printable", "factorising", "factorise", "common factor", "highest common factor", "HCF", "monic quadratics", "non-monic quadratics", "split the middle", "grouping", "area model", "perfect squares", "difference of two squares", "special products", "fully factorise", "substitution", "working backwards", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Factorising: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/mixed.html",
+      ideas: ["special-products"],
+      note: "Ten questions at one level, Sweet to Spicy: three on the common factor, three monic and four non-monic quadratics. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "common factor", "monic quadratics", "non-monic quadratics", "mixed", "area model", "algebra tiles", "spot the mistake", "stage 5"]
+    },
+    {
       title: "Algebraic Fractions: Binomial Numerators (Path tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/algebraic-fractions/?tab=2",
@@ -4091,6 +4139,38 @@ window.MMT_TOOL_LINKS = {
       ideas: ["common-factor", "binomial-monic"],
       note: "Factorising is expanding run backwards: the expression is the area and the sides are found. Three tabs. With Algebra tiles on (Settings, on by default) the class first takes the tiles it needs from a panel (x², x and 1, and their take-away versions) to make the area, then drags them into a rectangle, tries different arrangements and presses Check to lock it in (or turn the panel off and the tiles are given). Common factor questions in one letter (12x + 18, 6x² + 9x) are built the same way and the rows restack by the highest common factor; two letters, or the tiles off, use factor tiles, where the tiles in every term lift out to become the height and what's left of each term is its width (indices, two pronumerals, negatives). Check says why an arrangement isn't a rectangle yet; zero pairs come in when the signs differ; Fill the corner and Show me help. With the tiles off: choose the corner from the factor pairs (monic), or the grid and split the middle (non-monic). One side given (a switch on the question card) turns the question into a labelled drawing of a garden bed, rug or courtyard that stays on the board round the working, then the perimeter and the numbers at x = 10. The working switches between split the middle and two numbers; test it with numbers (156 = 12 × 13). Your own questions are typed with an equation-editor keypad (powers, fractions, operations), including a division such as (x² − 9) ÷ (x − 3).",
       tags: ["factorising", "factorise", "factorisation", "common factor", "highest common factor", "HCF", "taking out a common factor", "monic quadratics", "non-monic quadratics", "quadratic trinomials", "algebra tiles", "factor pairs", "split the middle", "grouping", "two numbers that multiply and add", "area model", "binomial products", "zero pairs", "algebra tiles panel", "negative common factor", "indices", "fully factorise", "perimeter", "division", "diagram", "stage 5", "path"]
+    },
+    {
+      title: "Factorising — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/factorising.html",
+      ideas: ["common-factor", "binomial-monic"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: read the sides of an area model (every piece printed, then the corners only, then none), the highest common factor, take out the common factor, monic and non-monic quadratics, perfect squares and the difference of two squares, fill the missing values in a worked solution, true for every value (Spicy: a wrong factorisation that works for one value), work backwards (Spicy: every number that makes it factorise), spot the mistake, and an area with one side given (a garden bed, a rug, a poster) with its perimeter. Does it factorise, grouping, two pronumerals and powers, and fluency to add. Choose the kinds; answer space faded by level (area model with the pair to find, the frame of the answer, lines). Answer key with every area model filled and the working.",
+      tags: ["worksheet generator", "printable", "factorising", "factorise", "common factor", "highest common factor", "HCF", "monic quadratics", "non-monic quadratics", "split the middle", "grouping", "area model", "perfect squares", "difference of two squares", "special products", "fully factorise", "substitution", "working backwards", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Factorising: Common Factor — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/common-factor.html",
+      ideas: ["common-factor"],
+      note: "Ten questions, Sweet to Spicy, on taking out the highest common factor: 12x + 18 and x² + 5x, then 6x² + 9x, 12x − 18 and three terms, a negative common factor, indices and two pronumerals (−6x − 9, 12x³ + 8x², 6ab + 9a), then 12a²b − 18ab², a bracket in both terms and grouping in pairs. The highest common factor on its own too. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "common factor", "highest common factor", "HCF", "grouping", "area model", "algebra tiles", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Factorising: Monic Quadratics — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/monic.html",
+      ideas: ["binomial-monic"],
+      note: "Ten questions, Sweet to Spicy, on monic quadratics: two numbers that multiply and add (x² + 7x + 12), negatives (x² − 7x + 12, x² + x − 12), perfect squares, the difference of two squares, bigger numbers and a common factor first (2x² + 10x + 12), ones that don't factorise, then −x² + x + 12, x² + 5xy + 6y² and x⁴ − 5x² + 4. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "monic quadratics", "two numbers that multiply and add", "perfect squares", "difference of two squares", "area model", "algebra tiles", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Factorising: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/factorising/mixed.html",
+      ideas: ["common-factor", "binomial-monic"],
+      note: "Ten questions at one level, Sweet to Spicy: three on the common factor, three monic and four non-monic quadratics. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "common factor", "monic quadratics", "non-monic quadratics", "mixed", "area model", "algebra tiles", "spot the mistake", "stage 5"]
     },
     {
       title: "Complete the Square",

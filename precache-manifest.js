@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "12ef640560",
+ "version": "e56ee8bd7a",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1228,6 +1228,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/expanding-brackets/mixed.html",
   "online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
   "online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html",
+  "online-quizzes/stage-5/algebra/factorising/common-factor.html",
+  "online-quizzes/stage-5/algebra/factorising/fq/quiz.css",
+  "online-quizzes/stage-5/algebra/factorising/fq/quiz.js",
+  "online-quizzes/stage-5/algebra/factorising/mixed.html",
+  "online-quizzes/stage-5/algebra/factorising/monic.html",
+  "online-quizzes/stage-5/algebra/factorising/non-monic.html",
   "online-quizzes/stage-5/algebra/functions-and-other-graphs.html",
   "online-quizzes/stage-5/algebra/linear-relationships-a.html",
   "online-quizzes/stage-5/algebra/linear-relationships-b.html",
@@ -1522,6 +1528,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/equations-b/index.html",
   "worksheet-creators/stage-5/algebra/equations-c/index.html",
   "worksheet-creators/stage-5/algebra/expanding-brackets.html",
+  "worksheet-creators/stage-5/algebra/factorising.html",
   "worksheet-creators/stage-5/algebra/functions-and-other-graphs/index.html",
   "worksheet-creators/stage-5/algebra/linear-relationships-a/index.html",
   "worksheet-creators/stage-5/algebra/linear-relationships-b/index.html",

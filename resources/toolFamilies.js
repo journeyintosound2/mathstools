@@ -175,6 +175,22 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html",
     "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/factorising/": [
+    "/worksheet-creators/stage-5/algebra/factorising.html",
+    "/online-quizzes/stage-5/algebra/factorising/common-factor.html",
+    "/online-quizzes/stage-5/algebra/factorising/monic.html",
+    "/online-quizzes/stage-5/algebra/factorising/non-monic.html",
+    "/online-quizzes/stage-5/algebra/factorising/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/factorising/?tab=1": [
+    "/worksheet-creators/stage-5/algebra/factorising.html",
+    "/online-quizzes/stage-5/algebra/factorising/common-factor.html"
+  ],
+  "/interactive-tools/stage-5/algebra/factorising/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/factorising.html",
+    "/online-quizzes/stage-5/algebra/factorising/non-monic.html",
+    "/online-quizzes/stage-5/algebra/factorising/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/expanding-brackets/": [
     "/worksheet-creators/stage-5/algebra/expanding-brackets.html",
     "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
