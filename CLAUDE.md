@@ -122,10 +122,17 @@
 >   it cuts the TOOL's MATHS, THE LAWS and THE BOARD sections out of `tools/tool-shell/src/index-laws.html` and asserts the `HIDE("tip:"` /
 >   `HIDE("t:"` hooks. **Change the tool's engine → re-run build.py.** `window.ILQ.scope` = mul | div | pow | neg | mix (Mixed = 3 + 3 + 4 of
 >   the Core three). Registry `index-laws-<slug>-quiz` → tool `index-laws-<slug>-student-quiz`, masteryTopic `index-laws-<slug>` (registry
->   `?v=` chain bumped). The factor tiles beside the question at Sweet and Mild, on request at Medium and Spicy (`model:n/total`); before
+>   `?v=` chain bumped). The factor tiles beside the question at Sweet and Mild, on request at Medium (`model:n/total`), **none at Spicy**
+>   (Jeff 2026-12-10: `startLevel` clears `it.mq`, tag `model:none`); before
 >   checking they stop before the count (rows → together, fractions → the pairs, powers → the copies), after checking the whole story plays.
 >   Answers: boxes for the number in front and each index at Sweet/Mild (`frameOf`, a slip in a box gets its message via `impliedA`), typed
->   from Medium (`readTerm`/`readAns`: 3a^2b, x², 1/x^3, x^-2; any base ≥ 2). Free nudges: repeated factors, a zero index left in, index form
+>   from Medium in **the maths box** (Jeff 2026-12-10: "like Google Docs' equation editor"): `makeBox` in quiz-src.js (section THE
+>   MATHS BOX). A transparent `<input class="meIn">` over `.cell.me` takes the keys (and a phone's keyboard, via `beforeinput`); the box
+>   draws the maths and a caret. ^ or ↑ goes up into the index (a dashed box while it is empty), → or ↓ comes back down, ← walks back
+>   into an index, Backspace at the start of an index comes down without deleting, Ctrl/Cmd+A selects all, a click places the caret; a
+>   letter or × typed in an index comes down by itself, so the old habit 3a^2b still works. Keypad: the question's letters, x², x³, the
+>   index key, ×, −, ← →. Stored in `s.vals` as text with each index bracketed (`3a^(2)b`), which `readTerm` reads. Parser messages for
+>   it are `EDIT_MSG` (x2 typed without ^ is a free nudge saying press ^). The "Reads as" preview is gone (the box is the maths). Free nudges: repeated factors, a zero index left in, index form
 >   not used, numbers not worked out, a negative index where positive ones are asked (and the reverse on "toneg"), a sign on the bottom.
 >   Kinds (`types[]` objects `il-*`): mult, div, zero, pow, neg, write (power / prime factors), idx (missing index), working (one box per
 >   part, never the answer line), value (check with numbers), back, context, mistake (which is equal / what went wrong), extra (changing

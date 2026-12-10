@@ -675,23 +675,23 @@ const DESC = {
   mul:{ sweet:"Numbers first (2³ × 2⁴), then one pronumeral. Write a row of factors as a power, check the law with numbers, and prime factors in index form. Boxes for the index.",
         mild:"Numbers in front and two pronumerals: 3a²b × 4ab³. Fill in the working, spot the mistake, and a worded question.",
         medium:"Type the whole answer. Three terms, a missing term, prime factors typed in index form. The tiles if you ask for them.",
-        spicy:"Bigger indices, changing the base (2³ × 4), which one isn't equal, and the hardest slips." },
+        spicy:"Bigger indices, changing the base (2³ × 4), which one isn't equal, and the hardest slips. No factor tiles." },
   div:{ sweet:"Numbers first (3⁵ ÷ 3²), then one pronumeral. Every factor pairs: the zero index. Boxes for the index.",
         mild:"Numbers in front and two pronumerals, 5a⁰b², filling in the working, and two ways, one answer.",
         medium:"Type the whole answer, including answers with pronumerals underneath. A missing term. The tiles if you ask for them.",
-        spicy:"Bigger indices, changing the base (2⁶ ÷ 4), and the hardest slips." },
+        spicy:"Bigger indices, changing the base (2⁶ ÷ 4), and the hardest slips. No factor tiles." },
   pow:{ sweet:"(2³)², (x³)² and (2x)³: copies make an array. Check the law with numbers, and the power 0. Boxes for the index.",
         mild:"(2a³)², (3a²b)², a power of a fraction, filling in the working, and a cube's volume.",
         medium:"Type the whole answer, a power then × and ÷ ((2a²)³ × 3a ÷ 6a⁴), and a missing term. The tiles if you ask for them.",
-        spicy:"Putting it all together, changing the base (4³ = 2^?), 3x⁰ + (3x)⁰, and the hardest slips." },
+        spicy:"Putting it all together, changing the base (4³ = 2^?), 3x⁰ + (3x)⁰, and the hardest slips. No factor tiles." },
   neg:{ sweet:"x⁻³ = 1/x³ and back again, 2⁻³ as a fraction, and x² ÷ x⁵: two ways, one answer. Boxes for the index.",
         mild:"Two pronumerals, multiplying and dividing with negative indices, and a fraction to a negative power.",
         medium:"Type the whole answer: with positive indices, or with negative indices and no fraction. The tiles if you ask for them.",
-        spicy:"Two pronumerals with negative indices, (2x/y)⁻², 1/8 as a power of 2, and the hardest slips." },
+        spicy:"Two pronumerals with negative indices, (2x/y)⁻², 1/8 as a power of 2, and the hardest slips. No factor tiles." },
   mix:{ sweet:"Multiply, divide and powers: numbers first, then one pronumeral, with boxes for the index.",
         mild:"All three with numbers in front and two pronumerals.",
         medium:"All three, typed. The tiles if you ask for them.",
-        spicy:"All three at their hardest." }
+        spicy:"All three at their hardest. No factor tiles." }
 };
 
 function paperMul(lv){
@@ -788,7 +788,7 @@ function buildPaper(lv, scope){
 /* =====================================================================
    THE FACTOR TILES ON THE BOARD: load, step
    ===================================================================== */
-const onRequest = () => Q.levelKey === "medium" || Q.levelKey === "spicy";
+const onRequest = () => Q.levelKey === "medium";            /* Spicy has no factor tiles at all */
 const gated = it => !!(it && it.mq && onRequest() && !it.settled && !it.modelOpen);
 function limitStep(){
   if(!MQ || !MQ.mq) return 1;
@@ -914,11 +914,15 @@ function markNum(f, raw){
 }
 const hasNegIdx = A => [A.top, A.bot].some(t => tL(t).some(l => t.b[l] < 0) || tN(t).some(k => t.nb[k] < 0));
 const flipA = A => Aof(A.bot, A.top, A.sign);
+/* what is typed now goes through the maths box, so the parser's ^ messages are said its way */
+const EDIT_MSG = { x2:"Put the index up high: after the letter press ^ (or ↑), type the number, then → to come back down.",
+  pow:"Type a whole number in the index: press ^ to go up, → to come back down.",
+  chars:"Use numbers, letters, × if you need it, and ^ to go up into an index." };
 /* a typed answer: one term (t:"term") or a top over a bottom (t:"frac") */
 function markTyped(f, rawT, rawB){
   if(empty(rawT)) return { invalid:f.t === "frac" ? "Fill in the top of the answer (the bottom can stay empty)." : "Type your answer first." };
   const r = readAns(rawT, f.t === "frac" ? rawB : "");
-  if(r.err) return { invalid:r.err === "zero" ? "The bottom can't be 0: dividing by 0 has no value." : r.err === "top" ? "Fill in the top of the answer." : PARSE_MSG[r.err] || "Type it like 3a^2b." };
+  if(r.err) return { invalid:r.err === "zero" ? "The bottom can't be 0: dividing by 0 has no value." : r.err === "top" ? "Fill in the top of the answer." : EDIT_MSG[r.err] || PARSE_MSG[r.err] || "Type it like 3a²b." };
   const A = r.A, F = r.flags, form = f.form || {}, ans = f.ans;
   if(aEq(A, ans)){
     if(F.rep) return { nudge:"That's equal: now write each repeated factor once, with an index (a × a × a is a³)." };
@@ -964,6 +968,193 @@ function markStep(it, s){
 }
 
 /* =====================================================================
+   THE MATHS BOX — an equation editor for a typed answer, like the one in
+   Google Docs: ^ (or ↑) goes up into the index, → (or ↓) comes back down.
+   What is typed is kept as a list of characters, each low (on the line) or
+   up (in the index); s.vals holds it as text ("3a^(2)b"), which readTerm reads.
+   A transparent <input> on top of the box takes the keys (and the phone's
+   keyboard); the box draws the maths and a caret.
+   ===================================================================== */
+const SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function seqOf(text){
+  const s = String(text == null ? "" : text), out = [];
+  let i = 0;
+  while(i < s.length){
+    const ch = s[i];
+    if(ch === "^"){
+      i++;
+      if(s[i] === "("){ const j = s.indexOf(")", i), run = j < 0 ? s.slice(i + 1) : s.slice(i + 1, j); [...run].forEach(c => out.push({ c:c === "−" ? "-" : c, up:true })); i = j < 0 ? s.length : j + 1; }
+      else { const st = i; if(s[i] === "-" || s[i] === "−") i++; while(i < s.length && /[0-9]/.test(s[i])) i++; [...s.slice(st, i)].forEach(c => out.push({ c:c === "−" ? "-" : c, up:true })); }
+      continue;
+    }
+    if(ch === "⁻" || SUPS.includes(ch)){ out.push({ c:ch === "⁻" ? "-" : String(SUPS.indexOf(ch)), up:true }); i++; continue; }
+    if(/\s/.test(ch)){ i++; continue; }
+    out.push({ c:ch, up:false }); i++;
+  }
+  return out;
+}
+function textOf(seq){
+  let t = "", i = 0;
+  while(i < seq.length){
+    if(seq[i].up){ let run = ""; while(i < seq.length && seq[i].up) run += seq[i++].c; t += "^(" + run + ")"; }
+    else t += seq[i++].c;
+  }
+  return t;
+}
+function meChar(ch, i){
+  const c = ch.c;
+  if(/[a-z]/i.test(c)) return `<span class="mc" data-i="${i}">${LV(c.toLowerCase())}</span>`;
+  if(c === "-" || c === "−") return `<span class="mc" data-i="${i}">−</span>`;
+  if(c === "*" || c === "×" || c === "·") return `<span class="mc op" data-i="${i}">×</span>`;
+  return `<span class="mc" data-i="${i}">${esc(c)}</span>`;
+}
+/* the maths, with the caret at (pos, up) when caret is true */
+function meView(seq, pos, up, caret){
+  const C = caret ? `<span class="meCar"></span>` : "";
+  const emptyUp = caret && up && !(seq[pos] && seq[pos].up) && !(seq[pos - 1] && seq[pos - 1].up);
+  let h = "", i = 0;
+  while(i <= seq.length){
+    if(i === pos && !up) h += C;
+    if(i === pos && emptyUp) h += `<sup class="meS emp">${C}</sup>`;
+    if(i === seq.length) break;
+    if(seq[i].up){
+      let run = `<sup class="meS">`;
+      while(i < seq.length && seq[i].up){ if(i === pos && up) run += C; run += meChar(seq[i], i); i++; }
+      if(i === pos && up) run += C;
+      h += run + `</sup>`;
+      if(i === seq.length){ if(i === pos && !up) h += C; break; }
+      continue;
+    }
+    h += meChar(seq[i], i); i++;
+  }
+  return h;
+}
+const ME = new WeakMap();         /* the hidden input → its box */
+function makeBox(inp, s){
+  const box = inp.closest(".me"), view = box.querySelector(".meV"), v = +inp.dataset.v;
+  const st = { seq:seqOf(s.vals[v]), pos:0, up:false, all:false };
+  st.pos = st.seq.length;
+  const focused = () => document.activeElement === inp;
+  function draw(){
+    view.innerHTML = meView(st.seq, st.pos, st.up, focused()) || (focused() ? "" : "");
+    box.classList.toggle("all", st.all);
+    box.classList.toggle("isEmpty", !st.seq.length);
+  }
+  function commit(){
+    s.vals[v] = textOf(st.seq);
+    box.classList.remove("right", "wrong");
+    draw();
+    const line = box.closest(".eqLine, .wSol");
+    if(line && line.scrollWidth > line.clientWidth + 1) fitEqs();
+  }
+  const isUp = i => !!(st.seq[i] && st.seq[i].up);
+  function clearAll(){ st.seq = []; st.pos = 0; st.up = false; st.all = false; }
+  function typeChar(c){
+    if(st.all) clearAll();
+    if(c === "^"){ if(st.pos > 0 && !st.up) st.up = true; return; }
+    if(/\s/.test(c)) return;
+    if(c === "−" || c === "–") c = "-";
+    if(c === "*" || c === "·") c = "×";
+    if(SUPS.includes(c) || c === "⁻"){           /* x² typed straight in: up, then back down */
+      st.seq.splice(st.pos, 0, { c:c === "⁻" ? "-" : String(SUPS.indexOf(c)), up:true }); st.pos++; st.up = false; return;
+    }
+    if(st.up){
+      const runStart = !isUp(st.pos - 1);
+      const okUp = /[0-9]/.test(c) || (c === "-" && runStart);
+      if(!okUp){                                  /* an index is a whole number: anything else comes back down */
+        while(isUp(st.pos)) st.pos++;
+        st.up = false;
+      }
+    }
+    st.seq.splice(st.pos, 0, { c, up:st.up }); st.pos++;
+  }
+  function insert(text){
+    for(const c of String(text)) typeChar(c);
+    commit();
+  }
+  function back(){
+    if(st.all){ clearAll(); return; }
+    if(st.up && !isUp(st.pos - 1)){ st.up = false; return; }        /* at the start of the index: come back down */
+    if(st.pos === 0) return;
+    st.seq.splice(st.pos - 1, 1); st.pos--;
+    if(st.up && !isUp(st.pos - 1) && !isUp(st.pos)) st.up = !!st.pos;
+  }
+  function del(){
+    if(st.all){ clearAll(); return; }
+    if(st.pos >= st.seq.length) return;
+    if(!st.up && isUp(st.pos)){ st.up = true; }
+    st.seq.splice(st.pos, 1);
+  }
+  function move(d){
+    st.all = false;
+    if(d > 0){
+      if(st.pos >= st.seq.length){ st.up = false; return; }
+      const nx = st.seq[st.pos];
+      if(nx.up === st.up){ st.pos++; return; }
+      st.up = nx.up;                              /* step into or out of the index */
+    } else {
+      if(st.pos <= 0){ st.up = false; return; }
+      const pv = st.seq[st.pos - 1];
+      if(pv.up === st.up){ st.pos--; return; }
+      st.up = pv.up;
+    }
+  }
+  function upDown(goUp){
+    st.all = false;
+    if(goUp){ if(st.pos > 0 && !st.up) st.up = true; return; }
+    if(st.up){ while(isUp(st.pos)) st.pos++; st.up = false; }
+  }
+  const api = { insert, move:d => { move(d); draw(); }, upDown:g => { upDown(g); draw(); }, back:() => { back(); commit(); },
+    focus:() => inp.focus({ preventScroll:true }), get text(){ return textOf(st.seq); }, st, draw };
+  ME.set(inp, api);
+  if(inp.readOnly){ view.innerHTML = meView(st.seq, -1, false, false); box.classList.toggle("isEmpty", !st.seq.length); return api; }
+  inp.addEventListener("keydown", e => {
+    const k = e.key;
+    if(k === "Enter") return;                      /* the card's own Enter handler checks */
+    if((e.metaKey || e.ctrlKey) && (k === "a" || k === "A")){ e.preventDefault(); st.all = !!st.seq.length; draw(); return; }
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    const nav = { ArrowLeft:() => move(-1), ArrowRight:() => move(1), ArrowUp:() => upDown(true), ArrowDown:() => upDown(false),
+      Home:() => { st.pos = 0; st.up = false; st.all = false; }, End:() => { st.pos = st.seq.length; st.up = false; st.all = false; } }[k];
+    if(nav){ e.preventDefault(); nav(); draw(); return; }
+    if(k === "Backspace"){ e.preventDefault(); back(); commit(); return; }
+    if(k === "Delete"){ e.preventDefault(); del(); commit(); return; }
+  });
+  inp.addEventListener("beforeinput", e => {
+    const t = e.inputType || "";
+    if(t === "insertCompositionText") return;
+    if(t.startsWith("delete")){ if(e.cancelable) e.preventDefault(); if(t.includes("Forward")) del(); else back(); commit(); return; }
+    if(t.startsWith("insert") && e.data != null){ if(e.cancelable){ e.preventDefault(); insert(e.data); } }
+  });
+  inp.addEventListener("input", () => {             /* anything the browser put in the input anyway (composition, old browsers) */
+    if(inp.value){ const x = inp.value; inp.value = ""; insert(x); }
+  });
+  inp.addEventListener("compositionend", () => { if(inp.value){ const x = inp.value; inp.value = ""; insert(x); } });
+  inp.addEventListener("focus", draw);
+  inp.addEventListener("blur", () => { st.all = false; draw(); });
+  inp.addEventListener("click", e => {             /* put the caret where the box was clicked */
+    st.all = false;
+    const chars = [...view.querySelectorAll(".mc")];
+    if(!chars.length){ st.pos = 0; st.up = false; draw(); return; }
+    let best = null;
+    chars.forEach(sp => {
+      const r = sp.getBoundingClientRect(), i = +sp.dataset.i;
+      const dx = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0;
+      const dy = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+      const d = dx * dx + dy * dy * .5;
+      if(!best || d < best.d - .01) best = { d, i, after:e.clientX > r.left + r.width / 2 };
+    });
+    const ch = st.seq[best.i];
+    st.pos = best.i + (best.after ? 1 : 0); st.up = ch.up;
+    draw();
+  });
+  draw();
+  return api;
+}
+const PW_ICON = `<svg class="kbI" viewBox="0 0 26 22" aria-hidden="true"><rect x="2" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="16" y="2" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>`;
+const ARROW_L = `<svg class="kbI" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ARROW_R = `<svg class="kbI" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* =====================================================================
    THE CARD — one question, one answer
    ===================================================================== */
 const Q = { levelKey:null, items:[], i:0 };
@@ -991,8 +1182,9 @@ function fieldHTML(s, f, i){
   const locked = s.last || s.skipped, m = markCls(s, i), ro = locked ? " readonly" : "";
   const val = j => s.vals[j] == null ? "" : esc(s.vals[j]);
   if(f.t === "num") return `<input class="cell ans${m}" data-v="${f.base}" inputmode="${f.neg ? "text" : "numeric"}" autocomplete="off" value="${val(f.base)}"${ro} aria-label="Your answer">`;
-  if(f.t === "term") return `<input class="cell tmI${m}" data-v="${f.base}" data-ty="term" autocomplete="off" autocapitalize="off" spellcheck="false" value="${val(f.base)}"${ro} aria-label="Your answer">`;
-  return `<span class="fIn"><input class="cell num${m}" data-v="${f.base}" data-ty="top" autocomplete="off" autocapitalize="off" spellcheck="false" value="${val(f.base)}"${ro} aria-label="The top of the answer"><span class="bar"></span><input class="cell den${m}" data-v="${f.base + 1}" data-ty="bot" autocomplete="off" autocapitalize="off" spellcheck="false" value="${val(f.base + 1)}"${ro} aria-label="The bottom of the answer (empty if it isn't a fraction)"></span>`;
+  const box = (cls, j, ty, label) => `<span class="cell me ${cls}${m}${locked ? " ro" : ""}"><span class="meV" aria-hidden="true"></span><input class="meIn" data-v="${j}" data-ty="${ty}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"${locked ? ' readonly tabindex="-1"' : ""} aria-label="${label}"></span>`;
+  if(f.t === "term") return box("tmI", f.base, "term", "Your answer. Type ^ to go up into an index, right arrow to come back down");
+  return `<span class="fIn">${box("num", f.base, "top", "The top of the answer. Type ^ to go up into an index")}<span class="bar"></span>${box("den", f.base + 1, "bot", "The bottom of the answer, empty if it isn't a fraction")}</span>`;
 }
 const fill = (h, s) => h.replace(/@F(\d+)@/g, (_, j) => fieldHTML(s, s.fields[+j], +j));
 function typedLetters(it){
@@ -1016,14 +1208,18 @@ function answerHTML(it, s){
   if(tf && !locked){
     const ls = typedLetters(it), form = tf.form || {};
     const k0 = LV(ls[0] || "x");
-    h += `<div class="preview" id="pv"></div><div class="keys">` + ls.map(l => `<button type="button" class="kb" data-ins="${l}">${LV(l)}</button>`).join("")
-      + (ls.length ? `<button type="button" class="kb" data-ins="²">${k0}²</button><button type="button" class="kb" data-ins="³">${k0}³</button>` : "")
-      + `<button type="button" class="kb" data-ins="^">^</button>` + (form.primes || form.idx ? `<button type="button" class="kb" data-ins=" × ">×</button>` : "")
-      + `<button type="button" class="kb" data-ins="−">−</button></div>`;
-    const hint = form.primes ? `Type each power with <kbd>^</kbd> and a × between them: <kbd>2^3 × 3^2</kbd>`
-      : form.idx ? `Type a power with <kbd>^</kbd>: <kbd>2^7</kbd> is 2⁷`
-      : form.neg ? `Type a negative index like <kbd>x^-2</kbd>, and no fraction`
-      : `Type an index with <kbd>^</kbd>: <kbd>3a^2b</kbd> is 3${LV("a")}²${LV("b")}${tf.t === "frac" ? ". The bottom stays empty when the answer isn't a fraction" : ""}`;
+    h += `<div class="keys">` + ls.map(l => `<button type="button" class="kb" data-ins="${l}" title="${l}">${LV(l)}</button>`).join("")
+      + (ls.length ? `<button type="button" class="kb" data-ins="${ls[0]}²" title="${ls[0]} squared">${k0}²</button><button type="button" class="kb" data-ins="${ls[0]}³" title="${ls[0]} cubed">${k0}³</button>` : "")
+      + `<button type="button" class="kb pw" data-ins="^" title="Up into the index (^)" aria-label="Up into the index">${PW_ICON}</button>`
+      + (form.primes || form.idx ? `<button type="button" class="kb" data-ins="×" title="Times">×</button>` : "")
+      + `<button type="button" class="kb" data-ins="−" title="Minus">−</button>`
+      + `<span class="kbGap"></span><button type="button" class="kb mv" data-mv="-1" title="Left" aria-label="Move left">${ARROW_L}</button><button type="button" class="kb mv" data-mv="1" title="Right (back down from the index)" aria-label="Move right">${ARROW_R}</button></div>`;
+    const eA = ls[0] || "a", eB = ls[1] || (eA === "b" ? "c" : "b");
+    const up = `<kbd class="ui">^</kbd> goes up into the index and <kbd class="ui">→</kbd> comes back down`;
+    const hint = form.primes ? `${up}: 2 ^ 3 → × 3 ^ 2 is 2³ × 3²`
+      : form.idx ? `${up}: 2 ^ 7 is 2⁷`
+      : form.neg ? `${up}. A negative index: ${LV("x")} ^ − 2 is ${LV("x")}⁻², and no fraction`
+      : `${up}: 3${LV(eA)} ^ 2 → ${LV(eB)} is 3${LV(eA)}²${LV(eB)}${tf.t === "frac" ? ". The bottom stays empty when the answer isn't a fraction" : ""}`;
     h += `<div class="typeHint">${hint}</div>`;
   } else if(s.fields.some(f => f.t === "num") && !locked){
     h += `<div class="typeHint">${s.fields.some(f => f.neg) ? "Type a whole number (it may be negative)." : "Type a whole number in each box."}</div>`;
@@ -1085,26 +1281,27 @@ function bindCard(){
   const card = $("qCard"), it = cur(), s = it.steps[0];
   lastInput = card.querySelector("input[data-v]:not([readonly])");
   card.querySelectorAll("input[data-v]").forEach(inp => {
-    inp.addEventListener("focus", () => { lastInput = inp; preview(); });
-    inp.addEventListener("input", () => { s.vals[+inp.dataset.v] = inp.value; inp.classList.remove("right", "wrong"); preview(); });
+    const isBox = inp.classList.contains("meIn");
+    if(isBox) makeBox(inp, s);
+    inp.addEventListener("focus", () => { lastInput = inp; });
+    if(!isBox) inp.addEventListener("input", () => { s.vals[+inp.dataset.v] = inp.value; inp.classList.remove("right", "wrong"); });
     inp.addEventListener("keydown", e => {
       if(e.key !== "Enter") return;
       e.preventDefault();
       if(s.last || s.skipped){ next(); return; }
       const allI = [...card.querySelectorAll("input[data-v]:not([readonly])")], k = allI.indexOf(inp);
-      const nextEmpty = allI.slice(k + 1).find(x => empty(x.value));
+      const nextEmpty = allI.slice(k + 1).find(x => empty(s.vals[+x.dataset.v]));
       if(nextEmpty && nextEmpty.dataset.ty !== "bot"){ nextEmpty.focus(); return; }
       check();
     });
   });
-  card.querySelectorAll("[data-ins]").forEach(b => {
+  const boxNow = () => { const inp = lastInput && !lastInput.readOnly && lastInput.dataset.ty ? lastInput : card.querySelector("input[data-ty]:not([readonly])"); return inp ? ME.get(inp) : null; };
+  card.querySelectorAll("[data-ins], [data-mv]").forEach(b => {
     b.addEventListener("mousedown", e => e.preventDefault());
     b.addEventListener("click", () => {
-      const inp = lastInput && !lastInput.readOnly && lastInput.dataset.ty ? lastInput : card.querySelector("input[data-ty]:not([readonly])"); if(!inp) return;
-      const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd;
-      inp.value = inp.value.slice(0, a) + b.dataset.ins + inp.value.slice(z);
-      inp.focus(); inp.setSelectionRange(a + b.dataset.ins.length, a + b.dataset.ins.length);
-      s.vals[+inp.dataset.v] = inp.value; preview();
+      const bx = boxNow(); if(!bx) return;
+      if(b.dataset.mv) bx.move(+b.dataset.mv); else bx.insert(b.dataset.ins);
+      bx.focus(); bx.draw();
     });
   });
   card.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
@@ -1195,6 +1392,7 @@ function scores(){
   return { score, total, counted:counted.length, cats };
 }
 function modelTag(){
+  if(Q.levelKey === "spicy") return "model:none";
   if(!onRequest()) return "model:beside";
   const withM = Q.items.filter(it => it.mq);
   return "model:" + withM.filter(it => it.modelUsed).length + "/" + withM.length;
@@ -1259,6 +1457,7 @@ function buildLevelList(){
 function openLevels(){ $("certModal").classList.remove("open"); $("levelModal").classList.add("open"); }
 function startLevel(k){
   Q.levelKey = k; Q.items = buildPaper(k); Q.i = 0; MQ = null;
+  if(k === "spicy") Q.items.forEach(it => { it.mq = null; });
   $("levelModal").classList.remove("open"); $("certModal").classList.remove("open");
   const chip = $("levelChip"); chip.hidden = false; chip.className = "lvlChip " + k; chip.textContent = LEVELS[k].name;
   if(window.MMTSubmit && window.MMTSubmit.reset) window.MMTSubmit.reset();

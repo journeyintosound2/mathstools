@@ -3590,7 +3590,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/index-laws/multiply.html",
       ideas: ["variables-zero", "products-quotients"],
-      note: "Ten questions, Sweet to Spicy, on multiplying powers: numbers first (2³ × 2⁴), then x, numbers in front and two pronumerals (3a²b × 4ab³), three terms; write a row of factors as a power, prime factors in index form, the missing index, check with numbers, fill in the working, work backwards, a worded question and spot the mistake; Spicy adds changing the base. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy, on multiplying powers: numbers first (2³ × 2⁴), then x, numbers in front and two pronumerals (3a²b × 4ab³), three terms; write a row of factors as a power, prime factors in index form, the missing index, check with numbers, fill in the working, work backwards, a worded question and spot the mistake; Spicy adds changing the base. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium and none at Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild; from Medium the answer is typed in a maths box (^ goes up into the index, the right arrow comes back down). Saves to the student dashboard.",
       tags: ["quiz", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
@@ -3598,7 +3598,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/index-laws/divide.html",
       ideas: ["variables-zero", "products-quotients"],
-      note: "Ten questions, Sweet to Spicy, on dividing powers and the zero index: numbers first (3⁵ ÷ 3²), then x, numbers in front and two pronumerals, x⁴ ÷ x⁴ = 1 and 5a⁰b² (two ways, one answer), answers with pronumerals underneath, the missing index, fill in the working, work backwards, a worded question and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy, on dividing powers and the zero index: numbers first (3⁵ ÷ 3²), then x, numbers in front and two pronumerals, x⁴ ÷ x⁴ = 1 and 5a⁰b² (two ways, one answer), answers with pronumerals underneath, the missing index, fill in the working, work backwards, a worded question and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium and none at Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild; from Medium the answer is typed in a maths box (^ goes up into the index, the right arrow comes back down). Saves to the student dashboard.",
       tags: ["quiz", "zero index", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
@@ -3606,7 +3606,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/index-laws/powers.html",
       ideas: ["variables-zero", "products-quotients"],
-      note: "Ten questions, Sweet to Spicy, on powers: (x³)² as an array, (2x)³, (a/b)³, the power 0, then a power with × and ÷ ((2a²)³ × 3a ÷ 6a⁴); the missing index, check with numbers, fill in the working, work backwards, a square's area or a cube's volume and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy, on powers: (x³)² as an array, (2x)³, (a/b)³, the power 0, then a power with × and ÷ ((2a²)³ × 3a ÷ 6a⁴); the missing index, check with numbers, fill in the working, work backwards, a square's area or a cube's volume and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium and none at Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild; from Medium the answer is typed in a maths box (^ goes up into the index, the right arrow comes back down). Saves to the student dashboard.",
       tags: ["quiz", "power of a product", "power of a fraction", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
@@ -3614,7 +3614,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/index-laws/mixed.html",
       ideas: ["variables-zero", "products-quotients"],
-      note: "Ten questions at one level, Sweet to Spicy: three on multiplying, three on dividing and the zero index, four on powers. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      note: "Ten questions at one level, Sweet to Spicy: three on multiplying, three on dividing and the zero index, four on powers. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium and none at Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild; from Medium the answer is typed in a maths box (^ goes up into the index, the right arrow comes back down). Saves to the student dashboard.",
       tags: ["quiz", "mixed", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
@@ -3648,7 +3648,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
       ideas: ["negative-algebraic"],
-      note: "Ten questions, Sweet to Spicy, on negative indices: where they come from (x² ÷ x⁵, two ways, one answer), writing with positive or negative indices, 2⁻³ as a fraction, multiplying and dividing with negative indices, a fraction to a negative power ((2x/y)⁻²), two pronumerals, fill in the working and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild and on request at Medium and Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild, typed answers from Medium. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy, on negative indices: where they come from (x² ÷ x⁵, two ways, one answer), writing with positive or negative indices, 2⁻³ as a fraction, multiplying and dividing with negative indices, a fraction to a negative power ((2x/y)⁻²), two pronumerals, fill in the working and spot the mistake. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium and none at Spicy (they stop before the count, so the answer stays hidden until checked). Boxes for the index at Sweet and Mild; from Medium the answer is typed in a maths box (^ goes up into the index, the right arrow comes back down). Saves to the student dashboard.",
       tags: ["quiz", "negative indices", "path", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
     },
     {
