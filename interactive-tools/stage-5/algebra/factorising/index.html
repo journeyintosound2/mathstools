@@ -2966,6 +2966,7 @@ function MMTShell(o){
   /* a move made on the board: from the pieces step, it's now the building step */
   function afterMove(){
     const T = S.T;
+    T.sel = null;
     if(!T.locked){ T.ext = T.ext || extTarget(); }
     if(curId() === "area" && IDX.build != null && placedT().length){ S.tw = null; S.from = null; S.step = IDX.build; S.pr = 1; }
     paintBar(); wake();
@@ -3103,10 +3104,11 @@ function MMTShell(o){
     const op = tileLayerOp();
     if(op < .01){ T.tiles.forEach(t => { const tg = tileTarget(t); t.key = tg.key; t.d = tg; t.an = null; }); return; }
     const g = E("g", { opacity:op.toFixed(3) }, svg);
-    const fs = G.fs, dragId = S.td && S.td.moved ? S.td.t.id : null;
+    const fs = G.fs, td = S.td && S.td.moved ? S.td : null;
+    const dragSet = new Set(td ? (td.group ? td.group.map(m => m.id) : [td.t.id]) : []), sel = T.sel;
     /* the piece being dragged goes on the layer above the panel, so it never slides underneath it */
-    const top = dragId ? E("g", { opacity:op.toFixed(3) }, $("boardTop")) : null;
-    const order = T.tiles.filter(t => t.at && t.id !== dragId).concat(T.tiles.filter(t => !t.at && t.id !== dragId)).concat(dragId ? [S.td.t] : []);
+    const top = E("g", { opacity:op.toFixed(3) }, $("boardTop"));
+    const order = T.tiles.filter(t => t.at && !dragSet.has(t.id)).concat(T.tiles.filter(t => !t.at && !dragSet.has(t.id))).concat(T.tiles.filter(t => dragSet.has(t.id)));
     /* where a dragged piece would land */
     if(S.td && S.td.moved && S.td.cand){
       const c = S.td.cand, [w, h] = tsz(S.td.t.k, c.o), X = G.X, u = G.u;
@@ -3114,10 +3116,11 @@ function MMTShell(o){
     }
     order.forEach(t => {
       let d;
-      if(t.id === dragId){ d = S.td.disp; t.d = d; t.key = null; }
+      if(dragSet.has(t.id)){ d = td.group ? td.gd[t.id] : td.disp; t.d = d; t.key = null; }
       else d = animTile(t, tileTarget(t), now);
-      const gg = E("g", { transform:`translate(${d.cx.toFixed(1)},${d.cy.toFixed(1)}) rotate(${(d.rot || 0).toFixed(1)})`, "data-tile":t.id, "data-tray":t.at ? null : "1" }, t.id === dragId ? top : g);
-      const lifted = t.id === dragId || d.lift;
+      const gg = E("g", { transform:`translate(${d.cx.toFixed(1)},${d.cy.toFixed(1)}) rotate(${(d.rot || 0).toFixed(1)})`, "data-tile":t.id, "data-tray":t.at ? null : "1" }, dragSet.has(t.id) ? top : g);
+      const lifted = dragSet.has(t.id) || d.lift;
+      if(sel && sel.has(t.id)) E("rect", { x:-d.w / 2 - 3, y:-d.h / 2 - 3, width:d.w + 6, height:d.h + 6, rx:5, fill:"rgba(37,99,235,.12)", stroke:"#2563eb", "stroke-width":2.2, "stroke-dasharray":"5 3" }, gg);
       if(lifted) E("rect", { x:-d.w / 2 + 3, y:-d.h / 2 + 5, width:d.w, height:d.h, rx:3, fill:"rgba(15,23,42,.18)" }, gg);
       const kk = t.k === "sq" ? "k2" : t.k === "st" ? "k1" : "k0";
       const hot = T.hot && T.hot.has(t.id);
@@ -3132,6 +3135,8 @@ function MMTShell(o){
       const sw = (d.rot || 0) > 45 ? [d.h, d.w] : [d.w, d.h];
       G.tl.push({ t, x0:d.cx - sw[0] / 2, x1:d.cx + sw[0] / 2, y0:d.cy - sw[1] / 2, y1:d.cy + sw[1] / 2 });
     });
+    const mq = S.mq;
+    if(mq && mq.moved) E("rect", { x:Math.min(mq.sx, mq.x), y:Math.min(mq.sy, mq.y), width:Math.abs(mq.x - mq.sx), height:Math.abs(mq.y - mq.sy), rx:3, fill:"rgba(37,99,235,.10)", stroke:"#2563eb", "stroke-width":1.6, "stroke-dasharray":"6 4" }, top);
     if(T.busy) wake();
   }
 
@@ -3144,15 +3149,79 @@ function MMTShell(o){
   }
   function tDown(x, y){
     if(!canBuild()) return false;
-    const t = tileHit(x, y); if(!t) return false;
+    const t = tileHit(x, y), T = S.T;
+    if(!t){
+      /* empty space inside the workspace: drag a box round tiles to select them */
+      const B = G.wsIn;
+      if(!B || x < B.x0 || x > B.x1 || y < B.y0 || y > B.y1 || hitHandle(x, y) >= 0) return false;
+      S.mq = { sx:x, sy:y, x, y, moved:false, base:ev_shift ? new Set(T.sel || []) : new Set() };
+      return true;
+    }
+    if(T.sel && T.sel.has(t.id) && T.sel.size > 1){
+      const ms = T.tiles.filter(m => T.sel.has(m.id)), g = { gs:{}, gd:{}, go:{} };
+      ms.forEach(m => { const d0 = m.d || tileTarget(m); g.gs[m.id] = Object.assign({}, d0); g.gd[m.id] = Object.assign({}, d0); g.go[m.id] = m.at ? m.at.o : "v"; });
+      S.td = Object.assign({ t, group:ms, sx:x, sy:y, moved:false, cand:null, disp:Object.assign({}, g.gd[t.id]), was:t.at }, g);
+      return true;
+    }
+    T.sel = null;
     const d = t.d || tileTarget(t), o = t.at ? t.at.o : "v";
     const W0 = o === "h" ? d.h : d.w, H0 = o === "h" ? d.w : d.h;
     S.td = { t, sx:x, sy:y, moved:false, o, fx:clamp((x - (d.cx - W0 / 2)) / W0, 0, 1), fy:clamp((y - (d.cy - H0 / 2)) / H0, 0, 1), cand:null,
       disp:Object.assign({}, d), was:t.at };
     return true;
   }
+  let ev_shift = false; const setShift = v => { ev_shift = !!v; };
+  /* the selection box */
+  function mqMove(x, y){
+    const m = S.mq, T = S.T; if(!m) return;
+    if(!m.moved && Math.hypot(x - m.sx, y - m.sy) < 5) return;
+    m.moved = true; m.x = x; m.y = y;
+    const x0 = Math.min(m.sx, x), x1 = Math.max(m.sx, x), y0 = Math.min(m.sy, y), y1 = Math.max(m.sy, y);
+    const hit = new Set(m.base);
+    (G.tl || []).forEach(r => { if(r.x1 >= x0 && r.x0 <= x1 && r.y1 >= y0 && r.y0 <= y1) hit.add(r.t.id); });
+    T.sel = hit.size ? hit : null;
+    wake();
+  }
+  function mqUp(){
+    const m = S.mq; S.mq = null; if(!m) return;
+    if(!m.moved && !m.base.size) S.T.sel = null;
+    const n = S.T.sel ? S.T.sel.size : 0;
+    if(n > 1){ S.T.msg = { txt:`${n} tiles selected: drag them together, or press Delete to put them back in the panel.`, ok:null }; }
+    paintBar(); wake();
+  }
+  /* a selected group dropped: back to the panel, to the tray, or each tile to the nearest place it fits */
+  function dropGroup(td, x, y){
+    const T = S.T, u = G.u, ms = td.group.filter(t => T.tiles.includes(t));
+    if(inPal(x, y)){ const s = new Set(ms); T.tiles = T.tiles.filter(t => !s.has(t)); T.sel = null; T.msg = null; T.hot = null; afterMove(); return; }
+    const inTray = G.trayBox && x >= G.trayBox.x0 && y >= G.trayBox.y0;
+    const info = ms.map(t => ({ t, d:Object.assign({}, td.gd[t.id]), o:td.go[t.id] }));
+    ms.forEach(t => { t.d = Object.assign({}, td.gd[t.id]); t.key = null; t.at = null; t.fd = 300; t.dl = 0; });
+    let miss = 0;
+    if(!inTray){
+      info.sort((a, b) => (a.d.cx + a.d.cy) - (b.d.cx + b.d.cy));
+      info.forEach(({ t, d, o }) => {
+        let best = null;
+        (t.k === "st" ? [o, o === "v" ? "h" : "v"] : ["v"]).forEach(oo => { const c = snapT(t, oo, d.cx, d.cy, Math.max(u * 2.5, 40)); if(c && (!best || c.d < best.d)) best = c; });
+        if(best){ t.at = { x:best.x, y:best.y, o:best.o }; t.fd = 240; } else miss++;
+      });
+    }
+    T.msg = miss && !inTray ? { txt:`${miss} ${miss === 1 ? "tile didn't" : "tiles didn't"} fit there and went back to the tray.`, ok:null } : null;
+    T.hot = null; afterMove();
+    T.sel = new Set(ms.map(t => t.id));
+  }
+  function groupMove(x, y){
+    const td = S.td, T = S.T;
+    if(!td.moved && Math.hypot(x - td.sx, y - td.sy) < 5) return;
+    td.moved = true;
+    const dx = x - td.sx, dy = y - td.sy;
+    td.group.forEach(m => { const s = td.gs[m.id]; td.gd[m.id] = { cx:s.cx + dx, cy:s.cy + dy, w:s.w, h:s.h, rot:s.rot || 0, lift:true }; });
+    td.disp = td.gd[td.t.id];
+    T.palHot = inPal(x, y);
+    wake();
+  }
   function tMove(x, y){
     const td = S.td; if(!td) return;
+    if(td.group){ groupMove(x, y); return; }
     if(!td.moved && Math.hypot(x - td.sx, y - td.sy) < 5) return;
     td.moved = true;
     const t = td.t, X = G.X, u = G.u;
@@ -3179,6 +3248,7 @@ function MMTShell(o){
     S.td = null;
     const t = td.t, T = S.T;
     T.palHot = false;
+    if(td.group){ if(td.moved) dropGroup(td, x, y); else wake(); return; }
     if(!td.moved){
       if(td.fromPal){ T.msg = null; T.hot = null; afterMove(); return; }
       if(!t.at && t.k === "un"){ fillOnes(1); return; }
@@ -4282,6 +4352,7 @@ function MMTShell(o){
   const hitChip = (x, y) => G ? G.chips.find(c => x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1) : null;
   svgEl.addEventListener("pointerdown", ev => {
     const x = ptX(ev), y = ptY(ev);
+    setShift(ev.shiftKey);
     if(ev.button === 0 && tDown(x, y)){
       ev.preventDefault();
       try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
@@ -4302,6 +4373,7 @@ function MMTShell(o){
   svgEl.addEventListener("pointermove", ev => {
     if(!G) return;
     const x = ptX(ev), y = ptY(ev);
+    if(S.mq){ mqMove(x, y); return; }
     if(S.td){ tMove(x, y); return; }
     if(S.drag){
       const h = G.hd[S.drag.i] || G.hd[0]; if(!h) return;
@@ -4317,8 +4389,15 @@ function MMTShell(o){
     svgEl.style.cursor = hh >= 0 ? (G.hd[hh].vert ? "ns-resize" : "ew-resize") : hitChip(x, y) ? "pointer" : canBuild() && tileHit(x, y) ? "grab" : "";
   });
   const endDrag = () => { if(S.drag){ S.drag = null; wake(); } };
-  svgEl.addEventListener("pointerup", ev => { if(S.td){ tUp(ptX(ev), ptY(ev)); return; } endDrag(); });
-  svgEl.addEventListener("pointercancel", ev => { if(S.td){ const t = S.td.t; S.td = null; t.key = null; wake(); return; } endDrag(); });
+  svgEl.addEventListener("pointerup", ev => { if(S.mq){ mqUp(); return; } if(S.td){ tUp(ptX(ev), ptY(ev)); return; } endDrag(); });
+  svgEl.addEventListener("pointercancel", ev => { if(S.mq){ S.mq = null; wake(); return; } if(S.td){ const d = S.td; S.td = null; (d.group || [d.t]).forEach(m => { m.key = null; }); wake(); return; } endDrag(); });
+  /* Delete or Backspace puts the selected tiles back in the panel */
+  document.addEventListener("keydown", ev => {
+    const T = S.T; if(!T || !T.sel || !T.sel.size || !canBuild()) return;
+    const tag = (ev.target && ev.target.tagName) || ""; if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if(ev.key === "Delete" || ev.key === "Backspace"){ ev.preventDefault(); const s = T.sel; T.tiles = T.tiles.filter(t => !s.has(t.id)); T.msg = null; afterMove(); }
+    else if(ev.key === "Escape"){ T.sel = null; wake(); }
+  }, true);
   svgEl.addEventListener("dblclick", ev => { if(tDbl(ptX(ev), ptY(ev))) ev.preventDefault(); });
   /* the panel of tiles: press on one and drag, and the board's own drag takes over (its pointer is handed to the board) */
   const tpEl = $("tilePanel");
