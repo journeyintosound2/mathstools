@@ -572,7 +572,7 @@
             </label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">Working it out</div>
-            <label class="sw"><input type="checkbox" id="misconToggle" checked><span class="track"></span><span>Show the tempting mistake</span></label>
+            <input type="checkbox" id="misconToggle" hidden>
             <label class="sw"><input type="checkbox" id="minToggle" checked><span class="track"></span><span>The smallest value (Completed square form)</span></label>
             <label class="sw"><input type="checkbox" id="bridgeToggle" checked><span class="track"></span><span>Another way: a difference of two squares (Solve)</span></label>
             <div class="settingsRule" role="separator"></div>
@@ -1182,7 +1182,8 @@ function MMTShell(o){
   const makeProof = () => ({ tab:3, text:"ax² + bx + c = 0", proof:true });
 
   /* tempting mistakes, as { kind, s (written), P (a function of x) } that is never the answer */
-  function mistakeOf(q){
+  function mistakeOf(q){ return null; }
+  function mistakeOfOld(q){
     if(q.tab === 1){
       const a = q.a, h = q.h, A = a === 1 ? "" : nfmt(a);
       const kinds = ["forgot", "nohalf"];
@@ -1915,10 +1916,13 @@ function MMTShell(o){
       put(sc, pcS("rcp", ox + x0 * u, oy, HU, HU, "k0", "+" + L.corner, { gx:gH, gy:gH, go:proof ? 0 : 1, z:4 }));
     };
     /* the right side as one square of area k (or the proof's (b² − 4ac)/4a²) */
-    const kSide = () => proof ? X + H : Math.sqrt(Math.max(0, fV(q.k)));
+    /* THE RULE: when both sides are squares they are drawn the same size, whatever x is. Where no x can be the answer
+       (both answers negative), x is free, so the right square is drawn as big as the left one; its label still says the area. */
+    const kRoot = () => Math.sqrt(Math.max(0, fV(q.k)));
+    const kSide = () => proof ? X + H : (!pinned() ? Math.abs(sUp ? X + H : X - H) : kRoot());
     const rightSquare = (sc, lab, more) => {
       const s = kSide();
-      const gl = !proof && q.sq && fInt(q.sq) ? unitLines(s) : [];
+      const gl = !proof && q.sq && fInt(q.sq) && Math.abs(s - kRoot()) < 1e-6 ? unitLines(s) : [];
       put(sc, pcS("rk", ox + rx * u, oy, s * u, s * u, "k0", lab, Object.assign({ gx:gl, gy:gl, go:gl.length ? 1 : 0, z:3 }, more || {})));
     };
 
