@@ -1270,6 +1270,30 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-ALG-P-02 special products, all three patterns, Sweet to Spicy: expand, factorise, which pattern is it (with near misses), mental arithmetic, the working, spot the mistake, the missing term, the identities with numbers, a common factor first, powers and two brackets. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium and Spicy (recorded), never showing the answer before it is marked; the pattern to fill at Sweet, a and b with ± at Mild, typed from Medium (equal but not in the right form is a free nudge; named slips get their own message); only the first check scores. Saves types[] in the object shape (sp-* categories) + level, scope and model facets. masteryTopic special-products-mixed."
   },
   {
+    toolId: "complete-the-square-completed-square-form-quiz", title: "Complete the Square: Completed Square Form — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "complete-the-square-completed-square-form-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/complete-the-square/completed-square-form.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-ALG-P-02 completing the square, Sweet to Spicy: half the x term and the corner on the area model, x² + bx + ___ = (x + ___)², the corner filled from the ones, (x + h)² + q, check by expanding, which is in completed square form, the missing c, the smallest value and the turning point, work backwards, spot the mistake. Positive areas at Sweet and Mild; negative x terms, too few ones and halves at Medium; a ≠ 1 and show it is always positive at Spicy. The teaching tool's board beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); it stops before the step that shows the answer and plays on once the question is checked. Boxes at Sweet and Mild, typed from Medium (equal but not in the form asked, a surd not in simplest form and a fraction not simplified are free nudges; named slips get their own message); only the first check scores. Saves types[] in the object shape (cts-* categories) + level, scope and model facets. masteryTopic complete-the-square-completed-square-form."
+  },
+  {
+    toolId: "complete-the-square-solve-quiz", title: "Complete the Square: Solve — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "complete-the-square-solve-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/complete-the-square/solve.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-EQU-P-01 solving monic quadratic equations by completing the square, Sweet to Spicy: add the corner to both sides (the two equal squares), square root both sides for two answers, move the number first, check a solution, spot the mistake (one answer, one side, the sign, not divided by a). Medium negative x terms, exact surds and how many solutions; Spicy a ≠ 1 divided out first, a rectangle and a number puzzle, no real solutions. The teaching tool's board beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); it stops before the step that shows the answer and plays on once the question is checked. Boxes at Sweet and Mild, typed from Medium (equal but not in the form asked, a surd not in simplest form and a fraction not simplified are free nudges; named slips get their own message); only the first check scores. Saves types[] in the object shape (cts-* categories) + level, scope and model facets. masteryTopic complete-the-square-solve."
+  },
+  {
+    toolId: "complete-the-square-mixed-quiz", title: "Complete the Square: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "complete-the-square-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-EQU-P-02 completing the square, both halves at one level, Sweet to Spicy: completed square form and the smallest value, then solving with exact answers; Spicy adds the proof of the quadratic formula (fill the steps) and the discriminant (how many solutions). The teaching tool's board beside the question at Sweet and Mild, on request at Medium and Spicy (recorded); it stops before the step that shows the answer and plays on once the question is checked. Boxes at Sweet and Mild, typed from Medium (equal but not in the form asked, a surd not in simplest form and a fraction not simplified are free nudges; named slips get their own message); only the first check scores. Saves types[] in the object shape (cts-* categories) + level, scope and model facets. masteryTopic complete-the-square-mixed."
+  },
+  {
     toolId: "index-laws-multiply-quiz", title: "Index Laws: Multiplying — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "index-laws-multiply-student-quiz", topics: ["number"], stage: "Stage 5",
@@ -1308,6 +1332,38 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-5/number/index-laws/mixed.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "MA5-IND-C-01 index laws, Sweet to Spicy: 3 multiplying + 3 dividing + 4 powers at the level chosen. The teaching tool's factor tiles beside the question at Sweet and Mild, on request at Medium (recorded), none at Spicy; they stop before the count, so the answer stays hidden until the question is marked, and a wrong first answer plays them to the end. Boxes for the number in front and each index at Sweet and Mild; from Medium the answer is typed in a maths box like Google Docs' equation editor (^ goes up into the index, the right arrow comes back down; equal but not in index form, a zero index left in, or a negative index where positive ones are asked for is a free nudge; the usual slips get their own message). Saves types[] in the object shape (il-* categories) + level, scope and model facets. masteryTopic index-laws-mixed.",
+  },
+  {
+    toolId: "real-numbers-fraction-to-decimal-quiz", title: "Real Numbers: Fraction to Decimal — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "real-numbers-fraction-to-decimal-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-IND-P-02 (Path) with MA4-FRC-C-01 at Sweet and Mild, Sweet to Spicy: fractions as decimals (terminating, recurring with dot notation tapped onto the digits), terminating or recurring, why 2s and 5s stop, percentages, comparing, the longest block, spot the mistake; rn-* categories rn-dec, rn-stop, rn-dots, rn-pct, rn-why, rn-order, rn-mistake. The teaching tool's model (short division and remainder dial, place value chart or tapes, number line) beside the question at Sweet and Mild, on request at Medium (recorded), none at Spicy; it stops before the answer appears, and a wrong first answer plays it to the end. Decimal answers are typed and the repeating digits tapped for dots; equal but not simplest, the right digits with no dots, or a longer block than needed is a free nudge. Saves types[] in the object shape + level, scope and model facets. masteryTopic real-numbers-fraction-to-decimal.",
+  },
+  {
+    toolId: "real-numbers-decimal-to-fraction-quiz", title: "Real Numbers: Decimal to Fraction — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "real-numbers-decimal-to-fraction-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-IND-P-02 (Path) with MA4-FRC-C-01 at Sweet and Mild, Sweet to Spicy: decimals that stop as fractions (place value, simplest form), then (Path) recurring decimals by shift and subtract, filling in the working, 0.999… = 1, spot the mistake; rn-frac, rn-rec, rn-shift, rn-nine, rn-pct, rn-mistake. The teaching tool's model (short division and remainder dial, place value chart or tapes, number line) beside the question at Sweet and Mild, on request at Medium (recorded), none at Spicy; it stops before the answer appears, and a wrong first answer plays it to the end. Decimal answers are typed and the repeating digits tapped for dots; equal but not simplest, the right digits with no dots, or a longer block than needed is a free nudge. Saves types[] in the object shape + level, scope and model facets. masteryTopic real-numbers-decimal-to-fraction.",
+  },
+  {
+    toolId: "real-numbers-rational-or-irrational-quiz", title: "Real Numbers: Rational or Irrational? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "real-numbers-rational-or-irrational-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-IND-P-02 (Path) with MA4-FRC-C-01 at Sweet and Mild, Sweet to Spicy: square roots squeezed between whole numbers and decimals, rational or irrational, pi and 22/7, sorting, exact lengths, a rational number between two roots, why root 2 is irrational; rn-root, rn-class, rn-pi, rn-exact, rn-proof, rn-mistake. The teaching tool's model (short division and remainder dial, place value chart or tapes, number line) beside the question at Sweet and Mild, on request at Medium (recorded), none at Spicy; it stops before the answer appears, and a wrong first answer plays it to the end. Decimal answers are typed and the repeating digits tapped for dots; equal but not simplest, the right digits with no dots, or a longer block than needed is a free nudge. Saves types[] in the object shape + level, scope and model facets. masteryTopic real-numbers-rational-or-irrational.",
+  },
+  {
+    toolId: "real-numbers-mixed-quiz", title: "Real Numbers: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "real-numbers-mixed-student-quiz", topics: ["number"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/number/real-numbers/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-IND-P-02 (Path) with MA4-FRC-C-01 at Sweet and Mild, Sweet to Spicy: 3 fraction-to-decimal + 3 decimal-to-fraction + 4 rational-or-irrational at the level chosen. The teaching tool's model (short division and remainder dial, place value chart or tapes, number line) beside the question at Sweet and Mild, on request at Medium (recorded), none at Spicy; it stops before the answer appears, and a wrong first answer plays it to the end. Decimal answers are typed and the repeating digits tapped for dots; equal but not simplest, the right digits with no dots, or a longer block than needed is a free nudge. Saves types[] in the object shape + level, scope and model facets. masteryTopic real-numbers-mixed.",
   },
   {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",

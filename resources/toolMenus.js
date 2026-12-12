@@ -976,6 +976,18 @@ window.MMT_MENU_TEXT = {
     "label": "Student quiz",
     "small": "This tool's quiz, Sweet to Spicy, with the bar model beside every question"
   },
+  "/online-quizzes/stage-5/algebra/complete-the-square/completed-square-form.html": {
+    "label": "Completed Square Form",
+    "small": "x² + 6x + 11 = (x + 3)² + 2, Sweet to Spicy"
+  },
+  "/online-quizzes/stage-5/algebra/complete-the-square/solve.html": {
+    "label": "Solve",
+    "small": "Add the corner to both sides, Sweet to Spicy"
+  },
+  "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html": {
+    "label": "Mixed",
+    "small": "Both halves, and the formula's proof at Spicy"
+  },
   "/online-quizzes/stage-5/algebra/expanding-brackets/expand-and-simplify.html": {
     "label": "Expand and Simplify",
     "small": "3(x + 2) − 2(x − 5)"
@@ -1079,6 +1091,22 @@ window.MMT_MENU_TEXT = {
   "/online-quizzes/stage-5/number/paying-over-time.html": {
     "label": "Student quiz",
     "small": "Ten questions with the staircase beside each one"
+  },
+  "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html": {
+    "label": "Decimal to Fraction",
+    "small": "Place value, then recurring decimals by shift and subtract"
+  },
+  "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html": {
+    "label": "Fraction to Decimal",
+    "small": "Short division, dot notation, stop or repeat"
+  },
+  "/online-quizzes/stage-5/number/real-numbers/mixed.html": {
+    "label": "Mixed",
+    "small": "All three parts together"
+  },
+  "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html": {
+    "label": "Rational or Irrational?",
+    "small": "Square roots on the number line, exact lengths, why root 2"
   },
   "/online-quizzes/stage-5/number/simple-interest.html": {
     "label": "Student quiz",
@@ -1206,7 +1234,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-5/algebra/complete-the-square.html": {
     "label": "Worksheet creator",
-    "small": "Printable A4: the area model, completed square form, solve, use it"
+    "small": "Printable A4, Sweet to Spicy: the area model, the corner from the ones, solve, the smallest value, with an answer key"
   },
   "/worksheet-creators/stage-5/algebra/expanding-brackets.html": {
     "label": "Worksheet creator",
@@ -1263,6 +1291,14 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/number/paying-over-time.html": {
     "label": "Worksheet creator",
     "small": "Printable A4 papers, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/real-numbers.html": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets from the tool, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/real-numbers.html?stage=4": {
+    "label": "Worksheet creator",
+    "small": "Stage 4 setting: decimals that stop or loop, square roots, with an answer key"
   },
   "/worksheet-creators/stage-5/number/simple-interest.html": {
     "label": "Worksheet creator",

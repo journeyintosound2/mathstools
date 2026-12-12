@@ -340,6 +340,8 @@ Each dated "NEW" block that used to sit here is now its own file, word for word.
 - `docs/features/0000-website-structure-and-adventure-source.md`: the old folder map (§5) and the Adventure source (§6).
 
 **2026-12**
+- 12-12 · COMPLETE THE SQUARE — THREE STUDENT QUIZZES (Completed Square Form MA5-ALG-P-02, Solve MA5-EQU-P-01, Mixed MA5-EQU-P-02) BUILT from the tool by `tools/complete-the-square-quiz/build.py`, and the WORKSHEET CREATOR REWRITTEN (A–J, negative examples and a ≠ 1 as options, EN/AR/FA). The family is complete — `2026-12-12-complete-the-square-three-student-quizzes-worksheet-creator.md`
+- 12-12 · REAL NUMBERS — FOUR STUDENT QUIZZES AND A WORKSHEET CREATOR (MA5-IND-P-02; Stage 4 MA4-FRC-C-01 at Sweet/Mild and `?stage=4`). The family is complete — `2026-12-12-real-numbers-four-student-quizzes-worksheet-creator.md`
 - 12-12 · REAL NUMBERS: RATIONAL OR IRRATIONAL? — Indices series tool 3 (MA5-IND-P-02, Stage 4 MA4-FRC-C-01 via `?stage=4`). Tool only — `2026-12-12-real-numbers-rational-irrational-indices.md`
 - 12-12 · COMPLETE THE SQUARE: back to THREE tabs (`?tab=3` = the proof again); a Negative examples switch, off by default, in Completed square form and Solve (Take away | Negative pieces beside it); both squares drawn the same size; tempting-mistake steps removed. Supersedes the 12-11 note — `2026-12-12-complete-the-square-negative-examples-switch.md`
 - 12-11 · CLOSEST TO 100: FIXED A FULL-WINDOW WHITE SCREEN AT THE END OF TWO-PLAYER GAMES (podium emoji clashed with the dice `.face` class) — `2026-12-11-closest-to-100-podium-face-class-clash.md`

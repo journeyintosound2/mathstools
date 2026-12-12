@@ -190,7 +190,19 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
     "/online-quizzes/stage-5/number/index-laws/mixed.html"
   ],
-  "/interactive-tools/stage-5/number/real-numbers/": [],
+  "/interactive-tools/stage-5/number/real-numbers/": [
+    "/worksheet-creators/stage-5/number/real-numbers.html",
+    "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",
+    "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html",
+    "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
+    "/online-quizzes/stage-5/number/real-numbers/mixed.html"
+  ],
+  "/interactive-tools/stage-5/number/real-numbers/?stage=4": [
+    "/worksheet-creators/stage-5/number/real-numbers.html?stage=4",
+    "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",
+    "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html",
+    "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html"
+  ],
   "/interactive-tools/stage-5/algebra/special-products/": [
     "/worksheet-creators/stage-5/algebra/special-products.html",
     "/online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
@@ -273,13 +285,24 @@ window.MMT_TOOL_FAMILIES = {
 
   /* ---- Stage 5 ---- */
   "/interactive-tools/stage-5/algebra/complete-the-square/": [
-    "/worksheet-creators/stage-5/algebra/complete-the-square.html"
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/completed-square-form.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/solve.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1": [
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/completed-square-form.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html"
   ],
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2": [
-    "/worksheet-creators/stage-5/algebra/complete-the-square.html"
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/solve.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html"
   ],
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": [
-    "/worksheet-creators/stage-5/algebra/complete-the-square.html"
+    "/worksheet-creators/stage-5/algebra/complete-the-square.html",
+    "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/": [
     "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",

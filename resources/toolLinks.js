@@ -2725,6 +2725,38 @@ window.MMT_TOOL_LINKS = {
       tags: ["real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "vinculum", "short division", "remainders", "fraction to decimal", "decimal to fraction", "surds", "root 2", "pi", "number line", "stage 4"]
     },
     {
+      title: "Real Numbers — Worksheet Creator (Stage 4)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/real-numbers.html?stage=4",
+      ideas: ["terminating-recurring", "irrational", "fdp-conversions"],
+      note: "The Stage 4 setting: fractions as decimals by short division with the remainder dial printed, terminating or recurring from the denominator's primes, dot notation, decimals that stop as fractions from a place value chart, a fraction, decimal and percentage table, square roots squeezed between whole numbers and decimals, numbers on the number line, a rational or irrational sort and spot the mistake. Sweet to Spicy, with an answer key showing the working.",
+      tags: ["worksheet generator", "printable", "answer key", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "short division", "remainders", "percentages", "square roots", "number line", "stage 4"]
+    },
+    {
+      title: "Real Numbers: Fraction to Decimal (Stage 4)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",
+      ideas: ["terminating-recurring", "fdp-conversions"],
+      note: "For Stage 4, set it at Sweet or Mild: halves to tenths, thirds, eighths, elevenths and sixths as decimals (the digits that repeat are tapped to put dots on them), terminating or recurring, a percentage, which is larger, with the tool's short division and remainder dial beside each question. Saves to the student dashboard.",
+      tags: ["quiz", "stage 4", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "short division", "percentages"]
+    },
+    {
+      title: "Real Numbers: Decimal to Fraction (Stage 4)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html",
+      ideas: ["fdp-conversions", "terminating-recurring"],
+      note: "For Stage 4, set it at Sweet or Mild: decimals with 1 to 3 places as fractions in simplest form from place value, a whole number part, a percentage, spot the mistake (0.375 = 375/100) and one ninths pattern (0.1 recurring = 1/9, so 0.4 recurring = 4/9), with the place value chart beside each question. Medium and Spicy are recurring decimals by shift and subtract (Path). Saves to the student dashboard.",
+      tags: ["quiz", "stage 4", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "place value", "simplest form"]
+    },
+    {
+      title: "Real Numbers: Rational or Irrational? (Stage 4)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
+      ideas: ["irrational"],
+      note: "For Stage 4, set it at Sweet or Mild: a square root between two whole numbers and then between decimals using squares, rational or irrational, pi and 22/7, a point on the number line, sort six numbers, with the tool's number line beside each question. Saves to the student dashboard.",
+      tags: ["quiz", "stage 4", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "square roots", "surds", "pi", "number line"]
+    },
+    {
       title: "Adding and Subtracting Fractions",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/adding-fractions/",
@@ -3559,6 +3591,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["complete the square", "completing the square", "completed square form", "perfect square", "special products", "turning point", "minimum value", "area model", "algebra tiles", "zero pairs", "stage 5", "path"]
     },
     {
+      title: "Complete the Square — Worksheet Creator",
+      kind: "Worksheet creator",
+      url: "/worksheet-creators/stage-5/algebra/complete-the-square.html",
+      ideas: ["special-products"],
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: half the x term and the corner (the strips taken away for a negative x term), the perfect square identity, the corner filled from the ones, completed square form, solve with the two equal squares, the smallest value and turning point, spot the mistake, in context, and the proof of the quadratic formula (Spicy). Steps and pictures fade as the levels climb; positive areas by default, negative examples and a ≠ 1 as options. Exact answers, an answer key with the working, English, Arabic or Farsi.",
+      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "spot the mistake", "answer key", "differentiated", "arabic", "farsi", "stage 5", "path"]
+    },
+    {
+      title: "Complete the Square: Completed Square Form — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/complete-the-square/completed-square-form.html",
+      ideas: ["special-products"],
+      note: "Ten questions, Sweet to Spicy, on completed square form: half the x term and the corner on the area model, x² + 10x + ___ = (x + ___)², the corner filled from the ones, (x + 3)² + 2 in boxes then typed, check by expanding, the missing number, the smallest value and the turning point, work backwards and spot the mistake. Positive areas at Sweet and Mild; negative x terms and halves at Medium; a ≠ 1 and always positive at Spicy. The teaching tool's board beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is checked. Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "complete the square", "completing the square", "completed square form", "perfect square", "special products", "turning point", "minimum value", "area model", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Factorising: the Area Model (Non-monic tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/factorising/?tab=3",
@@ -3748,6 +3796,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["describe-surds"],
       note: "A number is rational when its decimal stops or loops, and the tool shows why in three tabs. Fraction to decimal: short division beside a dial of remainders; only q − 1 remainders aren't 0, so a fraction's decimal has to stop or loop, and it stops only when the bottom is made of 2s and 5s. Decimal to fraction: call it x, line up the repeating tails with 10x, 100x or 1000x and subtract them away (0.27 recurring = 27/99 = 3/11, 0.9 recurring = 1). Where is root 2: build a tilted square of area 2, 5, 10, 13 or 17 and swing its side onto the number line (an exact point), zoom in ten times again and again (the digits never stop or loop), and why root 2 can't be a fraction; pi rolled out; sort six numbers into rational and irrational on one line of real numbers. Your own questions and an optional tempting mistake.",
       tags: ["real numbers", "rational", "irrational", "surds", "recurring decimals", "terminating decimals", "dot notation", "vinculum", "recurring decimal to fraction", "short division", "remainders", "root 2", "pi", "number line", "proof", "stage 5", "path"]
+    },
+    {
+      title: "Real Numbers — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/real-numbers.html",
+      ideas: ["describe-surds"],
+      note: "Printable A4 worksheets from the teaching tool: short division with the remainder dial, stops or repeats from the denominator's primes, dot notation, decimals that stop as fractions (place value), recurring decimals as fractions (shift by one whole block, subtract), a fraction, decimal and percentage table, squeezing a square root, the number line, rational or irrational, exact lengths on a dot grid (the diagonal of a 3 by 2 rectangle is root 13) and spot the mistake. Scaffolds fade by level; Sweet to Spicy; a Stage 4 setting; answer key with the working.",
+      tags: ["worksheet generator", "printable", "answer key", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "recurring decimal to fraction", "surds", "square roots", "exact lengths", "number line", "stage 5", "path"]
+    },
+    {
+      title: "Real Numbers: Fraction to Decimal",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",
+      ideas: ["describe-surds"],
+      note: "Ten questions, Sweet to Spicy: fractions as decimals (tap the digits that repeat to put dots on them), terminating or recurring, why only 2s and 5s stop, the longest a repeating block can be, a numerator that makes it stop, a fraction between two decimals, spot the mistake. The tool's short division and remainder dial beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "short division", "remainders", "percentages", "stage 5", "path"]
+    },
+    {
+      title: "Real Numbers: Decimal to Fraction",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html",
+      ideas: ["describe-surds"],
+      note: "Ten questions, Sweet to Spicy: decimals that stop as fractions from place value, then recurring decimals by shifting and subtracting (which number to multiply by, fill in the working, 0.999… = 1, a part that doesn't repeat, blocks of three), spot the mistake. The tool's place value chart or tapes beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "recurring decimal to fraction", "shift and subtract", "0.999", "stage 5", "path"]
+    },
+    {
+      title: "Real Numbers: Rational or Irrational?",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
+      ideas: ["describe-surds"],
+      note: "Ten questions, Sweet to Spicy: square roots squeezed between whole numbers and decimals, rational or irrational, pi and 22/7, sort six numbers, exact lengths as square roots, a rational number between two roots, why root 2 can't be a fraction, 3 root 5 between whole numbers, products of roots. The tool's number line beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "surds", "square roots", "pi", "exact lengths", "proof", "stage 5", "path"]
+    },
+    {
+      title: "Real Numbers: Mixed",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/real-numbers/mixed.html",
+      ideas: ["describe-surds"],
+      note: "Ten questions mixing all three (3 fractions to decimals, 3 decimals to fractions, 4 rational or irrational), Sweet to Spicy, with the teaching tool's model beside the question or on request. Saves to the student dashboard.",
+      tags: ["quiz", "real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "fraction to decimal", "decimal to fraction", "surds", "stage 5", "path", "mixed"]
     },
     {
       title: "Indices C: Surds and Fractional Indices",
@@ -4377,8 +4465,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet creator",
       url: "/worksheet-creators/stage-5/algebra/complete-the-square.html",
       ideas: ["binomial-monic"],
-      note: "Printable A4 practice: label the area model, fill the two blanks, then write expressions in completed square form. Exact answers — halves, quarters and surds, never a rounded decimal.",
-      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "answer key", "differentiated", "stage 5"]
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: half the x term and the corner (the strips taken away for a negative x term), the perfect square identity, the corner filled from the ones, completed square form, solve with the two equal squares, the smallest value and turning point, spot the mistake, in context, and the proof of the quadratic formula (Spicy). Steps and pictures fade as the levels climb; positive areas by default, negative examples and a ≠ 1 as options. Exact answers, an answer key with the working, English, Arabic or Farsi.",
+      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "spot the mistake", "answer key", "differentiated", "arabic", "farsi", "stage 5", "path"]
     },
   ],
 
@@ -4573,8 +4661,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet creator",
       url: "/worksheet-creators/stage-5/algebra/complete-the-square.html",
       ideas: ["monic-quadratic"],
-      note: "Printable A4 practice that walks the same scaffold as the teaching tool: label the model, fill the two blanks, completed square form, then solve equations with room to work. Answer key included.",
-      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "answer key", "differentiated", "stage 5"]
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: half the x term and the corner (the strips taken away for a negative x term), the perfect square identity, the corner filled from the ones, completed square form, solve with the two equal squares, the smallest value and turning point, spot the mistake, in context, and the proof of the quadratic formula (Spicy). Steps and pictures fade as the levels climb; positive areas by default, negative examples and a ≠ 1 as options. Exact answers, an answer key with the working, English, Arabic or Farsi.",
+      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "spot the mistake", "answer key", "differentiated", "arabic", "farsi", "stage 5", "path"]
+    },
+    {
+      title: "Complete the Square: Solve — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/complete-the-square/solve.html",
+      ideas: ["monic-quadratic"],
+      note: "Ten questions, Sweet to Spicy, on solving by completing the square: add the corner to both sides, the two equal squares, square root both sides for both answers, move the number first, check a solution and spot the mistake (one answer, one side, the sign). Medium negative x terms, exact surds and how many solutions; Spicy a ≠ 1, a rectangle and a number puzzle, and no real solutions. The teaching tool's board beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is checked. Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "complete the square", "completing the square", "quadratic equations", "solving quadratics", "monic", "surds", "exact answers", "no real solutions", "area model", "spot the mistake", "stage 5", "path"]
     },
   ],
 
@@ -4607,8 +4703,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet creator",
       url: "/worksheet-creators/stage-5/algebra/complete-the-square.html",
       ideas: ["quadratic-methods"],
-      note: "Printable A4 practice, monic or with a ≠ 1, ending in turning points and “show it is always positive”. Surds stay exact and every answer is generated, not looked up.",
-      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "answer key", "differentiated", "stage 5"]
+      note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: half the x term and the corner (the strips taken away for a negative x term), the perfect square identity, the corner filled from the ones, completed square form, solve with the two equal squares, the smallest value and turning point, spot the mistake, in context, and the proof of the quadratic formula (Spicy). Steps and pictures fade as the levels climb; positive areas by default, negative examples and a ≠ 1 as options. Exact answers, an answer key with the working, English, Arabic or Farsi.",
+      tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "spot the mistake", "answer key", "differentiated", "arabic", "farsi", "stage 5", "path"]
+    },
+    {
+      title: "Complete the Square: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html",
+      ideas: ["quadratic-methods"],
+      note: "Ten questions at one level, Sweet to Spicy, on both halves of completing the square: completed square form and the smallest value, then solving with exact answers; Spicy adds the proof of the quadratic formula and the discriminant. The teaching tool's board beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is checked. Only the first check scores. Saves to the student dashboard.",
+      tags: ["student quiz", "complete the square", "completing the square", "completed square form", "quadratic equations", "quadratic formula", "proof", "discriminant", "mixed", "stage 5", "path"]
     },
   ],
 
