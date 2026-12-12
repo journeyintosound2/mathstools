@@ -323,7 +323,6 @@ Never write a Tools/related menu by hand. Add: its toolLinks row(s) with `ideas`
 - Adventure tasks — future polish: per-skill selection in the Set-task form (only
   topic-level today — now 14 Stage 4 topics), in-game due-date
   display/overdue handling, more stages/NPCs.
-- Functions runtime: bump **Node 20 → 22** before Oct 2026 (Google deprecation).
 - Consider **App Check**; consider consolidating the 3 Firebase projects later.
 - Old pre-reorg URLs (e.g. `/factor-circles/`) now 404 — add redirects if any were
   widely shared.
