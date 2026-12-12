@@ -132,7 +132,8 @@ window.MMT_SERIES = {
     "name": "Indices",
     "tools": [
       "/interactive-tools/stage-5/number/index-laws/",
-      "/interactive-tools/stage-5/number/powers-ladder/"
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-5/number/real-numbers/"
     ]
   },
   "algebra-5": {
@@ -340,6 +341,7 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/",
+      "/interactive-tools/stage-5/number/real-numbers/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ]
@@ -391,6 +393,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/number/fraction-bar-number-line/": {
     "related": [
+      "/interactive-tools/stage-5/number/real-numbers/",
       "/interactive-tools/stage-4/number/rounding-decimals/",
       "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       "/interactive-tools/stage-5/number/powers-ladder/"
@@ -403,6 +406,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/number/fraction-to-percentage/": {
     "related": [
+      "/interactive-tools/stage-5/number/real-numbers/",
       "/interactive-tools/stage-4/number/rounding-decimals/",
       "/interactive-tools/stage-5/number/simple-interest/",
       "/interactive-tools/stage-5/number/compound-interest/"
@@ -652,6 +656,15 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-5/number/real-numbers/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
   "/interactive-tools/stage-5/number/simple-interest/": {
     "related": [
       "/interactive-tools/stage-4/number/fraction-to-percentage/",
@@ -776,10 +789,6 @@ window.MMT_MENU_TEXT = {
     "small": "MA5-EQU-P-01"
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": {
-    "label": "Negative examples",
-    "small": "Minus x terms, too few ones, one or no real answers"
-  },
-  "/interactive-tools/stage-5/algebra/complete-the-square/?tab=4": {
     "label": "Prove the quadratic formula",
     "small": "MA5-EQU-P-02"
   },
@@ -810,6 +819,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/number/powers-ladder/?stage=4": {
     "label": "Stage 4 version",
     "small": "Down the ladder to the zero index: MA4-IND-C-01"
+  },
+  "/interactive-tools/stage-5/number/real-numbers/?stage=4": {
+    "label": "Stage 4 version",
+    "small": "Decimals that stop or loop, and irrational numbers: MA4-FRC-C-01"
   },
   "/interactive-tools/stage-5/number/powers-ladder/?tab=3": {
     "label": "Letters",

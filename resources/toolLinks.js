@@ -2717,6 +2717,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["fractions", "percentages", "conversion", "number line", "estimation", "recurring", "per cent", "unit fraction"]
     },
     {
+      title: "Real Numbers: Rational or Irrational? (Stage 4)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/real-numbers/?stage=4",
+      ideas: ["terminating-recurring", "irrational", "fdp-conversions"],
+      note: "The Stage 4 version: decimals that stop or loop, and a first look at irrational numbers. Fraction to decimal by short division with a dial of remainders: dividing by 7 can only leave 0 to 6, so the remainder has to stop at 0 or come back and loop; dot or bar notation, and why it stops (only 2s and 5s underneath). Decimals that stop written as a fraction from place value, simplified with prime tiles. Where is root 2: build a square of area 2, swing its side down onto the number line, then zoom in ten times and again to see its digits never stop or loop; pi rolled out as a circle; a sort of rational and irrational numbers on the line. Percentages as an option.",
+      tags: ["real numbers", "rational", "irrational", "terminating decimals", "recurring decimals", "dot notation", "vinculum", "short division", "remainders", "fraction to decimal", "decimal to fraction", "surds", "root 2", "pi", "number line", "stage 4"]
+    },
+    {
       title: "Adding and Subtracting Fractions",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/adding-fractions/",
@@ -3547,7 +3555,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=1",
       ideas: ["special-products"],
-      note: "The perfect square run backwards: x\u00b2 + 6x + 11 becomes (x + 3)\u00b2 + 2 as an area, every piece positive: the missing corner is filled with 9 of the 11 ones (a \u2260 1: from the number outside the bracket), the tempting mistake, and the smallest value as the square shrinks to nothing. A minus x term or too few ones to fill the corner is on the Negative examples tab.",
+      note: "The perfect square run backwards: x\u00b2 + 6x + 11 becomes (x + 3)\u00b2 + 2 as an area, every piece positive: the missing corner is filled with 9 of the 11 ones (a \u2260 1: from the number outside the bracket), and the smallest value as the square shrinks to nothing. A Negative examples switch (off by default) gives minus x terms and too few ones to fill the corner: a negative strip taken away inside the square, or joined on outside it as a negative piece.",
       tags: ["complete the square", "completing the square", "completed square form", "perfect square", "special products", "turning point", "minimum value", "area model", "algebra tiles", "zero pairs", "stage 5", "path"]
     },
     {
@@ -3733,6 +3741,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-IND-P-02": [
+    {
+      title: "Real Numbers: Rational or Irrational?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/real-numbers/",
+      ideas: ["describe-surds"],
+      note: "A number is rational when its decimal stops or loops, and the tool shows why in three tabs. Fraction to decimal: short division beside a dial of remainders; only q − 1 remainders aren't 0, so a fraction's decimal has to stop or loop, and it stops only when the bottom is made of 2s and 5s. Decimal to fraction: call it x, line up the repeating tails with 10x, 100x or 1000x and subtract them away (0.27 recurring = 27/99 = 3/11, 0.9 recurring = 1). Where is root 2: build a tilted square of area 2, 5, 10, 13 or 17 and swing its side onto the number line (an exact point), zoom in ten times again and again (the digits never stop or loop), and why root 2 can't be a fraction; pi rolled out; sort six numbers into rational and irrational on one line of real numbers. Your own questions and an optional tempting mistake.",
+      tags: ["real numbers", "rational", "irrational", "surds", "recurring decimals", "terminating decimals", "dot notation", "vinculum", "recurring decimal to fraction", "short division", "remainders", "root 2", "pi", "number line", "proof", "stage 5", "path"]
+    },
     {
       title: "Indices C: Surds and Fractional Indices",
       kind: "Student quiz",
@@ -4549,16 +4565,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=2",
       ideas: ["monic-quadratic"],
-      note: "Solve by completing the square, as a balance: the corner is added to both sides, the right side becomes a square too, and square rooting both sides gives two answers with every piece positive (a positive x term and a positive number on the right). Whole-number and surd answers; one answer, no real solutions and minus x terms are on the Negative examples tab; a \u2260 1 divided out first; the one-side and one-answer mistakes; and another way through the difference of two squares.",
+      note: "Solve by completing the square, as a balance: the corner is added to both sides, the right side becomes a square too, and square rooting both sides gives two answers with every piece positive (a positive x term and a positive number on the right). Whole-number and surd answers; a Negative examples switch (off by default) adds minus x terms, a negative number on the right, one answer and no real solutions; a \u2260 1 divided out first; the one-side and one-answer mistakes; and another way through the difference of two squares.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "monic", "roots", "positive and negative b", "second solution", "stage 5"]
-    },
-    {
-      title: "Complete the Square (Negative examples tab)",
-      kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3",
-      ideas: ["monic-quadratic"],
-      note: "Completing the square when some of the area is negative: a minus x term (x\u00b2 \u2212 6x), too few ones to fill the corner (a zero pair), a negative number on the right, one answer or no real solutions. A switch draws a negative strip either taken away inside the square or joined on outside it as a negative piece, with the corner (\u22123)(\u22123) = +9 positive.",
-      tags: ["complete the square", "completing the square", "negative areas", "negative coefficients", "zero pairs", "algebra tiles", "area model", "quadratic equations", "no real solutions", "stage 5", "path"]
     },
     {
       title: "Complete the Square — Worksheet Creator",
@@ -4589,7 +4597,7 @@ window.MMT_TOOL_LINKS = {
     {
       title: "Complete the Square (Prove the formula tab)",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=4",
+      url: "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3",
       ideas: ["quadratic-methods"],
       note: "The same moves on ax\u00b2 + bx + c = 0: take c across, divide by a, complete the square, one fraction over 4a\u00b2, square root both sides, and the quadratic formula lands; then the discriminant as the area of the square on the right (two, one or no real answers). The Solve tab does it with numbers.",
       tags: ["complete the square", "quadratic", "quadratic equations", "algebra tiles", "area model", "manipulatives", "solving quadratics", "quadratic formula", "proof", "derivation", "discriminant", "non-monic", "stage 5"]
