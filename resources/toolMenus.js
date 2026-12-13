@@ -84,10 +84,11 @@ window.MMT_SERIES = {
     ]
   },
   "equations": {
-    "name": "Equations on the double number line",
+    "name": "Solving equations",
     "tools": [
       "/interactive-tools/stage-4/algebra/double-numberline/",
-      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
+      "/interactive-tools/stage-5/algebra/keep-it-true/"
     ]
   },
   "linear": {
@@ -277,6 +278,32 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/algebra/complete-the-square/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/keep-it-true/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/algebra/algebraic-fractions/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-5/algebra/equations-a.html",
+        "label": "Equations A quiz",
+        "small": "Whole topic: three steps, one fraction, word problems and formulas"
+      },
+      {
+        "href": "/online-quizzes/stage-4/algebra/multi-step-equations/fractions-harder.html",
+        "label": "Fractions and harder equations quiz",
+        "small": "Write the working = under =, a move under each side"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/algebra/equations-a/",
+        "label": "Equations A worksheet creator",
+        "small": "Whole topic, with an answer key and reasons"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
@@ -732,6 +759,10 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
     "label": "Multi-Step Equations"
+  },
+  "/interactive-tools/stage-5/algebra/keep-it-true/": {
+    "label": "Keep It True",
+    "small": "Solve equations: the same move on both sides"
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "label": "Like Terms: Number Groups"

@@ -4744,6 +4744,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "linear equations", "algebraic fractions", "word problems"]
     },
     {
+      title: "Keep It True: Solving Equations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/keep-it-true/",
+      ideas: ["three-steps", "one-fraction", "word-problems"],
+      note: "Every move is done to both sides, so every line of working stays true. Starts on the Stage 4 double number line, then moves over to the written working: = under =, each move a pill under both sides. Choose each move yourself (divide first or expand first?), or type your own. Clear fractions by multiplying every term by the LCD; write equations from word problems with bar models; substitute into formulas. Still true? checks the answer in the first equation, and Many paths compares two ways to the same answer.",
+      tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
@@ -4841,6 +4849,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/equations-c/",
       note: "Path outcome. Covers solve linear equations involving algebraic fractions and equations of more than 3 steps; rearrange literal equations; solve quadratic equations using a variety of methods; solve linear simultaneous equations, both algebraically and graphically. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
+    },
+    {
+      title: "Keep It True (Clear the fractions tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/keep-it-true/?tab=2",
+      ideas: ["fractions-more-steps"],
+      note: "Equations with algebraic fractions: find the lowest common denominator, multiply every term on both sides by it, then expand, collect and solve. Two fractions, a fraction each side, and equations of more than 3 steps; the tempting mistake (only the fractions multiplied) is in Settings.",
+      tags: ["equations", "algebraic fractions", "lowest common denominator", "more than 3 steps", "solving"]
     },
     {
       title: "Complete the Square (Prove the formula tab)",
