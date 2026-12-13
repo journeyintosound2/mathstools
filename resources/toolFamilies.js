@@ -197,7 +197,14 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
     "/online-quizzes/stage-5/number/real-numbers/mixed.html"
   ],
-  "/interactive-tools/stage-5/number/surds/": [],
+  "/interactive-tools/stage-5/number/surds/": [
+    "/worksheet-creators/stage-5/number/surds.html",
+    "/online-quizzes/stage-5/number/surds/roots-and-simplify.html",
+    "/online-quizzes/stage-5/number/surds/add-and-subtract.html",
+    "/online-quizzes/stage-5/number/surds/multiply-and-divide.html",
+    "/online-quizzes/stage-5/number/surds/expand.html",
+    "/online-quizzes/stage-5/number/surds/mixed.html"
+  ],
   "/interactive-tools/stage-5/number/real-numbers/?stage=4": [
     "/worksheet-creators/stage-5/number/real-numbers.html?stage=4",
     "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",

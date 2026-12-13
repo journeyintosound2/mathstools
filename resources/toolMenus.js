@@ -683,20 +683,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/number-groups/",
       "/interactive-tools/stage-4/number/factor-circles/",
       "/interactive-tools/stage-5/algebra/complete-the-square/"
-    ],
-    "practise": [
-      {
-        "href": "/online-quizzes/stage-5/number/indices-c.html",
-        "kind": "quiz",
-        "label": "Indices C: Surds and Fractional Indices quiz",
-        "small": "Whole-topic quiz: simplifying, the four operations, rationalising"
-      },
-      {
-        "href": "/worksheet-creators/stage-5/number/indices-c/",
-        "kind": "worksheet",
-        "label": "Indices C: Surds and Fractional Indices worksheet",
-        "small": "Whole-topic worksheet with an answer key"
-      }
     ]
   },
   "/interactive-tools/stage-5/number/simple-interest/": {
@@ -1146,6 +1132,26 @@ window.MMT_MENU_TEXT = {
     "label": "Rational or Irrational?",
     "small": "Square roots on the number line, exact lengths, why root 2"
   },
+  "/online-quizzes/stage-5/number/surds/add-and-subtract.html": {
+    "label": "Add and Subtract",
+    "small": "Like surds, simplify first, lengths end to end"
+  },
+  "/online-quizzes/stage-5/number/surds/expand.html": {
+    "label": "Expand",
+    "small": "The area model, perfect squares, the difference of two squares"
+  },
+  "/online-quizzes/stage-5/number/surds/mixed.html": {
+    "label": "Mixed",
+    "small": "All four parts together"
+  },
+  "/online-quizzes/stage-5/number/surds/multiply-and-divide.html": {
+    "label": "Multiply, Divide and Rationalise",
+    "small": "Lengths make an area, the missing side, root b over root b"
+  },
+  "/online-quizzes/stage-5/number/surds/roots-and-simplify.html": {
+    "label": "Roots and Simplify",
+    "small": "Square roots, surd or not, cut the square to simplify"
+  },
   "/online-quizzes/stage-5/number/simple-interest.html": {
     "label": "Student quiz",
     "small": "Ten questions, Sweet to Spicy, with these number lines and a calculator"
@@ -1337,6 +1343,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/number/real-numbers.html?stage=4": {
     "label": "Worksheet creator",
     "small": "Stage 4 setting: decimals that stop or loop, square roots, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/surds.html": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets from the tool, Sweet to Spicy, with an answer key"
   },
   "/worksheet-creators/stage-5/number/simple-interest.html": {
     "label": "Worksheet creator",

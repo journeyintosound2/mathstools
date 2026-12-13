@@ -3838,6 +3838,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["surds", "expanding surds", "binomial products", "perfect squares", "difference of two squares", "area model", "stage 5", "path"]
     },
     {
+      title: "Surds — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/surds.html",
+      ideas: ["describe-surds", "surd-problems"],
+      note: "Printable A4 worksheets from the teaching tool, on its one picture (root x is the side of a square of area x): square roots between whole numbers, simplify by cutting the square into equal squares (root 72 = 6 root 2) and back to one root, add and subtract as lengths end to end, multiply as lengths that make an area (2 root 3 × 4 root 5 = 8 root 15), divide to find the missing side, rationalise the denominator, expand with the area model, perfect squares and the difference of two squares, spot the mistake, exact lengths (Pythagoras, a square of area 50, which triangles are right-angled) and fluency. The pictures and boxes fade by level; Sweet to Spicy; answer key with the working and a reason.",
+      tags: ["worksheet generator", "printable", "answer key", "surds", "square roots", "simplifying surds", "entire surds", "adding surds", "subtracting surds", "multiplying surds", "dividing surds", "rationalising the denominator", "expanding surds", "binomial products", "perfect squares", "difference of two squares", "exact lengths", "pythagoras", "area model", "stage 5", "path"]
+    },
+    {
+      title: "Surds: Roots and Simplify",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/surds/roots-and-simplify.html",
+      ideas: ["describe-surds", "surd-problems"],
+      note: "Ten questions, Sweet to Spicy: square roots between whole numbers, surd or not, (root 7) squared, simplify root 72 as 6 root 2, back to one root (3 root 5 = root 45), comparing surds, exact lengths on dot paper, working backwards, spot the mistake. Answers typed in a maths box with a root key (r starts a root, → comes out). The tool's square beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "surds", "square roots", "simplifying surds", "entire surds", "irrational", "exact lengths", "stage 5", "path"]
+    },
+    {
+      title: "Surds: Add and Subtract",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/surds/add-and-subtract.html",
+      ideas: ["surd-problems"],
+      note: "Ten questions, Sweet to Spicy: like surds, simplify first (root 8 + root 18 = 5 root 2), some like and some not, root 2 + root 3 isn't root 5, whole numbers in the mix, perimeters, the missing surd, spot the mistake. The tool's lengths end to end beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "surds", "adding surds", "subtracting surds", "like surds", "simplifying surds", "stage 5", "path"]
+    },
+    {
+      title: "Surds: Multiply, Divide and Rationalise",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/surds/multiply-and-divide.html",
+      ideas: ["surd-problems"],
+      note: "Ten questions, Sweet to Spicy: root a × root b, 2 root 3 × 4 root 5, (2 root 3) squared, dividing (the missing side), rationalising (a fraction typed top over bottom; 1/root 2 = root 2/2), a root b over c root d, areas, working backwards, spot the mistake. The tool's rectangle or fraction tiles beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "surds", "multiplying surds", "dividing surds", "rationalising the denominator", "area model", "stage 5", "path"]
+    },
+    {
+      title: "Surds: Expand",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/surds/expand.html",
+      ideas: ["surd-problems"],
+      note: "Ten questions, Sweet to Spicy: one bracket, two brackets, perfect squares, the difference of two squares (the surds cancel), areas, working backwards, spot the mistake. The tool's area model beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "surds", "expanding surds", "binomial products", "perfect squares", "difference of two squares", "area model", "stage 5", "path"]
+    },
+    {
+      title: "Surds: Mixed",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/surds/mixed.html",
+      ideas: ["describe-surds", "surd-problems"],
+      note: "Ten questions mixing all four (2 roots and simplify, 2 add and subtract, 3 multiply, divide and rationalise, 3 expand), Sweet to Spicy, with the teaching tool's model beside the question or on request. Saves to the student dashboard.",
+      tags: ["quiz", "surds", "simplifying surds", "adding surds", "multiplying surds", "rationalising the denominator", "expanding surds", "stage 5", "path", "mixed"]
+    },
+    {
       title: "The Powers Ladder: Between the rungs",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/powers-ladder/?tab=4",

@@ -38,6 +38,7 @@ MAP = {
   'special-products': ('worksheet-creators/stage-5/algebra/special-products.html', 'sp'),
   'index-laws': ('worksheet-creators/stage-5/number/index-laws.html', 'il'),
   'real-numbers': ('worksheet-creators/stage-5/number/real-numbers.html', 'rn'),
+  'surds': ('worksheet-creators/stage-5/number/surds.html', 'su'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

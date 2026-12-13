@@ -2766,7 +2766,7 @@ function focusAnswer(){
   if(el && !("ontouchstart" in window)) el.focus({ preventScroll:true });
 }
 function settle(it, ok){
-  it.settled = true; it.correct = ok;
+  it.settled = true; it.correct = ok; it.seen = true;     /* or the next paint restarts a model that was gated at Medium */
   if(it.mq){
     if(MQ !== it) loadModel(it, true);
     quizSteps(); hintKey = ""; tlKey = "";
