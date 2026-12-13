@@ -3,9 +3,10 @@
  * (Pure data + pure functions: no audio, no import.meta, so the headless checks
  * can import it. The player itself is ui/effects/music.js.)
  *
- * Each world can have ONE looping track. Tracks are original music composed and
- * rendered for the game (see "DONE (2026-12-13) — MUSIC" in CLAUDE.md), so they
- * carry no licence. Files live in public/music/ in two encodings:
+ * Each world has ONE looping track, its own genre, key, tempo and instruments,
+ * and every tune quotes the Island Holiday hook somewhere (the game's motif).
+ * Tracks are original music composed and synthesised for the game (see the two
+ * "MUSIC" DONE sections in CLAUDE.md), so they carry no licence. Files live in public/music/ in two encodings:
  *   .webm  Opus ~64 kbps (smallest; Chrome, Edge, Firefox, newer Safari)
  *   .mp3   ~120 kbps     (plays everywhere — the fallback, e.g. older iPads)
  *
@@ -27,14 +28,110 @@ export const MUSIC_TRACKS = {
     loopEnd: 77.3,
     bpm: 100,
     bars: 32,
-    // per-track trim (1 = as mastered, -16 LUFS)
+    // per-track trim (1 = as mastered, -16 LUFS; the Lodge + Quotient Temple are -17)
+    level: 1,
+  },
+  "snowflake-waltz": {
+    // Snowball Sums — a skating waltz: celesta, glockenspiel, pizzicato, sleigh bells, flute
+    title: "Snowflake Waltz",
+    files: { webm: "music/snowflake-waltz.webm", mp3: "music/snowflake-waltz.mp3" },
+    loopStart: 0.5,
+    loopEnd: 58.1,
+    bpm: 150,
+    bars: 48,
+    beatsPerBar: 3,
+    level: 1,
+  },
+  "cocoa-by-the-fire": {
+    // The Lodge — cosy brushed swing: vibraphone, electric piano, walking bass
+    title: "Cocoa by the Fire",
+    files: { webm: "music/cocoa-by-the-fire.webm", mp3: "music/cocoa-by-the-fire.mp3" },
+    loopStart: 0.5,
+    loopEnd: 64.5,
+    bpm: 90,
+    bars: 24,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "molten-stomp": {
+    // Magma Multiples — a bouncy minor romp: brass stabs, tuba, marimba, taiko
+    title: "Molten Stomp",
+    files: { webm: "music/molten-stomp.webm", mp3: "music/molten-stomp.mp3" },
+    loopStart: 0.5,
+    loopEnd: 64.5,
+    bpm: 120,
+    bars: 32,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "hay-bale-hoedown": {
+    // Fraction Farm — bluegrass: banjo rolls, whistle, guitar, mandolin, washboard
+    title: "Hay Bale Hoedown",
+    files: { webm: "music/hay-bale-hoedown.webm", mp3: "music/hay-bale-hoedown.mp3" },
+    loopStart: 0.5,
+    loopEnd: 64.5,
+    bpm: 120,
+    bars: 32,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "canopy-calls": {
+    // Emerald Jungle — kalimba, pan flute, congas, log drums, birds
+    title: "Canopy Calls",
+    files: { webm: "music/canopy-calls.webm", mp3: "music/canopy-calls.mp3" },
+    loopStart: 0.5,
+    loopEnd: 80.5,
+    bpm: 96,
+    bars: 32,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "recess-rush": {
+    // Retrieval Practice Playground — sunny indie-pop: glockenspiel hook, guitar, drum kit
+    title: "Recess Rush",
+    files: { webm: "music/recess-rush.webm", mp3: "music/recess-rush.mp3" },
+    loopStart: 0.5,
+    loopEnd: 64.5,
+    bpm: 120,
+    bars: 32,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "caravan-of-times": {
+    // Timestable Temple — maqam Hijaz: ney, oud, qanun, darbuka maqsum
+    title: "Caravan of Times",
+    files: { webm: "music/caravan-of-times.webm", mp3: "music/caravan-of-times.mp3" },
+    loopStart: 0.5,
+    loopEnd: 77.3,
+    bpm: 100,
+    bars: 32,
+    beatsPerBar: 4,
+    level: 1,
+  },
+  "hall-of-the-seal": {
+    // Quotient Temple — puzzle-temple mystery: harp, pizzicato, choir, flute
+    title: "Hall of the Seal",
+    files: { webm: "music/hall-of-the-seal.webm", mp3: "music/hall-of-the-seal.mp3" },
+    loopStart: 0.5,
+    loopEnd: 72.5,
+    bpm: 80,
+    bars: 24,
+    beatsPerBar: 4,
     level: 1,
   },
 };
 
-/** Which track each world plays. Worlds without an entry are silent (for now). */
+/** Which track each world plays (every world has one — MU2 checks it). */
 export const REGION_MUSIC = {
   "island-1": "island-holiday",
+  "snow-sums": "snowflake-waltz",
+  cabin: "cocoa-by-the-fire",
+  "magma-multiples": "molten-stomp",
+  "farm-parts-whole": "hay-bale-hoedown",
+  "emerald-jungle": "canopy-calls",
+  schoolyard: "recess-rush",
+  "sunstone-desert": "caravan-of-times",
+  "quotient-temple": "hall-of-the-seal",
 };
 
 export const MUSIC_DEFAULTS = {

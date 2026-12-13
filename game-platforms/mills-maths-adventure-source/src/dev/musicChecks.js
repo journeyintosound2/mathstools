@@ -30,7 +30,7 @@ export function runMusicChecks() {
       if (!(t.loopStart >= 0.25)) bad.push(`${id}: loopStart ${t.loopStart} leaves no padding`);
       if (!(len > 20)) bad.push(`${id}: loop ${len}s`);
       for (const sr of [44100, 48000]) if (!near(len * sr, Math.round(len * sr), 1e-4)) bad.push(`${id}: ${len}s is not whole samples at ${sr}`);
-      if (t.bpm && t.bars && !near(len, (t.bars * 4 * 60) / t.bpm, 1e-6)) bad.push(`${id}: ${len}s ≠ ${t.bars} bars at ${t.bpm} BPM`);
+      if (t.bpm && t.bars && !near(len, (t.bars * (t.beatsPerBar || 4) * 60) / t.bpm, 1e-6)) bad.push(`${id}: ${len}s ≠ ${t.bars} bars at ${t.bpm} BPM`);
       if (!(t.level > 0 && t.level <= 1.5)) bad.push(`${id}: level ${t.level}`);
     }
     push("MU1 Music: every track has both files and a gapless loop (whole samples at 44.1 + 48 kHz, inside its padding)", !bad.length, bad.join("; ") || `${Object.keys(MUSIC_TRACKS).length} track(s)`);
@@ -40,7 +40,12 @@ export function runMusicChecks() {
   {
     const bad = Object.entries(REGION_MUSIC).filter(([r, t]) => !REGIONS[r] || !MUSIC_TRACKS[t]).map(([r, t]) => `${r}→${t}`);
     const island = musicTrackFor(DEFAULT_REGION_ID) === "island-holiday";
-    push("MU2 Music: every world → track entry is real, and Number Island plays Island Holiday", !bad.length && island, bad.join(", ") || "ok");
+    const silent = Object.keys(REGIONS).filter((r) => !REGION_MUSIC[r]);
+    const tracks = new Set(Object.values(REGION_MUSIC));
+    const unused = Object.keys(MUSIC_TRACKS).filter((t) => !tracks.has(t));
+    push("MU2 Music: every world has its own real track (Number Island plays Island Holiday), no track unused",
+      !bad.length && island && !silent.length && !unused.length && tracks.size === Object.keys(REGION_MUSIC).length,
+      [bad.length && `bad ${bad.join(", ")}`, silent.length && `silent ${silent.join(", ")}`, unused.length && `unused ${unused.join(", ")}`].filter(Boolean).join("; ") || `${tracks.size} worlds, ${tracks.size} tracks`);
   }
 
   // MU3 — the rules: nothing before a tap or when off; silent (but kept) in a
@@ -54,7 +59,7 @@ export function runMusicChecks() {
     const hidden = musicTarget({ ...base, hidden: true });
     const talk = musicTarget({ ...base, dialogue: true });
     const round = musicTarget({ ...base, challenge: true, dialogue: true });
-    const farm = musicTarget({ ...base, regionId: "farm-parts-whole" });
+    const farm = musicTarget({ ...base, regionId: "no-such-world" });
     const zero = musicTarget({ ...base, volume: 0 });
     let mono = true;
     for (let v = 0; v < 1; v += 0.05) if (volumeToGain(v + 0.05) < volumeToGain(v)) mono = false;
@@ -64,7 +69,8 @@ export function runMusicChecks() {
       && hidden.trackId === "island-holiday" && hidden.gain === 0
       && near(talk.gain, full.gain * MUSIC_DUCK.dialogue) && near(round.gain, full.gain * MUSIC_DUCK.challenge)
       && round.gain < talk.gain && talk.gain < full.gain
-      && farm.trackId === null && zero.gain === 0 && mono;
+      && farm.trackId === null && zero.gain === 0 && mono
+      && musicTarget({ ...base, regionId: "farm-parts-whole" }).trackId === "hay-bale-hoedown";
     push("MU3 Music: plays only after a tap + when on; silent in a hidden tab; dips for talk, more for a challenge round", ok,
       `full ${full.gain.toFixed(3)} talk ${talk.gain.toFixed(3)} round ${round.gain.toFixed(3)} hidden ${hidden.gain}`);
   }

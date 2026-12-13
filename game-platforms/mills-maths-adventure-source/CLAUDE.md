@@ -12,6 +12,15 @@
 > `src/game/demo/registry.js` — DM1–DM5 fail without it. It is part of
 > "done". See "Challenge demos" under Rules of thumb for the checklist.
 
+> **NEW (built 2026-12-13, night): MUSIC FOR EVERY WORLD.** Eight more original
+> tunes, one per world, each its own genre and instruments, all quoting the
+> Island Holiday hook (the game's motif): Snowflake Waltz (snow), Cocoa by the
+> Fire (Lodge), Molten Stomp (Magma), Hay Bale Hoedown (farm), Canopy Calls
+> (jungle), Recess Rush (Playground), Caravan of Times (Timestable Temple),
+> Hall of the Seal (Quotient Temple). Same gapless pipeline; the player now
+> keeps at most two decoded tracks. See "DONE (2026-12-13, night) — MUSIC FOR
+> EVERY WORLD". **715 checks (MU2 now: every world has its own track).**
+
 > **NEW (built 2026-12-13, evening): MUSIC — Number Island has its own theme.**
 > "Island Holiday": an original tropical loop (steel pan, ukulele, marimba,
 > congas; F major, 100 BPM, 76.8 s) composed + synthesised from scratch, so no
@@ -316,6 +325,63 @@
 > interactive plot-a-point input mode (tap the Cartesian grid) · Stage 5
 > depth (still only 2 sample skills) · more Stage 4 topics (Area extension)
 > · a DevPanel gallery to eyeball every new diagram/chart at once.
+
+## DONE (2026-12-13, night) — MUSIC FOR EVERY WORLD
+
+Jeff: "carefully look at the theme of each world and design tunes for each of
+them. Playful, fun and … professionally polished. Take your time to research
+the theme, design each tune and implement."
+
+**Design.** Each world's tune comes from its own brief (this file's world
+sections) and the platformers Jeff named for them (Banjo-Kazooie, SM64, Zelda):
+its own genre, key, tempo and instrument family, a form with a contrasting
+bridge and a breakdown that turns back into bar 1, and — like Banjo-Kazooie's
+one melody re-dressed per world — a CAMEO of the Island Holiday hook (5-1-3-2-1-3
+of the key) in every tune, so the soundtrack sounds like one game.
+
+| World | Track (file slug) | Genre / instruments | Key · tempo · loop |
+|---|---|---|---|
+| snow-sums | Snowflake Waltz (`snowflake-waltz`) | skating waltz for the frozen pond: celesta + glock tune, pizzicato oom-pah-pah, sleigh bells, flute bridge, harp glissandos, music-box breakdown | G, 3/4, 150 · 57.6 s |
+| cabin | Cocoa by the Fire (`cocoa-by-the-fire`) | cosy brushed swing: vibraphone, electric piano comping, walking bass, brushes; the bridge quotes the hook verbatim (same key) | F, swing, 90 · 64 s · -17 LUFS |
+| magma-multiples | Molten Stomp (`molten-stomp`) | bouncy volcano romp: brass-stab hook, tuba oom-pah, marimba "bubbling lava" 16ths, taiko, claps, heroic horn bridge in F, log-drum breakdown, timpani roll | D minor, 120 · 64 s |
+| farm-parts-whole | Hay Bale Hoedown (`hay-bale-hoedown`) | bluegrass: whistled tune, banjo forward rolls, guitar boom-chick, upright bass, mandolin chops, washboard; banjo-led B part | G, 120 · 64 s |
+| emerald-jungle | Canopy Calls (`canopy-calls`) | jungle groove: pan flute over kalimba ostinato, congas + bongos, log drums, marimba bridge over an "oo" choir, birdsong, rain-stick sweeps | E Dorian, 96 · 80 s |
+| schoolyard | Recess Rush (`recess-rush`) | sunny indie-pop: glockenspiel hook (whistled 2nd time), chorused clean guitar, electric piano, kit + claps; the bridge opens on a "ding-dong" school chime and builds with a snare roll | D, 120 · 64 s |
+| sunstone-desert | Caravan of Times (`caravan-of-times`) | maqam Hijaz (authentic, not cartoon): ney + oud (tremolo) tunes, qanun runs, darbuka MAQSUM / baladi, riq, frame drum, D/A drone, finger cymbals | D Hijaz, 100 · 76.8 s |
+| quotient-temple | Hall of the Seal (`hall-of-the-seal`) | mysterious puzzle temple: harp ostinato, sneaky pizzicato motif, Phrygian Eb, flute over an "aah" choir, temple bell, heartbeat frame drum, glock "solved" sparkles | D minor, 80 · 72 s · -17 LUFS |
+
+**Engine (`tools/music/`).** `engine.py` is the island pipeline made generic:
+circular render (tails fold onto bar 1; filters / compressor / limiter run
+with wrap-around pre-roll; reverb + echo are circular convolutions), per-part
+EQ + target levels, a numpy EBU R128 meter (checked against ffmpeg: -16.04 vs
+-16.0) driving the final gain, limiter at -1.2 dB, a seam check, a harmony
+audit (out-of-key notes, long / strong-beat notes a semitone off the chord)
+and the padded Opus + MP3 + preview. `instruments2.py` adds ~30 instruments
+(all tuned within 0.4 cents, the qanun's paired strings excepted);
+`theory.py` voices chords with smooth voice leading. Every tune: seamless,
+audit clean, -16 (or -17) LUFS. Deterministic — a clean copy re-renders the
+same audio. `./build_worlds.sh [module]`.
+
+**Sizes.** Opus 0.56–0.80 MB, MP3 0.80–1.27 MB per world (public/music: 6.3 MB
+Opus + 8.7 MB MP3 in all; a device downloads only the worlds it visits, in one
+format, after the first tap).
+
+**Player change (`ui/effects/music.js`).** Decoded audio is ~30 MB a track, so
+switching worlds now keeps only the new track and the one just left (instant
+if you hop straight back through the gate) and frees that one after 45 s; a
+track that finishes loading after the student moved on is freed too. Verified
+in a browser tour of all nine worlds (incl. snow → Lodge → snow and the desert
+↔ Quotient Temple): each plays its own tune with the right loop window, one
+download each (a long-left track is re-read from the cache on return), never
+more than two decoded.
+
+**Registry (`data/music/musicTracks.js`).** Eight new `MUSIC_TRACKS` entries
+(with `beatsPerBar` — the waltz is 3) and a `REGION_MUSIC` line for every
+world. MU1 uses `beatsPerBar`; MU2 now fails if any world is silent or a
+track unused; MU3 checks the farm plays its hoedown.
+
+**Next:** Jeff listens (sampler: `Claude outputs/World Music Sampler.mp3`) and
+plays; any tune can be re-voiced, re-tempoed or re-mixed in its module.
 
 ## DONE (2026-12-13, evening) — MUSIC: a looping theme for Number Island (the prototype)
 

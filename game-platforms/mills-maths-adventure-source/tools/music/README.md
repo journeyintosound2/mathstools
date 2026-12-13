@@ -1,8 +1,34 @@
 # Game music — composer + renderer
 
 The world music is original, composed and synthesised here, with no samples
-and no licences to track. The track today is **Island Holiday** (Number
-Island): F major, 100 BPM, 32 bars, a 76.8 s gapless loop.
+and no licences to track. Nine tracks, one per world (each quotes the Island
+Holiday hook somewhere — the game's motif):
+
+| World | Track | Module | Style |
+|---|---|---|---|
+| Number Island | Island Holiday | `score.py` + `render.py` (`./build.sh`) | calypso: steel pan, uke, marimba — F, 100 |
+| Snowball Sums | Snowflake Waltz | `snow_waltz.py` | skating waltz: celesta, glock, pizz, sleigh bells, flute — G, 3/4, 150 |
+| The Lodge | Cocoa by the Fire | `lodge_swing.py` | brushed swing: vibes, electric piano, walking bass — F, 90 |
+| Magma Multiples | Molten Stomp | `magma_stomp.py` | brass stabs, tuba, marimba, taiko — D minor, 120 |
+| Fraction Farm | Hay Bale Hoedown | `farm_hoedown.py` | bluegrass: banjo rolls, whistle, guitar, mandolin — G, 120 |
+| Emerald Jungle | Canopy Calls | `jungle_canopy.py` | kalimba, pan flute, congas, log drums, birds — E Dorian, 96 |
+| Playground | Recess Rush | `playground_pop.py` | indie-pop: glock hook, guitar, drum kit — D, 120 |
+| Timestable Temple | Caravan of Times | `desert_caravan.py` | maqam Hijaz: ney, oud, qanun, darbuka maqsum — D, 100 |
+| Quotient Temple | Hall of the Seal | `quotient_temple.py` | harp, pizzicato, choir, flute, temple bell — D minor, 80 |
+
+The eight world tunes use the generic engine: `engine.py` (circular render,
+mix, reverb/echo buses, EBU R128 loudness to -16 LUFS (-17 for the Lodge and
+the temple), limiter, harmony audit, seam check, padded Opus + MP3 + a
+preview), `instruments2.py` (~30 more instruments: glockenspiel, celesta,
+vibraphone, kalimba, log drum, chime, sleigh bells, triangle, finger cymbals,
+plucked strings (nylon, steel, banjo, harp, pizzicato, oud, qanun, mandolin,
+electric), winds (whistle, pan flute, flute, ney, ocarina), brass (stab,
+horn, tuba), electric piano, choir, string pad, drone, snare, brushes,
+hi-hat, clap, taiko, timpani, darbuka, riq, frame drum, woodblock,
+washboard, birdsong, rain stick) and `theory.py` (chords, voice-led
+voicings, the bar-checked melody parser, the clash audit). `analyze.py
+<module>` draws a spectrogram + section loudness. `./build_worlds.sh
+[module…]` renders and encodes them.
 
 | File | What it is |
 |---|---|
@@ -23,6 +49,9 @@ preview.mp3`, then copy `out/island-holiday.webm` and `.mp3` into
 Keep the loop a whole number of samples at 44.1 kHz AND 48 kHz (a length in
 whole multiples of 1/300 s, e.g. 100 BPM with any whole number of bars).
 
-**A new world's track:** copy `score.py` to a new file and give it its own key,
-tempo, instruments and form; point `render.py` at it; add the track to
-`MUSIC_TRACKS` and the world to `REGION_MUSIC` in `src/data/music/musicTracks.js`.
+**A new world's track:** copy one of the world modules (e.g. `magma_stomp.py`):
+TITLE, SLUG, BPM, BPB, BARS, CHORDS, the melody lines, MIX and `compose(r)`;
+run `./build_worlds.sh your_module`; add the track to `MUSIC_TRACKS` and the
+world to `REGION_MUSIC` in `src/data/music/musicTracks.js` (MU1/MU2 check it).
+To change an existing track, give the file a new name — the site's service
+worker serves its cached copy first.

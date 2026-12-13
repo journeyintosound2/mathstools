@@ -10,8 +10,8 @@
  *    Opus decode fails.
  *  - Fades in when you arrive, fades out when you leave a world, dips under
  *    conversations and challenge rounds, goes silent while the tab is hidden.
- *  - Only the current track (plus one just-left one, for a quick return) is kept
- *    decoded; a world with no music frees it after a while.
+ *  - Only the current track (plus the one just left, for a quick return through
+ *    a gate) stays decoded (~30 MB each); the one left behind is freed after 45 s.
  *  - Data saver (navigator.connection.saveData) starts with music off (the
  *    default lives in uiStore); the student can still switch it on.
  *
@@ -82,6 +82,7 @@ function load(id) {
         const buf = await fetchDecode(st.ctx, BASE + t.files[fmt]);
         st.buffers.set(id, buf);
         st.format[id] = fmt;
+        if (st.wanted !== id) scheduleRelease();     // the student moved on while it loaded
         return buf;
       } catch (e) {
         if (import.meta.env.DEV) console.warn("[music]", fmt, "failed:", e && e.message);
@@ -172,15 +173,18 @@ function update() {
 
   if (target.trackId === st.wanted) return;
   st.wanted = target.trackId;
+  const prevId = st.playing ? st.playing.id : null;
   if (st.playing && st.playing.id !== target.trackId) {
     fadeOutAndStop(st.playing);
     st.playing = null;
   }
-  if (!target.trackId) {
-    scheduleRelease();
-    return;
+  // Memory: a decoded track is ~30 MB. Keep only the new one and the one just
+  // left (so hopping back through a gate is instant); the old one goes after 45 s.
+  for (const k of [...st.buffers.keys()]) {
+    if (k !== target.trackId && k !== prevId) st.buffers.delete(k);
   }
-  clearTimeout(st.releaseTimer);
+  scheduleRelease();
+  if (!target.trackId) return;
   const id = target.trackId;
   load(id).then((buf) => {
     if (!buf || st.wanted !== id || (st.playing && st.playing.id === id)) return;
