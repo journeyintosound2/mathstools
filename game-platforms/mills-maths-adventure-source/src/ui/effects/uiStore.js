@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { play } from "./sound.js";
+import { MUSIC_DEFAULTS } from "../../data/music/musicTracks.js";
 
 /**
  * UI / effects store — transient front-of-house state that isn't game progress.
@@ -15,6 +16,9 @@ import { play } from "./sound.js";
  */
 
 const SOUND_KEY = "mills-maths-adventure:sound";
+// Background music (2026-12-13): on/off + volume, per device, separate from Sound.
+const MUSIC_KEY = "mills-maths-adventure:music";
+const MUSIC_VOL_KEY = "mills-maths-adventure:musicVolume";
 const QUEST_HUD_KEY = "mills-maths-adventure:questHud";
 const CAMERA_LOCK_KEY = "mills-maths-adventure:cameraLock";
 // Touch controls (W4). The override is tri-state: null = auto-detect, "1"/"0" =
@@ -104,6 +108,28 @@ function loadSoundPref() {
   }
 }
 
+// Music defaults ON at a gentle volume — except on a data-saver connection,
+// where it starts OFF (the track is ~1 MB) until the student switches it on.
+function loadMusicPref() {
+  try {
+    const v = localStorage.getItem(MUSIC_KEY);
+    if (v !== null) return v === "1";
+    const saveData = typeof navigator !== "undefined" && navigator.connection && navigator.connection.saveData;
+    return saveData ? false : MUSIC_DEFAULTS.enabled;
+  } catch {
+    return MUSIC_DEFAULTS.enabled;
+  }
+}
+
+function loadMusicVolume() {
+  try {
+    const v = parseFloat(localStorage.getItem(MUSIC_VOL_KEY));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : MUSIC_DEFAULTS.volume;
+  } catch {
+    return MUSIC_DEFAULTS.volume;
+  }
+}
+
 function loadQuestHudPref() {
   try {
     const v = localStorage.getItem(QUEST_HUD_KEY);
@@ -136,6 +162,8 @@ export const useUI = create((set, get) => ({
   // The cog (⚙) options dropdown open state.
   cogOpen: false,
   soundEnabled: loadSoundPref(),
+  musicEnabled: loadMusicPref(),
+  musicVolume: loadMusicVolume(),
   // Touch controls (W4): tap-to-move, tap-to-interact, on-screen keypad. Auto-on
   // for touch devices, overridable from the ⚙ menu. Keyboard/WASD stays active
   // regardless, so hybrid (touchscreen laptop) devices get both.
@@ -320,6 +348,26 @@ export const useUI = create((set, get) => ({
     }
     set({ soundEnabled: next });
     if (next) play("coin"); // little confirmation blip when turning sound on
+  },
+
+  toggleMusic() {
+    const next = !get().musicEnabled;
+    try {
+      localStorage.setItem(MUSIC_KEY, next ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+    set({ musicEnabled: next });
+  },
+
+  setMusicVolume(v) {
+    const vol = Math.min(1, Math.max(0, Number(v) || 0));
+    try {
+      localStorage.setItem(MUSIC_VOL_KEY, String(Math.round(vol * 100) / 100));
+    } catch {
+      /* ignore */
+    }
+    set({ musicVolume: vol });
   },
 
   // Play a sound only if sound is enabled. One gate for the whole app.

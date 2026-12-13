@@ -13,6 +13,7 @@ import { forgetProgressOwner } from "../cloud/progressSync.js";
 import { SYNCED_KEY } from "../cloud/progressMerge.js";
 import { useResults } from "../results/resultStore.js";
 import { useAdmin } from "../game/adminStore.js";
+import MusicVolume from "./MusicVolume.jsx";
 
 // "Start new game" reloads the page and lands straight on the character card.
 // (Read ONCE as the page loads — not in a render, which React may repeat.)
@@ -391,6 +392,7 @@ function Toggle({ on, onClick, labels = ["On", "Off"] }) {
 function OptionsCard({ onBack }) {
   const graphics = useUI((s) => s.graphicsQuality);
   const sound = useUI((s) => s.soundEnabled);
+  const music = useUI((s) => s.musicEnabled);
   const touch = useUI((s) => s.touchMode);
   const ui = useUI.getState();
   useEffect(() => {
@@ -413,6 +415,15 @@ function OptionsCard({ onBack }) {
         <span className="tl-opt-name"><Bi>Sound</Bi></span>
         <Toggle on={sound} onClick={ui.toggleSound} />
       </div>
+      <div className="tl-opt-row">
+        <span className="tl-opt-name"><Bi>Music</Bi><small><Bi>A tune for each world. It goes quiet while you answer questions.</Bi></small></span>
+        <Toggle on={music} onClick={ui.toggleMusic} />
+      </div>
+      {music && (
+        <div className="tl-opt-row tl-opt-volume">
+          <MusicVolume />
+        </div>
+      )}
       <div className="tl-opt-row">
         <span className="tl-opt-name"><Bi>Touch controls</Bi><small><Bi>On-screen joystick, Talk and Jump buttons.</Bi></small></span>
         <Toggle on={touch} onClick={ui.toggleTouchMode} />

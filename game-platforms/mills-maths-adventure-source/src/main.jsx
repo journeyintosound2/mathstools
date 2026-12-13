@@ -8,6 +8,7 @@ import "./styles/title.css";
 import "./styles/map.css";
 import "./styles/journey.css";
 import "./styles/polish.css";
+import "./styles/music.css";
 // Phone / iPad / small-screen layer (2026-10-11) — loaded LAST so it wins.
 import "./styles/mobile.css";
 // Challenge demos (2026-10-24) — after mobile.css (it has its own small-screen rules).

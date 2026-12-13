@@ -24,6 +24,12 @@ function getCtx() {
   return ctx;
 }
 
+/** The ONE shared AudioContext (background music plays through it too, so a
+ *  single tap unlocks both on iPad / iPhone). Null where Web Audio is missing. */
+export function getAudioContext() {
+  return getCtx();
+}
+
 // Play a single tone with a soft attack/decay envelope.
 function tone(c, freq, startOffset, duration, type = "sine", peak = 0.06) {
   const osc = c.createOscillator();

@@ -54,6 +54,7 @@ import { CoachCard } from "./ui/journey/JourneyCoach.jsx";
 import JourneyCelebration from "./ui/journey/JourneyCelebration.jsx";
 import { startJourney, useJourney } from "./game/journeyStore.js";
 import { startProgressAutosave } from "./cloud/progressSync.js";
+import { initMusic, musicDebug } from "./ui/effects/music.js";
 import { useCloud } from "./cloud/cloudSession.js";
 import TrainingPrompt from "./ui/journey/TrainingPrompt.jsx";
 import AdminPanel from "./ui/admin/AdminPanel.jsx";
@@ -80,7 +81,7 @@ import { inWallPromptZone } from "./data/island/wallView.js";
 // DEV-only handles for the headless phone/iPad harness (stripped from builds):
 // jump to any character / challenge host and open it without walking there.
 if (import.meta.env.DEV && typeof window !== "undefined") {
-  window.__mma = { useSession, useUI, playerState, requestTeleport, getInteractable, INTERACTABLES, triggerInteraction, useProgress, useJourney, useWipeout, useTempleTables, useTempleUI, useQuotient, useQuotientUI, useQuotientLesson, skipDemo, useCloud };
+  window.__mma = { useSession, useUI, playerState, requestTeleport, getInteractable, INTERACTABLES, triggerInteraction, useProgress, useJourney, useWipeout, useTempleTables, useTempleUI, useQuotient, useQuotientUI, useQuotientLesson, skipDemo, useCloud, musicDebug };
 }
 
 /**
@@ -123,7 +124,7 @@ export default function App() {
   const [mountWorld, setMountWorld] = useState(false);
   // THE JOURNEY (2026-10-13): the progression engine (gates, training,
   // world tours, celebrations) starts once and runs in the background.
-  useEffect(() => { startJourney(); startProgressAutosave(); }, []);
+  useEffect(() => { startJourney(); startProgressAutosave(); initMusic(); }, []);
   useEffect(() => {
     let a = 0, b = 0;
     a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setMountWorld(true)); });

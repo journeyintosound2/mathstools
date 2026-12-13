@@ -26,6 +26,7 @@ import NextStopBanner from "./journey/NextStopBanner.jsx";
 import FpvChip from "./journey/FpvChip.jsx";
 import ProgressSyncDot from "./cloud/ProgressSyncDot.jsx";
 import { AdminChip } from "./admin/AdminPanel.jsx";
+import MusicVolume from "./MusicVolume.jsx";
 
 /**
  * The heads-up display overlaid on the 3D view.
@@ -58,6 +59,8 @@ export default function HUD() {
   const toggleQuestHud = useUI((s) => s.toggleQuestHud);
   const soundEnabled = useUI((s) => s.soundEnabled);
   const toggleSound = useUI((s) => s.toggleSound);
+  const musicEnabled = useUI((s) => s.musicEnabled);
+  const toggleMusic = useUI((s) => s.toggleMusic);
   const cameraLock = useUI((s) => s.cameraLock);
   // A Snowball Sums challenge parks the player and docks its question card
   // at the BOTTOM of the screen — the movement hint is irrelevant then and
@@ -306,6 +309,15 @@ export default function HUD() {
                 <span><Bi>Sound</Bi></span>
                 <span className={`cog-switch ${soundEnabled ? "on" : ""}`}><Bi>{soundEnabled ? "On" : "Off"}</Bi></span>
               </button>
+              <button className="cog-item" onClick={toggleMusic} title="Background music for each world">
+                <span><Bi>Music</Bi></span>
+                <span className={`cog-switch ${musicEnabled ? "on" : ""}`}><Bi>{musicEnabled ? "On" : "Off"}</Bi></span>
+              </button>
+              {musicEnabled && (
+                <div className="cog-item cog-item-static cog-music-volume">
+                  <MusicVolume />
+                </div>
+              )}
               <button className="cog-item" onClick={toggleTouchMode} title="On-screen joystick, Talk + Jump buttons and number keypad (for phones/tablets)">
                 <span><Bi>Touch controls</Bi></span>
                 <span className={`cog-switch ${touchMode ? "on" : ""}`}><Bi>{touchMode ? "On" : "Off"}</Bi></span>

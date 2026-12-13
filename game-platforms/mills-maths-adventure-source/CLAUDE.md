@@ -12,6 +12,15 @@
 > `src/game/demo/registry.js` — DM1–DM5 fail without it. It is part of
 > "done". See "Challenge demos" under Rules of thumb for the checklist.
 
+> **NEW (built 2026-12-13, evening): MUSIC — Number Island has its own theme.**
+> "Island Holiday": an original tropical loop (steel pan, ukulele, marimba,
+> congas; F major, 100 BPM, 76.8 s) composed + synthesised from scratch, so no
+> licence. Gapless (circular render + self-padded files), 0.79 MB Opus with a
+> 1.2 MB MP3 fallback, downloaded only after the first tap and only where a
+> world has music; it dips under conversations and challenge rounds. Music
+> on/off + volume in ⚙ and title Options. Composer in `tools/music/`. See
+> "DONE (2026-12-13, evening) — MUSIC". **710 → 715 checks.**
+
 > **NEW (built 2026-12-13): THE QUOTIENT TEMPLE CHALLENGES** — the temple
 > now teaches DIVISION-FACT FLUENCY to the 12s (late Stage 3 → Stage 4). Alby's
 > Seal of Inverses (a 3-minute lesson: "every division fact hides inside a
@@ -307,6 +316,79 @@
 > interactive plot-a-point input mode (tap the Cartesian grid) · Stage 5
 > depth (still only 2 sample skills) · more Stage 4 topics (Area extension)
 > · a DevPanel gallery to eyeball every new diagram/chart at once.
+
+## DONE (2026-12-13, evening) — MUSIC: a looping theme for Number Island (the prototype)
+
+Jeff: "music for each level … option B" (compose it, render it to audio files)
+"with a beach type holiday theme … as polished as you can, especially with the
+looping and consider size of audio track and loading issues … just the
+opening world for now."
+
+**The track — "Island Holiday"** (`public/music/island-holiday.webm` 0.79 MB
+Opus ~64 kbps, `.mp3` 1.21 MB ~120 kbps). F major, 100 BPM, 32 bars = 76.8 s,
+mastered to -16 LUFS / -1.7 dBTP. Form so a long stay doesn't wear thin:
+A 1–8 the steel-pan hook over a calypso groove (uke strum, bass, kick, shaker,
+conga tumbao) · A' 9–16 the hook varied, marimba fills · B 17–24 the marimba
+sings over a warm pad, the pan rests · C 25–32 breakdown (reggae off-beat uke,
+echoing pan fragments, no kick) then the groove rebuilds and turns around into
+bar 1. Every instrument is synthesised (additive steel pan, modal marimba,
+Karplus-Strong uke + bass in C, noise/membrane percussion, saw pad) — no
+samples, so no licence. Composer + renderer: `tools/music/` (README there;
+`./build.sh` re-renders identically — the audio is deterministic).
+
+**Gapless looping (the hard part).** (1) Rendered into a CIRCULAR buffer:
+every tail, echo and reverb past bar 32 is folded onto bar 1 and every
+filter/compressor runs with a wrap-around pre-roll, so the loop is continuous
+by construction. (2) Each file holds the loop with 0.5 s of its own END before
+it and 0.5 s of its own START after it; the player loops the decoded buffer
+between `loopStart` 0.5 and `loopEnd` 77.3. Browsers pad/trim MP3 + Opus
+differently (shifts up to ~50 ms), but any shifted one-loop window of that
+file is still seamless. (3) The loop length is whole samples at BOTH 44.1 and
+48 kHz (any length in 1/300 s), so resampling to the device's rate never
+leaves a fractional sample at the join. Verified: the step at the join is
+smaller than an ordinary sample step for decoder offsets of −1105…+2112
+samples, and through Chrome's own decoders (OfflineAudioContext, Opus + MP3,
+48 k + 44.1 k).
+
+**The player — `src/ui/effects/music.js`** (pure rules in
+`src/data/music/musicTracks.js`: `MUSIC_TRACKS`, `REGION_MUSIC` (only
+`island-1` today), `MUSIC_DEFAULTS` {on, 0.6}, `MUSIC_MASTER_TRIM` 0.5,
+`MUSIC_DUCK` {challenge 0.28, dialogue 0.5}, `MUSIC_FADE`, `musicTarget()`).
+Shares sound.js's AudioContext (`getAudioContext()` — one tap unlocks both on
+iPad). Nothing downloads until the first tap/key AND music is on AND the world
+has a track; fetched at low priority, decoded once, looped from memory with an
+AudioBufferSource (an `<audio loop>` leaves a gap on Safari). Opus where
+`canPlayType` allows, MP3 otherwise or if the Opus decode fails. Fades in on
+arrival (3 s), out on leaving a world (1.8 s), dips under conversations /
+quiz cards and further under challenge rounds (`isAnyChallengeActive`), silent
+in a hidden tab; a world without music frees the decoded buffer after 45 s
+(~30 MB decoded). The site's service worker keeps the file after the first
+play (stale-while-revalidate) — instant + offline next time. build-pwa does
+NOT precache it (.webm/.mp3 aren't in its list). Volume taper: slider² × 0.5
+× duck (full slider ≈ -22 LUFS; the default 0.6 ≈ -31 LUFS, a few dB under the
+game's soft effect blips). To CHANGE a track later, give the file a new name
+(or `?v=`) — the service worker serves a cached copy first.
+
+**Settings** (per device, not synced): `useUI.musicEnabled` / `musicVolume`,
+`toggleMusic()` / `setMusicVolume(v)` (clamped), keys
+`mills-maths-adventure:music` + `:musicVolume`. Default ON at 0.6, OFF on a
+data-saver connection. Controls: "Music" On/Off + a volume slider
+(`ui/MusicVolume.jsx`, shown while on) in the ⚙ / ☰ menu and the title Options
+card; `styles/music.css` (short screens drop the Options helper lines so the
+card fits a sideways phone). Farsi + Arabic for the new strings.
+
+**Checks** MU1–MU5 (`dev/musicChecks.js`): tracks well-formed + gapless maths,
+world → track map, the play/duck/hidden rules, saved + clamped settings,
+translations. **710 → 715** (the 5 known failures unchanged). Browser harness
+(not shipped, `/home/claude/harness/music_test.py`, `music_ui.py`): no request
+before a key press, one download, loop points, fade-in, talk duck, leave +
+return without re-downloading, toggle + volume, forced MP3, a corrupt Opus
+falling back to MP3, the production build from its sub-folder; the controls on
+desktop, iPhone both ways and iPad.
+
+**Next:** Jeff listens + plays (level, mood, default on/off for classrooms);
+then a theme per world — add a score in `tools/music/`, the files, a
+`MUSIC_TRACKS` entry and a `REGION_MUSIC` line.
 
 ## DONE (2026-12-13) — THE QUOTIENT TEMPLE CHALLENGES: division-fact fluency to the 12s
 
@@ -3733,7 +3815,7 @@ awards the trophy). L1–5 adaptive. Teacher tasks still override (handled upstr
 in interaction.js). Guarded by `runSchoolyardTopicChecks()`. Island NPCs (Pip/
 Fern/Alby) unchanged.
 
-## System checks (710)
+## System checks (715)
 `src/dev/systemChecks.js` → `runSystemChecks()`. Run headlessly: temporarily set
 `package.json` `"type":"module"`, shim `localStorage/window/document`, import and
 run; also babel parse-check `src/`, `portal/`, `functions/`. Restore package.json
