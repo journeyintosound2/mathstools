@@ -3790,6 +3790,38 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-IND-P-02": [
     {
+      title: "Surds: the Square",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/",
+      ideas: ["describe-surds", "surd-problems"],
+      note: "A square root is the side of a square, and the tool keeps that picture in three tabs. Square roots: a square of area 20 sits between the 4 by 4 and 5 by 5 squares, so 4 < root 20 < 5; root 13 drawn exactly as a tilted square on the grid; squaring it back, (root x) squared = x = root (x squared); root 0 = 0, root (−9) undefined, root 9 means the positive one. Simplify: cut the square into equal smaller squares, so root 72 is a 6 by 6 grid of 2s and root 72 = 6 root 2; in two cuts when the first isn't the biggest; back to one root (3 root 5 = root 45); and roots that are already as simple as they get. Add and subtract: surds as lengths laid end to end on a number line; like surds count like like terms (2 root 2 + 3 root 2 = 5 root 2), simplify first to find like surds (root 8 + root 18 = 5 root 2), and root 2 + root 3 is longer than root 5 (a right-angled triangle shows why). Your own questions and an optional tempting mistake.",
+      tags: ["surds", "square roots", "simplifying surds", "adding surds", "subtracting surds", "like surds", "entire surds", "irrational", "area", "square numbers", "exact length", "pythagoras", "number line", "stage 5", "path"]
+    },
+    {
+      title: "Surds: the Square — Square roots",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/?tab=1",
+      ideas: ["describe-surds"],
+      note: "The Square roots tab: root x is the side of a square of area x. Between two whole numbers, drawn exactly on the grid, squared back, and root 0, root (−9) and the positive root.",
+      tags: ["surds", "square roots", "irrational", "area", "square numbers", "stage 5", "path"]
+    },
+    {
+      title: "Surds: the Square — Simplify",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/?tab=2",
+      ideas: ["surd-problems"],
+      note: "The Simplify tab: cut the square into equal squares. Root 72 is a 6 by 6 grid of 2s, so root 72 = 6 root 2; root (ab) = root a × root b shown as rows and columns.",
+      tags: ["surds", "simplifying surds", "entire surds", "square factors", "stage 5", "path"]
+    },
+    {
+      title: "Surds: the Square — Add and subtract",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/?tab=3",
+      ideas: ["surd-problems"],
+      note: "The Add and subtract tab: surds as lengths end to end. Like surds count like like terms, simplify first to find them, and root 2 + root 3 isn't root 5.",
+      tags: ["surds", "adding surds", "subtracting surds", "like surds", "number line", "stage 5", "path"]
+    },
+    {
       title: "Real Numbers: Rational or Irrational?",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/real-numbers/",

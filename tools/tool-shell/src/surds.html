@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surds: the Square | Mills Maths Tools</title>
+  <meta name="description" content="A surd is a length: the square root of x is the side of a square of area x. Find square roots on 1-unit squares (exact, or trapped between two whole numbers), see why (√x)² = x and why √(−9) is undefined; simplify √72 by cutting its square into a 6 by 6 grid of squares of area 2, so √72 = 6√2; and add and subtract surds as lengths laid end to end: 2√2 + 3√2 = 5√2, but √2 + √3 isn't √5." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= Simplifying Algebraic Fractions (2026-12-09) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+    /* ================= Surds: the Square (2026-12-12) ================= */
+    .boardWrap{ background:linear-gradient(180deg,#f8fbff 0%,#fff 46%); }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,500); }
+    #board .ui{ font-family:var(--uiFont); }
+    .wl .mk{ font-size:.5em; }
+    .wl.twoL{ font-family:var(--uiFont); font-size:.62em; font-weight:850; color:var(--muted); }
+    .wl.twoL .mx, .wl.twoL .lv{ font-family:var(--mathFont); color:var(--ink); font-weight:700; }
+    .wl.twoL b{ color:var(--ans); }
+    .chipBtn.on{ border-color:rgba(37,99,235,.55); background:rgba(37,99,235,.09); color:var(--blue-dark); }
+    /* a drawn radical: a tick and a bar over the number */
+    .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
+    .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
+    .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; }
+    .rad .rx .sp{ top:-.45em; }
+    .rad .rix{ font-size:.52em; align-self:flex-start; margin:.1em -.34em 0 0; position:relative; z-index:1; }
+    .qc{ margin-right:.18em; }
+    .bHint .rad{ font-family:var(--mathFont); }
+    .modeBtn .txt .rad{ font-weight:inherit; }
+    /* Your own: the typed text, read back as maths */
+    #ownIn{ font-family:var(--mathFont); }
+    #ownIn.bad{ border-color:var(--red); animation:meShake .32s ease; }
+    @keyframes meShake{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+    .ownPv{ font-family:var(--mathFont); font-weight:600; font-size:1.7rem; color:var(--ink); min-height:2.3em; display:flex; align-items:center; justify-content:center;
+      background:#f8fafc; border:1.5px dashed var(--border); border-radius:12px; padding:.2em .5em; line-height:1.15; }
+    .ownPv .pvE{ font-family:var(--uiFont); font-size:.5em; font-weight:750; color:#94a3b8; }
+    .ownKeys{ display:flex; gap:6px; flex-wrap:wrap; }
+    .kb{ appearance:none; border:1.5px solid var(--border); background:#f8fafc; color:var(--ink); border-radius:10px; min-width:44px; height:36px; padding:0 10px;
+      font-family:var(--mathFont); font-weight:700; font-size:1.05rem; cursor:pointer; display:inline-grid; place-items:center; }
+    .kb:hover{ border-color:var(--blue); background:#eef2ff; }
+    @media (prefers-reduced-motion:reduce){ #ownIn.bad{ animation:none; } }
+    /* phones: a portrait board, so the statements can sit under the picture */
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(340px,132vw,580px); } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Surds: the Square</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="sw" id="whyRow"><input type="checkbox" id="whyToggle" checked><span class="track"></span><span>Why it works: &#8730;(<i>ab</i>) = &#8730;<i>a</i> &#215; &#8730;<i>b</i></span></label>
+            <label class="sw" id="checkRow"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span>Square it back to check</span></label>
+            <label class="sw"><input type="checkbox" id="decToggle"><span class="track"></span><span>Check on a calculator (decimals)</span></label>
+            <label class="sw"><input type="checkbox" id="misToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Kind of question">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Square roots (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="15" height="15" rx="1.5"/><path d="M3 3v15M1.5 3h3M1.5 18h3"/><path d="M6 21h15"/></svg></span>
+              <span class="txt">Square roots<small>the side of a square</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Simplify (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
+              <span class="txt">Simplify<small>cut it into equal squares</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Add and subtract (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><rect x="2.5" y="10" width="8" height="5" rx="1"/><rect x="10.5" y="10" width="11" height="5" rx="1"/><path d="M16 10v5"/></svg></span>
+              <span class="txt">Add and subtract<small>lengths end to end</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag" title="Path: surds (Indices C)">MA5-IND-P-02</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own question</div>
+                <input id="ownIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your own question">
+                <div class="ownPv" id="ownPv" aria-live="polite"></div>
+                <div class="ownKeys" id="ownKeys"></div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Surds</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"><span class="wexp nw" id="qExp"></span></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="qFly" id="qFly" aria-hidden="true" hidden><span class="wexp nw" id="qFlyIn"></span></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const word = n => WORD[n] || String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const listAnd = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const plural = (n, w) => n === 1 ? `one ${w}` : `${word(n)} ${w}s`;
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const wpick = list => { let t = 0; list.forEach(x => { t += x[1]; }); let r = Math.random() * t; for(const x of list){ r -= x[1]; if(r <= 0) return x[0]; } return list[list.length - 1][0]; };
+
+  /* =====================================================================
+     MATHS ("maths" section: a quiz or worksheet can cut from here)
+     A surd term is { c, r }: c√r (r = 1 is the whole number c).
+     Tab 1: √x is the side of a square of area x (exact, or trapped between squares).
+     Tab 2: simplify √n by cutting its square into a k × k grid of equal squares.
+     Tab 3: add and subtract: surds as lengths laid end to end.
+     ===================================================================== */
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ const t = a % b; a = b; b = t; } return a; };
+  function primesOf(n){ const out = []; n = Math.abs(n); for(let p = 2; p * p <= n; p++) while(n % p === 0){ out.push(p); n /= p; } if(n > 1) out.push(n); return out; }
+  const isSquare = n => n >= 0 && Math.round(Math.sqrt(n)) ** 2 === n;
+  /* n = k² × m with m square-free (the biggest square factor is k²) */
+  function sqPart(n){ let k = 1, m = n; for(let f = 2; f * f <= m; f++) while(m % (f * f) === 0){ m /= f * f; k *= f; } return { k, m }; }
+  /* the square numbers (bigger than 1) that go into n: [2, 3, 6] for 72 (4, 9, 36) */
+  const sqFactors = n => { const out = []; for(let s = 2; s * s <= n; s++) if(n % (s * s) === 0) out.push(s); return out; };
+  /* the side of a square of area n to 2 places (a calculator) */
+  const dec2 = v => (Math.round(v * 100) / 100).toFixed(2);
+  /* a square of area a² + b² drawn exactly on dot paper: a tilted square inside an (a + b) square */
+  const ABS = { 2:[1, 1], 5:[2, 1], 8:[2, 2], 10:[3, 1], 13:[3, 2], 17:[4, 1], 18:[3, 3], 20:[4, 2], 26:[5, 1], 29:[5, 2] };
+
+  /* ---------------- terms (tab 3) ---------------- */
+  /* a term as typed: { s:+1 or −1, c, r }. Simplified: k√m */
+  function simpTerm(t){ const p = sqPart(t.r); return { s:t.s, c:t.c, r:t.r, k:t.c * p.k, m:p.m, need:p.k > 1 }; }
+  /* collect like surds: one group per m, in the order they first appear */
+  function collect(ts){
+    const groups = [];
+    ts.forEach((t, i) => { let g = groups.find(x => x.m === t.m); if(!g){ g = { m:t.m, sum:0, idx:[] }; groups.push(g); } g.sum += t.s * t.k; g.idx.push(i); });
+    const res = groups.filter(g => g.sum !== 0).map(g => ({ c:g.sum, m:g.m }));
+    return { groups, res };
+  }
+  const termVal = t => t.s * t.c * Math.sqrt(t.r);
+
+  /* ---------------- making questions ---------------- */
+  const KINDS = {
+    1:[["mix", "A mix"], ["sq", "A square number: a whole-number side"], ["between", "Not a square: between two whole numbers"], ["exact", "Drawn exactly on dot paper"], ["undo", "Square it back: (√x)² = x"], ["edge", "√0, √(−9) and the positive root"]],
+    2:[["mix", "A mix"], ["simp", "Simplify: the biggest square first"], ["steps", "Simplify in two cuts"], ["entire", "Back to one root: 3√5 = √45"], ["none", "Already as simple as it gets"]],
+    3:[["mix", "A mix"], ["like", "Like surds: 3√2 + 5√2"], ["simp", "Simplify first: √8 + √18"], ["part", "Some like, some not"], ["unlike", "Unlike: √2 + √3 isn't √5"]]
+  };
+  const SHORT = { sq:"square number", between:"between squares", exact:"dot paper", undo:"square it back", edge:"0 and negatives", simp:"simplify", steps:"two cuts", entire:"one root", none:"simplest", like:"like surds", part:"some like", unlike:"unlike surds" };
+  const NONSQ = []; for(let n = 2; n <= 99; n++) if(!isSquare(n)) NONSQ.push(n);
+  const SIMP = []; for(let n = 8; n <= 200; n++){ const p = sqPart(n); if(p.k >= 2 && p.k <= 8 && p.m >= 2 && p.m <= 7) SIMP.push(n); }
+  const STEPS = [32, 48, 80, 96, 112, 72, 108, 180, 128, 192];
+  const NONE = [6, 10, 14, 15, 21, 22, 26, 30, 33, 35, 42, 7, 11, 13];
+  const SQF = [2, 3, 5, 6, 7];
+  function makeQ(set, tab, kind){
+    if(kind === "mix"){
+      kind = tab === 1 ? wpick([["sq", 2], ["between", 3.5], ["exact", 2], ["undo", 1.5], ["edge", 1]]) :
+        tab === 2 ? wpick([["simp", 4], ["steps", 2], ["entire", 2], ["none", 1]]) :
+        wpick([["like", 2], ["simp", 4], ["part", 2], ["unlike", 1.5]]);
+    }
+    if(tab === 1){
+      if(kind === "sq") return { tab:1, kind, n:rnd(2, 12) ** 2 };
+      if(kind === "between") return { tab:1, kind, n:Math.random() < .7 ? pick(NONSQ.filter(n => n <= 50)) : pick(NONSQ) };
+      if(kind === "exact") return { tab:1, kind, n:+pick(Object.keys(ABS)) };
+      if(kind === "undo") return { tab:1, kind, n:pick([2, 3, 5, 6, 7, 10, 11, 13]) };
+      return { tab:1, kind:"edge", n:pick([4, 9, 16, 25, 36, 49]) };
+    }
+    if(tab === 2){
+      if(kind === "simp") return { tab:2, kind, n:pick(SIMP) };
+      if(kind === "steps"){ const n = pick(STEPS), k = sqPart(n).k, ds = []; for(let d = 2; d < k; d++) if(k % d === 0) ds.push(d); return { tab:2, kind, n, s0:pick(ds) }; }
+      if(kind === "entire"){ for(let i = 0; i < 40; i++){ const c = rnd(2, 5), r = pick(SQF); if(c * c * r <= 200) return { tab:2, kind, c, r }; } return { tab:2, kind, c:3, r:5 }; }
+      return { tab:2, kind:"none", n:pick(NONE) };
+    }
+    const T = (s, c, r) => ({ s, c, r });
+    if(kind === "like"){
+      const m = pick(SQF), n = Math.random() < .3 ? 3 : 2;
+      for(let i = 0; i < 60; i++){
+        const ts = [T(1, rnd(1, 7), m)];
+        for(let j = 1; j < n; j++) ts.push(T(Math.random() < .45 ? -1 : 1, rnd(1, 6), m));
+        const tot = ts.reduce((a, t) => a + t.s * t.c, 0);
+        if(tot >= 1 && tot <= 12 && ts.some(t => t.c > 1) && !(n === 2 && ts[1].s < 0 && ts[1].c === ts[0].c)) return { tab:3, kind, terms:ts };
+      }
+      return { tab:3, kind, terms:[T(1, 3, m), T(1, 5, m)] };
+    }
+    if(kind === "simp"){
+      const m = pick([2, 2, 3, 3, 5]);
+      for(let i = 0; i < 80; i++){
+        const n = Math.random() < .25 ? 3 : 2, ks = [], ts = [];
+        for(let j = 0; j < n; j++){
+          const k = rnd(1, m === 2 ? 6 : m === 3 ? 5 : 4), sim = Math.random() < .3 && k > 1;
+          ts.push(sim ? T(j && Math.random() < .4 ? -1 : 1, k, m) : T(j && Math.random() < .4 ? -1 : 1, 1, k * k * m)); ks.push(k);
+        }
+        const tot = ts.reduce((a, t, j) => a + t.s * ks[j], 0), need = ts.filter(t => sqPart(t.r).k > 1).length;
+        if(need >= 1 && ts.some((t, j) => ks[j] > 1 && sqPart(t.r).k > 1) && tot >= 1 && tot <= 12 && new Set(ts.map(t => t.c + "_" + t.r)).size === ts.length) return { tab:3, kind, terms:ts };
+      }
+      return { tab:3, kind, terms:[T(1, 1, 8), T(1, 1, 18)] };
+    }
+    if(kind === "part"){
+      for(let i = 0; i < 80; i++){
+        const m1 = pick([2, 3]), m2 = pick(SQF.filter(x => x !== m1)), k = rnd(2, 3);
+        const a = Math.random() < .6 ? T(1, 1, k * k * m1) : T(1, k, m1), b = T(1, 1, m2), c = T(Math.random() < .3 ? -1 : 1, rnd(1, 2), m1);
+        const ts = Math.random() < .5 ? [a, b, c] : [a, c, b];
+        const tot = (a.c * sqPart(a.r).k) + c.s * c.c;
+        if(tot >= 1 && !(c.s < 0 && ts[1] === c)) return { tab:3, kind, terms:ts };
+      }
+      return { tab:3, kind, terms:[T(1, 1, 8), T(1, 1, 3), T(1, 1, 2)] };
+    }
+    const pr = pick([[2, 3], [2, 5], [3, 5], [2, 7], [3, 7], [5, 6], [2, 6]]);
+    return { tab:3, kind:"unlike", terms:[T(1, 1, pr[0]), T(1, 1, pr[1])] };
+  }
+  /* is a question one the tool can draw? (used for Your own) */
+  function okQ(q){
+    if(q.tab === 1){
+      if(q.kind === "edge") return { ok:true };
+      if(q.kind === "undo") return q.n >= 2 && q.n <= 30 && !isSquare(q.n) ? { ok:true } : { ok:false, why:q.n > 30 ? "undoBig" : "undoSq" };
+      if(!(q.n >= 1 && q.n <= 400)) return { ok:false, why:"range1" };
+      if(q.kind === "between" && q.n > 200) return { ok:false, why:"range1b" };
+      return { ok:true };
+    }
+    if(q.tab === 2){
+      if(q.kind === "entire") return q.c >= 2 && q.c <= 8 && q.r >= 2 && q.c * q.c * q.r <= 400 && sqPart(q.r).k === 1 ? { ok:true } : { ok:false, why:q.c < 2 ? "entire1" : sqPart(q.r).k > 1 ? "entireSimp" : "entireBig" };
+      if(!(q.n >= 2 && q.n <= 400)) return { ok:false, why:"range2" };
+      if(isSquare(q.n)) return { ok:false, why:"square" };
+      if(sqPart(q.n).k > 10) return { ok:false, why:"range2" };
+      return { ok:true };
+    }
+    if(!q.terms || !q.terms.length) return { ok:false, why:"empty" };
+    if(q.terms.length > 4) return { ok:false, why:"many" };
+    for(const t of q.terms){ if(t.r < 2 || t.r > 300 || t.c < 1 || t.c > 12) return { ok:false, why:"size" }; if(isSquare(t.r)) return { ok:false, why:"whole" }; }
+    const ts = q.terms.map(simpTerm);
+    if(ts.some(t => t.k > 15) || ts.reduce((a, t) => a + t.k, 0) > 30) return { ok:false, why:"size" };
+    return { ok:true };
+  }
+  /* the kind a typed sum of surds is */
+  function kind3(terms){
+    const ts = terms.map(simpTerm), ms = new Set(ts.map(t => t.m));
+    if(ms.size === ts.length) return "unlike";
+    if(ms.size > 1) return "part";
+    return ts.some(t => t.need) ? "simp" : "like";
+  }
+  /* everything the steps and the board need, worked out once */
+  function derive(q){
+    if(q.tab === 1){
+      const n = q.n;
+      if(q.kind === "edge") return { n, s:Math.sqrt(n) };
+      const a0 = Math.floor(Math.sqrt(n));
+      return { n, a0, s:Math.sqrt(n), sq:isSquare(n), ab:ABS[n] || null, d2:dec2(Math.sqrt(n)) };
+    }
+    if(q.tab === 2){
+      if(q.kind === "entire"){ const n = q.c * q.c * q.r; return { n, k:q.c, m:q.r, sqf:sqFactors(n), d2:dec2(Math.sqrt(n)) }; }
+      const p = sqPart(q.n);
+      return { n:q.n, k:p.k, m:p.m, sqf:sqFactors(q.n), s0:q.s0 || 0, s1:q.s0 ? p.k / q.s0 : 0, d2:dec2(Math.sqrt(q.n)), primes:primesOf(q.n) };
+    }
+    const ts = q.terms.map(simpTerm), C = collect(ts);
+    const pos = ts.filter(t => t.s > 0), neg = ts.filter(t => t.s < 0);
+    const lenP = pos.reduce((a, t) => a + t.c * Math.sqrt(t.r), 0), lenN = neg.reduce((a, t) => a + t.c * Math.sqrt(t.r), 0);
+    return { ts, groups:C.groups, res:C.res, val:ts.reduce((a, t) => a + termVal(t), 0), lenP, lenN, need:ts.some(t => t.need), multi:C.groups.length > 1,
+      hasNeg:neg.length > 0 };
+  }
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.surds.v1";
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", why:true, check:true, dec:false, mis:false },
+    q:null, R:null, step:0, pr:1, tw:null };
+  try {
+    const sv = JSON.parse(localStorage.getItem(STORE) || "null");
+    if(sv && sv.set) Object.assign(S.set, sv.set);
+  } catch(e){}
+  if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  /* a link may open a tab for this visit only: it is not saved over the teacher's own choice */
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = [1, 2, 3].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  const genSet = () => ({});
+  /* a later student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
+
+  /* ---------------- maths as HTML ---------------- */
+  const LV = l => `<i class="lv">${l}</i>`;
+  const MX = h => `<span class="mx">${h}</span>`;
+  const RAD = (x, idx) => `<span class="rad">${idx ? `<span class="rix">${idx}</span>` : ""}<svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  const neg = s => String(s).replace(/^-/, "−");
+  const SUP = (x, p) => `${x}<span class="sp">${p == null ? 2 : p}</span>`;
+  /* c√m as HTML (m = 1: just c); sign:true writes a leading "+" or "−" for a term after the first */
+  function surdH(c, m, first){
+    const a = Math.abs(c), sg = c < 0 ? "−" : "";
+    const body = m === 1 ? String(a) : (a === 1 ? "" : a) + RAD(m);
+    if(first) return sg + body;
+    return `<span class="op">${c < 0 ? "−" : "+"}</span>${body}`;
+  }
+  const surdT = (c, m) => (c < 0 ? "−" : "") + (m === 1 ? String(Math.abs(c)) : (Math.abs(c) === 1 ? "" : Math.abs(c)) + "√" + m);
+  /* a typed term (s, c, r) */
+  const termH = (t, i) => surdH(t.s * t.c, t.r, i === 0);
+  const termsH = ts => ts.map((t, i) => termH(t, i)).join("");
+  const termsT = ts => ts.map((t, i) => (i ? (t.s < 0 ? " − " : " + ") : (t.s < 0 ? "−" : "")) + (t.c === 1 ? "" : t.c) + "√" + t.r).join("");
+  const simpH = ts => ts.map((t, i) => surdH(t.s * t.k, t.m, i === 0)).join("");
+  const resH = res => res.length ? res.map((g, i) => surdH(g.c, g.m, i === 0)).join("") : "0";
+  const resT = res => res.length ? res.map((g, i) => (i ? (g.c < 0 ? " − " : " + ") : (g.c < 0 ? "−" : "")) + (Math.abs(g.c) === 1 && g.m !== 1 ? "" : Math.abs(g.c)) + (g.m === 1 ? "" : "√" + g.m)).join("") : "0";
+  function qText(q){
+    if(q.tab === 1) return q.kind === "undo" ? `(√${q.n})²` : q.kind === "edge" ? `√${q.n}, √0, √(−${q.n})` : `√${q.n}`;
+    if(q.tab === 2) return q.kind === "entire" ? `${q.c}√${q.r}` : `√${q.n}`;
+    return termsT(q.terms);
+  }
+  function qH(q){
+    if(q.tab === 1){
+      if(q.kind === "undo") return `(${RAD(q.n)})${'<span class="sp">2</span>'}`;
+      if(q.kind === "edge") return `${RAD(q.n)}<span class="qc">,</span> ${RAD(0)}<span class="qc">,</span> ${RAD("−" + q.n)}`;
+      return RAD(q.n);
+    }
+    if(q.tab === 2) return q.kind === "entire" ? surdH(q.c, q.r, true) : RAD(q.n);
+    return termsH(q.terms);
+  }
+  /* the answer, written as it ends up */
+  function ansH(q, R){
+    if(q.tab === 1){
+      if(q.kind === "undo") return String(R.n);
+      if(q.kind === "edge") return String(Math.round(R.s));
+      return R.sq ? String(Math.round(R.s)) : RAD(R.n);
+    }
+    if(q.tab === 2){
+      if(q.kind === "entire") return RAD(R.n);
+      if(q.kind === "none") return RAD(R.n);
+      return surdH(R.k, R.m, true);
+    }
+    return resH(R.res);
+  }
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {};
+  function buildSteps(){
+    const q = S.q, R = S.R, k = q.kind, ids = ["card"];
+    if(q.tab === 1){
+      if(k === "sq") ids.push("area", "count", "side");
+      else if(k === "between"){ ids.push("area", "in", "out", "side", "surd"); if(S.set.check) ids.push("check"); if(S.set.dec) ids.push("dec"); }
+      else if(k === "exact"){ ids.push("big", "tilt", "side", "between"); if(S.set.check) ids.push("check"); if(S.set.dec) ids.push("dec"); }
+      else if(k === "undo") ids.push("square", "area", "other");
+      else ids.push("pos", "zero", "neg");
+    } else if(q.tab === 2){
+      if(k === "simp"){ ids.push("big", "sqf", "cut", "piece", "side"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); if(S.set.dec) ids.push("dec"); }
+      else if(k === "steps"){ ids.push("big", "sqf", "cut1", "again", "piece", "side"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); }
+      else if(k === "entire"){ ids.push("grid", "side", "area", "root"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); }
+      else ids.push("big", "sqf", "try");
+    } else {
+      ids.push("rods");
+      if(k === "unlike") ids.push("cmp", "tri", "keep");
+      else {
+        if(R.need) ids.push("split");
+        if(R.multi) ids.push("group");
+        ids.push("count", "join");
+      }
+      if(S.set.dec) ids.push("dec");
+    }
+    if(S.set.mis && misOf(q, R)) ids.push("mis");
+    ids.push("ans");
+    IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
+    ST = ids.map(id => { const t = stepText(id); t.tip = HIDE("tip:" + id, t.tip); t.t = HIDE("t:" + id, t.t); return Object.assign({ id }, t); });
+  }
+  const lastStep = () => ST.length - 1;
+  function stepA(id, a, b){
+    const i = IDX[id]; if(i == null) return 0;
+    if(S.step > i) return 1;
+    if(S.step < i) return 0;
+    return seg(S.pr, a == null ? 0 : a, b == null ? 1 : b);
+  }
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* the tempting mistake for a question (or null): h for the working, say for the step */
+  function misOf(q, R){
+    const k = q.kind;
+    if(q.tab === 1){
+      if(k === "sq" || k === "between"){ const h = R.n / 2, h2 = +(h * h).toFixed(2); return { h:`${RAD(R.n)} = ${String(h).replace(".", ".")}`, t:String(h), toks:[{ rad:String(R.n) }, " = " + h], say:`${MX(RAD(R.n))} isn't ${R.n} ÷ 2 = ${h}: ${MX(`${h}² = ${h2}`)}, not ${R.n}. Square rooting isn't halving.` }; }
+      if(k === "undo") return { h:`(${RAD(R.n)})<span class="sp">2</span> = ${R.n * R.n}`, t:String(R.n * R.n), toks:["(", { rad:String(R.n) }, ")", { sup:"2" }, " = " + R.n * R.n], say:`${MX(`(${RAD(R.n)})²`)} isn't ${R.n * R.n}: that would be ${MX(`${R.n}²`)}. The side ${MX(RAD(R.n))} squared gives back the area, ${R.n}.` };
+      return null;
+    }
+    if(q.tab === 2){
+      if(k === "simp") return { h:`${R.k * R.k}${RAD(R.m)}`, t:`${R.k * R.k}√${R.m}`, toks:[String(R.k * R.k), { rad:String(R.m) }], say:`${MX(`${R.k * R.k}${RAD(R.m)}`)}? There are ${R.k * R.k} pieces, but only ${R.k} along a side: ${MX(`${RAD(R.n)} = ${R.k}${RAD(R.m)}`)}.` };
+      if(k === "steps"){ const a = R.n / (R.s0 * R.s0); return { h:`${R.s0}${RAD(a)}`, t:`${R.s0}√${a}`, toks:[String(R.s0), { rad:String(a) }], say:`${MX(`${R.s0}${RAD(a)}`)} is true, but it isn't finished: ${a} still has the square factor ${R.s1 * R.s1}.` }; }
+      if(k === "entire") return { h:RAD(R.k * R.m), t:`√${R.k * R.m}`, toks:[{ rad:String(R.k * R.m) }], say:`${MX(`${R.k}${RAD(R.m)}`)} isn't ${MX(RAD(R.k * R.m))}: the ${R.k} goes under the root as ${MX(`${R.k}² = ${R.k * R.k}`)}.` };
+      const p = R.primes[0];
+      return { h:`${RAD(p)} × ${RAD(R.n / p)}`, t:`√${p} × √${R.n / p}`, toks:[{ rad:String(p) }, " × ", { rad:String(R.n / p) }], say:`${MX(`${RAD(R.n)} = ${RAD(p)} × ${RAD(R.n / p)}`)} is true, but it isn't simpler: neither ${p} nor ${R.n / p} is a square number.` };
+    }
+    if(k === "unlike") return null;
+    const ts = R.ts;
+    if(k === "like"){
+      const tot = R.res.length ? R.res[0].c : 0, m = ts[0].m, rr = m * ts.length;
+      if(ts.some(t => t.s < 0)) return null;
+      return { h:`${tot}${RAD(rr)}`, t:`${tot}√${rr}`, toks:[String(tot), { rad:String(rr) }], say:`Adding under the root as well gives ${MX(`${tot}${RAD(rr)}`)}, but every piece is still ${MX(RAD(m))} long: only the number of pieces changes.` };
+    }
+    if(k === "simp"){
+      if(ts.some(t => t.s < 0 || t.c !== 1)) return null;
+      const sr = ts.reduce((a, t) => a + t.r, 0);
+      return { h:RAD(sr), t:`√${sr}`, toks:[{ rad:String(sr) }], say:`${MX(`${termsH(q.terms)}`)} isn't ${MX(RAD(sr))}: lengths add, but the numbers under the roots don't.` };
+    }
+    if(R.res.length !== 2 || R.res.some(g => g.c < 0)) return null;
+    const c = R.res[0].c + R.res[1].c, mm = R.res[0].m + R.res[1].m;
+    return { h:`${c}${RAD(mm)}`, t:`${c}√${mm}`, toks:[String(c), { rad:String(mm) }], say:`${MX(resH(R.res))} isn't ${MX(`${c}${RAD(mm)}`)}: ${MX(RAD(R.res[0].m))} and ${MX(RAD(R.res[1].m))} are different lengths, so they stay apart.` };
+  }
+
+  /* ---------------- the words ---------------- */
+  /* "3 + 5 = 8", "7 − 2 = 5" for a group of like surds */
+  function countSay(g){
+    const ts = g.idx.map(i => S.R.ts[i]);
+    const parts = ts.map((t, j) => (j ? (t.s < 0 ? " − " : " + ") : (t.s < 0 ? "−" : "")) + t.k).join("");
+    return ts.length > 1 ? `${parts} = ${g.sum}` : `${g.sum}`;
+  }
+  function stepText(id){
+    const q = S.q, R = S.R, k = q.kind;
+    if(id === "card") return { t:"The question", tip:"" };
+    if(id === "mis"){ const M = misOf(q, R); return { t:"A tempting mistake", tip:M.say, dur:1600 }; }
+    if(q.tab === 1){
+      const n = R.n, s = Math.round(R.s), a0 = R.a0, a1 = a0 + 1, rn = RAD(n);
+      if(k === "sq") switch(id){
+        case "area": return { t:`A square of area ${n}`, tip:`${MX(rn)} is the side of a square of area ${n}. Here is that square, on 1-unit squares.`, dur:1600 };
+        case "count": return { t:"Count along the side", tip:`${s} rows of ${s} unit squares: ${MX(`${s} × ${s} = ${n}`)}.`, dur:1700 };
+        case "side": return { t:`Its side is ${s}`, tip:`So ${MX(`${rn} = ${s}`)}: a whole number. ${n} is a square number, so ${MX(rn)} is rational, not a surd.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${rn} = ${s}`)}. Check: ${MX(`${s}² = ${n}`)}.`, dur:1200 };
+      }
+      if(k === "between") switch(id){
+        case "area": return { t:`A square of area ${n}`, tip:`${MX(rn)} is the side of a square of area ${n}. Its corner doesn't land on the grid: ${n} isn't a square number.`, dur:1600 };
+        case "in": return { t:`Inside: ${a0} by ${a0}`, tip:`A ${a0} by ${a0} square has area ${a0 * a0}, less than ${n}, so it fits inside.`, dur:1500 };
+        case "out": return { t:`Outside: ${a1} by ${a1}`, tip:`A ${a1} by ${a1} square has area ${a1 * a1}, more than ${n}, so it goes round the outside.`, dur:1500 };
+        case "side": return { t:"Between two whole numbers", tip:`So the side is longer than ${a0} and shorter than ${a1}: ${MX(`${a0} &lt; ${rn} &lt; ${a1}`)}.`, dur:1600 };
+        case "surd": return { t:"A surd", tip:`No whole number or fraction squares to exactly ${n}, so ${MX(rn)} is irrational: its decimal never stops or loops. It is a <b>surd</b>, and we leave it as ${MX(rn)}: the exact length.`, dur:1800 };
+        case "check": return { t:"Square it back", tip:`The side squared is the area: ${MX(`(${rn})² = ${n}`)}.`, dur:1300 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${rn} ≈ ${R.d2}`)}, between ${a0} and ${a1}. A calculator rounds; only ${MX(rn)} is exact.`, dur:1400 };
+        case "ans": return { t:"The answer", tip:`${MX(rn)}: between ${a0} and ${a1}, a surd. It is the exact side of a square of area ${n}.`, dur:1200 };
+      }
+      if(k === "exact"){
+        const [a, b] = R.ab, sz = a + b, ca = a * b / 2, cs = ca === .5 ? "½" : String(ca);
+        switch(id){
+          case "big": return { t:`A square of area ${sz * sz}`, tip:`On dot paper, draw a ${sz} by ${sz} square: its area is ${sz * sz}.`, dur:1500 };
+          case "tilt": return { t:"Cut off the corners", tip:`Each corner is half of a ${a} by ${b} rectangle: ${cs} each. The tilted square left has area ${MX(`${sz * sz} − ${4 * ca} = ${n}`)}.`, dur:2000 };
+          case "side": return { t:`Its side is ${rn}`, tip:`A square of area ${n} has side ${MX(rn)}: the diagonal of a ${a} by ${b} rectangle. A surd, drawn exactly.`, dur:1700 };
+          case "between": return { t:"Between two whole numbers", tip:`${MX(`${a0}² = ${a0 * a0}`)} and ${MX(`${a1}² = ${a1 * a1}`)}, so ${MX(`${a0} &lt; ${rn} &lt; ${a1}`)}.`, dur:1500 };
+          case "check": return { t:"Square it back", tip:`${MX(`(${rn})² = ${n}`)}: the side squared is the area of the tilted square.`, dur:1300 };
+          case "dec": return { t:"On a calculator", tip:`${MX(`${rn} ≈ ${R.d2}`)}. The drawing is exact; the calculator rounds.`, dur:1400 };
+          case "ans": return { t:"The answer", tip:`${MX(rn)}: the side of the tilted square of area ${n}, between ${a0} and ${a1}.`, dur:1200 };
+        }
+      }
+      if(k === "undo") switch(id){
+        case "square": return { t:`A square with side ${rn}`, tip:`Draw a square whose side is ${MX(rn)}. What is its area?`, dur:1500 };
+        case "area": return { t:"Its area", tip:`Area = side × side = ${MX(`${rn} × ${rn}`)}. But ${MX(rn)} is the side of the square of area ${n}, so this is that square: ${MX(`(${rn})² = ${n}`)}.`, dur:2000 };
+        case "other": return { t:"The other way", tip:`A ${n} by ${n} square has area ${n * n} and side ${n}: ${MX(`${RAD(SUP(n))} = ${RAD(n * n)} = ${n}`)}. Squaring and square rooting undo each other (for numbers more than 0).`, dur:2200 };
+        case "ans": return { t:"The answer", tip:`${MX(`(${rn})² = ${n}`)}, and ${MX(`${RAD(SUP(n))} = ${n}`)}.`, dur:1200 };
+      }
+      switch(id){
+        case "pos": return { t:"The positive root", tip:`${MX(`${s}² = ${n}`)}, and ${MX(`(−${s})² = ${n}`)} too, but a side is never negative: ${MX(rn)} means the positive one, ${MX(`${rn} = ${s}`)}.`, dur:2000 };
+        case "zero": return { t:"A square of area 0", tip:`Shrink the square until its area is 0: it is just a point, with side 0. ${MX(`${RAD(0)} = 0`)}.`, dur:1800 };
+        case "neg": return { t:`A square of area −${n}?`, tip:`No square has a negative area, and squaring any number gives 0 or more. So ${MX(RAD("−" + n))} isn't a real number: it is <b>undefined</b>.`, dur:1800 };
+        case "ans": return { t:"The answer", tip:`${MX(`${rn} = ${s}`)}, ${MX(`${RAD(0)} = 0`)}, and ${MX(RAD("−" + n))} is undefined.`, dur:1200 };
+      }
+    }
+    if(q.tab === 2){
+      const n = R.n, kk = R.k, m = R.m, rn = RAD(n), km = `${kk}${RAD(m)}`;
+      const facs = R.sqf.map(x => x * x);
+      if(k === "simp" || k === "steps") switch(id){
+        case "big": return { t:`A square of area ${n}`, tip:`${MX(rn)} is the side of this square. Can it be cut into equal smaller squares that each have a whole-number area?`, dur:1500 };
+        case "sqf": return k === "simp" ?
+          { t:"Square numbers that go in", tip:`${listAnd(facs.map(String))} ${facs.length > 1 ? "go" : "goes"} into ${n}.${facs.length > 1 ? ` The biggest is ${kk * kk}:` : ""} ${MX(`${n} = ${kk * kk} × ${m}`)}.`, dur:1800 } :
+          { t:"Square numbers that go in", tip:`${listAnd(facs.map(String))} go into ${n}. Say we spot ${R.s0 * R.s0} first: ${MX(`${n} = ${R.s0 * R.s0} × ${n / (R.s0 * R.s0)}`)}.`, dur:1800 };
+        case "cut": return { t:`Cut it ${kk} by ${kk}`, tip:`${kk} equal strips each way make ${kk * kk} equal squares.`, dur:1800 };
+        case "cut1": { const a = n / (R.s0 * R.s0); return { t:`Cut it ${R.s0} by ${R.s0}`, tip:`${R.s0 * R.s0} equal squares, each of area ${a}: ${MX(`${rn} = ${R.s0}${RAD(a)}`)}. Finished?`, dur:1800 }; }
+        case "again": { const a = n / (R.s0 * R.s0); return { t:"Cut again", tip:`${MX(`${a} = ${R.s1 * R.s1} × ${m}`)}: each piece cuts ${R.s1} by ${R.s1}. Now the big square is a ${kk} by ${kk} grid.`, dur:1900 }; }
+        case "piece": return { t:`Each piece: area ${m}`, tip:`${MX(`${n} ÷ ${kk * kk} = ${m}`)}, so each small square has area ${m} and side ${MX(RAD(m))}.`, dur:1600 };
+        case "side": return { t:`${kk} sides of ${RAD(m)}`, tip:`The big side is ${kk} small sides: ${MX(`${rn} = ${km}`)}.`, dur:1700 };
+        case "why": return { t:"Why it works", tip:`${MX(`${rn} = ${RAD(`${kk * kk} × ${m}`)} = ${RAD(kk * kk)} × ${RAD(m)} = ${km}`)}: the square root of a product is the product of the square roots.`, dur:1800 };
+        case "check": return { t:"Square it back", tip:`${MX(`(${km})² = ${kk * kk} × ${m} = ${n}`)}: ${kk * kk} pieces of area ${m}.`, dur:1500 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${rn} ≈ ${R.d2}`)} and ${MX(`${km} ≈ ${R.d2}`)}: the same length.`, dur:1400 };
+        case "ans": return { t:"The answer", tip:`${MX(`${rn} = ${km}`)}. ${m} has no square factor, so it is as simple as it gets.${k === "steps" ? ` (The biggest square, ${kk * kk}, first does it in one cut.)` : ""}`, dur:1300 };
+      }
+      if(k === "entire") switch(id){
+        case "grid": return { t:`${kk} by ${kk} squares of area ${m}`, tip:`Each small square has area ${m}, so its side is ${MX(RAD(m))}. Put ${kk * kk} of them together in a ${kk} by ${kk} square.`, dur:1700 };
+        case "side": return { t:`The side: ${km}`, tip:`The big side is ${kk} small sides: ${MX(km)}.`, dur:1500 };
+        case "area": return { t:`The area: ${n}`, tip:`${kk * kk} pieces of area ${m}: ${MX(`${kk * kk} × ${m} = ${n}`)}.`, dur:1500 };
+        case "root": return { t:`So the side is ${rn}`, tip:`A square of area ${n} has side ${MX(rn)}, so ${MX(`${km} = ${rn}`)}.`, dur:1500 };
+        case "why": return { t:"Why it works", tip:`${MX(`${km} = ${RAD(kk * kk)} × ${RAD(m)} = ${RAD(`${kk * kk} × ${m}`)} = ${rn}`)}.`, dur:1700 };
+        case "check": return { t:"Square it back", tip:`${MX(`(${km})² = ${kk * kk} × ${m} = ${n}`)} and ${MX(`(${rn})² = ${n}`)}.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${km} = ${rn}`)}: one square root (an entire surd).`, dur:1200 };
+      }
+      switch(id){
+        case "big": return { t:`A square of area ${n}`, tip:`${MX(rn)} is the side of this square. Can it be cut into equal smaller squares that each have a whole-number area?`, dur:1500 };
+        case "sqf": return { t:"Square numbers that go in", tip:`${n} = ${R.primes.join(" × ")}: no prime comes twice, so no square number (4, 9, 16, 25…) goes into ${n}.`, dur:1800 };
+        case "try": return { t:"Try to cut it", tip:`Cut it 2 by 2 and each piece has area ${MX(`${n} ÷ 4 = ${n / 4}`)}: not a whole number. No cut gives whole-number pieces.`, dur:1700 };
+        case "ans": return { t:"The answer", tip:`${MX(rn)} is already as simple as it gets.`, dur:1200 };
+      }
+    }
+    /* tab 3 */
+    const P = termsH(q.terms), A = resH(R.res);
+    if(k === "unlike"){
+      const a = q.terms[0].r, b = q.terms[1].r;
+      switch(id){
+        case "rods": return { t:"Lengths end to end", tip:`${MX(RAD(a))} and ${MX(RAD(b))} are lengths. Lay them end to end along the line.`, dur:1600 };
+        case "cmp": return { t:`Is it ${RAD(a + b)}?`, tip:`Lay a length of ${MX(RAD(a + b))} underneath: it is shorter. ${MX(`${RAD(a)} + ${RAD(b)} ≠ ${RAD(a + b)}`)}.`, dur:1700 };
+        case "tri": return { t:"Why: a right-angled triangle", tip:`Put ${MX(RAD(a))} and ${MX(RAD(b))} at right angles. By Pythagoras the third side is ${MX(RAD(a + b))} (${a} + ${b} = ${a + b}). Going straight is shorter than going round two sides.`, dur:2200 };
+        case "keep": return { t:"Unlike surds", tip:`${MX(RAD(a))} and ${MX(RAD(b))} are different lengths, like different letters, so they can't be collected: ${MX(P)} is as simple as it gets.`, dur:1700 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${RAD(a)} + ${RAD(b)} ≈ ${dec2(Math.sqrt(a))} + ${dec2(Math.sqrt(b))} = ${dec2(Math.sqrt(a) + Math.sqrt(b))}`)}, but ${MX(`${RAD(a + b)} ≈ ${dec2(Math.sqrt(a + b))}`)}.`, dur:1600 };
+        case "ans": return { t:"The answer", tip:`${MX(P)} stays as it is: unlike surds.`, dur:1200 };
+      }
+    }
+    switch(id){
+      case "rods": return { t:"Lengths end to end", tip:`Each surd is a length. Lay them along the line${R.hasNeg ? ", and take the − ones away from the end" : ""}.`, dur:1800 };
+      case "split": { const ns = R.ts.filter(t => t.need).map(t => MX(`${t.c > 1 ? t.c : ""}${RAD(t.r)} = ${t.c > 1 ? t.c + " × " : ""}${RAD(`${t.r / (t.m)} × ${t.m}`)} = ${t.k}${RAD(t.m)}`));
+        return { t:"Simplify each one", tip:`${ns.join(", ")}. Each splits into pieces ${R.multi ? "of the same length as the others like it" : `of length ${RAD(R.ts[0].m)}`}.`, dur:2200 }; }
+      case "group": return { t:"Like with like", tip:`Put pieces of the same length together: ${listAnd(R.groups.map(g => MX(RAD(g.m))))} are different lengths, so they stay apart (like ${LV("x")} and ${LV("y")}).`, dur:1900 };
+      case "count": {
+        if(!R.multi){ const g = R.groups[0]; return { t:`Count the ${RAD(g.m)} pieces`, tip:`Every piece is ${MX(RAD(g.m))} long, so count the pieces: ${countSay(g)}, just like ${simpLikeX(g)}.`, dur:1800 }; }
+        return { t:"Count each kind", tip:R.groups.map(g => `${MX(RAD(g.m))}: ${countSay(g)}`).join("; ") + ".", dur:2000 };
+      }
+      case "join": return { t:R.res.length ? A : "0", tip:`${MX(`${P} = ${A}`)}${R.multi && R.res.length > 1 ? ": the unlike parts stay apart" : ""}.`, dur:1600 };
+      case "dec": return { t:"On a calculator", tip:`${MX(P)} ≈ ${dec2(R.val)}, and ${MX(A)} ≈ ${dec2(R.val)}: the same length.`, dur:1500 };
+      case "ans": return { t:"The answer", tip:`${MX(`${P} = ${A}`)}.`, dur:1200 };
+    }
+    return { t:id, tip:"" };
+  }
+  /* "3x + 5x = 8x" for a group of like surds */
+  function simpLikeX(g){
+    const ts = g.idx.map(i => S.R.ts[i]);
+    const x = LV("x"), c = t => t.k === 1 ? "" : t.k;
+    return MX(ts.map((t, j) => (j ? (t.s < 0 ? " − " : " + ") : (t.s < 0 ? "−" : "")) + c(t) + x).join("") + ` = ${g.sum === 1 ? "" : g.sum === -1 ? "−" : g.sum}${g.sum === 0 ? "0" : x}`);
+  }
+
+  /* =====================================================================
+     THE WORKING (the side panel)
+     ===================================================================== */
+  let WL = [];
+  const eqS = s => `<span class="eq">${s}</span>`;
+  const mkH = (s, c) => `<span class="mk ${c || "cG"}">${s}</span>`;
+  function buildWork(){
+    const q = S.q, R = S.R, L = [], k = q.kind;
+    const push = (s, a, b, html, cls, eq) => L.push({ s, a, b, cls:cls || "", html:`${eqS(eq == null ? "=" : eq)}<span class="wx">${html}</span>` });
+    const note = (s, a, b, html) => L.push({ s, a, b, cls:"twoL", html:`${eqS("")}<span class="wx">${html}</span>` });
+    const eqn = (s, a, b, html, cls) => L.push({ s, a, b, cls:cls || "", html:`${eqS("")}<span class="wx">${html}</span>` });
+    const qline = h => L.push({ s:"q", a:0, b:1, cls:"", html:`${eqS("")}<span class="wx"><span class="wexp nw" id="wQ">${h}</span></span>` });
+    qline(qH(q));
+    if(q.tab === 1){
+      const n = R.n, rn = RAD(n), s = Math.round(R.s), a0 = R.a0, a1 = a0 + 1;
+      if(k === "sq"){ eqn("count", .5, .95, `${s} × ${s} = ${n}`); push("side", .5, .95, String(s)); }
+      else if(k === "between" || k === "exact"){
+        if(k === "exact"){ const [a, b] = R.ab, sz = a + b, ca = a * b / 2; eqn("big", .5, .95, `${sz} × ${sz} = ${sz * sz}`); eqn("tilt", .6, .98, `${sz * sz} − 4 × ${ca === .5 ? "½" : ca} = ${n}`); note("side", .5, .95, `the side of the tilted square is ${MX(rn)}`); }
+        else { eqn("in", .5, .95, `${a0}<span class="sp">2</span> = ${a0 * a0}`); eqn("out", .5, .95, `${a1}<span class="sp">2</span> = ${a1 * a1}`); }
+        eqn(k === "exact" ? "between" : "side", .5, .95, `${a0} &lt; ${rn} &lt; ${a1}`);
+        if(k === "between") note("surd", .5, .95, `a surd: leave it as ${MX(rn)}`);
+        if(IDX.check != null) eqn("check", .5, .95, `(${rn})<span class="sp">2</span> = ${n}`);
+        if(IDX.dec != null) eqn("dec", .5, .95, `${rn} ≈ ${R.d2}`);
+      } else if(k === "undo"){
+        push("area", .2, .6, `${rn} × ${rn}`); push("area", .65, .98, String(n));
+        eqn("other", .5, .95, `${RAD(SUP(n))} = ${RAD(n * n)} = ${n}`);
+      } else {
+        eqn("pos", .55, .95, `${rn} = ${s}`); eqn("zero", .55, .95, `${RAD(0)} = 0`); eqn("neg", .55, .95, `${RAD("−" + n)}: undefined`);
+      }
+    } else if(q.tab === 2){
+      const n = R.n, kk = R.k, m = R.m, km = `${kk}${RAD(m)}`;
+      if(k === "simp"){
+        push("sqf", .5, .95, RAD(`${kk * kk} × ${m}`));
+        push("side", .5, .95, km);
+        if(IDX.why != null) note("why", .4, .9, `${RAD(`${kk * kk} × ${m}`)} = ${RAD(kk * kk)} × ${RAD(m)}`);
+      } else if(k === "steps"){
+        const a = n / (R.s0 * R.s0);
+        push("sqf", .5, .95, RAD(`${R.s0 * R.s0} × ${a}`));
+        push("cut1", .5, .95, `${R.s0}${RAD(a)}`);
+        push("again", .5, .95, `${R.s0}${RAD(`${R.s1 * R.s1} × ${m}`)}`);
+        push("side", .5, .95, km);
+        if(IDX.why != null) note("why", .4, .9, `${R.s0} × ${R.s1}${RAD(m)} = ${km}`);
+      } else if(k === "entire"){
+        push("area", .5, .95, `${RAD(kk * kk)} × ${RAD(m)}`);
+        push("root", .4, .8, RAD(`${kk * kk} × ${m}`));
+        push("root", .7, .98, RAD(n));
+      } else {
+        note("sqf", .5, .95, `${n} = ${R.primes.join(" × ")}: no square factor`);
+        note("try", .5, .95, `${n} ÷ 4 = ${n / 4}: not whole`);
+      }
+      if(IDX.check != null) eqn("check", .5, .95, `(${km})<span class="sp">2</span> = ${kk * kk} × ${m} = ${n}`);
+      if(IDX.dec != null) eqn("dec", .5, .95, `≈ ${R.d2}`);
+    } else {
+      if(k === "unlike"){
+        const a = q.terms[0].r, b = q.terms[1].r;
+        note("cmp", .5, .95, `${MX(`${RAD(a)} + ${RAD(b)} ≠ ${RAD(a + b)}`)}`);
+        note("tri", .5, .95, `${a} + ${b} = ${a + b}: the third side is ${MX(RAD(a + b))}`);
+        push("keep", .5, .95, termsH(q.terms), "", "");
+      } else {
+        if(IDX.split != null) push("split", .5, .95, simpH(R.ts));
+        if(IDX.group != null){
+          const ord = []; R.groups.forEach(g => g.idx.forEach(i => ord.push(R.ts[i])));
+          push("group", .5, .95, simpH(ord));
+        }
+        push("join", .5, .95, resH(R.res));
+      }
+      if(IDX.dec != null) eqn("dec", .5, .95, `≈ ${dec2(R.val)}`);
+    }
+    const M = IDX.mis != null ? misOf(q, R) : null;
+    if(M && M.h) L.push({ s:"mis", a:.38, b:.72, cls:"misL", html:`${eqS("≠")}<span class="wx">${M.h}</span>` });
+    WL = L;
+    $("workIn").innerHTML = L.map((x, i) => `<div class="wl ${x.cls}" data-i="${i}">${HIDE("w:" + x.s, x.html)}</div>`).join("");
+    workFit = "";
+  }
+  function ansLines(){
+    const out = new Set();
+    let last = -1; WL.forEach((x, i) => { if(x.s !== "mis" && x.s !== "dec" && x.s !== "check" && x.cls !== "twoL" && x.s !== "q") last = i; });
+    if(S.q.tab === 1 && S.q.kind === "edge"){ WL.forEach((x, i) => { if(["pos", "zero", "neg"].includes(x.s)) out.add(i); }); return out; }
+    if(last >= 0) out.add(last);
+    return out;
+  }
+  let workFit = "";
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 8.4, big ? 58 : stacked ? 27 : 30) * fz, 15, big ? 64 : 38);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(12, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, m = introM(), id = ST[S.step] ? ST[S.step].id : "card";
+    const fin = id === "ans", AL = fin ? ansLines() : null;
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s === "q" ? (m >= .3 ? 1 : 0) : stepA(x.s, x.a, x.b);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.s !== "q" && x.cls !== "twoL") cur = i;
+      if(x.s === "mis") el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis);
+    });
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      el.classList.toggle("ansL", !!(fin && AL.has(i) && S.pr > .3));
+      el.classList.toggle("cur", !fin && i === cur && x.s !== "mis");
+    });
+  }
+  /* ---------------- the question card ---------------- */
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="15" height="15" rx="1.5"/><path d="M3 3v15M1.5 3h3M1.5 18h3"/><path d="M6 21h15"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><rect x="2.5" y="10" width="8" height="5" rx="1"/><rect x="10.5" y="10" width="11" height="5" rx="1"/><path d="M16 10v5"/></svg>`
+  };
+  function paintCard(){
+    const q = S.q, R = S.R, k = q.kind;
+    $("qExp").innerHTML = qH(q); $("qFlyIn").innerHTML = qH(q);
+    $("qAva").innerHTML = ICO[q.tab];
+    const T = q.tab === 1 ? (k === "undo" ? ["Square it", "What is the area of this square?"] : k === "edge" ? ["What are these?", "Squares of area 9, 0 and −9"] : [`Find ${RAD(q.n)}`, k === "exact" ? "Draw it exactly on dot paper" : "The side of a square"]) :
+      q.tab === 2 ? (k === "entire" ? ["Write it as one square root", "Put the pieces together"] : [`Simplify ${RAD(q.n)}`, "Cut its square into equal squares"]) :
+      [k === "unlike" ? "Can it be simplified?" : "Simplify", "Surds are lengths: lay them end to end"];
+    if(q.tab === 1 && k === "edge") T[1] = `Squares of area ${q.n}, 0 and −${q.n}`;
+    $("qTitle").innerHTML = T[0]; $("qSub").innerHTML = T[1];
+    $("qTag").textContent = SHORT[k] || "";
+    $("qNote").innerHTML = q.tab === 1 ? (k === "undo" ? `A square has side ${MX(RAD(q.n))}.` : k === "edge" ? `${MX(RAD(LV("x")))} is the side of a square of area ${LV("x")}.` : `${MX(RAD(q.n))} is the side of a square of area ${q.n}.`) :
+      q.tab === 2 ? (k === "entire" ? `${MX(surdH(q.c, q.r, true))} is ${q.c} lots of ${MX(RAD(q.r))}.` : `${MX(RAD(q.n))} is the side of a square of area ${q.n}.`) :
+      "Simplify each surd, then collect the like ones.";
+    $("qStart").innerHTML = "Start &#9656;";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+    const fly = $("qFly"), src = $("qExp"), tgt = $("wQ");
+    const tgtOn = tgt && tgt.getBoundingClientRect().width > 0 && S.q.kind !== "sort";
+    const flying = m > 0 && m < .3 && tgtOn && !reduceMotion;
+    if(!flying){ fly.hidden = true; src.style.visibility = ""; if(tgt) tgt.style.visibility = ""; return; }
+    fly.hidden = false; src.style.visibility = "hidden"; tgt.style.visibility = "hidden";
+    const e = ease(seg(m, 0, .3));
+    const sr = src.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const Fc = parseFloat(getComputedStyle(src).fontSize), Ft = parseFloat(getComputedStyle(tgt).fontSize);
+    const s0 = src.offsetWidth ? sr.width / src.offsetWidth : 1;
+    fly.style.fontSize = Fc + "px";
+    const s = lerp(s0, Ft / Fc, e);
+    fly.style.transform = `translate(${lerp(sr.left, tr.left, e).toFixed(2)}px, ${lerp(sr.top, tr.top, e).toFixed(2)}px) scale(${s.toFixed(5)})`;
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+
+  /* ---------------- the step text: one height for the whole question ---------------- */
+  let hintKey = "";
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+  /* =====================================================================
+     THE BOARD ("drawing" section: everything the picture needs is in here)
+     Every step is a list of keyframe scenes. A scene is a map of sprites (a digit,
+     a remainder, a node of the dial, an arrow, a tile, the number line...). A frame
+     blends the scene before with the scene after, so a step is a pure function of
+     the step and its progress, and Back plays it in reverse.
+     ===================================================================== */
+  let G = null, TL = [], tlKey = "";
+  const INK = "#0f172a", SOFT = "#94a3b8", MUTED = "#64748b", LINE = "#334155";
+  const REM = "#7c3aed", REMF = "#ede9fe", REMD = "#5b21b6";
+  const LOOP = "#ea580c", LOOPF = "#ffedd5", LOOPD = "#c2410c";
+  const STOPC = "#16a34a", GREEN = "#15803d", GREENF = "#dcfce7";
+  const BLUE = "#2563eb", BLUEF = "#dbeafe", BLUED = "#1d4ed8";
+  const RATC = "#1d4ed8", RATF = "#dbeafe", IRRC = "#0f766e", IRRF = "#ccfbf1";
+  const MISC = "#dc2626", MISF = "#fee2e2";
+  const TILE = { f:"#fde68a", s:"#d97706", t:"#92400e" }, ONEC = "#16a34a";
+  const NUMK = ["x", "y", "x0", "y0", "x1", "y1", "w", "hh", "h", "r", "o", "sw", "dr", "sc", "ang", "f", "lw", "v", "lp", "hl", "cur", "st", "fl", "cx", "rpx", "val", "val0", "val1", "rr", "dg", "u", "n", "strike", "lf"];
+  const DEF = { o:1, sc:1, dr:1, hl:0, v:0, lp:0, cur:0, st:0, fl:0, dg:0 };
+  function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
+  const put = (m, o) => { m.set(o.id, o); return o; };
+
+  function blend(A, B, t){
+    const out = [];
+    const ids = new Set([...A.keys(), ...B.keys()]);
+    ids.forEach(id => {
+      const a = A.get(id), b = B.get(id);
+      if(a && b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const o = Object.assign({}, b);
+        NUMK.forEach(k => { const va = a[k] == null ? DEF[k] : a[k], vb = b[k] == null ? DEF[k] : b[k]; if(va != null && vb != null) o[k] = lerp(va, vb, lt); });
+        if(a.pts && b.pts && a.pts.length === b.pts.length) o.pts = b.pts.map((p, i) => [lerp(a.pts[i][0], p[0], lt), lerp(a.pts[i][1], p[1], lt)]);
+        if(b.lin) NUMK.forEach(k => { const va = a[k] == null ? DEF[k] : a[k], vb = b[k] == null ? DEF[k] : b[k]; if(b.lin.includes(k) && va != null && vb != null) o[k] = lerp(va, vb, seg(t, b.dl || 0, b.de == null ? 1 : b.de)); });
+        out.push(o);
+      } else if(b){
+        const lt = ease(seg(t, b.dl || 0, b.de == null ? 1 : b.de));
+        const f = b.from || {}, o = Object.assign({}, b);
+        Object.keys(f).forEach(k => { if(k !== "o" && NUMK.includes(k)) o[k] = lerp(f[k], b[k] == null ? DEF[k] : b[k], lt); });
+        o.o = lerp(f.o == null ? 0 : f.o, b.o == null ? 1 : b.o, lt);
+        out.push(o);
+      } else {
+        const lt = ease(seg(t, 0, a.out || .6));
+        const o = Object.assign({}, a); o.o = (a.o == null ? 1 : a.o) * (1 - lt); out.push(o);
+      }
+    });
+    return out;
+  }
+  const EMPTY = new Map();
+  function frameSprites(){
+    const k = S.step, tl = TL[k] || [];
+    const pl = (() => { for(let j = k - 1; j > 0; j--) if(TL[j] && TL[j].length) return TL[j]; return null; })();
+    let a = { p:0, sc:pl ? pl[pl.length - 1].sc : EMPTY };
+    if(!tl.length) return blend(a.sc, a.sc, 1);
+    for(const kf of tl){
+      if(S.pr <= kf.p + 1e-9){ const t = kf.p > a.p ? (S.pr - a.p) / (kf.p - a.p) : 1; return blend(a.sc, kf.sc, t); }
+      a = kf;
+    }
+    return blend(a.sc, a.sc, 1);
+  }
+
+  /* =====================================================================
+     MATHS ON THE BOARD: a small typesetter (text, fractions, roots, recurring decimals)
+     A token list: "text", { fr:[n, d] }, { rad:"2", idx:"3" }, { dec:{ w, pre, blk, more } },
+     { sp:k }, { sup:"2" }, { c:"#hex", t:"text" }.
+     ===================================================================== */
+  const CW = c => /[0-9]/.test(c) ? .5 : c === "." || c === "," ? .26 : c === " " ? .27 : "−+=×÷<>≈≠".includes(c) ? .68 : c === "…" ? .92 : c === "%" ? .82 : c === "π" ? .56 : /[a-z]/.test(c) ? .5 : c === "√" ? .62 : c === "(" || c === ")" ? .34 : c === "/" ? .36 : c === "?" ? .5 : c === "²" ? .34 : .56;
+  const SWC = new Map();
+  const strW = s => {
+    s = String(s);
+    if(SWC.has(s)) return SWC.get(s);
+    let w = null;
+    try {
+      const c = strW.c || (strW.c = document.createElement("canvas").getContext("2d"));
+      if(c && c.measureText){
+        const f = (getComputedStyle(document.documentElement).getPropertyValue("--mathFont") || "").trim() || "serif";
+        w = 0;
+        s.split(/([a-z]+)/).forEach(part => { if(!part) return; c.font = (/^[a-z]+$/.test(part) ? "italic " : "") + "700 100px " + f; w += c.measureText(part.replace(/ /g, "\u00a0")).width / 100; });
+        if(!(w > 0)) w = null;
+      }
+    } catch(e){ w = null; }
+    if(w == null) w = [...s].reduce((a, ch) => a + CW(ch), 0);
+    SWC.set(s, w);
+    return w;
+  };
+  const DADV = .52;   /* the advance of one digit in a drawn decimal */
+  function decW(d, spell){
+    const body = (d.w ? [...d.w].reduce((w, c) => w + (c === "−" ? .68 : DADV), 0) : 0) + ((d.pre || d.blk || spell) ? .27 : 0);
+    const n = spell ? spell : (d.pre.length + d.blk.length);
+    return body + n * DADV + ((d.more || spell) ? .95 : 0);
+  }
+  function tokW(tk){
+    if(typeof tk === "string") return strW(tk);
+    if(tk.sp != null) return tk.sp;
+    if(tk.t != null) return strW(tk.t);
+    if(tk.fr) return Math.max(strW(tk.fr[0]), strW(tk.fr[1])) * .72 + .3;
+    if(tk.rad != null) return .58 + strW(tk.rad) + .12;
+    if(tk.dec) return decW(tk.dec, tk.spell);
+    if(tk.sup != null) return strW(tk.sup) * .6 + .06;
+    if(tk.w != null){ const m = /^( *)(.*?)( *)$/.exec(tk.w); return (m[1].length + m[3].length) * .26 + wordW(m[2]); }
+    return 0;
+  }
+  const mW = (toks, h) => toks.reduce((w, t) => w + tokW(t), 0) * h;
+  function txtRun(g, s, x, y, h, fill, anchor){
+    const t = E("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":h.toFixed(1), fill, "text-anchor":anchor || "start", "dominant-baseline":"central", class:"mt" }, g);
+    String(s).split(/([a-z]+)/).forEach(part => { if(!part) return; const sp = E("tspan", /^[a-z]+$/.test(part) ? { "font-style":"italic" } : {}, t); sp.textContent = part.replace(/ /g, "\u00a0"); });
+    return t;
+  }
+  function decDraw(g, d, x, y, h, fill, spell, rep){
+    let cx = x;
+    const put1 = (c, w) => { E("text", { x:(cx + w * h / 2).toFixed(1), y:y.toFixed(1), "font-size":h.toFixed(1), fill, "text-anchor":"middle", "dominant-baseline":"central", class:"mt" }, g).textContent = c; cx += w * h; };
+    [...(d.w || "")].forEach(c => put1(c, c === "−" ? .68 : DADV));
+    if(d.pre || d.blk || spell) put1(".", .27);
+    [...d.pre].forEach(c => put1(c, DADV));
+    if(spell){
+      let s = ""; while(s.length < spell - d.pre.length) s += d.blk;
+      [...s.slice(0, spell - d.pre.length)].forEach(c => put1(c, DADV));
+      put1("…", .95); return cx - x;
+    }
+    const b0 = cx;
+    [...d.blk].forEach(c => put1(c, DADV));
+    if(d.blk){
+      if((rep || S.set.rep) === "bar") E("line", { x1:(b0 + h * .04).toFixed(1), x2:(cx - h * .04).toFixed(1), y1:(y - h * .6).toFixed(1), y2:(y - h * .6).toFixed(1), stroke:fill, "stroke-width":Math.max(1.3, h * .065).toFixed(2), "stroke-linecap":"round" }, g);
+      else {
+        const dot = i => E("circle", { cx:(b0 + (i + .5) * DADV * h).toFixed(1), cy:(y - h * .62).toFixed(1), r:Math.max(1.5, h * .072).toFixed(2), fill }, g);
+        dot(0); if(d.blk.length > 1) dot(d.blk.length - 1);
+      }
+    }
+    if(d.more) put1("…", .95);
+    return cx - x;
+  }
+  function mDraw(g, toks, x, y, h, fill, anchor){
+    const W = mW(toks, h);
+    let cx = anchor === "middle" ? x - W / 2 : anchor === "end" ? x - W : x;
+    toks.forEach(tk => {
+      const w = tokW(tk) * h;
+      if(typeof tk === "string"){ const lead = tk.length - tk.trimStart().length; txtRun(g, tk.trim(), cx + strW(tk.slice(0, lead)) * h, y, h, fill); }
+      else if(tk.t != null) txtRun(g, tk.t, cx, y, h, tk.c || fill);
+      else if(tk.fr){
+        const fh = h * .72, m = cx + w / 2, c = tk.c || fill;
+        txtRun(g, tk.fr[0], m, y - h * .43, fh, c, "middle");
+        txtRun(g, tk.fr[1], m, y + h * .47, fh, c, "middle");
+        E("line", { x1:(cx + h * .1).toFixed(1), x2:(cx + w - h * .1).toFixed(1), y1:(y + h * .02).toFixed(1), y2:(y + h * .02).toFixed(1), stroke:c, "stroke-width":Math.max(1.3, h * .06).toFixed(2), "stroke-linecap":"round" }, g);
+      } else if(tk.rad != null){
+        const c = tk.c || fill, top = y - h * .64, rx = cx + h * .56;
+        E("path", { d:`M${(cx + h * .02).toFixed(1)},${(y + h * .02).toFixed(1)} l${(h * .12).toFixed(1)},${(-h * .07).toFixed(1)} l${(h * .16).toFixed(1)},${(h * .5).toFixed(1)} L${(rx - h * .03).toFixed(1)},${top.toFixed(1)} H${(cx + w - h * .02).toFixed(1)}`,
+          fill:"none", stroke:c, "stroke-width":Math.max(1.3, h * .06).toFixed(2), "stroke-linejoin":"round", "stroke-linecap":"round" }, g);
+        txtRun(g, tk.rad, rx, y + h * .04, h, c);
+        if(tk.idx) txtRun(g, tk.idx, cx + h * .12, y - h * .34, h * .44, c, "middle");
+      } else if(tk.dec) decDraw(g, tk.dec, cx, y, h, tk.c || fill, tk.spell, tk.rep);
+      else if(tk.sup != null) txtRun(g, tk.sup, cx + h * .04, y - h * .42, h * .6, tk.c || fill);
+      else if(tk.w != null){ const e = E("text", { x:cx.toFixed(1), y:y.toFixed(1), "font-size":(h * .86).toFixed(1), fill:tk.c || fill, "dominant-baseline":"central", class:"ui", "font-weight":800 }, g); const m = /^( *)(.*?)( *)$/.exec(tk.w); if(m[1]) e.setAttribute("x", (cx + h * m[1].length * .26).toFixed(1)); e.textContent = m[2].replace(/ /g, "\u00a0"); }
+      cx += w;
+    });
+    return W;
+  }
+  const ui = (p, t, x, y, h, fill, op, anchor, wt, halo) => { const e = E("text", { x:x.toFixed(1), y:y.toFixed(1), "font-size":h.toFixed(1), fill, "text-anchor":anchor || "middle", "dominant-baseline":"central", class:"ui", opacity:op, "font-weight":wt || null, stroke:halo ? "#fff" : null, "stroke-width":halo ? Math.max(3, h * .3).toFixed(1) : null, "paint-order":halo ? "stroke" : null, "stroke-linejoin":halo ? "round" : null }, p); e.textContent = t; return e; };
+  function wordW(t){
+    if(!t) return 0;
+    try {
+      const c = wordW.c || (wordW.c = document.createElement("canvas").getContext("2d"));
+      if(c && c.measureText){
+        const f = (getComputedStyle(document.documentElement).getPropertyValue("--uiFont") || "").trim() || "sans-serif";
+        c.font = "850 100px " + f;
+        const w = c.measureText(t).width;
+        if(w > 0) return w / 100 * .86;
+      }
+    } catch(e){}
+    return uiW(t, .86);
+  }
+  const uiW = (t, h) => [...String(t)].reduce((w, c) => w + (c === " " ? .28 : /[A-Z]/.test(c) ? .66 : /[mw]/.test(c) ? .82 : /[ijlt.,:;!'|]/.test(c) ? .3 : /[0-9]/.test(c) ? .56 : .54), 0) * h;
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+  const AREA = "#16a34a", AREAF = "rgba(34,197,94,.13)", AREAD = "#15803d";
+  const PIECE = { f:"#fef3c7", s:"#d97706", t:"#92400e" };
+  /* one colour per kind of surd (tab 3): √2 blue, √3 purple, √5 teal, √6 orange, √7 pink */
+  const FAMS = [{ c:"#2563eb", f:"#dbeafe", t:"#1d4ed8" }, { c:"#7c3aed", f:"#ede9fe", t:"#5b21b6" }, { c:"#0d9488", f:"#ccfbf1", t:"#0f766e" }, { c:"#ea580c", f:"#ffedd5", t:"#c2410c" }, { c:"#db2777", f:"#fce7f3", t:"#9d174d" }, { c:"#4d7c0f", f:"#ecfccb", t:"#3f6212" }];
+  const famOf = m => FAMS[{ 2:0, 3:1, 5:2, 6:3, 7:4 }[m] != null ? { 2:0, 3:1, 5:2, 6:3, 7:4 }[m] : (m % 6)];
+  function geom(){
+    const wrap = $("boardWrap");
+    const W = Math.max(240, wrap.clientWidth), H = Math.max(180, wrap.clientHeight);
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"];
+    const key = [qKey, W, H, fz, ST.map(s => s.id).join(",")].join("|");
+    if(key !== tlKey || !G){
+      tlKey = key; G = { W, H, fz, fs:clamp(Math.min(W / 34, H / 17) * fz, 12, 30) };
+      TL = ST.map(() => []);
+      if(S.q.tab === 1) buildTL1(); else if(S.q.tab === 2) buildTL2(); else buildTL3();
+    }
+  }
+  function arrowHead(g, x, y, ang, s, fill, op){
+    const a1 = ang + 2.6, a2 = ang - 2.6;
+    E("path", { d:`M${x.toFixed(1)},${y.toFixed(1)}L${(x + Math.cos(a1) * s).toFixed(1)},${(y + Math.sin(a1) * s).toFixed(1)}L${(x + Math.cos(a2) * s).toFixed(1)},${(y + Math.sin(a2) * s).toFixed(1)}Z`, fill, opacity:op }, g);
+  }
+  function drawSprite(g, o){
+    const op = clamp(o.o == null ? 1 : o.o, 0, 1);
+    if(op < .005) return;
+    const opS = op.toFixed(3);
+    switch(o.k){
+      case "m": {
+        const gg = E("g", { opacity:opS }, g);
+        if(o.hl > .01 || o.box){
+          const W = mW(o.toks, o.h), x = o.anchor === "middle" ? o.x - W / 2 : o.anchor === "end" ? o.x - W : o.x, ph = o.h * (o.tall || (o.toks.some(t => t && t.fr) ? 2.3 : 1.55));
+          E("rect", { x:(x - o.h * .42).toFixed(1), y:(o.y - ph / 2).toFixed(1), width:(W + o.h * .84).toFixed(1), height:ph.toFixed(1), rx:(ph * .28).toFixed(1),
+            fill:o.bf || GREENF, stroke:o.bs || GREEN, "stroke-width":2.2, opacity:o.box ? 1 : clamp(o.hl, 0, 1).toFixed(3) }, gg);
+        }
+        if(o.halo){ const hg = E("g", { stroke:"#fff", "stroke-width":(o.h * .28).toFixed(1), "stroke-linejoin":"round", "paint-order":"stroke" }, gg); mDraw(hg, o.toks, o.x, o.y, o.h, o.col || INK, o.anchor); hg.querySelectorAll("text").forEach(t => { t.setAttribute("stroke", "#fff"); t.setAttribute("paint-order", "stroke"); }); }
+        else mDraw(gg, o.toks, o.x, o.y, o.h, o.col || INK, o.anchor);
+        if(o.strike > .01){ const W = mW(o.toks, o.h), x = o.anchor === "middle" ? o.x - W / 2 : o.anchor === "end" ? o.x - W : o.x; E("line", { x1:(x - 3).toFixed(1), x2:(x + (W + 6) * clamp(o.strike, 0, 1)).toFixed(1), y1:o.y.toFixed(1), y2:o.y.toFixed(1), stroke:MISC, "stroke-width":2.4, "stroke-linecap":"round" }, gg); }
+        break;
+      }
+      case "u": ui(g, o.t, o.x, o.y, o.h, o.col || MUTED, opS, o.anchor, o.wt || 800, o.halo); break;
+      case "line": {
+        const dr = clamp(o.dr == null ? 1 : o.dr, 0, 1); if(dr < .005) break;
+        const x1 = lerp(o.x0, o.x1, dr), y1 = lerp(o.y0, o.y1, dr);
+        E("line", { x1:o.x0.toFixed(1), y1:o.y0.toFixed(1), x2:x1.toFixed(1), y2:y1.toFixed(1), stroke:o.col || INK, "stroke-width":(o.sw || 2).toFixed(2), "stroke-dasharray":o.dash || null, "stroke-linecap":"round", opacity:opS }, g);
+        if(o.head && dr > .95) arrowHead(g, x1, y1, Math.atan2(o.y1 - o.y0, o.x1 - o.x0), o.head, o.col || INK, opS);
+        break;
+      }
+      case "rect": E("rect", { x:o.x.toFixed(1), y:o.y.toFixed(1), width:Math.max(0, o.w).toFixed(1), height:Math.max(0, o.hh).toFixed(1), rx:(o.rx || 0).toFixed(1), fill:o.fill || "none", stroke:o.stroke || "none", "stroke-width":(o.sw || 0).toFixed(2), "stroke-dasharray":o.dash || null, opacity:opS }, g); break;
+      case "circ": E("circle", { cx:o.x.toFixed(1), cy:o.y.toFixed(1), r:Math.max(0, o.r).toFixed(1), fill:o.fill || "none", stroke:o.stroke || "none", "stroke-width":(o.sw || 0).toFixed(2), "stroke-dasharray":o.dash || null, opacity:opS }, g); break;
+      case "poly": E("polygon", { points:o.pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill:o.fill || "none", stroke:o.stroke || "none", "stroke-width":(o.sw || 0).toFixed(2), "stroke-linejoin":"round", "stroke-dasharray":o.dash || null, opacity:opS }, g); break;
+      case "cross": { const s = o.r; E("path", { d:`M${(o.x - s).toFixed(1)},${(o.y - s).toFixed(1)}L${(o.x + s).toFixed(1)},${(o.y + s).toFixed(1)}M${(o.x + s).toFixed(1)},${(o.y - s).toFixed(1)}L${(o.x - s).toFixed(1)},${(o.y + s).toFixed(1)}`, stroke:o.col || MISC, "stroke-width":(o.sw || 3).toFixed(2), "stroke-linecap":"round", fill:"none", opacity:opS }, g); break; }
+      case "badge": { const gg = E("g", { opacity:opS }, g); E("circle", { cx:o.x.toFixed(1), cy:o.y.toFixed(1), r:o.r.toFixed(1), fill:o.fill || "#fff", stroke:o.col, "stroke-width":1.8 }, gg); ui(gg, o.t, o.x, o.y + o.r * .04, o.r * 1.1, o.col, 1, "middle", 950); break; }
+      case "brace": {
+        /* a bracket under (or over) a length, with its label */
+        const y = o.y, d = o.up ? -1 : 1, hk = o.hk || 7;
+        E("path", { d:`M${o.x0.toFixed(1)},${(y - d * hk).toFixed(1)}V${y.toFixed(1)}H${o.x1.toFixed(1)}V${(y - d * hk).toFixed(1)}`, fill:"none", stroke:o.col || INK, "stroke-width":(o.sw || 2).toFixed(2), "stroke-linejoin":"round", "stroke-linecap":"round", opacity:opS }, g);
+        break;
+      }
+      case "axis": {
+        /* a number line: 0, 1, 2 … n under a length scale u */
+        const gg = E("g", { opacity:opS }, g), n = Math.round(o.n);
+        E("line", { x1:(o.x - 6).toFixed(1), x2:(o.x + (n + .35) * o.u).toFixed(1), y1:o.y.toFixed(1), y2:o.y.toFixed(1), stroke:LINE, "stroke-width":2.2, "stroke-linecap":"round" }, gg);
+        arrowHead(gg, o.x + (n + .35) * o.u + 4, o.y, 0, 8, LINE, 1);
+        const every = [1, 2, 5, 10, 20, 50].find(e => e * o.u >= o.lf * 1.9) || 100;
+        for(let i = 0; i <= n; i++){ const x = o.x + i * o.u; E("line", { x1:x.toFixed(1), x2:x.toFixed(1), y1:(o.y - (i % every ? 4 : 6)).toFixed(1), y2:(o.y + (i % every ? 4 : 6)).toFixed(1), stroke:LINE, "stroke-width":1.6 }, gg);
+          if(o.lab && i % every === 0) txtRun(gg, String(i), x, o.y + o.lf * 1.15, o.lf, MUTED, "middle"); }
+        break;
+      }
+      case "arc": { const gg = E("path", { d:`M${(o.x + o.r).toFixed(1)},${o.y.toFixed(1)}A${o.r.toFixed(1)},${o.r.toFixed(1)} 0 0 0 ${o.x.toFixed(1)},${(o.y - o.r).toFixed(1)}`, fill:"none", stroke:o.col || INK, "stroke-width":(o.sw || 1.6).toFixed(2), opacity:opS }, g); break; }
+    }
+  }
+  function renderBoard(){
+    const svg = $("board");
+    if(!S.q){ svg.textContent = ""; return; }
+    geom();
+    svg.setAttribute("viewBox", `0 0 ${G.W.toFixed(1)} ${G.H.toFixed(1)}`);
+    svg.textContent = "";
+    if(S.step === 0) return;
+    const sp = frameSprites().sort((a, b) => (a.z || 0) - (b.z || 0));
+    const root = E("g", {}, svg);
+    sp.forEach(o => drawSprite(E("g", { "data-s":o.id }, root), o));
+  }
+  /* a scene builder: fresh sprites fade in over [dl, de] of the step */
+  function scener(prev){
+    const m = new Map();
+    const add = (o, dl, de) => { if((!prev || !prev.has(o.id)) && dl != null){ o.dl = dl; o.de = de == null ? Math.min(1, dl + .4) : de; } put(m, o); return o; };
+    return { m, add };
+  }
+  /* the right-hand (or lower) column of statements: one slot each, in order */
+  function chipCol(R0, keys, fs){
+    const n = Math.max(1, keys.length), w = R0.cx1 - R0.cx0;
+    const rowH = Math.min(fs * 2.35, (R0.cy1 - R0.cy0) / n);
+    return { x:R0.cx0, w, rowH, y:i => R0.cy0 + rowH * (i + .5), h:Math.min(fs * 1.05, rowH * .52) };
+  }
+  function chipTok(C, toks, max){ const h0 = C.h; const need = mW(toks, 1); return Math.max(9, Math.min(h0, (C.w - 12) / Math.max(1e-6, need), max || 99)); }
+  /* the board split into the picture and a column of statements */
+  function region(){
+    const W = G.W, H = G.H, fs = G.fs, pad = Math.max(12, fs * .8);
+    const land = W >= H * 1.05;
+    if(land){ const cw = clamp(W * .36, 150, 430); return { land, pad, sx0:pad, sx1:W - pad - cw - fs * .6, sy0:pad, sy1:H - pad, cx0:W - pad - cw, cx1:W - pad, cy0:pad + fs * .3, cy1:H - pad - fs * .3 }; }
+    const ch = clamp(H * .3, 100, 250);
+    return { land, pad, sx0:pad, sx1:W - pad, sy0:pad, sy1:H - pad - ch - fs * .5, cx0:pad + fs * .3, cx1:W - pad - fs * .3, cy0:H - pad - ch, cy1:H - pad };
+  }
+
+  /* =====================================================================
+     TAB 1: a square of area n on 1-unit squares; its side is √n
+     ===================================================================== */
+  function layout1(){
+    const fs = G.fs, R0 = region(), q = S.q, R = S.R, k = q.kind;
+    const labW = fs * 3.6, labH = fs * 1.7;
+    const cam = N => {
+      const u = Math.max(4, Math.min((R0.sx1 - R0.sx0 - labW - fs * .4) / N, (R0.sy1 - R0.sy0 - labH - fs * .3) / N));
+      const x0 = R0.sx0 + labW + Math.max(0, ((R0.sx1 - R0.sx0 - labW) - N * u) / 2), y0 = R0.sy1 - labH;
+      return { N, u, X:v => x0 + v * u, Y:v => y0 - v * u };
+    };
+    const L = { R0, cam };
+    if(k === "sq") L.N = Math.round(R.s) + .35;
+    else if(k === "between") L.N = R.a0 + 1.35;
+    else if(k === "exact") L.N = R.ab[0] + R.ab[1] + .35;
+    else if(k === "undo"){ L.N = Math.ceil(R.s) + 1.2; L.NB = R.n + .35; }
+    else L.N = Math.round(R.s) + 1.4;
+    const keys = k === "sq" ? ["cnt", "side"] : k === "between" ? ["in", "out", "side", "surd", "chk", "dec"] : k === "exact" ? ["tilt", "side", "btw", "chk", "dec"] :
+      k === "undo" ? ["ar", "oth"] : ["p1", "p3", "z", "neg"];
+    if(IDX.mis != null) keys.push("mis");
+    L.keys = keys.filter(x => !(x === "chk" && IDX.check == null) && !(x === "dec" && IDX.dec == null));
+    L.C = chipCol(R0, L.keys, fs);
+    G.L1 = L;
+  }
+  function sc1(st, prev){
+    const { m, add } = scener(prev), q = S.q, R = S.R, L = G.L1, fs = G.fs, k = q.kind, n = R.n;
+    const c = L.cam(st.N || L.N), X = c.X, Y = c.Y, u = c.u, lf = clamp(fs * .7, 10, 16);
+    /* the grid of unit squares */
+    const gn = Math.floor(st.N || L.N);
+    for(let i = 0; i <= gn; i++){
+      add({ id:"gx" + i, k:"line", x0:X(i), x1:X(i), y0:Y(0), y1:Y(gn), col:i ? "#e2e8f0" : "#94a3b8", sw:i ? 1.1 : 1.6, z:1, out:.35 }, .05, .5);
+      add({ id:"gy" + i, k:"line", x0:X(0), x1:X(gn), y0:Y(i), y1:Y(i), col:i ? "#e2e8f0" : "#94a3b8", sw:i ? 1.1 : 1.6, z:1, out:.35 }, .05, .5);
+      if(st.ax) add({ id:"ax" + i, k:"u", t:String(i), x:X(i), y:Y(0) + lf * 1.1, h:lf, col:MUTED, wt:850, z:6, out:.3 }, .1 + i * .03, .5 + i * .03);
+    }
+    /* the square of area n (side t) */
+    if(st.sq != null){
+      const t = st.sq;
+      add({ id:"sq", k:"rect", x:X(0), y:Y(t), w:t * u, hh:t * u, fill:st.sqFill || AREAF, stroke:AREA, sw:2.6, z:4 }, .1, .6);
+      if(st.row){ add({ id:"row", k:"rect", x:X(0), y:Y(1), w:t * u, hh:u, fill:"rgba(37,99,235,.14)", stroke:BLUE, sw:1.6, z:5, out:.3 }, .1, .5);
+        for(let i = 0; i < Math.round(t); i++) add({ id:"rc" + i, k:"u", t:String(i + 1), x:X(i + .5), y:Y(.5), h:clamp(u * .42, 9, fs), col:BLUED, wt:900, z:6, out:.3 }, .2 + i * .05); }
+      const ah = clamp(Math.min(t * u * .2, fs * 1.2), 10, fs * 1.25);
+      if(st.aL === "n" && t * u > 26) add({ id:"aN", k:"u", t:`area ${n}`, x:X(t / 2), y:Y(t / 2), h:ah, col:AREAD, wt:950, halo:1, z:7, out:.3 }, .4);
+      if(st.aL === "?" && t * u > 26) add({ id:"aQ", k:"u", t:"area ?", x:X(t / 2), y:Y(t / 2), h:ah, col:AREAD, wt:950, halo:1, z:7, out:.3 }, .4);
+      if(st.sL){
+        const toks = st.sL === "num" ? [String(Math.round(R.s))] : [{ rad:String(n) }];
+        add({ id:"sL" + st.sL, k:"m", toks, x:X(0) - fs * .45, y:Y(t / 2), h:clamp(fs * 1.05, 12, 26), anchor:"end", col:BLUED, z:7, out:.3 }, .3);
+      }
+      if(st.edge) add({ id:"edge", k:"line", x0:X(0), y0:Y(0), x1:X(t), y1:Y(0), col:BLUE, sw:5, z:6, from:{ dr:0 } }, .05, .6);
+    }
+    if(st.pt) add({ id:"pt", k:"circ", x:X(0), y:Y(0), r:6, fill:AREA, stroke:"#fff", sw:2, z:8 }, .5, .9);
+    if(st.inSq) add({ id:"inSq", k:"rect", x:X(0), y:Y(R.a0), w:R.a0 * u, hh:R.a0 * u, fill:"rgba(37,99,235,.07)", stroke:BLUE, sw:2.2, dash:"7 5", z:3 }, .1, .6);
+    if(st.outSq) add({ id:"outSq", k:"rect", x:X(0), y:Y(R.a0 + 1), w:(R.a0 + 1) * u, hh:(R.a0 + 1) * u, fill:"none", stroke:REM, sw:2.2, dash:"7 5", z:3 }, .1, .6);
+    /* tab 1, exact: the (a + b) square, cut down to the tilted square of area n */
+    if(st.big){
+      const [a, b] = R.ab, s = a + b;
+      add({ id:"bigSq", k:"rect", x:X(0), y:Y(s), w:s * u, hh:s * u, fill:"rgba(148,163,184,.06)", stroke:LINE, sw:2.4, z:3, out:.3 }, .05, .5);
+      if(st.bigLab) add({ id:"bigL", k:"u", t:`area ${s * s}`, x:X(s / 2), y:Y(s / 2), h:clamp(u * .5, 11, fs * 1.1), col:LINE, wt:900, halo:1, z:6, out:.3 }, .4);
+      if(st.tilt){
+        const P = (x, y) => [X(x), Y(y)], T = [[a, 0], [s, a], [b, s], [0, b]];
+        const corners = [[[0, 0], [a, 0], [0, b]], [[a, 0], [s, 0], [s, a]], [[s, a], [s, s], [b, s]], [[b, s], [0, s], [0, b]]];
+        corners.forEach((cc, i) => add({ id:"cn" + i, k:"poly", pts:cc.map(p => P(p[0], p[1])), fill:"rgba(148,163,184,.25)", stroke:"#94a3b8", sw:1.2, z:3, out:.3 }, .1 + i * .08, .45 + i * .08));
+        add({ id:"tiltSq", k:"poly", pts:T.map(p => P(p[0], p[1])), fill:AREAF, stroke:AREA, sw:2.8, z:4, out:.3 }, .45, .85);
+        const ca = a * b / 2, cl = ca === .5 ? "½" : String(ca);
+        if(st.cl) corners.forEach((cc, i) => { const cx = (cc[0][0] + cc[1][0] + cc[2][0]) / 3, cy = (cc[0][1] + cc[1][1] + cc[2][1]) / 3; add({ id:"cl" + i, k:"m", toks:[cl], x:X(cx), y:Y(cy), h:clamp(u * .3, 9, fs * .9), anchor:"middle", col:MUTED, z:5, out:.3 }, .3 + i * .08); });
+        add({ id:"tiltL", k:"u", t:`area ${n}`, x:X(s / 2), y:Y(s / 2), h:clamp(u * .42, 11, fs * 1.1), col:AREAD, wt:950, halo:1, z:7, out:.3 }, .8);
+      }
+      if(st.diag){
+        add({ id:"rectD", k:"rect", x:X(0), y:Y(b), w:a * u, hh:b * u, fill:"rgba(37,99,235,.08)", stroke:BLUE, sw:2, dash:"6 4", z:4, out:.3 }, .05, .4);
+        add({ id:"sideD", k:"line", x0:X(0), y0:Y(b), x1:X(a), y1:Y(0), col:BLUE, sw:4.5, z:6, out:.3, from:{ dr:0 } }, .2, .7);
+        add({ id:"sideT", k:"m", toks:[{ rad:String(n) }], x:X(a / 2) - fs * .3, y:Y(b / 2) - fs * .2, h:clamp(fs * 1.05, 12, 26), anchor:"end", col:BLUED, halo:1, z:8, out:.3 }, .65);
+      }
+    }
+    /* undo: the n by n square, its side n */
+    if(st.sqB){
+      add({ id:"sqB", k:"rect", x:X(0), y:Y(n), w:n * u, hh:n * u, fill:"rgba(124,58,237,.06)", stroke:REM, sw:2.4, z:3 }, .25, .7);
+      add({ id:"sqBL", k:"u", t:`area ${n * n}`, x:X(n * .6), y:Y(n * .6), h:clamp(fs * 1.05, 11, 24), col:REMD, wt:950, halo:1, z:7 }, .55);
+      add({ id:"sqBs", k:"m", toks:[String(n)], x:X(0) - fs * .45, y:Y(n * .62), h:clamp(fs * 1.05, 12, 26), anchor:"end", col:REMD, z:7 }, .6);
+    }
+    /* edge: a square of area −n can't be drawn */
+    if(st.ghost){
+      const t = Math.round(R.s);
+      add({ id:"ghost", k:"rect", x:X(0), y:Y(t), w:t * u, hh:t * u, fill:"rgba(220,38,38,.05)", stroke:MISC, sw:2.2, dash:"8 6", z:4 }, .1, .5);
+      add({ id:"ghostL", k:"u", t:`area −${n}?`, x:X(t / 2), y:Y(t * .64), h:clamp(fs * 1.05, 11, 24), col:MISC, wt:950, halo:1, z:7 }, .35);
+      add({ id:"ghostX", k:"cross", x:X(t / 2), y:Y(t * .3), r:clamp(t * u * .14, 8, 26), col:MISC, sw:4, z:7 }, .55);
+    }
+    /* the statements */
+    const C = L.C, chip = (key, toks, col, o) => {
+      const i = L.keys.indexOf(key); if(i < 0) return;
+      const h = chipTok(C, toks);
+      add(Object.assign({ id:"ch_" + key, k:"m", toks, x:C.x + (o && o.box ? h * .5 : 0), y:C.y(i), h, anchor:"start", col:col || INK, z:9 }, o || {}), .45);
+    };
+    const rn = { rad:String(n) }, a0 = R.a0, a1 = a0 + 1, s = Math.round(R.s);
+    (st.chips || []).forEach(key => {
+      switch(key){
+        case "cnt": chip(key, [`${s} × ${s} = ${n}`], BLUED); break;
+        case "side": chip(key, k === "sq" ? [rn, ` = ${s}`] : [`${a0} < `, rn, ` < ${a1}`], INK, st.ansBox ? { box:1 } : null); break;
+        case "in": chip(key, [`${a0}`, { sup:"2" }, ` = ${a0 * a0}`, { w:`   less than ${n}` }], BLUED); break;
+        case "out": chip(key, [`${a1}`, { sup:"2" }, ` = ${a1 * a1}`, { w:`   more than ${n}` }], REMD); break;
+        case "surd": chip(key, [rn, { w:"  a surd: an exact length" }], IRRC, st.ansBox ? { box:1, bf:IRRF, bs:IRRC } : null); break;
+        case "chk": chip(key, ["(", rn, ")", { sup:"2" }, ` = ${n}`], AREAD); break;
+        case "dec": chip(key, [rn, ` ≈ ${R.d2}`], MUTED); break;
+        case "tilt": { const [aa, bb] = R.ab, sz = aa + bb, ca = aa * bb / 2; chip(key, [`${sz * sz} − 4 × ${ca === .5 ? "½" : ca} = ${n}`], AREAD); break; }
+        case "btw": chip(key, [`${a0} < `, rn, ` < ${a1}`], INK, st.ansBox ? { box:1 } : null); break;
+        case "ar": chip(key, ["(", rn, ")", { sup:"2" }, ` = ${n}`], AREAD, st.ansBox ? { box:1 } : null); break;
+        case "oth": chip(key, [{ rad:`${n}²` }, ` = ${n}`], REMD, st.ansBox ? { box:1, bf:REMF, bs:REM } : null); break;
+        case "p1": chip(key, [`${s}`, { sup:"2" }, ` = ${n}`, { w:"   and   " }, `(−${s})`, { sup:"2" }, ` = ${n}`], MUTED); break;
+        case "p2": break;
+        case "p3": chip(key, [rn, ` = ${s}`, { w:"   the positive one" }], BLUED, st.ansBox ? { box:1, bf:BLUEF, bs:BLUE } : null); break;
+        case "z": chip(key, [{ rad:"0" }, " = 0"], AREAD, st.ansBox ? { box:1 } : null); break;
+        case "neg": chip(key, [{ rad:"−" + n }, { w:"   undefined" }], MISC, st.ansBox ? { box:1, bf:MISF, bs:MISC } : null); break;
+        case "mis": { const M = misOf(q, R); if(M) chip(key, M.toks.concat(["  ✗"]), MISC, { box:1, bf:MISF, bs:MISC, strike:st.misX ? 1 : 0 }); break; }
+      }
+    });
+    return m;
+  }
+  function buildTL1(){
+    layout1();
+    const q = S.q, R = S.R, L = G.L1, k = q.kind, s = R.s;
+    let st = {}, prev = null;
+    const K = (id, p, ch) => { const i = IDX[id]; if(i == null) return; st = Object.assign({}, st, ch); if(ch.chips === undefined && ch.addChip) st.chips = (st.chips || []).concat(ch.addChip); const sc = sc1(st, prev); TL[i].push({ p, sc }); prev = sc; };
+    const C = (...ks) => ({ addChip:ks });
+    if(k === "sq"){
+      K("area", 1, { N:L.N, sq:s, aL:"n" });
+      K("count", 1, Object.assign({ ax:1, row:1 }, C("cnt")));
+      K("side", 1, Object.assign({ row:0, sL:"num", edge:1 }, C("side")));
+    } else if(k === "between"){
+      K("area", 1, { N:L.N, sq:s, aL:"n", sL:"rad" });
+      K("in", 1, Object.assign({ inSq:1 }, C("in")));
+      K("out", 1, Object.assign({ outSq:1 }, C("out")));
+      K("side", 1, Object.assign({ ax:1, edge:1 }, C("side")));
+      K("surd", 1, C("surd"));
+      K("check", 1, C("chk"));
+      K("dec", 1, C("dec"));
+    } else if(k === "exact"){
+      K("big", 1, { N:L.N, big:1, bigLab:1 });
+      K("tilt", 1, Object.assign({ tilt:1, cl:1, bigLab:0 }, C("tilt")));
+      K("side", 1, Object.assign({ diag:1, cl:0 }, C("side")));
+      K("between", 1, C("btw"));
+      K("check", 1, C("chk"));
+      K("dec", 1, C("dec"));
+    } else if(k === "undo"){
+      K("square", 1, { N:L.N, sq:s, aL:"?", sL:"rad" });
+      K("area", 1, Object.assign({ aL:"n" }, C("ar")));
+      K("other", 1, Object.assign({ N:L.NB, sqB:1, aL:null }, C("oth")));
+    } else {
+      const t = Math.round(s);
+      K("pos", .45, Object.assign({ N:L.N, sq:t, aL:"n", sL:"num" }, C("p1")));
+      K("pos", 1, C("p3"));
+      K("zero", .25, { aL:null, sL:null });
+      K("zero", 1, Object.assign({ sq:0, pt:1 }, C("z")));
+      K("neg", 1, Object.assign({ ghost:1, sq:null, pt:0 }, C("neg")));
+    }
+    K("mis", 1, C("mis"));
+    K("ans", 1, { ansBox:1, misX:1 });
+  }
+
+  /* =====================================================================
+     TAB 2: cut the square of area n into a k × k grid of equal squares
+     ===================================================================== */
+  function layout2(){
+    const fs = G.fs, R0 = region(), q = S.q, R = S.R, k = q.kind;
+    const labH = fs * 2.9;
+    const P = Math.max(60, Math.min(R0.sx1 - R0.sx0 - fs, R0.sy1 - R0.sy0 - labH));
+    const x0 = R0.sx0 + Math.max(0, (R0.sx1 - R0.sx0 - P) / 2), y0 = R0.sy0 + Math.max(0, (R0.sy1 - R0.sy0 - labH - P) / 2);
+    const keys = k === "simp" ? ["f", "pc", "sd", "why", "chk", "dec"] : k === "steps" ? ["f", "c1", "c2", "pc", "sd", "why", "chk"] : k === "entire" ? ["pc", "sd", "ar", "rt", "why", "chk"] : ["pr", "tr", "nn"];
+    if(IDX.mis != null) keys.push("mis");
+    const keep = keys.filter(x => !(x === "why" && IDX.why == null) && !(x === "chk" && IDX.check == null) && !(x === "dec" && IDX.dec == null));
+    G.L2 = { R0, P, x0, y0, labH, keys:keep, C:chipCol(R0, keep, fs) };
+  }
+  function sc2(st, prev){
+    const { m, add } = scener(prev), q = S.q, R = S.R, L = G.L2, fs = G.fs, k = q.kind;
+    const P = L.P, x0 = L.x0, y0 = L.y0, n = R.n, kk = R.k, mm = R.m, lf = clamp(fs * .8, 11, 19);
+    const gap = st.gap || 0;
+    /* the big square (for entire, the pieces make it) */
+    if(st.big) add({ id:"big", k:"rect", x:x0, y:y0, w:P, hh:P, fill:k === "entire" ? "none" : AREAF, stroke:AREA, sw:3, z:3 }, .05, .55);
+    if(st.aBig) add({ id:"aBig", k:"u", t:`area ${n}`, x:x0 + P / 2, y:y0 + P / 2, h:clamp(P * .09, 12, fs * 1.6), col:AREAD, wt:950, halo:1, z:8, out:.3 }, .4);
+    /* cut lines */
+    const cut = (pre, c, col, sw, dash, dl) => { for(let i = 1; i < c; i++){
+      add({ id:pre + "v" + i, k:"line", x0:x0 + P * i / c, x1:x0 + P * i / c, y0:y0, y1:y0 + P, col, sw, dash, z:5, from:{ dr:0 } }, dl + i * .04, dl + .35 + i * .04);
+      add({ id:pre + "h" + i, k:"line", x0:x0, x1:x0 + P, y0:y0 + P * i / c, y1:y0 + P * i / c, col, sw, dash, z:5, from:{ dr:0 } }, dl + .25 + i * .04, dl + .6 + i * .04); } };
+    if(st.cut1) cut("f", R.s0, AREAD, 2.8, null, .05);
+    if(st.cut) cut("c", kk, k === "steps" ? "rgba(21,128,61,.75)" : AREAD, st.cut1 ? 1.6 : 2.2, null, .05);
+    if(st.tryCut) cut("t", 2, MISC, 2.4, "8 6", .05);
+    /* pieces, each with its area */
+    const ps = P / kk, pe = (P - gap * (kk - 1)) / kk;   /* pe: a piece while they are spread apart */
+    const pX = i => x0 + i * (pe + gap), pY = j => y0 + j * (pe + gap);
+    if(k === "entire" && st.pcs){
+      for(let i = 0; i < kk; i++) for(let j = 0; j < kk; j++)
+        add({ id:"pr" + i + "_" + j, k:"rect", x:pX(i) + 1, y:pY(j) + 1, w:pe - 2, hh:pe - 2, rx:3, fill:PIECE.f, stroke:PIECE.s, sw:1.6, z:4 }, .05 + (i + j) * .03, .45 + (i + j) * .03);
+    }
+    const pl = clamp(ps * .32, 9, fs * 1.15);
+    if(st.pcs && ps > 18){
+      for(let i = 0; i < kk; i++) for(let j = 0; j < kk; j++){
+        const cx = k === "entire" ? pX(i) + pe / 2 : x0 + (i + .5) * ps, cy = k === "entire" ? pY(j) + pe / 2 : y0 + (j + .5) * ps;
+        add({ id:"pl" + i + "_" + j, k:"u", t:String(mm), x:cx, y:cy, h:k === "entire" ? clamp(pe * .32, 9, fs * 1.15) : pl, col:PIECE.t, wt:900, z:7, out:.3 }, .3 + (i + j) * .02);
+      }
+    }
+    if(st.hl) add({ id:"hl", k:"rect", x:x0, y:y0 + P - ps, w:ps, hh:ps, fill:"rgba(245,158,11,.35)", stroke:PIECE.s, sw:2.4, z:6, out:.3 }, .05, .45);
+    if(st.qlab){
+      const s0 = R.s0, qs = P / s0, a = n / (s0 * s0);
+      for(let i = 0; i < s0; i++) for(let j = 0; j < s0; j++) add({ id:"ql" + i + "_" + j, k:"u", t:String(a), x:x0 + (i + .5) * qs, y:y0 + (j + .5) * qs, h:clamp(qs * .22, 11, fs * 1.4), col:AREAD, wt:950, halo:1, z:7, out:.3 }, .45);
+    }
+    if(st.tryLab){
+      for(let i = 0; i < 2; i++) for(let j = 0; j < 2; j++) add({ id:"tl" + i + "_" + j, k:"u", t:String(n / 4), x:x0 + (i + .5) * P / 2, y:y0 + (j + .5) * P / 2, h:clamp(P * .07, 11, fs * 1.3), col:MISC, wt:950, halo:1, z:7, out:.3 }, .5);
+    }
+    /* the side, underneath */
+    const by = y0 + P + fs * .45, sh = clamp(fs * 1.05, 13, 27);
+    if(st.ticks){
+      const each = mW([{ rad:String(mm) }], 1) * clamp(fs * .7, 9, 16) + 6 <= ps;
+      for(let i = 0; i < kk; i++){
+        add({ id:"bt" + i, k:"brace", x0:x0 + i * ps + 3, x1:x0 + (i + 1) * ps - 3, y:by, hk:6, col:BLUE, sw:2, z:6, out:.3 }, .05 + i * .05, .4 + i * .05);
+        if(each || i === 0) add({ id:"btl" + i, k:"m", toks:[{ rad:String(mm) }], x:x0 + (i + .5) * ps, y:by + fs * .55, h:clamp(fs * .62, 9, 15), anchor:"middle", col:BLUED, z:7, out:.3 }, .3 + i * .05);
+      }
+    }
+    if(st.sL){
+      const toks = st.sL === "rad" ? [{ rad:String(n) }] : st.sL === "km" ? [{ rad:String(n) }, " = " + kk, { rad:String(mm) }] : st.sL === "kmOnly" ? [String(kk), { rad:String(mm) }] : st.sL === "root" ? [String(kk), { rad:String(mm) }, " = ", { rad:String(n) }] : [{ rad:String(n) }];
+      add({ id:"sL_" + st.sL, k:"m", toks, x:x0 + P / 2, y:st.ticks ? y0 + P + fs * 2.05 : y0 + P + fs * 1.1, h:sh, anchor:"middle", col:st.sL === "rad" ? BLUED : INK, z:8, out:.3, box:st.ansBox && st.sL !== "rad" ? 1 : 0 }, .35);
+    }
+    /* the statements */
+    const C = L.C, chip = (key, toks, col, o) => {
+      const i = L.keys.indexOf(key); if(i < 0) return;
+      const h = chipTok(C, toks);
+      add(Object.assign({ id:"ch_" + key, k:"m", toks, x:C.x + (o && (o.box || o.hl) ? h * .5 : 0), y:C.y(i), h, anchor:"start", col:col || INK, z:9 }, o || {}), .45);
+    };
+    const facs = R.sqf, rad = x => ({ rad:String(x) });
+    (st.chips || []).forEach(key => {
+      switch(key){
+        case "f": {
+          const pickS = k === "steps" ? R.s0 : kk;
+          const toks = []; facs.forEach((s, i) => { if(i) toks.push("   "); toks.push(`${s * s}`); });
+          chip(key, [`${n} = ${pickS * pickS} × ${n / (pickS * pickS)}`].concat(facs.length > 1 ? [{ w:"   (" + facs.map(s => s * s).join(", ") + " go in)" }] : []), AREAD, { box:1, bf:"#f0fdf4", bs:"rgba(21,128,61,.45)" });
+          break;
+        }
+        case "c1": chip(key, [rad(n), " = " + R.s0, rad(n / (R.s0 * R.s0)), { w:"   finished?" }], MUTED); break;
+        case "c2": chip(key, [`${n / (R.s0 * R.s0)} = ${R.s1 * R.s1} × ${mm}`], AREAD); break;
+        case "pc": chip(key, k === "entire" ? [{ w:`each piece: area ${mm}, side ` }, rad(mm)] : [`${n} ÷ ${kk * kk} = ${mm}`, { w:"   side " }, rad(mm)], PIECE.t); break;
+        case "sd": chip(key, k === "entire" ? [{ w:"side  " }, String(kk), rad(mm)] : [rad(n), " = " + kk, rad(mm)], INK, st.ansBox && k !== "entire" ? { box:1 } : null); break;
+        case "ar": chip(key, [{ w:"area  " }, `${kk * kk} × ${mm} = ${n}`], AREAD); break;
+        case "rt": chip(key, [String(kk), rad(mm), " = ", rad(n)], INK, st.ansBox ? { box:1 } : null); break;
+        case "why": chip(key, k === "entire" ? [String(kk), rad(mm), " = ", rad(kk * kk), " × ", rad(mm), " = ", rad(n)] : [rad(`${kk * kk} × ${mm}`), " = ", rad(kk * kk), " × ", rad(mm), " = " + kk, rad(mm)], BLUED); break;
+        case "chk": chip(key, ["(" + kk, rad(mm), ")", { sup:"2" }, ` = ${kk * kk} × ${mm} = ${n}`], AREAD); break;
+        case "dec": chip(key, [rad(n), ` ≈ ${R.d2}`], MUTED); break;
+        case "pr": chip(key, [`${n} = ${R.primes.join(" × ")}`], INK); break;
+        case "tr": chip(key, [`${n} ÷ 4 = ${n / 4}`, { w:"   not whole  ✗" }], MISC); break;
+        case "nn": chip(key, [rad(n), { w:"   as simple as it gets" }], INK, st.ansBox ? { box:1 } : null); break;
+        case "mis": { const M = misOf(q, R); if(M) chip(key, M.toks.concat(["  ✗"]), MISC, { box:1, bf:MISF, bs:MISC, strike:st.misX ? 1 : 0 }); break; }
+      }
+    });
+    return m;
+  }
+  function buildTL2(){
+    layout2();
+    const q = S.q, k = q.kind;
+    let st = {}, prev = null;
+    const K = (id, p, ch) => { const i = IDX[id]; if(i == null) return; st = Object.assign({}, st, ch); if(ch.addChip) st.chips = (st.chips || []).concat(ch.addChip); const sc = sc2(st, prev); TL[i].push({ p, sc }); prev = sc; };
+    const C = (...ks) => ({ addChip:ks });
+    if(k === "simp" || k === "steps"){
+      K("big", 1, { big:1, aBig:1, sL:"rad" });
+      K("sqf", 1, C("f"));
+      if(k === "simp") K("cut", 1, { cut:1, aBig:0 });
+      else { K("cut1", 1, Object.assign({ cut1:1, aBig:0, qlab:1 }, C("c1"))); K("again", 1, Object.assign({ cut:1, qlab:0 }, C("c2"))); }
+      K("piece", 1, Object.assign({ pcs:1, hl:1 }, C("pc")));
+      K("side", 1, Object.assign({ ticks:1, hl:0, sL:"km" }, C("sd")));
+      K("why", 1, C("why"));
+      K("check", 1, C("chk"));
+      K("dec", 1, C("dec"));
+    } else if(k === "entire"){
+      const g = Math.max(6, G.L2.P / q.c * .14);
+      K("grid", 1, Object.assign({ pcs:1, gap:g }, C("pc")));
+      K("side", 1, Object.assign({ gap:0, big:1, ticks:1, sL:"kmOnly" }, C("sd")));
+      K("area", 1, C("ar"));
+      K("root", 1, Object.assign({ sL:"root" }, C("rt")));
+      K("why", 1, C("why"));
+      K("check", 1, C("chk"));
+    } else {
+      K("big", 1, { big:1, aBig:1, sL:"rad" });
+      K("sqf", 1, C("pr"));
+      K("try", 1, Object.assign({ tryCut:1, tryLab:1, aBig:0 }, C("tr")));
+      K("ans", .4, { tryCut:0, tryLab:0, aBig:1 });
+      K("ans", 1, C("nn"));
+    }
+    K("mis", 1, C("mis"));
+    K("ans", 1, { ansBox:1, misX:1 });
+  }
+
+  /* =====================================================================
+     TAB 3: surds as lengths, end to end on a number line
+     Positive terms lie on the line from 0; a term taken away lies above the
+     end of them, running back. A term that simplifies splits into pieces.
+     ===================================================================== */
+  function layout3(){
+    const W = G.W, H = G.H, fs = G.fs, q = S.q, R = S.R, k = q.kind, pad = Math.max(12, fs * .8);
+    const lf = clamp(fs * .72, 10, 16), labH = clamp(fs * 1.02, 12, 24);
+    const wN = Math.max(R.lenP, k === "unlike" ? Math.sqrt(q.terms[0].r + q.terms[1].r) : 0);
+    const nT = Math.max(1, Math.ceil(wN));
+    const u = (W - 2 * pad - 40) / (nT + .55);
+    const rodH = clamp(Math.min(H * .12, u * .62), 22, 58);
+    const x0 = pad + 16;
+    const lineY = k === "unlike" ? H * .62 : R.hasNeg ? Math.min(H - pad - lf * 2.4, H * .72) : Math.min(H - pad - lf * 2.4, H * .62);
+    const yP = lineY - rodH / 2 - 3, yN = yP - rodH - labH * 2.3;
+    /* pieces: every term as k pieces of √m (or one rod until it is split) */
+    const items = [];
+    R.ts.forEach((t, i) => { items.push({ i, t, len:t.c * Math.sqrt(t.r), pl:Math.sqrt(t.m), n:t.k }); });
+    const pos = items.filter(it => it.t.s > 0), neg = items.filter(it => it.t.s < 0);
+    /* in the order typed */
+    let x = 0; pos.forEach(it => { it.x = x; x += it.len; it.row = "P"; });
+    let e = R.lenP; neg.forEach(it => { e -= it.len; it.x = e; it.row = "N"; });
+    /* grouped: like with like, each group's take-aways at the end of its block */
+    const gx = new Map(); let gxv = 0;
+    R.groups.forEach(g => {
+      const ps = g.idx.map(i => items[i]).filter(it => it.t.s > 0), ns = g.idx.map(i => items[i]).filter(it => it.t.s < 0);
+      const start = gxv;
+      ps.forEach(it => { gx.set(it.i, gxv); gxv += it.len; });
+      let ee = gxv; ns.forEach(it => { ee -= it.len; gx.set(it.i, ee); });
+      if(ee < start){ const d = start - ee; ps.forEach(it => gx.set(it.i, gx.get(it.i) + d)); ns.forEach(it => gx.set(it.i, gx.get(it.i) + d)); gxv += d; }
+      g.x0 = start; g.end = gxv;
+    });
+    items.forEach(it => { it.gx = gx.get(it.i); });
+    G.L3 = { pad, lf, rodH, u, x0, X:v => x0 + v * u, lineY, yP, yN, nT, items };
+  }
+  /* the pieces of one item, as x positions (in units) */
+  function piecesOf(it, base){ const out = []; for(let j = 0; j < it.n; j++) out.push(base + j * it.pl); return out; }
+  function sc3(st, prev){
+    const { m, add } = scener(prev), q = S.q, R = S.R, L = G.L3, fs = G.fs, k = q.kind, X = L.X, u = L.u, rh = L.rodH, lf = L.lf;
+    add({ id:"axis", k:"axis", x:L.x0, u, y:L.lineY, n:L.nT, lab:1, lf, z:2 }, .05, .45);
+    const labH = clamp(fs * 1.02, 12, 24);
+    const kept = new Map();   /* group m → how many pieces count, and which are struck */
+    if(st.count || st.join){
+      R.groups.forEach(g => {
+        const ps = [], ns = [];
+        g.idx.forEach(i => { const it = L.items[i]; for(let j = 0; j < it.n; j++) (it.t.s > 0 ? ps : ns).push(it.i + "_" + j); });
+        const struck = new Set();
+        /* take-aways strike the positive pieces under them: the last ones of the group */
+        const nStrike = Math.min(ps.length, ns.length);
+        for(let j = 0; j < nStrike; j++) struck.add(ps[ps.length - 1 - j]);
+        kept.set(g.m, { ps, ns, struck, nS:nStrike });
+      });
+    }
+    L.items.forEach(it => {
+      const t = it.t, fam = famOf(t.m), neg = t.s < 0, base = st.grouped ? it.gx : it.x, y = neg ? L.yN : L.yP;
+      const fill = neg ? MISF : fam.f, stroke = neg ? MISC : fam.c;
+      const split = !t.need || st.split;
+      if(!split){
+        add({ id:"rod" + it.i, k:"rect", x:X(base), y:y - rh / 2, w:it.len * u, hh:rh, rx:4, fill, stroke, sw:2, dash:neg ? "6 4" : null, z:4, out:.35 }, .05 + it.i * .12, .45 + it.i * .12);
+        if(st.lab) add({ id:"rl" + it.i, k:"m", toks:termToks(t), x:X(base + it.len / 2), y:y - rh / 2 - labH * .9, h:labH, anchor:"middle", col:neg ? MISC : fam.t, z:7, out:.3 }, .3 + it.i * .12);
+      } else {
+        piecesOf(it, base).forEach((px, j) => {
+          const id = it.i + "_" + j, K = kept.get(t.m), isStruck = K && K.struck.has(id) && !neg;
+          const joinOut = st.join && (neg || isStruck);
+          add({ id:"pc" + id, k:"rect", x:X(px) + 1, y:y - rh / 2, w:it.pl * u - 2, hh:rh, rx:3, fill, stroke, sw:1.8, dash:neg ? "5 4" : null, z:4, o:joinOut ? 0 : isStruck ? .35 : 1, out:.35 }, .05 + it.i * .12 + j * .03, .45 + it.i * .12 + j * .03);
+          if(isStruck && !st.join) add({ id:"x" + id, k:"cross", x:X(px + it.pl / 2), y, r:Math.min(rh * .32, it.pl * u * .3), col:MISC, sw:2.6, z:6 }, .35, .7);
+          const pw = it.pl * u, plab = clamp(Math.min(rh * .42, fs * .8), 8, 18);
+          if(it.n > 1 && !st.join && pw > mW([{ rad:String(t.m) }], plab) + 6 && !st.count) add({ id:"pt" + id, k:"m", toks:[{ rad:String(t.m) }], x:X(px + it.pl / 2), y, h:plab, anchor:"middle", col:neg ? MISC : fam.t, z:6, out:.3 }, .35);
+        });
+        if(st.lab && !st.split && !st.count && !st.join) add({ id:"rl" + it.i, k:"m", toks:termToks(t), x:X(base + it.len / 2), y:y - rh / 2 - labH * .9, h:labH, anchor:"middle", col:neg ? MISC : fam.t, z:7, out:.3 }, .3 + it.i * .12);
+        if(st.split && !st.join) add({ id:"rs" + it.i, k:"m", toks:simpToks(t), x:X(base + it.len / 2), y:y - rh / 2 - labH * .9, h:labH, anchor:"middle", col:neg ? MISC : fam.t, z:7, out:.3 }, .45 + it.i * .1);
+      }
+    });
+    /* counting: number the pieces that count, group by group */
+    if(st.count && !st.join){
+      R.groups.forEach(g => {
+        const K = kept.get(g.m), fam = famOf(g.m); let c = 0;
+        K.ps.forEach(id => { if(K.struck.has(id)) return; c++; const [i, j] = id.split("_").map(Number), it = L.items[i], px = (st.grouped ? it.gx : it.x) + j * it.pl;
+          add({ id:"nb" + id, k:"badge", t:String(c), x:X(px + it.pl / 2), y:L.yP, r:clamp(Math.min(rh * .36, it.pl * u * .36), 7, 15), col:fam.t, fill:"#fff", z:8, out:.3 }, .2 + c * .05, .45 + c * .05); });
+        /* a group with more taken away than there was: count the leftover take-aways */
+        if(K.ns.length > K.ps.length){ let d = 0; K.ns.slice(K.ps.length).forEach(id => { d++; const [i, j] = id.split("_").map(Number), it = L.items[i], px = (st.grouped ? it.gx : it.x) + j * it.pl;
+          add({ id:"nb" + id, k:"badge", t:"−" + d, x:X(px + it.pl / 2), y:L.yN, r:clamp(Math.min(rh * .36, it.pl * u * .36), 8, 15), col:MISC, fill:"#fff", z:8, out:.3 }, .3 + d * .05); }); }
+        const g0 = st.grouped ? g.x0 : null;
+        const ctoks = [countSay(g), { w:Math.abs(g.sum) === 1 ? "  piece of " : "  pieces of " }, { rad:String(g.m) }];
+        if(R.multi){ const gxm = st.grouped ? (g.x0 + g.end) / 2 : null; if(gxm != null) add({ id:"cs" + g.m, k:"m", toks:ctoks, x:X(gxm), y:R.hasNeg ? Math.max(labH, L.yN - rh / 2 - labH * 2.4) : L.yN - rh / 2 - labH * .2, h:clamp(labH * .9, 10, 20), anchor:"middle", col:fam.t, z:7, out:.3 }, .55); }
+        else add({ id:"cs" + g.m, k:"m", toks:ctoks, x:X(Math.max(R.lenP, .5) / 2), y:Math.max(labH, (R.hasNeg ? L.yN - rh / 2 - labH * 2.4 : L.yP - rh / 2 - labH * 2.4)), h:clamp(labH * 1.1, 12, 24), anchor:"middle", col:fam.t, z:7, out:.3 }, .55);
+      });
+    }
+    /* joined: one rod per kind, with its total */
+    if(st.join){
+      R.groups.forEach(g => {
+        if(g.sum === 0) return;
+        const fam = famOf(g.m), it0 = L.items[g.idx[0]], pl = Math.sqrt(g.m), len = Math.abs(g.sum) * pl;
+        const xs = st.grouped ? g.x0 : Math.min(...g.idx.map(i => L.items[i].x));
+        const neg = g.sum < 0, y = neg ? L.yN : L.yP, x = neg ? (st.grouped ? g.end - len : R.lenP - len) : xs;
+        add({ id:"jn" + g.m, k:"rect", x:X(x), y:y - rh / 2, w:len * u, hh:rh, rx:5, fill:neg ? MISF : fam.f, stroke:neg ? MISC : fam.c, sw:2.8, z:5, out:.3 }, .2, .7);
+        add({ id:"jl" + g.m, k:"m", toks:surdToks(g.sum, g.m), x:X(x + len / 2), y:y - rh / 2 - labH * .95, h:clamp(labH * 1.1, 12, 24), anchor:"middle", col:neg ? MISC : fam.t, z:8, out:.3, box:st.ansBox ? 1 : 0, bf:neg ? MISF : fam.f, bs:neg ? MISC : fam.c }, .55);
+        void it0;
+      });
+      if(!R.res.length) add({ id:"zero", k:"m", toks:["= 0"], x:G.W / 2, y:L.yN, h:clamp(labH * 1.2, 12, 26), anchor:"middle", col:INK, z:8 }, .5);
+    }
+    /* unlike: compare with √(a + b), then the right-angled triangle */
+    if(k === "unlike"){
+      const a = q.terms[0].r, b = q.terms[1].r, c2 = a + b, lc = Math.sqrt(c2), yC = L.lineY + rh * .5 + lf * 2.2;
+      if(st.cmp){
+        add({ id:"cmpR", k:"rect", x:X(0), y:yC - rh / 2, w:lc * u, hh:rh, rx:4, fill:"rgba(34,197,94,.12)", stroke:AREA, sw:2.2, dash:"7 4", z:4 }, .1, .5);
+        add({ id:"cmpL", k:"m", toks:[{ rad:String(c2) }], x:X(lc / 2), y:yC, h:clamp(rh * .45, 10, 20), anchor:"middle", col:AREAD, z:6 }, .35);
+        add({ id:"cmpG", k:"line", x0:X(lc), x1:X(lc), y0:yC - rh / 2, y1:L.yP - rh / 2, col:AREA, sw:1.6, dash:"4 4", z:3, from:{ dr:0 } }, .45, .8);
+        const nT = [{ rad:String(a) }, " + ", { rad:String(b) }, " ≠ ", { rad:String(c2) }], nh = clamp(labH, 11, 22), nw = mW(nT, nh);
+        const nx = Math.max(X(lc) + fs * .6, X(Math.sqrt(a) + Math.sqrt(b)) + fs * .6), fits = nx + nw <= G.W - L.pad;
+        add({ id:"cmpN", k:"m", toks:nT, x:fits ? nx : Math.min(X(0) + nw / 2, G.W - L.pad - nw / 2), y:fits ? yC : yC + rh / 2 + nh * 1.1, h:nh, anchor:fits ? "start" : "middle", col:MISC, z:7 }, .65);
+      }
+      if(st.tri){
+        const la = Math.sqrt(a), lb = Math.sqrt(b), ay = L.yP - rh / 2 - labH * 3.3, topH = ay - L.pad - labH * .6;
+        const ut = Math.max(10, Math.min(topH / lb, (G.W * .42) / la, u));
+        const ax = Math.max(L.pad + labH * 2.2, X(la + lb) + labH * 2.2 + la * ut <= G.W - L.pad - labH * 5 ? X(la + lb) + labH * 2.2 : G.W * .5 - la * ut * .45);
+        const A = [ax, ay], B = [ax + la * ut, ay], Cc = [ax, ay - lb * ut];
+        add({ id:"tri", k:"poly", pts:[A, B, Cc], fill:"rgba(148,163,184,.08)", stroke:"none", sw:0, z:3 }, .05, .4);
+        add({ id:"triA", k:"line", x0:A[0], y0:A[1], x1:B[0], y1:B[1], col:famOf(a).c, sw:4.5, z:5, from:{ dr:0 } }, .05, .4);
+        add({ id:"triB", k:"line", x0:A[0], y0:A[1], x1:Cc[0], y1:Cc[1], col:famOf(b).c, sw:4.5, z:5, from:{ dr:0 } }, .2, .55);
+        add({ id:"triC", k:"line", x0:B[0], y0:B[1], x1:Cc[0], y1:Cc[1], col:AREA, sw:3.5, dash:"8 5", z:5, from:{ dr:0 } }, .45, .8);
+        const rs = Math.min(14, ut * .25);
+        add({ id:"triR", k:"poly", pts:[[ax, ay - rs], [ax + rs, ay - rs], [ax + rs, ay], [ax, ay]], fill:"none", stroke:LINE, sw:1.4, z:6 }, .3);
+        add({ id:"tla", k:"m", toks:[{ rad:String(a) }], x:(A[0] + B[0]) / 2, y:ay + labH * .85, h:labH, anchor:"middle", col:famOf(a).t, z:7 }, .3);
+        add({ id:"tlb", k:"m", toks:[{ rad:String(b) }], x:ax - fs * .4, y:(A[1] + Cc[1]) / 2, h:labH, anchor:"end", col:famOf(b).t, z:7 }, .45);
+        add({ id:"tlc", k:"m", toks:[{ rad:String(c2) }], x:(B[0] + Cc[0]) / 2 + fs * .5, y:(B[1] + Cc[1]) / 2 - fs * .3, h:labH, anchor:"start", col:AREAD, z:7, halo:1 }, .7);
+        add({ id:"tlp", k:"u", t:`${a} + ${b} = ${c2}`, x:Math.min(G.W - L.pad - 60, B[0] + fs * 1.2), y:ay - lb * ut * .15, h:clamp(fs * .8, 10, 18), col:LINE, wt:900, anchor:"start", z:7 }, .8);
+      }
+    }
+    if(st.mis){ const M = misOf(q, R); if(M) add({ id:"misc", k:"m", toks:M.toks.concat(["  ✗"]), x:G.W / 2, y:Math.max(labH * 1.2, L.yN - rh - labH * 1.2), h:clamp(labH * 1.05, 11, 22), anchor:"middle", col:MISC, box:1, bf:MISF, bs:MISC, strike:st.misX ? 1 : 0, z:9 }, .2, .6); }
+    if(st.dec) add({ id:"dec", k:"u", t:`≈ ${dec2(R.val)}`, x:X(R.val) , y:L.lineY + lf * 2.6, h:clamp(lf, 10, 16), col:MUTED, wt:900, z:7 }, .3);
+    return m;
+  }
+  /* tokens for a term as typed, simplified, and for c√m */
+  const termToks = t => (t.s < 0 ? ["−"] : []).concat(t.c > 1 ? [String(t.c)] : [], [{ rad:String(t.r) }]);
+  const simpToks = t => (t.s < 0 ? ["−"] : []).concat(t.k > 1 ? [String(t.k)] : [], [{ rad:String(t.m) }]);
+  const surdToks = (c, m) => (c < 0 ? ["−"] : []).concat(Math.abs(c) > 1 ? [String(Math.abs(c))] : [], [{ rad:String(m) }]);
+  function buildTL3(){
+    layout3();
+    const q = S.q, R = S.R, k = q.kind;
+    let st = {}, prev = null;
+    const K = (id, p, ch) => { const i = IDX[id]; if(i == null) return; st = Object.assign({}, st, ch); const sc = sc3(st, prev); TL[i].push({ p, sc }); prev = sc; };
+    K("rods", 1, { lab:1 });
+    if(k === "unlike"){
+      K("cmp", 1, { cmp:1 });
+      K("tri", 1, { tri:1 });
+      K("keep", 1, {});
+    } else {
+      K("split", 1, { split:1 });
+      K("group", 1, { grouped:1, split:1 });
+      K("count", 1, { count:1, split:1 });
+      K("join", 1, { join:1 });
+    }
+    K("dec", 1, { dec:1 });
+    K("mis", 1, { mis:1 });
+    K("ans", 1, { ansBox:1, misX:1 });
+  }
+  /* =====================================================================
+     MOTION, QUESTIONS
+     ===================================================================== */
+  let storySig = "", qKey = 0;
+  function draw(){
+    if(!S.q) return;
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1600) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function paintTag(){
+    $("outTag").textContent = "MA5-IND-P-02";
+    const t = S.q ? S.q.tab : S.set.tab;
+    $("outTag").title = t === 1 ? "Path: surds as the sides of squares; √0 = 0 and √x undefined for x < 0" : t === 2 ? "Path: simplifying surds, √(xy) = √x × √y" : "Path: adding and subtracting surds";
+  }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard(); paintTag();
+    storySig = ""; hintKey = ""; tlKey = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; tlKey = "";
+    draw();
+  }
+  const kindOf = t => S.set["kind" + t] || "mix";
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qText(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 12; i++){ q = makeQ(genSet(), t, kindOf(t)); if(okQ(q).ok && qText(q) !== cur) break; }
+    setQuestion(q);
+  }
+
+  /* =====================================================================
+     YOUR OWN: a square root, (√x)², a surd to simplify, or a sum of surds
+     ===================================================================== */
+  function normOwn(raw){
+    return String(raw || "").trim().replace(/[−–]/g, "-").replace(/sqrt|root/gi, "√").replace(/\^ ?2/g, "²").replace(/\s+/g, "").replace(/×|\*/g, "");
+  }
+  function parseOwn(raw, tab){
+    const s = normOwn(raw);
+    if(!s) return { err:"Type a question first." };
+    if(tab === 1){
+      let m = s.match(/^\(√\(?(\d+)\)?\)²$/);
+      if(m) return { q:{ tab:1, kind:"undo", n:+m[1] } };
+      m = s.match(/^√?\(?(-?\d+)\)?$/);
+      if(!m) return { err:"Type a square root like √20, or (√7)² to square one." };
+      const n = +m[1];
+      if(n === 0) return { err:"√0 = 0: a square of area 0 is just a point. Type √(−9) to see √0 with the others." };
+      if(n < 0){ if(isSquare(-n) && -n <= 144) return { q:{ tab:1, kind:"edge", n:-n } }; return { err:"Use a square number after the minus, like √(−9): then you see √9, √0 and √(−9)." }; }
+      if(isSquare(n)) return { q:{ tab:1, kind:"sq", n } };
+      return { q:{ tab:1, kind:S.set.kind1 === "exact" && ABS[n] ? "exact" : "between", n } };
+    }
+    if(tab === 2){
+      let m = s.match(/^(\d+)√\(?(\d+)\)?$/);
+      if(m) return { q:{ tab:2, kind:"entire", c:+m[1], r:+m[2] } };
+      m = s.match(/^√?\(?(\d+)\)?$/);
+      if(!m) return { err:"Type a square root to simplify, like √72, or one like 3√5 to put back together." };
+      const n = +m[1];
+      if(isSquare(n)) return { q:{ tab:2, kind:"simp", n } };
+      const p = sqPart(n);
+      if(p.k === 1) return { q:{ tab:2, kind:"none", n } };
+      if(S.set.kind2 === "steps"){ const ds = []; for(let d = 2; d < p.k; d++) if(p.k % d === 0) ds.push(d); if(ds.length) return { q:{ tab:2, kind:"steps", n, s0:ds[0] } }; }
+      return { q:{ tab:2, kind:"simp", n } };
+    }
+    if(/^-/.test(s)) return { err:"Start with a surd that is added, like √8 − √2." };
+    const re = /([+-]?)(\d*)√\(?(\d+)\)?/g, terms = [];
+    let pos = 0, m;
+    while((m = re.exec(s))){
+      if(m.index !== pos) return { err:"Type surds with + and −, like √8 + √18 or 3√2 − √2." };
+      terms.push({ s:m[1] === "-" ? -1 : 1, c:m[2] ? +m[2] : 1, r:+m[3] });
+      pos = re.lastIndex;
+    }
+    if(pos !== s.length || !terms.length) return { err:"Type surds with + and −, like √8 + √18 or 3√2 − √2." };
+    if(terms.length < 2) return { err:"Type at least two surds to add or subtract." };
+    return { q:{ tab:3, kind:kind3(terms), terms } };
+  }
+  function ownWhy(q, why){
+    return { range1:"Use a whole number from 1 to 400.", range1b:"For a number that isn't square, use one up to 200.",
+      undoBig:"Use a number up to 30.", undoSq:"That's a square number: try one that isn't, like (√7)².",
+      range2:"Use a number up to 400.", square:q.n ? `${q.n} is a square number: √${q.n} = ${Math.round(Math.sqrt(q.n))} exactly. Try one that isn't a square, like √72.` : "That's a square number.",
+      entire1:"Type a number times a root, like 3√5.", entireSimp:"The number under the root still has a square factor: simplify it first.", entireBig:"Keep it smaller: up to 8√… and a total area up to 400.",
+      empty:"Type some surds, like √8 + √18.", many:"Use up to 4 surds.", size:"Keep the numbers smaller: roots up to 300 and numbers in front up to 12.",
+      whole:"One of those roots is a whole number: use roots of numbers that aren't square, like √8." }[why] || "Try another one.";
+  }
+  const OWNEX = {
+    1:["√20", "√49", "√5", "(√7)²", "√(−9)"],
+    2:["√72", "√48", "√50", "3√5", "√30"],
+    3:["√8 + √18", "3√2 + 5√2", "√50 − √8", "√12 + √27", "√8 + √3 + √2", "√2 + √3"]
+  };
+  const OWNKEYS = { 1:[["√", "√"], ["( )", "()"], ["²", "²"], ["−", "−"]], 2:[["√", "√"]], 3:[["√", "√"], ["+", " + "], ["−", " − "]] };
+  function ownPreview(){
+    const t = S.set.tab, raw = $("ownIn").value, r = parseOwn(raw, t), el = $("ownPv");
+    if(!raw.trim()){ el.innerHTML = `<span class="pvE">${t === 1 ? "a square root" : t === 2 ? "a surd to simplify" : "surds to add and subtract"}</span>`; return; }
+    if(r.err){ el.innerHTML = `<span class="pvE">${raw.replace(/[<&]/g, "")}</span>`; return; }
+    el.innerHTML = qH(r.q);
+  }
+  function paintOwn(){
+    const t = S.set.tab;
+    $("ownEx").innerHTML = OWNEX[t].map((s, i) => { const r = parseOwn(s, t); return `<button class="chipBtn" type="button" data-i="${i}">${r.q ? qH(r.q) : s}</button>`; }).join("");
+    $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[t][+b.dataset.i]; useOwn(); }));
+    $("ownKeys").innerHTML = OWNKEYS[t].map(([lab, ins]) => `<button class="kb" type="button" data-ins="${ins}">${lab}</button>`).join("");
+    $("ownKeys").querySelectorAll("button").forEach(b => {
+      b.addEventListener("mousedown", e => e.preventDefault());
+      b.addEventListener("click", () => {
+        const inp = $("ownIn"), a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? inp.value.length, ins = b.dataset.ins;
+        if(ins === "()"){ const mid = inp.value.slice(a, z); inp.value = inp.value.slice(0, a) + "(" + mid + ")" + inp.value.slice(z); const c = a + 1 + mid.length + (mid ? 1 : 0); inp.setSelectionRange(c, c); }
+        else { inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z); inp.setSelectionRange(a + ins.length, a + ins.length); }
+        inp.focus(); ownPreview();
+      });
+    });
+    $("ownNote").innerHTML = t === 1 ? "Type a square root (√20, or sqrt 20), (√7)² to square one, or √(−9)." :
+      t === 2 ? "Type a square root to simplify (√72), or a surd like 3√5 to write as one root." :
+      "Type surds with + and −, like √8 + √18 or 5√2 − √8. Up to 4 surds.";
+    $("ownTitle").textContent = t === 1 ? "Your own square root" : t === 2 ? "Your own surd" : "Your own sum";
+  }
+  function openOwn(){
+    const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
+    paintOwn();
+    p.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    const q = S.q;
+    $("ownIn").value = q && q.tab === S.set.tab ? qText(q).replace(/^√(\d+), √0, √\(−\d+\)$/, (a, n) => `√(−${n})`) : "";
+    $("ownMsg").textContent = ""; $("ownIn").classList.remove("bad"); ownPreview();
+    setTimeout(() => { $("ownIn").focus(); $("ownIn").select(); }, 30);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value, S.set.tab), el = $("ownIn");
+    const bad = msg => { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); $("ownMsg").textContent = msg; };
+    if(r.err){ bad(r.err); return; }
+    const c = okQ(r.q);
+    if(!c.ok){ bad(ownWhy(r.q, c.why)); return; }
+    closeOwn();
+    setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("input", () => { $("ownMsg").textContent = ""; ownPreview(); });
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+  /* the working opens large, in the middle of the screen, with the page dimmed behind it */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  /* the board's own row of buttons must never be wider than the board */
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(card.clientWidth < 820 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = kindOf(t);
+    $("whyRow").hidden = t !== 2; $("checkRow").hidden = t === 3;
+  }
+  function paintMode(){
+    [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
+  [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  $("whyToggle").checked = S.set.why; $("checkToggle").checked = S.set.check; $("decToggle").checked = S.set.dec; $("misToggle").checked = S.set.mis;
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+  $("whyToggle").addEventListener("change", e => { S.set.why = e.target.checked; save(); rework(); });
+  $("checkToggle").addEventListener("change", e => { S.set.check = e.target.checked; save(); rework(); });
+  $("decToggle").addEventListener("change", e => { S.set.dec = e.target.checked; save(); rework(); });
+  $("misToggle").addEventListener("change", e => { S.set.mis = e.target.checked; save(); rework(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
+      if(e.key === "y" || e.key === "Y"){ openOwn(); return true; }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
+  paintMode();
+  fitChrome();
+  const DEFAULTQ = { 1:() => ({ tab:1, kind:"between", n:20 }), 2:() => ({ tab:2, kind:"simp", n:72 }), 3:() => ({ tab:3, kind:"simp", terms:[{ s:1, c:1, r:8 }, { s:1, c:1, r:18 }] }) };
+  setQuestion(DEFAULTQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { SWC.clear(); workFit = ""; hintKey = ""; tlKey = ""; draw(); });
+
+  window.__SU__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; },
+    sqPart, sqFactors, simpTerm, collect, derive, makeQ, okQ, kind3, qText, qH, ansH, parseOwn, misOf, KINDS, frameSprites, genSet,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn,
+    shell:() => shell
+  };
+})();
+
+</script>
+</body>
+</html>

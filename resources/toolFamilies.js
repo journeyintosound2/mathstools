@@ -197,6 +197,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
     "/online-quizzes/stage-5/number/real-numbers/mixed.html"
   ],
+  "/interactive-tools/stage-5/number/surds/": [],
   "/interactive-tools/stage-5/number/real-numbers/?stage=4": [
     "/worksheet-creators/stage-5/number/real-numbers.html?stage=4",
     "/online-quizzes/stage-5/number/real-numbers/fraction-to-decimal.html",

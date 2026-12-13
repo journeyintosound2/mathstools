@@ -133,7 +133,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/number/index-laws/",
       "/interactive-tools/stage-5/number/powers-ladder/",
-      "/interactive-tools/stage-5/number/real-numbers/"
+      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-5/number/surds/"
     ]
   },
   "algebra-5": {
@@ -663,6 +664,29 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
       "/interactive-tools/stage-4/number/rounding-decimals/",
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/surds/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/number-groups/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
+    ],
+    "practise": [
+      {
+        "href": "/online-quizzes/stage-5/number/indices-c.html",
+        "kind": "quiz",
+        "label": "Indices C: Surds and Fractional Indices quiz",
+        "small": "Whole-topic quiz: simplifying, the four operations, rationalising"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/number/indices-c/",
+        "kind": "worksheet",
+        "label": "Indices C: Surds and Fractional Indices worksheet",
+        "small": "Whole-topic worksheet with an answer key"
+      }
     ]
   },
   "/interactive-tools/stage-5/number/simple-interest/": {
