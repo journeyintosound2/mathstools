@@ -2372,7 +2372,7 @@ function fitHint(){
   hintKey = key;
   const keep = h.innerHTML; h.style.minHeight = "";
   let mx0 = 0;
-  ST.forEach((s, i) => { if(!i || i > limitStep()) return; h.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx0 = Math.max(mx0, h.scrollHeight); });
+  ST.forEach((s, i) => { if(!i || i > limitStep()) return; h.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}${i >= limitStep() && limitStep() < lastStep() ? " " + LOCK : ""}</span>`; mx0 = Math.max(mx0, h.scrollHeight); });
   h.innerHTML = keep; h.dataset.sig = "\u0000";
   h.style.minHeight = mx0 + "px";
 }

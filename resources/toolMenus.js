@@ -638,33 +638,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       "/interactive-tools/stage-4/number/fraction-bar-number-line/",
       "/interactive-tools/stage-5/number/compound-interest/"
-    ],
-    "also": [
-      {
-        "href": "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
-        "label": "Index Laws quiz: Negative Indices",
-        "small": "Index laws below the line"
-      },
-      {
-        "href": "/online-quizzes/stage-5/number/index-laws/divide.html",
-        "label": "Index Laws quiz: Dividing",
-        "small": "Dividing and the zero index"
-      },
-      {
-        "href": "/worksheet-creators/stage-5/number/index-laws.html",
-        "label": "Index Laws worksheet creator",
-        "small": "Printable worksheets on the factor tiles, with an answer key"
-      },
-      {
-        "href": "/online-quizzes/stage-5/number/indices-c.html",
-        "label": "Indices C quiz: Surds and Fractional Indices",
-        "small": "Whole-topic quiz, for the Between the rungs tab"
-      },
-      {
-        "href": "/worksheet-creators/stage-5/number/indices-c/",
-        "label": "Indices C worksheet: Surds and Fractional Indices",
-        "small": "Whole-topic worksheet with an answer key"
-      }
     ]
   },
   "/interactive-tools/stage-5/number/real-numbers/": {
@@ -1116,6 +1089,18 @@ window.MMT_MENU_TEXT = {
     "label": "Student quiz",
     "small": "Ten questions with the staircase beside each one"
   },
+  "/online-quizzes/stage-5/number/powers-ladder/fractional-indices.html": {
+    "label": "Fractional Indices",
+    "small": "A root as an index, m over n, surd form, find the index"
+  },
+  "/online-quizzes/stage-5/number/powers-ladder/index-form.html": {
+    "label": "Index Form",
+    "small": "The zero index, negative indices, many ladders"
+  },
+  "/online-quizzes/stage-5/number/powers-ladder/mixed.html": {
+    "label": "Mixed",
+    "small": "Index form and fractional indices together"
+  },
   "/online-quizzes/stage-5/number/real-numbers/decimal-to-fraction.html": {
     "label": "Decimal to Fraction",
     "small": "Place value, then recurring decimals by shift and subtract"
@@ -1335,6 +1320,14 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/number/paying-over-time.html": {
     "label": "Worksheet creator",
     "small": "Printable A4 papers, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/powers-ladder.html": {
+    "label": "Worksheet creator",
+    "small": "Printable worksheets from the tool, Sweet to Spicy, with an answer key"
+  },
+  "/worksheet-creators/stage-5/number/powers-ladder.html?work=frac": {
+    "label": "Worksheet creator",
+    "small": "Fractional indices only, Sweet to Spicy, with an answer key"
   },
   "/worksheet-creators/stage-5/number/real-numbers.html": {
     "label": "Worksheet creator",

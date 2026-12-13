@@ -3682,6 +3682,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "fractional indices", "law book", "stage 5", "core"]
     },
     {
+      title: "The Powers Ladder — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/powers-ladder.html",
+      ideas: ["negative-numerical", "variables-zero"],
+      note: "Printable A4 worksheets from the teaching tool, on its one picture (a ladder whose rungs are the powers of one base): fill in the ladder down past the ground rung (the zero index) to the rungs below (negative indices), work out 3 to the minus 2 = 1/9 and 10 to the minus 3 as a decimal, write 1/8 as 2 to the minus 3, one number on two ladders lined up by value (64 = 2 to the 6 = 4 cubed), up and down the ladder, which is bigger; then between the rungs: a root as an index (8 to the 1/3 = cube root of 8 = 2) with the rung cut into small steps, m over n (8 to the 2/3 = 4), surd form and index form, between two whole numbers; work backwards (9 to the x = 27), spot the mistake, in context (paper halved, bacteria after half an hour) and fluency. Index form and fractional indices can each be switched off; the ladders and boxes fade by level; Sweet to Spicy; answer key with the working and a reason.",
+      tags: ["worksheet generator", "printable", "answer key", "powers ladder", "index form", "zero index", "negative indices", "negative index", "fractional indices", "fractional index", "roots", "surd form", "change the base", "powers", "indices", "exponents", "stage 5"]
+    },
+    {
+      title: "Powers Ladder: Index Form",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/powers-ladder/index-form.html",
+      ideas: ["negative-numerical", "variables-zero"],
+      note: "Ten questions, Sweet to Spicy: the zero index, negative indices as rungs below the ground (3 to the minus 2 = 1/9, 10 to the minus 3 = 0.001), a number as a power (1/8 = 2 to the minus 3), one number on many ladders and changing the base (9 cubed = 3 to the 6), up and down the ladder, which is bigger, working backwards, in context, spot the mistake. The tool's ladder beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "powers ladder", "index form", "zero index", "negative indices", "negative index", "change the base", "powers", "indices", "stage 5", "core"]
+    },
+    {
+      title: "Powers Ladder: Mixed",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/powers-ladder/mixed.html",
+      ideas: ["negative-numerical", "variables-zero"],
+      note: "Ten questions mixing index form (the zero index, negative indices, a number as a power, changing the base) and fractional indices (roots, m over n, surd form), Sweet to Spicy, with the teaching tool's ladder beside the question or on request. Saves to the student dashboard.",
+      tags: ["quiz", "powers ladder", "index form", "negative indices", "fractional indices", "powers", "indices", "stage 5", "mixed"]
+    },
+    {
       title: "Index Laws — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/number/index-laws.html",
@@ -3892,6 +3916,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["fractional-indices"],
       note: "Path tab of the Powers Ladder: fractional indices as the rungs in between. Every big step up the ladder of 8 is × 8; cut it into three equal small steps and each small step is the number that, done three times, makes × 8, so 8 to the 1/3 = cube root of 8 = 2. A second ladder (the ladder of 2) lines up with the small rungs, so 8 to the 2/3 = (cube root of 8) squared = 2 squared = 4, and the other way round it is the cube root of 8 squared: two ways, one answer. Below the ground, 16 to the minus 3/4 = 1 over 8 with a mirror rung. When no whole number fits (5 to the 2/3), the small step is an irrational root and the rungs read about 2.92: change between index form and surd form (cube root of 25 = 5 to the 2/3) and check with a calculator. The law a to the m/n = nth root of a, to the m, goes in the shared Law Book.",
       tags: ["powers ladder", "fractional indices", "fractional index", "rational indices", "roots", "square roots", "cube roots", "nth root", "surd form", "index form", "surds", "indices", "index laws", "power of a power", "negative indices", "ladder", "law book", "calculator", "stage 5", "path"]
+    },
+    {
+      title: "The Powers Ladder — Worksheet Creator (fractional indices)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/number/powers-ladder.html?work=frac",
+      ideas: ["fractional-indices"],
+      note: "Printable A4 worksheets from the teaching tool, on its one picture (a ladder whose rungs are the powers of one base): fill in the ladder down past the ground rung (the zero index) to the rungs below (negative indices), work out 3 to the minus 2 = 1/9 and 10 to the minus 3 as a decimal, write 1/8 as 2 to the minus 3, one number on two ladders lined up by value (64 = 2 to the 6 = 4 cubed), up and down the ladder, which is bigger; then between the rungs: a root as an index (8 to the 1/3 = cube root of 8 = 2) with the rung cut into small steps, m over n (8 to the 2/3 = 4), surd form and index form, between two whole numbers; work backwards (9 to the x = 27), spot the mistake, in context (paper halved, bacteria after half an hour) and fluency. Index form and fractional indices can each be switched off; the ladders and boxes fade by level; Sweet to Spicy; answer key with the working and a reason. This link opens it on fractional indices only.",
+      tags: ["worksheet generator", "printable", "answer key", "powers ladder", "index form", "zero index", "negative indices", "negative index", "fractional indices", "fractional index", "roots", "surd form", "change the base", "powers", "indices", "exponents", "stage 5"]
+    },
+    {
+      title: "Powers Ladder: Fractional Indices",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/powers-ladder/fractional-indices.html",
+      ideas: ["fractional-indices"],
+      note: "Ten questions, Sweet to Spicy: a root as an index (8 to the 1/3 = cube root of 8 = 2), m over n (8 to the 2/3 = 4), negative fractional indices (16 to the minus 3/4 = 1/8), surd form and index form (cube root of 25 = 5 to the 2/3), between two whole numbers, two ways one answer, find the index (9 to the x = 27), spot the mistake. The tool's ladder, cut into small steps, beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "powers ladder", "fractional indices", "fractional index", "rational indices", "roots", "cube roots", "surd form", "index form", "indices", "stage 5", "path"]
+    },
+    {
+      title: "Powers Ladder: Mixed",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/number/powers-ladder/mixed.html",
+      ideas: ["fractional-indices"],
+      note: "Ten questions mixing index form (the zero index, negative indices, a number as a power, changing the base) and fractional indices (roots, m over n, surd form), Sweet to Spicy, with the teaching tool's ladder beside the question or on request. Saves to the student dashboard.",
+      tags: ["quiz", "powers ladder", "index form", "negative indices", "fractional indices", "powers", "indices", "stage 5", "mixed"]
     },
     {
       title: "Real Numbers: Rational or Irrational?",

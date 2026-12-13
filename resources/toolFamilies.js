@@ -197,6 +197,16 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/real-numbers/rational-or-irrational.html",
     "/online-quizzes/stage-5/number/real-numbers/mixed.html"
   ],
+  "/interactive-tools/stage-5/number/powers-ladder/": [
+    "/worksheet-creators/stage-5/number/powers-ladder.html",
+    "/online-quizzes/stage-5/number/powers-ladder/index-form.html",
+    "/online-quizzes/stage-5/number/powers-ladder/mixed.html"
+  ],
+  "/interactive-tools/stage-5/number/powers-ladder/?tab=4": [
+    "/worksheet-creators/stage-5/number/powers-ladder.html?work=frac",
+    "/online-quizzes/stage-5/number/powers-ladder/fractional-indices.html",
+    "/online-quizzes/stage-5/number/powers-ladder/mixed.html"
+  ],
   "/interactive-tools/stage-5/number/surds/": [
     "/worksheet-creators/stage-5/number/surds.html",
     "/online-quizzes/stage-5/number/surds/roots-and-simplify.html",
