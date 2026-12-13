@@ -11,6 +11,7 @@ import { QT_REGION_ID, QT_SPOTS, QT_RETURN_PORTAL, qtGroundHeight } from "../dat
 import QtStructure from "./qtemple/QtStructure.jsx";
 import QtHall from "./qtemple/QtHall.jsx";
 import QtRooms from "./qtemple/QtRooms.jsx";
+import QtStations from "./qtemple/QtStations.jsx";
 import { QtLighting, Flames, DustMotes, SandPools, LightWell } from "./qtemple/QtAtmosphere.jsx";
 
 /**
@@ -51,6 +52,7 @@ export default function QTempleScenery() {
       <QtStructure />
       <QtHall />
       <QtRooms />
+      <QtStations />
       <Flames />
       <DustMotes count={highGfx ? 320 : 140} />
       <SandPools />

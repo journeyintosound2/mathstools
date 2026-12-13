@@ -33,6 +33,47 @@ import { PASS_THRESHOLD } from "../missions/scoring.js";
  */
 export const TABLES_FACTS_KEY = "mma-tables-facts";
 const FACT_KEY = /^([1-9]|1[0-2])x([1-9]|1[0-2])$/;
+/**
+ * (2026-12-13) The Quotient Temple's per-fact records (the quotient square,
+ * "56/7" = 56 ÷ 7) and the teacher's settings for the student travel too.
+ */
+export const QUOTIENT_FACTS_KEY = "mma-quotient-facts";
+export const QUOTIENT_SETTINGS_KEY = "mma-quotient-settings";
+const QFACT_KEY = /^(\d{1,3})\/([1-9]|1[0-2])$/;
+const isQFact = (k) => {
+  const m = QFACT_KEY.exec(k);
+  if (!m) return false;
+  const p = Number(m[1]), d = Number(m[2]);
+  return p % d === 0 && p / d >= 1 && p / d <= 12;
+};
+/** Division fact records: only real facts (dividend ÷ divisor, both 1…12); keeps the error counts. */
+export function cleanQFacts(f) {
+  if (!f || typeof f !== "object" || Array.isArray(f)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(f)) {
+    if (!isQFact(k) || !v || typeof v !== "object") continue;
+    const base = cleanFacts({ "1x1": v })["1x1"];
+    const et = v.et && typeof v.et === "object" ? Object.fromEntries(Object.entries(v.et).filter(([e]) => /^[ndpo]$/.test(e)).map(([e, n]) => [e, Math.max(0, num(n))])) : null;
+    out[k] = { ...base, ...(et && Object.keys(et).length ? { et } : {}) };
+  }
+  return out;
+}
+/** The teacher's settings for the student (range, time, opened families); the newer wins. */
+export function cleanQSettings(s) {
+  if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+  const fams = ["anchors", "halving", "threes", "sevens", "summit"];
+  return {
+    range: num(s.range) === 10 ? 10 : 12,
+    timeScale: [1, 1.5, 2].includes(num(s.timeScale)) ? num(s.timeScale) : 1,
+    openFamilies: arr(s.openFamilies).filter((f) => fams.includes(f)),
+    at: Math.max(0, num(s.at)),
+  };
+}
+function newerSettings(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  return num(b.at) > num(a.at) ? b : a;
+}
 export const EXPLORER_NAME_MAX = 24;
 /** A profile's explorer for the save (null if it was never confirmed for a student). */
 export function explorerOf(profile) {
@@ -95,7 +136,7 @@ export const PROGRESS_VERSION = 1;
 // the main progress doc, so moving devices never loses an unlocked key —
 // only the medal tier is device-local. A richer JSON-aware sync is on the
 // Installment-2 list (see `claude/playground-16-challenges.md`).
-export const SYNCED_KEY = /^mma-(farm|snow|magma|jungle|tables)-[a-z0-9]+-best$|^mma-visited:[a-z0-9-]+$|^mma-farm-task-done:[A-Za-z0-9_-]+$|^mma-farm-synced:[a-z]+$/;
+export const SYNCED_KEY = /^mma-(farm|snow|magma|jungle|tables|quotient)-[a-z0-9]+-best$|^mma-visited:[a-z0-9-]+$|^mma-farm-task-done:[A-Za-z0-9_-]+$|^mma-farm-synced:[a-z]+$|^mma-quotient-done:[a-z0-9-]+$/;
 /** Numbers (kept as the max); the rest are one-way "1" markers. */
 export const isNumericKey = (k) => /-best$|^mma-farm-synced:/.test(k);
 const isBestKey = isNumericKey;
@@ -142,6 +183,12 @@ export function collectProgress(state = {}, storage = null) {
     const facts = storage ? cleanFacts(JSON.parse(storage.getItem(TABLES_FACTS_KEY) || "null")) : null;
     if (facts && Object.keys(facts).length) progress.tablesFacts = facts;
   } catch { /* a nicety */ }
+  try {
+    const qf = storage ? cleanQFacts(JSON.parse(storage.getItem(QUOTIENT_FACTS_KEY) || "null")) : null;
+    if (qf && Object.keys(qf).length) progress.quotientFacts = qf;
+    const qs = storage ? cleanQSettings(JSON.parse(storage.getItem(QUOTIENT_SETTINGS_KEY) || "null")) : null;
+    if (qs && qs.at) progress.quotientSettings = qs;
+  } catch { /* a nicety */ }
   const { bests, flags } = readSyncedKeys(storage);
   return { v: PROGRESS_VERSION, progress, bests, flags };
 }
@@ -167,6 +214,10 @@ export function cleanPayload(doc) {
   if (explorer) progress.explorer = explorer;
   const facts = cleanFacts(src.tablesFacts);
   if (facts && Object.keys(facts).length) progress.tablesFacts = facts;
+  const qf = cleanQFacts(src.quotientFacts);
+  if (qf && Object.keys(qf).length) progress.quotientFacts = qf;
+  const qs = cleanQSettings(src.quotientSettings);
+  if (qs && qs.at) progress.quotientSettings = qs;
   const bests = {};
   for (const [k, v] of Object.entries(doc.bests || {})) {
     if (SYNCED_KEY.test(k) && isNumericKey(k) && num(v) > 0) bests[k] = num(v);
@@ -267,6 +318,10 @@ export function mergeProgress(a, b) {
   if (explorer) progress.explorer = explorer;
   const facts = mergeFacts(pa.tablesFacts, pb.tablesFacts);
   if (facts && Object.keys(facts).length) progress.tablesFacts = facts;
+  const qf = mergeFacts(pa.quotientFacts, pb.quotientFacts);
+  if (qf && Object.keys(qf).length) progress.quotientFacts = qf;
+  const qs = newerSettings(pa.quotientSettings || null, pb.quotientSettings || null);
+  if (qs) progress.quotientSettings = qs;
   const bests = { ...(a.bests || {}) };
   for (const [k, v] of Object.entries(b.bests || {})) bests[k] = Math.max(num(bests[k]), num(v));
   const flags = { ...(a.flags || {}), ...(b.flags || {}) };
@@ -363,7 +418,7 @@ export function changeKind(prev, next) {
   if (!next) return "none";
   const P = prev.progress || {};
   const N = next.progress || {};
-  const pick = (g, p) => [g.completedMissions, g.completedQuests, g.completedEncounters, g.earnedBadges, g.journey, g.seenUnlocks, g.onboardingSeen, g.sageMet, g.championClaimed, g.explorer || null, p.bests, p.flags];
+  const pick = (g, p) => [g.completedMissions, g.completedQuests, g.completedEncounters, g.earnedBadges, g.journey, g.seenUnlocks, g.onboardingSeen, g.sageMet, g.championClaimed, g.explorer || null, g.quotientSettings || null, p.bests, p.flags];
   if (stableKey(pick(P, prev)) !== stableKey(pick(N, next))) return "major";
-  return stableKey([P.xp, P.coins, P.skillProfiles, P.tablesFacts || null]) === stableKey([N.xp, N.coins, N.skillProfiles, N.tablesFacts || null]) ? "none" : "minor";
+  return stableKey([P.xp, P.coins, P.skillProfiles, P.tablesFacts || null, P.quotientFacts || null]) === stableKey([N.xp, N.coins, N.skillProfiles, N.tablesFacts || null, N.quotientFacts || null]) ? "none" : "minor";
 }

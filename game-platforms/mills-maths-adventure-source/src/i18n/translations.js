@@ -10,6 +10,7 @@
  *
  * Numbers and maths symbols are deliberately NOT translated (they're universal).
  */
+import { QUOTIENT_TRANSLATIONS } from "./quotientTranslations.js";
 export const TRANSLATIONS = {
   fa: {
     // — Phone / iPad controls (2026-10-11) —
@@ -1219,3 +1220,7 @@ export const TRANSLATIONS = {
     "🗺️ The MAP BOARD here shows the whole desert — click a place to set a waypoint. Press M to open the map any time.": "🗺️ لوحة الخريطة هنا تُظهر الصحراء كلها — انقر على مكان لتضع علامة طريق. اضغط M لفتح الخريطة في أي وقت.",
   },
 };
+
+// (2026-12-13) The Quotient Temple's division-fact challenges (i18n/quotientTranslations.js).
+Object.assign(TRANSLATIONS.fa, QUOTIENT_TRANSLATIONS.fa);
+Object.assign(TRANSLATIONS.ar, QUOTIENT_TRANSLATIONS.ar);

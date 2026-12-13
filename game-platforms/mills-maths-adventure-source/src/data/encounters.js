@@ -463,23 +463,28 @@ export const ENCOUNTERS = {
     id: "temple-station", type: "dialogue", title: "Timestable Temple",
     config: { speaker: "Dash", lines: ["Every stone here is a times-table station. Win a 🥉 to open the next one!"] },
   },
+  "qt-station": {
+    id: "qt-station", type: "dialogue", title: "Quotient Temple",
+    config: { speaker: "Alby", lines: ["Every stone here is a division station. Win a 🥉 to open the next one!"] },
+  },
   // ---- The Quotient Temple (2026-11-09) ----
   "qt-welcome": {
     id: "qt-welcome", type: "dialogue", title: "Quotient Temple",
     config: { speaker: "Mills", lines: [
       "You opened the Quotient Temple! ➗ Every bronze in the desert helped turn the key.",
-      "Follow the red carpet down the Grand Descent — three long flights, deep under the sand — into the Great Hall.",
-      "From the Great Hall, explore the wings: the Hall of Heads, the Scribes' Library, the Sunken Pit, the Cobra Throne, the Treasury and the Guardians' Court.",
-      "The great ÷ door at the far end of the hall is still sealed. Its challenges are coming soon!",
+      "This temple is all about DIVISION facts — and here's the secret: every division fact hides inside a times-table fact you already know.",
+      "Follow the red carpet down the Grand Descent into the Great Hall. Alby waits by the Quotient Wall, and the Quotient Seal in the floor teaches you the secret first.",
+      "Fifteen division stations are carved into stones through the halls — win a bronze on one to open the next. Each family has a teacher to help.",
+      "Win a bronze on every station and the great ÷ door opens: the Sealed Sanctum holds four trials.",
       "⚠️ Watch out for SINKING SAND in the Sunken Pit and the Guardians' Court — cross the pit on the grate bridge above it.",
-      "🗺️ The MAP BOARD here shows every room. The big doors behind you lead back out to the desert.",
+      "🗺️ The MAP BOARD here shows every room and station. The big doors behind you lead back out to the desert.",
     ] },
   },
   "qt-sanctum": {
     id: "qt-sanctum", type: "dialogue", title: "The Sealed Sanctum",
     config: { speaker: "The Sealed Sanctum", lines: [
       "A great bronze door, sealed with a golden ÷.",
-      "It won't budge… not yet. The Quotient Temple's challenges are coming soon!",
+      "Win at least a 🥉 bronze on every Quotient station and the Sanctum will open.",
     ] },
   },
   "qt-treasure": {

@@ -39,6 +39,8 @@ import { tablesTrophyRows, stationOf, FAMILY } from "../temple/templeTables.js";
 import {
   QT_REGION_ID, QT_NAME, QT_SPAWN, QT_MAP_BOARD, QT_SPOTS, QT_LANDMARKS, QT_SANCTUM_SPOT,
 } from "../qtemple/qtempleWorld.js";
+import { quotientRows, stationOf as qStationOf, FAMILY as Q_FAMILY, sanctumProgress, sanctumOpenQ, STATIONS as Q_STATIONS } from "../quotient/quotientTables.js";
+import { stoneSpot as qStoneSpot, Q_HOSTS, Q_WALL, Q_SEAL_SPOT } from "../quotient/quotientLayout.js";
 
 /** The worlds that have a map (the Lodge is one room — no map needed). */
 export const MAP_REGION_IDS = ["island-1", "farm-parts-whole", "snow-sums", "magma-multiples", "emerald-jungle", "schoolyard", DESERT_REGION_ID, QT_REGION_ID];
@@ -106,7 +108,7 @@ const SPECS = {
     areas: Object.entries(DESERT_LANDMARKS).filter(([k]) => k !== "sunstone" && k !== "pyramid").map(([, l]) => ({ name: l.label, icon: l.icon, at: l.center })),
   },
   [QT_REGION_ID]: {
-    title: QT_NAME, icon: "➗", subtitle: "The halls under the desert — explore every wing",
+    title: QT_NAME, icon: "➗", subtitle: "Fifteen division stations — and the Sealed Sanctum",
     accent: "#b8862a", deep: "#5a3a12", paper: "#efe2c4",
     bounds: { x0: -120, x1: 110, z0: -88, z1: 92 },
     spawn: [QT_SPAWN.x, QT_SPAWN.z],
@@ -282,7 +284,27 @@ export function regionMapPois(regionId, ctx = {}) {
       out.push({ id: `spot-${s.id}`, kind: "place", icon: s.icon, name: s.label, sub: "A place to explore", at: s.center, target: s.center });
     });
     add(person("qt-welcome-host", "guide", "👋", "Mills", "Your guide"));
-    add({ id: "sanctum-door", kind: "place", icon: "🔒", name: "The Sealed Sanctum", sub: "Its challenges are coming soon", at: QT_SANCTUM_SPOT, target: QT_SANCTUM_SPOT });
+    // (2026-12-13) The fifteen division stations (numbered in the order they open) + the trials.
+    const rows = quotientRows();
+    rows.forEach((row) => {
+      const st = qStationOf(row.key);
+      const at = qStoneSpot(row.key);
+      if (!at) return;
+      const n = Q_STATIONS.findIndex((s) => s.key === row.key) + 1;
+      out.push({
+        id: `ch-${row.key}`, kind: "challenge", n: st.kind === "trial" ? undefined : n, icon: row.icon, name: row.name,
+        sub: `${Q_FAMILY[st.family].name}${row.open ? "" : " · 🔒 locked"}`, at, target: at,
+        medal: row.medal ? row.medal.id : null, best: row.best || 0, pct: row.pct || 0,
+      });
+    });
+    for (const h of Q_HOSTS) {
+      const sub = h.role === "hub" ? "Your next station · the warm-up" : h.role === "scrolls" ? "Strategy scrolls" : h.trial ? qStationOf(h.trial).name : Q_FAMILY[h.family].name;
+      add({ id: `p-${h.id}`, kind: "guide", icon: h.role === "hub" ? "🦉" : h.role === "scrolls" ? "📜" : "🙋", name: h.name, sub, at: h.position, target: [h.position[0], h.position[1] + 1.6] });
+    }
+    add({ id: "q-wall", kind: "trophies", icon: "🔢", name: "Quotient Wall", sub: "Your quotient square", at: Q_WALL.position, target: [Q_WALL.position[0], Q_WALL.position[1] + 2] });
+    add({ id: "q-seal", kind: "place", icon: "➗", name: "The Quotient Seal", sub: "Start here: the Seal of Inverses", at: Q_SEAL_SPOT, target: Q_SEAL_SPOT });
+    const sp = sanctumProgress();
+    add({ id: "sanctum-door", kind: "place", icon: sanctumOpenQ() ? "🔓" : "🔒", name: "The Sealed Sanctum", sub: sanctumOpenQ() ? "Open — four trials inside" : `🥉 ${sp.have} / ${sp.need} to open`, at: QT_SANCTUM_SPOT, target: QT_SANCTUM_SPOT });
   } else if (regionId === "schoolyard") {
     const sum = achievementsSummary(ctx.progress || {}, ctx.results || []);
     const pg = sum.panels.find((p) => p.id === "playground");

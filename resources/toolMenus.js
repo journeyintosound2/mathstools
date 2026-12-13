@@ -654,6 +654,16 @@ window.MMT_TOOL_RELATED = {
         "href": "/worksheet-creators/stage-5/number/index-laws.html",
         "label": "Index Laws worksheet creator",
         "small": "Printable worksheets on the factor tiles, with an answer key"
+      },
+      {
+        "href": "/online-quizzes/stage-5/number/indices-c.html",
+        "label": "Indices C quiz: Surds and Fractional Indices",
+        "small": "Whole-topic quiz, for the Between the rungs tab"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/number/indices-c/",
+        "label": "Indices C worksheet: Surds and Fractional Indices",
+        "small": "Whole-topic worksheet with an answer key"
       }
     ]
   },
@@ -668,11 +678,11 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/number/surds/": {
     "related": [
-      "/interactive-tools/stage-4/algebra/number-groups/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/special-products/",
+      "/interactive-tools/stage-4/algebra/number-groups/",
       "/interactive-tools/stage-4/number/factor-circles/",
-      "/interactive-tools/stage-5/algebra/complete-the-square/",
-      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
+      "/interactive-tools/stage-5/algebra/complete-the-square/"
     ],
     "practise": [
       {
@@ -851,6 +861,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/number/powers-ladder/?tab=3": {
     "label": "Letters",
     "small": "The same ladder with a letter, Path: MA5-IND-P-01"
+  },
+  "/interactive-tools/stage-5/number/powers-ladder/?tab=4": {
+    "label": "Between the rungs",
+    "small": "Fractional indices, Path: MA5-IND-P-02"
   },
   "/online-quizzes/stage-3/number/addition-compensation.html": {
     "label": "Student quiz",

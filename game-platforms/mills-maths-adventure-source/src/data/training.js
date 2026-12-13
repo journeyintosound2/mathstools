@@ -212,14 +212,15 @@ export const WORLD_INTROS = {
   ],
   "quotient-temple": [
     {
-      // Exploration only (no challenges yet) — so no medal key on the card.
-      id: "hello", card: true, icon: "➗", title: "Welcome to the Quotient Temple!", noMedals: true,
+      // (2026-12-13) The division-fact challenges have arrived.
+      id: "hello", card: true, icon: "➗", title: "Welcome to the Quotient Temple!",
       lines: [
-        "You've opened the sealed temple! Take the Grand Descent down, deep under the desert.",
-        "Explore the Great Hall and its six wings — the Hall of Heads, the Library, the Sunken Pit, the Cobra Throne, the Treasury and the Guardians' Court.",
-        "Keep out of the sinking sand! The great ÷ door's challenges are coming soon.",
+        "Fifteen division stations are carved into stones through the halls — the same families as the Timestable Temple.",
+        "Every division fact hides inside a times-table fact. Start on the Quotient Seal in the Great Hall to learn the secret.",
+        "Each station is a 90-second race. Win a bronze to open the next — and a bronze on all fifteen opens the Sealed Sanctum.",
+        "Keep out of the sinking sand!",
       ],
-      go: "Let's explore!",
+      go: "Let's go!",
     },
   ],
   schoolyard: [

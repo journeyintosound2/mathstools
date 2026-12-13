@@ -3678,8 +3678,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/powers-ladder/",
       ideas: ["negative-numerical", "variables-zero"],
-      note: "Negative indices as a ladder: each rung up is one more factor of the base (×2), each rung down divides by it (÷2). Down past the ground rung, 2 to the 0 = 1, the rungs below are 1/2, 1/4, 1/8: a negative index counts rungs below the ground, and its mirror rung above gives 2 to the minus 3 = 1 over 2 cubed. An area picture beside the ladder (8 squares, then 1/8 of the square), every value still more than 0, two ways one answer with factor tiles, up and down with the index laws, and numbers like 1/32 or 0.001 written as a power. Many ladders: one number on the ladders of 2, 4 and 8 lined up by value (64 = 2 to the 6 = 4 cubed = 8 squared), changing the base, and which of 2 to the 5 or 3 cubed is bigger. Each law goes in the shared Law Book.",
-      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "law book", "stage 5", "core"]
+      note: "Negative indices as a ladder: each rung up is one more factor of the base (×2), each rung down divides by it (÷2). Down past the ground rung, 2 to the 0 = 1, the rungs below are 1/2, 1/4, 1/8: a negative index counts rungs below the ground, and its mirror rung above gives 2 to the minus 3 = 1 over 2 cubed. An area picture beside the ladder (8 squares, then 1/8 of the square), every value still more than 0, two ways one answer with factor tiles, up and down with the index laws, and numbers like 1/32 or 0.001 written as a power. Many ladders: one number on the ladders of 2, 4 and 8 lined up by value (64 = 2 to the 6 = 4 cubed = 8 squared), changing the base, and which of 2 to the 5 or 3 cubed is bigger. Path tabs: Letters (the same ladder with x) and Between the rungs (fractional indices: three equal small steps make one big step, so 8 to the 1/3 is the cube root of 8 and 8 to the 2/3 = (cube root of 8) squared = 4). Each law goes in the shared Law Book.",
+      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "fractional indices", "law book", "stage 5", "core"]
     },
     {
       title: "Index Laws — Worksheet Creator",
@@ -3794,8 +3794,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/surds/",
       ideas: ["describe-surds", "surd-problems"],
-      note: "A square root is the side of a square, and the tool keeps that picture in three tabs. Square roots: a square of area 20 sits between the 4 by 4 and 5 by 5 squares, so 4 < root 20 < 5; root 13 drawn exactly as a tilted square on the grid; squaring it back, (root x) squared = x = root (x squared); root 0 = 0, root (−9) undefined, root 9 means the positive one. Simplify: cut the square into equal smaller squares, so root 72 is a 6 by 6 grid of 2s and root 72 = 6 root 2; in two cuts when the first isn't the biggest; back to one root (3 root 5 = root 45); and roots that are already as simple as they get. Add and subtract: surds as lengths laid end to end on a number line; like surds count like like terms (2 root 2 + 3 root 2 = 5 root 2), simplify first to find like surds (root 8 + root 18 = 5 root 2), and root 2 + root 3 is longer than root 5 (a right-angled triangle shows why). Your own questions and an optional tempting mistake.",
-      tags: ["surds", "square roots", "simplifying surds", "adding surds", "subtracting surds", "like surds", "entire surds", "irrational", "area", "square numbers", "exact length", "pythagoras", "number line", "stage 5", "path"]
+      note: "A square root is the side of a square, and the tool keeps that picture in five tabs. Square roots: a square of area 20 sits between the 4 by 4 and 5 by 5 squares, so 4 < root 20 < 5; root 13 drawn exactly as a tilted square on the grid; squaring it back, (root x) squared = x = root (x squared); root 0 = 0, root (−9) undefined, root 9 means the positive one. Simplify: cut the square into equal smaller squares, so root 72 is a 6 by 6 grid of 2s and root 72 = 6 root 2; in two cuts when the first isn't the biggest; back to one root (3 root 5 = root 45); and roots that are already as simple as they get. Add and subtract: surds as lengths laid end to end on a number line; like surds count like like terms (2 root 2 + 3 root 2 = 5 root 2), simplify first to find like surds (root 8 + root 18 = 5 root 2), and root 2 + root 3 is longer than root 5 (a right-angled triangle shows why). Multiply and divide: two lengths make an area, so root 6 × root 3 is a rectangle whose area squared is 6 × 3, which gives root 18 = 3 root 2; 2 root 3 × 4 root 5 is 8 cells of root 15; dividing finds the other side of a rectangle (6 root 10 ÷ 2 root 5 = 3 root 2); rationalising multiplies by root b over root b, which is 1, and the pair of root b on the bottom is a square of area b; and 1/root 2 = root 2/2 seen two ways on one square. Expand: brackets are the sides of a rectangle cut into cells, each cell is its top times its side, a pair of the same surd is a square, then collect like terms; (root 5 + 2) squared and (root 7 − 2)(root 7 + 2), where the surds cancel. Your own questions and an optional tempting mistake.",
+      tags: ["surds", "square roots", "simplifying surds", "adding surds", "subtracting surds", "multiplying surds", "dividing surds", "rationalising the denominator", "expanding surds", "binomial products", "perfect squares", "difference of two squares", "like surds", "entire surds", "irrational", "area", "area model", "square numbers", "exact length", "pythagoras", "number line", "stage 5", "path"]
     },
     {
       title: "Surds: the Square — Square roots",
@@ -3820,6 +3820,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["surd-problems"],
       note: "The Add and subtract tab: surds as lengths end to end. Like surds count like like terms, simplify first to find them, and root 2 + root 3 isn't root 5.",
       tags: ["surds", "adding surds", "subtracting surds", "like surds", "number line", "stage 5", "path"]
+    },
+    {
+      title: "Surds: the Square — Multiply and divide",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/?tab=4",
+      ideas: ["surd-problems"],
+      note: "The Multiply and divide tab: two lengths make an area. Root a × root b = root (ab) because the area squared is a × b; whole numbers multiply and so do the numbers under the roots; dividing finds the other side; rationalise the denominator by multiplying by root b over root b (which is 1); and 1/root 2 = root 2/2 on one square.",
+      tags: ["surds", "multiplying surds", "dividing surds", "rationalising the denominator", "area model", "stage 5", "path"]
+    },
+    {
+      title: "Surds: the Square — Expand",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/surds/?tab=5",
+      ideas: ["surd-problems"],
+      note: "The Expand tab: the brackets are the sides of a rectangle cut into cells. Each cell is its top times its side, a pair of the same surd makes a square, then collect like terms. One bracket, two brackets, perfect squares and the difference of two squares, where the surds cancel.",
+      tags: ["surds", "expanding surds", "binomial products", "perfect squares", "difference of two squares", "area model", "stage 5", "path"]
+    },
+    {
+      title: "The Powers Ladder: Between the rungs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/powers-ladder/?tab=4",
+      ideas: ["fractional-indices"],
+      note: "Path tab of the Powers Ladder: fractional indices as the rungs in between. Every big step up the ladder of 8 is × 8; cut it into three equal small steps and each small step is the number that, done three times, makes × 8, so 8 to the 1/3 = cube root of 8 = 2. A second ladder (the ladder of 2) lines up with the small rungs, so 8 to the 2/3 = (cube root of 8) squared = 2 squared = 4, and the other way round it is the cube root of 8 squared: two ways, one answer. Below the ground, 16 to the minus 3/4 = 1 over 8 with a mirror rung. When no whole number fits (5 to the 2/3), the small step is an irrational root and the rungs read about 2.92: change between index form and surd form (cube root of 25 = 5 to the 2/3) and check with a calculator. The law a to the m/n = nth root of a, to the m, goes in the shared Law Book.",
+      tags: ["powers ladder", "fractional indices", "fractional index", "rational indices", "roots", "square roots", "cube roots", "nth root", "surd form", "index form", "surds", "indices", "index laws", "power of a power", "negative indices", "ladder", "law book", "calculator", "stage 5", "path"]
     },
     {
       title: "Real Numbers: Rational or Irrational?",

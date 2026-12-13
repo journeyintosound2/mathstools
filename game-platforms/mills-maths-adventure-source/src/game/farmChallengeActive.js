@@ -21,6 +21,7 @@ import { useAuroraLookout } from "./auroraLookoutStore.js";
 import { MAGMA_STORES, useActiveMagmaChallenge } from "./magma/magmaActive.js";
 import { JUNGLE_STORES, useActiveJungleChallenge } from "./jungle/jungleActive.js";
 import { useTempleTables } from "./temple/templeStore.js";
+import { useQuotient } from "./quotient/quotientStore.js";
 import { trackChallengeStores } from "./roundOutcome.js";
 
 // Every in-world challenge store, in one list. Add a new challenge here and
@@ -36,6 +37,8 @@ const CHALLENGE_STORES = [
   ...JUNGLE_STORES.map(([, store]) => store),
   // The Timestable Temple (one store, fifteen stations + the warm-up).
   useTempleTables,
+  // The Quotient Temple (one store: fifteen stations, four trials, the warm-up, focus sets).
+  useQuotient,
 ];
 
 // One round-outcome rule for them all: XP banked as points land, and a right

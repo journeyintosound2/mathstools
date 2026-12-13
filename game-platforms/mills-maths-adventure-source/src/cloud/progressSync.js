@@ -36,7 +36,7 @@ import { useResults, RESULTS_KEY } from "../results/resultStore.js";
 import { readProgressDoc, writeProgressDoc, readMyAchievements } from "./firebaseClient.js";
 import {
   collectProgress, mergeProgress, cleanPayload, backfillFromAchievements, syncPlan,
-  progressDoc, changeKind, hasProgress, docBytes, SYNCED_KEY, isNumericKey, TABLES_FACTS_KEY,
+  progressDoc, changeKind, hasProgress, docBytes, SYNCED_KEY, isNumericKey, TABLES_FACTS_KEY, QUOTIENT_FACTS_KEY, QUOTIENT_SETTINGS_KEY,
 } from "./progressMerge.js";
 import { DEFAULT_PROGRESS } from "../progress/storage.js";
 
@@ -147,9 +147,13 @@ function syncedKeysOnDevice() {
 /** Put a payload in place: its keys in localStorage, its progress in the store. */
 function applyPayload(payload, { replace = false, owner = null } = {}) {
   const p = payload || { progress: {}, bests: {}, flags: {} };
-  if (replace) { syncedKeysOnDevice().forEach(lsDel); lsDel(TABLES_FACTS_KEY); }
+  if (replace) { syncedKeysOnDevice().forEach(lsDel); lsDel(TABLES_FACTS_KEY); lsDel(QUOTIENT_FACTS_KEY); lsDel(QUOTIENT_SETTINGS_KEY); }
   const facts = (p.progress || {}).tablesFacts;
   if (facts && typeof facts === "object") lsSet(TABLES_FACTS_KEY, JSON.stringify(facts));
+  const qfacts = (p.progress || {}).quotientFacts;
+  if (qfacts && typeof qfacts === "object") lsSet(QUOTIENT_FACTS_KEY, JSON.stringify(qfacts));
+  const qset = (p.progress || {}).quotientSettings;
+  if (qset && typeof qset === "object") lsSet(QUOTIENT_SETTINGS_KEY, JSON.stringify(qset));
   for (const [k, v] of Object.entries(p.bests || {})) {
     if (SYNCED_KEY.test(k) && isNumericKey(k)) lsSet(k, String(v));
   }
@@ -447,6 +451,16 @@ export function clearDeviceForNextStudent(code) {
   applyPayload(null, { replace: true });
   lsDel(TABLES_FACTS_KEY);
   lsDel("mma-tables-warmup-day");
+  lsDel(QUOTIENT_FACTS_KEY);
+  lsDel(QUOTIENT_SETTINGS_KEY);
+  lsDel("mma-quotient-warmup-day");
+  lsDel("mma-quotient-baseline");
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("mma-quotient-attempts:")) localStorage.removeItem(k);
+    }
+  } catch { /* a nicety */ }
   try { useResults.getState().replaceResults([]); } catch { /* a nicety */ }
   const P = useProgress.getState();
   P.setProfile({ ...DEFAULT_PROGRESS.profile });

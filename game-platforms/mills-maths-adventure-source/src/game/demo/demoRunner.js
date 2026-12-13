@@ -746,11 +746,17 @@ export function installDemoAutoplay(defs) {
   if (installed) return;
   installed = true;
   for (const def of defs) {
+    // `autoplayWhen(state)` (optional): only auto-play once the challenge is
+    // really playable (the Quotient Temple's first card can be a locked
+    // station or the Seal lesson's invitation — the demo waits for a real one).
+    const wants = (s) => !def.autoplayWhen || def.autoplayWhen(s);
     def.store.subscribe((s, prev) => {
-      if (prev.status !== "idle" || s.status === "idle" || current || DRY.on) return;
-      if (demoSeen(def.key)) return;
+      if (s.status === "idle" || current || DRY.on) return;
+      if (prev.status !== "idle" && !(def.autoplayWhen && prev.station !== s.station)) return;
+      if (demoSeen(def.key) || !wants(s)) return;
       setTimeout(() => {
-        if (!current && def.store.getState().status !== "idle" && !demoSeen(def.key)) startDemo(def, "intro");
+        const s2 = def.store.getState();
+        if (!current && s2.status !== "idle" && !demoSeen(def.key) && wants(s2)) startDemo(def, "intro");
       }, 450);
     });
   }

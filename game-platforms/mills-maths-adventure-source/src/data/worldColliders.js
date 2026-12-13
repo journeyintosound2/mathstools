@@ -13,6 +13,7 @@
  * Pure data + small assembly helpers. The only system import is isUnlockedById
  * (pure), which does not import this file → no cycle.
  */
+import { quotientColliders } from "./quotient/quotientLayout.js";
 import { WORLD_LANDMARKS } from "./worldLandmarks.js";
 import { INTERACTABLES } from "./interactables.js";
 import { WORLD_UNLOCKS } from "./worldUnlocks.js";
@@ -127,7 +128,7 @@ export function getColliders(snapshot = {}, regionId = "island-1") {
   if (regionId === MAGMA_REGION_ID) return getMagmaColliders();
   if (regionId === JUNGLE_REGION_ID) return getJungleColliders();
   if (regionId === DESERT_REGION_ID) return getDesertColliders();
-  if (regionId === QT_REGION_ID) return getQtColliders();
+  if (regionId === QT_REGION_ID) return [...getQtColliders(), ...quotientColliders()];
   return [
     ...islandStatic(),
     ...gateColliders(snapshot),

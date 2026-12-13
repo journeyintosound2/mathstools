@@ -183,7 +183,9 @@
     .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
     .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
     .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
-    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; }
+    /* align-self:baseline: the radicand gives the radical its baseline (the svg has none, so without it the
+       whole radical sat on the svg's bottom edge and the radicand rose by its own descent) */
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; align-self:baseline; }
     .rad .rx .sp{ top:-.45em; }
     .rad .rix{ font-size:.52em; align-self:flex-start; margin:.1em -.34em 0 0; position:relative; z-index:1; }
     .qc{ margin-right:.18em; }
@@ -201,8 +203,21 @@
       font-family:var(--mathFont); font-weight:700; font-size:1.05rem; cursor:pointer; display:inline-grid; place-items:center; }
     .kb:hover{ border-color:var(--blue); background:#eef2ff; }
     @media (prefers-reduced-motion:reduce){ #ownIn.bad{ animation:none; } }
+    /* five tabs: short names when the row runs out of room (and on phones) */
+    .modeBtn .sht{ display:none; }
+    .modeSwitch{ flex-wrap:nowrap; }
+    .modeBtn .txt .lng, .modeBtn .txt small{ white-space:nowrap; }
+    .app.tightS .modeBtn small, .app.tightA .modeBtn small{ display:none; }
+    .app.tightC .modeBtn .lng{ display:none; }
+    .app.tightC .modeBtn .sht{ display:inline; }
+    .app.tightC .modeBtn{ padding:6px 10px 6px 6px; }
     /* phones: a portrait board, so the statements can sit under the picture */
-    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(340px,132vw,580px); } }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ height:clamp(340px,132vw,580px); }
+      #modeSw{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+      .modeBtn .lng{ display:none; } .modeBtn .sht{ display:inline; } .modeBtn small{ display:none; }
+      .modeBtn{ font-size:.74rem; }
+    }
   </style>
 <!--@HEAD@-->
 </head>
@@ -221,8 +236,8 @@
             </label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">Working it out</div>
-            <label class="sw" id="whyRow"><input type="checkbox" id="whyToggle" checked><span class="track"></span><span>Why it works: &#8730;(<i>ab</i>) = &#8730;<i>a</i> &#215; &#8730;<i>b</i></span></label>
-            <label class="sw" id="checkRow"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span>Square it back to check</span></label>
+            <label class="sw" id="whyRow"><input type="checkbox" id="whyToggle" checked><span class="track"></span><span id="whyTxt">Why it works: &#8730;(<i>ab</i>) = &#8730;<i>a</i> &#215; &#8730;<i>b</i></span></label>
+            <label class="sw" id="checkRow"><input type="checkbox" id="checkToggle" checked><span class="track"></span><span id="checkTxt">Square it back to check</span></label>
             <label class="sw"><input type="checkbox" id="decToggle"><span class="track"></span><span>Check on a calculator (decimals)</span></label>
             <label class="sw"><input type="checkbox" id="misToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
             <div class="settingsRule" role="separator"></div>
@@ -242,15 +257,23 @@
           <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Kind of question">
             <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Square roots (1)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="15" height="15" rx="1.5"/><path d="M3 3v15M1.5 3h3M1.5 18h3"/><path d="M6 21h15"/></svg></span>
-              <span class="txt">Square roots<small>the side of a square</small></span>
+              <span class="txt"><span class="lng">Square roots</span><span class="sht">Roots</span><small>the side of a square</small></span>
             </button>
             <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Simplify (2)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
-              <span class="txt">Simplify<small>cut it into equal squares</small></span>
+              <span class="txt"><span class="lng">Simplify</span><span class="sht">Simplify</span><small>cut it into equal squares</small></span>
             </button>
             <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Add and subtract (3)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><rect x="2.5" y="10" width="8" height="5" rx="1"/><rect x="10.5" y="10" width="11" height="5" rx="1"/><path d="M16 10v5"/></svg></span>
-              <span class="txt">Add and subtract<small>lengths end to end</small></span>
+              <span class="txt"><span class="lng">Add and subtract</span><span class="sht">Add</span><small>lengths end to end</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Multiply and divide (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="11" rx="1.5"/><path d="M3.5 4v11M2 4h3M2 15h3"/><path d="M7 19.5h14M7 18v3M21 18v3"/></svg></span>
+              <span class="txt"><span class="lng">Multiply and divide</span><span class="sht">Multiply</span><small>lengths make areas</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Expand (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M11 4v16M3 13h18"/></svg></span>
+              <span class="txt"><span class="lng">Expand</span><span class="sht">Expand</span><small>brackets as an area</small></span>
             </button>
           </div>
           <div class="topRight">
@@ -376,9 +399,12 @@
   const KINDS = {
     1:[["mix", "A mix"], ["sq", "A square number: a whole-number side"], ["between", "Not a square: between two whole numbers"], ["exact", "Drawn exactly on dot paper"], ["undo", "Square it back: (√x)² = x"], ["edge", "√0, √(−9) and the positive root"]],
     2:[["mix", "A mix"], ["simp", "Simplify: the biggest square first"], ["steps", "Simplify in two cuts"], ["entire", "Back to one root: 3√5 = √45"], ["none", "Already as simple as it gets"]],
-    3:[["mix", "A mix"], ["like", "Like surds: 3√2 + 5√2"], ["simp", "Simplify first: √8 + √18"], ["part", "Some like, some not"], ["unlike", "Unlike: √2 + √3 isn't √5"]]
+    3:[["mix", "A mix"], ["like", "Like surds: 3√2 + 5√2"], ["simp", "Simplify first: √8 + √18"], ["part", "Some like, some not"], ["unlike", "Unlike: √2 + √3 isn't √5"]],
+    4:[["mix", "A mix"], ["mul", "Multiply: √2 × √3"], ["coef", "With whole numbers: 2√3 × 4√5"], ["div", "Divide: 6√10 ÷ 2√5"], ["rat", "Rationalise: 5/√2"], ["half", "1/√2 = √2/2 on the drawing"]],
+    5:[["mix", "A mix"], ["one", "One bracket: √3(√6 + 2)"], ["two", "Two brackets: (2 + √3)(1 + √3)"], ["psq", "Perfect squares: (√5 + 2)²"], ["dos", "Difference of squares: (√7 − 2)(√7 + 2)"]]
   };
-  const SHORT = { sq:"square number", between:"between squares", exact:"dot paper", undo:"square it back", edge:"0 and negatives", simp:"simplify", steps:"two cuts", entire:"one root", none:"simplest", like:"like surds", part:"some like", unlike:"unlike surds" };
+  const SHORT = { sq:"square number", between:"between squares", exact:"dot paper", undo:"square it back", edge:"0 and negatives", simp:"simplify", steps:"two cuts", entire:"one root", none:"simplest", like:"like surds", part:"some like", unlike:"unlike surds",
+    mul:"multiply", coef:"whole numbers", div:"divide", rat:"rationalise", half:"on the drawing", one:"one bracket", two:"two brackets", psq:"perfect square", dos:"difference of squares" };
   const NONSQ = []; for(let n = 2; n <= 99; n++) if(!isSquare(n)) NONSQ.push(n);
   const SIMP = []; for(let n = 8; n <= 200; n++){ const p = sqPart(n); if(p.k >= 2 && p.k <= 8 && p.m >= 2 && p.m <= 7) SIMP.push(n); }
   const STEPS = [32, 48, 80, 96, 112, 72, 108, 180, 128, 192];
@@ -388,8 +414,12 @@
     if(kind === "mix"){
       kind = tab === 1 ? wpick([["sq", 2], ["between", 3.5], ["exact", 2], ["undo", 1.5], ["edge", 1]]) :
         tab === 2 ? wpick([["simp", 4], ["steps", 2], ["entire", 2], ["none", 1]]) :
-        wpick([["like", 2], ["simp", 4], ["part", 2], ["unlike", 1.5]]);
+        tab === 3 ? wpick([["like", 2], ["simp", 4], ["part", 2], ["unlike", 1.5]]) :
+        tab === 4 ? wpick([["mul", 2.5], ["coef", 2.5], ["div", 2], ["rat", 3.5], ["half", .5]]) :
+        wpick([["one", 2.5], ["two", 3], ["psq", 2], ["dos", 1.5]]);
     }
+    if(tab === 4) return makeQ4(kind);
+    if(tab === 5) return makeQ5(kind);
     if(tab === 1){
       if(kind === "sq") return { tab:1, kind, n:rnd(2, 12) ** 2 };
       if(kind === "between") return { tab:1, kind, n:Math.random() < .7 ? pick(NONSQ.filter(n => n <= 50)) : pick(NONSQ) };
@@ -442,6 +472,8 @@
   }
   /* is a question one the tool can draw? (used for Your own) */
   function okQ(q){
+    if(q.tab === 4) return okQ4(q);
+    if(q.tab === 5) return okQ5(q);
     if(q.tab === 1){
       if(q.kind === "edge") return { ok:true };
       if(q.kind === "undo") return q.n >= 2 && q.n <= 30 && !isSquare(q.n) ? { ok:true } : { ok:false, why:q.n > 30 ? "undoBig" : "undoSq" };
@@ -472,6 +504,8 @@
   }
   /* everything the steps and the board need, worked out once */
   function derive(q){
+    if(q.tab === 4) return derive4(q);
+    if(q.tab === 5) return derive5(q);
     if(q.tab === 1){
       const n = q.n;
       if(q.kind === "edge") return { n, s:Math.sqrt(n) };
@@ -489,20 +523,217 @@
     return { ts, groups:C.groups, res:C.res, val:ts.reduce((a, t) => a + termVal(t), 0), lenP, lenN, need:ts.some(t => t.need), multi:C.groups.length > 1,
       hasNeg:neg.length > 0 };
   }
+
+  /* =====================================================================
+     TAB 4: multiply and divide. A surd { c, r } is c√r (r = 1: the whole number c).
+     × : two lengths make an area (a rectangle cut into cells of √a by √b).
+     ÷ : an area and one side; the other side is the answer.
+     Rationalise: multiply top and bottom by √b, and the pair √b × √b is the square of area b.
+     ===================================================================== */
+  const SQF4 = [2, 3, 5, 6, 7];
+  const mono = (c, r) => ({ c, r });
+  /* c√r simplified: { c, m } (m = 1 is a whole number) */
+  const simpCR = (c, r) => { const p = sqPart(r); return { c:c * p.k, m:p.m, k:p.k }; };
+  function makeQ4(kind){
+    if(kind === "mul"){
+      const roll = Math.random();
+      if(roll < .18){ const a = pick([2, 3, 5, 6, 7, 10]); return { tab:4, kind, x:mono(1, a), y:mono(1, a) }; }
+      const P = roll < .6 ? [[2, 3], [2, 5], [3, 5], [2, 7], [3, 7], [5, 7], [3, 10], [2, 11], [5, 6], [2, 15], [3, 11], [6, 7]] :
+        [[6, 3], [2, 6], [10, 5], [3, 15], [6, 10], [2, 10], [7, 14], [6, 15], [3, 6], [5, 15], [2, 14], [10, 15], [3, 12], [2, 18]];
+      const p = pick(P), sw = Math.random() < .5;
+      return { tab:4, kind, x:mono(1, sw ? p[1] : p[0]), y:mono(1, sw ? p[0] : p[1]) };
+    }
+    if(kind === "coef"){
+      for(let i = 0; i < 80; i++){
+        const one = Math.random() < .2, k = one && Math.random() < .5 ? 1 : rnd(2, 4), m = one && k !== 1 ? 1 : rnd(2, 4);
+        const a = pick(SQF4), roll = Math.random();
+        const nd = SQF4.filter(x => x !== a && sqPart(x * a).k > 1);
+        const b = roll < .3 ? a : roll < .68 || !nd.length ? pick(SQF4.filter(x => x !== a && sqPart(x * a).k === 1)) : pick(nd);
+        if(k * Math.sqrt(a) > 8.5 || m * Math.sqrt(b) > 6.6 || (k === 1 && m === 1)) continue;
+        return { tab:4, kind, x:mono(k, a), y:mono(m, b) };
+      }
+      return { tab:4, kind, x:mono(2, 3), y:mono(4, 5) };
+    }
+    if(kind === "div"){
+      for(let i = 0; i < 80; i++){
+        const c = rnd(1, 3), n = rnd(1, 3), b = pick(SQF4);
+        const whole = c === 1 && n === 1 && Math.random() < .3;
+        const ds = SQF4.filter(x => x !== b && sqPart(x * b).k === 1);
+        const d = whole ? pick([4, 9]) : pick(ds);
+        if(c * Math.sqrt(b) > 6.6 || n * Math.sqrt(d) > 5.6) continue;
+        if(c === 1 && n === 1 && !whole && Math.random() < .5) continue;
+        return { tab:4, kind, x:mono(c * n, b * d), y:mono(c, b) };
+      }
+      return { tab:4, kind, x:mono(6, 10), y:mono(2, 5) };
+    }
+    if(kind === "rat"){
+      for(let i = 0; i < 80; i++){
+        const b = pick(SQF4), roll = Math.random();
+        let x, y;
+        if(roll < .42){ x = mono(pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 18, 20, 21]), 1); y = mono(1, b); }
+        else if(roll < .66){ x = mono(rnd(1, 12), 1); y = mono(rnd(2, 3), b); }
+        else { const r1 = pick(SQF4.concat([10, 11]).filter(v => v !== b && v % b !== 0)); x = mono(rnd(1, 3), r1); y = mono(rnd(1, 3), b); }
+        const D = derive4({ tab:4, kind, x, y });
+        if(D.res.c > 40 || D.res.d > 40) continue;
+        return { tab:4, kind, x, y };
+      }
+      return { tab:4, kind, x:mono(5, 1), y:mono(1, 2) };
+    }
+    return { tab:4, kind:"half", x:mono(1, 1), y:mono(1, 2) };
+  }
+  function okQ4(q){
+    const { x, y } = q;
+    if(!x || !y) return { ok:false, why:"empty4" };
+    if(x.c < 1 || y.c < 1 || x.c > 40 || y.c > 12) return { ok:false, why:"size4" };
+    if(y.r > 1 && isSquare(y.r)) return { ok:false, why:"sqRoot" };
+    if(x.r > 1 && isSquare(x.r) && q.kind !== "div") return { ok:false, why:"sqRoot" };
+    if(x.r > 80 || y.r > 80) return { ok:false, why:"size4" };
+    if(q.kind === "mul" || q.kind === "coef"){
+      if(x.r === 1 && y.r === 1) return { ok:false, why:"whole4" };
+      if(x.c * Math.sqrt(x.r) > 11 || y.c * Math.sqrt(y.r) > 9) return { ok:false, why:"big4" };
+      return { ok:true };
+    }
+    if(q.kind === "div"){
+      if(x.c % y.c || x.r % y.r) return { ok:false, why:"divRat" };
+      const n = x.c / y.c, d = x.r / y.r;
+      if(y.c * Math.sqrt(y.r) > 9 || n * Math.sqrt(d) > 8) return { ok:false, why:"big4" };
+      return { ok:true };
+    }
+    if(y.r === 1) return { ok:false, why:"botWhole" };
+    if(x.r > 1 && x.r % y.r === 0) return { ok:false, why:"ratDiv" };
+    return { ok:true };
+  }
+  function derive4(q){
+    const { x, y } = q, k = q.kind;
+    if(k === "mul" || k === "coef"){
+      const P = x.c * y.c, Q = x.r * y.r, s = simpCR(P, Q), cell = simpCR(1, Q);
+      return { x, y, P, Q, same:x.r === y.r && x.r > 1, res:{ c:s.c, m:s.m }, cell, need:cell.k > 1 && !(x.r === y.r),
+        val:x.c * Math.sqrt(x.r) * y.c * Math.sqrt(y.r), wid:x.c * Math.sqrt(x.r), hei:y.c * Math.sqrt(y.r), cells:x.c * y.c };
+    }
+    if(k === "div"){
+      const n = x.c / y.c, d = x.r / y.r, s = simpCR(n, d);
+      return { x, y, n, d, res:{ c:s.c, m:s.m }, dk:sqPart(d).k, val:x.c * Math.sqrt(x.r) / (y.c * Math.sqrt(y.r)),
+        wid:y.c * Math.sqrt(y.r), hei:n * Math.sqrt(d), cells:x.c, cols:y.c, rows:n };
+    }
+    /* rationalise (and half): x / y = (a√r1)/(c√b) */
+    const a = x.c, r1 = x.r, c = y.c, b = y.r;
+    const top = simpCR(a, r1 * b), den = c * b, g = gcd(top.c, den);
+    return { x, y, a, r1, c, b, top, den, g, res:{ c:top.c / g, m:top.m, d:den / g }, needS:top.k > 1, needF:g > 1,
+      val:a * Math.sqrt(r1) / (c * Math.sqrt(b)) };
+  }
+
+  /* =====================================================================
+     TAB 5: expand. A term { s, c, r }: ± c√r (r = 1: a whole number).
+     The brackets are the sides of a rectangle (lengths to scale); each cell is a product.
+     ===================================================================== */
+  const SQF5 = [2, 3, 5, 6, 7, 10];
+  const tm = (s, c, r) => ({ s, c, r });
+  const lenOf = t => t.c * Math.sqrt(t.r);
+  const sameT = (p, q) => p.s === q.s && p.c === q.c && p.r === q.r;
+  function makeQ5(kind){
+    for(let i = 0; i < 120; i++){
+      let A, B;
+      if(kind === "one"){
+        const r = pick(SQF4), c = Math.random() < .3 ? rnd(2, 3) : 1, roll = Math.random();
+        const r2 = roll < .3 ? r : roll < .62 ? pick(SQF5.filter(v => v !== r && sqPart(v * r).k > 1).concat([r])) : pick(SQF5.filter(v => v !== r && sqPart(v * r).k === 1));
+        const surd = tm(1, Math.random() < .2 ? 2 : 1, r2), whole = tm(Math.random() < .4 ? -1 : 1, rnd(1, 5), 1);
+        A = [tm(1, c, r)];
+        B = Math.random() < .6 ? [surd, whole] : [tm(1, whole.c, 1), tm(Math.random() < .4 ? -1 : 1, surd.c, r2)];
+      } else if(kind === "two"){
+        const r = pick(SQF4), same = Math.random() < .7, r2 = same ? r : pick(SQF4.filter(v => v !== r));
+        const a1 = tm(1, rnd(1, 4), 1), b1 = tm(Math.random() < .3 ? -1 : 1, Math.random() < .25 ? 2 : 1, r);
+        const a2 = tm(1, rnd(1, 4), 1), b2 = tm(Math.random() < .4 ? -1 : 1, Math.random() < .25 ? 2 : 1, r2);
+        A = Math.random() < .7 ? [a1, b1] : [tm(1, b1.c, r), tm(b1.s, a1.c, 1)];
+        B = Math.random() < .7 ? [a2, b2] : [tm(1, b2.c, r2), tm(b2.s, a2.c, 1)];
+      } else if(kind === "psq"){
+        const r = pick(SQF4), roll = Math.random(), sg = Math.random() < .4 ? -1 : 1;
+        if(roll < .45) A = [tm(1, 1, r), tm(sg, rnd(1, 4), 1)];
+        else if(roll < .7) A = [tm(1, rnd(1, 4), 1), tm(sg, 1, r)];
+        else if(roll < .88){ const r2 = pick(SQF4.filter(v => v !== r)); A = [tm(1, 1, r), tm(sg, 1, r2)]; }
+        else A = [tm(1, 2, r), tm(sg, rnd(1, 3), 1)];
+        B = A.map(t => Object.assign({}, t));
+      } else {
+        const r = pick(SQF4.concat([10, 11])), roll = Math.random();
+        if(roll < .5){ const a = rnd(1, 4); A = [tm(1, 1, r), tm(1, a, 1)]; B = [tm(1, 1, r), tm(-1, a, 1)]; }
+        else if(roll < .7){ const a = rnd(1, 4); A = [tm(1, a, 1), tm(1, 1, r)]; B = [tm(1, a, 1), tm(-1, 1, r)]; }
+        else if(roll < .88){ const r2 = pick(SQF4.filter(v => v !== r && v < r)); if(!r2) continue; A = [tm(1, 1, r), tm(1, 1, r2)]; B = [tm(1, 1, r), tm(-1, 1, r2)]; }
+        else { const a = rnd(1, 3); A = [tm(1, 2, pick(SQF4)), tm(1, a, 1)]; B = [A[0], tm(-1, a, 1)].map(t => Object.assign({}, t)); }
+        if(Math.random() < .5){ const t = A; A = B; B = t; }
+        if(A[0].s < 0) continue;
+      }
+      const q = { tab:5, kind, A, B };
+      if(!okQ5(q).ok) continue;
+      /* every bracket is a length, so its value is positive (√7 − 2, never √2 − 2) */
+      if(A.reduce((s, t) => s + t.s * lenOf(t), 0) <= .2 || B.reduce((s, t) => s + t.s * lenOf(t), 0) <= .2) continue;
+      const R = derive5(q);
+      if(kind === "two" && (R.allWhole || sameT(A[0], B[0]) && sameT(A[1], B[1]))) continue;
+      if(kind === "one" && R.res.length < 2 && Math.random() < .7) continue;
+      return q;
+    }
+    return { tab:5, kind:"two", A:[tm(1, 2, 1), tm(1, 1, 3)], B:[tm(1, 1, 1), tm(1, 1, 3)] };
+  }
+  function okQ5(q){
+    const { A, B } = q;
+    if(!A || !B || !A.length || !B.length) return { ok:false, why:"empty5" };
+    if(A.length > 2 || B.length > 2 || A.length + B.length < 3) return { ok:false, why:"shape5" };
+    for(const t of A.concat(B)){
+      if(t.c < 1 || t.c > 9) return { ok:false, why:"size5" };
+      if(t.r > 1 && isSquare(t.r)) return { ok:false, why:"sqRoot" };
+      if(t.r > 1 && sqPart(t.r).k > 1) return { ok:false, why:"simpFirst" };
+      if(t.r > 30) return { ok:false, why:"size5" };
+    }
+    if(A[0].s < 0 && A.length > 1) return { ok:false, why:"lead5" };
+    if(!A.concat(B).some(t => t.r > 1)) return { ok:false, why:"noSurd5" };
+    const wA = A.reduce((s, t) => s + lenOf(t), 0), wB = B.reduce((s, t) => s + lenOf(t), 0);
+    if(Math.max(wA, wB) > 11 || Math.min(wA, wB) > 8) return { ok:false, why:"big5" };
+    return { ok:true };
+  }
+  /* a cell: the product of a term on the top and a term on the side */
+  function cellOf(p, q){
+    const s = p.s * q.s, c = p.c * q.c, r = p.r * q.r, sp = sqPart(r);
+    const type = p.r === 1 && q.r === 1 ? "whole" : p.r === 1 || q.r === 1 ? "times" : p.r === q.r ? "square" : "prod";
+    return { s, c, r, k:c * sp.k, m:sp.m, type, need:type === "prod" && sp.k > 1, val:s * c * Math.sqrt(r), p, q };
+  }
+  function derive5(q){
+    const { A, B } = q;
+    /* FOIL order: each term of A times each term of B */
+    const cells = [];
+    A.forEach((p, i) => B.forEach((t, j) => cells.push(Object.assign(cellOf(p, t), { i, j }))));
+    const groups = [];
+    cells.forEach((c, n) => { let g = groups.find(x => x.m === c.m); if(!g){ g = { m:c.m, sum:0, idx:[] }; groups.push(g); } g.sum += c.s * c.k; g.idx.push(n); });
+    const res = groups.filter(g => g.sum !== 0).map(g => ({ c:g.sum, m:g.m }));
+    /* the grid: the bracket with two terms along the top */
+    const topA = A.length > 1;
+    const cols = topA ? A : B, rows = topA ? B : A;
+    const at = (ci, ri) => cells.find(c => topA ? (c.i === ci && c.j === ri) : (c.j === ci && c.i === ri));
+    const val = A.reduce((s, t) => s + t.s * lenOf(t), 0) * B.reduce((s, t) => s + t.s * lenOf(t), 0);
+    return { A, B, cells, groups, res, topA, cols, rows, at, val, need:cells.some(c => c.need), sqC:cells.filter(c => c.type === "square"),
+      allWhole:res.every(g => g.m === 1), wid:cols.reduce((s, t) => s + lenOf(t), 0), hei:rows.reduce((s, t) => s + lenOf(t), 0),
+      cancel:groups.some(g => g.sum === 0 && g.idx.length > 1) };
+  }
+  /* the kind a typed product of brackets is */
+  function kind5(A, B){
+    if(A.length === 1 || B.length === 1) return "one";
+    if(A.length === B.length && A.every((t, i) => sameT(t, B[i]))) return "psq";
+    const R = derive5({ A, B });
+    if(R.allWhole && R.cancel) return "dos";
+    return "two";
+  }
   /* =====================================================================
      STATE AND SETTINGS
      ===================================================================== */
   const STORE = "mmt.surds.v1";
-  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", why:true, check:true, dec:false, mis:false },
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", kind5:"mix", why:true, check:true, dec:false, mis:false },
     q:null, R:null, step:0, pr:1, tw:null };
   try {
     const sv = JSON.parse(localStorage.getItem(STORE) || "null");
     if(sv && sv.set) Object.assign(S.set, sv.set);
   } catch(e){}
-  if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  const TABS = [1, 2, 3, 4, 5];
+  if(!TABS.includes(S.set.tab)) S.set.tab = 1;
   /* a link may open a tab for this visit only: it is not saved over the teacher's own choice */
   const URLP = new URLSearchParams(location.search);
-  let urlTab = [1, 2, 3].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  let urlTab = TABS.includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
   if(urlTab) S.set.tab = urlTab;
   const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
   function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
@@ -531,12 +762,30 @@
   const simpH = ts => ts.map((t, i) => surdH(t.s * t.k, t.m, i === 0)).join("");
   const resH = res => res.length ? res.map((g, i) => surdH(g.c, g.m, i === 0)).join("") : "0";
   const resT = res => res.length ? res.map((g, i) => (i ? (g.c < 0 ? " − " : " + ") : (g.c < 0 ? "−" : "")) + (Math.abs(g.c) === 1 && g.m !== 1 ? "" : Math.abs(g.c)) + (g.m === 1 ? "" : "√" + g.m)).join("") : "0";
+  const FR = (t, b) => `<span class="fr"><span class="fn">${t}</span><span class="fd">${b}</span></span>`;
+  /* tab 4: c√r as HTML and text (r = 1: the whole number) */
+  const crH = t => t.r === 1 ? String(t.c) : (t.c === 1 ? "" : t.c) + RAD(t.r);
+  const crT = t => t.r === 1 ? String(t.c) : (t.c === 1 ? "" : t.c) + "√" + t.r;
+  /* a fraction N√m / D (D = 1: no fraction) */
+  const qfH = (c, m, d) => { const top = m === 1 ? String(c) : (c === 1 ? "" : c) + RAD(m); return d === 1 ? top : FR(top, String(d)); };
+  const qfT = (c, m, d) => { const top = m === 1 ? String(c) : (c === 1 ? "" : c) + "√" + m; return d === 1 ? top : (m === 1 || c === 1 ? top : "(" + top + ")") + "/" + d; };
+  /* tab 5: a signed term, and a bracket of them */
+  const tH = (t, first) => { const body = t.r === 1 ? String(t.c) : (t.c === 1 ? "" : t.c) + RAD(t.r); return first ? (t.s < 0 ? "−" : "") + body : `<span class="op">${t.s < 0 ? "−" : "+"}</span>${body}`; };
+  const tT = (t, first) => { const body = t.r === 1 ? String(t.c) : (t.c === 1 ? "" : t.c) + "√" + t.r; return first ? (t.s < 0 ? "−" : "") + body : (t.s < 0 ? " − " : " + ") + body; };
+  const brH = T => T.length === 1 ? tH(T[0], true) : "(" + T.map((t, i) => tH(t, !i)).join("") + ")";
+  const brT = T => T.length === 1 ? tT(T[0], true) : "(" + T.map((t, i) => tT(t, !i)).join("") + ")";
+  function q5H(q){ const psq = q.kind === "psq"; return psq ? brH(q.A) + '<span class="sp">2</span>' : brH(q.A) + brH(q.B); }
+  function q5T(q){ return q.kind === "psq" ? brT(q.A) + "²" : brT(q.A) + brT(q.B); }
   function qText(q){
+    if(q.tab === 4) return q.kind === "mul" || q.kind === "coef" ? `${crT(q.x)} × ${crT(q.y)}` : q.kind === "div" ? `${crT(q.x)} ÷ ${crT(q.y)}` : `${q.x.r === 1 || q.x.c === 1 ? crT(q.x) : "(" + crT(q.x) + ")"}/${q.y.c === 1 ? crT(q.y) : "(" + crT(q.y) + ")"}`;
+    if(q.tab === 5) return q5T(q);
     if(q.tab === 1) return q.kind === "undo" ? `(√${q.n})²` : q.kind === "edge" ? `√${q.n}, √0, √(−${q.n})` : `√${q.n}`;
     if(q.tab === 2) return q.kind === "entire" ? `${q.c}√${q.r}` : `√${q.n}`;
     return termsT(q.terms);
   }
   function qH(q){
+    if(q.tab === 4) return q.kind === "mul" || q.kind === "coef" ? `${crH(q.x)}<span class="op">×</span>${crH(q.y)}` : q.kind === "div" ? `${crH(q.x)}<span class="op">÷</span>${crH(q.y)}` : FR(crH(q.x), crH(q.y));
+    if(q.tab === 5) return q5H(q);
     if(q.tab === 1){
       if(q.kind === "undo") return `(${RAD(q.n)})${'<span class="sp">2</span>'}`;
       if(q.kind === "edge") return `${RAD(q.n)}<span class="qc">,</span> ${RAD(0)}<span class="qc">,</span> ${RAD("−" + q.n)}`;
@@ -547,6 +796,8 @@
   }
   /* the answer, written as it ends up */
   function ansH(q, R){
+    if(q.tab === 4) return q.kind === "rat" || q.kind === "half" ? qfH(R.res.c, R.res.m, R.res.d) : qfH(R.res.c, R.res.m, 1);
+    if(q.tab === 5) return resH(R.res);
     if(q.tab === 1){
       if(q.kind === "undo") return String(R.n);
       if(q.kind === "edge") return String(Math.round(R.s));
@@ -576,6 +827,19 @@
       else if(k === "steps"){ ids.push("big", "sqf", "cut1", "again", "piece", "side"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); }
       else if(k === "entire"){ ids.push("grid", "side", "area", "root"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); }
       else ids.push("big", "sqf", "try");
+    } else if(q.tab === 4){
+      if(k === "mul"){ if(R.same) ids.push("rect", "square"); else { ids.push("rect", "sq", "pair", "side"); if(R.need) ids.push("simp"); } }
+      else if(k === "coef"){ ids.push("rect", "cut", "cell"); if(S.set.why && !R.same) ids.push("why"); ids.push("tot"); if(R.need) ids.push("simp"); }
+      else if(k === "div"){ ids.push("rect"); if(R.cells > 1) ids.push("cells"); ids.push("cell", "side"); if(S.set.why) ids.push("why"); if(S.set.check) ids.push("check"); }
+      else if(k === "rat"){ ids.push("frac", "one", "times", "pair"); if(R.r1 > 1) ids.push("top"); if(R.needS || R.needF) ids.push("simp"); }
+      else ids.push("unit", "diag", "mid", "side1", "side2", "same");
+      if(S.set.dec && k !== "half") ids.push("dec");
+    } else if(q.tab === 5){
+      ids.push("sides", "cut", "cells");
+      if(R.need) ids.push("simp");
+      ids.push("collect");
+      if(S.set.why && (k === "psq" || k === "dos")) ids.push("why");
+      if(S.set.dec) ids.push("dec");
     } else {
       ids.push("rods");
       if(k === "unlike") ids.push("cmp", "tri", "keep");
@@ -615,6 +879,8 @@
       const p = R.primes[0];
       return { h:`${RAD(p)} × ${RAD(R.n / p)}`, t:`√${p} × √${R.n / p}`, toks:[{ rad:String(p) }, " × ", { rad:String(R.n / p) }], say:`${MX(`${RAD(R.n)} = ${RAD(p)} × ${RAD(R.n / p)}`)} is true, but it isn't simpler: neither ${p} nor ${R.n / p} is a square number.` };
     }
+    if(q.tab === 4) return misOf4(q, R);
+    if(q.tab === 5) return misOf5(q, R);
     if(k === "unlike") return null;
     const ts = R.ts;
     if(k === "like"){
@@ -720,6 +986,8 @@
         case "ans": return { t:"The answer", tip:`${MX(rn)} is already as simple as it gets.`, dur:1200 };
       }
     }
+    if(q.tab === 4) return stepText4(id);
+    if(q.tab === 5) return stepText5(id);
     /* tab 3 */
     const P = termsH(q.terms), A = resH(R.res);
     if(k === "unlike"){
@@ -807,7 +1075,9 @@
       }
       if(IDX.check != null) eqn("check", .5, .95, `(${km})<span class="sp">2</span> = ${kk * kk} × ${m} = ${n}`);
       if(IDX.dec != null) eqn("dec", .5, .95, `≈ ${R.d2}`);
-    } else {
+    } else if(q.tab === 4) buildWork4(push, note, eqn);
+    else if(q.tab === 5) buildWork5(push, note, eqn);
+    else {
       if(k === "unlike"){
         const a = q.terms[0].r, b = q.terms[1].r;
         note("cmp", .5, .95, `${MX(`${RAD(a)} + ${RAD(b)} ≠ ${RAD(a + b)}`)}`);
@@ -835,6 +1105,215 @@
     if(S.q.tab === 1 && S.q.kind === "edge"){ WL.forEach((x, i) => { if(["pos", "zero", "neg"].includes(x.s)) out.add(i); }); return out; }
     if(last >= 0) out.add(last);
     return out;
+  }
+
+  /* =====================================================================
+     TABS 4 AND 5: tempting mistakes, words and working
+     ===================================================================== */
+  const rH = x => RAD(x);
+  const crHs = t => t.r === 1 ? String(t.c) : (t.c === 1 ? "" : t.c) + RAD(t.r);
+  /* tokens for the board: c√r, and a fraction of token lists */
+  const crK = (c, r) => r === 1 ? [String(c)] : (c === 1 ? [] : [String(c)]).concat([{ rad:String(r) }]);
+  const sgK = (s, c, r, first) => (first ? (s < 0 ? ["−"] : []) : [s < 0 ? " − " : " + "]).concat(crK(c, r));
+  const frK = (t, b) => ({ frt:[t, b] });
+  const resK = (c, m, d) => d && d !== 1 ? [frK(crK(c, m), [String(d)])] : crK(c, m);
+  const res5K = res => res.length ? res.flatMap((g, i) => sgK(g.c < 0 ? -1 : 1, Math.abs(g.c), g.m, !i)) : ["0"];
+  function misOf4(q, R){
+    const k = q.kind, x = q.x, y = q.y;
+    if(k === "mul"){
+      if(R.same) return { h:`2${RAD(x.r)}`, t:`2√${x.r}`, toks:crK(2, x.r), say:`${MX(`${RAD(x.r)} × ${RAD(x.r)}`)} isn't ${MX(`2${RAD(x.r)}`)}: that would be ${MX(`${RAD(x.r)} + ${RAD(x.r)}`)}. A pair multiplied is the square of area ${x.r}.` };
+      return { h:RAD(x.r + y.r), t:`√${x.r + y.r}`, toks:[{ rad:String(x.r + y.r) }], say:`${MX(`${RAD(x.r)} × ${RAD(y.r)}`)} isn't ${MX(RAD(x.r + y.r))}: multiply the numbers under the roots, don't add them.` };
+    }
+    if(k === "coef"){
+      const c = x.c + y.c, rr = R.same ? x.r : x.r * y.r;
+      return { h:`${c}${RAD(rr)}`, t:`${c}√${rr}`, toks:crK(c, rr), say:`The whole numbers multiply too: ${MX(`${x.c} × ${y.c} = ${x.c * y.c}`)} cells, not ${MX(`${x.c} + ${y.c} = ${c}`)}.` };
+    }
+    if(k === "div"){
+      if(x.r - y.r < 2 || isSquare(x.r - y.r)) return null;
+      return { h:`${R.n === 1 ? "" : R.n}${RAD(x.r - y.r)}`, t:`${R.n === 1 ? "" : R.n}√${x.r - y.r}`, toks:crK(R.n, x.r - y.r), say:`${MX(`${RAD(x.r)} ÷ ${RAD(y.r)}`)} isn't ${MX(RAD(x.r - y.r))}: divide the numbers under the roots, ${MX(`${x.r} ÷ ${y.r} = ${R.d}`)}.` };
+    }
+    if(k === "rat"){
+      const top = x.r === 1 ? (x.c === 1 ? RAD(y.r) : x.c + RAD(y.r)) : (x.c === 1 ? "" : x.c) + RAD(x.r * y.r);
+      const toks = x.r === 1 ? crK(x.c, y.r) : crK(x.c, x.r * y.r);
+      return { h:y.c === 1 ? top : FR(top, String(y.c)), t:"", toks:y.c === 1 ? toks : [frK(toks, [String(y.c)])], say:`Multiplying only the top changes the value. Multiply the top <b>and</b> the bottom by ${MX(RAD(y.r))}: that is multiplying by 1.` };
+    }
+    return null;
+  }
+  function misOf5(q, R){
+    const k = q.kind, A = q.A, B = q.B;
+    if(k === "one"){
+      /* only the first term was multiplied */
+      const c = R.cells[0], rest = R.cols.length > 1 ? R.cols : B, other = R.topA ? A[1] : B[1];
+      const first = c.type === "square" ? [String(c.k)] : crK(c.c, c.r);
+      const toks = first.concat(sgK(other.s, other.c, other.r, false));
+      const h = (c.type === "square" ? String(c.k) : crHs({ c:c.c, r:c.r })) + tH(other, false);
+      return { h, t:"", toks, say:`Every term in the bracket is multiplied: the ${MX(tH(other, true))} needs a cell too.` };
+    }
+    if(k === "two" || k === "psq"){
+      const f = R.cells[0], l = R.cells[3];
+      const v = [{ c:f.s * f.k, m:f.m }, { c:l.s * l.k, m:l.m }], g = [];
+      v.forEach(t => { const e = g.find(x => x.m === t.m); if(e) e.c += t.c; else g.push(Object.assign({}, t)); });
+      const res = g.filter(t => t.c !== 0);
+      return { h:resH(res), t:"", toks:res5K(res), say:`That's only the first and last cells: the two middle cells are missing. A rectangle cut in 2 both ways has 4 cells.` };
+    }
+    if(k === "dos"){
+      const w = R.cells.filter(c => c.m === 1), plus = w.reduce((a, c) => a + c.k, 0);
+      return { h:String(plus), t:String(plus), toks:[String(plus)], say:`The last cell is negative: a + times a − is −, so it is taken away, not added.` };
+    }
+    return null;
+  }
+  function stepText4(id){
+    const q = S.q, R = S.R, k = q.kind, x = q.x, y = q.y;
+    const X = crHs(x), Y = crHs(y), resA = R.res ? (k === "rat" || k === "half" ? qfH(R.res.c, R.res.m, R.res.d) : qfH(R.res.c, R.res.m, 1)) : "";
+    if(k === "mul"){
+      const a = x.r, b = y.r, Q = R.Q, ra = RAD(a), rb = RAD(b);
+      if(R.same) switch(id){
+        case "rect": return { t:"Two lengths make an area", tip:`${MX(`${ra} × ${ra}`)} is the area of a rectangle ${MX(ra)} by ${MX(ra)}. Both sides are the same: it's a square.`, dur:1600 };
+        case "square": return { t:`A square of area ${a}`, tip:`${MX(ra)} is the side of the square of area ${a}, so ${MX(`${ra} × ${ra} = (${ra})<span class="sp">2</span> = ${a}`)}. A pair of ${MX(ra)} is ${a}.`, dur:1800 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${dec2(Math.sqrt(a))} × ${dec2(Math.sqrt(a))} ≈ ${a}`)}: a calculator only gets close; ${MX(`${ra} × ${ra} = ${a}`)} exactly.`, dur:1400 };
+        case "ans": return { t:"The answer", tip:`${MX(`${ra} × ${ra} = ${a}`)}.`, dur:1200 };
+      }
+      switch(id){
+        case "rect": return { t:"Two lengths make an area", tip:`${MX(`${ra} × ${rb}`)} is the area of a rectangle ${MX(ra)} by ${MX(rb)}. How big is it?`, dur:1600 };
+        case "sq": return { t:"Square the area", tip:`${MX(`(${ra} × ${rb})<span class="sp">2</span> = ${ra} × ${ra} × ${rb} × ${rb}`)}: the pairs are the squares on the two sides.`, dur:1900 };
+        case "pair": return { t:"A pair is a square", tip:`${MX(`${ra} × ${ra} = ${a}`)} and ${MX(`${rb} × ${rb} = ${b}`)} (the areas of the squares), so the area squared is ${MX(`${a} × ${b} = ${Q}`)}.`, dur:1900 };
+        case "side": return { t:`So the area is ${RAD(Q)}`, tip:`The area squared is ${Q}, so the area is ${MX(RAD(Q))}: ${MX(`${ra} × ${rb} = ${RAD(Q)}`)}. Multiply the numbers under the roots.`, dur:1800 };
+        case "simp": return { t:"Simplify", tip:`${MX(`${RAD(Q)} = ${RAD(`${R.cell.k * R.cell.k} × ${R.cell.m}`)} = ${resA}`)}: ${R.cell.k * R.cell.k} is a square factor (the Simplify tab).`, dur:1700 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${dec2(Math.sqrt(a))} × ${dec2(Math.sqrt(b))} ≈ ${dec2(R.val)}`)}, and ${MX(`${resA} ≈ ${dec2(R.val)}`)}: the same area.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${ra} × ${rb} = ${resA}`)}.`, dur:1200 };
+      }
+    }
+    if(k === "coef"){
+      const a = x.r, b = y.r, K = R.cells, ra = RAD(a), rb = RAD(b), cellH = R.same ? String(a) : RAD(a * b), tot = R.same ? String(K * a) : `${K}${RAD(a * b)}`;
+      switch(id){
+        case "rect": return { t:"Two lengths make an area", tip:`${MX(`${X} × ${Y}`)} is a rectangle ${MX(X)} by ${MX(Y)}: ${x.c} ${x.c === 1 ? "piece" : "pieces"} of ${MX(ra)} along the bottom, ${y.c} ${y.c === 1 ? "piece" : "pieces"} of ${MX(rb)} up the side.`, dur:1800 };
+        case "cut": return { t:`${K} cells`, tip:`Cut along the pieces: ${MX(`${x.c} × ${y.c} = ${K}`)} cells. The whole numbers multiply.`, dur:1700 };
+        case "cell": return R.same ? { t:`Each cell: a square of area ${a}`, tip:`Each cell is ${MX(ra)} by ${MX(ra)}: ${MX(`${ra} × ${ra} = ${a}`)}.`, dur:1700 } :
+          { t:`Each cell: ${RAD(a * b)}`, tip:`Each cell is ${MX(ra)} by ${MX(rb)}: ${MX(`${ra} × ${rb} = ${RAD(a * b)}`)}. The numbers under the roots multiply.`, dur:1800 };
+        case "why": return { t:"Why it works", tip:`${MX(`(${ra} × ${rb})<span class="sp">2</span> = ${a} × ${b} = ${a * b}`)}: a pair of ${MX(ra)} is ${a} and a pair of ${MX(rb)} is ${b}. So ${MX(`${ra} × ${rb} = ${RAD(a * b)}`)}.`, dur:2000 };
+        case "tot": return { t:R.same ? `${K} squares of area ${a}` : `${K} cells of ${RAD(a * b)}`, tip:`${MX(`${K} × ${cellH} = ${tot}`)}, so ${MX(`${X} × ${Y} = ${tot}`)}.`, dur:1700 };
+        case "simp": return { t:"Simplify", tip:`${MX(`${RAD(a * b)} = ${R.cell.k}${RAD(R.cell.m)}`)}, so ${MX(`${K}${RAD(a * b)} = ${K} × ${R.cell.k}${RAD(R.cell.m)} = ${resA}`)}.`, dur:1800 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${X} × ${Y} ≈ ${dec2(R.val)}`)} and ${MX(`${resA} ≈ ${dec2(R.val)}`)}.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${X} × ${Y} = ${resA}`)}.`, dur:1200 };
+      }
+    }
+    if(k === "div"){
+      const A = x.r, b = y.r, d = R.d, n = R.n, C = x.c, c = y.c, ra = RAD(A), rb = RAD(b), rd = RAD(d), dw = isSquare(d) ? String(Math.round(Math.sqrt(d))) : rd;
+      switch(id){
+        case "rect": return { t:"An area and one side", tip:`${MX(`${X} ÷ ${Y}`)}: a rectangle of area ${MX(X)} has one side ${MX(Y)}. How long is the other side?`, dur:1700 };
+        case "cells": return { t:`${C} cells of ${RAD(A)}`, tip:`${MX(X)} is ${C} cells of area ${MX(ra)}. The side ${MX(Y)} is ${c} ${c === 1 ? "piece" : "pieces"}, so the cells make ${c} ${c === 1 ? "column" : "columns"} of ${n}: ${MX(`${C} ÷ ${c} = ${n}`)}.`, dur:2000 };
+        case "cell": return { t:"One cell", tip:`A cell is ${MX(rb)} wide with area ${MX(ra)}. ${MX(`${rb} × ${rd} = ${RAD(b * d)}`)}, so its height is ${MX(isSquare(d) ? `${rd} = ${dw}` : rd)}.`, dur:2000 };
+        case "side": return { t:`The other side: ${resA}`, tip:`${n} ${n === 1 ? "cell" : "cells"} up the side, each ${MX(dw)} tall: ${MX(`${X} ÷ ${Y} = ${resA}`)}.`, dur:1700 };
+        case "why": return { t:"Why it works", tip:`${MX(`${ra} ÷ ${rb} = ${RAD(`${A} ÷ ${b}`)} = ${dw}`)}: divide the numbers under the roots${C > 1 || c > 1 ? `, and the whole numbers: ${MX(`${C} ÷ ${c} = ${n}`)}` : ""}.`, dur:1900 };
+        case "check": return { t:"Multiply back", tip:`${MX(`${Y} × ${resA} = ${X}`)}: the area of the rectangle.`, dur:1500 };
+        case "dec": return { t:"On a calculator", tip:`${MX(`${X} ÷ ${Y} ≈ ${dec2(R.val)}`)} and ${MX(`${resA} ≈ ${dec2(R.val)}`)}.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${X} ÷ ${Y} = ${resA}`)}.`, dur:1200 };
+      }
+    }
+    if(k === "rat"){
+      const b = R.b, rb = RAD(b), F0 = FR(X, Y), topRaw = R.r1 === 1 ? (R.a === 1 ? rb : R.a + rb) : (R.a === 1 ? "" : R.a) + RAD(R.r1 * b);
+      switch(id){
+        case "frac": return { t:"A surd on the bottom", tip:`${MX(F0)} has ${MX(rb)} on the bottom. To rationalise the denominator, rewrite it so the bottom is a whole number.`, dur:1700 };
+        case "one": return { t:"A pair is 1", tip:`${MX(FR(rb, rb) + " = 1")}: the same on top and below. Multiplying by 1 doesn't change the value.`, dur:1700 };
+        case "times": return { t:`Multiply top and bottom by ${rb}`, tip:`${MX(`${F0} × ${FR(rb, rb)}`)}.`, dur:1700 };
+        case "pair": return { t:`${rb} × ${rb} = ${b}`, tip:`On the bottom, a pair of ${MX(rb)} is the square of area ${b}${R.c > 1 ? `: ${MX(`${R.c} × ${rb} × ${rb} = ${R.c} × ${b} = ${R.den}`)}` : `: ${MX(`${rb} × ${rb} = ${b}`)}`}. The bottom is a whole number now.`, dur:2000 };
+        case "top": return { t:"The top", tip:`${MX(`${X} × ${rb} = ${topRaw}`)}: the numbers under the roots multiply.`, dur:1600 };
+        case "simp": {
+          const bits = [];
+          if(R.needS) bits.push(`${MX(`${RAD(R.r1 * b)} = ${R.top.k}${RAD(R.top.m)}`)}`);
+          if(R.needF) bits.push(`${MX(`${R.top.c} ÷ ${R.g} = ${R.top.c / R.g}`)} and ${MX(`${R.den} ÷ ${R.g} = ${R.den / R.g}`)}`);
+          return { t:"Simplify", tip:`${bits.join("; ")}.`, dur:1900 };
+        }
+        case "dec": return { t:"On a calculator", tip:`${MX(F0)} ≈ ${dec2(R.val)} and ${MX(resA)} ≈ ${dec2(R.val)}: the same number.`, dur:1500 };
+        case "ans": return { t:"The answer", tip:`${MX(`${F0} = ${resA}`)}: a whole number on the bottom.`, dur:1300 };
+      }
+    }
+    const r2 = RAD(2), half = FR("1", "2");
+    switch(id){
+      case "unit": return { t:"A square of area 1", tip:"A 1 by 1 square: area 1.", dur:1300 };
+      case "diag": return { t:`Its diagonal is ${r2}`, tip:`The diagonal is the side of the square on it, of area ${MX(`1<span class="sp">2</span> + 1<span class="sp">2</span> = 2`)} (Pythagoras): ${MX(r2)}.`, dur:1700 };
+      case "mid": return { t:"Join the middles", tip:`Join the middles of the sides: a tilted square. Fold the four corners in: they cover it exactly, so its area is ${MX(half)}.`, dur:2400 };
+      case "side1": return { t:"Its side, one way", tip:`Its area is ${MX(half)}, so its side is ${MX(`${RAD(half)} = ${FR("1", r2)}`)}.`, dur:1800 };
+      case "side2": return { t:"Its side, another way", tip:`Its side is also half of the diagonal: ${MX(`${r2} ÷ 2 = ${FR(r2, "2")}`)}.`, dur:2000 };
+      case "same": return { t:"Two ways, one answer", tip:`The same length: ${MX(`${FR("1", r2)} = ${FR(r2, "2")}`)}. Rationalising gives it too: ${MX(`${FR("1", r2)} × ${FR(r2, r2)} = ${FR(r2, "2")}`)}.`, dur:2000 };
+      case "ans": return { t:"The answer", tip:`${MX(`${FR("1", r2)} = ${FR(r2, "2")}`)}: the side of the square of area ${MX(half)}.`, dur:1300 };
+    }
+    return { t:id, tip:"" };
+  }
+  /* tab 5: words for one cell, a group sum */
+  const cellRaw = c => c.type === "square" || c.type === "whole" ? { c:c.k, r:1 } : { c:c.c, r:c.r };
+  const cellRawH = (c, first) => { const v = cellRaw(c); return tH({ s:c.s, c:v.c, r:v.r }, first); };
+  const cellSimpH = (c, first) => tH({ s:c.s, c:c.k, r:c.m }, first);
+  function groupSay(g){
+    const cs = g.idx.map(i => S.R.cells[i]);
+    const parts = cs.map((c, j) => cellSimpH(c, !j)).join("");
+    return cs.length > 1 ? `${parts} = ${g.sum === 0 ? "0" : surdH(g.sum, g.m, true)}` : parts;
+  }
+  function stepText5(id){
+    const q = S.q, R = S.R, k = q.kind, Q = q5H(q), RES = resH(R.res);
+    const neg = R.cells.some(c => c.s < 0), nC = R.cols.length, nR = R.rows.length, n = R.cells.length;
+    switch(id){
+      case "sides": return { t:"The brackets are the sides", tip:`${MX(Q)}: a rectangle ${MX(brH(R.cols))} by ${MX(brH(R.rows))}, the lengths drawn to scale.${neg ? " A part taken away makes a − cell (red)." : ""}`, dur:1800 };
+      case "cut": return { t:`${n} cells`, tip:`Cut where the terms meet: ${MX(`${nC} × ${nR} = ${n}`)} cells, each term on the top times each term on the side.`, dur:1600 };
+      case "cells": {
+        const sq = R.sqC[0], bits = [];
+        if(sq){ const t = sq.p; bits.push(`${MX(`${RAD(t.r)} × ${RAD(t.r)} = ${t.r}`)}: that cell is a square of area ${t.r}.`); }
+        if(neg) bits.push("A + times a − is −.");
+        return { t:"Fill each cell", tip:`Each cell is its top times its side. ${bits.join(" ")}`, dur:2200 };
+      }
+      case "simp": return { t:"Simplify the cells", tip:R.cells.filter(c => c.need).map(c => MX(`${RAD(c.r)} = ${sqPart(c.r).k}${RAD(c.m)}`)).filter((v, i, a) => a.indexOf(v) === i).join(", ") + ": a square factor comes out (the Simplify tab).", dur:1700 };
+      case "collect": {
+        const bits = R.groups.filter(g => g.idx.length > 1).map(g => `${g.m === 1 ? "the numbers" : MX(RAD(g.m)) + "s"}: ${MX(groupSay(g))}`);
+        const gone = R.groups.some(g => g.sum === 0) ? " The surds make 0: they're gone." : "";
+        return { t:"Collect like terms", tip:(bits.length ? bits.join("; ") + "." : "No like terms to collect.") + gone, dur:2100 };
+      }
+      case "why": {
+        if(k === "psq"){ const m = R.cells[1]; return { t:"The two middle cells", tip:`The middle cells are the same, ${MX(cellSimpH(m, true))} each, so the square has ${MX(`2 × ${cellSimpH(m, true)}`)} in the middle: ${MX(`${Q} = ${RES}`)}.`, dur:2000 }; }
+        return { t:"Why the surds go", tip:`The middle cells are equal and opposite, so they make 0. Only the first and last cells are left: ${MX(`${Q} = ${RES}`)}.`, dur:2000 };
+      }
+      case "dec": return { t:"On a calculator", tip:`${MX(Q)} ≈ ${dec2(R.val)} and ${MX(RES)} ≈ ${dec2(R.val)}.`, dur:1500 };
+      case "ans": return { t:"The answer", tip:`${MX(`${Q} = ${RES}`)}.`, dur:1200 };
+    }
+    return { t:id, tip:"" };
+  }
+  function buildWork4(push, note, eqn){
+    const q = S.q, R = S.R, k = q.kind, x = q.x, y = q.y;
+    if(k === "mul"){
+      if(R.same){ push("square", .5, .95, String(x.r)); return; }
+      push("pair", .5, .95, RAD(`${x.r} × ${y.r}`));
+      push("side", .5, .95, RAD(R.Q));
+      if(IDX.simp != null){ push("simp", .3, .7, RAD(`${R.cell.k * R.cell.k} × ${R.cell.m}`)); push("simp", .6, .98, qfH(R.res.c, R.res.m, 1)); }
+    } else if(k === "coef"){
+      push("cut", .5, .95, `${x.c} × ${y.c} × ${RAD(x.r)} × ${RAD(y.r)}`);
+      push("tot", .5, .95, R.same ? `${R.cells} × ${x.r}` : `${R.cells}${RAD(x.r * y.r)}`);
+      if(R.same) push("tot", .7, .98, String(R.cells * x.r));
+      if(IDX.simp != null){ push("simp", .3, .7, `${R.cells} × ${R.cell.k}${RAD(R.cell.m)}`); push("simp", .6, .98, qfH(R.res.c, R.res.m, 1)); }
+    } else if(k === "div"){
+      const lead = x.c === 1 && y.c === 1 ? "" : `${x.c === y.c ? "" : `(${x.c} ÷ ${y.c})`}`;
+      push("cell", .5, .95, `${lead}${RAD(`${x.r} ÷ ${y.r}`)}`);
+      push("side", .5, .95, qfH(R.res.c, R.res.m, 1));
+      if(IDX.check != null) eqn("check", .5, .95, `${crHs(y)} × ${qfH(R.res.c, R.res.m, 1)} = ${crHs(x)}`);
+    } else if(k === "half"){
+      const r2 = RAD(2), half = FR("1", "2");
+      note("mid", .5, .95, `the tilted square has area ${half}`);
+      eqn("side1", .5, .95, `side = ${RAD(half)} = ${FR("1", r2)}`);
+      eqn("side2", .5, .95, `side = ${r2} ÷ 2 = ${FR(r2, "2")}`);
+      push("same", .5, .95, FR(r2, "2"));
+      return;
+    } else {
+      const rb = RAD(R.b), topRaw = R.r1 === 1 ? (R.a === 1 ? rb : R.a + rb) : (R.a === 1 ? "" : R.a) + RAD(R.r1 * R.b);
+      push("times", .5, .95, `${FR(crHs(x), crHs(y))} × ${FR(rb, rb)}`);
+      push("pair", .5, .95, FR(topRaw, String(R.den)));
+      if(IDX.simp != null) push("simp", .55, .98, qfH(R.res.c, R.res.m, R.res.d));
+    }
+    if(IDX.dec != null) eqn("dec", .5, .95, `≈ ${dec2(R.val)}`);
+  }
+  function buildWork5(push, note, eqn){
+    const R = S.R;
+    push("cells", .6, .98, R.cells.map((c, i) => cellRawH(c, !i)).join(""));
+    if(IDX.simp != null) push("simp", .5, .95, R.cells.map((c, i) => cellSimpH(c, !i)).join(""));
+    push("collect", .55, .98, resH(R.res));
+    if(IDX.dec != null) eqn("dec", .5, .95, `≈ ${dec2(R.val)}`);
   }
   let workFit = "";
   function fitWork(){
@@ -885,7 +1364,9 @@
   const ICO = {
     1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="15" height="15" rx="1.5"/><path d="M3 3v15M1.5 3h3M1.5 18h3"/><path d="M6 21h15"/></svg>`,
     2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>`,
-    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><rect x="2.5" y="10" width="8" height="5" rx="1"/><rect x="10.5" y="10" width="11" height="5" rx="1"/><path d="M16 10v5"/></svg>`
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><rect x="2.5" y="10" width="8" height="5" rx="1"/><rect x="10.5" y="10" width="11" height="5" rx="1"/><path d="M16 10v5"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="11" rx="1.5"/><path d="M3.5 4v11M2 4h3M2 15h3"/><path d="M7 19.5h14M7 18v3M21 18v3"/></svg>`,
+    5:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M11 4v16M3 13h18"/></svg>`
   };
   function paintCard(){
     const q = S.q, R = S.R, k = q.kind;
@@ -893,13 +1374,19 @@
     $("qAva").innerHTML = ICO[q.tab];
     const T = q.tab === 1 ? (k === "undo" ? ["Square it", "What is the area of this square?"] : k === "edge" ? ["What are these?", "Squares of area 9, 0 and −9"] : [`Find ${RAD(q.n)}`, k === "exact" ? "Draw it exactly on dot paper" : "The side of a square"]) :
       q.tab === 2 ? (k === "entire" ? ["Write it as one square root", "Put the pieces together"] : [`Simplify ${RAD(q.n)}`, "Cut its square into equal squares"]) :
-      [k === "unlike" ? "Can it be simplified?" : "Simplify", "Surds are lengths: lay them end to end"];
+      q.tab === 3 ? [k === "unlike" ? "Can it be simplified?" : "Simplify", "Surds are lengths: lay them end to end"] :
+      q.tab === 4 ? (k === "div" ? ["Divide", "An area and one side: find the other side"] : k === "rat" ? ["Rationalise the denominator", "Make the bottom a whole number"] :
+        k === "half" ? [`Two ways to see ${FR("1", RAD(2))}`, "The side of a square of area ½"] : ["Multiply", "Two lengths make an area"]) :
+      ["Expand and simplify", "The brackets are the sides of a rectangle"];
     if(q.tab === 1 && k === "edge") T[1] = `Squares of area ${q.n}, 0 and −${q.n}`;
     $("qTitle").innerHTML = T[0]; $("qSub").innerHTML = T[1];
     $("qTag").textContent = SHORT[k] || "";
     $("qNote").innerHTML = q.tab === 1 ? (k === "undo" ? `A square has side ${MX(RAD(q.n))}.` : k === "edge" ? `${MX(RAD(LV("x")))} is the side of a square of area ${LV("x")}.` : `${MX(RAD(q.n))} is the side of a square of area ${q.n}.`) :
       q.tab === 2 ? (k === "entire" ? `${MX(surdH(q.c, q.r, true))} is ${q.c} lots of ${MX(RAD(q.r))}.` : `${MX(RAD(q.n))} is the side of a square of area ${q.n}.`) :
-      "Simplify each surd, then collect the like ones.";
+      q.tab === 3 ? (k === "unlike" ? "Lay the lengths end to end." : R.need ? "Simplify each surd, then collect the like ones." : "Collect the like surds.") :
+      q.tab === 4 ? (k === "div" ? `A rectangle of area ${MX(crH(q.x))} has one side ${MX(crH(q.y))}.` : k === "rat" ? "Rewrite it with a whole number on the bottom." :
+        k === "half" ? "A unit square, its diagonal, and the square joining the middles of its sides." : `A rectangle ${MX(crH(q.x))} by ${MX(crH(q.y))}: what is its area?`) :
+      (k === "one" ? "Multiply every term in the bracket, then simplify." : "Each term times each term, then collect the like terms.");
     $("qStart").innerHTML = "Start &#9656;";
   }
   function sizeVeil(){
@@ -1053,6 +1540,7 @@
     if(typeof tk === "string") return strW(tk);
     if(tk.sp != null) return tk.sp;
     if(tk.t != null) return strW(tk.t);
+    if(tk.frt) return Math.max(mW(tk.frt[0], 1), mW(tk.frt[1], 1)) * .72 + .34;
     if(tk.fr) return Math.max(strW(tk.fr[0]), strW(tk.fr[1])) * .72 + .3;
     if(tk.rad != null) return .58 + strW(tk.rad) + .12;
     if(tk.dec) return decW(tk.dec, tk.spell);
@@ -1096,6 +1584,12 @@
       const w = tokW(tk) * h;
       if(typeof tk === "string"){ const lead = tk.length - tk.trimStart().length; txtRun(g, tk.trim(), cx + strW(tk.slice(0, lead)) * h, y, h, fill); }
       else if(tk.t != null) txtRun(g, tk.t, cx, y, h, tk.c || fill);
+      else if(tk.frt){
+        const fh = h * .72, mid = cx + w / 2, c = tk.c || fill;
+        mDraw(g, tk.frt[0], mid, y - h * .5, fh, c, "middle");
+        mDraw(g, tk.frt[1], mid, y + h * .52, fh, c, "middle");
+        E("line", { x1:(cx + h * .1).toFixed(1), x2:(cx + w - h * .1).toFixed(1), y1:(y + h * .02).toFixed(1), y2:(y + h * .02).toFixed(1), stroke:c, "stroke-width":Math.max(1.3, h * .06).toFixed(2), "stroke-linecap":"round" }, g);
+      }
       else if(tk.fr){
         const fh = h * .72, m = cx + w / 2, c = tk.c || fill;
         txtRun(g, tk.fr[0], m, y - h * .43, fh, c, "middle");
@@ -1145,7 +1639,8 @@
     if(key !== tlKey || !G){
       tlKey = key; G = { W, H, fz, fs:clamp(Math.min(W / 34, H / 17) * fz, 12, 30) };
       TL = ST.map(() => []);
-      if(S.q.tab === 1) buildTL1(); else if(S.q.tab === 2) buildTL2(); else buildTL3();
+      const t = S.q.tab;
+      if(t === 1) buildTL1(); else if(t === 2) buildTL2(); else if(t === 3) buildTL3(); else if(t === 4) buildTL4(); else buildTL5();
     }
   }
   function arrowHead(g, x, y, ang, s, fill, op){
@@ -1160,7 +1655,7 @@
       case "m": {
         const gg = E("g", { opacity:opS }, g);
         if(o.hl > .01 || o.box){
-          const W = mW(o.toks, o.h), x = o.anchor === "middle" ? o.x - W / 2 : o.anchor === "end" ? o.x - W : o.x, ph = o.h * (o.tall || (o.toks.some(t => t && t.fr) ? 2.3 : 1.55));
+          const W = mW(o.toks, o.h), x = o.anchor === "middle" ? o.x - W / 2 : o.anchor === "end" ? o.x - W : o.x, ph = o.h * (o.tall || (o.toks.some(t => t && (t.fr || t.frt)) ? 2.45 : 1.55));
           E("rect", { x:(x - o.h * .42).toFixed(1), y:(o.y - ph / 2).toFixed(1), width:(W + o.h * .84).toFixed(1), height:ph.toFixed(1), rx:(ph * .28).toFixed(1),
             fill:o.bf || GREENF, stroke:o.bs || GREEN, "stroke-width":2.2, opacity:o.box ? 1 : clamp(o.hl, 0, 1).toFixed(3) }, gg);
         }
@@ -1196,6 +1691,12 @@
         const every = [1, 2, 5, 10, 20, 50].find(e => e * o.u >= o.lf * 1.9) || 100;
         for(let i = 0; i <= n; i++){ const x = o.x + i * o.u; E("line", { x1:x.toFixed(1), x2:x.toFixed(1), y1:(o.y - (i % every ? 4 : 6)).toFixed(1), y2:(o.y + (i % every ? 4 : 6)).toFixed(1), stroke:LINE, "stroke-width":1.6 }, gg);
           if(o.lab && i % every === 0) txtRun(gg, String(i), x, o.y + o.lf * 1.15, o.lf, MUTED, "middle"); }
+        break;
+      }
+      case "vbrace": {
+        /* a bracket beside a height (opening to the right) */
+        const x = o.x, hk = o.hk || 7;
+        E("path", { d:`M${(x + hk).toFixed(1)},${o.y0.toFixed(1)}H${x.toFixed(1)}V${o.y1.toFixed(1)}H${(x + hk).toFixed(1)}`, fill:"none", stroke:o.col || INK, "stroke-width":(o.sw || 2).toFixed(2), "stroke-linejoin":"round", "stroke-linecap":"round", opacity:opS }, g);
         break;
       }
       case "arc": { const gg = E("path", { d:`M${(o.x + o.r).toFixed(1)},${o.y.toFixed(1)}A${o.r.toFixed(1)},${o.r.toFixed(1)} 0 0 0 ${o.x.toFixed(1)},${(o.y - o.r).toFixed(1)}`, fill:"none", stroke:o.col || INK, "stroke-width":(o.sw || 1.6).toFixed(2), opacity:opS }, g); break; }
@@ -1676,6 +2177,450 @@
     K("mis", 1, { mis:1 });
     K("ans", 1, { ansBox:1, misX:1 });
   }
+
+  /* =====================================================================
+     TAB 4: multiply and divide (a rectangle of surd lengths), rationalise
+     (fraction tiles: the bottom pair becomes a square), and 1/√2 drawn
+     ===================================================================== */
+  const tileCol = t => t.n ? TILE : famOf(t.m || sqPart(t.r || 2).m);
+  function layout4(){
+    const fs = G.fs, R0 = region(), q = S.q, R = S.R, k = q.kind;
+    let keys;
+    if(k === "rat") keys = ["one", "times", "pair", "top", "res", "simp", "dec"];
+    else if(k === "half") keys = ["u", "d", "a", "s1", "s2", "same"];
+    else if(k === "mul") keys = R.same ? ["sq", "dec"] : ["s1", "s2", "s3", "side", "simp", "dec"];
+    else if(k === "coef") keys = ["cut", "cell", "why", "tot", "simp", "dec"];
+    else keys = ["area", "cells", "cell", "side", "why", "chk", "dec"];
+    if(IDX.mis != null) keys.push("mis");
+    const need = { why:IDX.why != null, chk:IDX.check != null, dec:IDX.dec != null, simp:IDX.simp != null, top:IDX.top != null, cells:IDX.cells != null };
+    keys = keys.filter(x => need[x] !== false);
+    if(k === "rat" && IDX.simp == null) keys = keys.filter(x => x !== "simp");
+    const L = { R0, keys, C:k === "rat" ? chipCol2(R0, keys, fs, ["one", "times", "res", "simp"].concat(IDX.mis != null ? ["mis"] : [])) : k === "half" ? chipCol2(R0, keys, fs, ["a", "s1", "s2", "same"]) : chipCol(R0, keys, fs) };
+    if(k === "rat"){
+      L.th = clamp(Math.min((R0.sy1 - R0.sy0) * .17, (R0.sx1 - R0.sx0) * .11, fs * 2.7), 26, 74);
+      L.lh = L.th * .56;
+      L.fx = R0.sx0 + (R0.sx1 - R0.sx0) * .4; L.cy = (R0.sy0 + R0.sy1) / 2;
+    } else if(k === "half"){
+      const S0 = Math.max(60, Math.min((R0.sx1 - R0.sx0) * .78, (R0.sy1 - R0.sy0) - fs * 2.6));
+      L.S = S0; L.x0 = R0.sx0 + Math.max(fs * 1.6, (R0.sx1 - R0.sx0 - S0) / 2); L.y0 = R0.sy0 + (R0.sy1 - R0.sy0 + S0) / 2 - fs * .3;
+    } else {
+      const wid = R.wid, hei = R.hei, mul = k === "mul";
+      const labB = fs * (mul ? 2 : 3.1), labL = mul ? 0 : fs * 4.4, labR = mul ? fs * 3.6 : fs * .6;
+      let spanX = wid, spanY = hei, offX = 0;
+      if(mul && !R.same){ spanX = wid + hei; spanY = hei + wid; offX = hei; }
+      const aw = R0.sx1 - R0.sx0 - labL - labR, ah = R0.sy1 - R0.sy0 - labB - fs * .4;
+      const u = Math.max(8, Math.min(aw / spanX, ah / spanY));
+      const pw = spanX * u + labL + labR, ph = spanY * u + labB;
+      L.u = u; L.x0 = R0.sx0 + Math.max(0, (R0.sx1 - R0.sx0 - pw) / 2) + labL + offX * u;
+      L.y0 = R0.sy0 + Math.max(0, (R0.sy1 - R0.sy0 - ph) / 2) + spanY * u;
+      if(k === "coef"){ L.cols = q.x.c; L.rows = q.y.c; L.pw = Math.sqrt(q.x.r); L.ph = Math.sqrt(q.y.r); }
+      if(k === "div"){ L.cols = q.y.c; L.rows = R.n; L.pw = Math.sqrt(q.y.r); L.ph = Math.sqrt(R.d); }
+    }
+    G.L4 = L;
+  }
+  /* a statement column whose rows can be taller (a row with a fraction in it) */
+  function chipCol2(R0, keys, fs, tall){
+    const n = Math.max(1, keys.length), w = R0.cx1 - R0.cx0, wt = keys.map(k => tall.includes(k) ? 1.55 : 1), sw = wt.reduce((a, b) => a + b, 0);
+    const base = Math.min(fs * 2.35, (R0.cy1 - R0.cy0) / sw), ys = []; let y = R0.cy0;
+    wt.forEach(v => { ys.push(y + base * v / 2); y += base * v; });
+    return { x:R0.cx0, w, rowH:base, y:i => ys[i], h:Math.min(fs * 1.05, base * .52), hOf:i => wt[i] > 1 ? Math.min(fs * 1.25, base * wt[i] * .38) : Math.min(fs * 1.05, base * .52) };
+  }
+  /* a chip in the statement column of tab 4 or 5 */
+  function chipper(add, L){
+    return (key, toks, col, o) => {
+      const i = L.keys.indexOf(key); if(i < 0) return;
+      const C = L.C, h0 = C.hOf ? C.hOf(i) : C.h, h = Math.max(9, Math.min(h0, (C.w - 12) / Math.max(1e-6, mW(toks, 1))));
+      add(Object.assign({ id:"ch_" + key, k:"m", toks, x:L.C.x + (o && (o.box || o.hl) ? h * .5 : 0), y:L.C.y(i), h, anchor:"start", col:col || INK, z:9 }, o || {}), .45);
+    };
+  }
+  function sc4(st, prev){
+    const { m, add } = scener(prev), q = S.q, R = S.R, k = q.kind, L = G.L4, fs = G.fs;
+    const chip = chipper(add, L), box = o => st.ansBox ? Object.assign({ box:1 }, o || {}) : (o || null);
+    if(k === "rat") ratTiles(add, st);
+    else if(k === "half") halfPic(add, st);
+    else rectPic(add, st);
+    const x = q.x, y = q.y, rad = v => ({ rad:String(v) });
+    (st.chips || []).forEach(key => {
+      if(k === "mul"){
+        const a = x.r, b = y.r;
+        switch(key){
+          case "sq": chip(key, [rad(a), " × ", rad(a), ` = ${a}`], AREAD, box()); break;
+          case "s1": chip(key, ["(", rad(a), " × ", rad(b), ")", { sup:"2" }], INK); break;
+          case "s2": chip(key, [" = ", rad(a), " × ", rad(a), " × ", rad(b), " × ", rad(b)], MUTED); break;
+          case "s3": chip(key, [` = ${a} × ${b} = ${R.Q}`], AREAD); break;
+          case "side": chip(key, [rad(a), " × ", rad(b), " = ", rad(R.Q)], INK, IDX.simp == null ? box() : null); break;
+          case "simp": chip(key, [rad(R.Q), " = "].concat(crK(R.res.c, R.res.m)), INK, box()); break;
+          case "dec": chip(key, [`${dec2(Math.sqrt(a))} × ${dec2(Math.sqrt(b))} ≈ ${dec2(R.val)}`], MUTED); break;
+        }
+      } else if(k === "coef"){
+        const a = x.r, b = y.r, K = R.cells;
+        switch(key){
+          case "cut": chip(key, [`${x.c} × ${y.c} = ${K}`, { w:K === 1 ? "  cell" : "  cells" }], BLUED); break;
+          case "cell": chip(key, R.same ? [rad(a), " × ", rad(a), ` = ${a}`, { w:"  each cell" }] : [rad(a), " × ", rad(b), " = ", rad(a * b), { w:"  each cell" }], PIECE.t); break;
+          case "why": chip(key, ["(", rad(a), " × ", rad(b), ")", { sup:"2" }, ` = ${a} × ${b} = ${a * b}`], BLUED); break;
+          case "tot": chip(key, R.same ? [`${K} × ${a} = ${K * a}`] : [`${K} × `, rad(a * b), " = "].concat(crK(K, a * b)), INK, IDX.simp == null ? box() : null); break;
+          case "simp": chip(key, crK(K, a * b).concat([" = "], crK(R.res.c, R.res.m)), INK, box()); break;
+          case "dec": chip(key, [`≈ ${dec2(R.val)}`], MUTED); break;
+        }
+      } else if(k === "div"){
+        const A = x.r, b = y.r, d = R.d;
+        switch(key){
+          case "area": chip(key, [{ w:"area " }].concat(crK(x.c, A), [{ w:"    one side " }], crK(y.c, b)), MUTED); break;
+          case "cells": chip(key, [`${x.c} ÷ ${y.c} = ${R.n}`, { w:R.n === 1 ? "  cell in each column" : "  cells in each column" }], BLUED); break;
+          case "cell": chip(key, [rad(b), " × ", rad(d), " = ", rad(A)].concat(isSquare(d) ? [{ w:"   " }, rad(d), ` = ${Math.round(Math.sqrt(d))}`] : []), PIECE.t); break;
+          case "side": chip(key, [{ w:"other side " }].concat(crK(R.res.c, R.res.m)), INK, box()); break;
+          case "why": chip(key, [rad(A), " ÷ ", rad(b), " = ", rad(`${A} ÷ ${b}`)], BLUED); break;
+          case "chk": chip(key, crK(y.c, b).concat([" × "], crK(R.res.c, R.res.m), [" = "], crK(x.c, A)), AREAD); break;
+          case "dec": chip(key, [`≈ ${dec2(R.val)}`], MUTED); break;
+        }
+      } else if(k === "rat"){
+        const b = R.b, xT = crK(x.c, x.r), yT = crK(y.c, y.r), pr = frK([rad(b)], [rad(b)]);
+        const topRaw = R.r1 === 1 ? crK(R.a, b) : crK(R.a, R.r1 * b);
+        switch(key){
+          case "one": chip(key, [pr, " = 1"], BLUED); break;
+          case "times": chip(key, [frK(xT, yT), " × ", pr], INK); break;
+          case "pair": chip(key, (R.c > 1 ? [`${R.c} × `] : []).concat([rad(b), " × ", rad(b), ` = ${R.den}`]), AREAD); break;
+          case "top": chip(key, xT.concat([" × ", rad(b), " = "], topRaw), PIECE.t); break;
+          case "res": chip(key, [" = ", frK(topRaw, [String(R.den)])], INK, IDX.simp == null ? box() : null); break;
+          case "simp": chip(key, [" = "].concat(resK(R.res.c, R.res.m, R.res.d)), INK, box()); break;
+          case "dec": chip(key, [`≈ ${dec2(R.val)}`], MUTED); break;
+        }
+      } else {
+        const r2 = rad(2);
+        switch(key){
+          case "u": chip(key, [{ w:"area " }, "1 × 1 = 1"], AREAD); break;
+          case "d": chip(key, [{ w:"diagonal " }, r2, { w:"    " }, "1", { sup:"2" }, " + 1", { sup:"2" }, " = 2"], BLUED); break;
+          case "a": chip(key, [{ w:"tilted square: area " }, { fr:["1", "2"] }], PIECE.t); break;
+          case "s1": chip(key, [{ w:"side " }, rad("½"), " = ", frK(["1"], [r2])], AREAD); break;
+          case "s2": chip(key, [{ w:"side " }, r2, " ÷ 2 = ", frK([r2], ["2"])], BLUED); break;
+          case "same": chip(key, [frK(["1"], [r2]), " = ", frK([r2], ["2"])], INK, box()); break;
+        }
+      }
+      if(key === "mis"){ const M = misOf(q, R); if(M) chip(key, M.toks.concat(["  ✗"]), MISC, { box:1, bf:MISF, bs:MISC, strike:st.misX ? 1 : 0 }); }
+    });
+    return m;
+  }
+  /* multiply and divide: the rectangle */
+  function rectPic(add, st){
+    const q = S.q, R = S.R, k = q.kind, L = G.L4, fs = G.fs, u = L.u;
+    const X = v => L.x0 + v * u, Y = v => L.y0 - v * u, wid = R.wid, hei = R.hei;
+    const lf = clamp(fs * .95, 12, 24);
+    if(k === "mul"){
+      const a = q.x.r, b = q.y.r, fa = famOf(sqPart(a).m), fb = famOf(sqPart(b).m);
+      /* a unit grid inside the rectangle: whole units, then the part left over */
+      const gw = Math.floor(wid + 1e-9), gh = Math.floor(hei + 1e-9);
+      for(let i = 1; i <= gw; i++) if(i < wid - .05) add({ id:"gx" + i, k:"line", x0:X(i), x1:X(i), y0:Y(0), y1:Y(hei), col:"rgba(21,128,61,.18)", sw:1.1, z:5, out:.3 }, .02, .35);
+      for(let j = 1; j <= gh; j++) if(j < hei - .05) add({ id:"gy" + j, k:"line", x0:X(0), x1:X(wid), y0:Y(j), y1:Y(j), col:"rgba(21,128,61,.18)", sw:1.1, z:5, out:.3 }, .02, .35);
+      add({ id:"rect", k:"rect", x:X(0), y:Y(hei), w:wid * u, hh:hei * u, fill:st.same ? AREAF : "rgba(34,197,94,.16)", stroke:AREA, sw:2.8, z:4 }, .05, .5);
+      add({ id:"wl", k:"m", toks:[{ rad:String(a) }], x:X(wid / 2), y:Y(0) + lf * 1.05, h:lf, anchor:"middle", col:fa.t, z:7 }, .3);
+      add({ id:"hl", k:"m", toks:[{ rad:String(b) }], x:X(wid) + fs * .45, y:Y(hei / 2), h:lf, anchor:"start", col:fb.t, z:7 }, .35);
+      const ah = clamp(Math.min(wid, hei) * u * .2, 11, fs * 1.25), aT = st.aL === "?" ? [{ w:"area ?" }] : st.aL === "Q" ? [{ w:"area " }, { rad:String(R.Q) }] : st.aL === "res" ? [{ w:"area " }].concat(crK(R.res.c, R.res.m)) : st.aL === "a" ? [{ w:"area " }, String(a)] : null;
+      if(aT) add({ id:"aL_" + st.aL, k:"m", toks:aT, x:X(wid / 2), y:Y(hei / 2), h:ah, anchor:"middle", col:AREAD, halo:1, z:8, out:.3, box:st.aBox ? 1 : 0 }, .3);
+      if(st.sqs){
+        const sh = clamp(Math.min(wid, hei) * u * .2, 10, fs * 1.1);
+        add({ id:"sqW", k:"rect", x:X(0), y:Y(hei + wid), w:wid * u, hh:wid * u, fill:fa.f, stroke:fa.c, sw:st.pair ? 3 : 2, dash:"7 5", z:3 }, .05, .5);
+        add({ id:"sqH", k:"rect", x:X(-hei), y:Y(hei), w:hei * u, hh:hei * u, fill:fb.f, stroke:fb.c, sw:st.pair ? 3 : 2, dash:"7 5", z:3 }, .25, .7);
+        add({ id:"sqWl", k:"m", toks:[{ w:"area " }, String(a)], x:X(wid / 2), y:Y(hei + wid / 2), h:sh, anchor:"middle", col:fa.t, z:6, hl:st.pair ? 1 : 0, bf:"#fff", bs:fa.c }, .45);
+        add({ id:"sqHl", k:"m", toks:[{ w:"area " }, String(b)], x:X(-hei / 2), y:Y(hei / 2), h:sh, anchor:"middle", col:fb.t, z:6, hl:st.pair ? 1 : 0, bf:"#fff", bs:fb.c }, .6);
+      }
+      return;
+    }
+    /* coef and div: cells */
+    const cols = L.cols, rows = L.rows, pw = L.pw, ph = L.ph, div = k === "div";
+    const cellR = div ? q.x.r : q.x.r * q.y.r, cm = sqPart(cellR).m, cf = (!div && R.same) || cm === 1 ? TILE : famOf(cm);
+    const bR = div ? q.y.r : q.x.r, sR = div ? R.d : q.y.r, fbC = bR === 1 ? TILE : famOf(sqPart(bR).m), fsC = isSquare(sR) ? TILE : famOf(sqPart(sR).m);
+    add({ id:"rect", k:"rect", x:X(0), y:Y(hei), w:wid * u, hh:hei * u, fill:"none", stroke:AREA, sw:3, z:5 }, .05, .5);
+    if(!st.cellsOn) add({ id:"rbase", k:"rect", x:X(0), y:Y(hei), w:wid * u, hh:hei * u, fill:AREAF, stroke:"none", z:1, out:.5 }, .05, .5);
+    if(st.cellsOn) for(let i = 0; i < cols; i++) for(let j = 0; j < rows; j++)
+      add({ id:"cf" + i + "_" + j, k:"rect", x:X(i * pw) + 1, y:Y((j + 1) * ph) + 1, w:pw * u - 2, hh:ph * u - 2, fill:cf.f, stroke:"none", z:2 }, .05 + (i + (rows - 1 - j)) * .04, .45 + (i + (rows - 1 - j)) * .04);
+    if(st.cut){
+      for(let i = 1; i < cols; i++) add({ id:"cv" + i, k:"line", x0:X(i * pw), x1:X(i * pw), y0:Y(0), y1:Y(hei), col:cf.s || cf.c, sw:2, z:4, from:{ dr:0 } }, .05 + i * .05, .45 + i * .05);
+      for(let j = 1; j < rows; j++) add({ id:"ch" + j, k:"line", x0:X(0), x1:X(wid), y0:Y(j * ph), y1:Y(j * ph), col:cf.s || cf.c, sw:2, z:4, from:{ dr:0 } }, .3 + j * .05, .7 + j * .05);
+    }
+    const cw = pw * u, chh = ph * u;
+    if(st.badges){
+      let n = 0; const br = clamp(Math.min(cw, chh) * .2, 8, 15);
+      for(let j = rows - 1; j >= 0; j--) for(let i = 0; i < cols; i++){ n++; add({ id:"bd" + i + "_" + j, k:"badge", t:String(n), x:X(i * pw) + br + 4, y:Y((j + 1) * ph) + br + 4, r:br, col:BLUED, fill:"#fff", z:8, out:.3 }, .15 + n * .03, .4 + n * .03); }
+    }
+    const cellT = div ? [{ rad:String(cellR) }] : R.same ? [String(q.x.r)] : [{ rad:String(cellR) }];
+    const clh = clamp(Math.min(chh * .3, cw / Math.max(1e-6, mW(cellT, 1) + .4)), 9, fs * 1.15), fitAll = clh >= 11 && chh > clh * 1.5;
+    if(st.clab) for(let i = 0; i < cols; i++) for(let j = 0; j < rows; j++){
+      if(!fitAll && !(i === 0 && j === 0)) continue;
+      add({ id:"cl" + i + "_" + j, k:"m", toks:cellT, x:X((i + .5) * pw), y:Y((j + .5) * ph), h:Math.max(clh, 11), anchor:"middle", col:cf.t, z:7, halo:1, out:.3 }, .3 + (i + j) * .03);
+    }
+    if(st.hl) add({ id:"hlc", k:"rect", x:X(0), y:Y(ph), w:cw, hh:chh, fill:"none", stroke:cf.s || cf.c, sw:3.6, z:6, out:.3 }, .05, .4);
+    /* the bottom: pieces of the known side */
+    const by = Y(0) + fs * .5, plh = clamp(fs * .7, 9, 16), eachB = mW(crK(1, bR), plh) + 6 <= cw;
+    for(let i = 0; i < cols; i++){
+      add({ id:"bb" + i, k:"brace", x0:X(i * pw) + 3, x1:X((i + 1) * pw) - 3, y:by, hk:6, col:fbC.c, sw:2, z:6 }, .1 + i * .04, .45 + i * .04);
+      if(eachB && cols > 1) add({ id:"bbl" + i, k:"m", toks:crK(1, bR), x:X((i + .5) * pw), y:by + fs * .6, h:plh, anchor:"middle", col:fbC.t, z:7 }, .3 + i * .04);
+    }
+    add({ id:"bTot", k:"m", toks:crK(div ? q.y.c : q.x.c, bR), x:X(wid / 2), y:by + fs * (eachB && cols > 1 ? 1.75 : .95), h:lf, anchor:"middle", col:fbC.t, z:7 }, .35);
+    /* the side */
+    const lx = X(0) - fs * .55;
+    if(!div || st.sideOn){
+      for(let j = 0; j < rows; j++) add({ id:"lb" + j, k:"vbrace", x:lx, y0:Y((j + 1) * ph) + 3, y1:Y(j * ph) - 3, hk:6, col:div ? fsC.c : (fsC.s || fsC.c), sw:2, z:6, out:.3 }, .1 + j * .04, .45 + j * .04);
+      const sT = div ? crK(R.res.c, R.res.m) : crK(q.y.c, sR);
+      add({ id:"lTot" + (div ? "a" : ""), k:"m", toks:sT, x:lx - fs * .35, y:Y(hei / 2), h:lf, anchor:"end", col:div ? INK : fsC.t, z:7, box:div && st.ansBox ? 1 : 0, out:.3 }, .35);
+    } else {
+      if(!st.cellH) add({ id:"lTotQ", k:"m", toks:["?"], x:lx, y:Y(hei / 2), h:lf * 1.15, anchor:"end", col:MUTED, z:7, out:.3 }, .4);
+      else {
+        add({ id:"lb0", k:"vbrace", x:lx, y0:Y(ph) + 3, y1:Y(0) - 3, hk:6, col:fsC.s || fsC.c, sw:2, z:6, out:.3 }, .1, .45);
+        add({ id:"cH", k:"m", toks:isSquare(sR) ? [{ rad:String(sR) }, ` = ${Math.round(Math.sqrt(sR))}`] : [{ rad:String(sR) }], x:lx - fs * .35, y:Y(ph / 2), h:clamp(fs * .85, 11, 20), anchor:"end", col:fsC.t, z:8, out:.3 }, .45);
+      }
+    }
+    /* the area, written inside */
+    if(st.aL){
+      const aT0 = st.aL === "x" ? [{ w:"area " }].concat(crK(q.x.c, q.x.r)) : st.aL === "tot" ? [{ w:"area " }].concat(R.same ? [String(R.cells * q.x.r)] : crK(R.cells, cellR)) : [{ w:"area " }].concat(crK(R.res.c, R.res.m));
+      const aT = aT0, fitH = Math.min(fs * 1.3, hei * u * .2, wid * u * .74 / Math.max(1e-6, mW(aT, 1)));
+      if(fitH >= Math.max(13, fs * .85)) add({ id:"aL_" + st.aL, k:"m", toks:aT, x:X(wid / 2), y:Y(hei / 2), h:fitH, anchor:"middle", col:AREAD, halo:1, z:9, out:.3 }, .35);
+      else {
+        /* too small to write inside: above a flat rectangle, beside a tall one */
+        const h2 = clamp(fs * .95, 12, 22), aw = mW(aT, h2), R0 = L.R0;
+        const pill = { k:"m", toks:aT, h:h2, col:AREAD, z:9, out:.3, box:1, bf:"#f0fdf4", bs:"rgba(21,128,61,.45)" };
+        if(Y(hei) - h2 * 1.6 >= R0.sy0) add(Object.assign({ id:"aL_" + st.aL, x:X(wid / 2), y:Y(hei) - h2 * .95, anchor:"middle" }, pill), .35);
+        else if(X(wid) + fs * .6 + aw + 12 <= R0.sx1) add(Object.assign({ id:"aL_" + st.aL, x:X(wid) + fs * .6, y:Y(hei / 2), anchor:"start" }, pill), .35);
+        else add(Object.assign({ id:"aL_" + st.aL, x:X(wid / 2), y:Y(hei / 2), anchor:"middle", halo:1 }, pill, { box:0, h:Math.max(10, Math.min(h2, wid * u * .9 / Math.max(1e-6, mW(aT, 1)))) }), .35);
+      }
+    }
+  }
+  /* rationalise: tiles above and below the line */
+  function ratTiles(add, st){
+    const L = G.L4, th = L.th, lh = L.lh, R = S.R;
+    const tw = t => Math.max(th * .95, mW(t.toks, lh) + th * .55);
+    /* the bottom pair as a square (big), then as one whole-number tile */
+    const sqLab = st.sq === "big" ? [{ w:"area " }, String(R.b)] : [String(st.dRes || R.den)];
+    const sqW = st.sq === "big" ? th * 2.1 : tw({ toks:sqLab });
+    const ph = st.sq ? { id:"bsq", ph:1, w:sqW } : null;
+    const row = (ts, cx) => { const gap = th * .16, W = ts.reduce((s, t) => s + (t.ph ? t.w : tw(t)), 0) + gap * Math.max(0, ts.length - 1); let x = cx - W / 2; return { W, at:ts.map(t => { const o = { t, x, w:t.ph ? t.w : tw(t) }; x += o.w + gap; return o; }) }; };
+    const gy = th * .28, yT = L.cy - gy - th / 2, yB = L.cy + gy + th / 2;
+    const tile = (o, y) => {
+      const c = tileCol(o.t);
+      add({ id:"T" + o.t.id, k:"rect", x:o.x, y:y - th / 2, w:o.w, hh:th, rx:th * .2, fill:c.f, stroke:c.s || c.c, sw:2, z:4, out:.35 }, .05, .45);
+      add({ id:"L" + o.t.id + "_" + o.t.key, k:"m", toks:o.t.toks, x:o.x + o.w / 2, y, h:lh, anchor:"middle", col:c.t, z:6, out:.3 }, .15, .55);
+    };
+    const top = row(st.top || [], L.fx), bot = row((st.bot || []).concat(ph ? [ph] : []), L.fx);
+    top.at.forEach(o => tile(o, yT));
+    bot.at.forEach(o => {
+      if(!o.t.ph){ tile(o, yB); return; }
+      const big = st.sq === "big", H = big ? sqW : th, y = big ? yB - th / 2 : yB - th / 2, c = big ? famOf(sqPart(R.b).m) : TILE;
+      add({ id:"Tbsq", k:"rect", x:o.x, y, w:o.w, hh:H, rx:big ? 4 : th * .2, fill:c.f, stroke:c.s || c.c, sw:2.4, z:4 }, .1, .55);
+      add({ id:"Lbsq_" + sqLab.map(t => t.w || t).join(""), k:"m", toks:sqLab, x:o.x + o.w / 2, y:y + H / 2, h:big ? lh * .78 : lh, anchor:"middle", col:c.t, z:6, out:.3 }, .45);
+      if(big){
+        add({ id:"sqSide", k:"m", toks:[{ rad:String(R.b) }], x:o.x - th * .18, y:y + H / 2, h:lh * .72, anchor:"end", col:c.t, z:6, out:.3 }, .55);
+        add({ id:"sqTop", k:"m", toks:[{ rad:String(R.b) }], x:o.x + o.w / 2, y:y + H + lh * .7, h:lh * .72, anchor:"middle", col:c.t, z:6, out:.3 }, .6);
+      }
+    });
+    const bw = Math.max(top.W, bot.W, th) + th * .5;
+    if(st.bar !== 0) add({ id:"bar", k:"line", x0:L.fx - bw / 2, x1:L.fx + bw / 2, y0:L.cy, y1:L.cy, col:INK, sw:3.2, z:3, out:.35 }, .05, .4);
+    /* leaving tiles: drawn at the centre of their row, fading */
+    (st.gone || []).forEach(g => { const W = tw(g), c = tileCol(g); add({ id:"T" + g.id, k:"rect", x:L.fx - W / 2, y:(g.bot ? yB : yT) - th / 2, w:W, hh:th, rx:th * .2, fill:c.f, stroke:c.s || c.c, sw:2, z:3, o:0 }); });
+    /* the pair, to the right: √b over √b is 1 */
+    if(st.pill){
+      const pt = { id:"pt", key:"p", toks:[{ rad:String(R.b) }], r:R.b }, w = tw(pt), px = L.fx + bw / 2 + th * 1.1 + w / 2;
+      tile({ t:pt, x:px - w / 2, w }, yT); tile({ t:Object.assign({}, pt, { id:"pb" }), x:px - w / 2, w }, yB);
+      add({ id:"pbar", k:"line", x0:px - w / 2 - th * .15, x1:px + w / 2 + th * .15, y0:L.cy, y1:L.cy, col:BLUED, sw:2.6, z:3, out:.3 }, .2, .5);
+      add({ id:"p1", k:"m", toks:["= 1"], x:px + w / 2 + th * .35, y:L.cy, h:lh * 1.05, anchor:"start", col:BLUED, z:6, out:.3 }, .4);
+      add({ id:"ptimes", k:"m", toks:["×"], x:L.fx + bw / 2 + th * .5, y:L.cy, h:lh * 1.05, anchor:"middle", col:INK, z:6, out:.3 }, .3);
+    }
+  }
+  /* 1/√2: the unit square, its diagonal and the square joining the middles */
+  function halfPic(add, st){
+    const L = G.L4, S0 = L.S, fs = G.fs, X = v => L.x0 + v * S0, Y = v => L.y0 - v * S0, P = (a, b) => [X(a), Y(b)];
+    const lf = clamp(fs * 1.05, 13, 26);
+    add({ id:"us", k:"rect", x:X(0), y:Y(1), w:S0, hh:S0, fill:"rgba(34,197,94,.06)", stroke:AREA, sw:3, z:3 }, .05, .5);
+    add({ id:"l1b", k:"m", toks:["1"], x:X(.5), y:Y(0) + lf * .95, h:lf, anchor:"middle", col:AREAD, z:7 }, .3);
+    add({ id:"l1l", k:"m", toks:["1"], x:X(0) - lf * .55, y:Y(.5), h:lf, anchor:"end", col:AREAD, z:7 }, .35);
+    if(st.inner){
+      add({ id:"isq", k:"poly", pts:[P(.5, 0), P(1, .5), P(.5, 1), P(0, .5)], fill:PIECE.f, stroke:PIECE.s, sw:2.6, z:4 }, .05, .4);
+      if(st.aHalf) add({ id:"aH", k:"m", toks:[{ w:"area " }, { fr:["1", "2"] }], x:X(.5), y:Y(.62), h:lf * .9, anchor:"middle", col:PIECE.t, z:8, halo:1, out:.3 }, .6);
+    }
+    const cn = [[[0, 0], [.5, 0], [0, .5]], [[1, 0], [1, .5], [.5, 0]], [[1, 1], [.5, 1], [1, .5]], [[0, 1], [0, .5], [.5, 1]]];
+    if(st.corners) cn.forEach((c, i) => {
+      const pts = c.map((p, j) => j === 0 && st.corners === "in" ? P(.5, .5) : P(p[0], p[1]));
+      add({ id:"cn" + i, k:"poly", pts, fill:"rgba(148,163,184,.32)", stroke:"#94a3b8", sw:1.4, z:5, o:st.corners === "gone" ? 0 : 1, out:.4 }, .05 + i * .06, .45 + i * .06);
+    });
+    if(st.diag){
+      add({ id:"dg", k:"line", x0:X(0), y0:Y(0), x1:X(1), y1:Y(1), col:BLUE, sw:st.diag === "faint" ? 2 : 4, dash:st.diag === "faint" ? "6 5" : null, z:6, o:st.diag === "faint" ? .55 : 1, from:{ dr:0 } }, .05, .55);
+      add({ id:"dgL", k:"m", toks:[{ rad:"2" }], x:X(.2) - fs * .3, y:Y(.27), h:lf, anchor:"end", col:BLUED, z:8, halo:1, o:st.diag === "faint" ? .45 : 1, out:.3 }, .5);
+    }
+    if(st.s1){
+      add({ id:"s1", k:"line", x0:X(.5), y0:Y(0), x1:X(1), y1:Y(.5), col:AREAD, sw:5, z:7, from:{ dr:0 } }, .05, .45);
+      add({ id:"s1L", k:"m", toks:[{ frt:[["1"], [{ rad:"2" }]] }], x:X(.75) + fs * .7, y:Y(.25) + fs * .9, h:lf, anchor:"start", col:AREAD, z:8, halo:1, box:st.ansBox ? 1 : 0, bf:"#f0fdf4", bs:AREA }, .4);
+    }
+    if(st.hd){
+      const off = st.hd === "moved" ? .5 : 0;
+      add({ id:"hd", k:"line", x0:X(off), y0:Y(0), x1:X(.5 + off), y1:Y(.5), col:BLUE, sw:6, z:8 }, .05, .45);
+      add({ id:"hdL", k:"m", toks:[{ frt:[[{ rad:"2" }], ["2"]] }], x:X(.25 + off) - fs * .7, y:Y(.25) - fs * .95, h:lf, anchor:"end", col:BLUED, z:9, halo:1, box:st.ansBox ? 1 : 0, bf:BLUEF, bs:BLUE }, .4);
+    }
+  }
+  function buildTL4(){
+    layout4();
+    const q = S.q, R = S.R, k = q.kind;
+    let st = {}, prev = null;
+    const K = (id, p, ch) => { const i = IDX[id]; if(i == null) return; st = Object.assign({}, st, ch); if(ch.addChip) st.chips = (st.chips || []).concat(ch.addChip); const sc = sc4(st, prev); TL[i].push({ p, sc }); prev = sc; };
+    const C = (...ks) => ({ addChip:ks });
+    if(k === "mul"){
+      if(R.same){
+        K("rect", 1, { aL:"?", same:1 });
+        K("square", 1, Object.assign({ aL:"a" }, C("sq")));
+      } else {
+        K("rect", 1, { aL:"?" });
+        K("sq", 1, Object.assign({ sqs:1 }, C("s1", "s2")));
+        K("pair", 1, Object.assign({ pair:1 }, C("s3")));
+        K("side", 1, Object.assign({ pair:0, aL:"Q" }, C("side")));
+        K("simp", 1, Object.assign({ aL:"res" }, C("simp")));
+      }
+      K("dec", 1, C("dec"));
+    } else if(k === "coef"){
+      K("rect", 1, {});
+      K("cut", 1, Object.assign({ cut:1, cellsOn:1, badges:1 }, C("cut")));
+      K("cell", 1, Object.assign({ badges:0, clab:1, hl:1 }, C("cell")));
+      K("why", 1, C("why"));
+      K("tot", 1, Object.assign({ hl:0, clab:0, aL:"tot" }, C("tot")));
+      K("simp", 1, Object.assign({ aL:"res" }, C("simp")));
+      K("dec", 1, C("dec"));
+    } else if(k === "div"){
+      K("rect", 1, Object.assign({ aL:"x" }, C("area")));
+      K("cells", 1, Object.assign({ cut:1, cellsOn:1, badges:1, aL:null }, C("cells")));
+      K("cell", 1, Object.assign({ cut:1, cellsOn:1, badges:0, aL:null, clab:1, hl:1, cellH:1 }, C("cell")));
+      K("side", 1, Object.assign({ hl:0, cellH:0, sideOn:1 }, C("side")));
+      K("why", 1, C("why"));
+      K("check", 1, C("chk"));
+      K("dec", 1, C("dec"));
+    } else if(k === "rat"){
+      const nt = R.a > 1 || R.r1 === 1, b = R.b;
+      const T = (id, toks, o) => Object.assign({ id, key:toks.map(t => typeof t === "string" ? t : "r" + t.rad).join(""), toks }, o);
+      const ta = T("ta", [String(R.a)], { n:1 }), tr = T("tr", [{ rad:String(R.r1) }], { r:R.r1 }), bc = T("bc", [String(R.c)], { n:1 }), bs = T("bs", [{ rad:String(b) }], { r:b });
+      const pt = T("pt", [{ rad:String(b) }], { r:b }), pb = T("pb", [{ rad:String(b) }], { r:b });
+      const top0 = (nt ? [ta] : []).concat(R.r1 > 1 ? [tr] : []), bot0 = (R.c > 1 ? [bc] : []).concat([bs]);
+      K("frac", 1, { top:top0, bot:bot0 });
+      K("one", 1, Object.assign({ pill:1 }, C("one")));
+      K("times", 1, Object.assign({ pill:0, top:top0.concat([pt]), bot:bot0.concat([pb]) }, C("times")));
+      K("pair", .55, Object.assign({ bot:R.c > 1 ? [bc] : [], gone:[Object.assign({}, bs, { bot:1 }), Object.assign({}, pb, { bot:1 })], sq:"big" }, C("pair")));
+      let topNow = top0.concat([pt]);
+      if(R.r1 > 1){
+        K("pair", 1, { bot:[], gone:R.c > 1 ? [Object.assign({}, bc, { bot:1 })] : [], sq:"tile" });
+        const tm = T("tm", [{ rad:String(R.r1 * b) }], { r:R.r1 * b });
+        topNow = (nt ? [ta] : []).concat([tm]);
+        K("top", 1, Object.assign({ top:topNow, gone:[Object.assign({}, tr), Object.assign({}, pt)] }, C("top", "res")));
+      } else K("pair", 1, Object.assign({ bot:[], gone:R.c > 1 ? [Object.assign({}, bc, { bot:1 })] : [], sq:"tile" }, C("res")));
+      if(IDX.simp != null){
+        const N0 = R.a * R.top.k, tn = T("tn", [String(N0)], { n:1 }), ts = T("ts", [{ rad:String(R.top.m) }], { r:R.top.m });
+        const nT = N0 === 1 && R.top.m > 1 ? [] : [tn];
+        if(R.needS) K("simp", R.needF ? .5 : 1, Object.assign({ top:nT.concat(R.top.m > 1 ? [ts] : []), gone:topNow.map(t => Object.assign({}, t)) }, C("simp")));
+        else K("simp", .01, C("simp"));
+        if(R.needF){
+          const N = R.res.c, D = R.res.d, tn2 = T("tn", [String(N)], { n:1 });
+          const nT2 = N === 1 && R.res.m > 1 ? [] : [tn2];
+          K("simp", 1, { top:nT2.concat(R.res.m > 1 ? [ts] : []), gone:[], sq:D === 1 ? null : "tile", bar:D === 1 ? 0 : 1, dRes:D });
+        }
+      }
+      K("dec", 1, C("dec"));
+    } else {
+      K("unit", 1, C("u"));
+      K("diag", 1, Object.assign({ diag:"on" }, C("d")));
+      K("mid", .4, Object.assign({ diag:"faint", inner:1, corners:"out" }, C("a")));
+      K("mid", 1, { corners:"in", aHalf:1 });
+      K("side1", 1, Object.assign({ corners:"gone", aHalf:0, s1:1 }, C("s1")));
+      K("side2", .45, Object.assign({ diag:"on", hd:"diag" }, C("s2")));
+      K("side2", 1, { hd:"moved", diag:"faint" });
+      K("same", 1, C("same"));
+    }
+    K("mis", 1, C("mis"));
+    K("ans", 1, { ansBox:1, misX:1 });
+  }
+
+  /* =====================================================================
+     TAB 5: expand. The brackets are the sides of a rectangle (lengths to
+     scale), cut where the terms meet; each cell is its top times its side.
+     ===================================================================== */
+  function layout5(){
+    const fs = G.fs, R0 = region(), R = S.R;
+    const labT = fs * 2.5, labL = fs * 4.4;
+    const aw = R0.sx1 - R0.sx0 - labL - fs * .4, ah = R0.sy1 - R0.sy0 - labT - fs * .3;
+    const u = Math.max(8, Math.min(aw / R.wid, ah / R.hei));
+    const pw = R.wid * u + labL, ph = R.hei * u + labT;
+    const x0 = R0.sx0 + Math.max(0, (R0.sx1 - R0.sx0 - pw) / 2) + labL, y0 = R0.sy0 + Math.max(0, (R0.sy1 - R0.sy0 - ph) / 2) + labT;
+    const cx = [0]; R.cols.forEach(t => cx.push(cx[cx.length - 1] + lenOf(t)));
+    const ry = [0]; R.rows.forEach(t => ry.push(ry[ry.length - 1] + lenOf(t)));
+    const keys = ["cut"];
+    if(R.sqC.length) keys.push("sq");
+    if(IDX.simp != null) keys.push("simp");
+    R.groups.forEach((g, i) => keys.push("g" + i));
+    keys.push("res");
+    if(IDX.dec != null) keys.push("dec");
+    if(IDX.mis != null) keys.push("mis");
+    G.L5 = { R0, u, x0, y0, cx, ry, keys, C:chipCol(R0, keys, fs) };
+  }
+  const cellCol = c => c.m === 1 ? TILE : famOf(c.m);
+  function sc5(st, prev){
+    const { m, add } = scener(prev), q = S.q, R = S.R, L = G.L5, fs = G.fs, u = L.u;
+    const X = v => L.x0 + v * u, Y = v => L.y0 + v * u, W = R.wid, H = R.hei, lf = clamp(fs * .95, 12, 24);
+    const chip = chipper(add, L), box = () => st.ansBox ? { box:1 } : null;
+    add({ id:"r5", k:"rect", x:X(0), y:Y(0), w:W * u, hh:H * u, fill:st.cells ? "none" : "#f8fafc", stroke:LINE, sw:2.8, z:6 }, .05, .45);
+    /* the sides: a bracket over each term on the top, beside each term on the side */
+    R.cols.forEach((t, i) => {
+      const c = t.r === 1 ? TILE : famOf(t.r), col = t.s < 0 ? MISC : c.t;
+      add({ id:"tb" + i, k:"brace", x0:X(L.cx[i]) + 3, x1:X(L.cx[i + 1]) - 3, y:Y(0) - fs * .45, up:1, hk:6, col:t.s < 0 ? MISC : (c.s || c.c), sw:2, z:6 }, .1 + i * .1, .45 + i * .1);
+      add({ id:"tl" + i, k:"m", toks:sgK(t.s, t.c, t.r, true), x:X((L.cx[i] + L.cx[i + 1]) / 2), y:Y(0) - fs * 1.35, h:lf, anchor:"middle", col, z:7 }, .3 + i * .1);
+    });
+    R.rows.forEach((t, j) => {
+      const c = t.r === 1 ? TILE : famOf(t.r), col = t.s < 0 ? MISC : c.t;
+      add({ id:"lb" + j, k:"vbrace", x:X(0) - fs * .55, y0:Y(L.ry[j]) + 3, y1:Y(L.ry[j + 1]) - 3, hk:6, col:t.s < 0 ? MISC : (c.s || c.c), sw:2, z:6 }, .25 + j * .1, .6 + j * .1);
+      add({ id:"ll" + j, k:"m", toks:sgK(t.s, t.c, t.r, true), x:X(0) - fs * .85, y:Y((L.ry[j] + L.ry[j + 1]) / 2), h:lf, anchor:"end", col, z:7 }, .45 + j * .1);
+    });
+    if(st.cut){
+      for(let i = 1; i < R.cols.length; i++) add({ id:"cv" + i, k:"line", x0:X(L.cx[i]), x1:X(L.cx[i]), y0:Y(0), y1:Y(H), col:LINE, sw:2, z:6, from:{ dr:0 } }, .05, .5);
+      for(let j = 1; j < R.rows.length; j++) add({ id:"chz" + j, k:"line", x0:X(0), x1:X(W), y0:Y(L.ry[j]), y1:Y(L.ry[j]), col:LINE, sw:2, z:6, from:{ dr:0 } }, .3, .75);
+    }
+    /* the cells */
+    if(st.cells){
+      let n = 0;
+      R.cols.forEach((tc, i) => R.rows.forEach((tr, j) => {
+        const c = R.at(i, j), col = cellCol(c), negc = c.s < 0, gone = st.collect && R.groups.find(g => g.m === c.m).sum === 0;
+        const x = X(L.cx[i]), y = Y(L.ry[j]), w = (L.cx[i + 1] - L.cx[i]) * u, h = (L.ry[j + 1] - L.ry[j]) * u, dl = .05 + n * .12; n++;
+        add({ id:"cf" + i + "_" + j, k:"rect", x:x + 1.5, y:y + 1.5, w:w - 3, hh:h - 3, fill:col.f, stroke:negc ? MISC : c.type === "square" ? AREA : "none", sw:negc ? 2.2 : 2.6, dash:negc ? "6 4" : null, z:2, o:gone ? .35 : 1 }, dl, dl + .3);
+        const simp = st.simp && c.need;
+        const toks = simp || c.type === "square" || c.type === "whole" ? sgK(c.s, c.k, c.m, true) : sgK(c.s, c.c, c.r, true);
+        const th = clamp(Math.min(h * .34, (w - 6) / Math.max(1e-6, mW(toks, 1))), 9, fs * 1.2);
+        add({ id:"ct" + i + "_" + j + (simp ? "s" : ""), k:"m", toks, x:x + w / 2, y:y + h / 2, h:th, anchor:"middle", col:negc ? MISC : col.t, z:7, halo:1, out:.3 }, dl + .15, dl + .4);
+        if(gone) add({ id:"cx" + i + "_" + j, k:"cross", x:x + w / 2, y:y + h / 2, r:Math.min(w, h) * .28, col:MISC, sw:3, z:8 }, .3, .65);
+      }));
+    }
+    /* the statements */
+    (st.chips || []).forEach(key => {
+      if(key === "cut") chip(key, [`${R.cols.length} × ${R.rows.length} = ${R.cells.length}`, { w:R.cells.length === 1 ? "  cell" : "  cells" }], BLUED);
+      else if(key === "sq"){ const r = R.sqC[0].p.r; chip(key, [{ rad:String(r) }, " × ", { rad:String(r) }, ` = ${r}`, { w:"  a square" }], AREAD); }
+      else if(key === "simp"){ const seen = new Set(), toks = []; R.cells.filter(c => c.need).forEach(c => { if(seen.has(c.r)) return; seen.add(c.r); if(toks.length) toks.push("   "); toks.push({ rad:String(c.r) }, " = ", ...crK(sqPart(c.r).k, c.m)); }); chip(key, toks, PIECE.t); }
+      else if(key[0] === "g"){
+        const g = R.groups[+key.slice(1)], cs = g.idx.map(i => R.cells[i]), col = g.m === 1 ? TILE : famOf(g.m);
+        const toks = cs.flatMap((c, j) => sgK(c.s, c.k, c.m, !j));
+        if(cs.length > 1) toks.push(" = ", ...(g.sum === 0 ? ["0"] : sgK(g.sum < 0 ? -1 : 1, Math.abs(g.sum), g.m, true)));
+        chip(key, toks, g.sum === 0 ? MUTED : col.t);
+      }
+      else if(key === "res") chip(key, [" = "].concat(res5K(R.res)), INK, box());
+      else if(key === "dec") chip(key, [`≈ ${dec2(R.val)}`], MUTED);
+      else if(key === "mis"){ const M = misOf(q, R); if(M) chip(key, M.toks.concat(["  ✗"]), MISC, { box:1, bf:MISF, bs:MISC, strike:st.misX ? 1 : 0 }); }
+    });
+    return m;
+  }
+  function buildTL5(){
+    layout5();
+    const R = S.R;
+    let st = {}, prev = null;
+    const K = (id, p, ch) => { const i = IDX[id]; if(i == null) return; st = Object.assign({}, st, ch); if(ch.addChip) st.chips = (st.chips || []).concat(ch.addChip); const sc = sc5(st, prev); TL[i].push({ p, sc }); prev = sc; };
+    const C = (...ks) => ({ addChip:ks });
+    K("sides", 1, {});
+    K("cut", 1, Object.assign({ cut:1 }, C("cut")));
+    K("cells", 1, Object.assign({ cells:1 }, C(...(R.sqC.length ? ["sq"] : []))));
+    K("simp", 1, Object.assign({ simp:1 }, C("simp")));
+    K("collect", 1, Object.assign({ simp:1, collect:1 }, C(...R.groups.map((g, i) => "g" + i), "res")));
+    K("why", 1, {});
+    K("dec", 1, C("dec"));
+    K("mis", 1, C("mis"));
+    K("ans", 1, { ansBox:1, misX:1 });
+  }
   /* =====================================================================
      MOTION, QUESTIONS
      ===================================================================== */
@@ -1734,7 +2679,8 @@
   function paintTag(){
     $("outTag").textContent = "MA5-IND-P-02";
     const t = S.q ? S.q.tab : S.set.tab;
-    $("outTag").title = t === 1 ? "Path: surds as the sides of squares; √0 = 0 and √x undefined for x < 0" : t === 2 ? "Path: simplifying surds, √(xy) = √x × √y" : "Path: adding and subtracting surds";
+    $("outTag").title = t === 1 ? "Path: surds as the sides of squares; √0 = 0 and √x undefined for x < 0" : t === 2 ? "Path: simplifying surds, √(xy) = √x × √y" : t === 3 ? "Path: adding and subtracting surds" :
+      t === 4 ? "Path: multiplying and dividing surds, √(x/y) = √x/√y, rationalising denominators" : "Path: expanding and simplifying expressions involving surds";
   }
   function setQuestion(q){
     S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1;
@@ -1742,6 +2688,7 @@
     qKey++;
     buildSteps(); buildWork(); paintCard(); paintTag();
     storySig = ""; hintKey = ""; tlKey = "";
+    fitHint($("bHint"));          /* the step text's height first, so the board is measured at its real size */
     popCard(); draw();
   }
   /* the same question, worked again (a setting changed) */
@@ -1751,6 +2698,7 @@
     buildSteps(); buildWork(); paintCard();
     S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
     storySig = ""; hintKey = ""; tlKey = "";
+    fitHint($("bHint"));
     draw();
   }
   const kindOf = t => S.set["kind" + t] || "mix";
@@ -1794,6 +2742,8 @@
       if(S.set.kind2 === "steps"){ const ds = []; for(let d = 2; d < p.k; d++) if(p.k % d === 0) ds.push(d); if(ds.length) return { q:{ tab:2, kind:"steps", n, s0:ds[0] } }; }
       return { q:{ tab:2, kind:"simp", n } };
     }
+    if(tab === 4) return parseOwn4(raw);
+    if(tab === 5) return parseOwn5(raw);
     if(/^-/.test(s)) return { err:"Start with a surd that is added, like √8 − √2." };
     const re = /([+-]?)(\d*)√\(?(\d+)\)?/g, terms = [];
     let pos = 0, m;
@@ -1812,17 +2762,27 @@
       range2:"Use a number up to 400.", square:q.n ? `${q.n} is a square number: √${q.n} = ${Math.round(Math.sqrt(q.n))} exactly. Try one that isn't a square, like √72.` : "That's a square number.",
       entire1:"Type a number times a root, like 3√5.", entireSimp:"The number under the root still has a square factor: simplify it first.", entireBig:"Keep it smaller: up to 8√… and a total area up to 400.",
       empty:"Type some surds, like √8 + √18.", many:"Use up to 4 surds.", size:"Keep the numbers smaller: roots up to 300 and numbers in front up to 12.",
-      whole:"One of those roots is a whole number: use roots of numbers that aren't square, like √8." }[why] || "Try another one.";
+      whole:"One of those roots is a whole number: use roots of numbers that aren't square, like √8.",
+      empty4:"Type two surds with × or ÷, like √6 × √3, or a fraction like 5/√2.", size4:"Keep the numbers smaller: roots up to 80 and numbers in front up to 12.",
+      sqRoot:"One of those roots is a whole number (like √4 = 2): write it as a whole number.", whole4:"Use at least one surd, like 3 × √5.",
+      big4:"That rectangle is too big to draw: keep each side under about 10.", divRat:"That doesn't divide into whole pieces: write it as a fraction to rationalise it.",
+      botWhole:"The bottom is already a whole number.", ratDiv:"The top root divides by the bottom one: type it with ÷ to divide.",
+      empty5:"Type brackets to expand, like (2 + √3)(1 + √3).", shape5:"Use one or two brackets of two terms, like √3(√6 + 2) or (√5 + 2)².",
+      size5:"Keep the numbers smaller: up to 9 in front and roots up to 30.", simpFirst:"Simplify the surds in the brackets first (√8 = 2√2).",
+      lead5:"Start each bracket with a + term.", noSurd5:"Put a surd in a bracket.", big5:"That rectangle is too big to draw: keep each bracket under about 10 long." }[why] || "Try another one.";
   }
   const OWNEX = {
     1:["√20", "√49", "√5", "(√7)²", "√(−9)"],
     2:["√72", "√48", "√50", "3√5", "√30"],
-    3:["√8 + √18", "3√2 + 5√2", "√50 − √8", "√12 + √27", "√8 + √3 + √2", "√2 + √3"]
+    3:["√8 + √18", "3√2 + 5√2", "√50 − √8", "√12 + √27", "√8 + √3 + √2", "√2 + √3"],
+    4:["√2 × √3", "√6 × √3", "2√3 × 4√5", "6√10 ÷ 2√5", "5/√2", "3/(2√3)", "√5/√2"],
+    5:["√3(√6 + 2)", "(2 + √3)(1 + √3)", "(√5 + 2)²", "(√7 − 2)(√7 + 2)", "2√5(3 − √5)"]
   };
-  const OWNKEYS = { 1:[["√", "√"], ["( )", "()"], ["²", "²"], ["−", "−"]], 2:[["√", "√"]], 3:[["√", "√"], ["+", " + "], ["−", " − "]] };
+  const OWNKEYS = { 1:[["√", "√"], ["( )", "()"], ["²", "²"], ["−", "−"]], 2:[["√", "√"]], 3:[["√", "√"], ["+", " + "], ["−", " − "]],
+    4:[["√", "√"], ["×", " × "], ["÷", " ÷ "], ["/", "/"], ["( )", "()"]], 5:[["√", "√"], ["( )", "()"], ["+", " + "], ["−", " − "], ["²", "²"]] };
   function ownPreview(){
     const t = S.set.tab, raw = $("ownIn").value, r = parseOwn(raw, t), el = $("ownPv");
-    if(!raw.trim()){ el.innerHTML = `<span class="pvE">${t === 1 ? "a square root" : t === 2 ? "a surd to simplify" : "surds to add and subtract"}</span>`; return; }
+    if(!raw.trim()){ el.innerHTML = `<span class="pvE">${t === 1 ? "a square root" : t === 2 ? "a surd to simplify" : t === 3 ? "surds to add and subtract" : t === 4 ? "surds to multiply or divide" : "brackets to expand"}</span>`; return; }
     if(r.err){ el.innerHTML = `<span class="pvE">${raw.replace(/[<&]/g, "")}</span>`; return; }
     el.innerHTML = qH(r.q);
   }
@@ -1842,8 +2802,10 @@
     });
     $("ownNote").innerHTML = t === 1 ? "Type a square root (√20, or sqrt 20), (√7)² to square one, or √(−9)." :
       t === 2 ? "Type a square root to simplify (√72), or a surd like 3√5 to write as one root." :
-      "Type surds with + and −, like √8 + √18 or 5√2 − √8. Up to 4 surds.";
-    $("ownTitle").textContent = t === 1 ? "Your own square root" : t === 2 ? "Your own surd" : "Your own sum";
+      t === 3 ? "Type surds with + and −, like √8 + √18 or 5√2 − √8. Up to 4 surds." :
+      t === 4 ? "Multiply (2√3 × 4√5), divide (6√10 ÷ 2√5), or a fraction to rationalise (5/√2, 3/(2√3))." :
+      "One or two brackets: √3(√6 + 2), (2 + √3)(1 + √3), (√5 + 2)². Type ^2 or ² to square.";
+    $("ownTitle").textContent = t === 1 ? "Your own square root" : t === 2 ? "Your own surd" : t === 3 ? "Your own sum" : t === 4 ? "Your own product or quotient" : "Your own brackets";
   }
   function openOwn(){
     const p = $("ownPop"); if(!p.hidden){ closeOwn(); return; }
@@ -1873,6 +2835,51 @@
   $("qNew").addEventListener("click", newQ);
   $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
   $("qStart").addEventListener("click", next);
+
+  /* tab 4: a × b, a ÷ b, or a fraction top/bottom; each a surd c√r or a whole number */
+  function parseOwn4(raw){
+    let s = String(raw || "").trim().replace(/[−–]/g, "-").replace(/sqrt|root/gi, "√").replace(/\s+/g, "").replace(/\*|·|⋅/g, "×").replace(/:/g, "÷");
+    if(!s) return { err:"Type a question first." };
+    const T = "(\\d*)(?:√\\(?(\\d+)\\)?)?";
+    const term = (c, r) => { if(c === "" && r == null) return null; return { c:c === "" ? 1 : +c, r:r == null ? 1 : +r }; };
+    let m = s.match(new RegExp(`^${T}×${T}$`));
+    if(m){ const x = term(m[1], m[2]), y = term(m[3], m[4]); if(!x || !y) return { err:"Type two surds to multiply, like 2√3 × 4√5." };
+      return { q:{ tab:4, kind:x.c === 1 && y.c === 1 && x.r > 1 && y.r > 1 ? "mul" : "coef", x, y } }; }
+    m = s.match(new RegExp(`^\\(?${T}\\)?(÷|/)\\(?${T}\\)?$`));
+    if(!m) return { err:"Type surds with × or ÷, like √6 × √3 or 6√10 ÷ 2√5, or a fraction like 5/√2." };
+    const x = term(m[1], m[2]), y = term(m[4], m[5]);
+    if(!x || !y) return { err:"Type something on both sides of the ÷." };
+    if(y.r === 1) return { err:"The bottom is already a whole number: divide as usual." };
+    if(x.r > 1 && x.c % y.c === 0 && x.r % y.r === 0) return { q:{ tab:4, kind:"div", x, y } };
+    if(x.r === 1 && x.c === 1 && y.c === 1 && y.r === 2 && S.set.kind4 === "half") return { q:{ tab:4, kind:"half", x, y } };
+    return { q:{ tab:4, kind:"rat", x, y } };
+  }
+  /* tab 5: m(a + b), (a + b)(c + d) or (a + b)²; each term a surd c√r or a whole number */
+  function parseOwn5(raw){
+    let s = String(raw || "").trim().replace(/[−–]/g, "-").replace(/sqrt|root/gi, "√").replace(/\s+/g, "").replace(/\^2/g, "²").replace(/\*|×|·/g, "");
+    if(!s) return { err:"Type a question first." };
+    const termRe = /^([+-]?)(\d*)(?:√\(?(\d+)\)?)?/;
+    const terms = str => { const out = []; let rest = str; while(rest.length){ const m = rest.match(termRe); if(!m || !m[0] || (m[2] === "" && m[3] == null)) return null; out.push({ s:m[1] === "-" ? -1 : 1, c:m[2] === "" ? 1 : +m[2], r:m[3] == null ? 1 : +m[3] }); rest = rest.slice(m[0].length); } return out; };
+    const brs = []; let rest = s, mono = null;
+    const lead = rest.match(/^(\d*√\(?\d+\)?|\d+)(?=\()/);
+    if(lead){ mono = terms(lead[1]); rest = rest.slice(lead[0].length); if(!mono || mono.length !== 1) return { err:"Type the number in front as one surd, like √3(√6 + 2)." }; }
+    let sq = false;
+    while(rest.length){
+      if(rest[0] !== "(") return { err:"Put each bracket in ( ), like (2 + √3)(1 + √3)." };
+      const close = rest.indexOf(")"); if(close < 0) return { err:"A bracket isn't closed." };
+      const inner = rest.slice(1, close); rest = rest.slice(close + 1);
+      const t = terms(inner); if(!t || !t.length) return { err:"Type terms like 2 + √3 inside the brackets." };
+      brs.push(t);
+      if(rest[0] === "²"){ sq = true; rest = rest.slice(1); if(rest.length) return { err:"Put the ² at the end, like (√5 + 2)²." }; }
+    }
+    let A, B;
+    if(mono){ if(brs.length !== 1 || sq) return { err:"One bracket after the number in front, like √3(√6 + 2)." }; A = mono; B = brs[0]; }
+    else if(sq){ if(brs.length !== 1) return { err:"Square one bracket, like (√5 + 2)²." }; A = brs[0]; B = brs[0].map(t => Object.assign({}, t)); }
+    else { if(brs.length !== 2) return { err:"Type two brackets, like (2 + √3)(1 + √3), or a number times one bracket." }; A = brs[0]; B = brs[1]; }
+    if(A.length !== 2 && A.length !== 1 || B.length !== 2) return { err:"Use two terms in each bracket, like (2 + √3)." };
+    if(B[0].s < 0 || (A.length > 1 && A[0].s < 0)) return { err:"Start each bracket with a + term, like (√7 − 2)." };
+    return { q:{ tab:5, kind:sq ? "psq" : kind5(A, B), A, B } };
+  }
   /* the working opens large, in the middle of the screen, with the page dimmed behind it */
   const lensOpen = () => $("workCol").classList.contains("lensOn");
   function setLens(on){
@@ -1893,9 +2900,11 @@
     if(!card || !tr) return;
     const pop = $("ownPop"), was = pop.hidden;
     pop.hidden = true;
-    app.classList.remove("tightA", "tightB");
+    app.classList.remove("tightS", "tightA", "tightB", "tightC");
     const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(over()) app.classList.add("tightS");
     if(card.clientWidth < 820 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightC");
     if(over()) app.classList.add("tightB");
     pop.hidden = was;
   }
@@ -1907,14 +2916,16 @@
     const t = S.set.tab;
     $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
     $("kindSel").value = kindOf(t);
-    $("whyRow").hidden = t !== 2; $("checkRow").hidden = t === 3;
+    $("whyRow").hidden = !(t === 2 || t === 4 || t === 5); $("checkRow").hidden = t === 3 || t === 5;
+    $("whyTxt").innerHTML = t === 4 ? "Why it works: the rule for each cell" : t === 5 ? "Why it works: the middle cells" : "Why it works: &#8730;(<i>ab</i>) = &#8730;<i>a</i> &#215; &#8730;<i>b</i>";
+    $("checkTxt").textContent = t === 4 ? "Multiply back to check" : "Square it back to check";
   }
   function paintMode(){
-    [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    TABS.forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
     paintKinds();
   }
-  function setMode(t){ if(![1, 2, 3].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
-  [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  function setMode(t){ if(!TABS.includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
+  TABS.forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
   $("whyToggle").checked = S.set.why; $("checkToggle").checked = S.set.check; $("decToggle").checked = S.set.dec; $("misToggle").checked = S.set.mis;
   $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
   $("whyToggle").addEventListener("change", e => { S.set.why = e.target.checked; save(); rework(); });
@@ -1937,19 +2948,20 @@
       if(e.key === "y" || e.key === "Y"){ openOwn(); return true; }
       return false;
     },
-    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4), "5":() => setMode(5) }
   });
   window.addEventListener("resize", () => draw());
   if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
   paintMode();
   fitChrome();
-  const DEFAULTQ = { 1:() => ({ tab:1, kind:"between", n:20 }), 2:() => ({ tab:2, kind:"simp", n:72 }), 3:() => ({ tab:3, kind:"simp", terms:[{ s:1, c:1, r:8 }, { s:1, c:1, r:18 }] }) };
+  const DEFAULTQ = { 1:() => ({ tab:1, kind:"between", n:20 }), 2:() => ({ tab:2, kind:"simp", n:72 }), 3:() => ({ tab:3, kind:"simp", terms:[{ s:1, c:1, r:8 }, { s:1, c:1, r:18 }] }),
+    4:() => ({ tab:4, kind:"mul", x:{ c:1, r:2 }, y:{ c:1, r:3 } }), 5:() => ({ tab:5, kind:"two", A:[{ s:1, c:2, r:1 }, { s:1, c:1, r:3 }], B:[{ s:1, c:1, r:1 }, { s:1, c:1, r:3 }] }) };
   setQuestion(DEFAULTQ[S.set.tab]());
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { SWC.clear(); workFit = ""; hintKey = ""; tlKey = ""; draw(); });
 
   window.__SU__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; },
-    sqPart, sqFactors, simpTerm, collect, derive, makeQ, okQ, kind3, qText, qH, ansH, parseOwn, misOf, KINDS, frameSprites, genSet,
+    sqPart, sqFactors, simpTerm, collect, derive, makeQ, okQ, kind3, kind5, qText, qH, ansH, parseOwn, misOf, KINDS, frameSprites, genSet,
     setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn,
     shell:() => shell
   };

@@ -37,6 +37,8 @@ import { getMagmaChallenge } from "../data/magma/magmaChallenges.js";
 import { MAGMA_REGION_ID } from "../data/magma/magmaLayout.js";
 import { activeJungleChallengeKey, useActiveJungleChallenge, jungleStore } from "./jungle/jungleActive.js";
 import { isTempleBusy } from "./temple/templeStore.js";
+import { isQuotientBusy, useQuotientUI } from "./quotient/quotientStore.js";
+import { qtLockColliders } from "./quotient/quotientWorld.js";
 import { getJungleChallenge } from "../data/jungle/jungleChallenges.js";
 import { JUNGLE_REGION_ID } from "../data/jungle/jungleLayout.js";
 import {
@@ -274,13 +276,16 @@ export default function Player({ cinematic = false }) {
   // The JOURNEY (2026-10-13): a locked Number Island gate is solid, and
   // standing by it says what opens it (the hinted-collider prompt below).
   const journeyLocks = useJourney((s) => s.lockSig);
+  // The Quotient Temple's great ÷ door is solid until the Sanctum opens.
+  const sanctumSig = useQuotientUI((s) => s.sanctumSig);
   const colliders = useMemo(
     () => [
       ...getColliders({ completedMissions, earnedBadges, completedEncounters }, currentRegionId),
       ...lockedPortalColliders(currentRegionId),
+      ...qtLockColliders(currentRegionId),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [completedMissions, earnedBadges, completedEncounters, currentRegionId, journeyLocks]
+    [completedMissions, earnedBadges, completedEncounters, currentRegionId, journeyLocks, sanctumSig]
   );
 
   // Camera yaw (radians). 0 = camera directly behind the player on +Z.
@@ -395,7 +400,7 @@ export default function Player({ cinematic = false }) {
     // …and while a lava hop or a wipe-out (fell in deep water) plays out.
     const rescuing = Boolean(hop.current) || Boolean(wipe.current);
     // …and while a Timestable Temple card is up (the keypad owns the keys).
-    const frozen = Boolean(activeEncounterId) || fpv || Boolean(wv) || useUI.getState().mapOpen || rescuing || isTempleBusy();
+    const frozen = Boolean(activeEncounterId) || fpv || Boolean(wv) || useUI.getState().mapOpen || rescuing || isTempleBusy() || isQuotientBusy();
 
     // Fence Challenge mode (F2): fixed side-on camera + left/right-only walking
     // along the fence. Active for the whole challenge (placing → done).

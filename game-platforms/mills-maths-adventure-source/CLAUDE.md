@@ -12,6 +12,16 @@
 > `src/game/demo/registry.js` — DM1–DM5 fail without it. It is part of
 > "done". See "Challenge demos" under Rules of thumb for the checklist.
 
+> **NEW (built 2026-12-13): THE QUOTIENT TEMPLE CHALLENGES** — the temple
+> now teaches DIVISION-FACT FLUENCY to the 12s (late Stage 3 → Stage 4). Alby's
+> Seal of Inverses (a 3-minute lesson: "every division fact hides inside a
+> times-table fact") opens fifteen stations in the same order as the
+> Timestable Temple (÷10, ÷5, ÷11, Anchor Mix … ÷7, Grand Mix), then the
+> SEALED SANCTUM swings open on four trials (missing factors, remainders, big
+> facts, the finale). Practice ladder, focus sets, a blended ÷/× warm-up, the
+> 144-cell quotient square, strategy scrolls, teacher settings. See "DONE
+> (2026-12-13) — THE QUOTIENT TEMPLE CHALLENGES". **695 → 710 checks.**
+
 > **NEW (built 2026-11-09): THE QUOTIENT TEMPLE** — the NINTH region, the
 > inside of the desert's old Sun Temple. Its bronze door (15 sockets lit by
 > medal) stays sealed until EVERY Timestable Temple station holds at least a
@@ -297,6 +307,94 @@
 > interactive plot-a-point input mode (tap the Cartesian grid) · Stage 5
 > depth (still only 2 sample skills) · more Stage 4 topics (Area extension)
 > · a DevPanel gallery to eyeball every new diagram/chart at once.
+
+## DONE (2026-12-13) — THE QUOTIENT TEMPLE CHALLENGES: division-fact fluency to the 12s
+
+Jeff asked for a sequence like the Timestable Temple's, built on the best
+pedagogy and differentiation, for late Stage 3 → Stage 4 (or any student ready
+to master division facts). Mills welcomes, as in every world. Hosts use the
+glb characters (no placeholders needed). The plan is the Claude Doc "Quotient
+Temple — division fact fluency plan" (also in the claude.ai project as
+`claude/quotient-temple-division-plan.md`).
+
+**Pedagogy (why it is built this way).** Division facts are retrieved through
+their multiplication partner ("think multiplication": Campbell 1999; Rickard &
+Bourne 1996; Robinson et al. 2006), so every station teaches the INVERSE, not
+counting up: no counting-run decks, fact-family triangles on every slip, and a
+ladder that starts unfamiliar facts as missing factors (7 × ▢ = 56). Accuracy
+before speed (the instructional hierarchy): results advice says "practise
+first" under 90 % right. New facts are learnt a few at a time (incremental
+rehearsal, ~4 unknowns: Burns 2016) in focus sets; known facts are spaced
+(Leitner days) in a blended warm-up that mixes in ~20 % × facts. Every slip is
+diagnosed as an INVERSE gap (knows ×, not ÷ → "think multiplication") or a
+MULTIPLICATION gap (the × fact itself is weak → practised as a fact family).
+÷1 and n ÷ n are taught as rules, never flagged as × gaps.
+
+**The flow.** The Quotient Seal in the Great Hall → Alby's Seal of Inverses
+(7 slides, 3 we-do items with a hint, 12 you-do missing factors from the
+Anchors as an untimed baseline, saved to `mma-quotient-baseline`) → station
+1 (÷10) opens. Bronze opens the next station; a SILVER on a family's mix opens
+that whole family (fast track for students who already know them). Stations
+(`data/quotient/quotientTables.js` STATIONS): `d10 d5 d11 dmix1` (the Anchors,
+round the Seal, Ms. Ewings) · `d2 d4 d8 dmix2` (Halving, Hall of Heads,
+Mr. Heywood) · `d3 d6 d9 d12 dmix3` (Threes, down the Sunken Pit, Mr. Dawson) ·
+`d7` (Cobra Throne, Mr. Pearce) · `dgrand` (Guardians' Court, Ms. Bacon). A
+bronze on all fifteen opens the SANCTUM door (its 15 sockets light by medal;
+the leaves swing; a gate collider `qtLockColliders` + `setSanctumOpen` keep
+player and camera out until then) → trials `tmissing` (Robot), `tremainder`
+(Steve), `tbig` (Trevor), `tfinale` (Mr. Morgan).
+
+**Rounds.** 90-second timed rounds like the Timestable Temple. Targets come from
+the think-time model `floor(90 / round2(think + 0.3 + mix 0.2 + 0.4 × digits))`
+→ tables 20/30/45, mixes 20/28/40 (range 10: 21/30/46); trials 18/25/35,
+15/19/24, 17/22/30, 18/25/34. Auto-submit: a 1–12 answer submits on its
+digits, a lone "1" waits 450 ms. Practice (no clock) runs the scaffold ladder
+(fact family → divide with hint → divide) with re-insertion after 2, 4 and 7
+others, and the partner fact comes back. "Calm clock" (timeScale 1.5/2) keeps
+the targets but gives more time. Slip card: the answer, the fact triangle, the
+student's own quick way (chosen from their × records), an error line (one
+group out, the divisor, the product) and the partner.
+
+**Teacher settings** (admin only; `mma-quotient-settings`): fact range 10 or
+12, timeScale 1/1.5/2, openFamilies (unlock families for a class). Synced.
+
+**Panels.** Hub (Alby): the next station + Show me the way, warm-up, quotient
+square, scrolls, the path of stones. Square: 144 cells (rows = divisor),
+fluent / getting there / missed / not tried / due, × overlay. Scrolls
+(Ms. Mahoney, the Scribes' Library): the Seal + Anchors, Halving, Threes
+(incl. the 9s pattern), Sevens — slides + three tries each. The QUOTIENT WALL
+in the hall mirrors the square on a canvas.
+
+**Files.** NEW `data/quotient/` (quotientTables.js — the pure engine,
+quotientLessons.js, quotientLayout.js), `game/quotient/` (quotientStore.js,
+quotientWorld.js, quotientNav.js), `ui/quotient/` (QuotientPanels.jsx,
+QuotientTeach.jsx), `game/qtemple/QtStations.jsx` (stones, wall, Sanctum
+leaves + sockets + dressing), `game/demo/scripts/quotientDemos.js`,
+`i18n/quotientTranslations.js` (fa/ar, maths in LRI/PDI isolates),
+`styles/quotient.css`, `dev/quotientChecks.js`. CHANGED: qtempleWorld.js
+(Sanctum cells + lights + camera break at the sealed gate), QtHall.jsx (door
+leaves moved to QtStations), QTempleScenery.jsx, App.jsx, main.jsx, Player.jsx
+(busy freeze + lock collider), farmChallengeActive.js, worldColliders.js,
+interactables.js, encounters.js (Mills' welcome), training.js, interaction.js,
+interactableStatus.js, regionMaps.js, demoRunner.js (`autoplayWhen`),
+registry.js, progressMerge.js + progressSync.js (quotient facts, settings,
+bests, flags; cleared for the next student), translations.js, systemChecks.js.
+
+**Storage.** Facts `mma-quotient-facts` (keys "56/7"), bests
+`mma-quotient-<key>-best`, flags `mma-quotient-done:seal|scroll-<id>`,
+settings `mma-quotient-settings`, attempts `mma-quotient-attempts:<key>`.
+
+**Checks.** QQ1–QQ14 + QQ16 (sync) and QQ15 (async: the demo plays to a right
+answer on every station kind). 695 → 710; the 5 known failures (NPC warm-up
+chain, Schoolyard topics, SY4/SY5/SY9 Playground work in progress) are
+unchanged. Visual pass in headless Chrome on desktop, iPhone portrait (390 ×
+664), iPhone landscape (844 × 390) and iPad (1080 × 810); in-world photos of
+the stones, the Wall, the Sanctum door (closed + open) and the Sanctum room.
+
+**Not yet deployed.** Deploy as usual (build → copy `dist/.` → build-pwa →
+commit + push) once Jeff has played it. **Next up options:** classroom trial
++ tune targets from real data · a teacher view of the quotient square per
+student · remainder/fraction scrolls · Stage 5 extension (÷ by 13–20, decimals).
 
 ## DONE (2026-11-09) — THE QUOTIENT TEMPLE: the ninth region, under the desert (EXPLORE ONLY)
 
@@ -3635,7 +3733,7 @@ awards the trophy). L1–5 adaptive. Teacher tasks still override (handled upstr
 in interaction.js). Guarded by `runSchoolyardTopicChecks()`. Island NPCs (Pip/
 Fern/Alby) unchanged.
 
-## System checks (699)
+## System checks (710)
 `src/dev/systemChecks.js` → `runSystemChecks()`. Run headlessly: temporarily set
 `package.json` `"type":"module"`, shim `localStorage/window/document`, import and
 run; also babel parse-check `src/`, `portal/`, `functions/`. Restore package.json

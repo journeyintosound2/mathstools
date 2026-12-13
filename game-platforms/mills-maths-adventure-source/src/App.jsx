@@ -40,6 +40,8 @@ import { hasRegionMap } from "./data/maps/regionMaps.js";
 import { isAnyChallengeActive, useFarmChallengeActive } from "./game/farmChallengeActive.js";
 import JunglePanels from "./ui/jungle/JunglePanels.jsx";
 import TemplePanels from "./ui/temple/TemplePanels.jsx";
+import QuotientPanels from "./ui/quotient/QuotientPanels.jsx";
+import { useQuotient, useQuotientUI, useQuotientLesson } from "./game/quotient/quotientStore.js";
 import { useTempleTables, useTempleUI } from "./game/temple/templeStore.js";
 import { skipDemo } from "./game/demo/demoRunner.js";
 import ResultsCentre from "./ui/ResultsCentre.jsx";
@@ -78,7 +80,7 @@ import { inWallPromptZone } from "./data/island/wallView.js";
 // DEV-only handles for the headless phone/iPad harness (stripped from builds):
 // jump to any character / challenge host and open it without walking there.
 if (import.meta.env.DEV && typeof window !== "undefined") {
-  window.__mma = { useSession, useUI, playerState, requestTeleport, getInteractable, INTERACTABLES, triggerInteraction, useProgress, useJourney, useWipeout, useTempleTables, useTempleUI, skipDemo, useCloud };
+  window.__mma = { useSession, useUI, playerState, requestTeleport, getInteractable, INTERACTABLES, triggerInteraction, useProgress, useJourney, useWipeout, useTempleTables, useTempleUI, useQuotient, useQuotientUI, useQuotientLesson, skipDemo, useCloud };
 }
 
 /**
@@ -272,6 +274,7 @@ export default function App() {
       <MagmaPanels />
       <JunglePanels />
       <TemplePanels />
+      <QuotientPanels />
       <BlockedGatePrompt />
       <AchievementsWallUI />
       <QuestLog />

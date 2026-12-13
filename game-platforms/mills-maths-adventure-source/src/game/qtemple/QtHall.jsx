@@ -322,14 +322,10 @@ function FloorSeal() {
   );
 }
 
-/** The SEALED SANCTUM door at the top of the dais (opens in a later update). */
+/** The SEALED SANCTUM door's frame at the top of the dais (its leaves: QtStations.jsx). */
 function SanctumDoor() {
   const zWall = HALL.z0; // −30
   const y0 = DAIS.steps[DAIS.steps.length - 1];
-  const sealM = useMemo(() => {
-    const t = getQtTextures().seal;
-    return new THREE.MeshStandardMaterial({ map: t, transparent: true, metalness: 0.4, roughness: 0.35, emissive: "#ffcf6a", emissiveMap: t, emissiveIntensity: 0.55 });
-  }, []);
   return (
     <group>
       {/* Jambs + a stepped lintel. */}
@@ -342,22 +338,8 @@ function SanctumDoor() {
       ))}
       <QBox p={[0, y0 + 12.2, zWall + 0.9]} s={[15, 1.6, 1.8]} m="marbleWall" tile={3} />
       <QBox p={[0, y0 + 13.25, zWall + 1.05]} s={[16, 0.5, 2.1]} m="gold" />
-      {/* The two bronze leaves + their studs. */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <QBox p={[2.6 * s, y0 + 5.3, zWall + 0.25]} s={[5.1, 10.6, 0.4]} m="bronze" />
-          {[2, 5, 8.6].map((yy) => [-1.6, 0, 1.6].map((xx) => (
-            <QCyl key={`${yy}${xx}`} p={[2.6 * s + xx, y0 + yy, zWall + 0.5]} rt={0.14} h={0.16} m="gold" seg={8} rot={[Math.PI / 2, 0, 0]} />
-          )))}
-        </group>
-      ))}
-      {/* The great ÷ seal across both leaves. */}
-      <mesh position={[0, y0 + 6.2, zWall + 0.56]} material={sealM}>
-        <circleGeometry args={[3.3, 48]} />
-      </mesh>
-      <mesh position={[0, y0 + 6.2, zWall + 0.5]} material={mat("gold")}>
-        <torusGeometry args={[3.35, 0.2, 8, 48]} />
-      </mesh>
+      {/* (2026-12-13) The two bronze leaves + the ÷ seal moved to
+          QtStations.jsx (SanctumLeaves) — they swing open when the Sanctum does. */}
     </group>
   );
 }

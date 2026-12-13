@@ -110,7 +110,24 @@ export const CELLS = [
   { id: "treasury", label: "The Treasury", x0: 42, x1: 76, z0: 50, z1: 74, floor: QT_HALL, ceil: -9, mat: "gold" },
   { id: "court-door", label: "The Guardians' Court", x0: 56, x1: 68, z0: -30, z1: -14, floor: QT_HALL, ceil: -8, mat: "sandstone" },
   { id: "court", label: "The Guardians' Court", x0: 30, x1: 100, z0: -80, z1: -30, floor: QT_HALL, ceil: -1, mat: "sand" },
+  // (2026-12-13) The SANCTUM — the new north wing behind the great ÷ door: a
+  // passage through the door, then the Sanctum of Trials (the four trials).
+  // The door is a gate while the Sanctum is sealed (game: quotientLayout's
+  // sanctumLockCollider; the camera treats the passage as rock till then).
+  { id: "sanctum-gate", label: "The Sealed Sanctum", x0: -5, x1: 5, z0: -38, z1: -30, floor: -16.8, ceil: -5.8, mat: "marble" },
+  { id: "sanctum", label: "The Sanctum of Trials", x0: -26, x1: 26, z0: -84, z1: -38, floor: -16.8, ceil: -1.5, mat: "gold" },
 ];
+/** The Sanctum wing (behind the hall's north door). doorZ = the hall's north wall. */
+export const SANCTUM = { x0: -26, x1: 26, z0: -84, z1: -38, gateHalf: 5, doorZ: -30, floor: -16.8, ceil: -1.5 };
+let sanctumOpenFlag = false;
+/** The game tells the plan when the Sanctum opens (the camera may then look through the door). */
+export function setSanctumOpen(v) {
+  sanctumOpenFlag = Boolean(v);
+}
+export function sanctumIsOpen() {
+  return sanctumOpenFlag;
+}
+const inSealedGate = (x, z) => !sanctumOpenFlag && z < SANCTUM.doorZ - 0.15 && x >= -SANCTUM.gateHalf - 0.5 && x <= SANCTUM.gateHalf + 0.5 && z >= SANCTUM.z0;
 export const CELL = Object.fromEntries(CELLS.map((c) => [c.id, c]));
 const floorOf = (c, x, z) => (typeof c.floor === "function" ? c.floor(x, z) : c.floor);
 const ceilOf = (c, x, z) => (typeof c.ceil === "function" ? c.ceil(x, z) : c.ceil);
@@ -321,7 +338,7 @@ export function qtCameraFit(px, py, pz, cam) {
     const x = hx + dx * t, y = hy + dy * t, z = hz + dz * t;
     const solid = Math.max(baseFloor(x, z), structureTopAt(x, z, y) ?? -Infinity);
     const ceil = ceilingAt(x, z);
-    if (y < solid + 0.35 || y > ceil - 0.5) break;
+    if (y < solid + 0.35 || y > ceil - 0.5 || inSealedGate(x, z)) break;
     safe = t;
   }
   const t = Math.max(0, safe - 0.06);
@@ -349,6 +366,7 @@ export const QT_SPOTS = [
   { id: "throne", label: "The Cobra Throne", icon: "🐍", center: [70, 16], radius: 6 },
   { id: "treasury", label: "The Treasury", icon: "💰", center: [59, 62], radius: 5 },
   { id: "court", label: "The Guardians' Court", icon: "🛡️", center: [64, -42], radius: 5 },
+  { id: "trials", label: "The Sanctum of Trials", icon: "🔮", center: [0, -46], radius: 5 },
 ];
 /** Landmarks named on the map. */
 export const QT_LANDMARKS = [
@@ -427,6 +445,8 @@ export const TORCHES = [
   ...[48, 64, 78].map((x) => [x, 45.6, QT_HALL + 3.4, Math.PI]),
   [-111.6, -40, QT_PIT_FLOOR + 3, Math.PI / 2], [-62.4, -44, QT_PIT_FLOOR + 3, -Math.PI / 2],
   [-111.6, -20, QT_HALL + 2.6, Math.PI / 2], [-62.4, -20, QT_HALL + 2.6, -Math.PI / 2],
+  // The Sanctum of Trials.
+  ...[-48, -61, -74].flatMap((z) => [[-25.6, z, -16.8 + 3.4, Math.PI / 2], [25.6, z, -16.8 + 3.4, -Math.PI / 2]]),
 ];
 // Braziers (standing fire bowls) — the brightest lights.
 export const BRAZIERS = [
@@ -437,6 +457,10 @@ export const BRAZIERS = [
   { id: "court-1", p: [56, -66], y: COURT.tier3.top },
   { id: "court-2", p: [72, -66], y: COURT.tier3.top },
   { id: "treasury", p: [59, 68], y: QT_HALL },
+  { id: "sanctum-1", p: [-6, -42.5], y: -16.8 },
+  { id: "sanctum-2", p: [6, -42.5], y: -16.8 },
+  { id: "sanctum-3", p: [-8, -78], y: -16.8 },
+  { id: "sanctum-4", p: [8, -78], y: -16.8 },
 ];
 // The library's hanging lamps: [x, z, y].
 export const LAMPS = [[-61, 36, -11.5], [-47, 36, -11.5], [-54, 46, -12], [-40, 46, -11.5], [-68, 46, -11.5]];

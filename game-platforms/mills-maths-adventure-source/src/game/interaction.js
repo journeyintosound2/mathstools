@@ -37,6 +37,8 @@ import { farmRecordLines } from "../data/farm/farmRecords.js";
 import { exitMagmaExcept, magmaStore } from "./magma/magmaActive.js";
 import { exitJungleExcept, jungleStore } from "./jungle/jungleActive.js";
 import { useTempleTables, useTempleUI } from "./temple/templeStore.js";
+import { useQuotient, useQuotientUI, useQuotientLesson } from "./quotient/quotientStore.js";
+import { familyNextStation, quotientSanctumLines } from "./quotient/quotientNav.js";
 import { journeyTrack, useJourney } from "./journeyStore.js";
 import { millsJourneyLines } from "../data/journey.js";
 import { useChests } from "./chestStore.js";
@@ -67,6 +69,7 @@ function exitFarmChallengesExcept(keep) {
   if (keep !== "snowyard") useLodgeYard.getState().exit();
   if (keep !== "snowlights") useAuroraLookout.getState().exit();
   if (keep !== "tables") useTempleTables.getState().exit();
+  if (keep !== "quotient") useQuotient.getState().exit();
   // Magma Multiples keys are the challenge keys themselves ("columns" …).
   exitMagmaExcept(keep);
   // Emerald Jungle keys too ("swap", "market" …).
@@ -183,6 +186,11 @@ export function triggerInteraction(interactable) {
     } else {
       openDlg({ speaker: "Treasure Chest", lines: ["Empty now — you already grabbed the coins. Another chest will turn up next visit!"] });
     }
+    return;
+  }
+  // The Sealed Sanctum's door (in the Great Hall): its sockets + what opens it.
+  if (interactable.id === "qt-sanctum") {
+    useSession.getState().openDialogue({ speaker: "The Sealed Sanctum", lines: quotientSanctumLines() });
     return;
   }
   // The Quotient Temple's door (in the desert): how close you are to opening it.
@@ -382,6 +390,23 @@ export function triggerInteraction(interactable) {
     exitFarmChallengesExcept(jungleHost[1]);
     const st = jungleStore(jungleHost[1]).getState();
     if (st.status === "idle") st.start();
+    return;
+  }
+  // ---- The Quotient Temple: a stone opens its station's card; Alby the hub,
+  // the wall the square, Ms. Mahoney the scrolls, the Seal its lesson, each
+  // family's teacher their family's next station (a trial host their trial). ----
+  const qStone = /^qt-stone-([a-z0-9]+)$/.exec(interactable.id || "");
+  const qHost = /^qt-host-([a-z0-9]+)$/.exec(interactable.id || "");
+  if (qStone || qHost || ["qt-wall", "qt-alby", "qt-scrolls", "qt-seal"].includes(interactable.id)) {
+    exitFarmChallengesExcept(qStone || qHost ? "quotient" : null);
+    useQuotientUI.getState().close();
+    useQuotientLesson.getState().close();
+    if (qStone) useQuotient.getState().start(qStone[1]);
+    else if (qHost) useQuotient.getState().start(familyNextStation(qHost[1]));
+    else if (interactable.id === "qt-wall") useQuotientUI.getState().openSquare();
+    else if (interactable.id === "qt-alby") useQuotientUI.getState().openHub();
+    else if (interactable.id === "qt-scrolls") useQuotientUI.getState().openScrolls();
+    else useQuotientLesson.getState().beginSeal();
     return;
   }
   // ---- Timestable Temple: a stone opens its station's card; the wall and

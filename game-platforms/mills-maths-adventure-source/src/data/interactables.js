@@ -15,6 +15,8 @@
  *   position     [x, z] on the ground plane
  *   promptLabel  text for the "Press E" prompt
  */
+import { Q_STONES, Q_WALL, Q_HOSTS, stoneSpot, Q_SEAL_SPOT } from "./quotient/quotientLayout.js";
+import { stationOf as quotientStationOf, FAMILY as Q_FAMILY } from "./quotient/quotientTables.js";
 import { SCHOOLYARD_CHARACTERS, SCHOOLYARD_WELCOME, SCHOOL_CHEST_SPOTS } from "./schoolyard/schoolyardLayout.js";
 import {
   FARM_WELCOME_SIGN, CHALLENGE_SIGN, ROUNDUP_SIGN, ORDER_SIGN, CRATE_SIGN, MILK_SIGN, WEIGH_SIGN, TRADE_SIGN, VEGGIE_SIGN, PLANK_SIGN, SHOP_SIGN, FARM_RECORDS_STAND,
@@ -176,6 +178,43 @@ const TEMPLE_SPOTS = [
     promptLabel: "Talk to Dash — your next station", badgeY: 3.6,
     collision: { type: "circle", radius: 0.5, enabled: false }, interactionRadius: 3.4, regionId: DESERT_REGION_ID,
   },
+];
+
+// THE QUOTIENT TEMPLE (2026-12-13): every stone opens its station's card
+// (interaction.js → useQuotient.start(key)); Alby + the Quotient Wall open the
+// hub + the square; each family's teacher opens their family's next station;
+// Ms. Mahoney opens the Strategy Scrolls; the Quotient Seal the Seal lesson.
+const QUOTIENT_SPOTS = [
+  ...Q_STONES.map((t) => {
+    const st = quotientStationOf(t.key);
+    return {
+      id: `qt-stone-${t.key}`, name: st.name, encounterId: "qt-station", model: "none", color: "#7b2d8e",
+      position: stoneSpot(t.key),
+      promptLabel: st.kind === "trial" ? `Open ${st.name} — a Sanctum trial` : st.kind === "table" ? `Open ${st.name} — division station` : `Open ${st.name} — mixed station`,
+      badgeY: t.tall ? 4.4 : 3.4,
+      collision: { type: "circle", radius: 0.5, enabled: false },
+      interactionRadius: 2.8,
+      regionId: QT_REGION_ID,
+    };
+  }),
+  {
+    id: "qt-wall", name: "Quotient Wall", encounterId: "qt-station", model: "none", color: "#7b2d8e",
+    position: [Q_WALL.position[0] + Math.sin(Q_WALL.rotationY) * 2.0, Q_WALL.position[1] + Math.cos(Q_WALL.rotationY) * 2.0],
+    promptLabel: "View your quotient square", badgeY: 6.2,
+    collision: { type: "circle", radius: 0.5, enabled: false }, interactionRadius: 3.4, regionId: QT_REGION_ID,
+  },
+  {
+    id: "qt-seal", name: "The Quotient Seal", encounterId: "qt-station", model: "none", color: "#7b2d8e",
+    position: Q_SEAL_SPOT, promptLabel: "Read the Quotient Seal — start here!", badgeY: 2.6,
+    collision: { type: "circle", radius: 0.5, enabled: false }, interactionRadius: 3.0, regionId: QT_REGION_ID,
+  },
+  ...Q_HOSTS.map((h) => ({
+    id: h.id, name: h.name, encounterId: "qt-station", model: "npc", characterId: h.characterId, color: h.color,
+    position: h.position,
+    promptLabel: h.role === "hub" ? `Talk to ${h.name} — your next station` : h.role === "scrolls" ? `Talk to ${h.name} — Strategy scrolls`
+      : h.trial ? `Talk to ${h.name} — ${quotientStationOf(h.trial).name}` : `Talk to ${h.name} — ${Q_FAMILY[h.family].name}`,
+    collision: { type: "circle", radius: 0.7, enabled: true }, interactionRadius: 3.6, regionId: QT_REGION_ID,
+  })),
 ];
 
 export const INTERACTABLES = [
@@ -739,7 +778,8 @@ export const INTERACTABLES = [
   },
   // ---- Timestable Temple (2026-11-08) ----
   ...TEMPLE_SPOTS,
-  // ---- The Quotient Temple (2026-11-09) ----
+  // ---- The Quotient Temple (2026-11-09; its challenges 2026-12-13) ----
+  ...QUOTIENT_SPOTS,
   {
     // The door itself (in the desert): read how close you are to opening it.
     id: "quotient-door", name: "Quotient Temple", encounterId: "quotient-door", model: "none", color: "#e0aa2e",
