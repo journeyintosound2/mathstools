@@ -4748,8 +4748,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/keep-it-true/",
       ideas: ["three-steps", "one-fraction", "word-problems"],
-      note: "Every move is done to both sides, so every line of working stays true. Starts on the Stage 4 double number line, then moves over to the written working: = under =, each move a pill under both sides. Choose each move yourself (divide first or expand first?), or type your own. Clear fractions by multiplying every term by the LCD; write equations from word problems with bar models; substitute into formulas; solve inequalities with a line of the numbers that make each line true (the Inequalities tab). Still true? checks the answer in the first equation, and Many paths compares two ways to the same answer.",
-      tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution", "inequalities"]
+      note: "Every move is done to both sides, so every line of working stays true. Starts on the Stage 4 double number line, then moves over to the written working: = under =, each move a pill under both sides. Choose each move yourself (divide first or expand first?), or type your own. Clear fractions by multiplying every term by the LCD; write equations from word problems with bar models; substitute into formulas; solve inequalities with a line of the numbers that make each line true (the Inequalities tab); change the subject of a formula with a numbers twin beside it (the Change the subject tab). Still true? checks the answer in the first equation, and Many paths compares two ways to the same answer.",
+      tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution", "inequalities", "change the subject", "rearranging formulas"]
     },
     {
       title: "Keep It True: Solving Equations — Worksheet Creator",
@@ -4897,6 +4897,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/equations-c/",
       note: "Path outcome. Covers solve linear equations involving algebraic fractions and equations of more than 3 steps; rearrange literal equations; solve quadratic equations using a variety of methods; solve linear simultaneous equations, both algebraically and graphically. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
+    },
+    {
+      title: "Keep It True (Change the subject tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/keep-it-true/?tab=5",
+      ideas: ["literal"],
+      note: "Change the subject of a formula with the same moves as an equation: every move done to both sides. The numbers twin works the same formula with numbers beside it (19 = 4 + 3a beside v = u + at), so each move is one the class has already made; with numbers a line works out, with letters it stays as it is. Build it from the subject first: what the formula does to the letter, then undo it, last thing first. Fractions with the subject on the bottom, squares and square roots, and the subject in two terms (take it out as a factor). Still true? puts the numbers into the new formula and back into the first one; the tempting mistake; formula first or numbers first? Type your own formula and choose the letter.",
+      tags: ["change the subject", "changing the subject", "rearrange", "rearranging formulas", "literal equations", "subject of a formula", "formulas", "inverse operations", "both sides", "square root", "factorise", "keep it true", "stage 5", "path"]
     },
     {
       title: "Keep It True (Clear the fractions tab)",
