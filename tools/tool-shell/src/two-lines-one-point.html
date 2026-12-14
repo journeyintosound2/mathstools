@@ -200,6 +200,7 @@
     .workPane.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1300px,95vw); height:min(88vh,900px); box-shadow:0 30px 80px rgba(2,6,23,.5); padding:20px 28px; animation:lensCard .26s ease; }
     .workPane:not(.lensOn) .workScroll{ cursor:zoom-in; }
 
+    /* @QUIZ-CSS: the working, its tables and the story (a quiz copies from here to the question card) */
     /* the working: tag | x-term | y-term | = | right side | mark. A one-letter line's left side spans the term columns. */
     .wg{ display:grid; grid-template-columns:auto auto auto auto minmax(0,auto) 1fr; column-gap:0; row-gap:.06em; align-items:center; width:max-content; min-width:100%;
       font-family:var(--mathFont); font-weight:var(--mathWeight,500); color:var(--ink); font-size:var(--wf,1.35rem); line-height:1.3; }
@@ -265,6 +266,7 @@
     .wStory .f.now{ background:#fef3c7; color:#92400e; box-shadow:0 0 0 .12em #fde68a; }
     .wStory .f.used.f1{ color:var(--e1); } .wStory .f.used.f2{ color:var(--e2); }
 
+    /* @QUIZ-CSS-END */
     /* the question card: two equations, one under the other */
     .qPair{ display:inline-grid; grid-template-columns:auto auto auto auto; column-gap:.18em; row-gap:.12em; align-items:center; }
     .qPair .tg{ font-size:.5em; font-weight:800; padding-right:.35em; }
@@ -815,7 +817,7 @@
   const xF = (m, k, nf) => ({ L:[T2("x", 1)], R:nz2(nf ? [T2("n", k), T2("y", m)] : [T2("y", m), T2("n", k)]), f:"x" });
   const sF = (a, b, c) => ({ L:nz2([T2("x", a), T2("y", b)]), R:[T2("n", c)], f:"s" });
   const cloneT2 = t => t.v === "b" ? { v:"b", k:t.k, in:t.in.map(cloneT2) } : { v:t.v, c:t.c };
-  const cloneE2 = e => ({ L:e.L.map(cloneT2), R:e.R.map(cloneT2), f:e.f });
+  const cloneE2 = e => { const o = { L:e.L.map(cloneT2), R:e.R.map(cloneT2), f:e.f }; if(e.yx) o.yx = true; return o; };
   /* a line's y at x (null when it is upright) and its x at y */
   const yAt = (e, x) => { const r = abcF(e); return Math.abs(r.b) < 1e-12 ? null : (r.c - r.a * x) / r.b; };
   const xAtY = (e, y) => { const r = abcF(e); return Math.abs(r.a) < 1e-12 ? null : (r.c - r.b * y) / r.a; };
@@ -1275,7 +1277,7 @@
     o = o || {};
     if(e.f === "s" && !e.yx && e.L.length <= 2 && e.L.every(t => t.v === "x" || t.v === "y") && e.R.length === 1 && e.R[0].v === "n"){
       const xt = e.L.find(t => t.v === "x"), yt = e.L.find(t => t.v === "y"), xi = e.L.indexOf(xt);
-      return B.row({ t:"sys", tag:o.tag != null ? o.tag : e.tag || "", x:xt ? term2H(xt, true) : "", y:yt ? term2H(yt, !xt || xi > 0) : "", R:side2H(e.R), cls, mk:o.mk || "", e });
+      return B.row({ t:"sys", tag:o.tag != null ? o.tag : e.tag || "", x:xt ? term2H(xt, true) : "", y:yt ? term2H(yt, !xt) : "", R:side2H(e.R), cls, mk:o.mk || "", e });
     }
     return B.row({ t:"one", tag:o.tag != null ? o.tag : e.tag || "", L:side2H(e.L), R:side2H(e.R), cls, mk:o.mk || "", e });
   }
@@ -2339,7 +2341,7 @@
 
 
   /* =====================================================================
-     THE WORKING, THE WORDS, THE CARD, MOTION
+     THE WORKING (the rows and the panel's font size: a quiz can cut to here)
      ===================================================================== */
   let ST = [], WR = [], qKey = 0;
   S.tab = S.set.tab;
@@ -2438,6 +2440,9 @@
     set(Math.max(LO, Math.floor(f * 10) / 10));
   }
 
+  /* =====================================================================
+     THE WORDS, THE CARD, MOTION
+     ===================================================================== */
   /* ---------------- the step text under the board ---------------- */
   let hintKey = "";
   function fitHint(hint){

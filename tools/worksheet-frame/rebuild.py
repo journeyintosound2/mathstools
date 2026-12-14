@@ -40,6 +40,7 @@ MAP = {
   'real-numbers': ('worksheet-creators/stage-5/number/real-numbers.html', 'rn'),
   'surds': ('worksheet-creators/stage-5/number/surds.html', 'su'),
   'keep-it-true': ('worksheet-creators/stage-5/algebra/keep-it-true.html', 'kit'),
+  'two-lines-one-point': ('worksheet-creators/stage-5/algebra/two-lines-one-point.html', 'tlop'),
   'powers-ladder': ('worksheet-creators/stage-5/number/powers-ladder.html', 'pl'),
 }
 only = sys.argv[2:] 

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "3f852f1b38",
+ "version": "81bc82c949",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1292,6 +1292,13 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/special-products/perfect-squares.html",
   "online-quizzes/stage-5/algebra/special-products/spq/quiz.css",
   "online-quizzes/stage-5/algebra/special-products/spq/quiz.js",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/elimination.html",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/mixed.html",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/substitution.html",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/tlq/quiz.css",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/tlq/quiz.js",
+  "online-quizzes/stage-5/algebra/two-lines-one-point/word-problems.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
   "online-quizzes/stage-5/measurement-space/circle-geometry.html",
@@ -1609,6 +1616,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/polynomials/index.html",
   "worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
   "worksheet-creators/stage-5/algebra/special-products.html",
+  "worksheet-creators/stage-5/algebra/two-lines-one-point.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/index.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",

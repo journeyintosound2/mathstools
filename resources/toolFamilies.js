@@ -331,6 +331,18 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html",
     "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/two-lines-one-point/": [
+    "/worksheet-creators/stage-5/algebra/two-lines-one-point.html",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/substitution.html",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/elimination.html",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/word-problems.html",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/two-lines-one-point/?tab=1": [
+    "/worksheet-creators/stage-5/algebra/two-lines-one-point.html?types=A,B,C,G",
+    "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html"
+  ],
   "/interactive-tools/stage-5/algebra/keep-it-true/?tab=4": [
     "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
     "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html"

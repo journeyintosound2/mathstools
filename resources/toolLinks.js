@@ -4029,6 +4029,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["graph-equations"],
       note: "An equation in x and y has a whole line of answers: try pairs in a table, plot them, and they line up (halves too). The Graphically tab draws lines from a table or from where they cross the axes, and compares two lines: crossing, parallel (same gradient) or the same line.",
       tags: ["graphing linear equations", "table of values", "plot points", "straight line", "x-intercept", "y-intercept", "parallel lines", "same gradient", "simultaneous equations", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Graphically — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html",
+      ideas: ["graph-equations"],
+      note: "Tables of pairs, which pair makes both true, click the crossing on the plane, where a line crosses the axes, one, none or infinitely many solutions, estimate a crossing between grid points then find it exactly, the missing k or c. The tool's graph beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "graphical solution", "point of intersection", "table of values", "parallel lines", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Simultaneous Equations — Worksheet Creator (graph sections)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/two-lines-one-point.html?types=A,B,C,G",
+      ideas: ["graph-equations"],
+      note: "Printable A4: tables of pairs, graph two lines and read where they cross, estimate then exact, and one, none or infinitely many solutions, Sweet to Spicy, with an answer key that draws the lines.",
+      tags: ["worksheet generator", "printable", "graphing linear equations", "point of intersection", "stage 5"]
     }
   ],
 
@@ -4929,6 +4945,54 @@ window.MMT_TOOL_LINKS = {
       ideas: ["simultaneous"],
       note: "Two equations, two lines, one point that makes both true. Many answers: one equation has a whole line of pairs, a second fact picks one. Graphically: draw both lines and read where they cross (parallel lines, the same line, and a crossing between grid points that the graph can only estimate). Substitution: put one equation into the other, with an upright line on the graph showing the two heights closing in. Elimination: receipts as bar models first, then add or take the equations (multiplying one or both first), and why every combination is a line through the same point. Word problems: let x and y be, two facts, two equations. Every answer is checked in both equations and named as the point where the lines cross; many paths, one answer. Type your own equations.",
       tags: ["simultaneous equations", "simultaneous linear equations", "solving simultaneous equations", "point of intersection", "where the lines cross", "graphical solution", "substitution", "elimination", "add the equations", "subtract the equations", "word problems", "two unknowns", "parallel lines", "no solution", "infinitely many solutions", "bar model", "stage 5", "path"]
+    },
+    {
+      title: "Two Lines, One Point: Simultaneous Equations — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/two-lines-one-point.html",
+      ideas: ["simultaneous"],
+      note: "Printable A4 from the Two Lines, One Point tool, Sweet to Spicy: tables of pairs for each equation (which pair makes both true), graph the lines and read where they cross (Sweet both drawn, Mild one drawn, Medium and Spicy both to draw), estimate a crossing between grid points then find it exactly, substitution (Sweet says which into which), receipts as bar models, elimination (Sweet prints ① − ②, Mild a box for the multiplier), one, none or infinitely many, word problems with let x and y be, spot the mistake, the missing number (k, c, b) and fluency. The answer key draws the lines, rings the point and sets out the tool's own working, = under =, with the check in the other equation.",
+      tags: ["worksheet generator", "printable", "simultaneous equations", "substitution", "elimination", "graphical solution", "point of intersection", "word problems", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Two Lines, One Point: Graphically — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html",
+      ideas: ["simultaneous"],
+      note: "Tables of pairs, which pair makes both true, click the crossing on the plane, where a line crosses the axes, one, none or infinitely many solutions, estimate a crossing between grid points then find it exactly, the missing k or c. The tool's graph beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "graphical solution", "point of intersection", "table of values", "parallel lines", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Substitution — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/substitution.html",
+      ideas: ["simultaneous"],
+      note: "Which equation into which, put one into the other in brackets and solve, the other letter, check in both, make a letter the subject first, no solution or infinitely many, spot the mistake. The tool's working and graph beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "substitution", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Elimination — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/elimination.html",
+      ideas: ["simultaneous"],
+      note: "Receipts as bar models first, then add or take away the equations, multiply one or both first, solve, the other letter, spot the mistake, why a combined equation goes through the same point. The tool's working beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "elimination", "bar model", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Word Problems — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/word-problems.html",
+      ideas: ["simultaneous"],
+      note: "Coins, tickets, ages, two numbers, two plans and rectangles: which pair of equations matches, write each fact as an equation, solve and answer in words, what the crossing means, which is cheaper, spot the mistake. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "word problems", "two unknowns", "stage 5"]
+    },
+    {
+      title: "Two Lines, One Point: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/two-lines-one-point/mixed.html",
+      ideas: ["simultaneous"],
+      note: "Ten questions from Graphically, Substitution, Elimination and Word Problems at the chosen level. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "mixed", "stage 5"]
     },
     {
       title: "Keep It True (Change the subject tab)",

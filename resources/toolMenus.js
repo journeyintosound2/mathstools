@@ -1068,6 +1068,26 @@ window.MMT_MENU_TEXT = {
     "label": "Mixed",
     "small": "Two from each of the five parts"
   },
+  "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html": {
+    "label": "Graphically",
+    "small": "Tables of pairs, read where the lines cross, estimate then exact"
+  },
+  "/online-quizzes/stage-5/algebra/two-lines-one-point/substitution.html": {
+    "label": "Substitution",
+    "small": "Put one into the other, in brackets"
+  },
+  "/online-quizzes/stage-5/algebra/two-lines-one-point/elimination.html": {
+    "label": "Elimination",
+    "small": "Receipts first, then add or take away the equations"
+  },
+  "/online-quizzes/stage-5/algebra/two-lines-one-point/word-problems.html": {
+    "label": "Word Problems",
+    "small": "Two facts, two equations, one answer"
+  },
+  "/online-quizzes/stage-5/algebra/two-lines-one-point/mixed.html": {
+    "label": "Mixed",
+    "small": "From all four parts"
+  },
   "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html": {
     "label": "Add and Subtract",
     "small": "Pronumerals and indices underneath"
@@ -1327,6 +1347,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/algebra/keep-it-true.html": {
     "label": "Worksheet creator",
     "small": "Printable A4 from the tool, Sweet to Spicy, = under =, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/two-lines-one-point.html": {
+    "label": "Worksheet creator",
+    "small": "Graph, substitute, eliminate, stories, with an answer key that draws the lines"
   },
   "/worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html": {
     "label": "Worksheet creator",
