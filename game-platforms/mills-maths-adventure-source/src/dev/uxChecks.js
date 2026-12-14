@@ -21,6 +21,7 @@ import { journeyState, journeySnapshot, journeyCounts, uncelebrated, portalLock,
 import { ADMIN_KEY, ADMIN_PASSWORD_SHA256, isAdminMode } from "../data/adminMode.js";
 import { TRANSLATIONS } from "../i18n/translations.js";
 import { speakerInfo, emphasisParts, PORTRAIT_FILES } from "../ui/dialogue/speakers.js";
+import { CHARACTER_MODELS } from "../game/characters/characterModels.js";
 import { useJourney, currentCoach, TRAINING_STUCK_AFTER_MS } from "../game/journeyStore.js";
 
 const translated = (s) => Boolean(TRANSLATIONS.fa[s] && TRANSLATIONS.ar[s]);
@@ -88,7 +89,7 @@ export function runUxChecks() {
 
   // UX5
   {
-    const withPortraits = ["Mills", "Pip", "Fern", "Alby", "Mr. Pearce", "Ms. Brookes", "Robot", "Steve", "Trevor"].every((n) => /portraits\/[a-z0-9]+\.webp$/.test(speakerInfo(n).img || ""));
+    const withPortraits = ["Mills", "Pip", "Fern", "Alby", "Mr. Pearce", "Ms. Brookes", "Robot", "Steve", "Trevor", "Miss Orton"].every((n) => /portraits\/[a-z0-9]+\.webp$/.test(speakerInfo(n).img || ""));
     const friendsRole = ["Pip", "Fern", "Alby"].every((n) => speakerInfo(n).role && translated(speakerInfo(n).role));
     const fallback = speakerInfo("Treasure Chest").img === null && speakerInfo("Treasure Chest").icon === "🪙" && speakerInfo("Somebody New").icon;
     const parts = emphasisParts("Win 7 trophies in Fraction Farm — 6 of 7 so far, 50% for 🥉. Golden goldfish.");
@@ -97,6 +98,22 @@ export function runUxChecks() {
     const ok = withPortraits && friendsRole && fallback && split && PORTRAIT_FILES.length >= 15;
     push("UX5 the dialogue box: character portraits, roles, the bold words", ok,
       ok ? `${PORTRAIT_FILES.length} portraits · friends' roles translated · bold: ${strong.join(", ")}` : JSON.stringify({ withPortraits, friendsRole, fallback, strong }));
+  }
+
+  // UX5b — Miss Orton (2026-12-14): a staff host in three worlds, in place of a cartoon host
+  {
+    const cfg = CHARACTER_MODELS.orton || {};
+    const modelOk = cfg.file === "orton.glb" && cfg.idle === "Idle_4" && cfg.greet === "Wave_One_Hand" && cfg.modelScale > 1 && cfg.modelScale < 1.54;
+    const sp = speakerInfo("Miss Orton");
+    const speakerOk = /portraits\/orton\.webp$/.test(sp.img || "") && sp.role === "Teacher" && PORTRAIT_FILES.includes("orton");
+    const hosted = INTERACTABLES.filter((i) => i.characterId === "orton");
+    const regions = [...new Set(hosted.map((i) => i.regionId))].sort();
+    const want = ["emerald-jungle", "magma-multiples", "quotient-temple"];
+    const worldsOk = want.every((r) => regions.includes(r)) && hosted.every((i) => i.name === "Miss Orton");
+    const namesOk = translated("Miss Orton");
+    const ok = modelOk && speakerOk && worldsOk && namesOk;
+    push("UX5b Miss Orton: model settings, portrait, and hosting in Magma, the Jungle and the Quotient Temple", ok,
+      ok ? `orton.glb ×${cfg.modelScale} · idle ${cfg.idle} · greet ${cfg.greet} · hosts in ${regions.join(", ")}` : JSON.stringify({ modelOk, speakerOk, regions, namesOk }));
   }
 
   // UX6

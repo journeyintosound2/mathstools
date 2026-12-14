@@ -20,7 +20,7 @@
  *   4 geysers  Halve & double                   Mr. Heywood
  *   5 forge    Flexible factoring               Robot
  *   6 garden   For each (Cartesian product)     Trevor
- *   7 cinder   Ratio tables (× and ÷)           Steve
+ *   7 cinder   Ratio tables (× and ÷)           Miss Orton
  *   8 lake     Division: chunks + remainders    Mr. Pearce
  *   9 bones    Times as many (scaling)          Ms. Brookes
  *  10 summit   Strategy Summit (capstone)       Ms. Bacon
@@ -149,7 +149,7 @@ export const MAGMA_CHALLENGES = [
   {
     key: "cinder", spot: "cinder", icon: "🛒",
     name: "Cart Tables", skill: "Ratio tables for multiplying AND dividing",
-    host: { name: "Steve", characterId: "steve", color: "#e9c46a", at: [-4.6, 6.0] },
+    host: { name: "Miss Orton", characterId: "orton", color: "#e9c46a", at: [-4.6, 6.0] },
     frame: clearingFrame("cinder"),
     view: { look: [0, 1.3, -1.0], elev: 0.36, fit: 6.0, minDist: 7, maxDist: 24, lift: 0.17 },
     parkAt: [3.5, 7.5],

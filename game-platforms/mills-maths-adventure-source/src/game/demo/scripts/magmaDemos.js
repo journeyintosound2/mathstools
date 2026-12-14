@@ -324,7 +324,7 @@ const GARDEN = {
 };
 
 // ---------------------------------------------------------------------------
-// 7 · CART TABLES — ratio tables (Steve)
+// 7 · CART TABLES — ratio tables (Miss Orton)
 // ---------------------------------------------------------------------------
 async function cinderExample(d, r, plan, first) {
   const st = () => useCinderChallenge.getState();

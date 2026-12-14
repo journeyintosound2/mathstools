@@ -26,6 +26,7 @@ const S = {
   "Mr. Heywood": { img: "heywood", color: "#22324a", role: "Teacher" },
   "Mr. Morgan": { img: "morgan", color: "#1f4e5f", role: "Teacher" },
   "Ms. Bacon": { img: "bacon", color: "#9a3b2c", role: "Teacher" },
+  "Miss Orton": { img: "orton", color: "#1d3d7a", role: "Teacher" },
   "Ms. Brookes": { img: "brookes", color: "#227a46", role: "Teacher" },
   "Mrs. Kellahan": { icon: "🏫", color: "#7a1f2b", role: "Head Teacher" },
   "Robot": { img: "robot", color: "#1b6fb5", role: "" }, // hosts in two worlds

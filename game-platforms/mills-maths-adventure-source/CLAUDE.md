@@ -12,6 +12,21 @@
 > `src/game/demo/registry.js` — DM1–DM5 fail without it. It is part of
 > "done". See "Challenge demos" under Rules of thumb for the checklist.
 
+> **NEW (built 2026-12-14): MISS ORTON.** A new staff character (`orton.glb`, 683 KB,
+> from Meshy, trimmed with the Pete pipeline: one 1024px webp colour map, no normal /
+> metal-rough maps, meshopt; 10k tris, 52 joints, clips Idle_4 / Walking / Running /
+> Stand_Talking_Angry / Wave_One_Hand). `CHARACTER_MODELS.orton`: modelScale 1.34 (she is
+> ~1.9u tall, the others ~1.65u), idle pinned to Idle_4, greet pinned to Wave_One_Hand
+> (her only "talk" clip is the angry one). Portrait `public/portraits/orton.webp`
+> (192px, rendered from her model); speaker "Miss Orton" (Teacher); Persian/Arabic names
+> added. She replaces ONE cartoon host in each of three worlds: Steve in Magma Multiples
+> (Cart Tables), Trevor in the Emerald Jungle (Waterfall Barrels) and Trevor in the
+> Quotient Temple (the Big Facts trial). Robot, Steve and Trevor all still host elsewhere
+> (the farm is unchanged). The Schoolyard has no cartoon host to swap, so she is not there.
+> Check UX5b. If she is ever re-exported from Meshy, re-run the slim step (drop normal +
+> metal-rough maps, emissive = colour map, then resample, prune, weld, resize 1024, webp,
+> meshopt high).
+>
 > **NEW (built 2026-12-13, night): MUSIC FOR EVERY WORLD.** Eight more original
 > tunes, one per world, each its own genre and instruments, all quoting the
 > Island Holiday hook (the game's motif): Snowflake Waltz (snow), Cocoa by the

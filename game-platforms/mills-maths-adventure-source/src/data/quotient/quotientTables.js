@@ -143,7 +143,7 @@ export const TRIALS = [
     blurb: "59 ÷ 7 = 8 r 3 — find the nearest fact below, then what's left over.",
     tip: "Find the biggest fact that fits, then count what's left over." },
   { key: "tbig", kind: "trial", family: "sanctum", name: "Big Facts", short: "Big", icon: "÷0",
-    host: { name: "Trevor", characterId: "trevor", color: "#3f7d2a" },
+    host: { name: "Miss Orton", characterId: "orton", color: "#1d3d7a" },
     blurb: "420 ÷ 6 · 4200 ÷ 60 — a fact you know, scaled by place value.",
     tip: "Find the small fact (42 ÷ 6 = 7), then fix the place value." },
   { key: "tfinale", kind: "trial", family: "sanctum", name: "Fact Family Finale", short: "Finale", icon: "△",

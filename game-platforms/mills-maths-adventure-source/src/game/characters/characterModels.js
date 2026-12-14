@@ -53,6 +53,11 @@ export const CHARACTER_MODELS = {
   morgan: { ...DEFAULT, file: "morgan.glb", modelScale: 1.54 },
   bacon: { ...DEFAULT, file: "bacon.glb", modelScale: 1.54 },
   brookes: { ...DEFAULT, file: "brookes.glb", modelScale: 1.54 },
+  // MISS ORTON (2026-12-14) — a staff host built from a Meshy rig (52 joints, 10k tris,
+  // one 1024px webp colour map, 683 KB). She stands ~1.9u (the others ~1.65u), so her
+  // modelScale is 1.34 to land at the same ~2.5u. Her "talk" clip is "Stand_Talking_Angry",
+  // so the friendly "Wave_One_Hand" is pinned as her greeting and "Idle_4" as her rest.
+  orton: { ...DEFAULT, file: "orton.glb", modelScale: 1.34, idle: "Idle_4", greet: "Wave_One_Hand" },
   kellahan: { ...DEFAULT, file: "kellahan.glb", modelScale: 1.54 }, // boss; extra size via her interactable scale
   // Fraction Farm fence marker (F2) — a bird that perches on the fence and
   // slides with the player. Idle clip = "air squat" pose; movement clip =
