@@ -4748,8 +4748,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/keep-it-true/",
       ideas: ["three-steps", "one-fraction", "word-problems"],
-      note: "Every move is done to both sides, so every line of working stays true. Starts on the Stage 4 double number line, then moves over to the written working: = under =, each move a pill under both sides. Choose each move yourself (divide first or expand first?), or type your own. Clear fractions by multiplying every term by the LCD; write equations from word problems with bar models; substitute into formulas. Still true? checks the answer in the first equation, and Many paths compares two ways to the same answer.",
-      tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution"]
+      note: "Every move is done to both sides, so every line of working stays true. Starts on the Stage 4 double number line, then moves over to the written working: = under =, each move a pill under both sides. Choose each move yourself (divide first or expand first?), or type your own. Clear fractions by multiplying every term by the LCD; write equations from word problems with bar models; substitute into formulas; solve inequalities with a line of the numbers that make each line true (the Inequalities tab). Still true? checks the answer in the first equation, and Many paths compares two ways to the same answer.",
+      tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution", "inequalities"]
     },
     {
       title: "Keep It True: Solving Equations — Worksheet Creator",
@@ -4840,6 +4840,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["monic-quadratic", "cubic", "inequalities"],
       note: "Whole-topic quiz (Path outcome): Monic quadratic equations, simple cubics, and linear inequalities on a number line. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "equations b"]
+    },
+    {
+      title: "Keep It True (Inequalities tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/keep-it-true/?tab=4",
+      ideas: ["inequalities"],
+      note: "Linear inequalities as a run of answers: a line of numbers under the working shows which numbers make each line true, and it never changes, because every move keeps it true. Multiply or divide by a negative and the sign is first kept (the numbers change, ringed in red), then turned round (the numbers come back); Why the sign turns round shows × (−1) as a half-turn of the number line about 0. Still true? puts the boundary, a number in the run and one outside into the first inequality; the answer is graphed with an open or closed circle and an arrow. The tempting mistake (keeping the sign) and many paths (one that never turns the sign).",
+      tags: ["inequalities", "linear inequalities", "solving inequalities", "number line", "open circle", "closed circle", "negative", "reverse the sign", "flip the sign", "both sides", "keep it true", "stage 5", "path"]
     },
     {
       title: "Equations B: Quadratics, Cubics and Inequalities — Whole Topic Worksheet",

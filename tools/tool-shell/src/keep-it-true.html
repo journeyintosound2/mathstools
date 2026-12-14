@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Keep It True: Solving Equations | Mills Maths Tools</title>
-  <meta name="description" content="Solve linear equations by keeping them true: every move is done to both sides, so every line of working has the same answer. Start on the Stage 4 double number line and move over to the written working; choose each move yourself (divide first or expand first?), clear fractions by multiplying every term by the LCD, write equations from word problems with bar models, and substitute into formulas. Check the answer in the first equation, and compare two paths to the same answer." />
+  <meta name="description" content="Solve linear equations by keeping them true: every move is done to both sides, so every line of working has the same answer. Start on the Stage 4 double number line and move over to the written working; choose each move yourself (divide first or expand first?), clear fractions by multiplying every term by the LCD, write equations from word problems with bar models, and substitute into formulas. Check the answer in the first equation, and compare two paths to the same answer. Solve inequalities too: a run of numbers on a number line, and why × or ÷ by a negative turns the sign round." />
   <style>
 /*@SHELL_CSS@*/
     /* ================= Simplifying Algebraic Fractions (2026-12-09) ================= */
@@ -216,6 +216,8 @@
       border-radius:999px; padding:.06em .55em; line-height:1.25; }
     .pl.rw{ font-family:var(--uiFont); font-weight:850; font-size:.5em; background:#fff; border-style:dashed; }
     .pl.bad{ color:var(--mis); background:#fef2f2; border-color:#fca5a5; }
+    .wgrid .cE.flipR{ color:var(--mv); font-weight:900; }
+    .wgrid .wN b.no{ color:var(--mis); }
 
     /* choosing the next move, on the board */
     .moveBar{ position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; padding:0 12px;
@@ -247,7 +249,7 @@
     .qSlot.story .lv{ font-family:var(--mathFont); }
     @media (max-width:700px){
       .boardMain .boardWrap{ height:clamp(360px,128vw,600px); }
-      #modeSw{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #modeSw{ grid-template-columns:repeat(4,minmax(0,1fr)); }
       .modeBtn .lng{ display:none; } .modeBtn .sht{ display:inline; } .modeBtn small{ display:none; }
       .modeBtn{ font-size:.74rem; }
       .mvChip{ font-size:.92rem; padding:4px 11px; }
@@ -282,6 +284,7 @@
             <label class="sw"><input type="checkbox" id="chkToggle" checked><span class="track"></span><span>Still true? (check in the first equation)</span></label>
             <label class="sw" id="pathsRow"><input type="checkbox" id="pathsToggle" checked><span class="track"></span><span>Many paths, one answer</span></label>
             <label class="sw" id="misRow"><input type="checkbox" id="misToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <label class="sw" id="whyRow"><input type="checkbox" id="whyToggle" checked><span class="track"></span><span>Why the sign turns round (the half-turn)</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <!--@FSZ@-->
@@ -308,6 +311,10 @@
             <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Words and formulas (3)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="6" height="5" rx="1"/><rect x="8.5" y="6" width="6" height="5" rx="1"/><rect x="14.5" y="6" width="7" height="5" rx="1"/><path d="M2.5 15h19M2.5 13.5v3M21.5 13.5v3"/></svg></span>
               <span class="txt"><span class="lng">Words and formulas</span><span class="sht">Words</span><small>let <i>x</i> be …</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Inequalities (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17h19M6 15.5v3M12 15.5v3M18 15.5v3"/><circle cx="8" cy="9.5" r="2.4"/><path d="M10.4 9.5H20.5M18 7l2.5 2.5L18 12"/></svg></span>
+              <span class="txt"><span class="lng">Inequalities</span><span class="sht">Inequal.</span><small>a run of answers</small></span>
             </button>
           </div>
           <div class="topRight">
@@ -410,7 +417,7 @@
        { t:"x", c }                    c × the letter
        { t:"b", k, in:[terms] }        k(…): k a whole number, in = x and number terms
        { t:"f", k, top:[terms], d }    k × (top) ÷ d: k a whole number, d a whole number > 1
-     An equation is { L:[terms], R:[terms] }. A move is
+     An equation is { L:[terms], R:[terms] }; an inequality also has rel: "lt" <, "le" ≤, "gt" >, "ge" ≥. A move is
        { k:"add", v, x } (add v, or v × the letter, to both sides), { k:"mul", v }, { k:"div", v },
        { k:"lcd", v } (× v, every term), { k:"exp" } (expand), { k:"col" } (collect), { k:"swap" }.
      ===================================================================== */
@@ -436,7 +443,12 @@
   const B = (k, inn) => ({ t:"b", k:toQ(k), in:inn });
   const F = (k, top, d) => ({ t:"f", k:toQ(k), top, d });
   const cloneT = t => t.t === "b" ? { t:"b", k:t.k, in:t.in.map(cloneT) } : t.t === "f" ? { t:"f", k:t.k, top:t.top.map(cloneT), d:t.d } : { t:t.t, c:t.c };
-  const cloneE = e => ({ L:e.L.map(cloneT), R:e.R.map(cloneT) });
+  const cloneE = e => { const o = { L:e.L.map(cloneT), R:e.R.map(cloneT) }; if(e.rel) o.rel = e.rel; return o; };
+  /* an inequality's sign: turned round by × or ÷ a negative, and by swapping the sides */
+  const FLIPR = { lt:"gt", gt:"lt", le:"ge", ge:"le" };
+  const strictR = r => r === "lt" || r === "gt";
+  /* u rel v, exactly */
+  const relHolds = (u, rel, v) => { const d = qs(u, v).n; return rel === "lt" ? d < 0 : rel === "le" ? d <= 0 : rel === "gt" ? d > 0 : rel === "ge" ? d >= 0 : d === 0; };
 
   /* the value of a side: a × the letter + b */
   function lin(ts){
@@ -452,13 +464,21 @@
     return { a, b };
   }
   const valAt = (ts, x) => { const r = lin(ts); return qa(qm(r.a, x), r.b); };
-  /* the answers: one number, every number, or none */
+  /* the answers: one number, every number, or none; for an inequality, the boundary x and the sign of "x rel boundary" */
   function solveSet(eq){
     const l = lin(eq.L), r = lin(eq.R), a = qs(l.a, r.a), b = qs(r.b, l.b);
+    if(eq.rel){
+      if(qz(a)) return relHolds(ZERO, eq.rel, b) ? { all:true } : { none:true };
+      return { x:qdv(b, a), rel:a.n > 0 ? eq.rel : FLIPR[eq.rel] };
+    }
     if(qz(a)) return qz(b) ? { all:true } : { none:true };
     return { x:qdv(b, a) };
   }
-  const trueAt = (eq, x) => qeq(valAt(eq.L, x), valAt(eq.R, x));
+  const trueAt = (eq, x) => eq.rel ? relHolds(valAt(eq.L, x), eq.rel, valAt(eq.R, x)) : qeq(valAt(eq.L, x), valAt(eq.R, x));
+  /* two lines with the same answers (the same number, or the same run of numbers) */
+  const sameSet = (A, B) => !!A && !!B && (A.all ? !!B.all : A.none ? !!B.none : !!B.x && qeq(A.x, B.x) && (A.rel || "") === (B.rel || ""));
+  /* × or ÷ by a negative: an inequality's sign turns round */
+  const isFlip = mv => !!mv && (mv.k === "mul" || mv.k === "div") && qv(mv.v) < 0;
 
   /* a side with no 0 left over (a side of nothing is 0) */
   const tidyS = ts => { const o = ts.filter(t => !(t.t === "n" && qz(t.c)) && !(t.t === "x" && qz(t.c))); return o.length ? o : [N(0)]; };
@@ -496,14 +516,14 @@
   }
   const needCol = ts => ts.filter(t => t.t === "x").length > 1 || ts.filter(t => t.t === "n").length > 1;
   function applyMove(eq, mv){
-    const both = f => ({ L:f(eq.L), R:f(eq.R) });
+    const both = (f, turn) => { const o = { L:f(eq.L), R:f(eq.R) }; if(eq.rel) o.rel = turn ? FLIPR[eq.rel] : eq.rel; return o; };
     switch(mv.k){
       case "add": return both(ts => addTerm(ts, mv.x ? X(mv.v) : N(mv.v)));
-      case "mul": case "lcd": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, mv.v))));
-      case "div": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, qdv(ONE, mv.v)))));
+      case "mul": case "lcd": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, mv.v))), qv(mv.v) < 0);
+      case "div": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, qdv(ONE, mv.v)))), qv(mv.v) < 0);
       case "exp": return both(expandS);
       case "col": return both(collectS);
-      case "swap": return { L:eq.R.map(cloneT), R:eq.L.map(cloneT) };
+      case "swap": { const o = { L:eq.R.map(cloneT), R:eq.L.map(cloneT) }; if(eq.rel) o.rel = FLIPR[eq.rel]; return o; }
     }
     return cloneE(eq);
   }
@@ -630,7 +650,11 @@
   }
   const termH = (t, first) => first ? (negT(t) ? "−" : "") + absTermH(t) : `<span class="op">${negT(t) ? "−" : "+"}</span>${absTermH(t)}`;
   const sideH = ts => ts.map((t, i) => termH(t, !i)).join("");
-  const eqH = e => `${sideH(e.L)}<span class="op">=</span>${sideH(e.R)}`;
+  /* the sign between the sides: = or an inequality's < ≤ > ≥ (HTML escapes < and >) */
+  const RELS = { lt:"<", le:"≤", gt:">", ge:"≥" }, RELH = { lt:"&lt;", le:"≤", gt:"&gt;", ge:"≥" };
+  const relS = e => e && e.rel ? RELS[e.rel] : "=";
+  const relH = e => e && e.rel ? RELH[e.rel] : "=";
+  const eqH = e => `${sideH(e.L)}<span class="op">${relH(e)}</span>${sideH(e.R)}`;
   /* plain text (to compare questions, and for Your own) */
   function absTermT(t){
     if(t.t === "n") return numT(qab(t.c));
@@ -640,7 +664,7 @@
     return `${k === 1 ? (t.top.length > 1 ? "(" + sideT(t.top) + ")" : sideT(t.top)) : k + "(" + sideT(t.top) + ")"}/${t.d}`;
   }
   const sideT = ts => ts.map((t, i) => i ? (negT(t) ? " − " : " + ") + absTermT(t) : (negT(t) ? "−" : "") + absTermT(t)).join("");
-  const eqT = e => `${sideT(e.L)} = ${sideT(e.R)}`;
+  const eqT = e => `${sideT(e.L)} ${relS(e)} ${sideT(e.R)}`;
   /* board tokens: a string (letters are drawn italic), { fr:[a, b] }, { frt:[[top], [bottom]] } */
   function absNumK(r){ const a = qab(r); return a.d === 1 ? [String(a.n)] : useDec(a) ? [decS(a)] : [{ fr:[String(a.n), String(a.d)] }]; }
   function absTermK(t){
@@ -702,10 +726,11 @@
   const KINDS = {
     1:[["two", "Two steps"], ["neg", "A negative x-term"], ["brk", "Brackets"], ["both", "x on both sides"], ["bbrk", "Brackets, x on both sides"], ["always", "Always or never true"], ["mix", "A mix"]],
     2:[["over", "x over a number"], ["one", "One fraction"], ["cross", "A fraction each side"], ["two", "Two fractions"], ["mix", "A mix"]],
-    3:[["words", "Word problems"], ["formula", "Formulas"], ["mix", "A mix"]]
+    3:[["words", "Word problems"], ["formula", "Formulas"], ["mix", "A mix"]],
+    4:[["two", "Two steps"], ["neg", "A negative x-term (turn the sign)"], ["brk", "Brackets"], ["both", "x on both sides"], ["frac", "A fraction"], ["mix", "A mix"]]
   };
   const SHORT = { two:"Two steps", neg:"Negative x-term", brk:"Brackets", both:"x on both sides", bbrk:"Brackets, both sides", always:"Always or never", over:"x over a number", one:"One fraction",
-    cross:"A fraction each side", two2:"Two fractions", words:"Word problem", formula:"Formula" };
+    cross:"A fraction each side", two2:"Two fractions", words:"Word problem", formula:"Formula", frac:"A fraction" };
   const nz = (a, b) => { let v = 0; while(v === 0) v = rnd(a, b); return v; };
   const sgnR = (a, b) => (Math.random() < .5 ? -1 : 1) * rnd(a, b);
   /* the answer: whole numbers above 0, some negative, or some fractions too */
@@ -793,6 +818,46 @@
     if(a === 0 || c === 0 || Math.abs(a) > 14 || Math.abs(c) > 14) return null;
     if(r < .7) return { eq:{ L:[F(1, [X(1), N(a)], b), F(1, [X(1), N(c)], d)], R:[N(m1 + m2)] } };
     return { eq:{ L:[F(1, [X(1), N(a)], b), F(-1, [X(1), N(c)], d)], R:[N(m1 - m2)] } };
+  }
+
+  /* ---------------- inequalities (tab 4): the same kinds of equation with < ≤ > ≥ ----------------
+     A negative x-term or a negative bracket means × or ÷ by a negative on the way, so the sign turns round. */
+  const RELK = ["lt", "le", "gt", "ge"];
+  function make4(kind, set){
+    const rel = pick(RELK), x = pickX(set, 1, 10);
+    let xv = Q(x);
+    if(kind === "two"){
+      const a = rnd(2, 9);
+      if(wantFrac(set)){ let p = 0; while(p === 0 || p % a === 0) p = sgnR(1, 3 * a); xv = Q(p, a); }
+      const b = sgnR(1, 15), c = qa(qm(Q(a), xv), Q(b)), r = Math.random();
+      if(r < .62) return { eq:{ L:[X(a), N(b)], R:[N(c)], rel } };
+      if(r < .78 && b > 0) return { eq:{ L:[N(b), X(a)], R:[N(c)], rel } };
+      return { eq:{ L:[N(c)], R:[X(a), N(b)], rel } };
+    }
+    if(kind === "neg"){
+      const r = Math.random();
+      if(r < .2){ const b = rnd(2, 20), c = b - x; return { eq:{ L:[N(b), X(-1)], R:[N(c)], rel } }; }
+      const a = rnd(2, 9), b = rnd(4, 30), c = b - a * x;
+      return r < .7 ? { eq:{ L:[N(b), X(-a)], R:[N(c)], rel } } : { eq:{ L:[X(-a), N(b)], R:[N(c)], rel } };
+    }
+    if(kind === "brk"){
+      const a = rnd(2, 6) * (Math.random() < .45 ? -1 : 1); let b = 0; while(b === 0 || x + b === 0) b = sgnR(1, 8);
+      if(Math.random() < .6) return { eq:{ L:[B(a, [X(1), N(b)])], R:[N(a * (x + b))], rel } };
+      const e = sgnR(1, 10);
+      return { eq:{ L:[B(a, [X(1), N(b)]), N(e)], R:[N(a * (x + b) + e)], rel } };
+    }
+    if(kind === "both"){
+      let a = rnd(2, 9), c = rnd(2, 9); while(c === a) c = rnd(2, 9);
+      const b = sgnR(1, 15), d = a * x + b - c * x;
+      if(d === 0) return null;
+      return Math.random() < .75 ? { eq:{ L:[X(a), N(b)], R:[X(c), N(d)], rel } } : { eq:{ L:[N(b), X(a)], R:[N(d), X(c)], rel } };
+    }
+    /* a fraction: x over a number, a binomial over a number, or minus x over a number */
+    const r = Math.random(), a = rnd(2, 6);
+    if(r < .4){ const m = pickX(set, 1, 8), b = sgnR(1, 10); return { eq:{ L:[F(1, [X(1)], a), N(b)], R:[N(m + b)], rel }, xv:a * m }; }
+    if(r < .72){ const m = rnd(1, 9), b = a * m - x; if(b === 0 || Math.abs(b) > 15) return null; return { eq:{ L:[F(1, [X(1), N(b)], a)], R:[N(m)], rel } }; }
+    const m = pickX(set, 1, 6), b = sgnR(1, 10);
+    return { eq:{ L:[F(-1, [X(1)], a), N(b)], R:[N(b - m)], rel } };
   }
 
   /* ---------------- word problems: a story, a bar model, an equation ----------------
@@ -916,6 +981,10 @@
         const k = kind === "mix" ? wpick([["over", 22], ["one", 28], ["cross", 22], ["two", 28]]) : kind;
         const r = make2(k, set); if(!r) continue;
         q = { tab:2, kind:k, eq:r.eq, v:"x" };
+      } else if(tab === 4){
+        const k = kind === "mix" ? wpick([["two", 22], ["neg", 26], ["brk", 20], ["both", 18], ["frac", 14]]) : kind;
+        const r = make4(k, set); if(!r) continue;
+        q = { tab:4, kind:k, eq:r.eq, v:"x" };
       } else {
         const k = kind === "mix" ? (Math.random() < .55 ? "words" : "formula") : kind;
         if(k === "words"){ const sid = pick(STORY_KEYS); const st = STORIES[sid](); q = { tab:3, kind:"words", sid, st, eq:st.eq, v:"x" }; }
@@ -932,13 +1001,14 @@
     const set = solveSet(q.eq);
     if(q.kind === "always"){ if(!set.all && !set.none) return { ok:false, why:"notAlways" }; }
     else if(!set.x) return { ok:false, why:set.all ? "all" : "none" };
+    if(q.tab === 4 && (!q.eq.rel || !solved(P.lines[P.lines.length - 1]))) return { ok:false, why:"broken" };
     if(P.moves.length > 9) return { ok:false, why:"long" };
     let big = false;
     P.lines.forEach(e => e.L.concat(e.R).forEach(function walk(t){ const cs = t.t === "b" ? [t.k] : t.t === "f" ? [t.k] : [t.c]; cs.forEach(c => { if(Math.abs(c.n) > (q.tab === 3 ? 99999 : 999) || c.d > 60) big = true; }); if(t.in) t.in.forEach(walk); if(t.top) t.top.forEach(walk); }));
     if(big) return { ok:false, why:"big" };
     if(set.x && Math.abs(qv(set.x)) > 60) return { ok:false, why:"big" };
-    /* every line of the working has the same answer */
-    if(set.x && !P.lines.every(e => trueAt(e, set.x))) return { ok:false, why:"broken" };
+    /* every line of the working has the same answer (an inequality: the same run of numbers) */
+    if(q.eq.rel ? !P.lines.every(e => sameSet(solveSet(e), set)) : set.x && !P.lines.every(e => trueAt(e, set.x))) return { ok:false, why:"broken" };
     if(eqH(q.eq).length > 900) return { ok:false, why:"long" };
     return { ok:true };
   }
@@ -952,23 +1022,27 @@
         altMoves(P.lines[i]).forEach(m => {
           const ch = {}; for(let j = 0; j < i; j++) ch[j] = P.moves[j]; ch[i] = m;
           const A = pathOf(q.eq, ch), end = A.lines[A.lines.length - 1];
-          if(!A.ok || !solved(end) || !qeq(solveSet(end).x || ZERO, set.x) || A.moves.length > P.moves.length + 3) return;
+          if(!A.ok || !solved(end) || !sameSet(solveSet(end), set) || A.moves.length > P.moves.length + 3) return;
           const fr = A.lines.some(e => e.L.concat(e.R).some(t => (t.t === "n" || t.t === "x") && t.c.d > 1));
           if(fr && !(q.tab === 1 && (q.kind === "two" || q.kind === "neg" || q.kind === "own"))) return;
-          const sc = (fr ? 4 : 0) + Math.abs(A.moves.length - P.moves.length) + i * .5;
+          /* an inequality: the best other way is the one that turns the sign when the plan doesn't, or avoids it when the plan does */
+          const turn = q.tab === 4 && negMoves(P) !== negMoves(A) ? -3 : 0;
+          const sc = (fr ? 4 : 0) + Math.abs(A.moves.length - P.moves.length) + i * .5 + turn;
           if(sc < best){ best = sc; alt = { at:i, mv:m, path:A, fr }; }
         });
       }
     }
     return { set, x0:set.x || null, plan:P, alt };
   }
+  const negMoves = P => P.moves.some(isFlip);
   const DEFAULTQ = {
     1:() => ({ tab:1, kind:"two", eq:{ L:[X(3), N(4)], R:[N(19)] }, v:"x" }),
     2:() => ({ tab:2, kind:"two", eq:{ L:[F(1, [X(1), N(2)], 3), F(1, [X(1), N(1)], 4)], R:[N(5)] }, v:"x" }),
     3:() => { const st = { text:"Three whole numbers in a row add to 72. What are they?", let:"the smallest number", eq:{ L:[X(1), B(1, [X(1), N(1)]), B(1, [X(1), N(2)])], R:[N(72)] },
       bars:{ parts:[{ lab:"1st", segs:[{ k:"x" }] }, { lab:"2nd", segs:[{ k:"x" }, { k:"n", v:1 }] }, { lab:"3rd", segs:[{ k:"x" }, { k:"n", v:2 }] }], total:72 },
       ans:v => `The numbers are ${v}, ${v + 1} and ${v + 2}.`, check:v => `${v} + ${v + 1} + ${v + 2} = 72`, x:23 };
-      return { tab:3, kind:"words", sid:"consec", st, eq:st.eq, v:"x" }; }
+      return { tab:3, kind:"words", sid:"consec", st, eq:st.eq, v:"x" }; },
+    4:() => ({ tab:4, kind:"neg", eq:{ L:[N(15), X(-3)], R:[N(6)], rel:"ge" }, v:"x" })
   };
 
 
@@ -976,13 +1050,13 @@
      STATE AND SETTINGS
      ===================================================================== */
   const STORE = "mmt.keepItTrue.v1";
-  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", ans:"neg", dnl:true, chk:true, paths:true, mis:false },
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", ans:"neg", dnl:true, chk:true, paths:true, mis:false, why:true },
     q:null, R:null, P:null, ch:{}, step:0, pr:1, tw:null };
   try {
     const sv = JSON.parse(localStorage.getItem(STORE) || "null");
     if(sv && sv.set) Object.assign(S.set, sv.set);
   } catch(e){}
-  const TABS = [1, 2, 3];
+  const TABS = [1, 2, 3, 4];
   if(!TABS.includes(S.set.tab)) S.set.tab = 1;
   if(!["pos", "neg", "frac"].includes(S.set.ans)) S.set.ans = "neg";
   /* a link may open a tab for this visit only: it is not saved over the teacher's own choice */
@@ -1056,15 +1130,19 @@
     const q = S.q, ids = ["card"], M = MOVES();
     BR = bridgeOf(); DN = BR >= 0 ? dnlPlace(BR) : null;
     if(q.tab < 3) ids.push(BR >= 0 ? "dnl" : "see");
+    else if(q.tab === 4) ids.push("test");
     else if(story()) ids.push("let", "bar", "eq");
     else { ids.push("frm", "sub"); if(needTidy()) ids.push("tidy"); }
+    let why = false;
     M.forEach((mv, i) => {
       if(BR >= 0 && i === BR) ids.push("fade");
       if(mv.k === "lcd") ids.push("lcd" + i);
       ids.push("m" + i);
+      /* the first time the sign turns round: why (the half-turn) */
+      if(q.tab === 4 && S.set.why && !why && isFlip(mv)){ ids.push("why"); why = true; }
     });
     if(S.set.chk) ids.push("check");
-    if(S.set.mis && q.tab < 3 && misOf()) ids.push("mis");
+    if(S.set.mis && q.tab !== 3 && misOf()) ids.push("mis");
     if(S.set.paths && otherPath()) ids.push("paths");
     ids.push("ans");
     IDX = {}; ids.forEach((id, i) => { IDX[id] = i; });
@@ -1080,8 +1158,8 @@
   const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
   /* which move comes next from a step (or −1) */
   function nextMoveAt(k){
-    const a = ST[k], b = ST[k + 1];
-    if(!a || !b || /^lcd/.test(a.id)) return -1;
+    const a = ST[k], b = ST[k + 1] && ST[k + 1].id === "why" ? ST[k + 2] : ST[k + 1];
+    if(!a || !b || /^lcd/.test(a.id) || a.id === "why") return -1;
     const m = /^(?:m|lcd)(\d+)$/.exec(b.id);
     return m ? +m[1] : -1;
   }
@@ -1090,6 +1168,13 @@
   const sideNumH = ts => numH(valAt(ts, X0()));
   /* the words for a move: what it undoes, and why */
   function moveTip(i){
+    const t = moveTip0(i), L = LINES()[i], mv = MOVES()[i];
+    if(!L.rel) return t;
+    if(isFlip(mv)) return t + ` <b>${mv.k === "div" ? "Dividing" : "Multiplying"} by a negative turns the sign round</b>: ${MX(relH(L))} becomes ${MX(relH(LINES()[i + 1]))}, or the numbers that make it true would change.`;
+    if(mv.k === "swap") return `Write ${LV(xv())} on the left. ${MX(eqH(L))} says the same as ${MX(eqH(LINES()[i + 1]))}: when the sides swap, the sign turns round with them.`;
+    return t;
+  }
+  function moveTip0(i){
     const L = LINES()[i], mv = MOVES()[i], v = xv(), x = LV(v), mine = S.ch[i] != null;
     const pre = mine ? "<b>Your move.</b> " : "";
     const a = mv.v ? qab(mv.v) : ONE;
@@ -1119,6 +1204,11 @@
     if(id === "card") return { t:"The question", tip:"", dur:1500 };
     if(id === "see") return q.tab === 2 ? { t:"Keep it true", tip:`An equation is true for its answer. Clear the fractions first, then every move is done to both sides, so every line stays true.`, dur:1300 }
       : { t:"Keep it true", tip:`An equation is true for its answer. Every move is done to both sides, so every line stays true and has the same answer.`, dur:1300 };
+    if(id === "test"){
+      const T = testNums(), L0 = LINES()[0], say = k => { const xq = Q(k), l = valAt(L0.L, xq), r = valAt(L0.R, xq), ok = trueAt(L0, xq); return `${x} = ${MX(numH(xq))} gives ${MX(numH(l) + " " + relH(L0) + " " + numH(r))}: ${ok ? "true" : "false"}`; };
+      return { t:"Which numbers make it true?", tip:`Try numbers in it. ${say(T.inn)}; ${say(T.out)}. Not one answer this time: a whole run of numbers works. Solving finds where the run starts.`, dur:2200 };
+    }
+    if(id === "why"){ const W = whyNums(); return { t:"Why the sign turns round", tip:`Take ${MX(W.a + " &lt; " + W.b)}. Multiply both by −1: ${MX("−" + W.a)} and ${MX("−" + W.b)}, and now ${MX("−" + W.a + " &gt; −" + W.b)}. × (−1) is a half-turn of the number line about 0, so the order turns round. ${W.mv.k === "div" ? "÷" : "×"} ${MX("(" + numT(W.mv.v) + ")")} is ${W.mv.k === "div" ? "÷" : "×"} ${MX(numT(qab(W.mv.v)))} (which keeps the order) and × (−1), so the sign must turn round too.`, dur:2800 }; }
     if(id === "dnl") return { t:"One point on the line", tip:`The double number line from Stage 4: ${MX(sideH(LINES()[0].L))} and ${MX(sideH(LINES()[0].R))} are the same point, the left side above and the right side below.`, dur:1500 };
     if(id === "fade") return { t:"Over to the working", tip:BR > 0 ? "The line showed it: the same move on both lines keeps them equal. From here each move is written under both sides instead." :
       "The next move is hard to draw on the line, so from here each move is written under both sides: the same move on both, as on the line.", dur:1500 };
@@ -1126,13 +1216,17 @@
       const i = +m[1], ds = [...new Set(denomsOf(LINES()[i]))];
       return { t:"The lowest common denominator", tip:`The bottoms are ${listAnd(ds.map(String))}. The smallest number they all divide into is ${MOVES()[i].v.n}.`, dur:1400 };
     }
-    if((m = /^m(\d+)$/.exec(id))){ const i = +m[1]; return { t:moveSay(MOVES()[i]), tip:moveTip(i), dur:MOVES()[i].k === "lcd" ? 2000 : 1800 }; }
+    if((m = /^m(\d+)$/.exec(id))){ const i = +m[1], mv = MOVES()[i]; return { t:moveSay(mv) + (q.tab === 4 && isFlip(mv) ? ", and turn the sign round" : ""), tip:moveTip(i), dur:q.tab === 4 && isFlip(mv) ? 5200 : mv.k === "lcd" ? 2000 : 1800 }; }
     if(id === "let") return { t:`Let ${x} be …`, tip:`Choose the unknown: let ${x} be ${q.st.let}.`, dur:1300 };
     if(id === "bar") return { t:"Draw it", tip:q.st.bars.rows ? "A bar for each plan: after the right number of days the two bars are the same length." : q.st.bars.take ? "A bar model of the story: what is taken away comes off the end." : "A bar model of the story: the parts add to the total.", dur:1500 };
     if(id === "eq") return { t:"Write the equation", tip:"Read the bars from left to right: they make the equation.", dur:1500 };
     if(id === "frm") return { t:"The formula", tip:`${itH(q.fo.given)}. Find ${LV(q.fo.letter)}, ${q.fo.what.replace(/\bx\b/g, LV("x"))}.`, dur:1300 };
     if(id === "sub") return { t:"Substitute", tip:`Put each number in place of its letter. One letter is left, ${LV(q.fo.letter)}: that is the equation to solve.`, dur:1500 };
     if(id === "tidy") return { t:"Tidy it", tip:`${MX(itH(subStr(q.fo.sub.R)))} is written ${MX(sideH(q.eq.R))}.`, dur:1300 };
+    if(id === "check" && q.tab === 4){
+      const T = testNums(), b = X0(), L0 = LINES()[0], vb = valAt(L0.L, b), st = strictR(S.R.set.rel);
+      return { t:"Still true?", tip:`Put numbers into the first inequality. ${x} = ${MX(numH(b))} makes both sides ${MX(numH(vb))}: it is the boundary, and ${st ? `${relH(L0)} needs more than equal, so it is <b>not</b> included` : `${relH(L0)} allows equal, so it <b>is</b> included`}. ${x} = ${MX(numH(Q(T.inn)))} works; ${x} = ${MX(numH(Q(T.out)))} doesn't.`, dur:2400 };
+    }
     if(id === "check"){
       if(isAlways()) return S.R.set.all ? { t:"Still true?", tip:`Try any numbers in the first equation: both sides always come to the same.`, dur:2000 }
         : { t:"Still true?", tip:`Try any numbers in the first equation: the two sides are never equal.`, dur:2000 };
@@ -1141,8 +1235,11 @@
       return { t:"Still true?", tip:`Put ${x} = ${MX(numH(X0()))} into the first equation: both sides come to ${MX(numH(val))}. Any other number breaks it.`, dur:2200 };
     }
     if(id === "mis"){ const M = misOf(); return { t:"The tempting mistake", tip:M ? M.say : "", dur:1800 }; }
+    if(id === "paths" && q.tab === 4){ const O = otherPath(), fa = O && negMoves(O.A), fb = O && negMoves(O.B);
+      return { t:"Many paths, one answer", tip:O && fa !== fb ? `One way ${fa ? "divides by a negative and turns the sign round" : "keeps the x-term positive, so the sign never turns"}; the other ${fb ? "divides by a negative and turns the sign" : "moves the x-term so it stays positive, and the sign never turns"}. The same numbers either way.` :
+        O && O.mine ? "Your moves and the planned moves: different working, the same numbers. Every line kept it true." : "A different first move: different working, the same numbers. Every line keeps it true.", dur:2000 }; }
     if(id === "paths"){ const O = otherPath(); return { t:"Many paths, one answer", tip:O && O.mine ? "Your moves and the planned moves: different working, the same answer. Every line kept it true." : "A different first move: different working, the same answer. Every line keeps it true.", dur:1800 }; }
-    if(id === "ans") return { t:"The answer", tip:ansTip(), dur:1300 };
+    if(id === "ans") return { t:q.tab === 4 ? "Graph the answer" : "The answer", tip:ansTip(), dur:q.tab === 4 ? 1800 : 1300 };
     return { t:"", tip:"", dur:1200 };
   }
   const listAnd = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
@@ -1150,6 +1247,10 @@
   function denomsOf(e){ const o = []; e.L.concat(e.R).forEach(t => { if(t.t === "f") o.push(t.d); else if((t.t === "x" || t.t === "n") && t.c.d > 1) o.push(t.c.d); }); return o; }
   function ansTip(){
     const q = S.q, x = LV(xv());
+    if(q.tab === 4){
+      const st = S.R.set, b = numH(st.x), lt = st.rel === "lt" || st.rel === "le";
+      return `${MX(x + " " + RELH[st.rel] + " " + b)}: every number ${lt ? "less than" : "greater than"} ${MX(b)}${strictR(st.rel) ? "" : `, and ${MX(b)} itself`}. ${strictR(st.rel) ? `An <b>open</b> circle at ${MX(b)}: it is not included.` : `A <b>closed</b> circle at ${MX(b)}: it is included.`} The arrow shows the run carries on for ever.`;
+    }
     if(isAlways()) return S.R.set.all ? `It ends with a true statement that has no ${x} in it: it is true for <b>every</b> number.` : `It ends with a false statement that has no ${x} in it: <b>no</b> number makes it true.`;
     const xh = MX(`${x} = ${numH(X0())}`);
     if(story()) return `${xh}. ${q.st.ans(qv(X0()))}`;
@@ -1158,6 +1259,7 @@
   }
   /* the tempting mistake: a move done to one side only, or not to every term */
   function misOf(){
+    if(S.q.tab === 4) return misSign();
     const q = S.q, P = S.R.plan, mv = P.moves[0], L0 = P.lines[0], x0 = X0();
     if(!mv || !x0) return null;
     const v = xv(), x = LV(v);
@@ -1186,6 +1288,32 @@
     if(trueAt(wrong, x0)) return null;
     return { wrong, say, kind, mv };
   }
+  /* an inequality's tempting mistake: dividing (or multiplying) by a negative and keeping the sign */
+  function misSign(){
+    const P = S.R.plan, j = P.moves.findIndex(isFlip);
+    if(j < 0 || !S.R.x0) return null;
+    const Lj = P.lines[j], mv = P.moves[j], right = P.lines[j + 1], wrong = { L:right.L.map(cloneT), R:right.R.map(cloneT), rel:Lj.rel };
+    const wset = solveSet(wrong), L0 = P.lines[0];
+    /* a number the wrong answer lets in that the first inequality doesn't */
+    let t = null;
+    for(let d = 1; d <= 8 && t == null; d++) for(const k of [Math.round(qv(S.R.x0)) + d, Math.round(qv(S.R.x0)) - d]) if(t == null && trueAt(wrong, Q(k)) && !trueAt(L0, Q(k))) t = k;
+    if(t == null || !wset.x) return null;
+    const x = LV(xv()), tq = Q(t), l = valAt(L0.L, tq), r = valAt(L0.R, tq);
+    const say = `${moveSay(mv)} and keep the sign: ${MX(eqH(wrong))}. Try ${x} = ${MX(numH(tq))}: it fits ${MX(eqH(wrong))}, but the first inequality says ${MX(numH(l) + " " + relH(L0) + " " + numH(r))}: not true. ${mv.k === "div" ? "Dividing" : "Multiplying"} by a negative turns the sign round.`;
+    return { wrong, say, kind:"sign", mv, j, t, right };
+  }
+  /* numbers to try: one in the run, one out of it (not the boundary) */
+  function testNums(){
+    const st = S.R.set, b = qv(st.x), lt = st.rel === "lt" || st.rel === "le";
+    const below = Math.ceil(b) - 1, above = Math.floor(b) + 1;
+    return lt ? { inn:below, out:above } : { inn:above, out:below };
+  }
+  /* the half-turn: two numbers and where × or ÷ by the negative sends them */
+  function whyNums(){
+    const mv = MOVES().find(isFlip) || { k:"mul", v:Q(-1) }, k = isInt(mv.v) ? Math.abs(mv.v.n) : 2;
+    const a = Math.max(1, Math.min(k, 4)), b = a + 3;
+    return { a:String(a), b:String(b), av:a, bv:b, mv };
+  }
   /* the second path for "many paths, one answer" */
   function otherPath(){
     const P = S.P, R = S.R;
@@ -1208,7 +1336,7 @@
   }
   function buildWork(){
     const q = S.q, L = LINES(), M = MOVES(), rows = [];
-    const eqRow = (s, a, b, e, cls) => rows.push({ s, a, b, cls:cls || "", eq:true, html:`<div class="cL">${sideH(e.L)}</div><div class="cE">=</div><div class="cR">${sideH(e.R)}</div>` });
+    const eqRow = (s, a, b, e, cls, fl) => rows.push({ s, a, b, cls:cls || "", eq:true, html:`<div class="cL">${sideH(e.L)}</div><div class="cE${fl ? " flipR" : ""}">${relH(e)}</div><div class="cR">${sideH(e.R)}</div>` });
     const strRow = (s, a, b, ps, cls) => rows.push({ s, a, b, cls:cls || "", eq:true, html:`<div class="cL">${fpH(ps.L)}</div><div class="cE">=</div><div class="cR">${fpH(ps.R)}</div>` });
     const note = (s, a, b, h, cls) => rows.push({ s, a, b, cls:cls || "", html:`<div class="wN">${h}</div>` });
     if(story()){ note("let", .3, .9, `Let ${LV(xv())} = ${q.st.let}.`); eqRow("eq", .3, .9, L[0]); }
@@ -1216,15 +1344,19 @@
       strRow("frm", .3, .9, q.fo.f);
       if(needTidy()){ strRow("sub", .3, .9, q.fo.sub); eqRow("tidy", .3, .9, L[0]); }
       else eqRow("sub", .3, .9, L[0]);
-    } else eqRow(BR >= 0 ? "dnl" : "see", 0, .1, L[0]);
+    } else eqRow(q.tab === 4 ? "test" : BR >= 0 ? "dnl" : "see", 0, .1, L[0]);
     M.forEach((mv, i) => {
       const c = changedSides(L[i], L[i + 1], mv);
       rows.push({ s:"m" + i, a:.1, b:.45, cls:"mvR", html:`<div class="cL mvR">${c.L ? pillH(mv) : ""}</div><div class="cE mvR">${c.E ? pillH(mv) : ""}</div><div class="cR mvR">${c.R ? pillH(mv) : ""}</div>` });
-      eqRow("m" + i, .45, 1, L[i + 1]);
+      eqRow("m" + i, .45, 1, L[i + 1], "", !!L[i].rel && (isFlip(mv) || mv.k === "swap"));
     });
     if(IDX.check != null){
       const x0 = X0(), x = LV(xv());
-      if(isAlways()) note("check", .2, .8, CHK().map(c => `${x} = ${numH(c.x)}: ${MX(numH(c.l) + (c.ok ? " = " : " ≠ ") + numH(c.r))}`).join("<br>") + `<br>${S.R.set.all ? "<b>always equal</b>" : "<b>never equal</b>"}`, S.R.set.all ? "" : "bad");
+      if(q.tab === 4){
+        const T = testNums(), L0 = L[0], one = k => { const xq = Q(k), ok = trueAt(L0, xq); return `${x} = ${numH(xq)}: ${MX(numH(valAt(L0.L, xq)) + " " + relH(L0) + " " + numH(valAt(L0.R, xq)))} ${ok ? "<b>✓</b>" : "<b class=\"no\">✗</b>"}`; };
+        note("check", .2, .8, `Check in the first line. ${x} = ${MX(numH(x0))}: both sides ${MX(numH(valAt(L0.L, x0)))}, the boundary (${strictR(S.R.set.rel) ? "not included" : "included"}).<br>${one(T.inn)} &nbsp; ${one(T.out)}`);
+      }
+      else if(isAlways()) note("check", .2, .8, CHK().map(c => `${x} = ${numH(c.x)}: ${MX(numH(c.l) + (c.ok ? " = " : " ≠ ") + numH(c.r))}`).join("<br>") + `<br>${S.R.set.all ? "<b>always equal</b>" : "<b>never equal</b>"}`, S.R.set.all ? "" : "bad");
       else if(story()) note("check", .2, .8, `Check: ${MX(itH(q.st.check(qv(x0))))} <b>✓</b>`);
       else if(formula()) note("check", .2, .8, `Check: ${MX(itH(q.fo.check(qv(x0) === Math.round(qv(x0)) ? qv(x0) : x0)))} <b>✓</b>`);
       else {
@@ -1233,8 +1365,9 @@
         note("check", .2, .8, `Check ${x} = ${MX(numH(x0))}: ` + (lx && rx ? `${sd(L0.L, true)} and ${sd(L0.R, true)}` : lx ? `${MX(subSideH(L0.L, x0) + " = " + numH(valAt(L0.L, x0)))}` : `${MX(numH(valAt(L0.L, x0)) + " = " + subSideH(L0.R, x0))}`) + ` <b>✓</b>`);
       }
     }
-    if(IDX.mis != null){ const Mi = misOf(); if(Mi) note("mis", .3, .8, `<span class="misC">✗ ${MX(eqH(Mi.wrong))}</span> &nbsp;one side only is not a move: it isn't true any more.`.replace("one side only is not a move", Mi.kind === "one" ? "one side only" : Mi.kind === "exp" ? "only the first term" : "only the fractions"), "bad misL"); }
-    if(story()) note("ans", .3, .9, `<b>${q.st.ans(qv(X0()))}</b>`);
+    if(IDX.mis != null){ const Mi = misOf(); if(Mi) note("mis", .3, .8, Mi.kind === "sign" ? `<span class="misC">✗ ${MX(eqH(Mi.wrong))}</span> &nbsp;the sign kept: the numbers changed.` : `<span class="misC">✗ ${MX(eqH(Mi.wrong))}</span> &nbsp;one side only is not a move: it isn't true any more.`.replace("one side only is not a move", Mi.kind === "one" ? "one side only" : Mi.kind === "exp" ? "only the first term" : "only the fractions"), "bad misL"); }
+    if(q.tab === 4) note("ans", .3, .9, `<b>${MX(LV(xv()) + " " + RELH[S.R.set.rel] + " " + numH(X0()))}</b>: ${strictR(S.R.set.rel) ? "an open circle" : "a closed circle"} at ${MX(numH(X0()))}, the arrow ${S.R.set.rel === "lt" || S.R.set.rel === "le" ? "to the left" : "to the right"}.`);
+    else if(story()) note("ans", .3, .9, `<b>${q.st.ans(qv(X0()))}</b>`);
     else if(formula()) note("ans", .3, .9, `<b>${ansWords()}</b>`);
     else if(isAlways()) note("ans", .3, .9, S.R.set.all ? `<b>True for every number.</b>` : `<b>Never true: no number works.</b>`, S.R.set.all ? "" : "bad");
     WL = rows;
@@ -1283,7 +1416,7 @@
     const id = ST[S.step] ? ST[S.step].id : "card", fin = id === "ans", m = introM();
     let cur = -1;
     WL.forEach((r, i) => {
-      const a = i === 0 && (r.s === "see" || r.s === "dnl") ? (m >= .3 ? 1 : 0) : stepA(r.s, r.a, r.b);
+      const a = i === 0 && (r.s === "see" || r.s === "dnl" || r.s === "test") ? (m >= .3 ? 1 : 0) : stepA(r.s, r.a, r.b);
       r.els.forEach(el => { el.style.opacity = a.toFixed(3); el.style.transform = a < 1 ? `translateY(${((1 - a) * 6).toFixed(1)}px)` : ""; });
       if(a > .5 && r.eq) cur = i;
       if(r.s === "mis") r.els.forEach(el => el.classList.toggle("past", IDX.mis != null && S.step > IDX.mis));
@@ -1310,8 +1443,8 @@
   const RATC = "#1d4ed8", RATF = "#dbeafe", IRRC = "#0f766e", IRRF = "#ccfbf1";
   const MISC = "#dc2626", MISF = "#fee2e2";
   const TILE = { f:"#fde68a", s:"#d97706", t:"#92400e" }, ONEC = "#16a34a";
-  const NUMK = ["x", "y", "x0", "y0", "x1", "y1", "w", "hh", "h", "r", "o", "sw", "dr", "sc", "ang", "f", "lw", "v", "lp", "hl", "cur", "st", "fl", "cx", "rpx", "val", "val0", "val1", "rr", "dg", "u", "n", "strike", "lf", "ht", "pw", "ph"];
-  const DEF = { o:1, sc:1, dr:1, hl:0, v:0, lp:0, cur:0, st:0, fl:0, dg:0 };
+  const NUMK = ["x", "y", "x0", "y0", "x1", "y1", "w", "hh", "h", "r", "o", "sw", "dr", "sc", "ang", "f", "lw", "v", "lp", "hl", "cur", "st", "fl", "cx", "rpx", "val", "val0", "val1", "rr", "dg", "u", "n", "strike", "lf", "ht", "pw", "ph", "fx"];
+  const DEF = { o:1, sc:1, dr:1, hl:0, v:0, lp:0, cur:0, st:0, fl:0, dg:0, fx:1 };
   function E(tag, at, p){ const e = document.createElementNS(NS, tag); for(const k in at) if(at[k] != null) e.setAttribute(k, at[k]); if(p) p.appendChild(e); return e; }
   const put = (m, o) => { m.set(o.id, o); return o; };
 
@@ -1483,7 +1616,9 @@
     const opS = op.toFixed(3);
     switch(o.k){
       case "m": {
-        const gg = E("g", { opacity:opS }, g);
+        /* fx: turned round a vertical line through x (an inequality sign turning round: < becomes >) */
+        const fx = o.fx == null ? 1 : o.fx, tr = Math.abs(fx - 1) > 1e-3 ? `translate(${o.x.toFixed(1)},0) scale(${(Math.sign(fx) * Math.max(.02, Math.abs(fx))).toFixed(3)},1) translate(${(-o.x).toFixed(1)},0)` : null;
+        const gg = E("g", { opacity:opS, transform:tr }, g);
         if(o.hl > .01 || o.box){
           const W = mW(o.toks, o.h), x = o.anchor === "middle" ? o.x - W / 2 : o.anchor === "end" ? o.x - W : o.x, ph = o.h * (o.tall || (o.toks.some(t => t && (t.fr || t.frt)) ? 2.45 : 1.55));
           E("rect", { x:(x - o.h * .42).toFixed(1), y:(o.y - ph / 2).toFixed(1), width:(W + o.h * .84).toFixed(1), height:ph.toFixed(1), rx:(ph * .28).toFixed(1),
@@ -1546,6 +1681,16 @@
         E("polyline", { points:pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill:"none", stroke:o.col || PUR, "stroke-width":(o.sw || 2.4).toFixed(2), "stroke-linecap":"round", "stroke-linejoin":"round",
           "stroke-dasharray":o.dash ? "7 5" : null, opacity:opS }, g);
         if(dr > .96){ const a = pts[pts.length - 2], b = pts[pts.length - 1]; arrowHead(g, b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), Math.max(7, (o.sw || 2.4) * 3.4), o.col || PUR, opS); }
+        break;
+      }
+      case "turnA": {
+        /* a curved arrow over a sign: "turn it round" */
+        const dr = clamp(o.dr == null ? 1 : o.dr, 0, 1); if(dr < .02) break;
+        const n = 24, pts = [];
+        for(let i = 0; i <= n * dr; i++){ const t = Math.PI * (1 - i / n); pts.push([o.x + Math.cos(t) * o.r, o.y - Math.sin(t) * o.r * .62]); }
+        if(pts.length < 2) break;
+        E("polyline", { points:pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill:"none", stroke:o.col || PUR, "stroke-width":(o.sw || 2.4).toFixed(2), "stroke-linecap":"round", opacity:opS }, g);
+        if(dr > .95){ const a = pts[pts.length - 2], b = pts[pts.length - 1]; arrowHead(g, b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), Math.max(7, (o.sw || 2.4) * 3.2), o.col || PUR, opS); }
         break;
       }
       case "arc": { const gg = E("path", { d:`M${(o.x + o.r).toFixed(1)},${o.y.toFixed(1)}A${o.r.toFixed(1)},${o.r.toFixed(1)} 0 0 0 ${o.x.toFixed(1)},${(o.y - o.r).toFixed(1)}`, fill:"none", stroke:o.col || INK, "stroke-width":(o.sw || 1.6).toFixed(2), opacity:opS }, g); break; }
@@ -1622,6 +1767,11 @@
     if(ph === "br"){ const dh = clamp(H * .45, 150, 330); return { dnl:{ x0:p, x1:W - p, y0:p, y1:p + dh }, win:{ x0:p, x1:W - p, y0:p + dh + G.fs * .4, y1:H - p - G.res } }; }
     if(ph === "t3"){ const th = clamp(H * (formula() ? .42 : .4), 120, 290); return { top:{ x0:p, x1:W - p, y0:p, y1:p + th }, win:{ x0:p, x1:W - p, y0:p + th + G.fs * .3, y1:H - p - G.res } }; }
     if(ph === "end") return { win:{ x0:p, x1:W - p, y0:p, y1:H - p } };
+    if(ph === "iq" || ph === "iqend"){
+      /* an inequality: the working above, the line of numbers that make it true below (the graph, at the end, larger) */
+      const th = ph === "iq" ? clamp(G.fs * 4.3, 76, 122) : clamp(H * .4, 96, 230), yb = H - p - (ph === "iq" ? G.res : 0);
+      return { win:{ x0:p, x1:W - p, y0:p, y1:yb - th - G.fs * .25 }, tl:{ x0:p, x1:W - p, y0:yb - th, y1:yb } };
+    }
     if(ph === "t3end"){ const th = clamp(H * .46, 130, 320); return { top:{ x0:p, x1:W - p, y0:p, y1:p + th }, win:{ x0:p, x1:W - p, y0:p + th + G.fs * .3, y1:H - p } }; }
     return { win:full };
   }
@@ -1663,7 +1813,12 @@
       const col = o.mono ? INK : null;
       const fr = j === c ? { y:yy + h * .55 } : null;
       add({ id:"L" + j, k:"m", toks:m.tl, x:ex - .75 * h, y:yy, h, anchor:"end", col:col || BLU, o:op, from:fr }, o.dl, o.de);
-      add({ id:"E" + j, k:"m", toks:["="], x:ex, y:yy, h, anchor:"middle", col:MUTED, o:op, from:fr }, o.dl, o.de);
+      const fl = o.flip && o.flip.j === j ? o.flip : null;
+      if(fl){
+        /* the sign as it was: kept (wrong), then turning round */
+        add({ id:"Ef" + j, k:"m", toks:[RELS[LINES()[j - 1].rel]], x:ex, y:yy, h, anchor:"middle", col:fl.state === "wrong" ? RED : PUR, o:op, fx:fl.state === "turn" ? -1 : 1, from:fr }, o.dl, o.de);
+        if(fl.state === "turn") add({ id:"Ta" + j, k:"turnA", x:ex, y:yy - h * .5, r:h * .6, col:PUR, sw:Math.max(2, h * .07), from:{ dr:0 } }, .05, .75);
+      } else add({ id:"E" + j, k:"m", toks:[relS(LINES()[j])], x:ex, y:yy, h, anchor:"middle", col:MUTED, o:op, from:fr }, o.dl, o.de);
       add({ id:"R" + j, k:"m", toks:m.tr, x:ex + .75 * h, y:yy, h, anchor:"start", col:col || GRN, o:op, from:fr }, o.dl, o.de);
       if(j === 0 && c === 0 && o.caps){
         const cy = yy + m.tall * h / 2 + h * .5, ch = clamp(h * .34, 9, 14);
@@ -1945,6 +2100,7 @@
   /* ---------------- the tempting mistake ---------------- */
   function addMis(add){
     const M = misOf(); if(!M) return;
+    if(M.kind === "sign"){ addMis4(add, M); return; }
     const fs = G.fs, W = G.W, H = G.H, p = G.pad, v = xv(), x0 = X0();
     const wl = sideK(M.wrong.L), wr = sideK(M.wrong.R), m0 = LM[0];
     const units = Math.max(m0.wl, mW(wl, 1)) + Math.max(m0.wr, mW(wr, 1)) + 1.5;
@@ -1976,7 +2132,7 @@
     const O = otherPath(); if(!O) return;
     const fs = G.fs, W = G.W, H = G.H, p = G.pad, gap = fs * 1.2;
     const cols = [{ P:O.A, t:O.mine ? "Your moves" : "One way", x0:p, x1:W / 2 - gap / 2 }, { P:O.B, t:O.mine ? "The planned moves" : "Another way", x0:W / 2 + gap / 2, x1:W - p }];
-    const metrics = P => P.lines.map(e => { const tl = sideK(e.L), tr = sideK(e.R); return { tl, tr, wl:mW(tl, 1), wr:mW(tr, 1), tall:hasFr(tl) || hasFr(tr) ? 2.4 : 1.4 }; });
+    const metrics = P => P.lines.map(e => { const tl = sideK(e.L), tr = sideK(e.R); return { e, tl, tr, wl:mW(tl, 1), wr:mW(tr, 1), tall:hasFr(tl) || hasFr(tr) ? 2.4 : 1.4 }; });
     const ms = cols.map(c => metrics(c.P));
     const hT = clamp(fs * .85, 11, 20);
     let h = 99;
@@ -1995,7 +2151,7 @@
         y += r.tall * h / 2;
         const last = j === m.length - 1, d0 = .1 + .2 * ci + .5 * j / m.length, d1 = Math.min(1, d0 + .3);
         add({ id:`pt${ci}L${j}`, k:"m", toks:r.tl, x:ex - .75 * h, y, h, anchor:"end", col:BLU }, d0, d1);
-        add({ id:`pt${ci}E${j}`, k:"m", toks:["="], x:ex, y, h, anchor:"middle", col:MUTED }, d0, d1);
+        add({ id:`pt${ci}E${j}`, k:"m", toks:[relS(r.e)], x:ex, y, h, anchor:"middle", col:j && r.e.rel && P.lines[j - 1].rel !== r.e.rel ? PUR : MUTED }, d0, d1);
         add({ id:`pt${ci}R${j}`, k:"m", toks:r.tr, x:ex + .75 * h, y, h, anchor:"start", col:GRN }, d0, d1);
         if(last){ const x0 = ex - .75 * h - r.wl * h - h * .4, x1 = ex + .75 * h + r.wr * h + h * .4, hh = r.tall * h + h * .3; add({ id:`pt${ci}B`, k:"rect", x:x0, y:y - hh / 2, w:x1 - x0, hh, rx:hh * .25, fill:GREENF, stroke:GREEN, sw:2, z:-1 }, d0, d1); }
         y += r.tall * h / 2;
@@ -2013,10 +2169,131 @@
     add({ id:"ptMid", k:"line", x0:W / 2, x1:W / 2, y0:p, y1:H - p, col:"#e2e8f0", sw:2 }, .1, .4);
   }
 
+  /* ---------------- inequalities (tab 4) ---------------- */
+  /* the numbers that make it true: a dot at each whole number, green when it works (and, at the end, the graph) */
+  function addTL(add, box, o){
+    const st = S.R.set; if(!st || !st.x) return;
+    const fs = G.fs, W = box.x1 - box.x0, b = qv(st.x), c = Math.round(b);
+    const n = W > 640 ? 7 : W > 430 ? 5 : 4, lo = c - n, hi = c + n, pad = fs * .6;
+    const u = (W - 2 * pad) / (hi - lo + 1), X = k => box.x0 + pad + (k - lo + .5) * u;
+    const graph = o.mode === "graph", test = o.mode === "test", v = xv(), big = graph && box.y1 - box.y0 > 130;
+    const lf = clamp(Math.min(fs * (big ? .8 : .7), u * .44), 9, big ? 19 : 15), dr = clamp(u * (big ? .2 : .16), 4, big ? 12 : 9), capH = clamp(fs * .6, 10, 14);
+    const ay = big ? box.y0 + (box.y1 - box.y0) * .6 : box.y1 - lf * 1.75 - dr * .6, x0 = X(lo) - u * .5, x1 = X(hi) + u * .5;
+    add({ id:"tlA", k:"line", x0, x1, y0:ay, y1:ay, col:LINE, sw:2 }, test ? .05 : null, test ? .3 : null);
+    add({ id:"tlC", k:"u", t:graph ? "the answer on a number line" : "which numbers make it true?", x:box.x0 + 2, y:box.y0 + capH * .8, h:capH, col:MUTED, wt:850, anchor:"start" }, .1, .4);
+    const every = u >= lf * 1.9 ? 1 : 2;
+    for(let k = lo; k <= hi; k++){
+      const x = X(k), ok = trueAt(o.eq, Q(k)), t = (k - lo) / (hi - lo + 1);
+      add({ id:"tlK" + k, k:"line", x0:x, x1:x, y0:ay - 4, y1:ay + 4, col:LINE, sw:1.4 }, test ? .05 : null, test ? .3 : null);
+      if((k - lo) % every === 0) add({ id:"tlN" + k, k:"m", toks:[k < 0 ? "−" + Math.abs(k) : String(k)], x, y:ay + dr + lf * .85, h:lf, anchor:"middle", col:MUTED }, test ? .05 : null, test ? .3 : null);
+      const dl = test ? .22 + .62 * t : null, de = test ? dl + .12 : null, fade = graph ? .28 : 1;
+      add({ id:"tG" + k, k:"circ", x, y:ay, r:dr, fill:"#22c55e", stroke:GREEN, sw:1.6, o:ok ? fade : 0, z:1 }, dl, de);
+      add({ id:"tW" + k, k:"circ", x, y:ay, r:dr, fill:"#fff", stroke:"#fca5a5", sw:1.6, o:ok ? 0 : fade, z:1 }, dl, de);
+      if(o.mode === "wrong" && o.ref && ok !== trueAt(o.ref, Q(k))) add({ id:"tM" + k, k:"circ", x, y:ay, r:dr * 1.75, stroke:RED, sw:2.2, z:2 }, .1, .5);
+      if(o.ring === k) add({ id:"tR" + k, k:"circ", x, y:ay, r:dr * 1.8, stroke:RED, sw:2.6, z:2 }, .4, .8);
+    }
+    const capR = (id, t, col) => add({ id, k:"u", t, x:box.x1 - 2, y:box.y0 + capH * .8, h:capH, col, wt:900, anchor:"end" }, .15, .5);
+    if(o.mode === "wrong") capR("tlSw", "sign kept: some numbers changed!", RED);
+    else if(o.mode === "turn") capR("tlSt", "sign turned round: the same numbers again", PUR);
+    else if(o.mode === "dots" && o.c > 0) capR("tlS" + o.c, `line ${o.c + 1}: the same numbers`, GREEN);
+    if(graph){
+      const lt = st.rel === "lt" || st.rel === "le", xb = box.x0 + pad + (b - lo + .5) * u, sw = clamp(dr * 1.05, 4, 9);
+      add({ id:"tRay", k:"line", x0:xb, x1:lt ? x0 - 2 : x1 + 2, y0:ay, y1:ay, col:GREEN, sw, head:sw * 2.6, z:2, from:{ dr:0 } }, .25, .8);
+      add({ id:"tB", k:"circ", x:xb, y:ay, r:dr * 1.35, fill:strictR(st.rel) ? "#fff" : GREEN, stroke:GREEN, sw:3, z:3 }, .1, .35);
+      const lab = [v, " " + RELS[st.rel] + " ", ...(st.x.n < 0 ? ["−"] : []), ...absNumK(st.x)];
+      const lh = clamp(lf * (big ? 1.6 : 1.25), 11, big ? 34 : 20);
+      add({ id:"tBl", k:"m", toks:lab, x:clamp(xb, box.x0 + mW(lab, lh) / 2 + 4, box.x1 - mW(lab, lh) / 2 - 4), y:ay - dr * 1.35 - lh * (hasFr(lab) ? 1.15 : .8), h:lh, anchor:"middle", col:GREEN, halo:1, z:3 }, .45, .9);
+    }
+  }
+  /* why the sign turns round: × (−1) is a half-turn of the number line about 0 */
+  function addWhy(add, ph){
+    const W = G.W, H = G.H, p = G.pad, fs = G.fs, mv = MOVES().find(isFlip) || { k:"mul", v:Q(-1) };
+    const k = isInt(mv.v) ? Math.abs(mv.v.n) : 2, a = Math.max(1, Math.min(k, 4)), b = a + 3;
+    const m = b + 1, u = (W - 2 * p - fs * 2) / (2 * m + 1), X = t => W / 2 + t * u, ay = H * .62;
+    const lf = clamp(Math.min(fs * .62, u * .5), 8, 16), dr = clamp(u * .2, 5, 10), th = Math.min(fs * 1.5, (W - 2 * p) / 9);
+    add({ id:"wyA", k:"line", x0:X(-m - .5), x1:X(m + .5), y0:ay, y1:ay, col:LINE, sw:2.2 });
+    for(let t = -m; t <= m; t++){
+      add({ id:"wyK" + t, k:"line", x0:X(t), x1:X(t), y0:ay - 4, y1:ay + 4, col:LINE, sw:1.4 });
+      if(u >= lf * 1.9 || t % 2 === 0) add({ id:"wyN" + t, k:"m", toks:[t < 0 ? "−" + Math.abs(t) : String(t)], x:X(t), y:ay + lf * 1.3, h:lf, anchor:"middle", col:t === 0 ? INK : MUTED });
+    }
+    /* the arcs and the line through 0 stay under the caption */
+    const room = ay - (p + th * 2.25 + fs * 1.1) - lf, htb = Math.max(lf * 1.5, Math.min(b * u * .62, room)), hta = htb * a / b;
+    add({ id:"wyZ", k:"line", x0:X(0), x1:X(0), y0:ay - Math.max(htb + lf * .6, 20), y1:ay + 8, col:"#cbd5e1", sw:1.6, dash:"5 5" }, .1, .5);
+    const dot = (id, t, col, op, dl) => add({ id, k:"circ", x:X(t), y:ay, r:dr, fill:col, stroke:"#fff", sw:2, o:op, z:2 }, dl, dl == null ? null : dl + .2);
+    const lab = (id, t, txt, col, op, dl) => add({ id, k:"m", toks:[txt], x:X(t), y:ay - dr - lf * 1.1, h:lf * 1.1, anchor:"middle", col, o:op, halo:1, z:2 }, dl, dl == null ? null : dl + .2);
+    const s1 = [String(a), "  <  ", String(b)], s2 = ["−" + a, "  >  ", "−" + b];
+    dot("wyDa", a, BLU, ph ? .3 : 1); dot("wyDb", b, GRN, ph ? .3 : 1);
+    lab("wyLa", a, String(a), BLU, ph ? .3 : 1); lab("wyLb", b, String(b), GRN, ph ? .3 : 1);
+    add({ id:"wyS1", k:"m", toks:s1, x:W / 2, y:p + th * .9, h:th, anchor:"middle", col:INK }, .05, .4);
+    if(ph >= 1){
+      add({ id:"wyHa", k:"hop", x0:X(a), x1:X(-a), y:ay, up:-1, ht:hta, col:PUR, dash:true, from:{ dr:0 } }, .05, .7);
+      add({ id:"wyHb", k:"hop", x0:X(b), x1:X(-b), y:ay, up:-1, ht:htb, col:PUR, dash:true, from:{ dr:0 } }, .05, .7);
+      dot("wyDa2", -a, BLU, 1, .6); dot("wyDb2", -b, GRN, 1, .6);
+      lab("wyLa2", -a, "−" + a, BLU, 1, .6); lab("wyLb2", -b, "−" + b, GRN, 1, .6);
+      const cap = [{ w:"× (−1): a half-turn about 0" }];
+      add({ id:"wyC", k:"m", toks:cap, x:W / 2, y:p + th * 2.25, h:Math.min(fs * .9, (W - 2 * p) / mW(cap, 1)), anchor:"middle", col:PUR }, .1, .5);
+    }
+    if(ph >= 2){
+      add({ id:"wyS2", k:"m", toks:s2, x:W / 2, y:ay + lf * 3.4 + th * .6, h:th, anchor:"middle", col:PUR, box:1, bf:"#f5f3ff", bs:"#c4b5fd" }, .05, .5);
+      const cap2 = [{ w:"the order turned round, so the sign turns round" }];
+      add({ id:"wyC2", k:"m", toks:cap2, x:W / 2, y:Math.min(H - p - fs * .6, ay + lf * 3.4 + th * 1.75), h:Math.min(fs * .78, (W - 2 * p) / mW(cap2, 1)), anchor:"middle", col:MUTED }, .3, .7);
+    }
+  }
+  /* still true? put the boundary, a number in the run and one outside into the first inequality */
+  function addCheck4(add){
+    const L0 = LINES()[0], fs = G.fs, W = G.W, H = G.H, p = G.pad, v = xv(), st = S.R.set, T = testNums(), cx = W / 2;
+    const row = (id, t, col, extra, ok) => { const xq = typeof t === "number" ? Q(t) : t, l = valAt(L0.L, xq), r = valAt(L0.R, xq), good = trueAt(L0, xq);
+      return { id, toks:[v + " = " + numT(xq) + ":   ", numT(l), extra ? "  =  " : "  " + RELS[L0.rel] + "  ", numT(r), ...(extra ? [{ w:"   " + extra }] : [])], col, ok:ok === false ? null : good }; };
+    const rows = [row("ckB", st.x, AMB, strictR(st.rel) ? "the boundary: not included" : "the boundary: included", false), row("ckI", T.inn, GRN), row("ckO", T.out, RED)];
+    const L0w = mW(LM[0].tl, 1) + mW(LM[0].tr, 1) + 1.5, h0 = Math.min(fs * 1.5, (W - 2 * p - fs) / L0w);
+    const title = [{ w:"Put numbers into the first inequality" }], th = Math.min(fs * .95, (W - 2 * p) / mW(title, 1));
+    const tlb = { x0:p, x1:W - p, y0:H - p - Math.min(122, fs * 4.3), y1:H - p };
+    let y = p + th * .8;
+    add({ id:"ckT", k:"m", toks:title, x:cx, y, h:th, anchor:"middle", col:MUTED }, .25, .5);
+    y += th * .8 + LM[0].tall * h0 * .5 + fs * .3;
+    const ex0 = cx - L0w * h0 / 2 + (mW(LM[0].tl, 1) + .75) * h0;
+    add({ id:"L0", k:"m", toks:LM[0].tl, x:ex0 - .75 * h0, y, h:h0, anchor:"end", col:BLU });
+    add({ id:"E0", k:"m", toks:[relS(L0)], x:ex0, y, h:h0, anchor:"middle", col:MUTED });
+    add({ id:"R0", k:"m", toks:LM[0].tr, x:ex0 + .75 * h0, y, h:h0, anchor:"start", col:GRN });
+    y += LM[0].tall * h0 * .5;
+    const per = (tlb.y0 - fs * .4 - y) / rows.length;
+    rows.forEach((r, i) => {
+      const h = Math.min(fs * 1.3, per / 2.3, (W - 2 * p - fs * 3.2) / Math.max(1, mW(r.toks, 1))), yy = y + per * (i + .5);
+      add({ id:r.id, k:"m", toks:r.toks, x:cx, y:yy, h, anchor:"middle", col:r.col }, .3 + .16 * i, .6 + .16 * i);
+      if(r.ok != null){ const bx = cx + mW(r.toks, h) / 2 + h * 1.05; add({ id:r.id + "b", k:"badge", x:bx, y:yy, r:h * .55, t:r.ok ? "✓" : "✗", col:r.ok ? GRN : RED, fill:r.ok ? GREENF : REDF }, .45 + .16 * i, .75 + .16 * i); }
+    });
+    addTL(add, tlb, { eq:L0, mode:"dots", c:0 });
+  }
+  /* the tempting mistake: the sign kept */
+  function addMis4(add, M){
+    const fs = G.fs, W = G.W, H = G.H, p = G.pad, v = xv(), L = S.R.plan.lines, Lj = L[M.j];
+    const tj = [sideK(Lj.L), sideK(Lj.R)], tw = [sideK(M.wrong.L), sideK(M.wrong.R)];
+    const units = Math.max(mW(tj[0], 1), mW(tw[0], 1)) + Math.max(mW(tj[1], 1), mW(tw[1], 1)) + 1.5;
+    const tlb = { x0:p, x1:W - p, y0:H - p - Math.min(122, fs * 4.3), y1:H - p };
+    const h = Math.min(fs * 1.6, (W - 2 * p - fs * 2) / units), cx = W / 2, wl = Math.max(mW(tj[0], 1), mW(tw[0], 1));
+    const ex = cx - units * h / 2 + (wl + .75) * h, tall = hasFr(tj[0]) || hasFr(tj[1]) ? 2.5 : 1.42;
+    const y0 = p + tall * h * .5 + fs * .3, yP = y0 + tall * h * .5 + h * .7, y1 = yP + h * .75 + h * .71;
+    add({ id:"mjL", k:"m", toks:tj[0], x:ex - .75 * h, y:y0, h, anchor:"end", col:BLU });
+    add({ id:"mjE", k:"m", toks:[relS(Lj)], x:ex, y:y0, h, anchor:"middle", col:MUTED });
+    add({ id:"mjR", k:"m", toks:tj[1], x:ex + .75 * h, y:y0, h, anchor:"start", col:GRN });
+    const ph = clamp(h * .44, 9, 24), toks = moveK(M.mv);
+    add({ id:"mPl", k:"pill", x:ex - .75 * h - mW(tj[0], h) / 2, y:yP, h:ph, toks }, .05, .4);
+    add({ id:"mPr", k:"pill", x:ex + .75 * h + mW(tj[1], h) / 2, y:yP, h:ph, toks }, .05, .4);
+    add({ id:"mL", k:"m", toks:tw[0], x:ex - .75 * h, y:y1, h, anchor:"end", col:RED }, .3, .7);
+    add({ id:"mE", k:"m", toks:[relS(M.wrong)], x:ex, y:y1, h, anchor:"middle", col:RED }, .3, .7);
+    add({ id:"mR", k:"m", toks:tw[1], x:ex + .75 * h, y:y1, h, anchor:"start", col:RED }, .3, .7);
+    add({ id:"mX", k:"cross", x:ex + .75 * h + mW(tw[1], h) + h * .9, y:y1, r:h * .32, col:RED, sw:3.4 }, .55, .8);
+    const L0 = L[0], tq = Q(M.t), ck = [{ w:"Try " }, v + " = " + numT(tq), { w:": it fits that, but the first line says  " }, numT(valAt(L0.L, tq)), " " + RELS[L0.rel] + " ", numT(valAt(L0.R, tq)), { w:"  — not true" }];
+    const ch = Math.min(fs * 1.0, (W - 2 * p - fs) / mW(ck, 1));
+    add({ id:"mC", k:"m", toks:ck, x:cx, y:Math.min(tlb.y0 - ch * 1.4, y1 + h * .75 + fs * 1.3), h:ch, anchor:"middle", col:RED, box:1, bf:"#fff1f2", bs:"#fca5a5" }, .6, .95);
+    addTL(add, tlb, { eq:L0, mode:"dots", c:0, ring:M.t });
+  }
+
   /* ---------------- the keyframes of every step ---------------- */
   function sc(f){ const s = scener(null); f(s.add); return s.m; }
   function phaseAt(k){
     if(S.q.tab === 3) return "t3";
+    if(S.q.tab === 4) return "iq";
     if(BR >= 0 && IDX.fade != null && k < IDX.fade) return "br";
     return "full";
   }
@@ -2030,6 +2307,7 @@
         if(story()) addLet(add, B.top, false);
       }
       addWin(add, B.win, c, o);
+      if(B.tl) addTL(add, B.tl, (o && o.tl) || { eq:LINES()[c], mode:"dots", c });
     });
   }
   function buildTL(){
@@ -2038,6 +2316,16 @@
       const id = st.id; let m;
       const ph = phaseAt(k);
       if(id === "card") return;
+      if(id === "test"){ TL[k] = [{ p:1, sc:workScene(0, "iq", { caps:true, tl:{ eq:LINES()[0], mode:"test", c:0 } }) }]; return; }
+      if(id === "why"){ TL[k] = [{ p:.3, sc:sc(a => addWhy(a, 0)) }, { p:.8, sc:sc(a => addWhy(a, 1)) }, { p:1, sc:sc(a => addWhy(a, 2)) }]; return; }
+      if((m = /^m(\d+)$/.exec(id)) && S.q.tab === 4 && isFlip(MOVES()[+m[1]])){
+        /* the sign turns round: kept, the numbers change; turned, the same numbers again */
+        const i = +m[1], L = LINES(), wrong = { L:L[i + 1].L, R:L[i + 1].R, rel:L[i].rel };
+        const kept = workScene(i + 1, "iq", { flip:{ j:i + 1, state:"wrong" }, tl:{ eq:wrong, ref:L[i + 1], mode:"wrong", c:i + 1 } });
+        const turned = workScene(i + 1, "iq", { flip:{ j:i + 1, state:"turn" }, tl:{ eq:L[i + 1], mode:"turn", c:i + 1 } });
+        TL[k] = [{ p:.24, sc:workScene(i, "iq", { pill:i }) }, { p:.46, sc:kept }, { p:.6, sc:kept }, { p:.82, sc:turned }, { p:.91, sc:turned }, { p:1, sc:workScene(i + 1, "iq", {}) }];
+        return;
+      }
       if(id === "see") TL[k] = [{ p:1, sc:workScene(0, ph, { caps:true }) }];
       else if(id === "dnl") TL[k] = [{ p:1, sc:workScene(0, "br", { caps:false }) }];
       else if(id === "fade") TL[k] = [{ p:1, sc:workScene(BR, "full", { dl:.22, de:1 }) }];
@@ -2056,7 +2344,8 @@
         if(S.q.tab === 3){
           const line = story() ? [S.q.st.check(qv(X0())), "  ✓"] : [S.q.fo.check(qv(X0()) === Math.round(qv(X0())) ? qv(X0()) : X0()), "  ✓"];
           TL[k] = [{ p:1, sc:workScene(n, "t3end", { top:{ vals:true, chips:false, sub:false, line, lineCol:GREEN, lineId:"chk" } }) }];
-        } else TL[k] = [{ p:1, sc:sc(addCheck) }];
+        } else if(S.q.tab === 4) TL[k] = [{ p:1, sc:sc(addCheck4) }];
+        else TL[k] = [{ p:1, sc:sc(addCheck) }];
       }
       else if(id === "mis") TL[k] = [{ p:1, sc:sc(addMis) }];
       else if(id === "paths") TL[k] = [{ p:1, sc:sc(addPaths) }];
@@ -2065,7 +2354,8 @@
           const words = story() ? S.q.st.ans(qv(X0())) : null;
           const line = story() ? [{ w:words }] : formula() ? ansToks() : null;
           TL[k] = [{ p:1, sc:workScene(n, "t3end", { ans:true, top:{ vals:true, chips:false, sub:false, line, lineCol:GREEN, lineId:"ansL" } }) }];
-        } else TL[k] = [{ p:1, sc:workScene(n, "end", { ans:true }) }];
+        } else if(S.q.tab === 4) TL[k] = [{ p:1, sc:workScene(n, "iqend", { ans:true, tl:{ eq:LINES()[n], mode:"graph", c:n } }) }];
+        else TL[k] = [{ p:1, sc:workScene(n, "end", { ans:true }) }];
       }
     });
   }
@@ -2136,6 +2426,7 @@
   function showAll(){ closeMvOwn(); S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
   const realMoves = () => MOVES().filter(m => m.k !== "swap" && m.k !== "col").length;
   function paintTag(){
+    if(S.q.tab === 4){ const tg = $("outTag"); tg.textContent = "MA5-EQU-P-01"; tg.className = "typeTag purple"; tg.title = "Path: Equations B. Solve linear inequalities and graph their solutions on a number line"; return; }
     const q = S.q, path = q.tab === 2 && (q.kind === "two" || q.kind === "cross") || (q.tab < 3 && realMoves() > 3);
     const tag = $("outTag");
     tag.textContent = path ? "MA5-EQU-P-02" : "MA5-EQU-C-01";
@@ -2264,7 +2555,8 @@
   const ICO = {
     1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h6M4 16h6M14 8h6M14 16h6"/><path d="M7 11.2v1.6M17 11.2v1.6"/></svg>`,
     2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h7M5 7.5h3M5 16.5h3"/><path d="M14 12h7M16 7.5h3M16 16.5h3"/></svg>`,
-    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="6" height="5" rx="1"/><rect x="8.5" y="6" width="6" height="5" rx="1"/><rect x="14.5" y="6" width="7" height="5" rx="1"/><path d="M2.5 15h19M2.5 13.5v3M21.5 13.5v3"/></svg>`
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="6" height="5" rx="1"/><rect x="8.5" y="6" width="6" height="5" rx="1"/><rect x="14.5" y="6" width="7" height="5" rx="1"/><path d="M2.5 15h19M2.5 13.5v3M21.5 13.5v3"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17h19M6 15.5v3M12 15.5v3M18 15.5v3"/><circle cx="8" cy="9.5" r="2.4"/><path d="M10.4 9.5H20.5M18 7l2.5 2.5L18 12"/></svg>`
   };
   const kindName = q => { const r = (KINDS[q.tab] || []).find(k => k[0] === q.kind); return q.kind === "own" ? "Your own" : r ? r[1] : ""; };
   function paintCard(){
@@ -2273,16 +2565,16 @@
     slot.classList.toggle("story", story());
     if(story()) $("qExp").innerHTML = q.st.text.replace(/</g, "&lt;");
     else if(formula()) $("qExp").innerHTML = `${fpH(q.fo.f.L)}<span class="op">=</span>${fpH(q.fo.f.R)}`;
-    else $("qExp").innerHTML = `<span class="sdL">${sideH(q.eq.L)}</span><span class="op">=</span><span class="sdR">${sideH(q.eq.R)}</span>`;
+    else $("qExp").innerHTML = `<span class="sdL">${sideH(q.eq.L)}</span><span class="op">${relH(q.eq)}</span><span class="sdR">${sideH(q.eq.R)}</span>`;
     $("qExp").classList.toggle("nw", !story());
     $("qFlyIn").innerHTML = $("qExp").innerHTML;
     $("qAva").innerHTML = ICO[q.tab];
-    const T = q.tab === 3 ? (story() ? ["A word problem", `Let ${LV(xv())} be the unknown, then write an equation`] : ["Use the formula", `Find ${LV(q.fo.letter)}, ${q.fo.what.replace(/\bx\b/g, LV("x"))}`]) :
+    const T = q.tab === 4 ? ["Solve the inequality", "Which numbers make it true?"] : q.tab === 3 ? (story() ? ["A word problem", `Let ${LV(xv())} be the unknown, then write an equation`] : ["Use the formula", `Find ${LV(q.fo.letter)}, ${q.fo.what.replace(/\bx\b/g, LV("x"))}`]) :
       q.kind === "always" ? ["Solve it, if you can", "Some equations are true for every number, and some for none"] :
       q.tab === 2 ? ["Solve", "Clear the fractions first"] : ["Solve", "Keep it true: the same move on both sides"];
     $("qTitle").innerHTML = T[0]; $("qSub").innerHTML = T[1];
     $("qTag").textContent = kindName(q);
-    $("qNote").innerHTML = q.tab === 3 ? (formula() ? `${itH(q.fo.given)}.` : "") : "Every move is done to both sides, so every line has the same answer.";
+    $("qNote").innerHTML = q.tab === 4 ? "Not one answer this time: a whole run of numbers. Every move keeps the same numbers." : q.tab === 3 ? (formula() ? `${itH(q.fo.given)}.` : "") : "Every move is done to both sides, so every line has the same answer.";
     $("qStart").innerHTML = "Start &#9656;";
   }
   function sizeVeil(){
@@ -2358,10 +2650,13 @@
      YOUR OWN: an equation to solve (tabs 1 and 2)
      ===================================================================== */
   function parseEq(raw){
-    let s = String(raw || "").replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "").toLowerCase();
-    if(!s) return { err:"Type an equation, like 3x + 4 = 19." };
-    const sides = s.split("=");
-    if(sides.length !== 2 || !sides[0] || !sides[1]) return { err:"Type one = sign, with something on each side." };
+    let s = String(raw || "").replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/=</g, "<=").replace(/=>/g, ">=").replace(/\s+/g, "").toLowerCase();
+    if(!s) return { err:S.set.tab === 4 ? "Type an inequality, like 3x + 4 < 19." : "Type an equation, like 3x + 4 = 19." };
+    const rels = s.match(/<=|>=|<|>|=/g) || [];
+    if(rels.length !== 1) return { err:"Type one sign, =, <, >, ≤ or ≥, with something on each side." };
+    const rel = { "<":"lt", "<=":"le", ">":"gt", ">=":"ge", "=":null }[rels[0]];
+    const sides = s.split(rels[0]);
+    if(sides.length !== 2 || !sides[0] || !sides[1]) return { err:"Type one sign, =, <, >, ≤ or ≥, with something on each side." };
     const lets = [...new Set((s.match(/[a-z]/g) || []))];
     if(!lets.length) return { err:"Put a letter in it, like x." };
     if(lets.length > 1) return { err:"Use one letter only." };
@@ -2411,10 +2706,13 @@
     let eq;
     try { eq = { L:side(sides[0]), R:side(sides[1]) }; } catch(e){ return { err:typeof e === "string" ? e : "Type an equation, like 3x + 4 = 19." }; }
     const keepV = FMT.v; FMT.v = v;
-    const q = { tab:S.set.tab === 2 ? 2 : 1, kind:"own", eq, v };
+    const hasFrac = eq.L.concat(eq.R).some(t => t.t === "f" || ((t.t === "n" || t.t === "x") && t.c.d > 1));
+    if(rel) eq.rel = rel;
+    const q = { tab:rel ? 4 : S.set.tab === 2 || (S.set.tab === 4 && hasFrac) ? 2 : 1, kind:"own", eq, v };
     const st = solveSet(eq);
+    if(rel && (st.all || st.none)){ FMT.v = keepV; return { err:st.all ? "That's true for every number: try one with a boundary." : "No number makes that true: try another." }; }
     if(st.all || st.none) q.kind = "always";
-    if(solved(eq)) { FMT.v = keepV; return { err:"That's already solved." }; }
+    if(solved(eq)) { FMT.v = keepV; return { err:rel ? "That's already solved: it's the answer." : "That's already solved." }; }
     FMT.v = keepV;
     return { q };
   }
@@ -2423,9 +2721,11 @@
   }
   const OWNEX = {
     1:["3x + 4 = 19", "20 − 3x = 2", "5(x + 6) − 7 = 63", "7x − 5 = 4x + 7", "2(x + 3) = 2x + 6"],
-    2:["x/4 + 3 = 7", "(x + 2)/3 = 5", "(2x − 1)/3 = 7", "x/4 = (x − 8)/2", "(x + 2)/3 + (x + 1)/4 = 5"]
+    2:["x/4 + 3 = 7", "(x + 2)/3 = 5", "(2x − 1)/3 = 7", "x/4 = (x − 8)/2", "(x + 2)/3 + (x + 1)/4 = 5"],
+    4:["3x + 4 < 19", "15 − 3x ≥ 6", "−2(x + 1) < 8", "5x − 3 > 2x + 9", "x/3 − 2 ≤ 5"]
   };
   const OWNKEYS = [["x", "x"], ["( )", "()"], ["/", "/"], ["+", " + "], ["−", " − "], ["=", " = "]];
+  const OWNKEYS4 = [["x", "x"], ["( )", "()"], ["/", "/"], ["+", " + "], ["−", " − "], ["<", " < "], [">", " > "], ["≤", " ≤ "], ["≥", " ≥ "]];
   function ownPreview(){
     const raw = $("ownIn").value, el = $("ownPv");
     if(!raw.trim()){ el.innerHTML = `<span class="pvE">an equation to solve</span>`; return; }
@@ -2434,10 +2734,10 @@
     const keep = FMT.v; FMT.v = r.q.v; el.innerHTML = eqH(r.q.eq); FMT.v = keep;
   }
   function paintOwn(){
-    const t = S.set.tab === 2 ? 2 : 1;
+    const t = S.set.tab === 2 ? 2 : S.set.tab === 4 ? 4 : 1;
     $("ownEx").innerHTML = OWNEX[t].map((s, i) => { const r = parseEq(s); const keep = FMT.v; FMT.v = r.q ? r.q.v : "x"; const h = r.q ? eqH(r.q.eq) : s; FMT.v = keep; return `<button class="chipBtn" type="button" data-i="${i}">${h}</button>`; }).join("");
     $("ownEx").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("ownIn").value = OWNEX[t][+b.dataset.i]; useOwn(); }));
-    $("ownKeys").innerHTML = OWNKEYS.map(([lab, ins]) => `<button class="kb" type="button" data-ins="${ins}">${lab === "x" ? "<i>x</i>" : lab}</button>`).join("");
+    $("ownKeys").innerHTML = (t === 4 ? OWNKEYS4 : OWNKEYS).map(([lab, ins]) => `<button class="kb" type="button" data-ins="${ins}">${lab === "x" ? "<i>x</i>" : lab.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</button>`).join("");
     $("ownKeys").querySelectorAll("button").forEach(b => {
       b.addEventListener("mousedown", e => e.preventDefault());
       b.addEventListener("click", () => {
@@ -2447,8 +2747,8 @@
         inp.focus(); ownPreview();
       });
     });
-    $("ownNote").innerHTML = t === 1 ? "Brackets, and the letter on both sides, are fine: 5(x + 6) − 7 = 63, 7x − 5 = 4x + 7." : "Fractions as (x + 2)/3 or x/4, with up to 4 terms on a side.";
-    $("ownTitle").textContent = "Your own equation";
+    $("ownNote").innerHTML = t === 1 ? "Brackets, and the letter on both sides, are fine: 5(x + 6) − 7 = 63, 7x − 5 = 4x + 7." : t === 4 ? "Use &lt;, &gt;, ≤ or ≥ (or type &lt;= and &gt;=): brackets, fractions and the letter on both sides are fine." : "Fractions as (x + 2)/3 or x/4, with up to 4 terms on a side.";
+    $("ownTitle").textContent = t === 4 ? "Your own inequality" : "Your own equation";
   }
   function openOwn(){
     if(S.set.tab === 3) return;
@@ -2526,8 +2826,8 @@
     const t = S.set.tab;
     $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
     $("kindSel").value = kindOf(t);
-    $("ansRow").hidden = t === 3; $("dnlRow").hidden = t !== 1; $("misRow").hidden = t === 3;
-    $("ownBtn").disabled = t === 3; $("ownBtn").title = t === 3 ? "Your own works on the first two tabs" : "Type your own equation (Y)";
+    $("ansRow").hidden = t === 3; $("dnlRow").hidden = t !== 1; $("misRow").hidden = t === 3; $("whyRow").hidden = t !== 4;
+    $("ownBtn").disabled = t === 3; $("ownBtn").title = t === 3 ? "Your own works on the other tabs" : t === 4 ? "Type your own inequality (Y)" : "Type your own equation (Y)";
     $("qOwn").textContent = t === 3 ? "An equation of your own" : "Your own";
   }
   function paintMode(){
@@ -2544,6 +2844,8 @@
   $("chkToggle").addEventListener("change", e => { S.set.chk = e.target.checked; save(); rework(); });
   $("pathsToggle").addEventListener("change", e => { S.set.paths = e.target.checked; save(); rework(); });
   $("misToggle").addEventListener("change", e => { S.set.mis = e.target.checked; save(); rework(); });
+  $("whyToggle").checked = S.set.why;
+  $("whyToggle").addEventListener("change", e => { S.set.why = e.target.checked; save(); rework(); });
 
   /* =====================================================================
      BOOT
@@ -2561,7 +2863,7 @@
       if(e.key === "m" || e.key === "M"){ const j = !S.tw && S.pr >= 1 ? nextMoveAt(S.step) : -1; if(j >= 0){ openMvOwn(j); return true; } }
       return false;
     },
-    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
   });
   window.addEventListener("resize", () => draw());
   if(window.ResizeObserver) new ResizeObserver(() => draw()).observe($("workCol"));
@@ -2572,7 +2874,7 @@
 
   window.__KIT__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; }, get TL(){ return TL; }, get BR(){ return BR; }, get DN(){ return DN; }, FMT,
-    Q, qv, lin, solveSet, trueAt, applyMove, plan, altMoves, pathOf, parseMove, parseEq, makeQ, okQ, derive, eqT, eqH, moveT, moveSay, misOf, otherPath, KINDS, frameSprites, genSet,
+    Q, qv, lin, solveSet, trueAt, sameSet, isFlip, testNums, whyNums, misSign, applyMove, plan, altMoves, pathOf, parseMove, parseEq, makeQ, okQ, derive, eqT, eqH, moveT, moveSay, misOf, otherPath, KINDS, frameSprites, genSet,
     setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, chooseMove, movesFor, openMvOwn, useMvOwn,
     shell:() => shell
   };

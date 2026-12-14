@@ -22,7 +22,7 @@
        { t:"x", c }                    c × the letter
        { t:"b", k, in:[terms] }        k(…): k a whole number, in = x and number terms
        { t:"f", k, top:[terms], d }    k × (top) ÷ d: k a whole number, d a whole number > 1
-     An equation is { L:[terms], R:[terms] }. A move is
+     An equation is { L:[terms], R:[terms] }; an inequality also has rel: "lt" <, "le" ≤, "gt" >, "ge" ≥. A move is
        { k:"add", v, x } (add v, or v × the letter, to both sides), { k:"mul", v }, { k:"div", v },
        { k:"lcd", v } (× v, every term), { k:"exp" } (expand), { k:"col" } (collect), { k:"swap" }.
      ===================================================================== */
@@ -48,7 +48,12 @@
   const B = (k, inn) => ({ t:"b", k:toQ(k), in:inn });
   const F = (k, top, d) => ({ t:"f", k:toQ(k), top, d });
   const cloneT = t => t.t === "b" ? { t:"b", k:t.k, in:t.in.map(cloneT) } : t.t === "f" ? { t:"f", k:t.k, top:t.top.map(cloneT), d:t.d } : { t:t.t, c:t.c };
-  const cloneE = e => ({ L:e.L.map(cloneT), R:e.R.map(cloneT) });
+  const cloneE = e => { const o = { L:e.L.map(cloneT), R:e.R.map(cloneT) }; if(e.rel) o.rel = e.rel; return o; };
+  /* an inequality's sign: turned round by × or ÷ a negative, and by swapping the sides */
+  const FLIPR = { lt:"gt", gt:"lt", le:"ge", ge:"le" };
+  const strictR = r => r === "lt" || r === "gt";
+  /* u rel v, exactly */
+  const relHolds = (u, rel, v) => { const d = qs(u, v).n; return rel === "lt" ? d < 0 : rel === "le" ? d <= 0 : rel === "gt" ? d > 0 : rel === "ge" ? d >= 0 : d === 0; };
 
   /* the value of a side: a × the letter + b */
   function lin(ts){
@@ -64,13 +69,21 @@
     return { a, b };
   }
   const valAt = (ts, x) => { const r = lin(ts); return qa(qm(r.a, x), r.b); };
-  /* the answers: one number, every number, or none */
+  /* the answers: one number, every number, or none; for an inequality, the boundary x and the sign of "x rel boundary" */
   function solveSet(eq){
     const l = lin(eq.L), r = lin(eq.R), a = qs(l.a, r.a), b = qs(r.b, l.b);
+    if(eq.rel){
+      if(qz(a)) return relHolds(ZERO, eq.rel, b) ? { all:true } : { none:true };
+      return { x:qdv(b, a), rel:a.n > 0 ? eq.rel : FLIPR[eq.rel] };
+    }
     if(qz(a)) return qz(b) ? { all:true } : { none:true };
     return { x:qdv(b, a) };
   }
-  const trueAt = (eq, x) => qeq(valAt(eq.L, x), valAt(eq.R, x));
+  const trueAt = (eq, x) => eq.rel ? relHolds(valAt(eq.L, x), eq.rel, valAt(eq.R, x)) : qeq(valAt(eq.L, x), valAt(eq.R, x));
+  /* two lines with the same answers (the same number, or the same run of numbers) */
+  const sameSet = (A, B) => !!A && !!B && (A.all ? !!B.all : A.none ? !!B.none : !!B.x && qeq(A.x, B.x) && (A.rel || "") === (B.rel || ""));
+  /* × or ÷ by a negative: an inequality's sign turns round */
+  const isFlip = mv => !!mv && (mv.k === "mul" || mv.k === "div") && qv(mv.v) < 0;
 
   /* a side with no 0 left over (a side of nothing is 0) */
   const tidyS = ts => { const o = ts.filter(t => !(t.t === "n" && qz(t.c)) && !(t.t === "x" && qz(t.c))); return o.length ? o : [N(0)]; };
@@ -108,14 +121,14 @@
   }
   const needCol = ts => ts.filter(t => t.t === "x").length > 1 || ts.filter(t => t.t === "n").length > 1;
   function applyMove(eq, mv){
-    const both = f => ({ L:f(eq.L), R:f(eq.R) });
+    const both = (f, turn) => { const o = { L:f(eq.L), R:f(eq.R) }; if(eq.rel) o.rel = turn ? FLIPR[eq.rel] : eq.rel; return o; };
     switch(mv.k){
       case "add": return both(ts => addTerm(ts, mv.x ? X(mv.v) : N(mv.v)));
-      case "mul": case "lcd": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, mv.v))));
-      case "div": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, qdv(ONE, mv.v)))));
+      case "mul": case "lcd": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, mv.v))), qv(mv.v) < 0);
+      case "div": return both(ts => tidyS(ts.flatMap(t => mulTerm(t, qdv(ONE, mv.v)))), qv(mv.v) < 0);
       case "exp": return both(expandS);
       case "col": return both(collectS);
-      case "swap": return { L:eq.R.map(cloneT), R:eq.L.map(cloneT) };
+      case "swap": { const o = { L:eq.R.map(cloneT), R:eq.L.map(cloneT) }; if(eq.rel) o.rel = FLIPR[eq.rel]; return o; }
     }
     return cloneE(eq);
   }
@@ -242,7 +255,11 @@
   }
   const termH = (t, first) => first ? (negT(t) ? "−" : "") + absTermH(t) : `<span class="op">${negT(t) ? "−" : "+"}</span>${absTermH(t)}`;
   const sideH = ts => ts.map((t, i) => termH(t, !i)).join("");
-  const eqH = e => `${sideH(e.L)}<span class="op">=</span>${sideH(e.R)}`;
+  /* the sign between the sides: = or an inequality's < ≤ > ≥ (HTML escapes < and >) */
+  const RELS = { lt:"<", le:"≤", gt:">", ge:"≥" }, RELH = { lt:"&lt;", le:"≤", gt:"&gt;", ge:"≥" };
+  const relS = e => e && e.rel ? RELS[e.rel] : "=";
+  const relH = e => e && e.rel ? RELH[e.rel] : "=";
+  const eqH = e => `${sideH(e.L)}<span class="op">${relH(e)}</span>${sideH(e.R)}`;
   /* plain text (to compare questions, and for Your own) */
   function absTermT(t){
     if(t.t === "n") return numT(qab(t.c));
@@ -252,7 +269,7 @@
     return `${k === 1 ? (t.top.length > 1 ? "(" + sideT(t.top) + ")" : sideT(t.top)) : k + "(" + sideT(t.top) + ")"}/${t.d}`;
   }
   const sideT = ts => ts.map((t, i) => i ? (negT(t) ? " − " : " + ") + absTermT(t) : (negT(t) ? "−" : "") + absTermT(t)).join("");
-  const eqT = e => `${sideT(e.L)} = ${sideT(e.R)}`;
+  const eqT = e => `${sideT(e.L)} ${relS(e)} ${sideT(e.R)}`;
   /* board tokens: a string (letters are drawn italic), { fr:[a, b] }, { frt:[[top], [bottom]] } */
   function absNumK(r){ const a = qab(r); return a.d === 1 ? [String(a.n)] : useDec(a) ? [decS(a)] : [{ fr:[String(a.n), String(a.d)] }]; }
   function absTermK(t){
@@ -314,10 +331,11 @@
   const KINDS = {
     1:[["two", "Two steps"], ["neg", "A negative x-term"], ["brk", "Brackets"], ["both", "x on both sides"], ["bbrk", "Brackets, x on both sides"], ["always", "Always or never true"], ["mix", "A mix"]],
     2:[["over", "x over a number"], ["one", "One fraction"], ["cross", "A fraction each side"], ["two", "Two fractions"], ["mix", "A mix"]],
-    3:[["words", "Word problems"], ["formula", "Formulas"], ["mix", "A mix"]]
+    3:[["words", "Word problems"], ["formula", "Formulas"], ["mix", "A mix"]],
+    4:[["two", "Two steps"], ["neg", "A negative x-term (turn the sign)"], ["brk", "Brackets"], ["both", "x on both sides"], ["frac", "A fraction"], ["mix", "A mix"]]
   };
   const SHORT = { two:"Two steps", neg:"Negative x-term", brk:"Brackets", both:"x on both sides", bbrk:"Brackets, both sides", always:"Always or never", over:"x over a number", one:"One fraction",
-    cross:"A fraction each side", two2:"Two fractions", words:"Word problem", formula:"Formula" };
+    cross:"A fraction each side", two2:"Two fractions", words:"Word problem", formula:"Formula", frac:"A fraction" };
   const nz = (a, b) => { let v = 0; while(v === 0) v = rnd(a, b); return v; };
   const sgnR = (a, b) => (Math.random() < .5 ? -1 : 1) * rnd(a, b);
   /* the answer: whole numbers above 0, some negative, or some fractions too */
@@ -405,6 +423,46 @@
     if(a === 0 || c === 0 || Math.abs(a) > 14 || Math.abs(c) > 14) return null;
     if(r < .7) return { eq:{ L:[F(1, [X(1), N(a)], b), F(1, [X(1), N(c)], d)], R:[N(m1 + m2)] } };
     return { eq:{ L:[F(1, [X(1), N(a)], b), F(-1, [X(1), N(c)], d)], R:[N(m1 - m2)] } };
+  }
+
+  /* ---------------- inequalities (tab 4): the same kinds of equation with < ≤ > ≥ ----------------
+     A negative x-term or a negative bracket means × or ÷ by a negative on the way, so the sign turns round. */
+  const RELK = ["lt", "le", "gt", "ge"];
+  function make4(kind, set){
+    const rel = pick(RELK), x = pickX(set, 1, 10);
+    let xv = Q(x);
+    if(kind === "two"){
+      const a = rnd(2, 9);
+      if(wantFrac(set)){ let p = 0; while(p === 0 || p % a === 0) p = sgnR(1, 3 * a); xv = Q(p, a); }
+      const b = sgnR(1, 15), c = qa(qm(Q(a), xv), Q(b)), r = Math.random();
+      if(r < .62) return { eq:{ L:[X(a), N(b)], R:[N(c)], rel } };
+      if(r < .78 && b > 0) return { eq:{ L:[N(b), X(a)], R:[N(c)], rel } };
+      return { eq:{ L:[N(c)], R:[X(a), N(b)], rel } };
+    }
+    if(kind === "neg"){
+      const r = Math.random();
+      if(r < .2){ const b = rnd(2, 20), c = b - x; return { eq:{ L:[N(b), X(-1)], R:[N(c)], rel } }; }
+      const a = rnd(2, 9), b = rnd(4, 30), c = b - a * x;
+      return r < .7 ? { eq:{ L:[N(b), X(-a)], R:[N(c)], rel } } : { eq:{ L:[X(-a), N(b)], R:[N(c)], rel } };
+    }
+    if(kind === "brk"){
+      const a = rnd(2, 6) * (Math.random() < .45 ? -1 : 1); let b = 0; while(b === 0 || x + b === 0) b = sgnR(1, 8);
+      if(Math.random() < .6) return { eq:{ L:[B(a, [X(1), N(b)])], R:[N(a * (x + b))], rel } };
+      const e = sgnR(1, 10);
+      return { eq:{ L:[B(a, [X(1), N(b)]), N(e)], R:[N(a * (x + b) + e)], rel } };
+    }
+    if(kind === "both"){
+      let a = rnd(2, 9), c = rnd(2, 9); while(c === a) c = rnd(2, 9);
+      const b = sgnR(1, 15), d = a * x + b - c * x;
+      if(d === 0) return null;
+      return Math.random() < .75 ? { eq:{ L:[X(a), N(b)], R:[X(c), N(d)], rel } } : { eq:{ L:[N(b), X(a)], R:[N(d), X(c)], rel } };
+    }
+    /* a fraction: x over a number, a binomial over a number, or minus x over a number */
+    const r = Math.random(), a = rnd(2, 6);
+    if(r < .4){ const m = pickX(set, 1, 8), b = sgnR(1, 10); return { eq:{ L:[F(1, [X(1)], a), N(b)], R:[N(m + b)], rel }, xv:a * m }; }
+    if(r < .72){ const m = rnd(1, 9), b = a * m - x; if(b === 0 || Math.abs(b) > 15) return null; return { eq:{ L:[F(1, [X(1), N(b)], a)], R:[N(m)], rel } }; }
+    const m = pickX(set, 1, 6), b = sgnR(1, 10);
+    return { eq:{ L:[F(-1, [X(1)], a), N(b)], R:[N(b - m)], rel } };
   }
 
   /* ---------------- word problems: a story, a bar model, an equation ----------------
@@ -528,6 +586,10 @@
         const k = kind === "mix" ? wpick([["over", 22], ["one", 28], ["cross", 22], ["two", 28]]) : kind;
         const r = make2(k, set); if(!r) continue;
         q = { tab:2, kind:k, eq:r.eq, v:"x" };
+      } else if(tab === 4){
+        const k = kind === "mix" ? wpick([["two", 22], ["neg", 26], ["brk", 20], ["both", 18], ["frac", 14]]) : kind;
+        const r = make4(k, set); if(!r) continue;
+        q = { tab:4, kind:k, eq:r.eq, v:"x" };
       } else {
         const k = kind === "mix" ? (Math.random() < .55 ? "words" : "formula") : kind;
         if(k === "words"){ const sid = pick(STORY_KEYS); const st = STORIES[sid](); q = { tab:3, kind:"words", sid, st, eq:st.eq, v:"x" }; }
@@ -544,13 +606,14 @@
     const set = solveSet(q.eq);
     if(q.kind === "always"){ if(!set.all && !set.none) return { ok:false, why:"notAlways" }; }
     else if(!set.x) return { ok:false, why:set.all ? "all" : "none" };
+    if(q.tab === 4 && (!q.eq.rel || !solved(P.lines[P.lines.length - 1]))) return { ok:false, why:"broken" };
     if(P.moves.length > 9) return { ok:false, why:"long" };
     let big = false;
     P.lines.forEach(e => e.L.concat(e.R).forEach(function walk(t){ const cs = t.t === "b" ? [t.k] : t.t === "f" ? [t.k] : [t.c]; cs.forEach(c => { if(Math.abs(c.n) > (q.tab === 3 ? 99999 : 999) || c.d > 60) big = true; }); if(t.in) t.in.forEach(walk); if(t.top) t.top.forEach(walk); }));
     if(big) return { ok:false, why:"big" };
     if(set.x && Math.abs(qv(set.x)) > 60) return { ok:false, why:"big" };
-    /* every line of the working has the same answer */
-    if(set.x && !P.lines.every(e => trueAt(e, set.x))) return { ok:false, why:"broken" };
+    /* every line of the working has the same answer (an inequality: the same run of numbers) */
+    if(q.eq.rel ? !P.lines.every(e => sameSet(solveSet(e), set)) : set.x && !P.lines.every(e => trueAt(e, set.x))) return { ok:false, why:"broken" };
     if(eqH(q.eq).length > 900) return { ok:false, why:"long" };
     return { ok:true };
   }
@@ -564,23 +627,27 @@
         altMoves(P.lines[i]).forEach(m => {
           const ch = {}; for(let j = 0; j < i; j++) ch[j] = P.moves[j]; ch[i] = m;
           const A = pathOf(q.eq, ch), end = A.lines[A.lines.length - 1];
-          if(!A.ok || !solved(end) || !qeq(solveSet(end).x || ZERO, set.x) || A.moves.length > P.moves.length + 3) return;
+          if(!A.ok || !solved(end) || !sameSet(solveSet(end), set) || A.moves.length > P.moves.length + 3) return;
           const fr = A.lines.some(e => e.L.concat(e.R).some(t => (t.t === "n" || t.t === "x") && t.c.d > 1));
           if(fr && !(q.tab === 1 && (q.kind === "two" || q.kind === "neg" || q.kind === "own"))) return;
-          const sc = (fr ? 4 : 0) + Math.abs(A.moves.length - P.moves.length) + i * .5;
+          /* an inequality: the best other way is the one that turns the sign when the plan doesn't, or avoids it when the plan does */
+          const turn = q.tab === 4 && negMoves(P) !== negMoves(A) ? -3 : 0;
+          const sc = (fr ? 4 : 0) + Math.abs(A.moves.length - P.moves.length) + i * .5 + turn;
           if(sc < best){ best = sc; alt = { at:i, mv:m, path:A, fr }; }
         });
       }
     }
     return { set, x0:set.x || null, plan:P, alt };
   }
+  const negMoves = P => P.moves.some(isFlip);
   const DEFAULTQ = {
     1:() => ({ tab:1, kind:"two", eq:{ L:[X(3), N(4)], R:[N(19)] }, v:"x" }),
     2:() => ({ tab:2, kind:"two", eq:{ L:[F(1, [X(1), N(2)], 3), F(1, [X(1), N(1)], 4)], R:[N(5)] }, v:"x" }),
     3:() => { const st = { text:"Three whole numbers in a row add to 72. What are they?", let:"the smallest number", eq:{ L:[X(1), B(1, [X(1), N(1)]), B(1, [X(1), N(2)])], R:[N(72)] },
       bars:{ parts:[{ lab:"1st", segs:[{ k:"x" }] }, { lab:"2nd", segs:[{ k:"x" }, { k:"n", v:1 }] }, { lab:"3rd", segs:[{ k:"x" }, { k:"n", v:2 }] }], total:72 },
       ans:v => `The numbers are ${v}, ${v + 1} and ${v + 2}.`, check:v => `${v} + ${v + 1} + ${v + 2} = 72`, x:23 };
-      return { tab:3, kind:"words", sid:"consec", st, eq:st.eq, v:"x" }; }
+      return { tab:3, kind:"words", sid:"consec", st, eq:st.eq, v:"x" }; },
+    4:() => ({ tab:4, kind:"neg", eq:{ L:[N(15), X(-3)], R:[N(6)], rel:"ge" }, v:"x" })
   };
 
 
