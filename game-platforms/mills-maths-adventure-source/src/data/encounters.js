@@ -423,7 +423,7 @@ export const ENCOUNTERS = {
   "magma-terraces-challenge": { id: "magma-terraces-challenge", type: "dialogue", title: "Tenfold Terraces", config: { speaker: "Ms. Ewings", lines: ["Times ten moves every digit up a terrace. The point never moves!"] } },
   "magma-geysers-challenge": { id: "magma-geysers-challenge", type: "dialogue", title: "Halve & Double", config: { speaker: "Mr. Heywood", lines: ["Half as many rows, twice as long — same tiles, same answer."] } },
   "magma-forge-challenge": { id: "magma-forge-challenge", type: "dialogue", title: "Factor Forge", config: { speaker: "Robot", lines: ["BEEP. Hammer it into factors. Fuse a friendly ten. BEEP."] } },
-  "magma-garden-challenge": { id: "magma-garden-challenge", type: "dialogue", title: "Flower Combos", config: { speaker: "Trevor", lines: ["For EACH flower, a whole row of pots — that's how combos grow."] } },
+  "magma-garden-challenge": { id: "magma-garden-challenge", type: "dialogue", title: "Flower Combos", config: { speaker: "Mr. Ferguson", lines: ["For EACH flower, a whole row of pots — that's how combos grow."] } },
   "magma-cinder-challenge": { id: "magma-cinder-challenge", type: "dialogue", title: "Cart Tables", config: { speaker: "Miss Orton", lines: ["Double it, halve it, times ten — the table does the rest."] } },
   "magma-lake-challenge": { id: "magma-lake-challenge", type: "dialogue", title: "Lava Channels", config: { speaker: "Mr. Pearce", lines: ["Pour in big chunks — ten rows at a time if it fits!"] } },
   "magma-bones-challenge": { id: "magma-bones-challenge", type: "dialogue", title: "Grow the Dragon", config: { speaker: "Ms. Brookes", lines: ["Grown-ups are TIMES as long, not just a bit longer."] } },
@@ -515,7 +515,7 @@ export const ENCOUNTERS = {
   "jungle-barrels-challenge": { id: "jungle-barrels-challenge", type: "dialogue", title: "Waterfall Barrels", config: { speaker: "Miss Orton", lines: ["Litres PER minute — the waterfall keeps the same rate, so the ladder keeps going."] } },
   "jungle-map-challenge": { id: "jungle-map-challenge", type: "dialogue", title: "Treasure Map", config: { speaker: "Ms. Mahoney", lines: ["The map vine and the trail vine are tied at 0. Read the scale, then dig in the right spot!"] } },
   "jungle-fireflies-challenge": { id: "jungle-fireflies-challenge", type: "dialogue", title: "Firefly Graphs", config: { speaker: "Mr. Dawson", lines: ["Stand the ladder up and every rung is a firefly — a true ladder lights one straight line from the roots."] } },
-  "jungle-temple-challenge": { id: "jungle-temple-challenge", type: "dialogue", title: "Temple of Truth", config: { speaker: "Robot", lines: ["Not every pair of vines makes a ladder. Test each tablet — does it hang straight?"] } },
+  "jungle-temple-challenge": { id: "jungle-temple-challenge", type: "dialogue", title: "Temple of Truth", config: { speaker: "Mr. Ferguson", lines: ["Not every pair of vines makes a ladder. Test each tablet — does it hang straight?"] } },
   "jungle-pathfinder-challenge": { id: "jungle-pathfinder-challenge", type: "dialogue", title: "Pathfinder", config: { speaker: "Ms. Bacon", lines: ["One ladder's answer is the next ladder's start. Plan the whole expedition, leg by leg."] } },
 
   // Schoolyard NPC completion dialogues are GENERATED from the character list

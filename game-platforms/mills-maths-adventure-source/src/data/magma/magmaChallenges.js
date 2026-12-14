@@ -19,7 +19,7 @@
  *   3 terraces The ×10 idea (place value)       Ms. Ewings
  *   4 geysers  Halve & double                   Mr. Heywood
  *   5 forge    Flexible factoring               Robot
- *   6 garden   For each (Cartesian product)     Trevor
+ *   6 garden   For each (Cartesian product)     Mr. Ferguson
  *   7 cinder   Ratio tables (× and ÷)           Miss Orton
  *   8 lake     Division: chunks + remainders    Mr. Pearce
  *   9 bones    Times as many (scaling)          Ms. Brookes
@@ -140,7 +140,7 @@ export const MAGMA_CHALLENGES = [
   {
     key: "garden", spot: "garden", icon: "🌺",
     name: "Flower Combos", skill: "For each (combinations make an array)",
-    host: { name: "Trevor", characterId: "trevor", color: "#8ac926", at: [-4.4, 6.0] },
+    host: { name: "Mr. Ferguson", characterId: "ferguson", color: "#8ac926", at: [-4.4, 6.0] },
     frame: clearingFrame("garden"),
     view: { look: [0, 0.5, -0.7], elev: 0.82, fit: 6.4, minDist: 8, maxDist: 24, lift: 0.22 },
     parkAt: [3.5, 7.5],

@@ -29,7 +29,7 @@ import {
 import { resolveCircle, PLAYER_RADIUS } from "../systems/collisionEngine.js";
 import { INTERACTABLES } from "../data/interactables.js";
 // The characters that have their own glb (game/characters/characterModels.js uses vite-only import.meta.env).
-const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot", "orton"];
+const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot", "orton", "ferguson"];
 import { speakerInfo } from "../ui/dialogue/speakers.js";
 import { TRANSLATIONS } from "../i18n/translations.js";
 import { useProgress } from "../progress/store.js";

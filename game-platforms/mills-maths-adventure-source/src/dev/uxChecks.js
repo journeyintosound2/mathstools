@@ -89,7 +89,7 @@ export function runUxChecks() {
 
   // UX5
   {
-    const withPortraits = ["Mills", "Pip", "Fern", "Alby", "Mr. Pearce", "Ms. Brookes", "Robot", "Steve", "Trevor", "Miss Orton"].every((n) => /portraits\/[a-z0-9]+\.webp$/.test(speakerInfo(n).img || ""));
+    const withPortraits = ["Mills", "Pip", "Fern", "Alby", "Mr. Pearce", "Ms. Brookes", "Robot", "Steve", "Trevor", "Miss Orton", "Mr. Ferguson"].every((n) => /portraits\/[a-z0-9]+\.webp$/.test(speakerInfo(n).img || ""));
     const friendsRole = ["Pip", "Fern", "Alby"].every((n) => speakerInfo(n).role && translated(speakerInfo(n).role));
     const fallback = speakerInfo("Treasure Chest").img === null && speakerInfo("Treasure Chest").icon === "🪙" && speakerInfo("Somebody New").icon;
     const parts = emphasisParts("Win 7 trophies in Fraction Farm — 6 of 7 so far, 50% for 🥉. Golden goldfish.");
@@ -100,20 +100,26 @@ export function runUxChecks() {
       ok ? `${PORTRAIT_FILES.length} portraits · friends' roles translated · bold: ${strong.join(", ")}` : JSON.stringify({ withPortraits, friendsRole, fallback, strong }));
   }
 
-  // UX5b — Miss Orton (2026-12-14): a staff host in three worlds, in place of a cartoon host
+  // UX5b — Miss Orton + Mr. Ferguson (2026-12-14): staff hosts in three worlds each, in place of cartoon hosts
   {
-    const cfg = CHARACTER_MODELS.orton || {};
-    const modelOk = cfg.file === "orton.glb" && cfg.idle === "Idle_4" && cfg.greet === "Wave_One_Hand" && cfg.modelScale > 1 && cfg.modelScale < 1.54;
-    const sp = speakerInfo("Miss Orton");
-    const speakerOk = /portraits\/orton\.webp$/.test(sp.img || "") && sp.role === "Teacher" && PORTRAIT_FILES.includes("orton");
-    const hosted = INTERACTABLES.filter((i) => i.characterId === "orton");
-    const regions = [...new Set(hosted.map((i) => i.regionId))].sort();
-    const want = ["emerald-jungle", "magma-multiples", "quotient-temple"];
-    const worldsOk = want.every((r) => regions.includes(r)) && hosted.every((i) => i.name === "Miss Orton");
-    const namesOk = translated("Miss Orton");
-    const ok = modelOk && speakerOk && worldsOk && namesOk;
-    push("UX5b Miss Orton: model settings, portrait, and hosting in Magma, the Jungle and the Quotient Temple", ok,
-      ok ? `orton.glb ×${cfg.modelScale} · idle ${cfg.idle} · greet ${cfg.greet} · hosts in ${regions.join(", ")}` : JSON.stringify({ modelOk, speakerOk, regions, namesOk }));
+    const NEW = [
+      { id: "orton", name: "Miss Orton", file: "orton.glb", idle: "Idle_4", greet: "Wave_One_Hand", worlds: ["emerald-jungle", "magma-multiples", "quotient-temple"] },
+      { id: "ferguson", name: "Mr. Ferguson", file: "marty.glb", idle: "Idle_3", greet: "Talk_with_Hands_Open", worlds: ["emerald-jungle", "magma-multiples", "quotient-temple"] },
+    ];
+    const bad = [];
+    for (const c of NEW) {
+      const cfg = CHARACTER_MODELS[c.id] || {};
+      const modelOk = cfg.file === c.file && cfg.idle === c.idle && cfg.greet === c.greet && cfg.modelScale > 1 && cfg.modelScale < 1.54;
+      const sp = speakerInfo(c.name);
+      const slug = c.id;
+      const speakerOk = new RegExp(`portraits/${slug}\\.webp$`).test(sp.img || "") && sp.role === "Teacher" && PORTRAIT_FILES.includes(slug);
+      const hosted = INTERACTABLES.filter((i) => i.characterId === c.id);
+      const regions = [...new Set(hosted.map((i) => i.regionId))];
+      const worldsOk = c.worlds.every((r) => regions.includes(r)) && hosted.every((i) => i.name === c.name);
+      if (!(modelOk && speakerOk && worldsOk && translated(c.name))) bad.push({ id: c.id, modelOk, speakerOk, regions, tr: translated(c.name) });
+    }
+    push("UX5b Miss Orton + Mr. Ferguson: model settings, portrait, translation, and hosting in Magma, the Jungle and the Quotient Temple", bad.length === 0,
+      bad.length === 0 ? "both: model pinned clips · portrait · fa/ar · host in 3 worlds each" : JSON.stringify(bad));
   }
 
   // UX6

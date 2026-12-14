@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "eceda20836",
+ "version": "8855e3fb53",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -272,6 +272,7 @@ self.MMT_PRECACHE = {
   "game-platforms/mills-maths-adventure-source/public/portraits/ewings.webp",
   "game-platforms/mills-maths-adventure-source/public/portraits/farmer.webp",
   "game-platforms/mills-maths-adventure-source/public/portraits/farmer1.webp",
+  "game-platforms/mills-maths-adventure-source/public/portraits/ferguson.webp",
   "game-platforms/mills-maths-adventure-source/public/portraits/fern.webp",
   "game-platforms/mills-maths-adventure-source/public/portraits/heywood.webp",
   "game-platforms/mills-maths-adventure-source/public/portraits/mahoney.webp",
@@ -709,8 +710,8 @@ self.MMT_PRECACHE = {
   "game-platforms/mills-maths-adventure/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2",
   "game-platforms/mills-maths-adventure/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2",
   "game-platforms/mills-maths-adventure/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2",
-  "game-platforms/mills-maths-adventure/assets/MathAnswerInput-DjDqdn3A.js",
   "game-platforms/mills-maths-adventure/assets/MathAnswerInput-XpCQxquu.css",
+  "game-platforms/mills-maths-adventure/assets/MathAnswerInput-yRtkD2Yd.js",
   "game-platforms/mills-maths-adventure/assets/baloo-2-latin-500-normal-sFC1aiE7.woff2",
   "game-platforms/mills-maths-adventure/assets/baloo-2-latin-700-normal-DpwkDI0o.woff2",
   "game-platforms/mills-maths-adventure/assets/baloo-2-latin-800-normal-CJQCPmFU.woff2",
@@ -724,6 +725,7 @@ self.MMT_PRECACHE = {
   "game-platforms/mills-maths-adventure/portraits/ewings.webp",
   "game-platforms/mills-maths-adventure/portraits/farmer.webp",
   "game-platforms/mills-maths-adventure/portraits/farmer1.webp",
+  "game-platforms/mills-maths-adventure/portraits/ferguson.webp",
   "game-platforms/mills-maths-adventure/portraits/fern.webp",
   "game-platforms/mills-maths-adventure/portraits/heywood.webp",
   "game-platforms/mills-maths-adventure/portraits/mahoney.webp",

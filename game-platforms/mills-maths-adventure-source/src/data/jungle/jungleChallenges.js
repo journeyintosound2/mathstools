@@ -167,7 +167,7 @@ export const JUNGLE_CHALLENGES = [
   {
     key: "temple", spot: "temple", icon: "🗿", built: true,
     name: "Temple of Truth", skill: "Proportional or not? When the ladder breaks",
-    host: { name: "Robot", characterId: "robot", color: "#e76f51", at: [-6.3, -0.6] },
+    host: { name: "Mr. Ferguson", characterId: "ferguson", color: "#e76f51", at: [-6.3, -0.6] },
     frame: clearingFrame("temple", 210, 10),
     view: LADDER_VIEW,
     parkAt: [3.5, 5.6],

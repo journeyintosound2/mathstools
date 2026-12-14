@@ -284,7 +284,7 @@ const FORGE = {
 };
 
 // ---------------------------------------------------------------------------
-// 6 · FLOWER COMBOS — for each (Trevor)
+// 6 · FLOWER COMBOS — for each (Mr. Ferguson)
 // ---------------------------------------------------------------------------
 async function gardenExample(d, r, first) {
   const st = () => useGardenChallenge.getState();

@@ -23,6 +23,12 @@
 > (Cart Tables), Trevor in the Emerald Jungle (Waterfall Barrels) and Trevor in the
 > Quotient Temple (the Big Facts trial). Robot, Steve and Trevor all still host elsewhere
 > (the farm is unchanged). The Schoolyard has no cartoon host to swap, so she is not there.
+> **ALSO MR. FERGUSON (2026-12-14, `marty.glb`, 472 KB, same pipeline; modelScale 1.29,
+> idle Idle_3, greet Talk_with_Hands_Open, portrait `ferguson.webp`).** He replaces
+> Trevor in Magma Multiples (Flower Combos), Robot in the Emerald Jungle (Temple of
+> Truth) and Steve in the Quotient Temple (Remainder Run). Robot, Steve and Trevor all
+> still host in the farm; Robot also still hosts in Magma and the Quotient Temple.
+> Check UX5b covers both new characters.
 > Check UX5b. If she is ever re-exported from Meshy, re-run the slim step (drop normal +
 > metal-rough maps, emissive = colour map, then resample, prune, weld, resize 1024, webp,
 > meshopt high).
