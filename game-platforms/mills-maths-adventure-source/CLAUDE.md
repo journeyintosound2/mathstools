@@ -1,5 +1,25 @@
 # Mills Maths Adventure — source project brief
 
+> **STANDING RULE (Jeff, 2026-12-14): Claude NEVER pushes to `main` (that deploys
+> the live site, millsmathstools.au). Claude pushes to a BRANCH and Jeff merges and
+> pushes `main` himself.** Why: Jeff and Claude were both pushing `main`, which kept
+> producing merge conflicts in `precache-manifest.js` (a generated file both sides
+> rewrite). What Claude does, every time:
+> 1. `git fetch`, then start from `origin/main`: `git checkout -B claude/<short-name> origin/main`.
+> 2. Do the work and commit it (as Jeff). Do **not** commit `precache-manifest.js`:
+>    after building, run `git restore precache-manifest.js` (or `git checkout origin/main -- precache-manifest.js`)
+>    so the branch never touches it. Everything else, including the rebuilt site folder, is committed.
+> 3. Push only the branch: `git push origin claude/<short-name>`. Never `HEAD:main`, never `--force`
+>    to `main`, even if Jeff says "push" — "push" means push the branch; the live push is his
+>    (Branch > Merge into current branch, then Push origin, in GitHub Desktop).
+>    Only an explicit "push it to main / deploy it live" in that message overrides this.
+> 4. Tell Jeff the branch name and the commit summary, and that after he merges and pushes he
+>    should run `node tools/build-pwa.mjs` (it regenerates the offline file list) and commit
+>    the result — or ask Claude to put that refresh on a `claude/refresh-offline-list` branch.
+> 5. Never leave the working copy mid-merge or leave `.lock` files; abort and tell Jeff instead.
+> Merge conflict in `precache-manifest.js`? It is generated, so never hand-merge it: take either
+> side ("Use the modified file from origin/main"), finish the merge, then re-run build-pwa.
+
 > **STANDING RULE (Jeff, 2026-10-11): every new challenge, world, screen or
 > update MUST work on iPhone, iPad and small screens as well as a computer.**
 > It is part of "done", not a follow-up. See "Phone / iPad / small-screen
