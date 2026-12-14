@@ -88,7 +88,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/algebra/double-numberline/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
-      "/interactive-tools/stage-5/algebra/keep-it-true/"
+      "/interactive-tools/stage-5/algebra/keep-it-true/",
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
   "linear": {
@@ -287,6 +288,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/algebraic-fractions/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-5/algebra/complete-the-square/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/"
     ]
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
@@ -746,6 +755,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/keep-it-true/": {
     "label": "Keep It True",
     "small": "Solve equations: the same move on both sides"
+  },
+  "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
+    "label": "Two Lines, One Point",
+    "small": "Simultaneous equations: graph, substitute, eliminate"
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "label": "Like Terms: Number Groups"

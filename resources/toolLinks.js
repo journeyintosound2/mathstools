@@ -4021,6 +4021,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/linear-relationships-a/",
       note: "Core outcome. Covers find the midpoint and gradient of a line segment (interval) on the Cartesian plane; find the distance between 2 points located on the Cartesian plane; recognise and graph equations; examine parallel, horizontal and vertical lines. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "midpoint", "gradient", "distance", "straight line graphs"]
+    },
+    {
+      title: "Two Lines, One Point (Many answers and Graphically tabs)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/two-lines-one-point/?tab=1",
+      ideas: ["graph-equations"],
+      note: "An equation in x and y has a whole line of answers: try pairs in a table, plot them, and they line up (halves too). The Graphically tab draws lines from a table or from where they cross the axes, and compares two lines: crossing, parallel (same gradient) or the same line.",
+      tags: ["graphing linear equations", "table of values", "plot points", "straight line", "x-intercept", "y-intercept", "parallel lines", "same gradient", "simultaneous equations", "stage 5"]
     }
   ],
 
@@ -4913,6 +4921,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/equations-c/",
       note: "Path outcome. Covers solve linear equations involving algebraic fractions and equations of more than 3 steps; rearrange literal equations; solve quadratic equations using a variety of methods; solve linear simultaneous equations, both algebraically and graphically. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
+    },
+    {
+      title: "Two Lines, One Point: Simultaneous Equations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      ideas: ["simultaneous"],
+      note: "Two equations, two lines, one point that makes both true. Many answers: one equation has a whole line of pairs, a second fact picks one. Graphically: draw both lines and read where they cross (parallel lines, the same line, and a crossing between grid points that the graph can only estimate). Substitution: put one equation into the other, with an upright line on the graph showing the two heights closing in. Elimination: receipts as bar models first, then add or take the equations (multiplying one or both first), and why every combination is a line through the same point. Word problems: let x and y be, two facts, two equations. Every answer is checked in both equations and named as the point where the lines cross; many paths, one answer. Type your own equations.",
+      tags: ["simultaneous equations", "simultaneous linear equations", "solving simultaneous equations", "point of intersection", "where the lines cross", "graphical solution", "substitution", "elimination", "add the equations", "subtract the equations", "word problems", "two unknowns", "parallel lines", "no solution", "infinitely many solutions", "bar model", "stage 5", "path"]
     },
     {
       title: "Keep It True (Change the subject tab)",
