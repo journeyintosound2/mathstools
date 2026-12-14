@@ -1,5 +1,5 @@
 /**
- * FLOWER COMBOS (Fire Flower Garden, host Trevor) — pure logic for the
+ * FLOWER COMBOS (Fire Flower Garden, host Mr. Ferguson) — pure logic for the
  * FOR-EACH (Cartesian product) challenge.
  *
  * PEDAGOGY — Siemon's "for each" idea is the hardest of the multiplicative

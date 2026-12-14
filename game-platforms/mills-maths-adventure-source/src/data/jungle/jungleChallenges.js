@@ -14,7 +14,7 @@
  *   3 race       Speed is a rate                         Mr. Heywood   BUILT
  *   4 tape       The across number (conversions)         Ms. Ewings    BUILT
  *   5 potion     Mixtures: same ratio, same colour       Ms. Brookes   BUILT
- *   6 barrels    Rates are "per"; rate units             Trevor        BUILT
+ *   6 barrels    Rates are "per"; rate units             Miss Orton       BUILT
  *   7 map        Scale is a ratio                        Ms. Mahoney   BUILT
  *   8 fireflies  Stand the ladder up: the graph          Mr. Dawson    BUILT
  *   9 temple     Proportional or not?                    Robot         BUILT
@@ -137,7 +137,7 @@ export const JUNGLE_CHALLENGES = [
   {
     key: "barrels", spot: "pool", icon: "🪣", built: true,
     name: "Waterfall Barrels", skill: "Rates are 'per' — litres per minute, per hour",
-    host: { name: "Trevor", characterId: "trevor", color: "#8ac926", at: [-6.3, -0.6] },
+    host: { name: "Miss Orton", characterId: "orton", color: "#8ac926", at: [-6.3, -0.6] },
     frame: clearingFrame("pool", 220, -7),
     view: LADDER_VIEW,
     parkAt: [3.5, 5.6],
@@ -167,7 +167,7 @@ export const JUNGLE_CHALLENGES = [
   {
     key: "temple", spot: "temple", icon: "🗿", built: true,
     name: "Temple of Truth", skill: "Proportional or not? When the ladder breaks",
-    host: { name: "Robot", characterId: "robot", color: "#e76f51", at: [-6.3, -0.6] },
+    host: { name: "Mr. Ferguson", characterId: "ferguson", color: "#e76f51", at: [-6.3, -0.6] },
     frame: clearingFrame("temple", 210, 10),
     view: LADDER_VIEW,
     parkAt: [3.5, 5.6],

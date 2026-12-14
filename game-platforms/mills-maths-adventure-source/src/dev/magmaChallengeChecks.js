@@ -38,7 +38,7 @@ import { generateSummitSet } from "../data/magma/summitChallenge.js";
 
 // Characters with a real glb (characterModels.js reads import.meta.env, so
 // it can't be imported headlessly — this list mirrors its keys).
-const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot"];
+const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot", "orton", "ferguson"];
 
 const fuzz = (gen, n = 300) => Array.from({ length: n }, () => gen());
 const stagesOk = (set) => set.length === 15 && set.every((r, i) => r.stage === Math.floor(i / 3) && r.roundIndex === i) && new Set(set.map((r) => r.sig)).size === 15;

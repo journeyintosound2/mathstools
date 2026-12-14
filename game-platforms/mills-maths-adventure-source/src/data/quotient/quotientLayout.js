@@ -14,7 +14,7 @@
  *   the Cobra Throne    ÷7 before the dais; Mr. Pearce
  *   the Guardians' Court  the Grand Mix on the high terrace; Ms. Bacon
  *   the Sanctum (new north wing, behind the great ÷ door) — the four trials
- *                       and their hosts (Robot, Steve, Trevor, Mr. Morgan)
+ *                       and their hosts (Robot, Mr. Ferguson, Miss Orton, Mr. Morgan)
  * Every stone: [x, z], its yaw (0 = its face looks +z / south) and the level
  * it stands on (the pit has three).
  */
@@ -81,8 +81,8 @@ export const Q_HOSTS = [
   { id: "qt-host-sevens", name: "Mr. Pearce", characterId: "pearce", family: "sevens", position: [73.5, 21.5], level: QT_HALL, color: "#1d3d7a" },
   { id: "qt-host-summit", name: "Ms. Bacon", characterId: "bacon", family: "summit", position: [68.5, -65], level: COURT.tier3.top, color: "#9a3b2c" },
   { id: "qt-host-tmissing", name: "Robot", characterId: "robot", trial: "tmissing", position: [-11.5, SANCTUM.z1 - 11.5], level: SANCTUM.floor, color: "#1b6fb5" },
-  { id: "qt-host-tremainder", name: "Steve", characterId: "steve", trial: "tremainder", position: [11.5, SANCTUM.z1 - 11.5], level: SANCTUM.floor, color: "#1f5fbf" },
-  { id: "qt-host-tbig", name: "Trevor", characterId: "trevor", trial: "tbig", position: [-11.5, SANCTUM.z1 - 27.5], level: SANCTUM.floor, color: "#3f7d2a" },
+  { id: "qt-host-tremainder", name: "Mr. Ferguson", characterId: "ferguson", trial: "tremainder", position: [11.5, SANCTUM.z1 - 11.5], level: SANCTUM.floor, color: "#1f5fbf" },
+  { id: "qt-host-tbig", name: "Miss Orton", characterId: "orton", trial: "tbig", position: [-11.5, SANCTUM.z1 - 27.5], level: SANCTUM.floor, color: "#3f7d2a" },
   { id: "qt-host-tfinale", name: "Mr. Morgan", characterId: "morgan", trial: "tfinale", position: [11.5, SANCTUM.z1 - 27.5], level: SANCTUM.floor, color: "#1f4e5f" },
 ].map((h) => ({ ...h, y: Y(h.position[0], h.position[1], h.level + 0.2) }));
 export const Q_HOST = Object.fromEntries(Q_HOSTS.map((h) => [h.id, h]));

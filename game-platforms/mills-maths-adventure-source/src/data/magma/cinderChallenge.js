@@ -1,5 +1,5 @@
 /**
- * CART TABLES (Cinder Cones, host Steve) — pure logic for the RATIO TABLE
+ * CART TABLES (Cinder Cones, host Miss Orton) — pure logic for the RATIO TABLE
  * challenge: multiplying AND dividing with the same tool.
  *
  * PEDAGOGY — the ratio table (Middleton & van den Heuvel-Panhuizen; Fosnot

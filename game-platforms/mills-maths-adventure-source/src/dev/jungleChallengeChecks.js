@@ -46,7 +46,7 @@ import { generatePathfinderSet } from "../data/jungle/pathfinderChallenge.js";
 import { achievementsSummary } from "../data/island/achievements.js";
 
 // Characters with a real glb (characterModels.js can't be imported headlessly).
-const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot"];
+const GLB_CHARACTERS = ["pip", "fern", "alby", "sage", "pearce", "mahoney", "ewings", "dawson", "heywood", "morgan", "bacon", "brookes", "trevor", "steve", "robot", "orton", "ferguson"];
 const GENERATORS = {
   swap: generateSwapSet, market: generateMarketSet, race: generateRaceSet, tape: generateTapeSet, potion: generatePotionSet,
   barrels: generateBarrelsSet, map: generateMapSet, fireflies: generateFirefliesSet, temple: generateTempleSet, pathfinder: generatePathfinderSet,

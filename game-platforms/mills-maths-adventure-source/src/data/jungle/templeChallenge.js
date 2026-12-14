@@ -1,5 +1,5 @@
 /**
- * TEMPLE OF TRUTH (Temple Ruins, host Robot) — pure logic: PROPORTIONAL OR
+ * TEMPLE OF TRUTH (Temple Ruins, host Mr. Ferguson) — pure logic: PROPORTIONAL OR
  * NOT? Not every "if this, then that" situation is proportional (Lamon; Van
  * Dooren et al.; Cramer, Post & Currier; De Bock et al.'s "illusion of
  * linearity"). Using the ladder where it doesn't belong gives wrong answers.

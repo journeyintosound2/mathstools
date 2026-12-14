@@ -284,7 +284,7 @@ const FORGE = {
 };
 
 // ---------------------------------------------------------------------------
-// 6 · FLOWER COMBOS — for each (Trevor)
+// 6 · FLOWER COMBOS — for each (Mr. Ferguson)
 // ---------------------------------------------------------------------------
 async function gardenExample(d, r, first) {
   const st = () => useGardenChallenge.getState();
@@ -324,7 +324,7 @@ const GARDEN = {
 };
 
 // ---------------------------------------------------------------------------
-// 7 · CART TABLES — ratio tables (Steve)
+// 7 · CART TABLES — ratio tables (Miss Orton)
 // ---------------------------------------------------------------------------
 async function cinderExample(d, r, plan, first) {
   const st = () => useCinderChallenge.getState();

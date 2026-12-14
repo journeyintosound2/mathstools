@@ -1,5 +1,5 @@
 /**
- * WATERFALL BARRELS (Waterfall Pool, host Trevor) — pure logic: a RATE is a
+ * WATERFALL BARRELS (Waterfall Pool, host Miss Orton) — pure logic: a RATE is a
  * ratio of two DIFFERENT measures — litres PER second, beats PER minute
  * (NSW MA4-RAT-C-01: "explain the differences between ratios and rates",
  * "convert between units for rates"). As the time grows, the water grows
