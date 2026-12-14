@@ -4752,6 +4752,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["equations", "solving", "linear equations", "balance", "both sides", "inverse operations", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "substitution", "bar model", "double number line", "always true", "no solution"]
     },
     {
+      title: "Keep It True: Solving Equations — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/keep-it-true.html",
+      ideas: ["three-steps", "one-fraction", "word-problems"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the teaching tool: the first move on the double number line, the next line, solve with = under = (the move pills printed, then the first one, then none), clear the fractions (the bottoms and the lowest common denominator first), how many numbers make it true, word problems with a bar model, formulas, spot the mistake, solve it two ways, work backwards and fluency. An answer key with the working and a check.",
+      tags: ["worksheet generator", "printable", "equations", "solving", "both sides", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "double number line", "spot the mistake", "answer key", "differentiated", "stage 5"]
+    },
+    {
+      title: "Keep It True: Choose the Move — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/choose-the-move.html",
+      ideas: ["three-steps"],
+      note: "What was done to both sides, the next line, solve (brackets, x on both sides), is it still true, how many numbers make it true, spot the mistake, many paths and working backwards. Sweet to Spicy; the teaching tool's board beside the question at Sweet and Mild (the double number line at Sweet). Saves to the student dashboard.",
+      tags: ["equations", "solving", "student quiz", "both sides", "brackets", "stage 5"]
+    },
+    {
+      title: "Keep It True: Clear the Fractions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html",
+      ideas: ["one-fraction"],
+      note: "Equations with algebraic fractions: the lowest common denominator, multiply every term, the next line, solve, spot the mistake. Sweet to Spicy (two fractions and three at Spicy). Saves to the student dashboard.",
+      tags: ["equations", "algebraic fractions", "lowest common denominator", "student quiz", "stage 5"]
+    },
+    {
+      title: "Keep It True: Words and Formulas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/words-and-formulas.html",
+      ideas: ["word-problems"],
+      note: "Write the equation for a story (bar model at Sweet and Mild), solve it and answer in words; substitute into a formula and solve for the letter that is left. Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["equations", "word problems", "formulas", "substitution", "bar model", "student quiz", "stage 5"]
+    },
+    {
+      title: "Keep It True: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html",
+      ideas: ["three-steps", "one-fraction", "word-problems"],
+      note: "4 Choose the Move + 3 Clear the Fractions + 3 Words and Formulas at the level chosen. Saves to the student dashboard.",
+      tags: ["equations", "solving", "student quiz", "stage 5"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
@@ -4857,6 +4897,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["fractions-more-steps"],
       note: "Equations with algebraic fractions: find the lowest common denominator, multiply every term on both sides by it, then expand, collect and solve. Two fractions, a fraction each side, and equations of more than 3 steps; the tempting mistake (only the fractions multiplied) is in Settings.",
       tags: ["equations", "algebraic fractions", "lowest common denominator", "more than 3 steps", "solving"]
+    },
+    {
+      title: "Keep It True: Clear the Fractions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html",
+      ideas: ["fractions-more-steps"],
+      note: "Medium and Spicy: a fraction each side, two and three fractions, brackets on top; find the lowest common denominator, multiply every term, then solve. Saves to the student dashboard.",
+      tags: ["equations", "algebraic fractions", "lowest common denominator", "more than 3 steps", "student quiz", "path"]
+    },
+    {
+      title: "Keep It True: Solving Equations — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=fractions&levels=medium,spicy",
+      ideas: ["fractions-more-steps"],
+      note: "The fractions sections at Medium and Spicy: a fraction each side, two and three fractions, the lowest common denominator and every term multiplied. Printable with an answer key.",
+      tags: ["worksheet generator", "printable", "algebraic fractions", "lowest common denominator", "more than 3 steps", "path"]
     },
     {
       title: "Complete the Square (Prove the formula tab)",

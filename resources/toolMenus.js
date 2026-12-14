@@ -287,23 +287,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/algebraic-fractions/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-5/algebra/complete-the-square/"
-    ],
-    "also": [
-      {
-        "href": "/online-quizzes/stage-5/algebra/equations-a.html",
-        "label": "Equations A quiz",
-        "small": "Whole topic: three steps, one fraction, word problems and formulas"
-      },
-      {
-        "href": "/online-quizzes/stage-4/algebra/multi-step-equations/fractions-harder.html",
-        "label": "Fractions and harder equations quiz",
-        "small": "Write the working = under =, a move under each side"
-      },
-      {
-        "href": "/worksheet-creators/stage-5/algebra/equations-a/",
-        "label": "Equations A worksheet creator",
-        "small": "Whole topic, with an answer key and reasons"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
@@ -1048,6 +1031,22 @@ window.MMT_MENU_TEXT = {
     "label": "Non-monic Quadratics",
     "small": "2x² + 7x + 3, 4x² − 9"
   },
+  "/online-quizzes/stage-5/algebra/keep-it-true/choose-the-move.html": {
+    "label": "Choose the Move",
+    "small": "What was done to both sides, the next line, still true?"
+  },
+  "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html": {
+    "label": "Clear the Fractions",
+    "small": "The lowest common denominator, then every term multiplied"
+  },
+  "/online-quizzes/stage-5/algebra/keep-it-true/words-and-formulas.html": {
+    "label": "Words and Formulas",
+    "small": "Write the equation from a story; substitute into a formula"
+  },
+  "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html": {
+    "label": "Mixed",
+    "small": "All three parts together"
+  },
   "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html": {
     "label": "Add and Subtract",
     "small": "Pronumerals and indices underneath"
@@ -1303,6 +1302,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/algebra/factorising.html": {
     "label": "Worksheet creator",
     "small": "Area models to read, frames, the working, true for every value, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/keep-it-true.html": {
+    "label": "Worksheet creator",
+    "small": "Printable A4 from the tool, Sweet to Spicy, = under =, with an answer key"
   },
   "/worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html": {
     "label": "Worksheet creator",

@@ -322,6 +322,17 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/complete-the-square.html",
     "/online-quizzes/stage-5/algebra/complete-the-square/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/keep-it-true/": [
+    "/worksheet-creators/stage-5/algebra/keep-it-true.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/choose-the-move.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/words-and-formulas.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/keep-it-true/?tab=2": [
+    "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=fractions&levels=medium,spicy",
+    "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/": [
     "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
     "/flip-cards/unit-circle-related-angles.html",
