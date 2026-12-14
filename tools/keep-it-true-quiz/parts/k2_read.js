@@ -106,8 +106,8 @@ function workGrid(lines, moves, o){
       rows.push(`${nc}<div class="cL mvR">${c.L || blank ? pill : ""}</div><div class="cE mvR">${c.E && !blank ? pill : ""}</div><div class="cR mvR">${c.R || blank ? pill : ""}</div>`);
     }
     const tag = o.num ? `<div class="cN">${o.label ? o.label(i) : i + 1}</div>` : "";
-    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "";
-    rows.push(`${tag}<div class="cL${cls}">${sideH(e.L)}</div><div class="cE${cls}">=</div><div class="cR${cls}">${sideH(e.R)}</div>`);
+    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "", turn = i > 0 && e.rel && lines[i - 1].rel && e.rel !== lines[i - 1].rel ? " flipR" : "";
+    rows.push(`${tag}<div class="cL${cls}">${sideH(e.L)}</div><div class="cE${cls}${turn}">${relH(e)}</div><div class="cR${cls}">${sideH(e.R)}</div>`);
   });
   return `<div class="wgrid${o.num ? " num" : ""}${o.small ? " small" : ""}">${rows.join("")}</div>`;
 }
@@ -116,4 +116,39 @@ function solHTML(q, o){
   fmt(q);
   const P = pathOf(q.eq, null);
   return `<div class="sol">${workGrid(P.lines, P.moves, Object.assign({ small:true }, o || {}))}</div>`;
+}
+
+/* =====================================================================
+   FORMULAS (Change the subject): the working = under =, and a formula typed
+   ===================================================================== */
+const LOs = s => ({ s, sc:SUBJC, dec:FMT.dec });
+const lhE = (e, s) => lH(e, LOs(s));
+const litEq = (e, s) => `${lhE(e.L, s)}<span class="op">=</span>${lhE(e.R, s)}`;
+function litGrid(lines, moves, s, o){
+  o = o || {};
+  const rows = [], nc = o.num ? `<div class="cN"></div>` : "";
+  lines.forEach((e, i) => {
+    if(i > 0){
+      const mv = moves[i - 1], c = changedSides5(lines[i - 1], e, mv), blank = o.blank === i - 1;
+      const pill = blank ? `<span class="pl blank">?</span>` : `<span class="pl${lisRewrite(mv) ? " rw" : ""}">${lmoveH(mv, o.twin)}</span>`;
+      rows.push(`${nc}<div class="cL mvR">${c.L || blank ? pill : ""}</div><div class="cE mvR">${c.E && !blank ? pill : ""}</div><div class="cR mvR">${c.R || blank ? pill : ""}</div>`);
+    }
+    const tag = o.num ? `<div class="cN">${i + 1}</div>` : "";
+    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "";
+    rows.push(`${tag}<div class="cL${cls}">${lhE(e.L, s)}</div><div class="cE${cls}">=</div><div class="cR${cls}">${lhE(e.R, s)}</div>`);
+  });
+  return `<div class="wgrid${o.num ? " num" : ""}${o.small ? " small" : ""}">${rows.join("")}</div>`;
+}
+/* a formula typed for the subject: "(v − u)/t", or "a = (v − u)/t" either way round */
+function readLitAns(raw, s){
+  const t = String(raw == null ? "" : raw).trim();
+  if(!t) return { err:"Type the formula for " + s + "." };
+  if(/±|\+-|\+\/-/.test(t)) return { pm:true };
+  const r = parseLit(t.includes("=") ? t : s + " = " + t);
+  if(r.err) return { err:r.err };
+  const e = r.eq;
+  if(e.L.t === "v" && e.L.s === s && t.includes("=")) return { E:e.R };
+  if(e.R.t === "v" && e.R.s === s) return { E:e.L };
+  if(!t.includes("=")) return { E:e.R };
+  return { err:`Write it as ${s} = …, with ${s} on its own.` };
 }

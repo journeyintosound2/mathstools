@@ -3,7 +3,7 @@
  * normalise compact `achievements` records, compute summary stats, build CSV +
  * copy-summary text. Used by both the Student and Teacher platforms.
  */
-import { toolIdForAchievement } from "./mmtToolRegistry.js?v=cb21c49f";
+import { toolIdForAchievement } from "./mmtToolRegistry.js?v=1a80f524";
 
 export function num(v, d = 0) { const n = Number(v); return Number.isFinite(n) ? n : d; }
 

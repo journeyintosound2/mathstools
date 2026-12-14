@@ -1043,9 +1043,17 @@ window.MMT_MENU_TEXT = {
     "label": "Words and Formulas",
     "small": "Write the equation from a story; substitute into a formula"
   },
+  "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html": {
+    "label": "Inequalities",
+    "small": "Number lines, the sign turned round, solve and graph"
+  },
+  "/online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html": {
+    "label": "Change the Subject",
+    "small": "Undo what was done to the letter, last thing first"
+  },
   "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html": {
     "label": "Mixed",
-    "small": "All three parts together"
+    "small": "Two from each of the five parts"
   },
   "/online-quizzes/stage-5/algebra/simplifying-algebraic-fractions/add-and-subtract.html": {
     "label": "Add and Subtract",

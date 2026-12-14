@@ -6,9 +6,11 @@
    tools/keep-it-true-quiz/build.py. Fix the engine in the tool, then re-run
    build.py so the quiz draws exactly what the class saw.
 
-   Four pages, one engine (window.KITQ.scope): Choose the move · Clear the
-   fractions · Words and formulas · Mixed (4 + 3 + 3). Each runs Sweet to
-   Spicy (Stage 5, MA5-EQU-C-01; two fractions and long working MA5-EQU-P-02).
+   Six pages, one engine (window.KITQ.scope): Choose the move · Clear the
+   fractions · Words and formulas · Inequalities · Change the subject ·
+   Mixed (2 from each). Each runs Sweet to Spicy (Stage 5, MA5-EQU-C-01;
+   two fractions and long working MA5-EQU-P-02; inequalities MA5-EQU-P-01;
+   changing the subject MA5-EQU-P-02).
 
    The card on the left is ONE question and ONE answer. The panel on the
    right is THE MODEL: the tool's own board for that question (at Sweet the
@@ -22,7 +24,9 @@
 
    Answers: numbers (whole, negative or a fraction like −7/2), a move typed
    like −4 or ÷3, a line of working in boxes or typed in full, multiple
-   choice. Marking is EXACT (fractions, never decimals). Only the FIRST check
+   choice, an inequality (a sign button and a number), a graph drawn on a
+   number line (the circle, open or closed, and the arrow), a formula typed
+   (marked by its value at several sets of numbers). Marking is EXACT (fractions, never decimals). Only the FIRST check
    scores; Check again lets them fix it; an empty or unreadable check, or a
    nudge (right but not simplest, a decimal that isn't exact, a line that is
    still true but isn't the one this move gives) is free; Next on an
@@ -52,13 +56,17 @@ const empty = v => v == null || String(v).trim() === "";
 /* the model's state: the shape the teaching tool's board expects */
 const S = {
   step:1, pr:1, tw:null, q:null, R:null, P:null, ch:{}, speed:1,
-  set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", ans:"pos", dnl:false, chk:true, paths:false, mis:false }
+  set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", kind5:"mix", ans:"pos", dnl:false, chk:true, paths:false, mis:false, why:true, build:true, twin:true }
 };
 const genSet = o => Object.assign({ ans:"pos" }, o || {});
 let MQ = null;                       /* the item whose model is on the board */
 let qKey = 0;
 /* the tool keeps room at the foot of its board for the move chooser; the quiz has none */
 function chooserRoom(){ return 0; }
+/* an inequality's truth line shows the answer, so it waits until the question is checked;
+   the build's undo arrows are the answer to "what first?", so they wait too */
+function truthOn(){ return !MQ || MQ.settled || !!MQ.showTruth; }
+function buildUndo(){ return !MQ || MQ.settled || !MQ.hideUndo; }
 
 /* =====================================================================
    HIDING THE ANSWER — the tool passes its step words through HIDE.

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e547d75d74",
+ "version": "95145f8e82",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1264,8 +1264,10 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/factorising/monic.html",
   "online-quizzes/stage-5/algebra/factorising/non-monic.html",
   "online-quizzes/stage-5/algebra/functions-and-other-graphs.html",
+  "online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html",
   "online-quizzes/stage-5/algebra/keep-it-true/choose-the-move.html",
   "online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html",
+  "online-quizzes/stage-5/algebra/keep-it-true/inequalities.html",
   "online-quizzes/stage-5/algebra/keep-it-true/kitq/quiz.css",
   "online-quizzes/stage-5/algebra/keep-it-true/kitq/quiz.js",
   "online-quizzes/stage-5/algebra/keep-it-true/mixed.html",

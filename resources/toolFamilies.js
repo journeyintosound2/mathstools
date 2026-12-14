@@ -327,7 +327,17 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/keep-it-true/choose-the-move.html",
     "/online-quizzes/stage-5/algebra/keep-it-true/clear-the-fractions.html",
     "/online-quizzes/stage-5/algebra/keep-it-true/words-and-formulas.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html",
+    "/online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html",
     "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/keep-it-true/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
+    "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html"
+  ],
+  "/interactive-tools/stage-5/algebra/keep-it-true/?tab=5": [
+    "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=subject",
+    "/online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html"
   ],
   "/interactive-tools/stage-5/algebra/keep-it-true/?tab=2": [
     "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=fractions&levels=medium,spicy",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four Keep It True student quizzes.
+"""Build the six Keep It True student quizzes.
 
     python3 tools/keep-it-true-quiz/build.py          (from the repo root, or anywhere)
 
@@ -8,7 +8,7 @@ kitq/quiz.js = parts/k1_head.js … k7_end.js joined, with the teaching tool's m
                in the tool reaches the quizzes the next time this runs. The tool passes its step words through
                HIDE(kind, s); in the tool HIDE changes nothing. Each hook is asserted here.
 kitq/quiz.css = base.css (the shared quiz look) + quiz-extra.css.
-The four pages are shell.html with their scope, title and tool name; each gets ?v= stamps.
+The six pages are shell.html with their scope, title and tool name; each gets ?v= stamps.
 """
 import hashlib, os, re, sys
 
@@ -45,11 +45,18 @@ for hook, n in [('HIDE("tip:" + id', 1), ('HIDE("t:" + id', 1)]:
     if c != n: sys.exit(f"build.py: expected {n} of {hook!r} in the tool's engine, found {c}")
 for name in ["function makeQ", "function okQ", "function derive", "function pathOf", "function plan", "function applyMove", "function parseMove", "function solveSet",
              "function buildSteps", "function stepText", "function bridgeOf", "function renderBoard", "function changedSides", "const pillH", "function fpH",
-             "chooserRoom(W)", "const STORIES", "const FORMULAS", "function lcdOf", "function denomsOf", "function moveSay", "const subSideH"]:
+             "chooserRoom(W)", "const STORIES", "const FORMULAS", "function lcdOf", "function denomsOf", "function moveSay", "const subSideH",
+             "function makeLit", "function litDerive", "const litMisAll", "function litRows", "function parseLit", "function lpath", "function lfloat",
+             "function addTL", "function addBuild", "function solveSet", "const FLIPR", "function litChain", "const lbuildH"]:
     if name not in eng: sys.exit(f"build.py: the engine has lost {name!r}")
 if "localStorage" in eng: sys.exit("build.py: the engine cut picked up the tool's saved settings (localStorage)")
+# an inequality's truth line and the build's undo arrows would show the answer: the quiz decides when they appear
+for hook, n in [("!truthOn()", 1), ("buildUndo()", 3)]:
+    c = eng.count(hook)
+    if c != n: sys.exit(f"build.py: expected {n} of {hook!r} in the tool's board, found {c}")
+if "function truthOn" in eng or "function buildUndo" in eng: sys.exit("build.py: the engine cut picked up the tool's own truthOn/buildUndo (they belong to the motion section)")
 
-PARTS = ["k1_head.js", "k2_read.js", "k3_questions.js", "k4_model.js", "k5_marking.js", "k6_card.js", "k7_end.js"]
+PARTS = ["k1_head.js", "k2_read.js", "k3_questions.js", "k3b_ineq.js", "k3c_subject.js", "k4_model.js", "k5_marking.js", "k6_card.js", "k7_end.js"]
 src = "".join(open(os.path.join(HERE, "parts", p), encoding="utf-8").read() for p in PARTS)
 assert src.count("/*@ENGINE@*/") == 1
 js = src.replace("/*@ENGINE@*/", eng.strip("\n"))
@@ -66,8 +73,12 @@ PAGES = [
    "Ten questions on equations with fractions, Sweet to Spicy: the lowest common denominator, multiplying every term, one fraction, a fraction each side, two and three fractions, spot the mistake and the missing number."),
   ("words-and-formulas", "words", "Words and Formulas", "Words and formulas",
    "Ten questions on equations from words and formulas, Sweet to Spicy: which equation matches the story, solving a story, substituting into a formula and solving for the letter that is left."),
+  ("inequalities", "ineq", "Inequalities", "Inequalities",
+   "Ten questions on solving linear inequalities, Sweet to Spicy: reading and drawing them on a number line, testing a number, when the sign turns round (multiplying or dividing by a negative), the largest whole number, spot the mistake and two ways to the same answer."),
+  ("change-the-subject", "subject", "Change the Subject", "Change the subject",
+   "Ten questions on changing the subject of a formula, Sweet to Spicy: the first move, the same formula with numbers and with letters, typing the new formula, using it, checking a formula with numbers, squares and square roots, the subject in two places and spot the mistake."),
   ("mixed", "mix", "Mixed", "Mixed",
-   "Ten questions mixing all three: choosing the moves, clearing fractions, and words and formulas, Sweet to Spicy."),
+   "Ten questions mixing all five: choosing the moves, clearing fractions, words and formulas, inequalities and changing the subject, Sweet to Spicy."),
 ]
 shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
 for slug, scope, title, short, desc in PAGES:
@@ -84,7 +95,7 @@ for slug, scope, title, short, desc in PAGES:
         a = old.index("<!-- mmt-links:quiz -->"); b = old.index("<!-- /mmt-links:quiz -->") + len("<!-- /mmt-links:quiz -->")
         h = h.replace("<!-- mmt-links:quiz --><!-- /mmt-links:quiz -->", old[a:b])
     open(p, "w", encoding="utf-8").write(h)
-print("built quiz.js", len(js), "quiz.css", len(css), "+ 4 pages")
+print("built quiz.js", len(js), "quiz.css", len(css), "+", len(PAGES), "pages")
 
 # The worksheet creator's core (tools/worksheet-frame/src/_kit_core.js): a few helpers, the tool's MATHS
 # section verbatim, then the worksheet's own bank (ws_paper.js). Rebuild the page after this with

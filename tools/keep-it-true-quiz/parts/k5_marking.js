@@ -52,12 +52,58 @@ function markEq(f, raw){
   if(okR && !okL) return { ok:false, why:"The right side is right. Do the same move to the left side." };
   return { ok:false };
 }
+/* an inequality's sign: < ≤ > ≥ */
+function markSgn(f, raw){
+  if(raw == null) return { invalid:"Choose the sign: <, ≤, > or ≥." };
+  if(raw === f.ans) return { ok:true };
+  if(f.flip && raw === FLIPR[f.ans]) return { ok:false, why:"Multiplying or dividing both sides by a negative turns the sign round." };
+  if(!f.flip && f.swap && raw === FLIPR[f.ans]) return { ok:false, why:"The answer starts with x: swapping the sides turns the sign round too (5 < x is the same as x > 5)." };
+  if(!f.flip && raw === FLIPR[f.ans]) return { ok:false, why:"The sign only turns round when you multiply or divide by a negative." };
+  if(strictR(raw) !== strictR(f.ans)) return { ok:false, why:strictR(f.ans) ? "< and > don't include the number itself; ≤ and ≥ do. Look at the sign you started with." : "≤ and ≥ include the number itself; < and > don't. Look at the sign you started with." };
+  return { ok:false };
+}
+/* a graph drawn on a number line: where the circle is, open or closed, and which way the arrow goes */
+function markNl(f, raw){
+  const v = raw || {};
+  if(v.k == null) return { invalid:"Click the number line where the circle goes." };
+  if(!v.c) return { invalid:"Choose an open or a closed circle." };
+  if(!v.d) return { invalid:"Choose which way the arrow goes." };
+  const okK = v.k === f.k, okC = v.c === f.c, okD = v.d === f.d;
+  if(okK && okC && okD) return { ok:true };
+  const n = f.k < 0 ? "−" + -f.k : String(f.k);
+  const why = !okK ? `The circle goes at ${MX(n)}, where the run of numbers starts.` : !okC ? (f.c === "open" ? `${MX(n)} itself isn't included (< or >), so the circle is open.` : `${MX(n)} itself is included (≤ or ≥), so the circle is filled in.`)
+    : (f.d === "L" ? "The numbers that work are smaller, so the arrow goes left." : "The numbers that work are bigger, so the arrow goes right.");
+  return { ok:false, why };
+}
+/* a formula typed: right when it gives the subject's value at every set of numbers */
+function markLit(f, raw){
+  if(empty(raw)) return { invalid:`Type the formula for ${f.s}.` };
+  const r = readLitAns(raw, f.s);
+  if(r.pm) return { nudge:f.pos ? `${f.s} is a length or a speed, so it is positive: give just the positive square root (no ±).` : `Give just the positive square root here (no ±).` };
+  if(r.err) return { invalid:r.err };
+  const E = r.E;
+  const bad = lletters(E).filter(l => !f.letters.includes(l));
+  if(bad.length) return { invalid:`${bad.join(", ")} isn't in the formula: use its letters.` };
+  if(lhas(E, f.s)) return { ok:false, why:`${f.s} is still on the right. The subject is on its own on one side and nowhere on the other.` };
+  const all = g => f.envs.every(env => { const a = lfloat(E, env), b = g(env); return near(a, b); });
+  if(all(env => env[f.s])) return { ok:true };
+  const sl = f.slips.find(x => all(env => lfloat(x.e, env)));
+  if(sl) return { ok:false, why:sl.msg };
+  if(all(env => env[f.s] * env[f.s])) return { ok:false, why:`That is ${f.s}², not ${f.s}: take the square root of both sides.` };
+  if(all(env => Math.sqrt(env[f.s]))) return { ok:false, why:`That is √${f.s}: square both sides to undo the square root.` };
+  if(all(env => 1 / env[f.s])) return { ok:false, why:`That's upside down: the top and the bottom are the wrong way round.` };
+  if(all(env => -env[f.s])) return { ok:false, why:"Check the signs." };
+  return { ok:false };
+}
 function markField(f, s){
   const raw = s.vals[f.base];
   if(f.t === "num") return markNum(f, raw);
   if(f.t === "mv") return markMove(f, raw);
   if(f.t === "eq") return markEq(f, raw);
   if(f.t === "yn") return raw == null ? { invalid:"Choose Yes or No." } : { ok:raw === f.ans };
+  if(f.t === "sgn") return markSgn(f, raw);
+  if(f.t === "nl") return markNl(f, raw);
+  if(f.t === "lit") return markLit(f, raw);
   return { ok:false };
 }
 function markStep(it, s){

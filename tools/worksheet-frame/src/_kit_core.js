@@ -1251,7 +1251,7 @@
     return { side, stages, n, other:side === "L" ? L[0].R : L[0].L };
   }
   /* the tempting mistake: a term divided alone, a sign kept, a square root forgotten */
-  function litMis(q, P){
+  function litMis(q, P, all){
     const s = q.s, L = P.lines, M = P.moves, env = q.env;
     if(!env) return null;
     const otherOf = e => lhas(e.L, s) ? "R" : "L";
@@ -1276,17 +1276,20 @@
         tries.push({ kind:mv.k === "lrt" ? "root" : "square", j, line:e, end, mv });
       }
     });
-    const order = ["one", "sign", "root", "square"];
+    const order = ["one", "sign", "root", "square"], out = [];
     tries.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
     for(const t of tries){
       const end = t.end;
       if(!(end.L.t === "v" && end.L.s === s) || lhas(end.R, s)) continue;
       const wv = lfloat(end.R, fl(env)), rv = pqF(env[s]);
       if(!isFinite(wv) || Math.abs(wv - rv) < 1e-6 * (1 + Math.abs(rv))) continue;
-      return Object.assign(t, { wv, rv });
+      out.push(Object.assign(t, { wv, rv }));
+      if(!all) break;
     }
-    return null;
+    return all ? out : out[0] || null;
   }
+  /* every tempting mistake for this formula (the student quizzes mark them by name) */
+  const litMisAll = (q, P) => litMis(q, P, true);
   /* for "formula first or numbers first?": more sets of numbers (all different) */
   function litRows(q, n){
     const c = LITS.find(x => x.id === q.id), rows = [], seen = new Set([JSON.stringify(q.env)]);
@@ -1478,7 +1481,8 @@
     const rows = [], nc = o.num ? `<div class="kN"></div>` : "";
     lines.forEach((e, i) => {
       if(i){ const mv = moves[i - 1], c = chg(lines[i - 1], e, mv), p = pillP(mv); rows.push(`${nc}<div class="kL kM">${c.L ? p : ""}</div><div class="kE kM">${c.E ? p : ""}</div><div class="kR kM">${c.R ? p : ""}</div>`); }
-      rows.push(`${o.num ? `<div class="kN">${i + 1}</div>` : ""}<div class="kL">${sideH(e.L)}</div><div class="kE">=</div><div class="kR">${sideH(e.R)}</div>`);
+      const turn = i && e.rel && lines[i - 1].rel && e.rel !== lines[i - 1].rel ? " turn" : "", bad = o.bad === i ? " bad" : "";
+      rows.push(`${o.num ? `<div class="kN">${i + 1}</div>` : ""}<div class="kL${bad}">${sideH(e.L)}</div><div class="kE${turn}">${relH(e)}</div><div class="kR${bad}">${sideH(e.R)}</div>`);
     });
     return `<div class="kg${o.num ? " num" : ""}${o.cls ? " " + o.cls : ""}">${rows.join("")}</div>`;
   }
@@ -1559,3 +1563,85 @@
     return `<svg class="pic" width="${W}mm" height="25mm" viewBox="0 0 ${W} 25"><defs><pattern id="hat" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="#fca5a5" stroke-width=".5"/></pattern></defs>${d.out}${tot}</svg>`;
   }
   let PICN = 0;
+
+  /* ---------------- inequalities (the tool's tab 4) ---------------- */
+  const KIND4 = { sweet:["two", "both"], mild:["neg", "two", "brk"], medium:["both", "brk", "neg", "frac"], spicy:["frac", "both", "brk"] };
+  const flips = q => pathOf(q.eq, null).moves.some(isFlip);
+  const intX = q => isInt(solveSet(q.eq).x);
+  const strictW = r => r === "lt" || r === "gt", leftW = r => r === "lt" || r === "le";
+  function nlRangeW(b){ const lo = Math.floor(b) - rnd(3, 6); return { lo, hi:lo + 10 }; }
+  function qIqLine(level, i, o, used){
+    for(let t = 0; t < 40; t++){
+      const b = level === "sweet" ? rnd(1, 9) : rnd(-6, 9), rel = pick(["lt", "le", "gt", "ge"]), k = "nl" + b + rel;
+      if(used.has(k)) continue; used.add(k);
+      return Object.assign({ b, rel, mode:i % 2 ? "draw" : "read" }, nlRangeW(b));
+    }
+    return null;
+  }
+  function qIqSolve(level, i, o, used){
+    const want = level === "sweet" ? i % 3 === 2 : level === "mild" ? i % 2 === 0 : null;
+    const q = pq(level, 4, level === "sweet" && want ? ["neg"] : KIND4[level], q0 => (want == null || flips(q0) === want) && (level === "spicy" || intX(q0)), used);
+    return q && Object.assign({ q }, nlRangeW(qv(solveSet(q.eq).x)));
+  }
+  function qIqFlip(level, i, o, used){
+    const want = i % 2 === 0;
+    const q = pq(level, 4, KIND4[level].concat(["neg"]), q0 => pathOf(q0.eq, null).moves.some(m => (m.k === "mul" || m.k === "div") && isFlip(m) === want), used);
+    if(!q) return null;
+    const P = pathOf(q.eq, null), j = P.moves.findIndex(m => (m.k === "mul" || m.k === "div") && isFlip(m) === want);
+    return { q, j };
+  }
+  function qIqMis(level, i, o, used){
+    for(let t = 0; t < 20; t++){
+      const q = pq(level, 4, level === "medium" || level === "spicy" ? ["both", "brk", "neg"] : ["neg", "both"], q0 => flips(q0) && pathOf(q0.eq, null).moves.length >= 2, used);
+      if(!q) continue;
+      setF(q);
+      const P = pathOf(q.eq, null), j = P.moves.findIndex(isFlip), right = P.lines[j + 1];
+      const wrong = { L:right.L.map(cloneT), R:right.R.map(cloneT), rel:P.lines[j].rel }, W = pathOf(wrong, null);
+      if(!W.ok) continue;
+      return { q, who:pick(NAMES_P), m:{ j, lines:P.lines.slice(0, j + 1).concat(W.lines), moves:P.moves.slice(0, j + 1).concat(W.moves), bad:j + 1, wa:solveSet(wrong) } };
+    }
+    return null;
+  }
+  /* a number line in mm: blank (ticks and numbers), or with a graph (the circle, open or closed, and the arrow) */
+  function nlSVG(o){
+    const W = o.w || 84, H = 12.5, n = o.hi - o.lo, X = k => 5 + (k - o.lo) * (W - 10) / n, y = 5;
+    let s = `<svg class="pic nlP" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><line x1="1.2" y1="${y}" x2="${W - 1.2}" y2="${y}" stroke="#111827" stroke-width=".38"/>`
+      + `<path d="M.6 ${y}l2.2 -1.3v2.6z M${W - .6} ${y}l-2.2 -1.3v2.6z" fill="#111827"/>`;
+    for(let k = o.lo; k <= o.hi; k++) s += `<line x1="${X(k)}" y1="${y - 1.4}" x2="${X(k)}" y2="${y + 1.4}" stroke="#111827" stroke-width=".3"/><text x="${X(k)}" y="${y + 5.6}" text-anchor="middle" font-size="3.1" class="svT" fill="#334155">${k < 0 ? "−" + -k : k}</text>`;
+    if(o.show){
+      const xb = 5 + (o.b - o.lo) * (W - 10) / n, lt = leftW(o.rel), x1 = lt ? 3.2 : W - 3.2;
+      s += `<line class="nlK" x1="${xb}" y1="${y}" x2="${x1 + (lt ? 1.6 : -1.6)}" y2="${y}" stroke="${o.col}" stroke-width="1.1"/><path class="nlKf" d="M${x1} ${y}l${lt ? 2.6 : -2.6} -1.7v3.4z" fill="${o.col}"/>`
+        + `<circle class="nlK${strictW(o.rel) ? "" : " nlKf"}" cx="${xb}" cy="${y}" r="1.45" fill="${strictW(o.rel) ? "#fff" : o.col}" stroke="${o.col}" stroke-width=".5"/>`;
+    }
+    return s + `</svg>`;
+  }
+
+  /* ---------------- change the subject (the tool's tab 5) ---------------- */
+  const KIND5 = { sweet:["one", "two"], mild:["two", "frac", "one"], medium:["frac", "pow", "two"], spicy:["pow", "twice", "frac"] };
+  function q5(kinds, ok, used){
+    return fresh(used, () => {
+      const q = makeLit(pick(kinds)); if(!q || !q.env || q.env[q.s].pk) return null;
+      if(ok && !ok(q)) return null;
+      return q;
+    }, q => "l" + q.id + "|" + q.s);
+  }
+  const plan5W = q => { FMT.v = q.s; FMT.dec = !!q.dec; return litDerive(q).plan; };
+  function qCs(level, i, o, used){ const q = q5(KIND5[level], null, used); return q && { q }; }
+  function qCt(level, i, o, used){ const q = q5(level === "sweet" ? ["one", "two"] : level === "mild" ? ["two", "frac"] : ["frac", "two", "pow"], q0 => q0.kind !== "twice", used); return q && { q }; }
+  function qCu(level, i, o, used){
+    const q = q5(KIND5[level], q0 => !!litRows(q0, 3), used); if(!q) return null;
+    const rows = litRows(q, 3); return rows && { q, rows };
+  }
+  function qCm(level, i, o, used){
+    for(let t = 0; t < 20; t++){
+      const q = q5(level === "sweet" || level === "mild" ? ["two", "frac"] : ["two", "frac", "pow"], null, used); if(!q) continue;
+      const P = plan5W(q), s = q.s, tries = litMisAll(q, P).filter(x => x.kind === "one" || x.kind === "sign");
+      if(!tries.length || P.moves.length > 3) continue;
+      const tr = pick(tries), j = tr.j, lines = P.lines.slice(0, j + 1).concat([tr.line]), moves = P.moves.slice(0, j + 1);
+      let c = tr.line;
+      for(let k = j + 1; k < P.moves.length; k++){ c = lapply(c, P.moves[k], s); lines.push(c); moves.push(P.moves[k]); }
+      const end = lines[lines.length - 1]; if(!(end.L.t === "v" && end.L.s === s)) continue;
+      return { q, who:pick(NAMES_P), m:{ lines, moves, bad:j + 1, kind:tr.kind, mv:tr.mv, end } };
+    }
+    return null;
+  }

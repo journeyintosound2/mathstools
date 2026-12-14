@@ -27,7 +27,11 @@ if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($
    ===================================================================== */
 const CAT_NAMES = { "kt-solve":"Solving equations", "kt-frac":"Solving with fractions", "kt-move":"What was done to both sides", "kt-next":"Writing the next line",
   "kt-lcd":"The lowest common denominator", "kt-check":"Still true? (substituting)", "kt-always":"How many answers", "kt-mistake":"Spot the mistake", "kt-paths":"Many paths, one answer",
-  "kt-back":"Working backwards", "kt-write":"Writing the equation from words", "kt-story":"Word problems", "kt-formula":"Formulas" };
+  "kt-back":"Working backwards", "kt-write":"Writing the equation from words", "kt-story":"Word problems", "kt-formula":"Formulas",
+  "iq-solve":"Solving inequalities", "iq-flip":"Turning the sign round", "iq-test":"Testing a number", "iq-which":"Which numbers work", "iq-graph":"Number lines",
+  "iq-whole":"The largest or smallest whole number", "iq-mistake":"Spot the mistake (inequalities)", "iq-paths":"Two ways (inequalities)",
+  "cs-move":"The first move", "cs-twin":"With numbers, with letters", "cs-solve":"Changing the subject", "cs-next":"The next line (formulas)", "cs-use":"Formula first, then numbers",
+  "cs-check":"Checking a formula with numbers", "cs-mistake":"Spot the mistake (formulas)" };
 const CATS = Object.keys(CAT_NAMES);
 function isPartial(){ return !!(window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial()); }
 function scores(){
@@ -114,17 +118,27 @@ const DESC = {
     mild:`${CT} Sharing, brackets in the story, perimeters, P = 2(l + w), the area of a trapezium. The model beside.`,
     medium:`${CT} Tickets, two hire plans that cost the same, F = 1.8C + 32 in decimals, s = ½(u + v)t. The model on request.`,
     spicy:`${CT} Two plans, tickets, the interest rate in I = PRN as a percentage, C = 5(F − 32)/9. No model.` },
-  mix:{ sweet:`Four questions on choosing the moves, three on clearing fractions, three on words and formulas. The model beside.`,
+  ineq:{ sweet:`${PT} Read a number line, solve and graph (no sign to turn), test a number, show it on a number line, the largest whole number, and a first look at dividing by a negative. The model beside.`,
+    mild:`${PT} Dividing by a negative turns the sign round: does it turn or not, solve, which number doesn't work, draw it on a number line, test the boundary, spot the kept sign. The model beside.`,
+    medium:`${PT} x on both sides, negative brackets, fractions, spot the mistake, two ways (one turns the sign, one doesn't), the smallest whole number. The model on request.`,
+    spicy:`${PT} Fractions, x on both sides with a negative, fraction answers, spot the mistake, who is right, draw it. No model.` },
+  subject:{ sweet:`${PT} One or two moves (C = 2πr, v = u + at): the first move, the same formula with numbers and with letters, type the new formula, use it, check one with numbers. The model beside.`,
+    mild:`${PT} Fractions (s = d/t, I = V/R, the mean): the first move, the next line, type the formula, use it, spot the mistake, check one with numbers. The model beside.`,
+    medium:`${PT} Squares and square roots (A = πr², E = ½mv², Pythagoras), the subject twice (factorise), spot the mistake, formula first. The model on request.`,
+    spicy:`${PT} Square roots, the subject in two places, spot the mistake, check a formula, formula first. No model.` },
+  mix:{ sweet:`Two questions from each page: choosing the moves, clearing fractions, words and formulas, inequalities and changing the subject. The model beside.`,
     mild:`The same mix, a step harder. The model beside.`,
-    medium:`Negative answers, two fractions, harder stories and formulas. The model on request.`,
-    spicy:`The hardest of all three. No model.` }
+    medium:`Negative answers, two fractions, harder stories, turning the sign round, squares and square roots. The model on request.`,
+    spicy:`The hardest of all five. No model.` }
 };
 const SUB = { moves:"Ten questions on solving equations: the same move on both sides keeps it true.", fractions:"Ten questions on equations with fractions: multiply every term by the lowest common denominator.",
-  words:"Ten questions on equations from words and formulas.", mix:"Ten questions on solving equations: moves, fractions, words and formulas." };
+  words:"Ten questions on equations from words and formulas.", ineq:"Ten questions on inequalities: the same moves keep it true, and multiplying or dividing by a negative turns the sign round.",
+  subject:"Ten questions on changing the subject of a formula: undo what was done to the letter, last thing first.",
+  mix:"Ten questions on solving equations and inequalities: moves, fractions, words and formulas, inequalities, changing the subject." };
 function buildLevelList(){
-  $("lvlSub").innerHTML = `${SUB[CFG.scope]} At Sweet and Mild the <b>model</b> from the teaching tool is beside each question: press <b>Show me</b> to step through it. At Medium you can ask for it; at Spicy there is none. The answer stays hidden until you check. Type a fraction like <b>7/2</b>.`;
+  $("lvlSub").innerHTML = `${SUB[CFG.scope]} At Sweet and Mild the <b>model</b> from the teaching tool is beside each question: press <b>Show me</b> to step through it. At Medium you can ask for it; at Spicy there is none. The answer stays hidden until you check. ${CFG.scope === "subject" ? `Type a formula like <b>(v − u)/a</b>.` : `Type a fraction like <b>7/2</b>.`}`;
   $("lvlList").innerHTML = ORDER.map(k => { const L0 = LEVELS[k];
-    return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${PT} ${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
+    return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
   $("lvlList").querySelectorAll(".lvlRow").forEach(b => b.addEventListener("click", () => startLevel(b.dataset.k)));
 }
 function openLevels(){ $("certModal").classList.remove("open"); $("levelModal").classList.add("open"); }
@@ -174,6 +188,7 @@ if(lvParam) startLevel(lvParam);
 /* a small surface for the automated checks; nothing in the page reads it */
 window.__KITQ__ = { S, QZ, CFG, fmt, FMT, LEVELS, ORDER, PLANS, MIXP, buildPaper, startLevel, scores, finish, next, check, paint, markStep, markNum, markEq, markMove, readNum, readLin, readEq,
   derive, makeQ, okQ, qText, pathOf, solveSet, valAt, eqT, eqH, modelNext, modelBack, limitStep, HIDE, paintModel, modelTag, slipsOf, wrongLines,
+  lT, lH, parseLit, readLitAns, markLit, markSgn, markNl, makeLit, litDerive, litMisAll, FLIPR, nlPic,
   get ST(){ return ST; }, get IDX(){ return IDX; }, get MQ(){ return MQ; }, get G(){ return G; } };
 
 })();

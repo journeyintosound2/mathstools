@@ -6,9 +6,11 @@
    tools/keep-it-true-quiz/build.py. Fix the engine in the tool, then re-run
    build.py so the quiz draws exactly what the class saw.
 
-   Four pages, one engine (window.KITQ.scope): Choose the move · Clear the
-   fractions · Words and formulas · Mixed (4 + 3 + 3). Each runs Sweet to
-   Spicy (Stage 5, MA5-EQU-C-01; two fractions and long working MA5-EQU-P-02).
+   Six pages, one engine (window.KITQ.scope): Choose the move · Clear the
+   fractions · Words and formulas · Inequalities · Change the subject ·
+   Mixed (2 from each). Each runs Sweet to Spicy (Stage 5, MA5-EQU-C-01;
+   two fractions and long working MA5-EQU-P-02; inequalities MA5-EQU-P-01;
+   changing the subject MA5-EQU-P-02).
 
    The card on the left is ONE question and ONE answer. The panel on the
    right is THE MODEL: the tool's own board for that question (at Sweet the
@@ -22,7 +24,9 @@
 
    Answers: numbers (whole, negative or a fraction like −7/2), a move typed
    like −4 or ÷3, a line of working in boxes or typed in full, multiple
-   choice. Marking is EXACT (fractions, never decimals). Only the FIRST check
+   choice, an inequality (a sign button and a number), a graph drawn on a
+   number line (the circle, open or closed, and the arrow), a formula typed
+   (marked by its value at several sets of numbers). Marking is EXACT (fractions, never decimals). Only the FIRST check
    scores; Check again lets them fix it; an empty or unreadable check, or a
    nudge (right but not simplest, a decimal that isn't exact, a line that is
    still true but isn't the one this move gives) is free; Next on an
@@ -52,13 +56,17 @@ const empty = v => v == null || String(v).trim() === "";
 /* the model's state: the shape the teaching tool's board expects */
 const S = {
   step:1, pr:1, tw:null, q:null, R:null, P:null, ch:{}, speed:1,
-  set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", ans:"pos", dnl:false, chk:true, paths:false, mis:false }
+  set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", kind5:"mix", ans:"pos", dnl:false, chk:true, paths:false, mis:false, why:true, build:true, twin:true }
 };
 const genSet = o => Object.assign({ ans:"pos" }, o || {});
 let MQ = null;                       /* the item whose model is on the board */
 let qKey = 0;
 /* the tool keeps room at the foot of its board for the move chooser; the quiz has none */
 function chooserRoom(){ return 0; }
+/* an inequality's truth line shows the answer, so it waits until the question is checked;
+   the build's undo arrows are the answer to "what first?", so they wait too */
+function truthOn(){ return !MQ || MQ.settled || !!MQ.showTruth; }
+function buildUndo(){ return !MQ || MQ.settled || !MQ.hideUndo; }
 
 /* =====================================================================
    HIDING THE ANSWER — the tool passes its step words through HIDE.
@@ -1311,7 +1319,7 @@ function HIDE(k, s){
     return { side, stages, n, other:side === "L" ? L[0].R : L[0].L };
   }
   /* the tempting mistake: a term divided alone, a sign kept, a square root forgotten */
-  function litMis(q, P){
+  function litMis(q, P, all){
     const s = q.s, L = P.lines, M = P.moves, env = q.env;
     if(!env) return null;
     const otherOf = e => lhas(e.L, s) ? "R" : "L";
@@ -1336,17 +1344,20 @@ function HIDE(k, s){
         tries.push({ kind:mv.k === "lrt" ? "root" : "square", j, line:e, end, mv });
       }
     });
-    const order = ["one", "sign", "root", "square"];
+    const order = ["one", "sign", "root", "square"], out = [];
     tries.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
     for(const t of tries){
       const end = t.end;
       if(!(end.L.t === "v" && end.L.s === s) || lhas(end.R, s)) continue;
       const wv = lfloat(end.R, fl(env)), rv = pqF(env[s]);
       if(!isFinite(wv) || Math.abs(wv - rv) < 1e-6 * (1 + Math.abs(rv))) continue;
-      return Object.assign(t, { wv, rv });
+      out.push(Object.assign(t, { wv, rv }));
+      if(!all) break;
     }
-    return null;
+    return all ? out : out[0] || null;
   }
+  /* every tempting mistake for this formula (the student quizzes mark them by name) */
+  const litMisAll = (q, P) => litMis(q, P, true);
   /* for "formula first or numbers first?": more sets of numbers (all different) */
   function litRows(q, n){
     const c = LITS.find(x => x.id === q.id), rows = [], seen = new Set([JSON.stringify(q.env)]);
@@ -1815,7 +1826,7 @@ function HIDE(k, s){
     if(id === "ans") return { t:"The answer", tip:`${MX(x + " = " + lH(litAns(), LO()))}: ${x} is the subject, on its own on one side and nowhere on the other.` + (twinOn() ? ` With the numbers, ${MX(x + " = " + valH5(litVal()))}.` : ""), dur:1500 };
     return { t:"", tip:"", dur:1200 };
   }
-  const lbuildH = mv => mv.k === "lsub" ? (mv.g < 0 ? "−" : "+") + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "lmul" ? "÷" + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "ldiv" ? "×" + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "lsq" ? "√" : mv.k === "lrt" ? "( )<sup>2</sup>" : "";
+  const lbuildH = mv => mv.k === "lsub" ? (mv.g < 0 ? "−" : "+") + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "lmul" ? "÷" + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "ldiv" ? "×" + (mv.e.t === "s" ? `(${lH(mv.e, LO())})` : lH(mv.e, LO())) : mv.k === "lsq" ? RTH("&ensp;") : mv.k === "lrt" ? "( )<sup>2</sup>" : "";
   function changedSides5(a, b, mv){
     if(mv.k === "lswap") return { L:false, R:false, E:true };
     if(mv.k === "lfac") return { L:lkey(a.L) !== lkey(b.L), R:lkey(a.R) !== lkey(b.R) };
@@ -2602,7 +2613,7 @@ function HIDE(k, s){
   /* ---------------- inequalities (tab 4) ---------------- */
   /* the numbers that make it true: a dot at each whole number, green when it works (and, at the end, the graph) */
   function addTL(add, box, o){
-    const st = S.R.set; if(!st || !st.x) return;
+    const st = S.R.set; if(!st || !st.x || !truthOn()) return;
     const fs = G.fs, W = box.x1 - box.x0, b = qv(st.x), c = Math.round(b);
     const n = W > 640 ? 7 : W > 430 ? 5 : 4, lo = c - n, hi = c + n, pad = fs * .6;
     const u = (W - 2 * pad) / (hi - lo + 1), X = k => box.x0 + pad + (k - lo + .5) * u;
@@ -2923,16 +2934,16 @@ function HIDE(k, s){
           add({ id:"bA" + i, k:"line", x0:x + h * .2, x1:x + a - h * .2, y0:ay, y1:ay, col:BUILDC, sw:2.6, head:9, from:{ dr:0 } }, dla, dla + .14);
           add({ id:"bO" + i, k:"pill", x:x + a / 2, y:ay - h * (tallS * .5 + .2) - ph * .5, h:ph, toks:ops[i], fill:BUILDF, stroke:BUILDS, col:BUILDC }, dla, dla + .14);
           /* the undo, under it: last thing first */
-          const uy = rowY + h * (tallS * .5 + 1.45), n = ops.length - i, du = .6 + (ops.length - 1 - i) * .1;
+          if(buildUndo()){ const uy = rowY + h * (tallS * .5 + 1.45), n = ops.length - i, du = .6 + (ops.length - 1 - i) * .1;
           add({ id:"bU" + i, k:"line", x0:x + a - h * .2, x1:x + h * .2, y0:uy, y1:uy, col:PUR, sw:2.4, head:8, dash:"6 5", from:{ dr:0 } }, du, du + .12);
           add({ id:"bUp" + i, k:"pill", x:x + a / 2, y:uy + ph * 1.05, h:ph, toks:und[i], col:PUR }, du, du + .12);
-          add({ id:"bUn" + i, k:"badge", x:x + a / 2, y:uy - ph * .95, r:ph * .5, t:String(n), col:PUR, fill:"#fff" }, du, du + .12);
+          add({ id:"bUn" + i, k:"badge", x:x + a / 2, y:uy - ph * .95, r:ph * .5, t:String(n), col:PUR, fill:"#fff" }, du, du + .12); }
           x += a;
         }
       });
       add({ id:"bE", k:"m", toks:end, x, y:rowY, h, anchor:"start", col:INK }, .12 + ops.length * .16 + .1, .12 + ops.length * .16 + .25);
       add({ id:"bCap", k:"u", t:"build it: what the formula does to " + S.q.s, x:x0, y:rowY - h * (tallS * .5 + 1.5) - fs * .4, h:clamp(fs * .6, 10, 14), col:BUILDC, anchor:"start", wt:900 }, .1, .3);
-      add({ id:"bCapU", k:"u", t:"undo it: last thing first", x:x0, y:rowY + h * (tallS * .5 + 1.45) + clamp(h * .62, 9, 22) * 2.4, h:clamp(fs * .6, 10, 14), col:PUR, anchor:"start", wt:900 }, .6, .8);
+      if(buildUndo()) add({ id:"bCapU", k:"u", t:"undo it: last thing first", x:x0, y:rowY + h * (tallS * .5 + 1.45) + clamp(h * .62, 9, 22) * 2.4, h:clamp(fs * .6, 10, 14), col:PUR, anchor:"start", wt:900 }, .6, .8);
       return;
     }
     /* down: one stage under another (a narrow board) */
@@ -2949,6 +2960,7 @@ function HIDE(k, s){
         add({ id:"bA" + i, k:"line", x0:cx, x1:cx, y0, y1, col:BUILDC, sw:2.4, head:8, from:{ dr:0 } }, dl + .08, dl + .2);
         add({ id:"bO" + i, k:"pill", x:cx + ph * 2.4 + mW(ops[i], ph) / 2, y:(y0 + y1) / 2, h:ph, toks:ops[i], fill:BUILDF, stroke:BUILDS, col:BUILDC }, dl + .08, dl + .2);
         const du = .6 + (ops.length - 1 - i) * .1, ux = cx - (mW(t, h) + pad * h) / 2 - ph * 2.2;
+        if(!buildUndo()) return;
         add({ id:"bU" + i, k:"line", x0:ux, x1:ux, y0:y1, y1:y0 + ph * .2, col:PUR, sw:2.2, head:8, dash:"6 5", from:{ dr:0 } }, du, du + .12);
         const px = Math.max(p + mW(und[i], ph) / 2 + ph * .6, ux - ph * .6 - mW(und[i], ph) / 2 - ph * .5);
         add({ id:"bUp" + i, k:"pill", x:px, y:(y0 + y1) / 2 + ph * .3, h:ph, toks:und[i], col:PUR }, du, du + .12);
@@ -3139,8 +3151,8 @@ function workGrid(lines, moves, o){
       rows.push(`${nc}<div class="cL mvR">${c.L || blank ? pill : ""}</div><div class="cE mvR">${c.E && !blank ? pill : ""}</div><div class="cR mvR">${c.R || blank ? pill : ""}</div>`);
     }
     const tag = o.num ? `<div class="cN">${o.label ? o.label(i) : i + 1}</div>` : "";
-    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "";
-    rows.push(`${tag}<div class="cL${cls}">${sideH(e.L)}</div><div class="cE${cls}">=</div><div class="cR${cls}">${sideH(e.R)}</div>`);
+    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "", turn = i > 0 && e.rel && lines[i - 1].rel && e.rel !== lines[i - 1].rel ? " flipR" : "";
+    rows.push(`${tag}<div class="cL${cls}">${sideH(e.L)}</div><div class="cE${cls}${turn}">${relH(e)}</div><div class="cR${cls}">${sideH(e.R)}</div>`);
   });
   return `<div class="wgrid${o.num ? " num" : ""}${o.small ? " small" : ""}">${rows.join("")}</div>`;
 }
@@ -3149,6 +3161,41 @@ function solHTML(q, o){
   fmt(q);
   const P = pathOf(q.eq, null);
   return `<div class="sol">${workGrid(P.lines, P.moves, Object.assign({ small:true }, o || {}))}</div>`;
+}
+
+/* =====================================================================
+   FORMULAS (Change the subject): the working = under =, and a formula typed
+   ===================================================================== */
+const LOs = s => ({ s, sc:SUBJC, dec:FMT.dec });
+const lhE = (e, s) => lH(e, LOs(s));
+const litEq = (e, s) => `${lhE(e.L, s)}<span class="op">=</span>${lhE(e.R, s)}`;
+function litGrid(lines, moves, s, o){
+  o = o || {};
+  const rows = [], nc = o.num ? `<div class="cN"></div>` : "";
+  lines.forEach((e, i) => {
+    if(i > 0){
+      const mv = moves[i - 1], c = changedSides5(lines[i - 1], e, mv), blank = o.blank === i - 1;
+      const pill = blank ? `<span class="pl blank">?</span>` : `<span class="pl${lisRewrite(mv) ? " rw" : ""}">${lmoveH(mv, o.twin)}</span>`;
+      rows.push(`${nc}<div class="cL mvR">${c.L || blank ? pill : ""}</div><div class="cE mvR">${c.E && !blank ? pill : ""}</div><div class="cR mvR">${c.R || blank ? pill : ""}</div>`);
+    }
+    const tag = o.num ? `<div class="cN">${i + 1}</div>` : "";
+    const cls = o.hl === i ? " hl" : o.bad === i ? " bad" : "";
+    rows.push(`${tag}<div class="cL${cls}">${lhE(e.L, s)}</div><div class="cE${cls}">=</div><div class="cR${cls}">${lhE(e.R, s)}</div>`);
+  });
+  return `<div class="wgrid${o.num ? " num" : ""}${o.small ? " small" : ""}">${rows.join("")}</div>`;
+}
+/* a formula typed for the subject: "(v − u)/t", or "a = (v − u)/t" either way round */
+function readLitAns(raw, s){
+  const t = String(raw == null ? "" : raw).trim();
+  if(!t) return { err:"Type the formula for " + s + "." };
+  if(/±|\+-|\+\/-/.test(t)) return { pm:true };
+  const r = parseLit(t.includes("=") ? t : s + " = " + t);
+  if(r.err) return { err:r.err };
+  const e = r.eq;
+  if(e.L.t === "v" && e.L.s === s && t.includes("=")) return { E:e.R };
+  if(e.R.t === "v" && e.R.s === s) return { E:e.L };
+  if(!t.includes("=")) return { E:e.R };
+  return { err:`Write it as ${s} = …, with ${s} on its own.` };
 }
 
 /* =====================================================================
@@ -3591,10 +3638,10 @@ const PLANS = {
       lv => gFormula(lv, "temp"), lv => gStory(lv, "perim"), lv => gStoryEq(lv, "tickets"), lv => gStory(lv, "share"), lv => gFormula(lv, "dist")]
   }
 };
-/* Mixed: four from Choose the move, three from Clear the fractions, three from Words and formulas */
-const MIXP = { sweet:{ moves:[1, 2, 6, 8], fractions:[0, 2, 5], words:[1, 3, 4] }, mild:{ moves:[0, 2, 4, 7], fractions:[1, 3, 4], words:[1, 4, 6] },
-  medium:{ moves:[1, 2, 4, 6], fractions:[2, 3, 4], words:[1, 4, 6] }, spicy:{ moves:[0, 3, 6, 4], fractions:[0, 3, 6], words:[0, 3, 4] } };
-const MIX_ORDER = ["moves", "fractions", "words"];
+/* Mixed: two from each of the five pages */
+const MIXP = { sweet:{ moves:[1, 8], fractions:[0, 5], words:[1, 4], ineq:[1, 5], subject:[2, 1] }, mild:{ moves:[0, 7], fractions:[3, 4], words:[1, 6], ineq:[0, 3], subject:[1, 5] },
+  medium:{ moves:[4, 6], fractions:[2, 4], words:[1, 4], ineq:[1, 2], subject:[0, 4] }, spicy:{ moves:[3, 5], fractions:[0, 6], words:[0, 3], ineq:[1, 3], subject:[1, 2] } };
+const MIX_ORDER = ["moves", "fractions", "words", "ineq", "subject"];
 function buildPaper(lv){
   USED = new Set(); lastNames = [];
   const plan = CFG.scope === "mix" ? MIX_ORDER.flatMap(sc => MIXP[lv][sc].map(i => PLANS[sc][lv][i])) : PLANS[CFG.scope][lv];
@@ -3602,11 +3649,391 @@ function buildPaper(lv){
   plan.forEach(g => {
     let it = null;
     for(let t = 0; t < 12 && !it; t++){ try { it = g(lv); } catch(e){ it = null; if(window.__KITQ_DEBUG__) console.error(e); } }
-    if(!it){ for(let t = 0; t < 12 && !it; t++){ try { it = gSolve(lv, CFG.scope === "fractions" ? T2(lv, "one") : CFG.scope === "words" ? storyQ(pick(STORY_KEYS)) : T1(lv, "two")); } catch(e){ it = null; } } }
+    if(!it){ for(let t = 0; t < 12 && !it; t++){ try { it = CFG.scope === "ineq" ? gIqSolve(lv, T4(lv, "two")) : CFG.scope === "subject" ? gCsSolve(lv, T5(["one", "two"])) : gSolve(lv, CFG.scope === "fractions" ? T2(lv, "one") : CFG.scope === "words" ? storyQ(pick(STORY_KEYS)) : T1(lv, "two")); } catch(e){ it = null; } } }
     if(it) out.push(it);
   });
   return out;
 }
+
+/* =====================================================================
+   INEQUALITIES (the tool's tab 4): the same moves, a run of answers.
+   × or ÷ by a negative turns the sign round. The model's truth line waits
+   until the question is checked (it would show the answer).
+   ===================================================================== */
+const T4 = (lv, kind, ok, ans) => fresh(() => {
+  const kk = Array.isArray(kind) ? pick(kind) : kind;
+  const q = makeQ(genSet({ ans:ans || ANS[lv] }), 4, kk);
+  if(q.kind !== kk || !okQ(q).ok) return null;
+  const R = derive(q); if(!R.x0) return null;
+  if(lv === "sweet" && !tame(q)) return null;
+  if(lv === "mild" && maxNum(q) > 99) return null;
+  if(ok && !ok(q, R)) return null;
+  return q;
+}, q => "i" + qText(q));
+const flipAt = q => pathOf(q.eq, null).moves.findIndex(isFlip);
+const hasFlip = q => flipAt(q) >= 0;
+const noFlip = q => !hasFlip(q);
+const hasSwap = q => pathOf(q.eq, null).moves.some(m => m.k === "swap");
+const intAns = (q, R) => isInt(R.x0);
+const ineqAns = q => { fmt(q); const st = solveSet(q.eq); return { x:st.x, rel:st.rel }; };
+const relT = r => RELS[r];
+const relSay = { lt:"less than", le:"less than or equal to", gt:"more than", ge:"more than or equal to" };
+const isLT = r => r === "lt" || r === "le";
+const strict = r => r === "lt" || r === "gt";
+const ansIq = (q, a) => M(`${xL(q)} ${RELH[a.rel]} ${numH(a.x)}`);
+const runSay = (q, a) => `${ansIq(q, a)}: every number ${isLT(a.rel) ? "below" : "above"} ${MX(numH(a.x))}${strict(a.rel) ? ` (not ${MX(numH(a.x))} itself)` : `, and ${MX(numH(a.x))} itself`}.`;
+/* the model for an inequality: the truth line and the test step's numbers wait until it is checked */
+function iqModel(it, q, stop){
+  withModel(it, q, stop);
+  if(it.mq) it.mask = { tip:{ test:"Try numbers in it: some make it true and some don't. Not one answer this time: a whole run of numbers works. Solving finds where the run starts." } };
+  return it;
+}
+function iqWhy(q, extra){
+  fmt(q);
+  const a = ineqAns(q), fl = hasFlip(q);
+  const sw = hasSwap(q) ? ` Swapping the sides turns the sign round too: ${MX(numH(a.x) + " " + RELH[FLIPR[a.rel]] + " " + xL(q))} is the same as ${ansIq(q, a)}.` : "";
+  return `Do the same to both sides each time${fl ? `, and turn the sign round when you multiply or divide by a negative` : ""}:${solHTML(q)}${runSay(q, a)}${sw}${extra ? " " + extra : ""}`;
+}
+/* the answer: x, a sign (four buttons) and a number */
+const sgnF = (ans, flip, swap) => ({ t:"sgn", ans, flip:!!flip, swap:!!swap });
+function gIqSolve(lv, q){
+  if(!q) return null;
+  fmt(q);
+  const a = ineqAns(q);
+  const it = item({ cat:"iq-solve", q:`Solve.`, working:BIG(eqH(q.eq)), lines:[`${M(xL(q))}@F0@@F1@`],
+    fields:[sgnF(a.rel, hasFlip(q), hasSwap(q)), num(a.x, { slips:slipsOf(q) })], why:why(iqWhy(q)) });
+  return iqModel(it, q, lv === "sweet" ? "ans" : "first");
+}
+/* does the sign turn round? the line before, the move, and the sign to fill in */
+function gIqFlip(lv, q, wantFlip){
+  if(!q) return null;
+  fmt(q);
+  const P = pathOf(q.eq, null);
+  let j = P.moves.findIndex(m => (m.k === "mul" || m.k === "div") && isFlip(m) === wantFlip);
+  if(j < 0) j = P.moves.findIndex(m => m.k === "mul" || m.k === "div");
+  if(j < 0) return null;
+  const mv = P.moves[j], Lj = P.lines[j], Lk = P.lines[j + 1], fl = isFlip(mv), pill = pillH(mv);
+  const grid = `<div class="wgrid ans"><div class="cL">${sideH(Lj.L)}</div><div class="cE">${relH(Lj)}</div><div class="cR">${sideH(Lj.R)}</div>`
+    + `<div class="cL mvR">${pill}</div><div class="cE mvR"></div><div class="cR mvR">${pill}</div>`
+    + `<div class="cL">${sideH(Lk.L)}</div><div class="cE">@F0@</div><div class="cR">${sideH(Lk.R)}</div></div>`;
+  const it = item({ cat:"iq-flip", q:`${moveSay(mv)}. Which sign goes in the box?`, lines:[grid], fields:[sgnF(Lk.rel, fl)],
+    why:why(fl ? `${moveSay(mv)}: ${mv.k === "div" ? "dividing" : "multiplying"} by a negative turns the sign round, so ${MX(relH(Lj))} becomes ${MX(relH(Lk))}: ${MX(eqH(Lk))}.`
+      : `${moveSay(mv)}: ${MX(numH(mv.v))} is positive, so the sign stays the same: ${MX(eqH(Lk))}. Only × or ÷ by a negative turns it round.`) });
+  return iqModel(it, q, { before:j });
+}
+/* put a number in: is it in the answer? */
+function gIqTest(lv, q, boundary){
+  if(!q) return null;
+  fmt(q);
+  const a = ineqAns(q), b = a.x;
+  const near = [-3, -2, -1, 1, 2, 3].map(d => qa(b, Q(d))).filter(isInt);
+  let v = boundary && isInt(b) ? b : pick(near.length ? near : [qa(b, ONE)]);
+  if(!isInt(v)) v = Q(Math.round(qv(v)));
+  const l = valAt(q.eq.L, v), r = valAt(q.eq.R, v), yes = relHolds(l, q.eq.rel, r), x = xL(q);
+  const lx = lin(q.eq.L).a.n !== 0, rx = lin(q.eq.R).a.n !== 0;
+  const say = s => lin(s).a.n !== 0 ? MX(subSideH(s, v) + " = " + numH(valAt(s, v))) : MX(numH(valAt(s, v)));
+  return item({ cat:"iq-test", q:`Does ${xIs(q, v)} make it true? Put ${xIs(q, v)} into both sides.`, working:BIG(eqH(q.eq)),
+    lines:[`<span class="whenL">Left side</span>@F0@`, `<span class="whenL">Right side</span>@F1@`, `<span class="whenL">So is it true?</span>@F2@`],
+    fields:[num(l, { side:true }), num(r, { side:true }), { t:"yn", ans:yes ? "yes" : "no" }],
+    why:why(`${say(q.eq.L)} and ${say(q.eq.R)}. ${MX(numH(l) + " " + relH(q.eq) + " " + numH(r))} is ${yes ? "true" : "false"}, so ${xIs(q, v)} ${yes ? "is" : "isn't"} in the answer.${qeq(v, b) ? (strict(a.rel) ? ` The two sides are equal: < and > don't include it.` : ` The two sides are equal: ≤ and ≥ include it.`) : ""} The answer is ${runSay(q, a)}`) });
+}
+/* which of these numbers makes it true (or doesn't) */
+function gIqWhich(lv, q, not){
+  if(!q) return null;
+  fmt(q);
+  const a = ineqAns(q), b = Math.round(qv(a.x)), x = xL(q);
+  const ins = [], outs = [];
+  for(let d = -6; d <= 6; d++){ const v = Q(b + d); (trueAt(q.eq, v) ? ins : outs).push(v); }
+  if(!ins.length || outs.length < 3) return null;
+  const right = not ? pick(outs) : pick(ins), wrongs = shuffle((not ? ins : outs).slice()).slice(0, 3);
+  if(wrongs.length < 3) return null;
+  const h = v => M(`${xL(q)} = ${numH(v)}`);
+  const it = item({ cat:"iq-which", q:not ? `Which of these does <b>not</b> make it true?` : `Which of these makes it true?`, working:BIG(eqH(q.eq)),
+    mc:mcOf(h(right), wrongs.map(h)), mcRow:true, mcMath:true,
+    why:why(`Solve it first: the answer is ${runSay(q, a)} ${xIs(q, right)} ${not ? "is outside it" : "is in it"}: put it in and ${MX(numH(valAt(q.eq.L, right)) + " " + relH(q.eq) + " " + numH(valAt(q.eq.R, right)))} is ${trueAt(q.eq, right) ? "true" : "false"}.`) });
+  return iqModel(it, q, "ans");
+}
+/* the largest (or smallest) whole number that makes it true */
+function gIqWhole(lv, q){
+  if(!q) return null;
+  fmt(q);
+  const a = ineqAns(q), b = a.x, lt = isLT(a.rel);
+  let w;
+  if(lt) w = isInt(b) ? (strict(a.rel) ? b.n - 1 : b.n) : Math.floor(qv(b));
+  else w = isInt(b) ? (strict(a.rel) ? b.n + 1 : b.n) : Math.ceil(qv(b));
+  const slips = [];
+  if(isInt(b) && strict(a.rel)) slips.push({ v:b, msg:`${ansIq(q, a)}: ${MX(numH(b))} itself doesn't make it true (< and > don't include the boundary).` });
+  const it = item({ cat:"iq-whole", q:`What is the <b>${lt ? "largest" : "smallest"}</b> whole number that makes it true?`, working:BIG(eqH(q.eq)), lines:[`${M(xL(q))}${EQ}@F0@`],
+    fields:[num(Q(w), { int:true, slips })],
+    why:why(`Solve it: ${runSay(q, a)} The ${lt ? "largest" : "smallest"} whole number in that run is ${MX(String(w).replace("-", "−"))}.${solHTML(q)}`) });
+  return iqModel(it, q, "ans");
+}
+/* a number line: read it (multiple choice) or draw it (the circle, open or closed, and the arrow) */
+function nlRange(b){ const lo = b - rnd(3, 7); return { lo, hi:lo + 10 }; }
+function nlPic(b, rel, lo, hi){
+  const W = 440, H = 70, n = hi - lo, X = k => 22 + (k - lo) * (W - 44) / n, y = 30, xb = X(b), lt = isLT(rel);
+  let s = `<svg class="nlPic" viewBox="0 0 ${W} ${H}" role="img" aria-label="A number line"><line x1="8" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#334155" stroke-width="2"/>`;
+  for(let k = lo; k <= hi; k++) s += `<line x1="${X(k)}" y1="${y - 6}" x2="${X(k)}" y2="${y + 6}" stroke="#334155" stroke-width="1.6"/><text x="${X(k)}" y="${y + 28}" text-anchor="middle" font-size="17" fill="#475569" style="font-family:var(--mathFont)">${k < 0 ? "−" + -k : k}</text>`;
+  const x1 = lt ? 10 : W - 10;
+  s += `<line x1="${xb}" y1="${y}" x2="${x1 + (lt ? 8 : -8)}" y2="${y}" stroke="#16a34a" stroke-width="5"/><path d="M${x1} ${y}l${lt ? 12 : -12} -8v16z" fill="#16a34a"/>`;
+  s += `<circle cx="${xb}" cy="${y}" r="8" fill="${strict(rel) ? "#fff" : "#16a34a"}" stroke="#16a34a" stroke-width="3"/></svg>`;
+  return s;
+}
+function gIqRead(lv){
+  const b = rnd(-5, 8), rel = pick(["lt", "le", "gt", "ge"]), { lo, hi } = nlRange(b);
+  FMT.v = "x"; FMT.dec = false;
+  const h = r => M(`${LV("x")} ${RELH[r]} ${String(b).replace("-", "−")}`);
+  const it = item({ cat:"iq-graph", q:`Which inequality does this number line show?`, working:`<div class="nlBox">${nlPic(b, rel, lo, hi)}</div>`,
+    mc:mcOf(h(rel), ["lt", "le", "gt", "ge"].filter(r => r !== rel).map(h)), mcRow:true, mcMath:true,
+    why:why(`The circle is at ${MX(String(b).replace("-", "−"))}. It is ${strict(rel) ? "open, so " + MX(String(b).replace("-", "−")) + " itself isn't included: < or >" : "filled in, so " + MX(String(b).replace("-", "−")) + " itself is included: ≤ or ≥"}. The arrow goes ${isLT(rel) ? "left, to the smaller numbers" : "right, to the bigger numbers"}: ${h(rel)}.`) });
+  return it;
+}
+function gIqDraw(lv, q, given){
+  let a, head, tail = "";
+  if(given){
+    a = { x:Q(rnd(-4, 8)), rel:pick(["lt", "le", "gt", "ge"]) }; FMT.v = "x"; FMT.dec = false;
+    head = `Show ${M(`${LV("x")} ${RELH[a.rel]} ${numH(a.x)}`)} on the number line.`;
+  } else {
+    if(!q) return null;
+    fmt(q); a = ineqAns(q);
+    if(!isInt(a.x)) return null;
+    head = `Solve it, then show the answer on the number line.`;
+    tail = solHTML(q);
+  }
+  const b = a.x.n, { lo, hi } = nlRange(b);
+  const it = item({ cat:"iq-graph", q:head, working:given ? "" : BIG(eqH(q.eq)), lines:[`<div class="nlField">@F0@</div>`],
+    fields:[{ t:"nl", k:b, c:strict(a.rel) ? "open" : "closed", d:isLT(a.rel) ? "L" : "R", lo, hi, rel:a.rel }],
+    why:why(`${given ? "" : "The answer is " + runSay({ v:"x" }, a) + tail}A circle at ${MX(numH(a.x))}, ${strict(a.rel) ? "open (" + MX(numH(a.x)) + " isn't included)" : "filled in (" + MX(numH(a.x)) + " is included)"}, and the arrow ${isLT(a.rel) ? "to the left" : "to the right"}:<div class="nlBox">${nlPic(b, a.rel, lo, hi)}</div>`) });
+  return given ? it : iqModel(it, q, "ans");
+}
+/* the sign kept after × or ÷ by a negative: which line is wrong? */
+function iqKept(q){
+  fmt(q);
+  const P = pathOf(q.eq, null), j = P.moves.findIndex(isFlip);
+  if(j < 0) return null;
+  const right = P.lines[j + 1], wrong = { L:right.L.map(cloneT), R:right.R.map(cloneT), rel:P.lines[j].rel }, W = pathOf(wrong, null);
+  if(!W.ok) return null;
+  return { j, lines:P.lines.slice(0, j + 1).concat(W.lines), moves:P.moves.slice(0, j + 1).concat(W.moves), bad:j + 1, wa:solveSet(wrong) };
+}
+function gIqMistake(lv, q){
+  if(!q) return null;
+  const m = iqKept(q); if(!m) return null;
+  fmt(q);
+  const n = m.lines.length, name = who(), a = ineqAns(q);
+  let opts = []; for(let i = 1; i < n; i++) opts.push([`Line ${i + 1}`, i === m.bad]);
+  if(opts.length > 4){ const lo = clamp(m.bad - 1 - Math.floor(Math.random() * 3), 1, n - 4); opts = opts.slice(lo - 1, lo + 3); }
+  if(opts.length < 4) opts.push([`No line: it is right`, false]);
+  const mv = m.moves[m.j];
+  const it = item({ cat:"iq-mistake", q:`${name} solved ${M(eqH(q.eq))} and got ${ansIq(q, m.wa)}. Which line has the mistake?`,
+    working:workGrid(m.lines, m.moves, { num:true }), mc:mcFixed(opts), mcRow:true,
+    why:why(`Line ${m.bad + 1}: ${moveSay(mv)}, ${mv.k === "div" ? "dividing" : "multiplying"} by a negative, but the sign was kept. It turns round. The working should go:${solHTML(q)}${runSay(q, a)}`) });
+  return iqModel(it, q, { before:m.j });
+}
+/* two ways: one turns the sign round, one never needs to */
+function gIqPaths(lv, q){
+  if(!q) return null;
+  fmt(q);
+  const R = derive(q); if(!R.alt || hasFlip(q) === R.alt.path.moves.some(isFlip)) return null;
+  fmt(q);
+  const [na, nb] = [who(), who()], a = ineqAns(q);
+  let PA = R.plan, PB = R.alt.path, real = null;
+  if(Math.random() < .45){
+    const side = PA.moves.some(isFlip) ? "A" : "B", P0 = side === "A" ? PA : PB, j = P0.moves.findIndex(isFlip);
+    const right = P0.lines[j + 1], wrong = { L:right.L.map(cloneT), R:right.R.map(cloneT), rel:P0.lines[j].rel }, W = pathOf(wrong, null);
+    if(W.ok){ const sp = { lines:P0.lines.slice(0, j + 1).concat(W.lines), moves:P0.moves.slice(0, j + 1).concat(W.moves) }; if(side === "A") PA = sp; else PB = sp; real = side; }
+  }
+  const col = (nm, P) => `<div class="pathCol"><div class="pathWho">${nm}</div>${workGrid(P.lines, P.moves, { small:true })}</div>`;
+  const opts = [[`Both of them`, !real], [`Only ${na}`, real === "B"], [`Only ${nb}`, real === "A"], [`Neither of them`, false]];
+  const it = item({ cat:"iq-paths", q:`${na} and ${nb} both solved ${M(eqH(q.eq))}. Who is right?`, working:`<div class="paths">${col(na, PA)}${col(nb, PB)}</div>`, mc:mcFixed(opts), mcRow:true,
+    why:why(real ? `Only ${real === "A" ? nb : na}. ${real === "A" ? na : nb} divided (or multiplied) by a negative and kept the sign: it turns round. Both ways should give ${ansIq(q, a)}.`
+      : `Both. One way divides by a negative and turns the sign round; the other moves the ${xL(q)}-term so it stays positive and never needs to. The same run of numbers: ${ansIq(q, a)}.`) });
+  return it;
+}
+/* the ten questions for a level (Inequalities) */
+PLANS.ineq = {
+  sweet:[lv => gIqRead(lv), lv => gIqSolve(lv, T4(lv, "two", noFlip)), lv => gIqTest(lv, T4(lv, "two", noFlip)), lv => gIqDraw(lv, null, true), lv => gIqSolve(lv, T4(lv, "both", noFlip)),
+    lv => gIqFlip(lv, T4(lv, "neg", hasFlip), true), lv => gIqSolve(lv, T4(lv, "neg", hasFlip)), lv => gIqWhich(lv, T4(lv, "two", noFlip)), lv => gIqDraw(lv, T4(lv, "two", (q, R) => noFlip(q) && intAns(q, R))), lv => gIqWhole(lv, T4(lv, "two", noFlip))],
+  mild:[lv => gIqFlip(lv, T4(lv, "neg", hasFlip), true), lv => gIqSolve(lv, T4(lv, "brk")), lv => gIqWhich(lv, T4(lv, "neg"), true), lv => gIqDraw(lv, T4(lv, "neg", intAns)), lv => gIqSolve(lv, T4(lv, "neg", hasFlip)),
+    lv => gIqFlip(lv, T4(lv, ["two", "brk"], q => noFlip(q) && pathOf(q.eq, null).moves.some(m => m.k === "div" || m.k === "mul")), false), lv => gIqTest(lv, T4(lv, "neg", intAns), true), lv => gIqMistake(lv, T4(lv, "neg", hasFlip)), lv => gIqSolve(lv, T4(lv, "both")), lv => gIqWhole(lv, T4(lv, "neg", hasFlip))],
+  medium:[lv => gIqSolve(lv, T4(lv, "both")), lv => gIqSolve(lv, T4(lv, "brk", hasFlip)), lv => gIqMistake(lv, T4(lv, ["neg", "brk", "both"], q => hasFlip(q) && nMoves(q) >= 3)), lv => gIqDraw(lv, T4(lv, ["both", "brk"], intAns)), lv => gIqPaths(lv, T4(lv, "both", (q, R) => !!R.alt)),
+    lv => gIqWhole(lv, T4(lv, ["both", "brk"])), lv => gIqSolve(lv, T4(lv, "frac")), lv => gIqWhich(lv, T4(lv, "both"), true), lv => gIqFlip(lv, T4(lv, "brk", hasFlip), true), lv => gIqTest(lv, T4(lv, "frac", intAns))],
+  spicy:[lv => gIqSolve(lv, T4(lv, "frac")), lv => gIqSolve(lv, T4(lv, "both", hasFlip)), lv => gIqMistake(lv, T4(lv, ["both", "brk"], q => hasFlip(q) && nMoves(q) >= 3)), lv => gIqPaths(lv, T4(lv, "both", (q, R) => !!R.alt)), lv => gIqWhole(lv, T4(lv, "frac")),
+    lv => gIqDraw(lv, T4(lv, "frac", intAns)), lv => gIqSolve(lv, T4(lv, "brk")), lv => gIqWhich(lv, T4(lv, "frac")), lv => gIqSolve(lv, T4(lv, "two", (q, R) => !isInt(R.x0), "frac")), lv => gIqTest(lv, T4(lv, "both", intAns))]
+};
+
+/* =====================================================================
+   CHANGE THE SUBJECT (the tool's tab 5): the same moves, with letters.
+   The formulas come from the tool's own LITS (each with a set of numbers
+   that keeps it true). A typed formula is marked by its value at several
+   sets of numbers, so any correct way of writing it is accepted.
+   ===================================================================== */
+const fmt5 = q => { FMT.v = q.s; FMT.dec = !!q.dec; };
+const sbjH = s => `<i class="lv sbj">${s}</i>`;
+const ctxH5 = (c, s) => String(c || "").replace(/\{([A-Za-z])\}/g, (m, l) => l === s ? sbjH(l) : LV(l));
+const ctxP = q => q.ctx ? `<p class="ctxLine">${cap(ctxH5(q.ctx, q.s))}.</p>` : "";
+const fH = (e, s) => M(litEq(e, s));
+const pqH = v => lnumH(v.q, v.pk, LOs(""));
+/* the numbers, every letter but the subject: "v = 23, u = 5 and a = 6" */
+function envSay(q, env){
+  const ls = lletters(q.eq.L, lletters(q.eq.R)).filter(l => l !== q.s).sort();
+  return listAnd(ls.map(l => M(`${LV(l)} = ${pqH(env[l])}`)));
+}
+const T5 = (kind, ok) => fresh(() => {
+  const k = Array.isArray(kind) ? pick(kind) : kind, q = makeLit(k);
+  if(!q || !q.env || q.env[q.s].pk) return null;
+  fmt5(q);
+  if(ok && !ok(q)) return null;
+  return q;
+}, q => "l" + q.id + "|" + q.s);
+const plan5 = q => { fmt5(q); return litDerive(q).plan; };
+const ans5 = P => P.lines[P.lines.length - 1].R;
+/* the sets of numbers a typed formula is marked at: the question's own, more from its maker, and a few made up */
+function envsOf(q, P){
+  const out = [fl(q.env)], rows = litRows(q, 4) || [];
+  rows.forEach(r => out.push(fl(r)));
+  const ls = lletters(q.eq.L, lletters(q.eq.R)).filter(l => l !== q.s), A = ans5(P);
+  for(let k = 0; k < 3; k++){
+    const env = {}; ls.forEach(l => { env[l] = pqF(q.env[l]) * (.85 + Math.random() * .3); });
+    env[q.s] = lfloat(A, env);
+    if(isFinite(env[q.s])) out.push(env);
+  }
+  return out;
+}
+const near = (a, b) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6 * (1 + Math.abs(a) + Math.abs(b));
+/* the tempting slips, each with its own message */
+function litSlips(q, P){
+  const s = q.s, out = [];
+  litMisAll(q, P).forEach(t => {
+    if(t.kind === "one") out.push({ e:t.end.R, msg:`Only one term was divided by ${MX(lH(t.mv.e, LOs("")))}. Divide the <b>whole</b> side: put brackets round it.` });
+    else if(t.kind === "sign") out.push({ e:t.end.R, msg:`${MX(lH(t.mv.e, LOs("")))} moved across without being taken away. Do the same to both sides: take it away from the other side too.` });
+  });
+  return out;
+}
+/* a formula typed */
+function litF(q, P){ return { t:"lit", s:q.s, pos:!!q.pos, ans:ans5(P), letters:lletters(q.eq.L, lletters(q.eq.R)), envs:envsOf(q, P), slips:litSlips(q, P) }; }
+function csWhy(q, P, extra){
+  fmt5(q);
+  const s = q.s;
+  return `Undo what was done to ${sbjH(s)}, last thing first, doing the same to both sides:<div class="sol">${litGrid(P.lines, P.moves, s, { small:true })}</div>${M(sbjH(s) + " = " + lH(ans5(P), LOs(s)))}.${extra ? " " + extra : ""}`;
+}
+
+/* ---- make it the subject (type the formula) ---- */
+function gCsSolve(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s;
+  const it = item({ cat:"cs-solve", q:`${ctxP(q)}Make ${sbjH(s)} the subject.`, working:BIG(litEq(q.eq, s)), lines:[`${M(sbjH(s))}${EQ}@F0@`],
+    fields:[litF(q, P)], why:why(csWhy(q, P)) });
+  return withModel(it, q, lv === "sweet" ? "ans" : "first");
+}
+/* ---- with numbers, then with letters (the twin) ---- */
+function gCsTwin(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s, R = litDerive(q), tw = R.plan.twin;
+  if(!tw) return null;
+  const v = q.env[s];
+  const it = item({ cat:"cs-twin", q:`${ctxP(q)}The same formula twice: once with numbers in, once with letters. Find ${sbjH(s)} in both.`,
+    lines:[`<span class="whenL">With numbers</span>${fH(tw[0], s)}<span class="whenL">so</span>${M(sbjH(s))}${EQ}@F0@`, `<span class="whenL">With letters</span>${fH(q.eq, s)}<span class="whenL">so</span>${M(sbjH(s))}${EQ}@F1@`],
+    fields:[num(v.q), litF(q, P)],
+    why:why(`The same moves both times. With numbers each side can be worked out:<div class="sol">${litGrid(tw, P.moves, s, { small:true, twin:true })}</div>With letters they can't, so they stay as they are:<div class="sol">${litGrid(P.lines, P.moves, s, { small:true })}</div>${M(sbjH(s) + " = " + pqH(v))} and ${M(sbjH(s) + " = " + lH(ans5(P), LOs(s)))}.`) });
+  return withModel(it, q, lv === "sweet" ? "ans" : "first");
+}
+/* ---- the first move (multiple choice); the build's undo arrows wait until it is checked ---- */
+const invMove = mv => mv.k === "lsub" ? { k:"lsub", e:mv.e, g:-mv.g } : mv.k === "lmul" ? { k:"ldiv", e:mv.e } : mv.k === "ldiv" ? { k:"lmul", e:mv.e } : mv.k === "lsq" ? { k:"lrt" } : mv.k === "lrt" ? { k:"lsq" } : null;
+function gCsMove(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s, mv = P.moves[0];
+  if(!mv || lisRewrite(mv)) return null;
+  fmt5(q);
+  const say = m => lmoveSay(m), right = say(mv), wr = [];
+  P.moves.slice(1).forEach(m => { if(!lisRewrite(m)) wr.push(say(m)); });
+  const inv = invMove(mv); if(inv) wr.push(say(inv));
+  /* another letter in the formula, taken away or divided by */
+  const side = lhas(P.lines[0].L, s) ? "L" : "R", S0 = P.lines[0][side];
+  lletters(S0).filter(l => l !== s).forEach(l => wr.push(say({ k:"ldiv", e:Lv(l) }), say({ k:"lsub", e:Lv(l), g:1 })));
+  wr.push(say({ k:mv.k === "lsq" ? "lrt" : "lsq" }));
+  if(mv.e) wr.push(say({ k:"lsub", e:mv.e, g:1 }), say({ k:"ldiv", e:mv.e }), say({ k:"lmul", e:mv.e }));
+  if(mv.k === "lrt" || mv.k === "lsq") wr.push(say({ k:"ldiv", e:Ln(2) }), say({ k:"lmul", e:Ln(2) }));
+  const C = litChain(P, s), ops = C ? C.stages.slice(1).map(st => MX(lbuildH(st.mv))) : [];
+  const build = C ? `Start with ${sbjH(s)} and follow the formula: ${ops.join(", then ")}. ` : "";
+  const it = item({ cat:"cs-move", q:`${ctxP(q)}To make ${sbjH(s)} the subject, what is the <b>first</b> move?`, working:BIG(litEq(q.eq, s)), mc:mcOf(right, shuffle(wr)),
+    why:why(`${build}Undo the last thing done to ${sbjH(s)} first: ${right.charAt(0).toLowerCase() + right.slice(1)}.${csWhy(q, P).replace(/^Undo what was done[^:]*:/, "")}`) });
+  it.hideUndo = true;
+  it.mask = { tip:{ build:`Start with ${sbjH(s)} and follow the formula, one thing at a time. To get ${sbjH(s)} on its own, undo them in reverse order. What was done to ${sbjH(s)} last?` } };
+  return withModel(it, q, { before:0 });
+}
+/* ---- the next line (multiple choice) ---- */
+function gCsNext(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s;
+  const j = P.moves.findIndex(m => !lisRewrite(m)); if(j < 0) return null;
+  const mv = P.moves[j], Lj = P.lines[j], Lk = P.lines[j + 1];
+  const sd = lhas(Lk.L, s) ? "L" : "R", od = sd === "L" ? "R" : "L";
+  const cands = [];
+  litMisAll(q, P).filter(t => t.j === j).forEach(t => cands.push(t.line));
+  const one = Object.assign({}, Lk); one[od] = Lj[od]; cands.push(one);                       /* the move done to one side only */
+  const inv = invMove(mv);
+  if(inv){ const w = Object.assign({}, Lk); w[od] = lapply(Lj, inv, s)[od]; cands.push(w); }    /* the opposite move on the other side */
+  const h = e => M(litEq(e, s)), right = h(Lk);
+  const it = item({ cat:"cs-next", q:`${lmoveSay(mv)}. Which line comes next?`, working:BIG(litEq(Lj, s)), mc:mcOf(right, shuffle(cands.map(h))), mcMath:true,
+    why:why(`${lmoveSay(mv)}, to the <b>whole</b> of each side: ${MX(litEq(Lj, s))} becomes ${MX(litEq(Lk, s))}.`) });
+  if(it.steps[0].opts.length < 3) return null;
+  return withModel(it, q, { before:j });
+}
+/* ---- formula first: change the subject, then put the numbers in ---- */
+function gCsUse(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s, v = q.env[s], A = ans5(P);
+  const sub = MX(sbjH(s) + " = " + lH(A, LOs(s)) + " = " + lH(A, LO({ env:q.env, s })) + " = " + pqH(v));
+  const it = item({ cat:"cs-use", q:`${ctxP(q)}Make ${sbjH(s)} the subject of ${fH(q.eq, s)}. Then use your formula to find ${sbjH(s)} when ${envSay(q, q.env)}.`,
+    lines:[`${M(sbjH(s))}${EQ}@F0@`, `<span class="whenL">So, with those numbers,</span>${M(sbjH(s))}${EQ}@F1@`],
+    fields:[litF(q, P), num(v.q)], why:why(csWhy(q, P, `Put the numbers in: ${sub}.`)) });
+  return withModel(it, q, lv === "sweet" ? "ans" : "first");
+}
+/* ---- check someone's formula with numbers ---- */
+function gCsCheck(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s, A = ans5(P), name = who();
+  const mis = litMisAll(q, P).map(t => ({ E:t.end.R, v:lval(t.end.R, q.env) })).filter(m => m.v && !m.v.pk && readable(m.v) && m.v.q.d <= 6);
+  const right = !mis.length || Math.random() < .4, pickd = right ? { E:A, v:q.env[s] } : pick(mis);
+  const E = pickd.E, gv = pickd.v;
+  const it = item({ cat:"cs-check", q:`${name} made ${sbjH(s)} the subject of ${fH(q.eq, s)} and got ${M(sbjH(s) + " = " + lH(E, LOs(s)))}. Check it with numbers that make the first formula true: ${envSay(q, q.env)} and ${M(sbjH(s) + " = " + pqH(q.env[s]))}.`,
+    lines:[`<span class="whenL">${name}'s formula gives</span>${M(sbjH(s))}${EQ}@F0@`, `<span class="whenL">So is ${name}'s formula right?</span>@F1@`],
+    fields:[num(gv.q), { t:"yn", ans:right ? "yes" : "no" }],
+    why:why(`Put the numbers into ${name}'s formula: ${MX(sbjH(s) + " = " + lH(E, LO({ env:q.env, s })) + " = " + pqH(gv))}. ` +
+      (right ? `That is ${M(sbjH(s) + " = " + pqH(q.env[s]))}, as it should be: the formula keeps it true.` : `But ${sbjH(s)} should be ${MX(pqH(q.env[s]))}, so the formula is wrong. It should be ${M(sbjH(s) + " = " + lH(A, LOs(s)))}.`)) });
+  return withModel(it, q, "ans");
+}
+/* ---- spot the mistake: which line? ---- */
+function gCsMistake(lv, q){
+  if(!q) return null;
+  const P = plan5(q), s = q.s, L = P.lines, Mv = P.moves;
+  const tries = litMisAll(q, P).filter(t => t.kind === "one" || t.kind === "sign");
+  if(!tries.length) return null;
+  const t = pick(tries), j = t.j, lines = L.slice(0, j + 1).concat([t.line]), moves = Mv.slice(0, j + 1);
+  let c = t.line;
+  for(let k = j + 1; k < Mv.length; k++){ c = lapply(c, Mv[k], s); lines.push(c); moves.push(Mv[k]); }
+  const end = lines[lines.length - 1]; if(!(end.L.t === "v" && end.L.s === s)) return null;
+  const bad = j + 1, n = lines.length, name = who();
+  let opts = []; for(let i = 1; i < n; i++) opts.push([`Line ${i + 1}`, i === bad]);
+  if(opts.length > 4){ const lo = clamp(bad - 1 - Math.floor(Math.random() * 3), 1, n - 4); opts = opts.slice(lo - 1, lo + 3); }
+  const say = t.kind === "one" ? `only one term was divided by ${MX(lH(t.mv.e, LOs("")))}: the whole side must be divided` : `${MX(lH(t.mv.e, LOs("")))} moved across without being taken away`;
+  const it = item({ cat:"cs-mistake", q:`${name} made ${sbjH(s)} the subject of ${fH(q.eq, s)} and got ${M(sbjH(s) + " = " + lH(end.R, LOs(s)))}. Which line has the mistake?`,
+    working:`<div class="wgridWrap">${litGrid(lines, moves, s, { num:true })}</div>`, mc:mcFixed(opts), mcRow:true,
+    why:why(`Line ${bad + 1}: ${say}. Check with numbers: ${envSay(q, q.env)} give ${MX(sbjH(s) + " = " + fx2s(lfloat(end.R, fl(q.env))))}, but ${sbjH(s)} should be ${MX(pqH(q.env[s]))}.${csWhy(q, P).replace(/^Undo what was done[^:]*:/, " The working should go:")}`) });
+  return withModel(it, q, { before:j });
+}
+const fx2s = v => Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)).replace("-", "−") : "≈ " + (+v.toFixed(2)).toString().replace("-", "−");
+/* the ten questions for a level (Change the subject) */
+PLANS.subject = {
+  sweet:[lv => gCsMove(lv, T5("one")), lv => gCsTwin(lv, T5("one")), lv => gCsSolve(lv, T5("one")), lv => gCsMove(lv, T5("two")), lv => gCsNext(lv, T5("two")),
+    lv => gCsTwin(lv, T5("two")), lv => gCsSolve(lv, T5("two")), lv => gCsUse(lv, T5("one")), lv => gCsSolve(lv, T5(["one", "two"])), lv => gCsCheck(lv, T5(["one", "two"]))],
+  mild:[lv => gCsMove(lv, T5("frac")), lv => gCsSolve(lv, T5("frac")), lv => gCsNext(lv, T5(["two", "frac"])), lv => gCsSolve(lv, T5("two")), lv => gCsUse(lv, T5("frac")),
+    lv => gCsMistake(lv, T5(["two", "frac"])), lv => gCsSolve(lv, T5("frac")), lv => gCsTwin(lv, T5("frac")), lv => gCsCheck(lv, T5(["two", "frac"])), lv => gCsSolve(lv, T5(["one", "two"]))],
+  medium:[lv => gCsSolve(lv, T5("pow")), lv => gCsMove(lv, T5("pow")), lv => gCsSolve(lv, T5("frac")), lv => gCsMistake(lv, T5(["pow", "two", "frac"])), lv => gCsUse(lv, T5("pow")),
+    lv => gCsSolve(lv, T5("twice")), lv => gCsCheck(lv, T5(["frac", "two", "pow"])), lv => gCsNext(lv, T5("pow")), lv => gCsSolve(lv, T5("two")), lv => gCsMistake(lv, T5(["frac", "two"]))],
+  spicy:[lv => gCsSolve(lv, T5("pow")), lv => gCsSolve(lv, T5("twice")), lv => gCsMistake(lv, T5(["pow", "frac", "two"])), lv => gCsUse(lv, T5("pow")), lv => gCsSolve(lv, T5("frac")),
+    lv => gCsCheck(lv, T5(["pow", "frac"])), lv => gCsNext(lv, T5("twice")), lv => gCsSolve(lv, T5(["twice", "pow"])), lv => gCsMistake(lv, T5(["two", "frac", "pow"])), lv => gCsUse(lv, T5(["twice", "frac"]))]
+};
 
 /* =====================================================================
    THE MODEL ON THE BOARD: load, step
@@ -3615,7 +4042,13 @@ const onRequest = () => QZ.levelKey === "medium";            /* Spicy has no mod
 const gated = it => !!(it && it.mq && onRequest() && !it.settled && !it.modelOpen);
 /* a line that shows the answer: x = 5, 5 = x, or a statement with no x left */
 const showsAns = e => (isX1(e.L) && isNumS(e.R)) || (isNumS(e.L) && isX1(e.R)) || (lin(e.L).a.n === 0 && lin(e.R).a.n === 0);
-function revealMove(){ const L = LINES(); for(let j = 1; j < L.length; j++) if(showsAns(L[j])) return j - 1; return L.length - 2; }
+/* a formula: the subject on its own on one side, nowhere on the other */
+const showsSubj = (e, s) => lsolved(e, s) || (e.R.t === "v" && e.R.s === s && !lhas(e.L, s));
+function revealMove(){
+  const L = LINES(), lit = S.q && S.q.tab === 5;
+  for(let j = 1; j < L.length; j++) if(lit ? showsSubj(L[j], S.q.s) : showsAns(L[j])) return j - 1;
+  return L.length - 2;
+}
 const beforeMove = j => { const a = IDX["lcd" + j], b = IDX["m" + j]; return (a != null ? a : b != null ? b : lastStep() + 1) - 1; };
 function stopIndex(st){
   if(st === "ans") return beforeMove(revealMove());
@@ -3635,13 +4068,14 @@ function limitStep(){
   if(MQ.settled || MQ.stop === "last") return lastStep();
   return clamp(stopIndex(MQ.stop), 1, lastStep());
 }
-const VIEW = mq => mq.tab === 3 ? (mq.kind === "words" ? "The bar model" : "The formula") : S.set.dnl && BR >= 0 ? "The double number line" : mq.tab === 2 ? "Clear the fractions" : "The working";
+const VIEW = mq => mq.tab === 5 ? (mq.env && S.set.twin ? "Numbers and letters" : "Change the subject") : mq.tab === 4 ? "The inequality" : mq.tab === 3 ? (mq.kind === "words" ? "The bar model" : "The formula") : S.set.dnl && BR >= 0 ? "The double number line" : mq.tab === 2 ? "Clear the fractions" : "The working";
 function loadModel(it, force){
   if(MQ === it && !force) return;
   MQ = it; S.tw = null;
   if(!it || !it.mq){ S.q = null; S.R = null; S.P = null; ST = []; IDX = {}; return; }
   S.set.tab = it.mq.tab;
   S.set.dnl = it.mq.tab === 1 && QZ.levelKey === "sweet";
+  S.set.twin = window.innerWidth >= 600;          /* numbers beside letters needs the width: on a phone the letters alone */
   S.q = it.mq; S.R = derive(it.mq); S.ch = {}; S.P = S.R.plan; qKey++;
   buildSteps(); hintKey = "";
   S.step = clamp(it.mStep || 1, 1, limitStep()); S.pr = 1;
@@ -3789,12 +4223,58 @@ function markEq(f, raw){
   if(okR && !okL) return { ok:false, why:"The right side is right. Do the same move to the left side." };
   return { ok:false };
 }
+/* an inequality's sign: < ≤ > ≥ */
+function markSgn(f, raw){
+  if(raw == null) return { invalid:"Choose the sign: <, ≤, > or ≥." };
+  if(raw === f.ans) return { ok:true };
+  if(f.flip && raw === FLIPR[f.ans]) return { ok:false, why:"Multiplying or dividing both sides by a negative turns the sign round." };
+  if(!f.flip && f.swap && raw === FLIPR[f.ans]) return { ok:false, why:"The answer starts with x: swapping the sides turns the sign round too (5 < x is the same as x > 5)." };
+  if(!f.flip && raw === FLIPR[f.ans]) return { ok:false, why:"The sign only turns round when you multiply or divide by a negative." };
+  if(strictR(raw) !== strictR(f.ans)) return { ok:false, why:strictR(f.ans) ? "< and > don't include the number itself; ≤ and ≥ do. Look at the sign you started with." : "≤ and ≥ include the number itself; < and > don't. Look at the sign you started with." };
+  return { ok:false };
+}
+/* a graph drawn on a number line: where the circle is, open or closed, and which way the arrow goes */
+function markNl(f, raw){
+  const v = raw || {};
+  if(v.k == null) return { invalid:"Click the number line where the circle goes." };
+  if(!v.c) return { invalid:"Choose an open or a closed circle." };
+  if(!v.d) return { invalid:"Choose which way the arrow goes." };
+  const okK = v.k === f.k, okC = v.c === f.c, okD = v.d === f.d;
+  if(okK && okC && okD) return { ok:true };
+  const n = f.k < 0 ? "−" + -f.k : String(f.k);
+  const why = !okK ? `The circle goes at ${MX(n)}, where the run of numbers starts.` : !okC ? (f.c === "open" ? `${MX(n)} itself isn't included (< or >), so the circle is open.` : `${MX(n)} itself is included (≤ or ≥), so the circle is filled in.`)
+    : (f.d === "L" ? "The numbers that work are smaller, so the arrow goes left." : "The numbers that work are bigger, so the arrow goes right.");
+  return { ok:false, why };
+}
+/* a formula typed: right when it gives the subject's value at every set of numbers */
+function markLit(f, raw){
+  if(empty(raw)) return { invalid:`Type the formula for ${f.s}.` };
+  const r = readLitAns(raw, f.s);
+  if(r.pm) return { nudge:f.pos ? `${f.s} is a length or a speed, so it is positive: give just the positive square root (no ±).` : `Give just the positive square root here (no ±).` };
+  if(r.err) return { invalid:r.err };
+  const E = r.E;
+  const bad = lletters(E).filter(l => !f.letters.includes(l));
+  if(bad.length) return { invalid:`${bad.join(", ")} isn't in the formula: use its letters.` };
+  if(lhas(E, f.s)) return { ok:false, why:`${f.s} is still on the right. The subject is on its own on one side and nowhere on the other.` };
+  const all = g => f.envs.every(env => { const a = lfloat(E, env), b = g(env); return near(a, b); });
+  if(all(env => env[f.s])) return { ok:true };
+  const sl = f.slips.find(x => all(env => lfloat(x.e, env)));
+  if(sl) return { ok:false, why:sl.msg };
+  if(all(env => env[f.s] * env[f.s])) return { ok:false, why:`That is ${f.s}², not ${f.s}: take the square root of both sides.` };
+  if(all(env => Math.sqrt(env[f.s]))) return { ok:false, why:`That is √${f.s}: square both sides to undo the square root.` };
+  if(all(env => 1 / env[f.s])) return { ok:false, why:`That's upside down: the top and the bottom are the wrong way round.` };
+  if(all(env => -env[f.s])) return { ok:false, why:"Check the signs." };
+  return { ok:false };
+}
 function markField(f, s){
   const raw = s.vals[f.base];
   if(f.t === "num") return markNum(f, raw);
   if(f.t === "mv") return markMove(f, raw);
   if(f.t === "eq") return markEq(f, raw);
   if(f.t === "yn") return raw == null ? { invalid:"Choose Yes or No." } : { ok:raw === f.ans };
+  if(f.t === "sgn") return markSgn(f, raw);
+  if(f.t === "nl") return markNl(f, raw);
+  if(f.t === "lit") return markLit(f, raw);
   return { ok:false };
 }
 function markStep(it, s){
@@ -3841,11 +4321,43 @@ function fieldHTML(s, f, i){
   if(f.t === "num") return `<input class="cell ans${f.frame ? " fr" : ""}${m}" data-v="${f.base}" inputmode="${f.int ? "numeric" : "text"}" autocomplete="off" autocorrect="off" spellcheck="false" value="${val(f.base)}"${ro} aria-label="${f.frame ? "A number in the new line" : f.side ? "The value of this side" : "Your answer"}">`;
   if(f.t === "mv") return `<input class="cell mvIn${m}" data-v="${f.base}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="like −4" value="${val(f.base)}"${ro} aria-label="The move, like −4, +3x, ×6 or ÷2">`;
   if(f.t === "eq") return `<span class="eqWrap"><input class="cell eqIn${m}" data-v="${f.base}" data-eq="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="the new line, like 3x = 15" value="${val(f.base)}"${ro} aria-label="The new line of working"><span class="pv" data-pv="${f.base}"></span></span>`;
+  if(f.t === "lit") return `<span class="eqWrap litWrap"><input class="cell litIn${m}" data-v="${f.base}" data-lit="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="like (v − u)/a" value="${val(f.base)}"${ro} aria-label="The formula for ${f.s}"><span class="pv" data-pv="${f.base}"></span></span>`;
+  if(f.t === "sgn"){
+    const v = s.vals[f.base];
+    return `<span class="relPick" role="group" aria-label="The sign">` + ["lt", "le", "gt", "ge"].map(k => {
+      const st = s.marks && v === k ? (s.marks[i] ? " right" : " wrong") : locked && f.ans === k ? " right" : "";
+      return `<button class="sgB${v === k ? " on" : ""}${st}" type="button" data-sg="${f.base}" data-k="${k}"${locked ? " disabled" : ""} aria-label="${{ lt:"less than", le:"less than or equal to", gt:"more than", ge:"more than or equal to" }[k]}">${RELH[k]}</button>`;
+    }).join("") + `</span>`;
+  }
+  if(f.t === "nl") return `<span class="nlEd${m}" data-nl="${f.base}">${nlEdInner(f, s.vals[f.base] || {}, locked, s.marks ? s.marks[i] : null)}</span>`;
   if(f.t === "yn"){
     const b = (k, w) => `<button class="ynB${s.vals[f.base] === k ? " on" : ""}${s.marks && s.vals[f.base] === k ? (s.marks[i] ? " right" : " wrong") : ""}${locked && f.ans === k ? " right" : ""}" type="button" data-yn="${f.base}" data-k="${k}"${locked ? " disabled" : ""}>${w}</button>`;
     return `<span class="yn">${b("yes", "Yes")}${b("no", "No")}</span>`;
   }
   return "";
+}
+/* the number line to draw on: click a number for the circle; the two choices below set the circle and the arrow */
+const NLW = 430, NLH = 82;
+const nlX = (f, k) => 26 + (k - f.lo) * (NLW - 52) / (f.hi - f.lo);
+function nlEdSVG(f, v, locked, mark){
+  const y = 34, col = mark === true ? "#16a34a" : mark === false ? "#dc2626" : "#2563eb";
+  let h = `<svg class="nlSvg" viewBox="0 0 ${NLW} ${NLH}" role="slider" tabindex="${locked ? -1 : 0}" aria-label="The number line: click a number, or use the arrow keys" aria-valuemin="${f.lo}" aria-valuemax="${f.hi}"${v.k != null ? ` aria-valuenow="${v.k}"` : ""}>`;
+  h += `<line x1="6" y1="${y}" x2="${NLW - 6}" y2="${y}" stroke="#334155" stroke-width="2"/>`;
+  for(let k = f.lo; k <= f.hi; k++){
+    const x = nlX(f, k);
+    h += `<rect class="nlHit" x="${x - 18}" y="4" width="36" height="${NLH - 6}" fill="transparent" data-k="${k}"/>`;
+    h += `<line x1="${x}" y1="${y - 7}" x2="${x}" y2="${y + 7}" stroke="#334155" stroke-width="1.6" pointer-events="none"/><text x="${x}" y="${y + 31}" text-anchor="middle" font-size="19" fill="#475569" pointer-events="none" style="font-family:var(--mathFont)">${k < 0 ? "−" + -k : k}</text>`;
+  }
+  if(v.k != null){
+    const xb = nlX(f, v.k);
+    if(v.d){ const x1 = v.d === "L" ? 8 : NLW - 8; h += `<line x1="${xb}" y1="${y}" x2="${x1 + (v.d === "L" ? 9 : -9)}" y2="${y}" stroke="${col}" stroke-width="5" pointer-events="none"/><path d="M${x1} ${y}l${v.d === "L" ? 13 : -13} -8.5v17z" fill="${col}" pointer-events="none"/>`; }
+    h += `<circle cx="${xb}" cy="${y}" r="9" fill="${v.c === "closed" ? col : "#fff"}" stroke="${col}" stroke-width="3" stroke-dasharray="${v.c ? "" : "3 3"}" pointer-events="none"/>`;
+  }
+  return h + `</svg>`;
+}
+function nlEdInner(f, v, locked, mark){
+  const b = (attr, k, w) => `<button class="nlB${v[attr] === k ? " on" : ""}" type="button" data-nl${attr}="${k}"${locked ? " disabled" : ""}>${w}</button>`;
+  return nlEdSVG(f, v, locked, mark) + `<span class="nlBtns"><span class="nlG">${b("c", "open", "○ Open circle")}${b("c", "closed", "● Closed circle")}</span><span class="nlG">${b("d", "L", "← Arrow left")}${b("d", "R", "Arrow right →")}</span></span>`;
 }
 const fill = (h, s) => h.replace(/@F(\d+)@/g, (_, j) => fieldHTML(s, s.fields[+j], +j));
 function answerHTML(it, s){
@@ -3856,12 +4368,17 @@ function answerHTML(it, s){
       return `<button class="mcOpt${s.sel === i ? " on" : ""}${st || show}" type="button" data-opt="${i}"${locked ? " disabled" : ""}><span class="key">${"ABCD"[i]}</span><span class="mo">${o.h}</span></button>`;
     }).join("") + `</div>`;
   }
-  let h = it.lines.map(L => /^<div class="(wgrid|bigEq)/.test(L) ? fill(L, s) : `<div class="eqLine">${fill(L, s)}</div>`).join("");
+  let h = it.lines.map(L => /^<div class="(wgrid|bigEq|nlField)/.test(L) ? fill(L, s) : `<div class="eqLine">${fill(L, s)}</div>`).join("");
   const locked = s.last || s.skipped;
   if(!locked){
     if(s.fields.some(f => f.t === "eq")){
       h += `<div class="keys">` + [["x", FMT_LETTER(it)], ["(", "("], [")", ")"], ["/", "/"], ["+", " + "], ["−", " − "], ["=", " = "]].map(([k, ins]) => `<button type="button" class="kb" data-ins="${esc(ins)}">${k === "x" ? `<i>${FMT_LETTER(it)}</i>` : k}</button>`).join("") + `</div>`;
       h += `<div class="typeHint">Type the whole line, like <span class="nw">3x + 4 = 19</span>. A fraction: <span class="nw">(x + 2)/3</span>.</div>`;
+    } else if(s.fields.some(f => f.t === "lit")){
+      const f = s.fields.find(x => x.t === "lit"), ls = f.letters.slice().sort((a, b) => (a === f.s) - (b === f.s) || a.localeCompare(b));
+      h += `<div class="keys">` + ls.filter(l => l !== f.s).map(l => [l, l]).concat([["π", "π"], ["²", "²"], ["√", "√("], ["(", "("], [")", ")"], ["/", "/"], ["+", " + "], ["−", " − "]])
+        .map(([k, ins]) => `<button type="button" class="kb" data-ins="${esc(ins)}">${/^[a-zA-Z]$/.test(k) ? `<i>${k}</i>` : k === "√" ? RTH("&ensp;") : k}</button>`).join("") + `</div>`;
+      h += `<div class="typeHint">Type what ${f.s} equals, like <span class="nw">(v − u)/a</span>. Squared: <span class="nw">r²</span> or r^2. A square root: the ${RTH("&ensp;")} key, or sqrt( ), with what goes under it in brackets.</div>`;
     } else if(s.fields.some(f => f.t === "mv")) h += `<div class="typeHint">Type the move done to both sides: <span class="nw">−4</span>, <span class="nw">+3x</span>, <span class="nw">×6</span> (or *6), <span class="nw">÷2</span> (or /2).</div>`;
     else if(s.fields.some(f => f.t === "num" && !f.int && !f.frame && !f.side)) h += `<div class="typeHint">A number: <span class="nw">7</span>, <span class="nw">−3</span>, or a fraction like <span class="nw">7/2</span>.</div>`;
   }
@@ -3907,10 +4424,13 @@ function bindCard(){
   const card = $("qCard"), it = cur(), s = it.steps[0];
   lastInput = card.querySelector("input[data-v]:not([readonly])");
   const pv = inp => { const el = card.querySelector(`[data-pv="${inp.dataset.v}"]`); if(!el) return; const f = s.fields[+inp.dataset.v]; const raw = inp.value; if(!raw.trim()){ el.innerHTML = ""; return; } const r = readEq(raw, f.letter); el.innerHTML = r.err ? `<span class="pvE">${prettyLine(raw, f.letter)}</span>` : `reads as <span class="nw">${prettyLine(raw, f.letter)}</span>`; };
+  const pvL = inp => { const el = card.querySelector(`[data-pv="${inp.dataset.v}"]`); if(!el) return; const f = s.fields[+inp.dataset.v]; const raw = inp.value; if(!raw.trim()){ el.innerHTML = ""; return; }
+    const r = readLitAns(raw, f.s); fmt5({ s:f.s }); el.innerHTML = r.E ? `reads as <span class="nw">${sbjH(f.s)} = ${lH(r.E, LOs(f.s))}</span>` : r.pm ? `<span class="pvE">±</span>` : `<span class="pvE">${esc(raw)}</span>`; };
   card.querySelectorAll("input[data-v]").forEach(inp => {
     inp.addEventListener("focus", () => { lastInput = inp; });
-    inp.addEventListener("input", () => { s.vals[+inp.dataset.v] = inp.value; inp.classList.remove("right", "wrong"); if(inp.dataset.eq) pv(inp); });
+    inp.addEventListener("input", () => { s.vals[+inp.dataset.v] = inp.value; inp.classList.remove("right", "wrong"); if(inp.dataset.eq) pv(inp); if(inp.dataset.lit) pvL(inp); });
     if(inp.dataset.eq) pv(inp);
+    if(inp.dataset.lit) pvL(inp);
     inp.addEventListener("keydown", e => {
       if(e.key !== "Enter") return;
       e.preventDefault();
@@ -3924,11 +4444,39 @@ function bindCard(){
   card.querySelectorAll("[data-ins]").forEach(b => {
     b.addEventListener("mousedown", e => e.preventDefault());
     b.addEventListener("click", () => {
-      const inp = lastInput && !lastInput.readOnly ? lastInput : card.querySelector("input[data-eq]:not([readonly])"); if(!inp) return;
+      const inp = lastInput && !lastInput.readOnly ? lastInput : card.querySelector("input[data-eq]:not([readonly]), input[data-lit]:not([readonly])"); if(!inp) return;
       const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd;
       inp.value = inp.value.slice(0, a) + b.dataset.ins + inp.value.slice(z);
       const c = a + b.dataset.ins.length; inp.focus(); try { inp.setSelectionRange(c, c); } catch(e){}
       inp.dispatchEvent(new Event("input"));
+    });
+  });
+  card.querySelectorAll("[data-sg]").forEach(b => b.addEventListener("click", () => {
+    s.vals[+b.dataset.sg] = b.dataset.k;
+    b.parentNode.querySelectorAll(".sgB").forEach(x => { x.classList.toggle("on", x === b); x.classList.remove("right", "wrong"); });
+  }));
+  card.querySelectorAll("[data-nl]").forEach(w => {
+    const j = +w.dataset.nl, f = s.fields[j];
+    const redraw = () => { const v = s.vals[j] || {}; w.classList.remove("right", "wrong"); w.innerHTML = nlEdInner(f, v, false, null); };
+    const set = (k, x) => { const v = Object.assign({}, s.vals[j] || {}); v[k] = x; s.vals[j] = v; redraw(); };
+    w.addEventListener("click", e => {
+      if(s.last || s.skipped) return;
+      const hit = e.target.closest("[data-k]"), bc = e.target.closest("[data-nlc]"), bd = e.target.closest("[data-nld]");
+      if(bc) return set("c", bc.dataset.nlc);
+      if(bd) return set("d", bd.dataset.nld);
+      if(hit){ set("k", +hit.dataset.k); const sv = w.querySelector("svg"); if(sv) sv.focus({ preventScroll:true }); }
+    });
+    w.addEventListener("keydown", e => {
+      if(s.last || s.skipped || !e.target.closest("svg")) return;
+      const v = s.vals[j] || {}, k0 = v.k != null ? v.k : Math.round((f.lo + f.hi) / 2);
+      let k = null;
+      if(e.key === "ArrowLeft" || e.key === "ArrowDown") k = Math.max(f.lo, v.k != null ? k0 - 1 : k0);
+      else if(e.key === "ArrowRight" || e.key === "ArrowUp") k = Math.min(f.hi, v.k != null ? k0 + 1 : k0);
+      else if(e.key === "o" || e.key === "O") return set("c", "open");
+      else if(e.key === "c" || e.key === "C") return set("c", "closed");
+      else if(e.key === "Enter"){ e.preventDefault(); check(); return; }
+      if(k == null) return;
+      e.preventDefault(); set("k", k); const sv = w.querySelector("svg"); if(sv) sv.focus({ preventScroll:true });
     });
   });
   card.querySelectorAll("[data-yn]").forEach(b => b.addEventListener("click", () => {
@@ -4009,7 +4557,11 @@ if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($
    ===================================================================== */
 const CAT_NAMES = { "kt-solve":"Solving equations", "kt-frac":"Solving with fractions", "kt-move":"What was done to both sides", "kt-next":"Writing the next line",
   "kt-lcd":"The lowest common denominator", "kt-check":"Still true? (substituting)", "kt-always":"How many answers", "kt-mistake":"Spot the mistake", "kt-paths":"Many paths, one answer",
-  "kt-back":"Working backwards", "kt-write":"Writing the equation from words", "kt-story":"Word problems", "kt-formula":"Formulas" };
+  "kt-back":"Working backwards", "kt-write":"Writing the equation from words", "kt-story":"Word problems", "kt-formula":"Formulas",
+  "iq-solve":"Solving inequalities", "iq-flip":"Turning the sign round", "iq-test":"Testing a number", "iq-which":"Which numbers work", "iq-graph":"Number lines",
+  "iq-whole":"The largest or smallest whole number", "iq-mistake":"Spot the mistake (inequalities)", "iq-paths":"Two ways (inequalities)",
+  "cs-move":"The first move", "cs-twin":"With numbers, with letters", "cs-solve":"Changing the subject", "cs-next":"The next line (formulas)", "cs-use":"Formula first, then numbers",
+  "cs-check":"Checking a formula with numbers", "cs-mistake":"Spot the mistake (formulas)" };
 const CATS = Object.keys(CAT_NAMES);
 function isPartial(){ return !!(window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial()); }
 function scores(){
@@ -4096,17 +4648,27 @@ const DESC = {
     mild:`${CT} Sharing, brackets in the story, perimeters, P = 2(l + w), the area of a trapezium. The model beside.`,
     medium:`${CT} Tickets, two hire plans that cost the same, F = 1.8C + 32 in decimals, s = ½(u + v)t. The model on request.`,
     spicy:`${CT} Two plans, tickets, the interest rate in I = PRN as a percentage, C = 5(F − 32)/9. No model.` },
-  mix:{ sweet:`Four questions on choosing the moves, three on clearing fractions, three on words and formulas. The model beside.`,
+  ineq:{ sweet:`${PT} Read a number line, solve and graph (no sign to turn), test a number, show it on a number line, the largest whole number, and a first look at dividing by a negative. The model beside.`,
+    mild:`${PT} Dividing by a negative turns the sign round: does it turn or not, solve, which number doesn't work, draw it on a number line, test the boundary, spot the kept sign. The model beside.`,
+    medium:`${PT} x on both sides, negative brackets, fractions, spot the mistake, two ways (one turns the sign, one doesn't), the smallest whole number. The model on request.`,
+    spicy:`${PT} Fractions, x on both sides with a negative, fraction answers, spot the mistake, who is right, draw it. No model.` },
+  subject:{ sweet:`${PT} One or two moves (C = 2πr, v = u + at): the first move, the same formula with numbers and with letters, type the new formula, use it, check one with numbers. The model beside.`,
+    mild:`${PT} Fractions (s = d/t, I = V/R, the mean): the first move, the next line, type the formula, use it, spot the mistake, check one with numbers. The model beside.`,
+    medium:`${PT} Squares and square roots (A = πr², E = ½mv², Pythagoras), the subject twice (factorise), spot the mistake, formula first. The model on request.`,
+    spicy:`${PT} Square roots, the subject in two places, spot the mistake, check a formula, formula first. No model.` },
+  mix:{ sweet:`Two questions from each page: choosing the moves, clearing fractions, words and formulas, inequalities and changing the subject. The model beside.`,
     mild:`The same mix, a step harder. The model beside.`,
-    medium:`Negative answers, two fractions, harder stories and formulas. The model on request.`,
-    spicy:`The hardest of all three. No model.` }
+    medium:`Negative answers, two fractions, harder stories, turning the sign round, squares and square roots. The model on request.`,
+    spicy:`The hardest of all five. No model.` }
 };
 const SUB = { moves:"Ten questions on solving equations: the same move on both sides keeps it true.", fractions:"Ten questions on equations with fractions: multiply every term by the lowest common denominator.",
-  words:"Ten questions on equations from words and formulas.", mix:"Ten questions on solving equations: moves, fractions, words and formulas." };
+  words:"Ten questions on equations from words and formulas.", ineq:"Ten questions on inequalities: the same moves keep it true, and multiplying or dividing by a negative turns the sign round.",
+  subject:"Ten questions on changing the subject of a formula: undo what was done to the letter, last thing first.",
+  mix:"Ten questions on solving equations and inequalities: moves, fractions, words and formulas, inequalities, changing the subject." };
 function buildLevelList(){
-  $("lvlSub").innerHTML = `${SUB[CFG.scope]} At Sweet and Mild the <b>model</b> from the teaching tool is beside each question: press <b>Show me</b> to step through it. At Medium you can ask for it; at Spicy there is none. The answer stays hidden until you check. Type a fraction like <b>7/2</b>.`;
+  $("lvlSub").innerHTML = `${SUB[CFG.scope]} At Sweet and Mild the <b>model</b> from the teaching tool is beside each question: press <b>Show me</b> to step through it. At Medium you can ask for it; at Spicy there is none. The answer stays hidden until you check. ${CFG.scope === "subject" ? `Type a formula like <b>(v − u)/a</b>.` : `Type a fraction like <b>7/2</b>.`}`;
   $("lvlList").innerHTML = ORDER.map(k => { const L0 = LEVELS[k];
-    return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${PT} ${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
+    return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
   $("lvlList").querySelectorAll(".lvlRow").forEach(b => b.addEventListener("click", () => startLevel(b.dataset.k)));
 }
 function openLevels(){ $("certModal").classList.remove("open"); $("levelModal").classList.add("open"); }
@@ -4156,6 +4718,7 @@ if(lvParam) startLevel(lvParam);
 /* a small surface for the automated checks; nothing in the page reads it */
 window.__KITQ__ = { S, QZ, CFG, fmt, FMT, LEVELS, ORDER, PLANS, MIXP, buildPaper, startLevel, scores, finish, next, check, paint, markStep, markNum, markEq, markMove, readNum, readLin, readEq,
   derive, makeQ, okQ, qText, pathOf, solveSet, valAt, eqT, eqH, modelNext, modelBack, limitStep, HIDE, paintModel, modelTag, slipsOf, wrongLines,
+  lT, lH, parseLit, readLitAns, markLit, markSgn, markNl, makeLit, litDerive, litMisAll, FLIPR, nlPic,
   get ST(){ return ST; }, get IDX(){ return IDX; }, get MQ(){ return MQ; }, get G(){ return G; } };
 
 })();

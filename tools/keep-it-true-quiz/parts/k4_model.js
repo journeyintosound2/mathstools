@@ -6,7 +6,13 @@ const onRequest = () => QZ.levelKey === "medium";            /* Spicy has no mod
 const gated = it => !!(it && it.mq && onRequest() && !it.settled && !it.modelOpen);
 /* a line that shows the answer: x = 5, 5 = x, or a statement with no x left */
 const showsAns = e => (isX1(e.L) && isNumS(e.R)) || (isNumS(e.L) && isX1(e.R)) || (lin(e.L).a.n === 0 && lin(e.R).a.n === 0);
-function revealMove(){ const L = LINES(); for(let j = 1; j < L.length; j++) if(showsAns(L[j])) return j - 1; return L.length - 2; }
+/* a formula: the subject on its own on one side, nowhere on the other */
+const showsSubj = (e, s) => lsolved(e, s) || (e.R.t === "v" && e.R.s === s && !lhas(e.L, s));
+function revealMove(){
+  const L = LINES(), lit = S.q && S.q.tab === 5;
+  for(let j = 1; j < L.length; j++) if(lit ? showsSubj(L[j], S.q.s) : showsAns(L[j])) return j - 1;
+  return L.length - 2;
+}
 const beforeMove = j => { const a = IDX["lcd" + j], b = IDX["m" + j]; return (a != null ? a : b != null ? b : lastStep() + 1) - 1; };
 function stopIndex(st){
   if(st === "ans") return beforeMove(revealMove());
@@ -26,13 +32,14 @@ function limitStep(){
   if(MQ.settled || MQ.stop === "last") return lastStep();
   return clamp(stopIndex(MQ.stop), 1, lastStep());
 }
-const VIEW = mq => mq.tab === 3 ? (mq.kind === "words" ? "The bar model" : "The formula") : S.set.dnl && BR >= 0 ? "The double number line" : mq.tab === 2 ? "Clear the fractions" : "The working";
+const VIEW = mq => mq.tab === 5 ? (mq.env && S.set.twin ? "Numbers and letters" : "Change the subject") : mq.tab === 4 ? "The inequality" : mq.tab === 3 ? (mq.kind === "words" ? "The bar model" : "The formula") : S.set.dnl && BR >= 0 ? "The double number line" : mq.tab === 2 ? "Clear the fractions" : "The working";
 function loadModel(it, force){
   if(MQ === it && !force) return;
   MQ = it; S.tw = null;
   if(!it || !it.mq){ S.q = null; S.R = null; S.P = null; ST = []; IDX = {}; return; }
   S.set.tab = it.mq.tab;
   S.set.dnl = it.mq.tab === 1 && QZ.levelKey === "sweet";
+  S.set.twin = window.innerWidth >= 600;          /* numbers beside letters needs the width: on a phone the letters alone */
   S.q = it.mq; S.R = derive(it.mq); S.ch = {}; S.P = S.R.plan; qKey++;
   buildSteps(); hintKey = "";
   S.step = clamp(it.mStep || 1, 1, limitStep()); S.pr = 1;

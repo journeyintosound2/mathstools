@@ -4756,7 +4756,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/algebra/keep-it-true.html",
       ideas: ["three-steps", "one-fraction", "word-problems"],
-      note: "Printable A4 worksheets, Sweet to Spicy, from the teaching tool: the first move on the double number line, the next line, solve with = under = (the move pills printed, then the first one, then none), clear the fractions (the bottoms and the lowest common denominator first), how many numbers make it true, word problems with a bar model, formulas, spot the mistake, solve it two ways, work backwards and fluency. An answer key with the working and a check.",
+      note: "Printable A4 worksheets, Sweet to Spicy, from the teaching tool: the first move on the double number line, the next line, solve with = under = (the move pills printed, then the first one, then none), clear the fractions (the bottoms and the lowest common denominator first), how many numbers make it true, word problems with a bar model, formulas, spot the mistake, solve it two ways, work backwards and fluency. Switch on Inequalities or Change the subject for their sections (number lines, solve and graph, when the sign turns round; make it the subject, numbers then letters, formula first, spot the mistake). An answer key with the working and a check.",
       tags: ["worksheet generator", "printable", "equations", "solving", "both sides", "brackets", "algebraic fractions", "lowest common denominator", "word problems", "formulas", "double number line", "spot the mistake", "answer key", "differentiated", "stage 5"]
     },
     {
@@ -4788,7 +4788,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/algebra/keep-it-true/mixed.html",
       ideas: ["three-steps", "one-fraction", "word-problems"],
-      note: "4 Choose the Move + 3 Clear the Fractions + 3 Words and Formulas at the level chosen. Saves to the student dashboard.",
+      note: "Two from each of the five pages at the level chosen: Choose the Move, Clear the Fractions, Words and Formulas, Inequalities and Change the Subject. Saves to the student dashboard.",
       tags: ["equations", "solving", "student quiz", "stage 5"]
     },
     {
@@ -4850,6 +4850,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["inequalities", "linear inequalities", "solving inequalities", "number line", "open circle", "closed circle", "negative", "reverse the sign", "flip the sign", "both sides", "keep it true", "stage 5", "path"]
     },
     {
+      title: "Keep It True: Inequalities — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html",
+      ideas: ["inequalities"],
+      note: "Ten questions, Sweet to Spicy: read and draw inequalities on a number line, solve (a sign button and a number), does the sign turn round, test a number, which numbers work, the largest whole number, spot the kept sign and two ways. The teaching tool's board beside the question at Sweet and Mild; the numbers that make it true stay hidden until it is checked. Saves to the student dashboard.",
+      tags: ["inequalities", "linear inequalities", "solving inequalities", "number line", "open circle", "closed circle", "reverse the sign", "student quiz", "keep it true", "stage 5", "path"]
+    },
+    {
+      title: "Keep It True: Inequalities — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
+      ideas: ["inequalities"],
+      note: "The inequalities sections, Sweet to Spicy: read and draw number lines, solve with a box for the sign on every line and graph the answer, does the sign turn round, spot the kept sign. Printable with an answer key.",
+      tags: ["worksheet generator", "printable", "inequalities", "number line", "reverse the sign", "answer key", "path"]
+    },
+    {
       title: "Equations B: Quadratics, Cubics and Inequalities — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/algebra/equations-b/",
@@ -4905,6 +4921,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["literal"],
       note: "Change the subject of a formula with the same moves as an equation: every move done to both sides. The numbers twin works the same formula with numbers beside it (19 = 4 + 3a beside v = u + at), so each move is one the class has already made; with numbers a line works out, with letters it stays as it is. Build it from the subject first: what the formula does to the letter, then undo it, last thing first. Fractions with the subject on the bottom, squares and square roots, and the subject in two terms (take it out as a factor). Still true? puts the numbers into the new formula and back into the first one; the tempting mistake; formula first or numbers first? Type your own formula and choose the letter.",
       tags: ["change the subject", "changing the subject", "rearrange", "rearranging formulas", "literal equations", "subject of a formula", "formulas", "inverse operations", "both sides", "square root", "factorise", "keep it true", "stage 5", "path"]
+    },
+    {
+      title: "Keep It True: Change the Subject — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/keep-it-true/change-the-subject.html",
+      ideas: ["literal"],
+      note: "Ten questions, Sweet to Spicy: the first move, the same formula with numbers and with letters, make it the subject (typed: any correct form is accepted), the next line, formula first, check a formula with numbers, spot the mistake; squares and square roots and the subject in two places at Medium and Spicy. The teaching tool's board beside the question at Sweet and Mild. Saves to the student dashboard.",
+      tags: ["change the subject", "changing the subject", "rearranging formulas", "literal equations", "formulas", "square root", "student quiz", "keep it true", "stage 5", "path"]
+    },
+    {
+      title: "Keep It True: Change the Subject — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=subject",
+      ideas: ["literal"],
+      note: "The change-the-subject sections, Sweet to Spicy: make it the subject (= under =, the moves printed at Sweet), numbers then letters with the same moves, formula first with a table to fill in, spot the mistake. Printable with an answer key.",
+      tags: ["worksheet generator", "printable", "change the subject", "rearranging formulas", "literal equations", "formulas", "answer key", "path"]
     },
     {
       title: "Keep It True (Clear the fractions tab)",

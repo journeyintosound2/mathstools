@@ -439,10 +439,10 @@ const PLANS = {
       lv => gFormula(lv, "temp"), lv => gStory(lv, "perim"), lv => gStoryEq(lv, "tickets"), lv => gStory(lv, "share"), lv => gFormula(lv, "dist")]
   }
 };
-/* Mixed: four from Choose the move, three from Clear the fractions, three from Words and formulas */
-const MIXP = { sweet:{ moves:[1, 2, 6, 8], fractions:[0, 2, 5], words:[1, 3, 4] }, mild:{ moves:[0, 2, 4, 7], fractions:[1, 3, 4], words:[1, 4, 6] },
-  medium:{ moves:[1, 2, 4, 6], fractions:[2, 3, 4], words:[1, 4, 6] }, spicy:{ moves:[0, 3, 6, 4], fractions:[0, 3, 6], words:[0, 3, 4] } };
-const MIX_ORDER = ["moves", "fractions", "words"];
+/* Mixed: two from each of the five pages */
+const MIXP = { sweet:{ moves:[1, 8], fractions:[0, 5], words:[1, 4], ineq:[1, 5], subject:[2, 1] }, mild:{ moves:[0, 7], fractions:[3, 4], words:[1, 6], ineq:[0, 3], subject:[1, 5] },
+  medium:{ moves:[4, 6], fractions:[2, 4], words:[1, 4], ineq:[1, 2], subject:[0, 4] }, spicy:{ moves:[3, 5], fractions:[0, 6], words:[0, 3], ineq:[1, 3], subject:[1, 2] } };
+const MIX_ORDER = ["moves", "fractions", "words", "ineq", "subject"];
 function buildPaper(lv){
   USED = new Set(); lastNames = [];
   const plan = CFG.scope === "mix" ? MIX_ORDER.flatMap(sc => MIXP[lv][sc].map(i => PLANS[sc][lv][i])) : PLANS[CFG.scope][lv];
@@ -450,7 +450,7 @@ function buildPaper(lv){
   plan.forEach(g => {
     let it = null;
     for(let t = 0; t < 12 && !it; t++){ try { it = g(lv); } catch(e){ it = null; if(window.__KITQ_DEBUG__) console.error(e); } }
-    if(!it){ for(let t = 0; t < 12 && !it; t++){ try { it = gSolve(lv, CFG.scope === "fractions" ? T2(lv, "one") : CFG.scope === "words" ? storyQ(pick(STORY_KEYS)) : T1(lv, "two")); } catch(e){ it = null; } } }
+    if(!it){ for(let t = 0; t < 12 && !it; t++){ try { it = CFG.scope === "ineq" ? gIqSolve(lv, T4(lv, "two")) : CFG.scope === "subject" ? gCsSolve(lv, T5(["one", "two"])) : gSolve(lv, CFG.scope === "fractions" ? T2(lv, "one") : CFG.scope === "words" ? storyQ(pick(STORY_KEYS)) : T1(lv, "two")); } catch(e){ it = null; } } }
     if(it) out.push(it);
   });
   return out;
