@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "81bc82c949",
+ "version": "e9a06ea2ed",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -932,6 +932,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/special-products/index.html",
   "interactive-tools/stage-5/algebra/two-lines-one-point/index.html",
+  "interactive-tools/stage-5/algebra/where-the-two-sides-meet/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
@@ -1299,6 +1300,11 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/algebra/two-lines-one-point/tlq/quiz.css",
   "online-quizzes/stage-5/algebra/two-lines-one-point/tlq/quiz.js",
   "online-quizzes/stage-5/algebra/two-lines-one-point/word-problems.html",
+  "online-quizzes/stage-5/algebra/where-the-two-sides-meet/mixed.html",
+  "online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html",
+  "online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html",
+  "online-quizzes/stage-5/algebra/where-the-two-sides-meet/tsq/quiz.css",
+  "online-quizzes/stage-5/algebra/where-the-two-sides-meet/tsq/quiz.js",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
   "online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
   "online-quizzes/stage-5/measurement-space/circle-geometry.html",
@@ -1617,6 +1623,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/simplifying-algebraic-fractions.html",
   "worksheet-creators/stage-5/algebra/special-products.html",
   "worksheet-creators/stage-5/algebra/two-lines-one-point.html",
+  "worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/index.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",

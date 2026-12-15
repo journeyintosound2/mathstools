@@ -343,6 +343,20 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/two-lines-one-point.html?types=A,B,C,G",
     "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html"
   ],
+  "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/": [
+    "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html",
+    "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html",
+    "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html",
+    "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=1": [
+    "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=A,B,C",
+    "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html"
+  ],
+  "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
+    "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
+  ],
   "/interactive-tools/stage-5/algebra/keep-it-true/?tab=4": [
     "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
     "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html"

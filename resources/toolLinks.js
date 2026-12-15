@@ -4099,6 +4099,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/non-linear-relationships-a/",
       note: "Core outcome. Covers examine the connection between algebraic and graphical representations of quadratics and exponentials. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "quadratics", "exponentials", "tables of values"]
+    },
+    {
+      title: "Where the Two Sides Meet (How many? tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=4",
+      ideas: ["connections"],
+      note: "A quadratic equation read from its graph: the solutions of ax² + bx + c = k are where the parabola meets the line y = k, and completing the square shows the turning point that decides whether there are two, one or none. Every algebraic move is drawn as a change to both graphs.",
+      tags: ["quadratic", "parabola", "graph and equation", "connection between algebraic and graphical", "x-intercepts", "turning point", "completing the square", "how many solutions", "stage 5"]
     }
   ],
 
@@ -4816,6 +4824,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["equations", "solving", "student quiz", "stage 5"]
     },
     {
+      title: "Where the Two Sides Meet (Lines tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=1",
+      ideas: ["three-steps"],
+      note: "Linear equations as two graphs: the left side and the right side, each drawn as y = that side. Try values of x (a probe reads both sides and the table fills in), see where the graphs meet, then solve with moves that keep it true: every move changes both graphs but the meeting stays at the same x. Parallel graphs never meet (no solution); one graph on the other is every number. Still true? substitutes the answer into the first equation.",
+      tags: ["linear equations", "solving equations", "solve by graphing", "each side as a graph", "where the graphs meet", "try values", "no solution", "every number", "keep it true", "both sides", "stage 5", "core"]
+    },
+    {
+      title: "Where the Two Sides Meet: Solve by Graphing — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html",
+      ideas: ["three-steps"],
+      note: "Linear equations solved with graphs: each side as a rule, is this x a solution, click where the graphs meet, one solution, none or every number, and keep it true (a move changes both graphs, never where they meet). The teaching tool's model for the question beside it at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "solve by graphing", "where the graphs meet", "each side as a graph", "inequalities", "number line", "no solution", "how many solutions", "parabola", "stage 5"]
+    },
+    {
+      title: "Where the Two Sides Meet — Worksheet Creator (lines)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=A,B,C",
+      ideas: ["three-steps"],
+      note: "Printable A4: each side as a rule (a table of values), read where the two graphs meet (drawn at Sweet, one to draw at Mild, both at Medium and Spicy), and one, none or every number, Sweet to Spicy, with an answer key that draws the graphs and checks the answer.",
+      tags: ["worksheet generator", "printable", "solve by graphing", "linear equations", "stage 5"]
+    },
+    {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
@@ -4882,6 +4914,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["inequalities", "linear inequalities", "solving inequalities", "number line", "open circle", "closed circle", "reverse the sign", "student quiz", "keep it true", "stage 5", "path"]
     },
     {
+      title: "Where the Two Sides Meet: Solving Equations with Graphs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      ideas: ["cubic", "inequalities", "monic-quadratic"],
+      note: "Each side of an equation is a rule, so each side has a graph: the answer is where the two graphs meet. Four tabs. Lines: try values of x (a probe reads both sides), see where the graphs meet, then solve with moves that keep it true and watch both graphs change while the meeting stays at the same x (parallel graphs: no solution; one graph on the other: every number). Squares and cubes: a(x − h)ⁿ + c = k against a flat line, moved up and down to show two, one or no answers for a square and exactly one for a cube; the square root gives ± and two flat lines; exact surds and cube roots with decimals. Above and below: an inequality is where one graph is above the other, the boundary an open or closed circle, and dividing by a negative turns both graphs upside down so the sign turns round. How many?: a quadratic's parabola against a line, two, one or no solutions, then completing the square shows why (and the quick test b² − 4ac). Click the plane to try any x; type your own.",
+      tags: ["solving equations", "solve by graphing", "graphical solution", "each side as a graph", "where the graphs meet", "point of intersection", "linear equations", "no solution", "infinitely many solutions", "cubic equations", "ax³ = k", "cube root", "square root", "plus or minus", "surds", "exact form", "decimal approximation", "inequalities", "above and below", "boundary", "open circle", "closed circle", "reverse the sign", "quadratic equations", "how many solutions", "parabola", "turning point", "completing the square", "discriminant", "keep it true", "stage 5", "core", "path"]
+    },
+    {
+      title: "Where the Two Sides Meet: Solve by Graphing — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html",
+      ideas: ["inequalities", "monic-quadratic"],
+      note: "Each side as a rule, is this x a solution, click where the two graphs meet, one solution, none or every number, inequalities from the graphs and on number lines, parabolas that meet a line twice, once or never, and estimating from a graph. The teaching tool's model for the question beside it at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "solve by graphing", "where the graphs meet", "each side as a graph", "inequalities", "number line", "no solution", "how many solutions", "parabola", "stage 5"]
+    },
+    {
+      title: "Where the Two Sides Meet: Squares and Cubes — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html",
+      ideas: ["cubic", "monic-quadratic"],
+      note: "x² = k has two answers (±) and x³ = k exactly one, for any k: ax² = k, x² + c = k, (x − h)² = k, cube roots of negatives, exact surds and 2 decimal places, how many solutions, the first move, spot the mistake and completing the square. The teaching tool's model for the question beside it at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "square root", "plus or minus", "cube root", "cubic equations", "surds", "exact form", "decimal approximation", "how many solutions", "completing the square", "stage 5"]
+    },
+    {
+      title: "Where the Two Sides Meet: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/mixed.html",
+      ideas: ["cubic", "inequalities", "monic-quadratic"],
+      note: "Ten questions alternating Solve by Graphing and Squares and Cubes, Sweet to Spicy. The teaching tool's model for the question beside it at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "solve by graphing", "square root", "cube root", "inequalities", "stage 5"]
+    },
+    {
+      title: "Where the Two Sides Meet: Solving Equations with Graphs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html",
+      ideas: ["cubic", "inequalities", "monic-quadratic"],
+      note: "Printable A4, Sweet to Spicy: each side as a rule (a table), read where the graphs meet (the graphs faded from drawn to draw them yourself), one, none or every number, inequalities on number lines, squares (two answers) and cubes (one), parabolas that meet a line twice, once or never, estimate then exact, spot the mistake and fluency, with an answer key that draws the graphs and sets out the working.",
+      tags: ["worksheet generator", "printable", "solve by graphing", "where the graphs meet", "inequalities", "number line", "square root", "cube root", "completing the square", "stage 5"]
+    },
+    {
       title: "Keep It True: Inequalities — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
@@ -4937,6 +5009,30 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/equations-c/",
       note: "Path outcome. Covers solve linear equations involving algebraic fractions and equations of more than 3 steps; rearrange literal equations; solve quadratic equations using a variety of methods; solve linear simultaneous equations, both algebraically and graphically. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
+    },
+    {
+      title: "Where the Two Sides Meet (How many? tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=4",
+      ideas: ["quadratic-methods"],
+      note: "Quadratic equations as a parabola and a line: count where they meet (two, one or no solutions), move the line to see that the turning point decides, then solve with moves that keep it true: make one side 0, divide by a, complete the square (the turning point appears), take the square root (±, two flat lines) and get x on its own; exact surds with decimals. The quick test b² − 4ac is a setting.",
+      tags: ["quadratic equations", "how many solutions", "number of solutions", "parabola", "turning point", "completing the square", "discriminant", "square root", "plus or minus", "surds", "graphical solution", "stage 5", "path"]
+    },
+    {
+      title: "Where the Two Sides Meet: Squares and Cubes — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html",
+      ideas: ["quadratic-methods"],
+      note: "Solving with square roots: (x − h)² = k and a(x − h)² + c = k, exact surds and 2 decimal places, how many solutions from the completed square, and completing the square to solve x² + bx + c = k. The teaching tool's model for the question beside it at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "square root", "plus or minus", "cube root", "cubic equations", "surds", "exact form", "decimal approximation", "how many solutions", "completing the square", "stage 5"]
+    },
+    {
+      title: "Where the Two Sides Meet — Worksheet Creator (parabolas)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
+      ideas: ["quadratic-methods"],
+      note: "Printable A4: squares with two answers, how many times a parabola meets a line (from the graph and from the completed square), solving by completing the square, and estimating from a graph then solving exactly, with an answer key that sets out the working.",
+      tags: ["worksheet generator", "printable", "completing the square", "quadratic equations", "how many solutions", "stage 5"]
     },
     {
       title: "Two Lines, One Point: Simultaneous Equations",

@@ -41,6 +41,7 @@ MAP = {
   'surds': ('worksheet-creators/stage-5/number/surds.html', 'su'),
   'keep-it-true': ('worksheet-creators/stage-5/algebra/keep-it-true.html', 'kit'),
   'two-lines-one-point': ('worksheet-creators/stage-5/algebra/two-lines-one-point.html', 'tlop'),
+  'where-the-two-sides-meet': ('worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html', 'tsm'),
   'powers-ladder': ('worksheet-creators/stage-5/number/powers-ladder.html', 'pl'),
 }
 only = sys.argv[2:] 

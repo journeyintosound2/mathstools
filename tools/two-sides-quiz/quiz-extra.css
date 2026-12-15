@@ -1,0 +1,159 @@
+
+/* =====================================================================
+   WHERE THE TWO SIDES MEET — the quiz's own parts (after the tool's working CSS)
+   ===================================================================== */
+:root{ --e1:#1d4ed8; --e1F:#dbeafe; --e2:#15803d; --e2F:#dcfce7; --mv:#7c3aed; --mvF:#f5f3ff; --mvS:#c4b5fd; --pt:#7c3aed; --mathWeight:600; }
+/* the model: two views */
+.viewSw{ display:inline-flex; gap:2px; padding:2px; border:1.5px solid var(--border); border-radius:12px; background:#f8fafc; }
+.viewSw button{ appearance:none; border:none; background:transparent; color:var(--muted); font:inherit; font-size:.78rem; font-weight:900; border-radius:9px; padding:5px 10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.viewSw button svg{ width:15px; height:15px; }
+.viewSw button.on{ background:#fff; color:var(--blue-dark); box-shadow:0 1px 4px rgba(15,23,42,.12); }
+.viewSw button .lk{ display:none; font-size:.8em; }
+.viewSw button.locked{ color:var(--line-soft); }
+.viewSw button.locked .lk{ display:inline; }
+.viewTag.ex{ background:#fef3c7; color:#92400e; }
+#board{ font-family:var(--mathFont); }
+#board text{ font-weight:inherit; }
+#board .ui, #board text.ui{ font-family:var(--uiFont); }
+.workPane{ position:absolute; inset:0; display:flex; flex-direction:column; background:#fff; border-radius:14px; padding:8px 10px 6px; overflow:hidden; }
+.workPane[hidden]{ display:none; }
+.workScroll{ flex:1 1 auto; min-height:0; overflow:auto; scroll-behavior:smooth; padding-bottom:6px; }
+.wg{ --wf:1.3rem; }
+.lockNote{ position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:6; max-width:92%; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; font-size:.84rem; font-weight:850; border-radius:12px; padding:8px 12px; box-shadow:0 10px 24px rgba(15,23,42,.14); text-align:center; }
+.lockNote[hidden]{ display:none; }
+.lockNote.shake{ animation:lkShake .4s ease; }
+@keyframes lkShake{ 0%,100%{ transform:translateX(-50%); } 25%{ transform:translateX(calc(-50% - 5px)); } 75%{ transform:translateX(calc(-50% + 5px)); } }
+
+.qBody .working{ display:flex; flex-direction:column; align-items:center; gap:.5em; font-size:clamp(1.35rem,2.1vw,1.75rem); line-height:1.4; }
+.qBody.sm .qText{ font-size:clamp(1.05rem,1.5vw,1.22rem); }
+.qBody.sm{ gap:clamp(10px,1.6vh,18px); }
+.planeRow{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:center; }
+.planeRow .working{ font-size:clamp(1.05rem,1.5vw,1.3rem); padding:10px 12px; }
+.planeRow .working:empty{ display:none; }
+.planeRow:has(.working:empty){ grid-template-columns:minmax(0,1fr); }
+.planeSide{ display:flex; justify-content:center; min-width:0; }
+/* a table of values */
+.tvals{ border-collapse:separate; border-spacing:0; font-family:var(--mathFont); font-size:.74em; margin-top:.2em; }
+.tvals th, .tvals td{ padding:.18em .55em; text-align:center; border-bottom:1px solid var(--border); }
+.tvals th{ text-align:right; color:var(--muted); font-weight:800; border-right:1px solid var(--border); }
+.tvals th small{ font-family:var(--uiFont); font-size:.62em; }
+.tvals tr.e1 td, .tvals tr.e1 th{ color:var(--e1); } .tvals tr.e2 td, .tvals tr.e2 th{ color:var(--e2); }
+/* someone's working, to check */
+.stWork{ text-align:left; background:#fff7ed; border:1.5px solid #fed7aa; border-radius:14px; padding:.45em .8em .55em; font-size:.86em; }
+.stWork .who{ font-family:var(--uiFont); font-size:.6em; font-weight:900; color:#9a3412; margin:.1em 0 .2em; }
+.stWork .wkL{ padding:.05em 0; }
+/* the answer boxes */
+.ptIn{ display:inline-flex; align-items:center; gap:.18em; margin:0 .45em; white-space:nowrap; }
+.ptW{ font-family:var(--uiFont); font-weight:850; font-size:.48em; color:var(--ink); max-width:9em; white-space:normal; text-align:right; line-height:1.2; }
+.eqLab{ font-size:.55em; font-weight:800; margin-right:.3em; }
+.eqLine .cell.est{ width:3.6em; }
+.mcPair{ display:inline-block; line-height:1.45; }
+.mcList.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mcList.grid2 .mcOpt{ margin:0; }
+.wordLab{ font-family:var(--uiFont); font-weight:850; font-size:.6em; }
+.mcList.math .mcOpt .mo{ font-family:var(--mathFont); }
+/* the plane in the card */
+.planeBox, .cpWrap{ display:flex; justify-content:center; }
+.cpWrap{ font-size:1rem; }
+.cpSvg{ display:block; border-radius:12px; border:1.5px solid var(--border); background:#fff; touch-action:manipulation; }
+.cpSvg.click{ cursor:crosshair; }
+.cpSvg:focus-visible{ outline:3px solid #93c5fd; outline-offset:2px; }
+.cpSvg text.ax{ fill:#64748b; font-family:var(--mathFont); font-weight:600; }
+.cpSvg text.axL{ fill:#334155; font-family:var(--mathFont); font-style:italic; font-weight:700; }
+.cpSvg text.selL{ font-family:var(--mathFont); font-weight:800; paint-order:stroke; stroke:#fff; stroke-width:4px; }
+.cpWrap.right .cpSvg{ border-color:#86efac; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
+.cpWrap.wrong .cpSvg{ border-color:#fca5a5; box-shadow:0 0 0 3px rgba(220,38,38,.14); }
+.eqLine.cpLine{ font-size:1rem; }
+/* the solution in the feedback: the tool's working */
+.fb .solWg{ --wf:1.05rem; display:grid; margin:.5em 0 .2em; max-width:100%; overflow-x:auto; }
+.fb .solWg > *{ opacity:1 !important; visibility:visible !important; }
+.fb .solWg .ans{ display:none; }
+@media (max-width:980px){
+  .workPane{ position:absolute; }
+}
+@media (max-width:600px){
+  .planeRow{ grid-template-columns:minmax(0,1fr); }
+  .mcList.grid2{ grid-template-columns:1fr; }
+}
+@media (max-width:700px){
+  .boardCard.isGated .boardWrap{ height:auto !important; min-height:300px; }
+  .boardCard.isGated .gate{ position:relative; inset:auto; }
+  .gateIn{ padding:14px; gap:8px; }
+  .gateIn svg{ width:56px; height:42px; }
+  .viewSw button .t{ display:none; }
+  .viewSw button{ padding:6px 9px; }
+  .rcpt{ min-width:9.5em; }
+  .ptIn{ margin:0 .2em; }
+}
+
+/* ---------- Where the Two Sides Meet ---------- */
+/* an equation: its left side blue, its right side green, as on the board */
+.eqC{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); white-space:nowrap; }
+.eqC .sL{ color:var(--e1); } .eqC .sR{ color:var(--e2); }
+.eqC .op{ margin:0 .28em; color:var(--line); }
+.qText .eqC, .qText .nw{ font-family:var(--mathFont); }
+.op{ margin:0 .22em; }
+.orW{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--muted); margin:0 .35em; }
+/* the graph in the card, with its key */
+.cpBox{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.cpLeg{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; font-family:var(--mathFont); font-weight:600; font-size:.98rem; }
+.cpLeg .lg{ display:inline-flex; align-items:center; gap:6px; }
+.cpLeg .sw{ display:inline-block; width:20px; height:3.5px; border-radius:3px; }
+.cpLeg .e1{ color:var(--e1); } .cpLeg .e1 .sw{ background:var(--e1); }
+.cpLeg .e2{ color:var(--e2); } .cpLeg .e2 .sw{ background:var(--e2); }
+.cpSvg text.ax{ font-size:12.5px; }
+/* what each side gives */
+.sideLab{ font-family:var(--uiFont); font-weight:900; font-size:.5em; margin-right:.25em; }
+.sideLab.sL{ color:var(--e1); } .sideLab.sR{ color:var(--e2); }
+.sideGap{ display:inline-block; width:1.1em; }
+.tvals th small{ font-family:var(--mathFont); font-size:.78em; font-weight:600; margin-left:.3em; }
+/* every answer, in one box */
+.setWrap{ display:inline-flex; align-items:center; gap:.3em; flex-wrap:nowrap; justify-content:center; }
+.eqLine .cell.setIn{ font-family:var(--uiFont); font-weight:800; font-size:.56em; width:min(9.2em, 60vw); text-align:center; padding:4px 10px; }
+.noneB{ appearance:none; font-family:var(--uiFont); font-size:.42em; font-weight:900; color:var(--muted); background:#fff; border:2px solid var(--border); border-radius:999px; padding:7px 14px; cursor:pointer; white-space:nowrap; }
+.noneB:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); }
+.noneB.on{ background:var(--mvF); border-color:var(--mvS); color:var(--mv); }
+.setWrap.right .noneB.on{ background:#f0fdf4; border-color:#86efac; color:var(--green-dark); }
+.setWrap.wrong .noneB.on{ background:#fef2f2; border-color:#fca5a5; color:var(--red); }
+.eqLine .pv{ flex-basis:100%; text-align:center; font-family:var(--uiFont); font-size:.4em; font-weight:800; color:var(--muted); min-height:1.5em; line-height:1.5; }
+.eqLine .pv .nw{ font-family:var(--mathFont); font-weight:700; font-size:1.55em; color:var(--ink); margin-left:.25em; }
+.eqLine .pv .pvE{ font-size:1.55em; color:#92400e; }
+.kb .rad{ font-family:var(--mathFont); font-size:1.15em; }
+.kb .rad .rx{ min-width:.55em; }
+/* an inequality: a sign and a number */
+.iqWrap{ display:inline-flex; align-items:center; gap:.3em; }
+.iqS{ display:inline-flex; gap:3px; padding:3px; border:2px solid var(--border); border-radius:14px; background:#f8fafc; }
+.iqB{ appearance:none; font-family:var(--mathFont); font-weight:700; font-size:.62em; min-width:1.9em; height:1.7em; border:none; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; }
+.iqB:hover:not(:disabled){ background:#eff6ff; }
+.iqB.on{ background:#fff; color:var(--mv); box-shadow:0 0 0 2px var(--mvS), 0 2px 6px rgba(15,23,42,.1); }
+.iqB.right{ background:#f0fdf4; color:var(--green-dark); box-shadow:0 0 0 2px #86efac; }
+.iqWrap.wrong .iqB.on{ background:#fef2f2; color:var(--red); box-shadow:0 0 0 2px #fca5a5; }
+.eqLine .cell.iqN{ width:3.6em; }
+/* number lines as choices */
+.mcList.grid2 .mcOpt .mo{ display:flex; justify-content:center; }
+.nlSvg{ display:block; max-width:100%; height:auto; }
+.nlSvg .nlT{ font-family:var(--mathFont); font-weight:600; fill:#334155; }
+.stWork .wkL{ font-family:var(--mathFont); font-weight:600; font-size:1.05em; }
+.stWork .wkL .op{ margin:0 .25em; }
+.fb .solWg .note.meth{ display:none; }
+@media (max-width:600px){
+  .eqLine .cell.setIn{ width:min(9em, 62vw); }
+  .noneB{ font-size:.5em; }
+}
+
+/* the equation above its graphs (one line of maths, so the graph can be wide) */
+.planeRow{ grid-template-columns:minmax(0,1fr); justify-items:center; gap:8px; }
+.planeRow .working{ font-size:clamp(1.25rem,1.9vw,1.55rem); padding:6px 16px; }
+.planeSide{ width:100%; }
+.cpBox .cpSvg{ width:min(100%, 470px); }
+.qBody .keys .kb{ height:30px; min-width:36px; }
+.qBody .keys{ gap:5px; margin-top:-4px; }
+@media (min-width:981px) and (max-height:800px){
+  .qBody .typeHint{ font-size:.74rem; }
+  .qBody.sm{ gap:8px; }
+}
+.mcList.row:has(.mcOpt:nth-child(3):last-child){ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.pvRow{ text-align:center; font-family:var(--uiFont); font-size:.8rem; font-weight:800; color:var(--muted); min-height:1.9em; line-height:1.9em; margin-top:-6px; }
+.pvRow .nw{ font-family:var(--mathFont); font-weight:700; font-size:1.45em; color:var(--ink); margin-left:.25em; }
+.pvRow .pvE{ font-size:1.45em; color:#92400e; font-family:var(--mathFont); }
+.pvRow .rad .rx{ min-width:.4em; }

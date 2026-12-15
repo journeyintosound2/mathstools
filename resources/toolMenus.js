@@ -89,6 +89,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/algebra/double-numberline/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       "/interactive-tools/stage-5/algebra/keep-it-true/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
@@ -288,6 +289,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/algebraic-fractions/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-5/algebra/complete-the-square/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-5/number/surds/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/number/powers-ladder/"
     ]
   },
   "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
@@ -756,6 +766,10 @@ window.MMT_MENU_TEXT = {
     "label": "Keep It True",
     "small": "Solve equations: the same move on both sides"
   },
+  "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/": {
+    "label": "Where the Two Sides Meet",
+    "small": "Solve equations with graphs: where the sides meet"
+  },
   "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
     "label": "Two Lines, One Point",
     "small": "Simultaneous equations: graph, substitute, eliminate"
@@ -1068,6 +1082,18 @@ window.MMT_MENU_TEXT = {
     "label": "Mixed",
     "small": "Two from each of the five parts"
   },
+  "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/solve-by-graphing.html": {
+    "label": "Solve by Graphing",
+    "small": "Where the graphs meet, how many, inequalities, estimate"
+  },
+  "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html": {
+    "label": "Squares and Cubes",
+    "small": "Two square roots, one cube root, exact and 2 d.p."
+  },
+  "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/mixed.html": {
+    "label": "Mixed",
+    "small": "From both parts"
+  },
   "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html": {
     "label": "Graphically",
     "small": "Tables of pairs, read where the lines cross, estimate then exact"
@@ -1347,6 +1373,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/algebra/keep-it-true.html": {
     "label": "Worksheet creator",
     "small": "Printable A4 from the tool, Sweet to Spicy, = under =, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html": {
+    "label": "Worksheet creator",
+    "small": "Read where graphs meet, squares and cubes, inequalities, with an answer key that draws the graphs"
   },
   "/worksheet-creators/stage-5/algebra/two-lines-one-point.html": {
     "label": "Worksheet creator",
