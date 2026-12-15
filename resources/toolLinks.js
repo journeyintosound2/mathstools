@@ -4992,6 +4992,22 @@ window.MMT_TOOL_LINKS = {
       note: "Ten questions, Sweet to Spicy, on solving by completing the square: add the corner to both sides, the two equal squares, square root both sides for both answers, move the number first, check a solution and spot the mistake (one answer, one side, the sign). Medium negative x terms, exact surds and how many solutions; Spicy a ≠ 1, a rectangle and a number puzzle, and no real solutions. The teaching tool's board beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is checked. Only the first check scores. Saves to the student dashboard.",
       tags: ["student quiz", "complete the square", "completing the square", "quadratic equations", "solving quadratics", "monic", "surds", "exact answers", "no real solutions", "area model", "spot the mistake", "stage 5", "path"]
     },
+    {
+      title: "Zero Product: Quadratic Equations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/zero-product/",
+      ideas: ["monic-quadratic"],
+      note: "Solving quadratic equations with the area model and the graph side by side. A product is 0 only if a factor is 0: the left side is the area of a rectangle, and the area is 0 only if a side is 0 (try some values of x first: the rectangle is drawn to scale, a negative side runs the other way and a negative area is pink and hatched; the graph's height is the same area). Four tabs: Zero product ((x − a)(x − b) = 0, x(x − a) = 0, one answer, and the tempting mistake with = 8), Factorise first (make one side 0, then the area model: the corners, two numbers that multiply to c and add to b, the sides), Non-monic (split the middle with a × c) and Choose a method (factorise, complete the square, the formula or a graph, with the quick test b² − 4ac). Word problems, formulas and equations that reduce to quadratics. Click the graph to try any x; type your own.",
+      tags: ["quadratic equations", "solving quadratics", "zero product", "null factor law", "a product is 0", "factorise", "factorising", "area model", "monic", "non-monic", "split the middle", "make one side 0", "x² = 5x", "don't divide by x", "difference of two squares", "perfect square", "word problems", "parabola", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product (Factorise first tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/zero-product/?tab=2",
+      ideas: ["monic-quadratic"],
+      note: "Monic quadratic equations: make one side 0 (both graphs move, the meeting points slide onto the x-axis), then factorise with the area model (x² in one corner, c in the other, two numbers that multiply to c and add to b split the middle, read the sides) and use the zero product. Includes x² = ax (why dividing by x loses x = 0), x² − a² = 0, perfect squares and word problems that check the answers fit the story.",
+      tags: ["quadratic equations", "monic", "factorise", "area model", "zero product", "null factor law", "make one side 0", "word problems", "stage 5", "path"]
+    },
   ],
 
   "MA5-EQU-P-02": [
@@ -5009,6 +5025,22 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/equations-c/",
       note: "Path outcome. Covers solve linear equations involving algebraic fractions and equations of more than 3 steps; rearrange literal equations; solve quadratic equations using a variety of methods; solve linear simultaneous equations, both algebraically and graphically. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "literal equations", "quadratic formula", "simultaneous equations"]
+    },
+    {
+      title: "Zero Product (Non-monic tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/zero-product/?tab=3",
+      ideas: ["quadratic-methods"],
+      note: "Non-monic quadratic equations by factorising: make one side 0, divide by a common number or by −1, then the area model splits the middle with two numbers that multiply to a × c and add to b, and each row and column shares a factor. The zero product gives answers like x = 1/2, checked in the first equation; the graph shows where they are.",
+      tags: ["quadratic equations", "non-monic", "split the middle", "ac method", "factorise", "area model", "zero product", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product (Choose a method tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/zero-product/?tab=4",
+      ideas: ["quadratic-methods"],
+      note: "Choose a method for any quadratic equation: the quick test b² − 4ac says how many answers and whether it factorises, then factorise, complete the square, use the quadratic formula or graph it (buttons above the board, or the best one for the question), with many paths, one answer. Answers with surds (exact and to 2 decimal places), one answer, no answer, formulas (a ball thrown up) and stories (a path round a lawn), and x⁴ − 13x² + 36 = 0 with u = x².",
+      tags: ["quadratic equations", "quadratic formula", "completing the square", "factorise", "graph", "discriminant", "b² − 4ac", "choose a method", "surds", "no real solutions", "reducible to quadratic", "substitution", "formulas", "word problems", "stage 5", "path"]
     },
     {
       title: "Where the Two Sides Meet (How many? tab)",

@@ -90,6 +90,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       "/interactive-tools/stage-5/algebra/keep-it-true/",
       "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
@@ -298,6 +299,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/surds/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/number/powers-ladder/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/zero-product/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/special-products/",
+      "/interactive-tools/stage-5/number/surds/"
     ]
   },
   "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
@@ -541,6 +551,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/": {
     "related": [
+      "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
     ]
@@ -554,6 +565,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/algebra/factorising/": {
     "related": [
+      "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-5/number/index-laws/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
       "/interactive-tools/stage-4/number/factor-circles/",
@@ -569,6 +581,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/algebra/special-products/": {
     "related": [
+      "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
       "/interactive-tools/stage-5/number/index-laws/"
     ]
@@ -770,6 +783,10 @@ window.MMT_MENU_TEXT = {
     "label": "Where the Two Sides Meet",
     "small": "Solve equations with graphs: where the sides meet"
   },
+  "/interactive-tools/stage-5/algebra/zero-product/": {
+    "label": "Zero Product",
+    "small": "Quadratic equations: a product is 0 only if a factor is 0"
+  },
   "/interactive-tools/stage-5/algebra/two-lines-one-point/": {
     "label": "Two Lines, One Point",
     "small": "Simultaneous equations: graph, substitute, eliminate"
@@ -825,6 +842,18 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/complete-the-square/?tab=3": {
     "label": "Prove the quadratic formula",
     "small": "MA5-EQU-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=2": {
+    "label": "Factorise first",
+    "small": "Monic: make one side 0, then the area model: MA5-EQU-P-01"
+  },
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=3": {
+    "label": "Non-monic",
+    "small": "Split the middle with a × c: MA5-EQU-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=4": {
+    "label": "Choose a method",
+    "small": "Factorise, complete the square, the formula or a graph: MA5-EQU-P-02"
   },
   "/interactive-tools/stage-5/algebra/expanding-brackets/?stage=4": {
     "label": "Stage 4 version",

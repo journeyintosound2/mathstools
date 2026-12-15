@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e9a06ea2ed",
+ "version": "f6cd6df627",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -933,6 +933,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/special-products/index.html",
   "interactive-tools/stage-5/algebra/two-lines-one-point/index.html",
   "interactive-tools/stage-5/algebra/where-the-two-sides-meet/index.html",
+  "interactive-tools/stage-5/algebra/zero-product/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",
