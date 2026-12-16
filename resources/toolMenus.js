@@ -167,7 +167,8 @@ window.MMT_SERIES = {
   "magnitude": {
     "name": "Numbers of any magnitude",
     "tools": [
-      "/interactive-tools/stage-5/measurement-space/scientific-notation/"
+      "/interactive-tools/stage-5/measurement-space/scientific-notation/",
+      "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/"
     ]
   },
   "multistage": {
@@ -688,6 +689,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/"
     ]
   },
+  "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/": {
+    "related": [
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/scientific-notation/": {
     "related": [
       "/interactive-tools/stage-5/number/powers-ladder/",
@@ -750,6 +759,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/": {
+    "label": "Rounding and Significant Figures",
+    "small": "Zoom in to the level of accuracy: which mark is nearer?"
+  },
   "/interactive-tools/stage-5/measurement-space/scientific-notation/": {
     "label": "Scientific Notation: The Size Line",
     "small": "Very big and very small numbers as steps of × 10"

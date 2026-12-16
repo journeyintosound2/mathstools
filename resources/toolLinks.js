@@ -4246,6 +4246,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["scientific notation", "standard form", "very large numbers", "very small numbers", "powers of ten", "negative indices", "prefixes", "SI prefixes", "kilo", "milli", "micro", "nano", "orders of magnitude", "size line", "calculator notation", "estimation", "numbers of any magnitude"]
     },
     {
+      title: "Rounding and Significant Figures",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/",
+      ideas: ["rounding"],
+      note: "Rounding as finding the nearer mark. Zoom in on a number line to the level of accuracy, predict, find halfway, see how far it is to each mark, round, then the digit rule as a shortcut that agrees; the words rounding, approximate (≈) and level of accuracy throughout. Nearest 10, 100, 1000, whole number and decimal places, exactly halfway, numbers that carry (9.97 ≈ 10.0) and real measurements. Significant figures as digit tiles: count them (zeros in front, in between and at the end, and why), round to significant figures by finding the place of the last one, and one measurement in km, m and mm to see the zeros move and the significant figures stay. Round now or at the end: worked problems (carpet, petrol, the equator with π ≈ 3.14, a sprinter, a pool) solved keeping every digit and rounding early, the difference on the line; and truncating against rounding.",
+      tags: ["rounding", "significant figures", "sig figs", "decimal places", "level of accuracy", "approximate", "approximately equal to", "estimation", "nearest ten", "nearest hundred", "nearest thousand", "halfway", "truncating", "truncate", "rounding errors", "rounding during calculations", "leading zeros", "trailing zeros", "number line", "numbers of any magnitude"]
+    },
+    {
       title: "Numbers of Any Magnitude",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
