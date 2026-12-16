@@ -49,6 +49,7 @@ MAP = {
   'standard-deviation': ('worksheet-creators/stage-5/statistics-probability/standard-deviation.html', 'dasd'),
   'quartiles-box-plots': ('worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html', 'daqb'),
   'comparing-datasets': ('worksheet-creators/stage-5/statistics-probability/comparing-datasets.html', 'dacm'),
+  'two-variables': ('worksheet-creators/stage-5/statistics-probability/two-variables.html', 'dbtv'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 

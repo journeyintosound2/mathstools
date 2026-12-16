@@ -4682,6 +4682,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["scatter plot", "bivariate data", "two variables", "independent variable", "dependent variable", "association", "correlation", "causation", "third variable", "line of best fit", "by eye", "outlier", "positive", "negative", "strong", "weak", "linear", "non-linear", "interpolation", "extrapolation", "prediction", "class data", "data analysis"]
     },
     {
+      title: "Variables and Cause — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/variables-and-cause.html",
+      ideas: ["describe-bivariate"],
+      note: "Ten questions, Sweet to Spicy, from the Two Variables: Scatter Plots and Lines of Best Fit teaching tool: one numerical variable or two, which graph a question needs, which variable goes across, reading the pair a dot shows, an association is not a cause (the third variable), how to find out with an experiment, spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "bivariate data", "two variables", "independent variable", "dependent variable", "association", "causation", "third variable", "scatter plot", "data analysis"]
+    },
+    {
+      title: "Scatter Plots and Lines of Best Fit — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/scatter-plots.html",
+      ideas: ["scatter-plots"],
+      note: "Ten questions, Sweet to Spicy, from the Two Variables teaching tool: plot the pairs from a table by clicking the grid, read a dot, choose a scale (a zigzag when it doesn't start at 0), choose the best line of best fit and say what is wrong with the others, count the points above and below, drag a line of best fit by eye, the mean point, outliers. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "scatter plot", "plotting", "line of best fit", "by eye", "outlier", "mean point", "scale", "data analysis"]
+    },
+    {
+      title: "Describe and Predict — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/describe-and-predict.html",
+      ideas: ["interpret-bivariate"],
+      note: "Ten questions, Sweet to Spicy, from the Two Variables teaching tool: direction, strength and form, a description with gaps, matching scatter plots, steeper is not stronger, predicting from a line of best fit and working backwards, interpolation or extrapolation, why a far prediction can fail or come out impossible, the limits of the model, spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "association", "positive", "negative", "strong", "weak", "linear", "non-linear", "interpolation", "extrapolation", "prediction", "data analysis"]
+    },
+    {
+      title: "Data Analysis B: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/data-b-mixed.html",
+      ideas: ["describe-bivariate", "scatter-plots", "interpret-bivariate"],
+      note: "Ten questions taken in turn from the Variables and Cause, Scatter Plots and Lines of Best Fit, and Describe and Predict quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "bivariate data", "scatter plot", "line of best fit", "association", "prediction", "data analysis"]
+    },
+    {
+      title: "Two Variables — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/two-variables.html",
+      ideas: ["describe-bivariate", "scatter-plots", "interpret-bivariate"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Two Variables teaching tool: one variable or two, which goes across, association or cause, plot the pairs on a printed grid (scales printed at Sweet and Mild, axes only at Medium, a blank grid at Spicy), read the graph, choose and draw a line of best fit, outliers, describe the association (words to circle, then a sentence), match scatter plots, predict from the line, how reliable a prediction is, spot the mistake; extras: the equation of the line, our own data. The key draws every plot and line, with the reason.",
+      tags: ["worksheet generator", "printable", "scatter plot", "line of best fit", "bivariate data", "association", "prediction", "answer key"]
+    },
+    {
       title: "Data Analysis B: Bivariate Data",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-b.html",
