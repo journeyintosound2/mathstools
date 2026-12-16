@@ -4592,6 +4592,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["quartiles", "interquartile range", "IQR", "box plot", "box-and-whisker", "five-number summary", "median", "range", "lower quartile", "upper quartile", "outlier", "skewed", "symmetric", "stem-and-leaf", "dot plot", "histogram", "grouped data", "data analysis"]
     },
     {
+      title: "Which Is Better? Comparing Datasets",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
+      ideas: ["box-plots", "standard-deviation"],
+      note: "Three tabs on parallel box plots, each over its faint dots on one scale. Side by side: two or three groups (bus routes, fertilisers, classes, batteries…); predict, then compare the centres (medians), the spreads (IQRs and ranges) and the shapes, drop one median onto the other box plot to see how much they overlap (at least half, at least 75%), say it in a sentence with gaps to choose, and decide which is better, including when one is better typically and the other more consistent. Which measure?: the mean and the median disagree when a tail pulls the mean, so skewed data is compared with medians and IQRs and symmetric data with means and standard deviations; pull the tail in or drag the dots and watch. What can we say?: box plots only, five statements to judge True, False or Can't tell from the box plots (how many values, the mean, an exact value), then the dots; and is the difference real (a median outside the other box)? Your own data in every tab.",
+      tags: ["compare datasets", "parallel box plots", "box plot", "median", "IQR", "mean", "standard deviation", "skewed", "symmetric", "consistent", "overlap", "true false can't tell", "inference", "which is better", "say it in a sentence", "data analysis"]
+    },
+    {
       title: "Data Analysis A: Quartiles, Box Plots and Standard Deviation",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-a.html",

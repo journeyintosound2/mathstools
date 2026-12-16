@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e433e1bf27",
+ "version": "46bce5213f",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -954,6 +954,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/number/surds/index.html",
   "interactive-tools/stage-5/statistics-probability/battle-royale/index.html",
   "interactive-tools/stage-5/statistics-probability/coin-flip/index.html",
+  "interactive-tools/stage-5/statistics-probability/comparing-datasets/index.html",
   "interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/index.html",
   "interactive-tools/stage-5/statistics-probability/quartiles-box-plots/index.html",
   "interactive-tools/stage-5/statistics-probability/standard-deviation/index.html",

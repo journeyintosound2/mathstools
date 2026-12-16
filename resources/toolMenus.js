@@ -176,7 +176,8 @@ window.MMT_SERIES = {
     "name": "Data analysis",
     "tools": [
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
-      "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/"
+      "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
+      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/"
     ]
   },
   "multistage": {
@@ -189,6 +190,12 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -787,6 +794,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
+    "label": "Which Is Better? Comparing Datasets",
+    "small": "Parallel box plots; mean or median; what can we say?"
+  },
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": {
     "label": "Quartiles and Box Plots: The Middle Half",
     "small": "Order, halve, halve again; range or IQR; shape"
