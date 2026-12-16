@@ -357,6 +357,23 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
     "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
   ],
+  "/interactive-tools/stage-5/algebra/zero-product/": [
+    "/worksheet-creators/stage-5/algebra/zero-product.html",
+    "/online-quizzes/stage-5/algebra/zero-product/zero-product-and-monic.html"
+  ],
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=2": [
+    "/worksheet-creators/stage-5/algebra/zero-product.html",
+    "/online-quizzes/stage-5/algebra/zero-product/zero-product-and-monic.html"
+  ],
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/zero-product.html?types=A,E&levels=medium,spicy",
+    "/online-quizzes/stage-5/algebra/zero-product/non-monic.html"
+  ],
+  "/interactive-tools/stage-5/algebra/zero-product/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/zero-product.html?types=F,G,K&levels=mild,medium,spicy",
+    "/online-quizzes/stage-5/algebra/zero-product/choose-a-method.html",
+    "/online-quizzes/stage-5/algebra/zero-product/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/keep-it-true/?tab=4": [
     "/worksheet-creators/stage-5/algebra/keep-it-true.html?work=ineq",
     "/online-quizzes/stage-5/algebra/keep-it-true/inequalities.html"

@@ -43,6 +43,7 @@ MAP = {
   'two-lines-one-point': ('worksheet-creators/stage-5/algebra/two-lines-one-point.html', 'tlop'),
   'where-the-two-sides-meet': ('worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html', 'tsm'),
   'powers-ladder': ('worksheet-creators/stage-5/number/powers-ladder.html', 'pl'),
+  'zero-product': ('worksheet-creators/stage-5/algebra/zero-product.html', 'zp'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

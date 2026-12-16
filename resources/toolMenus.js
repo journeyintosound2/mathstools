@@ -1123,6 +1123,22 @@ window.MMT_MENU_TEXT = {
     "label": "Mixed",
     "small": "From both parts"
   },
+  "/online-quizzes/stage-5/algebra/zero-product/zero-product-and-monic.html": {
+    "label": "Zero Product and Monic",
+    "small": "A product is 0, the area model, factorise, make one side 0"
+  },
+  "/online-quizzes/stage-5/algebra/zero-product/non-monic.html": {
+    "label": "Non-monic",
+    "small": "A number in front of x²: divide first, split the middle with a × c"
+  },
+  "/online-quizzes/stage-5/algebra/zero-product/choose-a-method.html": {
+    "label": "Choose a Method",
+    "small": "b² − 4ac, factorise, complete the square, the formula"
+  },
+  "/online-quizzes/stage-5/algebra/zero-product/mixed.html": {
+    "label": "Mixed",
+    "small": "From all three parts"
+  },
   "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html": {
     "label": "Graphically",
     "small": "Tables of pairs, read where the lines cross, estimate then exact"
@@ -1406,6 +1422,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html": {
     "label": "Worksheet creator",
     "small": "Read where graphs meet, squares and cubes, inequalities, with an answer key that draws the graphs"
+  },
+  "/worksheet-creators/stage-5/algebra/zero-product.html": {
+    "label": "Worksheet creator",
+    "small": "The area model's grid, zero product, factorise, non-monic, the formula, with an answer key that sets out the working"
   },
   "/worksheet-creators/stage-5/algebra/two-lines-one-point.html": {
     "label": "Worksheet creator",

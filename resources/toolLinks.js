@@ -5008,6 +5008,30 @@ window.MMT_TOOL_LINKS = {
       note: "Monic quadratic equations: make one side 0 (both graphs move, the meeting points slide onto the x-axis), then factorise with the area model (x² in one corner, c in the other, two numbers that multiply to c and add to b split the middle, read the sides) and use the zero product. Includes x² = ax (why dividing by x loses x = 0), x² − a² = 0, perfect squares and word problems that check the answers fit the story.",
       tags: ["quadratic equations", "monic", "factorise", "area model", "zero product", "null factor law", "make one side 0", "word problems", "stage 5", "path"]
     },
+    {
+      title: "Zero Product and Monic — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/zero-product/zero-product-and-monic.html",
+      ideas: ["monic-quadratic"],
+      note: "Ten questions, Sweet to Spicy: a product is 0 only if a factor is 0; is this x a solution, solve x(x − 7) = 0 and (x − 2)(x + 4) = 0, two numbers that multiply and add (the area model's middle pieces), factorise, factorise then solve, make one side 0 first, the tempting mistake (a bracket = 8), reading the answers off a graph, word problems that check the answer fits, spot the mistake and working backwards. The teaching tool's area model, graph or working beside the question at Sweet and Mild, on request at Medium, none at Spicy; it stops before the answer. Answers typed in one box (3 or −5). Saves to the student dashboard.",
+      tags: ["student quiz", "quadratic equations", "zero product", "null factor law", "factorise", "area model", "monic", "make one side 0", "word problems", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/zero-product/mixed.html",
+      ideas: ["monic-quadratic"],
+      note: "Ten questions rotating Zero Product and Monic, Non-monic and Choose a Method at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["student quiz", "quadratic equations", "zero product", "factorise", "non-monic", "quadratic formula", "completing the square", "mixed", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/zero-product.html",
+      ideas: ["monic-quadratic"],
+      note: "Printable A4 worksheets, Sweet to Spicy: the area model's grid (find the middle pieces and the sides), a product is 0 only if a factor is 0, factorise then solve, make one side 0 first, non-monic quadratics, the quick test b² − 4ac, the formula and completing the square (exact and 2 decimal places), word problems, spot the mistake, working backwards, equations that reduce to quadratics and fluency. Frames to fill at Sweet and Mild, lines at Medium and Spicy; the answer key fills the grid and sets out the working.",
+      tags: ["worksheet generator", "printable", "quadratic equations", "zero product", "factorise", "area model", "non-monic", "quadratic formula", "completing the square", "discriminant", "answer key", "differentiated", "stage 5", "path"]
+    },
   ],
 
   "MA5-EQU-P-02": [
@@ -5041,6 +5065,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["quadratic-methods"],
       note: "Choose a method for any quadratic equation: the quick test b² − 4ac says how many answers and whether it factorises, then factorise, complete the square, use the quadratic formula or graph it (buttons above the board, or the best one for the question), with many paths, one answer. Answers with surds (exact and to 2 decimal places), one answer, no answer, formulas (a ball thrown up) and stories (a path round a lawn), and x⁴ − 13x² + 36 = 0 with u = x².",
       tags: ["quadratic equations", "quadratic formula", "completing the square", "factorise", "graph", "discriminant", "b² − 4ac", "choose a method", "surds", "no real solutions", "reducible to quadratic", "substitution", "formulas", "word problems", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product: Non-monic — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/zero-product/non-monic.html",
+      ideas: ["quadratic-methods"],
+      note: "Ten questions, Sweet to Spicy, on quadratics with a number in front of x²: solve (2x − 1)(x + 3) = 0 (fraction answers), divide every term by a common factor first, × (−1) when x² is negative, a × c and two numbers to split the middle, factorise fully, make one side 0 first, spot the mistake and working backwards. The teaching tool's model beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["student quiz", "quadratic equations", "non-monic", "split the middle", "ac method", "factorise fully", "area model", "fraction answers", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product: Choose a Method — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/zero-product/choose-a-method.html",
+      ideas: ["quadratic-methods"],
+      note: "Ten questions, Sweet to Spicy: the quick test b² − 4ac (how many answers, does it factorise?), which method suits, a, b and c from an equation, solve by factorising, completing the square and the quadratic formula (exact surds and 2 decimal places), a ball thrown up and a path round a lawn, x⁴ − 13x² + 36 = 0, find k for one answer, and spot the mistake in the formula. The teaching tool's model beside the question at Sweet and Mild, on request at Medium, none at Spicy. Saves to the student dashboard.",
+      tags: ["student quiz", "quadratic equations", "quadratic formula", "completing the square", "discriminant", "b² − 4ac", "choose a method", "surds", "decimal places", "reducible to quadratic", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/zero-product/mixed.html",
+      ideas: ["quadratic-methods"],
+      note: "Ten questions rotating Zero Product and Monic, Non-monic and Choose a Method at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["student quiz", "quadratic equations", "zero product", "factorise", "non-monic", "quadratic formula", "completing the square", "mixed", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product — Worksheet Creator (non-monic)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/zero-product.html?types=A,E&levels=medium,spicy",
+      ideas: ["quadratic-methods"],
+      note: "The Zero Product worksheet set for non-monic quadratics: the area model's grid split with a × c (find the middle pieces and the sides), then solving with a number in front of x² (divide every term, × (−1), split the middle, fraction answers). Medium and Spicy; change the levels and sections on the page.",
+      tags: ["worksheet generator", "printable", "quadratic equations", "non-monic", "split the middle", "ac method", "area model", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Zero Product — Worksheet Creator (choose a method)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/zero-product.html?types=F,G,K&levels=mild,medium,spicy",
+      ideas: ["quadratic-methods"],
+      note: "The Zero Product worksheet set for choosing a method: the quick test b² − 4ac (how many answers, which method), the quadratic formula and completing the square (exact surds and 2 decimal places) and equations that reduce to quadratics. Mild to Spicy; change the levels and sections on the page.",
+      tags: ["worksheet generator", "printable", "quadratic equations", "quadratic formula", "completing the square", "discriminant", "choose a method", "surds", "reducible to quadratic", "answer key", "stage 5", "path"]
     },
     {
       title: "Where the Two Sides Meet (How many? tab)",
