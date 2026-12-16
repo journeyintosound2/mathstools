@@ -50,6 +50,7 @@ MAP = {
   'quartiles-box-plots': ('worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html', 'daqb'),
   'comparing-datasets': ('worksheet-creators/stage-5/statistics-probability/comparing-datasets.html', 'dacm'),
   'two-variables': ('worksheet-creators/stage-5/statistics-probability/two-variables.html', 'dbtv'),
+  'samples-and-surveys': ('worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html', 'dcss'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 

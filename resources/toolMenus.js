@@ -810,6 +810,30 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html": {
+    "label": "Samples and Sampling",
+    "small": "Census or sample, five ways to choose, shares, sample size"
+  },
+  "/online-quizzes/stage-5/statistics-probability/data-analysis/surveys-and-reports.html": {
+    "label": "Surveys and Reports",
+    "small": "The words, who replies, checking a report, misleading graphs"
+  },
+  "/online-quizzes/stage-5/statistics-probability/data-analysis/data-c-mixed.html": {
+    "label": "Data Analysis C: Mixed",
+    "small": "Samples and surveys together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html": {
+    "label": "Samples and Surveys",
+    "small": "Printable worksheets with an answer key, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-planner.html": {
+    "label": "Statistical Inquiry Planner",
+    "small": "A printable booklet for a group's own inquiry"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-lesson-plan.html": {
+    "label": "Statistical inquiry: five lessons",
+    "small": "From samples and surveys to a group's own inquiry"
+  },
   "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": {
     "label": "Who Did You Ask? Samples and Surveys",
     "small": "Census or sample; random or biased; the question; the report"

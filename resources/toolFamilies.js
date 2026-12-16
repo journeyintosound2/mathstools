@@ -362,7 +362,14 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html", "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html"],
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html", "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html", "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html"],
-  "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": [],
+  "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": [
+    "/worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html",
+    "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html",
+    "/online-quizzes/stage-5/statistics-probability/data-analysis/surveys-and-reports.html",
+    "/online-quizzes/stage-5/statistics-probability/data-analysis/data-c-mixed.html",
+    "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-planner.html",
+    "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-lesson-plan.html"
+  ],
   "/interactive-tools/stage-5/statistics-probability/two-variables/": [
     "/worksheet-creators/stage-5/statistics-probability/two-variables.html",
     "/online-quizzes/stage-5/statistics-probability/data-analysis/variables-and-cause.html",

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "9a20b22079",
+ "version": "e4e16977cc",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1401,14 +1401,19 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/data-b-mixed.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/data-c-mixed.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/describe-and-predict.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/dqa/quiz.css",
   "online-quizzes/stage-5/statistics-probability/data-analysis/dqa/quiz.js",
   "online-quizzes/stage-5/statistics-probability/data-analysis/dqb/quiz.css",
   "online-quizzes/stage-5/statistics-probability/data-analysis/dqb/quiz.js",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/dqc/quiz.css",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/dqc/quiz.js",
   "online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/scatter-plots.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/surveys-and-reports.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis/variables-and-cause.html",
   "online-quizzes/stage-5/statistics-probability/probability-a.html",
   "online-quizzes/stage-5/statistics-probability/probability-b.html",
@@ -1703,7 +1708,10 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/statistics-probability/probability-a/index.html",
   "worksheet-creators/stage-5/statistics-probability/probability-b/index.html",
   "worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html",
+  "worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html",
   "worksheet-creators/stage-5/statistics-probability/standard-deviation.html",
+  "worksheet-creators/stage-5/statistics-probability/statistical-inquiry-lesson-plan.html",
+  "worksheet-creators/stage-5/statistics-probability/statistical-inquiry-planner.html",
   "worksheet-creators/stage-5/statistics-probability/two-variables.html",
   "index.html"
  ]

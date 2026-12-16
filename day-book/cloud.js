@@ -25,9 +25,9 @@ import {
   initPortal, loginTeacher, logout, getDb, getSession, normaliseCode, onAuth, createDashboardTask,
 } from '../portal/shared/codeExchangeClient.js?v=ca0c5c39';
 /* The Teacher Platform's own registry and result rules, at the SAME ?v= it loads them with. */
-import { getEnabledTools } from '../portal/shared/mmtToolRegistry.js?v=5fa3a92d';
-import { normaliseAchievement } from '../portal/shared/resultUtils.js?v=ddf42b90';
-import { recordFitsTask } from '../portal/shared/quizInsights.js?v=a06d469a';
+import { getEnabledTools } from '../portal/shared/mmtToolRegistry.js?v=c05dd5e3';
+import { normaliseAchievement } from '../portal/shared/resultUtils.js?v=93b5c33d';
+import { recordFitsTask } from '../portal/shared/quizInsights.js?v=badf6506';
 
 /* Same SDK version as portal/shared/firebaseConfig.js — keep them in step. */
 import {

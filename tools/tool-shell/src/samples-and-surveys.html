@@ -669,13 +669,24 @@
     { t:"A biscuit company checks that its biscuits taste right.", a:"sample", why:"Tasting uses the biscuit up." },
     { t:"A sports club asks all 18 committee members which night suits them for meetings.", a:"census", why:"Only 18 people, and every one of them must be able to come." },
     { t:"A doctor checks a patient's blood for iron.", a:"sample", why:"A small sample of blood tells the doctor about all of it." },
-    { t:"A TV network estimates how many households watched a show.", a:"sample", why:"Millions of households: a sample of them is used." }
+    { t:"A TV network estimates how many households watched a show.", a:"sample", why:"Millions of households: a sample of them is used." },
+    { t:"A car maker crash-tests its new model to see how safe it is.", a:"sample", why:"A crash test wrecks the car: test a few, or there would be none to sell." },
+    { t:"A teacher marks every student's test paper.", a:"census", why:"Every student's mark matters, so every paper is marked." },
+    { t:"Lifeguards test the water at a beach for bacteria.", a:"sample", why:"Nobody can test all the water: a few bottles from different spots tell them about all of it." },
+    { t:"A school marks the roll to see who is away today.", a:"census", why:"Every student must be accounted for, so every name is checked." },
+    { t:"A polling company estimates how a whole state will vote at the next election.", a:"sample", why:"Millions of voters: a few thousand, chosen carefully, are asked." },
+    { t:"An orchard checks how sweet its apples are before picking.", a:"sample", why:"Checking an apple means cutting it open: check some, and sell the rest." },
+    { t:"A council counts the trees in a small park that have a disease.", a:"census", why:"Only a few dozen trees, and every sick tree needs treating: check them all." }
   ];
   const NAMES = [
     { t:"A school asks 30 of its 600 students about the canteen.", pop:"the 600 students at the school", smp:"the 30 students asked", other:"the canteen" },
     { t:"A council phones 200 of the town's 9,000 households about bin collection.", pop:"the 9,000 households in the town", smp:"the 200 households phoned", other:"the bin collection" },
     { t:"A farmer weighs 25 of the 480 lambs born this spring.", pop:"the 480 lambs born this spring", smp:"the 25 lambs weighed", other:"the farmer" },
-    { t:"A gym asks 50 of its 1,200 members about opening hours.", pop:"the 1,200 members of the gym", smp:"the 50 members asked", other:"the opening hours" }
+    { t:"A gym asks 50 of its 1,200 members about opening hours.", pop:"the 1,200 members of the gym", smp:"the 50 members asked", other:"the opening hours" },
+    { t:"A library asks 80 of its 2,500 borrowers about late fees.", pop:"the 2,500 borrowers of the library", smp:"the 80 borrowers asked", other:"the late fees" },
+    { t:"A cricket club asks 15 of its 140 juniors about training times.", pop:"the 140 juniors at the club", smp:"the 15 juniors asked", other:"the training times" },
+    { t:"A scientist measures 40 of the 1,500 turtles that nest on a beach.", pop:"the 1,500 turtles that nest there", smp:"the 40 turtles measured", other:"the beach" },
+    { t:"A bakery weighs 20 of the 960 loaves it baked today.", pop:"the 960 loaves baked today", smp:"the 20 loaves weighed", other:"the bakery" }
   ];
 
   /* ---------------- reports in the media (all made up) ----------------
@@ -1339,16 +1350,17 @@
     });
     sp.push({ t:"tx", k:"axn", x:g.x0 - u * 1.1, y:yAxis + u * .3 + fs * .95, fs:fs * .86, h:"said yes", a:"end", c:COL.muted, cls:"ui", z:1, fin:[0, .4] });
     rows.forEach((r, j) => {
-      const y = g.y0 + j * g.rh, bh = g.rh * .52, yc = y + g.rh * .5;
+      const y = g.y0 + j * g.rh, bh = g.rh * .52, yc = y + g.rh * .5, vt = HIDE("strip:" + r.key, pcS(r.val)), hid = vt === "?";
       sp.push({ t:"rc", k:"tr" + r.key, x:g.x0, y:yc - bh / 2, w:g.x1 - g.x0, h:bh, rx:bh / 2, f:COL.track, st:"none", sw:0, z:1, fin:r.fin });
-      sp.push({ t:"rc", k:"br" + r.key, x:g.x0, y:yc - bh / 2, w:Math.max(bh, X(r.val) - g.x0), h:bh, rx:bh / 2, f:r.c, st:"none", sw:0, z:2, fin:r.fin });
+      if(!hid) sp.push({ t:"rc", k:"br" + r.key, x:g.x0, y:yc - bh / 2, w:Math.max(bh, X(r.val) - g.x0), h:bh, rx:bh / 2, f:r.c, st:"none", sw:0, z:2, fin:r.fin });
       sp.push({ t:"tx", k:"bl" + r.key, x:g.x0 - u * .45, y:yc + fs * .35, fs, h:r.lab, a:"end", c:COL.line, cls:"ui", z:2, fin:r.fin });
-      sp.push({ t:"tx", k:"bv" + r.key, x:X(r.val) + u * .4, y:yc + fs * .38, fs:fs * 1.06, h:HIDE("strip:" + r.key, pcS(r.val)), a:"start", c:r.c, cls:"mt", wt:800, z:3, fin:r.fin ? [r.fin[1] - .1, Math.min(1, r.fin[1] + .1)] : null, halo:true });
+      sp.push({ t:"tx", k:"bv" + r.key, x:hid ? g.x0 + u * .5 : X(r.val) + u * .4, y:yc + fs * .38, fs:fs * 1.06, h:vt, a:"start", c:r.c, cls:"mt", wt:800, z:3, fin:r.fin ? [r.fin[1] - .1, Math.min(1, r.fin[1] + .1)] : null, halo:true });
     });
     if(truth){
       const x = X(truth.val), yTop = g.y0 - u * .1;
-      sp.push({ t:"ln", k:"truth", x1:x, y1:yTop, x2:x, y2:yAxis, c:COL.town, w:2.4, dash:"6 4", z:3, fin:truth.fin || [.3, .8] });
-      sp.push({ t:"tx", k:"trutht", x, y:yTop - u * .2, fs:fs * .92, h:`the town: ${HIDE("strip:town", pcS(truth.val))}`, a:x > g.x1 - u * 6 ? "end" : x < g.x0 + u * 6 ? "start" : "middle", c:COL.town, cls:"ui", wt:900, z:3, fin:truth.fin || [.3, .8], halo:true });
+      const tvt = HIDE("strip:town", pcS(truth.val));
+      if(tvt !== "?") sp.push({ t:"ln", k:"truth", x1:x, y1:yTop, x2:x, y2:yAxis, c:COL.town, w:2.4, dash:"6 4", z:3, fin:truth.fin || [.3, .8] });
+      sp.push({ t:"tx", k:"trutht", x:tvt === "?" ? (g.x0 + g.x1) / 2 : x, y:yTop - u * .2, fs:fs * .92, h:`the town: ${tvt}`, a:tvt === "?" ? "middle" : x > g.x1 - u * 6 ? "end" : x < g.x0 + u * 6 ? "start" : "middle", c:COL.town, cls:"ui", wt:900, z:3, fin:truth.fin || [.3, .8], halo:true });
     }
     if(o.gap){
       const [a, b, j] = o.gap, y = g.y0 + j * g.rh + g.rh * .9;

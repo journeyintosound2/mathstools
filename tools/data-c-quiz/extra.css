@@ -1,0 +1,76 @@
+/* =====================================================================
+   DATA ANALYSIS C (2026-12-17) — the quiz's own additions to the Samples
+   and Surveys tool's CSS (which build.py copies in front of this): the
+   pictures on the card (dot plots, a report, a graph, a table), the
+   sentence with gaps, the card pointing to the model's picture, and the
+   layout when a question has a picture.
+   ===================================================================== */
+.bOv[hidden]{ display:none; }
+.boardWrap .ovSent, .boardWrap .ovSt, .boardWrap .ovQ, .boardWrap .rep, .boardWrap .dCard{ font-family:var(--uiFont); }
+.boardWrap{ position:relative; }
+.qText .qChoices{ display:block; margin-top:.35em; font-size:.9em; font-weight:800; color:#475569; }
+/* ---------- pictures on the card ---------- */
+.qPic{ display:flex; justify-content:center; }
+.qPic .pcPic{ width:100%; max-width:560px; height:auto; display:block; max-height:var(--fitH, calc(100vh - 360px)); min-height:var(--fitMin, 150px); }
+.qPic .pcRep{ width:100%; max-width:620px; --rf:15px; }
+.qPic .pcRep .rep{ margin:0; }
+.qPic .pcRep .repG svg{ max-height:min(var(--fitH, 210px), calc(var(--rf, 15px) * 14)); width:auto; max-width:100%; }
+.qPic .pcGraph{ margin:0; width:100%; max-width:420px; text-align:center; }
+.qPic .pcGraph figcaption{ font-weight:900; color:var(--ink); margin-bottom:2px; }
+.qPic .pcGraph svg{ width:100%; height:auto; max-height:var(--fitH, 230px); }
+.qPic .pcTab{ max-width:640px; width:100%; --rf:15px; }
+.qPic .pcTab .pcAsk{ margin:0 0 6px; font-weight:800; color:#334155; font-size:.95rem; }
+.qPic .pcTab .dTab{ width:100%; }
+/* ---------- a sentence with gaps ---------- */
+.gapS{ font-size:clamp(1.05rem, 1.5vw, 1.25rem); font-weight:800; line-height:2.1; color:var(--ink); text-align:center; margin:6px 0 2px; }
+.gapSel{ appearance:none; -webkit-appearance:none; font:inherit; font-weight:900; color:#5b21b6; background:#f5f3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237c3aed'/%3E%3C/svg%3E") no-repeat right 8px center; border:1.6px dashed #a78bfa; border-radius:.5em; padding:.05em 1.6em .05em .55em; margin:0 .12em; cursor:pointer; }
+.gapSel:not(.empty){ border-style:solid; border-color:#7c3aed; background-color:#ede9fe; }
+.gapSel:focus-visible{ outline:3px solid rgba(245,158,11,.5); outline-offset:1px; }
+.gapSel.right{ border-color:#16a34a; background-color:#dcfce7; color:#166534; }
+.gapSel.wrong{ border-color:#dc2626; background-color:#fef2f2; color:#991b1b; }
+.gapSel:disabled{ opacity:1; cursor:default; }
+
+/* the same picture is not drawn twice: beside the model, the card points to it */
+.sameNote{display:none}
+@media (min-width:981px){
+  .work.picInModel .qPic.same{display:none}
+  .work.picInModel .sameNote{display:flex;gap:.45rem;align-items:center;margin:.1rem 0 .2rem;padding:.55rem .75rem;border-radius:12px;background:#eff6ff;color:#1e3a8a;font-weight:700;font-size:.92rem}
+  .work.picInModel .sameNote span{font-size:1.1rem}
+}
+
+/* a question with a graph keeps its words modest: the graph needs the height */
+@media (min-width:981px){
+  .qBody.withPic .qText, .work.noModel .qBody.withPic .qText{ font-size:clamp(1rem,1.3vw,1.14rem); line-height:1.42; }
+  .qBody.withPic{ gap:clamp(9px,1.4vh,16px); }
+  .qBody.withPic .typeHint{ margin-top:-4px; }
+  .qBody.onPic{ gap:clamp(7px,1.1vh,14px); }
+  .qBody.withPic .mcOpt, .work.noModel .qBody.withPic .mcOpt{ padding:7px 12px; font-size:.94rem; line-height:1.3; }
+  .work.noModel .qBody.withPic .mcList.row .mcOpt{ min-height:0; }
+  .qBody.withPic .mcList{ gap:7px; }
+  /* a graph and four long choices: the question gets half the width, so the choices take fewer lines */
+  .work:not(.picInModel):not(.noModel):has(.qBody.withPic.isMC){ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .work:not(.picInModel):has(.qBody.withPic.isMC) .qBody{ max-width:620px; }
+  /* on a short screen the choices sit beside the graph */
+  .qBody.side{ display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); column-gap:14px; align-items:center; }
+  .qBody.side > *{ grid-column:1 / -1; }
+  .qBody.side > .qPic{ grid-column:1; margin:0; }
+  .qBody.side > .mcList{ grid-column:2; grid-template-columns:minmax(0,1fr) !important; align-self:center; }
+  .qBody.side > .mcList .mcOpt{ min-height:0; }
+  .qBody.side > .qPic .pcRep{ max-width:none; }
+  .qBody.tight .qText{ font-size:clamp(1rem,1.3vw,1.18rem) !important; line-height:1.38 !important; }
+  .qBody.tight .mcOpt{ padding:6px 12px !important; font-size:.96rem !important; min-height:0 !important; }
+  .qBody.tight .mcList{ gap:6px !important; }
+  .qBody.tighter .qText{ font-size:1rem !important; }
+  .qBody.tighter .mcOpt{ padding:4px 10px !important; font-size:.9rem !important; line-height:1.25 !important; }
+  .qBody.onPic .sxT{ font-size:.94rem; }
+  .qBody.onPic .sxT th, .qBody.onPic .sxT td{ padding:2px 8px; }
+  .qCard:has(.qBody.withPic){ padding-top:clamp(14px,2vh,24px); padding-bottom:clamp(14px,2vh,24px); }
+}
+
+/* a phone: choices in a row wrap two to a line, so a long one ("No association") is never cut */
+@media (max-width:560px){
+  .mcList.row{ grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); }
+  .mcList.row .mcOpt .mo{ font-size:1.02em; }
+}
+
+.qPic .pcRep, .qPic .pcTab{ font-size:var(--rf,15px); }

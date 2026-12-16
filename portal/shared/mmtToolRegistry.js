@@ -1670,6 +1670,30 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-DAT-C-02 (Core). masteryTopic data-b-mixed. Ten questions taken in turn from Variables and Cause, Scatter Plots and Lines of Best Fit, and Describe and Predict at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild (a plain scatter plot is drawn once, in the model), on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. Answers by choice, a sentence with gaps, a typed number, plotting on a grid (click or arrow keys), dragging a line of best fit (marked by its slope and the balance of points above and below), or clicking a point. A calculator switch in the top bar (calc:used/unused/off). Free nudges for an unreadable answer; each known slip gets its own message. Saves types[] in the object shape + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "data-c-samples-and-sampling-quiz", title: "Data Analysis C: Samples and Sampling — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-c-samples-and-sampling-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-P-01 (Path). masteryTopic data-c-samples-and-sampling. Census or sample, the population and the sample, the percentage in a sample and an estimate for the population, the five ways of choosing (simple random, systematic, stratified, convenience, self-selected), every kth on a list, stratified shares, sample size and the middle 90 of 100 surveys, a biased sample against a census, spot the mistake. The teaching tool's model for THIS question (Who Did You Ask? Samples and Surveys) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. Answers by choice, a sentence with gaps, or typed numbers (shares that must add up are checked as a set). A calculator switch in the top bar (calc:used/unused/off). Free nudges for an unreadable answer; each known slip gets its own message. Saves types[] in the object shape (dc-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "data-c-surveys-and-reports-quiz", title: "Data Analysis C: Surveys and Reports — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-c-surveys-and-reports-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/surveys-and-reports.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-P-01 (Path). masteryTopic data-c-surveys-and-reports. Leading and loaded questions, two questions in one, how much the words change the answers, people who don't reply (the lowest and highest possible), checking a media report, misleading graphs and picture graphs, headlines that say more than the numbers, decisions made with data, spot the mistake. The teaching tool's model for THIS question (Who Did You Ask? Samples and Surveys) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. Answers by choice, a sentence with gaps, or typed numbers (shares that must add up are checked as a set). A calculator switch in the top bar (calc:used/unused/off). Free nudges for an unreadable answer; each known slip gets its own message. Saves types[] in the object shape (dc-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "data-c-mixed-quiz", title: "Data Analysis C: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-c-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/data-c-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-P-01 (Path). masteryTopic data-c-mixed. Ten questions in turn from Samples and Sampling and Surveys and Reports at the level chosen. The teaching tool's model for THIS question (Who Did You Ask? Samples and Surveys) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. Answers by choice, a sentence with gaps, or typed numbers (shares that must add up are checked as a set). A calculator switch in the top bar (calc:used/unused/off). Free nudges for an unreadable answer; each known slip gets its own message. Saves types[] in the object shape (dc-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

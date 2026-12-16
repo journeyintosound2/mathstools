@@ -4748,6 +4748,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["sampling", "census", "sample", "population", "random sample", "systematic sampling", "stratified sampling", "convenience sampling", "self-selected", "bias", "sample size", "survey", "poll", "leading question", "loaded question", "double-barrelled question", "non-response", "media report", "misleading graph", "statistical inquiry", "data analysis"]
     },
     {
+      title: "Statistical Inquiry — Lesson Plan",
+      kind: "Lesson plan",
+      url: "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-lesson-plan.html",
+      ideas: ["plan-inquiry", "media-reports"],
+      note: "Five lessons of about 60 minutes (four A4 pages): samples and surveys with the Who Did You Ask? teaching tool (census or sample, ways of choosing, sample size, the words of a question, reading a report), then each group runs its own inquiry with the Statistical Inquiry Planner booklet: pose a question, plan the sample and a fair method, check ethics and privacy, a trial run, collect, analyse (box plots or a scatter plot), conclude and review, and a peer review with the report checklist. Timed steps, questions to ask, differentiation and assessment notes.",
+      tags: ["lesson plan", "statistical inquiry", "investigation", "sampling", "survey", "ethics", "box plot", "scatter plot", "data analysis"]
+    },
+    {
+      title: "Samples and Sampling — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html",
+      ideas: ["plan-inquiry", "media-reports"],
+      note: "Ten questions, Sweet to Spicy, from the Who Did You Ask? Samples and Surveys teaching tool: census or sample and why, the population and the sample, the percentage in a sample and an estimate for the whole town, the five ways of choosing (simple random, systematic, stratified, convenience, self-selected), every kth on a list, each group's share in a stratified sample, which sample size wobbles least, the middle 90 of 100 surveys, a biased sample against a census, and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "sampling", "census", "sample", "population", "random sample", "systematic sampling", "stratified sampling", "convenience sampling", "self-selected", "bias", "sample size", "data analysis"]
+    },
+    {
+      title: "Surveys and Reports — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/surveys-and-reports.html",
+      ideas: ["media-reports", "plan-inquiry"],
+      note: "Ten questions, Sweet to Spicy, from the Who Did You Ask? teaching tool: leading and loaded questions, two questions in one, how much the words change the answers, people who don't reply (and the lowest and highest the result could be), checking a made-up media report line by line, a graph's scale that doesn't start at 0, picture graphs, headlines that say more than the numbers, and decisions made with data. Saves to the student dashboard.",
+      tags: ["quiz", "survey", "leading question", "loaded question", "double-barrelled question", "non-response", "media report", "misleading graph", "headline", "decision", "data analysis"]
+    },
+    {
+      title: "Data Analysis C: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/data-c-mixed.html",
+      ideas: ["plan-inquiry", "media-reports"],
+      note: "Ten questions taken in turn from the Samples and Sampling and Surveys and Reports quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "sampling", "survey", "bias", "media report", "data analysis"]
+    },
+    {
+      title: "Samples and Surveys — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html",
+      ideas: ["media-reports", "plan-inquiry"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Who Did You Ask? teaching tool: census or sample, the population and the sample, ways of choosing, systematic and stratified samples, from a sample to the population, 100 surveys of each size as dot plots, the words of a survey question (rewrite it fairly), people who don't reply, a made-up report checked line by line with a checklist table, misleading graphs, decisions with data (finish the table), spot the mistake, and plan a survey. Answer key with reasons.",
+      tags: ["worksheet generator", "printable", "sampling", "census", "bias", "survey", "media report", "misleading graph", "answer key"]
+    },
+    {
+      title: "Statistical Inquiry Planner — Printable Booklet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/statistical-inquiry-planner.html",
+      ideas: ["plan-inquiry"],
+      note: "A printable A4 booklet for a group's own statistical inquiry: the cover with the inquiry cycle and a checklist, the question and the variables, the population, the sample and a fair method, an ethics and privacy checklist with a trial run and teacher approval, the data sheet, the analysis (parallel box plots and summary statistics, or a scatter plot and a line of best fit), and the conclusion and review. Compare two groups or two numerical variables; low-risk measurement questions (ruler drop, balance, paper planes, memory, a ramp, a pendulum) or the group's own; guided, partial or open scaffolds; a teacher page with a draft marking guide.",
+      tags: ["statistical inquiry", "investigation", "booklet", "printable", "plan", "ethics", "privacy", "box plot", "scatter plot", "marking guide"]
+    },
+    {
       title: "Data Analysis C: Statistical Inquiries and Media Reports",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-c.html",
