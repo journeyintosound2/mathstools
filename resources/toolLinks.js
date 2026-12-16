@@ -4238,6 +4238,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-MAG-C-01": [
     {
+      title: "Scientific Notation: The Size Line",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/scientific-notation/",
+      ideas: ["small-large", "scientific-notation"],
+      note: "Very big and very small numbers on a size line where every step is × 10. Place real things on the line (a hydrogen atom to the distance to Neptune, a bacterium to the Earth, a computer tick to the age of the Earth), estimate first, compare two of them by counting the steps, and change a prefix (5 km in mm) as steps between units. Write a number in scientific notation by watching its digits travel past a point that stays still, and back again; read a calculator display; order numbers by power first, then the front number; multiply and divide as a marker moving along the line (the powers are steps that add, the front numbers slide it along), with an estimate first and the calculator as a check. Lengths, masses or times.",
+      tags: ["scientific notation", "standard form", "very large numbers", "very small numbers", "powers of ten", "negative indices", "prefixes", "SI prefixes", "kilo", "milli", "micro", "nano", "orders of magnitude", "size line", "calculator notation", "estimation", "numbers of any magnitude"]
+    },
+    {
       title: "Numbers of Any Magnitude",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/numbers-of-any-magnitude.html",

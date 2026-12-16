@@ -1,0 +1,2387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scientific Notation: The Size Line | Mills Maths Tools</title>
+  <meta name="description" content="Numbers of any magnitude on the size line, where every step is ten times the one before. Place real objects from an atom to the Sun's distance (estimate first), meet the prefixes (milli, micro, nano, kilo, mega, giga), write numbers in scientific notation with digits that travel past a point that stays put, write them back as decimals, order them, and estimate calculations with index laws: multiplying by a power of ten is a number of steps along the line." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ================= shared pieces (from Simplifying Algebraic Fractions / Real Numbers) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+
+    /* ================= Scientific Notation: The Size Line (2026-12-16) ================= */
+    :root{ --pw:#1d4ed8; --pwT:#dbeafe; --fr:#c2410c; --frT:#ffedd5; --sl:#334155; --slSoft:#cbd5e1; --obj:#0f766e; --est:#db2777; }
+    .cP{ color:var(--pw); } .cF{ color:var(--fr); }
+    .boardWrap{ background:linear-gradient(180deg,#f8fbff 0%,#fff 52%); }
+    #board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); }
+    #board .ui{ font-family:var(--uiFont); font-weight:800; }
+    #board .grab{ cursor:grab; }
+    #board .grab:active{ cursor:grabbing; }
+    .sp{ font-size:.62em; position:relative; top:-.62em; line-height:0; margin-left:.06em; }
+    .sci{ white-space:nowrap; }
+    .sci .fN{ color:var(--fr); } .sci .pN{ color:var(--pw); }
+    .wl .cG, .wl.ansL .fN, .wl.ansL .pN{ color:var(--ans); }
+    .wl .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.25em; }
+    .wl .wt{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); margin-right:.45em; }
+    .bHint .sci, .bHint .num{ font-family:var(--mathFont); color:var(--ink); }
+    .qSlot.word{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.5rem,3.6vw,2.4rem); line-height:1.25; }
+    .qSlot.word .sci, .qSlot.word .num{ font-family:var(--mathFont); font-weight:700; }
+    .qSlot.many{ font-size:clamp(1.4rem,3.4vw,2.3rem); line-height:1.6; }
+    .qSlot .chip{ display:inline-block; margin:.1em .28em; padding:.05em .45em; border:1.5px solid var(--border); border-radius:.35em; background:#fff; }
+    .calcD{ display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; background:#1e293b; color:#e2e8f0;
+      padding:.08em .5em; border-radius:.3em; letter-spacing:.04em; }
+    .ownKeys{ display:flex; gap:6px; flex-wrap:wrap; }
+    .kb{ appearance:none; border:1.5px solid var(--border); background:#f8fafc; color:var(--ink); border-radius:10px; min-width:44px; height:36px; padding:0 10px;
+      font-family:var(--mathFont); font-weight:700; font-size:1.05rem; cursor:pointer; display:inline-grid; place-items:center; }
+    .kb:hover{ border-color:var(--blue); background:#eef2ff; }
+    .ownPv{ font-family:var(--mathFont); font-weight:600; font-size:1.5rem; color:var(--ink); min-height:2em; display:flex; align-items:center; justify-content:center;
+      background:#f8fafc; border:1.5px dashed var(--border); border-radius:12px; padding:.2em .5em; line-height:1.2; text-align:center; flex-wrap:wrap; gap:.2em .5em; }
+    .ownPv .pvE{ font-family:var(--uiFont); font-size:.55em; font-weight:750; color:#94a3b8; }
+    .ownPop select{ width:100%; height:42px; border:1.5px solid var(--border); border-radius:12px; padding:0 10px; font-weight:850; font-size:.95rem; color:var(--ink); background:#fff; }
+    .ownRow{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .qAva{ background:linear-gradient(135deg,var(--pw),var(--fr)); box-shadow:0 8px 18px rgba(29,78,216,.3); }
+    .qBox::before{ background:linear-gradient(90deg,var(--pw),#7c3aed,var(--fr),var(--ans)); }
+    .qTag{ background:#eff6ff; color:var(--pw); }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(320px,118vw,540px); } }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Scientific Notation: The Size Line</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <label class="selRow" id="measRow"><span>Measure</span>
+              <select id="measSel" aria-label="What is measured">
+                <option value="len" selected>Length</option>
+                <option value="mass">Mass</option>
+                <option value="time">Time</option>
+                <option value="mix">A mix</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="sw" id="estRow"><input type="checkbox" id="estToggle" checked><span class="track"></span><span>Estimate first</span></label>
+            <label class="selRow" id="headRow"><span>Place headings</span>
+              <select id="headSel" aria-label="How the places are named">
+                <option value="pow" selected>Powers of ten</option>
+                <option value="word">Words</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
+            <label class="sw" id="lineRow"><input type="checkbox" id="lineToggle" checked><span class="track"></span><span>Show it on the size line</span></label>
+            <label class="sw" id="calcRow"><input type="checkbox" id="calcToggle" checked><span class="track"></span><span>Two ways, one answer: the calculator</span></label>
+            <label class="sw"><input type="checkbox" id="misToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+          </nav>
+        </div>
+        <!-- mmt-links --><!-- written by tools/build-links.mjs from resources/toolLinks.js, toolFamilies.js and toolMenus.js: do not edit by hand -->
+        <div class="mmtlWrap">
+          <button class="btn mmtlBtn fam-btn" id="practiseBtn" type="button" aria-label="Practise" aria-haspopup="true" aria-expanded="false" title="Student quizzes and worksheets for this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 12.5l2 2 4-4.5"/></svg><span>Practise</span> &#9662;</button>
+          <nav class="dropMenu mmtlMenu fam-menu" id="practiseMenu" aria-label="Practise"><p class="mmtlNote">This tool has no quiz or worksheet of its own yet. These cover the whole topic:</p><div class="mmtlRow"><a class="toolLink" href="/online-quizzes/stage-5/number/numbers-of-any-magnitude.html"><span class="mmtlT">Whole-topic quiz: Numbers of Any Magnitude<small>MA5-MAG-C-01</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-task="/online-quizzes/stage-5/number/numbers-of-any-magnitude.html" data-title="Numbers of Any Magnitude" data-whole>Set as task</button><button type="button" class="mmtlAct" data-plan="/online-quizzes/stage-5/number/numbers-of-any-magnitude.html" data-title="Numbers of Any Magnitude" data-kind="Student quiz">Add to lesson</button></span></div><div class="mmtlRow"><a class="toolLink" href="/worksheet-creators/stage-5/number/numbers-of-any-magnitude/"><span class="mmtlT">Whole-topic worksheet: Numbers of Any Magnitude<small>MA5-MAG-C-01</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-plan="/worksheet-creators/stage-5/number/numbers-of-any-magnitude/" data-title="Numbers of Any Magnitude — Whole Topic Worksheet" data-kind="Worksheet creator">Add to lesson</button></span></div><button type="button" class="mmtlSignIn" data-mmtl-signin>Teachers: sign in to set a task or add to a lesson</button></nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
+          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">In this series <span>Numbers of any magnitude: 1 of 1</span></div><div class="mmtlCur" aria-current="page"><b>1</b><span>Scientific Notation: The Size Line<small>You are here</small></span></div><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-5/number/powers-ladder/"><span class="mmtlT">The Powers Ladder<small>Negative indices as a ladder: each rung up is one more factor of the base (×2),…</small></span></a><a class="toolLink" href="/interactive-tools/stage-3/number/multiply-divide-by-ten/"><span class="mmtlT">Multiply and Divide by 10<small>The digits travel between place-value columns while the decimal point stays…</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"><span class="mmtlT">Unit Conversion<small>Metric conversions read off a double number line: the 1 : ratio anchor stays on…</small></span></a><a class="toolLink" href="/interactive-tools/stage-5/number/index-laws/"><span class="mmtlT">Index Laws<small>A power counts factors, so every index law is seen by counting factor tiles.</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/number/rounding-decimals/"><span class="mmtlT">Decimal Zoom Rounding<small>Zoom into a number line to see which decimal place a value rounds to.</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-MAG-C-01">All resources for MA5-MAG-C-01</a></nav>
+        </div>
+        <style id="mmtlCss">.mmtlWrap{position:relative;display:inline-flex}
+.mmtlBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mmtlBtn svg{width:17px;height:17px;flex:0 0 auto}
+.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);right:0;width:min(410px,calc(100vw - 24px));max-height:min(78vh,680px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#0f172a;border:1px solid rgba(226,232,240,.95);border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.22);padding:7px;display:none;z-index:130;text-align:left;font-family:inherit}
+.dropMenu.mmtlMenu.open{display:grid;gap:3px}
+.mmtlMenu .toolLink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;color:#0f172a;text-decoration:none;font-weight:900;font-size:.9rem;line-height:1.25}
+.mmtlMenu .toolLink::after{content:'\203A';color:#2563eb;font-weight:1000;font-size:1.1rem;line-height:1;flex:0 0 auto}
+.mmtlMenu .toolLink:hover,.mmtlMenu .toolLink:focus-visible{background:#eef2ff;color:#1d4ed8;outline:none}
+.mmtlMenu .mmtlT{display:block;min-width:0}
+.mmtlMenu .toolLink small{display:block;font-weight:650;font-size:.74rem;color:#64748b;margin-top:2px;line-height:1.3}
+.mmtlMenu .menuRule{height:1px;background:#e2e8f0;margin:4px 6px}
+.mmtlHead{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;font-weight:900;color:#64748b;padding:8px 12px 3px}
+.mmtlHead span{letter-spacing:0;text-transform:none;font-weight:800;color:#94a3b8;margin-left:3px}
+.mmtlCur,.mmtlMenu .toolLink.mmtlStep{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px}
+.mmtlMenu .toolLink.mmtlStep::after{margin-left:auto}
+.mmtlCur{padding:8px 12px;font-weight:900;font-size:.9rem;color:#0f172a;background:#f0fdf4;border-radius:10px}
+.mmtlCur small{display:block;font-weight:750;font-size:.72rem;color:#15803d}
+.mmtlCur b,.mmtlStep b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;background:#e2e8f0;color:#334155;font-size:.72rem;font-weight:900;flex:0 0 auto}
+.mmtlCur b{background:#15803d;color:#fff}
+.mmtlMenu .toolLink.mmtlAll{color:#1d4ed8}
+@media (max-width:760px){.dropMenu.mmtlMenu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:76vh;transform:none}}
+.mmtlRow{display:flex;align-items:center;gap:4px}
+.mmtlRow>.toolLink{flex:1 1 auto;min-width:0}
+.mmtlActs{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;padding-right:6px}
+.mmtlAct{appearance:none;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:3px 10px;font:inherit;font-size:.72rem;font-weight:850;cursor:pointer;white-space:nowrap}
+.mmtlAct:hover{background:#dbeafe;border-color:#93c5fd}
+html:not(.mmt-teacher) .mmtlActs{display:none}
+.mmtlSignIn{display:block;width:calc(100% - 12px);margin:6px;appearance:none;border:1px dashed #cbd5e1;background:#f8fafc;color:#475569;border-radius:10px;padding:7px 10px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;text-align:left}
+.mmtlSignIn:hover{border-color:#93c5fd;color:#1d4ed8}
+html.mmt-teacher .mmtlSignIn{display:none}
+.mmtlNote{margin:6px 12px 4px;font-size:.8rem;font-weight:750;color:#64748b;line-height:1.4}
+/* the topbar must stay one row: FIT_JS steps through these until nothing wraps */
+html.mmtl-c1 .mmtlBtn .mmtlLong{display:none}
+@media (min-width:761px){html.mmtl-c2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-c2 .mmtTopTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+html.mmtl-c3 .mmtlBtn svg{display:none}
+html.mmtl-c4 .mmtBrandText{display:none}
+html.mmtl-c5 .mmtlBtn>span{display:none}html.mmtl-c5 .mmtlBtn svg{display:block;width:19px;height:19px}html.mmtl-c5 .mmtlBtn{padding-left:9px;padding-right:9px;gap:3px}
+@media print{.mmtlWrap,.dropMenu.mmtlMenu{display:none!important}}</style><script>(function(){var pairs=[["practiseBtn","practiseMenu"]];
+var P=document.getElementById("practiseMenu"),PB=document.getElementById("practiseBtn");
+function closeOne(b,m){m.classList.remove("open");b.setAttribute("aria-expanded","false");}
+window.MMTCloseFamMenu=function(){if(P&&PB)closeOne(PB,P);};
+pairs.forEach(function(pr){var b=document.getElementById(pr[0]),m=document.getElementById(pr[1]);if(!b||!m)return;
+b.addEventListener("click",function(e){e.stopPropagation();var was=m.classList.contains("open");Array.prototype.forEach.call(document.querySelectorAll(".dropMenu.open"),function(x){x.classList.remove("open");});Array.prototype.forEach.call(document.querySelectorAll('[aria-haspopup="true"][aria-expanded="true"]'),function(x){x.setAttribute("aria-expanded","false");});if(!was){m.classList.add("open");b.setAttribute("aria-expanded","true");}});
+m.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest("[data-mmtl-signin]");if(s){closeOne(b,m);if(window.MMTAccount)window.MMTAccount.signIn();return;}if(!(e.target.closest&&e.target.closest("[data-task],[data-plan],a")))e.stopPropagation();});
+document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&!b.contains(e.target))closeOne(b,m);},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("open")){closeOne(b,m);b.focus();}});});})();</script><script>(function(){var PB=document.getElementById("practiseBtn")||document.getElementById("toolsBtn");if(!PB)return;
+var acts=PB.closest(".topActions")||(PB.parentElement&&PB.parentElement.parentElement),bar=acts&&acts.closest(".mmtTopbar,header"),H=document.documentElement,C=["mmtl-c1","mmtl-c2","mmtl-c3","mmtl-c4","mmtl-c5"];
+function wrapped(){var k=[].filter.call(acts.children,function(x){var r=x.getBoundingClientRect();return r.height>0&&r.width>0;});if(!k.length)return false;var t=Math.min.apply(null,k.map(function(x){return x.getBoundingClientRect().top;}));return k.some(function(x){return x.getBoundingClientRect().top>t+8;})||bar.scrollWidth>bar.clientWidth+1;}
+function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.forEach(function(c){H.classList.remove(c);});for(var i=0;i<C.length&&wrapped();i++)H.classList.add(C[i]);}
+var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
+fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=27b03910" defer data-quiet></script>
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Very big, very small (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20M4 12v6M9 12v6M14 12v6M19 12v6"/><circle cx="7" cy="7" r="1.6" fill="currentColor"/><circle cx="17" cy="6" r="3.2"/></svg></span>
+              <span class="txt">Very big, very small<small>the size line, prefixes</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Write it (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M8.8 7v10M15.2 7v10"/><circle cx="12" cy="19.6" r="1.3" fill="currentColor"/></svg></span>
+              <span class="txt">Write it<small>the digits travel</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Order (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M6 16v-3M11 16v-6M16 16v-9"/><path d="M19 6l2 2-2 2"/></svg></span>
+              <span class="txt">Order<small>power first</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Estimate and calculate (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20M5 13v6M12 13v6M19 13v6"/><path d="M5 10c2-4 5-4 7 0M12 10c2-4 5-4 7 0"/></svg></span>
+              <span class="txt">Calculate<small>steps add up</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag" title="Core: scientific notation and very small and very large measurements">MA5-MAG-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own question</div>
+                <div class="ownRow" id="ownObjs" hidden>
+                  <select id="ownA" aria-label="First object"></select>
+                  <select id="ownB" aria-label="Second object (optional)"></select>
+                </div>
+                <input id="ownIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your own question">
+                <div class="ownPv" id="ownPv" aria-live="polite"></div>
+                <div class="ownKeys" id="ownKeys"></div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Scientific Notation</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+  const word = n => WORD[n] || String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−", NB = " ";
+
+  /* =====================================================================
+     MATHS (a quiz or worksheet can cut from here)
+     An exact decimal: value = s × d × 10^e, where d is a string of digits with no
+     leading or trailing zeros ("0" for zero). Nothing is ever a float until it is drawn.
+     ===================================================================== */
+  function mkD(s, digits, e){
+    digits = String(digits).replace(/^0+/, "");
+    if(!digits) return { s:1, d:"0", e:0 };
+    let t = digits.length; while(t > 1 && digits[t - 1] === "0") t--;
+    return { s:s < 0 ? -1 : 1, d:digits.slice(0, t), e:e + digits.length - t };
+  }
+  const isZ = x => x.d === "0";
+  const lead = x => x.e + x.d.length - 1;            /* the power of ten of the first digit */
+  const sigs = x => x.d.length;                       /* its digits, first to last non-zero */
+  const sameD = (a, b) => a.s === b.s && a.d === b.d && a.e === b.e;
+  /* "4 500 000", "0.000 32", "6.02e5", "6.02 × 10^5", "6.02x10⁻⁵", "3.2E-4", "2.5 × 10^(−3)" */
+  const SUP = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "⁻":"-", "⁺":"+" };
+  function parseNum(str){
+    let s = String(str).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^" + [...m].map(c => SUP[c]).join(""))
+      .replace(/[\s   ,]/g, "").replace(/[−–]/g, "-");
+    const m = s.match(/^([+-]?)(\d+\.?\d*|\.\d+)(?:(?:[x×*]10\^?\(?([+-]?\d+)\)?)|(?:[eE]\(?([+-]?\d+)\)?))?$/);
+    if(!m) return null;
+    const num = m[2], ex = m[3] != null ? +m[3] : m[4] != null ? +m[4] : 0;
+    if(Math.abs(ex) > 40) return null;
+    const dot = num.indexOf("."), dig = num.replace(".", "");
+    const e = (dot < 0 ? 0 : -(num.length - dot - 1)) + ex;
+    return { x:mkD(m[1] === "-" ? -1 : 1, dig, e), sci:m[3] != null || m[4] != null, calc:m[4] != null, f:parseFloat(num) };
+  }
+  const D = str => parseNum(str).x;
+  /* the front number of scientific notation (as a string) and the power */
+  const frontS = x => x.d[0] + (x.d.length > 1 ? "." + x.d.slice(1) : "");
+  const sciOf = x => ({ f:frontS(x), p:lead(x) });
+  const frontNum = x => parseFloat(frontS(x));
+  /* where it sits on the size line: the power, plus how far along to the next step */
+  const logPos = x => lead(x) + Math.log10(frontNum(x));
+  /* written as a decimal, grouped in threes either side of the point when long */
+  function decStr(x, grp){
+    if(isZ(x)) return "0";
+    let ip, fp;
+    if(x.e >= 0){ ip = x.d + "0".repeat(x.e); fp = ""; }
+    else {
+      const k = x.d.length + x.e;
+      if(k > 0){ ip = x.d.slice(0, k); fp = x.d.slice(k); }
+      else { ip = "0"; fp = "0".repeat(-k) + x.d; }
+    }
+    if(grp !== false){
+      if(ip.length > 4) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+      if(fp.length > 4) fp = fp.replace(/(\d{3})(?=\d)/g, "$1" + NB);
+    }
+    return (x.s < 0 ? MINUS : "") + ip + (fp ? "." + fp : "");
+  }
+  const mulD = (a, b) => mkD(a.s * b.s, (BigInt(a.d) * BigInt(b.d)).toString(), a.e + b.e);
+  const pow10 = (x, n) => mkD(x.s, x.d, x.e + n);
+  /* a ÷ b to n significant figures (exact when it terminates sooner) */
+  function divD(a, b, n){
+    n = n || 12;
+    const K = n + 2 + b.d.length;
+    const num = BigInt(a.d) * (10n ** BigInt(K)), den = BigInt(b.d);
+    const q = num / den, exact = num % den === 0n;
+    return { x:roundSig(mkD(a.s * b.s, q.toString(), a.e - b.e - K), n), exact:exact && sigs(mkD(1, q.toString(), 0)) <= n };
+  }
+  /* round to n significant figures, halves up */
+  function roundSig(x, n){
+    if(isZ(x) || x.d.length <= n) return x;
+    let keep = BigInt(x.d.slice(0, n));
+    if(+x.d[n] >= 5) keep += 1n;
+    return mkD(x.s, keep.toString(), x.e + x.d.length - n);
+  }
+  function cmpD(a, b){
+    if(lead(a) !== lead(b)) return lead(a) - lead(b);
+    const L = Math.max(a.d.length, b.d.length), A = a.d.padEnd(L, "0"), B = b.d.padEnd(L, "0");
+    return A < B ? -1 : A > B ? 1 : 0;
+  }
+  /* calculator display: 10 significant figures at most, then E and the power */
+  const calcStr = x => { const r = roundSig(x, 10); return (r.s < 0 ? "-" : "") + frontS(r) + "E" + lead(r); };
+
+  /* ---------------- the prefixes ---------------- */
+  const PREFIX = [
+    { p:"T", name:"tera", e:12, w:"a trillion" }, { p:"G", name:"giga", e:9, w:"a billion" }, { p:"M", name:"mega", e:6, w:"a million" },
+    { p:"k", name:"kilo", e:3, w:"a thousand" }, { p:"", name:"", e:0, w:"one" }, { p:"c", name:"centi", e:-2, w:"a hundredth" },
+    { p:"m", name:"milli", e:-3, w:"a thousandth" }, { p:"µ", name:"micro", e:-6, w:"a millionth" }, { p:"n", name:"nano", e:-9, w:"a billionth" },
+    { p:"p", name:"pico", e:-12, w:"a trillionth" }
+  ];
+  const PRE = {}; PREFIX.forEach(x => { PRE[x.p] = x; });
+  const MEAS = {
+    len:{ u:"m", unit:"metre", what:"length", ref:"person", ref2:"coin" },
+    mass:{ u:"g", unit:"gram", what:"mass", ref:"apple", ref2:"coin" },
+    time:{ u:"s", unit:"second", what:"time", ref:"beat", ref2:"day" }
+  };
+  const unitName = (pre, m) => (PRE[pre].name || "") + MEAS[m].unit + "s";
+  /* the prefix to say it with: the biggest one at or below its first digit (never centi; long times use minutes and years) */
+  function bestPrefix(x, m){
+    const L = lead(x);
+    if(m === "time" && L >= 2) return null;
+    if(L > 14 || L < -14) return null;
+    for(const P of PREFIX){ if(P.p === "c") continue; if(P.e <= L) return P; }
+    return PREFIX[PREFIX.length - 1];
+  }
+
+  /* ---------------- things to put on the size line (sizes rounded, from standard references) ----------------
+     Australian coins: Royal Australian Mint specifications. Heights: Parks Australia (Uluru 348 m), NSW National Parks
+     (Kosciuszko 2228 m), Transport for NSW (the Harbour Bridge arch, 134 m). Distances: NASA fact sheets (Earth 12 742 km,
+     the Moon 384 400 km, the Sun 149.6 million km, Neptune about 4.5 billion km, the Moon's mass 7.35 × 10²² kg, the Earth's
+     5.97 × 10²⁴ kg). Times are worked out: light 3 × 10⁸ m/s, a 3 GHz clock, 365¼ days a year. Living things and small
+     things are typical sizes, said with "about". */
+  const OBJ = {
+    len:[
+      { id:"atom", lab:"hydrogen atom", name:"a hydrogen atom", ask:"How wide is a hydrogen atom?", v:"1e-10", say:"about 0.1 nm across", ico:"atom" },
+      { id:"dna", lab:"DNA (width)", name:"a strand of DNA (its width)", ask:"How wide is a strand of DNA?", v:"2e-9", say:"about 2 nm wide", ico:"dna" },
+      { id:"virus", lab:"flu virus", name:"a flu virus", ask:"How wide is a flu virus?", v:"1e-7", say:"about 100 nm across", ico:"virus" },
+      { id:"bact", lab:"bacterium", name:"a bacterium", ask:"How long is a bacterium?", v:"2e-6", say:"about 2 µm long", ico:"rod" },
+      { id:"rbc", lab:"red blood cell", name:"a red blood cell", ask:"How wide is a red blood cell?", v:"7e-6", say:"about 7 µm across", ico:"cell" },
+      { id:"hair", lab:"a hair (width)", name:"the width of a human hair", ask:"How wide is a human hair?", v:"7e-5", say:"about 0.07 mm wide", ico:"hair" },
+      { id:"ant", lab:"ant", name:"an ant", ask:"How long is an ant?", v:"5e-3", say:"about 5 mm long", ico:"ant" },
+      { id:"coin", lab:"5c coin", name:"a 5c coin", ask:"How wide is a 5c coin?", v:"1.941e-2", say:"19.41 mm across", ico:"coin" },
+      { id:"person", lab:"person", name:"a person", ask:"How tall is a person?", v:"1.7", say:"about 1.7 m tall", ico:"person" },
+      { id:"bridge", lab:"Harbour Bridge", name:"the Sydney Harbour Bridge", ask:"How tall is the Sydney Harbour Bridge?", v:"134", say:"134 m to the top of the arch", ico:"arch" },
+      { id:"uluru", lab:"Uluru", name:"Uluru", ask:"How high is Uluru?", v:"348", say:"348 m high", ico:"mound" },
+      { id:"kosc", lab:"Mt Kosciuszko", name:"Mt Kosciuszko", ask:"How high is Mt Kosciuszko?", v:"2228", say:"2228 m above sea level", ico:"peak" },
+      { id:"aus", lab:"Australia", name:"Australia, east to west", ask:"How wide is Australia, east to west?", v:"4e6", say:"about 4000 km", ico:"pin" },
+      { id:"earth", lab:"Earth", name:"the Earth", ask:"How wide is the Earth?", v:"1.2742e7", say:"12 742 km across", ico:"planet" },
+      { id:"moon", lab:"to the Moon", name:"the distance to the Moon", ask:"How far away is the Moon?", v:"3.844e8", say:"about 384 400 km", ico:"moon" },
+      { id:"sun", lab:"to the Sun", name:"the distance to the Sun", ask:"How far away is the Sun?", v:"1.496e11", say:"about 149.6 million km", ico:"sun" },
+      { id:"nept", lab:"Sun to Neptune", name:"the distance from the Sun to Neptune", ask:"How far is Neptune from the Sun?", v:"4.5e12", say:"about 4.5 billion km", ico:"ring" }
+    ],
+    mass:[
+      { id:"bact", lab:"bacterium", name:"a bacterium", ask:"What is the mass of a bacterium?", v:"1e-12", say:"about 1 picogram", ico:"rod" },
+      { id:"mosq", lab:"mosquito", name:"a mosquito", ask:"What is the mass of a mosquito?", v:"2.5e-3", say:"about 2.5 mg", ico:"ant" },
+      { id:"rice", lab:"grain of rice", name:"a grain of rice", ask:"What is the mass of a grain of rice?", v:"2e-2", say:"about 0.02 g", ico:"grain" },
+      { id:"coin", lab:"5c coin", name:"a 5c coin", ask:"What is the mass of a 5c coin?", v:"2.83", say:"2.83 g", ico:"coin" },
+      { id:"dollar", lab:"$1 coin", name:"a $1 coin", ask:"What is the mass of a $1 coin?", v:"9", say:"9 g", ico:"coin" },
+      { id:"apple", lab:"apple", name:"an apple", ask:"What is the mass of an apple?", v:"150", say:"about 150 g", ico:"apple" },
+      { id:"person", lab:"adult", name:"an adult", ask:"What is the mass of an adult?", v:"7e4", say:"about 70 kg", ico:"person" },
+      { id:"car", lab:"small car", name:"a small car", ask:"What is the mass of a small car?", v:"1.3e6", say:"about 1.3 tonnes", ico:"car" },
+      { id:"eleph", lab:"elephant", name:"an African elephant", ask:"What is the mass of an African elephant?", v:"6e6", say:"about 6 tonnes", ico:"weight" },
+      { id:"moon", lab:"the Moon", name:"the Moon", ask:"What is the mass of the Moon?", v:"7.35e25", say:"7.35 × 10²² kg", ico:"moon" },
+      { id:"earth", lab:"the Earth", name:"the Earth", ask:"What is the mass of the Earth?", v:"5.97e27", say:"5.97 × 10²⁴ kg", ico:"planet" }
+    ],
+    time:[
+      { id:"chip", lab:"computer tick", name:"one tick of a 3 GHz computer chip", ask:"How long is one tick of a 3 GHz computer chip?", v:"3.3e-10", say:"about 0.3 ns", ico:"chip" },
+      { id:"light", lab:"light across a room", name:"light crossing a 3 m room", ask:"How long does light take to cross a 3 m room?", v:"1e-8", say:"about 10 ns", ico:"bolt" },
+      { id:"flash", lab:"camera flash", name:"a camera flash", ask:"How long is a camera flash?", v:"1e-3", say:"about 1 ms", ico:"bolt" },
+      { id:"blink", lab:"blink", name:"a blink", ask:"How long is a blink?", v:"0.3", say:"about 0.3 s", ico:"eye" },
+      { id:"beat", lab:"heartbeat", name:"a heartbeat", ask:"How long is a heartbeat?", v:"0.8", say:"about 0.8 s", ico:"heart" },
+      { id:"sun", lab:"light from the Sun", name:"sunlight reaching Earth", ask:"How long does sunlight take to reach Earth?", v:"499", say:"about 8 min 19 s", ico:"sun" },
+      { id:"day", lab:"a day", name:"a day", ask:"How many seconds in a day?", v:"86400", say:"24 hours", ico:"clock" },
+      { id:"year", lab:"a year", name:"a year", ask:"How many seconds in a year?", v:"3.156e7", say:"365¼ days", ico:"cal" },
+      { id:"life", lab:"80-year life", name:"an 80-year life", ask:"How many seconds in an 80-year life?", v:"2.52e9", say:"about 80 years", ico:"person" },
+      { id:"age", lab:"age of the Earth", name:"the age of the Earth", ask:"How old is the Earth, in seconds?", v:"1.42e17", say:"about 4.5 billion years", ico:"planet" }
+    ]
+  };
+  const objOf = (m, id) => OBJ[m].find(o => o.id === id);
+
+  /* ---------------- making a number ---------------- */
+  /* n significant figures, first digit at 10^L; the last digit is never 0 */
+  function makeD(n, L){
+    let s = String(rnd(1, 9));
+    for(let i = 1; i < n; i++) s += String(i === n - 1 ? rnd(1, 9) : rnd(0, 9));
+    return mkD(1, s, L - n + 1);
+  }
+  const measOf = () => S.set.meas === "mix" ? pick(["len", "mass", "time"]) : S.set.meas;
+
+  /* ---------------- questions ---------------- */
+  const KINDS = {
+    1:[["mix", "A mix"], ["place", "Where does it go? (one thing)"], ["compare", "How many times bigger? (two things)"], ["prefix", "Change the prefix"]],
+    2:[["mix", "A mix"], ["big", "A big number"], ["small", "A small number"], ["back", "Back to a decimal"], ["calc", "A calculator display"], ["prefix", "A measurement with a prefix"]],
+    3:[["mix", "A mix"], ["big", "Big numbers"], ["small", "Small numbers (negative powers)"], ["mixed", "Some written as decimals"], ["ctx", "Real measurements"]],
+    4:[["mix", "A mix"], ["mul", "Multiply"], ["div", "Divide"], ["tidy", "Tidy up the answer"], ["neg", "Negative powers"], ["est", "Estimate, then the calculator"], ["ctx", "In context"]]
+  };
+  const CONVERT = {
+    len:[["k", ""], ["", "m"], ["k", "m"], ["m", "µ"], ["µ", "n"], ["", "µ"], ["", "n"], ["c", "m"], ["", "c"]],
+    mass:[["k", ""], ["", "m"], ["k", "m"], ["m", "µ"], ["M", "k"]],
+    time:[["", "m"], ["m", "µ"], ["", "µ"], ["µ", "n"], ["", "n"]]
+  };
+  const CALC4 = [
+    { t:"Light travels about 3 × 10⁸ m every second. The Sun is about 1.5 × 10¹¹ m away. How long does sunlight take to reach us?", a:"1.5e11", op:"÷", b:"3e8", u:"s", say:"seconds (about 8 minutes)" },
+    { t:"A red blood cell is about 7 × 10⁻⁶ m across. How long is a line of 1 × 10⁶ of them, side by side?", a:"7e-6", op:"×", b:"1e6", u:"m", say:"metres" },
+    { t:"The Earth's mass is about 5.97 × 10²⁴ kg and the Moon's is about 7.35 × 10²² kg. How many times heavier is the Earth?", a:"5.97e24", op:"÷", b:"7.35e22", u:"", say:"times heavier", est:true },
+    { t:"A 3 GHz computer chip ticks 3 × 10⁹ times a second. How many times does it tick in a day (8.64 × 10⁴ seconds)?", a:"3e9", op:"×", b:"8.64e4", u:"", say:"ticks" },
+    { t:"A flu virus is about 1 × 10⁻⁷ m across. How many fit across a 1 × 10⁻³ m (1 mm) gap?", a:"1e-3", op:"÷", b:"1e-7", u:"", say:"viruses" }
+  ];
+  function makeQ(tab, kind){
+    if(kind === "mix") kind = pick(KINDS[tab].slice(1).map(k => k[0]));
+    const m = measOf();
+    if(tab === 1){
+      if(kind === "place"){ const o = pick(OBJ[m].filter(o => o.id !== MEAS[m].ref)); return { tab, kind, m, a:o.id }; }
+      if(kind === "compare"){
+        for(let t = 0; t < 60; t++){
+          const [a, b] = shuffle(OBJ[m]).slice(0, 2), xa = D(a.v), xb = D(b.v);
+          const big = cmpD(xa, xb) > 0 ? a : b, small = big === a ? b : a, gap = logPos(D(big.v)) - logPos(D(small.v));
+          if(gap >= .9 && gap <= 9) return { tab, kind, m, a:big.id, b:small.id };
+        }
+        return { tab, kind, m:"len", a:"hair", b:"rbc" };
+      }
+      const [f, t] = pick(CONVERT[m]), back = Math.random() < .45;
+      const from = back ? t : f, to = back ? f : t, up = PRE[from].e > PRE[to].e;
+      const v = up ? makeD(rnd(1, 2), rnd(0, 1)) : makeD(rnd(1, 2), rnd(2, 3));
+      return { tab, kind, m, v, from, to };
+    }
+    if(tab === 2){
+      if(kind === "big") return { tab, kind, x:makeD(rnd(2, 3), rnd(4, 10)) };
+      if(kind === "small") return { tab, kind, x:makeD(rnd(1, 3), -rnd(2, 8)) };
+      if(kind === "back"){ const neg = Math.random() < .45; return { tab, kind, x:neg ? makeD(rnd(2, 3), -rnd(2, 6)) : makeD(rnd(2, 3), rnd(3, 8)) }; }
+      if(kind === "calc"){ const neg = Math.random() < .5; return { tab, kind, x:neg ? makeD(rnd(2, 3), -rnd(3, 9)) : makeD(rnd(2, 4), rnd(5, 11)) }; }
+      /* a measurement with a prefix, written in the base unit */
+      const Ps = m === "time" ? ["m", "µ", "n"] : ["k", "m", "µ", "n", "M", "G"].filter(p => m === "len" || ["k", "m", "µ", "M"].includes(p));
+      const p = pick(Ps), v = makeD(rnd(1, 3), rnd(0, 2));
+      return { tab, kind, m, v, p };
+    }
+    if(tab === 3){
+      const n = 4;
+      if(kind === "ctx"){
+        const os = shuffle(OBJ[m]).slice(0, n);
+        return { tab, kind, m, ids:os.map(o => o.id), xs:os.map(o => D(o.v)), show:os.map(() => "sci") };
+      }
+      for(let t = 0; t < 80; t++){
+        const base = kind === "small" ? -rnd(2, 7) : rnd(2, 8), xs = [];
+        const ps = kind === "small" ? shuffle([base, base, base - 2, base - rnd(1, 3)]) : shuffle([base, base, base + rnd(1, 2), base - rnd(1, 2)]);
+        ps.forEach(p => xs.push(makeD(rnd(2, 3), p)));
+        if(new Set(xs.map(x => x.d + "|" + x.e)).size < n) continue;
+        const show = xs.map((x, i) => kind === "mixed" && i % 2 === 1 && Math.abs(lead(x)) <= 6 ? "dec" : "sci");
+        return { tab, kind, xs, show };
+      }
+    }
+    if(tab === 4){
+      if(kind === "ctx"){ const c = pick(CALC4); return { tab, kind, a:D(c.a), b:D(c.b), op:c.op, ctx:CALC4.indexOf(c), est:!!c.est }; }
+      for(let t = 0; t < 200; t++){
+        const op = kind === "div" ? "÷" : kind === "mul" || kind === "neg" ? "×" : pick(["×", "÷"]);
+        const pa = kind === "neg" ? -rnd(2, 9) : rnd(-6, 11), pb = kind === "neg" ? -rnd(2, 8) : rnd(-7, 9);
+        let fa, fb;
+        if(kind === "est"){ fa = makeD(3, 0); fb = makeD(rnd(2, 3), 0); }
+        else if(op === "×"){ fa = mkD(1, String(rnd(1, 9)), 0); fb = mkD(1, String(rnd(2, 9)), 0); }
+        else { fb = mkD(1, String(rnd(2, 5)), 0); fa = mkD(1, String(rnd(1, 9)), 0); }
+        const fr = op === "×" ? mulD(fa, fb) : divD(fa, fb, 6);
+        const fx = op === "×" ? fr : fr.x;
+        if(op === "÷" && !fr.exact && kind !== "est") continue;
+        const tidy = lead(fx) !== 0;
+        if(kind === "tidy" && !tidy) continue;
+        if((kind === "mul" || kind === "div" || kind === "neg") && tidy) continue;
+        if(kind === "neg" && Math.abs(pa + pb) > 14) continue;
+        if(fb.d === "1" && fb.e === 0) continue;
+        return { tab, kind, a:pow10(fa, pa), b:pow10(fb, pb), op, est:kind === "est" };
+      }
+      return { tab, kind:"mul", a:D("3e8"), b:D("2e-3"), op:"×" };
+    }
+  }
+  const DEFQ = { 1:() => ({ tab:1, kind:"place", m:"len", a:"rbc" }), 2:() => ({ tab:2, kind:"big", x:D("4500000") }),
+    3:() => ({ tab:3, kind:"big", xs:[D("3.2e4"), D("8.1e3"), D("2.5e4"), D("9.9e3")], show:["sci", "sci", "sci", "sci"] }),
+    4:() => ({ tab:4, kind:"mul", a:D("3e8"), b:D("2e-3"), op:"×" }) };
+  function qSig(q){
+    if(q.tab === 1) return [q.kind, q.m, q.a, q.b, q.v && decStr(q.v), q.from, q.to].join("|");
+    if(q.tab === 2) return [q.kind, decStr(q.x || q.v), q.p].join("|");
+    if(q.tab === 3) return q.xs.map(x => decStr(x)).join("|");
+    return [decStr(q.a), q.op, decStr(q.b)].join("|");
+  }
+
+  /* ---------------- working it out ---------------- */
+  function derive(q){
+    const R = { q };
+    if(q.tab === 1){
+      if(q.kind === "place"){ R.o = objOf(q.m, q.a); R.x = D(R.o.v); R.ref = objOf(q.m, q.a === MEAS[q.m].ref ? MEAS[q.m].ref2 : MEAS[q.m].ref); R.xr = D(R.ref.v); R.pre = bestPrefix(R.x, q.m); }
+      else if(q.kind === "compare"){
+        R.A = objOf(q.m, q.a); R.B = objOf(q.m, q.b); R.xa = D(R.A.v); R.xb = D(R.B.v);
+        R.k = lead(R.xa) - lead(R.xb);
+        R.fq = divD(mkD(1, R.xa.d, 1 - R.xa.d.length), mkD(1, R.xb.d, 1 - R.xb.d.length), 6);   /* front ÷ front */
+        R.ratio = divD(R.xa, R.xb, 8);
+        R.r2 = roundSig(R.ratio.x, 2);
+      } else {
+        R.k = PRE[q.from].e - PRE[q.to].e;
+        R.res = pow10(q.v, R.k);
+        R.x = pow10(q.v, PRE[q.from].e);           /* the same amount in the base unit */
+      }
+    } else if(q.tab === 2){
+      if(q.kind === "prefix"){ R.y = q.v; R.x = pow10(q.v, PRE[q.p].e); }
+      else R.x = q.x;
+      R.s = sciOf(R.x);
+      R.n = lead(R.x);                              /* places the digits travel */
+      if(q.kind === "prefix"){ R.n0 = lead(q.v); R.pe = PRE[q.p].e; }
+    } else if(q.tab === 3){
+      R.ord = q.xs.map((x, i) => i).sort((i, j) => cmpD(q.xs[i], q.xs[j]));
+      R.pw = q.xs.map(x => lead(x));
+    } else {
+      const sa = sciOf(q.a), sb = sciOf(q.b);
+      R.fa = mkD(1, q.a.d, 1 - q.a.d.length); R.fb = mkD(1, q.b.d, 1 - q.b.d.length);
+      R.pa = sa.p; R.pb = sb.p;
+      R.pr = q.op === "×" ? R.pa + R.pb : R.pa - R.pb;
+      if(q.op === "×"){ R.fr = mulD(R.fa, R.fb); R.exact = true; }
+      else { const d = divD(R.fa, R.fb, 10); R.fr = d.x; R.exact = d.exact; }
+      R.raw = pow10(R.fr, R.pr);                    /* front × 10^power before tidying */
+      R.tidy = lead(R.fr) !== 0;
+      R.res = R.raw;
+      if(q.est){
+        R.ea = roundSig(R.fa, 1); R.eb = roundSig(R.fb, 1);
+        const e = q.op === "×" ? mulD(R.ea, R.eb) : divD(R.ea, R.eb, 2).x;
+        R.efr = e; R.est = pow10(e, R.pr);
+        R.ans = roundSig(R.res, 3);
+      } else R.ans = R.exact ? R.res : roundSig(R.res, 3);
+      R.sig = R.exact && !q.est ? null : 3;
+    }
+    return R;
+  }
+  /* is this a question the tool can show? */
+  function okQ(q){
+    if(!q) return { ok:false, msg:"" };
+    if(q.tab === 2){
+      const x = q.kind === "prefix" ? pow10(q.v, PRE[q.p].e) : q.x;
+      if(isZ(x)) return { ok:false, msg:"Zero has no scientific notation: there is no first digit that isn't 0." };
+      const L = lead(x), last = x.e;
+      const hi = Math.max(L, 0, q.kind === "prefix" ? lead(q.v) : 0), lo = Math.min(last, -1, q.kind === "prefix" ? q.v.e : 0);
+      if(hi - lo > 13) return { ok:false, msg:"That needs more than 14 places on the board. Try fewer digits or a smaller power." };
+      if(sigs(x) > 6) return { ok:false, msg:"Six significant figures at most, so the digits fit on the board." };
+    }
+    if(q.tab === 4){
+      const R = derive(q);
+      if(Math.abs(R.pr) > 30 || Math.abs(R.pa) > 30 || Math.abs(R.pb) > 30) return { ok:false, msg:"Powers up to 30, so the steps fit on the line." };
+      if(sigs(q.a) > 4 || sigs(q.b) > 4) return { ok:false, msg:"Four significant figures at most in each number." };
+    }
+    return { ok:true };
+  }
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.sciNotation.v1";
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", meas:"len", est:true, head:"pow", line:true, calc:true, mis:false },
+    q:null, R:null, step:0, pr:1, tw:null, est:null };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(![1, 2, 3, 4].includes(S.set.tab)) S.set.tab = 1;
+  if(!["len", "mass", "time", "mix"].includes(S.set.meas)) S.set.meas = "len";
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = [1, 2, 3, 4].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  /* a later student quiz masks the answer through this; in the tool it changes nothing */
+  const HIDE = (k, s) => s;
+
+  /* ---------------- maths as HTML ---------------- */
+  const neg = n => String(n).replace(/^-/, MINUS);
+  const P10 = (p, cls) => `<span class="${cls == null ? "pN" : cls}">10<span class="sp">${neg(p)}</span></span>`;
+  const SCI = (f, p, o) => `<span class="sci"><span class="${o && o.mono ? "" : "fN"}">${f}</span> × ${P10(p, o && o.mono ? "" : "pN")}</span>`;
+  const sciD = (x, o) => (x.s < 0 ? MINUS : "") + SCI(frontS(x), lead(x), o);
+  const NUM = x => `<span class="num">${decStr(x)}</span>`;
+  const UN = u => u ? `<span class="un">${u}</span>` : "";
+  const CALC = s => `<span class="calcD">${s.replace("-", MINUS)}</span>`;
+  const stepsW = k => k === 1 ? "one step" : `${word(Math.abs(k))} steps`;
+  /* a number as people would say it: a decimal while it is short, scientific notation when it is long */
+  const sayD = x => Math.abs(lead(x)) <= 6 ? NUM(x) : sciD(x);
+  const ADJ = { len:"bigger", mass:"heavier", time:"longer" };
+
+  /* =====================================================================
+     THE STEPS
+     Each step: { id, t (title), tip, dur, live (moves itself with the progress), w:[lines for the working] }
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [];
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, tip), w:[] }, o || {}));
+    add("card", "The question", "");
+    if(q.tab === 1){
+      const m = q.m, u = MEAS[m].u;
+      if(q.kind === "place"){
+        const o = R.o, L = lead(R.x), rl = lead(R.xr);
+        add("line", "The size line", `Every step to the right is × 10; every step to the left is ÷ 10. For scale, ${R.ref.name} is ${R.ref.say}: between ${P10(rl)} and ${P10(rl + 1)} ${u}.`);
+        if(S.set.est) add("est", "Estimate first", `Where does ${o.name} go? Drag it onto the line (or point and talk about it), then press Show me.`);
+        add("drop", "Here it is", `${cap(o.name)} is ${o.say}. That is ${NUM(R.x)} ${u}: ${L === 0 ? "in the same step as 1 " + u : stepsW(L) + (L < 0 ? " to the left of 1 " : " to the right of 1 ") + u}.`,
+          { btn:S.set.est ? "Show me" : null, w:[`<span class="wt">${o.lab}</span>≈ ${NUM(R.x)}${UN(u)}`] });
+        if(R.pre && R.pre.e !== 0){
+          const vp = pow10(R.x, -R.pre.e);
+          add("pre", "A prefix", `${cap(R.pre.name)} (${R.pre.p}) means ${R.pre.w}: 1 ${R.pre.p}${u} = ${P10(R.pre.e)} ${u}. So ${o.name} is about ${NUM(vp)} ${R.pre.p}${u} (${unitName(R.pre.p, m)}).`,
+            { w:[`= ${NUM(vp)}${UN(R.pre.p + u)}`, { note:`1 ${R.pre.p}${u} = ${P10(R.pre.e)} ${u}` }] });
+        }
+        const noPre = !R.pre ? (m === "time" ? " Long times are said in minutes, hours and years, not with prefixes." : " No everyday prefix is this big or small: scientific notation does the job.") : "";
+        add("sci", "Scientific notation", `${sciD(R.x)} ${u}. The ${frontS(R.x)} says how far along; the ${P10(L)} says which step.${noPre}`, { w:[`= ${sciD(R.x)}${UN(u)}`] });
+      } else if(q.kind === "compare"){
+        const A = R.A, B = R.B, k = R.k, fq = roundSig(R.fq.x, 2);
+        add("line", "The size line", `Every step to the right is × 10. Two things to place: ${A.name} and ${B.name}.`);
+        if(S.set.est) add("est", "Estimate first", `How many times ${ADJ[m]} is ${A.name}? Think about how many steps apart they will be.`);
+        add("drop", "Here they are", `${cap(A.name)}: ${A.say}. ${cap(B.name)}: ${B.say}.`,
+          { btn:S.set.est ? "Show me" : null, w:[`<span class="wt">${A.lab}</span>≈ ${sciD(R.xa)}${UN(u)}`, `<span class="wt">${B.lab}</span>≈ ${sciD(R.xb)}${UN(u)}`] });
+        add("steps", "Count the steps", k === 0 ? `Both are in the same step, ${P10(lead(R.xa))}, so the powers make no difference here.` :
+          `From ${P10(lead(R.xb))} to ${P10(lead(R.xa))} is ${stepsW(k)}: × ${P10(k)}. Dividing powers of ten: subtract the indices.`,
+          { w:[`${sciD(R.xa)} ÷ ${sciD(R.xb)}`, `= (${frontS(R.xa)} ÷ ${frontS(R.xb)}) × ${P10(k)}`] });
+        add("front", "The front numbers", `Then the front numbers: ${frontS(R.xa)} ÷ ${frontS(R.xb)} ${R.fq.exact ? "=" : "≈"} ${decStr(fq)}. On the line that is ${frontNum(R.xa) >= frontNum(R.xb) ? "a little further along" : "a little less than a whole step"}.`,
+          { w:[`${R.fq.exact ? "=" : "≈"} ${decStr(fq)} × ${P10(k)}`] });
+        const r = R.r2, rs = Math.abs(lead(r)) <= 6 ? NUM(r) : sciD(r);
+        add("ans", "How many times?", `${cap(A.name)} is about ${rs} times ${ADJ[m]} than ${B.name}.`, { w:[`≈ ${rs}`] });
+      } else {
+        const fu = q.from + u, tu = q.to + u, k = R.k, ef = PRE[q.from].e, et = PRE[q.to].e;
+        add("line", "Prefixes on the size line", `1 ${fu} is at ${P10(ef)} ${u} and 1 ${tu} is at ${P10(et)} ${u}. ${cap(PRE[q.from].name || "the " + MEAS[m].unit)} ${q.from ? "means " + PRE[q.from].w : "is the unit itself"}.`);
+        add("steps", "Count the steps", k > 0 ? `From ${fu} down to ${tu} is ${stepsW(k)}. A smaller unit fits in more times, so the number gets bigger: × ${P10(k)}.` :
+          `From ${fu} up to ${tu} is ${stepsW(-k)}. A bigger unit fits in fewer times, so the number gets smaller: × ${P10(k)} (÷ ${P10(-k, "")}).`,
+          { w:[`${NUM(q.v)}${UN(fu)}`, `= ${NUM(q.v)} × ${P10(k)}${UN(tu)}`] });
+        add("ans", "The same amount", `${NUM(q.v)} ${fu} = ${NUM(R.res)} ${tu}. The length on the line didn't move: only the unit we count in changed.`.replace("length", MEAS[m].what),
+          { w:[`= ${NUM(R.res)}${UN(tu)}`].concat(Math.abs(lead(R.res)) >= 4 ? [`= ${sciD(R.res)}${UN(tu)}`] : []) });
+      }
+    } else if(q.tab === 2){
+      const k = q.kind, x = R.x, f = frontS(x), p = lead(x);
+      if(k === "big" || k === "small" || k === "prefix"){
+        const y = k === "prefix" ? q.v : x, n = lead(y), u = k === "prefix" ? MEAS[q.m].u : "";
+        if(k === "prefix"){
+          const P = PRE[q.p];
+          add("pre", "The prefix", `${cap(P.name)} (${P.p}) means ${P.w}: 1 ${P.p}${u} = ${P10(P.e)} ${u}. So ${NUM(q.v)} ${P.p}${u} = ${NUM(q.v)} × ${P10(P.e)} ${u}.`,
+            { w:[`${NUM(q.v)}${UN(P.p + u)}`, `= ${NUM(q.v)} × ${P10(P.e)}${UN(u)}`] });
+        }
+        add("place", "Place value", `Each digit sits in its place, and the point sits just after the ones. ${k === "prefix" ? "Now write " + NUM(y) + " in scientific notation." : ""}`,
+          k === "prefix" ? {} : { w:[NUM(y)] });
+        if(n !== 0){
+          add("target", "One digit before the point", `Scientific notation has one digit that isn't 0 in front of the point: a number from 1 up to (not including) 10. So the ${y.d[0]} has to land in the ones place.`);
+          add("hop", "The digits travel", n > 0 ? `Each place to the right is ÷ 10. The ${y.d[0]} travels ${word(n)} place${n === 1 ? "" : "s"}: ÷ ${P10(n, "")}. The point stays where it is.` :
+            `Each place to the left is × 10. The ${y.d[0]} travels ${word(-n)} place${n === -1 ? "" : "s"}: × ${P10(-n, "")}. The point stays where it is.`, { live:true, dur:Math.min(5200, 700 + 520 * Math.abs(n)) });
+          add("keep", "Keep it true", n > 0 ? `We divided by ${P10(n, "")}, so multiply by ${P10(n)} to keep it true: ${NUM(y)} = ${SCI(frontS(y), n)}.` :
+            `We multiplied by ${P10(-n, "")}, so divide by it: ÷ ${P10(-n, "")} is × ${P10(n)} (a negative index). ${NUM(y)} = ${SCI(frontS(y), n)}.`,
+            { w:[`= ${SCI(frontS(y), n)}${k === "prefix" ? " × " + P10(PRE[q.p].e, "") + UN(u) : ""}`] });
+        } else add("target", "Already from 1 to 10", `${NUM(y)} already has one digit in front of the point, so it is ${SCI(frontS(y), 0)}: ${P10(0, "")} = 1.`, { w:[`= ${SCI(frontS(y), 0)}${k === "prefix" ? " × " + P10(PRE[q.p].e, "") + UN(u) : ""}`] });
+        if(k === "prefix"){
+          add("join", "Add the indices", `${P10(n, "")} × ${P10(PRE[q.p].e, "")} = ${P10(p, "")}: multiplying powers of ten adds the indices. So ${NUM(q.v)} ${q.p}${u} = ${SCI(f, p)} ${u}.`,
+            { w:[`= ${SCI(f, p)}${UN(u)}`] });
+        }
+        if(S.set.mis){
+          const zeros = n > 0 ? (decStr(y, false).replace(/\..*$/, "").match(/0*$/) || [""])[0].length : 0;
+          if(n > 0 && zeros !== n) add("mis", "The tempting mistake", `Counting the zeros gives ${word(zeros)}, but ${SCI(frontS(y), zeros, { mono:true })} = ${NUM(pow10(mkD(1, y.d, 1 - y.d.length), zeros))}. Count the places the digits travel, not the zeros.`, { mis:true });
+          if(n < 0) add("mis", "The tempting mistake", `${SCI(frontS(y), -n, { mono:true })} = ${NUM(pow10(mkD(1, y.d, 1 - y.d.length), -n))}: a big number. A number between 0 and 1 has a negative power.`, { mis:true });
+        }
+        if(S.set.line) add("line", "On the size line", `${SCI(f, p)}${u ? " " + u : ""}: the power, ${P10(p)}, is the step on the size line; the ${f} says how far along to the next step.`);
+      } else {
+        /* back to a decimal (or a calculator display first) */
+        if(k === "calc") add("read", "Reading the display", `The calculator writes ${CALC(calcStr(x))}: the E stands for "× 10 to the power". So it means ${SCI(f, p)}.`, { w:[`${CALC(calcStr(x))}`, `= ${SCI(f, p)}`] });
+        add("place", "Place value", `${SCI(f, p)}: start with ${NUM(mkD(1, x.d, 1 - x.d.length))}, the digits in their places and the point just after the ones.`, k === "calc" ? {} : { w:[SCI(f, p)] });
+        if(p !== 0){
+          add("hop", "The digits travel", p > 0 ? `× ${P10(p)} is × 10, ${word(p)} time${p === 1 ? "" : "s"}: the digits travel ${word(p)} place${p === 1 ? "" : "s"} to the left. The point stays where it is.` :
+            `× ${P10(p)} is ÷ 10, ${word(-p)} time${p === -1 ? "" : "s"}: the digits travel ${word(-p)} place${p === -1 ? "" : "s"} to the right. The point stays where it is.`, { live:true, dur:Math.min(5200, 700 + 520 * Math.abs(p)) });
+          add("zeros", "Zeros hold the places", p > 0 ? `Zeros fill the empty places between the last digit and the point.` : `Zeros fill the empty places between the point and the first digit, and one goes in front of the point.`,
+            { w:[`= ${NUM(x)}`] });
+        } else add("zeros", "Times 1", `${P10(0, "")} = 1, so nothing travels: it is ${NUM(x)}.`, { w:[`= ${NUM(x)}`] });
+        if(S.set.mis && p !== 0) add("mis", "The tempting mistake", `Travelling the wrong way gives ${NUM(pow10(mkD(1, x.d, 1 - x.d.length), -p))}. ${p > 0 ? "A positive power makes it bigger" : "A negative power makes it smaller"}: check against the size line.`, { mis:true });
+        if(S.set.line) add("line", "On the size line", `${SCI(f, p)} sits between ${P10(p)} and ${P10(p + 1)} on the size line, ${f} of the way along in the step's own scale.`);
+      }
+    } else if(q.tab === 3){
+      const dec = q.show.some(s => s === "dec"), u = q.m ? MEAS[q.m].u : "";
+      if(dec) add("conv", "All in scientific notation", `Write the decimals in scientific notation first, so every number has a power to compare.`,
+        { w:q.xs.map((x, i) => q.show[i] === "dec" ? `${NUM(x)} = ${sciD(x)}` : null).filter(Boolean) });
+      const pw = R.pw.slice().sort((a, b) => a - b), shared = pw.some((p, i) => i && p === pw[i - 1]);
+      add("power", "Powers first", `The power says which step on the size line, so it decides first: the bigger the power, the bigger the number.${pw[0] < 0 ? ` With negative powers, ${P10(-2)} is bigger than ${P10(-5)}: −2 is to the right of −5.` : ""}`);
+      if(shared) add("front", "Same power? The front numbers", `Where two numbers share a power, the front number decides.`);
+      if(S.set.mis && pw[0] < 0){
+        const big = R.ord[R.ord.length - 1], small = R.ord[0];
+        add("mis", "The tempting mistake", `It is tempting to think ${sciD(q.xs[small])} is the biggest because ${Math.abs(R.pw[small])} is the biggest number in the power. But ${P10(R.pw[small], "")} is ${stepsW(R.pw[big] - R.pw[small])} to the left of ${P10(R.pw[big], "")}.`, { mis:true });
+      }
+      if(S.set.line) add("line", "On the size line", `Each number at its place on the size line. The order along the line is the order of the numbers.`);
+      add("ans", "The order", `Smallest to largest: ${R.ord.map(i => sciD(q.xs[i])).join(" &lt; ")}.`, { w:R.ord.map((i, r) => (r ? `<span class="op" style="margin-left:0">&lt;</span> ` : `<span class="wt">smallest</span>`) + sciD(q.xs[i]) + (u ? UN(u) : "")) });
+    } else {
+      const op = q.op, fa = frontS(q.a), fb = frontS(q.b), c = q.ctx != null ? CALC4[q.ctx] : null, u = c ? c.u : "";
+      const f1 = decStr(R.fa, false), f2 = decStr(R.fb, false);
+      if(q.est){
+        const e = R.est;
+        add("est", "Estimate first", `Round each front number to 1 significant figure: ${f1} ≈ ${decStr(R.ea)} and ${f2} ≈ ${decStr(R.eb)}. About ${decStr(R.ea)} ${op} ${decStr(R.eb)} ≈ ${decStr(R.efr)}, so about ${sciD(roundSig(e, 2))}${u ? " " + u : ""}.`,
+          { w:[`<span class="wt">estimate</span>≈ (${decStr(R.ea)} ${op} ${decStr(R.eb)}) × ${P10(R.pr)}`, `≈ ${sciD(roundSig(e, 2))}`] });
+      }
+      add("group", "Group them", op === "×" ? `Multiplying can be done in any order: the front numbers together, the powers of ten together.` : `Dividing works the same way: front number by front number, power by power.`,
+        { w:[`(${SCI(fa, R.pa)}) ${op} (${SCI(fb, R.pb)})`, `= (${f1} ${op} ${f2}) × (${P10(R.pa)} ${op} ${P10(R.pb)})`] });
+      add("start", "Start on the line", `The marker starts at ${SCI(fa, R.pa)}: in the step after ${P10(R.pa)}.`);
+      const pb = R.pb, signed = pb < 0 ? `(${neg(pb)})` : String(pb);
+      add("powers", "The powers: steps", op === "×" ? `× ${P10(pb)} is ${stepsW(pb)} to the ${pb >= 0 ? "right" : "left"}. ${P10(R.pa, "")} × ${P10(pb, "")} = ${P10(R.pr)}: add the indices, ${neg(R.pa)} + ${signed} = ${neg(R.pr)}.` :
+        `÷ ${P10(pb)} is ${stepsW(pb)} to the ${pb >= 0 ? "left" : "right"}. ${P10(R.pa, "")} ÷ ${P10(pb, "")} = ${P10(R.pr)}: subtract the indices, ${neg(R.pa)} − ${signed} = ${neg(R.pr)}.`,
+        { live:true, dur:Math.min(4800, 900 + 420 * Math.abs(pb)), w:[`${P10(R.pa, "")} ${op} ${P10(pb, "")} = ${P10(R.pr)}`] });
+      const fr = R.exact ? decStr(R.fr, false) : decStr(roundSig(R.fr, 4), false);
+      add("front", "The front numbers", `${op} ${f2} slides the marker ${op === "×" ? "along" : "back"}, less than one step: ${f1} ${op} ${f2} ${R.exact ? "=" : "≈"} ${fr}.`,
+        { live:true, dur:1500, w:[`${f1} ${op} ${f2} ${R.exact ? "=" : "≈"} ${fr}`, `${R.tidy ? "" : "= "}${R.tidy ? `${fr} × ${P10(R.pr)}` : SCI(R.exact ? frontS(R.raw) : frontS(roundSig(R.raw, 4)), lead(R.raw))}`] });
+      if(R.tidy){
+        const up = lead(R.fr) > 0;
+        add("tidy", "Tidy it up", up ? `${fr} is 10 or more: the marker went past the next step, ${P10(R.pr + 1)}. So ${fr} × ${P10(R.pr, "")} = ${SCI(frontS(R.exact ? R.raw : roundSig(R.raw, 4)), lead(R.raw))}.` :
+          `${fr} is less than 1: the marker slid back past ${P10(R.pr)}. So ${fr} × ${P10(R.pr, "")} = ${SCI(frontS(R.exact ? R.raw : roundSig(R.raw, 4)), lead(R.raw))}.`,
+          { w:[`= ${SCI(frontS(R.exact ? R.raw : roundSig(R.raw, 4)), lead(R.raw))}`] });
+      }
+      if(S.set.mis && op === "×" && R.pa * pb !== R.pr) add("mis", "The tempting mistake", `${P10(R.pa, "")} × ${P10(pb, "")} is not ${P10(R.pa * pb, "")}: each power is a number of steps, and steps add.`, { mis:true });
+      if(S.set.calc || q.est) add("calc", q.est ? "The calculator" : "Two ways, one answer", `${q.est ? "The calculator gives the exact value" : "The calculator agrees"}: ${CALC(calcStr(R.res))}, which means ${sciD(roundSig(R.res, 10))}.${q.est ? ` Close to the estimate, ${sciD(roundSig(R.est, 2))}.` : ""}`,
+        { w:[`${CALC(calcStr(R.res))}`] });
+      const ans = R.ans, sig = R.sig, sayA = Math.abs(lead(ans)) <= 4 ? " = " + NUM(ans) : "";
+      add("ans", "The answer", c ? `${sciD(ans)}${sayA} ${c.say}${sig ? " (to 3 significant figures)" : ""}.` : `${sciD(ans)}${sig ? " (to 3 significant figures)" : ""}${sayA}.`,
+        { w:[`${sig ? "≈" : "="} ${sciD(ans)}${UN(u)}${sayA}`] });
+    }
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = [];
+    ST.forEach((s, i) => s.w.forEach(h => WL.push(typeof h === "string" ? { h, s:i } : { h:h.note, s:i, cls:"noteL" })));
+  }
+
+  /* ---------------- the question card ---------------- */
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20M4 12v6M9 12v6M14 12v6M19 12v6"/><circle cx="7" cy="7" r="1.6" fill="currentColor"/><circle cx="17" cy="6" r="3.2"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M8.8 7v10M15.2 7v10"/><circle cx="12" cy="19.6" r="1.3" fill="currentColor"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M6 16v-3M11 16v-6M16 16v-9"/><path d="M19 6l2 2-2 2"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20M5 13v6M12 13v6M19 13v6"/><path d="M5 10c2-4 5-4 7 0M12 10c2-4 5-4 7 0"/></svg>`
+  };
+  const SHORT = { place:"Where does it go?", compare:"How many times?", prefix:"Prefixes", big:"Big numbers", small:"Small numbers", back:"Back to a decimal",
+    calc:"Calculator", mixed:"Decimals too", ctx:"Real measurements", mul:"Multiply", div:"Divide", tidy:"Tidy up", neg:"Negative powers", est:"Estimate" };
+  function cardParts(){
+    const q = S.q, R = S.R, k = q.kind;
+    if(q.tab === 1){
+      const u = MEAS[q.m].u;
+      if(k === "place") return { t:"Where does it go on the size line?", s:"Estimate first, then find it", slot:R.o.ask, word:true, note:"Every step on the size line is ten times the one before." };
+      if(k === "compare") return { t:"How many times?", s:"Count the steps on the size line", slot:`How many times ${ADJ[q.m]} is ${R.A.name} than ${R.B.name}?`, word:true, note:"Every step on the size line is × 10." };
+      return { t:"Change the prefix", s:"Steps on the size line", slot:`${NUM(q.v)} <span class="un" style="font-size:.6em">${q.from}${u}</span> = ? <span class="un" style="font-size:.6em">${q.to}${u}</span>`, note:`Write ${NUM(q.v)} ${unitName(q.from, q.m)} in ${unitName(q.to, q.m)}.` };
+    }
+    if(q.tab === 2){
+      if(k === "big" || k === "small") return { t:"Write it in scientific notation", s:"The digits travel; the point stays", slot:NUM(q.x), note:"A number from 1 up to 10, times a power of ten." };
+      if(k === "back") return { t:"Write it as a decimal", s:"The digits travel; the point stays", slot:SCI(frontS(q.x), lead(q.x)), note:"The power says how many places, and which way." };
+      if(k === "calc") return { t:"A calculator shows this", s:"Read it, then write it", slot:CALC(calcStr(q.x)), note:"Write it in scientific notation, then as a decimal." };
+      const u = MEAS[q.m].u, unit = MEAS[q.m].unit + "s";
+      return { t:`Write it in ${unit}, in scientific notation`, s:"A prefix is a power of ten", slot:`${NUM(q.v)} ${q.p}${u}`, note:`${cap(PRE[q.p].name)} (${q.p}) means ${PRE[q.p].w}.` };
+    }
+    if(q.tab === 3){
+      const u = q.m ? MEAS[q.m].u : "";
+      return { t:"Put them in order, smallest first", s:q.kind === "ctx" ? "Real measurements, in " + MEAS[q.m].unit + "s" : "Power first, then the front number",
+        slot:q.xs.map((x, i) => `<span class="chip">${q.show[i] === "dec" ? NUM(x) : sciD(x)}${u ? " " + UN(u) : ""}</span>`).join(""), many:true,
+        note:q.kind === "ctx" ? q.ids.map(id => objOf(q.m, id).lab).join(", ") : "Which is smallest? Which is largest?" };
+    }
+    const c = q.ctx != null ? CALC4[q.ctx] : null;
+    const ex = `(${sciD(q.a)}) ${q.op} (${sciD(q.b)})`;
+    if(c) return { t:"Work it out", s:q.est ? "Estimate first, then the calculator" : "On the size line, then the calculator", slot:c.t, word:true, note:ex };
+    return { t:q.est ? "Estimate, then work it out" : "Work it out", s:q.est ? "Estimate first, then the calculator" : "Steps on the size line add up", slot:ex, note:q.est ? "Give the answer to 3 significant figures." : "Give the answer in scientific notation." };
+  }
+
+  /* =====================================================================
+     THE BOARD
+     Every frame is a list of keyed sprites. A step's picture is sceneAt(step, progress); between
+     steps, sprites with the same key glide, new ones fade in, old ones fade out, so Back plays
+     every move in reverse. Positions on the size line are in powers of ten (ex), and the
+     camera (L to R) is a sprite too, so the line zooms and pans smoothly.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16 };
+  const COL = { pw:"#1d4ed8", fr:"#c2410c", ans:"#15803d", ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", line:"#334155", obj:"#0f766e", est:"#db2777",
+    to:"#7c3aed", faint:"#cbd5e1", band:"#eff6ff" };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(320, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.12, l:1.26 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 21), 11, 30) * fz;
+    G.x0 = Math.max(26, W * .045); G.w = W - 2 * G.x0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const xOfE = (ex, cam) => G.x0 + (ex - cam.L) / (cam.R - cam.L) * G.w;
+  const eOfX = (x, cam) => cam.L + (x - G.x0) / G.w * (cam.R - cam.L);
+
+  /* ---------------- maths in SVG: ^{…} for an index, [f]…[/] front number, [p]…[/] power, [g]…[/] green, [m]…[/] muted ---------------- */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CC = { f:COL.fr, p:COL.pw, g:COL.ans, m:COL.muted, e:COL.est, t:COL.to, k:COL.ink };
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false;
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      let a = col ? ` fill="${CC[col]}"` : "";
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    let buf = "";
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && /^\[[fpgmetk]\]/.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const visLen = s => s.replace(/\^\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .66))).replace(/\[[fpgmetk/]\]/g, "").length;
+  const pS = p => String(p).replace("-", MINUS);
+  const sciT = (x, plain) => plain ? `${frontS(x)} × 10^{${pS(lead(x))}}` : `[f]${frontS(x)}[/] × [p]10^{${pS(lead(x))}}[/]`;
+  const sciFP = (f, p, plain) => plain ? `${f} × 10^{${pS(p)}}` : `[f]${f}[/] × [p]10^{${pS(p)}}[/]`;
+  const p10T = (p, c) => c === false ? `10^{${pS(p)}}` : `[p]10^{${pS(p)}}[/]`;
+
+  /* ---------------- icons (24 × 24, drawn for this tool) ---------------- */
+  const IC = {
+    atom:'<circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-60 12 12)"/>',
+    dna:'<path d="M7 2c0 6 10 8 10 14s-10 4-10 6M17 2c0 6-10 8-10 14s10 4 10 6"/><path d="M8.5 6h7M9 11h6M8.5 17h7"/>',
+    virus:'<circle cx="12" cy="12" r="5.5"/><path d="M12 6.5V2.5M12 17.5v4M6.5 12h-4M17.5 12h4M8.1 8.1 5.3 5.3M15.9 15.9l2.8 2.8M15.9 8.1l2.8-2.8M8.1 15.9l-2.8 2.8"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/><circle cx="12" cy="21.5" r="1" fill="currentColor"/><circle cx="2.5" cy="12" r="1" fill="currentColor"/><circle cx="21.5" cy="12" r="1" fill="currentColor"/>',
+    rod:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M21 12c1.5 0 2-1.5 2.5-3"/>',
+    cell:'<ellipse cx="12" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="12" rx="4.5" ry="2.6"/>',
+    hair:'<path d="M2 18c5-1 7-12 12-12s5 6 8 5"/>',
+    ant:'<circle cx="6" cy="13" r="2.4"/><circle cx="12" cy="13" r="2"/><ellipse cx="18.5" cy="13" rx="3.4" ry="2.6"/><path d="M10 15l-2 4M12 15v4M14 15l2 4M10 11 8 7M12 11V7M14 11l2-4M4.5 11 3 7M4 11.6 1.5 9"/>',
+    coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/>',
+    person:'<circle cx="12" cy="4.5" r="2.5"/><path d="M12 7.5v8M12 15.5l-3.5 6.5M12 15.5l3.5 6.5M6.5 10.5h11"/>',
+    arch:'<path d="M2 19h20M3 19c2-9 16-9 18 0"/><path d="M6 19v-4M9 19v-6M12 19v-6.6M15 19v-6M18 19v-4"/><path d="M2 21h20" stroke-width="1.4"/>',
+    mound:'<path d="M1 19h22M3 19c1-5 3-7 9-7s8 2 9 7"/>',
+    peak:'<path d="M1 20h22L15 6l-3.5 5L9 8z"/><path d="M13.3 8.6 15 6l1.5 2.4"/>',
+    pin:'<path d="M12 22s7-7.5 7-12.5a7 7 0 1 0-14 0C5 14.5 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    planet:'<circle cx="12" cy="12" r="9"/><path d="M5 8c3 1 4 4 7 3s3-4 6-3M4 15c3-1 5 2 8 1s4-3 7-1"/>',
+    moon:'<path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/>',
+    sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    ring:'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.2" transform="rotate(-18 12 12)"/>',
+    grain:'<ellipse cx="12" cy="12" rx="4" ry="8.5" transform="rotate(35 12 12)"/>',
+    apple:'<path d="M12 7c-2-1.5-7-1.5-7 5s4 9 7 8c3 1 7-2 7-8s-5-6.5-7-5z"/><path d="M12 7c0-2 1-4 3-4"/>',
+    car:'<path d="M2 16v-3l3-5h10l4 5h3v3z"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+    weight:'<path d="M5 21h14l-2-12H7z"/><circle cx="12" cy="6" r="2.6"/>',
+    chip:'<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4"/>',
+    bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'
+  };
+
+  /* ---------------- sprites ---------------- */
+  const NUMK = ["x", "y", "x1", "y1", "x2", "y2", "ex", "ex1", "ex2", "w", "h", "r", "o", "fs", "sw", "s", "lv", "lift", "L", "R", "pc", "gy", "hi"];
+  function blend(A, B, e, live){
+    const out = [], mapA = new Map(), mapB = new Map();
+    A.forEach(s => mapA.set(s.k, s)); B.forEach(s => mapB.set(s.k, s));
+    const fin = seg(e, .38, 1), fout = 1 - seg(e, 0, .45);
+    A.forEach(a => { if(!mapB.has(a.k)) out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * fout })); });
+    B.forEach(b => {
+      const a = mapA.get(b.k);
+      if(!a){ out.push(Object.assign({}, b, { o:(b.o == null ? 1 : b.o) * fin })); return; }
+      if(live && b.t !== "cam"){ out.push(b); return; }
+      const m = Object.assign({}, b);
+      NUMK.forEach(p => { if(typeof a[p] === "number" && typeof b[p] === "number") m[p] = lerp(a[p], b[p], e); });
+      if(a.o == null && typeof b.o === "number") m.o = lerp(1, b.o, e);
+      if(typeof a.o === "number" && b.o == null) m.o = lerp(a.o, 1, e);
+      if(a.h !== b.h && typeof b.h === "string"){ m.h2 = a.h; m.mix = e; }   /* text that changes: cross-fade */
+      out.push(m);
+    });
+    return out;
+  }
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  function sceneAt(k, pr){
+    const q = S.q;
+    if(!q) return [];
+    const out = q.tab === 1 ? scene1(k, pr) : q.tab === 2 ? scene2(k, pr) : q.tab === 3 ? scene3(k, pr) : scene4(k, pr);
+    return out;
+  }
+  function frame(){
+    const k = S.step, cur = ST[k] || {};
+    const B = sceneAt(k, cur.live ? S.pr : 1);
+    if(k === 0 || S.pr >= 1) return B;
+    return blend(sceneAt(k - 1, 1), B, ease(S.pr), !!cur.live);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function renderSprite(s, cam){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const X = v => v == null ? 0 : v;
+    let xx = s.ex != null ? xOfE(s.ex, cam) : X(s.x);
+    switch(s.t){
+      case "ln": {
+        const x1 = s.ex1 != null ? xOfE(s.ex1, cam) : s.x1, x2 = s.ex2 != null ? xOfE(s.ex2, cam) : s.x2;
+        return `<line x1="${x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c || COL.line}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      }
+      case "rc": {
+        const x1 = s.ex1 != null ? xOfE(s.ex1, cam) : s.x, x2 = s.ex2 != null ? xOfE(s.ex2, cam) : s.x + s.w;
+        return `<rect x="${Math.min(x1, x2).toFixed(1)}" y="${s.y.toFixed(1)}" width="${Math.abs(x2 - x1).toFixed(1)}" height="${s.h.toFixed(1)}" rx="${s.r || 0}" fill="${s.c || "none"}"${s.sc ? ` stroke="${s.sc}" stroke-width="${s.sw || 1.5}"` : ""}${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      }
+      case "ci": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="${s.c || "none"}"${s.sc ? ` stroke="${s.sc}" stroke-width="${s.sw || 2}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      case "tx": {
+        const a = s.a || "middle", fs = s.fs || G.u, cls = s.cls || "mt";
+        if(s.ex != null && a === "middle"){ const hw = visLen(s.h) * fs * (cls === "ui" ? .3 : .27); xx = clamp(xx, hw + 4, G.W - hw - 4); }
+        const one = (h, op) => `<text x="${xx.toFixed(1)}" y="${s.y.toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}" fill="${s.c || COL.ink}"${s.wt ? ` font-weight="${s.wt}"` : ""} opacity="${op.toFixed(3)}"${s.drag ? ` data-drag="${s.drag}"` : ""}>${tsp(h)}</text>`;
+        if(s.h2 != null && s.mix != null && s.mix < 1) return one(s.h2, o * (1 - seg(s.mix, 0, .5))) + one(s.h, o * seg(s.mix, .5, 1));
+        return one(s.h, o);
+      }
+      case "ic": {
+        const sz = s.s || G.u * 2;
+        return `<g transform="translate(${(xx - sz / 2).toFixed(1)},${(s.y - sz / 2).toFixed(1)}) scale(${(sz / 24).toFixed(4)})" fill="none" stroke="${s.c || COL.obj}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="${s.c || COL.obj}" opacity="${o.toFixed(3)}">${IC[s.ico] || IC.star}</g>`;
+      }
+      case "pin": return drawPin(s, cam, o);
+      case "ar": return drawArc(s, cam, o);
+      case "sl": return drawLine(s, cam, o);
+      case "tape": return drawTape(s, o);
+      case "calc": {
+        const fs = s.fs || G.u * 1.3, w = (visLen(s.h) * .62 + 1.6) * fs, h = fs * 1.9;
+        return `<g opacity="${o.toFixed(3)}"><rect x="${(xx - w / 2).toFixed(1)}" y="${(s.y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * .3).toFixed(1)}" fill="#1e293b"/>` +
+          `<rect x="${(xx - w / 2 + fs * .25).toFixed(1)}" y="${(s.y - h / 2 + fs * .25).toFixed(1)}" width="${(w - fs * .5).toFixed(1)}" height="${(h - fs * .5).toFixed(1)}" rx="${(fs * .18).toFixed(1)}" fill="#cbd5c0"/>` +
+          `<text x="${(xx + w / 2 - fs * .55).toFixed(1)}" y="${(s.y + fs * .36).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" fill="#0f172a">${esc(s.h)}</text></g>`;
+      }
+      case "chip": {
+        const fs = s.fs || G.u * 1.1, w = (visLen(s.h) * .56 + 1.3) * fs, h = fs * 1.75, x = xx, y = s.y;
+        return `<g opacity="${o.toFixed(3)}"><rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * .35).toFixed(1)}" fill="${s.bg || "#fff"}" stroke="${s.c || COL.faint}" stroke-width="${s.sw || 1.6}"/>` +
+          `<text x="${x.toFixed(1)}" y="${(y + fs * .34).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle" class="mt" fill="${COL.ink}">${tsp(s.h)}</text></g>`;
+      }
+    }
+    return "";
+  }
+  /* an object on the size line: a stem, an icon, a name and a value */
+  function drawPin(s, cam, o){
+    const x = xOfE(s.ex, cam), yl = s.y, u = G.u, lv = s.lv || 1, top = yl - u * (2.2 + 2.6 * lv) - (s.lift || 0);
+    const c = s.c || COL.obj, sz = u * 2.1;
+    let h = `<g opacity="${o.toFixed(3)}"${s.drag ? ` data-drag="${s.drag}" class="grab"` : ""}>`;
+    if(!s.lift || s.lift < u * .5) h += `<line x1="${x.toFixed(1)}" y1="${(top + sz * .55).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(yl - 3).toFixed(1)}" stroke="${c}" stroke-width="1.6" stroke-dasharray="${s.dash || "none"}"/>` +
+      `<circle cx="${x.toFixed(1)}" cy="${yl.toFixed(1)}" r="${(u * .32).toFixed(1)}" fill="${c}"/>`;
+    if(s.drag) h += `<rect x="${(x - sz * .9).toFixed(1)}" y="${(top - sz * .9).toFixed(1)}" width="${(sz * 1.8).toFixed(1)}" height="${(sz * 1.9).toFixed(1)}" fill="transparent"/>`;
+    if(s.ico) h += `<g transform="translate(${(x - sz / 2).toFixed(1)},${(top - sz / 2).toFixed(1)}) scale(${(sz / 24).toFixed(4)})" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="${c}">${IC[s.ico] || IC.star}</g>`;
+    const left = x > G.x0 + G.w * .82, right = x < G.x0 + G.w * .18;
+    const a = left ? "end" : right ? "start" : "middle", lx = left ? x + sz * .55 : right ? x - sz * .55 : x;
+    if(s.lab) h += `<text x="${lx.toFixed(1)}" y="${(top - sz * .72).toFixed(1)}" font-size="${(u * .9).toFixed(1)}" text-anchor="${a}" class="ui" fill="${c}">${esc(s.lab)}</text>`;
+    if(s.sub){
+      const one = (t, op) => `<text x="${lx.toFixed(1)}" y="${(top - sz * .72 - u * 1.25).toFixed(1)}" font-size="${(u * 1.02).toFixed(1)}" text-anchor="${a}" class="mt" fill="${COL.ink}" opacity="${op.toFixed(3)}">${tsp(t)}</text>`;
+      h += s.h2 != null && s.mix != null && s.mix < 1 && s.sub2 !== s.sub ? one(s.sub2 || "", 1 - seg(s.mix, 0, .5)) + one(s.sub, seg(s.mix, .5, 1)) : one(s.sub, 1);
+    }
+    return h + `</g>`;
+  }
+  /* a hop along the size line, from ex1 to ex2, with a label over it */
+  function drawArc(s, cam, o){
+    const x1 = xOfE(s.ex1, cam), x2 = xOfE(s.ex2, cam), y = s.y, dx = x2 - x1, hgt = Math.min(G.u * 2.2, Math.abs(dx) * .45) * (s.down ? -1 : 1);
+    const mx = (x1 + x2) / 2, c = s.c || COL.pw;
+    let h = `<g opacity="${o.toFixed(3)}"><path d="M${x1.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${(y - 2 * hgt).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    const ah = Math.min(7, Math.abs(dx) * .25), dir = Math.sign(dx) || 1;
+    h += `<path d="M${(x2 - dir * ah).toFixed(1)} ${(y - ah * (s.down ? -1 : 1)).toFixed(1)} L${x2.toFixed(1)} ${y.toFixed(1)} L${(x2 - dir * ah * .2).toFixed(1)} ${(y - ah * 1.2 * (s.down ? -1 : 1)).toFixed(1)}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(s.lab && Math.abs(dx) > G.u * 1.6) h += `<text x="${mx.toFixed(1)}" y="${(y - hgt - G.u * .35 * (s.down ? -2.6 : 1)).toFixed(1)}" font-size="${(G.u * .78).toFixed(1)}" text-anchor="middle" class="ui" fill="${c}">${esc(s.lab)}</text>`;
+    return h + `</g>`;
+  }
+  const PREUNIT = { len:"m", mass:"g", time:"s" };
+  /* the size line itself: one tick per power of ten, the prefixes over theirs */
+  function drawLine(s, cam, o){
+    const y = s.y, u = G.u, span = cam.R - cam.L, pxPer = G.w / span;
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    h += `<line x1="${G.x0}" y1="${y}" x2="${G.x0 + G.w}" y2="${y}" stroke="${COL.line}" stroke-width="2.2" stroke-linecap="round"/>`;
+    h += `<path d="M${G.x0 + G.w - 1} ${y - 6} l8 6 -8 6" fill="none" stroke="${COL.line}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<path d="M${G.x0 + 1} ${y - 6} l-8 6 8 6" fill="none" stroke="${COL.line}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const every = pxPer > u * 2.6 ? 1 : pxPer > u * 1.5 ? 2 : pxPer > u * .9 ? 3 : 6;
+    const lo = Math.ceil(cam.L), hi = Math.floor(cam.R);
+    /* the steps between ticks: 2, 3, …, 9 times the power, when there is room */
+    if(pxPer > u * 4 && s.minor !== false){
+      for(let p = lo - 1; p <= hi; p++) for(let m = 2; m <= 9; m++){
+        const ex = p + Math.log10(m); if(ex < cam.L || ex > cam.R) continue;
+        const x = xOfE(ex, cam);
+        h += `<line x1="${x.toFixed(1)}" y1="${y - 4}" x2="${x.toFixed(1)}" y2="${y + 4}" stroke="${COL.soft}" stroke-width="1.2"/>`;
+        if(pxPer > u * 9 && (m === 2 || m === 5)) h += `<text x="${x.toFixed(1)}" y="${(y + u * 1.25).toFixed(1)}" font-size="${(u * .62).toFixed(1)}" text-anchor="middle" class="ui" fill="${COL.soft}">${m}</text>`;
+      }
+    }
+    for(let p = lo; p <= hi; p++){
+      const x = xOfE(p, cam), hl = s.hl && s.hl.includes(p);
+      h += `<line x1="${x.toFixed(1)}" y1="${y - 9}" x2="${x.toFixed(1)}" y2="${y + 9}" stroke="${hl ? COL.pw : COL.line}" stroke-width="${hl ? 3 : 2}" stroke-linecap="round"/>`;
+      if(p % every === 0 || hl) h += `<text x="${x.toFixed(1)}" y="${(y + u * 2.1).toFixed(1)}" font-size="${(u * (hl ? 1.05 : .9)).toFixed(1)}" text-anchor="middle" class="mt" fill="${hl ? COL.pw : COL.line}">${tsp(`10^{${pS(p)}}`)}</text>`;
+      if(s.pre){
+        const P = PREFIX.find(z => z.e === p);
+        if(P && (P.p !== "c" || (pxPer > u * 2.6 && (s.meas || "len") === "len")) && (s.meas !== "time" || p <= 0) && (p % (every === 6 ? 6 : 3) === 0 || P.p === "c" || hl)){
+          const lab = P.p + PREUNIT[s.meas || "len"];
+          const hp = s.hpre && s.hpre[p];
+          h += `<text x="${x.toFixed(1)}" y="${(y + u * 3.5).toFixed(1)}" font-size="${(u * (hp ? 1.02 : .78)).toFixed(1)}" text-anchor="middle" class="ui" fill="${hp || COL.muted}">${esc(hp ? "1 " + lab : lab)}</text>`;
+        }
+      }
+    }
+    if(s.unit) h += `<text x="${(G.x0 + G.w).toFixed(1)}" y="${(y + u * 2.1).toFixed(1)}" font-size="${(u * .8).toFixed(1)}" text-anchor="end" class="ui" fill="${COL.muted}" dx="${(u * .2).toFixed(1)}"> </text>`;
+    return h + `</g>`;
+  }
+  /* the place value tape: columns, headings, the point between the ones and the tenths */
+  const PLACEW = { 6:"millions", 5:"hundred thousands", 4:"ten thousands", 3:"thousands", 2:"hundreds", 1:"tens", 0:"ones", "-1":"tenths", "-2":"hundredths", "-3":"thousandths", "-4":"ten thousandths", "-5":"hundred thousandths", "-6":"millionths" };
+  function tapeGeom(T){
+    const n = T.hi - T.lo + 1, gap = G.u * .9, cw = Math.min(G.u * 4.2, (G.W * .94 - gap) / n);
+    T.cw = cw; T.gap = gap; T.x0 = (G.W - (n * cw + gap)) / 2; T.y = G.H * .44; T.ch = Math.min(cw * 1.5, G.u * 4.2);
+    return T;
+  }
+  const tapeX = (T, pl) => T.x0 + (T.hi - pl) * T.cw + T.cw / 2 + T.gap * clamp(-pl, 0, 1);
+  function drawTape(s, o){
+    const T = s.T, u = G.u, y = T.y, ch = T.ch;
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    for(let p = T.hi; p >= T.lo; p--){
+      const x = tapeX(T, p) - T.cw / 2, glow = s.glow === p;
+      h += `<rect x="${x.toFixed(1)}" y="${(y - ch / 2).toFixed(1)}" width="${T.cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${glow ? "#fef3c7" : p >= 0 ? "#f8fafc" : "#ffffff"}" stroke="${glow ? "#f59e0b" : COL.faint}" stroke-width="${glow ? 2.4 : 1.3}"/>`;
+      const hd = S.set.head;
+      const pw = `10^{${pS(p)}}`, wd = PLACEW[p];
+      const fsh = Math.min(u * .92, T.cw * .36);
+      if(hd !== "word" || !wd) h += `<text x="${(x + T.cw / 2).toFixed(1)}" y="${(y - ch / 2 - fsh * (hd === "both" && wd ? 1.9 : .7)).toFixed(1)}" font-size="${fsh.toFixed(1)}" text-anchor="middle" class="mt" fill="${COL.pw}">${tsp(pw)}</text>`;
+      if(hd !== "pow" && wd){
+        const fw = Math.min(u * .68, T.cw * .2);
+        const words = wd.split(" ");
+        words.forEach((wv, i) => { h += `<text x="${(x + T.cw / 2).toFixed(1)}" y="${(y - ch / 2 - fw * (.55 + (words.length - 1 - i) * 1.1)).toFixed(1)}" font-size="${fw.toFixed(1)}" text-anchor="middle" class="ui" fill="${COL.muted}">${esc(wv)}</text>`; });
+      }
+    }
+    /* the point: it never moves */
+    const px = T.x0 + (T.hi + 1) * T.cw + T.gap / 2;
+    h += `<rect x="${(px - T.gap / 2 + 2).toFixed(1)}" y="${(y - ch / 2 - 2).toFixed(1)}" width="${(T.gap - 4).toFixed(1)}" height="${(ch + 4).toFixed(1)}" rx="3" fill="#eef2ff"/>`;
+    h += `<circle cx="${px.toFixed(1)}" cy="${(y + ch * .27).toFixed(1)}" r="${(Math.min(T.cw * .09, u * .3)).toFixed(1)}" fill="${COL.ink}"/>`;
+    if(s.pointLab) h += `<text x="${px.toFixed(1)}" y="${(y + ch / 2 + u * 1.15).toFixed(1)}" font-size="${(u * .72).toFixed(1)}" text-anchor="middle" class="ui" fill="${COL.muted}">the point stays</text>`;
+    return h + `</g>`;
+  }
+
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame(), cam = (sp.find(s => s.t === "cam") || { L:-3, R:3 });
+    let h = "";
+    sp.forEach(s => { if(s.t !== "cam") h += renderSprite(s, cam); });
+    if(h !== lastSvg){ $("board").innerHTML = h; lastSvg = h; }
+    G.cam = cam;
+  }
+
+  /* =====================================================================
+     TAB 1: the size line, objects, prefixes
+     ===================================================================== */
+  function camFit(list, minW, pad){
+    let lo = Math.min(...list), hi = Math.max(...list);
+    pad = pad == null ? 1.2 : pad;
+    lo -= pad; hi += pad;
+    if(hi - lo < minW){ const c = (lo + hi) / 2; lo = c - minW / 2; hi = c + minW / 2; }
+    return { t:"cam", k:"cam", L:lo, R:hi };
+  }
+  const rangeOf = m => { const xs = OBJ[m].map(o => logPos(D(o.v))); return [Math.min(...xs), Math.max(...xs)]; };
+  function scene1(k, pr){
+    const q = S.q, R = S.R, m = q.m, yl = G.H * .68, out = [], at = id => atS(k, id), u = G.u, unit = MEAS[m].u;
+    const line = o => out.push(Object.assign({ t:"sl", k:"sl", y:yl, pre:true, meas:m, o:1 }, o || {}));
+    if(q.kind === "place"){
+      const lx = logPos(R.x), lr = logPos(R.xr), rg = rangeOf(m);
+      const est = S.est;
+      let cam;
+      if(!at("line")) cam = camFit([lr], 10);
+      else if(at("drop")) cam = camFit([lx, lr].concat(est != null ? [est] : []), 6, 1.4);
+      else if(at("est")) cam = camFit(rg, 8, .9);
+      else cam = camFit([lr], 10, 1);
+      out.push(cam);
+      line({ o:at("line") ? 1 : 0, hl:at("sci") ? [lead(R.x)] : null, hpre:at("pre") && R.pre ? { [R.pre.e]:COL.pw } : null });
+      if(at("line")) out.push({ t:"pin", k:"ref", ex:lr, y:yl, lv:1, ico:R.ref.ico, c:COL.muted, lab:R.ref.lab, sub:R.ref.say.replace(/^about /, "≈ ") });
+      if(at("est") && !at("drop")){
+        if(est != null) out.push({ t:"pin", k:"obj", ex:est, y:yl, lv:2, ico:R.o.ico, c:COL.est, lab:R.o.lab, sub:"your estimate", drag:"obj" });
+        else out.push({ t:"pin", k:"obj", ex:(cam.L + cam.R) / 2, y:yl, lv:2.4, lift:u * 1.2, ico:R.o.ico, c:COL.est, lab:R.o.lab, sub:"drag me onto the line", drag:"obj" });
+      }
+      if(at("drop")){
+        if(est != null) out.push({ t:"pin", k:"estp", ex:est, y:yl, lv:2.9, ico:null, c:COL.est, lab:"estimate", sub:"", dash:"4 4" });
+        const sub = at("sci") ? sciT(R.x) + " " + unit : at("pre") && R.pre ? `${decStr(pow10(R.x, -R.pre.e))} ${R.pre.p}${unit}` : `${decStr(R.x)} ${unit}`;
+        out.push({ t:"pin", k:"obj", ex:lx, y:yl, lv:2, ico:R.o.ico, c:COL.obj, lab:R.o.lab, sub });
+      }
+    } else if(q.kind === "compare"){
+      const la = logPos(R.xa), lb = logPos(R.xb), rg = rangeOf(m);
+      const cam = at("drop") ? camFit([la, lb], 5, 1.4) : camFit(rg, 8, .9);
+      out.push(cam);
+      line({ o:at("line") ? 1 : 0, hl:at("steps") ? [lead(R.xa), lead(R.xb)] : null });
+      if(at("drop")){
+        out.push({ t:"pin", k:"A", ex:la, y:yl, lv:2, ico:R.A.ico, c:COL.obj, lab:R.A.lab, sub:sciT(R.xa) + " " + unit });
+        out.push({ t:"pin", k:"B", ex:lb, y:yl, lv:1, ico:R.B.ico, c:COL.to, lab:R.B.lab, sub:sciT(R.xb) + " " + unit });
+      }
+      if(at("steps")){
+        const p0 = lead(R.xb), p1 = lead(R.xa);
+        for(let p = p0; p < p1; p++) out.push({ t:"ar", k:"a" + p, ex1:p, ex2:p + 1, y:yl + u * 4.2, lab:"×10", c:COL.pw, down:true });
+      }
+      if(at("front")){
+        out.push({ t:"rc", k:"fa", ex1:lead(R.xa), ex2:la, y:yl - 4, h:8, r:4, c:"rgba(194,65,12,.45)" });
+        out.push({ t:"rc", k:"fb", ex1:lead(R.xb), ex2:lb, y:yl - 4, h:8, r:4, c:"rgba(124,58,237,.4)" });
+      }
+      if(at("ans")){
+        const r = R.r2;
+        out.push({ t:"tx", k:"ans", x:G.W / 2, y:u * 2.3, fs:u * 1.7, h:`about [g]${Math.abs(lead(r)) <= 6 ? decStr(r) : sciT(r, true)}[/] times ${ADJ[m]}`, cls:"ui", c:COL.ans });
+      }
+    } else {
+      const ef = PRE[q.from].e, et = PRE[q.to].e, lx = logPos(R.x);
+      const cam = camFit([ef, et, lx], 5, 1.3);
+      out.push(cam);
+      line({ o:at("line") ? 1 : 0, hpre:at("line") ? { [ef]:COL.pw, [et]:COL.to } : null, hl:at("line") ? [ef, et] : null });
+      if(at("line")){
+        const fu = q.from + unit, tu = q.to + unit;
+        out.push({ t:"pin", k:"amt", ex:lx, y:yl, lv:2, ico:m === "len" ? "hair" : m === "mass" ? "weight" : "clock", c:COL.fr, lab:"the amount",
+          sub:at("ans") ? `${decStr(q.v)} ${fu} = [g]${decStr(R.res)}[/] ${tu}` : `${decStr(q.v)} ${fu}` });
+      }
+      if(at("steps")){
+        const a = Math.min(ef, et), b = Math.max(ef, et), down = ef > et;
+        for(let p = a; p < b; p++) out.push({ t:"ar", k:"a" + p, ex1:down ? p + 1 : p, ex2:down ? p : p + 1, y:yl - u * .8, lab:down ? "×10" : "÷10", c:COL.to });
+      }
+    }
+    return out;
+  }
+
+  /* =====================================================================
+     TAB 2: the digits travel past a point that stays
+     ===================================================================== */
+  function tapeOf(){
+    const q = S.q, R = S.R, k = q.kind;
+    let start, delta;
+    if(k === "back" || k === "calc"){ start = mkD(1, R.x.d, 1 - R.x.d.length); delta = lead(R.x); }
+    else { start = k === "prefix" ? q.v : R.x; delta = -lead(start); }
+    const end = pow10(start, delta);
+    const wr = x => [Math.max(lead(x), 0), Math.min(x.e, 0)];
+    const [h1, l1] = wr(start), [h2, l2] = wr(end);
+    const T = { start, end, delta, hi:Math.max(h1, h2) + 1, lo:Math.min(l1, l2, -1) - 1 };
+    if(T.hi - T.lo < 6){ const add = 6 - (T.hi - T.lo); T.hi += Math.ceil(add / 2); T.lo -= Math.floor(add / 2); }
+    return tapeGeom(T);
+  }
+  const digitAt = (x, p) => { const i = lead(x) - p; return i >= 0 && i < x.d.length ? x.d[i] : "0"; };
+  function scene2(k, pr){
+    const q = S.q, R = S.R, out = [], at = id => atS(k, id), u = G.u, kd = q.kind, id = ST[k] ? ST[k].id : "card";
+    const T = tapeOf(), d = T.delta, n = Math.abs(d), unit = kd === "prefix" ? MEAS[q.m].u : "";
+    out.push({ t:"cam", k:"cam", L:lead(R.x) - 3, R:lead(R.x) + 4 });
+    const showTape = at("place");
+    /* how far the digits have travelled */
+    let tr = 0;
+    if(at("hop") && !(id === "hop" && pr < 1)) tr = n;
+    else if(id === "hop"){ const hp = pr * n, i = Math.floor(hp); tr = Math.min(n, i + ease(clamp(hp - i, 0, 1))); }
+    const shift = Math.sign(d) * tr;
+    out.push({ t:"tape", k:"tape", T, o:showTape ? 1 : 0, glow:at("target") && kd !== "back" && kd !== "calc" ? (at("keep") || at("join") ? null : 0) : null, pointLab:showTape && !at("keep") && !at("zeros") });
+    if(showTape){
+      const cur = pow10(T.start, Math.round(shift)), wHi = Math.max(lead(cur), 0), wLo = Math.min(cur.e, 0);
+      const lo = T.lo - n - 1, hi = T.hi + n + 1;
+      for(let p = lo; p <= hi; p++){
+        const dg = digitAt(T.start, p), pl = p + shift;
+        if(pl > T.hi + .5 || pl < T.lo - .5) continue;
+        const plR = Math.round(pl), written = plR <= wHi && plR >= wLo, nz = dg !== "0";
+        const edge = Math.min(1, (T.hi + .5 - pl) * 2, (pl - T.lo + .5) * 2);
+        const c = nz ? COL.fr : written ? COL.ink : COL.soft;
+        const o = (nz ? 1 : written ? .9 : .22) * clamp(edge, 0, 1);
+        out.push({ t:"tx", k:"d" + p, x:tapeX(T, pl), y:T.y + T.ch * .27, fs:Math.min(T.ch * .62, T.cw * .82), h:dg, c, o, wt:700 });
+      }
+    }
+    /* the expression over the tape */
+    const yE = Math.max(u * 2.1, T.y - T.ch / 2 - u * 4.6);
+    const fs = u * 1.75;
+    let top = "";
+    if(kd === "big" || kd === "small"){
+      if(at("keep")) top = `${decStr(R.x)} = ${sciT(R.x)}`;
+      else if(at("hop") && !(id === "hop" && pr < 1)) top = `${decStr(R.x)} = [f]${frontS(R.x)}[/] × [p]10^{?}[/]`;
+      else if(at("target")) top = `${decStr(R.x)} = [f]?[/] × [p]10^{?}[/]`;
+      else if(at("place")) top = decStr(R.x);
+    } else if(kd === "prefix"){
+      const P = PRE[q.p], y = q.v, n0 = lead(y);
+      if(at("join")) top = `${decStr(y)} ${q.p}${unit} = ${sciT(R.x)} ${unit}`;
+      else if(at("keep") || (at("target") && n0 === 0)) top = `${decStr(y)} ${q.p}${unit} = ${sciFP(frontS(y), n0)} × ${p10T(P.e, false)} ${unit}`;
+      else if(at("pre")) top = `${decStr(y)} ${q.p}${unit} = ${decStr(y)} × ${p10T(P.e)} ${unit}`;
+    } else {
+      if(at("calc") || at("read")) top = "";
+      if(at("zeros")) top = `${sciT(R.x)} = [g]${decStr(R.x)}[/]`;
+      else if(at("place")) top = `${sciT(R.x)} = ?`;
+    }
+    if(top) out.push({ t:"tx", k:"top", x:G.W / 2, y:yE, fs, h:top });
+    if(kd === "calc" && at("read")) out.push({ t:"calc", k:"calc", x:G.W / 2, y:at("place") ? yE - u * 2.6 : G.H * .3, fs:u * 1.4, h:calcStr(R.x), o:at("place") ? 0 : 1 });
+    if(kd === "calc" && at("read") && !at("place")) out.push({ t:"tx", k:"calcR", x:G.W / 2, y:G.H * .3 + u * 3.4, fs:u * 1.6, h:`= ${sciT(R.x)}` });
+    /* the count of places, under the tape */
+    if(at("hop") && n){
+      const c = Math.min(n, Math.floor(tr + 1e-6)), sym = (kd === "back" || kd === "calc") ? (d > 0 ? "× 10" : "÷ 10") : (d > 0 ? "× 10" : "÷ 10");
+      const done = tr >= n - 1e-6;
+      const lab = done ? `${sym.slice(0, 1)} [p]10^{${n}}[/]   (${word(n)} place${n === 1 ? "" : "s"})` : `${sym}, ${word(c)} time${c === 1 ? "" : "s"}`;
+      out.push({ t:"tx", k:"cnt", x:G.W / 2, y:T.y + T.ch / 2 + u * 2.6, fs:u * 1.2, h:lab, cls:"ui", c:COL.pw });
+    }
+    if(at("mis")){
+      const st = ST[IDX.mis];
+      const mt = kd === "big" || kd === "prefix" ? "Careful: count the places, not the zeros" : kd === "small" ? "Careful: a number between 0 and 1 has a negative power" : "Careful: check which way against the size line";
+      out.push({ t:"tx", k:"mis", x:G.W / 2, y:T.y + T.ch / 2 + u * 4.6, fs:u * 1.05, h:`[e]${mt}[/]`, cls:"ui", o:id === "mis" ? 1 : .55 });
+    }
+    if(at("line")){
+      const yl = G.H * .87, lx = logPos(R.x);
+      out.push({ t:"sl", k:"sl2", y:yl, pre:false, o:1, hl:[lead(R.x)] });
+      out.push({ t:"ci", k:"mk", ex:lx, y:yl, r:u * .45, c:COL.fr });
+      out.push({ t:"tx", k:"mkl", ex:lx, y:yl - u * 1.1, fs:u * 1.05, h:sciT(R.x) + (unit ? " " + unit : "") });
+    }
+    return out;
+  }
+
+  /* =====================================================================
+     TAB 3: order on the size line
+     ===================================================================== */
+  function scene3(k, pr){
+    const q = S.q, R = S.R, out = [], at = id => atS(k, id), u = G.u, n = q.xs.length, unit = q.m ? " " + MEAS[q.m].u : "";
+    const ps = R.pw, lo = Math.min(...ps), hi = Math.max(...ps) + 1;
+    const cam = camFit([lo, hi], Math.max(4, hi - lo + 1.5), .9);
+    out.push(cam);
+    const yl = G.H * .74;
+    out.push({ t:"sl", k:"sl", y:yl, pre:false, o:at("power") ? 1 : 0, hl:at("power") && !at("line") ? [...new Set(ps)] : null, minor:at("line") });
+    const label = i => (q.show[i] === "dec" && !at("conv") ? decStr(q.xs[i]) : sciT(q.xs[i])) + unit;
+    const rowY = u * 3.2, slotX = i => G.W * (i + 1) / (n + 1);
+    const lanes = {};
+    q.xs.forEach((x, i) => { (lanes[ps[i]] = lanes[ps[i]] || []).push(i); });
+    Object.values(lanes).forEach(L => L.sort((a, b) => at("front") ? cmpD(q.xs[a], q.xs[b]) : a - b));
+    const rank = R.ord.map((i, r) => [i, r]).reduce((acc, [i, r]) => { acc[i] = r; return acc; }, {});
+    /* on the line: each chip on the lowest level where it misses the chips already there */
+    const LVL = {}, ends = [];
+    R.ord.forEach(i => {
+      const cx = xOfE(logPos(q.xs[i]), cam), hw = (visLen(label(i)) * .56 + 1.3) * u * 1.05 / 2 + u * .3;
+      let lv = 0; while(ends[lv] != null && ends[lv] > cx - hw) lv++;
+      ends[lv] = cx + hw; LVL[i] = lv;
+    });
+    const PLV = {}, pends = [];
+    Object.keys(lanes).map(Number).sort((a, b) => a - b).forEach(p => lanes[p].forEach(i => {
+      const cx = xOfE(p + .5, cam), hw = (visLen(label(i)) * .56 + 1.3) * u * 1.05 / 2 + u * .3;
+      let lv = 0; while(pends[lv] != null && pends[lv] > cx - hw) lv++;
+      pends[lv] = cx + hw; PLV[i] = lv;
+    }));
+    /* the answer: chips in a row, smallest first, a "<" between each; the type shrinks until the row fits */
+    let afs = u * 1.05, AX = {}, LTX = [];
+    const lay = () => {
+      const ws = R.ord.map(i => (visLen(label(i)) * .56 + 1.3) * afs), gap = afs * 1.5;
+      const tot = ws.reduce((a, b) => a + b, 0) + gap * (n - 1);
+      let x = (G.W - tot) / 2; LTX = [];
+      R.ord.forEach((i, r) => { AX[i] = x + ws[r] / 2; x += ws[r]; if(r < n - 1){ LTX.push(x + gap / 2); x += gap; } });
+      return tot;
+    };
+    while(lay() > G.W * .95 && afs > u * .55) afs *= .92;
+    q.xs.forEach((x, i) => {
+      let X, Y, ex = null, c = COL.faint, bg = "#fff", fsc = u * 1.05;
+      if(at("ans")){ X = AX[i]; Y = rowY; c = COL.ans; bg = "#f0fdf4"; fsc = afs; }
+      else if(at("line")){ ex = logPos(x); Y = yl - u * (2.4 + 1.95 * LVL[i]); }
+      else if(at("power")){ const L = lanes[ps[i]]; ex = ps[i] + .5; Y = yl - u * (2.3 + 1.95 * PLV[i]); c = at("front") && L.length > 1 ? COL.fr : COL.pw; }
+      else { X = slotX(i); Y = rowY; }
+      const sp = { t:"chip", k:"c" + i, y:Y, fs:fsc, h:label(i), c, bg };
+      if(ex != null) sp.ex = ex; else sp.x = X;
+      out.push(sp);
+      if(at("line") && !at("ans")) out.push({ t:"ln", k:"st" + i, ex1:logPos(x), ex2:logPos(x), y1:Y + u * .9, y2:yl - 2, c:COL.fr, sw:1.4 });
+      if(at("line") && !at("ans")) out.push({ t:"ci", k:"dt" + i, ex:logPos(x), y:yl, r:u * .3, c:COL.fr });
+    });
+    if(at("ans")) LTX.forEach((lx, r) => out.push({ t:"tx", k:"lt" + r, x:lx, y:rowY + afs * .45, fs:afs * 1.25, h:"<", c:COL.ans }));
+    if(at("mis") && !at("line")){
+      const big = R.ord[R.ord.length - 1], small = R.ord[0];
+      out.push({ t:"tx", k:"mis", x:G.W / 2, y:G.H * .93, fs:u * .95, h:`[e]Careful: 10^{${pS(R.pw[small])}} is to the left of 10^{${pS(R.pw[big])}}[/]`, cls:"ui" });
+    }
+    return out;
+  }
+
+  /* =====================================================================
+     TAB 4: calculating is moving along the line
+     ===================================================================== */
+  function scene4(k, pr){
+    const q = S.q, R = S.R, out = [], at = id => atS(k, id), u = G.u, id = ST[k] ? ST[k].id : "card";
+    const la = logPos(q.a), pb = R.pb, sgn = q.op === "×" ? 1 : -1;
+    const lres = logPos(R.res);
+    const cam = camFit([la, lres, R.pa, R.pr, R.pr + 1], 5, 1.1);
+    out.push(cam);
+    const yl = G.H * .7;
+    out.push({ t:"sl", k:"sl", y:yl, pre:false, o:at("group") ? 1 : 0, hl:at("tidy") ? [lead(R.res)] : null });
+    /* the expression across the top */
+    const c = q.ctx != null ? CALC4[q.ctx] : null;
+    let top = `(${sciT(q.a)}) ${q.op} (${sciT(q.b)})`;
+    if(at("ans")) top = `(${sciT(q.a, true)}) ${q.op} (${sciT(q.b, true)}) ${R.sig ? "≈" : "="} [g]${frontS(R.ans)} × 10^{${pS(lead(R.ans))}}[/]`;
+    out.push({ t:"tx", k:"top", x:G.W / 2, y:u * 2.4, fs:u * 1.6, h:top, o:at("group") ? 1 : 0 });
+    if(at("group") && !at("ans")) out.push({ t:"tx", k:"grp", x:G.W / 2, y:u * 4.6, fs:u * 1.25, h:`= ([f]${decStr(R.fa, false)} ${q.op} ${decStr(R.fb, false)}[/]) × ([p]10^{${pS(R.pa)}} ${q.op} 10^{${pS(pb)}}[/])`, c:COL.muted });
+    /* the estimate, if asked for */
+    if(at("est")){
+      if(!at("group")) out.push({ t:"tx", k:"estT", x:G.W / 2, y:G.H * .4, fs:u * 1.5, h:`estimate: [e]≈ ${sciT(roundSig(R.est, 2), true)}[/]`, cls:"ui" });
+      else {
+        const le = logPos(R.est);
+        out.push({ t:"ln", k:"estL", ex1:le, ex2:le, y1:yl + 3, y2:yl + u * 2.9, c:COL.est, sw:2, dash:"4 3" });
+        out.push({ t:"tx", k:"estT", ex:le, y:yl + u * 3.9, fs:u * .95, h:`[e]estimate ≈ ${sciT(roundSig(R.est, 2), true)}[/]`, cls:"ui" });
+      }
+    }
+    /* the marker */
+    if(at("start")){
+      let ex = la, lab = sciT(q.a);
+      const n = Math.abs(pb), dir = Math.sign(pb) * sgn;
+      let hops = 0;
+      if(at("powers")){
+        if(id === "powers" && pr < 1){ const hp = pr * n, i = Math.floor(hp); hops = Math.min(n, i + ease(clamp(hp - i, 0, 1))); }
+        else hops = n;
+      }
+      ex = la + dir * hops;
+      const doneP = at("powers") && !(id === "powers" && pr < 1);
+      const pNow = R.pa + dir * Math.round(hops);
+      if(at("powers")) lab = `[f]${frontS(q.a)}[/] × [p]10^{${pS(pNow)}}[/]`;
+      for(let j = 0; j < Math.floor(hops + 1e-6); j++){
+        const e1 = la + dir * j, e2 = la + dir * (j + 1);
+        out.push({ t:"ar", k:"h" + j, ex1:e1, ex2:e2, y:yl - u * .3, lab:dir > 0 ? "×10" : "÷10", c:COL.pw });
+      }
+      if(at("front")){
+        const from = la + dir * n, to = lres;
+        let t = 1; if(id === "front" && pr < 1) t = ease(pr);
+        ex = lerp(from, to, t);
+        out.push({ t:"rc", k:"slide", ex1:from, ex2:ex, y:yl - 5, h:10, r:5, c:"rgba(194,65,12,.5)" });
+        const fr = R.exact ? decStr(R.fr, false) : decStr(roundSig(R.fr, 4), false);
+        lab = t >= 1 ? (R.tidy && !at("tidy") ? `[f]${fr}[/] × [p]10^{${pS(R.pr)}}[/]` : sciT(R.exact ? R.raw : roundSig(R.raw, 4))) : lab;
+        if(t >= 1 && !at("tidy") && R.tidy) out.push({ t:"tx", k:"pass", ex:lead(R.res) + (lead(R.fr) > 0 ? 0 : 1), y:yl + u * (q.est ? 5.3 : 3.6), fs:u * .9, h:lead(R.fr) > 0 ? "passed the next step" : "slid back past this step", cls:"ui", c:COL.fr });
+      }
+      if(at("ans")) lab = `[g]${frontS(R.ans)} × 10^{${pS(lead(R.ans))}}[/]`;
+      out.push({ t:"pin", k:"mk", ex, y:yl, lv:1.15, c:at("ans") ? COL.ans : COL.fr, lab:at("ans") ? "the answer" : "the marker", sub:lab, ico:"star" });
+    }
+    if(at("calc")) out.push({ t:"calc", k:"calc", x:G.W - G.u * 7.5, y:G.H * .9, fs:u * 1.2, h:calcStr(R.res) });
+    if(at("mis")) out.push({ t:"tx", k:"mis", x:G.W * .38, y:G.H * .95, fs:u * .95, h:`[e]Careful: 10^{${pS(R.pa)}} × 10^{${pS(pb)}} is not 10^{${pS(R.pa * pb)}}: steps add[/]`, cls:"ui" });
+    return out;
+  }
+
+  /* ---------------- dragging the estimate (tab 1) ---------------- */
+  let drag = null;
+  $("board").addEventListener("pointerdown", e => {
+    const t = e.target.closest("[data-drag]");
+    if(!t || !S.q || S.q.tab !== 1 || !ST[S.step] || ST[S.step].id !== "est") return;
+    drag = { id:t.dataset.drag };
+    $("board").setPointerCapture(e.pointerId);
+    e.preventDefault();
+    moveDrag(e);
+  });
+  function moveDrag(e){
+    if(!drag) return;
+    const r = $("board").getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, cam = G.cam;
+    S.est = clamp(eOfX(x, cam), cam.L + .05, cam.R - .05);
+    draw();
+  }
+  $("board").addEventListener("pointermove", moveDrag);
+  const endDrag = () => { if(drag){ drag = null; draw(); } };
+  $("board").addEventListener("pointerup", endDrag);
+  $("board").addEventListener("pointercancel", endDrag);
+
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl ${x.cls || ""}${ST[x.s] && ST[x.s].mis ? " misL" : ""}"><span class="eq"></span><span class="wx">${x.h}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 9, big ? 54 : stacked ? 25 : 27) * fz, 14, big ? 60 : 34);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(12, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, id = ST[S.step] ? ST[S.step].id : "card", fin = id === "ans" || S.step === lastStep();
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : seg(S.pr, .35, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.cls !== "noteL") cur = i;
+      if(ST[x.s] && ST[x.s].mis) el.classList.toggle("past", S.step > x.s);
+    });
+    let lastS = -1; WL.forEach(x => { if(x.cls !== "noteL" && !(ST[x.s] && ST[x.s].mis)) lastS = Math.max(lastS, x.s); });
+    const isAns = x => x.s === lastS && x.cls !== "noteL";
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      el.classList.toggle("ansL", fin && isAns(x) && S.pr > .3);
+      el.classList.toggle("cur", !(fin && isAns(x)) && i === cur && !(ST[x.s] && ST[x.s].mis) && x.cls !== "noteL");
+    });
+    if(!WL.length) $("workIn").innerHTML = "";
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = ICO[S.q.tab];
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s;
+    $("qTag").textContent = SHORT[S.q.kind] || "";
+    $("qSlot").innerHTML = P.slot;
+    $("qSlot").classList.toggle("word", !!P.word); $("qSlot").classList.toggle("many", !!P.many);
+    $("qNote").innerHTML = P.note || "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard();
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1300) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.est = null;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard();
+    storySig = ""; hintKey = ""; lastSvg = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 20; i++){ q = makeQ(t, S.set["kind" + t] || "mix"); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q);
+  }
+
+  /* =====================================================================
+     YOUR OWN
+     Tab 1: a thing (or two to compare) from the list, or a prefix change such as "5 km in mm".
+     Tab 2: any number, a number in scientific notation, a calculator display, or a measurement with a prefix.
+     Tab 3: two to six numbers, separated by commas or semicolons.
+     Tab 4: two numbers in scientific notation, multiplied or divided.
+     ===================================================================== */
+  const supS = n => [...String(n)].map(c => ({ "-":"⁻", "0":"⁰", "1":"¹", "2":"²", "3":"³", "4":"⁴", "5":"⁵", "6":"⁶", "7":"⁷", "8":"⁸", "9":"⁹" })[c]).join("");
+  const SUPMAP = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "⁻":"-", "⁺":"" };
+  /* "× 10^-3", "x10⁻³", "* 10^(-3)" → "e-3", so a number is one token */
+  const tidySci = s => String(s).replace(/[−–]/g, "-")
+    .replace(/\s*[×xX*·]\s*10\s*([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, p) => "e" + [...p].map(c => SUPMAP[c]).join(""))
+    .replace(/\s*[×xX*·]\s*10\s*\^\s*\(?\s*([-+]?\d+)\s*\)?/g, "e$1");
+  const UNITRE = /^(.*?\d)\s*(T|G|M|k|c|m|µ|μ|u|n|p)?(m|g|s)$/;
+  function readMeas(s){
+    const t = tidySci(s).trim(), mm = t.match(UNITRE);
+    if(!mm) return null;
+    let p = mm[2] || ""; if(p === "u" || p === "μ") p = "µ";
+    const m = { m:"len", g:"mass", s:"time" }[mm[3]], n = parseNum(mm[1]);
+    if(!n || !n.x) return null;
+    if(!PRE[p]) return null;
+    return { v:n.x, p, m };
+  }
+  function parseOwn(raw, tab){
+    const s = String(raw || "").trim();
+    if(tab === 1){
+      if(!s){
+        const a = $("ownA").value, b = $("ownB").value;
+        if(!a) return { err:"Choose a thing from the list, or type a prefix change such as 5 km in mm." };
+        const [m, id] = a.split(":");
+        if(!b) return { q:{ tab:1, kind:"place", m, a:id } };
+        if(b === id) return { err:"Choose two different things to compare." };
+        const xa = D(objOf(m, id).v), xb = D(objOf(m, b).v), big = cmpD(xa, xb) >= 0;
+        return { q:{ tab:1, kind:"compare", m, a:big ? id : b, b:big ? b : id } };
+      }
+      const mm = s.replace(/\s+/g, " ").match(/^(.*?)\s+(?:in|to|=|→|as)\s+(.*)$/i);
+      if(!mm) return { err:"Type it like this: 5 km in mm (a number with a unit, the word in, then the new unit)." };
+      const from = readMeas(mm[1]);
+      if(!from) return { err:"I couldn't read the first measurement. Try 5 km, 350 mg or 20 µs." };
+      const um = mm[2].trim().match(/^(T|G|M|k|c|m|µ|μ|u|n|p)?(m|g|s)$/);
+      if(!um) return { err:"I couldn't read the new unit. Try mm, kg, µs or nm." };
+      let to = um[1] || ""; if(to === "u" || to === "μ") to = "µ";
+      const m2 = { m:"len", g:"mass", s:"time" }[um[2]];
+      if(m2 !== from.m) return { err:"Both units must measure the same thing: metres with metres, grams with grams, seconds with seconds." };
+      if(to === from.p) return { err:"That is the same unit. Choose a different prefix." };
+      if(from.m === "time" && (["k", "M", "G", "T"].includes(to) || ["k", "M", "G", "T"].includes(from.p))) return { err:"Long times are said in minutes, hours and years, not kiloseconds. Try ms, µs or ns." };
+      if(Math.abs(PRE[from.p].e - PRE[to].e) > 15) return { err:"That jump is more than 15 steps. Choose closer prefixes." };
+      if(sigs(from.v) > 5) return { err:"Five significant figures at most." };
+      return { q:{ tab:1, kind:"prefix", m:from.m, v:from.v, from:from.p, to } };
+    }
+    if(!s) return { err:"Type a question first." };
+    if(tab === 2){
+      const ms = readMeas(s);
+      if(ms && ms.p){ const q = { tab:2, kind:"prefix", m:ms.m, v:ms.v, p:ms.p }; const ok = okQ(q); return ok.ok ? { q } : { err:ok.msg }; }
+      if(ms && !ms.p) return { err:"Without a prefix, that is already in the base unit: type just the number." };
+      const n = parseNum(s.replace(/\^\s*\(?\s*/g, "^").replace(/\s*\)/g, ""));
+      if(!n || !n.x) return { err:"I couldn't read that number. Try 4 500 000, 0.00032, 3.2 × 10^5 or 3.2E5." };
+      if(n.x.s < 0) return { err:"Positive numbers only, please: a measurement can't be negative." };
+      if(isZ(n.x)) return { err:"Zero has no scientific notation: there is no first digit that isn't 0." };
+      const kind = n.calc ? "calc" : n.sci ? "back" : lead(n.x) >= 0 ? "big" : "small";
+      if(n.sci && (n.f < 1 || n.f >= 10)) return { err:`In scientific notation the front number is from 1 up to (not including) 10. That is ${frontS(n.x)} × 10${supS(lead(n.x))}.` };
+      const q = { tab:2, kind, x:n.x }, ok = okQ(q);
+      return ok.ok ? { q } : { err:ok.msg };
+    }
+    if(tab === 3){
+      const parts = s.split(/[;,]\s*(?=\S)/).map(t => t.trim()).filter(Boolean);
+      if(parts.length < 2 || parts.length > 6) return { err:"Type two to six numbers, separated by commas." };
+      const xs = [], show = [];
+      for(const p of parts){
+        const n = parseNum(tidySci(p));
+        if(!n || !n.x) return { err:`I couldn't read "${p}". Try 3.2 × 10^4 or 0.0045.` };
+        if(n.x.s < 0) return { err:"Positive numbers only, please." };
+        if(isZ(n.x)) return { err:"Zero has no place on the size line: leave it out." };
+        if(Math.abs(lead(n.x)) > 30) return { err:"Powers up to 30, so they fit on the line." };
+        xs.push(n.x); show.push(n.sci || n.calc ? "sci" : "dec");
+      }
+      if(new Set(xs.map(x => x.d + "|" + x.e)).size < xs.length) return { err:"Two of those are the same number. Make them all different." };
+      return { q:{ tab:3, kind:show.includes("dec") ? "mixed" : "big", xs, show } };
+    }
+    /* tab 4 */
+    const t = tidySci(s).replace(/[()\[\]]/g, " ").replace(/÷/g, "/").replace(/[×xX·]/g, "*").trim();
+    const mm = t.match(/^(\S+)\s*([*/])\s*(\S+)$/);
+    if(!mm) return { err:"Type two numbers with × or ÷ between them, like (3 × 10^8) × (2 × 10^-3)." };
+    const a = parseNum(mm[1]), b = parseNum(mm[3]);
+    if(!a || !a.x || !b || !b.x) return { err:"I couldn't read both numbers. Write each like 3 × 10^8 or 3E8." };
+    if(a.x.s < 0 || b.x.s < 0) return { err:"Positive numbers only, please." };
+    if(isZ(a.x) || isZ(b.x)) return { err:"Leave zero out: it has no place on the size line." };
+    const q = { tab:4, kind:mm[2] === "*" ? "mul" : "div", a:a.x, b:b.x, op:mm[2] === "*" ? "×" : "÷" };
+    const R = derive(q); if(!R.exact) q.est = false;
+    const ok = okQ(q);
+    return ok.ok ? { q } : { err:ok.msg };
+  }
+  const OWNEX = {
+    1:["5 km in mm", "350 mg in g", "20 µs in ns", "0.4 m in µm"],
+    2:["4 500 000", "0.000 32", "3.2 × 10^5", "6.1E-7", "120 nm"],
+    3:["3.2 × 10^4, 8100, 2.5 × 10^4", "4.1 × 10^-3, 0.0009, 3.8 × 10^-2"],
+    4:["(3 × 10^8) × (2 × 10^-3)", "(1.5 × 10^11) ÷ (3 × 10^8)", "(6 × 10^5) ÷ (2 × 10^-4)"]
+  };
+  const OWNKEYS = [["× 10ⁿ", " × 10^"], ["−", "-"], ["×", " × "], ["÷", " ÷ "], ["µ", "µ"], ["E", "E"]];
+  function ownPreview(){
+    const t = S.set.tab, v = $("ownIn").value.trim();
+    if(!v){ $("ownPv").innerHTML = ""; return; }
+    const r = parseOwn(v, t);
+    if(r.err){ $("ownPv").innerHTML = ""; return; }
+    const q = r.q;
+    let h = "";
+    if(q.tab === 1) h = `${NUM(q.v)} ${q.from}${MEAS[q.m].u} → ? ${q.to}${MEAS[q.m].u}`;
+    else if(q.tab === 2) h = q.kind === "prefix" ? `${NUM(q.v)} ${q.p}${MEAS[q.m].u}` : q.kind === "big" || q.kind === "small" ? NUM(q.x) : sciD(q.x);
+    else if(q.tab === 3) h = q.xs.map((x, i) => q.show[i] === "dec" ? NUM(x) : sciD(x)).join(", ");
+    else h = `(${sciD(q.a)}) ${q.op} (${sciD(q.b)})`;
+    $("ownPv").innerHTML = h;
+  }
+  function paintOwn(){
+    const t = S.set.tab;
+    $("ownTitle").textContent = { 1:"Your own: a thing, two things, or a prefix", 2:"Your own number", 3:"Your own numbers to order", 4:"Your own calculation" }[t];
+    $("ownObjs").hidden = t !== 1;
+    if(t === 1){
+      const mm = S.q && S.q.tab === 1 ? S.q.m : S.set.meas === "mix" ? "len" : S.set.meas;
+      $("ownA").innerHTML = `<option value="">Put a thing on the line…</option>` + ["len", "mass", "time"].map(m =>
+        `<optgroup label="${cap(MEAS[m].what)}">` + OBJ[m].map(o => `<option value="${m}:${o.id}">${o.lab}</option>`).join("") + `</optgroup>`).join("");
+      paintOwnB();
+      $("ownIn").placeholder = "or a prefix change: 5 km in mm";
+    } else $("ownIn").placeholder = OWNEX[t][0];
+    $("ownNote").innerHTML = { 1:"Choose a second thing to ask how many times bigger.", 2:"Use ^ for a power, or the × 10ⁿ key. A calculator display such as 3.2E5 works too.", 3:"Separate the numbers with commas. Mix decimals and scientific notation if you like.", 4:"Two numbers, with × or ÷ between them." }[t];
+    $("ownKeys").innerHTML = OWNKEYS.filter(([l]) => t === 1 ? l === "µ" : t === 3 || t === 2 ? l !== "×" && l !== "÷" || false : true).map(([l, v]) => `<button type="button" class="kb" data-ins="${v}">${l}</button>`).join("");
+    $("ownEx").innerHTML = OWNEX[t].map(e => `<button type="button" class="chipBtn" data-ex="${e}">${e}</button>`).join("");
+    $("ownMsg").textContent = ""; ownPreview();
+  }
+  function paintOwnB(){
+    const a = $("ownA").value, m = a ? a.split(":")[0] : null;
+    $("ownB").innerHTML = `<option value="">…and compare with (optional)</option>` + (m ? OBJ[m].filter(o => m + ":" + o.id !== a).map(o => `<option value="${o.id}">${o.lab}</option>`).join("") : "");
+    $("ownB").disabled = !m;
+  }
+  function openOwn(){
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    paintOwn(); pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    setTimeout(() => (S.set.tab === 1 ? $("ownA") : $("ownIn")).focus(), 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value, S.set.tab);
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    closeOwn(); $("ownIn").value = ""; setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => {
+    e.stopPropagation();
+    const k = e.target.closest("[data-ins]"), x = e.target.closest("[data-ex]");
+    if(k){ const inp = $("ownIn"), a = inp.selectionStart || inp.value.length, b = inp.selectionEnd || a, v = k.dataset.ins;
+      inp.value = inp.value.slice(0, a) + v + inp.value.slice(b); inp.focus(); inp.setSelectionRange(a + v.length, a + v.length); $("ownMsg").textContent = ""; ownPreview(); }
+    if(x){ $("ownIn").value = x.dataset.ex; $("ownMsg").textContent = ""; ownPreview(); $("ownIn").focus(); }
+  });
+  $("ownA").addEventListener("change", () => { paintOwnB(); $("ownIn").value = ""; $("ownMsg").textContent = ""; });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("input", () => { $("ownMsg").textContent = ""; ownPreview(); });
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* the working opens large */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(card.clientWidth < 880 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S.set["kind" + t] || "mix";
+    $("measRow").hidden = t === 4; $("estRow").hidden = t !== 1; $("headRow").hidden = t !== 2;
+    $("lineRow").hidden = t !== 2 && t !== 3; $("calcRow").hidden = t !== 4;
+  }
+  function paintMode(){
+    [1, 2, 3, 4].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3, 4].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
+  [1, 2, 3, 4].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  $("measSel").value = S.set.meas; $("headSel").value = S.set.head;
+  $("estToggle").checked = S.set.est; $("lineToggle").checked = S.set.line; $("calcToggle").checked = S.set.calc; $("misToggle").checked = S.set.mis;
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+  $("measSel").addEventListener("change", e => { S.set.meas = e.target.value; save(); newQ(); });
+  $("headSel").addEventListener("change", e => { S.set.head = e.target.value; save(); lastSvg = ""; draw(); });
+  $("estToggle").addEventListener("change", e => { S.set.est = e.target.checked; save(); rework(); });
+  $("lineToggle").addEventListener("change", e => { S.set.line = e.target.checked; save(); rework(); });
+  $("calcToggle").addEventListener("change", e => { S.set.calc = e.target.checked; save(); rework(); });
+  $("misToggle").addEventListener("change", e => { S.set.mis = e.target.checked; save(); rework(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
+      if(e.key === "y" || e.key === "Y"){ openOwn(); return true; }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+  paintMode();
+  fitChrome();
+  setQuestion(DEFQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; lastSvg = ""; draw(); });
+
+  window.__SN__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    D, mkD, parseNum, decStr, frontS, lead, logPos, mulD, divD, pow10, roundSig, cmpD, calcStr, PREFIX, PRE, MEAS, OBJ, KINDS, CALC4, CONVERT,
+    makeQ, derive, okQ, qSig, parseOwn, sceneAt, frame, tapeOf,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn,
+    shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

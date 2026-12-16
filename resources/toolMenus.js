@@ -164,6 +164,12 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/number/compound-interest/"
     ]
   },
+  "magnitude": {
+    "name": "Numbers of any magnitude",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/scientific-notation/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -682,6 +688,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/"
     ]
   },
+  "/interactive-tools/stage-5/measurement-space/scientific-notation/": {
+    "related": [
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-4/number/rounding-decimals/"
+    ]
+  },
   "/interactive-tools/stage-5/number/real-numbers/": {
     "related": [
       "/interactive-tools/stage-4/number/fraction-to-percentage/",
@@ -735,6 +750,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/scientific-notation/": {
+    "label": "Scientific Notation: The Size Line",
+    "small": "Very big and very small numbers as steps of × 10"
+  },
   "/flip-cards/unit-circle-related-angles.html": {
     "label": "Flip cards: related angles",
     "small": "Show sin 210°, flip to −sin 30°: ten sets"
