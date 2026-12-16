@@ -168,7 +168,8 @@ window.MMT_SERIES = {
     "name": "Numbers of any magnitude",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/scientific-notation/",
-      "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/"
+      "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/",
+      "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/"
     ]
   },
   "multistage": {
@@ -689,6 +690,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/"
     ]
   },
+  "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/": {
     "related": [
       "/interactive-tools/stage-4/number/rounding-decimals/",
@@ -759,6 +767,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/": {
+    "label": "Absolute and Percentage Error",
+    "small": "Half the smallest division, and what percentage it is"
+  },
   "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/": {
     "label": "Rounding and Significant Figures",
     "small": "Zoom in to the level of accuracy: which mark is nearer?"

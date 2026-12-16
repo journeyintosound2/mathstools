@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Absolute and Percentage Error | Mills Maths Tools</title>
+  <meta name="description" content="How precise is a measurement? Read rulers, thermometers, measuring cylinders, scales and digital displays: the precision is the smallest division, the true value is within half a division of the reading (the absolute error), and the percentage error compares that error with the measurement on a double number line, to decide which measurement is more accurate." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= shared pieces (from Simplifying Algebraic Fractions / Real Numbers) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+
+    /* ================= Absolute and Percentage Error (2026-12-16) ================= */
+    :root{ --pw:#1d4ed8; --pwT:#dbeafe; --fr:#c2410c; --frT:#ffedd5; --sl:#334155; --slSoft:#cbd5e1; --obj:#0f766e; --est:#db2777; }
+    .cP{ color:var(--pw); } .cF{ color:var(--fr); }
+    .boardWrap{ background:linear-gradient(180deg,#f8fbff 0%,#fff 52%); }
+    #board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); }
+    #board .ui{ font-family:var(--uiFont); font-weight:800; }
+    #board .grab{ cursor:grab; }
+    #board .grab:active{ cursor:grabbing; }
+    .sp{ font-size:.62em; position:relative; top:-.62em; line-height:0; margin-left:.06em; }
+    .sci{ white-space:nowrap; }
+    .sci .fN{ color:var(--fr); } .sci .pN{ color:var(--pw); }
+    .wl .cG, .wl.ansL .fN, .wl.ansL .pN{ color:var(--ans); }
+    .wl .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.25em; }
+    .wl .wt{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); margin-right:.45em; }
+    .bHint .sci, .bHint .num{ font-family:var(--mathFont); color:var(--ink); }
+    .qSlot.word{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.5rem,3.6vw,2.4rem); line-height:1.25; }
+    .qSlot.word .sci, .qSlot.word .num{ font-family:var(--mathFont); font-weight:700; }
+    .qSlot.many{ font-size:clamp(1.4rem,3.4vw,2.3rem); line-height:1.6; }
+    .qSlot .chip{ display:inline-block; margin:.1em .28em; padding:.05em .45em; border:1.5px solid var(--border); border-radius:.35em; background:#fff; }
+    .calcD{ display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; background:#1e293b; color:#e2e8f0;
+      padding:.08em .5em; border-radius:.3em; letter-spacing:.04em; }
+    .ownKeys{ display:flex; gap:6px; flex-wrap:wrap; }
+    .kb{ appearance:none; border:1.5px solid var(--border); background:#f8fafc; color:var(--ink); border-radius:10px; min-width:44px; height:36px; padding:0 10px;
+      font-family:var(--mathFont); font-weight:700; font-size:1.05rem; cursor:pointer; display:inline-grid; place-items:center; }
+    .kb:hover{ border-color:var(--blue); background:#eef2ff; }
+    .ownPv{ font-family:var(--mathFont); font-weight:600; font-size:1.5rem; color:var(--ink); min-height:2em; display:flex; align-items:center; justify-content:center;
+      background:#f8fafc; border:1.5px dashed var(--border); border-radius:12px; padding:.2em .5em; line-height:1.2; text-align:center; flex-wrap:wrap; gap:.2em .5em; }
+    .ownPv .pvE{ font-family:var(--uiFont); font-size:.55em; font-weight:750; color:#94a3b8; }
+    .ownPop select{ width:100%; height:42px; border:1.5px solid var(--border); border-radius:12px; padding:0 10px; font-weight:850; font-size:.95rem; color:var(--ink); background:#fff; }
+    .ownRow{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .ownRow.one{ grid-template-columns:1fr; }
+    .qAva{ background:linear-gradient(135deg,var(--pw),#15803d); box-shadow:0 8px 18px rgba(29,78,216,.3); }
+    .qBox::before{ background:linear-gradient(90deg,var(--pw),#7c3aed,var(--fr),var(--ans)); }
+    .qTag{ background:#eff6ff; color:var(--pw); }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(320px,118vw,540px); } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Absolute and Percentage Error</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Working it out</div>
+            <label class="sw" id="countRow"><input type="checkbox" id="countToggle" checked><span class="track"></span><span>Count the spaces</span></label>
+            <label class="sw" id="tryRow"><input type="checkbox" id="tryToggle" checked><span class="track"></span><span>Try other true values</span></label>
+            <label class="sw" id="limRow"><input type="checkbox" id="limToggle" checked><span class="track"></span><span>Show the limits (between … and …)</span></label>
+            <label class="sw" id="misRow"><input type="checkbox" id="misToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Precision (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M5 8v3M8 8v2M11 8v3M14 8v2M17 8v3M20 8v2"/></svg></span>
+              <span class="txt">Precision<small>the smallest division</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Absolute error (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20M6 12v6M18 12v6"/><rect x="9" y="11" width="6" height="8" rx="1" fill="currentColor" opacity=".25"/><path d="M12 4v6M10 6l2-2 2 2"/></svg></span>
+              <span class="txt">Absolute error<small>half a division</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Percentage error (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5 5 19"/></svg></span>
+              <span class="txt">Percentage error<small>which is more accurate?</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag" title="Core: find absolute and percentage error">MA5-MAG-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Type your own question (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own question</div>
+                <div class="ownRow one" id="ownObjs" hidden>
+                  <select id="ownA" aria-label="Instrument"></select>
+                </div>
+                <input id="ownIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your own question">
+                <div class="ownPv" id="ownPv" aria-live="polite"></div>
+                <div class="ownKeys" id="ownKeys"></div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">Measurement error</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+  const word = n => WORD[n] || String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−", NB = " ";
+
+  /* =====================================================================
+     MATHS (a quiz or worksheet can cut from here)
+     An exact decimal: value = s × d × 10^e, where d is a string of digits with no
+     leading or trailing zeros ("0" for zero). Nothing is ever a float until it is drawn.
+     ===================================================================== */
+  function mkD(s, digits, e){
+    digits = String(digits).replace(/^0+/, "");
+    if(!digits) return { s:1, d:"0", e:0 };
+    let t = digits.length; while(t > 1 && digits[t - 1] === "0") t--;
+    return { s:s < 0 ? -1 : 1, d:digits.slice(0, t), e:e + digits.length - t };
+  }
+  const isZ = x => x.d === "0";
+  const lead = x => x.e + x.d.length - 1;            /* the power of ten of the first digit */
+  const sigs = x => x.d.length;                       /* its digits, first to last non-zero */
+  const sameD = (a, b) => a.s === b.s && a.d === b.d && a.e === b.e;
+  /* "4 500 000", "0.000 32", "6.02e5", "6.02 × 10^5", "6.02x10⁻⁵", "3.2E-4", "2.5 × 10^(−3)" */
+  const SUP = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "⁻":"-", "⁺":"+" };
+  function parseNum(str){
+    let s = String(str).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^" + [...m].map(c => SUP[c]).join(""))
+      .replace(/[\s   ,]/g, "").replace(/[−–]/g, "-");
+    const m = s.match(/^([+-]?)(\d+\.?\d*|\.\d+)(?:(?:[x×*]10\^?\(?([+-]?\d+)\)?)|(?:[eE]\(?([+-]?\d+)\)?))?$/);
+    if(!m) return null;
+    const num = m[2], ex = m[3] != null ? +m[3] : m[4] != null ? +m[4] : 0;
+    if(Math.abs(ex) > 40) return null;
+    const dot = num.indexOf("."), dig = num.replace(".", "");
+    const e = (dot < 0 ? 0 : -(num.length - dot - 1)) + ex;
+    return { x:mkD(m[1] === "-" ? -1 : 1, dig, e), sci:m[3] != null || m[4] != null, calc:m[4] != null, f:parseFloat(num) };
+  }
+  const D = str => parseNum(str).x;
+  /* the front number of scientific notation (as a string) and the power */
+  const frontS = x => x.d[0] + (x.d.length > 1 ? "." + x.d.slice(1) : "");
+  const sciOf = x => ({ f:frontS(x), p:lead(x) });
+  const frontNum = x => parseFloat(frontS(x));
+  /* where it sits on the size line: the power, plus how far along to the next step */
+  const logPos = x => lead(x) + Math.log10(frontNum(x));
+  /* written as a decimal, grouped in threes either side of the point when long */
+  function decStr(x, grp){
+    if(isZ(x)) return "0";
+    let ip, fp;
+    if(x.e >= 0){ ip = x.d + "0".repeat(x.e); fp = ""; }
+    else {
+      const k = x.d.length + x.e;
+      if(k > 0){ ip = x.d.slice(0, k); fp = x.d.slice(k); }
+      else { ip = "0"; fp = "0".repeat(-k) + x.d; }
+    }
+    if(grp !== false){
+      if(ip.length > 4) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+      if(fp.length > 4) fp = fp.replace(/(\d{3})(?=\d)/g, "$1" + NB);
+    }
+    return (x.s < 0 ? MINUS : "") + ip + (fp ? "." + fp : "");
+  }
+  const mulD = (a, b) => mkD(a.s * b.s, (BigInt(a.d) * BigInt(b.d)).toString(), a.e + b.e);
+  const pow10 = (x, n) => mkD(x.s, x.d, x.e + n);
+  /* a ÷ b to n significant figures (exact when it terminates sooner) */
+  function divD(a, b, n){
+    n = n || 12;
+    const K = n + 2 + b.d.length;
+    const num = BigInt(a.d) * (10n ** BigInt(K)), den = BigInt(b.d);
+    const q = num / den, exact = num % den === 0n;
+    return { x:roundSig(mkD(a.s * b.s, q.toString(), a.e - b.e - K), n), exact:exact && sigs(mkD(1, q.toString(), 0)) <= n };
+  }
+  /* round to n significant figures, halves up */
+  function roundSig(x, n){
+    if(isZ(x) || x.d.length <= n) return x;
+    let keep = BigInt(x.d.slice(0, n));
+    if(+x.d[n] >= 5) keep += 1n;
+    return mkD(x.s, keep.toString(), x.e + x.d.length - n);
+  }
+  function cmpD(a, b){
+    if(lead(a) !== lead(b)) return lead(a) - lead(b);
+    const L = Math.max(a.d.length, b.d.length), A = a.d.padEnd(L, "0"), B = b.d.padEnd(L, "0");
+    return A < B ? -1 : A > B ? 1 : 0;
+  }
+  /* calculator display: 10 significant figures at most, then E and the power */
+  const calcStr = x => { const r = roundSig(x, 10); return (r.s < 0 ? "-" : "") + frontS(r) + "E" + lead(r); };
+
+  /* ---------------- more exact decimals: add, subtract, cut at a place, round at a place ---------------- */
+  const P10N = n => 10n ** BigInt(n);
+  const bigOf = (x, e) => BigInt(x.s) * BigInt(x.d) * P10N(x.e - e);   /* x as an integer count of 10^e (e <= x.e) */
+  function addD(a, b){
+    if(isZ(a)) return b; if(isZ(b)) return a;
+    const e = Math.min(a.e, b.e), n = bigOf(a, e) + bigOf(b, e);
+    return n < 0n ? mkD(-1, (-n).toString(), e) : mkD(1, n.toString(), e);
+  }
+  const negD = x => isZ(x) ? x : mkD(-x.s, x.d, x.e);
+  const subD = (a, b) => addD(a, negD(b));
+  const absD = x => mkD(1, x.d, x.e);
+  /* how many whole lots of 10^k (cut off), and what is left over out of 10^k */
+  function cutAt(x, k){
+    if(isZ(x)) return { n:0n, rem:0n, sc:1n };
+    if(x.e >= k) return { n:BigInt(x.d) * P10N(x.e - k), rem:0n, sc:1n };
+    const sc = P10N(k - x.e), d = BigInt(x.d);
+    return { n:d / sc, rem:d % sc, sc };
+  }
+  const truncAt = (x, k) => mkD(x.s, cutAt(x, k).n.toString(), k);
+  /* round to the nearest 10^k; exactly halfway goes up */
+  function roundAt(x, k){ const c = cutAt(x, k); return mkD(x.s, (c.n + (c.rem * 2n >= c.sc && c.rem > 0n ? 1n : 0n)).toString(), k); }
+  const isHalf = (x, k) => { const c = cutAt(x, k); return c.rem > 0n && c.rem * 2n === c.sc; };
+  const onMark = (x, k) => cutAt(x, k).rem === 0n;
+  /* written with exactly dp decimal places (so 10.0 keeps its 0), grouped in threes when long */
+  function fixStr(x, dp, grp){
+    dp = Math.max(0, dp || 0);
+    const c = cutAt(absD(x), -dp);
+    let s = c.n.toString().padStart(dp + 1, "0");
+    let ip = s.slice(0, s.length - dp) || "0", fp = dp ? s.slice(s.length - dp) : "";
+    if(grp !== false){
+      if(ip.length > 4) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+      if(fp.length > 4) fp = fp.replace(/(\d{3})(?=\d)/g, "$1" + NB);
+    }
+    return (x.s < 0 && !isZ(x) ? MINUS : "") + ip + (fp ? "." + fp : "");
+  }
+  const dpOf = x => Math.max(0, -x.e);
+  const toF = x => isZ(x) ? 0 : x.s * parseFloat(x.d + "e" + x.e);
+  const digitAt = (x, p) => { const i = lead(x) - p; return i >= 0 && i < x.d.length ? x.d[i] : "0"; };
+
+  /* ---------------- the level of accuracy in words ---------------- */
+  const PLACE = { 9:"billion", 8:"hundred million", 7:"ten million", 6:"million", 5:"hundred thousand", 4:"ten thousand", 3:"thousand", 2:"hundred", 1:"ten", 0:"whole number" };
+  const PLACES = { 9:"billions", 8:"hundred millions", 7:"ten millions", 6:"millions", 5:"hundred thousands", 4:"ten thousands", 3:"thousands", 2:"hundreds", 1:"tens", 0:"ones", "-1":"tenths", "-2":"hundredths", "-3":"thousandths", "-4":"ten thousandths", "-5":"hundred thousandths", "-6":"millionths", "-7":"ten millionths", "-8":"hundred millionths", "-9":"billionths", "-10":"ten billionths" };
+  const ORD = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
+  function levelText(k, short){
+    if(k > 0) return "the nearest " + (PLACE[k] || "10^" + k);
+    if(k === 0) return "the nearest whole number";
+    const n = -k;
+    return short ? `${n} decimal place${n === 1 ? "" : "s"}` : `${n} decimal place${n === 1 ? "" : "s"} (the nearest ${PLACES[k].replace(/s$/, "")})`;
+  }
+  const unitOf = k => k >= 0 ? fixStr(mkD(1, "1", k), 0) : "0." + "0".repeat(-k - 1) + "1";
+
+
+  const divX = (a, b) => divD(a, b, 14).x;       /* exact when it terminates (precisions and halves always do) */
+  const half = x => divX(x, D("2"));
+  const MUL = (a, b) => mulD(a, b);
+
+  /* ---------------- the instruments (drawn for this tool; the scales are typical school ones) ---------------- */
+  const INST = {
+    mm:   { type:"ruler", short:"a ruler", u:"cm", lab:"1", div:10, lo:0, hi:15, name:"a ruler marked in millimetres", things:["pencil", "crayon", "key", "nail", "gum leaf", "paperclip", "eraser"] },
+    half: { type:"ruler", short:"a ruler", u:"cm", lab:"1", div:2, lo:0, hi:15, name:"a ruler marked every half centimetre", things:["pencil", "crayon", "key", "gum leaf", "eraser"] },
+    metre:{ type:"ruler", short:"a metre rule", u:"cm", lab:"10", div:10, lo:0, hi:100, name:"a metre rule marked in centimetres", things:["skipping rope", "plank", "curtain", "poster"] },
+    t1:   { type:"thermo", short:"a thermometer", u:"°C", lab:"10", div:10, lo:-10, hi:50, name:"a thermometer marked every degree", things:["the water", "the room", "the soil", "the fridge"] },
+    t2:   { type:"thermo", short:"a thermometer", u:"°C", lab:"10", div:5, lo:-10, hi:50, name:"a thermometer marked every 2 degrees", things:["the water", "the room", "the pond"] },
+    tmed: { type:"thermo", short:"a medical thermometer", u:"°C", lab:"1", div:2, lo:35, hi:42, name:"a medical thermometer marked every half degree", things:["a patient"] },
+    c2:   { type:"cyl", short:"a measuring cylinder", u:"mL", lab:"10", div:5, lo:0, hi:100, name:"a measuring cylinder marked every 2 mL", things:["water", "vinegar", "juice"] },
+    c10:  { type:"cyl", short:"a measuring cylinder", u:"mL", lab:"100", div:10, lo:0, hi:500, name:"a measuring cylinder marked every 10 mL", things:["water", "milk", "juice"] },
+    jug:  { type:"cyl", short:"a measuring jug", u:"mL", lab:"200", div:4, lo:0, hi:1000, name:"a measuring jug marked every 50 mL", things:["water", "milk", "stock"] },
+    k20:  { type:"scale", short:"a kitchen scale", u:"g", lab:"100", div:5, lo:0, hi:1000, name:"a kitchen scale marked every 20 g", things:["a bag of flour", "some apples", "a parcel"] },
+    k5:   { type:"scale", short:"a kitchen scale", u:"g", lab:"50", div:10, lo:0, hi:500, name:"a kitchen scale marked every 5 g", things:["a block of butter", "some rice", "a letter"] },
+    bath: { type:"scale", short:"bathroom scales", u:"kg", lab:"5", div:10, lo:0, hi:120, name:"bathroom scales marked every half kilogram", things:["a suitcase", "a dog", "a sack of potatoes"] },
+    dkg:  { type:"digital", short:"a digital scale", u:"kg", dp:2, lo:0.5, hi:9.9, name:"a digital scale", things:["a bag of potatoes", "a watermelon", "a cat"] },
+    dsw:  { type:"digital", short:"a stopwatch", u:"s", dp:2, lo:10, hi:59, name:"a stopwatch", things:["a 100 m run", "a swimming lap", "a 200 m run"] },
+    dth:  { type:"digital", short:"a digital thermometer", u:"°C", dp:1, lo:35.5, hi:39.5, name:"a digital thermometer", things:["a patient"] },
+    dg:   { type:"digital", short:"a digital kitchen scale", u:"g", dp:0, lo:60, hi:2000, name:"a digital kitchen scale", things:["a bag of sugar", "a loaf of bread", "a pumpkin"] }
+  };
+  const GROUP = { ruler:["mm", "half", "metre"], thermo:["t1", "t2", "tmed"], cyl:["c2", "c10", "jug"], scale:["k20", "k5", "bath"], digital:["dkg", "dsw", "dth", "dg"] };
+  const precOf = I => I.type === "digital" ? mkD(1, "1", -I.dp) : divX(D(I.lab), D(String(I.div)));
+  const unitWord = { cm:"cm", "°C":"°C", mL:"mL", g:"g", kg:"kg", s:"s", m:"m", L:"L", km:"km", mm:"mm" };
+  const fmtU = (x, u) => `${decStr(x)}${u === "°C" ? "" : " "}${u}`;
+  /* a reading on the instrument: a whole number of divisions from the start, not right at either end */
+  function readingOn(I){
+    const p = precOf(I);
+    if(I.type === "digital"){
+      const lo = Math.round(I.lo * Math.pow(10, I.dp)), hi = Math.round(I.hi * Math.pow(10, I.dp));
+      let m; do { m = rnd(lo, hi); } while(m % 10 === 0 && Math.random() < .8);
+      return mkD(1, String(m), -I.dp);
+    }
+    const n = Math.round((I.hi - I.lo) / toF(p));
+    for(let t = 0; t < 50; t++){
+      const m = rnd(Math.round(n * .12), Math.round(n * .9));
+      const r = addD(D(String(I.lo)), MUL(D(String(m)), p));
+      if(m % I.div === 0 && Math.random() < .85) continue;     /* mostly between the labelled marks */
+      if(isZ(r)) continue;
+      return r;
+    }
+    return addD(D(String(I.lo)), MUL(D(String(Math.round(n / 2) + 1)), p));
+  }
+
+  /* ---------------- questions ---------------- */
+  const KINDS = {
+    1:[["mix", "A mix"], ["ruler", "Rulers"], ["thermo", "Thermometers"], ["cyl", "Measuring cylinders and jugs"], ["scale", "Scales"], ["digital", "Digital displays"]],
+    2:[["mix", "A mix"], ["ruler", "Rulers"], ["thermo", "Thermometers"], ["cyl", "Measuring cylinders and jugs"], ["scale", "Scales"], ["digital", "Digital displays"]],
+    3:[["mix", "A mix"], ["one", "From an instrument"], ["given", "To the nearest… (given)"], ["compare", "Which is more accurate?"]]
+  };
+  /* tab 3: two measurements to compare (the same instrument on two sizes, or two instruments on one thing) */
+  const CMP = [
+    { t:"A tape measure marked in millimetres measures a paperclip and a desk.", p:"0.1", u:"cm", a:{ name:"the paperclip", lo:2.5, hi:4.5 }, b:{ name:"the desk", lo:110, hi:180 } },
+    { t:"A measuring cylinder marked every 10 mL measures a dose of medicine and a bottle of water.", p:"10", u:"mL", a:{ name:"the medicine", lo:20, hi:60 }, b:{ name:"the water", lo:350, hi:490 } },
+    { t:"A stopwatch measures a 100 m run and a 1500 m run.", p:"0.01", u:"s", a:{ name:"the 100 m run", lo:11, hi:16 }, b:{ name:"the 1500 m run", lo:290, hi:420 } },
+    { t:"A bag of flour is weighed on a kitchen scale marked every 20 g, then on bathroom scales marked every half kilogram (500 g).", u:"g",
+      a:{ name:"the kitchen scale", p:"20", lo:900, hi:1100 }, b:{ name:"the bathroom scales", p:"500", lo:1000, hi:1000 } }
+  ];
+  const GIVEN = [
+    { u:"m", ps:["0.1", "0.01", "0.5"], lo:1.2, hi:9.8, what:"A length" },
+    { u:"kg", ps:["0.1", "0.5", "1"], lo:2, hi:60, what:"A mass" },
+    { u:"L", ps:["0.1", "0.05", "0.5"], lo:1, hi:20, what:"A volume" },
+    { u:"km", ps:["0.1", "1", "0.5"], lo:3, hi:42, what:"A distance" },
+    { u:"s", ps:["0.1", "0.01"], lo:9, hi:70, what:"A time" }
+  ];
+  function onGrid(lo, hi, p){
+    const pf = toF(p), m0 = Math.ceil(lo / pf), m1 = Math.floor(hi / pf);
+    let m; do { m = rnd(m0, Math.max(m0, m1)); } while(m1 - m0 > 5 && m % 10 === 0 && Math.random() < .7);
+    return MUL(D(String(m)), p);
+  }
+  function makeQ(tab, kind){
+    if(kind === "mix") kind = pick(KINDS[tab].slice(1).map(k => k[0]));
+    if(tab === 1 || tab === 2){
+      const id = pick(GROUP[kind]), I = INST[id], r = readingOn(I);
+      const pf = toF(precOf(I)), t = toF(r) + (Math.random() * .76 - .38) * pf;
+      return { tab, kind, inst:id, r, t, thing:pick(I.things) };
+    }
+    if(kind === "one"){
+      const id = pick(["mm", "half", "metre", "c2", "c10", "jug", "k20", "k5", "bath", "dkg", "dsw", "dg"]), I = INST[id];
+      return { tab, kind, inst:id, r:readingOn(I), thing:pick(I.things) };
+    }
+    if(kind === "given"){
+      const g = pick(GIVEN.filter(x => !x.own)), p = D(pick(g.ps));
+      return { tab, kind, g:GIVEN.indexOf(g), p, r:onGrid(g.lo, g.hi, p) };
+    }
+    const c = pick(CMP.filter(x => !x.own)), pa = D(c.a.p || c.p), pb = D(c.b.p || c.p);
+    let ra = onGrid(c.a.lo, c.a.hi, pa), rb = onGrid(c.b.lo, c.b.hi, pb);
+    return { tab, kind:"compare", cmp:CMP.indexOf(c), ra, rb };
+  }
+  const DEFQ = { 1:() => ({ tab:1, kind:"ruler", inst:"mm", r:D("7.3"), t:7.32, thing:"pencil" }), 2:() => ({ tab:2, kind:"ruler", inst:"mm", r:D("7.3"), t:7.32, thing:"pencil" }),
+    3:() => ({ tab:3, kind:"compare", cmp:0, ra:D("3.2"), rb:D("142.6") }) };
+  function qSig(q){ return [q.tab, q.kind, q.inst, q.r && decStr(q.r, false), q.cmp, q.ra && decStr(q.ra, false), q.g, q.p && decStr(q.p, false)].join("|"); }
+
+  /* ---------------- working it out ---------------- */
+  function pctOf(a, r){
+    const d = divD(MUL(a, D("100")), r, 14), x = d.x;
+    const exact = d.exact && dpOf(x) <= 2;
+    let v = exact ? x : roundAt(x, -2), dp = exact ? dpOf(x) : 2;
+    if(!exact && isZ(v)){ v = roundSig(x, 2); dp = dpOf(v); }
+    return { x, exact, v, s:fixStr(v, dp) };
+  }
+  function errOf(r, p, u){
+    const a = half(p);
+    return { r, p, a, u, lo:subD(r, a), hi:addD(r, a), pct:isZ(r) || r.s < 0 ? null : pctOf(a, r) };
+  }
+  function derive(q){
+    let R;
+    if(q.tab === 1 || q.tab === 2){
+      const I = INST[q.inst], p = precOf(I);
+      R = errOf(q.r, p, I.u); R.I = I; R.dig = I.type === "digital";
+      if(!R.dig){
+        const lab = D(I.lab), lo = D(String(I.lo));
+        /* the labelled marks either side of the reading */
+        const k = cutAt(divX(subD(q.r, lo), lab), 0).n;
+        R.labA = addD(lo, MUL(D(k.toString()), lab)); R.labB = addD(R.labA, lab);
+        if(toF(R.labB) > I.hi){ R.labB = R.labA; R.labA = subD(R.labA, lab); }
+      }
+    } else if(q.kind === "compare"){
+      const c = CMP[q.cmp];
+      R = { c, A:errOf(q.ra, D(c.a.p || c.p), c.u), B:errOf(q.rb, D(c.b.p || c.p), c.u) };
+      R.better = cmpD(R.A.pct.x, R.B.pct.x) <= 0 ? "A" : "B";
+    } else if(q.kind === "given"){
+      const g = GIVEN[q.g];
+      R = errOf(q.r, q.p, g.u); R.g = g;
+    } else {
+      const I = INST[q.inst];
+      R = errOf(q.r, precOf(I), I.u); R.I = I; R.dig = I.type === "digital";
+    }
+    return R;
+  }
+  function okQ(q){
+    if(!q) return { ok:false, msg:"" };
+    if(q.tab !== 3 || q.kind === "one"){
+      const I = INST[q.inst], p = precOf(I);
+      const m = divD(subD(q.r, D(String(I.lo))), p, 14);
+      if(!m.exact || m.x.e < 0) return { ok:false, msg:`${I.name.replace(/^a /, "A ").replace(/^bathroom/, "Bathroom")} can only show a reading on one of its marks: ${decStr(p)} ${I.u} apart.` };
+      if(toF(q.r) < I.lo || toF(q.r) > I.hi) return { ok:false, msg:`That is off the scale: it goes from ${I.lo} to ${I.hi} ${I.u}.` };
+    }
+    if(q.tab === 3 && q.kind !== "compare" && (isZ(q.r) || q.r.s < 0)) return { ok:false, msg:"A percentage error needs a measurement bigger than 0." };
+    return { ok:true };
+  }
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.measureError.v1";
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", count:true, tryit:true, lim:true, mis:false },
+    q:null, R:null, step:0, pr:1, tw:null };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(![1, 2, 3].includes(S.set.tab)) S.set.tab = 1;
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = [1, 2, 3].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  const HIDE = (k, s) => s;
+
+  /* ---------------- maths as HTML ---------------- */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const N = x => NUM(decStr(x));
+  const UN = u => u ? `<span class="un">${u}</span>` : "";
+  const NU = (x, u) => `${N(x)}${UN(u)}`;
+  const fu = (x, u) => fmtU(x, u);
+  const HALF = `<span class="fr sm"><span class="fn">1</span><span class="fd">2</span></span>`;
+  const END = { ruler:t => `end of the ${t}`, thermo:() => "top of the liquid", cyl:t => `level of the ${t}`, scale:() => "pointer" };
+  const endOf = (R, q) => END[R.I.type] ? END[R.I.type](q.thing) : "reading";
+  const placeOf = p => p.d === "1" ? (p.e >= 0 ? "ones" : PLACES[p.e]) : "";
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [];
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, tip), w:[] }, o || {}));
+    add("card", "The question", "");
+    if(q.tab === 1 || q.tab === 2){
+      const I = R.I, u = I.u, p = R.p, rs = fu(q.r, u), ps = fu(p, u);
+      if(R.dig){
+        add("display", "The display", `${cap(I.short)} shows ${rs}.`);
+        add("last", "The last digit", `The last digit is in the ${placeOf(p)} place, so the display goes up in steps of ${ps}. That is the precision.`,
+          { w:[`precision = ${NU(p, u)}`] });
+      } else {
+        const lab = D(I.lab), labS = fu(lab, u);
+        if(q.tab === 1){
+          add("scale", "The scale", `${cap(I.short)}. The numbers go up in ${labS}.`);
+          add("zoom", "Between two numbers", `Zoom in between ${decStr(R.labA)} and ${decStr(R.labB)}.`, { dur:1900 });
+          if(S.set.count) add("count", "Count the spaces", `There are ${I.div} spaces between ${decStr(R.labA)} and ${decStr(R.labB)}.`);
+          add("prec", "The precision", `Each space is ${labS} ÷ ${I.div} = ${ps}. The smallest division is the precision of the instrument: ${ps}.`,
+            { w:[`precision = ${N(lab)} ÷ ${I.div} = ${NU(p, u)}`] });
+          add("read", "Read it", `The ${endOf(R, q)} is nearest the ${decStr(q.r)} mark: it reads ${rs}, to the nearest ${ps}.`,
+            { w:[`reading = ${NU(q.r, u)}`] });
+          if(S.set.mis) add("mis", "The tempting mistake", `The precision isn't ${labS}, the gap between the numbers: it is the smallest division, ${ps}.`, { mis:true });
+        } else {
+          add("read", "The reading", `The ${endOf(R, q)} is nearest the ${decStr(q.r)} mark: it reads ${rs}. The marks are ${ps} apart: that is the precision.`,
+            { dur:1900, w:[`reading = ${NU(q.r, u)}`, `precision = ${NU(p, u)}`] });
+        }
+      }
+      if(q.tab === 2){
+        const as = fu(R.a, u);
+        add("where", "Where could the true value be?", R.dig ? `The display shows the nearest step: anything from ${decStr(R.lo)} up to ${decStr(R.hi)} ${u === "°C" ? "°C" : u} shows ${decStr(q.r)}.` :
+          `Anything nearer ${decStr(q.r)} than the marks either side reads as ${decStr(q.r)}: from halfway down to halfway up.`, { dur:1600 });
+        if(S.set.tryit) add("try", "Try it", R.dig ? `Change the true value anywhere in the shaded part: the display still shows ${rs}.` : `Move the ${endOf(R, q)} anywhere in the shaded part: it still reads ${rs}.`, { live:true, dur:4200 });
+        add("abs", "Absolute error", `The true value is at most half a division from the reading: absolute error = ½ × precision = ½ × ${ps} = ${as}.`,
+          { w:[`absolute error = ${HALF} × ${N(p)} = ${NU(R.a, u)}`] });
+        if(S.set.lim) add("lim", "Between", `So it is ${decStr(q.r)} ± ${as}: between ${fu(R.lo, u)} and ${fu(R.hi, u)}.`,
+          { w:[`${N(q.r)} ± ${NU(R.a, u)}`, { note:`between ${decStr(R.lo)} and ${decStr(R.hi)} ${u}` }] });
+        if(S.set.mis) add("mis", "The tempting mistake", `The absolute error isn't the whole division (${ps}): the true value is never more than half a division from the mark.`, { mis:true });
+      }
+    } else if(q.kind === "compare"){
+      const c = R.c, u = c.u, A = R.A, B = R.B, an = c.a.name, bn = c.b.name;
+      const same = sameD(A.a, B.a);
+      add("abs", "The absolute errors", same ? `Both use the same precision, ${fu(A.p, u)}, so both have absolute error ½ × ${fu(A.p, u)} = ${fu(A.a, u)}.` :
+        `${cap(an)}: ½ × ${fu(A.p, u)} = ${fu(A.a, u)}. ${cap(bn)}: ½ × ${fu(B.p, u)} = ${fu(B.a, u)}.`,
+        { w:[`<span class="wt">${an}</span>${NU(A.r, u)} ± ${NU(A.a, u)}`, `<span class="wt">${bn}</span>${NU(B.r, u)} ± ${NU(B.a, u)}`] });
+      add("whole", "Each measurement is 100%", `Each measurement is the whole: 100%. The absolute error is a part of it.`);
+      add("zoom", "Zoom in to the errors", `Zoom in on both, to the same percentage scale.`, { dur:1900 });
+      add("pct", "Percentage errors", `${cap(an)}: ${decStr(A.a)} ÷ ${decStr(A.r)} × 100% ${A.pct.exact ? "=" : "≈"} ${A.pct.s}%. ${cap(bn)}: ${decStr(B.a)} ÷ ${decStr(B.r)} × 100% ${B.pct.exact ? "=" : "≈"} ${B.pct.s}%.`,
+        { w:[`<span class="wt">${an}</span>${N(A.a)} ÷ ${N(A.r)} × 100% ${A.pct.exact ? "=" : "≈"} ${NUM(A.pct.s)}%`, `<span class="wt">${bn}</span>${N(B.a)} ÷ ${N(B.r)} × 100% ${B.pct.exact ? "=" : "≈"} ${NUM(B.pct.s)}%`] });
+      const win = R.better === "A" ? an : bn;
+      add("verdict", "Which is more accurate?", `The smaller percentage error is the more accurate measurement: ${win}.${same ? " Both have the same absolute error, but it is a much smaller part of the bigger measurement." : " The finer instrument has the smaller error."}`,
+        { w:[`more accurate: <b>${win}</b>`] });
+    } else {
+      const u = R.u, p = R.p, ps = fu(p, u), as = fu(R.a, u);
+      const src = q.kind === "given" ? `Measured to the nearest ${ps}` : `${cap(R.I.name)}`;
+      add("abs", "Absolute error", `${src}: the precision is ${ps}, so absolute error = ½ × ${ps} = ${as}.`,
+        { w:[`absolute error = ${HALF} × ${N(p)} = ${NU(R.a, u)}`] });
+      add("whole", "The whole measurement is 100%", `${fu(q.r, u)} is the whole measurement: 100%.`);
+      add("zoom", "Zoom in to the absolute error", `${as} is a small part of ${fu(q.r, u)}. What percentage of it?`, { dur:1900 });
+      const eq = R.pct.exact ? "=" : "≈";
+      add("pct", "Percentage error", `Percentage error = absolute error ÷ measurement × 100% = ${decStr(R.a)} ÷ ${decStr(q.r)} × 100% ${eq} ${R.pct.s}%${R.pct.exact ? "" : " (to 2 decimal places)"}.`,
+        { w:[`percentage error = ${N(R.a)} ÷ ${N(q.r)} × 100%`, `${eq} ${NUM(R.pct.s)}%`] });
+      if(S.set.mis){
+        const big = pctOf(q.r, R.a);
+        add("mis", "The tempting mistake", `Dividing the other way, ${decStr(q.r)} ÷ ${decStr(R.a)} × 100% = ${big.s}%: far too big. The error is a small part of the measurement, so divide the error by the measurement.`, { mis:true });
+      }
+    }
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = [];
+    ST.forEach((s, i) => s.w.forEach(h => WL.push(typeof h === "string" ? { h, s:i } : { h:h.note, s:i, cls:"noteL" })));
+  }
+
+  /* ---------------- the question card ---------------- */
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M5 8v3M8 8v2M11 8v3M14 8v2M17 8v3M20 8v2"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20M6 12v6M18 12v6"/><rect x="9" y="11" width="6" height="8" rx="1" fill="currentColor" opacity=".25"/><path d="M12 5v6M10 7l2-2 2 2"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5 5 19"/></svg>`
+  };
+  const SHORT = { ruler:"Ruler", thermo:"Thermometer", cyl:"Cylinder or jug", scale:"Scale", digital:"Digital", one:"From an instrument", given:"Given precision", compare:"Which is more accurate?" };
+  function cardParts(){
+    const q = S.q, R = S.R;
+    if(q.tab === 1 || q.tab === 2){
+      const what = R.dig ? `${cap(q.thing)}, measured with ${R.I.short}` : R.I.type === "cyl" ? `${cap(q.thing)} in ${R.I.short}` : R.I.type === "thermo" ? `The temperature of ${q.thing}, on ${R.I.short}` : `${cap(q.thing.replace(/^(a|an|some) /, m => m.toLowerCase()))}, measured with ${R.I.short}`;
+      return q.tab === 1 ? { t:"What is the precision?", s:"Find the smallest division", slot:what, word:true, note:"What is the precision of the instrument, and what does it read?" } :
+        { t:"What is the absolute error?", s:"Half the smallest division", slot:what, word:true, note:"How far could the true value be from the reading?" };
+    }
+    if(q.kind === "compare") return { t:"Which is more accurate?", s:"Compare the percentage errors", slot:R.c.t, word:true, note:`${cap(R.c.a.name)}: ${fu(q.ra, R.c.u)}. ${cap(R.c.b.name)}: ${fu(q.rb, R.c.u)}.` };
+    if(q.kind === "given") return { t:"What is the percentage error?", s:"Absolute error ÷ measurement × 100%", slot:`${R.g.what} is measured as ${fu(q.r, R.u)}, to the nearest ${fu(q.p, R.u)}.`, word:true, note:"Give it to 2 decimal places." };
+    return { t:"What is the percentage error?", s:"Absolute error ÷ measurement × 100%", slot:`${cap(q.thing.replace(/^(a|an|some) /, m => m.toLowerCase()))} measures ${fu(q.r, R.u)} on ${R.I.name}.`, word:true, note:"Give it to 2 decimal places." };
+  }
+
+  /* =====================================================================
+     THE BOARD
+     A frame is a list of keyed sprites; between steps, sprites with the same key glide, new ones fade in and
+     old ones fade out, so Back plays every move in reverse. The camera is a sprite too: zooming keeps the
+     number at its place on the screen while the width shrinks at a steady rate.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16 };
+  const COL = { pw:"#1d4ed8", fr:"#c2410c", ans:"#15803d", ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", line:"#334155", est:"#db2777",
+    to:"#7c3aed", faint:"#cbd5e1", amber:"#b45309" };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(320, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.12, l:1.26 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 21), 11, 30) * fz;
+    G.x0 = Math.max(26, W * .055); G.w = W - 2 * G.x0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const xOfV = (v, cam) => G.x0 + (v - cam.L) / (cam.R - cam.L) * G.w;
+
+  /* ---------------- text: ^{…} index, [f]…[/] orange, [p]…[/] blue, [g] green, [m] muted, [e] pink, [t] purple, [a] amber ---------------- */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CC = { f:COL.fr, p:COL.pw, g:COL.ans, m:COL.soft, e:COL.est, t:COL.to, k:COL.ink, a:COL.amber };
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "";
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = col ? ` fill="${CC[col]}"` : "";
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && /^\[[fpgmetka]\]/.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const visLen = s => String(s).replace(/\^\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .66))).replace(/\[[fpgmetka/]\]/g, "").length;
+
+  /* ---------------- sprites and blending ---------------- */
+  const NUMK = ["x", "y", "x1", "y1", "x2", "y2", "ex", "ex1", "ex2", "w", "r", "o", "fs", "sw", "s", "cs", "lift", "tv", "bandA", "bandB", "bo"];
+  function blendCam(a, b, e){
+    const wa = a.R - a.L, wb = b.R - b.L;
+    if(b.ax == null || Math.abs(Math.log(wa / wb)) < .05) return { t:"cam", k:"cam", L:lerp(a.L, b.L, e), R:lerp(a.R, b.R, e), ax:b.ax };
+    const fa = (b.ax - a.L) / wa, fb = (b.ax - b.L) / wb, w = Math.exp(lerp(Math.log(wa), Math.log(wb), e)), f = lerp(fa, fb, e);
+    return { t:"cam", k:"cam", L:b.ax - f * w, R:b.ax - f * w + w, ax:b.ax };
+  }
+  function blend(A, B, e, live){
+    const out = [], mapA = new Map(), mapB = new Map();
+    A.forEach(s => mapA.set(s.k, s)); B.forEach(s => mapB.set(s.k, s));
+    const fin = seg(e, .38, 1), fout = 1 - seg(e, 0, .45);
+    A.forEach(a => { if(!mapB.has(a.k)) out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * fout })); });
+    B.forEach(b => {
+      const a = mapA.get(b.k);
+      if(!a){ out.push(Object.assign({}, b, { o:(b.o == null ? 1 : b.o) * fin })); return; }
+      if(b.t === "cam"){ out.push(blendCam(a, b, e)); return; }
+      if(live){ out.push(b); return; }
+      const m = Object.assign({}, b);
+      NUMK.forEach(p => { if(typeof a[p] === "number" && typeof b[p] === "number") m[p] = lerp(a[p], b[p], e); });
+      if(a.o == null && typeof b.o === "number") m.o = lerp(1, b.o, e);
+      if(typeof a.o === "number" && b.o == null) m.o = lerp(a.o, 1, e);
+      if(a.h !== b.h && typeof b.h === "string"){ m.h2 = a.h; m.mix = e; }
+      if(b.t === "strip" && a.t === "strip"){ m.a = a; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  function sceneAt(k, pr){
+    const q = S.q;
+    if(!q) return [];
+    return q.tab === 3 ? (q.kind === "compare" ? sceneCompare(k) : scenePct(k)) : sceneInst(k, pr);
+  }
+  function frame(){
+    const k = S.step, cur = ST[k] || {};
+    const B = sceneAt(k, cur.live ? S.pr : 1);
+    if(k === 0 || S.pr >= 1) return B;
+    return blend(sceneAt(k - 1, 1), B, ease(S.pr), !!cur.live);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function oneText(x, y, h, fs, a, cls, c, op, wt){
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}" fill="${c}"${wt ? ` font-weight="${wt}"` : ""} opacity="${op.toFixed(3)}">${tsp(h)}</text>`;
+  }
+  function renderSprite(s, cam){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    let xx = s.ex != null ? xOfV(s.ex, cam) : (s.x || 0);
+    switch(s.t){
+      case "ln": {
+        const x1 = s.ex1 != null ? xOfV(s.ex1, cam) : s.x1, x2 = s.ex2 != null ? xOfV(s.ex2, cam) : s.x2;
+        return `<line x1="${x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c || COL.line}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      }
+      case "ci": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="${s.c || "none"}"${s.sc ? ` stroke="${s.sc}" stroke-width="${s.sw || 2}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      case "tx": {
+        const a = s.a || "middle", cls = s.cls || "mt";
+        let fs = s.fs || G.u;
+        if(s.fit) fs = Math.min(fs, (G.W - 12) / (visLen(s.h) * (cls === "ui" ? .58 : .55)));
+        if(a === "middle"){ const hw = visLen(s.h) * fs * (cls === "ui" ? .3 : .28); xx = clamp(xx, hw + 4, G.W - hw - 4); }
+        if(s.h2 != null && s.mix != null && s.mix < 1) return oneText(xx, s.y, s.h2, fs, a, cls, s.c || COL.ink, o * (1 - seg(s.mix, 0, .5)), s.wt) + oneText(xx, s.y, s.h, fs, a, cls, s.c || COL.ink, o * seg(s.mix, .5, 1), s.wt);
+        return oneText(xx, s.y, s.h, fs, a, cls, s.c || COL.ink, o, s.wt);
+      }
+      case "pt": {
+        /* a point on the line: a dot, a stem and a label above (or below) */
+        const u = G.u, up = s.below ? -1 : 1, top = s.y - up * (s.lift || u * 2.2), c = s.c || COL.fr;
+        let h = `<g opacity="${o.toFixed(3)}">`;
+        h += `<line x1="${xx.toFixed(1)}" y1="${(s.y - up * u * .4).toFixed(1)}" x2="${xx.toFixed(1)}" y2="${(top + up * u * .5).toFixed(1)}" stroke="${c}" stroke-width="1.6"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>`;
+        h += `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${(u * (s.r || .36)).toFixed(1)}" fill="${s.hollow ? "#fff" : c}" stroke="${c}" stroke-width="2"/>`;
+        const fs = s.fs || u * 1.15, hw = visLen(s.h || "") * fs * .28, sd = s.side || 0;
+        const an = sd < 0 ? "end" : sd > 0 ? "start" : "middle", lx = sd ? xx + sd * u * .35 : clamp(xx, hw + 4, G.W - hw - 4);
+        if(s.h) h += (s.h2 != null && s.mix != null && s.mix < 1 && s.h2 !== s.h) ?
+          oneText(lx, top + (up < 0 ? fs * .8 : 0), s.h2, fs, an, "mt", COL.ink, 1 - seg(s.mix, 0, .5)) + oneText(lx, top + (up < 0 ? fs * .8 : 0), s.h, fs, an, "mt", COL.ink, seg(s.mix, .5, 1)) :
+          oneText(lx, top + (up < 0 ? fs * .8 : 0), s.h, fs, an, "mt", COL.ink, 1);
+        if(s.lab){ const fl = u * .78, lw = s.lab.length * fl * .3, ly = top - up * fs * 1.05 + (up < 0 ? fs * .8 + fl * .9 : 0); h += oneText(sd ? lx : clamp(xx, lw + 4, G.W - lw - 4), ly, s.lab, fl, an, "ui", c, 1); }
+        return h + `</g>`;
+      }
+      case "dim": {
+        /* a distance: a line with end ticks between two values, its size written under it */
+        const x1 = xOfV(s.ex1, cam), x2 = xOfV(s.ex2, cam), y = s.y, c = s.c || COL.muted, t = G.u * .45;
+        let h = `<g opacity="${o.toFixed(3)}" stroke="${c}" stroke-width="2" stroke-linecap="round">`;
+        h += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}"/><line x1="${x1.toFixed(1)}" y1="${y - t}" x2="${x1.toFixed(1)}" y2="${y + t}"/><line x1="${x2.toFixed(1)}" y1="${y - t}" x2="${x2.toFixed(1)}" y2="${y + t}"/></g>`;
+        if(s.h && Math.abs(x2 - x1) > G.u * .6) h += oneText((x1 + x2) / 2, y + G.u * 1.25, s.h, G.u * .95, "middle", "mt", c, o);
+        return h;
+      }
+      case "nl": return drawNL(s, cam, o);
+      case "inst": return drawInst(s, cam, o);
+      case "digi": return drawDigi(s, o);
+      case "io": return drawIO(s, cam, o);
+      case "strip": return drawStrip(s, o);
+      case "calc": {
+        const fs = s.fs || G.u * 1.3, w = (s.h.length * .62 + 1.6) * fs, h = fs * 1.9;
+        return `<g opacity="${o.toFixed(3)}"><rect x="${(xx - w / 2).toFixed(1)}" y="${(s.y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * .3).toFixed(1)}" fill="#1e293b"/>` +
+          `<rect x="${(xx - w / 2 + fs * .25).toFixed(1)}" y="${(s.y - h / 2 + fs * .25).toFixed(1)}" width="${(w - fs * .5).toFixed(1)}" height="${(h - fs * .5).toFixed(1)}" rx="${(fs * .18).toFixed(1)}" fill="#cbd5c0"/>` +
+          `<text x="${(xx + w / 2 - fs * .55).toFixed(1)}" y="${(s.y + fs * .36).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" fill="#0f172a">${esc(s.h)}</text></g>`;
+      }
+    }
+    return "";
+  }
+  /* the number line: a tick at every power-of-ten step that is far enough apart to see, fading in as the camera zooms */
+  const tickStr = (i, t) => fixStr(mkD(i < 0 ? -1 : 1, String(Math.abs(i)), t), Math.max(0, -t));
+  function drawNL(s, cam0, o){
+    const sc = s.sc || 1, cam = { L:cam0.L * sc, R:cam0.R * sc };
+    const y = s.y, u = G.u, w = cam.R - cam.L, ppu = G.w / w;
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    h += `<line x1="${G.x0 - u * .6}" y1="${y}" x2="${G.x0 + G.w + u * .6}" y2="${y}" stroke="${COL.line}" stroke-width="2.2" stroke-linecap="round"/>`;
+    h += `<path d="M${G.x0 + G.w + u * .6 - 1} ${y - 6} l8 6 -8 6" fill="none" stroke="${COL.line}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const tTop = Math.ceil(Math.log10(w)) + 1;
+    let t = tTop;
+    const drawn = [];
+    for(; t > tTop - 8; t--){
+      const step = Math.pow(10, t), sp = step * ppu;
+      if(sp < 6) break;
+      const a = clamp((sp - 6) / 14, 0, 1), th = clamp(sp / 9, 4, 15);
+      const i0 = Math.ceil(cam.L / step - 1e-9), i1 = Math.floor(cam.R / step + 1e-9);
+      if(i1 - i0 > 400) continue;
+      const fsl = u * .8, showLab = s.labels !== false;
+      for(let i = i0; i <= i1; i++){
+        if(drawn.length && i % 10 === 0) continue;   /* drawn already at a bigger step */
+        const v = i * step, x = G.x0 + (v - cam.L) * ppu;
+        h += `<line x1="${x.toFixed(1)}" y1="${(y - th).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + th).toFixed(1)}" stroke="${COL.line}" stroke-width="${sp > 60 ? 2 : 1.4}" opacity="${a.toFixed(3)}"/>`;
+        if(showLab){
+          const str = tickStr(i, t) + (s.suf || ""), lw = str.length * fsl * .56;
+          const la = clamp((sp - lw - 3) / 12, 0, 1) * a;
+          if(la > .02 && !(s.skip || []).some(hv => Math.abs(hv - v) < step * 1e-6)) h += `<text x="${x.toFixed(1)}" y="${(y + th + fsl * 1.15).toFixed(1)}" font-size="${fsl.toFixed(1)}" text-anchor="middle" class="mt" fill="${COL.line}" opacity="${la.toFixed(3)}">${esc(str)}</text>`;
+        }
+      }
+      drawn.push(t);
+    }
+    return h + `</g>`;
+  }
+  /* a strip of digit tiles: fill and ink per tile, a ring, a number over a tile, brackets under groups */
+  function stripGeom(s){
+    const cs = s.cs, ws = s.chars.map(c => c === "." ? cs * .42 : cs);
+    const tot = ws.reduce((a, b) => a + b, 0);
+    let x0 = s.ai != null ? s.ax - ws.slice(0, s.ai).reduce((a, b) => a + b, 0) - ws[s.ai] / 2 : s.x - tot / 2;
+    const xs = []; ws.forEach(w => { xs.push(x0 + w / 2); x0 += w; });
+    return { xs, ws, tot };
+  }
+  function drawStrip(s, o){
+    const g = stripGeom(s), cs = s.cs, y = s.y, u = G.u;
+    const A = s.a && s.mix != null && s.mix < 1 ? s.a : null, e = A ? s.mix : 1;
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    s.chars.forEach((c, i) => {
+      const x = g.xs[i], w = g.ws[i];
+      if(c === "."){ h += `<circle cx="${x.toFixed(1)}" cy="${(y + cs * .3).toFixed(1)}" r="${(cs * .07).toFixed(1)}" fill="${COL.ink}"/>`; return; }
+      const fill = s.fill[i] || "#fff", ink = s.ink[i] || COL.ink;
+      h += `<rect x="${(x - w * .44).toFixed(1)}" y="${(y - cs * .55).toFixed(1)}" width="${(w * .88).toFixed(1)}" height="${(cs * 1.1).toFixed(1)}" rx="${(cs * .14).toFixed(1)}" fill="${fill}" stroke="${s.ring && s.ring[i] ? s.ring[i] : COL.faint}" stroke-width="${s.ring && s.ring[i] ? 3 : 1.3}"/>`;
+      h += `<text x="${x.toFixed(1)}" y="${(y + cs * .3).toFixed(1)}" font-size="${(cs * .78).toFixed(1)}" text-anchor="middle" class="mt" fill="${ink}" font-weight="700">${esc(c)}</text>`;
+      if(s.nums && s.nums[i]) h += `<text x="${x.toFixed(1)}" y="${(y - cs * .78).toFixed(1)}" font-size="${(cs * .36).toFixed(1)}" text-anchor="middle" class="ui" fill="${COL.pw}">${esc(s.nums[i])}</text>`;
+    });
+    (s.under || []).forEach(b => {
+      const x1 = g.xs[b.i0] - g.ws[b.i0] * .42, x2 = g.xs[b.i1] + g.ws[b.i1] * .42, yb = y + cs * .78;
+      h += `<path d="M${x1.toFixed(1)} ${yb.toFixed(1)} v${(cs * .18).toFixed(1)} H${x2.toFixed(1)} v${(-cs * .18).toFixed(1)}" fill="none" stroke="${b.c}" stroke-width="2" stroke-linejoin="round"/>`;
+      const lines = String(b.lab || "").split("\n"), fl = Math.min(u * .78, cs * .34);
+      lines.forEach((ln, j) => {
+        const lw = ln.length * fl * .3, cx = clamp((x1 + x2) / 2, lw + 4, G.W - lw - 4);
+        h += `<text x="${cx.toFixed(1)}" y="${(yb + cs * .18 + fl * (1.25 + 1.15 * j)).toFixed(1)}" font-size="${fl.toFixed(1)}" text-anchor="middle" class="ui" fill="${b.c}">${esc(ln)}</text>`;
+      });
+    });
+    if(s.unit) h += `<text x="${(g.xs[g.xs.length - 1] + g.ws[g.ws.length - 1] / 2 + cs * .3).toFixed(1)}" y="${(y + cs * .28).toFixed(1)}" font-size="${(cs * .6).toFixed(1)}" text-anchor="start" class="ui" fill="${COL.muted}">${esc(s.unit)}</text>`;
+    return h + `</g>`;
+  }
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame(), cam = sp.find(s => s.t === "cam") || { L:0, R:10 };
+    let h = "";
+    sp.forEach(s => { if(s.t !== "cam") h += renderSprite(s, cam); });
+    if(h !== lastSvg){ $("board").innerHTML = h; lastSvg = h; }
+    G.cam = cam;
+  }
+
+
+  /* =====================================================================
+     THE INSTRUMENTS
+     Ruler, thermometer and scale lie along the board; a measuring cylinder or jug stands up. The camera is in the
+     instrument's own units, so zooming in on a mark is the same blended camera as everywhere else.
+     ===================================================================== */
+  function instLay(I){
+    const u = G.u, L = { or:I.type === "cyl" ? "v" : "h" };
+    if(L.or === "h"){
+      if(I.type === "ruler"){ L.yE = G.H * .5; L.hb = u * 3.6; L.top = L.yE; L.bot = L.yE + L.hb; }
+      else if(I.type === "thermo"){ L.ty = G.H * .44; L.th = u * 1.4; L.yE = L.ty + L.th / 2 + 2; L.hb = u * 3; L.top = L.ty - L.th / 2; L.bot = L.yE + L.hb; }
+      else { L.yE = G.H * .5; L.hb = u * 3.4; L.top = L.yE; L.bot = L.yE + L.hb; }
+      L.lab = L.yE + L.hb * .62 + u * .55;
+    } else {
+      L.Y0 = G.H * .9; L.Y1 = G.H * .08; L.cw = Math.min(G.W * .16, u * 7); L.cx = G.W * .5; L.xE = L.cx - L.cw / 2; L.xR = L.cx + L.cw / 2;
+    }
+    return L;
+  }
+  const yOfV = (v, cam, L) => L.Y0 - (v - cam.L) / (cam.R - cam.L) * (L.Y0 - L.Y1);
+  const posV = (v, cam, L) => L.or === "h" ? xOfV(v, cam) : yOfV(v, cam, L);
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* the ticks: every division, longer at the labelled marks (and at the halfway mark when there are 10 divisions) */
+  function ticksOf(I, cam, L, hl, readV){
+    const u = G.u, lab = parseFloat(I.lab), d = lab / I.div, lo = I.lo, hi = I.hi;
+    const a = Math.max(lo, Math.min(cam.L, cam.R)), b = Math.min(hi, Math.max(cam.L, cam.R));
+    const n0 = Math.ceil((a - lo) / d - 1e-9), n1 = Math.floor((b - lo) / d + 1e-9);
+    const spPx = Math.abs(posV(lo + d, cam, L) - posV(lo, cam, L)), labPx = spPx * I.div;
+    let h = "";
+    if(spPx < 1.6 || n1 - n0 > 1500) return { h, spPx };
+    const fsl = cl(labPx * .32, u * .62, u * 1.05);
+    for(let n = n0; n <= n1; n++){
+      const v = lo + n * d, major = n % I.div === 0, mid = I.div % 2 === 0 && I.div >= 10 && n % (I.div / 2) === 0 && !major;
+      const ln = (major ? .6 : mid ? .45 : .3) * (L.or === "h" ? L.hb : L.cw * .9);
+      const P = posV(v, cam, L), isHl = hl && hl.some(x => Math.abs(x - v) < d * 1e-6), isR = readV != null && Math.abs(readV - v) < d * 1e-6;
+      const c = isR ? COL.ans : isHl ? COL.pw : COL.line, sw = isR || isHl ? 3 : major ? 1.8 : 1.2;
+      if(L.or === "h") h += `<line x1="${P.toFixed(1)}" y1="${L.yE.toFixed(1)}" x2="${P.toFixed(1)}" y2="${(L.yE + ln).toFixed(1)}" stroke="${c}" stroke-width="${sw}"/>`;
+      else h += `<line x1="${L.xE.toFixed(1)}" y1="${P.toFixed(1)}" x2="${(L.xE + ln * .5).toFixed(1)}" y2="${P.toFixed(1)}" stroke="${c}" stroke-width="${sw}"/>`;
+      if(major || (isHl && !major)){
+        const txt = decStr(D(String(Math.round(v * 1e6) / 1e6)));
+        if(labPx > txt.length * fsl * .6 + 6 || isHl){
+          const f2 = isHl ? fsl * 1.25 : fsl;
+          if(L.or === "h") h += `<text x="${P.toFixed(1)}" y="${(L.lab + (isHl ? f2 * .2 : 0)).toFixed(1)}" font-size="${f2.toFixed(1)}" text-anchor="middle" class="mt" fill="${isHl ? COL.pw : COL.line}"${isHl ? ' font-weight="800"' : ""}>${esc(txt)}</text>`;
+          else h += `<text x="${(L.xE - u * .45).toFixed(1)}" y="${(P + f2 * .35).toFixed(1)}" font-size="${f2.toFixed(1)}" text-anchor="end" class="mt" fill="${isHl ? COL.pw : COL.line}"${isHl ? ' font-weight="800"' : ""}>${esc(txt)}</text>`;
+        }
+      }
+    }
+    return { h, spPx };
+  }
+  function drawInst(s, cam, o){
+    const I = s.I, L = instLay(I), u = G.u, tv = s.tv;
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    if(L.or === "h"){
+      const x0 = cl(xOfV(I.lo, cam) - (I.type === "thermo" ? u * 2.2 : u * .8), -60, G.W + 60), x1 = cl(xOfV(I.hi, cam) + u * .8, -60, G.W + 60);
+      if(I.type === "ruler"){
+        h += `<rect x="${x0.toFixed(1)}" y="${L.yE.toFixed(1)}" width="${Math.max(0, x1 - x0).toFixed(1)}" height="${L.hb.toFixed(1)}" rx="${(u * .3).toFixed(1)}" fill="#fef3c7" stroke="#d6b25e" stroke-width="1.5"/>`;
+        /* the thing being measured, from 0 to its end */
+        const a = cl(xOfV(0, cam), -60, G.W + 60), b = cl(xOfV(tv, cam), -60, G.W + 60), yo = L.yE - u * 1.9;
+        if(b > -50) h += `<rect x="${a.toFixed(1)}" y="${yo.toFixed(1)}" width="${Math.max(0, b - a).toFixed(1)}" height="${(u * 1.45).toFixed(1)}" rx="${(u * .35).toFixed(1)}" fill="#a5b4fc" stroke="#4338ca" stroke-width="1.6"/>`;
+        if(b > -50 && b < G.W + 50) h += `<line x1="${b.toFixed(1)}" y1="${(yo - u * .4).toFixed(1)}" x2="${b.toFixed(1)}" y2="${(L.yE + L.hb).toFixed(1)}" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+        if(s.thing && a > -40) h += `<text x="${clamp(a + u * .5, 8, G.W - 8).toFixed(1)}" y="${(yo - u * .35).toFixed(1)}" font-size="${(u * .85).toFixed(1)}" class="ui" fill="#4338ca">${esc(s.thing)}</text>`;
+      } else if(I.type === "thermo"){
+        const bx = xOfV(I.lo, cam) - u * 1.6;
+        h += `<rect x="${(bx).toFixed(1)}" y="${(L.ty - L.th / 2).toFixed(1)}" width="${Math.max(0, x1 - bx).toFixed(1)}" height="${L.th.toFixed(1)}" rx="${(L.th / 2).toFixed(1)}" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>`;
+        if(bx > -80) h += `<circle cx="${bx.toFixed(1)}" cy="${L.ty.toFixed(1)}" r="${(L.th * .95).toFixed(1)}" fill="#ef4444" stroke="#64748b" stroke-width="1.6"/>`;
+        const b = cl(xOfV(tv, cam), -60, G.W + 60);
+        h += `<rect x="${cl(bx, -60, G.W).toFixed(1)}" y="${(L.ty - L.th * .28).toFixed(1)}" width="${Math.max(0, b - cl(bx, -60, G.W)).toFixed(1)}" height="${(L.th * .56).toFixed(1)}" fill="#ef4444"/>`;
+        h += `<rect x="${(x0 - 4).toFixed(1)}" y="${(L.yE).toFixed(1)}" width="${Math.max(0, x1 - x0 + 8).toFixed(1)}" height="${L.hb.toFixed(1)}" fill="#fff" opacity=".0"/>`;
+      } else {
+        h += `<rect x="${x0.toFixed(1)}" y="${L.yE.toFixed(1)}" width="${Math.max(0, x1 - x0).toFixed(1)}" height="${L.hb.toFixed(1)}" rx="${(u * .3).toFixed(1)}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>`;
+        const b = xOfV(tv, cam);
+        if(b > -40 && b < G.W + 40) h += `<path d="M${b.toFixed(1)} ${(L.yE + 1).toFixed(1)} l${(-u * .55).toFixed(1)} ${(-u * .9).toFixed(1)} h${(u * 1.1).toFixed(1)} z" fill="#dc2626"/><line x1="${b.toFixed(1)}" y1="${(L.yE - u * .9).toFixed(1)}" x2="${b.toFixed(1)}" y2="${(L.yE - u * 2.4).toFixed(1)}" stroke="#dc2626" stroke-width="2"/>`;
+        if(s.thing) h += `<text x="${clamp(b, u * 4, G.W - u * 4).toFixed(1)}" y="${(L.yE - u * 2.8).toFixed(1)}" font-size="${(u * .85).toFixed(1)}" text-anchor="middle" class="ui" fill="#dc2626">${esc(s.thing)}</text>`;
+      }
+    } else {
+      const yb = cl(yOfV(I.lo, cam, L), 2, G.H - 2), yt = cl(yOfV(I.hi, cam, L) - u, 2, G.H - 2), yl = cl(yOfV(tv, cam, L), 2, G.H - 2);
+      h += `<rect x="${L.xE.toFixed(1)}" y="${yl.toFixed(1)}" width="${L.cw.toFixed(1)}" height="${Math.max(0, yb - yl).toFixed(1)}" fill="#bfdbfe"/>`;
+      h += `<line x1="${L.xE.toFixed(1)}" y1="${yl.toFixed(1)}" x2="${L.xR.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="#2563eb" stroke-width="2.4"/>`;
+      const base = yOfV(I.lo, cam, L) <= G.H - 2;
+      h += `<path d="M${L.xE.toFixed(1)} ${yt.toFixed(1)} V${yb.toFixed(1)}${base ? ` H${L.xR.toFixed(1)}` : ` M${L.xR.toFixed(1)} ${yb.toFixed(1)}`} V${yt.toFixed(1)}" fill="none" stroke="#475569" stroke-width="2.2"/>`;
+      if(s.thing && yl > 0) h += `<text x="${(L.xR + u * .6).toFixed(1)}" y="${(yl + u * .35).toFixed(1)}" font-size="${(u * .85).toFixed(1)}" class="ui" fill="#2563eb">${esc(s.thing)}</text>`;
+    }
+    h += ticksOf(I, cam, L, s.hl, s.readV).h;
+    if(I.type === "thermo" && s.unit !== false) h += `<text x="${(G.W - u * .5).toFixed(1)}" y="${(L.ty - L.th).toFixed(1)}" font-size="${(u * .8).toFixed(1)}" text-anchor="end" class="ui" fill="${COL.muted}">°C</text>`;
+    else if(s.unit !== false) h += L.or === "h" ? `<text x="${(G.W - u * .5).toFixed(1)}" y="${(L.bot + u * 1.1).toFixed(1)}" font-size="${(u * .8).toFixed(1)}" text-anchor="end" class="ui" fill="${COL.muted}">${esc(I.u)}</text>` :
+      `<text x="${(L.xE - u * .45).toFixed(1)}" y="${(L.Y1 - u * .2).toFixed(1)}" font-size="${(u * .8).toFixed(1)}" text-anchor="end" class="ui" fill="${COL.muted}">${esc(I.u)}</text>`;
+    return h + `</g>`;
+  }
+  /* overlays on the instrument: a shaded band, a number in a space, a distance, a label at a value */
+  function drawIO(s, cam, o){
+    const I = S.R.I, L = instLay(I), u = G.u;
+    let h = "";
+    if(s.io === "band"){
+      const a = posV(s.v1, cam, L), b = posV(s.v2, cam, L);
+      if(L.or === "h") h = `<rect x="${Math.min(a, b).toFixed(1)}" y="${(L.top - u * .2).toFixed(1)}" width="${Math.abs(b - a).toFixed(1)}" height="${(L.bot - L.top + u * .4).toFixed(1)}" fill="${s.c}" opacity="${(.22 * o).toFixed(3)}"/>` +
+        `<line x1="${a.toFixed(1)}" y1="${(L.top - u * .4).toFixed(1)}" x2="${a.toFixed(1)}" y2="${(L.bot + u * .4).toFixed(1)}" stroke="${s.c}" stroke-width="2" stroke-dasharray="5 4" opacity="${o.toFixed(3)}"/>` +
+        `<line x1="${b.toFixed(1)}" y1="${(L.top - u * .4).toFixed(1)}" x2="${b.toFixed(1)}" y2="${(L.bot + u * .4).toFixed(1)}" stroke="${s.c}" stroke-width="2" stroke-dasharray="5 4" opacity="${o.toFixed(3)}"/>`;
+      else h = `<rect x="${(L.xE - u * 3.5).toFixed(1)}" y="${Math.min(a, b).toFixed(1)}" width="${(L.cw + u * 3.5).toFixed(1)}" height="${Math.abs(b - a).toFixed(1)}" fill="${s.c}" opacity="${(.22 * o).toFixed(3)}"/>` +
+        [a, b].map(y => `<line x1="${(L.xE - u * 3.5).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(L.xR + u * .4).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${s.c}" stroke-width="2" stroke-dasharray="5 4" opacity="${o.toFixed(3)}"/>`).join("");
+    } else if(s.io === "num"){
+      const P = posV(s.v, cam, L);
+      h = L.or === "h" ? oneText(P, L.bot + u * 1.25, s.h, u * .85, "middle", "ui", s.c || COL.to, o) : oneText(L.xR + u * .7, P + u * .3, s.h, u * .85, "start", "ui", s.c || COL.to, o);
+    } else if(s.io === "dim"){
+      const a = posV(s.v1, cam, L), b = posV(s.v2, cam, L), c = s.c, t = u * .4;
+      if(L.or === "h"){
+        const y = L.bot + u * (s.row || 2.6);
+        h = `<g stroke="${c}" stroke-width="2" opacity="${o.toFixed(3)}"><line x1="${a.toFixed(1)}" y1="${y}" x2="${b.toFixed(1)}" y2="${y}"/><line x1="${a.toFixed(1)}" y1="${y - t}" x2="${a.toFixed(1)}" y2="${y + t}"/><line x1="${b.toFixed(1)}" y1="${y - t}" x2="${b.toFixed(1)}" y2="${y + t}"/></g>`;
+        if(s.h) h += oneText((a + b) / 2, y + u * 1.25, s.h, u * .95, "middle", "mt", c, o);
+      } else {
+        const x = L.xR + u * (s.row || 3.2);
+        h = `<g stroke="${c}" stroke-width="2" opacity="${o.toFixed(3)}"><line x1="${x}" y1="${a.toFixed(1)}" x2="${x}" y2="${b.toFixed(1)}"/><line x1="${x - t}" y1="${a.toFixed(1)}" x2="${x + t}" y2="${a.toFixed(1)}"/><line x1="${x - t}" y1="${b.toFixed(1)}" x2="${x + t}" y2="${b.toFixed(1)}"/></g>`;
+        if(s.h) h += oneText(x + u * .5, (a + b) / 2 + u * .3, s.h, u * .95, "start", "mt", c, o);
+      }
+    } else if(s.io === "lab"){
+      const P = posV(s.v, cam, L), fs = s.fs || u * 1.1;
+      if(L.or === "h"){ const y = s.above ? L.top - u * (s.row || 2.7) : L.bot + u * (s.row || 1.3); h = oneText(P, y, s.h, fs, "middle", s.cls || "mt", s.c || COL.ink, o); }
+      else h = oneText(s.left ? L.xE - u * 3.8 : L.xR + u * (s.row || .7), P + fs * .35, s.h, fs, s.left ? "end" : "start", s.cls || "mt", s.c || COL.ink, o);
+    }
+    return h;
+  }
+  /* a digital display */
+  function drawDigi(s, o){
+    const fs = s.fs || G.u * 2.4, txt = s.h, w = (txt.length * .62 + 1.4) * fs, h = fs * 1.7, x = s.x, y = s.y;
+    let out = `<g opacity="${o.toFixed(3)}"><rect x="${(x - w / 2 - fs * .3).toFixed(1)}" y="${(y - h / 2 - fs * .3).toFixed(1)}" width="${(w + fs * .6).toFixed(1)}" height="${(h + fs * .6).toFixed(1)}" rx="${(fs * .35).toFixed(1)}" fill="#334155"/>`;
+    out += `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * .18).toFixed(1)}" fill="#cbd5c0"/>`;
+    const cw = fs * .62, x0 = x + w / 2 - fs * .7 - txt.length * cw;
+    [...txt].forEach((c, i) => {
+      const cx = x0 + (i + .5) * cw;
+      if(s.ring === i) out += `<rect x="${(cx - cw * .5).toFixed(1)}" y="${(y - fs * .62).toFixed(1)}" width="${cw.toFixed(1)}" height="${(fs * 1.2).toFixed(1)}" rx="${(fs * .12).toFixed(1)}" fill="none" stroke="${COL.fr}" stroke-width="3"/>`;
+      out += `<text x="${cx.toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" fill="#0f172a">${esc(c)}</text>`;
+    });
+    out += `<text x="${(x + w / 2 + fs * .6).toFixed(1)}" y="${(y + fs * .3).toFixed(1)}" font-size="${(fs * .55).toFixed(1)}" class="ui" fill="${COL.muted}">${esc(s.u)}</text>`;
+    return out + `</g>`;
+  }
+
+  /* =====================================================================
+     SCENES
+     ===================================================================== */
+  function sceneInst(k, pr){
+    const q = S.q, R = S.R, I = R.I, out = [], at = id => atS(k, id), u = G.u, id = ST[k] ? ST[k].id : "card";
+    const rF = toF(q.r), pF = toF(R.p), aF = toF(R.a);
+    let tv = q.t;
+    if(id === "try" && pr < 1){
+      const amp = .46 * pF, phi = Math.asin(clamp((q.t - rF) / amp, -1, 1));
+      tv = rF + amp * Math.sin(4 * Math.PI * pr + phi);
+    }
+    if(R.dig){
+      const txt = fixStr(q.r, I.dp, false);
+      out.push({ t:"digi", k:"digi", x:G.W / 2, y:q.tab === 2 ? G.H * .2 : G.H * .42, fs:u * (q.tab === 2 ? 2 : 2.8), h:txt, u:I.u, ring:at("last") ? txt.length - 1 : -1 });
+      if(at("last")) out.push({ t:"tx", k:"lastL", x:G.W / 2, y:(q.tab === 2 ? G.H * .2 : G.H * .42) + u * (q.tab === 2 ? 3.2 : 4.2), fs:u * 1.05, h:`steps of ${decStr(R.p)} ${I.u}`, cls:"ui", c:COL.fr });
+      if(q.tab === 2){
+        const yl = G.H * .56;
+        out.push({ t:"cam", k:"cam", L:rF - 2.4 * pF, R:rF + 2.4 * pF, ax:rF });
+        out.push({ t:"nl", k:"nl", y:yl, o:at("where") ? 1 : 0 });
+        if(at("where")){
+          out.push({ t:"ln", k:"bandA", ex1:rF - aF, ex2:rF - aF, y1:yl - u * 2, y2:yl + u * 2, c:COL.ans, sw:2, dash:"5 4" });
+          out.push({ t:"ln", k:"bandB", ex1:rF + aF, ex2:rF + aF, y1:yl - u * 2, y2:yl + u * 2, c:COL.ans, sw:2, dash:"5 4" });
+          out.push({ t:"pt", k:"tv", ex:tv, y:yl, c:"#4338ca", h:"true value", lift:u * 2.4, fs:u * .9, r:.3 });
+          out.push({ t:"tx", k:"rd", ex:rF, y:yl + u * 3.3, fs:u * 1.25, h:`[g]${decStr(q.r)}[/]`, c:COL.ans });
+        }
+        if(at("abs")){
+          out.push({ t:"dim", k:"d1", ex1:rF - aF, ex2:rF, y:yl + u * 5, h:decStr(R.a), c:COL.ans });
+          out.push({ t:"dim", k:"d2", ex1:rF, ex2:rF + aF, y:yl + u * 5, h:decStr(R.a), c:COL.ans });
+        }
+        if(at("lim")){
+          out.push({ t:"tx", k:"loL", ex:rF - aF, y:yl - u * 2.6, fs:u * 1, h:decStr(R.lo), c:COL.ans });
+          out.push({ t:"tx", k:"hiL", ex:rF + aF, y:yl - u * 2.6, fs:u * 1, h:decStr(R.hi), c:COL.ans });
+        }
+        if(at("mis")) out.push({ t:"tx", k:"mis", fit:true, x:G.W / 2, y:G.H * .97, fs:u * .9, h:"[e]Careful: half the step, not the whole step[/]", cls:"ui" });
+      } else out.push({ t:"cam", k:"cam", L:0, R:1 });
+      return out;
+    }
+    /* the camera: the whole instrument, then between two numbers, then close to the reading */
+    const span = I.hi - I.lo, labF = parseFloat(I.lab), aL = toF(R.labA), bL = toF(R.labB);
+    let cam = { t:"cam", k:"cam", L:I.lo - .05 * span, R:I.hi + .05 * span, ax:rF };
+    if(q.tab === 1 && at("zoom")) cam = { t:"cam", k:"cam", L:aL - .16 * labF, R:bL + .16 * labF, ax:rF };
+    if(q.tab === 2 && at("read")) cam = { t:"cam", k:"cam", L:rF - 2.4 * pF, R:rF + 2.4 * pF, ax:rF };
+    if(I.type === "cyl"){ /* a tall picture: keep the zoom vertical */ }
+    out.push(cam);
+    const hl = q.tab === 1 && at("zoom") && !at("read") ? [aL, bL] : null;
+    const readV = (q.tab === 1 && at("read")) || (q.tab === 2 && at("read")) ? rF : null;
+    const zoomed = cam.R - cam.L < .8 * span;
+    out.push({ t:"inst", k:"inst", I, tv, thing:I.type === "ruler" || I.type === "scale" || (I.type === "cyl" && !zoomed) ? q.thing : "", hl, readV });
+    if(q.tab === 1 && at("count") && !at("read")){
+      for(let i = 0; i < I.div; i++) out.push({ t:"io", io:"num", k:"n" + i, v:aL + (i + .5) * pF, h:String(i + 1), c:COL.to });
+    }
+    if(q.tab === 1 && at("prec") && !at("read")) out.push({ t:"io", io:"dim", k:"pd", v1:aL, v2:aL + pF, h:fmtU(R.p, I.u), c:COL.fr, row:3 });
+    if(readV != null) out.push({ t:"io", io:"lab", k:"rl", v:rF, h:`[g]${fmtU(q.r, I.u)}[/]`, fs:u * 1.35, row:I.type === "cyl" ? 4.2 : 1.5, left:I.type === "cyl" });
+    if(q.tab === 2){
+      if(at("where")) out.push({ t:"io", io:"band", k:"band", v1:rF - aF, v2:rF + aF, c:COL.ans });
+      if(at("abs")){
+        out.push({ t:"io", io:"dim", k:"d1", v1:rF - aF, v2:rF, h:decStr(R.a), c:COL.ans, row:3.3 });
+        out.push({ t:"io", io:"dim", k:"d2", v1:rF, v2:rF + aF, h:decStr(R.a), c:COL.ans, row:3.3 });
+      }
+      if(at("lim")){
+        out.push({ t:"io", io:"lab", k:"loL", v:rF - aF, h:decStr(R.lo), c:COL.ans, above:true, row:I.type === "ruler" ? 3.2 : I.type === "scale" ? 4 : 1.5, fs:u, left:I.type === "cyl" });
+        out.push({ t:"io", io:"lab", k:"hiL", v:rF + aF, h:decStr(R.hi), c:COL.ans, above:true, row:I.type === "ruler" ? 3.2 : I.type === "scale" ? 4 : 1.5, fs:u, left:I.type === "cyl" });
+      }
+    }
+    if(at("mis")) out.push({ t:"tx", k:"mis", fit:true, x:G.W / 2, y:G.H * .97, fs:u * .9, h:q.tab === 1 ? "[e]Careful: the smallest division, not the gap between the numbers[/]" : "[e]Careful: half a division, not a whole division[/]", cls:"ui" });
+    return out;
+  }
+  /* tab 3: the measurement is 100% (a double number line), then zoom in to the absolute error */
+  function pctLines(key, E, u0, yT, yB, at, show, ans, cam){
+    const out = [], u = G.u, f = toF(E.a) / toF(E.r);
+    out.push({ t:"nl", k:key + "T", y:yT, sc:toF(E.r), suf:"", o:show ? 1 : 0 });
+    out.push({ t:"nl", k:key + "B", y:yB, sc:100, suf:"%", o:show ? 1 : 0 });
+    if(show && !at("zoom")){
+      out.push({ t:"ln", k:key + "w", ex1:1, ex2:1, y1:yT, y2:yB, c:COL.pw, sw:2, dash:"4 4" });
+      out.push({ t:"tx", k:key + "wT", ex:1, y:yT - u * .9, fs:u * 1.05, h:`[p]${fmtU(E.r, u0)}[/]` });
+    }
+    if(at("zoom")){
+      /* a label that would sit on the 0 (or 0%) tick label moves just clear of it, to the right */
+      const clear = (h, fs) => { const px = xOfV(f, cam), need = xOfV(0, cam) + visLen(h) * fs * .29 + u * 1.1; return px < need ? { x:need } : { ex:f }; };
+      const hT = `[f]${fmtU(E.a, u0)}[/]`, hB = at("pct") ? `[${ans ? "g" : "f"}]${E.pct.exact ? "" : "≈ "}${E.pct.s}%[/]` : "[f]?%[/]";
+      out.push({ t:"ln", k:key + "a", ex1:f, ex2:f, y1:yT - u * .4, y2:yB + u * .4, c:ans ? COL.ans : COL.fr, sw:2.6 });
+      out.push(Object.assign({ t:"tx", k:key + "aT", y:yT - u * .9, fs:u * 1.05, h:hT }, clear(hT, u * 1.05)));
+      out.push(Object.assign({ t:"tx", k:key + "aB", y:yB + u * 2.9, fs:u * 1.1, h:hB }, clear(hB, u * 1.1)));
+    }
+    return out;
+  }
+  function scenePct(k){
+    const q = S.q, R = S.R, out = [], at = id => atS(k, id), u = G.u, f = toF(R.a) / toF(R.r);
+    const cam = at("zoom") ? { t:"cam", k:"cam", L:-f * .2, R:f * 3.4, ax:0 } : { t:"cam", k:"cam", L:-.06, R:1.12, ax:0 };
+    out.push(cam);
+    out.push({ t:"tx", k:"top", fit:true, x:G.W / 2, y:G.H * .15, fs:u * 1.8, h:at("abs") ? `${fmtU(q.r, R.u)}  ±  [f]${fmtU(R.a, R.u)}[/]` : fmtU(q.r, R.u) });
+    if(at("pct")) out.push({ t:"tx", k:"calc", fit:true, x:G.W / 2, y:G.H * .15 + u * 2.2, fs:u * 1.25, h:`${decStr(R.a)} ÷ ${decStr(q.r)} × 100% ${R.pct.exact ? "=" : "≈"} [g]${R.pct.s}%[/]`, cls:"ui" });
+    out.push(...pctLines("p", R, R.u, G.H * .5, G.H * .68, at, at("whole"), at("pct"), cam));
+    if(at("mis")) out.push({ t:"tx", k:"mis", fit:true, x:G.W / 2, y:G.H * .95, fs:u * .9, h:"[e]Careful: divide the error by the measurement[/]", cls:"ui" });
+    return out;
+  }
+  function sceneCompare(k){
+    const q = S.q, R = S.R, out = [], at = id => atS(k, id), u = G.u, c = R.c;
+    const fA = toF(R.A.a) / toF(R.A.r), fB = toF(R.B.a) / toF(R.B.r), fm = Math.max(fA, fB);
+    const cam = at("zoom") ? { t:"cam", k:"cam", L:-fm * .15, R:fm * 1.6, ax:0 } : { t:"cam", k:"cam", L:-.06, R:1.12, ax:0 };
+    out.push(cam);
+    const v = at("verdict");
+    out.push({ t:"tx", k:"nA", x:G.x0, y:G.H * .09, fs:u * 1.05, h:`${cap(c.a.name)}: ${fmtU(R.A.r, c.u)}${at("abs") ? ` ± ${fmtU(R.A.a, c.u)}` : ""}`, cls:"ui", a:"start", c:v && R.better === "A" ? COL.ans : COL.ink });
+    out.push(...pctLines("A", R.A, c.u, G.H * .22, G.H * .34, at, at("whole"), v && R.better === "A", cam));
+    out.push({ t:"tx", k:"nB", x:G.x0, y:G.H * .58, fs:u * 1.05, h:`${cap(c.b.name)}: ${fmtU(R.B.r, c.u)}${at("abs") ? ` ± ${fmtU(R.B.a, c.u)}` : ""}`, cls:"ui", a:"start", c:v && R.better === "B" ? COL.ans : COL.ink });
+    out.push(...pctLines("B", R.B, c.u, G.H * .7, G.H * .82, at, at("whole"), v && R.better === "B", cam));
+    return out;
+  }
+
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl ${x.cls || ""}${ST[x.s] && ST[x.s].mis ? " misL" : ""}"><span class="eq"></span><span class="wx">${x.h}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 9, big ? 54 : stacked ? 25 : 27) * fz, 14, big ? 60 : 34);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(12, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    fitWork();
+    const rows = $("workIn").children, id = ST[S.step] ? ST[S.step].id : "card", fin = id === "ans" || S.step === lastStep();
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : seg(S.pr, .35, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.cls !== "noteL") cur = i;
+      if(ST[x.s] && ST[x.s].mis) el.classList.toggle("past", S.step > x.s);
+    });
+    let lastS = -1; WL.forEach(x => { if(x.cls !== "noteL" && !(ST[x.s] && ST[x.s].mis)) lastS = Math.max(lastS, x.s); });
+    const isAns = x => x.s === lastS && x.cls !== "noteL";
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      el.classList.toggle("ansL", fin && isAns(x) && S.pr > .3);
+      el.classList.toggle("cur", !(fin && isAns(x)) && i === cur && !(ST[x.s] && ST[x.s].mis) && x.cls !== "noteL");
+    });
+    if(!WL.length) $("workIn").innerHTML = "";
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = ICO[S.q.tab];
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s;
+    $("qTag").textContent = SHORT[S.q.kind] || "";
+    $("qSlot").innerHTML = P.slot;
+    $("qSlot").classList.toggle("word", !!P.word); $("qSlot").classList.toggle("many", !!P.many);
+    $("qNote").innerHTML = P.note || "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${s.tip}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${s.tip}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard();
+    renderIntro();
+    renderBoard();
+    renderWork();
+    renderText();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1300) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.est = null;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard();
+    storySig = ""; hintKey = ""; lastSvg = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 20; i++){ q = makeQ(t, S.set["kind" + t] || "mix"); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q);
+  }
+
+  /* =====================================================================
+     YOUR OWN
+     Tabs 1 and 2: choose an instrument, then type a reading on it.
+     Tab 3: "4.2 m to the nearest 0.1 m", or two readings to compare: "3.2 cm and 142.6 cm to the nearest 0.1 cm".
+     ===================================================================== */
+  const UNITRE = "(cm|mm|m|km|mL|L|kL|g|kg|mg|s|°C|C)";
+  function parseOwn(raw, tab){
+    const s = String(raw || "").trim().replace(/[−–]/g, "-").replace(/\s+/g, " ");
+    const num = t => { const n = parseNum(String(t).trim()); return n && !n.sci ? n.x : null; };
+    if(tab === 1 || tab === 2){
+      const id = $("ownA").value, I = INST[id];
+      if(!I) return { err:"Choose an instrument." };
+      if(!s) return { err:`Type a reading on ${I.short}, in ${I.u}.` };
+      const x = num(s.replace(new RegExp("\\s*" + UNITRE + "$", "i"), ""));
+      if(!x) return { err:`I couldn't read that. Type a number, like ${decStr(readingOn(I))}.` };
+      const q = { tab, kind:I.type, inst:id, r:x, t:toF(x) + (Math.random() * .6 - .3) * toF(precOf(I)), thing:pick(I.things) };
+      if(I.type === "digital"){
+        if(dpOf(x) > I.dp) return { err:`${cap(I.short)} shows ${I.dp} decimal place${I.dp === 1 ? "" : "s"}.` };
+        if(toF(x) <= 0) return { err:"A reading bigger than 0, please." };
+        return { q };
+      }
+      const ok = okQ(q); return ok.ok ? { q } : { err:ok.msg };
+    }
+    if(!s) return { err:"Type a question first." };
+    if(/°\s*C|\bC$|\bC\b(?=\s*(?:and|,|&|to))/i.test(s)) return { err:"A percentage error needs a scale that starts at nothing, and 0 °C is not 'no temperature'. Try a length, mass, volume or time." };
+    let m = s.match(new RegExp("^([\\d.\\s]+)\\s*" + UNITRE + "?\\s*(?:and|,|&)\\s*([\\d.\\s]+)\\s*" + UNITRE + "?\\s+to the nearest\\s+([\\d.\\s]+)\\s*" + UNITRE + "$", "i"));
+    if(m){
+      const a = num(m[1]), b = num(m[3]), p = num(m[5]), u = m[6];
+      if(!a || !b || !p || isZ(a) || isZ(b) || isZ(p)) return { err:"I couldn't read the numbers. Try: 3.2 cm and 142.6 cm to the nearest 0.1 cm." };
+      CMP_OWN.t = `Two measurements, both to the nearest ${decStr(p)} ${u}.`; CMP_OWN.u = u; CMP_OWN.p = decStr(p, false);
+      CMP_OWN.a = { name:"the first", lo:0, hi:0 }; CMP_OWN.b = { name:"the second", lo:0, hi:0 };
+      return { q:{ tab:3, kind:"compare", cmp:CMP.length - 1, ra:a, rb:b } };
+    }
+    m = s.match(new RegExp("^([\\d.\\s]+)\\s*" + UNITRE + "\\s+(?:to the nearest|correct to the nearest)\\s+([\\d.\\s]+)\\s*" + UNITRE + "?$", "i"));
+    if(m){
+      const r = num(m[1]), p = num(m[3]), u = m[2];
+      if(!r || !p || isZ(r) || isZ(p)) return { err:"I couldn't read the numbers. Try: 4.2 m to the nearest 0.1 m." };
+      if(m[4] && m[4].toLowerCase() !== u.toLowerCase()) return { err:"Use the same unit for the measurement and the precision." };
+      GIVEN_OWN.u = u; GIVEN_OWN.what = "A measurement";
+      return { q:{ tab:3, kind:"given", g:GIVEN.length - 1, p, r } };
+    }
+    return { err:"Type it like this: 4.2 m to the nearest 0.1 m, or 3.2 cm and 142.6 cm to the nearest 0.1 cm." };
+  }
+  const CMP_OWN = { own:true, t:"", u:"cm", p:"0.1", a:{ name:"the first" }, b:{ name:"the second" } }; CMP.push(CMP_OWN);
+  const GIVEN_OWN = { u:"m", ps:["0.1"], lo:1, hi:2, what:"A measurement", own:true }; GIVEN.push(GIVEN_OWN);
+  const OWNEX = { 1:["7.3", "36.5", "240"], 2:["7.3", "36.5", "240"], 3:["4.2 m to the nearest 0.1 m", "67 kg to the nearest 0.5 kg", "3.2 cm and 142.6 cm to the nearest 0.1 cm"] };
+  function ownPreview(){
+    const t = S.set.tab, v = $("ownIn").value.trim();
+    if(!v){ $("ownPv").innerHTML = ""; return; }
+    const r = parseOwn(v, t);
+    if(r.err){ $("ownPv").innerHTML = ""; return; }
+    const q = r.q;
+    let h;
+    if(q.tab !== 3) h = `${N(q.r)} ${UN(INST[q.inst].u)} <span class="pvE">on ${INST[q.inst].short}</span>`;
+    else if(q.kind === "given") h = `${N(q.r)} <span class="pvE">to the nearest ${decStr(q.p)}</span>`;
+    else h = `${N(q.ra)} <span class="pvE">and</span> ${N(q.rb)}`;
+    $("ownPv").innerHTML = h;
+  }
+  function paintOwn(){
+    const t = S.set.tab;
+    $("ownTitle").textContent = { 1:"Your own reading", 2:"Your own reading", 3:"Your own measurement" }[t];
+    $("ownObjs").hidden = t === 3;
+    if(t !== 3){
+      const cur = S.q && S.q.inst;
+      $("ownA").innerHTML = Object.entries(GROUP).map(([g, ids]) => `<optgroup label="${SHORT[g]}">` + ids.map(id => `<option value="${id}"${id === cur ? " selected" : ""}>${cap(INST[id].name)}</option>`).join("") + "</optgroup>").join("");
+    }
+    $("ownIn").placeholder = t === 3 ? OWNEX[3][0] : "a reading, such as 7.3";
+    $("ownNote").innerHTML = t === 3 ? "A measurement and its precision, or two measurements with the same precision." : "The reading must be on one of the instrument's marks (or for a digital display, with its number of decimal places).";
+    $("ownEx").innerHTML = t === 3 ? OWNEX[3].map(e => `<button type="button" class="chipBtn" data-ex="${e}">${e}</button>`).join("") : "";
+    $("ownMsg").textContent = ""; ownPreview();
+  }
+  function openOwn(){
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    paintOwn(); pop.style.left = pop.style.right = ""; pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    /* the button can sit at the left of the board when the tabs take the first row: open the card to the right then */
+    if(innerWidth > 700 && pop.getBoundingClientRect().left < 8){ pop.style.right = "auto"; pop.style.left = "0"; }
+    setTimeout(() => (S.set.tab === 3 ? $("ownIn") : $("ownA")).focus(), 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn($("ownIn").value, S.set.tab);
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    closeOwn(); $("ownIn").value = ""; setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => {
+    e.stopPropagation();
+    const k = e.target.closest("[data-ins]"), x = e.target.closest("[data-ex]");
+    if(k){ const inp = $("ownIn"), a = inp.selectionStart || inp.value.length, b = inp.selectionEnd || a, v = k.dataset.ins;
+      inp.value = inp.value.slice(0, a) + v + inp.value.slice(b); inp.focus(); inp.setSelectionRange(a + v.length, a + v.length); $("ownMsg").textContent = ""; ownPreview(); }
+    if(x){ $("ownIn").value = x.dataset.ex; $("ownMsg").textContent = ""; ownPreview(); $("ownIn").focus(); }
+  });
+  $("ownA").addEventListener("change", () => { $("ownMsg").textContent = ""; ownPreview(); });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("input", () => { $("ownMsg").textContent = ""; ownPreview(); });
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* the working opens large */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(card.clientWidth < 880 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S.set["kind" + t] || "mix";
+    $("countRow").hidden = t !== 1; $("tryRow").hidden = t !== 2; $("limRow").hidden = t !== 2;
+  }
+  function paintMode(){
+    [1, 2, 3].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); newQ(); }
+  [1, 2, 3].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  [["countToggle", "count"], ["tryToggle", "tryit"], ["limToggle", "lim"], ["misToggle", "mis"]].forEach(([id, key]) => {
+    $(id).checked = !!S.set[key];
+    $(id).addEventListener("change", e => { S.set[key] = e.target.checked; save(); rework(); });
+  });
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "p" || e.key === "P"){ shell.setPanel(!shell.panel); return true; }
+      if(e.key === "y" || e.key === "Y"){ openOwn(); return true; }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+  paintMode();
+  fitChrome();
+  setQuestion(DEFQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; lastSvg = ""; draw(); });
+
+  window.__MERR__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    D, mkD, parseNum, decStr, lead, addD, subD, cutAt, roundAt, fixStr, toF, INST, GROUP, CMP, GIVEN, precOf, readingOn, pctOf, errOf, KINDS,
+    makeQ, derive, okQ, qSig, parseOwn, sceneAt, frame,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn,
+    shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

@@ -4254,6 +4254,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["rounding", "significant figures", "sig figs", "decimal places", "level of accuracy", "approximate", "approximately equal to", "estimation", "nearest ten", "nearest hundred", "nearest thousand", "halfway", "truncating", "truncate", "rounding errors", "rounding during calculations", "leading zeros", "trailing zeros", "number line", "numbers of any magnitude"]
     },
     {
+      title: "Absolute and Percentage Error",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/",
+      ideas: ["error"],
+      note: "How precise is a measurement? Read rulers, thermometers, measuring cylinders and jugs, kitchen and bathroom scales and digital displays. Precision: zoom in between two numbered marks, count the spaces, and the smallest division is the precision (a digital display: the place of its last digit). Absolute error: the true value could be anywhere within half a division of the reading, shaded on the scale; move the true value about and the reading stays the same; so the reading is r ± half the precision, between two limits. Percentage error: the measurement is 100% on a double number line, zoom in to the absolute error to see what percentage of the measurement it is, then compare two measurements to decide which is more accurate (the same error is a bigger percentage of a small measurement; a finer instrument gives a smaller one). Tempting mistakes as an option: the gap between the numbers, a whole division, dividing the wrong way.",
+      tags: ["absolute error", "percentage error", "precision", "accuracy", "limits of accuracy", "upper and lower limits", "half the smallest division", "reading scales", "ruler", "thermometer", "measuring cylinder", "measuring jug", "kitchen scale", "digital display", "measurement error", "more accurate", "double number line", "numbers of any magnitude"]
+    },
+    {
       title: "Numbers of Any Magnitude",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
