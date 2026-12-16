@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "6e14952c3f",
+ "version": "70e05d9e5c",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1322,6 +1322,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/geometrical-figures-b.html",
   "online-quizzes/stage-5/measurement-space/geometrical-figures-c.html",
   "online-quizzes/stage-5/measurement-space/introduction-to-networks.html",
+  "online-quizzes/stage-5/measurement-space/magnitude/absolute-percentage-error.html",
+  "online-quizzes/stage-5/measurement-space/magnitude/mixed.html",
+  "online-quizzes/stage-5/measurement-space/magnitude/nmq/quiz.css",
+  "online-quizzes/stage-5/measurement-space/magnitude/nmq/quiz.js",
+  "online-quizzes/stage-5/measurement-space/magnitude/rounding-significant-figures.html",
+  "online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-a.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-b.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-c.html",
@@ -1635,6 +1641,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/algebra/two-lines-one-point.html",
   "worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html",
   "worksheet-creators/stage-5/algebra/zero-product.html",
+  "worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/index.html",
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",
@@ -1642,6 +1649,8 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-b/index.html",
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-c/index.html",
   "worksheet-creators/stage-5/measurement-space/introduction-to-networks/index.html",
+  "worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html",
+  "worksheet-creators/stage-5/measurement-space/scientific-notation.html",
   "worksheet-creators/stage-5/measurement-space/trigonometry-a/index.html",
   "worksheet-creators/stage-5/measurement-space/trigonometry-b/index.html",
   "worksheet-creators/stage-5/measurement-space/trigonometry-c/index.html",

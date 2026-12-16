@@ -1183,6 +1183,22 @@ window.MMT_MENU_TEXT = {
     "label": "Mixed",
     "small": "From all three parts"
   },
+  "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html": {
+    "label": "Scientific Notation",
+    "small": "Prefixes, write it and back, order, multiply and divide, estimate"
+  },
+  "/online-quizzes/stage-5/measurement-space/magnitude/rounding-significant-figures.html": {
+    "label": "Rounding and Significant Figures",
+    "small": "Decimal places, significant figures, truncating, round at the end"
+  },
+  "/online-quizzes/stage-5/measurement-space/magnitude/absolute-percentage-error.html": {
+    "label": "Absolute and Percentage Error",
+    "small": "Precision, half a division, the limits, percentage error, more accurate"
+  },
+  "/online-quizzes/stage-5/measurement-space/magnitude/mixed.html": {
+    "label": "Mixed",
+    "small": "From all three parts"
+  },
   "/online-quizzes/stage-5/algebra/two-lines-one-point/graphically.html": {
     "label": "Graphically",
     "small": "Tables of pairs, read where the lines cross, estimate then exact"
@@ -1466,6 +1482,18 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html": {
     "label": "Worksheet creator",
     "small": "Read where graphs meet, squares and cubes, inequalities, with an answer key that draws the graphs"
+  },
+  "/worksheet-creators/stage-5/measurement-space/scientific-notation.html": {
+    "label": "Worksheet creator",
+    "small": "The digits travel, write it and back, prefixes, order, multiply and divide, with an answer key"
+  },
+  "/worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html": {
+    "label": "Worksheet creator",
+    "small": "The nearer mark, decimal places, significant figures, truncating, round at the end, with an answer key"
+  },
+  "/worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html": {
+    "label": "Worksheet creator",
+    "small": "Read the scale, absolute error and limits, percentage error, more accurate, with an answer key"
   },
   "/worksheet-creators/stage-5/algebra/zero-product.html": {
     "label": "Worksheet creator",

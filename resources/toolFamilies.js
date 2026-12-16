@@ -357,6 +357,21 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
     "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/scientific-notation/": [
+    "/worksheet-creators/stage-5/measurement-space/scientific-notation.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/rounding-significant-figures/": [
+    "/worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/rounding-significant-figures.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/": [
+    "/worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/absolute-percentage-error.html",
+    "/online-quizzes/stage-5/measurement-space/magnitude/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/zero-product/": [
     "/worksheet-creators/stage-5/algebra/zero-product.html",
     "/online-quizzes/stage-5/algebra/zero-product/zero-product-and-monic.html"

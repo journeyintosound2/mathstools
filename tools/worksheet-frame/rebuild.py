@@ -44,6 +44,9 @@ MAP = {
   'where-the-two-sides-meet': ('worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html', 'tsm'),
   'powers-ladder': ('worksheet-creators/stage-5/number/powers-ladder.html', 'pl'),
   'zero-product': ('worksheet-creators/stage-5/algebra/zero-product.html', 'zp'),
+  'scientific-notation': ('worksheet-creators/stage-5/measurement-space/scientific-notation.html', 'nmsn'),
+  'rounding-significant-figures': ('worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html', 'nmrs'),
+  'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

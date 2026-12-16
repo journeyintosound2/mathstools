@@ -4262,6 +4262,62 @@ window.MMT_TOOL_LINKS = {
       tags: ["absolute error", "percentage error", "precision", "accuracy", "limits of accuracy", "upper and lower limits", "half the smallest division", "reading scales", "ruler", "thermometer", "measuring cylinder", "measuring jug", "kitchen scale", "digital display", "measurement error", "more accurate", "double number line", "numbers of any magnitude"]
     },
     {
+      title: "Scientific Notation — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",
+      ideas: ["small-large", "scientific-notation"],
+      note: "Ten questions, Sweet to Spicy: prefixes (km to mm, µ, n), writing numbers in scientific notation and back, a calculator display, putting numbers in order, multiplying and dividing, estimating, how many times bigger, real problems with light, cells and planets, and spot the mistake. The size line beside the question at Sweet and Mild, on request at Medium; answers typed in a maths box; a calculator in the top bar. Saves to the student dashboard.",
+      tags: ["quiz", "scientific notation", "standard form", "prefixes", "powers of ten", "negative indices", "ordering", "estimation", "calculator", "sweet to spicy", "numbers of any magnitude"]
+    },
+    {
+      title: "Rounding and Significant Figures — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/magnitude/rounding-significant-figures.html",
+      ideas: ["rounding"],
+      note: "Ten questions, Sweet to Spicy: rounding to the nearest 10, 100, whole number and decimal places (exactly halfway, numbers that carry), the language of rounding, counting significant figures, rounding to significant figures, one measurement in three units, truncating or rounding, rounding during or at the end, and spot the mistake. The number line beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "rounding", "significant figures", "decimal places", "level of accuracy", "approximate", "truncating", "rounding errors", "sweet to spicy", "numbers of any magnitude"]
+    },
+    {
+      title: "Absolute and Percentage Error — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/magnitude/absolute-percentage-error.html",
+      ideas: ["error"],
+      note: "Ten questions, Sweet to Spicy: the precision of rulers, cylinders, scales, thermometers and digital displays, reading them, the absolute error and the limits, percentage error, which measurement is more accurate and which instrument more precise, working backwards, and spot the mistake. The instrument beside the question at Sweet and Mild, on request at Medium; a calculator in the top bar. Saves to the student dashboard.",
+      tags: ["quiz", "absolute error", "percentage error", "precision", "accuracy", "limits of accuracy", "reading scales", "sweet to spicy", "numbers of any magnitude"]
+    },
+    {
+      title: "Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/magnitude/mixed.html",
+      ideas: ["small-large", "scientific-notation", "rounding", "error"],
+      note: "Ten questions taken in turn from Scientific Notation, Rounding and Significant Figures, and Absolute and Percentage Error at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "scientific notation", "rounding", "significant figures", "absolute error", "percentage error", "sweet to spicy", "numbers of any magnitude"]
+    },
+    {
+      title: "Scientific Notation — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/scientific-notation.html",
+      ideas: ["small-large", "scientific-notation"],
+      note: "Printable A4 worksheets, Sweet to Spicy: the digits travel on a place value strip, writing in scientific notation and back, calculator displays, prefixes on a printed prefix line, putting numbers in order, multiplying and dividing, problems with light, cells and planets, how many times bigger, and spot the mistake. Frames at Sweet and Mild, lines at Medium and Spicy; the answer key draws the move and gives the reason.",
+      tags: ["worksheet generator", "printable", "scientific notation", "standard form", "prefixes", "powers of ten", "negative indices", "answer key", "numbers of any magnitude"]
+    },
+    {
+      title: "Rounding and Significant Figures — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html",
+      ideas: ["rounding"],
+      note: "Printable A4 worksheets, Sweet to Spicy: the nearer mark on a zoomed-in number line, rounding to a level of accuracy, counting significant figures on digit tiles, rounding to significant figures (also in scientific notation), one measurement in three units, truncating or rounding, rounding during a calculation or at the end, and spot the mistake. The answer key marks halfway and shades the significant tiles.",
+      tags: ["worksheet generator", "printable", "rounding", "significant figures", "decimal places", "level of accuracy", "truncating", "answer key", "numbers of any magnitude"]
+    },
+    {
+      title: "Absolute and Percentage Error — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html",
+      ideas: ["error"],
+      note: "Printable A4 worksheets, Sweet to Spicy: rulers, measuring cylinders, thermometers, scales and digital displays to read, the precision and the absolute error, the limits, percentage error on a double number line, which measurement is more accurate and which instrument more precise, working backwards, and spot the mistake. The answer key shades half a division either side of the reading.",
+      tags: ["worksheet generator", "printable", "absolute error", "percentage error", "precision", "accuracy", "limits of accuracy", "reading scales", "answer key", "numbers of any magnitude"]
+    },
+    {
       title: "Numbers of Any Magnitude",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/numbers-of-any-magnitude.html",
