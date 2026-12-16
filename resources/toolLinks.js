@@ -4740,6 +4740,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-DAT-P-01": [
     {
+      title: "Who Did You Ask? Samples and Surveys",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
+      ideas: ["media-reports", "plan-inquiry"],
+      note: "Five tabs in one made-up town of 400 people (Wattleford), where the council needs to know what the town thinks and every person on the board is one icon. Census or sample: ask everyone, then 40 chosen at random, and see how close a sample gets; or sort situations (a school roll, the water in a dam, crash-testing cars) into census or sample, with the population and the sample named. How to choose: simple random, systematic (from a numbered list), stratified (each age group gets its share), convenience (outside one place) and self-selected (a reply slip), each drawn on the town; predict first, compare with the town's own answer, then take another sample or try another way with the same town, and the working keeps a record. How many?: 100 surveys each of 10, 40 and 160 people as dot plots, with the middle 90 of each; a bigger sample wobbles less, but a biased way stays wrong however many are asked. What did you ask?: a leading, loaded or double-barrelled question asked of the same people, with the ones who changed their answer ringed, and a fair wording beside it; or 100 surveys posted out where the keen ones reply. Read the report: made-up news reports checked against who was asked, how many, how they were chosen, what exactly was asked, who paid, the graph and the headline, then fixed; or a decision (cross at the lights, an insurance price, an umbrella, a recall) made from data. Predict first, and say it in a sentence. Everything in it is made up.",
+      tags: ["sampling", "census", "sample", "population", "random sample", "systematic sampling", "stratified sampling", "convenience sampling", "self-selected", "bias", "sample size", "survey", "poll", "leading question", "loaded question", "double-barrelled question", "non-response", "media report", "misleading graph", "statistical inquiry", "data analysis"]
+    },
+    {
       title: "Data Analysis C: Statistical Inquiries and Media Reports",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-c.html",

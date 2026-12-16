@@ -178,7 +178,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
-      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+      "/interactive-tools/stage-5/statistics-probability/two-variables/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
     ]
   },
   "multistage": {
@@ -191,6 +192,13 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
+      "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/two-variables/": {
     "related": [
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
@@ -802,6 +810,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": {
+    "label": "Who Did You Ask? Samples and Surveys",
+    "small": "Census or sample; random or biased; the question; the report"
+  },
   "/interactive-tools/stage-5/statistics-probability/two-variables/": {
     "label": "Two Variables: Scatter Plots and Lines of Best Fit",
     "small": "Plot it, a line by eye, describe it, predict"
