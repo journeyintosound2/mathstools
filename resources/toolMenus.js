@@ -175,7 +175,8 @@ window.MMT_SERIES = {
   "data": {
     "name": "Data analysis",
     "tools": [
-      "/interactive-tools/stage-5/statistics-probability/standard-deviation/"
+      "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
+      "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/"
     ]
   },
   "multistage": {
@@ -188,6 +189,12 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -780,6 +787,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": {
+    "label": "Quartiles and Box Plots: The Middle Half",
+    "small": "Order, halve, halve again; range or IQR; shape"
+  },
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": {
+    "label": "Shape",
+    "small": "Opens on the Shape tab: MA4-DAT-C-02"
+  },
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/": {
     "label": "Standard Deviation: How Spread Out?",
     "small": "The mean as a balance point; σ as a typical distance"

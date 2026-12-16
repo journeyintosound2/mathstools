@@ -2529,6 +2529,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["mean", "median", "balance point", "measures of centre", "outlier", "effect of a data point", "dot plot", "stage 4"]
     },
     {
+      title: "Quartiles and Box Plots: The Middle Half (Shape tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4",
+      ideas: ["analyse"],
+      note: "For Stage 4, open on the Shape tab: one dataset as a dot plot, a histogram and a box plot. Is it symmetric, or skewed with a tail to one side? Skew is named for its tail. The mean is pulled towards the tail and the median is not. Give the data a tail to the right or left, or drag the dots, and watch all three pictures change together.",
+      tags: ["shape", "symmetric", "skewed", "positively skewed", "negatively skewed", "dot plot", "histogram", "mean", "median", "stage 4"]
+    },
+    {
       title: "Data Analysis — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/data-analysis/",
@@ -4574,6 +4582,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["standard-deviation"],
       note: "Four tabs on dot plots. Balance point: the mean as where a beam with the dots on it balances; predict, let go and watch it tip, then the distances left and right add to the same and one far value pulls the mean but not the median. Typical distance: arrows from the mean to each dot, the standard deviation as a typical distance, a band one σ either side of the mean (most of the data inside), then change the data (add to every value, double, one far value, all the same) and watch σ. Compare: two datasets, the same or different means, which is more consistent, finished as a sentence. Work it out: deviations, each squared as a real square, shared out equally, and the side of the average square is σ; then a spreadsheet's STDEV.P and a calculator's σx (not sx). Your own data in every tab.",
       tags: ["standard deviation", "spread", "measure of spread", "mean", "balance point", "deviation", "consistent", "compare datasets", "dot plot", "outlier", "median", "STDEV.P", "calculator", "population standard deviation", "data analysis"]
+    },
+    {
+      title: "Quartiles and Box Plots: The Middle Half",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
+      ideas: ["quartiles-iqr", "box-plots"],
+      note: "Four tabs. Build it: the data as cards, put in order, the min and max, the median, each half halved again for the quartiles, then the five numbers drop onto a number line and become a box plot; predict which section holds the most values, then count: every section holds a quarter. From a graph: the five-number summary read off a dot plot, column graph or stem-and-leaf plot by counting positions, reading a box plot (50% inside the box), or the classes the quartiles sit in for grouped data. Range or IQR?: one value far away changes the range but not the IQR; spreading the middle changes the IQR but not the range; the 1.5 × IQR rule is a setting. Shape: a dot plot, histogram and box plot of the same data, symmetric or skewed (named for the tail), the mean and median, and two different datasets with exactly the same box plot. Your own data in every tab.",
+      tags: ["quartiles", "interquartile range", "IQR", "box plot", "box-and-whisker", "five-number summary", "median", "range", "lower quartile", "upper quartile", "outlier", "skewed", "symmetric", "stem-and-leaf", "dot plot", "histogram", "grouped data", "data analysis"]
     },
     {
       title: "Data Analysis A: Quartiles, Box Plots and Standard Deviation",

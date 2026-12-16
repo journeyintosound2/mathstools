@@ -359,6 +359,8 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/": [],
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": [],
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": [],
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
   "/interactive-tools/stage-5/measurement-space/scientific-notation/": [
     "/worksheet-creators/stage-5/measurement-space/scientific-notation.html",
     "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",

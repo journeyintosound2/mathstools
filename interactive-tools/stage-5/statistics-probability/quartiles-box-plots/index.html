@@ -1,0 +1,2498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quartiles and Box Plots: The Middle Half | Mills Maths Tools</title>
+  <meta name="description" content="Quartiles and box plots. Order the data as cards, find the median by crossing off from both ends, halve again for the quartiles, and draw the box plot over the dots: a quarter of the data in each section. Read the five-number summary from a dot plot, column graph, stem-and-leaf plot or box plot; range or IQR when one value moves far away; and the shape of the data, symmetric or skewed." />
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --shadow:0 18px 45px rgba(15,23,42,.13);
+      --blue:#2563eb; --blue-dark:#1d4ed8;
+      --green:#22c55e; --green-dark:#15803d;
+      --purple:#7c3aed; --purple-dark:#5b21b6;
+      --orange:#f97316; --orange-dark:#c2410c;
+      --amber:#facc15; --amber-dark:#a16207;
+      --line:#334155; --line-soft:#94a3b8; --red:#dc2626;
+      --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--uiFont); color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(37,99,235,.14),transparent 32rem),
+        radial-gradient(circle at top right,rgba(124,58,237,.12),transparent 34rem),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    button,input,select{ font:inherit; }
+    [hidden]{ display:none !important; }
+    .app{ height:100dvh; display:flex; flex-direction:column; min-width:0; }
+
+    /* ---------- topbar (shared MMT shell) ---------- */
+    .mmtTopbar{
+      position:relative; z-index:40; flex:0 0 auto;
+      background:linear-gradient(135deg,#0f172a,#123b7a 55%,#2563eb);
+      color:white; padding:14px 24px;
+      display:grid; grid-template-columns:minmax(200px,1fr) auto minmax(300px,1fr);
+      align-items:center; gap:18px; box-shadow:0 10px 28px rgba(15,23,42,.22);
+    }
+    .mmtBrand{ display:flex; align-items:center; gap:12px; justify-self:start; text-decoration:none; color:white; border-radius:14px;
+      padding:8px 12px; margin-left:-12px; font-weight:900; transition:background .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .mmtBrand:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); box-shadow:0 0 10px rgba(124,58,237,.6),0 0 18px rgba(37,99,235,.4); }
+    .mmtBrandLogo{ width:44px; height:44px; border-radius:9px; background:white; color:#1d4ed8; display:grid; place-items:center;
+      font-weight:1000; letter-spacing:-.08em; box-shadow:inset 0 -2px 0 rgba(15,23,42,.08); flex:0 0 auto; }
+    .mmtBrandText strong{ display:block; font-size:1.18rem; line-height:1; letter-spacing:-.03em; color:white; }
+    .mmtBrandText span{ display:block; font-size:.78rem; opacity:.82; font-weight:650; color:white; }
+    .mmtTopTitle{ font-weight:850; font-size:clamp(1.05rem,1.8vw,1.45rem); letter-spacing:-.04em; text-align:center; color:white; white-space:nowrap; }
+    .topActions{ justify-self:end; display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:white; padding:11px 15px;
+      border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; transition:.18s ease; user-select:none; }
+    .btn:hover:not(:disabled){ background:rgba(255,255,255,.22); transform:translateY(-1px); }
+    .btn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(255,255,255,.23); }
+    .btn-primary{ background:white; color:#1d4ed8; border-color:white; }
+    .btn-primary:hover:not(:disabled){ background:#eef2ff; color:#1d4ed8; }
+
+    .menuWrap{ position:relative; display:inline-flex; }
+    .dropMenu{ position:absolute; top:calc(100% + 8px); right:0; min-width:270px; background:#fff; color:var(--ink);
+      border:1px solid rgba(226,232,240,.95); border-radius:14px; box-shadow:0 18px 45px rgba(15,23,42,.22);
+      padding:7px; display:none; z-index:120; text-align:left; }
+    .dropMenu.open{ display:grid; gap:4px; }
+    .toolLink{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px;
+      color:var(--ink); text-decoration:none; font-weight:900; font-size:.9rem; }
+    .toolLink::after{ content:'\203A'; color:var(--blue); font-weight:1000; font-size:1.1rem; line-height:1; }
+    .toolLink:hover,.toolLink:focus-visible{ background:#eef2ff; color:#1d4ed8; outline:none; }
+    .toolLink small{ display:block; font-weight:650; font-size:.74rem; color:var(--muted); }
+    .menuRule{ height:1px; background:var(--border); margin:3px 6px; }
+    .settingsMenu.open{ gap:11px; padding:15px 18px; min-width:340px; max-height:min(78vh,680px); overflow:auto; }
+    .settingsHead{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .colourRow{ display:grid; gap:8px; }
+    .colourRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); }
+    .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+    .swatch{ width:30px; height:30px; border-radius:50%; border:2px solid #fff; background:var(--c); cursor:pointer; padding:0;
+      box-shadow:0 0 0 1.5px var(--border); transition:.15s ease; position:relative; }
+    .swatch::after{ content:""; position:absolute; inset:7px; border-radius:50%; background:var(--l); }
+    .swatch:hover{ transform:scale(1.08); }
+    .swatch[aria-pressed="true"]{ box-shadow:0 0 0 2.5px var(--ink); }
+    .swatch:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.35); }
+    .settingsNote{ margin:0; font-size:.76rem; font-weight:650; color:var(--muted); line-height:1.4; }
+    .settingsRule{ height:1px; background:var(--border); margin:1px 0; }
+    .selRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .selRow > span{ font-weight:900; font-size:.92rem; color:var(--ink); white-space:nowrap; }
+    .selRow select{ appearance:none; border:1.5px solid var(--border); padding:8px 30px 8px 11px; border-radius:11px; font-weight:850; font-size:.88rem;
+      color:var(--line); min-width:170px; cursor:pointer;
+      background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;
+      background-size:11px; }
+    .selRow select:focus-visible{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .sw{ display:inline-flex; align-items:center; gap:11px; cursor:pointer; user-select:none; font-weight:850; color:var(--line); font-size:.93rem; }
+    .sw input{ position:absolute; opacity:0; width:0; height:0; }
+    .sw .track{ position:relative; width:50px; height:29px; border-radius:999px; background:#cbd5e1; transition:.18s ease; flex:0 0 auto; box-shadow:inset 0 1px 3px rgba(15,23,42,.18); }
+    .sw .track::after{ content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.3); transition:.18s ease; }
+    .sw input:checked + .track{ background:var(--green); }
+    .sw input:checked + .track::after{ transform:translateX(21px); }
+    .sw input:focus-visible + .track{ box-shadow:0 0 0 4px rgba(37,99,235,.28); }
+
+    /* ---------- layout ---------- */
+    .layout{ flex:1 1 auto; min-height:0; width:min(1640px,100%); margin:0 auto; padding:14px 18px 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:14px; min-width:0; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); min-width:0; }
+
+    /* ---------- board ---------- */
+    .boardCard{ display:flex; flex-direction:column; min-height:0; padding:12px 14px 8px; position:relative; overflow:hidden; }
+    .boardTop{ position:relative; z-index:2; background:var(--card); }
+    .boardTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .modeSwitch{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:15px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .modeBtn{ appearance:none; border:none; background:transparent; padding:7px 14px 7px 8px; border-radius:11px; font-weight:900; font-size:.95rem;
+      color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s ease; }
+    .modeBtn:hover{ color:var(--ink); }
+    .modeBtn .sym{ width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:#e2e8f0; color:var(--line); transition:.16s ease; flex:0 0 auto; }
+    .modeBtn .sym svg{ width:22px; height:22px; display:block; }
+    .modeBtn small{ display:block; font-size:.7rem; font-weight:750; color:var(--line-soft); margin-top:1px; }
+    .modeBtn .txt{ text-align:left; line-height:1.1; }
+    .modeBtn[aria-selected="true"]{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(15,23,42,.12); }
+    .modeBtn[aria-selected="true"] .sym{ background:var(--blue); color:#fff; }
+    .modeBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .modeBtn:disabled{ opacity:.38; cursor:not-allowed; }
+    .modeBtn:disabled:hover{ color:var(--muted); }
+    .topRight{ display:flex; align-items:center; gap:10px; }
+    .typeTag{ font-size:.74rem; letter-spacing:.06em; font-weight:950; text-transform:uppercase; padding:6px 11px; border-radius:999px; white-space:nowrap;
+      border:1px solid transparent; }
+    .iconGroup{ display:inline-flex; gap:6px; }
+    .iconBtn{ appearance:none; width:42px; height:42px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:grid; place-items:center; cursor:pointer; transition:.16s ease; padding:0; }
+    .iconBtn svg{ width:21px; height:21px; display:block; }
+    .iconBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .iconBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .iconBtn[aria-pressed="true"]{ background:#eef2ff; border-color:#c7d2fe; color:var(--blue-dark); }
+    .iconBtn.spin svg{ animation:spin .5s ease; }
+    @keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(-360deg);} }
+
+    .app.noPanel .layout, .app.fs .layout{ grid-template-columns:minmax(0,1fr); }
+    .app.noPanel .side, .app.fs .side{ display:none; }
+    .app.fs .mmtTopbar{ display:none; }
+    .app.fs .layout{ width:100%; padding:10px; }
+    .app.fs #panelBtn{ display:none; }
+    .miniSteps{ position:absolute; right:14px; bottom:10px; display:flex; gap:7px; z-index:5; }
+    .miniSteps .nextBtn{ flex:none; padding:10px 16px; font-size:.95rem; }
+    .miniSteps .stepBtn.icon{ width:42px; padding:10px 0; }
+    .app.noPanel .hint, .app.fs .hint{ padding-right:220px; padding-left:220px; }
+
+    .stmt{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 .28em; margin:8px 0 0;
+      font-family:var(--mathFont); font-weight:700; font-size:clamp(1.6rem,2.9vw,2.5rem); line-height:1.2; color:var(--line); }
+    .stmt .word{ font-family:var(--uiFont); font-weight:850; font-size:.6em; color:var(--muted); letter-spacing:-.01em; }
+    .stmt .u{ font-size:.62em; color:var(--muted); }
+    .frac{ display:inline-flex; flex-direction:column; align-items:center; font-size:.64em; line-height:1; vertical-align:middle; margin:0 .06em; }
+    .frac > span:first-child{ border-bottom:.08em solid currentColor; padding:0 .12em .06em; }
+    .frac > span:last-child{ padding:.06em .12em 0; }
+    .ansBtn{ appearance:none; font:inherit; color:var(--line-soft); background:#f1f5f9; border:1.5px dashed #cbd5e1; border-radius:12px;
+      padding:0 .32em; cursor:pointer; line-height:1.1; min-width:1.4em; }
+    .ansBtn:hover{ color:var(--blue-dark); border-color:var(--blue); background:#eef2ff; }
+    .ans{ color:var(--green-dark); animation:popIn .4s cubic-bezier(.34,1.5,.5,1); }
+
+    .boardWrap{ position:relative; flex:1 1 auto; min-height:0; margin-top:2px; }
+    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; user-select:none; -webkit-user-select:none; overflow:visible; }
+    #board text{ font-family:var(--mathFont); font-weight:700; pointer-events:none; }
+    #board .noHit{ pointer-events:none; }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2rem,3.7vw,3.2rem); }
+    .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,4rem); }
+    .app[data-fsz="m"] .hint{ font-size:1.1rem; }
+    .app[data-fsz="l"] .hint{ font-size:1.35rem; }
+    .hint{ flex:0 0 auto; min-height:1.45em; text-align:center; font-size:.88rem; font-weight:750; color:var(--muted); padding:3px 8px 0; line-height:1.4; }
+    .hint b{ color:var(--line); }
+    .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; color:var(--line); }
+    .hint .w{ font-family:var(--uiFont); font-weight:750; font-size:.86em; color:var(--muted); }
+    .hint .ansV{ color:var(--green-dark); }
+
+    /* ---------- side panel ---------- */
+    .side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+    .panel{ padding:12px 14px; }
+    .pHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .pTitle{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); }
+    .pCount{ font-size:.74rem; font-weight:900; color:var(--line-soft); }
+    .dimRow{ display:grid; grid-template-columns:62px auto 1fr; align-items:center; gap:10px; margin-bottom:8px; }
+    .dimRow .lbl{ font-weight:900; font-size:.88rem; color:var(--line); }
+    .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:13px; overflow:hidden; background:#fff; }
+    .stepper button{ appearance:none; border:none; background:#f8fafc; width:38px; height:40px; font-size:1.25rem; font-weight:900; color:var(--line); cursor:pointer; }
+    .stepper button:hover:not(:disabled){ background:#eef2ff; color:var(--blue-dark); }
+    .stepper button:disabled{ opacity:.35; cursor:not-allowed; }
+    .stepper input{ width:52px; height:40px; border:none; border-left:1.5px solid var(--border); border-right:1.5px solid var(--border); text-align:center;
+      font-family:var(--mathFont); font-size:1.4rem; font-weight:700; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .stepper input:focus{ outline:none; background:#eef2ff; }
+    .dimRow .note{ font-size:.76rem; font-weight:750; color:var(--line-soft); }
+    .presetRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+    .preset{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:13px; padding:8px 4px 7px; cursor:pointer; transition:.14s ease;
+      display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:900; font-size:.8rem; color:var(--line); }
+    .preset svg{ width:46px; height:26px; display:block; }
+    .preset:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .preset.on{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+
+    .storyPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .storyScroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+    .sLine{ border-radius:13px; padding:8px 11px 9px; border:1px solid var(--border); background:#f8fafc; margin-bottom:6px; animation:fadeUp .3s ease; }
+    .sLine .lab{ display:flex; gap:7px; align-items:baseline; font-size:.8rem; font-weight:900; color:var(--line); line-height:1.3; }
+    .sLine .lab > .n{ font-size:.7rem; font-weight:950; color:#fff; background:var(--line-soft); border-radius:7px; min-width:20px; height:20px; display:inline-grid; place-items:center; flex:0 0 auto; }
+    .sLine .m{ font-family:var(--mathFont); font-weight:700; font-size:1.22rem; color:var(--line); margin-top:3px; line-height:1.35; }
+    .sLine .m .w{ font-family:var(--uiFont); font-size:.78rem; font-weight:750; color:var(--muted); }
+    .sLine.cur{ background:#fff; border-color:rgba(37,99,235,.45); box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+    .sLine.cur .lab > .n{ background:var(--blue); }
+    .sLine.done{ background:rgba(34,197,94,.08); border-color:rgba(21,128,61,.3); }
+    .sLine.done .lab > .n{ background:var(--green-dark); }
+    .sLine .ansV{ color:var(--green-dark); }
+    .sLine .m.calc{ font-size:1.16rem; border-top:1px dashed var(--border); margin-top:6px; padding-top:5px; }
+    .sLine .tip{ font-size:.76rem; font-weight:750; color:var(--muted); margin-top:4px; line-height:1.35; }
+    .stepRow{ display:flex; gap:7px; padding-top:10px; margin-top:8px; border-top:1px solid var(--border); }
+    .stepBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:11px 12px; border-radius:14px;
+      font-weight:950; font-size:.95rem; cursor:pointer; transition:.16s ease; white-space:nowrap; }
+    .stepBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .stepBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .stepBtn.icon{ width:46px; padding:11px 0; font-size:1.05rem; }
+    .nextBtn{ flex:1 1 auto; min-width:0; appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
+      padding:12px 14px; border-radius:15px; font-weight:950; font-size:1.02rem; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.30);
+      transition:.18s ease; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nextBtn:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 14px 30px rgba(37,99,235,.38); }
+    .nextBtn.busy{ pointer-events:none; opacity:.75; }
+    .nextBtn:disabled{ opacity:.42; box-shadow:none; cursor:not-allowed; }
+    .nextBtn.end:disabled{ background:linear-gradient(135deg,var(--green-dark),#0f766e); cursor:default; opacity:.92; }
+    .keyHint{ font-size:.72rem; font-weight:800; color:var(--line-soft); text-align:center; margin-top:7px; }
+    .keyHint kbd{ font-family:var(--uiFont); font-size:.7rem; font-weight:900; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px;
+      border-radius:6px; padding:0 5px; background:#f8fafc; }
+
+    @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 60%{ transform:scale(1.14);} 100%{ transform:scale(1); opacity:1;} }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(5px);} to{ opacity:1; transform:none;} }
+    @media (prefers-reduced-motion:reduce){ .ans,.sLine{ animation:none !important; } }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1280px){ .layout{ grid-template-columns:minmax(0,1fr) 344px; } .modeBtn small{ display:none; } }
+    @media (max-width:1180px){
+      .mmtTopbar{ grid-template-columns:auto minmax(0,1fr) auto; padding:12px 16px; gap:12px; }
+      .mmtBrandText{ display:none; }
+      .btn{ padding:10px 13px; font-size:14px; }
+      .layout{ padding:12px 12px 14px; gap:12px; }
+    }
+    @media (max-width:980px){
+      .app:not(.fs){ height:auto; min-height:100dvh; }
+      .layout{ grid-template-columns:1fr; }
+      .boardWrap{ flex:none; height:clamp(320px,60vh,560px); }
+      .app.fs .boardWrap{ flex:1 1 auto; height:auto; }
+      .app.noPanel .hint, .app.fs .hint{ padding:3px 8px 56px; }
+      .storyPanel{ flex:none; }
+      .storyScroll{ overflow:visible; }
+    }
+    @media (max-width:760px){
+      .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
+      .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
+      .dropMenu{ right:auto; left:50%; transform:translateX(-50%); }
+      .settingsMenu.open{ min-width:min(340px,92vw); }
+      .mmtTopTitle{ white-space:normal; }
+      .boardTop{ justify-content:center; }
+      .boardTop{ flex-direction:column; align-items:stretch; }
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .modeBtn{ flex-direction:column; padding:6px 4px; font-size:.8rem; gap:4px; text-align:center; }
+      .modeBtn .txt{ text-align:center; }
+      .modeBtn .sym{ width:28px; height:28px; }
+      .topRight{ justify-content:center; }
+      .typeTag{ display:none; }
+    }
+    @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
+    .cA{ color:var(--purple-dark); }
+    .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
+    .typeTag{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .typeTag.plain{ color:var(--line); background:#f1f5f9; border-color:var(--border); }
+    .toolLink.soon{ opacity:.45; cursor:default; }
+    .toolLink.soon::after{ content:none; }
+    .toolLink.soon:hover{ background:none; color:var(--ink); }
+
+    /* ---------- shell extras (tool-upgrade 2026-11-30) ---------- */
+    .typeTag.purple{ color:var(--purple-dark); background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.25); }
+    .typeTag.green{ color:var(--green-dark); background:rgba(34,197,94,.12); border-color:rgba(21,128,61,.25); }
+    .typeTag.blue{ color:var(--blue-dark); background:rgba(37,99,235,.1); border-color:rgba(37,99,235,.25); }
+    .typeTag.orange{ color:var(--orange-dark); background:rgba(249,115,22,.12); border-color:rgba(194,65,12,.25); }
+    .hint{ min-height:3.2em; display:flex; align-items:center; justify-content:center; }
+    .hint .hIn{ max-width:100%; }
+    .pRow{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .pNote{ font-size:.76rem; font-weight:750; color:var(--line-soft); line-height:1.35; margin:6px 0 0; }
+    .chipBtn{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); padding:8px 12px; border-radius:12px;
+      font-weight:900; font-size:.88rem; cursor:pointer; transition:.14s ease; white-space:nowrap; }
+    .chipBtn:hover:not(:disabled){ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); transform:translateY(-1px); }
+    .chipBtn:disabled{ opacity:.38; cursor:not-allowed; transform:none; }
+    .chipBtn[aria-pressed="true"]{ border-color:rgba(37,99,235,.5); background:rgba(37,99,235,.08); color:var(--blue-dark); }
+    .numIn{ width:4.2em; height:44px; text-align:center; font-family:var(--mathFont); font-size:1.5rem; font-weight:700; color:var(--ink);
+      border:1.5px solid var(--border); border-radius:12px; -moz-appearance:textfield; background:#fff; }
+    .numIn::-webkit-outer-spin-button,.numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .numIn:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+    .numIn.bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
+    @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+    .sLine .m b{ font-weight:700; }
+    .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
+    @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
+
+    /* ================= shared pieces (from Simplifying Algebraic Fractions / Real Numbers) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+
+    .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
+    .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
+    .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+    /* align-self:baseline: the radicand gives the radical its baseline (the svg has none, so without it the
+       whole radical sat on the svg's bottom edge and the radicand rose by its own descent) */
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; align-self:baseline; }
+    .rad .rx .sp{ top:-.45em; }
+    .rad .rix{ font-size:.52em; align-self:flex-start; margin:.1em -.34em 0 0; position:relative; z-index:1; }
+    .qc{ margin-right:.18em; }
+    .bHint .rad{ font-family:var(--mathFont); }
+
+    /* ================= Quartiles and Box Plots: The Middle Half (2026-12-16) ================= */
+    :root{ --dot:#2563eb; --mean:#c2410c; --med:#15803d; --sd:#7c3aed; --sdT:rgba(124,58,237,.13); --est:#db2777; }
+    .wl sub{ font-size:.68em; vertical-align:-.25em; line-height:0; }
+    .ovMerits{ display:grid; grid-template-columns:1fr 1fr; gap:1.2em; font-size:var(--mf,.95rem); font-weight:800; color:var(--ink); }
+    .ovMerits b{ display:block; font-size:1.15em; font-weight:950; }
+    .ovMerits span{ display:block; font-family:var(--mathFont); color:var(--muted); font-size:.92em; margin-bottom:.3em; }
+    .ovMerits ul{ margin:0; padding-left:1.1em; line-height:1.5; }
+    .ovMerits sub{ font-size:.7em; }
+    .cMean{ color:var(--mean); } .cSd{ color:var(--sd); } .cMed{ color:var(--med); } .cEst{ color:var(--est); }
+    .boardWrap{ position:relative; background:linear-gradient(180deg,#f8fbff 0%,#fff 60%); }
+    #board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); }
+    #board .ui{ font-family:var(--uiFont); font-weight:800; }
+    #board text.halo{ paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+    .boardWrap.grab{ cursor:grab; } .boardWrap.grabbing{ cursor:grabbing; } .boardWrap.aim{ cursor:ew-resize; }
+    .wl .wt{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); margin-right:.45em; }
+    .wl .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.25em; }
+    .wl .sent{ font-family:var(--uiFont); font-weight:800; font-size:.7em; line-height:1.45; white-space:normal; color:var(--ink); }
+    .wl .sent b{ color:var(--ans); }
+    .wl .fn{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:.8em; color:#0f766e; }
+    .bHint .num{ font-family:var(--mathFont); color:var(--ink); }
+
+    /* things on top of the board: choices, the sentence, the spreadsheet */
+    .bOv{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .bOv > .ov{ position:absolute; transition:none; }
+    .bOv > .ov.on{ pointer-events:auto; }
+    .ovRow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
+    .ovAsk{ font-weight:900; color:var(--ink); font-size:.95rem; margin-right:4px; }
+    .ovChip{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:7px 13px; font-weight:900; font-size:.86rem;
+      cursor:pointer; box-shadow:0 3px 10px rgba(15,23,42,.08); transition:.15s ease; white-space:nowrap; }
+    .ovChip:hover{ border-color:var(--sd); color:#5b21b6; background:#f5f3ff; }
+    .ovChip.pick{ border-color:var(--est); background:#fdf2f8; color:#9d174d; }
+    .ovChip.reset{ color:var(--muted); }
+    .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.7em 1em; }
+    .ovSent{ font-weight:800; color:var(--ink); line-height:2.05; font-size:var(--sf,1.05rem); text-align:center; }
+    .ovSent .num{ font-family:var(--mathFont); font-weight:700; }
+    /* four tabs: keep them on one row on a laptop; four across on a phone */
+    .app.tightA .modeSwitch{ flex-wrap:nowrap; }
+    .app.tightA .modeBtn{ padding:6px 10px 6px 6px; gap:7px; font-size:.88rem; white-space:nowrap; }
+    .app.tightA .modeBtn small{ display:none; }
+    .app.tightA .modeBtn .sym{ width:28px; height:28px; }
+    .app.tightB .modeBtn .sym{ display:none; }
+    .app.tightB .modeBtn{ padding:7px 10px; }
+    @media (max-width:760px){
+      .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .app.tightA .modeBtn{ white-space:normal; padding:6px 3px; font-size:.76rem; }
+      .app.tightB .modeBtn .sym{ display:grid; }
+    }
+    .bl{ appearance:none; font:inherit; font-weight:900; border:1.5px dashed #a78bfa; background:#f5f3ff; color:#5b21b6; border-radius:.45em; padding:.05em .5em; cursor:pointer; margin:0 .1em; }
+    .bl:hover{ background:#ede9fe; }
+    .bl.ok{ border-style:solid; border-color:#16a34a; background:#dcfce7; color:#166534; cursor:default; }
+    .bl.no{ border-style:solid; border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+    .ovSheet{ font-size:var(--shf,.95rem); }
+    .ovSheet .shBar{ display:flex; align-items:center; gap:.5em; margin-bottom:.45em; font-weight:800; color:var(--muted); font-size:.85em; }
+    .ovSheet .shBar .fx{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:.1em .5em; }
+    .ovSheet table{ border-collapse:collapse; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .ovSheet th{ background:#f1f5f9; color:var(--muted); font-weight:800; font-size:.8em; padding:.15em .55em; border:1px solid #cbd5e1; }
+    .ovSheet td{ border:1px solid #cbd5e1; padding:.2em .6em; text-align:right; color:var(--ink); font-weight:700; min-width:2.2em; background:#fff; }
+    .ovSheet td.f{ text-align:left; color:#0f766e; }
+    .ovSheet td.res{ background:#f5f3ff; color:#5b21b6; }
+    .ovSheet .calcRow{ display:flex; align-items:center; gap:.7em; margin-top:.6em; flex-wrap:wrap; font-weight:800; color:var(--muted); font-size:.88em; }
+    .calcD{ display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; background:#1e293b; color:#e2e8f0;
+      padding:.12em .6em; border-radius:.3em; letter-spacing:.03em; }
+    .calcD.dim{ background:#475569; color:#cbd5e1; }
+
+    /* the question card's data */
+    .qSlot.word{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.3rem,3vw,2rem); line-height:1.25; }
+    .qData{ margin-top:.55em; display:flex; flex-wrap:wrap; justify-content:center; gap:.3em .4em; }
+    .qData .chip{ font-family:var(--mathFont); font-weight:700; font-size:clamp(1.15rem,2.6vw,1.6rem); padding:.05em .5em; border:1.5px solid var(--border); border-radius:.4em; background:#fff; color:var(--ink); }
+    .qData .who{ flex-basis:100%; font-family:var(--uiFont); font-weight:900; font-size:.95rem; color:var(--muted); margin-top:.35em; }
+    .qUnit{ font-family:var(--uiFont); font-size:.9rem; font-weight:800; color:var(--muted); margin-top:.4em; }
+    .qAva{ background:linear-gradient(135deg,var(--dot),var(--sd)); box-shadow:0 8px 18px rgba(124,58,237,.3); }
+    .qBox::before{ background:linear-gradient(90deg,var(--dot),var(--mean),var(--sd),var(--ans)); }
+    .qTag{ background:#f5f3ff; color:var(--sd); }
+
+    /* your own data */
+    .ownPop textarea{ width:100%; min-height:62px; border:1.5px solid var(--border); border-radius:12px; padding:8px 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.15rem; color:var(--ink); resize:vertical; }
+    .ownPop textarea:focus, .ownPop .ownTxt:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop .ownLab{ font-size:.76rem; font-weight:900; color:var(--muted); letter-spacing:.02em; }
+    .ownPop .ownTxt{ width:100%; height:38px; border:1.5px solid var(--border); border-radius:10px; padding:0 10px; font-weight:800; font-size:.92rem; color:var(--ink); }
+    .ownRow2{ display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(340px,120vw,560px); } }
+  </style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- mmt-pwa -->
+<link rel="manifest" href="../../../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../../../../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../../../../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <a class="mmtBrand" href="https://www.millsmathstools.au" target="_self" aria-label="Back to Mills Maths Tools">
+        <span class="mmtBrandLogo" aria-hidden="true">MMT</span>
+        <span class="mmtBrandText"><strong>MMT</strong><span>Mills Maths Tools</span></span>
+      </a>
+      <div class="mmtTopTitle">Quartiles and Box Plots: The Middle Half</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <label class="selRow"><span>Data</span>
+              <select id="ctxSel" aria-label="Data in a context or just numbers">
+                <option value="ctx">In a context</option>
+                <option value="num">Just the numbers</option>
+              </select>
+            </label>
+            <label class="selRow" id="sizeRow"><span>Values</span>
+              <select id="sizeSel" aria-label="How many values">
+                <option value="few">Fewer</option>
+                <option value="more">More</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle" checked><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="countRow"><input type="checkbox" id="countToggle" checked><span class="track"></span><span>A quarter in each section</span></label>
+            <label class="sw" id="iqrRow"><input type="checkbox" id="iqrToggle" checked><span class="track"></span><span>Range and IQR</span></label>
+            <label class="sw" id="fenceRow"><input type="checkbox" id="fenceToggle"><span class="track"></span><span>Outliers: the 1.5 × IQR rule</span></label>
+            <label class="sw" id="centreRow"><input type="checkbox" id="centreToggle" checked><span class="track"></span><span>Mean and median</span></label>
+            <label class="sw" id="hideRow"><input type="checkbox" id="hideToggle" checked><span class="track"></span><span>What does a box plot hide?</span></label>
+            <p class="settingsNote">Quartiles here leave the median out of both halves when there is an odd number of values. Some calculators and spreadsheets use a different method, which can give slightly different quartiles.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Font size</span>
+              <select id="fszSel" aria-label="Font size on the board">
+                <option value="s">Small</option>
+                <option value="m">Medium</option>
+                <option value="l">Large</option>
+              </select>
+            </label>
+          </nav>
+        </div>
+        <!-- mmt-links --><!-- written by tools/build-links.mjs from resources/toolLinks.js, toolFamilies.js and toolMenus.js: do not edit by hand -->
+        <div class="mmtlWrap">
+          <button class="btn mmtlBtn fam-btn" id="practiseBtn" type="button" aria-label="Practise" aria-haspopup="true" aria-expanded="false" title="Student quizzes and worksheets for this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 12.5l2 2 4-4.5"/></svg><span>Practise</span> &#9662;</button>
+          <nav class="dropMenu mmtlMenu fam-menu" id="practiseMenu" aria-label="Practise"><p class="mmtlNote">This tool has no quiz or worksheet of its own yet. These cover the whole topic:</p><div class="mmtlRow"><a class="toolLink" href="/online-quizzes/stage-5/statistics-probability/data-analysis-a.html"><span class="mmtlT">Whole-topic quiz: Data Analysis A: Quartiles, Box Plots and Standard Deviation<small>MA5-DAT-C-01</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-task="/online-quizzes/stage-5/statistics-probability/data-analysis-a.html" data-title="Data Analysis A: Quartiles, Box Plots and Standard Deviation" data-whole>Set as task</button><button type="button" class="mmtlAct" data-plan="/online-quizzes/stage-5/statistics-probability/data-analysis-a.html" data-title="Data Analysis A: Quartiles, Box Plots and Standard Deviation" data-kind="Student quiz">Add to lesson</button></span></div><div class="mmtlRow"><a class="toolLink" href="/worksheet-creators/stage-5/statistics-probability/data-analysis-a/"><span class="mmtlT">Whole-topic worksheet: Data Analysis A: Quartiles, Box Plots and Standard Deviation<small>MA5-DAT-C-01</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-plan="/worksheet-creators/stage-5/statistics-probability/data-analysis-a/" data-title="Data Analysis A: Quartiles, Box Plots and Standard Deviation — Whole Topic Worksheet" data-kind="Worksheet creator">Add to lesson</button></span></div><div class="mmtlRow"><a class="toolLink" href="/online-quizzes/stage-4/statistics-probability/data-analysis.html"><span class="mmtlT">Whole-topic quiz: Data Analysis<small>MA4-DAT-C-02</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-task="/online-quizzes/stage-4/statistics-probability/data-analysis.html" data-title="Data Analysis" data-whole>Set as task</button><button type="button" class="mmtlAct" data-plan="/online-quizzes/stage-4/statistics-probability/data-analysis.html" data-title="Data Analysis" data-kind="Student quiz">Add to lesson</button></span></div><div class="mmtlRow"><a class="toolLink" href="/worksheet-creators/stage-4/statistics-probability/data-analysis/"><span class="mmtlT">Whole-topic worksheet: Data Analysis<small>MA4-DAT-C-02</small></span></a><span class="mmtlActs"><button type="button" class="mmtlAct" data-plan="/worksheet-creators/stage-4/statistics-probability/data-analysis/" data-title="Data Analysis — Whole Topic Worksheet" data-kind="Worksheet creator">Add to lesson</button></span></div><button type="button" class="mmtlSignIn" data-mmtl-signin>Teachers: sign in to set a task or add to a lesson</button></nav>
+        </div>
+        <div class="menuWrap">
+          <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
+          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">Other versions</div><a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4"><span class="mmtlT">Shape<small>Opens on the Shape tab: MA4-DAT-C-02</small></span></a><div class="menuRule" role="separator"></div><div class="mmtlHead">In this series <span>Data analysis: 2 of 2</span></div><a class="toolLink mmtlStep" href="/interactive-tools/stage-5/statistics-probability/standard-deviation/" title="Standard Deviation: How Spread Out?"><b>1</b><span>Standard Deviation: How Spread Out?</span></a><div class="mmtlCur" aria-current="page"><b>2</b><span>Quartiles and Box Plots: The Middle Half<small>You are here</small></span></div><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-4/statistics-probability/bin-toss/"><span class="mmtlT">Bin Toss<small>A $50 prize for getting a ball of paper in the bin.</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/number/fraction-bar-number-line/"><span class="mmtlT">Fraction Bar + Number Line<small>One fraction shown three ways: part-whole bar, point on a double number line,…</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-DAT-C-01">All resources for MA5-DAT-C-01</a></nav>
+        </div>
+        <style id="mmtlCss">.mmtlWrap{position:relative;display:inline-flex}
+.mmtlBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mmtlBtn svg{width:17px;height:17px;flex:0 0 auto}
+.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);right:0;width:min(410px,calc(100vw - 24px));max-height:min(78vh,680px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#0f172a;border:1px solid rgba(226,232,240,.95);border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.22);padding:7px;display:none;z-index:130;text-align:left;font-family:inherit}
+.dropMenu.mmtlMenu.open{display:grid;gap:3px}
+.mmtlMenu .toolLink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;color:#0f172a;text-decoration:none;font-weight:900;font-size:.9rem;line-height:1.25}
+.mmtlMenu .toolLink::after{content:'\203A';color:#2563eb;font-weight:1000;font-size:1.1rem;line-height:1;flex:0 0 auto}
+.mmtlMenu .toolLink:hover,.mmtlMenu .toolLink:focus-visible{background:#eef2ff;color:#1d4ed8;outline:none}
+.mmtlMenu .mmtlT{display:block;min-width:0}
+.mmtlMenu .toolLink small{display:block;font-weight:650;font-size:.74rem;color:#64748b;margin-top:2px;line-height:1.3}
+.mmtlMenu .menuRule{height:1px;background:#e2e8f0;margin:4px 6px}
+.mmtlHead{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;font-weight:900;color:#64748b;padding:8px 12px 3px}
+.mmtlHead span{letter-spacing:0;text-transform:none;font-weight:800;color:#94a3b8;margin-left:3px}
+.mmtlCur,.mmtlMenu .toolLink.mmtlStep{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px}
+.mmtlMenu .toolLink.mmtlStep::after{margin-left:auto}
+.mmtlCur{padding:8px 12px;font-weight:900;font-size:.9rem;color:#0f172a;background:#f0fdf4;border-radius:10px}
+.mmtlCur small{display:block;font-weight:750;font-size:.72rem;color:#15803d}
+.mmtlCur b,.mmtlStep b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;background:#e2e8f0;color:#334155;font-size:.72rem;font-weight:900;flex:0 0 auto}
+.mmtlCur b{background:#15803d;color:#fff}
+.mmtlMenu .toolLink.mmtlAll{color:#1d4ed8}
+@media (max-width:760px){.dropMenu.mmtlMenu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:76vh;transform:none}}
+.mmtlRow{display:flex;align-items:center;gap:4px}
+.mmtlRow>.toolLink{flex:1 1 auto;min-width:0}
+.mmtlActs{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;padding-right:6px}
+.mmtlAct{appearance:none;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:3px 10px;font:inherit;font-size:.72rem;font-weight:850;cursor:pointer;white-space:nowrap}
+.mmtlAct:hover{background:#dbeafe;border-color:#93c5fd}
+html:not(.mmt-teacher) .mmtlActs{display:none}
+.mmtlSignIn{display:block;width:calc(100% - 12px);margin:6px;appearance:none;border:1px dashed #cbd5e1;background:#f8fafc;color:#475569;border-radius:10px;padding:7px 10px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;text-align:left}
+.mmtlSignIn:hover{border-color:#93c5fd;color:#1d4ed8}
+html.mmt-teacher .mmtlSignIn{display:none}
+.mmtlNote{margin:6px 12px 4px;font-size:.8rem;font-weight:750;color:#64748b;line-height:1.4}
+/* the topbar must stay one row: FIT_JS steps through these until nothing wraps */
+html.mmtl-c1 .mmtlBtn .mmtlLong{display:none}
+@media (min-width:761px){html.mmtl-c2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-c2 .mmtTopTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+html.mmtl-c3 .mmtlBtn svg{display:none}
+html.mmtl-c4 .mmtBrandText{display:none}
+html.mmtl-c5 .mmtlBtn>span{display:none}html.mmtl-c5 .mmtlBtn svg{display:block;width:19px;height:19px}html.mmtl-c5 .mmtlBtn{padding-left:9px;padding-right:9px;gap:3px}
+@media print{.mmtlWrap,.dropMenu.mmtlMenu{display:none!important}}</style><script>(function(){var pairs=[["practiseBtn","practiseMenu"]];
+var P=document.getElementById("practiseMenu"),PB=document.getElementById("practiseBtn");
+function closeOne(b,m){m.classList.remove("open");b.setAttribute("aria-expanded","false");}
+window.MMTCloseFamMenu=function(){if(P&&PB)closeOne(PB,P);};
+pairs.forEach(function(pr){var b=document.getElementById(pr[0]),m=document.getElementById(pr[1]);if(!b||!m)return;
+b.addEventListener("click",function(e){e.stopPropagation();var was=m.classList.contains("open");Array.prototype.forEach.call(document.querySelectorAll(".dropMenu.open"),function(x){x.classList.remove("open");});Array.prototype.forEach.call(document.querySelectorAll('[aria-haspopup="true"][aria-expanded="true"]'),function(x){x.setAttribute("aria-expanded","false");});if(!was){m.classList.add("open");b.setAttribute("aria-expanded","true");}});
+m.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest("[data-mmtl-signin]");if(s){closeOne(b,m);if(window.MMTAccount)window.MMTAccount.signIn();return;}if(!(e.target.closest&&e.target.closest("[data-task],[data-plan],a")))e.stopPropagation();});
+document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&!b.contains(e.target))closeOne(b,m);},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("open")){closeOne(b,m);b.focus();}});});})();</script><script>(function(){var PB=document.getElementById("practiseBtn")||document.getElementById("toolsBtn");if(!PB)return;
+var acts=PB.closest(".topActions")||(PB.parentElement&&PB.parentElement.parentElement),bar=acts&&acts.closest(".mmtTopbar,header"),H=document.documentElement,C=["mmtl-c1","mmtl-c2","mmtl-c3","mmtl-c4","mmtl-c5"];
+function wrapped(){var k=[].filter.call(acts.children,function(x){var r=x.getBoundingClientRect();return r.height>0&&r.width>0;});if(!k.length)return false;var t=Math.min.apply(null,k.map(function(x){return x.getBoundingClientRect().top;}));return k.some(function(x){return x.getBoundingClientRect().top>t+8;})||bar.scrollWidth>bar.clientWidth+1;}
+function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.forEach(function(c){H.classList.remove(c);});for(var i=0;i<C.length&&wrapped();i++)H.classList.add(C[i]);}
+var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
+fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=891135a5" defer data-quiet></script>
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Build it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="4" height="6" rx="1"/><rect x="7" y="4" width="4" height="6" rx="1"/><rect x="13" y="4" width="4" height="6" rx="1"/><rect x="18" y="4" width="4" height="6" rx="1"/><path d="M4 15h3M17 15h3"/><rect x="7" y="13" width="10" height="5" rx=".6"/></svg></span>
+              <span class="txt">Build it<small>order, halve, halve again</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="From a graph (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18"/><rect x="5" y="6" width="3" height="5"/><rect x="10.5" y="3" width="3" height="8"/><rect x="16" y="7" width="3" height="4"/><path d="M4 18h3M17 18h3"/><rect x="7" y="15.5" width="10" height="5" rx=".6"/></svg></span>
+              <span class="txt">From a graph<small>dot plot, column graph, stem</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Range or IQR? (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3M18 12h3M3 9v6M21 9v6"/><rect x="6" y="7" width="12" height="10" rx="1"/><path d="M11 7v10"/></svg></span>
+              <span class="txt">Range or IQR?<small>which spread is better?</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Shape (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19c3 0 4-13 7-13s6 11 13 13"/><path d="M2 21h20"/></svg></span>
+              <span class="txt">Shape<small>symmetric or skewed</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag" title="Core: quartiles, interquartile range and box plots">MA5-DAT-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Use your own data (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own data</div>
+                <div class="ownLab" id="ownLabA">The data</div>
+                <textarea id="ownIn" autocomplete="off" spellcheck="false" aria-label="Your own data"></textarea>
+                <div class="ownRow2">
+                  <input class="ownTxt" id="ownWhat" type="text" autocomplete="off" placeholder="What is it? (optional)" aria-label="What the data is">
+                  <input class="ownTxt" id="ownUnit" type="text" autocomplete="off" placeholder="Unit" aria-label="Unit">
+                </div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this data</button>
+              </div>
+            </div>
+            <div class="iconGroup">
+              <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
+              </button>
+              <button class="iconBtn" id="panelBtn" type="button" aria-pressed="true" title="Hide the side panel (P)" aria-label="Show or hide the side panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2M17 14h2"/></svg>
+              </button>
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+            <div class="bOv" id="bOv"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">The middle half</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ------------------------------------------------------------------
+   MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
+   upgrades). Topbar menus, side panel (P), full screen (F), font size,
+   keys, and the step story in the panel. The tool supplies the hooks.
+   ------------------------------------------------------------------ */
+function MMTShell(o){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const KEY = o.store + ":shell";
+  const S = { panel:true, fsz:"s", fs:false };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if(saved && typeof saved === "object"){ if(typeof saved.panel === "boolean") S.panel = saved.panel; if(saved.fsz) S.fsz = saved.fsz; }
+  else if(window.innerWidth >= 980 && window.innerWidth < 1100) S.panel = false;   /* a narrow laptop gives the board the room */
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ panel:S.panel, fsz:S.fsz })); } catch(e){} };
+  const relayout = () => { if(o.layout) o.layout(); if(o.render) o.render(); };
+
+  /* menus */
+  const menus = [...document.querySelectorAll(".menuWrap")].map(w => [w.querySelector("button"), w.querySelector(".dropMenu")]).filter(p => p[0] && p[1]);
+  function closeMenus(){ menus.forEach(([b, m]) => { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }); }
+  menus.forEach(([b, m]) => {
+    b.addEventListener("click", e => { e.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if(!was){ m.classList.add("open"); b.setAttribute("aria-expanded", "true"); } });
+    m.addEventListener("click", e => e.stopPropagation());
+  });
+  document.addEventListener("click", closeMenus);
+
+  /* side panel */
+  function applyPanel(){
+    app.classList.toggle("noPanel", !S.panel);
+    const b = $("panelBtn"); if(!b) return;
+    b.setAttribute("aria-pressed", String(!!S.panel));
+    b.title = S.panel ? "Hide the side panel (P)" : "Show the side panel (P)";
+  }
+  function setPanel(on){ S.panel = !!on; save(); applyPanel(); relayout(); }
+  if($("panelBtn")) $("panelBtn").addEventListener("click", () => setPanel(!S.panel));
+  applyPanel();
+
+  /* full screen */
+  const fsEl = document.documentElement;
+  const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function setFs(on){
+    S.fs = on; app.classList.toggle("fs", on);
+    const b = $("fsBtn");
+    if(b){ b.querySelector(".fsIn").toggleAttribute("hidden", on); b.querySelector(".fsOut").toggleAttribute("hidden", !on);
+      b.title = on ? "Leave full screen (F)" : "Full screen (F)"; }
+    closeMenus(); relayout();
+  }
+  function toggleFs(){
+    if(!S.fs){ setFs(true); const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+      if(req){ try { const pr = req.call(fsEl); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } }
+    else { if(fsActive()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if(pr && pr.catch) pr.catch(() => {}); } catch(e){} } setFs(false); }
+  }
+  const onFsChange = () => { if(!fsActive() && S.fs) setFs(false); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  if($("fsBtn")) $("fsBtn").addEventListener("click", toggleFs);
+
+  /* font size */
+  const applyFsz = () => { app.dataset.fsz = S.fsz || "s"; };
+  applyFsz();
+  if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
+
+  /* keys */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
+    if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(o.key && o.key(e) === true){ e.preventDefault(); return; }
+    if(tag === "BUTTON" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); e.target.blur(); }
+    const k = e.key;
+    if(k === "ArrowRight" && o.next){ e.preventDefault(); o.next(); }
+    else if(k === "ArrowLeft" && o.back){ e.preventDefault(); o.back(); }
+    else if(k === " " && o.again){ e.preventDefault(); o.again(); spin(); }
+    else if((k === "Enter" || k === "n" || k === "N") && o.newQ){ e.preventDefault(); o.newQ(); }
+    else if(k === "f" || k === "F"){ e.preventDefault(); toggleFs(); }
+    else if(k === "p" || k === "P"){ e.preventDefault(); if(!S.fs) setPanel(!S.panel); }
+    else if(o.modes && o.modes[k]){ e.preventDefault(); o.modes[k](); }
+  });
+
+  /* step story: lines 0..k are shown (a slow reveal), the current one ringed */
+  function spin(){ const b = $("againIcon"); if(!b) return; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
+  const compact = () => !S.panel || S.fs;
+  function story(steps, k, opt){
+    opt = opt || {};
+    const n = steps.length, box = $("story");
+    if(box){
+      let html = "";
+      for(let i = 0; i <= Math.min(k, n - 1); i++){
+        const s = steps[i];
+        html += `<div class="sLine ${i === k ? (i === n - 1 ? "done" : "cur") : "done"}" data-i="${i}"><div class="lab"><span class="n">${i + 1}</span><span>${s.t}</span></div>` +
+          (s.m ? `<div class="m">${s.m}</div>` : "") + (s.tip && i === k ? `<div class="tip">${s.tip}</div>` : "") + `</div>`;
+      }
+      if(box.dataset.sig !== html){ box.innerHTML = html; box.dataset.sig = html; const sc = $("storyScroll"); if(sc) sc.scrollTop = sc.scrollHeight; }
+    }
+    if($("stepCount")) $("stepCount").textContent = `Step ${Math.min(k, n - 1) + 1} of ${n}`;
+    const atEnd = k >= n - 1, busy = !!opt.busy;
+    const nextLabel = atEnd ? (opt.doneLabel || "Done ✓") : (steps[k + 1] && steps[k + 1].btn ? steps[k + 1].btn + " ▸" : "Next ▸");
+    ["nextBtn", "miniNext"].forEach(id => { const b = $(id); if(!b) return; b.innerHTML = nextLabel; b.disabled = atEnd; b.classList.toggle("busy", busy); b.classList.toggle("end", atEnd); });
+    ["backBtn", "miniBack"].forEach(id => { const b = $(id); if(b) b.disabled = k <= 0 && !busy; });
+    if($("againBtn")) $("againBtn").disabled = k <= 0 && !busy;
+    if($("allBtn")) $("allBtn").disabled = atEnd;
+    if($("miniSteps")) $("miniSteps").hidden = !compact();
+    const hint = $("hint");
+    if(hint){
+      let h;
+      if(compact()){ const s = steps[Math.min(k, n - 1)]; h = `<b>${Math.min(k, n - 1) + 1}. ${s.t}</b>${s.m ? ` &nbsp;<span class="eq">${s.m}</span>` : ""}`; }
+      else h = opt.idle || "";
+      const inner = `<div class="hIn">${h}</div>`;
+      if(hint.dataset.sig !== inner){ hint.innerHTML = inner; hint.dataset.sig = inner; }
+    }
+  }
+  [["nextBtn", "next"], ["miniNext", "next"], ["backBtn", "back"], ["miniBack", "back"], ["againBtn", "again"], ["againIcon", "again"], ["allBtn", "all"]].forEach(([id, f]) => {
+    const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
+  });
+  if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  let rz = 0;
+  const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
+  const wrap = $("boardWrap");
+  if(window.ResizeObserver && wrap) new ResizeObserver(onResize).observe(wrap); else window.addEventListener("resize", onResize);
+
+  return { S, closeMenus, setPanel, toggleFs, story, compact, spin, get panel(){ return S.panel; }, get fs(){ return S.fs; } };
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+  const word = n => WORD[n] || String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−";
+
+  /* =====================================================================
+     MATHS (DOM-free): statistics, contexts and questions.
+     The Data series' engine (Tool 1, Standard Deviation, started it; this copy adds the five-number summary,
+     sections, outliers, shape and the generators by shape). Conventions (claude/data-series-plan.md):
+     σ is the POPULATION standard deviation; quartiles leave the median out of both halves when n is odd.
+     ===================================================================== */
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const sortN = a => a.slice().sort((x, y) => x - y);
+  const r10 = x => Math.round(x * 1e9) / 1e9;
+  const mean = a => r10(sum(a) / a.length);
+  function median(a){ const s = sortN(a), n = s.length; return n % 2 ? s[(n - 1) / 2] : r10((s[n / 2 - 1] + s[n / 2]) / 2); }
+  function quartiles(a){
+    const s = sortN(a), n = s.length, h = Math.floor(n / 2);
+    return { min:s[0], q1:median(s.slice(0, h)), med:median(s), q3:median(s.slice(n % 2 ? h + 1 : h)), max:s[n - 1] };
+  }
+  const sqDev = a => { const m = sum(a) / a.length; return a.map(x => (x - m) * (x - m)); };
+  const sdPop = a => Math.sqrt(sum(sqDev(a)) / a.length);
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  function vs(x){
+    const r = Math.round(x * 100) / 100;
+    let t = isInt(r) ? String(Math.round(r)) : (Math.abs(r * 10 - Math.round(r * 10)) < 1e-9 ? r.toFixed(1) : r.toFixed(2));
+    return t.replace("-", MINUS);
+  }
+  function show(x, dp){
+    const f = Math.pow(10, dp), r = Math.round(x * f) / f, exact = Math.abs(r - x) < 1e-9;
+    let s = exact ? vs(r) : r.toFixed(dp).replace("-", MINUS);
+    return { s, eq:exact ? "=" : "≈", exact, v:r };
+  }
+  const mshow = m => show(m, 2);
+  const ORD = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+  /* where each of the five numbers comes from, as positions in the sorted list (1-based; a half-position = halfway between two) */
+  function posOf(n){
+    const h = Math.floor(n / 2), lowN = h, upStart = n % 2 ? h + 2 : h + 1;
+    const mid = (a, b) => (a + b) / 2;
+    return { min:1, q1:mid(1, lowN), med:(n + 1) / 2, q3:mid(upStart, n), max:n, lowN, upStart };
+  }
+  /* which section of the box plot each sorted position falls in (0..3), or a line (-1) when it IS a quartile or the median */
+  function sectionOf(n){
+    const P = posOf(n), out = [];
+    for(let i = 1; i <= n; i++){
+      if(i === P.q1 || i === P.med || i === P.q3) out.push(-1);
+      else out.push(i < P.q1 ? 0 : i < P.med ? 1 : i < P.q3 ? 2 : 3);
+    }
+    return out;
+  }
+  /* moment skewness: 0 for a symmetric dataset; positive when the tail is to the right */
+  function skewOf(a){ const m = sum(a) / a.length, s = sdPop(a); if(s < 1e-9) return 0; return sum(a.map(x => Math.pow((x - m) / s, 3))) / a.length; }
+  function shapeOf(a){ const g = skewOf(a); return Math.abs(g) < .45 ? "sym" : g > 0 ? "pos" : "neg"; }
+  const SHAPE = { sym:"symmetric", pos:"positively skewed", neg:"negatively skewed" };
+  function fences(F){ const i = F.q3 - F.q1; return { lo:r10(F.q1 - 1.5 * i), hi:r10(F.q3 + 1.5 * i) }; }
+
+  /* ---------------- contexts (all data made up, plausible ranges) ---------------- */
+  /* t(n): the question card's sentence; u: unit; lo..hi: where values usually fall; floor/cap: hard limits; st: good for stem-and-leaf;
+     sk: the shape the context usually has (sym, pos, neg) */
+  const CTX = [
+    { id:"marks", t:n => `Marks out of 50 on a science test for ${n} students`, u:"marks", lo:14, hi:49, floor:0, cap:50, st:true, sk:"neg" },
+    { id:"phone", t:n => `Minutes spent on a phone yesterday by ${n} students`, u:"min", lo:10, hi:95, floor:0, st:true, sk:"pos" },
+    { id:"plants", t:n => `Heights of ${n} tomato seedlings after three weeks`, u:"mm", lo:32, hi:88, floor:5, st:true, sk:"sym" },
+    { id:"age", t:n => `Ages of ${n} people at a family barbecue`, u:"years", lo:3, hi:78, floor:0, st:true, sk:"sym" },
+    { id:"pushups", t:n => `Push-ups in one minute for ${n} students`, u:"push-ups", lo:12, hi:44, floor:0, st:true, sk:"sym" },
+    { id:"riders", t:n => `People on the 8:15 bus on ${n} school days`, u:"people", lo:12, hi:46, floor:0, st:true, sk:"sym" },
+    { id:"wait", t:n => `Minutes ${n} patients waited to see the doctor`, u:"min", lo:2, hi:48, floor:0, st:true, sk:"pos" },
+    { id:"pages", t:n => `Pages read last night by ${n} students`, u:"pages", lo:2, hi:40, floor:0, st:true, sk:"pos" },
+    { id:"eggs", t:n => `Masses of ${n} eggs from one farm`, u:"g", lo:48, hi:72, floor:30, sk:"sym" },
+    { id:"heights", t:n => `Heights of ${n} Year 9 students`, u:"cm", lo:146, hi:184, floor:100, sk:"sym" },
+    { id:"jump", t:n => `Standing long jumps of ${n} students`, u:"cm", lo:120, hi:212, floor:50, sk:"sym" },
+    { id:"quiz", t:n => `Scores out of 10 on a quick quiz for ${n} students`, u:"points", lo:2, hi:10, floor:0, cap:10, sk:"neg", sm:true },
+    { id:"goals", t:n => `Goals scored by a netball team in ${n} games`, u:"goals", lo:12, hi:42, floor:0, st:true, sk:"sym" },
+    { id:"temp", t:n => `Maximum temperature on ${n} days in March`, u:"°C", lo:19, hi:33, sk:"sym" },
+    { id:"sprint", t:n => `Seconds for ${n} students to run 100 m`, u:"s", lo:12, hi:20, floor:10, sk:"pos", sm:true },
+    { id:"cars", t:n => `Cars through the school crossing each minute, for ${n} minutes`, u:"cars", lo:1, hi:16, floor:0, sk:"pos", sm:true }
+  ];
+  const CTXI = {}; CTX.forEach(c => { CTXI[c.id] = c; });
+  /* grouped histograms: values in classes of 10 */
+  const GCTX = [
+    { id:"gmarks", t:n => `Marks out of 100 on a maths exam for ${n} students`, u:"marks", lo:20, hi:99, w:10, floor:0, cap:100 },
+    { id:"gphone", t:n => `Minutes spent on a phone yesterday by ${n} students`, u:"min", lo:0, hi:119, w:10, floor:0, sk:"pos" },
+    { id:"gjump", t:n => `Standing long jumps of ${n} students`, u:"cm", lo:110, hi:219, w:10, floor:50 },
+    { id:"gheight", t:n => `Heights of ${n} Year 9 students`, u:"cm", lo:140, hi:189, w:5, floor:100 }
+  ];
+  const GCTXI = {}; GCTX.forEach(c => { GCTXI[c.id] = c; });
+
+  /* ---------------- making data ---------------- */
+  const tally = v => { const c = {}; v.forEach(x => { c[x] = (c[x] || 0) + 1; }); return c; };
+  const maxRep = v => Math.max(...Object.values(tally(v)));
+  const W8 = {
+    sym:t => 1.12 - Math.pow(Math.abs(2 * t - 1), 1.3),
+    pos:t => Math.pow(1 - t, 2.1) + .05,
+    neg:t => Math.pow(t, 2.1) + .05,
+    uni:() => 1,
+    bim:t => Math.exp(-Math.pow((t - .22) / .12, 2)) + Math.exp(-Math.pow((t - .78) / .12, 2)) + .04
+  };
+  /* n whole numbers from lo..hi with the given shape */
+  function sampleShape(lo, hi, n, shape){
+    const vals = [], wts = [], f = W8[shape] || W8.sym;
+    for(let v = lo; v <= hi; v++){ vals.push(v); wts.push(Math.max(.001, f((v - lo) / Math.max(1, hi - lo)))); }
+    const tot = sum(wts), out = [];
+    for(let i = 0; i < n; i++){ let r = Math.random() * tot, j = 0; while(r > wts[j] && j < wts.length - 1){ r -= wts[j]; j++; } out.push(vals[j]); }
+    return out;
+  }
+  const nFor = (size, tab, kind) => {
+    if(tab === 1){ const n = size === "more" ? rnd(11, 15) : rnd(7, 11); if(kind === "odd" && n % 2 === 0) return n + (n < 15 ? 1 : -1); if(kind === "even" && n % 2) return n + (n < 15 ? 1 : -1); return n; }
+    if(tab === 4) return size === "more" ? pick([19, 23]) : pick([15, 19]);
+    return size === "more" ? rnd(15, 24) : rnd(11, 17);
+  };
+  /* a dataset: within the context's range, at least two different values in every section, not too many repeats */
+  function makeSet(c, n, shape, opt){
+    opt = opt || {};
+    const lo = c.lo, hi = c.hi, span = hi - lo;
+    for(let t = 0; t < 400; t++){
+      const w = Math.max(6, Math.round(span * (opt.wide ? .85 : .55 + Math.random() * .4)));
+      const a = rnd(lo, Math.max(lo, hi - w));
+      const v = sampleShape(a, Math.min(hi, a + w), n, shape);
+      const F = quartiles(v);
+      if(F.max - F.min < Math.max(5, span * .3)) continue;
+      if(maxRep(v) > (n > 16 ? 4 : 3)) continue;
+      if(F.q3 - F.q1 < Math.max(2, (F.max - F.min) * .18)) continue;
+      if(opt.shape && shapeOf(v) !== opt.shape) continue;
+      if(opt.shape === "sym" && Math.abs(skewOf(v)) > .25) continue;
+      if((opt.shape === "pos" || opt.shape === "neg") && Math.abs(skewOf(v)) < .6) continue;
+      if(opt.tidy && (!isInt(F.q1 * 2) || !isInt(F.q3 * 2))) continue;
+      return shuffle(v);
+    }
+    return null;
+  }
+  /* tab 3: one value moved far away (the largest, or the smallest when the largest would pass a cap), beyond the 1.5 × IQR fence */
+  function farOf(a, c, end){
+    const s = sortN(a), F = quartiles(a), i = F.q3 - F.q1, rg = F.max - F.min, fe = fences(F);
+    /* the new value must clear the 1.5 × IQR fence, so it is an outlier by the rule as well as by eye */
+    const upV = Math.ceil(Math.max(F.max + Math.max(4, rg * .9), fe.hi + Math.max(1, i * .4)));
+    const loV = Math.floor(Math.min(F.min - Math.max(4, rg * .9), fe.lo - Math.max(1, i * .4)));
+    const upOk = !c || c.cap == null || upV <= c.cap, loOk = !c || c.floor == null || loV >= c.floor;
+    const up = { i:a.indexOf(s[s.length - 1]), from:s[s.length - 1], v:upV, up:true }, lo = { i:a.indexOf(s[0]), from:s[0], v:loV, up:false };
+    if(end === "high") return upOk ? up : null;
+    if(end === "low") return loOk ? lo : null;
+    return upOk ? up : loOk ? lo : null;
+  }
+  /* tab 3: the middle values spread out (f > 1) or squeezed (f < 1) about the median; min and max stay */
+  function spreadMid(a, f){
+    const s = sortN(a), n = s.length, F = quartiles(a), order = a.map((x, i) => i).sort((x, y) => a[x] - a[y] || x - y);
+    const out = a.slice();
+    order.forEach((idx, p) => {
+      if(p === 0 || p === n - 1) return;
+      const v = Math.round(F.med + (a[idx] - F.med) * f);
+      out[idx] = clamp(v, F.min, F.max);
+    });
+    return out;
+  }
+  /* tab 4, "What does it hide?": the same five numbers, the values in each section pushed into two clumps (n = 4k + 3, so all five are values) */
+  function clumped(a){
+    const s = sortN(a), n = s.length, k = (n - 3) / 4;
+    if(!isInt(k)) return null;
+    const A = [0, k, 2 * k + 1, 3 * k + 2, 4 * k + 2], b = s.slice();
+    for(let sec = 0; sec < 4; sec++){
+      const lo = s[A[sec]], hi = s[A[sec + 1]], ids = [];
+      for(let p = A[sec] + 1; p < A[sec + 1]; p++) ids.push(p);
+      /* lower sections lean towards Q1, upper sections towards Q3: two clusters with a gap round the median */
+      ids.forEach((p, j) => {
+        let v;
+        if(sec === 0) v = Math.max(lo, hi - 1 - (j % 2));
+        else if(sec === 1) v = Math.min(hi, lo + (j % 2));
+        else if(sec === 2) v = Math.max(lo, hi - (j % 2));
+        else v = Math.min(hi, lo + 1 + (j % 2));
+        b[p] = v;
+      });
+    }
+    const out = sortN(b), F1 = quartiles(s), F2 = quartiles(out);
+    return ["min", "q1", "med", "q3", "max"].every(key => Math.abs(F1[key] - F2[key]) < 1e-9) ? shuffle(out) : null;
+  }
+  /* grouped data: n values from a context's classes; the answer classes are clear (the median, Q1 and Q3 positions not on a class edge) */
+  function groupedSet(c, n){
+    for(let t = 0; t < 300; t++){
+      const v = sampleShape(c.lo, c.hi, n, c.sk === "pos" ? "pos" : pick(["sym", "sym", "neg", "pos"]));
+      const cls = classesOf(v, c), P = posOf(n);
+      if(cls.filter(x => x.f > 0).length < 4) continue;
+      let ok = true;
+      /* a half-position that straddles two classes has no single class */
+      ["q1", "med", "q3"].forEach(key => { const p = P[key]; if(!isInt(p)){ const a = classAt(cls, Math.floor(p)), b = classAt(cls, Math.ceil(p)); if(a !== b) ok = false; } });
+      if(ok) return v;
+    }
+    return null;
+  }
+  function classesOf(v, c){
+    const w = c.w, start = Math.floor(c.lo / w) * w, end = Math.floor(c.hi / w) * w, out = [];
+    for(let a = start; a <= end; a += w) out.push({ a, b:a + w, f:v.filter(x => x >= a && x < a + w).length });
+    while(out.length && out[0].f === 0) out.shift();
+    while(out.length && out[out.length - 1].f === 0) out.pop();
+    return out;
+  }
+  function classAt(cls, p){ let cum = 0; for(let i = 0; i < cls.length; i++){ cum += cls[i].f; if(p <= cum) return i; } return cls.length - 1; }
+
+  /* ---------------- questions ---------------- */
+  const KINDS = {
+    1:[["mix", "Mixed"], ["odd", "An odd number of values"], ["even", "An even number of values"]],
+    2:[["mix", "Mixed"], ["dot", "From a dot plot"], ["hist", "From a column graph"], ["stem", "From a stem-and-leaf plot"], ["read", "Read a box plot"], ["grouped", "Grouped histogram (which class?)"]],
+    3:[["mix", "Mixed"], ["high", "The largest value moves away"], ["low", "The smallest value moves away"]],
+    4:[["mix", "Mixed"], ["sym", "Symmetric"], ["pos", "Positively skewed"], ["neg", "Negatively skewed"]]
+  };
+  function makeQ(tab, kind, opt){
+    opt = opt || {};
+    const size = opt.size || "few", num = opt.ctx === "num";
+    if(tab === 2){
+      const k = kind === "mix" ? pick(["dot", "hist", "stem", "read", "dot", "hist"]) : kind;
+      if(k === "grouped"){
+        const c = pick(GCTX), n = size === "more" ? rnd(30, 40) : rnd(20, 30), v = groupedSet(c, n);
+        return v ? { tab, kind:k, ctx:c.id, data:v, num:false } : null;
+      }
+      const pool = CTX.filter(c => k === "stem" ? c.st : !c.sm || k !== "read");
+      const c = pick(pool), n = nFor(size, 2);
+      const v = makeSet(k === "hist" || k === "dot" ? Object.assign({}, c, { hi:Math.min(c.hi, c.lo + 22) }) : c, n, pick(["sym", "sym", "pos", "neg", "uni"]));
+      return v ? { tab, kind:k, ctx:c.id, data:v, num } : null;
+    }
+    if(tab === 4){
+      const k = kind === "mix" ? pick(["sym", "pos", "neg"]) : kind;
+      const pool = CTX.filter(c => !c.sm && c.hi - c.lo >= 20 && (c.sk === k || c.sk === "sym" || Math.random() < .3));
+      const c = pick(pool), n = nFor(size, 4);
+      const v = makeSet(Object.assign({}, c, { hi:Math.min(c.hi, c.lo + 36) }), n, k, { shape:k, wide:true });
+      return v ? { tab, kind:k, ctx:c.id, data:v, num } : null;
+    }
+    if(tab === 3){
+      /* the far value has to clear the fence inside the context's limits, so keep trying contexts until one has room */
+      const end = kind === "mix" ? (Math.random() < .75 ? "high" : "low") : kind;
+      for(let t = 0; t < 8; t++){
+        const c = pick(CTX.filter(x => !x.sm)), v = makeSet(c, nFor(size, 3, kind), pick(["sym", "sym", "uni", "pos", "neg"]), { tidy:true });
+        if(v && farOf(v, num ? null : c, end)) return { tab, kind:end, ctx:c.id, data:v, num };
+      }
+      return null;
+    }
+    const c = pick(CTX.filter(x => !x.sm || tab === 1)), n = nFor(size, tab, kind);
+    const v = makeSet(c, n, pick(["sym", "sym", "uni", "pos", "neg"]), { tidy:false });
+    if(!v) return null;
+    return { tab, kind:n % 2 ? "odd" : "even", ctx:c.id, data:v, num };
+  }
+  /* the first question of each tab: chosen so the story is clear */
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"odd", ctx:"pushups", data:[24, 31, 18, 27, 40, 22, 29, 35, 19, 26, 33] }),
+    2:() => ({ tab:2, kind:"dot", ctx:"goals", data:[22, 25, 19, 27, 24, 30, 22, 26, 21, 28, 24, 33, 25, 20, 24] }),
+    3:() => ({ tab:3, kind:"high", ctx:"riders", data:[22, 27, 18, 25, 30, 24, 33, 26, 21, 29, 24, 31] }),
+    4:() => ({ tab:4, kind:"pos", ctx:"wait", data:[4, 7, 9, 5, 12, 6, 15, 8, 22, 10, 6, 31, 9, 13, 7] })
+  };
+  function statsOf(a){
+    const n = a.length, s = sortN(a), F = quartiles(a);
+    return Object.assign({ a, n, s, m:mean(a), sd:sdPop(a), md:F.med, rg:r10(F.max - F.min), iqr:r10(F.q3 - F.q1), F, P:posOf(n), sec:sectionOf(n), shape:shapeOf(a), g:skewOf(a) }, F);
+  }
+  function ctxOf(q){
+    if(q.own) return { t:() => q.own.what || "Your data", u:q.own.unit || "", lo:Math.min(...q.data), hi:Math.max(...q.data), own:true };
+    if(q.kind === "grouped") return GCTXI[q.ctx];
+    return CTXI[q.ctx];
+  }
+  function derive(q){
+    const c = ctxOf(q), R = Object.assign({ tab:q.tab, c, u:q.num && !q.own ? "" : (c.u || "") }, statsOf(q.data));
+    R.fe = fences(R.F);
+    if(q.tab === 2 && q.kind === "grouped"){ R.cls = classesOf(q.data, c); R.cq1 = classAt(R.cls, R.P.q1); R.cmed = classAt(R.cls, R.P.med); R.cq3 = classAt(R.cls, R.P.q3); }
+    if(q.tab === 3){
+      R.far = farOf(q.data, q.own || q.num ? null : c, q.kind) || farOf(q.data, null, q.kind);
+      const fd = q.data.slice(); fd[R.far.i] = R.far.v; R.Far = statsOf(fd); R.Far.fe = fences(R.Far.F);
+      let f = 1.7, md = spreadMid(q.data, f);
+      while(statsOf(md).iqr < R.iqr * 1.35 && f < 3){ f += .3; md = spreadMid(q.data, f); }
+      R.Mid = statsOf(md);
+    }
+    if(q.tab === 4){ const b = clumped(q.data); R.B = b ? statsOf(b) : null; }
+    return R;
+  }
+  function okQ(q){
+    if(!q.data || q.data.length < 5) return { ok:false, msg:"At least 5 values, please." };
+    if(q.data.some(x => !isFinite(x))) return { ok:false, msg:"Numbers only, please." };
+    return { ok:true };
+  }
+  const qSig = q => q.tab + "|" + q.kind + "|" + q.data.join(",");
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.quartilesBoxPlots.v1";
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", ctx:"ctx", size:"few", pred:true, count:true, iqr:true, fence:false, centre:true, hide:true },
+    q:null, R:null, step:0, pr:1, tw:null, guess:null, vote:null, chip:null };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(![1, 2, 3, 4].includes(S.set.tab)) S.set.tab = 1;
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = [1, 2, 3, 4].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  /* the quizzes mask answers through this; in the tool it shows everything */
+  const HIDE = (k, s) => s;
+
+  /* ---------------- maths as HTML ---------------- */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const UN = u => u ? `<span class="un">${u}</span>` : "";
+  const NU = (s, u) => `${NUM(s)}${UN(u)}`;
+  const uw = (R, s) => R.u ? `${s} ${R.u}` : s;
+  const Q1H = `Q<sub>1</sub>`, Q3H = `Q<sub>3</sub>`, Q1T = "Q₁", Q3T = "Q₃";
+  const listJoin = (a, op) => a.join(op || " + ");
+  const vals = a => a.map(vs).join(", ");
+  const halfOf = (p, s) => isInt(p) ? { one:true, p, v:s[p - 1] } : { one:false, a:Math.floor(p), b:Math.ceil(p), va:s[Math.floor(p) - 1], vb:s[Math.ceil(p) - 1], v:r10((s[Math.floor(p) - 1] + s[Math.ceil(p) - 1]) / 2) };
+  /* "the 6th value, 27" or "halfway between the 6th and 7th values, (24 + 26) ÷ 2 = 25" */
+  function whereTxt(p, s, html){
+    const h = halfOf(p, s);
+    if(h.one) return `the ${ORD(h.p)} value, ${vs(h.v)}`;
+    return `halfway between the ${ORD(h.a)} and ${ORD(h.b)} values, (${vs(h.va)} + ${vs(h.vb)}) ÷ 2 = ${vs(h.v)}`;
+  }
+  function whereW(p, s){
+    const h = halfOf(p, s);
+    return h.one ? `${ORD(h.p)} value = ${NUM(vs(h.v))}` : `(${vs(h.va)} + ${vs(h.vb)}) ÷ 2 = ${NUM(vs(h.v))}`;
+  }
+  /* how many values sit strictly inside each section, and how many sit on a line */
+  function counts(R){ const c = [0, 0, 0, 0]; let on = 0; R.sec.forEach(x => { if(x < 0) on++; else c[x]++; }); return { c, on }; }
+  const clsName = (c, x) => `${vs(x.a)}–${vs(x.b - 1)}`;
+  const posTxt = p => isInt(p) ? `the ${ORD(p)} value` : `halfway between the ${ORD(Math.floor(p))} and ${ORD(Math.ceil(p))} values`;
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [];
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, tip), w:[] }, o || {}));
+    add("card", "The question", "");
+    const s = R.s, n = R.n, P = R.P, F = R.F;
+    const minS = HIDE("v:min", vs(F.min)), maxS = HIDE("v:max", vs(F.max)), medS = HIDE("v:med", vs(F.med)), q1S = HIDE("v:q1", vs(F.q1)), q3S = HIDE("v:q3", vs(F.q3));
+    const rgS = HIDE("v:range", vs(R.rg)), iqrS = HIDE("v:iqr", vs(R.iqr));
+    if(q.tab === 1){
+      add("cards", "The data", "The values as cards, in the order they were collected.", { dur:900 });
+      add("sort", "Put them in order", `Smallest to largest. Each card's place is written under it: ${n} values.`, { dur:1700, w:[`in order: ${vals(s)}`] });
+      add("ends", "The ends", `The smallest value is the minimum, ${minS}; the largest is the maximum, ${maxS}.`, { dur:1000, w:[`min = ${NUM(minS)}, &nbsp;max = ${NUM(maxS)}`] });
+      add("median", "The median", n % 2 ?
+        `Cross off one card from each end, again and again. One card is left in the middle: the ${ORD(P.med)} of ${n}. The median is ${medS}.` :
+        `Cross off one card from each end, again and again. Two cards are left in the middle, the ${ORD(Math.floor(P.med))} and ${ORD(Math.ceil(P.med))} of ${n}. The median is halfway between them: ${medS}.`,
+        { dur:2400, w:[`median = ${whereW(P.med, s)}`] });
+      const low = s.slice(0, P.lowN), up = s.slice(P.upStart - 1);
+      add("halves", "Two halves", n % 2 ?
+        `The median card steps out. The ${word(low.length)} cards below it are the lower half; the ${word(up.length)} above it are the upper half.` :
+        `The median is between the two middle cards, so the cards split into two halves of ${word(low.length)}.`,
+        { dur:1500, w:[`lower half: ${vals(low)}`, `upper half: ${vals(up)}`] });
+      add("quartiles", "The quartiles", `Do the same in each half. The middle of the lower half is the lower quartile, ${Q1T} = ${q1S}; the middle of the upper half is the upper quartile, ${Q3T} = ${q3S}.`,
+        { dur:2400, w:[`${Q1H} = ${whereW(P.q1, s)}`, `${Q3H} = ${whereW(P.q3, s)}`] });
+      add("drop", "The five-number summary", `Min, ${Q1T}, median, ${Q3T}, max: five numbers that cut the data into quarters. Mark each one on the number line.`,
+        { dur:1600, w:[`five-number summary: ${[minS, q1S, medS, q3S, maxS].join(", ")}`] });
+      add("box", "The box plot", `A box from ${Q1T} to ${Q3T} with a line at the median, and whiskers out to the min and the max.`, { dur:1300 });
+      if(S.set.pred) add("guess", "Predict first", "Which section of the box plot holds the most values? Choose one.", { live:true });
+      if(S.set.count){
+        const C = counts(R), k = C.c[0];
+        const tie = R.s.some((x, i) => R.sec[i] >= 0 && [R.F.q1, R.F.med, R.F.q3].some(f => Math.abs(x - f) < 1e-9));
+        add("quarter", "A quarter in each section", `Now the dots. Count the values in each section: ${C.c.join(", ")}` + (C.on ? `, and ${C.on === 1 ? "one value sits" : word(C.on) + " values sit"} on a line` : "") +
+          `. Every section holds a quarter of the data, so a short section means the values are crowded together, not that there are fewer of them.` +
+          (tie ? " A dot sitting on a line is counted by its card's place in the order." : ""),
+          { dur:1600, dyn:"quarter", w:[`each section: ${k} value${k === 1 ? "" : "s"} (a quarter)`] });
+      }
+      if(S.set.iqr) add("iqr", "Range and IQR", `The range is the whole spread: max − min = ${maxS} − ${minS} = ${rgS}. The interquartile range (IQR) is the width of the box, the middle half: ${Q3T} − ${Q1T} = ${q3S} − ${q1S} = ${iqrS}.`,
+        { dur:1300, w:[`range = ${maxS} − ${minS} = ${NUM(rgS)}`, `IQR = ${q3S} − ${q1S} = ${NUM(iqrS)}`] });
+    } else if(q.tab === 2){
+      const k = q.kind;
+      if(k === "read"){
+        add("plot", "A box plot", "A box plot on its own: the number line under it is the scale.", { dur:900 });
+        if(S.set.pred) add("guess", "Predict first", "What percentage of the values are inside the box? Choose one.", { live:true });
+        add("five", "Read the five numbers", `Drop a line from each part of the box plot to the scale: min ${minS}, ${Q1T} ${q1S}, median ${medS}, ${Q3T} ${q3S}, max ${maxS}.`,
+          { dur:1600, w:[`five-number summary: ${[minS, q1S, medS, q3S, maxS].join(", ")}`] });
+        add("quarters", "A quarter in each section", `Each section holds a quarter of the values. So 50% of the values are inside the box, 25% are below ${Q1T} and 75% are below ${Q3T}.`,
+          { dur:1200, dyn:"pct", w:[`50% between ${q1S} and ${q3S}`, `75% below ${q3S}`] });
+        add("spread", "Range and IQR", `Range = max − min = ${maxS} − ${minS} = ${rgS}. IQR = ${Q3T} − ${Q1T} = ${q3S} − ${q1S} = ${iqrS}: the middle half of the data is within ${uw(R, iqrS)}.`,
+          { dur:1100, w:[`range = ${NUM(rgS)}`, `IQR = ${NUM(iqrS)}`] });
+      } else if(k === "grouped"){
+        const cls = R.cls, c = R.c, nm = i => clsName(c, cls[i]);
+        add("graph", "A histogram of grouped data", `Each column is a class, such as ${nm(0)}. The height is how many values are in the class.`, { dur:900 });
+        add("count", "A running total", `Add up the columns as you go: ${cls.map(x => x.f).join(" + ")} = ${n} values.`, { dur:1200, w:[`n = ${NUM(n)}`] });
+        add("median", "The median class", `The median is ${posTxt(P.med)}. The running total reaches it in the ${nm(R.cmed)} class.`,
+          { dur:1300, w:[`median: in the ${nm(R.cmed)} class`] });
+        add("quart", "The quartile classes", `${Q1T} is ${posTxt(P.q1)}, in the ${nm(R.cq1)} class; ${Q3T} is ${posTxt(P.q3)}, in the ${nm(R.cq3)} class. From grouped data we can only say which class each one is in, not the exact value.`,
+          { dur:1300, w:[`${Q1H}: in the ${nm(R.cq1)} class`, `${Q3H}: in the ${nm(R.cq3)} class`] });
+      } else {
+        const G0 = { dot:["A dot plot", "Each value is a dot. Equal values stack up."], hist:["A column graph", "The height of each column is how many times that value came up."],
+          stem:["A stem-and-leaf plot", "The stem is the tens digit and each leaf is a ones digit, in order."] }[k];
+        add("graph", G0[0], G0[1], { dur:900 });
+        if(S.set.pred) add("guess", "Predict first", "Estimate the median by eye: where is the middle of the data? Drag the pink triangle (or use ↑ and ↓).", { live:true, dur:700 });
+        add("count", "Count them", `A running total as you go along: there are ${n} values.`, { dur:1200, w:[`n = ${NUM(n)}`] });
+        add("median", "The median", `The median is the middle value: position (${n} + 1) ÷ 2 = ${vs(P.med)}, so it is ${whereTxt(P.med, s)}.`, { dur:1300, dyn:"med", w:[`median = ${whereW(P.med, s)}`] });
+        add("quart", "The quartiles", `Each half has ${P.lowN} values; the quartiles are the middles of the halves. ${Q1T} is ${whereTxt(P.q1, s)}. ${Q3T} is ${whereTxt(P.q3, s)}.`,
+          { dur:1300, w:[`${Q1H} = ${whereW(P.q1, s)}`, `${Q3H} = ${whereW(P.q3, s)}`] });
+        add("ends", "The ends", `The min and max are the first and last values: ${minS} and ${maxS}.`, { dur:900, w:[`min = ${NUM(minS)}, &nbsp;max = ${NUM(maxS)}`] });
+        add("box", "The box plot", `Draw the box plot under the graph, on the same scale.`, { dur:1300, w:[`five-number summary: ${[minS, q1S, medS, q3S, maxS].join(", ")}`] });
+      }
+    } else if(q.tab === 3){
+      const Fa = R.Far, Mi = R.Mid, f = R.far;
+      add("plot", "The data", "A dot plot and its box plot.", { dur:900 });
+      add("measures", "Two measures of spread", `The range is the whole width, max − min = ${rgS}. The IQR is the width of the box, ${Q3T} − ${Q1T} = ${iqrS}.`,
+        { dur:1200, w:[`range = ${maxS} − ${minS} = ${NUM(rgS)}`, `IQR = ${q3S} − ${q1S} = ${NUM(iqrS)}`] });
+      if(S.set.pred) add("guess", "Predict first", `One value is about to move far away. Which will change more: the range or the IQR? Choose one.`, { live:true });
+      add("far", "One value far away", `Change ${vs(f.from)} to ${vs(f.v)}. The range jumps from ${rgS} to ${vs(Fa.rg)}. The IQR stays ${vs(Fa.iqr)}: the middle half has not changed.`,
+        { dur:1700, dyn:"far", w:[`${vs(f.from)} → ${vs(f.v)}: range ${rgS} → ${NUM(vs(Fa.rg))}, IQR ${iqrS} → ${NUM(vs(Fa.iqr))}`] });
+      add("mid", "Spread the middle", `Back to the data, and spread the middle values out instead. Now the IQR grows from ${iqrS} to ${vs(Mi.iqr)}, and the range stays ${vs(Mi.rg)}.`,
+        { dur:1700, w:[`spread the middle: range ${rgS} → ${NUM(vs(Mi.rg))}, IQR ${iqrS} → ${NUM(vs(Mi.iqr))}`] });
+      add("merits", "Which is better?", "The range is quick and uses only two values, so one unusual value changes it a lot. The IQR describes the middle half, so an extreme value hardly changes it.",
+        { dur:900, w:[{ note:"range: quick, but one value can change it a lot" }, { note:"IQR: the middle half; extremes hardly change it" }] });
+      if(S.set.fence){
+        const fe = Fa.fe, hi1 = Fa.F.q3, out = Fa.a.filter(x => x > fe.hi || x < fe.lo), wsk = whiskOf(Fa);
+        add("fence", "Outliers: the 1.5 × IQR rule", `An outlier is a value that stands well away from the rest. One rule: more than 1.5 × IQR beyond the box. 1.5 × ${vs(Fa.iqr)} = ${vs(1.5 * Fa.iqr)}, so anything below ${vs(fe.lo)} or above ${vs(fe.hi)} is an outlier: ${out.map(vs).join(", ")}. It is drawn on its own, and the whisker stops at the last value inside.`,
+          { dur:1500, w:[`1.5 × IQR = 1.5 × ${vs(Fa.iqr)} = ${NUM(vs(1.5 * Fa.iqr))}`, `${Q1H} − ${vs(1.5 * Fa.iqr)} = ${vs(fe.lo)}, &nbsp;${Q3H} + ${vs(1.5 * Fa.iqr)} = ${vs(fe.hi)}`, `outlier: ${NUM(out.map(vs).join(", "))}`] });
+      }
+      add("play", "Try it", "Try a change, or drag a dot. Watch the range and the IQR.", { live:true, dur:700, w:[{ live:true }] });
+    } else {
+      const sh = R.shape, mS = HIDE("v:mean", show(R.m, 1).s), mdS = medS;
+      add("views", "Three views", "The same data three ways, on one scale: a dot plot, a histogram and a box plot.", { dur:1200 });
+      if(S.set.pred) add("guess", "Predict first", "What shape is the data? Choose one.", { live:true });
+      add("name", "Name the shape", sh === "sym" ? "The data is symmetric: the two sides are close to mirror images. In the box plot the median is near the middle of the box and the whiskers are about the same length." :
+        `The tail is on the ${sh === "pos" ? "right" : "left"}, so the data is ${SHAPE[sh]}: skew is named for its tail. In the box plot the ${sh === "pos" ? "right" : "left"} whisker and the ${sh === "pos" ? "right" : "left"} part of the box are longer.`,
+        { dur:1500, dyn:"shape", w:[`shape: ${HIDE("v:shape", SHAPE[sh])}`] });
+      if(S.set.centre) add("centre", "Mean and median", sh === "sym" ? `Mean ≈ ${mS}, median = ${mdS}: in symmetric data they are close together.` :
+        `Mean ≈ ${mS}, median = ${mdS}. The values in the tail pull the mean towards the tail; the median stays with the middle value. For skewed data the median is the better typical value.`,
+        { dur:1400, w:[`mean ≈ ${NUM(mS)}, &nbsp;median = ${NUM(mdS)}`] });
+      if(S.set.hide && R.B) add("hide", "What does it hide?", `Two very different datasets: the second has two clusters with a gap round the median. But they have the same five-number summary (${[minS, q1S, medS, q3S, maxS].join(", ")}), so exactly the same box plot. A box plot hides the individual values: look at the dots too.`,
+        { dur:1700, w:[`both: ${[minS, q1S, medS, q3S, maxS].join(", ")}`, { note:"the same box plot, different data" }] });
+      add("play", "Try it", "Give it a tail to the right or to the left, make it symmetric, or drag the dots. The shape, the mean and the median follow.", { live:true, dur:700, w:[{ live:true }] });
+    }
+    ST = st; IDX = {}; ST.forEach((s2, i) => { IDX[s2.id] = i; });
+    WL = [];
+    ST.forEach((s2, i) => s2.w.forEach(h => WL.push(typeof h === "string" ? { h, s:i } : h.note ? { h:h.note, s:i, cls:"noteL" } : { live:true, s:i })));
+  }
+  /* the whisker ends: the min and max, or with the 1.5 × IQR rule, the last values inside the fences */
+  function whiskOf(D, rule){
+    if(!rule && !(S.set.fence && D === S.R.Far)) return { lo:D.F.min, hi:D.F.max, out:[] };
+    const fe = fences(D.F), inside = D.s.filter(x => x >= fe.lo - 1e-9 && x <= fe.hi + 1e-9);
+    return { lo:Math.min(...inside), hi:Math.max(...inside), out:D.s.filter(x => x < fe.lo - 1e-9 || x > fe.hi + 1e-9) };
+  }
+  /* the tips that depend on what the class predicted */
+  function tipOf(s2){
+    const R = S.R;
+    if(s2.dyn === "quarter" && S.set.pred && S.vote){
+      return s2.tip + (S.vote === "same" ? " Our prediction was right." : " Compare with our prediction: a long section is spread out, not fuller.");
+    }
+    if(s2.dyn === "pct" && S.set.pred && S.vote) return s2.tip + (S.vote === "50" ? " Our prediction was right." : " Compare with our prediction.");
+    if(s2.dyn === "far" && S.set.pred && S.vote) return s2.tip + (S.vote === "range" ? " Our prediction was right." : " Compare with our prediction.");
+    if(s2.dyn === "shape" && S.set.pred && S.vote) return s2.tip + (S.vote === R.shape ? " Our prediction was right." : " Compare with our prediction.");
+    if(s2.dyn === "med" && S.set.pred && S.guess != null){
+      const d = Math.abs(S.guess - R.md);
+      return s2.tip + ` Our estimate was ${vs(S.guess)}: ` + (d <= Math.max(.5, R.iqr * .15) ? "close." : S.guess > R.md ? "a little high." : "a little low.");
+    }
+    return s2.tip;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const BOXSVG = `<path d="M3 12h3M18 12h3M3 9v6M21 9v6"/><rect x="6" y="7" width="12" height="10" rx="1"/><path d="M11 7v10"/>`;
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="4" height="6" rx="1"/><rect x="7" y="4" width="4" height="6" rx="1"/><rect x="13" y="4" width="4" height="6" rx="1"/><rect x="18" y="4" width="4" height="6" rx="1"/><path d="M4 15h3M17 15h3"/><rect x="7" y="13" width="10" height="5" rx=".6"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18"/><rect x="5" y="6" width="3" height="5"/><rect x="10.5" y="3" width="3" height="8"/><rect x="16" y="7" width="3" height="4"/><path d="M4 18h3M17 18h3"/><rect x="7" y="15.5" width="10" height="5" rx=".6"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${BOXSVG}<path d="M2 21h20" opacity=".5"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19c3 0 4-13 7-13s6 11 13 13"/><path d="M2 21h20"/></svg>`
+  };
+  const TAG = { 1:"Five-number summary", 2:"From a graph", 3:"Range or IQR?", 4:"Shape" };
+  const chips = a => a.map(x => `<span class="chip">${vs(x)}</span>`).join("");
+  function cardParts(){
+    const q = S.q, R = S.R;
+    const what = q.num && !q.own ? `These ${R.n} numbers` : R.c.t(R.n);
+    const unit = R.u ? `<div class="qUnit">in ${R.u === "°C" ? "degrees Celsius (°C)" : R.u}</div>` : "";
+    if(q.tab === 1) return { t:"Find the five-number summary", s:"Order, halve, and halve again", slot:what + `<div class="qData">${chips(q.data)}</div>` + unit, word:true, note:"Where is the middle half of the values?" };
+    if(q.tab === 2){
+      const T = { dot:["Read it from a dot plot", "A dot plot of"], hist:["Read it from a column graph", "A column graph of"], stem:["Read it from a stem-and-leaf plot", "A stem-and-leaf plot of"],
+        read:["Read the box plot", "A box plot of"], grouped:["Which class?", "A histogram of"] }[q.kind];
+      const lw = what.charAt(0).toLowerCase() + what.slice(1);
+      return { t:T[0], s:q.kind === "grouped" ? "Grouped data: which class holds each quartile?" : "The five-number summary from a graph", slot:`${T[1]} ${lw}` + unit, word:true,
+        note:q.kind === "read" ? "What does the box plot tell us?" : q.kind === "grouped" ? "Which class holds the median?" : "Find the five-number summary and draw the box plot." };
+    }
+    if(q.tab === 3) return { t:"Range or IQR?", s:"Two measures of spread", slot:what + `<div class="qData">${chips(q.data)}</div>` + unit, word:true, note:"What happens to each when one value moves far away?" };
+    return { t:"What shape is it?", s:"Symmetric or skewed?", slot:what + `<div class="qData">${chips(q.data)}</div>` + unit, word:true, note:"Which way does the tail go, and what does it do to the mean?" };
+  }
+
+  /* =====================================================================
+     THE BOARD
+     A frame is a list of keyed sprites; between steps, sprites with the same key glide, new ones fade in and
+     old ones fade out, so Back plays every move in reverse. A sprite may carry st (0 to .55): it moves later,
+     which staggers a row of cards. Values sit on a number line whose window (the camera) is a sprite too.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16, x0:30, w:740, cam:{ L:0, R:10 }, dots:[], ovH:{} };
+  const COL = { dot:"#2563eb", mean:"#c2410c", med:"#15803d", q:"#7c3aed", est:"#db2777", ink:"#0f172a", muted:"#64748b", soft:"#94a3b8",
+    line:"#334155", beam:"#475569", faint:"#cbd5e1", end:"#334155" };
+  /* the four sections: the whisker parts blue, the box parts purple */
+  const SEC = ["rgba(37,99,235,.10)", "rgba(124,58,237,.13)", "rgba(124,58,237,.13)", "rgba(37,99,235,.10)"];
+  const SECC = ["#1d4ed8", "#6d28d9", "#6d28d9", "#1d4ed8"];
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(320, w.clientWidth), H = Math.max(260, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 22), 11, 27) * fz;
+    G.x0 = Math.max(G.u * 1.6, W * .05); G.w = W - 2 * G.x0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const X = v => G.x0 + (v - G.cam.L) / (G.cam.R - G.cam.L) * G.w;
+  const XS = (cam, v) => G.x0 + (v - cam.L) / (cam.R - cam.L) * G.w;
+  const PPU = () => G.w / (G.cam.R - G.cam.L);
+  const BT = () => G.u * .42;
+
+  /* ---------------- text: ^{…} index, _{…} subscript, [o]…[/] orange, [p] purple, [g] green, [b] blue, [m] muted, [e] pink, [k] ink ---------------- */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CC = { o:COL.mean, p:COL.q, g:COL.med, b:COL.dot, m:COL.soft, e:COL.est, k:COL.ink };
+  function tsp(src){
+    let out = "", i = 0, col = null, off = 0, buf = "";
+    const emit = (txt, mode) => {
+      if(!txt) return;
+      const a = col ? ` fill="${CC[col]}"` : "";
+      if(mode === "sup"){ out += `<tspan dy="${(-.48 - off).toFixed(3)}em" font-size=".66em"${a}>${esc(txt)}</tspan>`; off = -.317; }
+      else if(mode === "sub"){ out += `<tspan dy="${(.3 - off).toFixed(3)}em" font-size=".7em"${a}>${esc(txt)}</tspan>`; off = .21; }
+      else { out += `<tspan${off ? ` dy="${(-off).toFixed(3)}em"` : ""}${a}>${esc(txt)}</tspan>`; off = 0; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if((c === "^" || c === "_") && src[i + 1] === "{"){ emit(buf); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), c === "^" ? "sup" : "sub"); i = j + 1; continue; }
+      if(c === "[" && /^\[[opgbmek]\]/.test(src.slice(i, i + 3))){ emit(buf); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf);
+    if(off) out += `<tspan dy="${(-off).toFixed(3)}em"></tspan>`;
+    return out;
+  }
+  const visLen = s => String(s).replace(/[\^_]\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .68))).replace(/\[[opgbmek/]\]/g, "").length;
+  const txW = (s, fs, cls) => visLen(s) * fs * (cls === "ui" ? .58 : .53);
+
+  /* ---------------- the window on the number line ---------------- */
+  function camFor(vals, minW){
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = Math.max(1, (hi - lo) * .08);
+    lo -= pad; hi += pad;
+    const mw = minW || 8;
+    if(hi - lo < mw){ const c = (lo + hi) / 2; lo = c - mw / 2; hi = c + mw / 2; }
+    return { L:Math.floor(lo), R:Math.ceil(hi) };
+  }
+  /* stack levels by sorted position: the lower position sits lower in its column */
+  function levelsSorted(s){ const out = [], seen = {}; s.forEach(x => { const k = String(r10(x)); out.push(seen[k] || 0); seen[k] = (seen[k] || 0) + 1; }); return out; }
+  function stacks(a){ const seen = {}; return a.map(x => { const k = String(r10(x)); const l = seen[k] || 0; seen[k] = l + 1; return l; }); }
+  function dotR(ppu, levels, room){ return clamp(Math.min(ppu * .42, G.u * .62, room / (levels * 2.2)), 3, 24); }
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  /* the space a top overlay (chips, a vote) takes, measured when it was drawn */
+  const topPad = (k, key, base) => { const has = ovFor(k); return has && has.top ? Math.max(base, (G.ovH[has.key] || G.u * 2.6) + G.u * .35) : base; };
+
+  /* ---------------- shared pieces ---------------- */
+  const FIVE = [["min", "min", COL.end], ["q1", "Q_{1}", COL.q], ["med", "median", COL.med], ["q3", "Q_{3}", COL.q], ["max", "max", COL.end]];
+  /* the five labels in a row (two rows when they would crowd), as offsets from their values */
+  function fiveLabels(F, cam, y, o, opt){
+    opt = opt || {};
+    const u = G.u, fs = opt.fs || u * .74, gap = u * .45, keys = opt.keys || ["min", "q1", "med", "q3", "max"];
+    const items = FIVE.filter(f => keys.includes(f[0])).map(([k, nm, c]) => ({ k, v:F[k], h:(opt.names === false ? "" : nm + " ") + (opt.vals === false ? "" : HIDE("v:" + k, vs(F[k]))), c }));
+    const place = list => {
+      const xs = list.map(it => XS(cam, it.v)), ws = list.map(it => txW(it.h, fs, "ui")), pos = xs.slice();
+      for(let i = 1; i < list.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + (ws[i - 1] + ws[i]) / 2 + gap);
+      const R0 = G.W - 4, L0 = 4;
+      if(list.length){ const last = list.length - 1; if(pos[last] + ws[last] / 2 > R0) pos[last] = R0 - ws[last] / 2; for(let i = last - 1; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - (ws[i] + ws[i + 1]) / 2 - gap); if(pos[0] - ws[0] / 2 < L0) pos[0] = L0 + ws[0] / 2; }
+      return list.map((it, i) => ({ it, dx:pos[i] - xs[i] }));
+    };
+    let P1 = place(items), two = P1.some(p => Math.abs(p.dx) > u * 2.2);
+    if(opt.oneRow) two = false;
+    const out = [];
+    const push = (arr, yy) => arr.forEach(p => out.push({ t:"tx", k:(opt.pre || "lab_") + p.it.k, ex:p.it.v, dx:p.dx, y:yy, h:p.it.h, fs, cls:"ui", c:p.it.c, z:2, o }));
+    if(!two) push(P1, y);
+    else { push(place(items.filter((it, i) => i % 2 === 0)), y); push(place(items.filter((it, i) => i % 2 === 1)), y + (opt.down ? 1 : -1) * u * 1.05); }
+    return { sp:out, two };
+  }
+  /* a box plot sprite for five numbers (whiskers may stop at the fences) */
+  const boxOf = (k, F, wk, y, bh, o) => ({ t:"box", k, b0:wk ? wk.lo : F.min, b1:F.q1, b2:F.med, b3:F.q3, b4:wk ? wk.hi : F.max, y, bh, o });
+  const tri = (k, ex, y, c, s, o) => ({ t:"tri", k, ex, y, c, s:s || 1, o });
+
+  /* ---------------- tab 1: build it from cards ---------------- */
+  function plan1(){
+    const R = S.R, u = G.u, n = R.n, g = clamp(u * .3, 3, 9);
+    const cw = Math.min(u * 3.3, (G.w - (n - 1) * g) / (n + .7)), ch = clamp(cw * .78, u * 1.5, u * 2.4);
+    const cam = camFor(R.a), ppu = G.w / (cam.R - cam.L);
+    const lev = levelsSorted(R.s), ml = Math.max(...lev) + 1, fl = fiveLabels(R.F, cam, 0, 1);
+    const lay = off => {
+      const cardTop = u * (n % 2 ? 2.55 : 1.75) + off, posY = cardTop + ch + u * .85, halfY = posY + u * .55, cardBand = halfY + u * 1.55;
+      const beamY = G.H - u * 3.05 - off, beamTop = beamY - BT() / 2;
+      const room = Math.max(u * 1.2, Math.min(u * 4.2, (beamTop - cardBand) * .3));
+      const r = dotR(ppu, ml, room), dotsH = ml * 2.2 * r;
+      const bh = u * .72, cntY = beamTop - dotsH - u * .55, boxY = cntY - u * .65 - bh, labY = boxY - bh - u * .5;
+      const topLab = labY - (fl.two ? u * 1.05 : 0), iqrY = topLab - u * 1.45, rgY = iqrY - u * 1.55;
+      return { g, cw, ch, cardTop, posY, halfY, cardBand, cam, ppu, beamY, beamTop, lev, r, bh, boxY, labY, cntY, iqrY, rgY };
+    };
+    /* on a tall board (a phone held upright) close the gap between the cards and the box plot, and centre the two */
+    const P = lay(0), spare = P.rgY - u * .9 - P.cardBand - u * 3.5;
+    return spare > 0 ? lay(spare / 2) : P;
+  }
+  function scene1(k){
+    const R = S.R, u = G.u, P = plan1(), n = R.n, Pp = R.P, sp = [];
+    sp.push({ t:"cam", k:"cam", L:P.cam.L, R:P.cam.R });
+    const sorted = atS(k, "sort"), split = atS(k, "halves"), dropped = atS(k, "drop"), voting = isS(k, "guess"), quarter = atS(k, "quarter");
+    const rank = R.a.map((x, i) => i).sort((a, b) => R.a[a] - R.a[b] || a - b), rankOf = []; rank.forEach((di, p) => { rankOf[di] = p; });
+    const total = n * P.cw + (n - 1) * P.g + (split ? P.cw * .7 : 0), start = G.x0 + (G.w - total) / 2;
+    const odd = n % 2 === 1, medP = (n + 1) / 2;
+    const slotX = p => { let x = start + P.cw / 2 + p * (P.cw + P.g); if(split){ if(p + 1 > medP || (odd && p + 1 === medP)) x += P.cw * .7 * (odd && p + 1 === medP ? .5 : 1); } return x; };
+    const posX = p => isInt(p) ? slotX(p - 1) : (slotX(Math.floor(p) - 1) + slotX(Math.ceil(p) - 1)) / 2;
+    /* which sorted positions are the five numbers (a half-position lights both cards) */
+    const roleOf = {}, mark = (p, role) => { if(isInt(p)) roleOf[p] = role; else { roleOf[Math.floor(p)] = roleOf[Math.floor(p)] || role; roleOf[Math.ceil(p)] = roleOf[Math.ceil(p)] || role; } };
+    if(atS(k, "ends")){ mark(1, "end"); mark(n, "end"); }
+    if(atS(k, "median")) mark(medP, "med");
+    if(atS(k, "quartiles")){ mark(Pp.q1, "q"); mark(Pp.q3, "q"); }
+    const inMid = (p, lo, hi, c) => { const m = (lo + hi) / 2; return Math.abs(p - m) < .6; };
+    R.a.forEach((v, di) => {
+      const p = sorted ? rankOf[di] + 1 : di + 1, slot = p - 1;
+      let x = slotX(slot), y = P.cardTop, o = 1, st = 0;
+      const role = roleOf[p];
+      if(split && odd && p === medP){ y -= u * 1.15; }
+      if(isS(k, "median") && !inMid(p, 1, n)){ o = .32; st = Math.min(p - 1, n - p) / Math.ceil(n / 2) * .55; }
+      if(isS(k, "quartiles")){
+        const inLow = p <= Pp.lowN, inUp = p >= Pp.upStart;
+        const keep = (inLow && inMid(p, 1, Pp.lowN)) || (inUp && inMid(p, Pp.upStart, n)) || (odd && p === medP);
+        if(!keep){ o = .32; const hl = inLow ? Math.min(p - 1, Pp.lowN - p) : Math.min(p - Pp.upStart, n - p); st = Math.max(0, hl) / Math.ceil(Pp.lowN / 2) * .55; }
+      }
+      if(voting) o = .25;
+      let fill = "#fff", stroke = COL.faint, sw = 1.6, txc = COL.ink;
+      if(quarter && R.sec[p - 1] >= 0){ fill = SEC[R.sec[p - 1]].replace(/\.1[03]\)/, ".2)"); stroke = SECC[R.sec[p - 1]]; sw = 1.4; }
+      if(role === "end"){ stroke = COL.end; sw = 2.2; fill = "#f1f5f9"; }
+      if(role === "q"){ stroke = COL.q; sw = 2.4; fill = "#ede9fe"; txc = "#5b21b6"; }
+      if(role === "med"){ stroke = COL.med; sw = 2.6; fill = "#dcfce7"; txc = "#166534"; }
+      sp.push({ t:"card", k:"c" + di, x, y, cw:P.cw, ch:P.ch, lab:vs(v), fs:Math.min(u * 1.05, P.cw * .42, P.ch * .5), fill, stroke, sw, txc, o, st });
+    });
+    if(sorted) for(let p = 1; p <= n; p++) sp.push({ t:"tx", k:"pos" + p, x:slotX(p - 1), y:P.posY, h:ORD(p), fs:Math.min(u * .6, P.cw * .3), cls:"ui", c:COL.soft, z:2, o:voting ? .25 : 1 });
+    if(split && !dropped){
+      const lx1 = slotX(0) - P.cw / 2, lx2 = slotX(Pp.lowN - 1) + P.cw / 2, ux1 = slotX(Pp.upStart - 1) - P.cw / 2, ux2 = slotX(n - 1) + P.cw / 2;
+      sp.push({ t:"brk", k:"hlow", x1:lx1, x2:lx2, y:P.halfY, c:COL.soft, up:true, lab:"lower half", z:2 });
+      sp.push({ t:"brk", k:"hup", x1:ux1, x2:ux2, y:P.halfY, c:COL.soft, up:true, lab:"upper half", z:2 });
+    }
+    /* the role labels above the cards; at "drop" they fall to the box plot and gain their values */
+    const fl = fiveLabels(R.F, P.cam, P.labY, voting ? .3 : 1);
+    const lab = (key, nm, p, c, when) => {
+      if(!atS(k, when)) return;
+      if(dropped){ const f = fl.sp.find(s => s.k === "lab_" + key); if(f) sp.push(f); return; }
+      const val = isInt(p) ? "" : " " + vs(R.F[key]);
+      sp.push({ t:"tx", k:"lab_" + key, x:posX(p) + (split && odd && p === medP ? 0 : 0), y:P.cardTop - u * .45 - (split && odd && p === medP ? u * 1.15 : 0), h:nm + val, fs:u * .74, cls:"ui", c, z:2, o:voting ? .25 : 1 });
+    };
+    lab("min", "min", 1, COL.end, "ends"); lab("max", "max", n, COL.end, "ends");
+    lab("med", "median", medP, COL.med, "median");
+    lab("q1", "Q_{1}", Pp.q1, COL.q, "quartiles"); lab("q3", "Q_{3}", Pp.q3, COL.q, "quartiles");
+    /* the number line, the five marks and the box plot */
+    if(dropped){
+      sp.push({ t:"beam", k:"beam", y:P.beamY, u:R.u });
+      FIVE.forEach(([key, , c]) => sp.push({ t:"vl", k:"drop_" + key, ex:R.F[key], y1:P.boxY, y2:P.beamTop, c, dash:"3 4", z:0, o:atS(k, "box") ? .45 : .8 }));
+    }
+    if(atS(k, "box")) sp.push(boxOf("box", R.F, null, P.boxY, P.bh, voting ? 1 : 1));
+    if(quarter){
+      const C = counts(R), b = [R.F.min, R.F.q1, R.F.med, R.F.q3, R.F.max];
+      for(let i = 0; i < 4; i++){
+        sp.push({ t:"rect", k:"sec" + i, ex1:b[i], ex2:b[i + 1], y1:P.boxY + P.bh, y2:P.beamTop, fill:SEC[i], z:0 });
+        sp.push({ t:"tx", k:"cnt" + i, ex:(b[i] + b[i + 1]) / 2, y:P.cntY, h:String(C.c[i]), fs:u * .9, cls:"ui", c:SECC[i], z:2 });
+      }
+      R.s.forEach((v, p) => sp.push({ t:"dot", k:"p" + p, ex:v, y:P.beamTop - P.r - P.lev[p] * 2.2 * P.r, r:P.r, c:R.sec[p] < 0 ? (p + 1 === medP || (!odd && false) ? COL.med : COL.q) : COL.dot, st:Math.min(.5, p / n * .5) }));
+    }
+    if(atS(k, "iqr")){
+      sp.push({ t:"brk", k:"biqr", ex1:R.F.q1, ex2:R.F.q3, y:P.iqrY, c:COL.q, lab:`IQR = ${HIDE("v:iqr", vs(R.iqr))}`, z:2 });
+      sp.push({ t:"brk", k:"brg", ex1:R.F.min, ex2:R.F.max, y:P.rgY, c:COL.end, lab:`range = ${HIDE("v:range", vs(R.rg))}`, z:2 });
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 2: from a graph ---------------- */
+  function plan2(k){
+    const R = S.R, u = G.u, kind = S.q.kind;
+    if(kind === "grouped"){
+      const cls = R.cls, cam = { L:cls[0].a, R:cls[cls.length - 1].b }, beamY = G.H - u * 3.05, beamTop = beamY - BT() / 2;
+      const tagN = {}; [R.cq1, R.cmed, R.cq3].forEach(i => tagN[i] = (tagN[i] || 0) + 1);
+      const top = u * (3.2 + .95 * (Math.max(...Object.values(tagN)) - 1)), maxF = Math.max(...cls.map(c => c.f)), unitH = Math.min((beamTop - top) / maxF, u * 2.2);
+      return { cam, beamY, beamTop, unitH, maxF };
+    }
+    if(kind === "read"){
+      const cam = camFor([R.F.min, R.F.max], 10), beamY = Math.round(G.H * .7), beamTop = beamY - BT() / 2, bh = u * 1.15;
+      const boxY = beamTop - u * 2.6 - bh, labY = boxY - bh - u * .55, fl = fiveLabels(R.F, cam, labY, 1), top = labY - (fl.two ? u * 1.05 : 0);
+      return { cam, beamY, beamTop, bh, boxY, labY, iqrY:top - u * 1.45, rgY:top - u * 3.0, pctY:boxY + bh + u * 1.1 };
+    }
+    const cam = camFor(R.a, 10), ppu = G.w / (cam.R - cam.L);
+    if(kind === "stem"){
+      const beamY = G.H - u * 3.05, beamTop = beamY - BT() / 2, bh = u * .7, boxY = beamTop - u * .9 - bh, labY = boxY - bh - u * .5;
+      const fl = fiveLabels(R.F, cam, labY, 1), stemBot = labY - (fl.two ? u * 1.05 : 0) - u * 1.35;
+      const st0 = Math.floor(R.F.min / 10), st1 = Math.floor(R.F.max / 10), rows = st1 - st0 + 1;
+      const top = u * 1.2, rh = Math.min(u * 1.55, (stemBot - top) / (rows + 1.1)), fs = Math.min(u * 1.0, rh * .7);
+      const byStem = {}; R.s.forEach((v, p) => { const s0 = Math.floor(v / 10); (byStem[s0] = byStem[s0] || []).push(p); });
+      const maxLeaves = Math.max(...Object.values(byStem).map(a => a.length));
+      const stemX = G.x0 + G.w * .22, leaf0 = stemX + fs * 1.4, lw = Math.min(fs * 1.25, (G.x0 + G.w * .86 - leaf0) / Math.max(1, maxLeaves));
+      return { cam, ppu, beamY, beamTop, bh, boxY, labY, st0, st1, rows, top, rh, fs, stemX, leaf0, lw, byStem };
+    }
+    const gBeamY = Math.round(G.H * .56), gTop = topPad(k, "", u * 1.5) + u * 1.1, beamTop = gBeamY - BT() / 2;
+    const bh = u * .66, boxY = gBeamY + u * 3.55, labY = boxY + bh + u * 1.0;
+    if(kind === "hist"){
+      const t = tally(R.a), maxF = Math.max(...Object.values(t)), unitH = Math.min((beamTop - gTop) / maxF, u * 1.9);
+      return { cam, ppu, gBeamY, beamTop, gTop, bh, boxY, labY, t, maxF, unitH };
+    }
+    const lev = levelsSorted(R.s), ml = Math.max(...lev) + 1, r = dotR(ppu, ml, beamTop - gTop);
+    return { cam, ppu, gBeamY, beamTop, gTop, bh, boxY, labY, lev, r, ml };
+  }
+  /* where sorted position p is drawn in tab 2's graph (for ringing it) */
+  function graphPt(P, p){
+    const R = S.R, v = R.s[p - 1], kind = S.q.kind, u = G.u;
+    if(kind === "stem"){ const s0 = Math.floor(v / 10), list = P.byStem[s0], j = list.indexOf(p - 1); return { x:P.leaf0 + j * P.lw + P.lw * .5, y:P.top + (s0 - P.st0) * P.rh + P.rh * .5, r:P.fs * .62 }; }
+    if(kind === "hist"){ return { ex:v, y:P.beamTop - P.t[v] * P.unitH - u * .2, r:0 }; }
+    return { ex:v, y:P.beamTop - P.r - P.lev[p - 1] * 2.2 * P.r, r:P.r * 1.55 };
+  }
+  function scene2(k){
+    const R = S.R, u = G.u, kind = S.q.kind, P = plan2(k), sp = [];
+    sp.push({ t:"cam", k:"cam", L:P.cam.L, R:P.cam.R });
+    if(kind === "read") return scene2read(k, P, sp);
+    if(kind === "grouped") return scene2grouped(k, P, sp);
+    const counted = atS(k, "count"), n = R.n, Pp = R.P, F = R.F;
+    /* the running totals: above each column (dot plot, column graph) or at the end of each row (stem-and-leaf) */
+    if(kind === "stem"){
+      for(let s0 = P.st0; s0 <= P.st1; s0++){
+        const y = P.top + (s0 - P.st0) * P.rh + P.rh * .5 + P.fs * .35;
+        sp.push({ t:"tx", k:"stem" + s0, x:P.stemX, y, h:String(s0), fs:P.fs, cls:"mt", c:COL.ink, a:"end", z:2 });
+      }
+      sp.push({ t:"ln", k:"stembar", x1:P.stemX + P.fs * .55, y1:P.top + P.rh * .1, x2:P.stemX + P.fs * .55, y2:P.top + P.rows * P.rh - P.rh * .1, c:COL.line, sw:2 });
+      R.s.forEach((v, p) => { const pt = graphPt(P, p + 1); sp.push({ t:"tx", k:"p" + p, x:pt.x, y:pt.y + P.fs * .35, h:String(Math.round(v) % 10), fs:P.fs, cls:"mt", c:COL.dot, z:2 }); });
+      const ex = R.s[Math.floor(n / 2)];
+      sp.push({ t:"tx", k:"key", x:P.stemX - P.fs * .6, y:P.top + P.rows * P.rh + P.rh * .85, h:`Key: ${Math.floor(ex / 10)} | ${Math.round(ex) % 10} = ${vs(ex)}${R.u ? " " + R.u : ""}`, fs:P.fs * .72, cls:"ui", c:COL.muted, a:"start", z:2 });
+      if(counted){ let cum = 0; for(let s0 = P.st0; s0 <= P.st1; s0++){ cum += (P.byStem[s0] || []).length; sp.push({ t:"tx", k:"cum" + s0, x:G.x0 + G.w, y:P.top + (s0 - P.st0) * P.rh + P.rh * .5 + P.fs * .3, h:String(cum), fs:P.fs * .75, cls:"ui", c:COL.muted, a:"end", z:2 }); } }
+      sp.push({ t:"beam", k:"beam", y:P.beamY, u:R.u });
+    } else {
+      sp.push({ t:"beam", k:"beam", y:P.gBeamY, u:R.u });
+      if(kind === "hist"){
+        for(let f = 1; f <= P.maxF; f++){
+          const y = P.beamTop - f * P.unitH, show = P.maxF <= 8 || f % 2 === 0;
+          sp.push({ t:"ln", k:"grid" + f, x1:G.x0 - u * .2, y1:y, x2:G.x0 + G.w + u * .2, y2:y, c:"#e2e8f0", sw:1, z:0 });
+          if(show) sp.push({ t:"tx", k:"gl" + f, x:G.x0 - u * .45, y:y + u * .25, h:String(f), fs:u * .6, cls:"ui", c:COL.soft, a:"end", z:2 });
+        }
+        Object.keys(P.t).forEach(v => sp.push({ t:"bar", k:"bar" + v, ex1:+v - .38, ex2:+v + .38, yb:P.beamTop, bh:P.t[v] * P.unitH, fill:"rgba(37,99,235,.22)", stroke:COL.dot, z:0 }));
+      } else {
+        R.s.forEach((v, p) => sp.push({ t:"dot", k:"p" + p, ex:v, y:P.beamTop - P.r - P.lev[p] * 2.2 * P.r, r:P.r }));
+      }
+      if(counted){
+        const t = tally(R.a); let cum = 0;
+        Object.keys(t).map(Number).sort((a, b) => a - b).forEach(v => {
+          cum += t[v];
+          const topY = kind === "hist" ? P.beamTop - t[v] * P.unitH : P.beamTop - (t[v] * 2.2) * P.r;
+          sp.push({ t:"tx", k:"cum" + v, ex:v, y:topY - u * .4, h:String(cum), fs:u * .6, cls:"ui", c:COL.muted, z:2 });
+        });
+      }
+    }
+    if(counted) sp.push({ t:"tx", k:"nlab", x:G.x0 + G.w, y:kind === "stem" ? P.top - u * .3 : P.gTop - u * .55, h:`n = ${n}`, fs:u * .85, cls:"ui", c:COL.ink, a:"end", z:2 });
+    /* the estimate */
+    const gy = kind === "stem" ? P.beamY : P.gBeamY;
+    if(atS(k, "guess")){
+      const g = S.guess == null ? r10(Math.round((F.min + F.max)) / 2) : S.guess;
+      sp.push(tri("gtri", g, gy, COL.est, 1, atS(k, "median") ? .35 : 1));
+      if(isS(k, "guess")) sp.push({ t:"tx", k:"glab", ex:g, y:kind === "stem" ? P.boxY : P.labY, h:`our estimate: ${vs(g)}`, fs:u * .78, cls:"ui", c:COL.est, z:2 });
+    }
+    /* ring the positions as they are found */
+    const ringPos = (p, c, key) => {
+      const ps = isInt(p) ? [p] : [Math.floor(p), Math.ceil(p)];
+      ps.forEach((pp, j) => { const pt = graphPt(P, pp); if(kind === "hist") sp.push({ t:"ring", k:key + j, ex:pt.ex, y:pt.y - u * .5, r:u * .42, c, rot:0 }); else sp.push(Object.assign({ t:"ring", k:key + j, y:pt.y, r:pt.r || u * .5, c }, pt.ex != null ? { ex:pt.ex } : { x:pt.x })); });
+    };
+    if(atS(k, "median")) ringPos(Pp.med, COL.med, "rmed");
+    if(atS(k, "quart")){ ringPos(Pp.q1, COL.q, "rq1"); ringPos(Pp.q3, COL.q, "rq3"); }
+    if(atS(k, "ends")){ ringPos(1, COL.end, "rmin"); ringPos(n, COL.end, "rmax"); }
+    const showLab = key => (key === "med" && atS(k, "median")) || ((key === "q1" || key === "q3") && atS(k, "quart")) || ((key === "min" || key === "max") && atS(k, "ends"));
+    if(kind !== "stem"){
+      /* the values found, marked on the graph's number line */
+      FIVE.forEach(([key, , c]) => { if(showLab(key)) sp.push(tri("t_" + key, F[key], P.gBeamY, c, .72)); });
+      if(atS(k, "box")){
+        sp.push(boxOf("box", F, null, P.boxY, P.bh));
+        fiveLabels(F, P.cam, P.labY, 1, { down:true }).sp.forEach(s => sp.push(s));
+        FIVE.forEach(([key, , c]) => sp.push({ t:"vl", k:"g_" + key, ex:F[key], y1:P.beamTop + u * 1.6, y2:P.boxY - P.bh, c, dash:"2 4", z:0, o:.6 }));
+      } else {
+        const mk = FIVE.filter(f => showLab(f[0])).map(f => f[0]);
+        if(mk.length) fiveLabels(F, P.cam, P.labY, 1, { keys:mk, down:true }).sp.forEach(s => sp.push(s));
+      }
+    } else {
+      FIVE.forEach(([key, , c]) => { if(showLab(key)) sp.push(tri("t_" + key, F[key], P.beamY, c, .72)); });
+      if(atS(k, "box")){ sp.push(boxOf("box", F, null, P.boxY, P.bh)); fiveLabels(F, P.cam, P.labY, 1).sp.forEach(s => sp.push(s)); }
+    }
+    return sp;
+  }
+  function scene2read(k, P, sp){
+    const R = S.R, u = G.u, F = R.F;
+    sp.push({ t:"beam", k:"beam", y:P.beamY, u:R.u });
+    sp.push(boxOf("box", F, null, P.boxY, P.bh));
+    if(atS(k, "five")){
+      FIVE.forEach(([key, , c]) => sp.push({ t:"vl", k:"d_" + key, ex:F[key], y1:P.boxY, y2:P.beamTop, c, dash:"3 4", z:0 }));
+      fiveLabels(F, P.cam, P.labY, 1).sp.forEach(s => sp.push(s));
+    }
+    if(atS(k, "quarters")){
+      const b = [F.min, F.q1, F.med, F.q3, F.max], wP = txW("25%", u * .78, "ui");
+      let prevX = -1e9, prevLow = false;
+      for(let i = 0; i < 4; i++){
+        sp.push({ t:"rect", k:"sec" + i, ex1:b[i], ex2:b[i + 1], y1:P.boxY - P.bh, y2:P.boxY + P.bh, fill:SEC[i].replace(/\.1[03]\)/, ".16)"), z:0 });
+        /* a narrow section: drop its label a row so two 25%s never sit on top of each other */
+        const ex = (b[i] + b[i + 1]) / 2, x = XS(P.cam, ex), low = !prevLow && x - prevX < wP + u * .35;
+        sp.push({ t:"tx", k:"pct" + i, ex, y:P.pctY + (low ? u * .85 : 0), h:"25%", fs:u * .78, cls:"ui", c:SECC[i], z:2 });
+        prevX = x; prevLow = low;
+      }
+    }
+    if(atS(k, "spread")){
+      sp.push({ t:"brk", k:"biqr", ex1:F.q1, ex2:F.q3, y:P.iqrY, c:COL.q, lab:`IQR = ${HIDE("v:iqr", vs(R.iqr))}`, z:2 });
+      sp.push({ t:"brk", k:"brg", ex1:F.min, ex2:F.max, y:P.rgY, c:COL.end, lab:`range = ${HIDE("v:range", vs(R.rg))}`, z:2 });
+    }
+    return sp;
+  }
+  function scene2grouped(k, P, sp){
+    const R = S.R, u = G.u, cls = R.cls;
+    sp.push({ t:"beam", k:"beam", y:P.beamY, u:R.u, edges:cls.map(c => c.a).concat([cls[cls.length - 1].b]) });
+    for(let f = 1; f <= P.maxF; f++){
+      const y = P.beamTop - f * P.unitH, show = P.maxF <= 8 || f % 2 === 0;
+      sp.push({ t:"ln", k:"grid" + f, x1:G.x0 - u * .2, y1:y, x2:G.x0 + G.w + u * .2, y2:y, c:"#e2e8f0", sw:1, z:0 });
+      if(show) sp.push({ t:"tx", k:"gl" + f, x:G.x0 - u * .45, y:y + u * .25, h:String(f), fs:u * .6, cls:"ui", c:COL.soft, a:"end", z:2 });
+    }
+    const hlOf = i => (atS(k, "quart") && (i === R.cq1 || i === R.cq3)) ? COL.q : (atS(k, "median") && i === R.cmed) ? COL.med : null;
+    let cum = 0;
+    cls.forEach((c, i) => {
+      cum += c.f;
+      const hl = hlOf(i);
+      sp.push({ t:"bar", k:"bar" + i, ex1:c.a, ex2:c.b, yb:P.beamTop, bh:c.f * P.unitH, fill:hl === COL.med ? "rgba(21,128,61,.25)" : hl ? "rgba(124,58,237,.25)" : "rgba(37,99,235,.2)", stroke:hl || COL.dot, sw:hl ? 3 : 1.6, z:0 });
+      if(atS(k, "count")) sp.push({ t:"tx", k:"cum" + i, ex:(c.a + c.b) / 2, y:P.beamTop - c.f * P.unitH - u * .4, h:String(cum), fs:u * .62, cls:"ui", c:COL.muted, z:2 });
+    });
+    const tags = {};
+    if(atS(k, "median")) (tags[R.cmed] = tags[R.cmed] || []).push(["median", COL.med]);
+    if(atS(k, "quart")){ (tags[R.cq1] = tags[R.cq1] || []).push(["Q_{1}", COL.q]); (tags[R.cq3] = tags[R.cq3] || []).push(["Q_{3}", COL.q]); }
+    Object.keys(tags).forEach(i => {
+      const c = cls[i], list = tags[i];
+      list.forEach(([nm, col], j) => sp.push({ t:"tx", k:"tag" + nm, ex:(c.a + c.b) / 2, y:P.beamTop - c.f * P.unitH - u * 1.25 - j * u * .95, h:nm, fs:u * .8, cls:"ui", c:col, z:2 }));
+    });
+    if(atS(k, "count")) sp.push({ t:"tx", k:"nlab", x:G.x0 + G.w, y:u * 1.0, h:`n = ${R.n}`, fs:u * .85, cls:"ui", c:COL.ink, a:"end", z:2 });
+    return sp;
+  }
+
+  /* ---------------- tab 3: range or IQR? ---------------- */
+  function dataAt3(k){
+    const R = S.R;
+    if(isS(k, "far") || isS(k, "fence")) return R.Far;
+    if(isS(k, "mid")) return R.Mid;
+    return R;
+  }
+  function plan3(k){
+    const R = S.R, u = G.u, D = dataAt3(k), live = isS(k, "play");
+    const cam = S.camLock || (live ? camFor(S.q.orig.concat(D.a)) : camFor(R.a.concat(D.a)));
+    const ppu = G.w / (cam.R - cam.L), beamY = G.H - u * 3.05, beamTop = beamY - BT() / 2;
+    const tp = topPad(k, "", u * .4);
+    /* from the dots up: the box sits just above its dots, then the labels, then the two brackets */
+    const lev = stacks(D.a), ml = Math.max(...lev) + 1;
+    const fl = fiveLabels(D.F, cam, 0, 1), two = fl.two, bh = u * .7;
+    const need = u * (.7 + 1.4 + .55 + (two ? 1.05 : 0) + 1.4 + 1.55 + 1.1) + 2 * bh;
+    const room = clamp(beamTop - tp - need, u * 1.2, u * 6), r = dotR(ppu, ml, room), dotsH = ml * 2.2 * r;
+    const boxY = beamTop - dotsH - u * .7 - bh, labRow = boxY - bh - u * .55, top = labRow - (two ? u * 1.05 : 0);
+    const iqrY = top - u * 1.4, rgY = iqrY - u * 1.55;
+    return { cam, ppu, beamY, beamTop, rgY, iqrY, labRow, bh, boxY, lev, r, D, two };
+  }
+  function scene3(k){
+    const R = S.R, u = G.u, P = plan3(k), D = P.D, sp = [];
+    sp.push({ t:"cam", k:"cam", L:P.cam.L, R:P.cam.R });
+    sp.push({ t:"beam", k:"beam", y:P.beamY, u:R.u });
+    const fenceOn = isS(k, "fence"), wk = fenceOn ? whiskOf(D, true) : null;
+    D.a.forEach((x, i) => sp.push({ t:"dot", k:"d" + i, ex:x, y:P.beamTop - P.r - P.lev[i] * 2.2 * P.r, r:P.r, c:wk && wk.out.includes(x) ? COL.est : COL.dot }));
+    sp.push(boxOf("box", D.F, wk, P.boxY, P.bh));
+    if(wk) wk.out.forEach((x, j) => sp.push({ t:"ring", k:"out" + j, ex:x, y:P.boxY, r:u * .38, c:COL.est }));
+    fiveLabels(D.F, P.cam, P.labRow, 1).sp.forEach(s => sp.push(s));
+    if(atS(k, "measures")){
+      sp.push({ t:"brk", k:"biqr", ex1:D.F.q1, ex2:D.F.q3, y:P.iqrY, c:COL.q, lab:`IQR = ${HIDE("v:iqr", vs(D.iqr))}`, z:2 });
+      sp.push({ t:"brk", k:"brg", ex1:D.F.min, ex2:D.F.max, y:P.rgY, c:COL.end, lab:`range = ${HIDE("v:range", vs(D.rg))}`, z:2 });
+    }
+    if(isS(k, "far")){ const f = R.far; sp.push({ t:"ring", k:"farring", ex:f.v, y:P.beamTop - P.r - P.lev[f.i] * 2.2 * P.r, r:P.r * 1.6, c:COL.est }); }
+    if(fenceOn){
+      const fe = D.fe, side = R.far.up ? fe.hi : fe.lo;
+      sp.push({ t:"vl", k:"fence", ex:side, y1:P.boxY - P.bh - u * .2, y2:P.beamTop, c:COL.est, dash:"6 4", z:0 });
+      sp.push({ t:"tx", k:"fencelab", ex:side, y:P.beamTop - u * .25, dx:R.far.up ? -u * .3 : u * .3, h:`1.5 × IQR`, fs:u * .62, cls:"ui", c:COL.est, a:R.far.up ? "end" : "start", z:2 });
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 4: shape ---------------- */
+  function binsFor(cam){
+    const span = cam.R - cam.L, w = [1, 2, 5, 10, 20].find(x => span / x <= 12) || 20;
+    const a0 = Math.floor(cam.L / w) * w, out = [];
+    for(let a = a0; a < cam.R; a += w) out.push({ a, b:a + w });
+    return { w, bins:out };
+  }
+  function plan4(k){
+    const R = S.R, u = G.u, live = isS(k, "play");
+    const cam = S.camLock || (live ? camFor(S.q.orig.concat(R.a)) : camFor(R.a.concat(R.B ? R.B.a : [])));
+    const ppu = G.w / (cam.R - cam.L), beamB = G.H - u * 3.05, bh = u * .72, boxY = beamB - BT() / 2 - u * .55 - bh;
+    const yH = boxY - bh - u * 1.1, tp = topPad(k, "", u * .5) + u * (live ? 2.3 : 1.25);
+    const avail = Math.max(u * 4, yH - tp), yD = tp + avail * .55, histTop = yD + u * .9;
+    return { cam, ppu, beamB, bh, boxY, yH, tp, yD, histTop };
+  }
+  function scene4(k){
+    const R = S.R, u = G.u, P = plan4(k), sp = [];
+    sp.push({ t:"cam", k:"cam", L:P.cam.L, R:P.cam.R });
+    const hide = isS(k, "hide") && R.B;
+    const dotsOf = (D, key, yAx, room) => { const lev = stacks(D.a), ml = Math.max(...lev) + 1, r = dotR(P.ppu, ml, room); D.a.forEach((x, i) => sp.push({ t:"dot", k:key + i, ex:x, y:yAx - BT() * .4 - r - lev[i] * 2.2 * r, r })); return r; };
+    sp.push({ t:"beam", k:"beamD", y:P.yD, nolab:true, small:true });
+    dotsOf(R, "d", P.yD, P.yD - P.tp);
+    if(hide){
+      sp.push({ t:"beam", k:"beamH", y:P.yH, nolab:true, small:true });
+      dotsOf(R.B, "e", P.yH, P.yH - P.histTop);
+      sp.push({ t:"tx", k:"nameA", x:G.x0 - u * .3, y:P.yD - u * .3, h:"A", fs:u * .95, cls:"ui", c:COL.ink, a:"end", z:2 });
+      sp.push({ t:"tx", k:"nameB", x:G.x0 - u * .3, y:P.yH - u * .3, h:"B", fs:u * .95, cls:"ui", c:COL.ink, a:"end", z:2 });
+    } else {
+      sp.push({ t:"ln", k:"histAx", x1:G.x0 - u * .5, y1:P.yH, x2:G.x0 + G.w + u * .5, y2:P.yH, c:COL.line, sw:2 });
+      const B = binsFor(P.cam), cnt = B.bins.map(b => R.a.filter(x => x >= b.a && x < b.b).length), maxC = Math.max(1, ...cnt), unit = (P.yH - P.histTop) / maxC;
+      const half = isInt(B.w) && R.a.every(isInt) ? .5 : 0;
+      B.bins.forEach((b, i) => { if(!cnt[i]) return; sp.push({ t:"bar", k:"hb" + b.a, ex1:Math.max(P.cam.L, b.a - half), ex2:Math.min(P.cam.R, b.b - half), yb:P.yH, bh:cnt[i] * unit, fill:"rgba(37,99,235,.2)", stroke:COL.dot, sw:1.4, z:0 }); });
+    }
+    sp.push({ t:"beam", k:"beam", y:P.beamB, u:R.u });
+    const F = R.F;
+    sp.push(boxOf("box", F, null, P.boxY, P.bh));
+    if(hide) sp.push({ t:"tx", k:"both", x:G.x0 - u * .3, y:P.boxY + u * .3, h:"A, B", fs:u * .7, cls:"ui", c:COL.muted, a:"end", z:2 });
+    /* the tail, on all three views */
+    if(atS(k, "name") && !hide && !isS(k, "play")){
+      const sh = R.shape;
+      if(sh === "sym") sp.push({ t:"vl", k:"mirror", ex:F.med, y1:P.tp - u * .6, y2:P.beamB, c:COL.est, dash:"5 5", z:0 });
+      else {
+        const a = sh === "pos" ? F.q3 : F.min, b = sh === "pos" ? F.max : F.q1;
+        sp.push({ t:"rect", k:"tail", ex1:a, ex2:b, y1:P.tp - u * .4, y2:P.beamB, fill:"rgba(219,39,119,.09)", z:0 });
+        sp.push({ t:"tx", k:"taillab", ex:(a + b) / 2, y:P.tp - u * .55, h:"the tail", fs:u * .78, cls:"ui", c:COL.est, z:2 });
+      }
+    }
+    if(atS(k, "centre") && !hide){
+      const ms = show(R.m, 1), mdS = vs(F.med);
+      sp.push(tri("mtri", R.m, P.yD, COL.mean, .7));
+      sp.push({ t:"vl", k:"medline", ex:F.med, y1:P.tp - u * .2, y2:P.yD, c:COL.med, dash:"2 4", z:0 });
+      sp.push({ t:"vl", k:"mline", ex:R.m, y1:P.tp - u * .2, y2:P.yD, c:COL.mean, dash:"5 5", z:0 });
+      sp.push({ t:"tx", k:"mlab", ex:R.m, y:P.tp - u * .45, h:`mean ${ms.eq === "=" ? "" : "≈ "}${HIDE("v:mean", ms.s)}`, fs:u * .8, cls:"ui", c:COL.mean, z:2 });
+      sp.push({ t:"tx", k:"medlab", ex:F.med, y:P.tp - u * .45, h:`median ${HIDE("v:med", mdS)}`, fs:u * .8, cls:"ui", c:COL.med, z:2 });
+    }
+    if(hide) fiveLabels(F, P.cam, P.boxY - P.bh - u * .4, 1, { fs:u * .66 }).sp.forEach(s => sp.push(s));
+    if(isS(k, "play")) sp.push({ t:"tx", k:"shlab", x:G.x0 + G.w, y:P.tp - u * 1.5, h:SHAPE[R.shape], fs:u * .85, cls:"ui", c:R.shape === "sym" ? COL.med : COL.est, a:"end", z:2 });
+    return sp;
+  }
+  function sceneAt(k){ const t = S.q.tab; return t === 1 ? scene1(k) : t === 2 ? scene2(k) : t === 3 ? scene3(k) : scene4(k); }
+
+  /* ---------------- blending ---------------- */
+  const NUMK = ["x", "y", "x1", "x2", "y1", "y2", "ex", "ex1", "ex2", "r", "o", "fs", "sw", "cw", "ch", "b0", "b1", "b2", "b3", "b4", "bh", "yb", "s", "dx"];
+  function blend(A, B, e, live){
+    const out = [], mapA = new Map(), mapB = new Map();
+    A.forEach(s => mapA.set(s.k, s)); B.forEach(s => mapB.set(s.k, s));
+    const loc = (s, e0) => s && s.st ? clamp((e0 - s.st) / .45, 0, 1) : e0;
+    A.forEach(a => { if(!mapB.has(a.k)){ const ea = loc(a, e); out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * (1 - seg(ea, 0, .45)) })); } });
+    B.forEach(b => {
+      const a = mapA.get(b.k), eb = loc(b, e);
+      if(!a){ out.push(Object.assign({}, b, { o:(b.o == null ? 1 : b.o) * seg(eb, .38, 1) })); return; }
+      if(live){ out.push(b); return; }
+      const m = Object.assign({}, b);
+      NUMK.forEach(p => { if(typeof a[p] === "number" && typeof b[p] === "number") m[p] = lerp(a[p], b[p], eb); });
+      if(a.o == null && typeof b.o === "number") m.o = lerp(1, b.o, eb);
+      if(typeof a.o === "number" && b.o == null) m.o = lerp(a.o, 1, eb);
+      if(a.h !== b.h && typeof b.h === "string"){ m.h2 = a.h; m.mix = eb; }
+      if(a.lab !== b.lab && b.t === "card"){ m.lab2 = a.lab; m.mix = eb; }
+      ["fill", "stroke", "txc", "c"].forEach(p => { if(a[p] && b[p] && a[p] !== b[p] && eb < .5) m[p] = a[p]; });
+      out.push(m);
+    });
+    return out;
+  }
+  function frame(){
+    const k = S.step, B = sceneAt(k);
+    if(S.chip){
+      const keepR = S.R, keepL = S.camLock; S.R = S.chip.R0; S.camLock = S.chip.lock || null;
+      const A = sceneAt(k); S.R = keepR; S.camLock = keepL;
+      return blend(A, B, ease(clamp(S.chip.t, 0, 1)), false);
+    }
+    if(k === 0 || S.pr >= 1) return B;
+    return blend(sceneAt(k - 1), B, ease(S.pr), false);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function oneText(x, y, h, fs, a, cls, c, op, halo){
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}">${tsp(h)}</text>`;
+  }
+  function drawBeam(s, o){
+    const u = G.u, bt = BT() * (s.small ? .7 : 1), y = s.y, cam = G.cam, ppu = PPU();
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    h += `<rect x="${(G.x0 - u * .5).toFixed(1)}" y="${(y - bt / 2).toFixed(1)}" width="${(G.w + u).toFixed(1)}" height="${bt.toFixed(1)}" rx="${(bt / 2).toFixed(1)}" fill="${COL.beam}"/>`;
+    if(s.nolab) return h + `</g>`;
+    const lab = Math.max(String(Math.round(cam.L)).length, String(Math.round(cam.R)).length);
+    const need = lab * u * .5 + u * .9, CAND = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
+    let ls = 1000; for(const c of CAND) if(c * ppu >= need){ ls = c; break; }
+    const fsl = u * .78, ty = y + bt / 2;
+    if(ls > 1 && ppu >= 7){
+      for(let v = Math.ceil(cam.L); v <= Math.floor(cam.R); v++){ if(v % ls === 0) continue; const x = X(v); h += `<line x1="${x.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(ty + u * .28).toFixed(1)}" stroke="${COL.soft}" stroke-width="1.3"/>`; }
+    }
+    const under = (G.tris || []).filter(t => Math.abs(t.y - y) < 1 && t.o > .35);
+    const ticks = s.edges && s.edges.length * u * 1.6 < G.w ? s.edges : null;
+    const list = []; if(ticks) ticks.forEach(v => list.push(v)); else for(let v = Math.ceil(cam.L / ls) * ls; v <= cam.R + 1e-9; v += ls) list.push(v);
+    list.forEach(v => {
+      const x = X(v);
+      h += `<line x1="${x.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(ty + u * .5).toFixed(1)}" stroke="${COL.line}" stroke-width="1.8"/>`;
+      const lw = String(vs(v)).length * fsl * .3 + u * .82;
+      if(!under.some(t => Math.abs(t.x - x) < lw)) h += oneText(x, ty + u * .5 + fsl * 1.05, vs(v), fsl, "middle", "mt", COL.line, 1, true);
+    });
+    if(s.u) h += oneText(G.x0 + G.w + u * .5, ty + u * .5 + fsl * 2.25, s.u, u * .72, "end", "ui", COL.muted, 1, true);
+    return h + `</g>`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u;
+    let xx = s.ex != null ? X(s.ex) : (s.x || 0);
+    switch(s.t){
+      case "beam": return drawBeam(s, o);
+      case "tri": {
+        const bt = BT(), sc = s.s || 1, th = u * 1.45 * sc, hw = u * .82 * sc, y = s.y + bt / 2;
+        return `<path d="M${xx.toFixed(1)} ${y.toFixed(1)} L${(xx - hw).toFixed(1)} ${(y + th).toFixed(1)} L${(xx + hw).toFixed(1)} ${(y + th).toFixed(1)} Z" fill="${s.c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "dot": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="${s.c || COL.dot}" stroke="#fff" stroke-width="1.6" opacity="${o.toFixed(3)}"/>`;
+      case "ring": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="none" stroke="${s.c}" stroke-width="2.6" opacity="${o.toFixed(3)}"/>`;
+      case "vl": return `<line x1="${xx.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${xx.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c}" stroke-width="2"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      case "ln": {
+        const x1 = s.ex1 != null ? X(s.ex1) : s.x1, x2 = s.ex2 != null ? X(s.ex2) : s.x2;
+        return `<line x1="${x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(1)}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} stroke-linecap="round" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "rect": {
+        const x1 = X(s.ex1), x2 = X(s.ex2);
+        return `<rect x="${Math.min(x1, x2).toFixed(1)}" y="${s.y1.toFixed(1)}" width="${Math.abs(x2 - x1).toFixed(1)}" height="${Math.max(0, s.y2 - s.y1).toFixed(1)}" fill="${s.fill}" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "bar": {
+        const x1 = X(s.ex1), x2 = X(s.ex2), h = Math.max(0, s.bh);
+        if(h < .5) return "";
+        return `<rect x="${Math.min(x1, x2).toFixed(1)}" y="${(s.yb - h).toFixed(1)}" width="${Math.abs(x2 - x1).toFixed(1)}" height="${h.toFixed(1)}" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${(s.sw || 1.6).toFixed(1)}" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "box": {
+        const x0 = X(s.b0), x1 = X(s.b1), x2 = X(s.b2), x3 = X(s.b3), x4 = X(s.b4), y = s.y, bh = s.bh, cap = bh * .7;
+        return `<g opacity="${o.toFixed(3)}" stroke-linecap="round">` +
+          `<line x1="${x0.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL.line}" stroke-width="2.4"/>` +
+          `<line x1="${x3.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x4.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL.line}" stroke-width="2.4"/>` +
+          `<line x1="${x0.toFixed(1)}" y1="${(y - cap).toFixed(1)}" x2="${x0.toFixed(1)}" y2="${(y + cap).toFixed(1)}" stroke="${COL.line}" stroke-width="2.4"/>` +
+          `<line x1="${x4.toFixed(1)}" y1="${(y - cap).toFixed(1)}" x2="${x4.toFixed(1)}" y2="${(y + cap).toFixed(1)}" stroke="${COL.line}" stroke-width="2.4"/>` +
+          `<rect x="${Math.min(x1, x3).toFixed(1)}" y="${(y - bh).toFixed(1)}" width="${Math.abs(x3 - x1).toFixed(1)}" height="${(2 * bh).toFixed(1)}" rx="2" fill="rgba(124,58,237,.14)" stroke="${COL.q}" stroke-width="2.4"/>` +
+          `<line x1="${x2.toFixed(1)}" y1="${(y - bh).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(y + bh).toFixed(1)}" stroke="${COL.med}" stroke-width="3.4"/></g>`;
+      }
+      case "card": {
+        const x = s.x - s.cw / 2, rx = Math.min(s.cw, s.ch) * .2;
+        let h = `<g opacity="${o.toFixed(3)}"><rect x="${x.toFixed(1)}" y="${s.y.toFixed(1)}" width="${s.cw.toFixed(1)}" height="${s.ch.toFixed(1)}" rx="${rx.toFixed(1)}" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.sw.toFixed(1)}"/>`;
+        h += oneText(s.x, s.y + s.ch / 2 + s.fs * .36, s.lab, s.fs, "middle", "mt", s.txc || COL.ink, 1);
+        return h + `</g>`;
+      }
+      case "brk": {
+        const x1 = s.ex1 != null ? X(s.ex1) : s.x1, x2 = s.ex2 != null ? X(s.ex2) : s.x2, y = s.y, c = s.c, t = (s.up ? -1 : 1) * u * .42, xm = (x1 + x2) / 2;
+        let h = `<g opacity="${o.toFixed(3)}" stroke="${c}" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M${x1.toFixed(1)} ${(y + t).toFixed(1)} V${y.toFixed(1)} H${x2.toFixed(1)} V${(y + t).toFixed(1)}"/>${s.up ? "" : `<path d="M${xm.toFixed(1)} ${(y + t).toFixed(1)} V${y.toFixed(1)}"/>`}</g>`;
+        if(s.lab){
+          const fs = u * (s.up ? .66 : .8), w = txW(s.lab, fs, "ui"), lx = clamp(xm, w / 2 + 4, G.W - w / 2 - 4);
+          h += oneText(lx, s.up ? y + u * .95 : y - u * .38, s.lab, fs, "middle", "ui", c, o, true);
+        }
+        return h;
+      }
+      case "tx": {
+        const a = s.a || "middle", cls = s.cls || "mt", fs = s.fs || u;
+        if(!s.h && !s.h2) return "";
+        let x = xx + (s.dx || 0);
+        const wt = txW(s.h || "", fs, cls);
+        if(a === "middle") x = clamp(x, wt / 2 + 4, G.W - wt / 2 - 4);
+        else if(a === "start") x = Math.min(x, G.W - wt - 4);
+        else if(a === "end") x = Math.max(x, wt + 4);
+        if(s.h2 != null && s.mix != null && s.mix < 1 && s.h2 !== s.h) return oneText(x, s.y, s.h2, fs, a, cls, s.c || COL.ink, o * (1 - seg(s.mix, 0, .5)), true) + oneText(x, s.y, s.h || "", fs, a, cls, s.c || COL.ink, o * seg(s.mix, .5, 1), true);
+        return oneText(x, s.y, s.h, fs, a, cls, s.c || COL.ink, o, true);
+      }
+    }
+    return "";
+  }
+  /* the mean and median labels push apart when they would overlap */
+  function spreadLabels(sp){
+    const tops = sp.filter(s => s.t === "tx" && (s.k === "mlab" || s.k === "medlab") && (s.o == null || s.o > .05));
+    if(tops.length === 2){
+      const [a, b] = tops, xa = X(a.ex), xb = X(b.ex), wa = txW(a.h || "", a.fs, a.cls), wb = txW(b.h || "", b.fs, b.cls);
+      if(Math.abs(xa - xb) < (wa + wb) / 2 + G.u * .6){
+        const L = xa <= xb ? a : b, Rr = L === a ? b : a;
+        L.a = "end"; L.dx = -G.u * .3; Rr.a = "start"; Rr.dx = G.u * .3;
+      }
+    }
+  }
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame(), cam = sp.find(s => s.t === "cam") || { L:0, R:10 };
+    G.cam = { L:cam.L, R:cam.R };
+    spreadLabels(sp);
+    G.tris = sp.filter(s => s.t === "tri").map(s => ({ x:X(s.ex), y:s.y, o:s.o == null ? 1 : s.o }));
+    let back = "", front = "";
+    sp.forEach(s => {
+      if(s.t === "cam") return;
+      const h = renderSprite(s);
+      if(!h) return;
+      if((s.z || 1) === 0) back += h; else front += h;
+    });
+    const out = back + front;
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.dots = sp.filter(s => s.t === "dot" && /^d\d+$/.test(s.k)).map(s => ({ i:+s.k.slice(1), x:X(s.ex), y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board: choices and the merits card ---------------- */
+  function playChips(){
+    const sh = G.W < 640, L = (a, b) => sh ? b : a;
+    let h = `<span class="ovAsk">${L("Try a change:", "Try:")}</span>`;
+    if(S.q.tab === 3){
+      h += `<button type="button" class="ovChip" data-act="far" title="Move one value far away">${L("One value far away", "One far")}</button>`;
+      h += `<button type="button" class="ovChip" data-act="spread" title="Spread the middle values out">${L("Spread the middle", "Spread")}</button>`;
+      h += `<button type="button" class="ovChip" data-act="squeeze" title="Squeeze the middle values together">${L("Squeeze the middle", "Squeeze")}</button>`;
+    } else {
+      h += `<button type="button" class="ovChip" data-act="shape" data-v="sym" title="Make it symmetric">${L("Symmetric", "Symmetric")}</button>`;
+      h += `<button type="button" class="ovChip" data-act="shape" data-v="pos" title="A tail to the right">${L("Tail to the right", "Tail right")}</button>`;
+      h += `<button type="button" class="ovChip" data-act="shape" data-v="neg" title="A tail to the left">${L("Tail to the left", "Tail left")}</button>`;
+    }
+    h += `<button type="button" class="ovChip reset" data-act="reset" title="Start again">&#8634;${L(" Start again", "")}</button>`;
+    return h;
+  }
+  function voteHTML(ask, opts){
+    const v = S.vote;
+    return `<div class="ovRow"><span class="ovAsk">${ask}</span>` + opts.map(([key, t]) => `<button type="button" class="ovChip${v === key ? " pick" : ""}" data-act="vote" data-v="${key}">${t}</button>`).join("") + `</div>`;
+  }
+  function ovFor(k){
+    const q = S.q, id = ST[k] ? ST[k].id : "", u = G.u;
+    if(!q) return null;
+    const topStyle = `left:50%;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 920)}px;`;
+    if(id === "play") return { key:"play", top:true, html:`<div class="ovRow">${playChips()}</div>`, style:topStyle, on:true };
+    if(id === "guess"){
+      if(q.tab === 1) return { key:"vote1", top:true, html:voteHTML("Which section holds the most values?", [["long", "The longest section"], ["short", "The shortest section"], ["same", "They all hold the same"]]), style:topStyle, on:true };
+      if(q.tab === 2 && q.kind === "read") return { key:"vote2", top:true, html:voteHTML("What percentage is inside the box?", [["25", "25%"], ["50", "50%"], ["75", "75%"]]), style:topStyle, on:true };
+      if(q.tab === 3) return { key:"vote3", top:true, html:voteHTML("Which will change more?", [["range", "The range"], ["iqr", "The IQR"], ["same", "Both the same"]]), style:topStyle, on:true };
+      if(q.tab === 4) return { key:"vote4", top:true, html:voteHTML("What shape is it?", [["sym", "Symmetric"], ["pos", "Tail to the right"], ["neg", "Tail to the left"]]), style:topStyle, on:true };
+    }
+    if(q.tab === 3 && id === "merits"){
+      const w = Math.min(G.W - u * 1.2, u * 38);
+      return { key:"merits", html:`<div class="ovCard ovMerits" style="--mf:${(u * .86).toFixed(1)}px"><div><b>Range</b><span>max − min</span><ul><li>Quick to work out</li><li>Uses only two values</li><li>One unusual value changes it a lot</li></ul></div><div><b class="cSd">IQR</b><span>${Q3H} − ${Q1H}</span><ul><li>The spread of the middle half</li><li>Extreme values hardly change it</li><li>Better when there are outliers</li></ul></div></div>`,
+        style:`left:50%;top:${(u * .4).toFixed(0)}px;transform:translateX(-50%);width:${w.toFixed(0)}px;`, on:false };
+    }
+    return null;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv");
+    const want = [];
+    const B = ovFor(k);
+    const prog = k === 0 ? 0 : S.pr >= 1 ? 1 : ease(S.pr);
+    if(B) want.push([B, seg(prog, .35, 1)]);
+    if(S.pr < 1 && k > 0){ const A = ovFor(k - 1); if(A && (!B || A.key !== B.key)) want.push([A, 1 - seg(prog, 0, .5)]); }
+    const keep = new Set();
+    want.forEach(([o, op]) => {
+      keep.add(o.key);
+      let el = OVS[o.key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[o.key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){ el.innerHTML = o.html; el.dataset.sig = o.html; }
+      el.style.cssText = o.style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", !!o.on && op > .6);
+      /* a top overlay can wrap: the board moves down by however tall it really is */
+      if(o.top){ const hh = el.offsetTop + el.offsetHeight; if(Math.abs(hh - (G.ovH[o.key] || 0)) > 2){ G.ovH[o.key] = hh; lastSvg = ""; requestAnimationFrame(() => draw()); } }
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function liveLine(){
+    const R = S.R;
+    if(S.q.tab === 3) return `range = ${NU(vs(R.rg), R.u)}, &nbsp;IQR = ${NU(vs(R.iqr), R.u)}`;
+    const ms = show(R.m, 1);
+    return `mean ${ms.eq} ${NUM(ms.s)}, &nbsp;median = ${NUM(vs(R.md))}: ${SHAPE[R.shape]}`;
+  }
+  function rowHTML(x){ return x.live ? liveLine() : x.h; }
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl ${x.cls || ""}"><span class="eq"></span><span class="wx">${rowHTML(x)}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length + "/" + S.step;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 10, big ? 46 : stacked ? 23 : 24) * fz, 13, big ? 52 : 30);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].filter(c => !c.querySelector(".sent")).map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(11, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    const rows = $("workIn").children;
+    WL.forEach((x, i) => { if(x.live && rows[i]){ const h = liveLine(); const wx = rows[i].querySelector(".wx"); if(wx && wx.dataset.h !== h){ wx.innerHTML = h; wx.dataset.h = h; } } });
+    fitWork();
+    const fin = S.step === lastStep();
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : seg(S.pr, .35, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.visibility = a <= .001 ? "hidden" : "";
+      el.setAttribute("aria-hidden", a <= .001 ? "true" : "false");
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.cls !== "noteL") cur = i;
+    });
+    let lastS = -1; WL.forEach(x => { if(x.cls !== "noteL") lastS = Math.max(lastS, x.s); });
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const isAns = x.s === lastS && x.cls !== "noteL";
+      el.classList.toggle("ansL", fin && isAns && S.pr > .3);
+      el.classList.toggle("cur", !(fin && isAns) && i === cur && x.cls !== "noteL");
+    });
+    if(!WL.length) $("workIn").innerHTML = "";
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = ICO[S.q.tab];
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s;
+    $("qTag").textContent = S.q.own ? "Your data" : TAG[S.q.tab];
+    $("qSlot").innerHTML = P.slot;
+    $("qSlot").classList.toggle("word", !!P.word);
+    $("qNote").innerHTML = P.note || "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${tipOf(s)}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${tipOf(s)}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard();
+    renderIntro();
+    renderBoard();
+    renderOverlay();
+    renderWork();
+    renderText();
+    paintCursor();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.chip){ S.chip.t += dt / (S.chip.dur || 900); if(S.chip.t >= 1) S.chip = null; else busy = true; }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1200) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    S.chip = null;
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    S.chip = null;
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; S.chip = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.chip = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.chip = null; S.camLock = null; S.drag = null;
+    q.orig = q.data.slice();
+    S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.guess = null; S.vote = null;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard();
+    storySig = ""; hintKey = ""; lastSvg = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting or the data changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 20; i++){ q = makeQ(t, S.set["kind" + t] || "mix", { size:S.set.size, ctx:S.set.ctx }); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q || DEFQ[t]());
+  }
+
+
+  /* =====================================================================
+     HANDS ON THE BOARD: the estimate, the dots, the choices
+     ===================================================================== */
+  const curId = () => ST[S.step] ? ST[S.step].id : "";
+  const atRest = () => !S.tw && S.pr >= 1;
+  const guessMode = () => atRest() && curId() === "guess" && S.q.tab === 2 && S.q.kind !== "read" && S.q.kind !== "grouped";
+  const dragOk = () => atRest() && S.q && (S.q.tab === 3 || S.q.tab === 4) && curId() === "play";
+  const valAt = px => G.cam.L + (px - G.x0) / G.w * (G.cam.R - G.cam.L);
+  const boardPt = e => { const r = $("boardWrap").getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+  const hitDot = p => { let best = null, bd = 1e9; G.dots.forEach(d => { const dd = Math.hypot(d.x - p.x, d.y - p.y); if(dd < Math.max(d.r * 1.8, 14) && dd < bd){ bd = dd; best = d; } }); return best; };
+  const snapV = v => S.q.data.every(isInt) ? Math.round(v) : Math.round(v * 10) / 10;
+  function limits(){ const c = S.R.c || {}; return { lo:Math.max(Math.ceil(G.cam.L), c.floor != null && !S.q.num ? c.floor : -1e9), hi:Math.min(Math.floor(G.cam.R), c.cap != null && !S.q.num ? c.cap : 1e9) }; }
+  function setGuess(px){ S.guess = clamp(Math.round(valAt(px) * 2) / 2, Math.floor(G.cam.L), Math.ceil(G.cam.R)); draw(); }
+  function moveDot(i, px){
+    const L = limits(), v = clamp(snapV(valAt(px)), L.lo, L.hi);
+    if(S.q.data[i] === v) return;
+    S.q.data[i] = v; S.R = derive(S.q); buildSteps(); buildWork(); hintKey = ""; draw();
+  }
+  function paintCursor(){
+    const w = $("boardWrap");
+    w.classList.toggle("aim", !!guessMode());
+    if(!S.drag) w.classList.remove("grabbing");
+  }
+  $("boardWrap").addEventListener("pointerdown", e => {
+    if(e.target.closest(".ov")) return;
+    const p = boardPt(e);
+    if(guessMode()){ S.drag = { guess:true }; setGuess(p.x); $("boardWrap").setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    if(dragOk()){
+      const d = hitDot(p);
+      if(d){ S.drag = { i:d.i }; S.camLock = { L:G.cam.L, R:G.cam.R }; $("boardWrap").classList.add("grabbing"); $("boardWrap").setPointerCapture(e.pointerId); e.preventDefault(); }
+    }
+  });
+  $("boardWrap").addEventListener("pointermove", e => {
+    const p = boardPt(e);
+    if(S.drag){ if(S.drag.guess) setGuess(p.x); else moveDot(S.drag.i, p.x); return; }
+    $("boardWrap").classList.toggle("grab", dragOk() && !!hitDot(p));
+  });
+  function endDrag(){
+    if(!S.drag) return;
+    const was = S.drag; S.drag = null;
+    $("boardWrap").classList.remove("grabbing");
+    if(!was.guess && S.camLock){ const lock = S.camLock; S.camLock = null; S.chip = { R0:S.R, lock, t:0, dur:500 }; rework(); wake(); }
+  }
+  $("boardWrap").addEventListener("pointerup", endDrag);
+  $("boardWrap").addEventListener("pointercancel", endDrag);
+  /* the choices on top of the board */
+  function changeData(nd, dur){
+    S.chip = { R0:S.R, t:0, dur:dur || 950 };
+    S.q.data = nd; S.R = derive(S.q); buildSteps(); buildWork(); hintKey = ""; wake();
+  }
+  function shapeData(sh){
+    const R = S.R, c = R.c || {}, n = R.n;
+    const base = c.own || S.q.num ? { lo:Math.min(...S.q.orig), hi:Math.max(...S.q.orig) } : c;
+    const lo = base.lo, hi = Math.max(base.lo + 12, Math.min(base.hi, base.lo + 36));
+    for(let t = 0; t < 30; t++){ const v = makeSet({ lo, hi }, n, sh, { shape:sh, wide:true }); if(v) return v; }
+    return null;
+  }
+  $("bOv").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if(!b) return;
+    e.stopPropagation();
+    const act = b.dataset.act, R = S.R;
+    if(act === "vote"){ S.vote = b.dataset.v; draw(); return; }
+    if(act === "far"){ const cc = S.q.own || S.q.num ? null : R.c, f = farOf(R.a, cc, "high") || farOf(R.a, cc, "low") || farOf(R.a, null, "high"), nd = R.a.slice(); nd[f.i] = f.v; changeData(nd); return; }
+    if(act === "spread"){ changeData(spreadMid(R.a, 1.6)); return; }
+    if(act === "squeeze"){ changeData(spreadMid(R.a, .55)); return; }
+    if(act === "shape"){ const v = shapeData(b.dataset.v); if(v) changeData(v, 1100); return; }
+    if(act === "reset"){ changeData(S.q.orig.slice()); return; }
+  });
+
+  /* =====================================================================
+     YOUR OWN DATA
+     ===================================================================== */
+  const OWNMAX = { 1:15, 2:40, 3:30, 4:30 };
+  function parseList(raw, tab){
+    const parts = String(raw || "").replace(/[−–]/g, "-").split(/[\s,;]+/).filter(Boolean);
+    if(!parts.length) return { err:"Type some numbers, separated by commas or spaces." };
+    const a = [];
+    for(const p of parts){
+      const x = Number(p);
+      if(!isFinite(x) || p === "-") return { err:`I couldn't read "${p}". Numbers only, please.` };
+      if(Math.abs(x * 10 - Math.round(x * 10)) > 1e-9) return { err:"Use whole numbers or one decimal place." };
+      a.push(Math.round(x * 10) / 10);
+    }
+    const mx = OWNMAX[tab] || 30;
+    if(a.length < 5) return { err:"At least 5 values, please, so there is a middle half to find." };
+    if(a.length > mx) return { err:`At most ${mx} values${tab === 1 ? " (so the cards fit)" : ""}.` };
+    if(Math.max(...a) - Math.min(...a) > 400) return { err:"Keep the values within 400 of each other, so the number line is readable." };
+    if(Math.max(...a) === Math.min(...a)) return { err:"Use at least two different values." };
+    return { a };
+  }
+  function parseOwn(tab){
+    const A = parseList($("ownIn").value, tab);
+    if(A.err) return A;
+    const own = { what:$("ownWhat").value.trim().slice(0, 80), unit:$("ownUnit").value.trim().slice(0, 12) };
+    let kind = tab === 1 ? (A.a.length % 2 ? "odd" : "even") : tab === 3 ? "high" : tab === 4 ? shapeOf(A.a) : (["hist", "stem", "read", "dot"].includes(S.set.kind2) ? S.set.kind2 : "dot");
+    if(tab === 2 && kind === "stem" && !A.a.every(x => isInt(x) && x >= 0 && x < 1000)) kind = "dot";
+    if(tab === 2 && kind === "hist" && (Math.max(...A.a) - Math.min(...A.a) > 40 || !A.a.every(isInt))) kind = "dot";
+    return { q:{ tab, kind, own, data:A.a } };
+  }
+  const OWNEX = { 1:["3, 7, 8, 5, 12, 14, 21, 15, 18", "23 25 28 30 31 34 36 41"], 2:["12 15 15 16 18 18 18 19 21 22 22 25 29", "34 41 45 47 52 52 56 58 61 63 67 72 75"], 3:["14 16 17 18 18 19 21 22 24 25", "6, 8, 9, 9, 10, 11, 12, 13, 15, 16, 18"], 4:["3 4 4 5 5 5 6 6 7 8 9 11 14 18 25", "12 18 21 22 24 25 25 26 27 27 28 29 29 30 30"] };
+  function paintOwn(){
+    const t = S.set.tab;
+    $("ownTitle").textContent = "Your own data";
+    $("ownLabA").textContent = "The data";
+    $("ownIn").placeholder = OWNEX[t][0];
+    $("ownNote").textContent = t === 1 ? "5 to 15 values, so the cards fit. Numbers separated by commas or spaces." : t === 2 ? "Shown as the graph chosen in Settings (a dot plot if it doesn't suit)." : "Numbers separated by commas or spaces: whole numbers or one decimal place.";
+    $("ownEx").innerHTML = OWNEX[t].map((e, j) => `<button type="button" class="chipBtn" data-ex="${j}">${e}</button>`).join("");
+    $("ownMsg").textContent = "";
+  }
+  function openOwn(){
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    paintOwn(); pop.style.left = pop.style.right = ""; pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    if(innerWidth > 700 && pop.getBoundingClientRect().left < 8){ pop.style.right = "auto"; pop.style.left = "0"; }
+    setTimeout(() => $("ownIn").focus(), 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn(S.set.tab);
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    closeOwn(); setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => {
+    e.stopPropagation();
+    const x = e.target.closest("[data-ex]");
+    if(x){ $("ownIn").value = OWNEX[S.set.tab][+x.dataset.ex]; $("ownMsg").textContent = ""; $("ownIn").focus(); }
+  });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("ownIn").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); });
+  ["ownIn", "ownWhat", "ownUnit"].forEach(id => $(id).addEventListener("input", () => { $("ownMsg").textContent = ""; }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* the working opens large */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(card.clientWidth < 900 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  const OUT = { 1:["MA5-DAT-C-01", "Core: determine quartiles and interquartile range; represent datasets using box plots"], 2:["MA5-DAT-C-01", "Core: the five-number summary from graphical representations"],
+    3:["MA5-DAT-C-01", "Core: compare and explain the relative merits of range and IQR"], 4:["MA5-DAT-C-01", "Core: skewness or symmetry in histograms, dot plots and box plots (also Stage 4, MA4-DAT-C-02)"] };
+  const SIZES = { 1:["Fewer (7 to 11)", "More (11 to 15)"], 2:["Fewer (11 to 17)", "More (15 to 24)"], 3:["Fewer (11 to 17)", "More (15 to 24)"], 4:["Fewer (15 or 19)", "More (19 or 23)"] };
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S.set["kind" + t] || "mix";
+    $("sizeSel").options[0].text = SIZES[t][0]; $("sizeSel").options[1].text = SIZES[t][1];
+    $("countRow").hidden = t !== 1; $("iqrRow").hidden = t !== 1; $("fenceRow").hidden = t !== 3; $("centreRow").hidden = t !== 4; $("hideRow").hidden = t !== 4;
+    $("outTag").textContent = OUT[t][0]; $("outTag").title = OUT[t][1];
+  }
+  function paintMode(){
+    [1, 2, 3, 4].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3, 4].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); setQuestion(DEFQ[t]()); }
+  [1, 2, 3, 4].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  [["predToggle", "pred"], ["countToggle", "count"], ["iqrToggle", "iqr"], ["fenceToggle", "fence"], ["centreToggle", "centre"], ["hideToggle", "hide"]].forEach(([id, key]) => {
+    $(id).checked = !!S.set[key];
+    $(id).addEventListener("change", e => { S.set[key] = e.target.checked; save(); rework(); });
+  });
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+  $("ctxSel").value = S.set.ctx; $("ctxSel").addEventListener("change", e => { S.set.ctx = e.target.value; save(); newQ(); });
+  $("sizeSel").value = S.set.size; $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); newQ(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "y" || e.key === "Y"){ if(S.step === 0 && $("ownPop").hidden){ next(); setTimeout(openOwn, 0); } else openOwn(); return true; }
+      if(guessMode() && (e.key === "ArrowUp" || e.key === "ArrowDown")){
+        const g = S.guess == null ? r10(Math.round(S.R.F.min + S.R.F.max) / 2) : S.guess;
+        S.guess = clamp(g + (e.key === "ArrowUp" ? .5 : -.5), Math.floor(G.cam.L), Math.ceil(G.cam.R));
+        draw(); return true;
+      }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+  paintMode();
+  fitChrome();
+  setQuestion(DEFQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; lastSvg = ""; draw(); });
+
+  window.__QB__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    mean, median, quartiles, posOf, sectionOf, skewOf, shapeOf, fences, show, vs, CTX, GCTX, KINDS, DEFQ, makeQ, derive, okQ, qSig, farOf, spreadMid, clumped, makeSet, classesOf, classAt,
+    sceneAt, frame, parseList, whiskOf, counts,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, changeData,
+    shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>
