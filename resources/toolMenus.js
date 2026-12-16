@@ -177,7 +177,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
-      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/"
+      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
     ]
   },
   "multistage": {
@@ -190,6 +191,12 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/statistics-probability/two-variables/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -301,7 +308,8 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-4/algebra/counting-strategies-linear/": {
     "related": [
       "/interactive-tools/stage-4/algebra/substitution/",
-      "/interactive-tools/stage-5/number/income-tax/"
+      "/interactive-tools/stage-5/number/income-tax/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
     ]
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
@@ -794,6 +802,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/two-variables/": {
+    "label": "Two Variables: Scatter Plots and Lines of Best Fit",
+    "small": "Plot it, a line by eye, describe it, predict"
+  },
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
     "label": "Which Is Better? Comparing Datasets",
     "small": "Parallel box plots; mean or median; what can we say?"

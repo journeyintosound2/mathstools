@@ -4674,6 +4674,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-DAT-C-02": [
     {
+      title: "Two Variables: Scatter Plots and Lines of Best Fit",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/two-variables/",
+      ideas: ["describe-bivariate", "scatter-plots", "interpret-bivariate"],
+      note: "Five tabs on one scatter plot. One or two?: sort investigation questions into one numerical variable or two (comparing two groups is still one), choose which variable goes across, and see each pair become one dot; then an association that isn't a cause, with the third variable it hides coloured in (hot days, older students, bigger fires). Plot it: draw the axes (a zigzag when a scale doesn't start at 0), plot the first pair with guides, then the class clicks to plot the rest from the table, with a message that says what was wrong; what starting the axes at 0 would hide. Line of best fit: predict which of three lines fits best (joining the dots, first point to last, sitting above the points, too steep, forced through 0), drag your own by two handles with a count above and below, lock it and try another, then a good line with the distances to it; the mean point and the equation are settings, off by default. Describe it: direction, strength by eye (a band round the line and three small reference plots), linear or curved, outliers; or match six small scatter plots, where steeper is not stronger. Predict: read a prediction from the line inside the data, how sure it is, then follow the line far outside the data until it gives something impossible; why a prediction can be wrong. Our data: the class's own measurements (arm span and height, reaction time and sleep) stay on that computer, numbers only.",
+      tags: ["scatter plot", "bivariate data", "two variables", "independent variable", "dependent variable", "association", "correlation", "causation", "third variable", "line of best fit", "by eye", "outlier", "positive", "negative", "strong", "weak", "linear", "non-linear", "interpolation", "extrapolation", "prediction", "class data", "data analysis"]
+    },
+    {
       title: "Data Analysis B: Bivariate Data",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-b.html",

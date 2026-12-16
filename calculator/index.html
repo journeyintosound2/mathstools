@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific Calculator — Mills Maths Tools</title>
+<meta name="description" content="A free scientific calculator with a natural textbook display: fractions, roots, indices, trigonometry, statistics and a table of values. Mills Maths Tools.">
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
+<style>
+:root{
+  --bg:#f8fafc; --ink:#0f172a; --muted:#64748b;
+  --blue:#2563eb; --blue-dark:#1d4ed8;
+  --orange:#f97316; --orange-dark:#c2410c;
+  --amber:#facc15; --amber-dark:#a16207;
+  --green:#22c55e; --green-dark:#15803d;
+  --uiFont:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mathFont:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
+body{
+  margin:0; font-family:var(--uiFont); color:var(--ink);
+  background:
+    radial-gradient(circle at 18% 8%,rgba(37,99,235,.28),transparent 34rem),
+    radial-gradient(circle at 85% 90%,rgba(124,58,237,.22),transparent 30rem),
+    linear-gradient(170deg,#0b1430,#101c3f 55%,#0b1226);
+  overflow:hidden;
+}
+button{ font:inherit; color:inherit; }
+[hidden]{ display:none !important; }
+
+.page{ height:100dvh; display:grid; place-items:center; padding:max(6px,.8vh); }
+
+/* ============================== the calculator body ============================== */
+.calc{
+  position:relative; height:min(100%,860px); aspect-ratio:10/19; max-width:100%;
+  container-type:size;
+  border-radius:4.6cqw; padding:3.4cqw;
+  background:linear-gradient(168deg,#243b66,#17254a 38%,#0e1733 82%,#0a102a);
+  box-shadow:
+    0 38px 80px rgba(2,6,23,.65),
+    0 10px 28px rgba(2,6,23,.5),
+    inset 0 2px 1px rgba(148,197,255,.28),
+    inset 0 -3px 8px rgba(0,0,0,.55);
+  display:flex; flex-direction:column; gap:1.1cqh;
+  user-select:none;
+}
+/* corner screws */
+.calc::before,.calc::after{
+  content:''; position:absolute; width:1.6cqw; height:1.6cqw; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#9fb6dd,#36487a 70%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6); opacity:.8;
+}
+.calc::before{ top:1.5cqw; left:1.5cqw; }
+.calc::after{ top:1.5cqw; right:1.5cqw; }
+
+/* ---------- brand strip ---------- */
+.brand{ display:flex; align-items:center; gap:2.6cqw; padding:0 .4cqw; flex:0 0 auto; }
+.logo{
+  width:8.4cqw; height:8.4cqw; border-radius:22%; background:#fff; color:#1d4ed8;
+  display:grid; place-items:center; font-weight:1000; letter-spacing:-.08em;
+  font-size:3.4cqw; text-decoration:none; box-shadow:inset 0 -2px 0 rgba(15,23,42,.12),0 2px 6px rgba(2,6,23,.4);
+}
+.logo:hover{ box-shadow:0 0 10px rgba(124,58,237,.7),0 0 18px rgba(37,99,235,.5); }
+.bname{ line-height:1.12; min-width:0; }
+.bname strong{ display:block; color:#fff; font-size:3.1cqw; letter-spacing:.14em; font-weight:900; white-space:nowrap; }
+.bname span{ display:block; color:#8fb3ee; font-size:2.3cqw; font-weight:700; letter-spacing:.1em; white-space:nowrap; }
+.solar{ margin-left:auto; display:flex; gap:.7cqw; padding:.9cqw; border-radius:1.4cqw;
+  background:linear-gradient(#0a0f22,#1a2648); box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 1px 0 rgba(148,197,255,.18); }
+.solar i{ width:3.4cqw; height:4.6cqw; border-radius:.5cqw;
+  background:linear-gradient(160deg,#3b2f66,#1f2d5c 45%,#13224d); box-shadow:inset 0 1px 1px rgba(170,200,255,.25); }
+
+/* ---------- screen ---------- */
+.screen{
+  flex:0 0 auto; border-radius:2.8cqw; padding:1.8cqw;
+  background:linear-gradient(#070b19,#131c38); box-shadow:inset 0 2px 6px rgba(0,0,0,.85),0 1px 0 rgba(148,197,255,.16);
+}
+.lcd{
+  position:relative; border-radius:1.8cqw; height:21cqh; display:flex; flex-direction:column;
+  background:linear-gradient(173deg,#f2f7ff,#dde9fb 60%,#d3e2f8);
+  box-shadow:inset 0 3px 9px rgba(15,23,42,.25), inset 0 -1px 2px rgba(255,255,255,.7);
+  color:#0b1b33; overflow:hidden; transition:filter .35s ease, opacity .35s ease;
+}
+.calc.asleep .lcd{ filter:grayscale(.4) brightness(.72) contrast(.82); }
+.calc.asleep .lcd > *{ visibility:hidden; }
+.status{
+  flex:0 0 auto; display:flex; align-items:center; gap:1.6cqw; padding:1cqw 2cqw 0;
+  font-size:2.5cqw; font-weight:900; letter-spacing:.08em; color:#41557e;
+}
+.status .ind{ opacity:.92; }
+#stShift{ color:#a16207; }
+#stMem{ color:#5b21b6; }
+#stAngle{
+  appearance:none; border:1px solid rgba(65,85,126,.4); background:rgba(255,255,255,.55);
+  border-radius:1cqw; padding:.2cqw 1.2cqw; font:inherit; font-size:2.4cqw; font-weight:900;
+  color:#41557e; cursor:pointer; letter-spacing:.08em;
+}
+#stAngle:hover{ background:#fff; }
+#stHint{ margin-left:auto; font-weight:750; letter-spacing:.02em; color:#5b7097; font-size:2.3cqw;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.scr{ flex:1; display:flex; flex-direction:column; min-height:0; padding:0 2cqw 1.2cqw; }
+.expr{
+  flex:1 1 55%; display:flex; align-items:center; overflow-x:auto; overflow-y:hidden;
+  font-family:var(--mathFont); font-size:4.6cqw; white-space:nowrap; scrollbar-width:none;
+}
+.expr::-webkit-scrollbar{ display:none; }
+.res{
+  flex:0 0 auto; display:flex; align-items:flex-end; justify-content:flex-end; overflow-x:auto;
+  font-family:var(--mathFont); font-size:6cqw; font-weight:600; white-space:nowrap; scrollbar-width:none;
+  padding-top:.4cqh; min-height:8.4cqw;
+}
+.res::-webkit-scrollbar{ display:none; }
+.res .err{ font-family:var(--uiFont); font-size:3.6cqw; font-weight:850; color:#b3261e; letter-spacing:.02em; }
+.res .err small{ display:block; text-align:right; font-size:2.5cqw; color:#5b7097; font-weight:700; }
+
+/* ---------- natural maths rendering ---------- */
+.m{ display:inline-flex; align-items:center; }
+.t{ display:inline-block; }
+.t.op{ padding:0 .14em; }
+.t.fname{ padding-right:.03em; }
+.caret{ display:inline-block; width:.09em; min-width:1.5px; height:1.05em; background:#1d4ed8;
+  border-radius:1px; margin:0 .02em; animation:blink 1.06s steps(1) infinite; vertical-align:-.18em; }
+@keyframes blink{ 50%{ opacity:0; } }
+.ph{ display:inline-flex; align-items:center; justify-content:center; min-width:.72em; height:1.04em;
+  border:.07em dashed #7795c4; border-radius:.14em; margin:0 .05em; vertical-align:-.14em; }
+.fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 .08em; }
+.fr>.fx{ display:inline-flex; align-items:center; justify-content:center; padding:0 .18em; line-height:1.15; }
+.fr>.fx+.fx{ border-top:.075em solid currentColor; }
+.mx{ display:inline-flex; align-items:center; }
+.mx>.fr{ font-size:.8em; margin-left:.06em; }
+.sq{ display:inline-flex; align-items:stretch; margin:0 .06em; }
+.sq>svg{ width:.62em; flex:0 0 auto; align-self:stretch; }
+.sq>.sqb{ display:inline-flex; align-items:center; border-top:.075em solid currentColor; padding:.05em .12em 0 .08em; }
+.rt{ display:inline-flex; align-items:flex-end; }
+.rt>.ri{ font-size:.6em; margin-right:-.5em; margin-bottom:.9em; z-index:1; }
+.sup{ font-size:.66em; vertical-align:.62em; display:inline-block; }
+.ans,.memv,.xvar{ font-style:italic; padding:0 .06em; }
+.ans{ font-style:normal; font-size:.86em; font-weight:700; }
+
+/* ---------- key area ---------- */
+.pad{ flex:1; display:flex; flex-direction:column; gap:1.2cqh; min-height:0; }
+.k{
+  appearance:none; border:0; cursor:pointer; position:relative;
+  border-radius:1.2cqh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:900; line-height:1; padding:0;
+  transition:transform .05s ease, box-shadow .05s ease, filter .12s ease;
+}
+.k:active,.k.pressed{ transform:translateY(5%); filter:brightness(1.08); }
+.k:focus-visible{ outline:2.5px solid #93c5fd; outline-offset:1px; }
+.k .sh{
+  position:absolute; top:10%; left:0; right:0; text-align:center;
+  font-size:1.9cqw; font-weight:850; color:#fbbf24; letter-spacing:.02em; pointer-events:none;
+  transition:color .12s ease, text-shadow .12s ease;
+}
+.calc.shift .k .sh{ color:#fde047; text-shadow:0 0 6px rgba(250,204,21,.85); }
+.calc.shift .k .kl{ opacity:.45; }
+.k .kl{ font-size:2.9cqw; transition:opacity .12s ease; }
+.k .kl .mth{ font-family:var(--mathFont); }
+.k .kl sup{ font-size:.62em; }
+/* drawn mini-fraction glyphs for the fraction keys (no font gambles) */
+.mfr{ display:inline-flex; flex-direction:column; align-items:center; gap:.35cqw; margin-top:1.4cqh; }
+.mfr b{ display:block; width:2.1cqw; height:1.5cqw; border:1.5px solid currentColor; border-radius:.4cqw; }
+.mfr i{ display:block; width:3.1cqw; height:1.5px; background:currentColor; border-radius:1px; }
+.mmx{ display:inline-flex; align-items:center; gap:.4cqw; }
+.mmx .mfr{ gap:.25cqw; margin-top:0; }
+.mmx .mfr b{ width:1.3cqw; height:1cqw; border-width:1px; }
+.mmx .mfr i{ width:1.9cqw; height:1px; }
+.mmx > b{ display:block; width:1.6cqw; height:2.1cqw; border:1px solid currentColor; border-radius:.35cqw; }
+
+/* key colourways */
+.kf{ background:linear-gradient(#42577d,#2a3a5e 55%,#1f2c49); color:#fff;
+  box-shadow:0 .55cqh 0 #121d38, 0 .8cqh 1.4cqh rgba(2,6,23,.55), inset 0 1px 0 rgba(170,200,255,.35); }
+.kf:active,.kf.pressed{ box-shadow:0 .15cqh 0 #121d38, inset 0 1px 0 rgba(170,200,255,.3); }
+.kd{ background:linear-gradient(#ffffff,#eef2f8 70%,#dfe7f2); color:var(--ink);
+  box-shadow:0 .55cqh 0 #aab8cd, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 #fff; }
+.kd:active,.kd.pressed{ box-shadow:0 .15cqh 0 #aab8cd, inset 0 1px 0 #fff; }
+.kd .kl{ font-size:3.6cqw; }
+.ka{ background:linear-gradient(#fb923c,#ea580c 60%,#c2410c); color:#fff;
+  box-shadow:0 .55cqh 0 #7c2d12, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 rgba(255,220,180,.6); }
+.ka:active,.ka.pressed{ box-shadow:0 .15cqh 0 #7c2d12; }
+.ke{ background:linear-gradient(#60a5fa,#2563eb 55%,#1d4ed8); color:#fff;
+  box-shadow:0 .55cqh 0 #172f87, 0 .8cqh 1.4cqh rgba(2,6,23,.55), inset 0 1px 0 rgba(200,225,255,.6); }
+.ke:active,.ke.pressed{ box-shadow:0 .15cqh 0 #172f87; }
+.ke .kl{ font-size:4cqw; }
+.ks{ background:linear-gradient(#fde047,#f59e0b 60%,#d97706); color:#422006;
+  box-shadow:0 .55cqh 0 #92400e, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 rgba(255,250,210,.8); }
+.ks:active,.ks.pressed{ box-shadow:0 .15cqh 0 #92400e; }
+.calc.shift .ks{ filter:brightness(1.12); box-shadow:0 .15cqh 0 #92400e, 0 0 14px rgba(250,204,21,.8); transform:translateY(4%); }
+.kg{ background:linear-gradient(#4ade80,#16a34a 60%,#15803d); color:#fff;
+  box-shadow:0 .55cqh 0 #14532d, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 rgba(220,255,230,.6); }
+.kg:active,.kg.pressed{ box-shadow:0 .15cqh 0 #14532d; }
+.k:disabled{ opacity:.38; cursor:default; }
+.k:disabled:active{ transform:none; }
+
+/* top cluster with the round pad */
+.top{ flex:0 0 auto; display:grid; grid-template-columns:1fr 1fr 1.35fr 1fr 1fr; gap:1.8cqw; align-items:center; height:12.5cqh; }
+.top .k{ height:72%; }
+.dpad{
+  position:relative; aspect-ratio:1; height:100%; max-width:100%; margin:0 auto; border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#44597f,#22314f 62%,#16213c);
+  box-shadow:0 .6cqh 1.2cqh rgba(2,6,23,.6), inset 0 2px 2px rgba(170,200,255,.3), inset 0 -3px 6px rgba(0,0,0,.5);
+}
+.dpad::after{ content:''; position:absolute; inset:34%; border-radius:50%;
+  background:radial-gradient(circle at 42% 35%,#2c3d63,#101a33); box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 1px 0 rgba(170,200,255,.2); }
+.dk{ position:absolute; width:34%; height:34%; border:0; background:transparent; cursor:pointer; color:#bcd3f7;
+  display:grid; place-items:center; border-radius:30%; z-index:1; transition:color .1s ease, transform .05s ease; padding:0; }
+.dk:hover{ color:#fff; }
+.dk:active,.dk.pressed{ transform:scale(.88); color:#fde047; }
+.dk svg{ width:46%; height:46%; }
+.dk.u{ top:0; left:33%; } .dk.d{ bottom:0; left:33%; }
+.dk.l{ left:0; top:33%; } .dk.r{ right:0; top:33%; }
+
+/* function + number grids */
+.fgrid{ flex:1 1 34%; display:grid; grid-template-columns:repeat(6,1fr); gap:1.8cqw; min-height:0; }
+.ngrid{ flex:1 1 52%; display:grid; grid-template-columns:repeat(5,1fr); gap:2cqw; min-height:0; }
+.ngrid .k .kl{ font-size:4cqw; }
+.ngrid .k .sh{ font-size:2.1cqw; }
+
+/* ---------- overlays (mode menu, setup, stats results) ---------- */
+.ovl{ position:absolute; inset:0; border-radius:inherit; background:rgba(7,11,25,.55); backdrop-filter:blur(2px);
+  display:grid; place-items:center; z-index:30; }
+.sheet{ width:78%; max-height:82%; overflow:auto; border-radius:2.4cqw; background:#fff; color:var(--ink);
+  box-shadow:0 18px 45px rgba(2,6,23,.6); padding:3cqw; }
+.sheet h2{ margin:.2cqw 0 1.6cqw; font-size:3.6cqw; letter-spacing:-.02em; }
+.mItem{ display:flex; align-items:center; gap:2cqw; width:100%; border:1px solid #e2e8f0; background:#f8fafc;
+  border-radius:1.8cqw; padding:2.2cqw; margin:1.2cqw 0; cursor:pointer; font-weight:850; font-size:3.1cqw; text-align:left; }
+.mItem:hover{ background:#eef2ff; border-color:#c7d2fe; }
+.mItem .n{ width:5cqw; height:5cqw; border-radius:30%; background:#1d4ed8; color:#fff; display:grid; place-items:center; font-size:2.7cqw; flex:0 0 auto; }
+.mItem small{ display:block; font-weight:650; color:var(--muted); font-size:2.4cqw; }
+.mItem[aria-pressed="true"]{ background:#eef2ff; border-color:#93c5fd; box-shadow:inset 0 0 0 2px #bfdbfe; }
+.sheet .row2{ display:flex; gap:1.6cqw; }
+.sheet .row2 .mItem{ justify-content:center; text-align:center; }
+
+/* ---------- statistics mode ---------- */
+.statWrap{ flex:1; display:flex; flex-direction:column; min-height:0; padding:0 1.6cqw 1cqw; }
+.statHead{ flex:0 0 auto; display:flex; gap:1.4cqw; align-items:center; font-size:2.5cqw; font-weight:900; color:#41557e; padding:.4cqw .6cqw; }
+.statHead .sp{ margin-left:auto; }
+.chipB{ appearance:none; border:1px solid rgba(65,85,126,.4); background:rgba(255,255,255,.55); border-radius:1cqw;
+  padding:.3cqw 1.4cqw; font:inherit; font-size:2.4cqw; font-weight:850; color:#41557e; cursor:pointer; }
+.chipB:hover{ background:#fff; }
+.chipB[aria-pressed="true"]{ background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+.statRows{ flex:1; overflow-y:auto; min-height:0; }
+.sRow{ display:flex; align-items:center; gap:1.2cqw; padding:.4cqw 1cqw; border-radius:.9cqw;
+  font-family:var(--mathFont); font-size:3.8cqw; cursor:pointer; }
+.sRow .ix{ font-family:var(--uiFont); font-size:2.3cqw; font-weight:900; color:#7691bd; width:4.5cqw; flex:0 0 auto; text-align:right; }
+.sRow.sel{ background:rgba(37,99,235,.14); box-shadow:inset 0 0 0 1.5px rgba(37,99,235,.45); }
+.sRow .fq{ margin-left:auto; font-size:3cqw; color:#41557e; display:inline-flex; align-items:center; gap:.6cqw; }
+.sRow .fq b{ font-family:var(--mathFont); font-weight:600; color:#0b1b33; }
+.statFoot{ flex:0 0 auto; display:flex; gap:2cqw; padding:.7cqw .8cqw 0; font-size:2.6cqw; font-weight:850; color:#1e3a8a;
+  border-top:1px solid rgba(65,85,126,.25); }
+.statFoot span b{ font-family:var(--mathFont); font-weight:600; }
+.resTable{ width:100%; border-collapse:collapse; font-size:3cqw; }
+.resTable td{ padding:1.1cqw .8cqw; border-bottom:1px solid #eef2f7; }
+.resTable td:first-child{ font-family:var(--mathFont); font-style:italic; width:34%; }
+.resTable td:last-child{ font-family:var(--mathFont); text-align:right; font-weight:600; }
+.resTable tr.gap td{ border-top:2px solid #e2e8f0; }
+
+/* ---------- table mode ---------- */
+.tblWrap{ flex:1; display:flex; flex-direction:column; min-height:0; padding:0 1.6cqw 1cqw; }
+.tFields{ flex:0 0 auto; display:flex; flex-wrap:wrap; gap:1cqw 1.6cqw; align-items:center; padding:.5cqw .4cqw; }
+.tF{ display:inline-flex; align-items:center; gap:.8cqw; border:1.5px solid rgba(65,85,126,.35); border-radius:1.1cqw;
+  padding:.5cqw 1.2cqw; background:rgba(255,255,255,.6); cursor:pointer; font-family:var(--mathFont); font-size:3.3cqw; min-width:11cqw; min-height:5.4cqw; }
+.tF .lab{ font-family:var(--uiFont); font-size:2.3cqw; font-weight:900; color:#41557e; }
+.tF.focus{ border-color:#1d4ed8; background:#fff; box-shadow:0 0 0 2px rgba(37,99,235,.25); }
+.tF.wide{ flex:1 1 100%; }
+.tOut{ flex:1; overflow-y:auto; min-height:0; margin-top:.6cqw; }
+.tOut table{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-size:3.3cqw; }
+.tOut th{ font-family:var(--uiFont); font-size:2.4cqw; font-weight:900; color:#41557e; text-align:right; padding:.4cqw 2cqw; position:sticky; top:0; background:#e6eefb; }
+.tOut th:first-child{ font-family:var(--mathFont); font-style:italic; }
+.tOut td{ text-align:right; padding:.35cqw 2cqw; border-bottom:1px solid rgba(65,85,126,.14); }
+.tOut tr.sel td{ background:rgba(37,99,235,.14); }
+.tNote{ font-size:2.4cqw; font-weight:750; color:#5b7097; padding:1cqw; }
+
+/* big-window niceties */
+.foot{ position:fixed; left:0; right:0; bottom:10px; display:none; justify-content:center; gap:14px;
+  color:#8fb3ee; font-size:13px; font-weight:700; }
+.foot a{ color:#bcd3f7; text-decoration:none; border-bottom:1px solid rgba(188,211,247,.4); }
+.foot a:hover{ color:#fff; }
+@media (min-width:640px) and (min-height:720px){ .foot{ display:flex; } }
+@media (prefers-reduced-motion:reduce){ .caret{ animation:none; } .k{ transition:none; } }
+</style>
+<!-- mmt-pwa -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMT">
+<script src="../pwa.js" defer></script>
+<!-- /mmt-pwa -->
+</head>
+<body>
+<div class="page">
+  <main class="calc" id="calc" aria-label="MMT‑100AU scientific calculator">
+    <div class="brand">
+      <a class="logo" href="https://millsmathstools.au/" target="_blank" rel="noopener" title="Mills Maths Tools — home">MMT</a>
+      <div class="bname"><strong>MILLS MATHS TOOLS</strong><span>MMT‑100AU&ensp;·&ensp;NATURAL DISPLAY</span></div>
+      <div class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <section class="screen">
+      <div class="lcd" id="lcd" aria-live="polite">
+        <div class="status">
+          <span class="ind" id="stMode">CALC</span>
+          <button id="stAngle" type="button" title="Angle unit — click to switch between degrees and radians">DEG</button>
+          <span class="ind" id="stShift" hidden>SHIFT</span>
+          <span class="ind" id="stMem" hidden>M</span>
+          <span id="stHint"></span>
+        </div>
+        <div class="scr" id="scrCalc">
+          <div class="expr" id="exprLine"></div>
+          <div class="res" id="resLine"></div>
+        </div>
+        <div class="statWrap" id="scrStat" hidden>
+          <div class="statHead">
+            <span>x</span>
+            <span class="sp"></span>
+            <button class="chipB" id="freqBtn" type="button" aria-pressed="false" title="Turn a frequency column on or off">FREQ</button>
+            <button class="chipB" id="statResBtn" type="button" title="All statistics for this data">Results</button>
+            <button class="chipB" id="statClrBtn" type="button" title="Delete every data value">Clear data</button>
+          </div>
+          <div class="statRows" id="statRows"></div>
+          <div class="statFoot" id="statFoot"></div>
+        </div>
+        <div class="tblWrap" id="scrTable" hidden>
+          <div class="tFields" id="tFields">
+            <button class="tF wide" type="button" data-f="fx"><span class="lab">f(x)&thinsp;=</span><span class="tfv" id="tfFx"></span></button>
+            <button class="tF" type="button" data-f="start"><span class="lab">Start</span><span class="tfv" id="tfStart"></span></button>
+            <button class="tF" type="button" data-f="end"><span class="lab">End</span><span class="tfv" id="tfEnd"></span></button>
+            <button class="tF" type="button" data-f="step"><span class="lab">Step</span><span class="tfv" id="tfStep"></span></button>
+          </div>
+          <div class="tOut" id="tOut"><div class="tNote">Type a rule for f(x) — the x key is on the keypad — set Start, End and Step, then press =.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="top">
+        <button class="k ks" data-k="shift" title="SHIFT — the gold functions"><span class="kl">SHIFT</span></button>
+        <button class="k kf" data-k="mode" data-s="setup" title="Choose Calculate, Statistics or Table (SHIFT: set‑up)"><span class="sh">SET&thinsp;UP</span><span class="kl">MODE</span></button>
+        <div class="dpad" title="Move the cursor — up recalls earlier calculations">
+          <button class="dk u" data-k="up" aria-label="Up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15.5 12 8l7 7.5"/></svg></button>
+          <button class="dk l" data-k="left" aria-label="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 5 8 12l7.5 7"/></svg></button>
+          <button class="dk r" data-k="right" aria-label="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 16 12l-7.5 7"/></svg></button>
+          <button class="dk d" data-k="down" aria-label="Down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5 12 16l7-7.5"/></svg></button>
+        </div>
+        <button class="k kf" data-k="sd" data-s="mixsd" title="Switch the answer between fraction and decimal (SHIFT: mixed number)"><span class="sh mth">a<sup>b</sup>⁄<sub>c</sub>⇔<sup>d</sup>⁄<sub>c</sub></span><span class="kl">S⇔D</span></button>
+        <button class="k kg" data-k="on" title="On — clears the screen"><span class="kl">ON</span></button>
+      </div>
+
+      <div class="fgrid">
+        <button class="k kf" data-k="frac" data-s="mix" title="Fraction (SHIFT: mixed number)"><span class="sh mth">a&thinsp;<sup>b</sup>⁄<sub>c</sub></span><span class="kl"><span class="mfr"><b></b><i></i><b></b></span></span></button>
+        <button class="k kf" data-k="sqrt" data-s="cbrt" title="Square root (SHIFT: cube root)"><span class="sh mth">∛</span><span class="kl mth" style="font-size:3.6cqw">√</span></button>
+        <button class="k kf" data-k="sq" data-s="cube" title="Square (SHIFT: cube)"><span class="sh mth">x³</span><span class="kl mth">x²</span></button>
+        <button class="k kf" data-k="pow" data-s="rootn" title="Power (SHIFT: any root)"><span class="sh mth">ʸ√x</span><span class="kl mth">xʸ</span></button>
+        <button class="k kf" data-k="log" data-s="tenx" title="log base 10 (SHIFT: 10 to the power)"><span class="sh mth">10ˣ</span><span class="kl">log</span></button>
+        <button class="k kf" data-k="ln" data-s="ex" title="Natural log (SHIFT: e to the power)"><span class="sh mth">eˣ</span><span class="kl">ln</span></button>
+
+        <button class="k kf" data-k="neg" title="Negative sign"><span class="kl mth">(−)</span></button>
+        <button class="k kf" data-k="recip" data-s="fact" title="Reciprocal (SHIFT: factorial)"><span class="sh mth">x!</span><span class="kl mth">x⁻¹</span></button>
+        <button class="k kf" data-k="sin" data-s="asin" title="sine (SHIFT: inverse sine)"><span class="sh mth">sin⁻¹</span><span class="kl">sin</span></button>
+        <button class="k kf" data-k="cos" data-s="acos" title="cosine (SHIFT: inverse cosine)"><span class="sh mth">cos⁻¹</span><span class="kl">cos</span></button>
+        <button class="k kf" data-k="tan" data-s="atan" title="tangent (SHIFT: inverse tangent)"><span class="sh mth">tan⁻¹</span><span class="kl">tan</span></button>
+        <button class="k kf" data-k="pct" title="Per cent"><span class="kl mth">%</span></button>
+
+        <button class="k kf" data-k="po" title="Open bracket"><span class="kl mth">(</span></button>
+        <button class="k kf" data-k="pc" title="Close bracket"><span class="kl mth">)</span></button>
+        <button class="k kf" data-k="pi" data-s="econst" title="pi (SHIFT: Euler's e)"><span class="sh mth">e</span><span class="kl mth">π</span></button>
+        <button class="k kf" data-k="mplus" data-s="mminus" title="Add the answer to memory (SHIFT: subtract it)"><span class="sh mth">M−</span><span class="kl">M+</span></button>
+        <button class="k kf" data-k="mr" data-s="mc" title="Recall memory (SHIFT: clear memory)"><span class="sh">MC</span><span class="kl">MR</span></button>
+        <button class="k kf" data-k="xvar" id="kX" title="The variable x, for Table mode"><span class="kl mth"><i>x</i></span></button>
+      </div>
+
+      <div class="ngrid">
+        <button class="k kd" data-k="7"><span class="kl">7</span></button>
+        <button class="k kd" data-k="8"><span class="kl">8</span></button>
+        <button class="k kd" data-k="9"><span class="kl">9</span></button>
+        <button class="k ka" data-k="del" title="Delete"><span class="kl">DEL</span></button>
+        <button class="k ka" data-k="ac" data-s="off" title="All clear (SHIFT: off)"><span class="sh">OFF</span><span class="kl">AC</span></button>
+
+        <button class="k kd" data-k="4"><span class="kl">4</span></button>
+        <button class="k kd" data-k="5"><span class="kl">5</span></button>
+        <button class="k kd" data-k="6"><span class="kl">6</span></button>
+        <button class="k kf" data-k="mul" data-s="npr" title="Multiply (SHIFT: permutations nPr)"><span class="sh mth">nPr</span><span class="kl mth">×</span></button>
+        <button class="k kf" data-k="div" data-s="ncr" title="Divide (SHIFT: combinations nCr)"><span class="sh mth">nCr</span><span class="kl mth">÷</span></button>
+
+        <button class="k kd" data-k="1"><span class="kl">1</span></button>
+        <button class="k kd" data-k="2"><span class="kl">2</span></button>
+        <button class="k kd" data-k="3"><span class="kl">3</span></button>
+        <button class="k kf" data-k="add" title="Add"><span class="kl mth">+</span></button>
+        <button class="k kf" data-k="sub" title="Subtract"><span class="kl mth">−</span></button>
+
+        <button class="k kd" data-k="0"><span class="kl">0</span></button>
+        <button class="k kd" data-k="dot"><span class="kl">·</span></button>
+        <button class="k kf" data-k="e10" title="Times ten to the power"><span class="kl mth">×10ˣ</span></button>
+        <button class="k kf" data-k="ansk" title="The last answer"><span class="kl">Ans</span></button>
+        <button class="k ke" data-k="eq" title="Equals"><span class="kl mth">=</span></button>
+      </div>
+    </section>
+
+    <div class="ovl" id="modeOvl" hidden>
+      <div class="sheet" role="dialog" aria-label="Choose a mode">
+        <h2>Mode</h2>
+        <button class="mItem" data-m="calc"><span class="n">1</span><span>Calculate<small>Everyday working — fractions, roots, trigonometry</small></span></button>
+        <button class="mItem" data-m="stat"><span class="n">2</span><span>Statistics<small>Enter data; n, mean, σx, sx and the five‑number summary</small></span></button>
+        <button class="mItem" data-m="table"><span class="n">3</span><span>Table<small>Type f(x) and build a table of values</small></span></button>
+      </div>
+    </div>
+
+    <div class="ovl" id="setupOvl" hidden>
+      <div class="sheet" role="dialog" aria-label="Set up">
+        <h2>Set up</h2>
+        <div class="row2">
+          <button class="mItem" id="setDeg"><span class="n">1</span><span>Degrees</span></button>
+          <button class="mItem" id="setRad"><span class="n">2</span><span>Radians</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ovl" id="statOvl" hidden>
+      <div class="sheet" role="dialog" aria-label="Statistics results">
+        <h2>Statistics — 1 variable</h2>
+        <table class="resTable" id="statResTable"></table>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="foot"><span>Mills Maths Tools</span><a href="https://millsmathstools.au/" target="_blank" rel="noopener">millsmathstools.au</a></div>
+
+<script>
+'use strict';
+/* =====================================================================================
+   MMT‑100AU — a scientific calculator with a natural textbook display.
+   One file, no libraries. The expression is a tree of tokens; structural tokens
+   (fraction, root, power, mixed number) hold child token lists, everything else is a
+   flat character. Arithmetic is exact rational (BigInt) wherever it can be, floating
+   point where it can't — so 1/3 + 1/6 really is 1/2, and S⇔D swaps forms.
+   ===================================================================================== */
+
+/* ------------------------------ rational arithmetic ------------------------------ */
+const bgcd = (a,b)=>{ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ const t=a%b; a=b; b=t; } return a; };
+const digitsOf = (n)=>{ const s=(n<0n?-n:n).toString(); return s.length; };
+function Rat(n,d=1n){ if(d===0n) throw ERR.math; if(d<0n){ n=-n; d=-d; } const g=bgcd(n,d)||1n; return {q:true,n:n/g,d:d/g}; }
+const Flt = (f)=>({q:false,f});
+const ZERO = Rat(0n);
+const ERR = { math:{err:'Math ERROR'}, syn:{err:'Syntax ERROR'} };
+const tooBig = (x)=> x.q && (digitsOf(x.n)>40 || digitsOf(x.d)>40);
+function toF(x){
+  if(!x.q) return x.f;
+  if(digitsOf(x.n)<16 && digitsOf(x.d)<16) return Number(x.n)/Number(x.d);
+  const neg = x.n<0n; let n = neg? -x.n : x.n;
+  const shift = 25n; const q = (n*10n**shift)/x.d;
+  const s = q.toString(); const f = Number(s)/1e25;
+  return neg? -f : f;
+}
+const chk = (x)=>{ const f = x.q? toF(x) : x.f; if(!isFinite(f) || Math.abs(f)>=1e100) throw ERR.math; return x; };
+function add(a,b){ if(a.q&&b.q){ const r=Rat(a.n*b.d+b.n*a.d, a.d*b.d); return chk(tooBig(r)?Flt(toF(a)+toF(b)):r); } return chk(Flt(toF(a)+toF(b))); }
+function sub(a,b){ return add(a, neg(b)); }
+function mul(a,b){ if(a.q&&b.q){ const r=Rat(a.n*b.n, a.d*b.d); return chk(tooBig(r)?Flt(toF(a)*toF(b)):r); } return chk(Flt(toF(a)*toF(b))); }
+function div(a,b){
+  if(b.q && b.n===0n) throw ERR.math;
+  if(!b.q && b.f===0) throw ERR.math;
+  if(a.q&&b.q){ const r=Rat(a.n*b.d, a.d*b.n); return chk(tooBig(r)?Flt(toF(a)/toF(b)):r); }
+  return chk(Flt(toF(a)/toF(b)));
+}
+const neg = (a)=> a.q? Rat(-a.n,a.d) : Flt(-a.f);
+const isInt = (a)=> a.q && a.d===1n;
+function powV(a,b){
+  if(a.q && isInt(b) && (b.n<0n?-b.n:b.n) <= 400n){
+    if(a.n===0n){ if(b.n<0n) throw ERR.math; if(b.n===0n) throw ERR.math; return ZERO; }
+    const e = b.n<0n? -b.n : b.n;
+    let r = Rat(a.n**e, a.d**e);
+    if(b.n<0n) r = Rat(r.d, r.n);
+    if(tooBig(r)) return chk(Flt(Math.pow(toF(a), Number(b.n))));
+    return chk(r);
+  }
+  const base = toF(a), ex = toF(b);
+  if(base===0 && ex<=0) throw ERR.math;
+  const f = Math.pow(base, ex);
+  if(isNaN(f)) throw ERR.math;
+  return chk(Flt(f));
+}
+function bisqrt(n){ if(n<0n) return null; if(n<2n) return n; let x=BigInt(Math.floor(Math.sqrt(Number(n))))+2n; let y=(x+n/x)>>1n; while(y<x){ x=y; y=(x+n/x)>>1n; } return x*x===n? x : null; }
+function sqrtV(a){
+  if(a.q){ if(a.n<0n) throw ERR.math;
+    const rn=bisqrt(a.n), rd=bisqrt(a.d);
+    if(rn!==null && rd!==null) return Rat(rn,rd);
+    return chk(Flt(Math.sqrt(toF(a))));
+  }
+  if(a.f<0) throw ERR.math; return chk(Flt(Math.sqrt(a.f)));
+}
+function birootk(n,k){ /* exact k-th root of a non-negative BigInt, or null */
+  if(n<0n) return null; if(n<2n) return n;
+  let x = BigInt(Math.max(1,Math.round(Math.pow(Number(n), 1/Number(k)))));
+  for(let i=0;i<6;i++){ const km=k-1n; x = (km*x + n/(x**km))/k; }
+  for(const c of [x-1n,x,x+1n]) if(c>0n && c**k===n) return c;
+  return null;
+}
+function rootV(idx, a){
+  if(!isInt(idx) || idx.n<2n || idx.n>64n){ /* non-integer or wild index: floats */
+    const k = toF(idx); if(k===0) throw ERR.math;
+    const base = toF(a);
+    if(base<0) throw ERR.math;
+    return chk(Flt(Math.pow(base, 1/k)));
+  }
+  const k = idx.n, odd = (k%2n)===1n;
+  const negIn = a.q? a.n<0n : a.f<0;
+  if(negIn && !odd) throw ERR.math;
+  const abs = a.q? Rat(a.n<0n?-a.n:a.n, a.d) : Flt(Math.abs(a.f));
+  let r;
+  if(abs.q){ const rn=birootk(abs.n,k), rd=birootk(abs.d,k);
+    r = (rn!==null&&rd!==null)? Rat(rn,rd) : Flt(Math.pow(toF(abs), 1/Number(k)));
+  } else r = Flt(Math.pow(abs.f, 1/Number(k)));
+  return chk(negIn? neg(r) : r);
+}
+function factV(a){ if(!isInt(a)||a.n<0n||a.n>69n) throw ERR.math; let r=1n; for(let i=2n;i<=a.n;i++) r*=i; return Rat(r); }
+function nprV(n,r){ if(!isInt(n)||!isInt(r)||n.n<0n||r.n<0n||r.n>n.n||n.n>100000n) throw ERR.math;
+  let v=1n; for(let i=0n;i<r.n;i++){ v*= (n.n-i); if(digitsOf(v)>95) throw ERR.math; } return Rat(v); }
+function ncrV(n,r){ if(!isInt(n)||!isInt(r)||n.n<0n||r.n<0n||r.n>n.n||n.n>100000n) throw ERR.math;
+  let k = r.n*2n>n.n ? n.n-r.n : r.n; let v=1n;
+  for(let i=1n;i<=k;i++){ v = v*(n.n-k+i)/i; if(digitsOf(v)>95) throw ERR.math; } return Rat(v); }
+const PI = Math.PI, E = Math.E;
+function trigIn(v, deg){ return deg? toF(v)*PI/180 : toF(v); }
+const FNS = {
+  'sin(': (v,deg)=> chk(Flt(Math.sin(trigIn(v,deg)))),
+  'cos(': (v,deg)=> chk(Flt(Math.cos(trigIn(v,deg)))),
+  'tan(': (v,deg)=>{ const r=trigIn(v,deg); if(Math.abs(Math.cos(r))<1e-12) throw ERR.math; return chk(Flt(Math.tan(r))); },
+  'sin⁻¹(': (v,deg)=>{ const f=toF(v); if(f<-1||f>1) throw ERR.math; const r=Math.asin(f); return chk(Flt(deg? r*180/PI : r)); },
+  'cos⁻¹(': (v,deg)=>{ const f=toF(v); if(f<-1||f>1) throw ERR.math; const r=Math.acos(f); return chk(Flt(deg? r*180/PI : r)); },
+  'tan⁻¹(': (v,deg)=>{ const r=Math.atan(toF(v)); return chk(Flt(deg? r*180/PI : r)); },
+  'log(': (v)=>{ const f=toF(v); if(f<=0) throw ERR.math; return chk(Flt(Math.log10(f))); },
+  'ln(': (v)=>{ const f=toF(v); if(f<=0) throw ERR.math; return chk(Flt(Math.log(f))); },
+};
+
+/* ------------------------------ tokens ------------------------------ */
+const SLOTS = { frac:['num','den'], mix:['whole','num','den'], sqrt:['arg'], root:['idx','arg'], sup:['exp'] };
+const ch  = (c)=>({t:'ch', c});
+const mk = {
+  frac:()=>({t:'frac',num:[],den:[]}), mix:()=>({t:'mix',whole:[],num:[],den:[]}),
+  sqrt:()=>({t:'sqrt',arg:[]}), root:()=>({t:'root',idx:[],arg:[]}), sup:()=>({t:'sup',exp:[]}),
+  fn:(c)=>({t:'fn',c}), ans:()=>({t:'ans'}), mem:()=>({t:'mem'}), x:()=>({t:'x'}),
+};
+const isDigit = (c)=> c>='0'&&c<='9';
+const clone = (list)=> JSON.parse(JSON.stringify(list));
+
+/* ------------------------------ evaluation ------------------------------ */
+function evalList(list, env){
+  if(!list.length) throw ERR.syn;
+  const items=[];
+  for(let i=0;i<list.length;i++){
+    const t=list[i];
+    if(t.t==='ch' && (isDigit(t.c)||t.c==='.')){
+      let s=''; while(i<list.length && list[i].t==='ch' && (isDigit(list[i].c)||list[i].c==='.')){ s+=list[i].c; i++; } i--;
+      if(s==='.'||(s.match(/\./g)||[]).length>1) throw ERR.syn;
+      const dp = s.includes('.')? s.length-s.indexOf('.')-1 : 0;
+      items.push({v: Rat(BigInt(s.replace('.','')||'0'), 10n**BigInt(dp))});
+    }
+    else if(t.t==='ch' && t.c==='π') items.push({v:Flt(PI)});
+    else if(t.t==='ch' && t.c==='e') items.push({v:Flt(E)});
+    else if(t.t==='ch') items.push({op:t.c});
+    else if(t.t==='fn') items.push({fn:t.c});
+    else if(t.t==='ans') items.push({v:S.ans});
+    else if(t.t==='mem') items.push({v:S.mem});
+    else if(t.t==='x'){ if(!env || env.x===undefined) throw ERR.syn; items.push({v:env.x}); }
+    else if(t.t==='frac') items.push({v: div(evalList(t.num,env), evalList(t.den,env))});
+    else if(t.t==='mix'){
+      const w=evalList(t.whole,env), n=evalList(t.num,env), d=evalList(t.den,env);
+      const f=div(n,d); items.push({v: (toF(w)<0? sub(w,f) : add(w,f))});
+    }
+    else if(t.t==='sqrt') items.push({v: sqrtV(evalList(t.arg,env))});
+    else if(t.t==='root') items.push({v: rootV(evalList(t.idx,env), evalList(t.arg,env))});
+    else if(t.t==='sup') items.push({pow: evalList(t.exp,env)});
+    else throw ERR.syn;
+  }
+  let p=0;
+  const peek=()=> items[p];
+  const startsAtom=(it)=> it && (('v' in it) || it.fn || it.op==='(');
+  function expr(){
+    let v=term();
+    while(peek() && (peek().op==='+'||peek().op==='−')){ const o=peek().op; p++; const r=term(); v = o==='+'? add(v,r):sub(v,r); }
+    return v;
+  }
+  function term(){
+    let v=comb();
+    for(;;){
+      const it=peek();
+      if(it && (it.op==='×'||it.op==='÷')){ p++; const r=comb(); v = it.op==='×'? mul(v,r):div(v,r); }
+      else if(startsAtom(it)){ const r=comb(); v = mul(v,r); }
+      else break;
+    }
+    return v;
+  }
+  function comb(){
+    let v=unary();
+    while(peek() && (peek().op==='P'||peek().op==='C')){ const o=peek().op; p++; const r=unary(); v = o==='P'? nprV(v,r) : ncrV(v,r); }
+    return v;
+  }
+  function unary(){
+    let m=0; while(peek() && peek().op==='−'){ m++; p++; }
+    let v=post();
+    return (m%2)? neg(v) : v;
+  }
+  function post(){
+    let v=atom();
+    for(;;){
+      const it=peek();
+      if(it && 'pow' in it){ p++; v=powV(v,it.pow); }
+      else if(it && it.op==='%'){ p++; v=div(v,Rat(100n)); }
+      else if(it && it.op==='!'){ p++; v=factV(v); }
+      else break;
+    }
+    return v;
+  }
+  function atom(){
+    const it=peek();
+    if(!it) throw ERR.syn;
+    if('v' in it){ p++; return it.v; }
+    if(it.op==='('){ p++; const v=expr(); if(peek()&&peek().op===')') p++; return v; }
+    if(it.fn){ p++; const v=expr(); if(peek()&&peek().op===')') p++; return FNS[it.fn](v, S.deg); }
+    throw ERR.syn;
+  }
+  const v=expr();
+  if(p<items.length) throw ERR.syn;
+  return chk(v);
+}
+
+/* ------------------------------ result formatting ------------------------------ */
+function fmtSig(f){
+  if(f===0) return '0';
+  let s = Number(f.toPrecision(10)).toString();
+  if(s.includes('e')) return null;
+  return s;
+}
+function floatTokens(f){
+  const out=[];
+  if(f<0){ out.push(ch('−')); f=-f; }
+  if(f===0) return [ch('0')];
+  if(f>=1e10 || f<1e-4){
+    let exp = Math.floor(Math.log10(f));
+    let man = f/Math.pow(10,exp);
+    man = Number(man.toPrecision(10));
+    if(man>=10){ man/=10; exp++; } if(man<1){ man*=10; exp--; }
+    String(man).split('').forEach(c=>out.push(ch(c)));
+    out.push(ch('×')); out.push(ch('1')); out.push(ch('0'));
+    const sup=mk.sup(); String(exp).replace('-','−').split('').forEach(c=>sup.exp.push(ch(c)));
+    out.push(sup);
+    return out;
+  }
+  const s = fmtSig(f);
+  (s||String(f)).replace('-','−').split('').forEach(c=>out.push(ch(c)));
+  return out;
+}
+const digitTokens = (bi)=> bi.toString().split('').map(c=>ch(c));
+function resultTokens(v, form){ /* form: 'auto' | 'dec' | 'mix' */
+  if(v.q){
+    if(v.d===1n){
+      if(digitsOf(v.n)<=10){ const out=[]; if(v.n<0n) out.push(ch('−')); return out.concat(digitTokens(v.n<0n?-v.n:v.n)); }
+      return floatTokens(toF(v));
+    }
+    const showFrac = form!=='dec' && digitsOf(v.n)+digitsOf(v.d)<=10;
+    if(showFrac){
+      const out=[]; let n=v.n; if(n<0n){ out.push(ch('−')); n=-n; }
+      if(form==='mix' && n>v.d){
+        const w=n/v.d, r=n%v.d;
+        const m=mk.mix(); m.whole=digitTokens(w); m.num=digitTokens(r); m.den=digitTokens(v.d);
+        out.push(m); return out;
+      }
+      const f=mk.frac(); f.num=digitTokens(n); f.den=digitTokens(v.d);
+      out.push(f); return out;
+    }
+    return floatTokens(toF(v));
+  }
+  return floatTokens(v.f);
+}
+function plainNum(v, dp){ /* short decimal string for tables/stats */
+  const f = toF(v);
+  if(!isFinite(f)) return '—';
+  if(f!==0 && (Math.abs(f)>=1e10 || Math.abs(f)<1e-4)) return f.toExponential(4).replace('-','−').replace('e','×10^');
+  let s = Number(f.toPrecision(dp||10)).toString();
+  return s.replace('-','−');
+}
+
+/* ------------------------------ state ------------------------------ */
+const S = {
+  mode:'calc', shift:false, deg:true,
+  ans:ZERO, mem:ZERO,
+  root:[], cur:null,              /* cur:{list,i} */
+  result:null, resultForm:'auto', err:null,
+  hist:[], histAt:-1,
+  asleep:false,
+  stat:{ rows:[], freqOn:false, sel:0, editing:[], ecur:null },
+  table:{ fx:[], start:[ch('1')], end:[ch('1'),ch('0')], step:[ch('1')], focus:'fx', rows:null, sel:-1, fcur:null },
+};
+S.cur = {list:S.root, i:0};
+
+/* parent maps, rebuilt after every change */
+let PAR, AT;
+function walk(list){
+  for(let i=0;i<list.length;i++){
+    const t=list[i]; AT.set(t,{list,i});
+    const slots=SLOTS[t.t];
+    if(slots) for(const s of slots){ PAR.set(t[s], {node:t, slot:s}); walk(t[s]); }
+  }
+}
+function reindex(root){ PAR=new WeakMap(); AT=new WeakMap(); walk(root); }
+
+/* ------------------------------ editor ------------------------------ */
+function edState(){ /* which token list + cursor the keys act on right now */
+  if(S.mode==='stat') return {root:S.stat.editing, curKey:'ecur', cur:S.stat.ecur};
+  if(S.mode==='table'){ const f=S.table; return {root:f[f.focus], curKey:'fcur', cur:f.fcur}; }
+  return {root:S.root, curKey:'cur', cur:S.cur};
+}
+function setCur(c){ const ed=edState(); if(S.mode==='stat') S.stat.ecur=c; else if(S.mode==='table') S.table.fcur=c; else S.cur=c; }
+function freshEdit(){ if(S.mode==='calc'){ S.result=null; S.err=null; } }
+
+function insertTok(tok, goInside){
+  const ed=edState(); let {list,i}=ed.cur;
+  list.splice(i,0,tok); i++;
+  reindex(ed.root);
+  if(goInside){ setCur({list:tok[SLOTS[tok.t][goInside===true? 0 : goInside]], i:0}); if(typeof goInside==='string') setCur({list:tok[goInside], i:0}); }
+  else setCur({list,i});
+}
+function grabDigitsInto(slot){ /* pull a trailing digit run into a new structure's slot */
+  const ed=edState(); const {list,i}=ed.cur;
+  let a=i; while(a>0 && list[a-1].t==='ch' && (isDigit(list[a-1].c)||list[a-1].c==='.')) a--;
+  const grabbed = list.splice(a, i-a);
+  setCur({list, i:a});
+  return grabbed;
+}
+function insType(name){
+  freshEdit();
+  const tok = mk[name]();
+  if(name==='frac'){ const g=grabDigitsInto(); tok.num=g; insertTok(tok); if(g.length){ setCur({list:tok.den,i:0}); } else setCur({list:tok.num,i:0}); }
+  else if(name==='mix'){ const g=grabDigitsInto(); tok.whole=g; insertTok(tok); setCur({list:g.length?tok.num:tok.whole, i:0}); }
+  else if(name==='sqrt'){ insertTok(tok); setCur({list:tok.arg,i:0}); }
+  else if(name==='root'){ insertTok(tok); setCur({list:tok.idx,i:0}); }
+  else if(name==='sup'){ insertTok(tok); setCur({list:tok.exp,i:0}); }
+  reindex(edState().root); render();
+}
+function insChars(str, opts){
+  freshEdit();
+  const ed=edState(); let {list,i}=ed.cur;
+  for(const c of str){ list.splice(i,0,ch(c)); i++; }
+  setCur({list,i}); reindex(ed.root);
+  if(opts && opts.thenSup){ const sup=mk.sup(); list.splice(i,0,sup); reindex(ed.root); setCur({list:sup.exp,i:0}); }
+  render();
+}
+function insTok1(tok){ freshEdit(); insertTok(tok); reindex(edState().root); render(); }
+
+function moveRight(){
+  const ed=edState(); let {list,i}=ed.cur;
+  const t=list[i];
+  if(t && SLOTS[t.t]) setCur({list:t[SLOTS[t.t][0]], i:0});
+  else if(i<list.length) setCur({list,i:i+1});
+  else{
+    const par=PAR.get(list); if(!par) return;
+    const slots=SLOTS[par.node.t], si=slots.indexOf(par.slot);
+    if(si<slots.length-1) setCur({list:par.node[slots[si+1]], i:0});
+    else { const home=AT.get(par.node); setCur({list:home.list, i:home.i+1}); }
+  }
+  render();
+}
+function moveLeft(){
+  const ed=edState(); let {list,i}=ed.cur;
+  if(i>0){
+    const t=list[i-1];
+    if(SLOTS[t.t]){ const slots=SLOTS[t.t]; const last=t[slots[slots.length-1]]; setCur({list:last, i:last.length}); }
+    else setCur({list,i:i-1});
+  } else {
+    const par=PAR.get(list); if(!par) return;
+    const slots=SLOTS[par.node.t], si=slots.indexOf(par.slot);
+    if(si>0){ const prev=par.node[slots[si-1]]; setCur({list:prev, i:prev.length}); }
+    else { const home=AT.get(par.node); setCur({list:home.list, i:home.i}); }
+  }
+  render();
+}
+function vertMove(dirDown){
+  /* inside a fraction / mixed number, ▲▼ hop between numerator and denominator */
+  const ed=edState(); let {list}=ed.cur;
+  let par=PAR.get(list);
+  while(par){
+    const t=par.node;
+    if(t.t==='frac'||t.t==='mix'){
+      const target = dirDown? t.den : t.num;
+      const from = par.slot;
+      if((dirDown && from!=='den') || (!dirDown && from==='den')){
+        setCur({list:target, i:Math.min(ed.cur.i, target.length)}); render(); return true;
+      }
+    }
+    par = PAR.get(AT.get(par.node).list);
+  }
+  return false;
+}
+function delTok(){
+  freshEdit();
+  const ed=edState(); let {list,i}=ed.cur;
+  if(i>0){ list.splice(i-1,1); setCur({list,i:i-1}); }
+  else{
+    const par=PAR.get(list);
+    if(par){ const home=AT.get(par.node); setCur({list:home.list, i:home.i}); }
+  }
+  reindex(ed.root); render();
+}
+function clearEdit(){
+  const ed=edState(); ed.root.length=0; setCur({list:ed.root,i:0});
+  if(S.mode==='calc'){ S.result=null; S.err=null; S.histAt=-1; }
+  reindex(ed.root); render();
+}
+
+/* after =, most keys behave as though you typed Ans first / started fresh */
+function resultGuard(kind){ /* kind: 'digit' | 'op' | 'post' | 'func' */
+  if(S.mode!=='calc' || (!S.result && !S.err)) return;
+  const hadErr=!!S.err;
+  S.result=null; S.err=null;
+  S.root.length=0; S.cur={list:S.root,i:0}; reindex(S.root);
+  if(!hadErr && (kind==='op'||kind==='post')){ S.root.push(mk.ans()); S.cur={list:S.root,i:1}; reindex(S.root); }
+}
+
+/* ------------------------------ rendering ------------------------------ */
+const $=(s)=>document.querySelector(s);
+const el={ calc:$('#calc'), lcd:$('#lcd'), expr:$('#exprLine'), res:$('#resLine'),
+  stMode:$('#stMode'), stAngle:$('#stAngle'), stShift:$('#stShift'), stMem:$('#stMem'), stHint:$('#stHint'),
+  scrCalc:$('#scrCalc'), scrStat:$('#scrStat'), scrTable:$('#scrTable'),
+  statRows:$('#statRows'), statFoot:$('#statFoot'), freqBtn:$('#freqBtn'),
+  tOut:$('#tOut'), kX:$('#kX'),
+  modeOvl:$('#modeOvl'), setupOvl:$('#setupOvl'), statOvl:$('#statOvl'), statResTable:$('#statResTable') };
+
+const SQ_SVG='<svg viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 15 L3 13.6 L5.6 22.5 L9.5 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+function renderList(list, curRef, frag){
+  const children=[];
+  for(const t of list){
+    let e;
+    if(t.t==='ch'){
+      e=document.createElement('span'); e.className='t';
+      if('+−×÷'.includes(t.c)) e.classList.add('op');
+      e.textContent = t.c==='P'?'P':(t.c==='C'?'C':t.c);
+      if(t.c==='P'||t.c==='C'){ e.classList.add('op'); e.style.fontSize='.75em'; e.style.fontStyle='italic'; }
+    }
+    else if(t.t==='fn'){ e=document.createElement('span'); e.className='t fname'; e.textContent=t.c; }
+    else if(t.t==='ans'){ e=document.createElement('span'); e.className='ans'; e.textContent='Ans'; }
+    else if(t.t==='mem'){ e=document.createElement('span'); e.className='memv'; e.textContent='M'; }
+    else if(t.t==='x'){ e=document.createElement('span'); e.className='xvar'; e.textContent='x'; }
+    else if(t.t==='frac'){
+      e=document.createElement('span'); e.className='fr';
+      const n=document.createElement('span'); n.className='fx'; renderList(t.num,curRef,n);
+      const d=document.createElement('span'); d.className='fx'; renderList(t.den,curRef,d);
+      e.append(n,d);
+    }
+    else if(t.t==='mix'){
+      e=document.createElement('span'); e.className='mx';
+      const w=document.createElement('span'); w.className='m'; renderList(t.whole,curRef,w);
+      const f=document.createElement('span'); f.className='fr';
+      const n=document.createElement('span'); n.className='fx'; renderList(t.num,curRef,n);
+      const d=document.createElement('span'); d.className='fx'; renderList(t.den,curRef,d);
+      f.append(n,d); e.append(w,f);
+    }
+    else if(t.t==='sqrt'){
+      e=document.createElement('span'); e.className='sq'; e.insertAdjacentHTML('beforeend',SQ_SVG);
+      const b=document.createElement('span'); b.className='sqb'; renderList(t.arg,curRef,b); e.append(b);
+    }
+    else if(t.t==='root'){
+      e=document.createElement('span'); e.className='rt';
+      const ix=document.createElement('span'); ix.className='ri'; renderList(t.idx,curRef,ix);
+      const s=document.createElement('span'); s.className='sq'; s.insertAdjacentHTML('beforeend',SQ_SVG);
+      const b=document.createElement('span'); b.className='sqb'; renderList(t.arg,curRef,b);
+      s.append(b); e.append(ix,s);
+    }
+    else if(t.t==='sup'){ e=document.createElement('span'); e.className='sup'; renderList(t.exp,curRef,e); }
+    children.push(e);
+  }
+  const here = curRef && curRef.list===list;
+  const empty = !list.length;
+  if(empty && !here){ const p=document.createElement('span'); p.className='ph'; frag.append(p); return; }
+  children.forEach((c,ix)=>{
+    if(here && curRef.i===ix){ const k=document.createElement('span'); k.className='caret'; frag.append(k); }
+    frag.append(c);
+  });
+  if(here && curRef.i>=children.length){ const k=document.createElement('span'); k.className='caret'; frag.append(k); }
+}
+function drawInto(elm, list, curRef){
+  elm.textContent='';
+  const w=document.createElement('span'); w.className='m';
+  renderList(list, curRef, w);
+  elm.append(w);
+}
+function render(){
+  el.stShift.hidden=!S.shift; el.calc.classList.toggle('shift',S.shift);
+  el.stMem.hidden = S.mem.q && S.mem.n===0n;
+  el.stAngle.textContent = S.deg? 'DEG':'RAD';
+  el.stMode.textContent = S.mode==='calc'?'CALC':(S.mode==='stat'?'STAT':'TABLE');
+  el.scrCalc.hidden = S.mode!=='calc';
+  el.scrStat.hidden = S.mode!=='stat';
+  el.scrTable.hidden = S.mode!=='table';
+  el.kX.disabled = S.mode!=='table';
+  if(S.mode==='calc'){
+    drawInto(el.expr, S.root, S.result||S.err? null : S.cur);
+    el.res.textContent='';
+    if(S.err){
+      const d=document.createElement('span'); d.className='err';
+      d.innerHTML = S.err + '<small>[AC] to clear</small>';
+      el.res.append(d);
+    } else if(S.result){
+      const w=document.createElement('span'); w.className='m';
+      renderList(resultTokens(S.result, S.resultForm), null, w);
+      el.res.append(w);
+      let hint='';
+      if(S.result.q && S.result.d!==1n) hint='S⇔D for a decimal';
+      el.stHint.textContent=hint;
+    }
+    if(!S.err && !S.result){
+      el.stHint.textContent = '';
+      if(!S.root.length){ const z=document.createElement('span'); z.className='m'; z.style.opacity='.4'; z.textContent='0'; el.res.append(z); }
+    }
+    const c=el.expr.querySelector('.caret'); if(c) c.scrollIntoView({inline:'nearest',block:'nearest'});
+    else el.expr.scrollLeft=el.expr.scrollWidth;
+  }
+  else if(S.mode==='stat') renderStat();
+  else renderTable();
+}
+
+/* ------------------------------ calculate: equals ------------------------------ */
+function doEquals(){
+  if(S.mode==='stat'){ statCommit(); return; }
+  if(S.mode==='table'){ tableEquals(); return; }
+  if(S.result){ /* = again just re-shows */ render(); return; }
+  if(!S.root.length){ render(); return; }
+  try{
+    const v=evalList(S.root);
+    S.result=v; S.resultForm='auto'; S.err=null;
+    S.ans=v;
+    S.hist.push(clone(S.root));
+    if(S.hist.length>40) S.hist.shift();
+    S.histAt=-1;
+    saveLS();
+  }catch(ex){ S.err = ex&&ex.err? ex.err : 'Syntax ERROR'; S.result=null; }
+  render();
+}
+function histRecall(back){
+  if(S.mode!=='calc'||!S.hist.length) return false;
+  const editingEmpty = !S.root.length;
+  if(!(S.result||S.err||editingEmpty)) return false;
+  if(S.histAt===-1) S.histAt=S.hist.length;
+  S.histAt += back? -1 : 1;
+  if(S.histAt<0){ S.histAt=0; }
+  if(S.histAt>=S.hist.length){ S.histAt=S.hist.length-1; }
+  const toks=clone(S.hist[S.histAt]);
+  S.root.length=0; S.root.push(...toks);
+  S.result=null; S.err=null;
+  S.cur={list:S.root, i:S.root.length};
+  reindex(S.root); render();
+  return true;
+}
+
+/* ------------------------------ statistics mode ------------------------------ */
+function statActive(){ return S.stat; }
+function statCommit(){
+  const st=S.stat;
+  if(!st.editing.length){ render(); return; }
+  let v; try{ v=evalList(st.editing); }catch(ex){ flashHint(ex.err||'Syntax ERROR'); return; }
+  const row={tok:clone(st.editing), f:1};
+  if(st.freqOn && st.sel<st.rows.length && st.editCol==='f'){
+    if(!isInt(v)||v.n<0n||v.n>9999n){ flashHint('FREQ must be a whole number'); return; }
+    st.rows[st.sel].f=Number(v.n); st.editCol='x';
+    st.sel=Math.min(st.sel+1, st.rows.length);
+  } else if(st.sel<st.rows.length){ st.rows[st.sel]={tok:clone(st.editing), f:st.rows[st.sel].f}; st.sel++; }
+  else { st.rows.push(row); st.sel=st.rows.length; }
+  st.editing.length=0; st.ecur={list:st.editing,i:0}; reindex(st.editing);
+  render();
+}
+function statValues(){
+  const xs=[];
+  for(const r of S.stat.rows){
+    let v; try{ v=toF(evalList(r.tok)); }catch(ex){ continue; }
+    const f=S.stat.freqOn? r.f:1;
+    for(let i=0;i<Math.min(f,9999);i++) xs.push(v);
+  }
+  return xs.sort((a,b)=>a-b);
+}
+function quartiles(xs){ /* median excluded from both halves when n is odd (NSW convention) */
+  const n=xs.length;
+  const med=(a)=>{ const m=a.length; if(!m) return NaN; return m%2? a[(m-1)/2] : (a[m/2-1]+a[m/2])/2; };
+  const q2=med(xs);
+  const lo=xs.slice(0,Math.floor(n/2));
+  const hi=xs.slice(Math.ceil(n/2));
+  return {q1:med(lo), q2, q3:med(hi)};
+}
+function statCalc(){
+  const xs=statValues(); const n=xs.length;
+  if(!n) return null;
+  let sum=0,sum2=0; for(const x of xs){ sum+=x; sum2+=x*x; }
+  const mean=sum/n;
+  const varp=Math.max(0,sum2/n-mean*mean);
+  const q=quartiles(xs);
+  return { n, sum, sum2, mean, sd:Math.sqrt(varp), sx:n>1? Math.sqrt(Math.max(0,(sum2-n*mean*mean)/(n-1))):NaN,
+    min:xs[0], max:xs[n-1], ...q };
+}
+function renderStat(){
+  const st=S.stat;
+  el.freqBtn.setAttribute('aria-pressed', st.freqOn);
+  const box=el.statRows; box.textContent='';
+  const rows=st.rows.length;
+  for(let ix=0; ix<=rows; ix++){
+    const r=document.createElement('div'); r.className='sRow'+(ix===st.sel?' sel':'');
+    const n=document.createElement('span'); n.className='ix'; n.textContent=(ix+1)+':'; r.append(n);
+    const body=document.createElement('span'); body.className='m';
+    if(ix===st.sel && (st.editCol!=='f')){
+      renderList(st.editing, st.ecur, body);
+      if(!st.editing.length && ix<rows){ body.textContent=''; renderList(st.rows[ix].tok, null, body); }
+    }
+    else if(ix<rows) renderList(st.rows[ix].tok, null, body);
+    r.append(body);
+    if(st.freqOn && ix<rows){
+      const fq=document.createElement('span'); fq.className='fq';
+      fq.innerHTML='<span>f&thinsp;=</span>';
+      const b=document.createElement('b');
+      if(ix===st.sel && st.editCol==='f'){ renderList(st.editing, st.ecur, b); if(!st.editing.length) b.textContent=String(st.rows[ix].f); }
+      else b.textContent=String(st.rows[ix].f);
+      fq.append(b); r.append(fq);
+      fq.addEventListener('click',(e)=>{ e.stopPropagation(); st.sel=ix; st.editCol='f'; st.editing.length=0; st.ecur={list:st.editing,i:0}; render(); });
+    }
+    r.addEventListener('click',()=>{ st.sel=ix; st.editCol='x'; st.editing.length=0; st.ecur={list:st.editing,i:0}; render(); });
+    box.append(r);
+  }
+  const selRow=box.children[st.sel]; if(selRow) selRow.scrollIntoView({block:'nearest'});
+  const c=statCalc();
+  el.statFoot.innerHTML = c?
+    '<span>n&thinsp;=&thinsp;<b>'+c.n+'</b></span><span>x̄&thinsp;=&thinsp;<b>'+plainNum(Flt(c.mean),6)+'</b></span><span>σx&thinsp;=&thinsp;<b>'+plainNum(Flt(c.sd),6)+'</b></span>'
+    : '<span>Enter data, press = after each value.</span>';
+}
+function statResults(){
+  const c=statCalc();
+  if(!c){ flashHint('No data yet'); return; }
+  const f=(x)=>plainNum(Flt(x),8);
+  el.statResTable.innerHTML =
+    '<tr><td>n</td><td>'+c.n+'</td></tr>'+
+    '<tr><td>Σx</td><td>'+f(c.sum)+'</td></tr>'+
+    '<tr><td>Σx²</td><td>'+f(c.sum2)+'</td></tr>'+
+    '<tr class="gap"><td>x̄ (mean)</td><td>'+f(c.mean)+'</td></tr>'+
+    '<tr><td>σx</td><td>'+f(c.sd)+'</td></tr>'+
+    '<tr><td>sx</td><td>'+(isNaN(c.sx)?'—':f(c.sx))+'</td></tr>'+
+    '<tr class="gap"><td>min</td><td>'+f(c.min)+'</td></tr>'+
+    '<tr><td>Q1</td><td>'+(isNaN(c.q1)?'—':f(c.q1))+'</td></tr>'+
+    '<tr><td>median</td><td>'+f(c.q2)+'</td></tr>'+
+    '<tr><td>Q3</td><td>'+(isNaN(c.q3)?'—':f(c.q3))+'</td></tr>'+
+    '<tr><td>max</td><td>'+f(c.max)+'</td></tr>'+
+    '<tr class="gap"><td>range</td><td>'+f(c.max-c.min)+'</td></tr>'+
+    '<tr><td>IQR</td><td>'+(isNaN(c.q1)?'—':f(c.q3-c.q1))+'</td></tr>';
+  el.statOvl.hidden=false;
+}
+
+/* ------------------------------ table mode ------------------------------ */
+function renderTable(){
+  const t=S.table;
+  for(const [key,id] of [['fx','tfFx'],['start','tfStart'],['end','tfEnd'],['step','tfStep']]){
+    const slot=document.getElementById(id); slot.textContent='';
+    const w=document.createElement('span'); w.className='m';
+    renderList(t[key], t.focus===key? t.fcur : null, w);
+    slot.append(w);
+    slot.closest('.tF').classList.toggle('focus', t.focus===key);
+  }
+  const out=el.tOut;
+  if(t.rows){
+    let html='<table><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>';
+    t.rows.forEach((r,ix)=>{ html+='<tr'+(ix===t.sel?' class="sel"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; });
+    html+='</tbody></table>';
+    if(t.capped) html+='<div class="tNote">Stopped at 40 rows — narrow the range or widen the step.</div>';
+    out.innerHTML=html;
+    const sel=out.querySelector('tr.sel'); if(sel) sel.scrollIntoView({block:'nearest'});
+  } else out.innerHTML='<div class="tNote">Type a rule for f(x) — the x key is on the keypad — set Start, End and Step, then press =.</div>';
+}
+function tableEquals(){
+  const t=S.table;
+  const order=['fx','start','end','step'];
+  const ix=order.indexOf(t.focus);
+  if(ix<order.length-1 && !t.rows){ /* move through the fields first */
+    t.focus=order[ix+1]; t.fcur={list:t[t.focus], i:t[t.focus].length}; reindex(t[t.focus]); render(); return;
+  }
+  tableGenerate();
+}
+function tableGenerate(){
+  const t=S.table;
+  let s,e,st;
+  try{ s=toF(evalList(t.start)); e=toF(evalList(t.end)); st=toF(evalList(t.step)); }
+  catch(ex){ flashHint('Check Start, End and Step'); return; }
+  if(!isFinite(s)||!isFinite(e)||!isFinite(st)||st===0){ flashHint('Step can’t be 0'); return; }
+  if((e-s)/st<0){ flashHint('Step goes the wrong way'); return; }
+  if(!t.fx.length){ flashHint('Type a rule for f(x) first'); return; }
+  const rows=[]; let capped=false;
+  const n=Math.floor((e-s)/st+1e-9)+1;
+  for(let i=0;i<n;i++){
+    if(rows.length>=40){ capped=true; break; }
+    const x=s+st*i;
+    const xR = Number.isInteger(x*1e6)? Rat(BigInt(Math.round(x*1e6)),1000000n) : Flt(x);
+    let fv;
+    try{ fv=plainNum(evalList(t.fx,{x:xR}),8); }catch(ex){ fv='ERROR'; }
+    rows.push([plainNum(Flt(x),8), fv]);
+  }
+  t.rows=rows; t.capped=capped; t.sel=0;
+  render();
+}
+function tableFocus(f){ const t=S.table; t.focus=f; t.fcur={list:t[f], i:t[f].length}; t.rows=null; reindex(t[f]); render(); }
+
+/* ------------------------------ hints / sleep / persistence ------------------------------ */
+let hintTimer=0;
+function flashHint(msg){ el.stHint.textContent=msg; clearTimeout(hintTimer); hintTimer=setTimeout(()=>{ el.stHint.textContent=''; },2600); }
+function sleepScreen(){
+  S.asleep=true; el.calc.classList.add('asleep');
+  try{ window.close(); }catch(e){}
+}
+function wake(){ if(S.asleep){ S.asleep=false; el.calc.classList.remove('asleep'); render(); return true; } return false; }
+function saveLS(){
+  try{ localStorage.setItem('mmtCalc', JSON.stringify({deg:S.deg, hist:S.hist.slice(-20)})); }catch(e){}
+}
+function loadLS(){
+  try{
+    const d=JSON.parse(localStorage.getItem('mmtCalc')||'{}');
+    if(typeof d.deg==='boolean') S.deg=d.deg;
+    if(Array.isArray(d.hist)) S.hist=d.hist;
+  }catch(e){}
+}
+
+/* ------------------------------ memory ------------------------------ */
+function memAdd(signed){
+  if(S.mode!=='calc') return;
+  if(!S.result){ doEquals(); if(!S.result) return; }
+  S.mem = signed<0? sub(S.mem,S.result) : add(S.mem,S.result);
+  flashHint(signed<0? 'Taken from M':'Added to M');
+  render();
+}
+
+/* ------------------------------ actions ------------------------------ */
+function setMode(m){
+  S.mode=m; el.modeOvl.hidden=true;
+  if(m==='stat'){ const st=S.stat; st.editCol='x'; if(!st.ecur) st.ecur={list:st.editing,i:0}; reindex(st.editing); }
+  if(m==='table'){ tableFocus(S.table.focus||'fx'); }
+  if(m==='calc'){ reindex(S.root); }
+  render();
+}
+const ACTIONS={
+  shift(){ S.shift=!S.shift; render(); return true; },
+  on(){ el.modeOvl.hidden=true; el.setupOvl.hidden=true; el.statOvl.hidden=true;
+    if(wake()) return; if(S.mode==='calc') clearEdit(); else render(); },
+  off(){ sleepScreen(); },
+  ac(){
+    if(!el.statOvl.hidden){ el.statOvl.hidden=true; render(); return; }
+    if(!el.modeOvl.hidden||!el.setupOvl.hidden){ el.modeOvl.hidden=true; el.setupOvl.hidden=true; render(); return; }
+    if(S.mode==='stat'){ S.stat.editing.length=0; S.stat.ecur={list:S.stat.editing,i:0}; render(); return; }
+    if(S.mode==='table'){ const t=S.table; t[t.focus].length=0; t.fcur={list:t[t.focus],i:0}; t.rows=null; reindex(t[t.focus]); render(); return; }
+    clearEdit();
+  },
+  mode(){ el.modeOvl.hidden=false; },
+  setup(){ el.setupOvl.hidden=false; },
+  del(){ delTok(); },
+  eq(){ doEquals(); },
+  left(){ if(S.mode==='calc'&&(S.result||S.err)){ S.result=null; S.err=null; S.cur={list:S.root,i:S.root.length}; reindex(S.root); render(); return; } moveLeft(); },
+  right(){ if(S.mode==='calc'&&(S.result||S.err)){ S.result=null; S.err=null; S.cur={list:S.root,i:0}; reindex(S.root); render(); return; } moveRight(); },
+  up(){
+    if(S.mode==='stat'){ const st=S.stat; st.sel=Math.max(0,st.sel-1); st.editCol='x'; st.editing.length=0; st.ecur={list:st.editing,i:0}; render(); return; }
+    if(S.mode==='table' && S.table.rows){ S.table.sel=Math.max(0,S.table.sel-1); render(); return; }
+    if(!vertMove(false)) histRecall(true);
+  },
+  down(){
+    if(S.mode==='stat'){ const st=S.stat; st.sel=Math.min(st.rows.length,st.sel+1); st.editCol='x'; st.editing.length=0; st.ecur={list:st.editing,i:0}; render(); return; }
+    if(S.mode==='table' && S.table.rows){ S.table.sel=Math.min(S.table.rows.length-1,S.table.sel+1); render(); return; }
+    if(!vertMove(true)) histRecall(false);
+  },
+  sd(){
+    if(S.mode!=='calc'||!S.result) return;
+    if(S.result.q && S.result.d!==1n) S.resultForm = (S.resultForm==='dec')?'auto':'dec';
+    render();
+  },
+  mixsd(){ if(S.mode!=='calc'||!S.result) return; S.resultForm = S.resultForm==='mix'?'auto':'mix'; render(); },
+  mplus(){ memAdd(1); }, mminus(){ memAdd(-1); },
+  mr(){ resultGuard('digit'); insTok1(mk.mem()); },
+  mc(){ S.mem=ZERO; flashHint('Memory cleared'); render(); },
+  ansk(){ resultGuard('digit'); insTok1(mk.ans()); },
+  xvar(){ if(S.mode!=='table') { flashHint('x is used in Table mode'); return; } insTok1(mk.x()); },
+  frac(){ resultGuard('digit'); insType('frac'); },
+  mix(){ resultGuard('digit'); insType('mix'); },
+  sqrt(){ resultGuard('digit'); insType('sqrt'); },
+  cbrt(){ resultGuard('digit'); const t=mk.root(); t.idx=[ch('3')]; freshEdit(); insertTok(t); setCur({list:t.arg,i:0}); reindex(edState().root); render(); },
+  rootn(){ resultGuard('digit'); insType('root'); },
+  sq(){ resultGuard('post'); freshEdit(); const t=mk.sup(); t.exp=[ch('2')]; insertTok(t); reindex(edState().root); render(); },
+  cube(){ resultGuard('post'); freshEdit(); const t=mk.sup(); t.exp=[ch('3')]; insertTok(t); reindex(edState().root); render(); },
+  pow(){ resultGuard('post'); insType('sup'); },
+  recip(){ resultGuard('post'); freshEdit(); const t=mk.sup(); t.exp=[ch('−'),ch('1')]; insertTok(t); reindex(edState().root); render(); },
+  fact(){ resultGuard('post'); insChars('!'); },
+  pct(){ resultGuard('post'); insChars('%'); },
+  log(){ resultGuard('func'); insTok1(mk.fn('log(')); },
+  ln(){ resultGuard('func'); insTok1(mk.fn('ln(')); },
+  tenx(){ resultGuard('digit'); insChars('10',{thenSup:true}); },
+  ex(){ resultGuard('digit'); insChars('e',{thenSup:true}); },
+  sin(){ resultGuard('func'); insTok1(mk.fn('sin(')); }, cos(){ resultGuard('func'); insTok1(mk.fn('cos(')); }, tan(){ resultGuard('func'); insTok1(mk.fn('tan(')); },
+  asin(){ resultGuard('func'); insTok1(mk.fn('sin⁻¹(')); }, acos(){ resultGuard('func'); insTok1(mk.fn('cos⁻¹(')); }, atan(){ resultGuard('func'); insTok1(mk.fn('tan⁻¹(')); },
+  pi(){ resultGuard('digit'); insChars('π'); }, econst(){ resultGuard('digit'); insChars('e'); },
+  po(){ resultGuard('digit'); insChars('('); }, pc(){ resultGuard('post'); insChars(')'); },
+  add(){ resultGuard('op'); insChars('+'); }, sub(){ resultGuard('op'); insChars('−'); },
+  mul(){ resultGuard('op'); insChars('×'); }, div(){ resultGuard('op'); insChars('÷'); },
+  neg(){ resultGuard('digit'); insChars('−'); },
+  npr(){ resultGuard('op'); insChars('P'); }, ncr(){ resultGuard('op'); insChars('C'); },
+  e10(){
+    resultGuard('post');
+    const ed=edState(); const prev=ed.cur.list[ed.cur.i-1];
+    const hasVal = prev && !(prev.t==='ch' && '+−×÷(PC'.includes(prev.c)) && prev.t!=='fn';
+    insChars(hasVal? '×10':'10', {thenSup:true});
+  },
+  dot(){ resultGuard('digit'); insChars('.'); },
+};
+'0123456789'.split('').forEach(d=>{ ACTIONS[d]=()=>{ resultGuard('digit'); insChars(d); }; });
+
+function press(action){
+  if(S.asleep){ wake(); return; }
+  const fn=ACTIONS[action];
+  if(!fn) return;
+  const keepShift = fn();
+  if(!keepShift && S.shift){ S.shift=false; render(); }
+}
+
+/* ------------------------------ wiring ------------------------------ */
+document.querySelectorAll('[data-k]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const a = (S.shift && b.dataset.s)? b.dataset.s : b.dataset.k;
+    press(a);
+  });
+});
+el.stAngle.addEventListener('click',()=>{ S.deg=!S.deg; saveLS(); render(); });
+el.modeOvl.querySelectorAll('.mItem').forEach(b=> b.addEventListener('click',()=> setMode(b.dataset.m)));
+$('#setDeg').addEventListener('click',()=>{ S.deg=true; el.setupOvl.hidden=true; saveLS(); render(); });
+$('#setRad').addEventListener('click',()=>{ S.deg=false; el.setupOvl.hidden=true; saveLS(); render(); });
+[el.modeOvl, el.setupOvl, el.statOvl].forEach(o=> o.addEventListener('click',(e)=>{ if(e.target===o){ o.hidden=true; } }));
+$('#freqBtn').addEventListener('click',()=>{ S.stat.freqOn=!S.stat.freqOn; S.stat.editCol='x'; render(); });
+$('#statResBtn').addEventListener('click', statResults);
+$('#statClrBtn').addEventListener('click',()=>{ const st=S.stat; st.rows.length=0; st.sel=0; st.editing.length=0; st.ecur={list:st.editing,i:0}; render(); });
+document.querySelectorAll('.tF').forEach(b=> b.addEventListener('click',()=> tableFocus(b.dataset.f)));
+el.lcd.addEventListener('click',()=>{ if(S.asleep) wake(); });
+
+/* keyboard */
+const KMAP={ '+':'add','-':'sub','*':'mul','/':'frac','^':'pow','(':'po',')':'pc','%':'pct','!':'fact','.':'dot',
+  'Enter':'eq','=':'eq','Backspace':'del','Delete':'del','Escape':'ac',
+  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi' };
+document.addEventListener('keydown',(e)=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  let a=null;
+  if(isDigit(e.key)) a=e.key;
+  else if(e.key in KMAP) a=KMAP[e.key];
+  else if(e.key==='x') a = S.mode==='table'? 'xvar' : 'mul';
+  else if(e.key==='q') a='sqrt';
+  if(!a) return;
+  e.preventDefault();
+  press(a);
+  const btn=document.querySelector('[data-k="'+a+'"]');
+  if(btn){ btn.classList.add('pressed'); setTimeout(()=>btn.classList.remove('pressed'),110); }
+});
+
+/* a numbered mode menu: 1 2 3 while it is open */
+document.addEventListener('keydown',(e)=>{
+  if(el.modeOvl.hidden) return;
+  if(e.key==='1') setMode('calc'); else if(e.key==='2') setMode('stat'); else if(e.key==='3') setMode('table');
+},true);
+
+loadLS();
+reindex(S.root);
+render();
+</script>
+</body>
+</html>
