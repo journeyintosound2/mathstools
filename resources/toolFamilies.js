@@ -357,11 +357,11 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
     "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
   ],
-  "/interactive-tools/stage-5/statistics-probability/standard-deviation/": [],
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html", "/worksheet-creators/stage-5/statistics-probability/standard-deviation.html"],
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": [],
-  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": [],
+  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html", "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html"],
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
-  "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": [],
+  "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html", "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html", "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html"],
   "/interactive-tools/stage-5/measurement-space/scientific-notation/": [
     "/worksheet-creators/stage-5/measurement-space/scientific-notation.html",
     "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",

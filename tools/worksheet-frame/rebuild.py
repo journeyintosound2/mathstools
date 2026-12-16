@@ -46,6 +46,9 @@ MAP = {
   'zero-product': ('worksheet-creators/stage-5/algebra/zero-product.html', 'zp'),
   'scientific-notation': ('worksheet-creators/stage-5/measurement-space/scientific-notation.html', 'nmsn'),
   'rounding-significant-figures': ('worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html', 'nmrs'),
+  'standard-deviation': ('worksheet-creators/stage-5/statistics-probability/standard-deviation.html', 'dasd'),
+  'quartiles-box-plots': ('worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html', 'daqb'),
+  'comparing-datasets': ('worksheet-creators/stage-5/statistics-probability/comparing-datasets.html', 'dacm'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 

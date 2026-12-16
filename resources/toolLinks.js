@@ -4600,6 +4600,62 @@ window.MMT_TOOL_LINKS = {
       tags: ["compare datasets", "parallel box plots", "box plot", "median", "IQR", "mean", "standard deviation", "skewed", "symmetric", "consistent", "overlap", "true false can't tell", "inference", "which is better", "say it in a sentence", "data analysis"]
     },
     {
+      title: "Standard Deviation — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html",
+      ideas: ["standard-deviation"],
+      note: "Ten questions, Sweet to Spicy, from the Standard Deviation: How Spread Out? teaching tool: the mean as the balance point, which dot plot is more spread out, σ of 0, what adding, doubling or a far value does to σ, σ worked out in the squares table, σx or sx, comparing two groups with the mean and σ, within one σ of the mean, working backwards, spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; a calculator with a Statistics mode. Saves to the student dashboard.",
+      tags: ["quiz", "standard deviation", "σ", "mean", "spread", "consistent", "dot plot", "σx", "sx", "data analysis"]
+    },
+    {
+      title: "Quartiles and Box Plots — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html",
+      ideas: ["quartiles-iqr", "box-plots"],
+      note: "Ten questions, Sweet to Spicy, from the Quartiles and Box Plots: The Middle Half teaching tool: the median and the quartiles, the range and the IQR, drawing a box plot by dragging its five handles, reading a box plot, a quarter in each section, the five numbers from a dot plot, column graph or stem-and-leaf plot, range or IQR, the shape, grouped data, the 1.5 × IQR rule, spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "quartiles", "IQR", "box plot", "five-number summary", "median", "range", "outlier", "stem-and-leaf", "data analysis"]
+    },
+    {
+      title: "Comparing Datasets — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html",
+      ideas: ["box-plots", "standard-deviation"],
+      note: "Ten questions, Sweet to Spicy, from the Which Is Better? Comparing Datasets teaching tool: parallel box plots (typically higher, more consistent), how much they overlap, the sentence that compares them, mean and σ or median and IQR when there is a tail, True, False or Can't tell, is the difference real, deciding which is better. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "compare datasets", "parallel box plots", "median", "IQR", "consistent", "skewed", "true false can't tell", "data analysis"]
+    },
+    {
+      title: "Data Analysis A: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html",
+      ideas: ["standard-deviation", "quartiles-iqr", "box-plots"],
+      note: "Ten questions taken in turn from the Standard Deviation, Quartiles and Box Plots, and Comparing Datasets quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "standard deviation", "box plots", "quartiles", "compare datasets", "data analysis"]
+    },
+    {
+      title: "Standard Deviation — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/standard-deviation.html",
+      ideas: ["standard-deviation"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Standard Deviation teaching tool: the balance point, which is more spread out, σ worked out in a printed squares table (Sweet, Mild) or on lines, σx or sx, what changes σ, compare with the mean and σ, within one σ, working backwards, spot the mistake. Answer key with the reason.",
+      tags: ["worksheet generator", "printable", "standard deviation", "mean", "spread", "answer key"]
+    },
+    {
+      title: "Quartiles and Box Plots — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html",
+      ideas: ["quartiles-iqr", "box-plots"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Quartiles and Box Plots teaching tool: order and halve (data cards), the five-number summary, draw the box plot on a printed scale, read a box plot, a quarter in each section, from a graph, range or IQR, the shape, grouped data and outliers (extra), spot the mistake. The key draws every box plot.",
+      tags: ["worksheet generator", "printable", "quartiles", "IQR", "box plot", "five-number summary", "answer key"]
+    },
+    {
+      title: "Comparing Datasets — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html",
+      ideas: ["box-plots", "standard-deviation"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Which Is Better? teaching tool: centre and spread, draw two box plots on one scale, how much they overlap, say it in a sentence (with gaps at Sweet and Mild), mean or median, True, False or Can't tell, is the difference real, decide, spot the mistake. Answer key with the reason.",
+      tags: ["worksheet generator", "printable", "compare datasets", "parallel box plots", "median", "IQR", "answer key"]
+    },
+    {
       title: "Data Analysis A: Quartiles, Box Plots and Standard Deviation",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/data-analysis-a.html",

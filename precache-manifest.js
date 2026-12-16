@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "46bce5213f",
+ "version": "c167eb4d8b",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1394,6 +1394,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/statistics-probability/data-analysis-a.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis-b.html",
   "online-quizzes/stage-5/statistics-probability/data-analysis-c.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/dqa/quiz.css",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/dqa/quiz.js",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html",
+  "online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html",
   "online-quizzes/stage-5/statistics-probability/probability-a.html",
   "online-quizzes/stage-5/statistics-probability/probability-b.html",
   "online-quizzes/stage-5/topic-quiz/banks/algebraic-techniques-a.js",
@@ -1680,11 +1686,14 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/number/surds.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/index.html",
   "worksheet-creators/stage-5/ratios-rates/variation-and-rates-b/index.html",
+  "worksheet-creators/stage-5/statistics-probability/comparing-datasets.html",
   "worksheet-creators/stage-5/statistics-probability/data-analysis-a/index.html",
   "worksheet-creators/stage-5/statistics-probability/data-analysis-b/index.html",
   "worksheet-creators/stage-5/statistics-probability/data-analysis-c/index.html",
   "worksheet-creators/stage-5/statistics-probability/probability-a/index.html",
   "worksheet-creators/stage-5/statistics-probability/probability-b/index.html",
+  "worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html",
+  "worksheet-creators/stage-5/statistics-probability/standard-deviation.html",
   "index.html"
  ]
 };

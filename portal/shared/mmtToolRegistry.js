@@ -1606,6 +1606,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-MAG-C-01 (Core). Ten questions taken in turn from Scientific Notation, Rounding and Significant Figures, and Absolute and Percentage Error at the level chosen. masteryTopic magnitude-mixed. Ten questions, Sweet to Spicy. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. A calculator switch in the top bar (with × 10ˣ and Put in answer; calc:used/unused/off). Free nudges for an unreadable answer and for the right value in the wrong form (calculator E notation, a front number outside 1 to 10, too few significant figures, the wrong number of decimal places, an unrounded percentage); each known slip gets its own message. Saves types[] in the object shape + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "data-a-standard-deviation-quiz", title: "Data Analysis A: Standard Deviation — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-a-standard-deviation-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-C-01 (Core). masteryTopic data-a-standard-deviation. Ten questions, Sweet to Spicy: the mean as the balance point, which dot plot is more spread out, σ of 0, what adding, doubling or a far value does to σ, σ worked out in the squares table, σx or sx, comparing two groups with the mean and σ, within one σ of the mean, working backwards, the largest σ, spot the mistake. Questions from the Standard Deviation: How Spread Out? teaching tool's own makeQ and derive. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. A calculator switch in the top bar (√, x², and a Statistics mode: type the data for n, Σx, the mean, σx and sx; calc:used/unused/off, statmode:used/unused). Free nudges for an unreadable answer, the right value not rounded as asked, quartiles found with the median kept in both halves, and Q₁ and Q₃ swapped; each known slip gets its own message. Saves types[] in the object shape + level, scope, model, calc and statmode facets. No typed answer is saved."
+  },
+  {
+    toolId: "data-a-quartiles-box-plots-quiz", title: "Data Analysis A: Quartiles and Box Plots — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-a-quartiles-box-plots-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-C-01 (Core). masteryTopic data-a-quartiles-box-plots. Ten questions, Sweet to Spicy: the median and the quartiles (the median left out of both halves), the range and the IQR, drawing a box plot by dragging its five handles (each handle marked), reading a box plot, a quarter of the data in each section, the five numbers from a dot plot, column graph or stem-and-leaf plot, range or IQR with a far value, the shape, grouped data, the 1.5 × IQR rule, what a box plot hides, spot the mistake. Questions from the Quartiles and Box Plots: The Middle Half teaching tool. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. A calculator switch in the top bar (√, x², and a Statistics mode: type the data for n, Σx, the mean, σx and sx; calc:used/unused/off, statmode:used/unused). Free nudges for an unreadable answer, the right value not rounded as asked, quartiles found with the median kept in both halves, and Q₁ and Q₃ swapped; each known slip gets its own message. Saves types[] in the object shape + level, scope, model, calc and statmode facets. No typed answer is saved."
+  },
+  {
+    toolId: "data-a-comparing-datasets-quiz", title: "Data Analysis A: Comparing Datasets — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-a-comparing-datasets-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-C-01 (Core). masteryTopic data-a-comparing-datasets. Ten questions, Sweet to Spicy: parallel box plots on one scale (typically higher, more consistent, the difference in medians, an IQR), how much they overlap, the sentence that compares them, three groups, mean and σ or median and IQR when there is a tail, True, False or Can't tell from box plots, is the difference real, deciding for someone who needs it every time. Questions from the Which Is Better? Comparing Datasets teaching tool. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. A calculator switch in the top bar (√, x², and a Statistics mode: type the data for n, Σx, the mean, σx and sx; calc:used/unused/off, statmode:used/unused). Free nudges for an unreadable answer, the right value not rounded as asked, quartiles found with the median kept in both halves, and Q₁ and Q₃ swapped; each known slip gets its own message. Saves types[] in the object shape + level, scope, model, calc and statmode facets. No typed answer is saved."
+  },
+  {
+    toolId: "data-a-mixed-quiz", title: "Data Analysis A: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-a-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-DAT-C-01 (Core). masteryTopic data-a-mixed. Ten questions taken in turn from Standard Deviation, Quartiles and Box Plots, and Comparing Datasets at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer, and a wrong first answer plays it to the end. A calculator switch in the top bar (√, x², and a Statistics mode: type the data for n, Σx, the mean, σx and sx; calc:used/unused/off, statmode:used/unused). Free nudges for an unreadable answer, the right value not rounded as asked, quartiles found with the median kept in both halves, and Q₁ and Q₃ swapped; each known slip gets its own message. Saves types[] in the object shape + level, scope, model, calc and statmode facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",
