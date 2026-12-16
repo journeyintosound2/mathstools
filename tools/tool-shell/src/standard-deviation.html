@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Standard Deviation: How Spread Out? | Mills Maths Tools</title>
+  <meta name="description" content="Standard deviation as a measure of spread. A dot plot on a beam that balances at the mean; arrows from the mean that cancel; the standard deviation as a typical distance from the mean, shown as a band; two datasets compared on one scale; and how σ is worked out by squaring the deviations, sharing them out and taking the side of the average square, then with a spreadsheet or calculator." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= shared pieces (from Simplifying Algebraic Fractions / Real Numbers) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+
+    .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
+    .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
+    .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+    /* align-self:baseline: the radicand gives the radical its baseline (the svg has none, so without it the
+       whole radical sat on the svg's bottom edge and the radicand rose by its own descent) */
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; align-self:baseline; }
+    .rad .rx .sp{ top:-.45em; }
+    .rad .rix{ font-size:.52em; align-self:flex-start; margin:.1em -.34em 0 0; position:relative; z-index:1; }
+    .qc{ margin-right:.18em; }
+    .bHint .rad{ font-family:var(--mathFont); }
+
+    /* ================= Standard Deviation: How Spread Out? (2026-12-16) ================= */
+    :root{ --dot:#2563eb; --mean:#c2410c; --med:#15803d; --sd:#7c3aed; --sdT:rgba(124,58,237,.13); --est:#db2777; }
+    .cMean{ color:var(--mean); } .cSd{ color:var(--sd); } .cMed{ color:var(--med); } .cEst{ color:var(--est); }
+    .boardWrap{ position:relative; background:linear-gradient(180deg,#f8fbff 0%,#fff 60%); }
+    #board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); }
+    #board .ui{ font-family:var(--uiFont); font-weight:800; }
+    #board text.halo{ paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+    .boardWrap.grab{ cursor:grab; } .boardWrap.grabbing{ cursor:grabbing; } .boardWrap.aim{ cursor:ew-resize; }
+    .wl .wt{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); margin-right:.45em; }
+    .wl .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.25em; }
+    .wl .sent{ font-family:var(--uiFont); font-weight:800; font-size:.7em; line-height:1.45; white-space:normal; color:var(--ink); }
+    .wl .sent b{ color:var(--ans); }
+    .wl .fn{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:.8em; color:#0f766e; }
+    .bHint .num{ font-family:var(--mathFont); color:var(--ink); }
+
+    /* things on top of the board: choices, the sentence, the spreadsheet */
+    .bOv{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .bOv > .ov{ position:absolute; transition:none; }
+    .bOv > .ov.on{ pointer-events:auto; }
+    .ovRow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
+    .ovAsk{ font-weight:900; color:var(--ink); font-size:.95rem; margin-right:4px; }
+    .ovChip{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:7px 13px; font-weight:900; font-size:.86rem;
+      cursor:pointer; box-shadow:0 3px 10px rgba(15,23,42,.08); transition:.15s ease; white-space:nowrap; }
+    .ovChip:hover{ border-color:var(--sd); color:#5b21b6; background:#f5f3ff; }
+    .ovChip.pick{ border-color:var(--est); background:#fdf2f8; color:#9d174d; }
+    .ovChip.reset{ color:var(--muted); }
+    .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.7em 1em; }
+    .ovSent{ font-weight:800; color:var(--ink); line-height:2.05; font-size:var(--sf,1.05rem); text-align:center; }
+    .ovSent .num{ font-family:var(--mathFont); font-weight:700; }
+    /* four tabs: keep them on one row on a laptop; four across on a phone */
+    .app.tightA .modeSwitch{ flex-wrap:nowrap; }
+    .app.tightA .modeBtn{ padding:6px 10px 6px 6px; gap:7px; font-size:.88rem; white-space:nowrap; }
+    .app.tightA .modeBtn small{ display:none; }
+    .app.tightA .modeBtn .sym{ width:28px; height:28px; }
+    .app.tightB .modeBtn .sym{ display:none; }
+    .app.tightB .modeBtn{ padding:7px 10px; }
+    @media (max-width:760px){
+      .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .app.tightA .modeBtn{ white-space:normal; padding:6px 3px; font-size:.76rem; }
+      .app.tightB .modeBtn .sym{ display:grid; }
+    }
+    .bl{ appearance:none; font:inherit; font-weight:900; border:1.5px dashed #a78bfa; background:#f5f3ff; color:#5b21b6; border-radius:.45em; padding:.05em .5em; cursor:pointer; margin:0 .1em; }
+    .bl:hover{ background:#ede9fe; }
+    .bl.ok{ border-style:solid; border-color:#16a34a; background:#dcfce7; color:#166534; cursor:default; }
+    .bl.no{ border-style:solid; border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+    .ovSheet{ font-size:var(--shf,.95rem); }
+    .ovSheet .shBar{ display:flex; align-items:center; gap:.5em; margin-bottom:.45em; font-weight:800; color:var(--muted); font-size:.85em; }
+    .ovSheet .shBar .fx{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:.1em .5em; }
+    .ovSheet table{ border-collapse:collapse; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .ovSheet th{ background:#f1f5f9; color:var(--muted); font-weight:800; font-size:.8em; padding:.15em .55em; border:1px solid #cbd5e1; }
+    .ovSheet td{ border:1px solid #cbd5e1; padding:.2em .6em; text-align:right; color:var(--ink); font-weight:700; min-width:2.2em; background:#fff; }
+    .ovSheet td.f{ text-align:left; color:#0f766e; }
+    .ovSheet td.res{ background:#f5f3ff; color:#5b21b6; }
+    .ovSheet .calcRow{ display:flex; align-items:center; gap:.7em; margin-top:.6em; flex-wrap:wrap; font-weight:800; color:var(--muted); font-size:.88em; }
+    .calcD{ display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; background:#1e293b; color:#e2e8f0;
+      padding:.12em .6em; border-radius:.3em; letter-spacing:.03em; }
+    .calcD.dim{ background:#475569; color:#cbd5e1; }
+
+    /* the question card's data */
+    .qSlot.word{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.3rem,3vw,2rem); line-height:1.25; }
+    .qData{ margin-top:.55em; display:flex; flex-wrap:wrap; justify-content:center; gap:.3em .4em; }
+    .qData .chip{ font-family:var(--mathFont); font-weight:700; font-size:clamp(1.15rem,2.6vw,1.6rem); padding:.05em .5em; border:1.5px solid var(--border); border-radius:.4em; background:#fff; color:var(--ink); }
+    .qData .who{ flex-basis:100%; font-family:var(--uiFont); font-weight:900; font-size:.95rem; color:var(--muted); margin-top:.35em; }
+    .qUnit{ font-family:var(--uiFont); font-size:.9rem; font-weight:800; color:var(--muted); margin-top:.4em; }
+    .qAva{ background:linear-gradient(135deg,var(--dot),var(--sd)); box-shadow:0 8px 18px rgba(124,58,237,.3); }
+    .qBox::before{ background:linear-gradient(90deg,var(--dot),var(--mean),var(--sd),var(--ans)); }
+    .qTag{ background:#f5f3ff; color:var(--sd); }
+
+    /* your own data */
+    .ownPop textarea{ width:100%; min-height:62px; border:1.5px solid var(--border); border-radius:12px; padding:8px 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.15rem; color:var(--ink); resize:vertical; }
+    .ownPop textarea:focus, .ownPop .ownTxt:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop .ownLab{ font-size:.76rem; font-weight:900; color:var(--muted); letter-spacing:.02em; }
+    .ownPop .ownTxt{ width:100%; height:38px; border:1.5px solid var(--border); border-radius:10px; padding:0 10px; font-weight:800; font-size:.92rem; color:var(--ink); }
+    .ownRow2{ display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(340px,120vw,560px); } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Standard Deviation: How Spread Out?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow"><span>Questions</span>
+              <select id="kindSel" aria-label="What kind of question to ask"></select>
+            </label>
+            <label class="selRow"><span>Data</span>
+              <select id="ctxSel" aria-label="Data in a context or just numbers">
+                <option value="ctx">In a context</option>
+                <option value="num">Just the numbers</option>
+              </select>
+            </label>
+            <label class="selRow" id="sizeRow"><span>Values</span>
+              <select id="sizeSel" aria-label="How many values">
+                <option value="few">Fewer (5 to 8)</option>
+                <option value="more">More (8 to 12)</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle" checked><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="farRow"><input type="checkbox" id="farToggle" checked><span class="track"></span><span>One far value</span></label>
+            <label class="sw" id="medRow"><input type="checkbox" id="medToggle" checked><span class="track"></span><span>Show the median too</span></label>
+            <label class="sw" id="inRow"><input type="checkbox" id="inToggle" checked><span class="track"></span><span>Count inside the band</span></label>
+            <label class="sw" id="sentRow"><input type="checkbox" id="sentToggle" checked><span class="track"></span><span>Say it in a sentence</span></label>
+            <label class="sw" id="techRow"><input type="checkbox" id="techToggle" checked><span class="track"></span><span>Spreadsheet and calculator</span></label>
+            <label class="sw" id="zRow"><input type="checkbox" id="zToggle"><span class="track"></span><span>How many σ from the mean?</span></label>
+            <label class="selRow"><span>Standard deviation to</span>
+              <select id="dpSel" aria-label="Decimal places for the standard deviation">
+                <option value="1">1 decimal place</option>
+                <option value="2">2 decimal places</option>
+              </select>
+            </label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Balance point (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h20"/><path d="M12 11l-3.5 7h7z"/><circle cx="5" cy="8" r="1.6"/><circle cx="9" cy="8" r="1.6"/><circle cx="18" cy="8" r="1.6"/></svg></span>
+              <span class="txt">Balance point<small>where the mean is</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Typical distance (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20"/><rect x="7" y="6" width="10" height="9" rx="1" fill="currentColor" opacity=".22"/><path d="M12 4v13"/><circle cx="5" cy="14" r="1.4"/><circle cx="10" cy="14" r="1.4"/><circle cx="14" cy="14" r="1.4"/><circle cx="20" cy="14" r="1.4"/></svg></span>
+              <span class="txt">Typical distance<small>the standard deviation</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Compare (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M2 19h20"/><circle cx="10" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="14" cy="6" r="1.4"/><circle cx="4" cy="16" r="1.4"/><circle cx="12" cy="16" r="1.4"/><circle cx="20" cy="16" r="1.4"/></svg></span>
+              <span class="txt">Compare<small>which is more consistent?</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Work it out (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="8" height="8" rx=".8"/><rect x="13" y="15" width="4" height="4" rx=".6"/><path d="M3 6h18M15 4l3 2-3 2"/></svg></span>
+              <span class="txt">Work it out<small>how σ is found</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green" id="outTag" title="Core: standard deviation as a measure of spread">MA5-DAT-C-01</span>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Use your own data (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own data</div>
+                <div class="ownLab" id="ownLabA">The data</div>
+                <textarea id="ownIn" autocomplete="off" spellcheck="false" aria-label="Your own data"></textarea>
+                <div id="ownBWrap" hidden>
+                  <div class="ownLab">The second set</div>
+                  <textarea id="ownInB" autocomplete="off" spellcheck="false" aria-label="The second set of data"></textarea>
+                </div>
+                <div class="ownRow2">
+                  <input class="ownTxt" id="ownWhat" type="text" autocomplete="off" placeholder="What is it? (optional)" aria-label="What the data is">
+                  <input class="ownTxt" id="ownUnit" type="text" autocomplete="off" placeholder="Unit" aria-label="Unit">
+                </div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this data</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+            <div class="bOv" id="bOv"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">How spread out?</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+  const word = n => WORD[n] || String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−";
+
+  /* =====================================================================
+     MATHS (DOM-free): statistics, contexts and questions.
+     The Data series' engine: Tools 2–5 copy this section, and so will the quizzes and worksheets.
+     Conventions (claude/data-series-plan.md): σ is the POPULATION standard deviation (a calculator's σx,
+     a spreadsheet's STDEV.P); quartiles leave the median out of both halves when n is odd.
+     ===================================================================== */
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const sortN = a => a.slice().sort((x, y) => x - y);
+  const r10 = x => Math.round(x * 1e9) / 1e9;
+  const mean = a => r10(sum(a) / a.length);
+  function median(a){ const s = sortN(a), n = s.length; return n % 2 ? s[(n - 1) / 2] : r10((s[n / 2 - 1] + s[n / 2]) / 2); }
+  function quartiles(a){
+    const s = sortN(a), n = s.length, h = Math.floor(n / 2);
+    return { min:s[0], q1:median(s.slice(0, h)), med:median(s), q3:median(s.slice(n % 2 ? h + 1 : h)), max:s[n - 1] };
+  }
+  const sqDev = a => { const m = sum(a) / a.length; return a.map(x => (x - m) * (x - m)); };
+  const sdPop = a => Math.sqrt(sum(sqDev(a)) / a.length);
+  const sdSamp = a => a.length > 1 ? Math.sqrt(sum(sqDev(a)) / (a.length - 1)) : 0;
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  /* a value as it is written: whole numbers as they are, otherwise one or two decimal places, with a real minus */
+  function vs(x){
+    const r = Math.round(x * 100) / 100;
+    let t = isInt(r) ? String(Math.round(r)) : (Math.abs(r * 10 - Math.round(r * 10)) < 1e-9 ? r.toFixed(1) : r.toFixed(2));
+    return t.replace("-", MINUS);
+  }
+  /* a statistic to dp decimal places: exact values are written without trailing zeros and with "=", others with "≈" */
+  function show(x, dp){
+    const f = Math.pow(10, dp), r = Math.round(x * f) / f, exact = Math.abs(r - x) < 1e-9;
+    let s = exact ? vs(r) : r.toFixed(dp).replace("-", MINUS);
+    if(exact && !isInt(r) && dp >= 2) s = vs(r);
+    return { s, eq:exact ? "=" : "≈", exact, v:r };
+  }
+  const mshow = m => show(m, 2);
+
+  /* ---------------- contexts (all data made up, plausible ranges) ---------------- */
+  /* t(n): the sentence on the question card; u: the unit on the axis; lo..hi: where values usually fall; cap/floor: hard limits */
+  const CTX = [
+    { id:"goals", t:n => `Goals scored by a school soccer team in ${n} games`, u:"goals", lo:0, hi:9, floor:0, sm:true },
+    { id:"bus", t:n => `Minutes Ava waited for the bus on ${n} mornings`, u:"min", lo:1, hi:15, floor:0 },
+    { id:"points", t:n => `Points scored by a basketball player in ${n} games`, u:"points", lo:4, hi:28, floor:0 },
+    { id:"sleep", t:n => `Hours of sleep last night for ${n} Year 9 students`, u:"h", lo:5, hi:11, floor:0, cap:16 },
+    { id:"test", t:n => `Marks out of 20 on a spelling test for ${n} students`, u:"marks", lo:6, hi:19, floor:0, cap:20 },
+    { id:"riders", t:n => `People on the 8:15 bus on ${n} school days`, u:"people", lo:12, hi:40, floor:0 },
+    { id:"temp", t:n => `Maximum temperature on ${n} days in March`, u:"°C", lo:21, hi:31 },
+    { id:"pushups", t:n => `Push-ups in one minute for ${n} students`, u:"push-ups", lo:12, hi:40, floor:0 },
+    { id:"apples", t:n => `Masses of ${n} apples picked from one tree`, u:"g", lo:140, hi:190, floor:80 },
+    { id:"pages", t:n => `Pages read last night by ${n} students`, u:"pages", lo:2, hi:40, floor:0 },
+    { id:"sprint", t:n => `Seconds to run 100 m for ${n} students`, u:"s", lo:13, hi:19, floor:10 },
+    { id:"cars", t:n => `Cars through the school crossing each minute, for ${n} minutes`, u:"cars", lo:2, hi:14, floor:0 },
+    { id:"pets", t:n => `Pets owned by ${n} students`, u:"pets", lo:0, hi:6, floor:0, sm:true },
+    { id:"books", t:n => `Books read in a month by ${n} students`, u:"books", lo:0, hi:9, floor:0, sm:true },
+    { id:"siblings", t:n => `Brothers and sisters of ${n} students`, u:"siblings", lo:0, hi:6, floor:0, sm:true },
+    { id:"homework", t:n => `Hours of homework last week for ${n} students`, u:"h", lo:1, hi:10, floor:0, sm:true }
+  ];
+  const CTXI = {}; CTX.forEach(c => { CTXI[c.id] = c; });
+  /* two datasets to compare: names, unit, a centre range and how far each kind spreads */
+  const PAIRS = [
+    { id:"rice", t:n => `Two machines fill 500 g bags of rice. The masses of ${n} bags from each:`, a:"Machine A", b:"Machine B", u:"g", mLo:500, mHi:500, s1:2, s2:6, dm:3, floor:450 },
+    { id:"hoops", t:n => `Points scored by two basketball players in ${n} games each.`, a:"Mia", b:"Jordan", u:"points", mLo:14, mHi:20, s1:3, s2:8, dm:4, floor:0 },
+    { id:"route", t:n => `Minutes to get to school on two bus routes, on ${n} days each.`, a:"Route 21", b:"Route 34", u:"min", mLo:20, mHi:28, s1:2, s2:7, dm:4, floor:5 },
+    { id:"classes", t:n => `Marks out of 20 for ${n} students in each of two Year 9 classes, on the same test.`, a:"9A", b:"9B", u:"marks", mLo:11, mHi:14, s1:2, s2:6, dm:3, floor:0, cap:20 },
+    { id:"archers", t:n => `Points for ${n} arrows from each of two archers.`, a:"Archer 1", b:"Archer 2", u:"points", mLo:6, mHi:7, s1:1, s2:3, dm:2, floor:0, cap:10 },
+    { id:"battery", t:n => `Hours that ${n} batteries of each of two brands lasted in a torch.`, a:"Brand X", b:"Brand Y", u:"h", mLo:12, mHi:16, s1:1, s2:4, dm:3, floor:1 },
+    { id:"towns", t:n => `Maximum temperature on ${n} days in April in two towns.`, a:"Coastal town", b:"Inland town", u:"°C", mLo:22, mHi:25, s1:2, s2:6, dm:3 },
+    { id:"swim", t:n => `Seconds for two swimmers to swim 50 m, in ${n} races each.`, a:"Lena", b:"Sam", u:"s", mLo:33, mHi:37, s1:1, s2:3, dm:2, floor:20 }
+  ];
+  const PAIRI = {}; PAIRS.forEach(p => { PAIRI[p.id] = p; });
+
+  /* ---------------- making data ---------------- */
+  const tally = v => { const c = {}; v.forEach(x => { c[x] = (c[x] || 0) + 1; }); return c; };
+  const maxRep = v => Math.max(...Object.values(tally(v)));
+  /* n whole numbers m + d with d in [dLo, dHi] and the d adding to 0, so the mean is exactly m */
+  function aroundMean(n, m, dLo, dHi, lo, hi, rep){
+    for(let tries = 0; tries < 500; tries++){
+      const d = Array.from({ length:n }, () => rnd(dLo, dHi));
+      let D = sum(d), guard = 0;
+      while(D !== 0 && guard++ < 600){
+        const i = rnd(0, n - 1);
+        if(D > 0 && d[i] > dLo){ d[i]--; D--; } else if(D < 0 && d[i] < dHi){ d[i]++; D++; }
+      }
+      if(D !== 0) continue;
+      const v = d.map(x => m + x);
+      if(Math.min(...v) < lo || Math.max(...v) > hi) continue;
+      const width = dHi - dLo + 1;
+      if(new Set(v).size < Math.min(4, n - 1, width)) continue;
+      if(maxRep(v) > Math.max(rep || 3, Math.ceil(n / width) + 1)) continue;
+      return shuffle(v);
+    }
+    return null;
+  }
+  const nFor = (size, tab) => tab === 4 ? (size === "more" ? rnd(7, 8) : rnd(5, 6)) : size === "more" ? rnd(8, 12) : rnd(5, 8);
+  /* one dataset: whole-number mean ("whole") or a mean that is not a whole number ("dec") */
+  function oneSet(c, n, kind){
+    const lo = c.lo, hi = c.hi, w = hi - lo;
+    for(let t = 0; t < 60; t++){
+      const sL = Math.max(1, Math.round(w * (.15 + Math.random() * .3))), sR = Math.max(1, Math.round(w * (.15 + Math.random() * .3)));
+      const m = rnd(lo + sL, Math.max(lo + sL, hi - sR));
+      let v = aroundMean(n, m, -sL, sR, lo, hi);
+      if(!v) continue;
+      if(kind === "dec"){
+        const i = rnd(0, n - 1), d = v[i] < hi ? 1 : -1;
+        v[i] += d;
+        if(sum(v) % n === 0 || maxRep(v) > 3) continue;
+      }
+      return v;
+    }
+    return null;
+  }
+  /* the value that moves far away (tab 1): the biggest goes further up, or (with a cap) the smallest goes further down */
+  function farOf(a, c){
+    const n = a.length, s = sortN(a), w = Math.max(2, s[n - 1] - s[0]), tot = sum(a);
+    const upOk = !c || c.cap == null || s[n - 1] + w * 1.2 <= c.cap;
+    if(upOk){
+      const from = s[n - 1], i = a.indexOf(from), rest = tot - from;
+      for(let v = from + Math.max(4, Math.round(w * 1.2)); v <= from + Math.max(14, Math.round(w * 3)); v++) if((rest + v) % n === 0) return { i, from, v };
+      return { i, from, v:from + Math.max(4, Math.round(w * 1.5)) };
+    }
+    const from = s[0], i = a.indexOf(from), rest = tot - from, fl = c && c.floor != null ? c.floor : -1e9;
+    for(let v = from - Math.max(3, Math.round(w)); v >= Math.max(fl, from - Math.max(12, w * 3)); v--) if((rest + v) % n === 0) return { i, from, v };
+    return { i, from, v:Math.max(fl, from - Math.max(3, Math.round(w))) };
+  }
+  /* two datasets of the same size (tab 3) */
+  function pairSets(p, n, kind){
+    for(let t = 0; t < 200; t++){
+      const k = kind === "mix" ? (Math.random() < .5 ? "same" : "diff") : kind;
+      const m = rnd(p.mLo, p.mHi), lo = p.floor != null ? p.floor : -1e9, hi = p.cap != null ? p.cap : 1e9;
+      const small = Math.max(1, p.s1 - (Math.random() < .4 ? 1 : 0)), big = p.s2 + (Math.random() < .3 ? 1 : 0);
+      let mA = m, mB = m;
+      if(k === "diff"){ const dm = Math.max(1, p.dm + rnd(-1, 1)); if(Math.random() < .5) mA = m + dm; else mB = m + dm; }
+      const A = aroundMean(n, mA, -small, small, lo, hi, 3), B = aroundMean(n, mB, -big, big, lo, hi, 3);
+      if(!A || !B) continue;
+      const sA = sdPop(A), sB = sdPop(B);
+      if(Math.max(sA, sB) / Math.max(.01, Math.min(sA, sB)) < 1.5) continue;
+      return Math.random() < .5 ? { A, B, k } : { A:B, B:A, k };
+    }
+    return null;
+  }
+  /* small data for working σ out by hand (tab 4): a whole-number mean, short deviations; "exact": σ comes out exactly */
+  function workSet(c, n, kind){
+    for(let t = 0; t < 4000; t++){
+      const m = rnd(Math.max(c.lo + 2, 3), Math.max(c.lo + 3, Math.min(c.hi - 2, 9)));
+      const v = aroundMean(n, m, -4, 4, c.floor != null ? c.floor : 0, 99, 3);
+      if(!v) continue;
+      const d = v.map(x => x - m);
+      if(sum(d.map(Math.abs)) > 20 || Math.max(...d.map(Math.abs)) > 5) continue;
+      const avg = sum(d.map(x => x * x)) / n, sd = Math.sqrt(avg);
+      const exact = isInt(sd * 2) && sd > 0;
+      if(kind === "exact" && !exact) continue;
+      if(kind === "any" && exact && Math.random() < .5) continue;
+      return v;
+    }
+    return null;
+  }
+
+  /* ---------------- questions ---------------- */
+  const KINDS = {
+    1:[["mix", "Mixed"], ["whole", "The mean is a whole number"], ["dec", "The mean has a decimal"]],
+    2:[["mix", "Mixed"], ["whole", "The mean is a whole number"], ["dec", "The mean has a decimal"]],
+    3:[["mix", "Mixed"], ["same", "The same mean, different spreads"], ["diff", "Different means"]],
+    4:[["mix", "Mixed"], ["exact", "σ comes out exactly"], ["any", "σ needs rounding"]]
+  };
+  function makeQ(tab, kind, opt){
+    opt = opt || {};
+    const size = opt.size || "few", num = opt.ctx === "num";
+    if(tab === 3){
+      let p = pick(PAIRS), n = Math.min(10, nFor(size, 3)), r = pairSets(p, n, kind);
+      for(let t = 0; t < 8 && !r; t++){ p = pick(PAIRS); r = pairSets(p, n, kind); }
+      if(!r) return null;
+      return { tab, kind:r.k, pair:p.id, A:r.A, B:r.B, num };
+    }
+    const pool = CTX.filter(c => tab === 4 ? c.sm : true);
+    const c = pick(pool), n = nFor(size, tab);
+    if(tab === 4){
+      const k = kind === "mix" ? (Math.random() < .55 ? "exact" : "any") : kind;
+      const v = workSet(c, n, k);
+      return v ? { tab, kind:k, ctx:c.id, data:v, num } : null;
+    }
+    const k = kind === "mix" ? (Math.random() < .7 ? "whole" : "dec") : kind;
+    const v = oneSet(c, n, k);
+    return v ? { tab, kind:k, ctx:c.id, data:v, num } : null;
+  }
+  /* the first question of each tab: chosen so the story is clear */
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"whole", ctx:"goals", data:[4, 2, 11, 5, 3, 4, 6] }),
+    2:() => ({ tab:2, kind:"whole", ctx:"bus", data:[4, 1, 7, 5, 3, 10, 6, 4] }),
+    3:() => ({ tab:3, kind:"same", pair:"rice", A:[499, 501, 500, 498, 502, 500, 500], B:[494, 506, 500, 497, 503, 500, 500] }),
+    4:() => ({ tab:4, kind:"exact", ctx:"homework", data:[4, 2, 5, 4, 9, 7, 4, 5] })
+  };
+  function statsOf(a){
+    const n = a.length, s = sortN(a), m = mean(a);
+    return { a, n, s, m, sd:sdPop(a), sx:sdSamp(a), md:median(a), dev:a.map(x => r10(x - m)), tot:r10(sum(a)), min:s[0], max:s[n - 1] };
+  }
+  function ctxOf(q){
+    if(q.own) return { t:() => q.own.what || "Your data", u:q.own.unit || "", lo:Math.min(...(q.data || q.A)), hi:Math.max(...(q.data || q.A)), own:true };
+    if(q.tab === 3) return PAIRI[q.pair];
+    return CTXI[q.ctx];
+  }
+  function derive(q){
+    const c = ctxOf(q), R = { tab:q.tab, c, u:q.num && !q.own ? "" : (c.u || "") };
+    if(q.tab === 3){
+      R.A = statsOf(q.A); R.B = statsOf(q.B);
+      R.an = q.own ? (q.own.a || "A") : q.num ? "A" : c.a; R.bn = q.own ? (q.own.b || "B") : q.num ? "B" : c.b;
+      R.same = Math.abs(R.A.m - R.B.m) < 1e-9;
+      R.cons = R.A.sd < R.B.sd ? "A" : "B";
+      R.high = R.same ? null : R.A.m > R.B.m ? "A" : "B";
+      return R;
+    }
+    Object.assign(R, statsOf(q.data));
+    if(q.tab === 1){
+      R.far = farOf(q.data, q.own || q.num ? null : c);
+      const fd = q.data.slice(); fd[R.far.i] = R.far.v;
+      R.F = statsOf(fd);
+    }
+    if(q.tab === 2){
+      R.inside = q.data.filter(x => Math.abs(x - R.m) <= R.sd + 1e-9).length;
+    }
+    if(q.tab === 4){
+      R.sq = R.dev.map(d => r10(d * d)); R.sqTot = r10(sum(R.sq)); R.avg = r10(R.sqTot / R.n);
+    }
+    return R;
+  }
+  function okQ(q){
+    const a = q.tab === 3 ? q.A.concat(q.B) : q.data;
+    if(!a || a.length < 3) return { ok:false, msg:"At least 3 values, please." };
+    if(a.some(x => !isFinite(x))) return { ok:false, msg:"Numbers only, please." };
+    return { ok:true };
+  }
+  const qSig = q => q.tab + "|" + (q.tab === 3 ? q.A.join(",") + "/" + q.B.join(",") : q.data.join(","));
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.standardDeviation.v1";
+  const S = { set:{ tab:1, kind1:"mix", kind2:"mix", kind3:"mix", kind4:"mix", ctx:"ctx", size:"few", pred:true, far:true, med:true, inside:true, sent:true, tech:true, z:false, dp:2 },
+    q:null, R:null, step:0, pr:1, tw:null, guess:null, gw:null, vote:null, picks:null, chip:null };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(![1, 2, 3, 4].includes(S.set.tab)) S.set.tab = 1;
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = [1, 2, 3, 4].includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  /* the quizzes mask answers through this; in the tool it shows everything */
+  const HIDE = (k, s) => s;
+  const DP = () => +S.set.dp || 2;
+
+  /* ---------------- maths as HTML ---------------- */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const UN = u => u ? `<span class="un">${u}</span>` : "";
+  const NU = (s, u) => `${NUM(s)}${UN(u)}`;
+  const uw = (R, s) => R.u ? `${s} ${R.u}` : s;
+  const RAD = x => `<span class="rad"><svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  const SIG = `<i class="lv">σ</i>`;
+  const listJoin = (a, op) => a.join(op || " + ");
+  const devStr = d => (d > 0 ? "+" : "") + vs(d);
+  const sorted = R => R.s.map(vs);
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [], dp = DP();
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, tip), w:[] }, o || {}));
+    add("card", "The question", "");
+    if(q.tab === 1){
+      const ms = mshow(R.m), m = HIDE("v:mean", ms.s);
+      add("plot", "The dot plot", "Each value is a dot on the number line. Equal values stack up.");
+      if(S.set.pred){
+        add("guess", "Predict first", "Where would the number line balance, like a seesaw? Drag the pink triangle to your guess (or use ↑ and ↓).", { live:true, dur:700 });
+        add("letgo", "Let it go", "", { dur:1500, dyn:"letgo" });
+      }
+      add("bal", "The balance point", `The number line balances at ${m}. The balance point of the data is called the mean.`, { dur:1500, w:[`balance point ${ms.eq} ${NUM(m)}`] });
+      const L = R.dev.filter(d => d < 0).map(d => -d), Rt = R.dev.filter(d => d > 0);
+      const lS = mshow(sum(L)).s, rS = mshow(sum(Rt)).s;
+      add("arrows", "Distances from the balance point", "An arrow from the balance point to each dot: some point left, some point right. The longer the arrow, the further the dot is from the mean.", { dur:1300 });
+      add("line", "Left against right", `Line the arrows up. To the left: ${listJoin(L.map(vs))} = ${lS}. To the right: ${listJoin(Rt.map(vs))} = ${rS}. They are equal, and that is why it balances.`,
+        { dur:1700, w:[`left: ${listJoin(L.map(vs))} = ${NUM(lS)}`, `right: ${listJoin(Rt.map(vs))} = ${NUM(rS)}`] });
+      add("mean", "Work it out", `The mean shares the total out equally: add the values and divide by how many there are. ${vs(R.tot)} ÷ ${R.n} ${ms.eq} ${m}.`,
+        { w:[`mean = (${listJoin(q.data.map(vs))}) ÷ ${R.n}`, `${ms.eq} ${NUM(vs(R.tot))} ÷ ${R.n} ${ms.eq} ${NUM(m)}`] });
+      if(S.set.far){
+        const f = R.far, fm = mshow(R.F.m), md = mshow(R.md);
+        const dir = f.v > f.from ? "right" : "left";
+        add("far", "One far value", `Change ${vs(f.from)} to ${vs(f.v)}: the balance point moves ${dir}, from ${m} to ${HIDE("v:mean2", fm.s)}.` + (S.set.med ? ` The median (the middle value) stays at ${md.s}: one far value pulls the mean but not the median.` : ""),
+          { dur:1900, w:[`${vs(f.from)} → ${vs(f.v)}: mean = ${NUM(vs(R.F.tot))} ÷ ${R.n} ${fm.eq} ${NUM(fm.s)}`].concat(S.set.med ? [`median = ${NUM(md.s)} (it doesn't move)`] : []) });
+      }
+      const Z = S.set.far ? R.F : R, zL = mshow(sum(Z.dev.filter(d => d < 0).map(d => -d))).s;
+      add("zero", "Why we need another measure", `With their directions, the arrows always add to 0: ${MINUS}${zL} + ${zL} = 0. So the average arrow is always 0, however spread out the data is. Tab 2 measures spread another way: the standard deviation. (Drag a dot to see the balance point move.)`,
+        { dur:1500, w:[`${MINUS}${NUM(zL)} + ${NUM(zL)} = 0`, { note:"the average arrow is always 0" }] });
+    } else if(q.tab === 2){
+      const ms = mshow(R.m), m = HIDE("v:mean", ms.s), sd = show(R.sd, dp), sds = HIDE("v:sd", sd.s);
+      add("plot", "The dot plot and the mean", `The data balances at the mean, ${m}${R.u ? " " + R.u : ""}.`, { w:[`mean = ${NUM(vs(R.tot))} ÷ ${R.n} ${ms.eq} ${NUM(m)}`] });
+      if(S.set.pred) add("guess", "Predict first", "About how far is a typical dot from the mean? Drag to stretch the pink bracket (or use ↑ and ↓).", { live:true, dur:700 });
+      const dist = R.dev.map(d => vs(Math.abs(d)));
+      add("dist", "Distances from the mean", `Some dots are close to the mean and some are far away: ${listJoin(dist, ", ")}.`, { dur:1300, w:[`distances: ${dist.join(", ")}`] });
+      add("sd", "The standard deviation", `The standard deviation is a typical distance from the mean: σ ${sd.eq} ${uw(R, sds)}. The purple band is one standard deviation either side of the mean.`, { dur:1500, dyn:"sd",
+        w:[`${SIG} ${sd.eq} ${NU(sds, R.u)}`, { note:"a calculator's σx, or a spreadsheet's STDEV.P" }] });
+      if(S.set.inside){
+        const lo = show(R.m - R.sd, dp).s, hi = show(R.m + R.sd, dp).s;
+        add("inside", "Inside the band", `${cap(word(R.inside))} of the ${R.n} values are within one standard deviation of the mean, from ${lo} to ${hi}.` + (R.inside / R.n >= .55 ? " Most of the data is close to the mean." : ""),
+          { dur:1100, w:[`${R.inside} of ${R.n} within ${m} ± ${sds}`] });
+      }
+      add("play", "What changes σ?", "Try a change, or drag a dot. Watch the mean and the standard deviation.", { live:true, dur:700, w:[{ live:true }] });
+    } else if(q.tab === 3){
+      const A = R.A, B = R.B, mA = mshow(A.m), mB = mshow(B.m), sA = show(A.sd, dp), sB = show(B.sd, dp);
+      const an = R.an, bn = R.bn, win = R.cons === "A" ? an : bn;
+      add("plots", "Two dot plots, one scale", "Both datasets on the same number line, so they can be compared.");
+      if(S.set.pred) add("guess", "Predict first", "Which looks more spread out? Choose one.", { live:true });
+      add("means", "The means", R.same ? `Both means are ${HIDE("v:mean", mA.s)}: on average they are the same.` :
+        `${an}: mean ${HIDE("v:meanA", mA.s)}. ${bn}: mean ${HIDE("v:meanB", mB.s)}. On average ${R.high === "A" ? an : bn} is higher.`,
+        { dur:1400, w:[`<span class="wt">${an}</span>mean ${mA.eq} ${NUM(HIDE("v:meanA", mA.s))}`, `<span class="wt">${bn}</span>mean ${mB.eq} ${NUM(HIDE("v:meanB", mB.s))}`] });
+      add("sds", "The standard deviations", `${an}: σ ${sA.eq} ${HIDE("v:sdA", sA.s)}. ${bn}: σ ${sB.eq} ${HIDE("v:sdB", sB.s)}. The smaller standard deviation means the data is closer to its mean, so ${win} is more consistent.`, { dur:1500, dyn:"sds",
+        w:[`<span class="wt">${an}</span>${SIG} ${sA.eq} ${NU(HIDE("v:sdA", sA.s), R.u)}`, `<span class="wt">${bn}</span>${SIG} ${sB.eq} ${NU(HIDE("v:sdB", sB.s), R.u)}`] });
+      if(S.set.sent){
+        add("say", "Say it in a sentence", "Click each gap to choose the word that fits.", { live:true });
+        add("sent", "The sentence", R.same ? "The means say which is higher on average (here, neither). The standard deviations say which is more consistent." : "The means say which is higher on average. The standard deviations say which is more consistent.",
+          { dur:1100, w:[{ sentence:true }] });
+      }
+    } else {
+      const ms = mshow(R.m), m = HIDE("v:mean", ms.s), sd = show(R.sd, dp), sds = HIDE("v:sd", sd.s), avg = mshow(R.avg);
+      const big = R.dev.reduce((b, d) => Math.abs(d) > Math.abs(b) ? d : b, 0);
+      add("mean", "The mean", `Add the values and share the total equally: ${vs(R.tot)} ÷ ${R.n} ${ms.eq} ${m}.`, { w:[`mean = ${NUM(vs(R.tot))} ÷ ${R.n} ${ms.eq} ${NUM(m)}`] });
+      add("dev", "The deviations", `Each value take away the mean: ${listJoin(R.dev.map(devStr), ", ")}. They add to 0, so we can't just average them.`,
+        { dur:1400, w:[`deviations: ${R.dev.map(devStr).join(", ")}`] });
+      add("sq", "Square each one", `Square each deviation: draw a square with that side. Squaring makes every one positive, and makes a far value count much more: (${devStr(big)})² = ${vs(big * big)}.`,
+        { dur:2000, w:[`squares: ${R.sq.map(vs).join(", ")}`] });
+      add("tot", "Add them up", `The squares add to ${vs(R.sqTot)}.`, { dur:900, w:[`${listJoin(R.sq.map(vs))} = ${NUM(vs(R.sqTot))}`] });
+      add("share", "Share them out equally", `Share ${vs(R.sqTot)} equally between the ${R.n} values: ${vs(R.sqTot)} ÷ ${R.n} ${avg.eq} ${avg.s} each.`,
+        { dur:1700, w:[`${NUM(vs(R.sqTot))} ÷ ${R.n} ${avg.eq} ${NUM(avg.s)}`] });
+      add("side", "Its side is the standard deviation", `A square with area ${avg.s} has side √${avg.s} ${sd.eq} ${sds}: the standard deviation. Mark it either side of the mean.`,
+        { dur:1900, w:[`${SIG} = ${RAD(avg.s)} ${sd.eq} ${NU(sds, R.u)}`] });
+      if(S.set.tech){
+        const sx = show(R.sx, dp);
+        add("tech", "With digital tools", `A spreadsheet's STDEV.P, or a calculator's σx, does all of this in one go: ${sds}. A calculator's sx divides by ${R.n - 1} instead of ${R.n} and gives ${sx.s}: that one is for samples, met in Stage 6.`,
+          { dur:1200, w:[`<span class="fn">=STDEV.P(A1:${String.fromCharCode(64 + Math.min(R.n, 26))}1)</span> → ${NUM(sds)}`, { note:`calculator: σx ${sd.eq} ${sds} (not sx ${sx.eq} ${sx.s})` }] });
+      }
+      if(S.set.z){
+        const far = R.s[R.n - 1], gap = r10(far - R.m), z = show(gap / R.sd, 2);
+        add("z", "How many σ from the mean?", `${vs(far)} is ${vs(gap)} above the mean: ${vs(gap)} ÷ ${sds} ${z.eq} ${z.s} standard deviations.`,
+          { dur:1300, w:[`${NUM(vs(gap))} ÷ ${NUM(sds)} ${z.eq} ${NUM(z.s)}`] });
+      }
+    }
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = [];
+    ST.forEach((s, i) => s.w.forEach(h => WL.push(typeof h === "string" ? { h, s:i } : h.note ? { h:h.note, s:i, cls:"noteL" } : h.live ? { live:true, s:i } : { sentence:true, s:i })));
+  }
+  /* the tips that depend on where the class put its guess */
+  function tipOf(s){
+    const R = S.R, dp = DP();
+    if(s.dyn === "letgo"){
+      const g = S.guess == null ? guessDefault() : S.guess, tq = torque(S.q.data, g);
+      if(Math.abs(tq) < 1e-6) return "It balances: the guess is the balance point.";
+      const dir = tq > 0 ? "right" : "left";
+      return `It tips to the ${dir}: the dots pull harder on the ${dir} of ${vs(g)}. The balance point is further ${dir}.`;
+    }
+    if(s.dyn === "sd" && S.set.pred && S.gw != null){
+      const sd = show(R.sd, dp);
+      return s.tip + ` Our guess was ${vs(S.gw)}: ` + (Math.abs(S.gw - R.sd) <= R.sd * .2 ? "close." : S.gw > R.sd ? "a little more than σ." : "a little less than σ.");
+    }
+    if(s.dyn === "sds" && S.set.pred && S.vote){
+      const R2 = S.R, more = R2.cons === "A" ? "B" : "A", ok = S.vote === more;
+      return s.tip + (ok ? " Our prediction was right." : " Compare with our prediction.");
+    }
+    return s.tip;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h20"/><path d="M12 11l-3.5 7h7z"/><circle cx="5" cy="8" r="1.6"/><circle cx="9" cy="8" r="1.6"/><circle cx="18" cy="8" r="1.6"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20"/><rect x="7" y="6" width="10" height="9" rx="1" fill="currentColor" opacity=".22"/><path d="M12 4v13"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20M2 19h20"/><circle cx="12" cy="6" r="1.4"/><circle cx="4" cy="16" r="1.4"/><circle cx="20" cy="16" r="1.4"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="8" height="8" rx=".8"/><rect x="13" y="15" width="4" height="4" rx=".6"/><path d="M3 6h18"/></svg>`
+  };
+  const TAG = { 1:"The mean", 2:"Standard deviation", 3:"Compare", 4:"Work it out" };
+  const chips = a => a.map(x => `<span class="chip">${vs(x)}</span>`).join("");
+  function cardParts(){
+    const q = S.q, R = S.R;
+    const what = q.num && !q.own ? `These ${R.n || R.A.n} numbers` : R.c.t(R.n || R.A.n);
+    const unit = R.u ? `<div class="qUnit">in ${R.u === "°C" ? "degrees Celsius (°C)" : R.u}</div>` : "";
+    if(q.tab === 3){
+      const head = q.num && !q.own ? "Two sets of numbers" : R.c.t(R.A.n);
+      return { t:"Which is more consistent?", s:"Compare the means and the standard deviations", slot:head + `<div class="qData"><span class="who">${R.an}</span>${chips(q.A)}<span class="who">${R.bn}</span>${chips(q.B)}</div>` + unit, word:true,
+        note:"Which is higher on average, and which is more consistent?" };
+    }
+    const T = { 1:["Where does it balance?", "The mean as a balance point", "Where would a number line with these dots on it balance?"],
+      2:["How spread out is it?", "A typical distance from the mean", "About how far is a typical value from the mean?"],
+      4:["How is σ worked out?", "Square, share, take the side", "Work out the standard deviation step by step."] }[q.tab];
+    return { t:T[0], s:T[1], slot:what + `<div class="qData">${chips(q.data)}</div>` + unit, word:true, note:T[2] };
+  }
+
+  /* =====================================================================
+     THE BOARD
+     A frame is a list of keyed sprites; between steps, sprites with the same key glide, new ones fade in and
+     old ones fade out, so Back plays every move in reverse. Values sit on a number line whose window (the
+     camera) is a sprite too. In tab 1 the number line is a beam that tips about its support.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16, x0:30, w:740, cam:{ L:0, R:10 }, dots:[] };
+  const COL = { dot:"#2563eb", mean:"#c2410c", med:"#15803d", sd:"#7c3aed", est:"#db2777", ink:"#0f172a", muted:"#64748b", soft:"#94a3b8",
+    line:"#334155", beam:"#475569", faint:"#cbd5e1", ans:"#15803d" };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(320, w.clientWidth), H = Math.max(260, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 22), 11, 27) * fz;
+    G.x0 = Math.max(G.u * 1.6, W * .05); G.w = W - 2 * G.x0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const X = v => G.x0 + (v - G.cam.L) / (G.cam.R - G.cam.L) * G.w;
+  const PPU = () => G.w / (G.cam.R - G.cam.L);
+  const BT = () => G.u * .42;
+
+  /* ---------------- text: ^{…} index, [o]…[/] orange, [p] purple, [g] green, [b] blue, [m] muted, [e] pink ---------------- */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CC = { o:COL.mean, p:COL.sd, g:COL.med, b:COL.dot, m:COL.soft, e:COL.est, k:COL.ink };
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "";
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = col ? ` fill="${CC[col]}"` : "";
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && /^\[[opgbmek]\]/.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const visLen = s => String(s).replace(/\^\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .66))).replace(/\[[opgbmek/]\]/g, "").length;
+  const txW = (s, fs, cls) => visLen(s) * fs * (cls === "ui" ? .58 : .53);
+
+  /* ---------------- the window on the number line ---------------- */
+  function camFor(vals, minW){
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = Math.max(1, (hi - lo) * .1);
+    lo -= pad; hi += pad;
+    const mw = minW || 8;
+    if(hi - lo < mw){ const c = (lo + hi) / 2; lo = c - mw / 2; hi = c + mw / 2; }
+    return { L:Math.floor(lo), R:Math.ceil(hi) };
+  }
+  /* each dot's stack level: equal values pile up in the order they come */
+  function stacks(a){ const seen = {}; return a.map(x => { const k = String(r10(x)); const l = seen[k] || 0; seen[k] = l + 1; return l; }); }
+  const maxStack = a => Math.max(...stacks(a)) + 1;
+  function dotR(ppu, levels, room){ return clamp(Math.min(ppu * .42, G.u * .62, room / (levels * 2.2)), 3, 24); }
+  /* the beam's tilt, in degrees: the dots' pull either side of the support, as a share of the most it could be */
+  function torque(a, f){ return r10(sum(a.map(x => x - f))); }
+  function tiltOf(a, f, cam){ const t = torque(a, f), most = a.length * (cam.R - cam.L) / 2; return clamp(t / most * 30, -9, 9); }
+  const guessDefault = () => { const s = S.R; return Math.round((s.min + s.max)) / 2; };
+
+  /* ---------------- tab 1: the balance point ---------------- */
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  function vPlan(top0, lift){
+    const u = G.u, bt = BT();
+    const beamY = G.H - u * 3.05 - (lift || 0);
+    return { top:top0 || 0, labY:(top0 || 0) + u * 1.05, beamY, beamTop:beamY - bt / 2 };
+  }
+  function scene1(k){
+    const q = S.q, R = S.R, u = G.u, sp = [];
+    const farOn = atS(k, "far"), D = farOn ? R.F : R, data = D.a;
+    const cam = S.camLock || (farOn ? camFor(R.F.a.concat(R.a)) : camFor(R.a));
+    sp.push({ t:"cam", k:"cam", L:cam.L, R:cam.R });
+    const ppu = G.w / (cam.R - cam.L), P = vPlan(0, u * 1.1), lev = stacks(data), ml = Math.max(...lev) + 1;
+    const r = dotR(ppu, ml, (P.beamTop - P.labY) * .42), dH = ml * 2.2 * r;
+    const level = atS(k, "bal");
+    const g = S.guess == null ? guessDefault() : S.guess;
+    const fx = level ? D.m : g;
+    let ang = level || !atS(k, "letgo") ? 0 : tiltOf(data, g, cam);
+    if(ang){
+      /* the end that sinks must stay on the board */
+      const gx = G.x0 + (g - cam.L) * ppu, far = Math.max(gx - (G.x0 - u * .5), (G.x0 + G.w + u * .5) - gx);
+      const room = Math.max(u * .5, G.H - P.beamY - BT() - u * .25), mx = Math.atan(room / far) * 180 / Math.PI;
+      ang = clamp(ang, -mx, mx);
+    }
+    sp.push({ t:"beam", k:"beam", y:P.beamY, fx, ang, u:R.u });
+    sp.push({ t:"ground", k:"ground", y:P.beamY + BT() / 2 + u * 1.45 });
+    /* held level at both ends until we let go */
+    if(!atS(k, "letgo")) sp.push({ t:"sup", k:"sup", y:P.beamY });
+    if(atS(k, "guess")) sp.push({ t:"tri", k:"gtri", ex:g, y:P.beamY, c:COL.est, o:level ? .3 : 1, z:0 });
+    if(level) sp.push({ t:"tri", k:"ftri", ex:D.m, y:P.beamY, c:COL.mean, z:0 });
+    if(isS(k, "guess") || isS(k, "letgo")) sp.push({ t:"tx", k:"glab", ex:g, y:P.labY + u * .2, h:`our guess: ${vs(g)}`, fs:u * .82, cls:"ui", c:COL.est, z:2 });
+    /* the dots */
+    data.forEach((x, i) => sp.push({ t:"dot", k:"d" + i, ex:x, y:P.beamTop - r - lev[i] * 2.2 * r, r, rot:1 }));
+    if(level){
+      const ms = mshow(D.m);
+      sp.push({ t:"vl", k:"mline", ex:D.m, y1:P.labY + u * .45, y2:P.beamTop, c:COL.mean, dash:"5 5", z:0 });
+      sp.push({ t:"tx", k:"mlab", ex:D.m, y:P.labY, h:atS(k, "mean") ? `mean ${HIDE("v:mean", ms.s)}` : `balance point ${HIDE("v:mean", ms.s)}`, fs:u * .92, cls:"ui", c:COL.mean, z:2, side:0 });
+    }
+    if(farOn && S.set.med){
+      const md = mshow(R.md);
+      sp.push({ t:"vl", k:"medline", ex:R.md, y1:P.labY + u * .45, y2:P.beamTop, c:COL.med, dash:"2 4", z:0 });
+      sp.push({ t:"tx", k:"medlab", ex:R.md, y:P.labY, h:`median ${md.s}`, fs:u * .92, cls:"ui", c:COL.med, z:2 });
+    }
+    /* the arrows: one row each, then lined up left and right */
+    const showArr = atS(k, "arrows") && !(farOn && !atS(k, "zero"));
+    if(showArr){
+      const order = D.a.map((x, i) => i).filter(i => Math.abs(D.dev[i]) > 1e-9).sort((a, b) => D.a[a] - D.a[b]);
+      const top = P.labY + u * 1.0, bot = P.beamTop - dH - u * .8, rowH = Math.min(u * 1.05, Math.max(u * .55, (bot - top) / Math.max(1, order.length)));
+      const chainY = P.beamTop - dH - u * .9, lined = atS(k, "line");
+      const chainL = order.filter(i => D.dev[i] < 0).sort((a, b) => D.dev[a] - D.dev[b]), chainR = order.filter(i => D.dev[i] > 0).sort((a, b) => D.dev[b] - D.dev[a]);
+      /* lined up end to end from the balance point; shrunk (the same for both sides) when they would run off the line */
+      const half = sum(chainR.map(i => D.dev[i])) || 1, mX = X(D.m);
+      const roomL = (mX - (G.x0 - u * .2)) / ppu, roomR = ((G.x0 + G.w + u * .2) - mX) / ppu;
+      const sc = Math.min(1, roomL / half, roomR / half);
+      let accL = D.m, accR = D.m;
+      const pos = {};
+      chainL.forEach(i => { pos[i] = [accL, accL + D.dev[i] * sc]; accL += D.dev[i] * sc; });
+      chainR.forEach(i => { pos[i] = [accR, accR + D.dev[i] * sc]; accR += D.dev[i] * sc; });
+      if(lined && sc < .985) sp.push({ t:"tx", k:"shrunk", x:G.x0, a:"start", y:G.H - u * .35, h:`(drawn at ${Math.round(sc * 100)}% size to fit)`, fs:u * .62, cls:"ui", c:COL.muted, z:2 });
+      order.forEach((i, j) => {
+        const y = lined ? chainY : top + j * rowH + rowH * .5;
+        const [e1, e2] = lined ? pos[i] : [D.m, D.a[i]];
+        sp.push({ t:"arr", k:"a" + i, ex1:e1, ex2:e2, y, lab:lined ? vs(Math.abs(D.dev[i])) : "", rot:1 });
+      });
+      if(lined){
+        const lS = mshow(sum(chainL.map(i => -D.dev[i]))).s, rS = mshow(sum(chainR.map(i => D.dev[i]))).s;
+        sp.push({ t:"tx", k:"lsum", ex:accL, y:chainY - u * 1.75, h:`left ${lS}`, fs:u * .86, cls:"ui", c:COL.sd, a:"start", z:2 });
+        sp.push({ t:"tx", k:"rsum", ex:accR, y:chainY - u * 1.75, h:`right ${rS}`, fs:u * .86, cls:"ui", c:COL.sd, a:"end", z:2 });
+        if(atS(k, "zero")) sp.push({ t:"tx", k:"zsum", ex:D.m, y:chainY - u * 2.95, h:`${MINUS}${lS} + ${rS} = 0`, fs:u * 1.05, cls:"mt", c:COL.ink, z:2 });
+      }
+    }
+    if(farOn){
+      const f = R.far;
+      sp.push({ t:"ring", k:"farring", ex:f.v, y:P.beamTop - r - lev[f.i] * 2.2 * r, r:r * 1.55, c:COL.est, rot:1, o:atS(k, "zero") ? 0 : 1 });
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 2: the typical distance ---------------- */
+  function scene2(k){
+    const R = S.R, u = G.u, sp = [], data = R.a, play = atS(k, "play");
+    const cam = S.camLock || camFor(data.concat(R.m - R.sd, R.m + R.sd));
+    sp.push({ t:"cam", k:"cam", L:cam.L, R:cam.R });
+    const ppu = G.w / (cam.R - cam.L), P = vPlan(play ? Math.max(u * 2.6, (G.playH || 0) + u * .5) : 0), lev = stacks(data), ml = Math.max(...lev) + 1;
+    const r = dotR(ppu, ml, (P.beamTop - P.labY) * .36), dH = ml * 2.2 * r;
+    const ms = mshow(R.m), stackTop = P.beamTop - dH;
+    sp.push({ t:"beam", k:"beam", y:P.beamY, fx:R.m, ang:0, u:R.u });
+    sp.push({ t:"ground", k:"ground", y:P.beamY + BT() / 2 + u * 1.45 });
+    sp.push({ t:"tri", k:"ftri", ex:R.m, y:P.beamY, c:COL.mean, z:0 });
+    sp.push({ t:"vl", k:"mline", ex:R.m, y1:P.labY + u * .45, y2:P.beamTop, c:COL.mean, dash:"5 5", z:0 });
+    sp.push({ t:"tx", k:"mlab", ex:R.m, y:P.labY, h:`mean ${HIDE("v:mean", ms.s)}`, fs:u * .92, cls:"ui", c:COL.mean, z:2 });
+    const showSd = atS(k, "sd"), inS = atS(k, "inside");
+    data.forEach((x, i) => {
+      const out = inS && Math.abs(x - R.m) > R.sd + 1e-9;
+      sp.push({ t:"dot", k:"d" + i, ex:x, y:P.beamTop - r - lev[i] * 2.2 * r, r, o:out ? .3 : 1, rot:1 });
+    });
+    if(showSd){
+      const sd = show(R.sd, DP());
+      sp.push({ t:"band", k:"band", ex1:R.m - R.sd, ex2:R.m + R.sd, y1:stackTop - u * .45, y2:P.beamTop, z:0 });
+      sp.push({ t:"tx", k:"sdlab", ex:R.m, y:stackTop - u * .8, h:`σ ${sd.eq} ${HIDE("v:sd", sd.s)}`, fs:u * .95, cls:"mt", c:COL.sd, z:2 });
+    }
+    if(inS && !play) sp.push({ t:"tx", k:"inlab", ex:R.m + R.sd, y:stackTop - u * .8, h:`${R.inside} of ${R.n} inside`, fs:u * .82, cls:"ui", c:COL.sd, a:"start", dx:u * .5, z:2 });
+    if(atS(k, "guess")){
+      const gw = S.gw == null ? gwDefault() : S.gw;
+      const y = stackTop - u * (showSd ? 2.0 : 1.2);
+      sp.push({ t:"brk", k:"gbrk", ex1:R.m - gw, ex2:R.m + gw, y, c:COL.est, lab:`our guess: ${vs(gw)}`, o:play ? 0 : 1, z:2 });
+    }
+    if(atS(k, "dist") && !showSd){
+      const order = data.map((x, i) => i).filter(i => Math.abs(R.dev[i]) > 1e-9).sort((a, b) => data[a] - data[b]);
+      const top = P.labY + u * 1.0, bot = stackTop - u * 2.2, rowH = Math.min(u * 1.05, Math.max(u * .5, (bot - top) / Math.max(1, order.length)));
+      order.forEach((i, j) => sp.push({ t:"arr", k:"a" + i, ex1:R.m, ex2:data[i], y:top + j * rowH + rowH * .5, lab:vs(Math.abs(R.dev[i])), rot:1 }));
+    }
+    return sp;
+  }
+  const gwDefault = () => Math.max(.5, Math.round((S.R.max - S.R.min) / 6 * 2) / 2);
+
+  /* ---------------- tab 3: two datasets on one scale ---------------- */
+  function scene3(k){
+    const R = S.R, u = G.u, sp = [];
+    const cam = camFor(R.A.a.concat(R.B.a));
+    sp.push({ t:"cam", k:"cam", L:cam.L, R:cam.R });
+    const ppu = G.w / (cam.R - cam.L), sent = atS(k, "say"), vote = isS(k, "guess");
+    const top = vote ? u * 2.9 : u * .3, bottom = G.H - (sent ? u * 6.4 : u * .2), rowH = (bottom - top) / 2;
+    const lv = [stacks(R.A.a), stacks(R.B.a)], ml = Math.max(...lv[0], ...lv[1]) + 1;
+    const rows = [["A", R.A, R.an], ["B", R.B, R.bn]];
+    const r = dotR(ppu, ml, Math.max(u * .9, Math.min(rowH * .42, rowH - u * 4.5)));
+    rows.forEach(([key, D, name], j) => {
+      const rt = top + j * rowH, beamY = rt + rowH - u * 2.75, beamTop = beamY - BT() / 2, dH = ml * 2.2 * r, stackTop = beamTop - dH;
+      sp.push({ t:"beam", k:"beam" + key, y:beamY, fx:D.m, ang:0, u:R.u, small:true });
+      sp.push({ t:"tx", k:"name" + key, x:G.x0, y:rt + u * 1.0, h:name, fs:u * .95, cls:"ui", c:COL.ink, a:"start", z:2, fixed:1 });
+      D.a.forEach((x, i) => sp.push({ t:"dot", k:"d" + key + i, ex:x, y:beamTop - r - lv[j][i] * 2.2 * r, r }));
+      if(atS(k, "means")){
+        const ms = mshow(D.m);
+        sp.push({ t:"tri", k:"ftri" + key, ex:D.m, y:beamY, c:COL.mean, s:.8, z:0 });
+        sp.push({ t:"vl", k:"mline" + key, ex:D.m, y1:stackTop - u * .9, y2:beamTop, c:COL.mean, dash:"5 5", z:0 });
+        sp.push({ t:"tx", k:"mlab" + key, ex:D.m, y:stackTop - u * 1.1, h:`mean ${HIDE("v:mean" + key, ms.s)}`, fs:u * .82, cls:"ui", c:COL.mean, z:2, avoidName:txW(name, u * .95, "ui") });
+      }
+      if(atS(k, "sds")){
+        const sd = show(D.sd, DP());
+        sp.push({ t:"band", k:"band" + key, ex1:D.m - D.sd, ex2:D.m + D.sd, y1:stackTop - u * .3, y2:beamTop, z:0 });
+        sp.push({ t:"tx", k:"sdlab" + key, ex:D.m + D.sd, y:stackTop - u * .45, h:`σ ${sd.eq} ${HIDE("v:sd" + key, sd.s)}`, fs:u * .82, cls:"mt", c:COL.sd, a:"start", dx:u * .35, z:2 });
+      }
+    });
+    return sp;
+  }
+
+  /* ---------------- tab 4: square, share, take the side ---------------- */
+  /* the plot sits at the top; below it one workspace holds the deviations, which then drop and grow into squares */
+  function plan4(){
+    const R = S.R, u = G.u, n = R.n, gap = u * .55;
+    const absD = R.dev.map(Math.abs), sumAbs = sum(absD), es = Math.sqrt(R.avg), maxSide = Math.max(Math.max(...absD), es, .5);
+    const labY = u * 1.05, dotsRoom = u * 3.4;
+    const beamY = labY + u * .9 + dotsRoom + BT() / 2, beamTop = beamY - BT() / 2;
+    const wsTop = beamY + u * 2.7, trayY = G.H - u * 1.55, trayH = Math.max(u * 2, trayY - wsTop - u * 1.5);
+    const rangeW = Math.max(8, R.max - R.min + 2);
+    /* each square gets a slot at least wide enough for its caption, so two 0² squares never sit on each other */
+    const capMin = u * 2.1;
+    let ppu = Math.max(4, Math.min(G.w / rangeW, trayH / maxSide, (G.w - (n - 1) * gap) / Math.max(sumAbs, n * es, 1)));
+    const fits = p => sum(absD.map(a => Math.max(a * p, capMin))) + (n - 1) * gap <= G.w;
+    for(let t = 0; t < 40 && ppu > 4 && !fits(ppu); t++) ppu *= .95;
+    const c = (R.min + R.max) / 2, half = G.w / ppu / 2;
+    const rowH = Math.min(u * 1.0, Math.max(u * .55, (trayY - wsTop - u * 1.2) / Math.max(1, n)));
+    return { gap, capMin, labY, dotsRoom, beamY, beamTop, wsTop, trayY, rowH, ppu, es, cam:{ L:c - half, R:c + half } };
+  }
+  function scene4(k){
+    const R = S.R, u = G.u, sp = [], P = plan4(), n = R.n;
+    sp.push({ t:"cam", k:"cam", L:P.cam.L, R:P.cam.R });
+    const lev = stacks(R.a), ml = Math.max(...lev) + 1, r = dotR(P.ppu, ml, P.dotsRoom), stackTop = P.beamTop - ml * 2.2 * r;
+    const ms = mshow(R.m), sd = show(R.sd, DP()), avg = mshow(R.avg);
+    sp.push({ t:"beam", k:"beam", y:P.beamY, fx:R.m, ang:0, u:R.u });
+    sp.push({ t:"tri", k:"ftri", ex:R.m, y:P.beamY, c:COL.mean, s:.85, z:0 });
+    sp.push({ t:"vl", k:"mline", ex:R.m, y1:P.labY + u * .45, y2:P.beamTop, c:COL.mean, dash:"5 5", z:0 });
+    sp.push({ t:"tx", k:"mlab", ex:R.m, y:P.labY, h:`mean ${HIDE("v:mean", ms.s)}`, fs:u * .92, cls:"ui", c:COL.mean, z:2 });
+    const zOn = atS(k, "z");
+    R.a.forEach((x, i) => sp.push({ t:"dot", k:"d" + i, ex:x, y:P.beamTop - r - lev[i] * 2.2 * r, r, o:zOn && x !== R.max ? .35 : 1 }));
+    /* the deviations, one row each (sorted by value); the tray holds the squares in the same order */
+    const order = R.a.map((x, i) => i).sort((a, b) => R.a[a] - R.a[b] || a - b);
+    const sides = order.map(i => Math.abs(R.dev[i]));
+    const slot = sides.map(s => Math.max(s * P.ppu, P.capMin));
+    const tw = sum(slot) + (n - 1) * P.gap;
+    let tx0 = G.x0 + (G.w - tw) / 2;
+    const tray = {}; order.forEach((i, j) => { const w = sides[j] * P.ppu; tray[i] = tx0 + (slot[j] - w) / 2 - (w < 1.5 ? 1 : 0); tx0 += slot[j] + P.gap; });
+    const ew = n * P.es * P.ppu + (n - 1) * P.gap;
+    let ex0 = G.x0 + (G.w - ew) / 2;
+    const eq = {}; order.forEach(i => { eq[i] = ex0; ex0 += P.es * P.ppu + P.gap; });
+    const mid = order[Math.floor((n - 1) / 2)];
+    const inTray = atS(k, "sq"), shared = atS(k, "share"), sideOn = atS(k, "side"), tech = atS(k, "tech");
+    order.forEach((i, j) => {
+      if(!atS(k, "dev")) return;
+      const d = R.dev[i], y = P.wsTop + u * .5 + j * P.rowH + P.rowH * .5;
+      sp.push({ t:"arr", k:"a" + i, ex1:R.m, ex2:R.a[i], y, lab:d === 0 ? "" : devStr(d), o:inTray ? 0 : 1, sm:1 });
+      const x1 = Math.min(R.m, R.a[i]), base = { t:"sq", k:"sq" + i, z:2 };
+      if(!inTray) sp.push(Object.assign(base, { x:G.x0 + (x1 - P.cam.L) * P.ppu, yb:y, side:Math.abs(d), hf:0, o:0 }));
+      else if(!shared) sp.push(Object.assign(base, { x:tray[i], yb:P.trayY, side:Math.abs(d), hf:1, lab:vs(R.sq[i]), lab2:`(${devStr(d)})²`, o:tech ? 0 : 1 }));
+      else sp.push(Object.assign(base, { x:eq[i], yb:P.trayY, side:P.es, hf:1, lab:avg.s, hl:sideOn && i === mid ? 1 : 0, o:tech ? 0 : sideOn && i !== mid ? .45 : 1 }));
+    });
+    const topSq = P.trayY - Math.max(...sides, P.es) * P.ppu;
+    if(atS(k, "tot") && !tech) sp.push({ t:"tx", k:"tot", x:G.W / 2, y:topSq - u * .75, h:shared ? `${vs(R.sqTot)} ÷ ${n} ${avg.eq} ${avg.s} each` : `total ${vs(R.sqTot)}`, fs:u * .95, cls:"ui", c:COL.sd, z:2 });
+    const sx = eq[mid];
+    if(sideOn){
+      /* the side of the average square is σ: it lifts onto the number line, from the mean */
+      sp.push({ t:"band", k:"band", ex1:R.m - R.sd, ex2:R.m + R.sd, y1:stackTop - u * .35, y2:P.beamTop, z:0 });
+      sp.push({ t:"seg", k:"sig", x1:X2(R.m, P), x2:X2(R.m + R.sd, P), y:P.beamTop - u * .02, c:COL.sd, sw:u * .3, z:2 });
+      sp.push({ t:"tx", k:"siglab", ex:R.m + R.sd, y:stackTop - u * .6, h:`σ ${sd.eq} ${HIDE("v:sd", sd.s)}`, fs:u * .95, cls:"mt", c:COL.sd, a:"start", dx:u * .3, z:2 });
+      if(!tech) sp.push({ t:"seg", k:"sigsq", x1:sx, x2:sx + P.es * P.ppu, y:P.trayY + u * .05, c:COL.sd, sw:u * .3, z:2 });
+    } else if(shared) sp.push({ t:"seg", k:"sig", x1:sx, x2:sx + P.es * P.ppu, y:P.trayY + u * .05, c:COL.sd, sw:u * .3, z:2, o:0 });
+    if(zOn){
+      const far = R.max;
+      sp.push({ t:"arr", k:"zarr", ex1:R.m, ex2:far, y:P.wsTop + u * .9, lab:`${vs(r10(far - R.m))} = ${show((far - R.m) / R.sd, 2).s} σ`, c:COL.est, z:2 });
+    }
+    return sp;
+  }
+  const X2 = (v, P) => G.x0 + (v - P.cam.L) * P.ppu;
+
+  function sceneAt(k){
+    const q = S.q;
+    if(!q) return [];
+    return q.tab === 1 ? scene1(k) : q.tab === 2 ? scene2(k) : q.tab === 3 ? scene3(k) : scene4(k);
+  }
+
+  /* ---------------- blending ---------------- */
+  const NUMK = ["x", "y", "x1", "x2", "y1", "y2", "ex", "ex1", "ex2", "r", "o", "fs", "sw", "side", "hf", "yb", "fx", "ang", "s", "dx"];
+  function blend(A, B, e, live){
+    const out = [], mapA = new Map(), mapB = new Map();
+    A.forEach(s => mapA.set(s.k, s)); B.forEach(s => mapB.set(s.k, s));
+    const fin = seg(e, .38, 1), fout = 1 - seg(e, 0, .45);
+    A.forEach(a => { if(!mapB.has(a.k)) out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * fout })); });
+    B.forEach(b => {
+      const a = mapA.get(b.k);
+      if(!a){ out.push(Object.assign({}, b, { o:(b.o == null ? 1 : b.o) * fin })); return; }
+      if(live){ out.push(b); return; }
+      const m = Object.assign({}, b);
+      NUMK.forEach(p => { if(typeof a[p] === "number" && typeof b[p] === "number") m[p] = lerp(a[p], b[p], e); });
+      if(a.o == null && typeof b.o === "number") m.o = lerp(1, b.o, e);
+      if(typeof a.o === "number" && b.o == null) m.o = lerp(a.o, 1, e);
+      if(a.h !== b.h && typeof b.h === "string"){ m.h2 = a.h; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  function frame(){
+    const k = S.step, B = sceneAt(k);
+    if(S.chip){
+      const keepR = S.R, keepL = S.camLock; S.R = S.chip.R0; S.camLock = S.chip.lock || null;
+      const A = sceneAt(k); S.R = keepR; S.camLock = keepL;
+      return blend(A, B, ease(clamp(S.chip.t, 0, 1)), false);
+    }
+    if(k === 0 || S.pr >= 1) return B;
+    return blend(sceneAt(k - 1), B, ease(S.pr), false);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function oneText(x, y, h, fs, a, cls, c, op, halo){
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}">${tsp(h)}</text>`;
+  }
+  function arrowHead(x, y, dir, sz, c){ return `<path d="M${(x - dir * sz).toFixed(1)} ${(y - sz * .62).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)} L${(x - dir * sz).toFixed(1)} ${(y + sz * .62).toFixed(1)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  function drawBeam(s, o){
+    const u = G.u, bt = BT() * (s.small ? .85 : 1), y = s.y, cam = G.cam, ppu = PPU();
+    let h = `<g opacity="${o.toFixed(3)}">`;
+    h += `<rect x="${(G.x0 - u * .5).toFixed(1)}" y="${(y - bt / 2).toFixed(1)}" width="${(G.w + u).toFixed(1)}" height="${bt.toFixed(1)}" rx="${(bt / 2).toFixed(1)}" fill="${COL.beam}"/>`;
+    const lab = Math.max(String(Math.round(cam.L)).length, String(Math.round(cam.R)).length);
+    const need = lab * u * .5 + u * .9, CAND = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
+    let ls = 1000; for(const c of CAND) if(c * ppu >= need){ ls = c; break; }
+    const fsl = u * .78, ty = y + bt / 2, lo = clamp(1 - (Math.abs(s.ang || 0) - .25) / 1.2, 0, 1);
+    if(ls > 1 && ppu >= 7){
+      for(let v = Math.ceil(cam.L); v <= Math.floor(cam.R); v++){ if(v % ls === 0) continue; const x = X(v); h += `<line x1="${x.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(ty + u * .28).toFixed(1)}" stroke="${COL.soft}" stroke-width="1.3"/>`; }
+    }
+    const under = (G.tris || []).filter(t => Math.abs(t.y - y) < 1 && t.o > .35);
+    for(let v = Math.ceil(cam.L / ls) * ls; v <= cam.R + 1e-9; v += ls){
+      const x = X(v);
+      h += `<line x1="${x.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(ty + u * .5).toFixed(1)}" stroke="${COL.line}" stroke-width="1.8"/>`;
+      const lw = String(vs(v)).length * fsl * .3 + u * .82;
+      const hide = under.some(t => Math.abs(t.x - x) < lw);
+      if(!hide && lo > .01) h += oneText(x, ty + u * .5 + fsl * 1.05, vs(v), fsl, "middle", "mt", COL.line, lo, true);
+    }
+    if(s.u && lo > .01) h += oneText(G.x0 + G.w + u * .5, ty + u * .5 + fsl * 2.25, s.u, u * .72, "end", "ui", COL.muted, lo, true);
+    return h + `</g>`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u;
+    let xx = s.ex != null ? X(s.ex) : (s.x || 0);
+    switch(s.t){
+      case "beam": return drawBeam(s, o);
+      case "ground": return `<line x1="${(G.x0 - u * .5).toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${(G.x0 + G.w + u * .5).toFixed(1)}" y2="${s.y.toFixed(1)}" stroke="${COL.faint}" stroke-width="2" stroke-linecap="round" opacity="${o.toFixed(3)}"/>`;
+      case "sup": {
+        const bt = BT(), y1 = s.y + bt / 2, y2 = s.y + bt / 2 + u * 1.45, w = u * .7;
+        return `<g opacity="${o.toFixed(3)}" fill="#94a3b8"><rect x="${(G.x0 - u * .45).toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${(y2 - y1).toFixed(1)}" rx="3"/><rect x="${(G.x0 + G.w + u * .45 - w).toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${(y2 - y1).toFixed(1)}" rx="3"/></g>`;
+      }
+      case "tri": {
+        const bt = BT(), sc = s.s || 1, th = u * 1.45 * sc, hw = u * .82 * sc, y = s.y + bt / 2;
+        return `<path d="M${xx.toFixed(1)} ${y.toFixed(1)} L${(xx - hw).toFixed(1)} ${(y + th).toFixed(1)} L${(xx + hw).toFixed(1)} ${(y + th).toFixed(1)} Z" fill="${s.c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "dot": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="${s.c || COL.dot}" stroke="#fff" stroke-width="1.6" opacity="${o.toFixed(3)}"/>`;
+      case "ring": return `<circle cx="${xx.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(1)}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-dasharray="4 3" opacity="${o.toFixed(3)}"/>`;
+      case "vl": return `<line x1="${xx.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${xx.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.c}" stroke-width="2"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      case "arr": {
+        const x1 = X(s.ex1), x2 = X(s.ex2), y = s.y, c = s.c || COL.sd, dir = x2 >= x1 ? 1 : -1, len = Math.abs(x2 - x1);
+        if(len < 1) return "";
+        const hs = Math.min(u * .42, len * .45);
+        let h = `<g opacity="${o.toFixed(3)}"><line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x2 - dir * 1).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="${s.sm ? 2.2 : 2.6}" stroke-linecap="round"/>` + arrowHead(x2, y, dir, hs, c);
+        if(s.lab && len > txW(s.lab, u * .7, "ui") + 4) h += oneText((x1 + x2) / 2, y - u * .28, s.lab, u * .7, "middle", "ui", c, 1, true);
+        return h + `</g>`;
+      }
+      case "band": {
+        const x1 = X(s.ex1), x2 = X(s.ex2);
+        return `<g opacity="${o.toFixed(3)}"><rect x="${Math.min(x1, x2).toFixed(1)}" y="${s.y1.toFixed(1)}" width="${Math.abs(x2 - x1).toFixed(1)}" height="${(s.y2 - s.y1).toFixed(1)}" fill="rgba(124,58,237,.13)"/>` +
+          `<line x1="${x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${COL.sd}" stroke-width="2" stroke-dasharray="6 4"/>` +
+          `<line x1="${x2.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${COL.sd}" stroke-width="2" stroke-dasharray="6 4"/></g>`;
+      }
+      case "dim": return "";
+      case "brk": {
+        const x1 = X(s.ex1), x2 = X(s.ex2), y = s.y, c = s.c, t = u * .42, xm = (x1 + x2) / 2;
+        let h = `<g opacity="${o.toFixed(3)}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M${x1.toFixed(1)} ${(y + t).toFixed(1)} V${y.toFixed(1)} H${x2.toFixed(1)} V${(y + t).toFixed(1)}"/><path d="M${xm.toFixed(1)} ${(y + t).toFixed(1)} V${y.toFixed(1)}"/></g>`;
+        if(s.lab) h += oneText(xm, y - u * .38, s.lab, u * .8, "middle", "ui", c, o, true);
+        return h;
+      }
+      case "seg": {
+        const x1 = s.ex1 != null ? X(s.ex1) : s.x1, x2 = s.ex2 != null ? X(s.ex2) : s.x2;
+        return `<line x1="${x1.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${s.y.toFixed(1)}" stroke="${s.c}" stroke-width="${(s.sw || 4).toFixed(1)}" stroke-linecap="round" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "sq": {
+        const ppu = PPU(), w = s.side * ppu, hgt = w * (s.hf == null ? 1 : s.hf);
+        let h = `<g opacity="${o.toFixed(3)}">`;
+        if(w < 1.5){
+          h += `<circle cx="${(s.x + 1).toFixed(1)}" cy="${s.yb.toFixed(1)}" r="${(u * .16).toFixed(1)}" fill="${COL.sd}"/>`;
+          if(s.lab != null && s.hf > .5) h += oneText(s.x + 1, s.yb - u * .45, s.lab, u * .72, "middle", "ui", COL.sd, 1, true);
+          if(s.lab2 && s.hf > .5) h += oneText(s.x + 1, s.yb + u * 1.0, s.lab2, u * .62, "middle", "mt", COL.muted, 1, true);
+          return h + `</g>`;
+        }
+        h += `<rect x="${s.x.toFixed(1)}" y="${(s.yb - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, hgt).toFixed(1)}" fill="${s.hl ? "rgba(124,58,237,.3)" : "rgba(124,58,237,.14)"}" stroke="${COL.sd}" stroke-width="${s.hl ? 3 : 1.8}"/>`;
+        if(s.lab != null && (s.hf == null || s.hf > .5)){
+          const fs = Math.min(u * .85, w * .5);
+          if(w > u * 1.1) h += oneText(s.x + w / 2, s.yb - hgt / 2 + fs * .35, s.lab, fs, "middle", "ui", "#5b21b6", 1);
+          else h += oneText(s.x + w / 2, s.yb - hgt - u * .3, s.lab, u * .7, "middle", "ui", "#5b21b6", 1, true);
+        }
+        if(s.lab2 && (s.hf == null || s.hf > .5)) h += oneText(s.x + w / 2, s.yb + u * 1.0, s.lab2, Math.min(u * .66, Math.max(u * .5, w * .4)), "middle", "mt", COL.muted, 1, true);
+        return h + `</g>`;
+      }
+      case "tx": {
+        const a = s.a || "middle", cls = s.cls || "mt", fs = s.fs || u;
+        if(!s.h && !s.h2) return "";
+        let x = xx + (s.dx || 0);
+        const wt = txW(s.h || "", fs, cls);
+        if(a === "middle"){
+          let lo = wt / 2 + 4;
+          if(s.avoidName) lo = Math.max(lo, G.x0 + s.avoidName + u * .8 + wt / 2 - 0);
+          x = clamp(x, lo, G.W - wt / 2 - 4);
+        } else if(a === "start") x = Math.min(x, G.W - wt - 4);
+        else if(a === "end") x = Math.max(x, wt + 4);
+        if(s.h2 != null && s.mix != null && s.mix < 1 && s.h2 !== s.h) return oneText(x, s.y, s.h2, fs, a, cls, s.c || COL.ink, o * (1 - seg(s.mix, 0, .5)), true) + oneText(x, s.y, s.h || "", fs, a, cls, s.c || COL.ink, o * seg(s.mix, .5, 1), true);
+        return oneText(x, s.y, s.h, fs, a, cls, s.c || COL.ink, o, true);
+      }
+    }
+    return "";
+  }
+  /* labels at the top (mean, median) push apart when they would overlap */
+  function spreadLabels(sp){
+    const tops = sp.filter(s => s.t === "tx" && (s.k === "mlab" || s.k === "medlab") && (s.o == null || s.o > .05));
+    if(tops.length === 2){
+      const [a, b] = tops, xa = X(a.ex), xb = X(b.ex), wa = txW(a.h || "", a.fs, a.cls), wb = txW(b.h || "", b.fs, b.cls);
+      if(Math.abs(xa - xb) < (wa + wb) / 2 + G.u * .6){
+        const L = xa <= xb ? a : b, Rr = L === a ? b : a;
+        L.a = "end"; L.dx = -G.u * .3; Rr.a = "start"; Rr.dx = G.u * .3;
+      }
+    }
+  }
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame(), cam = sp.find(s => s.t === "cam") || { L:0, R:10 };
+    G.cam = { L:cam.L, R:cam.R };
+    spreadLabels(sp);
+    G.tris = sp.filter(s => s.t === "tri").map(s => ({ x:X(s.ex), y:s.y, o:s.o == null ? 1 : s.o }));
+    const beam = sp.find(s => s.t === "beam" && s.k === "beam");
+    const ang = beam && beam.ang ? beam.ang : 0;
+    let back = "", mid = "", front = "";
+    sp.forEach(s => {
+      if(s.t === "cam") return;
+      const h = renderSprite(s);
+      if(!h) return;
+      if(s.t === "beam" || s.rot) mid += h;
+      else if((s.z || 1) === 0) back += h;
+      else front += h;
+    });
+    const rot = Math.abs(ang) > .01 ? ` transform="rotate(${ang.toFixed(3)} ${X(beam.fx).toFixed(1)} ${beam.y.toFixed(1)})"` : "";
+    const out = back + `<g${rot}>${mid}</g>` + front;
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    /* where each dot is, for picking one up (only while the beam is level) */
+    G.dots = Math.abs(ang) > .01 ? [] : sp.filter(s => s.t === "dot" && /^d\d+$/.test(s.k)).map(s => ({ i:+s.k.slice(1), x:X(s.ex), y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board: choices, the sentence, the spreadsheet ---------------- */
+  function sentenceParts(){
+    const R = S.R, dp = DP(), A = R.A, B = R.B, nm = w => w === "A" ? R.an : R.bn;
+    const sA = show(A.sd, dp), sB = show(B.sd, dp), mA = mshow(A.m), mB = mshow(B.m);
+    const who = [R.an, R.bn];
+    const blanks = R.same ? [{ opts:who, ok:nm(R.cons) }, { opts:["smaller", "bigger"], ok:"smaller" }] :
+      [{ opts:who, ok:nm(R.high) }, { opts:who, ok:nm(R.cons) }, { opts:["smaller", "bigger"], ok:"smaller" }];
+    const consS = R.cons === "A" ? [sA.s, sB.s] : [sB.s, sA.s], hiM = R.high === "A" ? [mA.s, mB.s] : [mB.s, mA.s];
+    const un = R.u ? " " + R.u : "";
+    return { blanks, same:R.same, m:mA.s + un, cons:consS.map(s => s + un), hiM:hiM.map(s => s + un) };
+  }
+  function sentenceHTML(filled){
+    const P = sentenceParts(), picks = S.picks || [];
+    const bl = j => {
+      const b = P.blanks[j];
+      if(filled) return `<span class="bl ok">${b.ok}</span>`;
+      const p = picks[j];
+      const st = p == null ? "" : b.opts[p] === b.ok ? " ok" : " no";
+      return `<button type="button" class="bl${st}" data-act="bl" data-j="${j}" aria-label="Choose a word${p == null ? "" : ", now " + b.opts[p]}">${p == null ? "&nbsp;?&nbsp;" : b.opts[p]}</button>`;
+    };
+    if(P.same) return `Both have a mean of <span class="num">${P.m}</span>. ${bl(0)} is more consistent, because its standard deviation is ${bl(1)}` + (filled ? ` (<span class="num">${P.cons[0]}</span> against <span class="num">${P.cons[1]}</span>).` : ".");
+    return `On average, ${bl(0)} is higher` + (filled ? ` (mean <span class="num">${P.hiM[0]}</span> against <span class="num">${P.hiM[1]}</span>)` : "") + `. ${bl(1)} is more consistent, because its standard deviation is ${bl(2)}` + (filled ? ` (<span class="num">${P.cons[0]}</span> against <span class="num">${P.cons[1]}</span>).` : ".");
+  }
+  function sentenceText(){
+    const P = sentenceParts();
+    if(P.same) return `Both have a mean of ${P.m}. <b>${P.blanks[0].ok}</b> is more consistent, because its standard deviation is smaller (${P.cons[0]} against ${P.cons[1]}).`;
+    return `On average, <b>${P.blanks[0].ok}</b> is higher (mean ${P.hiM[0]} against ${P.hiM[1]}). <b>${P.blanks[1].ok}</b> is more consistent, because its standard deviation is smaller (${P.cons[0]} against ${P.cons[1]}).`;
+  }
+  function playChips(){
+    const R = S.R, c = R.c || {}, k = R.max - R.min >= 30 ? 10 : 3;
+    const capped = v => (c.cap != null && v > c.cap) || (c.floor != null && v < c.floor);
+    const addOk = !R.a.some(x => capped(x + k)), subOk = !R.a.some(x => capped(x - k));
+    const dblOk = !R.a.some(x => capped(x * 2));
+    /* short labels on a narrow board, so the chips stay on one or two rows */
+    const sh = G.W < 640, L = (a, b) => sh ? b : a;
+    let h = `<span class="ovAsk">${L("Try a change:", "Try:")}</span>`;
+    if(addOk) h += `<button type="button" class="ovChip" data-act="add" data-k="${k}" title="Add ${k} to every value">${L(`Add ${k} to every value`, `+${k} each`)}</button>`;
+    else if(subOk) h += `<button type="button" class="ovChip" data-act="add" data-k="${-k}" title="Take ${k} from every value">${L(`Take ${k} from every value`, `${MINUS}${k} each`)}</button>`;
+    if(dblOk) h += `<button type="button" class="ovChip" data-act="dbl" title="Double every value">${L("Double every value", "&times;2 each")}</button>`;
+    h += `<button type="button" class="ovChip" data-act="far" title="Move one value far away">${L("One value far away", "One far")}</button>`;
+    h += `<button type="button" class="ovChip" data-act="same" title="Make every value the same">${L("All the same", "All same")}</button>`;
+    h += `<button type="button" class="ovChip reset" data-act="reset" title="Start again">&#8634;${L(" Start again", "")}</button>`;
+    return h;
+  }
+  function sheetHTML(){
+    const R = S.R, dp = DP(), n = R.n, L = c => String.fromCharCode(65 + c), last = L(n - 1);
+    const sd = show(R.sd, dp), sx = show(R.sx, dp), m = mshow(R.m);
+    let t = `<div class="shBar">Spreadsheet <span class="fx">=STDEV.P(A1:${last}1)</span></div><table><tr><th></th>`;
+    for(let c = 0; c < n; c++) t += `<th>${L(c)}</th>`;
+    t += `</tr><tr><th>1</th>${R.a.map(x => `<td>${vs(x)}</td>`).join("")}</tr>`;
+    const span = Math.max(1, n - 2);
+    t += `<tr><th>2</th><td class="f" colspan="${span}">=AVERAGE(A1:${last}1)</td><td class="res" colspan="${n - span}">${m.s}</td></tr>`;
+    t += `<tr><th>3</th><td class="f" colspan="${span}">=STDEV.P(A1:${last}1)</td><td class="res" colspan="${n - span}">${sd.s}</td></tr></table>`;
+    t += `<div class="calcRow">Calculator, statistics mode: <span class="calcD">σx = ${sd.s}</span> not <span class="calcD dim">sx = ${sx.s}</span></div>`;
+    return t;
+  }
+  function ovFor(k){
+    const q = S.q, id = ST[k] ? ST[k].id : "", u = G.u;
+    if(!q) return null;
+    if(q.tab === 2 && id === "play") return { key:"play", html:`<div class="ovRow">${playChips()}</div>`, style:`left:50%;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 900)}px;`, on:true };
+    if(q.tab === 3 && id === "guess"){
+      const v = S.vote, R = S.R;
+      const c = (key, t) => `<button type="button" class="ovChip${v === key ? " pick" : ""}" data-act="vote" data-v="${key}">${t}</button>`;
+      return { key:"vote", sig:v || "", html:`<div class="ovRow"><span class="ovAsk">Which looks more spread out?</span>${c("A", R.an)}${c("B", R.bn)}${c("same", "About the same")}</div>`,
+        style:`left:50%;top:${(u * .4).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 900)}px;`, on:true };
+    }
+    if(q.tab === 3 && (id === "say" || id === "sent")){
+      const filled = id === "sent", w = Math.min(G.W - u * 1.2, u * 44);
+      return { key:"sent", sig:(filled ? "F" : "B") + (S.picks || []).join(","), html:`<div class="ovCard ovSent" style="--sf:${(u * 1.0).toFixed(1)}px">${sentenceHTML(filled)}</div>`,
+        style:`left:50%;bottom:${(u * .4).toFixed(0)}px;transform:translateX(-50%);width:${w.toFixed(0)}px;`, on:!filled };
+    }
+    if(q.tab === 4 && id === "tech"){
+      const P = plan4();
+      return { key:"sheet", html:`<div class="ovCard ovSheet" style="--shf:${(u * .82).toFixed(1)}px">${sheetHTML()}</div>`, style:`left:50%;top:${(P.wsTop + u * .3).toFixed(0)}px;transform:translateX(-50%);max-width:${(G.W - 12).toFixed(0)}px;`, on:true };
+    }
+    return null;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv");
+    const want = [];
+    const B = ovFor(k), cur = ST[k] || {};
+    const prog = k === 0 ? 0 : S.pr >= 1 ? 1 : ease(S.pr);
+    if(B) want.push([B, seg(prog, .35, 1)]);
+    if(S.pr < 1 && k > 0){ const A = ovFor(k - 1); if(A && (!B || A.key !== B.key)) want.push([A, 1 - seg(prog, 0, .5)]); }
+    const keep = new Set();
+    want.forEach(([o, op]) => {
+      keep.add(o.key);
+      let el = OVS[o.key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[o.key] = el; el.dataset.sig = ""; }
+      const sig = o.html;
+      if(el.dataset.sig !== sig){ el.innerHTML = o.html; el.dataset.sig = sig; }
+      el.style.cssText = o.style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", !!o.on && op > .6);
+      /* the change chips can wrap: the plot moves down by however tall they really are */
+      if(o.key === "play"){ const hh = el.offsetTop + el.offsetHeight; if(Math.abs(hh - (G.playH || 0)) > 2){ G.playH = hh; lastSvg = ""; requestAnimationFrame(() => draw()); } }
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  function liveLine(){ const R = S.R, ms = mshow(R.m), sd = show(R.sd, DP()); return `mean ${ms.eq} ${NUM(ms.s)}, &nbsp;${SIG} ${sd.eq} ${NU(sd.s, R.u)}`; }
+  function rowHTML(x){ return x.live ? liveLine() : x.sentence ? `<span class="sent">${sentenceText()}</span>` : x.h; }
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl ${x.cls || ""}"><span class="eq"></span><span class="wx">${rowHTML(x)}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length + "/" + S.step;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 10, big ? 46 : stacked ? 23 : 24) * fz, 13, big ? 52 : 30);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].filter(c => !c.querySelector(".sent")).map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(12, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom) f = Math.max(11, f * hRoom / hNeed);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    const rows = $("workIn").children;
+    WL.forEach((x, i) => { if(x.live && rows[i]){ const h = liveLine(); const wx = rows[i].querySelector(".wx"); if(wx && wx.dataset.h !== h){ wx.innerHTML = h; wx.dataset.h = h; } } });
+    fitWork();
+    const fin = S.step === lastStep();
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : seg(S.pr, .35, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.visibility = a <= .001 ? "hidden" : "";
+      el.setAttribute("aria-hidden", a <= .001 ? "true" : "false");
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && x.cls !== "noteL") cur = i;
+    });
+    let lastS = -1; WL.forEach(x => { if(x.cls !== "noteL") lastS = Math.max(lastS, x.s); });
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const isAns = x.s === lastS && x.cls !== "noteL";
+      el.classList.toggle("ansL", fin && isAns && S.pr > .3);
+      el.classList.toggle("cur", !(fin && isAns) && i === cur && x.cls !== "noteL");
+    });
+    if(!WL.length) $("workIn").innerHTML = "";
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = ICO[S.q.tab];
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s;
+    $("qTag").textContent = S.q.own ? "Your data" : TAG[S.q.tab];
+    $("qSlot").innerHTML = P.slot;
+    $("qSlot").classList.toggle("word", !!P.word);
+    $("qNote").innerHTML = P.note || "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${tipOf(s)}</span>`; mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : `<span><b>${n}. ${s.t}</b> ${tipOf(s)}</span>`;
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard();
+    renderIntro();
+    renderBoard();
+    renderOverlay();
+    renderWork();
+    renderText();
+    paintCursor();
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.chip){ S.chip.t += dt / (S.chip.dur || 900); if(S.chip.t >= 1) S.chip = null; else busy = true; }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1200) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    S.chip = null;
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    S.chip = null;
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; S.chip = null; const was = S.step; S.step = 0; S.pr = 1; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.chip = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.chip = null; S.camLock = null; S.drag = null;
+    q.orig = (q.data || []).slice();
+    S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.guess = null; S.gw = null; S.vote = null; S.picks = [];
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard();
+    storySig = ""; hintKey = ""; lastSvg = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting or the data changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 20; i++){ q = makeQ(t, S.set["kind" + t] || "mix", { size:S.set.size, ctx:S.set.ctx }); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q || DEFQ[t]());
+  }
+
+  /* =====================================================================
+     HANDS ON THE BOARD: the guess, the dots, the choices
+     ===================================================================== */
+  const curId = () => ST[S.step] ? ST[S.step].id : "";
+  const atRest = () => !S.tw && S.pr >= 1;
+  const guessMode = () => atRest() && curId() === "guess" && (S.q.tab === 1 || S.q.tab === 2) ? S.q.tab : 0;
+  function dragOk(){
+    if(!atRest() || !S.q) return false;
+    const id = curId();
+    if(S.q.tab === 1) return IDX.bal != null && S.step >= IDX.bal;
+    if(S.q.tab === 2) return id !== "guess" && S.step >= 1;
+    return false;
+  }
+  const valAt = px => G.cam.L + (px - G.x0) / G.w * (G.cam.R - G.cam.L);
+  const boardPt = e => { const r = $("boardWrap").getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+  const hitDot = p => { let best = null, bd = 1e9; G.dots.forEach(d => { const dd = Math.hypot(d.x - p.x, d.y - p.y); if(dd < Math.max(d.r * 1.8, 14) && dd < bd){ bd = dd; best = d; } }); return best; };
+  const snapV = v => S.q.data.every(isInt) ? Math.round(v) : Math.round(v * 10) / 10;
+  function limits(){ const c = S.R.c || {}; return { lo:Math.max(Math.ceil(G.cam.L), c.floor != null && !S.q.num ? c.floor : -1e9), hi:Math.min(Math.floor(G.cam.R), c.cap != null && !S.q.num ? c.cap : 1e9) }; }
+  function setGuess(px){
+    const v = valAt(px), R = S.R;
+    if(S.q.tab === 1) S.guess = clamp(Math.round(v * 2) / 2, Math.floor(G.cam.L), Math.ceil(G.cam.R));
+    else S.gw = clamp(Math.round(Math.abs(v - R.m) * 2) / 2, .5, Math.max(1, (G.cam.R - G.cam.L) / 2));
+    draw();
+  }
+  function moveDot(i, px){
+    const L = limits(), v = clamp(snapV(valAt(px)), L.lo, L.hi);
+    if(S.q.data[i] === v) return;
+    S.q.data[i] = v; S.R = derive(S.q); buildSteps(); buildWork(); hintKey = ""; draw();
+  }
+  function paintCursor(){
+    const w = $("boardWrap");
+    w.classList.toggle("aim", !!guessMode());
+    if(!S.drag) w.classList.remove("grabbing");
+  }
+  $("boardWrap").addEventListener("pointerdown", e => {
+    if(e.target.closest(".ov")) return;
+    const p = boardPt(e);
+    if(guessMode()){ S.drag = { guess:true }; setGuess(p.x); $("boardWrap").setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    if(dragOk()){
+      const d = hitDot(p);
+      if(d){ S.drag = { i:d.i }; S.camLock = { L:G.cam.L, R:G.cam.R }; $("boardWrap").classList.add("grabbing"); $("boardWrap").setPointerCapture(e.pointerId); e.preventDefault(); }
+    }
+  });
+  $("boardWrap").addEventListener("pointermove", e => {
+    const p = boardPt(e);
+    if(S.drag){ if(S.drag.guess) setGuess(p.x); else moveDot(S.drag.i, p.x); return; }
+    $("boardWrap").classList.toggle("grab", dragOk() && !!hitDot(p));
+  });
+  function endDrag(){
+    if(!S.drag) return;
+    const was = S.drag; S.drag = null;
+    $("boardWrap").classList.remove("grabbing");
+    if(!was.guess && S.camLock){ const lock = S.camLock; S.camLock = null; S.chip = { R0:S.R, lock, t:0, dur:500 }; rework(); wake(); }
+  }
+  $("boardWrap").addEventListener("pointerup", endDrag);
+  $("boardWrap").addEventListener("pointercancel", endDrag);
+  /* the choices on top of the board */
+  function changeData(nd, dur){
+    S.chip = { R0:S.R, t:0, dur:dur || 950 };
+    S.q.data = nd; S.R = derive(S.q); buildSteps(); buildWork(); hintKey = ""; wake();
+  }
+  $("bOv").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if(!b) return;
+    e.stopPropagation();
+    const act = b.dataset.act, R = S.R;
+    if(act === "vote"){ S.vote = b.dataset.v; draw(); return; }
+    if(act === "bl"){ const j = +b.dataset.j, P = sentenceParts(); S.picks = S.picks || []; S.picks[j] = S.picks[j] == null ? 0 : (S.picks[j] + 1) % P.blanks[j].opts.length; draw(); return; }
+    if(act === "add"){ const k = +b.dataset.k; changeData(R.a.map(x => r10(x + k))); return; }
+    if(act === "dbl"){ changeData(R.a.map(x => r10(x * 2))); return; }
+    if(act === "far"){
+      const c = R.c || {}, w = Math.max(3, R.max - R.min), up = !(c.cap != null && !S.q.num && R.max + w > c.cap);
+      const i = R.a.indexOf(up ? R.max : R.min), nd = R.a.slice();
+      nd[i] = up ? r10(R.max + w) : Math.max(c.floor != null && !S.q.num ? c.floor : -1e9, r10(R.min - w));
+      changeData(nd); return;
+    }
+    if(act === "same"){ changeData(R.a.map(() => R.m)); return; }
+    if(act === "reset"){ changeData(S.q.orig.slice()); return; }
+  });
+
+  /* =====================================================================
+     YOUR OWN DATA
+     ===================================================================== */
+  function parseList(raw, tab){
+    const parts = String(raw || "").replace(/[−–]/g, "-").split(/[\s,;]+/).filter(Boolean);
+    if(!parts.length) return { err:"Type some numbers, separated by commas or spaces." };
+    const a = [];
+    for(const p of parts){
+      const x = Number(p);
+      if(!isFinite(x) || p === "-" ) return { err:`I couldn't read "${p}". Numbers only, please.` };
+      if(Math.abs(x * 10 - Math.round(x * 10)) > 1e-9) return { err:"Use whole numbers or one decimal place." };
+      a.push(Math.round(x * 10) / 10);
+    }
+    const mx = tab === 4 ? 8 : 15;
+    if(a.length < 3) return { err:"At least 3 values, please." };
+    if(a.length > mx) return { err:`At most ${mx} values${tab === 4 ? " (so the squares fit)" : ""}.` };
+    if(Math.max(...a) - Math.min(...a) > 400) return { err:"Keep the values within 400 of each other, so the dot plot is readable." };
+    if(tab === 4 && Math.max(...a) - Math.min(...a) > 30) return { err:"For working it out by hand, keep the values within 30 of each other." };
+    return { a };
+  }
+  function parseOwn(tab){
+    const A = parseList($("ownIn").value, tab);
+    if(A.err) return A;
+    const own = { what:$("ownWhat").value.trim().slice(0, 80), unit:$("ownUnit").value.trim().slice(0, 12) };
+    if(tab === 3){
+      const B = parseList($("ownInB").value, tab);
+      if(B.err) return { err:"The second set: " + B.err.charAt(0).toLowerCase() + B.err.slice(1) };
+      own.a = "A"; own.b = "B";
+      return { q:{ tab:3, kind:"own", own, A:A.a, B:B.a } };
+    }
+    return { q:{ tab, kind:"own", own, data:A.a } };
+  }
+  const OWNEX = { 1:["3, 5, 6, 6, 8, 9, 12", "12 15 15 18 20 22 25"], 2:["4, 1, 7, 5, 3, 10, 6, 4", "20 22 25 25 26 30"], 3:[["12 14 15 15 16 18", "8 11 15 16 19 21"]], 4:["2, 4, 4, 4, 5, 5, 7, 9", "3 5 6 8 8"] };
+  function paintOwn(){
+    const t = S.set.tab;
+    $("ownTitle").textContent = t === 3 ? "Your own two sets of data" : "Your own data";
+    $("ownLabA").textContent = t === 3 ? "The first set (A)" : "The data";
+    $("ownBWrap").hidden = t !== 3;
+    $("ownIn").placeholder = t === 3 ? OWNEX[3][0][0] : OWNEX[t][0];
+    $("ownInB").placeholder = OWNEX[3][0][1];
+    $("ownNote").textContent = t === 4 ? "Up to 8 values, within 30 of each other, so the squares fit." : "Numbers separated by commas or spaces: whole numbers or one decimal place.";
+    $("ownEx").innerHTML = (t === 3 ? OWNEX[3].map((p, j) => `<button type="button" class="chipBtn" data-ex="${j}">${p[0]} | ${p[1]}</button>`) : OWNEX[t].map((e, j) => `<button type="button" class="chipBtn" data-ex="${j}">${e}</button>`)).join("");
+    $("ownMsg").textContent = "";
+  }
+  function openOwn(){
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    paintOwn(); pop.style.left = pop.style.right = ""; pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    if(innerWidth > 700 && pop.getBoundingClientRect().left < 8){ pop.style.right = "auto"; pop.style.left = "0"; }
+    setTimeout(() => $("ownIn").focus(), 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn(S.set.tab);
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    closeOwn(); setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => {
+    e.stopPropagation();
+    const x = e.target.closest("[data-ex]");
+    if(x){ const t = S.set.tab, j = +x.dataset.ex;
+      if(t === 3){ $("ownIn").value = OWNEX[3][j][0]; $("ownInB").value = OWNEX[3][j][1]; } else $("ownIn").value = OWNEX[t][j];
+      $("ownMsg").textContent = ""; $("ownIn").focus(); }
+  });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  ["ownIn", "ownInB"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }));
+  ["ownIn", "ownInB", "ownWhat", "ownUnit"].forEach(id => $(id).addEventListener("input", () => { $("ownMsg").textContent = ""; }));
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* the working opens large */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } });
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1;
+    if(card.clientWidth < 900 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  const OUT = { 1:["MA4-DAT-C-02", "Stage 4: measures of centre (also the start of MA5-DAT-C-01)"], 2:["MA5-DAT-C-01", "Core: standard deviation as a measure of spread"],
+    3:["MA5-DAT-C-01", "Core: compare small datasets using standard deviation"], 4:["MA5-DAT-C-01", "Core: calculate the standard deviation using digital tools"] };
+  function paintKinds(){
+    const t = S.set.tab;
+    $("kindSel").innerHTML = KINDS[t].map(([v, s]) => `<option value="${v}">${s}</option>`).join("");
+    $("kindSel").value = S.set["kind" + t] || "mix";
+    $("predRow").hidden = t === 4; $("farRow").hidden = t !== 1; $("medRow").hidden = t !== 1; $("inRow").hidden = t !== 2;
+    $("sentRow").hidden = t !== 3; $("techRow").hidden = t !== 4; $("zRow").hidden = t !== 4;
+    $("outTag").textContent = OUT[t][0]; $("outTag").title = OUT[t][1];
+  }
+  function paintMode(){
+    [1, 2, 3, 4].forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintKinds();
+  }
+  function setMode(t){ if(![1, 2, 3, 4].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); setQuestion(DEFQ[t]()); }
+  [1, 2, 3, 4].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  [["predToggle", "pred"], ["farToggle", "far"], ["medToggle", "med"], ["inToggle", "inside"], ["sentToggle", "sent"], ["techToggle", "tech"], ["zToggle", "z"]].forEach(([id, key]) => {
+    $(id).checked = !!S.set[key];
+    $(id).addEventListener("change", e => { S.set[key] = e.target.checked; save(); rework(); });
+  });
+  $("kindSel").addEventListener("change", e => { S.set["kind" + S.set.tab] = e.target.value; save(); newQ(); });
+  $("ctxSel").value = S.set.ctx; $("ctxSel").addEventListener("change", e => { S.set.ctx = e.target.value; save(); newQ(); });
+  $("sizeSel").value = S.set.size; $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); newQ(); });
+  $("dpSel").value = String(S.set.dp); $("dpSel").addEventListener("change", e => { S.set.dp = +e.target.value; save(); rework(); });
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "y" || e.key === "Y"){ if(S.step === 0 && $("ownPop").hidden){ next(); setTimeout(openOwn, 0); } else openOwn(); return true; }
+      const gm = guessMode();
+      if(gm && (e.key === "ArrowUp" || e.key === "ArrowDown")){
+        const d = e.key === "ArrowUp" ? .5 : -.5;
+        if(gm === 1){ const g = S.guess == null ? guessDefault() : S.guess; S.guess = clamp(g + d, Math.floor(G.cam.L), Math.ceil(G.cam.R)); }
+        else { const g = S.gw == null ? gwDefault() : S.gw; S.gw = clamp(g + d, .5, Math.max(1, (G.cam.R - G.cam.L) / 2)); }
+        draw(); return true;
+      }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+  paintMode();
+  fitChrome();
+  setQuestion(DEFQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { workFit = ""; hintKey = ""; lastSvg = ""; draw(); });
+
+  window.__SD__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    mean, median, quartiles, sdPop, sdSamp, show, vs, CTX, PAIRS, KINDS, DEFQ, makeQ, derive, okQ, qSig, farOf, pairSets, workSet, oneSet,
+    sceneAt, frame, plan4, sentenceParts, parseList,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, changeData,
+    shell:() => shell
+  };
+})();
+</script>
+</body>
+</html>

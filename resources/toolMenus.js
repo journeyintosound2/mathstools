@@ -172,6 +172,12 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/"
     ]
   },
+  "data": {
+    "name": "Data analysis",
+    "tools": [
+      "/interactive-tools/stage-5/statistics-probability/standard-deviation/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -182,6 +188,13 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/",
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/"
+    ]
+  },
   "/interactive-tools/stage-3/number/addition-compensation/": {
     "related": [
       "/interactive-tools/stage-3/number/partition-splitter/"
@@ -767,6 +780,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/": {
+    "label": "Standard Deviation: How Spread Out?",
+    "small": "The mean as a balance point; σ as a typical distance"
+  },
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": {
+    "label": "Balance point",
+    "small": "Opens on the Balance point tab: MA4-DAT-C-02"
+  },
   "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/": {
     "label": "Absolute and Percentage Error",
     "small": "Half the smallest division, and what percentage it is"

@@ -357,6 +357,8 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/algebra/where-the-two-sides-meet.html?types=E,G,H&levels=medium,spicy",
     "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
   ],
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/": [],
+  "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": [],
   "/interactive-tools/stage-5/measurement-space/scientific-notation/": [
     "/worksheet-creators/stage-5/measurement-space/scientific-notation.html",
     "/online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",

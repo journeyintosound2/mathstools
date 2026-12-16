@@ -2521,6 +2521,14 @@ window.MMT_TOOL_LINKS = {
   ],
   "MA4-DAT-C-02": [
     {
+      title: "Standard Deviation: How Spread Out? (Balance point tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1",
+      ideas: ["measures-of-centre", "effect-of-points"],
+      note: "For Stage 4, open on the Balance point tab: the mean as where a number line with the dots on it balances. Predict where, let go and watch the beam tip towards the heavier side, then the distances left and right of the mean add to the same. Change one value to a far one: the mean moves, the median stays. Drag any dot and the balance point follows. The standard deviation (Stage 5) is in the next tabs.",
+      tags: ["mean", "median", "balance point", "measures of centre", "outlier", "effect of a data point", "dot plot", "stage 4"]
+    },
+    {
       title: "Data Analysis — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/data-analysis/",
@@ -4559,6 +4567,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-DAT-C-01": [
+    {
+      title: "Standard Deviation: How Spread Out?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
+      ideas: ["standard-deviation"],
+      note: "Four tabs on dot plots. Balance point: the mean as where a beam with the dots on it balances; predict, let go and watch it tip, then the distances left and right add to the same and one far value pulls the mean but not the median. Typical distance: arrows from the mean to each dot, the standard deviation as a typical distance, a band one σ either side of the mean (most of the data inside), then change the data (add to every value, double, one far value, all the same) and watch σ. Compare: two datasets, the same or different means, which is more consistent, finished as a sentence. Work it out: deviations, each squared as a real square, shared out equally, and the side of the average square is σ; then a spreadsheet's STDEV.P and a calculator's σx (not sx). Your own data in every tab.",
+      tags: ["standard deviation", "spread", "measure of spread", "mean", "balance point", "deviation", "consistent", "compare datasets", "dot plot", "outlier", "median", "STDEV.P", "calculator", "population standard deviation", "data analysis"]
+    },
     {
       title: "Data Analysis A: Quartiles, Box Plots and Standard Deviation",
       kind: "Student quiz",
