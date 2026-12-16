@@ -51,3 +51,12 @@ Digits, + − * ( ) % ! . Enter Backspace Esc and arrows as expected; `/` makes 
 
 Tested with Playwright: 28 behaviour checks plus edge cases (nested-fraction navigation,
 sleep/wake, persistence, exact vs sci display) at 430×800/820, 390×740 and 1366×768.
+
+## Top-banner icon (2026-12-17)
+A small teal calculator chip sits right of Day Book in the one-row site nav (before Sign in), in BOTH
+`index.html` and `resources/index.html` (the only two pages with `.site-nav`; keep them in step).
+Link `/calculator/` with `class="nav-feature nav-calc f-calc"`, `data-label="Scientific Calculator"`,
+icon-only on desktop (`.nc-label` visually hidden, aria-label + title set) and a labelled
+"Calculator" row inside the mobile Menu sheet. A 1081-1130px media rule tightens spacing so the nav
+stays ONE row with no sideways scroll (checked at 1081/1090/1100/1130/1180/1280/1920 and 390).
+The popup handler (opens `/calculator/` as a 430x820 window) is now in both pages.
