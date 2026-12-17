@@ -27,7 +27,7 @@ const PLANS = {
       () => brBack("sweet"), () => brSketch("sweet"), () => brParts("sweet"), () => brSet("sweet"), () => brDist("sweet", { legs:"dir" })],
     mild:[() => brRead("mild"), () => brT2C("mild"), () => brC2T("mild"), () => brBack("mild"), () => brSet("mild"),
       () => brSketch("mild"), () => brParts("mild"), () => brDist("mild"), () => brBear("mild", { legs:"dir" }), () => brBack("mild", { comp:true })],
-    medium:[() => brC2T("medium"), () => brT2C("medium"), () => brBack("medium", { comp:true }), () => brParts("medium"), () => brDist("medium", { dp:2 }),
+    medium:[() => brC2T("medium"), () => brT2C("medium"), () => brBack("medium", { comp:Math.random() < .5 }), () => brParts("medium"), () => brDist("medium", { dp:2 }),
       () => brBear("medium"), () => brRet("medium"), () => brBear("medium", { legs:"comp" }), () => brParts("medium", { dp:2 }), () => brMis("medium")],
     spicy:[() => brBack("spicy", { comp:true }), () => brParts("spicy", { dp:2 }), () => brDist("spicy", { legs:"comp", dp:2 }), () => brBear("spicy", { legs:"comp" }), () => brRet("spicy"),
       () => brMis("spicy"), () => brRet("spicy", { legs:"comp" }), () => brBear("spicy"), () => brMis("spicy"), () => brDist("spicy", { dp:2 })]

@@ -55,11 +55,13 @@ function MC(o){
   return it;
 }
 /* a true bearing: drag the pointer on a compass rose, or type three digits.
-   o: { ans (whole degrees), slips:[{ x, msg }] (bearings), roseOnly (set the pointer: the box is hidden, the pointer snaps to o.step), step, pre } */
+   o: { ans (whole degrees), slips:[{ x, msg }] (bearings), roseOnly (set the pointer: the box is hidden, the pointer snaps to o.step), step, pre,
+        ref:{ b, lab } (a grey line already on the rose), readout:"true"|"comp" (the pointer's bearing shown under the rose as it turns), keyLab } */
 const bDiff = (a, b) => { const d = Math.abs(n360(a) - n360(b)) % 360; return Math.min(d, 360 - d); };
 function BEAR(o){
   const st = stepOf(o.cat, "bear", { ans:n360(Math.round(o.ans)), slips:(o.slips || []).filter(s => isFinite(s.x) && bDiff(s.x, o.ans) >= .5).map(s => ({ x:n360(s.x), msg:s.msg })),
-    roseOnly:!!o.roseOnly, snap:o.step || 1, tol:o.tol || 0, ptr:null, val:"", why:o.why, rose:o.rose === true || !!o.roseOnly, pre:o.pre || "" });
+    roseOnly:!!o.roseOnly, snap:o.step || 1, tol:o.tol || 0, ptr:null, val:"", why:o.why, rose:o.rose === true || !!o.roseOnly, pre:o.pre || "",
+    ref:o.ref || null, readout:o.readout || "", keyLab:o.keyLab || "" });
   return itemOf(o, [], st);
 }
 /* a compass bearing: N or S, the angle, E or W. o: { b (the bearing it is), slips:[{ f, a, t, msg }] } */

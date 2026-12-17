@@ -48,10 +48,19 @@ two worksheets). The whole-topic `trigonometry-b.html` quiz and worksheet are un
   Medium — words only, minutes, two sightings (walk towards a tower, two boats), spot the mistake. Spicy — two sightings
   across a street, minutes and 2 decimal places together, more mistakes.
 * **Bearings ladder:** Sweet — read a bearing on a compass rose, set one by dragging the pointer (5° steps, arrow keys),
-  true to compass (circle N/S, the angle, E/W) and back, back bearings, which sketch (anticlockwise, from east
+  true to compass (circle N/S, the angle, E/W) and back, back bearings turned round on the rose (below), which sketch (anticlockwise, from east
   anticlockwise as in maths class, from east clockwise), how far east and north, two legs given as directions. Mild —
-  compass bearings to set, two legs on bearings, the bearing of the end. Medium — three digits typed, compass legs, the
-  bearing back, spot the mistake. Spicy — everything from words, compass legs, the bearing back.
+  compass bearings to set, back bearings on the rose (true and compass), two legs on bearings, the bearing of the end.
+  Medium — three digits typed, back bearings typed (true or compass, with the plan and both north lines), compass legs,
+  the bearing back, spot the mistake. Spicy — everything from words, compass legs, the bearing back.
+* **Back bearings at Sweet and Mild are DRAGGED** (Jeff, 17 Dec): "Standing at B, drag the pointer to show the bearing of
+  A." No plan on the card (the rose is the picture of standing at B, drawn large; the model has both north lines). A
+  readout under the rose names the pointer's bearing as it turns (`readout:"true"|"comp"`: three digits, or compass form
+  for a compass question, so S50°E visibly becomes N50°W; due N/E/S/W by name). At Sweet a grey line already on the rose
+  (`ref`) is the way you face on arriving at B, so turning round is pointing straight back along it; Mild has no grey line.
+  5° steps (bearings are multiples of 5 there). Slips: the way you arrived, a quarter turn either way, the bearing
+  reflected in the north line, one letter swapped (compass). `BEAR` gained `ref`, `readout`, `keyLab`; the card draws
+  every rose through `roseSVG(s, o)` so the grey line survives a redraw.
 * **The model** is the tool's board for THIS question (or for another bearing/sighting where showing this one would give
   the answer away: conversions and back bearings use another bearing, the sketch question another journey); beside the
   question at Sweet and Mild, behind "Show the model" at Medium, none at Spicy. It stops before the answer (`stop`), the
@@ -84,9 +93,15 @@ two worksheets). The whole-topic `trigonometry-b.html` quiz and worksheet are un
 inside (sighter, reader, recorder) → measure three objects outside → calculate (x = d × tan θ, then add e) and compare →
 exit ticket (20 m, eyes 1.5 m, 38° → 17.1 m). Safety (never look at the Sun), differentiation (two sightings, percentage
 error with the Absolute Percentage Error tool, why angles near 45° are the most reliable: 0.6 m per degree at 40° from
-20 m, 0.9 m at 70° from 6 m), misconceptions table. Page 3: the clinometer, two to a page, its scale reading 0 in the
-middle (elevation on the eye-end half, depression on the other: the string hangs straight down, the scale turns by θ).
-Page 4: the recording sheet. Built by a one-off script (session scratch); edit the page directly.
+20 m, 0.9 m at 70° from 6 m), misconceptions table. The lesson itself runs to four pages; then the clinometer, two to a
+page, its scale reading 0 in the middle (elevation on the eye-end half, depression on the other: the string hangs
+straight down, the scale turns by θ); the recording sheet; and (Jeff, 17 Dec) a **two-sightings recording sheet** for
+when the base can't be reached: a to-scale scene (A, B, the walk m, α, β, x, e), "How it works" (from A the base is
+x ÷ tan α away, from B x ÷ tan β; they differ by m, so x = m ÷ (1 ÷ tan α − 1 ÷ tan β), height = x + e) with the
+calculator keys, a table with a worked example row (10 m, 30°, 45°, e 1.5 m → 13.7 m → 15.2 m) and two objects, a
+guess-check-and-improve table for students who don't use the algebra (example row: guess 12 → 20.8 − 12 = 8.8, too
+small), and two reflection questions. Walk until β is at least 15° bigger than α. Seven printed pages. Built by a
+one-off script (session scratch); edit the page directly (then `node tools/build-pwa.mjs --inject` if the PWA block is lost).
 
 ## Verified
 
@@ -97,3 +112,7 @@ stepped to its limit), 390 wide; the rose dragged with a real mouse and stepped 
 (every level set × 3 spacings × 2 answer spaces) with nothing past a page or wider than its card, key mirrors the paper,
 no answers on student pages; PDF pages = preview; 390 with no sideways scroll. Lesson plan: 6 printed pages, no errors,
 no sideways scroll at 1280 or 390.
+Update (17 Dec, later): back bearings dragged at Sweet/Mild — 3,300 checks (every generated back bearing draggable, on a
+5° step, grey line exactly opposite the answer at Sweet and none at Mild, no slip equal to the answer, the answer never in
+the words; a real-mouse drag lands on the answer and the readout shows it in the right form; the arrival direction gets
+its own message; 1366, 1024, 390); the earlier quiz and worksheet suites re-run with no failures. Lesson plan: 7 pages.

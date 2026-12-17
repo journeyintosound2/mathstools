@@ -3755,11 +3755,13 @@ function MC(o){
   return it;
 }
 /* a true bearing: drag the pointer on a compass rose, or type three digits.
-   o: { ans (whole degrees), slips:[{ x, msg }] (bearings), roseOnly (set the pointer: the box is hidden, the pointer snaps to o.step), step, pre } */
+   o: { ans (whole degrees), slips:[{ x, msg }] (bearings), roseOnly (set the pointer: the box is hidden, the pointer snaps to o.step), step, pre,
+        ref:{ b, lab } (a grey line already on the rose), readout:"true"|"comp" (the pointer's bearing shown under the rose as it turns), keyLab } */
 const bDiff = (a, b) => { const d = Math.abs(n360(a) - n360(b)) % 360; return Math.min(d, 360 - d); };
 function BEAR(o){
   const st = stepOf(o.cat, "bear", { ans:n360(Math.round(o.ans)), slips:(o.slips || []).filter(s => isFinite(s.x) && bDiff(s.x, o.ans) >= .5).map(s => ({ x:n360(s.x), msg:s.msg })),
-    roseOnly:!!o.roseOnly, snap:o.step || 1, tol:o.tol || 0, ptr:null, val:"", why:o.why, rose:o.rose === true || !!o.roseOnly, pre:o.pre || "" });
+    roseOnly:!!o.roseOnly, snap:o.step || 1, tol:o.tol || 0, ptr:null, val:"", why:o.why, rose:o.rose === true || !!o.roseOnly, pre:o.pre || "",
+    ref:o.ref || null, readout:o.readout || "", keyLab:o.keyLab || "" });
   return itemOf(o, [], st);
 }
 /* a compass bearing: N or S, the angle, E or W. o: { b (the bearing it is), slips:[{ f, a, t, msg }] } */
@@ -4169,12 +4171,28 @@ function brC2T(level){
 /* ---------- turn around: the back bearing ---------- */
 function brBack(level, o){
   o = o || {};
-  const b = bearIn(8), c = WW.CTX2[rnd(0, WW.CTX2.length - 1)], back = backB(b), comp = !!o.comp;
-  const pic = level === "sweet" || level === "mild" ? PB.plan({ pts:{ A:[0, 0], B:vecOf(b, 1) }, names:{ A:c.La, B:c.Lb }, segs:[{ a:"A", b:"B", arrow:true }], norths:["A", "B"],
+  const drag = level === "sweet" || level === "mild";
+  const b = drag ? bearIn(10, 0, 5) : bearIn(8), c = WW.CTX2[rnd(0, WW.CTX2.length - 1)], back = backB(b), comp = !!o.comp;
+  const pic = !drag && level !== "spicy" ? PB.plan({ pts:{ A:[0, 0], B:vecOf(b, 1) }, names:{ A:c.La, B:c.Lb }, segs:[{ a:"A", b:"B", arrow:true }], norths:["A", "B"],
     arcs:[comp ? legArcOf("A", b, true) : { at:"A", b0:0, sw:b, lab:tb(b) }], W:340, Hh:260, fs:14, aria:`${c.Lb} on a bearing of ${tb(b)} from ${c.La}, with a north line at each` }) : "";
   const q = comp ? `From ${c.A} (${c.La}), ${c.B} (${c.Lb}) is on a compass bearing of ${CBH(b)}. What is the compass bearing of ${c.A} from the ${c.bn}?`
     : `From ${c.A} (${c.La}), ${c.B} (${c.Lb}) is on a bearing of ${TBH(b)}. What is the bearing of ${c.A} from the ${c.bn}?`;
   const why = () => `Stand at ${c.Lb} and face north: the north lines at ${c.La} and ${c.Lb} are parallel, so the turn back is 180° different (alternate angles). ${tb(b)} ${b < 180 ? "+" : "−"} 180° = ${tb(back)}${comp ? `, and in compass form only the letters swap: ${compS(b)} becomes ${compS(back)}` : ""}.`;
+  /* Sweet and Mild: turn round on the rose. The pointer's bearing shows as it turns (in compass form for a compass question);
+     at Sweet a grey line already shows the way you face on arriving at the second place, so turning round is pointing straight back along it. */
+  if(drag){
+    const co = compOf(b), gv = comp ? CBH(b) : TBH(b), back$ = comp ? compS(back) : tb(back);
+    const slips = [{ x:b, msg:`That's the way you were facing when you arrived at ${c.Lb} (${comp ? compS(b) : tb(b)}). Turn right round to look back at ${c.La}.` },
+      { x:n360(b + 90), msg:"That's only a quarter turn. Looking back means turning right round: 180°." }, { x:n360(b - 90), msg:"That's only a quarter turn. Looking back means turning right round: 180°." },
+      { x:360 - b, msg:"That's the bearing reflected in the north line. A back bearing points straight back, 180° round." }];
+    if(comp) slips.unshift({ x:fromComp(co.f === "N" ? "S" : "N", Math.round(co.a), co.t), msg:"Only north and south swapped. Turning round swaps both: north ↔ south and east ↔ west." },
+      { x:fromComp(co.f, Math.round(co.a), co.t === "E" ? "W" : "E"), msg:"Only east and west swapped. Turning round swaps both: north ↔ south and east ↔ west." });
+    const qd = `From ${c.A} (${c.La}), ${c.B} (${c.Lb}) is on ${comp ? "a compass bearing" : "a bearing"} of ${gv}. Standing at ${c.Lb}, drag the pointer to show the ${comp ? "compass bearing" : "bearing"} of ${c.A}.`
+      + (level === "sweet" ? ` The grey line is the way you face when you arrive at ${c.Lb}.` : "");
+    /* no plan here: the rose is the picture of standing at the second place, drawn large (the model on the right has both north lines) */
+    return BEAR(Object.assign({ cat:"br-back", q:qd, pic:"", ans:back, slips, why, roseOnly:true, step:5, readout:comp ? "comp" : "true", keyLab:back$,
+      ref:level === "sweet" ? { b, lab:comp ? compS(b) : tb(b), col:"#94a3b8" } : null }, modelBk(b)));
+  }
   if(comp){ const co = compOf(b);
     return COMP(Object.assign({ cat:"br-back", q, pic, b:back, slips:[{ f:co.f, a:Math.round(co.a), t:co.t, msg:"That's the same bearing, from the first place. Turn around: north swaps with south and east with west." },
       { f:co.f === "N" ? "S" : "N", a:Math.round(co.a), t:co.t, msg:"Swap both letters: north ↔ south and east ↔ west." }, { f:co.f, a:Math.round(co.a), t:co.t === "E" ? "W" : "E", msg:"Swap both letters: north ↔ south and east ↔ west." }], why },
@@ -4294,7 +4312,7 @@ const PLANS = {
       () => brBack("sweet"), () => brSketch("sweet"), () => brParts("sweet"), () => brSet("sweet"), () => brDist("sweet", { legs:"dir" })],
     mild:[() => brRead("mild"), () => brT2C("mild"), () => brC2T("mild"), () => brBack("mild"), () => brSet("mild"),
       () => brSketch("mild"), () => brParts("mild"), () => brDist("mild"), () => brBear("mild", { legs:"dir" }), () => brBack("mild", { comp:true })],
-    medium:[() => brC2T("medium"), () => brT2C("medium"), () => brBack("medium", { comp:true }), () => brParts("medium"), () => brDist("medium", { dp:2 }),
+    medium:[() => brC2T("medium"), () => brT2C("medium"), () => brBack("medium", { comp:Math.random() < .5 }), () => brParts("medium"), () => brDist("medium", { dp:2 }),
       () => brBear("medium"), () => brRet("medium"), () => brBear("medium", { legs:"comp" }), () => brParts("medium", { dp:2 }), () => brMis("medium")],
     spicy:[() => brBack("spicy", { comp:true }), () => brParts("spicy", { dp:2 }), () => brDist("spicy", { legs:"comp", dp:2 }), () => brBear("spicy", { legs:"comp" }), () => brRet("spicy"),
       () => brMis("spicy"), () => brRet("spicy", { legs:"comp" }), () => brBear("spicy"), () => brMis("spicy"), () => brDist("spicy", { dp:2 })]
@@ -4690,12 +4708,16 @@ function gapsHTML(s){
   }).join("") + `</div>`;
 }
 /* a true bearing: the compass rose to drag (and the box to type three digits); once settled, the answer in green */
+const roseSVG = (s, o) => PB.rose(Object.assign({ r:100, ticks:10, step5:s.snap === 5, ray:s.ref, aria:"A compass rose to set a bearing" }, o || {}));
+/* the pointer's bearing in words, for the readout under the rose: true (three digits) or compass form; due north, east, south and west by name */
+const ptrWords = (s, v) => v == null ? "–" : v % 90 === 0 ? `due ${["north", "east", "south", "west"][v / 90]} (${tb(v)})` : s.readout === "comp" ? compS(v) : tb(v);
+const readHTML = s => s.readout && !(s.last || s.skipped) ? `<div class="roseRead" aria-live="polite">your pointer: <b>${ptrWords(s, s.ptr)}</b></div>` : "";
 function bearHTML(s){
   const locked = s.last || s.skipped, ok = s.first === true || s.last;
   let h = `<div class="bearIn${s.rose ? "" : " noRose"}${locked ? " locked" : ""}">`;
   if(s.rose) h += `<div class="roseBox" tabindex="${locked ? -1 : 0}" role="slider" aria-label="Compass rose: drag the pointer, or use the arrow keys" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${s.ptr == null ? 0 : s.ptr}">`
-    + PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:!locked, ptr:s.ptr, key:locked ? { b:s.ans, lab:tb(s.ans), arc:false } : null, ptrCol:locked && !ok ? PB.COL.bad : null, aria:"A compass rose to set a bearing" })
-    + (locked && s.ptr != null && !ok ? `<span class="roseYours">your pointer: ${tb(s.ptr)}</span>` : "") + `</div>`;
+    + roseSVG(s, { live:!locked, ptr:s.ptr, key:locked ? { b:s.ans, lab:s.keyLab || tb(s.ans), arc:false } : null, ptrCol:locked && !ok ? PB.COL.bad : null })
+    + (locked && s.ptr != null && !ok ? `<span class="roseYours">your pointer: ${s.readout ? ptrWords(s, s.ptr) : tb(s.ptr)}</span>` : "") + `</div>` + readHTML(s);
   if(!s.roseOnly){
     const m = s.marks ? (s.marks[0] ? " right" : " wrong") : "";
     h += `<div class="eqLine bearLine"><span class="ansW">${s.pre || "bearing ="}</span> <input class="cell ans dec bearBox${m}" data-v="0" data-bear inputmode="numeric" maxlength="6" autocomplete="off" value="${s.vals[0] == null ? "" : esc(s.vals[0])}"${locked ? " readonly" : ""} aria-label="The true bearing, three digits"><span class="unitS">°</span></div>`;
@@ -4846,7 +4868,8 @@ function setBear(s, v, typed){
   s.ptr = v; s.marks = null; s.nudgeText = null;
   if(!s.roseOnly && !typed){ s.vals[0] = String(v).padStart(3, "0"); const inp = $("qCard").querySelector("input[data-bear]"); if(inp){ inp.value = s.vals[0]; inp.classList.remove("right", "wrong"); } }
   const box = $("qCard").querySelector(".roseBox");
-  if(box){ const keep = box.querySelector(".roseYours"); box.innerHTML = PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:true, ptr:s.ptr, aria:"A compass rose to set a bearing" }) + (keep ? "" : ""); box.setAttribute("aria-valuenow", String(v)); }
+  if(box){ box.innerHTML = roseSVG(s, { live:true, ptr:s.ptr }); box.setAttribute("aria-valuenow", String(v)); box.setAttribute("aria-valuetext", ptrWords(s, v)); }
+  const rd = $("qCard").querySelector(".roseRead b"); if(rd) rd.textContent = ptrWords(s, v);
 }
 function bindBear(){
   const it = cur(), s = it.steps[0];
@@ -4869,7 +4892,7 @@ function bindBear(){
   if(inp) inp.addEventListener("input", () => {
     s.vals[0] = inp.value; inp.classList.remove("right", "wrong");
     const r = readBear(inp.value);
-    if(!r.err && r.x < 360 && box){ s.ptr = r.x; const svg = PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:true, ptr:r.x }); box.innerHTML = svg; }
+    if(!r.err && r.x < 360 && box){ s.ptr = r.x; box.innerHTML = roseSVG(s, { live:true, ptr:r.x }); }
   });
 }
 function bindComp(){

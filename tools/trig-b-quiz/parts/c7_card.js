@@ -40,12 +40,16 @@ function gapsHTML(s){
   }).join("") + `</div>`;
 }
 /* a true bearing: the compass rose to drag (and the box to type three digits); once settled, the answer in green */
+const roseSVG = (s, o) => PB.rose(Object.assign({ r:100, ticks:10, step5:s.snap === 5, ray:s.ref, aria:"A compass rose to set a bearing" }, o || {}));
+/* the pointer's bearing in words, for the readout under the rose: true (three digits) or compass form; due north, east, south and west by name */
+const ptrWords = (s, v) => v == null ? "–" : v % 90 === 0 ? `due ${["north", "east", "south", "west"][v / 90]} (${tb(v)})` : s.readout === "comp" ? compS(v) : tb(v);
+const readHTML = s => s.readout && !(s.last || s.skipped) ? `<div class="roseRead" aria-live="polite">your pointer: <b>${ptrWords(s, s.ptr)}</b></div>` : "";
 function bearHTML(s){
   const locked = s.last || s.skipped, ok = s.first === true || s.last;
   let h = `<div class="bearIn${s.rose ? "" : " noRose"}${locked ? " locked" : ""}">`;
   if(s.rose) h += `<div class="roseBox" tabindex="${locked ? -1 : 0}" role="slider" aria-label="Compass rose: drag the pointer, or use the arrow keys" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${s.ptr == null ? 0 : s.ptr}">`
-    + PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:!locked, ptr:s.ptr, key:locked ? { b:s.ans, lab:tb(s.ans), arc:false } : null, ptrCol:locked && !ok ? PB.COL.bad : null, aria:"A compass rose to set a bearing" })
-    + (locked && s.ptr != null && !ok ? `<span class="roseYours">your pointer: ${tb(s.ptr)}</span>` : "") + `</div>`;
+    + roseSVG(s, { live:!locked, ptr:s.ptr, key:locked ? { b:s.ans, lab:s.keyLab || tb(s.ans), arc:false } : null, ptrCol:locked && !ok ? PB.COL.bad : null })
+    + (locked && s.ptr != null && !ok ? `<span class="roseYours">your pointer: ${s.readout ? ptrWords(s, s.ptr) : tb(s.ptr)}</span>` : "") + `</div>` + readHTML(s);
   if(!s.roseOnly){
     const m = s.marks ? (s.marks[0] ? " right" : " wrong") : "";
     h += `<div class="eqLine bearLine"><span class="ansW">${s.pre || "bearing ="}</span> <input class="cell ans dec bearBox${m}" data-v="0" data-bear inputmode="numeric" maxlength="6" autocomplete="off" value="${s.vals[0] == null ? "" : esc(s.vals[0])}"${locked ? " readonly" : ""} aria-label="The true bearing, three digits"><span class="unitS">°</span></div>`;
@@ -196,7 +200,8 @@ function setBear(s, v, typed){
   s.ptr = v; s.marks = null; s.nudgeText = null;
   if(!s.roseOnly && !typed){ s.vals[0] = String(v).padStart(3, "0"); const inp = $("qCard").querySelector("input[data-bear]"); if(inp){ inp.value = s.vals[0]; inp.classList.remove("right", "wrong"); } }
   const box = $("qCard").querySelector(".roseBox");
-  if(box){ const keep = box.querySelector(".roseYours"); box.innerHTML = PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:true, ptr:s.ptr, aria:"A compass rose to set a bearing" }) + (keep ? "" : ""); box.setAttribute("aria-valuenow", String(v)); }
+  if(box){ box.innerHTML = roseSVG(s, { live:true, ptr:s.ptr }); box.setAttribute("aria-valuenow", String(v)); box.setAttribute("aria-valuetext", ptrWords(s, v)); }
+  const rd = $("qCard").querySelector(".roseRead b"); if(rd) rd.textContent = ptrWords(s, v);
 }
 function bindBear(){
   const it = cur(), s = it.steps[0];
@@ -219,7 +224,7 @@ function bindBear(){
   if(inp) inp.addEventListener("input", () => {
     s.vals[0] = inp.value; inp.classList.remove("right", "wrong");
     const r = readBear(inp.value);
-    if(!r.err && r.x < 360 && box){ s.ptr = r.x; const svg = PB.rose({ r:100, ticks:10, step5:s.snap === 5, live:true, ptr:r.x }); box.innerHTML = svg; }
+    if(!r.err && r.x < 360 && box){ s.ptr = r.x; box.innerHTML = roseSVG(s, { live:true, ptr:r.x }); }
   });
 }
 function bindComp(){
