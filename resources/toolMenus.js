@@ -187,6 +187,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
       "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
+      "/interactive-tools/stage-5/measurement-space/which-way-bearings/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
     ]
   },
@@ -200,6 +201,19 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/which-way-bearings/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: sin, cos, √ for Pythagoras, SHIFT tan for the angle, Ans to carry the angle into the bearing"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/look-up-look-down/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -846,6 +860,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/which-way-bearings/": {
+    "label": "Which Way? True and Compass Bearings",
+    "small": "True and compass, back bearings, draw it from the words, solve it"
+  },
   "/interactive-tools/stage-5/measurement-space/look-up-look-down/": {
     "label": "Look Up, Look Down: Angles of Elevation and Depression",
     "small": "Both from the horizontal, alternate angles, find the triangle, two sightings"

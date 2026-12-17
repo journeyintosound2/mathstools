@@ -4426,6 +4426,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["trigonometry", "angle of elevation", "angle of depression", "elevation and depression", "horizontal", "line of sight", "alternate angles", "eye height", "right-angled triangles", "find a side", "find an angle", "two triangles", "Ans", "calculator", "sin cos tan", "tan", "estimate", "stage 5"]
     },
     {
+      title: "Which Way? True and Compass Bearings",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/which-way-bearings/",
+      ideas: ["bearings"],
+      note: "Four tabs. True and compass: on a compass rose, face north and turn clockwise for the true bearing (three digits, 130°); start from north or south, whichever is nearer, and turn towards east or west for the compass bearing (S50°E); the quarter it is in links the two (180° − 130° = 50°); then drag the pointer and the four rules. Turn around: the bearing there and the bearing back; a north line at each point, the two north lines are parallel, alternate angles, so the back bearing is 180° different (with the compass letters swapping). Draw it from the words: the question a clause at a time beside the sketch it makes, with a north line at every turn; find the right angle and the right triangle. Solve it: how far east and how far north (sin and cos from the angle in the triangle), or two legs at right angles (Pythagoras for the distance, tan for the angle, the angle turned back into a bearing and the bearing back, carried in the calculator's Ans). Bushwalks, ferries, yachts, kayaks, light planes, orienteering, drones, delivery vans, lifesavers (all made up). The MMT-100AU calculator docks beside the board (C) and every keystroke shown can be pressed on it.",
+      tags: ["trigonometry", "bearings", "true bearings", "compass bearings", "three-figure bearings", "back bearing", "north line", "compass rose", "alternate angles", "navigation", "Pythagoras", "right-angled triangles", "find a side", "find an angle", "Ans", "calculator", "sin cos tan", "stage 5"]
+    },
+    {
       title: "Trigonometry B: Elevation, Depression and Bearings",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-b.html",
