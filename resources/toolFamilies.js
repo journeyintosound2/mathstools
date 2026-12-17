@@ -362,6 +362,17 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html", "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html"],
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html", "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html", "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html"],
+  "/interactive-tools/stage-5/measurement-space/look-up-look-down/": [
+    "/worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-elevation-depression.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html",
+    "/interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/which-way-bearings/": [
+    "/worksheet-creators/stage-5/measurement-space/bearings.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-bearings.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",

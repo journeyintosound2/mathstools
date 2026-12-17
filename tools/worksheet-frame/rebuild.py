@@ -52,6 +52,8 @@ MAP = {
   'two-variables': ('worksheet-creators/stage-5/statistics-probability/two-variables.html', 'dbtv'),
   'samples-and-surveys': ('worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html', 'dcss'),
   'right-angled-trigonometry': ('worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html', 'trra'),
+  'angles-of-elevation-and-depression': ('worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html', 'trel'),
+  'bearings': ('worksheet-creators/stage-5/measurement-space/bearings.html', 'trbe'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 

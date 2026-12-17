@@ -1726,6 +1726,30 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-TRG-C-01 (Core). masteryTopic trig-a-mixed. Ten questions in turn from Name the Sides and Ratios, Find a Side and Find an Angle at the level chosen. The teaching tool's model for THIS question (Same Angle, Same Shape) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer, and once checked the model's keys can be pressed on it. First check scores; free nudges for an unreadable answer, radians, the ratio rounded to 2 decimal places too early, an angle given as decimal degrees where minutes were asked; each known slip gets its own message. Saves types[] in the object shape (tr-* categories) + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "trig-b-elevation-depression-quiz", title: "Trigonometry B: Elevation and Depression — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-b-elevation-depression-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-elevation-depression.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-02 (Core). masteryTopic trig-b-elevation-depression. Which marked angle is the angle of elevation or depression (from the horizontal), why the angle of depression equals the angle of elevation (alternate angles), which sketch matches the words, a height or a distance (the eye height taken off or added back), the angle to the nearest degree or minute, which equation, two sightings that share a side, spot the mistake. Model: Look Up, Look Down. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early, three digits for a bearing, a compass angle over 90°; each known slip gets its own message. Saves types[] in the object shape (ed-*/br-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-b-bearings-quiz", title: "Trigonometry B: Bearings — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-b-bearings-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-bearings.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-02 (Core). masteryTopic trig-b-bearings. Read a bearing on a compass rose, set one by dragging the pointer (Sweet and Mild) or type three digits, true to compass bearings and back, back bearings, which sketch matches the words, how far east and how far north, two legs at right angles (the distance, the bearing and the bearing back), spot the mistake. Model: Which Way? True and Compass Bearings. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early, three digits for a bearing, a compass angle over 90°; each known slip gets its own message. Saves types[] in the object shape (ed-*/br-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-b-mixed-quiz", title: "Trigonometry B: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-b-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-02 (Core). masteryTopic trig-b-mixed. Ten questions in turn from Elevation and Depression and Bearings at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early, three digits for a bearing, a compass angle over 90°; each known slip gets its own message. Saves types[] in the object shape (ed-*/br-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

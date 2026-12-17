@@ -4434,6 +4434,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["trigonometry", "bearings", "true bearings", "compass bearings", "three-figure bearings", "back bearing", "north line", "compass rose", "alternate angles", "navigation", "Pythagoras", "right-angled triangles", "find a side", "find an angle", "Ans", "calculator", "sin cos tan", "stage 5"]
     },
     {
+      title: "Elevation and Depression — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-elevation-depression.html",
+      ideas: ["elevation-depression"],
+      note: "Ten questions, Sweet to Spicy, from the Look Up, Look Down teaching tool: which marked angle is the angle of elevation or depression (from the horizontal, never the vertical), why the angle of depression equals the angle of elevation (alternate angles), which sketch matches the words, a height or a distance with tan, sin or cos (the eye height taken off or added back), the angle to the nearest degree or minute, which equation finds x, two sightings that share a side, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "angle of elevation", "angle of depression", "horizontal", "alternate angles", "eye height", "find a side", "find an angle", "two triangles", "stage 5"]
+    },
+    {
+      title: "Bearings — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-bearings.html",
+      ideas: ["bearings"],
+      note: "Ten questions, Sweet to Spicy, from the Which Way? teaching tool: read a bearing on a compass rose, set one by dragging the pointer (Sweet and Mild) or type three digits, true bearings to compass bearings and back, back bearings, which sketch matches the words, how far east and how far north (sin and cos), two legs at right angles (Pythagoras for the distance, tan for the bearing, then the bearing back), and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "bearings", "true bearings", "compass bearings", "three-figure bearings", "back bearing", "compass rose", "north line", "Pythagoras", "stage 5"]
+    },
+    {
+      title: "Trigonometry B: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html",
+      ideas: ["elevation-depression", "bearings"],
+      note: "Ten questions taken in turn from the Elevation and Depression and Bearings quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "trigonometry", "angle of elevation", "angle of depression", "bearings", "stage 5"]
+    },
+    {
+      title: "Angles of Elevation and Depression — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html",
+      ideas: ["elevation-depression"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Look Up, Look Down teaching tool: which angle (scenes drawn in mm with lettered angles), the angle of depression equals the angle of elevation (alternate angles, with the reason), sketch it (choose the sketch, then draw your own), a height or a distance, with the eye height, the angle, two sightings that share a side (drawn to scale), spot the mistake, and fluency. The working fades: a frame for every step at Sweet, the equation at Mild, lines and a box to sketch in at Medium and Spicy. A worked example (a tree, with the eye height) and an answer key with the working.",
+      tags: ["worksheet generator", "printable", "trigonometry", "angle of elevation", "angle of depression", "eye height", "alternate angles", "two triangles", "answer key"]
+    },
+    {
+      title: "Bearings — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/bearings.html",
+      ideas: ["bearings"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Which Way? teaching tool: read a bearing, draw bearings on compass roses whose marks fade (every 10°, every 30°, the four points, north only), true and compass bearings both ways, back bearings with a north line at each point, draw a journey from the words (started for you at Sweet and Mild), how far east and how far north, two legs at right angles (distance, bearing, the bearing back), spot the mistake, and fluency. A worked example (a ferry) and an answer key that draws the bearings and the journeys.",
+      tags: ["worksheet generator", "printable", "trigonometry", "bearings", "true bearings", "compass bearings", "back bearing", "compass rose", "north line", "Pythagoras", "answer key"]
+    },
+    {
+      title: "Measuring Heights with a Clinometer — Lesson Plan",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html",
+      ideas: ["elevation-depression"],
+      note: "A 60-minute lesson: make a clinometer from card, a straw and a weighted string, measure angles of elevation of a flagpole, a building or a tree outside, and find each height with tan, adding the eye height back; compare the class's results and why they differ. A printable clinometer that reads the angle directly (two to a page) and a recording sheet.",
+      tags: ["lesson plan", "clinometer", "angle of elevation", "measuring heights", "outdoor", "practical", "trigonometry", "tan", "eye height", "stage 5"]
+    },
+    {
       title: "Trigonometry B: Elevation, Depression and Bearings",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-b.html",

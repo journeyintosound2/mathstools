@@ -896,6 +896,30 @@ window.MMT_MENU_TEXT = {
     "label": "Right-Angled Trigonometry",
     "small": "Printable worksheets with an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-elevation-depression.html": {
+    "label": "Elevation and Depression",
+    "small": "Which angle, alternate angles, sketch it, heights and distances, the eye height, two sightings"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-bearings.html": {
+    "label": "Bearings",
+    "small": "Read and set bearings, true and compass, back bearings, east and north, two legs"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html": {
+    "label": "Trigonometry B: Mixed",
+    "small": "Elevation, depression and bearings together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html": {
+    "label": "Angles of Elevation and Depression",
+    "small": "Printable worksheets with an answer key, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/bearings.html": {
+    "label": "Bearings",
+    "small": "Printable worksheets with compass roses to draw on and an answer key"
+  },
+  "/interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html": {
+    "label": "Measuring Heights with a Clinometer",
+    "small": "A 60-minute practical lesson with a printable clinometer and a recording sheet"
+  },
   "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html": {
     "label": "Samples and Sampling",
     "small": "Census or sample, five ways to choose, shares, sample size"
