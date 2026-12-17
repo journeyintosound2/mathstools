@@ -840,6 +840,26 @@ window.MMT_MENU_TEXT = {
     "label": "Same shape",
     "small": "Opens on the Same shape tab: MA5-GEO-C-01"
   },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html": {
+    "label": "Name the Sides and Ratios",
+    "small": "Hypotenuse, opposite and adjacent, sin, cos and tan as fractions, why the ratios stay the same, the calculator, which ratio"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html": {
+    "label": "Find a Side",
+    "small": "x = 12 sin 40° and x = 12 ÷ sin 40°, minutes, contexts, two steps"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html": {
+    "label": "Find an Angle",
+    "small": "sin⁻¹, cos⁻¹ and tan⁻¹, degrees and minutes, contexts"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html": {
+    "label": "Trigonometry A: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html": {
+    "label": "Right-Angled Trigonometry",
+    "small": "Printable worksheets with an answer key, Sweet to Spicy"
+  },
   "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html": {
     "label": "Samples and Sampling",
     "small": "Census or sample, five ways to choose, shares, sample size"

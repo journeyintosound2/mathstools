@@ -4360,6 +4360,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["trigonometry", "trigonometric ratios", "sine", "cosine", "tangent", "sin cos tan", "SOH CAH TOA", "hypotenuse", "opposite", "adjacent", "similar triangles", "constancy of ratios", "right-angled triangles", "find a side", "find an angle", "inverse trig", "sin inverse", "degrees and minutes", "calculator", "scale factor", "estimate", "stage 5"]
     },
     {
+      title: "Name the Sides and Ratios — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",
+      ideas: ["right-triangles", "constancy"],
+      note: "Ten questions, Sweet to Spicy, from the Same Angle, Same Shape teaching tool: name the hypotenuse, opposite and adjacent sides from the marked angle (by clicking each side), pick a side, write sin, cos and tan as fractions, why similar triangles share their ratios, ratios on the calculator, which ratio uses two given sides, and spot the mistake; Medium adds the triangle's own letters and Pythagoras first, Spicy one ratio from another and the other angle. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "hypotenuse", "opposite", "adjacent", "sin cos tan", "trigonometric ratios", "similar triangles", "SOH CAH TOA", "stage 5"]
+    },
+    {
+      title: "Find a Side — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html",
+      ideas: ["right-triangles", "constancy"],
+      note: "Ten questions, Sweet to Spicy, from the Same Angle, Same Shape teaching tool: find an unknown side with sin, cos or tan, the unknown on top (multiply) and then underneath (divide), to 1 or 2 decimal places; which equation to write, angles in degrees and minutes, ladders, ramps, kites, trees and roofs, two sides in a row, and spot the mistake (the wrong ratio, upside down, multiplied instead of divided, radians, minutes typed as a decimal, rounding too early). A frame for each step at Sweet. The tool's model beside the question at Sweet and Mild, on request at Medium; its calculator card can be pressed on the docked MMT-100AU calculator once checked. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "find a side", "unknown side", "sin cos tan", "SOH CAH TOA", "degrees and minutes", "calculator", "right-angled triangles", "stage 5"]
+    },
+    {
+      title: "Find an Angle — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html",
+      ideas: ["right-triangles", "constancy"],
+      note: "Ten questions, Sweet to Spicy, from the Same Angle, Same Shape teaching tool: find an angle from two sides with sin⁻¹, cos⁻¹ and tan⁻¹ (to the nearest degree, then the nearest minute), the inverse key on its own, decimal degrees and degrees and minutes both ways, the other angle (90° take away), slopes, ramps, roofs and wires, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; its calculator card can be pressed on the docked MMT-100AU calculator once checked. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "find an angle", "inverse trig", "sin inverse", "degrees and minutes", "calculator", "right-angled triangles", "stage 5"]
+    },
+    {
+      title: "Trigonometry A: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html",
+      ideas: ["right-triangles", "constancy"],
+      note: "Ten questions taken in turn from the Name the Sides and Ratios, Find a Side and Find an Angle quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "trigonometry", "sin cos tan", "find a side", "find an angle", "stage 5"]
+    },
+    {
+      title: "Right-Angled Trigonometry — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
+      ideas: ["constancy", "right-triangles"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Same Angle, Same Shape teaching tool: name the sides on triangles drawn in mm (hyp, opp or adj in a box on each side), write the ratios as fractions, similar triangles in a table (the ratios stay the same), ratios on the calculator, which ratio, find a side with the unknown on top and then underneath, find an angle, degrees and minutes, ladders, ramps, kites, trees and roofs (sketch it yourself from Medium), spot the mistake, and fluency. The working fades: a frame for every step at Sweet, the equation at Mild, lines at Medium and Spicy. A worked example (a ladder at 70°) and an answer key with reasons.",
+      tags: ["worksheet generator", "printable", "trigonometry", "hypotenuse", "opposite", "adjacent", "sin cos tan", "SOH CAH TOA", "find a side", "find an angle", "degrees and minutes", "answer key"]
+    },
+    {
       title: "Trigonometry A: Right-Angled Triangles",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-a.html",

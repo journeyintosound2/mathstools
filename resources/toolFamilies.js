@@ -362,6 +362,13 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html", "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html"],
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html", "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html", "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html"],
+  "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
+    "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html"
+  ],
   "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": [
     "/worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html",
     "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html",

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "13e1bc56b6",
+ "version": "549f39f694",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1340,6 +1340,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry-b.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-c.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-d.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/tra/quiz.css",
+  "online-quizzes/stage-5/measurement-space/trigonometry/tra/quiz.js",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",
   "online-quizzes/stage-5/measurement-space/volume-a.html",
   "online-quizzes/stage-5/measurement-space/volume-b.html",
   "online-quizzes/stage-5/number/commission-piecework-royalties-quiz/quiz.css",
@@ -1674,6 +1680,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-b/index.html",
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-c/index.html",
   "worksheet-creators/stage-5/measurement-space/introduction-to-networks/index.html",
+  "worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
   "worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html",
   "worksheet-creators/stage-5/measurement-space/scientific-notation.html",
   "worksheet-creators/stage-5/measurement-space/trigonometry-a/index.html",

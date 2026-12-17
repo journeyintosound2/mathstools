@@ -1694,6 +1694,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-DAT-P-01 (Path). masteryTopic data-c-mixed. Ten questions in turn from Samples and Sampling and Surveys and Reports at the level chosen. The teaching tool's model for THIS question (Who Did You Ask? Samples and Surveys) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. Answers by choice, a sentence with gaps, or typed numbers (shares that must add up are checked as a set). A calculator switch in the top bar (calc:used/unused/off). Free nudges for an unreadable answer; each known slip gets its own message. Saves types[] in the object shape (dc-* categories) + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "trig-a-name-the-sides-quiz", title: "Trigonometry A: Name the Sides and Ratios — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-a-name-the-sides-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-01 (Core). masteryTopic trig-a-name-the-sides. Sides named from the marked angle (clicked on the triangle, or chosen), sin, cos and tan as fractions (equivalent fractions accepted), similar triangles and why the ratios stay the same, ratios on the calculator (degrees, minutes from Medium), which ratio, spot the mistake; Medium adds the triangle's letters and Pythagoras first, Spicy one ratio from another. The teaching tool's model for THIS question (Same Angle, Same Shape) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer, and once checked the model's keys can be pressed on it. First check scores; free nudges for an unreadable answer, radians, the ratio rounded to 2 decimal places too early, an angle given as decimal degrees where minutes were asked; each known slip gets its own message. Saves types[] in the object shape (tr-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-a-find-a-side-quiz", title: "Trigonometry A: Find a Side — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-a-find-a-side-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-01 (Core). masteryTopic trig-a-find-a-side. Unknown sides with sin, cos and tan: on top (multiply) and underneath (divide), which equation to write, angles in degrees and minutes, contexts (ladders, ramps, kites, trees, roofs), two sides in a row, spot the mistake. A frame for each step at Sweet. The teaching tool's model for THIS question (Same Angle, Same Shape) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer, and once checked the model's keys can be pressed on it. First check scores; free nudges for an unreadable answer, radians, the ratio rounded to 2 decimal places too early, an angle given as decimal degrees where minutes were asked; each known slip gets its own message. Saves types[] in the object shape (tr-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-a-find-an-angle-quiz", title: "Trigonometry A: Find an Angle — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-a-find-an-angle-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-01 (Core). masteryTopic trig-a-find-an-angle. Angles from two sides with sin⁻¹, cos⁻¹ and tan⁻¹ (nearest degree, then nearest minute, typed in two boxes), the inverse key alone, decimal degrees to degrees and minutes and back, the other angle, contexts, spot the mistake. The teaching tool's model for THIS question (Same Angle, Same Shape) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer, and once checked the model's keys can be pressed on it. First check scores; free nudges for an unreadable answer, radians, the ratio rounded to 2 decimal places too early, an angle given as decimal degrees where minutes were asked; each known slip gets its own message. Saves types[] in the object shape (tr-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-a-mixed-quiz", title: "Trigonometry A: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-a-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-C-01 (Core). masteryTopic trig-a-mixed. Ten questions in turn from Name the Sides and Ratios, Find a Side and Find an Angle at the level chosen. The teaching tool's model for THIS question (Same Angle, Same Shape) beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer figures read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer, and once checked the model's keys can be pressed on it. First check scores; free nudges for an unreadable answer, radians, the ratio rounded to 2 decimal places too early, an angle given as decimal degrees where minutes were asked; each known slip gets its own message. Saves types[] in the object shape (tr-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

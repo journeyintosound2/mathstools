@@ -51,6 +51,7 @@ MAP = {
   'comparing-datasets': ('worksheet-creators/stage-5/statistics-probability/comparing-datasets.html', 'dacm'),
   'two-variables': ('worksheet-creators/stage-5/statistics-probability/two-variables.html', 'dbtv'),
   'samples-and-surveys': ('worksheet-creators/stage-5/statistics-probability/samples-and-surveys.html', 'dcss'),
+  'right-angled-trigonometry': ('worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html', 'trra'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 
