@@ -37,9 +37,12 @@ Trigonometry B family (quizzes Elevation and Depression · Bearings · Mixed; wo
   `backB(b) = b + 180 mod 360`; `vecOf(b, d) = [d sin b, d cos b]` (x east, y north); `QUART`, `ruleT2C`, `eqT2C`, `eqC2T`.
 - Tab 1 `makeQ1`: a whole-degree bearing at least 6° from N, E, S, W; `dir` t2c or c2t (Settings › Convert). Tab 2
   `makeQ2`. Tabs 3–4 `makeQ34`: **parts** (one leg d on bearing b, at least 10° from an axis; east/west = d sin α,
-  north/south = d cos α, α the compass angle) or **legs** (d1 on b1, then d2 at right angles, `turn` ±1; given as
-  bearings, or as directions when b1 is on an axis; a third of them Pythagorean triples, so the distance is exact and
-  written with =). Legs are refused if the angle at the start is under 8° or over 82°, the bearing would pass 000°
+  north/south = d cos α, α the compass angle) or **legs** (d1 on b1, then d2 at right angles, `turn` ±1; `words`
+  bear = true bearings (060°), comp = compass bearings (N60°E then S30°E; added 2026-12-17 on Jeff's request), dir =
+  directions when b1 is on an axis; a third of them Pythagorean triples, so the distance is exact and written with =).
+  Compass legs draw teal arcs from north or south (`legArc`), the leg steps say "from south at B, turn 30° towards
+  east", the right angle and the bearing first write both legs as true bearings (`asTrue`: S30°E is 180° − 30° = 150°),
+  and the answer always gives the compass bearing too. Legs are refused if the angle at the start is under 8° or over 82°, the bearing would pass 000°
   (random questions only), or the answer bearing is within 3° of an axis.
 - Legs: dist = √(d1² + d2²), θ = tan⁻¹(d2 ÷ d1), bearing = b1 ± θ (± by the turn; ± 360° when it passes 000°, your own
   questions only), back = bearing ± 180°. Calculator keys (all verified on the MMT-100AU, 288 sequences):
@@ -76,13 +79,13 @@ Trigonometry B family (quizzes Elevation and Depression · Bearings · Mixed; wo
 
 ## Settings
 Convert both ways / true to compass / compass to true (tab 1); Problems mixed / one leg / two legs, Legs given as
-bearings or directions, Find the distance / bearing / bearing back (tabs 3–4); lengths to 1 or 2 decimal places
+mixed / true bearings / compass bearings / directions, Find the distance / bearing / bearing back (tabs 3–4); lengths to 1 or 2 decimal places
 (tab 4); Predict first (on), Give compass bearings too (on; tabs 2 and 4), Map grid (on), SOH CAH TOA (off); text size.
 
 ## Your own
 Tab 1 one bearing, true (130, 130°, 130T) or compass (S50E, S 50° E); tab 2 the bearing of B from A; tabs 3–4 one leg
-(distance + bearing) or two legs (each a bearing or a direction: east, north…; the second must be at right angles to
-the first, or it is refused with the two bearings it could be), units km or m, what to find. Whole degrees.
+(distance + bearing) or two legs (each a bearing or a direction: east, north…; both given as compass bearings makes a
+compass question; the second must be at right angles to the first, or it is refused with the two bearings it could be), units km or m, what to find. Whole degrees.
 
 ## Verified (Playwright, session scratch `/tmp/trig/wwb_*.mjs`)
 - Engine: 3,000 generated questions over every setting (compass round trip for every bearing, back bearings, parts

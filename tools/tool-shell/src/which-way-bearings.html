@@ -341,8 +341,9 @@
             </label>
             <label class="selRow" id="legsRow"><span>Legs given as</span>
               <select id="legsSel" aria-label="How the legs are given">
-                <option value="mix">Bearings or directions</option>
-                <option value="bear">Bearings (060°)</option>
+                <option value="mix">Mixed</option>
+                <option value="bear">True bearings (060°)</option>
+                <option value="comp">Compass bearings (N60°E)</option>
                 <option value="dir">Directions (east, north)</option>
               </select>
             </label>
@@ -676,7 +677,7 @@
         const ci = rnd(0, CTXP.length - 1), c = CTXP[ci];
         q = { tab, kind, c:ci, d:niceIn(c.d[0], c.d[1]), b:offAxis(10) };
       } else {
-        const words = set.legs === "mix" ? (Math.random() < .5 ? "bear" : "dir") : set.legs, cs = words === "dir" ? CTXD : CTXB;
+        const words = set.legs === "mix" ? pick(["bear", "comp", "dir"]) : set.legs, cs = words === "dir" ? CTXD : CTXB;
         const ci = rnd(0, cs.length - 1), c = cs[ci];
         let d1, d2;
         if(Math.random() < .35){ const T = pick(TRIPLES), lo = c.d[0], hi = c.d[1], m = Math.max(1, Math.round((lo + Math.random() * (hi - lo)) / T[1])); [d1, d2] = Math.random() < .5 ? [T[0] * m, T[1] * m] : [T[1] * m, T[0] * m]; }
@@ -878,10 +879,25 @@
       : dist && ret ? ` How far is ${endT} from ${st}, and on what bearing must ${c.own ? "you" : c.the} travel to go straight back to ${st}?`
       : dist ? ` How far is ${endT} from ${st}?` : bear ? ` What is the bearing of ${endT} from ${st}?` : ` On what bearing must ${c.own ? "you" : c.the} travel to go straight back to ${st}?`;
     if(R.words === "dir") return [`${c.who} leaves ${c.start} (${c.S})`, ` and ${c.verb} ${vs(R.d1)} ${u} ${DIRW[R.b1]}`, `, then ${vs(R.d2)} ${u} ${DIRW[R.b2]} to ${c.end} (${c.E}).`, ask];
-    if(c.own) return [`Start at ${c.S}`, `, travel ${vs(R.d1)} ${u} on a bearing of ${tb(R.b1)} to ${c.M}`, `, then ${vs(R.d2)} ${u} on a bearing of ${tb(R.b2)} to ${c.E}.`, ask];
-    return [`${c.who} leaves ${c.start} (${c.S})`, ` and ${c.verb} ${vs(R.d1)} ${u} on a bearing of ${tb(R.b1)} to ${c.mid} (${c.M}).`, ` It then ${c.verb2} ${vs(R.d2)} ${u} on a bearing of ${tb(R.b2)} to ${c.end} (${c.E}).`, ask];
+    const B1 = legB(R, R.b1), B2 = legB(R, R.b2);
+    if(c.own) return [`Start at ${c.S}`, `, travel ${vs(R.d1)} ${u} on a bearing of ${B1} to ${c.M}`, `, then ${vs(R.d2)} ${u} on a bearing of ${B2} to ${c.E}.`, ask];
+    return [`${c.who} leaves ${c.start} (${c.S})`, ` and ${c.verb} ${vs(R.d1)} ${u} on a bearing of ${B1} to ${c.mid} (${c.M}).`, ` It then ${c.verb2} ${vs(R.d2)} ${u} on a bearing of ${B2} to ${c.end} (${c.E}).`, ask];
   }
   const qtxt = s => s.replace(/^[ ,]+/, "").replace(/[.?]$/, "");
+  /* a leg's bearing as the question gives it: true (060°) or compass (N60°E) */
+  const legB = (R, b) => R.words === "comp" ? compS(b) : tb(b);
+  const legBH = (R, b) => R.words === "comp" ? CB(compS(b)) : TB(tb(b));
+  /* how to draw a leg from its north line */
+  function turnWords(R, b, P){
+    if(R.words !== "comp") return `from north at ${P}, turn clockwise ${tb(b)}`;
+    const co = compOf(b);
+    return `from ${FW[co.f]} at ${P}, turn ${Math.round(co.a)}° towards ${FW[co.t]}`;
+  }
+  /* compass bearings first written as true bearings, for the right angle and the bearing */
+  function asTrue(R){
+    if(R.words !== "comp") return "";
+    return `As true bearings, ${compS(R.b1)} is ${eqC2T(R.b1)} and ${compS(R.b2)} is ${eqC2T(R.b2)}. `;
+  }
   function angleTip(R){
     const co = R.comp, A = Math.round(R.al), B = Math.round(R.b);
     const eq = QUART(R.b) === "NE" ? `it is the bearing itself, ${A}°` : QUART(R.b) === "SE" ? `180° − ${B}° = ${A}°` : QUART(R.b) === "SW" ? `${B}° − 180° = ${A}°` : `360° − ${B}° = ${A}°`;
@@ -927,18 +943,18 @@
     if(tab === 3){
       add("start", "Start", `"${qtxt(cl[0])}": mark ${Sx} and draw a north line there.`, { dur:900, w:[`${Sx}: the start, with a north line`] });
       add("leg1", "The first leg", dir ? `"${qtxt(cl[1])}": draw ${d1} ${u} due ${DIRW[R.b1]}. Mark the corner ${Mx}.`
-        : `"${qtxt(cl[1])}": from north at ${Sx}, turn clockwise ${tb(R.b1)} and draw ${d1} ${u}. Mark ${Mx}.`,
-        { dur:2000, w:[`${Sx}${Mx} = ${d1} ${u} ${dir ? DIRW[R.b1] : "on " + TB(tb(R.b1))}`] });
+        : `"${qtxt(cl[1])}": ${turnWords(R, R.b1, Sx)} and draw ${d1} ${u}. Mark ${Mx}.`,
+        { dur:2000, w:[`${Sx}${Mx} = ${d1} ${u} ${dir ? DIRW[R.b1] : "on " + legBH(R, R.b1)}`] });
       add("leg2", "The second leg", dir ? `"${qtxt(cl[2])}": turn to face ${DIRW[R.b2]} and draw ${d2} ${u}. Mark ${Ex}.`
-        : `"${qtxt(cl[2])}": draw a new north line at ${Mx}, turn clockwise ${tb(R.b2)} and draw ${d2} ${u}. Mark ${Ex}.`,
-        { dur:2000, w:[`${Mx}${Ex} = ${d2} ${u} ${dir ? DIRW[R.b2] : "on " + TB(tb(R.b2))}`] });
+        : `"${qtxt(cl[2])}": draw a new north line at ${Mx}, ${turnWords(R, R.b2, Mx).replace(/^from/, "then from")} and draw ${d2} ${u}. Mark ${Ex}.`,
+        { dur:2000, w:[`${Mx}${Ex} = ${d2} ${u} ${dir ? DIRW[R.b2] : "on " + legBH(R, R.b2)}`] });
       add("ask", "What is asked", `"${qtxt(cl[3])}": join ${Ex} back to ${Sx}.${R.needAng ? ` The bearing is measured at ${R.ask.includes("bear") ? Sx : Ex}, from its north line.` : ""}`,
         { dur:1400, w:[R.ask.map(a => a === "dist" ? `${Sx}${Ex} = ?` : a === "bear" ? `bearing of ${Ex} from ${Sx} = ?` : `bearing of ${Sx} from ${Ex} = ?`).join(", &nbsp;")] });
-    } else add("sketch", "Sketch it first", `Sketch it first: ${Sx} with its north line, the ${d1} ${u} leg ${dir ? DIRW[R.b1] : "on " + tb(R.b1)}, a north line at ${Mx}, the ${d2} ${u} leg ${dir ? DIRW[R.b2] : "on " + tb(R.b2)}, and the line from ${Ex} back to ${Sx}.`,
+    } else add("sketch", "Sketch it first", `Sketch it first: ${Sx} with its north line, the ${d1} ${u} leg ${dir ? DIRW[R.b1] : "on " + legB(R, R.b1)}, a north line at ${Mx}, the ${d2} ${u} leg ${dir ? DIRW[R.b2] : "on " + legB(R, R.b2)}, and the line from ${Ex} back to ${Sx}.`,
       { dur:2000, w:[`${Sx}${Mx} = ${d1} ${u}, &nbsp;${Mx}${Ex} = ${d2} ${u}`] });
     if(set.pred && tab === 3) add("guess", "Predict first", `What is the angle at ${Mx}, between the two legs? Choose one.`, { live:true });
     add("right", "The right angle", dir ? `${cap(DIRW[R.b1])} and ${DIRW[R.b2]} are at right angles, so the angle at ${Mx} is 90° and ${Sx}${Mx}${Ex} is a right triangle.`
-      : `At ${Mx}, the bearing back to ${Sx} is ${tb(R.b1)} + 180° = ${tb(backB(R.b1))}${backB(R.b1) < R.b1 ? " (360° taken off)" : ""}, and the new leg is on ${tb(R.b2)}: ${rightEq(R)}. A right angle, so ${Sx}${Mx}${Ex} is a right triangle.`,
+      : `${asTrue(R)}At ${Mx}, the bearing back to ${Sx} is ${tb(R.b1)} + 180° = ${tb(backB(R.b1))}${backB(R.b1) < R.b1 ? " (360° taken off)" : ""}, and the new leg is on ${tb(R.b2)}: ${rightEq(R)}. A right angle, so ${Sx}${Mx}${Ex} is a right triangle.`,
       { dur:1500, dyn:"right", w:[dir ? `angle at ${Mx} = 90°` : `angle at ${Mx}: ${rightEq(R)}`] });
     if(tab === 3){
       add("tri", "The right triangle", `The right triangle ${Sx}${Mx}${Ex}: we know both legs, ${d1} and ${d2} ${u}. Pythagoras gives ${Sx}${Ex}; tan gives the angle at ${Sx}, and the angle at ${Sx} turns into the bearing. Solve it (tab 4) does that.`,
@@ -954,15 +970,16 @@
       add("ang", "The angle at " + Sx, `From the angle at ${Sx}: ${d2} ${u} is opposite and ${d1} ${u} is adjacent, so tan θ = ${d2} ÷ ${d1}${set.soh ? " (TOA)" : ""} and θ = tan⁻¹(${d2} ÷ ${d1}). Press ${keysText(R.kA)} to get θ ≈ ${HIDE("v:a", fx(R.beta, 2))}°.`,
         { live:true, keys:R.kA, dur:1100, w:[`tan ${TH} = ${FR(d2, d1)}`, `${TH} ≈ ${NUM(HIDE("v:a", fx(R.beta, 2)) + "°")}`, { keys:R.kA, res:HIDE("v:cA", R.cA) }] });
       const sg = R.turn > 0 ? "+" : "−", wrapT = R.wrap ? ` That is past a full turn, so ${R.wrap > 0 ? "add" : "take away"} 360°.` : "";
-      add("bear", "Into a bearing", `Back on the map: ${Ex} is ${R.turn > 0 ? "clockwise" : "anticlockwise"} from the first leg, so its bearing from ${Sx} is ${tb(R.b1)} ${sg} θ ≈ ${fx(R.bearRaw, 2)}°.${wrapT} Keep θ in the calculator (Ans), then round: ${HIDE("v:bear", tb(R.bear))}.`,
-        { live:true, keys:R.kB, dur:1800, w:[`bearing of ${Ex} from ${Sx} = ${R.b1}° ${sg} ${TH} ≈ ${TB(HIDE("v:bear", tb(R.bear)))}`, { keys:R.kB.concat(R.kB2 || []), res:HIDE("v:cB", calcShow(R.bear)), chain:R.chainB }] });
+      add("bear", "Into a bearing", `Back on the map${R.words === "comp" ? `, with the first leg as a true bearing (${compS(R.b1)} is ${tb(R.b1)})` : ""}: ${Ex} is ${R.turn > 0 ? "clockwise" : "anticlockwise"} from the first leg, so its bearing from ${Sx} is ${tb(R.b1)} ${sg} θ ≈ ${fx(R.bearRaw, 2)}°.${wrapT} Keep θ in the calculator (Ans), then round: ${HIDE("v:bear", tb(R.bear))}.`,
+        { live:true, keys:R.kB, dur:1800, w:[`bearing of ${Ex} from ${Sx} = ${tb(R.b1)} ${sg} ${TH} ≈ ${TB(HIDE("v:bear", tb(R.bear)))}`, { keys:R.kB.concat(R.kB2 || []), res:HIDE("v:cB", calcShow(R.bear)), chain:R.chainB }] });
       if(R.ask.includes("ret")) add("ret", "Turn around", `To go straight back, turn around: ${fx(R.bear, 2)}° ${R.bear < 180 ? "+" : "−"} 180° ≈ ${fx(R.ret, 2)}°, which is ${HIDE("v:ret", tb(R.ret))}.`,
         { live:true, keys:R.kR, dur:1800, w:[`bearing of ${Sx} from ${Ex} ≈ ${TB(HIDE("v:ret", tb(R.ret)))}`, { keys:R.kR, res:HIDE("v:cR", R.cR), chain:R.chainR }] });
     }
     const parts = [];
     if(R.ask.includes("dist")) parts.push(`${c.own ? Ex : cap(c.endT)} is ${AB(R.dist, dp)[2]}${HIDE("v:dist", AB(R.dist, dp)[1])} ${u} from ${c.own ? Sx : c.start}`);
-    if(R.ask.includes("bear")) parts.push(`its bearing from ${c.own ? Sx : c.start} is ${HIDE("v:bear", tb(R.bear))}${set.comp ? ` (${HIDE("v:bearC", compS(R.bear))})` : ""}`);
-    if(R.ask.includes("ret")) parts.push(`the bearing back is ${HIDE("v:ret", tb(R.ret))}${set.comp ? ` (${HIDE("v:retC", compS(R.ret))})` : ""}`);
+    const withC = set.comp || R.words === "comp";
+    if(R.ask.includes("bear")) parts.push(`its bearing from ${c.own ? Sx : c.start} is ${HIDE("v:bear", tb(R.bear))}${withC ? ` (${HIDE("v:bearC", compS(R.bear))})` : ""}`);
+    if(R.ask.includes("ret")) parts.push(`the bearing back is ${HIDE("v:ret", tb(R.ret))}${withC ? ` (${HIDE("v:retC", compS(R.ret))})` : ""}`);
     add("ans", "The answer", `${cap(parts.join(", and "))}. Check: ${R.ask.includes("dist") ? `the hypotenuse is longer than both legs; ` : ""}${R.needAng ? `the angle at ${Sx} is ${R.d2 < R.d1 ? "less" : "more"} than 45° because the ${R.d2 < R.d1 ? "opposite" : "adjacent"} leg is the shorter one.` : "the distance is less than the two legs added."}`,
       { dur:1300, dyn:"ansL", w:R.ask.map(a => a === "dist" ? `${Sx}${Ex} ${AB(R.dist, dp)[0]} ${NUM(HIDE("v:dist", AB(R.dist, dp)[1]))}<span class="un">${u}</span>` : a === "bear" ? `bearing of ${Ex} from ${Sx} ≈ ${TB(HIDE("v:bear", tb(R.bear)))}` : `bearing back ≈ ${TB(HIDE("v:ret", tb(R.ret)))}`) });
   }
@@ -1420,12 +1437,9 @@
     }
     /* the bearings of the legs */
     if(!dir){
-      const o1 = v1 ? (dB ? .45 : 1) : 0;
-      sp.push(bArc("b1", Sp, 0, v1 ? R.b1 : 0, r1, COL.tru, { fill:FILL.tru, o:o1 }));
-      sp.push(cntLab("b1L", Sp, 0, v1 ? R.b1 : 0, r1, "b", v1 ? R.b1 : 0, COL.tru, { o:o1, fs:u * .9 }));
-      const o2 = v2 ? (tri ? .3 : 1) : 0;
-      sp.push(bArc("b2", Mp, 0, v2 ? R.b2 : 0, r1, COL.tru, { fill:FILL.tru, o:o2 }));
-      sp.push(cntLab("b2L", Mp, 0, v2 ? R.b2 : 0, r1, "b", v2 ? R.b2 : 0, COL.tru, { o:o2, fs:u * .9 }));
+      const o1 = v1 ? (dB ? .45 : 1) : 0, o2 = v2 ? (tri ? .3 : 1) : 0;
+      legArc(sp, "b1", Sp, R.b1, v1, r1, o1, R.words === "comp");
+      legArc(sp, "b2", Mp, R.b2, v2, r1, o2, R.words === "comp");
       if(isS(k, "right")){
         const bk = backB(R.b1);
         sp.push(bArc("bk", Mp, 0, bk, r1 * 1.55, COL.tru, { dash:"5 5" }));
@@ -1468,6 +1482,18 @@
       }
     }
     return sp;
+  }
+  /* a leg's bearing at its start: purple from north (true), or teal from north or south (compass) */
+  function legArc(sp, key, P, b, on, r, op, comp){
+    const u = G.u;
+    if(!comp){
+      sp.push(bArc(key, P, 0, on ? b : 0, r, COL.tru, { fill:FILL.tru, o:op }));
+      sp.push(cntLab(key + "L", P, 0, on ? b : 0, r, "b", on ? b : 0, COL.tru, { o:op, fs:u * .9 }));
+      return;
+    }
+    const co = compOf(b), b0 = co.f === "S" ? 180 : 0, sg = (co.f === "N") === (co.t === "E") ? 1 : -1, sw = on ? sg * co.a : sg * 1e-4;
+    sp.push(bArc(key, P, b0, sw, r, COL.cmp, { fill:FILL.cmp, o:op }));
+    sp.push(cntLab(key + "L", P, b0, sw, r, `c:${co.f}:${co.t}`, on ? co.a : 0, COL.cmp, { o:op, fs:u * .9, wref:"N88°W" }));
   }
   function scP(k){
     const R = S.R, u = G.u, sp = [gridS()], res = res34(k), tab = S.q.tab, c = R.c, U = R.u, co = R.comp;
@@ -2169,7 +2195,7 @@
         const legs = $("ownKind").value === "legs";
         ["ownD2", "ownD2Lab", "ownB2", "ownB2Lab", "ownFind", "ownFindLab"].forEach(id => { $(id).hidden = !legs; });
         $("ownD1Lab").textContent = legs ? "First leg" : "Distance"; $("ownB1").placeholder = legs ? "060 or east" : "130 or S50E";
-        $("ownNote").textContent = legs ? "Bearings like 060 or N60E, or directions like east. The second leg must be at right angles to the first." : "A distance and a bearing (like 130 or S50E). Whole degrees.";
+        $("ownNote").textContent = legs ? "Bearings like 060 or N60E (give both as compass bearings for a compass question), or directions like east. The second leg must be at right angles to the first." : "A distance and a bearing (like 130 or S50E). Whole degrees.";
       };
       $("ownKind").addEventListener("change", sync); sync();
     }
@@ -2191,7 +2217,7 @@
     const b2 = parseBear($("ownB2").value, true); if(b2.err) return b2;
     const turn = n360(b2.b - b1.b) === 90 ? 1 : n360(b2.b - b1.b) === 270 ? -1 : 0;
     if(!turn) return { err:`The second leg (${tb(b2.b)}) is not at right angles to the first (${tb(b1.b)}): it must be ${tb(b1.b + 90)} or ${tb(b1.b + 270)}.` };
-    const words = b1.dir && b2.dir ? "dir" : "bear";
+    const words = b1.dir && b2.dir ? "dir" : b1.comp && b2.comp ? "comp" : "bear";
     const q = { tab:t, kind:"legs", own:true, c:"own", words, d1:d1.v, d2:d2.v, b1:b1.b, turn, ask:$("ownFind").value.split(","), u };
     const ok = okQ(q); return ok.ok ? { q } : { err:ok.msg };
   }
