@@ -186,6 +186,7 @@ window.MMT_SERIES = {
     "name": "Trigonometry",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
     ]
   },
@@ -199,6 +200,19 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/look-up-look-down/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: tan, sin, cos, SHIFT for the inverse, Ans to carry a length, °′″ for degrees and minutes"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
@@ -832,6 +846,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/look-up-look-down/": {
+    "label": "Look Up, Look Down: Angles of Elevation and Depression",
+    "small": "Both from the horizontal, alternate angles, find the triangle, two sightings"
+  },
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": {
     "label": "Same Angle, Same Shape: The Trigonometric Ratios",
     "small": "Similar triangles, the 1-triangle, find a side, find an angle"

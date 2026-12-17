@@ -4418,6 +4418,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-TRG-C-02": [
     {
+      title: "Look Up, Look Down: Angles of Elevation and Depression",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
+      ideas: ["elevation-depression"],
+      note: "Three tabs. Up or down: look up at a tree (predict which angle is the angle of elevation: from the horizontal or from the vertical), then down from a cliff at a boat; the angle of depression is measured from the horizontal too, not from the cliff face; from the boat it is an angle of elevation, and alternate angles show the two are equal; then drag a drone above and below eye level. Find the triangle: sketch the picture, start at eye level (take off or add back the eye height), find the right triangle, move the angle of depression inside it by alternate angles, lift the triangle out, name the sides, choose the ratio, estimate on the drawing, solve with the keys, and put the answer back in the picture. Two sightings: walk towards a tower, two boats from a cliff, across to another building; two right triangles share a side, carried across in the calculator's Ans. The MMT-100AU calculator docks beside the board (C) and every keystroke shown can be pressed on it. Trees, flagpoles, buildings, kites, drones, cliffs, lighthouses, balconies, planes and lookouts.",
+      tags: ["trigonometry", "angle of elevation", "angle of depression", "elevation and depression", "horizontal", "line of sight", "alternate angles", "eye height", "right-angled triangles", "find a side", "find an angle", "two triangles", "Ans", "calculator", "sin cos tan", "tan", "estimate", "stage 5"]
+    },
+    {
       title: "Trigonometry B: Elevation, Depression and Bearings",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-b.html",
