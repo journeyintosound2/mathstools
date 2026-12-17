@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- Checkers v1 (2026-09-19): English draughts; five computer levels, pass and play, play a friend, clocks -->
+<!-- v2 (2026-12-17): Pass and Play has an End turn button (with Undo) and an optional "Spot the missed jump" (huff) rule -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -405,7 +406,38 @@
     .toggle-row input:checked::after{left:23px;}
     .end-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:10px;}
     .end-stats .stat-card strong{font-size:1.2rem;}
+    .end-stats:has(> :nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));}
     .end-reason{font-weight:850;color:#475569;margin:0;}
+
+    /* Pass and Play turn buttons, in a row under the turn card (v2, 2026-12-17) */
+    .turn-actions{display:flex;gap:8px;margin-top:-6px;}
+    .ta-btn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 12px;border-radius:14px;
+      border:2px solid transparent;font-size:.95rem;font-weight:950;line-height:1.1;white-space:nowrap;}
+    .ta-btn:hover{transform:none;}
+    .ta-btn .bi{font-size:1.05rem;line-height:1;}
+    .ta-btn.end{flex:1.35 1 0;background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 18px rgba(108,188,74,.28);}
+    .ta-btn.end:hover{background:var(--green2);border-color:var(--green2);}
+    .ta-btn:disabled{opacity:1;}
+    .ta-btn.end:disabled{background:#e2e8f0;border-color:#e2e8f0;color:#64748b;box-shadow:none;}
+    .ta-btn.end.ready{animation:endPulse 1.25s ease-in-out 2;}
+    @keyframes endPulse{0%,100%{box-shadow:0 8px 18px rgba(108,188,74,.28);}50%{box-shadow:0 0 0 7px rgba(108,188,74,.38);}}
+    .ta-btn.claim{background:#fff;border-color:#fcd34d;color:#92400e;}
+    .ta-btn.claim:hover{background:#fffbeb;}
+    .ta-btn.claim.armed{background:#fef3c7;border-color:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.2);}
+    .ta-btn.undo{background:#fff;border-color:#cbd5e1;color:#334155;}
+    .ta-btn.undo:hover{background:var(--btnHover);}
+    .ta-btn.undo:disabled{background:#f8fafc;border-color:var(--border);color:#94a3b8;}
+    /* Claiming a missed jump: EVERY piece of the other player is ringed the
+       same way, so the board never shows which one missed. */
+    .board.claim-b .sq:has(.pc-b),.board.claim-w .sq:has(.pc-w){cursor:crosshair;}
+    .board.claim-b .sq:has(.pc-b)::after,.board.claim-w .sq:has(.pc-w)::after{content:"";position:absolute;inset:5%;border-radius:50%;border:3px dashed #f59e0b;pointer-events:none;z-index:3;}
+    .board.claim-b .sq:has(.pc-b):hover::after,.board.claim-w .sq:has(.pc-w):hover::after{border-style:solid;border-color:#dc2626;}
+    .sq.gone .pc{opacity:.3;filter:grayscale(1);}
+    .sq.miss::before{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(239,68,68,.30);box-shadow:inset 0 0 0 3px rgba(220,38,38,.8);}
+    .huff-ghost{position:absolute;pointer-events:none;z-index:6;display:grid;place-items:center;}
+    .huff-ghost .pc{width:84%;height:84%;}
+    .move-list .huff-tag{display:inline-block;padding:0 5px;margin-right:4px;border-radius:6px;background:#fee2e2;color:#991b1b;font-size:.85em;}
+    #ruleNote{margin-top:2px;}
 
     @media(max-width:1180px){
       .chess-area{--bs:min(700px,calc(100dvh - 284px));grid-template-columns:minmax(300px,var(--bs)) 300px;}
@@ -417,6 +449,8 @@
          status above it, actions and moves below. */
       .side-col{display:contents;}
       .turn-card{order:-1;}
+      .turn-actions{order:-1;margin-top:-14px;}
+      .chess-area.has-ta{--bs:min(640px,max(300px,calc(100dvh - 384px)));}
       .board-col{order:0;}
       .actions-panel{order:1;}
       .moves-panel{order:2;}
@@ -504,6 +538,8 @@
   .moves-panel{padding:10px;}
   .rules-grid{grid-template-columns:1fr;}
   .end-stats{gap:6px;}
+  .turn-actions{margin-top:-2px;gap:6px;}
+  .ta-btn{min-height:42px;padding:6px 10px;font-size:.88rem;border-radius:12px;}
   .end-stats .stat-card{padding:10px;}
   .toggle-row{padding:10px 12px;}
 }
@@ -607,6 +643,14 @@ html.mmt-focus .chess-area{--bs:var(--mmt-fit,min(760px,calc(100dvh - 200px)))!i
           <span class="setup-label" data-i18n="Clock">Clock</span>
           <div class="seg clock-seg" data-clock-for="local"></div>
         </div>
+        <div class="setup-row">
+          <span class="setup-label" data-i18n="Jumps">Jumps</span>
+          <div class="seg" id="ruleSeg" role="radiogroup" aria-label="Jumps">
+            <button type="button" data-rule="huff" class="selected" role="radio" aria-checked="true"><span data-i18n="Spot the missed jump">Spot the missed jump</span></button>
+            <button type="button" data-rule="must" role="radio" aria-checked="false"><span data-i18n="Must jump (official rules)">Must jump (official rules)</span></button>
+          </div>
+          <p class="form-note" id="ruleNote"></p>
+        </div>
         <button class="btn-primary" id="startLocalBtn" type="button" data-i18n="Start game">Start game</button>
       </div>
 
@@ -669,6 +713,7 @@ html.mmt-focus .chess-area{--bs:var(--mmt-fit,min(760px,calc(100dvh - 200px)))!i
               <div class="status-subtitle" id="messageBox" aria-live="polite"></div>
             </div>
           </div>
+          <div class="turn-actions hidden" id="turnActions" role="group" aria-label="Turn"></div>
 
           <div class="panel-section actions-panel">
             <div class="draw-offer hidden" id="drawOfferBox">
@@ -771,6 +816,16 @@ html.mmt-focus .chess-area{--bs:var(--mmt-fit,min(760px,calc(100dvh - 200px)))!i
    * A player who cannot move (no pieces, or all blocked) loses.
    * Draws: the same position three times with the same side to move, or forty
      moves each (80 half-moves) with no capture and no man moving.
+
+   HOUSE RULE: THE HUFF (Pass and Play option "Spot the missed jump", 2026-12-17)
+   * No capture is forced: anyMoves() gives every capture and every step, and a
+     multiple jump may stop after any hop (prefixMove).
+   * missedJump(s, m) says, BEFORE m is played, whether m misses a jump: a step
+     or quiet move while any capture was there, or a jump that stops while the
+     same piece could jump on. It returns the squares (after m) of every piece
+     the other player may take for it, with the jump each one missed.
+   * removePiece() takes a huffed piece off and keeps the hash and the
+     forty-move count right. It does not change the side to move.
 
    SQUARES are numbered 1-32 in the standard way: 1-4 on the top row (Black's
    back row) left to right as White sees the board, 29-32 on the bottom row.
@@ -898,6 +953,49 @@ const DraughtsEngine = (() => {
     s.quiet = u.quiet; s.ha = u.ha; s.hb = u.hb;
     s.turn = other(s.turn);
     return m;
+  }
+
+  /* ------------------------------------------------- huff rule (house rule) */
+  function anyMoves(s) { return [...captureMoves(s), ...simpleMoves(s)]; }
+  // The first k hops of a capture move: a multiple jump that stops part-way.
+  function prefixMove(c, k) {
+    if (!c.caps.length || k >= c.path.length) return c;
+    return { from: c.from, path: c.path.slice(0, k), caps: c.caps.slice(0, k), piece: c.piece, crown: false, taken: c.taken.slice(0, k) };
+  }
+  function missedJump(s, m) {
+    const caps = captureMoves(s);
+    if (!caps.length) return null;
+    const to = m.path[m.path.length - 1], k = m.path.length;
+    if (m.caps.length) {
+      const on = caps.find(c => c.from === m.from && c.path.length > k && m.path.every((p, i) => c.path[i] === p));
+      return on ? { side: s.turn, squares: [to], jumps: { [to]: [to, ...on.path.slice(k)] } } : null;
+    }
+    const out = { side: s.turn, squares: [], jumps: {} };
+    for (const c of caps) {
+      const at = c.from === m.from ? to : c.from;         // the piece that stepped instead is now on its new square
+      if (!(at in out.jumps)) { out.squares.push(at); out.jumps[at] = [c.from, ...c.path]; }
+    }
+    return out;
+  }
+  function removePiece(s, n) {
+    const p = s.board[n];
+    if (!p) return '';
+    X(s, Z[p][n]);
+    s.board[n] = '';
+    s.quiet = 0;
+    s.keys[s.keys.length - 1] = hashOf(s);
+    return p;
+  }
+  // Notation -> move under the huff rule (any step, any jump, any part of a jump).
+  function findAnyMove(s, str) {
+    const sq = String(str).split(/[-x]/).map(x => +x - 1);
+    if (sq.length < 2 || sq.some(x => !(x >= 0 && x < 32))) return null;
+    if (str.includes('x')) {
+      const k = sq.length - 1;
+      const c = captureMoves(s).find(c => c.from === sq[0] && c.path.length >= k && sq.slice(1).every((p, i) => c.path[i] === p));
+      return c ? prefixMove(c, k) : null;
+    }
+    return simpleMoves(s).find(m => m.from === sq[0] && m.path[0] === sq[1]) || null;
   }
 
   /* ------------------------------------------------------------- status */
@@ -1067,7 +1165,8 @@ const DraughtsEngine = (() => {
   }
 
   return { start, fromBoard, legalMoves, makeMove, undoMove, status, notation, findMove, search, LEVELS, perft, evaluate,
-           rowOf, colOf, sqAt, colorOf, isKing, other, key };
+           rowOf, colOf, sqAt, colorOf, isKing, other, key,
+           captureMoves, anyMoves, prefixMove, missedJump, removePiece, findAnyMove };
 })();
 
 
@@ -1105,7 +1204,12 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
          computer  — five levels; the engine runs in a Web Worker built from
                      this page's own engine <script>. Takeback allowed, no hint
                      button (teacher decision 2026-09-19, same as Chess).
-         local     — pass and play on one device, optional clocks.
+         local     — pass and play on one device, optional clocks. A move
+                     waits for END TURN (Undo until then), and the "Jumps"
+                     choice picks the official rules or the huff: no capture
+                     is forced, and the next player may press "Missed jump?"
+                     and tap a piece that missed one to take it for free
+                     (one try a turn; nothing on screen says when it is on).
          online    — Play a Friend at games/checkers/rooms/{CODE} on
                      mmt-firebase-games (covered by the existing
                      /games/{gameId}/rooms/{roomCode} rule). The room stores the
@@ -1186,6 +1290,10 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
 
     /* --------------------------------------------------------------- i18n */
     const I18N = {"ar": {"Chess": "الشطرنج", "Language": "اللغة", "Rules": "القواعد", "Settings": "الإعدادات", "Back to menu": "العودة إلى القائمة", "Back": "رجوع", "Close": "إغلاق", "Cancel": "إلغاء", "Choose a game mode": "اختر وضع اللعب", "Continue game": "متابعة اللعبة", "Play the Computer": "العب ضد الحاسوب", "Pass and Play": "العب بالتناوب", "Play a Friend": "العب مع صديق", "Five levels, from just learning to very hard to beat.": "خمسة مستويات، من المبتدئ إلى الصعب جداً.", "Two players take turns on this device.": "لاعبان يتناوبان على هذا الجهاز.", "Each player on their own device, joined by a room code.": "كل لاعب على جهازه، ويتصلان برمز غرفة.", "Choose how strong the computer should be.": "اختر مدى قوة الحاسوب.", "Sweet": "سهل جداً", "Mild": "سهل", "Medium": "متوسط", "Spicy": "صعب", "Extra Spicy": "صعب جداً", "Just learning. Makes plenty of mistakes.": "مبتدئ. يرتكب أخطاء كثيرة.", "Thinks as deeply as it can in three seconds. Very hard to beat.": "يفكر بأعمق ما يستطيع في ثلاث ثوانٍ. من الصعب جداً هزيمته.", "You play": "أنت تلعب بـ", "White": "الأبيض", "Black": "الأسود", "Random": "عشوائي", "Start game": "ابدأ اللعبة", "White player": "لاعب الأبيض", "Black player": "لاعب الأسود", "Clock": "الساعة", "No clock": "بدون ساعة", "3 min + 2 s": "3 دقائق + 2 ث", "5 min": "5 دقائق", "10 min": "10 دقائق", "15 min + 10 s": "15 دقيقة + 10 ث", "One player creates a room and shares the code. The other joins with it.": "ينشئ أحد اللاعبين غرفة ويشارك الرمز، وينضم الآخر به.", "Your name": "اسمك", "Player name": "اسم اللاعب", "Create Room": "أنشئ غرفة", "Rejoin last room": "العودة إلى آخر غرفة", "Room code": "رمز الغرفة", "Join Room": "انضم إلى الغرفة", "Enter your name, then create or join a room.": "أدخل اسمك، ثم أنشئ غرفة أو انضم إليها.", "Creating room…": "جارٍ إنشاء الغرفة…", "Joining…": "جارٍ الانضمام…", "Enter a room code.": "أدخل رمز الغرفة.", "This room does not exist.": "هذه الغرفة غير موجودة.", "This room already has two players.": "في هذه الغرفة لاعبان بالفعل.", "Could not reach the game server. Check your connection and try again.": "تعذر الوصول إلى خادم اللعبة. تحقق من اتصالك وحاول مرة أخرى.", "Room": "الغرفة", "Copy room code": "نسخ رمز الغرفة", "Room code copied.": "تم نسخ رمز الغرفة.", "Leave room": "مغادرة الغرفة", "Waiting for your friend to join…": "بانتظار انضمام صديقك…", "Share the room code. The game starts as soon as they join.": "شارك رمز الغرفة. تبدأ اللعبة فور انضمامه.", "Waiting…": "بالانتظار…", "Waiting for your friend…": "بانتظار صديقك…", "Takeback": "تراجع", "Flip board": "اقلب الرقعة", "Offer draw": "اعرض التعادل", "Draw offered": "تم عرض التعادل", "Agree a draw": "اتفاق على التعادل", "Resign": "استسلام", "Accept": "قبول", "Decline": "رفض", "New game": "لعبة جديدة", "Rematch": "مباراة ثأرية", "Play again": "العب مرة أخرى", "Look at the board": "انظر إلى الرقعة", "Moves": "النقلات", "No moves yet.": "لا نقلات بعد.", "Level": "المستوى", "You": "أنت", "Computer": "الحاسوب", "Thinking": "يفكر", "Your move": "دورك", "{name} to move": "دور {name}", "Waiting for {name} to move": "بانتظار نقلة {name}", "The computer is thinking…": "الحاسوب يفكر…", "{winner} wins!": "{winner} يفوز!", "You win!": "لقد فزت!", "The computer wins.": "الحاسوب يفوز.", "Draw": "تعادل", "Checkmate!": "كش مات!", "{loser} resigned.": "{loser} استسلم.", "{loser} ran out of time.": "انتهى وقت {loser}.", "The same position came up three times.": "تكرر الوضع نفسه ثلاث مرات.", "Both players agreed to a draw.": "اتفق اللاعبان على التعادل.", "That piece cannot move there.": "لا يمكن لهذه القطعة التحرك إلى هناك.", "Wait for the computer to move.": "انتظر نقلة الحاسوب.", "It is your friend’s turn.": "إنه دور صديقك.", "Move taken back.": "تم التراجع عن النقلة.", "Nothing to take back.": "لا شيء للتراجع عنه.", "Welcome back. Your game is where you left it.": "مرحباً بعودتك. لعبتك كما تركتها.", "Resign this game?": "هل تستسلم في هذه اللعبة؟", "The computer will win.": "سيفوز الحاسوب.", "Your friend will win.": "سيفوز صديقك.", "{name} resigns and the other player wins.": "{name} يستسلم ويفوز اللاعب الآخر.", "Agree a draw?": "هل تتفقان على التعادل؟", "Both players agree the game is drawn.": "يتفق اللاعبان على أن اللعبة تعادل.", "{name} offers a draw.": "{name} يعرض التعادل.", "Draw offered. Your friend can accept or keep playing.": "تم عرض التعادل. يمكن لصديقك القبول أو متابعة اللعب.", "Draw declined. Play on!": "رُفض التعادل. تابع اللعب!", "{name} has joined. Good luck!": "انضم {name}. بالتوفيق!", "Against the computer ({level}) · move {n}": "ضد الحاسوب ({level}) · النقلة {n}", "Pass and Play · move {n}": "بالتناوب · النقلة {n}", "How a game ends": "كيف تنتهي اللعبة", "Playing here": "اللعب هنا", "King": "الملك", "king": "ملك", "white": "أبيض", "black": "أسود", "empty": "فارغ", "can move here": "يمكن التحرك هنا", "Check": "الكش", "Checkmate": "الكش مات", "Draws": "التعادل", "Keyboard: arrow keys move around the board, Enter or Space picks up and puts down a piece.": "لوحة المفاتيح: الأسهم للتنقل على الرقعة، وEnter أو المسافة لرفع القطعة ووضعها.", "Show legal moves": "إظهار النقلات القانونية", "Dots show where the chosen piece can go.": "تُظهر النقاط أين يمكن للقطعة المختارة الذهاب.", "Highlight the last move": "تظليل آخر نقلة", "Animate moves": "تحريك النقلات", "Turn the board each move in Pass and Play": "اقلب الرقعة بعد كل نقلة في اللعب بالتناوب", "Useful when passing a phone or tablet across a table.": "مفيد عند تمرير هاتف أو جهاز لوحي عبر الطاولة.", "Checkers": "الداما", "How checkers works": "كيف تُلعب الداما", "A man that lands on the far row becomes a king, and that ends the move.": "الحجر الذي يصل إلى الصف الأخير يصبح ملكاً، وبذلك تنتهي النقلة.", "A man that reaches the far side is crowned. A king moves and captures one square diagonally, forwards or backwards.": "الحجر الذي يصل إلى الطرف الآخر يُتوَّج ملكاً. يتحرك الملك ويأسر مربعاً واحداً قطرياً، إلى الأمام أو إلى الخلف.", "After a jump, if the same piece can jump again, it must keep going in the same turn.": "بعد القفز، إذا كان بإمكان القطعة نفسها القفز مرة أخرى، يجب أن تتابع في الدور نفسه.", "Black (moves first)": "الأسود (يبدأ أولاً)", "Black moves first.": "يبدأ الأسود.", "Black moves first. The clocks start after Black’s first move.": "يبدأ الأسود. تبدأ الساعات بعد أول نقلة للأسود.", "Black player (moves first)": "لاعب الأسود (يبدأ أولاً)", "Captures are compulsory": "الأسر إجباري", "Capturing": "الأسر", "Crowned! A king can move backwards too.": "تُوِّج! يمكن للملك التحرك إلى الخلف أيضاً.", "Crowning": "التتويج", "Dots show where the chosen piece can go. Rings mean a capture.": "تُظهر النقاط أين يمكن للقطعة المختارة الذهاب. الحلقات تعني أسراً.", "Every square the last move passed through is shaded.": "يُظلَّل كل مربع مرت به آخر نقلة.", "Forty moves each with no capture and no man moving.": "أربعون نقلة لكل طرف دون أسر ودون تحريك حجر.", "If you can jump, you must. If there is more than one capture, you may choose which.": "إذا استطعت القفز فيجب عليك ذلك. إذا كان هناك أكثر من أسر، يمكنك اختيار أيّها.", "Keep jumping: the capture is not finished yet.": "تابع القفز: الأسر لم ينتهِ بعد.", "Looks a few moves ahead. Still walks into double jumps.": "ينظر بضع نقلات إلى الأمام. ما زال يقع في القفزات المزدوجة.", "Looks six moves ahead and sets simple traps.": "ينظر ست نقلات إلى الأمام وينصب فخاخاً بسيطة.", "Man": "الحجر", "man": "حجر", "square": "مربع", "Multiple jumps": "القفزات المتعددة", "Pieces left": "القطع المتبقية", "Pieces slide along each hop.": "تنزلق القطع عبر كل قفزة.", "Moves one square diagonally forward, onto an empty dark square. Captures by jumping forward over an enemy piece.": "يتحرك مربعاً واحداً قطرياً إلى الأمام إلى مربع داكن فارغ. يأسر بالقفز إلى الأمام فوق قطعة الخصم.", "Show square numbers": "إظهار أرقام المربعات", "The standard numbers 1 to 32 used to write down moves.": "الأرقام المعيارية من 1 إلى 32 المستخدمة لتدوين النقلات.", "Take all of the other player’s pieces, or leave them with no legal move.": "خذ كل قطع اللاعب الآخر، أو اتركه بلا نقلة قانونية.", "Tap a piece to see where it can go, then tap a square. For a multiple jump, tap each landing square in turn. You can also drag.": "اضغط على قطعة لترى أين يمكنها الذهاب، ثم اضغط على مربع. في القفزات المتعددة، اضغط على كل مربع هبوط بالترتيب. يمكنك أيضاً السحب.", "That piece has no move.": "لا توجد نقلة لهذه القطعة.", "The pieces": "القطع", "The same position three times, forty moves each with no capture and no man moving, or both players agree.": "تكرار الوضع نفسه ثلاث مرات، أو أربعون نقلة لكل طرف دون أسر ودون تحريك حجر، أو اتفاق اللاعبين.", "These are the English draughts rules used in Australian schools and clubs. Moves are written with the standard square numbers 1 to 32.": "هذه قواعد الداما الإنجليزية المستخدمة في مدارس ونوادي أستراليا. تُكتب النقلات بأرقام المربعات المعيارية من 1 إلى 32.", "Thinks about ten moves ahead. A strong player.": "يفكر نحو عشر نقلات إلى الأمام. لاعب قوي.", "Two players, twelve pieces each, played on the dark squares. Black moves first.": "لاعبان، لكل منهما اثنتا عشرة قطعة، على المربعات الداكنة. يبدأ الأسود.", "Winning": "الفوز", "You are Black. You move first.": "أنت الأسود. تبدأ أنت.", "You are White. Black moves first.": "أنت الأبيض. يبدأ الأسود.", "You are White. The computer moves first.": "أنت الأبيض. يبدأ الحاسوب.", "You must capture this turn.": "يجب أن تأسر في هذا الدور.", "You must capture! The flashing pieces can jump.": "يجب أن تأسر! القطع الوامضة يمكنها القفز.", "{loser} has no legal move left.": "لم يبقَ لدى {loser} أي نقلة قانونية.", "{loser} has no pieces left.": "لم يبقَ لدى {loser} أي قطعة."}, "fa": {"Chess": "شطرنج", "Language": "زبان", "Rules": "قوانین", "Settings": "تنظیمات", "Back to menu": "بازگشت به منو", "Back": "بازگشت", "Close": "بستن", "Cancel": "لغو", "Choose a game mode": "یک حالت بازی انتخاب کنید", "Continue game": "ادامه بازی", "Play the Computer": "بازی با رایانه", "Pass and Play": "بازی نوبتی", "Play a Friend": "بازی با دوست", "Five levels, from just learning to very hard to beat.": "پنج سطح، از تازه‌کار تا خیلی سخت.", "Two players take turns on this device.": "دو بازیکن روی همین دستگاه به نوبت بازی می‌کنند.", "Each player on their own device, joined by a room code.": "هر بازیکن روی دستگاه خودش، با یک کد اتاق به هم وصل می‌شوند.", "Choose how strong the computer should be.": "انتخاب کنید رایانه چقدر قوی باشد.", "Sweet": "خیلی آسان", "Mild": "ملایم", "Medium": "متوسط", "Spicy": "تند", "Extra Spicy": "خیلی تند", "Just learning. Makes plenty of mistakes.": "تازه‌کار است. اشتباه زیاد می‌کند.", "Thinks as deeply as it can in three seconds. Very hard to beat.": "در سه ثانیه تا جای ممکن عمیق فکر می‌کند. بردن از آن خیلی سخت است.", "You play": "شما بازی می‌کنید با", "White": "سفید", "Black": "سیاه", "Random": "تصادفی", "Start game": "شروع بازی", "White player": "بازیکن سفید", "Black player": "بازیکن سیاه", "Clock": "ساعت", "No clock": "بدون ساعت", "3 min + 2 s": "۳ دقیقه + ۲ ثانیه", "5 min": "۵ دقیقه", "10 min": "۱۰ دقیقه", "15 min + 10 s": "۱۵ دقیقه + ۱۰ ثانیه", "One player creates a room and shares the code. The other joins with it.": "یک بازیکن اتاق می‌سازد و کد را می‌دهد. دیگری با آن وارد می‌شود.", "Your name": "نام شما", "Player name": "نام بازیکن", "Create Room": "ساخت اتاق", "Rejoin last room": "بازگشت به آخرین اتاق", "Room code": "کد اتاق", "Join Room": "ورود به اتاق", "Enter your name, then create or join a room.": "نام خود را وارد کنید، سپس اتاق بسازید یا وارد شوید.", "Creating room…": "در حال ساخت اتاق…", "Joining…": "در حال ورود…", "Enter a room code.": "کد اتاق را وارد کنید.", "This room does not exist.": "این اتاق وجود ندارد.", "This room already has two players.": "این اتاق از قبل دو بازیکن دارد.", "Could not reach the game server. Check your connection and try again.": "به سرور بازی دسترسی نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.", "Room": "اتاق", "Copy room code": "کپی کد اتاق", "Room code copied.": "کد اتاق کپی شد.", "Leave room": "ترک اتاق", "Waiting for your friend to join…": "در انتظار ورود دوست شما…", "Share the room code. The game starts as soon as they join.": "کد اتاق را بدهید. بازی به محض ورود او شروع می‌شود.", "Waiting…": "در انتظار…", "Waiting for your friend…": "در انتظار دوست شما…", "Takeback": "برگرداندن", "Flip board": "چرخاندن صفحه", "Offer draw": "پیشنهاد تساوی", "Draw offered": "تساوی پیشنهاد شد", "Agree a draw": "توافق بر تساوی", "Resign": "تسلیم", "Accept": "قبول", "Decline": "رد", "New game": "بازی جدید", "Rematch": "بازی دوباره", "Play again": "دوباره بازی کن", "Look at the board": "نگاه به صفحه", "Moves": "حرکت‌ها", "No moves yet.": "هنوز حرکتی نشده.", "Level": "سطح", "You": "شما", "Computer": "رایانه", "Thinking": "در حال فکر", "Your move": "نوبت شما", "{name} to move": "نوبت {name}", "Waiting for {name} to move": "در انتظار حرکت {name}", "The computer is thinking…": "رایانه در حال فکر کردن است…", "{winner} wins!": "{winner} برنده شد!", "You win!": "شما بردید!", "The computer wins.": "رایانه برد.", "Draw": "تساوی", "Checkmate!": "کیش و مات!", "{loser} resigned.": "{loser} تسلیم شد.", "{loser} ran out of time.": "وقت {loser} تمام شد.", "The same position came up three times.": "همان وضعیت سه بار تکرار شد.", "Both players agreed to a draw.": "هر دو بازیکن بر تساوی توافق کردند.", "That piece cannot move there.": "این مهره نمی‌تواند به آنجا برود.", "Wait for the computer to move.": "صبر کنید رایانه حرکت کند.", "It is your friend’s turn.": "نوبت دوست شماست.", "Move taken back.": "حرکت برگردانده شد.", "Nothing to take back.": "چیزی برای برگرداندن نیست.", "Welcome back. Your game is where you left it.": "خوش برگشتید. بازی شما همان‌جاست که رها کردید.", "Resign this game?": "در این بازی تسلیم می‌شوید؟", "The computer will win.": "رایانه برنده می‌شود.", "Your friend will win.": "دوست شما برنده می‌شود.", "{name} resigns and the other player wins.": "{name} تسلیم می‌شود و بازیکن دیگر برنده است.", "Agree a draw?": "بر تساوی توافق می‌کنید؟", "Both players agree the game is drawn.": "هر دو بازیکن توافق می‌کنند که بازی مساوی است.", "{name} offers a draw.": "{name} تساوی پیشنهاد می‌کند.", "Draw offered. Your friend can accept or keep playing.": "تساوی پیشنهاد شد. دوست شما می‌تواند قبول کند یا بازی را ادامه دهد.", "Draw declined. Play on!": "تساوی رد شد. ادامه دهید!", "{name} has joined. Good luck!": "{name} وارد شد. موفق باشید!", "Against the computer ({level}) · move {n}": "در برابر رایانه ({level}) · حرکت {n}", "Pass and Play · move {n}": "بازی نوبتی · حرکت {n}", "How a game ends": "بازی چطور تمام می‌شود", "Playing here": "بازی در اینجا", "King": "شاه", "king": "شاه", "white": "سفید", "black": "سیاه", "empty": "خالی", "can move here": "می‌تواند اینجا برود", "Check": "کیش", "Checkmate": "کیش و مات", "Draws": "تساوی", "Keyboard: arrow keys move around the board, Enter or Space picks up and puts down a piece.": "صفحه‌کلید: کلیدهای جهت برای حرکت روی صفحه، Enter یا فاصله برای برداشتن و گذاشتن مهره.", "Show legal moves": "نمایش حرکت‌های مجاز", "Dots show where the chosen piece can go.": "نقطه‌ها نشان می‌دهند مهره انتخاب‌شده کجا می‌تواند برود.", "Highlight the last move": "رنگی کردن آخرین حرکت", "Animate moves": "حرکت متحرک", "Turn the board each move in Pass and Play": "چرخاندن صفحه بعد از هر حرکت در بازی نوبتی", "Useful when passing a phone or tablet across a table.": "مفید وقتی گوشی یا تبلت را روی میز به هم می‌دهید.", "Checkers": "چکرز", "How checkers works": "چکرز چطور بازی می‌شود", "A man that lands on the far row becomes a king, and that ends the move.": "مهره‌ای که به ردیف آخر برسد شاه می‌شود و حرکت همان‌جا تمام می‌شود.", "A man that reaches the far side is crowned. A king moves and captures one square diagonally, forwards or backwards.": "مهره‌ای که به آن سوی صفحه برسد تاج می‌گیرد. شاه یک خانه مورب، به جلو یا عقب، حرکت می‌کند و می‌زند.", "After a jump, if the same piece can jump again, it must keep going in the same turn.": "بعد از یک پرش، اگر همان مهره بتواند دوباره بپرد، باید در همان نوبت ادامه دهد.", "Black (moves first)": "سیاه (اول حرکت می‌کند)", "Black moves first.": "اول سیاه حرکت می‌کند.", "Black moves first. The clocks start after Black’s first move.": "اول سیاه حرکت می‌کند. ساعت‌ها بعد از اولین حرکت سیاه شروع می‌شوند.", "Black player (moves first)": "بازیکن سیاه (اول حرکت می‌کند)", "Captures are compulsory": "زدن اجباری است", "Capturing": "زدن مهره", "Crowned! A king can move backwards too.": "تاج گرفت! شاه می‌تواند به عقب هم برود.", "Crowning": "تاج گرفتن", "Dots show where the chosen piece can go. Rings mean a capture.": "نقطه‌ها نشان می‌دهند مهره انتخاب‌شده کجا می‌تواند برود. حلقه‌ها یعنی زدن.", "Every square the last move passed through is shaded.": "هر خانه‌ای که آخرین حرکت از آن گذشت رنگی می‌شود.", "Forty moves each with no capture and no man moving.": "چهل حرکت برای هر طرف بدون زدن و بدون حرکت مهره ساده.", "If you can jump, you must. If there is more than one capture, you may choose which.": "اگر بتوانید بپرید، باید بپرید. اگر بیش از یک راه زدن باشد، می‌توانید انتخاب کنید.", "Keep jumping: the capture is not finished yet.": "به پریدن ادامه دهید: زدن هنوز تمام نشده.", "Looks a few moves ahead. Still walks into double jumps.": "چند حرکت جلوتر را می‌بیند. هنوز در پرش‌های دوتایی گیر می‌افتد.", "Looks six moves ahead and sets simple traps.": "شش حرکت جلوتر را می‌بیند و تله‌های ساده می‌گذارد.", "Man": "مهره ساده", "man": "مهره ساده", "square": "خانه", "Multiple jumps": "پرش‌های چندتایی", "Pieces left": "مهره‌های باقی‌مانده", "Pieces slide along each hop.": "مهره‌ها در هر پرش می‌لغزند.", "Moves one square diagonally forward, onto an empty dark square. Captures by jumping forward over an enemy piece.": "یک خانه مورب به جلو، روی یک خانه تیره خالی حرکت می‌کند. با پریدن به جلو از روی مهره حریف آن را می‌زند.", "Show square numbers": "نمایش شماره خانه‌ها", "The standard numbers 1 to 32 used to write down moves.": "شماره‌های استاندارد ۱ تا ۳۲ برای نوشتن حرکت‌ها.", "Take all of the other player’s pieces, or leave them with no legal move.": "همه مهره‌های بازیکن دیگر را بزنید، یا کاری کنید که حرکت مجازی نداشته باشد.", "Tap a piece to see where it can go, then tap a square. For a multiple jump, tap each landing square in turn. You can also drag.": "روی یک مهره بزنید تا ببینید کجا می‌تواند برود، سپس روی یک خانه بزنید. برای پرش چندتایی، روی هر خانه فرود به ترتیب بزنید. می‌توانید بکشید هم.", "That piece has no move.": "این مهره حرکتی ندارد.", "The pieces": "مهره‌ها", "The same position three times, forty moves each with no capture and no man moving, or both players agree.": "تکرار یک وضعیت برای سه بار، چهل حرکت برای هر طرف بدون زدن و بدون حرکت مهره ساده، یا توافق دو بازیکن.", "These are the English draughts rules used in Australian schools and clubs. Moves are written with the standard square numbers 1 to 32.": "این‌ها قوانین دامای انگلیسی هستند که در مدرسه‌ها و باشگاه‌های استرالیا به کار می‌رود. حرکت‌ها با شماره‌های استاندارد ۱ تا ۳۲ نوشته می‌شوند.", "Thinks about ten moves ahead. A strong player.": "حدود ده حرکت جلوتر را فکر می‌کند. یک بازیکن قوی.", "Two players, twelve pieces each, played on the dark squares. Black moves first.": "دو بازیکن، هر کدام دوازده مهره، روی خانه‌های تیره. اول سیاه حرکت می‌کند.", "Winning": "بردن", "You are Black. You move first.": "شما سیاه هستید. اول شما حرکت می‌کنید.", "You are White. Black moves first.": "شما سفید هستید. اول سیاه حرکت می‌کند.", "You are White. The computer moves first.": "شما سفید هستید. اول رایانه حرکت می‌کند.", "You must capture this turn.": "در این نوبت باید بزنید.", "You must capture! The flashing pieces can jump.": "باید بزنید! مهره‌های چشمک‌زن می‌توانند بپرند.", "{loser} has no legal move left.": "{loser} هیچ حرکت مجازی ندارد.", "{loser} has no pieces left.": "{loser} هیچ مهره‌ای ندارد."}};
+    // Pass and Play: End turn and the missed-jump (huff) rule, 2026-12-17.
+    // Arabic and Farsi drafted by Claude; a fluent speaker should check them.
+    Object.assign(I18N.ar, {"Spotted! {name} missed the jump {move}, and that was their last piece.": "أحسنت! فوّت {name} القفزة {move}، وكانت تلك آخر قطعة له.", "End turn": "إنهاء الدور", "Undo": "تراجع", "Undo move": "التراجع عن النقلة", "Missed jump?": "قفزة فائتة؟", "Jumps": "القفز", "Spot the missed jump": "اكتشف القفزة الفائتة", "Must jump (official rules)": "القفز إجباري (القواعد الرسمية)", "Jumping is up to you. If a player misses a jump, the other player can press Missed jump? before their move and take that piece. If nobody spots it, play on.": "القفز اختياري. إذا فوّت لاعب قفزة، يمكن للاعب الآخر الضغط على «قفزة فائتة؟» قبل نقلته وأخذ تلك القطعة. إذا لم يلاحظها أحد، تستمر اللعبة.", "If you can jump, you must. These are the official rules.": "إذا استطعت القفز فيجب عليك ذلك. هذه هي القواعد الرسمية.", "{name} has moved": "لعب {name} نقلته", "Press End turn to hand over, or Undo to change your move.": "اضغط «إنهاء الدور» لتسليم الدور، أو «تراجع» لتغيير نقلتك.", "Tap the {name} piece that missed a jump.": "اضغط على قطعة {name} التي فوّتت قفزة.", "Spotted! {name} missed the jump {move}, so you take that piece. Now make your move.": "أحسنت! فوّت {name} القفزة {move}، لذا تأخذ تلك القطعة. الآن العب نقلتك.", "No: that piece had no jump to make. Now make your move.": "لا: لم تكن لتلك القطعة قفزة. الآن العب نقلتك.", "Move undone. Make your move again.": "تم التراجع عن النقلة. العب نقلتك من جديد.", "Missed jumps": "القفزات الفائتة", "Spotted": "اكتُشفت", "Taken for a missed jump": "أُخذت بسبب قفزة فائتة", "Black moves first. Press End turn after each move.": "يبدأ الأسود. اضغط «إنهاء الدور» بعد كل نقلة.", "Black moves first. End turn also starts the other player’s clock.": "يبدأ الأسود. يشغّل «إنهاء الدور» أيضاً ساعة اللاعب الآخر.", "Press End turn when your move is finished. Until then, Undo takes it back.": "اضغط «إنهاء الدور» عندما تنتهي نقلتك. حتى ذلك الحين، يمكنك التراجع عنها.", "With Spot the missed jump, jumping is up to you. If a player could jump but does not, or stops part-way through a multiple jump, the other player can press Missed jump? before moving and tap that piece. It comes off for free, and they still have their move. This old rule is called a huff.": "في «اكتشف القفزة الفائتة» يكون القفز اختيارياً. إذا استطاع لاعب القفز ولم يفعل، أو توقّف في منتصف قفزة متعددة، يمكن للاعب الآخر الضغط على «قفزة فائتة؟» قبل نقلته ثم الضغط على تلك القطعة. تُزال مجاناً ويبقى له دوره. تُسمّى هذه القاعدة القديمة «هاف» (huff).", "One try each turn. If nobody spots it, play on as normal.": "محاولة واحدة في كل دور. إذا لم يلاحظها أحد، تستمر اللعبة كالمعتاد.", "In the move list, H11 means the piece on square 11 was taken for a missed jump.": "في قائمة النقلات، H11 تعني أن القطعة على المربع 11 أُخذت بسبب قفزة فائتة."});
+    Object.assign(I18N.fa, {"Spotted! {name} missed the jump {move}, and that was their last piece.": "آفرین! {name} پرش {move} را جا انداخت، و آن آخرین مهره‌اش بود.", "End turn": "پایان نوبت", "Undo": "برگرداندن", "Undo move": "برگرداندن حرکت", "Missed jump?": "پرش جاافتاده؟", "Jumps": "پرش‌ها", "Spot the missed jump": "پرش جاافتاده را پیدا کن", "Must jump (official rules)": "پرش اجباری (قوانین رسمی)", "Jumping is up to you. If a player misses a jump, the other player can press Missed jump? before their move and take that piece. If nobody spots it, play on.": "پریدن به انتخاب خودتان است. اگر بازیکنی پرشی را جا بیندازد، بازیکن دیگر می‌تواند پیش از حرکت خودش «پرش جاافتاده؟» را بزند و آن مهره را بگیرد. اگر کسی متوجه نشود، بازی ادامه پیدا می‌کند.", "If you can jump, you must. These are the official rules.": "اگر بتوانید بپرید، باید بپرید. این قوانین رسمی است.", "{name} has moved": "{name} حرکت کرد", "Press End turn to hand over, or Undo to change your move.": "برای سپردن نوبت «پایان نوبت» را بزنید، یا برای تغییر حرکت «برگرداندن» را بزنید.", "Tap the {name} piece that missed a jump.": "روی مهره {name} که پرشی را جا انداخت بزنید.", "Spotted! {name} missed the jump {move}, so you take that piece. Now make your move.": "آفرین! {name} پرش {move} را جا انداخت، پس آن مهره مال شماست. حالا حرکت خود را انجام دهید.", "No: that piece had no jump to make. Now make your move.": "نه: آن مهره پرشی نداشت. حالا حرکت خود را انجام دهید.", "Move undone. Make your move again.": "حرکت برگردانده شد. دوباره حرکت کنید.", "Missed jumps": "پرش‌های جاافتاده", "Spotted": "پیدا شده", "Taken for a missed jump": "به خاطر پرش جاافتاده گرفته شد", "Black moves first. Press End turn after each move.": "اول سیاه حرکت می‌کند. بعد از هر حرکت «پایان نوبت» را بزنید.", "Black moves first. End turn also starts the other player’s clock.": "اول سیاه حرکت می‌کند. «پایان نوبت» ساعت بازیکن دیگر را هم روشن می‌کند.", "Press End turn when your move is finished. Until then, Undo takes it back.": "وقتی حرکتتان تمام شد «پایان نوبت» را بزنید. تا آن موقع می‌توانید آن را برگردانید.", "With Spot the missed jump, jumping is up to you. If a player could jump but does not, or stops part-way through a multiple jump, the other player can press Missed jump? before moving and tap that piece. It comes off for free, and they still have their move. This old rule is called a huff.": "در «پرش جاافتاده را پیدا کن» پریدن به انتخاب خودتان است. اگر بازیکنی بتواند بپرد و نپرد، یا وسط یک پرش چندتایی متوقف شود، بازیکن دیگر می‌تواند پیش از حرکتش «پرش جاافتاده؟» را بزند و روی آن مهره بزند. آن مهره رایگان برداشته می‌شود و نوبت او هم سر جایش است. به این قانون قدیمی «هاف» (huff) می‌گویند.", "One try each turn. If nobody spots it, play on as normal.": "در هر نوبت یک بار می‌توانید امتحان کنید. اگر کسی متوجه نشود، بازی طبق معمول ادامه پیدا می‌کند.", "In the move list, H11 means the piece on square 11 was taken for a missed jump.": "در فهرست حرکت‌ها، H11 یعنی مهره خانه ۱۱ به خاطر پرش جاافتاده گرفته شد."});
     const state = { lang:'en', mode:'menu', level:'medium', colour:'b', onlineColour:'b', clock:{ local:'none', online:'10+0' }, msg:{ key:'', type:'', params:{} } };
     function t(key, params = {}) {
       let value = state.lang === 'en' ? key : (I18N[state.lang]?.[key] || key);
@@ -1207,8 +1315,9 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
       del(k) { try { localStorage.removeItem(k); } catch {} },
     };
-    const SAVE_KEY = 'mmtCheckersSave.v1', SETTINGS_KEY = 'mmtCheckersSettings.v1', ROOM_KEY = 'mmtCheckersRoomSession';
+    const SAVE_KEY = 'mmtCheckersSave.v1', SETTINGS_KEY = 'mmtCheckersSettings.v1', ROOM_KEY = 'mmtCheckersRoomSession', RULE_KEY = 'mmtCheckersLocalRule';
     const settings = Object.assign({ showLegal:true, highlightLast:true, showNumbers:false, animate:true, autoFlip:false }, store.get(SETTINGS_KEY, {}));
+    state.rule = store.get(RULE_KEY, 'huff') === 'must' ? 'must' : 'huff';   // Pass and Play: 'huff' = Spot the missed jump (default), 'must' = official
 
     /* --------------------------------------------------------- game state */
     let game = null;
@@ -1240,12 +1349,55 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
         clockId: cfg.id,
         clock: cfg.initial ? { initial: cfg.initial, inc: cfg.inc, w: cfg.initial, b: cfg.initial, turnStart: null } : null,
         thinking: false, reqId: 0,
+        // Pass and Play only. pending = the move is on the board but End turn
+        // has not been pressed (the engine has already handed the turn over).
+        rule: opts.mode === 'local' && opts.rule === 'huff' ? 'huff' : 'must',   // a save from before v2 has no rule: it stays official
+        pending: false, pendingMissed: null, missed: null, readyAt: 0,
+        claimUsed: false, claimArmed: false, turnHuff: -1, flash: null,
+        stats: { missed: { b: 0, w: 0 }, spotted: { b: 0, w: 0 } },
       };
-      (opts.notes || []).forEach(nt => { const m = D.findMove(game.s, nt); if (m) { D.makeMove(game.s, m); game.notes.push(nt); game.lastMove = [m.from, ...m.path]; } });
+      if (opts.mode === 'local') replayLocal(opts);
+      else (opts.notes || []).forEach(nt => { const m = D.findMove(game.s, nt); if (m) { D.makeMove(game.s, m); game.notes.push(nt); game.lastMove = [m.from, ...m.path]; } });
       if (opts.clockLeft && game.clock) { game.clock.w = opts.clockLeft.w; game.clock.b = opts.clockLeft.b; }
-      if (game.clock && game.notes.length) game.clock.turnStart = Date.now();
+      if (game.clock && game.notes.length && !(game.pending && game.notes.length === 1)) game.clock.turnStart = Date.now();   // Black's first move stays untimed
       buildBoard();
     }
+
+    // Pass and Play notes can start with a huff: "H11 22-18" = the piece on 11
+    // was taken for a missed jump, then 22-18 was played ("H11" alone = that
+    // huff ended the game). Under the huff rule a note may also be a move the
+    // official rules refuse. Replaying rebuilds who missed what, so a game that
+    // is continued can still be claimed, and the end-of-game counts.
+    function replayLocal(opts) {
+      const notes = opts.notes || [], huff = game.rule === 'huff';
+      let missed = null, prev = null;
+      for (let i = 0; i < notes.length; i++) {
+        const raw = notes[i], hm = /^H(\d+)\s*(.*)$/.exec(raw);
+        let nt = raw;
+        if (hm) {
+          const n = +hm[1] - 1, p = game.s.board[n];
+          if (!p || D.colorOf(p) === game.s.turn) break;
+          D.removePiece(game.s, n); game.stats.spotted[game.s.turn]++; nt = hm[2];
+          if (!nt) { game.notes.push(raw); break; }
+        }
+        const m = huff ? D.findAnyMove(game.s, nt) : D.findMove(game.s, nt);
+        if (!m) break;
+        prev = missed;
+        missed = huff ? D.missedJump(game.s, m) : null;
+        D.makeMove(game.s, m); game.notes.push(raw); game.lastMove = [m.from, ...m.path];
+        if (missed && !(opts.pending && i === notes.length - 1)) game.stats.missed[missed.side]++;
+      }
+      if (opts.pending && notes.length && game.notes.length === notes.length && !D.status(game.s).over) {
+        game.pending = true; game.pendingMissed = missed; game.missed = prev;
+      } else game.missed = missed;
+      game.claimUsed = !!opts.claimUsed;
+      game.turnHuff = opts.turnHuff >= 0 ? opts.turnHuff : -1;
+      if (!game.pending && game.turnHuff >= 0) {        // huffed, but had not moved yet
+        const p = game.s.board[game.turnHuff];
+        if (p && D.colorOf(p) !== game.s.turn) D.removePiece(game.s, game.turnHuff); else game.turnHuff = -1;
+      }
+    }
+    const noteSquares = nt => { const mv = String(nt).replace(/^H\d+\s*/, ''); return mv ? mv.split(/[-x]/).map(x => +x - 1) : null; };
 
     /* -------------------------------------------------------------- board */
     // Display row/col as seen by the player at the bottom. White at the bottom
@@ -1266,7 +1418,14 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       }
       focusSq = game.orient === 'w' ? 21 : 10;
     }
-    function currentMoves() { return game && !game.over ? D.legalMoves(game.s) : []; }
+    const huffRule = () => !!game && game.mode === 'local' && game.rule === 'huff';
+    // Whose turn it is ON SCREEN: in Pass and Play a finished move waits for End
+    // turn, so the mover is still "on" although the engine has handed over.
+    function turnSide() { return game.pending ? other(game.s.turn) : game.s.turn; }
+    function currentMoves() {
+      if (!game || game.over || game.pending) return [];
+      return huffRule() ? D.anyMoves(game.s) : D.legalMoves(game.s);
+    }
     function nextLandings() {
       if (game.sel < 0) return [];
       return currentMoves().filter(m => m.from === game.sel && game.partial.every((p, i) => m.path[i] === p) && m.path.length > game.partial.length)
@@ -1277,7 +1436,16 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       const s = game.s;
       const land = new Map(nextLandings().map(x => [x.to, x]));
       const hop = new Set(game.partial);
+      // Pieces already jumped in a multiple jump that is not finished yet.
+      const gone = new Set();
+      if (game.partial.length) {
+        const mv = currentMoves().find(m => m.from === game.sel && game.partial.every((p, i) => m.path[i] === p));
+        if (mv) mv.caps.slice(0, game.partial.length).forEach(c => gone.add(c));
+      }
+      const flash = game.flash && game.flash.until > Date.now() ? new Set(game.flash.squares) : null;
       el('board').classList.toggle('no-nums', !settings.showNumbers);
+      el('board').classList.toggle('claim-b', !!game.claimArmed && game.s.turn === 'w');
+      el('board').classList.toggle('claim-w', !!game.claimArmed && game.s.turn === 'b');
       for (const [n, b] of sqEls) {
         let p = s.board[n];
         // While part of a multi-jump has been chosen, show the piece where it has got to.
@@ -1289,6 +1457,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
         if (settings.highlightLast && game.lastMove && game.lastMove.includes(n)) cls.push('last');
         if (n === game.sel && !game.partial.length) cls.push('sel');
         if (hop.has(n)) cls.push('hop');
+        if (gone.has(n)) cls.push('gone');
+        if (flash && flash.has(n)) cls.push('miss');
         b.className = cls.join(' ');
         const mark = settings.showLegal && land.has(n) ? (land.get(n).cap ? 'ring' : 'dot') : '';
         const sig = p + '|' + mark;
@@ -1307,20 +1477,21 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       if (!game || game.over || game.thinking) return false;
       if (game.mode === 'computer') return game.s.turn === game.human;
       if (game.mode === 'online') return online.data?.status === 'playing' && game.s.turn === game.human;
-      return true;
+      return !game.pending;
     }
     function flashMust() {
       const movers = new Set(currentMoves().map(m => m.from));
       movers.forEach(n => { const b = sqEls.get(n); if (!b) return; b.classList.remove('must'); void b.offsetWidth; b.classList.add('must'); });
     }
     function select(n) {
+      if (game.claimArmed) { game.claimArmed = false; setMessage(''); renderTurnActions(); }
       const p = game.s.board[n];
       game.partial = [];
       if (p && D.colorOf(p) === game.s.turn && myTurn()) {
         const moves = currentMoves();
         if (!moves.some(m => m.from === n)) {
           game.sel = -1;
-          if (moves[0]?.caps.length) { setMessage('You must capture! The flashing pieces can jump.', 'warn'); renderBoard(); flashMust(); return; }
+          if (moves[0]?.caps.length && !huffRule()) { setMessage('You must capture! The flashing pieces can jump.', 'warn'); renderBoard(); flashMust(); return; }
           setMessage('That piece has no move.', 'warn');
         } else game.sel = n;
       } else game.sel = -1;
@@ -1328,6 +1499,13 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     }
     function activate(n) {
       if (!game) return;
+      if (game.claimArmed) {
+        const q = game.s.board[n];
+        if (q && D.colorOf(q) !== game.s.turn) { resolveClaim(n); return; }
+        game.claimArmed = false; setMessage(''); renderTurnActions();
+        if (!q) { renderBoard(); return; }
+      }
+      if (game.pending && !game.over) { setMessage(PENDING_MSG, 'warn'); return; }
       const land = nextLandings();
       if (game.sel >= 0 && land.some(x => x.to === n)) { step(n); return; }
       const p = game.s.board[n];
@@ -1335,11 +1513,11 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
         if (game.sel === n) { game.sel = -1; renderBoard(); } else select(n);
         return;
       }
-      if (game.partial.length) { setMessage('Keep jumping: the capture is not finished yet.', 'warn'); return; }
+      if (game.partial.length) { setMessage(huffRule() ? PENDING_MSG : 'Keep jumping: the capture is not finished yet.', 'warn'); return; }
       if (game.sel >= 0 && !p) {
-        const moves = currentMoves();
-        setMessage(moves[0]?.caps.length ? 'You must capture! The flashing pieces can jump.' : 'That piece cannot move there.', 'warn');
-        if (moves[0]?.caps.length) flashMust();
+        const must = !!currentMoves()[0]?.caps.length && !huffRule();
+        setMessage(must ? 'You must capture! The flashing pieces can jump.' : 'That piece cannot move there.', 'warn');
+        if (must) flashMust();
       } else if (p && !myTurn() && !game.over) {
         if (game.mode === 'computer' && game.thinking) setMessage('Wait for the computer to move.', 'warn');
         else if (game.mode === 'online' && online.data?.status === 'playing') setMessage('It is your friend’s turn.', 'warn');
@@ -1352,12 +1530,15 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       const moves = currentMoves().filter(m => m.from === game.sel && game.partial.every((p, i) => m.path[i] === p));
       const done = moves.find(m => m.path.length === game.partial.length);
       if (done) { commit(done, { noAnim: game.partial.length > 1 || game.dragged }); return; }
-      setMessage('Keep jumping: the capture is not finished yet.', 'warn');
-      renderBoard();
+      // Under the huff rule the same words show whether or not the jump could
+      // go on, so the message never tells a player they are missing one.
+      if (huffRule()) { game.readyAt = Date.now(); setMessage(PENDING_MSG); }
+      else setMessage('Keep jumping: the capture is not finished yet.', 'warn');
+      renderAll();
     }
 
     function applyMove(m) {
-      const nt = D.notation(m);
+      const nt = (game.turnHuff >= 0 ? `H${game.turnHuff + 1} ` : '') + D.notation(m);
       D.makeMove(game.s, m);
       game.notes.push(nt);
       game.lastMove = [m.from, ...m.path];
@@ -1366,15 +1547,112 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     }
     function commit(m, opts = {}) {
       if (!game || game.over || !m) return;
-      const mover = game.s.turn;
-      if (game.clock && game.mode === 'local') chargeClock(mover);
+      if (game.mode === 'local') { commitLocal(m, opts); return; }
       const rects = settings.animate && !opts.noAnim ? [m.from, ...m.path].map(sqRect) : null;
       applyMove(m);
       afterMove(m, rects);
       if (game.mode === 'online') sendOnlineMove(D.notation(m));
-      if (game.mode === 'local' && settings.autoFlip && !game.over) { game.orient = game.s.turn; buildBoard(); renderAll(); }
       if (game.mode === 'computer' && !game.over && game.s.turn !== game.human) think();
       save();
+    }
+
+    /* ------------------------------------------------ pass and play turns */
+    const PENDING_MSG = 'Press End turn to hand over, or Undo to change your move.';
+    // The move goes on the board and waits for End turn. The mover's clock keeps
+    // running until then, as with a real clock; a move that ends the game ends
+    // it at once.
+    function commitLocal(m, opts) {
+      const mover = game.s.turn;
+      const missed = huffRule() ? D.missedJump(game.s, m) : null;   // judged on the position BEFORE the move
+      const rects = settings.animate && !opts.noAnim ? [m.from, ...m.path].map(sqRect) : null;
+      game.claimArmed = false;
+      applyMove(m);
+      const st = D.status(game.s);
+      if (st.over) { if (game.clock) chargeClock(mover); }
+      else { game.pending = true; game.pendingMissed = missed; game.readyAt = Date.now(); }
+      afterMove(m, rects);
+      save();
+    }
+    function endTurn(e) {
+      if (!game || game.mode !== 'local' || game.over) return;
+      if (game.partial.length) {                         // stop a multiple jump part-way (huff rule only)
+        if (!huffRule()) return;
+        const full = currentMoves().find(m => m.from === game.sel && game.partial.every((p, i) => m.path[i] === p));
+        if (!full) return;
+        commit(D.prefixMove(full, game.partial.length), { noAnim: true });
+        if (!game || game.over) return;
+      }
+      if (!game.pending) return;
+      const mover = other(game.s.turn);
+      if (game.clock) chargeClock(mover);
+      game.pending = false;
+      game.missed = game.pendingMissed; game.pendingMissed = null;
+      if (game.missed) game.stats.missed[mover]++;
+      game.claimUsed = false; game.claimArmed = false; game.turnHuff = -1; game.flash = null;
+      if (settings.autoFlip) { game.orient = game.s.turn; buildBoard(); }
+      const must = !huffRule() && D.status(game.s).mustCapture;
+      setMessage(must ? 'You must capture this turn.' : '', must ? 'warn' : '');
+      renderAll(); save();
+      if (e && e.detail === 0) sqEls.get(focusSq)?.focus();
+    }
+    function undoTurn() {
+      if (!game || game.mode !== 'local' || game.over) return;
+      if (game.partial.length) { game.sel = -1; game.partial = []; setMessage('Move undone. Make your move again.'); renderAll(); return; }
+      if (!game.pending) return;
+      D.undoMove(game.s); game.notes.pop();
+      game.pending = false; game.pendingMissed = null; game.sel = -1; game.partial = [];
+      game.lastMove = game.notes.length ? noteSquares(game.notes[game.notes.length - 1]) : null;
+      setMessage('Move undone. Make your move again.');
+      renderAll(); save();
+    }
+    // "Missed jump?" is offered at the start of EVERY turn after the first, until
+    // the player moves or has had their one try, so it never gives anything away.
+    function canClaim() {
+      return huffRule() && !game.over && !game.pending && !game.partial.length && !game.claimUsed && game.notes.length > 0;
+    }
+    function toggleClaim() {
+      if (!game) return;
+      if (game.claimArmed) { game.claimArmed = false; setMessage(''); renderAll(); return; }
+      if (!canClaim()) return;
+      game.claimArmed = true; game.sel = -1;
+      setMessage('Tap the {name} piece that missed a jump.', 'warn', { name: sideName(other(game.s.turn)) });
+      renderAll();
+    }
+    function resolveClaim(n) {
+      const claimant = game.s.turn, victim = other(claimant);
+      game.claimArmed = false; game.claimUsed = true; game.sel = -1;
+      const path = game.missed && game.missed.side === victim ? game.missed.jumps[n] : null;
+      if (!path) { setMessage('No: that piece had no jump to make. Now make your move.', 'warn'); renderAll(); save(); return; }
+      const piece = game.s.board[n], rect = sqRect(n);
+      D.removePiece(game.s, n);
+      game.turnHuff = n; game.missed = null;
+      game.stats.spotted[claimant]++;
+      game.flash = { squares: path, until: Date.now() + 2800 };
+      setTimeout(() => { if (game?.flash && game.flash.until <= Date.now()) { game.flash = null; renderBoard(); } }, 2900);
+      setMessage('Spotted! {name} missed the jump {move}, so you take that piece. Now make your move.', 'success',
+        { name: sideName(victim), move: path.map(x => x + 1).join('x') });
+      renderAll();
+      huffAnimation(piece, rect);
+      if (!game.s.board.some(p => D.colorOf(p) === victim)) {     // that was their last piece
+        setMessage('Spotted! {name} missed the jump {move}, and that was their last piece.', 'success',
+          { name: sideName(victim), move: path.map(x => x + 1).join('x') });
+        game.notes.push(`H${n + 1}`); game.turnHuff = -1;
+        if (game.clock) chargeClock(claimant);
+        finish(victim === 'w' ? '0-1' : '1-0', 'nopieces', { loser: victim });
+        return;
+      }
+      save();
+    }
+    function huffAnimation(piece, r) {
+      const wrap = el('boardWrap');
+      if (!r || !piece || !settings.animate) return;
+      const w = wrap.getBoundingClientRect(), g = document.createElement('div');
+      g.className = 'huff-ghost';
+      Object.assign(g.style, { left: `${r.left - w.left - 4}px`, top: `${r.top - w.top - 4}px`, width: `${r.width}px`, height: `${r.height}px` });
+      g.innerHTML = PIECE(piece);
+      wrap.appendChild(g);
+      g.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.22) rotate(-8deg)', opacity: 1, offset: .3 }, { transform: 'scale(.15) rotate(30deg)', opacity: 0 }],
+        { duration: 700, easing: 'ease-in' }).finished.catch(() => {}).then(() => g.remove());
     }
     function afterMove(m, rects) {
       const st = D.status(game.s);
@@ -1386,6 +1664,7 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     }
     function turnMessage(m) {
       if (m && m.crown) { setMessage('Crowned! A king can move backwards too.', 'success'); return; }
+      if (game.mode === 'local') { setMessage(game.pending ? PENDING_MSG : ''); return; }
       if (myTurn() && D.status(game.s).mustCapture) setMessage('You must capture this turn.', 'warn');
       else setMessage('');
     }
@@ -1426,12 +1705,12 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       }
       const c = game.clock;
       let ms = c[side];
-      if (!game.over && c.turnStart !== null && game.s.turn === side) ms -= Date.now() - c.turnStart;
+      if (!game.over && c.turnStart !== null && turnSide() === side) ms -= Date.now() - c.turnStart;
       return ms;
     }
     function checkFlags() {
       if (!game?.clock || game.over) return;
-      const side = game.s.turn;
+      const side = turnSide();
       if (liveClock(side) > 0) return;
       if (game.mode === 'local') { game.clock[side] = 0; finish(side === 'w' ? '0-1' : '1-0', 'timeout', { loser: side }); }
       else if (game.mode === 'online') claimTimeout();
@@ -1442,7 +1721,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       if (!game || game.over) return;
       game.over = { result, reason, loser: extra.loser || (result === '1-0' ? 'b' : result === '0-1' ? 'w' : null) };
       game.sel = -1; game.partial = []; game.thinking = false;
-      if (game.clock && game.mode === 'local' && game.clock.turnStart !== null) { const sd = game.s.turn; game.clock[sd] = Math.max(0, liveClock(sd)); game.clock.turnStart = null; }
+      if (game.clock && game.mode === 'local' && game.clock.turnStart !== null) { const sd = turnSide(); game.clock[sd] = Math.max(0, liveClock(sd)); game.clock.turnStart = null; }
+      game.pending = false; game.claimArmed = false;
       if (game.mode !== 'online') store.del(SAVE_KEY);
       renderAll();
       const winner = result === '1-0' ? 'w' : result === '0-1' ? 'b' : null;
@@ -1462,7 +1742,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       el('endBody').innerHTML = `<p class="end-reason">${dual(REASONS[reason] || '', { loser: sideName(loser || 'b') })}</p>
         <div class="end-stats"><div class="stat-card"><span>${dual('Moves')}</span><strong>${Math.ceil(game.notes.length / 2)}</strong></div>
         <div class="stat-card"><span>${dual('Pieces left')}</span><strong>${PIECE('b', 'width="18" height="18" style="vertical-align:-3px"')} ${counts.b} · ${PIECE('w', 'width="18" height="18" style="vertical-align:-3px"')} ${counts.w}</strong></div>
-        ${game.mode === 'computer' ? `<div class="stat-card"><span>${dual('Level')}</span><strong>${levelInfo(game.level).icon} ${esc(t(levelInfo(game.level).name))}</strong></div>` : ''}</div>`;
+        ${game.mode === 'computer' ? `<div class="stat-card"><span>${dual('Level')}</span><strong>${levelInfo(game.level).icon} ${esc(t(levelInfo(game.level).name))}</strong></div>` : ''}
+        ${huffRule() ? ['missed', 'spotted'].map(k => `<div class="stat-card"><span>${dual(k === 'missed' ? 'Missed jumps' : 'Spotted')}</span><strong>${PIECE('b', 'width="18" height="18" style="vertical-align:-3px"')} ${game.stats[k].b} · ${PIECE('w', 'width="18" height="18" style="vertical-align:-3px"')} ${game.stats[k].w}</strong></div>`).join('') : ''}</div>`;
       el('endAgainBtn').innerHTML = dual(game.mode === 'online' ? 'Rematch' : 'Play again');
       openModal('endModal');
     }
@@ -1557,7 +1838,10 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       } else if (game.mode === 'online' && online.data?.status === 'waiting') { icon = '⏳'; title = 'Waiting for your friend to join…'; }
       else if (game.mode === 'computer') title = game.thinking ? 'The computer is thinking…' : 'Your move';
       else if (game.mode === 'online') { title = turn === game.human ? 'Your move' : 'Waiting for {name} to move'; params.name = sideName(turn); }
-      else { title = '{name} to move'; params.name = sideName(turn); }
+      else {
+        const side = turnSide(), moved = game.pending || (huffRule() && game.partial.length > 0);
+        icon = PIECE(side); title = moved ? '{name} has moved' : '{name} to move'; params.name = sideName(side);
+      }
       el('statusIcon').innerHTML = icon;
       el('statusTitle').innerHTML = dual(title, params);
     }
@@ -1572,14 +1856,39 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
         if (game.mode === 'online' && online.data && !online.data.players?.[side]) name = t('Waiting…');
         const took = 12 - counts[other(side)];
         const ms = liveClock(side);
-        const running = game.clock && !game.over && game.s.turn === side && (game.mode === 'online' ? online.data?.status === 'playing' && online.data?.lastMoveAtMs : game.clock.turnStart !== null);
+        const running = game.clock && !game.over && turnSide() === side && (game.mode === 'online' ? online.data?.status === 'playing' && online.data?.lastMoveAtMs : game.clock.turnStart !== null);
         const thinking = game.mode === 'computer' && game.thinking && side !== game.human;
-        el(id).className = `player-bar ${!game.over && game.s.turn === side ? 'to-move' : ''}`;
+        el(id).className = `player-bar ${!game.over && turnSide() === side ? 'to-move' : ''}`;
         el(id).innerHTML = `<span class="pb-swatch">${PIECE(side)}</span><span class="pb-name">${esc(name)}</span>
           <span class="pb-caps">${took ? `${PIECE(other(side))}<span class="cap-count">× ${took}</span>` : ''}</span>
           ${thinking ? `<span class="pb-thinking">${esc(t('Thinking'))}<span class="dots"></span></span>` : ''}
           <span class="pb-clock ${game.clock ? '' : 'hidden'} ${running ? 'running' : ''} ${ms !== null && ms < 20000 && game.clock ? 'low' : ''}" data-clock="${side}">${ms !== null ? formatClock(ms) : ''}</span>`;
       }
+    }
+    // Pass and Play: the turn buttons sit in a row under the turn card, which is
+    // on screen at every size (the bottom player bar is below the fold on a
+    // 1024 x 768 or 1080 x 810 iPad). Left: Missed jump? before you move, Undo
+    // after. Right: End turn. The row stays (disabled) after the game ends so
+    // the board does not jump.
+    function renderTurnActions() {
+      const box = el('turnActions'), show = !!game && game.mode === 'local';
+      box.classList.toggle('hidden', !show);
+      document.querySelector('.chess-area').classList.toggle('has-ta', show);
+      if (!show) { box.innerHTML = ''; box.dataset.sig = ''; return; }
+      const over = !!game.over, moved = !over && (game.pending || game.partial.length > 0);
+      const canEnd = !over && (game.pending || (huffRule() && game.partial.length > 0));
+      const left = !moved && canClaim()
+        ? `<button type="button" class="ta-btn claim ${game.claimArmed ? 'armed' : ''}" data-act="claim" aria-pressed="${game.claimArmed}">${game.claimArmed ? '' : '<span class="bi" aria-hidden="true">👀</span>'}<span>${esc(t(game.claimArmed ? 'Cancel' : 'Missed jump?'))}</span></button>`
+        : `<button type="button" class="ta-btn undo" data-act="undo" ${moved ? '' : 'disabled'} aria-label="${esc(t('Undo move'))}"><span class="bi" aria-hidden="true">↶</span><span>${esc(t('Undo'))}</span></button>`;
+      const right = `<button type="button" class="ta-btn end" data-act="end" ${canEnd ? '' : 'disabled'}><span>${esc(t('End turn'))}</span><span class="bi" aria-hidden="true">✓</span></button>`;
+      const sig = left + right;
+      if (box.dataset.sig !== sig) {
+        const had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+        box.innerHTML = sig; box.dataset.sig = sig;
+        if (had) { const b = box.querySelector(`[data-act="${had}"]:not(:disabled)`); if (b) b.focus(); else sqEls.get(focusSq)?.focus(); }
+      }
+      const endBtn = box.querySelector('.end');
+      if (canEnd && Date.now() - game.readyAt < 2600) endBtn.classList.add('ready'); else endBtn.classList.remove('ready');
     }
     function renderClocksOnly() {
       document.querySelectorAll('[data-clock]').forEach(n => {
@@ -1594,9 +1903,14 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       let html = '';
       for (let i = 0; i < game.notes.length; i += 2) {
         const cur = k => k === game.notes.length - 1 ? ' cur' : '';
-        html += `<li><span class="mn">${i / 2 + 1}.</span><span class="mv${cur(i)}">${esc(game.notes[i])}</span><span class="mv${cur(i + 1)}">${game.notes[i + 1] ? esc(game.notes[i + 1]) : ''}</span></li>`;
+        html += `<li><span class="mn">${i / 2 + 1}.</span><span class="mv${cur(i)}">${fmtNote(game.notes[i])}</span><span class="mv${cur(i + 1)}">${game.notes[i + 1] ? fmtNote(game.notes[i + 1]) : ''}</span></li>`;
       }
       list.innerHTML = html;
+    }
+    function fmtNote(nt) {
+      const hm = /^H(\d+)\s*(.*)$/.exec(nt);
+      if (!hm) return esc(nt);
+      return `<span class="huff-tag" title="${esc(t('Taken for a missed jump'))}">H${hm[1]}</span>${esc(hm[2])}`;
     }
     function scrollMoves() { const l = el('moveList'); l.scrollTop = l.scrollHeight; }
     function renderButtons() {
@@ -1628,7 +1942,7 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     }
     function renderAll() {
       if (!game) return;
-      renderBoard(); renderBars(); renderStatus(); renderMoves(); renderButtons();
+      renderBoard(); renderBars(); renderStatus(); renderTurnActions(); renderMoves(); renderButtons();
     }
 
     /* --------------------------------------------------------------- save */
@@ -1636,7 +1950,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       if (!game || game.mode === 'online' || game.over) return;
       const c = game.clock;
       store.set(SAVE_KEY, { mode: game.mode, level: game.level, human: game.human, names: game.names, clockId: game.clockId, notes: game.notes, orient: game.orient,
-        clockLeft: c ? { w: liveClock('w'), b: liveClock('b') } : null, savedAt: Date.now() });
+        clockLeft: c ? { w: liveClock('w'), b: liveClock('b') } : null, savedAt: Date.now(),
+        rule: game.rule, pending: game.pending, turnHuff: game.turnHuff, claimUsed: game.claimUsed });
     }
     function renderContinue() {
       const s = store.get(SAVE_KEY, null);
@@ -1661,6 +1976,7 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       cancelThinking();
       if (online.unsub) { online.unsub(); online.unsub = null; }
       state.mode = 'menu'; game = null; online.data = null;
+      el('turnActions').classList.add('hidden'); el('turnActions').dataset.sig = '';
       ['endModal','confirmModal'].forEach(closeModal);
       el('gamePage').classList.add('hidden');
       el('menuPage').classList.remove('hidden');
@@ -1712,8 +2028,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       state.mode = 'local';
       const names = { w: el('localWhiteName').value.trim().slice(0, 20), b: el('localBlackName').value.trim().slice(0, 20) };
       store.set('mmtCheckersLocalNames', names);
-      newGame({ mode: 'local', names, clockId: state.clock.local, orient: 'b' });
-      setMessage(game.clock ? 'Black moves first. The clocks start after Black’s first move.' : 'Black moves first.');
+      newGame({ mode: 'local', names, clockId: state.clock.local, orient: 'b', rule: state.rule });
+      setMessage(game.clock ? 'Black moves first. End turn also starts the other player’s clock.' : 'Black moves first. Press End turn after each move.');
       showGame(); save();
     }
     function continueSaved() {
@@ -1729,14 +2045,14 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       if (!game) return;
       if (game.mode === 'online') { requestRematch(); return; }
       if (game.mode === 'computer') { startComputer(game.level, game.human); return; }
-      newGame({ mode: 'local', names: game.names, clockId: game.clockId, orient: 'b' });
-      setMessage('Black moves first.');
+      newGame({ mode: 'local', names: game.names, clockId: game.clockId, orient: 'b', rule: game.rule });
+      setMessage('Black moves first. Press End turn after each move.');
       showGame(); save();
     }
     function resign() {
       if (!game || game.over) return;
       if (game.mode === 'online') { confirm('Resign this game?', 'Your friend will win.', 'Resign', () => onlineResign()); return; }
-      const loser = game.mode === 'computer' ? game.human : game.s.turn;
+      const loser = game.mode === 'computer' ? game.human : turnSide();
       confirm('Resign this game?', game.mode === 'computer' ? 'The computer will win.' : '{name} resigns and the other player wins.', 'Resign', () => {
         cancelThinking();
         finish(loser === 'w' ? '0-1' : '1-0', 'resign', { loser });
@@ -1998,12 +2314,28 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
         <div class="rules-grid">${pieces.map(([p, n, d]) => `<div class="rule-card">${PIECE(p)}<div><b>${dual(n)}</b>${dual(d)}</div></div>`).join('')}</div>
         <h3 class="rules-h">${dual('Capturing')}</h3>
         <ul class="rules-list">${rules.map(([n, d]) => `<li><b>${dual(n)}.</b> ${dual(d)}</li>`).join('')}</ul>
+        <h3 class="rules-h">${dual('Pass and Play')}</h3>
+        <ul class="rules-list">${PASS_RULES.map(d => `<li>${dual(d)}</li>`).join('')}</ul>
         <h3 class="rules-h">${dual('How a game ends')}</h3>
         <ul class="rules-list">${ending.map(([n, d]) => `<li><b>${dual(n)}.</b> ${dual(d)}</li>`).join('')}</ul>
         <h3 class="rules-h">${dual('Playing here')}</h3>
         <ul class="rules-list"><li>${dual('Tap a piece to see where it can go, then tap a square. For a multiple jump, tap each landing square in turn. You can also drag.')}</li>
         <li>${dual('These are the English draughts rules used in Australian schools and clubs. Moves are written with the standard square numbers 1 to 32.')}</li>
         <li>${dual('Keyboard: arrow keys move around the board, Enter or Space picks up and puts down a piece.')}</li></ul>`;
+    }
+    const PASS_RULES = [
+      'Press End turn when your move is finished. Until then, Undo takes it back.',
+      'With Spot the missed jump, jumping is up to you. If a player could jump but does not, or stops part-way through a multiple jump, the other player can press Missed jump? before moving and tap that piece. It comes off for free, and they still have their move. This old rule is called a huff.',
+      'One try each turn. If nobody spots it, play on as normal.',
+      'In the move list, H11 means the piece on square 11 was taken for a missed jump.',
+    ];
+    const RULE_NOTES = {
+      huff: 'Jumping is up to you. If a player misses a jump, the other player can press Missed jump? before their move and take that piece. If nobody spots it, play on.',
+      must: 'If you can jump, you must. These are the official rules.',
+    };
+    function renderRuleSeg() {
+      el('ruleSeg').querySelectorAll('button[data-rule]').forEach(b => { const on = b.dataset.rule === state.rule; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
+      el('ruleNote').innerHTML = dual(RULE_NOTES[state.rule]);
     }
     const SETTING_ROWS = [
       { key:'showLegal', title:'Show legal moves', note:'Dots show where the chosen piece can go. Rings mean a capture.' },
@@ -2024,7 +2356,7 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
       el('onlineNameInput').placeholder = t('Player name');
       el('localWhiteName').placeholder = t('White');
       el('localBlackName').placeholder = t('Black');
-      renderLevels(); renderSegs(); renderRules(); renderSettings(); renderContinue();
+      renderLevels(); renderSegs(); renderRuleSeg(); renderRules(); renderSettings(); renderContinue();
       setMessage(state.msg.key, state.msg.type, state.msg.params);
       if (game) renderAll();
     }
@@ -2136,6 +2468,16 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     el('restoreRoomBtn').addEventListener('click', rejoinRoom);
     el('roomCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
     el('takebackBtn').addEventListener('click', takeback);
+    el('ruleSeg').addEventListener('click', e => {
+      const b = e.target.closest('button[data-rule]'); if (!b) return;
+      state.rule = b.dataset.rule; store.set(RULE_KEY, state.rule); renderRuleSeg();
+    });
+    el('turnActions').addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]'); if (!b || b.disabled || !game) return;
+      if (b.dataset.act === 'end') endTurn(e);
+      else if (b.dataset.act === 'undo') undoTurn();
+      else if (b.dataset.act === 'claim') toggleClaim();
+    });
     el('flipBtn').addEventListener('click', () => { if (!game) return; game.orient = other(game.orient); buildBoard(); renderAll(); });
     el('drawBtn').addEventListener('click', drawAction);
     el('resignBtn').addEventListener('click', resign);
@@ -2167,7 +2509,8 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       closeSetup(); ['rulesModal','settingsModal','endModal','confirmModal'].forEach(closeModal);
-      if (game && (game.sel >= 0 || game.partial.length)) { game.sel = -1; game.partial = []; renderBoard(); }
+      if (game?.claimArmed) { game.claimArmed = false; setMessage(''); renderAll(); }
+      if (game && (game.sel >= 0 || game.partial.length)) { game.sel = -1; game.partial = []; if (huffRule()) setMessage(''); renderAll(); }
     });
     window.addEventListener('pagehide', () => save());
 
@@ -2175,7 +2518,7 @@ window.DRAUGHT_SVG = DRAUGHT_SVG;
     if (lastRoom.name) el('onlineNameInput').value = lastRoom.name;
     applyTranslations();
     showMenu();
-    window.__checkers = { get game() { return game; }, online, state, settings, D };
+    window.__checkers = { get game() { return game; }, online, state, settings, D, endTurn, undoTurn, toggleClaim, activate };
 
   </script>
   <!-- Cloudflare Web Analytics -->
