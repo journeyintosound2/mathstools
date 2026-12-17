@@ -146,6 +146,11 @@ button{ font:inherit; color:inherit; }
   transition:transform .05s ease, box-shadow .05s ease, filter .12s ease;
 }
 .k:active,.k.pressed{ transform:translateY(5%); filter:brightness(1.08); }
+.k.demo{ outline:.7cqw solid #fde047; outline-offset:.4cqw; }
+.dk.demo{ color:#fde047; }
+html.embed body{ background:transparent; }
+html.embed .page{ padding:0; }
+html.embed .calc{ height:100%; box-shadow:0 6px 18px rgba(2,6,23,.35), inset 0 2px 1px rgba(148,197,255,.28), inset 0 -3px 8px rgba(0,0,0,.55); }
 .k:focus-visible{ outline:2.5px solid #93c5fd; outline-offset:1px; }
 .k .sh{
   position:absolute; top:10%; left:0; right:0; text-align:center;
@@ -361,7 +366,7 @@ button{ font:inherit; color:inherit; }
         <button class="k kf" data-k="sin" data-s="asin" title="sine (SHIFT: inverse sine)"><span class="sh mth">sin⁻¹</span><span class="kl">sin</span></button>
         <button class="k kf" data-k="cos" data-s="acos" title="cosine (SHIFT: inverse cosine)"><span class="sh mth">cos⁻¹</span><span class="kl">cos</span></button>
         <button class="k kf" data-k="tan" data-s="atan" title="tangent (SHIFT: inverse tangent)"><span class="sh mth">tan⁻¹</span><span class="kl">tan</span></button>
-        <button class="k kf" data-k="pct" title="Per cent"><span class="kl mth">%</span></button>
+        <button class="k kf" data-k="dms" data-s="pct" title="Degrees, minutes and seconds: after a number it marks degrees, then minutes, then seconds; after = it shows the answer in degrees and minutes (SHIFT: per cent)"><span class="sh mth">%</span><span class="kl mth">°′″</span></button>
 
         <button class="k kf" data-k="po" title="Open bracket"><span class="kl mth">(</span></button>
         <button class="k kf" data-k="pc" title="Close bracket"><span class="kl mth">)</span></button>
@@ -541,6 +546,7 @@ const mk = {
   fn:(c)=>({t:'fn',c}), ans:()=>({t:'ans'}), mem:()=>({t:'mem'}), x:()=>({t:'x'}),
 };
 const isDigit = (c)=> c>='0'&&c<='9';
+const DMS_MARKS='°′″', DMS_DIV=[1n,60n,3600n];
 const clone = (list)=> JSON.parse(JSON.stringify(list));
 
 /* ------------------------------ evaluation ------------------------------ */
@@ -553,7 +559,10 @@ function evalList(list, env){
       let s=''; while(i<list.length && list[i].t==='ch' && (isDigit(list[i].c)||list[i].c==='.')){ s+=list[i].c; i++; } i--;
       if(s==='.'||(s.match(/\./g)||[]).length>1) throw ERR.syn;
       const dp = s.includes('.')? s.length-s.indexOf('.')-1 : 0;
-      items.push({v: Rat(BigInt(s.replace('.','')||'0'), 10n**BigInt(dp))});
+      const it={v: Rat(BigInt(s.replace('.','')||'0'), 10n**BigInt(dp))};
+      const nx=list[i+1];
+      if(nx && nx.t==='ch' && DMS_MARKS.includes(nx.c)){ const r=DMS_MARKS.indexOf(nx.c); it.v=div(it.v, Rat(DMS_DIV[r])); it.dms=r; i++; }
+      items.push(it);
     }
     else if(t.t==='ch' && t.c==='π') items.push({v:Flt(PI)});
     else if(t.t==='ch' && t.c==='e') items.push({v:Flt(E)});
@@ -572,6 +581,8 @@ function evalList(list, env){
     else if(t.t==='sup') items.push({pow: evalList(t.exp,env)});
     else throw ERR.syn;
   }
+  /* 38°41′20″: the parts of one angle add up (they don't multiply) */
+  for(let j=0;j<items.length-1;){ const a=items[j], b=items[j+1]; if(a.dms!=null && b.dms!=null && b.dms>a.dms){ items.splice(j,2,{v:add(a.v,b.v), dms:b.dms}); } else j++; }
   let p=0;
   const peek=()=> items[p];
   const startsAtom=(it)=> it && (('v' in it) || it.fn || it.op==='(');
@@ -651,7 +662,17 @@ function floatTokens(f){
   return out;
 }
 const digitTokens = (bi)=> bi.toString().split('').map(c=>ch(c));
-function resultTokens(v, form){ /* form: 'auto' | 'dec' | 'mix' */
+function dmsTokens(f){
+  const out=[]; if(f<0){ out.push(ch('−')); f=-f; }
+  let d=Math.floor(f+1e-12), mf=(f-d)*60, m=Math.floor(mf+1e-9), s=Math.round((mf-m)*60*100)/100;
+  if(s>=60){ s-=60; m++; } if(m>=60){ m-=60; d++; }
+  String(d).split('').forEach(c=>out.push(ch(c))); out.push(ch('°'));
+  String(m).split('').forEach(c=>out.push(ch(c))); out.push(ch('′'));
+  String(Number(s.toFixed(2))).split('').forEach(c=>out.push(ch(c))); out.push(ch('″'));
+  return out;
+}
+function resultTokens(v, form){ /* form: 'auto' | 'dec' | 'mix' | 'dms' */
+  if(form==='dms') return dmsTokens(toF(v));
   if(v.q){
     if(v.d===1n){
       if(digitsOf(v.n)<=10){ const out=[]; if(v.n<0n) out.push(ch('−')); return out.concat(digitTokens(v.n<0n?-v.n:v.n)); }
@@ -904,7 +925,9 @@ function render(){
       renderList(resultTokens(S.result, S.resultForm), null, w);
       el.res.append(w);
       let hint='';
-      if(S.result.q && S.result.d!==1n) hint='S⇔D for a decimal';
+      if(S.resultForm==='dms') hint='°′″ for a decimal';
+      else if(hasTok(S.root,t=>t.t==='fn'&&/⁻¹/.test(t.c)) && S.deg) hint='°′″ for degrees, minutes';
+      else if(S.result.q && S.result.d!==1n) hint='S⇔D for a decimal';
       el.stHint.textContent=hint;
     }
     if(!S.err && !S.result){
@@ -926,7 +949,7 @@ function doEquals(){
   if(!S.root.length){ render(); return; }
   try{
     const v=evalList(S.root);
-    S.result=v; S.resultForm='auto'; S.err=null;
+    S.result=v; S.resultForm = (hasTok(S.root,t=>t.t==='ch'&&DMS_MARKS.includes(t.c)) && !hasTok(S.root,t=>t.t==='fn') && Math.abs(toF(v))<1e7)? 'dms' : 'auto'; S.err=null;
     S.ans=v;
     S.hist.push(clone(S.root));
     if(S.hist.length>40) S.hist.shift();
@@ -935,6 +958,7 @@ function doEquals(){
   }catch(ex){ S.err = ex&&ex.err? ex.err : 'Syntax ERROR'; S.result=null; }
   render();
 }
+function hasTok(list, test){ for(const t of list){ if(test(t)) return true; const sl=SLOTS[t.t]; if(sl) for(const s of sl) if(hasTok(t[s],test)) return true; } return false; }
 function histRecall(back){
   if(S.mode!=='calc'||!S.hist.length) return false;
   const editingEmpty = !S.root.length;
@@ -1166,8 +1190,23 @@ const ACTIONS={
   },
   sd(){
     if(S.mode!=='calc'||!S.result) return;
+    if(S.resultForm==='dms'){ S.resultForm='auto'; render(); return; }
     if(S.result.q && S.result.d!==1n) S.resultForm = (S.resultForm==='dec')?'auto':'dec';
     render();
+  },
+  dms(){
+    if(S.mode==='calc' && S.err) return;
+    if(S.mode==='calc' && S.result){
+      const f=toF(S.result);
+      if(!isFinite(f) || Math.abs(f)>=1e7){ flashHint('Too big for °′″'); return; }
+      S.resultForm = S.resultForm==='dms'? 'auto' : 'dms'; render(); return;
+    }
+    const ed=edState(); const {list,i}=ed.cur; const prev=list[i-1];
+    if(!prev || prev.t!=='ch' || !(isDigit(prev.c)||prev.c==='.')){ flashHint('Type the number first, then °′″'); return; }
+    let a=i, marks=0;
+    while(a>0){ const t=list[a-1]; if(t.t!=='ch') break; if(isDigit(t.c)||t.c==='.'){ a--; continue; } if(DMS_MARKS.includes(t.c)){ marks++; a--; continue; } break; }
+    if(marks>=3){ flashHint('Degrees, minutes and seconds are all in'); return; }
+    insChars(DMS_MARKS[marks]);
   },
   mixsd(){ if(S.mode!=='calc'||!S.result) return; S.resultForm = S.resultForm==='mix'?'auto':'mix'; render(); },
   mplus(){ memAdd(1); }, mminus(){ memAdd(-1); },
@@ -1237,7 +1276,7 @@ el.lcd.addEventListener('click',()=>{ if(S.asleep) wake(); });
 /* keyboard */
 const KMAP={ '+':'add','-':'sub','*':'mul','/':'frac','^':'pow','(':'po',')':'pc','%':'pct','!':'fact','.':'dot',
   'Enter':'eq','=':'eq','Backspace':'del','Delete':'del','Escape':'ac',
-  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi' };
+  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi', "'":'dms', 'd':'dms' };
 document.addEventListener('keydown',(e)=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   let a=null;
@@ -1258,9 +1297,53 @@ document.addEventListener('keydown',(e)=>{
   if(e.key==='1') setMode('calc'); else if(e.key==='2') setMode('stat'); else if(e.key==='3') setMode('table');
 },true);
 
+/* ------------------------------ for the teaching tools ------------------------------
+   ?embed=1 draws the calculator alone (a tool shows it in a side dock);
+   MMTCalc.play(['shift','sin','8','div','1','2','eq']) presses the keys one at a time, lit up, so a class can
+   follow them; #keys=sin,4,0,eq on the address does the same when the page opens. */
+const EMBED = /[?&]embed=1\b/.test(location.search);
+if(EMBED) document.documentElement.classList.add('embed');
+let playTok=0;
+function playKeys(keys, opts){
+  opts=opts||{}; const tok=++playTok, gap=opts.gap||440;
+  if(S.asleep){ S.asleep=false; el.calc.classList.remove('asleep'); }
+  el.modeOvl.hidden=true; el.setupOvl.hidden=true; el.statOvl.hidden=true;
+  if(S.mode!=='calc') setMode('calc');
+  if(opts.deg!==false && !S.deg){ S.deg=true; saveLS(); flashHint('Degrees (DEG) for angles'); }
+  S.shift=false;
+  if(opts.clear!==false) clearEdit(); else render();
+  document.querySelectorAll('.demo').forEach(b=>b.classList.remove('demo','pressed'));
+  return new Promise(res=>{
+    let j=0;
+    const stepK=()=>{
+      if(tok!==playTok) return res(false);
+      document.querySelectorAll('.demo').forEach(b=>b.classList.remove('demo','pressed'));
+      if(j>=keys.length) return res(true);
+      const k=keys[j++], b=document.querySelector('[data-k="'+k+'"]');
+      if(b){ b.classList.add('pressed','demo'); setTimeout(()=>b.classList.remove('pressed'),Math.min(180,gap*.45)); press((S.shift && b.dataset.s)? b.dataset.s : b.dataset.k); }
+      else if(ACTIONS[k]) press(k);
+      setTimeout(stepK, gap);
+    };
+    setTimeout(stepK, opts.delay==null? 260 : opts.delay);
+  });
+}
+window.MMTCalc = {
+  play:playKeys,
+  stop(){ playTok++; document.querySelectorAll('.demo').forEach(b=>b.classList.remove('demo','pressed')); },
+  press(k){ press(k); },
+  get deg(){ return S.deg; },
+  get display(){ return (el.res.textContent||'').trim(); },
+  get expression(){ return (el.expr.textContent||'').trim(); }
+};
+
 loadLS();
 reindex(S.root);
 render();
+if(/^#keys=/.test(location.hash)){
+  const ks=decodeURIComponent(location.hash.slice(6)).split(',').filter(Boolean);
+  try{ const sp=new URLSearchParams(location.search); sp.delete('play'); const q=sp.toString(); history.replaceState(null,'',location.pathname+(q?'?'+q:'')); }catch(e){}
+  if(ks.length) playKeys(ks,{delay:500});
+}
 </script>
 </body>
 </html>

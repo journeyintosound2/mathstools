@@ -4352,6 +4352,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-TRG-C-01": [
     {
+      title: "Same Angle, Same Shape: The Trigonometric Ratios",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      ideas: ["constancy", "right-triangles"],
+      note: "Five tabs. Same shape: a 3, 4, 5 triangle made 2 and 3 times as big (predict first), rise \u00f7 run and the other two ratios stay the same, then drag the corner: change the size and they stay, change the angle and they all change. Name the sides: hypotenuse, opposite and adjacent from the marked angle, the swap from the other angle, sin, cos and tan, the triangle's own letters, then a turned-round triangle to label (scored). The 1-triangle: shrink to hypotenuse 1 and the opposite side IS sin \u03b8, the adjacent side cos \u03b8; stretch to adjacent 1 for tan \u03b8; turn the angle and sweep 0\u00b0 to 90\u00b0. Find a side: name, choose the ratio, estimate on the drawing, then scale the 1-triangle up into ours, the equation and the keys. Find an angle: shrink until a side is 1, turn a 1-triangle until its ratio matches, then SHIFT sin\u207b\u00b9, and degrees and minutes with the \u00b0\u2032\u2033 key. The MMT-100AU calculator docks beside the board (C) and every keystroke shown can be pressed on it. Ladders, ramps, kites, trees and shadows, guy wires, roofs and slides.",
+      tags: ["trigonometry", "trigonometric ratios", "sine", "cosine", "tangent", "sin cos tan", "SOH CAH TOA", "hypotenuse", "opposite", "adjacent", "similar triangles", "constancy of ratios", "right-angled triangles", "find a side", "find an angle", "inverse trig", "sin inverse", "degrees and minutes", "calculator", "scale factor", "estimate", "stage 5"]
+    },
+    {
       title: "Trigonometry A: Right-Angled Triangles",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-a.html",
@@ -4477,6 +4485,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-GEO-C-01": [
+    {
+      title: "Same Angle, Same Shape (Same shape tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/?tab=1",
+      ideas: ["similar-properties", "scale-factors"],
+      note: "Opens on the Same shape tab: a right triangle made 2 and 3 times as big, nested with its dimensions. Every side is multiplied by the same scale factor, so the angles stay the same and the ratio of any two sides stays the same; drag the corner to change the size (the ratios stay) or the angle (they change). The start of trigonometry.",
+      tags: ["similar triangles", "similar figures", "scale factor", "enlargement", "ratio of sides", "trigonometry", "stage 5"]
+    },
     {
       title: "Properties of Geometrical Figures A: Similar Figures and Scale",
       kind: "Student quiz",

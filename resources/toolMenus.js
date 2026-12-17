@@ -182,6 +182,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
     ]
   },
+  "trigonometry": {
+    "name": "Trigonometry",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -192,6 +199,21 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: sin, cos, tan, SHIFT for the inverse, °′″ for degrees and minutes"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -810,6 +832,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": {
+    "label": "Same Angle, Same Shape: The Trigonometric Ratios",
+    "small": "Similar triangles, the 1-triangle, find a side, find an angle"
+  },
+  "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/?tab=1": {
+    "label": "Same shape",
+    "small": "Opens on the Same shape tab: MA5-GEO-C-01"
+  },
   "/online-quizzes/stage-5/statistics-probability/data-analysis/samples-and-sampling.html": {
     "label": "Samples and Sampling",
     "small": "Census or sample, five ways to choose, shares, sample size"
