@@ -79,3 +79,12 @@ Tool 5 "Any Triangle: Sine, Cosine and Area Rules" (MA5-TRG-P-01, plus a Trig D 
   (A, B, H right at A; A, C, F not right), Clear, Show me one, settings removing steps, ▶ Press on the docked calculator,
   your own question in every tab (and refusals), the tab remembered, `?tab=4`. No sideways scroll anywhere; no page
   scroll on desktop.
+
+## Your turn: find the triangle (added 17 Dec 2026, on Jeff's answer)
+Tabs 2 and 3 now open their working with a "Your turn: find the triangle" step (after the prediction, before the
+triangle is shown): the line or angle we need is drawn on the solid, and students click the three corners of the right
+triangle that has it (`findStep` in the steps; `st.pick = { tri, ra, hint }`). The exact triangle glows green with its
+right angle; a different right triangle is named and refused with the reason ("…but AG isn't its hypotenuse", "θ must
+be one of its angles"); anything else gets the tab 1 message. "Show me" shows it; the next step begins "You found it."
+when it was found. Settings › Find the triangle yourself first (on; tabs 2 and 3). Checked: 48 checks over all eight
+question types (a wrong right triangle refused, the right one found, the glow, the next step), plus the earlier suites.

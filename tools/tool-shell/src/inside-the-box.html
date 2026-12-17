@@ -399,6 +399,7 @@
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">Steps</div>
             <label class="sw" id="predRow"><input type="checkbox" id="predToggle" checked><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="findRow"><input type="checkbox" id="findToggle" checked><span class="track"></span><span>Find the triangle yourself first</span></label>
             <label class="sw" id="objRow"><input type="checkbox" id="objToggle" checked><span class="track"></span><span>Start from the real object</span></label>
             <label class="sw" id="hidRow"><input type="checkbox" id="hidToggle" checked><span class="track"></span><span>Show the hidden edges (dashed)</span></label>
             <label class="sw" id="sohRow"><input type="checkbox" id="sohToggle"><span class="track"></span><span>Show SOH CAH TOA</span></label>
@@ -911,7 +912,7 @@
      STATE AND SETTINGS
      ===================================================================== */
   const STORE = "mmt.insideBox.v1";
-  const S = { set:{ tab:1, sol:"mix", p2:"mix", p3:"mix", p4:"mix", dp:1, ar:"deg", pred:true, obj:true, hid:true, soh:false },
+  const S = { set:{ tab:1, sol:"mix", p2:"mix", p3:"mix", p4:"mix", dp:1, ar:"deg", pred:true, find:true, obj:true, hid:true, soh:false },
     q:null, R:null, step:0, pr:1, tw:null, vtw:null, vOver:null, vote:null, live:null, drag:null, calc:false };
   try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
   if(![1, 2, 3, 4].includes(S.set.tab)) S.set.tab = 1;
@@ -1069,6 +1070,12 @@
       { live:true, dur:900, view:"fr", sc:B0(), w:[{ live:1 }] });
   }
 
+  /* your turn before it is shown (tabs 2 and 3): click the three corners of the right triangle we need */
+  function findStep(add, set, sc, tri, ra, what, hint){
+    if(!set.find) return;
+    add("find", "Your turn: find the triangle", `Before we look: which right triangle ${what}? Click its three corners on the solid (turn it with the view buttons if that helps), or press Next to see it.`,
+      { dur:900, view:"fr", sc, pick:{ tri, ra, hint }, w:[{ live:1 }] });
+  }
   /* ---------------- tab 2: two steps ---------------- */
   function steps2(add, R, set){
     const k = R.kind, c = R.c, U = R.U, d = R.d, dp = DP();
@@ -1078,6 +1085,7 @@
       add("solid", "The box underneath", `${cap(c.the)} is a box ${U(vs(d.l))} long, ${U(vs(d.w))} wide and ${U(vs(d.h))} tall.`, { dur:1300, view:"fr", sc:B0(), w:[`AB = ${U(vs(d.l))}, &nbsp;BC = ${U(vs(d.w))}, &nbsp;CG = ${U(vs(d.h))}`] });
       if(set.pred) add("guess", "Predict first", "Which is the longest straight line you can fit inside the box? Choose one.", { live:true, sc:B0({ lines:[LN("pAC", "A", "C", COL.soft, { dash:"5 5", sw:1.8 }), LN("pAH", "A", "H", COL.soft, { dash:"5 5", sw:1.8 }), LN("pAG", "A", "G", COL.soft, { dash:"5 5", sw:1.8 })] }) });
       const tAG = B0({ tris:[TRI("t2", ["A", "C", "G"], "C", { cols:{ [sk("A", "G")]:COL.unk } })], marks:[MK("C", "A", "G")] });
+      findStep(add, set, B0({ lines:[LN("need", "A", "G", COL.unk, { sw:3.2 })] }), ["A", "C", "G"], "C", "has AG (pink) as its hypotenuse", "it needs AG as its hypotenuse");
       add("target", "The line we want", `AG goes from a bottom corner to the opposite top corner, through the middle of the box. It is the hypotenuse of triangle ACG, whose right angle is at C (CG upright, AC on the floor). We know CG = ${U(vs(d.h))}, but not AC.`,
         { dur:1400, dyn:"guess", sc:tAG, w:["AG is the hypotenuse of triangle ACG <span class=\"wt\">(right angle at C)</span>"] });
       add("floor", "First, AC across the floor", `AC is also the hypotenuse of triangle ABC on the floor, with its right angle at B. Lift it out: AC² = AB² + BC² = ${sqS(d.l)} + ${sqS(d.w)} = ${AC2}. Keep AC² exactly as it is: no square root and no rounding yet.`,
@@ -1103,6 +1111,7 @@
         { dur:1300, view:"fr", sc:B0(), w:[`AB = ${U(vs(d.s))}, &nbsp;VA = ${U(vs(d.e))}, &nbsp;VO = ?`] });
       if(set.pred) add("guess", "Predict first", "Which is longer: the sloping edge VA or the height VO? Choose one.", { live:true, sc:B0() });
       const tV = B0({ tris:[TRI("t2", ["V", "O", "A"], "O", { cols:{ [sk("V", "O")]:COL.unk } })], marks:[MK("O", "V", "A")] });
+      findStep(add, set, B0(), ["V", "O", "A"], "O", "has the height VO (pink) as a side and the slant edge VA as its hypotenuse", "it needs the height VO and the slant edge VA");
       add("target", "The height we want", `VO stands straight up from O, so triangle VOA has its right angle at O, and VA = ${U(vs(d.e))} is its hypotenuse. To find VO we need OA first.`,
         { dur:1400, dyn:"guess", sc:tV, w:["VO is a side of triangle VOA <span class=\"wt\">(right angle at O)</span>"] });
       add("floor", "First, OA on the base", `OA is half of the diagonal AC. In triangle ABC on the base (right angle at B): AC² = ${sqS(d.s)} + ${sqS(d.s)} = ${ex(R.AC2)}. Half a length is a quarter of its square, so OA² = ${ex(R.AC2)} ÷ 4 = ${OA2}.`,
@@ -1126,6 +1135,7 @@
         { dur:1300, view:"fr", sc:B0(), w:[`AB = ${U(vs(d.s))}, &nbsp;VO = ${U(vs(d.h))}, &nbsp;VB = ?`] });
       if(set.pred) add("guess", "Predict first", "Which is longer: the slant height VM, up the middle of a face, or the sloping edge VB? Choose one.", { live:true, sc:B0({ lines:[LN("VO", "V", "O", COL.ink, { dash:"7 6", sw:2 }), LN("pVM", "V", "M", COL.soft, { dash:"5 5", sw:1.8 })] }) });
       const tB = B0({ tris:[TRI("t2", ["V", "M", "B"], "M", { cols:{ [sk("V", "B")]:COL.unk } })], marks:[MK("M", "V", "B")] });
+      findStep(add, set, B0({ lines:[LN("VO", "V", "O", COL.ink, { dash:"7 6", sw:2 }), LN("need", "V", "B", COL.unk, { sw:3.2 })] }), ["V", "M", "B"], "M", "has the sloping edge VB (pink) as its hypotenuse", "it needs VB as its hypotenuse, on the face VBC");
       add("target", "The edge we want", `On the face VBC, the slant height VM meets BC at its middle at 90°, so VB is the hypotenuse of triangle VMB. MB is half of BC: ${U(hS)}. We need VM first.`,
         { dur:1400, dyn:"guess", sc:tB, w:["VB is the hypotenuse of triangle VMB <span class=\"wt\">(right angle at M)</span>"] });
       add("first", "First, the slant height VM", `VM is the hypotenuse of triangle VOM inside the pyramid (right angle at O): VO = ${U(vs(d.h))} and OM is half the base, ${U(hS)}. VM² = VO² + OM² = ${sqS(d.h)} + ${hS}² = ${VM2}.`,
@@ -1149,6 +1159,7 @@
       { dur:1300, view:"fr", sc:B0(), w:[`AB = ${U(vs(d.w))}, &nbsp;CM = ${U(vs(d.h))}, &nbsp;CF = ${U(vs(d.L))}`] });
     if(set.pred) add("guess", "Predict first", "Which is longer: AC, up the front edge of the roof, or AF, across the roof? Choose one.", { live:true, sc:B0({ lines:inner.concat([LN("pAF", "A", "F", COL.soft, { dash:"5 5", sw:1.8 })]) }) });
     const tF = B0({ tris:[TRI("t2", ["A", "C", "F"], "C", { cols:{ [sk("A", "F")]:COL.unk } })], marks:[MK("C", "A", "F")] });
+    findStep(add, set, B0({ lines:inner.concat([LN("need", "A", "F", COL.unk, { sw:3.2 })]) }), ["A", "C", "F"], "C", "has AF (pink) as its hypotenuse", "it needs AF as its hypotenuse, on the roof");
     add("target", "Across the roof", `The roof ACFD is a rectangle sloping up from the floor. AF crosses it from corner to corner: the hypotenuse of triangle ACF, with its right angle at C (the ridge CF runs straight back from the front). CF = ${U(vs(d.L))}, but we need AC.`,
       { dur:1400, dyn:"guess", sc:tF, w:["AF is the hypotenuse of triangle ACF <span class=\"wt\">(right angle at C)</span>"] });
     add("first", "First, AC up the front", `AC is the hypotenuse of triangle AMC on the front (right angle at M): AM is half of AB, ${U(hW)}, and CM = ${U(vs(d.h))}. AC² = AM² + CM² = ${hW}² + ${sqS(d.h)} = ${AC2}.`,
@@ -1180,6 +1191,7 @@
       add("shadow", "The angle with the floor", "Look from above: AG lies exactly over AC. With the light straight overhead, AC is AG's shadow on the floor. The angle between a line and the floor is the angle between the line and its shadow: θ, at A.",
         { dur:1700, view:"up", sc:B0({ lines:[LN("AC", "A", "C", COL.flr, { sw:3 }), LN("AG", "A", "G", COL.unk, { sw:3 })], arcs:[TA("th", "A", "C", "G")] }), w:["the angle between AG and the floor: θ, between AG and its shadow AC"] });
       const tG = B0({ tris:[TRI("t2", ["A", "C", "G"], "C", { cols:{ [sk("C", "G")]:COL.opp, [sk("A", "C")]:COL.adj } })], marks:[MK("C", "A", "G")], arcs:[TA("th", "A", "C", "G")] });
+      findStep(add, set, B0({ lines:[LN("AC", "A", "C", COL.flr, { sw:3 }), LN("AG", "A", "G", COL.unk, { sw:3 })], arcs:[TA("th", "A", "C", "G")] }), ["A", "C", "G"], "C", "has θ as one of its angles", "θ must be one of its angles: it is at A, between AG and the floor");
       add("target", "Find the triangle", `Back to the front: triangle ACG, with its right angle at C (CG upright, AC on the floor) and θ at A. From θ: CG = ${U(vs(d.h))} is opposite, AC is adjacent and AG is the hypotenuse.`,
         { dur:1600, view:"fr", sc:tG, w:[`from ${TH}: CG = ${RW("opp")}, AC = ${RW("adj")}`] });
       if(set.pred) add("guess", "Predict first", "Roughly how big is θ? Choose one.", { live:true, sc:tG });
@@ -1207,6 +1219,7 @@
         add("shadow", "The angle with the base", "Look from above: the edge VA lies exactly over OA. OA is VA's shadow on the base, so the angle between VA and the base is θ at A, in triangle VOA.",
           { dur:1700, view:"up", sc:B0({ lines:inner.concat([LN("OA", "O", "A", COL.flr, { sw:3 }), LN("VA", "V", "A", COL.unk, { sw:3 })]), arcs:[TA("th", "A", "O", "V")] }), w:["the angle between VA and the base: θ, between VA and its shadow OA"] });
         const tV = B0({ tris:[TRI("t2", ["V", "O", "A"], "O", { cols:{ [sk("V", "O")]:COL.opp, [sk("O", "A")]:COL.adj } })], marks:[MK("O", "V", "A")], arcs:[TA("th", "A", "O", "V")] });
+        findStep(add, set, B0({ lines:inner.concat([LN("OA", "O", "A", COL.flr, { sw:3 }), LN("VA", "V", "A", COL.unk, { sw:3 })]), arcs:[TA("th", "A", "O", "V")] }), ["V", "O", "A"], "O", "has θ as one of its angles", "θ must be one of its angles: it is at A, between VA and the base");
         add("target", "Find the triangle", `Triangle VOA: right angle at O (VO straight up), θ at A. From θ: VO = ${U(vs(d.h))} is opposite and OA is adjacent.`,
           { dur:1600, view:"fr", sc:tV, w:[`from ${TH}: VO = ${RW("opp")}, OA = ${RW("adj")}`] });
         if(set.pred) add("guess", "Predict first", "Roughly how big is θ? Choose one.", { live:true, sc:tV });
@@ -1228,6 +1241,7 @@
       add("edge", "Where the face meets the base", "The face VBC meets the base along BC. The angle between them is measured at right angles to BC, in both: up the face from M to V (VM meets BC at 90°) and across the base from M to O (OM meets BC at 90°).",
         { dur:1700, view:"fr", sc:B0({ lines:inner.concat([LN("VM", "V", "M", COL.unk, { sw:3 }), LN("OM", "O", "M", COL.flr, { sw:3 })]), marks:[MK("M", "V", "C"), MK("M", "O", "C")] }), w:["measure at right angles to BC: VM on the face, OM on the base"] });
       const tV = B0({ tris:[TRI("t2", ["V", "O", "M"], "O", { cols:{ [sk("V", "O")]:COL.opp, [sk("O", "M")]:COL.adj } })], marks:[MK("O", "V", "M")], arcs:[TA("th", "M", "O", "V")] });
+      findStep(add, set, B0({ lines:inner.concat([LN("VM", "V", "M", COL.unk, { sw:3 }), LN("OM", "O", "M", COL.flr, { sw:3 })]), arcs:[TA("th", "M", "O", "V")] }), ["V", "O", "M"], "O", "has θ as one of its angles", "θ must be one of its angles: it is at M, between VM and OM");
       add("target", "Find the triangle", `Triangle VOM: right angle at O, θ at M. From θ: VO = ${U(vs(d.h))} is opposite and OM, half the base, is ${U(hS)}: adjacent.`,
         { dur:1500, sc:tV, w:[`from ${TH}: VO = ${RW("opp")}, OM = ${RW("adj")} = ${U(hS)}`] });
       if(set.pred) add("guess", "Predict first", "Roughly how big is θ? Choose one.", { live:true, sc:tV });
@@ -1248,6 +1262,7 @@
     add("edge", "Where the roof meets the floor", "The roof ACFD meets the floor along AD. The angle between them is measured at right angles to AD, and the front of the tent does exactly that: AC runs up the roof and AM along the floor, both at 90° to AD.",
       { dur:1700, view:"fr", sc:B0({ lines:inner.concat([LN("AC", "A", "C", COL.unk, { sw:3 }), LN("AM", "A", "M", COL.flr, { sw:3 })]), marks:[MK("A", "D", "C"), MK("A", "D", "M")] }), w:["measure at right angles to AD: the front, with AC and AM"] });
     const tC = B0({ tris:[TRI("t2", ["A", "M", "C"], "M", { cols:{ [sk("M", "C")]:COL.opp, [sk("A", "M")]:COL.adj } })], marks:[MK("M", "A", "C")], arcs:[TA("th", "A", "M", "C")] });
+    findStep(add, set, B0({ lines:inner.concat([LN("AC", "A", "C", COL.unk, { sw:3 }), LN("AM", "A", "M", COL.flr, { sw:3 })]), arcs:[TA("th", "A", "M", "C")] }), ["A", "M", "C"], "M", "has θ as one of its angles", "θ must be one of its angles: it is at A, between AC and AM");
     add("target", "Find the triangle", `Triangle AMC on the front: right angle at M, θ at A. From θ: CM = ${U(vs(d.h))} is opposite and AM, half the width, is ${U(hW)}: adjacent.`,
       { dur:1500, sc:tC, w:[`from ${TH}: CM = ${RW("opp")}, AM = ${RW("adj")} = ${U(hW)}`] });
     if(set.pred) add("guess", "Predict first", "Roughly how big is θ? Choose one.", { live:true, sc:tC });
@@ -1885,17 +1900,22 @@
     const lifts = [];
     if(sc.lift) lifts.push([sc.lift, 1, 1]);
     (sc.liftIn || []).forEach(l => lifts.push([l, 0, 0]));
-    if(isPickStep(st)){ const ll = liveLift(); if(ll){ const pp = S.liftA ? ease(Math.min(1, S.liftA.t / S.liftA.dur)) : 1; lifts.push([ll, pp, 1]); } }
+    if(isLiftPick(st)){ const ll = liveLift(); if(ll){ const pp = S.liftA ? ease(Math.min(1, S.liftA.t / S.liftA.dur)) : 1; lifts.push([ll, pp, 1]); } }
     lifts.forEach(([l, pose, op]) => liftSp(sp, l, pj, bx.fb, k, pose, op));
     if(bx.fb){
       const any = lifts.some(x => x[2] > 0);
       sp.push(txS("fbCap", bx.fb.x + bx.fb.w / 2, bx.fb.y + u * .7, "LIFTED OUT AND LAID FLAT", { cls:"ui lbl", fs:u * .66, c:COL.muted, o:any ? 1 : 0, pri:1, drop:true, halo:false }));
-      if(isPickStep(st) && !lifts.some(x => x[2] > 0 && x[1] > .2)){
+      if(isLiftPick(st) && !lifts.some(x => x[2] > 0 && x[1] > .2)){
         const f = bx.fb, ww = Math.min(f.w - u, u * 15), hh = Math.min(f.h - u, u * 9), x0 = f.x + (f.w - ww) / 2, y0 = f.y + (f.h - hh) / 2;
         sp.push({ t:"raw", k:"fbPh", svg:`<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(ww)}" height="${f1(hh)}" rx="14" fill="rgba(241,245,249,.6)" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="7 6"/>`, o:1, z:0 });
         sp.push(txS("fbPhT", x0 + ww / 2, y0 + hh / 2 + u * .3, "A right triangle you pick lands here", { cls:"ui", fs:u * .8, c:COL.muted, halo:false, pri:1, drop:true }));
       }
     }
+    /* the triangle you found (tabs 2 and 3) */
+    if(st.pick && S.live && S.live.res && S.live.res.found){ const t = S.live.res.tri, o2 = t.filter(n => n !== st.pick.ra), A = P2(t[0]), B = P2(t[1]), C = P2(t[2]);
+      sp.push({ t:"poly", k:"tPK:f", ax:A[0], ay:A[1], bx:B[0], by:B[1], cx:C[0], cy:C[1], fill:"rgba(22,163,74,.18)", o:1, z:1 });
+      [[t[0], t[1]], [t[1], t[2]], [t[0], t[2]]].forEach(([m, n]) => { const p = P2(m), q = P2(n); sp.push({ t:"ln", k:"tPK:" + sk(m, n), x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:COL.tan, sw:3.6, o:1, z:1 }); });
+      sp.push(ra3("tPK:ra", st.pick.ra, o2[0], o2[1], pj, 1)); }
     /* the corners you can pick */
     G.pk = [];
     if(isPickStep(st)){
@@ -1910,7 +1930,8 @@
   }
   /* which way a letter goes: away from the middle of the picture (straight up and to the right when it is at the middle) */
   const awayOf = (p, c, def) => { const v = sub2(p, c); return Math.hypot(v[0], v[1]) < G.u * .4 ? def : v; };
-  const isPickStep = st => !!(st && st.id === "drag" && S.q && S.q.tab === 1);
+  const isPickStep = st => !!(st && S.q && ((st.id === "drag" && S.q.tab === 1) || st.pick));
+  const isLiftPick = st => !!(st && st.id === "drag" && S.q && S.q.tab === 1);
   /* a right-angle mark in the solid: a little square in the plane of the two sides */
   function ra3(key, v, a, b, pj, op){
     const P = S.R.sol.P, V = P[v], d1 = V3.sub(P[a], V), d2 = V3.sub(P[b], V);
@@ -1946,7 +1967,7 @@
       if(prev && (!cur || cur.key !== prev.key)) ST[k].sc.liftIn.push(prev);
     }
     G.firstLift = 999;
-    ST.forEach((s, i) => { if(i && G.firstLift === 999 && (s.sc.lift || isPickStep(s))) G.firstLift = i; });
+    ST.forEach((s, i) => { if(i && G.firstLift === 999 && (s.sc.lift || isLiftPick(s))) G.firstLift = i; });
   }
   /* ---------------- keep words apart ---------------- */
   function boxOf(s){
@@ -2112,17 +2133,18 @@
   function pickCard(){
     const L = S.live || { picked:[] }, n = L.picked.length, fz = (G.u * .9).toFixed(1);
     let msg = n === 0 ? "Click three corners of the solid." : n === 1 ? "Two more corners…" : n === 2 ? "One more corner…" : L.res ? L.res.msg : "";
-    const cls = L.res ? (L.res.right ? " good" : " bad") : "";
+    const cls = L.res ? (L.res.found || (L.res.right && !curStep().pick) ? " good" : " bad") : "";
     return `<div class="ovCard pickCard" style="font-size:${fz}px"><span class="pk">${n ? L.picked.join(" ") : "&nbsp;"}</span><span class="verd${cls}"><span>${msg}</span><span class="ghost" aria-hidden="true">${longestMsg()}</span></span>` +
-      `<button type="button" class="ovChip" data-act="clear"${n ? "" : " disabled"}>Clear</button><button type="button" class="ovChip go" data-act="show">Show me one</button></div>`;
+      `<button type="button" class="ovChip" data-act="clear"${n ? "" : " disabled"}>Clear</button><button type="button" class="ovChip go" data-act="show">${curStep().pick ? "Show me" : "Show me one"}</button></div>`;
   }
   /* the card is always as tall as its longest message, so the solid never moves while corners are being picked */
   let LMK = "", LMS = "";
   function longestMsg(){
-    if(LMK === qKey + "|" + G.W) return LMS;
-    LMK = qKey + "|" + G.W; LMS = "";
+    const key = qKey + "|" + G.W + "|" + S.step;
+    if(LMK === key) return LMS;
+    LMK = key; LMS = "";
     const pk = S.R.sol.picks;
-    for(let i = 0; i < pk.length; i++) for(let j = i + 1; j < pk.length; j++) for(let m = j + 1; m < pk.length; m++){ const r = evalTri([pk[i], pk[j], pk[m]]); if(r.msg.length > LMS.length) LMS = r.msg; }
+    for(let i = 0; i < pk.length; i++) for(let j = i + 1; j < pk.length; j++) for(let m = j + 1; m < pk.length; m++){ const r = msgFor([pk[i], pk[j], pk[m]]); if(r.msg.length > LMS.length) LMS = r.msg; }
     return LMS;
   }
   function ovFor(k){
@@ -2182,9 +2204,18 @@
     for(let i = 0; i < pk.length; i++) for(let j = i + 1; j < pk.length; j++) for(let m = j + 1; m < pk.length; m++){ const r = evalTri([pk[i], pk[j], pk[m]]); if(r.right) out.push(r.tri); }
     return out;
   }
+  /* a find step: is it the triangle we want? */
+  function evalFind(tri, pk){
+    const r = evalTri(tri), same = tri.slice().sort().join("") === pk.tri.slice().sort().join("");
+    if(same) return Object.assign({}, r, { found:true, msg:`Yes, that's the one. ${r.msg}` });
+    if(r.right) return Object.assign({}, r, { msg:`${r.msg.split(" Check:")[0]} But it isn't the one we want: ${pk.hint}.`, right:false, other:true });
+    return r;
+  }
+  const msgFor = tri => { const st = curStep(); return st.pick ? evalFind(tri, st.pick) : evalTri(tri); };
   function setPicked(list){
     S.live = { picked:list.slice(), res:null };
-    if(list.length === 3){ S.live.res = evalTri(list); if(S.live.res.right) S.liftA = { t:0, dur:reduceMotion ? 1 : 900 }; }
+    const st = curStep();
+    if(list.length === 3){ S.live.res = msgFor(list); if(S.live.res.right && !st.pick) S.liftA = { t:0, dur:reduceMotion ? 1 : 900 }; }
     else S.liftA = null;
     wake(); draw();
   }
@@ -2196,6 +2227,7 @@
     setPicked(cur);
   }
   function showOne(){
+    const st = curStep(); if(st.pick){ setPicked(st.pick.tri); return; }
     const all = allRight(), cur = S.live && S.live.picked.length === 3 ? S.live.picked.slice().sort().join("") : "";
     const pool = all.filter(t => t.slice().sort().join("") !== cur);
     if(pool.length) setPicked(pick(pool));
@@ -2210,6 +2242,8 @@
     const L = S.live;
     if(!L || L.picked.length < 3 || !L.res) return `<span class="wt">your turn</span> click three corners`;
     const t = L.res.tri.join("");
+    if(L.res.found) return `<span class="wt">you found</span> triangle ${t}: right angle at ${L.res.ra}`;
+    if(L.res.other) return `<span class="wt">you picked</span> ${t}: a right triangle, but not the one`;
     return L.res.right ? `<span class="wt">you picked</span> triangle ${t}: right angle at ${L.res.ra}` : `<span class="wt">you picked</span> ${t}: not a right triangle`;
   }
   function rowHTML(x){
@@ -2302,7 +2336,7 @@
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
-  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${tipOf(s)}</span>`;
+  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${s.id === "target" && S.live && S.live.res && S.live.res.found ? "You found it. " : ""}${tipOf(s)}</span>`;
   function fitHint(hint){
     const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
     if(key === hintKey) return;
@@ -2616,7 +2650,7 @@
   function paintRows(){
     const t = S.set.tab, show = (id, on) => { $(id).hidden = !on; };
     show("solRow", t === 1); show("p2Row", t === 2); show("p3Row", t === 3); show("p4Row", t === 4);
-    show("dpRow", t === 2 || t === 4); show("arRow", t === 3 || t === 4); show("sohRow", t === 3); show("hidRow", t !== 4);
+    show("dpRow", t === 2 || t === 4); show("findRow", t === 2 || t === 3); show("arRow", t === 3 || t === 4); show("sohRow", t === 3); show("hidRow", t !== 4);
     $("outTag").title = OUT[t];
   }
   function paintMode(){
@@ -2625,7 +2659,7 @@
   }
   function setMode(t){ if(![1, 2, 3, 4].includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); setQuestion(DEFQ[t]()); }
   [1, 2, 3, 4].forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
-  [["predToggle", "pred"], ["objToggle", "obj"], ["hidToggle", "hid"], ["sohToggle", "soh"]].forEach(([id, key]) => {
+  [["predToggle", "pred"], ["findToggle", "find"], ["objToggle", "obj"], ["hidToggle", "hid"], ["sohToggle", "soh"]].forEach(([id, key]) => {
     $(id).checked = !!S.set[key];
     $(id).addEventListener("change", e => { S.set[key] = e.target.checked; save(); if(key === "hid"){ lastSvg = ""; draw(); } else rework(); });
   });

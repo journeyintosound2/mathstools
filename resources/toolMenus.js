@@ -189,6 +189,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
       "/interactive-tools/stage-5/measurement-space/which-way-bearings/",
       "/interactive-tools/stage-5/measurement-space/inside-the-box/",
+      "/interactive-tools/stage-5/measurement-space/any-triangle/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
     ]
   },
@@ -202,6 +203,16 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/any-triangle/": {
+    "related": [],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: sin, cos and their inverses, √ for the cosine rule (everything inside the box), Ans to carry the first angle into 180° − Ans"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/inside-the-box/": {
     "related": [],
     "teach": [
@@ -871,6 +882,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/any-triangle/": {
+    "label": "Any Triangle: Sine, Cosine and Area Rules",
+    "small": "Why each rule works, drag to check it, choose the rule, and when two triangles fit"
+  },
+  "/interactive-tools/stage-5/measurement-space/any-triangle/?tab=5": {
+    "label": "Two answers? (the ambiguous case)",
+    "small": "Opens on the Two answers? tab: MA5-TRG-P-02"
+  },
   "/interactive-tools/stage-5/measurement-space/inside-the-box/": {
     "label": "Inside the Box: Trigonometry in 3D",
     "small": "Find the triangle in a solid, Pythagoras twice, angles with the floor, towers and bearings"
