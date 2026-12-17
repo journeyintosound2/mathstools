@@ -4500,6 +4500,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-TRG-P-01": [
     {
+      title: "Inside the Box: Trigonometry in 3D",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/inside-the-box/",
+      ideas: ["three-dimensional"],
+      note: "Four tabs, each opening on a real object (a shoebox, a fish tank, a crate, a glass pyramid, a pyramid tent, a ridge tent, an A-frame cabin, a lighthouse, a radio mast) with the solid revealed underneath. Find the triangle: right angles at every corner of a box, a triangle on the floor, a triangle standing up inside the solid (an upright line meets every line on the floor through its foot at 90°), turned to three fixed views (front right, front left, from above) to show that the right angle is in the solid, not in the picture; lift the triangle out and lay it flat; then click any three corners to test whether they make a right triangle. Two steps: Pythagoras twice, keeping the first length squared exact (corner to corner of a box, the height and the slant edge of a pyramid, across a tent's roof). Angles in 3D: the angle between a line and the floor is the angle with its shadow (seen from above); a face and the floor are measured at right angles to the edge where they meet. Towers and bearings: angles of elevation from two places on level ground, the ground seen from above as a plan with north lines, and bearings. The MMT-100AU calculator docks beside the board (C) and every keystroke shown can be pressed on it.",
+      tags: ["trigonometry", "3D", "three dimensions", "three-dimensional", "right-angled triangles", "Pythagoras", "space diagonal", "rectangular prism", "box", "square pyramid", "slant height", "slant edge", "triangular prism", "angle between a line and a plane", "angle between two planes", "angle of elevation", "bearings", "north line", "plan view", "Ans", "calculator", "stage 5"]
+    },
+    {
       title: "Trigonometry C: Non-Right-Angled Triangles and 3D Problems",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-c.html",

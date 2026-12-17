@@ -188,6 +188,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
       "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
       "/interactive-tools/stage-5/measurement-space/which-way-bearings/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
     ]
   },
@@ -201,6 +202,16 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/inside-the-box/": {
+    "related": [],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: √ for Pythagoras (both squares inside the box), SHIFT tan for an angle, Ans to carry a length into the next triangle"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/which-way-bearings/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -860,6 +871,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/inside-the-box/": {
+    "label": "Inside the Box: Trigonometry in 3D",
+    "small": "Find the triangle in a solid, Pythagoras twice, angles with the floor, towers and bearings"
+  },
   "/interactive-tools/stage-5/measurement-space/which-way-bearings/": {
     "label": "Which Way? True and Compass Bearings",
     "small": "True and compass, back bearings, draw it from the words, solve it"
