@@ -910,6 +910,30 @@ window.MMT_MENU_TEXT = {
     "label": "Same shape",
     "small": "Opens on the Same shape tab: MA5-GEO-C-01"
   },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-3d.html": {
+    "label": "Trigonometry in 3D",
+    "small": "Find the triangle, the first length kept exact, Pythagoras twice, angles with the floor, towers"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-sine-cosine.html": {
+    "label": "Sine and Cosine Rules",
+    "small": "Full pairs, the sine rule, the cosine rule for a side and an angle, problems in words"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-area-which-rule.html": {
+    "label": "Area Rule and Which Rule?",
+    "small": "½ab sin C, which rule from a picture and from the words, a side from the area"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html": {
+    "label": "Trigonometry C: Mixed",
+    "small": "3D and the sine, cosine and area rules together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/trigonometry-in-3d.html": {
+    "label": "Trigonometry in 3D",
+    "small": "Printable worksheets with solids to shade and an answer key, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html": {
+    "label": "Sine, Cosine and Area Rules",
+    "small": "Printable worksheets with an answer key, Sweet to Spicy"
+  },
   "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html": {
     "label": "Name the Sides and Ratios",
     "small": "Hypotenuse, opposite and adjacent, sin, cos and tan as fractions, why the ratios stay the same, the calculator, which ratio"

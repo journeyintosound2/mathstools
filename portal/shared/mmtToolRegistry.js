@@ -1750,6 +1750,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-TRG-C-02 (Core). masteryTopic trig-b-mixed. Ten questions in turn from Elevation and Depression and Bearings at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early, three digits for a bearing, a compass angle over 90°; each known slip gets its own message. Saves types[] in the object shape (ed-*/br-* categories) + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "trig-c-3d-quiz", title: "Trigonometry C: Trigonometry in 3D — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-c-3d-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-3d.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-P-01 (Path). masteryTopic trig-c-3d. Find the right triangle inside a box, a square pyramid or a tent by clicking its three corners first (Sweet and Mild: a wrong right triangle is named and refused with the reason; recorded as td-find), the first length squared kept exact, two steps with Pythagoras (corner to corner, a pyramid's sloping edge and height, across a tent's roof), the angle a line or a face makes with the floor, towers on flat ground seen from two places (height, distance apart, the angle after a walk, bearings), and spot the mistake. Model: Inside the Box. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early; each known slip gets its own message. Saves types[] in the object shape (td-*/sc-*/ar-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-c-sine-cosine-quiz", title: "Trigonometry C: Sine and Cosine Rules — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-c-sine-cosine-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-sine-cosine.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-P-01 (Path). masteryTopic trig-c-sine-cosine. Which side faces which angle, acute, right or obtuse from three sides, the sine rule for a side (the third angle first) and for an acute angle, the cosine rule for a side and for an angle (obtuse from Medium), which equation finds x, problems in words, and spot the mistake. Model: Any Triangle (the sine rule: drop a height; the cosine rule: Pythagoras, corrected). The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early; each known slip gets its own message. Saves types[] in the object shape (td-*/sc-*/ar-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-c-area-which-rule-quiz", title: "Trigonometry C: Area Rule and Which Rule? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-c-area-which-rule-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-area-which-rule.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-P-01 (Path). masteryTopic trig-c-area-which-rule. Which angle goes in ½ab sin C, the area from two sides and the angle between them (obtuse from Medium), which rule finds x (right-angle trigonometry, the sine rule, the cosine rule or the area rule) from a picture and then from the words, problems in words, a side from the area, and spot the mistake. Model: Any Triangle (the area rule; which rule?). The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early; each known slip gets its own message. Saves types[] in the object shape (td-*/sc-*/ar-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "trig-c-mixed-quiz", title: "Trigonometry C: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "trig-c-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-TRG-P-01 (Path). masteryTopic trig-c-mixed. Ten questions in turn from Trigonometry in 3D, Sine and Cosine Rules and Area Rule and Which Rule? at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (the answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer, radians, rounding too early; each known slip gets its own message. Saves types[] in the object shape (td-*/sc-*/ar-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

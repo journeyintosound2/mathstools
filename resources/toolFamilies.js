@@ -373,6 +373,18 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-bearings.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-b-mixed.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/inside-the-box/": [
+    "/worksheet-creators/stage-5/measurement-space/trigonometry-in-3d.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-3d.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/any-triangle/": [
+    "/worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-sine-cosine.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-area-which-rule.html",
+    "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/any-triangle/?tab=5": [],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",

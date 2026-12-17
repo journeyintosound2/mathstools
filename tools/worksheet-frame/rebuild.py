@@ -54,6 +54,8 @@ MAP = {
   'right-angled-trigonometry': ('worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html', 'trra'),
   'angles-of-elevation-and-depression': ('worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html', 'trel'),
   'bearings': ('worksheet-creators/stage-5/measurement-space/bearings.html', 'trbe'),
+  'trigonometry-in-3d': ('worksheet-creators/stage-5/measurement-space/trigonometry-in-3d.html', 'trtd'),
+  'sine-cosine-and-area-rules': ('worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html', 'trsc'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
 }
 only = sys.argv[2:] 

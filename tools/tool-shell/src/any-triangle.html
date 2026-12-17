@@ -890,12 +890,13 @@
       /* no side comes with its angle: the angle facing the known side is the third angle, found first */
       if(nA === 2){ const miss = ROLES3.find(r => !angKnown(r)); if(!full || (R.rule === "sine" && miss === X)) R.third = miss; }
       R.pair = full || ROLES3.find(r => r !== X && g["s" + r] != null && r === R.third);
-      const P = R.pair, aP = t.a[P], sP = t.s[P];
+      /* a given side or angle is keyed as it was given (a recomputed 14 can be 14.000000000000002) */
+      const P = R.pair, aP = g["a" + P] != null ? g["a" + P] : roundA(t.a[P]), sP = g["s" + P] != null ? g["s" + P] : t.s[P];
       if(R.rule === "sine"){
         R.keys = [...numKeys(sP), "mul", "sin", ...numKeys(roundA(t.a[X])), "pc", "div", "sin", ...numKeys(roundA(aP)), "eq"];
         R.cRes = calcShow(sP * sinD(roundA(t.a[X])) / sinD(roundA(aP)));
       } else {
-        const sX = t.s[X];
+        const sX = g["s" + X] != null ? g["s" + X] : t.s[X];
         R.keys = ["shift", "sin", ...numKeys(sX), "mul", "sin", ...numKeys(aP), "pc", "div", ...numKeys(sP), "eq"];
         R.cRes = calcShow(asinD(sX * sinD(aP) / sP));
       }
@@ -2279,6 +2280,9 @@
     return out;
   }
   /* ---------------- the working's live line ---------------- */
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
   let qKey = 0, storySig = "", hintKey = "", workFit = "";
   const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
   function liveLine(t){

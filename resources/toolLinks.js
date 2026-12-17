@@ -4516,6 +4516,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["trigonometry", "3D", "three dimensions", "three-dimensional", "right-angled triangles", "Pythagoras", "space diagonal", "rectangular prism", "box", "square pyramid", "slant height", "slant edge", "triangular prism", "angle between a line and a plane", "angle between two planes", "angle of elevation", "bearings", "north line", "plan view", "Ans", "calculator", "stage 5"]
     },
     {
+      title: "Trigonometry in 3D — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-3d.html",
+      ideas: ["three-dimensional"],
+      note: "Ten questions, Sweet to Spicy, from the Inside the Box teaching tool: click the three corners of the right triangle inside a box, a square pyramid or a tent first (Sweet and Mild), the first length squared kept exact, two steps with Pythagoras (corner to corner, a pyramid's sloping edge and height, across a tent's roof), the angle a line or a face makes with the floor, towers on flat ground seen from two places with angles of elevation and bearings, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "3D", "three dimensions", "Pythagoras", "space diagonal", "box", "square pyramid", "triangular prism", "angle between a line and a plane", "towers", "bearings", "stage 5", "path"]
+    },
+    {
+      title: "Sine and Cosine Rules — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-sine-cosine.html",
+      ideas: ["sine-cosine-area"],
+      note: "Ten questions, Sweet to Spicy, from the Any Triangle teaching tool: which side faces which angle, acute, right or obtuse from three sides, the sine rule for a side (the third angle first) and for an acute angle, the cosine rule for a side and for an angle (obtuse from Medium), which equation finds x, problems in words, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "sine rule", "cosine rule", "non-right-angled triangles", "full pair", "obtuse angles", "word problems", "stage 5", "path"]
+    },
+    {
+      title: "Area Rule and Which Rule? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-area-which-rule.html",
+      ideas: ["sine-cosine-area"],
+      note: "Ten questions, Sweet to Spicy, from the Any Triangle teaching tool: which angle goes in ½ab sin C, the area from two sides and the angle between them, which rule finds x (right-angle trigonometry, the sine rule, the cosine rule or the area rule) from a picture and then from the words, problems in words, a side from the area, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometry", "area rule", "½ab sin C", "area of a triangle", "which rule", "choose the rule", "sine rule", "cosine rule", "word problems", "stage 5", "path"]
+    },
+    {
+      title: "Trigonometry C: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html",
+      ideas: ["three-dimensional", "sine-cosine-area"],
+      note: "Ten questions taken in turn from the Trigonometry in 3D, Sine and Cosine Rules, and Area Rule and Which Rule? quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "trigonometry", "3D", "sine rule", "cosine rule", "area rule", "stage 5", "path"]
+    },
+    {
+      title: "Trigonometry in 3D — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/trigonometry-in-3d.html",
+      ideas: ["three-dimensional"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Inside the Box teaching tool: shade the right triangle inside a box, a pyramid or a tent and say where its right angle is, the first length squared kept exact, two steps with Pythagoras (a box or a tent, then a pyramid), angles in 3D, towers on flat ground (drawn at Sweet and Mild, sketched from the words after), spot the mistake, and fluency. Solids drawn in mm. The working fades: a frame for each triangle at Sweet, the equations at Mild, lines from Medium; at Spicy the lengths go on the picture first. A worked example (a shoebox) and an answer key with the triangle shaded.",
+      tags: ["worksheet generator", "printable", "trigonometry", "3D", "Pythagoras", "space diagonal", "box", "square pyramid", "triangular prism", "angle between a line and a plane", "towers", "bearings", "answer key"]
+    },
+    {
+      title: "Sine, Cosine and Area Rules — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html",
+      ideas: ["sine-cosine-area"],
+      note: "Printable A4 worksheets, Sweet to Spicy, from the Any Triangle teaching tool: name the sides, the sine rule for a side and for an angle, the cosine rule for a side and for an angle (acute, right or obtuse from the squares), the area rule (and a side from the area), which rule from a picture and from the words, spot the mistake, and fluency. Triangles drawn in mm. The working fades: the pairs, the rule and the answer as boxes at Sweet, the lines named at Mild, lines from Medium, a box to sketch in at Spicy. A worked example and an answer key with the working.",
+      tags: ["worksheet generator", "printable", "trigonometry", "sine rule", "cosine rule", "area rule", "½ab sin C", "which rule", "non-right-angled triangles", "answer key"]
+    },
+    {
       title: "Trigonometry C: Non-Right-Angled Triangles and 3D Problems",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/trigonometry-c.html",
