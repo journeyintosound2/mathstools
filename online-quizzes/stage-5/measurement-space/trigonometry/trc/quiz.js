@@ -4101,7 +4101,9 @@ const PC = (() => {
       const a = p[L.a], b = p[L.b], m = add(a, mul(sub(b, a), L.at == null ? .5 : L.at)), d = nrm(sub(b, a)); let nn = [-d[1], d[0]];
       if((m[0] - cen[0]) * nn[0] + (m[1] - cen[1]) * nn[1] < 0) nn = mul(nn, -1);
       if(L.in) nn = mul(nn, -1);
-      const q = add(m, mul(nn, fs * (L.off || 1.05)));
+      /* clear of the line: a label beside an upright edge needs half its own width, one above a level edge only its height */
+      const tw = String(L.t).length * fs * .5, gap = fs * .62 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * fs * .42;
+      const q = add(m, mul(nn, L.off ? fs * L.off : gap));
       h += txt(q[0], q[1], L.t, { fs, c:L.c || COL.ink, w:L.c ? 800 : 600 });
     });
     /* the corners: lettered; clickable when picking */
@@ -4212,15 +4214,24 @@ const PC = (() => {
   }
   /* ---------------- a tower on flat ground ---------------- */
   /* o: { R (Inside the Box's tower: F foot, T top, A and B on the ground, y north, z up), ask ("h" | "ab" | "beta" | "bear" | "bearW"),
-          key (the answer shown), plan (the right angle on the ground marked), W, H, fs } */
-  function tower(o){
-    const R = o.R, d = R.d, E = ENG.itb, P = R.sol.P, walk = R.kind === "walk", ask = o.ask || "h";
-    /* seen from the front right or the front left: whichever keeps the people clear of each other's lines of sight */
+          key (the answer shown), plan (the right angle on the ground marked), W, H, fs,
+          and for the quiz's "which sketch?" (Spicy): mirror (east and west swapped), top (the angles drawn at the top, from the vertical),
+          swap (the two angles, or the two distances, given to the wrong places), east (an E arrow beside N), view (a camera, so a mirrored
+          sketch is seen from the same side as the right one) } */
+  function towerView(R){
+    const E = ENG.itb, P = R.sol.P;
     const segD = (q, a, b) => { const ab = sub(b, a), t2 = Math.max(0, Math.min(1, ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / ((ab[0] * ab[0] + ab[1] * ab[1]) || 1))); return len(sub(q, add(a, mul(ab, t2)))); };
     const clear = v => { const c = E.camOf(E.VIEWS[v]), pr = k => [E.V3.dot(P[k], c.r), -E.V3.dot(P[k], c.up)], A2 = pr("A"), B2 = pr("B"), T2 = pr("T"), F2 = pr("F");
       const sc = Math.max(...["A", "B", "T", "F"].map(k => len(sub(pr(k), F2)))) || 1;
       return Math.min(segD(B2, A2, T2), segD(A2, B2, T2), segD(B2, A2, F2) * 1.5, segD(F2, A2, B2)) / sc; };
-    const cam = E.camOf(E.VIEWS[o.view || (clear("fl") > clear("fr") * 1.15 ? "fl" : "fr")]);
+    return clear("fl") > clear("fr") * 1.15 ? "fl" : "fr";
+  }
+  function tower(o){
+    let R = o.R;
+    if(o.mirror){ const P0 = R.sol.P, P2 = {}; Object.keys(P0).forEach(k => { P2[k] = [-P0[k][0], P0[k][1], P0[k][2]]; }); R = Object.assign({}, R, { sol:Object.assign({}, R.sol, { P:P2 }) }); }
+    const d = R.d, E = ENG.itb, P = R.sol.P, walk = R.kind === "walk", ask = o.ask || "h";
+    /* seen from the front right or the front left: whichever keeps the people clear of each other's lines of sight */
+    const cam = E.camOf(E.VIEWS[o.view || towerView(R)]);
     const W = o.W || 380, H = o.H || 250, fs = o.fs || 14, pad = 22;
     const keys = ["F", "T", "A", "B", "g1", "g2", "g3", "g4"], raw = {};
     keys.forEach(k => { raw[k] = [E.V3.dot(P[k], cam.r), -E.V3.dot(P[k], cam.up)]; });
@@ -4232,7 +4243,7 @@ const PC = (() => {
     const at3 = v => [ox + E.V3.dot(v, cam.r) * s, oy - E.V3.dot(v, cam.up) * s];
     const ln = (a, b, c, w, dash) => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""} stroke-linecap="round"/>`;
     const lab = (a, b, tx, c, side) => { const m = mul(add(a, b), .5), dd = nrm(sub(b, a)); let nn = [-dd[1], dd[0]]; if(nn[1] < 0) nn = mul(nn, -1); if(side) nn = mul(nn, -1);
-      const q = add(m, mul(nn, fs * 1.05)); return txt(q[0], q[1], tx, { fs, c:c || COL.ink, w:c ? 800 : 600 }); };
+      const tw = String(tx).length * fs * .5, q = add(m, mul(nn, fs * .62 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * fs * .42)); return txt(q[0], q[1], tx, { fs, c:c || COL.ink, w:c ? 800 : 600 }); };
     /* an angle drawn in the plane of its two lines: points along each, joined by a curve through the 3D arc */
     const arc3 = (V, Pa, Pb, r, c, tx) => {
       const u1 = E.V3.sub(P[Pa], P[V]), u2 = E.V3.sub(P[Pb], P[V]), n1 = E.V3.mul(u1, 1 / E.V3.len(u1)), n2 = E.V3.mul(u2, 1 / E.V3.len(u2));
@@ -4257,13 +4268,20 @@ const PC = (() => {
     h += ra3("F", "A", "T", rR);
     if(o.plan) h += ra3("F", "A", walk ? "B" : "B", rR * .9);
     if(walk && o.plan) h += ra3("A", "F", "B", rR * .9);
-    /* the angles of elevation */
-    h += arc3("A", "F", "T", d.d1 * .3, COL.ang, `${d.a1}°`);
-    if(!walk) h += arc3("B", "F", "T", R.BF * .26, COL.ang, `${d.a2}°`);
+    /* the angles of elevation (a wrong sketch may draw them at the top, from the vertical, or give them to the wrong people) */
+    const aA = o.swap && !walk ? d.a2 : d.a1, aB = o.swap && !walk ? d.a1 : d.a2;
+    if(o.top){
+      h += arc3("T", "F", "A", R.h * .22, COL.ang, `${aA}°`);
+      if(!walk) h += arc3("T", "F", "B", R.h * .3, COL.ang, `${aB}°`);
+    } else {
+      h += arc3("A", "F", "T", d.d1 * .3, COL.ang, `${aA}°`);
+      if(!walk) h += arc3("B", "F", "T", R.BF * .26, COL.ang, `${aB}°`);
+    }
     if(walk && ask === "beta") h += arc3("B", "F", "T", R.BF * .26, COL.unk, o.key || "β");
     /* lengths */
-    h += lab(p.A, p.F, `${E.vs(d.d1)} m`);
-    if(walk) h += lab(p.A, p.B, `${E.vs(d.d2)} m`);
+    const dA = o.swap && walk ? d.d2 : d.d1, dB = o.swap && walk ? d.d1 : d.d2;
+    h += lab(p.A, p.F, `${E.vs(dA)} m`);
+    if(walk) h += lab(p.A, p.B, `${E.vs(dB)} m`);
     if(ask === "h") { const m = mul(add(p.F, p.T), .5); h += txt(m[0] + fs * 1.4, m[1], o.key || "h", { fs:fs + 1, c:COL.unk, w:800, it:!o.key, math:!o.key }); }
     if(!walk && (ask === "ab" || ask === "bear")) h += lab(p.A, p.B, o.key || "?", COL.unk);
     /* north, along the line from A to the foot */
@@ -4271,6 +4289,9 @@ const PC = (() => {
     const nN = nrm(sub(p.F, p.A)), left = p.T[0] > W / 2;
     const nb = left ? [fs * 2.2 + Math.max(0, -nN[0]) * fs * 2.2, fs * 4.2] : [W - fs * 3.2 - Math.max(0, nN[0]) * fs * 2.2, fs * 4.2], ne = add(nb, mul(nN, fs * 2.2));
     h += `<line x1="${f1(nb[0])}" y1="${f1(nb[1])}" x2="${f1(ne[0])}" y2="${f1(ne[1])}" stroke="${COL.ink}" stroke-width="1.8" marker-end="url(#pcNa)"/>` + txt(ne[0] + nN[0] * fs * .7, ne[1] + nN[1] * fs * .7, "N", { fs, w:800 });
+    /* east: the way x points in the picture (a sketch to choose needs it: which side of the foot is east?) */
+    if(o.east){ const eE = nrm(sub(at3([1, 0, 0]), at3([0, 0, 0]))), ee = add(nb, mul(eE, fs * 1.8));
+      h += `<line x1="${f1(nb[0])}" y1="${f1(nb[1])}" x2="${f1(ee[0])}" y2="${f1(ee[1])}" stroke="${COL.muted}" stroke-width="1.5" marker-end="url(#pcNa)"/>` + txt(ee[0] + eE[0] * fs * .7, ee[1] + eE[1] * fs * .7, "E", { fs:fs - 2, w:800, c:COL.muted }); }
     h += `<defs><marker id="pcNa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${COL.ink}"/></marker></defs>`;
     /* the points: letters, and who stands there */
     const nmA = R.P1[0], nmB = R.P2[0];
@@ -4284,7 +4305,7 @@ const PC = (() => {
     if(walk){ const q = p.B, away = nrm(sub(q, mul(add(p.F, p.T), .5))), L = add(q, mul(away, fs * 1.2)); h += txt(L[0], L[1] + fs * 1.05, `${nmA}, after the walk`, { fs:fs - 2, c:COL.muted, w:600 }); }
     return h + `</svg>`;
   }
-  return { COL, solid, solidLabels, tri, txt, tower };
+  return { COL, solid, solidLabels, tri, txt, tower, towerView };
 })();
 
 /* @@ENGINE-NAMES@@ */
@@ -4358,7 +4379,7 @@ function ONE(o){
   const f = { t:o.int ? "int" : "num", base:0, ans:o.ans, dp:o.dp == null ? null : o.dp, tol:o.tol || null, slips:keepOff(o.slips, o.ans, o.dp, o.tol),
     nudges:keepOff(o.nudges, o.ans, o.dp, o.tol), int:!!o.int, exact:o.exact };
   const u = o.unit || "";
-  return itemOf(o, [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@${UNIT(o.post != null ? o.post : u)}`], stepOf(o.cat, "fields", { fields:[f], why:o.why, pick:o.pick || null }));
+  return itemOf(o, [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@${UNIT(o.post != null ? o.post : u)}`], stepOf(o.cat, "fields", { fields:[f], why:o.why, pick:o.pick || null, sk:o.sk || null }));
 }
 /* several boxes, each with a label: o.ans = [a, b, …], o.labs = [label, …], o.units = [after, …] */
 function MULTI(o){
@@ -4376,7 +4397,7 @@ function DMS(o){
   const fs = [{ t:"int", base:0, ans:a.d, dp:null, int:true, slips:[], nudges:[] }, { t:"int", base:1, ans:a.m, dp:null, int:true, slips:[], nudges:[] }];
   const line = `${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}<span class="dmsIn">@F0@<span class="dU">°</span>@F1@<span class="dU">′</span></span>`;
   const near = x => { const n = nearestMin(x); return n.d === a.d && n.m === a.m; };
-  const it = itemOf(o, [line], stepOf(o.cat, "fields", { fields:fs, why:o.why, pick:o.pick || null,
+  const it = itemOf(o, [line], stepOf(o.cat, "fields", { fields:fs, why:o.why, pick:o.pick || null, sk:o.sk || null,
     dms:{ v:o.v, d:a.d, m:a.m, slips:(o.slips || []).filter(s => isFinite(s.x) && !near(s.x)), nudges:(o.nudges || []).filter(s => isFinite(s.x) && !near(s.x)) } }));
   it.plines = [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@<span class="dU">°</span> @F1@<span class="dU">′</span>`];
   return it;
@@ -4537,13 +4558,13 @@ function tdSolid(level, o){
   const L = LVI_[level], kind = o.kind, ang = /A$|F$/.test(kind), dp = o.dp || 1, ar = o.ar || "deg";
   const g = genT({ kind, dp, ar, nice:o.nice, not:o.not }); if(!g) return null;
   const R = g.R, sl = tdSlips(R, kind, dp), picking = L <= 1;
-  const spec = PICKS[kind], lab = PC.solidLabels(R, { noLengths:L === 3 });
+  const spec = PICKS[kind], lab = PC.solidLabels(R, {});
   const solidO = { R, view:"fr", lab:lab.lab, lines:lab.lines, arc:lab.arc, aria:`A ${SOLW[R.solK]} with its corners lettered` };
   const q = solidWords(R, kind) + (ang ? ` Give the angle ${ar === "min" ? "to the nearest minute" : "to the nearest degree"}.` : ` Give your answer ${dpWords(dp)}.`);
   /* the calculator step would show the answer's decimals: Sweet stops just before it, Mild after the first triangle */
   const stop = L === 0 ? (ang ? "lift" : "up") : L === 1 ? ["floor", "first", "target"] : "target";
   const base = Object.assign({ cat:ang ? "td-ang" : "td-two", q, solidO, slips:sl.slips, nudges:sl.nudges, why:() => tdWhy(R, kind, dp, ar),
-    pick:picking ? pickOf(R, spec) : null, pickStop:picking ? "solid" : null }, L === 3 ? {} : modelTD(g, level, stop));
+    pick:picking ? pickOf(R, spec) : null, pickStop:picking ? "solid" : null, sk:L === 3 ? sketchOf(solidSkOpts(R, kind)) : null }, L === 3 ? {} : modelTD(g, level, stop));
   if(ang && ar === "min") return DMS(Object.assign(base, { v:KVAL[kind](R), pre:"θ ≈" }));
   if(ang) return ONE(Object.assign(base, { ans:Math.round(KVAL[kind](R)), dp:0, unit:"°", pre:"θ ≈" }));
   return ONE(Object.assign(base, { ans:rd(KVAL[kind](R), dp), dp, unit:R.u, pre:{ boxD:"AG ≈", pyrH:"VO ≈", pyrE:"VB ≈", tentD:"AF ≈" }[kind] }));
@@ -4563,6 +4584,87 @@ function tdFirst(level, o){
   return ONE(Object.assign({ cat:"td-first", q:solidWords(R, kind, { first:true }), solidO, ans:v, dp:null, int:isInt(v), unit:R.u ? R.u + "²" : "", pre:"AC² =", slips, nudges:[], why,
     pick:L <= 1 ? pickOf(R, PICKS.first[sol]) : null, pickStop:L <= 1 ? "solid" : null }, modelTD(g, level, "target")));
 }
+/* ---------- Spicy: sketch it first (Jeff, 18 Dec 2026: "pick the matching sketch from four, as in Trig B"). The words come first; four
+   sketches of the same solid (or tower) are offered, one matching the words and three with a real slip each (a length on the wrong
+   edge, the line to find drawn to the wrong corner, an angle measured from the vertical or from an edge, east and west swapped).
+   Choosing the right one puts it on the card and opens the answer box; a wrong one is named with the reason. Recorded (td-sketch);
+   the question's mark is the answer's. ---------- */
+const SKFL = { c:PC.COL.flr, w:2.4, dash:"6 4" }, SKUP = { c:PC.COL.ink, w:1.8, dash:"7 5" }, SKIN = { c:PC.COL.ink, w:2.6 };
+function solidSketches(R, kind){
+  const d = R.d, U = v => `${vs(v)} ${R.u}`, Un = v => `${vs(v)}\u00a0${R.u}`, nm = R.c.nm;
+  const L = (a, b, t, o) => Object.assign({ a, b, t }, o || {}), ln = (a, b, o) => Object.assign({ a, b }, o || {});
+  const right = PC.solidLabels(R, {});
+  const sk = (lab, lines, arc, msg) => ({ o:{ lab, lines, arc:arc || null }, msg });
+  let bad = [];
+  if(R.solK === "box"){
+    const labs = [L("A", "B", U(d.l)), L("B", "C", U(d.w)), L("C", "G", U(d.h))];
+    const swapWH = d.w !== d.h ? [L("A", "B", U(d.l)), L("B", "C", U(d.h)), L("C", "G", U(d.w))] : null;
+    const swapLH = d.l !== d.h ? [L("A", "B", U(d.h)), L("B", "C", U(d.w)), L("C", "G", U(d.l))] : null;
+    const swapMsg = `That writes the lengths on the wrong edges: ${nm} is ${Un(d.h)} TALL, so ${Un(d.h)} goes on an upright edge (CG).`;
+    if(kind === "boxD"){
+      bad = [sk(labs, [ln("A", "F")], null, "That line is AF, across the front face. AG goes from A to the opposite corner G, through the middle of the box."),
+        sk(labs, [ln("A", "C")], null, "That line is AC, across the floor. G is at the top, above C: AG climbs through the box."),
+        sk(labs, [ln("A", "H")], null, "That line is AH, across the side face. AG goes from A to the opposite corner G, through the middle of the box.")];
+      if(swapWH) bad[2] = sk(swapWH, [ln("A", "G")], null, swapMsg);
+    } else {
+      const lines = [ln("A", "G", SKIN), ln("A", "C", SKFL)];
+      bad = [sk(labs, lines, { v:"G", p:"C", q:"A" }, "That angle is at G, between AG and the upright edge GC: measured from the vertical. The angle with the floor is at A, between AG and the floor line AC."),
+        sk(labs, [ln("A", "G", SKIN)], { v:"A", p:"B", q:"G" }, "That's the angle between AG and the edge AB. The floor under AG is the diagonal AC (AG's shadow): the angle with the floor is between AG and AC.")];
+      const sw = swapLH || swapWH; if(sw) bad.push(sk(sw, lines, { v:"A", p:"C", q:"G" }, swapMsg));
+      else bad.push(sk(labs, [ln("A", "G", SKIN), ln("A", "D", SKFL)], { v:"A", p:"D", q:"G" }, "That's the angle between AG and the edge AD. The floor under AG is the diagonal AC: the angle with the floor is between AG and AC."));
+    }
+  } else if(R.solK === "pyr"){
+    const sLab = L("A", "B", U(d.s)), diag = [L("A", "C", U(d.s), { at:.62 })], diagMsg = `That writes the width on the diagonal AC. The base is a square ${Un(d.s)} wide: that's its SIDE, AB.`;
+    if(kind === "pyrH"){
+      const tg = ln("V", "O", { dash:"7 5" });
+      bad = [sk([sLab, L("V", "M", U(d.e), { at:.55 })], [tg, ln("V", "M", SKIN)], null, "That writes the sloping edge on VM, the slant height of the face (from the middle of BC). The EDGE VB runs to the corner B."),
+        sk([L("V", "B", U(d.e), { at:.42 })].concat(diag), [tg, ln("A", "C", SKFL)], null, diagMsg),
+        sk([sLab, L("V", "O", U(d.e), { in:true, at:.58 })], [ln("V", "O", SKUP), ln("V", "B")], null, "That gives the height and asks for the edge. The words give the sloping edge VB and ask for the height VO.")];
+    } else {
+      const hLab = L("V", "O", U(d.h), { in:true, at:.58 });
+      if(kind === "pyrE") bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M")], null, "That line is VM, the slant height of the face. The sloping EDGE VB goes on to the corner B."),
+        sk([hLab].concat(diag), [ln("V", "O", SKUP), ln("V", "B"), ln("A", "C", SKFL)], null, diagMsg),
+        sk([sLab, L("V", "B", U(d.h), { at:.42 })], [ln("V", "O", { dash:"7 5" })], null, "That gives the edge and asks for the height. The words give the height VO and ask for the edge VB.")];
+      else if(kind === "pyrA") bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN), ln("O", "A", SKFL)], { v:"V", p:"O", q:"A" }, "That angle is at the top, between VA and the upright VO: measured from the vertical. The angle with the base is at A, between VA and OA (VA's shadow)."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN), ln("O", "M", SKFL)], { v:"M", p:"O", q:"V" }, "That's the angle of the FACE VBC, at M. The words ask for the angle of the sloping edge VA, at A."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN)], { v:"A", p:"B", q:"V" }, "That's the angle between VA and the edge AB. The base under VA is OA (its shadow): the angle with the base is between VA and OA.")];
+      else bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN), ln("O", "M", SKFL)], { v:"V", p:"O", q:"M" }, "That angle is at the top, from the upright VO: measured from the vertical. The face slopes up from the base at M, between OM and VM."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN), ln("O", "A", SKFL)], { v:"A", p:"O", q:"V" }, "That's the angle of the sloping EDGE VA. A face is measured at right angles to its bottom edge BC: at M, between OM and VM."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN)], { v:"M", p:"B", q:"V" }, "That's the angle between VM and MB, along the bottom edge of the face. The slope is measured at right angles to BC: between OM and VM.")];
+    }
+  } else {
+    const wLab = L("A", "B", U(d.w), { at:.24 }), hLab = L("M", "C", U(d.h), { in:true, at:.3 });
+    if(kind === "tentD"){
+      const labs = [wLab, hLab, L("B", "E", U(d.L))];
+      bad = [sk(labs, [ln("M", "C", SKUP), ln("A", "E")], null, "That line is AE, across the floor. F is the far end of the ridge, at the top: AF climbs across the roof."),
+        sk(labs, [ln("M", "C", SKUP), ln("A", "C")], null, "That line is AC, the sloping edge at the front. AF goes on along the roof to the far end of the ridge, F."),
+        d.h !== d.L ? sk([wLab, L("M", "C", U(d.L), { in:true, at:.3 }), L("B", "E", U(d.h))], [ln("M", "C", SKUP), ln("A", "F")], null, `That swaps the height and the length: ${nm} is ${Un(d.h)} tall (MC) and ${Un(d.L)} long (BE).`)
+          : sk(labs, [ln("M", "C", SKUP), ln("A", "D")], null, "That line is AD, along the floor's edge. F is the far end of the ridge, at the top: AF climbs across the roof.")];
+    } else {
+      bad = [sk([wLab, hLab], [ln("M", "C", SKUP), ln("A", "M", SKFL)], { v:"C", p:"M", q:"A" }, "That angle is at the top, between the roof and the upright MC: measured from the vertical. The roof slopes up from the floor at A, between AM and AC."),
+        sk([wLab, hLab], [ln("M", "C", SKUP)], { v:"A", p:"D", q:"C" }, "That's the angle between AC and AD, the floor's edge running back. The slope is measured straight across the front: between AM and AC."),
+        sk([L("A", "M", U(d.w), { at:.5 }), hLab], [ln("M", "C", SKUP), ln("A", "M", SKFL)], { v:"A", p:"M", q:"C" }, `That writes the whole width on AM. ${cap(nm)} is ${Un(d.w)} wide across AB, so AM is only half of it.`)];
+    }
+  }
+  const rightO = { lab:right.lab, lines:right.lines, arc:right.arc };
+  return [{ o:rightO, ok:true }].concat(bad.slice(0, 3).map(b => Object.assign(b, { ok:false })));
+}
+/* the four as pictures: the right one first (they are shuffled when the item is made) */
+function solidSkOpts(R, kind){
+  return solidSketches(R, kind).map(x => ({ ok:x.ok, msg:x.msg || "", h:PC.solid({ R, view:"fr", lab:x.o.lab, lines:x.o.lines, arc:x.o.arc, W:300, H:205, fs:14, pad:26, aria:"A sketch" }) }));
+}
+function towerSkOpts(R, ask){
+  const d = R.d, walk = R.kind === "walk", view = PC.towerView(R), P1 = R.P1[0], P2 = R.P2[0];
+  const pic = o => PC.tower(Object.assign({ R, ask, W:300, H:205, fs:13, east:true, view }, o));
+  const out = [{ ok:true, h:pic({}) }];
+  out.push({ ok:false, h:pic({ mirror:true }), msg:walk ? "That walk goes west: the words say due east. Use the arrows N and E." : `That puts ${P2} on the ${d.dir > 0 ? "west" : "east"} side of the foot: the words say due ${d.dir > 0 ? "east" : "west"}. Use the arrows N and E.` });
+  out.push({ ok:false, h:pic({ top:true }), msg:"Those angles are drawn at the top of the tower, from the vertical. An angle of elevation is at the person, up from the flat ground." });
+  if(walk) out.push({ ok:false, h:pic({ swap:true }), msg:`That swaps the distances: ${P1} starts ${vs(d.d1)} m from the foot and then walks ${vs(d.d2)} m.` });
+  else out.push({ ok:false, h:pic({ swap:true }), msg:`That gives each person the other's angle: ${P1} sees the top at ${d.a1}° and ${P2} at ${d.a2}°.` });
+  return out;
+}
+const sketchOf = opts => ({ opts:shuffle(opts), first:null, done:false, tries:0, bad:[], msg:"",
+  ask:"First, sketch it: which sketch matches the words? Click it." });
 /* ---------- towers on flat ground: two observers, or a walk ---------- */
 function genTower(o){
   const set = useSet(IB, ibSet(4, { dp:o.dp || 1, ar:o.ar || "deg", p4:o.kind }));
@@ -4579,7 +4681,8 @@ function tdTower(level, o){
   const walk = kind === "walk" ? ` ${cap(he)} then walks ${vs(d.d2)} m due east.` : "";
   const hW = `h = ${vs(d.d1)} × tan ${d.a1}° ≈ ${fx(R.h, 2)} m`;
   const mod = stop => L >= 2 && L <= 2 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "c2", "c3", "c4", "h", "bf", "ab", "be", "br"], view:"Towers: two right triangles and a plan", ctx:c.id + kind }
-    : L <= 1 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "h"], view:"Towers: the first right triangle", ctx:c.id + kind } : { ctx:c.id + kind };
+    : L <= 1 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "h"], view:"Towers: the first right triangle", ctx:c.id + kind }
+    : { ctx:c.id + kind, sk:sketchOf(towerSkOpts(R, ask)), pic:PC.tower({ R, ask, east:true }) };
   if(ask === "h") return ONE(Object.assign({ cat:"td-tower", q:`${head} How tall is ${c.the}? Give your answer ${dpWords(dp)}.`, ans:rd(R.h, dp), dp, unit:"m", pre:"height ≈",
     slips:[{ x:d.d1 / tanD(d.a1), msg:`You divided. The height is opposite the ${d.a1}° angle and ${vs(d.d1)} m is adjacent: tan ${d.a1}° = h ÷ ${vs(d.d1)}, so multiply.` },
       { x:d.d1 * tanD(90 - d.a1), msg:"That uses the angle from the vertical. The angle of elevation is measured from the ground." }],
@@ -5500,6 +5603,29 @@ function showPick(s){
   if(pk.first === null) pk.first = false;
   paint(); focusAnswer();
 }
+/* 3D, Spicy: sketch it first. Four sketches; the right one goes on the card, a wrong one is named with the reason (td-sketch) */
+const sketching = s => !!(s.sk && !s.sk.done && !(s.last || s.skipped));
+function skHTML(s){
+  const sk = s.sk;
+  return `<div class="mcList pics skList">` + sk.opts.map((o, i) => {
+    const bad = sk.bad.includes(i);
+    return `<button class="mcOpt skOpt${bad ? " wrong" : ""}" type="button" data-sk="${i}"${bad ? " disabled" : ""}><span class="key">${"ABCD"[i]}</span><span class="mo">${o.h}</span></button>`;
+  }).join("") + `</div>` + (sk.msg ? `<div class="pickMsg bad">${sk.msg}</div>` : "")
+    + (sk.tries ? `<div class="pickRow"><button class="pickBtn go" type="button" data-skshow>Show me the sketch</button></div>` : "");
+}
+function chooseSketch(s, i){
+  const sk = s.sk; if(!sk || sk.done || sk.bad.includes(i)) return;
+  const o = sk.opts[i];
+  if(o.ok){ sk.done = true; sk.okMsg = sk.tries ? "That's the one. Now answer the question." : "Yes, that sketch matches the words. Now answer the question."; if(sk.first === null) sk.first = true; }
+  else { sk.tries++; sk.bad.push(i); sk.msg = o.msg; if(sk.first === null) sk.first = false; }
+  paint();
+  if(sk.done) focusAnswer();
+}
+function showSketch(s){
+  const sk = s.sk; if(!sk || sk.done) return;
+  sk.done = true; sk.okMsg = "Here is the sketch that matches the words. Now answer the question."; if(sk.first === null) sk.first = false;
+  paint(); focusAnswer();
+}
 function answerHTML(it, s){
   if(s.t === "mc"){
     const locked = s.last || s.skipped;
@@ -5509,7 +5635,9 @@ function answerHTML(it, s){
     }).join("") + `</div>`;
   }
   if(picking(s)) return pickHTML(s);
-  let h = (s.pick && s.pick.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.pick.okMsg}</div>` : "") + it.lines.map(L => `<div class="eqLine">${fill(L, s)}</div>`).join("");
+  if(sketching(s)) return skHTML(s);
+  let h = (s.pick && s.pick.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.pick.okMsg}</div>` : "")
+    + (s.sk && s.sk.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.sk.okMsg}</div>` : "") + it.lines.map(L => `<div class="eqLine">${fill(L, s)}</div>`).join("");
   if(s.last || s.skipped) return h;
   const f0 = s.fields[0];
   if(s.frac) h += `<div class="typeHint">Type the top and the bottom of the fraction.</div>`;
@@ -5529,13 +5657,15 @@ function paint(){
   const qLen = String(it.q || "").replace(/<[^>]+>/g, "").length;
   const pk = s.pick, pkOn = picking(s);
   if(it.solidO) it.pic = PC.solid(Object.assign({}, it.solidO, pkOn ? { pick:{ on:true, picked:pk.picked } } : {}, pk && pk.done && pk.tri ? { tri:{ pts:pk.tri, ra:pk.ra } } : {}));
-  let h = `<div class="qBody${s.t === "mc" ? " isMC" : ""}${qLen > 130 ? " long" : ""}${it.pic ? " withPic" : ""}${pkOn ? " picking" : ""}">`;
+  const skOn = sketching(s), showPic = it.pic && !skOn;
+  let h = `<div class="qBody${s.t === "mc" || skOn ? " isMC" : ""}${qLen > 130 ? " long" : ""}${showPic ? " withPic" : ""}${pkOn ? " picking" : ""}${skOn ? " sketching" : ""}">`;
   if(it.q) h += `<div class="qText">${it.q}</div>`;
   if(pkOn) h += `<div class="pickAsk">${pk.ask}</div>`;
-  if(it.pic) h += `<div class="qPic">${it.pic}</div>`;
+  if(skOn) h += `<div class="pickAsk">${s.sk.ask}</div>`;
+  if(showPic) h += `<div class="qPic">${it.pic}</div>`;
   h += answerHTML(it, s);
-  h += `<div class="checkRow">` + (s.last || s.skipped || pkOn ? "" : `<button class="checkBtn" type="button" data-check="0">${s.first === null ? "Check" : "Check again"}</button>`)
-    + (s.t === "fields" && !(s.last || s.skipped) && !pkOn && Calc.allowed ? `<button class="calcInline" type="button" data-calc title="Open the calculator">${CALC_ICO}<span>Calculator</span></button>` : "") + `</div>`;
+  h += `<div class="checkRow">` + (s.last || s.skipped || pkOn || skOn ? "" : `<button class="checkBtn" type="button" data-check="0">${s.first === null ? "Check" : "Check again"}</button>`)
+    + (s.t === "fields" && !(s.last || s.skipped) && !pkOn && !skOn && Calc.allowed ? `<button class="calcInline" type="button" data-calc title="Open the calculator">${CALC_ICO}<span>Calculator</span></button>` : "") + `</div>`;
   h += `<div class="fb" id="fb" aria-live="polite"></div></div>`;
   $("qCard").innerHTML = h;
   radify($("qCard"));
@@ -5584,7 +5714,16 @@ function fitPic(side){
     if(!moved) break;
   }
   /* sketches to choose from: they shrink together, never below 90px (the labels must still read) */
-  if(card.querySelector(".mcList.pics")) for(let h = 160; h >= 90 && document.documentElement.scrollHeight - window.innerHeight > 0; h -= 10) card.style.setProperty("--pcH", h + "px");
+  /* (if shrinking them stops helping, something else is too tall: they go back to the size that helped last) */
+  if(card.querySelector(".mcList.pics")){
+    let prev = document.documentElement.scrollHeight - window.innerHeight, keep = null;
+    for(let h = card.querySelector(".qBody.sketching") ? 240 : 160; h >= 90 && prev > 0; h -= 10){
+      card.style.setProperty("--pcH", h + "px");
+      const now = document.documentElement.scrollHeight - window.innerHeight;
+      if(now >= prev){ if(keep) card.style.setProperty("--pcH", keep); else card.style.removeProperty("--pcH"); break; }
+      prev = now; keep = h + "px";
+    }
+  }
   /* still too tall (a short screen, a graph and four long choices): the choices go beside the graph */
   const pic = svg || rep;
   if(!side && body0 && body0.classList.contains("isMC") && pic && pic.getClientRects().length
@@ -5640,10 +5779,12 @@ function bindCard(){
     if(b.dataset.pk === "show") showPick(s);
     else { s.pick.picked = []; s.pick.msg = ""; paint(); }
   }));
+  card.querySelectorAll("[data-sk]").forEach(b => b.addEventListener("click", () => chooseSketch(s, +b.dataset.sk)));
+  card.querySelectorAll("[data-skshow]").forEach(b => b.addEventListener("click", () => showSketch(s)));
   card.querySelectorAll("[data-calc]").forEach(b => b.addEventListener("click", () => Calc.toggle(true)));
 }
 function focusAnswer(){
-  const el = $("qCard").querySelector("input[data-v]:not([readonly]), select[data-g]:not([disabled]), .pkC");
+  const el = $("qCard").querySelector("input[data-v]:not([readonly]), select[data-g]:not([disabled]), .pkC, .skOpt:not([disabled])");
   if(el && !("ontouchstart" in window)) el.focus({ preventScroll:true });
 }
 function settle(it, ok){
@@ -5675,7 +5816,7 @@ function check(){
 function next(){
   const it = cur();
   if(!it.settled){
-    it.steps.forEach(s => { if(s.first === null){ s.first = false; s.last = false; s.skipped = true; } if(s.pick && s.pick.first === null) s.pick.first = false; });
+    it.steps.forEach(s => { if(s.first === null){ s.first = false; s.last = false; s.skipped = true; } if(s.pick && s.pick.first === null) s.pick.first = false; if(s.sk && s.sk.first === null) s.sk.first = false; });
     settle(it, false);
   }
   if(Q.i < Q.items.length - 1){ Q.i++; paint(); focusAnswer(); window.scrollTo({ top:0, behavior:reduceMotion ? "auto" : "smooth" }); }
@@ -5790,7 +5931,7 @@ const Calc = (() => {
    SCORES, CERTIFICATE, SAVE
    ===================================================================== */
 const CAT_NAMES = {
-  "td-find":"Find the triangle in the solid", "td-first":"The first length squared, kept exact", "td-two":"Two steps: a length in 3D", "td-ang":"An angle with the floor",
+  "td-find":"Find the triangle in the solid", "td-sketch":"Sketch it first (3D)", "td-first":"The first length squared, kept exact", "td-two":"Two steps: a length in 3D", "td-ang":"An angle with the floor",
   "td-tower":"Towers: elevation and bearings", "td-mis":"Spot the mistake (3D)",
   "sc-name":"Which side faces which angle", "sc-sine":"The sine rule: a side", "sc-sineA":"The sine rule: an angle", "sc-cos":"The cosine rule: a side", "sc-cosA":"The cosine rule: an angle",
   "sc-kind":"Acute, right or obtuse?", "sc-eq":"Which equation finds x?", "sc-ctx":"Sine and cosine rules in words", "sc-mis":"Spot the mistake (sine and cosine rules)",
@@ -5807,6 +5948,7 @@ function scores(){
     const c = s.cat; cats[c] = cats[c] || [0, 0]; cats[c][1]++; if(s.first === true) cats[c][0]++;
     /* finding the triangle (3D, Sweet and Mild) is recorded on its own: found first time, or not */
     if(s.pick){ cats["td-find"] = cats["td-find"] || [0, 0]; cats["td-find"][1]++; if(s.pick.first === true) cats["td-find"][0]++; }
+    if(s.sk){ cats["td-sketch"] = cats["td-sketch"] || [0, 0]; cats["td-sketch"][1]++; if(s.sk.first === true) cats["td-sketch"][0]++; }
   }));
   return { score, total, counted:counted.length, cats };
 }
@@ -5874,7 +6016,7 @@ const DESC = {
   td:{ sweet:`Boxes and tents. Each question starts with finding the right triangle inside the solid: click its three corners. Then the first length squared (kept exact), corner to corner, across a tent's roof, the angle with the floor. The model beside.`,
     mild:`Square pyramids too: the height, a sloping edge, the angle of an edge or a face; two decimal places; a tower's height. Find the triangle first. The model beside.`,
     medium:`Find the triangle yourself. Angles to the nearest minute, towers seen from two places (the distance between them, a new angle of elevation), spot the mistake. The model on request.`,
-    spicy:`Bearings from a tower, the solid drawn without its lengths, the nearest minute, mistakes. No model.` },
+    spicy:`Words first: choose the sketch that matches them, then solve it. Bearings from a tower, the nearest minute, mistakes. No model.` },
   sc:{ sweet:`Which side faces which angle, the sine rule with a full pair given, the cosine rule for a side or an angle, acute, right or obtuse from three sides. Every angle acute. The model beside.`,
     mild:`The third angle first, the sine rule for an acute angle, which equation finds x, answers to 2 decimal places. The model beside.`,
     medium:`Obtuse angles in the cosine rule, angles to the nearest minute, sides named by their corners, problems in words, spot the mistake. The model on request.`,

@@ -190,7 +190,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/which-way-bearings/",
       "/interactive-tools/stage-5/measurement-space/inside-the-box/",
       "/interactive-tools/stage-5/measurement-space/any-triangle/",
-      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
+      "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/",
+      "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/"
     ]
   },
   "multistage": {
@@ -203,6 +204,19 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/any-triangle/?tab=5",
+      "/interactive-tools/stage-5/number/surds/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: sin, cos and tan of any angle in DEG, and SHIFT sin for the related angle of a value that isn't exact"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/any-triangle/": {
     "related": [],
     "teach": [
@@ -882,6 +896,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": {
+    "label": "One Ratio, Two Angles: Exact Values and Trigonometric Equations",
+    "small": "Special triangles, partner angles, exact values anywhere, and solving 0° to 360°"
+  },
   "/interactive-tools/stage-5/measurement-space/any-triangle/": {
     "label": "Any Triangle: Sine, Cosine and Area Rules",
     "small": "Why each rule works, drag to check it, choose the rule, and when two triangles fit"

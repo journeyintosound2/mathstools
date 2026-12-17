@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "5afcb35fbb",
+ "version": "c8a0129088",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -940,6 +940,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/inside-the-box/index.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/index.html",
+  "interactive-tools/stage-5/measurement-space/one-ratio-two-angles/index.html",
   "interactive-tools/stage-5/measurement-space/rounding-significant-figures/index.html",
   "interactive-tools/stage-5/measurement-space/same-angle-same-shape/index.html",
   "interactive-tools/stage-5/measurement-space/scientific-notation/index.html",

@@ -51,7 +51,8 @@ worksheets).
   named and refused with the reason; after one wrong try "Show me the triangle" shades it; recorded as `td-find`), the
   first length squared kept exact, the diagonal, the angle with the floor. Mild — pyramids (edge, height, face angle), 2
   decimal places, a tower's height. Medium — no triangle given, minutes, a tower seen from two places (the distance apart,
-  the angle after a walk). Spicy — bearings from a tower, the lengths in words only, spot the mistake (an edge used for the
+  the angle after a walk). Spicy — **words first: choose the sketch that matches from four** (added 18 Dec, Jeff: "as in
+  Trig B"; see below), bearings from a tower, the lengths in words only, spot the mistake (an edge used for the
   line on the floor, θ from the vertical, a face's slant height for the edge, rounding too early).
 * **Sine and Cosine Rules:** Sweet — which side faces which angle, acute/right/obtuse from three sides, the sine rule with
   a full pair, the cosine rule, which equation. Mild — the third angle first, 2 decimal places. Medium — obtuse angles in
@@ -93,3 +94,18 @@ real UI (a wrong triangle refused with its reason, "Show me the triangle"); the 
 Worksheets: 302 checks (every level × sections generated, nothing past a page or wider than its card, key = paper count,
 no answers on student pages, no bad text); PDF pages = preview (5/5 and 10/10; 6/6 and 11/11); 390 with no sideways
 scroll. After listing: build-links `--check` 0 problems; one Cloudflare line on every new page.
+
+
+## Added later on 18 Dec: Spicy 3D starts with the sketch (Jeff)
+
+At Spicy the 3D quiz gives the words only, so every Spicy 3D question now opens with **"First, sketch it: which sketch
+matches the words? Click it."** Four sketches (`sketchOf`, `solidSketches`, `towerSkOpts` in `parts/c4a_td.js`):
+* a solid: the right one and three wrong ones with a message each (the line taken along an edge instead of across the
+  floor, the angle at the wrong corner, the height drawn up an edge);
+* a tower: the right one, its mirror image (the bearing turned the wrong way), the angles drawn at the top (from the
+  vertical), and the angles or the distances swapped (`PC.tower` options `mirror`, `top`, `swap`, `east`).
+The picture and the answer box stay hidden until the sketch is chosen (`sketching(s)` in `c7_card.js`); a wrong choice is
+refused with its message, and after one wrong try "Show me the sketch" picks it. Only the first choice counts, recorded as
+`td-sketch` ("Sketch it first (3D)"). On a screen 981 px or wider the words sit on the left and the four sketches on the
+right (`.qBody.sketching`, the card up to 1120 px). Labels on `PC.solid` and `PC.tower` now clear their edge by the
+label's own width (they sat on near-upright edges).

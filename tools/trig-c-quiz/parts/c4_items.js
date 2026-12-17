@@ -24,7 +24,7 @@ function ONE(o){
   const f = { t:o.int ? "int" : "num", base:0, ans:o.ans, dp:o.dp == null ? null : o.dp, tol:o.tol || null, slips:keepOff(o.slips, o.ans, o.dp, o.tol),
     nudges:keepOff(o.nudges, o.ans, o.dp, o.tol), int:!!o.int, exact:o.exact };
   const u = o.unit || "";
-  return itemOf(o, [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@${UNIT(o.post != null ? o.post : u)}`], stepOf(o.cat, "fields", { fields:[f], why:o.why, pick:o.pick || null }));
+  return itemOf(o, [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@${UNIT(o.post != null ? o.post : u)}`], stepOf(o.cat, "fields", { fields:[f], why:o.why, pick:o.pick || null, sk:o.sk || null }));
 }
 /* several boxes, each with a label: o.ans = [a, b, …], o.labs = [label, …], o.units = [after, …] */
 function MULTI(o){
@@ -42,7 +42,7 @@ function DMS(o){
   const fs = [{ t:"int", base:0, ans:a.d, dp:null, int:true, slips:[], nudges:[] }, { t:"int", base:1, ans:a.m, dp:null, int:true, slips:[], nudges:[] }];
   const line = `${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}<span class="dmsIn">@F0@<span class="dU">°</span>@F1@<span class="dU">′</span></span>`;
   const near = x => { const n = nearestMin(x); return n.d === a.d && n.m === a.m; };
-  const it = itemOf(o, [line], stepOf(o.cat, "fields", { fields:fs, why:o.why, pick:o.pick || null,
+  const it = itemOf(o, [line], stepOf(o.cat, "fields", { fields:fs, why:o.why, pick:o.pick || null, sk:o.sk || null,
     dms:{ v:o.v, d:a.d, m:a.m, slips:(o.slips || []).filter(s => isFinite(s.x) && !near(s.x)), nudges:(o.nudges || []).filter(s => isFinite(s.x) && !near(s.x)) } }));
   it.plines = [`${o.pre ? `<span class="ansW">${o.pre}</span> ` : ""}@F0@<span class="dU">°</span> @F1@<span class="dU">′</span>`];
   return it;

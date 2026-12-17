@@ -73,7 +73,9 @@ const PC = (() => {
       const a = p[L.a], b = p[L.b], m = add(a, mul(sub(b, a), L.at == null ? .5 : L.at)), d = nrm(sub(b, a)); let nn = [-d[1], d[0]];
       if((m[0] - cen[0]) * nn[0] + (m[1] - cen[1]) * nn[1] < 0) nn = mul(nn, -1);
       if(L.in) nn = mul(nn, -1);
-      const q = add(m, mul(nn, fs * (L.off || 1.05)));
+      /* clear of the line: a label beside an upright edge needs half its own width, one above a level edge only its height */
+      const tw = String(L.t).length * fs * .5, gap = fs * .62 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * fs * .42;
+      const q = add(m, mul(nn, L.off ? fs * L.off : gap));
       h += txt(q[0], q[1], L.t, { fs, c:L.c || COL.ink, w:L.c ? 800 : 600 });
     });
     /* the corners: lettered; clickable when picking */
@@ -184,15 +186,24 @@ const PC = (() => {
   }
   /* ---------------- a tower on flat ground ---------------- */
   /* o: { R (Inside the Box's tower: F foot, T top, A and B on the ground, y north, z up), ask ("h" | "ab" | "beta" | "bear" | "bearW"),
-          key (the answer shown), plan (the right angle on the ground marked), W, H, fs } */
-  function tower(o){
-    const R = o.R, d = R.d, E = ENG.itb, P = R.sol.P, walk = R.kind === "walk", ask = o.ask || "h";
-    /* seen from the front right or the front left: whichever keeps the people clear of each other's lines of sight */
+          key (the answer shown), plan (the right angle on the ground marked), W, H, fs,
+          and for the quiz's "which sketch?" (Spicy): mirror (east and west swapped), top (the angles drawn at the top, from the vertical),
+          swap (the two angles, or the two distances, given to the wrong places), east (an E arrow beside N), view (a camera, so a mirrored
+          sketch is seen from the same side as the right one) } */
+  function towerView(R){
+    const E = ENG.itb, P = R.sol.P;
     const segD = (q, a, b) => { const ab = sub(b, a), t2 = Math.max(0, Math.min(1, ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / ((ab[0] * ab[0] + ab[1] * ab[1]) || 1))); return len(sub(q, add(a, mul(ab, t2)))); };
     const clear = v => { const c = E.camOf(E.VIEWS[v]), pr = k => [E.V3.dot(P[k], c.r), -E.V3.dot(P[k], c.up)], A2 = pr("A"), B2 = pr("B"), T2 = pr("T"), F2 = pr("F");
       const sc = Math.max(...["A", "B", "T", "F"].map(k => len(sub(pr(k), F2)))) || 1;
       return Math.min(segD(B2, A2, T2), segD(A2, B2, T2), segD(B2, A2, F2) * 1.5, segD(F2, A2, B2)) / sc; };
-    const cam = E.camOf(E.VIEWS[o.view || (clear("fl") > clear("fr") * 1.15 ? "fl" : "fr")]);
+    return clear("fl") > clear("fr") * 1.15 ? "fl" : "fr";
+  }
+  function tower(o){
+    let R = o.R;
+    if(o.mirror){ const P0 = R.sol.P, P2 = {}; Object.keys(P0).forEach(k => { P2[k] = [-P0[k][0], P0[k][1], P0[k][2]]; }); R = Object.assign({}, R, { sol:Object.assign({}, R.sol, { P:P2 }) }); }
+    const d = R.d, E = ENG.itb, P = R.sol.P, walk = R.kind === "walk", ask = o.ask || "h";
+    /* seen from the front right or the front left: whichever keeps the people clear of each other's lines of sight */
+    const cam = E.camOf(E.VIEWS[o.view || towerView(R)]);
     const W = o.W || 380, H = o.H || 250, fs = o.fs || 14, pad = 22;
     const keys = ["F", "T", "A", "B", "g1", "g2", "g3", "g4"], raw = {};
     keys.forEach(k => { raw[k] = [E.V3.dot(P[k], cam.r), -E.V3.dot(P[k], cam.up)]; });
@@ -204,7 +215,7 @@ const PC = (() => {
     const at3 = v => [ox + E.V3.dot(v, cam.r) * s, oy - E.V3.dot(v, cam.up) * s];
     const ln = (a, b, c, w, dash) => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""} stroke-linecap="round"/>`;
     const lab = (a, b, tx, c, side) => { const m = mul(add(a, b), .5), dd = nrm(sub(b, a)); let nn = [-dd[1], dd[0]]; if(nn[1] < 0) nn = mul(nn, -1); if(side) nn = mul(nn, -1);
-      const q = add(m, mul(nn, fs * 1.05)); return txt(q[0], q[1], tx, { fs, c:c || COL.ink, w:c ? 800 : 600 }); };
+      const tw = String(tx).length * fs * .5, q = add(m, mul(nn, fs * .62 + Math.abs(nn[0]) * tw / 2 + Math.abs(nn[1]) * fs * .42)); return txt(q[0], q[1], tx, { fs, c:c || COL.ink, w:c ? 800 : 600 }); };
     /* an angle drawn in the plane of its two lines: points along each, joined by a curve through the 3D arc */
     const arc3 = (V, Pa, Pb, r, c, tx) => {
       const u1 = E.V3.sub(P[Pa], P[V]), u2 = E.V3.sub(P[Pb], P[V]), n1 = E.V3.mul(u1, 1 / E.V3.len(u1)), n2 = E.V3.mul(u2, 1 / E.V3.len(u2));
@@ -229,13 +240,20 @@ const PC = (() => {
     h += ra3("F", "A", "T", rR);
     if(o.plan) h += ra3("F", "A", walk ? "B" : "B", rR * .9);
     if(walk && o.plan) h += ra3("A", "F", "B", rR * .9);
-    /* the angles of elevation */
-    h += arc3("A", "F", "T", d.d1 * .3, COL.ang, `${d.a1}°`);
-    if(!walk) h += arc3("B", "F", "T", R.BF * .26, COL.ang, `${d.a2}°`);
+    /* the angles of elevation (a wrong sketch may draw them at the top, from the vertical, or give them to the wrong people) */
+    const aA = o.swap && !walk ? d.a2 : d.a1, aB = o.swap && !walk ? d.a1 : d.a2;
+    if(o.top){
+      h += arc3("T", "F", "A", R.h * .22, COL.ang, `${aA}°`);
+      if(!walk) h += arc3("T", "F", "B", R.h * .3, COL.ang, `${aB}°`);
+    } else {
+      h += arc3("A", "F", "T", d.d1 * .3, COL.ang, `${aA}°`);
+      if(!walk) h += arc3("B", "F", "T", R.BF * .26, COL.ang, `${aB}°`);
+    }
     if(walk && ask === "beta") h += arc3("B", "F", "T", R.BF * .26, COL.unk, o.key || "β");
     /* lengths */
-    h += lab(p.A, p.F, `${E.vs(d.d1)} m`);
-    if(walk) h += lab(p.A, p.B, `${E.vs(d.d2)} m`);
+    const dA = o.swap && walk ? d.d2 : d.d1, dB = o.swap && walk ? d.d1 : d.d2;
+    h += lab(p.A, p.F, `${E.vs(dA)} m`);
+    if(walk) h += lab(p.A, p.B, `${E.vs(dB)} m`);
     if(ask === "h") { const m = mul(add(p.F, p.T), .5); h += txt(m[0] + fs * 1.4, m[1], o.key || "h", { fs:fs + 1, c:COL.unk, w:800, it:!o.key, math:!o.key }); }
     if(!walk && (ask === "ab" || ask === "bear")) h += lab(p.A, p.B, o.key || "?", COL.unk);
     /* north, along the line from A to the foot */
@@ -243,6 +261,9 @@ const PC = (() => {
     const nN = nrm(sub(p.F, p.A)), left = p.T[0] > W / 2;
     const nb = left ? [fs * 2.2 + Math.max(0, -nN[0]) * fs * 2.2, fs * 4.2] : [W - fs * 3.2 - Math.max(0, nN[0]) * fs * 2.2, fs * 4.2], ne = add(nb, mul(nN, fs * 2.2));
     h += `<line x1="${f1(nb[0])}" y1="${f1(nb[1])}" x2="${f1(ne[0])}" y2="${f1(ne[1])}" stroke="${COL.ink}" stroke-width="1.8" marker-end="url(#pcNa)"/>` + txt(ne[0] + nN[0] * fs * .7, ne[1] + nN[1] * fs * .7, "N", { fs, w:800 });
+    /* east: the way x points in the picture (a sketch to choose needs it: which side of the foot is east?) */
+    if(o.east){ const eE = nrm(sub(at3([1, 0, 0]), at3([0, 0, 0]))), ee = add(nb, mul(eE, fs * 1.8));
+      h += `<line x1="${f1(nb[0])}" y1="${f1(nb[1])}" x2="${f1(ee[0])}" y2="${f1(ee[1])}" stroke="${COL.muted}" stroke-width="1.5" marker-end="url(#pcNa)"/>` + txt(ee[0] + eE[0] * fs * .7, ee[1] + eE[1] * fs * .7, "E", { fs:fs - 2, w:800, c:COL.muted }); }
     h += `<defs><marker id="pcNa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${COL.ink}"/></marker></defs>`;
     /* the points: letters, and who stands there */
     const nmA = R.P1[0], nmB = R.P2[0];
@@ -256,5 +277,5 @@ const PC = (() => {
     if(walk){ const q = p.B, away = nrm(sub(q, mul(add(p.F, p.T), .5))), L = add(q, mul(away, fs * 1.2)); h += txt(L[0], L[1] + fs * 1.05, `${nmA}, after the walk`, { fs:fs - 2, c:COL.muted, w:600 }); }
     return h + `</svg>`;
   }
-  return { COL, solid, solidLabels, tri, txt, tower };
+  return { COL, solid, solidLabels, tri, txt, tower, towerView };
 })();

@@ -93,6 +93,29 @@ function showPick(s){
   if(pk.first === null) pk.first = false;
   paint(); focusAnswer();
 }
+/* 3D, Spicy: sketch it first. Four sketches; the right one goes on the card, a wrong one is named with the reason (td-sketch) */
+const sketching = s => !!(s.sk && !s.sk.done && !(s.last || s.skipped));
+function skHTML(s){
+  const sk = s.sk;
+  return `<div class="mcList pics skList">` + sk.opts.map((o, i) => {
+    const bad = sk.bad.includes(i);
+    return `<button class="mcOpt skOpt${bad ? " wrong" : ""}" type="button" data-sk="${i}"${bad ? " disabled" : ""}><span class="key">${"ABCD"[i]}</span><span class="mo">${o.h}</span></button>`;
+  }).join("") + `</div>` + (sk.msg ? `<div class="pickMsg bad">${sk.msg}</div>` : "")
+    + (sk.tries ? `<div class="pickRow"><button class="pickBtn go" type="button" data-skshow>Show me the sketch</button></div>` : "");
+}
+function chooseSketch(s, i){
+  const sk = s.sk; if(!sk || sk.done || sk.bad.includes(i)) return;
+  const o = sk.opts[i];
+  if(o.ok){ sk.done = true; sk.okMsg = sk.tries ? "That's the one. Now answer the question." : "Yes, that sketch matches the words. Now answer the question."; if(sk.first === null) sk.first = true; }
+  else { sk.tries++; sk.bad.push(i); sk.msg = o.msg; if(sk.first === null) sk.first = false; }
+  paint();
+  if(sk.done) focusAnswer();
+}
+function showSketch(s){
+  const sk = s.sk; if(!sk || sk.done) return;
+  sk.done = true; sk.okMsg = "Here is the sketch that matches the words. Now answer the question."; if(sk.first === null) sk.first = false;
+  paint(); focusAnswer();
+}
 function answerHTML(it, s){
   if(s.t === "mc"){
     const locked = s.last || s.skipped;
@@ -102,7 +125,9 @@ function answerHTML(it, s){
     }).join("") + `</div>`;
   }
   if(picking(s)) return pickHTML(s);
-  let h = (s.pick && s.pick.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.pick.okMsg}</div>` : "") + it.lines.map(L => `<div class="eqLine">${fill(L, s)}</div>`).join("");
+  if(sketching(s)) return skHTML(s);
+  let h = (s.pick && s.pick.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.pick.okMsg}</div>` : "")
+    + (s.sk && s.sk.done && !(s.last || s.skipped) ? `<div class="pickDone">✓ ${s.sk.okMsg}</div>` : "") + it.lines.map(L => `<div class="eqLine">${fill(L, s)}</div>`).join("");
   if(s.last || s.skipped) return h;
   const f0 = s.fields[0];
   if(s.frac) h += `<div class="typeHint">Type the top and the bottom of the fraction.</div>`;
@@ -122,13 +147,15 @@ function paint(){
   const qLen = String(it.q || "").replace(/<[^>]+>/g, "").length;
   const pk = s.pick, pkOn = picking(s);
   if(it.solidO) it.pic = PC.solid(Object.assign({}, it.solidO, pkOn ? { pick:{ on:true, picked:pk.picked } } : {}, pk && pk.done && pk.tri ? { tri:{ pts:pk.tri, ra:pk.ra } } : {}));
-  let h = `<div class="qBody${s.t === "mc" ? " isMC" : ""}${qLen > 130 ? " long" : ""}${it.pic ? " withPic" : ""}${pkOn ? " picking" : ""}">`;
+  const skOn = sketching(s), showPic = it.pic && !skOn;
+  let h = `<div class="qBody${s.t === "mc" || skOn ? " isMC" : ""}${qLen > 130 ? " long" : ""}${showPic ? " withPic" : ""}${pkOn ? " picking" : ""}${skOn ? " sketching" : ""}">`;
   if(it.q) h += `<div class="qText">${it.q}</div>`;
   if(pkOn) h += `<div class="pickAsk">${pk.ask}</div>`;
-  if(it.pic) h += `<div class="qPic">${it.pic}</div>`;
+  if(skOn) h += `<div class="pickAsk">${s.sk.ask}</div>`;
+  if(showPic) h += `<div class="qPic">${it.pic}</div>`;
   h += answerHTML(it, s);
-  h += `<div class="checkRow">` + (s.last || s.skipped || pkOn ? "" : `<button class="checkBtn" type="button" data-check="0">${s.first === null ? "Check" : "Check again"}</button>`)
-    + (s.t === "fields" && !(s.last || s.skipped) && !pkOn && Calc.allowed ? `<button class="calcInline" type="button" data-calc title="Open the calculator">${CALC_ICO}<span>Calculator</span></button>` : "") + `</div>`;
+  h += `<div class="checkRow">` + (s.last || s.skipped || pkOn || skOn ? "" : `<button class="checkBtn" type="button" data-check="0">${s.first === null ? "Check" : "Check again"}</button>`)
+    + (s.t === "fields" && !(s.last || s.skipped) && !pkOn && !skOn && Calc.allowed ? `<button class="calcInline" type="button" data-calc title="Open the calculator">${CALC_ICO}<span>Calculator</span></button>` : "") + `</div>`;
   h += `<div class="fb" id="fb" aria-live="polite"></div></div>`;
   $("qCard").innerHTML = h;
   radify($("qCard"));
@@ -177,7 +204,16 @@ function fitPic(side){
     if(!moved) break;
   }
   /* sketches to choose from: they shrink together, never below 90px (the labels must still read) */
-  if(card.querySelector(".mcList.pics")) for(let h = 160; h >= 90 && document.documentElement.scrollHeight - window.innerHeight > 0; h -= 10) card.style.setProperty("--pcH", h + "px");
+  /* (if shrinking them stops helping, something else is too tall: they go back to the size that helped last) */
+  if(card.querySelector(".mcList.pics")){
+    let prev = document.documentElement.scrollHeight - window.innerHeight, keep = null;
+    for(let h = card.querySelector(".qBody.sketching") ? 240 : 160; h >= 90 && prev > 0; h -= 10){
+      card.style.setProperty("--pcH", h + "px");
+      const now = document.documentElement.scrollHeight - window.innerHeight;
+      if(now >= prev){ if(keep) card.style.setProperty("--pcH", keep); else card.style.removeProperty("--pcH"); break; }
+      prev = now; keep = h + "px";
+    }
+  }
   /* still too tall (a short screen, a graph and four long choices): the choices go beside the graph */
   const pic = svg || rep;
   if(!side && body0 && body0.classList.contains("isMC") && pic && pic.getClientRects().length
@@ -233,10 +269,12 @@ function bindCard(){
     if(b.dataset.pk === "show") showPick(s);
     else { s.pick.picked = []; s.pick.msg = ""; paint(); }
   }));
+  card.querySelectorAll("[data-sk]").forEach(b => b.addEventListener("click", () => chooseSketch(s, +b.dataset.sk)));
+  card.querySelectorAll("[data-skshow]").forEach(b => b.addEventListener("click", () => showSketch(s)));
   card.querySelectorAll("[data-calc]").forEach(b => b.addEventListener("click", () => Calc.toggle(true)));
 }
 function focusAnswer(){
-  const el = $("qCard").querySelector("input[data-v]:not([readonly]), select[data-g]:not([disabled]), .pkC");
+  const el = $("qCard").querySelector("input[data-v]:not([readonly]), select[data-g]:not([disabled]), .pkC, .skOpt:not([disabled])");
   if(el && !("ontouchstart" in window)) el.focus({ preventScroll:true });
 }
 function settle(it, ok){
@@ -268,7 +306,7 @@ function check(){
 function next(){
   const it = cur();
   if(!it.settled){
-    it.steps.forEach(s => { if(s.first === null){ s.first = false; s.last = false; s.skipped = true; } if(s.pick && s.pick.first === null) s.pick.first = false; });
+    it.steps.forEach(s => { if(s.first === null){ s.first = false; s.last = false; s.skipped = true; } if(s.pick && s.pick.first === null) s.pick.first = false; if(s.sk && s.sk.first === null) s.sk.first = false; });
     settle(it, false);
   }
   if(Q.i < Q.items.length - 1){ Q.i++; paint(); focusAnswer(); window.scrollTo({ top:0, behavior:reduceMotion ? "auto" : "smooth" }); }

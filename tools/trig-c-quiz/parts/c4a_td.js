@@ -132,13 +132,13 @@ function tdSolid(level, o){
   const L = LVI_[level], kind = o.kind, ang = /A$|F$/.test(kind), dp = o.dp || 1, ar = o.ar || "deg";
   const g = genT({ kind, dp, ar, nice:o.nice, not:o.not }); if(!g) return null;
   const R = g.R, sl = tdSlips(R, kind, dp), picking = L <= 1;
-  const spec = PICKS[kind], lab = PC.solidLabels(R, { noLengths:L === 3 });
+  const spec = PICKS[kind], lab = PC.solidLabels(R, {});
   const solidO = { R, view:"fr", lab:lab.lab, lines:lab.lines, arc:lab.arc, aria:`A ${SOLW[R.solK]} with its corners lettered` };
   const q = solidWords(R, kind) + (ang ? ` Give the angle ${ar === "min" ? "to the nearest minute" : "to the nearest degree"}.` : ` Give your answer ${dpWords(dp)}.`);
   /* the calculator step would show the answer's decimals: Sweet stops just before it, Mild after the first triangle */
   const stop = L === 0 ? (ang ? "lift" : "up") : L === 1 ? ["floor", "first", "target"] : "target";
   const base = Object.assign({ cat:ang ? "td-ang" : "td-two", q, solidO, slips:sl.slips, nudges:sl.nudges, why:() => tdWhy(R, kind, dp, ar),
-    pick:picking ? pickOf(R, spec) : null, pickStop:picking ? "solid" : null }, L === 3 ? {} : modelTD(g, level, stop));
+    pick:picking ? pickOf(R, spec) : null, pickStop:picking ? "solid" : null, sk:L === 3 ? sketchOf(solidSkOpts(R, kind)) : null }, L === 3 ? {} : modelTD(g, level, stop));
   if(ang && ar === "min") return DMS(Object.assign(base, { v:KVAL[kind](R), pre:"θ ≈" }));
   if(ang) return ONE(Object.assign(base, { ans:Math.round(KVAL[kind](R)), dp:0, unit:"°", pre:"θ ≈" }));
   return ONE(Object.assign(base, { ans:rd(KVAL[kind](R), dp), dp, unit:R.u, pre:{ boxD:"AG ≈", pyrH:"VO ≈", pyrE:"VB ≈", tentD:"AF ≈" }[kind] }));
@@ -158,6 +158,87 @@ function tdFirst(level, o){
   return ONE(Object.assign({ cat:"td-first", q:solidWords(R, kind, { first:true }), solidO, ans:v, dp:null, int:isInt(v), unit:R.u ? R.u + "²" : "", pre:"AC² =", slips, nudges:[], why,
     pick:L <= 1 ? pickOf(R, PICKS.first[sol]) : null, pickStop:L <= 1 ? "solid" : null }, modelTD(g, level, "target")));
 }
+/* ---------- Spicy: sketch it first (Jeff, 18 Dec 2026: "pick the matching sketch from four, as in Trig B"). The words come first; four
+   sketches of the same solid (or tower) are offered, one matching the words and three with a real slip each (a length on the wrong
+   edge, the line to find drawn to the wrong corner, an angle measured from the vertical or from an edge, east and west swapped).
+   Choosing the right one puts it on the card and opens the answer box; a wrong one is named with the reason. Recorded (td-sketch);
+   the question's mark is the answer's. ---------- */
+const SKFL = { c:PC.COL.flr, w:2.4, dash:"6 4" }, SKUP = { c:PC.COL.ink, w:1.8, dash:"7 5" }, SKIN = { c:PC.COL.ink, w:2.6 };
+function solidSketches(R, kind){
+  const d = R.d, U = v => `${vs(v)} ${R.u}`, Un = v => `${vs(v)}\u00a0${R.u}`, nm = R.c.nm;
+  const L = (a, b, t, o) => Object.assign({ a, b, t }, o || {}), ln = (a, b, o) => Object.assign({ a, b }, o || {});
+  const right = PC.solidLabels(R, {});
+  const sk = (lab, lines, arc, msg) => ({ o:{ lab, lines, arc:arc || null }, msg });
+  let bad = [];
+  if(R.solK === "box"){
+    const labs = [L("A", "B", U(d.l)), L("B", "C", U(d.w)), L("C", "G", U(d.h))];
+    const swapWH = d.w !== d.h ? [L("A", "B", U(d.l)), L("B", "C", U(d.h)), L("C", "G", U(d.w))] : null;
+    const swapLH = d.l !== d.h ? [L("A", "B", U(d.h)), L("B", "C", U(d.w)), L("C", "G", U(d.l))] : null;
+    const swapMsg = `That writes the lengths on the wrong edges: ${nm} is ${Un(d.h)} TALL, so ${Un(d.h)} goes on an upright edge (CG).`;
+    if(kind === "boxD"){
+      bad = [sk(labs, [ln("A", "F")], null, "That line is AF, across the front face. AG goes from A to the opposite corner G, through the middle of the box."),
+        sk(labs, [ln("A", "C")], null, "That line is AC, across the floor. G is at the top, above C: AG climbs through the box."),
+        sk(labs, [ln("A", "H")], null, "That line is AH, across the side face. AG goes from A to the opposite corner G, through the middle of the box.")];
+      if(swapWH) bad[2] = sk(swapWH, [ln("A", "G")], null, swapMsg);
+    } else {
+      const lines = [ln("A", "G", SKIN), ln("A", "C", SKFL)];
+      bad = [sk(labs, lines, { v:"G", p:"C", q:"A" }, "That angle is at G, between AG and the upright edge GC: measured from the vertical. The angle with the floor is at A, between AG and the floor line AC."),
+        sk(labs, [ln("A", "G", SKIN)], { v:"A", p:"B", q:"G" }, "That's the angle between AG and the edge AB. The floor under AG is the diagonal AC (AG's shadow): the angle with the floor is between AG and AC.")];
+      const sw = swapLH || swapWH; if(sw) bad.push(sk(sw, lines, { v:"A", p:"C", q:"G" }, swapMsg));
+      else bad.push(sk(labs, [ln("A", "G", SKIN), ln("A", "D", SKFL)], { v:"A", p:"D", q:"G" }, "That's the angle between AG and the edge AD. The floor under AG is the diagonal AC: the angle with the floor is between AG and AC."));
+    }
+  } else if(R.solK === "pyr"){
+    const sLab = L("A", "B", U(d.s)), diag = [L("A", "C", U(d.s), { at:.62 })], diagMsg = `That writes the width on the diagonal AC. The base is a square ${Un(d.s)} wide: that's its SIDE, AB.`;
+    if(kind === "pyrH"){
+      const tg = ln("V", "O", { dash:"7 5" });
+      bad = [sk([sLab, L("V", "M", U(d.e), { at:.55 })], [tg, ln("V", "M", SKIN)], null, "That writes the sloping edge on VM, the slant height of the face (from the middle of BC). The EDGE VB runs to the corner B."),
+        sk([L("V", "B", U(d.e), { at:.42 })].concat(diag), [tg, ln("A", "C", SKFL)], null, diagMsg),
+        sk([sLab, L("V", "O", U(d.e), { in:true, at:.58 })], [ln("V", "O", SKUP), ln("V", "B")], null, "That gives the height and asks for the edge. The words give the sloping edge VB and ask for the height VO.")];
+    } else {
+      const hLab = L("V", "O", U(d.h), { in:true, at:.58 });
+      if(kind === "pyrE") bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M")], null, "That line is VM, the slant height of the face. The sloping EDGE VB goes on to the corner B."),
+        sk([hLab].concat(diag), [ln("V", "O", SKUP), ln("V", "B"), ln("A", "C", SKFL)], null, diagMsg),
+        sk([sLab, L("V", "B", U(d.h), { at:.42 })], [ln("V", "O", { dash:"7 5" })], null, "That gives the edge and asks for the height. The words give the height VO and ask for the edge VB.")];
+      else if(kind === "pyrA") bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN), ln("O", "A", SKFL)], { v:"V", p:"O", q:"A" }, "That angle is at the top, between VA and the upright VO: measured from the vertical. The angle with the base is at A, between VA and OA (VA's shadow)."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN), ln("O", "M", SKFL)], { v:"M", p:"O", q:"V" }, "That's the angle of the FACE VBC, at M. The words ask for the angle of the sloping edge VA, at A."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN)], { v:"A", p:"B", q:"V" }, "That's the angle between VA and the edge AB. The base under VA is OA (its shadow): the angle with the base is between VA and OA.")];
+      else bad = [sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN), ln("O", "M", SKFL)], { v:"V", p:"O", q:"M" }, "That angle is at the top, from the upright VO: measured from the vertical. The face slopes up from the base at M, between OM and VM."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "A", SKIN), ln("O", "A", SKFL)], { v:"A", p:"O", q:"V" }, "That's the angle of the sloping EDGE VA. A face is measured at right angles to its bottom edge BC: at M, between OM and VM."),
+        sk([sLab, hLab], [ln("V", "O", SKUP), ln("V", "M", SKIN)], { v:"M", p:"B", q:"V" }, "That's the angle between VM and MB, along the bottom edge of the face. The slope is measured at right angles to BC: between OM and VM.")];
+    }
+  } else {
+    const wLab = L("A", "B", U(d.w), { at:.24 }), hLab = L("M", "C", U(d.h), { in:true, at:.3 });
+    if(kind === "tentD"){
+      const labs = [wLab, hLab, L("B", "E", U(d.L))];
+      bad = [sk(labs, [ln("M", "C", SKUP), ln("A", "E")], null, "That line is AE, across the floor. F is the far end of the ridge, at the top: AF climbs across the roof."),
+        sk(labs, [ln("M", "C", SKUP), ln("A", "C")], null, "That line is AC, the sloping edge at the front. AF goes on along the roof to the far end of the ridge, F."),
+        d.h !== d.L ? sk([wLab, L("M", "C", U(d.L), { in:true, at:.3 }), L("B", "E", U(d.h))], [ln("M", "C", SKUP), ln("A", "F")], null, `That swaps the height and the length: ${nm} is ${Un(d.h)} tall (MC) and ${Un(d.L)} long (BE).`)
+          : sk(labs, [ln("M", "C", SKUP), ln("A", "D")], null, "That line is AD, along the floor's edge. F is the far end of the ridge, at the top: AF climbs across the roof.")];
+    } else {
+      bad = [sk([wLab, hLab], [ln("M", "C", SKUP), ln("A", "M", SKFL)], { v:"C", p:"M", q:"A" }, "That angle is at the top, between the roof and the upright MC: measured from the vertical. The roof slopes up from the floor at A, between AM and AC."),
+        sk([wLab, hLab], [ln("M", "C", SKUP)], { v:"A", p:"D", q:"C" }, "That's the angle between AC and AD, the floor's edge running back. The slope is measured straight across the front: between AM and AC."),
+        sk([L("A", "M", U(d.w), { at:.5 }), hLab], [ln("M", "C", SKUP), ln("A", "M", SKFL)], { v:"A", p:"M", q:"C" }, `That writes the whole width on AM. ${cap(nm)} is ${Un(d.w)} wide across AB, so AM is only half of it.`)];
+    }
+  }
+  const rightO = { lab:right.lab, lines:right.lines, arc:right.arc };
+  return [{ o:rightO, ok:true }].concat(bad.slice(0, 3).map(b => Object.assign(b, { ok:false })));
+}
+/* the four as pictures: the right one first (they are shuffled when the item is made) */
+function solidSkOpts(R, kind){
+  return solidSketches(R, kind).map(x => ({ ok:x.ok, msg:x.msg || "", h:PC.solid({ R, view:"fr", lab:x.o.lab, lines:x.o.lines, arc:x.o.arc, W:300, H:205, fs:14, pad:26, aria:"A sketch" }) }));
+}
+function towerSkOpts(R, ask){
+  const d = R.d, walk = R.kind === "walk", view = PC.towerView(R), P1 = R.P1[0], P2 = R.P2[0];
+  const pic = o => PC.tower(Object.assign({ R, ask, W:300, H:205, fs:13, east:true, view }, o));
+  const out = [{ ok:true, h:pic({}) }];
+  out.push({ ok:false, h:pic({ mirror:true }), msg:walk ? "That walk goes west: the words say due east. Use the arrows N and E." : `That puts ${P2} on the ${d.dir > 0 ? "west" : "east"} side of the foot: the words say due ${d.dir > 0 ? "east" : "west"}. Use the arrows N and E.` });
+  out.push({ ok:false, h:pic({ top:true }), msg:"Those angles are drawn at the top of the tower, from the vertical. An angle of elevation is at the person, up from the flat ground." });
+  if(walk) out.push({ ok:false, h:pic({ swap:true }), msg:`That swaps the distances: ${P1} starts ${vs(d.d1)} m from the foot and then walks ${vs(d.d2)} m.` });
+  else out.push({ ok:false, h:pic({ swap:true }), msg:`That gives each person the other's angle: ${P1} sees the top at ${d.a1}° and ${P2} at ${d.a2}°.` });
+  return out;
+}
+const sketchOf = opts => ({ opts:shuffle(opts), first:null, done:false, tries:0, bad:[], msg:"",
+  ask:"First, sketch it: which sketch matches the words? Click it." });
 /* ---------- towers on flat ground: two observers, or a walk ---------- */
 function genTower(o){
   const set = useSet(IB, ibSet(4, { dp:o.dp || 1, ar:o.ar || "deg", p4:o.kind }));
@@ -174,7 +255,8 @@ function tdTower(level, o){
   const walk = kind === "walk" ? ` ${cap(he)} then walks ${vs(d.d2)} m due east.` : "";
   const hW = `h = ${vs(d.d1)} × tan ${d.a1}° ≈ ${fx(R.h, 2)} m`;
   const mod = stop => L >= 2 && L <= 2 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "c2", "c3", "c4", "h", "bf", "ab", "be", "br"], view:"Towers: two right triangles and a plan", ctx:c.id + kind }
-    : L <= 1 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "h"], view:"Towers: the first right triangle", ctx:c.id + kind } : { ctx:c.id + kind };
+    : L <= 1 ? { eng:"itb", mq:g.q, R, set:Object.assign({}, g.set, { pred:false }), stop, maskV:["ans", "c", "c1", "h"], view:"Towers: the first right triangle", ctx:c.id + kind }
+    : { ctx:c.id + kind, sk:sketchOf(towerSkOpts(R, ask)), pic:PC.tower({ R, ask, east:true }) };
   if(ask === "h") return ONE(Object.assign({ cat:"td-tower", q:`${head} How tall is ${c.the}? Give your answer ${dpWords(dp)}.`, ans:rd(R.h, dp), dp, unit:"m", pre:"height ≈",
     slips:[{ x:d.d1 / tanD(d.a1), msg:`You divided. The height is opposite the ${d.a1}° angle and ${vs(d.d1)} m is adjacent: tan ${d.a1}° = h ÷ ${vs(d.d1)}, so multiply.` },
       { x:d.d1 * tanD(90 - d.a1), msg:"That uses the angle from the vertical. The angle of elevation is measured from the ground." }],

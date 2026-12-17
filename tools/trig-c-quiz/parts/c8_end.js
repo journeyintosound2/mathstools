@@ -84,7 +84,7 @@ const Calc = (() => {
    SCORES, CERTIFICATE, SAVE
    ===================================================================== */
 const CAT_NAMES = {
-  "td-find":"Find the triangle in the solid", "td-first":"The first length squared, kept exact", "td-two":"Two steps: a length in 3D", "td-ang":"An angle with the floor",
+  "td-find":"Find the triangle in the solid", "td-sketch":"Sketch it first (3D)", "td-first":"The first length squared, kept exact", "td-two":"Two steps: a length in 3D", "td-ang":"An angle with the floor",
   "td-tower":"Towers: elevation and bearings", "td-mis":"Spot the mistake (3D)",
   "sc-name":"Which side faces which angle", "sc-sine":"The sine rule: a side", "sc-sineA":"The sine rule: an angle", "sc-cos":"The cosine rule: a side", "sc-cosA":"The cosine rule: an angle",
   "sc-kind":"Acute, right or obtuse?", "sc-eq":"Which equation finds x?", "sc-ctx":"Sine and cosine rules in words", "sc-mis":"Spot the mistake (sine and cosine rules)",
@@ -101,6 +101,7 @@ function scores(){
     const c = s.cat; cats[c] = cats[c] || [0, 0]; cats[c][1]++; if(s.first === true) cats[c][0]++;
     /* finding the triangle (3D, Sweet and Mild) is recorded on its own: found first time, or not */
     if(s.pick){ cats["td-find"] = cats["td-find"] || [0, 0]; cats["td-find"][1]++; if(s.pick.first === true) cats["td-find"][0]++; }
+    if(s.sk){ cats["td-sketch"] = cats["td-sketch"] || [0, 0]; cats["td-sketch"][1]++; if(s.sk.first === true) cats["td-sketch"][0]++; }
   }));
   return { score, total, counted:counted.length, cats };
 }
@@ -168,7 +169,7 @@ const DESC = {
   td:{ sweet:`Boxes and tents. Each question starts with finding the right triangle inside the solid: click its three corners. Then the first length squared (kept exact), corner to corner, across a tent's roof, the angle with the floor. The model beside.`,
     mild:`Square pyramids too: the height, a sloping edge, the angle of an edge or a face; two decimal places; a tower's height. Find the triangle first. The model beside.`,
     medium:`Find the triangle yourself. Angles to the nearest minute, towers seen from two places (the distance between them, a new angle of elevation), spot the mistake. The model on request.`,
-    spicy:`Bearings from a tower, the solid drawn without its lengths, the nearest minute, mistakes. No model.` },
+    spicy:`Words first: choose the sketch that matches them, then solve it. Bearings from a tower, the nearest minute, mistakes. No model.` },
   sc:{ sweet:`Which side faces which angle, the sine rule with a full pair given, the cosine rule for a side or an angle, acute, right or obtuse from three sides. Every angle acute. The model beside.`,
     mild:`The third angle first, the sine rule for an acute angle, which equation finds x, answers to 2 decimal places. The model beside.`,
     medium:`Obtuse angles in the cosine rule, angles to the nearest minute, sides named by their corners, problems in words, spot the mistake. The model on request.`,

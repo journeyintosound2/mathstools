@@ -385,6 +385,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/any-triangle/?tab=5": [],
+  "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": [],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",
