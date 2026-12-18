@@ -1000,6 +1000,26 @@ window.MMT_MENU_TEXT = {
     "label": "Sine, Cosine and Area Rules",
     "small": "Printable worksheets with an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html": {
+    "label": "The Hypotenuse and the Theorem",
+    "small": "Click the hypotenuse, the squares on the sides, the cut-and-move puzzle, the theorem in symbols and words"
+  },
+  "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html": {
+    "label": "Find a Side",
+    "small": "Add the squares or take one away, decimals, exact square roots, contexts and problems"
+  },
+  "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html": {
+    "label": "Right-Angled?",
+    "small": "The converse: square the sides and compare, acute or obtuse, Pythagorean triads"
+  },
+  "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html": {
+    "label": "Pythagoras: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html": {
+    "label": "Pythagoras' Theorem",
+    "small": "Printable worksheets with an answer key, cut-out pieces for the proof, Sweet to Spicy"
+  },
   "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html": {
     "label": "Name the Sides and Ratios",
     "small": "Hypotenuse, opposite and adjacent, sin, cos and tan as fractions, why the ratios stay the same, the calculator, which ratio"

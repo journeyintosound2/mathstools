@@ -3390,6 +3390,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["Pythagoras", "Pythagoras' theorem", "hypotenuse", "right-angled triangle", "squares on the sides", "proof", "dissection", "Perigal", "converse", "Pythagorean triads", "triples", "exact", "surds", "decimal places", "estimate", "calculator", "problems", "stage 4"]
     },
     {
+      title: "Pythagoras: Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
+      ideas: ["define", "problems"],
+      note: "Printable Pythagoras' theorem worksheets with an answer key, Sweet to Spicy, built from the Squares on the Sides teaching tool: trace the hypotenuse, the squares on the sides, the tilted square on a grid, cut and move (the pieces printed with dashed cut lines to cut out and paste into the square on the hypotenuse; the key shows them in place), the theorem in symbols and words, find the hypotenuse and a shorter side (a frame for every step at Sweet, fading to lines), exact values and estimates (6 < √40 < 7, √41 ≈ 6.4), is it right-angled (the converse; acute or obtuse from Medium), Pythagorean triads, problems with a box to draw the diagram first, spot the mistake, and fluency.",
+      tags: ["worksheet", "printable", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "cut and paste", "dissection", "proof", "find a side", "exact", "converse", "Pythagorean triads", "problems", "answer key", "stage 4"]
+    },
+    {
+      title: "The Hypotenuse and the Theorem — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",
+      ideas: ["define"],
+      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: click the hypotenuse in any orientation, why it is the longest side, the areas of the squares on the sides, the tilted square on a grid, the cut-and-move proof as a puzzle (drag the pieces into the square on the hypotenuse), the theorem in symbols for any letters and in words, contexts, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "proof", "dissection", "puzzle", "stage 4"]
+    },
+    {
+      title: "Find a Side — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
+      ideas: ["define", "problems"],
+      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: the hypotenuse (add the squares) and a shorter side (take one away), triads with a frame for each step, whole numbers and decimals to 1 or 2 decimal places, exact square roots (√41) from Medium, between which whole numbers, which equation finds x, ladders, ramps, kites, screens and gates, problems in words, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "find a side", "hypotenuse", "shorter side", "exact", "square root", "surds", "decimal places", "calculator", "problems", "stage 4"]
+    },
+    {
+      title: "Right-Angled? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html",
+      ideas: ["define", "problems"],
+      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: the converse of Pythagoras' theorem (which side to test, square the sides and compare), right, acute or obtuse, which angle is the right angle, Pythagorean triads, multiples and completing a triad, a builder's corner, a garden frame and a shade sail, and spot the mistake. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "converse", "right-angled", "acute", "obtuse", "Pythagorean triads", "triples", "stage 4"]
+    },
+    {
+      title: "Pythagoras: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html",
+      ideas: ["define", "problems"],
+      note: "Ten questions mixing the hypotenuse and the theorem, finding a side and the converse, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "mixed", "hypotenuse", "find a side", "converse", "triads", "stage 4"]
+    },
+    {
       title: "Right-Angled Triangles (Pythagoras)",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/pythagoras.html",

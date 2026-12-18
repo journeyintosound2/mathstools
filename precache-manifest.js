@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "65c78d084a",
+ "version": "11bc62436e",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1210,6 +1210,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-4/measurement-space/reading-a-protractor-quiz/quiz.css",
   "online-quizzes/stage-4/measurement-space/reading-a-protractor-quiz/quiz.js",
   "online-quizzes/stage-4/measurement-space/reading-a-protractor.html",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/pyq/quiz.css",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/pyq/quiz.js",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html",
+  "online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",
   "online-quizzes/stage-4/measurement-space/volume.html",
   "online-quizzes/stage-4/number/adding-subtracting-fractions-quiz/quiz.js",
   "online-quizzes/stage-4/number/adding-subtracting-fractions.html",
@@ -1652,6 +1658,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-4/measurement-space/properties-of-geometrical-figures/index.html",
   "worksheet-creators/stage-4/measurement-space/pythagoras-theorem/index.html",
   "worksheet-creators/stage-4/measurement-space/pythagoras-theorem/pythagoras-engine.html",
+  "worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
   "worksheet-creators/stage-4/measurement-space/unit-conversion.html",
   "worksheet-creators/stage-4/measurement-space/volume/index.html",
   "worksheet-creators/stage-4/number/adding-subtracting-fractions.html",

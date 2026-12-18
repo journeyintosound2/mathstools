@@ -733,7 +733,10 @@
           if(so[0] + so[1] <= so[2] + .05 || so[0] <= 0) continue;
           if(Math.abs(sqv(so[0]) + sqv(so[1]) - sqv(so[2])) < 1e-6) continue;
         }
-        return { tab, s:shuffle(s), ctx:c ? c.id : null, u:c ? c.u : "cm" };
+        /* a corner or a frame: the third measurement is the diagonal across the corner, so it is the one to test (the longest);
+           only the sail's three edges may come in any order */
+        const so = s.slice().sort((x, y) => x - y);
+        return { tab, s:c && c.id !== "sail" ? shuffle([so[0], so[1]]).concat([so[2]]) : shuffle(s), ctx:c ? c.id : null, u:c ? c.u : "cm" };
       }
       return DEFQ[5]();
     }
@@ -1508,16 +1511,16 @@
     const cS = rootOf(r2(a * a + b * b - 2 * a * b * cosD(gam)));
     const cv = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * cosD(gam)));
     const lab = (key, p1, p2, h) => sp.push(grown ? inSideLab(key, p1, p2, cen, h, { fs:u * .92, pri:4 }) : outLab(key, p1, p2, cen, h, { fs:u }));
-    if(!isS(k, "tilt")){ lab("la", Cp, B, `[b]${vs(a)}[/]`); lab("lb", Cp, A, `[o]${vs(b)}[/]`); lab("lc", A, B, `[p]${cS != null ? vs(cS) : "≈ " + fx(cv, 2)}[/]`); }
+    if(!isS(k, "tilt")){ lab("la", Cp, B, `[b]${HIDE("v:a", vs(a))}[/]`); lab("lb", Cp, A, `[o]${HIDE("v:b", vs(b))}[/]`); lab("lc", A, B, `[p]${HIDE("v:c", cS != null ? vs(cS) : "≈ " + fx(cv, 2))}[/]`); }
     if(!right) arcSp(sp, "gam", Cp, A, B, { r:u * 1.5, lab:`${fx(gam, 0)}°`, c:COL.muted, lc:COL.ink });
     /* the areas */
     if(countOn){
-      sp.push(sqLab("aA", M.sqA.map(P), `[b]${vs(sqv(a))}[/]`, COL.aD));
-      sp.push(sqLab("aB", M.sqB.map(P), `[o]${vs(sqv(b))}[/]`, COL.bD));
+      sp.push(sqLab("aA", M.sqA.map(P), `[b]${HIDE("v:a2", vs(sqv(a)))}[/]`, COL.aD));
+      sp.push(sqLab("aB", M.sqB.map(P), `[o]${HIDE("v:b2", vs(sqv(b)))}[/]`, COL.bD));
     }
     if(tiltOn){
       const c2 = r2(a * a + b * b - 2 * a * b * cosD(gam));
-      sp.push(sqLab("aC", M.sqC.map(P), `[p]${right ? vs(c2) : "≈ " + fx(c2, 1)}[/]`, COL.cD));
+      sp.push(sqLab("aC", M.sqC.map(P), `[p]${HIDE("v:c2", right ? vs(c2) : "≈ " + fx(c2, 1))}[/]`, COL.cD));
     }
     if(isS(k, "drag") || isS(k, "angle")){
       if(isS(k, "drag")) sp.push(hdlS("hA", A, COL.b));
@@ -1717,8 +1720,8 @@
       let h;
       if(r !== R.unk) h = `[${ROLE_TC[r]}]${vs(T[r])}${U}[/]`;
       else if(isS(k, "mis")) h = `[r]x ≈ ${ST[k].wrong}?[/]`;
-      else if(atS(k, "ans")) h = `[g]x ${R.ex != null ? "= " + vs(R.ex) : "≈ " + fx(R.x, DP())}${U}[/]`;
-      else if(atS(k, "root")) h = R.ex != null ? `[e]x = ${vs(R.ex)}[/]` : R.wholeN ? `[e]x = √${vs(R.n)}[/]` : "[e]x[/]";
+      else if(atS(k, "ans")) h = `[g]x ${R.ex != null ? "= " + HIDE("v:x", vs(R.ex)) : "≈ " + HIDE("v:x", fx(R.x, DP()))}${U}[/]`;
+      else if(atS(k, "root")) h = R.ex != null ? `[e]x = ${HIDE("v:x", vs(R.ex))}[/]` : R.wholeN ? `[e]x = √${vs(R.n)}[/]` : "[e]x[/]";
       else h = "[e]x[/]";
       if(sqNow && r !== R.unk) return;
       if(!sqNow){ sp.push(outLab("l" + r, p1, p2, cen, h, { fs:u * (r === R.unk ? 1.08 : .98), pri:r === R.unk ? 6 : 4 })); return; }
@@ -2165,7 +2168,7 @@
       }
     }
     if(q.tab === 2){
-      if(id === "add") top("add", `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * 1.6).toFixed(0)}px"><span class="cA">${vs(R.a2)}</span><span class="op">+</span><span class="cB">${vs(R.b2)}</span><span class="op">=</span><span class="cC">${vs(R.c2)}</span></span></div>`);
+      if(id === "add") top("add", `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * 1.6).toFixed(0)}px"><span class="cA">${HIDE("v:a2", vs(R.a2))}</span><span class="op">+</span><span class="cB">${HIDE("v:b2", vs(R.b2))}</span><span class="op">=</span><span class="cC">${HIDE("v:c2", vs(R.c2))}</span></span></div>`);
       if(id === "pred"){ const v = S.vote; top("pred", `<div class="ovRow"><span class="ovAsk">Every right-angled triangle?</span>${chip("vote", "yes", "Yes, every time", v === "yes" ? " pick" : "")}${chip("vote", "no", "Not always", v === "no" ? " pick" : "")}${chip("vote", "unsure", "Not sure", v === "unsure" ? " pick" : "")}</div>`); }
       if(id === "drag"){
         const L = S.live || { a:R.a, b:R.b }, A2 = sqv(L.a), B2 = sqv(L.b), s = L.a + L.b, C2 = s * s - 2 * L.a * L.b, ce = rootOf(C2);
@@ -2192,7 +2195,7 @@
       if(id === "four3") top("four3", `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * 1.15).toFixed(0)}px">(a + b)² − 4 triangles: &nbsp;<span class="cC">c²</span> = <span class="cA">a²</span> + <span class="cB">b²</span></span></div>`);
       if(id === "words") side("words", cardWrap(`<div class="ovNote">Pythagoras' theorem</div><div class="ovBig" style="font-size:1.45em;margin:.1em 0 .2em"><span class="cC">c²</span> = <span class="cA">a²</span> + <span class="cB">b²</span></div><div class="ovNote">c is the hypotenuse</div>` +
         `<div class="ovNote" style="margin-top:.7em;line-height:1.4">Named after Pythagoras, a Greek mathematician of about 500 BCE. A Babylonian clay tablet from about 1800 BCE (Plimpton 322) already lists the sides of right-angled triangles that fit it. This cut-and-move proof was published by Henry Perigal in 1873.</div>`), G.u * 12);
-      if(id === "fill") top("fill", `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * 1.3).toFixed(0)}px"><span class="cC">c²</span> = <span class="cA">a²</span> + <span class="cB">b²</span></span><span class="ovNote" style="margin-left:.6em">${vs(R.c2)} = ${vs(R.a2)} + ${vs(R.b2)}</span></div>`);
+      if(id === "fill") top("fill", `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * 1.3).toFixed(0)}px"><span class="cC">c²</span> = <span class="cA">a²</span> + <span class="cB">b²</span></span><span class="ovNote" style="margin-left:.6em">${HIDE("v:c2", vs(R.c2))} = ${HIDE("v:a2", vs(R.a2))} + ${HIDE("v:b2", vs(R.b2))}</span></div>`);
     }
     if(q.tab === 4){
       if(id === "pick"){
@@ -2226,7 +2229,7 @@
     }
     if(q.tab === 6){
       const st = ST[k];
-      if(st && st.keys) side("calc6", calcCard(st.keys, calcShow(Math.sqrt(R.tris[id === "rt2" ? 1 : 0].n))), G.u * 8);
+      if(st && st.keys) side("calc6", calcCard(st.keys, HIDE("v:cres", calcShow(Math.sqrt(R.tris[id === "rt2" ? 1 : 0].n)))), G.u * 8);
     }
     return out;
   }

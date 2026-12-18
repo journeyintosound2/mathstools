@@ -393,6 +393,13 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": [
+    "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",

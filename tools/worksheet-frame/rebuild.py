@@ -57,6 +57,7 @@ MAP = {
   'trigonometry-in-3d': ('worksheet-creators/stage-5/measurement-space/trigonometry-in-3d.html', 'trtd'),
   'sine-cosine-and-area-rules': ('worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html', 'trsc'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
+  'squares-on-the-sides': ('worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html', 'sqs'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():
