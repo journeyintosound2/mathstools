@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "ef141703e8",
+ "version": "65c78d084a",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -843,6 +843,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html",
   "interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/index.html",
   "interactive-tools/stage-4/measurement-space/reading-a-protractor/index.html",
+  "interactive-tools/stage-4/measurement-space/squares-on-the-sides/index.html",
   "interactive-tools/stage-4/measurement-space/unit-conversion-number-line/index.html",
   "interactive-tools/stage-4/number/adding-fractions/index.html",
   "interactive-tools/stage-4/number/factor-circles/eight.png",

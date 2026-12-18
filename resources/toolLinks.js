@@ -3382,6 +3382,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-PYT-C-01": [
     {
+      title: "Squares on the Sides: Pythagoras' Theorem",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      ideas: ["define", "problems"],
+      note: "Six tabs. The hypotenuse: opposite the right angle and always the longest side (drag the corners; the right angle is always the biggest angle), then a Your turn round of triangles turned and flipped, some with no right angle. Squares on the sides: a right triangle on a grid, a square built on each side, the tilted square counted as the square around it less four triangles, predict, then drag the corners and open or close the angle (more than 90°: the square on the longest side is more; less: it is less). Cut and move: the bigger small square is cut through its centre, parallel and at right angles to the hypotenuse, and the four pieces slide (no turning) into the square on the hypotenuse; the other square fills the gap (Perigal's dissection, 1873); a slider plays it back and forth and works for any right triangle; a second proof with four triangles in a square is a setting. Find a side: hypotenuse or shorter side, estimate first on a drawing to scale, squares, add or take away, undo the square, exact (√41) and to 1 or 2 decimal places, every keystroke on the MMT-100AU calculator; contexts (a ladder, a ramp, a kite, a TV screen, a gate brace). Right-angled?: build the triangle from three lengths with a compass, square each side and compare (the converse), measure the angle, then is it a Pythagorean triad (the family of 3, 4, 5). Problems: draw a diagram first (a park, a tent, a map grid, will it fit, fencing, and Pythagoras twice in a box).",
+      tags: ["Pythagoras", "Pythagoras' theorem", "hypotenuse", "right-angled triangle", "squares on the sides", "proof", "dissection", "Perigal", "converse", "Pythagorean triads", "triples", "exact", "surds", "decimal places", "estimate", "calculator", "problems", "stage 4"]
+    },
+    {
       title: "Right-Angled Triangles (Pythagoras)",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/pythagoras.html",
@@ -4514,6 +4522,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["three-dimensional"],
       note: "Four tabs, each opening on a real object (a shoebox, a fish tank, a crate, a glass pyramid, a pyramid tent, a ridge tent, an A-frame cabin, a lighthouse, a radio mast) with the solid revealed underneath. Find the triangle: right angles at every corner of a box, a triangle on the floor, a triangle standing up inside the solid (an upright line meets every line on the floor through its foot at 90°), turned to three fixed views (front right, front left, from above) to show that the right angle is in the solid, not in the picture; lift the triangle out and lay it flat; then click any three corners to test whether they make a right triangle. Two steps: Pythagoras twice, keeping the first length squared exact (corner to corner of a box, the height and the slant edge of a pyramid, across a tent's roof). Angles in 3D: the angle between a line and the floor is the angle with its shadow (seen from above); a face and the floor are measured at right angles to the edge where they meet. Towers and bearings: angles of elevation from two places on level ground, the ground seen from above as a plan with north lines, and bearings. The MMT-100AU calculator docks beside the board (C) and every keystroke shown can be pressed on it.",
       tags: ["trigonometry", "3D", "three dimensions", "three-dimensional", "right-angled triangles", "Pythagoras", "space diagonal", "rectangular prism", "box", "square pyramid", "slant height", "slant edge", "triangular prism", "angle between a line and a plane", "angle between two planes", "angle of elevation", "bearings", "north line", "plan view", "Ans", "calculator", "stage 5"]
+    },
+    {
+      title: "Squares on the Sides: Pythagoras Twice in a Box",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/?p=box",
+      ideas: ["three-dimensional"],
+      note: "Opens the Problems tab of the Stage 4 Pythagoras tool on the longest rod that fits in a box: the floor's diagonal first (kept exact as a square root), then the triangle standing up inside the box. A first look at three dimensions before Inside the Box.",
+      tags: ["Pythagoras", "3D", "space diagonal", "box", "rectangular prism", "exact", "stage 5"]
     },
     {
       title: "Trigonometry in 3D — Student Quiz",

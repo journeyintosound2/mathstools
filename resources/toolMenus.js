@@ -204,6 +204,22 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-5/number/surds/",
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: √ with both squares inside the root, x² for each side"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/any-triangle/?tab=5",
@@ -896,6 +912,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
+    "label": "Squares on the Sides: Pythagoras' Theorem",
+    "small": "The hypotenuse, the squares on the sides, the cut-and-move proof, find a side, the converse and triads"
+  },
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/?p=box": {
+    "label": "Pythagoras twice in a box",
+    "small": "Opens Squares on the Sides on the longest rod in a box: the floor's diagonal, then the triangle standing up"
+  },
   "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": {
     "label": "One Ratio, Two Angles: Exact Values and Trigonometric Equations",
     "small": "Special triangles, partner angles, exact values anywhere, and solving 0° to 360°"
