@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "c8a0129088",
+ "version": "ef141703e8",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1352,6 +1352,8 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry/trb/quiz.js",
   "online-quizzes/stage-5/measurement-space/trigonometry/trc/quiz.css",
   "online-quizzes/stage-5/measurement-space/trigonometry/trc/quiz.js",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trd/quiz.css",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trd/quiz.js",
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-a-side.html",
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-find-an-angle.html",
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-a-mixed.html",
@@ -1363,6 +1365,10 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-c-area-which-rule.html",
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-c-mixed.html",
   "online-quizzes/stage-5/measurement-space/trigonometry/trig-c-sine-cosine.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html",
+  "online-quizzes/stage-5/measurement-space/trigonometry/trig-d-unit-circle-graphs.html",
   "online-quizzes/stage-5/measurement-space/volume-a.html",
   "online-quizzes/stage-5/measurement-space/volume-b.html",
   "online-quizzes/stage-5/number/commission-piecework-royalties-quiz/quiz.css",

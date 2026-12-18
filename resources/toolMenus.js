@@ -928,6 +928,30 @@ window.MMT_MENU_TEXT = {
     "label": "Same shape",
     "small": "Opens on the Same shape tab: MA5-GEO-C-01"
   },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-unit-circle-graphs.html": {
+    "label": "The Unit Circle and Graphs",
+    "small": "The point (cos θ, sin θ), signs, related angles, the three graphs, m = tan θ"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html": {
+    "label": "Exact Values",
+    "small": "The special triangles, then 30°, 45° and 60° in every quadrant: no calculator"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html": {
+    "label": "Trigonometric Equations",
+    "small": "Click every solution, then type them: exact, calculator, one step first, two triangles"
+  },
+  "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html": {
+    "label": "Trigonometry D: Mixed",
+    "small": "The unit circle, exact values and equations together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/unit-circle-trig.html?types=D,E,F,G,J": {
+    "label": "Worksheet creator: exact values and equations",
+    "small": "Special triangles, exact values, partner angles, solve 0° to 360°, two answers in a triangle"
+  },
+  "/worksheet-creators/stage-5/measurement-space/unit-circle-trig.html?types=J": {
+    "label": "Worksheet creator: two answers in a triangle",
+    "small": "Both values of an angle from its sine, one or two triangles, the area rule backwards"
+  },
   "/online-quizzes/stage-5/measurement-space/trigonometry/trig-c-3d.html": {
     "label": "Trigonometry in 3D",
     "small": "Find the triangle, the first length kept exact, Pythagoras twice, angles with the floor, towers"
@@ -1794,7 +1818,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-5/measurement-space/unit-circle-trig.html": {
     "label": "Worksheet creator",
-    "small": "Signs, related angles, exact values, equations, applications"
+    "small": "Signs, related angles, special triangles, exact values, equations, applications"
   },
   "/worksheet-creators/stage-5/number/commission-piecework-royalties.html": {
     "label": "Worksheet creator",

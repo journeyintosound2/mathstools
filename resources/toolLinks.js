@@ -5785,8 +5785,40 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet creator",
       url: "/worksheet-creators/stage-5/measurement-space/unit-circle-trig.html",
       ideas: ["unit-circle", "trig-equations"],
-      note: "Differentiated A4 worksheets: read the unit circle, signs by quadrant, related angles, exact values (and Spicy expressions), complementary and supplementary angles, solve 0° to 360° (exact, two-step and calculator), read the sine and cosine graphs, worded problems from the tool (Ferris wheel, the tide at Coffs Harbour, a pendulum, hours of daylight) and spot the mistake. Sweet to Spicy ladder, answer key with reasons.",
+      note: "Differentiated A4 worksheets, Sweet to Spicy: read the unit circle, signs by quadrant, related angles, the special triangles (the missing side, then sin, cos and tan of 30°, 45° and 60°; draw it; exact sides of a bigger triangle), exact values (and Spicy expressions), partner angles (90° − A, 180° − A, tan(180° − A) = −tan A), solve 0° to 360° (exact, two-step and calculator), read the graphs, the tool's applications, two answers in a triangle (sin B = sin(180° − B), can the obtuse angle fit, the sine rule with one, two or no triangles, the area rule backwards; off until ticked), spot the mistake and fluency. Unit circles to draw on, an answer key with the working drawn in.",
       tags: ["worksheet", "worksheet creator", "printable", "unit circle", "trigonometric ratios", "related angle", "exact values", "trig equations", "solve for theta", "sine graph", "cosine graph", "worded problems", "ferris wheel", "tide", "pendulum", "daylight", "applications", "differentiated", "answer key", "stage 5"]
+    },
+    {
+      title: "The Unit Circle and Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-unit-circle-graphs.html",
+      ideas: ["unit-circle"],
+      note: "Ten questions, Sweet to Spicy: read sin θ, cos θ and tan θ off the point (cos θ, sin θ), the sign in each quadrant, related angles, angles past 360° and negative angles, the graphs of y = sin x, y = cos x and y = tan x, sin(180° − A) = sin A, and the gradient m = tan θ. The teaching tool's model beside the question at Sweet and Mild. Saves to the student dashboard.",
+      tags: ["quiz", "unit circle", "trigonometric ratios", "signs of trig ratios", "quadrants", "ASTC", "related angle", "reference angle", "negative angles", "angles past 360", "sine graph", "cosine graph", "tangent graph", "gradient", "m = tan theta", "stage 5", "path", "trigonometry d"]
+    },
+    {
+      title: "Exact Values — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html",
+      ideas: ["unit-circle", "trig-equations"],
+      note: "Ten questions, Sweet to Spicy, no calculator: the special triangles, then the exact values of sin, cos and tan at 30°, 45°, 60° and the axes (cards at Sweet and Mild, typed with a √ key at Medium and Spicy), any multiple of 30° or 45° from the related angle and the sign, the angle from its exact value, sin A = cos(90° − A), and spot the mistake. Saves to the student dashboard.",
+      tags: ["quiz", "exact values", "exact trigonometric ratios", "special triangles", "surds", "root 2", "root 3", "related angle", "complementary angles", "no calculator", "stage 5", "path", "trigonometry d"]
+    },
+    {
+      title: "Trigonometric Equations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html",
+      ideas: ["trig-equations"],
+      note: "Ten questions, Sweet to Spicy: click every solution on the unit circle (Sweet and Mild), how many solutions and which quadrants, then type every angle from 0° to 360° for sin θ = k, cos θ = k and tan θ = k (exact and with the calculator), one step first (2 sin θ + 1 = 0), and the sine rule's ambiguous case: two triangles, one or none. Saves to the student dashboard.",
+      tags: ["quiz", "trigonometric equations", "solve for theta", "0 to 360", "one ratio two angles", "quadrants", "exact values", "calculator", "ambiguous case", "two triangles", "sine rule", "stage 5", "path", "trigonometry d"]
+    },
+    {
+      title: "Trigonometry D: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html",
+      ideas: ["unit-circle", "trig-equations"],
+      note: "Ten questions taken in turn from The Unit Circle and Graphs, Exact Values and Trigonometric Equations quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "unit circle", "exact values", "trigonometric equations", "stage 5", "path", "trigonometry d"]
     }
   ],
 
