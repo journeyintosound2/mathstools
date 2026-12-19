@@ -61,7 +61,7 @@ units, a recurring scale factor rounded where a fraction is asked); every known 
 * **Scale Drawings:** what 1 : 200 means; read a scale bar; **measure a plan with the ruler** (Sweet and Mild only): a 10 cm
   ruler drawn to the plan's own scale — drag its body, turn it with the knob that hangs below its middle (snaps flat within
   9°), R / Shift+R quarter turns, arrows 1 mm, Shift + arrows 1 cm; it snaps its 0 to a line's end. The measured length is
-  accepted within 1 mm, and the real length is marked against what the student measured. Plan to real life and back; change
+  accepted within 2 mm (Jeff, 19 Dec), and the real length is marked against what the student measured. Plan to real life and back; change
   the units; a scale as a ratio in the same units; find the scale; which drawing is bigger; choose a scale that fits the
   page; real areas from a plan (Spicy); spot the mistake. 1 : 100 only at Sweet (and for measuring), so answers are never
   just the question's own number.
@@ -87,7 +87,7 @@ shadows. Real lengths on the paper are exact to two decimal places (4.375 m is n
   fixed, the save payload's keys and tags; no page or card scroll; 390 wide with no sideways scroll.
 * Models stepped to their stop for 183 items: no answer shown early.
 * 20 interaction checks: the ruler (drag, snap to a line's end, lies along the line, knob turns and snaps flat, R, arrows,
-  1 mm off accepted), cm-for-m nudge, grid keyboard and slip message, statement typing and Backspace, rounded recurring k
+  2 mm off accepted), cm-for-m nudge, grid keyboard and slip message, statement typing and Backspace, rounded recurring k
   nudge, the Medium gate and model use recorded, Show me stops short.
 * Worksheet: 14 configurations (levels × density × answer space × colour, every section on, key on): nothing past a page
   or card, no key on student pages, key count = paper count; PDF pages = preview; 390 wide.

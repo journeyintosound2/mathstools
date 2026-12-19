@@ -9,7 +9,7 @@
 
   Content:
     - formal congruence proofs (SSS, SAS, AAS, RHS) set out with reasons
-    - similarity proofs (AA with parallel lines, SAS ratios), then using the
+    - similarity proofs (AAA with parallel lines, SAS ratios), then using the
       result to find a length
     - proving properties of special quadrilaterals: parallelogram diagonals
       bisect each other, opposite angles equal, rhombus diagonals meet at
@@ -138,13 +138,13 @@ function proveSimilarQuestion() {
     prompt: "DE ∥ BC. x is the length of BC.",
     diagram: geo(cfg),
     subparts: [
-      { label: "(a)", prompt: "Prove that △ADE ||| △ABC.", marks: 2, answer: "∠A is common; ∠ADE = ∠ABC (corresponding angles, DE ∥ BC); ∴ △ADE ||| △ABC (AA, equiangular).", working: [] },
+      { label: "(a)", prompt: "Prove that △ADE ||| △ABC.", marks: 2, answer: "∠A is common; ∠ADE = ∠ABC (corresponding angles, DE ∥ BC); ∠AED = ∠ACB (corresponding angles, DE ∥ BC); ∴ △ADE ||| △ABC (AAA, equiangular).", working: [] },
       { label: "(b)", prompt: "Find x.", marks: 2, answer: `x = ${bc}`, working: [`BC/DE = AB/AD (matching sides of similar triangles)`, `x/${DE} = ${AB}/${AD}`, `x = ${bc}`] }
     ],
-    answer: `(a) AA; (b) x = ${bc}`,
+    answer: `(a) AAA; (b) x = ${bc}`,
     working: [],
     space: SPACE_SIZES.SMALL,
-    tags: ["similarity", "AA"]
+    tags: ["similarity", "AAA"]
   });
 }
 

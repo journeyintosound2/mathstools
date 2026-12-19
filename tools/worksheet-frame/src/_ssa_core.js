@@ -3520,11 +3520,11 @@ function dMeasure(level){
   /* the plan is the workspace: it gets the whole card (no model beside; the reason comes with the answer) */
   const it = MULTI({ cat:"sd-measure",
     q:`Drag the ruler onto the ${w} and measure <b>${g.e.name}</b> (the pink line). The scale is ${ratioText(n)}. How long is it in real life?`,
-    ans:[L, rt.v], labs:[`On the ${w}`, "In real life"], units:["cm", rt.u], tol:[.1, null],
+    ans:[L, rt.v], labs:[`On the ${w}`, "In real life"], units:["cm", rt.u], tol:[.2, null],   /* Jeff (19 Dec): within 2 mm */
     slips:[[{ x:L + 1, msg:`Put the 0 of the ruler (not its end) at one end of the pink line.` }, { x:L - 1, msg:`Put the 0 of the ruler at one end of the pink line, and read the mark at the other end.` }], us.out],
     nudges:[[], us.nud], chk:[null, (x, vals) => {
       const m = vals[0];
-      if(m != null && Math.abs(m - L) <= .1 + 1e-9 && Math.abs(x - conv(m)) <= 1e-6 * Math.max(1, x)) return true;
+      if(m != null && Math.abs(m - L) <= .2 + 1e-9 && Math.abs(x - conv(m)) <= 1e-6 * Math.max(1, x)) return true;
       return null;
     }],
     why:() => `Measured: ${vs(L)} cm. ${ratioText(n)} means 1 cm on the ${w} stands for ${vs(n)} cm in real life, so ${vs(L)} × ${vs(n)} = ${vs(L * n)} cm` + (rt.u === "cm" ? "." : ` and ${toU(L * n, rt.u)}.`) });

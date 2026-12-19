@@ -197,7 +197,8 @@ window.MMT_SERIES = {
   "geometrical-figures": {
     "name": "Properties of Geometrical Figures",
     "tools": [
-      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/"
     ]
   },
   "multistage": {
@@ -210,6 +211,14 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/same-shape-any-size/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
@@ -934,6 +943,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": {
+    "label": "Enough to Be Sure: Congruent and Similar Triangles",
+    "small": "Slide, turn and flip; match and name; build from the facts to find SSS, SAS, AAS, RHS and AAA; which test?"
+  },
   "/interactive-tools/stage-5/measurement-space/same-shape-any-size/": {
     "label": "Same Shape, Any Size: Similar Figures and Scale",
     "small": "Same shape or not, enlargements, matching corners, find a side, scale drawings, areas and volumes"

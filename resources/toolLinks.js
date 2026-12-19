@@ -4784,6 +4784,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-GEO-P-01": [
     {
+      title: "Enough to Be Sure: Congruent and Similar Triangles",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      ideas: ["congruence", "congruent-triangles", "similar-triangles"],
+      note: "Five tabs. Move it on top: slide, turn and flip one figure onto another (triangles, quadrilaterals, look-alikes that miss, circles by their radii), then do it yourself by dragging. Match and name: the matching corners, sides and angles of congruent figures, a statement with the corners in matching order, and an enlargement for similar. Enough for congruent? and Enough for similar?: build the triangle from the facts with a ruler, protractor and compass (drag the pencil round to draw each arc) and see whether only one triangle fits, which establishes SSS, SAS, AAS and RHS (and AAA, SSS, SAS, RHS for similar), with SSA and AAA as the facts that are not enough. Which test?: two triangles apart, sharing a side, crossing lines or one inside the other; what is marked, what the figure tells us (vertically opposite, alternate and corresponding angles, a common side), the test, the statement, then a side or angle.",
+      tags: ["congruent", "congruence", "congruent triangles", "similar triangles", "similarity tests", "SSS", "SAS", "AAS", "RHS", "AAA", "SSA", "translation", "rotation", "reflection", "compass", "construction", "matching order", "stage 5", "path"]
+    },
+    {
       title: "Same Shape, Any Size (Areas and volumes tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/same-shape-any-size/?tab=6",

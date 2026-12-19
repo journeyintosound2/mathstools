@@ -12,7 +12,7 @@
       and AAA do not prove congruence
     - writing congruence and similarity statements with vertices in
       matching order; using them to find unknown sides and angles
-    - similarity tests: SSS (sides in proportion), SAS, AA (equiangular), RHS
+    - similarity tests: SSS (sides in proportion), SAS, AAA (equiangular), RHS
     - numerical angle problems with reasons: isosceles triangles, parallel
       lines, angle sums of triangles and polygons, exterior angles
 
@@ -150,7 +150,7 @@ function notATestQuestion() {
 }
 
 function similarityTestQuestion() {
-  const test = choice(["SSS", "SAS", "AA", "RHS"]);
+  const test = choice(["SSS", "SAS", "AAA", "RHS"]);
   const k = choice([1.5, 2]);
   const rh = test === "RHS";
   const A = rh ? 90 : randInt(45, 70); const B = randInt(40, 60);
@@ -162,16 +162,16 @@ function similarityTestQuestion() {
   const len = sides.map(([a, b]) => Math.max(2, L(a, b)));
   if (test === "SSS") sides.forEach(([a, b, c, d], i) => { cfg.sideLabels.push({ from: a, to: b, text: String(len[i]) }, { from: c, to: d, text: String(len[i] * k) }); });
   if (test === "SAS") { [0, 2].forEach(i => { const [a, b, c, d] = sides[i]; cfg.sideLabels.push({ from: a, to: b, text: String(len[i]) }, { from: c, to: d, text: String(len[i] * k) }); }); cfg.angles.push({ at: "A", from: "B", to: "C", label: `${A}°` }, { at: "P", from: "Q", to: "R", label: `${A}°` }); }
-  if (test === "AA") cfg.angles.push({ at: "A", from: "B", to: "C", label: `${A}°` }, { at: "B", from: "C", to: "A", label: `${B}°` }, { at: "P", from: "Q", to: "R", label: `${A}°` }, { at: "Q", from: "R", to: "P", label: `${B}°` });
+  if (test === "AAA") cfg.angles.push({ at: "A", from: "B", to: "C", label: `${A}°` }, { at: "B", from: "C", to: "A", label: `${B}°` }, { at: "P", from: "Q", to: "R", label: `${A}°` }, { at: "Q", from: "R", to: "P", label: `${B}°` });
   if (rh) { cfg.angles.push({ at: "A", from: "B", to: "C", right: true }, { at: "P", from: "Q", to: "R", right: true }); [1, 0].forEach(i => { const [a, b, c, d] = sides[i]; cfg.sideLabels.push({ from: a, to: b, text: String(len[i]) }, { from: c, to: d, text: String(len[i] * k) }); }); }
   return q({
     type: "similarity-test", marks: 1,
     prompt: "Which test shows that the triangles are similar?",
     diagram: { ...geo(cfg), notToScale: true },
     answer: test,
-    working: [{ SSS: `All three pairs of sides are in the ratio ${k}.`, SAS: `Two pairs of sides in the ratio ${k}, with equal included angles.`, AA: "Two pairs of equal angles (equiangular).", RHS: `Right angles, and the hypotenuses and one other pair of sides are in the ratio ${k}.` }[test]],
+    working: [{ SSS: `All three pairs of sides are in the ratio ${k}.`, SAS: `Two pairs of sides in the ratio ${k}, with equal included angles.`, AAA: "Two pairs of angles are equal, so the third pair is too (the angles of a triangle add to 180°): the triangles are equiangular.", RHS: `Right angles, and the hypotenuses and one other pair of sides are in the ratio ${k}.` }[test]],
     space: SPACE_SIZES.SMALL,
-    mcDistractors: ["SSS", "SAS", "AA", "RHS"].filter(t => t !== test),
+    mcDistractors: ["SSS", "SAS", "AAA", "RHS"].filter(t => t !== test),
     tags: ["similarity", "tests"]
   });
 }
