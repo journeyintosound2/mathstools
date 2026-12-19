@@ -1030,6 +1030,26 @@ window.MMT_MENU_TEXT = {
     "label": "Sine, Cosine and Area Rules",
     "small": "Printable worksheets with an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-5/measurement-space/same-shape-any-size/similar-figures.html": {
+    "label": "Similar Figures",
+    "small": "Same shape?, enlarge from a centre, the angles stay, match the corners, the similarity statement"
+  },
+  "/online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-factor.html": {
+    "label": "Scale Factor and Missing Sides",
+    "small": "The scale factor from matching sides, multiply or divide to find x, shadows, nested and crossed triangles"
+  },
+  "/online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-drawings.html": {
+    "label": "Scale Drawings",
+    "small": "What 1 : 200 means, scale bars, measure a plan with a ruler, real and drawn lengths, choose a scale"
+  },
+  "/online-quizzes/stage-5/measurement-space/same-shape-any-size/mixed.html": {
+    "label": "Similar Figures and Scale: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/same-shape-any-size.html": {
+    "label": "Similar Figures and Scale Drawings",
+    "small": "Printable worksheets with grid paper, a true-size plan and an answer key, Sweet to Spicy"
+  },
   "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html": {
     "label": "The Hypotenuse and the Theorem",
     "small": "Click the hypotenuse, the squares on the sides, the cut-and-move puzzle, the theorem in symbols and words"

@@ -4726,6 +4726,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["similar triangles", "similar figures", "scale factor", "enlargement", "ratio of sides", "trigonometry", "stage 5"]
     },
     {
+      title: "Similar Figures — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/same-shape-any-size/similar-figures.html",
+      ideas: ["similar-properties"],
+      note: "Ten questions, Sweet to Spicy, from the Same Shape, Any Size teaching tool: which copy of a photo is the same shape (multiply, don't add), are all squares (rectangles, circles, rhombuses) similar, enlarge a shape from a centre on a grid (click where the corners go), the scale factor and the angles of an enlargement, match the corners of two similar figures turned and flipped, write the similarity statement with the corners in matching order, is it similar?, and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "similar figures", "similarity", "enlargement", "centre of enlargement", "scale factor", "matching angles", "similarity statement", "stage 5"]
+    },
+    {
+      title: "Scale Factor and Missing Sides — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-factor.html",
+      ideas: ["scale-factors", "similar-properties"],
+      note: "Ten questions, Sweet to Spicy, from the Same Shape, Any Size teaching tool: is x bigger or smaller, the scale factor from a pair of matching sides (whole numbers, decimals and fractions, enlargements and reductions), a missing side on the bigger figure (multiply) or the smaller one (divide), which calculation finds x, circles, shadows, nested and crossed triangles, a ramp and a photo, working backwards, and spot the mistake (adding the difference instead). A frame for each step at Sweet. The tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "scale factor", "missing side", "similar triangles", "nested triangles", "shadows", "ratio", "stage 5"]
+    },
+    {
+      title: "Scale Drawings — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-drawings.html",
+      ideas: ["scale-factors"],
+      note: "Ten questions, Sweet to Spicy, from the Same Shape, Any Size teaching tool: what a scale like 1 : 200 means, read a scale bar, measure a plan with an on-screen ruler students drag and turn (Sweet and Mild), real lengths from a plan and lengths on a plan from real life, change the units, write a scale as a ratio, find the scale, choose a scale to fit the page, maps in kilometres, real areas from a plan, and spot the mistake. Saves to the student dashboard.",
+      tags: ["quiz", "scale drawings", "scale", "plans", "maps", "scale bar", "ruler", "measure", "units", "stage 5"]
+    },
+    {
+      title: "Similar Figures and Scale: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/same-shape-any-size/mixed.html",
+      ideas: ["similar-properties", "scale-factors"],
+      note: "Ten questions taken in turn from the Similar Figures, Scale Factor and Missing Sides and Scale Drawings quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "similar figures", "scale factor", "scale drawings", "stage 5"]
+    },
+    {
+      title: "Similar Figures and Scale Drawings — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/same-shape-any-size.html",
+      ideas: ["similar-properties", "scale-factors"],
+      note: "Printable, Sweet to Spicy, from the Same Shape, Any Size teaching tool, with an answer key that gives the reasons: same shape? (multiply, don't add), always similar?, enlarge a shape from a centre on printed grid paper (the key draws the image), the scale factor and the angles, match the corners and write the similarity statement, find x (a frame for each step at Sweet), in context (shadows, nested and crossed triangles, photos, circles), measure a plan printed true to size with a ruler, scale drawings, spot the mistake, and (off by default) areas and volumes of similar figures for Path and fluency.",
+      tags: ["worksheet generator", "printable", "similar figures", "enlargement", "scale factor", "missing side", "similarity statement", "scale drawings", "plans", "ruler", "stage 5"]
+    },
+    {
       title: "Properties of Geometrical Figures A: Similar Figures and Scale",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-a.html",

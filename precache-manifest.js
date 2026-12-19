@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "1aa20dc0b4",
+ "version": "9c75bcb283",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1350,6 +1350,12 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/magnitude/nmq/quiz.js",
   "online-quizzes/stage-5/measurement-space/magnitude/rounding-significant-figures.html",
   "online-quizzes/stage-5/measurement-space/magnitude/scientific-notation.html",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/mixed.html",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-drawings.html",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-factor.html",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/sfq/quiz.css",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/sfq/quiz.js",
+  "online-quizzes/stage-5/measurement-space/same-shape-any-size/similar-figures.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-a.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-b.html",
   "online-quizzes/stage-5/measurement-space/trigonometry-c.html",
@@ -1716,6 +1722,7 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/introduction-to-networks/index.html",
   "worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
   "worksheet-creators/stage-5/measurement-space/rounding-significant-figures.html",
+  "worksheet-creators/stage-5/measurement-space/same-shape-any-size.html",
   "worksheet-creators/stage-5/measurement-space/scientific-notation.html",
   "worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html",
   "worksheet-creators/stage-5/measurement-space/trigonometry-a/index.html",
