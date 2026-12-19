@@ -1,0 +1,2800 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All the Way Round: Angles in Polygons | Mills Maths Tools</title>
+  <meta name="description" content="Angles in polygons for Stage 5 (Path), and the angle sums of triangles and quadrilaterals for Stage 4: cut a polygon into triangles to find its angle sum, (n − 2) × 180°; walk all the way round to see that the exterior angles add to 360°; find the angles of regular polygons and work backwards to the number of sides; and reason out unknown angles and sides step by step, with a reason for every step." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ================= shared pieces (from Simplifying Algebraic Fractions / Real Numbers) ================= */
+    :root{ --nm:#92400e; --nmF:#fde68a; --nmS:#d97706; --l1:#4c1d95; --l1F:#ddd6fe; --l1S:#7c3aed; --l2:#134e4a; --l2F:#99f6e4; --l2S:#0d9488;
+      --f1:#1d4ed8; --f2:#c2410c; --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --misT:rgba(220,38,38,.09); --one:#16a34a; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .c1{ color:var(--f1); } .c2{ color:var(--f2); }
+
+    /* maths in HTML */
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .sp{ font-size:.62em; position:relative; top:-.6em; line-height:0; margin-left:.12em; }
+    i.lv + .sp{ margin-left:.16em; }
+    .nw{ white-space:nowrap; }
+    .wexp{ display:inline; }
+    .op{ margin:0 .2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+    .fr.sm{ font-size:.8em; }
+    .fx{ display:inline-block; border-radius:.2em; padding:0 .02em; transition:opacity .3s ease; }
+    .fx.cut{ opacity:.5; background:linear-gradient(to top right, transparent calc(50% - .055em), var(--one) calc(50% - .055em), var(--one) calc(50% + .055em), transparent calc(50% + .055em)); }
+    .tms{ margin:0 .14em; color:var(--line-soft); font-weight:700; }
+    .mk{ font-family:var(--uiFont); font-size:.6em; font-weight:900; padding:.12em .42em; border-radius:.5em; margin-left:.5em; white-space:nowrap; vertical-align:middle; }
+    .mk.c1{ background:#dbeafe; } .mk.c2{ background:#ffedd5; } .mk.cG{ background:#dcfce7; }
+    .mul{ font-size:.92em; }
+
+    /* board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1500px,95vw); height:min(86vh,860px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; }
+    .workCard.lensOn .wNote{ align-self:center; }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:nowrap; max-width:none; }
+    .workCard.lensOn:focus{ outline:none; }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.5em 0 0; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%;
+      transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .eq{ display:inline-block; width:.95em; color:var(--line-soft); flex:0 0 auto; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.ansL .eq{ color:var(--ans); }
+    .wl.misL{ color:var(--mis); }
+    .wl.misL .eq{ color:var(--mis); }
+    .wl.misL.past{ opacity:.42 !important; text-decoration:line-through; text-decoration-thickness:.06em; }
+    .wl.noteL{ font-family:var(--uiFont); font-size:.56em; font-weight:850; color:var(--muted); padding-top:0; padding-bottom:.3em; }
+    .wl.noteL .lv{ font-size:1.15em; color:var(--ink); }
+    .wNote{ font-family:var(--uiFont); font-size:.78rem; font-weight:800; color:var(--ans); margin:.6em 0 0 .45em; line-height:1.35; }
+    .wNote .lv{ font-size:1.12em; }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; }
+    .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .bHint .mx{ font-family:var(--mathFont); color:var(--ink); white-space:nowrap; }
+    .bHint .fr{ font-family:var(--mathFont); font-size:.92em; color:var(--ink); line-height:1.02; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question, and test it with numbers */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; }
+    .ownBtn .lv{ font-size:1.12em; }
+    .ownBtn span{ white-space:nowrap; }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    #testBtn.on{ border-color:#0d9488; background:#f0fdfa; color:#0f766e; }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .topRight #testBtn.on > span{ display:inline; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .ownBtn:hover, .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:380px; background:#fff; border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.9rem; color:var(--ink); }
+    .ownPop input{ width:100%; height:46px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-family:var(--mathFont);
+      font-weight:700; font-size:1.3rem; color:var(--ink); }
+    .ownPop input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownPop input.bad{ border-color:var(--red); animation:shake .3s; }
+    .ownEx{ display:flex; flex-wrap:wrap; gap:6px; }
+    .ownEx .chipBtn{ font-family:var(--mathFont); font-weight:700; font-size:.95rem; padding:4px 9px; }
+    .ownPop .msg{ font-size:.78rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px;
+      background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; }
+    @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(760px,100%); }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45);
+      border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--nmS),var(--l1S),var(--l2S),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(135deg,var(--l1S),var(--l2S)); box-shadow:0 8px 18px rgba(124,58,237,.3); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; }
+    .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px;
+      background:#f5f3ff; color:var(--l1); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:clamp(2.2rem,6vw,3.7rem); line-height:1.1; }
+    .qSlot .op{ margin:0 .3em; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qNote .lv{ color:var(--ink); font-size:1.15em; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px;
+      font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer;
+      background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qFly{ position:fixed; left:0; top:0; z-index:36; transform-origin:0 0; font-family:var(--mathFont); font-weight:700; color:var(--ink);
+      line-height:1.1; pointer-events:none; will-change:transform; white-space:nowrap; }
+    .qFly[hidden]{ display:none; }
+    .qFly .op{ margin:0 .3em; }
+    @media (max-width:980px){
+      .boardMain{ flex:none; }
+      .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; }
+      .workCard{ flex:none; }
+    }
+    @media (max-width:700px){
+      .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(280px,86vw,440px); }
+    }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; }
+      .qTag{ display:none; } .ownPop{ width:min(380px,92vw); right:auto; left:50%; transform:translateX(-50%); } .testPop{ position:fixed; left:3vw; right:3vw; top:auto; bottom:10px; width:auto; transform:none; max-height:72vh; } }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.lbl{ letter-spacing:.06em; text-transform:uppercase; font-weight:900; }
+
+    .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
+    .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
+    .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+    /* align-self:baseline: the radicand gives the radical its baseline (the svg has none, so without it the
+       whole radical sat on the svg's bottom edge and the radicand rose by its own descent) */
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; align-self:baseline; }
+    .rad .rx .sp{ top:-.45em; }
+    .rad .rix{ font-size:.52em; align-self:flex-start; margin:.1em -.34em 0 0; position:relative; z-index:1; }
+    .qc{ margin-right:.18em; }
+    .bHint .rad{ font-family:var(--mathFont); }
+
+
+    /* ================= Squares on the Sides (2026-12-18) ================= */
+    :root{ --sa:#2563eb; --saD:#1d4ed8; --sb:#ea580c; --sbD:#c2410c; --sc:#7c3aed; --scD:#6d28d9; --unk:#db2777; --ans:#15803d; }
+    .cA{ color:var(--saD); } .cB{ color:var(--sbD); } .cC{ color:var(--scD); } .cUnk{ color:var(--unk); }
+    .boardWrap{ position:relative; background:linear-gradient(180deg,#f8fbff 0%,#fff 60%); }
+    #board{ display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden; }
+    #board .mt{ font-family:var(--mathFont); font-weight:var(--mathWeight,600); }
+    #board .ui{ font-family:var(--uiFont); font-weight:800; }
+    #board text.halo{ paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+    .boardWrap.grab{ cursor:grab; } .boardWrap.grabbing{ cursor:grabbing; } .boardWrap.pointer{ cursor:pointer; }
+    .wl .wt{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); margin-left:.45em; }
+    .wl .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.25em; }
+    .bHint .num{ font-family:var(--mathFont); color:var(--ink); }
+    .num{ font-family:var(--mathFont); }
+    #board text.it{ font-style:italic; }
+
+    /* things on top of the board */
+    .bOv{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .bOv > .ov{ position:absolute; transition:none; }
+    .bOv > .ov.on{ pointer-events:auto; }
+    .ovRow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
+    .ovAsk{ font-weight:900; color:var(--ink); font-size:.95rem; margin-right:4px; }
+    .ovChip{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:7px 13px; font-weight:900; font-size:.86rem;
+      cursor:pointer; box-shadow:0 3px 10px rgba(15,23,42,.08); transition:.15s ease; white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; gap:.35em; font-family:var(--uiFont); }
+    .ovChip:hover{ border-color:var(--sc); color:#5b21b6; background:#f5f3ff; }
+    .ovChip.pick{ border-color:var(--unk); background:#fdf2f8; color:#9d174d; }
+    .ovChip.ok{ border-color:#16a34a; background:#dcfce7; color:#166534; }
+    .ovChip.no{ border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+    .ovChip.on{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ovChip.go{ border-color:var(--blue); background:var(--blue); color:#fff; }
+    .ovChip.go:hover{ background:var(--blue-dark); color:#fff; }
+    .ovChip[disabled]{ opacity:.45; cursor:not-allowed; }
+    .ovChip .num{ font-weight:700; }
+    .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.6em .9em; }
+    .ovNote{ font-weight:850; color:var(--muted); font-size:.85rem; font-family:var(--uiFont); }
+    .ovNote.good{ color:#166534; } .ovNote.bad{ color:#991b1b; }
+    .ovBig{ font-family:var(--mathFont); font-weight:700; color:var(--ink); line-height:1.35; }
+    .ovBig .op{ margin:0 .28em; }
+    .ovRange{ width:100%; accent-color:var(--sc); margin:.35em 0 .1em; }
+    .ovLabs{ display:flex; justify-content:space-between; font-family:var(--uiFont); font-weight:850; font-size:.72em; color:var(--muted); }
+
+    /* bars: a² + b² against c² */
+    .cmpRow{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.3em .55em; margin-top:.35em; }
+    .cmpLab{ font-family:var(--mathFont); font-weight:700; white-space:nowrap; }
+    .cmpBar{ height:1em; border-radius:.3em; background:#f1f5f9; position:relative; overflow:hidden; min-width:6em; }
+    .cmpBar > i{ position:absolute; top:0; bottom:0; left:0; border-radius:.3em; }
+    .cmpBar > i.ia{ background:rgba(37,99,235,.55); } .cmpBar > i.ib{ background:rgba(234,88,12,.55); } .cmpBar > i.ic{ background:rgba(124,58,237,.6); }
+    .cmpVal{ font-family:var(--mathFont); font-weight:700; white-space:nowrap; text-align:right; }
+    .verdict{ margin-top:.45em; font-family:var(--uiFont); font-weight:900; font-size:.86em; }
+    .verdict.eq{ color:#166534; } .verdict.ne{ color:#9a3412; }
+
+    /* squares between: 36 < 41 < 49 */
+    .btw{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; white-space:nowrap; }
+    .btw .lt{ color:var(--line-soft); margin:0 .3em; }
+
+    /* calculator keys, drawn like the MMT-100AU's */
+    .kc{ display:inline-grid; place-items:center; min-width:1.55em; height:1.5em; padding:0 .34em; margin:.06em .05em; border-radius:.34em; font-family:var(--uiFont); font-style:normal;
+      font-weight:850; font-size:.74em; line-height:1; color:#fff; background:linear-gradient(#42577d,#2a3a5e 55%,#1f2c49); box-shadow:0 .12em 0 #121d38; vertical-align:.1em; white-space:nowrap; }
+    .kc.d{ color:#0f172a; background:linear-gradient(#fff,#e6edf7); box-shadow:0 .12em 0 #aab8cd, inset 0 0 0 1px #cbd5e1; }
+    .kc.eq{ background:linear-gradient(#3b82f6,#1d4ed8); box-shadow:0 .12em 0 #172f87; }
+    .keys{ display:inline-flex; flex-wrap:wrap; align-items:center; }
+    .lcdR{ display:inline-block; font-family:var(--mathFont); font-weight:700; background:linear-gradient(173deg,#f2f7ff,#dde9fb); color:#0b1b33; border:1px solid #c7d6ee;
+      border-radius:.3em; padding:.02em .45em; margin-left:.35em; white-space:nowrap; }
+    .kplay{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:999px; font:inherit; font-family:var(--uiFont); font-weight:900;
+      font-size:.6em; padding:.28em .75em; margin-left:.55em; cursor:pointer; white-space:nowrap; vertical-align:.15em; }
+    .kplay:hover{ background:#e0e7ff; border-color:#a5b4fc; }
+    .wl .keys{ font-size:.95em; }
+    .bHint .kc{ font-size:.8em; }
+
+    /* the calculator, docked beside the board */
+    .calcDock{ flex:0 0 auto; display:flex; flex-direction:column; margin-left:10px; min-height:0; }
+    .calcDock[hidden]{ display:none; }
+    .cdHead{ display:flex; align-items:center; gap:6px; font-size:.7rem; font-weight:900; color:var(--muted); padding:0 2px 5px; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; }
+    .cdHead span{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; }
+    .cdHead button{ appearance:none; border:none; background:#f1f5f9; border-radius:8px; min-width:26px; height:26px; cursor:pointer; font-weight:900; color:var(--muted); font-size:.95rem; }
+    .cdHead button:hover{ background:#e2e8f0; color:var(--ink); }
+    .calcDock iframe{ border:0; flex:1 1 auto; min-height:0; width:100%; background:transparent; border-radius:16px; }
+    #calcBtn.on{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    @media (max-width:980px){ .calcDock{ display:none !important; } }
+
+    /* the question card */
+    .qFig{ display:block; margin:.5em auto 0; width:min(380px,86%); height:auto; overflow:visible; }
+    .qFig text{ font-family:var(--mathFont); font-weight:700; }
+    .qSlot.word{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.12rem,2.5vw,1.65rem); line-height:1.32; }
+    .qSlot.word .num{ font-weight:700; }
+    .qAva{ background:linear-gradient(135deg,var(--sa),var(--sc)); box-shadow:0 8px 18px rgba(124,58,237,.3); }
+    .qBox::before{ background:linear-gradient(90deg,var(--sa),var(--sb),var(--sc),var(--ans)); }
+    .qTag{ background:#f5f3ff; color:var(--sc); }
+
+    /* the working: a small table */
+    .rt{ border-collapse:collapse; font-size:.82em; margin:.1em 0; }
+    .rt th{ font-family:var(--uiFont); font-weight:900; font-size:.62em; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; padding:.15em .55em; text-align:center; }
+    .rt td{ padding:.12em .55em; text-align:center; border-top:1px solid #e2e8f0; white-space:nowrap; }
+    .rt td.rh{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--muted); text-align:left; }
+    .rt td.hl{ background:#f5f3ff; }
+    .wl.tblL{ padding-top:.3em; padding-bottom:.3em; }
+    .wl.sentL{ font-family:var(--uiFont); font-size:.6em; font-weight:850; line-height:1.4; white-space:normal; max-width:100%; }
+    .wl.sentL .wx{ white-space:normal; }
+    .wl.sentL .lv, .wl.sentL .num{ font-size:1.12em; }
+
+    /* six tabs: one row on a laptop, three across on a phone */
+    .app.tightA .modeSwitch{ flex-wrap:nowrap; }
+    .app.tightA .modeBtn{ padding:6px 8px 6px 6px; gap:6px; font-size:.84rem; white-space:nowrap; }
+    .app.tightA .modeBtn small{ display:none; }
+    .app.tightA .modeBtn .sym{ width:24px; height:24px; }
+    .app.tightA #calcBtn > span{ display:none; }
+    .app.tightB .modeBtn .sym{ display:none; }
+    .app.tightB .modeBtn{ padding:7px 8px; }
+    @media (max-width:760px){
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .app.tightA .modeBtn{ white-space:normal; padding:6px 3px; font-size:.72rem; justify-content:center; }
+      .app.tightA .modeBtn .txt{ text-align:center; }
+      .app.tightB .modeBtn .sym{ display:none; }
+    }
+    .ownPop .ownLab{ font-size:.76rem; font-weight:900; color:var(--muted); letter-spacing:.02em; }
+    .ownGrid{ display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:center; }
+    .ownGrid select, .ownGrid .ownNum{ height:40px; border:1.5px solid var(--border); border-radius:10px; padding:0 10px; font-weight:850; font-size:.95rem; color:var(--ink); background:#fff; min-width:0; }
+    .ownGrid .ownNum{ font-family:var(--mathFont); font-weight:700; font-size:1.1rem; }
+    .ownGrid .ownNum:focus, .ownGrid select:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownGrid .three{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    .ownGrid label{ font-size:.82rem; font-weight:900; color:var(--line); white-space:nowrap; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(340px,110vw,560px); } }
+
+
+    /* ================= Same Shape, Any Size (2026-12-19) ================= */
+    :root{ --kT:#0d9488; --kTD:#0f766e; --p1:#1d4ed8; --p2:#c2410c; --p3:#6d28d9; --p4:#854d0e; }
+    .cK{ color:var(--kTD); } .p1{ color:var(--p1); } .p2{ color:var(--p2); } .p3{ color:var(--p3); } .p4{ color:var(--p4); }
+    i.lv.cK{ color:var(--kTD); } i.lv.cUnk{ color:var(--unk); }
+    .pt{ font-family:var(--mathFont); font-style:normal; font-weight:700; }
+    .ok, .no{ display:inline-block; font-family:var(--uiFont); font-weight:900; font-size:.56em; letter-spacing:.02em; padding:.16em .55em; border-radius:999px; margin-left:.45em; vertical-align:.18em; white-space:nowrap; line-height:1.2; }
+    .ok{ color:#166534; background:#dcfce7; } .no{ color:#991b1b; background:#fee2e2; }
+    .qAva{ background:linear-gradient(135deg,#0d9488,#2563eb); box-shadow:0 8px 18px rgba(13,148,136,.3); }
+    .qBox::before{ background:linear-gradient(90deg,#0d9488,#2563eb,#ea580c,var(--ans)); }
+    .qTag{ background:#f0fdfa; color:#0f766e; }
+    .qFig{ width:min(460px,94%); }
+    .typeTag.path{ background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; }
+    .ovRange{ accent-color:#0d9488; }
+    .ovChip:hover{ border-color:#0d9488; color:#0f766e; background:#f0fdfa; }
+    .ovLabs.pos{ position:relative; height:1.2em; display:block; }
+    .ovLabs.pos span{ position:absolute; top:0; transform:translateX(-50%); }
+    .ovLabs.pos span:first-child{ transform:none; }
+    .ovLabs.pos span:last-child{ transform:translateX(-100%); }
+    .famPick{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:.35em; }
+    .famPick .ovChip{ padding:4px 8px; font-size:.78em; box-shadow:none; white-space:normal; text-align:left; border-radius:9px; line-height:1.2; justify-content:flex-start; }
+    .stmt{ letter-spacing:.02em; }
+    .stmt .pt{ font-weight:700; }
+    .slot{ display:inline-block; min-width:1.05em; border-bottom:.08em solid var(--line-soft); margin:0 .04em; text-align:center; color:var(--unk); }
+    .slot.okS{ color:#15803d; border-color:#16a34a; } .slot.noS{ color:#dc2626; border-color:#dc2626; }
+    /* the ratio table */
+    .rtab{ border-collapse:collapse; font-family:var(--mathFont); font-weight:700; font-size:1.12em; margin-top:.3em; }
+    .rtab th{ font-family:var(--uiFont); font-weight:900; font-size:.56em; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:.1em .6em; }
+    .rtab th.c1{ color:var(--p1); } .rtab th.c2{ color:var(--p2); }
+    .rtab td{ padding:.18em .7em; text-align:center; border-top:1px solid #e2e8f0; white-space:nowrap; }
+    .rtab td.rh{ font-family:var(--uiFont); font-weight:850; font-size:.58em; color:var(--muted); text-align:left; }
+    .rtab td.ar{ border:none; padding-left:.3em; font-family:var(--uiFont); font-size:.66em; font-weight:900; color:var(--kTD); text-align:left; line-height:1.5; }
+    .rtab td.ar span{ display:block; white-space:nowrap; }
+    .rtab td.ar .down::before{ content:"↓ "; } .rtab td.ar .up::before{ content:"↑ "; color:var(--muted); }
+    .rtab td.ar .up{ color:var(--muted); }
+    .wl .rtab{ font-size:.82em; }
+    .rt.kt td, .rt.kt th{ font-family:var(--mathFont); font-weight:700; font-size:1em; text-transform:none; letter-spacing:0; color:var(--ink); }
+    .rt.kt th{ color:var(--muted); font-family:var(--uiFont); font-size:.62em; }
+    .dnl{ width:100%; height:auto; display:block; margin-top:.2em; }
+    .dnl text{ font-family:var(--mathFont); font-weight:700; }
+    .dnl text.u{ font-family:var(--uiFont); font-weight:850; }
+    .ovCard .rt{ font-size:.9em; }
+    .ownGrid .three{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+
+    /* ================= All the Way Round (2026-12-20) ================= */
+    .qAva{ background:linear-gradient(135deg,#0d9488,#2563eb); box-shadow:0 8px 18px rgba(13,148,136,.28); }
+    .qBox::before{ background:linear-gradient(90deg,#0d9488,#2563eb,#7c3aed,var(--ans)); }
+    .qTag{ background:#f0fdfa; color:#0f766e; }
+    .tt{ border-collapse:collapse; width:100%; font-family:var(--uiFont); font-size:.84em; }
+    .tt th{ text-align:left; font-weight:900; font-size:.82em; color:#0f766e; padding:.2em .35em; }
+    .tt td{ padding:.24em .35em; border-top:1px solid #e2e8f0; font-weight:750; color:var(--ink); line-height:1.25; }
+    .tt td.tn{ font-family:var(--mathFont); font-weight:800; white-space:nowrap; }
+    .tt tr.on td{ background:#f0fdfa; color:#0f766e; }
+    .tt tr.gen td{ background:#f5f3ff; color:#5b21b6; border-top:2px solid #ddd6fe; }
+    .liveBig{ font-family:var(--mathFont); font-weight:700; font-size:1.18em; margin-top:.2em; line-height:1.35; }
+    .liveBig b{ color:var(--ans); }
+    .ovBtns{ display:flex; flex-wrap:wrap; gap:.35em; margin-top:.55em; }
+    .ovTask{ font-family:var(--uiFont); font-weight:900; color:var(--unk); margin-left:.4em; }
+    .rsn{ font-family:var(--uiFont); font-weight:800; font-size:.96em; color:#5b21b6; background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:999px; padding:.28em .9em; }
+    .why{ display:block; font-family:var(--uiFont); font-weight:750; font-size:.66em; color:var(--muted); white-space:normal; margin:.05em 0 .1em; }
+    .wl.sentL{ font-size:.74em; }
+    .bHint .why, .ovCard .why{ display:inline; }
+    .bHint span > b ~ b{ margin-right:0; }
+    .ovCard .un, .qSlot .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.22em; }
+    .wx .un{ font-family:var(--uiFont); font-weight:800; font-size:.72em; color:var(--muted); margin-left:.22em; }
+    .ovBig.stmt{ display:inline-block; white-space:nowrap; }
+    .ovBig.stmt span{ display:inline; }
+    .ovRow .verdict{ margin:0; padding:.22em .75em; border-radius:999px; font-size:.95em; background:#dcfce7; }
+    .ovRow .verdict.ne{ background:#ffedd5; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">All the Way Round: Angles in Polygons</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="t1nRow"><span>Polygons</span>
+              <select id="t1nSel" aria-label="Which polygons"><option value="mix">Mixed (4 to 8 sides)</option><option value="34">Triangles and quadrilaterals</option><option value="58">5 to 8 sides</option><option value="912">9 to 12 sides</option></select>
+            </label>
+            <label class="sw" id="t1otherRow"><input type="checkbox" id="t1otherToggle" checked><span class="track"></span><span>Another way: a point inside</span></label>
+            <label class="selRow" id="t2nRow"><span>Polygons</span>
+              <select id="t2nSel" aria-label="Which polygons"><option value="mix">Mixed (3 to 7 sides)</option><option value="35">3 to 5 sides</option><option value="610">6 to 10 sides</option></select>
+            </label>
+            <label class="selRow" id="t3kRow"><span>Questions</span>
+              <select id="t3kSel" aria-label="Which questions"><option value="mix">Mixed</option><option value="fwd">Find the angles</option><option value="back">How many sides?</option><option value="can">Can it?</option></select>
+            </label>
+            <label class="selRow" id="t4famRow"><span>Figures</span>
+              <select id="t4famSel" aria-label="Which figures"><option value="mix">Mixed</option><option value="poly">Polygons</option><option value="tri">Triangles, quadrilaterals and parallel lines</option></select>
+            </label>
+            <label class="sw" id="t4whyRow"><input type="checkbox" id="t4whyToggle" checked><span class="track"></span><span>Choose each reason first</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle" checked><span class="track"></span><span>Predict first</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Cut it into triangles (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l3-11 9-2 5 8-7 7z"/><path d="M4 18L16 5M4 18l17-5" stroke-dasharray="2 2.2"/></svg></span>
+              <span class="txt">Cut it into triangles<small>(n − 2) × 180°</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Exterior angles (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h11l3-9"/><path d="M15 17h6" stroke-dasharray="2 2"/><path d="M19.5 14a4 4 0 0 0-2-2.7"/><circle cx="7" cy="9" r="2.4"/><path d="M8.8 7.4l1.4-1.2"/></svg></span>
+              <span class="txt">Exterior angles<small>all the way round: 360°</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Regular polygons (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/></svg></span>
+              <span class="txt">Regular polygons<small>360° ÷ n</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Reason it out (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 20l6-14 5 14"/><path d="M9.5 20a3 3 0 0 0-.8-2.3"/><path d="M4 9h4M5.5 7.5L8 9l-2.5 1.5"/></svg></span>
+              <span class="txt">Reason it out<small>a reason for every step</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green path" id="outTag" title="Path: angles in polygons">MA5-GEO-P-01</span>
+            <button class="ownBtn" id="calcBtn" type="button" aria-pressed="false" title="The scientific calculator (C)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>
+              <span>Calculator</span>
+            </button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Your own question (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own question</div>
+                <div class="ownGrid" id="ownGrid"></div>
+                <div class="ownEx" id="ownEx"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg"></div>
+                <button class="go" id="ownGo" type="button">Use this question</button>
+              </div>
+            </div>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="boardMain" id="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+            <div class="bOv" id="bOv"></div>
+          </div>
+          <div class="calcDock" id="calcDock" hidden>
+            <div class="cdHead"><span>MMT&#8209;100AU calculator</span>
+              <button id="cdPop" type="button" title="Open the calculator in its own window" aria-label="Open the calculator in its own window">&#8599;</button>
+              <button id="cdClose" type="button" title="Close the calculator (C)" aria-label="Close the calculator">&times;</button></div>
+            <iframe id="calcFrame" title="The MMT-100AU scientific calculator"></iframe>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <!--@STEPROW@-->
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The working" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle">The working</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge the working" title="Enlarge the working"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle">All the way round</span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−";
+
+  /* =====================================================================
+     MATHS (DOM-free): the geometry core (figures, enlargements, turns and flips, matching corners),
+     the pictures, the lattice shapes, the plans, and the questions. Later tools in the series
+     (Properties of Geometrical Figures) copy the geometry core; a quiz or worksheet can cut this section.
+     Model points are [x, y] with y up. A figure is a list of corners in order round the figure.
+     ===================================================================== */
+  const D2R = Math.PI / 180;
+  const sinD = a => Math.sin(a * D2R), cosD = a => Math.cos(a * D2R);
+  const acosD = x => Math.acos(clamp(x, -1, 1)) / D2R, atanD = x => Math.atan(x) / D2R;
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, rx = x => Math.round(x * 1e6) / 1e6;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places; a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x){
+    const r = Math.round(x * 100) / 100;
+    let t = isInt(r) ? String(Math.round(r)) : (Math.abs(r * 10 - Math.round(r * 10)) < 1e-9 ? r.toFixed(1) : r.toFixed(2));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, dp] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg ? MINUS : "") + g + (dp ? "." + dp : "");
+  }
+  const fx = (x, dp) => {
+    const t = Math.abs(x).toFixed(dp), [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (x < 0 && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  };
+  const calcShow = f => Number(f.toPrecision(10)).toString().replace("-", MINUS);
+  const numKeys = v => String(v).split("").map(c => c === "." ? "dot" : c);
+  const KEYCAP = { sqrt:["√"], sq:["x²"], cube:["x³"], shift:["SHIFT", "sh"], add:["+"], sub:["−"], mul:["×"], div:["÷"], eq:["=", "eq"], dot:["·", "d"], po:["("], pc:[")"], frac:["a/b"] };
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; };
+
+  /* ---------------- points ---------------- */
+  const add2 = (p, q) => [p[0] + q[0], p[1] + q[1]], sub2 = (p, q) => [p[0] - q[0], p[1] - q[1]], mul2 = (p, k) => [p[0] * k, p[1] * k];
+  const dot2 = (p, q) => p[0] * q[0] + p[1] * q[1], cross2 = (p, q) => p[0] * q[1] - p[1] * q[0];
+  const norm = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const cenOf = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  const rotP = (p, deg) => { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+  /* turning and flipping: o = { r: degrees, m: mirror first (in the y-axis) } */
+  function orient(p, o){ if(!o) return p; return rotP(o.m ? [-p[0], p[1]] : p, o.r || 0); }
+
+  /* ---------------- figures ---------------- */
+  function sArea(P){ let s = 0; for(let i = 0; i < P.length; i++){ const p = P[i], q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
+  const areaOf = P => Math.abs(sArea(P));
+  /* the sides in order: side i joins corner i to corner i + 1 */
+  const sidesOf = P => P.map((p, i) => dist(p, P[(i + 1) % P.length]));
+  /* the angle inside the figure at each corner, in degrees */
+  function anglesOf(P){
+    const n = P.length, s = sArea(P) >= 0 ? 1 : -1;
+    return P.map((p, i) => {
+      const v1 = sub2(P[(i + n - 1) % n], p), v2 = sub2(P[(i + 1) % n], p);
+      let a = Math.atan2(cross2(v2, v1), dot2(v2, v1)) / D2R * s;
+      if(a < 0) a += 360;
+      return a;
+    });
+  }
+  /* the enlargement from O with scale factor k */
+  const enlarge = (p, O, k) => add2(O, mul2(sub2(p, O), k));
+  /* is p strictly inside the polygon P? */
+  function inPoly(p, P){
+    let c = false;
+    for(let i = 0, j = P.length - 1; i < P.length; j = i++){
+      const a = P[i], b = P[j];
+      if(((a[1] > p[1]) !== (b[1] > p[1])) && (p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1] + 1e-12) + a[0])) c = !c;
+    }
+    if(!c) return false;
+    for(let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length]; if(Math.abs(cross2(sub2(b, a), sub2(p, a))) < 1e-9 && dot2(sub2(p, a), sub2(p, b)) <= 1e-9) return false; }
+    return true;
+  }
+  /* the matching: corner i of P goes to corner map[i] of Q. Similar if the angles match and every
+     side is multiplied by the same number. Returns the scale factor, or null. */
+  function simK(P, Q, map){
+    const n = P.length, aP = anglesOf(P), aQ = anglesOf(Q);
+    let k = null;
+    for(let i = 0; i < n; i++){
+      if(Math.abs(aP[i] - aQ[map[i]]) > 1e-6) return null;
+      const j = (i + 1) % n, lp = dist(P[i], P[j]), lq = dist(Q[map[i]], Q[map[j]]);
+      if(lp < 1e-9) return null;
+      const kk = lq / lp;
+      if(k == null) k = kk; else if(Math.abs(kk - k) > 1e-6 * Math.max(1, k)) return null;
+    }
+    return k;
+  }
+  /* every matching that goes round the figures in order (turned, or turned and flipped) */
+  function maps(n){
+    const out = [];
+    for(let s = 0; s < n; s++){ out.push([...Array(n)].map((_, i) => (s + i) % n)); out.push([...Array(n)].map((_, i) => (s - i + n) % n)); }
+    return out;
+  }
+  function findMatch(P, Q){ for(const m of maps(P.length)){ const k = simK(P, Q, m); if(k != null) return { map:m, k }; } return null; }
+
+  /* ---------------- scale factors: a fraction n/d, kept exact ---------------- */
+  const RAT = (n, d) => { d = d || 1; const g = gcd(n, d) || 1; return { n:n / g, d:d / g, v:n / d }; };
+  /* a terminating decimal is shown as a decimal, anything else as a fraction */
+  const termin = d => { while(d % 2 === 0) d /= 2; while(d % 5 === 0) d /= 5; return d === 1; };
+  const kText = k => k.d === 1 ? String(k.n) : termin(k.d) ? vs(k.v) : `${k.n}/${k.d}`;
+  /* a length that may be a fraction of a whole number of units: shown as a number, or (if it recurs) a fraction */
+  const lenText = (v, d) => isInt(v * 100) ? vs(v) : (d ? `${Math.round(v * d)}/${d}` : fx(v, 2));
+
+  /* =====================================================================
+     MATHS FOR THIS TOOL (DOM-free): polygons with whole-number angles, walking round them,
+     regular polygons, and the Reason it out figures with their chains of reasoning.
+     A quiz or worksheet can cut this section (it uses only the geometry core above).
+     ===================================================================== */
+  const PNAME = { 3:"triangle", 4:"quadrilateral", 5:"pentagon", 6:"hexagon", 7:"heptagon", 8:"octagon", 9:"nonagon", 10:"decagon", 12:"dodecagon" };
+  const polyName = n => PNAME[n] || `${n}-sided polygon`;
+  const aPoly = n => (/^[aeiou]/.test(polyName(n)) || n === 11 || n === 18 ? "an " : "a ") + polyName(n);
+  const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const angSum = n => (n - 2) * 180;
+  const dirV = a => [cosD(a), sinD(a)];
+  const hdg = v => Math.atan2(v[1], v[0]) / D2R;
+  const angN = a => { a %= 360; if(a > 180) a -= 360; if(a <= -180) a += 360; return a; };
+  const bb2 = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys) }; };
+  /* round each value to a whole number so that the whole numbers still add to the total (largest remainders) */
+  function roundTo(vals, total){
+    const fl = vals.map(v => Math.floor(v + 1e-9));
+    let rem = Math.round(total - fl.reduce((s, v) => s + v, 0));
+    const ord = vals.map((v, i) => [v - Math.floor(v + 1e-9), i]).sort((a, b) => b[0] - a[0]);
+    for(let j = 0; rem > 0 && j < ord.length; j++, rem--) fl[ord[j][1]]++;
+    for(let j = ord.length - 1; rem < 0 && j >= 0; j--, rem++) fl[ord[j][1]]--;
+    return fl;
+  }
+  /* the angles of a convex polygon (corners anticlockwise), as shown: whole degrees, the exterior angles
+     adding to exactly 360° and each interior angle = 180° − its exterior angle (so they add to (n − 2) × 180°) */
+  function shownAngles(P){
+    const ext = roundTo(anglesOf(P).map(a => 180 - a), 360);
+    return { ext, int:ext.map(e => 180 - e) };
+  }
+  /* is the polygon (anticlockwise) convex, with no corner too sharp or too flat and no side too short? */
+  function convexOK(P, o){
+    o = o || {};
+    const n = P.length; if(n < 3) return false;
+    if(sArea(P) <= 0) return false;
+    const minA = o.minA || 14, maxA = o.maxA || 174, minL = o.minL || .12;
+    const a = anglesOf(P);
+    for(let i = 0; i < n; i++){
+      const v1 = sub2(P[(i + 1) % n], P[i]), v2 = sub2(P[(i + 2) % n], P[(i + 1) % n]);
+      if(cross2(v1, v2) <= 0) return false;
+      if(a[i] < minA || a[i] > maxA) return false;
+      if(dist(P[i], P[(i + 1) % n]) < minL) return false;
+    }
+    let tot = 0; for(let i = 0; i < n; i++){ const v1 = sub2(P[(i + 1) % n], P[i]), v2 = sub2(P[(i + 2) % n], P[(i + 1) % n]); tot += Math.atan2(cross2(v1, v2), dot2(v1, v2)); }
+    return Math.abs(tot - 2 * Math.PI) < 1e-6;
+  }
+  /* a convex polygon with whole-number angles: exterior angles e (adding to 360°) give the directions of the
+     sides; the lengths are chosen, the last two solved so the polygon closes. Corner 0 is at the bottom left,
+     side 0 runs along the bottom, and the corners go anticlockwise. */
+  function angRange(n){
+    const bi = 180 - 360 / n;
+    if(n === 3) return [34, 104];
+    if(n === 4) return [52, 132];
+    return [Math.max(60, Math.round(bi - 42)), Math.min(168, Math.round(bi + 32))];
+  }
+  function polyGen(n, o){
+    o = o || {};
+    const base = 360 / n, [aLo, aHi] = o.rng || angRange(n), eLo = 180 - aHi, eHi = 180 - aLo;
+    for(let t = 0; t < 900; t++){
+      const e = Array(n).fill(Math.floor(base)); let r = 360 - e.reduce((s, v) => s + v, 0);
+      for(let i = 0; r > 0; i = (i + 1) % n, r--) e[i]++;
+      for(let m = 0; m < n * 5; m++){
+        const i = rnd(0, n - 1), j = rnd(0, n - 1); if(i === j) continue;
+        const d = rnd(1, Math.max(3, Math.round(base * .55)));
+        if(e[i] - d >= eLo && e[j] + d <= eHi){ e[i] -= d; e[j] += d; }
+      }
+      if(e.some(v => v < eLo || v > eHi)) continue;
+      if(o.distinct && new Set(e).size < Math.min(n, 4)) continue;
+      const s = o.s != null ? o.s : rnd(-9, 9);
+      const th = [s]; for(let i = 1; i < n; i++) th.push(th[i - 1] + e[i]);
+      const L = th.map(() => .72 + Math.random() * .56);
+      let sx = 0, sy = 0; for(let i = 0; i < n - 2; i++){ sx += L[i] * cosD(th[i]); sy += L[i] * sinD(th[i]); }
+      const a = dirV(th[n - 2]), b = dirV(th[n - 1]), det = a[0] * b[1] - a[1] * b[0];
+      if(Math.abs(det) < 1e-6) continue;
+      L[n - 2] = (-sx * b[1] + sy * b[0]) / det; L[n - 1] = (-a[0] * sy + a[1] * sx) / det;
+      const mn = Math.min(...L), mx = Math.max(...L);
+      if(!(mn > .4) || mx / mn > (n === 3 ? 2.8 : 2.4)) continue;
+      const P = [[0, 0]]; for(let i = 0; i < n - 1; i++) P.push(add2(P[i], mul2(dirV(th[i]), L[i])));
+      const bb = bb2(P), w = bb.x1 - bb.x0, h = bb.y1 - bb.y0;
+      if(w / h > (o.wide || 2.1) || h / w > (o.tall || 1.35)) continue;
+      /* side 0 must be the bottom of the figure (the walk starts on it) */
+      if(P[0][1] > bb.y0 + h * .18 || P[1][1] > bb.y0 + h * .18) continue;
+      const sc = 4 / Math.max(w, h), c = [(bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2];
+      const Q = P.map(p => mul2(sub2(p, c), sc));
+      return { P:Q, ang:e.map(v => 180 - v), ext:e, th };
+    }
+    return null;
+  }
+  /* a regular polygon of side 1, side 0 along the bottom */
+  function regPts(n, side){
+    side = side || 1;
+    const out = [[0, 0]]; let h = 0;
+    for(let i = 1; i < n; i++){ out.push(add2(out[i - 1], mul2(dirV(h), side))); h += 360 / n; }
+    const c = cenOf(out);
+    return out.map(p => sub2(p, c));
+  }
+  /* an open walk: m sides of length 1, turning e° to the left after each */
+  function openPath(e, m){
+    const out = [[0, 0]]; let h = 0;
+    for(let i = 0; i < m; i++){ out.push(add2(out[i], dirV(h))); h += e; }
+    const bb = bb2(out), c = [(bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2];
+    return out.map(p => sub2(p, c));
+  }
+
+  /* ---------------- the walk ----------------
+     A plan is a list of legs: walk from a to b (heading h), or turn at a corner from h0 to h1.
+     Walking takes 55% of the time (shared by length), turning 45% (shared by angle). */
+  function walkPlan(pts, ext, o){
+    o = o || {};
+    const n = pts.length, closed = o.closed !== false, legs = [];
+    const start = o.corner ? pts[0] : mid(pts[0], pts[1]);
+    let h = hdg(sub2(pts[1], pts[0])), pos = start;
+    const sides = closed ? n : n - 1;
+    for(let i = 1; i <= sides; i++){
+      const to = pts[i % n];
+      legs.push({ k:"w", a:pos, b:to, h, len:dist(pos, to), side:i - 1 });
+      /* the turn at this corner: to the direction of the next side (worked out from the corners, so it is exact) */
+      const nx = closed ? pts[(i + 1) % n] : i < sides ? pts[i + 1] : null;
+      const e = nx ? angN(hdg(sub2(nx, to)) - hdg(sub2(to, pts[(i + n - 1) % n]))) : o.lastTurn ? o.lastTurn : null;
+      if(e != null){ legs.push({ k:"t", at:to, h0:h, h1:h + e, e, c:closed ? i % n : i }); h += e; }
+      pos = to;
+    }
+    if(closed && !o.corner) legs.push({ k:"w", a:pos, b:start, h, len:dist(pos, start), side:0 });
+    const totL = legs.filter(l => l.k === "w").reduce((s, l) => s + l.len, 0), totA = legs.filter(l => l.k === "t").reduce((s, l) => s + Math.abs(l.e), 0) || 1;
+    let acc = 0;
+    legs.forEach(l => { l.t0 = acc; acc += l.k === "w" ? .55 * l.len / totL : .45 * Math.abs(l.e) / totA; l.t1 = acc; });
+    legs.forEach(l => { l.t0 /= acc; l.t1 /= acc; });
+    return { legs, start, h0:hdg(sub2(pts[1], pts[0])), totA, closed };
+  }
+  /* where the walker is at time t (0 to 1): position, heading, how far it has turned, which turns are done */
+  function walkAt(W, t){
+    t = clamp(t, 0, 1);
+    let dist0 = 0, turned = 0, done = 0, cur = null;
+    for(const l of W.legs){
+      if(t >= l.t1){ if(l.k === "w") dist0 += l.len; else { turned += l.e; done++; } continue; }
+      const f = l.t1 > l.t0 ? (t - l.t0) / (l.t1 - l.t0) : 1;
+      if(l.k === "w") return { p:lerp2(l.a, l.b, f), h:l.h, turned, done, walked:dist0 + l.len * f, cur:null, side:l.side, f };
+      return { p:l.at, h:l.h0 + l.e * f, turned:turned + l.e * f, done, walked:dist0, cur:{ c:l.c, f, e:l.e, h0:l.h0 }, side:-1 };
+    }
+    const last = W.legs[W.legs.length - 1];
+    return { p:last.k === "w" ? last.b : last.at, h:last.k === "w" ? last.h : last.h1, turned, done, walked:dist0, cur:null, side:-1, f:1 };
+  }
+
+  /* =====================================================================
+     THE REASON BANK: the reasons in NSW wording, in one place (the proof builder in a later tool uses the same).
+     t = the name (on the choice chips), full = the fact itself, w(p) = how it is written beside a line of working.
+     ===================================================================== */
+  const RS = {
+    line:{ t:"angles on a straight line", full:"Angles on a straight line add to 180°.", w:() => "angles on a straight line" },
+    point:{ t:"angles at a point", full:"Angles at a point add to 360°.", w:() => "angles at a point" },
+    vert:{ t:"vertically opposite angles", full:"Vertically opposite angles are equal.", w:() => "vertically opposite angles" },
+    alt:{ t:"alternate angles", full:"Alternate angles on parallel lines are equal.", w:p => `alternate angles, ${p.par}` },
+    corr:{ t:"corresponding angles", full:"Corresponding angles on parallel lines are equal.", w:p => `corresponding angles, ${p.par}` },
+    coint:{ t:"co-interior angles", full:"Co-interior angles on parallel lines add to 180°.", w:p => `co-interior angles, ${p.par}` },
+    tri:{ t:"angle sum of a triangle", full:"The angles of a triangle add to 180°.", w:p => `angle sum of △${p.tri}` },
+    quad:{ t:"angle sum of a quadrilateral", full:"The angles of a quadrilateral add to 360°.", w:p => `angle sum of quadrilateral ${p.quad}` },
+    poly:{ t:"angle sum of a polygon", full:"The angles of an n-sided polygon add to (n − 2) × 180°.", w:p => `angle sum of ${aPoly(p.n)}` },
+    ext:{ t:"exterior angles of a polygon", full:"The exterior angles of a convex polygon add to 360°.", w:() => "exterior angle sum of a convex polygon" },
+    triExt:{ t:"exterior angle of a triangle", full:"An exterior angle of a triangle equals the sum of the two interior opposite angles.", w:p => `exterior angle of △${p.tri}` },
+    iso:{ t:"base angles of an isosceles triangle", full:"The base angles of an isosceles triangle are equal.", w:p => `base angles of isosceles △${p.tri}, ${p.eq}` },
+    isoS:{ t:"sides opposite equal angles", full:"In a triangle, the sides opposite equal angles are equal.", w:p => `sides opposite equal angles in △${p.tri}` },
+    reg:{ t:"angles of a regular polygon", full:"The angles of a regular polygon are all equal: each is the angle sum ÷ n.", w:p => `angles of a regular ${polyName(p.n)}` },
+    sq:{ t:"angles of a square", full:"Each angle of a square is 90°.", w:p => `angle of square ${p.sq}` },
+    equi:{ t:"angles of an equilateral triangle", full:"Each angle of an equilateral triangle is 60°.", w:p => `equilateral △${p.tri}` }
+  };
+  /* the reasons most often confused with each one: the wrong choices on the chips */
+  const CONF = { line:["point", "vert", "tri"], point:["line", "vert", "ext"], vert:["line", "alt", "corr"], alt:["corr", "coint", "vert"],
+    corr:["alt", "coint", "vert"], coint:["alt", "corr", "line"], tri:["quad", "triExt", "line"], quad:["tri", "poly", "point"],
+    poly:["ext", "quad", "reg"], ext:["poly", "point", "line"], triExt:["tri", "line", "iso"], iso:["isoS", "equi", "tri"],
+    isoS:["iso", "reg", "equi"], reg:["poly", "ext", "iso"], sq:["reg", "point", "line"], equi:["iso", "reg", "tri"] };
+  const reasonText = (r, p) => RS[r].w(p || {});
+
+  /* =====================================================================
+     REASON IT OUT: the figures. Each maker returns
+       fig = { pts:{A:[x,y]}, lab:[names shown], segs:[[a,b]], par:[[a,b]], tick:[[a,b,n]], ra:[[v,a,b]],
+               ang:{ key:{ v, a, b, val, show:"given"|"x"|"find", name } }, len:{ key:{ a, b, h, unk } } }
+       chain = [{ k, name, expr, val, r, p, uses:[keys], pre }]
+       ask = the question in words; find = the unknowns' names
+     Every value is a whole number, and the drawing is made from the angles, so it is to scale.
+     ===================================================================== */
+  const triFromBase = (L, b, c) => { const t = L * sinD(c) / sinD(b + c); return [t * cosD(b), t * sinD(b)]; };
+  const pick2 = (a, n) => shuffle(a).slice(0, n);
+  const FAMS = { poly:["poly", "ext", "reg", "two"], tri:["par", "iso", "isoS", "quad"] };
+  const FAM_ALL = FAMS.poly.concat(FAMS.tri);
+  const FAM_NAME = { poly:"Polygon angle sum", ext:"Exterior angles", reg:"Regular polygon", two:"Two regular polygons", par:"Parallel lines", iso:"Isosceles triangle", isoS:"An unknown side", quad:"Quadrilateral" };
+  function figPoly(q){
+    const n = q.n, G0 = q.poly, P = G0.P, j = q.j;
+    const pts = {}, lab = [];
+    P.forEach((p, i) => { pts["P" + i] = p; });
+    const avg = P.reduce((s, p, i) => s + dist(p, P[(i + 1) % n]), 0) / n;
+    pts.X = add2(P[j], mul2(dirV(G0.th[(j + n - 1) % n]), avg * .5));
+    const segs = P.map((p, i) => ["P" + i, "P" + (i + 1) % n]).concat([["P" + j, "X"]]);
+    const ang = {};
+    P.forEach((p, i) => { ang["i" + i] = { v:"P" + i, a:"P" + (i + n - 1) % n, b:"P" + (i + 1) % n, val:G0.ang[i], show:i === j ? "x" : "given", name:i === j ? "x" : null }; });
+    ang.y = { v:"P" + j, a:"X", b:"P" + (j + 1) % n, val:180 - G0.ang[j], show:"x", name:"y" };
+    const S0 = angSum(n), others = G0.ang.filter((v, i) => i !== j);
+    const chain = [
+      { k:"i" + j, name:"x", expr:`${S0}° − (${others.join("° + ")}°)`, val:G0.ang[j], r:"poly", p:{ n }, uses:Object.keys(ang).filter(k => k !== "i" + j && k !== "y"),
+        pre:`The angles of ${aPoly(n)} add to (${n} − 2) × 180° = ${S0}°.` },
+      { k:"y", name:"y", expr:`180° − ${G0.ang[j]}°`, val:180 - G0.ang[j], r:"line", uses:["i" + j] }
+    ];
+    return { fig:{ pts, lab, segs, par:[], tick:[], ra:[], ang, len:{}, fill:[P.map((p, i) => "P" + i)] }, chain, ask:"Find x and y.", words:`The figure is ${aPoly(n)}, with one side extended.`, find:["x", "y"] };
+  }
+  function figExt(q){
+    const n = q.n, G0 = q.poly, P = G0.P, j = q.j;
+    const pts = {}, avg = P.reduce((s, p, i) => s + dist(p, P[(i + 1) % n]), 0) / n;
+    P.forEach((p, i) => { pts["P" + i] = p; pts["X" + i] = add2(p, mul2(dirV(G0.th[(i + n - 1) % n]), avg * .48)); });
+    const segs = P.map((p, i) => ["P" + i, "P" + (i + 1) % n]).concat(P.map((p, i) => ["P" + i, "X" + i]));
+    const ang = {};
+    P.forEach((p, i) => { ang["e" + i] = { v:"P" + i, a:"X" + i, b:"P" + (i + 1) % n, val:G0.ext[i], show:i === j ? "x" : "given", name:i === j ? "a" : null }; });
+    ang.b = { v:"P" + j, a:"P" + (j + n - 1) % n, b:"P" + (j + 1) % n, val:G0.ang[j], show:"x", name:"b" };
+    const others = G0.ext.filter((v, i) => i !== j);
+    const chain = [
+      { k:"e" + j, name:"a", expr:`360° − (${others.join("° + ")}°)`, val:G0.ext[j], r:"ext", uses:Object.keys(ang).filter(k => /^e/.test(k) && k !== "e" + j) },
+      { k:"b", name:"b", expr:`180° − ${G0.ext[j]}°`, val:G0.ang[j], r:"line", uses:["e" + j] }
+    ];
+    return { fig:{ pts, lab:[], segs, par:[], tick:[], ra:[], ang, len:{}, fill:[P.map((p, i) => "P" + i)] }, chain, ask:"Find a and b.", words:`The figure is ${aPoly(n)} with each side extended: the exterior angles are marked.`, find:["a", "b"] };
+  }
+  /* turn points so that corner i is the lowest (then the corner's angle opens upwards) */
+  function lowest(P, i){ const c = cenOf(P), a = hdg(sub2(P[i], c)); return P.map(p => rotP(sub2(p, c), -90 - a)); }
+  function figReg(q){
+    const n = q.n, P = lowest(regPts(n, 1), 1), pts = {}, lab = [];
+    P.forEach((p, i) => { pts[LET[i]] = p; if(n <= 8 || i < 3 || i === n - 1) lab.push(LET[i]); });
+    const segs = P.map((p, i) => [LET[i], LET[(i + 1) % n]]).concat([["A", "C"]]);
+    const tick = P.map((p, i) => [LET[i], LET[(i + 1) % n], 1]);
+    const S0 = angSum(n), x = S0 / n, y = (180 - x) / 2;
+    const ang = { x:{ v:"B", a:"A", b:"C", val:x, show:"x", name:"x" }, y:{ v:"A", a:"B", b:"C", val:y, show:"x", name:"y" } };
+    const nm = LET.slice(0, n);
+    const chain = [
+      { k:"x", name:"x", expr:`${S0}° ÷ ${n}`, val:x, r:"reg", p:{ n }, uses:[], pre:`The angles of ${aPoly(n)} add to (${n} − 2) × 180° = ${S0}°.` },
+      { k:"y", name:"y", expr:`(180° − ${x}°) ÷ 2`, val:y, r:"iso", p:{ tri:"ABC", eq:"AB = BC" }, uses:["x"] }
+    ];
+    return { fig:{ pts, lab, segs, par:[], tick, ra:[], ang, len:{}, fill:[LET.slice(0, n).split("")] }, chain, ask:"Find x and y.", words:`${n <= 8 ? nm : nm.slice(0, 3) + "…" + nm[n - 1]} is a regular ${polyName(n)}.`, find:["x", "y"] };
+  }
+  function figTwo(q){
+    const n = q.n, P = regPts(n, 1), o = P[0], pts = {}, lab = [];
+    /* turned a quarter-turn clockwise, so the polygon is on the right of AB and the square on the left: the figure is wide */
+    const T = p => rotP(p, -90);
+    const Q = P.map(p => T(sub2(p, o)));
+    Q.forEach((p, i) => { pts[LET[i]] = p; if(n <= 6 || i < 2 || i === n - 1) lab.push(LET[i]); });
+    const Z = LET[n - 1];
+    pts.R = T([1, -1]); pts.S = T([0, -1]); lab.push("R", "S");
+    const segs = Q.map((p, i) => [LET[i], LET[(i + 1) % n]]).concat([["B", "R"], ["R", "S"], ["S", "A"]]);
+    const tick = Q.map((p, i) => [LET[i], LET[(i + 1) % n], 1]).concat([["B", "R", 1], ["R", "S", 1], ["S", "A", 1]]);
+    const S0 = angSum(n), int = S0 / n, x = 360 - int - 90;
+    const ang = {
+      aI:{ v:"A", a:Z, b:"B", val:int, show:"find", name:`∠${Z}AB` },
+      aS:{ v:"A", a:"B", b:"S", val:90, show:"find", name:"∠BAS" },
+      x:{ v:"A", a:"S", b:Z, val:x, show:"x", name:"x" }
+    };
+    const nm = LET.slice(0, n);
+    const chain = [
+      { k:"aI", name:`∠${Z}AB`, expr:`${S0}° ÷ ${n}`, val:int, r:"reg", p:{ n }, uses:[], pre:`The angles of ${aPoly(n)} add to (${n} − 2) × 180° = ${S0}°.` },
+      { k:"aS", name:"∠BAS", expr:"", val:90, r:"sq", p:{ sq:"ABRS" }, uses:[] },
+      { k:"x", name:"x", expr:`360° − ${int}° − 90°`, val:x, r:"point", uses:["aI", "aS"] }
+    ];
+    return { fig:{ pts, lab, segs, par:[], tick, ra:[["R", "B", "S"], ["S", "R", "A"]], ang, len:{}, fill:[LET.slice(0, n).split(""), ["A", "B", "R", "S"]] }, chain,
+      ask:"Find x.", words:`${n <= 6 ? nm : nm.slice(0, 2) + "…" + Z} is a regular ${polyName(n)} and ABRS is a square.`, find:["x"] };
+  }
+  function figPar(q){
+    const a = q.a, g = q.g, c = 180 - g, L = 4;
+    const F = [0, 0], G = [L, 0], E = triFromBase(L, a, g);
+    const x0 = Math.min(F[0], E[0]) - 1.5, x1 = Math.max(G[0], E[0]) + 1.5;
+    const pts = { A:[x0, E[1]], B:[x1, E[1]], C:[x0, 0], D:[x1, 0], E, F, G };
+    const segs = [["A", "B"], ["C", "D"], ["E", "F"], ["E", "G"]];
+    const ang = {
+      gA:{ v:"E", a:"A", b:"F", val:a, show:"given" },
+      gC:{ v:"G", a:"E", b:"D", val:c, show:"given" },
+      aF:{ v:"F", a:"E", b:"G", val:a, show:"find", name:"∠EFG" },
+      aG:{ v:"G", a:"E", b:"F", val:g, show:"find", name:"∠EGF" },
+      x:{ v:"E", a:"F", b:"G", val:180 - a - g, show:"x", name:"x" }
+    };
+    const chain = [
+      { k:"aF", name:"∠EFG", expr:"", val:a, r:"alt", p:{ par:"AB ∥ CD" }, uses:["gA"] },
+      { k:"aG", name:"∠EGF", expr:`180° − ${c}°`, val:g, r:"line", uses:["gC"] },
+      { k:"x", name:"x", expr:`180° − ${a}° − ${g}°`, val:180 - a - g, r:"tri", p:{ tri:"EFG" }, uses:["aF", "aG"] }
+    ];
+    return { fig:{ pts, lab:Object.keys(pts), segs, par:[["A", "B"], ["C", "D"]], tick:[], ra:[], ang, len:{} }, chain, ask:"Find x.", words:"AB ∥ CD.", find:["x"] };
+  }
+  function figIso(q){
+    const e = q.e, b = 180 - e, L = 4, A = triFromBase(L, b, b);
+    const pts = { A, B:[0, 0], C:[L, 0], D:[L + 1.9, 0] };
+    const segs = [["A", "B"], ["A", "C"], ["B", "D"]];
+    const ang = {
+      gE:{ v:"C", a:"A", b:"D", val:e, show:"given" },
+      aC:{ v:"C", a:"A", b:"B", val:b, show:"find", name:"∠ACB" },
+      aB:{ v:"B", a:"C", b:"A", val:b, show:"find", name:"∠ABC" },
+      x:{ v:"A", a:"B", b:"C", val:180 - 2 * b, show:"x", name:"x" }
+    };
+    const chain = [
+      { k:"aC", name:"∠ACB", expr:`180° − ${e}°`, val:b, r:"line", uses:["gE"] },
+      { k:"aB", name:"∠ABC", expr:"", val:b, r:"iso", p:{ tri:"ABC", eq:"AB = AC" }, uses:["aC"] },
+      { k:"x", name:"x", expr:`180° − ${b}° − ${b}°`, val:180 - 2 * b, r:"tri", p:{ tri:"ABC" }, uses:["aC", "aB"] }
+    ];
+    return { fig:{ pts, lab:["A", "B", "C", "D"], segs, par:[], tick:[["A", "B", 1], ["A", "C", 1]], ra:[], ang, len:{} }, chain, ask:"Find x.", words:"AB = AC, and BC is extended to D.", find:["x"] };
+  }
+  function figIsoS(q){
+    const b = q.b, L = 4, A = triFromBase(L, b, b), s = q.s;
+    const pts = { A, B:[0, 0], C:[L, 0], D:[L + 1.9, 0] };
+    const segs = [["A", "B"], ["A", "C"], ["B", "D"]];
+    const ang = {
+      gB:{ v:"B", a:"C", b:"A", val:b, show:"given" },
+      gE:{ v:"C", a:"A", b:"D", val:180 - b, show:"given" },
+      aC:{ v:"C", a:"A", b:"B", val:b, show:"find", name:"∠ACB" }
+    };
+    const len = { AC:{ a:"A", b:"C", h:`${vs(s)} cm` }, x:{ a:"A", b:"B", h:"x cm", unk:true, val:s } };
+    const chain = [
+      { k:"aC", name:"∠ACB", expr:`180° − ${180 - b}°`, val:b, r:"line", uses:["gE"] },
+      { k:"x", name:"x", side:true, expr:"", val:s, r:"isoS", p:{ tri:"ABC" }, uses:["aC", "gB"], pre:`∠ABC = ∠ACB = ${b}°, so AB = AC.` }
+    ];
+    return { fig:{ pts, lab:["A", "B", "C", "D"], segs, par:[], tick:[], ra:[], ang, len }, chain, ask:"Find x.", words:"BC is extended to D.", find:["x"] };
+  }
+  function figQuad(q){
+    const G0 = q.poly, P = G0.P, nm = ["A", "B", "C", "D"], pts = {};
+    P.forEach((p, i) => { pts[nm[i]] = p; });
+    pts.E = add2(P[2], mul2(norm(sub2(P[2], P[1])), dist(P[1], P[2]) * .55));
+    const [a, b, c, d] = G0.ang, e = 180 - c;
+    const segs = [["A", "B"], ["B", "E"], ["C", "D"], ["D", "A"]];
+    const ang = {
+      gA:{ v:"A", a:"D", b:"B", val:a, show:"given" },
+      gB:{ v:"B", a:"A", b:"C", val:b, show:"given" },
+      gE:{ v:"C", a:"D", b:"E", val:e, show:"given" },
+      aC:{ v:"C", a:"B", b:"D", val:c, show:"find", name:"∠BCD" },
+      x:{ v:"D", a:"C", b:"A", val:d, show:"x", name:"x" }
+    };
+    const chain = [
+      { k:"aC", name:"∠BCD", expr:`180° − ${e}°`, val:c, r:"line", uses:["gE"] },
+      { k:"x", name:"x", expr:`360° − (${a}° + ${b}° + ${c}°)`, val:d, r:"quad", p:{ quad:"ABCD" }, uses:["gA", "gB", "aC"] }
+    ];
+    return { fig:{ pts, lab:["A", "B", "C", "D", "E"], segs, par:[], tick:[], ra:[], ang, len:{} }, chain, ask:"Find x.", words:"BC is extended to E.", find:["x"] };
+  }
+  const FIG = { poly:figPoly, ext:figExt, reg:figReg, two:figTwo, par:figPar, iso:figIso, isoS:figIsoS, quad:figQuad };
+  /* a fresh question for a family */
+  function makeFam(fam){
+    if(fam === "poly"){ const n = pick([5, 6, 6, 7]); const poly = polyGen(n, { distinct:true }); return poly ? { tab:4, fam, n, poly, j:rnd(1, n - 1) } : null; }
+    if(fam === "ext"){ const n = pick([4, 5, 5, 6]); const poly = polyGen(n, { distinct:true }); return poly ? { tab:4, fam, n, poly, j:rnd(1, n - 1) } : null; }
+    if(fam === "reg") return { tab:4, fam, n:pick([5, 6, 9, 10, 12]) };
+    if(fam === "two") return { tab:4, fam, n:pick([5, 6, 8]) };
+    if(fam === "par"){ let a, g; do { a = rnd(38, 74); g = rnd(38, 78); } while(a + g > 150 || Math.abs(a - g) < 6); return { tab:4, fam, a, g }; }
+    if(fam === "iso") return { tab:4, fam, e:rnd(102, 144) };
+    if(fam === "isoS") return { tab:4, fam, b:rnd(42, 74), s:pick([5, 6, 7, 8, 9, 10, 12, 6.5, 7.5]) };
+    if(fam === "quad"){ const poly = polyGen(4, { rng:[62, 128] }); return poly ? { tab:4, fam, poly } : null; }
+    return null;
+  }
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const REG_FWD = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20];
+  const REG_BACK = [5, 6, 8, 9, 10, 12, 15, 18, 20, 24];
+  function pickN(tab, set){
+    if(tab === 1){
+      if(S.st4) return Math.random() < .4 ? 3 : 4;
+      const m = set.t1n;
+      return m === "34" ? pick([3, 4]) : m === "58" ? rnd(5, 8) : m === "912" ? rnd(9, 12) : pick([4, 5, 5, 6, 6, 7, 8]);
+    }
+    const m = set.t2n;
+    return m === "35" ? rnd(3, 5) : m === "610" ? rnd(6, 10) : pick([3, 4, 5, 5, 6, 6, 7]);
+  }
+  function canNo(){ let e; do { e = rnd(22, 98); } while(360 % e === 0); return e; }
+  function makeQ(tab, set){
+    if(tab === 1 || tab === 2){ const n = pickN(tab, set); const poly = polyGen(n); return poly ? { tab, n, poly } : null; }
+    if(tab === 3){
+      const k = set.t3k === "mix" ? pick(["fwd", "back", "back", "can", "can"]) : set.t3k;
+      if(k === "fwd") return { tab, kind:k, n:pick(REG_FWD) };
+      if(k === "back"){ const n = pick(REG_BACK); return { tab, kind:k, given:Math.random() < .6 ? "int" : "ext", n }; }
+      if(Math.random() < .45){ const n = pick(REG_BACK.concat([4, 36])); return { tab, kind:"can", int:180 - 360 / n }; }
+      return { tab, kind:"can", int:180 - canNo() };
+    }
+    const fams = set.t4fam === "poly" ? FAMS.poly : set.t4fam === "tri" ? FAMS.tri : FAM_ALL;
+    return makeFam(pick(fams));
+  }
+  const DEFQ = {
+    1:() => { const n = S.st4 ? 4 : 6; return { tab:1, n, poly:polyGen(n) }; },
+    2:() => ({ tab:2, n:5, poly:polyGen(5) }),
+    3:() => ({ tab:3, kind:"back", given:"int", n:15 }),
+    4:() => makeFam("iso")
+  };
+  const qSig = q => !q ? "" : q.tab === 3 ? [q.kind, q.n, q.int, q.given].join("/") : q.tab === 4 ? [q.fam, q.n, q.a, q.g, q.e, q.b, q.j, q.poly && q.poly.ang.join(",")].join("/") : q.tab + "/" + q.poly.ang.join(",");
+  function okQ(q){
+    if(!q) return { ok:false, msg:"No question." };
+    if(q.tab === 1 || q.tab === 2){
+      if(!(q.n >= 3 && q.n <= 12)) return { ok:false, msg:"Use 3 to 12 sides." };
+      if(!q.poly || !convexOK(q.poly.P)) return { ok:false, msg:"That polygon couldn't be drawn." };
+      return { ok:true };
+    }
+    if(q.tab === 3){
+      if(q.kind === "fwd") return q.n >= 3 && q.n <= 40 ? { ok:true } : { ok:false, msg:"Use 3 to 40 sides." };
+      if(q.kind === "back"){ return q.n >= 3 && q.n <= 40 ? { ok:true } : { ok:false, msg:"That would need more than 40 sides: try a smaller angle." }; }
+      return q.int > 0 && q.int < 180 ? { ok:true } : { ok:false, msg:"An interior angle is between 0° and 180°." };
+    }
+    if(!q.fam || !FIG[q.fam]) return { ok:false, msg:"No figure." };
+    if((q.fam === "poly" || q.fam === "ext" || q.fam === "quad") && !q.poly) return { ok:false, msg:"No figure." };
+    return { ok:true };
+  }
+  /* the numbers a question works with */
+  function derive(q){
+    const R = { tab:q.tab };
+    if(q.tab === 1 || q.tab === 2){
+      Object.assign(R, { n:q.n, P:q.poly.P.map(p => p.slice()), ang:q.poly.ang.slice(), ext:q.poly.ext.slice(), th:q.poly.th.slice(), S:angSum(q.n) });
+      R.L = LET.slice(0, q.n).split("");
+      R.tri = []; for(let i = 1; i < q.n - 1; i++) R.tri.push([0, i, i + 1]);
+      R.O = cenOf(R.P);
+      if(q.tab === 2) R.W = walkPlan(R.P, null);
+      const n = q.n, o = n === 3 ? [90, 180, 270, 360] : n === 4 ? [180, 360, 540, 720] : [360, angSum(n), (n - 1) * 180, n * 180];
+      R.opts = o.sort((a, b) => a - b);
+      R.optsT = ["180°", "360°", "540°", "it depends on the shape"];
+      return R;
+    }
+    if(q.tab === 3){
+      R.kind = q.kind;
+      if(q.kind === "can"){
+        R.int = q.int; R.e = 180 - q.int; R.nf = 360 / R.e; R.ok = isInt(R.nf) && R.nf >= 3; R.n = R.ok ? Math.round(R.nf) : null;
+        if(R.ok){ R.P = regPts(R.n); R.W = walkPlan(R.P, null, { corner:true }); }
+        else { const m = Math.floor(360 / R.e); R.m = m; R.P = openPath(R.e, m); R.W = walkPlan(R.P, null, { corner:true, closed:false, lastTurn:R.e }); }
+        return R;
+      }
+      R.n = q.n; R.e = 360 / q.n; R.int = 180 - R.e; R.given = q.given; R.ok = true;
+      R.P = regPts(R.n); R.W = walkPlan(R.P, null, { corner:true });
+      return R;
+    }
+    const f = FIG[q.fam](q);
+    Object.assign(R, f, { fam:q.fam });
+    /* the choices for each step's reason, in a fixed order for this question */
+    R.chain.forEach((c, i) => { c.opts = shuffle([c.r].concat(CONF[c.r])).slice(0, 4); if(!c.opts.includes(c.r)) c.opts[rnd(0, 3)] = c.r; });
+    return R;
+  }
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const STORE = "mmt.allTheWayRound.v1";
+  const TABS = [1, 2, 3, 4];
+  const S = { set:{ tab:1, t1n:"mix", t1other:true, t2n:"mix", t3k:"mix", t4fam:"mix", t4why:true, pred:true },
+    q:null, R:null, step:0, pr:1, tw:null, vote:null, votes:{}, live:null, drag:null, calc:false, sweepA:null, st4:false };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(!TABS.includes(S.set.tab)) S.set.tab = 1;
+  const URLP = new URLSearchParams(location.search);
+  let urlTab = TABS.includes(+URLP.get("tab")) ? +URLP.get("tab") : 0, savedTab = S.set.tab;
+  /* ?stage=4 (from Stage 4's listing): triangles and quadrilaterals on tab 1, tagged MA4-GEO-C-01, for this visit only */
+  S.st4 = URLP.get("stage") === "4";
+  if(S.st4 && !urlTab) urlTab = 1;
+  if(urlTab) S.set.tab = urlTab;
+  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  /* a later quiz masks answers through this; in the tool it shows everything */
+  const HIDE = (k, s) => s;
+
+  /* ---------------- maths as HTML ---------------- */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const FR = (n, d) => `<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const PT = s => `<span class="pt">${s}</span>`;
+  const ANG = s => `<span class="nw">∠${PT(s)}</span>`;
+  const TRI = s => `<span class="nw">△${PT(s)}</span>`;
+  const DG = v => `${NUM(vs(v))}°`;
+  const SENT = t => ({ sent:t });
+  const ANSL = h => ({ h, ans:true });
+  /* the colours of the corners (12, none of them the answer's green or the unknown's pink) */
+  const PAL = ["#2563eb", "#ea580c", "#7c3aed", "#0d9488", "#b45309", "#4f46e5", "#0891b2", "#4d7c0f", "#9a3412", "#a21caf", "#0369a1", "#475569"];
+  const PALF = ["rgba(37,99,235,.16)", "rgba(234,88,12,.16)", "rgba(124,58,237,.16)", "rgba(13,148,136,.16)", "rgba(180,83,9,.16)", "rgba(79,70,229,.16)", "rgba(8,145,178,.16)", "rgba(77,124,15,.16)", "rgba(154,52,18,.16)", "rgba(162,28,175,.16)", "rgba(3,105,161,.16)", "rgba(71,85,105,.16)"];
+  const PC = i => PAL[i % PAL.length], PF = i => PALF[i % PALF.length];
+  const CS = (i, s) => `<span style="color:${PC(i)}">${s}</span>`;
+  /* a name in the working: x, y (italic, pink) or ∠ABC */
+  const NAMEH = nm => /^[a-z]$/.test(nm) ? LV(nm, "cUnk") : nm.startsWith("∠") ? ANG(nm.slice(1)) : nm;
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  const dg = v => `${vs(v)}°`;
+  /* = 24°, or ≈ 51.43° when it isn't whole */
+  const eqT = v => isInt(v) ? `= ${vs(v)}°` : `≈ ${vs(v)}°`;
+  const eqH = v => isInt(v) ? `= ${DG(v)}` : `≈ ${DG(v)}`;
+  const WHY = r => ` <span class="why">(${r})</span>`;
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [], set = S.set;
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, tip), w:[] }, o || {}));
+    add("card", "The question", "");
+    if(q.tab === 1) steps1(add, R, set);
+    else if(q.tab === 2) steps2(add, R, set);
+    else if(q.tab === 3) steps3(add, R, set);
+    else steps4(add, R, set);
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = []; ST.forEach((s, i) => (s.w || []).forEach(h => WL.push(Object.assign({ s:i }, typeof h === "string" ? { h } : h))));
+  }
+
+  /* ---------------- tab 1: cut it into triangles ---------------- */
+  function steps1(add, R, set){
+    const n = R.n, nm = polyName(n), S0 = R.S, pred = set.pred;
+    if(pred) add("pred", "Predict", `What do you think the ${n} angles inside ${aPoly(n).replace(/^an? /, "this ")} add to? Choose.`, { live:true });
+    add("angles", "Measure them", `Here are the ${n} angles inside the ${nm}, measured to the nearest degree. Add them up.`,
+      { dur:1500, dyn:"pred1", w:[`${R.ang.map(a => DG(a)).join(" + ")} = ${DG(S0)}`] });
+    if(n === 3){
+      add("par", "A line through C", "Draw a line through C, parallel to AB.", { dur:1100, w:[SENT("a line through C, parallel to AB")] });
+      add("alt", "Alternate angles", `∠A and ∠B turn up again at C: on the parallel lines they are alternate angles, so they are equal (${R.ang[0]}° and ${R.ang[1]}°).`,
+        { dur:1800, w:[`at C: ${DG(R.ang[0])} and ${DG(R.ang[1])}${WHY("alternate angles")}`] });
+      add("line", "A straight line", "At C the three angles sit side by side on a straight line, so they add to 180°. That works for every triangle.",
+        { dur:1100, w:[ANSL(`${ANG("A")} + ${ANG("B")} + ${ANG("C")} = 180°${WHY("angles on a straight line")}`)] });
+    } else {
+      add("cut", "Cut it into triangles", `From corner A, draw a diagonal to every corner it isn't already joined to: ${n - 3} diagonal${n - 3 === 1 ? "" : "s"}. They cut the ${nm} into ${n - 2} triangles.`,
+        { dur:900 + 450 * (n - 3), w:[`${n - 3} diagonal${n - 3 === 1 ? "" : "s"} from A: ${n - 2} triangles`] });
+      add("tri", "Each triangle is 180°", `The angles of each triangle add to 180°. Together the triangles' angles make up the angles of the ${nm} exactly: nothing left over, nothing missing.`,
+        { dur:1300, w:[`${n - 2} × 180°`] });
+      add("sum", "The angle sum", `So the angles add to (${n} − 2) × 180° = ${S0}°: the same as we measured.`,
+        { dur:1000, w:[ANSL(`angle sum = (${n} − 2) × 180° = ${DG(S0)}`)] });
+      add("table", S.st4 ? "Triangles and quadrilaterals" : "Any polygon", S.st4 ? "A quadrilateral cuts into 2 triangles: its angles add to 2 × 180° = 360°. A triangle's add to 180°."
+        : "Each extra side makes one more triangle, so 180° more. A polygon with n sides cuts into n − 2 triangles: its angle sum is (n − 2) × 180°.",
+        { dur:900, w:[S.st4 ? "triangle: 180°; quadrilateral: 2 × 180° = 360°" : `angle sum of an ${LV("n")}-sided polygon = (${LV("n")} − 2) × 180°`] });
+      if(set.t1other) add("other", "Another way", `Join a point inside to every corner: ${n} triangles, ${n} × 180° = ${n * 180}°. Take away the 360° around the point: ${n * 180}° − 360° = ${S0}°.`,
+        { dur:1400, w:[`${n} × 180° − 360° = ${DG(S0)}`] });
+    }
+    add("drag", "Your turn: change the shape", "Drag any corner. The angles change but their sum doesn't. Add or take away a corner: the sum changes by 180°.", { live:true, dur:700 });
+  }
+
+  /* ---------------- tab 2: exterior angles ---------------- */
+  function steps2(add, R, set){
+    const n = R.n, nm = polyName(n), S0 = R.S, L = R.L;
+    add("def", "The exterior angle", `At ${L[1]}, extend the side ${L[0]}${L[1]} past ${L[1]}. The exterior angle is the angle between that extension and the next side, ${L[1]}${L[2]}. With the interior angle it makes a straight line.`,
+      { dur:1300, w:[SENT("exterior angle: between one side extended and the next side")] });
+    if(set.pred) add("pred", "Predict", "The walker walks all the way round, turning left at every corner. How far will it turn altogether? Choose.", { live:true });
+    add("walk", "Walk all the way round", "At each corner the walker turns through the exterior angle. Back at the start it faces the way it started: it has turned once, all the way round.",
+      { dur:1800 + 1150 * n, dyn:"pred2", w:[`turns: ${R.ext.map(e => DG(e)).join(" + ")} = ${DG(360)}`] });
+    add("shrink", "Shrink it to a point", `Shrink the ${nm}. Its sides keep their directions, so the exterior angles keep their sizes, and they close up around one point: one full turn.`, { dur:2800 });
+    add("add", "They add to 360°", "The exterior angles of any convex polygon add to 360°.", { dur:900, w:[ANSL("exterior angle sum = 360°")] });
+    add("pair", "Back to the angle sum", `At each corner, interior + exterior = 180° (a straight line). ${n} corners: ${n} × 180° = ${n * 180}°. Take away the exterior angles: ${n * 180}° − 360° = ${S0}° = (${n} − 2) × 180°.`,
+      { dur:1700, w:[`${n} × 180° − 360° = ${DG(S0)}`] });
+    if(n === 3){
+      const eC = R.ext[2];
+      add("opp", "The exterior angle of a triangle", `The exterior angle at C is 180° − ∠C. So is ∠A + ∠B. An exterior angle of a triangle equals the sum of the two interior opposite angles: ${R.ang[0]}° + ${R.ang[1]}° = ${eC}°.`,
+        { dur:1300, w:[ANSL(`exterior angle at C = ${ANG("A")} + ${ANG("B")} = ${DG(R.ang[0])} + ${DG(R.ang[1])} = ${DG(eC)}`)] });
+    }
+    add("drag", "Your turn: change the shape", "Drag any corner. Every exterior angle changes, but they still add to 360°. Walk round again to check.", { live:true, dur:700 });
+  }
+
+  /* ---------------- tab 3: regular polygons ---------------- */
+  function steps3(add, R, set){
+    const k = R.kind;
+    if(k === "fwd"){
+      const n = R.n, nm = polyName(n);
+      add("walk", "Walk round it", `The walker turns at every corner of the regular ${nm}. The ${n} turns are all the same, and together they make one full turn: 360°.`,
+        { dur:1500 + 650 * Math.min(n, 14), w:[`${n} equal turns = 360°`] });
+      add("ext", "Each exterior angle", `Each turn is 360° ÷ ${n} ${eqT(R.e)}: the exterior angle.`, { dur:1000, w:[`exterior angle = 360° ÷ ${n} ${eqH(R.e)}`] });
+      add("int", "Each interior angle", `Interior + exterior = 180°, so each interior angle is 180° − ${dg(R.e)} ${eqT(R.int)}.`, { dur:1000, w:[ANSL(`interior angle = 180° − ${DG(R.e)} ${eqH(R.int)}`)] });
+      add("chk", "Check with the angle sum", `The angles add to (${n} − 2) × 180° = ${angSum(n)}°, and ${angSum(n)}° ÷ ${n} ${eqT(R.int)}. The same.`,
+        { dur:900, w:[`(${n} − 2) × 180° ÷ ${n} = ${DG(angSum(n))} ÷ ${n} ${eqH(R.int)}`] });
+      return;
+    }
+    if(k === "back"){
+      const n = R.n;
+      if(R.given === "int"){
+        add("ext", "The exterior angle", `At every corner interior + exterior = 180°, so each exterior angle is 180° − ${dg(R.int)} = ${dg(R.e)}.`, { dur:1200, w:[`exterior angle = 180° − ${DG(R.int)} = ${DG(R.e)}`] });
+        add("turns", "How many turns?", `The walker turns ${dg(R.e)} at every corner and must turn 360° altogether: 360° ÷ ${dg(R.e)} = ${n} turns, so ${n} corners.`,
+          { dur:1000, w:[ANSL(`number of sides = 360° ÷ ${DG(R.e)} = ${NUM(n)}`)] });
+      } else {
+        add("turns", "How many turns?", `The walker turns ${dg(R.e)} at every corner and must turn 360° altogether: 360° ÷ ${dg(R.e)} = ${n} turns, so ${n} corners.`,
+          { dur:1000, w:[ANSL(`number of sides = 360° ÷ ${DG(R.e)} = ${NUM(n)}`)] });
+        add("int", "Each interior angle", `Interior + exterior = 180°, so each interior angle is 180° − ${dg(R.e)} = ${dg(R.int)}.`, { dur:1000, w:[ANSL(`interior angle = 180° − ${DG(R.e)} = ${DG(R.int)}`)] });
+      }
+      add("walk", "Walk it", `Check: ${n} turns of ${dg(R.e)} bring the walker back to the start. It's a regular ${polyName(n)}.`,
+        { dur:2200 + 650 * Math.min(n, 14), w:[`${n} × ${DG(R.e)} = 360°`] });
+      return;
+    }
+    /* can a regular polygon have this angle? */
+    if(set.pred) add("pick", "Predict", `Can a regular polygon have interior angles of ${dg(R.int)}? Choose.`, { live:true });
+    add("ext", "The exterior angle", `Each exterior angle would be 180° − ${dg(R.int)} = ${dg(R.e)}.`, { dur:1100, dyn:"pick3", w:[`exterior angle = 180° − ${DG(R.int)} = ${DG(R.e)}`] });
+    if(R.ok) add("turns", "How many turns?", `360° ÷ ${dg(R.e)} = ${R.n}: a whole number of turns.`, { dur:1000, w:[`360° ÷ ${DG(R.e)} = ${NUM(R.n)}`] });
+    else {
+      const a = Math.floor(R.nf);
+      add("turns", "How many turns?", `360° ÷ ${dg(R.e)} = ${vs(R.nf)}: not a whole number. ${a} turns make ${a * R.e}°; ${a + 1} make ${(a + 1) * R.e}°.`,
+        { dur:1100, w:[`360° ÷ ${DG(R.e)} ${isInt(R.nf * 100) ? "=" : "≈"} ${NUM(vs(R.nf))}`] });
+    }
+    add("walk", "Try walking it", R.ok ? `${R.n} turns of ${dg(R.e)} bring the walker back to the start: a regular ${polyName(R.n)}.`
+      : `After ${R.m} turns the walker has turned ${R.m * R.e}°: not all the way round, and it isn't back at the start. One more turn would make ${(R.m + 1) * R.e}°: too far. It can never close up.`,
+      { dur:2300 + 700 * Math.min(R.ok ? R.n : R.m, 14) });
+    add("verdict", R.ok ? "Yes, it can" : "No, it can't", R.ok ? `A regular ${polyName(R.n)} has interior angles of ${dg(R.int)}.` : `The number of sides would be ${isInt(R.nf * 100) ? "" : "about "}${vs(R.nf)}, and a polygon can't have part of a side. No regular polygon has interior angles of ${dg(R.int)}.`,
+      { dur:800, w:[ANSL(R.ok ? `Yes: a regular ${polyName(R.n)} (${R.n} sides)` : `No: 360 ÷ ${R.e} isn't a whole number`)] });
+  }
+
+  /* ---------------- tab 4: reason it out ---------------- */
+  function chainLine(c, R){
+    const nm = NAMEH(c.name), why = WHY(reasonText(c.r, c.p));
+    if(c.side) return `${nm} = ${NUM(vs(c.val))}<span class="un">cm</span>${why}`;
+    return `${nm} = ${c.expr ? c.expr.replace(/(\d+)°/g, (m, d) => DG(+d)) + " = " : ""}${DG(c.val)}${why}`;
+  }
+  function steps4(add, R, set){
+    const m = R.chain.length, last = R.chain.filter(c => R.find.includes(c.name));
+    add("given", "What we know", `${R.words} Read what's marked on the figure: the sizes given, ${R.fig.tick.length ? "equal sides, " : ""}${R.fig.par.length ? "parallel lines, " : ""}and what we must find.`,
+      { dur:1000, w:[SENT(R.words)] });
+    R.chain.forEach((c, i) => {
+      const what = c.side ? "the length x" : c.name === "x" || c.name === "y" || c.name === "a" || c.name === "b" ? c.name : c.name;
+      if(set.t4why) add("r" + i, `Which reason? (${i + 1} of ${m})`, `Next, find ${what}. Which fact gives it? Choose a reason.`, { live:true, dur:800 });
+      const w = []; if(c.pre) w.push(SENT(c.pre)); w.push(R.find.includes(c.name) && i === m - 1 ? { h:chainLine(c, R) } : chainLine(c, R));
+      add("s" + i, c.side ? "x" : c.name, `${c.pre ? c.pre + " " : ""}${c.side ? `x = ${vs(c.val)} cm` : `${c.name} = ${c.expr ? c.expr + " = " : ""}${c.val}°`} (${reasonText(c.r, c.p)}).`, { dur:1500, dyn:"why" + i, w });
+    });
+    add("chain", "The chain of reasoning", `Each answer came from facts we already had, one link at a time. ${last.map(c => c.side ? `x = ${vs(c.val)} cm` : `${c.name} = ${c.val}°`).join(", ")}.`,
+      { dur:1200, w:[ANSL(last.map(c => c.side ? `${LV("x", "cUnk")} = ${NUM(vs(c.val))}<span class="un">cm</span>` : `${NAMEH(c.name)} = ${DG(c.val)}`).join(", "))] });
+  }
+
+  /* the tips that depend on what the class chose */
+  function tipOf(s){
+    const R = S.R;
+    if(s.dyn === "pred1" && S.set.pred && S.vote != null) return s.tip + (+S.vote === R.S ? ` We predicted ${S.vote}°: right!` : ` We predicted ${S.vote}°.`);
+    if(s.dyn === "pred2" && S.set.pred && S.vote != null) return s.tip + (S.vote === "360°" ? " We predicted 360°: right!" : ` We predicted ${S.vote}.`);
+    if(s.dyn === "pick3" && S.set.pred && S.vote != null) return s.tip + ` We said ${S.vote === "yes" ? "it can" : "it can't"}: let's check.`;
+    if(s.dyn && s.dyn.startsWith("why") && S.set.t4why){
+      const i = +s.dyn.slice(3), v = S.votes[i], c = R.chain[i];
+      if(v) return s.tip + (v === c.r ? " We chose that reason: right!" : ` We chose “${RS[v].t}”: not this time.`);
+    }
+    return s.tip;
+  }
+
+  /* =====================================================================
+     THE BOARD
+     A frame is a list of keyed sprites; between steps, sprites with the same key glide (polygons glide
+     corner by corner), new ones fade in and old ones fade out, so Back plays every move in reverse.
+     A sprite marked own:true is drawn as the scene makes it (its scene used the step's progress G.e),
+     for moves that must turn rather than glide.
+     Colours by role: the first figure grey, the second (the one that moves) teal; matching parts and the
+     facts blue, orange, purple (with 1, 2, 3 marks); the unknown pink; the answer green.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16, sides:[], lv:null, e:1, card:false };
+  const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", grid:"#e2e8f0", grid2:"#cbd5e1", line:"#334155",
+    ans:"#15803d", ansF:"rgba(34,197,94,.14)", unk:"#db2777", unkF:"rgba(219,39,119,.08)", red:"#dc2626", redF:"rgba(220,38,38,.08)",
+    k:"#0d9488", kD:"#0f766e", kF:"rgba(13,148,136,.14)", oF:"rgba(100,116,139,.13)", ray:"#94a3b8",
+    p:["#2563eb", "#ea580c", "#7c3aed", "#a16207"], pD:["#1d4ed8", "#c2410c", "#6d28d9", "#854d0e"], pF:["rgba(37,99,235,.16)", "rgba(234,88,12,.16)", "rgba(124,58,237,.16)", "rgba(161,98,7,.16)"] };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(300, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 22), 11, 25) * fz;
+    G.wide = W >= 680;
+    G.cw = clamp(W * .3, 228, 330);
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  /* ---------------- text: ^{…} index, [b] blue, [o] orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal (k), [r] red ---------------- */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CC = { b:COL.pD[0], o:COL.pD[1], p:COL.pD[2], e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.kD, r:COL.red };
+  const CODE = /^\[[bopegmktr]\]/;
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "";
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = col ? ` fill="${CC[col]}"` : "";
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const plain = s => String(s).replace(/\[[bopegmktr/]\]/g, "");
+  const visLen = s => plain(s).replace(/\^\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .66))).length;
+  /* text widths, measured with the page's own fonts (cached; cleared when the fonts arrive) */
+  const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
+  let FONTS = null;
+  function txW(s, fs, cls){
+    cls = cls || "mt";
+    const key = s + "|" + cls;
+    let w1 = TW.get(key);
+    if(w1 == null){
+      if(!FONTS){ const cs = getComputedStyle(document.documentElement); FONTS = { m:cs.getPropertyValue("--mathFont") || "serif", u:cs.getPropertyValue("--uiFont") || "sans-serif" }; }
+      const ui = /ui/.test(cls), lbl = /lbl/.test(cls);
+      let main = plain(s).replace(/\^\{[^}]*\}/g, ""), sup = (String(s).match(/\^\{([^}]*)\}/g) || []).map(x => x.slice(2, -1)).join("");
+      if(lbl) main = main.toUpperCase();
+      main = main.replace(/√/g, "  ");
+      MC.font = `${ui ? (lbl ? 900 : 850) : 700} 100px ${ui ? FONTS.u : FONTS.m}`;
+      w1 = (MC.measureText(main).width + MC.measureText(sup).width * .66) / 100 + (lbl ? main.length * .06 : 0);
+      if(!(w1 > 0)) w1 = visLen(s) * (ui ? .58 : .52);
+      TW.set(key, w1);
+    }
+    return w1 * fs;
+  }
+
+  /* ---------------- fitting model points (y up) into a box on the board ---------------- */
+  function fitTo(pts, box){
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const bw = Math.max(1e-6, x1 - x0), bh = Math.max(1e-6, y1 - y0);
+    const s = Math.min(box.w / bw, box.h / bh);
+    const ox = box.x + (box.w - bw * s) / 2 - x0 * s, oy = box.y + (box.h - bh * s) / 2 + y1 * s;
+    return { s, ox, oy, P:p => [ox + p[0] * s, oy - p[1] * s], M:q => [(q[0] - ox) / s, (oy - q[1]) / s] };
+  }
+  function boxFor(o){
+    const u = G.u, L = u * (o.l == null ? 3.4 : o.l), Rr = u * (o.r == null ? 3.2 : o.r) + (o.right || 0), T = u * (o.t == null ? 2.4 : o.t) + (o.top || 0), B = u * (o.b == null ? 3 : o.b) + (o.bot || 0);
+    return { x:L, y:T, w:Math.max(60, G.W - L - Rr), h:Math.max(60, G.H - T - B) };
+  }
+  const bbox = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys) }; };
+  /* a live step's camera: it follows the shape, but holds still while a corner is being dragged */
+  function liveFit(pts, box){
+    const L = S.live, b = bbox(pts);
+    if(!L.cam){ L.cam = Object.assign({}, b); }
+    L.camT = b;
+    const c = L.cam;
+    return fitTo([[c.x0, c.y0], [c.x1, c.y1]], box);
+  }
+  /* the normal to a side, pointing away from a point inside */
+  function outN(p1, p2, cen){
+    const d = norm(sub2(p2, p1)); let n = [-d[1], d[0]];
+    if(dot2(n, sub2(mid(p1, p2), cen)) < 0) n = [-n[0], -n[1]];
+    return n;
+  }
+
+  /* ---------------- sprite makers ---------------- */
+  const pgS = (k, pts, o) => Object.assign({ t:"pg", k, pts:pts.map(p => p.slice()), fill:"none", c:"none", sw:2, o:1, z:0 }, o || {});
+  const lnS = (k, p, q, c, o) => Object.assign({ t:"ln", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.6, o:1, z:1 }, o || {});
+  function raSp(key, C, A, B, o){
+    o = o || {};
+    const u1 = norm(sub2(A, C)), v1 = norm(sub2(B, C)), s = Math.min(G.u * .8, .24 * Math.min(dist(A, C), dist(B, C)));
+    return { t:"ra", k:key, x:C[0], y:C[1], ux:u1[0], uy:u1[1], vx:v1[0], vy:v1[1], s, o:o.o == null ? 1 : o.o, z:1, c:o.c || COL.line, f:o.f || null };
+  }
+  function triSp(sp, key, A, B, C, o){
+    o = o || {};
+    const op = o.o == null ? 1 : o.o, col = o.col || {}, sw = o.sw || {};
+    sp.push({ t:"poly", k:key + ":f", ax:A[0], ay:A[1], bx:B[0], by:B[1], cx:C[0], cy:C[1], fill:o.fill || "rgba(148,163,184,.08)", o:op, z:0 });
+    [["AB", A, B], ["BC", B, C], ["AC", A, C]].forEach(([n, p, q]) => {
+      sp.push({ t:"ln", k:key + ":" + n, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:col[n] || COL.ink, sw:sw[n] || 2.6, dash:o.dash && o.dash[n], o:op * (o.so && o.so[n] != null ? o.so[n] : 1), z:1 });
+    });
+    if(o.ra !== false) sp.push(raSp(key + ":ra", C, A, B, { o:op, f:o.raF, c:o.raC }));
+  }
+  function outLab(key, p1, p2, cen, h, o){
+    o = o || {};
+    const u = G.u, fs = o.fs || u * 1.0, m = mid(p1, p2), n = outN(p1, p2, cen), off = o.off == null ? u * .62 : o.off;
+    const a = Math.abs(n[0]) > .42 ? (n[0] > 0 ? "start" : "end") : "middle";
+    const x = m[0] + n[0] * off, y = m[1] + n[1] * off + (a === "middle" ? (n[1] > 0 ? fs * .82 : -fs * .2) : fs * .34);
+    return { t:"tx", k:key, x, y, h, fs, a, cls:o.cls || "mt", c:o.c || COL.ink, o:o.o == null ? 1 : o.o, z:3, halo:true, pri:o.pri || 3, alts:o.alts };
+  }
+  function outPos(p1, p2, cen, off, fs){
+    const m = mid(p1, p2), n = outN(p1, p2, cen), a = Math.abs(n[0]) > .42 ? (n[0] > 0 ? "start" : "end") : "middle";
+    return { x:m[0] + n[0] * off, y:m[1] + n[1] * off + (a === "middle" ? (n[1] > 0 ? fs * .82 : -fs * .2) : fs * .34), a, rot:0 };
+  }
+  /* a name written along the inside of a side, kept upright */
+  function inLab(key, p1, p2, cen, h, c, o){
+    o = o || {};
+    const u = G.u, fs = o.fs || u * .74, m = mid(p1, p2), n = outN(p1, p2, cen), len = dist(p1, p2);
+    if(txW(h, fs, "ui") > len - u * 1.6) return null;
+    let rot = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+    if(rot > 90) rot -= 180; if(rot < -90) rot += 180;
+    const x = m[0] - n[0] * fs * .95, y = m[1] - n[1] * fs * .95;
+    const alts = [Object.assign(outPos(p1, p2, cen, G.u * 2.1, fs), { rx:0, ry:0 }), Object.assign(outPos(p1, p2, cen, G.u * 3.1, fs), { rx:0, ry:0 })];
+    return { t:"tx", k:key, x, y:y + fs * .34, rx:x, ry:y, rot, h, fs, a:"middle", cls:"ui lbl", c, o:o.o == null ? 1 : o.o, z:3, pri:1, alts, drop:true };
+  }
+  function arcSp(sp, key, V, P, Q, o){
+    o = o || {};
+    const u = G.u, r = o.r || u * 1.5, c = o.c || COL.c, op = o.o == null ? 1 : o.o;
+    const a1 = Math.atan2(P[1] - V[1], P[0] - V[0]);
+    let d = Math.atan2(Q[1] - V[1], Q[0] - V[0]) - a1;
+    while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI;
+    sp.push({ t:"arc", k:key, x:V[0], y:V[1], r, a1, a2:a1 + d, c, o:op, z:1, fillA:o.fill, sw:o.sw });
+    if(o.lab){
+      const fs = o.fs || u * .92, w = txW(o.lab, fs, "mt"), bi = a1 + d / 2, near = Math.min(dist(V, P), dist(V, Q));
+      const dd = Math.max(r + fs * .85, (w / 2 + fs * .45) / Math.max(.05, Math.sin(Math.abs(d) / 2)));
+      const d1 = norm(sub2(P, V)), d2 = norm(sub2(Q, V)), dt = d1[0] * d2[0] + d1[1] * d2[1];
+      const outside = (da, db) => { const n = norm([-(db[0] - dt * da[0]), -(db[1] - dt * da[1])]), along = r + w / 2 + fs * .35; return { x:V[0] + da[0] * along + n[0] * fs * .8, y:V[1] + da[1] * along + n[1] * fs * .8 + fs * .34, a:"middle", rot:0 }; };
+      const behind = { x:V[0] - Math.cos(bi) * (w / 2 + fs * .7), y:V[1] - Math.sin(bi) * fs * .9 + fs * .34, a:"middle", rot:0 };
+      const inside = dd <= near * .8 ? { x:V[0] + Math.cos(bi) * dd, y:V[1] + Math.sin(bi) * dd + fs * .34, a:"middle", rot:0 } : null;
+      const cands = [inside, outside(d2, d1), outside(d1, d2), behind].filter(Boolean);
+      sp.push(Object.assign({ t:"tx", k:key + "L", h:o.lab, fs, cls:"mt", c:o.lc || c, o:op, z:3, halo:true, pri:4, alts:cands.slice(1) }, cands[0]));
+    }
+  }
+  function dimSp(key, p1, p2, cen, off, h, c, o){
+    o = o || {};
+    const n = outN(p1, p2, cen);
+    return { t:"dim", k:key, x1:p1[0] + n[0] * off, y1:p1[1] + n[1] * off, x2:p2[0] + n[0] * off, y2:p2[1] + n[1] * off, nx:n[0], ny:n[1], h, c:c || COL.ink, fs:o.fs || G.u * .9, o:o.o == null ? 1 : o.o, z:2 };
+  }
+  const txS = (key, x, y, h, o) => Object.assign({ t:"tx", k:key, x, y, h, fs:G.u, a:"middle", cls:"mt", c:COL.ink, o:1, z:3, halo:true }, o || {});
+  const ptxS = (key, p, h, o) => txS(key, p[0], p[1] + (o && o.fs ? o.fs : G.u) * .34, h, o);
+  const hdlS = (k, p, c) => ({ t:"hdl", k, x:p[0], y:p[1], r:G.u * .6, c:c || COL.c, z:4 });
+  const dotS = (k, p, c, r) => ({ t:"dot", k, x:p[0], y:p[1], r:r || G.u * .3, c:c || COL.ink, o:1, z:2 });
+  /* two little arrowheads on a line, marking it parallel to another */
+  function chevS(sp, key, P, dir, c, n){
+    const u = G.u * .42, d = norm(dir), nn = [-d[1], d[0]];
+    for(let i = 0; i < (n || 1); i++){
+      const T = add2(P, mul2(d, (i - ((n || 1) - 1) / 2) * u * 1.1));
+      sp.push(lnS(key + i + "a", add2(T, add2(mul2(d, -u), mul2(nn, u * .8))), T, c, { sw:2.2, z:2 }));
+      sp.push(lnS(key + i + "b", add2(T, add2(mul2(d, -u), mul2(nn, -u * .8))), T, c, { sw:2.2, z:2 }));
+    }
+  }
+  /* a label inside the triangle, beside a side (used when the squares sit outside the sides) */
+  function inSideLab(key, p1, p2, cen, h, o){
+    o = o || {};
+    const u = G.u, fs = o.fs || u, m = mid(p1, p2), n = outN(p1, p2, cen), off = o.off || u * .78;
+    const alts = [.3, .7, .5].map((t, i) => { const q = add2(p1, mul2(sub2(p2, p1), t)), f = i === 2 ? 1.6 : 1; return { x:q[0] - n[0] * off * f, y:q[1] - n[1] * off * f + fs * .34 }; });
+    return { t:"tx", k:key, x:m[0] - n[0] * off, y:m[1] - n[1] * off + fs * .34, h, fs, a:"middle", cls:o.cls || "mt", c:COL.ink, o:1, z:3, halo:true, pri:o.pri || 3, alts };
+  }
+  /* a square's label: the first of the texts that fits (e.g. "12² = 144", else "144") */
+  function sqLabFit(key, sq, texts, c){
+    const side = dist(sq[0], sq[1]);
+    for(const h of texts){
+      let fs = clamp(side * .3, G.u * .78, G.u * 1.5); const w = txW(h, fs, "mt");
+      if(w > side * .86) fs = fs * side * .86 / w;
+      if(fs >= G.u * .82 || h === texts[texts.length - 1]) return sqLab(key, sq, h, c, { fs:Math.max(fs, G.u * .62) });
+    }
+  }
+  /* a square's area label in its middle, as big as fits */
+  function sqLab(key, sq, h, c, o){
+    o = o || {};
+    const m = mid(sq[0], sq[2]), side = dist(sq[0], sq[1]);
+    let fs = o.fs || clamp(side * .3, G.u * .78, G.u * 1.6);
+    const w = txW(h, fs, "mt"); if(w > side * .88) fs = Math.max(G.u * .62, fs * side * .88 / w);
+    return Object.assign(txS(key, m[0], m[1] + fs * .34, h, { fs, c, pri:5 }), o.extra || {});
+  }
+
+
+  /* ---------------- marks and labels for figures ---------------- */
+  /* a grid over the whole drawing box (model units) */
+  function gridBox(k, F, box){ const a = F.M([box.x, box.y + box.h]), b = F.M([box.x + box.w, box.y]); return gridS(k, F, { x0:a[0], y0:a[1], x1:b[0], y1:b[1] }); }
+  function gridS(k, F, b, o){
+    o = o || {};
+    return { t:"gr", k, ox:F.ox, oy:F.oy, s:F.s, i0:Math.floor(b.x0 - (o.pad || 0)), i1:Math.ceil(b.x1 + (o.pad || 0)), j0:Math.floor(b.y0 - (o.pad || 0)), j1:Math.ceil(b.y1 + (o.pad || 0)), c:o.c || COL.grid, o:o.o == null ? 1 : o.o, z:0 };
+  }
+  function pointIn(p, P){
+    let c = false;
+    for(let i = 0, j = P.length - 1; i < P.length; j = i++){
+      const a = P[i], b = P[j];
+      if(((a[1] > p[1]) !== (b[1] > p[1])) && (p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1] + 1e-12) + a[0])) c = !c;
+    }
+    return c;
+  }
+  /* a corner's letter, just outside the figure (screen points) */
+  function vLab(key, P, i, h, o){
+    o = o || {};
+    const n = P.length, p = P[i], a = P[(i + n - 1) % n], b = P[(i + 1) % n];
+    const v1 = norm(sub2(a, p)), v2 = norm(sub2(b, p));
+    let d = add2(v1, v2); if(Math.hypot(d[0], d[1]) < 1e-6) d = [-v1[1], v1[0]];
+    d = norm(d);
+    const out = pointIn(add2(p, mul2(d, 3)), P) ? mul2(d, -1) : d;
+    const fs = o.fs || G.u * 1.05, off = o.off || fs * .95;
+    const s = txS(key, p[0] + out[0] * off, p[1] + out[1] * off + fs * .36, h, { fs, c:o.c || COL.ink, pri:o.pri || 5, cls:"mt", o:o.o == null ? 1 : o.o });
+    s.alts = [1.45, 1.9].map(f => ({ x:p[0] + out[0] * off * f, y:p[1] + out[1] * off * f + fs * .36 }))
+      .concat([55, -55, 100, -100].map(a => { const d = rotP(out, a); return { x:p[0] + d[0] * off * 1.2, y:p[1] + d[1] * off * 1.2 + fs * .36 }; }));
+    return s;
+  }
+  /* a side's number, just outside it, free to slide along the side (or further out) if something is in the way */
+  function sLab(key, p1, p2, cen, h, o){
+    const s = outLab(key, p1, p2, cen, h, o), m = mid(p1, p2), dx = s.x - m[0], dy = s.y - m[1], n = outN(p1, p2, cen), f = (o && o.fs) || G.u;
+    if(!s.alts) s.alts = [.32, .68, .2, .8].map(t => { const q = lerp2(p1, p2, t); return { x:q[0] + dx, y:q[1] + dy }; })
+      .concat([{ x:s.x + n[0] * f * .8, y:s.y + n[1] * f * .8 }]);
+    return s;
+  }
+  /* marks on an angle: n arcs (1 to 4), or the right-angle square */
+  function angMk(sp, key, P, i, n, col, o){
+    o = o || {};
+    const m = P.length, V = P[i], A = P[(i + m - 1) % m], B = P[(i + 1) % m];
+    const a = Math.abs(Math.atan2(cross2(sub2(A, V), sub2(B, V)), dot2(sub2(A, V), sub2(B, V)))) / D2R;
+    const near = Math.min(dist(A, V), dist(B, V));
+    if(o.ra !== false && Math.abs(a - 90) < .6){ sp.push(Object.assign(raSp(key, V, A, B, { c:col, o:o.o }), { s:Math.min(G.u * .75, near * .22) })); if(o.lab) sp.push(Object.assign(txS(key + "L", 0, 0, ""), { o:0 })); return; }
+    const r0 = Math.min(o.r || G.u * 1.15, near * .34), gap = G.u * .26;
+    for(let j = 0; j < n; j++) arcSp(sp, key + "a" + j, V, A, B, { r:r0 + j * gap, c:col, o:o.o, sw:2.1, lab:j === n - 1 ? o.lab : null, lc:o.lc || col, fs:o.fs });
+    if(o.fill) arcSp(sp, key + "f", V, A, B, { r:r0 + (n - 1) * gap, c:"none", fill:o.fill, o:o.o });
+  }
+  /* n small ticks across the middle of a side */
+  function tickS(sp, key, p1, p2, n, col, o){
+    const m = mid(p1, p2), d = norm(sub2(p2, p1)), nn = [-d[1], d[0]], L = G.u * .4, gap = G.u * .32;
+    for(let j = 0; j < n; j++){ const c = add2(m, mul2(d, (j - (n - 1) / 2) * gap)); sp.push(lnS(key + j, add2(c, mul2(nn, -L)), add2(c, mul2(nn, L)), col, { sw:2.3, z:2, o:o && o.o != null ? o.o : 1 })); }
+  }
+  const sideSeg = (P, i) => [P[i], P[(i + 1) % P.length]];
+  /* a straight arrow with a word on it */
+  function arwLab(sp, key, p, q, h, c, o){
+    o = o || {};
+    sp.push({ t:"arw", k:key, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c, o:o.o == null ? 1 : o.o, z:2, dash:o.dash });
+    if(h){ const m = mid(p, q), n = norm([-(q[1] - p[1]), q[0] - p[0]]), fs = o.fs || G.u * .95; sp.push(txS(key + "L", m[0] + n[0] * fs * (o.side || -.9), m[1] + n[1] * fs * (o.side || -.9) + fs * .34, h, { fs, c, cls:o.cls || "mt", pri:6, o:o.o == null ? 1 : o.o })); }
+  }
+  /* put model figures side by side: each list of points moved so its lowest point is on y = 0 and they sit left to right */
+  function rowOf(figs, gap){
+    let x = 0; const out = [];
+    figs.forEach(P => { const b = bbox(P); out.push(P.map(p => [p[0] - b.x0 + x, p[1] - b.y0])); x += b.x1 - b.x0 + gap; });
+    return out;
+  }
+  /* the turn from one pose to another: mirror in the y-axis (scale x from -1 to 1) and turn, about the figure's middle */
+  function poseOf(P, o, e){
+    const s = o.m ? lerp(-1, 1, e) : 1, r = lerp(o.r || 0, 0, e);
+    return P.map(p => rotP([p[0] * s, p[1]], r));
+  }
+
+  /* ---------------- helpers for this board ---------------- */
+  /* a model heading (degrees, anticlockwise, y up) as a direction on the screen (y down) */
+  const dirS = a => [cosD(a), -sinD(a)];
+  /* a corner letter for a named point, away from a centre (with other places to try) */
+  function nLab(key, p, cen, h, o){
+    o = o || {};
+    let d = sub2(p, cen); if(Math.hypot(d[0], d[1]) < 1e-6) d = [0, -1]; d = norm(d);
+    const fs = o.fs || G.u * 1.0, off = o.off || fs * .95;
+    const s = txS(key, p[0] + d[0] * off, p[1] + d[1] * off + fs * .36, h, { fs, c:o.c || COL.ink, pri:o.pri || 5, cls:"mt", o:o.o == null ? 1 : o.o });
+    s.alts = [1.5, 2].map(f => ({ x:p[0] + d[0] * off * f, y:p[1] + d[1] * off * f + fs * .36 }))
+      .concat([60, -60, 110, -110].map(a => { const e = rotP(d, a); return { x:p[0] + e[0] * off * 1.2, y:p[1] + e[1] * off * 1.2 + fs * .36 }; }));
+    return s;
+  }
+  /* the interior angle at corner i of a polygon on the screen (anticlockwise in the model) */
+  function intArc(sp, key, Pp, i, o){
+    const n = Pp.length, V = Pp[i], A = Pp[(i + 1) % n], B = Pp[(i + n - 1) % n], u = G.u;
+    const near = Math.min(dist(V, A), dist(V, B));
+    arcSp(sp, key, V, A, B, { r:o.r || Math.min(u * 1.2, near * .3), c:o.c, fill:o.fill, lab:o.lab, fs:o.fs || u * .8, lc:o.lc || o.c, o:o.o, sw:o.sw });
+  }
+  /* an angle at V from heading a0 turning anticlockwise through t degrees (model headings), drawn with radius r */
+  function turnArc(sp, key, V, a0, t, o){
+    const P = add2(V, mul2(dirS(a0), o.near)), Q = add2(V, mul2(dirS(a0 + t), o.near));
+    arcSp(sp, key, V, P, Q, { r:o.r, c:o.c, fill:o.fill, lab:o.lab, fs:o.fs, lc:o.lc, o:o.o, sw:o.sw });
+  }
+  const perim = P => P.reduce((s, p, i) => s + dist(p, P[(i + 1) % P.length]), 0);
+  /* the ends of the extended sides (model), so the frame holds them */
+  function extEnds(P, closed){
+    const n = P.length, avg = perim(P) / n, out = [];
+    for(let i = closed === false ? 1 : 0; i < n; i++){ const prev = P[(i + n - 1) % n]; out.push(add2(P[i], mul2(norm(sub2(P[i], prev)), avg * .5 + .06))); }
+    return out;
+  }
+  /* the exterior angles of a polygon: the incoming side extended (dashed), and the angle to the next side.
+     st[i] = how much of corner i's angle is shown (0 to 1); vals = the values written when a whole angle shows */
+  function extMarks(sp, P, F, st, o){
+    o = o || {};
+    const n = P.length, u = G.u, avg = perim(P) / n * F.s, op = o.o == null ? 1 : o.o;
+    for(let i = 0; i < n; i++){
+      if(!(st[i] > 0)) continue;
+      const V = P[i], prev = P[(i + n - 1) % n], nx = P[(i + 1) % n];
+      const hIn = hdg(sub2(V, prev)), hOut = hdg(sub2(nx, V)), e = angN(hOut - hIn);
+      const Vs = F.P(V), Ls = o.extL || avg * .5, Xs = add2(Vs, mul2(dirS(hIn), Ls)), sideL = dist(Vs, F.P(nx));
+      const col = o.col ? o.col(i) : PC(i);
+      sp.push(lnS("xl" + i, Vs, Xs, col, { sw:2, dash:"6 5", z:1, o:op }));
+      const r = o.r || Math.min(u * 1.55, Math.min(Ls, sideL) * .42);
+      turnArc(sp, "xa" + i, Vs, hIn, e * Math.min(1, st[i]), { near:Math.max(r * 2.2, Math.min(Ls, sideL)), r, c:col, fill:o.nofill ? null : PF(i), o:op,
+        lab:st[i] >= 1 && o.vals ? o.vals[i] + "°" : st[i] >= 1 && o.labs ? o.labs[i] : null, fs:o.fs || u * .8, lc:o.lc ? o.lc(i) : col, sw:2.2 });
+    }
+  }
+
+  /* ---------------- the little walker (seen from above) ---------------- */
+  function walkerSvg(p, h, ph, s){
+    const sw = Math.sin(ph * Math.PI * 2) * .3 * s, f1v = v => v.toFixed(1);
+    return `<g transform="translate(${f1v(p[0])} ${f1v(p[1])}) rotate(${(-h).toFixed(1)})">` +
+      `<ellipse cx="${f1v(s * .1 + sw)}" cy="${f1v(-.26 * s)}" rx="${f1v(.3 * s)}" ry="${f1v(.15 * s)}" fill="#334155"/>` +
+      `<ellipse cx="${f1v(s * .1 - sw)}" cy="${f1v(.26 * s)}" rx="${f1v(.3 * s)}" ry="${f1v(.15 * s)}" fill="#334155"/>` +
+      `<circle cx="${f1v(-sw * .7)}" cy="${f1v(-.64 * s)}" r="${f1v(.15 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1"/>` +
+      `<circle cx="${f1v(sw * .7)}" cy="${f1v(.64 * s)}" r="${f1v(.15 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1"/>` +
+      `<ellipse cx="0" cy="0" rx="${f1v(.36 * s)}" ry="${f1v(.6 * s)}" fill="#14b8a6" stroke="#0f766e" stroke-width="1.6"/>` +
+      `<circle cx="${f1v(.06 * s)}" cy="0" r="${f1v(.34 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1.2"/>` +
+      `<path d="M${f1v(.06 * s)} ${f1v(-.34 * s)} A${f1v(.34 * s)} ${f1v(.34 * s)} 0 0 0 ${f1v(.06 * s)} ${f1v(.34 * s)} Q${f1v(-.08 * s)} 0 ${f1v(.06 * s)} ${f1v(-.34 * s)}Z" fill="#7c4a24"/>` +
+      `<circle cx="${f1v(.4 * s)}" cy="0" r="${f1v(.07 * s)}" fill="#c48a5c"/>` +
+      `<path d="M${f1v(.78 * s)} ${f1v(-.2 * s)} L${f1v(1.02 * s)} 0 L${f1v(.78 * s)} ${f1v(.2 * s)}" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></g>`;
+  }
+  function walkerS(sp, W, t, F, o){
+    o = o || {};
+    const w = walkAt(W, t), p = F.P(w.p), s = G.u * (o.size || 1.4);
+    const ph = w.walked * F.s / (G.u * 1.6);
+    sp.push({ t:"raw", k:"walker", svg:walkerSvg(p, w.h, ph, s), o:o.o == null ? 1 : o.o, z:4, own:!!o.own });
+    return w;
+  }
+
+  /* ---------------- the turn dial: how far the walker has turned ---------------- */
+  function dialPlan(res){
+    const u = G.u, side = G.W > G.H * 1.25, r = clamp(Math.min(G.W, G.H) * .12, u * 2.2, u * 3.6);
+    return side ? { side, r, right:r * 2 + u * 2.6 } : { side, r, bot:r * 2 + u * 3.4 };
+  }
+  function dialCentre(D, res){
+    const u = G.u;
+    if(D.side){ const top = (res.top || 0) + u * .6, bot = G.H - (res.bot || 0) - u * 1.6; return [G.W - (res.right || 0) - u * 1.3 - D.r, (top + bot) / 2]; }
+    return [(G.W - (G.wide ? res.right || 0 : 0)) / 2, G.H - (res.bot || 0) - u * 2.1 - D.r];
+  }
+  /* secs: [{a0, a1, col}] in degrees turned (0 = the start); turned = how far so far */
+  function dialSvg(c, r, h0, secs, turned, o){
+    o = o || {};
+    const f = v => v.toFixed(1), sa = d => dirS(h0 + d), at = (d, rr) => add2(c, mul2(sa(d), rr));
+    let s = `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>`;
+    secs.forEach(S0 => {
+      const d = S0.a1 - S0.a0; if(d < .05) return;
+      const p1 = at(S0.a0, r), p2 = at(S0.a1, r), lg = d > 180 ? 1 : 0;
+      if(d >= 359.95) s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" fill="${S0.col}" opacity="${S0.op || .82}"/>`;
+      else s += `<path d="M${f(c[0])} ${f(c[1])} L${f(p1[0])} ${f(p1[1])} A${f(r)} ${f(r)} 0 ${lg} 0 ${f(p2[0])} ${f(p2[1])}Z" fill="${S0.col}" opacity="${S0.op || .82}" stroke="#fff" stroke-width="1.2"/>`;
+    });
+    const st = at(0, r * 1.18), st0 = at(0, r * .2);
+    s += `<line x1="${f(st0[0])}" y1="${f(st0[1])}" x2="${f(st[0])}" y2="${f(st[1])}" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    const nd = at(turned, r * .86), hb = add2(c, mul2(sa(turned), r * .62)), nn = dirS(h0 + turned + 90);
+    s += `<line x1="${f(c[0])}" y1="${f(c[1])}" x2="${f(nd[0])}" y2="${f(nd[1])}" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path d="M${f(nd[0])} ${f(nd[1])} L${f(hb[0] + nn[0] * r * .13)} ${f(hb[1] + nn[1] * r * .13)} L${f(hb[0] - nn[0] * r * .13)} ${f(hb[1] - nn[1] * r * .13)}Z" fill="#0f172a"/>`;
+    s += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r * .09)}" fill="#0f172a"/>`;
+    const fs = G.u * .95, big = o.over ? COL.red : turned >= 359.5 && turned <= 360.5 ? COL.ans : COL.ink;
+    s += `<text x="${f(c[0])}" y="${f(c[1] + r + fs * 1.15)}" font-size="${f(fs)}" text-anchor="middle" class="mt halo" fill="${big}">turned ${vs(Math.round(turned * 10) / 10)}°</text>`;
+    return s;
+  }
+  function dialS(sp, c, r, h0, secs, turned, o){ sp.push({ t:"raw", k:"dial", svg:dialSvg(c, r, h0, secs, turned, o), o:o && o.op != null ? o.op : 1, z:2, own:!!(o && o.own) }); }
+  /* the sectors of a walk so far, one per turn, coloured by corner */
+  function walkSecs(W, w, col){
+    const out = []; let acc = 0;
+    W.legs.filter(l => l.k === "t").forEach((l, j) => {
+      const f = j < w.done ? 1 : w.cur && j === w.done ? w.cur.f : 0;
+      if(f > 0){ const c = col(l, j); out.push({ a0:Math.min(acc, 360), a1:Math.min(acc + l.e * f, 360), col:c }); if(acc + l.e * f > 360) out.push({ a0:Math.max(acc, 360) - 360, a1:acc + l.e * f - 360, col:COL.red, op:.55 }); }
+      acc += l.e * f;
+    });
+    return out;
+  }
+
+  /* ---------------- tab 1: cut it into triangles ---------------- */
+  const T1C = "#2563eb";
+  function newLive(tab){ const R = S.R; S.live = { tab, P:R.P.map(p => p.slice()), t:1, n0:R.n }; }
+  function parEnds(P){ const d = norm(sub2(P[1], P[0])), L = dist(P[0], P[1]) * .62; return [add2(P[2], mul2(d, -L)), add2(P[2], mul2(d, L))]; }
+  function sc1(k){
+    const R = S.R, u = G.u, sp = [], res = resFor(k), live = atS(k, "drag");
+    if(live && (!S.live || S.live.tab !== 1)) newLive(1);
+    const P = live ? S.live.P : R.P, n = P.length;
+    const box = boxFor(Object.assign({ l:2.4, r:2.4, t:2.2, b:2.2 }, res));
+    const fitPts = R.n === 3 ? P.concat(parEnds(R.P)) : P;
+    const F = live ? liveFit(P, box) : fitTo(fitPts, box);
+    const Pp = P.map(F.P), cen = cenOf(Pp);
+    const cutting = !live && R.n > 3 && atS(k, "cut") && !atS(k, "other"), triStep = !live && isS(k, "tri"), other = !live && isS(k, "other");
+    sp.push(pgS("poly", Pp, { fill:cutting ? "rgba(255,255,255,0)" : COL.oF, c:COL.ink, sw:2.6, z:1 }));
+    const L = LET.slice(0, n).split("");
+    L.forEach((l, i) => sp.push(vLab("L" + i, Pp, i, l, { fs:u * .95, pri:3, off:live ? u * 1.75 : null })));
+    /* the triangles from corner A */
+    if(cutting){
+      const m = n - 3, e = isS(k, "cut") ? G.e : 1;
+      for(let j = 0; j < m; j++){
+        const f = m ? seg(e, j / m, (j + 1) / m) : 1;
+        if(f > 0) sp.push(Object.assign(lnS("dg" + j, Pp[0], lerp2(Pp[0], Pp[j + 2], f), PC(j), { sw:2.4, z:1 }), { own:isS(k, "cut") }));
+      }
+      for(let j = 0; j < n - 2; j++){
+        const f = m ? seg(e, Math.min(j, m - 1) / m, (Math.min(j, m - 1) + 1) / m) : 1;
+        const T = [Pp[0], Pp[j + 1], Pp[j + 2]];
+        sp.push(Object.assign(pgS("tf" + j, T, { fill:PF(j), c:"none", z:0, o:f }), { own:isS(k, "cut") }));
+        if(triStep){
+          const tc = cenOf(T);
+          sp.push(txS("t180" + j, tc[0], tc[1] + u * .3, "180°", { fs:u * .82, c:PC(j), pri:6, cls:"mt" }));
+          [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([a, b, c]) => arcSp(sp, `ta${j}_${a}`, T[a], T[b], T[c], { r:Math.min(u * .95, Math.min(dist(T[a], T[b]), dist(T[a], T[c])) * .28), c:PC(j), sw:2.4 }));
+        }
+      }
+    }
+    /* a point inside, joined to every corner */
+    if(other){
+      const O = F.P(R.O);
+      Pp.forEach((p, i) => sp.push(lnS("sp" + i, O, p, COL.kD, { sw:1.8, dash:"5 4", z:1 })));
+      sp.push(dotS("O", O, COL.kD, u * .28));
+      arcSp(sp, "Oc", O, add2(O, [u * 3, 0]), add2(O, [u * 3, -.001]), { r:u * 1.05, c:COL.red, sw:2.4 });
+      sp.push({ t:"raw", k:"Ocirc", svg:`<circle cx="${O[0].toFixed(1)}" cy="${O[1].toFixed(1)}" r="${(u * 1.05).toFixed(1)}" fill="${COL.redF}" stroke="${COL.red}" stroke-width="2.2"/>`, z:2 });
+      sp.push(txS("O360", O[0], O[1] - u * 1.5, "360°", { fs:u * .86, c:COL.red, pri:7, cls:"mt" }));
+    }
+    /* the triangle: the line through C, and the angles of A and B carried to C */
+    if(R.n === 3 && !live){
+      const [A, B, C] = Pp, d = norm(sub2(B, A)), Lp = dist(A, B) * .62 * 1;
+      const E1 = F.P(parEnds(R.P)[0]), E2 = F.P(parEnds(R.P)[1]);
+      if(atS(k, "par")){
+        sp.push(lnS("par", E1, E2, COL.p[2], { sw:2.4, z:1 }));
+        chevS(sp, "pv1", lerp2(A, B, .5), d, COL.p[2], 1);
+        chevS(sp, "pv2", lerp2(C, E2, .55), d, COL.p[2], 1);
+        const at = isS(k, "par") ? 0 : 1;
+        const rr = Math.min(u * 1.5, Math.min(dist(A, B), dist(A, C), dist(B, C)) * .3);
+        if(at) arcSp(sp, "cA", C, sub2(C, mul2(d, 80)), A, { r:rr, c:PC(0), fill:PF(0), lab:R.ang[0] + "°", fs:u * .84, sw:2.4 });
+        else arcSp(sp, "cA", A, B, C, { r:rr, c:PC(0), fill:PF(0), sw:2.4 });
+        if(at) arcSp(sp, "cB", C, add2(C, mul2(d, 80)), B, { r:rr, c:PC(1), fill:PF(1), lab:R.ang[1] + "°", fs:u * .84, sw:2.4 });
+        else arcSp(sp, "cB", B, C, A, { r:rr, c:PC(1), fill:PF(1), sw:2.4 });
+      }
+      if(atS(k, "line")){
+        const rr = u * 2.3, a0 = Math.atan2(-d[1], -d[0]), f = v => v.toFixed(1);
+        const p1 = add2(C, mul2(d, -rr)), p2 = add2(C, mul2(d, rr));
+        sp.push({ t:"raw", k:"strA", svg:`<path d="M${f(p2[0])} ${f(p2[1])} A${f(rr)} ${f(rr)} 0 0 1 ${f(p1[0])} ${f(p1[1])}" fill="none" stroke="${COL.ans}" stroke-width="2.4" stroke-dasharray="5 4"/>`, z:2 });
+        const below = add2(C, mul2([-d[1], d[0]], rr + u * .9));
+        sp.push(txS("str180", below[0], below[1] + u * .3, "180°", { fs:u * .95, c:COL.ans, pri:8, cls:"mt" }));
+      }
+    }
+    /* the angles of the polygon */
+    const showA = live ? shownAngles(P).int : R.ang;
+    const labOn = live || atS(k, "angles");
+    const arcO = triStep ? 0 : 1;
+    const tri3 = R.n === 3 && !live, rr3 = tri3 ? Math.min(u * 1.5, Math.min(dist(Pp[0], Pp[1]), dist(Pp[0], Pp[2]), dist(Pp[1], Pp[2])) * .3) : null;
+    for(let i = 0; i < n; i++){
+      const nr = Math.min(dist(Pp[i], Pp[(i + 1) % n]), dist(Pp[i], Pp[(i + n - 1) % n]));
+      const c3 = tri3 && i < 2 ? PC(i) : T1C;
+      intArc(sp, "a" + i, Pp, i, { c:c3, fill:tri3 && i < 2 ? PF(i) : "rgba(37,99,235,.08)", lab:labOn ? showA[i] + "°" : null, o:arcO, sw:2.2, lc:tri3 && i < 2 ? c3 : COL.ink, r:live ? Math.min(u * 1.75, nr * .32) : tri3 ? rr3 : null });
+    }
+    if(live){
+      Pp.forEach((p, i) => sp.push(hdlS("h" + i, p, COL.kD)));
+      G.lv = { F, kind:"t1", Pp };
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 2: exterior angles ---------------- */
+  function sc2(k){
+    const R = S.R, u = G.u, sp = [], res = resFor(k), live = atS(k, "drag");
+    if(live && (!S.live || S.live.tab !== 2)) newLive(2);
+    const P = live ? S.live.P : R.P, n = P.length;
+    const D = dialPlan(res);
+    const box = boxFor(Object.assign({ l:2.6, r:2.6, t:2.4, b:2.4 }, res, { right:(res.right || 0) + (D.right || 0), bot:(res.bot || 0) + (D.bot || 0) }));
+    const shrink = !live && atS(k, "shrink") && !atS(k, "pair"), sh = !live && isS(k, "shrink") ? G.e : shrink ? 1 : 0;
+    const fp = P.concat(extEnds(P));
+    const F = live ? liveFit(fp, box) : fitTo(fp, box);
+    const O = cenOf(P), Ps = P.map(p => lerp2(p, O, sh * .985)), Pp = Ps.map(F.P);
+    const vals = live ? shownAngles(P) : { ext:R.ext, int:R.ang };
+    const W = live ? walkPlan(P, null) : R.W;
+    sp.push(pgS("poly", Pp, { fill:COL.oF, c:COL.ink, sw:2.6, z:1, o:1 - sh * .8 }));
+    const L = LET.slice(0, n).split("");
+    if(!atS(k, "pair") || live) L.forEach((l, i) => sp.push(vLab("L" + i, Pp, i, l, { fs:u * .95, pri:3, o:1 - sh, off:live ? u * 1.75 : null })));
+    const walking = !live && isS(k, "walk"), tw = walking ? S.pr : 1;
+    /* how much of each corner's exterior angle is shown */
+    const st = Array(n).fill(0);
+    if(live) st.fill(1);
+    else if(atS(k, "walk")){
+      if(walking){ const w = walkAt(W, tw); W.legs.filter(l => l.k === "t").forEach((l, j) => { st[l.c] = j < w.done ? 1 : w.cur && j === w.done ? Math.max(.001, w.cur.f) : 0; }); }
+      else st.fill(1);
+    } else if(atS(k, "def")) st[1] = 1;
+    const own = walking || isS(k, "shrink");
+    if(atS(k, "pair") && !live && !isS(k, "opp")){
+      for(let i = 0; i < n; i++) intArc(sp, "ia" + i, Pp, i, { c:COL.muted, fill:"rgba(100,116,139,.10)", lab:vals.int[i] + "°", fs:u * .74, lc:COL.muted, sw:1.8 });
+    }
+    if(st.some(v => v > 0)){
+      const rW = lerp(Math.min(u * 1.55, perim(P) / n * F.s * .22), Math.min(u * 3.8, box.h * .26), sh);
+      const opts = { vals:(atS(k, "walk") || live) ? vals.ext : null, fs:u * (atS(k, "pair") ? .74 : .82) };
+      if(shrink){ opts.r = rW; opts.extL = rW * 1.25; }
+      if(isS(k, "def") || (isS(k, "pred"))) opts.labs = { 1:isS(k, "def") ? "exterior angle" : `${vals.ext[1]}°` };
+      if(isS(k, "opp")) opts.col = i => i === 2 ? COL.ans : COL.soft;
+      const before = sp.length;
+      extMarks(sp, Ps, F, st, opts);
+      if(own) for(let j = before; j < sp.length; j++) sp[j].own = true;
+    }
+    if(isS(k, "def") || isS(k, "pred")){
+      intArc(sp, "ia1", Pp, 1, { c:COL.muted, fill:"rgba(100,116,139,.10)", lab:isS(k, "def") ? "interior angle" : null, fs:u * .74, lc:COL.muted, sw:1.8 });
+    }
+    if(isS(k, "opp")){
+      [0, 1].forEach(i => intArc(sp, "ia" + i, Pp, i, { c:COL.ans, fill:COL.ansF, lab:vals.int[i] + "°", fs:u * .8, lc:COL.ans, sw:2.2 }));
+      intArc(sp, "ia2", Pp, 2, { c:COL.muted, lab:vals.int[2] + "°", fs:u * .74, lc:COL.muted, sw:1.8 });
+    }
+    /* the walker and the dial */
+    const tW = live ? (S.live.t == null ? 1 : S.live.t) : walking ? tw : atS(k, "walk") ? 1 : 0;
+    if(live || !atS(k, "shrink")) walkerS(sp, W, tW, F, { own:walking || live });
+    if(live || ((atS(k, "pred") || atS(k, "walk")) && !atS(k, "pair"))){
+      const w2 = walkAt(W, tW);
+      dialS(sp, dialCentre(D, res), D.r, W.h0, tW > 0 ? walkSecs(W, w2, l => PC(l.c)) : [], tW > 0 ? w2.turned : 0, { own:walking || live });
+    }
+    if(live){
+      Pp.forEach((p, i) => sp.push(hdlS("h" + i, p, COL.kD)));
+      G.lv = { F, kind:"t2", Pp };
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 3: regular polygons ---------------- */
+  const T3C = ["#0d9488", "#5eead4"];
+  /* a fit with a largest scale */
+  function fitMax(pts, box, sMax){
+    const bb = bb2(pts), bw = Math.max(1e-6, bb.x1 - bb.x0), bh = Math.max(1e-6, bb.y1 - bb.y0);
+    const s = Math.min(box.w / bw, box.h / bh, sMax), ox = box.x + (box.w - bw * s) / 2 - bb.x0 * s, oy = box.y + (box.h - bh * s) / 2 + bb.y1 * s;
+    return { s, P:p => [ox + p[0] * s, oy - p[1] * s], M:q => [(q[0] - ox) / s, (oy - q[1]) / s] };
+  }
+  const blendF = (A, B, z) => ({ s:lerp(A.s, B.s, z), P:p => lerp2(A.P(p), B.P(p), z), M:B.M });
+  function sc3(k){
+    const R = S.R, u = G.u, sp = [], res = resFor(k), P = R.P, closed = R.ok;
+    const D = dialPlan(res);
+    const box = boxFor(Object.assign({ l:2.6, r:2.6, t:2.4, b:2.4 }, res, { right:(res.right || 0) + (D.right || 0), bot:(res.bot || 0) + (D.bot || 0) }));
+    const n = P.length, W = R.W, kind = R.kind;
+    const Fall = fitTo(P.concat(extEnds(P, closed)), box);
+    const walking = isS(k, "walk"), after = atS(k, "walk") && !walking;
+    /* before the walk (how many sides? can it?) the board looks at one corner; the walk starts by pulling back to the whole path */
+    let F = Fall, z = 1;
+    if(kind !== "fwd"){
+      z = walking ? ease(seg(S.pr, 0, .16)) : after ? 1 : 0;
+      if(z < 1){ const ce = add2(P[1], mul2(norm(sub2(P[1], P[0])), .62)); F = blendF(fitMax([P[0], P[1], P[2], ce, add2(P[0], [0, -.25])], box, Fall.s * 3.2), Fall, z); }
+    }
+    const tw = walking ? (kind !== "fwd" ? seg(S.pr, .16, 1) : S.pr) : after ? 1 : 0;
+    const w = walkAt(W, tw), Pp = P.map(F.P);
+    const full = kind === "fwd" || after;
+    const sides = closed ? n : n - 1;
+    for(let i = 0; i < sides; i++){
+      const a = Pp[i], b = Pp[(i + 1) % n];
+      let f;
+      if(full) f = 1;
+      else if(walking) f = w.side >= 0 ? (i < w.side ? 1 : i === w.side ? w.f : 0) : i < w.done + (w.cur ? 1 : 0) ? 1 : 0;
+      else f = i < 2 ? 1 : 0;
+      if(f > 0) sp.push(Object.assign(lnS("s" + i, a, lerp2(a, b, f), COL.ink, { sw:2.6, z:1 }), { own:walking }));
+    }
+    if(full && closed) sp.push(pgS("pf", Pp, { fill:COL.oF, c:"none", z:0 }));
+    const e = R.e, turns = W.legs.filter(l => l.k === "t");
+    const lc = () => COL.kD;
+    if(closed){
+      const st = Array(n).fill(0);
+      if(walking) turns.forEach((l, j) => { st[l.c % n] = j < w.done ? 1 : w.cur && j === w.done ? Math.max(.001, w.cur.f) : 0; });
+      else if(after) st.fill(1);
+      else if(kind === "fwd"){ if(atS(k, "ext")) st.fill(1); }
+      else st[1] = 1;
+      const knownE = kind === "fwd" || !(kind === "back" && R.given === "int" && !atS(k, "ext")) && !(kind === "can" && !atS(k, "ext"));
+      const labs = {}; for(let i = 0; i < n; i++) labs[i] = (n <= 9 || i === 1) ? (knownE || i !== 1 ? `${vs(e)}°` : "?") : "";
+      if(!knownE) labs[1] = "?";
+      const before = sp.length;
+      extMarks(sp, P, F, st, { labs, col:i => T3C[i % 2], lc, fs:u * .8 });
+      if(walking) for(let j = before; j < sp.length; j++) sp[j].own = true;
+    } else {
+      /* an open walk: the exterior angle at each corner reached; the last one, past a full turn, in red */
+      const before = sp.length;
+      for(let i = 1; i < n; i++){
+        const j = i - 1, s = walking ? (j < w.done ? 1 : w.cur && j === w.done ? w.cur.f : 0) : after ? 1 : i === 1 ? 1 : 0;
+        if(!(s > 0)) continue;
+        const last = false, V = Pp[i], hIn = hdg(sub2(P[i], P[i - 1])), Ls = dist(Pp[i], Pp[i - 1]) * .5, Xs = add2(V, mul2(dirS(hIn), Ls)), col = T3C[j % 2];
+        sp.push(lnS("xl" + i, V, Xs, col, { sw:2, dash:"6 5", z:1 }));
+        const r = Math.min(u * 1.3, Ls * .5);
+        const lab = s >= 1 && !last ? (i === 1 && !atS(k, "ext") ? "?" : `${vs(e)}°`) : null;
+        turnArc(sp, "xa" + i, V, hIn, e * s, { near:Math.max(r * 2.2, Ls), r, c:col, fill:last ? COL.redF : "rgba(13,148,136,.18)", lab, fs:u * .78, lc:COL.kD });
+      }
+      if(walking) for(let j = before; j < sp.length; j++) sp[j].own = true;
+    }
+    /* the interior angle at corner 1 */
+    if(!(atS(k, "walk") && kind !== "fwd")){
+      const knownI = kind === "fwd" ? atS(k, "int") : kind === "back" ? (R.given === "int" || atS(k, "int")) : true;
+      if(kind !== "fwd" || atS(k, "int")) intArc(sp, "ia1", Pp, 1, { c:COL.ans, fill:COL.ansF, lab:knownI ? `${vs(R.int)}°` : "?", fs:u * .84, lc:knownI ? COL.ans : COL.unk, sw:2.2 });
+    }
+    /* the walker and the dial */
+    walkerS(sp, W, tw, F, { own:walking || (kind !== "fwd" && !after) });
+    if(atS(k, "walk") || atS(k, "turns") || kind === "fwd"){
+      let secs, turned;
+      const ghost = () => { if(closed) return; const a0 = R.m * e, a1 = a0 + e; secs.push({ a0:Math.min(a0, 360), a1:Math.min(a1, 360), col:COL.red, op:.3 }); if(a1 > 360) secs.push({ a0:0, a1:a1 - 360, col:COL.red, op:.3 }); };
+      if(atS(k, "walk")){ secs = walkSecs(W, w, (l, j) => T3C[j % 2]); turned = w.turned; if(after) ghost(); }
+      else if(kind === "fwd"){ secs = []; turned = 0; }
+      else { secs = []; let acc = 0; const m = closed ? R.n : R.m; for(let j = 0; j < m; j++){ secs.push({ a0:acc, a1:acc + e, col:T3C[j % 2] }); acc += e; } turned = acc; ghost(); }
+      dialS(sp, dialCentre(D, res), D.r, W.h0, secs, turned, { own:walking });
+    }
+    if(!closed && after){
+      const a = Pp[0], b = Pp[n - 1];
+      sp.push(lnS("gap", a, b, COL.unk, { sw:2.4, dash:"4 4", z:3 }));
+      sp.push(dotS("g0", a, COL.unk, u * .26));
+      const c = cenOf(Pp), m = mid(a, b), d = norm(sub2(m, c));
+      sp.push(txS("gapL", m[0] + d[0] * u * 2.2, m[1] + d[1] * u * 2.2, "doesn't close", { fs:u * .82, cls:"ui", c:COL.unk, pri:7 }));
+    }
+    return sp;
+  }
+
+  /* ---------------- tab 4: reason it out ---------------- */
+  const PUR = "#7c3aed";
+  function sc4(k){
+    const R = S.R, u = G.u, sp = [], res = resFor(k), fig = R.fig, chain = R.chain;
+    const names = Object.keys(fig.pts), mp = names.map(nm => fig.pts[nm]);
+    const box = boxFor(Object.assign({ l:2.6, r:2.6, t:2.2, b:2.2 }, res));
+    const F = fitTo(mp, box), Pt = {}; names.forEach(nm => { Pt[nm] = F.P(fig.pts[nm]); });
+    const cen = cenOf(names.map(nm => Pt[nm]));
+    (fig.fill || []).forEach((nm, i) => sp.push(pgS("fl" + i, nm.map(x => Pt[x]), { fill:i ? "rgba(13,148,136,.08)" : COL.oF, c:"none", z:0 })));
+    fig.segs.forEach(([a, b], i) => sp.push(lnS("sg" + i, Pt[a], Pt[b], COL.ink, { sw:2.4, z:1 })));
+    fig.par.forEach(([a, b], i) => chevS(sp, "pv" + i, lerp2(Pt[a], Pt[b], .32), sub2(Pt[b], Pt[a]), PUR, 1));
+    fig.lab.forEach(nm => sp.push(nLab("n" + nm, Pt[nm], cen, nm, { fs:u * .95, pri:5 })));
+    fig.ra.forEach(([v, a, b], i) => sp.push(raSp("ra" + i, Pt[v], Pt[a], Pt[b], { c:COL.line })));
+    /* which step we are at: found[i] once its step is reached; cur = the step being worked on */
+    const found = chain.map((c, i) => atS(k, "s" + i));
+    let cur = -1; chain.forEach((c, i) => { if(isS(k, "r" + i) || isS(k, "s" + i)) cur = i; });
+    const ask = cur >= 0 && isS(k, "r" + cur), atChain = atS(k, "chain");
+    const idx = {}; chain.forEach((c, i) => { idx[c.k] = i; });
+    const uses = cur >= 0 ? new Set(chain[cur].uses) : new Set();
+    const ticks = fig.tick.slice();
+    if(R.fam === "isoS" && found[1]) ticks.push(["A", "B", 1], ["A", "C", 1]);
+    ticks.forEach(([a, b, nn], i) => tickS(sp, "tk" + a + b, Pt[a], Pt[b], nn, COL.ink));
+    const arcPos = {};
+    Object.keys(fig.ang).forEach(key => {
+      const A = fig.ang[key], V = Pt[A.v], pa = Pt[A.a], pb = Pt[A.b];
+      const near = Math.min(dist(V, pa), dist(V, pb));
+      const ci = idx[key], isFound = ci != null && found[ci], isCur = ci === cur;
+      let show = A.show === "given" || A.show === "x" || isFound || isCur;
+      if(!show) return;
+      if(A.val === 90 && A.show !== "x" && (isFound || A.show === "given")){ sp.push(raSp("rq" + key, V, pa, pb, { c:isFound ? COL.kD : COL.line })); arcPos[key] = add2(V, mul2(norm(add2(norm(sub2(pa, V)), norm(sub2(pb, V)))), u * .9)); if(isCur) sp.push(txS("q" + key, arcPos[key][0], arcPos[key][1], "", {})); }
+      let col = COL.p[0], lab = A.val + "°", lc = COL.ink, sw = 2.2;
+      if(A.show === "x"){ col = COL.unk; lab = A.name; lc = COL.unk; }
+      if(isCur && ask){ col = COL.unk; lab = A.show === "x" ? A.name : "?"; lc = COL.unk; sw = 3; }
+      else if(isFound){ col = R.find.includes(A.name) ? COL.ans : COL.kD; lab = A.show === "x" ? `${A.name} = ${A.val}°` : `${A.val}°`; lc = col; }
+      if(uses.has(key) && !isCur){ col = PUR; lc = PUR; sw = 3; }
+      const r = Math.min(u * (A.show === "x" && R.fam === "two" ? 1.7 : 1.45), near * .3);
+      if(!(A.val === 90 && A.show !== "x" && (isFound || A.show === "given"))) arcSp(sp, "g" + key, V, pa, pb, { r, c:col, fill:isCur || isFound ? (col === COL.ans ? COL.ansF : col === COL.unk ? COL.unkF : "rgba(13,148,136,.10)") : null, lab, fs:u * (lab === "?" || /^[a-z]$/.test(lab) ? 1.05 : .92), lc, sw });
+      const bis = norm(add2(norm(sub2(pa, V)), norm(sub2(pb, V))));
+      arcPos[key] = arcPos[key] || add2(V, mul2(bis, r));
+    });
+    /* lengths */
+    Object.keys(fig.len).forEach(key => {
+      const Ln = fig.len[key], a = Pt[Ln.a], b = Pt[Ln.b];
+      const ci = chain.findIndex(c => c.side), isFound = Ln.unk && ci >= 0 && found[ci];
+      const h = Ln.unk ? (isFound ? `x = ${vs(Ln.val)} cm` : "x cm") : Ln.h;
+      sp.push(sLab("ln" + key, a, b, cen, h, { fs:u * .86, pri:6, c:Ln.unk ? (isFound ? COL.ans : COL.unk) : COL.ink }));
+      if(Ln.unk) arcPos.x = mid(a, b);
+    });
+    /* the chain: arrows from the angles used to the one found */
+    const arrow = (key, from, to, col, op) => {
+      const p = arcPos[from], q = arcPos[to]; if(!p || !q || dist(p, q) < u * 3) return;
+      const m = mid(p, q), d = norm(sub2(q, p)), nn = [-d[1], d[0]], bend = Math.min(u * 2.2, dist(p, q) * .22);
+      const c = add2(m, mul2(nn, bend)), f = v => v.toFixed(1);
+      const end = lerp2(c, q, .88), tip = sub2(q, mul2(norm(sub2(q, c)), u * .5)), dd = norm(sub2(tip, end)), n2 = [-dd[1], dd[0]], hl = u * .5;
+      const head = `M${f(tip[0])} ${f(tip[1])}L${f(tip[0] - dd[0] * hl + n2[0] * hl * .45)} ${f(tip[1] - dd[1] * hl + n2[1] * hl * .45)}L${f(tip[0] - dd[0] * hl - n2[0] * hl * .45)} ${f(tip[1] - dd[1] * hl - n2[1] * hl * .45)}Z`;
+      sp.push({ t:"raw", k:key, svg:`<path d="M${f(p[0])} ${f(p[1])} Q${f(c[0])} ${f(c[1])} ${f(tip[0])} ${f(tip[1])}" fill="none" stroke="${col}" stroke-width="2.2" stroke-dasharray="6 4" opacity="${op}"/><path d="${head}" fill="${col}" opacity="${op}"/>`, z:3 });
+      return [.25 * p[0] + .5 * c[0] + .25 * tip[0], .25 * p[1] + .5 * c[1] + .25 * tip[1]];
+    };
+    const badge = (key, q, i) => { const f = v => v.toFixed(1), rr = u * .62; sp.push({ t:"raw", k:key, svg:`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(rr)}" fill="${PUR}" stroke="#fff" stroke-width="2"/><text x="${f(q[0])}" y="${f(q[1] + rr * .42)}" font-size="${f(rr * 1.2)}" text-anchor="middle" class="ui" fill="#fff" font-weight="900">${i + 1}</text>`, z:4 }); };
+    chain.forEach((c, i) => {
+      const at = isS(k, "s" + i) || isS(k, "r" + i);
+      let mids = [];
+      if((at || atChain) && c.uses.length && c.uses.length <= 3) c.uses.forEach(uk => { const m = arrow(`ar${i}_${uk}`, uk, c.side ? "x" : c.k, PUR, at ? .9 : .6); if(m) mids.push(m); });
+      if(atChain && found[i]) mids.forEach((q, j) => badge(`bd${i}_${j}`, q, i));
+    });
+    return sp;
+  }
+
+  /* ---------------- the question card's figure ---------------- */
+  function cardSVG(){
+    const keep = Object.assign({}, G), q = S.q, R = S.R;
+    if(q.tab === 3 && q.kind !== "fwd") return "";
+    const W = 440, H = 230;
+    Object.assign(G, { W, H, u:12.5, wide:false, card:true, e:1 });
+    let out = "";
+    try {
+      const sp = sceneAt(0), L = [[], [], [], [], []];
+      sp.forEach(s => { if(s.t === "hdl" || s.k === "walker" || s.k === "dial") return; const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+      out = L.map(a => a.join("")).join("");
+    } catch(e){ out = ""; }
+    Object.assign(G, keep); G.card = false;
+    return out ? `<svg class="qFig" viewBox="0 0 ${W} ${H}" aria-hidden="true">${out}</svg>` : "";
+  }
+  function sceneAt(k){
+    const q = S.q;
+    if(!q) return [];
+    G.lv = null; G.sides = [];
+    const f = [null, sc1, sc2, sc3, sc4][q.tab];
+    return declutter(f(k));
+  }
+
+  /* ---------------- the reservations an overlay needs on the board ---------------- */
+  function resFor(k){
+    const o = ovFor(k), r = { top:0, right:0, bot:0 };
+    o.forEach(s => {
+      const el = OVS[s.key], h = el && el.offsetHeight ? el.offsetHeight : 0;
+      if(s.place === "top") r.top = Math.max(r.top, h ? h + G.u * .7 : G.u * 2.9);
+      if(s.place === "side"){ if(G.wide) r.right = Math.max(r.right, G.cw + G.u * .6); else r.bot = Math.max(r.bot, h ? h + G.u * .6 : s.hh || G.u * 6.5); }
+    });
+    return r;
+  }
+
+  /* ---------------- labels never collide ---------------- */
+  function boxOf(s){
+    const fs = s.fs || G.u, cls = s.cls || "mt", w = txW(s.h || "", fs, cls), a = s.a || "middle";
+    let x = s.x, y = s.y;
+    if(!s.rot){ if(a === "middle") x = clamp(x, w / 2 + 3, G.W - w / 2 - 3); else if(a === "start") x = Math.min(x, G.W - w - 3); else x = Math.max(x, w + 3); y = clamp(y, fs * .9, G.H - fs * .25); }
+    const x0 = a === "middle" ? x - w / 2 : a === "start" ? x : x - w;
+    let q = [[x0, y - fs * .74], [x0 + w, y - fs * .74], [x0 + w, y + fs * .12], [x0, y + fs * .12]];
+    if(s.rot){ const c = Math.cos(s.rot * D2R), sn = Math.sin(s.rot * D2R); q = q.map(([px, py]) => [s.rx + (px - s.rx) * c - (py - s.ry) * sn, s.ry + (px - s.rx) * sn + (py - s.ry) * c]); }
+    return { q, x, y };
+  }
+  function hitQ(A, B){
+    for(const P of [A, B]) for(let i = 0; i < 4; i++){
+      const a = P[i], b = P[(i + 1) % 4], nx = b[1] - a[1], ny = a[0] - b[0], L = Math.hypot(nx, ny) || 1;
+      const pa = A.map(p => (p[0] * nx + p[1] * ny) / L), pb = B.map(p => (p[0] * nx + p[1] * ny) / L);
+      if(Math.min(...pa) >= Math.max(...pb) - 1 || Math.min(...pb) >= Math.max(...pa) - 1) return false;
+    }
+    return true;
+  }
+  function declutter(sp){
+    const placed = [];
+    sp.forEach(s => {
+      if(s.t !== "dim" || (s.o != null && s.o < .3)) return;
+      placed.push(boxOf({ x:(s.x1 + s.x2) / 2, y:(s.y1 + s.y2) / 2 + s.fs * .34, h:s.h, fs:s.fs, a:"middle" }).q);
+    });
+    const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3));
+    T.sort((a, b) => (b.pri == null ? 3 : b.pri) - (a.pri == null ? 3 : a.pri));
+    T.forEach(s => {
+      const cands = [null].concat(s.alts || []);
+      for(const c of cands){
+        const t = c ? Object.assign({}, s, c) : s, b = boxOf(t);
+        if(!placed.some(p => hitQ(p, b.q))){ if(c) Object.assign(s, c); if(!s.rot){ s.x = b.x; s.y = b.y; } placed.push(b.q); return; }
+      }
+      if(s.drop){ s.o = 0; return; }
+      const b = boxOf(s); if(!s.rot){ s.x = b.x; s.y = b.y; } placed.push(b.q);
+    });
+    return sp;
+  }
+
+  /* ---------------- blending ---------------- */
+  const NUMK = ["x", "y", "x1", "y1", "x2", "y2", "ax", "ay", "bx", "by", "cx", "cy", "r", "a1", "a2", "o", "fs", "sw", "s", "ux", "uy", "vx", "vy", "rx", "ry", "rot", "nx", "ny", "ox", "oy", "i0", "i1", "j0", "j1"];
+  function blend(A, B, e, live){
+    const out = [], mapA = new Map(), mapB = new Map();
+    A.forEach(s => mapA.set(s.k, s)); B.forEach(s => mapB.set(s.k, s));
+    const fin = seg(e, .38, 1), fout = 1 - seg(e, 0, .45);
+    A.forEach(a => { if(!mapB.has(a.k)) out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * fout })); });
+    B.forEach(b => {
+      const a = mapA.get(b.k);
+      if(b.own){ out.push(b); return; }
+      if(!a || a.t !== b.t || (a.pts && b.pts && a.pts.length !== b.pts.length)){
+        if(a) out.push(Object.assign({}, a, { o:(a.o == null ? 1 : a.o) * fout }));
+        out.push(Object.assign({}, b, { o:(b.o == null ? 1 : b.o) * fin })); return;
+      }
+      if(live){ out.push(b); return; }
+      const m = Object.assign({}, b);
+      NUMK.forEach(p => { if(typeof a[p] === "number" && typeof b[p] === "number") m[p] = lerp(a[p], b[p], e); });
+      if(b.pts) m.pts = b.pts.map((p, i) => [lerp(a.pts[i][0], p[0], e), lerp(a.pts[i][1], p[1], e)]);
+      if(b.t === "arc"){ const d1 = a.a2 - a.a1, d2 = b.a2 - b.a1; if(Math.sign(d1) !== Math.sign(d2) && Math.abs(d1) > .01 && Math.abs(d2) > .01){ m.a1 = b.a1; m.a2 = b.a2; m.o = (b.o == null ? 1 : b.o) * fin; } }
+      if(a.h !== b.h && typeof b.h === "string"){ m.h2 = a.h; m.mix = e; }
+      if(a.svg !== b.svg && b.t === "raw"){ m.svg = e < .5 ? a.svg : b.svg; }
+      out.push(m);
+    });
+    return out;
+  }
+  /* a scene may use the step's progress G.e (for moves that turn rather than glide); the step before is at rest */
+  function frame(){
+    const k = S.step;
+    G.e = 1;
+    if(k === 0 || S.pr >= 1) return sceneAt(k);
+    const A = sceneAt(k - 1); G.e = ease(S.pr);
+    const B = sceneAt(k); G.e = 1;
+    return blend(A, B, ease(S.pr), false);
+  }
+
+  /* ---------------- drawing ---------------- */
+  const f1 = v => v.toFixed(1);
+  /* a label with a square root in it: the root is drawn (a tick and a bar), the rest set around it */
+  function radText(x, y, src, fs, a, c, op, halo){
+    const m0 = String(src).match(CODE), col = m0 ? CC[src[1]] : c, s = plain(src);
+    const parts = [], re = /√([\d\u202F.]+)/g; let m, last = 0;
+    while((m = re.exec(s))){ if(m.index > last) parts.push({ t:s.slice(last, m.index) }); parts.push({ r:m[1] }); last = re.lastIndex; }
+    if(last < s.length) parts.push({ t:s.slice(last) });
+    const tick = fs * .52, wid = parts.map(p => p.r ? tick + txW(p.r, fs, "mt") + fs * .08 : txW(p.t, fs, "mt")), total = wid.reduce((u, v) => u + v, 0);
+    let x0 = a === "start" ? x : a === "end" ? x - total : x - total / 2;
+    x0 = clamp(x0, 3, G.W - total - 3);
+    const yb = y, yt = yb - fs * .86;
+    let h = `<g opacity="${op.toFixed(3)}">`;
+    parts.forEach((p, i) => {
+      if(p.r){
+        const xs = x0, xe = x0 + wid[i];
+        const d = `M${f1(xs)} ${f1(yb - fs * .36)} L${f1(xs + fs * .11)} ${f1(yb - fs * .43)} L${f1(xs + fs * .26)} ${f1(yb + fs * .04)} L${f1(xs + tick - fs * .04)} ${f1(yt)} L${f1(xe)} ${f1(yt)}`;
+        if(halo) h += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${f1(fs * .3)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        h += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f1(Math.max(1.3, fs * .075))}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        h += `<text x="${f1(xs + tick)}" y="${f1(yb)}" font-size="${fs.toFixed(1)}" text-anchor="start" class="mt${halo ? " halo" : ""}" fill="${col}">${esc(p.r)}</text>`;
+      } else if(p.t.trim()) h += `<text x="${f1(x0)}" y="${f1(yb)}" font-size="${fs.toFixed(1)}" text-anchor="start" class="mt${halo ? " halo" : ""}" fill="${col}" xml:space="preserve">${esc(p.t)}</text>`;
+      x0 += wid[i];
+    });
+    return h + `</g>`;
+  }
+  function oneText(x, y, h, fs, a, cls, c, op, halo, rot, rx, ry){
+    if(/√/.test(h) && !rot) return radText(x, y, h, fs, a, c, op, halo);
+    const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(rx)} ${f1(ry)})"` : "";
+    return `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}"${tr}>${tsp(h)}</text>`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u;
+    switch(s.t){
+      case "poly": return `<polygon points="${f1(s.ax)},${f1(s.ay)} ${f1(s.bx)},${f1(s.by)} ${f1(s.cx)},${f1(s.cy)}" fill="${s.fill}" opacity="${o.toFixed(3)}"/>`;
+      case "pg": {
+        if(!s.pts || s.pts.length < 3) return "";
+        let h = `<g opacity="${o.toFixed(3)}"><polygon points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${s.fill}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linejoin="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>`;
+        if(s.cells > 1 && s.pts.length === 4){
+          const [p0, p1, p2, p3] = s.pts, L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          let d = "";
+          for(let i = 1; i < s.cells; i++){ const t = i / s.cells, a1 = L(p0, p1, t), b1 = L(p3, p2, t), a2 = L(p0, p3, t), b2 = L(p1, p2, t); d += `M${f1(a1[0])} ${f1(a1[1])}L${f1(b1[0])} ${f1(b1[1])}M${f1(a2[0])} ${f1(a2[1])}L${f1(b2[0])} ${f1(b2[1])}`; }
+          h += `<path d="${d}" fill="none" stroke="${s.cellC || "rgba(15,23,42,.25)"}" stroke-width="1.1"/>`;
+        }
+        return h + `</g>`;
+      }
+      case "gr": {
+        if(!(s.s > 0)) return "";
+        const i0 = Math.ceil(s.i0 - 1e-6), i1 = Math.floor(s.i1 + 1e-6), j0 = Math.ceil(s.j0 - 1e-6), j1 = Math.floor(s.j1 + 1e-6);
+        const X = i => s.ox + i * s.s, Y = j => s.oy - j * s.s;
+        let d = "";
+        for(let i = i0; i <= i1; i++) d += `M${f1(X(i))} ${f1(Y(s.j0))}L${f1(X(i))} ${f1(Y(s.j1))}`;
+        for(let j = j0; j <= j1; j++) d += `M${f1(X(s.i0))} ${f1(Y(j))}L${f1(X(s.i1))} ${f1(Y(j))}`;
+        return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="1" opacity="${o.toFixed(3)}"/>`;
+      }
+      case "ln": return `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} opacity="${o.toFixed(3)}"/>`;
+      case "arw": {
+        const d = norm([s.x2 - s.x1, s.y2 - s.y1]), n = [-d[1], d[0]], hl = u * .55, p = [s.x2 - d[0] * hl, s.y2 - d[1] * hl];
+        return `<g opacity="${o.toFixed(3)}"><line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="${s.c}" stroke-width="2.2"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/><path d="M${f1(s.x2)} ${f1(s.y2)}L${f1(p[0] + n[0] * hl * .5)} ${f1(p[1] + n[1] * hl * .5)}L${f1(p[0] - n[0] * hl * .5)} ${f1(p[1] - n[1] * hl * .5)}Z" fill="${s.c}"/></g>`;
+      }
+      case "dot": return `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.c}" stroke="#fff" stroke-width="1.6" opacity="${o.toFixed(3)}"/>`;
+      case "ra": { const p = [s.x + s.ux * s.s, s.y + s.uy * s.s], q = [p[0] + s.vx * s.s, p[1] + s.vy * s.s], w = [s.x + s.vx * s.s, s.y + s.vy * s.s];
+        return `<path d="M${f1(s.x)} ${f1(s.y)} L${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])} L${f1(w[0])} ${f1(w[1])}${s.f ? " Z" : ""}" fill="${s.f || "none"}" stroke="none" opacity="${o.toFixed(3)}"/><path d="M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])} L${f1(w[0])} ${f1(w[1])}" fill="none" stroke="${s.c || COL.line}" stroke-width="1.8" opacity="${o.toFixed(3)}"/>`; }
+      case "arc": {
+        const d = s.a2 - s.a1; if(Math.abs(d) < .002) return "";
+        const p1 = [s.x + s.r * Math.cos(s.a1), s.y + s.r * Math.sin(s.a1)], p2 = [s.x + s.r * Math.cos(s.a2), s.y + s.r * Math.sin(s.a2)];
+        const lg = Math.abs(d) > Math.PI ? 1 : 0, sw = d > 0 ? 1 : 0;
+        const fill = s.fillA ? `<path d="M${f1(s.x)} ${f1(s.y)} L${f1(p1[0])} ${f1(p1[1])} A${f1(s.r)} ${f1(s.r)} 0 ${lg} ${sw} ${f1(p2[0])} ${f1(p2[1])} Z" fill="${s.fillA}" stroke="none"/>` : "";
+        return `<g opacity="${o.toFixed(3)}">${fill}<path d="M${f1(p1[0])} ${f1(p1[1])} A${f1(s.r)} ${f1(s.r)} 0 ${lg} ${sw} ${f1(p2[0])} ${f1(p2[1])}" fill="none" stroke="${s.c}" stroke-width="${(s.sw || 2.4).toFixed(1)}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/></g>`;
+      }
+      case "tx": {
+        const fs = s.fs || u, a = s.a || "middle", cls = s.cls || "mt";
+        if(!s.h && !s.h2) return "";
+        let x = s.x;
+        const w = txW(s.h || "", fs, cls);
+        if(!s.rot){ if(a === "middle") x = clamp(x, w / 2 + 3, G.W - w / 2 - 3); else if(a === "start") x = Math.min(x, G.W - w - 3); else x = Math.max(x, w + 3); }
+        const y = clamp(s.y, fs * .9, G.H - fs * .25);
+        if(s.h2 != null && s.mix != null && s.mix < 1 && s.h2 !== s.h)
+          return oneText(x, y, s.h2, fs, a, cls, s.c || COL.ink, o * (1 - seg(s.mix, 0, .5)), s.halo, s.rot, s.rx, s.ry) + oneText(x, y, s.h || "", fs, a, cls, s.c || COL.ink, o * seg(s.mix, .5, 1), s.halo, s.rot, s.rx, s.ry);
+        return oneText(x, y, s.h, fs, a, cls, s.c || COL.ink, o, s.halo, s.rot, s.rx, s.ry);
+      }
+      case "dim": {
+        const t = u * .32, dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy); if(L < 4) return "";
+        const ux = dx / L, uy = dy / L, mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, fs = s.fs, w = txW(s.h, fs, "mt") + fs * .7;
+        let h = `<g opacity="${o.toFixed(3)}" stroke="${s.c}" stroke-width="1.5" fill="none">`;
+        h += `<path d="M${f1(s.x1 - s.nx * t)} ${f1(s.y1 - s.ny * t)} L${f1(s.x1 + s.nx * t)} ${f1(s.y1 + s.ny * t)} M${f1(s.x2 - s.nx * t)} ${f1(s.y2 - s.ny * t)} L${f1(s.x2 + s.nx * t)} ${f1(s.y2 + s.ny * t)}"/>`;
+        if(L > w + 8){ const g = w / 2; h += `<path d="M${f1(s.x1)} ${f1(s.y1)} L${f1(mx - ux * g)} ${f1(my - uy * g)} M${f1(mx + ux * g)} ${f1(my + uy * g)} L${f1(s.x2)} ${f1(s.y2)}"/>`; }
+        else h += `<path d="M${f1(s.x1)} ${f1(s.y1)} L${f1(s.x2)} ${f1(s.y2)}"/>`;
+        h += `</g>`;
+        return h + oneText(mx, my + fs * .34, s.h, fs, "middle", "mt", s.c, o, true);
+      }
+      case "hdl": return `<g opacity="${o.toFixed(3)}"><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".14"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
+      case "raw": return `<g opacity="${o.toFixed(3)}">${s.svg}</g>`;
+    }
+    return "";
+  }
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame();
+    const L = [[], [], [], [], []];
+    sp.forEach(s => { const h = renderSprite(s); if(!h) return; L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    const out = L.map(a => a.join("")).join("");
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.handles = sp.filter(s => s.t === "hdl" && (s.o == null || s.o > .5)).map(s => ({ k:s.k, x:s.x, y:s.y, r:s.r }));
+  }
+
+
+  /* ---------------- on top of the board ---------------- */
+  const KIND_TOP = "top", KIND_SIDE = "side";
+  const cardWrap = (inner, fz) => `<div class="ovCard" style="font-size:${(G.u * (fz || .92)).toFixed(1)}px">${inner}</div>`;
+  const big = (h, f) => `<div class="ovRow"><span class="ovBig stmt" style="font-size:${(G.u * (f || 1.3)).toFixed(0)}px">${h}</span></div>`;
+  /* the angle sums, a row for each number of sides */
+  function sumTable(n){
+    const rows = S.st4 ? [3, 4] : [3, 4, 5, 6, 7, 8].concat(n > 8 ? [n] : []);
+    let h = `<table class="tt"><tr><th>Sides</th><th>Triangles</th><th>Angle sum</th></tr>`;
+    rows.forEach(r => { h += `<tr class="${r === n ? "on" : ""}"><td class="tn">${r}</td><td class="tn">${r - 2}</td><td class="tn">${(r - 2)} × 180° = ${angSum(r)}°</td></tr>`; });
+    if(!S.st4) h += `<tr class="gen"><td class="tn">${LV("n")}</td><td class="tn">${LV("n")} − 2</td><td class="tn">(${LV("n")} − 2) × 180°</td></tr>`;
+    return h + `</table>`;
+  }
+  function liveVals(){ return shownAngles(S.live.P); }
+  function ovFor(k){
+    const q = S.q, id = ST[k] ? ST[k].id : "", R = S.R, out = [];
+    if(!q || !id || G.card) return out;
+    const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
+    const side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true });
+    const chip = (act, v, t, st) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}">${t}</button>`;
+    const voteSt = (key, ok) => S.vote == null ? "" : String(key) === String(S.vote) ? (String(key) === String(ok) ? " ok" : " no") : String(key) === String(ok) ? " ok" : "";
+    const cornerBtns = n => `<div class="ovBtns"><button type="button" class="ovChip" data-act="less"${n <= 3 ? " disabled" : ""}>− corner</button><button type="button" class="ovChip" data-act="more"${n >= 12 ? " disabled" : ""}>+ corner</button><button type="button" class="ovChip" data-act="reset">Start again</button></div>`;
+    if(q.tab === 1){
+      if(id === "pred") top("pred", `<div class="ovRow"><span class="ovAsk">They add to</span>${R.opts.map(v => chip("vote", v, v + "°", voteSt(v, R.S))).join("")}</div>`);
+      if(id === "sum") top("sum", big(`(${R.n} − 2) × 180° = ${R.S}°`));
+      if(id === "line") top("line", big(`${ANG("A")} + ${ANG("B")} + ${ANG("C")} = 180°`, 1.15));
+      if(id === "table") side("table", cardWrap(`<div class="ovNote">${S.st4 ? "Angle sums" : "Every extra side, one more triangle"}</div>${sumTable(R.n)}`, .84), G.u * 10);
+      if(id === "other") top("other", big(`${R.n} × 180° − 360° = ${R.S}°`));
+      if(id === "drag"){
+        const L = S.live || { P:R.P }, n = L.P.length, v = shownAngles(L.P).int;
+        let h = `<div class="ovNote">${cap(polyName(n))}: ${n} corners</div><div class="liveBig">(${n} − 2) × 180° = <b>${angSum(n)}°</b></div>`;
+        h += `<div class="ovNote" style="margin-top:.35em;line-height:1.4">The angles add to ${v.reduce((s, a) => s + a, 0)}°.</div>` + cornerBtns(n);
+        side("drag", cardWrap(h), G.u * 8);
+      }
+    }
+    if(q.tab === 2){
+      if(id === "pred") top("pred", `<div class="ovRow"><span class="ovAsk">It turns</span>${R.optsT.map(v => chip("vote", v, v, voteSt(v, "360°"))).join("")}</div>`);
+      if(id === "add") top("add", big(R.ext.map((e, i) => CS(i, e + "°")).join(" + ") + " = 360°", R.n > 6 ? 1.0 : 1.2));
+      if(id === "pair") top("pair", big(`${R.n} × 180° − 360° = ${R.S}° = (${R.n} − 2) × 180°`, 1.05));
+      if(id === "opp") top("opp", big(`${ANG("A")} + ${ANG("B")} = ${R.ang[0]}° + ${R.ang[1]}° = ${R.ext[2]}°`, 1.1));
+      if(id === "drag"){
+        const L = S.live || { P:R.P }, n = L.P.length, v = shownAngles(L.P).ext;
+        let h = `<div class="ovNote">The exterior angles</div><div class="liveBig">${v.join("° + ")}° = <b>360°</b></div>`;
+        h += `<div class="ovBtns"><button type="button" class="ovChip go" data-act="walk">Walk round &#9656;</button></div>` + cornerBtns(n);
+        side("drag", cardWrap(h, n > 7 ? .82 : .92), G.u * 9);
+      }
+    }
+    if(q.tab === 3){
+      if(id === "pick") top("pick", `<div class="ovRow"><span class="ovAsk">A regular polygon with ${R.int}° angles?</span>${chip("vote", "yes", "it can", voteSt("yes", R.ok ? "yes" : "no"))}${chip("vote", "no", "it can't", voteSt("no", R.ok ? "yes" : "no"))}</div>`);
+      if(id === "turns"){
+        if(R.kind === "can" && !R.ok) top("turns", big(`360° ÷ ${R.e}° ${isInt(R.nf * 100) ? "=" : "≈"} ${vs(R.nf)}`));
+        else top("turns", big(`360° ÷ ${R.e}° = ${R.n}`));
+      }
+      if(id === "ext" && R.kind === "fwd") top("ext", big(`360° ÷ ${R.n} ${eqT(R.e)}`));
+      if(id === "int" && R.kind !== "can") top("int", big(`180° − ${vs(R.e)}° ${eqT(R.int)}`));
+      if(id === "verdict") top("verdict", `<div class="ovRow"><span class="verdict ${R.ok ? "eq" : "ne"}">${R.ok ? `Yes: a regular ${polyName(R.n)}` : `No: ${isInt(R.nf * 100) ? "" : "about "}${vs(R.nf)} sides isn't possible`}</span></div>`);
+    }
+    if(q.tab === 4){
+      const ch = R.chain, cur = ch.findIndex((c, i) => id === "r" + i || id === "s" + i);
+      if(id === "given" || id === "card") top("task", `<div class="ovRow"><span class="ovAsk">${R.words}</span><span class="ovTask">${R.ask}</span></div>`);
+      else if(cur >= 0 && id === "r" + cur){
+        const c = ch[cur], v = S.votes[cur], nm = c.side ? "x" : c.name;
+        const st = r => v == null ? "" : r === v ? (r === c.r ? " ok" : " no") : r === c.r ? " ok" : "";
+        top("why", `<div class="ovRow"><span class="ovAsk">Which reason gives ${NAMEH(nm)}?</span>${c.opts.map(r => `<button type="button" class="ovChip${st(r)}" data-act="why" data-i="${cur}" data-v="${r}">${RS[r].t}</button>`).join("")}</div>`);
+      }
+      else if(cur >= 0){
+        const c = ch[cur];
+        top("why", `<div class="ovRow"><span class="rsn">${RS[c.r].full}</span></div>`);
+      }
+      else if(id === "chain"){
+        const last = ch.filter(c => R.find.includes(c.name));
+        top("task", `<div class="ovRow"><span class="ovAsk">${R.ask}</span><span class="verdict eq">${last.map(c => c.side ? `x = ${vs(c.val)} cm` : `${c.name} = ${c.val}°`).join(", ")}</span></div>`);
+      }
+    }
+    return out;
+  }
+
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv"), u = G.u;
+    const want = [];
+    const prog = k === 0 ? 0 : S.pr >= 1 ? 1 : ease(S.pr);
+    ovFor(k).forEach(o => want.push([o, seg(prog, .35, 1)]));
+    if(S.pr < 1 && k > 0){ const keysB = new Set(want.map(w => w[0].key)); ovFor(k - 1).forEach(o => { if(!keysB.has(o.key)) want.push([o, 1 - seg(prog, 0, .5)]); }); }
+    const keep = new Set();
+    want.forEach(([o, op]) => {
+      keep.add(o.key);
+      let el = OVS[o.key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[o.key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){
+        const rng = el.querySelector("input[type=range]");
+        if(rng && document.activeElement === rng && S.drag == null){
+          /* keep the slider being used: only the parts marked data-dyn change */
+          const t = document.createElement("div"); t.innerHTML = o.html; const nw = t.querySelectorAll("[data-dyn]");
+          el.querySelectorAll("[data-dyn]").forEach((d, i) => { if(nw[i] && d.innerHTML !== nw[i].innerHTML) d.innerHTML = nw[i].innerHTML; });
+        }
+        else { el.innerHTML = o.html; el.dataset.sig = o.html; }
+      }
+      let style;
+      const sideToo = G.wide && want.some(w => w[0].place === KIND_SIDE), lw = G.W - G.cw - u * 1.2;
+      if(o.place === KIND_TOP) style = sideToo ? `left:${(lw / 2 + u * .2).toFixed(0)}px;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(lw - 8, 900).toFixed(0)}px;` : `left:50%;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 900)}px;`;
+      else if(G.wide) style = `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;`;
+      else style = `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
+      el.style.cssText = style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", !!o.on && op > .6);
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+
+  /* =====================================================================
+     THE WORKING, THE QUESTION CARD, THE STEP TEXT
+     ===================================================================== */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+
+  /* ---------------- the question card ---------------- */
+  const ICO = {
+    1:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l3-11 9-2 5 8-7 7z"/><path d="M4 18L16 5M4 18l17-5" stroke-dasharray="2 2.2"/></svg>`,
+    2:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h11l3-9"/><path d="M15 17h6" stroke-dasharray="2 2"/><path d="M19.5 14a4 4 0 0 0-2-2.7"/><circle cx="7" cy="9" r="2.4"/><path d="M8.8 7.4l1.4-1.2"/></svg>`,
+    3:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/><path d="M9 19.2h2M13 19.2h2" stroke-dasharray="1 0"/></svg>`,
+    4:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 20l6-14 5 14"/><path d="M9.5 20a3 3 0 0 0-.8-2.3"/><path d="M4 9h4M5.5 7.5L8 9l-2.5 1.5"/></svg>`
+  };
+  const TAG = { 1:"Cut it into triangles", 2:"Exterior angles", 3:"Regular polygons", 4:"Reason it out" };
+  function cardParts(){
+    const q = S.q, R = S.R, fig = cardSVG();
+    if(q.tab === 1) return { t:"What do the angles add to?", s:S.st4 ? "Triangles and quadrilaterals" : "Angles in polygons", word:true,
+      slot:`Here is ${aPoly(R.n)}. What do the ${R.n} angles inside it add to? Why?` + fig, note:R.n === 3 ? "Will it be the same for every triangle?" : "Measure them, then find a reason that works for every polygon." };
+    if(q.tab === 2) return { t:"Walk all the way round", s:"Exterior angles", word:true,
+      slot:`A walker walks all the way round this ${polyName(R.n)}, turning left at every corner. How far does it turn altogether?` + fig, note:"The turn at each corner is the exterior angle." };
+    if(q.tab === 3){
+      const note = "A regular polygon has all its sides equal and all its angles equal.";
+      if(R.kind === "fwd") return { t:"A regular polygon", s:"Regular polygons", word:true, slot:`Find each exterior angle and each interior angle of a regular ${polyName(R.n)}.` + fig, note };
+      if(R.kind === "back") return { t:"How many sides?", s:"Regular polygons", word:true, slot:R.given === "int" ? `Each interior angle of a regular polygon is ${R.int}°. How many sides does it have?`
+        : `Each exterior angle of a regular polygon is ${R.e}°. How many sides does it have? What is each interior angle?`, note };
+      return { t:"Can it?", s:"Regular polygons", word:true, slot:`Can a regular polygon have interior angles of ${R.int}°?`, note };
+    }
+    return { t:"Reason it out", s:FAM_NAME[R.fam], word:true, slot:`${R.words} ${R.ask}` + fig, note:"Find one angle at a time, and give a reason for each." };
+  }
+
+  /* =====================================================================
+     THE WORKING: extra kinds of line
+     ===================================================================== */
+  function rowHTML(x){
+    if(x.sent) return x.sent;
+    return x.h;
+  }
+  function rowCls(x){ return x.sent ? "sentL" : x.mis ? "misL" : ""; }
+
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl ${rowCls(x)}"><span class="eq"></span><span class="wx">${rowHTML(x)}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn");
+    const big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length + "/" + S.step;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 10, big ? 46 : stacked ? 23 : 24) * fz, 13, big ? 52 : 30);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].filter((c, i) => WL[i] && WL[i].s <= S.step && !WL[i].sent && !WL[i].live).map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(11, f * room / need);
+    inn.style.setProperty("--wf", f + "px");
+    const hNeed = inn.scrollHeight + 30, hRoom = inn.parentElement.clientHeight;
+    if(hRoom > 120 && hNeed > hRoom){ f = Math.max(10, f * hRoom / hNeed); }
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+  }
+  function renderWork(){
+    const rows = $("workIn").children;
+    WL.forEach((x, i) => { if(x.live && rows[i]){ const h = rowHTML(x); const wx = rows[i].querySelector(".wx"); if(wx && wx.dataset.h !== h){ wx.innerHTML = h; wx.dataset.h = h; } } });
+    const fin = S.step === lastStep();
+    let cur = -1;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : seg(S.pr, .35, .9);
+      el.style.opacity = a.toFixed(3);
+      el.style.display = a <= .001 ? "none" : "";
+      el.setAttribute("aria-hidden", a <= .001 ? "true" : "false");
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5) cur = i;
+    });
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const isAns = !!x.ans;
+      el.classList.toggle("ansL", !!isAns && S.step >= x.s && S.pr > .3);
+      el.classList.toggle("cur", !isAns && i === cur);
+    });
+    fitWork();
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = ICO[S.q.tab];
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s;
+    $("qTag").textContent = S.q.own ? "Your question" : TAG[S.q.tab];
+    $("qSlot").innerHTML = P.slot;
+    $("qSlot").classList.toggle("word", !!P.word);
+    $("qNote").innerHTML = P.note || "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox");
+    const vo = 1 - ease(seg(m, 0, .3));
+    veil.style.opacity = vo.toFixed(3);
+    veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < .12 ? "auto" : "none";
+    const bo = ease(seg(m, 0, .2));
+    box.style.opacity = (1 - bo).toFixed(3);
+    box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${tipOf(s)}</span>`;
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx0 = 0;
+    ST.forEach((s, i) => { if(!i) return; hint.innerHTML = hintHTML(s); mx0 = Math.max(mx0, hint.scrollHeight); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000";
+    hint.style.minHeight = mx0 + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint");
+    fitHint(hint);
+    const handing = k >= 2 && S.pr < .2;
+    const n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : hintHTML(s);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard();
+    renderIntro();
+    renderOverlay();
+    renderBoard();
+    renderWork();
+    renderText();
+    if(!S.drag) $("boardWrap").classList.remove("grabbing");
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    if(S.sweepA && S.live){
+      const st = S.sweepA; st.t += dt;
+      S.live.t = clamp(st.from + (st.to - st.from) * Math.min(1, st.t / st.dur), 0, 1);
+      if(st.t >= st.dur) S.sweepA = null; else busy = true;
+    }
+    /* a live step's camera follows the shape once the corner is let go */
+    const L = S.live;
+    if(L && L.cam && L.camT && !S.drag){
+      const kk = 1 - Math.exp(-dt / 140); let moved = false;
+      ["x0", "x1", "y0", "y1"].forEach(p => { const d = L.camT[p] - L.cam[p]; if(Math.abs(d) > 1e-3){ L.cam[p] += d * kk; moved = true; } else L.cam[p] = L.camT[p]; });
+      if(moved) busy = true;
+    }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0) S.pr = 1; else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1200) * (dir < 0 ? .7 : 1) };
+    wake();
+  }
+  function next(){
+    S.sweepA = null;
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    S.sweepA = null;
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); }
+      else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; S.sweepA = null; const was = S.step; S.step = 0; S.pr = 1; S.live = null; if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; S.sweepA = null; S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; S.sweepA = null; S.drag = null;
+    S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.vote = null; S.votes = {}; S.live = null;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++;
+    buildSteps(); buildWork(); paintCard(); paintOut();
+    storySig = ""; hintKey = ""; lastSvg = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; S.R = derive(S.q); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 20; i++){ q = makeQ(t, S.set); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q || DEFQ[t]());
+  }
+
+  /* =====================================================================
+     HANDS ON THE BOARD
+     ===================================================================== */
+  const curId = () => ST[S.step] ? ST[S.step].id : "";
+  const atRest = () => !S.tw && S.pr >= 1;
+  const boardPt = e => { const r = $("boardWrap").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function liveKind(){
+    if(!atRest() || !S.q) return "";
+    const id = curId(), t = S.q.tab;
+    if((t === 1 || t === 2) && id === "drag" && S.live && !(S.sweepA && t === 2)) return "corner";
+    return "";
+  }
+  function hitHandle(p){ return (G.handles || []).find(h => dist(p, [h.x, h.y]) < Math.max(h.r * 2.2, 22)); }
+  /* move corner i towards m, as far as the polygon stays convex */
+  function moveCorner(P, i, m){
+    const tryAt = p => { const Q = P.slice(); Q[i] = p; return convexOK(Q) ? Q : null; };
+    const ok = tryAt(m); if(ok) return ok;
+    let lo = 0, hi = 1, best = null; const a = P[i];
+    for(let j = 0; j < 18; j++){ const t = (lo + hi) / 2, Q = tryAt(lerp2(a, m, t)); if(Q){ lo = t; best = Q; } else hi = t; }
+    return best;
+  }
+  function addCorner(){
+    const L = S.live; if(!L) return; const P = L.P, n = P.length; if(n >= 12) return;
+    const order = P.map((p, i) => [dist(p, P[(i + 1) % n]), i]).sort((a, b) => b[0] - a[0]);
+    for(const [len, i] of order){
+      const a = P[i], b = P[(i + 1) % n], m = mid(a, b), d = norm(sub2(b, a)), out = [d[1], -d[0]];
+      for(let f = .3; f > .015; f *= .7){
+        const Q = P.slice(0, i + 1).concat([add2(m, mul2(out, len * f))], P.slice(i + 1));
+        if(convexOK(Q)){ L.P = Q; afterChange(); return; }
+      }
+    }
+  }
+  function removeCorner(){
+    const L = S.live; if(!L) return; const P = L.P, n = P.length; if(n <= 3) return;
+    const a = anglesOf(P).map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]);
+    for(const [, i] of a){ const Q = P.filter((p, j) => j !== i); if(convexOK(Q)){ L.P = Q; afterChange(); return; } }
+  }
+  function afterChange(){ const L = S.live; if(L){ L.t = 1; S.sweepA = null; } draw(); wake(); }
+  function dragTo(p){
+    const D = S.drag, lv = G.lv, L = S.live;
+    if(!lv || !L) return;
+    const m = lv.F.M(p);
+    if(D.kind === "corner"){ const Q = moveCorner(L.P, D.i, m); if(Q){ L.P = Q; D.moved = true; } }
+    draw();
+  }
+  $("boardWrap").addEventListener("pointerdown", e => {
+    if(e.target.closest(".ov")) return;
+    const kind = liveKind(); if(!kind) return;
+    const p = boardPt(e), lv = G.lv; if(!lv) return;
+    const h = hitHandle(p);
+    if(!h || !/^h\d+$/.test(h.k)) return;
+    S.drag = { kind:"corner", i:+h.k.slice(1) };
+    if(S.live) S.live.t = 1;
+    $("boardWrap").classList.add("grabbing"); $("boardWrap").setPointerCapture(e.pointerId); e.preventDefault(); dragTo(p);
+  });
+  $("boardWrap").addEventListener("pointermove", e => {
+    const p = boardPt(e);
+    if(S.drag){ dragTo(p); return; }
+    const kind = liveKind();
+    $("boardWrap").classList.toggle("grab", !!(kind && hitHandle(p)));
+  });
+  function endDrag(){
+    const D = S.drag; if(!D) return;
+    S.drag = null; $("boardWrap").classList.remove("grabbing");
+    draw(); wake();
+  }
+  $("boardWrap").addEventListener("pointerup", endDrag);
+  $("boardWrap").addEventListener("pointercancel", endDrag);
+  function walkLive(){
+    const L = S.live; if(!L || S.q.tab !== 2) return;
+    L.t = 0; S.sweepA = { t:0, from:0, to:1, dur:reduceMotion ? 1 : 1200 + 950 * L.P.length };
+    wake();
+  }
+  function nudge(dir){
+    if(liveKind() !== "corner" && !(S.q && (S.q.tab === 1 || S.q.tab === 2) && curId() === "drag" && atRest())) return false;
+    if(!S.live) newLive(S.q.tab);
+    if(dir > 0) addCorner(); else removeCorner();
+    return true;
+  }
+  /* the choices on top of the board */
+  $("bOv").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if(!b) return;
+    e.stopPropagation();
+    const act = b.dataset.act;
+    if(act === "vote"){ S.vote = b.dataset.v; draw(); return; }
+    if(act === "why"){ S.votes[+b.dataset.i] = b.dataset.v; draw(); return; }
+    if(act === "more"){ if(!S.live) newLive(S.q.tab); addCorner(); return; }
+    if(act === "less"){ if(!S.live) newLive(S.q.tab); removeCorner(); return; }
+    if(act === "reset"){ newLive(S.q.tab); S.sweepA = null; draw(); wake(); return; }
+    if(act === "walk"){ walkLive(); return; }
+  });
+
+  /* =====================================================================
+     YOUR OWN QUESTION
+     ===================================================================== */
+  const OWN_TITLE = { 1:"Your own polygon", 2:"Your own polygon", 3:"Your own regular polygon" };
+  function paintOwn(){
+    const t = S.set.tab, g = $("ownGrid");
+    $("ownMsg").textContent = ""; $("ownEx").innerHTML = "";
+    $("ownTitle").textContent = OWN_TITLE[t] || "Your own question";
+    if(t === 1 || t === 2){
+      g.innerHTML = `<label for="ownN">Number of sides</label><input class="ownNum" id="ownN" inputmode="numeric" placeholder="7">`;
+      $("ownNote").textContent = "3 to 12 sides. The tool draws a convex polygon with whole-number angles.";
+    } else if(t === 3){
+      g.innerHTML = `<label for="ownK">The question</label><select id="ownK"><option value="fwd">A regular polygon with this many sides</option><option value="int">Each interior angle is (°)</option><option value="ext">Each exterior angle is (°)</option><option value="can">Can it have interior angles of (°)?</option></select>` +
+        `<label for="ownV" id="ownVL">Number of sides</label><input class="ownNum" id="ownV" inputmode="numeric" placeholder="8">`;
+      const fill = () => { const k = $("ownK").value; $("ownVL").textContent = k === "fwd" ? "Number of sides" : "The angle (°)"; $("ownV").placeholder = { fwd:"8", int:"156", ext:"24", can:"130" }[k];
+        $("ownNote").textContent = k === "fwd" ? "3 to 40 sides." : k === "can" ? "A whole number of degrees, 30° to 171°." : "A whole number of degrees."; };
+      $("ownK").addEventListener("change", () => { fill(); $("ownMsg").textContent = ""; }); fill();
+    }
+    g.querySelectorAll("input").forEach(i => { i.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); useOwn(); } else if(e.key === "Escape") closeOwn(); }); i.addEventListener("input", () => { $("ownMsg").textContent = ""; }); });
+  }
+  function wholeIn(raw, what){
+    const s = String(raw || "").trim().replace(/°$/, "");
+    if(!/^\d+$/.test(s)) return { err:`Type ${what} as a whole number.` };
+    return { v:+s };
+  }
+  function parseOwn(){
+    const t = S.set.tab;
+    if(t === 1 || t === 2){
+      const r = wholeIn($("ownN").value, "the number of sides"); if(r.err) return r;
+      if(r.v < 3 || r.v > 12) return { err:"Use 3 to 12 sides." };
+      const poly = polyGen(r.v); if(!poly) return { err:"That one couldn't be drawn. Try again." };
+      return { q:{ tab:t, own:true, n:r.v, poly } };
+    }
+    if(t === 3){
+      const k = $("ownK").value, r = wholeIn($("ownV").value, k === "fwd" ? "the number of sides" : "the angle"); if(r.err) return r;
+      const v = r.v;
+      if(k === "fwd"){ if(v < 3 || v > 40) return { err:"Use 3 to 40 sides." }; return { q:{ tab:3, own:true, kind:"fwd", n:v } }; }
+      if(k === "int"){
+        if(v < 60 || v >= 180) return { err:"An interior angle of a regular polygon is at least 60° and less than 180°." };
+        const e = 180 - v, n = 360 / e;
+        if(!isInt(n)) return { err:`180° − ${v}° = ${e}°, and 360° ÷ ${e}° = ${vs(n)} isn't a whole number: no regular polygon has that angle. Try “Can it have…?”` };
+        if(n > 40) return { err:"That needs more than 40 sides. Try a smaller angle." };
+        return { q:{ tab:3, own:true, kind:"back", given:"int", n } };
+      }
+      if(k === "ext"){
+        if(v < 9 || v > 120) return { err:"Use an exterior angle from 9° to 120°." };
+        const n = 360 / v; if(!isInt(n)) return { err:`360° ÷ ${v}° = ${vs(n)} isn't a whole number: no regular polygon has that exterior angle.` };
+        return { q:{ tab:3, own:true, kind:"back", given:"ext", n } };
+      }
+      if(v < 30 || v > 171) return { err:"Use an angle from 30° to 171°." };
+      return { q:{ tab:3, own:true, kind:"can", int:v } };
+    }
+    return { err:"Use New question on this tab." };
+  }
+  function openOwn(){
+    if(S.set.tab === 4) return;
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    if(S.q && curId() === "card"){ next(); setTimeout(openOwn, 0); return; }
+    paintOwn(); pop.style.left = pop.style.right = ""; pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    if(innerWidth > 700 && pop.getBoundingClientRect().left < 8){ pop.style.right = "auto"; pop.style.left = "0"; }
+    setTimeout(() => { const i = $("ownGrid").querySelector("input"); if(i) i.focus(); }, 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = parseOwn();
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    const ok = okQ(r.q); if(!ok.ok){ $("ownMsg").textContent = ok.msg; return; }
+    closeOwn(); setQuestion(r.q);
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => { e.stopPropagation(); });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); if(S.set.tab === 4){ newQ(); return; } next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* =====================================================================
+     TABS AND SETTINGS
+     ===================================================================== */
+  const OUT = { 1:"Path: find the interior angle sum of a polygon by dissection into triangles",
+    2:"Path: define the exterior angle of a convex polygon; establish and verify that the exterior angles of any convex polygon add to 360°",
+    3:"Path: use interior and exterior angle results to solve problems involving polygons",
+    4:"Path: find unknown sides and angles with appropriate reasons" };
+  function paintOut(){
+    const t = S.q ? S.q.tab : S.set.tab, st4 = S.st4 && t === 1;
+    $("outTag").textContent = st4 ? "MA4-GEO-C-01" : "MA5-GEO-P-01";
+    $("outTag").title = st4 ? "Core: apply the properties of triangles and quadrilaterals (the angle sums of triangles and quadrilaterals)" : OUT[t];
+    $("outTag").classList.toggle("path", !st4);
+  }
+  function paintRows(){
+    const t = S.set.tab, show = (id, on) => { $(id).hidden = !on; };
+    show("t1nRow", t === 1); show("t1otherRow", t === 1);
+    show("t2nRow", t === 2);
+    show("t3kRow", t === 3);
+    show("t4famRow", t === 4); show("t4whyRow", t === 4);
+    show("predRow", t !== 4);
+    $("ownBtn").disabled = t === 4; $("ownBtn").title = t === 4 ? "Reason it out: use New question" : "Your own question (Y)";
+    $("qOwn").hidden = t === 4;
+    paintOut();
+  }
+  function paintMode(){
+    TABS.forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    paintRows();
+  }
+  function setMode(t){ if(!TABS.includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; setTab(t); paintMode(); setQuestion(DEFQ[t]()); }
+  TABS.forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  [["predToggle", "pred"], ["t1otherToggle", "t1other"], ["t4whyToggle", "t4why"]].forEach(([id, key]) => {
+    $(id).checked = !!S.set[key];
+    $(id).addEventListener("change", e => { S.set[key] = e.target.checked; save(); rework(); });
+  });
+  [["t1nSel", "t1n"], ["t2nSel", "t2n"], ["t3kSel", "t3k"], ["t4famSel", "t4fam"]].forEach(([id, key]) => {
+    $(id).value = String(S.set[key]);
+    if(id === "t1nSel" && S.st4) $(id).value = "34";
+    $(id).addEventListener("change", e => { S.set[key] = e.target.value; if(id === "t1nSel"){ S.st4 = false; } save(); newQ(); paintOut(); });
+  });
+  /* =====================================================================
+     THE CALCULATOR: the MMT-100AU, docked beside the board (or in its own window on a small screen)
+     ===================================================================== */
+  const CALC_URL = "../../../../calculator/";
+  const dockOk = () => window.innerWidth > 980;
+  function sizeDock(){
+    const bm = $("boardMain"), h = bm.clientHeight || 500;
+    $("calcDock").style.width = clamp((h - 34) * 10 / 19, 200, 330).toFixed(0) + "px";
+  }
+  function setCalc(on){
+    if(on && !dockOk()){ openCalcWindow(); return; }
+    S.calc = !!on; $("calcDock").hidden = !S.calc;
+    $("calcBtn").classList.toggle("on", S.calc); $("calcBtn").setAttribute("aria-pressed", String(S.calc));
+    if(S.calc){ const fr = $("calcFrame"); if(!fr.getAttribute("src")) fr.setAttribute("src", CALC_URL + "?embed=1"); sizeDock(); }
+    requestAnimationFrame(() => { fitChrome(); draw(); });
+  }
+  function openCalcWindow(keys){
+    const url = CALC_URL + (keys ? "?play=" + Date.now() + "#keys=" + keys.join(",") : "");
+    let w = null; try { w = window.open(url, "mmtCalculator", "width=430,height=820,resizable=yes"); } catch(e){}
+    if(!w) window.open(url, "_blank");
+  }
+  function whenCalc(f){
+    const fr = $("calcFrame");
+    const go = () => { try { const w = fr.contentWindow; if(w && w.MMTCalc){ f(w); return true; } } catch(e){} return false; };
+    if(go()) return;
+    let n = 0; const t = setInterval(() => { if(go() || ++n > 80) clearInterval(t); }, 100);
+  }
+  function playOn(keys){
+    if(!dockOk()){ openCalcWindow(keys); return; }
+    if(!S.calc) setCalc(true);
+    whenCalc(w => w.MMTCalc.play(keys, { clear:true, deg:true }));
+  }
+  $("calcBtn").addEventListener("click", e => { e.stopPropagation(); setCalc(!S.calc); });
+  $("cdClose").addEventListener("click", () => setCalc(false));
+  $("cdPop").addEventListener("click", () => { openCalcWindow(); setCalc(false); });
+
+  /* the working opens large */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  function setLens(on){
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on;
+    $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge the working");
+    $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(e.target.closest("[data-keys]")) return; if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); setLens(!lensOpen()); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } if(S.calc){ if(!dockOk()) setCalc(false); else sizeDock(); } });
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight");
+    if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden;
+    pop.hidden = true;
+    app.classList.remove("tightA", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1 || $("boardCard").querySelector(".boardTop").scrollHeight > 120;
+    if(card.clientWidth < 1180 || over()) app.classList.add("tightA");
+    if(over()) app.classList.add("tightB");
+    pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+  const shell = MMTShell({
+    store:STORE,
+    layout:() => { fitChrome(); }, render:() => draw(),
+    next, back, again, all:showAll, newQ,
+    escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden){ closeOwn(); return; } },
+    key:e => {
+      if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+      if(e.key === "y" || e.key === "Y"){ if(S.set.tab === 4) return true; if(S.step === 0 && $("ownPop").hidden){ next(); setTimeout(openOwn, 0); } else openOwn(); return true; }
+      if(e.key === "c" || e.key === "C"){ setCalc(!S.calc); return true; }
+      if(e.key === "w" || e.key === "W"){ if(S.q && S.q.tab === 2 && curId() === "drag" && atRest()){ if(!S.live) newLive(2); walkLive(); return true; } return false; }
+      if(e.key === "ArrowUp" || e.key === "ArrowDown"){ if(nudge(e.key === "ArrowUp" ? 1 : -1)) return true; }
+      return false;
+    },
+    modes:{ "1":() => setMode(1), "2":() => setMode(2), "3":() => setMode(3), "4":() => setMode(4) }
+  });
+  window.addEventListener("resize", () => draw());
+  if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+  paintMode();
+  fitChrome();
+  setQuestion(DEFQ[S.set.tab]());
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { TW.clear(); FONTS = null; workFit = ""; hintKey = ""; lastSvg = ""; paintCard(); draw(); });
+
+  window.__AWR__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
+    vs, polyGen, regPts, openPath, walkPlan, walkAt, shownAngles, roundTo, convexOK, anglesOf, angSum, polyName, RS, CONF, FIG, FAMS, makeFam, derive, makeQ, DEFQ, okQ, qSig,
+    sceneAt, frame, ovFor, resFor, boxOf, hitQ, txW, setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, parseOwn, setCalc, nudge,
+    newLive, addCorner, removeCorner, moveCorner, walkLive, cardSVG, cardParts,
+    get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

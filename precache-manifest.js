@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "7f8958cbb1",
+ "version": "f584917482",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -937,6 +937,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/where-the-two-sides-meet/index.html",
   "interactive-tools/stage-5/algebra/zero-product/index.html",
   "interactive-tools/stage-5/measurement-space/absolute-percentage-error/index.html",
+  "interactive-tools/stage-5/measurement-space/all-the-way-round/index.html",
   "interactive-tools/stage-5/measurement-space/any-triangle/index.html",
   "interactive-tools/stage-5/measurement-space/enough-to-be-sure/index.html",
   "interactive-tools/stage-5/measurement-space/inside-the-box/index.html",

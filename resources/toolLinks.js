@@ -2880,6 +2880,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-GEO-C-01": [
     {
+      title: "All the Way Round: Angle Sums of Triangles and Quadrilaterals",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/all-the-way-round/?tab=1&stage=4",
+      ideas: ["apply-properties"],
+      note: "The Stage 4 version of the Cut it into triangles tab: a triangle's angles carried to one corner by a parallel line (alternate angles) to make a straight line, 180°; a quadrilateral cut by a diagonal into 2 triangles, 360°; drag the corners and the sum stays the same.",
+      tags: ["angle sum", "angle sum of a triangle", "angle sum of a quadrilateral", "180", "360", "triangles", "quadrilaterals", "parallel line", "alternate angles", "stage 4"]
+    },
+    {
       title: "Properties of Geometrical Figures — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/properties-of-geometrical-figures/",
@@ -4790,6 +4798,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["congruence", "congruent-triangles", "similar-triangles"],
       note: "Five tabs. Move it on top: slide, turn and flip one figure onto another (triangles, quadrilaterals, look-alikes that miss, circles by their radii), then do it yourself by dragging. Match and name: the matching corners, sides and angles of congruent figures, a statement with the corners in matching order, and an enlargement for similar. Enough for congruent? and Enough for similar?: build the triangle from the facts with a ruler, protractor and compass (drag the pencil round to draw each arc) and see whether only one triangle fits, which establishes SSS, SAS, AAS and RHS (and AAA, SSS, SAS, RHS for similar), with SSA and AAA as the facts that are not enough. Which test?: two triangles apart, sharing a side, crossing lines or one inside the other; what is marked, what the figure tells us (vertically opposite, alternate and corresponding angles, a common side), the test, the statement, then a side or angle.",
       tags: ["congruent", "congruence", "congruent triangles", "similar triangles", "similarity tests", "SSS", "SAS", "AAS", "RHS", "AAA", "SSA", "translation", "rotation", "reflection", "compass", "construction", "matching order", "stage 5", "path"]
+    },
+    {
+      title: "All the Way Round: Angles in Polygons",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
+      ideas: ["numerical-reasoning"],
+      note: "Four tabs. Cut it into triangles: measure a polygon's angles, then cut it from one corner into n − 2 triangles (or join a point inside to every corner) to find the angle sum, (n − 2) × 180°; drag the corners and add or take away a corner. Exterior angles: extend each side, then a little walker walks all the way round, turning through each exterior angle, and a dial adds the turns to 360°; shrink the polygon to a point and the exterior angles close up into a full turn. Regular polygons: each exterior angle is 360° ÷ n; work backwards from an interior or exterior angle to the number of sides; can a regular polygon have angles of 130°? (the walk never closes). Reason it out: polygons, regular polygons, parallel lines, isosceles triangles and quadrilaterals, one angle (or side) at a time, with a reason chosen from a bank of NSW reasons and the chain of reasoning drawn.",
+      tags: ["angles in polygons", "angle sum", "interior angles", "exterior angles", "exterior angle sum", "360", "(n - 2) x 180", "regular polygons", "number of sides", "dissection into triangles", "geometric reasoning", "reasons", "isosceles", "parallel lines", "stage 5", "path"]
     },
     {
       title: "Same Shape, Any Size (Areas and volumes tab)",

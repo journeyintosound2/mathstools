@@ -198,7 +198,8 @@ window.MMT_SERIES = {
     "name": "Properties of Geometrical Figures",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
-      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/"
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      "/interactive-tools/stage-5/measurement-space/all-the-way-round/"
     ]
   },
   "multistage": {
@@ -211,6 +212,12 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/all-the-way-round/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -943,6 +950,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/all-the-way-round/": {
+    "label": "All the Way Round: Angles in Polygons",
+    "small": "Cut it into triangles, walk round the exterior angles, regular polygons, reason it out"
+  },
+  "/interactive-tools/stage-5/measurement-space/all-the-way-round/?tab=1&stage=4": {
+    "label": "Stage 4: triangles and quadrilaterals",
+    "small": "The angle sums of a triangle (180°) and a quadrilateral (360°), tagged MA4-GEO-C-01"
+  },
   "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": {
     "label": "Enough to Be Sure: Congruent and Similar Triangles",
     "small": "Slide, turn and flip; match and name; build from the facts to find SSS, SAS, AAS, RHS and AAA; which test?"
