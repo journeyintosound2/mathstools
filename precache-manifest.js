@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "11bc62436e",
+ "version": "1aa20dc0b4",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -944,6 +944,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/one-ratio-two-angles/index.html",
   "interactive-tools/stage-5/measurement-space/rounding-significant-figures/index.html",
   "interactive-tools/stage-5/measurement-space/same-angle-same-shape/index.html",
+  "interactive-tools/stage-5/measurement-space/same-shape-any-size/index.html",
   "interactive-tools/stage-5/measurement-space/scientific-notation/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",

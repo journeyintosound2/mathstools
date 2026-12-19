@@ -194,6 +194,12 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/"
     ]
   },
+  "geometrical-figures": {
+    "name": "Properties of Geometrical Figures",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -204,6 +210,22 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/same-shape-any-size/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: ÷ for the scale factor, x² and x³ for areas and volumes, the cube root to go back"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
@@ -912,6 +934,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/same-shape-any-size/": {
+    "label": "Same Shape, Any Size: Similar Figures and Scale",
+    "small": "Same shape or not, enlargements, matching corners, find a side, scale drawings, areas and volumes"
+  },
+  "/interactive-tools/stage-5/measurement-space/same-shape-any-size/?tab=6": {
+    "label": "Areas and volumes",
+    "small": "Opens Same Shape, Any Size on lengths × k, areas × k², volumes × k³: MA5-GEO-P-01"
+  },
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
     "label": "Squares on the Sides: Pythagoras' Theorem",
     "small": "The hypotenuse, the squares on the sides, the cut-and-move proof, find a side, the converse and triads"

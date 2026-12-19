@@ -4710,6 +4710,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-GEO-C-01": [
     {
+      title: "Same Shape, Any Size: Similar Figures and Scale",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      ideas: ["similar-properties", "scale-factors"],
+      note: "Six tabs. Same shape?: a photo and three copies, one stretched, one with the same amount added to each side, one multiplied; vote first, then look at the sun (round or squashed), multiply don't add, stack the copies on the photo's corner (the similar one sits on the diagonal), drag a corner to make your own, then are all squares (rectangles, circles, rhombuses...) similar? Enlarge it: a centre O and a scale factor on a grid, each corner twice as far from O, the angles stay and every side is multiplied by k; drag k (a fraction reduces) and drag O, then click where the image's corners go. Match the corners: two similar triangles or quadrilaterals turned and flipped; match the equal angles, turn one to match, write the similarity statement with the corners in order (△ABC ~ △QRP), the matching sides and one scale factor; a Your turn round. Find a side: match the sides, find k from a known pair, the missing side (multiply or divide), a ratio table, and the tempting mistake of adding the difference; nested triangles, crossed triangles, shadows, a ramp, a photo and two circles. Scale drawings: a backyard, a house plan and a map with a scale bar; measure with a ruler, multiply by the scale, change the units, or go from real to drawn; choose a scale to fit the page; click any side to measure it. Areas and volumes (Path): enlarge a square and a cube, fill them, lengths × k, areas × k², volumes × k³, and back again. The MMT-100AU calculator docks beside the board.",
+      tags: ["similar figures", "similarity", "same shape", "scale factor", "enlargement", "centre of enlargement", "reduction", "matching angles", "matching sides", "similarity statement", "ratio of sides", "missing side", "shadows", "scale drawings", "plans", "maps", "scale bar", "ratio table", "double number line", "areas of similar figures", "volumes of similar solids", "k squared", "k cubed", "calculator", "stage 5"]
+    },
+    {
       title: "Same Angle, Same Shape (Same shape tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/?tab=1",
@@ -4735,6 +4743,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-GEO-P-01": [
+    {
+      title: "Same Shape, Any Size (Areas and volumes tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/same-shape-any-size/?tab=6",
+      ideas: ["similar-shapes-solids"],
+      note: "Opens on the Areas and volumes tab: a square and a cube enlarged by 2, then filled with copies of the small one (4 squares, 8 cubes), any shape (a triangle, an L) the same, lengths × k, areas × k², volumes × k³ in a table; drag k; then forwards (the area or volume of the copy) and backwards (from two areas or volumes to the scale factor, then a length), each with a picture of the solid or shape.",
+      tags: ["similar shapes", "similar solids", "area scale factor", "volume scale factor", "k squared", "k cubed", "enlargement", "squares", "cubes", "stage 5", "path"]
+    },
     {
       title: "Properties of Geometrical Figures B: Congruence, Similarity and Reasoning",
       kind: "Student quiz",
