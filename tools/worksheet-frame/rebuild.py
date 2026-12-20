@@ -59,6 +59,8 @@ MAP = {
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
   'squares-on-the-sides': ('worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html', 'sqs'),
   'same-shape-any-size': ('worksheet-creators/stage-5/measurement-space/same-shape-any-size.html', 'ssa'),
+  'congruent-similar-triangles': ('worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html', 'csq'),
+  'angles-in-polygons': ('worksheet-creators/stage-5/measurement-space/angles-in-polygons.html', 'aip'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

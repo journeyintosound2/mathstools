@@ -1058,6 +1058,38 @@ window.MMT_MENU_TEXT = {
     "label": "Sine, Cosine and Area Rules",
     "small": "Printable worksheets with an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/congruent-triangles.html": {
+    "label": "Congruent Triangles",
+    "small": "Slide, turn and flip, match the corners, are the facts enough (SSS, SAS, AAS, RHS), which test, find a side"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/similar-triangles.html": {
+    "label": "Similar Triangles",
+    "small": "The scale factor, the third angle, AAA, SSS, SAS and RHS, which test, the statement, find a side"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/areas-and-volumes.html": {
+    "label": "Areas and Volumes of Similar Figures",
+    "small": "Lengths × k, areas × k², volumes × k³, back to the scale factor, in context"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/angles-in-polygons.html": {
+    "label": "Angles in Polygons",
+    "small": "Cut into triangles, the angle sum, exterior angles add to 360°, regular polygons, a reason for every step"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html": {
+    "label": "Geometrical Figures B: Mixed",
+    "small": "All four together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html": {
+    "label": "Congruent and Similar Triangles",
+    "small": "Printable worksheets with cut-out triangles, constructions and an answer key, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html?types=I": {
+    "label": "Areas and volumes of similar figures",
+    "small": "The Congruent and Similar Triangles worksheet, opened on lengths × k, areas × k², volumes × k³"
+  },
+  "/worksheet-creators/stage-5/measurement-space/angles-in-polygons.html": {
+    "label": "Angles in Polygons",
+    "small": "Printable worksheets with polygons to cut and measure, reasons and an answer key, Sweet to Spicy"
+  },
   "/online-quizzes/stage-5/measurement-space/same-shape-any-size/similar-figures.html": {
     "label": "Similar Figures",
     "small": "Same shape?, enlarge from a centre, the angles stay, match the corners, the similarity statement"

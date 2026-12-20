@@ -4816,6 +4816,62 @@ window.MMT_TOOL_LINKS = {
       tags: ["similar shapes", "similar solids", "area scale factor", "volume scale factor", "k squared", "k cubed", "enlargement", "squares", "cubes", "stage 5", "path"]
     },
     {
+      title: "Congruent Triangles \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/congruent-triangles.html",
+      ideas: ["congruence", "congruent-triangles"],
+      note: "Ten questions, Sweet to Spicy, from the Enough to Be Sure teaching tool: slide, turn and flip one triangle onto another, match the corners, the congruence statement with the corners in matching order, are the facts enough (SSS, SAS, AAS, RHS, and why SSA and AAA are not), which test, find a side or an angle, pick the congruent one, and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "congruent triangles", "congruence", "congruence tests", "SSS", "SAS", "AAS", "RHS", "SSA", "matching order", "congruence statement", "stage 5", "path"]
+    },
+    {
+      title: "Similar Triangles \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/similar-triangles.html",
+      ideas: ["similar-triangles"],
+      note: "Ten questions, Sweet to Spicy, from the Enough to Be Sure teaching tool: the scale factor from three pairs of sides, the third angle, are the facts enough for similar triangles (AAA, SSS, SAS, RHS), which test, the similarity statement, the scale factor, find a side, congruent or only similar, and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "similar triangles", "similarity tests", "AAA", "SSS", "SAS", "RHS", "scale factor", "similarity statement", "matching order", "stage 5", "path"]
+    },
+    {
+      title: "Areas and Volumes of Similar Figures \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/areas-and-volumes.html",
+      ideas: ["similar-shapes-solids"],
+      note: "Ten questions, Sweet to Spicy, from the Same Shape, Any Size teaching tool (Areas and volumes tab): lengths × k, areas × k², volumes × k³, the area or volume of the copy, working back from two areas or volumes to the scale factor and then a length, in context (photos, tanks, statues, models), and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "similar figures", "similar solids", "area scale factor", "volume scale factor", "k squared", "k cubed", "enlargement", "stage 5", "path"]
+    },
+    {
+      title: "Angles in Polygons \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/angles-in-polygons.html",
+      ideas: ["numerical-reasoning"],
+      note: "Ten questions, Sweet to Spicy, from the All the Way Round teaching tool: cut a polygon into triangles, the angle sum (n − 2) × 180°, a missing angle, exterior angles add to 360°, regular polygons, how many sides, can it be a regular polygon, reason it out with a reason chosen for every step, and spot the mistake. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "angles in polygons", "angle sum", "interior angles", "exterior angles", "360", "(n - 2) x 180", "regular polygons", "number of sides", "geometric reasoning", "reasons", "stage 5", "path"]
+    },
+    {
+      title: "Geometrical Figures B: Mixed \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html",
+      ideas: ["congruence", "congruent-triangles", "similar-triangles", "similar-shapes-solids", "numerical-reasoning"],
+      note: "Ten questions taken in turn from the Congruent Triangles, Similar Triangles, Areas and Volumes of Similar Figures and Angles in Polygons quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "congruent triangles", "similar triangles", "similar solids", "angles in polygons", "stage 5", "path"]
+    },
+    {
+      title: "Congruent and Similar Triangles \u2014 Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html",
+      ideas: ["congruence", "congruent-triangles", "similar-triangles", "similar-shapes-solids"],
+      note: "Printable, Sweet to Spicy, from the Enough to Be Sure teaching tool, with an answer key that gives the reasons: cut out the dashed triangle and move it on top (printed true size; slide, turn, flip), match the corners, build a triangle from three facts with a ruler, protractor and compass and decide whether only one fits (SSS, SAS, AAS, RHS; SSA and AAA from Medium; the key draws the triangle at its true size), which test, similar triangles (the scale factor, the test, the statement), find x, pick the congruent one, spot the mistake, and (off by default) areas and volumes of similar figures and fluency.",
+      tags: ["worksheet generator", "printable", "congruent triangles", "similar triangles", "congruence tests", "similarity tests", "cut out", "compass", "construction", "ruler", "protractor", "SSS", "SAS", "AAS", "RHS", "stage 5", "path"]
+    },
+    {
+      title: "Angles in Polygons \u2014 Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/angles-in-polygons.html",
+      ideas: ["numerical-reasoning"],
+      note: "Printable, Sweet to Spicy, from the All the Way Round teaching tool, with an answer key that gives the reasons: cut a polygon into triangles from one corner, the angle-sum table (worked backwards from Medium), find x, measure the exterior angles with a protractor and add them, exterior angles, regular polygons (a table and backwards), how many sides, reason it out with a reason for every step (a bank of reasons to choose from at Sweet and Mild), spot the mistake, and (off by default) fluency.",
+      tags: ["worksheet generator", "printable", "angles in polygons", "angle sum", "exterior angles", "regular polygons", "protractor", "measure", "geometric reasoning", "reasons", "stage 5", "path"]
+    },
+    {
       title: "Properties of Geometrical Figures B: Congruence, Similarity and Reasoning",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-b.html",

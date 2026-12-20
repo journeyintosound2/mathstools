@@ -1556,7 +1556,7 @@
       sp.push(lnS("xl" + i, Vs, Xs, col, { sw:2, dash:"6 5", z:1, o:op }));
       const r = o.r || Math.min(u * 1.55, Math.min(Ls, sideL) * .42);
       turnArc(sp, "xa" + i, Vs, hIn, e * Math.min(1, st[i]), { near:Math.max(r * 2.2, Math.min(Ls, sideL)), r, c:col, fill:o.nofill ? null : PF(i), o:op,
-        lab:st[i] >= 1 && o.vals ? o.vals[i] + "°" : st[i] >= 1 && o.labs ? o.labs[i] : null, fs:o.fs || u * .8, lc:o.lc ? o.lc(i) : col, sw:2.2 });
+        lab:st[i] >= 1 && o.vals ? HIDE("v:e" + i, o.vals[i] + "°") : st[i] >= 1 && o.labs ? o.labs[i] : null, fs:o.fs || u * .8, lc:o.lc ? o.lc(i) : col, sw:2.2 });
     }
   }
 
@@ -1699,7 +1699,7 @@
     for(let i = 0; i < n; i++){
       const nr = Math.min(dist(Pp[i], Pp[(i + 1) % n]), dist(Pp[i], Pp[(i + n - 1) % n]));
       const c3 = tri3 && i < 2 ? PC(i) : T1C;
-      intArc(sp, "a" + i, Pp, i, { c:c3, fill:tri3 && i < 2 ? PF(i) : "rgba(37,99,235,.08)", lab:labOn ? showA[i] + "°" : null, o:arcO, sw:2.2, lc:tri3 && i < 2 ? c3 : COL.ink, r:live ? Math.min(u * 1.75, nr * .32) : tri3 ? rr3 : null });
+      intArc(sp, "a" + i, Pp, i, { c:c3, fill:tri3 && i < 2 ? PF(i) : "rgba(37,99,235,.08)", lab:labOn ? (live ? showA[i] + "°" : HIDE("v:a" + i, showA[i] + "°")) : null, o:arcO, sw:2.2, lc:tri3 && i < 2 ? c3 : COL.ink, r:live ? Math.min(u * 1.75, nr * .32) : tri3 ? rr3 : null });
     }
     if(live){
       Pp.forEach((p, i) => sp.push(hdlS("h" + i, p, COL.kD)));
@@ -1811,7 +1811,7 @@
       else if(kind === "fwd"){ if(atS(k, "ext")) st.fill(1); }
       else st[1] = 1;
       const knownE = kind === "fwd" || !(kind === "back" && R.given === "int" && !atS(k, "ext")) && !(kind === "can" && !atS(k, "ext"));
-      const labs = {}; for(let i = 0; i < n; i++) labs[i] = (n <= 9 || i === 1) ? (knownE || i !== 1 ? `${vs(e)}°` : "?") : "";
+      const labs = {}; for(let i = 0; i < n; i++) labs[i] = (n <= 9 || i === 1) ? (knownE || i !== 1 ? HIDE("v:e", `${vs(e)}°`) : "?") : "";
       if(!knownE) labs[1] = "?";
       const before = sp.length;
       extMarks(sp, P, F, st, { labs, col:i => T3C[i % 2], lc, fs:u * .8 });
@@ -2161,10 +2161,10 @@
     const cornerBtns = n => `<div class="ovBtns"><button type="button" class="ovChip" data-act="less"${n <= 3 ? " disabled" : ""}>− corner</button><button type="button" class="ovChip" data-act="more"${n >= 12 ? " disabled" : ""}>+ corner</button><button type="button" class="ovChip" data-act="reset">Start again</button></div>`;
     if(q.tab === 1){
       if(id === "pred") top("pred", `<div class="ovRow"><span class="ovAsk">They add to</span>${R.opts.map(v => chip("vote", v, v + "°", voteSt(v, R.S))).join("")}</div>`);
-      if(id === "sum") top("sum", big(`(${R.n} − 2) × 180° = ${R.S}°`));
+      if(id === "sum") top("sum", big(`(${R.n} − 2) × 180° = ${HIDE("v:S", R.S + "°")}`));
       if(id === "line") top("line", big(`${ANG("A")} + ${ANG("B")} + ${ANG("C")} = 180°`, 1.15));
       if(id === "table") side("table", cardWrap(`<div class="ovNote">${S.st4 ? "Angle sums" : "Every extra side, one more triangle"}</div>${sumTable(R.n)}`, .84), G.u * 10);
-      if(id === "other") top("other", big(`${R.n} × 180° − 360° = ${R.S}°`));
+      if(id === "other") top("other", big(`${R.n} × 180° − 360° = ${HIDE("v:S", R.S + "°")}`));
       if(id === "drag"){
         const L = S.live || { P:R.P }, n = L.P.length, v = shownAngles(L.P).int;
         let h = `<div class="ovNote">${cap(polyName(n))}: ${n} corners</div><div class="liveBig">(${n} − 2) × 180° = <b>${angSum(n)}°</b></div>`;
@@ -2174,7 +2174,7 @@
     }
     if(q.tab === 2){
       if(id === "pred") top("pred", `<div class="ovRow"><span class="ovAsk">It turns</span>${R.optsT.map(v => chip("vote", v, v, voteSt(v, "360°"))).join("")}</div>`);
-      if(id === "add") top("add", big(R.ext.map((e, i) => CS(i, e + "°")).join(" + ") + " = 360°", R.n > 6 ? 1.0 : 1.2));
+      if(id === "add") top("add", big(R.ext.map((e, i) => CS(i, HIDE("v:e" + i, e + "°"))).join(" + ") + " = 360°", R.n > 6 ? 1.0 : 1.2));
       if(id === "pair") top("pair", big(`${R.n} × 180° − 360° = ${R.S}° = (${R.n} − 2) × 180°`, 1.05));
       if(id === "opp") top("opp", big(`${ANG("A")} + ${ANG("B")} = ${R.ang[0]}° + ${R.ang[1]}° = ${R.ext[2]}°`, 1.1));
       if(id === "drag"){
@@ -2187,11 +2187,11 @@
     if(q.tab === 3){
       if(id === "pick") top("pick", `<div class="ovRow"><span class="ovAsk">A regular polygon with ${R.int}° angles?</span>${chip("vote", "yes", "it can", voteSt("yes", R.ok ? "yes" : "no"))}${chip("vote", "no", "it can't", voteSt("no", R.ok ? "yes" : "no"))}</div>`);
       if(id === "turns"){
-        if(R.kind === "can" && !R.ok) top("turns", big(`360° ÷ ${R.e}° ${isInt(R.nf * 100) ? "=" : "≈"} ${vs(R.nf)}`));
-        else top("turns", big(`360° ÷ ${R.e}° = ${R.n}`));
+        if(R.kind === "can" && !R.ok) top("turns", big(`360° ÷ ${R.e}° ${isInt(R.nf * 100) ? "=" : "≈"} ${HIDE("v:n", vs(R.nf))}`));
+        else top("turns", big(`360° ÷ ${R.e}° = ${HIDE("v:n", String(R.n))}`));
       }
-      if(id === "ext" && R.kind === "fwd") top("ext", big(`360° ÷ ${R.n} ${eqT(R.e)}`));
-      if(id === "int" && R.kind !== "can") top("int", big(`180° − ${vs(R.e)}° ${eqT(R.int)}`));
+      if(id === "ext" && R.kind === "fwd") top("ext", big(`360° ÷ ${R.n} ${HIDE("v:e", eqT(R.e))}`));
+      if(id === "int" && R.kind !== "can") top("int", big(`180° − ${vs(R.e)}° ${HIDE("v:int", eqT(R.int))}`));
       if(id === "verdict") top("verdict", `<div class="ovRow"><span class="verdict ${R.ok ? "eq" : "ne"}">${R.ok ? `Yes: a regular ${polyName(R.n)}` : `No: ${isInt(R.nf * 100) ? "" : "about "}${vs(R.nf)} sides isn't possible`}</span></div>`);
     }
     if(q.tab === 4){

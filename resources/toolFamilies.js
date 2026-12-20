@@ -407,6 +407,22 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/same-shape-any-size/scale-drawings.html",
     "/online-quizzes/stage-5/measurement-space/same-shape-any-size/mixed.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": [
+    "/worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/congruent-triangles.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/similar-triangles.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/same-shape-any-size/?tab=6": [
+    "/worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html?types=I",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/areas-and-volumes.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/all-the-way-round/": [
+    "/worksheet-creators/stage-5/measurement-space/angles-in-polygons.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/angles-in-polygons.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",

@@ -1905,7 +1905,8 @@
     const cols = partCols(B.cs), cen = sh(cenOf(Object.values(B.pts)));
     const [b0, b1] = B.base, base0 = PT_(b0), base1 = PT_(b1);
     const meetOn = atS(k, "meet"), otherOn = atS(k, "other"), twoOn = atS(k, "two"), bigOn = atS(k, "bigger");
-    const liveArcs = o.live && isS(k, "arcs");
+    /* a quiz that keeps the arcs step but not as a live step draws the arcs whole */
+    const liveArcs = o.live && isS(k, "arcs") && !!(ST[k] && ST[k].live);
     if(liveArcs && (!S.live || !S.live.arcs || S.live.B !== B)){ newLiveArcs(S.q.tab, B); S.live.B = B; }
     /* the base */
     sp.push(lnS(pre + "base", base0, base1, colOf(cols.base), { sw:3.6, z:2 }));
@@ -2434,14 +2435,14 @@
       if(id === "all") side("all", cardWrap(testsTable(R.cs, "c"), .86), G.u * 11);
       else side("facts", cardWrap(`<div class="ovNote">The facts</div>${factsList(F)}` + (id === "test" ? `<div class="verdict ${R.test ? "eq" : "ne"}">${R.test ? `${R.cs}: enough to be sure` : `${R.cs}: not enough`}</div>` : "")), G.u * 7);
       if(id === "pick"){ const ok = R.test ? "one" : "more"; top("pick", `<div class="ovRow"><span class="ovAsk">We can build</span>${chip("vote", "one", "only one triangle", voteSt("one", ok))}${chip("vote", "more", "more than one", voteSt("more", ok))}</div>`); }
-      if(id === "arcs") top("arcs", `<div class="ovRow"><span class="ovNote">Drag ${R.B.arcs.length > 1 ? "each pencil" : "the pencil"} round to draw ${R.B.arcs.length > 1 ? "the arcs" : "the arc"}.</span><button type="button" class="ovChip go" data-act="arcsAuto">Draw ${R.B.arcs.length > 1 ? "them" : "it"} for me</button></div>`);
+      if(id === "arcs" && ST[k] && ST[k].live) top("arcs", `<div class="ovRow"><span class="ovNote">Drag ${R.B.arcs.length > 1 ? "each pencil" : "the pencil"} round to draw ${R.B.arcs.length > 1 ? "the arcs" : "the arc"}.</span><button type="button" class="ovChip go" data-act="arcsAuto">Draw ${R.B.arcs.length > 1 ? "them" : "it"} for me</button></div>`);
     }
     if(q.tab === 4){
       const F1 = factsOf(R.cs, R.q, ["A", "B", "C"]), F2 = factsOf(R.cs, R.q, ["P", "Q", "R"], R.k.v);
       /* the facts card while the facts are being read; once building starts the board and the working carry them, and the triangles get the room */
       if(id === "both") side("both", cardWrap(testsTable(R.cs, "both"), .82), G.u * 12);
       else if(["facts", "first", "ratio", "third"].includes(id)) side("facts", cardWrap(`<div class="ovNote">△ABC</div>${factsList(F1, { plain:true })}<div class="ovNote" style="margin-top:.45em">△PQR</div>${factsList(F2)}`), G.u * 9);
-      if(id === "arcs") top("arcs", `<div class="ovRow"><span class="ovNote">Drag ${R.B2.arcs.length > 1 ? "each pencil" : "the pencil"} round.</span><button type="button" class="ovChip go" data-act="arcsAuto">Draw ${R.B2.arcs.length > 1 ? "them" : "it"} for me</button></div>`);
+      if(id === "arcs" && ST[k] && ST[k].live) top("arcs", `<div class="ovRow"><span class="ovNote">Drag ${R.B2.arcs.length > 1 ? "each pencil" : "the pencil"} round.</span><button type="button" class="ovChip go" data-act="arcsAuto">Draw ${R.B2.arcs.length > 1 ? "them" : "it"} for me</button></div>`);
       if(id === "any"){
         const c = liveC4(R), c0 = R.B2.base[2];
         top("any", `<div class="ovRow"><span class="ovAsk">PQ</span><input class="ovRange" type="range" min="${Math.round(c0 * 5)}" max="${Math.round(c0 * 16)}" value="${Math.round(c * 10)}" data-act="c4" aria-label="The length of PQ" style="width:min(240px,40vw)"><span class="ovNote" data-dyn>${cm(rx(c))}: the same angles</span></div>`);
