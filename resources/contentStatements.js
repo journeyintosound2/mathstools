@@ -701,6 +701,7 @@ window.MMT_CONTENT = {
       { id:"numerical-reasoning",    text:"Apply logical reasoning to numerical problems involving plane shapes" }
     ],
     "MA5-GEO-P-02": [
+      { id:"formal-proofs", text:"Construct formal proofs involving congruent and similar triangles" },
       { id:"proofs", text:"Apply logical reasoning to proofs involving plane shapes" }
     ],
     "MA5-CIR-P-01": [

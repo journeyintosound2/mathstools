@@ -4890,10 +4890,18 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-GEO-P-02": [
     {
+      title: "Prove It: Congruence and Similarity Proofs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/prove-it/",
+      ideas: ["formal-proofs"],
+      note: "Five tabs. Find the triangles: what are we proving, which two triangles hold those parts, lift them out of the figure (turned or flipped to face the same way), match the corners and name them in matching order. What do we know?: each fact with its NSW reason (given, common side, common angle, vertically opposite angles, alternate or corresponding angles with the parallel lines named, angle sum of a triangle), building up to the test. Write the proof: the class writes it first, by choosing lines from a bank or by tapping sides and angles in the figure and choosing the reason; every line is checked (true? known? the right reason? for SAS, the angle written between the two sides), then the model proof appears a line at a time. Then what?: matching sides or angles of congruent triangles, a property that follows, or the unknown side of similar triangles from equal ratios. Spot the flaw: a proof with one mistake (corners out of order, the wrong test, AAA for congruence, SSA order, a wrong reason, using what is being proved, it looks equal) to find and fix. Figures apart, sharing a side, crossing or overlapping; congruent (SSS, SAS, AAS, RHS) and similar (AAA, SSS, SAS, RHS).",
+      tags: ["proof", "formal proof", "congruence proof", "similarity proof", "congruent triangles", "similar triangles", "SSS", "SAS", "AAS", "RHS", "AAA", "reasons", "matching sides", "matching angles", "corresponding corners", "common side", "vertically opposite angles", "alternate angles", "corresponding angles", "stage 5", "path"]
+    },
+    {
       title: "Properties of Geometrical Figures C: Geometric Proofs",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c.html",
-      ideas: ["proofs"],
+      ideas: ["formal-proofs", "proofs"],
       note: "Whole-topic quiz (Path outcome): Proofs with congruent and similar triangles, and properties of quadrilaterals. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "properties of geometrical figures c"]
     },
@@ -4901,7 +4909,8 @@ window.MMT_TOOL_LINKS = {
       title: "Properties of Geometrical Figures C: Geometric Proofs — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/measurement-space/geometrical-figures-c/",
-      note: "Path outcome. Covers apply logical reasoning to proofs involving plane shapes. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
+      ideas: ["formal-proofs", "proofs"],
+      note: "Path outcome. Covers construct formal proofs involving congruent and similar triangles; apply logical reasoning to proofs involving plane shapes. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "geometric proofs", "congruent triangles", "quadrilaterals"]
     }
   ],

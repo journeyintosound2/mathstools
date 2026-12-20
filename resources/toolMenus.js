@@ -199,7 +199,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
-      "/interactive-tools/stage-5/measurement-space/all-the-way-round/"
+      "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
+      "/interactive-tools/stage-5/measurement-space/prove-it/"
     ]
   },
   "multistage": {
@@ -212,6 +213,12 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/prove-it/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/all-the-way-round/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -950,6 +957,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/prove-it/": {
+    "label": "Prove It: Congruence and Similarity Proofs",
+    "small": "Find the two triangles, facts with reasons, write the proof, what follows, spot the flaw"
+  },
   "/interactive-tools/stage-5/measurement-space/all-the-way-round/": {
     "label": "All the Way Round: Angles in Polygons",
     "small": "Cut it into triangles, walk round the exterior angles, regular polygons, reason it out"

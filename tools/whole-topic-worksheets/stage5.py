@@ -148,7 +148,8 @@ OUT = {
    'similar-shapes-solids': 'geometrical-figures-a:similar-area-volume +geometrical-figures-a:similar-two-sides',
    'numerical-reasoning': 'angle-reasoning-isosceles angle-reasoning-parallel polygon-angles +exterior-angle'}),
  'MA5-GEO-P-02': ('geometrical-figures-c', 'measurement-space/geometrical-figures-c', 'Properties of Geometrical Figures C: Geometric Proofs', 'Path', {
-   'proofs': 'missing-reason quadrilateral-properties parallelogram-tests prove-congruent +prove-then-deduce +prove-similar +prove-quadrilateral-property +prove-isosceles-property'}),
+   'formal-proofs': 'prove-congruent missing-reason +prove-then-deduce +prove-similar',
+   'proofs': 'quadrilateral-properties parallelogram-tests +prove-quadrilateral-property +prove-isosceles-property'}),
  'MA5-CIR-P-01': ('circle-geometry', 'measurement-space/circle-geometry', 'Circle Geometry', 'Path', {
    'angle-chord': 'circle-vocabulary chord-perpendicular angle-at-centre angle-semicircle same-segment +cyclic-quadrilateral +cyclic-exterior +intersecting-chords',
    'tangent-secant': 'tangent-radius two-tangents +alternate-segment +secants-tangents'}),

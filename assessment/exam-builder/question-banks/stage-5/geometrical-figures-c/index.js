@@ -65,7 +65,7 @@ const CONGRUENT = [
   },
   {
     fig: "bowtie", prompt: "AD and BC bisect each other at M. Prove that △AMB ≡ △DMC.",
-    steps: [["AM = MD", "given: M is the midpoint of AD"], ["BM = MC", "given: M is the midpoint of BC"], ["∠AMB = ∠DMC", "vertically opposite angles"], ["∴ △AMB ≡ △DMC", "SAS"]], test: "SAS"
+    steps: [["AM = MD", "given: M is the midpoint of AD"], ["∠AMB = ∠DMC", "vertically opposite angles"], ["BM = MC", "given: M is the midpoint of BC"], ["∴ △AMB ≡ △DMC", "SAS"]], test: "SAS"
   },
   {
     fig: "rightShared", prompt: "AB ⊥ CD and AC = AD. Prove that △ABC ≡ △ABD.",
@@ -138,7 +138,7 @@ function proveSimilarQuestion() {
     prompt: "DE ∥ BC. x is the length of BC.",
     diagram: geo(cfg),
     subparts: [
-      { label: "(a)", prompt: "Prove that △ADE ||| △ABC.", marks: 2, answer: "∠A is common; ∠ADE = ∠ABC (corresponding angles, DE ∥ BC); ∠AED = ∠ACB (corresponding angles, DE ∥ BC); ∴ △ADE ||| △ABC (AAA, equiangular).", working: [] },
+      { label: "(a)", prompt: "Prove that △ADE ~ △ABC.", marks: 2, answer: "∠A is common; ∠ADE = ∠ABC (corresponding angles, DE ∥ BC); ∠AED = ∠ACB (corresponding angles, DE ∥ BC); ∴ △ADE ~ △ABC (AAA, equiangular).", working: [] },
       { label: "(b)", prompt: "Find x.", marks: 2, answer: `x = ${bc}`, working: [`BC/DE = AB/AD (matching sides of similar triangles)`, `x/${DE} = ${AB}/${AD}`, `x = ${bc}`] }
     ],
     answer: `(a) AAA; (b) x = ${bc}`,

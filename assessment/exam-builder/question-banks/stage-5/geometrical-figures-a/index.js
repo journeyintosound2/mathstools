@@ -121,7 +121,7 @@ function similarTwoSidesQuestion() {
   const pair = similarPair();
   return q({
     type: "similar-two-sides", marks: 3,
-    prompt: "Triangle ABC ||| triangle PQR. Find the values of x and y.",
+    prompt: "Triangle ABC ~ triangle PQR. Find the values of x and y.",
     diagram: pairDiagram(pair, [String(pair.s[0]), "x", String(pair.s[2])], [n2(pair.t[0]), n2(pair.t[1]), "y"]),
     answer: `x = ${n2(pair.s[1])}, y = ${n2(pair.t[2])}`,
     working: [`k = ${n2(pair.t[0])} ÷ ${pair.s[0]} = ${n2(pair.k)}`, `x = ${n2(pair.t[1])} ÷ ${n2(pair.k)} = ${n2(pair.s[1])}`, `y = ${pair.s[2]} × ${n2(pair.k)} = ${n2(pair.t[2])}`],
@@ -175,7 +175,7 @@ function nestedTrianglesQuestion() {
     prompt: `DE ∥ BC. AD = ${AD} cm, AB = ${AB} cm and ${askBC ? `DE = ${n2(DE)} cm. Find BC.` : `BC = ${BC} cm. Find DE.`}`,
     diagram: geo({ points: { A, B, C, D, E }, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "D", to: "E" }], parallel: [{ from: "D", to: "E" }, { from: "B", to: "C" }], sideLabels: [{ from: "A", to: "D", text: `${AD}` }, { from: "D", to: "E", text: askBC ? n2(DE) : "x", flip: true }, { from: "B", to: "C", text: askBC ? "x" : String(BC) }], labelOffsets: { D: [-20, 0], E: [20, 0] } }),
     answer: askBC ? `BC = ${n2(BC)} cm` : `DE = ${n2(DE)} cm`,
-    working: ["△ADE ||| △ABC (equiangular: corresponding angles on parallel lines, and ∠A common)", `Scale factor AB ÷ AD = ${AB} ÷ ${AD} = ${n2(AB / AD)}`, askBC ? `BC = ${n2(DE)} × ${n2(AB / AD)} = ${n2(BC)}` : `DE = ${BC} ÷ ${n2(AB / AD)} = ${n2(DE)}`],
+    working: ["△ADE ~ △ABC (equiangular: corresponding angles on parallel lines, and ∠A common)", `Scale factor AB ÷ AD = ${AB} ÷ ${AD} = ${n2(AB / AD)}`, askBC ? `BC = ${n2(DE)} × ${n2(AB / AD)} = ${n2(BC)}` : `DE = ${BC} ÷ ${n2(AB / AD)} = ${n2(DE)}`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: askBC ? [`BC = ${n2(DE * AD / AB)} cm`, `BC = ${n2(DE * AB / (AB - AD))} cm`, `BC = ${n2(DE + AB - AD)} cm`] : [`DE = ${n2(BC * AB / AD)} cm`, `DE = ${n2(BC * (AB - AD) / AB)} cm`, `DE = ${n2(Math.abs(BC - (AB - AD)))} cm`],
     tags: ["parallel", "nested"]
