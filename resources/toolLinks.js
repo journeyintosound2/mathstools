@@ -4898,6 +4898,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["proof", "formal proof", "congruence proof", "similarity proof", "congruent triangles", "similar triangles", "SSS", "SAS", "AAS", "RHS", "AAA", "reasons", "matching sides", "matching angles", "corresponding corners", "common side", "vertically opposite angles", "alternate angles", "corresponding angles", "stage 5", "path"]
     },
     {
+      title: "Definitions, Properties and Tests: Triangles and Quadrilaterals",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/",
+      ideas: ["proofs"],
+      note: "Four tabs. What is a definition?: a triangle or quadrilateral with everything true of it marked, then only its definition (the least we need to say); drag a corner and it stays the same shape while every property on the list stays ticked. A weaker condition is not enough (drag it and it becomes a parallelogram, a kite, a trapezium) and the family tree lights up where it is; some shorter conditions are enough (three right angles), and they become tests. Prove a property: from the definition, with a construction, two congruent triangles written with Prove It's builder (choose lines or tap the figure) and what follows, each with its NSW reason: isosceles base angles, equilateral 60°, parallelogram opposite sides and angles and diagonals, rectangle a parallelogram with equal diagonals, rhombus a parallelogram with perpendicular diagonals that bisect its angles, kite diagonal. Prove a test: try to break it by dragging first; a false one breaks (an isosceles trapezium, a kite, a rectangle, a rhombus), a true one is proved. Use what's proven: angles and lengths with reasons, and name the shape from a chain of tests. Definitions follow AMSI's TIMES modules with an inclusive trapezium.",
+      tags: ["definition", "properties", "tests", "proof", "quadrilaterals", "special quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "isosceles triangle", "equilateral triangle", "family tree", "converse", "counterexample", "diagonals", "stage 5", "path"]
+    },
+    {
       title: "Properties of Geometrical Figures C: Geometric Proofs",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c.html",
