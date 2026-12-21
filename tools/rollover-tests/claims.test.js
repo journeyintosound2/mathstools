@@ -58,7 +58,12 @@ const NOW = Date.now(), YEAR = match.schoolYearOf("AU", NOW);
   // legacy student with no keys is still found
   M.put("students/LEGACY", { studentCode: "LEGACY", firstName: "Leo", surname: "Old", name: "Leo Old", className: "7MA1", teacherCode: "AAA1", teacherName: "Ann Able", school: "Coffs Harbour High School", active: true });
   r = await asT("BBB1", { action: "findPossibleDuplicates", names: [{ firstName: "Leo", surname: "Old" }] });
-  ok(r.matches[0][0] && r.matches[0][0].kind === "exact", "unstamped legacy student still matched");
+  const ro = require(FNDIR + "/rollover");
+  if (ro.LEGACY_FALLBACK) ok(r.matches[0][0] && r.matches[0][0].kind === "exact", "unstamped legacy student still matched (fallback on)");
+  else ok(r.matches[0].length === 0, "an unstamped student is not matched once the fallback is off (they are all stamped)");
+  await asT("AAA1", { action: "stampMine" });
+  r = await asT("BBB1", { action: "findPossibleDuplicates", names: [{ firstName: "Leo", surname: "Old" }] });
+  ok(r.matches[0][0] && r.matches[0][0].kind === "exact", "stamped student is matched either way");
 
   // ---- claim: student in another teacher's CURRENT class → request, nothing moves
   h = (await asT("BBB1", { action: "findPossibleDuplicates", names: [{ firstName: "Sam", surname: "Nguyen" }] })).matches[0][0];

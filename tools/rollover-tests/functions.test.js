@@ -29,7 +29,9 @@ const exch = (code) => idx.exchangeStudentCode({ data: { studentCode: code } });
   M.put("teachers/AAA1", { teacherName: "Ann Able", school: "Coffs Harbour High School" });
   M.put("teachers/BBB1", { teacherName: "Bob Brown", school: "Coffs Harbour HS" });
   M.put("teachers/CCC1", { teacherName: "Cat Cole", school: "Other College" });
-  const stu = (code, first, last, cls, t = "AAA1", extra = {}) => M.put("students/" + code, { studentCode: code, firstName: first, surname: last, name: first + " " + last, className: cls, teacherCode: t, teacherName: "Ann Able", school: "Coffs Harbour High School", active: true, ...extra });
+  const match = require(process.env.FN ? process.env.FN + "/matchCore" : "../../game-platforms/mills-maths-adventure-source/functions/matchCore");
+  // Every student carries match keys, as in production since the 2026-12-21 backfill.
+  const stu = (code, first, last, cls, t = "AAA1", extra = {}) => M.put("students/" + code, { studentCode: code, firstName: first, surname: last, name: first + " " + last, className: cls, teacherCode: t, teacherName: "Ann Able", school: "Coffs Harbour High School", active: true, ...match.stampFields({ firstName: first, surname: last, school: "Coffs Harbour High School" }), ...extra });
   stu("S1AAAA", "Sam", "Nguyen", "7MA1"); stu("S2AAAA", "Ava", "Li", "7MA1"); stu("S3AAAA", "Mia", "Patel", "7MA2");
   stu("S4AAAA", "Mia", "Patel", "7MA2"); stu("S5AAAA", "Tom", "Ray", "7MA3");
   M.put("classes/AAA1__7MA1", { classId: "AAA1__7MA1", name: "7MA1", teacherCode: "AAA1", active: true, year: 2026 });

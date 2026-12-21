@@ -478,7 +478,7 @@ T.listStudentMoves = async (tc, d) => {
  */
 // While some students have no match keys yet (stamped by stampMine or tools/dup-report/backfill.js),
 // also look them up by first name the old way. Set false once every student is stamped.
-const LEGACY_FALLBACK = true;
+const LEGACY_FALLBACK = false;   // every student was stamped on 2026-12-21 (tools/dup-report/backfill.js); new ones are stamped on creation
 const MAX_CLAIM_TOKENS = 100;
 const CLAIM_TOKEN_MS = 20 * 60 * 1000;
 const TRANSFER_DAYS = 30;
@@ -863,3 +863,4 @@ exports.rolloverStudent = onCall(async (request) => {
 exports.resolveStudent = resolveStudent;
 exports.codeFree = codeFree;
 exports._T = T; exports._S = S; // for tests
+exports.LEGACY_FALLBACK = LEGACY_FALLBACK;
