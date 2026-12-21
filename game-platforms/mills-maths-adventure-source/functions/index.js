@@ -22,6 +22,7 @@ const db = admin.firestore();
 const rollover = require("./rollover");
 const sharing = require("./sharing");
 const rolloverCore = require("./rolloverCore");
+const matchCore = require("./matchCore");
 
 // EXACT same normalisation as the rest of the MMT ecosystem.
 function normaliseCode(code) {
@@ -218,24 +219,31 @@ exports.createStudentForTeacher = onCall(async (request) => {
   if (!className) throw new HttpsError("invalid-argument", "Enter a class name.");
 
   // Stamp teacherName / school from the teacher's own record (best effort).
-  let teacherName = "", school = "";
+  let teacherName = "", school = "", schoolId = "", country = "";
   try {
     const t = await db.collection("teachers").doc(teacherCode).get();
-    if (t.exists) { const d = t.data() || {}; teacherName = d.teacherName || ""; school = d.school || ""; }
+    if (t.exists) { const d = t.data() || {}; teacherName = d.teacherName || ""; school = d.school || ""; schoolId = d.schoolId || ""; country = d.country || ""; }
   } catch (e) { /* best effort */ }
+  // Match keys + year level (2026-12-21, claude/duplicate-students-design.md): stamped so a school's
+  // students can be found by key, and so a new class year advances a student's level by itself.
+  const sid = matchCore.schemeForCountry(country);
+  const levelStamp = matchCore.levelFields(sid, request.data && request.data.yearLevel, request.data && request.data.schoolYear, Date.now());
 
   const studentCode = await generateUniqueStudentCode();
   await db.collection("students").doc(studentCode).set({
     studentCode, firstName, surname, name, className,
     teacherCode, teacherName, school,
+    ...(schoolId ? { schoolId } : {}),
+    ...matchCore.stampFields({ firstName, surname, school }),
+    ...levelStamp,
     active: true,
     createdBy: via ? "co-teacher" : "teacher-portal",
     ...(via ? { addedByName: via.callerName } : {}),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
-  if (via) return { studentCode, loginCode: studentCode, firstName, surname, name, className, teacherName, school, active: true };   // never the owner's teacher code
-  return { studentCode, firstName, surname, name, className, teacherCode, teacherName, school, active: true };
+  if (via) return { studentCode, loginCode: studentCode, firstName, surname, name, className, teacherName, school, active: true, ...levelStamp };   // never the owner's teacher code
+  return { studentCode, firstName, surname, name, className, teacherCode, teacherName, school, active: true, ...levelStamp };
 });
 
 /**
@@ -790,8 +798,17 @@ exports.updateStudentForTeacher = onCall(async (request) => {
   const name = [firstName, surname].filter(Boolean).join(" ");
   if (!firstName) throw new HttpsError("invalid-argument", "Enter the student's first name.");
   const className = cleanClassName(d.className);
+  // Year level (optional): setting it re-bases the student's level on the school year given.
+  let levelPatch = {};
+  if (d.yearLevel !== undefined && d.yearLevel !== null && d.yearLevel !== "") {
+    let country = "";
+    try { const t = await db.collection("teachers").doc(teacherCode).get(); country = t.exists ? (t.data() || {}).country || "" : ""; } catch (e) { /* best effort */ }
+    levelPatch = matchCore.levelFields(matchCore.schemeForCountry(country), d.yearLevel, d.schoolYear, Date.now());
+  }
   await ref.update({
     firstName, surname, name, className,
+    ...matchCore.stampFields({ firstName, surname, school: cur.school }),
+    ...levelPatch,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: "teacher",
   });
@@ -988,7 +1005,7 @@ exports.updateMyTeacherProfile = onCall(async (request) => {
     for (let i = 0; i < docs.length; i += 400) {
       const batch = db.batch();
       docs.slice(i, i + 400).forEach((s) => batch.update(s.ref, {
-        teacherName, teacher: teacherName, school,
+        teacherName, teacher: teacherName, school, schoolKey: rolloverCore.schoolKey(school),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       }));
       await batch.commit();

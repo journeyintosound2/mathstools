@@ -631,6 +631,9 @@
   .ro-rv small{display:block;color:#92400e;font-size:.8rem;margin-top:2px}
   .ro-rv:not(.hit) small{color:var(--muted)}
   .ro-rv .ro-tick{color:#b45309;font-weight:700}
+  .ro-warn{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:0 8px;font-size:.72rem;font-weight:700;margin-left:4px}
+  .ro-claim{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ro-claimed{color:#166534;font-weight:600}
   .ro-roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .ro-roster span{background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer}
   .ro-h4{margin:14px 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -1765,7 +1768,7 @@ function refreshStats(){
   $("statSupport").textContent = needN; $("statNeedBtn").parentElement.classList.toggle("has", needN>0);
   $("bcStudents").textContent = students.length || roster.length; $("bcStudents").classList.toggle("hidden", !(students.length || roster.length));
   $("bcTasks").textContent = taskBadge; $("bcTasks").classList.toggle("hidden", !taskBadge);
-  $("bcJoin").textContent = JOINREQS.length; $("bcJoin").classList.toggle("hidden", !JOINREQS.length);
+  const bcN = JOINREQS.length + TRANSFERS.incoming.length; $("bcJoin").textContent = bcN; $("bcJoin").classList.toggle("hidden", !bcN);
   paintStart();
   paintClasses();
 }
@@ -1864,26 +1867,60 @@ function openAddStudent(){
           <div class="field"><label>Surname</label><input id="asLast" autocomplete="off"/></div>
         </div>
         <div class="field"><label>Class</label><select id="asClass">${classOptions()}</select></div>
+        <div id="asLvS"></div>
       </div>
       <div id="paneBulk" class="hidden">
         <div class="field"><label>Paste students — one per line, "First Surname"</label>
           <textarea id="asBulk" placeholder="Ava Nguyen&#10;Liam Brown&#10;Mia Patel"></textarea></div>
         <div class="field"><label>Add all of them to class</label><select id="asBulkClass">${classOptions()}</select></div>
+        <div id="asLvB"></div>
         <p class="hint">Each line becomes a new student in the chosen class, with its own login code. Names already on Mills Maths Tools in your classes or at your school are checked first.</p>
       </div>
       <div id="paneCode" class="hidden">
         <p class="hint">Students keep one account for life. For a student who has used Mills Maths Tools before (in your class or another teacher's), add them with their code and name, so their results come with them.</p>
         ${byCodeHTML("asc")}
       </div>
+      <div id="asLvNote"></div>
       <div id="asReview"></div>
       <div class="msg" id="asMsg"></div>
     </div>
     ${foot(`<button class="btn primary" id="asBtn" type="button">Add student</button>`)}`);
   AS_REVIEW=null;
+  paintAddLevels();
   modalEl.querySelectorAll("[data-as]").forEach(b=> b.addEventListener("click", ()=>asTab(b.dataset.as)));
   $("asBtn").addEventListener("click", doAddStudent);
   wireByCode("asc");
   ["asFirst","asLast","asBulk","asClass","asBulkClass"].forEach(id=> $(id).addEventListener("input", ()=>{ if(AS_REVIEW){ AS_REVIEW=null; $("asReview").innerHTML=""; asTab($("tabBulk").classList.contains("on")?"bulk":"single"); } }));
+}
+// Year level on the Add Student form: optional, pre-filled from the class name ("7MAB" → Year 7).
+async function paintAddLevels(){
+  await loadLevels();
+  if(!LV || !$("asLvS")) return;
+  const mk=(id,clsId)=>`<div class="field"><label for="${id}">Year level in ${esc(LV.schoolYearLabel)} <span class="muted">(optional, helps spot the same student next year)</span></label><select id="${id}">${levelOptions(LV.classLevel[$(clsId).value])}</select></div>`;
+  $("asLvS").innerHTML=mk("asLvSel","asClass"); $("asLvB").innerHTML=mk("asLvBel","asBulkClass");
+  [["asClass","asLvSel"],["asBulkClass","asLvBel"]].forEach(([c,l])=>{
+    $(l).addEventListener("change", ()=>{ $(l).dataset.touched="1"; });
+    $(c).addEventListener("change", ()=>{ if(!$(l).dataset.touched){ const v=LV.classLevel[$(c).value]; $(l).value = v===undefined?"":String(v); } });
+  });
+  const need=students.filter(s=>s.active!==false && !Number.isInteger(s.entryLevel)).length;
+  if(need && $("asLvNote")){ $("asLvNote").innerHTML=`<p class="hint">${plural(need,"student")} of yours ${need===1?"has":"have"} no year level yet. <button class="btn sm" type="button" id="asSetLv">Set year levels</button></p>`; $("asSetLv").addEventListener("click", openSetLevels); }
+}
+function openSetLevels(){
+  const need=students.filter(s=>s.active!==false && !Number.isInteger(s.entryLevel));
+  const byClass=new Map(); need.forEach(s=>{ const c=s.className||""; if(!byClass.has(c)) byClass.set(c,[]); byClass.get(c).push(s); });
+  openModal(head("🎓 Year levels")+`<div class="modal-body">
+    <p class="hint">A year level helps tell two students with the same name apart, and it moves up by itself each school year (${esc(LV?LV.schoolYearLabel:"")} is this one). Students never see it, and it does not change their questions. Choose the level each class is in <b>for ${esc(LV?LV.schoolYearLabel:"this year")}</b>.</p>
+    ${[...byClass.entries()].map(([c,list],i)=>`<div class="settask"><div><strong>${esc(c||"No class")}</strong> <span class="meta">· ${plural(list.length,"student")}</span></div><select data-slv="${i}">${levelOptions(LV&&LV.classLevel[c])}</select></div>`).join("")||`<div class="empty"><div class="big">All set</div>Every student has a year level.</div>`}
+    <div class="msg" id="slvMsg"></div></div>${foot(need.length?`<button class="btn primary" id="slvGo" type="button">Save year levels</button>`:"")}`, true);
+  if(!$("slvGo")) return;
+  const groups=[...byClass.values()];
+  $("slvGo").addEventListener("click", async ()=>{
+    const items=[]; modalEl.querySelectorAll("[data-slv]").forEach(sel=>{ if(sel.value!=="") groups[Number(sel.dataset.slv)].forEach(s=>items.push({ studentCode:s.studentCode, level:Number(sel.value) })); });
+    const m=$("slvMsg"); if(!items.length){ m.className="msg info show"; m.textContent="Choose a level for at least one class."; return; }
+    $("slvGo").disabled=true; $("slvGo").textContent="Saving…";
+    try{ const r=await RO.teacher("setLevels", { items, schoolYear:LV.schoolYear }); await loadData(); stAfterChange(); m.className="msg ok show"; m.textContent=`Saved year levels for ${plural(r.updated.length,"student")}.`; $("slvGo").textContent="Saved"; }
+    catch(err){ m.className="msg bad show"; m.textContent=roErr(err); $("slvGo").disabled=false; $("slvGo").textContent="Save year levels"; }
+  });
 }
 function asTab(which){
   const s=which==="single", c=which==="code";
@@ -1902,12 +1939,14 @@ async function doAddStudent(){
     const list=R.rows.filter((r,i)=>{ const cb=modalEl.querySelector(`[data-rv="${i}"]`); return cb ? cb.checked : r.add; });
     $("asReview").innerHTML="";
     if(!list.length){ m.className="msg info show"; m.textContent="Nothing added. Use the “Already on Mills Maths Tools” tab to add those students by code."; btn.textContent=bulk?"Add all students":"Add student"; return; }
-    await asCreate(list, R.className);
+    await asCreate(list, R.className, R.level, R.schoolYear);
     if(bulk) $("asBulk").value=""; else { $("asFirst").value=""; $("asLast").value=""; $("asFirst").focus(); }
     btn.disabled=false; btn.textContent=bulk?"Add all students":"Add student";
     return;
   }
   let list, className;
+  const lvEl=$(bulk?"asLvBel":"asLvSel"); const level = lvEl && lvEl.value!=="" ? Number(lvEl.value) : null;
+  const schoolYear = LV ? LV.schoolYear : null;
   if(bulk){
     className=$("asBulkClass").value;
     list=$("asBulk").value.split("\n").map(l=>l.trim()).filter(Boolean).map(line=>{ const parts=line.split(/\s+/); const firstName=parts.shift()||""; return { firstName, surname:parts.join(" "), line }; });
@@ -1921,15 +1960,15 @@ async function doAddStudent(){
   }
   // Roll-over (2026-12-03): is anyone already on Mills Maths Tools (your classes, or your school)?
   btn.disabled=true; btn.textContent="Checking names…"; m.className="msg";
-  const matches=await asCheckDupes(list);
+  const matches=await asCheckDupes(list, level, schoolYear);
   btn.disabled=false;
   if(matches && matches.some(x=>x && x.length)){
-    AS_REVIEW={ className, rows:list.map((x,i)=>({ ...x, matches:matches[i]||[], add:!(matches[i]||[]).length })) };
-    $("asReview").innerHTML=asReviewHTML();
+    AS_REVIEW={ className, level, schoolYear, rows:list.map((x,i)=>({ ...x, matches:matches[i]||[], add:!(matches[i]||[]).length })) };
+    $("asReview").innerHTML=asReviewHTML(); wireReview();
     btn.textContent="Make the ticked accounts";
     return;
   }
-  await asCreate(list, className);
+  await asCreate(list, className, level, schoolYear);
   if(bulk) $("asBulk").value=""; else { $("asFirst").value=""; $("asLast").value=""; $("asFirst").focus(); }
   btn.disabled=false; btn.textContent=bulk?"Add all students":"Add student";
 }
@@ -3951,6 +3990,9 @@ function openStudent(code, opts){
 const ST_NOCLS="__nocls", ST_MOVED="__moved", ST_PAST="__past";
 let archivedClasses=[];        // [{classId, name, originalName, year, studentCount, rosterSnapshot, archivedAtMs}]
 let classMeta=new Map();       // current class name → { classId, year, joinCode, joinOpen, joinExpiresAtMs }
+let TR_NOTE=null;               // the last Transfers message ({ok, text}), kept so a background refresh cannot wipe it
+let TRANSFERS={ incoming:[], outgoing:[] };   // requests for students of this teacher / that this teacher made
+let LV=null;                    // year-level choices from the server (levelInfo)
 let JOINREQS=[];               // pending requests to join this teacher's classes
 let MOVES=null;                // moves into and out of this teacher's classes (loaded lazily)
 let roState={ deployed:true };
@@ -3968,8 +4010,28 @@ function fmtDay(ms){ return ms ? fmtDate(ms) : ""; }
 async function loadRollover(){
   try{ const r=await RO.teacher("listJoinRequests"); JOINREQS=r.requests||[]; roState.deployed=true; }
   catch(err){ JOINREQS=[]; if(RO.notDeployed(err)) roState.deployed=false; }
+  await loadTransfers();
+  stampOnce();
   refreshStats(); paintRollNudge();
   if(back.classList.contains("show") && typeof currentRefresh==="function") currentRefresh();
+}
+async function loadTransfers(){
+  try{ const r=await RO.teacher("listTransfers"); TRANSFERS={ incoming:r.incoming||[], outgoing:r.outgoing||[] }; }
+  catch(err){ TRANSFERS={ incoming:[], outgoing:[] }; }
+  refreshStats();
+}
+// Older students have no match keys; the server stamps this teacher's own, once per sign-in (quietly).
+function stampOnce(){
+  try{ if(sessionStorage.getItem("mmt-stamp-1")) return; sessionStorage.setItem("mmt-stamp-1","1"); }catch(e){}
+  RO.teacher("stampMine").catch(()=>{});
+}
+async function loadLevels(){
+  if(LV) return LV;
+  try{ LV=await RO.teacher("levelInfo", { classNames:classes }); }catch(err){ LV=null; }
+  return LV;
+}
+function levelOptions(selected){
+  return `<option value="">Not sure / skip</option>`+LV.levels.map(l=>`<option value="${l.level}"${String(selected)===String(l.level)?" selected":""}>${esc(l.label)}</option>`).join("");
 }
 async function loadMoves(force){
   if(MOVES && !force) return MOVES;
@@ -4128,12 +4190,13 @@ function openJoinCode(name, backTo){
 
 // ---- Bring students in: requests · add by code · join codes ----
 function openBringIn(tab, backTo){
-  tab = tab || (JOINREQS.length ? "requests" : "bycode");
+  tab = tab || (JOINREQS.length ? "requests" : TRANSFERS.incoming.length ? "transfers" : "bycode");
   openModal(head("🔁 Bring Students In")+`
     <div class="modal-body">
       <p class="hint">For students who are <b>already on Mills Maths Tools</b>, from your own classes or another teacher's. They keep their code, their results and their Adventure progress. Only students who have never used Mills Maths Tools need a new account.</p>
       <div class="tabs">
         <button type="button" data-bi="requests" class="${tab==="requests"?"on":""}">📥 Requests to join${JOINREQS.length?` (${JOINREQS.length})`:""}</button>
+        <button type="button" data-bi="transfers" class="${tab==="transfers"?"on":""}">🔄 Transfers${TRANSFERS.incoming.length?` (${TRANSFERS.incoming.length})`:""}</button>
         <button type="button" data-bi="bycode" class="${tab==="bycode"?"on":""}">➕ Add by code</button>
         <button type="button" data-bi="codes" class="${tab==="codes"?"on":""}">🔑 Class join codes</button>
       </div>
@@ -4143,6 +4206,7 @@ function openBringIn(tab, backTo){
   modalEl.querySelectorAll("[data-bi]").forEach(b=> b.addEventListener("click", ()=>openBringIn(b.dataset.bi, backTo)));
   const pane=$("biPane");
   if(tab==="requests"){ paintRequests(pane); currentRefresh=()=>{ if($("biPane")) paintRequests($("biPane")); }; }
+  else if(tab==="transfers"){ TR_NOTE=null; paintTransfers(pane); currentRefresh=()=>{ if($("biPane")) paintTransfers($("biPane")); }; }
   else if(tab==="bycode"){ pane.innerHTML=byCodeHTML("bi"); wireByCode("bi"); }
   else{
     pane.innerHTML = classes.length ? classes.map(c=>{ const m=classMeta.get(c)||{}; const live=m.joinCode && m.joinOpen!==false && (!m.joinExpiresAtMs||m.joinExpiresAtMs>Date.now());
@@ -4150,6 +4214,28 @@ function openBringIn(tab, backTo){
       : `<div class="empty"><div class="big">No classes yet</div>Add a class first (Add Class).</div>`;
     pane.querySelectorAll("[data-jc]").forEach(b=> b.addEventListener("click", ()=>openJoinCode(b.dataset.jc, ()=>openBringIn("codes", backTo))));
   }
+}
+function paintTransfers(pane){
+  if(!roState.deployed){ pane.innerHTML=`<div class="msg info show">Transfers need a server update that hasn't been deployed yet.</div>`; return; }
+  const T=TRANSFERS, stLabel={ pending:"waiting for approval", approved:"approved", declined:"declined", cancelled:"cancelled", closed:"closed" };
+  const inc = T.incoming.length ? `<div class="sectionlabel" style="margin-left:0">Asking for your students</div>`+T.incoming.map(r=>`<div class="settask"><div><strong>${esc(r.studentName||"Student")}</strong> <span class="meta">${esc(r.toTeacherName||"A teacher")} at your school asks to take them into <b>${esc(r.toClassName)}</b> · now in your class ${esc(r.className||"—")} · ${fmtDay(r.atMs)}</span></div>
+      <div style="display:flex;gap:6px"><button class="btn sm" type="button" data-tr="no" data-id="${esc(r.id)}">Decline</button><button class="btn sm okb" type="button" data-tr="yes" data-id="${esc(r.id)}">Approve</button></div></div>`).join("") : "";
+  const out = T.outgoing.length ? `<div class="sectionlabel" style="margin-left:0">Your requests</div>`+T.outgoing.map(r=>`<div class="settask"><div><strong>${esc(r.studentName||"Student")}</strong> <span class="meta">into <b>${esc(r.toClassName)}</b> · with ${esc(r.fromTeacherName||"their teacher")} · ${esc(stLabel[r.status]||r.status)} · ${fmtDay(r.atMs)}</span></div>
+      ${r.status==="pending"?`<button class="btn sm" type="button" data-trc="${esc(r.id)}">Cancel</button>`:""}</div>`).join("") : "";
+  const note = TR_NOTE ? `<div class="msg ${TR_NOTE.ok?"ok":"bad"} show" id="trMsg">${esc(TR_NOTE.text)}</div>` : `<div class="msg" id="trMsg"></div>`;
+  pane.innerHTML = (inc||out) ? inc+out+note+`<p class="muted" style="font-size:.82rem">Approving moves the student to the other teacher's class. Their earlier results stay with you; the student keeps their code and all their own history. Requests close after 30 days.</p>`
+    : `<div class="empty"><div class="big">No transfers</div>When a teacher at your school finds a student of yours in Add Student and asks to bring them in, you approve it here.</div>`+note;
+  pane.querySelectorAll("[data-tr]").forEach(b=> b.addEventListener("click", async ()=>{
+    const approve=b.dataset.tr==="yes"; b.disabled=true; b.textContent=approve?"Approving…":"Declining…";
+    try{ const r=await RO.teacher("reviewTransfers", { ids:[b.dataset.id], approve });
+      TR_NOTE={ ok:true, text: approve ? (r.done.length?`Approved: ${r.done[0].studentName} moves to ${r.done[0].toClassName}.`:"That request had already closed.") : "Declined." };
+      await loadTransfers(); if(approve) await roReload(); paintTransfers(pane); }
+    catch(err){ TR_NOTE={ ok:false, text:roErr(err) }; paintTransfers(pane); }
+  }));
+  pane.querySelectorAll("[data-trc]").forEach(b=> b.addEventListener("click", async ()=>{
+    b.disabled=true;
+    try{ await RO.teacher("cancelTransfer", { id:b.dataset.trc }); TR_NOTE={ ok:true, text:"Request cancelled." }; await loadTransfers(); paintTransfers(pane); }catch(err){ b.disabled=false; }
+  }));
 }
 function paintRequests(pane){
   if(!roState.deployed){ pane.innerHTML=`<div class="msg info show">Requests to join need a server update that hasn't been deployed yet.</div>`; return; }
@@ -4208,26 +4294,58 @@ function wireByCode(p){
 
 // ---- Duplicate check before new accounts are made (Add Student) ----
 let AS_REVIEW=null;
-async function asCheckDupes(list){
+async function asCheckDupes(list, level, schoolYear){
   try{
-    const r=await RO.teacher("findPossibleDuplicates", { names:list.map(x=>({ firstName:x.firstName, surname:x.surname })) });
+    const r=await RO.teacher("findPossibleDuplicates", Object.assign({ names:list.map(x=>({ firstName:x.firstName, surname:x.surname })) }, level!=null && schoolYear ? { level, schoolYear } : {}));
     return r.matches||null;
   }catch(err){ return null; } // not deployed / offline: make the accounts as before
+}
+function asMatchHTML(x, ri, mi){
+  const when = x.lastActiveMs ? new Date(x.lastActiveMs).toLocaleDateString("en-AU",{ month:"short", year:"numeric" }) : "";
+  const lv = x.levelLabel ? ` · ${esc(x.levelLabel)}` : "";
+  const note = x.fit==="far" ? `<span class="ro-warn">different year level: probably a different student</span>` : (x.kind==="similar" ? `<span class="ro-warn">similar name, not exact</span>` : "");
+  if(x.yours) return `Already in your class ${esc(x.className||"—")} (code <span class="codechip">${esc(x.loginCode)}</span>)${x.active?"":" — removed"}${lv}${when?` · last active ${esc(when)}`:""} ${note}`;
+  const where = x.waiting ? `is waiting for a new class (${esc(x.className||"")})` : `is in ${esc(x.className||"a class")} with ${esc(x.teacherName)}`;
+  let line = `<b>${esc(x.name)}</b> ${where} at your school${lv}${when?` · last active ${esc(when)}`:""} ${note}`;
+  if(x.claimed){
+    line += x.claimed.status==="moved"
+      ? `<div class="ro-claimed">Added to ${esc(x.claimed.className)}. Their login code: <span class="codechip">${esc(x.claimed.loginCode)}</span></div>`
+      : `<div class="ro-claimed">Asked ${esc(x.claimed.fromTeacherName)} to approve. You'll see it under Bring Students In › Transfers.</div>`;
+  } else if(x.claimErr){ line += `<div style="color:var(--bad)">${esc(x.claimErr)}</div>`; }
+  else if(x.claimToken){
+    line += `<div class="ro-claim"><button class="btn sm" type="button" data-claim="${ri}:${mi}">Add to my class</button><span class="muted" style="font-size:.78rem">${x.waiting?"No code needed. Moves them now.":"Asks their teacher to approve. No code needed."}</span></div>`;
+  } else { line += `<div class="muted" style="font-size:.78rem">Ask the student for their code and use the “Already on Mills Maths Tools” tab.</div>`; }
+  return line;
 }
 function asReviewHTML(){
   const rows=AS_REVIEW.rows;
   return `<div class="ro-review"><h4>Some of these names are already on Mills Maths Tools</h4>
-    <p>Students keep one account for life. If it's the same student, don't make a new account: add them by code instead (<b>Already on Mills Maths Tools</b> tab), so their results come with them.</p>
-    ${rows.map((r,i)=>`<label class="ro-rv${r.matches.length?" hit":""}"><input type="checkbox" data-rv="${i}" ${r.add?"checked":""}/>
-      <span><b>${esc([r.firstName,r.surname].filter(Boolean).join(" "))}</b>${r.matches.length?`<small>${r.matches.map(x=> x.yours ? `Already in your class ${esc(x.className||"—")} (code <span class="codechip">${esc(x.loginCode)}</span>)${x.active?"":" — removed"}` : `A student with this name is in ${esc(x.className||"a class")} with ${esc(x.teacherName)} at your school`).join("<br>")}</small><small class="ro-tick">Tick to make a NEW account anyway</small>`:`<small>No match — a new account will be made</small>`}</span></label>`).join("")}
+    <p>Students keep one account for life. If it's the same student, don't make a new account: use <b>Add to my class</b>, or add them by code, so their results come with them.</p>
+    ${rows.map((r,i)=>`<div class="ro-rv${r.matches.length?" hit":""}"><input type="checkbox" data-rv="${i}" ${r.add?"checked":""} aria-label="Make a new account for ${esc([r.firstName,r.surname].filter(Boolean).join(" "))}"/>
+      <span><b>${esc([r.firstName,r.surname].filter(Boolean).join(" "))}</b>${r.matches.length?`<small>${r.matches.map((x,mi)=>asMatchHTML(x,i,mi)).join("<br>")}</small><small class="ro-tick">Tick to make a NEW account anyway</small>`:`<small>No match — a new account will be made</small>`}</span></div>`).join("")}
   </div>`;
 }
-async function asCreate(list, className){
+async function asClaim(btn){
+  const [ri,mi]=btn.dataset.claim.split(":").map(Number); const R=AS_REVIEW; if(!R) return;
+  const mt=R.rows[ri].matches[mi];
+  btn.disabled=true; btn.textContent="Adding…";
+  try{
+    const r=await RO.teacher("claimStudent", Object.assign({ token:mt.claimToken, className:R.className, year:yearOf(R.className)||undefined }, R.level!=null && R.schoolYear ? { level:R.level, schoolYear:R.schoolYear } : {}));
+    mt.claimed=r; mt.claimToken=null; R.rows[ri].add=false;
+    if(r.status==="moved") await roReload(); else await loadTransfers();
+  }catch(err){ mt.claimErr=roErr(err); mt.claimToken=null; }
+  if(AS_REVIEW===R){ // keep what the teacher has ticked
+    R.rows.forEach((row,i)=>{ const cb=modalEl.querySelector(`[data-rv="${i}"]`); if(cb) row.add=cb.checked; });
+    $("asReview").innerHTML=asReviewHTML(); wireReview();
+  }
+}
+function wireReview(){ modalEl.querySelectorAll("[data-claim]").forEach(b=> b.addEventListener("click", ()=>asClaim(b))); }
+async function asCreate(list, className, level, schoolYear){
   const m=$("asMsg"), btn=$("asBtn");
   btn.disabled=true; btn.textContent=`Adding 0/${list.length}…`;
   const added=[], failed=[];
   for(let i=0;i<list.length;i++){
-    try{ const stu=await createStudent({ firstName:list[i].firstName, surname:list[i].surname, className }); added.push(stu); students.push({ id:stu.studentCode, ...stu }); }
+    try{ const stu=await createStudent(Object.assign({ firstName:list[i].firstName, surname:list[i].surname, className }, level!=null && schoolYear ? { yearLevel:level, schoolYear } : {})); added.push(stu); students.push({ id:stu.studentCode, ...stu }); }
     catch(err){ failed.push(`${list[i].line} — ${(err&&err.message)||"failed"}`); }
     btn.textContent=`Adding ${i+1}/${list.length}…`;
   }

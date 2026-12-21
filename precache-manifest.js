@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "6f55d49705",
+ "version": "759ef99012",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -272,6 +272,7 @@ self.MMT_PRECACHE = {
   "game-platforms/mills-maths-adventure-source/functions/binToss.js",
   "game-platforms/mills-maths-adventure-source/functions/binTossCore.js",
   "game-platforms/mills-maths-adventure-source/functions/index.js",
+  "game-platforms/mills-maths-adventure-source/functions/matchCore.js",
   "game-platforms/mills-maths-adventure-source/functions/package-lock.json",
   "game-platforms/mills-maths-adventure-source/functions/package.json",
   "game-platforms/mills-maths-adventure-source/functions/rollover.js",

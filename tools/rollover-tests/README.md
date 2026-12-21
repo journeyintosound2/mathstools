@@ -44,3 +44,9 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
    the foot on a phone, the quiet 0 count, amber Set button, navy chosen stage, no emoji in the window, the builder opening
    with step 3 in view, stage names on one line at 1024 and 390, no sideways scroll): with the server running
    `python3 tools/rollover-tests/test_task_ui.py` (20 checks).
+
+10. **Duplicate prevention** (2026-12-21): `node tools/rollover-tests/match.test.js` (65, pure matching and year level),
+    `node tools/rollover-tests/claims.test.js` (50, the real functions: keys, school-only matching, claim, transfer, consent,
+    rate limits, backfill), then with the server running (restart it: this re-seeds) `python3 tools/rollover-tests/test_dupes.py`
+    (30: Add Student year level, review with Add to my class, a waiting student claimed, a transfer approved from the Transfers
+    tab, no codes in the page, 390 px; screenshots in `shots8/`).

@@ -30,6 +30,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const core = require("./rolloverCore");
 const sharing = require("./sharing");
+const match = require("./matchCore");
 
 const db = () => admin.firestore();
 const FV = () => admin.firestore.FieldValue;
@@ -39,6 +40,7 @@ const BY_CODE_FAILS_PER_HOUR = 15; // wrong code/name pairs a teacher may type i
 const JOIN_TRIES_PER_HOUR = 10;    // join attempts a student may make in an hour
 const JOIN_CODE_DAYS = 30;         // a class join code closes itself after this
 const MAX_NAMES_CHECK = 200;
+const CLAIM_TRIES_PER_HOUR = 30;   // claim attempts a teacher may make in an hour
 const MERGE_MAX_DOCS = 3000;
 const ROSTER_SNAPSHOT_MAX = 400;
 
@@ -67,8 +69,8 @@ async function teacherInfo(teacherCode) {
   try {
     const t = await db().collection("teachers").doc(teacherCode).get();
     const d = t.exists ? t.data() || {} : {};
-    return { teacherCode, teacherName: d.teacherName || "", school: d.school || "" };
-  } catch (e) { return { teacherCode, teacherName: "", school: "" }; }
+    return { teacherCode, teacherName: d.teacherName || "", school: d.school || "", schoolId: d.schoolId || "", country: d.country || "" };
+  } catch (e) { return { teacherCode, teacherName: "", school: "", schoolId: "", country: "" }; }
 }
 
 /** Make sure a class the caller is moving students into exists as a saved, current class. */
@@ -167,7 +169,7 @@ async function moveStudent(ref, cur, to, via, byTeacherCode) {
   const from = { teacherCode: core.normaliseCode(cur.teacherCode), teacherName: cur.teacherName || "", className: cur.className || "", school: cur.school || "" };
   const changesTeacher = from.teacherCode !== to.teacherCode;
   const patch = {
-    teacherCode: to.teacherCode, teacherName: to.teacherName, school: to.school, className: to.className,
+    teacherCode: to.teacherCode, teacherName: to.teacherName, school: to.school, schoolKey: core.schoolKey(to.school), className: to.className,
     active: true,
     archivedAt: FV().delete(), archivedBy: FV().delete(), archivedVia: FV().delete(),
     updatedAt: FV().serverTimestamp(), updatedBy: via,
@@ -474,38 +476,231 @@ T.listStudentMoves = async (tc, d) => {
  * student of another teacher at your school you get their class and teacher, so
  * you can ask the student for their code and add them by code instead.
  */
+// While some students have no match keys yet (stamped by stampMine or tools/dup-report/backfill.js),
+// also look them up by first name the old way. Set false once every student is stamped.
+const LEGACY_FALLBACK = true;
+const MAX_CLAIM_TOKENS = 100;
+const CLAIM_TOKEN_MS = 20 * 60 * 1000;
+const TRANSFER_DAYS = 30;
+
+function lastActiveMs(v) { return Math.max(ms(v.lastLoginAt), ms(v.createdAt)); }
+
 T.findPossibleDuplicates = async (tc, d) => {
   const names = (Array.isArray(d.names) ? d.names : []).slice(0, MAX_NAMES_CHECK);
   const me = await teacherInfo(tc);
   const mySchool = core.schoolKey(me.school);
-  const byFirst = new Map();
+  const sid = match.schemeForCountry(me.country);
+  const now = Date.now();
+  const sharedYear = d.schoolYear !== undefined && d.schoolYear !== null && d.schoolYear !== "" ? match.cleanSchoolYear(d.schoolYear, now, sid) : null;
+
+  // The caller's own students (all of them: a class list is small), once.
+  const ownSnap = await db().collection("students").where("teacherCode", "==", tc).get();
+  const own = ownSnap.docs.map((x) => ({ id: x.id, data: x.data() || {} }));
+  const byFirst = new Map();     // first-name key → candidates at the same school (not the caller's own)
+  const fetchOthers = async (fk, first) => {
+    if (byFirst.has(fk)) return byFirst.get(fk);
+    const list = new Map();
+    if (mySchool) {
+      const s = await db().collection("students").where("schoolKey", "==", mySchool).where("firstKey", "==", fk).limit(200).get();
+      s.docs.forEach((x) => list.set(x.id, { id: x.id, data: x.data() || {} }));
+      if (LEGACY_FALLBACK) {
+        const variants = [...new Set([first, first.toLowerCase(), first.toUpperCase(), first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()].filter(Boolean))].slice(0, 10);
+        const l = await db().collection("students").where("firstName", "in", variants).limit(300).get();
+        l.docs.forEach((x) => { const v = x.data() || {}; if (!v.schoolKey && core.schoolKey(v.school) === mySchool && !list.has(x.id)) list.set(x.id, { id: x.id, data: v }); });
+      }
+    }
+    const arr = [...list.values()].filter((c) => core.normaliseCode(c.data.teacherCode) !== tc && c.data.active !== false);
+    byFirst.set(fk, arr);
+    return arr;
+  };
+
   const out = [];
+  let tokens = 0;
   for (const nm of names) {
     const first = String((nm && nm.firstName) || "").trim(), last = String((nm && nm.surname) || "").trim();
-    const fk = core.key(first), lk = core.key(last);
+    const fk = core.key(first);
     if (!fk) { out.push([]); continue; }
-    if (!byFirst.has(fk)) {
-      const variants = [...new Set([first, first.toLowerCase(), first.toUpperCase(), first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()].filter(Boolean))].slice(0, 10);
-      const s = await db().collection("students").where("firstName", "in", variants).limit(300).get();
-      byFirst.set(fk, s.docs);
+    const lvRaw = nm && nm.level !== undefined ? nm.level : d.level;
+    const yr = nm && nm.schoolYear !== undefined && nm.schoolYear !== "" ? match.cleanSchoolYear(nm.schoolYear, now, sid) : sharedYear;
+    const entered = { firstName: first, surname: last, level: lvRaw, schoolYear: yr, scheme: sid };
+    const cands = own.filter((c) => core.key(core.storedName(c.data).first) === fk).concat(await fetchOthers(fk, first));
+    const hits = match.matchStudents(entered, cands, { max: 5 });
+    const row = [];
+    for (const h of hits) {
+      const c = cands.find((x) => x.id === h.id), v = c.data;
+      const yours = core.normaliseCode(v.teacherCode) === tc;
+      const lv = match.levelNow(v, now), lvs = match.SCHEMES[v.levelScheme] ? v.levelScheme : sid;
+      const common = { kind: h.kind, fit: h.fit, name: fullName(v), className: v.className || "", active: v.active !== false,
+        levelLabel: lv === null ? "" : match.levelLabel(lvs, lv), lastActiveMs: lastActiveMs(v) };
+      if (yours) { row.push({ yours: true, studentCode: c.id, loginCode: loginOf(v, c.id), ...common }); continue; }
+      const waiting = match.isWaitingClassName(v.className);
+      const item = { yours: false, teacherName: v.teacherName || "another teacher", waiting, ...common };
+      if (tokens < MAX_CLAIM_TOKENS) {
+        const token = core.randomCode(14);
+        await db().collection("claimCandidates").doc(token).set({ teacherCode: tc, studentCode: c.id, expiresAtMs: now + CLAIM_TOKEN_MS, createdAtMs: now, expireAt: new Date(now + 2 * CLAIM_TOKEN_MS) });
+        item.claimToken = token; tokens++;
+      }
+      row.push(item);
     }
-    const hits = byFirst.get(fk).filter((x) => {
-      const v = x.data() || {};
-      if (v.mergedInto) return false;
-      const sn = core.storedName(v);
-      if (core.key(sn.first) !== fk || core.key(sn.last) !== lk) return false;
-      const yours = core.normaliseCode(v.teacherCode) === tc;
-      return yours || (mySchool && core.schoolKey(v.school) === mySchool);
-    }).slice(0, 5).map((x) => {
-      const v = x.data() || {};
-      const yours = core.normaliseCode(v.teacherCode) === tc;
-      return yours
-        ? { yours: true, studentCode: x.id, loginCode: loginOf(v, x.id), name: fullName(v), className: v.className || "", active: v.active !== false }
-        : { yours: false, name: fullName(v), className: v.className || "", teacherName: v.teacherName || "another teacher", active: v.active !== false };
-    });
-    out.push(hits);
+    out.push(row);
   }
   return { matches: out };
+};
+
+/**
+ * claimStudent({ token, className, level?, schoolYear?, year? })
+ * Bring a student you found with the duplicate check into your class WITHOUT their
+ * code (they lost it). The browser never sees the other teacher's student code: it
+ * holds a short-lived token the check handed out. Same school only.
+ *   - student waiting in an ARCHIVED class, or whose teacher's account is gone/closed: moved at once;
+ *   - student in another teacher's current class: a transfer request that teacher approves.
+ */
+T.claimStudent = async (tc, d) => {
+  const token = String(d.token || "").trim();
+  const className = cleanClassName(d.className);
+  const me = await teacherInfo(tc);
+  const rlId = `claim_${tc}`;
+  if ((await hitsWithin(rlId, HOUR)).length >= CLAIM_TRIES_PER_HOUR) throw new HttpsError("resource-exhausted", "Too many attempts in the last hour. Try again later.");
+  await addHit(rlId, HOUR);
+  const GENERIC = "That match has expired. Check the names again.";
+  const tRef = db().collection("claimCandidates").doc(token || "none");
+  const ts = token ? await tRef.get() : null;
+  const td = ts && ts.exists ? ts.data() || {} : null;
+  if (!td || core.normaliseCode(td.teacherCode) !== tc || (td.expiresAtMs || 0) < Date.now()) throw new HttpsError("failed-precondition", GENERIC);
+  const sRef = db().collection("students").doc(core.normaliseCode(td.studentCode));
+  const s = await sRef.get();
+  const cur = s.exists ? s.data() || {} : null;
+  const mySchool = core.schoolKey(me.school);
+  if (!cur || cur.mergedInto || cur.active === false || !mySchool || core.schoolKey(cur.school) !== mySchool) throw new HttpsError("failed-precondition", GENERIC);
+  await ensureClass(tc, className, d.year);
+  const sid = match.schemeForCountry(me.country);
+  const levelPatch = !Number.isInteger(cur.entryLevel) ? match.levelFields(sid, d.level, d.schoolYear, Date.now()) : {};
+  const fromTc = core.normaliseCode(cur.teacherCode);
+  const mine = fromTc === tc;
+  let fromOk = false;
+  if (!mine && fromTc) { const ft = await db().collection("teachers").doc(fromTc).get(); fromOk = ft.exists && (ft.data() || {}).active !== false; }
+  const waiting = mine || match.isWaitingClassName(cur.className) || !fromOk;
+  await tRef.delete().catch(() => {});
+  if (waiting) {
+    const res = await moveStudent(sRef, cur, { teacherCode: tc, teacherName: me.teacherName, school: me.school, className }, mine ? "class-change" : "claim", tc);
+    if (Object.keys(levelPatch).length) await sRef.update(levelPatch);
+    return { status: "moved", studentCode: res.studentCode, loginCode: res.loginCode, name: res.name, className };
+  }
+  const now = Date.now();
+  // The request's id is random: it is shown to teachers, so it must never contain a student or teacher code.
+  const exs = await db().collection("transferRequests").where("studentCode", "==", sRef.id).where("toTeacherCode", "==", tc).get();
+  const dup = exs.docs.some((x) => (x.data() || {}).status === "pending" && ((x.data() || {}).expiresAtMs || 0) > now);
+  if (!dup) {
+    await db().collection("transferRequests").doc().set({
+      studentCode: sRef.id, studentName: fullName(cur),
+      fromTeacherCode: fromTc, fromTeacherName: cur.teacherName || "", fromClassName: cur.className || "",
+      toTeacherCode: tc, toTeacherName: me.teacherName, toClassName: className, school: me.school,
+      status: "pending", atMs: now, expiresAtMs: now + TRANSFER_DAYS * 86400000,
+    });
+  }
+  return { status: "requested", name: fullName(cur), fromTeacherName: cur.teacherName || "the teacher", fromClassName: cur.className || "" };
+};
+
+/** listTransfers() → { incoming:[…] (asking for YOUR students), outgoing:[…] (what you asked for) } */
+T.listTransfers = async (tc) => {
+  const now = Date.now();
+  const [inn, out] = await Promise.all([
+    db().collection("transferRequests").where("fromTeacherCode", "==", tc).where("status", "==", "pending").get(),
+    db().collection("transferRequests").where("toTeacherCode", "==", tc).get(),
+  ]);
+  const incoming = inn.docs.map((x) => ({ id: x.id, ...(x.data() || {}) })).filter((r) => (r.expiresAtMs || 0) > now)
+    .map((r) => ({ id: r.id, studentName: r.studentName, className: r.fromClassName, toTeacherName: r.toTeacherName, toClassName: r.toClassName, atMs: r.atMs }))
+    .sort((a, b) => a.atMs - b.atMs);
+  const outgoing = out.docs.map((x) => ({ id: x.id, ...(x.data() || {}) }))
+    .filter((r) => r.status === "pending" ? (r.expiresAtMs || 0) > now : (r.closedAtMs || 0) > now - 14 * 86400000)
+    .map((r) => ({ id: r.id, studentName: r.studentName, fromTeacherName: r.fromTeacherName, toClassName: r.toClassName, status: r.status, atMs: r.atMs }))
+    .sort((a, b) => b.atMs - a.atMs);
+  return { incoming, outgoing };
+};
+
+/** reviewTransfers({ ids, approve }) — the student's CURRENT teacher answers requests. */
+T.reviewTransfers = async (tc, d) => {
+  const ids = [...new Set((Array.isArray(d.ids) ? d.ids : []).map((x) => String(x || "").trim()).filter(Boolean))].slice(0, 100);
+  if (!ids.length) throw new HttpsError("invalid-argument", "Choose at least one request.");
+  const approve = d.approve === true;
+  const done = [], skipped = [];
+  for (const id of ids) {
+    const ref = db().collection("transferRequests").doc(id);
+    const rs = await ref.get();
+    const r = rs.exists ? rs.data() || {} : null;
+    if (!r || r.status !== "pending" || core.normaliseCode(r.fromTeacherCode) !== tc || (r.expiresAtMs || 0) < Date.now()) { skipped.push(id); continue; }
+    if (!approve) { await ref.update({ status: "declined", closedAtMs: Date.now(), reviewedBy: tc }); done.push({ id, studentName: r.studentName }); continue; }
+    const sRef = db().collection("students").doc(core.normaliseCode(r.studentCode));
+    const s = await sRef.get();
+    const cur = s.exists ? s.data() || {} : null;
+    if (!cur || cur.mergedInto || core.normaliseCode(cur.teacherCode) !== tc) { await ref.update({ status: "closed", closedAtMs: Date.now() }); skipped.push(id); continue; }
+    const to = core.normaliseCode(r.toTeacherCode);
+    const cls = await db().collection("classes").doc(`${to}__${r.toClassName}`).get();
+    if (!cls.exists || (cls.data() || {}).active === false) { await ref.update({ status: "closed", closedAtMs: Date.now() }); skipped.push(id); continue; }
+    const toInfo = await teacherInfo(to);
+    await moveStudent(sRef, cur, { teacherCode: to, teacherName: toInfo.teacherName, school: toInfo.school, className: r.toClassName }, "transfer", tc);
+    await ref.update({ status: "approved", closedAtMs: Date.now(), reviewedBy: tc });
+    done.push({ id, studentName: r.studentName, toClassName: r.toClassName });
+  }
+  return { approve, done, skipped };
+};
+
+/** cancelTransfer({ id }) — the teacher who asked withdraws it. */
+T.cancelTransfer = async (tc, d) => {
+  const ref = db().collection("transferRequests").doc(String(d.id || "none"));
+  const rs = await ref.get();
+  const r = rs.exists ? rs.data() || {} : null;
+  if (r && r.status === "pending" && core.normaliseCode(r.toTeacherCode) === tc) await ref.update({ status: "cancelled", closedAtMs: Date.now() });
+  return { ok: true };
+};
+
+/** levelInfo({ classNames? }) → the year-level choices for this teacher's school system, the school year to enter students for, and a level guessed from each class name. */
+T.levelInfo = async (tc, d) => {
+  const me = await teacherInfo(tc);
+  const sid = match.schemeForCountry(me.country), sc = match.scheme(sid);
+  const levels = [];
+  for (let l = sc.floor; l <= sc.top; l++) levels.push({ level: l, label: match.levelLabel(sid, l) });
+  const sy = match.schoolYearOf(sid, Date.now());
+  const classLevel = {};
+  (Array.isArray(d.classNames) ? d.classNames : []).slice(0, 200).forEach((n) => { const lv = match.levelFromClassName(sid, n); if (lv !== null) classLevel[String(n)] = lv; });
+  return { scheme: sid, schemeName: sc.name, levels, schoolYear: sy, schoolYearLabel: match.schoolYearLabel(sid, sy), classLevel };
+};
+
+/** stampMine() — put the match keys on all of the caller's students (older students have none). */
+T.stampMine = async (tc) => {
+  const s = await db().collection("students").where("teacherCode", "==", tc).get();
+  let stamped = 0, needLevel = 0;
+  const docs = s.docs;
+  for (let i = 0; i < docs.length; i += 400) {
+    const batch = db().batch();
+    docs.slice(i, i + 400).forEach((x) => {
+      const v = x.data() || {};
+      if (!Number.isInteger(v.entryLevel) && v.active !== false) needLevel++;
+      if (v.matchVersion === match.MATCH_VERSION && v.schoolKey === (core.schoolKey(v.school) || "")) return;
+      batch.update(x.ref, match.stampFields(v)); stamped++;
+    });
+    await batch.commit();
+  }
+  return { stamped, total: docs.length, needLevel };
+};
+
+/** setLevels({ items:[{ studentCode, level }], schoolYear? }) — give the caller's students a year level (older students have none). */
+T.setLevels = async (tc, d) => {
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 500);
+  const me = await teacherInfo(tc);
+  const sid = match.schemeForCountry(me.country);
+  const updated = [], skipped = [];
+  for (const it of items) {
+    const code = core.normaliseCode(it && it.studentCode);
+    const ref = db().collection("students").doc(code || "none");
+    const s = code ? await ref.get() : null;
+    const v = s && s.exists ? s.data() || {} : null;
+    const f = match.levelFields(sid, it && it.level, d.schoolYear, Date.now());
+    if (!v || core.normaliseCode(v.teacherCode) !== tc || !Object.keys(f).length) { skipped.push(code); continue; }
+    await ref.update({ ...f, updatedAt: FV().serverTimestamp() });
+    updated.push(code);
+  }
+  return { updated, skipped };
 };
 
 /**
