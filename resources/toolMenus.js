@@ -207,7 +207,15 @@ window.MMT_SERIES = {
   "area-volume": {
     "name": "Area, Surface Area and Volume",
     "tools": [
-      "/interactive-tools/stage-5/measurement-space/cut-it-up/"
+      "/interactive-tools/stage-5/measurement-space/cut-it-up/",
+      "/interactive-tools/stage-5/measurement-space/open-it-out/"
+    ]
+  },
+  "circle-geometry": {
+    "name": "Circle Geometry",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/find-the-centre/",
+      "/interactive-tools/stage-5/measurement-space/follow-the-arc/"
     ]
   },
   "multistage": {
@@ -220,6 +228,29 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/open-it-out/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/follow-the-arc/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/prove-it/",
+      "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/",
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses, for angle sums and chords in a semicircle"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/find-the-centre/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
@@ -992,6 +1023,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/open-it-out/": {
+    "label": "Open It Out: Nets and Surface Area",
+    "small": "A prism opens into its net and folds up again; is it a net?, make your own, add the faces"
+  },
+  "/interactive-tools/stage-5/measurement-space/follow-the-arc/": {
+    "label": "Follow the Arc: Angles in Circles",
+    "small": "The arc an angle stands on, the angle at the centre, the same arc, a semicircle, cyclic quadrilaterals"
+  },
   "/interactive-tools/stage-5/measurement-space/find-the-centre/?tab=1&stage=4": {
     "label": "Stage 4: parts of a circle",
     "small": "Tangent, chord, diameter, arc, segment and sector from one sliding line, tagged MA4-LEN-C-01"

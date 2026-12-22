@@ -22,7 +22,7 @@ const INJECT = args.has('--inject');
 const DRY = args.has('--dry-run');
 
 // ---- What goes into the offline copy ------------------------------------------------
-const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', 'tools', 'Claude outputs']);
+const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', 'tools', 'Claude outputs', 'dist']);   // dist: the Adventure source's build folder, gitignored, so it isn't on the live site
 const INCLUDE_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg',
   '.webp', '.gif', '.ico', '.woff', '.woff2', '.webmanifest']);
 const SKIP_FILES = new Set(['sw.js', 'precache-manifest.js', 'toolMenus.js']);   // toolMenus.js: build-time menu data, no page loads it

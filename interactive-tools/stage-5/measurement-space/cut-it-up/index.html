@@ -691,7 +691,7 @@
         </div>
         <div class="menuWrap">
           <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
-          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">In this series <span>Area, Surface Area and Volume: 1 of 1</span></div><div class="mmtlCur" aria-current="page"><b>1</b><span>Cut It Up: Areas of Composite Shapes<small>You are here</small></span></div><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/area-of-a-circle/"><span class="mmtlT">Area of a Circle<small>The circle is cut into slices (4 to 128, changeable at any step), each half of…</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/"><span class="mmtlT">Area of a Trapezium<small>Three animated reasons for the trapezium's area.</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/"><span class="mmtlT">Perimeter of Plane Shapes<small>The trace refuses to walk past an unlabelled side.</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-ARE-C-01">All resources for MA5-ARE-C-01</a></nav>
+          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">In this series <span>Area, Surface Area and Volume: 1 of 2</span></div><div class="mmtlCur" aria-current="page"><b>1</b><span>Cut It Up: Areas of Composite Shapes<small>You are here</small></span></div><a class="toolLink mmtlStep" href="/interactive-tools/stage-5/measurement-space/open-it-out/" title="Open It Out: Nets and Surface Area"><b>2</b><span>Open It Out: Nets and Surface Area</span></a><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/area-of-a-circle/"><span class="mmtlT">Area of a Circle<small>The circle is cut into slices (4 to 128, changeable at any step), each half of…</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/"><span class="mmtlT">Area of a Trapezium<small>Three animated reasons for the trapezium's area.</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/"><span class="mmtlT">Perimeter of Plane Shapes<small>The trace refuses to walk past an unlabelled side.</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-ARE-C-01">All resources for MA5-ARE-C-01</a></nav>
         </div>
         <style id="mmtlCss">.mmtlWrap{position:relative;display:inline-flex}
 .mmtlBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -2485,6 +2485,18 @@ function MMTShell(o){
   }
 
   const OVS = {};
+  function morph(el, html){
+    const t = document.createElement("div"); t.innerHTML = html;
+    (function go(a, b){
+      const A = [...a.childNodes], B = [...b.childNodes];
+      if(A.length !== B.length){ a.replaceChildren(...B); return; }
+      A.forEach((x, i) => { const y = B[i];
+        if(x.nodeName === "INPUT" && y.nodeName === "INPUT"){ if(x !== document.activeElement) x.value = y.getAttribute("value"); }
+        else if(x.nodeType === 1 && y.nodeType === 1 && x.nodeName === y.nodeName && x.querySelector("input")) go(x, y);
+        else if(x.nodeType !== y.nodeType || (x.outerHTML || x.data) !== (y.outerHTML || y.data)) a.replaceChild(y, x);
+      });
+    })(el, t);
+  }
   function renderOverlay(){
     const k = S.step, box = $("bOv"), u = G.u;
     const want = [];
@@ -2497,9 +2509,9 @@ function MMTShell(o){
       let el = OVS[o.key];
       if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[o.key] = el; el.dataset.sig = ""; }
       if(el.dataset.sig !== o.html){
-        const rng = el.querySelector("input[type=range]");
-        if(rng && document.activeElement === rng && S.drag == null){ /* keep the slider being used: only its value changes */ }
-        else { el.innerHTML = o.html; el.dataset.sig = o.html; }
+        /* a slider being used stays where it is: only the words around it change */
+        if(el.querySelector("input[type=range]") && el.contains(document.activeElement)) morph(el, o.html); else el.innerHTML = o.html;
+        el.dataset.sig = o.html;
       }
       let style;
       if(o.place === KIND_TOP) style = `left:50%;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 900)}px;`;
@@ -2831,6 +2843,7 @@ function MMTShell(o){
     else if(act === "keys") playOn(b.dataset.keys.split(","));
   });
   $("bOv").addEventListener("input", e => { const r = e.target.closest("input[data-act=t]"); if(!r) return; liveInit()[slideLim()[0]] = +r.value; draw(); });
+  $("bOv").addEventListener("change", e => { if(e.target.matches("input[type=range]")) e.target.blur(); });          /* so the arrow keys go back to the steps */
   $("workIn").addEventListener("click", e => { const b = e.target.closest("[data-keys]"); if(!b) return; e.stopPropagation(); playOn(b.dataset.keys.split(",")); });
 
   /* =====================================================================

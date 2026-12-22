@@ -1985,6 +1985,18 @@
   }
 
   const OVS = {};
+  function morph(el, html){
+    const t = document.createElement("div"); t.innerHTML = html;
+    (function go(a, b){
+      const A = [...a.childNodes], B = [...b.childNodes];
+      if(A.length !== B.length){ a.replaceChildren(...B); return; }
+      A.forEach((x, i) => { const y = B[i];
+        if(x.nodeName === "INPUT" && y.nodeName === "INPUT"){ if(x !== document.activeElement) x.value = y.getAttribute("value"); }
+        else if(x.nodeType === 1 && y.nodeType === 1 && x.nodeName === y.nodeName && x.querySelector("input")) go(x, y);
+        else if(x.nodeType !== y.nodeType || (x.outerHTML || x.data) !== (y.outerHTML || y.data)) a.replaceChild(y, x);
+      });
+    })(el, t);
+  }
   function renderOverlay(){
     const k = S.step, box = $("bOv"), u = G.u;
     const want = [];
@@ -1997,9 +2009,9 @@
       let el = OVS[o.key];
       if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[o.key] = el; el.dataset.sig = ""; }
       if(el.dataset.sig !== o.html){
-        const rng = el.querySelector("input[type=range]");
-        if(rng && document.activeElement === rng && S.drag == null){ /* keep the slider being used: only its value changes */ }
-        else { el.innerHTML = o.html; el.dataset.sig = o.html; }
+        /* a slider being used stays where it is: only the words around it change */
+        if(el.querySelector("input[type=range]") && el.contains(document.activeElement)) morph(el, o.html); else el.innerHTML = o.html;
+        el.dataset.sig = o.html;
       }
       let style;
       if(o.place === KIND_TOP) style = `left:50%;top:${(u * .35).toFixed(0)}px;transform:translateX(-50%);width:${Math.min(G.W - 16, 900)}px;`;
@@ -2331,6 +2343,7 @@
     else if(act === "keys") playOn(b.dataset.keys.split(","));
   });
   $("bOv").addEventListener("input", e => { const r = e.target.closest("input[data-act=t]"); if(!r) return; liveInit()[slideLim()[0]] = +r.value; draw(); });
+  $("bOv").addEventListener("change", e => { if(e.target.matches("input[type=range]")) e.target.blur(); });          /* so the arrow keys go back to the steps */
   $("workIn").addEventListener("click", e => { const b = e.target.closest("[data-keys]"); if(!b) return; e.stopPropagation(); playOn(b.dataset.keys.split(",")); });
 
   /* =====================================================================

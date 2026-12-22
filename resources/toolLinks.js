@@ -4662,6 +4662,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["composite shapes", "composite area", "area", "shaded area", "annulus", "sector", "semicircle", "quadrant", "circle", "in terms of pi", "exact area", "rectangle", "triangle", "trapezium", "L-shape", "plans", "cost", "rate", "rounding up", "tiles", "paint", "turf", "calculator", "stage 5", "core"]
     },
     {
+      title: "Open It Out: Nets and Surface Area",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/open-it-out/",
+      ideas: ["areas-surface-areas"],
+      note: "Five tabs, for right prisms: cubes, rectangular, triangular, trapezoidal, L-shaped and house-shaped. Open it out: the solid really opens into its net and folds up again with a slider; count the hidden faces, see which faces match, click an edge to find the edge it joins, and see that every length in a net comes from the solid. Is it a net? A plain diagram to fold in your head first; then it folds, and a wrong one shows two faces in the same place, a gap, or a face of the wrong size, with the reasons in words. Make a net: drag a face to another edge and fold it to check, collecting different nets (a cube has 11), then see them all. Surface area: face by face on the open net, then as one long strip (the distance around the end × the length) and two ends; slide to make the prism longer. In context: a tent, fish tank, shed, skip bin, ramp, room, steps and boxes, choosing which faces count before calculating, with costs and whole litres of paint. Sloping edges can be marked or found with Pythagoras.",
+      tags: ["nets", "net of a prism", "surface area", "prisms", "right prism", "cube", "rectangular prism", "triangular prism", "trapezoidal prism", "faces", "edges", "fold", "unfold", "cross-section", "perimeter times length", "open box", "tent", "cost", "rate", "Pythagoras", "calculator", "stage 5", "core"]
+    },
+    {
       title: "Area and Surface Area A: Composite Areas, Prisms and Cylinders",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
@@ -4995,6 +5003,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["angle-chord"],
       note: "Five tabs. Name the parts: slide one line across a circle to meet the tangent, secant, chord and diameter, then arcs, segments, sectors and the arc an angle stands on, with a Name it quiz. Halve a chord: predict, fold, then prove with two radii that the perpendicular from the centre bisects the chord (RHS) and the converse (SSS); lengths with Pythagoras' theorem, water in a pipe, an arch, two parallel chords. Equal chords: turn one triangle onto the other to see and prove equal angles at the centre and equal distances from the centre. One tangent: tilt a line at T until it touches the circle once, and see why it is perpendicular to the radius. Three points: mend a broken plate, find the centre from two perpendicular bisectors, and why three points in a line have no circle. Every proof can be shown one line at a time, with the reason or test chosen first.",
       tags: ["circle geometry", "chords", "chord", "centre of a circle", "perpendicular from the centre", "bisects a chord", "perpendicular bisector", "equal chords", "equal angles at the centre", "equidistant from the centre", "tangent", "secant", "arc", "sector", "segment", "tangent perpendicular to the radius", "circle through three points", "circumcentre", "congruent triangles", "Pythagoras", "proof", "reasons", "stage 5", "path"]
+    },
+    {
+      title: "Follow the Arc: Angles in Circles",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/follow-the-arc/",
+      ideas: ["angle-chord"],
+      note: "Five tabs. Which arc: follow the arms of an angle to the arc it stands on, slide the vertex past the end of the arc, and meet the reflex angle at the centre, with five quick questions. At the centre: predict and measure, then prove that the angle at the centre is twice the angle at the circumference with the centre on an arm, inside the angle, outside it, and for the reflex angle. Same arc: why angles standing on the same arc are equal, the second pair in the bow tie, what happens inside and outside the circle, the angle in a semicircle, and finding a centre with the corner of a sheet of paper. Cyclic quadrilaterals: opposite angles, the exterior angle, and one that isn't cyclic. Find the angle: one to four steps, a reason chosen for each, some with x in the angles. Points can be dragged at the end of every proof; your own angles on tabs 2 to 4, always drawn to scale.",
+      tags: ["circle geometry", "angles in circles", "angle at the centre", "angle at the circumference", "standing on the same arc", "subtended", "arc", "reflex angle", "angles in the same segment", "angle in a semicircle", "right angle", "diameter", "cyclic quadrilateral", "opposite angles", "supplementary", "exterior angle of a cyclic quadrilateral", "isosceles triangle", "proof", "reasons", "find unknown angles", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",
