@@ -29,6 +29,7 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/measurement-space/cut-it-up/": [],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"

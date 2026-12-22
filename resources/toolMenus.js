@@ -204,6 +204,12 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/"
     ]
   },
+  "area-volume": {
+    "name": "Area, Surface Area and Volume",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/cut-it-up/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -214,6 +220,28 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/find-the-centre/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: x² and √ for a chord, a distance or a radius"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/cut-it-up/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -964,6 +992,18 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/find-the-centre/?tab=1&stage=4": {
+    "label": "Stage 4: parts of a circle",
+    "small": "Tangent, chord, diameter, arc, segment and sector from one sliding line, tagged MA4-LEN-C-01"
+  },
+  "/interactive-tools/stage-5/measurement-space/find-the-centre/": {
+    "label": "Find the Centre: Chords of a Circle",
+    "small": "Name the parts, halve a chord, equal chords, one tangent at each point, a circle through three points"
+  },
+  "/interactive-tools/stage-5/measurement-space/cut-it-up/": {
+    "label": "Cut It Up: Areas of Composite Shapes",
+    "small": "Cut and add or take away, parts of circles in terms of π, shaded areas, plans and costs"
+  },
   "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/": {
     "label": "Definitions, Properties and Tests",
     "small": "What is a definition, prove a property, prove a test (or break it), use what's proven"

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "ea4c41101e",
+ "version": "448dfed43a",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -940,8 +940,10 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/absolute-percentage-error/index.html",
   "interactive-tools/stage-5/measurement-space/all-the-way-round/index.html",
   "interactive-tools/stage-5/measurement-space/any-triangle/index.html",
+  "interactive-tools/stage-5/measurement-space/cut-it-up/index.html",
   "interactive-tools/stage-5/measurement-space/definitions-properties-tests/index.html",
   "interactive-tools/stage-5/measurement-space/enough-to-be-sure/index.html",
+  "interactive-tools/stage-5/measurement-space/find-the-centre/index.html",
   "interactive-tools/stage-5/measurement-space/inside-the-box/index.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/index.html",

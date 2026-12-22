@@ -3127,6 +3127,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-LEN-C-01": [
     {
+      title: "Find the Centre: Parts of a Circle",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/find-the-centre/?tab=1&stage=4",
+      ideas: ["circles"],
+      note: "The Stage 4 version of the Name the parts tab: slide one line across a circle and it is a tangent, then a secant with a chord inside it, then a diameter (two radii); then arcs, segments and sectors. Drag the line and its name changes, or take the Name it quiz.",
+      tags: ["parts of a circle", "radius", "diameter", "chord", "tangent", "secant", "arc", "sector", "segment", "circle", "stage 4"]
+    },
+    {
       title: "Length",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/length.html",
@@ -4646,6 +4654,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-ARE-C-01": [
     {
+      title: "Cut It Up: Areas of Composite Shapes",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/cut-it-up/",
+      ideas: ["areas-surface-areas"],
+      note: "Four tabs. Add or take away: a shape with straight sides (L, T, U, staircase, arrow, a triangle or trapezium on top, a corner cut off); the class clicks a dotted line to cut it, or draws the rectangle around it and takes the empty part away, then works out only the lengths it needs; a second way always gives the same area, and dragging a corner keeps both ways going. Parts of circles: semicircles, quarter circles and sectors as a fraction of a whole circle, on their own or joined to rectangles, triangles and squares; radius or diameter first, semicircles slid together into whole circles; answers in terms of π and as a decimal, with the MMT-100AU calculator. Shaded areas: a whole with something cut out (circle in a square, ring, path, corners, semicircle and triangle, square in a circle, a leaf made by two quarter circles), and a bump that fills a bite so that no π is needed; 1, 4, 9 or 16 circles from the same square always leave the same amount. Plans and costs: turf, tiles, paint, paving, glass, varnish and lawn seed, with a rate for each square metre or whole packs to buy.",
+      tags: ["composite shapes", "composite area", "area", "shaded area", "annulus", "sector", "semicircle", "quadrant", "circle", "in terms of pi", "exact area", "rectangle", "triangle", "trapezium", "L-shape", "plans", "cost", "rate", "rounding up", "tiles", "paint", "turf", "calculator", "stage 5", "core"]
+    },
+    {
       title: "Area and Surface Area A: Composite Areas, Prisms and Cylinders",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
@@ -4972,6 +4988,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-CIR-P-01": [
+    {
+      title: "Find the Centre: Chords of a Circle",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/find-the-centre/",
+      ideas: ["angle-chord"],
+      note: "Five tabs. Name the parts: slide one line across a circle to meet the tangent, secant, chord and diameter, then arcs, segments, sectors and the arc an angle stands on, with a Name it quiz. Halve a chord: predict, fold, then prove with two radii that the perpendicular from the centre bisects the chord (RHS) and the converse (SSS); lengths with Pythagoras' theorem, water in a pipe, an arch, two parallel chords. Equal chords: turn one triangle onto the other to see and prove equal angles at the centre and equal distances from the centre. One tangent: tilt a line at T until it touches the circle once, and see why it is perpendicular to the radius. Three points: mend a broken plate, find the centre from two perpendicular bisectors, and why three points in a line have no circle. Every proof can be shown one line at a time, with the reason or test chosen first.",
+      tags: ["circle geometry", "chords", "chord", "centre of a circle", "perpendicular from the centre", "bisects a chord", "perpendicular bisector", "equal chords", "equal angles at the centre", "equidistant from the centre", "tangent", "secant", "arc", "sector", "segment", "tangent perpendicular to the radius", "circle through three points", "circumcentre", "congruent triangles", "Pythagoras", "proof", "reasons", "stage 5", "path"]
+    },
     {
       title: "Circle Geometry",
       kind: "Student quiz",
