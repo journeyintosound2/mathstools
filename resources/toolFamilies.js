@@ -423,6 +423,17 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/angles-in-polygons.html",
     "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/prove-it/": [
+    "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/congruence-similarity-proofs.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/": [
+    "/worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/properties.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/tests.html",
+    "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/": [
     "/worksheet-creators/stage-5/measurement-space/right-angled-trigonometry.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html",

@@ -1112,6 +1112,30 @@ window.MMT_MENU_TEXT = {
     "label": "Angles in Polygons",
     "small": "Printable worksheets with polygons to cut and measure, reasons and an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/congruence-similarity-proofs.html": {
+    "label": "Congruence and Similarity Proofs",
+    "small": "Find the two triangles, a reason for every fact, which test, write the proof, then what?, spot the flaw"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/properties.html": {
+    "label": "Properties of Triangles and Quadrilaterals",
+    "small": "Which is the definition, always, sometimes or never, the family tree, prove a property, use what's proven"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/tests.html": {
+    "label": "Tests for Quadrilaterals",
+    "small": "Try to break it, which is enough to be sure, the reasons in a test's proof, write it, name the shape"
+  },
+  "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html": {
+    "label": "Geometrical Figures C: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html": {
+    "label": "Congruence and Similarity Proofs",
+    "small": "Printable worksheets with proof frames that fade, a reason bank and an answer key, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html": {
+    "label": "Definitions, Properties and Tests",
+    "small": "Printable worksheets with the family tree to fill in, proofs, counterexamples and an answer key, Sweet to Spicy"
+  },
   "/online-quizzes/stage-5/measurement-space/same-shape-any-size/similar-figures.html": {
     "label": "Similar Figures",
     "small": "Same shape?, enlarge from a centre, the angles stay, match the corners, the similarity statement"

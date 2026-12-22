@@ -4906,6 +4906,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["definition", "properties", "tests", "proof", "quadrilaterals", "special quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "isosceles triangle", "equilateral triangle", "family tree", "converse", "counterexample", "diagonals", "stage 5", "path"]
     },
     {
+      title: "Congruence and Similarity Proofs \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/congruence-similarity-proofs.html",
+      ideas: ["formal-proofs"],
+      note: "Ten questions, Sweet to Spicy, from the Prove It teaching tool: find the two triangles, why each fact is true (given, a common side, vertically opposite, alternate or corresponding angles), which test (SSS, SAS, AAS, RHS; AAA, SSS, SAS, RHS for similar triangles), the statement in matching order, a missing reason, write the proof in the NSW layout (choosing lines at Sweet and Mild, tapping the figure from Medium), then what?, prove two triangles similar and find a length, and spot the flaw. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "proof", "formal proof", "congruence proof", "similarity proof", "congruent triangles", "similar triangles", "SSS", "SAS", "AAS", "RHS", "AAA", "reasons", "spot the flaw", "stage 5", "path"]
+    },
+    {
+      title: "Properties of Triangles and Quadrilaterals \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/properties.html",
+      ideas: ["proofs"],
+      note: "Ten questions, Sweet to Spicy, from the Definitions, Properties and Tests teaching tool: which is the definition (the least we need to say), always, sometimes or never, which property every one of a shape has, the family tree, the reason for a step of a property's proof, write the congruence part of the proof (choosing lines at Sweet and Mild, tapping the figure from Medium), and use what's proven to find an angle or a length with a reason for every step. Saves to the student dashboard.",
+      tags: ["quiz", "definitions", "properties", "proof", "quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "isosceles triangle", "family tree", "always sometimes never", "stage 5", "path"]
+    },
+    {
+      title: "Tests for Quadrilaterals \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/tests.html",
+      ideas: ["proofs"],
+      note: "Ten questions, Sweet to Spicy, from the Definitions, Properties and Tests teaching tool: try to break a test (drag the shape at Sweet and Mild until it is no longer that shape, then name what it became), which conditions are enough to be sure, the reasons in a test's proof, write the proof of a true test by tapping the figure (Medium and Spicy), and name the shape from what we know. Saves to the student dashboard.",
+      tags: ["quiz", "tests", "converse", "counterexample", "quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "proof", "stage 5", "path"]
+    },
+    {
+      title: "Geometrical Figures C: Mixed \u2014 Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html",
+      ideas: ["formal-proofs", "proofs"],
+      note: "Ten questions taken in turn from the Congruence and Similarity Proofs, Properties of Triangles and Quadrilaterals and Tests for Quadrilaterals quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "proof", "congruence proof", "similarity proof", "properties", "tests", "quadrilaterals", "stage 5", "path"]
+    },
+    {
+      title: "Congruence and Similarity Proofs \u2014 Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",
+      ideas: ["formal-proofs"],
+      note: "Printable, Sweet to Spicy, from the Prove It teaching tool, with an answer key that writes every proof out in full: find the two triangles, what do we know and why, which test, write the proof in the NSW layout (Sweet: the statements printed and a bank of reasons and tests; Mild: each line half written; Medium: numbered lines with the first and last started; Spicy: ruled lines), then what?, prove two triangles similar and find a length, spot the flaw, and (off by default) fluency.",
+      tags: ["worksheet generator", "printable", "proof", "formal proof", "congruence proof", "similarity proof", "congruent triangles", "similar triangles", "SSS", "SAS", "AAS", "RHS", "AAA", "reasons", "spot the flaw", "stage 5", "path"]
+    },
+    {
+      title: "Definitions, Properties and Tests \u2014 Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html",
+      ideas: ["proofs"],
+      note: "Printable, Sweet to Spicy, from the Definitions, Properties and Tests teaching tool, with an answer key: which is the definition (written from Medium), the family tree of quadrilaterals to fill in (a word bank at Sweet and Mild), always, sometimes or never, prove a property (the congruence part, then the rest of the proof), is it a test? (sketch a shape that breaks it), prove a test, use what's proven with a reason for every step, name the shape, and (off by default) spot the mistake and fluency.",
+      tags: ["worksheet generator", "printable", "definitions", "properties", "tests", "family tree", "always sometimes never", "counterexample", "quadrilaterals", "proof", "stage 5", "path"]
+    },
+    {
       title: "Properties of Geometrical Figures C: Geometric Proofs",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c.html",

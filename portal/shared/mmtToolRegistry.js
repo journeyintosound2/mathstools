@@ -1918,6 +1918,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-GEO-P-01 (Path). masteryTopic geo-b-mixed. Ten questions in turn from Congruent Triangles, Angles in Polygons, Similar Triangles and Areas and Volumes of Similar Figures at the level chosen. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), none at Spicy; it stops before the answer (its answer values read ?), and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar, C; calc:used/unused/off) with Put in answer. First check scores; free nudges for an unreadable answer or the wrong units; each known slip gets its own message. Saves types[] in the object shape (ct-*/st-*/av-*/ap- categories) + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "geo-c-congruence-similarity-proofs-quiz", title: "Geometrical Figures C: Congruence and Similarity Proofs — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "geo-c-congruence-similarity-proofs-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/congruence-similarity-proofs.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-GEO-P-02 (Path). masteryTopic geo-c-congruence-similarity-proofs. Ten questions, Sweet to Spicy, from the Prove It teaching tool: find the two triangles, why each fact is true (given, a common side, vertically opposite, alternate or corresponding angles), which test (SSS, SAS, AAS, RHS; AAA, SSS, SAS, RHS for similar triangles), the statement in matching order, a missing reason, write the proof in the NSW layout (choosing lines at Sweet and Mild, tapping the figure from Medium), then what?, prove two triangles similar and find a length, and spot the flaw. The tool's model for the question beside it at Sweet and Mild, on request at Medium. Proofs are written with the teaching tool's own builder and marked by its checker (line order matters only for SAS). First check scores; free nudges for an unreadable answer or an unfinished proof. Saves types[] in the object shape (cp-*/pt-*/tt-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "geo-c-properties-quiz", title: "Geometrical Figures C: Properties of Triangles and Quadrilaterals — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "geo-c-properties-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/properties.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-GEO-P-02 (Path). masteryTopic geo-c-properties. Ten questions, Sweet to Spicy, from the Definitions, Properties and Tests teaching tool: which is the definition (the least we need to say), always, sometimes or never, which property every one of a shape has, the family tree, the reason for a step of a property's proof, write the congruence part of the proof (choosing lines at Sweet and Mild, tapping the figure from Medium), and use what's proven to find an angle or a length with a reason for every step. Proofs are written with the teaching tool's own builder and marked by its checker (line order matters only for SAS). First check scores; free nudges for an unreadable answer or an unfinished proof. Saves types[] in the object shape (cp-*/pt-*/tt-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "geo-c-tests-quiz", title: "Geometrical Figures C: Tests for Quadrilaterals — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "geo-c-tests-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/tests.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-GEO-P-02 (Path). masteryTopic geo-c-tests. Ten questions, Sweet to Spicy, from the Definitions, Properties and Tests teaching tool: try to break a test (drag the shape at Sweet and Mild until it is no longer that shape, then name what it became), which conditions are enough to be sure, the reasons in a test's proof, write the proof of a true test by tapping the figure (Medium and Spicy), and name the shape from what we know. Proofs are written with the teaching tool's own builder and marked by its checker (line order matters only for SAS). First check scores; free nudges for an unreadable answer or an unfinished proof. Saves types[] in the object shape (cp-*/pt-*/tt-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
+    toolId: "geo-c-mixed-quiz", title: "Geometrical Figures C: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "geo-c-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-GEO-P-02 (Path). masteryTopic geo-c-mixed. Ten questions taken in turn from the Congruence and Similarity Proofs, Properties of Triangles and Quadrilaterals and Tests for Quadrilaterals quizzes at the level chosen, Sweet to Spicy. Proofs are written with the teaching tool's own builder and marked by its checker (line order matters only for SAS). First check scores; free nudges for an unreadable answer or an unfinished proof. Saves types[] in the object shape (cp-*/pt-*/tt-* categories) + level, scope, model and calc facets. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

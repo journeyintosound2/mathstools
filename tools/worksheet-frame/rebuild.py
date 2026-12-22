@@ -60,6 +60,8 @@ MAP = {
   'squares-on-the-sides': ('worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html', 'sqs'),
   'same-shape-any-size': ('worksheet-creators/stage-5/measurement-space/same-shape-any-size.html', 'ssa'),
   'congruent-similar-triangles': ('worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html', 'csq'),
+  'congruence-similarity-proofs': ('worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html', 'csp'),
+  'definitions-properties-tests-ws': ('worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html', 'dpw'),
   'angles-in-polygons': ('worksheet-creators/stage-5/measurement-space/angles-in-polygons.html', 'aip'),
 }
 only = sys.argv[2:] 

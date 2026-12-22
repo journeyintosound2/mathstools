@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "2ba12ee034",
+ "version": "ea4c41101e",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -1359,6 +1359,15 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html",
   "online-quizzes/stage-5/measurement-space/geometrical-figures-b/similar-triangles.html",
   "online-quizzes/stage-5/measurement-space/geometrical-figures-c.html",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/congruence-similarity-proofs.html",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/gcq/quiz-mix.js",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/gcq/quiz-prf.js",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/gcq/quiz-prop.js",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/gcq/quiz-test.js",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/gcq/quiz.css",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/mixed.html",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/properties.html",
+  "online-quizzes/stage-5/measurement-space/geometrical-figures-c/tests.html",
   "online-quizzes/stage-5/measurement-space/introduction-to-networks.html",
   "online-quizzes/stage-5/measurement-space/magnitude/absolute-percentage-error.html",
   "online-quizzes/stage-5/measurement-space/magnitude/mixed.html",
@@ -1733,7 +1742,9 @@ self.MMT_PRECACHE = {
   "worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/index.html",
   "worksheet-creators/stage-5/measurement-space/bearings.html",
   "worksheet-creators/stage-5/measurement-space/circle-geometry/index.html",
+  "worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",
   "worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html",
+  "worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html",
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-a/index.html",
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-b/index.html",
   "worksheet-creators/stage-5/measurement-space/geometrical-figures-c/index.html",
