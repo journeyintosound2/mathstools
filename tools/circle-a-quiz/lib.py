@@ -1,4 +1,4 @@
-"""Shared by the circle quizzes (tools/circle-a-quiz, tools/circle-b-quiz): cut a circle teaching tool's engine out of its
+"""Shared by the circle quizzes (tools/circle-a-quiz, tools/circle-b-quiz, tools/circle-c-quiz): cut a circle teaching tool's engine out of its
 tool-shell source and wrap it, and read the tool's own CSS. See circle-a-quiz/build.py for what the cut does."""
 import os, re, sys
 
@@ -7,11 +7,14 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SRC = os.path.join(ROOT, "tools", "tool-shell", "src")
 BAR = "  /* =====================================================================\n"
 
-def engine(key, fname, need, hooks, upto="THE WORKING, THE QUESTION CARD, THE STEP TEXT"):
+PATCHES = [("    G.wide = W >= 600;\n", "    G.wide = false; G.u = clamp(Math.min(W / 39, H / 18.5), 12.5, 27);\n"), ("    if(!S.q || !st || G.card) return out;\n", "    return out;\n"),
+           ("    const r = { top:0, right:0, bot:0 }; if(G.card) return r;\n", "    return { top:0, right:0, bot:0 };\n")]
+
+def engine(key, fname, need, hooks, upto="THE WORKING, THE QUESTION CARD, THE STEP TEXT", patches=None, stubs=""):
     t = open(os.path.join(SRC, fname), encoding="utf-8").read()
     a = t.index('  "use strict";\n', t.index("<script>\n(function(){"))
     a = t.index("\n", a) + 1
-    end = BAR + "     " + upto
+    end = upto if upto.startswith("  /*") else BAR + "     " + upto
     if t.count(end) != 1: sys.exit(f"build.py: {fname} should have one {upto} section")
     e = t[a:t.index(end)]
     if not e.startswith("  const $ = id => document.getElementById(id);\n"): sys.exit(f"build.py: {fname}: the first helper should be $")
@@ -32,10 +35,10 @@ def engine(key, fname, need, hooks, upto="THE WORKING, THE QUESTION CARD, THE ST
     for hk in hooks:
         if hk not in e: sys.exit(f"build.py: {fname} has lost the hook {hk}")
     # nothing is said on top of the board in the quiz (the words are under it), so the circle has the whole board
-    for a0, b0 in [("    G.wide = W >= 600;\n", "    G.wide = false; G.u = clamp(Math.min(W / 39, H / 18.5), 12.5, 27);\n"), ("    if(!S.q || !st || G.card) return out;\n", "    return out;\n"),
-                   ("    const r = { top:0, right:0, bot:0 }; if(G.card) return r;\n", "    return { top:0, right:0, bot:0 };\n")]:
+    for a0, b0 in (PATCHES if patches is None else patches):
         if e.count(a0) != 1: sys.exit(f"build.py: {fname}: expected one {a0.strip()!r}")
         e = e.replace(a0, b0)
+    e = e.rstrip() + "\n" + stubs
     names = set(re.findall(r"^  (?:function|const|let)\s+([A-Za-z_$][\w$]*)", e, re.M))
     for m in re.finditer(r"^  (?:const|let) (.*);$", e, re.M):
         s, depth, start, parts, q = m.group(1), 0, 0, [], None

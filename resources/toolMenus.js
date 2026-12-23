@@ -211,7 +211,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/open-it-out/",
       "/interactive-tools/stage-5/measurement-space/unroll-it/",
       "/interactive-tools/stage-5/measurement-space/layer-by-layer/",
-      "/interactive-tools/stage-5/measurement-space/slant-heights/"
+      "/interactive-tools/stage-5/measurement-space/slant-heights/",
+      "/interactive-tools/stage-5/measurement-space/one-third/"
     ]
   },
   "circle-geometry": {
@@ -234,6 +235,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/one-third/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/prove-it/",
@@ -1089,6 +1099,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/measurement-space/circle-proofs/which-theorem.html": {
+    "label": "Which Theorem?",
+    "small": "All the theorems mixed: choose the theorem, then find the angle or the length"
+  },
+  "/online-quizzes/stage-5/measurement-space/circle-proofs/circle-proofs.html": {
+    "label": "Circle Proofs",
+    "small": "Fill the gaps, then write whole proofs: every line and every reason. Find the flaw"
+  },
+  "/worksheet-creators/stage-5/measurement-space/circle-proofs.html": {
+    "label": "Circle Proofs",
+    "small": "Printable proofs whose frame fades from gaps to blank lines, with a list of the theorems and an answer key"
+  },
+  "/interactive-tools/stage-5/measurement-space/one-third/": {
+    "label": "One Third: Pyramids, Cones and Spheres",
+    "small": "Pour three cones into a can, build a sphere from pyramids, melt and recast"
+  },
+  "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/slant-heights.html": {
+    "label": "Slant Heights",
+    "small": "Click the height, then find it with the right triangle inside"
+  },
+  "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/pyramids-and-cones.html": {
+    "label": "Pyramids and Cones",
+    "small": "Choose the height, then nets, cones, sectors, tents and party hats"
+  },
+  "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/spheres-and-composite-solids.html": {
+    "label": "Spheres and Composite Solids",
+    "small": "Four circles, half spheres, silos, buoys and litres of paint"
+  },
+  "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/mixed.html": {
+    "label": "Pyramids, Cones and Spheres: Mixed",
+    "small": "Which solid is it, which surfaces, which height?"
+  },
+  "/worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html": {
+    "label": "Pyramids, Cones and Spheres",
+    "small": "Which height, cones and their sectors, spheres, silos, and three to cut out and make"
+  },
   "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/": {
     "label": "Prove It in Circles: Circle Theorems",
     "small": "What should I draw in? Write fifteen proofs line by line, see which theorem rests on which, and spot the flaw"

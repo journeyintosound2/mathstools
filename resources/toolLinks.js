@@ -4760,6 +4760,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["pyramid", "square pyramid", "rectangular pyramid", "right pyramid", "cone", "right cone", "sphere", "hemisphere", "half sphere", "slant height", "perpendicular height", "slant edge", "apex", "surface area", "net of a pyramid", "net of a cone", "sector", "πrl", "4πr²", "Pythagoras", "composite solids", "silo", "tent", "dome", "paint", "in terms of π", "exact", "calculator", "stage 5", "path"]
     },
     {
+      title: "Slant Heights — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/slant-heights.html",
+      ideas: ["surface-areas"],
+      note: "Ten questions, Sweet to Spicy, from the Slant Heights teaching tool: click the slant height, the perpendicular height or the slant edge on the solid, which height a job needs, the right triangle inside, find a slant height, a perpendicular height, a side of the base, a radius or a slant edge with Pythagoras' theorem, which working, which is longer, spot the mistake, heights in context, and at Spicy two triangles in a row and the two slant heights of a rectangular pyramid. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "slant height", "perpendicular height", "slant edge", "pyramid", "cone", "pythagoras", "right triangle", "rectangular pyramid", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Pyramids and Cones — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/pyramids-and-cones.html",
+      ideas: ["surface-areas"],
+      note: "Ten questions, Sweet to Spicy, from the Slant Heights teaching tool: click the height you need before you calculate, one triangle, nets, square pyramids, half of the perimeter times the slant height, the curved surface of a cone, closed and open cones, the sector a cone opens into, which working, tents, party hats and what the canvas costs, spot the mistake, longer lengths, and back from an area to a slant height, a radius, a side or a perpendicular height; rectangular pyramids at Spicy only. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "surface area", "pyramid", "cone", "slant height", "curved surface", "sector", "net", "rectangular pyramid", "in terms of π", "exact", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Spheres and Composite Solids — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/spheres-and-composite-solids.html",
+      ideas: ["surface-areas"],
+      note: "Ten questions, Sweet to Spicy, from the Slant Heights teaching tool: four circles make a sphere, the surface area of a sphere, a sphere and the can that fits it, half spheres open and closed, which surfaces count, solids joined together one part at a time and then all at once (a silo, a buoy, a gas tank, a glass bead, a trophy base), litres of paint rounded up, which working, spot the mistake, a longer radius, which has more, and back from an area to a radius, a slant height or the length of a tank. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "surface area", "sphere", "hemisphere", "half sphere", "composite solids", "cone", "cylinder", "silo", "paint", "litres", "in terms of π", "exact", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Pyramids, Cones and Spheres: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/mixed.html",
+      ideas: ["surface-areas"],
+      note: "Ten questions, Sweet to Spicy: slant heights, pyramids, cones, spheres and solids joined together, with some prisms and cylinders, so decide first which solid it is, which formula it needs, which surfaces count and which height to use.  Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "surface area", "pyramid", "cone", "sphere", "half sphere", "composite solids", "cylinder", "prism", "slant height", "in terms of π", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Pyramids, Cones and Spheres — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html",
+      ideas: ["surface-areas"],
+      note: "Printable, Sweet to Spicy, from the Slant Heights teaching tool, with an answer key and the working: which height is which on four solids, the right triangle inside, another length to find (with a box to sketch in), square pyramids, rectangular pyramids (Spicy only), the sector a cone opens into, cones, spheres and half spheres, which surfaces count, in context (canvas, tiles, glass and litres of paint), spot the mistake, backwards, and fluency. Make it: two sectors that roll up into a tall cone and a wide cone (both use the same amount of card for the curved surface) and a square pyramid to fold, at their true size with glue tabs, a page each. At Sweet both heights are given, so the student chooses; from Mild the slant height is found first. A frame for every step at Sweet, named steps at Mild, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "surface area", "pyramid", "cone", "sphere", "half sphere", "slant height", "sector", "net", "composite solids", "silo", "paint", "make it", "cut out", "in terms of π", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Area and Surface Area B: Pyramids, Cones and Spheres",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
@@ -4835,6 +4875,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-VOL-P-01": [
+    {
+      title: "One Third: Pyramids, Cones and Spheres",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/one-third/",
+      ideas: ["volumes"],
+      note: "Five tabs. Why a third?: vote on how many cones of water fill the can, then pour them; cut a cube into three equal pyramids and stand them up; slide the layers of a leaning pyramid until its point is above the middle; cut a pyramid and a cone at the same level and compare the slices. Pyramids and cones: which height goes in the formula?, find it from the slant height with Pythagoras, the box around the solid, one third of it, a third of the height, and fill it half way up (only one eighth). Spheres: cut one into thin pyramids, stand them all up on 4πr², and add them; then pour a sphere and a cone into the can that just fits. Composite solids: join or take away, pull a solid apart, choose a formula for each piece, add or take away, or turn it all into one can. In context: ice-cream, a sand pile and its truck trips, a grain silo and a water tank in litres, soup bowls, paper cups, candles, three balls in a can, and (harder) metal that is melted and recast. Your own solids and your own silo. Answers in terms of π, as decimals, or both.",
+      tags: ["volume", "capacity", "pyramid", "square pyramid", "rectangular pyramid", "right pyramid", "cone", "right cone", "sphere", "hemisphere", "half sphere", "one third", "⅓Ah", "⁴⁄₃πr³", "perpendicular height", "slant height", "Pythagoras", "composite solids", "Cavalieri", "pouring", "litres", "millilitres", "silo", "ice-cream cone", "melt and recast", "in terms of π", "exact", "calculator", "stage 5", "path"]
+    },
     {
       title: "Volume B: Pyramids, Cones and Spheres",
       kind: "Student quiz",
@@ -5227,6 +5275,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["angle-chord", "tangent-secant"],
       note: "Five tabs. What to draw in: choose the line that would help, try a wrong one, and see what each gives. Prove a theorem: write the proofs of fifteen circle theorems one line at a time, choosing a reason for each; a proof uses only the theorems proved before it (a setting unlocks the rest), and a theorem wall shows which rests on which. Which theorem? Five quick figures, and one is a trap. Solve and prove: ten problems to prove, with a number first and then with x. Spot the flaw: twenty proofs with one bad line, from a wrong reason at Sweet to a circular argument at Spicy. At the end of every proof the points can be dragged, and the result stays true.",
       tags: ["circle geometry", "circle theorems", "proof", "formal proof", "reasons", "construction lines", "what to draw in", "order of theorems", "circular argument", "spot the flaw", "spot the mistake", "which theorem", "angle at the centre", "angle in a semicircle", "same arc", "cyclic quadrilateral", "alternate segment", "tangents", "intersecting chords", "secants", "congruent triangles", "similar triangles", "stage 5", "path"]
+    },
+    {
+      title: "Which Theorem? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/circle-proofs/which-theorem.html",
+      ideas: ["angle-chord", "tangent-secant"],
+      note: "Ten questions, Sweet to Spicy, with all fifteen circle theorems mixed, from the Prove It in Circles teaching tool: choose the theorem, then find the angle or the length. In some questions no theorem fits, and the answer is that we can't tell. One step at Sweet, two at Mild, two or three with a reason for each at Medium; at Spicy three steps or more, two circles, and a line to draw in first. The theorem and the answer are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "circle theorems", "which theorem", "choose the theorem", "mixed revision", "angle at the centre", "angle in a semicircle", "same arc", "cyclic quadrilateral", "tangents", "alternate segment", "intersecting chords", "secants", "reasons", "several steps", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Circle Proofs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/circle-proofs/circle-proofs.html",
+      ideas: ["angle-chord", "tangent-secant"],
+      note: "Ten questions, Sweet to Spicy, from the Prove It in Circles teaching tool, on proving the circle theorems and using them to prove something new: what to draw in, which line comes next, fill the gaps in a proof at Sweet and Mild, then choose every line and every reason from Medium. From Medium one proof has a flaw to find; at Spicy it goes round in a circle. A line is accepted in any order that makes sense. Nothing is typed. The lines and the reasons are marked separately, so the results show which went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "circle theorems", "proof", "formal proof", "deductive reasoning", "fill the gap proof", "write a proof", "reasons", "what to draw in", "construction lines", "find the flaw", "circular argument", "order of theorems", "congruent triangles", "similar triangles", "stage 5", "path"]
+    },
+    {
+      title: "Circle Proofs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/circle-proofs.html",
+      ideas: ["angle-chord", "tangent-secant"],
+      note: "Printable, Sweet to Spicy, from the Prove It in Circles teaching tool, with an answer key that writes every proof in full: what should I draw in, put the lines of a proof in order, prove the fifteen circle theorems, prove something new, which theorem, several steps with a reason for each, a number and then x, find the flaw, which theorems a proof may use, and know the theorems. The frame fades: a few gaps and a bank of reasons at Sweet, more gaps at Mild, every second line or reason missing at Medium, blank lines and nothing drawn in at Spicy. A list of the theorems is printed on page 1 at Sweet and Mild, with a switch for the other levels and one that adds a figure for each. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "circle geometry", "circle theorems", "proof", "formal proof", "fill the gap proof", "write a proof", "reasons", "what to draw in", "construction lines", "order the lines", "which theorem", "find the flaw", "circular argument", "list of theorems", "congruent triangles", "similar triangles", "algebra", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",

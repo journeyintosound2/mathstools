@@ -50,7 +50,14 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/composite-solids-and-capacity.html",
     "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/mixed.html"
   ],
-  "/interactive-tools/stage-5/measurement-space/slant-heights/": [],
+  "/interactive-tools/stage-5/measurement-space/slant-heights/": [
+    "/worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html",
+    "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/slant-heights.html",
+    "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/pyramids-and-cones.html",
+    "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/spheres-and-composite-solids.html",
+    "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/one-third/": [],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"
@@ -466,6 +473,11 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/measurement-space/tangents-and-secants.html",
     "/online-quizzes/stage-5/measurement-space/tangents-and-secants/products-of-lengths.html",
     "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents-and-secants-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/": [
+    "/worksheet-creators/stage-5/measurement-space/circle-proofs.html",
+    "/online-quizzes/stage-5/measurement-space/circle-proofs/which-theorem.html",
+    "/online-quizzes/stage-5/measurement-space/circle-proofs/circle-proofs.html"
   ],
   "/interactive-tools/stage-5/measurement-space/prove-it/": [
     "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",

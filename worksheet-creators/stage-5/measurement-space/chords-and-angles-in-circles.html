@@ -1000,7 +1000,8 @@ window.WSFrame = function(cfg){
     let cur = [], used = stripH, lastG = null;
     units.forEach(u => {
       const cost = (lastG === u.g ? 0 : u.headH) + u.h;
-      if(cur.length && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
+      /* used > 0 with no cards yet = the strip at the top of page 1 has left too little room for the first one */
+      if((cur.length || used > 0) && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
       used += (lastG === u.g ? 0 : u.headH) + u.h; cur.push(u); lastG = u.g;
     });
     if(cur.length) pages.push(cur);
@@ -5563,10 +5564,12 @@ function yMis(level){
   const isFull = q0 => !!q0.full || !!q0.lone || OPTS.density === "roomy";
   /* a figure is drawn when the card is (its scale follows the spacing), once for each scale */
   const drawn = (q0, k, L) => { const f = q0[k]; if(typeof f !== "function") return f || ""; const c = q0.pics || (q0.pics = {}), id = k + OPTS.density + (f.length ? L : ""); return c[id] != null ? c[id] : (c[id] = f(L)); };
+  /* a shuffled bank stays in the order it was measured in: the paper is measured, then drawn */
+  const once = (q, k, f) => { const M = q.anMemo || (q.anMemo = {}); return k in M ? M[k] : (M[k] = f()); };
   function card(q0, n, o, key){
     OPTS = o;
     const L = lvl(q0), full = isFull(q0);
-    const answer = key ? (q0.key ? keyLine(q0.key) : "") + (q0.why ? whyLine(q0.why) : "") : (q0.ans ? q0.ans(L) : PLINE("Answer:"));
+    const answer = key ? (q0.key ? keyLine(q0.key) : "") + (q0.why ? whyLine(q0.why) : "") : (q0.ans ? once(q0, L + (o.space || ""), () => q0.ans(L)) : PLINE("Answer:"));
     const kFig = key && q0.figKey ? drawn(q0, "figKey", L) : drawn(q0, "fig", L);
     const body = key && q0.bodyKey != null ? q0.bodyKey : (typeof q0.body === "function" ? q0.body(L) : q0.body);
     let inner;

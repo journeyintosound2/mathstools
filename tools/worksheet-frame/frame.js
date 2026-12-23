@@ -123,7 +123,8 @@ window.WSFrame = function(cfg){
     let cur = [], used = stripH, lastG = null;
     units.forEach(u => {
       const cost = (lastG === u.g ? 0 : u.headH) + u.h;
-      if(cur.length && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
+      /* used > 0 with no cards yet = the strip at the top of page 1 has left too little room for the first one */
+      if((cur.length || used > 0) && used + cost > room){ pages.push(cur); cur = []; used = 0; lastG = null; }
       used += (lastG === u.g ? 0 : u.headH) + u.h; cur.push(u); lastG = u.g;
     });
     if(cur.length) pages.push(cur);

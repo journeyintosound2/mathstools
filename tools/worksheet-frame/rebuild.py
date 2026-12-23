@@ -65,9 +65,11 @@ MAP = {
   'angles-in-polygons': ('worksheet-creators/stage-5/measurement-space/angles-in-polygons.html', 'aip'),
   'chords-and-angles-in-circles': ('worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html', 'cca'),
   'tangents-and-secants': ('worksheet-creators/stage-5/measurement-space/tangents-and-secants.html', 'ccb'),
+  'circle-proofs': ('worksheet-creators/stage-5/measurement-space/circle-proofs.html', 'ccc'),
   'composite-areas': ('worksheet-creators/stage-5/measurement-space/composite-areas.html', 'cpa'),
   'nets-and-surface-area': ('worksheet-creators/stage-5/measurement-space/nets-and-surface-area.html', 'nsa'),
   'volume-of-composite-solids': ('worksheet-creators/stage-5/measurement-space/volume-of-composite-solids.html', 'vcs'),
+  'pyramids-cones-and-spheres': ('worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html', 'pcs'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():
