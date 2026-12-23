@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "44a7a69256",
+ "version": "464e0ff3e1",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -921,6 +921,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/follow-the-arc/index.html",
   "interactive-tools/stage-5/measurement-space/inside-the-box/index.html",
   "interactive-tools/stage-5/measurement-space/just-touching/index.html",
+  "interactive-tools/stage-5/measurement-space/layer-by-layer/index.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/clinometer-lesson-plan.html",
   "interactive-tools/stage-5/measurement-space/look-up-look-down/index.html",
   "interactive-tools/stage-5/measurement-space/one-ratio-two-angles/index.html",
@@ -928,6 +929,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/prove-it/index.html",
   "interactive-tools/stage-5/measurement-space/rounding-significant-figures/index.html",
   "interactive-tools/stage-5/measurement-space/same-angle-same-shape/index.html",
+  "interactive-tools/stage-5/measurement-space/same-product/index.html",
   "interactive-tools/stage-5/measurement-space/same-shape-any-size/index.html",
   "interactive-tools/stage-5/measurement-space/scientific-notation/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",

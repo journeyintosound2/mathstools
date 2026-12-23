@@ -3549,6 +3549,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-VOL-C-01": [
     {
+      title: "Layer by Layer: Volumes of Prisms and Cylinders",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/layer-by-layer/?tab=1&stage=4",
+      ideas: ["prisms", "cylinder"],
+      note: "The Stage 4 version of the One layer tab: cover the base of a prism or a cylinder with cubes, one layer high, then stack the layers, so the volume is the area of the base times the height. Then three solids with different bases, the same base area and the same height: which holds the most? Doubling the height doubles the layers; doubling every length of the base makes each layer 4 times as big.",
+      tags: ["volume", "prism", "rectangular prism", "triangular prism", "cylinder", "V = Ah", "layers", "cubes", "area of the base", "stage 4"]
+    },
+    {
       title: "Volume — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/volume/",
@@ -4762,6 +4770,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-VOL-C-01": [
     {
+      title: "Layer by Layer: Volume",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/layer-by-layer/",
+      ideas: ["composite-solids"],
+      note: "Five tabs. One layer: cover the base with cubes, then stack the layers, for prisms and cylinders; then three solids with the same base area and height, and doubling the height or the base. Uniform face: click the face you think is uniform, slice the solid from the front, the side and above to see, stand it up, then cut the face into shapes you know; each cut goes right through the solid. Sectors: half, quarter and any other part of a cylinder, as a fraction of the whole; drag the angle. Composite: pull two solids apart and add, or drill a hole and take it away; then one uniform face as another way. In context: cover or fill? first, then a pool with a sloping floor filled to a depth, a rainwater tank, a fish tank, troughs, concrete steps and a pipe, in cubic metres, litres or dollars; let the water out and watch the graph. Your own solids and your own pool. Answers in terms of π, as decimals, or both.",
+      tags: ["volume", "prism", "cylinder", "V = Ah", "uniform cross-section", "cross-section", "slice", "layers", "cubes", "composite solids", "sector", "half cylinder", "quadrant", "pipe", "hole", "capacity", "litres", "kilolitres", "cubic metres", "swimming pool", "rainwater tank", "concrete", "cost", "cover or fill", "surface area or volume", "in terms of π", "exact", "calculator", "stage 5", "core"]
+    },
+    {
       title: "Volume A: Prisms, Cylinders and Composite Solids",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/volume-a.html",
@@ -5115,6 +5131,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["tangent-secant", "angle-chord"],
       note: "Five tabs. Two tangents: predict, then prove that the tangents from a point are equal, see that OP bisects both angles, and pull P in until there is one tangent, then none. Alternate segment: which segment is it, follow the arms of the angle, slide C round to A and watch a chord become the tangent, then prove it with the diameter, for an obtuse angle too, with five quick questions. Crossing circles: the line joining the centres bisects the common chord at right angles; pull the circles apart until they touch. Touching circles: the centres and the point of contact are in a straight line, so add the radii or subtract them, then roll one circle round the other. Find it: one step, three or more, or with x in the angles or lengths, a reason chosen for each. Points and circles can be dragged at the end of every proof; your own measurements on tabs 1 to 4, always drawn to scale.",
       tags: ["circle geometry", "tangent", "tangents to a circle", "two tangents from an external point", "point of contact", "tangent perpendicular to radius", "alternate segment", "angle between a tangent and a chord", "intersecting circles", "common chord", "line of centres", "touching circles", "common tangent", "congruent triangles", "Pythagoras", "proof", "reasons", "find unknown angles", "find unknown lengths", "stage 5", "path"]
+    },
+    {
+      title: "Same Product: Chords, Secants and Tangents",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/same-product/",
+      ideas: ["tangent-secant", "angle-chord"],
+      note: "Five tabs. Crossing chords: turn a chord about P, record the two parts, and find what stays the same: PA times PB is a rectangle that changes shape while its area doesn’t; then prove it with similar triangles. Two secants: test outside part times inside part, which changes, against outside part times whole length, which doesn’t; slide P out of the circle and see the same proof still work. Tangent and secant: turn a secant until it only touches, so the rectangle becomes a square, and prove that the tangent squared is equal to PA times PB. Set it up: five quick questions, which equation is true? Find the length: one step, three or more, or with x and a linear or quadratic equation, a reason chosen for each. At the end of every proof P can be dragged anywhere, inside, on or outside the circle. Whole-number answers, or square roots as a setting; your own lengths on tabs 1 to 3, always drawn to scale.",
+      tags: ["circle geometry", "intersecting chords", "product of intercepts", "secants", "secants from an external point", "tangent and secant", "tangent squared", "power of a point", "similar triangles", "AAA", "alternate segment", "concyclic points", "radius of an arch", "proof", "reasons", "set up an equation", "find unknown lengths", "surds", "quadratic equations", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",

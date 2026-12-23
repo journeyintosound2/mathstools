@@ -209,7 +209,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/measurement-space/cut-it-up/",
       "/interactive-tools/stage-5/measurement-space/open-it-out/",
-      "/interactive-tools/stage-5/measurement-space/unroll-it/"
+      "/interactive-tools/stage-5/measurement-space/unroll-it/",
+      "/interactive-tools/stage-5/measurement-space/layer-by-layer/"
     ]
   },
   "circle-geometry": {
@@ -217,7 +218,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/measurement-space/find-the-centre/",
       "/interactive-tools/stage-5/measurement-space/follow-the-arc/",
-      "/interactive-tools/stage-5/measurement-space/just-touching/"
+      "/interactive-tools/stage-5/measurement-space/just-touching/",
+      "/interactive-tools/stage-5/measurement-space/same-product/"
     ]
   },
   "multistage": {
@@ -230,6 +232,28 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/same-product/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/algebra/factorising/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: x² and √ for the length of a tangent"
+      }
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/layer-by-layer/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/just-touching/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
@@ -1047,6 +1071,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/same-product/": {
+    "label": "Same Product: Chords, Secants and Tangents",
+    "small": "Turn a line about a point: PA × PB stays the same inside the circle, outside it, and at the tangent"
+  },
+  "/interactive-tools/stage-5/measurement-space/layer-by-layer/": {
+    "label": "Layer by Layer: Volume",
+    "small": "Stack one layer, slice to find the uniform face, fill a pool: how many litres?"
+  },
   "/interactive-tools/stage-5/measurement-space/just-touching/": {
     "label": "Just Touching: Tangents to a Circle",
     "small": "Two tangents from a point, the alternate segment, circles that cross and circles that touch"

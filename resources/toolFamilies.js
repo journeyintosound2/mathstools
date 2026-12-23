@@ -44,6 +44,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/cylinders-and-composite-solids.html",
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/layer-by-layer/": [],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"

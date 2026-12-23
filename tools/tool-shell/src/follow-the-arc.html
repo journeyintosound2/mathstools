@@ -385,7 +385,7 @@
     .wl.sentL.ansL .wx{ font-weight:900; }
     .ovAsk{ font-size:1rem; }
     .ovTask{ font-size:1rem; }
-    .ovChip{ font-size:.92rem; }
+    .ovChip{ font-size:.92rem; transition:border-color .15s ease, background-color .15s ease, color .15s ease; }
     .app[data-fsz="m"] .ovChip, .app[data-fsz="m"] .ovAsk, .app[data-fsz="m"] .ovTask{ font-size:1.08rem; }
     .app[data-fsz="l"] .ovChip, .app[data-fsz="l"] .ovAsk, .app[data-fsz="l"] .ovTask{ font-size:1.2rem; }
     .askL{ display:flex; flex-direction:column; gap:.45em; margin-top:.15em; }
@@ -2043,6 +2043,11 @@
         : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
       el.style.cssText = style + `opacity:${op.toFixed(3)};`;
       el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card that is taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
     });
     Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
   }
@@ -2510,7 +2515,8 @@
   const dockOk = () => window.innerWidth > 980;
   function sizeDock(){
     const bm = $("boardMain"), h = bm.clientHeight || 500;
-    $("calcDock").style.width = clamp((h - 34) * 10 / 19, 200, 330).toFixed(0) + "px";
+    const w = clamp((h - 34) * 10 / 19, 200, 330);
+    $("calcDock").style.width = w.toFixed(0) + "px"; $("calcFrame").style.maxHeight = (w * 1.9).toFixed(0) + "px";   /* 10 : 19, so no keys are cut off on a tall board */
   }
   function setCalc(on){
     if(on && !dockOk()){ openCalcWindow(); return; }
