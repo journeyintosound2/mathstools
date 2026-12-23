@@ -29,6 +29,9 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/walk-the-graph/": ["/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html"],
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4": [],
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": [],
   "/interactive-tools/stage-5/measurement-space/cut-it-up/": [
     "/worksheet-creators/stage-5/measurement-space/composite-areas.html",
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/composite-areas.html",
@@ -302,7 +305,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/compound-interest.html"
   ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": [
-    "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html"
+    "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html"
   ],
   "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": [
     "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
@@ -326,7 +330,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
   ],
   "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/": [
-    "/worksheet-creators/stage-4/measurement-space/unit-conversion.html"
+    "/worksheet-creators/stage-4/measurement-space/unit-conversion.html",
+    "/online-quizzes/stage-4/measurement-space/unit-conversion.html"
   ],
 
   /* ---- Stage 4 · Ratios and rates ---- */
@@ -427,7 +432,13 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html"
   ],
-  "/interactive-tools/stage-4/measurement-space/stack-and-fill/": [],
+  "/interactive-tools/stage-4/measurement-space/stack-and-fill/": [
+    "/worksheet-creators/stage-4/measurement-space/volume-and-capacity.html",
+    "/online-quizzes/stage-4/measurement-space/stack-and-fill/views-and-prisms.html",
+    "/online-quizzes/stage-4/measurement-space/stack-and-fill/cylinders-and-capacity.html",
+    "/online-quizzes/stage-4/measurement-space/stack-and-fill/missing-lengths-and-problems.html",
+    "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": [
     "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",

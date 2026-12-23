@@ -16,7 +16,7 @@
  * A new quiz that saves "key:right/total" strings needs nothing here; add its
  * keys to SKILL_LABELS for nicer names.
  */
-import { summarise } from "./resultUtils.js?v=a1e60cc2";
+import { summarise } from "./resultUtils.js?v=8b0d3f90";
 
 /* ---------- labels ---------- */
 export const SKILL_LABELS = {
@@ -46,6 +46,8 @@ const STRATEGY_KEYS = {
   model: { group: "Opened the model", of: "questions that offer it" },
   reasons: { group: "Reasons right first time", of: "reasons" },
   equations: { group: "Equations right first time", of: "equations" },
+  heights: { group: "Heights chosen right first time", of: "heights" },
+  faces: { group: "Cross-sections found first time", of: "prisms" },
 };
 const FACET_LABELS = {
   level: "Level", lang: "Language", quadrants: "Quadrants", model: "Model", estimate: "Estimate", op: "Operation", kind: "Question kind",

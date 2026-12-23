@@ -49,7 +49,7 @@
   const G = { W:800, H:500, u:16, e:1, card:false, wide:true, cw:280, hits:[], handles:[] };
   const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155", grid:"#e2e8f0", gridS:"#eef2f7",
     ans:"#15803d", unk:"#db2777", red:"#dc2626", start:"#1d4ed8", step:"#c2410c", stepF:"rgba(249,115,22,.16)", times:"#6d28d9", teal:"#0d9488", tealD:"#0f766e", water:"#0284c7", waterD:"#0369a1", live:"#7c3aed", hi:"#fef08a" };
-  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index */
+  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; ~x~ italic */
   const CC = { b:COL.start, o:COL.step, p:COL.times, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.tealD, r:COL.red, w:COL.waterD };
   function layoutBoard(){
     const w = $("boardWrap"), W = Math.max(280, w.clientWidth), H = Math.max(240, w.clientHeight);
@@ -61,10 +61,10 @@
   }
   const CODE = /^\[[bopegmktrw]\]/;
   function tsp(src){
-    let out = "", i = 0, col = null, up = false, buf = "";
+    let out = "", i = 0, col = null, up = false, buf = "", it = false;
     const emit = (txt, sup) => {
       if(!txt) return;
-      const a = col ? ` fill="${CC[col]}"` : "";
+      const a = (col ? ` fill="${CC[col]}"` : "") + (it ? ` font-style="italic"` : "");
       if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
       else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
     };
@@ -73,13 +73,14 @@
       if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
       if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
       if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      if(c === "~"){ emit(buf, false); buf = ""; it = !it; i++; continue; }
       buf += c; i++;
     }
     emit(buf, false);
     if(up) out += `<tspan dy=".317em"></tspan>`;
     return out;
   }
-  const plain = s => String(s).replace(/\[[bopegmktrw/]\]/g, "");
+  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "");
   const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
   let FONTS = null;
   function txW(s, fs, cls){
@@ -127,13 +128,15 @@
     return true;
   }
   function declutter(sp){
-    const placed = [], lines = [];
+    const placed = [], lines = [], nums = [];
     sp.forEach(s => {
       const o = s.o == null ? 1 : s.o; if(o < .3) return;
       if((s.t === "ln" || s.t === "lin") && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u && s.sw >= 1.8) lines.push(s);
       if(s.t === "pl" && !s.soft) for(let i = 1; i < s.pts.length; i++){ const a = s.pts[i - 1], b = s.pts[i]; lines.push({ x1:a[0], y1:a[1], x2:b[0], y2:b[1] }); }
       if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
       if(s.keep) placed.push(s.keep);
+      if(s.lines) lines.push(...s.lines);
+      if(s.t === "nums") s.list.forEach(n => { const w = txW(n.h, s.fs), x = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), g = s.fs * .3; nums.push({ x0:x - g, x1:x + w + g, y0:n.y - s.fs * .55, y1:n.y - 1 }); });
     });
     const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && liveOn();
     T.forEach(s => { if(s.fix) placed.push(boxOf(s)); });
@@ -149,6 +152,7 @@
         if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.x0 < G.rc.x0 - 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 160;
         placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
         lines.forEach(q => { if(onLine(q, b)) score += 14; });
+        nums.forEach(q => { if(hitB(q, b)) score += 9; });
         if(score < bs - 1e-6){ bs = score; best = i; }
         if(score < 1) break;
       }
@@ -246,9 +250,11 @@
     return "";
   }
   let lastSvg = "", chips = [];
+  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one */
+  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : 2; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
   function renderBoard(){
     const sp = frame(), L = [[], [], [], [], []];
-    chips = sp.filter(s => s.hide || s.t === "tx" && s.fix && s.bg && s.h).map(s => ({ b:s.hide || boxOf(s), o:s.o == null ? 1 : s.o }));
+    chips = chipsOf(sp);
     sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
     const out = L.map(a => a.join("")).join("");
     if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
@@ -266,7 +272,7 @@
     if(st.ask){
       const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : o === v ? (o === a.ok ? " ok" : " no") : o === a.ok ? " ok" : "";
       const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
-        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, NB(t), cls(o))).join(""));
+        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
       const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${v === a.ok ? " good" : ""}">${NB(a.why[v])}</div>` : "";
       out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
     }

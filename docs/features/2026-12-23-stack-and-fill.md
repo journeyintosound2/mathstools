@@ -1,6 +1,7 @@
 # Stack and Fill: Volume and Capacity (2026-12-23)
 
 Stage 4 teaching tool for all of MA4-VOL-C-01: content statements `views`, `prisms`, `cylinder` and `units`.
+Its quizzes and worksheet creator: `2026-12-23-stack-and-fill-family.md`.
 `interactive-tools/stage-4/measurement-space/stack-and-fill/`, source `tools/tool-shell/src/stack-and-fill.html`
 (build from `tools/tool-shell/`: `python3 build.py src/stack-and-fill.html ../../interactive-tools/stage-4/measurement-space/stack-and-fill/index.html`).
 No Firebase. localStorage `mmt.stackAndFill.v1`; hook `window.__SAF__`; `?tab=1..6`.
@@ -47,7 +48,8 @@ right click takes one away.
   with what is `in` it between them. `blend` moves the eye, the bodies and the flat drawings; `win` gives a sprite its own part of the move.
 - Views follow the site's rule: from the right-hand side, the front row is on our left (as in the whole-topic quiz and the Revision Generator).
 - `mini()` draws the question card's picture (for quizzes and worksheets too).
-- Hide hooks for the family: `HIDE("v:A" | "v:r" | "v:rr" | "v:x" | "v:y" | "v:t" | "v:up" | "v:lit" | "v:min" | "v:cost" | "v:tot" | "v:dec" | "v:cres")` and
+- A length on a face we can see is written on its far edge, outside the solid (`prisDims`); a height inside a narrow face is written a little smaller.
+- Hide hooks for the family: `HIDE("v:A" | "v:r" | "v:rr" | "v:x" | "v:y" | "v:t" | "v:up" | "v:lit" | "v:min" | "v:cost" | "v:tot" | "v:dec" | "v:cres" | "v:run" | "v:okb" | "v:ck<view>")` and
   `HIDE("tip:<step>")`.
 
 ## Colours

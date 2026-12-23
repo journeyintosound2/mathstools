@@ -99,7 +99,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
-      "/interactive-tools/stage-5/algebra/walk-the-graph/"
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      "/interactive-tools/stage-5/algebra/one-triangle-three-questions/"
     ]
   },
   "area": {
@@ -237,6 +238,27 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
+        "label": "Find a Side quiz (Stage 4)",
+        "small": "Pythagoras’ theorem, the last step of How far?"
+      },
+      {
+        "href": "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
+        "label": "Squares on the Sides worksheet (Stage 4)",
+        "small": "Pythagoras’ theorem, from the picture to problems"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/algebra/walk-the-graph/": {
     "related": [
       "/interactive-tools/stage-5/algebra/two-lines-one-point/",
@@ -1131,6 +1153,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": {
+    "label": "One Triangle, Three Questions: Gradient, Midpoint and Distance",
+    "small": "Read all three from one right-angled triangle: ramps, a roof, a hill on a map, and your own points"
+  },
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=3": {
+    "label": "How far?",
+    "small": "Opens on the How far? tab: MA5-LIN-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=4": {
+    "label": "With formulas",
+    "small": "Opens on that tab: MA5-LIN-P-01"
+  },
+  "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html": {
+    "label": "Walk a 10 m Line",
+    "small": "A 55-minute practical lesson with a student sheet: drop a card every second, then draw the graph"
+  },
+  "/online-quizzes/stage-4/measurement-space/stack-and-fill/views-and-prisms.html": {
+    "label": "Views and Prisms",
+    "small": "Front, side and top views, hidden cubes and V = Ah"
+  },
+  "/online-quizzes/stage-4/measurement-space/stack-and-fill/cylinders-and-capacity.html": {
+    "label": "Cylinders and Capacity",
+    "small": "πr²h, then litres, millilitres and cubic metres"
+  },
+  "/online-quizzes/stage-4/measurement-space/stack-and-fill/missing-lengths-and-problems.html": {
+    "label": "Missing Lengths and Problems",
+    "small": "Back from a volume, fish tanks, slabs and rain on a roof"
+  },
+  "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html": {
+    "label": "Mixed",
+    "small": "Views, prisms, cylinders, units and problems"
+  },
+  "/worksheet-creators/stage-4/measurement-space/volume-and-capacity.html": {
+    "label": "Volume and Capacity",
+    "small": "Views to draw, prisms, cylinders, litres, and one A4 sheet rolled two ways"
+  },
   "/interactive-tools/stage-5/algebra/walk-the-graph/": {
     "label": "Walk the Graph: What Graphs Say",
     "small": "Walk a graph live, read a trip, fill a glass, and say what steep means: distance–time graphs and rates"
@@ -2254,6 +2312,14 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-4/algebra/visual-patterns.html": {
     "label": "Worksheet creator",
     "small": "Describe it, draw figures 0 and 4, table, predict, rule"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html": {
+    "label": "Student quiz",
+    "small": "Slices, πr², parts of circles, rings and back to the radius"
+  },
+  "/online-quizzes/stage-4/measurement-space/unit-conversion.html": {
+    "label": "Student quiz",
+    "small": "Length, mass and capacity on the number line; units of area at Spicy"
   },
   "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html": {
     "label": "Worksheet creator",

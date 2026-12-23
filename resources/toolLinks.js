@@ -1306,6 +1306,14 @@ window.MMT_TOOL_LINKS = {
       note: "Capacity conversions on and off the number line, four levels, Stage 3 setting for kL, L and mL. Trilingual, with an answer key.",
       tags: ["unit conversion", "metric", "double number line", "proportional reasoning", "scaling", "measurement", "capacity", "volume", "kL", "L", "mL", "worksheet generator", "printable", "trilingual"]
     },
+    {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["decimal-metric", "capacity-units"],
+      note: "Sweet suits Stage 3: neighbouring units, whole numbers and halves, on the double number line. The questions mix length, mass and capacity, and the student puts an amount on the line, chooses the unit that makes sense, compares amounts and spots the mistake. Mild adds decimals, tonnes and kilolitres. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "metric", "double number line", "choose the unit", "compare", "capacity", "kL", "L", "mL", "stage 3"]
+    },
   ],
 
   "MA3-AR-01": [
@@ -1505,6 +1513,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["convert-length", "decimal-metric"],
       note: "Fill a whole number line, then one jump, then bare conversions, comparing and word problems. Stage 3 setting uses neighbouring units only. Trilingual, with an answer key.",
       tags: ["unit conversion", "metric", "double number line", "proportional reasoning", "scaling", "measurement", "length", "km", "m", "cm", "mm", "worksheet generator", "printable", "trilingual"]
+    },
+    {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["convert-length", "decimal-metric"],
+      note: "Sweet suits Stage 3: neighbouring units, whole numbers and halves, on the double number line. The questions mix length, mass and capacity, and the student puts an amount on the line, chooses the unit that makes sense, compares amounts and spots the mistake. Mild adds decimals, tonnes and kilolitres. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "metric", "double number line", "choose the unit", "compare", "length", "km", "m", "cm", "mm", "stage 3"]
     },
   ],
 
@@ -1897,6 +1913,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["convert-mass", "decimal-metric"],
       note: "Mass conversions on and off the number line, four levels, Stage 3 setting for kg and g. Trilingual, with an answer key.",
       tags: ["unit conversion", "metric", "double number line", "proportional reasoning", "scaling", "measurement", "mass", "kg", "g", "tonnes", "worksheet generator", "printable", "trilingual"]
+    },
+    {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["convert-mass", "decimal-metric"],
+      note: "Sweet suits Stage 3: neighbouring units, whole numbers and halves, on the double number line. The questions mix length, mass and capacity, and the student puts an amount on the line, chooses the unit that makes sense, compares amounts and spots the mistake. Mild adds decimals, tonnes and kilolitres. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "metric", "double number line", "choose the unit", "compare", "mass", "kg", "g", "tonnes", "stage 3"]
     },
   ],
 
@@ -2451,6 +2475,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["circles-sectors"],
       note: "Differentiated A4 sheets from the area of a circle teaching tool: slices fitted into a rectangle \u03c0r by r, then radius given, diameter given, semicircles, quarter circles and sectors, work backwards, spot the mistake, problems in context and shaded regions. Exact (in terms of \u03c0), \u03c0 \u2248 3.14, \u03c0 \u2248 3 or calculator \u03c0 for the same questions; fill-in steps, estimate first, Sweet to Spicy, answer key with working.",
       tags: ["worksheet generator", "printable", "area", "circle", "area of a circle", "pi r squared", "radius", "diameter", "semicircle", "quarter circle", "sector", "in terms of pi", "3.14", "estimate", "work backwards", "composite area", "annulus", "spot the mistake", "differentiated", "answer key"]
+    },
+    {
+      title: "Area of a Circle (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html",
+      ideas: ["circles-sectors"],
+      note: "Ten questions, Sweet to Spicy, from the teaching tool: the slices that make a rectangle, the circle as a bit more than three squares on its radius, the area from the radius or the diameter, semicircles, quarter circles and sectors, which working, spot the mistake, which pizza is bigger, rings and cut-outs, back from the area to the radius, and problems. Decimals, with some exact answers in terms of π at Spicy only. The model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "area", "circle", "area of a circle", "pi r squared", "radius", "diameter", "semicircle", "quarter circle", "sector", "ring", "annulus", "composite area", "in terms of pi", "work backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["units"],
+      note: "At Spicy: how many square centimetres in a square metre, m² to cm², cm² to mm², km² and hectares, both ways, with the square cut into rows and columns to show why the number is squared, tiles on a floor and a paddock in hectares. The other levels are length, mass and capacity. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "units of area", "square metres", "square centimetres", "square millimetres", "hectares", "square kilometres", "spot the mistake", "stage 4"]
     },
     {
       title: "Area of a Trapezium (Student Quiz)",
@@ -3207,6 +3247,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["unit conversion", "metric", "double number line", "length", "mass", "capacity", "proportional reasoning", "scaling", "km", "m", "cm", "mm", "kg", "g", "L", "mL"]
     },
     {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["perimeter"],
+      note: "Ten questions, Sweet to Spicy, from the double number line: how many in one, to a smaller unit and to a bigger one, multiply or divide, put an amount on the number line (click, drag or arrow keys), choose the unit that makes sense, compare amounts, two units together, spot the mistake, and problems. Length, mass and capacity; units of area (m², cm², mm² and hectares) at Spicy only. The model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "metric", "double number line", "length", "mass", "capacity", "km", "m", "cm", "mm", "kg", "g", "L", "mL", "choose the unit", "compare", "spot the mistake", "stage 4"]
+    },
+    {
       title: "Area Model \u2014 Multiplication & Perimeter",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
@@ -3488,6 +3536,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["distance-time graphs", "travel graphs", "motion graphs", "walk a graph", "match the graph", "speed", "average speed", "steepness", "gradient", "graph as a picture", "misconceptions", "predict first", "two travellers", "where the lines cross", "real data", "100 m sprint", "live", "drag", "stage 4", "stage 5"]
     },
     {
+      title: "Walk the Graph — Lesson Plan: Walk a 10 m Line",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
+      ideas: ["distance-time"],
+      note: "55 minutes on one page, with a student sheet. Groups of four walk a 10 m line to a steady beat and put down a numbered card every second, measure how far each card is from home, and turn the cards into a distance–time graph. Students sketch the graph before they walk, check it with the tool, then swap graphs with another group. What to ask, what to watch for, support, extension and an exit question with answers.",
+      tags: ["lesson plan", "printable", "distance-time graphs", "walk a graph", "practical", "outside", "hands-on", "student sheet", "predict first", "misconceptions", "stage 4"]
+    },
+    {
       title: "Unit Conversion \u2014 Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
@@ -3502,6 +3558,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["ratio-problems"],
       note: "Proportional reasoning through metric conversion: fill a number line, one jump, fluency, comparing and word problems. Trilingual, with an answer key.",
       tags: ["unit conversion", "metric", "double number line", "proportional reasoning", "scaling", "measurement", "ratio", "rates", "length", "mass", "capacity", "worksheet generator", "printable", "trilingual"]
+    },
+    {
+      title: "Unit Conversion (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+      ideas: ["ratio-problems"],
+      note: "Ten questions, Sweet to Spicy, from the double number line: how many in one, to a smaller unit and to a bigger one, multiply or divide, put an amount on the number line (click, drag or arrow keys), choose the unit that makes sense, compare amounts, two units together, spot the mistake, and problems. Length, mass and capacity; units of area (m², cm², mm² and hectares) at Spicy only. The model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "unit conversion", "metric", "double number line", "length", "mass", "capacity", "km", "m", "cm", "mm", "kg", "g", "L", "mL", "choose the unit", "compare", "spot the mistake", "proportional reasoning", "ratio", "rates", "stage 4"]
     },
     {
       title: "Ratio Splitter",
@@ -3563,6 +3627,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["views", "prisms", "cylinder", "units"],
       note: "Six tabs. Views: walk round a building of cubes, or prisms joined together, and each view (front, right-hand side, top) lifts off and lands on squared paper; find the hidden cubes and count the stacks; build a solid from its three views, with the most and the fewest cubes; click to build your own. Prisms: stack layers of cubes in a box, slice any prism into equal slices like a loaf of bread, lay one slice flat, and see two prisms join to make a simpler one; then test which solids can (and can't) be cut into slices that are all the same. Cylinders: how many boxes, radius by radius by height, fill the cylinder? Pour them: three and a bit, which is π; a prism with more and more sides; which cylinder holds more; one sheet of paper rolled two ways. Units: fill 1 cm³ with cubic millimetres and 1 m³ with cubic centimetres; zoom from 1 mL to 1 L to 1 kL to 1 ML, each cube ten times as long; choose a sensible unit. Missing length: work backwards from the volume to a height, a length, an area, the edge of a cube, or the height or radius of a cylinder. In context: a fish tank, a concrete slab with mixed units, rain on a roof, a rock lowered into water, milk poured into a tray, filling a pool. Your own on every tab.",
       tags: ["volume", "capacity", "views", "front view", "side view", "top view", "plan", "isometric", "cubes", "hidden cubes", "prism", "rectangular prism", "triangular prism", "trapezoidal prism", "L-shaped prism", "uniform cross-section", "slices", "layers", "V = Ah", "cylinder", "πr²h", "cubic centimetres", "cubic metres", "cubic millimetres", "millilitres", "litres", "kilolitres", "megalitres", "converting units", "missing length", "cube root", "fish tank", "rainwater", "displacement", "stage 4"]
+    },
+    {
+      title: "Volume: Views and Prisms — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/stack-and-fill/views-and-prisms.html",
+      ideas: ["views", "prisms"],
+      note: "Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: choose the front, right-hand or top view at Sweet and Mild, then draw it on squared paper from Medium (from the left and from behind at Spicy), views from a plan with the height of each stack, solids joined together, count the cubes and the hidden ones, build a solid from its three views, the most and the fewest cubes, which solids have the same slice all the way through, boxes in layers, triangular, trapezoidal, parallelogram and L-shaped prisms, which working, spot the mistake, and doubled lengths. At Sweet and Mild, click the cross-section of a prism before you calculate. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "views", "front view", "side view", "top view", "plan", "cubes", "hidden cubes", "uniform cross-section", "prism", "rectangular prism", "triangular prism", "trapezoidal prism", "L-shaped prism", "V = Ah", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Volume: Cylinders and Capacity — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/stack-and-fill/cylinders-and-capacity.html",
+      ideas: ["cylinder", "units"],
+      note: "Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: how many boxes fill a cylinder, the area of the circle and then the volume, from the radius or the diameter, pipes, which of two cylinders holds more, one sheet of paper rolled two ways, cubic millimetres, centimetres and metres, millilitres, litres, kilolitres and megalitres, choose the unit that makes sense, which amount is the most, litres in a box or a can, glasses to fill and trips with a bucket, which working, and spot the mistake; some exact answers in terms of π at Spicy. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "capacity", "cylinder", "πr²h", "radius", "diameter", "litres", "millilitres", "kilolitres", "megalitres", "cubic centimetres", "cubic metres", "cubic millimetres", "converting units", "choose the unit", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Volume: Missing Lengths and Problems — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/stack-and-fill/missing-lengths-and-problems.html",
+      ideas: ["prisms", "cylinder", "units"],
+      note: "Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: back from a volume to a height, a length, an area or the edge of a cube, the height of a cylinder from Medium and a radius at Spicy, a fish tank, a concrete slab, rain on a roof, a rock lowered into water, a carton of juice in a tray, a pool to fill, the same clay in another shape, which working, and spot the mistake. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "capacity", "missing length", "missing height", "cube root", "work backwards", "word problems", "fish tank", "concrete", "rainwater", "displacement", "litres", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Volume and Capacity: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html",
+      ideas: ["views", "prisms", "cylinder", "units"],
+      note: "Ten questions, Sweet to Spicy, from the other three Stack and Fill quizzes: views and prisms, cylinders and capacity, missing lengths and problems. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "volume", "capacity", "views", "prism", "cylinder", "litres", "converting units", "missing length", "revision", "stage 4"]
+    },
+    {
+      title: "Volume and Capacity — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/volume-and-capacity.html",
+      ideas: ["views", "prisms", "cylinder", "units"],
+      note: "Printable, Sweet to Spicy, from the Stack and Fill teaching tool, with an answer key and the working: name or draw the three views of a building of cubes, views from a plan, count the hidden cubes, build it from its views (not at Sweet), is every slice the same, layers and slices, prisms, cylinders, units of volume and capacity, how much does it hold, the missing length, in context (a fish tank, a slab, rain on a roof, with a box to sketch in), spot the mistake, doubled and reshaped, and fluency. Roll it: a hands-on page, two sheets of A4 paper rolled two ways; predict which tube holds more, check with rice, then work it out. A frame for every step at Sweet, named steps at Mild, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "volume", "capacity", "views", "front view", "top view", "cubes", "uniform cross-section", "prism", "cylinder", "litres", "converting units", "missing length", "hands-on", "make it", "rolled paper", "spot the mistake", "stage 4"]
     },
     {
       title: "Volume — Whole Topic Worksheet",
@@ -4104,6 +4208,22 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-LIN-C-01": [
     {
+      title: "One Triangle, Three Questions: Gradient, Midpoint and Distance",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
+      ideas: ["midpoint-gradient"],
+      note: "Two points, one right-angled triangle, three questions. How steep? Predict, go across, then up or down, and share the rise over the run: how much for every 1 across. Any triangle on the line gives the same gradient. Which ramp is steeper, and how many others are just as steep? Turn an interval from level to upright to see why one gradient is 0 and the other can’t be worked out. An access ramp, a roof and a hill on a contour map. Halfway? Click your guess, then half the run and half the rise, then the mean of the x’s and the mean of the y’s. Find the other end from the middle. How far? Squares on the sides, Pythagoras’ theorem, then swing the interval flat to check. Type your own two points and take them from tab to tab.",
+      tags: ["gradient", "slope", "midpoint", "distance between two points", "rise over run", "rise and run", "right-angled triangle", "interval", "coordinate geometry", "number plane", "positive gradient", "negative gradient", "zero gradient", "undefined gradient", "horizontal and vertical", "mean", "Pythagoras' theorem", "access ramp", "roof", "contour map", "predict first", "drag", "stage 5"]
+    },
+    {
+      title: "One Triangle, Three Questions (How far? tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=3",
+      ideas: ["distance"],
+      note: "The How far? tab of One Triangle, Three Questions. Predict the distance, draw the triangle, put a square on each side, use Pythagoras’ theorem, then swing the interval flat onto the grid to check the answer. Distances that are whole numbers and distances left as a square root. A drone and a delivery bike on a grid of streets; which of two points is closer to zero; every point that is the same distance from A makes a circle.",
+      tags: ["distance between two points", "length of an interval", "Pythagoras' theorem", "right-angled triangle", "squares on the sides", "surds", "square roots", "number plane", "same distance from a point", "circle", "streets", "drone", "predict first", "stage 5"]
+    },
+    {
       title: "Linear Relationships A: Midpoint, Gradient and Distance",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/algebra/linear-relationships-a.html",
@@ -4171,6 +4291,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-LIN-P-01": [
+    {
+      title: "One Triangle, Three Questions (With formulas tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=4",
+      ideas: ["midpoint-gradient-formulas", "distance-formula"],
+      note: "The With formulas tab of One Triangle, Three Questions (Path). The points become (x₁, y₁) and (x₂, y₂) on the same triangle, so each formula is read from the picture: the gradient is rise ÷ run, the midpoint is two means, the distance is Pythagoras’ theorem. All three on one pair of points, or one at a time, choosing the formula first. Does it matter which point is number 1? Swap them and see. Type your own points.",
+      tags: ["gradient formula", "midpoint formula", "distance formula", "coordinate geometry formulas", "x1 y1 x2 y2", "subscripts", "which formula", "swap the points", "number plane", "stage 5", "path"]
+    },
     {
       title: "Linear Relationships C: Coordinate Geometry and Transformations",
       kind: "Student quiz",

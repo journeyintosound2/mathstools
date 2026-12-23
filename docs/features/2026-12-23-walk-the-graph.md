@@ -64,6 +64,11 @@ Every set of four is four different pictures (checked for 10,000 walks).
   width; the large title on the page shows.
 - **A line that runs into a number on the axis** can make 2 look like −2. `ynumS` in `tools/relate/graph.js` picks the number out as a pill instead.
 
+## Added with Phase 2 (same day)
+
+A lesson plan, `walk-the-graph/lesson-plan.html`: one page that starts with a real walk along a 10 m line, and a student sheet (in the Explore menu under Teach it). And at 1024 × 768 with
+large text the height label of a step could be cut off: fixed. See `2026-12-23-one-triangle-three-questions.md`.
+
 ## Checked
 
 Makers in Node: 6,000 walks and 4,000 typed walks (four different graphs each time), 5,000 trips (every corner on the grid, every crossing at a friendly time and place),

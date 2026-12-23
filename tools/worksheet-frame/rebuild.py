@@ -71,6 +71,7 @@ MAP = {
   'volume-of-composite-solids': ('worksheet-creators/stage-5/measurement-space/volume-of-composite-solids.html', 'vcs'),
   'pyramids-cones-and-spheres': ('worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html', 'pcs'),
   'volume-of-pyramids-cones-and-spheres': ('worksheet-creators/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres.html', 'vpc'),
+  'volume-and-capacity': ('worksheet-creators/stage-4/measurement-space/volume-and-capacity.html', 'vac'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

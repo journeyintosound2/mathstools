@@ -121,6 +121,22 @@ export const MMT_TOOLS = Object.freeze([
     notes: "NEW 2026-11-16 on the triangle quiz pattern (engine online-quizzes/stage-4/measurement-space/area-of-a-trapezium-quiz/quiz.js). 10 questions, ONE answer each. Sweet/Mild: the panel is the teaching tool's model (Average base or Two copies, student can switch), stepped with Show me, never marked, never showing the answer. Medium/Spicy: plain diagram, sloping-side distractors, turned trapeziums, halves; Spicy missing height or parallel side. Only the FIRST check scores. types[]: trap-avg/trap-para/trap-area/trap-missing/trap-mistake as right/total + level:x. No typed answers saved. masteryTopic area-of-a-trapezium.",
   },
   {
+    toolId: "area-of-a-circle-quiz", title: "Area of a Circle — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "area-of-a-circle-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic area-of-a-circle. Ten questions, Sweet to Spicy, from the teaching tool: the slices that make a rectangle, the circle as a bit more than three squares on its radius, the area from the radius or the diameter, semicircles, quarter circles and sectors, which working, spot the mistake, which pizza is bigger, rings and cut-outs, back from the area to the radius, and problems. Decimals, with some exact answers in terms of π at Spicy only. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed is saved. Built by tools/measurement-quiz/build.py."
+  },
+  {
+    toolId: "unit-conversion-quiz", title: "Unit Conversion — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "unit-conversion-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/unit-conversion.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LEN-C-01, MA4-RAT-C-01, MA4-ARE-C-01 (units of area); Sweet suits MA3-GM-02, MA3-NSM-01 and MA3-3DS-02. masteryTopic unit-conversion. Ten questions, Sweet to Spicy, from the double number line: how many in one, to a smaller unit and to a bigger one, multiply or divide, put an amount on the number line (click, drag or arrow keys), choose the unit that makes sense, compare amounts, two units together, spot the mistake, and problems. Length, mass and capacity; units of area (m², cm², mm² and hectares) at Spicy only. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed is saved. Built by tools/measurement-quiz/build.py."
+  },
+  {
     toolId: "circumference-quiz", title: "Circumference and Sectors — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "circumference-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
@@ -452,6 +468,38 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-4/measurement-space/area.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "Whole-topic quiz (Basic + Expected), shared engine online-quizzes/stage-4/topic-quiz/. masteryTopic 'area'.",
+  },
+  {
+    toolId: "stack-and-fill-views-and-prisms-quiz", title: "Volume: Views and Prisms — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "stack-and-fill-views-and-prisms-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/stack-and-fill/views-and-prisms.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-VOL-C-01. masteryTopic stack-and-fill-views-and-prisms. Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: choose the front, right-hand or top view at Sweet and Mild, then draw it on squared paper from Medium (from the left and from behind at Spicy), views from a plan with the height of each stack, solids joined together, count the cubes and the hidden ones, build a solid from its three views, the most and the fewest cubes, which solids have the same slice all the way through, boxes in layers, triangular, trapezoidal, parallelogram and L-shaped prisms, which working, spot the mistake, and doubled lengths. At Sweet and Mild a prism starts on the solid: click its cross-section (a wrong side is refused with its reason), and the answer box opens; how many were right first time is recorded as faces:n/m, never scored. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "stack-and-fill-cylinders-and-capacity-quiz", title: "Volume: Cylinders and Capacity — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "stack-and-fill-cylinders-and-capacity-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/stack-and-fill/cylinders-and-capacity.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-VOL-C-01. masteryTopic stack-and-fill-cylinders-and-capacity. Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: how many boxes fill a cylinder, the area of the circle and then the volume, from the radius or the diameter, pipes, which of two cylinders holds more, one sheet of paper rolled two ways, cubic millimetres, centimetres and metres, millilitres, litres, kilolitres and megalitres, choose the unit that makes sense, which amount is the most, litres in a box or a can, glasses to fill and trips with a bucket, which working, and spot the mistake; some exact answers in terms of π at Spicy. At Sweet and Mild a prism starts on the solid: click its cross-section (a wrong side is refused with its reason), and the answer box opens; how many were right first time is recorded as faces:n/m, never scored. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "stack-and-fill-missing-lengths-and-problems-quiz", title: "Volume: Missing Lengths and Problems — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "stack-and-fill-missing-lengths-and-problems-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/stack-and-fill/missing-lengths-and-problems.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-VOL-C-01. masteryTopic stack-and-fill-missing-lengths-and-problems. Ten questions, Sweet to Spicy, from the Stack and Fill teaching tool: back from a volume to a height, a length, an area or the edge of a cube, the height of a cylinder from Medium and a radius at Spicy, a fish tank, a concrete slab, rain on a roof, a rock lowered into water, a carton of juice in a tray, a pool to fill, the same clay in another shape, which working, and spot the mistake. At Sweet and Mild a prism starts on the solid: click its cross-section (a wrong side is refused with its reason), and the answer box opens; how many were right first time is recorded as faces:n/m, never scored. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "stack-and-fill-mixed-quiz", title: "Volume and Capacity: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "stack-and-fill-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-VOL-C-01. masteryTopic stack-and-fill-mixed. Ten questions, Sweet to Spicy, from the other three Stack and Fill quizzes: views and prisms, cylinders and capacity, missing lengths and problems. At Sweet and Mild a prism starts on the solid: click its cross-section (a wrong side is refused with its reason), and the answer box opens; how many were right first time is recorded as faces:n/m, never scored. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed or drawn is saved."
   },
   {
     toolId: "volume-quiz", title: "Volume — Student Quiz", category: "Quiz",
