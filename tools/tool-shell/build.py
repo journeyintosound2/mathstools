@@ -1,6 +1,10 @@
 import sys, re
 src, out = sys.argv[1], sys.argv[2]
 t = open(src).read()
+# Parts shared by a series of tools (2026-12-23): /*@INC relate/stage.js@*/ or <!--@INC relate/side.html@-->, paths from tools/.
+# A source without these marks is built exactly as before.
+def _inc(m): return open('../' + (m.group(1) or m.group(2))).read().rstrip('\n')
+for _ in range(4): t = re.sub(r'/\*@INC ([\w./-]+)@\*/|<!--@INC ([\w./-]+)@-->', _inc, t)
 css = open('./shell.css').read()
 js = open('./shell.js').read()
 HEAD = '''<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->

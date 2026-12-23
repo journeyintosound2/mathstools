@@ -5845,7 +5845,10 @@ function vMis(level){
   const whyLine = h => `<div class="keyWhy ind">${h}</div>`;
   /* the scaffold for this question: 0 the fullest (Sweet), 3 lines only */
   const lvl = q0 => OPTS.space === "lines" ? 3 : OPTS.space === "full" ? Math.min(1, LVI[q0.level]) : LVI[q0.level];
-  function card(q0, n, o, key){
+  /* The paper is measured, then drawn. A card is made once for each set of options, so a shuffled bank (or a figure drawn when
+     the card is) can't come out a line taller the second time. */
+  function card(q0, n, o, key){ const M = q0.made || (q0.made = {}), id = JSON.stringify([n, !!key, o]); return M[id] || (M[id] = cardNow(q0, n, o, key)); }
+  function cardNow(q0, n, o, key){
     const L = lvl(q0);
     const answer = key ? keyLine(q0.key) + (q0.why ? whyLine(q0.why) : "") : (q0.ans ? q0.ans(L) : PLINE("Answer:"));
     const kFig = key && q0.figKey ? q0.figKey : (typeof q0.fig === "function" ? q0.fig(L) : q0.fig);

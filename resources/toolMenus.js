@@ -98,7 +98,8 @@ window.MMT_SERIES = {
     "name": "Patterns to linear relationships",
     "tools": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
-      "/interactive-tools/stage-4/algebra/counting-strategies-linear/"
+      "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-5/algebra/walk-the-graph/"
     ]
   },
   "area": {
@@ -210,6 +211,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/cut-it-up/",
       "/interactive-tools/stage-5/measurement-space/open-it-out/",
       "/interactive-tools/stage-5/measurement-space/unroll-it/",
+      "/interactive-tools/stage-4/measurement-space/stack-and-fill/",
       "/interactive-tools/stage-5/measurement-space/layer-by-layer/",
       "/interactive-tools/stage-5/measurement-space/slant-heights/",
       "/interactive-tools/stage-5/measurement-space/one-third/"
@@ -235,6 +237,36 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/walk-the-graph/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      "/interactive-tools/stage-5/number/earning-money/",
+      "/interactive-tools/stage-5/number/income-tax/",
+      "/interactive-tools/stage-5/measurement-space/one-third/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-4/ratios-rates/ratios-and-rates.html",
+        "label": "Ratios and Rates quiz (Stage 4)",
+        "small": "Whole topic: choose the distance–time graph questions"
+      },
+      {
+        "href": "/worksheet-creators/stage-4/ratios-rates/ratios-and-rates/",
+        "label": "Ratios and Rates worksheet (Stage 4)",
+        "small": "Whole topic: read and draw distance–time graphs"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/stack-and-fill/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/one-third/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
@@ -1099,6 +1131,22 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/walk-the-graph/": {
+    "label": "Walk the Graph: What Graphs Say",
+    "small": "Walk a graph live, read a trip, fill a glass, and say what steep means: distance–time graphs and rates"
+  },
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4": {
+    "label": "Fill it",
+    "small": "Opens on the Fill it tab: MA5-RAT-P-02"
+  },
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": {
+    "label": "What does steep mean?",
+    "small": "Opens on that tab: MA5-LIN-C-02"
+  },
+  "/interactive-tools/stage-4/measurement-space/stack-and-fill/": {
+    "label": "Stack and Fill: Volume and Capacity",
+    "small": "Views, prisms, cylinders, litres and missing lengths"
+  },
   "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/pyramids-and-cones.html": {
     "label": "Pyramids and Cones",
     "small": "Click the height, then one third of the box or the can"

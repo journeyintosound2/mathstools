@@ -427,6 +427,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-exact-values.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-equations.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/stack-and-fill/": [],
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": [
     "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",

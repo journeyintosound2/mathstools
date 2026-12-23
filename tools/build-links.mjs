@@ -328,7 +328,8 @@ const MENU_CSS = `.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);righ
 .mmtlCur b{background:#15803d;color:#fff}
 .mmtlMenu .toolLink.mmtlAll{color:#1d4ed8}
 @media (max-width:760px){.dropMenu.mmtlMenu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:76vh;transform:none}}`;
-const FIT_CSS = `/* the topbar must stay one row: FIT_JS steps through these until nothing wraps */
+const FIT_CSS = `/* the topbar must stay one row: FIT_JS steps through these until nothing wraps, and the title never runs under a button (t2: the title on two lines) */
+@media (min-width:761px){html.mmtl-t2 .mmtTopTitle{white-space:normal;font-size:1rem;line-height:1.15;text-align:left;min-width:0;overflow:visible}html.mmtl-t2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-t2.mmtl-c5 .mmtTopTitle{font-size:.86rem}}
 html.mmtl-c1 .mmtlBtn .mmtlLong{display:none}
 @media (min-width:761px){html.mmtl-c2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-c2 .mmtTopTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 html.mmtl-c3 .mmtlBtn svg{display:none}
@@ -354,7 +355,9 @@ ${FIT_CSS}
 const FIT_JS = `<script>(function(){var PB=document.getElementById("practiseBtn")||document.getElementById("toolsBtn");if(!PB)return;
 var acts=PB.closest(".topActions")||(PB.parentElement&&PB.parentElement.parentElement),bar=acts&&acts.closest(".mmtTopbar,header"),H=document.documentElement,C=["mmtl-c1","mmtl-c2","mmtl-c3","mmtl-c4","mmtl-c5"];
 function wrapped(){var k=[].filter.call(acts.children,function(x){var r=x.getBoundingClientRect();return r.height>0&&r.width>0;});if(!k.length)return false;var t=Math.min.apply(null,k.map(function(x){return x.getBoundingClientRect().top;}));return k.some(function(x){return x.getBoundingClientRect().top>t+8;})||bar.scrollWidth>bar.clientWidth+1;}
-function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.forEach(function(c){H.classList.remove(c);});for(var i=0;i<C.length&&wrapped();i++)H.classList.add(C[i]);}
+function under(){var t=bar.querySelector(".mmtTopTitle");if(!t||innerWidth<=760)return false;var g=document.createRange();g.selectNodeContents(t);var a=g.getBoundingClientRect();if(!a.width)return false;return [].some.call(acts.children,function(x){var b=x.getBoundingClientRect();return b.width>0&&b.height>0&&b.left<a.right+4&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top;});}
+function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.contains("mmtl-t2")&&t.scrollHeight>2.6*parseFloat(getComputedStyle(t).lineHeight);}
+function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);})();</script>`;
 const toolJs = self => `<script>(function(){var pairs=[["practiseBtn","practiseMenu"]${self ? ',["toolsBtn","toolsMenu"]' : ""}];

@@ -3480,6 +3480,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "whole topic", "subset builder", "ratio", "rates", "scale", "speed", "distance-time", "best buy"]
     },
     {
+      title: "Walk the Graph: What Graphs Say",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      ideas: ["distance-time"],
+      note: "Five tabs. Walk it: watch a walk on a street from above, predict its distance–time graph, then turn the street on its end and see the graph draw as the walker goes. Match it: read a graph as a walk, then walk it live by dragging the walker or setting the speed, and find the graph that nobody could walk. Read the trip: bike, car and walking trips with stops, speeds, total distance and two travellers on one road, and the real splits of the 100 m world record. Fill it: a steady tap and eight glasses. What does steep mean? Rates from other subjects, and the tax graph. Wrong graphs come with what they would really mean: a map of the path, distance going up while standing still, a hill. Your own walk, trip, glass or graph.",
+      tags: ["distance-time graphs", "travel graphs", "motion graphs", "walk a graph", "match the graph", "speed", "average speed", "steepness", "gradient", "graph as a picture", "misconceptions", "predict first", "two travellers", "where the lines cross", "real data", "100 m sprint", "live", "drag", "stage 4", "stage 5"]
+    },
+    {
       title: "Unit Conversion \u2014 Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
@@ -3549,12 +3557,12 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-VOL-C-01": [
     {
-      title: "Layer by Layer: Volumes of Prisms and Cylinders",
+      title: "Stack and Fill: Volume and Capacity",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/measurement-space/layer-by-layer/?tab=1&stage=4",
-      ideas: ["prisms", "cylinder"],
-      note: "The Stage 4 version of the One layer tab: cover the base of a prism or a cylinder with cubes, one layer high, then stack the layers, so the volume is the area of the base times the height. Then three solids with different bases, the same base area and the same height: which holds the most? Doubling the height doubles the layers; doubling every length of the base makes each layer 4 times as big.",
-      tags: ["volume", "prism", "rectangular prism", "triangular prism", "cylinder", "V = Ah", "layers", "cubes", "area of the base", "stage 4"]
+      url: "/interactive-tools/stage-4/measurement-space/stack-and-fill/",
+      ideas: ["views", "prisms", "cylinder", "units"],
+      note: "Six tabs. Views: walk round a building of cubes, or prisms joined together, and each view (front, right-hand side, top) lifts off and lands on squared paper; find the hidden cubes and count the stacks; build a solid from its three views, with the most and the fewest cubes; click to build your own. Prisms: stack layers of cubes in a box, slice any prism into equal slices like a loaf of bread, lay one slice flat, and see two prisms join to make a simpler one; then test which solids can (and can't) be cut into slices that are all the same. Cylinders: how many boxes, radius by radius by height, fill the cylinder? Pour them: three and a bit, which is π; a prism with more and more sides; which cylinder holds more; one sheet of paper rolled two ways. Units: fill 1 cm³ with cubic millimetres and 1 m³ with cubic centimetres; zoom from 1 mL to 1 L to 1 kL to 1 ML, each cube ten times as long; choose a sensible unit. Missing length: work backwards from the volume to a height, a length, an area, the edge of a cube, or the height or radius of a cylinder. In context: a fish tank, a concrete slab with mixed units, rain on a roof, a rock lowered into water, milk poured into a tray, filling a pool. Your own on every tab.",
+      tags: ["volume", "capacity", "views", "front view", "side view", "top view", "plan", "isometric", "cubes", "hidden cubes", "prism", "rectangular prism", "triangular prism", "trapezoidal prism", "L-shaped prism", "uniform cross-section", "slices", "layers", "V = Ah", "cylinder", "πr²h", "cubic centimetres", "cubic metres", "cubic millimetres", "millilitres", "litres", "kilolitres", "megalitres", "converting units", "missing length", "cube root", "fish tank", "rainwater", "displacement", "stage 4"]
     },
     {
       title: "Volume — Whole Topic Worksheet",
@@ -4138,6 +4146,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-LIN-C-02": [
     {
+      title: "Walk the Graph: What Graphs Say (What does steep mean? tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5",
+      ideas: ["gradient-intercept"],
+      note: "The What does steep mean? tab of Walk the Graph: linear relationships from work, science, PDHPE, geography, technology and music. Go across, then up, and share it equally: $28 for every hour, 130 beats for every minute, 4 degrees for every minute. Any triangle on the line gives the same answer, and the answer has its own units. What would a steeper line mean? Drag the line to change the rate, make it flat or turn it down. Then two graphs with different scales, where the steeper-looking line has the smaller rate.",
+      tags: ["gradient", "steepness", "rate", "for every one", "unit rate", "linear relationships", "real-life contexts", "interpret the gradient", "units of the gradient", "scale", "misleading scale", "other subjects", "science", "PDHPE", "geography", "music", "pay", "stage 5"]
+    },
+    {
       title: "Linear Relationships B: Gradient–Intercept Form",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/algebra/linear-relationships-b.html",
@@ -4253,6 +4269,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-RAT-P-02": [
+    {
+      title: "Walk the Graph: What Graphs Say (Fill it tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "The Fill it tab of Walk the Graph. A tap runs at a steady rate into a tumbler, a cone, a bottle, a flask or a round vase. Predict the graph of the water's height, watch each second's slice, and say why a narrow part makes a steep part. Then the other way: which glass has this graph? At the end drag the sides of a glass and watch its graph change. The Walk it tab has walks that get faster and faster or slower and slower, and What does steep mean? has the tax graph: three straight pieces, three rates.",
+      tags: ["rates of change", "constant rate", "variable rate", "filling containers", "fill the glass", "water height graph", "which container", "cone", "shape of a graph", "sketching graphs", "faster and faster", "predict first", "tax brackets", "stage 5", "path"]
+    },
     {
       title: "Variation and Rates of Change B: Rates of Change",
       kind: "Student quiz",
