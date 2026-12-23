@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "bf7887348d",
+ "version": "7e9feb2c59",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -926,12 +926,14 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/look-up-look-down/index.html",
   "interactive-tools/stage-5/measurement-space/one-ratio-two-angles/index.html",
   "interactive-tools/stage-5/measurement-space/open-it-out/index.html",
+  "interactive-tools/stage-5/measurement-space/prove-it-in-circles/index.html",
   "interactive-tools/stage-5/measurement-space/prove-it/index.html",
   "interactive-tools/stage-5/measurement-space/rounding-significant-figures/index.html",
   "interactive-tools/stage-5/measurement-space/same-angle-same-shape/index.html",
   "interactive-tools/stage-5/measurement-space/same-product/index.html",
   "interactive-tools/stage-5/measurement-space/same-shape-any-size/index.html",
   "interactive-tools/stage-5/measurement-space/scientific-notation/index.html",
+  "interactive-tools/stage-5/measurement-space/slant-heights/index.html",
   "interactive-tools/stage-5/measurement-space/square-sum-chain/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/index.html",
   "interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/lesson-plan.html",

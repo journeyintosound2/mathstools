@@ -50,6 +50,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/composite-solids-and-capacity.html",
     "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/mixed.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/slant-heights/": [],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"

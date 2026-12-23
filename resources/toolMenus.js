@@ -210,7 +210,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/cut-it-up/",
       "/interactive-tools/stage-5/measurement-space/open-it-out/",
       "/interactive-tools/stage-5/measurement-space/unroll-it/",
-      "/interactive-tools/stage-5/measurement-space/layer-by-layer/"
+      "/interactive-tools/stage-5/measurement-space/layer-by-layer/",
+      "/interactive-tools/stage-5/measurement-space/slant-heights/"
     ]
   },
   "circle-geometry": {
@@ -219,7 +220,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/find-the-centre/",
       "/interactive-tools/stage-5/measurement-space/follow-the-arc/",
       "/interactive-tools/stage-5/measurement-space/just-touching/",
-      "/interactive-tools/stage-5/measurement-space/same-product/"
+      "/interactive-tools/stage-5/measurement-space/same-product/",
+      "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/"
     ]
   },
   "multistage": {
@@ -232,6 +234,22 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/prove-it/",
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/slant-heights/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/same-product/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
@@ -1071,6 +1089,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/": {
+    "label": "Prove It in Circles: Circle Theorems",
+    "small": "What should I draw in? Write fifteen proofs line by line, see which theorem rests on which, and spot the flaw"
+  },
+  "/interactive-tools/stage-5/measurement-space/slant-heights/": {
+    "label": "Slant Heights: Pyramids, Cones and Spheres",
+    "small": "Which height? Open a cone flat, push a sphere onto its can, paint a silo"
+  },
   "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents.html": {
     "label": "Tangents",
     "small": "A tangent and its radius, two tangents from a point, circles that cross or touch"

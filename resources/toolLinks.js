@@ -4752,6 +4752,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-ARE-P-01": [
     {
+      title: "Slant Heights: Pyramids, Cones and Spheres",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/slant-heights/",
+      ideas: ["surface-areas"],
+      note: "Five tabs. Which height?: click the slant height, tell the perpendicular height, slant height and slant edge apart, lift the right triangle out of the solid and use Pythagoras any way round, then drag the apex. Pyramids: open one into its net, add the faces, then put the triangles in a row for half of the perimeter times the slant height; a rectangular pyramid (harder) has two slant heights, so the row doesn't work. More and more sides turn a pyramid into a cone. Cones: cut a cone and open it flat into a sector that never stretches; its radius is the slant height and its arc is once around the base, so the curved surface is πrl; or cut it into slices. Spheres: put a sphere in a can, compare one thin band at every level, push the bands onto the can and open it: 4πr². In context: a grain silo, tent, hut roof, party hat, glass dome, gas tank, buoy, bead and trophy base; choose which surfaces are covered, pull the solid apart to see what is hidden, then find the area and the litres of paint. Your own solids and your own silo. Answers in terms of π, as decimals, or both.",
+      tags: ["pyramid", "square pyramid", "rectangular pyramid", "right pyramid", "cone", "right cone", "sphere", "hemisphere", "half sphere", "slant height", "perpendicular height", "slant edge", "apex", "surface area", "net of a pyramid", "net of a cone", "sector", "πrl", "4πr²", "Pythagoras", "composite solids", "silo", "tent", "dome", "paint", "in terms of π", "exact", "calculator", "stage 5", "path"]
+    },
+    {
       title: "Area and Surface Area B: Pyramids, Cones and Spheres",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-b.html",
@@ -5211,6 +5219,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["tangent-secant", "angle-chord"],
       note: "Printable, Sweet to Spicy, from the Just Touching and Same Product teaching tools, with an answer key that writes every step and its reason: angles with two tangents, tangent lengths and a triangle round a circle, which segment, the angle in the alternate segment, circles that cross, circles that touch, measure it with a ruler, which equation, chords that cross, two secants, a tangent and a secant, angles and lengths with x, seven fill-the-gap proofs, always, sometimes or never, spot the mistake, construct the tangents with a compass, and fluency. A value, then its reason, one step at a time: a bank of reasons at Sweet and Mild, each step named at Medium, ruled lines at Spicy. For lengths, students circle the right equation at Sweet and Mild and write it from Medium. Buttons choose the sections for one lesson.",
       tags: ["worksheet generator", "printable", "circle geometry", "tangents", "alternate segment", "intersecting chords", "secants", "tangent and secant", "circles that touch", "common chord", "construct a tangent", "compass", "fill the gap proof", "proof", "reasons", "linear equations", "quadratic equations", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Prove It in Circles: Circle Theorems",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/",
+      ideas: ["angle-chord", "tangent-secant"],
+      note: "Five tabs. What to draw in: choose the line that would help, try a wrong one, and see what each gives. Prove a theorem: write the proofs of fifteen circle theorems one line at a time, choosing a reason for each; a proof uses only the theorems proved before it (a setting unlocks the rest), and a theorem wall shows which rests on which. Which theorem? Five quick figures, and one is a trap. Solve and prove: ten problems to prove, with a number first and then with x. Spot the flaw: twenty proofs with one bad line, from a wrong reason at Sweet to a circular argument at Spicy. At the end of every proof the points can be dragged, and the result stays true.",
+      tags: ["circle geometry", "circle theorems", "proof", "formal proof", "reasons", "construction lines", "what to draw in", "order of theorems", "circular argument", "spot the flaw", "spot the mistake", "which theorem", "angle at the centre", "angle in a semicircle", "same arc", "cyclic quadrilateral", "alternate segment", "tangents", "intersecting chords", "secants", "congruent triangles", "similar triangles", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",
