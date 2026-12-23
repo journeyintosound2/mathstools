@@ -2608,6 +2608,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-DAT-C-01": [
     {
+      title: "What Does the Graph Say? Reading and Questioning Graphs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/",
+      ideas: ["interpret"],
+      note: "Four tabs. Read it: eight kinds of graph; read the title, labels and source first, then one value, compare two, add them up, and estimate between readings; tap the graph to answer. What can we say?: statements that are true, false or impossible to tell from the graph, with the evidence tapped on the graph or what we would need to know. What comes next?: find the pattern (steady, levelling off, repeating, none), drag a range for the next reading, see what happened, then ask how far the pattern can be trusted. Is it fair?: seven ways a made-up graph misleads (axis not from 0, uneven numbers or times, pictures that grow both ways, tilted sector graph, scale too high, missing data); see the trick, fix it, write a fair headline. Type your own data (it stays on this computer).",
+      tags: ["data", "graphs", "read a graph", "interpret", "reading graphs", "column graph", "pictogram", "sector graph", "divided bar graph", "dot plot", "stem-and-leaf plot", "histogram", "line graph", "true false can't tell", "conclusions", "evidence", "prediction", "trend", "pattern", "range", "misleading graphs", "axis", "scale", "fair", "headline", "stage 4"]
+    },
+    {
       title: "What Kind of Data? Classify It, Then Choose a Graph",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/",
@@ -3813,6 +3821,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["interactive", "teaching tool", "compound interest", "depreciation", "exponential growth", "exponential decay", "multiplier", "repeated multiplication", "interest on interest", "simple and compound", "compounding period", "per annum", "quarterly", "monthly", "table of values", "curve", "non-linear", "A = P(1 + R)^n", "doubling time", "working backwards", "stage 5"]
     },
     {
+      title: "Add or Multiply? ($1,000, two ways tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=5",
+      ideas: ["compound-depreciation"],
+      note: "The $1,000, two ways tab of Add or Multiply? The same percentage, of the first amount or of what is there now: simple interest is a line, compound interest a curve. How much does the second account add in year 2, and why? Predict 20 years, write both equations, find when it doubles. What is the car worth? takes the same percentage off two ways, and one of them reaches $0. For the full step-by-step working, use Compound Interest and Depreciation.",
+      tags: ["simple interest", "compound interest", "linear and exponential", "depreciation", "percentage increase", "percentage decrease", "interest on interest", "value of a car", "multiplier", "y = 1000 × 1.1^x", "predict first", "stage 5"]
+    },
+    {
       title: "Compound Interest and Depreciation — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/compound-interest.html",
@@ -4565,6 +4581,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "quadratics", "exponentials", "tables of values"]
     },
     {
+      title: "Add or Multiply? (y = aˣ tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4",
+      ideas: ["connections"],
+      note: "The y = aˣ tab of Add or Multiply? Each step across multiplies by a, and the same rule taken backwards gives a⁰ = 1 and a⁻¹ = 1/a, so the table, the index laws and the graph say one thing. Fill in the gaps to make a curve, zoom in on the end that never reaches the x-axis, then go to x = 20 where 2ˣ passes a million. A base less than 1 is a reflection in the y-axis. Two bases compared, and 2x, x² and 2ˣ on the same axes.",
+      tags: ["exponential", "y = 2^x", "y = a^x", "graph of an exponential", "table of values", "asymptote", "zero index", "negative index", "index laws", "reflection in the y-axis", "linear quadratic exponential", "predict first", "stage 5"]
+    },
+    {
       title: "Where the Two Sides Meet (How many? tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/?tab=4",
@@ -4597,6 +4621,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/non-linear-relationships-b/",
       note: "Core outcome. Covers graph and examine quadratic relationships; graph and examine exponential relationships; distinguish between linear, quadratic and exponential relationships by examining their graphical representations. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "parabolas", "exponential graphs"]
+    },
+    {
+      title: "Add or Multiply? Linear and Exponential",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/add-or-multiply/",
+      ideas: ["exponential", "distinguish"],
+      note: "One jar gets $100 every week. The other starts with 1 cent and doubles. The class votes before there are any numbers, sees the first ten weeks, and votes again. Every relationship is a row of bars whose tops become its graph, so adding the same step makes a line and multiplying by the same number makes a curve. Which is it? takes twelve lists from other subjects (bacteria, the note A, a taxi, a candle, a falling stone) and checks the steps and the multipliers. Doubling and halving: any 20 minutes doubles it, 10 doublings are about 1,000 times, half-life, folding paper, and the pond that is half full the day before. y = aˣ: from a table to a curve, why a⁰ = 1, the asymptote, a base less than 1. $1,000, two ways: simple and compound interest, and what a car is worth. Type your own.",
+      tags: ["exponential", "exponential growth", "exponential decay", "linear or exponential", "linear quadratic exponential", "doubling", "halving", "half-life", "doubling time", "percentage growth", "asymptote", "y = 2^x", "graph of a power", "table of values", "first differences", "common ratio", "compound interest", "depreciation", "bacteria", "spreading news", "lily pond", "paper folding", "iodine-131", "caffeine", "notice and wonder", "class vote", "predict first", "type your own", "other subjects", "science", "commerce", "geography", "music", "PDHPE", "media", "stage 5"]
     },
     {
       title: "Grapher",

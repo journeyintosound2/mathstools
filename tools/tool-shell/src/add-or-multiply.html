@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Add or Multiply? Linear and Exponential | Mills Maths Tools</title>
+  <meta name="description" content="Two ways to grow. One jar gets $100 every week. The other starts with 1 cent and doubles every week. Vote, then watch the bars. See when multiplying goes past adding, test a list of numbers to find out what stays the same, slide a doubling window along a curve, build the graph of y = a to the power x, and compare simple and compound interest as a line and a curve." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+
+    /* ================= Add or Multiply? (2026-12-24) ================= */
+    .eqn{ font-family:var(--mathFont); font-weight:700; padding-right:.07em; } .eqn .lv, sup .lv{ font-size:1em; }
+    .cA{ color:var(--step); } .cB{ color:var(--times); } .lt{ color:var(--muted); }
+    .sayT .eqn, .ovChip .eqn, .vSay .eqn, .vHead .eqn{ font-size:1.16em; } .qSlot .eqn{ font-size:1.08em; } .sayT small{ font-size:.82em; color:var(--muted); font-weight:800; }
+    .bigN{ white-space:nowrap; } .bigN.sm{ font-size:1.3em; } .eqn sup{ font-size:.7em; margin-right:.1em; }
+    /* side by side: when, A, B */
+    .cmp, .ladder{ border-collapse:collapse; margin:0 auto; font-family:var(--mathFont); font-weight:700; font-size:.92em; line-height:1.2; } .cmp th{ font:900 .62em/1.2 var(--uiFont); color:var(--muted); padding:.1em .75em .35em; } .cmp th.cA, .cmp th.cB{ font-size:.8em; } .cmp th sup{ font-size:.82em; } .cmp th.cA{ color:var(--step); } .cmp th.cB, .cmp th.cTimes{ color:var(--times); } .cmp th.cT{ color:var(--teal); } .cmp th.cStep{ color:var(--step); }
+    .cmp td{ border-top:1px solid #e2e8f0; padding:.2em .75em; text-align:center; white-space:nowrap; } .cmp td:first-child{ color:var(--muted); } .cmp tr.on td{ background:#f5f3ff; }
+    .ladder td{ padding:.2em .28em; text-align:left; height:1.7em; } .ladder td:first-child{ text-align:right; }
+    /* hands up */
+    .hands{ display:flex; align-items:center; gap:.32em; margin:.34em 0; padding:.32em .45em; border-radius:.9em; border:1.5px solid #fdba74; background:#fff7ed; } .hands.hB{ border-color:#c4b5fd; background:#f5f3ff; } .hands > b{ font:900 1.35em/1 var(--uiFont); color:var(--step); width:1em; } .hands.hB > b{ color:var(--times); }
+    .hands span{ font:700 1.45em/1 var(--mathFont); min-width:1.5em; text-align:center; flex:1 1 auto; } .hands button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:.7em; min-width:2.2em; height:2.2em; padding:0 .3em; font:900 1em/1 var(--uiFont); color:var(--line); cursor:pointer; touch-action:manipulation; } .hands button:hover:not(:disabled){ border-color:var(--acc); background:var(--accF); } .hands button:disabled{ opacity:.4; cursor:not-allowed; } .hands button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    /* the two offers on the question card */
+    .offers{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; text-align:left; } .offers > div{ border:2px solid #fdba74; background:#fff7ed; border-radius:18px; padding:12px 16px 14px; display:flex; flex-direction:column; gap:3px; font-size:clamp(1rem,1.9vw,1.24rem); line-height:1.32; } .offers .oB{ border-color:#c4b5fd; background:#f5f3ff; } .offers b{ font-size:1.7em; line-height:1.1; color:var(--step); } .offers .oB b{ color:var(--times); } .qSlot .offers{ margin-top:14px; } .qSlot > .offers:first-child{ margin-top:0; }
+    .qSay{ display:block; } .qList{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px; } .qList b{ font-family:var(--mathFont); font-weight:700; font-size:1.2em; background:#f1f5f9; border:1.5px solid var(--border); border-radius:14px; padding:.16em .62em; } .qList b.dots{ background:none; border:none; padding:.16em .1em; color:var(--muted); }
+    @media (max-width:760px){ .ovCard .mystL{ display:grid; grid-template-columns:1fr 1.15fr 1.3fr; } .ovCard .mystL .ovChip{ font-size:min(.86em,3.5vw); padding:.6em .3em; justify-content:center; text-align:center; } }
+    .stepr{ display:flex; align-items:center; gap:.4em; margin:.5em 0 .4em; font-weight:850; font-size:.95em; color:var(--line); } .stepr span{ flex:1 1 auto; min-width:0; line-height:1.2; } .stepr b{ font-family:var(--mathFont); font-size:1.24em; min-width:2.1em; text-align:center; white-space:nowrap; } .stepr span b{ font:inherit; min-width:0; }
+    .stepr button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:.7em; width:2.1em; height:2.1em; font:900 1.05em/1 var(--uiFont); color:var(--line); cursor:pointer; flex:0 0 auto; touch-action:manipulation; } .stepr button:hover:not(:disabled){ border-color:var(--acc); background:var(--accF); color:var(--accD); } .stepr button:disabled{ opacity:.4; cursor:not-allowed; } .stepr button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .met{ margin-top:.6em; font-weight:800; font-size:.86em; color:var(--muted); line-height:1.35; } .met a{ color:var(--blue-dark); }
+    .grid2{ border-collapse:collapse; width:100%; font-family:var(--mathFont); font-weight:700; } .grid2 td{ border-top:1px solid #e2e8f0; text-align:center; padding:.24em .3em; } .grid2 tr.top td{ background:#f5f3ff; }
+    .ownGrid .two{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .ovCard .tiles b{ font-size:1.16em; }
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; } .app.tightA .modeBtn{ font-size:.68rem; line-height:1.15; padding:6px 1px; } .offers{ gap:8px; } .offers > div{ padding:9px 11px 11px; } }
+    @media (max-width:700px){ .ovCard{ padding:.55em .7em; } .ovCard .vSay{ margin-top:.45em; padding:.42em .65em; } .ovCard .ovBtns{ margin-top:.45em; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Add or Multiply?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="k1Row"><span>Questions</span>
+              <select id="k1Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="jars">Two jars of money</option><option value="tell">Spreading the word</option><option value="fans">New followers</option><option value="train">Two training plans</option><option value="pay">Two pay rises</option></select></label>
+            <label class="selRow" id="k2Row"><span>Questions</span>
+              <select id="k2Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="add">Adding</option><option value="mul">Multiplying</option><option value="oth">Something else</option><option value="down">Going down</option><option value="none">Numbers only</option></select></label>
+            <label class="selRow" id="k3Row"><span>Questions</span>
+              <select id="k3Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="double">Doubling</option><option value="pond">The pond puzzle</option><option value="fold">Folding paper</option><option value="half">Halving</option></select></label>
+            <label class="selRow" id="k4Row"><span>Questions</span>
+              <select id="k4Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="one">A base more than 1</option><option value="turn">A base less than 1</option><option value="two">Two bases</option><option value="three">2x, x² and 2ˣ</option></select></label>
+            <label class="selRow" id="k5Row"><span>Questions</span>
+              <select id="k5Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="save">Simple and compound interest</option><option value="lose">What is the car worth?</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="voteRow"><input type="checkbox" id="voteToggle"><span class="track"></span><span>The class votes</span></label>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>One more question at the end</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Two offers (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-5M11 21v-9M17 21V9" stroke-width="3" opacity=".5"/><path d="M8 21v-1.500M14 21v-5M20 21V3" stroke-width="3"/></svg></span>
+              <span class="txt">Two offers<small>add or multiply</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Which is it? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5M6.500 2.500v5M15 3l5 4.500M20 3l-5 4.500"/><path d="M8.500 13.500a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300"/><circle cx="12" cy="21.800" r=".9" fill="currentColor"/></svg></span>
+              <span class="txt">Which is it?<small>test the numbers</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Doubling and halving (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M6 18c6-.5 10-3.500 12-13"/><path d="M10 20v-4M15 20v-9" stroke-dasharray="2.500 2.500"/></svg></span>
+              <span class="txt">Doubling<small>and halving</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="y = aˣ (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 19h18" opacity=".5"/><path d="M3 17.500c7-.3 12-2.500 15-13.500"/><circle cx="12" cy="14.800" r="1.900" fill="currentColor"/></svg></span>
+              <span class="txt">y = a<sup>x</sup><small>build the graph</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="$1,000, two ways (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 16L20 9" opacity=".55"/><path d="M4 16c7-1.500 11-4.500 14-12"/></svg></span>
+              <span class="txt">$1,000<small>two ways</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/grow.js@*/
+
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.addMultiply.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Two offers", 2:"Which is it?", 3:"Doubling and halving", 4:"y = aˣ", 5:"$1,000, two ways" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", vote:true, pred:true, what:true };
+  const TL = p => "../../../../interactive-tools/" + p + "/";
+  const x_ = LV("x"), y_ = LV("y"), a_ = LV("a");
+
+  /* ---------------- tab 1: one adds, the other multiplies ----------------
+     mk → [A, B] (each time with other numbers) · E the first look · N the end · a, b the two offers, in a few short lines · F the step for What if…? · end what the numbers say about the model */
+  const OFFER = {
+    jars:{ sub:"Commerce", t:"Two jars", ask:"Which jar would you choose?", th:"jar", x:{ one:"week", u:"weeks", U:"Week", xt:"weeks" }, y:{ $:1, n:"money in the jar" }, E:10, N:26, F:10,
+      mk:() => [ADD(0, pick([100, 100, 200])), MUL(.01, 2)], open:"You can open it after 26 weeks.",
+      a:(A) => ["It starts empty.", `${money(A.m)} goes in every week.`], b:() => ["It starts with 1 cent.", "The money in it doubles every week."],
+      end:"Nobody could keep that up. By week 40, Jar B would need more than ten billion dollars." },
+    tell:{ sub:"Media", t:"Spreading the word", ask:"Which way tells more people?", th:"way", x:{ one:"hour", u:"hours", U:"Hour", xt:"hours" }, y:{ n:"people who know", s:"people", dp:0 }, E:3, N:12, F:10,
+      mk:() => [ADD(1, 10), MUL(1, 2)], open:"You have 12 hours.",
+      a:() => ["One person knows some news.", "That person tells 10 more people every hour."], b:() => ["One person knows some news.", "Everyone who knows tells 1 more person every hour."],
+      end:"By hour 33 that is more than everyone on Earth. Real news runs out of people who haven’t heard it." },
+    fans:{ sub:"Media", t:"New followers", ask:"Which account would you choose?", th:"account", x:{ one:"day", u:"days", U:"Day", xt:"days" }, y:{ n:"followers", s:"followers", dp:0 }, E:5, N:12, F:10,
+      mk:() => [ADD(0, 500), MUL(10, 2)], open:"You keep the followers you have after 12 days.",
+      a:() => ["It starts with no followers.", "It gains 500 every day."], b:() => ["It starts with 10 followers.", "The number doubles every day."],
+      end:"By day 30 that is more followers than there are people on Earth. The doubling has to stop." },
+    train:{ sub:"PDHPE", t:"Two training plans", ask:"Which plan ends with the longer week?", th:"plan", x:{ one:"week", u:"weeks", U:"Week", xt:"weeks" }, y:{ n:"distance each week", s:"km", dp:1 }, E:8, N:26, F:2,
+      mk:() => [ADD(5, 1), MUL(5, 1.1)], open:"Each plan goes for 26 weeks.",
+      a:() => ["You run 5 km a week now.", "Run 1 km more every week."], b:() => ["You run 5 km a week now.", "Run 10% more every week."],
+      end:"By week 52 that would be about 710 km a week. No runner can do that: the model stops matching the story long before then." },
+    pay:{ sub:"Commerce", t:"Two pay rises", ask:"Which pay deal would you choose?", th:"deal", x:{ one:"year", u:"years", U:"Year", xt:"years" }, y:{ $:1, r:1, n:"pay for the year" }, E:4, N:30, F:2,
+      mk:() => [ADD(50000, 3000), MUL(50000, 1.05)], open:"You will work there for 30 years.",
+      a:() => ["Start on $50,000 a year.", "Your pay goes up $3,000 every year."], b:() => ["Start on $50,000 a year.", "Your pay goes up 5% every year."],
+      end:"5% of a bigger pay is a bigger rise. But few jobs pay 5% more every year for 30 years." }
+  };
+
+  /* ---------------- tab 2: a list of numbers ---------------- */
+  /* t: add, mul or oth (something else) · ys the numbers · x, y what they count · say the story · nx words for "the next one" */
+  const LISTS = {
+    taxi:{ t:"add", sub:"Everyday", ti:"A taxi", say:"The cost of a taxi trip, kilometre by kilometre.", x:"km", y:"cost ($)", mk:() => ADD(pick([4, 5]), pick([2, 3])), n:6 },
+    candle:{ t:"add", sub:"Science", ti:"A candle", say:"The height of a candle, hour by hour.", x:"hours", y:"height (cm)", mk:() => ADD(...pick([[16, -2], [24, -3], [20, -3]])), n:6 },
+    seats:{ t:"add", sub:"Drama", ti:"Rows of seats", say:"The number of seats in each row of a theatre, going back from the front row.", x:"rows back", y:"seats", mk:() => ADD(pick([12, 14, 16]), pick([2, 3])), n:6 },
+    cells:{ t:"mul", sub:"Science", ti:"Bacteria", say:"The number of bacteria on a piece of food, every 20 minutes.", x:"count", y:"bacteria", mk:() => MUL(pick([5, 10, 50]), 2), n:6 },
+    news:{ t:"mul", sub:"Media", ti:"Sharing a post", say:"Everyone who sees a post shares it with 2 more people, once. The number of new people, round by round.", x:"round", y:"new people", mk:() => MUL(1, 2), n:6, alt:{ say:"Everyone who sees a post shares it with 3 more people, once. The number of new people, round by round.", a:3 } },
+    octave:{ t:"mul", sub:"Music", ti:"The note A", say:"The pitch of the note A, going up the piano one octave at a time.", x:"octaves", y:"pitch (Hz)", mk:() => MUL(55, 2), n:6 },
+    knock:{ t:"mul", sub:"PDHPE", ti:"A knock-out competition", say:"The number of teams left after each round.", x:"rounds", y:"teams left", mk:() => MUL(pick([32, 64]), .5), n:5 },
+    med:{ t:"mul", sub:"Science", ti:"A medicine", say:"The amount of a medicine left in the body, every 4 hours.", x:"count", y:"amount (mg)", mk:() => MUL(pick([80, 160, 400]), .5), n:5 },
+    bank:{ t:"mul", sub:"Commerce", ti:"Money in the bank", say:"The money in an account at the end of each year.", x:"years", y:"money", $:1, mk:() => MUL(1000, 1.1), n:5 },
+    tiles:{ t:"oth", sub:"Number", ti:"Square patterns", say:"The number of tiles in a square pattern, as it gets bigger.", x:"side", y:"tiles", x0:1, f:x => x * x, eq:`${y_} = ${x_}<sup>2</sup>`, n:6 },
+    fall:{ t:"oth", sub:"Science", ti:"A falling stone", say:"The distance a stone has fallen, second by second (to the nearest 5 m).", x:"seconds", y:"distance (m)", f:x => 5 * x * x, eq:`${y_} = 5${x_}<sup>2</sup>`, n:5 },
+    shake:{ t:"oth", sub:"Number", ti:"Handshakes", say:"Everyone in a room shakes hands once with everyone else. The number of handshakes, as more people come in.", x:"people", y:"handshakes", x0:2, f:x => x * (x - 1) / 2, n:6 }
+  };
+  const listOf = (r, n) => Array.from({ length:n }, (_, i) => valG(r, i));
+  const steps = ys => ys.slice(1).map((y, i) => r6(y - ys[i])), mults = ys => ys.slice(1).map((y, i) => ys[i] === 0 ? null : y / ys[i]), allSame = a => a.every(v => v != null && Math.abs(v - a[0]) < 1e-6 * Math.max(1, Math.abs(a[0])));
+  const typeOf = ys => allSame(steps(ys)) ? "add" : ys.every(y => y !== 0) && allSame(mults(ys)) ? "mul" : "oth";
+  function makeList(kind){
+    const id = kind === "none" ? null : pick(Object.keys(LISTS).filter(i => kind === "mix" || LISTS[i].t === kind || kind === "down" && ["candle", "knock", "med"].includes(i))), L = LISTS[id];
+    if(!L || kind === "mix" && Math.random() < .3 || (kind === "add" || kind === "mul") && Math.random() < .25){   /* numbers only */
+      const t = kind === "mix" || kind === "none" || kind === "down" ? pick(["add", "mul", "mul", "oth"]) : kind, r = t === "add" ? ADD(rnd(2, 12), pick([3, 4, 5, 6, 7])) : MUL(pick([1, 2, 3, 5]), pick([2, 3]));
+      return { tab:2, kind:"list", id:null, ys:t === "oth" ? (d => Array.from({ length:5 }, (_, i) => d[0] + i * d[1] + i * (i - 1) / 2 * d[2]))(pick([[2, 1, 1], [3, 2, 2], [1, 4, 2], [5, 1, 3]])) : listOf(r, 5), x0:0 };
+    }
+    if(L.f){ const x0 = L.x0 || 0; return { tab:2, kind:"list", id, ys:Array.from({ length:L.n }, (_, i) => L.f(x0 + i)), x0 }; }
+    const r = L.mk(); if(L.alt && Math.random() < .5) return { tab:2, kind:"list", id, alt:1, ys:listOf(MUL(r.c, L.alt.a), L.n), x0:L.x0 || 0 };
+    return { tab:2, kind:"list", id, ys:listOf(r, L.n), x0:L.x0 || 0 };
+  }
+
+  /* ---------------- tab 3: the time to double, and the time to halve ---------------- */
+  /* c the start · T the time for one doubling, u its unit · Tn choices · y what is counted · cont it changes all the time (so the curve means something between the bars) */
+  const DBL = {
+    cells:{ kind:"double", sub:"Science", t:"Bacteria", c:[100, 200, 500], T:20, u:"minutes", one:"minute", y:{ n:"bacteria", s:"bacteria" }, say:c => `There are ${vs(c)} bacteria on some food left out of the fridge. In the warm, the number doubles every 20 minutes.`, cont:true,
+      stop:{ q:"After 2 days, this model gives a number with 46 digits. Can that happen?", no:"No. They run out of food and room, so the doubling slows down and stops. A model is only good while it matches the story."} },
+    town:{ kind:"double", sub:"Geography", t:"A growing town", c:[5000, 10000, 20000], T:35, u:"years", one:"year", y:{ n:"people", s:"people" }, say:c => `A town has ${vs(c)} people. It grows about 2% a year, so it doubles about every 35 years.`, cont:true,
+      stop:{ q:"After 10 doublings the town would have about 1,000 times as many people. Could this town keep doubling?", no:"Not for ever: it needs water, food, homes and jobs. A model is only good while it matches the story.", ok:"n" } },
+    fold:{ kind:"double", sub:"Technology", t:"Folding paper", c:[.1], T:1, u:"folds", one:"fold", y:{ n:"thickness", s:"mm" }, say:() => "A sheet of paper is about 0.1 mm thick. Fold it in half and it is twice as thick. Then fold it again, and again.", cont:false,
+      stop:{ q:"After 27 folds it would be thicker than Mount Everest is high. Can you fold it 27 times?", no:"No. Try it: the paper is soon too small and too thick to fold. The world record is 12 folds, with a very long, thin sheet.", ok:"n" } },
+    iodine:{ kind:"half", sub:"Science", t:"Iodine-131", c:[80, 160, 400], T:8, u:"days", one:"day", y:{ n:"iodine left", s:"mg" }, say:c => `Hospitals use iodine-131, which is radioactive. Half of it is gone after about 8 days, then half of what is left after 8 more. A sample starts with ${vs(c)} mg.`, cont:true, hl:true,
+      stop:{ q:"In real life, could there be a day when it is all gone?", no:"There is a last atom, and one day it goes. The model is very good while there are billions of atoms, and wrong at the very end." } },
+    med:{ kind:"half", sub:"PDHPE", t:"Caffeine", c:[80, 100, 200], T:5, u:"hours", one:"hour", y:{ n:"caffeine left", s:"mg" }, say:c => `A drink has ${vs(c)} mg of caffeine in it. In an adult, about half of it is gone after 5 hours, then half of what is left after 5 more.`, cont:true, hl:true,
+      stop:{ q:"In real life, is it ever as good as gone?", no:"After 35 hours less than 1% of it is left, and soon that is too little to matter. The model keeps on halving for ever." } }
+  };
+
+  /* ---------------- tab 4: y = aˣ ---------------- */
+  const BASES = [2, 3, 1.5, 4], bT = a => fraOf(a) ? `(${gT(a)})` : vs(a);
+
+  /* ---------------- tab 5: a percentage of the first amount, or of what is there now ---------------- */
+  const MON = { save:{ sub:"Commerce", t:"Two bank accounts", y:{ $:1, n:"money in the account" }, one:"year", u:"years" }, lose:{ sub:"Commerce", t:"What is the car worth?", y:{ $:1, n:"value of the car" }, one:"year", u:"years" } };
+
+  /* ---------------- a question for each tab ---------------- */
+  function makeOffer(kind){ const id = kind === "mix" || !OFFER[kind] ? pick(Object.keys(OFFER)) : kind, o = OFFER[id], [A, B] = o.mk(); return { tab:1, kind:"offers", id, A, B, E:o.E, N:o.N, F:o.F }; }
+  function makeQ(t, set){
+    const k = set["k" + t];
+    if(t === 1) return makeOffer(k);
+    if(t === 2) return makeList(k);
+    if(t === 3){ const K = k === "mix" ? pick(["double", "double", "pond", "half", "half"]) : k; if(K === "pond") return { tab:3, kind:"pond", id:"pond", N:pick([30, 30, 20, 25]) }; const id = K === "fold" ? "fold" : pick(Object.keys(DBL).filter(i => DBL[i].kind === K)), D = DBL[id]; return { tab:3, kind:D.kind, id, c:pick(D.c), T:D.T, u:D.u }; }
+    if(t === 4){ const K = k === "mix" ? pick(["one", "one", "turn", "two", "three"]) : k; if(K === "one") return { tab:4, kind:K, a:pick([2, 2, 3, 1.5]) }; if(K === "turn") return { tab:4, kind:K, a:pick([.5, .5, 1 / 3]) }; if(K === "two") return { tab:4, kind:K, a:2, b:pick([3, 4, 1.5]) }; return { tab:4, kind:"three" }; }
+    const K = k === "mix" ? pick(["save", "save", "lose"]) : k; return K === "save" ? { tab:5, kind:K, c:pick([1000, 1000, 2000]), p:pick([10, 10, 20, 5]) } : { tab:5, kind:K, c:pick([20000, 30000, 40000]), p:pick([20, 20, 25]) };
+  }
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"offers", id:"jars", A:ADD(0, 100), B:MUL(.01, 2), E:10, N:26, F:10 }), 2:() => ({ tab:2, kind:"list", id:"cells", ys:[5, 10, 20, 40, 80, 160], x0:0 }),
+    3:() => ({ tab:3, kind:"double", id:"cells", c:100, T:20, u:"minutes" }), 4:() => ({ tab:4, kind:"one", a:2 }), 5:() => ({ tab:5, kind:"save", c:1000, p:10 })
+  };
+  function okQ(q){
+    if(!q) return { ok:false, msg:"Try another question." };
+    if(q.tab === 1){ const n = crossN(q.A, q.B, 400); if(n == null) return { ok:false, msg:"B never passes A here, or not for a very long time. Try a bigger multiplier." }; if(n <= q.E) return { ok:false, msg:"B is ahead almost straight away. Give A a bigger step, or B a smaller start." }; if(n > q.N) return { ok:false, msg:`B only passes A after ${n}.` }; }
+    return { ok:true };
+  }
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.id, q.A, q.B, q.ys, q.c, q.a, q.b, q.p, q.N, q.alt]);
+  function outcomeOf(q){
+    const C = "MA5-NLI-C-02", E = "Core: graph and examine exponential relationships", D = "Core: distinguish between linear, quadratic and exponential relationships";
+    if(q.tab === 1 || q.tab === 5 || q.kind === "three" || q.tab === 2) return [C, D];
+    if(q.tab === 4) return ["MA5-NLI-C-01", "Core: examine the connection between algebraic and graphical representations of exponentials"];
+    return [C, E];
+  }
+  function derive(q){
+    if(q.tab === 1){ const o = q.id ? OFFER[q.id] : q.o, cr = crossN(q.A, q.B, 400), A2 = ADD(q.A.c, r6(q.A.m * q.F)), c2 = crossN(A2, q.B, 600); return { o, cr, A2, c2 }; }
+    if(q.tab === 2){ const L = q.id ? LISTS[q.id] : null, t = typeOf(q.ys), d = steps(q.ys), m = mults(q.ys), r = t === "add" ? ADD(q.ys[0], d[0]) : t === "mul" ? MUL(q.ys[0], r6(m[0] * 1e6) / 1e6) : null; return { L, t, d, m, r, dd:steps(d) }; }
+    if(q.tab === 3){ if(q.kind === "pond") return { N:q.N }; const D = q.id ? DBL[q.id] : q.o; return { D, r:MUL(q.c, q.kind === "half" ? .5 : 2) }; }
+    if(q.tab === 4) return { r:MUL(1, q.a || 2), r2:q.b ? MUL(1, q.b) : null };
+    const g = q.kind === "save" ? 1 : -1, A = ADD(q.c, g * q.c * q.p / 100), B = Object.assign(MUL(q.c, r6(1 + g * q.p / 100)), { dec:true }); return { A, B, M:MON[q.kind], N:q.kind === "save" ? 20 : 10 };
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/bars.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  /* the choices keep their order for one question, and it is not always the right one first */
+  function shufBy(q, a, salt){ let h = 7; for(const ch of qSig(q) + (salt || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+  const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const BA = x => `<b class="cA">${x}</b>`, BB = x => `<b class="cB">${x}</b>`, BL = x => `<b class="cStart">${x}</b>`, EQ = t => `<span class="nw eqn">${t}</span>`;
+  const opA = r => (r.m < 0 ? `${MINUS} ` : "+ "), timesW = n => n === 2 ? "twice" : `${vs(n)} times`;
+  /* two or more columns side by side: [head, class] and rows of words */
+  const cmpT = (heads, rows, on) => `<table class="cmp"><tr>${heads.map(h => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${i === on ? "on" : ""}">${r.map((v, j) => `<td class="${heads[j][1] || ""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
+  function stepsFor(add0, q, R, set){
+    /* three choices are mixed up, unless they have an order of their own (keep) */
+    const add = (id, t, tip, o) => { if(o && o.ask && o.ask.opts.length > 2 && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); add0(id, t, tip, o); };
+    [null, stepsOffers, stepsList, q.kind === "pond" ? stepsPond : stepsTime, { one:stepsOne, turn:stepsTurn, two:stepsTwo, three:stepsThree }[q.kind], stepsMoney][q.tab](add, q, R, set);
+  }
+
+  /* ---------------- tab 1: two offers ---------------- */
+  /* a table in the record that gets longer: once a step has finished, its rows are there. L = [[step, rows], …] */
+  const told = id => S.step > IDX[id] || S.step === IDX[id] && S.votes[id] != null && (RV.id !== id || RV.t >= 1);   /* that question has been answered, and its answer has arrived */
+  const doneS = id => IDX[id] != null && (S.step > IDX[id] || S.step === IDX[id] && S.pr >= .97), grows = (L, f) => () => f((L.filter(x => x[0] === "" || doneS(x[0])).pop() || L[0])[1]);
+  function onStepDone(){ workFit = ""; }
+  const YA = (o, v) => YG(o.y, v), offTab = (q, R, xs) => cmpT([[R.o.x.U], ["A", "cA"], ["B", "cB"]], xs.map(x => [vs(x), YN(R.o.y, valG(q.A, x)), YN(R.o.y, valG(q.B, x))]), xs.length - 1);
+  function stepsOffers(add, q, R, set){
+    const o = R.o, { A, B, E, N } = q, C = R.cr, F = v => YA(o, v), w = o.x.one, W = o.x.u, U = x => `${W === o.x.u ? w : w} ${vs(x)}`, at = (r, x) => F(valG(r, x)), pc = pctOf(B.a), dbl = B.a === 2, z = Math.max(valG(B, N) / valG(A, N), 1), AS = F(Math.abs(A.m)).replace(/ (people|followers)$/, "");
+    if(set.vote) add("vote", "Vote first", "Go with your first idea. No working out yet.", { dur:900, side:() => voteCard(1), sideKey:"vote" });
+    add("early", `The first ${E} ${W}`, "", { dur:Math.max(2600, E * 430), lin:.03, tipNow:() => `After ${E} ${W}, A is at ${at(A, E)} and B is only at ${at(B, E)}.`, w:[{ h:grows([["", [0, 1, 2]], ["early", E > 4 ? [0, 1, 2, 3, E] : [0, 1, 2, 3, 4].slice(0, E + 1)], ["cross", [0, E, C - 1, C].filter((x, i, a) => a.indexOf(x) === i && !(x === C - 1 && YN(o.y, valG(A, x)) === YN(o.y, valG(B, x))))], ["far", [0, E, C, N].filter((x, i, a) => a.indexOf(x) === i)]], xs => offTab(q, R, xs)), tab:true }] });
+    const P = { no:"B never catches up", late:`B catches up after ${w} ${N}`, yes:`B catches up by ${w} ${N}` };
+    if(set.vote) add("vote2", "Vote again", "You can change your mind now. Can you explain why?", { dur:700, side:() => voteCard(2), sideKey:"vote" });
+    else if(set.pred) add("pred", "Will B catch up?", `A is well ahead after ${E} ${W}. Think about how each one grows.`, { ask:{ q:"Will B catch up to A?", hold:true, keep:true, ok:"yes", opts:[["no", "No, never"], ["late", `Yes, but after ${w} ${N}`], ["yes", `Yes, by ${w} ${N}`]] } });
+    add("cross", "B goes past A", "", { dur:Math.max(3000, (C - E) * 520), lin:.03, tipNow:() => `In ${w} ${C}, B goes past A: ${at(B, C)} and ${at(A, C)}.${verdict("pred", P, "yes")}` });
+    add("far", `${o.x.U} ${N}`, "", { dur:clamp((N - C) * 520, 2600, 5600), lin:.03, say:() => `At ${w} ${N}<br>${BA("A")} ${at(A, N)}<br>${BB("B")} ${at(B, N)}${handsSay()}`, tipNow:() => `B is about ${vs(z, z < 10 ? 1 : 0)} times as big as A now. ${o.end || ""}` });
+    const last = valG(B, N) - valG(B, N - 1), first = valG(B, 1) - valG(B, 0);
+    add("why", "How did that happen?", `Look at the last step of each one: the dark part of the last two bars.`, { dur:1500, ask:{ q:`How much did B go up in the last ${w}?`, ok:"a", opts:[["a", dbl ? "As much as everything it already had" : `${vs(pc)}% of everything it already had`], ["b", `The same as in the first ${w}`], ["c", `The same as A`]], why:{ a:`Yes: it went from ${at(B, N - 1)} to ${at(B, N)}. A still went up by only ${AS}. The bigger B gets, the bigger its next step.`, b:`In the first ${w} it went up ${F(last > 1 && first < .1 && o.y.$ ? r6(first) : first)}. In the last ${w} it went up ${F(last)}.`, c:`A went up ${AS}, as it always does. B went up ${F(last)}.` } }, w:[SENT(`${BA("A")} <b>adds</b> the same amount every ${w}: ${`<span class="nw">${O(`${opA(A)}${AS}`)}</span>`}`, { gate:"why" }), SENT(`${BB("B")} <b>multiplies</b> by the same number every ${w}: ${PU(`× ${vs(B.a)}`)}`, { gate:"why" })] });
+    const c0 = B.c === 1 ? "" : `${vs(B.c, 4)} × `, t3 = v => vs(v, 4), wa = B.c === 1 ? `2 × 2 × 2 = 8, but 2 × 3 = 6` : `${c0}${vs(B.a)} × ${vs(B.a)} × ${vs(B.a)} = ${t3(valG(B, 3))}, but ${c0}${vs(B.a)} × 3 = ${t3(r6(B.c * B.a * 3))}`;
+    add("rule", "The equations", `Let ${x_} be the number of ${W} and ${y_} the ${o.y.n}. A is ${eqGH(A)}: a start, and a step for every ${w}.`, { ask:{ q:"Which equation is B?", ok:"a", opts:[["a", eqGH(B)], ["b", EQ(`${y_} = ${c0}${vs(B.a)}${x_}`)], ["c", EQ(`${y_} = ${vs(B.c, 4)} + ${vs(B.a)}${x_}`)]], why:{ a:`Yes: it is multiplied by ${vs(B.a)} once for every ${w}, so ${x_} is the index.`, b:`This multiplies by ${vs(B.a)} once, then by the number of ${W}. Try ${x_} = 3: ${wa}.`, c:`This one adds ${vs(B.a)} every ${w}. B multiplies.` } }, w:[{ h:`${BA("A")} &nbsp;start + step × ${x_}`, gate:"rule" }, { h:eqGH(A, { col:true }), gate:"rule" }, { h:`${BB("B")} &nbsp;start × multiplier<sup>${x_}</sup>`, gate:"rule" }, { h:eqGH(B, { col:true }), ans:true, gate:"rule" }, SENT(`A is <b>linear</b>: its graph is a straight line. B is <b>exponential</b>: ${x_} is the index.`, { gate:"rule" })] });
+    if(set.what){
+      const f = timesW(q.F), P2 = { no:"A stays ahead", same:"B goes past at the same time", late:"B goes past, but later" };
+      add("what", "What if…?", `What if A’s step were ${f} as big: ${F(R.A2.m).replace(/ (people|followers)$/, "")} every ${w}?`, { ask:{ q:"Would B still go past A?", hold:true, keep:true, ok:"late", opts:[["no", "No: A stays ahead"], ["same", `Yes, still in ${w} ${C}`], ["late", "Yes, but later"]] } });
+      add("later", `A step ${f} as big`, "", { dur:3600, tipNow:() => `B goes past in ${w} ${R.c2}, ${vs(R.c2 - C)} ${R.c2 - C === 1 ? w : W} later. However big the step is, multiplying goes past adding in the end.${verdict("what", P2, "late")}`, say:`Step ${f} as big:<br>B passes in ${w} ${R.c2},<br>not ${w} ${C}` });
+    }
+    add("live", "Explore", `Drag the ${W} marker. Change A’s step and B’s multiplier. Can you find a step so big that B never goes past?`, { dur:900, side:offerCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: which is it? ---------------- */
+  const KW = { add:"by adding the same amount", mul:"by multiplying by the same number", oth:"some other way" }, KN = { add:"Adding: linear", mul:"Multiplying: exponential", oth:"Something else" };
+  const LV2 = (L, v) => L && L.$ ? money(v) : vs(v, 3), stT = (L, d) => (d < 0 ? `${MINUS} ` : "+ ") + LV2(L, Math.abs(d)), muT = m => m == null ? "–" : `× ${fraOf(m) ? gT(m) : vs(m)}`;
+  function stepsList(add, q, R, set){
+    const { L, t, d, m, r } = R, ys = q.ys, n = ys.length, V = v => LV2(L, v), sd = ys[0] > ys[n - 1], st = d.map(v => stT(L, v)), mt = m.map(muT), mL = k => mt.slice(0, k).map(x => `<span class="nw">${x}</span>`).join(", "), ab = m.slice(0, 4).some(v => v != null && !fraOf(v) && !isInt(r6(v * 100))) ? "about " : "", same = t === "add" ? `${stT(L, d[0])}` : t === "mul" ? muT(m[0]) : "";
+    add("bars", "A bar for each number", `Look at the tops of the bars. Do they make a straight line?`, { dur:1900, lin:.1 });
+    if(set.pred) add("guess", "Your first idea", `Decide now. Then check it with the numbers.`, { ask:{ q:"How does it change?", hold:true, keep:true, ok:t, opts:[["add", "It adds the same amount"], ["mul", "It multiplies by the same number"], ["oth", "Some other way"]] } });
+    add("take", "Take away", `Find the step from each number to the next.`, { dur:1700, ask:{ q:"Is the step always the same?", keep:true, ok:t === "add" ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:t === "add" ? `Yes: it is ${st[0]} every time.` : `The steps are ${st.slice(0, 4).join(", ")}…`, n:t === "add" ? `Check them: ${st.slice(0, 4).join(", ")}…` : `Right: the steps are ${st.slice(0, 4).join(", ")}…` } } });
+    add("div", "Divide", `Divide each number by the one before it.`, { dur:1700, ask:{ q:"Is the multiplier always the same?", keep:true, ok:t === "mul" ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:t === "mul" ? `Yes: it is ${mt[0]} every time.` : `The multipliers are ${ab}${mL(4)}…`, n:t === "mul" ? `Check them: ${mL(4)}…` : `Right: they are ${ab}${mL(4)}…` } } });
+    add("kind", KN[t], "", { dur:1300, tipNow:() => (t === "add" ? `The <b>step</b> stays the same, so it is a linear relationship.` : t === "mul" ? `The <b>multiplier</b> stays the same, so it is an exponential relationship. Each step is the same part of the number before it.` : `The steps change and so do the multipliers. But the steps go up by the same amount, ${vs(R.dd[0])}, every time. Relationships like that are called quadratic.`) + verdict("guess", KW, t), say:t === "oth" ? "Not the same step.<br>Not the same multiplier." : `${t === "add" ? O(same) : PU(same)}<br>every time`, w:[{ h:`Steps: ${t === "add" ? O(st[0]) + " every time" : `<span class="lt">${st.slice(0, L && L.$ ? 3 : 4).join(", ")}…</span>`}` }, { h:`Multipliers: ${t === "mul" ? PU(mt[0]) + " every time" : `<span class="lt">${mL(3)}…</span>`}` }, SENT(t === "oth" ? "Neither one stays the same." : t === "add" ? "It <b>adds</b> the same amount: linear." : "It <b>multiplies</b> by the same number: exponential.")] });
+    /* the next one */
+    const y = ys[n - 1], ok = t === "add" ? r6(y + d[0]) : t === "mul" ? valG(r, n) : r6(y + d[n - 2] + R.dd[R.dd.length - 1]), w1 = t === "add" ? r6(y + 2 * d[0]) : r6(y + d[n - 2]), w2 = t === "add" ? r6(y * ys[1] / (ys[0] || 1)) : t === "mul" ? r6(y + d[0]) : r6(y + d[n - 2] + 2 * R.dd[0]), w2b = [w2, r6(ok + (d[0] || 1)), r6(ok + 1)].find(v => v !== ok && v !== w1);
+    add("nextv", "What comes next?", `Use what stays the same.`, { dur:1300, ask:{ q:"What is the next number?", ok:"a", opts:[["a", V(ok)], ["b", V(w1)], ["c", V(w2b)]], why:{ a:`Yes: ${V(y)} ${t === "add" ? `${stT(L, d[0])}` : t === "mul" ? muT(m[0]) : `+ ${V(r6(ok - y))}`} = ${V(ok)}.`, b:t === "add" ? `That is two steps on.` : `That uses the last step, ${st[n - 2]}, again. ${t === "mul" ? "But the steps change." : `The next step is ${stT(L, r6(ok - y))}.`}`, c:t === "add" ? `Take one step of ${stT(L, d[0])} from ${V(y)}.` : t === "mul" ? `Multiply ${V(y)} by ${fraOf(m[0]) ? gT(m[0]) : vs(m[0])}.` : `The next step is ${stT(L, r6(ok - y))}.` } }, w:[{ h:`Next: ${t === "add" ? `${V(y)} ${O(stT(L, d[0]))}` : t === "mul" ? `${V(y)} ${PU(muT(m[0]))}` : `${V(y)} ${O(stT(L, r6(ok - y)))}`} = <span class="cG">${V(ok)}</span>`, gate:"nextv" }] });
+    if(r){
+      const xw = L && L.x === "count" ? "the number of jumps in time" : L ? `the number of ${L.x}` : "0 for the first number, 1 for the next, and so on", B = t === "mul", wr = B ? [EQ(`${y_} = ${ys[0] === 1 ? "" : vs(ys[0]) + " × "}${fraOf(r.a) ? gT(r.a) + " " : vs(r.a)}${fraOf(r.a) ? "× " : ""}${x_}`), eqGH(ADD(r.c, d[0]))] : [r.m === r.c ? eqGH(ADD(0, r.m)) : eqGH(ADD(r.m, r.c)), EQ(`${y_} = ${vs(r.c)} × ${r.m < 0 ? `(${vs(r.m)})` : vs(r.m)}<sup>${x_}</sup>`)];
+      add("rule", "Its equation", `Let ${x_} be ${xw}. Begin with the start: ${V(ys[0])} when ${x_} = 0.`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", eqGH(r)], ["b", wr[0]], ["c", wr[1]]], why:B ? { a:`Yes: start at ${vs(r.c)}, then ${muT(r.a)} once for every 1 that ${x_} goes up.`, b:`Try ${x_} = 0. This gives 0, but the first number is ${V(ys[0])}.`, c:`This fits the first two numbers. Then it keeps adding ${stT(L, d[0]).replace("+ ", "")}, and the numbers don’t.` } : { a:`Yes: start at ${vs(r.c)}, then ${stT(L, r.m)} for every 1 that ${x_} goes up.`, b:r.m === r.c ? `Try ${x_} = 0. This gives 0, but the first number is ${V(ys[0])}.` : `This has the start and the step the wrong way round.`, c:`This one multiplies by ${vs(r.m)} every time. These numbers ${r.m < 0 ? "take away" : "add"}.` } }, w:[{ h:eqGH(r, { col:true }), ans:true, gate:"rule" }] });
+    } else if(L && L.eq) add("rule", "Its equation", `This one is ${EQ(L.eq)}${L.f(3) !== 45 && L.f(3) !== 9 ? "" : `. When ${x_} = 3, ${y_} = ${vs(L.f(3))}`}. The index is 2 and never changes: here ${x_} is what gets multiplied.`, { dur:900, say:EQ(L.eq), w:[{ h:EQ(L.eq), ans:true }] });
+    add("live", "Mystery numbers", `Adding, multiplying, or something else? Check the steps and the multipliers when you need to.`, { dur:900, side:mystCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: doubling and halving ---------------- */
+  const tU = (q, D, n) => `${vs(r6(n * q.T))} ${Math.abs(n * q.T) === 1 ? D.one : q.u}`, tW = (q, D) => q.T === 1 ? D.one : `${vs(q.T)} ${q.u}`;
+  function stepsTime(add, q, R, set){
+    const D = R.D, r = R.r, dn = q.kind === "half", s = D.y, F = v => YG(s, v), T = n => tU(q, D, n), at = n => F(valG(r, n)), each = tW(q, D), c = q.c, fold = q.id === "fold", hl = D.hl ? "half-life" : "time to halve", mm = v => v >= 1e6 ? `${vs(v / 1e6, 1)} km` : v >= 1000 ? `${vs(v / 1000, 1)} m` : v >= 100 ? `${vs(v / 10, 1)} cm` : F(v), M = fold ? mm : F;
+    const hx = cap(q.u), rowsT = a => cmpT([[hx], [cap(s.n) + (s.s === "mg" ? " (mg)" : ""), "cB"]], a.map(n => [vs(r6(n * q.T)), fold ? mm(valG(r, n)) : sg(valG(r, n))]));
+    add("run", dn ? "Halve it, and halve it again" : "Double it, and double it again", dn ? `Every ${each} takes away half of what is there, so each piece that goes is smaller than the one before.` : `Every ${each}, another bar just like it goes on top. That is all doubling is.`, { dur:5600, lin:.03, say:`Every ${each}<br>${PU(`× ${dn ? "½" : "2"}`)}`, w:[{ h:grows([["", [0, 1]], ["run", [0, 1, 2, 3, 4]], [dn ? "zoom" : "ten", dn ? [0, 1, 2, 3, 4, 7, 10] : [0, 1, 2, 3, 4, 10]]], rowsT), tab:true }] });
+    if(dn) add("part", "How much is left?", `Count the halvings, not the ${q.u}.`, { ask:{ q:`How much is left after ${T(3)}?`, ok:"a", opts:[["a", "One eighth"], ["b", "One sixth"], ["c", "None of it"]], why:{ a:`Yes: ${T(3)} is 3 halvings. ½ × ½ × ½ = ⅛.`, b:`It is halved 3 times: ½ × ½ × ½. Multiply, don’t add.`, c:`The first ${each} takes half. The next ${each} takes only half of what is left.` } } });
+    else add("eight", "8 times as many", `Count the doublings, not the ${q.u}.`, { ask:{ q:fold ? "How many folds until it is 8 times as thick?" : `How long until there are 8 times as many?`, ok:"a", opts:[["a", T(3)], ["b", T(8)], ["c", T(4)]], why:{ a:`Yes: 3 doublings, because 2 × 2 × 2 = 8.`, b:`${fold ? "8 folds is" : `${T(8)} is`} 8 doublings: ${vs(256)} times as ${fold ? "thick" : "many"}.`, c:`4 doublings is 2 × 2 × 2 × 2 = 16 times as ${fold ? "thick" : "many"}.` } }, w:[SENT(`8 = 2 × 2 × 2: that is <b>3</b> doublings.`, { gate:"eight" })] });
+    if(D.cont) add("win", "Start at any time", `The number changes all the time, so there is a curve through the tops. Choose any time you like. ${cap(each)} later, ${dn ? "half of it is left" : "it has doubled"}.`, { dur:5200, lin:.06, say:`Any time you like:<br>${each} later<br>${PU(`× ${dn ? "½" : "2"}`)}`, w:[SENT(`The ${dn ? hl : "doubling time"} is <b>${each}</b>, wherever you start.`)] });
+    if(D.cont && !dn) add("back", "Before the start", `What if it was growing in the same way before we began to count?`, { dur:1700, ask:{ q:`What was it ${each} before the start?`, ok:"a", opts:[["a", at(-1)], ["b", "0"], ["c", F(-c)]], why:{ a:`Yes: going forward doubles it, so going back halves it. ${vs(c)} ÷ 2 = ${vs(c / 2)}.`, b:`Then it could never grow: 0 doubled is still 0.`, c:`Going back divides by 2. It doesn’t take ${vs(c)} away.` } }, w:[SENT(`Go back ${each}: ÷ 2`, { gate:"back" })] });
+    if(dn){
+      const P = { a:`it is gone after ${T(2)}`, b:`it is gone after ${T(10)}`, c:"it is never all gone" };
+      if(set.pred) add("gone", "When is it all gone?", `Half goes in the first ${each}. Think about the ${each} after that.`, { ask:{ q:"When does the model say it is all gone?", hold:true, keep:true, ok:"c", opts:[["a", `After ${T(2)}`], ["b", `After ${T(10)}`], ["c", "Never"]] } });
+      add("zoom", "Zoom in on the end", "", { dur:6400, lin:.03, tipNow:() => `Zoom in 8 times and move along 3 halvings: the picture is the same again. The curve gets as close to 0 as you like, and never touches it.${verdict("gone", P, "c")}`, say:"Half of something<br>is never nothing." });
+      if(D.stop) add("stop", "And in real life?", "A model is only good while it matches the story.", { dur:900, ask:{ q:D.stop.q, ok:"y", keep:true, opts:[["y", "Yes"], ["n", "No"]], why:{ y:"Yes. " + D.stop.no, n:"The model never gets to 0. But " + D.stop.no.charAt(0).toLowerCase() + D.stop.no.slice(1) } } });
+    } else {
+      const P = { a:`about 20 times`, b:`about 100 times`, c:`about 1,000 times` };
+      if(set.pred) add("pred", "Ten doublings", `4 doublings made 16 times as ${fold ? "thick" : "many"}. What about 10?`, { ask:{ q:`After 10 doublings, about how many times as ${fold ? "thick" : "many"}?`, hold:true, keep:true, ok:"c", opts:[["a", "20 times"], ["b", "100 times"], ["c", "1,000 times"]] } });
+      add("ten", `${T(10)}`, "", { dur:6200, lin:.03, tipNow:() => `${fold ? `10 folds would make it ${mm(valG(r, 10))} thick` : `From ${vs(c)} to ${at(10)} in ${T(10)}`}. 2<sup>10</sup> = 1024, so ten doublings is about 1,000 times.${verdict("pred", P, "c")}`, say:`10 doublings:<br>about 1,000 times` });
+      add("stop", "Can it go on?", "A model is only good while it matches the story.", { dur:900, ask:{ q:D.stop.q, ok:"n", keep:true, opts:[["y", "Yes"], ["n", "No"]], why:{ n:"Right. " + D.stop.no.replace(/^(No|Not)([.: ])/, (m0, a, b) => a === "No" ? "" : "Not" + b).trim(), y:D.stop.no } } });
+    }
+    add("rule", "The equation", `Let ${x_} count the ${dn ? "halvings" : "doublings"}: ${x_} = 1 is ${T(1)}, ${x_} = 2 is ${T(2)}.`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", eqGH(r)], ["b", EQ(`${y_} = ${vs(c)} ${dn ? "÷" : "×"} 2${x_}`)], ["c", EQ(`${y_} = ${vs(c)} ${dn ? MINUS : "+"} ${vs(r6(dn ? c / 2 : c))}${x_}`)]], why:{ a:`Yes: start at ${vs(c)}, then ${muT(r.a)} once for every 1 that ${x_} goes up.`, b:`Try ${x_} = 3. ${dn ? `Halving 3 times is ÷ 8. This is ÷ 6.` : `Doubling 3 times is × 8. This is only × 6.`}`, c:`This one ${dn ? "takes away" : "adds"} the same amount every time.` } }, w:[{ h:eqGH(r, { col:true }), ans:true, gate:"rule" }, SENT(`${x_} is the number of ${dn ? "halvings" : "doublings"}.`, { gate:"rule" })] });
+    add("live", "Explore", `${D.cont ? `Drag the purple window anywhere along. What stays the same? Put more ${dn ? "halvings" : "doublings"} on the graph.` : `Drag the marker along. How many folds until it is taller than you are?`}`, { dur:900, side:timeCard, sideKey:"live" });
+  }
+  /* ---------------- tab 3: the pond ---------------- */
+  const pct = v => `${vs(v * 100, v >= .2 ? 0 : v >= .01 ? 1 : 2)}%`, FRW = { 0:"all of it", 1:"½", 2:"¼", 3:"⅛", 4:"1/16", 5:"1/32", 6:"1/64" };
+  function stepsPond(add, q, R, set){
+    const N = q.N, P = { a:`day ${N / 2}`, b:`day ${Math.round(N * .8)}`, c:`day ${N - 1}` };
+    add("riddle", "When is it half covered?", "Go with your first idea, then think about what doubling means.", { ask:{ q:"On which day was half the pond covered?", hold:true, keep:true, ok:"c", opts:[["a", `Day ${N / 2}`], ["b", `Day ${Math.round(N * .8)}`], ["c", `Day ${N - 1}`]] } });
+    add("half", "Go back one day", "", { dur:2400, tipNow:() => `On day ${N} it is all covered. The day before that, it was half as much: day ${N - 1}.${verdict("riddle", P, "c")}`, say:`Forward a day: ${PU("× 2")}<br>Back a day: ${PU("÷ 2")}`, w:[{ h:cmpT([["Day"], ["Covered", "cB"]], [0, 1].map(i => [vs(N - i), i ? FRW[i] : "all"])), tab:true, until:"back" }] });
+    add("back", "Keep going back", `One week before the pond is full, less than 1% of it is covered.`, { dur:4600, lin:.03, w:[{ h:cmpT([["Day"], ["Covered", "cB"]], [0, 1, 2, 3, 5, 7].map(i => [vs(N - i), i ? (i < 4 ? FRW[i] : "about " + pct(Math.pow(.5, i))) : "all"])), tab:true }] });
+    add("fwd", `Day ${N - 12} to day ${N}`, `For weeks there is almost nothing to see. Then it takes 3 days to go from an eighth of the pond to all of it.`, { dur:7200, lin:.03 });
+    add("two", "Twice the room", `The weed is about to fill the pond. The council joins on another pond just like it.`, { ask:{ q:"How long until both ponds are full?", ok:"a", opts:[["a", "1 more day"], ["b", `${N} more days`], ["c", `${N / 2} more days`]], why:{ a:`Yes: day ${N + 1}. One more doubling fills twice the room.`, b:`That is how long the first pond took. But on day ${N} the weed already covers a whole pond, and it doubles every day.`, c:`On day ${N} the weed already covers a whole pond, and it doubles every day.` } }, w:[SENT(`Twice the room is only one more doubling.`, { gate:"two" })] });
+    add("rule", "The equation", `Let ${x_} be the days before the pond is full, and ${y_} the part that is covered.`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", eqGH(MUL(1, .5))], ["b", EQ(`${y_} = 1 ${MINUS} ½${x_}`)], ["c", EQ(`${y_} = ½${x_}`)]], why:{ a:`Yes: all of it when ${x_} = 0, then half as much for every day you go back.`, b:`This takes away half a pond every day. After 2 days there would be nothing left.`, c:`Try ${x_} = 0. This says that nothing is covered on the day it is full.` } }, w:[{ h:eqGH(MUL(1, .5), { col:true }), ans:true, gate:"rule" }] });
+    add("live", "Explore", `Drag the day marker. When would you have noticed the weed?`, { dur:900, side:pondCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: y = aˣ ---------------- */
+  const pH = (a, e) => powH(a, e < 0 ? MINUS + Math.abs(e) : e), qv = (a, e) => { const v = Math.pow(a, e); if(a === 2 && e < 0 && e >= -3 || a === .5 && e > 0 && e <= 3) return gH(Math.pow(.5, Math.abs(e))); const inv = a > 1 && e < 0 && isInt(a) ? Math.pow(a, -e) : a < 1 && e > 0 && isInt(r6(1 / a)) ? Math.round(Math.pow(1 / a, e)) : 0; return inv ? FR(1, vs(inv)) : a === 1.5 && e < 0 ? FR(vs(Math.pow(2, -e)), vs(Math.pow(3, -e))) : (isInt(r6(v * 1000)) ? "" : "≈ ") + vs(v, 3); };
+  const lad = (a, hi, lo, hid) => `<table class="ladder">${Array.from({ length:hi - lo + 1 }, (_, i) => hi - i).map(e => `<tr><td>${pH(a, e)}</td><td>=</td><td>${e === hid ? `<b class="cUnk">?</b>` : qv(a, e)}</td></tr>`).join("")}</table>`;
+  function stepsOne(add, q, R, set){
+    const a = q.a, A = bT(a), v = e => qv(a, e), eq = eqGH(MUL(1, a), { col:true });
+    add("up", `${a_} = ${vs(a)}: go up by multiplying`, `${pH(a, 1)} = ${vs(a)}. Go 1 across and multiply by ${vs(a)} again.`, { dur:2600, say:`1 across: ${PU(`× ${vs(a)}`)}`, w:[{ h:lad(a, 3, 1), until:"zero" }] });
+    add("zero", `What is ${pH(a, 0)}?`, `Go back down the list. Each time the index goes down 1, divide by ${vs(a)}.`, { dur:1500, ask:{ q:`What is ${pH(a, 0)}?`, ok:"a", opts:[["a", "1"], ["b", "0"], ["c", vs(a)]], why:{ a:`Yes: ${vs(a)} ÷ ${vs(a)} = 1. Every graph like this goes through (0, 1).`, b:`Keep the pattern going: divide by ${vs(a)} each time. ${vs(a)} ÷ ${vs(a)} is not 0.`, c:`That is ${pH(a, 1)}. Divide by ${vs(a)} once more.` } }, w:[{ h:() => lad(a, 3, 0, told("zero") ? null : 0), until:"neg", gate0:true }] });
+    add("neg", `What is ${pH(a, -1)}?`, `Divide by ${vs(a)} again.`, { dur:1500, ask:{ q:`What is ${pH(a, -1)}?`, ok:"a", opts:[["a", v(-1)], ["b", `${MINUS}${vs(a)}`], ["c", "0"]], why:{ a:`Yes: 1 ÷ ${vs(a)} = ${v(-1)}. A negative index makes a small number, not a negative one.`, b:`The index is negative. The number isn’t: 1 ÷ ${vs(a)} is still more than 0.`, c:`1 ÷ ${vs(a)} is small, but it isn’t 0.` } }, w:[{ h:() => lad(a, 3, -1, told("neg") ? null : -1), until:"left" }] });
+    add("left", "Keep dividing", `Every step to the left divides by ${vs(a)}. The points get closer and closer to the x-axis.`, { dur:2600, lin:.05, say:`1 to the left: ${PU(`÷ ${vs(a)}`)}`, w:[{ h:lad(a, 3, -3), tab:true }] });
+    add("join", "Fill in the gaps", `There is a value for every ${x_} in between as well. ${pH(a, "1.5")} is about ${vs(Math.pow(a, 1.5))}: try it on the calculator.`, { dur:2400, say:eq, w:[{ h:eq, ans:true }] });
+    add("axis", "Close to the axis", `Zoom in on the left-hand end.`, { dur:3200, ask:{ q:"Does the curve ever touch the x-axis?", ok:"n", keep:true, opts:[["y", "Yes, a long way to the left"], ["n", "No, never"]], why:{ n:`Right: dividing by ${vs(a)} never gives 0. The x-axis is an <b>asymptote</b>: the curve gets as close as you like and never touches it.`, y:`It gets very close. But dividing by ${vs(a)} never gives exactly 0. The x-axis is an <b>asymptote</b>.` } }, w:[SENT(`Asymptote: ${y_} = 0`, { gate:"axis" })] });
+    const g = a === 2 ? [10, 20, "1 048 576"] : a === 3 ? [7, 13, "1 594 323"] : [16, 35, "about 1 456 110"];
+    if(set.pred) add("pred", "How high?", `At ${x_} = 4 it is only ${vs(Math.pow(a, 4))}.`, { ask:{ q:`About how high is it at ${x_} = ${g[1]}?`, hold:true, keep:true, ok:"c", opts:[["a", `About ${vs(Math.round(a * g[1]))}`], ["b", "A few thousand"], ["c", "More than a million"]] } });
+    add("far", "To the right", "", { dur:5200, lin:.03, tipNow:() => `At ${x_} = ${g[0]} it is already ${isInt(Math.pow(a, g[0])) ? "" : "about "}${vs(Math.pow(a, g[0]), 0)}. At ${x_} = ${g[1]} it is ${g[2].replace(/(\d) (?=\d)/g, "$1\u202f")}.${verdict("pred", { a:`about ${vs(Math.round(a * g[1]))}`, b:"a few thousand", c:"more than a million" }, "c")}`, say:`${pH(a, g[1])} is more<br>than a million` });
+    add("live", "Explore", `Drag the purple point up and down to change ${a_}. Which point never moves? What happens when ${a_} is less than 1?`, { dur:900, side:expCard, sideKey:"live" });
+  }
+  function stepsTurn(add, q, R, set){
+    const a = q.a, b = Math.round(1 / a), A = bT(a), eq = eqGH(MUL(1, a), { col:true }), g = gT(a);
+    add("up", `${a_} = ${g}: smaller every time`, `Start at 1. Go 1 across and multiply by ${g}.`, { dur:2600, say:`1 across: ${PU(`× ${g}`)}`, w:[{ h:lad(a, 3, 0), until:"neg" }] });
+    add("neg", `What is ${pH(a, -1)}?`, `Going 1 across multiplies by ${g}. So going 1 back divides by ${g}.`, { dur:1500, ask:{ q:`What is ${pH(a, -1)}?`, ok:"a", opts:[["a", vs(b)], ["b", `${MINUS}${g}`], ["c", gH(a * a)]], why:{ a:`Yes: 1 ÷ ${g} = ${vs(b)}. How many ${b === 2 ? "halves" : "thirds"} are in 1? ${b === 2 ? "Two" : "Three"}.`, b:`The index is negative. The number isn’t.`, c:`That is ${pH(a, 2)}: 2 across, not 1 back.` } }, w:[{ h:() => lad(a, 2, -1, told("neg") ? null : -1), until:"left" }] });
+    add("left", "Keep going back", `Every step to the left divides by ${g}, which is the same as multiplying by ${vs(b)}.`, { dur:2400, lin:.05, say:`1 to the left: ${PU(`× ${vs(b)}`)}`, w:[{ h:lad(a, 2, -3), tab:true }] });
+    add("join", "Fill in the gaps", `There is a value for every ${x_} in between as well.`, { dur:2200, say:eq, w:[{ h:eq, ans:true }] });
+    add("mirror", "Seen it before?", `Compare it with ${eqGH(MUL(1, b))}.`, { dur:2600, ask:{ q:`How do you get this curve from ${eqGH(MUL(1, b))}?`, ok:"a", opts:[["a", "Reflect it in the y-axis"], ["b", "Reflect it in the x-axis"], ["c", "Move it down"]], why:{ a:`Yes: every step to the right on one is a step to the left on the other. ${pH(a, x_)} = ${pH(b, `${MINUS}${x_}`)}.`, b:`That would make all the numbers negative. These are all more than 0.`, c:`Both of them go through (0, 1). Moving it down would change that.` } }, w:[{ h:`${pH(a, x_)} = ${pH(b, `${MINUS}${x_}`)}`, gate:"mirror" }] });
+    add("axis", "Close to the axis", `Zoom in on the right-hand end.`, { dur:3000, ask:{ q:"Does the curve ever touch the x-axis?", ok:"n", keep:true, opts:[["y", "Yes, a long way to the right"], ["n", "No, never"]], why:{ n:`Right: ${b === 2 ? "half" : "a third"} of something is never nothing. The x-axis is an <b>asymptote</b>.`, y:`It gets very close. But ${b === 2 ? "half" : "a third"} of something is never exactly 0. The x-axis is an <b>asymptote</b>.` } }, w:[SENT(`Asymptote: ${y_} = 0`, { gate:"axis" })] });
+    add("live", "Explore", `Drag the purple point up and down to change ${a_}. When does the curve go up? When does it go down?`, { dur:900, side:expCard, sideKey:"live" });
+  }
+  function stepsTwo(add, q, R, set){
+    const a = Math.min(q.a, q.b), b = Math.max(q.a, q.b), eA = eqGH(MUL(1, q.a)), eB = eqGH(MUL(1, q.b)), hi = eqGH(MUL(1, b)), lo = eqGH(MUL(1, a));
+    add("one", `${eqGH(MUL(1, q.a))}`, `Each step across multiplies by ${vs(q.a)}.`, { dur:2200, w:[{ h:`<b class="cT">${eA}</b>` }] });
+    add("meet", "Another base", `Now ${eB}. Each step across multiplies by ${vs(q.b)}.`, { dur:2400, ask:{ q:"Where do the two curves meet?", ok:"a", opts:[["a", "(0, 1)"], ["b", "(0, 0)"], ["c", "(1, 1)"]], why:{ a:`Yes: ${pH(q.a, 0)} = 1 and ${pH(q.b, 0)} = 1. Anything (except 0) to the power 0 is 1.`, b:`When ${x_} = 0, both of them are 1.`, c:`When ${x_} = 1, one is ${vs(q.a)} and the other is ${vs(q.b)}.` } }, w:[{ h:`<b class="cTimes">${eB}</b>` }, SENT("Both go through (0, 1).", { gate:"meet" })] });
+    add("right", "To the right", `Put in ${x_} = 2.`, { dur:1400, ask:{ q:`Which one is higher at ${x_} = 2?`, ok:"b", keep:true, opts:[["a", lo], ["b", hi]], why:{ b:`Yes: ${pH(b, 2)} = ${vs(b * b)} and ${pH(a, 2)} = ${vs(a * a)}. The bigger the base, the steeper it climbs.`, a:`${pH(a, 2)} = ${vs(a * a)}, but ${pH(b, 2)} = ${vs(b * b)}.` } } });
+    add("lft", "To the left", `Put in ${x_} = ${MINUS}2.`, { dur:1400, ask:{ q:`Which one is higher at ${x_} = ${MINUS}2?`, ok:"a", keep:true, opts:[["a", lo], ["b", hi]], why:{ a:`Yes: they swap over. Going left divides, and dividing by ${vs(b)} makes it smaller, faster.`, b:`Going left divides. ${pH(b, -2)} = ${qv(b, -2)}, and that is smaller than ${pH(a, -2)} = ${qv(a, -2)}.` } }, w:[{ h:cmpT([[x_], [vs(q.a) + `<sup>${x_}</sup>`, "cT"], [vs(q.b) + `<sup>${x_}</sup>`, "cTimes"]], [-2, -1, 0, 1, 2].map(e => [vs(e), qv(q.a, e), qv(q.b, e)])), tab:true, gate:"lft" }] });
+    add("live", "Explore", `Drag either point to change its base. Can you make two curves that are reflections of each other?`, { dur:900, side:twoCard, sideKey:"live" });
+  }
+  function stepsThree(add, q, R, set){
+    const T = xs => cmpT([[x_], [`2${x_}`, "cStep"], [`${x_}<sup>2</sup>`, "cT"], [`2<sup>${x_}</sup>`, "cTimes"]], xs.map(x => [vs(x), vs(2 * x), vs(x * x), vs(Math.pow(2, x))])), P = { a:`${y_} = 2${x_}`, b:`${y_} = ${x_}<sup>2</sup>`, c:`${y_} = 2<sup>${x_}</sup>` };
+    add("lin", `${EQ(P.a)} adds`, `2 more for every 1 across. The step stays the same: a straight line.`, { dur:1900, say:`1 across: ${O("+ 2")}`, w:[{ h:T([0, 1, 2, 3, 4]), tab:true, until:"run" }] });
+    add("sq", `${EQ(P.b)} has steps that grow`, `The steps are 1, 3, 5, 7. They go up by 2 every time.`, { dur:1900, say:`<span class="cT">+ 1, + 3, + 5, + 7</span>` });
+    add("ex", `${EQ(P.c)} multiplies`, `Every step across doubles it. Look at the point (2, 4): all three curves go through it.`, { dur:1900, say:`1 across: ${PU("× 2")}` });
+    if(set.pred) add("pred", "Which one wins?", `${x_} goes on to 10.`, { ask:{ q:`Which is biggest when ${x_} = 10?`, hold:true, keep:true, ok:"c", opts:[["a", EQ(P.a)], ["b", EQ(P.b)], ["c", EQ(P.c)]] } });
+    add("run", `On to ${x_} = 10`, "", { dur:5600, lin:.03, tipNow:() => `At ${x_} = 4 the square and the power are both 16. After that, doubling leaves the others behind: 1024, against 100 and 20.${verdict("pred", P, "c")}`, w:[{ h:T([0, 1, 2, 3, 4, 5, 10]), tab:true }] });
+    add("tell", "How can you tell?", `Three equations with the same numbers in them.`, { ask:{ q:`Where is the ${x_} in an exponential equation?`, ok:"a", opts:[["a", "In the index"], ["b", "Next to a number"], ["c", "Under an index of 2"]], why:{ a:`Yes: in 2<sup>${x_}</sup>, ${x_} says how many times to multiply by 2.`, b:`In 2${x_}, ${x_} says how many steps of 2 to add. That is linear.`, c:`In ${x_}<sup>2</sup>, ${x_} is multiplied by itself, once. That is quadratic.` } }, w:[SENT(`${O("Linear")}: adds the same amount`, { gate:"tell" }), SENT(`<b class="cT">Quadratic</b>: the steps grow by the same amount`, { gate:"tell" }), SENT(`${PU("Exponential")}: multiplies by the same number`, { gate:"tell" })] });
+    add("live", "Explore", `Drag the marker along. Where do the curves cross? Which one is biggest on each side?`, { dur:900, side:threeCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: a percentage, two ways ---------------- */
+  const vA = (r, x) => Math.max(0, valG(r, x)), M$ = v => money(v);
+  function stepsMoney(add, q, R, set){
+    const { A, B, N } = R, up = q.kind === "save", p = q.p, c = q.c, s1 = c * p / 100, y1 = valG(B, 1), s2 = r6(y1 * p / 100), y2 = valG(B, 2), go = up ? "adds" : "loses", G1 = up ? "add" : "lose", an = up ? "Account" : "Method", T = xs => cmpT([["Year"], ["A", "cA"], ["B", "cB"]], xs.map(x => [vs(x), M$(vA(A, x)), M$(valG(B, x))]), xs.length - 1), sg1 = up ? "+" : MINUS;
+    add("y1", "Year 1", `${vs(p)}% of ${M$(c)} is ${M$(s1)}. In the first year, A and B ${G1} the same amount.`, { dur:1900, say:`${vs(p)}% of ${M$(c)}<br>= ${M$(s1)}`, w:[{ h:() => T(doneS("run") ? (up ? [0, 1, 5, 10, 20] : [0, 1, 2, 100 / p, 10].sort((i, j) => i - j)) : doneS("five") ? [0, 1, 2, 3, 4, 5] : told("y2") ? [0, 1, 2] : doneS("y1") ? [0, 1] : [0]), tab:true }] });
+    add("y2", "Year 2", `A always uses ${vs(p)}% of the first ${M$(c)}. B uses ${vs(p)}% of what is there now.`, { dur:1900, ask:{ q:`How much does B ${G1} in year 2?`, ok:"a", opts:[["a", M$(s2)], ["b", M$(s1)], ["c", M$(2 * s1)]], why:{ a:`Yes: ${vs(p)}% of ${M$(y1)}. ${up ? `That is ${M$(r6(s2 - s1))} more than A: ${vs(p)}% of the ${M$(s1)} it got last year.` : `There is less to lose now, so it loses less.`}`, b:`That is ${vs(p)}% of ${M$(c)}, which is what A does. B has ${M$(y1)} now.`, c:`That would be two years’ worth. Find ${vs(p)}% of ${M$(y1)}.` } } });
+    add("five", "Five years", up ? `A’s steps are all ${M$(s1)}. B’s steps get bigger, because each one is ${vs(p)}% of a bigger amount.` : `A loses ${M$(s1)} every year. B’s steps get smaller, because each one is ${vs(p)}% of a smaller amount.`, { dur:4200, lin:.03, say:`${BA("A")}: ${sg1} ${M$(s1)}<br>${BB("B")}: × ${vs(B.a)}` });
+    if(up){
+      const e = valG(B, 20), rd = v => { const k = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / k) * k; }, w1 = rd(vA(A, 20) * 1.08), w2 = rd(vA(A, 20) + (e - vA(A, 20)) * .42), P = { a:`about ${M$(w1)}`, b:`about ${M$(w2)}`, c:`about ${M$(rd(e))}` };
+      if(set.pred && new Set([w1, w2, rd(e)]).size === 3) add("pred", "And after 20 years?", `After 20 years, A has ${M$(vA(A, 20))}.`, { ask:{ q:"About how much does B have after 20 years?", hold:true, keep:true, ok:"c", opts:[["a", M$(w1)], ["b", M$(w2)], ["c", M$(rd(e))]] } });
+      add("run", "Twenty years", "", { dur:6400, lin:.03, tipNow:() => `A has ${M$(vA(A, 20))}. B has ${M$(e)}: ${M$(r6(Math.round((e - vA(A, 20)) * 100) / 100))} more, all of it from interest on interest.${verdict("pred", P, "c")}` });
+    } else {
+      const z = 100 / p, P = { a:"it is worth nothing", b:"it is worth something, and always will be", c:"it is worth less than nothing" };
+      if(set.pred) add("pred", "After 10 years?", `After ${vs(z)} years, A says the car is worth nothing.`, { ask:{ q:"What does B say after 10 years?", hold:true, ok:"b", opts:[["a", "It is worth nothing too"], ["b", "It is still worth something"], ["c", "It is worth less than $0"]] } });
+      add("run", "Ten years", "", { dur:5200, lin:.03, tipNow:() => `B says ${M$(valG(B, 10))}. ${vs(p)}% of something always leaves ${vs(100 - p)}% of it, so B never gets to $0. A gets there in year ${vs(z)} and has to stop.${verdict("pred", P, "b")}` });
+    }
+    add("rule", "The equations", `Let ${x_} be the number of years. A is ${eqGH(A)}. For B, keep all of it (100%) and ${up ? "add" : "take away"} ${vs(p)}%: that is ${vs(up ? 100 + p : 100 - p)}%, or ${vs(B.a)}.`, { ask:{ q:"Which equation is B?", ok:"a", opts:[["a", eqGH(B)], ["b", EQ(`${y_} = ${vs(c)} × ${vs(p / 100)}<sup>${x_}</sup>`)], ["c", EQ(`${y_} = ${vs(c)} × ${vs(B.a)}${x_}`)]], why:{ a:`Yes: × ${vs(B.a)} once for every year, so ${x_} is the index.`, b:`× ${vs(p / 100)} keeps only the ${up ? "interest" : "part that is lost"}. Keep the ${up ? "money as well" : "part that is left"}: × ${vs(B.a)}.`, c:`This multiplies by ${vs(B.a)} once, then by the number of years. Try ${x_} = 0.` } }, w:[{ h:eqGH(A, { col:true }), gate:"rule" }, { h:eqGH(B, { col:true }), ans:true, gate:"rule" }, SENT(up ? `A is <b>simple interest</b>: linear.<br>B is <b>compound interest</b>: exponential.` : `A takes off the same amount: linear.<br>B takes off the same percentage: exponential.`, { gate:"rule" })] });
+    if(set.what){
+      if(up){ let k = 1; while(valG(B, k) < 2 * c) k++; const ta = 100 / p, lo = `Between year ${k - 1} and year ${k}`; add("dbl", "Twice as much", `A takes ${vs(ta)} years to double: ${vs(ta)} steps of ${M$(s1)}.`, { dur:1700, ask:{ q:`When has B doubled?`, ok:"a", opts:[["a", lo], ["b", `At year ${vs(ta)}`], ["c", `At year ${Math.round(ta / 2)}`]].filter((x, i, a0) => a0.findIndex(z => z[1] === x[1]) === i), why:{ a:`Yes: ${M$(valG(B, k - 1))} after ${k - 1} years and ${M$(valG(B, k))} after ${k}. And it doubles again in the same time after that.`, b:`That is A. B’s steps are bigger, so it gets there sooner.`, c:`After ${Math.round(ta / 2)} years B has ${M$(valG(B, Math.round(ta / 2)))}.` } }, w:[SENT(`B doubles about every ${vs(Math.log(2) / Math.log(B.a), 1)} years.`, { gate:"dbl" })] }); }
+      else { let k = 1; while(valG(B, k) > c / 2) k++; const y5 = p === 10 ? 10 : 5; add("dbl", "Half as much", `Look for ${M$(c / 2)} on the graph.`, { dur:1700, ask:{ q:"When does B say it is worth half?", ok:"a", opts:[["a", `Between year ${k - 1} and year ${k}`], ["b", `At year ${vs(50 / p, 1)}`], ["c", `At year ${y5}`]], why:{ a:`Yes: ${M$(valG(B, k - 1))} after ${k - 1} years and ${M$(valG(B, k))} after ${k}. Then it halves again in the same time after that.`, b:`That is A: half of ${vs(100 / p)} years. B loses less each year.`, c:`After ${y5} years B says ${M$(valG(B, y5))}.` } }, w:[SENT(`B halves about every ${vs(Math.log(.5) / Math.log(B.a), 1)} years.`, { gate:"dbl" })] }); }
+    }
+    add("live", "Explore", up ? `Drag the years marker. Change the percentage. When do simple and compound interest look almost the same?` : `Drag the years marker. Change the percentage. Which method makes more sense for a car?`, { dur:900, side:moneyCard, sideKey:"live" });
+  }
+
+  /* =====================================================================
+     THE PICTURES: bars whose tops make a graph
+     ===================================================================== */
+  const CA = COL.step, CB = COL.times, CT = COL.tealD, CS = COL.start;
+  const liveOn = () => !!(S.q && atRest() && ST[S.step] && ST[S.step].sideKey === "live"), lw = () => Math.max(3, G.u * .21);
+  /* an answer that has just been given moves in; when a step is seen again it is there at once */
+  let RV = { id:"", key:-1, t:1 };
+  const rv = (k, id) => { const i = IDX[id]; if(i == null || k < i) return 0; if(k > i) return 1; if(S.votes[id] == null) return 0; return RV.id === id && RV.key === qKey ? ease(RV.t) : 1; };
+  function onVote(id, v, first){ if(!first || reduceMotion || !["nextv", "back", "two", "zero", "neg", "y2", "part", "eight", "meet", "right", "lft", "mirror", "dbl"].includes(id)) return; RV = { id, key:qKey, t:0 }; S.run = { rv:true }; wake(); }
+  function runStep(dt){ if(S.run && S.run.rv){ RV.t = Math.min(1, RV.t + dt / 1100); REST.clear(); return RV.t < 1; } return false; }
+  /* the room for the graph on step k. o = { top, bot rows kept free (in units of the text), l room for the numbers up the side } */
+  function plotAt(k, win, o){
+    const b = o.box || boxAt(k), u = G.u, T = (o.top == null ? 2.2 : o.top) * u, D = (o.bot == null ? 3 : o.bot) * u, F = plotF({ x:b.x + o.l, y:b.y + T, w:Math.max(70, b.w - o.l - u * 1.5), h:Math.max(60, b.h - T - D) }, win);
+    G.rc = { x0:F.x - o.l, x1:F.R + u * 1.4, y0:b.y, y1:b.y + b.h }; return F;
+  }
+  /* wide enough for every number up the side, at every scale this question uses, so the graph never jumps sideways */
+  const LM = new Map();
+  function leftM(tops, yf, tag){ const u = G.u, key = [qKey, tag || "", u.toFixed(2), tops.length].join("|"); let v = LM.get(key); if(v == null){ const h = G.H * .6; v = Math.max(...tops.map(y1 => { const st = nice(h / y1, Math.max(30, u * 2.3)); return Math.max(txW(yf(Math.floor(y1 / st) * st), u * .82), txW(yf(st), u * .82)); })) + u * .95; if(LM.size > 80) LM.clear(); LM.set(key, v); } return v; }
+  const curveS = (sp, key, F, f, a, b, c, o) => { const n = 72, P = []; for(let i = 0; i <= n; i++){ const x = lerp(a, b, i / n), y = f(x); if(y <= F.y1 * 1.002 && y >= F.y0 - 1e-9 && x >= F.x0 - 1e-6 && x <= F.x1 + 1e-6) P.push([F.X(x), F.Y(y)]); } if(P.length > 1) sp.push(plS(key, P, c, Object.assign({ sw:lw(), z:2, soft:true }, o || {}))); };
+  /* the scoreboard along the top: when it is, then each one's number */
+  function boardS(sp, F, y, items, o){
+    const u = G.u, room = F.R + u * 1.2 - (o && o.x0 != null ? o.x0 : F.x - (o && o.l || 0) + u * .4), gap = u * 1.5; let fs = u * 1.22; const w = () => items.reduce((s, i) => s + txW(i[1], fs, i[3] || "mt"), 0) + gap * (items.length - 1);
+    if(w() > room) fs *= Math.max(.6, (room - gap * (items.length - 1)) / (w() - gap * (items.length - 1)));
+    let x = (o && o.x0 != null ? o.x0 : F.x - (o && o.l || 0) + u * .4);
+    items.forEach(i => { const wi = txW(i[1], fs, i[3] || "mt"); sp.push(txS("sb" + i[0], x, y, i[1], { a:"start", fs, c:i[2], cls:i[3] || "mt", fix:true, z:3, own:true, cnt:true, halo:false })); x += Math.max(wi, i[4] ? txW(i[4], fs, i[3] || "mt") : 0) + gap; });
+  }
+
+  /* ---------------- tabs 1 and 5: one adds, one multiplies ---------------- */
+  const isPair = q => q.tab === 1 || q.tab === 5, pairAB = () => S.q.tab === 1 ? [S.q.A, S.q.B] : [S.R.A, S.R.B], zeroUp = v => Math.max(0, v), PV = (r, x) => zeroUp(valG(r, x));
+  const liveMax = () => S.q.tab === 1 ? Math.max(S.q.N, Math.min(40, Math.ceil(S.R.cr * 1.4))) : 30;
+  /* where a pair of bars has got to on step k: n how many steps, A the offer that adds, cv the curves, mark the crossing */
+  function pairSt(k){
+    const q = S.q, R = S.R, id = idAt(k), [A, B] = pairAB(); let n = 0, o = {};
+    if(q.tab === 1){ n = k < IDX.early ? 0 : k < IDX.cross ? q.E : k < IDX.far ? R.cr : q.N; if(id === "later") n = R.c2 + 1; }
+    else { const top = R.N; n = id === "card" ? 0 : id === "y1" ? 1 : id === "y2" ? 1 + rv(k, "y2") : k < IDX.run ? 5 : id === "dbl" && q.kind === "save" ? Math.max(4, Math.round(100 / q.p)) : top; }
+    return Object.assign(o, { n, A:id === "later" ? R.A2 : A, B, cv:atS(k, q.tab === 1 ? "why" : "run") ? 1 : 0, mark:q.tab === 1 && atS(k, "cross") && id !== "later" ? 1 : 0, mark2:id === "later" ? 1 : 0, later:id === "later" });
+  }
+  function pairNow(k){
+    const b = pairSt(k), e = G.e; if(e >= 1 || k === 0) return Object.assign(b, { t:1 });
+    const a = pairSt(k - 1), lin = ST[k].lin, t = lin ? e : ease(seg(e, .05, .95)); let n = lerp(a.n, b.n, t), A = b.A;
+    if(b.later){ A = ADD(b.A.c, lerp(a.A.m, b.A.m, ease(seg(e, 0, .4)))); n = lerp(a.n, b.n, ease(seg(e, .35, 1))); }
+    return Object.assign(b, { n, A, t:e });
+  }
+  const pairWin = (A, B, n) => { const m = Math.max(n, 1.6), v = Math.max(PV(A, m), PV(B, m), PV(A, 0), PV(B, 0)); return { x0:-.68, x1:Math.max(n, S.q.tab === 5 ? 2 : 3.2) + .72, y0:0, y1:1.13 * v }; };
+  function pairTops(){ const q = S.q, R = S.R, [A, B] = pairAB(), T = [0, 1, 2]; if(q.tab === 1) T.push(q.E, R.cr, q.N, liveMax()); else T.push(5, R.N, 30); return T.flatMap(n => [pairWin(A, B, n).y1]).concat(q.tab === 1 ? [pairWin(R.A2, B, R.c2 + 1).y1] : []); }
+  const unitOf = () => S.q.tab === 1 ? S.R.o : { x:{ U:"Year", u:"years", xt:"years", one:"year" }, y:S.R.M.y };
+  function scPair(sp, k){
+    const q = S.q, o = unitOf(), u = G.u, live = k === S.step && liveOn(), id = idAt(k), L = live ? needLive() : null, st = live ? { n:L.x, A:ADD(q.tab === 1 ? q.A.c : L.c, L.m), B:MUL(q.tab === 1 ? q.B.c : L.c, L.a), cv:1, mark:0, mark2:0 } : pairNow(k);
+    const yf = v => YN(o.y, v), l = leftM(live ? [pairWin(st.A, st.B, liveMax()).y1, 1, 40] : pairTops(), yf, live ? "live" + pairWin(st.A, st.B, liveMax()).y1.toPrecision(2) : ""), [A, B, n] = [st.A, st.B, st.n];
+    let W = pairWin(A, B, n); if(live) W = { x0:-.68, x1:liveMax() + .72, y0:0, y1:pairWin(A, B, L.fit ? Math.max(L.x, 1.6) : liveMax()).y1 };
+    const F = plotAt(k, W, { l, top:3.9, bot:live ? 4.7 : 3 }), t = Math.floor(n + 1e-6), sbY = F.y - u * 2.55;
+    axB(sp, F, { yf, xt:cap(o.x.xt), yt:cap(o.y.n), ytx:F.x - l + u * .4, xty:live ? u * 1.75 : 0 });
+    if(n > 0 || k > 0){
+      const w = .4, dx = .205, x5 = q.tab === 5 && q.kind === "lose";
+      barsS(sp, "bA", F, n, { v:j => PV(A, j), dx:-dx, w, C:BAR.add, how:n > 0 && !live && q.tab === 5 && n <= 5 ? "copy" : "rise", start:PV(A, 0) > 0 });
+      barsS(sp, "bB", F, n, { v:j => PV(B, j), dx, w, C:BAR.mul, how:"rise" });
+      if(st.cv){ curveS(sp, "cA", F, x => PV(A, x), 0, n, CA, { o:.95 }); curveS(sp, "cB", F, x => PV(B, x), 0, n, CB, { o:.95 }); }
+      const big = Math.max(PV(A, t), PV(B, t)), wA = YG(o.y, PV(A, t)), wB = YG(o.y, PV(B, t)), sh = s => s.replace(/ (people|followers)$/, "");
+      boardS(sp, F, sbY, [["t", `${o.x.U} ${vs(t)}`, COL.ink, "ui", `${o.x.U} 00`], ["A", `A ${sh(wA)}`, CA], ["B", `B ${sh(wB)}`, CB]], { l });
+    }
+    /* where B goes past A */
+    const mk = (key, x, words, op) => { if(op <= 0 || n < x - .02) return; const px = F.X(x), yb = F.Y(Math.max(PV(A, x), PV(B, x))) - u * .35, h = u * 1.7, y0 = Math.max(F.y + u * .2, yb - h), w = txW(words, u * .92, "ui") / 2 + u * .4, cx = clamp(px, F.x + w, F.R + u * .9 - w); sp.push(lnS(key + "l", [px, y0 + u * .1], [px, yb], CB, { sw:2, o:op, z:2 })); sp.push(txS(key, cx, y0 - u * .05, words, { cls:"ui", fs:u * .92, c:"#4c1d95", bg:"#ede9fe", bc:"#c4b5fd", o:op, fix:true, own:true, z:4 })); };
+    if(q.tab === 1 && !live){ const wd = o.x.one; mk("mk", S.R.cr, `B goes past: ${wd} ${S.R.cr}`, st.mark); mk("mk2", S.R.c2, `B goes past: ${wd} ${S.R.c2}`, st.mark2 * seg(st.t, .55, .9)); }
+    if(id === "why" && !live){   /* the last step of B */
+      const N = q.N, y0 = F.Y(PV(B, N - 1)), y1 = F.Y(PV(B, N)), xr = F.X(N) + .2 * F.sx + clamp(.4 * F.sx, 1.6, 60) / 2, xl = F.X(N - 1) + .2 * F.sx - clamp(.4 * F.sx, 1.6, 60) / 2, d = PV(B, N) - PV(B, N - 1), ws = "+ " + YG(o.y, q.tab === 1 && o.y.dp === 1 ? r6(+d.toFixed(1)) : d).replace(/ (people|followers)$/, "");
+      sp.push(lnS("whyL", [xl, y0], [xr, y0], "#4c1d95", { sw:2, dash:"5 4", z:3 }));
+      sp.push(txS("whyT", xr - u * .1 - clamp(.4 * F.sx, 1.6, 60) - u * 1.1, y0 - y1 > u * 1.6 ? (y0 + y1) / 2 + u * .3 : y1 - u * .1, ws, { a:"end", fs:u * 1.1, c:"#4c1d95", fix:true, z:4 }));
+    }
+    if(q.tab === 5 && !live && (id === "y1" || id === "y2")){   /* where the first steps come from */
+      const p = q.p, wr = (key, x, r, dxx, c, base) => { const a = PV(r, x - 1), b = PV(r, x), y0 = F.Y(a), y1 = F.Y(b), d = Math.abs(b - a); sp.push(txS(key, F.X(x) + (dxx < 0 ? -u * .22 : u * .22), Math.min(y0, y1) - u * .4, `${b > a ? "+" : MINUS} ${money(r6(d))}`, { a:dxx < 0 ? "end" : "start", fs:Math.min(u * 1.02, (.5 * F.sx - u * .3) / txW(`+ ${money(Math.max(p * q.c / 100, Math.abs(PV(B, 2) - PV(B, 1))))}`, 1)), c, fix:true, z:4 })); };
+      if(n >= .98) { wr("s1A", 1, A, -.21, CA); wr("s1B", 1, B, .21, CB); }
+      if(id === "y2"){ if(n >= 1.98){ wr("s2A", 2, A, -.21, CA); wr("s2B", 2, B, .21, CB); } else { const y = F.Y(PV(B, 1)); sp.push(txS("s2Q", F.X(2) + .21 * F.sx, y - u * .5, "?", { fs:u * 1.8, c:COL.unk, fix:true, z:4 })); } }
+    }
+    if(id === "dbl" && !live){ const tv = q.kind === "save" ? 2 * q.c : q.c / 2, op = rv(k, "dbl"), y = F.Y(tv), lx = q.kind === "save" ? F.x + u * .5 : F.R + u * .6; sp.push(lnS("dbL", [F.x, y], [F.R, y], COL.unk, { sw:2.4, dash:"7 5", z:3 }), txS("dbT", lx, y - u * .4, money(tv), { a:q.kind === "save" ? "start" : "end", fs:u * 1.1, c:COL.unk, fix:true, z:4 }));
+      if(op > .01){ const X = Math.log(tv / q.c) / Math.log(B.a); sp.push(dotS("dbD", [F.X(X), y], CB, u * .42, { o:op, z:4 }), lnS("dbV", [F.X(X), y], [F.X(X), F.B], CB, { sw:2.2, dash:"5 4", o:op, z:3 })); } }
+    if(live) pillS(sp, "tm", F.X(L.x), F.B + u * 1.2, `${o.x.one} ${vs(L.x)}`, "#4338ca");
+    G.F = F;
+  }
+  /* the offers and the hands that went up for them, before any graph */
+  function scVote(sp, k){
+    const q = S.q, o = S.R.o, u = G.u, b = boxAt(k), col = b.w > b.h * .9 || b.w > 480, n = k === IDX.vote2 ? 2 : 1, H = S.votes["h" + n] || { A:0, B:0 }, gap = u * .9, w = col ? (b.w - gap) / 2 : b.w, h = col ? Math.min(b.h, u * 19) : (b.h - gap) / 2, top = col ? b.y + (b.h - h) / 2 : b.y;
+    ["A", "B"].forEach((c, i) => {
+      const x = col ? b.x + i * (w + gap) : b.x, y = col ? top : b.y + i * (h + gap), C = i ? CB : CA, F1 = i ? "#f5f3ff" : "#fff7ed", E = i ? "#c4b5fd" : "#fdba74", lines = wrapT((i ? o.b : o.a)(q[c]), w - u * 2, u * 1.16), v = H[c], hh = h - u * 1.4;
+      sp.push(rawS("of" + c, `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(u * .9)}" fill="${F1}" stroke="${E}" stroke-width="2"/>`, { z:0 }));
+      const fs = Math.min(u * 1.16, hh / (lines.length + 5) / 1.3), ty = y + u * 1.05 + fs * 1.5;
+      sp.push(txS("ofN" + c, x + u, ty, c, { a:"start", fs:fs * 2, c:C, cls:"ui", fix:true }));
+      lines.forEach((t, j) => sp.push(txS("ofT" + c + j, x + u, ty + fs * (1.75 + j * 1.42), t, { a:"start", fs, c:COL.line, cls:"ui", fix:true, halo:false })));
+      /* a hand for every vote */
+      const bw = w - u * 2, by = y + h - u * 1.2, cap0 = Math.max(H.A, H.B, 12), hs = Math.min(u * 1.5, bw / Math.ceil(Math.sqrt(cap0 * bw / Math.max(20, by - (ty + fs * (2.2 + lines.length * 1.42)) - u * 1.6)))), per = Math.max(1, Math.floor(bw / hs)); let g = "";
+      for(let j = 0; j < v; j++) g += `<g transform="translate(${f1(x + u + (j % per) * hs)} ${f1(by - hs - Math.floor(j / per) * hs)}) scale(${(hs / 24 * .88).toFixed(3)})">${HAND(C)}</g>`;
+      sp.push(rawS("hd" + c, g, { z:1 }), txS("ofV" + c, x + w - u, ty, vs(v), { a:"end", fs:fs * 2, c:v ? C : COL.faint, fix:true, cnt:true }));
+    });
+    G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h };
+  }
+  const HAND = c => `<path d="M8 11.200V5.400a1.500 1.500 0 0 1 3 0V3.700a1.500 1.500 0 0 1 3 0v1.700a1.500 1.500 0 0 1 3 0v2a1.450 1.450 0 0 1 2.900 0V14.500c0 4.200-2.700 7.300-6.700 7.300-3 0-4.600-1.300-6-3.600l-2.900-4.900a1.550 1.550 0 0 1 2.600-1.700z" fill="${c}"/>`;
+  /* words in lines no wider than w */
+  function wrapT(list, w, fs){ const out = []; list.forEach(t => { let l = ""; t.split(" ").forEach(x => { const n = l ? l + " " + x : x; if(l && txW(n, fs, "ui") > w){ out.push(l); l = x; } else l = n; }); if(l) out.push(l); }); return out; }
+
+  /* ---------------- tab 2: the bars stand on their own table ---------------- */
+  const cellV = (L, v) => L && L.$ ? (isInt(v) ? String(Math.round(v)) : r6(v).toFixed(2)) : vs(v, 3);
+  function listTab(q, L, ys, o, sp, k, W){
+    /* o = { pal, take, div, next 0 to 1, val } */
+    const u = G.u, b = boxAt(k), n = ys.length, cols = n + 1, wx = L ? { count:"jump", hours:"hours" }[L.x] || L.x : "x", rows = [wx, L ? L.y : "y", "step", "multiplier"], ls = Math.min(u * .86, 16), l = Math.min(b.w * .24, Math.max(...rows.map(t => txW(t, ls, "ui"))) + u * .9), F = plotAt(k, W, { l, top:1.6, bot:7 }), cw = F.sx;
+    const cv = v => cellV(L, v), dY = steps(ys), mY = mults(ys), wm = Math.max(...ys.concat(o.nv != null ? [o.nv] : []).map(v => txW(cv(v), 1)), ...dY.concat(o.nv != null ? [r6(o.nv - ys[n - 1])] : []).map(d => (txW("+ " + cv(Math.abs(d)), 1) + .6) * .94 * .97), ...mY.concat(o.nv != null && ys[n - 1] ? [o.nv / ys[n - 1]] : []).map(m => (txW(muB(m), 1) + .6) * .94 * .97)), fs = Math.min(u * 1.12, cw * .92 / wm), y0 = F.B + u * 1.35, dy = u * 1.62, x0 = q.x0 || 0;
+    sp.push(rawS("base", `<path d="M${f1(F.x)} ${f1(F.B)}H${f1(F.R)}" stroke="${COL.line}" stroke-width="2" stroke-linecap="round"/><path d="M${f1(F.x - l + u * .3)} ${f1(y0 + u * .52)}H${f1(F.R)}" stroke="${COL.grid}" stroke-width="1.500"/>`, { z:2 }));
+    const lab = (key, t, y, c, op) => sp.push(txS(key, F.x - u * .55, y, t, { a:"end", cls:"ui", fs:Math.min(ls, ls * (l - u * .9) / Math.max(1, txW(t, ls, "ui"))), c, o:op, fix:true, z:2 }));
+    lab("rX", rows[0], y0, COL.muted, 1); lab("rY", rows[1], y0 + dy, COL.ink, 1); if(o.take) lab("rS", rows[2], y0 + 2.05 * dy, CA, o.take); if(o.div) lab("rM", rows[3], y0 + 3.05 * dy, CB, o.div);
+    const pal = o.pal, all = o.nv != null && o.next > 0 ? ys.concat([o.nv]) : ys, m = n - 1 + (o.nv != null ? o.next : 0);
+    const grow = o.grow == null ? 1 : o.grow, N = grow < 1 ? lerp(0, n - 1, grow) : m;
+    barsS(sp, "bL" + pal, F, N, { v:j => all[Math.min(j, all.length - 1)], w:.62, wm:90, C:BAR[pal], start:pal === "add" || pal === "mul", how:o.how || "rise", mul:pal === "mul", lost:pal !== "grey" });
+    for(let i = 0; i < n + (o.nv != null ? 1 : 0); i++){
+      const nx = i === n, op = nx ? 1 : seg(grow * (n - 1) + 1 - i, 0, .6), v = nx ? o.nv : ys[i], hid = nx && o.next < .5;
+      sp.push(txS("cx" + i, F.X(i), y0, L && L.x === "count" ? vs(i) : vs(x0 + i), { fs:fs * .9, c:COL.muted, fix:true, o:op, halo:false }), txS("cy" + i, F.X(i), y0 + dy, hid ? "?" : cv(v), { fs, c:nx ? (hid ? COL.unk : COL.ans) : COL.ink, fix:true, o:op, halo:false }));
+    }
+    const chipR = (key, i, y, t, c, bg, op) => sp.push(txS(key + i, F.X(i + .5), y, t, { fs:fs * .94, c, bg, own:true, fix:true, o:op, z:3 })), link = (y, c, op) => sp.push(rawS("lk" + c, dY.map((d, i) => `<path d="M${f1(F.X(i) + cw * .08)} ${f1(y - u * 1.42)}q${f1(cw * .42)} ${f1(u * .62)} ${f1(cw * .84)} 0" fill="none" stroke="${c}" stroke-width="1.600" opacity=".6"/>`).join(""), { z:1, o:op }));
+    const nd = o.nv != null && o.next >= .5 ? [r6(o.nv - ys[n - 1])] : [], nm = nd.length ? [o.nv / ys[n - 1]] : [];
+    if(o.take){ dY.concat(nd).forEach((d, i) => chipR("cs", i, y0 + 2.05 * dy, (d < 0 ? `${MINUS} ` : "+ ") + cv(Math.abs(d)), CA, o.hs ? "#fed7aa" : "#fff7ed", o.take)); }
+    if(o.div){ mY.concat(nm).forEach((m0, i) => chipR("cm", i, y0 + 3.05 * dy, muB(m0), CB, o.hm ? "#ddd6fe" : "#f5f3ff", o.div)); }
+    return F;
+  }
+  const muB = m => m == null || !isFinite(m) ? "–" : `× ${fraOf(m) ? gT(m) : vs(m)}`;
+  function nextOf(){ const { t, d, r, dd } = S.R, ys = S.q.ys, y = ys[ys.length - 1]; return t === "add" ? r6(y + d[0]) : t === "mul" ? valG(r, ys.length) : r6(y + d[d.length - 1] + dd[dd.length - 1]); }
+  function scList(sp, k){
+    const q = S.q, R = S.R, live = k === S.step && liveOn(), e = G.e;
+    if(live || idAt(k) === "live"){ const M = needLive(), ys = M.ys, t = M.t, sh = M.got ? { add:"add", mul:"mul", oth:"teal" }[t] : "grey", W = { x0:-.55, x1:ys.length + .45, y0:0, y1:1.1 * Math.max(...ys) }; listTab({ x0:0 }, null, ys, { pal:sh, take:M.st || M.got ? 1 : 0, div:M.mu || M.got ? 1 : 0, hs:M.got && t === "add", hm:M.got && t === "mul" }, sp, k, W); return; }
+    const ys = q.ys, nv = nextOf(), kn = atS(k, "kind"), nx = rv(k, "nextv"), top = Math.max(...ys), W = { x0:-.55, x1:ys.length + .45, y0:0, y1:1.1 * lerp(top, Math.max(top, nv), nx) };
+    const pal = kn ? { add:"add", mul:"mul", oth:"teal" }[R.t] : isS(k, "take") ? "add" : isS(k, "div") ? "mul" : "grey";
+    listTab(q, R.L, ys, { pal, take:atS(k, "take") ? 1 : 0, div:atS(k, "div") ? 1 : 0, hs:kn && R.t === "add", hm:kn && R.t === "mul", nv:atS(k, "nextv") ? nv : null, next:nx, grow:k === 0 ? .001 : isS(k, "bars") ? e : 1, how:"rise" }, sp, k, W);
+  }
+
+  /* ---------------- tab 3: doubling and halving ---------------- */
+  const FOLD = () => S.q.id === "fold", mmA = y1 => y1 >= 2e6 ? v => `${vs(v / 1e6)} km` : y1 >= 2000 ? v => `${vs(v / 1000)} m` : y1 >= 200 ? v => `${vs(v / 10)} cm` : v => `${sg(v)} mm`, mmW = v => v >= 1e6 ? `${vs(v / 1e6, 1)} km` : v >= 1000 ? `${vs(v / 1000, 1)} m` : v >= 100 ? `${vs(v / 10, 1)} cm` : `${sg(v)} mm`;
+  function timeSt(k){
+    const q = S.q, id = idAt(k), dn = q.kind === "half", n0 = k === 0 ? 0 : 4; let n = n0, x0 = -.65, z = 0, nb = 0;
+    if(id === "back"){ x0 = -1.75; nb = rv(k, "back"); }
+    if(!dn && atS(k, "ten")) n = 10; if(dn && (id === "zoom" || id === "stop")) z = 2;
+    return { n, x0, z, nb, w:id === "win" ? 1 : 0, cv:DBLc().cont && atS(k, "win") ? 1 : 0 };
+  }
+  const DBLc = () => S.R.D;
+  function scTime(sp, k){
+    const q = S.q, R = S.R, D = R.D, r = R.r, u = G.u, dn = q.kind === "half", live = k === S.step && liveOn(), e = G.e, b = timeSt(k), a = k > 0 && e < 1 ? timeSt(k - 1) : b, id = idAt(k), lin = k > 0 && ST[k].lin, t = lin ? e : ease(seg(e, .05, .95)), fold = FOLD();
+    let n = lerp(a.n, b.n, t), z = b.z === a.z ? b.z : b.z > a.z ? a.z + (b.z - a.z) * (ease(seg(e, .03, .46)) + ease(seg(e, .54, .97))) / 2 : lerp(a.z, b.z, t), x0 = lerp(a.x0, b.x0, t), L = null;
+    if(live){ L = needLive(); n = L.X; z = 0; x0 = -.65; }
+    const lf = live && !D.cont, V = x => valG(r, x), top = dn ? V(0) : V(lf ? Math.max(L.s, 2) : Math.max(n, 1.6)), W = { x0:x0 + 3 * z, x1:Math.max(n, 3.2) + .72 + 3 * z, y0:0, y1:1.13 * top * Math.pow(1 / 8, z) }, yl = fold ? mmA(W.y1) : v => sg(v), yf = fold ? mmW : v => sg(v), tops = dn ? [V(0) * 1.13, V(3) * 1.13, V(6) * 1.13] : (lf ? [2, 9, 12, 14, 19, 22, 25, 30].map(V) : [V(1.6), V(4), V(10), V(live ? n : 4)]).map(v => v * 1.13);
+    const l = leftM(tops, fold ? v => mmA(v * 1.3)(v) : yf, live ? "live" + n : ""), F = plotAt(k, W, { l, top:2.3, bot:live ? 4.7 : 3 }), xf = v => vs(r6(v * q.T));
+    axB(sp, F, { yf:yl, xf, xt:cap(fold ? "folds" : `time (${q.u})`), yt:cap(D.y.n) + (D.y.s && !fold ? (D.y.s === D.y.n || D.y.s === "people" || D.y.s === "bacteria" ? "" : ` (${D.y.s})`) : ""), ytx:F.x - l + u * .4, xs:[1, 2, 3, 4, 5, 10], xty:live ? u * 1.75 : 0 });
+    const N = dn ? (z > 0 ? 4 + 3 * z : n) : n, nn = dn ? Math.max(N, Math.floor(W.x1)) : lf ? L.s : N;
+    barsS(sp, "bT", F, lf || dn && k > 0 && !(id === "run" && !live) ? nn : N, { v:V, w:.56, wm:86, C:BAR.mul, how:id === "run" && !live ? "copy" : "rise", mul:true });
+    const cx0 = D.cont && b.cv;
+    if(b.nb > 0 && !live){ const y = V(-1), h = (F.B - F.Y(y)) * b.nb, w = clamp(.56 * F.sx, 1.6, 86); sp.push(rawS("bN", rcB(F.X(-1) - w / 2, F.B - h, w, h, BAR.start, ` stroke="${CS}" stroke-width="1.500" stroke-dasharray="5 4"`), { z:1 }), txS("bNt", F.X(-1) - (cx0 ? u * .3 : 0), F.B - h - u * .4, yf(y), { a:cx0 ? "end" : "middle", fs:Math.min(u * 1.02, (.72 * F.sx - u * .4) / Math.max(.6, txW(yf(y), 1) * (cx0 ? 1 : .55))), c:CB, fix:true, o:b.nb })); }
+    if(id === "back" && !live && b.nb === 0) sp.push(txS("bNq", F.X(-1) - (cx0 ? u * .5 : 0), F.B - u * .8, "?", { fs:u * 1.8, c:COL.unk, fix:true }));
+    const cx = D.cont && (b.cv || live) ? 1 : 0; if(cx){ const from = W.x0 < -1 ? lerp(0, -1.5, Math.max(b.nb, a === b ? 0 : 0)) : Math.max(0, W.x0); curveS(sp, "cT", F, V, from, Math.min(W.x1, dn ? W.x1 : n), CB, { o:.95 }); }
+    /* the value above each bar, while there is room */
+    if(z === 0 && n <= 6.2) for(let i = Math.ceil(Math.max(0, W.x0)); i <= Math.floor(n + 1e-6); i++) sp.push(txS("v" + i, F.X(i) + (cx ? (dn ? u * .3 : -u * .3) : 0), F.Y(V(i)) - u * .42, yf(V(i)), { a:cx ? (dn ? "start" : "end") : "middle", fs:Math.min(u * 1.05, F.sx * .95 / Math.max(.6, txW(yf(V(i)), 1))), c:"#4c1d95", fix:true, o:b.w || live ? .0 : 1, z:3 }));
+    if(n > 6.2 && z === 0 && !live) sp.push(txS("vL", Math.min(F.X(Math.floor(n + 1e-6)), F.R) + F.sx * .3, F.Y(V(Math.floor(n + 1e-6))) - u * .42, yf(V(Math.floor(n + 1e-6))), { a:"end", fs:u * 1.1, c:"#4c1d95", fix:true, cnt:true, z:3 }));
+    /* 3 doublings: × 8 */
+    if((id === "eight" || id === "part") && !live){
+      const op = rv(k, id); if(op > .01) for(let i = 0; i < 3; i++){ const xa = F.X(i), xb = F.X(i + 1), f = seg(op, i * .28, i * .28 + .4), y = F.B - u * .9; if(f <= 0) continue; const top0 = Math.min(F.Y(V(i)), F.Y(V(i + 1))) - u * 1.7, ya = F.Y(V(i)) - u * 1.35, yb = F.Y(V(i + 1)) - u * 1.35; sp.push(rawS("ar" + i, `<path d="M${f1(xa + 2)} ${f1(ya)}Q${f1((xa + xb) / 2)} ${f1(Math.min(ya, yb) - u * 1.5)} ${f1(xb - 2)} ${f1(yb)}" fill="none" stroke="${COL.ans}" stroke-width="2.400" stroke-linecap="round"/><path d="M${f1(xb - 2)} ${f1(yb + 2)}l${f1(-u * .16)} ${f1(-u * .6)}l${f1(u * .52)} ${f1(u * .2)}z" fill="${COL.ans}"/>`, { z:3, o:f }), txS("art" + i, dn ? Math.max((xa + xb) / 2 + u * .7, xa + Math.min(txW(yf(V(i)), u * 1.05), F.sx * .95) / 2 + u * 1.55) : Math.min((xa + xb) / 2 - u * .7, xb - Math.min(txW(yf(V(i + 1)), u * 1.05), F.sx * .95) / 2 - u * 1.55), Math.max(u * 1.1, .25 * Math.max(ya, yb) + .75 * Math.min(ya, yb) - u * .55), `× ${dn ? "½" : "2"}`, { fs:u * 1.05, c:COL.ans, bg:"#dcfce7", own:true, fix:true, o:f, z:4 })); }
+    }
+    /* the window: one doubling, wherever it is */
+    if(b.w && !live || live && D.cont){
+      const s = live ? L.s : .12 + 2.55 * (lin ? ease(seg(e, .1, 1)) : 1), v1 = V(s), v2 = V(s + 1), X1 = F.X(s), X2 = F.X(s + 1), Y1 = F.Y(v1), Y2 = F.Y(v2), gc = "#7c3aed", op = live ? 1 : seg(e, 0, .1);
+      const each = `${vs(q.T)} ${q.T === 1 ? D.one : q.u}`;
+      sp.push(pgS("wF", [[X1, F.B], [X1, Math.min(Y1, Y2)], [X2, Math.min(Y1, Y2)], [X2, F.B]], { fill:"rgba(124,58,237,.10)", o:op, z:2 }), lnS("w1", [X1, F.B], [X1, Y1], gc, { sw:2.6, o:op, z:3 }), lnS("w2", [X2, F.B], [X2, Y2], gc, { sw:2.6, o:op, z:3 }), lnS("w3", dn ? [X1, Y2] : [X1, Y1], dn ? [X2, Y2] : [X2, Y1], gc, { sw:2, dash:"5 4", o:op, z:3 }));
+      sp.push(dotS("wa", [X1, Y1], gc, u * .4, { o:op, z:4 }), dotS("wb", [X2, Y2], gc, u * .4, { o:op, z:4 }));
+      if(!live) sp.push(txS("wT", (X1 + X2) / 2, F.B - u * .45, each, { cls:"ui", fs:Math.min(u * .92, F.sx * .92 / Math.max(1, txW(each, 1, "ui"))), c:"#5b21b6", bg:"#ede9fe", own:true, fix:true, o:op, z:4 }), txS("wM", (X1 + X2) / 2, Math.min(Y1, Y2) - u * (dn ? 1.95 : 1.85), dn ? "× ½" : "× 2", { bg:"#ede9fe", own:true, fs:u * 1.2, c:"#5b21b6", fix:true, o:op, z:4 }));
+      const p1 = approx2(v1), p2 = dn ? sg(+p1.v / 2) : sg(p1.v * 2), big = v => v, both = !live || Math.abs(Y1 - Y2) > u * 1.5 || txW(p2, u * 1.02) < F.sx - u * .3; if(both) sp.push(txS("wv1", X1 + (dn ? u * .5 : -u * .5), Y1 - u * .5, big(p1.t), { a:dn ? "start" : "end", fs:u * 1.02, c:COL.ink, o:op, z:4, fix:true })); sp.push(txS("wv2", dn ? X2 + u * .5 : X2 - u * .4, Y2 - u * .55, big(p2), { a:dn ? "start" : "end", fs:u * 1.02, c:COL.ink, o:op, z:4, fix:true }));
+      if(live) pillS(sp, "wd", (X1 + X2) / 2, F.B + u * 1.25, `${each}: ${dn ? "× ½" : "× 2"}`, gc);
+    }
+    if(live && !D.cont) pillS(sp, "wd", F.X(L.s), F.B + u * 1.25, `${vs(L.s)} ${L.s === 1 ? D.one : q.u}`, "#7c3aed");
+    G.F = F;
+  }
+  /* a rounded value, and its number, so that twice what is written is what is written next to it */
+  function approx2(v){ const d = v >= 100 ? 0 : v >= 10 ? 1 : 2, n = +v.toFixed(d); return { v:n, t:vs(n, d) }; }
+
+  /* ---------------- tab 3: the pond ---------------- */
+  function pondSt(k){ const N = S.q.N, id = idAt(k); if(k === 0 || id === "riddle") return { lo:N, hi:N, d:N, x0:N - 7.7, x1:N + .7, two:0 }; if(id === "half") return { lo:N - 1, hi:N, d:N - 1, x0:N - 7.7, x1:N + .7, two:0 }; if(id === "back") return { lo:N - 7, hi:N, d:N - 7, x0:N - 7.7, x1:N + .7, two:0 }; if(id === "two") return { lo:N - 12, hi:N, d:N, x0:N - 12.7, x1:N + 1.7, two:1, rv:rv(k, "two") }; return { lo:N - 12, hi:N, d:N, x0:N - 12.7, x1:N + .7, two:0 }; }
+  const pondV = (N, d) => Math.pow(2, d - N);
+  function scPond(sp, k){
+    const q = S.q, N = q.N, u = G.u, live = k === S.step && liveOn(), e = G.e, id = idAt(k), b = pondSt(k), a = k > 0 && e < 1 ? pondSt(k - 1) : b, lin = k > 0 && ST[k].lin, t = lin ? e : ease(seg(e, .05, .95));
+    let d = lerp(a.d, b.d, t), lo = lerp(a.lo, b.lo, t), hi = b.hi, x0 = lerp(a.x0, b.x0, ease(seg(e, 0, .12))), x1 = lerp(a.x1, b.x1, t), two = lerp(a.two, b.two, t), y1 = lerp(a.two ? 2.2 : 1.1, b.two ? 2.2 : 1.1, t); const rr = id === "two" ? b.rv : 0;
+    if(!lin) x0 = lerp(a.x0, b.x0, t);
+    if(id === "fwd" && !live){ const f = seg(e, .06, .96); d = N - 12 + 12 * f; lo = N - 12; hi = d; x0 = N - 12.7; }
+    if(live){ d = needLive().d; lo = N - 12; hi = d; }
+    const bx = boxAt(k), wide = bx.w > bx.h * 1.15, pw = wide ? bx.w * .42 : bx.w, ph = wide ? bx.h : bx.h * .42, s1 = Math.min(pw - u * 1.2, ph - u * 3.2), s2 = Math.min((pw - u * 1.6) / 2, s1), s = lerp(s1, s2, two), px = bx.x + (pw - s - two * (s + u * .7)) / 2, py = bx.y + u * 2.1 + (wide ? Math.max(0, (ph - u * 3.2 - s) * .4) : 0);
+    /* the pond, and the part that is covered: each day back, half of it goes */
+    const cover = (X, f) => { const i = f >= 1 ? 0 : -Math.log2(Math.max(f, 1e-9)), j = Math.floor(i + 1e-6), r = Math.pow(2, -(i - j)); let w = Math.pow(.5, Math.ceil(j / 2)), h = Math.pow(.5, Math.floor(j / 2)); if(j % 2) h *= r; else w *= r; const W = s * w, H = s * h; return `<rect x="${f1(X)}" y="${f1(py + s - H)}" width="${f1(W)}" height="${f1(H)}" fill="#4ade80"/><rect x="${f1(X)}" y="${f1(py + s - H)}" width="${f1(W)}" height="${f1(H)}" fill="url(#pads)"/>`; };
+    const water = X => `<rect x="${f1(X)}" y="${f1(py)}" width="${f1(s)}" height="${f1(s)}" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/><path d="M${f1(X + s * .5)} ${f1(py)}v${f1(s)}M${f1(X)} ${f1(py + s * .5)}h${f1(s)}" stroke="#fff" stroke-width="1.500" opacity=".8"/>`, pd = u * 1.5, pads = `<defs><pattern id="pads" width="${f1(pd)}" height="${f1(pd)}" patternUnits="userSpaceOnUse" x="${f1(px)}" y="${f1(py)}"><circle cx="${f1(pd * .5)}" cy="${f1(pd * .5)}" r="${f1(pd * .4)}" fill="#16a34a"/><path d="M${f1(pd * .5)} ${f1(pd * .5)}l${f1(pd * .45)} ${f1(-pd * .2)}v${f1(pd * .26)}z" fill="#4ade80"/></pattern></defs>`;
+    sp.push(rawS("pond", pads + water(px) + cover(px, pondV(N, Math.min(d, N))) + (two > .01 ? `<g opacity="${two.toFixed(2)}">${water(px + s + u * .7)}${rr > 0 ? `<rect x="${f1(px + s + u * .7)}" y="${f1(py)}" width="${f1(s * rr)}" height="${f1(s)}" fill="#4ade80"/><rect x="${f1(px + s + u * .7)}" y="${f1(py)}" width="${f1(s * rr)}" height="${f1(s)}" fill="url(#pads)"/>` : ""}</g>` : ""), { z:1 }));
+    const day = rr >= 1 ? N + 1 : Math.floor(d + 1e-6), hf = Math.min(u * 1.3, s2 / (txW("Day 30", 1, "ui") + txW("all of it", 1) + .5) * (two > .01 ? 2 : s / s2)); sp.push(txS("pdD", px, py - u * .7, `Day ${day}`, { a:"start", cls:"ui", fs:hf, c:COL.ink, fix:true, cnt:true, own:true }));
+    const f = pondV(N, day), w = f > 1 ? "2 ponds" : day === N ? "all of it" : N - day <= 3 ? FRW[N - day] : pct(f); sp.push(txS("pdF", px + s + two * (s + u * .7), py - u * .7, w, { a:"end", fs:hf, c:COL.ans, fix:true, cnt:true, own:true }));
+    const gb = wide ? { x:bx.x + pw + u * .4, y:bx.y, w:bx.w - pw - u * .4, h:bx.h } : { x:bx.x, y:bx.y + ph, w:bx.w, h:bx.h - ph }, yf = v => `${vs(v * 100)}%`, l = Math.max(txW("100%", u * .82), txW("200%", u * .82)) + u * .95, F = plotAt(k, { x0, x1, y0:0, y1 }, { box:gb, l, top:2.3, bot:live ? 4.7 : 3 });
+    axB(sp, F, { yf, xt:"Day", yt:"Part covered", ytx:F.x - l + u * .4, xs:[1, 2, 5, 10], xty:live ? u * 1.75 : 0 });
+    let h = ""; const wB = clamp(F.sx * .62, 2, 60), bar = (i, g) => { const v = pondV(N, i), H = (F.B - F.Y(v)) * g; return rcB(F.X(i) - wB / 2, F.B - H, wB, H, i === day ? "#16a34a" : "#86efac"); };
+    for(let i = Math.ceil(lo - 1e-6); i <= Math.floor(hi + 1e-6); i++) h += bar(i, 1); const pl = Math.ceil(lo - 1e-6) - lo; if(pl > .02 && id !== "fwd") h += bar(Math.ceil(lo - 1e-6) - 1, ease(pl)); const pr = hi - Math.floor(hi + 1e-6); if(pr > .02) h += bar(Math.floor(hi + 1e-6) + 1, ease(pr)); if(rr > 0) h += bar(N + 1, rr);
+    sp.push(rawS("pbar", h, { z:1 }));
+    if((id === "rule" || live)) curveS(sp, "pcv", F, x => pondV(N, x), N - 12, live ? d : N, "#166534", { o:.9 });
+    if(live) pillS(sp, "tm", F.X(d), F.B + u * 1.2, `day ${vs(d)}`, "#15803d");
+    G.F = F;
+  }
+
+  /* ---------------- tab 4: y = aˣ on the axes ---------------- */
+  const hiOf = a => a >= 3 ? 2 : a < 1 ? 0 : a < 2 ? 4 : 3;
+  function expWin(k){
+    const q = S.q, a = q.a, id = idAt(k), top = q.kind === "two" ? 10.4 : a < 1 ? (a < .4 ? 10.4 : 9.4) : Math.pow(a, hiOf(a)) * 1.18, base = { x0:-4.6, x1:4.6, y0:-.075 * top, y1:top };
+    if(q.kind === "three") return atS(k, "run") ? { x0:-.6, x1:10.7, y0:0, y1:1024 * 1.13 } : { x0:-.6, x1:4.7, y0:0, y1:18.6 };
+    if(id === "lft") return { x0:-4.6, x1:1.2, y0:-.09, y1:1.4 };
+    if(q.kind === "one" && atS(k, "far")){ const n = a === 2 ? 20 : a === 3 ? 13 : 35; return { x0:-2, x1:n * 1.04, y0:0, y1:Math.pow(a, n) * 1.1 }; }
+    if(id === "axis") return a < 1 ? { x0:-.7, x1:a < .4 ? 5.6 : 8.6, y0:-.07, y1:.6 } : { x0:a < 2 ? -12.6 : a > 2.5 ? -5.6 : -8.6, x1:.7, y0:-.07, y1:.6 };
+    return base;
+  }
+  const geoY = (a, b, t) => { const y1 = Math.exp(lerp(Math.log(a.y1), Math.log(b.y1), t)); return { x0:lerp(a.x0, b.x0, t), x1:lerp(a.x1, b.x1, t), y0:y1 * lerp(a.y0 / a.y1, b.y0 / b.y1, t), y1 }; };
+  function expF(k, live){
+    const q = S.q, e = G.e, b = live && q.kind === "three" ? { x0:-.6, x1:10.7, y0:0, y1:Math.max(6, 1.13 * (needLive().fit ? Math.max(Math.pow(2, needLive().x), needLive().x * needLive().x, 2 * needLive().x) : 1024)) } : live ? { x0:-4.6, x1:4.6, y0:-.78, y1:10.4 } : expWin(k), a = k > 0 && e < 1 ? expWin(k - 1) : b, id = idAt(k); let t = k > 0 && ST[k].lin ? e : ease(seg(e, 0, .8)), W = geoY(a, b, t);
+    if(id === "far" && e < 1){ const n = lerp(4, b.x1 / 1.04, ease(seg(e, .04, .98))), w1 = { x0:lerp(a.x0, b.x0, seg(e, 0, .25)), x1:n * 1.04, y0:0, y1:Math.pow(q.a, n) * 1.1 }, m = ease(seg(e, 0, .12)); W = m < 1 ? geoY(a, w1, m) : w1; }
+    const tops = q.kind === "three" ? [18, 1100] : q.kind === "one" && IDX.far != null ? [9, Math.pow(q.a, a === 2 ? 20 : 13)] : [9, 10], l = q.kind === "three" ? leftM([18, 1157], v => vs(v), "t") : W.x0 > -4.7 && atS(k, "far") || idAt(k) === "far" ? leftM([1.15e6, 1.6e6, 9], v => vs(v), "f") * ease(k > 0 && id === "far" ? seg(e, 0, .2) : 1) : G.u * .8;
+    return plotAt(k, W, { l:Math.max(l, G.u * .8), top:2.3, bot:live && q.kind === "three" ? 4.3 : 2.6 });
+  }
+  const ptE = (sp, key, F, x, y, lab, c, op, o) => { if(op <= .01 || x < F.x0 || x > F.x1 || y > F.y1 * 1.001) return; const u = G.u, p = [F.X(x), F.Y(y)]; sp.push(dotS(key, p, c, u * .4, { o:op, z:4 })); if(lab){ if(o && (o.right || o.ldown || o.below || o.rup)){ const R1 = o.right || o.rup; sp.push(txS(key + "t", o.below ? p[0] : p[0] + (R1 ? u * .55 : -u * .55), p[1] + u * (o.below ? 1.35 : o.rup ? -.35 : .85), lab, { a:o.below ? "middle" : R1 ? "start" : "end", fs:u * 1.02, c, o:op, z:4, fix:true })); return; } const L = o && o.left, w = txW(lab, u * 1.02) / 2 + u * .62; sp.push(txS(key + "t", o && o.up ? p[0] : p[0] + (L ? -w : w), o && o.up ? Math.min(p[1] - u * .75, o.over == null ? 1e9 : F.Y(o.over) - u * 2.05) : p[1] + u * .1, lab, { fs:u * 1.02, c, o:op, z:4, pri:o && o.up ? 5 : 4, alts:o && o.up ? [{ x:p[0], y:p[1] - u * 1.6 }] : [{ x:p[0] + (L ? w : -w), y:p[1] - u * .3 }, { x:p[0] + (L ? -w : w), y:p[1] - u * .7 }, { x:p[0], y:p[1] - u * .85 }, { x:p[0] + (L ? -w : w), y:p[1] + u * .9 }, { x:p[0] + (L ? w : -w), y:p[1] - u * 1.1 }] })); } };
+  const pTx = (a, x) => { const v = Math.pow(a, x), i = a > 1 && x < 0 && isInt(a) ? Math.pow(a, -x) : a < 1 && x > 0 && isInt(r6(1 / a)) ? Math.round(Math.pow(1 / a, x)) : 0; return `(${vs(x)}, ${i ? (VF["1/" + i] || "1/" + i) : a === 1.5 && x < 0 ? `${vs(Math.pow(2, -x))}/${vs(Math.pow(3, -x))}` : vs(v, 4)})`; };
+  function scExp(sp, k){
+    const q = S.q, u = G.u, live = k === S.step && liveOn(), id = idAt(k), e = G.e, F = expF(k, live), L = live ? needLive() : null, op = i => i == null ? 0 : k > i ? 1 : k === i ? 1 : 0;
+    const big = F.x1 > 5 && q.kind !== "three" && F.y1 > 40; axB(sp, F, { at0:true, vg:!big, y0off:true, xt:"x", yt:"y", ytx:F.x0 < 0 ? F.X(0) + u * .5 : null, yf:v => vs(v, 3), xs:[1, 2, 5, 10] });
+    sp.filter(s => s.k === "xt" || s.k === "yt").forEach(s => { s.h = `~${s.h}~`; s.cls = "mt"; s.fs = u * 1.15; if(s.k === "xt"){ s.x = F.R + u * .35; s.y = (F.y0 < 0 ? F.Y(0) : F.B) + u * 1.35; } });
+    if(q.kind === "three"){ scThree(sp, k, F, live, L); G.F = F; return; }
+    const draw1 = (a, c, key, o) => curveS(sp, key, F, x => Math.pow(a, x), Math.max(F.x0, -14), Math.min(F.x1, Math.log(F.y1) / Math.log(a > 1 ? a : 1 / a) * (a > 1 ? 1 : 1e9)), c, o), lineAt = (a, x) => Math.pow(a, x), eqL = (a, c, key, op1, flip) => { const fr = Math.abs(a - 1.5) < 1e-6 && F.y1 > 3 ? .96 : .84, X0 = Math.log(F.y1 * fr) / Math.log(a), X = a > 1 ? Math.min(F.x1 - .1, X0) : Math.max(F.x0 + .1, X0), t = eqGT(MUL(1, a)), w = txW(t, u * 1.2) / 2 + u * .7, s = (a > 1 ? -1 : 1) * (flip ? -1 : 1); if(Math.abs(X - X0) > .01){ sp.push(txS(key, F.X(X), F.Y(Math.pow(a, X)) - u * .9, t, { a:a > 1 ? "end" : "start", fs:u * 1.2, c, o:op1, z:4, fix:true })); return; } if(flip && s > 0 && F.X(X) + 2 * w > F.R + u * 1.2){ const xe = F.R + u, xl = clamp(F.x0 + (xe - 2 * w - F.x) / F.sx, F.x0, F.x1); sp.push(txS(key, xe, F.Y(Math.pow(a, xl)) + u * 1.5, t, { a:"end", fs:u * 1.2, c, o:op1, z:4, fix:true })); return; } if(flip){ sp.push(txS(key, F.X(X) + s * w, F.Y(F.y1 * fr) + u * .5, t, { fs:u * 1.2, c, o:op1, z:4, fix:true })); return; } sp.push(txS(key, F.X(X) + s * w, F.Y(F.y1 * fr), t, { fs:u * 1.2, c, o:op1, z:4, pri:6, alts:[{ x:F.X(X) + s * w, y:F.Y(F.y1 * .95) }, { x:F.X(X) + s * w, y:F.Y(F.y1 * .7) }, { x:F.X(X) - s * w, y:F.Y(F.y1 * .6) }] })); };
+    if(live){
+      const a = L.a, two = q.kind === "two", ghost = two ? null : q.a; const c1 = two ? CT : CB; curveS(sp, "cv", F, x => Math.pow(a, x), Math.max(F.x0, a < 1 ? Math.log(F.y1) / Math.log(a) : F.x0), Math.min(F.x1, a > 1 ? Math.log(F.y1) / Math.log(a) : F.x1), c1, { sw:lw() * 1.1 });
+      if(two){ const b = L.b; curveS(sp, "cw", F, x => Math.pow(b, x), Math.max(F.x0, b < 1 ? Math.log(F.y1) / Math.log(b) : F.x0), Math.min(F.x1, b > 1 ? Math.log(F.y1) / Math.log(b) : F.x1), CB, { sw:lw() * 1.1 }); sp.push(hdlS("hb", [F.X(1), F.Y(b)], CB)); }
+      else if(Math.abs(a - ghost) > 1e-6) curveS(sp, "cg", F, x => Math.pow(ghost, x), Math.max(F.x0, ghost < 1 ? Math.log(F.y1) / Math.log(ghost) : F.x0), Math.min(F.x1, ghost > 1 ? Math.log(F.y1) / Math.log(ghost) : F.x1), COL.soft, { sw:2.4, dash:"7 6" });
+      ptE(sp, "p0", F, 0, 1, "(0, 1)", COL.ink, 1, two && (a - 1) * (L.b - 1) < 0 ? { below:true } : (two ? Math.min(a, L.b) : a) >= 1 ? { right:true } : { ldown:true }); sp.push(hdlS("ha", [F.X(1), F.Y(a)], c1)); const hiB = two ? Math.max(a, L.b) : 0, lb = (key, v, c) => { const t = `(1, ${vs(v)})`, up = two && v === hiB && v > 1 && a !== L.b; sp.push(txS(key, F.X(1) + (up ? -u * 1.15 : u * 1.15), F.Y(v) + (up ? -u * .25 : v < 1 ? -u * .75 : u * .75), t, { a:up ? "end" : "start", fs:u * 1.05, c, z:4, fix:true })); }; const tight = two && Math.max(a, L.b) < 1 && Math.abs(F.Y(a) - F.Y(L.b)) < u * 1.5; if(!tight || a >= L.b) lb("la", a, c1); if(two && Math.abs(a - L.b) > 1e-9 && (!tight || L.b > a)) lb("lb", L.b, CB);
+      G.F = F; return;
+    }
+    if(q.kind === "two"){
+      const cl = (a, c, key, op1) => { if(op1 > 0) curveS(sp, key, F, x => Math.pow(a, x), Math.max(F.x0, -4.6), Math.min(F.x1, Math.log(F.y1) / Math.log(a), k === IDX[key === "c1" ? "one" : "meet"] ? lerp(-4.6, 4.6, ease(seg(e, .1, 1))) : 9), c, {}); };
+      cl(q.a, CT, "c1", op(IDX.one)); cl(q.b, CB, "c2", op(IDX.meet)); if(atS(k, "one") && (e > .8 || k > IDX.one)) eqL(q.a, CT, "e1", 1, q.a < q.b); if(atS(k, "meet") && (e > .8 || k > IDX.meet)) eqL(q.b, CB, "e2", 1, q.b < q.a);
+      const m = rv(k, "meet"); ptE(sp, "p0", F, 0, 1, "(0, 1)", COL.ink, m, { left:true });
+      const at = (idv, x) => { const r = rv(k, idv); if(!isS(k, idv)) return; if(x < 0){ sp.push(lnS("vx", [F.X(x), F.Y(0)], [F.X(x), F.y], COL.soft, { sw:2, dash:"6 5", z:1 })); [[q.a, CT, "q1"], [q.b, CB, "q2"]].sort((m, n) => m[0] - n[0]).forEach(([a, c, key], i) => { ptE(sp, key, F, x, Math.pow(a, x), "", c, r); sp.push(txS(key + "t", F.X(x) - u * .6, F.Y(.78) + i * u * 1.75, pTx(a, x), { a:"end", fs:u * 1.1, c, o:r, fix:true, z:4 })); }); return; } sp.push(lnS("vx", [F.X(x), F.Y(0)], [F.X(x), F.y], COL.soft, { sw:2, dash:"6 5", z:1 })); ptE(sp, "q1", F, x, Math.pow(q.a, x), pTx(q.a, x), CT, r, { left:x < 0 && q.a > q.b }); ptE(sp, "q2", F, x, Math.pow(q.b, x), pTx(q.b, x), CB, r, { left:x > 0 ? q.b > q.a : q.b > q.a }); }; at("right", 2); at("lft", -2);
+      G.F = F; return;
+    }
+    /* one base: points first, then the curve */
+    const a = q.a, up = q.kind === "one", hi = up ? hiOf(a) : 3, P = [], add = (x, o1) => P.push([x, o1]);
+    const iU = IDX.up, eU = k > iU ? 1 : k === iU ? e : 0; if(up) for(let x = 1; x <= hi; x++) add(x, x === 1 ? (k >= iU ? 1 : 0) : seg(eU, (x - 1.4) / hi, (x - .8) / hi)); else for(let x = 0; x <= hi; x++) add(x, x === 0 ? (k >= iU ? 1 : 0) : seg(eU, (x - .4) / (hi + .4), (x + .2) / (hi + .4)));
+    if(up) add(0, rv(k, "zero")); add(-1, rv(k, "neg")); const iL = IDX.left, eL = k > iL ? 1 : k === iL ? e : 0; if(up) for(let x = 2; x <= 4; x++) add(-x, seg(eL, (x - 2) / 3, (x - 1.4) / 3)); else for(let x = 2; x <= (a < .4 ? 2 : 3); x++) add(-x, seg(eL, (x - 2) / 2, (x - 1.4) / 2)); if(!up) add(4, k >= iL ? 1 : 0);
+    if(id === "axis") for(let x = 5; x <= 12; x++) add(up ? -x : x, seg(e, .5, .9));
+    const far = up && atS(k, "far"), iJ = IDX.join, eJ = k > iJ ? 1 : k === iJ ? ease(seg(e, .1, 1)) : 0;
+    if(eJ > 0){ const xa = Math.max(F.x0, a < 1 ? Math.log(F.y1) / Math.log(a) : -14), xb = Math.min(F.x1, a > 1 ? Math.log(F.y1) / Math.log(a) : 14); curveS(sp, "cv", F, x => Math.pow(a, x), xa, lerp(xa, xb, eJ), CB, {}); }
+    if(id === "mirror"){ const r = rv(k, "mirror"), b = 1 / a; curveS(sp, "cm", F, x => Math.pow(b, x), F.x0, Math.min(F.x1, Math.log(F.y1) / Math.log(b)), CT, { o:1 }); eqL(b, CT, "em", 1); eqL(a, CB, "eq", 1, a < .4); if(r > 0) [1, 2, 3].forEach(x => { const y = Math.pow(b, x); if(y > F.y1) return; const xe = lerp(x, -x, seg(r, (x - 1) * .2, .6 + (x - 1) * .2)); sp.push(lnS("ml" + x, [F.X(x), F.Y(y)], [F.X(xe), F.Y(y)], COL.unk, { sw:2.2, dash:"5 4", z:3 }), dotS("md" + x, [F.X(xe), F.Y(y)], COL.unk, u * .36, { z:4 }), dotS("mc" + x, [F.X(x), F.Y(y)], CT, u * .36, { z:4 })); }); G.F = F; return; }
+    if(eJ >= 1 && !far && id !== "axis") eqL(a, CB, "eq", 1);
+    if(!far) P.forEach(([x, o1]) => { const y = Math.pow(a, x), far0 = up ? -x : x, sm = id === "axis" ? far0 > (a === 1.5 ? 6 : a < .4 ? 3 : 4) || a === 1.5 && x % 2 : far0 > (atS(k, "join") ? 1 : 2); ptE(sp, "p" + x, F, x, y, sm ? "" : pTx(a, x), x === 0 ? COL.ink : CB, o1, { left:up, up:id !== "axis" && (far0 === 2 || far0 === 1), over:far0 === 1 && id !== "axis" && P.some(p => p[0] === 2 * x && p[1] > .02) && !atS(k, "join") ? Math.pow(a, 2 * x) : null, right:up && x === 0 && id !== "axis", ldown:!up && (x === 0 && id !== "axis" || x < 0) }); });
+    else { const n0 = a === 2 ? [10, 20] : a === 3 ? [7, 13] : [16, 35]; n0.forEach((x, i) => ptE(sp, "f" + x, F, x, Math.pow(a, x), isInt(Math.pow(a, x)) ? pTx(a, x) : `(${x}, about ${vs(Math.pow(a, x), 0)})`, CB, id === "far" ? (i ? seg(e, .93, 1) : seg(e, .2, .3)) : 1, { left:true, up:!i })); }
+    /* what each step across does */
+    if(id === "up" || id === "left") for(let j = 0; j < 3; j++){ const x = id === "up" ? (up ? j + 1 : j) : -1 - j, x2 = id === "up" ? x + 1 : x - 1, y = Math.pow(a, x), y2 = Math.pow(a, x2), on = P.some(p => p[0] === x2 && p[1] >= .98); if(!on || y2 > F.y1 || y > F.y1) continue; const c = "#7c3aed", t = `${id === "up" ? "×" : "÷"} ${gT(a)}`, hi2 = Math.max(y, y2); if(Math.abs(F.Y(y) - F.Y(y2)) < u * 1.6) continue; sp.push(lnS("sx" + j, [F.X(x), F.Y(y)], [F.X(x2), F.Y(y)], c, { sw:2, o:.8, z:2, dash:"5 4" }), linS("sy" + j, [F.X(x2), F.Y(y)], [F.X(x2), F.Y(y2)], c, { sw:2.4, z:2 }), txS("st" + j, F.X(x2) + u * .5 + txW(t, u) / 2, (F.Y(y) + F.Y(y2)) / 2 + u * .3, t, { fs:u, c:"#5b21b6", z:3, alts:[{ x:F.X(x2) - u * .5 - txW(t, u) / 2, y:(F.Y(y) + F.Y(y2)) / 2 + u * .3 }, { x:(F.X(x) + F.X(x2)) / 2, y:F.Y(hi2) - u * .4 }] })); }
+    G.F = F;
+  }
+  /* a point that is still to be worked out */
+  function scThree(sp, k, F, live, L){
+    const u = G.u, id = idAt(k), e = G.e, f = [x => 2 * x, x => x * x, x => Math.pow(2, x)], C = [CA, CT, CB], nm = ["~y~ = 2~x~", "~y~ = ~x~^{2}", "~y~ = 2^{x}"], ids = ["lin", "sq", "ex"], n = live ? 10.7 : atS(k, "run") ? (id === "run" ? lerp(4.7, 10.7, ease(seg(e, 0, 1))) : 10.7) : 4.7, X = live ? L.x : atS(k, "run") ? 10 : 4;
+    f.forEach((g, i) => { const on = k > IDX[ids[i]] ? 1 : k === IDX[ids[i]] ? ease(seg(e, .05, .8)) : 0; if(on <= 0) return; let xb = lerp(0, n, on); for(let j = 0; j < 40 && g(xb) > F.y1; j++) xb -= .15; curveS(sp, "g" + i, F, g, 0, xb, C[i], { sw:lw() * (i === 2 ? 1.15 : 1) });
+      if(!live) for(let x = 0; x <= Math.min(F.x1, atS(k, "run") ? Math.floor(n) : X); x++) if(g(x) <= F.y1) sp.push(dotS("d" + i + "_" + x, [F.X(x), F.Y(g(x))], C[i], u * (F.x1 > 6 ? .26 : .34), { o:seg(on, .5, 1), z:3 })); });
+    if(live){ sp.push(lnS("vx", [F.X(X), F.B], [F.X(X), F.y], COL.soft, { sw:2, dash:"6 5", z:1 })); f.forEach((g, i) => { if(g(X) <= F.y1 * 1.001) sp.push(dotS("m" + i, [F.X(X), F.Y(g(X))], C[i], u * .42, { z:4 })); }); pillS(sp, "tm", F.X(X), F.B + u * 1.2, `x = ${vs(X)}`, "#4338ca"); return; }
+    const lab = (i, x, y, o) => { if(!atS(k, ids[i])) return; const w = txW(nm[i], u * 1.15); sp.push(txS("n" + i, F.X(x), F.Y(y), nm[i], Object.assign({ fs:u * 1.15, c:C[i], z:4, pri:5, a:"start", o:k === IDX[ids[i]] ? seg(e, .7, 1) : 1 }, o))); };
+    if(!atS(k, "run")){ lab(0, 3.72, 4.4, { fix:true }); lab(1, 2.72, 10.2, { a:"end", fix:true }); lab(2, 3.92, 12.7, { fix:true }); if(id === "ex" || id === "pred") { const o4 = k > IDX.ex ? 1 : seg(e, .8, 1); ptE(sp, "p24", F, 2, 4, "", COL.ink, o4); sp.push(txS("p24t", F.X(2) + u * .5, F.Y(4) + u * 1.25, "(2, 4)", { a:"start", fs:u * 1.05, c:COL.ink, o:o4, fix:true, z:4 })); } if(isS(k, "sq") || isS(k, "lin")){ const g = f[ids.indexOf(id)], c = C[ids.indexOf(id)]; for(let x = 0; x < 4; x++){ const y = g(x), y2 = g(x + 1); sp.push(lnS("tx" + x, [F.X(x), F.Y(y)], [F.X(x + 1), F.Y(y)], c, { sw:1.8, o:.7, z:1, dash:"4 4" }), lnS("ty" + x, [F.X(x + 1), F.Y(y)], [F.X(x + 1), F.Y(y2)], c, { sw:2.4, z:1 })); if(F.Y(y) - F.Y(y2) > u * .8) sp.push(txS("tt" + x, F.X(x + 1) + u * .4, (F.Y(y) + F.Y(y2)) / 2 + u * .3, `+ ${vs(y2 - y)}`, { a:"start", fs:u * .98, c, z:3, bg:"#fff", own:true, fix:true })); } } }
+    else { const T = [[20, "20"], [100, "100"], [1024, "1024"]]; const o1 = id === "run" ? seg(e, .92, 1) : 1; sp.push(txS("nh", F.X(.5), F.Y(1000), "When ~x~ = 10", { a:"start", cls:"ui", fs:u * .98, c:COL.ink, o:o1, fix:true, z:4 })); T.forEach(([y, t], i) => { sp.push(txS("n" + i, F.X(.5), F.Y(1000) + u * 1.75 * (3 - i), nm[i], { a:"start", fs:u * 1.15, c:C[i], o:o1, fix:true, z:4 }), txS("nv" + i, F.X(.5) + u * 8, F.Y(1000) + u * 1.75 * (3 - i), t, { a:"end", fs:u * 1.15, c:C[i], o:o1, fix:true, z:4 })); }); }
+  }
+
+  /* ---------------- which picture ---------------- */
+  function sceneRaw(k){
+    const sp = [], q = S.q; G.hits = [];
+    if(q.tab === 1 && !G.card && (k === IDX.vote || k === IDX.vote2)) scVote(sp, k);
+    else if(isPair(q)) scPair(sp, k);
+    else if(q.tab === 2) scList(sp, k);
+    else if(q.kind === "pond") scPond(sp, k);
+    else if(q.tab === 3) scTime(sp, k);
+    else scExp(sp, k);
+    return sp;
+  }
+
+  /* =====================================================================
+     WHAT CAN BE DRAGGED, AND THE CARDS BESIDE IT
+     ===================================================================== */
+  const COMES = {
+    add:["Counting Strategies", TL("stage-4/algebra/counting-strategies-linear"), "a start and a step"], tbl:["Times Table Chart", TL("stage-3/number/timestable-chart"), "Double it"], halve:["Halve and Halve Again", TL("stage-3/number/halve-and-halve-again"), ""],
+    pow:["Powers Ladder", TL("stage-5/number/powers-ladder"), ""], idx:["Index Laws", TL("stage-5/number/index-laws"), ""], si:["Simple Interest", TL("stage-5/number/simple-interest"), ""], ci:["Compound Interest and Depreciation", TL("stage-5/number/compound-interest"), ""], start:["Start and Step", TL("stage-5/algebra/start-and-step"), ""]
+  };
+  const met = (...a) => `<div class="met">See also: ${a.map(m => `<a href="${m[1]}" target="_blank" rel="noopener">${m[0]}</a>${m[2] ? ` (${m[2]})` : ""}`).join(", ")}</div>`;
+  const stepr = (act, words, val, lo, hi) => `<div class="stepr"><span>${words}</span><button type="button" data-act="${act}" data-v="-1" aria-label="less"${lo ? " disabled" : ""}>−</button><b>${val}</b><button type="button" data-act="${act}" data-v="1" aria-label="more"${hi ? " disabled" : ""}>+</button></div>`;
+  const gBtn = `<button type="button" class="ovChip" data-act="grapher" data-v="1">On the grapher</button>`, fitB = on => chip("fit", on ? 0 : 1, on ? "Keep one scale" : "Fit the scale");
+  const MULS = [1.02, 1.05, 1.1, 1.2, 1.5, 2, 3], MSTEP = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100], PCS = [1, 2, 3, 5, 8, 10, 15, 20, 25, 30];
+  const nearI = (a, v) => a.reduce((b, x, i) => Math.abs(x - v) < Math.abs(a[b] - v) ? i : b, 0), nudge = (a, v, d) => a[clamp(nearI(a, v) + d, 0, a.length - 1)];
+
+  /* ---------------- the vote: hands up ---------------- */
+  function voteCard(n){
+    const o = S.R.o, H = S.votes["h" + n] || { A:0, B:0 }, W = S.votes.h1, row = c => `<div class="hands ${c === "A" ? "hA" : "hB"}"><b>${c}</b><button type="button" data-act="hand" data-v="${c}-1" aria-label="${c}: one less"${H[c] ? "" : " disabled"}>−</button><span aria-live="polite">${H[c]}</span><button type="button" data-act="hand" data-v="${c}+1" aria-label="${c}: one more"${H[c] > 39 ? " disabled" : ""}>+</button><button type="button" data-act="hand" data-v="${c}+5" aria-label="${c}: five more"${H[c] > 39 ? " disabled" : ""}>+5</button></div>`;
+    return `<div class="vHead">${n === 1 ? o.ask : "Who would choose A now? Who would choose B?"}</div>${row("A")}${row("B")}${vsay(n === 1 ? o.open : W && W.A + W.B ? `First vote: A ${W.A}, B ${W.B}` : o.open, "ask")}`;
+  }
+  function handsSay(){ const a = S.votes.h1, b = S.votes.h2, z = v => v && v.A + v.B; return !z(a) && !z(b) ? "" : `<br><small>${z(a) ? `First vote: A ${a.A}, B ${a.B}` : ""}${z(b) ? `${z(a) ? "<br>" : ""}Second vote: A ${b.A}, B ${b.B}` : ""}</small>`; }
+
+  /* ---------------- what is on the live step ---------------- */
+  function needLive(){
+    if(S.live) return S.live; const q = S.q, R = S.R;
+    return S.live = q.tab === 1 ? { x:Math.min(R.cr + 1, liveMax()), m:q.A.m, a:q.B.a, fit:true } : q.tab === 2 ? newMyst(null, { n:0, ok:0 }) : q.kind === "pond" ? { d:q.N - 5 }
+      : q.tab === 3 ? (DBLc().cont ? { s:1.25, X:5 } : { s:7, X:30 }) : q.kind === "three" ? { x:4, fit:true } : q.tab === 4 ? (q.kind === "two" ? { a:q.a, b:q.b } : { a:q.a }) : { x:q.kind === "save" ? 20 : 10, c:q.c, p:q.p, m:(q.kind === "save" ? 1 : -1) * q.c * q.p / 100, a:R.B.a, fit:false };
+  }
+  /* a mystery list: the easy ones have a clear answer to the eye, the others need the numbers */
+  function newMyst(was, sc){
+    for(let i = 0; i < 60; i++){
+      const t = pick(["add", "add", "mul", "mul", "oth"]); let ys;
+      if(t === "add"){ const d = pick([2, 3, 4, 5, 6, 8, 10, 12, -2, -3, -5, -10]); ys = listOf(ADD(d < 0 ? -5 * d + rnd(1, 9) : rnd(1, 40), d), 5); }
+      else if(t === "mul"){ const a = pick([2, 2, 3, .5, .5, 1.5, 1.1, 1.2]); ys = listOf(MUL(a === .5 ? pick([48, 64, 80, 96]) : a === 1.5 ? pick([16, 32]) : a === 1.1 ? 100 : a === 1.2 ? 625 : a === 3 ? pick([1, 2, 4]) : pick([1, 3, 5, 6, 7]), a), 5); }
+      else { const d = pick([1, 2, 2, 3]), b = rnd(1, 4), c = rnd(1, 6), dn = Math.random() < .25; ys = Array.from({ length:5 }, (_, n) => c + n * b + n * (n - 1) / 2 * d); if(dn) ys = ys.reverse(); }
+      ys = ys.map(r6); if(typeOf(ys) !== t || was && was.t === t && Math.random() < .6 || ys.some(y => y <= 0)) continue; return { ys, t, got:"", st:false, mu:false, n:sc.n, ok:sc.ok };
+    }
+    return { ys:[3, 6, 12, 24, 48], t:"mul", got:"", st:false, mu:false, n:sc.n, ok:sc.ok };
+  }
+
+  /* ---------------- the cards ---------------- */
+  const noU = s => s.replace(/ (people|followers)$/, "");
+  function offerCard(){
+    const L = needLive(), q = S.q, o = S.R.o, A = ADD(q.A.c, L.m), B = MUL(q.B.c, L.a), n = crossN(A, B, 4000), w = o.x.one, F = v => noU(YG(o.y, v)), hiM = L.m >= q.A.m * 100 - 1e-9, big = v => v > 1e9 ? "a lot" : F(v);
+    return `${tiles([tile(`A at ${w} ${vs(L.x)}`, F(valG(A, L.x)), "cA"), tile(`B at ${w} ${vs(L.x)}`, big(valG(B, L.x)), "cB")])}${stepr("m", `${BA("A")} adds`, F(L.m), L.m <= q.A.m * .1 + 1e-9, hiM)}${stepr("a", `${BB("B")}&nbsp;multiplies by`, vs(L.a), L.a <= MULS[0], L.a >= 3)}${vsay(n == null ? `B takes thousands of ${o.x.u} to catch up. But it gets there.` : n === 1 ? `B is ahead from ${w} 1.` : `B goes past A in ${w} ${vs(n)}${n > liveMax() ? ", off the end of this graph" : ""}.`, n != null && n <= liveMax() ? "good" : "ask")}<div class="ovBtns">${fitB(L.fit)}${gBtn}</div>${met(COMES.add, COMES.tbl)}`;
+  }
+  function mystCard(){
+    const L = needLive(), W = { add:"Adding", mul:"Multiplying", oth:"Something else" }, d = steps(L.ys), m = mults(L.ys), say = { add:`Every step is ${(d[0] < 0 ? `${MINUS} ` : "+ ") + vs(Math.abs(d[0]))}.`, mul:`Every multiplier is ${muB(m[0]).replace("× ", "")}.`, oth:"The steps change, and so do the multipliers." }[L.t];
+    return `<div class="vHead">How does it change?</div><div class="askL mystL">${["add", "mul", "oth"].map(t => chip("guess", t, `<span>${W[t]}</span>`, L.got ? (t === L.t ? " ok" : t === L.got ? " no" : "") : "", !!L.got)).join("")}</div>${L.got ? vsay(`${L.got === L.t ? "Yes. " : "Not this time. "}${say}`, L.got === L.t ? "good" : "") : ""}<div class="ovBtns">${L.got ? chip("myst", 1, "Another one", " go") : `${chip("sst", L.st ? 0 : 1, L.st ? "Hide the steps" : "Show the steps")}${chip("smu", L.mu ? 0 : 1, L.mu ? "Hide the multipliers" : "Show the multipliers")}`}</div>${L.n ? `<div class="met">${L.ok} right out of ${L.n}</div>` : ""}`;
+  }
+  const FOLDS = [[7, "about as thick as a finger"], [10, "about the width of your hand"], [13, "about as high as a table"], [14, "about as tall as a person"], [20, "taller than a 25-storey building"], [23, "taller than any building"], [27, "higher than Mount Everest"], [30, "past the edge of space, about 100 km up"]];
+  function timeCard(){
+    const L = needLive(), q = S.q, D = S.R.D, r = S.R.r, s = D.y, dn = q.kind === "half", f = L.s;
+    if(!D.cont){ const w = FOLDS.filter(x => x[0] <= f).pop(); return `${tiles([tile(`${vs(f)} fold${f === 1 ? "" : "s"}`, mmW(valG(r, f)), "cB"), tile("sheets thick", `2<sup>${f}</sup>`)])}${vsay(f > 12 ? `${w ? cap(w[1]) + ". " : ""}The world record is 12 folds.` : `${w ? cap(w[1]) + ". " : ""}${f === 12 ? "This is the world record." : `One more fold doubles it.`}`)}<div class="ovBtns">${gBtn}</div>${met(COMES.pow, COMES.tbl)}`; }
+    const v1 = valG(r, f), p = approx2(v1), T = v => { const t = r6(v * q.T); return q.T >= 20 || q.T <= 0 ? `${vs(t, 0)} ${q.u}` : `${vs(t, 1)} ${q.u}`; }, u1 = s.s === "mg" ? " mg" : "";
+    return `${tiles([tile(`at ${T(f)}`, p.t + u1), tile(`at ${T(f + 1)}`, (dn ? sg(p.v / 2) : sg(p.v * 2)) + u1, "cB")])}${vsay(`${cap(tW(q, D))} later: ${PU(dn ? "half" : "twice")} as ${s.s === "mg" ? "much" : "many"}, wherever you start.`, "good")}${stepr("X", `${dn ? "halvings" : "doublings"} on the graph`, vs(L.X), L.X <= 3, L.X >= (dn ? 8 : 12))}<div class="ovBtns">${chip("jump", 0, "To the start")}${gBtn}</div>${met(dn ? COMES.halve : COMES.tbl, COMES.pow)}`;
+  }
+  function pondCard(){
+    const L = needLive(), N = S.q.N, f = pondV(N, L.d), g = N - L.d; return `${tiles([tile(`day ${vs(L.d)}`, g <= 3 ? FRW[g] : pct(f), "cG"), tile("days to go", vs(g))])}${vsay(g === 0 ? "The whole pond is covered." : g >= 7 ? `Less than 1% is covered. Would you have noticed it?` : g >= 5 ? `About ${pct(f)} is covered. It looks harmless, and there are ${g} days left.` : `${g === 1 ? "Half of it is still clear, and there is 1 day left." : `${vs(100 - f * 100, 0)}% of it is still clear, and there are only ${g} days left.`}`, g ? "ask" : "")}<div class="ovBtns">${gBtn}</div>${met(COMES.halve)}`;
+  }
+  function expCard(){
+    const L = needLive(), a = L.a, eq = eqGH(MUL(1, a), { col:true }), one = Math.abs(a - 1) < 1e-9, inv = r6(1 / a);
+    return `<div class="bigN sm">${one ? EQ(`${y_} = ${PU("1")}<sup>${x_}</sup>`) : eq}</div>${tiles([tile("1 across", `× ${gT(a)}`, "cB"), tile(`${x_} = 0`, "1")])}${vsay(one ? "1 to any power is 1: a level line." : a > 1 ? `More than 1, so it goes up: ${a === 2 ? "it doubles" : `${vs(pctOf(a), 1)}% more`} for every 1 across.` : `Between 0 and 1, so it goes down: ${a === .5 ? "it halves" : `${vs(pctOf(a), 1)}% less`} for every 1 across.`)}<div class="ovBtns">${[2, 3, 1.5, .5].map(v => chip("base", v, gT(v), Math.abs(a - v) < 1e-9 ? " on" : "")).join("")}${chip("flip", 1, "Turn it over", "", one)}${gBtn}</div>${met(COMES.pow, COMES.idx)}`;
+  }
+  function twoCard(){
+    const L = needLive(), rf = Math.abs(L.a * L.b - 1) < .012, sm = Math.abs(L.a - L.b) < 1e-9; return `<div class="lines"><div class="cT">${eqGH(MUL(1, L.a))}</div><div class="cB">${eqGH(MUL(1, L.b))}</div></div>${vsay(sm ? "The same curve." : rf ? `Reflections of each other in the y-axis ✓ ${gT(L.a)} × ${gT(L.b)} = 1.` : `They only meet at (0, 1). The one with the bigger base is higher on the right and lower on the left.`, rf ? "good" : "")}<div class="ovBtns">${chip("refl", 1, "Make them reflections")}${gBtn}</div>${met(COMES.pow)}`;
+  }
+  function threeCard(){
+    const x = needLive().x, V = [2 * x, x * x, Math.pow(2, x)], mx = Math.max(...V), n = V.filter(v => Math.abs(v - mx) < 1e-9).length, W = [EQ(`2${x_}`), EQ(`${x_}<sup>2</sup>`), EQ(`2<sup>${x_}</sup>`)], C = ["cStep", "cT", "cTimes"];
+    return `<div class="vHead">When ${x_} = ${vs(x)}</div><table class="grid2">${V.map((v, i) => `<tr class="${Math.abs(v - mx) < 1e-9 ? "top" : ""}"><td class="${C[i]}">${W[i]}</td><td>${isInt(v * 100) ? vs(v) : "≈ " + vs(v)}</td></tr>`).join("")}</table>${vsay(n === 3 ? "All three are the same here." : n === 2 ? `Two of them are the same here.` : `${W[V.indexOf(mx)]} is the biggest.`, n > 1 ? "good" : "")}<div class="ovBtns">${fitB(needLive().fit)}${gBtn}</div>${met(COMES.start, COMES.idx)}`;
+  }
+  function moneyCard(){
+    const L = needLive(), q = S.q, up = q.kind === "save", A = ADD(L.c, L.m), B = MUL(L.c, L.a), a = PV(A, L.x), b = PV(B, L.x), d = Math.round((b - a) * 100) / 100, z = Math.abs(L.c / L.m);
+    return `${tiles([tile(`A at year ${vs(L.x)}`, money(a), "cA"), tile(`B at year ${vs(L.x)}`, money(b), "cB")])}${stepr("p", `${up ? "interest" : "loss"} each year`, `${vs(L.p)}%`, L.p <= (up ? 1 : 5), L.p >= 30)}${vsay(up ? (L.x === 0 || d < .005 ? "The same so far." : `B is ${money(d)} ahead: interest on interest.`) : a <= 0 ? `A has been at $0 since year ${vs(z, 1)}. B never gets there.` : d < .005 ? "The same so far." : `B says it is worth ${money(d)} more than A does.`, d < .005 ? "ask" : "")}<div class="ovBtns">${fitB(L.fit)}${gBtn}</div>${met(...(up ? [COMES.si, COMES.ci] : [COMES.ci]))}`;
+  }
+
+  /* ---------------- on the grapher ---------------- */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, L = needLive(), n4 = v => +(+v).toPrecision(6), E = (r, i, o) => ["e", r.t === "add" ? `y = ${n4(r.c)} ${r.m < 0 ? "-" : "+"} ${n4(Math.abs(r.m))}x` : `y = ${r.c === 1 ? "" : n4(r.c) + " * "}${n4(r.a)}^x`, i, 0, o || {}], tb = m => ({ tb:{ f:"0", s:"1", n:6, m } }); let rows = [], w;
+    const q1 = (X, Y) => ({ x:X * .46, y:Y * .46, a:X * .62, b:Y * .62, q:0 });
+    if(q.tab === 1){ const A = ADD(q.A.c, L.m), B = MUL(q.B.c, L.a); rows = [E(A, 1, tb("+")), E(B, 2, tb("×"))]; w = q1(L.x + 1, Math.max(valG(A, L.x), valG(B, L.x)) * 1.1); }
+    else if(q.tab === 5){ const A = ADD(L.c, L.m), B = MUL(L.c, L.a); rows = [E(A, 1, tb("+")), E(B, 2, tb("×"))]; w = q1(L.x + 1, Math.max(L.c, PV(A, L.x), valG(B, L.x)) * 1.1); }
+    else if(q.kind === "pond"){ rows = [["e", `y = 0.5^(${q.N} - x)`, 2, 0, {}]]; w = q1(q.N + 1, 1.1); }
+    else if(q.tab === 3){ rows = [E(S.R.r, 2, tb("×"))]; w = q1((DBLc().cont ? L.X : L.s) + 1, valG(S.R.r, q.kind === "half" ? 0 : DBLc().cont ? L.X : L.s) * 1.1); }
+    else if(q.kind === "three"){ rows = [["e", "y = 2x", 1, 0, tb("+")], ["e", "y = x^2", 3, 0, tb("+")], ["e", "y = 2^x", 2, 0, tb("×")]]; w = q1(6, 36); }
+    else { rows = [E(MUL(1, L.a), q.kind === "two" ? 3 : 2, tb("×"))]; if(q.kind === "two") rows.push(E(MUL(1, L.b), 2, tb("×"))); w = { x:0, y:4, a:6, b:6 }; }
+    window.MMTBeside.open("grapher", rows, w);
+  }
+
+  /* ---------------- hands on the board, and the buttons ---------------- */
+  const onStrip = p => { const F = G.F; return F && p[0] > F.x - G.u && p[0] < F.R + G.u * 1.5 && p[1] > F.y - G.u && p[1] < F.B + G.u * 3.6; };
+  const markX = () => S.q.tab === 3 && S.q.kind !== "pond" ? "s" : S.q.kind === "pond" ? "d" : "x";
+  function handDown(p){
+    if(!liveOn() || S.q.tab === 2) return false;
+    if(S.q.tab === 4 && S.q.kind !== "three"){ const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k }; return true; }
+    if(!onStrip(p)) return false; const L = needLive(), F = G.F, key = markX(), cont = S.q.tab === 3 && S.q.kind !== "pond" && DBLc().cont, mid = F.X(L[key] + (cont ? .5 : 0)), near = Math.abs(p[0] - mid) < Math.max(46, cont ? F.sx * .6 : 0);
+    S.drag = { k:key, d:near ? p[0] - mid : 0, off:cont ? .5 : 0, st:cont ? .25 : S.q.kind === "three" ? .5 : 1 }; if(!near) handMove(p); return true;
+  }
+  function handMove(p){
+    const D = S.drag, L = needLive(), F = G.F; if(!D || !F) return;
+    if(D.k === "ha" || D.k === "hb"){ const v = F.iy(p[1]), k = D.k === "ha" ? "a" : "b"; let a = clamp(v, .2, 5); a = a < 1 ? Math.round(a * 20) / 20 : Math.round(a * 10) / 10; L[k] = r6(a); return; }
+    const x = F.ix(p[0] - D.d) - D.off, q = S.q; L[D.k] = r6(clamp(Math.round(x / D.st) * D.st, q.kind === "pond" ? q.N - 12 : 0, q.kind === "pond" ? q.N : D.k === "s" ? (DBLc().cont ? L.X - 1 + (q.kind === "half" ? .5 : 0) : 30) : q.kind === "three" ? 10 : liveMax()));
+  }
+  function handUp(){}
+  function handOver(p){ if(!liveOn() || S.q.tab === 2) return ""; if(S.q.tab === 4 && S.q.kind !== "three") return hitHandle(p) ? "grab" : ""; return onStrip(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(act === "hand"){ const st = ST[S.step]; if(!st || !/^vote/.test(st.id)) return; const n = st.id === "vote2" ? "h2" : "h1", H = Object.assign({ A:0, B:0 }, S.votes[n]), c = v[0]; H[c] = clamp(H[c] + +v.slice(1), 0, 40); S.votes[n] = H; REST.clear(); draw(); return; }
+    if(!liveOn()) return; const L = needLive(), q = S.q, d = +v;
+    if(act === "m"){ const k = nudge(MSTEP, L.m / q.A.m, d); goLive({ m:r6(k * q.A.m) }, 420); return; }
+    else if(act === "a"){ L.a = nudge(MULS, L.a, d); }
+    else if(act === "p"){ L.p = nudge(PCS, L.p, d); const g = q.kind === "save" ? 1 : -1; goLive({ m:r6(g * L.c * L.p / 100), a:r6(1 + g * L.p / 100) }, 420); return; }
+    else if(act === "fit") L.fit = !!d;
+    else if(act === "guess"){ if(L.got) return; L.got = v; L.n++; if(v === L.t) L.ok++; }
+    else if(act === "myst"){ S.live = newMyst(L, L); }
+    else if(act === "sst") L.st = !!d; else if(act === "smu") L.mu = !!d;
+    else if(act === "X"){ L.X = clamp(L.X + d, 3, q.kind === "half" ? 8 : 12); L.s = Math.min(L.s, L.X - 1); }
+    else if(act === "jump"){ goLive({ s:0 }, 600); return; }
+    else if(act === "base"){ goLive({ a:d }, 600); return; }
+    else if(act === "flip"){ goLive({ a:r6(1 / L.a) }, 900); return; }
+    else if(act === "refl"){ goLive({ b:r6(1 / L.a) }, 900); return; }
+    else if(act === "grapher"){ toGrapher(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d || S.q.tab === 2) return false; const L = needLive(), q = S.q;
+    if(q.tab === 4 && q.kind !== "three"){ L.a = r6(clamp(L.a + d * (L.a + d * .01 < 1 ? .05 : .1), .2, 5)); draw(); return true; }
+    const k = markX(), st = q.kind === "three" ? .5 : k === "s" && DBLc().cont ? .25 : 1; L[k] = r6(clamp(L[k] + d * st, q.kind === "pond" ? q.N - 12 : 0, q.kind === "pond" ? q.N : k === "s" ? (DBLc().cont ? L.X - 1 : 30) : q.kind === "three" ? 10 : liveMax())); draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const offH = (a, b) => `<div class="offers"><div class="oA"><b>A</b>${a.map(t => `<span>${t}</span>`).join("")}</div><div class="oB"><b>B</b>${b.map(t => `<span>${t}</span>`).join("")}</div></div>`;
+  function cardParts(){
+    const q = S.q, R = S.R;
+    if(q.tab === 1){ const o = R.o; return { t:o.t, s:o.sub, slot:offH(o.a(q.A), o.b(q.B)), note:`${o.open} ${o.ask}` }; }
+    if(q.tab === 2){ const L = R.L, say = L ? (q.alt ? L.alt.say : L.say) : ""; return { t:L ? L.ti : "A list of numbers", s:L ? L.sub : "Numbers only", slot:`${say ? `<span class="qSay">${say}</span>` : ""}<span class="qList">${q.ys.slice(0, L && L.$ ? 4 : 5).map(y => `<b>${LV2(L, y)}</b>`).join("")}<b class="dots">…</b></span>`, note:"How does it change from one number to the next?" }; }
+    if(q.kind === "pond") return { t:"The pond", s:"Science", slot:`A weed on a pond doubles in size every day. On day ${q.N} it covers the whole pond.`, note:"On which day did it cover half of the pond?" };
+    if(q.tab === 3) return { t:R.D.t, s:R.D.sub, slot:R.D.say(q.c), note:q.kind === "half" ? "When will it all be gone?" : `What happens if it keeps doubling?` };
+    if(q.kind === "three") return { t:"Three in a row", s:"Linear, quadratic, exponential", slot:`${EQ(`${y_} = 2${x_}`)}<br>${EQ(`${y_} = ${x_}<sup>2</sup>`)}<br>${EQ(`${y_} = 2<sup>${x_}</sup>`)}`, note:"The same numbers in different places. Which one grows the fastest?" };
+    if(q.kind === "two") return { t:"Two bases", s:"Which is steeper?", slot:`${eqGH(MUL(1, q.a))} and ${eqGH(MUL(1, q.b))}`, note:"Do the two curves ever meet?" };
+    if(q.tab === 4) return { t:"Up in the index", s:q.a < 1 ? "A base less than 1" : "The graph of a power", slot:`What does the graph of ${eqGH(MUL(1, q.a))} look like?`, note:q.a < 1 ? "What happens each time you multiply by a number less than 1?" : `${x_} is the index. What happens each time it goes up by 1?` };
+    const p = q.p, c = money(q.c); if(q.kind === "save") return { t:R.M.t, s:R.M.sub, slot:`You put ${c} in the bank at ${p}% a year.${offH([`You get ${p}% of the first ${c} every year.`], [`You get ${p}% of what is in the account every year.`])}`, note:"Which account would you choose? How much difference could it make?" };
+    return { t:R.M.t, s:R.M.sub, slot:`A car costs ${c}. It loses ${p}% of its value every year.${offH([`Take off ${p}% of the first price every year.`], [`Take off ${p}% of what it is worth now every year.`])}`, note:"Two ways to work out what it is worth. Do they agree?" };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { ac:"0", am:"100", bc:"1", ba:"2", ys:"3, 6, 12, 24", k3:"double", c:"100", T:"20", u:"minutes", a:"2", b:"3", k5:"save", c5:"1000", p:"10" };
+  const canOwn = () => true, sel = (id, opts, v, lab) => `<select id="${id}" aria-label="${lab}">${opts.map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select>`;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own two offers", note:"For × you can type a percentage: +10% is × 1.1.", html:`<span class="lab">A starts at</span>${inp("oAc", OWN.ac, "A starts at")}<span class="lab">A adds, every week</span>${inp("oAm", OWN.am, "A adds every week")}<span class="lab">B starts at</span>${inp("oBc", OWN.bc, "B starts at")}<span class="lab">B is multiplied by</span>${inp("oBa", OWN.ba, "B is multiplied by")}` };
+    if(t === 2) return { title:"Your own list", note:"Type 4, 5 or 6 numbers. The tool works out how they change.", html:`<span class="lab">Numbers</span>${inp("oY", OWN.ys, "The numbers")}` };
+    if(t === 3) return { title:"Your own", note:"For example, 50 fish that double every 3 months.", html:`<span class="lab">It</span>${sel("oK", [["double", "doubles"], ["half", "halves"]], OWN.k3, "Doubles or halves")}<span class="lab">Start with</span>${inp("oC", OWN.c, "Start with")}<span class="lab">Every</span><span class="two">${inp("oT", OWN.T, "How long it takes")}${sel("oU", ["minutes", "hours", "days", "weeks", "months", "years"].map(x => [x, x]), OWN.u, "Unit of time")}</span>` };
+    if(t === 4) return { title:"Your own base", note:"From 0.2 to 5. Fractions are fine: 1/2. Leave the second one empty for one graph.", html:`<span class="lab">y = a<sup>x</sup> with a =</span>${inp("oA", OWN.a, "The base")}<span class="lab">and a =</span>${inp("oB", OWN.b, "A second base")}` };
+    return { title:"Your own percentage", note:"From 1% to 30%.", html:`<span class="lab">It</span>${sel("oK", [["save", "earns interest"], ["lose", "loses value"]], OWN.k5, "Earns or loses")}<span class="lab">Start with $</span>${inp("oC", OWN.c5, "Start with")}<span class="lab">% each year</span>${inp("oP", OWN.p, "Percentage each year")}` };
+  }
+  function ownWire(){}
+  const readN = (s, pc) => { s = String(s).trim().replace(/[\u2212\u2013]/g, "-").replace(/[$,\s\u202f]/g, ""); const f = /^(\d+)\/(\d+)$/.exec(s); if(f) return +f[2] ? +f[1] / +f[2] : null; const p = /^([+-]?\d*\.?\d+)%$/.exec(s); if(p) return pc === true ? 1 + +p[1] / 100 : null; return s === "" || !isFinite(+s) ? null : +s; };
+  function ownParse(t){
+    const val = id => $(id).value.trim();
+    if(t === 1){ Object.assign(OWN, { ac:val("oAc"), am:val("oAm"), bc:val("oBc"), ba:val("oBa") }); const [ac, am, bc, ba] = [OWN.ac, OWN.am, OWN.bc].map(s => readN(s)).concat(readN(OWN.ba, true)); if([ac, am, bc, ba].some(v => v == null)) return { err:"Type a number in every box." }; if(ac < 0 || bc <= 0) return { err:"Start A at 0 or more, and B at more than 0." }; if(am <= 0) return { err:"Give A a step of more than 0." }; if(ba <= 1 || ba > 5) return { err:"Multiply B by more than 1, and by no more than 5." };
+      const A = ADD(ac, am), B = MUL(bc, ba), n = crossN(A, B, 400); if([1, 2, 3].every(x => valG(B, x) >= valG(A, x))) return { err:"B is ahead from the start. Give A a bigger step, or B a smaller start." }; if(n == null) return { err:"B takes more than 400 weeks to go past A. Give it a bigger start or multiplier." }; if(n < 3) return { err:"B goes past almost straight away. Give A a bigger step, or B a smaller start." }; if(n > 60) return { err:`B goes past in week ${n}. That is a lot of bars: give B a bigger start or multiplier.` };
+      const E = Math.max(2, Math.round(n * .55)), N = Math.ceil(n * 1.45), o = { sub:"Your own", t:"Two offers", ask:"Which one would you choose?", th:"offer", x:{ one:"week", u:"weeks", U:"Week", xt:"weeks" }, y:{ n:"amount" }, open:`Think about week ${N}.`, a:() => [`It starts at ${vs(ac)}.`, `It goes up by ${vs(am)} every week.`], b:() => [`It starts at ${vs(bc)}.`, `It is multiplied by ${vs(ba)} every week.`], end:"" }; return { q:{ tab:1, kind:"offers", id:null, o, A, B, E, N, F:10 } }; }
+    if(t === 2){ OWN.ys = val("oY"); const a = OWN.ys.replace(/(\d),(\d{3})(?!\d)(?=\s*(,\s|$))/g, "$1$2").split(/[\s,;]+/).filter(Boolean).map(s => readN(s)); if(a.length < 4 || a.length > 6) return { err:"Type 4, 5 or 6 numbers with commas between them." }; if(a.some(v => v == null)) return { err:"One of those is not a number." }; if(a.some(v => v < 0)) return { err:"Use numbers that are 0 or more, so that each one can have a bar." }; if(a.every(v => v === a[0])) return { err:"Those are all the same. Change one of them." }; if(Math.max(...a) >= 1e6) return { err:"Use numbers less than 1 000 000." }; const ty = typeOf(a); if(ty === "oth" && !allSame(steps(steps(a)))) return { err:`The steps are ${steps(a).map(v => vs(v)).join(", ")} and nothing stays the same. Try a list with a pattern.` }; if(ty === "add" && steps(a)[0] < 0 && a[a.length - 1] + steps(a)[0] < 0) return { err:"The next number would be less than 0. Leave off the last number." }; return { q:{ tab:2, kind:"list", id:null, ys:a, x0:0 } }; }
+    if(t === 3){ Object.assign(OWN, { k3:val("oK"), c:val("oC"), T:val("oT"), u:val("oU") }); const c = readN(OWN.c), T = readN(OWN.T); if(c == null || T == null) return { err:"Type a number in both boxes." }; if(c <= 0 || c > 1e6) return { err:"Start with more than 0, and no more than 1 000 000." }; if(T <= 0 || T > 1000 || !isInt(T * 10)) return { err:"Use a time from 0.1 to 1000." }; const dn = OWN.k3 === "half", one = OWN.u.slice(0, -1);
+      const o = { t:"Your own", sub:dn ? "Halving" : "Doubling", y:{ n:"amount", s:"" }, one, cont:true, say:x => `It starts at ${vs(x)}. It ${dn ? "halves" : "doubles"} every ${T === 1 ? one : `${vs(T)} ${OWN.u}`}.`, stop:dn ? null : { q:"Could anything real keep doubling for ever?", no:"No. Sooner or later it runs out of room, food, money or people. A model is only good while it matches the story.", ok:"n" } }; return { q:{ tab:3, kind:OWN.k3, id:null, o, c, T, u:OWN.u } }; }
+    if(t === 4){ OWN.a = val("oA"); OWN.b = val("oB"); const a = readN(OWN.a), b = OWN.b === "" ? null : readN(OWN.b); if(a == null || OWN.b !== "" && b == null) return { err:"Type a number like 2, 1.5 or 1/2." }; if([a, b].some(v => v != null && (v < .2 || v > 5))) return { err:"Use bases from 0.2 to 5." }; if([a, b].some(v => v != null && Math.abs(v - 1) < .1)) return { err:"A base of 1, or very close to it, gives a line that is almost level. Try another." };
+      if(b != null){ if(Math.abs(a - b) < .1) return { err:"Use two bases that are further apart." }; if(a < 1 || b < 1) return { err:"For two graphs, use bases that are more than 1. For a base less than 1, leave the second one empty." }; return { q:{ tab:4, kind:"two", a:r6(a), b:r6(b) } }; }
+      if(a < 1 && ![.5, 1 / 3, .25].some(v => Math.abs(v - a) < 1e-9)) return { err:"For a base less than 1, use 1/2, 1/3 or 1/4. You can drag to any other base in Explore." }; if(a > 1 && ![2, 3, 1.5].includes(a)) return { err:"For one graph, use 2, 3, 1.5, 1/2, 1/3 or 1/4. You can drag to any other base in Explore, or type a second base." }; return { q:{ tab:4, kind:a > 1 ? "one" : "turn", a } }; }
+    Object.assign(OWN, { k5:val("oK"), c5:val("oC"), p:val("oP") }); const c = readN(OWN.c5), p = readN(OWN.p.replace("%", "")); if(c == null || p == null) return { err:"Type a number in both boxes." }; if(c < 100 || c > 1e6) return { err:"Start with $100 to $1,000,000." }; if(p < 1 || p > 30) return { err:"Use 1% to 30%." }; if(OWN.k5 === "lose" && !isInt(100 / p)) return { err:"To see A reach $0 at the end of a year, use 5%, 10%, 20% or 25%." }; if(OWN.k5 === "lose" && p < 10) return { err:"Use 10%, 20% or 25%, so that A reaches $0 within 10 years." }; return { q:{ tab:5, kind:OWN.k5, c, p } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ [1, 2, 3, 4, 5].forEach(i => { $("k" + i + "Row").hidden = i !== t; }); $("voteRow").hidden = t !== 1; $("whatRow").hidden = !(t === 1 || t === 5); $("workTitle").textContent = "The record"; }
+  /* ?tab=4&kind=three opens on that kind of question: for this visit only */
+  { const U = new URLSearchParams(location.search), k = U.get("kind"), el = urlTab && $("k" + urlTab + "Sel"), t = urlTab; if(el && k && k !== "mix" && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); DEFQ[t] = () => makeQ(t, S.set); } }
+  TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("voteToggle", "vote"); wireSet("predToggle", "pred"); wireSet("whatToggle", "what");
+  startStage({ key:liveKey });
+
+  window.__AMT__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, vs, sg, money, valG, crossN, ADD, MUL, eqGH, eqGT, OFFER, LISTS, DBL, typeOf, steps, mults, nextOf, FOLDS, newMyst, liveMax, PV, pairSt, pairWin, makeOffer, makeList, get RV(){ return RV; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, liveOn,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

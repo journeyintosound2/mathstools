@@ -10,6 +10,7 @@
        sceneRaw(k) → sprites      a pure function of step k and G.e (0 to 1), so Back plays every move in reverse
        cardParts() → { t, s, slot, fig, note, ic }   the question card (ic: its own picture in the corner, 24 × 24 lines)
        onAct(act, value)          a button on a card (votes are handled here)
+       onVote(id, value, first)   if the tool has one: a choice was made on step id (first: for the first time), so the board can show the answer
        liveOn(), handDown(p, e), handMove(p, e), handUp(), handOver(p) → cursor class   hands on the board
        runStep(dt)                while S.run is set, called every frame with the milliseconds gone; return false to stop
        dynText(key) → html        text inside a card that changes while something runs (data-dyn="key")
@@ -293,7 +294,12 @@
       keep.add(key);
       let el = OVS[key];
       if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[key] = el; el.dataset.sig = ""; }
-      if(el.dataset.sig !== o.html){ el.innerHTML = o.html; el.dataset.sig = o.html; el.fitId = ""; }
+      if(el.dataset.sig !== o.html){
+        /* a button that was pressed keeps the focus when its card is painted again */
+        const f = el.contains(document.activeElement) ? document.activeElement : null, fk = f && f.dataset ? [f.dataset.act, f.dataset.v] : null;
+        el.innerHTML = o.html; el.dataset.sig = o.html; el.fitId = "";
+        if(fk && fk[0]){ const n = [...el.querySelectorAll("[data-act]")].filter(x => x.dataset.act === fk[0]), m = n.find(x => x.dataset.v === fk[1]) || n[0]; if(m && !m.disabled) m.focus({ preventScroll:true }); }
+      }
       const style = o.place === "top" ? `left:6px;right:6px;top:${(u * .3).toFixed(0)}px;`
         : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:6px;right:6px;bottom:${(u * .3).toFixed(0)}px;`;
       el.style.cssText = style + `opacity:${op.toFixed(3)};`;
@@ -516,7 +522,7 @@
   /* something on the board that answers the question: G.hits = [{ v, pts }], a way to click a part of a graph */
   const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
   const hitPart = p => (ST[S.step] && ST[S.step].ask && ST[S.step].ask.board && atRest() ? G.hits : []).map(h => ({ h, d:Math.min(...h.pts.slice(1).map((q, i) => dSeg(p, h.pts[i], q))) })).filter(x => x.d < 22).sort((a, b) => a.d - b.d).map(x => x.h)[0];
-  function vote(v){ const st = ST[S.step]; if(!st || !st.ask || !atRest()) return; S.votes[st.id] = v; hintKey = ""; REST.clear(); topSig = ""; draw(); }
+  function vote(v){ const st = ST[S.step]; if(!st || !st.ask || !atRest()) return; const first = S.votes[st.id] == null; S.votes[st.id] = v; hintKey = ""; REST.clear(); topSig = ""; if(typeof onVote === "function") onVote(st.id, v, first); draw(); }
   $("boardWrap").addEventListener("pointerdown", e => {
     if(e.target.closest(".ov")) return;
     const p = boardPt(e), h = hitPart(p);

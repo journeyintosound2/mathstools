@@ -624,6 +624,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": [],
+  "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [],
   "/interactive-tools/stage-4/statistics-probability/build-the-graph/": [],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"

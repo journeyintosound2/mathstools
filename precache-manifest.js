@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "0826c8a569",
+ "version": "3ee6f73062",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -906,6 +906,9 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/meshopt_decoder.module.js",
   "interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/three.module.min.js",
   "interactive-tools/stage-4/statistics-probability/build-the-graph/index.html",
+  "interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/index.html",
+  "interactive-tools/stage-4/statistics-probability/what-kind-of-data/index.html",
+  "interactive-tools/stage-5/algebra/add-or-multiply/index.html",
   "interactive-tools/stage-5/algebra/algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/complete-the-square/index.html",
   "interactive-tools/stage-5/algebra/expanding-brackets/index.html",

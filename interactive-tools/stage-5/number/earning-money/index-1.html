@@ -700,8 +700,13 @@ function MMTShell(o){
   if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
   /* keys */
+  /* a button or a link reached with the Tab key keeps Enter and Space for itself; one that was clicked gives them back to the tool (2026-12-24) */
+  let byTab = false;
+  document.addEventListener("keydown", e => { if(e.key === "Tab") byTab = true; }, true);
+  document.addEventListener("pointerdown", () => { byTab = false; }, true);
   document.addEventListener("keydown", e => {
     const tag = (e.target && e.target.tagName) || "";
+    if(byTab && (tag === "BUTTON" && (e.key === " " || e.key === "Enter") || tag === "A" && e.key === "Enter")) return;
     if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
     if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if(o.key && o.key(e) === true){ e.preventDefault(); return; }

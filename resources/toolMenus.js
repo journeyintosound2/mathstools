@@ -95,13 +95,14 @@ window.MMT_SERIES = {
     ]
   },
   "linear": {
-    "name": "Patterns to linear relationships",
+    "name": "Linear and non-linear relationships",
     "tools": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
       "/interactive-tools/stage-5/algebra/walk-the-graph/",
       "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
-      "/interactive-tools/stage-5/algebra/start-and-step/"
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-5/algebra/add-or-multiply/"
     ]
   },
   "area": {
@@ -180,6 +181,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/",
       "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
+      "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/",
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
@@ -241,6 +243,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/add-or-multiply/": {
+    "related": [
+      "/interactive-tools/stage-5/number/compound-interest/",
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-5/number/simple-interest/",
+      "/interactive-tools/stage-3/number/halve-and-halve-again/",
+      "/interactive-tools/stage-3/number/timestable-chart/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/start-and-step/": {
     "related": [
       "/interactive-tools/stage-5/algebra/two-lines-one-point/",
@@ -573,6 +584,13 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/number/rounding-decimals/",
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
     ]
   },
@@ -1189,6 +1207,18 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/add-or-multiply/": {
+    "label": "Add or Multiply? Linear and Exponential",
+    "small": "The same step makes a line, the same multiplier makes a curve: two offers, doubling and halving, y = aˣ, interest"
+  },
+  "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4": {
+    "label": "y = aˣ",
+    "small": "Opens on that tab: from a table to a curve, MA5-NLI-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=5": {
+    "label": "$1,000, two ways",
+    "small": "Opens on that tab: simple and compound interest side by side, MA5-FIN-C-02"
+  },
   "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html": {
     "label": "Reading Graphs",
     "small": "Stories, speeds, glasses filling, and what the gradient means"
@@ -1788,6 +1818,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": {
     "label": "What Kind of Data? Classify It, Then Choose a Graph",
     "small": "A path to sort along, one topic four ways, then which graph"
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
+    "label": "What Does the Graph Say? Reading and Questioning Graphs",
+    "small": "Read it, true or can't tell, what comes next, is it fair"
   },
   "/interactive-tools/stage-4/statistics-probability/build-the-graph/": {
     "label": "Build the Graph: Displaying Data",

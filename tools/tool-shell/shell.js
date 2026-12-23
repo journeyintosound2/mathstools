@@ -62,8 +62,13 @@ function MMTShell(o){
   if($("fszSel")){ $("fszSel").value = S.fsz; $("fszSel").addEventListener("change", e => { S.fsz = e.target.value; save(); applyFsz(); relayout(); }); }
 
   /* keys */
+  /* a button or a link reached with the Tab key keeps Enter and Space for itself; one that was clicked gives them back to the tool (2026-12-24) */
+  let byTab = false;
+  document.addEventListener("keydown", e => { if(e.key === "Tab") byTab = true; }, true);
+  document.addEventListener("pointerdown", () => { byTab = false; }, true);
   document.addEventListener("keydown", e => {
     const tag = (e.target && e.target.tagName) || "";
+    if(byTab && (tag === "BUTTON" && (e.key === " " || e.key === "Enter") || tag === "A" && e.key === "Enter")) return;
     if(e.key === "Escape"){ closeMenus(); if(o.escape) o.escape(); if(S.fs && !fsActive()) setFs(false); return; }
     if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if(o.key && o.key(e) === true){ e.preventDefault(); return; }
@@ -114,6 +119,27 @@ function MMTShell(o){
     const b = $(id); if(b && o[f]) b.addEventListener("click", () => { o[f](); if(f === "again") spin(); });
   });
   if($("newBtn") && o.newQ) $("newBtn").addEventListener("click", () => o.newQ());
+
+  /* The "Your own" box: whole, on the screen and on top of the cards, at any width (2026-12-24).
+     It is fixed to the screen, or the board's card would cut it off; on a phone it sits high up, so a keyboard doesn't cover it. */
+  const ownBox = $("ownPop"), ownRow = ownBox && ownBox.closest(".boardTop"), OWNFIT = ["position", "left", "right", "top", "bottom", "width", "maxHeight", "overflowY", "transform"];
+  function fitOwn(){
+    if(ownBox.dataset.fit){ OWNFIT.forEach(k => { ownBox.style[k] = ""; }); delete ownBox.dataset.fit; }
+    if(ownRow) ownRow.classList.toggle("popOpen", !ownBox.hidden);
+    if(ownBox.hidden) return;
+    const W = document.documentElement.clientWidth, H = window.innerHeight, r = ownBox.getBoundingClientRect(), b = $("ownBtn") && $("ownBtn").getBoundingClientRect();
+    if(!r.width) return;
+    const w = W < 600 ? W - 16 : Math.min(r.width, W - 16);
+    Object.assign(ownBox.style, { position:"fixed", width:w + "px", right:"auto", bottom:"auto", transform:"none", maxHeight:(H - 16) + "px", overflowY:"auto",
+      left:Math.round(Math.max(8, Math.min(r.left, W - 8 - w))) + "px" });
+    ownBox.dataset.fit = "1";
+    const h = ownBox.offsetHeight, top = W < 600 ? 64 : b && b.width ? b.bottom + 8 : r.top;
+    ownBox.style.top = Math.round(Math.max(8, Math.min(top, H - h - 8))) + "px";
+  }
+  if(ownBox && window.MutationObserver){
+    new MutationObserver(fitOwn).observe(ownBox, { attributes:true, attributeFilter:["hidden"] });
+    window.addEventListener("resize", () => { if(!ownBox.hidden) fitOwn(); });
+  }
 
   let rz = 0;
   const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(!o.busyResize || !o.busyResize()) relayout(); }); };
