@@ -2347,6 +2347,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["angles", "naming angles", "three letters", "vertex", "complementary", "supplementary", "right angle", "straight line", "angles at a point", "full turn", "revolution", "vertically opposite", "parallel lines", "transversal", "corresponding", "alternate", "co-interior", "are the lines parallel", "perpendicular", "reasons", "reasoning", "angle chase", "equations", "stage 4"]
     },
     {
+      title: "Angles: Naming and Angles at a Point — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
+      ideas: ["language-notation", "angles-at-a-point"],
+      note: "Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: click the angle a name means, name a shaded angle (choose at Sweet, write from Mild), when one letter is enough, what the marks for parallel and perpendicular say, what a set of angles makes, find x in a right angle, on a straight line or round a point, two equal angles, complements and supplements, sort pairs, click the vertically opposite angle, lines that cross and four arms that only look like two lines, angles in everyday objects, and spot the mistake. A reason for every step, marked separately from the angle. The teaching tool's figure beside every question, with its steps to look at when needed. Saves to the student dashboard.",
+      tags: ["quiz", "angles", "naming angles", "three letters", "vertex", "right angle", "straight line", "angles at a point", "revolution", "complementary", "supplementary", "vertically opposite", "reasons", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Angles: Parallel Lines — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html",
+      ideas: ["transversals"],
+      note: "Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: name the pair, click an angle's corresponding, alternate or co-interior partner, find x with a reason (from Mild, sometimes nothing says the lines are parallel, so x can't be found), several angles from one, how many of the eight are equal to it, are the lines parallel, what size would make them parallel, which two of three lines are parallel, sort pairs that are equal and pairs that add to 180°, and spot the mistake. A reason for every step, marked separately from the angle. The teaching tool's figure beside every question, with its steps to look at when needed. Saves to the student dashboard.",
+      tags: ["quiz", "angles", "parallel lines", "transversal", "corresponding", "alternate", "co-interior", "are the lines parallel", "reasons", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Angles: Reason It Out — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html",
+      ideas: ["reasoning"],
+      note: "Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: chains of two and three steps with an angle and a reason for each (perpendicular lines, three lines through a point, parallel lines, two transversals, a parallelogram, a trapezium, a line drawn through a bend, a right angle cut in two), choose the reasons for working that is already written, which line of someone's working has the mistake (or none), and at Spicy angles written with x: choose the equation, solve it, then give the size of the angle. A reason for every step, marked separately from the angle. The teaching tool's figure beside every question, with its steps to look at when needed. Saves to the student dashboard.",
+      tags: ["quiz", "angles", "reasoning", "reasons", "angle chase", "multi-step", "parallel lines", "perpendicular", "parallelogram", "trapezium", "equations", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Angles and Parallel Lines: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html",
+      ideas: ["language-notation", "angles-at-a-point", "transversals", "reasoning"],
+      note: "Ten questions, Sweet to Spicy, from the other three Angle Chase quizzes: naming and angles at a point, parallel lines, and reason it out. A reason for every step, marked separately from the angle. The teaching tool's figure beside every question, with its steps to look at when needed. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "angles", "parallel lines", "vertically opposite", "corresponding", "alternate", "co-interior", "reasons", "reasoning", "revision", "stage 4"]
+    },
+    {
+      title: "Angles and Parallel Lines — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html",
+      ideas: ["language-notation", "angles-at-a-point", "transversals", "reasoning"],
+      note: "Printable, Sweet to Spicy, from the Angle Chase teaching tool, with an answer key and the working: name or shade an angle, angles at a point, lines that cross, name the pair (from Medium, every pair among eight numbered angles), parallel lines: find x (from Mild, if you can), one angle tells them all, are the lines parallel, reason it out in two and three steps, with an equation (Spicy), which line has the mistake, in context with a box to sketch in, and fluency. Trace and test: a hands-on page, trace one angle, then slide it and turn it onto its corresponding, alternate and co-interior angles, on parallel lines and on lines that aren't. A bank of reasons at Sweet and Mild, named steps at Medium, ruled lines at Spicy. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "angles", "naming angles", "angles at a point", "vertically opposite", "parallel lines", "corresponding", "alternate", "co-interior", "are the lines parallel", "reasons", "reasoning", "equations", "tracing paper", "hands-on", "spot the mistake", "stage 4"]
+    },
+    {
       title: "Angle Relationships on Parallel Lines",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
@@ -4240,6 +4280,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["distance between two points", "length of an interval", "Pythagoras' theorem", "right-angled triangle", "squares on the sides", "surds", "square roots", "number plane", "same distance from a point", "circle", "streets", "drone", "predict first", "stage 5"]
     },
     {
+      title: "Start and Step: Linear Relationships",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/start-and-step/",
+      ideas: ["graph-equations", "parallel-horizontal-vertical"],
+      note: "Every line is a start and a step. The same: put a number at every point of the grid (x + y, y − x, y ÷ x, y, x), find all the 10s, and they make a line: that rule is its equation. x × y makes a curve, because its step keeps changing. For every: two number lines, then one stands up on its end and every pair becomes a point of the graph. Add a start: a taxi, a candle, a rainwater tank, a novel, climbing a mountain, °C and °F. Read and draw: an equation from a graph, a graph from an equation, a table, is it on the line?, which line is it? Two lines: the gap between parallel lines never changes, and a quarter turn makes perpendicular lines. Type your own.",
+      tags: ["linear relationships", "linear equations", "graphing linear equations", "graph a line", "table of values", "y = mx + c", "y-intercept", "x-intercept", "gradient", "horizontal lines", "vertical lines", "parallel lines", "y = 4", "x = 6", "is the point on the line", "double number line", "proportional", "times table chart", "hyperbola", "predict first", "drag", "type your own", "stage 5"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["midpoint-gradient", "distance", "graph-equations"],
+      note: "Our own graphing app. Type a line in any form, points, intervals and tables. Each graph can show its table with the step between rows, a rise and run triangle to drag, and where it crosses the axes; an interval can show its length and midpoint. Make this graph: a graph without its equation for students to match. Share a page of graphs by link or QR code.",
+      tags: ["grapher", "graphing calculator", "graph linear equations", "table of values", "gradient", "rise and run", "midpoint", "length of an interval", "sliders", "intercepts", "match the graph", "stage 4", "stage 5"]
+    },
+    {
       title: "Linear Relationships A: Midpoint, Gradient and Distance",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/algebra/linear-relationships-a.html",
@@ -4281,6 +4337,22 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-LIN-C-02": [
+    {
+      title: "Start and Step (Add a start tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/start-and-step/?tab=3",
+      ideas: ["gradient-intercept"],
+      note: "The Add a start tab of Start and Step: y = mx + c from stories in other subjects. Sketch it first, put in the start, take the steps, decide whether to join the dots, then write the equation. What does the start do to the line? If x doubles, does y? Stories that go down stop when the candle has burned away, unless the story makes sense below zero. °C and °F as two number lines that open into a graph, and what does + c do? with numbers only. Its For every tab does the same without a start (y = mx), and Read and draw goes both ways between equation and graph.",
+      tags: ["y = mx + c", "gradient-intercept form", "slope-intercept form", "gradient", "y-intercept", "x-intercept", "start and step", "linear modelling", "real-life contexts", "other subjects", "science", "geography", "commerce", "English", "PDHPE", "celsius and fahrenheit", "discrete or continuous", "join the dots", "proportional", "predict first", "stage 5"]
+    },
+    {
+      title: "Start and Step (Two lines tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/start-and-step/?tab=5",
+      ideas: ["parallel-perpendicular"],
+      note: "The Two lines tab of Start and Step. Measure the gap between parallel lines: it never changes, because the step is the same. Turn a line and its triangle a quarter turn: the rise and the run swap places and one changes sign, so the gradients multiply to −1 (except for a level and an upright line). Parallel, perpendicular or neither? Then find the equation of a line through a point, parallel or perpendicular to another. Drag either line and watch both equations. Type your own two lines.",
+      tags: ["parallel lines", "perpendicular lines", "same gradient", "product of the gradients is −1", "negative reciprocal", "quarter turn", "right angle", "equation of a line", "line through a point", "y = mx + c", "predict first", "stage 5"]
+    },
     {
       title: "Walk the Graph: What Graphs Say (What does steep mean? tab)",
       kind: "Teacher tool",
@@ -4355,6 +4427,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["connections"],
       note: "A quadratic equation read from its graph: the solutions of ax² + bx + c = k are where the parabola meets the line y = k, and completing the square shows the turning point that decides whether there are two, one or none. Every algebraic move is drawn as a change to both graphs.",
       tags: ["quadratic", "parabola", "graph and equation", "connection between algebraic and graphical", "x-intercepts", "turning point", "completing the square", "how many solutions", "stage 5"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["connections"],
+      note: "Our own graphing app. Type y = x² − 4 or y = 2ˣ and see the table, the steps between its rows and the graph together, with a slider for any number in the equation.",
+      tags: ["grapher", "graphing calculator", "quadratic", "parabola", "exponential", "table of values", "first differences", "sliders", "graph and equation", "stage 5"]
     }
   ],
 
@@ -4373,6 +4453,14 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/non-linear-relationships-b/",
       note: "Core outcome. Covers graph and examine quadratic relationships; graph and examine exponential relationships; distinguish between linear, quadratic and exponential relationships by examining their graphical representations. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "parabolas", "exponential graphs"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["quadratic", "exponential", "distinguish"],
+      note: "Our own graphing app. Graph parabolas and exponential curves with their tables, compare them with a straight line on the same axes, and find where they cross. Make this graph has sets for parabolas and exponentials to match.",
+      tags: ["grapher", "graphing calculator", "parabola", "exponential curve", "linear or quadratic or exponential", "turning point", "intercepts", "match the graph", "sliders", "stage 5"]
     }
   ],
 

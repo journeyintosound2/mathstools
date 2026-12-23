@@ -100,7 +100,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
       "/interactive-tools/stage-5/algebra/walk-the-graph/",
-      "/interactive-tools/stage-5/algebra/one-triangle-three-questions/"
+      "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
+      "/interactive-tools/stage-5/algebra/start-and-step/"
     ]
   },
   "area": {
@@ -238,6 +239,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/start-and-step/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      "/interactive-tools/stage-5/number/earning-money/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
@@ -1162,6 +1172,38 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/start-and-step/": {
+    "label": "Start and Step: Linear Relationships",
+    "small": "Every line is a start and a step: from times tables and number lines to y = mx + c, stories, and two lines"
+  },
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=3": {
+    "label": "Add a start",
+    "small": "Opens on that tab: MA5-LIN-C-02"
+  },
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=5": {
+    "label": "Two lines",
+    "small": "Opens on the Two lines tab: MA5-LIN-C-02"
+  },
+  "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html": {
+    "label": "Naming and Angles at a Point",
+    "small": "Three-letter names, then right angle, straight line, full turn and crossing lines"
+  },
+  "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html": {
+    "label": "Parallel Lines",
+    "small": "Corresponding, alternate and co-interior, and are the lines parallel?"
+  },
+  "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html": {
+    "label": "Reason It Out",
+    "small": "Two and three steps, a reason for each; equations at Spicy"
+  },
+  "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html": {
+    "label": "Mixed",
+    "small": "Naming, angles at a point, parallel lines and reasoning"
+  },
+  "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html": {
+    "label": "Angles and Parallel Lines",
+    "small": "Name, find, test and reason, with a tracing-paper page"
+  },
   "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": {
     "label": "One Triangle, Three Questions: Gradient, Midpoint and Distance",
     "small": "Read all three from one right-angled triangle: ramps, a roof, a hill on a map, and your own points"

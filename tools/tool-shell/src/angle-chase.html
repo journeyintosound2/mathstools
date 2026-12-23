@@ -731,7 +731,7 @@
     const x = q.x, c = 180 - 2 * x, O = [0, 0], L = 3.7;
     const pts = { O, A:at(O, 180, L), B:at(O, 0, L), C:at(O, x, L), D:at(O, 2 * x, L), E:at(O, x + 180, L) };
     const ang = { g:{ v:"O", a:"D", b:"A", val:c, show:"given" }, x1:{ v:"O", a:"C", b:"D", val:x, show:"x", name:"x", eq:true }, x:{ v:"O", a:"B", b:"C", val:x, show:"x", name:"x", eq:true }, y:{ v:"O", a:"A", b:"E", val:x, show:"x", name:"y" } };
-    const chain = [ { k:"x", also:["x1"], name:"x", expr:`(180° − ${c}°) ÷ 2`, val:x, r:"line", uses:["g"], pre:`x and x and ${c}° make the straight line AB.` }, { k:"y", name:"y", expr:"", val:x, r:"vert", uses:["x"] } ];
+    const chain = [ { k:"x", also:["x1"], name:"x", expr:`(180° − ${c}°) ÷ 2`, val:x, r:"line", uses:["g"], pre:`x and x and ${c}° make the straight line AB.` }, { k:"y", name:"y", expr:"", val:x, r:"vert", uses:["x"], avoid:["line"] } ];
     return { fig:{ pts, lab:["A", "B", "C", "D", "E", "O"], lines:[["A", "O", "B"], ["E", "O", "C"], ["O", "D"]], par:[], tick:[], ra:[], ang }, chain, ask:"Find x and y.", words:"AB and CE are straight lines that cross at O. The two angles marked x are equal.", find:["x", "y"] };
   }
   /* parallel lines with one transversal, two links: [given at, middle at, reason, x at, reason] (p = at P, q = at Q) */
@@ -1416,7 +1416,7 @@
       const isX = !live && R.x.includes(i), ci = isX ? 0 : gi++, col = isX ? (found ? COL.ans : COL.unk) : COL.p[ci % 4], fill = isX ? (found ? ANSF : UNKF) : PF4[ci % 4];
       const lab = isX ? HIDE("v:x", found ? (R.two ? p + "°" : `x = ${p}°`) : "x") : p + "°";
       const cover = clamp((swept - (heads[i] - h0)) / p, 0, 1), rr = r * (R.kind === "right" ? 1.1 : 1);
-      secS(sp, "s" + i, O, heads[i], p, { r:rr, c:col, fill:cover >= 1 || live ? fill : "rgba(255,255,255,0)", lab, fs:u * (isX && !found ? 1.45 : 1.2), sw:2.6, short:p + "°", pin:true });
+      secS(sp, "s" + i, O, heads[i], p, { r:rr, c:col, fill:cover >= 1 || live ? fill : "rgba(255,255,255,0)", lab, fs:u * (isX && !found ? 1.45 : 1.2), sw:2.6, short:!isX ? p + "°" : found ? HIDE("v:x", p + "°") : null, pin:true });
       if(own && cover > 0 && cover < 1) secS(sp, "w" + i, O, heads[i], p * cover, { r:rr, c:"none", fill, own:true });
     });
     if(swept > 0 && !live){
@@ -1485,7 +1485,7 @@
     [["A", A, h + 180], ["B", B, h], ["C", C, h + 180 + x], ["D", D, h + g]].forEach(([n, p, a]) => sp.push(ptLab("L" + n, p, n, [a + 180], { fs:u })));
     const got = atS(k, "x");
     secS(sp, "g", O, h, g, { r, c:COL.p[0], fill:PF4[0], lab:g + "°", fs:u * 1.15 });
-    secS(sp, "x", O, h + 180, x, { r, c:got ? COL.ans : COL.unk, fill:got ? ANSF : UNKF, lab:got ? HIDE("v:x", `x = ${x}°`) : "x", fs:u * (got ? 1.15 : 1.4), short:x + "°", pin:true });
+    secS(sp, "x", O, h + 180, x, { r, c:got ? COL.ans : COL.unk, fill:got ? ANSF : UNKF, lab:got ? HIDE("v:x", `x = ${x}°`) : "x", fs:u * (got ? 1.15 : 1.4), short:got ? HIDE("v:x", x + "°") : null, pin:true });
     secS(sp, "w", O, h + 180 + x, w, { r, c:COL.p[1], fill:PF4[1], lab:w + "°", fs:u * 1.15 });
     sp.push(ptLab("LO", O, "O", [h, h + g, h + 180, h + 180 + x], { fs:u * .95, busy:[[h, g], [h + 180, x], [h + 180 + x, w]] }));
     if(atS(k, "ext")){
@@ -1539,7 +1539,7 @@
     const labs = z < .2;
     secS(sp, "g", Vg, sg[0], sg[1], { r, c:COL.p[0], fill:PF4[0], lab:labs ? (t5 ? R.a : R.g) + "°" : null, fs:u * 1.15, own });
     if(t5) secS(sp, "x", Vx, sx[0], sx[1], { r, c:COL.p[1], fill:PF4[1], lab:labs ? R.b + "°" : null, fs:u * 1.15, own });
-    else secS(sp, "x", Vx, sx[0], sx[1], { r, c:got ? COL.ans : COL.unk, fill:got ? ANSF : UNKF, lab:got ? HIDE("v:x", `x = ${R.val}°`) : "x", fs:u * (got ? 1.15 : 1.45), short:R.val + "°", pin:got && sx[1] > 95 });
+    else secS(sp, "x", Vx, sx[0], sx[1], { r, c:got ? COL.ans : COL.unk, fill:got ? ANSF : UNKF, lab:got ? HIDE("v:x", `x = ${R.val}°`) : "x", fs:u * (got ? 1.15 : 1.45), short:got ? HIDE("v:x", R.val + "°") : null, pin:got && sx[1] > 95 });
     /* where they sit: the strip between the lines, and the shape their arms make */
     if(nameStep){
       if(pr !== "corr") sp.push(pgS("strip", [E.A, E.B, E.D, E.C], { fill:"rgba(250,204,21,.16)", c:"none", z:0 }));
@@ -1602,10 +1602,10 @@
       if(uses.has(key) && !isC){ col = PUR; fill = "rgba(124,58,237,.18)"; lc = "#5b21b6"; sw = 3.2; }
       /* on the last step, the order the angles were found in */
       const no = atChain && isF && !(R.chain[ci].also || []).includes(key) ? `[p]${"①②③④"[ci]}[/]\u2009` : "", r = Math.min(u * 2.5 * (A.r || 1), near * .42 * Math.max(1, (A.r || 1) * .95)), lifted = A.lift && (auxOn || R.fam === "mid");
-      secS(sp, "g" + key, V, a0, t, { r, c:col, fill, lab:no + lab, short:isF ? no + A.val + "°" : null, lc, sw, fs:u * (lab === "?" || /^[a-z]$/.test(lab) ? 1.3 : 1.02), z:0, out:lifted });
+      secS(sp, "g" + key, V, a0, t, { r, c:col, fill, lab:no + lab, short:isF ? HIDE("v:" + key, no + A.val + "°") : null, lc, sw, fs:u * (lab === "?" || /^[a-z]$/.test(lab) ? 1.3 : 1.02), z:0, out:lifted });
       /* a label that would sit on a line through the angle is lifted off it */
       if(lifted){ const L = sp[sp.length - 1], hF = hdg(sub2(fig.pts.F, fig.pts.E)), e = dirS(hF), q = secA.m[1] > secA.n[1] ? secA.m : secA.n, sd = angN(q[0] + q[1] / 2 - hF) > 0 ? 1 : -1, n = dirS(hF + 90 * sd), fs = L.fs;
-        const w = txW(L.h, fs), d = r + w / 2 + fs * .45 + (atChain ? u * 1.5 : 0), f = fs * .82; L.x = V[0] + e[0] * d + n[0] * f; L.y = V[1] + e[1] * d + n[1] * f + fs * .34; L.alts = [1.25, 1.6].map(m => ({ x:V[0] + e[0] * d * m + n[0] * f, y:V[1] + e[1] * d * m + n[1] * f + fs * .34 })); }
+        const w = txW(L.h, fs), d = r + w / 2 * Math.abs(cosD(hF)) + fs * .45 + (atChain ? u * 1.5 : 0), f = fs * .82 + w / 2 * Math.abs(sinD(hF)); L.x = V[0] + e[0] * d + n[0] * f; L.y = V[1] + e[1] * d + n[1] * f + fs * .34; L.alts = [1.25, 1.6].map(m => ({ x:V[0] + e[0] * d * m + n[0] * f, y:V[1] + e[1] * d * m + n[1] * f + fs * .34 })); }
       arcPos[key] = [.14, .86].map(f => add2(V, mul2(dirS(a0 + t * f), r + u * .25)));
     });
     /* the chain: arrows from the angles used to the one found */

@@ -326,7 +326,13 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html"
   ],
-  "/interactive-tools/stage-4/measurement-space/angle-chase/": [],
+  "/interactive-tools/stage-4/measurement-space/angle-chase/": [
+    "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html",
+    "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
+    "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html",
+    "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html",
+    "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": [
     "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
   ],

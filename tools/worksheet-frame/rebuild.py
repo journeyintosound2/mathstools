@@ -72,6 +72,7 @@ MAP = {
   'pyramids-cones-and-spheres': ('worksheet-creators/stage-5/measurement-space/pyramids-cones-and-spheres.html', 'pcs'),
   'volume-of-pyramids-cones-and-spheres': ('worksheet-creators/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres.html', 'vpc'),
   'volume-and-capacity': ('worksheet-creators/stage-4/measurement-space/volume-and-capacity.html', 'vac'),
+  'angles-and-parallel-lines': ('worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html', 'apl'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

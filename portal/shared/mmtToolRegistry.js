@@ -91,6 +91,38 @@ export const MMT_TOOLS = Object.freeze([
     supportsAdventureAttempts: false, supportsSkillBreakdown: false, notes: "Migrated.",
   },
   {
+    toolId: "angle-chase-naming-and-angles-at-a-point-quiz", title: "Angles: Naming and Angles at a Point — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "angle-chase-naming-and-angles-at-a-point-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ANG-C-01. masteryTopic angle-chase-naming-and-angles-at-a-point. Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: click the angle a name means, name a shaded angle (choose at Sweet, write from Mild), when one letter is enough, what the marks for parallel and perpendicular say, what a set of angles makes, find x in a right angle, on a straight line or round a point, two equal angles, complements and supplements, sort pairs, click the vertically opposite angle, lines that cross and four arms that only look like two lines, angles in everyday objects, and spot the mistake. A reason is chosen for every step at every level and marked separately from the angle (two scores; reasons:n/m, and equations:n/m at Spicy): two to choose from at Sweet, three at Mild, four from Medium. The teaching tool's figure for THIS question is always on the board; its steps are free at Sweet and Mild, on request at Medium (recorded as model:n/total), and only after checking at Spicy; they stop before the answer, and a wrong first answer plays them to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; each known slip gets its own feedback; nothing typed is saved."
+  },
+  {
+    toolId: "angle-chase-parallel-lines-quiz", title: "Angles: Parallel Lines — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "angle-chase-parallel-lines-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ANG-C-01. masteryTopic angle-chase-parallel-lines. Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: name the pair, click an angle's corresponding, alternate or co-interior partner, find x with a reason (from Mild, sometimes nothing says the lines are parallel, so x can't be found), several angles from one, how many of the eight are equal to it, are the lines parallel, what size would make them parallel, which two of three lines are parallel, sort pairs that are equal and pairs that add to 180°, and spot the mistake. A reason is chosen for every step at every level and marked separately from the angle (two scores; reasons:n/m, and equations:n/m at Spicy): two to choose from at Sweet, three at Mild, four from Medium. The teaching tool's figure for THIS question is always on the board; its steps are free at Sweet and Mild, on request at Medium (recorded as model:n/total), and only after checking at Spicy; they stop before the answer, and a wrong first answer plays them to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; each known slip gets its own feedback; nothing typed is saved."
+  },
+  {
+    toolId: "angle-chase-reason-it-out-quiz", title: "Angles: Reason It Out — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "angle-chase-reason-it-out-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ANG-C-01. masteryTopic angle-chase-reason-it-out. Ten questions, Sweet to Spicy, from the Angle Chase teaching tool: chains of two and three steps with an angle and a reason for each (perpendicular lines, three lines through a point, parallel lines, two transversals, a parallelogram, a trapezium, a line drawn through a bend, a right angle cut in two), choose the reasons for working that is already written, which line of someone's working has the mistake (or none), and at Spicy angles written with x: choose the equation, solve it, then give the size of the angle. A reason is chosen for every step at every level and marked separately from the angle (two scores; reasons:n/m, and equations:n/m at Spicy): two to choose from at Sweet, three at Mild, four from Medium. The teaching tool's figure for THIS question is always on the board; its steps are free at Sweet and Mild, on request at Medium (recorded as model:n/total), and only after checking at Spicy; they stop before the answer, and a wrong first answer plays them to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; each known slip gets its own feedback; nothing typed is saved."
+  },
+  {
+    toolId: "angle-chase-mixed-quiz", title: "Angles and Parallel Lines: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "angle-chase-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ANG-C-01. masteryTopic angle-chase-mixed. Ten questions, Sweet to Spicy, from the other three Angle Chase quizzes: naming and angles at a point, parallel lines, and reason it out. A reason is chosen for every step at every level and marked separately from the angle (two scores; reasons:n/m, and equations:n/m at Spicy): two to choose from at Sweet, three at Mild, four from Medium. The teaching tool's figure for THIS question is always on the board; its steps are free at Sweet and Mild, on request at Medium (recorded as model:n/total), and only after checking at Spicy; they stop before the answer, and a wrong first answer plays them to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; each known slip gets its own feedback; nothing typed is saved."
+  },
+  {
     toolId: "angle-relationships-quiz", title: "Angle Relationships — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "angle-relationships-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
