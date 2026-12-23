@@ -178,6 +178,8 @@ window.MMT_SERIES = {
   "data": {
     "name": "Data analysis",
     "tools": [
+      "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/",
+      "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
@@ -565,6 +567,21 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": {
+    "related": [
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/build-the-graph/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
@@ -1172,6 +1189,46 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html": {
+    "label": "Reading Graphs",
+    "small": "Stories, speeds, glasses filling, and what the gradient means"
+  },
+  "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html": {
+    "label": "Intervals on the Plane",
+    "small": "How steep, halfway and how far, from one right-angled triangle"
+  },
+  "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html": {
+    "label": "Start and Step",
+    "small": "The equation from a story, a table, a graph or two points, and back again"
+  },
+  "/online-quizzes/stage-5/algebra/linear-relationships/parallel-and-perpendicular.html": {
+    "label": "Parallel and Perpendicular",
+    "small": "The same step, or a quarter turn: draw them, compare them, find the equation"
+  },
+  "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html": {
+    "label": "Linear Relationships Mixed",
+    "small": "All of it mixed, with two deals, simple interest, shadows, and line or not a line?"
+  },
+  "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html": {
+    "label": "Intervals on the Plane",
+    "small": "Printable gradients, midpoints and distances, with a page for measuring a real slope and an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/linear-relationships.html": {
+    "label": "Linear Relationships",
+    "small": "Printable: from the story of a graph to y = mx + c, parallel and perpendicular lines, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B": {
+    "label": "Linear Relationships: tell the story, draw the graph",
+    "small": "Printable distance–time graphs and glasses filling, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K": {
+    "label": "Intervals on the Plane: Spicy, with the formulas",
+    "small": "Printable: midpoints, distances and the three formulas"
+  },
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=4&kind=table&stage=4": {
+    "label": "Start and Step: from a table",
+    "small": "Fill in the table, plot the points, join them, then drag the line"
+  },
   "/interactive-tools/stage-5/algebra/start-and-step/": {
     "label": "Start and Step: Linear Relationships",
     "small": "Every line is a start and a step: from times tables and number lines to y = mx + c, stories, and two lines"
@@ -1727,6 +1784,18 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/statistics-probability/two-variables/": {
     "label": "Two Variables: Scatter Plots and Lines of Best Fit",
     "small": "Plot it, a line by eye, describe it, predict"
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": {
+    "label": "What Kind of Data? Classify It, Then Choose a Graph",
+    "small": "A path to sort along, one topic four ways, then which graph"
+  },
+  "/interactive-tools/stage-4/statistics-probability/build-the-graph/": {
+    "label": "Build the Graph: Displaying Data",
+    "small": "Column to histogram, sector to line graph, and an infographic"
+  },
+  "/interactive-tools/stage-4/statistics-probability/build-the-graph/?tab=1&stage=3": {
+    "label": "Build the Graph: Column Graphs and Pictograms",
+    "small": "Sort, count, choose a scale or a key, draw"
   },
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": {
     "label": "Which Is Better? Comparing Datasets",

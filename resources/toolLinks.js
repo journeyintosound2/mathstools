@@ -1082,6 +1082,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA3-DATA-01": [
     {
+      title: "Build the Graph: Column Graphs and Pictograms",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/build-the-graph/?tab=1&stage=3",
+      ideas: ["tables-graphs"],
+      note: "The first tab for Stage 3. Sort the answers to a class question into equal tiles, count them, choose a scale that goes up in equal steps and draw a column graph. Or choose what one symbol stands for and draw a pictogram, half symbols included. Drag the columns, or type your own class data.",
+      tags: ["data", "column graph", "pictogram", "picture graph", "many-to-one scale", "key", "frequency table", "categorical data", "stage 3"]
+    },
+    {
       title: "Data: Collecting and Displaying Data",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/statistics-probability/data-collecting-displaying.html",
@@ -2600,6 +2608,22 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-DAT-C-01": [
     {
+      title: "What Kind of Data? Classify It, Then Choose a Graph",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/",
+      ideas: ["classify", "display"],
+      note: "Three tabs. Sort it: drag each variable along a path with two questions (would an average mean something? could there be a value in between, or do the answers have an order?) into discrete, continuous, ordinal or nominal; tricky ones such as postcode, jersey number, shoe size and age in whole years, each with a reason. Ask it four ways: four questions about one topic give the four kinds of data, then see what each kind lets us do. Which graph?: the same data drawn four ways; choose one, say why, then change what we want to know and see whether the best graph changes. Type your own cards (they stay on this computer).",
+      tags: ["data", "variable", "classify", "categorical", "numerical", "discrete", "continuous", "nominal", "ordinal", "types of data", "kinds of data", "survey questions", "choose a graph", "justify", "best graph", "postcode", "shoe size", "card sort", "decision tree", "stage 4"]
+    },
+    {
+      title: "Build the Graph: Displaying Data",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
+      ideas: ["display"],
+      note: "Six tabs that build every display from the data, with a reason for each step. Categories: sort the answers into stacks, choose a scale, draw a column graph or a pictogram with a key. Parts of a whole: a divided bar, then bend the same bar round into a sector graph. In order: dot plots and stem-and-leaf plots, then turn the leaves on their side. In classes: cut a number line into classes, draw a histogram and its frequency polygon, then change the class width. Over time: line graphs, with a time that has no reading. Tell the story: headline, big number, graph and source for an infographic. Type your own class data (it stays on this computer).",
+      tags: ["data", "graphs", "displaying data", "column graph", "pictogram", "picture graph", "divided bar graph", "sector graph", "pie chart", "dot plot", "stem-and-leaf plot", "frequency histogram", "frequency polygon", "grouped data", "class interval", "line graph", "infographic", "scale", "axis", "title", "source", "key", "frequency table", "tally", "own data", "stage 4"]
+    },
+    {
       title: "Data Classification and Visualisation — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/data-classification-visualisation/",
@@ -3393,6 +3417,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["counting on", "skip counting", "sequence", "table of values", "linear relationship", "y = mx + c", "gradient", "y-intercept", "plot points", "cartesian plane", "desmos", "notice and wonder", "rate of change", "misconceptions", "worded problems", "context", "story", "four quadrants", "negative numbers", "graphing straight lines"]
     },
     {
+      title: "Start and Step (Read and draw tab, from a table)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/start-and-step/?tab=4&kind=table&stage=4",
+      ideas: ["plot-linear"],
+      note: "From a rule to a table to a line. Fill in the table a row at a time, ask what stays the same from row to row, find the row that shows the start, then plot the points and join them. Then drag the line and watch the table change with it. Whole-number rules only. New question gives another table; Your own takes any rule. The same tab of the Stage 5 tool Start and Step, opened on this kind of question.",
+      tags: ["table of values", "plot points", "graph a line", "straight line", "rule", "number plane", "Cartesian plane", "linear relationship", "start and step", "drag", "type your own", "stage 4"]
+    },
+    {
       title: "Counting Strategies for Linear Relationships",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/algebra/counting-strategies-linear.html",
@@ -3598,6 +3630,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["distance-time"],
       note: "55 minutes on one page, with a student sheet. Groups of four walk a 10 m line to a steady beat and put down a numbered card every second, measure how far each card is from home, and turn the cards into a distance–time graph. Students sketch the graph before they walk, check it with the tool, then swap graphs with another group. What to ask, what to watch for, support, extension and an exit question with answers.",
       tags: ["lesson plan", "printable", "distance-time graphs", "walk a graph", "practical", "outside", "hands-on", "student sheet", "predict first", "misconceptions", "stage 4"]
+    },
+    {
+      title: "Reading Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html",
+      ideas: ["distance-time"],
+      note: "Sweet and Mild are Stage 4 work; Medium and Spicy go on to Stage 5. Ten questions, Sweet to Spicy, from the Walk the Graph teaching tool. Which graph tells the story of a walk, which part is fastest, where someone stops, speeds, the whole distance, two travellers who pass or catch up, and drawing the graph by clicking. How much for every 1? What does the gradient mean for a heartbeat, a resistor, a recipe or a 3D printer? From Medium: glasses filling with water, two graphs with different scales, average speed, a graph nobody could walk, and the tax graph. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "distance-time graph", "travel graph", "reading graphs", "stories of graphs", "speed", "average speed", "gradient", "rate of change", "constant rate", "variable rate", "filling containers", "water level graph", "different scales", "income tax graph", "science", "PDHPE", "music", "food technology", "spot the mistake", "stage 4", "stage 5"]
+    },
+    {
+      title: "Linear Relationships — Worksheet Creator (Tell the story and Draw the graph)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B",
+      ideas: ["distance-time"],
+      note: "The two distance–time sections of the Linear Relationships worksheet creator. Tell the story of a trip part by part in a table (time taken, distance, speed, what is happening), then draw the graph of a walk from its words, and from Medium sketch the height of the water in glasses of different shapes. Sweet to Spicy, with an answer key.",
+      tags: ["worksheet generator", "printable", "distance-time graph", "travel graph", "speed", "stories of graphs", "filling containers", "answer key", "stage 4", "stage 5"]
     },
     {
       title: "Unit Conversion \u2014 Double Number Line",
@@ -4280,12 +4328,60 @@ window.MMT_TOOL_LINKS = {
       tags: ["distance between two points", "length of an interval", "Pythagoras' theorem", "right-angled triangle", "squares on the sides", "surds", "square roots", "number plane", "same distance from a point", "circle", "streets", "drone", "predict first", "stage 5"]
     },
     {
+      title: "Intervals on the Plane — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html",
+      ideas: ["midpoint-gradient", "distance"],
+      note: "Printable, Sweet to Spicy, from the One Triangle, Three Questions teaching tool, with an answer key that draws every triangle and gives the reason: draw the triangle and find the gradient, five intervals (positive, negative, zero, undefined), draw an interval from its gradient, halfway, how far, one triangle for all three questions, find the other end, real slopes and maps, what changes if…, spot the mistake, the formulas (Spicy only, Path), and quick ones. Measure a real slope is a hands-on page: a ramp, a handrail or a slide at school. The working fades from boxes to blank lines. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "gradient", "rise over run", "midpoint", "distance between two points", "Pythagoras' theorem", "number plane", "coordinate geometry", "ramp", "contour map", "hands-on", "measure a slope", "formulas", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Intervals on the Plane — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html",
+      ideas: ["midpoint-gradient", "distance"],
+      note: "Ten questions, Sweet to Spicy, from the One Triangle, Three Questions teaching tool: how steep, how far and halfway, all from one right-angled triangle. Gradients that are positive, negative, zero and undefined; which ramp is steeper; the midpoint, and the other end from the midpoint; distances with Pythagoras' theorem; a drone and a walk along the streets; roofs, access ramps, road signs and contour maps; what changes if the run doubles? At Spicy: the formulas, three points in a line, kinds of triangle, and a missing coordinate. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "gradient", "slope", "rise over run", "midpoint", "distance between two points", "length of an interval", "Pythagoras' theorem", "undefined gradient", "zero gradient", "number plane", "coordinate geometry", "gradient formula", "midpoint formula", "distance formula", "collinear points", "ramp", "contour map", "spot the mistake", "stage 5"]
+    },
+    {
       title: "Start and Step: Linear Relationships",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/start-and-step/",
       ideas: ["graph-equations", "parallel-horizontal-vertical"],
       note: "Every line is a start and a step. The same: put a number at every point of the grid (x + y, y − x, y ÷ x, y, x), find all the 10s, and they make a line: that rule is its equation. x × y makes a curve, because its step keeps changing. For every: two number lines, then one stands up on its end and every pair becomes a point of the graph. Add a start: a taxi, a candle, a rainwater tank, a novel, climbing a mountain, °C and °F. Read and draw: an equation from a graph, a graph from an equation, a table, is it on the line?, which line is it? Two lines: the gap between parallel lines never changes, and a quarter turn makes perpendicular lines. Type your own.",
       tags: ["linear relationships", "linear equations", "graphing linear equations", "graph a line", "table of values", "y = mx + c", "y-intercept", "x-intercept", "gradient", "horizontal lines", "vertical lines", "parallel lines", "y = 4", "x = 6", "is the point on the line", "double number line", "proportional", "times table chart", "hyperbola", "predict first", "drag", "type your own", "stage 5"]
+    },
+    {
+      title: "Linear Relationships — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+      ideas: ["graph-equations", "parallel-horizontal-vertical"],
+      note: "Printable, Sweet to Spicy, from the Walk the Graph and Start and Step teaching tools, with an answer key that draws every line and gives the reason: tell the story of a graph, draw the graph of a walk or a glass filling, what stays the same, from a story to an equation, a table, a graph and an equation, read the lines, draw the lines, parallel lines, turn the triangle a quarter turn, parallel, perpendicular or neither, a line through a point, two plans, which relationship is it, spot the mistake, and quick ones. The working fades from boxes to blank lines. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "linear relationships", "y = mx + c", "table of values", "graph a line", "gradient", "y-intercept", "parallel lines", "perpendicular lines", "line through a point", "distance-time graph", "filling containers", "compare two plans", "break-even", "linear or non-linear", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Start and Step — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html",
+      ideas: ["graph-equations", "parallel-horizontal-vertical"],
+      note: "Ten questions, Sweet to Spicy, from the Start and Step teaching tool: every line is a start and a step. What stays the same at every point, stories with a start (taxis, candles, tanks, a novel), the equation from a story, a table, a graph or two points, drawing lines by clicking, level and upright lines, is the point on the line, what each number tells us, should the dots be joined, does doubling x double y, and when the line stops telling the truth. Equations are typed any way round: y = 2x + 1 or y = 1 + 2x. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear relationships", "linear equations", "y = mx + c", "gradient-intercept form", "gradient", "y-intercept", "x-intercept", "table of values", "graph a line", "horizontal lines", "vertical lines", "is the point on the line", "equation from two points", "linear modelling", "real-life contexts", "discrete or continuous", "proportional", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Parallel and Perpendicular — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/parallel-and-perpendicular.html",
+      ideas: ["parallel-horizontal-vertical"],
+      note: "Ten questions, Sweet to Spicy, from the Two lines tab of the Start and Step teaching tool. Parallel lines have the same step, so the gap never changes; a quarter turn swaps the run and the rise and changes one sign, so the gradients multiply to −1. Parallel, perpendicular or neither; draw the line through a point by clicking; the equation of a line through a point; level and upright lines; right angles in triangles; which quadrilateral is it, from the gradients of its sides; and lines that only look parallel. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "parallel lines", "perpendicular lines", "same gradient", "product of the gradients is −1", "negative reciprocal", "equation of a line", "line through a point", "right angle", "coordinate geometry", "rectangle", "parallelogram", "trapezium", "horizontal and vertical", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Linear Relationships Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html",
+      ideas: ["midpoint-gradient", "graph-equations", "parallel-horizontal-vertical"],
+      note: "Ten questions, Sweet to Spicy, that mix reading graphs, intervals, start and step, and parallel and perpendicular lines, and add the ones that need more than one idea: two deals and when they cost the same, simple interest, shadows and scale factors as lines from (0, 0), working back to the start, and sorting relationships from other topics into a line from (0, 0), a line with a start, or not a line. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear relationships", "mixed revision", "gradient", "y = mx + c", "distance-time graph", "midpoint", "parallel lines", "perpendicular lines", "break-even", "compare two plans", "simple interest", "similar triangles", "scale factor", "proportional", "linear or non-linear", "modelling", "stage 5"]
     },
     {
       title: "Grapher",
@@ -4354,12 +4450,52 @@ window.MMT_TOOL_LINKS = {
       tags: ["parallel lines", "perpendicular lines", "same gradient", "product of the gradients is −1", "negative reciprocal", "quarter turn", "right angle", "equation of a line", "line through a point", "y = mx + c", "predict first", "stage 5"]
     },
     {
+      title: "Linear Relationships — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+      ideas: ["gradient-intercept", "parallel-perpendicular"],
+      note: "Printable, Sweet to Spicy, from the Walk the Graph and Start and Step teaching tools, with an answer key that draws every line and gives the reason: tell the story of a graph, draw the graph of a walk or a glass filling, what stays the same, from a story to an equation, a table, a graph and an equation, read the lines, draw the lines, parallel lines, turn the triangle a quarter turn, parallel, perpendicular or neither, a line through a point, two plans, which relationship is it, spot the mistake, and quick ones. The working fades from boxes to blank lines. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "linear relationships", "y = mx + c", "table of values", "graph a line", "gradient", "y-intercept", "parallel lines", "perpendicular lines", "line through a point", "distance-time graph", "filling containers", "compare two plans", "break-even", "linear or non-linear", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Start and Step — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html",
+      ideas: ["gradient-intercept"],
+      note: "Ten questions, Sweet to Spicy, from the Start and Step teaching tool: every line is a start and a step. What stays the same at every point, stories with a start (taxis, candles, tanks, a novel), the equation from a story, a table, a graph or two points, drawing lines by clicking, level and upright lines, is the point on the line, what each number tells us, should the dots be joined, does doubling x double y, and when the line stops telling the truth. Equations are typed any way round: y = 2x + 1 or y = 1 + 2x. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear relationships", "linear equations", "y = mx + c", "gradient-intercept form", "gradient", "y-intercept", "x-intercept", "table of values", "graph a line", "horizontal lines", "vertical lines", "is the point on the line", "equation from two points", "linear modelling", "real-life contexts", "discrete or continuous", "proportional", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Parallel and Perpendicular — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/parallel-and-perpendicular.html",
+      ideas: ["parallel-perpendicular"],
+      note: "Ten questions, Sweet to Spicy, from the Two lines tab of the Start and Step teaching tool. Parallel lines have the same step, so the gap never changes; a quarter turn swaps the run and the rise and changes one sign, so the gradients multiply to −1. Parallel, perpendicular or neither; draw the line through a point by clicking; the equation of a line through a point; level and upright lines; right angles in triangles; which quadrilateral is it, from the gradients of its sides; and lines that only look parallel. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "parallel lines", "perpendicular lines", "same gradient", "product of the gradients is −1", "negative reciprocal", "equation of a line", "line through a point", "right angle", "coordinate geometry", "rectangle", "parallelogram", "trapezium", "horizontal and vertical", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Linear Relationships Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html",
+      ideas: ["gradient-intercept", "parallel-perpendicular"],
+      note: "Ten questions, Sweet to Spicy, that mix reading graphs, intervals, start and step, and parallel and perpendicular lines, and add the ones that need more than one idea: two deals and when they cost the same, simple interest, shadows and scale factors as lines from (0, 0), working back to the start, and sorting relationships from other topics into a line from (0, 0), a line with a start, or not a line. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear relationships", "mixed revision", "gradient", "y = mx + c", "distance-time graph", "midpoint", "parallel lines", "perpendicular lines", "break-even", "compare two plans", "simple interest", "similar triangles", "scale factor", "proportional", "linear or non-linear", "modelling", "stage 5"]
+    },
+    {
       title: "Walk the Graph: What Graphs Say (What does steep mean? tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5",
       ideas: ["gradient-intercept"],
       note: "The What does steep mean? tab of Walk the Graph: linear relationships from work, science, PDHPE, geography, technology and music. Go across, then up, and share it equally: $28 for every hour, 130 beats for every minute, 4 degrees for every minute. Any triangle on the line gives the same answer, and the answer has its own units. What would a steeper line mean? Drag the line to change the rate, make it flat or turn it down. Then two graphs with different scales, where the steeper-looking line has the smaller rate.",
       tags: ["gradient", "steepness", "rate", "for every one", "unit rate", "linear relationships", "real-life contexts", "interpret the gradient", "units of the gradient", "scale", "misleading scale", "other subjects", "science", "PDHPE", "geography", "music", "pay", "stage 5"]
+    },
+    {
+      title: "Reading Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html",
+      ideas: ["gradient-intercept"],
+      note: "Ten questions, Sweet to Spicy, from the Walk the Graph teaching tool. Which graph tells the story of a walk, which part is fastest, where someone stops, speeds, the whole distance, two travellers who pass or catch up, and drawing the graph by clicking. How much for every 1? What does the gradient mean for a heartbeat, a resistor, a recipe or a 3D printer? From Medium: glasses filling with water, two graphs with different scales, average speed, a graph nobody could walk, and the tax graph. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "distance-time graph", "travel graph", "reading graphs", "stories of graphs", "speed", "average speed", "gradient", "rate of change", "constant rate", "variable rate", "filling containers", "water level graph", "different scales", "income tax graph", "science", "PDHPE", "music", "food technology", "spot the mistake", "stage 4", "stage 5"]
     },
     {
       title: "Linear Relationships B: Gradient–Intercept Form",
@@ -4386,6 +4522,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["midpoint-gradient-formulas", "distance-formula"],
       note: "The With formulas tab of One Triangle, Three Questions (Path). The points become (x₁, y₁) and (x₂, y₂) on the same triangle, so each formula is read from the picture: the gradient is rise ÷ run, the midpoint is two means, the distance is Pythagoras’ theorem. All three on one pair of points, or one at a time, choosing the formula first. Does it matter which point is number 1? Swap them and see. Type your own points.",
       tags: ["gradient formula", "midpoint formula", "distance formula", "coordinate geometry formulas", "x1 y1 x2 y2", "subscripts", "which formula", "swap the points", "number plane", "stage 5", "path"]
+    },
+    {
+      title: "Intervals on the Plane — Worksheet Creator (Spicy, with the formulas)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K",
+      ideas: ["midpoint-gradient-formulas", "distance-formula"],
+      note: "The Intervals on the Plane worksheet creator, set to Spicy: midpoints, distances and the other end without a figure to count on, then the three formulas, each matched to the triangle it comes from. Answer key with reasons.",
+      tags: ["worksheet generator", "printable", "midpoint formula", "gradient formula", "distance formula", "coordinate geometry", "answer key", "stage 5", "path"]
     },
     {
       title: "Linear Relationships C: Coordinate Geometry and Transformations",
@@ -4508,6 +4652,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["constant-rate", "variable-rates", "construct-graphs"],
       note: "The Fill it tab of Walk the Graph. A tap runs at a steady rate into a tumbler, a cone, a bottle, a flask or a round vase. Predict the graph of the water's height, watch each second's slice, and say why a narrow part makes a steep part. Then the other way: which glass has this graph? At the end drag the sides of a glass and watch its graph change. The Walk it tab has walks that get faster and faster or slower and slower, and What does steep mean? has the tax graph: three straight pieces, three rates.",
       tags: ["rates of change", "constant rate", "variable rate", "filling containers", "fill the glass", "water height graph", "which container", "cone", "shape of a graph", "sketching graphs", "faster and faster", "predict first", "tax brackets", "stage 5", "path"]
+    },
+    {
+      title: "Reading Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "Medium and Spicy have the variable rates. Ten questions, Sweet to Spicy, from the Walk the Graph teaching tool. Which graph tells the story of a walk, which part is fastest, where someone stops, speeds, the whole distance, two travellers who pass or catch up, and drawing the graph by clicking. How much for every 1? What does the gradient mean for a heartbeat, a resistor, a recipe or a 3D printer? From Medium: glasses filling with water, two graphs with different scales, average speed, a graph nobody could walk, and the tax graph. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "distance-time graph", "travel graph", "reading graphs", "stories of graphs", "speed", "average speed", "gradient", "rate of change", "constant rate", "variable rate", "filling containers", "water level graph", "different scales", "income tax graph", "science", "PDHPE", "music", "food technology", "spot the mistake", "stage 4", "stage 5"]
+    },
+    {
+      title: "Linear Relationships — Worksheet Creator (Tell the story and Draw the graph, Medium and Spicy)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B&levels=medium,spicy",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "The two distance–time sections of the Linear Relationships worksheet creator, set to Medium and Spicy. Tell the story of a trip part by part, with speeds to work out and a constant or a changing rate to describe, then draw graphs from their words: walks, and the height of the water in glasses of different shapes. Answer key.",
+      tags: ["worksheet generator", "printable", "distance-time graph", "travel graph", "speed", "stories of graphs", "filling containers", "answer key", "stage 4", "stage 5"]
     },
     {
       title: "Variation and Rates of Change B: Rates of Change",

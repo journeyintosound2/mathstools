@@ -23,7 +23,9 @@
   let urlTab = +new URLSearchParams(location.search).get("tab"), savedTab = S.set.tab;
   if(!TABS.includes(urlTab)) urlTab = 0;
   if(urlTab) S.set.tab = urlTab;
-  const save = () => { try { const set = Object.assign({}, S.set); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  /* a link can choose other settings too, for this visit only: the saved ones are kept until the teacher changes that setting */
+  const urlKeep = {}, urlSet = (key, v) => { if(!(key in urlKeep)) urlKeep[key] = S.set[key]; S.set[key] = v; };
+  const save = () => { try { const set = Object.assign({}, S.set, urlKeep); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
   function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
   /* a later quiz masks answers through this; in a tool it shows everything */
   const HIDE = (k, s) => s;
@@ -589,7 +591,7 @@
   function wireSet(id, key, how){
     const el = $(id), box = el.type === "checkbox";
     if(box) el.checked = !!S.set[key]; else { el.value = String(S.set[key]); if(el.selectedIndex < 0){ el.selectedIndex = 0; S.set[key] = el.value; } }
-    el.addEventListener("change", () => { S.set[key] = box ? el.checked : el.value; save(); if(how === "new") newQ(); else if(typeof how === "function") how(); else rework(); });
+    el.addEventListener("change", () => { S.set[key] = box ? el.checked : el.value; delete urlKeep[key]; save(); if(how === "new") newQ(); else if(typeof how === "function") how(); else rework(); });
   }
 
   /* ---------------- the calculator: the MMT-100AU, docked beside the board (or in its own window on a small screen) ---------------- */

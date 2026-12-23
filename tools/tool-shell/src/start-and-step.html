@@ -243,7 +243,9 @@
   }
   const qSig = q => JSON.stringify(Object.assign({}, q, { own:0 }));
   /* the outcome each question belongs to: [code, words, path?] */
+  const STAGE4 = { on:false };
   function outcomeOf(q){
+    if(STAGE4.on && q.kind === "table") return ["MA4-LIN-C-01", "Core: plot linear relationships on the Cartesian plane"];
     const A = "MA5-LIN-C-01", B = "MA5-LIN-C-02";
     if(q.tab === 1) return [A, q.op === "y" || q.op === "x" ? "Core: recognise and graph level and upright lines, including the axes" : "Core: recognise and graph equations of straight lines"];
     if(q.tab === 2) return [B, "Core: interpret the gradient; recognise linear relationships in real-life contexts"];
@@ -1017,6 +1019,10 @@
 
   /* ---------------- settings, and the start ---------------- */
   function paintRows(t){ [1, 2, 3, 4, 5].forEach(i => { $("k" + i + "Row").hidden = i !== t; }); $("gradRow").hidden = t === 1; $("orderRow").hidden = t < 3; $("findRow").hidden = t !== 1; $("whatRow").hidden = !(t === 1 || t >= 4); $("formRow").hidden = t < 3; $("workTitle").textContent = "The record"; }
+  /* ?tab=4&kind=table opens on that kind of question, and &stage=4 shows the Stage 4 outcome: for this visit only */
+  { const U = new URLSearchParams(location.search), k = U.get("kind"), el = urlTab && $("k" + urlTab + "Sel"), t = urlTab;
+    if(el && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); DEFQ[t] = k === "table" ? () => ({ tab:4, kind:"table", L:LN(2, 1), xs:[-2, -1, 0, 1, 2, 3] }) : () => makeQ(t, S.set); }
+    if(U.get("stage") === "4"){ STAGE4.on = true; urlSet("what", false); urlSet("grad", "whole"); } }
   TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("gradSel", "grad", "new"); wireSet("orderToggle", "order", "new"); wireSet("formSel", "form"); wireSet("predToggle", "pred"); wireSet("findToggle", "find"); wireSet("whatToggle", "what");
   startStage({ key:liveKey });
 

@@ -29,9 +29,45 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
-  "/interactive-tools/stage-5/algebra/walk-the-graph/": ["/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html"],
-  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4": [],
-  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": [],
+  "/interactive-tools/stage-5/algebra/walk-the-graph/": [
+    "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B",
+    "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html"
+  ],
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B&levels=medium,spicy",
+    "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html"
+  ],
+  "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": [
+    "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html"
+  ],
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": [
+    "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html"
+  ],
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html"
+  ],
+  "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K"
+  ],
+  "/interactive-tools/stage-5/algebra/start-and-step/": [
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/parallel-and-perpendicular.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=5": [
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/parallel-and-perpendicular.html"
+  ],
+  "/interactive-tools/stage-5/algebra/start-and-step/?tab=4&kind=table&stage=4": [],
   "/interactive-tools/stage-5/measurement-space/cut-it-up/": [
     "/worksheet-creators/stage-5/measurement-space/composite-areas.html",
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/composite-areas.html",
@@ -587,6 +623,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-unit-circle-graphs.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html"
   ],
+  "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": [],
+  "/interactive-tools/stage-4/statistics-probability/build-the-graph/": [],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]

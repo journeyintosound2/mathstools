@@ -1,0 +1,5465 @@
+  /* =====================================================================
+     LINEAR RELATIONSHIPS: THE WORKSHEET'S BANK (built file: do not edit)
+     Written by tools/linear-quiz/build.py: the teaching tools' engines, cut from their tool-shell sources and
+     wrapped; the quizzes' question makers; then ws/common.js and ws/lrs.js. Change a tool's maths or these
+     files, then re-run build.py and tools/worksheet-frame/rebuild.py . linear-relationships
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const wordN = n => WORDS[n] || String(n);
+  const empty = v => v == null || String(v).trim() === "";
+  const CFG = { scope:"mix" };
+  const reduceMotion = true;
+
+let MQ = null;                       /* the item whose model is on the board */
+
+/* =====================================================================
+   HIDING THE ANSWER — mostly the model stops before the step that gives
+   the answer. Where a picture would show it anyway, the question changes
+   the picture while it is open (it.scn): skip: parts left off, by the
+   start of their keys; say: a label's words changed.
+   ===================================================================== */
+function sceneFor(sp){
+  const o = MQ && (MQ.settled ? MQ.scn2 : MQ.scn); if(!o) return sp;
+  const has = k => (o.skip || []).some(z => z === k || (z.endsWith("*") && String(k).startsWith(z.slice(0, -1))));
+  let out = o.skip ? sp.filter(s => !has(s.k)) : sp;
+  if(o.say) out = out.map(s => o.say[s.k] != null ? Object.assign({}, s, { h:o.say[s.k] }) : s).filter(s => s.t !== "tx" || s.h);
+  if(o.col) out = out.map(s => o.col[s.k] ? Object.assign({}, s, o.col[s.k]) : s);
+  return out;
+}
+/* the tools' page has buttons, menus and boxes that aren't here: they get a stand-in that does nothing */
+const STUB = (() => { const f = function(){ return P; }; const P = new Proxy(f, { get:(t, k) => k === Symbol.toPrimitive ? () => "" : k === "value" || k === "textContent" ? "" : k === "querySelectorAll" ? () => [] : P, set:() => true, apply:() => P }); return P; })();
+  const HOOK = { $:() => null, hide:(k, s) => s, scene:sceneFor, on:() => {}, redraw:() => {} };
+const ENG = {};
+ENG.bits = (function(){
+  "use strict";
+  /* ================= relate/util.js: small helpers (shared by the Linear and Non-linear series) ================= */
+  const reduceMotion = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "\u2212";
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const mixV = (a, b, e) => typeof a === "number" ? lerp(a, b, e) : Array.isArray(a) ? a.map((x, i) => mixV(x, b[i], e)) : b;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places (dp to allow more); a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x, dp){
+    dp = dp == null ? 2 : dp;
+    const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+    let t = isInt(r) ? String(Math.round(r)) : String(+r.toFixed(dp));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  }
+  /* money: cents only when there are cents, commas in the thousands (as in Income Tax) */
+  function money(v){
+    const a = Math.round(Math.abs(v) * 100) / 100, c = isInt(a) ? String(Math.round(a)) : a.toFixed(2);
+    const [ip, d] = c.split(".");
+    return (v < 0 && a > 0 ? MINUS : "") + "$" + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+  }
+  const signed = (v, dp) => (v > 0 ? "+" : v < 0 ? MINUS : "+") + vs(Math.abs(v), dp);
+  /* maths as HTML; a measurement or an equals sign never breaks across lines */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const NB = s => String(s).replace(/ ([=≈×÷]) /g, "\u00a0$1\u00a0").replace(/(\d) (cm|m|km|mL|L|kJ|kWh|g|kg|MB|mm|°C|km\/h|m\/s|min|h|s|c|V|A|Ω)(?![A-Za-z])/g, "$1\u00a0$2");
+  const SENT = (t, o) => Object.assign({ sent:typeof t === "function" ? t : NB(t) }, o || {});
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const listAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+  const S = { set:{ form:"frac" } };
+  /* ================= relate/bits.js: fractions, points and the small things on a card (shared by the Linear and Non-linear series) =================
+     After util.js; used with stage.js (S, G, chip, NB). S.set.form = "dec" writes gradients as decimals.
+       rat(a, b) → { n, d, v } in lowest terms (v NaN when b is 0) · ratH as HTML, ratT on the board or in a sentence (¾, 1½), absR its size · FR(a, b) a stacked fraction · RAD a root · SQ squared
+       PT (−2, 1) · PN A(−2, 1) · neg (−3) in brackets · decS a decimal, decE with = or ≈ · tabX a table of equal values · O, GR, PU step orange, answer green, purple
+       tile, tiles, vsay, tog the parts of a card · cardFig the board, small, for the question card · inp, numV a box to type in and its number · boxAt(k) the room for the picture on step k · uni, mixW windows · unit2 */
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  /* a ÷ b in lowest terms (decimals are allowed); b = 0 has no value */
+  function rat(a, b){ let n = Math.round(a * 1000), d = Math.round(b * 1000); if(d < 0){ n = -n; d = -d; } const g = gcd(n, d) || 1; return { n:n / g, d:d / g, v:b === 0 ? NaN : a / b }; }
+  const FR = (a, b) => `<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
+  const RAD = x => `<span class="rad"><svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  const SQ = x => `${x}<sup>2</sup>`, neg = x => x < 0 ? `(${vs(x)})` : vs(x);
+  const exact = v => isInt(v * 100), decS = v => vs(v, exact(v) ? 3 : 2), decE = v => (exact(v) ? "= " : "≈ ") + decS(v);
+  /* a gradient as it's written: 3/4, −2, or a decimal */
+  /* as a decimal? A tool that writes equations sets DEC_EXACT, and then a number with no exact decimal (two thirds) stays a fraction */
+  const asDec = (r, form) => (form || S.set.form) === "dec" && (typeof DEC_EXACT === "undefined" || isInt(r6(r.v * 1000)));
+  const ratH = (r, form) => !isFinite(r.v) ? "undefined" : asDec(r, form) && r.d !== 1 ? decS(r.v) : (r.n < 0 ? MINUS : "") + (r.d === 1 ? vs(Math.abs(r.n)) : FR(vs(Math.abs(r.n)), vs(r.d)));
+  const VF = { "1/2":"½", "1/3":"⅓", "2/3":"⅔", "1/4":"¼", "3/4":"¾", "1/5":"⅕", "2/5":"⅖", "3/5":"⅗", "4/5":"⅘", "1/6":"⅙", "5/6":"⅚", "1/8":"⅛", "3/8":"⅜", "5/8":"⅝", "7/8":"⅞" };
+  /* on the board or in a sentence: 2, ¾, 1½. A fraction with no character of its own is a decimal */
+  const ratT = r => { if(!isFinite(r.v)) return "undefined"; const a = Math.abs(r.n), w = Math.floor(a / r.d), f = VF[(a % r.d) + "/" + r.d], s = r.n < 0 ? MINUS : ""; return r.d === 1 ? s + vs(a) : f && !asDec(r) ? s + (w ? vs(w) : "") + f : decS(r.v); };
+  const absR = r => ({ n:Math.abs(r.n), d:r.d, v:Math.abs(r.v) });
+  const PT = p => `(${vs(p[0])}, ${vs(p[1])})`, PN = (n, p) => `${n}${PT(p)}`, eqP = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const tabX = (rows, head) => `<table class="rtx">${head ? `<tr class="hd"><th>${head[0]}</th><th>${head[1]}</th></tr>` : ""}${rows.map((r, i) => `<tr><td>${NB(r[0])}</td><td>${NB(r[1])}</td>${rows[i][2] ? `<td class="ar" rowspan="2">${r[2]}</td>` : ""}</tr>`).join("")}</table>`;
+  const O = x => `<b class="cStep">${x}</b>`, GR = x => `<b class="cG">${x}</b>`, PU = x => `<b class="cTimes">${x}</b>`;
+  return { FR, GR, LV, MINUS, NB, NUM, O, PN, PT, PU, RAD, SENT, SQ, VF, absR, asDec, cap, clamp, decE, decS, dist, ease, eqP, esc, exact, gcd, isInt, lerp, lerp2, listAnd, mixV, money, neg, pick, r6, rat, ratH, ratT, reduceMotion, rnd, seg, shuffle, signed, tabX, vs };
+})();
+ENG.wt = (function(HOOK){
+  "use strict";
+  /* ================= relate/util.js: small helpers (shared by the Linear and Non-linear series) ================= */
+  const $ = id => HOOK.$(id);
+  const reduceMotion = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "\u2212";
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const mixV = (a, b, e) => typeof a === "number" ? lerp(a, b, e) : Array.isArray(a) ? a.map((x, i) => mixV(x, b[i], e)) : b;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places (dp to allow more); a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x, dp){
+    dp = dp == null ? 2 : dp;
+    const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+    let t = isInt(r) ? String(Math.round(r)) : String(+r.toFixed(dp));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  }
+  /* money: cents only when there are cents, commas in the thousands (as in Income Tax) */
+  function money(v){
+    const a = Math.round(Math.abs(v) * 100) / 100, c = isInt(a) ? String(Math.round(a)) : a.toFixed(2);
+    const [ip, d] = c.split(".");
+    return (v < 0 && a > 0 ? MINUS : "") + "$" + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+  }
+  const signed = (v, dp) => (v > 0 ? "+" : v < 0 ? MINUS : "+") + vs(Math.abs(v), dp);
+  /* maths as HTML; a measurement or an equals sign never breaks across lines */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const NB = s => String(s).replace(/ ([=≈×÷]) /g, "\u00a0$1\u00a0").replace(/(\d) (cm|m|km|mL|L|kJ|kWh|g|kg|MB|mm|°C|km\/h|m\/s|min|h|s|c|V|A|Ω)(?![A-Za-z])/g, "$1\u00a0$2");
+  const SENT = (t, o) => Object.assign({ sent:typeof t === "function" ? t : NB(t) }, o || {});
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const listAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+  /* =====================================================================
+     THE WALKS (DOM-free; a later quiz and worksheet cut this section out)
+     A walk is a start, s0 metres from home, and parts: d seconds at v metres each second (away +, back −),
+     or a curve: "fast" (getting faster) or "slow" (getting slower).
+     ===================================================================== */
+  const NAMES = ["Maya", "Noah", "Ava", "Kai", "Zara", "Leo", "Priya", "Sam", "Aisha", "Ben", "Mia", "Tariq", "Lin", "Ruby", "Omar", "Ella"];
+  const STREET = 10, CLOCK = 10;   /* metres of street, seconds on the clock */
+  const CURVES = { fast:t => t * t / 4, slow:t => 9 - (6 - t) * (6 - t) / 4 }, CT = 6;
+  function walkFacts(w){
+    if(w.curve){ const f = CURVES[w.curve]; return { T:CT, X:CT, f, pts:null, parts:[{ t0:0, t1:CT, p0:f(0), p1:f(CT), v:null, d:CT }] }; }
+    let t = 0, p = w.s0; const parts = w.parts.map(x => { const o = { t0:t, t1:t + x.d, p0:p, p1:r6(p + x.d * x.v), v:x.v, d:x.d }; t = o.t1; p = o.p1; return o; });
+    const f = s => { const x = parts.find(o => s <= o.t1 + 1e-9) || parts[parts.length - 1]; return x.p0 + (clamp(s, x.t0, x.t1) - x.t0) * x.v; };
+    return { T:t, X:Math.max(CLOCK, t), f, pts:[[0, w.s0]].concat(parts.map(o => [o.t1, o.p1])), parts };
+  }
+  function okWalk(w){
+    if(w.curve) return { ok:true };
+    const F = walkFacts(w), bad = F.pts.find(p => p[1] < -1e-9 || p[1] > STREET + 1e-9);
+    if(bad) return { ok:false, msg:bad[1] < 0 ? "That walk goes past home. Make a part shorter or slower." : `That walk leaves the street: it is ${STREET} m long. Make a part shorter or slower.` };
+    if(F.T > CLOCK + 1e-9) return { ok:false, msg:`The clock runs for ${CLOCK} seconds. Make a part shorter.` };
+    if(F.T < 3) return { ok:false, msg:"Make the walk at least 3 seconds long." };
+    return { ok:true };
+  }
+  const WKINDS = ["one", "stop", "back", "change", "curve"];
+  function makeWalk(kind){
+    const k = kind === "mix" ? pick(["one", "stop", "stop", "back", "back", "back", "change", "curve"]) : kind;
+    for(let n = 0; n < 400; n++){
+      const w = { who:pick(NAMES), kind:k };
+      if(k === "curve"){ w.curve = pick(["fast", "slow"]); return w; }
+      if(k === "one"){ const v = pick([1, 1, 2, -1, -2]); w.s0 = v > 0 ? pick([0, 0, 1, 2, 3, 4]) : pick([6, 8, 9, 10]); w.parts = [{ d:rnd(4, 8), v }]; }
+      if(k === "stop"){ const v = pick([1, 2]); w.s0 = pick([0, 0, 0, 1, 2, 3]); w.parts = [{ d:rnd(2, 4), v }, { d:rnd(2, 3), v:0 }, { d:rnd(1, 4), v:pick([1, 2, -1, -2]) }]; }
+      if(k === "back"){ const v = pick([1, 2, 3]), b = pick([1, 2, 3]); w.s0 = pick([0, 0, 1, 2]); const d = rnd(2, 4), up = w.s0 + d * v, home = up % b === 0 && Math.random() < .7 ? up / b : rnd(2, 4); w.parts = [{ d, v }].concat(Math.random() < .5 ? [{ d:rnd(1, 3), v:0 }] : [], [{ d:home, v:-b }]); }
+      if(k === "change"){ const [a, b] = pick([[1, 2], [2, 1], [1, 3], [3, 1]]); w.s0 = pick([0, 0, 1, 2]); w.parts = [{ d:rnd(2, 5), v:a }, { d:rnd(2, 5), v:b }]; }
+      const F = okWalk(w).ok && walkFacts(w);
+      if(F && F.T >= 5 && F.T <= CLOCK && (F.T >= 7 || k === "one" || k === "change") && Math.max(...F.pts.map(p => p[1])) >= 4) return w;
+    }
+    return { who:"Maya", kind:"back", s0:0, parts:[{ d:4, v:1 }, { d:2, v:0 }, { d:2, v:-2 }] };
+  }
+  /* the words */
+  const SEC = d => d === 1 ? "1 second" : `${vs(d)} seconds`;
+  const PACE = v => `${vs(Math.abs(v))} m each second`;
+  /* where = 0 the first part, from home; 1 the first part, from further out; 2 a later part */
+  function partWords(v, d, where){
+    if(v === 0) return `stands still for ${SEC(d)}`;
+    return `${Math.abs(v) >= 3 ? "jogs" : "walks"} ${v > 0 ? (where === 0 ? "away" : "further away") : (where === 1 ? "towards home" : "back towards home")} at ${PACE(v)} for ${SEC(d)}`;
+  }
+  const fromWords = s0 => s0 === 0 ? "at home" : `${vs(s0)} m from home`;
+  function walkStory(w){
+    if(w.curve === "fast") return `${w.who} starts at home and walks away, getting faster and faster for ${SEC(CT)}.`;
+    if(w.curve === "slow") return `${w.who} leaves home quickly, then gets slower and slower and stops after ${SEC(CT)}.`;
+    const P = w.parts.map((p, i) => partWords(p.v, p.d, i ? 2 : w.s0 ? 1 : 0));
+    const tail = P.length === 1 ? "" : P.length === 2 ? `, then ${P[1]}` : `, ${P.slice(1, -1).join(", ")}, then ${P[P.length - 1]}`;
+    return `${w.who} starts ${fromWords(w.s0)} and ${P[0]}${tail}.`;
+  }
+  /* four small graphs to choose from: the right one, and three that come from a known way of misreading */
+  function walkChoices(w){
+    const F = walkFacts(w), T = F.T, who = w.who, c = w.curve ? null : F.parts, s0 = w.curve ? 0 : w.s0, end = F.f(T), turned = c && c.some((p, i) => i && p.v && c.slice(0, i).some(z => z.v * p.v < 0));
+    const curve = f => [{ f, a:0, b:T }], line = (a, b) => [{ pts:[[0, a], [T, b]] }];
+    let run = s0; const tot = c ? [[0, s0]].concat(c.map(p => { run += Math.abs(p.v) * p.d; return [p.t1, run]; })) : null, top = Math.max(STREET, run);
+    const L = {
+      right:() => ({ lines:w.curve ? curve(F.f) : [{ pts:F.pts }] }),
+      total:() => ({ lines:[{ pts:tot }], why:`That graph never comes down. It shows how far ${who} walked altogether, not how far from home.` }),
+      map:() => { const x = p => .4 + p / STREET * (T - .8), hi = Math.max(...F.pts.map(p => p[1])), n = F.pts.findIndex(p => p[1] === hi); return { lines:[{ pts:F.pts.slice(0, n + 1).map(p => [x(p[1]), 6]).concat([[x(hi), 4.2]], F.pts.slice(n + 1).map(p => [x(p[1]), 4.2])).filter((p, i, a) => !i || dist(p, a[i - 1]) > 1e-9), arrow:true }], why:`That is a map of the path. On the graph, across means time, and time never goes back.` }; },
+      flat:() => ({ lines:line(Math.max(4, s0), Math.max(4, s0)), why:`The path is flat, but the graph isn’t a picture of the path. A flat line would mean the distance never changes: standing still.` }),
+      speed:() => ({ lines:c.map(p => ({ pts:[[p.t0 + .08, .4 + Math.abs(p.v) * 2.6], [p.t1 - .08, .4 + Math.abs(p.v) * 2.6]] })), why:`That graph is high when ${who} is quick. It shows how fast, not how far from home.` }),
+      zero:() => { const a = c[0], b = c[1], z = c[2]; return { lines:[{ pts:[[0, s0], [a.t1, a.p1], [a.t1, .15], [b.t1, .15], [b.t1, z.p0], [z.t1, z.p1]] }], why:`That graph drops to 0 for the stop. Standing still isn’t the same as being at home.` }; },
+      nostop:() => ({ lines:line(s0, end), why:c.some(p => p.v === 0) ? `That graph is never flat, so nobody ever stops.` : `That is one straight line: the same speed all the way.` }),
+      swap:() => { let t = 0, p = s0; const P = [[0, s0]]; w.parts.slice().reverse().forEach(x => { t += x.d; p += x.d * x.v; P.push([t, p]); }); return { lines:[{ pts:P }], why:`That graph is ${Math.abs(w.parts[1].v) > Math.abs(w.parts[0].v) ? "steep first, then gentle: fast, then slow" : "gentle first, then steep: slow, then fast"}. ${who} did it the other way round.` }; },
+      opp:() => ({ lines:line(end, s0), why:`That line goes ${end > s0 ? "down: closer to home" : "up: further from home"} as time goes by.` }),
+      st0:() => ({ lines:line(0, end - s0), why:`That graph starts at home. ${who} starts ${vs(s0)} m away.` }),
+      bend:() => ({ lines:curve(t => s0 + (end - s0) * Math.pow(t / T, 2.2)), why:`That one bends: it means getting faster and faster. ${who} keeps the same speed.` }),
+      straight:() => ({ lines:line(0, 9), why:`A straight line means the same speed all the way. ${who} ${w.curve === "fast" ? "gets faster" : "slows down"}.` }),
+      other:() => ({ lines:curve(CURVES[w.curve === "fast" ? "slow" : "fast"]), why:w.curve === "fast" ? `That one is steep first and flattens out: fast, then slower and slower.` : `That one is nearly flat first and gets steeper: slow, then faster and faster.` })
+    };
+    const ids = w.curve ? ["straight", "other", "flat"] : w.kind === "one" || c.length === 1 ? ["flat", "opp", s0 > 0 && c[0].v > 0 ? "st0" : "bend"] : turned ? ["total", "map", c.length === 3 && c[1].v === 0 && Math.random() < .5 ? "zero" : "speed"] : c.some(p => p.v === 0) ? (c.length === 3 && c[1].v === 0 ? ["zero", "nostop", "speed"] : ["nostop", "speed", "flat"]) : c.length === 2 ? ["swap", "nostop", "flat"] : ["nostop", "speed", "flat"];
+    /* four different pictures, whatever the walk */
+    const sig = o => o.lines.map(l => { const P = l.pts || Array.from({ length:9 }, (_, i) => [T * i / 8, l.f(T * i / 8)]); return Array.from({ length:12 }, (_, i) => { const x = T * (i + .5) / 12, k = P.findIndex((p, j) => j && x <= p[0]); return k < 1 ? "-" : Math.round(lerp(P[k - 1][1], P[k][1], (x - P[k - 1][0]) / ((P[k][0] - P[k - 1][0]) || 1)) * 2); }).join(); }).join("|");
+    const seen = {}, out = []; ["right"].concat(ids, w.curve ? [] : ["flat", "bend", "opp", "nostop", "speed", "total"]).forEach(id => { if(out.length === 4 || out.some(o => o.id === id)) return; const o = L[id](), s = sig(o); if(seen[s]) return; seen[s] = 1; out.push(Object.assign({ id }, o, { win:[T * 1.04, top * 1.05] })); });
+    return shuffle(out);
+  }
+
+  /* =====================================================================
+     THE TRIPS (DOM-free): a broken line of [time, distance from home], one letter a part
+     ===================================================================== */
+  const TRIPS = {
+    bike:{ go:"rides", vb:"ride", ing:"riding", by:"bike ride", tn:"minutes", ta:"min", dn:"km", da:"km", tick:[10, 20, 30], sp:[12, 18, 24], per:60, su:"km/h", ts:[10, 20, 30, 40], rest:[10, 20, 30], maxD:16, maxT:150, minT:80, flat:"riding along a flat road",
+      to:[["the beach", "for a swim"], ["the skate park", "to skate"], ["the lookout", "for a rest"], ["the river", "for a picnic"], ["a friend’s house", "to visit"]] },
+    walk:{ go:"walks", vb:"walk", ing:"walking", by:"walk", tn:"minutes", ta:"min", dn:"m", da:"m", tick:[1, 2, 5], sp:[50, 75, 100], per:1, su:"m each minute", ts:[2, 4, 6, 8], rest:[2, 4, 6], maxD:1200, maxT:26, minT:14, flat:"walking along a flat street",
+      to:[["the library", "to find a book"], ["the shops", "to buy milk"], ["the park", "to play"], ["the pool", "for a swim"]] },
+    car:{ go:"drives", vb:"drive", ing:"driving", by:"drive", tn:"hours", ta:"h", dn:"km", da:"km", tick:[.5, 1], sp:[60, 80, 100], per:1, su:"km/h", ts:[.5, 1, 1.5, 2], rest:[.5, 1], maxD:300, maxT:8, minT:4, flat:"driving along a flat road",
+      to:[["the coast", "for lunch"], ["the mountains", "for a bushwalk"], ["a wedding", "for the day"], ["the snow", "to ski"]] }
+  };
+  /* your own trip: the units it is measured in */
+  const OWNU = Object.fromEntries([["min-km", "minutes", "min", "km", 60, "km/h"], ["min-m", "minutes", "min", "m", 1, "m each minute"], ["h-km", "hours", "h", "km", 1, "km/h"], ["s-m", "seconds", "s", "m", 1, "m/s"]]
+    .map(([id, tn, ta, d, per, su]) => [id, { go:"travels", vb:"travel", ing:"travelling", by:"trip", tn, ta, dn:d, da:d, per, su, flat:"travelling along a flat road", own:true }]));
+  const LET = "ABCDEFGHIJ";
+  /* the squares of a trip's graph: as big as they can be with every corner of the line on a grid line; fit = they all are */
+  const SQ = { bike:{ x:[10], y:[1, 2] }, walk:{ x:[2], y:[50, 100] }, car:{ x:[.5], y:[10, 20] } }, NICE = [.1, .2, .25, .5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
+  function axOf(R){
+    if(R.ax) return R.ax;
+    if(R.real) return (R.ax = { xg:1, yg:10, X:10, Y:100, fit:true });
+    const P = R.lines.flatMap(l => l.pts), on = (v, s) => Math.abs(v / s - Math.round(v / s)) < 1e-6, c = SQ[R.ctx];
+    const ch = (list, vals, max, n) => { const L = list.filter(s => max / s <= n + 1e-9 && max / s >= (c ? 1 : 3)), a = L.filter(s => vals.every(v => on(v, s))); return a.length ? [a[a.length - 1], true] : [L[0] || list[list.length - 1], false]; };
+    const [xg, fx] = ch(c ? c.x : NICE, P.map(p => p[0]), R.T, 16), [yg, fy] = ch(c ? c.y : NICE, P.map(p => p[1]), R.D, 16), nx = Math.ceil(R.T / xg - 1e-9), ny = Math.ceil(R.D / yg - 1e-9);
+    return (R.ax = { xg, yg, X:r6((nx + (nx < 15 ? 1 : 0)) * xg), Y:r6((ny + (ny < 15 ? 1 : 0)) * yg), fit:fx && fy });
+  }
+  /* the parts of a trip: letter, times, distances, distance and time of the part, and its speed in the trip's own unit */
+  function tripFacts(q){
+    const c = TRIPS[q.ctx] || OWNU[q.ctx] || OWNU["s-m"], per = c.per;
+    const of = pts => pts.slice(1).map((p, i) => { const a = pts[i], dt = r6(p[0] - a[0]), dd = r6(p[1] - a[1]); return { n:LET[i], i, t0:a[0], t1:p[0], d0:a[1], d1:p[1], dt, dd, v:r6(Math.abs(dd) / dt * per), dir:Math.sign(dd) }; });
+    const f = pts => t => { for(let i = 1; i < pts.length; i++) if(t <= pts[i][0] + 1e-9) return lerp(pts[i - 1][1], pts[i][1], clamp((t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]), 0, 1)); return pts[pts.length - 1][1]; };
+    const lines = (q.lines || [q.pts]).map(pts => ({ pts, parts:of(pts), f:f(pts), T:pts[pts.length - 1][0] }));
+    const T = Math.max(...lines.map(l => l.T)), D = Math.max(...lines.flatMap(l => l.pts.map(p => p[1])));
+    return { c, ctx:q.ctx, real:q.kind === "real", lines, T, D, total:lines[0].parts.reduce((a, p) => a + Math.abs(p.dd), 0) };
+  }
+  /* when is it d from home? every time, in order */
+  function whenAt(L, d){
+    const out = [];
+    L.parts.forEach(p => { if(p.dir && (d - p.d0) * (d - p.d1) <= 1e-9) out.push(r6(p.t0 + (d - p.d0) / (p.d1 - p.d0) * p.dt)); });
+    return out.filter((t, i) => !i || t - out[i - 1] > 1e-6);
+  }
+  const TKINDS = ["one", "two", "real"];
+  /* Usain Bolt, 100 m world record, Berlin 2009: time at each 10 m (arXiv 0911.1952, Table I; good to about 0.02 s); 0.15 s to react */
+  const BOLT = [[0, 0], [.15, 0], [1.89, 10], [2.88, 20], [3.78, 30], [4.64, 40], [5.47, 50], [6.29, 60], [7.1, 70], [7.92, 80], [8.75, 90], [9.58, 100]];
+  function makeTrip(kind){
+    if(kind === "mix") kind = pick(["one", "one", "one", "two", "two", "real"]);
+    if(kind === "real") return { kind:"real", who:"Usain Bolt", pts:BOLT };
+    if(kind === "two") return makePair();
+    for(let n = 0; n < 3000; n++){
+      const ctx = pick(["bike", "bike", "walk", "car"]), c = TRIPS[ctx], pat = pick(["o-h", "o-o-h", "o-o-h", "oo-h", "o-o", "o-k-h"]), pts = [[0, 0]]; let t = 0, d = 0, ok = true, last = 0;   /* o out, - a stop, k part of the way home, h home: there is always a stop at the place they go to, or the trip ends there */
+      for(const x of pat){
+        if(x === "-"){ t = r6(t + pick(c.rest)); last = 0; }
+        else {
+          let v = pick(c.sp); if(v === last){ ok = false; break; } last = v;
+          let dt = pick(c.ts); if(x === "h"){ dt = r6(d / v * c.per); if(!c.ts.some(s => Math.abs(s - dt) < 1e-9) && !(ctx === "bike" && dt % 10 === 0 && dt <= 70) && !(ctx === "car" && isInt(dt * 2) && dt <= 4) && !(ctx === "walk" && isInt(dt) && dt <= 12)){ ok = false; break; } }
+          t = r6(t + dt); d = x === "h" ? 0 : r6(d + (x === "k" ? -1 : 1) * v * dt / c.per); if(x === "k" && d <= 0){ ok = false; break; }
+        }
+        pts.push([t, d]); if(d > c.maxD){ ok = false; break; }
+      }
+      if(!ok || t > c.maxT || t < c.minT) continue;
+      const q = { kind:"one", ctx, who:pick(NAMES), to:pick(c.to), pts }, F = tripFacts(q), P = F.lines[0].parts, mv = P.filter(p => p.dir), top = Math.max(...mv.map(p => p.v)), fast = mv.filter(p => p.v === top);
+      if(fast.length !== 1 || mv.length < 2 || F.D < c.maxD * .45) continue;
+      /* the fastest part isn't both the longest and the highest, so neither of those is a way to guess it */
+      const long = mv.slice().sort((a, b) => b.dt - a.dt)[0]; if(fast[0] === long && Math.random() < .8) continue;
+      if(!axOf(F).fit) continue;
+      return q;
+    }
+    return DEFQ[3]();
+  }
+  /* two people on the same road: one leaves later and catches up, or they come from opposite ends */
+  function makePair(){
+    for(let n = 0; n < 3000; n++){
+      const ctx = pick(["bike", "bike", "car", "walk"]), c = TRIPS[ctx], [A, B] = shuffle(NAMES).slice(0, 2), to = pick(c.to), D = pick(ctx === "bike" ? [8, 12] : ctx === "car" ? [120, 180, 240] : [600, 900]);
+      const [va, vb] = shuffle(c.sp).slice(0, 2), ta = D / va * c.per, tb = D / vb * c.per, st = ctx === "car" ? .5 : ctx === "bike" ? 10 : 2, way = pick(["same", "same", "meet"]), g = pick([1, 2, 3]) * st;
+      if(!isInt(ta / st * 2) || !isInt(tb / st * 2) || ta > c.maxT || tb > c.maxT) continue;
+      let L;
+      if(way === "same"){ if(vb <= va) continue; L = [[[0, 0], [ta, D]], [[0, 0], [g, 0], [r6(g + tb), D]]]; const x = va * g / (vb - va), t = r6(g + x), d = r6(va * t / c.per); if(d >= D - 1e-6 || d <= 0 || !isInt(t / st * 2) || !isInt(ctx === "bike" ? d * 2 : d / (ctx === "car" ? 10 : 50))) continue; }
+      else { L = [[[0, 0], [ta, D]], [[0, D], [tb, 0]]]; const t = r6(D * c.per / (va + vb)), d = r6(va * t / c.per); if(!isInt(t / st * 2) || !isInt(ctx === "bike" ? d * 2 : d / (ctx === "car" ? 10 : 50))) continue; }
+      const q = { kind:"two", ctx, way, who:[A, B], to, D, lines:L }; if(!axOf(tripFacts(q)).fit) continue;
+      return q;
+    }
+    return { kind:"two", ctx:"bike", way:"same", who:["Ava", "Ben"], to:TRIPS.bike.to[0], D:12, lines:[[[0, 0], [60, 12]], [[0, 0], [20, 0], [50, 12]]] };
+  }
+  /* where two lines cross (once) */
+  function meetOf(F){
+    const [a, b] = F.lines; let best = null;
+    a.parts.forEach(p => b.parts.forEach(r => { const mp = p.dd / p.dt, mr = r.dd / r.dt; if(Math.abs(mp - mr) < 1e-12) return; const t = (r.d0 - mr * r.t0 - p.d0 + mp * p.t0) / (mp - mr); if(t > Math.max(p.t0, r.t0) + 1e-9 && t < Math.min(p.t1, r.t1) + 1e-9){ const d = p.d0 + mp * (t - p.t0); if(d > 1e-6) best = best || [r6(t), r6(d)]; } }));
+    return best;
+  }
+  /* your own points: "0,0; 30,8; 50,8" or one pair a line */
+  function parsePts(s){
+    const P = String(s).split(/[;\n]+/).map(x => x.trim()).filter(Boolean).map(x => x.replace(/[()]/g, "").split(/[\s,]+/).filter(Boolean).map(Number));
+    if(P.length < 2) return { err:"Type at least two points, such as 0, 0 then 30, 8." };
+    if(P.length > 9) return { err:"Use up to 9 points." };
+    if(P.some(p => p.length !== 2 || p.some(v => !isFinite(v)))) return { err:"Each line is one point: the time, a comma, then the distance." };
+    if(P.some(p => p[1] < 0 || p[0] < 0)) return { err:"Times and distances from home are 0 or more." };
+    for(let i = 1; i < P.length; i++) if(P[i][0] <= P[i - 1][0]) return { err:`The times must go up: ${vs(P[i][0])} comes after ${vs(P[i - 1][0])}. Time never goes back.` };
+    if(!P.some(p => p[1] > 0)) return { err:"Give at least one distance more than 0." };
+    return { pts:P };
+  }
+
+  /* =====================================================================
+     THE GLASSES (DOM-free): the radius at each height, 0 to 12 cm. The tap runs steadily, so each second adds the same amount.
+     ===================================================================== */
+  const GH = 12;
+  const GLASS = {
+    cyl:{ n:"a measuring cylinder", s:"measuring cylinder", r:() => 2.5, T:[6, 12], line:true, sci:true },
+    two:{ n:"a vase that is wide, then narrow", s:"wide, then narrow", r:(h, q) => h < q.h1 ? 3.3 : 3.3 / Math.sqrt(q.k), jump:true },
+    owt:{ n:"a vase that is narrow, then wide", s:"narrow, then wide", r:(h, q) => h < q.h1 ? 3.3 / Math.sqrt(q.k) : 3.3, jump:true },
+    cone:{ n:"a paper cone", s:"paper cone", r:h => 3.4 * h / GH, T:[8] },
+    flask:{ n:"a conical flask", s:"conical flask", r:h => h < 8 ? 3.1 - 1.6 * h / 8 : 1.5, T:[10], sci:true },
+    ball:{ n:"a round fishbowl", s:"round bowl", r:h => Math.sqrt(Math.max(0, 42.25 - (h - 6) * (h - 6))) * .53, T:[8] },
+    waist:{ n:"a glass with a narrow waist", s:"narrow waist", r:h => 1.15 + 2.3 * Math.pow((h - 6) / 6, 2), T:[8] },
+    tulip:{ n:"a vase with a round belly and a long neck", s:"round belly, long neck", r:h => 1.4 + 1.9 * (h < 7.4 ? Math.pow(Math.sin(Math.PI * clamp((h + .9) / 8.3, 0, 1)), .9) : 0), T:[10] }
+  };
+  /* q = { g, T, h1, k } or { g:"own", rs:[radius at 0, 3, 6, 9, 12] }; everything the board needs: height at a time, and the slices */
+  function glassR(q){
+    if(q.rs) return h => { const i = clamp(Math.floor(h / 3), 0, 3), t = h / 3 - i, p = q.rs, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(4, i + 2)];
+      /* a smooth curve through the five radii that never goes past them */
+      let m0 = (c - a) / 2, m1 = (d - b) / 2; const s = c - b; if(s === 0) m0 = m1 = 0; else { m0 = m0 / s < 0 ? 0 : clamp(m0 / s, 0, 3) * s; m1 = m1 / s < 0 ? 0 : clamp(m1 / s, 0, 3) * s; }
+      const t2 = t * t, t3 = t2 * t; return Math.max(.35, (2 * t3 - 3 * t2 + 1) * b + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * c + (t3 - t2) * m1); };
+    const g = GLASS[q.g]; return h => g.r(h, q);
+  }
+  const GN = 480;
+  function glassFacts(q){ return Object.assign(factsOf(glassR(q), q.T), { line:!!(GLASS[q.g] && GLASS[q.g].line), jump:!!(GLASS[q.g] && GLASS[q.g].jump) }); }
+  function factsOf(r, T){
+    const V = [0]; for(let i = 1; i <= GN; i++){ const h = (i - .5) / GN * GH, a = r(h); V.push(V[i - 1] + a * a); }
+    const tot = V[GN], h = t => { const v = clamp(t / T, 0, 1) * tot; let lo = 0, hi = GN; while(hi - lo > 1){ const m = (lo + hi) >> 1; if(V[m] <= v) lo = m; else hi = m; } return (lo + (v - V[lo]) / Math.max(1e-12, V[hi] - V[lo])) / GN * GH; };
+    const hs = []; for(let i = 0; i <= T; i++) hs.push(i === 0 ? 0 : i === T ? GH : h(i));
+    return { r, T, h, hs, vol:tot / GN * GH, rm:Math.max(...Array.from({ length:49 }, (_, i) => r(i / 48 * GH))) };
+  }
+  const FKINDS = ["line", "step", "curve", "which"];
+  function makeFill(kind){
+    if(kind === "mix") kind = pick(["line", "step", "step", "curve", "curve", "curve", "which", "which"]);
+    const g = kind === "line" ? "cyl" : kind === "step" ? pick(["two", "owt"]) : kind === "curve" ? pick(["cone", "flask", "ball", "waist", "tulip"]) : pick(["cyl", "two", "owt", "cone", "flask", "ball", "waist"]);
+    const q = { kind, g };
+    if(g === "two" || g === "owt"){
+      /* the wide part has k times the area, so the water rises k times as slowly there: whole centimetres each second in both parts */
+      const [k, wide, slow] = pick([[2, 6, 1], [3, 6, 1], [2, 4, 1], [4, 4, 1], [2, 8, 2]]), nar = GH - wide; if(nar % (slow * k)) return makeFill(kind);
+      Object.assign(q, { k, h1:g === "two" ? wide : nar, slow, T:wide / slow + nar / (slow * k) });
+    } else q.T = pick(GLASS[g].T);
+    if(kind === "which"){ const same = g === "cyl" ? ["two", "cone", "flask"] : g === "two" ? ["owt", "cyl", "cone"] : g === "owt" ? ["two", "cyl", "flask"] : g === "cone" ? ["flask", "cyl", "ball"] : g === "flask" ? ["cone", "cyl", "waist"] : g === "ball" ? ["waist", "cyl", "cone"] : ["ball", "cyl", "flask"]; q.opts = shuffle([g].concat(same)); }
+    return q;
+  }
+  /* the shape of the graph in words */
+  function fillWords(g){
+    return { cyl:"The glass is the same width all the way up, so every second’s water is a slice of the same height: a straight line.",
+      two:"Wide part: short slices, a gentle line. Narrow part: tall slices, a steep line.", owt:"Narrow part: tall slices, a steep line. Wide part: short slices, a gentle line.",
+      cone:"The cone gets wider, so each slice is shorter than the one before. The graph climbs quickly, then flattens out.",
+      flask:"The flask gets narrower, so each slice is taller than the one before. In the neck the width stops changing, so the graph ends in a straight line.",
+      ball:"Narrow, then wide, then narrow: the graph is steep, then gentle, then steep.", waist:"Wide, then narrow, then wide: the graph is gentle, then steep, then gentle.",
+      tulip:"The belly fills slowly, then the water races up the neck: gentle, then steep.", own:"" }[g];
+  }
+  function fillChoices(q){
+    const F = glassFacts(q), T = F.T, f = t => F.h(t), n = g => glassFacts({ g, T, h1:q.h1, k:q.k }), J = [0].concat(q.h1 ? [q.g === "two" ? q.h1 / q.slow : q.h1 / (q.slow * q.k)] : [], [T]);
+    const own = F.jump ? { pts:J.map(t => [t, t === 0 ? 0 : t === T ? GH : q.h1]) } : { f, a:0, b:T };
+    const back = F.jump ? { pts:[[0, 0], [T - J[1], GH - q.h1], [T, GH]] } : { f:t => GH - f(T - t), a:0, b:T };
+    /* the outline of the glass, as if the graph were a picture of it */
+    const wall = Array.from({ length:25 }, (_, i) => i / 24 * GH).flatMap((h, i, a) => F.jump && i && Math.abs(F.r(h) - F.r(a[i - 1])) > .3 ? [[F.r(h - 1e-6 > q.h1 ? q.h1 - 1e-6 : h), q.h1], [F.r(q.h1 + 1e-6), q.h1], [F.r(h), h]] : [[F.r(h), h]]), sx = s => p => [T * (.5 + s * p[0] / 3.5 * .4), p[1]], side = { pts:wall.slice().reverse().map(sx(-1)).concat(wall.map(sx(1))) };
+    const L = { right:{ lines:[own] }, line:{ lines:[{ pts:[[0, 0], [T, GH]] }], why:"A straight line means the water rises by the same height every second. That needs a glass with straight sides." },
+      back:{ lines:[back], why:"That one is the other way round: steep where this glass is wide." },
+      side:{ lines:[side], why:"That is the outline of the glass. The graph shows how the height changes with time, not what the glass looks like." },
+      cone:{ lines:[{ f:t => n("cone").h(t), a:0, b:T }], why:"That one climbs quickly, then slowly: a glass that gets wider." },
+      flat:{ lines:[{ pts:[[0, 6], [T, 6]] }], why:"A flat line would mean the water isn’t rising at all." } };
+    const ids = F.line ? ["cone", "flat", "side"] : q.g === "ball" || q.g === "waist" ? ["back", "line", "side"] : ["back", "line", "side"];
+    return shuffle(["right"].concat(ids)).map(id => Object.assign({ id }, L[id], { win:[T * 1.04, GH * 1.06] }));
+  }
+
+  /* =====================================================================
+     THE RATES (DOM-free): what the steepness means. Numbers are made up unless a story says they are real.
+     x, y = { n the quantity, u its unit, one "for every 1 …" }; m the rates; c the start; X how far across;
+     is = what the rate is called; no = two things it isn't; up / flat / down = what a steeper, a flat and a falling line would mean;
+     wx = what only going further along the same line would mean (a wrong meaning of "steeper")
+     ===================================================================== */
+  const RATES = [
+    { id:"pay", wx:"a longer shift", sub:"Work", t:"A casual job", x:{ n:"time worked", u:"hours", one:"hour" }, y:{ n:"pay", $:1 }, m:[24, 26, 28, 30], X:8, is:"the hourly rate of pay", no:["the pay for the whole shift", "the number of hours worked"], up:"more pay for each hour", flat:"working more hours for no more pay", down:"losing money for every hour worked" },
+    { id:"heat", wx:"heating the water for longer", sub:"Science", t:"Heating water", x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"temperature", u:"°C" }, m:[5, 6, 8], c:20, X:10, lx:5, cap:100, is:"how fast the water warms up", no:["the temperature at the start", "the hottest the water gets"], up:"a stronger burner: the water warms faster", flat:"the temperature has stopped changing", down:"the water is cooling" },
+    { id:"ohm", wx:"a larger current", sub:"Science", t:"A resistor in a circuit", x:{ n:"current", u:"amps", one:"amp" }, y:{ n:"voltage", u:"volts" }, m:[4, 5, 6], X:3, xs:.5, is:"the resistance, in ohms", no:["the voltage of the battery", "the largest current"], up:"a bigger resistance: more volts for each amp", flat:"current with no voltage at all", down:"more current needing less voltage" },
+    { id:"steel", wx:"a bigger block", sub:"Science", t:"Blocks of steel", x:{ n:"volume", u:"cm³", one:"cubic centimetre" }, y:{ n:"mass", u:"g", ul:"grams" }, m:[8], X:10, real:"Real: steel is about 8 g for every cubic centimetre.", is:"the density of steel", no:["the mass of the biggest block", "the volume of a block"], up:"a denser metal: more grams in each cubic centimetre", flat:"bigger blocks that weigh no more", down:"bigger blocks that weigh less" },
+    { id:"glass", wx:"a bigger piece of glass", sub:"Science", t:"Pieces of glass", x:{ n:"volume", u:"cm³", one:"cubic centimetre" }, y:{ n:"mass", u:"g", ul:"grams" }, m:[2.5], X:10, real:"Real: window glass is about 2.5 g for every cubic centimetre.", is:"the density of the glass", no:["the mass of the biggest piece", "the volume of a piece"], up:"a denser material: more grams in each cubic centimetre", flat:"bigger pieces that weigh no more", down:"bigger pieces that weigh less" },
+    { id:"run", wx:"running for longer", sub:"PDHPE", t:"A steady run", x:{ n:"time", u:"seconds", one:"second" }, y:{ n:"distance", u:"m", ul:"metres" }, m:[3, 4, 5, 6], X:10, is:"the runner’s speed", no:["how far the runner goes", "how long the run takes"], up:"a faster runner", flat:"standing still while time goes on", down:"coming back towards the start" },
+    { id:"heart", wx:"exercising for longer", sub:"PDHPE", t:"A heart during exercise", x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"heartbeats counted", u:"beats" }, m:[120, 130, 140, 150], X:5, is:"the heart rate", no:["the number of beats altogether", "how long the exercise takes"], up:"a faster heart rate", flat:"no beats at all", down:"beats being un-counted, which can’t happen" },
+    { id:"kj", wx:"riding for longer", sub:"PDHPE", t:"Energy used on a bike", x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"energy used", u:"kJ", ul:"kilojoules" }, m:[25, 30, 35, 40], X:10, is:"how fast energy is being used", no:["the energy used in the whole ride", "the length of the ride"], up:"harder work: more kilojoules each minute", flat:"time passing with no energy used", down:"getting energy back, which can’t happen" },
+    { id:"tempo", wx:"a longer piece of music", sub:"Music", t:"A piece of music", x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"beats played", u:"beats" }, m:[60, 90, 120], X:5, is:"the tempo, in beats per minute", no:["the number of beats in the piece", "how long the piece lasts"], up:"a faster tempo", flat:"silence: time passes and no beats are played", down:"beats being un-played, which can’t happen" },
+    { id:"map", wx:"a longer road", sub:"Geography", t:"A road map", x:{ n:"distance on the map", u:"cm", one:"centimetre" }, y:{ n:"distance on the ground", u:"km", ul:"kilometres" }, m:[2, 4, 5], X:10, is:"the scale of the map", no:["the length of the longest road", "the size of the map"], up:"a map that fits more ground into each centimetre", flat:"a map where nothing is any distance apart", down:"roads that get shorter as they get longer on the map" },
+    { id:"hill", wx:"a longer track", sub:"Geography", t:"A walking track", x:{ n:"distance along the ground", u:"km", one:"kilometre" }, y:{ n:"height above sea level", u:"m", ul:"metres" }, m:[40, 50, 80], c:100, X:5, is:"how steep the hill is: its gradient", no:["the height of the top", "the length of the track"], up:"a steeper hill", flat:"level ground", down:"walking downhill", pic:true },
+    { id:"print", wx:"a taller print", sub:"Technology", t:"A 3D printer", x:{ n:"time", u:"hours", one:"hour" }, y:{ n:"height printed", u:"mm", ul:"millimetres" }, m:[12, 15, 20], X:8, is:"the printing speed", no:["the height of the finished print", "the time the print takes"], up:"a faster printer", flat:"a printer that has jammed", down:"a print that is shrinking" },
+    { id:"load", wx:"a bigger file", sub:"Technology", t:"A download", x:{ n:"time", u:"seconds", one:"second" }, y:{ n:"data downloaded", u:"MB", ul:"megabytes" }, m:[5, 8, 10, 12], X:10, is:"the download speed", no:["the size of the file", "the time the download takes"], up:"a faster connection", flat:"a download that has stalled", down:"a file getting smaller" },
+    { id:"phone", wx:"a phone that starts with less charge", sub:"Technology", t:"A phone battery", x:{ n:"time", u:"hours", one:"hour" }, y:{ n:"battery left", u:"%" }, m:[-8, -10, -12], c:100, X:8, lc:50, lx:2, cap:100, is:"how fast the battery runs down", no:["the charge at the start", "the time until the battery is flat"], up:"the battery runs down faster", flat:"a phone using no charge", down:"a phone being charged" },
+    { id:"cake", wx:"more serves", sub:"Food technology", t:"A recipe", x:{ n:"number of serves", u:"serves", one:"serve" }, y:{ n:"flour needed", u:"g", ul:"grams" }, m:[40, 50, 60, 75], X:8, is:"the flour in one serve", no:["the flour in the whole recipe", "the number of people coming"], up:"more flour in each serve", flat:"more serves with no more flour", down:"more serves with less flour" },
+    { id:"cloth", wx:"a longer piece of fabric", sub:"Textiles", t:"Buying fabric", x:{ n:"length of fabric", u:"metres", one:"metre" }, y:{ n:"cost", $:1 }, m:[12, 15, 18], X:6, is:"the price of one metre", no:["the cost of the whole roll", "the length of the fabric"], up:"a dearer fabric", flat:"extra fabric for free", down:"longer pieces that cost less" },
+    { id:"tank", wx:"a longer dry spell", sub:"Science", t:"A rainwater tank in a dry spell", x:{ n:"time", u:"days", one:"day" }, y:{ n:"water in the tank", u:"L", ul:"litres" }, m:[-150, -200, -250], c:2000, X:8, lc:1000, lx:2, cap:2000, is:"how fast the tank is emptying", no:["the water in the tank at the start", "the number of dry days"], up:"using more water each day", flat:"a day with no water used", down:"rain filling the tank" }
+  ];
+  const RKINDS = ["one", "two", "tax"];
+  const rateY = (s, v, long) => s.y.$ ? money(v) : s.y.u === "%" ? vs(v) + "%" : vs(v) + "\u00a0" + (long && s.y.ul ? s.y.ul : s.y.u);
+  const rateX = (s, v) => v === 1 ? "1 " + s.x.one : vs(v) + " " + s.x.u;
+  const perOne = (s, m) => `${rateY(s, Math.abs(m), true)}${m < 0 ? " less" : ""} for every ${s.x.one}`;
+  /* the tax payable on a year's taxable income, 2026–27 resident rates (as in Income Tax); no Medicare levy or offsets */
+  const TAX = [[0, 0, 0], [18200, 0, 15], [45000, 4020, 30], [135000, 31020, 37], [190000, 51370, 45]];
+  const taxOn = x => { let r = TAX[0]; TAX.forEach(t => { if(x >= t[0]) r = t; }); return r[1] + (x - r[0]) * r[2] / 100; };
+  const taxRate = x => { let r = TAX[0]; TAX.forEach(t => { if(x > t[0]) r = t; }); return r[2]; };
+  function rateFacts(q){
+    if(q.kind === "tax") return { X:120000, Y:30000, f:taxOn };
+    const s = q.s || RATES.find(z => z.id === q.id), c = q.c != null ? q.c : s.c || 0, X = s.X;
+    const top = (m, k) => { const hi = s.y.u === "%" ? 100 : Math.max(c, c + m * X) * (k || 1.08), st = STEPY.find(z => hi / z <= 8.01) || 1e6; return Math.ceil(hi / st - 1e-9) * st; };
+    const R = { s, c, m:q.m, X, Y:top(q.m), f:x => c + q.m * x, n:q.n };
+    if(q.kind === "two"){ R.m2 = q.m2; R.f2 = x => c + q.m2 * x; R.Y = top(q.m); R.Y2 = top(q.m2, q.k2); }
+    return R;
+  }
+  /* the squares up the side */
+  const gridY = Y => STEPY.find(z => Y / z <= 9.01 && Math.abs(Y / z - Math.round(Y / z)) < 1e-6) || STEPY.find(z => Y / z <= 9.01) || Y / 5;
+  /* the window for changing the steepness: room for a line twice as steep, a flat one, and one going the other way */
+  function rateWin(R){
+    const s = R.s, c = s.lc != null ? s.lc : R.c, X = s.lx || (R.X >= 6 ? R.X / 2 : R.X), z = Math.abs(R.m) * X; let y0 = c > 0 ? 0 : -.55 * z, y1 = c + (R.m < 0 ? 1.1 : 2.12) * z; if(s.cap) y1 = s.cap;
+    const st = STEPY.find(q => (y1 - y0) / q <= 11) || 1e4; y0 = Math.floor(y0 / st + 1e-9) * st; y1 = s.cap || Math.ceil(y1 / st - 1e-9) * st; return { c, X, y0, y1, st, xg:X <= 3 ? .5 : 1, lo:(y0 - c) / X, hi:(y1 - c) / X };
+  }
+  const STEPY = [.1, .2, .25, .5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000];
+  function makeRate(kind, sub){
+    const all = !sub || sub === "all", inS = s => all || s.sub === sub || sub === "Technology" && /technology|Textiles/i.test(s.sub);
+    if(kind === "mix") kind = pick(all ? ["one", "one", "one", "one", "two", "two", "tax"] : sub === "Work" ? ["one", "two", "tax"] : ["one", "one", "two"]);
+    if(kind === "tax") return { kind };
+    let pool = RATES.filter(s => inS(s) && (kind !== "two" || s.m.length > 1 && !s.pic && !s.c)); if(!pool.length){ kind = "one"; pool = RATES.filter(inS); }
+    const s = pick(pool);
+    if(kind === "one") return { kind, id:s.id, m:pick(s.m), n:s.X <= 3 ? 2 : pick([2, 3, 4, 5].filter(n => n < s.X && isInt(n * 2))) };
+    const [a, b] = shuffle(s.m).slice(0, 2).sort((p, q) => Math.abs(p) - Math.abs(q));
+    /* the bigger rate is drawn on a taller scale, so its line looks less steep */
+    return { kind, id:s.id, m:a, m2:b, k2:2.4, first:Math.random() < .5 };
+  }
+
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.walkTheGraph.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Walk it", 2:"Match it", 3:"Read the trip", 4:"Fill it", 5:"What does steep mean?" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", sub:"all", pred:true, what:true, bars:true, words:"num", how:"drag", tick:false, avg:false };
+  const DEFQ = {
+    1:() => ({ tab:1, who:"Maya", kind:"back", s0:0, parts:[{ d:4, v:1 }, { d:2, v:0 }, { d:2, v:-2 }] }),
+    2:() => ({ tab:2, who:"Leo", kind:"back", s0:2, parts:[{ d:3, v:2 }, { d:2, v:0 }, { d:4, v:-1 }] }),
+    3:() => ({ tab:3, kind:"one", ctx:"bike", who:"Noah", to:["the beach", "for a swim"], pts:[[0, 0], [20, 4], [30, 4], [50, 12], [80, 12], [120, 0]] }),
+    4:() => ({ tab:4, kind:"step", g:"two", k:2, h1:6, slow:1, T:9 }),
+    5:() => ({ tab:5, kind:"one", id:"pay", m:28, n:4 })
+  };
+  const walky = q => q.tab === 1 || q.tab === 2;
+  function derive(q){
+    if(q.tab === 2 && q.kind === "can") return Object.assign({ can:true }, canFacts(q));
+    if(walky(q)){ const F = walkFacts(q); return Object.assign(F, { story:walkStory(q), opts:q.tab === 1 ? walkChoices(q) : null, max:F.pts ? Math.max(...F.pts.map(p => p[1])) : 9 }); }
+    if(q.tab === 3) return tripFacts(q);
+    if(q.tab === 4) return Object.assign(glassFacts(q), { opts:q.kind === "which" ? q.opts : fillChoices(q) });
+    return rateFacts(q);
+  }
+  /* four graphs, one of which nobody could walk: it goes straight up, or back in time */
+  const CANT = {
+    wall:{ pts:[[0, 2], [4, 2], [4, 8], [10, 8]], at:4, why:"in the middle of the jump" },
+    loop:{ f:true, pts:Array.from({ length:41 }, (_, i) => { const a = Math.PI - i / 40 * 2 * Math.PI; return [5 + 3.6 * Math.cos(a), 5 + 3.4 * Math.sin(a)]; }), at:5 },
+    zed:{ pts:[[0, 1], [6.5, 4], [3.5, 6.4], [10, 9.4]], at:5 },
+    hook:{ f:true, pts:Array.from({ length:41 }, (_, i) => { const a = -Math.PI / 2 + i / 40 * Math.PI; return [1.2 + 6.4 * Math.cos(a), 5 + 3.8 * Math.sin(a)]; }), at:4 }
+  };
+  const CAN = {
+    flat:{ pts:[[0, 6], [10, 6]], s:"stands still, 6 m from home, the whole time" }, steep:{ pts:[[0, 0], [2.5, 9], [10, 9]], s:"runs 9 m in the first few seconds, then stops" },
+    zig:{ pts:[[0, 1], [2.5, 8], [5, 2], [7.5, 9], [10, 3]], s:"goes out and back, twice" }, bend:{ f:true, pts:Array.from({ length:21 }, (_, i) => [i / 2, i * i / 44]), s:"starts slowly and gets faster and faster" },
+    down:{ pts:[[0, 9], [10, 0]], s:"starts 9 m away and walks home at a steady speed" }, slowd:{ f:true, pts:Array.from({ length:21 }, (_, i) => [i / 2, 9 - Math.pow(20 - i, 2) / 44.5]), s:"sets off quickly, then slows down" },
+    steps:{ pts:[[0, 0], [2, 3], [4, 3], [6, 6], [8, 6], [10, 9]], s:"walks a little, stops, walks a little, stops" }
+  };
+  function canFacts(q){
+    const L = q.four.map(id => Object.assign({ id, no:!!CANT[id] }, CANT[id] || CAN[id])), bad = L.findIndex(x => x.no), b = L[bad], ys = [];
+    /* every height on the impossible graph at its worst moment */
+    for(let i = 1; i < b.pts.length; i++){ const a = b.pts[i - 1], c = b.pts[i]; if(Math.abs(a[0] - c[0]) < 1e-9){ if(Math.abs(a[0] - b.at) < 1e-9) ys.push(a[1], c[1]); } else if((a[0] - b.at) * (c[0] - b.at) <= 0){ const y = a[1] + (c[1] - a[1]) * (b.at - a[0]) / (c[0] - a[0]); if(!ys.some(z => Math.abs(z - y) < .05)) ys.push(y); } }
+    return { L, bad, at:b.at, ys:ys.sort((p, r) => p - r), X:CLOCK };
+  }
+  function makeCan(){ return { kind:"can", who:pick(NAMES), four:shuffle([pick(Object.keys(CANT))].concat(shuffle(Object.keys(CAN)).slice(0, 3))) }; }
+  function makeQ(t, set){
+    const q = t === 1 ? makeWalk(set.k1) : t === 2 ? (set.k2 === "can" || set.k2 === "mix" && Math.random() < .2 ? makeCan() : makeWalk(set.k2 === "mix" ? pick(["one", "stop", "back", "back", "change", "curve"]) : set.k2)) : t === 3 ? makeTrip(set.k3) : t === 4 ? makeFill(set.k4) : makeRate(set.k5, set.sub);
+    return Object.assign(q, { tab:t });
+  }
+  function okQ(q){ return walky(q) && q.kind !== "can" ? okWalk(q) : { ok:true }; }
+  function qSig(q){ return JSON.stringify([q.tab, q.kind, q.curve, q.s0, q.parts, q.four, q.pts, q.lines, q.g, q.k, q.h1, q.T, q.rs, q.id, q.m, q.m2]); }
+  /* the outcome each question belongs to: [code, words, path?] */
+  function outcomeOf(q){
+    if(q.tab === 5) return q.kind === "tax" ? ["MA5-RAT-P-02", "Path: analyse the relationship between graphs and variable rates of change", true] : ["MA5-LIN-C-02", "Core: interpret the gradient; recognise and describe linear relationships in real-life contexts"];
+    if(q.tab === 4 && q.g !== "cyl") return ["MA5-RAT-P-02", "Path: analyse and construct graphs of rates of change", true];
+    if(q.tab === 4) return ["MA5-LIN-C-02", "Core: recognise and describe linear relationships in real-life contexts"];
+    if(q.curve) return ["MA5-RAT-P-02", "Path: analyse the relationship between graphs and variable rates of change", true];
+    return ["MA4-RAT-C-01", "Core: interpret and construct distance–time graphs"];
+  }
+
+  /* ================= relate/stage.js: the step story on a board (shared by the Linear and Non-linear series) =================
+     Included inside a tool's own function, after util.js. The tool has already set:
+       STORE, TABS, SET0 (its settings), TAG {tab: name}, DEFQ {tab: () => question}
+     and supplies these functions (anywhere in the same function):
+       derive(q) → R · makeQ(tab, set) · okQ(q) → {ok, msg} · qSig(q)
+       stepsFor(add, q, R, set)   adds the steps: add(id, title, tip, { dur, lin, w, ask, say, side, view })
+            ask = { q, opts:[[value, words, svg?]], ok, why:{value: words}, hold, board }   hold: the choice is only judged later; board: G.hits on the board answer it too
+            w = lines of the working: "html", SENT("a sentence"), { h | sent (or a function), ans, tab, end:show at the end of an even step, gate:"id" show once that question is answered, until:"id" }
+            say = "a statement"   side(k, e) → html of a live card   lin: play at an even speed (a walk, a tap)
+       sceneRaw(k) → sprites      a pure function of step k and G.e (0 to 1), so Back plays every move in reverse
+       cardParts() → { t, s, slot, fig, note, ic }   the question card (ic: its own picture in the corner, 24 × 24 lines)
+       onAct(act, value)          a button on a card (votes are handled here)
+       liveOn(), handDown(p, e), handMove(p, e), handUp(), handOver(p) → cursor class   hands on the board
+       runStep(dt)                while S.run is set, called every frame with the milliseconds gone; return false to stop
+       dynText(key) → html        text inside a card that changes while something runs (data-dyn="key")
+       canOwn(tab), ownForm(tab) → { title, html, note }, ownWire(tab), ownParse(tab) → { q } or { err }
+       paintRows(tab)             which settings show
+     ================= */
+  const S = { set:Object.assign({ tab:TABS[0] }, SET0), q:null, R:null, step:0, pr:1, tw:null, votes:{}, live:null, go:null, run:null, drag:null, calc:false };
+  const save = () => {};
+  function setTab(t){ S.set.tab = t; }
+  /* a later quiz masks answers through this; in a tool it shows everything */
+  const HIDE = (k, s) => HOOK.hide(k, s);
+
+  /* ---------------- the steps ---------------- */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  const idAt = k => ST[k] ? ST[k].id : "";
+  const curId = () => idAt(S.step);
+  function buildSteps(){
+    const st = [], add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, NB(tip)), w:[] }, o || {}));
+    add("card", "The question", "");
+    stepsFor(add, S.q, S.R, S.set);
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = []; ST.forEach((s, i) => (s.w || []).forEach(x => WL.push(Object.assign({ s:i }, typeof x === "string" ? { h:x } : x))));
+  }
+  /* the words under the board: a held choice is judged when the step with verdict:"pred" is reached */
+  const tipOf = s => typeof s.tipNow === "function" ? NB(s.tipNow()) : s.tip;
+
+  /* ---------------- the board: sizes, colours ---------------- */
+  const G = { W:800, H:500, u:16, e:1, card:false, wide:true, cw:280, hits:[], handles:[] };
+  const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155", grid:"#e2e8f0", gridS:"#eef2f7",
+    ans:"#15803d", unk:"#db2777", red:"#dc2626", start:"#1d4ed8", step:"#c2410c", stepF:"rgba(249,115,22,.16)", times:"#6d28d9", teal:"#0d9488", tealD:"#0f766e", water:"#0284c7", waterD:"#0369a1", live:"#7c3aed", hi:"#fef08a" };
+  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; ~x~ italic */
+  const CC = { b:COL.start, o:COL.step, p:COL.times, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.tealD, r:COL.red, w:COL.waterD };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(280, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    if(W !== G.W || H !== G.H || fz !== G.fz) REST.clear();
+    G.W = W; G.H = H; G.fz = fz; G.u = clamp(Math.min(W / 38, H / 22), 11.5, 25);
+    G.wide = false; G.cw = 0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const CODE = /^\[[bopegmktrw]\]/;
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "", it = false;
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = (col ? ` fill="${CC[col]}"` : "") + (it ? ` font-style="italic"` : "");
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      if(c === "~"){ emit(buf, false); buf = ""; it = !it; i++; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "");
+  const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
+  let FONTS = null;
+  function txW(s, fs, cls){
+    cls = cls || "mt";
+    const key = s + "|" + cls; let w1 = TW.get(key);
+    if(w1 == null){
+      if(!FONTS){ const cs = getComputedStyle(document.documentElement); FONTS = { m:cs.getPropertyValue("--mathFont") || "serif", u:cs.getPropertyValue("--uiFont") || "sans-serif" }; }
+      const ui = /ui/.test(cls), main = plain(s).replace(/\^\{[^}]*\}/g, ""), sup = (String(s).match(/\^\{([^}]*)\}/g) || []).map(x => x.slice(2, -1)).join("");
+      MC.font = `${ui ? 850 : 700} 100px ${ui ? FONTS.u : FONTS.m}`;
+      w1 = (MC.measureText(main).width + MC.measureText(sup).width * .66) / 100;
+      if(!(w1 > 0)) w1 = main.length * (ui ? .58 : .52);
+      TW.set(key, w1);
+    }
+    return w1 * fs;
+  }
+
+  /* ---------------- sprite makers (screen points) ---------------- */
+  const pgS = (k, pts, o) => Object.assign({ t:"pg", k, pts:pts.map(p => p.slice()), fill:"none", c:"none", sw:2, o:1, z:0 }, o || {});
+  const plS = (k, pts, c, o) => Object.assign({ t:"pl", k, pts, c:c || COL.ink, sw:3, o:1, z:1 }, o || {});
+  const lnS = (k, p, q, c, o) => Object.assign({ t:"ln", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.6, o:1, z:1 }, o || {});
+  const linS = (k, p, q, c, o) => Object.assign({ t:"lin", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.4, h0:false, o:1, z:1 }, o || {});
+  const txS = (key, x, y, h, o) => Object.assign({ t:"tx", k:key, x, y, h, fs:G.u, a:"middle", cls:"mt", c:COL.ink, o:1, z:3 }, o || {});
+  const hdlS = (k, p, c, r) => ({ t:"hdl", k, x:p[0], y:p[1], r:r || G.u * .6, c:c || COL.step, o:1, z:4 });
+  const dotS = (k, p, c, r, o) => Object.assign({ t:"dot", k, x:p[0], y:p[1], r:r || G.u * .3, c:c || COL.ink, o:1, z:3 }, o || {});
+  const rawS = (k, svg, o) => Object.assign({ t:"raw", k, svg, o:1, z:1 }, o || {});
+
+  /* ---------------- labels never collide ----------------
+     A label may have other places to go (alts); the first free one is taken. While a step plays, a label glides from the
+     place it had to the place it will have. A label with fix:true stays where it is (axis numbers) and others keep off it. */
+  const HOLD = new Map();
+  const cand = (s, i) => i > 0 && s.alts && s.alts[i - 1] ? s.alts[i - 1] : { x:s.x0 == null ? s.x : s.x0, y:s.y0 == null ? s.y : s.y0 };
+  function boxOf(s){
+    const fs = s.fs || G.u, w = txW(s.h || "", fs, s.cls || "mt"), dx = s.a === "start" ? w / 2 : s.a === "end" ? -w / 2 : 0, xc = s.x + dx;
+    const x = clamp(xc, w / 2 + 3, Math.max(w / 2 + 3, G.W - w / 2 - 3)), y = clamp(s.y, fs * .9, G.H - fs * .24), p = s.bg ? fs * .3 : 0;
+    return { x:x - dx, y, x0:x - w / 2 - p, x1:x + w / 2 + p, y0:y - fs * .76 - p * .5, y1:y + fs * .16 + p * .5 };
+  }
+  const hitB = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+  function onLine(l, b){
+    let t0 = 0, t1 = 1; const dx = l.x2 - l.x1, dy = l.y2 - l.y1, m = 2;
+    for(const [d, p, lo, hi] of [[dx, l.x1, b.x0 + m, b.x1 - m], [dy, l.y1, b.y0 + m, b.y1 - m]]){
+      if(Math.abs(d) < 1e-9){ if(p < lo || p > hi) return false; continue; }
+      let a = (lo - p) / d, c = (hi - p) / d; if(a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c); if(t0 > t1) return false;
+    }
+    return true;
+  }
+  function declutter(sp){
+    const placed = [], lines = [], nums = [];
+    sp.forEach(s => {
+      const o = s.o == null ? 1 : s.o; if(o < .3) return;
+      if((s.t === "ln" || s.t === "lin") && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u && s.sw >= 1.8) lines.push(s);
+      if(s.t === "pl" && !s.soft) for(let i = 1; i < s.pts.length; i++){ const a = s.pts[i - 1], b = s.pts[i]; lines.push({ x1:a[0], y1:a[1], x2:b[0], y2:b[1] }); }
+      if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
+      if(s.keep) placed.push(s.keep);
+      if(s.lines) lines.push(...s.lines);
+      if(s.t === "nums") s.list.forEach(n => { const w = txW(n.h, s.fs), x = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), g = s.fs * .3; nums.push({ x0:x - g, x1:x + w + g, y0:n.y - s.fs * .55, y1:n.y - 1 }); });
+    });
+    const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && liveOn();
+    T.forEach(s => { if(s.fix) placed.push(boxOf(s)); });
+    const F = T.filter(s => !s.fix).sort((a, b) => (b.pri == null ? 3 : b.pri) - (a.pri == null ? 3 : a.pri));
+    F.forEach(s => {
+      s.x0 = s.x; s.y0 = s.y;
+      const n = 1 + (s.alts ? s.alts.length : 0), order = [...Array(n).keys()], hold = live ? HOLD.get(s.k) : null;
+      if(hold > 0 && hold < n){ order.splice(hold, 1); order.unshift(hold); }
+      let best = order[0], bs = 1e9;
+      for(const i of order){
+        const c = cand(s, i), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a }), off = Math.abs(b.x - c.x) + Math.abs(b.y - c.y);
+        let score = off * .5 + (c.pen || 0);
+        if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.x0 < G.rc.x0 - 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 160;
+        placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
+        lines.forEach(q => { if(onLine(q, b)) score += 14; });
+        nums.forEach(q => { if(hitB(q, b)) score += 9; });
+        if(score < bs - 1e-6){ bs = score; best = i; }
+        if(score < 1) break;
+      }
+      const c = cand(s, best), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a });
+      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b); s.bad = bs >= 1000;
+      if(live) HOLD.set(s.k, best);
+    });
+    return sp;
+  }
+
+  /* ---------------- blending the step before into this one ---------------- */
+  const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const isHex = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
+  const mixC = (a, b, e) => { if(a === b || !isHex(a) || !isHex(b)) return b; const p = hex3(a), q = hex3(b); return "#" + p.map((v, i) => Math.round(lerp(v, q[i], e)).toString(16).padStart(2, "0")).join(""); };
+  /* A = the step before, at rest; B = this step, at rest (for where its labels go); L = this step as it is now.
+     fi / fo on a sprite: when it fades in or out */
+  function blend(A, B, L, e){
+    const out = [], mA = new Map(), mB = new Map(), mL = new Set(L.map(s => s.k)), O = s => s.o == null ? 1 : s.o;
+    A.forEach(s => mA.set(s.k, s)); B.forEach(s => mB.set(s.k, s));
+    const fin = seg(e, .35, .95), fout = 1 - seg(e, 0, .4);
+    A.forEach(a => { if(!mL.has(a.k)) out.push(Object.assign({}, a, { o:O(a) * (a.fo ? 1 - seg(e, a.fo[0], a.fo[1]) : fout) })); });
+    L.forEach(l => {
+      const a = mA.get(l.k), b = mB.get(l.k), m = Object.assign({}, l);
+      if(l.t === "tx" && l.h && !l.own){
+        const ib = b && b.ci != null ? b.ci : a && a.ci != null ? a.ci : 0, ia = a && a.t === "tx" && a.ci != null ? a.ci : ib, p = cand(l, ia), q = cand(l, ib), bx = boxOf({ x:lerp(p.x, q.x, e), y:lerp(p.y, q.y, e), h:l.h, fs:l.fs, cls:l.cls, bg:l.bg, a:l.a });
+        m.x = bx.x; m.y = bx.y;
+      }
+      if(!a || a.t !== l.t || (l.t === "pg" && a.pts.length !== l.pts.length)){
+        if(a) out.push(Object.assign({}, a, { o:O(a) * fout }));
+        m.o = O(l) * (l.fi ? seg(e, l.fi[0], l.fi[1]) : fin); out.push(m); return;
+      }
+      m.o = lerp(O(a), O(l), e);
+      if(a.c) m.c = mixC(a.c, l.c, e);
+      if(typeof a.sw === "number" && typeof l.sw === "number") m.sw = lerp(a.sw, l.sw, e);
+      if(a.fs && l.fs) m.fs = lerp(a.fs, l.fs, e);
+      if(l.t === "tx" && a.h !== l.h && !l.cnt){ m.h2 = a.h; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  /* a step at rest, kept until something changes */
+  const REST = new Map();
+  function sceneAt(k){
+    let r = REST.get(k); if(r) return r;
+    const e = G.e; G.e = 1; r = declutter(HOOK.scene(sceneRaw(k), k)); G.e = e; REST.set(k, r); return r;
+  }
+  const easeOf = k => ST[k] && ST[k].lin ? p => p : ease;
+  function frame(){
+    const k = S.step; G.e = 1;
+    if(k === 0 || S.pr >= 1) return sceneAt(k);
+    const A = sceneAt(k - 1), B = sceneAt(k), e = easeOf(k)(S.pr);
+    G.e = e; const L = HOOK.scene(sceneRaw(k), k); G.e = 1;
+    /* an evenly played step still fades its new parts in quickly */
+    return blend(A, B, L, ST[k].lin ? seg(e, 0, ST[k].lin === true ? .25 : ST[k].lin) : e);
+  }
+
+  /* ---------------- drawing ---------------- */
+  const f1 = v => v.toFixed(1);
+  const dashA = s => s.dash ? ` stroke-dasharray="${s.dash}"` : "";
+  function oneText(x, y, h, fs, a, cls, c, op, halo, rot){
+    const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(x)} ${f1(y)})"` : "";
+    return `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}"${tr}>${tsp(h)}</text>`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u, op = `opacity="${o.toFixed(3)}"`;
+    switch(s.t){
+      case "pg": return !s.pts || s.pts.length < 3 ? "" : `<polygon points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${s.fill}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linejoin="round"${dashA(s)} ${op}/>`;
+      case "pl": return !s.pts || s.pts.length < 2 ? "" : `<polyline points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linejoin="round" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "cir": return s.r > 0 ? `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || "none"}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}"${dashA(s)} ${op}/>` : "";
+      case "ln": return `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "lin": {
+        const L = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if(L < 1) return "";
+        const d = [(s.x2 - s.x1) / L, (s.y2 - s.y1) / L], n = [-d[1], d[0]], hl = Math.min(u * .56, L * .5), w = hl * .46;
+        const tip = (x, y, g) => `<path d="M${f1(x)} ${f1(y)}L${f1(x - g * d[0] * hl + n[0] * w)} ${f1(y - g * d[1] * hl + n[1] * w)}L${f1(x - g * d[0] * hl - n[0] * w)} ${f1(y - g * d[1] * hl - n[1] * w)}Z" fill="${s.c}"/>`;
+        const i0 = s.h0 === false ? 0 : hl * .8, i1 = s.h1 === false ? 0 : hl * .8;
+        return `<g ${op}><line x1="${f1(s.x1 + d[0] * i0)}" y1="${f1(s.y1 + d[1] * i0)}" x2="${f1(s.x2 - d[0] * i1)}" y2="${f1(s.y2 - d[1] * i1)}" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)}/>${i1 ? tip(s.x2, s.y2, 1) : ""}${i0 ? tip(s.x1, s.y1, -1) : ""}</g>`;
+      }
+      case "dot": return `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || s.c}" stroke="${s.fill ? s.c : "#fff"}" stroke-width="${s.fill ? 2.6 : 1.8}" ${op}/>`;
+      case "tx": {
+        const fs = s.fs || u, cls = s.cls || "mt", c = s.c || COL.ink, a = s.a || "middle";
+        if(!s.h && !s.h2) return "";
+        let bg = "";
+        if(s.bg && s.h){ const b = boxOf(s); bg = `<rect x="${f1(b.x0)}" y="${f1(b.y0 - fs * .04)}" width="${f1(b.x1 - b.x0)}" height="${f1(b.y1 - b.y0 + fs * .08)}" rx="${f1(fs * .34)}" fill="${s.bg}" stroke="${s.bc || "none"}" stroke-width="1.4" ${op}/>`; }
+        if(s.h2 != null && s.mix < 1 && s.h2 !== s.h) return bg + oneText(s.x, s.y, s.h2, fs, a, cls, c, o * (1 - seg(s.mix, 0, .5)), !s.bg, s.rot) + oneText(s.x, s.y, s.h || "", fs, a, cls, c, o * seg(s.mix, .5, 1), !s.bg, s.rot);
+        return bg + oneText(s.x, s.y, s.h, fs, a, cls, c, o, !s.bg && s.halo !== false, s.rot);
+      }
+      case "hdl": return `<g ${op}><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".16"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
+      case "raw": return `<g ${op}>${s.svg}</g>`;
+      /* axis numbers: one gives way while a little label (fix and bg) or a pill (hide) sits on it */
+      case "nums": return s.list.map(n => { const w = txW(n.h, s.fs), x0 = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), b = { x0, x1:x0 + w, y0:n.y - s.fs * .7, y1:n.y }, z = o * (1 - Math.max(0, ...chips.filter(c => hitB(c.b, b)).map(c => c.o))); return z > .01 ? `<text x="${f1(n.x)}" y="${f1(n.y)}" font-size="${f1(s.fs)}" text-anchor="${n.a}" class="mt${n.halo ? " halo" : ""}" fill="${COL.muted}"${z < 1 ? ` opacity="${z.toFixed(3)}"` : ""}>${esc(n.h)}</text>` : ""; }).join("");
+    }
+    return "";
+  }
+  let lastSvg = "", chips = [];
+  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one */
+  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : 2; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
+  function renderBoard(){
+    const sp = frame(), L = [[], [], [], [], []];
+    chips = chipsOf(sp);
+    sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    const out = L.map(a => a.join("")).join("");
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.sp = sp; G.handles = sp.filter(s => s.t === "hdl" && s.o > .5).map(s => ({ k:s.k, x:s.x, y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board: questions, statements, live cards ---------------- */
+  const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
+  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+  /* something to say: in the column on a wide board, or along the top on a narrow one */
+  const sayIt = (key, head, body, cls) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, cls == null ? "sayC" : cls) } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
+  function ovFor(k, e){
+    const st = ST[k], out = []; if(e == null) e = 1;
+    return out;
+    if(st.ask){
+      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : o === v ? (o === a.ok ? " ok" : " no") : o === a.ok ? " ok" : "";
+      const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
+        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
+      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${v === a.ok ? " good" : ""}">${NB(a.why[v])}</div>` : "";
+      out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
+    }
+    else if(st.side) out.push({ key:st.sideKey || "side", place:"side", live:true, html:cardWrap(st.side(k, e)) });
+    else if(st.say) out.push(sayIt("say", "", `<div class="sayT">${NB(typeof st.say === "function" ? st.say() : st.say)}</div>`));
+    return out;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv"), u = G.u, want = [], prog = k === 0 ? 0 : S.pr >= 1 ? 1 : easeOf(k)(S.pr), quick = ST[k] && ST[k].lin;
+    const now = ovFor(k, prog), was = S.pr < 1 && k > 0 ? ovFor(k - 1) : [], same = (x, o) => x.key === o.key && (x.html === o.html || x.live && o.live);
+    now.forEach(o => { const w = was.find(x => same(x, o)); want.push([o, w ? 1 : quick ? seg(prog, .02, .1) : seg(prog, .35, 1), o.key]); });
+    was.forEach(o => { if(!now.some(x => same(x, o))) want.push([o, 1 - (quick ? seg(prog, 0, .06) : seg(prog, 0, .35)), o.key + "~"]); });
+    const keep = new Set();
+    want.forEach(([o, op, key]) => {
+      keep.add(key);
+      let el = OVS[key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){ el.innerHTML = o.html; el.dataset.sig = o.html; el.fitId = ""; }
+      const style = o.place === "top" ? `left:6px;right:6px;top:${(u * .3).toFixed(0)}px;`
+        : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:6px;right:6px;bottom:${(u * .3).toFixed(0)}px;`;
+      el.style.cssText = style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
+      el.querySelectorAll("[data-dyn]").forEach(d => { const h = dynText(d.dataset.dyn, d); if(h != null && d.dataset.now !== h){ d.innerHTML = h; d.dataset.now = h; } });
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+  /* room for what sits beside the picture: the right-hand column on a wide board, a strip on a narrow one */
+  let topSig = "", topHs = [];
+  function topRes(k){
+    const sig = [qKey, Math.round(G.W), G.u.toFixed(2), G.wide, ST.length].join("|");
+    if(sig !== topSig){
+      topSig = sig;
+      const el = document.createElement("div"); el.className = "ov"; el.style.cssText = `visibility:hidden;left:0;top:0;width:${(G.W - 12).toFixed(0)}px;`; $("bOv").appendChild(el);
+      topHs = ST.map((s, i) => { const o = ovFor(i).find(x => x.place === "top"); if(!o) return 0; el.innerHTML = o.html; return el.offsetHeight + G.u * .7; });
+      el.remove();
+    }
+    return topHs[k] || 0;
+  }
+  function resFor(k){
+    return { top:0, right:0, bot:0 }; const r = {};
+    if(G.wide){ r.right = G.cw + G.u * .9; return r; }
+    const side = ovFor(k).find(o => o.place === "side");
+    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    else r.top = topRes(k);
+    return r;
+  }
+
+  const stopLive = () => {}, draw = () => HOOK.redraw(), atRest = () => true, wake = () => {}; let qKey = 0;
+  const setChips = sp => { chips = chipsOf(sp); };
+  const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+
+
+  /* ================= relate/graph.js: axes, lines, steps and the record table (shared by the Linear and Non-linear series) =================
+     A plot is a box on the board (px) and a window on the graph (units). Its height lines up with whatever stands beside it. */
+  function plotF(box, win){
+    const sx = box.w / (win.x1 - win.x0), sy = box.h / (win.y1 - win.y0);
+    const X = x => box.x + (x - win.x0) * sx, Y = y => box.y + box.h - (y - win.y0) * sy;
+    return Object.assign({}, box, win, { sx, sy, X, Y, P:p => [X(p[0]), Y(p[1])], ix:px => win.x0 + (px - box.x) / sx, iy:py => win.y0 + (box.y + box.h - py) / sy, R:box.x + box.w, B:box.y + box.h });
+  }
+  /* between two plots: the box and the window both glide */
+  const mixF = (A, B, e) => plotF({ x:lerp(A.x, B.x, e), y:lerp(A.y, B.y, e), w:lerp(A.w, B.w, e), h:lerp(A.h, B.h, e) }, { x0:lerp(A.x0, B.x0, e), x1:lerp(A.x1, B.x1, e), y0:lerp(A.y0, B.y0, e), y1:lerp(A.y1, B.y1, e) });
+  const STEPL = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  /* the smallest step whose numbers are at least minPx apart; only = the steps allowed (minutes: 5, 10, 15, 30, 60) */
+  const stepFor = (per, minPx, only) => (only || STEPL).find(s => s * per >= minPx - 1e-9) || (only || STEPL)[(only || STEPL).length - 1];
+  const ticks = (lo, hi, st) => { const a = []; for(let i = Math.ceil(lo / st - 1e-9); i * st <= hi + 1e-9; i++) a.push(r6(i * st)); return a; };
+  /* the axes: o = { xg, yg grid steps, xl, yl number steps (0 = none), xf, yf number → words, xt, yt titles, ytx where the upright title starts,
+     gx how much of the time axis has been drawn (0 to 1), gy, o opacity, key }. If the window goes below 0, the axis crosses inside it. */
+  function axesS(sp, F, o){
+    const u = G.u, fs = o.fs || u * .82, key = o.key || "", gx = o.gx == null ? 1 : o.gx, gyo = (o.gy == null ? 1 : o.gy).toFixed(2), R = lerp(F.x, F.R, gx), op = o.o == null ? 1 : o.o, by = F.y0 < -1e-9 ? F.Y(0) : F.B, bx = F.x0 < -1e-9 ? F.X(0) : F.x, inX = by < F.B - 1, inY = bx > F.x + 1, list = []; let h = "";
+    const num = (x, y, a, w, halo) => { list.push({ x, y, a, h:w, halo }); };
+    if(gx > .002){
+      let m = "";
+      ticks(F.x0, F.x1, o.xg).forEach(x => { if(F.X(x) <= R + .5) m += `M${f1(F.X(x))} ${f1(F.y)}V${f1(F.B)}`; });
+      ticks(F.y0, F.y1, o.yg).forEach(y => { m += `M${f1(F.x)} ${f1(F.Y(y))}H${f1(R)}`; });
+      h += `<path d="${m}" stroke="${COL.grid}" stroke-width="1" fill="none"/>`;
+      if(o.xl) ticks(F.x0, F.x1, o.xl).forEach(x => { const px = F.X(x); if(px <= R + .5 && !((o.x0off || inX || inY) && x === 0)) num(px, by + fs * 1.2, "middle", o.xf ? o.xf(x) : vs(x), inX); });
+      h += `<path d="M${f1(F.x)} ${f1(by)}H${f1(R + u * .55 * gx)}" stroke="${COL.line}" stroke-width="2" stroke-linecap="round"/>`;
+      if(gx > .98) h += `<path d="M${f1(F.R + u * .85)} ${f1(by)}l${f1(-u * .42)} ${f1(-u * .22)}v${f1(u * .44)}z" fill="${COL.line}"/>`;
+    }
+    if(o.gy !== 0){
+      if(o.yl) ticks(F.y0, F.y1, o.yl).forEach(y => { if(y === 0 && (o.y0off || inY)) return; num(bx - u * .4, F.Y(y) + fs * .34, "end", o.yf ? o.yf(y) : vs(y), true); });
+      h += `<path d="M${f1(bx)} ${f1(F.B)}V${f1(F.y - u * .3)}" stroke="${COL.line}" stroke-width="2" stroke-linecap="round" opacity="${gyo}"/>`;
+      h += `<path d="M${f1(bx)} ${f1(F.y - u * .62)}l${f1(-u * .22)} ${f1(u * .42)}h${f1(u * .44)}z" fill="${COL.line}" opacity="${gyo}"/>`;
+    }
+    sp.push(rawS("axes" + key, h, { z:0, o:op }), { t:"nums", k:"nums" + key, list, fs, o:op, z:0 });
+    const ts = o.ts || Math.min(u * .84, 17);
+    if(o.xt) sp.push(txS("xt" + key, (F.x + F.R) / 2, F.B + (inX ? fs * .3 : fs * 1.2) + ts * 1.42 + u * .22, o.xt, { cls:"ui", fs:ts, c:o.xc || COL.line, o:op * seg(gx, .4, 1), fix:true, z:2 }));
+    if(o.yt) sp.push(txS("yt" + key, o.ytx == null ? F.x - u * .3 : o.ytx, F.y - u * .95, o.yt, { cls:"ui", fs:ts, c:o.yc || COL.line, a:"start", o:op * (o.gy == null ? 1 : o.gy), fix:true, z:2 }));
+  }
+  /* how wide the numbers up the side are */
+  const sideW = (y0, y1, yl, yf, fs) => Math.max(0, ...ticks(y0, y1, yl).map(y => txW(yf ? yf(y) : vs(y), fs || G.u * .82)));
+  /* a friendly step so that there are at most n squares: 1, 2, 5, 10, … */
+  const stepMax = (range, n) => STEPL.find(s => range / s <= n + 1e-9) || STEPL[STEPL.length - 1];
+  /* points along a function (or the corners of a broken line), as board points */
+  const alongF = (F, f, a, b, n) => { const P = []; for(let i = 0; i <= n; i++){ const x = lerp(a, b, i / n); P.push(F.P([x, f(x)])); } return P; };
+  /* across, then up (or down): the step from one point to the next. o = { ax, ay words, c, o, fill, lx where the words go } */
+  function stepS(sp, key, F, p, q, o){
+    o = o || {}; if(o.ax && o.ay != null && Math.abs(q[1] - p[1]) < 1e-9) o = Object.assign({}, o, { ax:`${o.ax}, ${o.ay}`, ay:null });   /* no rise: both on one label */
+    const u = G.u, A = F.P(p), C = F.P([q[0], p[1]]), B = F.P(q), c = o.c || COL.step, op = o.o == null ? 1 : o.o, fs = o.fs || u * .9, up = q[1] >= p[1];
+    if(o.fill !== false && Math.abs(q[1] - p[1]) > 1e-9) sp.push(pgS(key + "f", [A, C, B], { fill:c === COL.step ? COL.stepF : c + "24", o:op, z:1 }));
+    sp.push(lnS(key + "x", A, C, c, { sw:o.sw || 2.2, o:op, z:2 })); if(Math.abs(q[1] - p[1]) > 1e-9) sp.push(lnS(key + "y", C, B, c, { sw:o.sw || 2.2, o:op, z:2 }));
+    /* the across label of a step that sits on the axis goes over the axis numbers, on its own little label */
+    if(o.ax && up && Math.abs(A[1] - (F.y0 < 0 ? F.Y(0) : F.B)) < 2) sp.push(txS(key + "a", (A[0] + C[0]) / 2, A[1] + u * 1.02, o.ax, { fs, c, o:op, bg:c === COL.step ? "#ffedd5" : "#f1f5f9", own:true, fix:true, z:4 }));
+    else if(o.ax) sp.push(txS(key + "a", (A[0] + C[0]) / 2, up ? A[1] + fs * 1.02 : A[1] - fs * .42, o.ax, { fs, c, o:op, pri:o.pri || 4, alts:[{ x:(A[0] + C[0]) / 2, y:up ? A[1] - fs * .4 : A[1] + fs * 1.02 }, { x:(A[0] + C[0]) / 2, y:up ? A[1] + fs * 2.1 : A[1] - fs * 1.5 }, { x:(A[0] + C[0]) / 2, y:up ? A[1] - fs * 1.5 : A[1] + fs * 2.1 }] }));
+    if(o.ay != null){ const w = txW(o.ay, fs), y = (C[1] + B[1]) / 2 + fs * .34; sp.push(txS(key + "b", C[0] + w / 2 + fs * .42, y, o.ay, { fs, c, o:op, pri:o.pri || 4, alts:[{ x:C[0] - w / 2 - fs * .42, y }, { x:C[0] + w / 2 + fs * .42, y:y - fs * 1.1 }, { x:C[0] + w / 2 + fs * .42, y:y + fs * 1.1 }, { x:B[0] - w / 2 - fs * .3, y:B[1] - fs * .55 }, { x:C[0] - w / 2 - fs * .42, y:y + fs * 1.6 }, { x:C[0] + w / 2 + fs * .42, y:Math.min(A[1], B[1]) - fs * 1.1 }, { x:C[0], y:Math.min(A[1], B[1]) - fs * .75 }, { x:C[0], y:Math.max(A[1], B[1]) + fs * 1.25 }, { x:C[0] - w / 2 - fs * 1.5, y:y - fs * .3, pen:4 }, { x:C[0] - w / 2 - fs * 2.2, y, pen:6 }] })); }
+  }
+  /* a number picked out on the upright axis, as a pill: a line running into a plain 2 could be read as −2 */
+  function ynumS(sp, F, y, tx, c, o){
+    const u = G.u, fs = u * .86, w = txW(tx, fs, "ui");
+    sp.push(txS("ynum", (F.x0 < -1e-9 ? F.X(0) : F.x) - u * .66 - w / 2, F.Y(y) + fs * .35, tx, Object.assign({ fs, c:"#fff", bg:c, own:true, fix:true, z:4, cls:"ui" }, o)));
+  }
+  /* a marker to drag along the axis below a graph: a pill with its value, pointing at the axis */
+  function pillS(sp, key, x, y, tx, c, up){   /* up: the marker sits above the axis and points down at it */
+    const u = G.u, fs = u * .92, w = txW(tx, fs, "ui") + u * 2.1, h = u * 1.36, t = up ? y - u * .24 - h : y + u * .24, px = clamp(x, w / 2 + 3, G.W - w / 2 - 3), m = t + h / 2, a = u * .24, ar = (z, d) => `M${f1(z + d * a * .5)} ${f1(m - a)}L${f1(z - d * a * .7)} ${f1(m)}L${f1(z + d * a * .5)} ${f1(m + a)}`;
+    sp.push(rawS(key, `<path d="M${f1(x)} ${f1(y + (up ? u * .06 : -u * .06))}l${f1(u * .34)} ${f1(up ? -u * .42 : u * .42)}h${f1(-u * .68)}z" fill="${c}"/><rect x="${f1(px - w / 2)}" y="${f1(t)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="${c}" stroke="#fff" stroke-width="2"/><path d="${ar(px - w / 2 + u * .55, 1)}${ar(px + w / 2 - u * .55, -1)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><text x="${f1(px)}" y="${f1(m + fs * .35)}" font-size="${f1(fs)}" text-anchor="middle" class="ui" fill="#fff">${esc(tx)}</text>`, { z:4, hide:{ x0:px - w / 2 - 3, x1:px + w / 2 + 3, y0:t, y1:t + h } }));
+  }
+  /* a small graph with no numbers, for choosing: o = { win:[x1, y1], lines:[{ pts | f, a, b, c, dash }], extra } in graph units */
+  function miniGraph(o){
+    const W = 134, H = 88, l = 22, r = 8, t = 9, b = 12, X = x => l + (W - l - r) * x / o.win[0], Y = y => H - b - (H - t - b) * y / o.win[1], p1 = v => v.toFixed(1);
+    let h = `<path d="M${l} ${t - 4}V${H - b}H${W - r + 4}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    (o.lines || []).forEach(L => {
+      const P = L.pts || (() => { const a = []; for(let i = 0; i <= 30; i++){ const x = lerp(L.a, L.b, i / 30); a.push([x, L.f(x)]); } return a; })();
+      h += `<polyline points="${P.map(p => p1(X(p[0])) + "," + p1(Y(p[1]))).join(" ")}" fill="none" stroke="${L.c || "#334155"}" stroke-width="${L.sw || 3.2}" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`;
+      if(L.arrow){ const q = P[P.length - 1], p = P[P.length - 2], a = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0])), z = 6; h += `<path d="M${p1(X(q[0]) + Math.cos(a) * 3)} ${p1(Y(q[1]) + Math.sin(a) * 3)}L${p1(X(q[0]) - Math.cos(a - .5) * z)} ${p1(Y(q[1]) - Math.sin(a - .5) * z)}L${p1(X(q[0]) - Math.cos(a + .5) * z)} ${p1(Y(q[1]) - Math.sin(a + .5) * z)}Z" fill="${L.c || "#334155"}"/>`; }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${h}${o.extra ? o.extra(X, Y) : ""}</svg>`;
+  }
+  /* the record: rows [x, y], the step from each row to the next written between them. o = { hx, hy heads, upto rows shown, on the row lit, st step → words or null, z a step of nothing is grey } */
+  function recTable(rows, o){
+    const n = o.upto == null ? rows.length : o.upto;
+    return `<table class="rec"><tr><th>${o.hx}</th><th>${o.hy}</th><th></th></tr>` + rows.map((r, i) => {
+      const st = i && o.st ? o.st(r, rows[i - 1], i) : null;
+      return `<tr class="${i >= n ? "off" : i === o.on ? "on" : ""}"><td>${r[2] != null ? r[2] : vs(r[0])}</td><td class="${i === 0 && o.start ? "s0" : ""}">${r[3] != null ? r[3] : vs(r[1])}</td><td class="st">${st ? `<span class="${st.z ? "z" : ""}">${st.h}</span>` : ""}</td></tr>`;
+    }).join("") + `</table>`;
+  }
+  /* a graph for the question card: o = { W, H, win:[x0, x1, y0, y1], xg, yg, xl, yl, xf, yf, xt, yt, lines:[{ pts | f, a, b, c, dash, sw }], dots:[[x, y, colour]], extra(X, Y), alt } */
+  function cardGraph(o){
+    const W = o.W || 460, H = o.H || 236, [x0, x1, y0, y1] = o.win, yf = o.yf || (v => vs(v)), xf = o.xf || (v => vs(v)), fs = 12.5, lab = Math.max(1, ...ticks(y0, y1, o.yl || o.yg).map(y => String(yf(y)).length)), l = 14 + lab * 7.6, t = o.yt ? 30 : 12, r = 16, b = o.xt ? 42 : 26;
+    const X = x => l + (x - x0) / (x1 - x0) * (W - l - r), Y = y => H - b - (y - y0) / (y1 - y0) * (H - t - b), p1 = v => v.toFixed(1), tx = (x, y, a, s, c, z) => `<text x="${p1(x)}" y="${p1(y)}" font-size="${z || fs}" text-anchor="${a}" fill="${c || "#64748b"}">${s}</text>`; let h = "", m = "";
+    ticks(x0, x1, o.xg).forEach(x => { m += `M${p1(X(x))} ${p1(Y(y0))}V${p1(Y(y1))}`; }); ticks(y0, y1, o.yg).forEach(y => { m += `M${p1(X(x0))} ${p1(Y(y))}H${p1(X(x1))}`; });
+    h += `<path d="${m}" stroke="#e2e8f0" fill="none"/>`; ticks(x0, x1, o.xl || o.xg).forEach(x => { h += tx(X(x), Y(y0) + 17, "middle", xf(x)); }); ticks(y0, y1, o.yl || o.yg).forEach(y => { h += tx(X(x0) - 7, Y(y) + 4.4, "end", yf(y)); });
+    h += `<path d="M${p1(X(x0))} ${p1(Y(y1) - 5)}V${p1(Y(y0))}H${p1(X(x1) + 7)}" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`;
+    (o.lines || []).forEach(L => { const P = L.pts || Array.from({ length:49 }, (_, i) => { const x = lerp(L.a == null ? x0 : L.a, L.b == null ? x1 : L.b, i / 48); return [x, L.f(x)]; }); h += `<polyline points="${P.map(p => p1(X(p[0])) + "," + p1(Y(p[1]))).join(" ")}" fill="none" stroke="${L.c || "#334155"}" stroke-width="${L.sw || 3.8}" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`; });
+    (o.dots || []).forEach(d => { h += `<circle cx="${p1(X(d[0]))}" cy="${p1(Y(d[1]))}" r="${d[3] || 5}" fill="${d[2]}" stroke="#fff" stroke-width="1.6"/>`; });
+    if(o.xt) h += tx((X(x0) + X(x1)) / 2, H - 5, "middle", o.xt, "#334155", 13.5); if(o.yt) h += tx(4, 14, "start", o.yt, "#334155", 13.5);
+    if(o.extra) h += o.extra(X, Y);
+    return `<svg class="qFig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt || "A graph"}">${h}</svg>`;
+  }
+
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  function stepsFor(add, q, R, set){
+    if(q.tab === 1) stepsWalk(add, q, R, set);
+    else if(q.tab === 2) (q.kind === "can" ? stepsCan : stepsMatch)(add, q, R, set);
+    else if(q.tab === 3) (q.kind === "two" ? stepsPair : q.kind === "real" ? stepsReal : stepsTrip)(add, q, R, set);
+    else if(q.tab === 4) (q.kind === "which" ? stepsWhich : stepsFill)(add, q, R, set);
+    else (q.kind === "two" ? stepsTwo : q.kind === "tax" ? stepsTax : stepsRate)(add, q, R, set);
+  }
+  const SPD = 560;   /* milliseconds of film for each second of a walk */
+  const T_ = (v, per) => `<b class="cT">${v}</b>${per ? " " + per : ""}`;
+
+  /* ---------------- tab 1: the walk, then its graph ---------------- */
+  function stepsWalk(add, q, R, set){
+    const who = q.who, P = R.parts, n = P.length, go = p => p.v > 0 ? "away" : p.v < 0 ? "back" : "stop";
+    add("see", "The walk, from above", `Watch ${who} on the street. Two things are changing. What are they?`, { dur:R.T * SPD + 500, lin:.05, side:storyCard });
+    if(set.pred) add("pred", "Predict", `Which graph will show how far ${who} is from home as time goes by? Choose before it is drawn.`, { ask:{ q:"Which graph will it be?", hold:true, ok:"right", opts:R.opts.map(o => [o.id, "", miniGraph(o)]) }, w:[SENT("Two things change: the time, and the distance from home.", { until:"p0" })] });
+    add("turn", "Turn the street on its end", `Home is at the bottom now, so higher up means further from home. Time runs across: one square for each second.`, { dur:2300, say:"Up the side: how far from home. Along the bottom: how much time has gone by." });
+    if(q.curve){
+      const grow = q.curve === "fast";
+      add("p0", grow ? "Faster and faster" : "Slower and slower", grow ? `Each step up is bigger than the one before: +1, then +3, then +5. The line bends upwards.` : `Each step up is smaller than the one before: +5, then +3, then +1. The line flattens out.`, { dur:R.T * SPD * 1.5, lin:true, side:storyCard, w:[recW(), SENT(grow ? "Same time each step, but a bigger distance: getting faster." : "Same time each step, but a smaller distance: getting slower.", { end:true, until:"live" })] });
+      add("say", "What the graph says", `Where the line is steepest, ${who} is moving fastest.`, { side:sayCard });
+      add("when", `When is ${who} fastest?`, `Look for the steepest part of the line, not the highest.`, { ask:{ q:`When is ${who} moving fastest?`, ok:grow ? "end" : "start", opts:[["start", "at the start"], ["mid", "in the middle"], ["end", "at the end"], ["same", "the same all the way"]], why:{ start:grow ? "The line is nearly flat at the start: slow." : "Yes: the line is steepest at the start.", mid:grow ? "It is steeper still at the end." : "It was steeper at the start.", end:grow ? "Yes: the line is steepest at the end." : "The line is nearly flat at the end: slow. It is high there, but high means far from home, not fast.", same:"The same speed all the way would be a straight line." } } });
+    } else {
+      P.forEach((p, i) => {
+        const g = go(p), prev = i && P[i - 1], v = Math.abs(p.v), num = n === 1 ? "" : `Part ${i + 1}: `;
+        const t = num + (n === 1 ? (g === "away" ? "walking away" : "walking home") : g === "away" ? (i ? "further away" : "away from home") : g === "stop" ? "standing still" : "back towards home");
+        const tip = g === "stop" ? `Time goes on, but the distance stays the same: +0 each second. The line goes straight across.`
+          : g === "back" ? `Each second ${who} is ${v} m closer to home, so the line comes down ${v} m each second.`
+          : prev && prev.v > 0 ? `Now ${v} m each second instead of ${prev.v} m: the line is ${v > prev.v ? "steeper" : "less steep"}.`
+          : `Stand up the distance after each second. Each one is ${v} m taller than the one before, so the tops make a straight line.`;
+        const sec = `${i === 0 ? "First" : i === n - 1 ? "Last" : "Next"} ${p.d === 1 ? "second" : SEC(p.d)}`;
+        add("p" + i, cap(t), tip, { dur:p.d * SPD + 200, lin:.08, side:storyCard, part:i, w:(i === 0 ? [recW()] : []).concat([SENT(`${n === 1 ? "Every second" : sec}: <span class="cStep">${g === "stop" ? "+0" : signed(p.v)} m${n === 1 ? "" : " each second"}</span>, ${g === "stop" ? "a flat line." : "a straight line " + (g === "back" ? "down." : "up.")}`, { end:true, until:"live" })]) });
+      });
+      add("say", "What the graph says", `Up is away from home, flat is standing still, down is coming back. The steeper the line, the faster the walk.`, { side:sayCard });
+      const w = whatIf(q); if(set.what && w){
+        add("if", "What if…?", `Picture the new line before it is drawn.`, { ask:{ q:`What if ${who} did part ${w.i + 1} at ${w.v2} m each second, not ${w.v} m?`.replace("did part 1 ", n === 1 ? "walked " : "did part 1 "), ok:w.v2 > w.v ? "steep" : "flat", opts:[["steep", "That line would be steeper"], ["flat", "That line would be less steep"], ["long", "Just as steep, but longer"], ["up", "Just as steep, but higher up"]], why:{ steep:w.v2 > w.v ? `Yes: up ${w.v2} m each second, not ${w.v} m.` : `Slower means fewer metres each second, so less steep.`, flat:w.v2 < w.v ? `Yes: only ${w.v2} m up each second.` : `Faster means more metres each second, so steeper.`, long:"The speed is how steep the line is, so a new speed changes the steepness.", up:`${who} starts from the same place, so the line starts in the same place.` } } });
+        add("ifs", w.v2 > w.v ? "Faster is steeper" : "Slower is less steep", `${w.v2} m each second instead of ${w.v} m: the same distance takes ${SEC(r6(w.dist / w.v2))} instead of ${SEC(w.d)}.`, { dur:1700, say:`Same start, same distance. ${w.v2 > w.v ? "Faster" : "Slower"} means ${w.v2 > w.v ? "steeper" : "less steep"}: the steepness of the line is the speed.` });
+      }
+    }
+    add("live", "Your turn", `Walk a graph of your own: move the walker to a starting place, press Go, then walk. Or set the speed.`, { side:liveCard, sideKey:"live" });
+  }
+  /* a different speed for the first moving part (away), whole numbers only */
+  function whatIf(q){
+    const F = walkFacts(q), i = F.parts.findIndex(p => p.v > 0); if(i < 0) return null;
+    const p = F.parts[i], v = p.v, d = p.p1 - p.p0, v2 = v === 1 ? 2 : 1;
+    return p.t0 + d / v2 > CLOCK ? null : { i, v, v2, d:p.d, dist:d, t0:p.t0, p0:p.p0, p1:p.p1 };
+  }
+
+  /* ---------------- tab 2: from the graph to the walk ---------------- */
+  function stepsMatch(add, q, R, set){
+    const who = q.who, P = R.parts, n = P.length, s0 = R.f(0), end = R.f(R.T);
+    const place = v => v === 0 ? "at home" : `${vs(v)} m from home`, W = v => v === 0 ? "stand still" : `walk ${v > 0 ? "away" : "back"} ${Math.abs(v) >= 3 ? "fast" : Math.abs(v) === 2 ? "quickly" : "slowly"}`;
+    const starts = [...new Set([s0, end, s0 === 0 ? 5 : 0, R.T <= STREET && isInt(R.T) ? R.T : 10, 10])].slice(0, 3);
+    add("start", "Where does the walk start?", `The left-hand end of the line is the start: 0 seconds.`, { ask:{ q:"Where does the walk start?", ok:String(s0), opts:starts.sort((a, b) => a - b).map(v => [String(v), place(v)]), why:Object.assign(Object.fromEntries(starts.map(v => [String(v), "Look at the left-hand end of the line, above 0 seconds."])), { [String(end)]:`That is where it ends, at ${vs(R.T)} seconds.` }, { [String(s0)]:`Yes: at 0 seconds the line is at ${vs(s0)} m.` }) }, w:[SENT(`Start ${place(s0)}.`, { gate:"start", until:"live" })] });
+    if(q.curve) add("q0", "What does the walker do?", `Is the line equally steep all the way along?`, { ask:{ q:"How would you walk this line?", ok:q.curve, opts:[["even", "away from home at a steady speed"], ["fast", "away from home, faster and faster"], ["slow", "away from home, slower and slower"], ["hill", "up a hill"]], why:{ even:"A steady speed would be a straight line.", fast:q.curve === "fast" ? "Yes: gentle at first, then steeper and steeper." : "This line is steepest at the start, not the end.", slow:q.curve === "slow" ? "Yes: steep at first, then nearly flat." : "This line is steepest at the end, not the start.", hill:"The graph isn’t a picture of the ground. Up means further from home." } }, w:[SENT(q.curve === "fast" ? "Walk away: slowly at first, then faster and faster." : "Walk away: quickly at first, then slower and slower.", { gate:"q0", until:"live" })] });
+    else P.forEach((p, i) => {
+      const v = p.v, alt = v === 0 ? [1, -1, 2] : [0, -v, Math.abs(v) === 1 ? 2 * Math.sign(v) : Math.sign(v)], lab = x => set.words === "num" ? `${W(x)}${x ? `, ${PACE(x)}` : ""}` : W(x);
+      const opts = [...new Set([v].concat(alt))].sort((a, b) => b - a), why = {};
+      opts.forEach(x => { why[x] = x === v ? (v ? `Yes: ${Math.abs(v)} m ${v > 0 ? "further from home" : "closer to home"} each second.` : "Yes: time goes by and the distance stays the same.") : x === 0 ? "Standing still is a flat line." : v === 0 ? "The line is flat here: the distance doesn’t change." : Math.sign(x) !== Math.sign(v) ? `The line goes ${v > 0 ? "up: further from home" : "down: closer to home"}.` : `Right way, wrong speed: count how far the line goes ${v > 0 ? "up" : "down"} in one second.`; });
+      add("q" + i, n === 1 ? "What does the walker do?" : `Part ${i + 1}`, `Go across one second. How far does the line go up or down?`, { part:i, ask:{ q:n === 1 ? "How would you walk this line?" : `How would you walk part ${i + 1}?`, ok:String(v), opts:opts.map(x => [String(x), lab(x)]), why }, w:[SENT(`${n > 1 ? `Part ${i + 1}: ` : ""}${v ? `${cap(W(v))}, <span class="cStep">${PACE(v)}</span>` : `${cap(W(v))}: <span class="cStep">+0</span>`}, for ${SEC(p.d)}.`, { gate:"q" + i, until:"live" })] });
+    });
+    add("live", "Now walk it", `Move the walker to the start, press Go, and keep your line on the dashed one.`, { side:liveCard, sideKey:"live", w:[recW()] });
+    add("best", "A perfect walk", `Watch the walker keep to the line.${n > 1 ? " Look at the moments where the speed changes." : ""}`, { dur:R.T * SPD * 1.25 + 300, lin:.05, side:storyCard });
+  }
+  function stepsCan(add, q, R, set){
+    add("can", "Which one is impossible?", `Three of these are walks. Nobody could walk the other one. Which is it, and why?`, { ask:{ q:"Which graph can nobody walk?", ok:String(R.bad), board:true, opts:R.L.map((x, i) => [String(i), `Graph ${"ABCD"[i]}`]), why:Object.fromEntries(R.L.map((x, i) => [String(i), x.no ? "Yes. Let’s see why." : `Someone could: a person who ${x.s}.`])) } });
+    add("why", "Where is the walker?", `Run a line up from ${vs(R.at)} seconds. It meets the graph in more than one place.`, { dur:2600, say:`At ${vs(R.at)} seconds the walker would be ${listAnd(R.ys.slice(0, 1).concat(R.ys.slice(-1)).map(y => vs(y, 1) + " m"))} from home at the same time.`, w:[SENT(`At ${vs(R.at)} seconds: ${listAnd(R.ys.map(y => vs(y, 1) + " m"))} from home?`)] });
+    add("rule", "One place at a time", `At any moment a walker is in one place, so a line straight up from the time axis meets the graph once.`, { say:"Slow, fast, still or back again: all fine. But never two places at one time, and never back in time.", w:[SENT("One moment, one place.", { ans:true })] });
+    add("live", "How steep can you go?", `Try to walk a line that goes straight up. How close can you get?`, { side:liveCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: a trip with units ---------------- */
+  const per60 = c => c.per === 60;
+  function speedW(c, p){
+    if(per60(c)){ const k = 60 / p.dt; return p.dt === 60 ? [{ h:tabX([[`60 min`, `${vs(Math.abs(p.dd))} km`]]) }] : [{ h:tabX([[`${vs(p.dt)} min`, `${vs(Math.abs(p.dd))} km`, isInt(k) ? `× ${vs(k)}` : `÷ ${vs(p.dt)}, × 60`], [`60 min`, `${vs(p.v)} km`]]) }]; }
+    const one = `1 ${c.ta}`; return [{ h:tabX(p.dt === 1 ? [[one, `${vs(Math.abs(p.dd))} ${c.da}`]] : [[`${vs(p.dt)} ${c.ta}`, `${vs(Math.abs(p.dd))} ${c.da}`, p.dt < 1 ? `× ${vs(1 / p.dt)}` : `÷ ${vs(p.dt)}`], [one, `${vs(p.v)} ${c.da}`]]) }];
+  }
+  const tabX = (rows, head) => `<table class="rtx">${head ? `<tr class="hd"><th>${head[0]}</th><th>${head[1]}</th></tr>` : ""}${rows.map((r, i) => `<tr><td>${NB(r[0])}</td><td>${NB(r[1])}</td>${rows[i][2] ? `<td class="ar" rowspan="2">${r[2]}</td>` : ""}</tr>`).join("")}</table>`;
+  const timeW = (c, v) => `${vs(v)} ${v === 1 ? c.tn.slice(0, -1) : c.tn}`;
+  const spd = (c, v) => `${vs(v)} ${c.su}`;
+  function stepsTrip(add, q, R, set){
+    const c = R.c, who = q.who, P = R.lines[0].parts, mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], long = mv.slice().sort((a, b) => b.dt - a.dt)[0], high = mv.slice().sort((a, b) => Math.max(b.d0, b.d1) - Math.max(a.d0, a.d1) || a.i - b.i)[0];
+    const still = P.find(p => !p.dir), home = P.find(p => p.dir < 0), A = axOf(R), un = v => `${vs(v)} ${c.da}`, tm = v => timeW(c, v), lone = mv.filter(p => p.v === top.v).length === 1;
+    add("axes", "Read the axes first", `Across is time, in ${c.tn}: one square is ${vs(A.xg)}. Up is the distance from home, in ${c.dn === "km" ? "kilometres" : "metres"}: one square is ${vs(A.yg)}.`, { say:`One square across: ${tm(A.xg)}. One square up: ${un(A.yg)}.` });
+    if(still) add("still", `What is happening in part ${still.n}?`, `The line goes across but not up or down. What is changing, and what isn’t?`, { ask:{ q:`What is ${who} doing in part ${still.n}?`, ok:"stop", opts:shuffle([["flat", c.flat], ["stop", "stopped"], ["even", `${c.ing} at a steady speed`]]), why:{ stop:`Yes: time goes by, and ${who} is still ${un(still.d0)} from home.`, flat:`A flat line isn’t a flat road. ${who} is still ${un(still.d0)} from home ${tm(still.dt)} later.`, even:`At a steady speed the distance would keep changing. Here it stays at ${un(still.d0)}.` } } });
+    if(mv.length > 1 && lone) add("fast", "Which part is fastest?", `Click the part of the graph where ${who} is going fastest.`, { ask:{ q:`Where is ${who} fastest?`, board:true, ok:top.n, opts:mv.map(p => [p.n, `Part ${p.n}`]), why:Object.fromEntries(mv.map(p => [p.n, p === top ? "Yes: the steepest part." : p === high ? "That part is the highest: the furthest from home. Fastest means steepest." : p === long ? "That part takes the longest. Fastest means steepest." : "Another part is steeper."])) } });
+    add("speed", `How fast is part ${top.n}?`, `Go across, then up: ${un(Math.abs(top.dd))} in ${tm(top.dt)}. ${per60(c) ? "How far would that be in 60 minutes?" : `How far is that in 1 ${c.tn.slice(0, -1)}?`}`, { stair:top.i, w:[SENT(`Part ${top.n}${mv.length > 1 && lone ? ", the steepest" : ""}`)].concat(speedW(c, top)).concat([{ h:`Speed ${NB(spd(c, top.v))}`, ans:true }]) });
+    if(home && home !== top) add("home", "Coming home", `Part ${home.n} goes down because ${who} is getting closer to home. It’s still a speed: ${un(Math.abs(home.dd))} in ${tm(home.dt)}.`, { stair:home.i, w:[SENT(`Part ${home.n}, coming home`)].concat(speedW(c, home)).concat([{ h:`Speed ${NB(spd(c, home.v))}`, ans:true }]) });
+    const tot = R.total, fin = P[P.length - 1].d1, opts = [...new Set([tot, R.D, fin])];
+    if(opts.length > 1 && tot !== fin) add("far", "How far altogether?", `Distance from home isn’t the same as distance travelled. Follow every part of the trip.`, { ask:{ q:`How far does ${who} ${c.vb} altogether?`, ok:String(tot), opts:opts.sort((a, b) => a - b).map(v => [String(v), un(v)]), why:{ [String(tot)]:`Yes: ${mv.map(p => vs(Math.abs(p.dd))).join(" + ")} = ${un(tot)}.`, [String(R.D)]:`That is the furthest ${who} gets from home.`, [String(fin)]:`That is how far from home ${who} is at the end.` } }, w:[SENT(() => `Altogether: ${mv.map(p => vs(Math.abs(p.dd))).join(" + ")} = ${un(tot)}`, { gate:"far" })] });
+    if(set.avg) add("avg", "Average speed", `Total distance, shared evenly over the total time, stops included: ${un(tot)} in ${tm(R.T)}.`, { w:[SENT("Average speed for the whole trip")].concat(speedW(c, { dt:R.T, dd:tot, v:tot / R.T * c.per })).concat([{ h:`Average ${NB(spd(c, tot / R.T * c.per))}`, ans:true }]) });
+    const h = whenLevel(R); if(h){ const ts = whenAt(R.lines[0], h); add("when", `When is ${who} ${un(h)} from home?`, `Run a line across at ${un(h)}. Every time it meets the graph, ${who} is ${un(h)} from home.`, { level:h, ask:{ q:`How many times is ${who} exactly ${un(h)} from home?`, ok:String(ts.length), opts:["1", "2", "3"].map(n => [n, n === "1" ? "once" : n === "2" ? "twice" : "3 times"]), why:Object.assign(Object.fromEntries(["1", "2", "3"].map(n => [n, +n < ts.length ? "Keep going across: the level line meets the graph again later." : "Count the places where the level line meets the graph."])), { [String(ts.length)]:`Yes: at ${listAnd(ts.map(t => vs(t)))} ${c.tn}.` }) } }); }
+    add("live", "Explore the trip", `Drag the marker along the time axis. Where is ${who}, and how fast?`, { side:tripCard, sideKey:"trip" });
+  }
+  /* a height that the graph reaches at friendly times, more than once if it can */
+  function whenLevel(R){
+    const A = axOf(R), L = R.lines[0], C = []; for(let d = A.yg; d < R.D; d += A.yg) C.push(r6(d));
+    const ok = C.map(d => ({ d, t:whenAt(L, d) })).filter(x => x.t.length > 1 && x.t.length < 4 && x.t.every(t => isInt(t / (R.c.tn === "hours" ? .25 : 1))) && !L.parts.some(p => !p.dir && Math.abs(p.d0 - x.d) < 1e-9));
+    return ok.length ? ok[Math.floor(ok.length / 2)].d : null;
+  }
+  function stepsPair(add, q, R, set){
+    const c = R.c, [a, b] = q.who, [La, Lb] = R.lines, X = meetOf(R), same = q.way === "same", un = v => `${vs(v)} ${c.da}`, tm = v => timeW(c, v);
+    const pa = La.parts.find(p => p.dir), pb = Lb.parts.find(p => p.dir), quick = pa.v > pb.v ? a : b;
+    if(same) add("first", "Who leaves first?", `A flat line at 0 ${c.da} means still at home.`, { ask:{ q:"Who leaves home first?", ok:"a", opts:[["a", a], ["b", b], ["s", "They leave together"]], why:{ a:`Yes: ${a}’s line goes up straight away. ${b} is still at home for ${tm(pb.t0)}.`, b:`${b}’s line stays at 0 until ${tm(pb.t0)}.`, s:`${b}’s line stays at 0 until ${tm(pb.t0)}.` } } });
+    else add("first", "Where do they start?", `Look at 0 ${c.tn}: one line starts at the bottom, the other at the top.`, { ask:{ q:`Where does ${b} start?`, ok:"far", opts:[["home", "at home"], ["far", `at ${q.to[0]}`], ["mid", "halfway"]], why:{ far:`Yes: ${un(q.D)} from home, then closer and closer.`, home:`${b}’s line starts at ${un(q.D)}.`, mid:`${b}’s line starts at ${un(q.D)}, the whole way.` } } });
+    add("quick", "Who is faster?", `Compare how steep the two lines are, not how high they reach.`, { ask:{ q:"Who travels faster?", ok:quick === a ? "a" : "b", opts:[["a", a], ["b", b], ["s", "The same speed"]], why:{ a:quick === a ? `Yes: ${a}’s line is steeper.` : `${b}’s line is steeper.`, b:quick === b ? `Yes: ${b}’s line is steeper${same ? "" : ", even though it goes down"}.` : `${a}’s line is steeper.`, s:"One line is steeper than the other." } }, w:[SENT(a)].concat(speedW(c, pa)).concat([SENT(b)]).concat(speedW(c, pb)).map(x => Object.assign(x, { gate:"quick" })) });
+    add("meet", "Where the lines cross", `One point on both lines: the same time and the same distance from home.`, { ask:{ q:"What happens where the lines cross?", ok:"same", opts:shuffle([["same", same ? `${b} catches up with ${a}` : "They pass each other"], ["speed", "They are going at the same speed"], ["road", "Their roads cross there"]]), why:{ same:`Yes: at ${tm(X[0])} they are both ${un(X[1])} from home.`, speed:"The same speed would be equally steep. Here the lines cross because one is steeper.", road:"It’s one road. The graph isn’t a map: they are at the same place at the same time." } }, w:[SENT(`They meet at ${tm(X[0])}, ${un(X[1])} from home.`, { gate:"meet", ans:true })] });
+    add("live", "Explore the trips", `Drag the marker along the time axis. How far apart are they?`, { side:tripCard, sideKey:"trip" });
+  }
+  function stepsReal(add, q, R, set){
+    add("axes", "A real run", `Usain Bolt’s 100 m world record, Berlin 2009. Every dot is a real time: one for each 10 m.`, { dur:6400, lin:.04, say:"Across: seconds since the gun. Up: metres from the start line.", w:[recW()] });
+    add("even", "Is it a straight line?", `Lay a ruler along the graph in your mind. Is he running at the same speed all the way?`, { ask:{ q:"Is his speed the same all the way?", ok:"slow", opts:[["yes", "Yes, it’s one straight line"], ["slow", "Slower at the start, then nearly steady"], ["tired", "Fast at the start, then slower and slower"]], why:{ yes:"Look at the first 10 m: it takes nearly 2 seconds.", slow:"Yes: the line curves at the start, then it is very nearly straight.", tired:"The first 10 m takes the longest, so the start is his slowest part." } } });
+    add("ten", "The same 10 m, again and again", `Every step up is 10 m. The first takes 1.89 s; from 60 m to 70 m takes only 0.81 s. Less time for the same distance is faster, and steeper.`, { stair:"bolt" });
+    add("avg", "Average speed", `100 m in 9.58 s. A straight line from start to finish is a runner who keeps the average speed all the way.`, { w:[{ h:tabX([["9.58 s", "100 m", "÷ 9.58"], ["1 s", `${vs(100 / 9.58, 1)} m`]]), after:true }, { h:`Average ${NB(vs(100 / 9.58, 1) + " m/s")}`, ans:true }, SENT(`60 m to 70 m: 10 ÷ 0.81 = ${vs(10 / .81, 1)} m each second, about ${vs(10 / .81 * 3.6, 0)} km/h.`)] });
+    add("live", "Explore the run", `Drag the marker. The purple runner keeps the average speed all the way. When does Bolt start to catch up?`, { side:tripCard, sideKey:"trip" });
+  }
+
+  /* ---------------- tab 4: water at a steady rate ---------------- */
+  function stepsFill(add, q, R, set){
+    const g = q.g, own = g === "own", nm = own ? "your glass" : GLASS[g].n, FS = clamp(6200 / R.T, 420, 900);
+    if(set.pred) add("pred", "Predict", `The tap runs steadily: the same amount of water every second. How will the height of the water change?`, { ask:{ q:"Which graph will it be?", hold:true, ok:"right", opts:R.opts.map(o => [o.id, "", miniGraph(o)]) } });
+    add("fill", "Turn on the tap", `Every second adds the same amount of water. Watch the height of each second’s slice.`, { dur:R.T * FS + 300, lin:.05, side:fillCard, w:[recW()] });
+    if(R.line) add("same", "The same step every second", `The sides are straight, so every second’s water is a slice of the same height: ${vs(R.hs[1])} cm.`, { side:fillSay, w:[SENT(`<span class="cStep">+${vs(R.hs[1])} cm</span> every second: a straight line.`, { until:"live" })] });
+    else {
+      add("slice", "What stays the same?", `Look at the slices in the glass. Each one is a second’s water.`, { ask:{ q:"What is the same about every slice?", ok:"vol", opts:[["high", "its height"], ["vol", "how much water it holds"], ["wide", "its width"]], why:{ vol:"Yes: the tap adds the same amount every second.", high:"Look at the glass: some slices are taller than others.", wide:"Look at the glass: some slices are wider than others." } } });
+      add("why", "Why that shape?", fillWords(g) || "Where the glass is narrow, each slice is taller, so the graph is steeper.", { side:fillSay, w:[SENT(R.jump ? `Two straight parts: <span class="cStep">+${vs(R.hs[1])}</span> and <span class="cStep">+${vs(r6(R.hs[R.T] - R.hs[R.T - 1]))}</span> cm each second.` : `The step changes every second, so the line bends.`, { until:"live" })] });
+    }
+    if(g === "cone") add("half", "Half as deep", `The cone takes ${R.T} seconds to fill. After how many seconds is it half as deep?`, { ask:{ q:"When is the water half as deep as the cone?", ok:"1", opts:[["4", "at 4 seconds"], ["2", "at 2 seconds"], ["1", "at 1 second"]], why:{ 1:"Yes: after 1 of the 8 seconds. A cone filled to half its height holds only an eighth of the water.", 2:"Sooner than that: look at the height after 1 second.", 4:"Half the time isn’t half the height here: the bottom of the cone is so narrow that it fills in a moment." } } });
+    add("live", "Shape your own glass", `Drag the sides of the glass. What happens to the graph?`, { side:shapeCard, sideKey:"shape" });
+  }
+  /* the same question with another glass in it (a glass of two widths keeps the widths turned round) */
+  const gz = (q, g) => g === "two" || g === "owt" ? { g, T:q.T, k:q.k || 2, h1:q.h1 ? (q.g === g ? q.h1 : GH - q.h1) : 6 } : { g, T:q.T };
+  function stepsWhich(add, q, R, set){
+    add("which", "Which glass is it?", `Where is the graph steep? There the water rises quickly. What does that say about the glass?`, { ask:{ q:"Which glass has this graph?", ok:q.g, opts:q.opts.map(g => [g, GLASS[g].s, glassMini(gz(q, g))]), why:Object.fromEntries(q.opts.map(g => [g, g === q.g ? "Yes. Now fill it and see." : fillWhy[g]])) } });
+    add("fill", "Fill it and see", `The same amount of water every second. Does the graph follow the line?`, { dur:R.T * clamp(6200 / R.T, 420, 900) + 300, lin:.05, side:fillCard, w:[recW()] });
+    add("why", "Why that glass?", fillWords(q.g), { side:fillSay });
+    add("live", "Shape your own glass", `Drag the sides of the glass. What happens to the graph?`, { side:shapeCard, sideKey:"shape" });
+  }
+
+  /* ---------------- tab 5: what the steepness means ---------------- */
+  function stepsRate(add, q, R, set){
+    const s = R.s, m = Math.abs(R.m), n = q.n, dn = R.m < 0, y0 = R.f(0), Yv = v => rateY(s, v), each = perOne(s, R.m), start = R.c > 0, nx = rateX(s, n), chg = v => start || dn ? (dn ? MINUS : "+") + Yv(v) : Yv(v);   /* a change from a start value is written with its sign */
+    add("axes", "Which two things?", `Across is the ${s.x.n}${/^number of /.test(s.x.n) ? "" : `, in ${s.x.u}`}. Up is the ${s.y.n}${s.y.$ ? ", in dollars" : s.y.u === "%" ? ", as a percentage" : `, in ${s.y.ul || s.y.u}`}. What happens to one as the other goes up?`, { dur:3200, lin:.05, say:`As the ${s.x.n} goes up, the ${s.y.n} goes ${dn ? "down" : "up"}${start ? `. At the start it is ${Yv(R.c)}` : ""}.` });
+    add("tri", "Across, then " + (dn ? "down" : "up"), `Go across ${nx}. The line goes ${dn ? "down" : "up"} ${Yv(m * n)}.`, { say:`${cap(nx)}: ${dn ? "down" : "up"} ${Yv(m * n)}.`, w:[{ h:tabX([[rateX(s, n), chg(m * n)]]), until:"one" }] });
+    add("one", "For every 1", `Share it equally: ${Yv(m * n)} ÷ ${vs(n)} = ${Yv(m)}. A smaller triangle, the same shape, on the same line.`, { say:`${cap(each)}.`, w:[{ h:tabX([[rateX(s, n), chg(m * n), `÷ ${vs(n)}`], [rateX(s, 1), chg(m)]]) }, { h:`${chg(m)}<span class="un">for every ${s.x.one}</span>`, ans:true }] });
+    add("any", "Anywhere on the line", `Slide the triangle along, or make it bigger. It is always ${each}, because the line is straight.`, { say:"Any triangle on a straight line gives the same answer.", w:[SENT(() => { const a = anyTri(R); return `From ${vs(a[0])} to ${vs(a[1])}: ${Yv(m * (a[1] - a[0]))} ÷ ${vs(a[1] - a[0])} = ${Yv(m)}`; })] });
+    if(s.no) add("name", `What is the ${Yv(m)}?`, `It isn’t on either axis. It tells how one changes with the other.`, { ask:{ q:`What does the ${Yv(m)} for every ${s.x.one} tell us?`, ok:"is", opts:shuffle([["is", s.is]].concat(s.no.map((x, i) => ["n" + i, x]))), why:{ is:`Yes: ${each}. That is how steep the line is, with its units.`, n0:start ? `Read that from an axis. This is about every ${s.x.one}.` : `That would be read off the ${s.y.n} axis. This is about every ${s.x.one}.`, n1:`That is about the whole graph. This is about every ${s.x.one}.` } }, w:[SENT(() => `${cap(s.is)}: ${each}.`, { gate:"name", ans:true })] });
+    if(s.pic) add("pic", "Is this graph a picture?", `This graph really does look like the hill. Most graphs don’t look like the thing they are about. Why does this one?`, { ask:{ q:"Why does this graph look like the hill?", ok:"dist", opts:[["dist", "Both axes are distances"], ["all", "Graphs always look like the thing"], ["steep", "Because the track is steep"]], why:{ dist:"Yes: across is a distance along the ground and up is a height. When one axis is time, the graph can’t be a picture.", all:"A walk along a flat street doesn’t have a flat graph.", steep:"A steep graph can be about anything: pay, water, a heartbeat." } } });
+    if(s.up) add("steep", "A steeper line", `Keep the start. What would have to be different for the line to be steeper${dn ? " (falling faster)" : ""}?`, { ask:{ q:`A steeper line would mean…`, ok:"up", opts:shuffle([["up", s.up], ["wx", s.wx], ["st", "a different starting time"]]), why:{ up:"Yes: more for every 1 across.", wx:start && s.id === "phone" ? "That would move the start, not the steepness." : "That would only go further along the same line.", st:"That would move the line, not make it steeper." } } });
+    add("live", "Change the steepness", `Drag the end of the line. When is it flat? What would a line going the other way mean?`, { side:rateCard, sideKey:"rate" });
+  }
+  /* another triangle on the same line: from a to b */
+  function anyTri(R){ const X = R.X, st = X <= 3 ? .5 : 1, a = X <= 3 ? 1.5 : Math.max(2, Math.floor(X * .55)); return [a, Math.min(X, a + (X <= 3 ? 1.5 : X <= 6 ? 2 : 3))].map(v => Math.round(v / st) * st); }
+  function stepsTwo(add, q, R, set){
+    const s = R.s, A = q.first ? R.m : R.m2, B = q.first ? R.m2 : R.m, big = Math.abs(B) > Math.abs(A) ? "B" : "A", Yv = v => rateY(s, v);
+    add("look", "Which rate is bigger?", `Two graphs about the same two things. Which one has more ${s.y.n} for every ${s.x.one}?`, { ask:{ q:`Which has more ${s.y.n} for every ${s.x.one}?`, hold:true, ok:big, opts:[["A", "Graph A"], ["B", "Graph B"], ["n", "Can’t tell yet"]] } });
+    add("scale", "Read the scales", `Look up the side of each graph. A square on one isn’t worth the same as a square on the other.`, { side:twoCard, w:[] });
+    const N = twoN(R); add("each", "The same amount across", `Go across ${rateX(s, N)} on each graph. A goes up ${Yv(A * N)}; B goes up ${Yv(B * N)}. Share each one equally.`, { side:twoCard, w:[SENT(`Graph A: <span class="cStep">${perOne(s, A)}</span>`), SENT(`Graph B: <span class="cStep">${perOne(s, B)}</span>`)] });
+    add("same", "On the same axes", `Put both on one graph, and the steeper line is the one with more for every ${s.x.one}.`, { dur:2400, side:twoCard, w:[SENT(`Graph ${big} has the bigger rate.`, { ans:true })] });
+    add("live", "Stretch the scale", `Drag the numbers up or down the axis. The line looks steeper or flatter, but does the rate change?`, { side:scaleCard, sideKey:"scale" });
+  }
+  function stepsTax(add, q, R, set){
+    add("axes", "Tax and income", `Across is a year’s taxable income. Up is the tax to pay on it. Real rates for 2026–27 (no Medicare levy or offsets).`, { dur:3400, lin:.05, say:"Taxable income goes up, and so does the tax. Does it go up evenly?" });
+    add("half", "$50,000 a year", `Go across to $50,000 and up to the graph: the tax is $5,520.`, { dur:1500, say:"A taxable income of $50,000: $5,520 tax.", w:[{ h:tabX([["$50,000", "$5,520"]], ["income", "tax"]), until:"twice2" }] });
+    add("twice", "Twice the income", `If the graph were one straight line through zero, twice the income would be twice the tax.`, { ask:{ q:"What is the tax on $100,000?", hold:true, ok:"c", opts:[["a", "$5,520: the same"], ["b", "$11,040: twice as much"], ["c", "more than twice as much"]] } });
+    add("twice2", "Nearly four times the tax", `$100,000 pays $20,520. The line gets steeper as it goes, so doubling one doesn’t double the other.`, { dur:1700, side:taxSay, w:[{ h:tabX([["$50,000", "$5,520"], ["$100,000", "$20,520"]], ["income", "tax"]) }, SENT("Twice the income, nearly four times the tax.")] });
+    add("bits", "Three steepnesses", `Each piece is straight, with its own rate: cents of tax for every extra dollar.`, { dur:1500, say:"Nothing on the first $18,200, then 15c for every extra dollar, then 30c. The steepness is the tax on the next dollar.", w:[SENT(`To $18,200: <span class="cStep">0c for every $1</span>`), SENT(`To $45,000: <span class="cStep">15c for every extra $1</span>`), SENT(`To $135,000: <span class="cStep">30c for every extra $1</span>`)] });
+    add("live", "Explore the tax graph", `Drag the marker along the income axis. How much of the next dollar goes in tax?`, { side:taxCard, sideKey:"tax" });
+  }
+
+  /* =====================================================================
+     THE STREET AND THE WALK (tabs 1 and 2)
+     Seen from above, so nobody can take the street for a hill. In tab 1 it lies flat, then turns on its end and becomes the
+     distance axis: the walker and the pen are always at the same height, and each second's distance is stood up beside the last.
+     ===================================================================== */
+  /* the little walker, from above: p, heading in degrees (0 = right, 90 = up the board), legs, size */
+  function walkerSvg(p, h, ph, s, col, edge){
+    const sw = Math.sin(ph * Math.PI * 2) * .3 * s, v = f1;
+    return `<g transform="translate(${v(p[0])} ${v(p[1])}) rotate(${(-h).toFixed(1)})">` +
+      `<ellipse cx="${v(s * .1 + sw)}" cy="${v(-.26 * s)}" rx="${v(.3 * s)}" ry="${v(.15 * s)}" fill="#334155"/><ellipse cx="${v(s * .1 - sw)}" cy="${v(.26 * s)}" rx="${v(.3 * s)}" ry="${v(.15 * s)}" fill="#334155"/>` +
+      `<circle cx="${v(-sw * .7)}" cy="${v(-.64 * s)}" r="${v(.15 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1"/><circle cx="${v(sw * .7)}" cy="${v(.64 * s)}" r="${v(.15 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1"/>` +
+      `<ellipse cx="0" cy="0" rx="${v(.36 * s)}" ry="${v(.6 * s)}" fill="${col || "#14b8a6"}" stroke="${edge || "#0f766e"}" stroke-width="1.6"/>` +
+      `<circle cx="${v(.06 * s)}" cy="0" r="${v(.34 * s)}" fill="#f1c7a0" stroke="#c48a5c" stroke-width="1.2"/>` +
+      `<path d="M${v(.06 * s)} ${v(-.34 * s)} A${v(.34 * s)} ${v(.34 * s)} 0 0 0 ${v(.06 * s)} ${v(.34 * s)} Q${v(-.08 * s)} 0 ${v(.06 * s)} ${v(-.34 * s)}Z" fill="#7c4a24"/><circle cx="${v(.4 * s)}" cy="0" r="${v(.07 * s)}" fill="#c48a5c"/></g>`;
+  }
+  /* the street in a pose: { x, y where 0 m is, a how far it has turned (0 flat, 90 on its end), m pixels a metre, w width } */
+  const poseAt = (P, s, d) => { const a = P.a * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return [P.x + c * s * P.m + n * d, P.y - n * s * P.m + c * d]; };
+  function streetSvg(P){
+    const w = P.w, L = STREET * P.m, hs = Math.min(w * .82, P.m * 1.35), e = P.m * .55, v = f1; let h = "";
+    h += `<rect x="${v(-hs - 4)}" y="${v(-w / 2)}" width="${v(L + hs + 4 + e)}" height="${v(w)}" rx="${v(w * .1)}" fill="#dcf5e3"/>`;
+    h += `<rect x="${v(-hs * .3)}" y="${v(-w * .23)}" width="${v(L + hs * .3 + e)}" height="${v(w * .46)}" fill="#efe9dc"/>`;
+    for(let i = 1; i <= STREET; i++) h += `<path d="M${v(i * P.m)} ${v(-w * .23)}V${v(w * .23)}" stroke="#d3c7ae" stroke-width="1.6"/>`;
+    [[1.6, -1], [3.4, 1], [4.9, -1], [6.6, 1], [8.3, -1]].forEach(([s, d], i) => { const r = w * (.09 + (i % 2) * .015); h += `<circle cx="${v(s * P.m)}" cy="${v(d * w * .37)}" r="${v(r)}" fill="#6cc08b"/><circle cx="${v(s * P.m - r * .25)}" cy="${v(d * w * .37 - r * .25)}" r="${v(r * .55)}" fill="#8fd3a6"/>`; });
+    /* the house from above: a hipped roof, its front door at 0 m */
+    h += `<g stroke="#8a4b2f" stroke-width="1.3" stroke-linejoin="round"><rect x="${v(-hs)}" y="${v(-hs * .46)}" width="${v(hs)}" height="${v(hs * .92)}" fill="#d08763"/><path d="M${v(-hs)} ${v(-hs * .46)}L${v(-hs * .64)} 0L${v(-hs)} ${v(hs * .46)}M0 ${v(-hs * .46)}L${v(-hs * .36)} 0L0 ${v(hs * .46)}M${v(-hs * .64)} 0H${v(-hs * .36)}" fill="none"/></g>`;
+    h += `<path d="M0 ${v(-w * .5)}V${v(w * .5)}" stroke="${COL.start}" stroke-width="2.4"/>`;
+    return `<g transform="translate(${v(P.x)} ${v(P.y)}) rotate(${(-P.a).toFixed(2)})">${h}</g>`;
+  }
+  /* where everything goes when the street stands on its end */
+  function upLay(k){
+    const r = resFor(k), u = G.u, right = G.wide ? r.right : 0, w = clamp((G.W - right) * .125, 40, 96), x = u * .7 + w / 2, nx = x + w / 2 + u * 2.15, T = r.top + u * 2.3, B = G.H - r.bot - u * 2.9;
+    const F = plotF({ x:nx, y:T, w:Math.max(80, G.W - right - u * 1.5 - nx), h:Math.max(80, B - T) }, { x0:0, x1:S.R.X || CLOCK, y0:0, y1:STREET });
+    G.rc = { x0:4, x1:G.W - right - 4, y0:r.top + 2, y1:G.H - r.bot - 2 };
+    return { F, P:{ x, y:F.B, a:90, m:F.sy, w } };
+  }
+  function flatLay(k){
+    const r = resFor(k), u = G.u, right = G.wide ? r.right : 0, W = G.W - right, w = clamp(G.H * .235, 62, 170), hs = Math.min(w * .82, W / 9), m = (W - u * 2.4 - hs) / (STREET + .6), y = r.top + (G.H - r.top - r.bot) * .57;
+    return { x:u * 1.1 + hs, y, a:0, m, w };
+  }
+  const mixP = (A, B, e) => ({ x:lerp(A.x, B.x, e), y:lerp(A.y, B.y, e), a:lerp(A.a, B.a, e), m:lerp(A.m, B.m, seg(e, 0, .7)), w:lerp(A.w, B.w, e) });
+  /* the layout of a step while it plays */
+  function layNow(k, f){
+    const B = f(k); if(G.e >= 1 || k === 0) return B;
+    const A = f(k - 1), rc = G.rc, e = ST[k].lin ? ease(seg(G.e, 0, .1)) : G.e;
+    if(Math.abs(A.F.x - B.F.x) + Math.abs(A.F.y - B.F.y) + Math.abs(A.F.h - B.F.h) + Math.abs(A.F.w - B.F.w) < .5){ G.rc = rc; return B; }
+    G.rc = rc; return { F:mixF(A.F, B.F, e), P:mixP(A.P, B.P, e) };
+  }
+
+  /* the walker on the street at distance s; dir which way it faces; walked = metres walked so far (the legs) */
+  function walkerS(sp, P, s, dir, walked, o){
+    const size = clamp(P.w * .27, 11, 30); sp.push(rawS("walker", walkerSvg(poseAt(P, s, 0), P.a + (dir < 0 ? 180 : 0), walked * .8, size), Object.assign({ z:4 }, o || {})));
+  }
+  /* the metres along the street: they turn with it, and become the numbers on the axis */
+  function metresS(sp, P, o){
+    const fs = lerp(G.u * .92, G.u * .84, P.a / 90), gap = P.w / 2 + G.u * lerp(.85, 1.1, P.a / 90), st = P.m < 17 ? 2 : 1;
+    for(let i = 0; i <= STREET; i += st){ const q = poseAt(P, i, gap); sp.push(txS("m" + i, q[0], q[1] + fs * .34, String(i), { fs, c:i ? COL.muted : COL.start, own:true, fix:true, z:3, o:o == null ? 1 : o })); }
+  }
+  /* the distance from home, drawn beside the path: this is what the graph is about */
+  function reachS(sp, P, s, o){
+    const d = P.w * .5 + 1, a = poseAt(P, 0, d), b = poseAt(P, s, d);
+    sp.push(lnS("reach", a, b, COL.teal, { sw:clamp(P.w * .075, 4, 8), o:(o == null ? 1 : o) * (s > .02 ? 1 : 0), z:2 }));
+  }
+  /* which way the walker faces, and how far it has walked, by time t */
+  function gaitAt(R, t){
+    if(!R.pts){ return { dir:1, walked:R.f(t) }; }
+    let w = 0, dir = 0; for(const p of R.parts){ if(t <= p.t0 + 1e-9 && dir) break; if(p.v) dir = Math.sign(p.v); w += Math.abs(p.v) * (Math.min(t, p.t1) - p.t0); if(t <= p.t1) break; }
+    if(!dir){ const n = R.parts.find(p => p.v); dir = n ? Math.sign(n.v) : 1; }
+    return { dir, walked:Math.max(0, w) };
+  }
+  const clockTx = t => `${vs(Math.floor(t + 1e-6))} s`;
+  /* the graph drawn up to time t */
+  function traceS(sp, F, R, t, o){
+    o = o || {}; let P;
+    if(R.pts){ P = R.pts.filter(p => p[0] < t - 1e-9).map(F.P); P.push(F.P([t, R.f(t)])); } else P = alongF(F, R.f, 0, Math.max(t, 1e-6), Math.max(2, Math.ceil(t * 6)));
+    sp.push(plS(o.k || "trace", P, o.c || COL.teal, { sw:o.sw || Math.max(3.4, G.u * .24), z:o.z || 2, o:(o.o == null ? 1 : o.o) * (t > .001 ? 1 : 0), dash:o.dash }));
+  }
+  /* the pen: level with the walker, above the moment it is now */
+  function penS(sp, F, x0, t, d, o){
+    const op = o == null ? 1 : o, p = F.P([t, d]), u = G.u;
+    sp.push(lnS("level", [x0, p[1]], p, COL.teal, { sw:2, o:.5 * op, z:1, soft:true }), lnS("now", [p[0], F.B], p, COL.faint, { sw:1.4, dash:"3 4", o:op, z:1 }));
+    sp.push(dotS("pen", p, COL.teal, u * .34, { o:op, z:4 }));
+    sp.push(txS("clock", p[0], F.B + u * 1.02, clockTx(t), { fs:u * .86, c:"#fff", bg:COL.teal, own:true, fix:true, z:4, o:op, cls:"ui" }));
+  }
+  /* each second's distance, stood up at that second (o.st seconds apart for a curve) */
+  function barsS(sp, F, R, t, o){
+    const st = R.pts ? 1 : 2; if(!S.set.bars) return;
+    for(let i = 0; i <= R.T + 1e-9; i += st){ const a = i === 0 ? 1 : seg(t, i - .22, i); if(a <= 0) continue; const p = F.P([i, R.f(i)]); if(F.B - p[1] < 2) continue;
+      sp.push(rawS("bar" + i, `<path d="M${f1(p[0])} ${f1(F.B)}V${f1(p[1])}" stroke="${COL.teal}" stroke-width="${f1(Math.max(3, F.sx * .13))}" opacity=".26"/>`, { o:a * (o == null ? 1 : o), z:1 })); }
+  }
+  /* the step from one second to the next: across 1, then up (or down) */
+  function stairsS(sp, F, R, a, b, t, o){
+    const st = R.pts ? 1 : 2; o = o || {};
+    for(let i = a; i < b - 1e-9; i += st){ const e = seg(t, i + st - .3, i + st); if(e <= 0) continue; const p = [i, R.f(i)], q = [Math.min(b, i + st), R.f(Math.min(b, i + st))];
+      stepS(sp, "st" + i, F, p, q, { o:e * (o.o == null ? 1 : o.o), sw:1.7, ay:o.lab && (i === a || !R.pts) && F.sx * st > G.u * 2.1 ? signed(r6(q[1] - p[1])) : null, fs:G.u * .8 }); }
+  }
+
+  /* ---------------- tab 1 ---------------- */
+  function sceneWalk(k){
+    const q = S.q, R = S.R, sp = [], id = idAt(k), u = G.u, e = G.e, up = atS(k, "turn"), turning = id === "turn" && e < 1;
+    if(id === "live") return sceneLive(k);
+    if(!up){
+      const P = flatLay(k), t = id === "see" ? e * R.T : id === "pred" ? R.T : 0; G.rc = { x0:4, x1:G.W - (G.wide ? resFor(k).right : 0), y0:0, y1:G.H };
+      flatS(sp, P, t, id === "card" ? 0 : 1); return sp;
+    }
+    const L = turning ? upLay(k) : layNow(k, z => atS(z, "turn") ? upLay(z) : upLay(k)), F = L.F, P = turning ? mixP(flatLay(k - 1), L.P, ease(seg(e, .06, .74))) : L.P;
+    const pi = ST[k].part != null ? ST[k].part : id === "p0" ? 0 : null, part = pi == null ? null : R.parts[pi], t = !atS(k, "p0") ? 0 : part ? lerp(part.t0, part.t1, seg(e, .03, .97)) : R.T;
+    const gx = turning ? ease(seg(e, .62, 1)) : 1, g = gaitAt(R, t);
+    axesS(sp, F, { xg:1, yg:1, xl:1, xf:x => String(x), xt:"time (seconds)", yt:"distance from home (metres)", ytx:P.x - P.w / 2, gx, gy:gx, o:gx > 0 ? 1 : 0 });
+    sp.push(rawS("street", streetSvg(P), { z:1 }));
+    metresS(sp, P);
+    const s = turning ? lerp(R.f(R.T), R.f(0), ease(seg(e, 0, .5))) : R.f(t);
+    reachS(sp, P, s); walkerS(sp, P, s, turning ? (e < .5 ? -Math.sign(R.f(R.T) - R.f(0)) || 1 : gaitAt(R, 0).dir) : g.dir, g.walked);
+    if(gx > 0){
+      const drawn = atS(k, "p0"), last = R.parts[R.parts.length - 1], cur = part || null;
+      barsS(sp, F, R, drawn ? t : 0, id === "if" || id === "ifs" ? .55 : 1);
+      if(drawn) traceS(sp, F, R, t, { o:1 });
+      if(cur) stairsS(sp, F, R, cur.t0, cur.t1, t, { lab:true });
+      else if(id === "say") R.parts.forEach(p => { if(R.pts){ if(p.v) stairsS(sp, F, R, p.t0, Math.min(p.t0 + 1, p.t1), 99, { lab:true }); } else stairsS(sp, F, R, 0, R.T, 99, { lab:true }); });
+      penS(sp, F, F.x, t, R.f(t), gx * (id === "if" || id === "ifs" ? .0 : 1));
+      if(id === "say" && R.pts) R.parts.forEach((p, i) => { const m = (p.t0 + p.t1) / 2, c = F.P([m, R.f(m)]), h = p.v > 0 ? "away" : p.v < 0 ? "coming back" : "standing still", fs = u * .92; sp.push(txS("w" + i, c[0], c[1] - u * .9, h, { cls:"ui", fs, c:COL.tealD, pri:3, alts:[{ x:c[0], y:c[1] + u * 1.5 }, { x:c[0] - u * 2.6, y:c[1] - u * .5 }, { x:c[0] + u * 3, y:c[1] - u * .4 }, { x:c[0] + u * 3, y:c[1] + u * 1.2 }, { x:c[0] - u * 2.6, y:c[1] + u * 1.4 }, { x:c[0], y:c[1] - u * 1.9 }] })); });
+      if(id === "ifs"){
+        const w = whatIf(q), T2 = w.t0 + w.dist / w.v2, z = ease(seg(e, .15, .9)), at = lerp(w.t0 + w.d, T2, z), a = F.P([w.t0, w.p0]), b = F.P([at, w.p1]);
+        sp.push(plS("new", [a, b], COL.times, { sw:Math.max(3.6, u * .26), z:3, fi:[.02, .1] }));
+        stepS(sp, "old1", F, [w.t0, w.p0], [w.t0 + 1, w.p0 + w.v], { ay:signed(w.v), c:COL.step, fi:1, fs:u * .84 });
+        stepS(sp, "new1", F, [w.t0, w.p0], [w.t0 + 1, lerp(w.p0 + w.v, w.p0 + w.v2, z)], { ay:signed(w.v2), c:COL.times, fill:false, fs:u * .84, o:seg(e, .5, .9) });
+        const B2 = F.P([T2, w.p1]), nw = txW(`${w.v2} m each second`, u * .9, "ui"); sp.push(txS("nl", B2[0], B2[1] - u * .8, `${w.v2} m each second`, { cls:"ui", fs:u * .9, c:COL.times, pri:5, o:seg(e, .6, 1), alts:[{ x:B2[0] + nw / 2 + u * .5, y:B2[1] - u * .5 }, { x:B2[0] + nw / 2 + u * .7, y:B2[1] + u * .4 }, { x:B2[0] - nw / 2 - u * .6, y:B2[1] - u * .2 }, { x:B2[0], y:B2[1] - u * 1.8 }] }));
+      }
+    }
+    return sp;
+  }
+  /* the street lying flat: the walk itself, before there is any graph */
+  function flatS(sp, P, t, on){
+    const R = S.R, u = G.u, g = gaitAt(R, t), s = R.f(t);
+    sp.push(rawS("street", streetSvg(P), { z:1 })); metresS(sp, P); reachS(sp, P, s, on); walkerS(sp, P, s, g.dir, g.walked);
+    const c = poseAt(P, STREET / 2, P.w / 2 + u * 2.5); sp.push(txS("mt", c[0], c[1], "metres from home", { cls:"ui", fs:Math.min(u * .9, 18), c:COL.line, fix:true, z:2, fo:GONE }));
+    flatExtras(sp, P, t, on);
+  }
+  const GONE = [0, .12];
+  function flatExtras(sp, P, t, op){
+    const R = S.R, u = G.u, top = P.y - P.w / 2, n = R.parts.length, lane = clamp((top - (G.rc ? G.rc.y0 : 0) - u * 2.6) / (n + .6), u * 1.25, u * 1.8);
+    /* one arrow for each part, in its own lane above the street, with its seconds */
+    R.parts.forEach((p, i) => {
+      if(t <= p.t0 + 1e-6) return; const y = top - lane * (n - i - .25), a = poseAt(P, p.p0, 0), z = Math.min(t, p.t1), b = poseAt(P, R.f(z), 0), o = op, fo = GONE, sec = `${vs(Math.floor(z - p.t0 + 1e-6))} s`;
+      if(p.v === 0) sp.push(dotS("ar" + i, [a[0], y], COL.tealD, u * .34, { o, fo }), txS("at" + i, a[0] + (/* on the side the next arrow doesn't go */ R.parts[i + 1] && R.parts[i + 1].v > 0 || a[0] + u * 4.2 > P.x + (STREET + .6) * P.m ? -1 : 1) * (txW(`${sec} still`, u * .84, "ui") / 2 + u * .8), y + u * .32, `${sec} still`, { cls:"ui", fs:u * .84, c:COL.tealD, o, fo, own:true, a:"middle" }));
+      else { sp.push(linS("ar" + i, [a[0], y], [b[0], y], COL.tealD, { o, fo, sw:2.8 })); const m = (a[0] + b[0]) / 2; sp.push(txS("at" + i, m, y - u * .4, sec, { cls:"ui", fs:u * .84, c:COL.tealD, o:o * seg(Math.abs(b[0] - a[0]), u, u * 2), fo, own:true })); }
+    });
+    const cx = poseAt(P, STREET / 2, 0)[0], cy = Math.max(u * 1.9, top - lane * (n + .9) - u * 1.1);
+    sp.push(txS("clock0", cx, cy, clockTx(t), { cls:"ui", fs:u * 1.35, c:"#fff", bg:COL.teal, own:true, o:op, fo:GONE, z:4 }));
+  }
+
+  /* ---------------- the cards ---------------- */
+  const liParts = () => { const q = S.q, R = S.R; if(q.curve) return [`starts at home`, q.curve === "fast" ? "walks away, faster and faster" : "walks away, slower and slower"].map((x, i) => x);
+    return R.parts.map((p, i) => cap(partWords(p.v, p.d, i ? 2 : q.s0 ? 1 : 0)).replace(/(\d+(?:\.\d+)?) m each second/, "<b>$1 m each second</b>")); };
+  /* the story, the part being walked lit */
+  function storyCard(k, e){
+    const q = S.q, R = S.R, id = idAt(k), L = liParts(), pi = ST[k].part, whole = id === "see" || id === "best", t = whole ? e * R.T : 0;
+    const on = q.curve ? (whole || id === "p0" ? 1 : -1) : whole ? (e >= 1 ? -1 : R.parts.findIndex(p => t <= p.t1 + 1e-9)) : pi == null ? -1 : e >= 1 ? -1 : pi, done = q.curve ? 1 : whole ? (e >= 1 ? 9 : on) : pi == null ? 9 : e >= 1 ? pi + 1 : pi;
+    if(q.curve) return `<div class="vHead">${q.who} starts ${fromWords(R.f(0))}</div><div class="vSay">${NB(cap(L[L.length - 1]))}, for ${SEC(R.T)}.</div>`;
+    return `<div class="vHead">${q.who} starts ${fromWords(R.f(0))}</div><ol class="stry">${L.map((x, i) => `<li class="${i === on ? "on" : i < done ? "done" : ""}"><b>${i + 1}</b><span>${NB(x)}</span></li>`).join("")}</ol>`;
+  }
+  /* what we chose, now that the graph is there */
+  function verdict(){
+    const v = S.votes.pred, R = S.R; if(v == null || !R.opts) return "";
+    const i = R.opts.findIndex(o => o.id === v), L = "ABCD"[i];
+    return v === "right" ? `<div class="vSay good">We chose graph ${L}: that’s the one.</div>` : `<div class="vSay bad">We chose graph ${L}: not this time. ${R.opts[i].why}</div>`;
+  }
+  function sayCard(){
+    const q = S.q, R = S.R, rows = q.curve ? (q.curve === "fast" ? [["Nearly flat", "slow"], ["Steeper", "faster"], ["Steepest", "fastest"]] : [["Steepest", "fastest"], ["Less steep", "slower"], ["Nearly flat", "nearly stopped"]])
+      : [...new Set(R.parts.map(p => p.v))].sort((a, b) => b - a).map(v => [`<span class="stepC${v ? "" : " z"}">${v ? signed(v) : "+0"}</span>`, v === 0 ? "standing still" : `${v > 0 ? "away" : "back"} at ${vs(Math.abs(v))} m each second`]);
+    return `<div class="vHead">${q.curve ? "Read it back" : "Each second"}</div><div class="readB">${rows.map(r => `<span>${r[0]}</span><span>${NB(r[1])}</span>`).join("")}</div>${verdict()}`;
+  }
+  /* the record: one row a second (or every 2 seconds for a curve) */
+  function recW(){ return { h:() => recNow(), tab:true, live:true }; }
+  function recNow(){
+    const q = S.q, R = S.R, k = S.step, id = curId();
+    if(walky(q) && id === "live" && S.live){
+      const L = S.live, X = liveX(), st = X > 10 ? 2 : 1, rows = [], end = L.path.length ? L.path[L.path.length - 1][0] : -1; for(let i = 0; i <= X + 1e-9; i += st) rows.push([i, i <= end + 1e-6 ? Math.round(atPath(L.path, i) * 10) / 10 : 0]);
+      if(L.path.length < 2) rows[0][1] = Math.round(L.d * 10) / 10; const upto = L.path.length < 2 ? 1 : Math.floor(end / st + 1e-6) + 1;
+      return recTable(rows, { hx:`Time<small>(s)</small>`, hy:`Distance<small>from home (m)</small>`, start:true, upto, on:S.run ? upto - 1 : -1, st:(r, p) => { const z = r6(r[1] - p[1]); return { h:signed(z, 1), z:Math.abs(z) < .05 }; } });
+    }
+    if(walky(q)){
+      const st = R.pts ? 1 : 2, rows = []; for(let i = 0; i <= R.T + 1e-9; i += st) rows.push([i, r6(R.f(i))]);
+      const pi = ST[k].part != null ? ST[k].part : id === "p0" ? 0 : null, part = pi == null ? null : R.parts[pi], t = part ? lerp(part.t0, part.t1, seg(S.pr, .03, .97)) : id === "best" ? S.pr * R.T : k > IDX.p0 ? R.T : 0;
+      const upto = Math.floor(t / st + 1e-6) + 1;
+      return recTable(rows, { hx:`Time<small>(s)</small>`, hy:`Distance<small>from home (m)</small>`, start:true, upto, on:upto - 1 < rows.length && (part || id === "best") ? upto - 1 : -1, st:(r, p) => ({ h:signed(r6(r[1] - p[1])), z:r[1] === p[1] }) });
+    }
+    if(q.tab === 4) return recFill();
+    if(q.kind === "real") return recReal();
+    return "";
+  }
+
+  /* =====================================================================
+     WALKING LIVE (tabs 1 and 2): the clock runs, the class walks, the graph draws
+     Two ways to walk: drag the walker (it can't go faster than 4 m each second, so no line can go straight up),
+     or set the speed: then the lever sets the steepness and the graph shows the distance.
+     ===================================================================== */
+  const VTOP = 4;
+  const LIVEID = "live";
+  function liveOn(){ return !!(S.q && atRest() && curId() === LIVEID); }
+  const liveX = () => S.q.tab === 2 && S.R.f && !S.R.can ? S.R.T : CLOCK;
+  function needLive(){
+    if(S.live) return S.live;
+    const q = S.q;
+    if(walky(q)) S.live = { d:q.tab === 1 ? 0 : 0, t:0, v:0, lev:q.tab === 1 ? 1 : 0, path:[], cnt:0, want:null, done:false, res:null, walked:0, dir:1, chal:S.R.can ? "wall" : null };
+    else if(q.tab === 3) S.live = tripLive(); else if(q.tab === 4) S.live = fillLive(); else S.live = rateLive();
+    return S.live;
+  }
+  /* a tick each second, for someone walking in the room */
+  let AC = null;
+  function tick(hi){ if(!S.set.tick) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = hi ? 880 : 520; g.gain.setValueAtTime(.18, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .09); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .1); } catch(e){} }
+  function startWalk(){ const L = needLive(); if(S.run){ stopWalk(); return; } L.t = 0; L.path = [[0, L.d]]; L.done = false; L.res = null; L.cnt = 3; L.v = 0; L.want = null; L.walked = 0; tick(); S.run = true; wake(); }
+  function stopWalk(){ const L = S.live; S.run = null; if(!L) return; if(L.cnt > 0){ L.cnt = 0; L.path = []; } else if(L.t > .4) endWalk(L); else L.path = []; draw(); }
+  function endWalk(L){ L.done = true; L.res = S.q.tab === 2 && !S.R.can ? judgeMatch(L.path, S.R) : judgeTry(L.path, L.chal); }
+  function walkRun(dt, L){
+    if(L.cnt > 0){ const a = Math.ceil(L.cnt); L.cnt = Math.max(0, L.cnt - dt / 700); if(Math.ceil(L.cnt) !== a) tick(L.cnt === 0); if(L.cnt === 0) L.path = [[0, L.d]]; return true; }
+    const X = liveX(), n = Math.max(1, Math.ceil(dt / 16)), h = dt / 1000 / n;
+    for(let i = 0; i < n && L.t < X; i++){
+      const v = S.set.how === "drag" ? clamp(((L.want == null ? L.d : L.want) - L.d) * 9, -VTOP, VTOP) : L.lev, d0 = L.d, s0 = Math.floor(L.t);
+      L.d = clamp(L.d + v * h, 0, STREET); L.t = Math.min(X, L.t + h); L.v = (L.d - d0) / h; L.walked += Math.abs(L.d - d0); if(Math.abs(L.v) > .15) L.dir = Math.sign(L.v);
+      if(Math.floor(L.t) !== s0) tick();
+      const z = L.path[L.path.length - 1]; if(L.t - z[0] >= .06 || L.t >= X) L.path.push([r6(L.t), r6(L.d)]);
+    }
+    if(L.t >= X - 1e-9){ endWalk(L); return false; }
+    return true;
+  }
+  const atPath = (P, t) => { let i = 1; while(i < P.length - 1 && P[i][0] < t) i++; const a = P[i - 1], b = P[i]; return b ? lerp(a[1], b[1], clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)) : a[1]; };
+  const slopeOf = (P, a, b) => { let n = 0, st = 0, sd = 0, tt = 0, td = 0; for(let i = 0; i <= 12; i++){ const t = lerp(a, b, i / 12), d = atPath(P, t); n++; st += t; sd += d; tt += t * t; td += t * d; } return (n * td - st * sd) / (n * tt - st * st); };
+  /* how close was it, and what one thing would make it closer? */
+  function judgeMatch(P, R){
+    const end = P[P.length - 1][0], N = 80; let sum = 0; for(let i = 0; i <= N; i++){ const t = end * i / N; sum += Math.abs(atPath(P, t) - R.f(t)); }
+    const mean = sum / (N + 1), s = P[0][1] - R.f(0), out = { mean, good:mean <= .45 && end > R.T - .3 };
+    if(out.good) out.msg = "Very close! Your line keeps to the dashed one.";
+    else if(Math.abs(s) > .7) out.msg = `Start ${fromWords(R.f(0))}. This walk started ${vs(P[0][1], 1)} m from home.`;
+    else if(R.pts){
+      const w = R.parts.filter(p => p.t1 <= end + .3).map((p, i) => { /* the speed it settled at: the half of the part that is closest, so a change made late isn't called a wrong speed */ const h = p.d * .5, z = [0, .5, 1].map(k => { const a = p.t0 + k * h, m = slopeOf(P, a, a + h); return { m, e:Math.abs(m - p.v) }; }).sort((a, b) => a.e - b.e); return { p, i, m:z[0].e > .4 ? z[1].m : z[0].m, e:z[0].e }; }).sort((a, b) => b.e - a.e)[0], nm = w && (R.parts.length > 1 ? `Part ${w.i + 1}: ` : "");
+      if(w && w.e > .4) out.msg = cap(nm + (w.p.v === 0 ? "stand still. The line is flat there." : w.m * w.p.v <= .1 ? `walk ${w.p.v > 0 ? "away from home" : "back towards home"}.` : Math.abs(w.m) < Math.abs(w.p.v) ? `faster: ${PACE(w.p.v)}.` : `slower: ${PACE(w.p.v)}.`));
+      else {
+        /* right speeds: was a change of speed late or early? The gap opens while the old speed is kept */
+        const er = x => atPath(P, x) - R.f(x), c = R.parts.slice(1).map((p, i) => { const q = R.parts[i], a = Math.max(0, p.t0 - .9), b = Math.min(end, p.t0 + .9); return { at:p.t0, late:(er(b) - er(a)) / (q.v - p.v) }; }).sort((x, y) => Math.abs(y.late) - Math.abs(x.late))[0];
+        out.msg = c && Math.abs(c.late) > .12 ? `Right speeds. The change at ${vs(c.at)} seconds came ${vs(Math.max(.1, Math.abs(c.late)), 1)} s ${c.late > 0 ? "late" : "early"}.` : "Nearly: keep the speed even.";
+      }
+    } else out.msg = R.f(1) > 2 ? "Quick at the start, then slower and slower." : "Slowly at the start, then faster and faster.";
+    return out;
+  }
+  /* graphs to try to draw: what they need, and whether this one is it */
+  const TRY = {
+    flat:{ ic:"M4 11H28", t:"a flat line", ok:"Flat: your distance from home never changed.", no:"It moved. For a flat line, stand still: time does the rest." },
+    up:{ ic:"M4 18L28 4", t:"a straight line going up", ok:"Straight up the page: the same speed all the way.", no:"For a straight line, keep the same speed the whole time." },
+    down:{ ic:"M4 4L28 18", t:"a straight line going down", ok:"A steady walk home.", no:"Start far from home and walk back at one steady speed." },
+    peak:{ ic:"M4 18L16 4L28 18", t:"a mountain", ok:"Out and back. It looks like a mountain, but nobody climbed anything.", no:"Walk away from home, then turn round and come back." },
+    bend:{ ic:"M4 18Q20 17 28 4", t:"a line that gets steeper", ok:"Faster and faster: every second adds more than the last.", no:"Start slowly and keep getting faster." },
+    wall:{ ic:"M16 19V3", t:"a line straight up", ok:"", no:"" }
+  };
+  function judgeTry(P, id){
+    if(!id) return { msg:tellWalk(P) };
+    const T = P[P.length - 1][0], at = t => atPath(P, t), D = P.map(p => p[1]), lo = Math.min(...D), hi = Math.max(...D), m = slopeOf(P, 0, T), a = at(0) + 0, res = Math.max(...Array.from({ length:21 }, (_, i) => { const t = T * i / 20, mid = at(T / 2) + m * (t - T / 2); return Math.abs(at(t) - mid); }));
+    let steep = 0; for(let i = 0; i + 1 < P.length; i++){ let j = i; while(j < P.length - 1 && P[j][0] - P[i][0] < .3) j++; const dt = P[j][0] - P[i][0]; if(dt > .2) steep = Math.max(steep, Math.abs(P[j][1] - P[i][1]) / dt); }
+    if(id === "wall") return { msg:`The steepest part was ${vs(steep, 1)} m each second. A line straight up would need no time at all: two places at once.`, wall:true };
+    const th = i => slopeOf(P, T * i / 3 + .05, T * (i + 1) / 3 - .05), top = P.find(p => p[1] >= hi - 1e-6)[0];
+    const good = id === "flat" ? hi - lo <= .45 : id === "up" ? m > .3 && res < .8 : id === "down" ? m < -.3 && res < .8 : id === "peak" ? hi - a >= 1.5 && hi - at(T) >= 1.5 && top > T * .15 && top < T * .85 : th(0) > -.2 && th(1) > th(0) + .15 && th(2) > th(1) + .15;
+    return { good, msg:good ? TRY[id].ok : TRY[id].no };
+  }
+  /* with no task: say what the graph shows */
+  function tellWalk(P){
+    const T = P[P.length - 1][0], S0 = []; for(let t = 0; t < T - .5; t += 1) S0.push(slopeOf(P, t, Math.min(T, t + 1))); const w = m => m > .25 ? "away" : m < -.25 ? "back" : "still";
+    const runs = []; S0.forEach(m => { const x = w(m); if(!runs.length || runs[runs.length - 1] !== x) runs.push(x); });
+    const say = { away:"up: walking away", back:"down: coming back", still:"flat: standing still" };
+    return runs.length > 4 ? "Lots of changes. Can you say what happened at each bend?" : cap(runs.map(x => say[x]).join(", then ")) + ".";
+  }
+
+  /* ---------------- the card beside a live walk ---------------- */
+  const segB = (act, now, opts) => `<div class="segB">${opts.map(([v, t]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v === now}">${t}</button>`).join("")}</div>`;
+  const LEVS = [-3, -2, -1, 0, 1, 2, 3];
+  function liveCard(){
+    const q = S.q, L = needLive(), how = S.set.how, free = q.tab === 1 || S.R.can;
+    const lev = how === "speed" ? `<div class="levL"><span>back</span><span>still</span><span>away</span></div><div class="lev" data-dyn="lev">${LEVS.map(v => `<button type="button" data-act="lev" data-v="${v}">${v < 0 ? MINUS + -v : v}</button>`).join("")}</div><div class="levN">metres each second (↑ ↓)</div>` : "";
+    const tr = free ? `<div class="tryL">Can you draw…</div><div class="tryB">${Object.keys(TRY).map(id => `<button type="button" class="tryC${L.chal === id ? " on" : ""}" data-act="try" data-v="${id}" title="${TRY[id].t}" aria-label="${TRY[id].t}"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="${TRY[id].ic}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("")}</div>` : "";
+    return `<div class="vHead">${L.chal ? cap(TRY[L.chal].t) : free ? "Your turn" : "Now walk it"}</div>${segB("how", how, [["drag", "Drag the walker"], ["speed", "Set the speed"]])}${lev}` +
+      `<div class="goR"><button type="button" class="ovChip go" data-act="go"><span data-dyn="go"></span></button><button type="button" class="ovChip" data-act="wipe">Clear</button></div><div class="vSay" data-dyn="msg"></div>${tr}`;
+  }
+  function dynText(key, el){
+    const L = S.live, q = S.q; if(!L || !q) return null;
+    if(walky(q)){
+      if(key === "go") return S.run ? "Stop ■" : L.done ? "Walk again ▸" : "Go ▸";
+      if(key === "lev"){ [...el.children].forEach(b => { const on = +b.dataset.v === L.lev; if((b.getAttribute("aria-pressed") === "true") !== on) b.setAttribute("aria-pressed", String(on)); }); return null; }
+      if(key === "msg"){
+        const c = el.classList, good = !!(L.done && L.res && L.res.good); if(c.contains("good") !== good) c.toggle("good", good);
+        if(S.run && L.cnt > 0) return "Get ready…"; if(S.run) return `${vs(L.d, 1)} m from home`;
+        if(L.done && L.res) return (L.res.mean != null ? `<b>${L.res.mean < .995 ? vs(Math.round(L.res.mean * 100 / 5) * 5) + " cm" : vs(L.res.mean, 1) + " m"} out, on average.</b> ` : "") + L.res.msg;
+        return S.set.how === "drag" ? "Put the walker at a starting place. Press Go, then drag it up and down the street." : "Put the walker at a starting place, choose a speed, then press Go. Change the speed as you walk.";
+      }
+    }
+    return q.tab === 3 ? tripDyn(key, el) : q.tab === 4 ? fillDyn(key, el) : q.tab === 5 ? rateDyn(key, el) : null;
+  }
+  function runStep(dt){ const L = S.live; if(!L) return false; return walky(S.q) ? walkRun(dt, L) : S.q.tab === 3 ? tripRun(dt, L) : S.q.tab === 4 ? fillRun(dt, L) : false; }
+
+  /* ---------------- the board while walking ---------------- */
+  function sceneLive(k){
+    const L = needLive(), R = S.R, u = G.u, sp = [], q = S.q, lay = upLay(k), F = q.tab === 2 && !R.can ? lay.F : plotF(lay.F, { x0:0, x1:CLOCK, y0:0, y1:STREET }), P = lay.P, how = S.set.how, own = liveOn();
+    axesS(sp, F, { xg:1, yg:1, xl:1, xf:x => String(x), xt:"time (seconds)", yt:"distance from home (metres)", ytx:P.x - P.w / 2 });
+    sp.push(rawS("street", streetSvg(P), { z:1 })); metresS(sp, P);
+    if(q.tab === 2 && !R.can) traceS(sp, F, R, R.T, { k:"target", c:COL.soft, dash:"9 7", sw:Math.max(3, u * .2), z:1 });
+    reachS(sp, P, L.d); 
+    if(own && !S.run) sp.push(Object.assign(hdlS("hw", poseAt(P, L.d, 0), COL.teal, clamp(P.w * .3, 13, 30)), { z:3 }));
+    walkerS(sp, P, L.d, L.dir, L.walked);
+    if(L.path.length > 1) sp.push(plS("mine", L.path.map(F.P), COL.teal, { sw:Math.max(3.4, u * .24), z:3 }));
+    if(L.path.length) penS(sp, F, F.x, L.t, L.d, 1);
+    else { const p = F.P([0, L.d]); sp.push(dotS("pen", p, COL.teal, u * .34, { z:4 })); }
+    if(S.run && L.cnt > 0) sp.push(txS("cnt", F.x + F.w / 2, F.y + F.h / 2 + u * 1.6, String(Math.ceil(L.cnt)), { cls:"ui", fs:u * 4.6, c:COL.tealD, own:true, z:4, o:.35 + .65 * (L.cnt % 1 || 1) }));
+    return sp;
+  }
+
+  /* ---------------- tab 2: the graph first ---------------- */
+  function sceneMatch(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e; if(id === "live") return sceneLive(k);
+    const { F, P } = layNow(k, upLay), best = id === "best", t = best ? e * R.T : 0, pi = ST[k].part, v = S.votes[id], g = gaitAt(R, t);
+    axesS(sp, F, { xg:1, yg:1, xl:1, xf:x => String(x), xt:"time (seconds)", yt:"distance from home (metres)", ytx:P.x - P.w / 2 });
+    sp.push(rawS("street", streetSvg(P), { z:1 })); metresS(sp, P);
+    traceS(sp, F, R, R.T, { k:"target", c:best ? COL.soft : COL.line, dash:best ? "9 7" : null, sw:best ? Math.max(3, u * .2) : Math.max(3.6, u * .25), z:1 });
+    const s = R.f(t); reachS(sp, P, s); walkerS(sp, P, s, g.dir, g.walked);
+    if(best){ const L = S.live; if(L && L.path.length > 1) sp.push(plS("mine", L.path.map(F.P), COL.live, { sw:2.6, z:1, o:.6 })); traceS(sp, F, R, t, { z:3 }); penS(sp, F, F.x, t, s, 1); return sp; }
+    sp.push(dotS("s0", F.P([0, R.f(0)]), COL.start, u * .36, { z:3 }));
+    if(id === "start" && v != null){ sp.push(lnS("sl", [F.x, F.Y(R.f(0))], [P.x + P.w / 2, F.Y(R.f(0))], COL.start, { sw:2.2, o:.6, z:2 })); ynumS(sp, F, R.f(0), vs(R.f(0)), COL.start); }
+    if(R.pts && R.parts.length > 1) R.parts.forEach((p, i) => { const m = (p.t0 + p.t1) / 2, c = F.P([m, R.f(m)]), on = i === pi; sp.push(txS("pn" + i, c[0], c[1] - u * .75, String(i + 1), { cls:"ui", fs:u * .92, c:on ? "#fff" : COL.line, bg:on ? COL.step : "#e2e8f0", pri:on ? 6 : 4, alts:[{ x:c[0], y:c[1] + u * 1.5 }, { x:c[0] + u * 1.3, y:c[1] + u * .2 }, { x:c[0] - u * 1.3, y:c[1] + u * .2 }, { x:c[0] + u * 1.2, y:c[1] + u * 1.2 }, { x:c[0] - u * 1.2, y:c[1] - u * .9 }] })); });
+    if(pi != null){ const p = R.parts[pi]; sp.push(plS("cur", [F.P([p.t0, p.p0]), F.P([p.t1, p.p1])], COL.step, { sw:Math.max(5, u * .36), z:2 }));
+      if(v != null) stepS(sp, "ps", F, [p.t0, p.p0], [p.t0 + 1, p.p0 + p.v], { ax:"1 s", ay:p.v ? `${signed(p.v)} m` : "+0 m", fs:u * .86 }); }
+    return sp;
+  }
+  /* four graphs, one impossible */
+  function canLay(k){
+    const r = resFor(k), u = G.u, W = G.W - (G.wide ? r.right : 0), H = G.H - r.top - r.bot, gx = u * 2.6, gy = u * 2.4, w = (W - gx * 2.4) / 2, h = (H - gy * 2.3) / 2;
+    G.rc = { x0:2, x1:W, y0:r.top, y1:G.H - r.bot };
+    return [0, 1, 2, 3].map(i => plotF({ x:gx * .8 + (i % 2) * (w + gx * .9), y:r.top + gy * .72 + (i > 1 ? h + gy : 0), w, h }, { x0:0, x1:CLOCK, y0:0, y1:STREET }));
+  }
+  function sceneCan(k){
+    const R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e; if(id === "live") return sceneLive(k);
+    const B = canLay(k), one = atS(k, "why"), z = id === "why" ? ease(seg(e, 0, .45)) : one ? 1 : 0, big = one ? upLay(k).F : null, v = S.votes.can;
+    if(big) big.x1 !== CLOCK && (big.x1 = CLOCK);
+    if(!one) G.hits = R.L.map((x, i) => { const F = B[i]; return { v:String(i), pts:[[F.x, F.y + F.h / 2], [F.R, F.y + F.h / 2]].concat(x.pts.map(F.P)) }; });
+    R.L.forEach((x, i) => {
+      const me = i === R.bad, F = me && one ? mixF(B[i], plotF({ x:u * 3, y:big.y, w:big.R - u * 3, h:big.h }, { x0:0, x1:CLOCK, y0:0, y1:STREET }), z) : B[i], o = one && !me ? 0 : 1; if(o === 0 && e >= 1) return;
+      axesS(sp, F, { key:"c" + i, xg:me && one ? 1 : 2, yg:me && one ? 1 : 2, xl:me && one ? 1 : 0, yl:me && one ? 1 : 0, o:one && !me ? 1 - z : 1, xt:me && one ? "time (seconds)" : null, yt:me && one ? "distance from home (metres)" : null, ytx:F.x - u * .5 });
+      sp.push(plS("g" + i, x.pts.map(F.P), me && (one || v != null) ? COL.red : COL.line, { sw:Math.max(3.2, u * .22), z:2, o:one && !me ? 1 - z : 1 }));
+      if(!one) sp.push(txS("L" + i, F.x + u * 1.05, F.y + u * .7, "ABCD"[i], { cls:"ui", fs:u * 1.1, c:"#fff", bg:v === String(i) ? (me ? COL.ans : COL.red) : v != null && me ? COL.ans : COL.line, own:true, z:4 }));
+      if(me && one){ const s = id === "why" ? seg(e, .5, .95) : 1, x0 = F.X(R.at); sp.push(lnS("sweep", [x0, F.B], [x0, lerp(F.B, F.y, ease(s))], COL.times, { sw:2.6, z:3, dash:"7 5", o:s > 0 ? 1 : 0 }));
+        R.ys.forEach((y, j) => { const p = F.P([R.at, y]), on = s >= 1 || lerp(F.B, F.y, ease(s)) <= p[1]; const lab = j === 0 || j === R.ys.length - 1; sp.push(dotS("hy" + j, p, COL.times, u * .38, { z:4, o:on ? 1 : 0 })); if(lab) sp.push(txS("hl" + j, p[0] + u * 2.6, p[1] + u * .32, `${vs(y, 1)} m`, { fs:u * .98, c:COL.times, o:on ? 1 : 0, pri:5, alts:[{ x:p[0] - u * 2.6, y:p[1] + u * .32 }, { x:p[0] + u * 2.6, y:p[1] - u * .9 }, { x:p[0] - u * 2.4, y:p[1] - u * .9 }] })); }); }
+    });
+    return sp;
+  }
+
+  /* =====================================================================
+     THE TRIP (tab 3): a graph with units. The road stands beside the graph, seen from above, with the traveller level with
+     the point on the line, so the picture is always "where on the road", never the shape of the road.
+     ===================================================================== */
+  const TCOL = [COL.teal, COL.times], TDARK = [COL.tealD, "#5b21b6"];
+  /* the window at a step: normally the distance from home; for the average speed the way home is unfolded into distance travelled */
+  function tripWin(k){
+    const R = S.R, A = axOf(R); if(idAt(k) === "avg" && !R.real){ const yg = Math.max(A.yg, stepMax(R.total, 15)); return { X:A.X, Y:Math.ceil(R.total / yg - 1e-9) * yg, yg, cum:1 }; }
+    return { X:A.X, Y:A.Y, yg:A.yg, cum:0 };
+  }
+  function tripLay(k){
+    const r = resFor(k), u = G.u, right = G.wide ? r.right : 0, W = tripWin(k), w = clamp((G.W - right) * .115, 36, 84), x = u * .6 + w / 2, lw = Math.max(txW(vs(axOf(S.R).Y), u * .82), W.cum ? txW(vs(W.Y), u * .82) : 0), nx = x + w / 2 + u * .5 + lw + u * .5, T = r.top + u * 2.3, B = G.H - r.bot - u * 2.9;
+    const F = plotF({ x:nx, y:T, w:Math.max(80, G.W - right - u * 1.6 - nx), h:Math.max(80, B - T) }, { x0:0, x1:W.X, y0:0, y1:W.Y });
+    G.rc = { x0:4, x1:G.W - right - 4, y0:r.top + 2, y1:G.H - r.bot - 2 };
+    return { F, P:{ x, y:F.B, a:90, m:F.sy, w } };
+  }
+  /* how many units between the numbers on each axis */
+  function numSteps(F, A){
+    const u = G.u, R = S.R, mx = txW(vs(A.X), u * .82) + u * .7, xs = [1, 2, 3, 4, 5, 6, 10].map(n => r6(n * A.xg)).filter(s => R.ctx !== "bike" || s % 60 === 0 || 60 % s === 0), ys = [1, 2, 5, 10].map(n => r6(n * A.yg));
+    return { xl:xs.find(s => s * F.sx >= mx) || xs[xs.length - 1], yl:ys.find(s => s * F.sy >= u * 1.15) || ys[ys.length - 1] };
+  }
+  /* the road from above, home at the bottom: verge, surface, a mark at every number, the place at the far end */
+  function roadSvg(P, F, R, yl){
+    const w = P.w, x = P.x, u = G.u, B = F.B, T = F.y - u * .3, v = f1, ctx = R.real ? "run" : R.ctx, hs = Math.min(w * .86, u * 2.2), rw = w * .56, surf = { walk:"#efe9dc", bike:"#d5dbe5", car:"#7b879a", run:"#cf7a55" }[ctx] || "#e2e8f0", mk = ctx === "car" || ctx === "run" ? "#fff" : ctx === "walk" ? "#cdbf9f" : "#94a3b8"; let h = "";
+    h += `<rect x="${v(x - w / 2)}" y="${v(T)}" width="${v(w)}" height="${v(B - T + (R.real ? u * .5 : hs + 4))}" rx="${v(w * .1)}" fill="${R.real ? "#e7f5ea" : "#dcf5e3"}"/><rect x="${v(x - rw / 2)}" y="${v(T)}" width="${v(rw)}" height="${v(B - T + (R.real ? u * .5 : 4))}" fill="${surf}"/>`;
+    if(ctx === "car" || ctx === "bike") h += `<path d="M${v(x)} ${v(B - 4)}V${v(T + 4)}" stroke="${ctx === "car" ? "#fff" : "#fff"}" stroke-width="2" stroke-dasharray="8 8" opacity=".85"/>`;
+    ticks(0, F.y1, yl).forEach(y => { if(y > 0) h += `<path d="M${v(x - rw / 2)} ${v(F.Y(y))}h${v(rw * .22)}M${v(x + rw / 2)} ${v(F.Y(y))}h${v(-rw * .22)}" stroke="${mk}" stroke-width="1.8" opacity=".9"/>`; });
+    if(R.real){ h += `<path d="M${v(x - rw / 2)} ${v(T)}V${v(B + u * .5)}M${v(x + rw / 2)} ${v(T)}V${v(B + u * .5)}" stroke="#fff" stroke-width="2"/><path d="M${v(x - rw / 2)} ${v(B)}h${v(rw)}" stroke="#fff" stroke-width="3"/>`;
+      const n = 6, c = rw / n, y = F.Y(100); for(let i = 0; i < n; i++) for(let j = 0; j < 2; j++) h += `<rect x="${v(x - rw / 2 + i * c)}" y="${v(y - c * 1 + j * c)}" width="${v(c)}" height="${v(c)}" fill="${(i + j) % 2 ? "#fff" : "#1e293b"}"/>`; }
+    else {
+      h += `<g stroke="#8a4b2f" stroke-width="1.2" stroke-linejoin="round"><rect x="${v(x - hs * .46)}" y="${v(B)}" width="${v(hs * .92)}" height="${v(hs)}" fill="#d08763"/><path d="M${v(x - hs * .46)} ${v(B + hs)}L${v(x)} ${v(B + hs * .64)}L${v(x + hs * .46)} ${v(B + hs)}M${v(x - hs * .46)} ${v(B)}L${v(x)} ${v(B + hs * .36)}L${v(x + hs * .46)} ${v(B)}M${v(x)} ${v(B + hs * .64)}V${v(B + hs * .36)}" fill="none"/></g><path d="M${v(x - w / 2)} ${v(B)}h${v(w)}" stroke="${COL.start}" stroke-width="2.2"/>`;
+      /* a flag at the place they go to */
+      const y = F.Y(R.D), fx = x + w * .39, z = u * .62; h += `<path d="M${v(fx)} ${v(y + 2)}V${v(y - z * 1.5)}" stroke="#475569" stroke-width="2" stroke-linecap="round"/><path d="M${v(fx)} ${v(y - z * 1.5)}l${v(-z * 1.05)} ${v(z * .38)}l${v(z * 1.05)} ${v(z * .38)}z" fill="#f59e0b"/>`;
+    }
+    return h;
+  }
+  /* a traveller from above, heading h degrees (90 = up the board) */
+  function travSvg(ctx, p, h, ph, s, i){
+    const v = f1, c = ["#14b8a6", "#8b5cf6"][i || 0], d = ["#0f766e", "#5b21b6"][i || 0];
+    if(ctx === "bike") return `<g transform="translate(${v(p[0])} ${v(p[1])}) rotate(${(-h).toFixed(1)})"><rect x="${v(-s * 1.15)}" y="${v(-s * .09)}" width="${v(s * .85)}" height="${v(s * .18)}" rx="${v(s * .09)}" fill="#1e293b"/><rect x="${v(s * .35)}" y="${v(-s * .09)}" width="${v(s * .85)}" height="${v(s * .18)}" rx="${v(s * .09)}" fill="#1e293b"/><path d="M${v(-s * .5)} 0H${v(s * .6)}" stroke="#475569" stroke-width="${v(s * .13)}"/><path d="M${v(s * .58)} ${v(-s * .5)}V${v(s * .5)}" stroke="#334155" stroke-width="${v(s * .13)}" stroke-linecap="round"/>` +
+      `<path d="M${v(s * .05)} ${v(-s * .42)}L${v(s * .56)} ${v(-s * .42)}M${v(s * .05)} ${v(s * .42)}L${v(s * .56)} ${v(s * .42)}" stroke="#f1c7a0" stroke-width="${v(s * .15)}" stroke-linecap="round"/><ellipse cx="${v(-s * .08)}" cy="0" rx="${v(s * .33)}" ry="${v(s * .52)}" fill="${c}" stroke="${d}" stroke-width="1.4"/><ellipse cx="${v(s * .1)}" cy="0" rx="${v(s * .34)}" ry="${v(s * .27)}" fill="#fff" stroke="${d}" stroke-width="1.5"/></g>`;
+    if(ctx === "car") return `<g transform="translate(${v(p[0])} ${v(p[1])}) rotate(${(-h).toFixed(1)})"><rect x="${v(-s * 1.15)}" y="${v(-s * .58)}" width="${v(s * 2.3)}" height="${v(s * 1.16)}" rx="${v(s * .34)}" fill="${c}" stroke="${d}" stroke-width="1.6"/><path d="M${v(s * .28)} ${v(-s * .46)}L${v(s * .6)} ${v(-s * .38)}V${v(s * .38)}L${v(s * .28)} ${v(s * .46)}Z" fill="#1e293b" opacity=".85"/><path d="M${v(-s * .62)} ${v(-s * .42)}L${v(-s * .84)} ${v(-s * .34)}V${v(s * .34)}L${v(-s * .62)} ${v(s * .42)}Z" fill="#1e293b" opacity=".7"/><path d="M${v(s * 1.02)} ${v(-s * .42)}v${v(s * .22)}M${v(s * 1.02)} ${v(s * .2)}v${v(s * .22)}" stroke="#fef9c3" stroke-width="${v(s * .13)}" stroke-linecap="round"/></g>`;
+    return walkerSvg(p, h, ph, s, c, d);
+  }
+  /* which part of a trip is it in at time t (the part that is starting, at a corner) */
+  const partAt = (L, t) => L.parts.find(p => t >= p.t0 - 1e-9 && t < p.t1 - 1e-9) || L.parts[L.parts.length - 1];
+  const walkedAt = (L, t) => L.parts.reduce((a, p) => a + (p.dir ? Math.abs(p.dd) * clamp((t - p.t0) / p.dt, 0, 1) : 0), 0);
+  function travS(sp, P, F, R, i, t, o){
+    const L = R.lines[i], d = L.f(t), n = R.lines.length > 1 || R.real, s = clamp(P.w * (n ? .2 : .27), 9, 23) * (R.ctx === "car" ? .88 : 1), x = P.x + (n ? (i ? 1 : -1) * P.w * .15 : 0), pt = partAt(L, t), back = (pt.dir || (L.parts.slice(0, pt.i).reverse().find(p => p.dir) || { dir:0 }).dir || (L.parts.find(p => p.dir) || { dir:1 }).dir) < 0;
+    sp.push(rawS("trav" + i, travSvg(R.real ? "walk" : R.ctx, [x, F.Y(d)], back ? 270 : 90, walkedAt(L, t) / R.D * 26, s, i), { z:4, o:o == null ? 1 : o }));
+  }
+  /* where the traveller is, on the road and on the line */
+  function markS(sp, P, F, R, i, t, o){
+    o = o || {}; const L = R.lines[i], p = F.P([t, L.f(t)]), c = TCOL[i], op = o.o == null ? 1 : o.o; if(op <= 0) return;
+    sp.unshift(lnS("lev" + i, [P.x + P.w * .5, p[1]], p, c, { sw:2, o:.5 * op, z:0, soft:true })); sp.push(dotS("pen" + i, p, c, G.u * .36, { z:4, o:op }));
+  }
+  const cumPts = L => { let a = L.pts[0][1]; return L.pts.map((p, i) => { if(i) a += Math.abs(p[1] - L.pts[i - 1][1]); return [p[0], a]; }); };
+  /* the moment shown at each step (null: no traveller on the line) */
+  function tripT(k){
+    const R = S.R, id = idAt(k), st = ST[k], v = S.votes[id], L = R.lines[0], P = L.parts;
+    if(id === "live") return needLive().t; if(R.real) return id === "axes" ? R.T : null; if(id === "card" || id === "axes") return 0;
+    if(id === "still"){ const p = P.find(x => !x.dir); return v == null ? p.t0 : p.t1; } if(st && st.stair != null) return P[st.stair].t1; if(id === "meet" && v != null) return meetOf(R)[0]; if(id === "far" && v != null) return R.T; return null;
+  }
+
+  function sceneTrip(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, A = axOf(R), c = R.c, st = ST[k], v = S.votes[id], live = id === "live", two = R.lines.length > 1;
+    const { F, P } = layNow(k, tripLay), W1 = tripWin(k), W0 = k ? tripWin(k - 1) : W1, z = e >= 1 ? 1 : e, cum = lerp(W0.cum, W1.cum, z), N = numSteps(F, A);
+    const yt = R.real ? "distance from the start (metres)" : `distance from home (${c.dn === "m" ? "metres" : c.dn})`, ax = { xg:A.xg, xl:N.xl, xt:`time (${c.tn})`, ytx:P.x - P.w / 2 };
+    axesS(sp, F, Object.assign({ yg:A.yg, yl:N.yl, yt, o:1 - cum }, ax));
+    if(cum > 0){ const yg = (W1.cum ? W1 : W0).yg, yl = [1, 2, 5].map(n => n * yg).find(s => s * F.sy >= u * 1.15) || yg * 5; axesS(sp, F, Object.assign({ key:"2", yg, yl, yt:`distance travelled (${c.dn === "m" ? "metres" : c.dn})`, o:cum }, ax)); }
+    sp.push(rawS("road", roadSvg(P, F, R, N.yl), { z:1, o:1 - cum }));
+    if(R.real){ sceneReal(sp, k, F, P); return sp; }
+
+    /* the lines */
+    const lw = Math.max(3.6, u * .25), PT = R.lines.map(L => { const a = L.pts, b = cumPts(L); return a.map((p, i) => [p[0], lerp(p[1], b[i][1], cum)]); }), own1 = p => [F.P([p.t0, PT[0][p.i][1]]), F.P([p.t1, PT[0][p.i + 1][1]])];
+    R.lines.forEach((L, i) => { sp.push(plS("line" + i, PT[i].map(F.P), two ? TCOL[i] : COL.line, { sw:lw, z:2 })); });
+    if(!two) sp.push(dotS("s0", F.P([0, PT[0][0][1]]), COL.start, u * .34, { z:3 }));
+    const parts = R.lines[0].parts, chip = (id === "still" || st && st.stair != null) ? (st.stair != null ? parts[st.stair] : parts.find(p => !p.dir)) : null;
+    if(!two) parts.forEach(p => {
+      const [a, b] = own1(p), m = lerp2(a, b, .5), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], up = [m[0] + n[0] * u * .95 * (p.dir > 0 ? 1 : 1), m[1] + n[1] * u * .95], dn = [m[0] - n[0] * u * 1.05, m[1] - n[1] * u * 1.05], s = u * .34;
+      const col = id === "fast" && v != null ? (p.n === st.ask.ok ? COL.ans : p.n === v ? COL.red : null) : chip === p ? COL.step : null;
+      sp.push(txS("pn" + p.i, up[0], up[1] + s, p.n, { cls:"ui", fs:u * .92, c:col ? "#fff" : COL.line, bg:col || "#e2e8f0", pri:col ? 6 : 5, alts:[{ x:dn[0], y:dn[1] + s }, { x:lerp(a[0], b[0], .2) + n[0] * u, y:lerp(a[1], b[1], .2) + n[1] * u + s }, { x:up[0], y:up[1] + s - u * .8 }, { x:up[0] + u * .9, y:up[1] + s }, { x:up[0] - u * .9, y:up[1] + s }, { x:lerp(a[0], b[0], .3) + n[0] * u, y:lerp(a[1], b[1], .3) + n[1] * u + s }, { x:lerp(a[0], b[0], .72) + n[0] * u, y:lerp(a[1], b[1], .72) + n[1] * u + s }] }));
+      if(col) sp.push(plS("hi" + p.i, [a, b], col, { sw:lw + 2.6, z:2 }));
+    });
+    else { const N2 = nameSpots(R, q, F.P, u, F); R.lines.forEach((L, i) => { sp.push(txS("nm" + i, N2[i][0], N2[i][1], q.who[i], { cls:"ui", fs:u, c:TDARK[i], own:true, pri:6 })); }); }
+
+    /* the traveller on the road, level with a point on the line */
+    if(cum < 1){
+      const t1 = tripT(k), t0 = k ? tripT(k - 1) : t1, t = t1 == null ? null : e < 1 && t0 != null ? lerp(t0, t1, z) : t1, at = t == null ? (id === "far" || id === "when" ? 0 : 0) : t;
+      R.lines.forEach((L, i) => { travS(sp, P, F, R, i, at, 1 - cum); if(t != null && !(live && false)) markS(sp, P, F, R, i, at, { o:(id === "axes" ? .999 : 1) * (1 - cum) }); });
+    }
+    const O = { fs:u * .9 };
+    if(id === "axes"){
+      /* one square, somewhere clear of the line, with its two sizes */
+      const c0 = clearCell(R, A, F), [x, y] = c0, p = F.P([x, y]), r = F.P([r6(x + A.xg), r6(y + A.yg)]);
+      sp.push(pgS("cell", [p, [r[0], p[1]], r, [p[0], r[1]]], { fill:"#ffedd5", c:COL.step, sw:2.4, z:1 }));
+      sp.push(txS("cx", (p[0] + r[0]) / 2, p[1] + u * 1.05, timeW(c, A.xg), Object.assign({ c:COL.step, own:true, pri:7 }, O)), txS("cy", r[0] + u * .35, (p[1] + r[1]) / 2 + u * .3, `${vs(A.yg)} ${c.da}`, Object.assign({ c:COL.step, own:true, a:"start", pri:7 }, O)));
+    }
+    if(id === "still" && v != null){ const p = parts.find(x => !x.dir); stepS(sp, "ss", F, [p.t0, p.d0], [p.t1, p.d1], Object.assign({ ax:`${vs(p.dt)} ${c.ta}`, ay:`+0 ${c.da}`, pri:8 }, O)); }
+    if(id === "fast"){
+      const mv = parts.filter(p => p.dir); G.hits = mv.map(p => ({ v:p.n, pts:own1(p) }));
+      /* the same time across for every part: which goes up (or down) the most? */
+      if(v != null){ const run = Math.min(A.xg, ...mv.map(p => p.dt)); mv.forEach(p => { const m = p.dd / p.dt, top = p.n === st.ask.ok; stepS(sp, "f" + p.i, F, [p.t0, p.d0], [r6(p.t0 + run), r6(p.d0 + m * run)], { ay:`${vs(Math.abs(m * run))} ${c.da}`, c:top ? COL.ans : COL.step, fill:!top, fs:u * .84, pri:4 }); }); }
+    }
+    if(st && st.stair != null && !W1.cum){ const p = parts[st.stair]; stepS(sp, "sr", F, [p.t0, p.d0], [p.t1, p.d1], Object.assign({ ax:`${vs(p.dt)} ${c.ta}`, ay:`${vs(Math.abs(p.dd))} ${c.da}`, pri:6 }, O)); }
+    if(id === "far" && v != null) parts.filter(p => p.dir).forEach(p => { const x = p.dir > 0 ? p.t1 : p.t0, a = F.P([x, p.d0]), b = F.P([x, p.d1]), m = (a[1] + b[1]) / 2 + u * .3, t = `${vs(Math.abs(p.dd))} ${c.da}`, w = txW(t, u * .9) / 2 + u * .4; sp.push(linS("leg" + p.i, a, b, COL.step, { sw:2.8, z:3 }), txS("lg" + p.i, a[0] + w, m, t, Object.assign({ c:COL.step, pri:6, alts:[{ x:a[0] - w, y:m }, { x:a[0] + w, y:m + u }, { x:a[0] - w, y:m + u }, { x:a[0] + w, y:m - u }] }, O))); });
+    if(W1.cum || W0.cum){ const a = F.P([0, R.lines[0].pts[0][1]]), b = F.P([R.T, R.total]), on = W1.cum ? seg(e, .7, 1) : 0; if(on > 0){ sp.push(plS("avg", [a, lerp2(a, b, ease(on))], COL.times, { sw:lw, dash:"10 7", z:3 })); const v0 = R.total / R.T * c.per, m = lerp2(a, b, .6), tx = `average ${vs(v0)} ${c.su}`, w = txW(tx, u * .95, "ui") / 2 + u * .6; sp.push(txS("avt", m[0] + w, m[1] + u * 1.1, tx, { cls:"ui", fs:u * .95, c:COL.times, pri:6, o:on, alts:[{ x:m[0] - w, y:m[1] - u * .6 }, { x:m[0] + w, y:m[1] + u * 2.4 }] })); } }
+    if(st && st.level != null){
+      const h = st.level, s = ease(seg(e, .25, .95)), y = F.Y(h), x1 = lerp(F.x, F.R, s), ts = whenAt(R.lines[0], h); sp.unshift(lnS("lvl", [P.x + P.w * .5, y], [x1, y], COL.times, { sw:2.6, o:.7, z:0, fi:[.1, .3] })); ynumS(sp, F, h, vs(h), COL.times, { o:seg(s, .1, .3) });
+      sp.push(txS("lvt", F.R - u * 1.4, y - u * .4, `${vs(h)} ${c.da}`, Object.assign({ c:COL.times, pri:6, alts:[{ x:F.R - u * 1.4, y:y + u * 1.05 }] }, O)));
+      if(v != null) ts.forEach((t, i) => { const p = F.P([t, h]); sp.push(lnS("wd" + i, p, [p[0], F.B], COL.times, { sw:1.8, dash:"4 4", z:2 }), dotS("wh" + i, p, COL.times, u * .42, { z:4 }), txS("wt" + i, p[0], F.B + u * 1.02, vs(t), { fs:u * .86, c:"#fff", bg:COL.times, own:true, fix:true, z:4, cls:"ui" })); });
+    }
+    if(id === "first" && v != null){ const L = R.lines[1], p = q.way === "same" ? L.parts[0] : null; if(p){ const a = F.P([0, 0]), b = F.P([p.t1, 0]); sp.push(lnS("wait", a, b, TCOL[1], { sw:lw + 3, z:3 }), txS("wtx", b[0] + u * 1.1 + Math.min(u * 1.4, u * F.sx / F.sy * L.parts[1].dt / L.parts[1].dd), a[1] - u * .5, `${vs(p.dt)} ${c.ta} at home`, Object.assign({ cls:"ui", c:TDARK[1], pri:7, a:"start" }, O))); } else { const b = F.P([0, q.D]); sp.push(dotS("far0", b, TCOL[1], u * .5, { z:4 }), txS("fart", b[0] + u * 4.4, b[1] - u * .3, `${q.who[1]} starts here`, Object.assign({ cls:"ui", c:TDARK[1], pri:7, alts:[{ x:b[0] + u * 4.6, y:b[1] + u * .3 }] }, O))); } }
+    if(id === "quick" && v != null) R.lines.forEach((L, i) => { const p = L.parts.find(x => x.dir), m = p.dd / p.dt, run = Math.min(A.xg * (F.sx * A.xg < u * 1.6 ? 2 : 1), p.dt), t0 = i && p.d0 === 0 && p.t0 > 0 && p.t0 * F.sx < txW(`${vs(run)} ${c.ta}`, u * .86) + u && p.t0 + 2 * run <= p.t1 ? p.t0 + run : p.t0; /* the second step goes further up its line when the two labels would touch */ stepS(sp, "q" + i, F, [t0, r6(p.d0 + m * (t0 - p.t0))], [r6(t0 + run), r6(p.d0 + m * (t0 - p.t0 + run))], { ax:txW(`${vs(run)} ${c.ta}`, u * .86) < run * F.sx * 1.25 ? `${vs(run)} ${c.ta}` : null, ay:`${vs(Math.abs(m * run))} ${c.da}`, c:TCOL[i], fs:u * .86, pri:5 }); });
+    if(id === "meet"){ const X = meetOf(R), p = F.P(X); sp.push({ t:"cir", k:"ring", x:p[0], y:p[1], r:u * .95, c:COL.step, sw:3.4, z:4, o:1, keep:{ x0:p[0] - u, x1:p[0] + u, y0:p[1] - u, y1:p[1] + u } }); if(v != null){ sp.push(lnS("mx", p, [p[0], F.B], COL.step, { sw:2, dash:"5 5", z:2 }), txS("mxt", p[0], F.B + u * 1.02, vs(X[0]), { fs:u * .86, c:"#fff", bg:COL.step, own:true, fix:true, z:4, cls:"ui" }), txS("myt", p[0] + u * 2.9, p[1] + u * 1.1, `${vs(X[1])} ${c.da}`, Object.assign({ c:COL.step, pri:6, alts:[{ x:p[0] - u * 2.9, y:p[1] - u * .9 }, { x:p[0], y:p[1] + u * 2.3 }] }, O))); } }
+    if(live) liveMark(sp, F, P);
+    return sp;
+  }
+  /* where the two names go: beside their own lines, clear of the other line, of each other and of where the lines cross */
+  let NSP = {};
+  function nameSpots(R, q, P, fs, F){
+    const key = [q.who.join(), JSON.stringify(q.lines), fs.toFixed(1), P([0, 0]).map(Math.round), P([R.T, R.D]).map(Math.round)].join("|"); if(NSP.key === key) return NSP.v;
+    const L = R.lines.map(l => l.pts.map(P)), X = P(meetOf(R)), C = [0, 1].map(i => { const p = R.lines[i].parts.find(x => x.dir), w = txW(q.who[i], fs, "ui"), out = []; for(let g = .12; g < .95; g += .06) for(const a of [-1, 1]) for(const dy of [-.35, .35, .95]){ const m = P([lerp(p.t0, p.t1, g), lerp(p.d0, p.d1, g)]), x = m[0] + a * (w / 2 + fs * .55), y = m[1] + fs * dy, b = { x0:x - w / 2 - 3, x1:x + w / 2 + 3, y0:y - fs * .8, y1:y + fs * .22 };
+      let s = Math.abs(g - .8) * 6; if(b.x0 < F.x + 2 || b.x1 > F.R + fs || b.y0 < F.y - fs * .4 || b.y1 > F.B - 3) s += 200; L.forEach((l, j) => { for(let n = 1; n < l.length; n++) if(onLine({ x1:l[n - 1][0], y1:l[n - 1][1], x2:l[n][0], y2:l[n][1] }, { x0:b.x0 - (j !== i ? fs * .5 : 0), x1:b.x1 + (j !== i ? fs * .5 : 0), y0:b.y0 - (j !== i ? fs * .4 : 0), y1:b.y1 + (j !== i ? fs * .4 : 0) })) s += 90; }); if(dist([x, y], X) < fs * 2.6) s += 40; if(b.x0 < X[0] + fs * .3 && b.x1 > X[0] - fs * .3 && b.y1 > X[1]) s += 30; if(b.y0 < X[1] + fs * .3 && b.y1 > X[1] - fs * .3 && b.x0 < X[0]) s += 20; out.push({ x, y, b, s }); } return out.sort((p, r) => p.s - r.s).slice(0, 14); });
+    let best = null, bs = 1e9; C[0].forEach(a => C[1].forEach(b => { const s = a.s + b.s + (hitB(a.b, b.b) ? 300 : 0); if(s < bs){ bs = s; best = [a, b]; } })); const v = best.map(o => [o.x, o.y]); NSP = { key, v }; return v;
+  }
+  /* a square of the grid that is clear of the lines, with room for its two sizes */
+  function clearCell(R, A, F){
+    let best = null, bs = -1e9; const nx = Math.round(A.X / A.xg), ny = Math.round(A.Y / A.yg), u = G.u;
+    for(let i = 1; i < nx - 2; i++) for(let j = 1; j < ny - 1; j++){ const c = F.P([(i + .5) * A.xg, (j + .5) * A.yg]), box = [[c[0], c[1]], [c[0] + u * 3, c[1]], [c[0], c[1] + u * 1.5]]; let d = 1e9; R.lines.forEach(L => { for(let n = 1; n < L.pts.length; n++) box.forEach(b => { d = Math.min(d, dSeg(b, F.P(L.pts[n - 1]), F.P(L.pts[n]))); }); }); const s = Math.min(d, u * 3.4) - Math.abs(i - nx * .18) * 1.2 - Math.abs(j - ny * .7) * .8; if(s > bs){ bs = s; best = [r6(i * A.xg), r6(j * A.yg)]; } }
+    return best || [A.xg, A.yg];
+  }
+
+  /* ---------------- a real run ---------------- */
+  const AVG = 100 / 9.58;
+  function sceneReal(sp, k, F, P){
+    const R = S.R, id = idAt(k), st = ST[k], e = G.e, u = G.u, L = R.lines[0], live = id === "live", t = id === "axes" ? e * R.T : live ? needLive().t : R.T, d = L.f(t), lw = Math.max(3.4, u * .22), pts = L.pts.filter(p => p[0] <= t + 1e-6), full = id !== "axes";
+    if(atS(k, "avg")){ const s = id === "avg" ? ease(seg(e, .2, .9)) : 1; sp.push(plS("avl", [F.P([0, 0]), F.P([R.T * s, 100 * s])], COL.times, { sw:lw, dash:"10 7", z:2 })); if(id === "avg"){ const m = F.P([4.3, 4.3 * AVG]), tx = "average speed", w = txW(tx, u * .95, "ui") / 2 + u * .5; sp.push(txS("avt", m[0] - w, m[1] - u * .3, tx, { cls:"ui", fs:u * .95, c:COL.times, pri:6, o:s, alts:[{ x:m[0] - w, y:m[1] - u * 1.4 }] })); } }
+    sp.push(plS("line0", (full ? L.pts : pts.concat([[t, d]])).map(F.P), COL.teal, { sw:lw, z:2 }));
+    L.pts.forEach((p, i) => { if(i === 1) return; const on = full ? 1 : seg(t, p[0] - .02, p[0] + .12); if(on > 0) sp.push(dotS("b" + i, F.P(p), COL.tealD, u * .3, { z:3, o:on })); });
+    travS(sp, P, F, R, 0, id === "card" ? 0 : t, 1);
+    if(id === "axes" || live) markS(sp, P, F, R, 0, t);
+    if(id === "axes") sp.push(txS("clock", F.X(t), F.B + u * 1.02, `${t >= R.T - .01 ? "9.58" : vs(t, 1)} s`, { fs:u * .86, c:"#fff", bg:COL.teal, own:true, fix:true, z:4, cls:"ui" }));
+    if(st && st.stair === "bolt") [[0, 2], [8, 9]].forEach(([a, b], i) => { const p = i ? L.pts[7] : [0, 0], r = i ? L.pts[8] : L.pts[2], dt = r6(r[0] - p[0]); stepS(sp, "bo" + i, F, p, r, { ax:`${vs(dt)} s`, ay:"10 m", c:i ? COL.ans : COL.step, fill:!i, fs:u * .92, pri:6 }); });
+    if(live) liveMark(sp, F, P);
+  }
+  /* the record of the run: each 10 m, and how long it took */
+  function recReal(){
+    const rows = BOLT.filter((p, i) => i !== 1).map(p => [p[1], p[0], null, p[0] ? p[0].toFixed(2) : "0"]), t = curId() === "axes" ? S.pr * 9.58 : 99, up = rows.filter(r => r[1] <= t + 1e-6).length;
+    return recTable(rows, { hx:"Distance<small>(m)</small>", hy:"Time<small>(s)</small>", start:true, upto:up, on:t < 9.58 ? up - 1 : -1, st:(r, p) => ({ h:"+" + (r[1] - p[1]).toFixed(2) }) });
+  }
+
+  /* ---------------- exploring: drag along the time axis, or play the trip ---------------- */
+  function tripLive(){ return { t:0, task:null, play:false }; }
+  /* the time as written: whole tenths of a square, also while the trip plays */
+  const tShow = t => { const s = axOf(S.R).xg / 10; return vs(r6(S.run ? Math.round(t / s) * s : t)); };
+  const tripSnap = t => { const R = S.R, A = axOf(R), s = R.real ? .01 : A.xg / 10, F = tripLay(S.step).F, near = R.real ? null : R.lines.flatMap(l => l.pts.map(p => p[0])).concat(R.lines.length > 1 ? [meetOf(R)[0]] : []).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0]; return near != null && Math.abs(near - t) * F.sx < 7 ? near : r6(clamp(Math.round(t / s) * s, 0, R.T)); };
+  function liveMark(sp, F, P){
+    const R = S.R, L = S.live, u = G.u, t = L.t, x = F.X(t), c = R.c, ds = R.lines.map(l => l.f(t)), top = R.real ? 100 : Math.max(...ds, F.y1 * .12);
+    sp.push(lnS("now", [x, F.B], [x, F.Y(Math.max(...ds, R.real ? Math.min(100, t * AVG) : 0))], COL.live, { sw:2, z:2, dash:"5 4" })); pillS(sp, "clock", x, F.B, `${R.real ? t.toFixed(2) : tShow(t)} ${c.ta}`, COL.live);
+    if(R.real){ const a = Math.min(100, t * AVG), p = F.P([t, a]), b = F.Y(ds[0]); sp.push(dotS("pen1", p, COL.times, u * .34, { z:4 }), rawS("trav1", walkerSvg([P.x + P.w * .15, F.Y(a)], 90, a / 100 * 26, clamp(P.w * .2, 9, 23), "#8b5cf6", "#5b21b6"), { z:4 })); if(Math.abs(p[1] - b) > u * .9) sp.push(lnS("gap", p, [p[0], b], COL.step, { sw:3.6, z:3 })); }
+    else if(R.lines.length > 1 && Math.abs(ds[0] - ds[1]) * F.sy > u * .8){ const a = F.Y(ds[0]), b = F.Y(ds[1]), tx = `${vs(Math.abs(ds[0] - ds[1]), 1)} ${c.da}`, w = txW(tx, u * .92) / 2 + u * .5; sp.push(lnS("gap", [x, a], [x, b], COL.step, { sw:4, z:3 }), txS("gpt", x + w, (a + b) / 2 + u * .3, tx, { fs:u * .92, c:COL.step, pri:7, alts:[{ x:x - w, y:(a + b) / 2 + u * .3 }, { x:x + w, y:(a + b) / 2 + u * 1.3 }] })); }
+  }
+  const TTASK = { far:"the furthest point", stop:"a stop", fast:"the fastest part", home:"the way home", meet:"side by side", gap:"furthest apart" };
+  function tripTasks(){ const R = S.R; if(R.real) return []; if(R.lines.length > 1) return ["meet", "gap"]; const P = R.lines[0].parts, mv = P.filter(p => p.dir), v = Math.max(...mv.map(p => p.v)); return ["far"].concat(P.some(p => !p.dir) ? ["stop"] : [], mv.length > 1 && mv.filter(p => p.v === v).length === 1 ? ["fast"] : [], P.some(p => p.dir < 0) ? ["home"] : []); }
+  function tripFound(id, t){
+    const R = S.R, L = R.lines[0], c = R.c, p = partAt(L, t), un = v => `${vs(v, 1)} ${c.da}`;
+    if(id === "far") return Math.abs(L.f(t) - R.D) < 1e-6 ? `Yes: ${un(R.D)} from home is as far as it goes.` : null;
+    if(id === "stop") return !p.dir || L.parts.some(x => !x.dir && t >= x.t0 && t <= x.t1) ? `Yes: the time goes on, and the distance stays at ${un(L.f(t))}.` : null;
+    if(id === "fast"){ const v = Math.max(...L.parts.filter(x => x.dir).map(x => x.v)); return p.v === v ? `Yes: the steepest part, ${spd(c, v)}.` : null; }
+    if(id === "home") return p.dir < 0 ? "Yes: the line comes down, so the distance from home is getting smaller." : null;
+    const g = Math.abs(L.f(t) - R.lines[1].f(t)); if(id === "meet") return g < 1e-6 && t > 0 && L.f(t) > 0 ? `Yes: both ${un(L.f(t))} from home at ${vs(t)} ${c.tn}.` : null;
+    const T0 = R.lines.flatMap(l => l.pts.map(x => x[0])), mx = Math.max(...T0.map(x => Math.abs(L.f(x) - R.lines[1].f(x)))); return Math.abs(g - mx) < 1e-6 ? `Yes: ${un(mx)} apart, the widest gap between the lines.` : null;
+  }
+  function tripCard(){
+    const L = needLive(), T = tripTasks(), R = S.R;
+    return `<div class="vHead">${R.real ? "The run" : "The trip"}</div><div class="tiles${R.real || R.lines.length > 1 ? " three" : ""}" data-dyn="tiles"></div><div class="vSay" data-dyn="msg"></div><div class="goR"><button type="button" class="ovChip go" data-act="play"><span data-dyn="go"></span></button></div>` +
+      (T.length ? `<div class="tryL">Can you find…</div><div class="askL two tasks">${T.map(id => `<button type="button" class="ovChip${L.task === id ? " on" : ""}" data-act="task" data-v="${id}">${TTASK[id]}</button>`).join("")}</div>` : "");
+  }
+  function tripDyn(key, el){
+    const L = S.live, R = S.R, c = R.c; if(!L) return null; const t = L.t, ds = R.lines.map(l => l.f(t)), dp = c.da === "m" ? 0 : 1;
+    if(key === "go") return S.run ? "Stop ■" : t >= R.T - 1e-9 ? "Play again ▸" : R.real ? "Play in real time ▸" : "Play the trip ▸";
+    if(key === "tiles"){
+      const tile = (b, s, cl) => `<div${cl ? ` class="${cl}"` : ""}><b>${b}</b><small>${s}</small></div>`; if(R.real) return tile(`${t.toFixed(2)} s`, "time") + tile(`${vs(ds[0], 1)} m`, "Bolt", "a") + tile(`${vs(Math.min(100, t * AVG), 1)} m`, "average", "b");
+      if(R.lines.length > 1) return tile(`${tShow(t)} ${c.ta}`, "time") + tile(`${vs(ds[0], dp)} ${c.da}`, S.q.who[0], "a") + tile(`${vs(ds[1], dp)} ${c.da}`, S.q.who[1], "b"); return tile(`${tShow(t)} ${c.ta}`, "time") + tile(`${vs(ds[0], dp)} ${c.da}`, "from home", "a");
+    }
+    if(key === "msg"){
+      const cl = el.classList, f = L.task ? tripFound(L.task, t) : null, good = !!f; if(cl.contains("good") !== good) cl.toggle("good", good); if(f) return NB(f);
+      if(L.task) return `Drag the marker to ${L.task === "meet" ? "the moment they are side by side" : L.task === "gap" ? "the moment they are furthest apart" : TTASK[L.task]}.`;
+      if(R.real){ const g = Math.min(100, t * AVG) - ds[0], p = partAt(R.lines[0], t), v = p.v; return t <= .001 ? "Both start at 0 m. The purple runner goes at the average speed all the way." : t >= R.T - .005 ? "Level at the finish: 100 m in 9.58 s." : `${vs(g, 1)} m behind, at about ${vs(v, 1)} m/s: ${v < AVG ? "still losing ground." : "faster than the average now, so the gap is closing."}`; }
+      if(R.lines.length > 1){ const g = ds[0] - ds[1], [a, b] = S.q.who, same = S.q.way === "same"; return Math.abs(g) < 1e-6 ? (t <= 0 || ds[0] <= 0 ? "Both at home." : ds[0] >= S.q.D - 1e-6 ? `Both at ${S.q.to[0]}.` : `Side by side, ${vs(ds[0], dp)} ${c.da} from home.`) : `${same ? `${g > 0 ? a : b} is ahead by ` : "Apart by "}${vs(Math.abs(g), dp)} ${c.da}.`; }
+      const p = partAt(R.lines[0], t), who = S.q.who; if(t >= R.T - 1e-9 && ds[0] < 1e-9) return `${who} is home again.`; return NB(!p.dir ? `${ds[0] < 1e-9 ? "Still at home." : `Stopped, ${vs(ds[0], dp)} ${c.da} from home.`}` : `${cap(c.ing)} ${p.dir > 0 ? "away from home" : "home"} at ${spd(c, p.v)}.`);
+    }
+    return null;
+  }
+  function tripRun(dt, L){ const R = S.R, T = R.T; L.t = Math.min(T, L.t + (R.real ? dt / 1000 : dt / 9000 * T)); if(L.t >= T - 1e-9){ L.t = T; return false; } return true; }
+  const tripHit = p => { const F = tripLay(S.step).F; return p[0] > F.x - 26 && p[0] < F.R + 26 && p[1] > F.y - 6 && p[1] < G.H - (resFor(S.step).bot || 0); };
+  function tripDown(p){ if(!tripHit(p)) return false; S.run = null; S.drag = { k:"time" }; tripMove(p); return true; }
+  function tripMove(p){ const F = tripLay(S.step).F; S.live.t = tripSnap(clamp(F.ix(p[0]), 0, S.R.T)); }
+  function tripOver(p){ return tripHit(p) ? "grab" : ""; }
+  function tripPlay(){ const L = needLive(); if(S.run){ S.run = null; if(!S.R.real) L.t = tripSnap(L.t); draw(); return; } if(L.t >= S.R.T - 1e-9) L.t = 0; S.run = true; wake(); }
+  function tripAct(act, v){ const L = needLive(); if(act === "play") tripPlay(); else if(act === "task"){ L.task = L.task === v ? null : v; draw(); } }
+  function tripKey(e){ const up = e.key === "ArrowUp", dn = e.key === "ArrowDown", L = needLive(), R = S.R; if(e.key === " "){ tripPlay(); return true; } if(up || dn){ S.run = null; L.t = r6(clamp(L.t + (up ? 1 : -1) * (R.real ? .1 : axOf(R).xg / 5), 0, R.T)); draw(); return true; } return false; }
+
+  /* ---------------- the question card ---------------- */
+  function tripFig(){
+    const q = S.q, R = S.R, A = axOf(R), c = R.c, two = R.lines.length > 1, n = Math.round(A.X / A.xg), m = Math.round(A.Y / A.yg), xk = [1, 2, 3, 4, 5, 6].find(i => n / i <= 9 && (R.ctx !== "bike" || 60 % (i * 10) === 0)) || 6, yk = [1, 2, 5, 10].find(i => m / i <= 9) || 10;
+    return cardGraph({ H:240, win:[0, A.X, 0, A.Y], xg:A.xg, yg:A.yg, xl:r6(xk * A.xg), yl:r6(yk * A.yg), xt:`time (${c.tn})`, yt:R.real ? "distance (metres)" : `distance from home (${c.dn === "m" ? "metres" : c.dn})`, alt:"A distance–time graph",
+      lines:R.lines.map((L, i) => ({ pts:L.pts, c:R.real ? COL.teal : two ? TCOL[i] : COL.line, sw:3.6 })), dots:R.real ? BOLT.filter((p, i) => i !== 1).map(p => [p[0], p[1], COL.tealD, 4]) : two ? [] : [[0, R.lines[0].pts[0][1], COL.start]],
+      extra:(X, Y) => two ? R.lines.map((L, i) => { const v = nameSpots(R, q, p => [X(p[0]), Y(p[1])], 15, { x:X(0), R:X(A.X), y:Y(A.Y), B:Y(0) })[i]; return `<text x="${f1(v[0])}" y="${f1(v[1])}" font-size="15" text-anchor="middle" fill="${TDARK[i]}">${q.who[i]}</text>`; }).join("") : "" });
+  }
+  function tripWords(){
+    const q = S.q, R = S.R, c = R.c; if(R.real) return { s:"Real data", slot:"Usain Bolt runs 100 m in 9.58 seconds: the world record, Berlin 2009.", note:"Is he running at the same speed all the way?" };
+    if(R.lines.length > 1) return { s:"Two travellers, one road", slot:q.way === "same" ? `${q.who[0]} and ${q.who[1]} ${c.vb} from home to ${q.to[0]}, along the same road.` : `${q.who[0]} ${c.go} from home to ${q.to[0]}. At the same time, ${q.who[1]} ${c.go} home from ${q.to[0]}.`, note:q.way === "same" ? "Who leaves first? Who is faster? When does one catch the other?" : "Who is faster? When and where do they pass?" };
+    if(q.own) return { s:"Your own trip", slot:"What does this graph say about the trip?", note:"Where does it stop? Where is it fastest?" };
+    return { s:`A ${c.by}`, slot:`${q.who} ${c.go} to ${q.to[0]} ${q.to[1]}.`, note:`Where does ${q.who} stop? When is ${q.who} fastest?` };
+  }
+
+  /* =====================================================================
+     THE GLASS (tab 4): drawn to the same scale as the height axis, so the water, the slices and the pen are always level.
+     Each second's water is one slice, light then dark: the same amount every time, but not the same height.
+     ===================================================================== */
+  const WAT = ["#8fd0f5", "#55b3ea"], RTOP = 3.5, RLOW = .7, TAPV = 9.375, LX = 16;   /* a steady tap: a straight glass 5 cm wide fills in 8 seconds */
+  /* the right-hand wall from height a to b: [radius, height], with both radii where the width jumps */
+  function wallPts(r, a, b, jumps){
+    const P = [[r(Math.min(GH, a + 1e-6)), a]], n = Math.max(2, Math.ceil((b - a) * 4)); for(let i = 1; i < n; i++){ const h = lerp(a, b, i / n); P.push([r(h), h]); }
+    (jumps || []).forEach(j => { if(j > a + 1e-6 && j < b - 1e-6){ P.push([r(j - 1e-6), j - 1e-6], [r(j + 1e-6), j + 1e-6]); } }); P.push([r(b - 1e-6), b]);
+    return P.sort((p, q) => p[1] - q[1]);
+  }
+  /* o = { cx, B (where 0 cm is), m, mx (pixels a centimetre up and across), q, r, h (time → height), T, t, tap 0 to 1, u } */
+  function glassSvg(o){
+    const { cx, B, m, mx, r, u } = o, v = f1, J = o.q.h1 && !o.q.rs ? [o.q.h1] : [], X = a => cx + a * mx, Y = h => B - h * m, g = o.q.rs ? "own" : o.q.g, all = wallPts(r, 0, GH, J), paper = g === "cone", lab = g === "cyl" || g === "flask"; let s = "";
+    const shape = P => `M${P.map(p => `${v(X(p[0]))} ${v(Y(p[1]))}`).join("L")}L${P.slice().reverse().map(p => `${v(X(-p[0]))} ${v(Y(p[1]))}`).join("L")}Z`;
+    if(lab && g === "cyl") s += `<path d="M${v(X(-r(0) - .75))} ${v(B + u * .42)}q0 ${v(-u * .42)} ${v(mx * .75)} ${v(-u * .42)}H${v(X(r(0)))}q${v(mx * .75)} 0 ${v(mx * .75)} ${v(u * .42)}z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>`;
+    s += `<path d="${shape(all)}" fill="${paper ? "#fbf1df" : "#f3f9fd"}"/>`;
+    /* the water, a slice a second */
+    if(o.t > 1e-6){
+      const n = Math.ceil(o.t - 1e-6); for(let i = 0; i < n; i++){ const a = o.h(i), b = o.h(Math.min(o.t, i + 1)); if(b - a > 1e-4) s += `<path d="${shape(wallPts(r, a, b, J))}" fill="${WAT[i % 2]}" stroke="${WAT[i % 2]}" stroke-width=".6"/>`; }
+      const top = o.h(o.t), w = r(Math.max(1e-6, top - 1e-6)); if(!o.flat) s += `<path d="M${v(X(-w))} ${v(Y(top))}H${v(X(w))}" stroke="${COL.waterD}" stroke-width="2"/>`;
+    }
+    /* the walls, open at the top; a measuring glass has marks and a lip, a paper cone has a seam */
+    const edge = paper ? "#b98a4e" : "#5b7494", sw = Math.max(2.4, u * .19), R0 = r(1e-6), Rt = r(GH - 1e-6), lip = lab ? .28 : g === "own" || paper ? 0 : .16;
+    if(lab) for(let i = 1; i < GH; i++) s += `<path d="M${v(X(r(i)))} ${v(Y(i))}h${v(-mx * (i % 2 ? .45 : .8))}" stroke="${edge}" stroke-width="1.3" opacity=".75"/>`;
+    if(paper) s += `<path d="M${v(X(0))} ${v(B)}L${v(X(Rt * .32))} ${v(Y(GH))}" stroke="${edge}" stroke-width="1.2" opacity=".6"/>`;
+    s += `<path d="M${v(X(-Rt - lip))} ${v(Y(GH) - u * .1)}L${all.slice().reverse().map(p => `${v(X(-p[0]))} ${v(Y(p[1]))}`).join("L")}L${all.map(p => `${v(X(p[0]))} ${v(Y(p[1]))}`).join("L")}L${v(X(Rt + lip))} ${v(Y(GH) - u * .1)}" fill="none" stroke="${edge}" stroke-width="${v(sw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(!paper && R0 > 1) s += `<path d="M${v(X(-r(9.6) + .42))} ${v(Y(9.6))}L${v(X(-r(8.1) + .42))} ${v(Y(8.1))}" stroke="#fff" stroke-width="${v(sw * 1.1)}" stroke-linecap="round" opacity=".85"/>`;
+    return s;
+  }
+  /* the tap and its stream: the same width all the time, because the rate never changes */
+  const streamSvg = (cx, y, to, u) => `<rect x="${f1(cx - u * .19)}" y="${f1(y - 1)}" width="${f1(u * .38)}" height="${f1(Math.max(0, to - y + 2))}" fill="#55b3ea" stroke="#3b9fd8" stroke-width=".8"/>`;
+  function tapSvg(cx, y, u){
+    const v = f1, c = "#94a3b8", d = "#64748b", z = u * .3; let s = "";
+    s += `<path d="M${v(cx - u * 2.1)} ${v(y - u * 1.42)}H${v(cx - u * .1)}Q${v(cx + z * 1.5)} ${v(y - u * 1.42)} ${v(cx + z * 1.5)} ${v(y - u * .5)}V${v(y)}H${v(cx - z * 1.5)}V${v(y - u * .5)}Q${v(cx - z * 1.5)} ${v(y - u * .74)} ${v(cx - u * .7)} ${v(y - u * .74)}H${v(cx - u * 2.1)}Z" fill="${c}" stroke="${d}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s += `<rect x="${v(cx - u * 1.42)}" y="${v(y - u * 1.86)}" width="${v(u * .28)}" height="${v(u * .46)}" fill="${c}" stroke="${d}" stroke-width="1.4"/><rect x="${v(cx - u * 1.86)}" y="${v(y - u * 2.12)}" width="${v(u * 1.16)}" height="${v(u * .32)}" rx="${v(u * .16)}" fill="#cbd5e1" stroke="${d}" stroke-width="1.4"/><path d="M${v(cx - u * 2.1)} ${v(y - u * 1.58)}v${v(u)}" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`;
+    return s;
+  }
+
+  const fillX = k => idAt(k) === "live" ? LX : S.R.T + (S.R.T < 11 ? 1 : .5);
+  function fillLay(k){
+    const r = resFor(k), u = G.u, right = G.wide ? r.right : 0, W = G.W - right, T = r.top + u * 3.1, B = G.H - r.bot - u * 2.9, H = Math.max(80, B - T), m = H / GH, gw = Math.min(2 * RTOP * m, W * (G.wide ? .36 : .4)), mx = gw / (2 * RTOP), cx = u * .8 + gw / 2, nx = cx + gw / 2 + u * .75 + txW("12", u * .82) + u * .5;
+    const F = plotF({ x:nx, y:T, w:Math.max(80, W - u * 1.6 - nx), h:H }, { x0:0, x1:fillX(k), y0:0, y1:GH });
+    G.rc = { x0:4, x1:G.W - right - 4, y0:r.top + 2, y1:G.H - r.bot - 2 };
+    return { F, P:{ x:cx, y:B, a:90, m, w:mx } };
+  }
+  /* the shape on the board, the water in it, at a step: the live glass grows out of the glass of the question */
+  function fillAt(k){
+    const q = S.q, R = S.R, id = idAt(k), e = G.e;
+    if(id === "live"){ const L = needLive(), rB = glassR({ rs:L.rs }), z = e, A = z < 1 ? glassR(q) : null, f = z < 1 ? factsOf(h => lerp(A(h), rB(h), z), lerp(R.T, liveT(L), z)) : liveF(L); return { q:{ rs:L.rs }, r:f.r, h:f.h, T:f.T, t:S.run ? L.t : f.T }; }
+    const T1 = fillT(k), T0 = k && e < 1 && id !== "fill" ? fillT(k - 1) : T1; return { q, r:R.r, h:R.h, T:R.T, t:id === "fill" ? e * R.T : lerp(T0, T1, e) };
+  }
+  function fillT(k){ const id = idAt(k); return id === "half" ? (S.votes.half == null ? S.R.T : 1) : atS(k, "fill") ? S.R.T : 0; }
+  const liveT = L => factsOf(glassR({ rs:L.rs }), 1).vol / TAPV;
+  function liveF(L){ const key = L.rs.join(); if(L.key !== key){ L.key = key; L.F = factsOf(glassR({ rs:L.rs }), liveT(L)); } return L.F; }
+  /* the two slices to compare: from the widest part and the narrowest */
+  function twoSlices(){
+    const R = S.R, st = R.hs.slice(1).map((h, i) => h - R.hs[i]); if(R.line) return [1, R.T - 2]; if(R.jump){ const a = Math.round(S.q.g === "two" ? S.q.h1 / S.q.slow : S.q.h1 / (S.q.slow * S.q.k)), i = [Math.max(0, Math.floor(a / 2 - .01)), Math.min(R.T - 1, a + Math.floor((R.T - a) / 2))]; return i; }
+    const hi = st.indexOf(Math.max(...st)), lo = st.indexOf(Math.min(...st)); return hi < lo ? [hi, lo] : [lo, hi];
+  }
+  function sceneFill(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, live = id === "live", v = S.votes[id], { F, P } = layNow(k, fillLay), Z = fillAt(k), mx = P.w, cx = P.x, hNow = Z.h(Z.t), blind = q.kind === "which" && !atS(k, "fill"), run = id === "fill" ? (e < 1 ? 1 : 0) : live && S.run ? 1 : 0;
+    axesS(sp, F, { xg:1, yg:1, xl:F.sx > u * 1.1 ? 1 : 2, yl:F.sy > u * 1.2 ? 1 : 2, xt:"time (seconds)", yt:"height of the water (cm)" });
+    const o = { cx, B:P.y, m:F.sy, mx, q:Z.q, r:Z.r, h:Z.h, T:Z.T, t:blind ? 0 : Z.t, u };
+    if(!blind) sp.push(rawS("glass", glassSvg(o), { z:1, fi:[0, .06] })); else sp.push(rawS("noglass", `<rect x="${f1(cx - mx * 2.6)}" y="${f1(F.Y(GH))}" width="${f1(mx * 5.2)}" height="${f1(F.h)}" rx="${f1(u * .8)}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="7 7"/>`, { z:1 }), txS("qm", cx, F.Y(GH / 2) + u, "?", { cls:"ui", fs:u * 3, c:COL.soft, own:true }));
+    sp.push(rawS("tap", tapSvg(cx, F.y - u * .55, u), { z:1 })); if(run && !blind) sp.push(rawS("stream", streamSvg(cx, F.y - u * .55, F.Y(hNow), u), { z:1, fi:[0, .03], fo:[0, .1] }));
+    /* the graph so far */
+    const dark = q.kind === "which" && !live, n = z => Math.max(2, Math.ceil(z * 12)), lw = Math.max(3.4, u * .24), T = Z.T;
+    if(dark) sp.push(plS("target", alongF(F, R.h, 0, R.T, n(R.T)), atS(k, "fill") ? COL.soft : COL.line, { sw:lw, z:1, dash:atS(k, "fill") ? "9 7" : null }));
+    if(atS(k, "fill") && Z.t > .001){ const to = id === "half" ? R.T : Z.t; sp.push(plS("trace", alongF(F, Z.h, 0, to, n(to)), COL.water, { sw:lw, z:2 })); }
+    if(live && S.run) sp.push(plS("ahead", alongF(F, Z.h, 0, T, n(T)), COL.faint, { sw:lw * .8, z:1, dash:"7 7" }));
+    const two = id === "why" || id === "slice" && v != null, stair = id === "fill" || id === "same";
+    if(stair) for(let i = 0; i < R.T; i++){ const a = seg(Z.t, i + .7, i + 1); if(a > 0) stepS(sp, "s" + i, F, [i, R.hs[i]], [i + 1, R.hs[i + 1]], { o:a * (id === "same" ? 1 : .8), sw:1.7, ay:id === "same" && F.sx > u * 1.9 && i % 2 === 0 ? `+${vs(r6(R.hs[i + 1] - R.hs[i]), 1)}` : null, fs:u * .84 }); }
+    if(two){
+      const J = q.h1 ? [q.h1] : []; twoSlices().forEach((i, j) => {
+        const a = R.hs[i], b = R.hs[i + 1], W = wallPts(R.r, a, b, J), pts = W.map(p => [cx + p[0] * mx, F.Y(p[1])]).concat(W.slice().reverse().map(p => [cx - p[0] * mx, F.Y(p[1])])), big = b - a, fs = Math.min(u * .92, big * F.sy * .8);
+        sp.push(pgS("sl" + j, pts, { fill:"#fed7aa", c:COL.step, sw:2.6, z:2 }));
+        if(fs > u * .5) sp.push(txS("st" + j, cx, (F.Y(a) + F.Y(b)) / 2 + fs * .35, "1 second", { cls:"ui", fs, c:"#7c2d12", own:true, fix:true, z:3 }));
+        if(id === "why"){
+          const x0 = cx + R.r((a + b) / 2) * mx, xs = F.X(i + 1); sp.unshift(rawS("band" + j, `<rect x="${f1(x0)}" y="${f1(F.Y(b))}" width="${f1(Math.max(0, xs - x0))}" height="${f1(F.Y(a) - F.Y(b))}" fill="#fb923c" opacity=".14"/>`, { z:0 }));
+          stepS(sp, "tw" + j, F, [i, a], [i + 1, b], { ax:"1 s", ay:`+${vs(r6(b - a), 1)} cm`, fs:u * .9, pri:6 });
+        }
+      });
+    }
+    if(id === "half"){ const y = F.Y(GH / 2); sp.unshift(lnS("hl", [cx - mx * R.rm - u * .3, y], [F.R, y], COL.times, { sw:2.4, o:.7, z:0 })); ynumS(sp, F, GH / 2, vs(GH / 2), COL.times); sp.push(txS("hlt", F.R - u * 2.6, y - u * .45, "half as deep", { cls:"ui", fs:u * .92, c:COL.times, pri:6, alts:[{ x:F.R - u * 2.6, y:y + u * 1.1 }] })); }
+    /* the pen, level with the water */
+    if(id === "fill" || id === "half" && v != null || live && S.run){ const p = F.P([Z.t, hNow]); sp.unshift(lnS("lev", [cx + Z.r(Math.max(1e-6, hNow - 1e-6)) * mx, p[1]], p, COL.water, { sw:2, o:.55, z:0, soft:true })); sp.push(dotS("pen", p, COL.waterD, u * .36, { z:4 }), txS("clock", p[0], F.B + u * 1.02, clockTx(Z.t), { fs:u * .86, c:"#fff", bg:COL.waterD, own:true, fix:true, z:4, cls:"ui" })); }
+    if(live && !S.run){ const L = S.live, on = liveOn(); L.rs.forEach((a, i) => { sp.push(Object.assign(hdlS("r" + i, [cx + Z.r(clamp(i * 3, 1e-6, GH - 1e-6)) * mx, F.Y(i * 3)], COL.step, clamp(u * .5, 8.5, 13)), { o:on ? 1 : .999 })); }); }
+    return sp;
+  }
+
+  /* ---------------- the cards ---------------- */
+  const tileC = (b, s, cl) => `<div${cl ? ` class="${cl}"` : ""}><b>${b}</b><small>${s}</small></div>`;
+  function fillCard(k, e){
+    const R = S.R, t = Math.floor(e * R.T + 1e-6), i = Math.min(R.T - 1, t), full = e >= 1;
+    return `<div class="vHead">${full ? `Full after ${R.T} seconds` : "The tap is on"}</div><div class="tiles">${tileC(`${t} s`, "time")}${tileC(`${vs(R.h(t), 1)} cm`, "height", "w")}</div><div class="vSay">${full ? "Every slice is one second’s water." : `Second ${i + 1}: one more slice, the same amount of water.`}</div>`;
+  }
+  function fillSay(){
+    const q = S.q, R = S.R, st = i => r6(R.hs[i + 1] - R.hs[i]), ch = v => `<span class="stepC">+${vs(v, 1)}</span>`; let rows;
+    if(R.line) rows = [[ch(st(0)), "cm every second, all the way up"]];
+    else { const [a, b] = twoSlices(), W = i => R.r((R.hs[i] + R.hs[i + 1]) / 2), wide = W(a) > W(b); rows = [[ch(st(a)), wide ? "wide here: a short slice, a gentle line" : "narrow here: a tall slice, a steep line"], [ch(st(b)), wide ? "narrow here: a tall slice, a steep line" : "wide here: a short slice, a gentle line"]]; }
+    return `<div class="vHead">${R.line ? "Each second" : "The same water, two slices"}</div><div class="readB">${rows.map(r => `<span>${r[0]}</span><span>${r[1]}</span>`).join("")}</div>${q.kind === "which" ? "" : verdict()}`;
+  }
+  /* the record: the height at every second */
+  function recFill(){
+    const R = S.R, id = curId();
+    if(id === "live" && S.live){ const f = liveF(S.live), st = f.T > 10.5 ? 2 : 1, rows = []; for(let i = 0; i <= f.T + 1e-6; i += st) rows.push([i, Math.round(f.h(i) * 10) / 10]); return recTable(rows, { hx:"Time<small>(s)</small>", hy:"Height<small>(cm)</small>", st:(r, p) => ({ h:"+" + vs(r6(r[1] - p[1]), 1) }) }); }
+    const rows = R.hs.map((h, i) => [i, Math.round(h * 10) / 10]), t = id === "fill" ? S.pr * R.T : R.T, up = Math.floor(t + 1e-6) + 1;
+    return recTable(rows, { hx:"Time<small>(s)</small>", hy:"Height<small>(cm)</small>", upto:up, on:id === "fill" && S.pr < 1 ? up - 1 : -1, st:(r, p) => ({ h:"+" + vs(r6(r[1] - p[1]), 1) }) });
+  }
+
+  /* ---------------- shape a glass ---------------- */
+  function fillLive(){ const r = S.R.r; return { rs:[0, 3, 6, 9, 12].map(h => Math.round(clamp(r(clamp(h, 1e-6, GH - 1e-6)), RLOW, RTOP) * 20) / 20), t:0, task:null }; }
+  const STASK = {
+    line:{ ic:"M4 18L28 4", t:"a straight line", ok:"Straight sides: every slice is the same height, so the line is straight.", no:"The same step every second needs the same width all the way up." },
+    bend1:{ ic:"M4 18Q8 5 28 4", t:"steep, then gentle", ok:"Narrow at the bottom, wide at the top: tall slices first, then short ones.", no:"Steep means tall slices. Where must the glass be narrow?" },
+    bend2:{ ic:"M4 18Q24 17 28 4", t:"gentle, then steep", ok:"Wide at the bottom, narrow at the top: short slices first, then tall ones.", no:"Gentle means short slices. Where must the glass be wide?" },
+    s1:{ ic:"M4 18C10 5 21 17 28 4", t:"steep, gentle, steep", ok:"Narrow, wide, narrow: like a round bowl.", no:"The gentle part is in the middle. Where is the glass wide?" },
+    s2:{ ic:"M4 18C20 17 11 5 28 4", t:"gentle, steep, gentle", ok:"Wide, narrow, wide: a glass with a waist.", no:"The steep part is in the middle. Where is the glass narrow?" }
+  };
+  function shapeKind(rs){
+    const [a, b, c, d, e] = rs, mx = Math.max(...rs), mn = Math.min(...rs), up = b >= a - .06 && c >= b - .06 && d >= c - .06 && e >= d - .06, dn = b <= a + .06 && c <= b + .06 && d <= c + .06 && e <= d + .06;
+    return mx / mn < 1.07 ? "line" : up && e / a > 1.15 ? "bend1" : dn && a / e > 1.15 ? "bend2" : c / a > 1.15 && c / e > 1.15 ? "s1" : a / c > 1.15 && e / c > 1.15 ? "s2" : "";
+  }
+  function shapeCard(){
+    const L = needLive(); return `<div class="vHead">${L.task ? cap(STASK[L.task].t) : "Shape a glass"}</div><div class="vSay" data-dyn="msg"></div><div class="goR"><button type="button" class="ovChip go" data-act="fill"><span data-dyn="go"></span></button></div>` +
+      `<div class="tryL">Can you make the graph…</div><div class="tryB five">${Object.keys(STASK).map(id => `<button type="button" class="tryC${L.task === id ? " on" : ""}" data-act="task" data-v="${id}" title="${STASK[id].t}" aria-label="${STASK[id].t}"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="${STASK[id].ic}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("")}</div>`;
+  }
+  function fillDyn(key, el){
+    const L = S.live; if(!L || !L.rs) return null; if(key === "go") return S.run ? "Stop ■" : "Fill it ▸";
+    if(key === "msg"){ const id = shapeKind(L.rs), T = L.task, good = !!T && T === id; if(el.classList.contains("good") !== good) el.classList.toggle("good", good);
+      if(S.run) return `${vs(liveF(L).h(L.t), 1)} cm after ${Math.floor(L.t + 1e-6)} s`; if(T) return good ? STASK[T].ok : STASK[T].no;
+      return id ? { line:"The same width all the way: a straight line.", bend1:"Narrow, then wide: steep, then gentle.", bend2:"Wide, then narrow: gentle, then steep.", s1:"Narrow, wide, narrow: steep, gentle, steep.", s2:"Wide, narrow, wide: gentle, steep, gentle." }[id] : "Steep wherever the glass is narrow, gentle wherever it is wide."; }
+    return null;
+  }
+  function fillRun(dt, L){ const T = liveF(L).T; L.t = Math.min(T, L.t + dt / 520); if(L.t >= T - 1e-9){ L.t = T; return false; } return true; }
+  const rHit = p => { const { F, P } = fillLay(S.step), L = S.live; let b = null; L.rs.forEach((a, i) => { const d = Math.min(dist(p, [P.x + a * P.w, F.Y(i * 3)]), dist(p, [P.x - a * P.w, F.Y(i * 3)])); if(d < 26 && (!b || d < b.d)) b = { i, d, s:p[0] < P.x ? -1 : 1 }; }); return b; };
+  function fillDown(p){ if(S.run) return false; const h = rHit(p); if(!h) return false; S.drag = { k:"r", i:h.i, s:h.s }; return true; }
+  function fillMove(p){ const { P } = fillLay(S.step), d = S.drag, L = S.live, near = L.rs.filter((x, i) => i !== d.i); let a = clamp((p[0] - P.x) * d.s / P.w, RLOW, RTOP); const z = near.find(x => Math.abs(x - a) * P.w < 5); a = z != null ? z : Math.round(a * 20) / 20; L.rs = L.rs.map((x, i) => i === d.i ? a : x); }
+  function fillOver(p){ return !S.run && rHit(p) ? "grab" : ""; }
+  function fillGo(){ const L = needLive(); if(S.run){ S.run = null; draw(); return; } L.t = 0; S.run = true; wake(); }
+  function fillAct(act, v){ const L = needLive(); if(act === "fill") fillGo(); else if(act === "task"){ S.run = null; L.task = L.task === v ? null : v; draw(); } }
+  function fillKey(e){ if(e.key === " "){ fillGo(); return true; } return false; }
+
+  /* ---------------- small glasses: to choose, and on the question card ---------------- */
+  function glassMini(q){ const r = glassR(q), m = 6.1; return `<svg viewBox="0 0 134 88" aria-hidden="true">${glassSvg({ cx:67, B:81, m, mx:m * 1.1, q, r, h:() => 0, T:q.T, t:0, u:9 })}</svg>`; }
+  function fillFig(){
+    const q = S.q, R = S.R; if(q.kind === "which") return cardGraph({ H:236, win:[0, R.T + .6, 0, GH], xg:1, yg:1, xl:R.T > 9 ? 2 : 1, yl:2, xt:"time (seconds)", yt:"height of the water (cm)", lines:[{ f:R.h, a:0, b:R.T }], alt:"The height of the water against time" });
+    const u = 14, m = 13.2; return `<svg class="qFig" viewBox="0 0 420 214" role="img" aria-label="A tap above ${GLASS[q.g].n}">${tapSvg(210, 38, u)}${glassSvg({ cx:210, B:206, m, mx:m * 1.12, q, r:R.r, h:R.h, T:R.T, t:0, u })}</svg>`;
+  }
+  const fillWhy = { cyl:"Straight sides would give one straight line.", two:"Wide, then narrow: gentle first, then steep.", owt:"Narrow, then wide: steep first, then gentle.", cone:"A cone is narrow at the bottom: it climbs quickly, then flattens out.", flask:"A conical flask narrows as it goes up: gentle first, then steeper.", ball:"A round bowl is steep, then gentle, then steep.", waist:"A narrow waist is gentle, then steep, then gentle." };
+
+  /* =====================================================================
+     WHAT STEEP MEANS (tab 5): one equal block for every 1 across. The blocks are stacked beside the graph, level with it:
+     equal blocks make a straight line, and the size of a block is how steep it is.
+     ===================================================================== */
+  const yName = s => `${s.y.n} (${s.y.$ ? "$" : s.y.ul || s.y.u})`, xName = s => s.x.n === s.x.u || s.x.n === `number of ${s.x.u}` ? s.x.n : `${s.x.n} (${s.x.u})`;
+  const ICON = {
+    pay:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 10v4M18 10v4"/>', heat:'<path d="M9 3h6M10 3v6.5L5.6 17a2.4 2.4 0 0 0 2.1 3.6h8.6a2.4 2.4 0 0 0 2.1-3.6L14 9.5V3"/><path d="M8.2 14.5h7.6"/>',
+    ohm:'<path d="M2 12h3l1.6-5 3 10 3-10 3 10 1.8-5H22"/>', steel:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', glass:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 9l4-3M8 14l7-5.5M13 17l3-2.4"/>',
+    run:'<circle cx="13" cy="4.4" r="1.9"/><path d="M12.6 8.2l-2.4 5.2 3.4 2.8 1 4.8M10.4 13.2L8 21M12.6 8.2l3 3.2 3.2.6M12.2 8.6L8.6 10l-1 3"/>', heart:'<path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.3c0 6.2-8.5 11.2-8.5 11.2z"/><path d="M6 12h2.7l1.5-2.6 2.2 5 1.7-2.4H18"/>',
+    kj:'<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/>', tempo:'<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', map:'<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    hill:'<path d="M2.5 20L9.5 7l4 7 2.5-4 5.5 10z"/>', print:'<path d="M5 4h14M12 4v4M9.5 8h5l-2.5 4z"/><path d="M6 20h12M7.5 17h9M9 14.5h6"/>', load:'<path d="M12 3v11M7.5 10L12 14.5 16.5 10"/><path d="M4 16v3.5h16V16"/>', phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 5h3M9.7 17.8h4.6M9.7 14.8h4.6"/>',
+    cake:'<path d="M5.5 11h13l-1.7 9.5H7.2z"/><path d="M4.5 11a4 4 0 0 1 3.2-5.2A4.6 4.6 0 0 1 16.3 6 4 4 0 0 1 19.5 11z"/><path d="M10 11l.6 9.5M14 11l-.6 9.5"/>', cloth:'<ellipse cx="7" cy="8" rx="3.5" ry="4.5"/><path d="M7 3.5h10c2 0 3.5 2 3.5 4.5v12.5H9.5V12"/>', tank:'<path d="M5 5c0-1.4 3.1-2.5 7-2.5S19 3.6 19 5v14c0 1.4-3.1 2.5-7 2.5S5 20.4 5 19z"/><path d="M5 5c0 1.4 3.1 2.5 7 2.5S19 6.4 19 5M5 13c2.2 1.4 4.6-.6 7 .4s4.8.8 7-.4"/>',
+    tax:'<path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21z"/><path d="M9 8h6M9 12h6"/>', own:'<path d="M3 20L20 5"/><path d="M8.4 15.2h7.2V9"/>'
+  };
+  function sceneRate(k){ const q = S.q; return q.kind === "two" ? sceneTwo(k) : q.kind === "tax" ? sceneTax(k) : sceneOne(k); }
+  function sideFrame(k, win, o){
+    const r = resFor(k), u = G.u, right = G.wide ? r.right : 0, W = G.W - right, sw = o.stack ? clamp(W * .085, 26, 56) : 0, x = u * .8, lw = o.lw, nx = x + (sw ? sw + u * .6 : 0) + lw + u * .5, T = r.top + u * 2.3, B = G.H - r.bot - u * 2.9;
+    G.rc = { x0:4, x1:W - 4, y0:r.top + 2, y1:G.H - r.bot - 2 };
+    return { F:plotF({ x:nx, y:T, w:Math.max(80, W - u * 1.7 - nx), h:Math.max(80, B - T) }, win), P:{ x, y:B, a:90, m:1, w:sw } };
+  }
+
+  /* ---------------- one rate ---------------- */
+  function oneLay(k){
+    const R = S.R, W = rateWin(R), live = idAt(k) === "live", wide = Math.max(sideW(0, R.Y, gridY(R.Y)), sideW(W.y0, W.y1, W.st));
+    return sideFrame(k, live ? { x0:0, x1:W.X, y0:W.y0, y1:W.y1 } : { x0:0, x1:R.X, y0:0, y1:R.Y }, { stack:true, lw:wide });
+  }
+  /* the pile of blocks: the start, then one block for every 1 across; taken away, a block is only an outline */
+  function pileS(sp, P, F, c, m, upto, o){
+    o = o || {}; const x = P.x, w = P.w, v = f1; let s = "";
+    const box = (a, b, fill, edge, dash, op) => { const y0 = F.Y(Math.max(a, b)), h = Math.abs(F.Y(a) - F.Y(b)); if(h < .4) return; s += `<rect x="${v(x)}" y="${v(y0)}" width="${v(w)}" height="${v(h)}" fill="${fill}" stroke="${edge}" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ""} opacity="${(op == null ? 1 : op).toFixed(2)}"/>`; };
+    const n = Math.ceil(upto - 1e-6), end = c + m * upto; if(c > 1e-9) box(F.y0 > 0 ? F.y0 : 0, m < 0 ? Math.max(0, end) : c, "#bfdbfe", "#3b82f6");
+    for(let i = 0; i < n; i++){ const a = c + m * i, b = c + m * Math.min(upto, i + 1), hot = !o.hi || i >= o.hi[0] - 1e-6 && i < o.hi[1] - 1e-6, below = m < 0; box(a, b, below ? "#fff7ed" : hot ? (i % 2 ? "#fdba74" : "#fed7aa") : "#ffedd5", hot ? "#c2410c" : "#fdba74", below ? "4 4" : null, hot ? 1 : .55); }
+    sp.push(rawS(o.key || "pile", s, { z:1 }));
+  }
+  const pop = (x, y, tx, o) => txS(o.k, x, y, tx, o);
+  function sceneOne(k){
+    const q = S.q, R = S.R, s = R.s, id = idAt(k), sp = [], u = G.u, e = G.e, live = id === "live", v = S.votes[id], W = rateWin(R), { F, P } = layNow(k, oneLay), L = live ? needLive() : null, z = live ? e : 1;
+    const c = live ? lerp(R.c, W.c, z) : R.c, m = live ? lerp(R.m, L.m, z) : R.m, X = F.x1, f = x => c + m * x, lw = Math.max(3.6, u * .25), yg0 = gridY(R.Y), xg0 = s.xs || (R.X <= 3 ? .5 : 1), dn = m < 0;
+    const base = { xt:xName(s), yt:yName(s), ytx:P.x }, xl = g => [1, 2, 4, 5, 10].map(n => n * g).find(n => n * F.sx > txW(vs(F.x1), u * .82) + u * .5) || g * 10, yl = g => [1, 2, 5].map(n => n * g).find(n => n * F.sy > u * 1.15) || g * 10;
+    if(!live || z < 1) axesS(sp, F, Object.assign({ xg:xg0, yg:yg0, xl:xl(xg0), yl:yl(yg0), o:live ? 1 - z : 1 }, base)); if(live && z > 0) axesS(sp, F, Object.assign({ key:"L", xg:W.xg, yg:W.st, xl:xl(W.xg), yl:yl(W.st), o:z }, base));
+    const t = id === "axes" ? e * X : id === "card" ? X : X; if(s.pic && atS(k, "pic") && !live) sp.push(pgS("ground", [F.P([0, 0]), F.P([0, f(0)]), F.P([X, f(X)]), F.P([X, 0])], { fill:"#bbf7d0", z:0, o:.8 }));
+    const A = id === "tri" ? [0, q.n] : id === "one" ? [0, lerp(q.n, 1, e)] : atS(k, "any") && id === "any" ? (() => { const a = anyTri(R); return [lerp(0, a[0], e), lerp(1, a[1], e)]; })() : id === "name" || id === "pic" || id === "steep" ? [0, 1] : null;
+    pileS(sp, P, F, c, m, live ? X : t, { hi:A && !live ? [Math.floor(A[0] + 1e-6), Math.max(1, Math.ceil(A[1] - 1e-6))] : null });
+    sp.push(plS("line", [F.P([0, f(0)]), F.P([t, f(t)])], COL.line, { sw:lw, z:2 })); if(c > 0 || live) sp.push(dotS("s0", F.P([0, c]), COL.start, u * .36, { z:3 }));
+    if(id === "axes"){ const p = F.P([t, f(t)]); sp.unshift(lnS("lev", [P.x + P.w, p[1]], p, COL.teal, { sw:2, o:.5, z:0, soft:true })); sp.push(lnS("now", [p[0], F.B], p, COL.faint, { sw:1.4, dash:"3 4", z:1 }), dotS("pen", p, COL.teal, u * .36, { z:4 })); }
+    if(A){
+      const [a, b] = A, n = id === "one" ? (e < .5 ? q.n : 1) : id === "tri" ? q.n : id === "any" ? anyTri(R)[1] - anyTri(R)[0] : 1;
+      /* cutting it up: the big step is n equal steps */
+      if(id === "one") for(let i = 0; i < q.n; i++) stepS(sp, "c" + i, F, [i, f(i)], [Math.min(q.n, i + 1), f(Math.min(q.n, i + 1))], { sw:1.5, o:.5 * seg(e, .1, .5) });
+      stepS(sp, "T", F, [a, f(a)], [b, f(b)], { ax:rateX(s, r6(n)), ay:rateY(s, Math.abs(m) * n), pri:6, sw:2.8, fs:u * .96 });
+    }
+    if(id === "steep" && v != null){ const m2 = m * 1.5, x2 = dn ? Math.min(X, (0 - c) / m2) : Math.min(X, (F.y1 - c) / m2); sp.push(plS("steeper", [F.P([0, c]), F.P([x2, c + m2 * x2])], COL.times, { sw:lw, dash:"10 7", z:2 })); stepS(sp, "T2", F, [0, c], [1, c + m2], { ay:rateY(s, Math.abs(m2)), c:COL.times, pri:5, fs:u * .92 }); }
+    if(live){
+      const p = F.P([X, f(X)]), one = X <= 2 ? 1 : 1; sp.push(plS("was", [F.P([0, c]), F.P([X, c + R.m * X])], COL.faint, { sw:lw * .8, dash:"7 7", z:1, o:z }));
+      stepS(sp, "T", F, [0, c], [one, f(one)], { ax:rateX(s, 1), ay:`${m > 0 ? "+" : m < 0 ? MINUS : "+"}${rateY(s, Math.abs(r6(m)))}`, pri:6, sw:2.8, fs:u * .96, o:z }); sp.push(Object.assign(hdlS("end", p, COL.step, clamp(u * .62, 10, 16)), { o:z }));
+    }
+    return sp;
+  }
+
+  /* ---------------- two graphs about the same thing, on different scales ---------------- */
+  const twoN = R => R.X === 3 ? 2 : Math.max(2, Math.floor(R.X / 2));
+  const twoL = () => { const q = S.q, R = S.R, a = { m:R.m, Y:R.Y }, b = { m:R.m2, Y:R.Y2 }; return q.first ? [a, b] : [b, a]; };
+  function bigLay(k, Y){ const lw = sideW(0, Math.max(Y, S.R.Y2 * 4), gridY(S.R.Y2)); return sideFrame(k, { x0:0, x1:S.R.X, y0:0, y1:Y }, { lw }).F; }
+  function pairLay(k){
+    const r = resFor(k), u = G.u, W = G.W - (G.wide ? r.right : 0), lw = sideW(0, Math.max(S.R.Y, S.R.Y2), gridY(S.R.Y2)), T = r.top + u * 3.2, H = Math.max(80, Math.min(G.H - r.bot - u * 2.9 - T, W * .62)), w = (W - u * 2.6 - 2 * (lw + u * .9)) / 2;
+    G.rc = { x0:4, x1:W - 4, y0:r.top + 2, y1:G.H - r.bot - 2 }; return twoL().map((l, i) => plotF({ x:u * .4 + lw + u * .5 + i * (w + lw + u * 1.9), y:T, w, h:H }, { x0:0, x1:S.R.X, y0:0, y1:l.Y }));
+  }
+  function sceneTwo(k){
+    const R = S.R, s = R.s, id = idAt(k), sp = [], u = G.u, e = G.e, live = id === "live", LL = twoL(), one = atS(k, "same"), z = id === "same" ? e : one ? 1 : 0, B = z < 1 ? pairLay(k) : null, YB = Math.max(R.Y, R.Y2), lw = Math.max(3.6, u * .25), xg = s.xs || (R.X <= 3 ? .5 : 1), C = [COL.teal, COL.times], N = twoN(R), so = 1 - seg(z, 0, .35), bo = seg(z, .55, 1);
+    const big = one ? bigLay(k, live ? lerp(YB, needLive().Y, e) : YB) : null, xl = F => [1, 2, 4, 5, 10].map(n => n * xg).find(n => n * F.sx > txW(vs(F.x1), u * .82) + u * .6) || xg * 10, yl = (F, g) => [1, 2, 5].map(n => n * g).find(n => n * F.sy > u * 1.15) || g * 10;
+    if(!live) LL.forEach((l, i) => {
+      const F = one ? (z < 1 ? mixF(B[i], big, z) : big) : B[i], g = gridY(l.Y), gb = gridY(YB), hot = id === "scale" || id === "each", f = x => l.m * x, short = F.w < txW(xName(s), Math.min(u * .84, 17), "ui") + 8;
+      if(so > 0) axesS(sp, B[i], { key:"p" + i, xg, yg:g, xl:xl(F), yl:yl(F, g), xt:short ? s.x.u : xName(s), yt:F.w + u * 2 < txW(yName(s), Math.min(u * .84, 17), "ui") ? (s.y.$ ? "$" : s.y.ul || s.y.u) : yName(s), ytx:F.x - u * .9, o:so });
+      if(bo > 0 && i === 0) axesS(sp, big, { key:"q", xg, yg:gb, xl:xl(big), yl:yl(big, gb), xt:xName(s), yt:yName(s), ytx:big.x - u * .9, o:bo });
+      sp.push(plS("l" + i, [F.P([0, 0]), F.P([R.X, f(R.X)])], C[i], { sw:lw, z:2 }));
+      const chipO = { cls:"ui", fs:u * 1.05, c:"#fff", bg:C[i], z:4, own:true }, e1 = F.P([R.X, f(R.X)]), off = one ? seg(z, .3, 1) : 0, cx = lerp(F.x + u * .3, e1[0] - u * 1.1, off), cy = lerp(F.y - u * 2, e1[1] + (l.m >= Math.max(R.m, R.m2) ? -u * .9 : u * 1.6), off); sp.push(txS("ab" + i, one ? cx : F.x + u * 3.1, one ? cy : F.y - u * 2.05, one && z > .5 ? "AB"[i] : `Graph ${"AB"[i]}`, chipO));
+      if(hot && !one){
+        const p = F.P([0, 0]), r = F.P([0, g]), on = id === "scale" ? 1 : 0; if(on){ sp.push(rawS("sq" + i, `<rect x="${f1(F.x)}" y="${f1(r[1])}" width="${f1(F.w)}" height="${f1(p[1] - r[1])}" fill="#fed7aa" opacity=".65"/>`, { z:1 })); sp.push(linS("sa" + i, [F.x + F.w * .62, p[1]], [F.x + F.w * .62, r[1]], COL.step, { sw:2.6, h0:true, z:3 }), txS("st" + i, F.x + F.w * .62 + txW(rateY(s, g), u) / 2 + u * .5, (p[1] + r[1]) / 2 + u * .34, rateY(s, g), { fs:u, c:COL.step, own:true, pri:7 })); }
+      }
+      if(id === "each") stepS(sp, "t" + i, F, [0, 0], [N, l.m * N], { ay:rateY(s, l.m * N), ax:rateX(s, N), pri:6, fs:u * .96 });
+      if(one){ const p = F.P([N, l.m * N]), up = l.m >= Math.max(R.m, R.m2), tx = rateY(s, l.m * N), w = txW(tx, u * .96) / 2 + u * .55; sp.push(lnS("t" + i + "y", [p[0], F.B], p, C[i], { sw:2.6, z:2 }), dotS("td" + i, p, C[i], u * .38, { z:4 }), txS("t" + i + "b", up ? p[0] - w : p[0] + w, up ? p[1] - u * .3 : p[1] + u * .9, tx, { fs:u * .96, c:TDARK[i], own:true, pri:6 })); }
+    });
+    if(id === "look"){ G.hits = LL.map((l, i) => ({ v:"AB"[i], pts:[B[i].P([0, 0]), B[i].P([R.X, l.m * R.X])] })); }
+    if(live){
+      const L = needLive(), F = big, g = STEPY.find(q => F.y1 / q <= 9.01) || F.y1 / 8, m = R.m2, xe = Math.min(R.X, F.y1 / m), own1 = L.hy != null ? L.hy : F.y + F.h * .36;
+      axesS(sp, F, { key:"q", xg, yg:g, xl:xl(F), yl:yl(F, g), xt:xName(s), yt:yName(s), ytx:F.x - u * .9 });
+      sp.push(plS("l" + LL.findIndex(l => l.m === m), [F.P([0, 0]), F.P([xe, m * xe])], C[LL.findIndex(l => l.m === m)], { sw:lw, z:2 })); stepS(sp, "t", F, [0, 0], [N, m * N], { ax:rateX(s, N), ay:rateY(s, m * N), pri:6, fs:u * .96, o:N * m <= F.y1 ? 1 : 0 });
+      sp.push(rawS("pull", `<path d="M${f1(F.x)} ${f1(own1 - u * 1.5)}l${f1(u * .5)} ${f1(u * .62)}h${f1(-u)}zM${f1(F.x)} ${f1(own1 + u * 1.5)}l${f1(u * .5)} ${f1(-u * .62)}h${f1(-u)}z" fill="${COL.live}"/>`, { z:4, o:e })); sp.push(Object.assign(hdlS("scale", [F.x, own1], COL.live, clamp(u * .56, 9, 14)), { o:e }));
+    }
+    return sp;
+  }
+
+  /* ---------------- tax: a line whose steepness changes ---------------- */
+  const TX = 120000, TY = 30000, K = v => money(v);
+  function taxLay(k){ return sideFrame(k, { x0:0, x1:TX, y0:0, y1:TY }, { lw:txW("$30,000", G.u * .82) }); }
+  const TPC = [["#0d9488", "0c"], [COL.step, "15c"], [COL.times, "30c"]];
+  function sceneTax(k){
+    const id = idAt(k), sp = [], u = G.u, e = G.e, live = id === "live", { F } = layNow(k, taxLay), lw = Math.max(3.8, u * .27), xl = [10000, 20000, 40000, 60000].find(n => n * F.sx > txW("$100,000", u * .82) + u * .5) || 60000, t = id === "axes" ? e * TX : TX, br = [0, 18200, 45000, TX], bits = atS(k, "bits");
+    axesS(sp, F, { xg:10000, yg:5000, xl, yl:F.sy * 5000 > u * 1.15 ? 5000 : 10000, xf:K, yf:K, xt:"taxable income for the year", yt:"tax payable", ytx:u * .8 });
+    const pts = [0, 18200, 45000].filter(x => x < t).concat([t]).map(x => F.P([x, taxOn(x)])); if(!bits) sp.push(plS("line", pts, COL.line, { sw:lw, z:2 }));
+    else br.slice(1).forEach((b, i) => sp.push(plS("bit" + i, [F.P([br[i], taxOn(br[i])]), F.P([b, taxOn(b)])], TPC[i][0], { sw:lw + 1.2, z:2 })));
+    if(id === "axes") sp.push(dotS("pen", F.P([t, taxOn(t)]), COL.teal, u * .36, { z:4 }));
+    const mark = (key, x, c, o) => { const y = taxOn(x), p = F.P([x, y]), fs = u * .88; sp.push(lnS(key + "v", [p[0], F.B], p, c, { sw:2, dash:"6 5", z:1, o }), lnS(key + "h", [F.x, p[1]], p, c, { sw:2, dash:"6 5", z:1, o }), dotS(key + "d", p, c, u * .4, { z:4, o }), txS(key + "x", p[0], F.B + u * 1.02, K(x), { fs, c:"#fff", bg:c, own:true, fix:true, z:4, cls:"ui", o }), txS(key + "y", F.x + txW(K(y), fs, "ui") / 2 + u * .5, p[1] - u * .45, K(y), { fs, c:"#fff", bg:c, own:true, fix:true, z:4, cls:"ui", o })); };
+    if(atS(k, "half") && !bits) mark("h", 50000, COL.tealD, 1); if(id === "twice2"){ mark("g", 100000, COL.step, 1); const a = F.P([0, 0]), b = F.P([100000, 11040]); sp.push(lnS("prop", a, b, COL.soft, { sw:2.4, dash:"8 7", z:1 }), dotS("pd", b, COL.soft, u * .34, { z:3 }), txS("pt", F.X(75000), F.Y(4600), `twice ${K(5520)} is ${K(11040)}`, { cls:"ui", fs:u * .86, c:COL.muted, pri:5, own:true })); }
+    if(bits) br.slice(1).forEach((b, i) => {
+      const x0 = br[i], m = (x0 + b) / 2, p = F.P([m, taxOn(m)]), tx = TPC[i][1]; if(i) sp.push(lnS("br" + i, [F.X(x0), F.B], [F.X(x0), F.Y(taxOn(x0)) - u * .4], COL.faint, { sw:1.8, dash:"4 4", z:1 }), txS("bt" + i, F.X(x0), F.B + u * 1.02, K(x0), { fs:u * .82, c:COL.line, bg:"#e2e8f0", own:true, fix:true, z:3, cls:"ui", o:live ? 0 : 1 }));
+      sp.push(txS("bl" + i, p[0] - (i ? u * 1.5 : 0), p[1] - u * (i ? .9 : .75), tx, { cls:"ui", fs:u * 1.05, c:"#fff", bg:TPC[i][0], own:true, pri:6 }));
+    });
+    if(live){ const L = needLive(), p = F.P([L.x, taxOn(L.x)]), i = L.x < 18200 ? 0 : L.x < 45000 ? 1 : 2; sp.push(lnS("now", [p[0], F.B], p, COL.live, { sw:2, dash:"5 4", z:2 }), lnS("lev", [F.x, p[1]], p, COL.live, { sw:2, dash:"5 4", z:1 }), dotS("pen", p, COL.live, u * .42, { z:4 })); pillS(sp, "clock", p[0], F.B, K(L.x), COL.live); }
+    return sp;
+  }
+
+  /* ---------------- the cards ---------------- */
+  function twoCard(k, e){
+    const R = S.R, s = R.s, LL = twoL(), id = idAt(k), v = S.votes.look, big = Math.abs(LL[1].m) > Math.abs(LL[0].m) ? "B" : "A", g = LL.map(l => gridY(l.Y)), row = (t, a, b, on) => `<tr class="${on ? "on" : ""}"><th>${t}</th><td>${a}</td><td>${b}</td></tr>`;
+    const said = id !== "same" || v == null ? "" : v === big ? `<div class="vSay good">We chose graph ${v}: yes.</div>` : v === "n" ? `<div class="vSay good">We couldn’t tell by looking: right, the scales are different.</div>` : `<div class="vSay bad">We chose graph ${v}. Its line only looks steeper, because of its scale.</div>`;
+    return `<table class="cmp"><tr><th></th><th class="a">A</th><th class="b">B</th></tr>${row("One square up", rateY(s, g[0]), rateY(s, g[1]), id === "scale")}${atS(k, "each") ? row(cap(rateX(s, twoN(R))), rateY(s, LL[0].m * twoN(R)), rateY(s, LL[1].m * twoN(R))) + row(`For every ${s.x.one}`, rateY(s, LL[0].m), rateY(s, LL[1].m), true) : ""}</table>${id === "same" ? `<div class="vSay">On the same axes, graph ${big} is steeper: more for every ${s.x.one}.</div>` : ""}${said}`;
+  }
+  const RTASK = { up:"twice as much", flat:"a flat line", neg:"the other way" };
+  function rateCard(){
+    const L = needLive(), R = S.R, s = R.s, T = s.up ? Object.keys(RTASK) : [];
+    return `<div class="bigN" data-dyn="rate"></div><div class="vSay" data-dyn="msg"></div>${T.length ? `<div class="tryL">Can you make…</div><div class="askL tasks one">${T.map(id => `<button type="button" class="ovChip${L.task === id ? " on" : ""}" data-act="task" data-v="${id}">${id === "up" ? `${rateY(s, Math.abs(R.m) * 2)} for every ${s.x.one}` : RTASK[id]}</button>`).join("")}</div>` : ""}`;
+  }
+  function scaleCard(){ needLive(); return `<div class="bigN">${rateY(S.R.s, S.R.m2)} <small>for every ${S.R.s.x.one}</small></div><div class="vSay" data-dyn="msg"></div>`; }
+  function taxCard(){ needLive(); return `<div class="tiles" data-dyn="tiles"></div><div class="vSay" data-dyn="msg"></div>`; }
+  function taxSay(){ const v = S.votes.twice; return `<div class="vHead">Twice the income</div><div class="readB"><span>× 2</span><span>${K(50000)} to ${K(100000)}</span><span>× 3.7</span><span>${K(5520)} to ${K(20520)} tax</span></div>${v == null ? "" : v === "c" ? `<div class="vSay good">We said more than twice as much: yes.</div>` : `<div class="vSay bad">We said ${v === "a" ? "the same" : "twice as much"}. That needs one straight line from zero.</div>`}`; }
+  function rateLive(){ const q = S.q, R = S.R; return q.kind === "two" ? { Y:Math.max(R.Y, R.Y2), hy:null } : q.kind === "tax" ? { x:50000 } : { m:R.m, task:null }; }
+  function rateDyn(key, el){
+    const L = S.live, q = S.q, R = S.R; if(!L) return null; const good = g => { if(el.classList.contains("good") !== !!g) el.classList.toggle("good", !!g); };
+    if(q.kind === "tax"){ const i = L.x < 18200 ? 0 : L.x < 45000 ? 1 : 2; if(key === "tiles") return tileC(K(L.x), "income") + tileC(K(Math.round(taxOn(L.x))), "tax", "b"); return i === 0 ? "On this flat part, an extra dollar of income adds no tax." : `On this part, every extra dollar adds ${TPC[i][1]} of tax. The dollars before it don’t change.`; }
+    if(q.kind === "two"){ const F = bigLay(S.step, L.Y), a = Math.atan2(R.m2 * F.sy, F.sx) * 180 / Math.PI; return `The line looks ${a > 58 ? "very steep" : a > 38 ? "steep" : a > 18 ? "gentle" : "nearly flat"}. Nothing else has changed: read the numbers up the side.`; }
+    const s = R.s, m = L.m, b = R.m, fwd = m * b > 0;
+    if(key === "rate") return `${m > 0 ? "+" : m < 0 ? MINUS : ""}${rateY(s, Math.abs(m))} <small>for every ${s.x.one}</small>`;
+    if(key === "msg"){
+      const T = L.task, done = T === "up" ? Math.abs(m - 2 * b) < 1e-6 : T === "flat" ? m === 0 : T === "neg" ? m * b < 0 : false; good(done); const mean = m === 0 ? `Flat: ${s.flat || "no change at all"}.` : !fwd ? `${b > 0 ? "Going down" : "Going up"}: ${s.down || "the opposite change"}.` : Math.abs(m - b) < 1e-6 ? `${cap(s.is || "the rate")}: ${perOne(s, b)}.` : Math.abs(m) > Math.abs(b) ? `Steeper: ${s.up || `more for every ${s.x.one}`}.` : `Less steep: less change for every ${s.x.one}.`;
+      return NB(T && !done ? `Drag the end of the line to make ${T === "up" ? `${rateY(s, Math.abs(b) * 2)} for every ${s.x.one}` : T === "flat" ? "a flat line" : `a line that goes ${b > 0 ? "down" : "up"}`}.` : mean);
+    }
+    return null;
+  }
+  const MST = m => [.05, .1, .2, .25, .5, 1, 2, 5, 10, 20].find(z => m / z <= 30.01) || m / 20;
+  function rateHit(p){
+    const q = S.q; if(q.kind === "tax"){ const F = taxLay(S.step).F; return p[0] > F.x - 26 && p[0] < F.R + 26 && p[1] > F.y - 8 && p[1] < G.H - (resFor(S.step).bot || 0); }
+    if(q.kind === "two"){ const F = bigLay(S.step, S.live.Y); return p[0] > F.x - u4() && p[0] < F.x + u4() * .6 && p[1] > F.y - 20 && p[1] < F.B - F.h * .06; }
+    const F = oneLay(S.step).F, R = S.R, W = rateWin(R); return dist(p, F.P([W.X, W.c + S.live.m * W.X])) < 34;
+  }
+  const u4 = () => G.u * 4;
+  function rateDown(p){ if(!rateHit(p)) return false; const q = S.q; S.drag = { k:"rate" }; if(q.kind === "two"){ const F = bigLay(S.step, S.live.Y); S.drag.v = F.iy(p[1]); S.live.hy = p[1]; } rateMove(p); return true; }
+  function rateMove(p){
+    const q = S.q, L = S.live, R = S.R; if(q.kind === "tax"){ const F = taxLay(S.step).F, x = clamp(F.ix(p[0]), 0, TX), near = [18200, 45000, 50000, 100000].find(z => Math.abs(z - x) * F.sx < 5); L.x = near || Math.round(x / 500) * 500; return; }
+    if(q.kind === "two"){ const F = bigLay(S.step, L.Y), fr = clamp((F.B - p[1]) / F.h, .04, 1), Y1 = Math.max(R.Y, R.Y2); L.Y = clamp(S.drag.v / fr, R.m2 * R.X * .55, Y1 * 6); L.hy = clamp(F.B - S.drag.v / L.Y * F.h, F.y, F.B); return; }
+    const F = oneLay(S.step).F, W = rateWin(R), st = MST(Math.abs(R.m)), raw = clamp((F.iy(p[1]) - W.c) / W.X, W.lo, W.hi), near = [0, R.m, 2 * R.m].filter(z => z >= W.lo - 1e-9 && z <= W.hi + 1e-9).find(z => Math.abs(z - raw) * W.X * F.sy < 7); L.m = near != null ? near : r6(clamp(Math.round(raw / st) * st, W.lo, W.hi));
+  }
+  function rateUp(){ if(S.q.kind === "two") S.live.hy = null; }
+  function rateOver(p){ return rateHit(p) ? "grab" : ""; }
+  function rateAct(act, v){ const L = needLive(); if(act === "task"){ L.task = L.task === v ? null : v; draw(); } }
+  function rateKey(e){
+    const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0, L = needLive(), R = S.R, q = S.q; if(!d) return false;
+    if(q.kind === "tax") L.x = clamp(L.x + d * 1000, 0, TX); else if(q.kind === "two") L.Y = clamp(L.Y * (d > 0 ? .85 : 1 / .85), R.m2 * R.X * .55, Math.max(R.Y, R.Y2) * 6); else { const W = rateWin(R); L.m = r6(clamp(L.m + d * MST(Math.abs(R.m)), W.lo, W.hi)); } draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  function rateFig(){
+    const q = S.q, R = S.R, s = R.s; if(q.kind === "tax") return cardGraph({ H:236, win:[0, TX, 0, TY], xg:20000, yg:5000, xl:40000, yl:10000, xf:K, yf:K, xt:"taxable income for the year", yt:"tax payable", lines:[{ pts:[[0, 0], [18200, 0], [45000, 4020], [TX, taxOn(TX)]] }], alt:"Tax against income" });
+    const xg = s.xs || (R.X <= 3 ? .5 : 1), one = (m, Y, W, H, c, t) => cardGraph({ W, H, win:[0, R.X, 0, Y], xg, yg:gridY(Y), xl:R.X > 6 && W < 300 ? 2 : R.X <= 3 ? .5 : 1, yl:Y / gridY(Y) > 6 && H < 200 ? gridY(Y) * 2 : gridY(Y), xt:t ? s.x.u : xName(s), yt:t ? `Graph ${t}: ${yName(s)}` : yName(s), lines:[{ pts:[[0, R.c], [R.X, R.c + m * R.X]], c }], dots:R.c ? [[0, R.c, COL.start]] : [], alt:"A straight-line graph" });
+    if(q.kind === "two") return `<div class="twoF">${twoL().map((l, i) => one(l.m, l.Y, 262, 196, [COL.teal, COL.times][i], "AB"[i])).join("")}</div>`; return one(R.m, R.Y, 460, 236);
+  }
+  function rateWords(){
+    const q = S.q, R = S.R, s = R.s; if(q.kind === "tax") return { t:"Tax and income", s:"Real rates for 2026–27", slot:"How does the tax on a year’s income grow as the income grows?", note:"Does twice the income mean twice the tax?", ic:ICON.tax };
+    if(q.kind === "two") return { t:s.t, s:s.sub, slot:`Which graph has more for every ${s.x.one}?`, note:"Decide before you read the numbers.", ic:ICON[s.id] };
+    return { t:s.t, s:s.sub, slot:"What does the steepness of this line mean?", note:s.real || "", ic:ICON[s.id] || ICON.own };
+  }
+
+  /* =====================================================================
+     THE SCENE OF A STEP, THE QUESTION CARD, HANDS, YOUR OWN, SETTINGS
+     ===================================================================== */
+  function sceneRaw(k){
+    const q = S.q; G.hits = [];
+    return q.tab === 1 ? sceneWalk(k) : q.tab === 2 ? (q.kind === "can" ? sceneCan(k) : sceneMatch(k)) : q.tab === 3 ? sceneTrip(k) : q.tab === 4 ? sceneFill(k) : sceneRate(k);
+  }
+  function cardParts(){
+    const q = S.q, R = S.R;
+    if(q.tab === 1) return { t:"Walk it", s:"A walk becomes a graph", slot:R.story, fig:flatFig(), note:`What will the graph of ${q.who}’s distance from home look like?` };
+    if(q.tab === 2 && q.kind === "can") return { t:"Can it be walked?", s:"Four graphs", slot:"Three of these graphs are walks. Nobody could walk the other one.", fig:`<div class="qGs">${R.L.map(x => miniGraph({ win:[10.3, 10.3], lines:[{ pts:x.pts }] })).join("")}</div>`, note:"Which one is it, and why?" };
+    if(q.tab === 2) return { t:"Match it", s:"A graph becomes a walk", slot:"How would you walk this graph?", fig:graphFig(), note:"Where do you start? When do you walk, which way, and how fast?" };
+    if(q.tab === 3) return Object.assign({ t:"Read the trip", fig:tripFig() }, tripWords());
+    if(q.tab === 4) return q.kind === "which" ? { t:"Which glass is it?", s:"A tap runs at a steady rate", slot:"Four glasses. This graph belongs to one of them.", fig:fillFig(), note:"The same amount of water every second. Where is the graph steep, and why?" }
+      : { t:"Fill it", s:"A tap runs at a steady rate", slot:`A steady tap fills ${GLASS[q.g].n}.`, fig:fillFig(), note:"How will the height of the water change as time goes by?" };
+    return Object.assign({ fig:rateFig() }, rateWords());
+  }
+  /* the walk as a small map: the street, and an arrow for each part */
+  function flatFig(){
+    const q = S.q, R = S.R, W = 520, n = R.parts.length, m = 40, x = s => 62 + s * m, top = 14 + n * 24, H = top + 74; let h = "";
+    h += `<rect x="18" y="${top}" width="484" height="40" rx="8" fill="#dcf5e3"/><rect x="52" y="${top + 11}" width="450" height="18" fill="#efe9dc"/>`;
+    for(let i = 0; i <= STREET; i++) h += `<path d="M${x(i)} ${top + 11}v18" stroke="#d3c7ae" stroke-width="1.5"/><text x="${x(i)}" y="${top + 58}" font-size="13" text-anchor="middle" fill="${i ? "#64748b" : "#1d4ed8"}">${i}</text>`;
+    h += `<rect x="24" y="${top + 5}" width="36" height="30" fill="#d08763" stroke="#8a4b2f" stroke-width="1.3"/><path d="M24 ${top + 5}l12 15-12 15M60 ${top + 5}l-12 15 12 15M36 ${top + 20}h12" fill="none" stroke="#8a4b2f" stroke-width="1.3"/>`;
+    R.parts.forEach((p, i) => { const y = 14 + i * 24 + 6, a = x(p.p0), b = x(p.p1), t = `${vs(p.d)} s`; if(p.v === 0) h += `<circle cx="${a}" cy="${y}" r="5" fill="${COL.tealD}"/><text x="${a + 12}" y="${y + 5}" font-size="14" fill="${COL.tealD}">${t} still</text>`; else { const d = Math.sign(b - a); h += `<path d="M${a} ${y}H${b - d * 6}" stroke="${COL.tealD}" stroke-width="3" stroke-linecap="round"/><path d="M${b} ${y}l${-d * 10} -5.5v11z" fill="${COL.tealD}"/><text x="${(a + b) / 2}" y="${y - 6}" font-size="13" text-anchor="middle" fill="${COL.tealD}">${t}</text>`; } });
+    h += walkerSvg([x(R.f(0)), top + 20], gaitAt(R, 0).dir > 0 ? 0 : 180, .1, 19);
+    return `<svg class="qFig" viewBox="0 -8 ${W} ${H}" role="img" aria-label="The street from above">${h}</svg>`;
+  }
+  function graphFig(){
+    const R = S.R, W = 420, H = 220, l = 34, b = 26, X = t => l + t / CLOCK * (W - l - 14), Y = d => H - b - d / STREET * (H - b - 12); let h = "";
+    for(let i = 0; i <= CLOCK; i++) h += `<path d="M${X(i)} ${Y(0)}V${Y(STREET)}M${X(0)} ${Y(i)}H${X(CLOCK)}" stroke="#e2e8f0"/>` + (i % 2 ? "" : `<text x="${X(i)}" y="${H - 8}" font-size="12" text-anchor="middle" fill="#64748b">${i}</text><text x="${l - 7}" y="${Y(i) + 4}" font-size="12" text-anchor="end" fill="#64748b">${i}</text>`);
+    h += `<path d="M${X(0)} ${Y(STREET) - 4}V${Y(0)}H${X(CLOCK) + 6}" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`;
+    const P = R.pts ? R.pts : Array.from({ length:41 }, (_, i) => [R.T * i / 40, R.f(R.T * i / 40)]);
+    h += `<polyline points="${P.map(p => f1(X(p[0])) + "," + f1(Y(p[1]))).join(" ")}" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(0)}" cy="${Y(R.f(0))}" r="5.5" fill="${COL.start}" stroke="#fff" stroke-width="1.6"/>`;
+    return `<svg class="qFig" viewBox="0 0 ${W} ${H}" role="img" aria-label="A distance–time graph">${h}</svg>`;
+  }
+
+  /* hands on the board */
+  function handDown(p){
+    if(!liveOn()) return false; const L = needLive();
+    if(walky(S.q)){
+      const lay = upLay(S.step); if(p[0] > lay.F.x + 4 || p[1] > G.H - (resFor(S.step).bot || 0)) return false;
+      if(S.run && S.set.how === "speed") return false;
+      S.drag = { k:"walker" }; handMove(p); return true;
+    }
+    return S.q.tab === 3 ? tripDown(p) : S.q.tab === 4 ? fillDown(p) : rateDown(p);
+  }
+  function handMove(p){
+    const L = S.live; if(!L || !S.drag) return;
+    if(S.drag.k === "walker"){
+      const F = upLay(S.step).F, d = clamp(F.iy(p[1]), 0, STREET);
+      if(S.run && L.cnt <= 0) L.want = d; else { const z = Math.abs(d - Math.round(d)) < .16 ? Math.round(d) : d; if(!S.run && L.path.length){ L.path = []; L.done = false; L.res = null; L.t = 0; } if(Math.abs(z - L.d) > .01) L.dir = Math.sign(z - L.d); L.d = z; L.want = null; }
+      return;
+    }
+    if(S.q.tab === 3) tripMove(p); else if(S.q.tab === 4) fillMove(p); else rateMove(p);
+  }
+  function handUp(){ const L = S.live; if(L && S.drag && S.drag.k === "walker" && S.run) L.want = L.d; if(L && S.drag && S.drag.k === "rate") rateUp(); }
+  function handOver(p){
+    if(!liveOn()) return ""; if(walky(S.q)) return p[0] < upLay(S.step).F.x + 4 ? "grab" : "";
+    return S.q.tab === 3 ? tripOver(p) : S.q.tab === 4 ? fillOver(p) : rateOver(p);
+  }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive();
+    if(walky(S.q)){
+      if(act === "go"){ startWalk(); return; }
+      if(act === "how"){ if(S.run) return; S.set.how = v; save(); draw(); return; }
+      if(act === "lev"){ L.lev = +v; if(S.set.how !== "speed"){ S.set.how = "speed"; save(); } draw(); return; }
+      if(act === "wipe"){ S.run = null; L.path = []; L.t = 0; L.cnt = 0; L.done = false; L.res = null; draw(); return; }
+      if(act === "try"){ if(S.run) return; L.chal = L.chal === v ? null : v; L.path = []; L.t = 0; L.done = false; L.res = null; draw(); return; }
+    } else if(S.q.tab === 3) tripAct(act, v); else if(S.q.tab === 4) fillAct(act, v); else rateAct(act, v);
+  }
+  function liveKey(e){
+    if(!liveOn()) return false; const L = needLive(), up = e.key === "ArrowUp", dn = e.key === "ArrowDown";
+    if(walky(S.q)){
+      if(e.key === " "){ startWalk(); return true; }
+      if(up || dn){ if(S.set.how === "speed"){ L.lev = clamp(L.lev + (up ? 1 : -1), -3, 3); draw(); } else if(S.run && L.cnt <= 0) L.want = clamp(L.d + (up ? 1.1 : -1.1), 0, STREET); else { L.d = clamp(Math.round(L.d) + (up ? 1 : -1), 0, STREET); L.dir = up ? 1 : -1; if(!S.run){ L.path = []; L.done = false; L.t = 0; } draw(); } return true; }
+      return false;
+    }
+    return S.q.tab === 3 ? tripKey(e) : S.q.tab === 4 ? fillKey(e) : rateKey(e);
+  }
+  return {
+      reset(){ lastSvg = ""; REST.clear(); HOLD.clear(); },
+      get $(){ return $; },
+      get AC(){ return AC; },
+      get AVG(){ return AVG; },
+      get BOLT(){ return BOLT; },
+      get CAN(){ return CAN; },
+      get CANT(){ return CANT; },
+      get CC(){ return CC; },
+      get CLOCK(){ return CLOCK; },
+      get CODE(){ return CODE; },
+      get COL(){ return COL; },
+      get CT(){ return CT; },
+      get CURVES(){ return CURVES; },
+      get DEFQ(){ return DEFQ; },
+      get FKINDS(){ return FKINDS; },
+      get FONTS(){ return FONTS; },
+      get G(){ return G; },
+      get GH(){ return GH; },
+      get GLASS(){ return GLASS; },
+      get GN(){ return GN; },
+      get GONE(){ return GONE; },
+      get HIDE(){ return HIDE; },
+      get HOLD(){ return HOLD; },
+      get ICON(){ return ICON; },
+      get IDX(){ return IDX; },
+      get K(){ return K; },
+      get LET(){ return LET; },
+      get LEVS(){ return LEVS; },
+      get LIVEID(){ return LIVEID; },
+      get LV(){ return LV; },
+      get LX(){ return LX; },
+      get MC(){ return MC; },
+      get MINUS(){ return MINUS; },
+      get MST(){ return MST; },
+      get NAMES(){ return NAMES; },
+      get NB(){ return NB; },
+      get NICE(){ return NICE; },
+      get NSP(){ return NSP; },
+      get NUM(){ return NUM; },
+      get OVS(){ return OVS; },
+      get OWNU(){ return OWNU; },
+      get PACE(){ return PACE; },
+      get RATES(){ return RATES; },
+      get REST(){ return REST; },
+      get RKINDS(){ return RKINDS; },
+      get RLOW(){ return RLOW; },
+      get RTASK(){ return RTASK; },
+      get RTOP(){ return RTOP; },
+      get S(){ return S; },
+      get SEC(){ return SEC; },
+      get SENT(){ return SENT; },
+      get SET0(){ return SET0; },
+      get SPD(){ return SPD; },
+      get SQ(){ return SQ; },
+      get ST(){ return ST; },
+      get STASK(){ return STASK; },
+      get STEPL(){ return STEPL; },
+      get STEPY(){ return STEPY; },
+      get STORE(){ return STORE; },
+      get STREET(){ return STREET; },
+      get TABS(){ return TABS; },
+      get TAG(){ return TAG; },
+      get TAPV(){ return TAPV; },
+      get TAX(){ return TAX; },
+      get TCOL(){ return TCOL; },
+      get TDARK(){ return TDARK; },
+      get TKINDS(){ return TKINDS; },
+      get TPC(){ return TPC; },
+      get TRIPS(){ return TRIPS; },
+      get TRY(){ return TRY; },
+      get TTASK(){ return TTASK; },
+      get TW(){ return TW; },
+      get TX(){ return TX; },
+      get TY(){ return TY; },
+      get T_(){ return T_; },
+      get VTOP(){ return VTOP; },
+      get WAT(){ return WAT; },
+      get WKINDS(){ return WKINDS; },
+      get WL(){ return WL; },
+      get alongF(){ return alongF; },
+      get anyTri(){ return anyTri; },
+      get atPath(){ return atPath; },
+      get atRest(){ return atRest; },
+      get atS(){ return atS; },
+      get axOf(){ return axOf; },
+      get axesS(){ return axesS; },
+      get barsS(){ return barsS; },
+      get bigLay(){ return bigLay; },
+      get blend(){ return blend; },
+      get boxOf(){ return boxOf; },
+      get buildSteps(){ return buildSteps; },
+      get canFacts(){ return canFacts; },
+      get canLay(){ return canLay; },
+      get cand(){ return cand; },
+      get cap(){ return cap; },
+      get cardGraph(){ return cardGraph; },
+      get cardParts(){ return cardParts; },
+      get cardWrap(){ return cardWrap; },
+      get chip(){ return chip; },
+      get chips(){ return chips; },
+      get chipsOf(){ return chipsOf; },
+      get clamp(){ return clamp; },
+      get clearCell(){ return clearCell; },
+      get clockTx(){ return clockTx; },
+      get cumPts(){ return cumPts; },
+      get curId(){ return curId; },
+      get dSeg(){ return dSeg; },
+      get dashA(){ return dashA; },
+      get declutter(){ return declutter; },
+      get derive(){ return derive; },
+      get dist(){ return dist; },
+      get dotS(){ return dotS; },
+      get draw(){ return draw; },
+      get dynText(){ return dynText; },
+      get ease(){ return ease; },
+      get easeOf(){ return easeOf; },
+      get endWalk(){ return endWalk; },
+      get esc(){ return esc; },
+      get f1(){ return f1; },
+      get factsOf(){ return factsOf; },
+      get fillAct(){ return fillAct; },
+      get fillAt(){ return fillAt; },
+      get fillCard(){ return fillCard; },
+      get fillChoices(){ return fillChoices; },
+      get fillDown(){ return fillDown; },
+      get fillDyn(){ return fillDyn; },
+      get fillFig(){ return fillFig; },
+      get fillGo(){ return fillGo; },
+      get fillKey(){ return fillKey; },
+      get fillLay(){ return fillLay; },
+      get fillLive(){ return fillLive; },
+      get fillMove(){ return fillMove; },
+      get fillOver(){ return fillOver; },
+      get fillRun(){ return fillRun; },
+      get fillSay(){ return fillSay; },
+      get fillT(){ return fillT; },
+      get fillWhy(){ return fillWhy; },
+      get fillWords(){ return fillWords; },
+      get fillX(){ return fillX; },
+      get flatExtras(){ return flatExtras; },
+      get flatFig(){ return flatFig; },
+      get flatLay(){ return flatLay; },
+      get flatS(){ return flatS; },
+      get frame(){ return frame; },
+      get fromWords(){ return fromWords; },
+      get gaitAt(){ return gaitAt; },
+      get glassFacts(){ return glassFacts; },
+      get glassMini(){ return glassMini; },
+      get glassR(){ return glassR; },
+      get glassSvg(){ return glassSvg; },
+      get graphFig(){ return graphFig; },
+      get gridY(){ return gridY; },
+      get gz(){ return gz; },
+      get handDown(){ return handDown; },
+      get handMove(){ return handMove; },
+      get handOver(){ return handOver; },
+      get handUp(){ return handUp; },
+      get hdlS(){ return hdlS; },
+      get hex3(){ return hex3; },
+      get hitB(){ return hitB; },
+      get idAt(){ return idAt; },
+      get isHex(){ return isHex; },
+      get isInt(){ return isInt; },
+      get isS(){ return isS; },
+      get judgeMatch(){ return judgeMatch; },
+      get judgeTry(){ return judgeTry; },
+      get lastStep(){ return lastStep; },
+      get lastSvg(){ return lastSvg; },
+      get layNow(){ return layNow; },
+      get layoutBoard(){ return layoutBoard; },
+      get lerp(){ return lerp; },
+      get lerp2(){ return lerp2; },
+      get liParts(){ return liParts; },
+      get linS(){ return linS; },
+      get listAnd(){ return listAnd; },
+      get liveCard(){ return liveCard; },
+      get liveF(){ return liveF; },
+      get liveKey(){ return liveKey; },
+      get liveMark(){ return liveMark; },
+      get liveOn(){ return liveOn; },
+      get liveT(){ return liveT; },
+      get liveX(){ return liveX; },
+      get lnS(){ return lnS; },
+      get makeCan(){ return makeCan; },
+      get makeFill(){ return makeFill; },
+      get makePair(){ return makePair; },
+      get makeQ(){ return makeQ; },
+      get makeRate(){ return makeRate; },
+      get makeTrip(){ return makeTrip; },
+      get makeWalk(){ return makeWalk; },
+      get markS(){ return markS; },
+      get meetOf(){ return meetOf; },
+      get metresS(){ return metresS; },
+      get miniGraph(){ return miniGraph; },
+      get mixC(){ return mixC; },
+      get mixF(){ return mixF; },
+      get mixP(){ return mixP; },
+      get mixV(){ return mixV; },
+      get money(){ return money; },
+      get nameSpots(){ return nameSpots; },
+      get needLive(){ return needLive; },
+      get numSteps(){ return numSteps; },
+      get okQ(){ return okQ; },
+      get okWalk(){ return okWalk; },
+      get onAct(){ return onAct; },
+      get onLine(){ return onLine; },
+      get oneLay(){ return oneLay; },
+      get oneText(){ return oneText; },
+      get outcomeOf(){ return outcomeOf; },
+      get ovFor(){ return ovFor; },
+      get pairLay(){ return pairLay; },
+      get parsePts(){ return parsePts; },
+      get partAt(){ return partAt; },
+      get partWords(){ return partWords; },
+      get penS(){ return penS; },
+      get per60(){ return per60; },
+      get perOne(){ return perOne; },
+      get pgS(){ return pgS; },
+      get pick(){ return pick; },
+      get pileS(){ return pileS; },
+      get pillS(){ return pillS; },
+      get plS(){ return plS; },
+      get plain(){ return plain; },
+      get plotF(){ return plotF; },
+      get pop(){ return pop; },
+      get poseAt(){ return poseAt; },
+      get qSig(){ return qSig; },
+      get r6(){ return r6; },
+      get rHit(){ return rHit; },
+      get rateAct(){ return rateAct; },
+      get rateCard(){ return rateCard; },
+      get rateDown(){ return rateDown; },
+      get rateDyn(){ return rateDyn; },
+      get rateFacts(){ return rateFacts; },
+      get rateFig(){ return rateFig; },
+      get rateHit(){ return rateHit; },
+      get rateKey(){ return rateKey; },
+      get rateLive(){ return rateLive; },
+      get rateMove(){ return rateMove; },
+      get rateOver(){ return rateOver; },
+      get rateUp(){ return rateUp; },
+      get rateWin(){ return rateWin; },
+      get rateWords(){ return rateWords; },
+      get rateX(){ return rateX; },
+      get rateY(){ return rateY; },
+      get rawS(){ return rawS; },
+      get reachS(){ return reachS; },
+      get recFill(){ return recFill; },
+      get recNow(){ return recNow; },
+      get recReal(){ return recReal; },
+      get recTable(){ return recTable; },
+      get recW(){ return recW; },
+      get reduceMotion(){ return reduceMotion; },
+      get renderBoard(){ return renderBoard; },
+      get renderOverlay(){ return renderOverlay; },
+      get renderSprite(){ return renderSprite; },
+      get resFor(){ return resFor; },
+      get rnd(){ return rnd; },
+      get roadSvg(){ return roadSvg; },
+      get runStep(){ return runStep; },
+      get save(){ return save; },
+      get sayCard(){ return sayCard; },
+      get sayIt(){ return sayIt; },
+      get scaleCard(){ return scaleCard; },
+      get sceneAt(){ return sceneAt; },
+      get sceneCan(){ return sceneCan; },
+      get sceneFill(){ return sceneFill; },
+      get sceneLive(){ return sceneLive; },
+      get sceneMatch(){ return sceneMatch; },
+      get sceneOne(){ return sceneOne; },
+      get sceneRate(){ return sceneRate; },
+      get sceneRaw(){ return sceneRaw; },
+      get sceneReal(){ return sceneReal; },
+      get sceneTax(){ return sceneTax; },
+      get sceneTrip(){ return sceneTrip; },
+      get sceneTwo(){ return sceneTwo; },
+      get sceneWalk(){ return sceneWalk; },
+      get seg(){ return seg; },
+      get segB(){ return segB; },
+      get setChips(){ return setChips; },
+      get setTab(){ return setTab; },
+      get shapeCard(){ return shapeCard; },
+      get shapeKind(){ return shapeKind; },
+      get shuffle(){ return shuffle; },
+      get sideFrame(){ return sideFrame; },
+      get sideW(){ return sideW; },
+      get signed(){ return signed; },
+      get slopeOf(){ return slopeOf; },
+      get spd(){ return spd; },
+      get speedW(){ return speedW; },
+      get stairsS(){ return stairsS; },
+      get startWalk(){ return startWalk; },
+      get stepFor(){ return stepFor; },
+      get stepMax(){ return stepMax; },
+      get stepS(){ return stepS; },
+      get stepsCan(){ return stepsCan; },
+      get stepsFill(){ return stepsFill; },
+      get stepsFor(){ return stepsFor; },
+      get stepsMatch(){ return stepsMatch; },
+      get stepsPair(){ return stepsPair; },
+      get stepsRate(){ return stepsRate; },
+      get stepsReal(){ return stepsReal; },
+      get stepsTax(){ return stepsTax; },
+      get stepsTrip(){ return stepsTrip; },
+      get stepsTwo(){ return stepsTwo; },
+      get stepsWalk(){ return stepsWalk; },
+      get stepsWhich(){ return stepsWhich; },
+      get stopLive(){ return stopLive; },
+      get stopWalk(){ return stopWalk; },
+      get storyCard(){ return storyCard; },
+      get streamSvg(){ return streamSvg; },
+      get streetSvg(){ return streetSvg; },
+      get tShow(){ return tShow; },
+      get tabX(){ return tabX; },
+      get tapSvg(){ return tapSvg; },
+      get taxCard(){ return taxCard; },
+      get taxLay(){ return taxLay; },
+      get taxOn(){ return taxOn; },
+      get taxRate(){ return taxRate; },
+      get taxSay(){ return taxSay; },
+      get tellWalk(){ return tellWalk; },
+      get tick(){ return tick; },
+      get ticks(){ return ticks; },
+      get tileC(){ return tileC; },
+      get timeW(){ return timeW; },
+      get tipOf(){ return tipOf; },
+      get topHs(){ return topHs; },
+      get topRes(){ return topRes; },
+      get topSig(){ return topSig; },
+      get traceS(){ return traceS; },
+      get travS(){ return travS; },
+      get travSvg(){ return travSvg; },
+      get tripAct(){ return tripAct; },
+      get tripCard(){ return tripCard; },
+      get tripDown(){ return tripDown; },
+      get tripDyn(){ return tripDyn; },
+      get tripFacts(){ return tripFacts; },
+      get tripFig(){ return tripFig; },
+      get tripFound(){ return tripFound; },
+      get tripHit(){ return tripHit; },
+      get tripKey(){ return tripKey; },
+      get tripLay(){ return tripLay; },
+      get tripLive(){ return tripLive; },
+      get tripMove(){ return tripMove; },
+      get tripOver(){ return tripOver; },
+      get tripPlay(){ return tripPlay; },
+      get tripRun(){ return tripRun; },
+      get tripSnap(){ return tripSnap; },
+      get tripT(){ return tripT; },
+      get tripTasks(){ return tripTasks; },
+      get tripWin(){ return tripWin; },
+      get tripWords(){ return tripWords; },
+      get tsp(){ return tsp; },
+      get twoCard(){ return twoCard; },
+      get twoL(){ return twoL; },
+      get twoN(){ return twoN; },
+      get twoSlices(){ return twoSlices; },
+      get txS(){ return txS; },
+      get txW(){ return txW; },
+      get u4(){ return u4; },
+      get upLay(){ return upLay; },
+      get verdict(){ return verdict; },
+      get vs(){ return vs; },
+      get wake(){ return wake; },
+      get walkChoices(){ return walkChoices; },
+      get walkFacts(){ return walkFacts; },
+      get walkRun(){ return walkRun; },
+      get walkStory(){ return walkStory; },
+      get walkedAt(){ return walkedAt; },
+      get walkerS(){ return walkerS; },
+      get walkerSvg(){ return walkerSvg; },
+      get walky(){ return walky; },
+      get wallPts(){ return wallPts; },
+      get whatIf(){ return whatIf; },
+      get whenAt(){ return whenAt; },
+      get whenLevel(){ return whenLevel; },
+      get xName(){ return xName; },
+      get yName(){ return yName; },
+      get ynumS(){ return ynumS; }
+  };
+})(HOOK);
+ENG.ss = (function(HOOK){
+  "use strict";
+  /* ================= relate/util.js: small helpers (shared by the Linear and Non-linear series) ================= */
+  const $ = id => HOOK.$(id);
+  const reduceMotion = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "\u2212";
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const mixV = (a, b, e) => typeof a === "number" ? lerp(a, b, e) : Array.isArray(a) ? a.map((x, i) => mixV(x, b[i], e)) : b;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places (dp to allow more); a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x, dp){
+    dp = dp == null ? 2 : dp;
+    const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+    let t = isInt(r) ? String(Math.round(r)) : String(+r.toFixed(dp));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  }
+  /* money: cents only when there are cents, commas in the thousands (as in Income Tax) */
+  function money(v){
+    const a = Math.round(Math.abs(v) * 100) / 100, c = isInt(a) ? String(Math.round(a)) : a.toFixed(2);
+    const [ip, d] = c.split(".");
+    return (v < 0 && a > 0 ? MINUS : "") + "$" + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+  }
+  const signed = (v, dp) => (v > 0 ? "+" : v < 0 ? MINUS : "+") + vs(Math.abs(v), dp);
+  /* maths as HTML; a measurement or an equals sign never breaks across lines */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const NB = s => String(s).replace(/ ([=≈×÷]) /g, "\u00a0$1\u00a0").replace(/(\d) (cm|m|km|mL|L|kJ|kWh|g|kg|MB|mm|°C|km\/h|m\/s|min|h|s|c|V|A|Ω)(?![A-Za-z])/g, "$1\u00a0$2");
+  const SENT = (t, o) => Object.assign({ sent:typeof t === "function" ? t : NB(t) }, o || {});
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const listAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+
+  /* ================= relate/bits.js: fractions, points and the small things on a card (shared by the Linear and Non-linear series) =================
+     After util.js; used with stage.js (S, G, chip, NB). S.set.form = "dec" writes gradients as decimals.
+       rat(a, b) → { n, d, v } in lowest terms (v NaN when b is 0) · ratH as HTML, ratT on the board or in a sentence (¾, 1½), absR its size · FR(a, b) a stacked fraction · RAD a root · SQ squared
+       PT (−2, 1) · PN A(−2, 1) · neg (−3) in brackets · decS a decimal, decE with = or ≈ · tabX a table of equal values · O, GR, PU step orange, answer green, purple
+       tile, tiles, vsay, tog the parts of a card · cardFig the board, small, for the question card · inp, numV a box to type in and its number · boxAt(k) the room for the picture on step k · uni, mixW windows · unit2 */
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  /* a ÷ b in lowest terms (decimals are allowed); b = 0 has no value */
+  function rat(a, b){ let n = Math.round(a * 1000), d = Math.round(b * 1000); if(d < 0){ n = -n; d = -d; } const g = gcd(n, d) || 1; return { n:n / g, d:d / g, v:b === 0 ? NaN : a / b }; }
+  const FR = (a, b) => `<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
+  const RAD = x => `<span class="rad"><svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  const SQ = x => `${x}<sup>2</sup>`, neg = x => x < 0 ? `(${vs(x)})` : vs(x);
+  const exact = v => isInt(v * 100), decS = v => vs(v, exact(v) ? 3 : 2), decE = v => (exact(v) ? "= " : "≈ ") + decS(v);
+  /* a gradient as it's written: 3/4, −2, or a decimal */
+  /* as a decimal? A tool that writes equations sets DEC_EXACT, and then a number with no exact decimal (two thirds) stays a fraction */
+  const asDec = (r, form) => (form || S.set.form) === "dec" && (typeof DEC_EXACT === "undefined" || isInt(r6(r.v * 1000)));
+  const ratH = (r, form) => !isFinite(r.v) ? "undefined" : asDec(r, form) && r.d !== 1 ? decS(r.v) : (r.n < 0 ? MINUS : "") + (r.d === 1 ? vs(Math.abs(r.n)) : FR(vs(Math.abs(r.n)), vs(r.d)));
+  const VF = { "1/2":"½", "1/3":"⅓", "2/3":"⅔", "1/4":"¼", "3/4":"¾", "1/5":"⅕", "2/5":"⅖", "3/5":"⅗", "4/5":"⅘", "1/6":"⅙", "5/6":"⅚", "1/8":"⅛", "3/8":"⅜", "5/8":"⅝", "7/8":"⅞" };
+  /* on the board or in a sentence: 2, ¾, 1½. A fraction with no character of its own is a decimal */
+  const ratT = r => { if(!isFinite(r.v)) return "undefined"; const a = Math.abs(r.n), w = Math.floor(a / r.d), f = VF[(a % r.d) + "/" + r.d], s = r.n < 0 ? MINUS : ""; return r.d === 1 ? s + vs(a) : f && !asDec(r) ? s + (w ? vs(w) : "") + f : decS(r.v); };
+  const absR = r => ({ n:Math.abs(r.n), d:r.d, v:Math.abs(r.v) });
+  const PT = p => `(${vs(p[0])}, ${vs(p[1])})`, PN = (n, p) => `${n}${PT(p)}`, eqP = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const tabX = (rows, head) => `<table class="rtx">${head ? `<tr class="hd"><th>${head[0]}</th><th>${head[1]}</th></tr>` : ""}${rows.map((r, i) => `<tr><td>${NB(r[0])}</td><td>${NB(r[1])}</td>${rows[i][2] ? `<td class="ar" rowspan="2">${r[2]}</td>` : ""}</tr>`).join("")}</table>`;
+  const O = x => `<b class="cStep">${x}</b>`, GR = x => `<b class="cG">${x}</b>`, PU = x => `<b class="cTimes">${x}</b>`;
+  const tile = (t, v, c) => `<div><small>${t}</small><b class="${c || ""}">${v}</b></div>`, tiles = a => `<div class="tiles${a.length === 3 ? " three" : ""}">${a.join("")}</div>`, vsay = (t, c) => `<div class="vSay${c ? " " + c : ""}">${NB(t)}</div>`, tog = (act, on, t) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
+  /* the board, small, on the question card */
+  function cardFig(W, H, u){
+    const sv = { W:G.W, H:G.H, u:G.u, wide:G.wide, card:G.card, rc:G.rc, e:G.e }, ch = chips; let out = "";
+    Object.assign(G, { W, H, u, wide:false, card:true, e:1 });
+    try { const sp = declutter(sceneRaw(0)), L = [[], [], [], [], []]; chips = chipsOf(sp); sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); }); out = L.map(a => a.join("")).join(""); } finally { Object.assign(G, sv); chips = ch; }
+    return `<svg class="qFig sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="A picture of the question">${out}</svg>`;
+  }
+  const inp = (id, v, lab) => `<input id="${id}" value="${esc(v)}" aria-label="${lab}" autocomplete="off" spellcheck="false" inputmode="text">`;
+  const numV = id => { const s = $(id).value.trim().replace(/[\u2212\u2013]/g, "-").replace(/[,\s]/g, ""); return s === "" || !isFinite(+s) ? null : +s; };
+  const boxAt = k => { const r = resFor(k), u = G.u, g = u * .4; return { x:g, y:r.top + g, w:Math.max(80, G.W - r.right - 2 * g), h:Math.max(80, G.H - r.top - r.bot - 2 * g) }; };
+  const uni = (a, b) => ({ x0:Math.min(a.x0, b.x0), x1:Math.max(a.x1, b.x1), y0:Math.min(a.y0, b.y0), y1:Math.max(a.y1, b.y1) });
+  const mixW = (a, b, t) => ({ x0:lerp(a.x0, b.x0, t), x1:lerp(a.x1, b.x1, t), y0:lerp(a.y0, b.y0, t), y1:lerp(a.y1, b.y1, t) });
+  const unit2 = (a, b) => { const d = dist(a, b) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+
+  /* ================= relate/stories.js: the story bank (shared by the Linear and Non-linear series) =================
+     After util.js. Two lists so far; Phase 9 brings the stories of Walk the Graph in as well.
+       EVERY   y = mx: "for every"        START   y = mx + c: a start and a step (up, or down)
+     sub the subject · t the name on the card · say(m, c) the story in words · x, y { n the quantity, u its unit (many), one the unit (one), s the unit written after a number, $ money }
+     m, c numbers to choose from · X how far along the graph goes · per what the gradient's unit is · joined can x be anything in between? (why: the reason)
+     zero what it means when y is 0 · stop where the story stops making sense · tool a tool on this site that shows the same relationship
+     Made-up numbers are made up. Facts: 100 cm in a metre; π ≈ 3.14; the air is on average about 6.5 °C colder for each km up (Penn State METEO 3). */
+  const TL = p => "../../../../interactive-tools/" + p + "/";
+  const EVERY = [
+    { id:"pay", sub:"Work", t:"A casual job", say:m => `A casual job pays $${m} an hour.`, x:{ n:"hours worked", u:"hours", one:"hour" }, y:{ n:"pay", $:1 }, m:[24, 25, 26, 28, 30], X:6, per:"dollars per hour", tool:["Earning Money", TL("stage-5/number/earning-money")] },
+    { id:"ohm", sub:"Science", t:"A resistor", say:m => `A resistor needs ${m} volts for every amp of current.`, x:{ n:"current", u:"amps", one:"amp" }, y:{ n:"voltage", u:"volts", s:"V" }, m:[4, 5, 6], X:6, per:"volts per amp" },
+    { id:"map", sub:"Geography", t:"A map", say:m => `On this map, 1 cm stands for ${m} km.`, x:{ n:"distance on the map", u:"cm", one:"cm" }, y:{ n:"distance on the ground", u:"km", s:"km" }, m:[2, 4, 5], X:6, per:"kilometres per centimetre" },
+    { id:"run", sub:"PDHPE", t:"A steady run", say:m => `A runner goes ${m} metres every second.`, x:{ n:"time", u:"seconds", one:"second" }, y:{ n:"distance", u:"metres", s:"m" }, m:[3, 4, 5], X:6, per:"metres per second" },
+    { id:"tempo", sub:"Music", t:"A song", say:m => `A song has ${m} beats every minute.`, x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"beats", u:"beats" }, m:[60, 90, 120], X:5, per:"beats per minute" },
+    { id:"flour", sub:"Food technology", t:"A recipe", say:m => `A recipe needs ${m} g of flour for every serve.`, x:{ n:"serves", u:"serves", one:"serve" }, y:{ n:"flour", u:"grams", s:"g" }, m:[50, 60, 75], X:6, per:"grams per serve" },
+    { id:"unit", sub:"Measurement", t:"Metres and centimetres", say:() => `Every metre is 100 centimetres.`, x:{ n:"length in metres", u:"metres", one:"metre" }, y:{ n:"length in centimetres", u:"centimetres", s:"cm" }, m:[100], X:5, per:"centimetres per metre", tool:["Unit Conversion", TL("stage-4/measurement-space/unit-conversion-number-line")] },
+    { id:"pi", sub:"Measurement", t:"Circles", say:() => `Every circle is about 3.14 times as far around as it is across.`, x:{ n:"diameter", u:"cm", one:"cm" }, y:{ n:"circumference", u:"cm", s:"cm" }, m:[3.14], X:5, per:"cm around for each cm across: that is π", tool:["Circumference of a Circle", TL("stage-4/measurement-space/circumference-of-a-circle")] },
+    { id:"dive", sub:"PDHPE", t:"A scuba dive", say:m => `A diver goes down ${Math.abs(m)} metres every minute.`, x:{ n:"time", u:"minutes", one:"minute" }, y:{ n:"height above the surface", a:"height", u:"metres", s:"m" }, m:[-6, -8, -10], X:4, per:"metres per minute" }
+  ];
+  const START = [
+    { id:"taxi", sub:"Everyday", t:"A taxi", say:(m, c) => `A taxi costs $${c} to get in, then $${m} for every kilometre.`, x:{ n:"distance", u:"kilometres", one:"kilometre" }, y:{ n:"cost", $:1 }, m:[2, 3], c:[4, 5, 6], X:10, per:"dollars per kilometre", start:"the cost before you have gone anywhere", joined:true, why:"A trip can be 2½ km long, so the points in between count too: join them.", stop:"It works for any trip the taxi will take.", tool:["Commission and retainers", TL("stage-5/number/commission-piecework-royalties")] },
+    { id:"plant", sub:"Science", t:"A seedling", say:(m, c) => `A seedling is ${c} cm tall. It grows ${m} cm every week.`, x:{ n:"time", u:"weeks", one:"week" }, y:{ n:"height", u:"cm", s:"cm" }, m:[2, 3], c:[4, 5, 6], X:8, per:"centimetres per week", start:"its height on the first day", joined:true, why:"It is growing all the time, so the points in between count too: join them.", stop:"It won’t keep growing like this for ever." },
+    { id:"shirt", sub:"Design and technology", t:"Printing T-shirts", say:(m, c) => `Printing T-shirts costs $${c} to set up, then $${m} a shirt.`, x:{ n:"shirts", u:"shirts", one:"shirt" }, y:{ n:"cost", $:1 }, m:[5, 6, 8], c:[20, 30], X:10, per:"dollars per shirt", start:"the cost of setting up, before any shirts", joined:false, why:"You can’t print half a shirt, so only the dots are real. A faint line shows that they line up.", stop:"Only whole numbers of shirts make sense." },
+    { id:"save", sub:"Commerce", t:"Saving up", say:(m, c) => `You have $${c} and save $${m} every week.`, x:{ n:"time", u:"weeks", one:"week" }, y:{ n:"savings", $:1 }, m:[10, 15, 20], c:[30, 40, 50], X:8, per:"dollars per week", start:"what you have now", joined:false, why:"The money goes in once a week and nothing happens in between, so only the dots are real. A faint line shows that they line up.", stop:"It works for as long as you keep saving.", tool:["Paying Over Time", TL("stage-5/number/paying-over-time")] },
+    { id:"candle", down:true, sub:"Science", t:"A candle", say:(m, c) => `A candle is ${c} cm tall. It burns down ${Math.abs(m)} cm every hour.`, x:{ n:"time", u:"hours", one:"hour" }, y:{ n:"height", u:"cm", s:"cm" }, mc:[[-2, 16], [-2, 12], [-3, 24], [-3, 18]], per:"centimetres per hour", start:"its height when it is lit", joined:true, why:"It is burning all the time, so the points in between count too: join them.", zero:"the candle has burned away", stop:"After that the line would go below 0, but a candle can’t. The model stops there." },
+    { id:"tank", down:true, sub:"Geography", t:"A rainwater tank in a drought", say:(m, c) => `A tank holds ${vs(c)} litres. The garden uses ${vs(Math.abs(m))} litres a day, and there is no rain.`, x:{ n:"time", u:"days", one:"day" }, y:{ n:"water left", u:"litres", s:"L" }, mc:[[-200, 1200], [-200, 1600], [-250, 1500], [-250, 2000]], per:"litres per day", start:"the water in the tank at first", joined:true, why:"Water can be used at any time, so the points in between count too: join them.", zero:"the tank is empty", stop:"After that the line would go below 0, but a tank can’t. The model stops there." },
+    { id:"phone", down:true, sub:"Technology", t:"A phone battery", say:(m, c) => `A phone starts the day at ${c}%. It uses ${Math.abs(m)}% every hour.`, x:{ n:"time", u:"hours", one:"hour" }, y:{ n:"battery left", u:"%", s:"%" }, mc:[[-10, 80], [-10, 100], [-15, 90], [-20, 100]], per:"per cent per hour", start:"the charge at the start of the day", joined:true, why:"It is running down all the time, so the points in between count too: join them.", zero:"the battery is flat", stop:"After that the line would go below 0%, but a battery can’t. The model stops there." },
+    { id:"novel", down:true, sub:"English", t:"Reading a novel", say:(m, c) => `A novel has ${c} pages. You read ${Math.abs(m)} pages every night.`, x:{ n:"nights", u:"nights", one:"night" }, y:{ n:"pages left", u:"pages" }, mc:[[-30, 240], [-40, 240], [-25, 200], [-40, 320]], per:"pages per night", start:"the length of the novel", joined:false, why:"You read once a night, so only the dots are real. A faint line shows that they line up.", zero:"you have finished the novel", stop:"After that the line would go below 0 pages. The model stops there." },
+    { id:"climb", down:true, below:true, sub:"Geography", t:"Climbing a mountain", say:(m, c) => `It is ${c} °C at the bottom of a mountain. The air is about ${Math.abs(m)} °C colder for every kilometre you climb.`, x:{ n:"height climbed", u:"kilometres", one:"kilometre" }, y:{ n:"temperature", u:"°C", s:"°C" }, mc:[[-6, 12], [-6, 18], [-6, 24]], per:"degrees per kilometre", start:"the temperature at the bottom", joined:true, why:"You pass through every height on the way up, so the points in between count too: join them.", zero:"water starts to freeze", stop:"Higher up it is below 0 °C, and that does make sense: the line goes on." }
+  ];
+
+
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const DEC_EXACT = true;
+  const STORE = "mmt.startStep.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"What stays the same?", 2:"For every", 3:"Add a start", 4:"Read it, draw it", 5:"Two lines" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", grad:"mix", order:true, form:"frac", pred:true, find:true, what:true };
+
+  /* ---------------- tab 1: a number at every point ---------------- */
+  /* f the number at (x, y) · h, b its name (HTML, board) · sum how it is worked out · L the line of all the v's · mid a point between two of them · vs the values to choose from */
+  const OPS = {
+    sum:{ f:(x, y) => x + y, h:`${LV("x")} + ${LV("y")}`, b:"~x~ + ~y~", sum:(x, y) => `${vs(x)} + ${vs(y)}`, L:v => LN(-1, v), mid:v => [2.5, v - 2.5], vals:[6, 7, 8, 9, 10], lo:2, hi:14 },
+    diff:{ f:(x, y) => y - x, h:`${LV("y")} ${MINUS} ${LV("x")}`, b:"~y~ − ~x~", sum:(x, y) => `${vs(y)} ${MINUS} ${neg(x)}`, L:v => LN(1, v), mid:v => [2.5, v + 2.5], vals:[1, 2, 3, 4, 5], lo:-6, hi:8 },
+    quo:{ f:(x, y) => x === 0 ? NaN : y / x, h:`${LV("y")} ÷ ${LV("x")}`, b:"~y~ ÷ ~x~", sum:(x, y) => `${vs(y)} ÷ ${neg(x)}`, L:v => LN(rat(v, 1), 0), mid:v => [2.5, 2.5 * v], vals:[2, 3, 4], lo:1, hi:5 },
+    prod:{ f:(x, y) => x * y, h:`${LV("x")} × ${LV("y")}`, b:"~x~ × ~y~", sum:(x, y) => `${vs(x)} × ${vs(y)}`, L:() => null, mid:v => v === 20 ? [8, 2.5] : [5, v / 5], vals:[12, 18, 20, 24], lo:4, hi:36 },
+    y:{ f:(x, y) => y, h:LV("y"), b:"~y~", sum:(x, y) => vs(y), L:v => LN(0, v), mid:v => [2.5, v], vals:[2, 3, 4, 5, 6, 7], lo:-4, hi:9 },
+    x:{ f:x => x, h:LV("x"), b:"~x~", sum:x => vs(x), L:v => UP(v), mid:v => [v, 2.5], vals:[2, 3, 4, 5, 6, 7], lo:-4, hi:12 }
+  };
+  const TOPY = op => op === "prod" ? 12 : 10;
+  /* the grid points that hold v, among those the class can see (x to 12, y to the top of the chart) */
+  function hitsOf(op, v, X, Y){ const o = OPS[op], a = []; for(let x = 0; x <= (X == null ? 12 : X); x++) for(let y = 0; y <= (Y == null ? TOPY(op) : Y); y++){ const z = o.f(x, y); if(isFinite(z) && Math.abs(z - v) < 1e-9) a.push([x, y]); } return op === "x" ? a.sort((p, q) => p[1] - q[1]) : a; }
+
+  /* ---------------- lines to draw and read ---------------- */
+  const GW = [1, 2, 3, -1, -2, -3], GF = [[1, 2], [-1, 2], [2, 3], [-2, 3], [3, 2], [-3, 2], [1, 3], [-1, 3], [3, 4], [-3, 4]];
+  function gradOf(o){ o = o || {}; const f = S.set.grad === "frac" || S.set.grad === "mix" && Math.random() < (o.f == null ? .4 : o.f); for(let i = 0; i < 50; i++){ const m = f ? rat(...pick(GF)) : rat(pick(GW), 1); if(!o.no1 || Math.abs(m.v) !== 1) return m; } return rat(2, 1); }
+  const inWin = p => Math.abs(p[0]) <= 7 && Math.abs(p[1]) <= 6;
+  /* a line whose start, and the next grid point it goes through on at least one side, are on the plane */
+  function makeLine(o){
+    o = o || {}; for(let i = 0; i < 400; i++){ const m = gradOf(o), c = rnd(o.c0 == null ? -4 : o.c0, o.c1 == null ? 5 : o.c1), L = LN(m, c); if(o.c && c === 0 || o.swap && (c === m.v || m.d !== 1)) continue; if(c === 0 && Math.random() < .7) continue; if(inWin([m.d, c + m.n]) && (m.d > 1 || inWin([2, c + 2 * m.n]))) return L; }
+    return LN(2, 1);
+  }
+  const flipOf = L => !!(S.set.order && !L.k && L.c.n !== 0 && L.m.n !== 0 && Math.random() < .3);
+  function makePick(){
+    for(let i = 0; i < 200; i++){
+      const L = makeLine({ c:true, f:.2 }), m = L.m, c = L.c.v; if(Math.abs(m.v) === Math.abs(c)) continue;
+      const A = [["ok", L], ["swap", m.d === 1 && Math.abs(c) <= 4 ? LN(c, m) : LN(rat(m.d * Math.sign(m.n), Math.abs(m.n)), c)], ["neg", LN(rat(-m.n, m.d), c)], ["low", LN(m, -c)]];
+      if(A.some((a, j) => A.some((b, k) => k > j && sameL(a[1], b[1])))) continue; return { kind:"pick", L, flip:flipOf(L), list:shuffle(A).map(([t, l]) => ({ t, L:l })) };
+    }
+    const L = LN(2, -3); return { kind:"pick", L, list:[{ t:"low", L:LN(2, 3) }, { t:"ok", L }, { t:"swap", L:LN(-3, 2) }, { t:"neg", L:LN(-2, -3) }] };
+  }
+  /* is P on the line? Off by a little, or with its two numbers the wrong way round */
+  function makeOn(){
+    for(let i = 0; i < 400; i++){
+      const L = makeLine({ f:.2 }), x = pick([-3, -2, -1, 1, 2, 3, 4, 5]) * (L.m.d > 1 ? L.m.d : 1), y = yOf(L, x), t = pick(["on", "on", "off", "off", "swap"]); if(!isInt(y) || Math.abs(x) > 6) continue;
+      let P = [x, y]; if(t === "off") P = [x, y + pick([1, -1, 2, -2])]; if(t === "swap"){ P = [y, x]; if(Math.abs(yOf(L, y) - x) < 1e-9) continue; }
+      if(!inWin(P) || P[0] === 0 || !isInt(yOf(L, P[0])) || Math.abs(yOf(L, P[0])) > 6) continue; return { kind:"on", L, P, flip:flipOf(L) };
+    }
+    return { kind:"on", L:LN(2, -3), P:[4, 6] };
+  }
+  function makeTable(){ for(let i = 0; i < 200; i++){ const m = pick(S.set.grad === "frac" ? [[1, 2], [-1, 2], [3, 2], [-3, 2]] : [[1, 1], [2, 1], [3, 1], [-1, 1], [-2, 1], [-3, 1]]), c = rnd(-3, 4), L = LN(rat(...m), c), xs = L.m.d === 2 ? [-4, -2, 0, 2, 4, 6] : [-2, -1, 0, 1, 2, 3]; if(c !== 0 && xs.every(x => Math.abs(yOf(L, x)) <= 8)) return { kind:"table", L, xs, flip:flipOf(L) }; } return { kind:"table", L:LN(2, 1), xs:[-2, -1, 0, 1, 2, 3] }; }
+
+  /* ---------------- two lines ---------------- */
+  const PG = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3]];
+  const perpOf = m => rat(-m.d, m.n), sg = () => Math.random() < .5 ? 1 : -1;
+  function makePar(){ for(let i = 0; i < 200; i++){ const m = gradOf(), a = rnd(-4, 1), b = a + rnd(3, 6); if(b <= 5 && Math.abs(m.v) <= 3) return { kind:"par", A:LN(m, b), B:LN(m, a) }; } return { kind:"par", A:LN(2, 3), B:LN(2, -1) }; }
+  function makePerp(){ const w = S.set.grad === "whole" ? [[1, 1], [2, 1], [3, 1]] : S.set.grad === "frac" ? PG.filter(p => p[1] > 1) : PG, [n, d] = pick(w), m = rat(n * sg(), d); return { kind:"perp", A:LN(m, rnd(-1, 1)) }; }
+  function makeKind(){
+    for(let i = 0; i < 300; i++){
+      const [n, d] = pick(PG.slice(0, 6).filter(p => S.set.grad === "whole" ? p[1] === 1 : S.set.grad === "frac" ? p[1] > 1 : true)), m = rat(n * sg(), d), t = pick(["par", "perp", "perp", "flipped", "minus", "near"]), c1 = rnd(-4, 4), c2 = rnd(-4, 4); if(c1 === c2 && t !== "perp") continue;
+      const m2 = t === "par" ? m : t === "perp" ? perpOf(m) : t === "flipped" ? rat(m.d, m.n) : t === "minus" ? rat(-m.n, m.d) : rat(m.n + Math.sign(m.n) * m.d, m.d), A = LN(m, c1), B = LN(m2, c2); if(Math.abs(m2.v) > 4) continue;
+      const X = crossOf(A, B); if(X && (Math.abs(X[0]) > 5.5 || Math.abs(X[1]) > 4.5)) continue; return { kind:"kind", t, A, B, flipB:flipOf(B) };
+    }
+    return { kind:"kind", t:"flipped", A:LN(2, 1), B:LN(rat(1, 2), -2) };
+  }
+  function makeEqn(){
+    for(let i = 0; i < 400; i++){
+      const rel = pick(["par", "perp"]), A = makeLine({ f:rel === "perp" ? .25 : .35 }), m = rel === "par" ? A.m : perpOf(A.m), c = rnd(-5, 5), L = LN(m, c); if(Math.abs(A.m.v) > 3 || Math.abs(m.v) > 3 || rel === "par" && c === A.c.v || c === 0) continue;
+      const x = pick([1, 2, -1, -2, 3, -3]) * m.d, P = [x, yOf(L, x)]; if(!inWin(P) || Math.abs(x) > 6 || Math.abs(P[1]) > 5 || P[1] === yOf(A, x)) continue; return { kind:"eqn", rel, A, P };
+    }
+    return { kind:"eqn", rel:"perp", A:LN(2, -1), P:[4, 1] };
+  }
+
+  /* ---------------- the first question on each tab, and new ones ---------------- */
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"chart", op:"sum", v:10 }), 2:() => ({ tab:2, kind:"story", id:"pay", m:25 }), 3:() => ({ tab:3, kind:"up", id:"taxi", m:3, c:4 }),
+    4:() => ({ tab:4, kind:"read", L:LN(2, 1) }), 5:() => ({ tab:5, kind:"par", A:LN(2, 3), B:LN(2, -1) })
+  };
+  const storyOf = q => (q.tab === 2 ? EVERY : START).find(s => s.id === q.id);
+  let lastId = "";
+  const freshS = list => { const a = list.filter(s => s.id !== lastId), s = pick(a.length ? a : list); lastId = s.id; return s; };
+  function makeQ(t, set){
+    const m = (k, l) => k === "mix" ? pick(l) : k; let q;
+    if(t === 1){ const op = m(set.k1, ["sum", "sum", "diff", "quo", "y", "x", "prod"]); q = { kind:"chart", op, v:pick(OPS[op].vals) }; }
+    else if(t === 2){
+      const k = m(set.k2, ["story", "story", "story", "down", "plain"]);
+      if(k === "plain") q = { kind:"plain", m:pick(set.grad === "whole" ? [2, 3, 4] : [2, 3, 4, .5]) };
+      else { const s = freshS(EVERY.filter(s => (s.m[0] < 0) === (k === "down"))); q = { kind:"story", id:s.id, m:pick(s.m) }; }
+    }
+    else if(t === 3){
+      const k = m(set.k3, ["up", "up", "down", "down", "temp", "plain"]);
+      if(k === "temp") q = { kind:"temp" };
+      else if(k === "plain"){ let L; do L = makeLine({ c:true, no1:true }); while(Math.abs(L.c.v / L.m.v) > 7); q = { kind:"plain", L, flip:flipOf(L) }; }
+      else { const s = freshS(START.filter(s => !!s.down === (k === "down"))), p = s.mc ? pick(s.mc) : [pick(s.m), pick(s.c)]; q = { kind:k, id:s.id, m:p[0], c:p[1] }; }
+    }
+    else if(t === 4){ const k = m(set.k4, ["read", "read", "draw", "draw", "table", "on", "pick"]); if(k === "pick") q = makePick(); else if(k === "on") q = makeOn(); else if(k === "table") q = makeTable(); else { const L = makeLine(k === "draw" ? {} : { c:Math.random() < .85 }); q = { kind:k, L, flip:k === "draw" && flipOf(L) }; } }
+    else { const k = m(set.k5, ["par", "perp", "kind", "eqn", "eqn"]); q = k === "par" ? makePar() : k === "perp" ? makePerp() : k === "kind" ? makeKind() : makeEqn(); }
+    return Object.assign(q, { tab:t });
+  }
+  /* everything a question needs that can be worked out from it */
+  function derive(q){
+    if(q.kind === "chart"){ const o = OPS[q.op], hits = hitsOf(q.op, q.v), L = o.L(q.v); return { o, hits, L, mid:o.mid(q.v), step:q.op === "x" || q.op === "prod" ? null : L.m.v }; }
+    if(q.tab === 2){ const s = q.kind === "plain" ? null : storyOf(q), sm = Math.abs(q.m) < 1, X = q.kind === "plain" ? (sm ? 8 : 5) : s.X, a = sm ? 2 : 1; return { s, X, L:LN(rat(q.m, 1), 0), m:q.m, dn:q.m < 0, one:a, big:q.kind === "plain" && sm ? 6 : X >= 6 ? 4 : X === 5 ? 4 : 3 }; }
+    if(q.kind === "temp") return { L:LN(rat(9, 5), 32), X:40, zero:-160 / 9 };
+    if(q.tab === 3 && q.kind !== "plain"){ const s = storyOf(q), z = q.m < 0 ? -q.c / q.m : null, X = z != null ? Math.ceil(z) + (s.below ? 2 : 1) : s.X, L = LN(q.m, q.c); return { s, L, m:q.m, c:q.c, z, X, n:Math.min(z == null ? X : Math.floor(z), 6), a:X >= 10 ? 5 : 4 }; }
+    if(q.kind === "plain") return { L:q.L, xi:r6(-q.L.c.v / q.L.m.v), base:LN(q.L.m, 0) };
+    if(q.kind === "read" || q.kind === "draw"){ const L = q.L, m = L.m; let s = 1; if(!inWin([m.d, L.c.v + m.n]) ) s = -1; const P = [s * m.d, r6(L.c.v + s * m.n)], far = [2, 3, -1, -2, -3, 4].map(k => [k * m.d * s, r6(L.c.v + k * m.n * s)]).find(p => inWin(p)) || P; return { L, s, P, far, xi:m.n ? r6(-L.c.v / m.v) : null }; }
+    if(q.kind === "table") return { L:q.L, dx:q.xs[1] - q.xs[0], rows:q.xs.map(x => [x, yOf(q.L, x)]) };
+    if(q.kind === "on"){ const y = yOf(q.L, q.P[0]); return { L:q.L, y, d:r6(q.P[1] - y), ok:Math.abs(q.P[1] - y) < 1e-9 }; }
+    if(q.kind === "pick") return { L:q.L, ok:"ABCD"[q.list.findIndex(l => l.t === "ok")] };
+    if(q.kind === "par") return { A:q.A, B:q.B, gap:r6(q.A.c.v - q.B.c.v) };
+    if(q.kind === "perp"){ const m2 = perpOf(q.A.m); return { A:q.A, B:LN(m2, q.A.c), P:[0, q.A.c.v] }; }
+    if(q.kind === "kind"){ const p = r6(q.A.m.v * q.B.m.v); return { A:q.A, B:q.B, p, ok:eqR(q.A.m, q.B.m) ? "par" : Math.abs(p + 1) < 1e-6 ? "perp" : "no", X:crossOf(q.A, q.B) }; }
+    if(q.kind === "eqn"){ const m = q.rel === "par" ? q.A.m : perpOf(q.A.m), B = { m, c:rat(r6(q.P[1] * m.d - m.n * q.P[0]), m.d) }; return { A:q.A, B, X:crossOf(q.A, B) }; }
+    return {};
+  }
+  function okQ(q){
+    const big = L => L && !L.k && (Math.abs(L.m.v) > 10 || Math.abs(L.c.v) > 12);
+    if([q.L, q.A, q.B].some(big)) return { ok:false, msg:"Use a gradient from −10 to 10 and a start from −12 to 12." };
+    if(q.tab === 4 && q.L && q.L.m && q.L.m.n === 0) return { ok:false, msg:"That line is level. Tab 1, y stays the same, is about level lines." };
+    if(q.own && q.L && q.L.k) return { ok:false, msg:"That line is upright. Tab 1, x stays the same, is about upright lines." };
+    return { ok:true };
+  }
+  const qSig = q => JSON.stringify(Object.assign({}, q, { own:0 }));
+  /* the outcome each question belongs to: [code, words, path?] */
+  const STAGE4 = { on:false };
+  function outcomeOf(q){
+    if(STAGE4.on && q.kind === "table") return ["MA4-LIN-C-01", "Core: plot linear relationships on the Cartesian plane"];
+    const A = "MA5-LIN-C-01", B = "MA5-LIN-C-02";
+    if(q.tab === 1) return [A, q.op === "y" || q.op === "x" ? "Core: recognise and graph level and upright lines, including the axes" : "Core: recognise and graph equations of straight lines"];
+    if(q.tab === 2) return [B, "Core: interpret the gradient; recognise linear relationships in real-life contexts"];
+    if(q.tab === 3) return [B, "Core: interpret m and c in y = mx + c, in real-life contexts"];
+    if(q.tab === 4) return q.kind === "table" || q.kind === "on" ? [A, q.kind === "on" ? "Core: determine whether a point lies on a line" : "Core: construct tables of values and graph linear relationships"] : [B, "Core: graph y = mx + c, and find a line’s equation from its graph"];
+    return q.kind === "par" ? [A, "Core: explain that parallel lines have equal gradients"] : [B, "Core: parallel and perpendicular lines, and their equations"];
+  }
+
+  /* ================= relate/stage.js: the step story on a board (shared by the Linear and Non-linear series) =================
+     Included inside a tool's own function, after util.js. The tool has already set:
+       STORE, TABS, SET0 (its settings), TAG {tab: name}, DEFQ {tab: () => question}
+     and supplies these functions (anywhere in the same function):
+       derive(q) → R · makeQ(tab, set) · okQ(q) → {ok, msg} · qSig(q)
+       stepsFor(add, q, R, set)   adds the steps: add(id, title, tip, { dur, lin, w, ask, say, side, view })
+            ask = { q, opts:[[value, words, svg?]], ok, why:{value: words}, hold, board }   hold: the choice is only judged later; board: G.hits on the board answer it too
+            w = lines of the working: "html", SENT("a sentence"), { h | sent (or a function), ans, tab, end:show at the end of an even step, gate:"id" show once that question is answered, until:"id" }
+            say = "a statement"   side(k, e) → html of a live card   lin: play at an even speed (a walk, a tap)
+       sceneRaw(k) → sprites      a pure function of step k and G.e (0 to 1), so Back plays every move in reverse
+       cardParts() → { t, s, slot, fig, note, ic }   the question card (ic: its own picture in the corner, 24 × 24 lines)
+       onAct(act, value)          a button on a card (votes are handled here)
+       liveOn(), handDown(p, e), handMove(p, e), handUp(), handOver(p) → cursor class   hands on the board
+       runStep(dt)                while S.run is set, called every frame with the milliseconds gone; return false to stop
+       dynText(key) → html        text inside a card that changes while something runs (data-dyn="key")
+       canOwn(tab), ownForm(tab) → { title, html, note }, ownWire(tab), ownParse(tab) → { q } or { err }
+       paintRows(tab)             which settings show
+     ================= */
+  const S = { set:Object.assign({ tab:TABS[0] }, SET0), q:null, R:null, step:0, pr:1, tw:null, votes:{}, live:null, go:null, run:null, drag:null, calc:false };
+  const save = () => {};
+  function setTab(t){ S.set.tab = t; }
+  /* a later quiz masks answers through this; in a tool it shows everything */
+  const HIDE = (k, s) => HOOK.hide(k, s);
+
+  /* ---------------- the steps ---------------- */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  const idAt = k => ST[k] ? ST[k].id : "";
+  const curId = () => idAt(S.step);
+  function buildSteps(){
+    const st = [], add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, NB(tip)), w:[] }, o || {}));
+    add("card", "The question", "");
+    stepsFor(add, S.q, S.R, S.set);
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = []; ST.forEach((s, i) => (s.w || []).forEach(x => WL.push(Object.assign({ s:i }, typeof x === "string" ? { h:x } : x))));
+  }
+  /* the words under the board: a held choice is judged when the step with verdict:"pred" is reached */
+  const tipOf = s => typeof s.tipNow === "function" ? NB(s.tipNow()) : s.tip;
+
+  /* ---------------- the board: sizes, colours ---------------- */
+  const G = { W:800, H:500, u:16, e:1, card:false, wide:true, cw:280, hits:[], handles:[] };
+  const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155", grid:"#e2e8f0", gridS:"#eef2f7",
+    ans:"#15803d", unk:"#db2777", red:"#dc2626", start:"#1d4ed8", step:"#c2410c", stepF:"rgba(249,115,22,.16)", times:"#6d28d9", teal:"#0d9488", tealD:"#0f766e", water:"#0284c7", waterD:"#0369a1", live:"#7c3aed", hi:"#fef08a" };
+  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; ~x~ italic */
+  const CC = { b:COL.start, o:COL.step, p:COL.times, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.tealD, r:COL.red, w:COL.waterD };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(280, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    if(W !== G.W || H !== G.H || fz !== G.fz) REST.clear();
+    G.W = W; G.H = H; G.fz = fz; G.u = clamp(Math.min(W / 38, H / 22), 11.5, 25);
+    G.wide = false; G.cw = 0;
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const CODE = /^\[[bopegmktrw]\]/;
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "", it = false;
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = (col ? ` fill="${CC[col]}"` : "") + (it ? ` font-style="italic"` : "");
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      if(c === "~"){ emit(buf, false); buf = ""; it = !it; i++; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "");
+  const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
+  let FONTS = null;
+  function txW(s, fs, cls){
+    cls = cls || "mt";
+    const key = s + "|" + cls; let w1 = TW.get(key);
+    if(w1 == null){
+      if(!FONTS){ const cs = getComputedStyle(document.documentElement); FONTS = { m:cs.getPropertyValue("--mathFont") || "serif", u:cs.getPropertyValue("--uiFont") || "sans-serif" }; }
+      const ui = /ui/.test(cls), main = plain(s).replace(/\^\{[^}]*\}/g, ""), sup = (String(s).match(/\^\{([^}]*)\}/g) || []).map(x => x.slice(2, -1)).join("");
+      MC.font = `${ui ? 850 : 700} 100px ${ui ? FONTS.u : FONTS.m}`;
+      w1 = (MC.measureText(main).width + MC.measureText(sup).width * .66) / 100;
+      if(!(w1 > 0)) w1 = main.length * (ui ? .58 : .52);
+      TW.set(key, w1);
+    }
+    return w1 * fs;
+  }
+
+  /* ---------------- sprite makers (screen points) ---------------- */
+  const pgS = (k, pts, o) => Object.assign({ t:"pg", k, pts:pts.map(p => p.slice()), fill:"none", c:"none", sw:2, o:1, z:0 }, o || {});
+  const plS = (k, pts, c, o) => Object.assign({ t:"pl", k, pts, c:c || COL.ink, sw:3, o:1, z:1 }, o || {});
+  const lnS = (k, p, q, c, o) => Object.assign({ t:"ln", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.6, o:1, z:1 }, o || {});
+  const linS = (k, p, q, c, o) => Object.assign({ t:"lin", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.4, h0:false, o:1, z:1 }, o || {});
+  const txS = (key, x, y, h, o) => Object.assign({ t:"tx", k:key, x, y, h, fs:G.u, a:"middle", cls:"mt", c:COL.ink, o:1, z:3 }, o || {});
+  const hdlS = (k, p, c, r) => ({ t:"hdl", k, x:p[0], y:p[1], r:r || G.u * .6, c:c || COL.step, o:1, z:4 });
+  const dotS = (k, p, c, r, o) => Object.assign({ t:"dot", k, x:p[0], y:p[1], r:r || G.u * .3, c:c || COL.ink, o:1, z:3 }, o || {});
+  const rawS = (k, svg, o) => Object.assign({ t:"raw", k, svg, o:1, z:1 }, o || {});
+
+  /* ---------------- labels never collide ----------------
+     A label may have other places to go (alts); the first free one is taken. While a step plays, a label glides from the
+     place it had to the place it will have. A label with fix:true stays where it is (axis numbers) and others keep off it. */
+  const HOLD = new Map();
+  const cand = (s, i) => i > 0 && s.alts && s.alts[i - 1] ? s.alts[i - 1] : { x:s.x0 == null ? s.x : s.x0, y:s.y0 == null ? s.y : s.y0 };
+  function boxOf(s){
+    const fs = s.fs || G.u, w = txW(s.h || "", fs, s.cls || "mt"), dx = s.a === "start" ? w / 2 : s.a === "end" ? -w / 2 : 0, xc = s.x + dx;
+    const x = clamp(xc, w / 2 + 3, Math.max(w / 2 + 3, G.W - w / 2 - 3)), y = clamp(s.y, fs * .9, G.H - fs * .24), p = s.bg ? fs * .3 : 0;
+    return { x:x - dx, y, x0:x - w / 2 - p, x1:x + w / 2 + p, y0:y - fs * .76 - p * .5, y1:y + fs * .16 + p * .5 };
+  }
+  const hitB = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+  function onLine(l, b){
+    let t0 = 0, t1 = 1; const dx = l.x2 - l.x1, dy = l.y2 - l.y1, m = 2;
+    for(const [d, p, lo, hi] of [[dx, l.x1, b.x0 + m, b.x1 - m], [dy, l.y1, b.y0 + m, b.y1 - m]]){
+      if(Math.abs(d) < 1e-9){ if(p < lo || p > hi) return false; continue; }
+      let a = (lo - p) / d, c = (hi - p) / d; if(a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c); if(t0 > t1) return false;
+    }
+    return true;
+  }
+  function declutter(sp){
+    const placed = [], lines = [], nums = [];
+    sp.forEach(s => {
+      const o = s.o == null ? 1 : s.o; if(o < .3) return;
+      if((s.t === "ln" || s.t === "lin") && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u && s.sw >= 1.8) lines.push(s);
+      if(s.t === "pl" && !s.soft) for(let i = 1; i < s.pts.length; i++){ const a = s.pts[i - 1], b = s.pts[i]; lines.push({ x1:a[0], y1:a[1], x2:b[0], y2:b[1] }); }
+      if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
+      if(s.keep) placed.push(s.keep);
+      if(s.lines) lines.push(...s.lines);
+      if(s.t === "nums") s.list.forEach(n => { const w = txW(n.h, s.fs), x = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), g = s.fs * .3; nums.push({ x0:x - g, x1:x + w + g, y0:n.y - s.fs * .55, y1:n.y - 1 }); });
+    });
+    const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && liveOn();
+    T.forEach(s => { if(s.fix) placed.push(boxOf(s)); });
+    const F = T.filter(s => !s.fix).sort((a, b) => (b.pri == null ? 3 : b.pri) - (a.pri == null ? 3 : a.pri));
+    F.forEach(s => {
+      s.x0 = s.x; s.y0 = s.y;
+      const n = 1 + (s.alts ? s.alts.length : 0), order = [...Array(n).keys()], hold = live ? HOLD.get(s.k) : null;
+      if(hold > 0 && hold < n){ order.splice(hold, 1); order.unshift(hold); }
+      let best = order[0], bs = 1e9;
+      for(const i of order){
+        const c = cand(s, i), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a }), off = Math.abs(b.x - c.x) + Math.abs(b.y - c.y);
+        let score = off * .5 + (c.pen || 0);
+        if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.x0 < G.rc.x0 - 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 160;
+        placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
+        lines.forEach(q => { if(onLine(q, b)) score += 14; });
+        nums.forEach(q => { if(hitB(q, b)) score += 9; });
+        if(score < bs - 1e-6){ bs = score; best = i; }
+        if(score < 1) break;
+      }
+      const c = cand(s, best), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a });
+      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b); s.bad = bs >= 1000;
+      if(live) HOLD.set(s.k, best);
+    });
+    return sp;
+  }
+
+  /* ---------------- blending the step before into this one ---------------- */
+  const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const isHex = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
+  const mixC = (a, b, e) => { if(a === b || !isHex(a) || !isHex(b)) return b; const p = hex3(a), q = hex3(b); return "#" + p.map((v, i) => Math.round(lerp(v, q[i], e)).toString(16).padStart(2, "0")).join(""); };
+  /* A = the step before, at rest; B = this step, at rest (for where its labels go); L = this step as it is now.
+     fi / fo on a sprite: when it fades in or out */
+  function blend(A, B, L, e){
+    const out = [], mA = new Map(), mB = new Map(), mL = new Set(L.map(s => s.k)), O = s => s.o == null ? 1 : s.o;
+    A.forEach(s => mA.set(s.k, s)); B.forEach(s => mB.set(s.k, s));
+    const fin = seg(e, .35, .95), fout = 1 - seg(e, 0, .4);
+    A.forEach(a => { if(!mL.has(a.k)) out.push(Object.assign({}, a, { o:O(a) * (a.fo ? 1 - seg(e, a.fo[0], a.fo[1]) : fout) })); });
+    L.forEach(l => {
+      const a = mA.get(l.k), b = mB.get(l.k), m = Object.assign({}, l);
+      if(l.t === "tx" && l.h && !l.own){
+        const ib = b && b.ci != null ? b.ci : a && a.ci != null ? a.ci : 0, ia = a && a.t === "tx" && a.ci != null ? a.ci : ib, p = cand(l, ia), q = cand(l, ib), bx = boxOf({ x:lerp(p.x, q.x, e), y:lerp(p.y, q.y, e), h:l.h, fs:l.fs, cls:l.cls, bg:l.bg, a:l.a });
+        m.x = bx.x; m.y = bx.y;
+      }
+      if(!a || a.t !== l.t || (l.t === "pg" && a.pts.length !== l.pts.length)){
+        if(a) out.push(Object.assign({}, a, { o:O(a) * fout }));
+        m.o = O(l) * (l.fi ? seg(e, l.fi[0], l.fi[1]) : fin); out.push(m); return;
+      }
+      m.o = lerp(O(a), O(l), e);
+      if(a.c) m.c = mixC(a.c, l.c, e);
+      if(typeof a.sw === "number" && typeof l.sw === "number") m.sw = lerp(a.sw, l.sw, e);
+      if(a.fs && l.fs) m.fs = lerp(a.fs, l.fs, e);
+      if(l.t === "tx" && a.h !== l.h && !l.cnt){ m.h2 = a.h; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  /* a step at rest, kept until something changes */
+  const REST = new Map();
+  function sceneAt(k){
+    let r = REST.get(k); if(r) return r;
+    const e = G.e; G.e = 1; r = declutter(HOOK.scene(sceneRaw(k), k)); G.e = e; REST.set(k, r); return r;
+  }
+  const easeOf = k => ST[k] && ST[k].lin ? p => p : ease;
+  function frame(){
+    const k = S.step; G.e = 1;
+    if(k === 0 || S.pr >= 1) return sceneAt(k);
+    const A = sceneAt(k - 1), B = sceneAt(k), e = easeOf(k)(S.pr);
+    G.e = e; const L = HOOK.scene(sceneRaw(k), k); G.e = 1;
+    /* an evenly played step still fades its new parts in quickly */
+    return blend(A, B, L, ST[k].lin ? seg(e, 0, ST[k].lin === true ? .25 : ST[k].lin) : e);
+  }
+
+  /* ---------------- drawing ---------------- */
+  const f1 = v => v.toFixed(1);
+  const dashA = s => s.dash ? ` stroke-dasharray="${s.dash}"` : "";
+  function oneText(x, y, h, fs, a, cls, c, op, halo, rot){
+    const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(x)} ${f1(y)})"` : "";
+    return `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}"${tr}>${tsp(h)}</text>`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u, op = `opacity="${o.toFixed(3)}"`;
+    switch(s.t){
+      case "pg": return !s.pts || s.pts.length < 3 ? "" : `<polygon points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${s.fill}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linejoin="round"${dashA(s)} ${op}/>`;
+      case "pl": return !s.pts || s.pts.length < 2 ? "" : `<polyline points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linejoin="round" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "cir": return s.r > 0 ? `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || "none"}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}"${dashA(s)} ${op}/>` : "";
+      case "ln": return `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "lin": {
+        const L = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if(L < 1) return "";
+        const d = [(s.x2 - s.x1) / L, (s.y2 - s.y1) / L], n = [-d[1], d[0]], hl = Math.min(u * .56, L * .5), w = hl * .46;
+        const tip = (x, y, g) => `<path d="M${f1(x)} ${f1(y)}L${f1(x - g * d[0] * hl + n[0] * w)} ${f1(y - g * d[1] * hl + n[1] * w)}L${f1(x - g * d[0] * hl - n[0] * w)} ${f1(y - g * d[1] * hl - n[1] * w)}Z" fill="${s.c}"/>`;
+        const i0 = s.h0 === false ? 0 : hl * .8, i1 = s.h1 === false ? 0 : hl * .8;
+        return `<g ${op}><line x1="${f1(s.x1 + d[0] * i0)}" y1="${f1(s.y1 + d[1] * i0)}" x2="${f1(s.x2 - d[0] * i1)}" y2="${f1(s.y2 - d[1] * i1)}" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)}/>${i1 ? tip(s.x2, s.y2, 1) : ""}${i0 ? tip(s.x1, s.y1, -1) : ""}</g>`;
+      }
+      case "dot": return `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || s.c}" stroke="${s.fill ? s.c : "#fff"}" stroke-width="${s.fill ? 2.6 : 1.8}" ${op}/>`;
+      case "tx": {
+        const fs = s.fs || u, cls = s.cls || "mt", c = s.c || COL.ink, a = s.a || "middle";
+        if(!s.h && !s.h2) return "";
+        let bg = "";
+        if(s.bg && s.h){ const b = boxOf(s); bg = `<rect x="${f1(b.x0)}" y="${f1(b.y0 - fs * .04)}" width="${f1(b.x1 - b.x0)}" height="${f1(b.y1 - b.y0 + fs * .08)}" rx="${f1(fs * .34)}" fill="${s.bg}" stroke="${s.bc || "none"}" stroke-width="1.4" ${op}/>`; }
+        if(s.h2 != null && s.mix < 1 && s.h2 !== s.h) return bg + oneText(s.x, s.y, s.h2, fs, a, cls, c, o * (1 - seg(s.mix, 0, .5)), !s.bg, s.rot) + oneText(s.x, s.y, s.h || "", fs, a, cls, c, o * seg(s.mix, .5, 1), !s.bg, s.rot);
+        return bg + oneText(s.x, s.y, s.h, fs, a, cls, c, o, !s.bg && s.halo !== false, s.rot);
+      }
+      case "hdl": return `<g ${op}><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".16"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
+      case "raw": return `<g ${op}>${s.svg}</g>`;
+      /* axis numbers: one gives way while a little label (fix and bg) or a pill (hide) sits on it */
+      case "nums": return s.list.map(n => { const w = txW(n.h, s.fs), x0 = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), b = { x0, x1:x0 + w, y0:n.y - s.fs * .7, y1:n.y }, z = o * (1 - Math.max(0, ...chips.filter(c => hitB(c.b, b)).map(c => c.o))); return z > .01 ? `<text x="${f1(n.x)}" y="${f1(n.y)}" font-size="${f1(s.fs)}" text-anchor="${n.a}" class="mt${n.halo ? " halo" : ""}" fill="${COL.muted}"${z < 1 ? ` opacity="${z.toFixed(3)}"` : ""}>${esc(n.h)}</text>` : ""; }).join("");
+    }
+    return "";
+  }
+  let lastSvg = "", chips = [];
+  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one */
+  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : 2; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
+  function renderBoard(){
+    const sp = frame(), L = [[], [], [], [], []];
+    chips = chipsOf(sp);
+    sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    const out = L.map(a => a.join("")).join("");
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.sp = sp; G.handles = sp.filter(s => s.t === "hdl" && s.o > .5).map(s => ({ k:s.k, x:s.x, y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board: questions, statements, live cards ---------------- */
+  const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
+  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+  /* something to say: in the column on a wide board, or along the top on a narrow one */
+  const sayIt = (key, head, body, cls) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, cls == null ? "sayC" : cls) } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
+  function ovFor(k, e){
+    const st = ST[k], out = []; if(e == null) e = 1;
+    return out;
+    if(st.ask){
+      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : o === v ? (o === a.ok ? " ok" : " no") : o === a.ok ? " ok" : "";
+      const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
+        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
+      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${v === a.ok ? " good" : ""}">${NB(a.why[v])}</div>` : "";
+      out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
+    }
+    else if(st.side) out.push({ key:st.sideKey || "side", place:"side", live:true, html:cardWrap(st.side(k, e)) });
+    else if(st.say) out.push(sayIt("say", "", `<div class="sayT">${NB(typeof st.say === "function" ? st.say() : st.say)}</div>`));
+    return out;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv"), u = G.u, want = [], prog = k === 0 ? 0 : S.pr >= 1 ? 1 : easeOf(k)(S.pr), quick = ST[k] && ST[k].lin;
+    const now = ovFor(k, prog), was = S.pr < 1 && k > 0 ? ovFor(k - 1) : [], same = (x, o) => x.key === o.key && (x.html === o.html || x.live && o.live);
+    now.forEach(o => { const w = was.find(x => same(x, o)); want.push([o, w ? 1 : quick ? seg(prog, .02, .1) : seg(prog, .35, 1), o.key]); });
+    was.forEach(o => { if(!now.some(x => same(x, o))) want.push([o, 1 - (quick ? seg(prog, 0, .06) : seg(prog, 0, .35)), o.key + "~"]); });
+    const keep = new Set();
+    want.forEach(([o, op, key]) => {
+      keep.add(key);
+      let el = OVS[key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){ el.innerHTML = o.html; el.dataset.sig = o.html; el.fitId = ""; }
+      const style = o.place === "top" ? `left:6px;right:6px;top:${(u * .3).toFixed(0)}px;`
+        : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:6px;right:6px;bottom:${(u * .3).toFixed(0)}px;`;
+      el.style.cssText = style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
+      el.querySelectorAll("[data-dyn]").forEach(d => { const h = dynText(d.dataset.dyn, d); if(h != null && d.dataset.now !== h){ d.innerHTML = h; d.dataset.now = h; } });
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+  /* room for what sits beside the picture: the right-hand column on a wide board, a strip on a narrow one */
+  let topSig = "", topHs = [];
+  function topRes(k){
+    const sig = [qKey, Math.round(G.W), G.u.toFixed(2), G.wide, ST.length].join("|");
+    if(sig !== topSig){
+      topSig = sig;
+      const el = document.createElement("div"); el.className = "ov"; el.style.cssText = `visibility:hidden;left:0;top:0;width:${(G.W - 12).toFixed(0)}px;`; $("bOv").appendChild(el);
+      topHs = ST.map((s, i) => { const o = ovFor(i).find(x => x.place === "top"); if(!o) return 0; el.innerHTML = o.html; return el.offsetHeight + G.u * .7; });
+      el.remove();
+    }
+    return topHs[k] || 0;
+  }
+  function resFor(k){
+    return { top:0, right:0, bot:0 }; const r = {};
+    if(G.wide){ r.right = G.cw + G.u * .9; return r; }
+    const side = ovFor(k).find(o => o.place === "side");
+    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    else r.top = topRes(k);
+    return r;
+  }
+
+  const stopLive = () => {}, draw = () => HOOK.redraw(), atRest = () => true, wake = () => {}; let qKey = 0;
+  const setChips = sp => { chips = chipsOf(sp); };
+  const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+
+
+  /* ================= relate/graph.js: axes, lines, steps and the record table (shared by the Linear and Non-linear series) =================
+     A plot is a box on the board (px) and a window on the graph (units). Its height lines up with whatever stands beside it. */
+  function plotF(box, win){
+    const sx = box.w / (win.x1 - win.x0), sy = box.h / (win.y1 - win.y0);
+    const X = x => box.x + (x - win.x0) * sx, Y = y => box.y + box.h - (y - win.y0) * sy;
+    return Object.assign({}, box, win, { sx, sy, X, Y, P:p => [X(p[0]), Y(p[1])], ix:px => win.x0 + (px - box.x) / sx, iy:py => win.y0 + (box.y + box.h - py) / sy, R:box.x + box.w, B:box.y + box.h });
+  }
+  /* between two plots: the box and the window both glide */
+  const mixF = (A, B, e) => plotF({ x:lerp(A.x, B.x, e), y:lerp(A.y, B.y, e), w:lerp(A.w, B.w, e), h:lerp(A.h, B.h, e) }, { x0:lerp(A.x0, B.x0, e), x1:lerp(A.x1, B.x1, e), y0:lerp(A.y0, B.y0, e), y1:lerp(A.y1, B.y1, e) });
+  const STEPL = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  /* the smallest step whose numbers are at least minPx apart; only = the steps allowed (minutes: 5, 10, 15, 30, 60) */
+  const stepFor = (per, minPx, only) => (only || STEPL).find(s => s * per >= minPx - 1e-9) || (only || STEPL)[(only || STEPL).length - 1];
+  const ticks = (lo, hi, st) => { const a = []; for(let i = Math.ceil(lo / st - 1e-9); i * st <= hi + 1e-9; i++) a.push(r6(i * st)); return a; };
+  /* the axes: o = { xg, yg grid steps, xl, yl number steps (0 = none), xf, yf number → words, xt, yt titles, ytx where the upright title starts,
+     gx how much of the time axis has been drawn (0 to 1), gy, o opacity, key }. If the window goes below 0, the axis crosses inside it. */
+  function axesS(sp, F, o){
+    const u = G.u, fs = o.fs || u * .82, key = o.key || "", gx = o.gx == null ? 1 : o.gx, gyo = (o.gy == null ? 1 : o.gy).toFixed(2), R = lerp(F.x, F.R, gx), op = o.o == null ? 1 : o.o, by = F.y0 < -1e-9 ? F.Y(0) : F.B, bx = F.x0 < -1e-9 ? F.X(0) : F.x, inX = by < F.B - 1, inY = bx > F.x + 1, list = []; let h = "";
+    const num = (x, y, a, w, halo) => { list.push({ x, y, a, h:w, halo }); };
+    if(gx > .002){
+      let m = "";
+      ticks(F.x0, F.x1, o.xg).forEach(x => { if(F.X(x) <= R + .5) m += `M${f1(F.X(x))} ${f1(F.y)}V${f1(F.B)}`; });
+      ticks(F.y0, F.y1, o.yg).forEach(y => { m += `M${f1(F.x)} ${f1(F.Y(y))}H${f1(R)}`; });
+      h += `<path d="${m}" stroke="${COL.grid}" stroke-width="1" fill="none"/>`;
+      if(o.xl) ticks(F.x0, F.x1, o.xl).forEach(x => { const px = F.X(x); if(px <= R + .5 && !((o.x0off || inX || inY) && x === 0)) num(px, by + fs * 1.2, "middle", o.xf ? o.xf(x) : vs(x), inX); });
+      h += `<path d="M${f1(F.x)} ${f1(by)}H${f1(R + u * .55 * gx)}" stroke="${COL.line}" stroke-width="2" stroke-linecap="round"/>`;
+      if(gx > .98) h += `<path d="M${f1(F.R + u * .85)} ${f1(by)}l${f1(-u * .42)} ${f1(-u * .22)}v${f1(u * .44)}z" fill="${COL.line}"/>`;
+    }
+    if(o.gy !== 0){
+      if(o.yl) ticks(F.y0, F.y1, o.yl).forEach(y => { if(y === 0 && (o.y0off || inY)) return; num(bx - u * .4, F.Y(y) + fs * .34, "end", o.yf ? o.yf(y) : vs(y), true); });
+      h += `<path d="M${f1(bx)} ${f1(F.B)}V${f1(F.y - u * .3)}" stroke="${COL.line}" stroke-width="2" stroke-linecap="round" opacity="${gyo}"/>`;
+      h += `<path d="M${f1(bx)} ${f1(F.y - u * .62)}l${f1(-u * .22)} ${f1(u * .42)}h${f1(u * .44)}z" fill="${COL.line}" opacity="${gyo}"/>`;
+    }
+    sp.push(rawS("axes" + key, h, { z:0, o:op }), { t:"nums", k:"nums" + key, list, fs, o:op, z:0 });
+    const ts = o.ts || Math.min(u * .84, 17);
+    if(o.xt) sp.push(txS("xt" + key, (F.x + F.R) / 2, F.B + (inX ? fs * .3 : fs * 1.2) + ts * 1.42 + u * .22, o.xt, { cls:"ui", fs:ts, c:o.xc || COL.line, o:op * seg(gx, .4, 1), fix:true, z:2 }));
+    if(o.yt) sp.push(txS("yt" + key, o.ytx == null ? F.x - u * .3 : o.ytx, F.y - u * .95, o.yt, { cls:"ui", fs:ts, c:o.yc || COL.line, a:"start", o:op * (o.gy == null ? 1 : o.gy), fix:true, z:2 }));
+  }
+  /* how wide the numbers up the side are */
+  const sideW = (y0, y1, yl, yf, fs) => Math.max(0, ...ticks(y0, y1, yl).map(y => txW(yf ? yf(y) : vs(y), fs || G.u * .82)));
+  /* a friendly step so that there are at most n squares: 1, 2, 5, 10, … */
+  const stepMax = (range, n) => STEPL.find(s => range / s <= n + 1e-9) || STEPL[STEPL.length - 1];
+  /* points along a function (or the corners of a broken line), as board points */
+  const alongF = (F, f, a, b, n) => { const P = []; for(let i = 0; i <= n; i++){ const x = lerp(a, b, i / n); P.push(F.P([x, f(x)])); } return P; };
+  /* across, then up (or down): the step from one point to the next. o = { ax, ay words, c, o, fill, lx where the words go } */
+  function stepS(sp, key, F, p, q, o){
+    o = o || {}; if(o.ax && o.ay != null && Math.abs(q[1] - p[1]) < 1e-9) o = Object.assign({}, o, { ax:`${o.ax}, ${o.ay}`, ay:null });   /* no rise: both on one label */
+    const u = G.u, A = F.P(p), C = F.P([q[0], p[1]]), B = F.P(q), c = o.c || COL.step, op = o.o == null ? 1 : o.o, fs = o.fs || u * .9, up = q[1] >= p[1];
+    if(o.fill !== false && Math.abs(q[1] - p[1]) > 1e-9) sp.push(pgS(key + "f", [A, C, B], { fill:c === COL.step ? COL.stepF : c + "24", o:op, z:1 }));
+    sp.push(lnS(key + "x", A, C, c, { sw:o.sw || 2.2, o:op, z:2 })); if(Math.abs(q[1] - p[1]) > 1e-9) sp.push(lnS(key + "y", C, B, c, { sw:o.sw || 2.2, o:op, z:2 }));
+    /* the across label of a step that sits on the axis goes over the axis numbers, on its own little label */
+    if(o.ax && up && Math.abs(A[1] - (F.y0 < 0 ? F.Y(0) : F.B)) < 2) sp.push(txS(key + "a", (A[0] + C[0]) / 2, A[1] + u * 1.02, o.ax, { fs, c, o:op, bg:c === COL.step ? "#ffedd5" : "#f1f5f9", own:true, fix:true, z:4 }));
+    else if(o.ax) sp.push(txS(key + "a", (A[0] + C[0]) / 2, up ? A[1] + fs * 1.02 : A[1] - fs * .42, o.ax, { fs, c, o:op, pri:o.pri || 4, alts:[{ x:(A[0] + C[0]) / 2, y:up ? A[1] - fs * .4 : A[1] + fs * 1.02 }, { x:(A[0] + C[0]) / 2, y:up ? A[1] + fs * 2.1 : A[1] - fs * 1.5 }, { x:(A[0] + C[0]) / 2, y:up ? A[1] - fs * 1.5 : A[1] + fs * 2.1 }] }));
+    if(o.ay != null){ const w = txW(o.ay, fs), y = (C[1] + B[1]) / 2 + fs * .34; sp.push(txS(key + "b", C[0] + w / 2 + fs * .42, y, o.ay, { fs, c, o:op, pri:o.pri || 4, alts:[{ x:C[0] - w / 2 - fs * .42, y }, { x:C[0] + w / 2 + fs * .42, y:y - fs * 1.1 }, { x:C[0] + w / 2 + fs * .42, y:y + fs * 1.1 }, { x:B[0] - w / 2 - fs * .3, y:B[1] - fs * .55 }, { x:C[0] - w / 2 - fs * .42, y:y + fs * 1.6 }, { x:C[0] + w / 2 + fs * .42, y:Math.min(A[1], B[1]) - fs * 1.1 }, { x:C[0], y:Math.min(A[1], B[1]) - fs * .75 }, { x:C[0], y:Math.max(A[1], B[1]) + fs * 1.25 }, { x:C[0] - w / 2 - fs * 1.5, y:y - fs * .3, pen:4 }, { x:C[0] - w / 2 - fs * 2.2, y, pen:6 }] })); }
+  }
+  /* a number picked out on the upright axis, as a pill: a line running into a plain 2 could be read as −2 */
+  function ynumS(sp, F, y, tx, c, o){
+    const u = G.u, fs = u * .86, w = txW(tx, fs, "ui");
+    sp.push(txS("ynum", (F.x0 < -1e-9 ? F.X(0) : F.x) - u * .66 - w / 2, F.Y(y) + fs * .35, tx, Object.assign({ fs, c:"#fff", bg:c, own:true, fix:true, z:4, cls:"ui" }, o)));
+  }
+  /* a marker to drag along the axis below a graph: a pill with its value, pointing at the axis */
+  function pillS(sp, key, x, y, tx, c, up){   /* up: the marker sits above the axis and points down at it */
+    const u = G.u, fs = u * .92, w = txW(tx, fs, "ui") + u * 2.1, h = u * 1.36, t = up ? y - u * .24 - h : y + u * .24, px = clamp(x, w / 2 + 3, G.W - w / 2 - 3), m = t + h / 2, a = u * .24, ar = (z, d) => `M${f1(z + d * a * .5)} ${f1(m - a)}L${f1(z - d * a * .7)} ${f1(m)}L${f1(z + d * a * .5)} ${f1(m + a)}`;
+    sp.push(rawS(key, `<path d="M${f1(x)} ${f1(y + (up ? u * .06 : -u * .06))}l${f1(u * .34)} ${f1(up ? -u * .42 : u * .42)}h${f1(-u * .68)}z" fill="${c}"/><rect x="${f1(px - w / 2)}" y="${f1(t)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="${c}" stroke="#fff" stroke-width="2"/><path d="${ar(px - w / 2 + u * .55, 1)}${ar(px + w / 2 - u * .55, -1)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><text x="${f1(px)}" y="${f1(m + fs * .35)}" font-size="${f1(fs)}" text-anchor="middle" class="ui" fill="#fff">${esc(tx)}</text>`, { z:4, hide:{ x0:px - w / 2 - 3, x1:px + w / 2 + 3, y0:t, y1:t + h } }));
+  }
+  /* a small graph with no numbers, for choosing: o = { win:[x1, y1], lines:[{ pts | f, a, b, c, dash }], extra } in graph units */
+  function miniGraph(o){
+    const W = 134, H = 88, l = 22, r = 8, t = 9, b = 12, X = x => l + (W - l - r) * x / o.win[0], Y = y => H - b - (H - t - b) * y / o.win[1], p1 = v => v.toFixed(1);
+    let h = `<path d="M${l} ${t - 4}V${H - b}H${W - r + 4}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    (o.lines || []).forEach(L => {
+      const P = L.pts || (() => { const a = []; for(let i = 0; i <= 30; i++){ const x = lerp(L.a, L.b, i / 30); a.push([x, L.f(x)]); } return a; })();
+      h += `<polyline points="${P.map(p => p1(X(p[0])) + "," + p1(Y(p[1]))).join(" ")}" fill="none" stroke="${L.c || "#334155"}" stroke-width="${L.sw || 3.2}" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`;
+      if(L.arrow){ const q = P[P.length - 1], p = P[P.length - 2], a = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0])), z = 6; h += `<path d="M${p1(X(q[0]) + Math.cos(a) * 3)} ${p1(Y(q[1]) + Math.sin(a) * 3)}L${p1(X(q[0]) - Math.cos(a - .5) * z)} ${p1(Y(q[1]) - Math.sin(a - .5) * z)}L${p1(X(q[0]) - Math.cos(a + .5) * z)} ${p1(Y(q[1]) - Math.sin(a + .5) * z)}Z" fill="${L.c || "#334155"}"/>`; }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${h}${o.extra ? o.extra(X, Y) : ""}</svg>`;
+  }
+  /* the record: rows [x, y], the step from each row to the next written between them. o = { hx, hy heads, upto rows shown, on the row lit, st step → words or null, z a step of nothing is grey } */
+  function recTable(rows, o){
+    const n = o.upto == null ? rows.length : o.upto;
+    return `<table class="rec"><tr><th>${o.hx}</th><th>${o.hy}</th><th></th></tr>` + rows.map((r, i) => {
+      const st = i && o.st ? o.st(r, rows[i - 1], i) : null;
+      return `<tr class="${i >= n ? "off" : i === o.on ? "on" : ""}"><td>${r[2] != null ? r[2] : vs(r[0])}</td><td class="${i === 0 && o.start ? "s0" : ""}">${r[3] != null ? r[3] : vs(r[1])}</td><td class="st">${st ? `<span class="${st.z ? "z" : ""}">${st.h}</span>` : ""}</td></tr>`;
+    }).join("") + `</table>`;
+  }
+  /* a graph for the question card: o = { W, H, win:[x0, x1, y0, y1], xg, yg, xl, yl, xf, yf, xt, yt, lines:[{ pts | f, a, b, c, dash, sw }], dots:[[x, y, colour]], extra(X, Y), alt } */
+  function cardGraph(o){
+    const W = o.W || 460, H = o.H || 236, [x0, x1, y0, y1] = o.win, yf = o.yf || (v => vs(v)), xf = o.xf || (v => vs(v)), fs = 12.5, lab = Math.max(1, ...ticks(y0, y1, o.yl || o.yg).map(y => String(yf(y)).length)), l = 14 + lab * 7.6, t = o.yt ? 30 : 12, r = 16, b = o.xt ? 42 : 26;
+    const X = x => l + (x - x0) / (x1 - x0) * (W - l - r), Y = y => H - b - (y - y0) / (y1 - y0) * (H - t - b), p1 = v => v.toFixed(1), tx = (x, y, a, s, c, z) => `<text x="${p1(x)}" y="${p1(y)}" font-size="${z || fs}" text-anchor="${a}" fill="${c || "#64748b"}">${s}</text>`; let h = "", m = "";
+    ticks(x0, x1, o.xg).forEach(x => { m += `M${p1(X(x))} ${p1(Y(y0))}V${p1(Y(y1))}`; }); ticks(y0, y1, o.yg).forEach(y => { m += `M${p1(X(x0))} ${p1(Y(y))}H${p1(X(x1))}`; });
+    h += `<path d="${m}" stroke="#e2e8f0" fill="none"/>`; ticks(x0, x1, o.xl || o.xg).forEach(x => { h += tx(X(x), Y(y0) + 17, "middle", xf(x)); }); ticks(y0, y1, o.yl || o.yg).forEach(y => { h += tx(X(x0) - 7, Y(y) + 4.4, "end", yf(y)); });
+    h += `<path d="M${p1(X(x0))} ${p1(Y(y1) - 5)}V${p1(Y(y0))}H${p1(X(x1) + 7)}" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`;
+    (o.lines || []).forEach(L => { const P = L.pts || Array.from({ length:49 }, (_, i) => { const x = lerp(L.a == null ? x0 : L.a, L.b == null ? x1 : L.b, i / 48); return [x, L.f(x)]; }); h += `<polyline points="${P.map(p => p1(X(p[0])) + "," + p1(Y(p[1]))).join(" ")}" fill="none" stroke="${L.c || "#334155"}" stroke-width="${L.sw || 3.8}" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`; });
+    (o.dots || []).forEach(d => { h += `<circle cx="${p1(X(d[0]))}" cy="${p1(Y(d[1]))}" r="${d[3] || 5}" fill="${d[2]}" stroke="#fff" stroke-width="1.6"/>`; });
+    if(o.xt) h += tx((X(x0) + X(x1)) / 2, H - 5, "middle", o.xt, "#334155", 13.5); if(o.yt) h += tx(4, 14, "start", o.yt, "#334155", 13.5);
+    if(o.extra) h += o.extra(X, Y);
+    return `<svg class="qFig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt || "A graph"}">${h}</svg>`;
+  }
+
+
+  /* ================= relate/plane.js: the number plane, 1 unit the same length both ways (shared by the Linear and Non-linear series) =================
+     After util.js, stage.js and graph.js.
+       winOf(points, o)          a window that holds the points and, when it can, zero.  o = { pad, zero:false, min:[w, h], side:[w, W] room at the left and right for a name w pixels wide on a board W wide }
+       planeF(box, win)          a plot (graph.js) whose window is widened to fill the box, so a square is square; F.s = pixels for 1
+       planeMix(A, B, e)         between two of them
+       planeS(sp, F, o)          the grid, the axes, their numbers and names.  o = { key, o, min smallest step, axes:false, nums:false, chips }
+       ptS(sp, key, F, p, o)     a point and its name, the words on the side given by o.off.  o = { n, h words, c, r, gap, off:[x, y], fs, o, pri, z }
+       triS(sp, key, F, p, q, o) across from p, then up to q: the right-angled triangle.  o = { ax, ay words, c, fill, sw, fs, o, pri, mark:false, t 0 to 1 draws it }
+       intS(sp, key, F, p, q, o) the interval from p to q
+       chipS(sp, key, F, i, v, words, c, o)  something marked on an axis · axAt(F) where the axes are · rayEnd(F, p, m, dir) a line as far as the edge
+       snapP(F, px, g)           the point of the grid nearest a place on the board
+       ringS(sp, key, F, c, r, col, o)  a circle, only the part of it that is on the plane */
+  function winOf(P, o){
+    o = o || {}; const pad = o.pad == null ? 1.5 : o.pad, xs = P.map(p => p[0]), ys = P.map(p => p[1]), mn = o.min || [6, 5];
+    const ax = a => { let lo = Math.min(...a), hi = Math.max(...a); if(o.zero !== false){ const l0 = Math.min(lo, 0), h0 = Math.max(hi, 0); if(h0 - l0 <= Math.max(13, 2.2 * (hi - lo))){ lo = l0; hi = h0; } } return [lo - pad, hi + pad]; };
+    const X = ax(xs), Y = ax(ys), side = o.side ? (() => { const r = X[1] - X[0] - 2 * pad, bw = o.side[1]; return clamp(o.side[0] * r / Math.max(bw * .3, bw - 2 * o.side[0]), pad, 3.4) - pad; })() : 0, g = (a, m) => { const d = m - (a[1] - a[0]); if(d > 0){ a[0] -= d / 2; a[1] += d / 2; } }; X[0] -= side; X[1] += side; g(X, mn[0]); g(Y, mn[1]);
+    return { x0:X[0], x1:X[1], y0:Y[0], y1:Y[1] };
+  }
+  function planeF(box, w){
+    const s = Math.min(box.w / (w.x1 - w.x0), box.h / (w.y1 - w.y0)), ex = box.w / s - (w.x1 - w.x0), ey = box.h / s - (w.y1 - w.y0), ax = w.ax == null ? .5 : w.ax, ay = w.ay == null ? .5 : w.ay;
+    const F = plotF(box, { x0:w.x0 - ex * ax, x1:w.x1 + ex * (1 - ax), y0:w.y0 - ey * ay, y1:w.y1 + ey * (1 - ay) }); F.s = F.sx; return F;
+  }
+  const planeMix = (A, B, e) => { const F = mixF(A, B, e); F.s = F.sx; return F; };
+  /* where the axes are drawn: at 0, or along the edge when 0 is off the plane */
+  function axAt(F, fs){
+    const u = G.u; fs = fs || clamp(u * .8, 10.5, 21); const wide = Math.max(...[F.x0, F.x1, F.y0, F.y1].map(v => txW(vs(Math.round(v)), fs))) + fs * .75;
+    return { fs, wide, ay:clamp(F.Y(0), F.y + fs * .5, F.B - fs * 1.5), ax:clamp(F.X(0), F.x + wide + u * .1, F.R - fs * .5) };
+  }
+  function planeS(sp, F, o){
+    o = o || {}; const u = G.u, key = o.key || "", { fs, wide, ax, ay } = axAt(F, o.fs), op = o.o == null ? 1 : o.o, s = F.sx, L = STEPL.filter(z => z >= (o.min == null ? 1 : o.min) - 1e-9), g = L.find(z => z * s >= 12.5) || L[L.length - 1];
+    const n = L.find(z => z >= g && z * s >= Math.max(wide, fs * 1.75)) || g, inX = F.y0 < 0 && F.y1 > 0, inY = F.x0 < 0 && F.x1 > 0;
+    const z = u * .24; let m = "", M = "", h = "";
+    ticks(F.x0, F.x1, g).forEach(x => { const d = `M${f1(F.X(x))} ${f1(F.y)}V${f1(F.B)}`; if(g > 1 || Math.abs(x / 5 - Math.round(x / 5)) > 1e-6 || s > 26) m += d; else M += d; });
+    ticks(F.y0, F.y1, g).forEach(y => { const d = `M${f1(F.x)} ${f1(F.Y(y))}H${f1(F.R)}`; if(g > 1 || Math.abs(y / 5 - Math.round(y / 5)) > 1e-6 || s > 26) m += d; else M += d; });
+    h += `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w)}" height="${f1(F.h)}" rx="${f1(u * .5)}" fill="${o.paper || "#fff"}"/><path d="${m}" stroke="${o.grid || COL.grid}" stroke-width="1" fill="none"/>${M ? `<path d="${M}" stroke="#cbd5e1" stroke-width="1" fill="none"/>` : ""}<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w)}" height="${f1(F.h)}" rx="${f1(u * .5)}" fill="none" stroke="#dbe3ee" stroke-width="1.6"/>`;
+    if(o.axes !== false){
+      const hd = (x, y, dx, dy) => `<path d="M${f1(x)} ${f1(y)}L${f1(x - dx * z * 1.9 + dy * z)} ${f1(y - dy * z * 1.9 + dx * z)}L${f1(x - dx * z * 1.9 - dy * z)} ${f1(y - dy * z * 1.9 - dx * z)}Z" fill="${COL.line}"/>`, i = u * .22;
+      h += `<path d="M${f1(F.x + i + z)} ${f1(ay)}H${f1(F.R - i - z)}M${f1(ax)} ${f1(F.B - i - z)}V${f1(F.y + i + z)}" stroke="${COL.line}" stroke-width="${f1(clamp(u * .11, 1.6, 2.6))}" fill="none"/>` + hd(F.R - i, ay, 1, 0) + hd(ax, F.y + i, 0, -1) + (inY ? hd(F.x + i, ay, -1, 0) : "") + (inX ? hd(ax, F.B - i, 0, 1) : "");
+    }
+    /* names keep off the axes when they can (lines: see declutter in stage.js) */
+    sp.push(rawS("plane" + key, h, { z:0, o:op, lines:o.axes === false ? null : [{ x1:F.x, y1:ay, x2:F.R, y2:ay }, { x1:ax, y1:F.y, x2:ax, y2:F.B }] }));
+    if(o.axes === false) return;
+    if(o.nums !== false){
+      const list = [], num = (x, y, a, t) => list.push({ x, y, a, h:t, halo:true }), e = u * .75;
+      ticks(F.x0, F.x1, n).forEach(x => { const p = F.X(x); if(Math.abs(x) > 1e-9 && p > F.x + e && p < F.R - e * 1.5) num(p, ay + fs * 1.18, "middle", vs(x)); });
+      ticks(F.y0, F.y1, n).forEach(y => { const p = F.Y(y); if(Math.abs(y) > 1e-9 && p > F.y + e * 1.3 && p < F.B - e * .7) num(ax - u * .34, p + fs * .35, "end", vs(y)); });
+      if(inX && inY) num(ax - u * .3, ay + fs * 1.18, "end", "0");
+      sp.push({ t:"nums", k:"nums" + key, list, fs, o:op, z:0 });
+    }
+    if(o.names !== false) sp.push(txS("axx" + key, F.R - u * .62, ay - u * .5, "x", { fs:fs * 1.15, c:COL.line, cls:"mt it", o:op, fix:true, z:2 }), txS("axy" + key, ax + u * .62, F.y + u * .95, "y", { fs:fs * 1.15, c:COL.line, cls:"mt it", o:op, fix:true, z:2 }));
+  }
+  /* the places round a point for its name, the side away from the picture first */
+  const DIR8 = [[1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1]].map(d => { const l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; });
+  function roundP(P, w, fs, r, off){
+    const l = Math.hypot(off[0], off[1]) || 1, a = [off[0] / l, off[1] / l], g0 = r + fs * .24;
+    /* the second time round is one row further out: only for a place where every near one is taken */
+    return [0, 1].flatMap(k => DIR8.map(d => { const g = g0 + k * fs * 1.1; return { x:P[0] + d[0] * (Math.abs(d[0]) > .9 ? 1 : Math.abs(d[0]) > .1 ? 1.2 : 0) * g + Math.sign(Math.abs(d[0]) > .1 ? d[0] : 0) * w / 2, y:P[1] + d[1] * (Math.abs(d[1]) > .9 ? 1 : 1.2) * (g + fs * .42) + fs * .34, pen:(1 - d[0] * a[0] - d[1] * a[1]) * 5 + k * 30 }; })).sort((p, q) => p.pen - q.pen);
+  }
+  function ptS(sp, key, F, p, o){
+    o = o || {}; const u = G.u, P = F.P(p), r = o.r || u * .34, fs = o.fs || u * 1.02, op = o.o == null ? 1 : o.o, h = o.h != null ? o.h : o.n;
+    sp.push(dotS(key, P, o.c || COL.ink, r, { z:o.z || 4, o:op }));
+    if(h){ const C = roundP(P, txW(h, fs, o.cls), fs, r + (o.gap || 0), o.off || [0, -1]), t = Object.assign({ fs, c:o.c || COL.ink, o:op * (o.lo == null ? 1 : o.lo), pri:o.pri || 7, alts:C.slice(1), z:4 }, o.cls ? { cls:o.cls } : {}); sp.push(txS(key + "t", C[0].x, C[0].y, h, t)); }
+  }
+  const intS = (sp, key, F, p, q, o) => sp.push(plS(key, [F.P(p), F.P(q)], (o && o.c) || COL.line, Object.assign({ sw:Math.max(3.6, G.u * .24), z:2 }, o || {})));
+  function triS(sp, key, F, p, q, o){
+    o = o || {}; const u = G.u, A = F.P(p), B = F.P(q), C = F.P([q[0], p[1]]), c = o.c || COL.step, op = o.o == null ? 1 : o.o, fs = o.fs || u * .98, sw = o.sw || Math.max(2.6, u * .17), w = Math.abs(C[0] - A[0]), h = Math.abs(C[1] - B[1]), oy = C[1] >= B[1] ? 1 : -1, ox = C[0] >= A[0] ? 1 : -1, pri = o.pri || 6, m = Math.min(u * .58, w * .26, h * .26), t = o.t == null ? 1 : o.t, tx = clamp(t / .5, 0, 1), ty = clamp((t - .46) / .46, 0, 1), fx = t < 1 ? { fi:[0, .01] } : {}, lo = (a, b) => op * (t < 1 ? seg(t, a, b) : 1);
+    if(o.fill !== false && w > 1 && h > 1) sp.push(Object.assign(pgS(key + "f", [A, C, B], { fill:o.fillc || (c === COL.step ? COL.stepF : c + "20"), o:lo(.85, 1), z:1 }), fx));
+    if(w > .5 && tx > 0) sp.push(lnS(key + "x", A, lerp2(A, C, tx), c, Object.assign({ sw, o:op, z:2, dash:o.dash, hide:{ x0:Math.min(A[0], C[0]), x1:Math.max(A[0], C[0]), y0:C[1] - 3, y1:C[1] + 3 } }, fx))); if(h > .5 && ty > 0) sp.push(lnS(key + "y", C, lerp2(C, B, ty), c, Object.assign({ sw, o:op, z:2, dash:o.dash, hide:{ x0:C[0] - 3, x1:C[0] + 3, y0:Math.min(C[1], B[1]), y1:Math.max(C[1], B[1]) } }, fx)));
+    if(o.mark !== false && m > 3) sp.push(plS(key + "m", [[C[0] - ox * m, C[1]], [C[0] - ox * m, C[1] - oy * m], [C[0], C[1] - oy * m]], c, Object.assign({ sw:1.8, o:lo(.85, 1), z:2, soft:true }, fx)));
+    if(o.ax && w > 1){ const x = (A[0] + C[0]) / 2, y0 = C[1] + fs * .34, y = t => y0 + oy * fs * t; sp.push(txS(key + "a", x, y(.78), o.ax, { ...fx, fs, c, o:lo(.34, .5), pri, alts:[{ x, y:y(-.78), pen:4 }, { x, y:y(1.75), pen:3 }, { x:x - ox * w * .25, y:y(.78), pen:3 }, { x:x + ox * w * .25, y:y(.78), pen:3 }, { x, y:y(-1.7), pen:7 }] })); }
+    if(o.ay && h > 1){ const W = txW(o.ay, fs), y = (C[1] + B[1]) / 2 + fs * .34, x = t => C[0] + ox * (W / 2 + fs * t); sp.push(txS(key + "b", x(.42), y, o.ay, { ...fx, fs, c, o:lo(.8, .95), pri, alts:[{ x:x(.42), y:y - fs * 1.1, pen:2 }, { x:x(.42), y:y + fs * 1.1, pen:2 }, { x:C[0] - ox * (W / 2 + fs * .42), y, pen:4 }, { x:x(1.3), y, pen:3 }, { x:C[0] - ox * (W / 2 + fs * .42), y:y + oy * fs * 1.1, pen:6 }, { x:x(.42), y:y - fs * 2.2, pen:5 }, { x:x(.42), y:y + fs * 2.2, pen:5 }, { x:C[0] - ox * (W / 2 + fs * .42), y:y - fs * 2.2, pen:7 }, { x:C[0] - ox * (W / 2 + fs * .42), y:y + fs * 2.2, pen:7 }, { x:C[0], y:B[1] - oy * fs * .9 + fs * .34, pen:8 }] })); }
+  }
+  /* something marked on an axis, on a small coloured label: i = 0 the x-axis, 1 the y-axis; opp = on the other side from the numbers; away = which way to step (1 right or down, -1) */
+  function chipS(sp, key, F, i, v, tx, c, o){
+    o = o || {}; const u = G.u, { ax, ay, fs } = axAt(F), f = fs * 1.06, w = txW(tx, f), P = i ? F.Y(v) : F.X(v);
+    if(v === 0){ const z = (F.zero || (F.zero = {})), k = tx + c; if(z[k] && z[k] !== key) return; z[k] = key; }   // both are the origin: one mark is enough
+    /* beside the other axis, or where another mark is already, it steps to one side */
+    const near = Math.abs(P - (i ? ay : ax)) < u * .9, n = o.away || (o.opp ? -1 : 1), st = i ? u * .7 : w / 2 + u * .32, X = i ? ax + (o.opp ? 1 : -1) * (u * .46 + w / 2) : P, Y = i ? P + f * .35 : o.opp ? ay - u * .52 : ay + fs * 1.2, used = F.used || (F.used = {});
+    const at = (near ? [n, -n, 2 * n, -2 * n] : [0, n, -n, 2 * n]).map(z => ({ x:i ? X : X + z * st, y:i ? Y + z * st : Y })).concat([{ x:i ? 2 * ax - X : X, y:i ? Y : o.opp ? ay + fs * 1.2 : ay - u * .52 }]), bx = p => ({ x0:p.x - w / 2 - f * .3, x1:p.x + w / 2 + f * .3, y0:p.y - f * .95, y1:p.y + f * .3 }), c0 = at.find(p => !Object.keys(used).some(q => q !== key && hitB(used[q], bx(p)))) || at[0]; used[key] = bx(c0);
+    sp.push(txS(key, c0.x, c0.y, tx, Object.assign({ fs:f, c:"#fff", bg:c, own:true, fix:true, z:4 }, o.s || {})));
+  }
+  /* the end of a line of gradient m from p, going right (dir 1) or left, at the edge of the plane */
+  function rayEnd(F, p, m, dir, pad){
+    pad = (pad == null ? G.u * .5 : pad) / F.s; const x = dir > 0 ? F.x1 - pad : F.x0 + pad; let t = Math.abs(x - p[0]); const dy = m * dir, lim = dy > 0 ? F.y1 - pad - p[1] : p[1] - F.y0 - pad; if(Math.abs(dy) > 1e-9) t = Math.min(t, lim / Math.abs(dy)); return [p[0] + dir * t, p[1] + dy * t];
+  }
+  /* a circle, only the part of it that is on the plane: c the centre, r in units */
+  function ringS(sp, key, F, c, r, col, o){
+    const N = 180; let h = "", on = false; for(let i = 0; i <= N; i++){ const a = i / N * 2 * Math.PI, x = F.X(c[0] + r * Math.cos(a)), y = F.Y(c[1] + r * Math.sin(a)), z = x > F.x + 2 && x < F.R - 2 && y > F.y + 2 && y < F.B - 2; if(z) h += `${on ? "L" : "M"}${f1(x)} ${f1(y)}`; on = z; }
+    if(h) sp.push(rawS(key, `<path d="${h}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="7 6"/>`, Object.assign({ z:1 }, o || {})));
+  }
+  const snapP = (F, p, g) => { g = g || 1; return [r6(Math.round(F.ix(p[0]) / g) * g), r6(Math.round(F.iy(p[1]) / g) * g)]; };
+
+
+  /* ================= relate/lines.js: straight lines, their equations and their steps (shared by the Linear and Non-linear series) =================
+     After util.js, bits.js, stage.js, graph.js and plane.js.
+     A line is { m, c } for y = mx + c, or { k } for the upright line x = k. m, c and k are fractions from rat().
+       LN(m, c) · UP(k) · yOf(L, x) · toR(v) a number as a fraction · sameL(A, B)
+       eqH(L, o) its equation as HTML, eqT(L, o) the same for the board.  o = { col: start blue and step orange, flip: c + mx, y:"F", x:"C" }
+       subH(L, x) the equation with a number put in for x: 2 × 3 + 1
+       readL("y = 2x − 3") → { L } or { err }   also y = 5 − 2x, y = 2/3 x + 1, x = 4, x + y = 10
+       clipL(F, L, pad) its two ends on the plot (board points) · lineS(sp, key, F, L, c, o) draws it.  o = { t: how much, from: the x it grows from, x1: the x it stops at, sw, dash, o }
+       eqLabS(sp, key, F, L, words, c, o) its equation beside it · stairS(sp, key, F, L, x0, n, o) n steps from x0: across dx, then up.  o = { dx, t, ax, ay words, all: a label on every step }
+       crossOf(A, B) where two lines meet, or null */
+  const toR = v => typeof v === "object" ? v : rat(v, 1);
+  const LN = (m, c) => ({ m:toR(m), c:toR(c) }), UP = k => ({ k:toR(k) });
+  const yOf = (L, x) => r6(L.m.v * x + L.c.v), eqR = (a, b) => !!a && !!b && a.n === b.n && a.d === b.d;
+  const sameL = (A, B) => A.k || B.k ? eqR(A.k, B.k) : eqR(A.m, B.m) && eqR(A.c, B.c);
+  const numH = r => r.d === 1 || r.d > 12 || asDec(r) ? decS(Math.abs(r.v)) : FR(vs(Math.abs(r.n)), vs(r.d)), numT = r => ratT(absR(r));
+  /* the parts of an equation, written for the board or as HTML */
+  function eqParts(L, o, W){
+    o = o || {}; const X = W.v(o.x || "x"), Y = W.v(o.y || "y"), st = s => o.col ? W.start(s) : s, sp = s => o.col ? W.step(s) : s, eq = o.eq || " = ";
+    if(L.k) return X + eq + st((L.k.n < 0 ? MINUS : "") + W.n(L.k)); const m = L.m, c = L.c, neg = m.n < 0, a = absR(m), mx = (s => a.v === 1 ? s + X : sp(W.n(a)) + X);
+    if(m.n === 0) return Y + eq + st((c.n < 0 ? MINUS : "") + W.n(c));
+    const M1 = a.v === 1 ? (o.col && neg ? W.step(MINUS) : neg ? MINUS : "") + X : (o.col ? W.step((neg ? MINUS : "") + W.n(a)) : (neg ? MINUS : "") + W.n(a)) + X;
+    if(c.n === 0) return Y + eq + M1;
+    if(o.flip) return Y + eq + st((c.n < 0 ? MINUS : "") + W.n(c)) + ` ${neg ? MINUS : "+"} ` + mx("");
+    return Y + eq + M1 + (o.col ? W.start(` ${c.n < 0 ? MINUS : "+"} ${W.n(c)}`) : ` ${c.n < 0 ? MINUS : "+"} ${W.n(c)}`);
+  }
+  const WH = { v:t => LV(t), n:numH, start:s => `<span class="cStart">${s}</span>`, step:s => `<span class="cStep">${s}</span>` }, WT = { v:t => `~${t}~`, n:numT, start:s => `[b]${s}[/]`, step:s => `[o]${s}[/]` };
+  const eqH = (L, o) => `<span class="nw eqn">${eqParts(L, o, WH)}</span>`, eqT = (L, o) => eqParts(L, o, WT);
+  const subH = (L, x, o) => { const v = vs(x), t = x < 0 ? `(${v})` : v, m = L.m, c = L.c; return `<span class="nw">${m.n === 0 ? "" : `${m.n < 0 ? MINUS : ""}${Math.abs(m.v) === 1 ? "" : numH(m) + " × "}${Math.abs(m.v) === 1 && m.n < 0 && x < 0 ? t : Math.abs(m.v) === 1 ? v : t}`}${c.n === 0 ? "" : ` ${c.n < 0 ? MINUS : "+"} ${numH(c)}`}</span>`; };
+  /* an equation typed by hand: both sides are turned into a·x + b·y + c */
+  function readL(t){
+    const bad = { err:"Type an equation such as y = 2x − 3." }; let s = String(t).toLowerCase().replace(/[\u2212\u2013\u2014]/g, "-").replace(/[×·*]/g, "").replace(/÷/g, "/").replace(/\s+/g, "").replace(/½/g, "1/2").replace(/¼/g, "1/4").replace(/¾/g, "3/4").replace(/⅓/g, "1/3").replace(/⅔/g, "2/3");
+    if(!/[=]/.test(s)) s = "y=" + s; const two = s.split("="); if(two.length !== 2 || !two[0] || !two[1]) return bad;
+    const side = z => { const T = z.replace(/\(([^()]*)\)/g, "$1").match(/[+-]?[^+-]+/g); if(!T || T.join("") !== z.replace(/[()]/g, "")) return null; const r = [0, 0, 0]; for(const q of T){ const m = q.match(/^([+-]?)(\d*\.?\d*)(?:\/(\d+))?([xy]?)(?:\/(\d+))?$/); if(!m || (!m[2] && !m[4]) || m[2] === "." || (m[3] && !m[2])) return null; const den = (m[3] ? +m[3] : 1) * (m[5] ? +m[5] : 1); if(!den) return null; r[m[4] === "x" ? 0 : m[4] === "y" ? 1 : 2] += (m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1) / den; } return r; };
+    const A = side(two[0]), B = side(two[1]); if(!A || !B) return /[a-wz]|\^|²/.test(s) ? { err:"Use x and y only, with no powers." } : bad; const a = A[0] - B[0], b = A[1] - B[1], c = A[2] - B[2], fx = v => { for(let d = 1; d <= 60; d++) if(Math.abs(v * d - Math.round(v * d)) < 1e-9) return rat(Math.round(v * d), d); return rat(r6(v), 1); };
+    if(Math.abs(b) < 1e-12) return Math.abs(a) < 1e-12 ? bad : { L:{ k:fx(-c / a) } }; return { L:{ m:fx(-a / b), c:fx(-c / b) } };
+  }
+  function clipL(F, L, pad){
+    const p = pad == null ? 4 : pad, x0 = F.x + p, x1 = F.R - p, y0 = F.y + p, y1 = F.B - p;
+    if(L.k){ const X = F.X(L.k.v); return X < x0 || X > x1 ? null : [[X, y1], [X, y0]]; }
+    const A = [F.X(F.x0), F.Y(L.m.v * F.x0 + L.c.v)], B = [F.X(F.x1), F.Y(L.m.v * F.x1 + L.c.v)], dx = B[0] - A[0], dy = B[1] - A[1]; let a = 0, b = 1;
+    for(const [d, q, lo, hi] of [[dx, A[0], x0, x1], [dy, A[1], y0, y1]]){ if(Math.abs(d) < 1e-9){ if(q < lo || q > hi) return null; continue; } let s = (lo - q) / d, t = (hi - q) / d; if(s > t) [s, t] = [t, s]; a = Math.max(a, s); b = Math.min(b, t); if(a >= b) return null; }
+    return [[A[0] + dx * a, A[1] + dy * a], [A[0] + dx * b, A[1] + dy * b]];
+  }
+  function lineS(sp, key, F, L, c, o){
+    o = o || {}; const E = clipL(F, L, o.pad); if(!E) return null; let [p, q] = E; if(o.x1 != null && F.X(o.x1) < Math.max(p[0], q[0])){ const z = F.P([o.x1, yOf(L, o.x1)]); if(q[0] >= p[0]) q = z; else p = z; } const t = o.t == null ? 1 : o.t; if(t <= 0) return E;
+    if(t < 1){ const x = o.from == null ? 0 : o.from, m = L.k ? [F.X(L.k.v), F.Y(x)] : F.P([x, L.m.v * x + L.c.v]), g = L.k ? 1 : 0, z = clamp((m[g] - p[g]) / ((q[g] - p[g]) || 1), 0, 1), M = lerp2(p, q, z); p = lerp2(M, p, t); q = lerp2(M, q, t); }
+    sp.push(Object.assign(plS(key, [p, q], c || COL.teal, { sw:o.sw || Math.max(3.4, G.u * .23), z:o.z || 2, dash:o.dash, o:o.o == null ? 1 : o.o, soft:o.soft }), t < 1 ? { fi:[0, .01] } : {})); return E;
+  }
+  /* the words beside a line: near one of its ends first, then further along, on either side of it */
+  function eqLabS(sp, key, F, L, h, c, o){
+    o = o || {}; const E = clipL(F, L, o.pad == null ? 4 : o.pad); if(!E) return; const u = G.u, fs = o.fs || u * 1.02, w = txW(h, fs), d = dist(E[0], E[1]) || 1, v = [(E[1][0] - E[0][0]) / d, (E[1][1] - E[0][1]) / d], n = [v[1], -v[0]], at = o.at || [.93, .84, .74, .1, .2, .62, .32, .5], C = [];
+    at.forEach((z, i) => [1, -1].forEach(s => { const r = Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * fs * .5 + u * .42, P = lerp2(E[0], E[1], z), x = P[0] + n[0] * s * r, y = P[1] + n[1] * s * r + fs * .33; C.push({ x, y, pen:i * 1.6 + (s === (o.side || 1) ? 0 : .7) + (x - w / 2 < F.x + 4 || x + w / 2 > F.R - 4 || y - fs < F.y || y > F.B - 3 ? 60 : 0) }); }));
+    C.sort((a, b) => a.pen - b.pen); sp.push(txS(key, C[0].x, C[0].y, h, Object.assign({ fs, c:c || COL.tealD, pri:o.pri || 5, o:o.o == null ? 1 : o.o, alts:C.slice(1), z:3 }, o.fx || {})));
+  }
+  function stairS(sp, key, F, L, x0, n, o){
+    o = o || {}; const u = G.u, dx = o.dx || 1, t = o.t == null ? 1 : o.t, op = o.o == null ? 1 : o.o, c = o.c || COL.step, sw = o.sw || Math.max(2.2, u * .15), fs = o.fs || u * .92, m = L.m.v, w = 1 / n, fx = t < 1 ? { fi:[0, .01] } : {};
+    for(let i = 0; i < n; i++){
+      const z = clamp((t - i * w) / w, 0, 1); if(z <= 0) break; const a = x0 + i * dx, y = m * a + L.c.v, P = F.P([a, y]), Q = F.P([a + dx, y]), R = F.P([a + dx, y + m * dx]), p1 = seg(z, 0, .45), p2 = seg(z, .45, .9);
+      sp.push(Object.assign(plS(key + i, p2 > 0 ? [P, Q, lerp2(Q, R, p2)] : [P, lerp2(P, Q, p1)], c, { sw, o:op, z:2, soft:true }), fx));
+      const up = R[1] <= Q[1], room = Math.abs(R[1] - Q[1]), on = o.all || i === (o.on == null ? 0 : o.on);
+      if(on && o.ay && z >= .9){ const W = txW(o.ay, fs), y0 = (Q[1] + R[1]) / 2 + fs * .34, sx = Math.sign(dx) || 1; if(!o.all || room > fs * .8 || i === 0) sp.push(txS(key + "b" + i, Q[0] + sx * (W / 2 + fs * .34), y0, o.ay, Object.assign({ fs, c, o:op, pri:o.pri || 6, alts:[{ x:Q[0] + sx * (W / 2 + fs * .34), y:y0 + (up ? 1 : -1) * fs * .8, pen:2 }, { x:Q[0] - sx * (W / 2 + fs * .34), y:y0, pen:6 }, { x:Q[0] + sx * (W / 2 + fs * .9), y:y0 + (up ? 1 : -1) * fs * 1.3, pen:4 }, { x:Q[0] + sx * (W / 2 + fs * .34), y:y0 - (up ? 1 : -1) * fs, pen:5 }] }, fx))); }
+      if(on && o.ax && z >= .45 && (!o.all || i === 0)) sp.push(txS(key + "a" + i, (P[0] + Q[0]) / 2, up ? P[1] + fs * 1.02 : P[1] - fs * .42, o.ax, Object.assign({ fs, c, o:op, pri:o.pri || 6, alts:[{ x:(P[0] + Q[0]) / 2, y:up ? P[1] - fs * .4 : P[1] + fs * 1.02, pen:3 }, { x:(P[0] + Q[0]) / 2, y:up ? P[1] + fs * 2 : P[1] - fs * 1.5, pen:4 }] }, fx)));
+    }
+  }
+  function crossOf(A, B){ if(A.k && B.k) return null; if(A.k) return [A.k.v, yOf(B, A.k.v)]; if(B.k) return [B.k.v, yOf(A, B.k.v)]; if(Math.abs(A.m.v - B.m.v) < 1e-12) return null; const x = (B.c.v - A.c.v) / (A.m.v - B.m.v); return [r6(x), r6(A.m.v * x + A.c.v)]; }
+
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  function stepsFor(add0, q, R, set){
+    /* the right answer isn't always first: mixed up, but in the same order every time for the same question. Choices with an order of their own (rows, letters, yes and no) are left alone */
+    const add = (id, t, tip, o) => { if(o && o.ask && o.ask.opts.length > 2 && !o.ask.keep && (!o.ask.hold || q.tab === 2 || q.tab === 3)) o.ask.opts = shufBy(q, o.ask.opts, id); add0(id, t, tip, o); };
+    ({ chart:stepsChart, story:stepsEvery, up:stepsStart, down:stepsStart, temp:stepsTemp, read:stepsRead, draw:stepsDraw, table:stepsTable, on:stepsOn, pick:stepsPick, par:stepsPar, perp:stepsPerp, kind:stepsKind, eqn:stepsEqn, plain:q.tab === 2 ? stepsEvery : stepsLift })[q.kind](add, q, R, set);
+  }
+  const BL = x => `<b class="cStart">${x}</b>`, x_ = LV("x"), y_ = LV("y"), m_ = LV("m"), c_ = LV("c"), ups = v => v < 0 ? "down" : "up", Sm = m => m.n < 0 ? "goes down" : "goes up";
+  /* a story's numbers, with their units */
+  const YV = (s, v) => s && s.y.$ ? money(v) : vs(v), YU = (s, v) => !s ? vs(v) : s.y.$ ? money(v) : vs(v) + (s.y.s === "%" ? "%" : " " + (s.y.s || s.y.u)), XU = (s, x) => s ? `${vs(x)} ${x === 1 ? s.x.one : s.x.u}` : `${x_} = ${vs(x)}`, unH = (z, a) => `${a && z.a || z.n}${z.$ ? " ($)" : z.u && z.u !== z.n && !z.n.includes(z.u) ? ` (${z.u})` : ""}`;
+  const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const rhsH = (L, o) => eqH(L, o).replace('<i class="lv">y</i> = ', "");
+  /* the record, with the step between its rows */
+  const recL = (rows, o) => recTable(rows, Object.assign({ hx:x_, hy:y_ }, o)), stepB = (r, p) => { const d = r6(r[1] - p[1]); return { h:signed(d).replace(/^(.)/, "$1 "), z:d === 0 }; };
+
+  /* ---------------- tab 1: what stays the same? ---------------- */
+  function stepsChart(add, q, R, set){
+    const { op, v } = q, o = OPS[op], V = vs(v), one = op === "y" || op === "x", e34 = `${o.sum(3, 4)}`, r34 = vs(o.f(3, 4)), rule = `${o.h} = ${V}`, rows = (op === "prod" ? R.hits : R.hits.filter(p => op === "x" ? p[1] <= 5 : p[0] <= 6)).slice(0, 6);
+    const tipC = { sum:`At every point of the grid, write ${o.h}. At (3, 4) that is 3 + 4 = 7.`, diff:`At every point of the grid, write ${o.h}. At (3, 4) that is 4 − 3 = 1.`, quo:`At every point of the grid, write ${o.h}. On the y-axis ${x_} is 0, and we can’t divide by 0, so those places are empty.`, prod:`At every point of the grid, write ${o.h}. It is the times table chart, turned over so that it counts up from the bottom.`, y:`At every point of the grid, write ${y_}: how far up it is, and nothing else. At (3, 4) that is 4.`, x:`At every point of the grid, write ${x_}: how far along it is, and nothing else. At (3, 4) that is 3.` }[op];
+    add("chart", "A number at every point", tipC, { dur:2600, say:`At (3, 4)<br>${one ? `${o.h} = ${r34}` : op === "quo" ? `4 ÷ 3 = 1⅓` : `${e34} = ${r34}`}` });
+    const P1 = one ? { lev:"a level line", up:"an upright line", sl:"a sloping line" } : { line:"a straight line", curve:"a curve", none:"no pattern" }, okP = op === "y" ? "lev" : op === "x" ? "up" : op === "prod" ? "curve" : "line";
+    if(set.pred) add("pred", "Predict", `Think of all the points that say ${V}. Decide before you look for them.`, { ask:{ q:`What will the ${V}s make?`, hold:true, ok:okP, opts:Object.keys(P1).map(k => [k, cap(P1[k])]) } });
+    if(set.find) add("find", `Find the ${V}s`, `Click every ${V} you can see. Next shows them all.`, { side:findCard, sideKey:"find", spot:"find" });
+    add("all", `All the ${V}s`, "", { dur:1500, tipNow:() => `Every point here fits the same rule: ${rule}.${set.pred ? verdict("pred", P1, okP) : ` They make ${P1[okP]}.`}`, w:[SENT(`What stays the same: <span class="nw">${rule}</span>`), { h:recL(op === "x" ? rows.map(p => [p[1], p[0]]) : rows, op === "x" ? { hx:y_, hy:x_ } : {}), tab:true, until:"step" }] });
+    const Q = { sum:["a", { a:"goes down 1", b:"goes up 1", c:"stays the same" }, { a:`Yes: 1 more for ${x_} means 1 less for ${y_}, or the total would change.`, b:`Then the total would go up by 2. It has to stay ${V}.`, c:`Then the total would go up. It has to stay ${V}.` }],
+      diff:["a", { a:"goes up 1", b:"goes down 1", c:"stays the same" }, { a:`Yes: they go up together, so the difference stays ${V}.`, b:`Then they would be 2 closer together. The difference has to stay ${V}.`, c:`Then they would be closer together. The difference has to stay ${V}.` }],
+      quo:["a", { a:`goes up ${V}`, b:"goes up 1", c:`is multiplied by ${V}` }, { a:`Yes: ${V}, ${2 * v}, ${3 * v}… The ${V} times table goes up ${V} at a time.`, b:`Look at the first two points: (1, ${V}) and (2, ${2 * v}).`, c:`From 1 to 2 it is, but not from 2 to 3: ${2 * v} becomes ${3 * v}. It goes up ${V} each time.` }],
+      prod:["a", { a:"goes down, by less each time", b:"goes down by the same amount each time", c:"goes up" }, { a:`Yes: a big drop at first, then smaller and smaller ones. The step keeps changing.`, b:`Look at the sizes of the steps between the rows. They aren’t the same.`, c:`If both went up, ${x_} × ${y_} would be more than ${V}.` }],
+      y:["a", { a:"stays the same", b:"goes up 1", c:`goes up ${V}` }, { a:`Yes: up 0 for every 1 across. The gradient is 0.`, b:`Then the points wouldn’t all be at a height of ${V}.`, c:`Then the points wouldn’t all be at a height of ${V}.` }],
+      x:["a", { a:"stays the same", b:"goes up 1", c:"goes down 1" }, { a:`Yes: ${x_} is ${V} however far up you go. There is no going across, so the gradient is undefined.`, b:`Then the points wouldn’t all be ${V} along.`, c:`Then the points wouldn’t all be ${V} along.` }] }[op], stT = op === "prod" ? null : stepB;
+    add("step", "From one to the next", op === "x" ? "Go up the points one at a time." : op === "prod" ? "Go along the points from left to right." : "Go along the points from left to right, 1 across at a time.", { dur:2200, ask:{ q:op === "x" ? `${y_} goes up 1. What does ${x_} do?` : op === "prod" ? `As ${x_} goes up, what does ${y_} do?` : `${x_} goes up 1. What does ${y_} do?`, ok:Q[0], opts:Object.keys(Q[1]).map(k => [k, "It " + Q[1][k]]), why:Q[2] }, w:[{ h:recL(op === "x" ? rows.map(p => [p[1], p[0]]) : rows, Object.assign(op === "x" ? { hx:y_, hy:x_ } : {}, { st:stepB })), tab:true }] });
+    const [a, b] = R.mid, mt = `(${vs(a)}, ${vs(b)})`, ms = op === "y" ? `its height is ${V}` : op === "x" ? `it is ${V} along` : `${o.sum(a, b)} = ${V}`;
+    add("join", "In between", `There are points between the grid points as well.`, { dur:1700, ask:{ q:`Does ${mt} fit the rule too?`, ok:"y", opts:[["y", "Yes"], ["n", "No"]], why:{ y:`Yes: ${ms}. So do all the points in between. Join them up.`, n:`Try it: ${ms}. It fits, and so do all the points in between.` } } });
+    const eq = R.L ? eqH(R.L, { col:true }) : `<span class="nw eqn">${x_}${y_} = ${V}</span>`, tipE = { sum:`It goes on both ways: 12 + (−${vs(12 - v)}) = ${V} too. The equation is the rule, and its graph is every point that fits the rule.`, diff:`It goes on both ways. The equation is the rule, and its graph is every point that fits the rule.`, quo:`${y_} is always ${V} times ${x_}. Written that way it works at 0 as well: ${V} × 0 = 0, so the line goes through (0, 0).`, prod:`The step keeps changing, so this isn’t a line. It never reaches the axes, because 0 times anything is 0. The curve is called a hyperbola.`, y:`${x_} can be any number, so it isn’t in the equation. The line is level: parallel to the x-axis.`, x:`${y_} can be any number, so it isn’t in the equation. The line is upright: parallel to the y-axis.` }[op];
+    add("eq", op === "prod" ? "Its equation" : "The equation of the line", tipE, { dur:2400, say:op === "sum" || op === "diff" ? `<span class="nw eqn">${rule}</span><br>is the same as<br>${eq}` : op === "quo" ? `<span class="nw eqn">${rule}</span><br>becomes<br>${eq}` : eq, w:[{ h:eq, ans:true }].concat(op === "prod" ? [SENT("Not a line: the step changes.")] : op === "x" ? [SENT("An upright line has no start and no step.")] : [SENT(`The ${BL("start")} is ${BL(vs(R.L.c.v))} and the ${`<b class="cStep">step</b>`} is ${O(vs(R.L.m.v))}.`)]) });
+    if(set.what){
+      const W = { sum:[`${o.h} = ${vs(v - 3)}`, "move", { move:"It moves, and is just as steep", less:"It gets less steep", not:"It isn’t a line any more" }, { move:`Yes: every ${y_} is 3 less, and the step is still −1.`, less:`The step is still −1, so it’s just as steep.`, not:`${y_} still goes down 1 every time, so it is still a line.` }],
+        diff:[`${o.h} = 0`, "thru", { thru:"It goes through (0, 0)", lev:"It goes level", not:"There are no points" }, { thru:`Yes: (0, 0), (1, 1), (2, 2)… That is the line ${eqH(LN(1, 0))}. It’s just as steep.`, lev:`The step is still 1. The points are (0, 0), (1, 1), (2, 2)…`, not:`${y_} and ${x_} are the same: (1, 1), (2, 2), (3, 3)…` }],
+        quo:[`${o.h} = ${vs(v + 1)}`, "steep", { steep:"It gets steeper", up:"It moves up", right:"It moves right" }, { steep:`Yes: up ${vs(v + 1)} for every 1 across. It still goes through (0, 0).`, up:`It still goes through (0, 0). Now it goes up ${vs(v + 1)} for every 1 across.`, right:`It still goes through (0, 0). Now it goes up ${vs(v + 1)} for every 1 across.` }],
+        prod:[`${o.h} = ${vs(v / 2)}`, "in", { in:"A curve like it, closer to the axes", line:"A straight line", same:"The same curve" }, { in:`Yes: every ${y_} is half of what it was.`, line:`The steps still change: it is a curve again.`, same:`${R.hits[0][0]} × ${R.hits[0][1]} is ${V}, not ${vs(v / 2)}, so the points can’t be the same.` }],
+        y:[`${y_} = 0`, "ax", { ax:"The x-axis", ay:"The y-axis", not:"There is no such line" }, { ax:`Yes: every point on the x-axis has a height of 0, so its equation is ${eqH(LN(0, 0))}.`, ay:`On the y-axis the height changes: (0, 1), (0, 2)… There it is ${x_} that is always 0.`, not:`Some points have a height of 0: (1, 0), (2, 0), (3, 0)… Where are they?` }],
+        x:[`${x_} = 0`, "ay", { ay:"The y-axis", ax:"The x-axis", not:"There is no such line" }, { ay:`Yes: every point on the y-axis is 0 along, so its equation is ${eqH(UP(0))}.`, ax:`On the x-axis, ${x_} changes: (1, 0), (2, 0)… There it is ${y_} that is always 0.`, not:`Some points are 0 along: (0, 1), (0, 2), (0, 3)… Where are they?` }] }[op];
+      add("what", "What if…?", one ? "One special line of this kind." : `The same rule with another number.`, { dur:1500, ask:{ q:one ? `Which line is <span class="nw eqn">${W[0]}</span>?` : `What if <span class="nw eqn">${W[0]}</span>?`, ok:W[1], opts:Object.keys(W[2]).map(k => [k, W[2][k]]), why:W[3] } });
+    }
+    add("live", "Explore", `Choose what stays the same, and its number. Which rules give a straight line? How can you tell?`, { dur:1000, side:chartCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: for every ---------------- */
+  function stepsEvery(add, q, R, set){
+    const s = R.s, m = q.m, a = R.one, y1 = r6(m * a), B = R.big, up = ups(m), M = Math.abs(m), Lh = eqH(R.L, { col:true }), nx = s ? s.x.n : LV("x"), ny = s ? s.y.n : LV("y"), pair = (x, sep) => s ? `${XU(s, x)} ${sep || "↔"} ${YU(s, r6(m * x))}` : `${x_} = ${vs(x)} ${sep || "↔"} ${y_} = ${vs(r6(m * x))}`;
+    add("pair", s ? "Two things that go together" : "Two number lines", `One number line for ${nx} and one for ${ny}. The zeros line up. ${s ? `Then ${XU(s, a)} is opposite ${YU(s, y1)}.` : `Then ${vs(a)} on the ${x_} line is opposite ${vs(y1)} on the ${y_} line.`}`, { dur:1800, say:pair(a), w:[{ h:pair(a), until:"step" }] });
+    const k = B / a, ok = r6(y1 * k), ad = r6(y1 + (B - a) * (m < 0 ? 1 : 1)), th = a === 1 ? r6(y1 * (k - 1)) : B * 2, F = v => s ? YU(s, v) : vs(v);
+    add("more", "Another pair", `Whatever you multiply by on one line, multiply by on the other.`, { dur:1700, ask:{ q:s ? `What goes with ${XU(s, B)}?` : `What is opposite ${vs(B)} on the ${x_} line?`, ok:"a", opts:[["a", F(ok)], ["b", F(ad)], ["c", F(th)]], why:{ a:`Yes: ${vs(B)} is ${vs(k)} times ${vs(a)}, so it goes with ${vs(k)} times ${F(y1)}.`, b:`That adds ${vs(B - a)} to both numbers. But every ${s ? s.x.one : vs(a)} brings another ${F(y1)}.`, c:a === 1 ? `That is ${vs(k - 1)} times ${F(y1)}. ${vs(B)} is ${vs(k)} times 1.` : `That doubles ${vs(B)}. The ${y_} line goes up more slowly than the ${x_} line.` } }, w:[{ h:pair(B), gate:"more", until:"step" }] });
+    const P = { zero:"a line from (0, 0)", high:"a line that starts higher up", curve:"a curve" };
+    if(set.pred) add("pred", "Predict", `Next, the ${s ? s.y.a || ny : y_} line stands up on its end. Each pair will become one point.`, { ask:{ q:"What will the points make?", hold:true, ok:"zero", opts:[["zero", "A line from (0, 0)"], ["high", "A line that starts higher up"], ["curve", "A curve"]] } });
+    add("swing", "Stand it up", "", { dur:4200, lin:.03, tipNow:() => `Each pair of numbers is one point now: ${vs(a)} across and ${F(y1).replace(MINUS, "")} ${up}. Equal jumps along go with equal jumps ${up}, so the points are in a line.${verdict("pred", P, "zero")}` });
+    if(!s) add("units", "Make the units the same length", `The two number lines didn’t have the same units. Now 1 is the same length both ways, and the line shows how steep it really is.`, { dur:2400, say:`${cap(up)} ${O(ratT(absR(R.L.m)))} for every 1 across` });
+    const rows = Array.from({ length:Math.min(R.X / a, 5) + 1 }, (_, i) => [i * a, r6(m * i * a)]);
+    add("step", s ? `For every ${s.x.one}` : "For every 1 across", s ? `From each point to the next: ${XU(s, 1)} across and ${YU(s, M)} ${up}. The step never changes, so the points make a straight line.` : `From each point to the next: ${vs(a)} across and ${vs(Math.abs(y1))} ${up}. The step never changes, so the points make a straight line.`, { dur:2600, say:s ? `${cap(up)} ${O(YU(s, M))}<br>for every ${s.x.one}` : `${cap(up)} ${O(ratT(absR(R.L.m)))}<br>for every 1 across`, w:[{ h:recL(rows.map(r => [r[0], r[1], null, YV(s, r[1])]), { hx:s ? unH(s.x) : x_, hy:s ? unH(s.y, true) : y_, st:stepB }), tab:true }] });
+    const wx = 2 * a, wy = r6(m * wx), add2 = LN(1, m), rv = `<span class="nw eqn">${x_} = ${numW(R.L.m)}${y_}</span>`;
+    add("eq", "The equation", `Let ${x_} be ${s ? `the ${nx}` : "the number across"} and ${y_} ${s ? `the ${ny}` : "the number up"}.`, { ask:{ q:"Which equation says it?", ok:"a", opts:[["a", eqH(R.L)], ["b", eqH(add2)], ["c", rv]], why:{ a:`Yes: ${y_} is always ${s ? vs(m) : ratT(R.L.m)} times ${x_}. The number with ${x_} is the step: the gradient.`, b:`Try ${XU(s, wx)}: ${m < 0 ? `${vs(wx)} − ${vs(M)}` : `${vs(wx)} + ${vs(m)}`} = ${vs(r6(wx + m))}, but it goes with ${F(wy)}.`, c:`That says ${s ? `the ${nx} is ${vs(m)} times the ${ny}` : `${x_} is ${ratT(R.L.m)} times ${y_}`}. It is the wrong way round.` } }, w:[{ h:Lh, ans:true, gate:"eq" }, SENT(`${m_} = ${vs(m)} is the gradient${s ? `: ${s.per}` : ""}.`, { gate:"eq" })] });
+    const x1 = a === 1 ? (B === 3 ? 2 : 2) : 2, x2 = 2 * x1;
+    add("dbl", "Double it", `A question to ask about any relationship.`, { dur:1500, ask:{ q:`Double ${x_}. What happens to ${y_}?`, ok:"a", opts:[["a", "It doubles too"], ["b", "It goes up by 2"], ["c", "It stays the same"]], why:{ a:`Yes: ${s ? `${pair(x1, "is")}, and ${pair(x2, "is")}` : `${pair(x1, "gives")}, and ${pair(x2, "gives")}`}. It works because the line goes through (0, 0). We say that ${y_} is <b>proportional</b> to ${x_}.`, b:`Compare ${pair(x1, "with")} and ${pair(x2, "with")}.`, c:`Compare ${pair(x1, "with")} and ${pair(x2, "with")}.` } }, w:[SENT(`Double ${x_} and ${y_} doubles: ${y_} is proportional to ${x_}.`, { gate:"dbl" })] });
+    add("live", "Explore", `Drag the purple marker along. Drag the end of the ${s ? s.y.a || ny : y_} line to lay it down again and stand it up. What happens to the line when the step changes?`, { side:everyCard, sideKey:"live" });
+  }
+  const numW = r => r.d === 1 ? vs(r.n) : `${r.n < 0 ? MINUS : ""}${numH(r)}`;
+
+  /* ---------------- tab 3: a start and a step, in a story ---------------- */
+  function stepsStart(add, q, R, set){
+    const { s, L, m, c, z, X } = R, dn = m < 0, M = Math.abs(m), Lh = eqH(L, { col:true }), F = v => YU(s, v), XY = `Let ${x_} be the ${s.x.n} and ${y_} the ${s.y.n}.`, n = R.n;
+    const top = Math.max(c, c + m * X) * 1.12, lineO = (f, id, a) => [id, a, miniGraph({ win:[X, top], lines:[{ f, a:0, b:X, c:"#0d9488" }] })], cl = v => clamp(v, 0, top);
+    const nm = { ok:"that one", zero:"the one that starts at 0", other:dn ? "the one that goes up" : "the one that goes down", curve:"the curve" };
+    if(set.pred) add("pred", "Sketch it first", `What is it at the start? Then does it go up or down? By the same amount each time?`, { ask:{ q:"Which graph tells the story?", hold:true, ok:"ok", opts:shufBy(q, [lineO(x => cl(dn ? c * (1 - x / X) : c + m * x), "ok", dn ? "starts high and falls in a straight line" : "starts above zero and rises in a straight line"), lineO(x => dn ? c * x / X : (c + m * X) * x / X, "zero", "starts at zero and rises in a straight line"), lineO(x => dn ? cl(c * .35 + c * .55 * x / X) : c + (top * .75 - c) * (1 - x / X) - c * .5 * x / X, "other", dn ? "starts above zero and rises" : "starts high and falls"), lineO(x => dn ? c * Math.pow(1 - x / X, 2.4) : c + m * X * Math.pow(x / X, 2.6), "curve", "a curve")]) } });
+    add("start", "The start", `Before any ${s.x.u} at all, ${y_} is ${F(c)}: ${s.start}.`, { dur:1500, say:`When ${x_} = 0,<br>${y_} = ${BL(YV(s, c))}`, w:[{ h:`${x_} = 0: ${y_} = ${BL(YV(s, c))}`, until:"step" }] });
+    const rows = Array.from({ length:n + 1 }, (_, i) => [i, r6(c + m * i), null, YV(s, r6(c + m * i))]);
+    add("step", "The step", "", { dur:3400, lin:.03, tipNow:() => `Every ${s.x.one} ${dn ? "takes away" : "adds"} ${F(M)}, so the graph goes ${ups(m)} by the same step every time.${verdict("pred", nm, "ok")}`, say:`${cap(ups(m))} ${O(F(M))}<br>for every ${s.x.one}`, w:[{ h:recL(rows, { hx:unH(s.x), hy:unH(s.y, true), st:stepB, start:true }), tab:true }] });
+    add("join", "Join the dots?", `What could ${x_} be? Only whole numbers, or anything in between?`, { dur:1300, ask:{ q:"Should we join the dots?", ok:s.joined ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:(s.joined ? "Yes. " : "Not here. ") + s.why, n:(s.joined ? "Here we can. " : "Right. ") + s.why } } });
+    const sw = LN(c, m), ad = LN(m + c, 0);
+    add("rule", "The equation", `${XY} Begin with the start. Then add the step ${x_} times.`, { ask:{ q:"Which equation says it?", ok:"a", opts:shufBy(q, [["a", eqH(L)], ["b", eqH(sw)], ["c", eqH(dn ? LN(-m, c) : ad)]]), why:{ a:`Yes: the step goes with ${x_}, because it happens ${x_} times. The start is there once.`, b:`This has the start and the step the wrong way round: it would begin at ${YV(s, m)} and go up ${YV(s, c)} every time.`, c:dn ? `This one goes up ${YV(s, M)} every time. Taking away needs a negative step.` : `Try ${x_} = 0. This gives 0, but the start is ${F(c)}. The start only happens once.` } }, w:[{ h:`start + step × ${x_}`, gate:"rule" }, { h:Lh, ans:true, gate:"rule" }, SENT(`${m_} = ${O(vs(m))} is the step: the gradient, in ${s.per}.`, { gate:"rule" }), SENT(`${c_} = ${BL(vs(c))} is the start: the y-intercept.`, { gate:"rule" })] });
+    if(!dn){
+      add("lift", "What the start does", `Without the start it would be ${eqH(LN(m, 0))}, through (0, 0). The start lifts every point by ${F(c)}. The step is the same, so the line is just as steep.`, { dur:2400, say:`${eqH(LN(m, 0), { col:true })}<br>lifted by ${BL(YV(s, c))} is<br>${Lh}` });
+      const a = R.a, y1 = c + m * a, y2 = c + 2 * m * a;
+      add("dbl", "Double it?", `The dark part of each bar is the start. The orange part is all the steps.`, { dur:1500, ask:{ q:`${XU(s, a)}: ${F(y1)}. What about ${XU(s, 2 * a)}?`, ok:"a", opts:shufBy(q, [["a", F(y2)], ["b", F(2 * y1)], ["c", F(y1 + a)]]), why:{ a:`Yes: the start is there once, and only the part above it doubles: ${YV(s, c)} + ${YV(s, m * a)} becomes ${YV(s, c)} + ${YV(s, 2 * m * a)}.`, b:`That doubles the start as well. Only the part above the start doubles.`, c:`${XU(s, a)} more adds ${vs(a)} steps of ${F(m)}, not ${vs(a)}.` } }, w:[SENT(`Double ${x_} and only the part above the start doubles, so ${y_} is not proportional to ${x_}.`, { gate:"dbl" })] });
+    } else {
+      add("zero", "Down to zero", `Where does the line meet the x-axis?`, { dur:1700, ask:{ q:`When is ${y_} = 0?`, ok:"a", opts:shufBy(q, [["a", XU(s, z)], ["b", XU(s, c)], ["c", XU(s, r6(c + m))]].filter((o, i, A) => A.findIndex(p => p[1] === o[1]) === i)), why:{ a:`Yes: ${vs(c)} ÷ ${vs(M)} = ${vs(z)} steps. That is the x-intercept. It means that ${s.zero}.`, b:`${vs(c)} is the start. How many steps of ${vs(M)} does it take to use that up?`, c:`That takes one step away. How many steps until there is nothing left?` } }, w:[{ h:`0 = ${rhsH(L)}`, gate:"zero" }, { h:`${x_} = ${vs(c)} ÷ ${vs(M)} = <span class="cG">${vs(z)}</span>`, gate:"zero" }] });
+      add("past", "And after that?", `A model is only good for as long as it matches the story.`, { dur:1200, ask:{ q:`Can the graph go on past ${XU(s, z)}?`, ok:s.below ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:(s.below ? "Yes. " : "") + s.stop, n:(s.below ? "" : "Right. ") + s.stop } } });
+    }
+    add("live", "Explore", `Drag the blue start up and down. Drag the orange point to change the step. What changes in the story? What changes in the equation?`, { side:startCard, sideKey:"live" });
+  }
+  /* the same order every time for the same question */
+  function shufBy(q, a, salt){ let h = 7; for(const ch of JSON.stringify([q.id, q.m, q.c, q.L, q.v, q.tab, q.op, salt || 0])) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+  /* ---------------- tab 3: °C and °F ---------------- */
+  function stepsTemp(add, q, R, set){
+    const Cu = v => `${vs(v)} °C`, Fu = v => `${vs(v)} °F`, C = LV("C"), Fh = LV("F"), eq = eqH(R.L, { col:true, x:"C", y:"F" });
+    add("pair", "Two thermometers", `The same temperatures, on two scales. Water freezes at 0 °C, and that is 32 °F.`, { dur:1700, say:`${Cu(0)} ↔ ${BL(Fu(32))}`, w:[{ h:`${Cu(0)} ↔ ${BL(Fu(32))}`, until:"step" }] });
+    add("every", "Equal jumps", `Every 10 °C along the bottom is 18 °F along the top. So every 1 °C goes with 1.8 °F.`, { dur:1900, say:`Every ${O("10 °C")} is ${O("18 °F")}`, w:[{ h:tabX([["10 °C", "18 °F", "÷ 10"], ["1 °C", "1.8 °F"]]), until:"step" }] });
+    add("twice", "Twice as hot?", `10 °C is 50 °F, and 20 °C is 68 °F.`, { ask:{ q:"Is 20 °C twice as hot as 10 °C?", ok:"n", opts:[["y", "Yes: 20 is twice 10"], ["n", "No"]], why:{ n:`Right: in °F they are 68 and 50, and 68 isn’t twice 50. “Twice” only works when the zeros line up, and these don’t.`, y:`In °F they are 68 and 50, and 68 isn’t twice 50. The answer can’t depend on which thermometer you read.` } }, w:[SENT("The zeros don’t line up, so “twice as much” doesn’t work.", { gate:"twice", until:"ints" })] });
+    const P = { zero:"a line from (0, 0)", high:"a line that crosses higher up", curve:"a curve" };
+    if(set.pred) add("pred", "Predict", `Next, the °F line stands up on its end.`, { ask:{ q:"What will the points make?", hold:true, ok:"high", opts:[["zero", "A line through (0, 0)"], ["high", "A line that crosses higher up"], ["curve", "A curve"]] } });
+    add("swing", "Stand it up", "", { dur:4400, lin:.03, tipNow:() => `Equal jumps along go with equal jumps up, so it is a straight line. But 0 °C goes with 32 °F, so it crosses the F axis at 32.${verdict("pred", P, "high")}` });
+    add("step", "Start and step", `At 0 °C the start is 32. Then up 18 for every 10 across, which is 1.8 for every 1.`, { dur:2400, say:`Start ${BL(32)}<br>Step ${O("1.8")}`, w:[{ h:recL([[0, 32], [10, 50], [20, 68], [30, 86], [40, 104]], { hx:"°C", hy:"°F", st:stepB, start:true }), tab:true }] });
+    add("eq", "The equation", `${C} is the temperature in °C and ${Fh} is the same temperature in °F.`, { ask:{ q:"Which equation?", ok:"a", opts:[["b", eqH(LN(32, 1.8), { x:"C", y:"F" })], ["a", eqH(R.L, { x:"C", y:"F" })], ["c", eqH(LN(rat(9, 5), 0), { x:"C", y:"F" })]], why:{ a:`Yes: the step goes with ${C}, and the start is added once.`, b:`This starts at 1.8 and goes up 32 for every degree.`, c:`Try 0 °C: this gives 0 °F, but it should be 32 °F.` } }, w:[{ h:eq, ans:true, gate:"eq" }] });
+    add("ints", "Opposite each zero", `Opposite 0 °C is 32 °F: that is the start, on the F axis. Opposite 0 °F is about −18 °C: that is where the line crosses the C axis.`, { dur:1600, say:`The two zeros are 32 °F apart. That gap is the <span class="nw">${BL("+ 32")}.</span>`, w:[SENT(`Crosses the F axis at ${BL("32")} and the C axis at about ${vs(-17.8)}.`)] });
+    add("live", "Explore", `Drag the marker along the C axis. Is there a temperature with the same number on both thermometers?`, { side:tempCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: what does + c do? ---------------- */
+  function stepsLift(add, q, R, set){
+    const L = q.L, m = L.m, c = L.c.v, C = vs(Math.abs(c)), dir = c < 0 ? "down" : "up", mT = ratT(absR(m)), sgn = c < 0 ? MINUS : "+", eq = eqH(L, { col:true, flip:q.flip }), P = { move:`it moves every point ${dir} ${C}`, steep:c < 0 ? "it makes the line less steep" : "it makes the line steeper", side:`it moves every point ${c < 0 ? "left" : "right"} ${C}` };
+    add("base", "First, without a start", `${eqH(R.base)} goes through (0, 0), and ${m.n < 0 ? "down" : "up"} ${mT} for every 1 across.`, { dur:1900, say:eqH(R.base, { col:true }), w:[{ h:eqH(R.base, { col:true }), until:"lift" }] });
+    if(set.pred) add("pred", "Predict", `Now the equation is ${eqH(L, { flip:q.flip })}.`, { ask:{ q:`What will the ${sgn} ${C} do?`, hold:true, ok:"move", opts:Object.keys(P).map(k => [k, cap(P[k].replace(/^it /, "").replace("moves", "move").replace("makes", "make"))]) } });
+    add("lift", c < 0 ? "Down it goes" : "Up it goes", "", { dur:2600, tipNow:() => `Every ${y_} is ${C} ${c < 0 ? "less" : "more"} than it was, so the whole line moves ${dir} ${C}. The step is the same, so it is just as steep.${verdict("pred", P, "move")}`, say:eq, w:[{ h:eq, ans:true }] });
+    add("start", "The start", `When ${x_} = 0, ${y_} = ${vs(c)}. That is where the line crosses the y-axis: the y-intercept.`, { say:`start ${BL(vs(c))}<br>step ${O(ratT(m))}`, w:[SENT(`${c_} = ${BL(vs(c))}, the y-intercept. ${m_} = ${O(ratH(m))}, the gradient.`)] });
+    const xi = R.xi, xr = rat(-L.c.n * m.d, m.n * L.c.d);
+    add("xint", "And the x-axis?", `On the x-axis, ${y_} is 0. So find the ${x_} that makes ${y_} = 0.`, { dur:1300, ask:{ q:"Where does it cross the <span class=\"nw\">x-axis</span>?", ok:"a", opts:shufBy(q, [["a", ratT(xr)], ["b", ratT(rat(-xr.n, xr.d))], ["c", vs(c)]].filter((o, i, A) => A.findIndex(p => p[1] === o[1]) === i)).map(([k, t]) => [k, `${x_} = ${t}`]), why:{ a:`Yes: put ${x_} = ${ratT(xr)} into the equation and ${y_} is 0. That is the x-intercept.`, b:`Try it: ${subH(L, -xi)} isn’t 0. Check the sign.`, c:`${vs(c)} is where it crosses the y-axis.` } }, w:[{ h:`0 = ${rhsH(L, { flip:q.flip })}`, gate:"xint" }, { h:`${x_} = <span class="cG">${ratH(xr)}</span>`, gate:"xint" }] });
+    add("live", "Explore", `Drag the blue point to change the start, and the orange point to change the step. Which one changes how steep it is? Which one just moves it?`, { side:lineCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: read a graph ---------------- */
+  const uniq = o => o.filter((x, i, A) => A.findIndex(y => y[1] === x[1]) === i);
+  function stepsRead(add, q, R, set){
+    const L = q.L, m = L.m, c = L.c.v, [px, py] = R.P, run = Math.abs(px), h = Math.abs(m.n), way = m.n < 0 ? "down" : "up", eq = eqH(L, { col:true });
+    add("start", "Find the start", `The start is where ${x_} = 0: on the y-axis.`, { ask:{ q:"Where does the line cross the <span class=\"nw\">y-axis</span>?", ok:"a", opts:shufBy(q, uniq([["a", vs(c)], R.xi != null && isInt(R.xi) && R.xi !== c ? ["x", vs(R.xi)] : ["n", vs(c === 0 ? 1 : -c)], ["o", vs(c + (m.v > 0 ? -1 : 1) * (c === 0 ? 2 : 1))]])), why:{ a:`Yes: the line goes through (0, ${vs(c)}). So ${c_} = ${vs(c)}.`, x:`That is where it crosses the x-axis. Look on the y-axis.`, n:`Look at the y-axis again: is it above or below 0?`, o:`Look at the y-axis again, and count up from 0.` } }, w:[{ h:`${c_} = ${BL(vs(c))}`, gate:"start" }] });
+    const inv = rat(m.d * Math.sign(m.n), h), ng = rat(-m.n, m.d);
+    add("step", "Find the step", m.d === 1 ? `From the start, go 1 ${R.s < 0 ? "back" : "across"}, then see how far ${R.s < 0 ? (m.n < 0 ? "up" : "down") : way} the line goes.` : `The line doesn’t meet a grid point 1 across, so go on to one that it does meet.`, { dur:2000, ask:{ q:"What is the gradient?", ok:"a", opts:shufBy(q, uniq([["a", ratH(m)], ["i", ratH(inv)], ["n", ratH(ng)]].concat(Math.abs(m.v) === 1 ? [["t", ratH(rat(2 * m.n, 1))]] : []))), why:{ a:`Yes: ${FR("rise", "run")} = ${FR(vs(m.n), vs(m.d))}${m.d === 1 ? ` = ${vs(m.n)}` : ""}. It goes ${way} ${ratT(absR(m))} for every 1 across.`, i:`That is run ÷ rise. The gradient is rise ÷ run: how far ${way} for every 1 across.`, n:`Read it from left to right. Does it go up or down?`, t:`Go 1 across from the start. How far does the line go?` } }, w:[{ h:`${m_} = ${FR("rise", "run")} = ${m.d === 1 ? `${FR(vs(m.n), 1)} = ` : ""}${O(ratH(m))}`, gate:"step" }] });
+    const bad = m.d === 1 && c !== 0 && Math.abs(m.n) !== Math.abs(c) ? ["s", LN(c, m)] : ["g", LN(ng, c)], b2 = c === 0 ? ["p", LN(m, 1)] : ["c", LN(m, -c)];
+    add("eq", "Write the equation", `The step goes with ${x_}, and the start is added on: ${y_} = ${m_}${x_} + ${c_}.`, { ask:{ q:"Which equation?", ok:"a", opts:shufBy(q, [["a", L], bad, b2]).map(([k, l]) => [k, eqH(l)]), why:{ a:`Yes: step ${ratT(m)}, start ${vs(c)}.`, s:`That starts at ${ratT(m)} and steps by ${vs(c)}. The start and the step are the wrong way round.`, g:`That one goes ${m.n < 0 ? "up" : "down"}. This line goes ${way}.`, c:`That one starts at ${vs(-c)}. This line starts at ${vs(c)}.`, p:`That one starts at 1. This line goes through (0, 0).` } }, w:[{ h:eq, ans:true, gate:"eq" }] });
+    chkStep(add, q, R, L);
+    add("live", "Your own line", `Drag the two points to make a line. Hide the equation, and let the class read it from the graph.`, { side:readCard, sideKey:"live" });
+  }
+  function chkStep(add, q, R, L){ const [x, y] = R.far; add("chk", "Check with another point", `A point is on the line when its two numbers fit the equation. Put in ${x_} = ${vs(x)} and see whether you get ${y_} = ${vs(y)}.`, { say:`${PT([x, y])}<br>${subH(L, x)} = ${GR(vs(y))} ✓`, w:[{ h:`${x_} = ${vs(x)}: ${subH(L, x)} = ${vs(y)} ✓` }] }); }
+
+  /* ---------------- tab 4: draw a graph ---------------- */
+  function stepsDraw(add, q, R, set){
+    const L = q.L, m = L.m, c = L.c.v, eq = eqH(L, { flip:q.flip }), eqC = eqH(L, { col:true, flip:q.flip }), way = m.n < 0 ? "down" : "up", h = Math.abs(m.n);
+    add("p1", "Put in the start", `Click where ${eq} crosses the y-axis.`, { side:() => clickCard(1), sideKey:"p1", spot:"p1", w:[{ h:eqC }] });
+    add("p2", "Use the step", "", { tipNow:() => { const a = S.votes.p1; return `${a ? (eqP(a, [0, c]) ? `Yes, it starts at ${PT([0, c])}.` : `It starts at ${PT([0, c])}, where ${x_} = 0.`) : `It starts at ${PT([0, c])}.`} From there, use the step to find another point. Click it.`; }, side:() => clickCard(2), sideKey:"p2", spot:"p2" });
+    add("line", "Draw the line", "", { dur:2600, tipNow:() => { const b = S.votes.p2, fb = b && Math.abs(yOf(L, b[0]) - b[1]) < 1e-9 && b[0] !== 0; return `Start at ${vs(c)}. Then ${vs(m.d)} across, ${vs(h)} ${way}${m.d === 1 ? "" : `: a step of ${ratT(m)}`}.${b ? ` Your point: ${PT(b)}${fb ? " ✓" : b[0] === 0 ? ", but that is on the y-axis" : `. At x = ${vs(b[0])} the line is at ${ratT(rat(m.n * b[0] + c * m.d, m.d))}`}.` : ""}`; }, say:`start ${BL(vs(c))}<br>step ${O(ratT(m))}`, w:[SENT(`Start at ${BL(vs(c))}. For every ${vs(m.d)} across, go ${way} ${O(vs(h))}.`, { ans:true })] });
+    chkStep(add, q, R, L);
+    add("live", "Make this line", `Drag the two points until your line is the one in the card.`, { side:drawCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: from a table ---------------- */
+  function stepsTable(add, q, R, set){
+    const L = q.L, m = L.m, c = L.c.v, eq = eqH(L, { flip:q.flip }), d = r6(m.v * R.dx), rows = R.rows, n = rows.length, zi = q.xs.indexOf(0), ex = rows[n - 1];
+    add("fill", "Fill in the table", `Put each ${x_} into the equation to get its ${y_}. Each row is one point.`, { dur:n * 720, lin:.03, say:`${x_} = ${vs(ex[0])}:<br>${subH(L, ex[0])} = ${GR(vs(ex[1]))}`, w:[{ h:eq }, { h:() => recL(rows, { upto:isS(S.step, "fill") && S.pr < 1 ? Math.floor(S.pr * n * 1.02 + .2) : n }), tab:true, live:true, until:"same" }] });
+    add("same", "What stays the same?", `Look down the ${y_} column, from each row to the next.`, { dur:1400, ask:{ q:`What does ${y_} do from row to row?`, ok:"a", opts:shufBy(q, uniq([["a", `goes ${ups(d)} ${vs(Math.abs(d))} every time`], ["b", `goes ${ups(c)} ${vs(Math.abs(c))} every time`], ["c", "is multiplied by the same number"]])).map(([k, t]) => [k, cap(t)]), why:{ a:`Yes: ${rows.slice(0, 4).map(r => vs(r[1])).join(", ")}… The step is always ${vs(d)}${R.dx > 1 ? ` for every ${R.dx} across` : ""}, so the points are in a straight line.`, b:`Work out one of them: from ${vs(rows[0][1])} to ${vs(rows[1][1])}.`, c:`Try it: ${vs(rows[zi][1])} and ${vs(rows[zi + 1][1])}, then ${vs(rows[zi + 1][1])} and ${vs(rows[zi + 2][1])}. It is what you add that stays the same.` } }, w:[{ h:recL(rows, { st:stepB, start:false, on:null }), tab:true, until:"zero" }] });
+    add("zero", "Where is the start?", `The start is the ${y_} that goes with ${x_} = 0.`, { ask:{ keep:true, q:"Which row shows the start?", ok:"z", opts:[["f", `${x_} = ${vs(rows[0][0])}`], ["z", `${x_} = 0`], ["l", `${x_} = ${vs(ex[0])}`]], why:{ z:`Yes: (0, ${vs(c)}) is on the y-axis. The start is ${vs(c)}, the number on its own in the equation.`, f:`That is the first row of the table, but the graph starts counting at ${x_} = 0.`, l:`That is the last row of the table. The start is on the y-axis.` } }, w:[{ h:recL(rows, { st:stepB }).replace(/<tr class="">/g, (z => () => `<tr class="${z++ === zi ? "st0" : ""}">`)(0)), tab:true }] });
+    add("join", "Join them", `Only ${n} points were worked out. The line shows all the others as well, in between and beyond.`, { dur:1700, say:eqH(L, { col:true, flip:q.flip }), w:[{ h:`${R.dx > 1 ? `${m_} = ${FR(vs(d), vs(R.dx))} = ${O(ratH(m))}` : `${m_} = ${O(ratH(m))}`}, &nbsp;${c_} = ${BL(vs(c))}`, ans:true }] });
+    if(set.what){ const g = R.dx * 2, D = r6(m.v * g); add("what", "What if…?", `Another table of the same line.`, { dur:1300, ask:{ q:`Suppose ${x_} goes up by ${g} each time. What does ${y_} do?`, ok:"a", opts:shufBy(q, uniq([["a", `goes ${ups(D)} ${vs(Math.abs(D))}`], ["b", `still goes ${ups(d)} ${vs(Math.abs(d))}`], ["c", `goes ${ups(d)} ${vs(Math.abs(d) + R.dx)}`]])).map(([k, t]) => [k, cap(t)]), why:{ a:`Yes: twice as far across, so twice as far ${ups(d)}. The gradient is still ${ratT(m)}, so divide: ${vs(D)} ÷ ${g}.`, b:`That is for ${R.dx} across. Now each jump is ${g} across.`, c:`It is the same line, so the triangle keeps its shape: twice as far across, twice as far ${ups(d)}.` } }, w:[SENT(`Check how far ${x_} goes. Gradient = change in ${y_} ÷ change in ${x_}.`, { gate:"what" })] }); }
+    add("live", "Your own line", `Drag the two points. Watch the table: what stays the same between its rows?`, { side:tableCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: is the point on the line? ---------------- */
+  function stepsOn(add, q, R, set){
+    const L = q.L, [x, y] = q.P, eq = eqH(L, { flip:q.flip }), W = { y:"yes", n:"no" }, d = R.d;
+    if(set.pred) add("pred", "What do you think?", `No graph yet. How could you be sure?`, { ask:{ q:`Is P${PT(q.P)} on the line?`, hold:true, ok:R.ok ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]] }, w:[{ h:eq }] });
+    add("sub", "Try its numbers", "", { tipNow:() => `Put ${x_} = ${vs(x)} into the equation. It gives ${y_} = ${vs(R.y)}, and P has ${y_} = ${vs(y)}. ${R.ok ? "They match, so P is on the line." : "They don’t match, so P isn’t on the line."}${verdict("pred", W, R.ok ? "y" : "n")}`, say:`${subH(L, x)} = ${R.ok ? GR(vs(R.y)) : `<b class="cM">${vs(R.y)}</b>`}<br>P is at ${vs(y)} ${R.ok ? "✓" : "✗"}`, w:(set.pred ? [] : [{ h:eq }]).concat([{ h:`${x_} = ${vs(x)}: ${subH(L, x)} = ${vs(R.y)}` }, SENT(R.ok ? `P has ${y_} = ${vs(y)} too: it is on the line.` : `P has ${y_} = ${vs(y)}, not ${vs(R.y)}: it isn’t on the line.`, { ans:true })]) });
+    add("see", "See it on the graph", R.ok ? `The equation gives the height of the line at every ${x_}. At ${x_} = ${vs(x)} the line is exactly at P.` : `The equation gives the height of the line at every ${x_}. At ${x_} = ${vs(x)} the line is at ${vs(R.y)}, and P is ${vs(Math.abs(d))} ${d > 0 ? "above" : "below"} it.`, { dur:2000, say:R.ok ? "P is on the line." : `P is ${O(vs(Math.abs(d)))} ${d > 0 ? "above" : "below"} the line.` });
+    add("live", "Explore", `Drag P. Find some points that are on the line. What do their numbers have in common?`, { side:onCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: which line is it? ---------------- */
+  function stepsPick(add, q, R, set){
+    const L = q.L, m = L.m, c = L.c.v, eq = eqH(L, { flip:q.flip }), let_ = i => "ABCD"[i], W = Object.fromEntries(q.list.map((l, i) => [let_(i), "line " + let_(i)])), n1 = q.list.map((l, i) => [l, let_(i)]).filter(([l]) => l.L.c.v !== c).map(z => z[1]), n2 = q.list.map((l, i) => [l, let_(i)]).filter(([l]) => l.L.c.v === c && l.t !== "ok").map(z => z[1]), bw = q.list.find(l => l.L.c.v === c && l.t !== "ok");
+    add("pred", "Which one is it?", `Click the line, or its letter.`, { ask:{ q:`Which line is ${eq}?`, hold:true, board:true, ok:R.ok, opts:q.list.map((l, i) => [let_(i), let_(i)]) }, w:[{ h:eq }] });
+    add("start", "Check the start", `It has to cross the y-axis at ${vs(c)}. That rules out ${listAnd(n1)}.`, { dur:1300, say:`start ${BL(vs(c))}`, w:[SENT(`Start ${BL(vs(c))}: not ${listAnd(n1)}.`)] });
+    add("step", "Check the step", n2.length ? `It has to go ${m.n < 0 ? "down" : "up"} ${ratT(absR(m))} for every 1 across. ${n2[0]} goes ${bw.L.m.n < 0 ? "down" : "up"} ${ratT(absR(bw.L.m))}.` : `It has to go ${m.n < 0 ? "down" : "up"} ${ratT(absR(m))} for every 1 across, and it does.`, { dur:1800, say:`step ${O(ratT(m))}`, w:[SENT(`Step ${O(ratH(m))}${n2.length ? `: not ${listAnd(n2)}` : ""}.`)] });
+    add("eq", `It is line ${R.ok}`, "", { dur:1200, tipNow:() => `Start ${vs(c)} and step ${ratT(m)}: only line ${R.ok} has both.${verdict("pred", W, R.ok)} The other three each have one thing wrong.`, side:pickCard, sideKey:"eq", w:[{ h:`${eqH(L, { col:true, flip:q.flip })}`, ans:true }] });
+  }
+
+  /* ---------------- tab 5: parallel ---------------- */
+  function stepsPar(add, q, R, set){
+    const { A, B, gap } = R, m = A.m, way = m.n < 0 ? "down" : "up", W = { no:"never", r:"yes, a long way to the right", l:"yes, a long way to the left" };
+    if(set.pred) add("pred", "Will they ever meet?", `The lines go on for ever in both directions.`, { ask:{ q:"Will these two lines ever meet?", hold:true, ok:"no", opts:[["no", "Never"], ["r", "Yes, a long way to the right"], ["l", "Yes, a long way to the left"]] }, w:[{ h:eqH(A) }, { h:eqH(B) }] });
+    add("gap", "Measure the gap", `Straight up from one line to the other, at a few different places.`, { dur:2400, say:`The gap is always ${GR(vs(gap))}`, w:(set.pred ? [] : [{ h:eqH(A) }, { h:eqH(B) }]).concat([{ h:`<table class="grid2"><tr><th>${x_}</th><th>top line</th><th>bottom line</th><th>gap</th></tr>${gapXs(R).map(x => `<tr><td>${vs(x)}</td><td>${ratT(rat(r6(yOf(A, x) * m.d), m.d))}</td><td>${ratT(rat(r6(yOf(B, x) * m.d), m.d))}</td><td class="cG">${vs(gap)}</td></tr>`).join("")}</table>`, tab:true, until:"what" }]) });
+    add("same", "Why it never changes", "", { dur:2000, tipNow:() => `Both lines go ${way} ${ratT(absR(m))} for every 1 across, so neither one ever catches up.${verdict("pred", W, "no")} Lines that never meet are parallel.`, say:`The same step: ${O(ratT(m))}`, w:[SENT(`Parallel lines have the same gradient: ${m_} = ${ratH(m)} for both.`, { ans:true })] });
+    if(set.what){ const d = .1, far = r6(gap / d); add("what", "Nearly the same", `Change the bottom line’s gradient by just 0.1, to ${vs(r6(m.v + .1))}.`, { dur:1400, ask:{ q:"Will the two lines meet now?", ok:"y", opts:[["y", "Yes, somewhere"], ["n", "No, they still look parallel"]], why:{ y:`Yes: the gap of ${vs(gap)} gets 0.1 smaller for every 1 across. ${vs(gap)} ÷ 0.1 = ${vs(far)}, so they meet at ${x_} = ${vs(far)}.`, n:`They do look it, but the gap of ${vs(gap)} gets 0.1 smaller for every 1 across. They meet at ${x_} = ${vs(far)}. Check the gradients, not the picture.` } }, w:[SENT(`Not parallel unless the gradients are exactly the same.`, { gate:"what" })] }); }
+    add("live", "Explore", `Drag the points on the purple line. When do the lines never meet? Where do they meet when they aren’t parallel?`, { side:twoCard, sideKey:"live" });
+  }
+  const gapXs = R => { const a = [-3, -1, 2, 4]; return a; };
+
+  /* ---------------- tab 5: perpendicular ---------------- */
+  function stepsPerp(add, q, R, set){
+    const { A, B } = R, m = A.m, m2 = B.m, d = m.d, n = Math.abs(m.n), wA = m.n < 0 ? "down" : "up", wB = m2.n < 0 ? "down" : "up", one = Math.abs(m.v) === 1;
+    add("tri", "A triangle on the line", `From ${PT(R.P)}: ${vs(d)} across, ${vs(n)} ${wA}. So the gradient is ${ratT(m)}.`, { dur:1900, say:`${m_}₁ = ${O(ratH(m))}`, w:[{ h:eqH(A) }, { h:`${m_}₁ = ${O(ratH(m))}` }] });
+    const opt = uniq([["a", m2], ["r", rat(-m2.n, m2.d)], ["n", rat(-m.n, m.d)], ["s", m]].map(([k, r]) => [k, ratH(r)])), W = Object.fromEntries(opt);
+    if(set.pred) add("pred", "Now a quarter turn", `Turn the line, and its triangle, a quarter turn about ${PT(R.P)}. Which way will the triangle’s sides go?`, { ask:{ q:"What will the new gradient be?", hold:true, ok:"a", opts:shufBy({ tab:5, m:m.v, c:A.c.v }, opt) } });
+    add("turn", "Turn it", "", { dur:3000, lin:.04, tipNow:() => `What went across now goes up, and what went ${wA} now goes ${m.n < 0 ? "across to the right" : "across to the left"}. So the new line goes ${wB} ${vs(d)} for every ${vs(n)} across.${verdict("pred", W, "a")}`, say:`${m_}₂ = ${PU(ratH(m2))}`, w:[{ h:`${m_}₂ = ${PU(ratH(m2))}` }] });
+    add("mult", "Multiply the gradients", one ? `Each one is the other turned upside down, with the sign changed. For 1 and −1, upside down looks the same.` : `The rise and the run swap places, and one of them changes sign. So the two fractions cancel, and what is left is −1.`, { say:`${ratH(m)} × ${m2.n < 0 ? `(${ratH(m2)})` : ratH(m2)} = ${GR("−1")}`, w:[{ h:`${m_}₁ × ${m_}₂ = ${ratH(m)} × ${m2.n < 0 ? `(${ratH(m2)})` : ratH(m2)} = −1`, ans:true }, SENT("Perpendicular lines: the product of the gradients is −1.")] });
+    if(set.what) add("what", "One pair is different", `A level line and an upright line are perpendicular too.`, { dur:1500, ask:{ q:"Is the product of their gradients −1?", ok:"n", opts:[["y", "Yes, for every pair"], ["n", "No, not for this pair"]], why:{ n:`Right: the upright line has no gradient, so there is nothing to multiply. The rule is for every other pair.`, y:`The level line has a gradient of 0, but the upright line’s gradient is undefined. There is nothing to multiply.` } } });
+    add("live", "Explore", `Drag the end of either line to turn them both. What happens to the two gradients? What stays the same?`, { side:perpCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: parallel, perpendicular or neither? ---------------- */
+  const KIND = { par:"parallel", perp:"perpendicular", no:"neither" };
+  function stepsKind(add, q, R, set){
+    const { A, B, p, ok } = R, ea = eqH(A), eb = eqH(B, { flip:q.flipB }), mm = `${ratH(A.m)} × ${B.m.n < 0 ? `(${ratH(B.m)})` : ratH(B.m)}`;
+    add("pred", "What do you think?", `No graph yet. Which part of each equation do you need?`, { ask:{ q:"Parallel, perpendicular or neither?", hold:true, ok, opts:[["par", "Parallel"], ["perp", "Perpendicular"], ["no", "Neither"]] }, w:[{ h:ea }, { h:eb }] });
+    add("grad", "Read the gradients", q.flipB ? `The gradient is the number with ${x_}, wherever it is written.` : `The gradient is the number with ${x_}. The starts don’t matter here.`, { say:`${m_}₁ = ${O(ratH(A.m))}<br>${m_}₂ = ${PU(ratH(B.m))}`, w:[{ h:`${m_}₁ = ${O(ratH(A.m))}, &nbsp;${m_}₂ = ${PU(ratH(B.m))}` }] });
+    const why = ok === "par" ? "The gradients are the same, so the lines are parallel." : ok === "perp" ? "The product is −1, so the lines are perpendicular." : q.t === "flipped" ? "One is the other turned upside down, but the sign has to change as well." : q.t === "minus" ? "Only the sign has changed. One also has to be the other turned upside down." : "The gradients aren’t the same, and their product isn’t −1.";
+    add("test", "Test them", "", { tipNow:() => `${why}${verdict("pred", KIND, ok)}`, say:ok === "par" ? "The same gradient" : `${mm} = ${ok === "perp" ? GR("−1") : `<b class="cM">${ratT(rat(r6(A.m.n * B.m.n), A.m.d * B.m.d))}</b>`}`, w:[{ h:ok === "par" ? `${m_}₁ = ${m_}₂` : `${m_}₁ × ${m_}₂ = ${mm} = ${ratH(rat(r6(A.m.n * B.m.n), A.m.d * B.m.d))}` }, SENT(cap(KIND[ok]) + (ok === "no" ? ": they meet, but not at a right angle." : "."), { ans:true })] });
+    add("see", "See them on the graph", ok === "par" ? `They go ${ups(A.m.n)} side by side and never meet.` : ok === "perp" ? "They meet at a right angle." : "They meet, but not at a right angle.", { dur:2000, say:cap(KIND[ok]) });
+    add("live", "Explore", `Drag the points on the purple line. Make it parallel to the other line. Then make it perpendicular.`, { side:twoCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: find the equation ---------------- */
+  function stepsEqn(add, q, R, set){
+    const { A, B } = R, par = q.rel === "par", rel = par ? "parallel" : "perpendicular", [x, y] = q.P, m = B.m, c = B.c.v, k = Math.abs(x) / m.d, inv = rat(-A.m.d, A.m.n);
+    add("see", "What we know", `The new line is ${rel} to ${eqH(A)} and goes through P${PT(q.P)}. A line needs a step and a start.`, { dur:1500, say:`${cap(rel)} to ${eqH(A)}, through P${PT(q.P)}`, w:[{ h:eqH(A), until:"start" }] });
+    add("grad", "The step", par ? "Parallel lines have the same gradient." : "Perpendicular: the rise and the run swap places, and one of them changes sign.", { ask:{ q:"What is the new line’s gradient?", ok:"a", opts:shufBy({ tab:5, m:m.v, c:A.c.v, v:x }, uniq([["a", m], ["o", par ? inv : A.m], ["r", par ? rat(-A.m.n, A.m.d) : rat(A.m.d, A.m.n)], ["z", par ? rat(A.m.d, A.m.n) : rat(-A.m.n, A.m.d)]].map(([k, r]) => [k, ratH(r)]))), why:{ a:par ? `Yes: the same as ${eqH(A)}.` : `Yes: ${ratH(A.m)} × ${m.n < 0 ? `(${ratH(m)})` : ratH(m)} = −1.`, o:par ? "That would be perpendicular." : "That would be parallel.", r:par ? `Then one line would go up and the other down.` : `Turned upside down, yes, but the sign has to change too. The product has to be −1.`, z:par ? "Parallel lines have the same gradient. There is nothing to turn upside down." : "Only the sign has changed. Turn it upside down as well." } }, w:[{ h:`${m_} = ${O(ratH(m))}`, gate:"grad" }] });
+    add("start", "The start", `From P, step back to the y-axis: ${vs(Math.abs(x))} ${x > 0 ? "back" : "across"} is ${k === 1 ? "one step" : `${vs(k)} steps`} of ${vs(m.d)} across and ${vs(Math.abs(m.n))} ${(m.n < 0) === (x > 0) ? "up" : "down"}.`, { dur:2400, ask:{ q:"Where does the new line cross the <span class=\"nw\">y-axis</span>?", ok:"a", opts:shufBy({ tab:5, m:m.v, c, v:y }, uniq([["a", vs(c)], ["y", vs(y)], ["w", vs(r6(y + m.v * x))]].concat(r6(y + m.v * x) === y ? [["b", vs(A.c.v)]] : []))), why:{ a:`Yes: ${c_} = ${vs(c)}.`, y:`That is P’s height. The start is where ${x_} = 0.`, w:`Check the direction: going ${x > 0 ? "back to the left" : "across to the right"}, does this line go up or down?`, b:"That is where the first line crosses." } }, w:[{ h:`${vs(y)} = ${m.n < 0 ? MINUS : ""}${Math.abs(m.v) === 1 ? "" : numH(m) + " × "}${Math.abs(m.v) === 1 && m.n > 0 ? vs(x) : neg(x)} + ${c_}`, gate:"start" }, { h:`${vs(y)} = ${vs(r6(m.v * x))} + ${c_}`, gate:"start" }, { h:`${c_} = ${BL(vs(c))}`, gate:"start" }] });
+    add("eq", "Put them together", `Check with P: ${subH(B, x)} = ${vs(y)} ✓`, { dur:1700, say:eqH(B, { col:true }), w:[{ h:eqH(B, { col:true }), ans:true }] });
+    add("live", "Explore", `Drag P. The new line has to stay ${rel}. What changes in its equation, and what doesn’t?`, { side:eqnCard, sideKey:"live" });
+  }
+
+  /* =====================================================================
+     THE PLANE: the chart (tab 1), and straight lines (tabs 3, 4 and 5)
+     ===================================================================== */
+  const CA = COL.tealD, CB = COL.times, CS = COL.start, CO = COL.step, CG = COL.ans;
+  const liveOn = () => !!(S.q && atRest() && ST[S.step] && ST[S.step].sideKey === "live"), spotOn = () => !!(S.q && atRest() && ST[S.step] && ST[S.step].spot);
+  const ROAM = { x0:-7.6, x1:7.6, y0:-6.3, y1:6.5 }, lw = () => Math.max(3.4, G.u * .23);
+  const isDnl = q => q.tab === 2 || q.kind === "temp", isStory = q => q.kind === "up" || q.kind === "down";
+  function winFor(k){
+    const q = S.q, id = idAt(k);
+    if(q.kind === "chart"){
+      if(["eq", "what"].includes(id)) return q.op === "sum" || q.op === "prod" ? { x0:-4.5, x1:12.6, y0:-4.2, y1:11.4 } : { x0:-7, x1:8.5, y0:-5.6, y1:9.4 };
+      const W = op => ({ x0:-1.45, x1:op === "prod" ? 12.7 : 10.7, y0:-1.4, y1:TOPY(op) + 1.25, ax:0, ay:0 });
+      if(id === "live"){ const L = S.live, z = L ? L.z : 0, a = W(L ? L.op : q.op), b = { x0:-7, x1:12, y0:-5.6, y1:9.6 }; return z <= 0 ? a : z >= 1 ? b : Object.assign(mixW(a, b, z), { ax:lerp(0, .5, z), ay:lerp(0, .5, z) }); }
+      return W(q.op);
+    }
+    if(q.kind === "table" && id !== "live") return winOf(S.R.rows, { pad:1.4, min:[9, 8] });
+    if(q.kind === "plain" && id === "xint" && Math.abs(S.R.xi) > 7){ const c = Math.max(Math.abs(S.R.xi) * 1.15 + 1, Math.abs(q.L.c.v) + 1.5); return { x0:-c, x1:c, y0:-c * .8, y1:c * .8 }; }
+    if(q.kind === "eqn" && S.R.X && Math.abs(S.R.B.c.v) > 6) return Object.assign({}, ROAM, { y0:Math.min(-6.3, S.R.B.c.v - 1.2), y1:Math.max(6.5, S.R.B.c.v + 1.2) });
+    if((q.L || q.A) && [q.L, q.A, q.B, S.R.B].some(l => l && !l.k && Math.abs(l.c.v) > 6)){ const c = Math.max(...[q.L, q.A, q.B, S.R.B].map(l => l && !l.k ? Math.abs(l.c.v) : 0)) + 1.5; return { x0:-c, x1:c, y0:-c, y1:c }; }
+    return ROAM;
+  }
+  function planeNow(k){
+    const at = j => planeF(boxAt(j), winFor(j)); let F = at(k);
+    if(G.e < 1 && k > 0){ const A = at(k - 1); if(Math.abs(A.x0 - F.x0) + Math.abs(A.x1 - F.x1) + Math.abs(A.y0 - F.y0) + Math.abs(A.y1 - F.y1) + Math.abs(A.h - F.h) + Math.abs(A.y - F.y) > .01) F = planeMix(A, F, ST[k].lin ? ease(seg(G.e, 0, .12)) : ease(seg(G.e, 0, .7))); }
+    G.rc = { x0:F.x + 1, x1:F.R - 1, y0:F.y + 1, y1:F.B - 1 }; return F;
+  }
+  function planeAt(k){ const e = G.e; G.e = 1; const F = isDnl(S.q) ? dnlF(k) : isStory(S.q) ? storyF(k) : planeNow(k); G.e = e; return F; }
+
+  /* ---------------- tab 1: a number at every point ---------------- */
+  const QF = v => { if(!isFinite(v)) return ""; const r = rat(Math.round(v * 60), 60), t = r.d === 1 ? vs(r.n) : r.d <= 4 && r.n < 120 ? ratT(r) : ""; return t; };
+  function numsOf(F, op, o){
+    o = o || {}; const s = F.s, fs = clamp(s * .42, 7.5, G.u * 1.1), f = OPS[op].f, x0 = Math.max(Math.ceil(F.x0 + .3), o.pos ? 0 : -99), x1 = Math.floor(F.x1 - .3), y0 = Math.max(Math.ceil(F.y0 + .3), o.pos ? 0 : -99), y1 = Math.floor(F.y1 - .3), skip = o.skip || (() => false); let h = "";
+    const on = (x, y) => (x === 0 || y === 0) ? `<circle cx="${f1(F.X(x))}" cy="${f1(F.Y(y))}" r="${f1(s * .4)}" fill="#fff"/>` : "";
+    for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++){ if(skip(x, y)) continue; const t = op === "quo" ? QF(f(x, y)) : vs(f(x, y)), a = o.t == null ? 1 : seg(o.t, (x + y) / 32, (x + y) / 32 + .16); if(!t || a <= 0) continue; h += on(x, y) + `<text x="${f1(F.X(x))}" y="${f1(F.Y(y) + fs * .35)}" font-size="${f1(fs * (t.length > 2 ? .84 : 1))}" text-anchor="middle" class="mt halo" fill="${COL.muted}"${a < 1 ? ` opacity="${a.toFixed(2)}"` : ""}>${t}</text>`; }
+    return rawS("cnum", h, { o:o.o == null ? 1 : o.o, z:1 });
+  }
+  /* the numbers along the bottom and up the side, in a strip like the edges of a times table chart */
+  function edgeS(sp, F, o){
+    const s = F.s, fs = clamp(s * .44, 8, G.u * 1.12), a = F.X(-1.28), b = F.X(-.56), c = F.Y(-.56), d = F.Y(-1.24), z = G.u * .3, X = [], Y = [], T = (x, y, t, it) => `<text x="${f1(x)}" y="${f1(y + fs * .35)}" font-size="${f1(it ? fs * 1.15 : fs)}" text-anchor="middle" class="mt${it ? " it" : ""}" fill="#1e3a8a">${t}</text>`, tp = F.Y(Math.floor(F.y1 - .3)) , rt = Math.floor(F.x1 - .35);
+    for(let x = 0; x <= rt; x++) X.push(x === rt ? T(F.X(x), (c + d) / 2, "x", true) : T(F.X(x), (c + d) / 2, x)); const top = Math.floor(F.y1 - .35); for(let y = 0; y <= top; y++) Y.push(y === top ? T((a + b) / 2, F.Y(y), "y", true) : T((a + b) / 2, F.Y(y), y));
+    sp.push(rawS("edge", `<rect x="${f1(a)}" y="${f1(F.y + z)}" width="${f1(b - a)}" height="${f1(d - F.y - z)}" rx="${f1(z)}" fill="#e0e7ff"/><rect x="${f1(a)}" y="${f1(c)}" width="${f1(F.R - a - z)}" height="${f1(d - c)}" rx="${f1(z)}" fill="#e0e7ff"/>${X.join("")}${Y.join("")}`, { z:1, o:o == null ? 1 : o }));
+  }
+  /* a point that says the number we are looking for */
+  function hitS(sp, F, p, t, o){ o = o || {}; const r = clamp(F.s * .42, 7, G.u * .95), P = F.P(p), k = "hit" + p[0] + "_" + p[1], c = o.c || CG; sp.push(rawS(k, `<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="${f1(r)}" fill="${c}" stroke="#fff" stroke-width="1.6"/><text x="${f1(P[0])}" y="${f1(P[1] + r * .38)}" font-size="${f1(r * (t.length > 2 ? .84 : 1.06))}" text-anchor="middle" class="mt" fill="#fff">${t}</text>`, { z:3, o:o.o == null ? 1 : o.o })); }
+  /* the curve x × y = v, only the part on the plane */
+  function curveS(sp, key, F, v, c, o){
+    o = o || {}; const p = 4, seg1 = s => { const P = []; for(let i = 0; i <= 90; i++){ const x = s * Math.exp(lerp(Math.log(Math.max(.04, v / 60)), Math.log(60), i / 90)), Q = F.P([x, v / x]); if(Q[0] > F.x + p && Q[0] < F.R - p && Q[1] > F.y + p && Q[1] < F.B - p) P.push(Q); } return P; };
+    [1, -1].forEach((s, i) => { const P = seg1(s), n = o.t == null ? P.length : Math.max(2, Math.ceil(P.length * o.t)); if(P.length > 1) sp.push(plS(key + (i ? "n" : ""), P.slice(0, n), c, { sw:o.sw || lw(), z:2, dash:o.dash, soft:true, o:o.o == null ? 1 : o.o })); });
+  }
+  function ruleS(sp, key, F, op, v, c, o){ if(op === "prod") curveS(sp, key, F, v, c, o); else lineS(sp, key, F, OPS[op].L(v), c, o); }
+  const ruleT = (op, v) => op === "prod" ? `~x~~y~ = ${vs(v)}` : eqT(OPS[op].L(v), {});
+  function labRule(sp, key, F, op, v, c, o){
+    if(op !== "prod"){ eqLabS(sp, key, F, OPS[op].L(v), ruleT(op, v), c, o); return; }
+    const fs = G.u * 1.02, h = ruleT(op, v), w = txW(h, fs), C = [1.12, 1.5, .8, 1.9].map(z => { const x = Math.sqrt(v) * z, P = F.P([x, v / x]); return { x:P[0] + w / 2 + G.u * .5, y:P[1] - G.u * .3, pen:0 }; }); sp.push(txS(key, C[0].x, C[0].y, h, Object.assign({ fs, c, pri:5, alts:C.slice(1), z:3 }, (o || {}).fx || {})));
+  }
+  function sceneChart(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", v = S.votes[id], V = vs(q.v), op = q.op, H = R.hits.filter(p => p[0] < F.x1 - .2 && p[1] < F.y1 - .2), isH = (x, y) => Math.abs(OPS[op].f(x, y) - q.v) < 1e-9, get = (S.votes.find || {}).got || [];
+    const zz = live ? (S.live || needLive()).z : 0, ch = live ? zz < 1 : ["card", "chart", "pred", "find", "all", "step"].includes(id); planeS(sp, F, ch ? { nums:zz > .5, names:zz > .5 } : {}); if(ch) edgeS(sp, F, 1 - seg(zz, 0, .5));
+    if(id === "card"){ sp.push(numsOf(F, op, { pos:true })); return sp; }
+    if(id === "chart"){
+      sp.push(numsOf(F, op, { pos:true, t:e >= 1 ? null : seg(e, 0, .72) * 1.2 })); const t = seg(e, .7, 1);
+      if(t > 0){ const a = F.P([0, 0]), b = F.P([3, 0]), c = F.P([3, 4]), r = clamp(F.s * .5, 8, u * 1.1), fx = { fi:[0, .01], soft:true }; sp.push(plS("w34", t < .5 ? [a, lerp2(a, b, t * 2)] : [a, b, lerp2(b, c, t * 2 - 1)], CB, Object.assign({ sw:Math.max(2.6, u * .17), dash:"6 5", z:2 }, fx))); if(t >= 1) sp.push(Object.assign({ t:"cir", k:"c34", x:c[0], y:c[1], r, c:CB, sw:3, z:3, o:1 }, { fi:[0, .01] })); }
+      return sp;
+    }
+    if(id === "pred"){ sp.push(numsOf(F, op, { pos:true })); return sp; }
+    if(id === "find"){
+      sp.push(numsOf(F, op, { pos:true, skip:(x, y) => get.some(p => p[0] === x && p[1] === y) })); get.forEach(p => hitS(sp, F, p, V)); const w = S.votes.find && S.votes.find.last;
+      if(w && !isH(w[0], w[1])){ const P = F.P(w), r = clamp(F.s * .46, 8, u); sp.push({ t:"cir", k:"miss", x:P[0], y:P[1], r, c:COL.red, sw:3, z:3, o:1 }); } return sp;
+    }
+    const dim = id === "all" ? .5 : id === "step" ? .3 : 0;
+    if(dim) sp.push(numsOf(F, op, { pos:true, skip:isH, o:dim }));
+    if(id === "all" || id === "step") H.forEach((p, i) => hitS(sp, F, p, V, id === "all" && !get.some(g => eqP(g, p)) ? { o:G.e < 1 ? seg(e, i / (H.length + 3), (i + 3) / (H.length + 3)) : 1 } : {}));
+    if(id === "step"){
+      const n = Math.min(H.length - 1, op === "quo" ? 4 : 5);
+      if(op === "x"){ for(let i = 0; i < n; i++){ const t = seg(e, i / n, (i + 1) / n), a = F.P([q.v, i]), b = F.P([q.v, i + 1]); if(t > 0) sp.push(Object.assign(plS("st" + i, [a, lerp2(a, b, t)], CO, { sw:Math.max(3, u * .2), z:2, soft:true }), { fi:[0, .01] })); } }
+      else if(op === "prod") for(let i = 0; i < n; i++){ const t = seg(e, i / n, (i + 1) / n); if(t <= 0) break; const a = H[i], b = H[i + 1], A = F.P(a), C = F.P([b[0], a[1]]), B = F.P(b), d = r6(b[1] - a[1]), fs = u * .92; sp.push(Object.assign(plS("st" + i, t < .5 ? [A, lerp2(A, C, t * 2)] : [A, C, lerp2(C, B, t * 2 - 1)], CO, { sw:Math.max(2.4, u * .16), z:2, soft:true }), { fi:[0, .01] })); if(t >= 1) sp.push(txS("stb" + i, C[0] + txW(vs(d), fs) / 2 + fs * .6, (C[1] + B[1]) / 2 + fs * .34, vs(d), { fs, c:CO, pri:6, alts:[{ x:C[0] + fs * .5, y:C[1] - fs * .5, pen:2 }] })); }
+      else stairS(sp, "st", F, R.L, H[0][0], n, { t:e, ay:signed(R.L.m.v), ax:"1", all:F.s > u * 1.7 && op !== "y" });
+      return sp;
+    }
+    if(id === "all") return sp;
+    const dots = o => H.forEach(p => sp.push(dotS("d" + p[0] + "_" + p[1], F.P(p), CG, u * .3, { z:3, o:o == null ? 1 : o })));
+    if(id === "join"){
+      dots(); const M = F.P(R.mid); if(v != null) ruleS(sp, "rule", F, op, q.v, CA, {});
+      ptS(sp, "mid", F, R.mid, { h:PT(R.mid), c:CB, off:op === "sum" || op === "prod" ? [1, -1] : op === "y" ? [0, -1] : [-1, -.4], r:u * .36 }); return sp;
+    }
+    if(id === "eq"){ dots(); ruleS(sp, "rule", F, op, q.v, CA, { t:e < 1 && IDX.join != null ? null : null }); labRule(sp, "lab", F, op, q.v, CA, {}); return sp; }
+    if(id === "what"){
+      const v2 = { sum:q.v - 3, diff:0, quo:q.v + 1, prod:q.v / 2, y:0, x:0 }[op]; ruleS(sp, "rule", F, op, q.v, v == null ? CA : COL.soft, {}); if(v == null) labRule(sp, "lab", F, op, q.v, CA, {});
+      else { ruleS(sp, "rule2", F, op, v2, CB, { sw:lw() * 1.15 }); if(op === "y" || op === "x") eqLabS(sp, "lab2", F, OPS[op].L(0), ruleT(op, 0), CB, { at:[.86, .16, .74, .26], side:op === "y" ? 1 : -1 }); else labRule(sp, "lab2", F, op, v2, CB, {}); }
+      return sp;
+    }
+    /* explore: any rule, any number */
+    const L = S.live || needLive(), at = isInt(L.v), no = 1 - seg(L.z, 0, .6), nm = no > 0;
+    if(nm) sp.push(numsOf(F, L.op, { pos:true, skip:(x, y) => at && Math.abs(OPS[L.op].f(x, y) - L.v) < 1e-9, o:.62 * no }));
+    if(L.op !== "prod" || L.v > 0) ruleS(sp, "rule", F, L.op, L.v, CA, { o:.9 });
+    else if(L.v === 0){ lineS(sp, "rule", F, LN(0, 0), CA, {}); lineS(sp, "rulen", F, UP(0), CA, {}); }
+    if(at){ const a = []; for(let x = Math.ceil(F.x0 + .3); x < F.x1 - .3; x++) for(let y = Math.ceil(F.y0 + .3); y < F.y1 - .3; y++) if(Math.abs(OPS[L.op].f(x, y) - L.v) < 1e-9) a.push([x, y]); const q1 = p => p[0] >= 0 && p[1] >= 0; if(nm) a.filter(q1).forEach(p => hitS(sp, F, p, vs(L.v))); else a.forEach(p => sp.push(dotS("d" + p[0] + "_" + p[1], F.P(p), CG, u * .28, { z:3 }))); if(!nm && !(L.op === "prod" && L.v <= 0)) labRule(sp, "lab", F, L.op, L.v, CA, {}); /* on the chart the equation is in the card, so nothing covers the numbers */ }
+    return sp;
+  }
+
+  /* ---------------- straight lines on the plane ---------------- */
+  const HR = () => clamp(G.u * .55, 9, 15);
+  /* where the orange handle of a line sits: a grid point (or the nearest thing to one) that is on the plane */
+  function pOf(m, c, px){ const ok = x => x !== 0 && Math.abs(x) <= 7 && Math.abs(c + m.v * x) <= 6 && isInt((m.n * x) / m.d); if(px != null && ok(px)) return [px, r6(c + m.v * px)]; for(const k of [1, 2, 3, 4, 5, 6, 7]) for(const s of [1, -1]) if(ok(k * m.d * s) && (m.d > 1 || k > 1 || Math.abs(m.v) > 2)) return [k * m.d * s, r6(c + m.v * k * m.d * s)]; for(const s of [1, -1]) if(ok(m.d * s)) return [m.d * s, r6(c + m.n * s)]; const x = Math.abs(m.v) > 0 ? clamp((c > 0 ? -1 : 1) * 3 / m.v, -6, 6) : 3; return [r6(x), r6(c + m.v * x)]; }
+  const liveL = () => { const L = needLive(); return { m:L.m, c:toR(L.c) }; };
+  /* the start on the y-axis, blue; o.h the words */
+  function startS(sp, F, c, o){ o = o || {}; ptS(sp, "S", F, [0, c], { h:o.h === false ? null : o.h || vs(c), c:CS, off:o.off || [-1, -.35], r:G.u * .4, o:o.o == null ? 1 : o.o, z:4, pri:7 }); }
+  /* one triangle of the step: d across, n up */
+  const stepTri = (sp, key, F, L, x0, o) => { const m = L.m, s = (o && o.s) || 1, a = [x0, yOf(L, x0)], b = [x0 + s * m.d, r6(yOf(L, x0) + s * m.n)], [p, r] = s > 0 ? [a, b] : [b, a]; triS(sp, key, F, p, r, Object.assign({ ax:vs(m.d), ay:vs(m.n), pri:6 }, o || {})); };
+  function handlesS(sp, F, L, px, c2){ const c = L.c.v, p = pOf(L.m, c, px); sp.push(hdlS("hc", F.P([0, c]), c2 || CS, HR()), hdlS("hp", F.P(p), c2 || CO, HR())); return p; }
+  function spotS(sp, F, key, p, ok, c){ if(!p) return; const P = F.P(p), u = G.u; sp.push({ t:"cir", k:key, x:P[0], y:P[1], r:u * .62, c:ok == null ? COL.unk : ok ? CG : COL.red, sw:3, z:4, o:1 }); if(ok != null) sp.push(txS(key + "t", P[0] + u * 1.15, P[1] - u * .5, ok ? "✓" : "✗", { cls:"ui", fs:u * 1.1, c:ok ? CG : COL.red, pri:2, z:4, alts:[{ x:P[0] - u * 1.15, y:P[1] - u * .5 }, { x:P[0] + u * 1.15, y:P[1] + u * 1.2 }] })); }
+  function sceneLine(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", v = S.votes[id]; planeS(sp, F);
+    if(q.kind === "plain"){
+      const L = q.L, c = L.c.v, B = R.base;
+      if(id === "card") { lineS(sp, "base", F, B, COL.soft, {}); return sp; }
+      if(id === "base"){ lineS(sp, "line", F, B, CA, { t:seg(e, .4, 1), from:0 }); stepTri(sp, "T", F, B, 0, { t:seg(e, 0, .6), s:1 }); eqLabS(sp, "lab", F, B, eqT(B, {}), CA, {}); return sp; }
+      if(id === "pred"){ lineS(sp, "line", F, B, CA, {}); stepTri(sp, "T", F, B, 0, { o:.5 }); eqLabS(sp, "lab", F, B, eqT(B, {}), CA, {}); return sp; }
+      if(id === "lift"){
+        const t = ease(seg(e, .12, .9)), N = { m:L.m, c:{ v:c * t } }; lineS(sp, "base", F, B, COL.faint, {}); lineS(sp, "line", F, N, CA, {}); const w = clamp(Math.abs(6 / (L.m.v || 1)), 1.5, 5), xs = [-1, -.5, 0, .5, 1].map(z => r6(Math.round(w * z)));
+        [...new Set(xs)].forEach((x, i) => { const a = F.P([x, L.m.v * x]), b = F.P([x, L.m.v * x + c * t]); if(Math.abs(L.m.v * x + c) < 6.4 && Math.abs(L.m.v * x) < 6.4 && dist(a, b) > u) sp.push(linS("up" + x, a, b, CS, { sw:Math.max(2.4, u * .15), z:3 })); });
+        if(t >= 1){ const a = F.P([0, 0]), b = F.P([0, c]), fs = u; sp.push(txS("upt", a[0] + u * 1.1, (a[1] + b[1]) / 2 + fs * .34, `${c < 0 ? MINUS : "+"}${vs(Math.abs(c))}`, { fs, c:CS, pri:7, alts:[{ x:a[0] - u * 1.1, y:(a[1] + b[1]) / 2 + fs * .34 }] })); eqLabS(sp, "labB", F, B, eqT(B, {}), COL.muted, { pri:3 }); eqLabS(sp, "lab", F, L, eqT(L, { flip:q.flip }), CA, {}); }
+        return sp;
+      }
+      if(live){ const l = liveL(), L0 = needLive(); lineS(sp, "base", F, L, COL.faint, { dash:"8 7", sw:lw() * .7 }); lineS(sp, "line", F, l, CA, {}); if(l.m.n) stepTri(sp, "T", F, l, 0, { s:pOf(l.m, l.c.v, L0.px)[0] > 0 ? 1 : -1, mark:false }); handlesS(sp, F, l, L0.px); eqLabS(sp, "lab", F, l, eqT(l, {}), CA, {}); return sp; }
+      lineS(sp, "line", F, L, CA, {}); eqLabS(sp, "lab", F, L, eqT(L, { flip:q.flip }), CA, {});
+      if(id === "start"){ startS(sp, F, c); stepTri(sp, "T", F, L, 0, { t:e, s:inWin([L.m.d, c + L.m.n]) ? 1 : -1 }); }
+      if(id === "xint"){ startS(sp, F, c); const xr = rat(-L.c.n * L.m.d, L.m.n * L.c.d); if(v != null) ptS(sp, "X", F, [R.xi, 0], { h:ratT(xr), c:CG, off:[L.m.v > 0 ? 1 : -1, .8], r:u * .4 }); else { const P = F.P([R.xi, 0]); sp.push(txS("Xq", P[0], P[1] - u * .9, "?", { fs:u * 1.3, c:COL.unk, pri:8, alts:[{ x:P[0] + u, y:P[1] + u * 1.5 }] }), { t:"cir", k:"Xc", x:P[0], y:P[1], r:u * .55, c:COL.unk, sw:3, z:3, o:1 }); } }
+      return sp;
+    }
+    if(q.kind === "read"){
+      const L = q.L, c = L.c.v; if(live) return lineLive(sp, F, k);
+      lineS(sp, "line", F, L, CA, {}); if(id === "card") return sp;
+      if(id === "start"){ if(v != null) startS(sp, F, c, { h:PT([0, c]) }); else { const P = F.P([0, c]); sp.push({ t:"cir", k:"Xc", x:P[0], y:P[1], r:u * .6, c:COL.unk, sw:3, z:3, o:seg(e, .4, .9) }); } return sp; }
+      startS(sp, F, c, id === "chk" ? { o:.6 } : {});
+      if(id === "step") stepTri(sp, "T", F, L, 0, { t:e, s:R.s }); if(id === "eq"){ stepTri(sp, "T", F, L, 0, { s:R.s }); if(v != null) eqLabS(sp, "lab", F, L, eqT(L, {}), CA, {}); }
+      if(id === "step") ptS(sp, "P2", F, R.P, { c:CO, r:u * .32, o:seg(e, .7, .9) });
+      if(id === "chk"){ eqLabS(sp, "lab", F, L, eqT(L, {}), CA, {}); chkS(sp, F, L, R.far, e); }
+      return sp;
+    }
+    if(q.kind === "draw"){
+      const L = q.L, c = L.c.v, a = S.votes.p1, b = S.votes.p2; if(live) return makeLive(sp, F, k); if(id === "card") return sp;
+      if(id === "p1"){ spotS(sp, F, "g1", a); return sp; } if(id === "p2"){ if(a && !eqP(a, [0, c])) spotS(sp, F, "g1", a); startS(sp, F, L.c.v); spotS(sp, F, "g2", b); return sp; }
+      if(id === "line"){ const s0 = seg(e, .05, .2); startS(sp, F, c, { o:s0 }); stepTri(sp, "T", F, L, 0, { t:seg(e, .2, .62), s:R.s }); ptS(sp, "P2", F, R.P, { c:CO, r:u * .32, o:seg(e, .58, .66) }); lineS(sp, "line", F, L, CA, { t:seg(e, .64, 1), from:0 }); if(a) spotS(sp, F, "g1", a, eqP(a, [0, c])); if(b) spotS(sp, F, "g2", b, b[0] !== 0 && Math.abs(yOf(L, b[0]) - b[1]) < 1e-9); return sp; }
+      lineS(sp, "line", F, L, CA, {}); startS(sp, F, c, { o:.6 }); eqLabS(sp, "lab", F, L, eqT(L, { flip:q.flip }), CA, {}); chkS(sp, F, L, R.far, e); return sp;
+    }
+    if(q.kind === "table"){
+      const L = q.L, rows = R.rows, n = rows.length; if(live) return lineLive(sp, F, k); if(id === "card") return sp;
+      const shown = id === "fill" ? e * n * 1.02 + .2 : 99;
+      rows.forEach((r, i) => { const t = clamp(shown - i, 0, 1); if(t <= 0) return; ptS(sp, "r" + i, F, r, { c:id === "zero" && v != null && r[0] === 0 ? CS : CA, r:u * (id === "zero" && v != null && r[0] === 0 ? .44 : .34), h:id === "fill" && (e >= 1 ? i === n - 1 : i === Math.floor(shown)) || id === "zero" && v != null && r[0] === 0 ? PT(r) : null, off:[L.m.v > 0 ? -1 : 1, -.4], o:e < 1 && id === "fill" ? seg(t, 0, .3) : 1 }); });
+      if(id === "same"){ rows.slice(1).forEach((r, i) => { const a = rows[i], t = seg(e, i / n, (i + 1) / n), A = F.P(a), C = F.P([r[0], a[1]]), B = F.P(r); if(t > 0) sp.push(Object.assign(plS("st" + i, t < .5 ? [A, lerp2(A, C, t * 2)] : [A, C, lerp2(C, B, t * 2 - 1)], CO, { sw:Math.max(2.4, u * .16), z:1, soft:true }), { fi:[0, .01] })); }); if(e >= 1){ const a = rows[n - 2], r = rows[n - 1], C = F.P([r[0], a[1]]), B = F.P(r), t = signed(r6(r[1] - a[1])), fs = u * .95; if(v != null) sp.push(txS("stb", C[0] + txW(t, fs) / 2 + fs * .4, (C[1] + B[1]) / 2 + fs * .34, t, { fs, c:CO, pri:7 })); sp.push(txS("sta", (F.P(a)[0] + C[0]) / 2, C[1] + (L.m.v > 0 ? fs * 1.05 : -fs * .45), vs(R.dx), { fs, c:CO, pri:6 })); } }
+      if(id === "join" || id === "what"){ lineS(sp, "line", F, L, CA, { t:id === "join" ? e : 1, from:0, z:1 }); eqLabS(sp, "lab", F, L, eqT(L, { flip:q.flip }), CA, {}); }
+      if(id === "what" && v != null){ const g = R.dx * 2, x0 = q.xs[1], D = r6(L.m.v * g); triS(sp, "T2", F, [x0, yOf(L, x0)], [x0 + g, yOf(L, x0 + g)], { ax:vs(g), ay:vs(D), c:CB, pri:8, mark:false }); }
+      return sp;
+    }
+    if(q.kind === "on"){
+      const L = q.L, Pq = live ? needLive().P : q.P, y = yOf(L, Pq[0]), on = Math.abs(Pq[1] - y) < 1e-9; if(id === "card" || id === "pred" || id === "sub"){ ptS(sp, "P", F, q.P, { h:PN("P", q.P), c:CB, off:[1, -1], r:u * .4 }); return sp; }
+      lineS(sp, "line", F, L, CA, { t:id === "see" ? seg(e, .05, .6) : 1, from:0 }); eqLabS(sp, "lab", F, L, eqT(L, { flip:q.flip }), CA, {});
+      if(!on && Math.abs(y) < 9){ const a = F.P([Pq[0], y]), b = F.P(Pq), t = id === "see" ? seg(e, .6, .95) : 1; if(t > 0 && a[1] > F.y && a[1] < F.B){ sp.push(Object.assign(linS("d", a, lerp2(a, b, t), CO, { sw:Math.max(2.8, u * .18), z:3 }), { fi:[0, .01] }), dotS("Q", a, CA, u * .3, { z:4, o:t })); const tx = ratT(rat(Math.abs(r6((Pq[1] - y) * L.m.d)), L.m.d)); sp.push(txS("dt", a[0] + u * .9, (a[1] + b[1]) / 2 + u * .34, tx, { fs:u, c:CO, pri:6, o:t, alts:[{ x:a[0] - u * .9, y:(a[1] + b[1]) / 2 + u * .34 }] })); } }
+      if(live){ (needLive().found || []).forEach((p, i) => sp.push(dotS("f" + p, F.P(p), CG, u * .28, { z:3 }))); sp.push(hdlS("hP", F.P(Pq), on ? CG : CB, HR())); const C = roundP(F.P(Pq), txW(PN("P", Pq), u * 1.02), u * 1.02, u * .7, [1, -1]); sp.push(txS("Pt", C[0].x, C[0].y, PN("P", Pq), { fs:u * 1.02, c:on ? CG : CB, pri:8, alts:C.slice(1), z:4 })); } else ptS(sp, "P", F, q.P, { h:PN("P", q.P), c:on ? CG : CB, off:[1, Pq[1] >= y ? -1 : 1], r:u * .4 });
+      return sp;
+    }
+    if(q.kind === "pick"){
+      const cs = ["#0f766e", "#6d28d9", "#be185d", "#1d4ed8"], c = q.L.c.v, m = q.L.m, pk = S.votes.pred, out = (l, i) => atS(k, "start") && l.L.c.v !== c || atS(k, "step") && l.t !== "ok";
+      if(k === S.step && id === "pred" && !G.card) G.hits = q.list.map((l, i) => ({ v:"ABCD"[i], pts:clipL(F, l.L, 6) })).filter(h => h.pts);
+      const ends = []; q.list.forEach((l, i) => { const gone = out(l, i), n = "ABCD"[i], sel = id === "pred" && pk === n; lineS(sp, "L" + i, F, l.L, cs[i], { o:gone ? .18 : 1, sw:lw() * (sel ? 1.6 : 1), pad:6 }); const E = clipL(F, l.L, 6); if(!E) return; const pt = [[E[1], E[0], .1], [E[0], E[1], .1], [E[1], E[0], .22], [E[0], E[1], .22]].map(([a, b, z]) => lerp2(a, b, z)).find(p => !ends.some(z => dist(p, z) < u * 2.4)) || E[1]; ends.push(pt); const r = u * .82; sp.push(rawS("n" + i, `<circle cx="${f1(pt[0])}" cy="${f1(pt[1])}" r="${f1(r)}" fill="${sel ? COL.unk : cs[i]}" stroke="#fff" stroke-width="2"/><text x="${f1(pt[0])}" y="${f1(pt[1] + r * .4)}" font-size="${f1(r * 1.15)}" text-anchor="middle" class="ui" fill="#fff">${n}</text>`, { z:4, o:gone && id !== "eq" ? .35 : 1, keep:{ x0:pt[0] - r, x1:pt[0] + r, y0:pt[1] - r, y1:pt[1] + r } })); });
+      if(atS(k, "start") && id !== "eq") startS(sp, F, c, { off:[-1, .2] }); if(id === "step") stepTri(sp, "T", F, q.L, 0, { t:e, s:inWin([m.d, c + m.n]) ? 1 : -1 }); return sp;
+    }
+    return sp;
+  }
+  /* a point of the line, checked: up from the x-axis to the line, then across */
+  function chkS(sp, F, L, p, e){ const u = G.u, { ax, ay } = axAt(F), X = F.X(p[0]), P = F.P(p), a = seg(e, .1, .5), s = { sw:Math.max(2.4, u * .15), dash:"5 5", z:2, soft:true, fi:[0, .01] }; if(a > 0) sp.push(plS("cu", [[X, ay], lerp2([X, ay], P, a)], CB, s)); chipS(sp, "cx", F, 0, p[0], vs(p[0]), CB, {}); ptS(sp, "C", F, p, { h:PT(p), c:CG, off:[L.m.v > 0 ? 1 : -1, .7], r:u * .4, o:seg(e, .5, .8) }); }
+  /* read it, and from a table: a line to make with two points */
+  function lineLive(sp, F){ const L0 = needLive(), l = liveL(), p = pOf(l.m, l.c.v, L0.px); lineS(sp, "line", F, l, CA, {}); if(l.m.n && !(S.q.kind === "table")) stepTri(sp, "T", F, l, 0, { s:p[0] > 0 ? 1 : -1, mark:false }); if(S.q.kind === "table") L0.xs.forEach((x, i) => { const y = yOf(l, x); if(Math.abs(y) <= 6.2) sp.push(dotS("t" + i, F.P([x, y]), CA, G.u * .3, { z:3 })); }); handlesS(sp, F, l, L0.px); if(!L0.hide) eqLabS(sp, "lab", F, l, eqT(l, {}), CA, {}); return sp; }
+  function makeLive(sp, F){ const L0 = needLive(), l = liveL(), p = pOf(l.m, l.c.v, L0.px), ok = sameL(l, L0.goal); lineS(sp, "line", F, l, ok ? CG : CA, { sw:lw() * (ok ? 1.25 : 1) }); if(l.m.n) stepTri(sp, "T", F, l, 0, { s:p[0] > 0 ? 1 : -1, mark:false }); handlesS(sp, F, l, L0.px); return sp; }
+
+  /* ---------------- two lines ---------------- */
+  /* the square in the corner where two lines cross at a right angle */
+  function cornerS(sp, F, P, m, o){ const a = F.P(P), v = unit2(a, F.P([P[0] + 1, P[1] + m])), n = [v[1], -v[0]], z = G.u * .8; sp.push(plS("ra", [[a[0] + v[0] * z, a[1] + v[1] * z], [a[0] + (v[0] + n[0]) * z, a[1] + (v[1] + n[1]) * z], [a[0] + n[0] * z, a[1] + n[1] * z]], CG, Object.assign({ sw:Math.max(2.4, G.u * .15), z:3, soft:true }, o || {}))); }
+  function scenePair(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", v = S.votes[id], A = R.A; planeS(sp, F);
+    const la = (o) => eqLabS(sp, "labA", F, A, eqT(A, {}), CA, Object.assign({ at:[.93, .84, .74, .1, .2, .62] }, o || {})), lb = (B, o) => eqLabS(sp, "labB", F, B, eqT(B, o || {}), CB, { at:[.1, .2, .3, .9, .8, .7], side:-1 });
+    if(q.kind === "perp") return scenePerp(sp, F, k);
+    if(q.kind === "kind" && ["card", "pred", "grad", "test"].includes(id)) return sp;
+    if(live && q.kind !== "eqn"){
+      const L0 = needLive(), l = liveL(); lineS(sp, "A", F, A, CA, {}); lineS(sp, "B", F, l, CB, {}); const X = crossOf(A, l), pr = r6(A.m.v * l.m.v); handlesS(sp, F, l, L0.px, CB); la(); lb(l);
+      if(X && !sameL(A, l)){ const P = F.P(X); if(P[0] > F.x + u && P[0] < F.R - u && P[1] > F.y + u && P[1] < F.B - u){ sp.push(dotS("X", P, Math.abs(pr + 1) < 1e-6 ? CG : COL.unk, u * .36, { z:4 })); if(Math.abs(pr + 1) < 1e-6) cornerS(sp, F, X, A.m.v); } } return sp;
+    }
+    if(q.kind === "par"){
+      const what = id === "what", B = what ? { m:rat(r6((R.B.m.v + .1) * 1000), 1000), c:R.B.c } : R.B; lineS(sp, "A", F, A, CA, {}); if(what) lineS(sp, "B0", F, R.B, COL.faint, { dash:"8 7", sw:lw() * .7 }); lineS(sp, "B", F, what && e < 1 ? { m:{ v:lerp(R.B.m.v, B.m.v, e) }, c:B.c } : B, CB, {});
+      if(id === "card") return sp; la(); if(!what) lb(B); else eqLabS(sp, "labB", F, B, `~y~ = ${vs(B.m.v)}~x~ ${B.c.v < 0 ? MINUS : "+"} ${vs(Math.abs(B.c.v))}`.replace(/ \+ 0$/, ""), CB, { at:[.1, .2, .3, .9, .8, .7], side:-1 });
+      if(id === "gap"){ const xs = gapXs(R).filter(x => Math.abs(yOf(A, x)) < 6.4 && Math.abs(yOf(B, x)) < 6.4); xs.forEach((x, i) => { const t = seg(e, i / (xs.length + .5), (i + 1) / (xs.length + .5)), a = F.P([x, yOf(B, x)]), b = F.P([x, yOf(A, x)]), fs = u * .95; if(t > 0) sp.push(Object.assign(linS("g" + i, a, lerp2(a, b, t), CG, { h0:true, sw:Math.max(2.8, u * .18), z:3 }), { fi:[0, .01] })); if(t >= 1) sp.push(txS("gt" + i, a[0] + u * .75, (a[1] + b[1]) / 2 + fs * .34, vs(R.gap), { fs, c:CG, pri:6, alts:[{ x:a[0] - u * .75, y:(a[1] + b[1]) / 2 + fs * .34 }, { x:a[0] + u * .75, y:(a[1] + b[1]) / 2 + fs * 1.3 }] })); }); }
+      if(id === "same"){ const x0 = triX(A), x1 = triX(B); stepTri(sp, "TA", F, A, x0, { t:seg(e, 0, .6) }); stepTri(sp, "TB", F, B, x1, { t:seg(e, .4, 1) }); }
+      return sp;
+    }
+    if(q.kind === "kind"){ const t = seg(e, 0, .5), z = seg(e, .4, .9); lineS(sp, "A", F, A, CA, { t, from:0 }); lineS(sp, "B", F, R.B, CB, { t:z, from:0 }); la(); lb(R.B, { flip:q.flipB }); if(R.X && R.ok === "perp") cornerS(sp, F, R.X, A.m.v, { o:seg(e, .85, 1) }); return sp; }
+    /* find the equation */
+    const Pq = live ? needLive().P : q.P, B = live ? eqnLive() : R.B, c = B.c.v; lineS(sp, "A", F, A, CA, {}); la();
+    if(live){ lineS(sp, "B", F, B, CB, {}); lb(B); if(Math.abs(c) < 6.4) startS(sp, F, c, {}); sp.push(hdlS("hP", F.P(Pq), CB, HR())); const C = roundP(F.P(Pq), txW(PN("P", Pq), u * 1.02), u * 1.02, u * .7, [1, -1]); sp.push(txS("Pt", C[0].x, C[0].y, PN("P", Pq), { fs:u * 1.02, c:CB, pri:8, alts:C.slice(1), z:4 })); if(q.rel === "perp"){ const X = crossOf(A, B); if(X) cornerS(sp, F, X, A.m.v); } return sp; }
+    ptS(sp, "P", F, q.P, { h:PN("P", q.P), c:CB, off:[q.P[0] > 0 ? 1 : -1, -1], r:u * .4 }); if(id === "card" || id === "see") return sp;
+    if(id === "grad"){ if(v != null) stepTri(sp, "TB", F, B, q.P[0], { t:1, c:CB, s:inWin([q.P[0] + B.m.d, q.P[1] + B.m.n]) ? 1 : -1 }); return sp; }
+    if(id === "start"){ const n = Math.round(Math.abs(q.P[0]) / B.m.d), dir = -Math.sign(q.P[0]); stairS(sp, "bk", F, B, q.P[0], n, { dx:dir * B.m.d, t:e, ax:vs(B.m.d), ay:vs(Math.abs(B.m.n)), on:0 }); if(v != null) startS(sp, F, c, {}); else { const S0 = F.P([0, c]); sp.push({ t:"cir", k:"Xc", x:S0[0], y:S0[1], r:u * .6, c:COL.unk, sw:3, z:3, o:seg(e, .85, 1) }); } return sp; }
+    startS(sp, F, c, {}); lineS(sp, "B", F, B, CB, { t:e, from:0 }); lb(B); if(q.rel === "perp" && R.X) cornerS(sp, F, R.X, A.m.v, { o:seg(e, .8, 1) }); return sp;
+  }
+  /* an x where a triangle of the step sits well inside the plane */
+  function triX(L){ const m = L.m, ok = [-1, 0, -2, 1, 2, -3, -4, 3, -5, 4].filter(x => Math.abs(yOf(L, x)) <= 5.6 && Math.abs(yOf(L, x) + m.n) <= 5.6 && x + m.d <= 7 && isInt(yOf(L, x))); return ok.length ? ok[0] : 0; }
+  function scenePerp(sp, F, k){
+    const q = S.q, R = S.R, id = idAt(k), u = G.u, e = G.e, live = id === "live", v = S.votes[id], { A, B, P } = R, m = A.m;
+    if(live){
+      const L = needLive(), [x, y] = L.v, up = [-y, x], a = [P[0] + x, P[1] + y], b = [P[0] + up[0], P[1] + up[1]], mk = (dx, dy) => dx === 0 ? UP(P[0]) : LN(rat(dy, dx), rat(P[1] * dx - dy * P[0], dx)), l1 = mk(x, y), l2 = mk(up[0], up[1]);
+      lineS(sp, "A", F, l1, CA, {}); lineS(sp, "B", F, l2, CB, {}); if(x && y){ triS(sp, "T1", F, x > 0 ? P : a, x > 0 ? a : P, { ax:vs(Math.abs(x)), ay:vs(x > 0 ? y : -y), c:CA, mark:false }); triS(sp, "T2", F, up[0] > 0 ? P : b, up[0] > 0 ? b : P, { ax:vs(Math.abs(up[0])), ay:vs(up[0] > 0 ? up[1] : -up[1]), c:CB, mark:false }); }
+      cornerS(sp, F, P, 0, { o:0 }); rightMark(sp, F, P, a, b, 1); sp.push(dotS("P", F.P(P), COL.ink, u * .32, { z:4 }), hdlS("ha", F.P(a), CA, HR()), hdlS("hb", F.P(b), CB, HR())); return sp;
+    }
+    lineS(sp, "A", F, A, CA, {}); if(id === "card") return sp; const d = m.d, n = m.n, C0 = [P[0] + d, P[1]], N0 = [P[0] + d, P[1] + n], rot = (p, t) => { const c = Math.cos(t), s = Math.sin(t), x = p[0] - P[0], y = p[1] - P[1]; return [P[0] + x * c - y * s, P[1] + x * s + y * c]; };
+    sp.push(dotS("P", F.P(P), COL.ink, u * .34, { z:4 })); triS(sp, "T1", F, P, N0, { ax:vs(d), ay:vs(n), t:id === "tri" ? e : 1, c:CO, o:atS(k, "what") ? .5 : 1 }); if(id === "tri" || id === "pred"){ eqLabS(sp, "labA", F, A, eqT(A, {}), CA, {}); return sp; }
+    if(id === "what"){ lineS(sp, "B", F, B, CB, { o:.35 }); if(v != null){ const Z = [P[0] - 4, P[1] < 0 ? P[1] - 3 : P[1] - 3].map(r6), z = [-4, clamp(P[1] > 0 ? -4 : 4, -5, 5)]; lineS(sp, "lev", F, LN(0, z[1]), CG, {}); lineS(sp, "upr", F, UP(z[0]), CG, {}); eqLabS(sp, "levt", F, LN(0, z[1]), eqT(LN(0, z[1]), {}), CG, { at:[.8, .7, .6, .9] }); eqLabS(sp, "uprt", F, UP(z[0]), eqT(UP(z[0]), {}), CG, { at:[.2, .8, .3, .7] }); rightMark(sp, F, z, [z[0] + 1, z[1]], [z[0], z[1] + 1], 1); } return sp; }
+    const t = id === "turn" ? ease(seg(e, .08, .92)) * Math.PI / 2 : Math.PI / 2, T = [P, rot(C0, t), rot(N0, t)], col = CB;
+    if(id === "turn" && t < Math.PI / 2 - 1e-6){ const a = F.P(P), dir = rot([P[0] + 1, P[1] + m.v], t), z = F.P(dir), w = unit2(a, z), L = Math.max(F.w, F.h) * 1.5, clip = segClip(F, [a[0] - w[0] * L, a[1] - w[1] * L], [a[0] + w[0] * L, a[1] + w[1] * L]); if(clip) sp.push(Object.assign(plS("B", clip, CB, { sw:lw(), z:2 }), { fi:[0, .01] })); }
+    else lineS(sp, "B", F, B, CB, {});
+    sp.push(Object.assign(pgS("T2f", T.map(p => F.P(p)), { fill:"rgba(109,40,217,.13)", c:CB, sw:Math.max(2.6, u * .17), z:2 }), { fi:[0, .02] }));
+    if(t >= Math.PI / 2 - 1e-6){ rightMark(sp, F, P, N0, rot(N0, t), id === "turn" ? .99 : 1); const M = lerp2(F.P(P), F.P(T[1]), .5), Q = lerp2(F.P(T[1]), F.P(T[2]), .5), fs = u * .98, r1 = n > 0 ? 1 : -1; sp.push(txS("t2a", M[0] + r1 * (txW(vs(d), fs) / 2 + fs * .45), M[1] + fs * .34, vs(d), { fs, c:CB, pri:7, alts:[{ x:M[0] - r1 * (txW(vs(d), fs) / 2 + fs * .45), y:M[1] + fs * .34, pen:3 }] }), txS("t2b", Q[0], Q[1] - fs * .45, vs(Math.abs(n)), { fs, c:CB, pri:7, alts:[{ x:Q[0], y:Q[1] + fs * 1.02, pen:3 }] })); eqLabS(sp, "labA", F, A, eqT(A, {}), CA, {}); eqLabS(sp, "labB", F, B, eqT(B, {}), CB, { at:[.9, .1, .8, .2, .7, .3] }); }
+    return sp;
+  }
+  function rightMark(sp, F, P, a, b, o){ const p = F.P(P), v = unit2(p, F.P(a)), w = unit2(p, F.P(b)), z = G.u * .8; sp.push(plS("rm", [[p[0] + v[0] * z, p[1] + v[1] * z], [p[0] + (v[0] + w[0]) * z, p[1] + (v[1] + w[1]) * z], [p[0] + w[0] * z, p[1] + w[1] * z]], CG, { sw:Math.max(2.4, G.u * .15), z:3, soft:true, o })); }
+  /* the part of a segment that is on the plane */
+  function segClip(F, A, B){ const p = 4, dx = B[0] - A[0], dy = B[1] - A[1]; let a = 0, b = 1; for(const [d, q, lo, hi] of [[dx, A[0], F.x + p, F.R - p], [dy, A[1], F.y + p, F.B - p]]){ if(Math.abs(d) < 1e-9){ if(q < lo || q > hi) return null; continue; } let s = (lo - q) / d, t = (hi - q) / d; if(s > t) [s, t] = [t, s]; a = Math.max(a, s); b = Math.min(b, t); } return a < b ? [[A[0] + dx * a, A[1] + dy * a], [A[0] + dx * b, A[1] + dy * b]] : null; }
+
+  /* =====================================================================
+     TWO NUMBER LINES THAT OPEN INTO A GRAPH (tab 2, and °C and °F)
+     The top line turns about its zero, from lying along the bottom one to standing up. A pair of numbers stays joined: straight up from the
+     bottom line and straight out from the top line meet in one point, and at every moment of the turn those points are in a straight line.
+     ===================================================================== */
+  /* what is on the lines: x from xa to xb, y = m x + c, a mark at every step of x */
+  function dnlP(k){
+    const q = S.q, R = S.R, id = idAt(k); if(q.kind === "temp"){ const live = id === "live"; return { m:1.8, c:32, xa:live ? -50 : id === "ints" ? -26 : -10, xb:40, dx:10, nx:"temperature in °C", ny:"temperature in °F", fy:v => vs(v), temp:true, live }; }
+    const L = id === "live" ? needLive() : null, m = L ? L.m : R.m, s = R.s; return { m, c:0, xa:0, xb:R.X, dx:R.one, nx:s ? unH(s.x) : "~x~", ny:s ? unH(s.y) : "~y~", fy:v => YV(s, v), s, M0:R.m };
+  }
+  /* the place and the size of everything at step k: the turn th (0 to 90), ux pixels for 1 across, r how much longer 1 up is drawn than it was, X0, Y0 the zero of the bottom line, gap between the lines */
+  function dnlRest(k, kb){   /* kb: another step whose place on the board to use */
+    const id = idAt(k), P = dnlP(k), B = boxAt(kb == null ? k : kb), u = G.u, sgn = P.m < 0 ? -1 : 1, up = atS(k, "swing"), ya = Math.min(P.m * P.xa + P.c, P.m * P.xb + P.c, 0), yb = Math.max(P.m * P.xa + P.c, P.m * P.xb + P.c, 0), nW = Math.max(...[ya, yb, P.m * P.dx + P.c, P.m * 2 + P.c, P.m * P.dx * 3 + P.c].map(v => txW(P.fy(r6(Math.round(v * 100) / 100)), u * .84)), ...(id === "live" && !P.temp ? Array.from({ length:Math.round(P.xb * 2) + 1 }, (_, i) => txW(P.fy(r6(P.m * i / 2)), u * .95)) : [])) + u * 1.1;
+    if(!up){ const pad = Math.max(nW * .5, u * 1.6), ux = Math.min((B.w - 2 * pad - u * 1.2) / (P.xb - P.xa), P.temp ? 99 : u * 7), W = ux * (P.xb - P.xa), gap = clamp(B.h * .24, u * 3.4, u * 7.5); return { th:0, ux, r:1, X0:B.x + (B.w - W) / 2 - P.xa * ux, Y0:B.y + B.h / 2 + sgn * gap / 2, gap }; }
+    const l = P.xa < 0 ? 0 : nW, t = u * 2.3, b = u * 3.1, w = B.w - l - u * 2, h = B.h - t - b, M = Math.abs(P.live || idAt(k) === "live" ? P.M0 || P.m : P.m), same = !P.s && !P.temp && (IDX.units == null || k >= IDX.units), H = yb - ya, kx = Math.max(P.xb, 0) - Math.min(P.xa, 0), r = same ? M : 1, per = r / M;
+    const HM = idAt(k) === "live" && !P.temp ? Math.abs(P.M0) * P.xb : H, ux = Math.min(w / kx, h / (HM * per), P.temp || same ? 999 : u * 5.4), W = ux * kx, Hp = ux * per * HM; return { th:90, ux, r, X0:B.x + l + (w - W) / 2 - Math.min(P.xa, 0) * ux + (P.xa < 0 ? u : 0), Y0:sgn > 0 ? B.y + t + (h + Hp) / 2 + (P.temp ? ya * ux * per : 0) : B.y + t + (h - Hp) / 2 + u * .6, gap:0 };
+  }
+  function dnlG(k){
+    const id = idAt(k); let g = dnlRest(k); const e = G.e;
+    if(id === "live"){ const L = needLive(), z = clamp(L.th / 90, 0, 1); if(z < 1){ const g0 = dnlRest(IDX.pair, k), ez = sinD(L.th); g = { th:L.th, ux:lerp(g0.ux * (dnlP(IDX.pair).xb - dnlP(IDX.pair).xa) / (dnlP(k).xb - dnlP(k).xa), g.ux, ez), r:1 + (g.r - 1) * (g.r > 1 ? z * z * z : ez * ez), X0:lerp(g0.X0, g.X0, ez), Y0:lerp(g0.Y0, g.Y0, ez), gap:g0.gap * (1 - ez) }; } }
+    if(e < 1 && k > 0 && (id !== "live" || S.live == null || S.live.th === 90)){ const a = dnlRest(k - 1), sw = id === "swing", t = ease(seg(e, 0, sw ? .46 : .8)), z = sw ? ease(seg(e, .12, .94)) : t; if(Math.abs(a.ux - g.ux) + Math.abs(a.X0 - g.X0) + Math.abs(a.Y0 - g.Y0) + Math.abs(a.th - g.th) > .02) g = { th:lerp(a.th, g.th, z), ux:lerp(a.ux, g.ux, t), r:lerp(a.r, g.r, z), X0:lerp(a.X0, g.X0, t), Y0:lerp(a.Y0, g.Y0, t), gap:a.gap * (1 - z) }; }
+    return g;
+  }
+  const cosD = a => a === 90 ? 0 : Math.cos(a * Math.PI / 180), sinD = a => Math.sin(a * Math.PI / 180);
+  /* the places of a pair: bot on the bottom line, top on the top line, pt where they meet */
+  function dnlAt(g, P){
+    const s = P.m < 0 ? -1 : 1, k = P.c / P.m, C = cosD(g.th), Z = sinD(g.th), Ox = -k * g.ux * C, Oy = g.gap;
+    return { s, O:[g.X0 + Ox, g.Y0 - s * Oy], dir:[C, -s * Z], out:[-Z, -s * C], along:x => { const D = (x + k) * g.r * g.ux; return [g.X0 + Ox + D * C, g.Y0 - s * (Oy + D * Z)]; }, bot:x => [g.X0 + x * g.ux, g.Y0], pt:x => [g.X0 + x * g.ux, g.Y0 - s * (Oy + (g.th < .5 ? 0 : g.ux * (x * (g.r - C) + k * (g.r - C * C)) / Z))] };
+  }
+  /* the graph as a plot, once the line is standing up */
+  function dnlF(k){ const P = dnlP(k), g = dnlG(k), M = Math.abs(P.m), sy = g.r * g.ux / (Math.abs(idAt(k) === "live" ? P.M0 || P.m : P.m)), xa = Math.min(P.xa, 0), a = P.m * P.xa + P.c, b = P.m * P.xb + P.c, ya = Math.min(a, b, 0), yb = Math.max(a, b, 0, idAt(k) === "live" && P.M0 > 0 ? P.M0 * P.xb : 0), F = plotF({ x:g.X0 + xa * g.ux, y:g.Y0 - yb * sy, w:(P.xb - xa) * g.ux, h:Math.max(1, (yb - ya) * sy) }, { x0:xa, x1:P.xb, y0:ya, y1:yb }); F.s = F.sx; return F; }
+  function sceneDnl(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, P = dnlP(k), v = S.votes[id], live = id === "live", L = live ? needLive() : null; G.rc = null;
+    const g = dnlG(k), A = dnlAt(g, P), st = g.th > 89.9, fs = u * .88, s = A.s, M0 = P.M0 || P.m, k0 = P.c / P.m;
+    /* in Explore the numbers up the side stay where they are when the step changes */
+    /* Mt: how much y there is in each 1 across, measured along the y line. Standing up it is the step the graph was drawn for, lying down it is the step now, so that every pair is opposite */
+    const free = live && !P.temp, Mt = free ? lerp(P.m, M0, sinD(g.th) ** 2) : P.m, odd = free && Math.abs(P.m - M0) > 1e-9, sy = g.r * g.ux / Math.abs(M0), yAt = y => A.along((y - P.c) / Mt);
+    const xs = []; for(let x = Math.ceil(P.xa / P.dx - 1e-9) * P.dx; x <= P.xb + 1e-9; x += P.dx) xs.push(r6(x));
+    const F = dnlF(k), on = x => id === "card" ? true : id === "pair" ? (q.kind === "temp" ? x === 0 : x === 0 || x === P.dx) : id === "more" ? (x === 0 || x === P.dx || x === R.big) : true, fx = { fi:[0, .01] };
+    /* light squares once it is a graph */
+    const go = live ? seg(g.th, 60, 90) : atS(k, "swing") ? (id === "swing" ? seg(g.th, 60, 90) : 1) : 0;
+    if(go > 0){ let m = ""; xs.forEach(x => { m += `M${f1(F.X(x))} ${f1(F.y)}V${f1(F.B)}`; }); const ys = P.temp ? ticks(F.y0, F.y1, 20) : xs.map(x => r6(M0 * x)); ys.forEach(y => { m += `M${f1(F.x)} ${f1(F.Y(y))}H${f1(F.R)}`; }); sp.push(rawS("sq", `<path d="${m}" stroke="${COL.grid}" stroke-width="1" fill="none"/>`, { z:0, o:go })); }
+    /* the two lines */
+    const xe = u * .9, b0 = A.bot(Math.min(P.xa, 0)), b1 = A.bot(P.xb), ln = (key, a, b, c, neg) => sp.push(linS(key, neg ? [a[0] - (b[0] - a[0]) / (dist(a, b) || 1) * xe, a[1] - (b[1] - a[1]) / (dist(a, b) || 1) * xe] : a, [b[0] + (b[0] - a[0]) / (dist(a, b) || 1) * xe, b[1] + (b[1] - a[1]) / (dist(a, b) || 1) * xe], c, { h0:!!neg, sw:Math.max(2.6, u * .17), z:2 }));
+    ln("lx", b0, b1, COL.line, P.xa < 0); const tA = P.temp ? A.along(lerp(P.xa, Math.min(P.xa, -P.c / P.m), seg(g.th, 72, 90))) : A.O, tB = A.along(P.xb); ln("ly", tA, tB, CA, P.temp);
+    /* links, points */
+    const pick = free ? xs.filter(x => Math.abs(P.m * x) <= Math.abs(Mt * P.xb) + 1e-9) : xs, dotR = seg(g.th, 4, 40), linkO = x => st && id !== "swing" && !live ? .3 : on(x) ? .85 : 0;
+    if(!(live && Math.abs(P.m) < 1e-9)) pick.forEach(x => {
+      const isOn = on(x) ? 1 : 0; if(!isOn) return; const a = A.bot(x), t = free ? yAt(P.m * x) : A.along(x), p = free ? mixPt(a, t, g.th) : A.pt(x), op = linkO(x), hi = id === "more" && x === R.big || id === "pair" && x === (q.kind === "temp" ? 0 : P.dx), new_ = (id === "pair" || id === "more") && hi ? seg(e, .3, .9) : 1;
+      const c = hi ? CO : CA; if(dist(a, p) > 1) sp.push(Object.assign(plS("k" + x, [a, lerp2(a, p, new_)], c, { sw:hi ? Math.max(2.6, u * .17) : 2, dash:"4 5", z:1, soft:true, o:op }), fx)); if(dist(t, p) > 1) sp.push(Object.assign(plS("t" + x, [t, p], c, { sw:hi ? Math.max(2.6, u * .17) : 2, dash:"4 5", z:1, soft:true, o:op }), fx));
+      if(dotR > 0) sp.push(dotS("p" + x, p, CA, u * .34 * dotR, { z:4, o:1 }));
+    });
+    /* numbers */
+    const every = xs.length * 1 > 0 ? Math.max(1, Math.ceil(Math.max(...xs.map(x => txW(vs(x), fs))) * 1.5 / (P.dx * g.ux))) : 1, yv = P.temp ? xs.map(x => r6(P.m * x + P.c)) : xs.map(x => r6(M0 * x)), yPx = Math.abs((P.temp ? P.m : M0) * P.dx) * sy * (P.temp ? 1 : 1), yw = Math.max(...yv.concat(odd ? xs.map(x => r6(P.m * x)) : []).map(y => txW(P.fy(y), fs))), eY = Math.max(1, Math.ceil(lerp(yw * 1.25, fs * 1.35, sinD(g.th)) / Math.max(1, yPx)));
+    const xSide = s > 0 ? u * 1.24 : -u * .55, tick = (key, p, n) => sp.push(lnS(key, [p[0] - n[0] * u * .26, p[1] - n[1] * u * .26], [p[0] + n[0] * u * .26, p[1] + n[1] * u * .26], COL.line, { sw:2, z:2, hide:null }));
+    const wide = P.temp && atS(k, "ints"); const tagX = x => id === "dbl" && (x === 2 || x === 4); xs.forEach((x, i) => { if(id === "ints" && x === -20 || tagX(x)) return; if(live && Math.abs(x - L.x) * g.ux < u * (1.5 + String(L.x).length * .22) + txW(vs(x), fs) / 2) return; const p = A.bot(x), off = P.temp && atS(k, "swing") && x === 0; tick("bx" + x, p, [0, 1]); if(Math.round(x / P.dx) % every === 0 && !(live && P.temp && L.x < 0 && x > 0 && Math.abs((P.m * L.x + P.c) * sy) < fs * 2.4 && x * g.ux < txW("−20.2", u) + u * 1.6) && !(id === "pair" && !on(x)) && !(id === "more" && !on(x))) sp.push(txS("bn" + x, p[0] + (off ? -u * .5 : 0), p[1] + xSide, vs(x), { fs, c:on(x) && ["pair", "more"].includes(id) && x !== 0 ? CO : COL.muted, own:true, fix:true, z:2, a:off ? "end" : "middle" })); });
+    const tagY = live ? r6(P.m * L.x + P.c) : null, mkP = live && !P.temp ? yAt(tagY) : null, mkW = mkP ? txW(P.fy(tagY), u * .95) : 0, nearMk = (p, w) => !!mkP && dist(p, mkP) < Math.min(((w + mkW) / 2 + u * .7) / Math.max(.01, cosD(g.th)), fs * 1.5 / Math.max(.01, sinD(g.th))), showY = wide ? ticks(Math.ceil(F.y0 / 20) * 20, F.y1, 20).concat([32]).filter((y, i, a) => a.indexOf(y) === i && !(y !== 32 && Math.abs(y - 32) < 13) && (y !== 0)) : yv;
+    /* a new step, lying down: its own numbers, one opposite each number below */
+    if(odd && g.th < 45) xs.forEach((x, i) => { const y = r6(P.m * x), p = yAt(y), w = txW(P.fy(y), fs), o = 1 - seg(g.th, 10, 40); if(x === 0 || i % eY !== 0 || nearMk(p, w) || Math.abs(x) > P.xb * Math.abs(Mt / P.m) + 1e-6) return; tick("uy" + x, p, A.out); sp[sp.length - 1].o = o; sp.push(txS("un" + x, p[0] + A.out[0] * (u * .5 + w / 2), p[1] + A.out[1] * u * .72 + lerp(s > 0 ? 0 : fs * .72, fs * .34, sinD(g.th)), P.fy(y), { fs, c:CO, own:true, fix:true, z:2, o })); });
+    showY.forEach((y, i) => {
+      if(live && P.temp && Math.abs(y - tagY) * sy < fs * 1.5 || !P.temp && tagX(xs[i])) return; const x = P.temp ? (y - P.c) / P.m : xs[i], flip = P.temp && x < 0 && g.th > 60, fo = !flip ? 1 : st ? (id === "swing" ? seg(e, .94, 1) : 1) : 1 - seg(g.th, 60, 75), sd = flip && st ? -1 : 1, p = P.temp ? A.along(x) : yAt(y), w = txW(P.fy(y), fs), yo2 = odd && y !== 0 ? seg(g.th, 45, 75) : 1, q0 = [p[0] + sd * A.out[0] * (u * .5 + w / 2), p[1] + A.out[1] * u * .72 + lerp(s > 0 ? 0 : fs * .72, fs * .34, sinD(g.th))]; if(nearMk(p, w) || !P.temp && y === 0 && st || yo2 <= 0 || odd && Math.abs(y / Mt) > P.xb + 1e-6) return; tick("ty" + y, p, A.out); if(yo2 < 1) sp[sp.length - 1].o = yo2;
+      const big = id === "more" && x === R.big, hid = (id === "pair" || id === "more") && !on(x); if(hid || (!P.temp && i % eY !== 0 && !big)) return; const ask = big && v == null, c = ask ? COL.unk : (P.temp && y === 32) ? CS : ["pair", "more"].includes(id) && y !== 0 && on(x) ? CO : COL.muted;
+      sp.push(txS("tn" + y, q0[0], q0[1], ask ? "?" : P.fy(y), { fs:ask ? fs * 1.5 : fs, c, own:true, fix:true, z:2, o:big && e < 1 ? seg(e, .7, 1) : fo * yo2 }));
+    });
+    /* names: along the lines, then where a graph has them */
+    const ts = Math.min(u * .92, 18), midB = A.bot(lerp(Math.min(P.xa, 0), P.xb, .5)), nX = wide ? "°C" : P.nx, nY = wide ? "°F" : P.ny, up = g.th > 30, midT = lerp2(tA, tB, .5), nw = txW(nY, ts, P.s || P.temp ? "ui" : "mt"), yN = up ? [Math.max(tB[0], nw / 2 + u * .5), s > 0 ? tB[1] - u * 1.25 : tB[1] + u * 2] : [midT[0], midT[1] - s * u * 1.9 + (s < 0 ? ts * .7 : 0)], yo = st ? 1 : up ? seg(g.th, 50, 72) : 1 - seg(g.th, 1, 14), nameO = { fs:P.s || P.temp ? ts : ts * 1.2, cls:P.s || P.temp ? "ui" : "mt", own:true, fix:true, z:2 };
+    const far = ["more", "every"].includes(id) ? u * 2.8 : 0; if(!up) yN[1] -= s * (far + (live ? u * .95 : 0));
+    if(s < 0 && st) yN[0] = Math.max(tB[0], txW(P.ny, ts, "ui") / 2 + u * .5);
+    sp.push(txS("nx", wide ? A.bot(P.xb)[0] + u * 1.2 : P.temp && atS(k, "swing") ? A.bot(P.xb)[0] - txW(nX, ts, "ui") / 2 : midB[0], midB[1] + (s > 0 ? u * 2.5 : live ? -u * 2.5 : -u * 1.75) + s * far - (wide ? u * 3.1 : 0), nX, Object.assign({ c:COL.line }, nameO)), txS("ny", yN[0], yN[1], nY, Object.assign({ c:CA, o:yo }, nameO)));
+    /* the first pair, and another: the same times on both lines */
+    const arc = (key, line, x0, x1, up, t, tx, c) => { const a = line(x0), b = line(x1), w = Math.abs(b[0] - a[0]), h = clamp(w * .28, u * 1.2, u * 2.4) * (up ? -1 : 1), n = 24, Q = []; for(let i = 0; i <= Math.round(n * t); i++){ const z = i / n; Q.push([lerp(a[0], b[0], z), a[1] + (up ? -1 : 1) * u * (up ? 1.75 : 1.75) * (s > 0 || true ? 1 : 1) + h * 4 * z * (1 - z) * .5]); } if(Q.length > 1) sp.push(Object.assign(plS(key, Q, c, { sw:Math.max(2.4, u * .15), z:3, soft:true }), fx)); if(t >= 1){ const z = Q[Q.length - 1], y = Q[Q.length - 3]; const an = Math.atan2(z[1] - y[1], z[0] - y[0]), hl = u * .5; sp.push(rawS(key + "h", `<path d="M${f1(z[0] + Math.cos(an) * hl * .4)} ${f1(z[1] + Math.sin(an) * hl * .4)}L${f1(z[0] - Math.cos(an - .5) * hl)} ${f1(z[1] - Math.sin(an - .5) * hl)}L${f1(z[0] - Math.cos(an + .5) * hl)} ${f1(z[1] - Math.sin(an + .5) * hl)}Z" fill="${c}"/>`, { z:3 }), txS(key + "t", (a[0] + b[0]) / 2, a[1] + (up ? -1 : 1) * u * 1.75 + h * .5 + (up ? -u * .45 : u * 1.05), tx, { fs:u * .95, c, own:true, fix:true, z:3 })); } };
+    if(id === "more"){ const ti = `× ${vs(R.big / P.dx)}`, upT = s > 0; arc("a1", A.bot, P.dx, R.big, !upT, seg(e, .05, .55), ti, CB); arc("a2", x => A.along(x), P.dx, R.big, upT, seg(e, .3, .85), ti, CB); }
+    if(id === "every"){ arc("a1", A.bot, 10, 20, false, seg(e, .05, .55), "+ 10", CO); arc("a2", x => A.along(x), 10, 20, true, seg(e, .35, .9), "+ 18", CO); }
+    if(live) dnlLive(sp, F, A, P, g, free ? yAt : null);
+    if(id === "card" || !st) return sp;
+    /* it is a graph now */
+    const Ln = P.temp ? R.L : live ? LN(rat(r6(P.m), 1), 0) : R.L, lt = id === "swing" ? 0 : 1; if(lt && id !== "swing") lineS(sp, "line", F, Ln, CA, { pad:-u * .3, z:3 });
+    if(id === "units") stairS(sp, "st", F, R.L, 0, 1, { dx:P.dx, t:seg(e, .7, 1), ax:vs(P.dx), ay:vs(r6(P.m * P.dx)) });
+    if(id === "step" && !P.temp) stairS(sp, "st", F, R.L, 0, Math.min(5, Math.round(P.xb / P.dx)), { dx:P.dx, t:e, ax:vs(P.dx), ay:signed(r6(P.m * P.dx)).replace("+", P.s && P.s.y.$ ? "+$" : "+"), all:true });
+    if(id === "step" && P.temp){ const S0 = F.P([0, 32]); sp.push(dotS("S", S0, CS, u * .42, { z:4 })); stairS(sp, "st", F, R.L, 0, 3, { dx:10, t:e, ax:"10", ay:"18", all:true }); }
+    if(id === "eq") eqLabS(sp, "lab", F, Ln, v == null ? "?" : q.kind === "temp" ? "~F~ = 1.8~C~ + 32" : P.m === 3.14 ? "~y~ = 3.14~x~" : eqT(Ln, {}), v == null ? COL.unk : CA, { at:[.72, .6, .5, .84], pri:6 });
+    if(id === "dbl"){ const x1 = 2, x2 = 4, pr = [x1, x2].filter(x => x <= P.xb), cs = [CO, CB]; pr.forEach((x, i) => { const a = seg(e, i * .4, i * .4 + .5); if(a <= 0) return; const p = F.P([x, r6(P.m * x)]), b = F.P([x, 0]), z = F.P([0, r6(P.m * x)]); sp.push(Object.assign(plS("db" + i, [b, p, z], cs[i], { sw:Math.max(2.6, u * .17), dash:"6 5", z:2, soft:true, o:a }), fx), dotS("dd" + i, p, cs[i], u * .42, { z:4, o:a })); [[vs(x), b[0], b[1] + xSide], [P.fy(r6(P.m * x)), z[0] - u * .5 - txW(P.fy(r6(P.m * x)), fs * 1.08) / 2, z[1] + fs * .34]].forEach(([t, X, Y], j) => sp.push(txS("dt" + i + j, X, Y, t, { fs:fs * 1.08, c:"#fff", bg:cs[i], own:true, fix:true, z:4, o:a }))); }); }
+    if(id === "ints"){ ptS(sp, "S", F, [0, 32], { c:CS, r:u * .42 }); const X = F.P([-160 / 9, 0]); sp.push(dotS("X", X, CG, u * .42, { z:4, o:seg(e, .4, .8) }), txS("Xt", X[0] - u * .2, X[1] + u * 1.5, "≈ −17.8", { fs:u * .95, c:CG, pri:8, o:seg(e, .4, .8), alts:[{ x:X[0] - u * 2, y:X[1] - u * .7 }] })); }
+    return sp;
+  }
+  /* where straight up from a and straight out from t meet, when the pair isn't opposite to begin with */
+  function mixPt(a, t, th){ const C = cosD(th), Z = sinD(th), s = S.R.m < 0 ? -1 : 1; return Z < .02 ? t : [a[0], t[1] + s * (a[0] - t[0]) / Z * C]; }
+  /* the purple pair in Explore: lying down it is a number on each line, standing up it is a point. The same pair at every moment of the turn */
+  function dnlLive(sp, F, A, P, g, yAt){
+    const u = G.u, L = needLive(), y = r6(P.m * L.x + P.c), b = A.bot(L.x), z = yAt ? yAt(y) : F.P([0, y]), p = yAt ? mixPt(b, z, g.th) : F.P([L.x, y]), t = P.temp ? vs(Math.round(y * 10) / 10) : P.fy(y), fs = u * .95, s = A.s, down = yAt && g.th < 4;
+    sp.push(plS("mk", down ? [b, z] : [b, p, z], CB, { sw:Math.max(2.6, u * .17), dash:"6 5", z:2, soft:true }), dotS("mp", p, CB, u * .42, { z:4 }));
+    if(Math.abs(L.x) > 1e-9 || P.temp || g.th < 45){ const w = txW(t, fs), sd = P.temp && L.x < 0 ? -1 : 1, O = yAt ? A.out : [-1, 0], lift = yAt ? u * .3 * (1 - sinD(g.th)) : 0; sp.push(txS("my", z[0] + sd * O[0] * (u * .5 + w / 2), z[1] + O[1] * (u * .72 + lift) + lerp(s > 0 ? 0 : fs * .72, fs * .34, yAt ? sinD(g.th) : 1), t, { fs, c:"#fff", bg:CB, own:true, fix:true, z:4 })); }
+    pillS(sp, "mx", b[0], b[1], vs(L.x), CB, s < 0); G.pill = { x:b[0], y:b[1] + (s > 0 ? u : -u) * .92 };
+  }
+  /* =====================================================================
+     A STORY WITH A START (tab 3): its graph, with a scale of its own for each quantity
+     ===================================================================== */
+  function storyWin(k){ const R = S.R, s = R.s, lo = Math.min(0, R.c + R.m * R.X), hi = Math.max(R.c, R.c + R.m * R.X); return { X:R.X, lo:lo < 0 ? lo * 1.04 : 0, hi:hi * (idAt(k) === "live" ? (R.m > 0 ? 1.45 : 1.35) : R.m > 0 ? 1.08 : 1.1) }; }
+  function storyF(k){
+    const at = j => { const B = boxAt(j), W = storyWin(j), u = G.u, fs = u * .82, st = stepFor(1 / (W.hi - W.lo) * (B.h - u * 5), fs * 1.75), l = Math.max(sideW(W.lo, W.hi, st, v => YV(S.R.s, v), fs) + u * 1.1, txW(YV(S.R.s, S.R.c), u * .92, "ui") + u * 1.6 + (idAt(j) === "live" ? HR() * .7 : 0)), F = plotF({ x:B.x + l, y:B.y + u * 2.3, w:B.w - l - u * 1.9, h:B.h - u * 2.3 - (W.lo < 0 ? u * 2.2 : u * 3) }, { x0:0, x1:W.X, y0:W.lo, y1:W.hi }); F.yl = st; F.s = F.sx; return F; }; let F = at(k);
+    if(G.e < 1 && k > 0){ const A = at(k - 1); if(Math.abs(A.x - F.x) + Math.abs(A.y - F.y) + Math.abs(A.w - F.w) + Math.abs(A.h - F.h) > .5){ const yl = F.yl; F = mixF(A, F, ease(seg(G.e, 0, .4))); F.yl = yl; F.s = F.sx; } }
+    G.rc = null; return F;
+  }
+  function sceneStory(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = storyF(k), s = R.s, v = S.votes[id], live = id === "live", { L, m, c, X, z } = R, n = Math.min(X, 10), gx = Math.max(1, stepFor(F.sx, txW("10", u * .82) * 1.6)), yl = F.yl, yg = STEPL.filter(t => t < yl && yl / t <= 5 && Math.abs(yl / t - Math.round(yl / t)) < 1e-6 && t * F.sy > 9).pop() || yl;
+    axesS(sp, F, { xg:1, yg:yl, xl:gx, yl, yf:w => YV(s, w), xt:unH(s.x), yt:unH(s.y), ytx:Math.max(u * .4, F.x - u * 2.6), key:"s" });
+    if(id === "card") return sp; const all = Array.from({ length:n + 1 }, (_, i) => i).filter(i => i <= X), P0 = F.P([0, c]);
+    if(id === "pred"){ return sp; }
+    const start = (o, h) => { ynumS(sp, F, c, YV(s, c), CS, { o:o == null ? 1 : o }); sp.push(dotS("S", P0, CS, u * .44, { z:4, o:o == null ? 1 : o })); };
+    if(live){
+      const l = liveL(), L0 = needLive(), hx = L0.hx, yv = yOf(l, hx); lineS(sp, "base", F, L, COL.faint, { dash:"8 7", sw:lw() * .7, pad:0, x1:z == null || s.below ? X : z }); const z1 = !s.below && l.m.n < 0 ? Math.min(X, -l.c.v / l.m.v) : X; lineS(sp, "line", F, l, CA, { pad:-2, x1:z1, o:s.joined ? 1 : .35, sw:s.joined ? lw() : lw() * .6 }); all.forEach(i => { const y = yOf(l, i); if(i && i <= z1 + 1e-9 && y >= F.y0 - 1e-9 && y <= F.y1 + 1e-9) sp.push(dotS("d" + i, F.P([i, y]), CA, u * (s.joined ? .2 : .32), { z:3 })); });
+      if(l.m.n) stairS(sp, "st", F, l, hx - 1 >= 1 ? hx - 1 : 0, 1, { ax:"1", ay:signed(l.m.v), pri:7 }); sp.push(txS("ynum", F.x - u * .66 - HR() * .7 - txW(YV(s, l.c.v), u * .86, "ui") / 2, F.Y(l.c.v) + u * .3, YV(s, l.c.v), { fs:u * .86, c:"#fff", bg:CS, own:true, fix:true, z:4, cls:"ui" }), hdlS("hc", F.P([0, l.c.v]), CS, HR()), hdlS("hp", F.P([hx, yv]), CO, HR())); return sp;
+    }
+    if(id === "start"){ start(seg(e, .1, .4)); return sp; }
+    start();
+    const ns = R.n, sees = z == null || live || id === "past" && v != null && s.below ? X : z, segL = (key, x0, x1, c1, o) => sp.push(plS(key, [F.P([x0, yOf(L, x0)]), F.P([x1, yOf(L, x1)])], c1, Object.assign({ sw:lw(), z:3 }, o)));
+    const shown = id === "step" ? e * ns : 99, faint = !s.joined;
+    all.forEach(i => { if(!i || i > sees + 1e-9) return; const t = id === "step" ? (i <= ns ? seg(shown, i - .15, i + .05) : 0) : 1; if(t > 0 && yOf(L, i) >= F.y0 - 1e-6) sp.push(dotS("d" + i, F.P([i, yOf(L, i)]), CA, u * .32, { z:3, o:t })); });
+    if(id === "step"){ stairS(sp, "st", F, L, 0, ns, { t:e, ax:"1", ay:(m < 0 ? MINUS : "+") + (s.y.$ ? "$" : "") + vs(Math.abs(m)), all:true }); return sp; }
+    const joined = id === "join" ? v != null : true; if(joined) segL("line", 0, z == null ? X : z, CA, { o:faint ? .35 : 1, sw:faint ? lw() * .6 : lw(), dash:faint ? "3 6" : null });
+    if(id === "past" && !(v != null && !s.below)) segL("on", z, X, v == null ? COL.unk : CA, { dash:v == null ? "3 7" : null, soft:v == null, o:v == null ? seg(e, .2, .7) : 1 });
+    if(id === "rule" && v != null) eqLabS(sp, "lab", F, L, eqT(L, {}), CA, { at:s.below ? [.28, .22, .35, .16] : [.6, .5, .7, .4, .8, .3] });
+    if(id === "lift"){ const t = ease(seg(e, .15, .9)), B = LN(L.m, 0), N = { m:L.m, c:{ v:c * t } }; lineS(sp, "base", F, B, COL.soft, { pad:-2 }); if(t < 1) lineS(sp, "mv", F, N, CS, { pad:-2, sw:lw() * .8 }); [1, Math.round(X / 2), X - 1].filter((x, i, a) => a.indexOf(x) === i).forEach(x => { const a = F.P([x, m * x]), b = F.P([x, m * x + c * t]); if(dist(a, b) > u * .6) sp.push(linS("up" + x, a, b, CS, { sw:Math.max(2.4, u * .15), z:3 })); }); if(t >= 1){ const x = Math.round(X / 2), a = F.P([x, m * x + c / 2]), tx = "+" + YV(s, c), fs = u * .95; sp.push(txS("upt", a[0] + txW(tx, fs) / 2 + u * .4, a[1] + fs * .34, tx, { fs, c:CS, pri:7, alts:[{ x:a[0] - txW(tx, fs) / 2 - u * .4, y:a[1] + fs * .34 }] })); eqLabS(sp, "labB", F, B, eqT(B, {}), COL.muted, { at:[.9, .8, .7, .6], side:-1, pri:4 }); } eqLabS(sp, "lab", F, L, eqT(L, {}), CA, { at:[.55, .45, .65, .35, .75] }); }
+    if(id === "dbl"){ const w = clamp(F.sx * .55, 8, u * 1.7); [R.a, 2 * R.a].forEach((x, i) => { const t = seg(e, i * .4, i * .4 + .55); if(t <= 0) return; const b = F.P([x, 0]), mid = F.P([x, c]), tp = F.P([x, c + m * x * t]), rect = (key, y0, y1, f) => sp.push(Object.assign(pgS(key, [[b[0] - w / 2, y0], [b[0] + w / 2, y0], [b[0] + w / 2, y1], [b[0] - w / 2, y1]], { fill:f, c:"#fff", sw:1.5, z:3 }), { fi:[0, .01] })); rect("bs" + i, b[1], mid[1], "#1e3a8a"); rect("bt" + i, mid[1], tp[1], "#f97316"); if(t >= 1){ const fs = u * .9, tx = YV(s, m * x), hide = i === 1 && v == null; if(!hide) sp.push(txS("bt" + i + "t", b[0] - w / 2 - txW(tx, fs) / 2 - u * .3, (mid[1] + tp[1]) / 2 + fs * .34, tx, { fs, c:CO, pri:8, bg:"#fff7ed", alts:[{ x:b[0] + w / 2 + txW(tx, fs) / 2 + u * .3, y:(mid[1] + tp[1]) / 2 + fs * .34 }] })); if(mid[1] < b[1] - fs * .6) sp.push(txS("bs" + i + "t", b[0] - w / 2 - txW(YV(s, c), fs) / 2 - u * .3, (mid[1] + b[1]) / 2 + fs * .34, YV(s, c), { fs, c:CS, pri:8, bg:"#eff6ff", alts:[{ x:b[0] + w / 2 + txW(YV(s, c), fs) / 2 + u * .3, y:(mid[1] + b[1]) / 2 + fs * .34 }] })); } }); }
+    if(id === "zero" || id === "past"){ const p = F.P([z, 0]); if(v != null || id === "past"){ sp.push(dotS("X", p, CG, u * .46, { z:4 }), txS("Xt", p[0], p[1] - u * .95, XUt(s, z), { fs:u, c:CG, pri:8, alts:[{ x:p[0] - u * 2, y:p[1] - u * .9 }, { x:p[0] + u * 2.4, y:p[1] - u * .9 }, { x:p[0], y:p[1] - u * 2 }] })); } else sp.push({ t:"cir", k:"Xc", x:p[0], y:p[1], r:u * .62, c:COL.unk, sw:3, z:4, o:seg(e, .3, .8) }); }
+    return sp;
+  }
+  const XUt = (s, x) => `${vs(x)} ${x === 1 ? s.x.one : s.x.u}`;
+
+  /* =====================================================================
+     WHAT CAN BE DRAGGED, AND THE CARDS BESIDE IT
+     ===================================================================== */
+  const COMES = {
+    sum:["Addition by Compensation", TL("stage-3/number/addition-compensation"), "the total stays the same"], diff:["Constant Difference", TL("stage-3/number/constant-difference"), "the difference stays the same"], quo:["the Times Table Chart", TL("stage-3/number/timestable-chart"), "a row of the chart"], prod:["the Times Table Chart", TL("stage-3/number/timestable-chart"), "the same numbers, on a chart that counts down"],
+    pat:["Counting Strategies", TL("stage-4/algebra/counting-strategies-linear"), "start at 4, count up by 3s"], dnl:["Unit Conversion", TL("stage-4/measurement-space/unit-conversion-number-line"), "two number lines"], tri:["One Triangle, Three Questions", TL("stage-5/algebra/one-triangle-three-questions"), "the same triangle"]
+  };
+  const met = a => a ? `<div class="met">Met before: <a href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a>${a[2] ? `, ${a[2]}` : ""}</div>` : "";
+  const stepr = (act, words, val, lo, hi, d) => `<div class="stepr"><span>${words}</span><button type="button" data-act="${act}" data-v="${-(d || 1)}" aria-label="less"${lo ? " disabled" : ""}>−</button><b>${val}</b><button type="button" data-act="${act}" data-v="${d || 1}" aria-label="more"${hi ? " disabled" : ""}>+</button></div>`;
+  const gBtn = `<button type="button" class="ovChip" data-act="grapher" data-v="1">On the grapher</button>`;
+  function needLive(){
+    if(S.live) return S.live; const q = S.q, R = S.R;
+    return S.live = q.kind === "chart" ? { op:q.op, v:q.v, z:0 }
+      : q.kind === "temp" ? { x:20, th:90, m:1.8 } : q.tab === 2 ? { x:R.one * 2, th:90, m:R.m }
+      : isStory(q) ? { m:R.L.m, c:R.c, hx:Math.max(2, Math.min(R.X - 1, Math.round(R.X * .6))) }
+      : q.kind === "read" ? { m:q.L.m, c:q.L.c.v, px:null, hide:false } : q.kind === "plain" ? { m:q.L.m, c:q.L.c.v, px:null }
+      : q.kind === "draw" ? Object.assign({ m:rat(1, 1), c:0, px:3, done:0 }, { goal:newGoal(q.L) }) : q.kind === "table" ? { m:q.L.m, c:q.L.c.v, px:null, xs:[-2, -1, 0, 1, 2, 3] }
+      : q.kind === "on" ? { P:q.P.slice(), found:[] } : q.kind === "perp" ? { v:[q.A.m.d, q.A.m.n] } : q.kind === "eqn" ? { P:q.P.slice() } : q.kind === "par" || q.kind === "kind" ? { m:R.B.m, c:R.B.c.v, px:null } : {};
+  }
+  function newGoal(not){ for(let i = 0; i < 60; i++){ const L = makeLine({ c:Math.random() < .9 }); if(!sameL(L, not) && !sameL(L, LN(1, 0))) return L; } return LN(-2, 3); }
+  const eqnLive = () => { const q = S.q, R = S.R, [x, y] = needLive().P, m = R.B.m; return { m, c:rat(r6(y * m.d - m.n * x), m.d) }; };
+
+  /* ---------------- the cards ---------------- */
+  function findCard(){
+    const f = S.votes.find || { got:[] }, q = S.q, o = OPS[q.op], all = S.R.hits.length, n = f.got.length, l = f.last, ok = l && Math.abs(o.f(l[0], l[1]) - q.v) < 1e-9, one = q.op === "y" || q.op === "x";
+    return `<div class="vHead">Find every ${vs(q.v)}</div><div class="bigN">${n} <small>of ${all}</small></div>${l ? vsay(`At ${PT(l)}: ${one ? `${o.h} = ${vs(o.f(l[0], l[1]))}` : isFinite(o.f(l[0], l[1])) ? `${o.sum(l[0], l[1])} = ${q.op === "quo" ? ratT(rat(l[1], l[0])) : vs(o.f(l[0], l[1]))}` : "we can’t divide by 0"} ${ok ? "✓" : "✗"}`, ok ? "good" : "bad") : vsay("Click a place on the grid.", "ask")}${n >= 3 && n < all ? vsay("What do you notice?", "ask") : ""}`;
+  }
+  function chartCard(){
+    const L = needLive(), o = OPS[L.op], v = Math.round(L.v), ln = L.op !== "prod", l = ln ? o.L(v) : null, eq = ln ? eqH(l, { col:true }) : `<span class="nw eqn">${x_}${y_} = ${vs(v)}</span>`;
+    const w = !ln ? (v === 0 ? "Both axes: a product is only 0 when one of the numbers is 0." : "Not a straight line: the step keeps changing.") : L.op === "x" ? (v === 0 ? "This is the y-axis." : "Upright. No step at all: it never goes across.") : L.op === "y" ? (v === 0 ? "This is the x-axis." : "Level: a step of 0.") : `Start ${vs(l.c.v)}, step ${vs(l.m.v)}: a straight line.`;
+    return `<div class="tryL" style="margin-top:0">What stays the same?</div><div class="ops ovBtns">${["sum", "diff", "quo", "prod", "y", "x"].map(k => `<button type="button" class="ovChip${L.op === k ? " on" : ""}" data-act="op" data-v="${k}" aria-pressed="${L.op === k}"><span>${OPS[k].h}</span></button>`).join("")}</div>${stepr("val", `${o.h} is always`, vs(v), v <= o.lo, v >= o.hi, L.op === "prod" ? 4 : 1)}<div class="bigN sm">${eq}</div>${vsay(w, ln ? "good" : "ask")}<div class="ovBtns">${chip("view", L.z < .5 ? 1 : 0, L.z < .5 ? "See it as a graph" : "See the chart")}${gBtn}</div>${met(COMES[L.op])}`;
+  }
+  function everyCard(){
+    const L = needLive(), R = S.R, s = R.s, y = r6(L.m * L.x), up = L.th > 89.9, l = LN(rat(r6(L.m), 1), 0), d = evStep(), n = L.x === 0 ? "" : `${y_} ÷ ${x_} = ${vs(L.m)}`;
+    return `<div class="bigN sm">${eqH(l, { col:true })}</div>${vsay(up ? `${s ? XU(s, L.x) : `${x_} = ${vs(L.x)}`}: ${s ? YU(s, y) : `${y_} = ${vs(y)}`}${n ? `<br>${n}, wherever you are` : ""}` : "Every pair is one point. At every moment of the turn, the points are in a line.", up ? "" : "ask")}${stepr("rate", s ? `for every ${s.x.one}` : "for every 1", s ? YV(s, L.m) : vs(L.m), R.m > 0 ? L.m - d < 1e-9 : L.m - d < 2.0001 * R.m, R.m > 0 ? L.m + d > R.m * 2.0001 : L.m + d > -1e-9, d)}<div class="ovBtns">${chip("turn", up ? 0 : 90, up ? "Lay it down" : "Stand it up", " go")}${gBtn}</div>${met(s && s.tool ? s.tool : COMES.dnl)}`;
+  }
+  const evStep = () => { const m = Math.abs(S.R.m); return m >= 50 ? m / 5 : m > 20 ? 5 : m >= 2 ? (m === 3.14 ? .5 : 1) : .25; };
+  function startCard(){
+    const L = needLive(), R = S.R, s = R.s, l = liveL(), m = l.m.v, c = l.c.v, z = m !== 0 ? r6(-c / m) : null;
+    return `<div class="bigN sm">${eqH(l, { col:true })}</div><div class="mean"><b class="cStart">${YV(s, c)}</b><span>${s.start}</span><b class="cStep">${signed(m).replace(/^(.)/, "$1 ").replace("+ ", s.y.$ ? "+ $" : "+ ").replace(`${MINUS} `, s.y.$ ? `${MINUS} $` : `${MINUS} `)}</b><span>for every ${s.x.one}</span></div>${vsay(m === 0 ? `Level: ${y_} never changes.` : z > 0 ? `${y_} is 0 when ${x_} ${isInt(z * 100) ? "=" : "≈"} ${vs(z)}${m < 0 && s.zero ? `: ${s.zero}` : ""}.` : c === 0 ? `Through (0, 0): now ${y_} is proportional to ${x_}.` : `Double ${x_}, and only the part above ${YV(s, c)} doubles.`)}<div class="ovBtns">${chip("back0", 1, "The story again")}${gBtn}</div>${met(s.tool ? s.tool : [COMES.pat[0], COMES.pat[1], `start at ${vs(R.c)}, count ${R.m < 0 ? "down" : "up"} by ${vs(Math.abs(R.m))}s`])}`;
+  }
+  function tempCard(){ const L = needLive(), F = r6(1.8 * L.x + 32), same = Math.abs(F - L.x) < 1e-6; return `${tiles([tile("°C", vs(L.x), "cTimes"), tile("°F", vs(F, 1), "cT")])}${vsay(same ? "The same number on both thermometers ✓" : L.x === 0 ? "Water freezes." : L.x === 37 ? "About the temperature of your body." : `1.8 × ${neg(L.x)} + 32 = ${vs(F, 1)}`, same ? "good" : "")}<div class="tryL">Go to</div><div class="ovBtns">${[[0, "0 °C"], [20, "20 °C"], [37, "37 °C"], [-40, "?"]].map(([v, t]) => chip("tx", v, t, L.x === v ? " on" : "")).join("")}${gBtn}</div>`; }
+  function meanT(l){ return `<div class="mean"><b class="cStart">${vs(l.c.v)}</b><span>the start: the y-intercept</span><b class="cStep">${ratH(l.m)}</b><span>the step: the gradient</span></div>`; }
+  function lineCard(){ const l = liveL(), xi = l.m.n ? rat(-l.c.n * l.m.d, l.m.n * l.c.d) : null, same = sameL({ m:l.m, c:l.c }, S.q.L), par = eqR(l.m, S.q.L.m); return `<div class="bigN sm">${eqH(l, { col:true })}</div>${meanT(l)}${vsay(l.m.n === 0 ? "Level: a gradient of 0." : same ? `It crosses the x-axis at ${ratT(xi)}.` : par ? "Just as steep as the dashed line: only the start has changed." : `${Math.abs(l.m.v) > Math.abs(S.q.L.m.v) ? "Steeper than" : Math.abs(l.m.v) < Math.abs(S.q.L.m.v) ? "Less steep than" : "As steep as"} the dashed line${l.m.v * S.q.L.m.v < 0 ? ", going the other way" : ""}.`)}<div class="ovBtns">${chip("back0", 1, "Back to the question")}${gBtn}</div>${met(COMES.pat)}`; }
+  function readCard(){ const L = needLive(), l = liveL(); return `${L.hide ? `<div class="vHead">What is its equation?</div>${vsay("Find the start. Then find the step.", "ask")}` : `<div class="bigN sm">${eqH(l, { col:true })}</div>${meanT(l)}`}<div class="ovBtns">${chip("rline", 1, "A new line", " go")}${chip("hide", 1, L.hide ? "Show the equation" : "Hide the equation")}${L.hide ? "" : gBtn}</div>${met(COMES.tri)}`; }
+  function clickCard(n){ const q = S.q, p = S.votes["p" + n]; return `<div class="vHead">${eqH(q.L, { flip:q.flip })}</div>${vsay(p ? `Your point: <b class="cUnk">${PT(p)}</b>` : n === 1 ? "Click where it starts." : "Click another point it goes through.", "ask")}`; }
+  function drawCard(){
+    const L = needLive(), l = liveL(), g = L.goal, ok = sameL(l, g), cs = eqR(l.c, g.c), ms = eqR(l.m, g.m);
+    return `<div class="tryL" style="margin-top:0">Make this line</div><div class="bigN sm">${eqH(g)}</div>${vsay(ok ? "That’s it ✓" : cs ? `The start is right. Now the step: yours is ${ratT(l.m)}.` : ms ? `The step is right. Now the start: yours is ${vs(l.c.v)}.` : `Yours is ${eqH(l)}. Which number is easier to put right first?`, ok ? "good" : "")}<div class="ovBtns">${chip("goal", 1, "Another one", ok ? " go" : "")}</div>${L.done ? `<div class="met">${L.done} made</div>` : ""}`;
+  }
+  function tableCard(){ const l = liveL(), L = needLive(), rows = L.xs.map(x => [x, yOf(l, x), null, ratT(rat(r6(yOf(l, x) * l.m.d), l.m.d))]); return `<div class="bigN sm">${eqH(l, { col:true })}</div><div class="num">${recL(rows, { st:(r, p) => ({ h:(l.m.n < 0 ? `${MINUS} ` : "+ ") + ratT(absR(l.m)), z:l.m.n === 0 }) }).replace(/<tr class="">/g, (z => () => `<tr class="${L.xs[z++] === 0 ? "st0" : ""}">`)(0))}</div><div class="ovBtns">${gBtn}</div>`; }
+  function onCard(){ const L = needLive(), q = S.q, [x, y] = L.P, v = yOf(q.L, x), on = Math.abs(v - y) < 1e-9, t = ratT(rat(r6(v * q.L.m.d), q.L.m.d)), d = Math.abs(y - v); return `<div class="lines"><div>P${PT(L.P)}</div><div>${subH(q.L, x)} = ${on ? GR(t) : `<b class="cM">${t}</b>`}</div></div>${vsay(on ? "On the line ✓" : `The line is at ${t} here. P is ${ratT(rat(r6(d * q.L.m.d), q.L.m.d))} ${y > v ? "above" : "below"} it.`, on ? "good" : "")}<div class="tryL">On the line: ${L.found.length}</div><div class="fnd">${L.found.slice(-5).map(p => `<span>${PT(p)}</span>`).join("") || "<i>none yet</i>"}</div>${L.found.length > 2 ? vsay(`Every one of them fits ${eqH(q.L, { flip:q.flip })}.`, "ask") : ""}`; }
+  function pickCard(){ const q = S.q, w = { ok:"✓", swap:"start and step swapped", neg:"wrong direction", low:"wrong start" }; return `<table class="grid2">${q.list.map((l, i) => `<tr><td>${"ABCD"[i]}</td><td>${eqH(l.L)}</td></tr><tr><td></td><td style="border-top:none;padding-top:0;font:800 .84em/1.2 var(--uiFont);color:${l.t === "ok" ? "var(--ans)" : "var(--muted)"}">${l.t === "swap" && l.L.m.d !== 1 ? "wrong step" : w[l.t]}</td></tr>`).join("")}</table>`; }
+  function twoCard(){
+    const l = liveL(), A = S.R.A, same = eqR(A.m, l.m), p = r6(A.m.v * l.m.v), perp = Math.abs(p + 1) < 1e-6, X = crossOf(A, l), wh = X && X.every(v => isInt(v * 100));
+    return `<div class="lines"><div class="cT">${eqH(A)}</div><div class="cTimes">${eqH(l)}</div></div>${tiles([tile("gradients", `${ratH(A.m)}, ${ratH(l.m)}`), tile("product", ratT(rat(r6(A.m.n * l.m.n), A.m.d * l.m.d)), perp ? "cG" : "")])}${vsay(same ? (eqR(A.c, l.c) ? "The same line." : `Parallel ✓ The gap is always ${ratT(absR(rat(r6(A.c.v - l.c.v), 1)))}.`) : perp ? "Perpendicular ✓" : `They meet at ${wh ? "" : "about "}(${vs(X[0], 1)}, ${vs(X[1], 1)}).`, same || perp ? "good" : "")}<div class="ovBtns">${chip("make", "par", "Make it parallel")}${chip("make", "perp", "Make it perpendicular")}${gBtn}</div>`;
+  }
+  function perpCard(){ const [x, y] = needLive().v, up = x === 0, lev = y === 0, a = up ? null : rat(y, x), b = lev ? null : rat(-x, y); return `${tiles([tile("green line", up ? "–" : ratH(a), "cT"), tile("purple line", lev ? "–" : ratH(b), "cTimes")])}${vsay(up || lev ? "One line is upright, so it has no gradient. They are still perpendicular." : `${ratH(a)} × ${b.n < 0 ? `(${ratH(b)})` : ratH(b)} = −1`, up || lev ? "ask" : "good")}${vsay("The rise of one is the run of the other.")}<div class="ovBtns">${chip("spin", 1, "A quarter turn")}</div>`; }
+  function eqnCard(){ const L = needLive(), q = S.q, B = eqnLive(), on = Math.abs(yOf(q.A, L.P[0]) - L.P[1]) < 1e-9; return `<div class="lines"><div class="cT">${eqH(q.A)}</div></div><div class="bigN sm">${eqH(B, { col:true })}</div>${vsay(`P${PT(L.P)}: ${subH(B, L.P[0])} = ${vs(L.P[1])}`)}${vsay(q.rel === "par" ? (on ? "P is on the first line, so it is the same line." : "The gradient stays the same. Only the start changes.") : `The gradient stays at ${ratT(B.m)}. Only the start changes.`, "ask")}<div class="ovBtns">${gBtn}</div>`; }
+
+  /* ---------------- to our own grapher ---------------- */
+  const gNum = r => r.d === 1 ? String(r.n) : `(${r.n}/${r.d})`, eqG = (L, y, x) => L.k ? `x = ${gNum(L.k)}` : `y = ${L.m.n === 0 ? "" : `${L.m.n === L.m.d ? "" : L.m.n === -L.m.d ? "-" : (L.m.n < 0 ? "-" : "") + gNum(absR(L.m))}x`}${L.c.n === 0 && L.m.n !== 0 ? "" : L.m.n === 0 ? gNum(L.c) : ` ${L.c.n < 0 ? "-" : "+"} ${gNum(absR(L.c))}`}`;
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, L = needLive(), R = S.R; let rows = [], w = { a:10, b:10 }; const tb = { tb:{ f:"0", s:"1", n:5, m:"+" } };
+    if(q.kind === "chart") rows = [L.op === "prod" ? `xy = ${Math.round(L.v)}` : L.op === "sum" ? `x + y = ${Math.round(L.v)}` : L.op === "diff" ? `y - x = ${Math.round(L.v)}` : eqG(OPS[L.op].L(Math.round(L.v)))].map(t => ["e", t, 0, 0, L.op === "x" || L.op === "prod" ? {} : tb]), w = { a:14, b:14 };
+    else if(q.kind === "temp"){ rows = [["e", "y = 1.8x + 32", 0, 0, {}], ["e", "y = x", 1, 0, {}]]; w = { a:60, b:120 }; }
+    else if(q.tab === 2){ rows = [["e", `y = ${r6(L.m)}x`, 0, 0, tb]]; if(R.s){ const h = R.m * R.X; w = { x:R.X * .45, y:h * .45, a:R.X * .68, b:Math.abs(h) * .68, q:0 }; } else w = { a:R.X * 1.2, b:Math.max(R.X * 1.2, Math.abs(R.m) * R.X * 1.2) }; }
+    else if(isStory(q)){ const l = liveL(); rows = [["e", eqG(l), 0, 0, tb]]; const h = Math.max(R.c, R.c + R.m * R.X); w = { x:R.X * .45, y:h * .45, a:R.X * .68, b:h * .68, q:0 }; }
+    else if(q.kind === "eqn") rows = [["e", eqG(q.A), 0, 0, {}], ["e", eqG(eqnLive()), 1, 0, {}], ["e", `P(${L.P[0]}, ${L.P[1]})`, 2, 0]];
+    else if(q.tab === 5) rows = [["e", eqG(R.A), 0, 0, {}], ["e", eqG(liveL()), 1, 0, {}]];
+    else rows = [["e", eqG(liveL()), 0, 0, q.kind === "table" ? tb : { rr:1 }]];
+    window.MMTBeside.open("grapher", rows, w);
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  function snapG(F, p){ const z = snapP(F, p, 1); return [clamp(z[0], Math.ceil(F.x0 + .3), Math.floor(F.x1 - .3)), clamp(z[1], Math.ceil(F.y0 + .3), Math.floor(F.y1 - .3))]; }
+  const inBox = (F, p) => p[0] >= F.x && p[0] <= F.R && p[1] >= F.y && p[1] <= F.B;
+  /* the end of the standing number line, to lay it down again */
+  function topEnd(){ const k = S.step, P = dnlP(k), g = dnlG(k), A = dnlAt(g, P), M0 = P.M0 || P.m, z = P.xb * g.r * g.ux + G.u * .9; return [A.O[0] + z * A.dir[0], A.O[1] + z * A.dir[1]]; }
+  function handDown(p){
+    if(spotOn()){
+      const F = planeAt(S.step), id = ST[S.step].spot; if(!inBox(F, p)) return false;
+      if(id === "find"){ const z = snapG(F, p), f = S.votes.find || { got:[] }, ok = Math.abs(OPS[S.q.op].f(z[0], z[1]) - S.q.v) < 1e-9; if(z[0] < 0 || z[1] < 0) return false; S.votes.find = { got:ok && !f.got.some(g => eqP(g, z)) ? f.got.concat([z]) : f.got, last:z }; REST.clear(); S.drag = { k:"none" }; return true; }
+      S.drag = { k:"spot", id }; handMove(p); return true;
+    }
+    if(!liveOn()) return false;
+    if(isDnl(S.q)){ if(G.pill && Math.abs(p[0] - G.pill.x) < 46 && Math.abs(p[1] - G.pill.y) < 30){ S.drag = { k:"mx", d:p[0] - G.pill.x }; return true; } if(S.q.tab === 2 && dist(p, topEnd()) < 34){ S.drag = { k:"top" }; return true; } const F = planeAt(S.step); if(needLive().th > 89.9 && inBox(F, p)){ S.drag = { k:"mx", d:0 }; handMove(p); return true; } return false; }
+    const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k }; return true;
+  }
+  function handMove(p){
+    const D = S.drag, k = D && D.k, q = S.q, R = S.R; if(!k || k === "none") return; const F = planeAt(S.step);
+    if(k === "spot"){ const z = snapG(F, p); S.votes[D.id] = z; REST.clear(); hintKey = ""; return; }
+    const L = needLive();
+    if(k === "mx"){ const P = dnlP(S.step), g = dnlG(S.step), st = q.kind === "temp" ? 1 : P.dx === 2 ? 1 : .5, x = (p[0] - D.d - g.X0) / g.ux; L.x = r6(clamp(Math.round(x / st) * st, P.xa, P.temp ? P.xb : Math.min(P.xb, Math.floor(Math.abs(P.M0 * P.xb / P.m) / st + 1e-9) * st))); return; }
+    if(k === "top"){ const g = dnlG(S.step), P = dnlP(S.step), A = dnlAt(g, P), a = Math.atan2(A.s * (g.Y0 - A.s * g.gap - p[1]), p[0] - g.X0) * 180 / Math.PI; L.th = clamp(a > 180 || a < -90 ? 90 : a, 0, 90); if(L.th > 84) L.th = 90; if(L.th < 5) L.th = 0; return; }
+    if(k === "hP"){ const z = snapG(F, p); if(q.kind === "eqn"){ const c = z[1] - R.B.m.v * z[0]; if(Math.abs(c) > 12) return; } L.P = z; return; }
+    if(k === "ha" || k === "hb"){ const z = snapG(F, p); let v = [z[0] - R.P[0], z[1] - R.P[1]]; if(!v[0] && !v[1]) return; if(k === "hb") v = [v[1], -v[0]]; const w = [-v[1], v[0]]; if([v, w].some(a => Math.abs(R.P[0] + a[0]) > 7 || Math.abs(R.P[1] + a[1]) > 6)) return; L.v = v; return; }
+    if(isStory(q)){
+      const s = R.s, cs = stepC(), ms = stepM();
+      if(k === "hc"){ const c = clamp(Math.round(F.iy(p[1]) / cs) * cs, 0, Math.floor(F.y1 / cs) * cs); L.c = r6(c); const top = F.y1, y = L.c + L.m.v * L.hx; if(y > top) L.m = toR(r6(Math.floor((top - L.c) / L.hx / ms) * ms)); if(y < F.y0) L.m = toR(r6(Math.ceil((F.y0 - L.c) / L.hx / ms) * ms)); }
+      else { const y = clamp(F.iy(p[1]), F.y0, F.y1), m = clamp(Math.round((y - L.c) / L.hx / ms) * ms, Math.ceil((F.y0 - L.c) / L.hx / ms - 1e-9) * ms, Math.floor((F.y1 - L.c) / L.hx / ms + 1e-9) * ms); L.m = toR(r6(m)); }
+      return;
+    }
+    if(k === "hc"){ L.c = clamp(Math.round(F.iy(p[1])), -5, 5); return; }
+    if(k === "hp"){ const z = snapG(F, p); z[0] = clamp(z[0], -7, 7); z[1] = clamp(z[1], -6, 6); if(z[0] === 0) return; L.m = rat(z[1] - L.c, z[0]); L.px = z[0]; }
+  }
+  const stepC = () => { const c = S.R.c; return c >= 1000 ? 100 : c >= 150 ? 20 : c >= 20 ? 5 : 1; }, stepM = () => { const m = Math.abs(S.R.m); return m >= 100 ? 50 : m >= 20 ? 5 : m >= 5 ? 1 : .5; };
+  function handUp(){
+    const L = S.live, k = S.drag && S.drag.k, q = S.q; if(!L) return;
+    if(k === "hP" && q.kind === "on" && Math.abs(yOf(q.L, L.P[0]) - L.P[1]) < 1e-9 && !L.found.some(p => eqP(p, L.P))) L.found.push(L.P.slice());
+    if((k === "hc" || k === "hp") && q.kind === "draw" && sameL(liveL(), L.goal) && !L.hit){ L.hit = true; L.done++; }
+    if(k === "top" && L.th > 0 && L.th < 90 && L.th > 60) goLive({ th:90 }, 300);
+  }
+  function handOver(p){ if(spotOn()) return inBox(planeAt(S.step), p) ? "cross" : ""; if(!liveOn()) return ""; if(isDnl(S.q)) return G.pill && Math.abs(p[0] - G.pill.x) < 46 && Math.abs(p[1] - G.pill.y) < 30 || S.q.tab === 2 && dist(p, topEnd()) < 34 ? "grab" : ""; return hitHandle(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), q = S.q, R = S.R;
+    if(act === "op"){ if(L.op === v) return; const o = OPS[v]; L.tv = null; L.op = v; L.v = clamp(Math.round(L.v), o.lo, o.hi); if(v === "prod") L.v = pick([12, 24]); if(v === "quo" && L.v > 4) L.v = 2; if((v === "y" || v === "x") && L.v > 9) L.v = 5; }
+    else if(act === "val"){ const o = OPS[L.op]; const w = clamp((L.tv == null ? Math.round(L.v) : L.tv) + +v, o.lo, o.hi); L.tv = w; goLive(w < 0 && (L.op === "y" || L.op === "x") && L.z < 1 ? { v:w, z:1 } : { v:w }, 420); return; }
+    else if(act === "view"){ goLive({ z:+v }, 900); return; }
+    else if(act === "rate"){ const P = dnlP(S.step), M0 = P.M0, z = Math.abs(v), m0 = L.tm == null ? L.m : L.tm, m = r6(clamp(Math.round((m0 + +v) * 100) / 100, M0 > 0 ? Math.min(m0, z) : 2 * M0, M0 > 0 ? 2 * M0 : -Math.min(-m0, z))); L.tm = m; while(Math.abs(m * L.x) > Math.abs(P.M0 * P.xb) + 1e-9) L.x -= P.dx; goLive({ m }, 420); return; }
+    else if(act === "turn"){ goLive({ th:+v }, 1800); return; }
+    else if(act === "tx"){ goLive({ x:+v }, 700, () => { L.x = +v; draw(); }); return; }
+    else if(act === "back0"){ if(isStory(q)){ L.m = R.L.m; L.c = R.c; } else { L.m = q.L.m; L.c = q.L.c.v; L.px = null; } }
+    else if(act === "rline"){ const l = makeLine({ c:Math.random() < .85 }); L.m = l.m; L.c = l.c.v; L.px = null; L.hide = true; } else if(act === "hide") L.hide = !L.hide;
+    else if(act === "goal"){ L.goal = newGoal(liveL()); L.hit = false; }
+    else if(act === "make"){ L.m = v === "par" ? R.A.m : perpOf(R.A.m); L.px = null; if(v === "par" && L.c === R.A.c.v) L.c = L.c > 0 ? L.c - 3 : L.c + 3; }
+    else if(act === "spin"){ const [x, y] = L.v; L.v = [-y, x]; if(Math.abs(R.P[1] + L.v[1]) > 6 || Math.abs(R.P[1] - x) > 6) L.v = [x, y]; }
+    else if(act === "grapher"){ toGrapher(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function runStep(){ return false; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d) return false; const L = needLive(), q = S.q;
+    if(q.kind === "chart"){ onAct("val", d * (L.op === "prod" ? 4 : 1)); return true; } if(isDnl(q)){ const P = dnlP(S.step); L.x = r6(clamp(L.x + d * (P.temp ? 1 : P.dx), P.xa, P.xb)); draw(); return true; }
+    if(L.c != null && !isStory(q)){ L.c = clamp(L.c + d, -5, 5); if(q.kind === "draw") handUpKey(); draw(); return true; } if(isStory(q)){ const F = planeAt(S.step); L.c = r6(clamp(L.c + d * stepC(), 0, Math.floor(F.y1 / stepC()) * stepC())); draw(); return true; } return false;
+  }
+  function handUpKey(){ S.drag = { k:"hc" }; handUp(); S.drag = null; }
+
+  /* ---------------- the scene of a step, and the question card ---------------- */
+  function sceneRaw(k){ const q = S.q; G.hits = []; return q.kind === "chart" ? sceneChart(k) : isDnl(q) ? sceneDnl(k) : isStory(q) ? sceneStory(k) : q.tab === 5 ? scenePair(k) : sceneLine(k); }
+  function cardParts(){
+    const q = S.q, R = S.R, s = R.s, fig = (H, u) => cardFig(560, H, u || 15), E = (L, f) => eqH(L, { flip:f });
+    if(q.kind === "chart"){ const o = OPS[q.op], w = { sum:"Where do two numbers add to", diff:`Where is ${y_} more than ${x_} by`, quo:`Where is ${y_} ÷ ${x_} always`, prod:"Where do two numbers multiply to make", y:`Where is ${y_} always`, x:`Where is ${x_} always` }[q.op]; return { t:"What stays the same?", s:"A number at every point", slot:`${w} ${vs(q.v)}?`, fig:fig(300, 14), note:"What will all those points look like together?" }; }
+    if(q.kind === "story") return { t:s.t, s:s.sub, slot:s.say(q.m), fig:fig(210, 15), note:`What would the graph of this look like?` };
+    if(q.kind === "plain" && q.tab === 2) return { t:"For every", s:"Numbers only", slot:`${q.m < 1 ? "For every 2 across, 1 up" : `For every 1 across, ${vs(q.m)} up`}: ${E(R.L)}`, fig:fig(210, 15), note:"What will its graph look like?" };
+    if(q.kind === "temp") return { t:"°C and °F", s:"Science", slot:"Two thermometers measure the same temperatures. One reads in °C, the other in °F.", fig:fig(210, 15), note:"What is the relationship between them?" };
+    if(isStory(q)) return { t:s.t, s:s.sub, slot:s.say(q.m, q.c), note:`What would its graph look like? What would its equation be?` };
+    if(q.kind === "plain") return { t:"Add a start", s:"Numbers only", slot:`${E(R.base)} becomes ${E(q.L, q.flip)}.`, fig:fig(280), note:"What changes, and what stays the same?" };
+    if(q.kind === "read") return { t:"Read it", s:"From a graph to its equation", slot:"What is the equation of this line?", fig:fig(300), note:"Look for the start. Then look for the step." };
+    if(q.kind === "draw") return { t:"Draw it", s:"From an equation to its graph", slot:`Draw ${E(q.L, q.flip)}.`, fig:fig(270), note:"You only need two things: the start and the step." };
+    if(q.kind === "table") return { t:"From a table", s:"A table, then a graph", slot:`Make a table for ${E(q.L, q.flip)}, and draw its graph.`, fig:fig(270), note:"What will stay the same from row to row?" };
+    if(q.kind === "on") return { t:"Is it on the line?", s:"A point and an equation", slot:`Is P${PT(q.P)} on the line ${E(q.L, q.flip)}?`, fig:fig(270), note:"Can you tell without drawing the line?" };
+    if(q.kind === "pick") return { t:"Which line is it?", s:"Four lines", slot:`Which line is ${E(q.L, q.flip)}?`, fig:fig(300), note:"Which lines can you rule out straight away?" };
+    if(q.kind === "par") return { t:"Two lines", s:"Side by side", slot:`${E(q.A)} and ${E(q.B)}`, fig:fig(290), note:"Will they ever meet? How could you be sure?" };
+    if(q.kind === "perp") return { t:"A quarter turn", s:"Perpendicular lines", slot:`Give ${E(q.A)} a quarter turn. What happens to its gradient?`, fig:fig(290), note:"Perpendicular lines meet at a right angle." };
+    if(q.kind === "kind") return { t:"Parallel, perpendicular or neither?", s:"Two equations", slot:`${E(q.A)} and ${E(q.B, q.flipB)}`, note:"Can you tell without drawing them?" };
+    return { t:"Find the equation", s:q.rel === "par" ? "A parallel line" : "A perpendicular line", slot:`Find the line through P${PT(q.P)} that is ${q.rel === "par" ? "parallel" : "perpendicular"} to ${E(q.A)}.`, fig:fig(280), note:"A line needs a step and a start. Which do you know already?" };
+  }
+  return {
+      reset(){ lastSvg = ""; REST.clear(); HOLD.clear(); },
+      get $(){ return $; },
+      get BL(){ return BL; },
+      get CA(){ return CA; },
+      get CB(){ return CB; },
+      get CC(){ return CC; },
+      get CG(){ return CG; },
+      get CO(){ return CO; },
+      get CODE(){ return CODE; },
+      get COL(){ return COL; },
+      get COMES(){ return COMES; },
+      get CS(){ return CS; },
+      get DEC_EXACT(){ return DEC_EXACT; },
+      get DEFQ(){ return DEFQ; },
+      get DIR8(){ return DIR8; },
+      get EVERY(){ return EVERY; },
+      get FONTS(){ return FONTS; },
+      get FR(){ return FR; },
+      get G(){ return G; },
+      get GF(){ return GF; },
+      get GR(){ return GR; },
+      get GW(){ return GW; },
+      get HIDE(){ return HIDE; },
+      get HOLD(){ return HOLD; },
+      get HR(){ return HR; },
+      get IDX(){ return IDX; },
+      get KIND(){ return KIND; },
+      get LN(){ return LN; },
+      get LV(){ return LV; },
+      get MC(){ return MC; },
+      get MINUS(){ return MINUS; },
+      get NB(){ return NB; },
+      get NUM(){ return NUM; },
+      get O(){ return O; },
+      get OPS(){ return OPS; },
+      get OVS(){ return OVS; },
+      get PG(){ return PG; },
+      get PN(){ return PN; },
+      get PT(){ return PT; },
+      get PU(){ return PU; },
+      get QF(){ return QF; },
+      get RAD(){ return RAD; },
+      get REST(){ return REST; },
+      get ROAM(){ return ROAM; },
+      get S(){ return S; },
+      get SENT(){ return SENT; },
+      get SET0(){ return SET0; },
+      get SQ(){ return SQ; },
+      get ST(){ return ST; },
+      get STAGE4(){ return STAGE4; },
+      get START(){ return START; },
+      get STEPL(){ return STEPL; },
+      get STORE(){ return STORE; },
+      get Sm(){ return Sm; },
+      get TABS(){ return TABS; },
+      get TAG(){ return TAG; },
+      get TL(){ return TL; },
+      get TOPY(){ return TOPY; },
+      get TW(){ return TW; },
+      get UP(){ return UP; },
+      get VF(){ return VF; },
+      get WH(){ return WH; },
+      get WL(){ return WL; },
+      get WT(){ return WT; },
+      get XU(){ return XU; },
+      get XUt(){ return XUt; },
+      get YU(){ return YU; },
+      get YV(){ return YV; },
+      get absR(){ return absR; },
+      get alongF(){ return alongF; },
+      get asDec(){ return asDec; },
+      get atRest(){ return atRest; },
+      get atS(){ return atS; },
+      get axAt(){ return axAt; },
+      get axesS(){ return axesS; },
+      get blend(){ return blend; },
+      get boxAt(){ return boxAt; },
+      get boxOf(){ return boxOf; },
+      get buildSteps(){ return buildSteps; },
+      get c_(){ return c_; },
+      get cand(){ return cand; },
+      get cap(){ return cap; },
+      get cardFig(){ return cardFig; },
+      get cardGraph(){ return cardGraph; },
+      get cardParts(){ return cardParts; },
+      get cardWrap(){ return cardWrap; },
+      get chartCard(){ return chartCard; },
+      get chip(){ return chip; },
+      get chipS(){ return chipS; },
+      get chips(){ return chips; },
+      get chipsOf(){ return chipsOf; },
+      get chkS(){ return chkS; },
+      get chkStep(){ return chkStep; },
+      get clamp(){ return clamp; },
+      get clickCard(){ return clickCard; },
+      get clipL(){ return clipL; },
+      get cornerS(){ return cornerS; },
+      get cosD(){ return cosD; },
+      get crossOf(){ return crossOf; },
+      get curId(){ return curId; },
+      get curveS(){ return curveS; },
+      get dSeg(){ return dSeg; },
+      get dashA(){ return dashA; },
+      get decE(){ return decE; },
+      get decS(){ return decS; },
+      get declutter(){ return declutter; },
+      get derive(){ return derive; },
+      get dist(){ return dist; },
+      get dnlAt(){ return dnlAt; },
+      get dnlF(){ return dnlF; },
+      get dnlG(){ return dnlG; },
+      get dnlLive(){ return dnlLive; },
+      get dnlP(){ return dnlP; },
+      get dnlRest(){ return dnlRest; },
+      get dotS(){ return dotS; },
+      get draw(){ return draw; },
+      get drawCard(){ return drawCard; },
+      get dynText(){ return dynText; },
+      get ease(){ return ease; },
+      get easeOf(){ return easeOf; },
+      get edgeS(){ return edgeS; },
+      get eqG(){ return eqG; },
+      get eqH(){ return eqH; },
+      get eqLabS(){ return eqLabS; },
+      get eqP(){ return eqP; },
+      get eqParts(){ return eqParts; },
+      get eqR(){ return eqR; },
+      get eqT(){ return eqT; },
+      get eqnCard(){ return eqnCard; },
+      get eqnLive(){ return eqnLive; },
+      get esc(){ return esc; },
+      get evStep(){ return evStep; },
+      get everyCard(){ return everyCard; },
+      get exact(){ return exact; },
+      get f1(){ return f1; },
+      get findCard(){ return findCard; },
+      get flipOf(){ return flipOf; },
+      get frame(){ return frame; },
+      get freshS(){ return freshS; },
+      get gBtn(){ return gBtn; },
+      get gNum(){ return gNum; },
+      get gapXs(){ return gapXs; },
+      get gcd(){ return gcd; },
+      get gradOf(){ return gradOf; },
+      get handDown(){ return handDown; },
+      get handMove(){ return handMove; },
+      get handOver(){ return handOver; },
+      get handUp(){ return handUp; },
+      get handUpKey(){ return handUpKey; },
+      get handlesS(){ return handlesS; },
+      get hdlS(){ return hdlS; },
+      get hex3(){ return hex3; },
+      get hitB(){ return hitB; },
+      get hitS(){ return hitS; },
+      get hitsOf(){ return hitsOf; },
+      get idAt(){ return idAt; },
+      get inBox(){ return inBox; },
+      get inWin(){ return inWin; },
+      get inp(){ return inp; },
+      get intS(){ return intS; },
+      get isDnl(){ return isDnl; },
+      get isHex(){ return isHex; },
+      get isInt(){ return isInt; },
+      get isS(){ return isS; },
+      get isStory(){ return isStory; },
+      get labRule(){ return labRule; },
+      get lastId(){ return lastId; },
+      get lastStep(){ return lastStep; },
+      get lastSvg(){ return lastSvg; },
+      get layoutBoard(){ return layoutBoard; },
+      get lerp(){ return lerp; },
+      get lerp2(){ return lerp2; },
+      get linS(){ return linS; },
+      get lineCard(){ return lineCard; },
+      get lineLive(){ return lineLive; },
+      get lineS(){ return lineS; },
+      get listAnd(){ return listAnd; },
+      get liveKey(){ return liveKey; },
+      get liveL(){ return liveL; },
+      get liveOn(){ return liveOn; },
+      get lnS(){ return lnS; },
+      get lw(){ return lw; },
+      get m_(){ return m_; },
+      get makeEqn(){ return makeEqn; },
+      get makeKind(){ return makeKind; },
+      get makeLine(){ return makeLine; },
+      get makeLive(){ return makeLive; },
+      get makeOn(){ return makeOn; },
+      get makePar(){ return makePar; },
+      get makePerp(){ return makePerp; },
+      get makePick(){ return makePick; },
+      get makeQ(){ return makeQ; },
+      get makeTable(){ return makeTable; },
+      get meanT(){ return meanT; },
+      get met(){ return met; },
+      get miniGraph(){ return miniGraph; },
+      get mixC(){ return mixC; },
+      get mixF(){ return mixF; },
+      get mixPt(){ return mixPt; },
+      get mixV(){ return mixV; },
+      get mixW(){ return mixW; },
+      get money(){ return money; },
+      get needLive(){ return needLive; },
+      get neg(){ return neg; },
+      get newGoal(){ return newGoal; },
+      get numH(){ return numH; },
+      get numT(){ return numT; },
+      get numV(){ return numV; },
+      get numW(){ return numW; },
+      get numsOf(){ return numsOf; },
+      get okQ(){ return okQ; },
+      get onAct(){ return onAct; },
+      get onCard(){ return onCard; },
+      get onLine(){ return onLine; },
+      get oneText(){ return oneText; },
+      get outcomeOf(){ return outcomeOf; },
+      get ovFor(){ return ovFor; },
+      get pOf(){ return pOf; },
+      get perpCard(){ return perpCard; },
+      get perpOf(){ return perpOf; },
+      get pgS(){ return pgS; },
+      get pick(){ return pick; },
+      get pickCard(){ return pickCard; },
+      get pillS(){ return pillS; },
+      get plS(){ return plS; },
+      get plain(){ return plain; },
+      get planeAt(){ return planeAt; },
+      get planeF(){ return planeF; },
+      get planeMix(){ return planeMix; },
+      get planeNow(){ return planeNow; },
+      get planeS(){ return planeS; },
+      get plotF(){ return plotF; },
+      get ptS(){ return ptS; },
+      get qSig(){ return qSig; },
+      get r6(){ return r6; },
+      get rat(){ return rat; },
+      get ratH(){ return ratH; },
+      get ratT(){ return ratT; },
+      get rawS(){ return rawS; },
+      get rayEnd(){ return rayEnd; },
+      get readCard(){ return readCard; },
+      get readL(){ return readL; },
+      get recL(){ return recL; },
+      get recTable(){ return recTable; },
+      get reduceMotion(){ return reduceMotion; },
+      get renderBoard(){ return renderBoard; },
+      get renderOverlay(){ return renderOverlay; },
+      get renderSprite(){ return renderSprite; },
+      get resFor(){ return resFor; },
+      get rhsH(){ return rhsH; },
+      get rightMark(){ return rightMark; },
+      get ringS(){ return ringS; },
+      get rnd(){ return rnd; },
+      get roundP(){ return roundP; },
+      get ruleS(){ return ruleS; },
+      get ruleT(){ return ruleT; },
+      get runStep(){ return runStep; },
+      get sameL(){ return sameL; },
+      get save(){ return save; },
+      get sayIt(){ return sayIt; },
+      get sceneAt(){ return sceneAt; },
+      get sceneChart(){ return sceneChart; },
+      get sceneDnl(){ return sceneDnl; },
+      get sceneLine(){ return sceneLine; },
+      get scenePair(){ return scenePair; },
+      get scenePerp(){ return scenePerp; },
+      get sceneRaw(){ return sceneRaw; },
+      get sceneStory(){ return sceneStory; },
+      get seg(){ return seg; },
+      get segClip(){ return segClip; },
+      get setChips(){ return setChips; },
+      get setTab(){ return setTab; },
+      get sg(){ return sg; },
+      get shufBy(){ return shufBy; },
+      get shuffle(){ return shuffle; },
+      get sideW(){ return sideW; },
+      get signed(){ return signed; },
+      get sinD(){ return sinD; },
+      get snapG(){ return snapG; },
+      get snapP(){ return snapP; },
+      get spotOn(){ return spotOn; },
+      get spotS(){ return spotS; },
+      get stairS(){ return stairS; },
+      get startCard(){ return startCard; },
+      get startS(){ return startS; },
+      get stepB(){ return stepB; },
+      get stepC(){ return stepC; },
+      get stepFor(){ return stepFor; },
+      get stepM(){ return stepM; },
+      get stepMax(){ return stepMax; },
+      get stepS(){ return stepS; },
+      get stepTri(){ return stepTri; },
+      get stepr(){ return stepr; },
+      get stepsChart(){ return stepsChart; },
+      get stepsDraw(){ return stepsDraw; },
+      get stepsEqn(){ return stepsEqn; },
+      get stepsEvery(){ return stepsEvery; },
+      get stepsFor(){ return stepsFor; },
+      get stepsKind(){ return stepsKind; },
+      get stepsLift(){ return stepsLift; },
+      get stepsOn(){ return stepsOn; },
+      get stepsPar(){ return stepsPar; },
+      get stepsPerp(){ return stepsPerp; },
+      get stepsPick(){ return stepsPick; },
+      get stepsRead(){ return stepsRead; },
+      get stepsStart(){ return stepsStart; },
+      get stepsTable(){ return stepsTable; },
+      get stepsTemp(){ return stepsTemp; },
+      get stopLive(){ return stopLive; },
+      get storyF(){ return storyF; },
+      get storyOf(){ return storyOf; },
+      get storyWin(){ return storyWin; },
+      get subH(){ return subH; },
+      get tabX(){ return tabX; },
+      get tableCard(){ return tableCard; },
+      get tempCard(){ return tempCard; },
+      get ticks(){ return ticks; },
+      get tile(){ return tile; },
+      get tiles(){ return tiles; },
+      get tipOf(){ return tipOf; },
+      get toGrapher(){ return toGrapher; },
+      get toR(){ return toR; },
+      get tog(){ return tog; },
+      get topEnd(){ return topEnd; },
+      get topHs(){ return topHs; },
+      get topRes(){ return topRes; },
+      get topSig(){ return topSig; },
+      get triS(){ return triS; },
+      get triX(){ return triX; },
+      get tsp(){ return tsp; },
+      get twoCard(){ return twoCard; },
+      get txS(){ return txS; },
+      get txW(){ return txW; },
+      get unH(){ return unH; },
+      get uni(){ return uni; },
+      get uniq(){ return uniq; },
+      get unit2(){ return unit2; },
+      get ups(){ return ups; },
+      get verdict(){ return verdict; },
+      get vs(){ return vs; },
+      get vsay(){ return vsay; },
+      get wake(){ return wake; },
+      get winFor(){ return winFor; },
+      get winOf(){ return winOf; },
+      get x_(){ return x_; },
+      get yOf(){ return yOf; },
+      get y_(){ return y_; },
+      get ynumS(){ return ynumS; }
+  };
+})(HOOK);
+/* @WS@ */
+const r10 = x => Math.round(x * 1e9) / 1e9;
+const rd = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f; };
+const MINUS = "−";
+const SS = ENG.ss, OT = ENG.ot, WT = ENG.wt;
+/* the kit's small helpers: numbers, fractions, points */
+const { vs, money, r6, NB:NB0, LV, isInt, listAnd, rat, ratH, ratT, absR, FR, RAD, SQ, PT, PN, neg, decS } = ENG.bits;
+const { miniGraph, cardGraph } = SS || OT || WT;
+/* a sum, an equation or a measurement doesn't break across lines */
+const NB = t => NB0(String(t)).replace(/ (−|\+) (?=\d|<)/g, "\u00a0$1\u00a0").replace(/((?:<i class="lv">[xy]<\/i>|\b[xy])-axis)(?![^<]*<\/span><!--ax-->)/g, `<span class="nb">$1</span>`);
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+const plainT = h => String(h).replace(/<[^>]+>/g, "");
+const distinct = a => { const seen = new Set(); return a.filter(x => { const k = plainT(x); if(seen.has(k)) return false; seen.add(k); return true; }); };
+const PEOPLE = ["Sam", "Mia", "Leo", "Ava", "Kai", "Zara", "Noah", "Isla", "Ravi", "Hana", "Tom", "Lily", "Jack", "Priya"];
+const X_ = LV("x"), Y_ = LV("y"), M_ = LV("m"), C_ = LV("c");
+const NW = s => `<span class="nw">${s}</span>`;
+const inX = L => SS ? SS.eqH(L) : "";
+const M = s => `<span class="nw mth">${s}</span>`;
+const SOL = (...L) => `<div class="sol">${L.filter(Boolean).map(h => `<div class="solL">${h}</div>`).join("")}</div>`;
+const CLAIM = (who, h) => `<span class="claim"><b>${who}:</b> ${h}</span>`;
+
+/* =====================================================================
+   THE TOOLS' OWN PICTURES, DRAWN SMALL: the board of one of the tools for
+   a question at one step, so the picture on the card is the picture the
+   model starts from. Every engine has one state; the pictures are drawn
+   when a paper is made, before any model is loaded, and the state is put
+   back afterwards.
+   ===================================================================== */
+let picDirty = false;
+const TRANSIENT = { live:null, go:null, run:null, drag:null, tw:null };
+function ePic(eng, mq, stepId, o){
+  o = o || {};
+  const E0 = ENG[eng], S = E0.S, G = E0.G;
+  const keepG = Object.assign({}, G), keepSet = Object.assign({}, S.set), keep = {};
+  Object.keys(S).forEach(k => { if(k !== "set") keep[k] = S[k]; });
+  S.set.tab = mq.tab; Object.assign(S.set, o.set || {}); S.q = mq; S.R = E0.derive(mq); Object.assign(S, TRANSIENT, { votes:o.votes || {} });
+  const W = o.W || 460, H = o.H || 300, keepMQ = MQ; MQ = { settled:false, scn:o.scn || null };
+  let out = "";
+  try{
+    E0.buildSteps(); E0.reset();
+    const k = stepId && E0.IDX[stepId] != null ? E0.IDX[stepId] : 0;
+    if(o.vote) E0.ST.forEach(s => { if(s.ask && !s.ask.hold) S.votes[s.id] = s.ask.ok; });
+    Object.assign(G, { W, H, u:o.u || 14, wide:false, card:k === 0, e:1 });
+    S.step = k; S.pr = 1;
+    const sp = k === 0 ? E0.declutter(sceneFor(E0.sceneRaw(0))) : E0.sceneAt(k), L = [[], [], [], [], []];
+    E0.setChips(sp);
+    sp.forEach(s => { if(s.t === "hdl" && !o.hdl) return; const h = E0.renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    out = L.map(a => a.join("")).join("");
+  } catch(e){ if(window.__LRQ_DEBUG__) console.error(e); out = ""; }
+  MQ = keepMQ; E0.reset();
+  Object.keys(G).forEach(k => { if(!(k in keepG)) delete G[k]; }); Object.assign(G, keepG); G.card = false;
+  Object.keys(S.set).forEach(k => delete S.set[k]); Object.assign(S.set, keepSet);
+  Object.keys(S).forEach(k => { if(k !== "set" && !(k in keep)) delete S[k]; }); Object.assign(S, keep);
+  picDirty = true;
+  if(!out) return "";
+  let vb = [0, 0, W, H];
+  if(o.trim !== false && typeof document !== "undefined" && document.body){
+    try{
+      const host = document.createElement("div");
+      host.style.cssText = "position:absolute;left:-9999px;top:0;width:" + W + "px;height:" + H + "px;visibility:hidden;pointer-events:none";
+      host.innerHTML = `<svg class="pcPic ePic" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${out}</svg>`;
+      document.body.appendChild(host); const bb = host.firstChild.getBBox(); host.remove();
+      if(bb && bb.width > 20 && bb.height > 20){ const m = o.pad == null ? 6 : o.pad, x0 = Math.max(-14, bb.x - m), y0 = Math.max(-14, bb.y - m); vb = [x0, y0, Math.min(W + 14, bb.x + bb.width + m) - x0, Math.min(H + 14, bb.y + bb.height + m) - y0].map(v => Math.round(v * 10) / 10); }
+    } catch(e){}
+  }
+  return `<svg class="pcPic ePic" viewBox="${vb.join(" ")}" role="img" aria-label="${esc(o.aria || "The picture for this question")}">${out}</svg>`;
+}
+
+/* =====================================================================
+   A PLANE TO DRAW ON: squares that are square, points that snap to the
+   grid. o: win [x0, x1, y0, y1], xg, yg (a square), snap [sx, sy], lines
+   [{ L or pts, c, dash }], pts [[x, y, label, colour]], xt, yt, xf, yf
+   ===================================================================== */
+const PLN = { ink:"#0f172a", axis:"#334155", grid:"#dbe3ee", num:"#64748b", teal:"#0d9488", blue:"#1d4ed8", orange:"#c2410c", purple:"#6d28d9", green:"#15803d", red:"#dc2626" };
+function planeGeo(o){
+  const [x0, x1, y0, y1] = o.win, xg = o.xg || 1, yg = o.yg || 1, s = o.sq || 24, sy = o.sqy || s, f = o.fs || 12, l = o.yt || x0 === 0 && !o.cross ? Math.max(24, 10 + 7.2 * Math.max(...[y0, y1].map(v => String(o.yf ? o.yf(v) : vs(v)).length))) : 10, t = o.yt ? 26 : 12, r = 16, b = o.xt ? 38 : y0 === 0 ? 22 : 10;
+  const w = (x1 - x0) / xg * s, h = (y1 - y0) / yg * sy, X = x => l + (x - x0) / xg * s, Y = y => t + h - (y - y0) / yg * sy;
+  return { l, t, w, h, X, Y, W:l + w + r, H:t + h + b, s, sy, f, xg, yg, un:(px, py) => [x0 + (px - l) / s * xg, y0 + (t + h - py) / sy * yg] };
+}
+function clipLine(L, win){
+  const [x0, x1, y0, y1] = win; if(L.k) return L.k.v >= x0 && L.k.v <= x1 ? [[L.k.v, y0], [L.k.v, y1]] : null;
+  const m = L.m.v, c = L.c.v, P = []; const add = (x, y) => { if(x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9 && !P.some(p => Math.hypot(p[0] - x, p[1] - y) < 1e-6)) P.push([x, y]); };
+  add(x0, m * x0 + c); add(x1, m * x1 + c); if(m){ add((y0 - c) / m, y0); add((y1 - c) / m, y1); } P.sort((a, b) => a[0] - b[0]); return P.length > 1 ? [P[0], P[P.length - 1]] : null;
+}
+function planeSVG(o, inner){
+  const g = planeGeo(o), [x0, x1, y0, y1] = o.win, { X, Y } = g, p1 = v => v.toFixed(1), tx = (x, y, a, h, c, z, st) => `<text x="${p1(x)}" y="${p1(y)}" font-size="${z || g.f}" text-anchor="${a}" fill="${c || PLN.num}"${st || ""}>${h}</text>`;
+  const oy = clamp(0, x0, x1), ox = clamp(0, y0, y1), nx = Math.round((x1 - x0) / g.xg), ny = Math.round((y1 - y0) / g.yg), xe = o.xe || 1, ye = o.ye || 1; let d = "", h = "";
+  for(let i = 0; i <= nx; i++) d += `M${p1(X(x0 + i * g.xg))} ${p1(Y(y0))}V${p1(Y(y1))}`; for(let i = 0; i <= ny; i++) d += `M${p1(X(x0))} ${p1(Y(y0 + i * g.yg))}H${p1(X(x1))}`;
+  h += `<rect x="${p1(X(x0))}" y="${p1(Y(y1))}" width="${p1(g.w)}" height="${p1(g.h)}" fill="#fff"/><path d="${d}" fill="none" stroke="${PLN.grid}" stroke-width="1"/>`;
+  h += `<path d="M${p1(X(x0))} ${p1(Y(ox))}H${p1(X(x1) + 9)}M${p1(X(oy))} ${p1(Y(y0))}V${p1(Y(y1) - 9)}" fill="none" stroke="${PLN.axis}" stroke-width="1.7"/><path d="M${p1(X(x1) + 13)} ${p1(Y(ox))}l-7 -3.6v7.200zM${p1(X(oy))} ${p1(Y(y1) - 13)}l-3.6 7h7.200z" fill="${PLN.axis}"/>`;
+  const xf = o.xf || (v => vs(v)), yf = o.yf || (v => vs(v)), both = x0 < 0 && y0 < 0;
+  for(let i = 0; i <= nx; i++){ const v = r6(x0 + i * g.xg); if(i % xe || (v === 0 && (both || x0 < 0)) || both && i === 0) continue; h += tx(X(v), Y(ox) + g.f * 1.16, "middle", xf(v)); }
+  for(let i = 0; i <= ny; i++){ const v = r6(y0 + i * g.yg); if(i % ye || (v === 0 && y0 < 0) || both && i === 0 || v === 0 && x0 === 0 && !o.xt && y0 === 0) continue; h += tx(X(oy) - 5, Y(v) + g.f * .35, "end", yf(v)); }
+  if(o.xt) h += tx(X((x0 + x1) / 2), Y(y0) + g.f * 2.7, "middle", o.xt, PLN.axis, g.f + .5, ' class="ui"'); else h += tx(X(x1) + 7, Y(ox) - 7, "middle", "x", PLN.axis, g.f + 3, ' font-style="italic"');
+  if(o.yt) h += tx(Math.max(2, X(x0) - g.l + 4), Y(y1) - 14, "start", o.yt, PLN.axis, g.f + .5, ' class="ui"'); else h += tx(X(oy) + 10, Y(y1) - 3, "middle", "y", PLN.axis, g.f + 3, ' font-style="italic"');
+  (o.lines || []).forEach(z => { const P = z.pts || clipLine(z.L, o.win); if(!P) return; h += `<polyline points="${P.map(p => p1(X(p[0])) + "," + p1(Y(p[1]))).join(" ")}" fill="none" stroke="${z.c || PLN.teal}" stroke-width="${z.sw || 2.8}" stroke-linejoin="round" stroke-linecap="round"${z.dash ? ` stroke-dasharray="${z.dash}"` : ""}/>`;
+    if(z.h){ const e = P[z.at || P.length - 1], q = z.dx == null ? 0 : z.dx, w = z.dy == null ? -8 : z.dy; h += `<text x="${p1(clamp(X(e[0]) + q, 14, g.W - 14))}" y="${p1(clamp(Y(e[1]) + w, 14, g.H - 8))}" font-size="${g.f + 3}" text-anchor="${z.a || "middle"}" class="halo" fill="${z.c || PLN.teal}">${z.h}</text>`; } });
+  (o.pts || []).forEach(([x, y, lab, c, dx, dy]) => { h += `<circle cx="${p1(X(x))}" cy="${p1(Y(y))}" r="4.6" fill="${c || PLN.ink}" stroke="#fff" stroke-width="1.5"/>`; if(lab) h += `<text x="${p1(X(x) + (dx == null ? 9 : dx))}" y="${p1(Y(y) + (dy == null ? -7 : dy))}" font-size="${g.f + 3}" class="halo" text-anchor="${dx < 0 ? "end" : "start"}" fill="${c || PLN.ink}">${lab}</text>`; });
+  return `<svg class="pcPic plnS ${o.cls || ""}" viewBox="0 0 ${p1(g.W)} ${p1(g.H)}" role="img" aria-label="${esc(o.aria || "A grid")}"${o.svgA || ""}>${h}${inner || ""}</svg>`;
+}
+/* =====================================================================
+   READING WHAT IS TYPED — a number: spaces, a comma or a narrow space for
+   thousands, an ≈ or = in front, $ or a unit are all fine; a gradient can
+   be a fraction (−2/3), a mixed number or a decimal. An equation: any way
+   round (y = 5 − 2x, x + y = 7), read by the tool's own reader.
+   ===================================================================== */
+const CLEAN_MINUS = /[−–—]/g;
+const VULG = { "½":[1, 2], "⅓":[1, 3], "⅔":[2, 3], "¼":[1, 4], "¾":[3, 4], "⅕":[1, 5], "⅖":[2, 5], "⅗":[3, 5], "⅘":[4, 5], "⅙":[1, 6], "⅚":[5, 6], "⅛":[1, 8], "⅜":[3, 8], "⅝":[5, 8], "⅞":[7, 8] };
+const dpOfStr = s => { const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
+const UNIT_RE = /\s*(?:km\/h|m\/s|m each (?:second|minute)|km an hour|metres? (?:per|each) (?:second|minute)|°\s*[CF]|%|cm|mm|km|kL|mL|kJ|MB|kg|m|L|g|s|h|c|V|volts?|metres?|centimetres?|kilometres?|litres?|grams?|units?|squares?|blocks?|seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|nights?|pages?|times|cents?|dollars?)\.?$/i;
+function readNum(raw){
+  let s = String(raw == null ? "" : raw).replace(CLEAN_MINUS, "-").trim().replace(/^(?:≈|=|about|[a-z]\s*=)\s*/i, "").replace(/^(-?)\s*\$\s*/, "$1");
+  if(!s) return { err:"empty" };
+  let unit = ""; const um = s.match(UNIT_RE); if(um && um[0] && /\d|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(s.slice(0, -um[0].length))){ unit = um[0]; s = s.slice(0, -unit.length).trim(); }
+  s = s.replace(/(\d)[,\u00a0\u2009\u202f ](?=\d{3}(\D|$))/g, "$1").replace(/^\+\s*/, "").replace(/^-\s+/, "-");
+  const vm = s.match(/^(-?\d*)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  if(vm){ const [n, d] = VULG[vm[2]], w = vm[1] === "" || vm[1] === "-" ? 0 : Math.abs(parseInt(vm[1], 10)), sg = vm[1].startsWith("-") ? -1 : 1; return { x:sg * (w + n / d), frac:true, fn:w * d + n, fd:d, dpW:9, str:s, unit }; }
+  const mm = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(mm){ const w = Math.abs(parseInt(mm[1], 10)), n = +mm[2], d = +mm[3]; if(d){ const sg = mm[1].startsWith("-") ? -1 : 1; return { x:sg * (w + n / d), frac:true, fn:w * d + n, fd:d, dpW:9, str:s, unit }; } }
+  const fm = s.match(/^(-?)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?\s*\/\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$/);
+  if(fm){ const a = parseFloat(fm[2]) * (fm[1] ? -1 : 1), b = parseFloat(fm[3]); if(b) return { x:a / b, frac:true, fn:a, fd:b, dpW:9, str:s, unit }; return { err:"zero" }; }
+  s = s.replace(/\s+/g, "");
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return { err:"num" };
+  if(s.endsWith(".")) s = s.slice(0, -1);
+  return { x:parseFloat(s.startsWith(".") ? "0" + s : s.replace(/^-\./, "-0.")), dpW:dpOfStr(s), str:s, unit };
+}
+const PARSE_MSG = { empty:"Type your answer first.", num:"Type a number, like 12, −3, 2/3 or 0.5.", zero:"You can’t divide by 0.", vals:"Fill in every box first.", cf:"Choose for every one, then check.", eqn:"Type an equation, like y = 2x + 1." };
+/* =====================================================================
+   QUESTIONS — an item is { cat, eng, mq (one of the tool's questions, or
+   null), start (the step the model opens on), stop (the last step before
+   checking), only (the model's only steps), scn (changes to the picture
+   until then), stepT (other words for a step until then), after (the
+   model only comes after checking), view, q, pic, steps:[one] }.
+   A step is
+     num    one or more numbers to type (fields; tpl: @0@, @1@ … the boxes),
+     eqn    an equation to type,
+     mc     a choice (words, or small graphs),
+     plot   points to click on a grid,
+     cf     several things to sort, a button for each row.
+   ===================================================================== */
+const stepOf = (cat, t, extra) => Object.assign({ t, cat, vals:[], first:null, last:false, marks:null, nudges:0, nudgeText:null, fixText:null, skipped:false, sel:null }, extra);
+function itemOf(o, step){
+  return { cat:o.cat, eng:o.mq ? o.eng : null, mq:o.mq || null, stop:o.stop || o.start, start:o.start || null, only:o.only || null, only2:o.only2 || null, scn:o.scn || null, scn2:o.scn2 || null, stepT:o.stepT || null, tips:o.tips || null, extra:o.extra || null, set:o.set || null, q:NB(o.q), pic:o.pic || "", steps:[step],
+    view:o.view || "", key:o.key || "", same:o.same == null ? !!(o.mq && o.pic) : !!o.same, after:!!o.after, sideBy:!!o.sideBy, paper:o.paper || null, calc:!!o.calc };
+}
+const LVN = { sweet:0, mild:1, medium:2, spicy:3 };
+const lvAt = (level, a) => a[LVN[level]];
+const early = level => LVN[level] <= 1;
+/* a choice: the right one first, shuffled (keep: in the order given). A choice can be a small graph: { svg, name } */
+function MC(o){
+  const raw = o.opts.map((h, i) => ({ h, ok:o.right != null ? i === o.right : i === 0, why:(o.whys || [])[i] || null }));
+  const seen = new Set(), uniq = raw.filter(x => { const k = typeof x.h === "string" ? x.h : x.h.svg; if(seen.has(k)) return false; seen.add(k); return true; });
+  const opts = o.keep ? uniq : shuffle(uniq), it = itemOf(o, stepOf(o.cat, "mc", { opts, why:o.why, gph:!!o.gph }));
+  const longest = Math.max(...opts.map(x => typeof x.h === "string" ? plainT(x.h).length : 0));
+  it.mcRow = !o.gph && !!o.row && longest <= 22; it.mcTwo = !!o.two; return it;
+}
+/* numbers to type. fields: { ans, unit, post, dp, tol, frac (a fraction is welcome), simp (in simplest form), int, slips:[{ x, msg }], nudges, w } */
+const F = (ans, o) => Object.assign({ ans, slips:[], nudges:[] }, o || {});
+const NUMQ = (o, fields, tpl) => { const it = itemOf(Object.assign({}, o), stepOf(o.cat, "num", { fields, tpl:tpl || "@0@", vals:fields.map(() => ""), why:o.why, unord:!!o.unord })); it.calc = o.calc !== false; return it; };
+/* an equation to type. L: the line; slips: [[line, message]] */
+const EQNQ = (o, L, slips) => itemOf(o, stepOf(o.cat, "eqn", { L, slips:slips || [], vals:[""], why:o.why, lab:o.lab || "" }));
+/* points to click. plane: what planeSVG takes; n: how many; join: "line" | "path" | null; chk(points) → true or a message; ans: the points of a right answer; done: more to draw once it is checked */
+const PLOTQ = (o, plane, n, chk, ans, more) => itemOf(o, stepOf(o.cat, "plot", Object.assign({ plane, n, chk, ans, pts:[], why:o.why }, more || {})));
+/* several things to sort. labs: [key, words] for each button; rows: [words, right key] */
+const SORTQ = (o, rows, labs) => itemOf(Object.assign({}, o), stepOf(o.cat, "cf", { rows:(o.keep ? rows : shuffle(rows)).map(([h, a]) => ({ h, a })), labs, picks:{}, nudge:o.nudge || "", why:o.why }));
+/* one of the tool's makers with its settings changed for a moment */
+function withSet(eng, set, f){ const S = ENG[eng].S, k = Object.assign({}, S.set); Object.assign(S.set, set); try{ return f(); } finally { Object.keys(S.set).forEach(x => delete S.set[x]); Object.assign(S.set, k); } }
+/* try a maker of the tool until one of its questions is what this question needs */
+function tryQ(make, ok, n){ for(let i = 0; i < (n || 600); i++){ let q = null; try{ q = make(); } catch(e){ q = null; } if(q && ok(q)) return q; } return null; }
+/* a sentence with a number in it reads the same for one and for many */
+const plur = (n, one, many) => `${vs(n)} ${Math.abs(n) === 1 ? one : many}`;
+/* wrong numbers that are different from the right one and from each other */
+const wrongs = (ans, list, n) => { const seen = [ans], out = []; list.forEach(([x, w]) => { if(out.length < (n || 3) && x != null && isFinite(x) && !seen.some(y => Math.abs(y - x) < 1e-9)){ seen.push(x); out.push([x, w]); } }); return out; };
+const slipL = (ans, list) => wrongs(ans, list, 9).map(([x, msg]) => ({ x, msg }));
+/* the steps the tool would show for a question: its own questions, choices and reasons can be asked here */
+function toolSteps(eng, mq, set){
+  const E0 = ENG[eng], S = E0.S, keep = {}, ks = Object.assign({}, S.set); Object.keys(S).forEach(k => { if(k !== "set") keep[k] = S[k]; });
+  S.set.tab = mq.tab; Object.assign(S.set, { what:false, form:"frac" }, set || {}); S.q = mq; S.R = E0.derive(mq); Object.assign(S, TRANSIENT, { votes:{} });
+  E0.buildSteps(); const st = E0.ST.slice(), R = S.R;
+  Object.keys(S.set).forEach(k => delete S.set[k]); Object.assign(S.set, ks); Object.keys(S).forEach(k => { if(k !== "set" && !(k in keep)) delete S[k]; }); Object.assign(S, keep); picDirty = true;
+  return { st, R, get:id => st.find(s => s.id === id) };
+}
+/* one of the tool's own questions as a choice */
+const noYes = h => String(h || "").replace(/^(Yes|Right)[:.]\s*(.)/, (m, a, c) => c.toUpperCase()).replace(/^<b>(Yes|Right)[:.]<\/b>\s*/, "");
+function fromAsk(o, s){ const a = s.ask, ok = a.opts.find(x => String(x[0]) === String(a.ok)), rest = a.opts.filter(x => x !== ok); return MC(Object.assign({ q:a.q, opts:[ok].concat(rest).map(x => cap(x[1])), whys:[null].concat(rest.map(x => a.why ? a.why[x[0]] : null)), why:() => noYes(a.why && a.why[a.ok]) }, o)); }
+/* =====================================================================
+   STRAIGHT LINES: what the Start and Step, the Parallel and Perpendicular
+   and the mixed papers share. A line is { m, c } or { k } (upright), as in
+   the teaching tool.
+   ===================================================================== */
+const { LN, UP, eqH, sameL, yOf, crossOf, perpOf, readL } = SS;
+const VS = { chart:"What stays the same?", every:"For every", start:"A start and a step", temp:"Two thermometers", read:"Read the line", draw:"Draw the line", table:"From a table", on:"Is it on the line?", pick:"Four lines", par:"Two lines", perp:"A quarter turn", kind:"Two lines", eqn:"A line through a point" };
+const E_ = (L, o) => eqH(L, o);
+/* a line as it could be typed */
+const numS = r => (r.n < 0 ? "-" : "") + Math.abs(r.n) + (r.d === 1 ? "" : "/" + r.d);
+function eqSay(L){ if(L.k) return "x = " + numS(L.k); const m = L.m, c = L.c; if(!m.n) return "y = " + numS(c); return "y = " + (m.d === 1 && Math.abs(m.n) === 1 ? (m.n < 0 ? "-" : "") : numS(m)) + "x" + (c.n ? (c.n < 0 ? " - " : " + ") + numS({ n:Math.abs(c.n), d:c.d }) : ""); }
+/* a line for the level: Sweet goes up in whole steps; Mild can go down; Medium and Spicy have fractions too */
+const GRADSET = { sweet:"whole", mild:"whole", medium:"mix", spicy:"mix" };
+function lineFor(level, o, ok){
+  o = o || {}; const f = level === "spicy" ? .75 : level === "medium" ? .55 : 0;
+  return withSet("ss", { grad:GRADSET[level], order:false }, () => tryQ(() => SS.makeLine(Object.assign({ f, no1:level !== "sweet" && Math.random() < .7 }, level === "sweet" ? { c0:0, c1:4 } : {}, o)), L => (level !== "sweet" || L.m.n > 0 && L.c.n > 0) && (!ok || ok(L)))) || LN(2, 1);
+}
+const LO = (q, o) => Object.assign({ eng:"ss", mq:q, stepT:{} }, o);
+/* the usual wrong equations for a line, each with its reason */
+function eqSlips(L, more){
+  const m = L.m, c = L.c, out = (more || []).slice(), way = m.n < 0 ? "down" : "up";
+  if(c.n){ out.push([LN(c, m), "The start and the step are the wrong way round: the step goes with x, because it happens x times."]); out.push([LN(m, -c.v === c.v ? 0 : rat(-c.n, c.d)), `The gradient is right. Check the start: it crosses the y-axis at ${ratT(c)}.`]); out.push([LN(m, 0), "Don’t forget the start: where does it cross the y-axis?"]); }
+  if(m.n){ out.push([LN(rat(-m.n, m.d), c), `The start is right. From left to right the line goes ${way}, so the gradient is ${m.n < 0 ? "negative" : "positive"}.`]); out.push([LN(rat(m.d * Math.sign(m.n), Math.abs(m.n)), c), "That gradient is run ÷ rise. It should be rise ÷ run."]); out.push([LN(rat(-m.d * Math.sign(m.n), Math.abs(m.n)), c), "That gradient is run ÷ rise. It should be rise ÷ run."]); }
+  const seen = [L], res = []; out.forEach(z => { if(z[0] && !seen.some(s => sameL(s, z[0]))){ seen.push(z[0]); res.push(z); } }); return res;
+}
+/* y = [ ]x + [ ] : the two numbers in their places */
+const boxesQ = (o, L, sl) => { const m = L.m.v, c = L.c.v, neg = c < 0; return NUMQ(Object.assign({ calc:false }, o), [
+  F(m, { al:"The gradient", frac:L.m.d > 1, w:"co", slips:slipL(m, [[Math.abs(c), "That is the start. The step goes with x, because it happens x times."], [-m, `Does it go up or down from left to right?`]].concat(sl && sl.m || [])) }),
+  F(Math.abs(c), { al:"The start", w:"co", slips:slipL(Math.abs(c), [[m, "That is the step. The start is where x is 0."], [r6(m + c), "That is after one step. The start is where x is 0."]].concat(sl && sl.c || [])) })], `${Y_} = @0@${X_} ${neg ? "−" : "+"} @1@`); };
+/* the line through two points, drawn on a grid: any two points of the line will do */
+function drawQ(o, L, more){
+  more = more || {}; const win = more.win || [-6, 6, -6, 6], from = more.from || null, n = from ? 1 : 2, m = L.m, on = p => L.k ? Math.abs(p[0] - L.k.v) < 1e-9 : Math.abs(yOf(L, p[0]) - p[1]) < 1e-9;
+  const chk = ps => { const P = from ? [from].concat(ps) : ps, [a, b] = P; if(Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) return { nudge:"Two different points, please: those two are the same." }; if(P.every(on)) return true;
+    const g = more.slip && more.slip(P); if(g) return g; if(L.k || !m.n) return "";
+    if(a[0] === b[0]) return "That line stands straight up."; const mm = rat(b[1] - a[1], b[0] - a[0]), c = a[1] - mm.v * a[0]; if(!from && Math.abs(mm.v - m.v) < 1e-9) return `It is just as steep as it should be, but it crosses the y-axis at ${vs(r6(c), 2)}, not at ${ratT(L.c)}.`; if(Math.abs(mm.v + m.v) < 1e-9) return `That line goes ${m.v > 0 ? "down" : "up"} from left to right.`; if(Math.abs(mm.v * m.v - 1) < 1e-9 || Math.abs(mm.v * m.v + 1) < 1e-9) return "That is run ÷ rise. The gradient is rise ÷ run: up or down for every 1 across."; return !from && Math.abs(c - L.c.v) < 1e-9 ? "It starts at the right place. Check the step." : ""; };
+  const inW = p => p[0] >= win[0] && p[0] <= win[1] && p[1] >= win[2] && p[1] <= win[3], A = L.k ? [[L.k.v, 0], [L.k.v, 2]] : (() => { const p0 = from || [0, L.c.v], d = m.d, k = [1, -1, 2, -2].find(k => inW([p0[0] + k * d, p0[1] + k * m.n])) || 1; return [p0, [r6(p0[0] + k * d), r6(p0[1] + k * m.n)]]; })();
+  return PLOTQ(o, Object.assign({ win, sq:25 }, more.plane), n, chk, from ? [A[1]] : A, { join:"line", from, names:more.names || null, ansDraw:(g, line) => { const z = clipLine(L, win); return z ? line(z, PLN.green, "7 6") : ""; } });
+}
+/* a small table of values for the question */
+const tabQ = (xs, ys, hx, hy) => `<table class="tq"><tr><th>${hx || X_}</th>${xs.map(x => `<td>${vs(x)}</td>`).join("")}</tr><tr><th>${hy || Y_}</th>${ys.map(y => `<td>${vs(y)}</td>`).join("")}</tr></table>`;
+/* the tool's stories */
+const EV = SS.EVERY, ST0 = SS.START, YUs = (s, v) => SS.YU(s, v), XUs = (s, x) => SS.XU(s, x);
+/* a story's two things as they are said: "the distance", "the number of shirts" */
+const nmX = s => /^(nights|shirts|serves)$/.test(s.x.n) ? `number of ${s.x.n}` : s.x.n, nmY = s => s.y.n === "savings" ? "amount you have" : /^(pages left|beats)$/.test(s.y.n) ? `number of ${s.y.n}` : s.y.n;
+const letXY = s => `Let ${X_} be the ${nmX(s)}${s.x.u && s.x.u !== s.x.n && !s.x.n.includes(s.x.u) ? ` in ${s.x.u}` : ""}, and ${Y_} the ${nmY(s)}${s.y.$ ? " in dollars" : s.y.u && s.y.u !== s.y.n && !s.y.n.includes(s.y.u) && s.y.u !== "%" ? ` in ${s.y.u}` : s.y.u === "%" ? " as a percentage" : ""}.`;
+let lastStory = "";
+function startQ(dn, ok){ const L = ST0.filter(s => !!s.down === !!dn && s.id !== lastStory && (!ok || ok(s))), s = pick(L), p = s.mc ? pick(s.mc) : [pick(s.m), pick(s.c)], q = { tab:3, kind:dn ? "down" : "up", id:s.id, m:p[0], c:p[1] }; lastStory = s.id; return { q, s, m:q.m, c:q.c, L:LN(q.m, q.c), R:SS.derive(q) }; }
+/* =====================================================================
+   READING GRAPHS — from Walk the Graph. A walk and its graph, a trip with
+   units, what a gradient means, glasses that fill, and the mistakes that
+   come from seeing the graph as a picture.
+   ===================================================================== */
+const VW = { walk:"The street and the graph", trip:"The trip", rate:"What steep means", fill:"The glass and the graph", can:"Can anyone walk it?" };
+const gph = L => ({ svg:miniGraph(L) });
+/* ---------- which graph? ---------- */
+const WKIND = { sweet:["one", "stop"], mild:["back", "stop"], medium:["back", "change"], spicy:["curve"] };
+function gWhich(level, kind){
+  const k = kind || pick(WKIND[level]), q = Object.assign(tryQ(() => WT.makeWalk(k), q => level !== "sweet" || q.kind !== "stop" || q.parts[2].v > 0 || Math.random() < .3), { tab:1 }), R = WT.derive(q), O = R.opts, ok = O.find(o => o.id === "right"), rest = O.filter(o => o !== ok);
+  const kept = [ok].concat(rest.filter(o => o.why).slice(0, 3));
+  return MC({ cat:"rg-which", eng:"wt", mq:q, start:"see", stop:"turn", only:["see", "turn", "p0", "p1", "p2", "p3", "say"], view:VW.walk, key:"w" + k + (q.curve || ""), gph:true,
+    q:`${R.story} Which graph shows the distance from home as time goes by?`, opts:kept.map(gph), whys:kept.map(o => o.why || null), why:() => walkWhy(q, R) });
+}
+function walkWhy(q, R){
+  if(q.curve) return q.curve === "fast" ? "Faster and faster: every second covers more ground than the one before, so the graph gets steeper." : "Slower and slower: every second covers less ground than the one before, so the graph flattens out.";
+  return cap(R.parts.map((p, i) => `${R.parts.length > 1 ? `part ${i + 1} ` : "the line "}${p.v === 0 ? "is flat (still)" : `goes ${p.v > 0 ? "up" : "down"} ${Math.abs(p.v)} m each second`}`).join(", ")) + `. It starts at ${plur(q.s0, "metre", "metres")}.`;
+}
+/* ---------- finish the graph ---------- */
+function gDraw(level){
+  const k = { sweet:["stop"], mild:["back", "stop"], medium:["back"], spicy:["back"] }[level];
+  const q = Object.assign(tryQ(() => WT.makeWalk(pick(k)), q => q.parts && q.parts.length === (level === "sweet" ? 3 : 3) && (level !== "sweet" || q.parts[2].v > 0) && WT.walkFacts(q).pts.every(p => isInt(p[0]) && isInt(p[1]))), { tab:1 });
+  const R = WT.derive(q), P = R.pts, n = level === "sweet" ? 2 : 3, given = P.slice(0, P.length - n), w = R.parts;
+  const names = w.slice(-n).map((p, i) => `the end of part ${w.length - n + i + 1}`);
+  const chk = pts => { const s = pts.slice().sort((a, b) => a[0] - b[0]); for(let i = 0; i < n; i++){ const A = P[P.length - n + i], B = s[i], p = w[w.length - n + i]; if(Math.hypot(A[0] - B[0], A[1] - B[1]) < 1e-9) continue; return `Look at part ${w.length - n + i + 1}: ${p.v === 0 ? "standing still means the distance stays the same, so the line is flat" : `${plur(p.d, "second", "seconds")} at ${Math.abs(p.v)} m each second is ${Math.abs(p.v) * p.d} m ${p.v > 0 ? "further away" : "closer to home"}`}.`; } return true; };
+  return PLOTQ({ cat:"rg-draw", key:"draw", q:`${R.story} ${given.length > 1 ? "The first part is drawn. Finish the graph:" : "Draw the graph:"} click where each part ends.`, why:() => walkWhy(q, R) },
+    { win:[0, 10, 0, 10], sq:26, xt:"time (seconds)", yt:"distance from home (metres)", lines:given.length > 1 ? [{ pts:given, c:PLN.teal }] : [], pts:[[given[given.length - 1][0], given[given.length - 1][1], "", PLN.teal]] }, n, chk, P.slice(-n), { join:"path", from:given[given.length - 1], names, ansDraw:(g, line) => line(P, PLN.green, "7 6") });
+}
+/* ---------- a trip ---------- */
+const TW = (R) => { const c = R.c, tm = t => c.tn === "hours" ? plur(t, "hour", "hours") : plur(t, "minute", "minutes"), un = d => `${vs(d)} ${c.dn}`; return { c, tm, un, P:R.lines[0].parts }; };
+function trip(level, ok, kind){
+  const q = Object.assign(tryQ(() => WT.makeTrip(kind || "one"), q => { const R = WT.tripFacts(q); return (level !== "sweet" || q.ctx !== "bike") && (!ok || ok(R, R.lines[0].parts, q)); }) || { kind:"one", ctx:"walk", who:"Noah", to:["the park", "to play"], pts:[[0, 0], [4, 200], [8, 200], [12, 600], [18, 0]] }, { tab:3 });
+  return { q, R:WT.tripFacts(q) };
+}
+const TRIPO = (q, o) => Object.assign({ eng:"wt", mq:q, start:"axes", view:VW.trip, stepT:{ axes:["Read the axes", "What is one square worth, across and up?"] }, only:["axes"] }, o);
+const HEADT = (q, R) => `${q.who} ${R.c.go} to ${q.to[0]} ${q.to[1]}${R.lines[0].pts[R.lines[0].pts.length - 1][1] === 0 ? " and back home" : ""}.`;
+function gPart(level, what){
+  const { q, R } = trip(level, (R, P) => what === "down" ? P.some(p => p.dir < 0 && p.dd > -1e9) : P.some(p => !p.dir)), { c, tm, un, P } = TW(R), w = q.who;
+  if(what === "down"){ const p = P.find(p => p.dir < 0); return MC(TRIPO(q, { cat:"rg-part", stop:"axes", only:["axes", "rd"], extra:[{ id:"rd", t:`Part ${p.n}`, level:p.d1 || null, tip:`From ${un(p.d0)} down to ${un(p.d1)}: closer to home.` }], key:"part-d", q:`${HEADT(q, R)} What is ${w} doing in part ${p.n}?`, opts:[`Coming back towards home`, `${cap(c.ing)} downhill`, "Slowing down", "Going further from home"],
+    whys:[null, "The graph isn’t a picture of the road. Down means the distance from home is getting smaller.", "A straight line means a steady speed. Down means the distance from home is getting smaller.", "Further from home would be higher up the graph."], why:() => `In part ${p.n} the distance from home goes from ${un(p.d0)} to ${un(p.d1)}, so ${w} is getting closer to home, at a steady speed.` })); }
+  const p = P.find(p => !p.dir);
+  return MC(TRIPO(q, { cat:"rg-part", stop:"axes", only:["axes", "still"], key:"part-s", q:`${HEADT(q, R)} What is ${w} doing in part ${p.n}?`, opts:["Stopped", cap(c.flat), `${cap(c.ing)} at a steady speed`, "Back at home"],
+    whys:[null, "The graph isn’t a picture of the road. A flat line means the distance from home isn’t changing.", "At a steady speed the distance would change, so the line would slope.", `Home is 0 ${c.dn}, at the bottom of the graph. This is ${un(p.d0)} away.`], why:() => `Time goes by, from ${tm(p.t0)} to ${tm(p.t1)}, but the distance from home stays at ${un(p.d0)}. ${w} has stopped.` }));
+}
+function gRead(level){
+  const { q, R } = trip(level, (R, P) => P.some(p => !p.dir)), { c, tm, un, P } = TW(R), w = q.who, A = WT.axOf(R), still = P.find(p => !p.dir), f = R.lines[0].f, k = pick(level === "sweet" ? ["far", "stop", "when"] : ["mid", "stop", "mid"]);
+  if(k === "stop") return NUMQ(TRIPO(q, { cat:"rg-read", stop:"axes", only:["axes", "rd"], extra:[{ id:"rd", t:"The flat part", level:still.d0, tip:`From ${tm(still.t0)} to ${tm(still.t1)} the graph stays at ${un(still.d0)}.` }], key:"r-stop", q:`${HEADT(q, R)} How long does ${w} stop for in part ${still.n}?`, why:() => `Part ${still.n} is flat from ${tm(still.t0)} to ${tm(still.t1)}: ${vs(still.t1)} − ${vs(still.t0)} = ${tm(still.dt)}.` }), [F(still.dt, { unit:c.tn, slips:slipL(still.dt, [[still.t1, `That is when the stop ends. It started at ${tm(still.t0)}.`], [still.t0, "That is when the stop begins. How long does it last?"], [still.d0, "That is how far from home it is. Read the time, along the bottom."]]) })]);
+  if(k === "when"){ const top = P.find(p => p.d1 === R.D); return NUMQ(TRIPO(q, { cat:"rg-read", stop:"axes", only:["axes", "rd"], extra:[{ id:"rd", t:"The furthest point", level:R.D, tip:`The graph first reaches ${un(R.D)} at ${tm(top.t1)}.` }], key:"r-when", q:`${HEADT(q, R)} How long does it take ${w} to get to ${q.to[0]}, the furthest point?`, why:() => `The graph first reaches its highest point, ${un(R.D)}, at ${tm(top.t1)}.` }), [F(top.t1, { unit:c.tn, slips:slipL(top.t1, [[R.D, "That is how far away it is. Read the time, along the bottom."], [top.dt, "That is only the last part of the way there. Count the time from the start."], [R.T, "That is the time for the whole trip."]]) })]); }
+  const T = []; for(let i = 1; i * A.xg < R.T; i++){ const t = r6(i * A.xg), d = f(t); if(Math.abs(d / A.yg - Math.round(d / A.yg)) < 1e-6 && d > 0) T.push([t, r6(d), P.some(p => Math.abs(p.t0 - t) < 1e-9 || Math.abs(p.t1 - t) < 1e-9)]); }
+  const mid = T.filter(x => !x[2]), [t, d] = pick(level === "sweet" || !mid.length ? T : mid);
+  return NUMQ(TRIPO(q, { cat:"rg-read", stop:"axes", only:["axes", "rd"], extra:[{ id:"rd", t:"Read it off", level:d, tip:`Along to ${tm(t)}, up to the graph, then across to ${un(d)}.` }], key:"r-far", q:`${HEADT(q, R)} How far from home is ${w} after ${tm(t)}?`, why:() => `Go along to ${tm(t)}, up to the graph, then across: ${un(d)}.` }), [F(d, { unit:c.dn, slips:slipL(d, [[r6(d / A.yg), `Count what each square up is worth: ${un(A.yg)}.`], [t, "That is the time. Read the distance, up the side."]]) })]);
+}
+function gFast(level){
+  const { q, R } = trip(level, (R, P) => P.filter(p => p.dir).length >= 2 && P.length >= (level === "sweet" ? 3 : 4)), { c, tm, un, P } = TW(R), mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], st = P.filter(p => !p.dir), hi = mv.find(p => Math.max(p.d0, p.d1) === R.D), long = mv.slice().sort((a, b) => b.dt - a.dt)[0];
+  const all = P.length <= 5 ? P : mv.concat(st.slice(0, 1)), L = [top].concat(all.filter(p => p !== top)).slice(0, 5), order = L.slice().sort((a, b) => a.i - b.i);
+  return MC(TRIPO(q, { cat:"rg-fast", stop:"axes", only:["axes", "speed"], key:"fast", q:`${HEADT(q, R)} In which part is ${q.who} going fastest?`, opts:order.map(p => `Part ${p.n}`), right:order.indexOf(top), keep:true, row:true,
+    whys:order.map(p => p === top ? null : !p.dir ? `Part ${p.n} is flat: ${q.who} has stopped.` : p === long && p !== hi ? `Part ${p.n} takes the longest time. Fastest means steepest.` : p === hi ? `Part ${p.n} reaches the furthest from home. Fastest means steepest, not highest.` : `Part ${p.n} isn’t as steep.`),
+    why:() => `Part ${top.n} is the steepest: ${un(Math.abs(top.dd))} in ${tm(top.dt)}. ${top.dir < 0 ? "Coming home counts too: steep is fast, up or down." : ""}` }));
+}
+function speedQ(level, q, R, p, extra){
+  const { c, tm, un } = TW(R), dd = Math.abs(p.dd), per60 = c.per === 60, one = c.per === 1 && c.tn === "hours" ? "hour" : "minute";
+  const rate1 = r6(dd / p.dt), why = () => per60 ? `Part ${p.n}: ${un(dd)} in ${tm(p.dt)}. ${isInt(60 / p.dt) ? `There are ${plur(60 / p.dt, "lot", "lots")} of ${tm(p.dt)} in an hour, so that is ${NW(`${vs(dd)} × ${vs(60 / p.dt)} = ${vs(p.v)} km/h`)}` : `Share it over the ${vs(p.dt)} minutes, then take 60 of them: ${NW(`${vs(dd)} ÷ ${vs(p.dt)} × 60 = ${vs(p.v)} km/h`)}`}.` : `Part ${p.n}: ${un(dd)} in ${tm(p.dt)}. ${NW(`${vs(dd)} ÷ ${vs(p.dt)} = ${vs(p.v)}`)}, so ${vs(p.v)} ${c.su}.`;
+  const fld = F(p.v, { unit:c.su, slips:slipL(p.v, [[rate1, per60 ? "That is kilometres for each minute. How far would it be in 60 minutes?" : ""], [r6(p.dt / dd), "That is time ÷ distance. Speed is how far for every 1 " + one + ": distance ÷ time."], [r6(p.d1 / p.t1 * (per60 ? 60 : 1)), "Use only this part: how far it goes, and how long this part takes."], [r6(Math.max(p.d0, p.d1) / p.dt * (per60 ? 60 : 1)), "How far does this part go? Take away where it started."], [dd, `That is how far part ${p.n} goes. How far would it be in 1 ${per60 ? "hour" : one}?`], [-p.v, "Down means coming home. A speed is never negative."]].filter(z => z[1])) });
+  return NUMQ(TRIPO(q, Object.assign({ cat:"rg-speed", why }, extra)), [fld]);
+}
+function gSpeed(level, home){
+  const { q, R } = trip(level, (R, P, q) => { const mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], h = P.find(p => p.dir < 0); return home ? h && h !== top : (level === "sweet" || q.ctx === "bike" || level === "medium") && (top.t0 > 0 || level === "sweet"); }), P = R.lines[0].parts, top = P.filter(p => p.dir).sort((a, b) => b.v - a.v)[0], p = home ? P.find(p => p.dir < 0) : top;
+  return speedQ(level, q, R, p, { stop:early(level) && !home ? "speed" : "axes", only:home ? ["axes", "home"] : ["axes", "speed"], key:home ? "sp-h" : "sp", q:`${HEADT(q, R)} How fast is ${q.who} going in part ${p.n}${home ? ", on the way home" : ""}?` });
+}
+function gTotal(level){
+  const { q, R } = trip(level, (R, P) => { const e = R.lines[0].pts[R.lines[0].pts.length - 1][1]; return R.total !== e && R.total !== R.D; }), { c, un, P } = TW(R), e = R.lines[0].pts[R.lines[0].pts.length - 1][1], mv = P.filter(p => p.dir);
+  return NUMQ(TRIPO(q, { cat:"rg-total", stop:"axes", only:["axes", "far"], key:"total", q:`How far does ${q.who} ${c.vb} altogether, there and back?`.replace(", there and back", e === 0 ? ", there and back" : ""), why:() => `Add every part that goes up or down: ${NW(mv.map(p => vs(Math.abs(p.dd))).join(" + ") + " = " + un(R.total))}.` }),
+    [F(R.total, { unit:c.dn, slips:slipL(R.total, [[R.D, `That is the furthest ${q.who} gets from home. Count the way back as well.`], [e, `That is how far from home ${q.who} finishes. How far was travelled?`], [R.T, "That is the time for the trip."]]) })]);
+}
+function gAvg(level){
+  const { q, R } = trip(level, (R, P, q) => { const v = R.total / R.T * R.c.per; return P.some(p => !p.dir) && isInt(v * 10) && v !== P[0].v; }), { c, tm, un, P } = TW(R), v = r6(R.total / R.T * c.per), mv = P.filter(p => p.dir), tmv = mv.reduce((a, p) => a + p.dt, 0), m2 = mv.reduce((a, p) => a + p.v, 0) / mv.length;
+  return NUMQ(TRIPO(q, { cat:"rg-avg", set:{ avg:true }, stop:"axes", only:["axes", "far", "avg"], key:"avg", q:`${HEADT(q, R)} What is the average speed for the whole trip, stops included?`, why:() => `Total distance over total time: ${un(R.total)} in ${tm(R.T)}. ${c.per === 60 ? `Share it over the ${vs(R.T)} minutes, then take 60 of them: ${NW(`${vs(R.total)} ÷ ${vs(R.T)} × 60 = ${vs(v)} km/h`)}` : NW(`${vs(R.total)} ÷ ${vs(R.T)} = ${vs(v)} ${c.su}`)}.` }),
+    [F(v, { unit:c.su, tol:.0501, slips:slipL(v, [[r6(R.total / tmv * c.per), "The stops are part of the trip, so their time counts too."], [m2, "Don’t average the speeds: the parts don’t all take the same time. Use total distance ÷ total time."], [r6(R.total / R.T), c.per === 60 ? "That is kilometres for each minute. How many in an hour?" : ""], [0, "Average speed uses the distance travelled, not how far from home it ends."]].filter(z => z[1])) })]);
+}
+function gTimes(level){
+  let ts = null, h = null; const { q, R } = trip(level, (R, P, q) => { const st = toolSteps("wt", Object.assign({}, q, { tab:3 })).get("when"); if(!st) return false; h = st.level; ts = WT.whenAt(R.lines[0], h); return ts.length === 2; }), { un, tm } = TW(R);
+  h = toolSteps("wt", q).get("when").level; ts = WT.whenAt(R.lines[0], h);
+  return NUMQ(TRIPO(q, { cat:"rg-read", stop:"axes", only:["axes", "when"], key:"times", unord:true, q:`${HEADT(q, R)} At which two times is ${q.who} exactly ${un(h)} from home?`, why:() => `A level line at ${un(h)} meets the graph at ${tm(ts[0])} and at ${tm(ts[1])}: once on the way out, and once on the way back.` }), ts.map((t, i) => F(t, { unit:R.c.ta, al:`Time ${i + 1}` })), "@0@ and @1@");
+}
+/* ---------- two people ---------- */
+function pairQ(way){ const q = Object.assign(tryQ(() => WT.makePair(), q => !way || q.way === way), { tab:3 }); return { q, R:WT.tripFacts(q) }; }
+const PAIRO = (q, o) => Object.assign({ eng:"wt", mq:q, start:"first", view:"Two trips", stepT:{ first:["Two trips on one graph", "Each line is one person. Where does each one start?"], quick:["Compare the lines", "Look at how steep each line is, not how high it goes."] }, only:["first", "quick", "meet"] }, o);
+const PAIRH = q => q.way === "same" ? `${q.who[0]} and ${q.who[1]} go from home to ${q.to[0]}. ${q.who[1]} leaves later.` : `${q.who[0]} goes from home to ${q.to[0]}. ${q.who[1]} comes the other way.`;
+function gQuick(level){
+  const { q, R } = pairQ(), [a, b] = q.who, L = R.lines, va = L[0].parts[0].v, pb = L[1].parts.find(p => p.dir), vb = pb.v, { c, un, tm } = TW(R), f = va > vb ? a : b, s = va > vb ? b : a;
+  return MC(PAIRO(q, { cat:"rg-two", stop:"first", key:"quick", q:`${PAIRH(q)} Who travels faster?`, opts:[f, s, "They go at the same speed"], whys:[null, q.way === "same" ? `${s} ${s === a ? "leaves first" : "leaves later"}, but whose line is steeper?` : `${s}’s line ${s === b ? "starts higher" : "goes up"}, but whose line is steeper?`, "Their lines aren’t equally steep."], why:() => `${f}’s line is steeper: ${vs(Math.max(va, vb))} ${c.su}, against ${vs(Math.min(va, vb))} ${c.su}.${q.way === "meet" && f === b ? " It goes down because it is getting closer to home." : ""}` }));
+}
+function gMeet(level){
+  const { q, R } = pairQ(), X = WT.meetOf(R), { c, un, tm } = TW(R), [a, b] = q.who, B = R.lines[1], pb = B.parts.find(p => p.dir);
+  return NUMQ(PAIRO(q, { cat:"rg-two", stop:"quick", key:"meet", q:`${PAIRH(q)} When and where ${q.way === "same" ? `does ${b} catch up with ${a}` : "do they pass each other"}?`, why:() => `The lines cross at (${vs(X[0])}, ${vs(X[1])}): at the same time, ${tm(X[0])}, they are both ${un(X[1])} from home.` }),
+    [F(X[0], { unit:c.ta, al:"The time", slips:slipL(X[0], [[X[1], "The time is along the bottom, and the distance is up the side."], [r6(X[0] - pb.t0), `That is counted from when ${b} left. Read the time on the axis.`]]) }), F(X[1], { unit:c.dn, al:"The distance from home", slips:slipL(X[1], [[X[0], "The time is along the bottom, and the distance is up the side."], [q.D, `That is where ${q.to[0]} is. Where do the lines cross?`]]) })], "after @0@|@1@ from home");
+}
+/* ---------- what a gradient means ---------- */
+const rateOf = q => { const R = WT.rateFacts(q); return { R, s:R.s, m:q.m }; };
+const RATEO = (q, o) => Object.assign({ eng:"wt", mq:q, start:"axes", view:VW.rate, only:["axes", "tri", "one", "any", "name", "steep"] }, o);
+const rateG = ok => Object.assign(tryQ(() => WT.makeRate("one"), q => { const r = rateOf(q); return !ok || ok(r.s, q, r.R); }), { tab:5 });
+const HEADR = s => `The graph is about ${s.t.replace(/^A |^An /, m => m.toLowerCase()).replace(/^(Heating|Blocks|Pieces|Buying|Energy)/, m => m.toLowerCase())}: ${s.y.n} against ${s.x.n}.`;
+const amt = (s, v) => WT.rateY(s, v, true);
+function gRate(level, dn){
+  const q = rateG((s, q) => (q.m < 0) === !!dn && !s.pic && (level !== "sweet" || q.m < 50)), { R, s, m } = rateOf(q), M0 = Math.abs(m), n = R.n, u = s.y.$ ? "" : s.y.u === "%" ? "%" : s.y.ul || s.y.u, X2 = R.X, c = R.c, y1 = Math.abs(m * n);
+  if(level === "medium" || level === "spicy") return NUMQ(RATEO(q, { cat:"rg-rate", stop:"axes", only:["axes", "tri", "one"], key:"grad" + s.id, q:`${HEADR(s)} What is the gradient of the line?`, why:() => `Go across ${plur(n, s.x.one, s.x.u)}: the line goes ${m < 0 ? "down" : "up"} ${amt(s, y1)}. ${NW(`${m < 0 ? MINUS : ""}${vs(y1)} ÷ ${vs(n)} = ${vs(m)}`)}. That is ${amt(s, M0)}${m < 0 ? " less" : ""} for every ${s.x.one}.` }),
+    [F(m, { slips:slipL(m, [[-m, m < 0 ? "The line goes down as you go across, so the gradient is negative." : "The line goes up as you go across, so the gradient is positive."], [r6(1 / m), "That is run ÷ rise. The gradient is rise ÷ run."], [r6((c + m * n) / n), "Use how much it changes, not where it ends up."], [c, "That is where the line starts. The gradient is how much it changes for every 1 across."]]) })], `${M_} = @0@`);
+  return NUMQ(RATEO(q, { cat:"rg-rate", stop:"tri", only:["axes", "tri", "one"], key:"rate" + s.id, q:`${HEADR(s)} How much does the ${s.y.n.replace(/ counted$| played$| used$/, "")} go ${m < 0 ? "down" : "up"} for every ${s.x.one}?`, why:() => `Across ${plur(n, s.x.one, s.x.u)}, ${m < 0 ? "down" : "up"} ${amt(s, y1)}. Share it equally: ${NW(`${vs(y1)} ÷ ${vs(n)} = ${vs(M0)}`)}, so ${amt(s, M0)} for every ${s.x.one}.` }),
+    [F(M0, { unit:s.y.$ ? "" : u, slips:slipL(M0, [[y1, `That is for ${plur(n, s.x.one, s.x.u)}. How much is it for 1?`], [r6(n / y1), `That is ${s.x.u} ÷ ${s.y.$ ? "dollars" : u}. Turn it round.`], [c, "That is where it starts, not how much it changes."], [Math.abs(c + m * R.X), `That is how much there is at the end of the graph.`]]) })], s.y.$ ? "$ @0@" : "@0@");
+}
+function gMean(level){
+  const q = rateG(s => !s.pic), { R, s, m } = rateOf(q), c = R.c;
+  return MC(RATEO(q, { cat:"rg-mean", stop:"one", only:["axes", "tri", "one", "name"], key:"mean" + s.id, q:`${HEADR(s)} The gradient is ${vs(m)}. What does the ${vs(Math.abs(m))} tell us?`, opts:[cap(s.is), cap(s.no[0]), cap(s.no[1])].concat(c ? [`The ${s.y.n} at the start`] : []), whys:[null, "The gradient isn’t a total: it is how much for every 1 across.", "That is read along an axis. The gradient compares the two axes.", `That is where the line meets the side: ${amt(s, c)}.`], why:() => `${vs(m)} is ${WT.perOne(s, m)}: ${s.is}.` }));
+}
+function gSteeper(level){
+  const q = rateG(s => !s.pic), { R, s, m } = rateOf(q), k = level === "medium" ? pick(["steep", "flat"]) : "steep";
+  if(k === "flat") return MC(RATEO(q, { cat:"rg-mean", stop:"one", only:["axes", "tri", "one"], key:"flat" + s.id, q:`${HEADR(s)} What would a flat line mean?`, opts:[cap(s.flat), cap(s.up), cap(s.down), cap(s.wx)], whys:[null, "That would change how steep the line is, but not make it flat.", `On a flat line the ${/^(heart)?beats/.test(s.y.n) ? "number of " : ""}${s.y.n} doesn’t change at all.`, "That is another point further along, not a flat line."], why:() => `A flat line has a gradient of 0: as you go across, the ${/^(heart)?beats/.test(s.y.n) ? "number of " : ""}${s.y.n} doesn’t change. Here that means ${s.flat}.` }));
+  return MC(RATEO(q, { cat:"rg-mean", stop:"one", key:"steep" + s.id, q:`${HEADR(s)} What would ${m < 0 ? "a line that falls more steeply" : "a steeper line"} mean?`, opts:[cap(s.up), cap(s.wx), cap(s.flat), cap(s.down)], whys:[null, m < 0 && /starts/.test(s.wx) ? "That moves the line, but it is just as steep." : "That goes further along the same line. The line is just as steep.", "That would be a flat line.", `That line would go ${m < 0 ? "up" : "down"}.`], why:() => `Steeper means more for every 1 across: ${s.up}.` }));
+}
+function gSame(level){
+  const q = rateG((s, q) => q.m > 0 && !s.pic && !s.c), { R, s, m } = rateOf(q);
+  return MC(RATEO(q, { cat:"rg-same", stop:"tri", only:["axes", "tri", "one", "any"], key:"same" + s.id, q:`${HEADR(s)} What stays the same all the way along this line?`, opts:[`Every ${s.x.one} adds the same amount`, `The ${s.y.n}`, `The ${s.x.n}`, `Nothing: everything changes`], whys:[null, `The ${s.y.n} grows as you go along.`, `The ${s.x.n} grows as you go along.`, "Two things change, but look at how much is added each time."], why:() => `The line is straight because every ${s.x.one} adds the same amount: ${amt(s, m)}. That amount is the gradient.` }));
+}
+function gDouble(level){
+  if(early(level)){ const q = rateG((s, q) => !s.c && q.m > 0 && !s.pic && s.X >= 5), { s, m } = rateOf(q), a = 2, y = m * a;
+    return NUMQ(RATEO(q, { cat:"rg-dbl", stop:"axes", only:["axes", "tri", "one"], key:"dbl" + s.id, q:`${HEADR(s)} ${plur(a, s.x.one, s.x.u)} goes with ${amt(s, y)}. What goes with ${plur(2 * a, s.x.one, s.x.u)}?`, why:() => `Twice as many ${s.x.u}, twice as much: ${amt(s, 2 * y)}. That works because the line goes through (0, 0).` }), [F(2 * y, { unit:s.y.$ ? "" : s.y.ul || s.y.u, slips:slipL(2 * y, [[y + 2, `Two more ${s.x.u} add a lot more than 2.`], [y + a, `Two more ${s.x.u} add ${amt(s, y)}, not ${a}.`]]) })], s.y.$ ? "$ @0@" : "@0@"); }
+  const q = rateG((s, q) => s.id === "heat" || s.id === "tank"), { R, s, m } = rateOf(q), a = pick([2, 3, 4]), y = R.c + m * a, z = R.c + 2 * m * a;
+  if(s.id === "heat" && z > 100) return gDouble(level);
+  return NUMQ(RATEO(q, { cat:"rg-dbl", stop:"axes", only:["axes", "tri", "one"], key:"dbl" + s.id, q:`${s.id === "heat" ? `Water starts at 20 °C and warms up steadily.` : `A tank holds 2000 L at the start of a dry spell. The same amount is used every day.`} After ${plur(a, s.x.one, s.x.u)} ${s.id === "heat" ? "it is" : "there are"} ${amt(s, y)}${s.id === "heat" ? "" : " left"}. What about after ${plur(2 * a, s.x.one, s.x.u)}?`,
+    why:() => `The start is there only once. ${plur(a, s.x.one, s.x.u)} changed it by ${amt(s, Math.abs(m * a))}, so ${plur(2 * a, s.x.one, s.x.u)} changes it by ${amt(s, Math.abs(2 * m * a))}: ${NW(`${vs(R.c)} ${m < 0 ? MINUS : "+"} ${vs(Math.abs(2 * m * a))} = ${vs(z)}`)}.` }), [F(z, { unit:s.y.ul || s.y.u, slips:slipL(z, [[2 * y, "Doubling the answer doubles the start as well. The start is there only once."], [y / 2, "Halving doesn’t work: the start is there only once."], [2 * Math.abs(m) * a, "That is how much it has changed. Where did it start?"]]) })]);
+}
+function gTwo(level){
+  const q = Object.assign(tryQ(() => WT.makeRate("two"), () => true), { tab:5 }), R = WT.rateFacts(q), s = R.s, st = toolSteps("wt", q);
+  /* which panel holds the bigger rate is read from the tool's own answer */
+  const ask = st.st.map(x => x.ask).find(x => x && x.opts.some(o => /Graph A|^A$/.test(plainT(o[1])))); if(!ask) return null;
+  const okL = plainT(ask.opts.find(o => o[0] === ask.ok)[1]).replace("Graph ", ""), no = okL === "A" ? "B" : "A", mB = Math.max(Math.abs(q.m), Math.abs(q.m2)), mS = Math.min(Math.abs(q.m), Math.abs(q.m2));
+  return MC({ cat:"rg-scale", eng:"wt", mq:q, start:"look", stop:early(level) ? "scale" : "look", only:["look", "scale", "each", "same"], view:"Two graphs, two scales", key:"two" + s.id, q:`Both graphs show ${s.y.n} against ${s.x.n}. On which one does the ${s.y.n.replace(/ counted$| played$| used$/, "")} go up more for every ${s.x.one}?`,
+    opts:[`Graph ${okL}`, `Graph ${no}`, "They are the same"], whys:[null, `Graph ${no} looks steeper, but look at the numbers up the side: the two graphs have different scales.`, "Work out how much goes with 1 " + s.x.one + " on each graph."], why:() => `Read the scales. Graph ${okL}: ${amt(s, mB)} for every ${s.x.one}. Graph ${no}: only ${amt(s, mS)}. It looks steeper because its scale is stretched.` });
+}
+function gStop(level){
+  const q = rateG((s, q) => (s.id === "phone" && isInt(100 / q.m * -2)) || (s.id === "heat" && isInt(80 / q.m)) || s.id === "tank" && isInt(2000 / q.m * -2)), { R, s, m } = rateOf(q), end = s.id === "heat" ? 100 : 0, x = r6((end - R.c) / m);
+  const T = { phone:["When does the line stop telling the truth about the battery?", "the battery can’t go below 0%"], heat:["Water in an open pan can’t get hotter than about 100 °C. When does the line stop telling the truth?", "the water boils, and stays at about 100 °C"], tank:["When does the line stop telling the truth about the tank?", "the tank can’t hold less than nothing"] }[s.id];
+  return NUMQ(RATEO(q, { cat:"rg-stop", stop:"axes", only:["axes", "tri", "one"], key:"stop" + s.id, q:`${s.id === "heat" ? `Water starts at 20 °C and gets ${m} °C hotter every minute.` : s.id === "phone" ? `A phone starts at 100% and loses ${-m}% every hour.` : `A tank holds 2000 L and loses ${-m} L every day.`} ${T[0]}`, why:() => `${NW(s.id === "heat" ? `(100 − 20) ÷ ${m} = ${vs(x)}` : `${vs(R.c)} ÷ ${vs(-m)} = ${vs(x)}`)}. After ${plur(x, s.x.one, s.x.u)}, ${T[1]}, so the straight line no longer fits the story.` }),
+    [F(x, { unit:s.x.u, slips:slipL(x, (s.id === "heat" ? [[r6(100 / m), "It doesn’t start at 0 °C. How many degrees does it still have to go?"], [r6(120 / m), "It starts at 20 °C already. How many degrees does it still have to go?"]] : [[r6(-m / R.c), "Turn the division round: how many lots of the loss make the whole start?"], [r6(-m), "That is how much it loses each time. How long until there is none left?"]]).concat([[R.X, "That is where the graph was cut off. The line would still make sense for longer."]])) })], "after @0@");
+}
+/* ---------- the glasses ---------- */
+function glassPic(q, g){ if(q.k == null || q.h1 == null || q.g !== g) q = { g, k:3, h1:6 }; const r = WT.GLASS[g].r, W = 134, H = 104, X = v => W / 2 + v * 11.5, Y = h => H - 8 - h * 7.4, L = [], P = []; for(let i = 0; i <= 48; i++){ const h = i / 4, a = r(Math.min(h, 11.999), q), p = i && r(Math.max(0, h - .25), q); if(i && Math.abs(a - p) > .3) P.push([p, h]); P.push([Math.max(.12, a), h]); }
+  const pt = (s, a) => a.map(([v, h]) => X(s * v).toFixed(1) + "," + Y(h).toFixed(1)).join(" "); return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pt(-1, P.slice().reverse())} ${pt(1, P)}" fill="#e0f2fe" stroke="#334155" stroke-width="2.6" stroke-linejoin="round"/></svg>`; }
+const FILLO = (q, o) => Object.assign({ eng:"wt", mq:q, view:VW.fill, tips:{} }, o);
+function gFill(level, k){
+  const q = Object.assign(WT.makeFill(k), { tab:4 }), R = WT.derive(q), O = R.opts, ok = O.find(o => o.id === "right"), L = [ok].concat(O.filter(o => o !== ok));
+  return MC(FILLO(q, { cat:"rg-fill", start:"pred", stop:"pred", only:["pred", "fill", "slice", "same", "why"], stepT:{ pred:["The glass", "The tap runs steadily: the same amount of water every second."] }, key:"fill" + q.g, gph:true, q:`Water runs steadily into ${WT.GLASS[q.g].n}. Which graph shows the height of the water as time goes by?`, opts:L.map(gph), whys:L.map(o => o.why || null), why:() => WT.fillWords(q.g) }));
+}
+function gGlass(level){
+  const q = Object.assign(WT.makeFill("which"), { tab:4 }), gs = [q.g].concat(q.opts.filter(g => g !== q.g)), say = { cyl:"That glass is the same width all the way up: its graph is one straight line.", two:"That one is wide, then narrow: gentle, then steep, with a corner between.", owt:"That one is narrow, then wide: steep, then gentle, with a corner between.", cone:"That one gets wider: the graph climbs quickly, then flattens out.", flask:"That one gets narrower: the graph gets steeper.", ball:"That one is narrow, wide, then narrow: steep, gentle, steep.", waist:"That one is wide, narrow, then wide: gentle, steep, gentle.", tulip:"That one has a long, narrow neck: it would end with a steep straight part." };
+  return MC(FILLO(q, { cat:"rg-fill", start:"which", stop:"which", only:["which", "fill", "why"], stepT:{ which:["The graph", "Where is it steep? There the water rises quickly."] }, key:"glass" + q.g, gph:true, q:`Water runs steadily into one of these glasses. Which glass gives this graph?`, opts:gs.map(g => ({ svg:glassPic(q, g), name:WT.GLASS[g].s })), whys:gs.map((g, i) => i ? say[g] : null), why:() => WT.fillWords(q.g) }));
+}
+/* ---------- impossible graphs, mistakes, and tax ---------- */
+function gCan(level){
+  const q = Object.assign(WT.makeCan(), { tab:2 }), R = WT.derive(q), L = R.L;
+  return MC({ cat:"rg-can", eng:"wt", mq:q, start:"can", stop:"can", only:["can", "why", "rule"], view:VW.can, after:true, key:"can", gph:true, keep:true, right:R.bad, q:"Time runs across, and distance from home runs up. Which of these graphs could nobody walk?", opts:L.map(x => gph({ win:[10.4, 10.6], lines:[{ pts:x.pts }] })), whys:L.map((x, i) => i === R.bad ? null : `Someone could: a person who ${x.s}.`),
+    why:() => `At ${vs(R.at)} seconds the walker would have to be in more than one place at once. A line straight up from the time axis can only meet the graph once.` });
+}
+function gMis(level){
+  const who = pick(PEOPLE), k = pick(level === "mild" ? ["down", "flat", "high"] : ["down", "high", "start", "flat"]);
+  if(k === "start"){ const { q, R } = pairQ("meet"), [a, b] = q.who, va = R.lines[0].parts[0].v, vb = R.lines[1].parts[0].v; if(vb >= va) return gMis(level); const { c } = TW(R);
+    return MC(PAIRO(q, { cat:"rg-mis", stop:"first", key:"m-start", q:`${PAIRH(q)} ${CLAIM(who, `“${b} is faster, because that line starts higher up.”`)} What is wrong with that?`, opts:["How steep a line is shows the speed, not how high it starts", `${b}’s line goes down, so ${b} is slowing down`, `Nothing: ${b} is faster`], whys:[null, "A straight line going down is a steady speed towards home.", `${b}’s line starts higher because ${b} starts further from home. Which line is steeper?`], why:() => `${b} starts at ${q.to[0]}, so the line starts high. ${a}’s line is steeper: ${vs(va)} ${c.su}, against ${vs(vb)} ${c.su}.` })); }
+  const { q, R } = trip(level, (R, P) => { const mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], hi = mv.filter(p => Math.max(p.d0, p.d1) === R.D && p.dir > 0)[0]; return k === "down" ? P.some(p => p.dir < 0) : k === "flat" ? P.some(p => !p.dir) : hi && hi !== top && mv.length > 2; }), { c, un, tm, P } = TW(R), w = q.who;
+  if(k === "down"){ const p = P.find(p => p.dir < 0); return MC(TRIPO(q, { cat:"rg-mis", stop:"axes", only:["axes", "rd"], extra:[{ id:"rd", t:`Part ${p.n}`, level:p.d1 || null, tip:`From ${un(p.d0)} to ${un(p.d1)}: closer to home, at a steady speed.` }], key:"m-down", q:`${HEADT(q, R)} ${CLAIM(who, `“In part ${p.n} the line goes down, so ${w} is slowing down.”`)} What is wrong with that?`, opts:["Down means getting closer to home. The straight line is a steady speed", `Down means going downhill, so ${w} is speeding up`, `Down means ${w} has stopped`, "Nothing: that is right"], whys:[null, "The graph isn’t a picture of the road.", "Stopped is a flat line.", "Slowing down would be a curve that flattens out."], why:() => `In part ${p.n} ${w} goes ${un(Math.abs(p.dd))} in ${tm(p.dt)}, at the same speed all the way, towards home.` })); }
+  if(k === "flat"){ const p = P.find(p => !p.dir); return MC(TRIPO(q, { cat:"rg-mis", stop:"axes", only:["axes", "still"], key:"m-flat", q:`${HEADT(q, R)} ${CLAIM(who, `“In part ${p.n} the road is flat.”`)} What is wrong with that?`, opts:[`The graph shows the distance from home, not the road. ${w} has stopped`, `${w} is going at a steady speed there`, `${w} is back at home there`, "Nothing: that is right"], whys:[null, "At a steady speed the distance from home would change.", `Home is at 0 ${c.dn}, at the bottom.`, "The graph isn’t a picture of the road."], why:() => `The distance from home stays at ${un(p.d0)} for ${tm(p.dt)}. That is what a stop looks like.` })); }
+  const mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], hi = mv.filter(p => Math.max(p.d0, p.d1) === R.D && p.dir > 0)[0];
+  return MC(TRIPO(q, { cat:"rg-mis", stop:"axes", only:["axes", "speed"], key:"m-high", q:`${HEADT(q, R)} ${CLAIM(who, `“${w} is fastest in part ${hi.n}, because it goes the highest.”`)} What is wrong with that?`, opts:["Highest means furthest from home. Fastest means steepest", `Part ${hi.n} is a stop, so the speed is 0`, "Highest means the trip is going uphill", "Nothing: that is right"], whys:[null, `Part ${hi.n} isn’t flat, so it isn’t a stop.`, "The graph isn’t a picture of the road.", "Compare how steep the parts are."], why:() => `The steepest part is ${top.n}: ${un(Math.abs(top.dd))} in ${tm(top.dt)}. Part ${hi.n} only gets the furthest from home.` }));
+}
+function gTax(level){
+  const q = { tab:5, kind:"tax" }, O = { cat:"rg-tax", eng:"wt", mq:q, start:"axes", stop:"axes", only:["axes", "half", "bits"], view:"Tax and income, 2026–27" };
+  if(Math.random() < .5){ const [a, b, r] = pick([[50000, 60000, 30], [60000, 100000, 30], [20000, 40000, 15], [80000, 90000, 30]]), d = WT.taxOn(b) - WT.taxOn(a);
+    return NUMQ(Object.assign(O, { key:"taxr", q:`The tax on ${money(a)} is ${money(WT.taxOn(a))}, and the tax on ${money(b)} is ${money(WT.taxOn(b))}. In this part of the graph, how many cents of every extra dollar go in tax?`, why:() => `${money(b - a)} more income means ${money(d)} more tax. ${NW(`${money(d)} ÷ ${money(b - a)} = ${vs(r / 100)}`)}: that is the gradient here, ${r} cents for every extra dollar.` }), [F(r, { unit:"cents", nudges:[{ x:r / 100, msg:"That is in dollars. How many cents is it?" }], slips:slipL(r, [[r6(WT.taxOn(b) / b * 100), "That is the tax on the whole income. Use only the extra dollars: how much more tax for how much more income?"], [r6((b - a) / d), "Turn the division round: tax for every dollar of income."]]) })]); }
+  const x = pick([50000, 60000, 80000]), who = pick(PEOPLE);
+  return MC(Object.assign(O, { key:"taxm", q:`Above $45,000 the gradient of the tax graph is 0.30. ${CLAIM(who, `“I earn ${money(x)}, so I pay 30% of all of it in tax.”`)} What is wrong with that?`, opts:["The 0.30 is only for the dollars above $45,000", "The gradient should be used for the first $45,000 instead", `Nothing: 30% of ${money(x)} is right`, "A gradient can’t be a percentage"], whys:[null, "Below $45,000 the graph is less steep: those dollars are taxed at 15c, and the first $18,200 at nothing.", `Look up from ${money(x)}: the graph says ${money(WT.taxOn(x))}, not ${money(.3 * x)}.`, "0.30 means 30 cents for every dollar, so it can."], why:() => `A gradient says what happens to each extra dollar on that part of the graph. The tax on ${money(x)} is ${money(WT.taxOn(x))}, not ${money(.3 * x)}.` }));
+}
+/* =====================================================================
+   START AND STEP — from the tool of that name. What stays the same, a
+   start and a step in a story, and lines to read, draw and write.
+   ===================================================================== */
+/* ---------- what stays the same ---------- */
+function sChart(level){
+  const op = pick(["sum", "sum", "diff", "quo"]), v = pick(SS.OPS[op].vals), q = { tab:1, kind:"chart", op, v }, R = SS.derive(q), H = R.hits.filter(p => p[0] > 0 && p[1] > 0), T = { sum:[`${X_} + ${Y_}`, "+"], diff:[`${Y_} − ${X_}`, "−"], quo:[`${Y_} ÷ ${X_}`, "÷"] }, f = SS.OPS, a = H[0], b = H[1], bad = Object.keys(T).filter(k => k !== op);
+  const val = (k, p) => vs(r6(f[k].f(p[0], p[1])), 2), w = k => `Try two of the points. ${T[k][0]} is ${val(k, a)} at ${NW(PT(a))}, but ${val(k, b)} at ${NW(PT(b))}.`;
+  return MC(LO(q, { cat:"ss-same", start:"eq", stop:"eq", only:["eq"], only2:["chart", "all", "step", "eq"], view:VS.chart, scn:{ skip:["lab"] }, stepT:{ eq:["Points on a line", "Read a few of the points. What do their two numbers have in common?"] }, key:"ch" + op, q:"What stays the same at every point on this line?", opts:[T[op][0], T[bad[0]][0], T[bad[1]][0], `${Y_}`], whys:[null, w(bad[0]), w(bad[1]), `${Y_} is ${vs(a[1])} at ${NW(PT(a))}, but ${vs(b[1])} at ${NW(PT(b))}.`], two:true,
+    why:() => `${T[op][0]} is ${vs(v)} at every point: ${NW(PT(a))}, ${NW(PT(b))}, ${NW(PT(H[2] || H[1]))}… So the equation is ${E_(R.L)}.` }));
+}
+function sProd(level){
+  const v = pick([12, 18, 20, 24]), q = { tab:1, kind:"chart", op:"prod", v }, a = pick([3, 4, 5]);
+  return MC(LO(q, { cat:"ss-same", after:true, start:"chart", only:["chart", "all", "step", "eq"], view:VS.chart, key:"prod", q:"Which rule does <b>not</b> give a straight line?", opts:[`${X_} × ${Y_} = ${v}`, `${X_} + ${Y_} = ${v}`, `${Y_} − ${X_} = ${a}`, `${Y_} ÷ ${X_} = ${a}`], whys:[null, `When ${X_} goes up 1, ${Y_} always goes down 1.`, `When ${X_} goes up 1, ${Y_} always goes up 1.`, `When ${X_} goes up 1, ${Y_} always goes up ${a}.`], two:true, why:() => `For a straight line, ${Y_} has to change by the same amount for every 1 across. With ${NW(`${X_} × ${Y_} = ${v}`)} the steps keep changing: ${NW(PT([1, v]))}, ${NW(PT([2, v / 2]))}, ${NW(PT([3, r6(v / 3)]))}…`.replace(PT([3, r6(v / 3)]), v % 3 ? PT([4, v / 4]) : PT([3, v / 3])) }));
+}
+/* ---------- stories ---------- */
+const STO = (z, o) => LO(z.q, Object.assign({ view:VS.start, start:"start", only:["start", "step", "join", "rule"] }, o));
+const storyWhy = z => `The start is ${YUs(z.s, z.c)}, and it happens once. The step is ${YUs(z.s, Math.abs(z.m))} ${z.m < 0 ? "less" : "more"} for every ${z.s.x.one}, so it goes with ${X_}: ${E_(z.L)}.`;
+function sStory(level){
+  const z = startQ(level === "sweet" ? false : level === "mild" ? Math.random() < .5 : Math.random() < .65);
+  if(level === "sweet") return boxesQ(STO(z, { cat:"ss-story", stop:"step", key:"st" + z.s.id, q:`${z.s.say(z.m, z.c)} ${letXY(z.s)} Finish the equation.`, why:() => storyWhy(z) }), z.L);
+  return EQNQ(STO(z, { cat:"ss-story", stop:"step", key:"st" + z.s.id, q:`${z.s.say(z.m, z.c)} ${letXY(z.s)} What is the equation?`, why:() => storyWhy(z) }), z.L, eqSlips(z.L));
+}
+function sPair(level){
+  const s = pick(EV.filter(s => s.m[0] > 0 && !["pi", "unit"].includes(s.id))), m = pick(s.m), q = { tab:2, kind:"story", id:s.id, m }, n = pick([4, 5, 6, 8]);
+  return NUMQ(LO(q, { cat:"ss-pair", start:"pair", stop:"pair", only:["pair", "swing", "step", "eq"], view:VS.every, key:"pr" + s.id, q:`${s.say(m)} What goes with ${XUs(s, n)}?`, why:() => `Every ${s.x.one} brings the same amount, ${YUs(s, m)}: ${NW(`${n} × ${vs(m)} = ${vs(n * m)}`)}.` }), [F(n * m, { unit:s.y.$ ? "" : s.y.s || s.y.u, slips:slipL(n * m, [[n + m, `Each ${s.x.one} brings another ${YUs(s, m)}, so multiply.`], [(n - 1) * m, `Count again: that is ${n - 1} lots.`], [m, `That is for 1 ${s.x.one}.`]]) })], s.y.$ ? "$ @0@" : "@0@");
+}
+function sGraphS(level){
+  const z = startQ(level === "sweet" ? false : Math.random() < .5), st = toolSteps("ss", z.q, { pred:true }).get("pred"), a = st.ask, ok = a.opts.find(o => o[0] === "ok"), rest = a.opts.filter(o => o !== ok), dn = z.m < 0, W = { zero:dn ? "That one starts at 0 and goes up." : `That one starts at 0, but the start is ${YUs(z.s, z.c)}.`, other:dn ? "That one goes up. This story goes down." : "That one goes down. This story goes up.", curve:"That one bends: its steps keep changing. Here every step is the same." };
+  const pic = o => ({ svg:/<svg/.test(o[1]) ? o[1] : o[2], name:/<svg/.test(o[1]) ? o[2] || "" : o[1] });
+  return MC(STO(z, { cat:"ss-graph", stop:"start", key:"gs" + z.s.id, gph:true, q:`${z.s.say(z.m, z.c)} Which graph tells the story?`, opts:[ok].concat(rest).map(pic), whys:[null].concat(rest.map(o => W[o[0]])), why:() => `It starts at ${YUs(z.s, z.c)}, not at 0. Then it goes ${dn ? "down" : "up"} by the same step for every ${z.s.x.one}: a straight line.` }));
+}
+function sMeanN(level){
+  const dn = level === "sweet" ? false : Math.random() < .6, z = startQ(dn), { s, m, c, L } = z, k = level === "sweet" ? pick(["c", "m"]) : pick(["c", "m", "m"]), M = Math.abs(m), step = `How much the ${nmY(s)} goes ${dn ? "down" : "up"} for every ${s.x.one}`;
+  return MC(STO(z, { cat:"ss-mean", start:"step", stop:"step", only:["step"], only2:["start", "step", "rule"], stepT:{ step:["The graph", "Where does it begin? What happens for every 1 across?"] }, key:"mn" + k + s.id, q:`${s.t}: ${E_(L)}. ${X_} is the ${nmX(s)} and ${Y_} is the ${nmY(s)}. What does the ${k === "c" ? vs(c) : vs(m)} tell us?`, opts:k === "c" ? [cap(s.start), step, `The number of ${s.x.u} at the end`, `The most the ${nmY(s)} can go ${dn ? "down" : "up"}`] : [step, cap(s.start), `The ${nmY(s)} after 1 ${s.x.one}`, `The number of ${s.x.u} it takes`],
+    whys:k === "c" ? [null, `That is the number with ${X_}: ${vs(m)}.`, `${X_} is the ${nmX(s)}. ${vs(c)} is where the graph meets the side.`, `It is where the graph begins, when ${X_} is 0.`] : [null, `That is the number on its own: ${vs(c)}.`, `After 1 ${s.x.one} it is ${YUs(s, c + m)}: the start and one step.`, `${X_} is the ${nmX(s)}. The ${vs(m)} is multiplied by it.`],
+    why:() => k === "c" ? `When ${X_} = 0, ${Y_} = ${vs(c)}: ${s.start}.` : `Each extra ${s.x.one} ${dn ? "takes away" : "adds"} ${YUs(s, M)}: the gradient, in ${s.per}.` }));
+}
+function sDbl(level){
+  if(level === "spicy" || level === "medium" && Math.random() < .5){ const m = pick([2, 3, 4]), c = pick([1, 3, 5]); return MC({ cat:"ss-dbl", key:"dblw", q:`${X_} is doubled. For which of these does ${Y_} always double too?`, opts:[E_(LN(m, 0)), E_(LN(m, c)), E_(LN(1, m)), E_(LN(0, m))], whys:[null, `Try ${X_} = 1 and ${X_} = 2: ${Y_} is ${m + c}, then ${2 * m + c}. The start doesn’t double.`, `Try ${X_} = 1 and ${X_} = 2: ${Y_} is ${m + 1}, then ${m + 2}.`, `${Y_} is always ${m}. It never changes.`], two:true, why:() => `Doubling works when the line goes through (0, 0). In ${E_(LN(m, 0))} there is no start to leave behind, so ${Y_} is proportional to ${X_}.` }); }
+  const z = startQ(false), { s, m, c } = z, a = z.R.a, y1 = c + m * a, y2 = c + 2 * m * a;
+  return NUMQ(STO(z, { cat:"ss-dbl", stop:"step", only:["start", "step", "rule", "dbl"], key:"dbl" + s.id, q:`${s.say(m, c)} ${s.x.n === "time" ? "After" : "For"} ${XUs(s, a)} the ${nmY(s)} is ${YUs(s, y1)}. What is it ${s.x.n === "time" ? "after" : "for"} ${XUs(s, 2 * a)}?`, why:() => `The start is there only once. The steps double, from ${YUs(s, m * a)} to ${YUs(s, 2 * m * a)}: ${NW(`${vs(c)} + ${vs(2 * m * a)} = ${vs(y2)}`)}.` }),
+    [F(y2, { unit:s.y.$ ? "" : s.y.s || s.y.u, slips:slipL(y2, [[2 * y1, "Doubling the answer doubles the start as well. The start is there only once."], [2 * m * a, "That is the steps. Don’t forget the start."], [y1 + a, `${XUs(s, a)} more adds ${a} steps of ${YUs(s, m)}, not ${a}.`]]) })], s.y.$ ? "$ @0@" : "@0@");
+}
+function sZero(level){
+  if(level === "spicy"){ const L = lineFor("mild", { c:true }, L => { const x = -L.c.v / L.m.v; return isInt(x) && Math.abs(x) <= 6 && Math.abs(x) !== Math.abs(L.c.v) && Math.abs(L.m.v) !== 1; }), xi = r6(-L.c.v / L.m.v), q = { tab:3, kind:"plain", L };
+    return NUMQ(LO(q, { cat:"ss-zero", after:true, start:"start", only:["start", "xint"], view:VS.read, key:"xint", q:`Where does ${E_(L)} cross the ${X_}-axis?`, why:() => `On the ${X_}-axis, ${Y_} is 0. ${NW(`0 = ${eqH(L).replace(/^.*?= /, "<span>")}`)} when ${X_} = ${vs(xi)}.` }), [F(xi, { slips:slipL(xi, [[-xi, "Put it back into the equation. Is y equal to 0?"], [L.c.v, "That is where it crosses the y-axis, when x is 0."], [r6(L.c.v / L.m.v), "Put it back into the equation. Is y equal to 0?"], [r6(L.m.v / L.c.v), "Turn the division round."]]) })], `${X_} = @0@`); }
+  const z = startQ(true, s => !s.below), { s, m, c, R } = z, n = R.z;
+  return NUMQ(STO(z, { cat:"ss-zero", stop:"step", only:["start", "step", "rule", "zero", "past"], key:"zero" + s.id, q:`${s.say(m, c)} When does the graph reach 0?`, why:() => `Each ${s.x.one} takes away ${YUs(s, -m)}: ${NW(`${vs(c)} ÷ ${vs(-m)} = ${vs(n)}`)}. After ${XUs(s, n)}, ${s.zero}.` }), [F(n, { unit:n === 1 ? s.x.one : s.x.u, slips:slipL(n, [[c + m, `That is after one ${s.x.one}. How many until there is nothing left?`], [r6(-m / c), "Turn the division round: how many steps fit into the start?"], [-n, "Time goes forwards from 0."]]) })], "after @0@");
+}
+function sStop(level){
+  const z = startQ(true, s => s.id !== "novel"), { s, m, c, L, R } = z, n = R.z, x = n + pick([1, 2]), y = c + m * x;
+  const good = s.below ? `It is ${YUs(s, Math.abs(y))} below zero up there: the line still makes sense` : `${cap(s.zero)} at ${XUs(s, n)}, so the line stops telling the truth there`;
+  return MC(STO(z, { cat:"ss-stop", after:true, only:["start", "step", "rule", "zero", "past"], key:"stop" + s.id, q:`${s.say(m, c)} The equation is ${E_(L)}. Put in ${X_} = ${vs(x)} and it gives ${Y_} = ${vs(y)}. What does that mean?`, opts:[good, "There must be a mistake in the working", s.below ? "A temperature can’t be negative, so the line stops at 0" : `The ${nmY(s)} really is ${YUs(s, y)}`, "The graph should have been a curve"], whys:[null, `The working is right: ${NW(SS.subH(L, x))} = ${vs(y)}. Does the answer fit the story?`, s.below ? "A temperature can be below 0 °C. That is freezing weather." : `Can the ${nmY(s)} be less than nothing?`, "Every step is the same, so it is a straight line."], why:() => s.stop }));
+}
+function sJoin(level){
+  const z = startQ(Math.random() < .5), { s, m, c } = z;
+  return MC(STO(z, { cat:"ss-join", start:"step", stop:"step", only:["step"], only2:["start", "step", "join", "rule"], stepT:{ step:["Dots so far", `One dot for each whole number of ${s.x.u}.`] }, key:"join" + s.id, q:`${s.say(m, c)} Should the dots on the graph be joined?`, opts:[`Yes: ${X_} can be any number in between, like 2½`, `No: only whole numbers of ${s.x.u} make sense`, "Yes: dots on a graph are always joined", "No: dots in a straight line are never joined"], right:s.joined ? 0 : 1, keep:true, whys:[s.joined ? null : `What would 2½ ${s.x.u} mean here?`, s.joined ? `What about 2½ ${s.x.u}?` : null, "It depends on the story: does anything happen in between?", "It depends on the story: does anything happen in between?"], why:() => s.why }));
+}
+function sTemp(level){
+  const q = { tab:3, kind:"temp" }, back = Math.random() < .5, C = back ? pick([5, 15, 25, 30, 35, -5]) : pick([5, 15, 25, 35, -5]), Fv = r6(C * 1.8 + 32), eq = E_(SS.derive(q).L, { x:"C", y:"F" }), O1 = LO(q, { cat:"ss-temp", after:true, start:"pair", only:["pair", "every", "swing", "step", "eq", "ints"], view:VS.temp });
+  if(Math.random() < .3) return MC(Object.assign(O1, { only:["pair", "every", "twice", "swing", "eq"], key:"twice", q:"It is 20 °C today, and it was 10 °C yesterday. Is it twice as hot today?", opts:["No: in °F it is 68 against 50, and that isn’t twice", "Yes: 20 is twice 10", "Yes: twice as many degrees is twice the heat", "No: it is 20 times as hot"], whys:[null, "Read the same two days in °F: 50 °F and 68 °F. The answer can’t depend on the thermometer.", "The zeros of the two scales are in different places, so “twice” means nothing here.", "The temperature went up by 10 degrees."], why:() => "“Twice as much” only makes sense when 0 means nothing at all. 0 °C is just where water freezes: 32 °F on the other scale." }));
+  if(back) return NUMQ(Object.assign(O1, { key:"tb", q:`${eq} changes °C to °F. It is ${vs(Fv)} °F in New York. What is that in °C?`, why:() => `Undo it: take away 32, then divide by 1.8. ${NW(`${vs(Fv)} − 32 = ${vs(r6(Fv - 32))}`)}, and ${NW(`${vs(r6(Fv - 32))} ÷ 1.8 = ${vs(C)}`)}.` }), [F(C, { unit:"°C", slips:slipL(C, [[r6(Fv * 1.8 + 32), "That changes °C to °F. Go the other way."], [rd(Fv / 1.8, 1), "Take away the 32 first: it was added last."], [rd(Fv / 1.8 - 32, 1), "Take away the 32 first, then divide."], [r6(Fv - 32), "Now divide by 1.8."]]) })]);
+  return NUMQ(Object.assign(O1, { key:"tf", q:`${eq} changes °C to °F. What is ${vs(C)} °C in °F?`, why:() => `${NW(`1.8 × ${neg(C)} + 32 = ${vs(r6(1.8 * C))} + 32 = ${vs(Fv)}`)}.` }), [F(Fv, { unit:"°F", slips:slipL(Fv, [[r6(1.8 * C), "Don’t forget the start: add 32."], [r6((C + 32) * 1.8), "Multiply first, then add the 32."], [r6(C + 32), "Every 1 °C is 1.8 °F, so multiply first."]]) })]);
+}
+/* ---------- read, draw and write a line ---------- */
+const readWhy = L => `It crosses the ${Y_}-axis at ${ratT(L.c)}, so ${NW(`${C_} = ${ratT(L.c)}`)}. From there it goes ${L.m.n < 0 ? "down" : "up"} ${vs(Math.abs(L.m.n))} for every ${vs(L.m.d)} across, so ${NW(`${M_} = ${ratH(L.m)}`)}. ${E_(L)}.`;
+function sRead(level){
+  const L = lineFor(level, { c:level !== "sweet" }), q = { tab:4, kind:"read", L }, o = LO(q, { cat:"ss-read", start:"start", stop:"step", only:["start", "step", "eq", "chk"], view:VS.read, scn:level === "medium" || level === "spicy" ? { skip:["Xc"] } : null, stepT:{ start:["Find the start", `Where does the line cross the ${Y_}-axis?`], step:["Find the step", "From the start, go across and then up or down to a grid point on the line."] }, key:"read" + (L.m.n < 0 ? "d" : "u") + (L.m.d > 1 ? "f" : ""), q:"What is the equation of this line?", why:() => readWhy(L) });
+  if(level === "sweet") return boxesQ(o, L); return EQNQ(o, L, eqSlips(L, SS.derive(q).xi != null && isInt(SS.derive(q).xi) ? [[LN(L.m, SS.derive(q).xi), "That is where it crosses the x-axis. The start is on the y-axis."]] : []));
+}
+function sDraw(level){
+  const L = lineFor(level, {}, L => Math.abs(L.c.v) <= 5), flip = level !== "sweet" && L.c.n !== 0 && Math.random() < .5, gen = level === "spicy" && L.m.d <= 3 && Math.random() < .55, sg = v => v < 0 ? "−" : "+";
+  /* the same line written another way: ax + by = c */
+  const G1 = () => { const a = -L.m.n, b = L.m.d, k = L.c.v * b, s = a < 0 ? -1 : 1, co = (v, t) => (Math.abs(v) === 1 ? "" : vs(Math.abs(v))) + t; return `<span class="nw eqn">${co(a * s, X_)} ${sg(b * s)} ${co(b * s, Y_)} = ${vs(k * s)}</span>`; };
+  return drawQ({ cat:"ss-draw", key:"draw" + (gen ? "g" : ""), q:`Draw the line ${gen ? G1() : E_(L, { flip })}: click two points it goes through.`, why:() => gen ? `Find two points that fit, or rearrange it: ${E_(L)}. It starts at ${NW(PT([0, L.c.v]))}, then goes ${vs(L.m.d)} across and ${vs(Math.abs(L.m.n))} ${L.m.n < 0 ? "down" : "up"}.` : `Start at ${NW(PT([0, L.c.v]))} on the ${Y_}-axis. Then the step: ${vs(L.m.d)} across and ${vs(Math.abs(L.m.n))} ${L.m.n < 0 ? "down" : "up"}.` }, L, { slip:P => { const [a, b] = P; if(a[0] === b[0]) return ""; const mm = rat(b[1] - a[1], b[0] - a[0]), c = a[1] - mm.v * a[0]; return L.c.n && Math.abs(mm.v - L.c.v) < 1e-9 && Math.abs(c - L.m.v) < 1e-9 ? "The start and the step are the wrong way round." : ""; } });
+}
+function sTable(level){
+  if(level === "spicy"){ const L = lineFor("medium", { c:true }, L => L.m.d <= 2), d = L.m.d, xs = pick([[1, 3, 4, 7], [2, 3, 5, 8], [1, 2, 5, 6]]).map(x => x * d), ys = xs.map(x => yOf(L, x)); if(ys.some(y => Math.abs(y) > 25)) return sTable(level);
+    return EQNQ(LO({ tab:4, kind:"read", L }, { cat:"ss-table", after:true, start:"start", only:["start", "step", "eq"], view:VS.read, key:"tabg", q:`The points in this table are on a straight line. Look carefully at the ${X_} row. What is the equation?${tabQ(xs, ys)}`, why:() => `From the first pair to the last, ${X_} goes up ${vs(xs[3] - xs[0])} and ${Y_} goes ${ys[3] < ys[0] ? "down" : "up"} ${vs(Math.abs(ys[3] - ys[0]))}: ${NW(`${M_} = ${ratH(L.m)}`)}. Go back from ${NW(PT([xs[0], ys[0]]))} to ${X_} = 0 to find the start: ${ratT(L.c)}. ${E_(L)}.` }), L, eqSlips(L, [[LN(rat(ys[1] - ys[0], 1), L.c), "Look at how far x goes up as well: gradient = change in y ÷ change in x."], [LN(L.m, ys[0]), `${vs(ys[0])} goes with x = ${vs(xs[0])}. The start goes with x = 0.`]])); }
+  const q = Object.assign(withSet("ss", { grad:level === "medium" ? "frac" : "whole", order:false }, () => tryQ(() => SS.makeTable(), q => level !== "sweet" || q.L.m.n > 0 && q.L.c.n > 0)), { tab:4, flip:false }), R = SS.derive(q), L = q.L, d = r6(L.m.v * R.dx), o = LO(q, { cat:"ss-table", start:"fill", stop:"same", only:["fill", "same", "zero", "join"], view:VS.table, stepT:{ fill:["The points", "Each pair in the table is one point."], same:["From one to the next", `Look at the ${Y_} row. What is it doing? And the ${X_} row?`] }, key:"tab", q:`What is the equation for this table?${tabQ(q.xs, R.rows.map(r => r[1]))}`, why:() => `When ${X_} = 0, ${Y_} = ${vs(L.c.v)}: that is the start. ${Y_} goes ${d < 0 ? "down" : "up"} ${vs(Math.abs(d))} for every ${vs(R.dx)} across, so ${NW(`${M_} = ${ratH(L.m)}`)}. ${E_(L)}.` });
+  const sl = [[LN(rat(d, 1), L.c), `${Y_} changes by ${vs(d)}, but ${X_} goes up ${vs(R.dx)} each time. How much is that for every 1 across?`], [LN(L.m, R.rows[0][1]), `${vs(R.rows[0][1])} is the first number in the table, but it goes with x = ${vs(R.rows[0][0])}. The start goes with x = 0.`]];
+  return level === "sweet" ? boxesQ(Object.assign(o, { q:o.q.replace("What is the equation for this table?", "Finish the equation for this table.") }), L, { c:[[R.rows[0][1], `That goes with x = ${vs(R.rows[0][0])}. The start goes with x = 0.`]] }) : EQNQ(o, L, eqSlips(L, sl));
+}
+function sOn(level){
+  if(level === "sweet"){ const L = lineFor(level, {}, L => L.m.v > 1), x = pick([3, 4, 5, 6]), y = yOf(L, x); return NUMQ(LO({ tab:4, kind:"on", L, P:[x, y > 6 ? 6 : y] }, { cat:"ss-on", mq:null, key:"on1", q:`The line ${E_(L)} goes through the point ${NW(`(${x}, ?)`)}. What is the missing number?`, why:() => `Put ${X_} = ${x} into the equation: ${SS.subH(L, x)} = ${vs(y)}.` }), [F(y, { slips:slipL(y, [[r6(L.m.v + x + L.c.v), `${E_(L).replace(/<[^>]+>/g, "")}: the number with x is multiplied by it.`], [r6(L.m.v * x), "Don’t forget the start."], [r6((x + L.c.v) * L.m.v), "Multiply first, then add the start."]]) })], `${Y_} = @0@`); }
+  const q = Object.assign(withSet("ss", { grad:"mix", order:true }, () => tryQ(() => SS.makeOn(), q => true)), { tab:4 }), R = SS.derive(q), [x, y] = q.P, L = ["y", "a", "b"], ok = R.ok ? "y" : R.d > 0 ? "a" : "b";
+  return MC(LO(q, { cat:"ss-on", start:"sub", stop:"sub", only:["sub", "see"], view:VS.on, stepT:{ sub:["The point P", "No line yet. What does the equation give at P’s x?"] }, key:"on" + ok, q:`Is P${NW(PT(q.P))} on the line ${E_(q.L, { flip:q.flip })}?`, opts:["Yes, P is on the line", "No, P is above the line", "No, P is below the line"], right:L.indexOf(ok), keep:true, whys:L.map(k => k === ok ? null : `Put ${X_} = ${vs(x)} into the equation. What does it give for ${Y_}?`),
+    why:() => `At ${X_} = ${vs(x)} the line is at ${SS.subH(q.L, x)} = ${vs(R.y)}, and P is at ${vs(y)}. ${R.ok ? "They match." : `So P is ${vs(Math.abs(R.d))} ${R.d > 0 ? "above" : "below"} the line.`}` }));
+}
+function sPick(level){
+  const q = Object.assign(withSet("ss", { grad:level === "mild" ? "whole" : "mix", order:true }, () => SS.makePick()), { tab:4 }), R = SS.derive(q), L = q.L, W = { swap:l => `Line @ starts at ${ratT(l.L.c)}. The start is the number on its own: ${vs(L.c.v)}.`, neg:l => `Line @ starts in the right place, but it goes ${l.L.m.n < 0 ? "down" : "up"}.`, low:l => `Line @ is just as steep, but it starts at ${ratT(l.L.c)}.` };
+  const w = (l, i) => { if(l.t === "ok") return null; const t = l.t === "swap" && sameL({ m:l.L.m, c:L.c }, l.L) ? `Line ${"ABCD"[i]} starts in the right place. Check how steep it is.` : W[l.t](l).replace("@", "ABCD"[i]); return t; };
+  return MC(LO(q, { cat:"ss-pick", start:"pred", stop:"pred", only:["pred"], only2:["pred", "start", "step", "eq"], view:VS.pick, stepT:{ pred:["Four lines", "Where does each one start? Does it go up or down, and by how much?"] }, key:"pick", q:`Which line is ${E_(L, { flip:q.flip })}?`, opts:["A", "B", "C", "D"], right:"ABCD".indexOf(R.ok), keep:true, row:true, whys:q.list.map(w), why:() => `It has to cross the ${Y_}-axis at ${ratT(L.c)}, then go ${L.m.n < 0 ? "down" : "up"} ${ratT(absR(L.m))} for every 1 across. Only line ${R.ok} does both.` }));
+}
+function sHV(level){
+  const hor = Math.random() < .5, v = level === "sweet" ? pick([2, 3, 4, 5, 6, 7]) : pick([-5, -4, -3, -2, 2, 3, 4, 5]), L = hor ? LN(0, v) : UP(v), other = hor ? UP(v) : LN(0, v), W = hor ? "horizontal" : "vertical";
+  const why = () => hor ? `Every point on it has a height of ${vs(v)}, whatever ${X_} is: ${NW(PT([0, v]))}, ${NW(PT([1, v]))}, ${NW(PT([2, v]))}… So it is ${E_(L)}.` : `Every point on it is ${vs(v)} along, whatever ${Y_} is: ${NW(PT([v, 0]))}, ${NW(PT([v, 1]))}, ${NW(PT([v, 2]))}… So it is ${E_(L)}.`;
+  const sl = [[other, `Read a few points on the line. Which number stays the same, ${NW("x or y")}?`]].concat(hor ? [[LN(v, 0), "The line doesn’t go up at all."]] : [[LN(v, 0), "That line slopes. This one stands straight up."]]);
+  if(level === "sweet"){ const q = { tab:1, kind:"chart", op:hor ? "y" : "x", v }; return MC(LO(q, { cat:"ss-hv", start:"eq", stop:"eq", only:["eq"], only2:["chart", "all", "step", "eq"], scn:{ skip:["lab"] }, view:VS.chart, stepT:{ eq:["Points on a line", "Read a few of the points. Which number stays the same?"] }, key:"hv" + (hor ? "h" : "v"), q:"What is the equation of this line?", opts:[E_(L), E_(other), E_(LN(v, 0)), `<span class="nw eqn">${X_} + ${Y_} = ${v}</span>`], whys:[null, `Every point has the same ${hor ? Y_ : X_}, not the same ${hor ? X_ : Y_}.`, `That line slopes: up ${v} for every 1 across.`, `Try a point: ${NW(PT(hor ? [1, v] : [v, 1]))} adds to ${v + 1}.`], two:true, why })); }
+  if(level === "mild" || Math.random() < .4) return EQNQ({ cat:"ss-hv", key:"hve" + (hor ? "h" : "v"), pic:planeSVG({ win:[-6, 6, -6, 6], sq:22, lines:[{ L, c:PLN.teal, sw:3.2 }], aria:`A ${W} line` }), q:"What is the equation of this line?", why }, L, sl);
+  const P = hor ? [pick([-4, -3, 3, 4, 6]), v] : [v, pick([-4, -3, 3, 4, 6].filter(z => z !== v))];
+  return EQNQ({ cat:"ss-hv", key:"hvp" + (hor ? "h" : "v"), q:`A ${W} line goes through ${NW(PT(P))}. What is its equation?`, why:() => hor ? `A horizontal line keeps the same height. Every point on it has ${Y_} = ${vs(v)}, so it is ${E_(L)}.` : `A vertical line stands straight up. Every point on it has ${X_} = ${vs(v)}, so it is ${E_(L)}.` }, L, [[hor ? UP(P[0]) : LN(0, P[1]), `That line does go through the point, but it is ${hor ? "vertical" : "horizontal"}.`], [other, `Does it go through ${PT(P)}? Which number stays the same on a ${W} line?`]]);
+}
+function sEqn2(level){
+  if(Math.random() < .5){ const S1 = [["A taxi charges a fixed amount to get in, then the same for every kilometre.", "km", "kilometre", [[3, 5], [2, 6], [3, 4]], "to get in"], ["An electrician charges a fee to visit, then the same for every hour.", "hours", "hour", [[80, 60], [90, 70], [95, 85]], "to visit"], ["A printer charges a fixed amount to set up, then the same for every shirt.", "shirts", "shirt", [[8, 30], [6, 45], [12, 40]], "to set up"]], [t, u, one, mc, w] = pick(S1), [m, c] = pick(mc), [a, b] = u === "hours" ? pick([[2, 5], [1, 4], [2, 4]]) : u === "km" ? pick([[4, 9], [5, 12], [6, 10]]) : pick([[10, 25], [5, 20], [10, 30]]), L = LN(m, c), ya = c + m * a, yb = c + m * b;
+    return EQNQ({ cat:"ss-pts", calc:true, key:"pts" + one, q:`${t} ${a} ${u} cost${u === "km" ? "s" : u === "hours" ? "" : ""} ${money(ya)}, and ${b} ${u} cost${u === "km" ? "s" : ""} ${money(yb)}. Write an equation for the cost, ${Y_} dollars, of ${X_} ${u}.`, why:() => `${b - a} more ${u} cost ${money(yb - ya)} more: ${NW(`${vs(yb - ya)} ÷ ${b - a} = ${vs(m)}`)} for each ${one}. Take ${a} lots of ${money(m)} from ${money(ya)} and ${money(c)} is left: the cost ${w}. ${E_(L)}.` }, L, eqSlips(L, [[LN(rat(ya, a), 0), `That shares the whole ${money(ya)} over ${a} ${u}, but part of it is the fixed amount.`], [LN(rat(yb, b), 0), `That shares the whole ${money(yb)} over ${b} ${u}, but part of it is the fixed amount.`], [LN(m, ya), `${money(ya)} is for ${a} ${u}. What is the cost before any?`]])); }
+  const L = lineFor("medium", { c:true }, L => L.m.d <= 3), xs = pick([[1, 3], [2, 5], [-1, 2], [-2, 1], [1, 4]]).map(x => x * L.m.d), P = xs.map(x => [x, yOf(L, x)]); if(P.some(p => Math.abs(p[1]) > 14)) return sEqn2(level);
+  return EQNQ(LO({ tab:4, kind:"read", L }, { cat:"ss-pts", after:true, start:"start", only:["start", "step", "eq", "chk"], view:VS.read, key:"pts", q:`A line goes through ${NW(PT(P[0]))} and ${NW(PT(P[1]))}. What is its equation?`, why:() => `The gradient is ${NW(`${FR(vs(r6(P[1][1] - P[0][1])), vs(r6(P[1][0] - P[0][0])))} = ${ratH(L.m)}`)}. Put ${NW(PT(P[0]))} into ${NW(`${Y_} = ${ratH(L.m)}${X_} + ${C_}`)}: ${C_} is ${ratT(L.c)}. ${E_(L)}.` }), L, eqSlips(L, [[LN(L.m, P[0][1]), `${vs(P[0][1])} goes with x = ${vs(P[0][0])}. The start goes with x = 0.`]]));
+}
+/* ---------- spot the mistake ---------- */
+function sMis(level){
+  const who = pick(PEOPLE), k = pick(level === "mild" ? ["swap", "flat", "dbl", "down"] : level === "medium" ? ["swap", "step2", "dbl", "xint", "down"] : ["step2", "xint", "past", "dbl"]), end = "What is wrong with that?";
+  if(k === "swap"){ const z = startQ(false, s => s.id === "taxi" || s.id === "plant" || s.id === "save"), { s, m, c, L } = z, B = LN(c, m); return MC(STO(z, { cat:"ss-mis", stop:"step", key:"mswap", q:`${s.say(m, c)} ${CLAIM(who, `“The equation is ${E_(B)}.”`)} ${end}`, opts:["The start and the step are the wrong way round", "It should have a minus sign", "The two numbers should be added together", "Nothing: that is right"], whys:[null, "This story goes up.", `Then every ${s.x.one} would add the start again.`, `Try ${X_} = 0. Does it give ${YUs(s, c)}?`], why:() => `The ${vs(m)} happens for every ${s.x.one}, so it goes with ${X_}. The ${vs(c)} happens once. ${E_(L)}.` })); }
+  if(k === "dbl"){ const z = startQ(false), { s, m, c } = z, a = z.R.a, y = c + m * a; return MC(STO(z, { cat:"ss-mis", stop:"step", only:["start", "step", "rule", "dbl"], key:"mdbl", q:`${s.say(m, c)} ${CLAIM(who, `“${XUs(s, a)}: ${YUs(s, y)}. So ${XUs(s, 2 * a)}: ${YUs(s, 2 * y)}.”`)} ${end}`, opts:["That doubles the start as well, and the start is there only once", `It should be ${a} more, not twice as much`, "Doubling only works for lines that go down", "Nothing: that is right"], whys:[null, `Every ${s.x.one} adds ${YUs(s, m)}, not 1.`, "It works when the line goes through (0, 0), up or down.", `Work it out: the start, and ${2 * a} steps of ${YUs(s, m)}.`], why:() => `The start is ${YUs(s, c)} and ${2 * a} steps are ${YUs(s, 2 * a * m)}, so it is ${YUs(s, c + 2 * a * m)}.` })); }
+  if(k === "flat"){ const v = pick([3, 4, -2, 5]); return MC({ cat:"ss-mis", key:"mflat", pic:planeSVG({ win:[-6, 6, -6, 6], sq:21, lines:[{ L:UP(v), c:PLN.teal, sw:3.2 }], aria:"A vertical line" }), q:`${CLAIM(who, `“This line is ${E_(LN(0, v))}, because it is a straight up line at ${vs(v)}.”`)} ${end}`, opts:[`Every point on it has ${X_} = ${vs(v)}, so it is ${E_(UP(v))}`, `It should be ${E_(LN(v, 0))}`, "A vertical line has no equation", "Nothing: that is right"], whys:[null, "That line slopes, and goes through (0, 0).", `It has no gradient, but it does have an equation: what is the same at every point?`, `Read two points on the line. Is it ${NW("y")} that stays the same?`], why:() => `Read the points: ${NW(PT([v, 0]))}, ${NW(PT([v, 1]))}, ${NW(PT([v, 2]))}. It is ${X_} that stays the same. ${E_(LN(0, v))} is a horizontal line.` }); }
+  if(k === "down"){ const L = lineFor("mild", { c:true }, L => L.m.n < 0 && Math.abs(L.m.v) !== Math.abs(L.c.v)), q = { tab:4, kind:"read", L }; return MC(LO(q, { cat:"ss-mis", start:"start", stop:"step", only:["start", "step", "eq", "chk"], view:VS.read, stepT:{ start:["Find the start", `Where does the line cross the ${Y_}-axis?`], step:["Find the step", "From the start, go across, then to the line."] }, key:"mdown", q:`${CLAIM(who, `“This line is ${E_(LN(-L.m.v, L.c))}.”`)} ${end}`, opts:["The line goes down from left to right, so its gradient is negative", "The start is wrong", "The gradient should be run ÷ rise", "Nothing: that is right"], whys:[null, `It does cross the ${Y_}-axis at ${ratT(L.c)}.`, "The gradient is rise ÷ run.", "Read it from left to right: does it go up?"], why:() => `The start is right. It goes down ${vs(Math.abs(L.m.v))} for every 1 across, so the equation is ${E_(L)}.` })); }
+  if(k === "xint"){ const L = lineFor("mild", { c:true }, L => isInt(L.c.v / L.m.v) && Math.abs(L.c.v / L.m.v) <= 5 && Math.abs(L.m.v) !== 1), xi = r6(-L.c.v / L.m.v), q = { tab:4, kind:"read", L }; return MC(LO(q, { cat:"ss-mis", start:"start", stop:"step", only:["start", "step", "eq", "chk"], view:VS.read, scn:{ skip:["Xc"] }, stepT:{ start:["The line", "Which axis is the start on?"], step:["The step", "From the start, go across, then to the line."] }, key:"mxint", q:`${CLAIM(who, `“It crosses at ${vs(xi)} and its gradient is ${vs(L.m.v)}, so it is ${E_(LN(L.m, xi))}.”`)} ${end}`, opts:[`${vs(xi)} is on the ${X_}-axis. The start is on the ${Y_}-axis`, "The gradient has the wrong sign", "The two numbers are the wrong way round", "Nothing: that is right"], whys:[null, "The gradient is right.", `Try ${X_} = 0 in the equation. Where should the line be?`, `Try ${X_} = 0 in the equation. Is the line there?`], why:() => `The start is where ${X_} = 0: at ${vs(L.c.v)} on the ${Y_}-axis. ${E_(L)}.` })); }
+  if(k === "past"){ const z = startQ(true, s => !s.below), { s, m, c, L, R } = z; const x = R.z + 2; return MC(STO(z, { cat:"ss-mis", after:true, only:["start", "step", "rule", "zero", "past"], key:"mpast", q:`${s.say(m, c)} ${CLAIM(who, `“${E_(L)}, so after ${XUs(s, x)} the ${nmY(s)} is ${YUs(s, c + m * x)}.”`)} ${end}`, opts:[`The working is right, but the model only lasts until ${XUs(s, R.z)}`, "The equation is wrong", "The working is wrong", "Nothing: that is right"], whys:[null, "The start and the step are both right.", `${NW(SS.subH(L, x))} is ${vs(c + m * x)}. Does it fit the story?`, "Can that happen?"], why:() => `At ${XUs(s, R.z)}, ${s.zero}. ${s.stop}` })); }
+  /* step2: the table goes up in 2s */
+  const q = Object.assign(withSet("ss", { grad:"frac", order:false }, () => SS.makeTable()), { tab:4, flip:false }), R = SS.derive(q), L = q.L, d = r6(L.m.v * R.dx);
+  return MC(LO(q, { cat:"ss-mis", start:"fill", stop:"same", only:["fill", "same", "zero", "join"], view:VS.table, stepT:{ fill:["The points", "Each pair in the table is one point."], same:["From one to the next", "How far across, and how far up or down?"] }, key:"mstep2", q:`${tabQ(q.xs, R.rows.map(r => r[1]))}${CLAIM(who, `“${Y_} goes ${d < 0 ? "down" : "up"} ${vs(Math.abs(d))} each time, so the gradient is ${vs(d)}.”`)} ${end}`, opts:[`${X_} goes up ${R.dx} each time, so share the ${vs(Math.abs(d))} over ${R.dx}`, `The gradient is ${vs(R.rows[0][1])}, the first number in the table`, "The points aren’t on a straight line", "Nothing: that is right"], whys:[null, "The gradient is how much y changes for every 1 across.", "Every step is the same, so they are.", `Look at the ${X_} row as well.`], why:() => `The gradient is for every 1 across: ${NW(`${M_} = ${FR(vs(d), vs(R.dx))}${R.dx === L.m.d ? "" : ` = ${ratH(L.m)}`}`)}.` }));
+}
+/* =====================================================================
+   PARALLEL AND PERPENDICULAR — the same step means the same gap for ever;
+   a quarter turn swaps the run and the rise and changes one sign.
+   ===================================================================== */
+const parQ = (level, ok) => withSet("ss", { grad:GRADSET[level], order:false }, () => tryQ(() => Object.assign(SS.makePar(), { tab:5 }), q => (level !== "sweet" || q.A.m.n > 0) && (!ok || ok(q)))), perpQ = (level, ok) => withSet("ss", { grad:level === "sweet" ? "whole" : "mix" }, () => tryQ(() => Object.assign(SS.makePerp(), { tab:5 }), q => Math.abs(q.A.m.v) !== 1 && (!ok || ok(q)))), kindQ = (level, ok) => withSet("ss", { grad:"mix", order:level !== "sweet" && level !== "mild" }, () => tryQ(() => Object.assign(SS.makeKind(), { tab:5 }), q => !ok || ok(q)));
+const invN = m => rat(-m.d * Math.sign(m.n), Math.abs(m.n)), invP = m => rat(m.d * Math.sign(m.n), Math.abs(m.n)), negR = m => rat(-m.n, m.d), mulT = (a, b) => NW(`${ratH(a)} × ${b.n < 0 ? `(${ratH(b)})` : ratH(b)} = ${ratH(rat(a.n * b.n, a.d * b.d))}`);
+const PO = (q, o) => LO(q, Object.assign({ view:VS.par }, o));
+/* ---------- the gradient of a parallel line, and the gap ---------- */
+function pParG(level){
+  if(level === "sweet"){ const q = parQ(level), m = q.A.m.v; return NUMQ(PO(q, { cat:"pp-par", calc:false, start:"pred", stop:"pred", only:["pred"], only2:["pred", "gap", "same"], scn:{ skip:["labB"] }, stepT:{ pred:["Two parallel lines", "They never meet, however far they go."] }, key:"parg", q:`The two lines are parallel. The green one is ${E_(q.A)}. What is the gradient of the purple one?`, why:() => `Parallel lines go up by the same step, so they have the same gradient: ${vs(m)}.` }), [F(m, { slips:slipL(m, [[q.A.c.v, `That is where the green line crosses the ${Y_}-axis.`], [q.B.c.v, `That is where the purple line crosses the ${Y_}-axis.`], [-m, "They would cross: one would go up and the other down."], [r6(1 / m), "Count how far up for every 1 across."]]) })], `${M_} = @0@`); }
+  const L = lineFor(level === "mild" ? "mild" : "medium", { c:true }, L => Math.abs(L.m.v) !== Math.abs(L.c.v)); return NUMQ({ cat:"pp-par", calc:false, key:"parf", q:`A line is parallel to ${E_(L, { flip:true })}. What is its gradient?`, why:() => `The gradient is the number with ${X_}, wherever it is written: ${ratH(L.m)}. Parallel lines have the same one.` }, [F(L.m.v, { frac:L.m.d > 1, slips:slipL(L.m.v, [[L.c.v, `That is the start: the number on its own. The gradient is the number with x.`], [-L.m.v, "Look at the sign in front of the number with x."], [-1 / L.m.v, "That is the gradient of a perpendicular line."]]) })], `${M_} = @0@`);
+}
+function pGap(level){
+  if(level === "sweet"){ const q = parQ(level); return MC(PO(q, { cat:"pp-gap", start:"pred", stop:"pred", only:["pred"], only2:["pred", "gap", "same"], stepT:{ pred:["Two parallel lines", "Measure straight up from one line to the other. Try it in a few places."] }, key:"gap1", q:`Measure the gap straight up from the purple line to the green one. What happens to the gap as you go to the right?`, opts:["It stays the same", "It gets bigger", "It gets smaller", "It depends how far you go"], whys:[null, "The green line would have to be steeper.", "The green line would have to be less steep.", "Try two places a long way apart."], why:() => `Both lines go up ${ratT(q.A.m)} for every 1 across, so neither one catches up. The gap is always ${vs(q.A.c.v - q.B.c.v)}.` })); }
+  if(level === "spicy"){ const m = pick([1, 2, 3]), d = pick([.1, .2]), g = pick([2, 3, 4, 5]), lo = -1, x = r6(g / d); return NUMQ({ cat:"pp-gap", key:"near", q:`${E_(LN(m, lo + g))} and ${E_(LN(r6(m + d), lo)).replace(ratH(rat(m + d, 1)), vs(r6(m + d)))} look parallel, but they aren’t. Where do they meet?`.replace(eqH(LN(r6(m + d), lo)), `<span class="nw eqn">${Y_} = ${vs(r6(m + d))}${X_} − 1</span>`), why:() => `At ${X_} = 0 the gap is ${vs(g)}. Every 1 across closes it by ${vs(d)}: ${NW(`${vs(g)} ÷ ${vs(d)} = ${vs(x)}`)}.` }, [F(x, { slips:slipL(x, [[r6(g * d), "Turn it round: how many lots of the difference fit into the gap?"], [g, "That is the gap at x = 0. How fast does it close?"], [r6((lo + g + lo) / d), "The gap at x = 0 is the difference between the two starts."]]) })], `${X_} = @0@`); }
+  const q = parQ(level === "mild" ? "mild" : "medium", q => q.B.c.v < 0 && q.A.c.v > 0 && q.A.c.v !== -q.B.c.v), g = q.A.c.v - q.B.c.v;
+  return NUMQ(PO(q, { cat:"pp-gap", start:"pred", stop:"pred", only:["pred"], only2:["pred", "gap", "same"], stepT:{ pred:["Two parallel lines", "Straight up from one line to the other, anywhere you like."] }, key:"gap2", q:`How far is it straight up from the purple line to the green one, at ${X_} = 50?`, why:() => `The gap is the same everywhere, so measure it at ${X_} = 0: from ${vs(q.B.c.v)} up to ${vs(q.A.c.v)} is ${vs(g)}.` }), [F(g, { unit:"units", slips:slipL(g, [[Math.abs(q.A.c.v + q.B.c.v), `From ${vs(q.B.c.v)} up to ${vs(q.A.c.v)} goes through 0: count both parts.`], [r6(g * 50), "Do the lines get further apart?"], [r6(50 * q.A.m.v + q.A.c.v), "That is how high the green line is. How far below it is the purple one?"]]) })]);
+}
+/* ---------- which line? ---------- */
+function pPick(level){
+  const perp = level === "mild" && Math.random() < .5, L = lineFor(level === "sweet" ? "sweet" : "mild", { c:true }, L => Math.abs(L.m.v) !== 1 && Math.abs(L.m.v) !== Math.abs(L.c.v)), m = L.m, c = L.c.v, c2 = pick([-5, -3, -1, 2, 4, 6].filter(z => z !== c)), flip = level === "sweet" ? false : Math.random() < .5, e = (l, f) => E_(l, { flip:f && flip });
+  if(perp) return MC({ cat:"pp-perp", key:"pickx", q:`Which line is perpendicular to ${E_(L)}?`, opts:[e(LN(perpOf(m), c2), true), e(LN(negR(m), c)), e(LN(invP(m), c2)), e(LN(m, c2))], whys:[null, "Only the sign has changed. Turn the gradient upside down as well.", "It is upside down, but the sign has to change as well.", "The same gradient makes it parallel."], two:true, why:() => `Upside down, with the sign changed: ${mulT(m, perpOf(m))}.` });
+  const up = c2 > c, q = { tab:5, kind:"par", A:up ? LN(m, c2) : L, B:up ? L : LN(m, c2) }; return MC(PO(q, { cat:"pp-par", after:true, only:["pred", "gap", "same"], key:"pickp", q:`Which line is parallel to ${E_(L)}?`, opts:[e(LN(m, c2), true), e(LN(negR(m), c2)), e(LN(c, m)), e(LN(perpOf(m), c))], whys:[null, "That one goes the other way, so they cross.", `That one has the same two numbers, but its gradient is ${vs(c)}.`, "The same start only means they cross at that point."], two:true, why:() => `Parallel lines have the same gradient. The number with ${X_} has to be ${vs(m.v)}; the start can be anything else.` }));
+}
+/* ---------- horizontal and vertical ---------- */
+function pHV(level){
+  const v = pick([2, 3, 4, 5, -2, -3]), w = pick([1, 6, -1, -4]);
+  if(level === "sweet"){ const h = Math.random() < .5, A = h ? LN(0, v) : UP(v), B = h ? LN(0, w) : UP(w); return MC({ cat:"pp-hv", key:"hv1", q:`Which line is parallel to ${E_(A)}?`, opts:[E_(B), E_(h ? UP(v) : LN(0, v)), E_(LN(v, 0)), E_(LN(1, v))], whys:[null, `One of them is horizontal and the other is vertical.`, "That line slopes.", "That line slopes."], two:true, why:() => h ? `${E_(A)} is horizontal: every point is at the same height. So is ${E_(B)}.` : `${E_(A)} is vertical: every point is the same distance along. So is ${E_(B)}.` }); }
+  if(level === "mild"){ const k = pick(["perp", "par", "perp"]), a = UP(v), b = k === "perp" ? LN(0, w) : UP(w), L = ["par", "perp", "no"]; return MC({ cat:"pp-hv", key:"hv2" + k, pic:null, q:`Are ${E_(a)} and ${E_(b)} parallel, perpendicular or neither?`, opts:["Parallel", "Perpendicular", "Neither"], right:L.indexOf(k), keep:true, row:true, whys:L.map(z => z === k ? null : "Sketch them. Which one is horizontal, and which one is vertical?"), why:() => k === "perp" ? `${E_(a)} is vertical and ${E_(b)} is horizontal, so they meet at a right angle. A vertical line has no gradient, so there is nothing to multiply here.` : `Both are vertical: every point on one is ${vs(v)} along, and on the other ${vs(w)} along. They never meet.` }); }
+  const P = [pick([-4, -2, 3, 5]), pick([-3, 1, 4, 6])], up = Math.random() < .5, A = up ? LN(0, v) : UP(v), rel = pick(["parallel", "perpendicular"]), L = (rel === "parallel") === up ? LN(0, P[1]) : UP(P[0]), oth = (rel === "parallel") === up ? UP(P[0]) : LN(0, P[1]);
+  return EQNQ({ cat:"pp-hv", key:"hv3", q:`What is the equation of the line through ${NW(PT(P))} that is ${rel} to ${E_(A)}?`, why:() => `${E_(A)} is ${up ? "horizontal" : "vertical"}, so the new line is ${L.k ? "vertical" : "horizontal"}. Every point on it has ${L.k ? `${X_} = ${vs(P[0])}` : `${Y_} = ${vs(P[1])}`}: ${E_(L)}.` }, L, [[oth, `That line goes through the point, but it is ${rel === "parallel" ? "perpendicular" : "parallel"} to ${plainT(E_(A))}.`], [L.k ? LN(0, P[0]) : UP(P[1]), "Which number stays the same on the new line?"]]);
+}
+/* ---------- parallel, perpendicular or neither ---------- */
+function pKind(level){
+  const want = level === "sweet" ? pick(["par", "perp", "no"]) : null, q = kindQ(level, q => { const R = SS.derive(q); return (level !== "sweet" || R.ok === want && Math.abs(q.A.m.v) !== 1 && q.t !== "flipped") && (level !== "sweet" && level !== "mild" || q.A.m.d === 1); }), R = SS.derive(q), L = ["par", "perp", "no"], a = E_(q.A), b = E_(q.B, { flip:q.flipB });
+  const why = () => R.ok === "par" ? `Both gradients are ${ratH(q.A.m)}. The same gradient means parallel.` : R.ok === "perp" ? `${mulT(q.A.m, q.B.m)}. A product of −1 means perpendicular.` : `The gradients are ${ratH(q.A.m)} and ${ratH(q.B.m)}. They aren’t the same, and ${mulT(q.A.m, q.B.m)}, not −1.`;
+  const w = { par:"Parallel lines have the same gradient. Compare the numbers with x.", perp:q.t === "flipped" ? "One is the other upside down, but the sign has to change as well." : q.t === "minus" ? "Only the sign has changed. One has to be upside down as well." : "Multiply the two gradients. Is it −1?", no:"Compare the two gradients, then multiply them." };
+  const O1 = { cat:"pp-kind", view:VS.kind, key:"kind" + R.ok, q:`Are ${a} and ${b} parallel, perpendicular or neither?`, opts:["Parallel", "Perpendicular", "Neither"], right:L.indexOf(R.ok), keep:true, row:true, whys:L.map(z => z === R.ok ? null : w[z]), why };
+  return MC(LO(q, Object.assign(O1, level === "sweet" ? { start:"see", stop:"see", only:["see"], only2:["grad", "test", "see"], scn:{ skip:["ra"] }, stepT:{ see:["The two lines", "How far up or down does each one go for every 1 across?"] } } : { after:true, start:"grad", only:["grad", "test", "see"] })));
+}
+function pSortP(level){
+  const A = lineFor(level === "sweet" ? "sweet" : level === "mild" ? "mild" : "medium", { c:true }, L => Math.abs(L.m.v) !== 1 && L.m.d * Math.abs(L.m.n) <= 6), m = A.m, cs = shuffle([-5, -4, -3, -2, 1, 2, 3, 4, 5, 6].filter(z => z !== A.c.v)), fl = level === "sweet" ? () => false : () => Math.random() < .4, R0 = [[LN(m, cs[0]), "par"], [LN(perpOf(m), cs[1]), "perp"], [LN(invP(m), cs[2]), "no"]].concat(level === "sweet" ? [] : [[LN(negR(m), cs[3]), "no"]]);
+  return SORTQ({ cat:"pp-sort", key:"sort", q:`Compare each line with ${E_(A)}.`, nudge:"The same gradient is parallel. Upside down with the sign changed is perpendicular.", why:() => `The gradient of the first line is ${ratH(m)}. Parallel: ${ratH(m)} again. Perpendicular: ${ratH(perpOf(m))}, because ${mulT(m, perpOf(m))}. Anything else is neither.` }, R0.map(([l, a]) => [E_(l, { flip:fl() }), a]), [["par", "Parallel"], ["perp", "Perpendicular"], ["no", "Neither"]]);
+}
+/* ---------- a quarter turn ---------- */
+function pTurn(level){
+  const q = perpQ("sweet"), R = SS.derive(q), m = q.A.m;
+  return MC(LO(q, { cat:"pp-perp", start:"tri", stop:"turn", only:["tri", "turn"], only2:["tri", "turn", "mult"], scn:{ skip:["labB"] }, view:VS.perp, stepT:{ turn:["A quarter turn", "The triangle turns with the line. Where are its two sides now?"] }, key:"turn", q:"The line and its triangle turn a quarter turn. What happens to the run and the rise?", opts:["They swap places, and one of them changes sign", "They swap places, and nothing changes sign", "They stay as they are", "They both change sign"], whys:[null, "Then both lines would go up from left to right.", "The side that went across now goes up.", "Then the gradient would stay the same."], why:() => `What went ${vs(m.d)} across now goes ${vs(m.d)} up, and what went ${vs(Math.abs(m.n))} ${m.n < 0 ? "down" : "up"} now goes across. The gradient ${ratH(m)} becomes ${ratH(R.B.m)}.` }));
+}
+function pPerpG(level){
+  const q = perpQ(level, q => level === "sweet" ? q.A.m.n > 0 : level === "mild" ? q.A.m.d === 1 || Math.abs(q.A.m.n) === 1 : q.A.m.d > 1 && Math.abs(q.A.m.n) > 1), R = SS.derive(q), m = q.A.m, p = R.B.m, sl = slipL(p.v, [[m.v, "The same gradient makes a parallel line."], [-m.v, "The sign has changed. Turn it upside down as well: the rise and the run swap places."], [r6(1 / m.v), "It is upside down. The sign has to change as well."]]);
+  if(level === "medium" || level === "spicy") return NUMQ(LO(q, { cat:"pp-perp", after:true, calc:false, only:["tri", "turn", "mult"], view:VS.perp, key:"perpg", q:`A line is perpendicular to ${E_(q.A)}. What is its gradient?`, why:() => `The rise and the run swap places, and one of them changes sign: ${ratH(p)}. Check: ${mulT(m, p)}.` }), [F(p.v, { frac:true, slips:sl })], `${M_} = @0@`);
+  return NUMQ(LO(q, { cat:"pp-perp", calc:false, start:"tri", stop:level === "sweet" ? "turn" : "tri", only:["tri", "turn", "mult"], scn:{ skip:["labB"] }, view:VS.perp, stepT:{ tri:["A triangle on the line", `Its gradient is ${ratT(m)}. Now picture a quarter turn.`], turn:["A quarter turn", "What are the rise and the run of the new triangle? Does it go up or down?"] }, key:"perpg", q:`What is the gradient of a line perpendicular to this one?`, why:() => `The rise and the run swap places, and one of them changes sign: ${ratH(p)}. Check: ${mulT(m, p)}.` }), [F(p.v, { frac:true, slips:sl })], `${M_} = @0@`);
+}
+/* ---------- through a point ---------- */
+const drawP = (level, rel) => {
+  const A = lineFor(rel === "perp" ? "mild" : level, {}, L => Math.abs(L.m.v) <= 3 && Math.abs(L.m.v) !== (rel === "perp" ? 1 : 0) && Math.abs(L.c.v) <= 4), m = rel === "par" ? A.m : perpOf(A.m), P = tryQ(() => [rnd(-3, 3), rnd(-3, 3)], p => { const off = Math.abs(yOf(A, p[0]) - p[1]); return off >= 2 && [1, -1].some(k => Math.abs(p[0] + k * m.d) <= 6 && Math.abs(p[1] + k * m.n) <= 6); }), L = LN(m, rat(P[1] * m.d - m.n * P[0], m.d)), w = rel === "par" ? "parallel" : "perpendicular";
+  return drawQ({ cat:"pp-draw", key:"draw" + rel, q:`Draw the line through P that is ${w} to ${E_(A)}. Click one more point on it.`, why:() => rel === "par" ? `Use the same step: from P, ${vs(m.d)} across and ${vs(Math.abs(m.n))} ${m.n < 0 ? "down" : "up"}.` : `${E_(A)} goes ${vs(A.m.d)} across and ${vs(Math.abs(A.m.n))} ${A.m.n < 0 ? "down" : "up"}. Swap them and change one sign: from P, ${vs(m.d)} across and ${vs(Math.abs(m.n))} ${m.n < 0 ? "down" : "up"}.` }, L, { from:P, names:["one more point"], plane:{ lines:[{ L:A, c:PLN.teal }], pts:[[P[0], P[1], "P", PLN.purple]] }, slip:Z => { const [a, b] = Z; if(a[0] === b[0]) return "That line stands straight up."; const g = (b[1] - a[1]) / (b[0] - a[0]); if(Math.abs(g - A.m.v) < 1e-9) return "That line is parallel to it."; if(Math.abs(g * A.m.v + 1) < 1e-9) return "That line is perpendicular to it."; if(rel === "perp" && Math.abs(g * A.m.v - 1) < 1e-9) return "The run and the rise have swapped. One of them has to change sign as well."; if(Math.abs(g + A.m.v) < 1e-9) return "It is just as steep, but it goes the other way."; return ""; } });
+};
+const pDrawP = level => drawP(level, "par"), pDrawX = level => drawP(level, "perp");
+function eqnQ(level, rel){ return withSet("ss", { grad:"mix", order:false }, () => tryQ(() => Object.assign(SS.makeEqn(), { tab:5 }), q => q.rel === rel && (level !== "mild" || q.A.m.d === 1) && (rel !== "perp" || Math.abs(q.A.m.v) !== 1))); }
+function eqnItem(level, rel){
+  const q = eqnQ(level, rel), R = SS.derive(q), L = R.B, m = L.m, [x, y] = q.P, w = rel === "par" ? "parallel" : "perpendicular", c = L.c.v, gen = level === "spicy" && rel === "par" && Math.random() < .5;
+  const sl = [[q.A, "That is the line you were given. Does it go through P?"], [LN(m, y), `${vs(y)} is P’s height, at x = ${vs(x)}. The start is where x = 0.`], [LN(m, q.A.c), `The gradient is right. But does it go through ${PT(q.P)}?`]].concat(rel === "perp" ? [[LN(q.A.m, r6(y - q.A.m.v * x)), "That line is parallel. It should be perpendicular."], [LN(invP(q.A.m), rat((y - x / q.A.m.v) * q.A.m.n, q.A.m.n)), "The sign of the gradient has to change as well."]] : [[LN(perpOf(q.A.m), rat((y + x / q.A.m.v) * q.A.m.n, q.A.m.n)), "That line is perpendicular. It should be parallel."]]);
+  return EQNQ(LO(q, { cat:rel === "par" ? "pp-eqp" : "pp-eqx", start:"see", stop:"start", only:["see", "grad", "start", "eq"], view:VS.eqn, stepT:{ see:["What we know", "A line needs a step and a start. Which one do we know already?"], grad:["The step", rel === "par" ? "Parallel lines have the same gradient." : "Perpendicular: the rise and the run swap places, and one of them changes sign."], start:["The start", `Step from P back to the ${Y_}-axis. How high are you there?`] }, key:"eq" + rel, q:`What is the equation of the line through P${NW(PT(q.P))} that is ${w} to ${E_(q.A)}?`, why:() => `The gradient is ${ratH(m)}. ${NW(`${Y_} = ${Math.abs(m.v) === 1 ? (m.v < 0 ? "−" : "") : ratH(m)}${X_} + ${C_}`)} has to fit ${NW(PT(q.P))}: ${NW(`${vs(y)} = ${m.v < 0 ? "−" : ""}${Math.abs(m.v) === 1 ? "" : ratH(absR(m)) + " × "}${neg(x)} + ${C_}`)}, so ${NW(`${C_} = ${ratT(L.c)}`)}. ${E_(L)}.` }), L, eqSlips(L, sl));
+}
+function pEqnP(level){
+  if(level === "sweet"){ const q = parQ(level, q => q.B.c.v !== 0), L = q.B; return boxesQ(PO(q, { cat:"pp-eqp", start:"pred", stop:"pred", only:["pred"], only2:["pred", "gap", "same"], scn:{ skip:["labB"] }, stepT:{ pred:["Two parallel lines", `The green line is ${E_(q.A)}. Where does the purple one start?`] }, key:"eqs", q:`The purple line is parallel to ${E_(q.A)}. It crosses the ${Y_}-axis at ${vs(L.c.v)}. Finish its equation.`, why:() => `The same step, ${vs(L.m.v)}, and its own start, ${vs(L.c.v)}: ${E_(L)}.` }), L); }
+  return eqnItem(level, "par");
+}
+const pEqnX = level => eqnItem(level, "perp");
+/* ---------- shapes ---------- */
+const sideM = (a, b) => rat(b[1] - a[1], b[0] - a[0]), mW = r => isFinite(r.v) ? ratH(r) : "undefined";
+const shapeSVG = (P, names, lab) => { const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cy = P.reduce((a, p) => a + p[1], 0) / P.length; return planeSVG({ win:[-6, 6, -6, 6], sq:23, lines:[{ pts:P.concat([P[0]]), c:PLN.teal }], pts:P.map((p, i) => [p[0], p[1], names[i], PLN.ink, p[0] < cx ? -8 : 8, p[1] < cy ? 17 : -6]), aria:lab }); };
+function pRight(level){
+  const g = tryQ(() => { const u = [rnd(1, 4), rnd(-4, 4)], k = pick([1, 1, 2, -1]) , v = [-u[1] * k, u[0] * k], off = Math.random() < .3, A = [rnd(-4, 4), rnd(-4, 4)], B = [A[0] + u[0], A[1] + u[1]], C = [A[0] + v[0] + (off ? pick([1, -1]) : 0), A[1] + v[1]]; return { P:[A, B, C], off }; }, z => { const [A, B, C] = z.P; if(z.P.some(p => Math.abs(p[0]) > 5 || Math.abs(p[1]) > 5)) return false; const L = [[A, B], [B, C], [A, C]]; if(L.some(([p, q]) => p[0] === q[0] || p[1] === q[1])) return false; const dot = (o, p, q) => (p[0] - o[0]) * (q[0] - o[0]) + (p[1] - o[1]) * (q[1] - o[1]); if(z.off && (dot(A, B, C) === 0 || dot(B, A, C) === 0 || dot(C, A, B) === 0)) return false; const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; return Math.min(d2(A, B), d2(A, C), d2(B, C)) >= 8; });
+  const perm = shuffle([0, 1, 2]), P = perm.map(i => g.P[i]), n = ["A", "B", "C"], at = g.off ? 3 : perm.indexOf(0), [A, B, C] = P, ms = [["AB", sideM(A, B)], ["BC", sideM(B, C)], ["AC", sideM(A, C)]], prs = [["AB", "AC"], ["AB", "BC"], ["AC", "BC"]], M1 = Object.fromEntries(ms), pr = i => mulT(M1[prs[i][0]], M1[prs[i][1]]);
+  return MC({ cat:"pp-shape", key:"right" + (g.off ? "n" : ""), pic:shapeSVG(P, n, "A triangle on the plane"), q:"Is there a right angle in this triangle? Use the gradients: don’t just look.", opts:["Yes, at A", "Yes, at B", "Yes, at C", "No right angle"], right:at, keep:true, two:true, whys:[0, 1, 2, 3].map(i => i === at ? null : i === 3 ? "Multiply the gradients of the two sides at each corner." : `At ${n[i]}, multiply the gradients of ${prs[i][0]} and ${prs[i][1]}: ${pr(i)}, not −1.`),
+    why:() => `The gradients: ${ms.map(([k, m]) => NW(`${k}: ${ratH(m)}`)).join(", ")}. ${g.off ? "No two of them multiply to −1." : `${pr(at)}, so ${prs[at][0]} and ${prs[at][1]} meet at a right angle.`}` });
+}
+function pQuad(level){
+  const t = pick(["rect", "para", "trap"]), z = tryQ(() => { const u = [rnd(2, 5), rnd(-3, 3)], v = t === "rect" ? pick([[-u[1], u[0]], [u[1], -u[0]]]) : [rnd(-3, 3), rnd(2, 5)], A = [rnd(-5, 2), rnd(-5, 2)], B = [A[0] + u[0], A[1] + u[1]], C = [B[0] + v[0], B[1] + v[1]], D = [A[0] + v[0], A[1] + v[1]]; if(t === "trap") return { P:[A, B, C, [C[0] - 2 * u[0], C[1] - 2 * u[1]]], u, v }; return { P:[A, B, C, D], u, v }; }, z => z.u[1] && z.v[0] && z.P.every(p => Math.abs(p[0]) <= 6 && Math.abs(p[1]) <= 6) && (t === "rect" || z.u[0] * z.v[0] + z.u[1] * z.v[1] !== 0) && Math.abs(z.u[0] * z.v[1] - z.u[1] * z.v[0]) >= 6 && [[0, 1], [1, 2], [2, 3], [3, 0]].every(([i, j]) => z.P[i][0] !== z.P[j][0]));
+  if(!z) return null; const [A, B, C, D] = z.P, g = [["AB", sideM(A, B)], ["DC", sideM(D, C)], ["BC", sideM(B, C)], ["AD", sideM(A, D)]], L = ["rect", "para", "trap"];
+  return MC({ cat:"pp-shape", key:"quad" + t, pic:shapeSVG(z.P, ["A", "B", "C", "D"], "A four-sided shape on the plane"), q:"What kind of quadrilateral is ABCD? Use the gradients: don’t just look.", opts:["A rectangle", "A parallelogram, but not a rectangle", "A trapezium: only one pair of sides is parallel"], right:L.indexOf(t), keep:true, whys:L.map(k => k === t ? null : k === "rect" ? t === "para" ? "Opposite sides are parallel, but the corners aren’t right angles: multiply the gradients of AB and BC." : "Only one pair of sides is parallel." : k === "para" ? t === "rect" ? `Look at the corners as well: ${mulT(g[0][1], g[2][1])}.` : "BC and AD have different gradients." : "Both pairs of opposite sides have the same gradient."),
+    why:() => `The gradients: ${g.map(([k, m]) => NW(`${k}: ${mW(m)}`)).join(", ")}. ${t === "trap" ? "AB and DC are parallel, but BC and AD aren’t." : `Both pairs of opposite sides are parallel.${t === "rect" ? ` And ${mulT(g[0][1], g[2][1])}, so the corners are right angles.` : ` But ${mulT(g[0][1], g[2][1])}, not −1, so the corners aren’t right angles.`}`}` });
+}
+function pK(level){
+  const rel = pick(["par", "perp"]), A = lineFor("medium", { c:true }, L => Math.abs(L.m.v) !== 1 && Math.abs(L.m.n) <= 3 && L.m.d <= 3), m = rel === "par" ? A.m : perpOf(A.m), C = [rnd(-4, 2), rnd(-4, 4)], x = C[0] + m.d * pick([1, 2, 3]), k = r6(C[1] + m.v * (x - C[0])), w = rel === "par" ? "parallel" : "perpendicular", alt = z => r6(C[1] + z * (x - C[0]));
+  return NUMQ({ cat:"pp-k", calc:false, key:"k" + rel, q:`The line through ${NW(PT(C))} and ${NW(`(${vs(x)}, ${LV("k")})`)} is ${w} to ${E_(A)}. What is ${LV("k")}?`, why:() => `Its gradient is ${ratH(m)}. From ${vs(C[0])} to ${vs(x)} is ${vs(x - C[0])} across, so it goes ${m.n < 0 ? "down" : "up"} ${vs(Math.abs(r6(m.v * (x - C[0]))))}: from ${vs(C[1])} to ${vs(k)}.` }, [F(k, { slips:slipL(k, [[alt(rel === "par" ? perpOf(A.m).v : A.m.v), `That makes the lines ${rel === "par" ? "perpendicular" : "parallel"}.`], [alt(-m.v), "Check the sign of the gradient: up or down?"], [r6(m.v * (x - C[0])), `That is how far it goes ${m.n < 0 ? "down" : "up"}. It starts at a height of ${vs(C[1])}.`]]) })], `${LV("k")} = @0@`);
+}
+/* ---------- spot the mistake ---------- */
+function pMis(level){
+  const who = pick(PEOPLE), k = pick(level === "mild" ? ["sign", "same", "start"] : level === "medium" ? ["sign", "flip", "look", "start"] : ["flip", "look", "through", "hv"]), end = "What is wrong with that?", [n, d] = pick([[2, 1], [3, 1], [2, 3], [3, 2]]), m = rat(n, level === "mild" ? 1 : d), c1 = pick([1, 2, 3]), c2 = pick([-4, -2, 5]);
+  const Z = (o, A, B) => { const q = { tab:5, kind:"kind", t:"minus", A, B, flipB:false }; return MC(LO(q, Object.assign({ cat:"pp-mis", after:true, only:["grad", "test", "see"], view:VS.kind }, o))); };
+  if(k === "sign") return Z({ key:"ps", q:`${CLAIM(who, `“${E_(LN(m, c1))} and ${E_(LN(negR(m), c2))} are perpendicular, because one goes up and the other goes down.”`)} ${end}`, opts:["The gradient has to be turned upside down as well", "They are parallel", "Perpendicular lines have the same gradient", "Nothing: that is right"], whys:[null, "Their gradients aren’t the same.", "That is parallel lines.", `Multiply the gradients: ${mulT(m, negR(m))}.`], why:() => `${mulT(m, negR(m))}, not −1. The perpendicular gradient is ${ratH(perpOf(m))}.` }, LN(m, c1), LN(negR(m), c2));
+  if(k === "flip") return Z({ key:"pf", q:`${CLAIM(who, `“The gradient is ${ratH(m)}, so the perpendicular gradient is ${ratH(invP(m))}.”`)} ${end}`, opts:["The sign has to change as well", "It shouldn’t be upside down", "It should be the same gradient", "Nothing: that is right"], whys:[null, "The rise and the run do swap places.", "That is a parallel line.", "Both of these lines go up from left to right. Can they meet at a right angle?"], why:() => `A line that goes up turns into a line that goes down. The perpendicular gradient is ${ratH(perpOf(m))}: ${mulT(m, perpOf(m))}.` }, LN(m, c1), LN(invP(m), c2));
+  if(k === "same" || k === "start") return Z({ key:"pst", q:`${CLAIM(who, `“${E_(LN(m, c1))} and ${E_(LN(rat(m.n + 1, m.d), c1))} are parallel, because they both have a ${c1}.”`)} ${end}`, opts:["That is the same start. Parallel lines have the same gradient", "They are perpendicular", "Parallel lines have opposite gradients", "Nothing: that is right"], whys:[null, "Their gradients don’t multiply to −1.", "Then one would go up and the other down.", `They both go through (0, ${c1}), so they meet there.`], why:() => `Both lines cross the ${Y_}-axis at ${c1}, so they meet there. Their gradients are ${ratH(m)} and ${ratH(rat(m.n + 1, m.d))}.` }, LN(m, c1), LN(rat(m.n + 1, m.d), c1));
+  if(k === "look"){ const M2 = pick([1, 2, 3]); return MC({ cat:"pp-mis", key:"pl", pic:planeSVG({ win:[-6, 6, -6, 6], sq:21, lines:[{ L:LN(M2, 3), c:PLN.teal }, { L:LN(r6(M2 + .1), -1), c:PLN.purple }], aria:"Two lines that look parallel" }), q:`The lines are ${E_(LN(M2, 3))} and <span class="nw eqn">${Y_} = ${vs(r6(M2 + .1))}${X_} − 1</span>. ${CLAIM(who, "“They are parallel. You can see it.”")} ${end}`, opts:["The gradients aren’t the same, so they meet somewhere", "They are perpendicular", "Lines are only parallel if they have the same start", "Nothing: that is right"], whys:[null, "They would have to meet at a right angle.", "Then they would meet at that point.", "Read the gradients. Are they exactly the same?"], why:() => `The gap closes by 0.1 for every 1 across. It is 4 at ${X_} = 0, so the lines meet at ${X_} = 40, a long way off the picture.` }); }
+  if(k === "hv") return MC({ cat:"pp-mis", key:"phv", q:`${CLAIM(who, `“${E_(UP(c1 + 1))} and ${E_(LN(0, c1 + 1))} are parallel, because they have the same number.”`)} ${end}`, opts:["One is vertical and the other is horizontal, so they are perpendicular", `They are the same line`, "They never meet, but they aren’t parallel", "Nothing: that is right"], whys:[null, `${NW(PT([c1 + 1, 0]))} is only on one of them.`, `They meet at ${NW(PT([c1 + 1, c1 + 1]))}.`, "Sketch them both."], why:() => `On ${E_(UP(c1 + 1))} every point is ${c1 + 1} along. On ${E_(LN(0, c1 + 1))} every point is ${c1 + 1} up. They meet at a right angle at ${NW(PT([c1 + 1, c1 + 1]))}.` });
+  const A = LN(pick([2, 3, -2]), 1), P = [pick([1, 2, 3]), pick([-2, 4, 5])], good = LN(A.m, r6(P[1] - A.m.v * P[0])); if(good.c.v === P[1] || sameL(good, A)) return pMis(level);
+  return MC(LO({ tab:5, kind:"eqn", rel:"par", A, P }, { cat:"pp-mis", after:true, only:["see", "grad", "start", "eq"], view:VS.eqn, key:"pth", q:`The line through ${NW(PT(P))}, parallel to ${E_(A)}. ${CLAIM(who, `“The gradient is ${vs(A.m.v)} and the point has a ${vs(P[1])}, so it is ${E_(LN(A.m, P[1]))}.”`)} ${end}`, opts:[`${vs(P[1])} is the height at ${X_} = ${vs(P[0])}. The start is the height at ${X_} = 0`, "The gradient should be upside down", "The gradient should change sign", "Nothing: that is right"], whys:[null, "Parallel lines have the same gradient.", "Parallel lines have the same gradient.", `Put ${X_} = ${vs(P[0])} into it. Does it give ${vs(P[1])}?`], why:() => `Step back from ${NW(PT(P))} to the ${Y_}-axis: the start is ${vs(good.c.v)}. ${E_(good)}.` }));
+}
+/* =====================================================================
+   TWO RELATIONSHIPS AT ONCE — only in the mixed paper: which is cheaper
+   and when, which relationship is it, and lines met in other topics
+   (wages, simple interest, shadows).
+   ===================================================================== */
+const DEALS = [
+  { id:"bike", t:"Two shops hire out bikes.", n:["Shop A", "Shop B"], u:"hours", one:"hour", xn:"time (hours)", w:(c, m) => c ? `$${c} to start, then $${m} an hour` : `$${m} an hour, with nothing to start`, d:[[0, 6, 10, 4], [0, 8, 12, 5], [5, 5, 15, 3], [4, 6, 12, 4]] },
+  { id:"taxi", t:"Two taxi companies.", n:["Company A", "Company B"], u:"kilometres", one:"kilometre", xn:"distance (kilometres)", w:(c, m) => `$${c} to get in, then $${m} a kilometre`, d:[[4, 3, 10, 2], [3, 4, 9, 3], [2, 5, 8, 3]] },
+  { id:"gym", t:"Two gyms.", n:["Gym A", "Gym B"], u:"visits", one:"visit", xn:"visits", w:(c, m) => c ? `$${c} to join, then $${m} a visit` : `$${m} a visit, with nothing to join`, d:[[0, 12, 30, 6], [10, 8, 25, 5], [0, 10, 28, 6]] },
+  { id:"print", t:"Two printers make T-shirts.", n:["Printer A", "Printer B"], u:"shirts", one:"shirt", xn:"shirts", w:(c, m) => `$${c} to set up, then $${m} a shirt`, d:[[10, 9, 30, 5], [15, 8, 33, 5], [8, 10, 32, 6]] }
+];
+function dealOf(){ const D = pick(DEALS), [ca, ma, cb, mb] = pick(D.d), x = (cb - ca) / (ma - mb); return { D, A:LN(ma, ca), B:LN(mb, cb), ca, ma, cb, mb, x, y:ca + ma * x }; }
+const dealW = z => `${z.D.t} ${z.D.n[0]}: ${z.D.w(z.ca, z.ma)}. ${z.D.n[1]}: ${z.D.w(z.cb, z.mb)}.`;
+function dealPic(z){ const X = Math.max(8, Math.ceil(z.x) + 3), top = Math.max(z.ca + z.ma * X, z.cb + z.mb * X), yg = top > 100 ? 20 : top > 45 ? 10 : 5, Y = Math.ceil(top / yg) * yg, at = L => { const x = Math.min(X, (Y - L.c.v) / L.m.v); return [[0, L.c.v], [x, yOf(L, x)]]; };
+  return planeSVG({ win:[0, X, 0, Y], yg, sq:X > 9 ? 27 : 32, sqy:Math.min(32, 210 / (Y / yg)), xt:z.D.xn, yt:"cost ($)", lines:[{ pts:at(z.A), c:PLN.teal, h:"A", dx:-14, dy:2 }, { pts:at(z.B), c:PLN.purple, h:"B", dx:-6, dy:22 }], aria:"Two lines on one graph: cost against " + z.D.xn }); }
+function mTwo(level){
+  const z = dealOf(), W = z.D.n, one = n => plur(n, z.D.one, z.D.u);
+  if(level === "medium"){ const n = z.x + pick([2, 4, 5]), a = z.ca + z.ma * n, b = z.cb + z.mb * n; return NUMQ({ cat:"mx-two", key:"two" + z.D.id, q:`${dealW(z)} How much cheaper is ${W[1]} for ${one(n)}?`, why:() => `${W[0]}: ${NW(`${z.ca} + ${n} × ${z.ma} = $${a}`)}. ${W[1]}: ${NW(`${z.cb} + ${n} × ${z.mb} = $${b}`)}. The difference is ${money(a - b)}.` }, [F(a - b, { slips:slipL(a - b, [[b, `That is the cost with ${W[1]}. How much less is it than with ${W[0]}?`], [a, `That is the cost with ${W[0]}. How much less is it with ${W[1]}?`], [n * (z.ma - z.mb), `That compares the steps. ${W[1]} costs more to start with.`]]) })], "$ @0@"); }
+  const k = level === "sweet" ? pick(["lo", "hi"]) : pick(["lo", "hi", "at"]), n = k === "at" ? z.x : k === "lo" ? Math.max(1, Math.floor(z.x) - 2) : Math.ceil(z.x) + 2, a = z.ca + z.ma * n, b = z.cb + z.mb * n, ok = a < b ? 0 : a > b ? 1 : 2;
+  return MC({ cat:"mx-two", key:"two" + z.D.id, pic:dealPic(z), q:`${dealW(z)} Which is cheaper for ${one(n)}?`, opts:[W[0], W[1], "They cost the same"], right:ok, keep:true, whys:[0, 1, 2].map(i => i === ok ? null : i === 2 ? "Go up from the bottom: do you meet one line before the other?" : ok === 2 ? `At ${one(n)} the two lines are at the same height.` : i === 0 ? `${W[0]} has less to pay at the start, but it goes up faster.` : `${W[1]} goes up more slowly, but it costs more to start with.`), why:() => `For ${one(n)}, ${W[0]} costs ${money(a)} and ${W[1]} costs ${money(b)}. The lower line is the cheaper one, and they cross at ${one(z.x)}.` });
+}
+function mCross(level){
+  const z = dealOf(), W = z.D.n, one = n => plur(n, z.D.one, z.D.u), back = level === "spicy" && Math.random() < .5;
+  if(back){ const g = pick([2, 3, 4]) * (z.ma - z.mb), n = z.x + g / (z.ma - z.mb); return NUMQ({ cat:"mx-two", key:"cb" + z.D.id, q:`${dealW(z)} For how many ${z.D.u} is ${W[1]} exactly ${money(g)} cheaper?`, why:() => `They cost the same for ${one(z.x)}. After that ${W[1]} saves ${money(z.ma - z.mb)} more for every ${z.D.one}: ${NW(`${g} ÷ ${z.ma - z.mb} = ${g / (z.ma - z.mb)}`)} more, so ${one(n)}.` }, [F(n, { unit:z.D.u, slips:slipL(n, [[z.x, "That is where they cost the same."], [g / (z.ma - z.mb), `${W[1]} has to catch up first: when do they cost the same?`]]) })]); }
+  return NUMQ({ cat:"mx-two", key:"cr" + z.D.id, q:`${dealW(z)} For how many ${z.D.u} do they cost the same?`, why:() => `${W[1]} costs ${money(z.cb - z.ca)} more to start with, and ${W[0]} costs ${money(z.ma - z.mb)} more for every ${z.D.one}: ${NW(`${z.cb - z.ca} ÷ ${z.ma - z.mb} = ${vs(z.x)}`)}. Both cost ${money(z.y)}.` }, [F(z.x, { unit:z.D.u, slips:slipL(z.x, [[z.y, `That is what they both cost. For how many ${z.D.u}?`], [z.cb - z.ca, `That is the difference at the start. How much of it goes with every ${z.D.one}?`], [r6((z.cb + z.ca) / (z.ma + z.mb)), "Compare the two: the difference in the starts, and the difference in the steps."], [r6(z.cb / z.ma), "The difference in the starts, shared by the difference in the steps."]]) })]);
+}
+/* ---------- which relationship is it? ---------- */
+const RELS = { zero:[["Pay, at $26 an hour", "twice the hours, twice the pay"], ["The distance around a circle and the distance across it", "always about 3.14 times"], ["The distance on a map and on the ground", "twice as far on one is twice as far on the other"], ["The cost of petrol, at one price a litre", "no petrol, no cost"], ["Your height and the length of your shadow, at one time of day", "the triangles are similar"]],
+  start:[["The cost of a taxi, with a charge to get in", "the charge is there before the taxi moves"], ["A temperature in °C and in °F", "0 °C is 32 °F"], ["The total with simple interest", "it starts at the amount put in, then the same is added every year"], ["The height of a candle as it burns", "it starts tall, then goes down by the same amount every hour"], ["Pay with a fixed part and a commission on sales", "the fixed part is paid even with no sales"]],
+  no:[["The area of a square and its side", "side 2 has an area of 4, and side 4 has an area of 16"], ["The total with compound interest", "each year adds more than the year before"], ["The time for a trip and the speed", "twice the speed takes half the time"], ["The height of a ball after it is thrown", "it goes up, slows down, and comes back"]] };
+function mWhich(level){
+  const T = shuffle(["zero", "start", "no", pick(["zero", "start", "no"])]).map((t, i, a) => t), used = {}, rows = T.map(t => { const L = RELS[t].filter(r => !used[r[0]]), r = pick(L); used[r[0]] = 1; return [r[0], t, r[1]]; });
+  return SORTQ({ cat:"mx-which", key:"which", q:"What would the graph of each one look like?", nudge:"Is it 0 when the other one is 0? Does it change by the same amount every time?", why:() => rows.map(r => `${r[0]}: ${r[2]}.`).join(" ") }, rows.map(r => [r[0], r[1]]), [["zero", "Line from (0, 0)"], ["start", "Line with a start"], ["no", "Not a line"]]);
+}
+/* ---------- lines from other topics ---------- */
+function mInt(level){
+  const [P, r] = pick([[500, 4], [800, 5], [2000, 3], [400, 5], [600, 3], [1500, 4], [1000, 6]]), I = P * r / 100, L = LN(I, P), q = `${money(P)} earns simple interest at ${r}% a year. ${X_} is the number of years, and ${Y_} is the total in dollars.`, why = () => `${r}% of ${money(P)} is ${money(I)}, and the same is added every year: the step. The start is ${money(P)}. ${E_(L)}.`;
+  if(level === "mild" || level === "sweet") return boxesQ({ cat:"mx-int", key:"int", calc:true, q:q + " Finish the equation.", why }, L, { m:[[r, `${r} is the percentage. How many dollars is ${r}% of ${money(P)}?`], [r / 100, `How many dollars is ${r}% of ${money(P)}?`]] });
+  if(level === "medium" || Math.random() < .5) return EQNQ({ cat:"mx-int", key:"int", calc:true, q:q + " What is the equation?", why }, L, eqSlips(L, [[LN(r, P), `${r} is the percentage. How many dollars is ${r}% of ${money(P)}?`], [LN(rat(r, 100), P), `That adds ${r} cents a year. How many dollars is ${r}% of ${money(P)}?`]]));
+  const n = pick([12, 15, 20]).valueOf(), need = P + I * n; return NUMQ({ cat:"mx-int", key:"intn", q:`${money(P)} earns simple interest at ${r}% a year. After how many years is the total ${money(need)}?`, why:() => `Each year adds ${r}% of ${money(P)}, which is ${money(I)}. It has to grow by ${money(need - P)}: ${NW(`${money(need - P)} ÷ ${money(I)} = ${n}`)}.` }, [F(n, { unit:"years", slips:slipL(n, [[r6(need / I), "Part of the total was there at the start. How much has been added?"], [r6((need - P) / r), `Each year adds ${r}% of ${money(P)}, not ${money(r)}.`]]) })]);
+}
+function mSim(level){
+  if(Math.random() < .6){ const [h, s, S1] = pick([[2, 3, 12], [1.5, 2, 12], [2, 5, 15], [3, 4, 20], [1.6, 2, 15], [1.8, 3, 20]]), H = r6(h / s * S1); return NUMQ({ cat:"mx-sim", key:"shad", q:`A ${vs(h)} m post has a shadow ${vs(s)} m long. At the same time a tree has a shadow ${vs(S1)} m long. How tall is the tree?`, why:() => `The triangles are similar, so height against shadow is a line from (0, 0) with a gradient of ${NW(`${vs(h)} ÷ ${vs(s)} = ${isInt(h / s * 1000) ? vs(r6(h / s), 3) : FR(vs(h), vs(s))}`)}. ${NW(`${vs(S1)} × ${isInt(h / s * 1000) ? vs(r6(h / s), 3) : FR(vs(h), vs(s))} = ${vs(H)} m`)}.` }, [F(H, { unit:"m", slips:slipL(H, [[r6(S1 - (s - h)), "That takes the same amount off both. Similar shapes keep the same shape by multiplying, not by adding."], [r6(S1 * s / h), "Turn it round: is the post taller or shorter than its shadow?"], [r6(S1 + (s - h)), "Similar shapes keep the same shape by multiplying, not by adding."]]) })]); }
+  const k = pick([1.5, 2.5, .5, 3]), a = pick([[2, 4, 6], [4, 6, 10], [2, 6, 8]]), b = a.map(x => r6(x * k));
+  return NUMQ({ cat:"mx-sim", key:"scale", q:`Shape B is an enlargement of shape A. Here are three pairs of matching sides.${tabQ(a, b, "A (cm)", "B (cm)")}B is graphed against A. What is the gradient of the line?`, why:() => `Up ${vs(b[1] - b[0])} for ${vs(a[1] - a[0])} across: ${NW(`${vs(b[1] - b[0])} ÷ ${vs(a[1] - a[0])} = ${vs(k)}`)}. The gradient is the scale factor.` }, [F(k, { frac:true, slips:slipL(k, [[b[1] - b[0], `That is for ${vs(a[1] - a[0])} across. How much for every 1 cm?`], [r6(1 / k), "That is A ÷ B. B goes up the side, so it is B ÷ A."], [r6(b[0] - a[0]), "An enlargement multiplies. It doesn’t add."]]) })], `${M_} = @0@`);
+}
+function mBack(level){
+  const [t, fact, u, one, m, c, a, b, ask] = pick([["Someone saves the same amount every week.", (n, v) => `After ${n} weeks there is ${money(v)}`, "weeks", "week", 15, 70, 4, 9, "How much was there at the start?"], ["An electrician charges a fee to visit, then the same for every hour.", (n, v) => `A job of ${n} hours costs ${money(v)}`, "hours", "hour", 85, 70, 2, 5, "How much is the fee to visit?"], ["A plant grows the same amount every week.", (n, v) => `After ${n} weeks it is ${v} cm tall`, "weeks", "week", 3, 8, 5, 12, "How tall was it at the start?"], ["A tank empties at a steady rate.", (n, v) => `After ${n} minutes it holds ${v} L`, "minutes", "minute", -20, 400, 5, 12, "How much did it hold at the start?"]]), ya = c + m * a, yb = c + m * b, $1 = /\$/.test(fact(1, 1)), U = $1 ? "" : t.startsWith("A plant") ? "cm" : "L", dn = m < 0;
+  return NUMQ({ cat:"mx-back", key:"back" + u + one + c, q:`${t} ${fact(a, ya)}. ${fact(b, yb)}. ${ask}`, why:() => `From ${a} to ${b} ${u} it goes ${dn ? "down" : "up"} ${vs(Math.abs(yb - ya))}: ${NW(`${vs(Math.abs(yb - ya))} ÷ ${b - a} = ${vs(Math.abs(m))}`)} for every ${one}. Go back ${a} ${u} from ${vs(ya)}: ${NW(`${vs(ya)} ${dn ? "+" : "−"} ${a} × ${vs(Math.abs(m))} = ${vs(c)}`)}.` }, [F(c, { unit:U, slips:slipL(c, [[Math.abs(m), `That is how much it changes every ${one}. What was there before that?`], [r6(ya - (yb - ya)), `The change from ${a} to ${b} ${u} is for ${b - a} ${u}, not ${a}.`], [r6(ya - Math.abs(m) * a * (dn ? 1 : -1)), `Going back in time, does it go up or down?`]]) })], $1 ? "$ @0@" : "@0@");
+}
+  /* =====================================================================
+     THE PAPER (tools/linear-quiz/ws/common.js): Intervals on the Plane and
+     Linear Relationships. The quizzes' question makers (above) give the
+     numbers, the pictures and the reasons; this part sets them out on
+     paper: planes with squares in mm (so that a ruler and a pencil work),
+     a box or a line for every step, and an answer key that draws the
+     finished figure and gives the reason.
+     ===================================================================== */
+  const LVI = { sweet:0, mild:1, medium:2, spicy:3 };
+  let OPTS = {};
+  /* no two questions on a paper the same, and as many different kinds as there are */
+  const sigOfIt = it => stripT(it.q).slice(0, 220) + "|" + (it.steps[0].opts ? it.steps[0].opts.map(o => o.h).join("/").slice(0, 120) : "") + "|" + (it.key || "") + "|" + (it.mq ? JSON.stringify(it.mq) : "");
+  function freshIt(used, make){
+    let last = null;
+    for(let t = 0; t < 40; t++){
+      let it = null; try{ it = make(); } catch(e){ it = null; }
+      if(!it) continue;
+      const k = sigOfIt(it);
+      if(used.has(k)) continue;
+      last = it;
+      if(t < 12 && it.key && used.has("k:" + it.key)) continue;
+      used.add(k); if(it.key) used.add("k:" + it.key); return it;
+    }
+    if(last){ used.add(sigOfIt(last)); return last; }
+    return null;
+  }
+  /* the screen's words, for paper */
+  const paperText = s => String(s || "").replace(/Click the midpoint of AB: the point/, "Mark the midpoint of AB, M: the point").replace(/: click two points it goes through\./, ".").replace(/ Click one more point on it\./, "").replace(/ Finish the equation\./, " Write the equation.");
+  const stripT = s => String(s || "").replace(/<[^>]+>/g, "");
+  /* ---------- figures: mm for each unit of the picture, so every square on the paper is the same size ---------- */
+  const DK = () => OPTS.density === "roomy" ? 1.18 : OPTS.density === "tight" ? .9 : 1;
+  const mmW = (h, k, maxW) => String(h || "").replace(/<svg class="pcPic ([^"]*)" viewBox="([-\d. ]+)"/g, (m, a, vb) => { const v = vb.trim().split(/\s+/).map(Number); let s = k; if(maxW && v[2] * s > maxW) s = maxW / v[2]; return `<svg class="pcPic ${a}" viewBox="${vb}" width="${(v[2] * s).toFixed(1)}mm" height="${(v[3] * s).toFixed(1)}mm"`; });
+  /* one of the tool's own pictures */
+  /* which sections are ticked: the outcomes at the top of the page follow them */
+  const onT = k => { const e = document.getElementById("k" + k), n = document.getElementById("n" + k); return !!(e && e.checked && (!n || +n.value > 0)); };
+  const codesOf = (o, map) => { const out = []; Object.keys(map).forEach(k => { if(onT(k)) [].concat(map[k](o)).forEach(c => { if(c && !out.includes(c)) out.push(c); }); }); return out.sort(); };
+  const SCN = (it, step, o) => `<span class="scnP">${mmW(ePic(it.eng, it.mq, step || it.start, Object.assign({ W:460, H:300, u:15, pad:4, scn:it.scn }, o || {})), .172 * DK() * ((o || {}).k || 1), (o || {}).maxW)}</span>`;
+  /* a plane: mm is the side of one square */
+  const PLP = (o, mm, inner) => { const sq = 20, k = (mm || 5) / sq * DK(); return mmW(planeSVG(Object.assign({ sq, fs:11 }, o), inner), k); };
+  const SEG = (a, b, c, o) => Object.assign({ pts:[a, b], c:c || PLN.ink, sw:2.6 }, o || {});
+  /* the window round some points: both axes are always there, and there is at least 1 to spare */
+  function winOf(ps, min, all){ const X = ps.map(p => p[0]).concat(0), Y = ps.map(p => p[1]).concat(0), f = Math.floor, c = Math.ceil; let w = [f(Math.min(...X)) - 1, c(Math.max(...X)) + 1, f(Math.min(...Y)) - 1, c(Math.max(...Y)) + 1]; if(!all && Math.min(...X) >= 0 && Math.min(...Y) >= 0){ w[0] = 0; w[2] = 0; } if(min){ while(w[1] - w[0] < min[0]) w[1]++; while(w[3] - w[2] < min[1]) w[3]++; } return w; }
+  const PTL = (p, n, c, dx, dy) => [p[0], p[1], n, c || PLN.ink, dx, dy];
+  /* words to circle; the key puts a ring round the right one */
+  const CW = (list, ok) => list.map((w, i) => `<span class="cw${ok === i ? " hitC" : ""}">${w}</span>`).join("");
+  const CIRC = (list, lab) => `<div class="ptAns ind"><span class="wt">${lab || "Circle one:"}</span>${CW(list)}</div>`;
+  /* a gap in a sentence, or its answer in the key */
+  const GAP = (w, key, n) => key ? `<b class="gK">${w}</b>` : `<span class="gp ${n || "s"}"></span>`;
+  const row = (...L) => `<div class="stp ind">${L.join("")}</div>`;
+  /* a label and a place to write: BL("run", key, "4") */
+  const BL = (lab, v, key, w, tail) => `<span class="blk">${lab ? `<span class="bl">${lab} =</span>` : ""}${key ? `<b class="gK">${v}</b>` : `<span class="ln sh${w ? " " + w : ""}"></span>`}${tail ? `<span class="wd tl">${tail}</span>` : ""}</span>`;
+  const BB = (v, key, w) => key ? `<b class="gK">${v}</b>` : BX(w);
+  const SQB = (v, key) => `<span class="sqb">${BB(v, key, "n1")}<span class="sp">2</span></span>`;
+  const FRB = (a, b, key) => key ? `<b class="gK">${FR(a, b)}</b>` : `<span class="fr big"><span class="fn">${BX("n1")}</span><span class="fd">${BX("n1")}</span></span>`;
+  /* ---------- the card ---------- */
+  const HEAD = (q0, n, html) => `<div class="qHead"><span class="qNum ${q0.cls}">${n}</span><div class="qTx">${html}</div></div>`;
+  const wls = k => k ? `<div class="say ind">${'<div class="wl"></div>'.repeat(k)}</div>` : "";
+  const BX = c => `<span class="bx${c ? " " + c : ""}"></span>`;
+  const PRE = w => !w ? "" : /^([A-Za-z]|<span class="chW")/.test(w) ? `<span class="wd">${w}</span>` : `<span class="mpre">${w}</span>`;
+  const ALINE = w => `<div class="mrow ind"><span class="wd">${w}</span><span class="ln"></span></div>`;
+  const PLINE = (w, tail) => `<div class="mrow ind">${PRE(w)}<span class="ln"></span>${tail ? `<span class="wd tl">${tail}</span>` : ""}</div>`;
+  const keyLine = h => `<div class="keyAns ind">${h}</div>`;
+  const whyLine = h => `<div class="keyWhy ind">${h}</div>`;
+  /* the scaffold for this question: 0 the fullest (Sweet), 3 lines only */
+  const lvl = q0 => OPTS.space === "lines" ? 3 : OPTS.space === "full" ? Math.min(1, LVI[q0.level]) : LVI[q0.level];
+  /* across the page: several steps, a card with no partner beside it, and everything in large print */
+  const isFull = q0 => !!q0.full || !!q0.lone || OPTS.density === "roomy";
+  /* a figure is drawn when the card is (its scale follows the spacing), once for each scale */
+  const drawn = (q0, k, L) => { const f = q0[k]; if(typeof f !== "function") return f || ""; const c = q0.pics || (q0.pics = {}), id = k + OPTS.density + (f.length ? L : ""); return c[id] != null ? c[id] : (c[id] = f(L)); };
+  /* a shuffled bank stays in the order it was measured in: the paper is measured, then drawn */
+  const once = (q, k, f) => { const M = q.anMemo || (q.anMemo = {}); return k in M ? M[k] : (M[k] = f()); };
+  function card(q0, n, o, key){
+    OPTS = o;
+    const L = lvl(q0), full = isFull(q0);
+    const st = q0.steps ? q0.steps(L, key) : "";
+    const answer = st + (key ? (q0.key ? keyLine(q0.key) : "") + (q0.why ? whyLine(NB(q0.why)) : "") : (q0.ans ? once(q0, L + (o.space || ""), () => q0.ans(L)) : st ? "" : PLINE("Answer:")));
+    const kFig = key && q0.figKey ? drawn(q0, "figKey", L) : drawn(q0, "fig", L);
+    const body = key && q0.bodyKey != null ? q0.bodyKey : (typeof q0.body === "function" ? q0.body(L) : q0.body);
+    let inner;
+    if(kFig && (q0.side || full)) inner = `<div class="gfig ind"><div class="figC">${kFig}</div><div class="col">${body ? `<div>${body}</div>` : ""}${answer}</div></div>`;
+    else inner = (kFig ? `<div class="figRow ind">${kFig}</div>` : "") + (body ? `<div class="ind">${body}</div>` : "") + answer;
+    return `<div class="qCard ${q0.cc || ""}"${full ? ' style="grid-column:1 / -1"' : ""}>${HEAD(q0, n, NB(typeof q0.ask === "function" ? q0.ask(L) : q0.ask))}${inner}</div>`;
+  }
+  /* ---------- a value and a reason for every step ---------- */
+  const MCLET = "ABCD";
+  const mcHTML = s => `<div class="mcP ind${s.opts.some(o => stripT(o.h).length > 40) ? " one" : ""}">${s.opts.map((o, i) => `<div class="mcPo"><span class="mcL">${MCLET[i]}</span><span class="mcT">${o.h}</span></div>`).join("")}</div>`;
+  const bankHTML = (list, head) => `<div class="rBank ind"><span class="rbH">${head || "Choose from:"}</span> ${list.map(t => `<span class="rbI">${t}</span>`).join("")}</div>`;
+  const solKey = L => L.map(h => `<div class="solL">${h}</div>`).join("");
+  /* a choice: circle the letter; from the level writeAt the answer is written instead */
+  function fromMC(it, o){
+    o = o || {};
+    const s = it.steps[0], i = s.opts.findIndex(x => x.ok);
+    const lines = L => (o.fix && L <= 1 ? PLINE("Fix it:") : "") ;
+    return { it, full:!!o.full, side:!!o.side, cc:o.cc || "", ask:o.ask || paperText(it.q), fig:o.fig != null ? o.fig : (() => it.mq && !it.after ? SCN(it) : it.pic ? mmW(it.pic, .2 * DK()) : ""), figKey:o.figKey || null,
+      ans:o.ans || (L => o.writeAt != null && L >= o.writeAt ? PLINE(o.writeW || "Answer:") + wls(o.writeN || 0) : mcHTML(s) + `<div class="circ ind">Circle the letter.</div>` + lines(L) + (o.why && L >= 1 ? PLINE("Why:") : "")),
+      key:o.key ? `<span class="kw">${o.key}</span>` : `<b>${MCLET[i]}</b>&ensp;<span class="kw">${s.opts[i].h}</span>`, why:o.whyKey != null ? o.whyKey : s.why() };
+  }
+  /* ---------- numbers and equations from the quizzes' items ---------- */
+  const fracOf = v => { for(let d = 1; d <= 24; d++) if(isInt(r6(v * d))) return rat(Math.round(v * d), d); return null; };
+  const numKey = f => { if(f.frac && !isInt(f.ans)){ const r = fracOf(f.ans); if(r) return ratH(r); } return vs(f.ans); };
+  const keyNum = it => { const s = it.steps[0], one = s.fields.length === 1 ? s.fields[0] : null; return NW(s.tpl.replace(/\$ @/g, () => "$@").replace(/@(\d)@/g, (m, i) => numKey(s.fields[+i]) + (s.fields[+i].unit && !one ? " " + s.fields[+i].unit : "")).replace(/\|/g, ", ")) + (one && one.unit ? " " + one.unit : ""); };
+  const askNum = (it, w) => { const s = it.steps[0], one = s.fields.length === 1 ? s.fields[0] : null; return `<div class="stp ind ansR">${/=|after|1 in/.test(s.tpl) ? "" : `<span class="wt">Answer:</span>`}<span class="nwf">${s.tpl.replace(/@(\d)@/g, (m, i) => `<span class="ln sh${w ? " " + w : ""}"></span>` + (s.fields[+i].unit && !one ? " " + s.fields[+i].unit : "")).replace(/\|/g, " ")}</span>${one && one.unit ? `<span class="wd tl">${one.unit}</span>` : ""}</div>`; };
+  /* a number to find: room to work, then the answer. n: lines at each level */
+  function fromNum(it, o){ o = o || {}; return { it, full:!!o.full, side:!!o.side, cc:o.cc || "", ask:o.ask || paperText(it.q), fig:o.fig != null ? o.fig : (() => it.mq && !it.after ? SCN(it) : it.pic ? mmW(it.pic, .2 * DK()) : ""), figKey:o.figKey || null,
+    ans:o.ans || (L => wls((o.n == null ? 1 : o.n) + (L >= 3 && !o.n1 ? 1 : 0)) + askNum(it)), key:o.key || keyNum(it), why:o.why != null ? o.why : it.steps[0].why() }; }
+  /* an equation to write */
+  function fromEqn(it, o){ o = o || {}; return { it, full:!!o.full, side:!!o.side, cc:o.cc || "", ask:o.ask || paperText(it.q), fig:o.fig != null ? o.fig : (() => it.mq && !it.after ? SCN(it) : it.pic ? mmW(it.pic, .2 * DK()) : ""), figKey:o.figKey || null, ans:o.ans || (L => wls(o.n == null ? 0 : o.n) + PLINE("Equation:")), key:o.key || eqH(it.steps[0].L), why:o.why != null ? o.why : it.steps[0].why() }; }
+  /* whichever it is */
+  const fromAny = (it, o) => it.steps[0].t === "num" ? fromNum(it, o) : it.steps[0].t === "eqn" ? fromEqn(it, o) : fromMC(it, o);
+  /* things to sort: one row each, a word to circle */
+  function sortT(rows, labs, key, h1, whyH, L){ return `<table class="tblP sortT ind"><tr><th class="tq">${h1}</th><th>${labs.length > 2 ? "Circle one" : ""}</th>${whyH ? `<th class="tw">${whyH}</th>` : ""}</tr>${rows.map(r => `<tr><td class="tq">${r[0]}</td><td class="tc">${labs.map(([k, w]) => `<span class="cw${key && r[1] === k ? " hitC" : ""}">${w}</span>`).join("")}</td>${whyH ? `<td class="tw">${key ? `<b class="gK">${r[2]}</b>` : ""}</td>` : ""}</tr>`).join("")}</table>`; }
+  /* which of a section's kinds comes next at this level (each section keeps count) */
+  const nth = (used, k) => { const id = "n:" + k; let c = 0; while(used.has(id + c)) c++; used.add(id + c); return c; };
+  const span9 = q => isFull(q) ? 9 : 1;
+  const nxt = (used, key, list) => list[nth(used, key) % list.length];
+  /* ---------- the frame ---------- */
+  function startPage(c){
+    const URLP = new URLSearchParams(location.search);
+    function fitAll(){
+      document.querySelectorAll("#out .qCard").forEach(cardEl => {
+        const lim = cardEl.getBoundingClientRect().right - 4;
+        cardEl.querySelectorAll(".ptAns, .mrow, .keyAns, .mcP, .stp, .rBank, .solL, .eqP, .tblP").forEach(el => {
+          let g = 0;
+          const over = () => el.getBoundingClientRect().right > lim || el.scrollWidth > el.clientWidth + 1;
+          while(g++ < 14 && over()) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * .93) + "px";
+        });
+      });
+    }
+    const PAGE = WSFrame({
+      title:c.title,
+      paperTitle:(o, key) => c.paper + (key ? " — ANSWERS" : ""),
+      code:c.code,
+      levels:c.levels, defaultLevels:["sweet", "mild"], types:c.types,
+      readOpts:o => Object.assign(o, { space:document.getElementById("spaceSel").value }),
+      beforeBuild:o => { OPTS = o; },
+      redraw:["spaceSel"],
+      example:c.example,
+      after:o => { OPTS = o; fitAll(); },
+      yourTurn:c.yourTurn,
+      reset:() => { document.getElementById("spaceSel").value = "fade"; }
+    });
+    const $ = id => document.getElementById(id);
+    const setTypes = (ts, all) => c.types.forEach(T => { const on = ts.includes(T.k), few = T.setN || T.n, el = $("n" + T.k), v = parseInt(el.value, 10); $("k" + T.k).checked = on; $("opt" + T.k).classList.toggle("on", on);
+      if(on && (!(v > 0) || v === T.n || v === few || v === T.allN)) el.value = all ? T.allN || T.n : few; });   // a chosen topic gives a few of each; the whole range fewer
+    /* the sections of one lesson: the buttons above the problem types */
+    document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => { setTypes(b.dataset.set ? b.dataset.set.split(",") : c.types.filter(T => !T.off || T.mix).map(T => T.k), !b.dataset.set); const only = c.types.filter(T => b.dataset.set.split(",").includes(T.k)); if(only.length && only.every(T => T.na && T.na({ levels:c.levels.filter(l => $("lv" + l.k).checked).map(l => l.k) }))){ $("lvspicy").checked = true; } PAGE.refreshNA(); PAGE.generate(true); }));
+    /* a link can preset the paper: ?levels=sweet,mild&types=A,B,C&key=1 */
+    (() => {
+      let ch = false;
+      if(URLP.get("levels")){ const ls = URLP.get("levels").split(","); c.levels.forEach(l => { $("lv" + l.k).checked = ls.includes(l.k); }); ch = true; }
+      if(URLP.get("types")){ setTypes(URLP.get("types").split(",")); ch = true; }
+      if(URLP.get("key") === "1"){ $("keyToggle").checked = true; ch = true; }
+      if(ch){ PAGE.refreshNA && PAGE.refreshNA(); PAGE.generate(true); }
+    })();
+    window.__WS__ = Object.assign(PAGE, { TYPES:c.types, ENG, setOpts:o => { OPTS = Object.assign({}, OPTS, o); } }, c.api || {});
+    return PAGE;
+  }
+  const mk = fn => { let sec = []; return (level, i, n, opts, used) => {
+    OPTS = opts; if(i === 0) sec = [];
+    const q = fn(level, i, opts, used); if(q){ q.level = q.level || level; sec.push(q); }
+    /* a half-width card left on its own goes across the page */
+    if(i === n - 1){ const h = sec.filter(x => !x.full); if(h.length % 2) h[h.length - 1].lone = true; }
+    return q; }; };
+  const LV_ = ex => [
+    { k:"sweet",  name:"Sweet",  ex:ex[0], cls:"sweet",  col:"#16a34a" },
+    { k:"mild",   name:"Mild",   ex:ex[1], cls:"mild",   col:"#d97706" },
+    { k:"medium", name:"Medium", ex:ex[2], cls:"medium", col:"#ea580c" },
+    { k:"spicy",  name:"Spicy",  ex:ex[3], cls:"spicy",  col:"#dc2626" }
+  ];
+  const two = o => o.density === "roomy" ? 1 : 2;
+  const at = (L, i, list) => list[i % list.length];
+  /* =====================================================================
+     LINEAR RELATIONSHIPS — the paper's sections
+     (tools/linear-quiz/ws/lrs.js). Graphs that tell a story come first
+     (A, B), then what a line is: what stays the same (C), a start and a
+     step (D), a table, a graph and an equation (E); read a line (F) and
+     draw one (G); parallel and perpendicular (H to K); lines in other
+     subjects (L, M); a mistake to find (N); fluency (O).
+     ===================================================================== */
+  const c3L = [PLN.teal, PLN.purple, PLN.orange], DS = ["", "9 5", "2.5 4.5"];
+  const mmFit = (win, mm, maxW, maxH, xg, yg) => Math.min(mm, (maxW || 76) / ((win[1] - win[0]) / (xg || 1) + 1), (maxH || 78) / ((win[3] - win[2]) / (yg || 1)));
+  const W6 = [-6, 6, -6, 6], blank6 = (o, mm) => PLP(Object.assign({ win:W6, aria:"A number plane" }, o || {}), mm || 5.2);
+  /* where a line's name goes: near the end of what can be seen, beside it */
+  function lineLab(L, win, n, c, k){ const P = clipLine(L, win); if(!P) return ""; const [a, b] = P, t = k == null ? .93 : k, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, g = planeGeo({ win, sq:20, fs:11 }), up = L.k || L.m.v > 0, st = !!L.k || Math.abs(L.m.v) > 1; return `<text x="${clamp(g.X(x) + (st ? 8 : 0), 10, g.W - 8).toFixed(1)}" y="${clamp(g.Y(y) + (st ? 5 : -8), 12, g.H - 4).toFixed(1)}" font-size="15" class="halo" font-style="italic" text-anchor="${st ? "start" : "middle"}" fill="${c}">${n}</text>`; }
+  const triL = (A, B, c) => [SEG(A, [B[0], A[1]], c || PLN.orange, { sw:2 }), SEG([B[0], A[1]], B, c || PLN.orange, { sw:2 })];
+  const chOf = (used, k) => { if(used.has(k)) return false; used.add(k); return true; };
+  const uniq = (used, f, key) => { for(let t = 0; t < 60; t++){ const z = f(); if(!z) continue; const k = key(z); if(used.has(k)) continue; used.add(k); return z; } return f(); };
+  /* ---------- A: tell the story ---------- */
+  const doing = (q, R, p) => { const c = R.c; return p.dir > 0 ? `${c.ing} away from home at a steady speed` : p.dir < 0 ? "coming back towards home at a steady speed" : "stopped"; };
+  function tripFig(R, o){ const A0 = WT.axOf(R), hi = Math.max(...R.lines[0].pts.map(p => p[1])), A = Object.assign({}, A0, { Y:hi > A0.Y - .6 * A0.yg ? A0.Y + A0.yg * (A0.Y / A0.yg > 9 ? 2 : 1) : A0.Y }), win = [0, A.X, 0, A.Y], c = R.c, nx = A.X / A.xg, ny = A.Y / A.yg, L = R.lines[0], g0 = { win, xg:A.xg, yg:A.yg, sq:20, sqy:20, fs:nx > 11 || ny > 11 ? 14 : 12, xe:nx > 10 ? 2 : 1, ye:ny > 8 ? 2 : 1, xt:`time (${c.tn})`, yt:`distance from home (${{ km:"km", m:"m" }[c.dn] || c.dn})`, lines:[{ pts:L.pts, c:PLN.ink, sw:3 }], aria:"A distance-time graph" }, g = planeGeo(g0);
+    const inner = L.parts.map(p => { const x = (p.t0 + p.t1) / 2, y = (p.d0 + p.d1) / 2, lft = p.dir > 0 && g.X(x) - 22 > g.X(0), dx = !p.dir ? 0 : lft ? -9 : 9, dy = !p.dir ? -8 : p.dir > 0 && !lft ? 9 : -4; return `<text x="${(g.X(x) + dx).toFixed(1)}" y="${(g.Y(y) + dy).toFixed(1)}" font-size="15" class="halo ui" text-anchor="${!p.dir ? "middle" : lft ? "end" : "start"}" font-weight="900" fill="${PLN.teal}">${p.n}</text>`; }).join("");
+    return PLP(g0, Math.min(5.4, (o && o.maxW || 74) / (nx + 2.4), 56 / ny), inner); }
+  function wTale(level, i, o, used){
+    const li = LVI[level], z = uniq(used, () => trip(level, (R, P) => P.length >= 3 && P.length <= (li === 0 ? 4 : 5)), z => "A" + JSON.stringify(z.q.pts) + z.q.ctx), { q, R } = z, { c, tm, un, P } = TW(R), w = q.who, mv = P.filter(p => p.dir), top = mv.slice().sort((a, b) => b.v - a.v)[0], gK = v => `<b class="gK">${v}</b>`;
+    const table = (L, key) => `<table class="tblP taleT ind"><tr><th>Part</th><th>time taken<br>(${c.tn})</th>${li >= 1 ? `<th>distance<br>(${c.dn})</th><th>speed<br>(${c.su})</th>` : ""}<th class="tw">What is happening?</th></tr>${P.map(p => `<tr><td class="tn">${p.n}</td><td>${key ? gK(vs(p.dt)) : ""}</td>${li >= 1 ? `<td>${key ? gK(vs(Math.abs(p.dd))) : ""}</td><td>${key ? gK(vs(p.v)) : ""}</td>` : ""}<td class="tw">${key ? gK(doing(q, R, p)) : ""}</td></tr>`).join("")}</table>`;
+    const avg = r6(R.total / R.T * c.per), one = `Part ${top.n} is the steepest: ${un(Math.abs(top.dd))} in ${tm(top.dt)}.`;
+    return { it:{ q:"tale", steps:[{}] }, full:true, side:true, cc:"wsTale", ask:`${HEADT(q, R)} The graph shows how far ${w} is from home. Tell the story, part by part.`, fig:() => tripFig(R),
+      steps:(L, key) => table(L, key) + (key ? row(`<span class="wt">Fastest: </span>${gK(`part ${top.n}, the steepest`)}`) + (li === 3 ? row(`<span class="wt">Average speed: </span>${gK(NW(`${vs(R.total)} ${c.dn} in ${vs(R.T)} ${c.tn}: ${isInt(avg * 10) ? "" : "about "}${vs(avg, 1)} ${c.su}`))}`) : "") : PLINE(`In which part is ${w} going fastest?`) + PLINE("How can you tell from the graph?") + (li === 3 ? PLINE("Average speed for the whole trip, stops included:") : "")),
+      why:`${one} ${P.some(p => !p.dir) ? "A flat part means the distance from home isn’t changing: a stop, not a flat road." : ""}${c.per === 60 && li >= 1 ? " For km/h, find how far in 1 minute, then in 60." : ""}` };
+  }
+  /* ---------- B: draw the graph of a story ---------- */
+  const glassMM = (q, g) => mmW(glassPic(q, g).replace("<svg viewBox", '<svg class="pcPic glsP" viewBox'), .24 * DK());
+  function glassAx(f, T){ const W = 170, H = 118, x0 = 24, y0 = H - 20, w = W - x0 - 12, h = y0 - 12; let d = ""; if(f){ const a = []; for(let i = 0; i <= 60; i++){ const t = T * i / 60; a.push(`${(x0 + w * .92 * i / 60).toFixed(1)},${(y0 - h * .92 * f(t) / 12).toFixed(1)}`); } d = `<polyline points="${a.join(" ")}" fill="none" stroke="${PLN.green}" stroke-width="2.6" stroke-linejoin="round"/>`; }
+    return mmW(`<svg class="pcPic glsA" viewBox="0 0 ${W} ${H}" role="img" aria-label="Empty axes: height of the water against time"><path d="M${x0} 6V${y0}H${W - 6}" fill="none" stroke="${PLN.axis}" stroke-width="1.7"/><path d="M${x0} 2l-3.600 7h7.200zM${W - 2} ${y0}l-7 -3.600v7.200z" fill="${PLN.axis}"/><text class="ui" x="${x0 + w / 2}" y="${H - 4}" font-size="11.5" text-anchor="middle" fill="${PLN.axis}">time</text><text class="ui" transform="translate(13 ${y0 - h / 2}) rotate(-90)" font-size="11.5" text-anchor="middle" fill="${PLN.axis}">height of the water</text>${d}</svg>`, .24 * DK()); }
+  function wPlot(level, i, o, used){
+    const li = LVI[level], k = nxt(used, "B" + level, [["walk"], ["walk", "walk"], ["walk", "glass"], ["glass", "walk"]][li]);
+    if(k === "glass"){ const G = li === 2 ? [["cyl", "two"], ["owt", "cone"], ["flask", "two"]] : [["cone", "flask"], ["ball", "waist"], ["tulip", "cone"], ["waist", "flask"]], gs = nxt(used, "Bg" + level, G), D = gs.map(g => { const q = { tab:4, kind:"curve", g, k:3, h1:6, T:(WT.GLASS[g].T || [8])[0] }, R = WT.derive(q); return { g, q, R }; });
+      const pair = key => `<div class="twoG">${D.map(z => `<div class="gls">${glassMM(z.q, z.g)}<div class="glN">${WT.GLASS[z.g].s}</div>${glassAx(key ? z.R.h : null, z.R.T)}</div>`).join("")}</div>`;
+      return { it:{ q:"glass" + gs, steps:[{}] }, cc:"wsGls", ask:"Water runs steadily into each one. Sketch the height of the water as time goes by.", fig:() => pair(false), figKey:() => pair(true), ans:() => PLINE("Where is the graph steepest? Why?") + wls(1), key:"", why:D.map(z => `${cap(WT.GLASS[z.g].s)}: ${lc(WT.fillWords(z.g))}`).join(" ") }; }
+    const z = uniq(used, () => { const q = Object.assign(tryQ(() => WT.makeWalk(pick([["one", "stop"], ["stop", "back"], ["back", "change"], ["back", "change"]][li])), q => { const F0 = WT.walkFacts(q); return q.parts && F0.pts.every(p => isInt(p[0]) && isInt(p[1])) && F0.pts.length >= (li === 0 ? 2 : 4); }), { tab:1 }); return { q, R:WT.derive(q) }; }, z => "B" + z.R.story), { q, R } = z, P = R.pts, win = [0, 10, 0, 10];
+    const fig = key => PLP({ win, xt:"time (seconds)", yt:"distance from home (metres)", lines:key ? [{ pts:P, c:PLN.green, sw:2.8 }] : [], pts:key ? P.map(p => [p[0], p[1], "", PLN.green]) : [], aria:"Axes for a walk" }, 5.6);
+    return { it:{ q:R.story, steps:[{}] }, ask:`${R.story} Draw the graph.`, fig:() => fig(false), figKey:() => fig(true), steps:(L, key) => L <= 1 ? `<div class="stp ind">${P.slice(1).map(p => BL("", vs(p[1]), key, "xs", "").replace('<span class="blk">', `<span class="blk"><span class="wt">after ${vs(p[0])} s:</span>`) + `<span class="wd">m</span>`).join("")}</div>` : key ? "" : PLINE("Where is the graph flat? Why?"), why:walkWhy(q, R) };
+  }
+  /* ---------- C: what stays the same? ---------- */
+  function wSame(level, i, o, used){
+    const li = LVI[level], k = nxt(used, "C" + level, [["sum", "y", "diff", "x"], ["diff", "x", "sum", "quo", "y"], ["quo", "sum", "x", "prod", "y"], ["prod", "quo", "sum"]][li]), OPN = { sum:`${X_} + ${Y_}`, diff:`${Y_} − ${X_}`, quo:`${Y_} ÷ ${X_}`, prod:`${X_} × ${Y_}` };
+    if(k === "prod"){ const v = nxt(used, "Cp", [12, 18, 24]), xs = [1, 2, 3, 4, 6, 12].filter(x => v % x === 0).slice(0, 6), ys = xs.map(x => v / x), Y = v, yg = v === 12 ? 1 : 2, win = [0, 12, 0, Y], fig = key => PLP({ win, yg, xe:2, ye:2, lines:key ? [{ pts:Array.from({ length:45 }, (_, j) => 1 + j * .25).map(x => [x, v / x]), c:PLN.green, sw:2.2 }] : [], pts:key ? xs.map((x, j) => [x, ys[j], "", PLN.green]) : [], aria:"A plane from 0 to " + v }, 4.9);
+      return { it:{ q:"prod" + v, steps:[{}] }, ask:`Here ${NW(`${X_} × ${Y_} = ${v}`)} for every pair. Fill in the table and plot the points. Do they make a straight line?`, fig:() => fig(false), figKey:() => fig(true), steps:(L, key) => `<div class="ind">${tbl(xs, ys, key)}</div>` + (key ? "" : PLINE("A straight line? Why, or why not?") + wls(1)), key:"Not a straight line", why:`As ${X_} goes up by 1, ${Y_} goes down by a different amount each time: ${ys[0]} to ${ys[1]} is ${ys[0] - ys[1]} less, but ${vs(ys[1])} to ${vs(r6(v / 3))} is only ${vs(r6(ys[1] - v / 3))} less. The curve is called a hyperbola.` }; }
+    const v = uniq(used, () => k === "x" || k === "y" ? (li === 0 ? pick([2, 3, 4, 5]) : pick([-4, -3, -2, 2, 3, 4])) : li >= 2 && k !== "quo" ? pick([5, 7, 8, -2, -3, 4]) : pick(SS.OPS[k].vals.filter(z => k !== "diff" || z <= 4)), z => "C" + k + z), q = { tab:1, kind:"chart", op:k, v }, R = SS.derive(Object.assign({}, q, { v:Math.abs(v) })), L = k === "x" ? UP(v) : k === "y" ? LN(0, v) : k === "sum" ? LN(-1, v) : k === "diff" ? LN(1, v) : LN(v, 0), neg4 = v < 0 || k === "x" || k === "y" || li >= 1, win = neg4 ? [-6, 6, -6, 6].map((z, j) => k === "sum" && v > 5 ? [-2, 9, -2, 9][j] : z) : [0, 10, 0, 10];
+    const pts = k === "x" ? [-2, 0, 1, 3].map(y => [v, y]) : k === "y" ? [-3, 0, 2, 4].map(x => [x, v]) : (() => { const a = []; for(let x = win[0]; x <= win[1]; x++){ const y = yOf(L, x); if(isInt(y) && y >= win[2] && y <= win[3] && (k !== "quo" || x)) a.push([x, y]); } const n = a.length; return n <= 4 ? a : [a[Math.floor(n * .15)], a[Math.floor(n * .4)], a[Math.floor(n * .65)], a[n - 2]]; })();
+    const what = k === "x" ? X_ : k === "y" ? Y_ : OPN[k];
+    return { it:{ q:"same" + k + v, steps:[{}] }, ask:"Four points are marked on this line. Read them. What stays the same at every one?", fig:() => PLP({ win, lines:[{ L, c:PLN.teal, sw:2.6 }], pts:pts.map(p => [p[0], p[1], "", PLN.ink]), aria:"A line with four points marked" }, mmFit(win, 5.2)),
+      steps:(Lv, key) => `<div class="ind">${tbl(pts.map(p => p[0]), pts.map(p => p[1]), key, true)}</div>` + (key ? "" : PLINE("What stays the same:") + PLINE("Equation:")), key:`${NW(`${what} = ${vs(v)}`)}${k === "sum" || k === "diff" || k === "quo" ? `, so ${E_(L)}` : ""}`, why:k === "x" ? "The line is vertical: every point is the same distance along." : k === "y" ? "The line is horizontal: every point is at the same height." : `Check with one point: ${NW(PT(pts[1]))}. The equation is the rule that every point fits.` };
+  }
+  /* a table of values: ys blank for the student (both: both rows blank) */
+  const tbl = (xs, ys, key, both, hx, hy) => `<table class="tq valT"><tr><th>${hx || X_}</th>${xs.map(x => `<td>${both ? key ? `<b class="gK">${vs(x)}</b>` : "" : vs(x)}</td>`).join("")}</tr><tr><th>${hy || Y_}</th>${ys.map(y => `<td>${key ? `<b class="gK">${vs(y)}</b>` : ""}</td>`).join("")}</tr></table>`;
+  /* ---------- D: a start and a step ---------- */
+  const unX = s => s.x.n === s.x.u ? s.x.u : `${s.x.n} (${s.x.u.replace("kilometres", "km")})`, unY = s => s.y.$ ? `${s.y.n} ($)` : s.y.u && !s.y.n.includes(s.y.u) ? `${s.y.n} (${s.y.s || s.y.u})` : s.y.n;
+  function wStory(level, i, o, used){
+    const li = LVI[level];
+    if(li === 3 && nth(used, "D3") % 2 === 0){ const it = freshIt(used, () => mBack("spicy")); if(it) return fromNum(it, { n:2, fig:"" }); }
+    const z = uniq(used, () => startQ(li === 0 ? false : Math.random() < (li === 1 ? .5 : .7), s => !s.below || li >= 2), z => "D" + z.s.id + (li < 2 ? "" : z.m + "/" + z.c)), { s, m, c, L, R } = z, st = s.id === "tank" ? 2 : 1, xs = [0, 1, 2, 3, 4], ys = xs.map(x => c + m * x), n = m < 0 ? r6(-c / m) : pick([8, 10, 12]);
+    const extra = li === 0 ? null : m < 0 ? [({ "water left":"When is the tank empty?", "pages left":"When are there no pages left?", "battery left":"When is the battery flat?" })[s.y.n] || `When does the ${nmY(s)} reach 0?`, `after ${XUs(s, n)}`] : [s.y.n === "savings" ? `How much is saved after ${XUs(s, n)}?` : `What is the ${nmY(s)} ${s.x.n === "time" ? "after" : "for"} ${XUs(s, n)}?`, YUs(s, c + m * n)];
+    return { it:{ q:"story" + s.id + m + c, steps:[{}] }, ask:`${s.say(m, c)} Fill in the table, then write the equation.`, fig:"",
+      steps:(Lv, key) => `<div class="ind">${tbl(xs, ys, key, false, unX(s), unY(s))}</div>` + (Lv <= 1 ? row(BL("the start", YUs(s, c), key, ""), BL("the step", `${m < 0 ? MINUS : "+"}${YUs(s, Math.abs(m))}`, key, "")) : "") + (Lv === 0 ? row(`<span class="mpre">${Y_} =</span>`, BB(vs(m), key, "n1"), `<span class="mpre">${X_} +</span>`, BB(vs(c), key, "n1")) : key ? row(`<b class="gK">${E_(L)}</b>`) : PLINE(`${Y_} =`)) + (extra ? key ? row(`<b class="gK wdK">${cap(extra[1])}</b>`) : PLINE(extra[0]) : "") + (li >= 2 && !key ? PLINE(m < 0 ? "Does the line still make sense after that? Why?" : `What does the ${vs(m)} tell us?`) : ""),
+      why:`${YUs(s, c)} is ${s.start}: it happens once. Every ${s.x.one} ${m < 0 ? "takes away" : "adds"} ${YUs(s, Math.abs(m))}, so the step goes with ${X_}.${li >= 2 ? m < 0 ? ` ${s.stop}` : ` The gradient is in ${s.per}.` : ""}` };
+  }
+  /* ---------- E: table, graph, equation ---------- */
+  function wTab(level, i, o, used){
+    const li = LVI[level], L = uniq(used, () => { const L = lineFor(level, li === 0 ? { c1:3 } : {}, L => Math.abs(L.c.v) <= 4 && Math.abs(L.m.v) <= 3 && L.m.d <= 3); return L; }, L => "E" + JSON.stringify(L)), d = L.m.d, giveEq = li === 0 || li === 1 && nth(used, "E1") % 2 === 1, dx = li >= 2 && d === 1 ? 2 : d;
+    let xs = li === 0 ? [0, 1, 2, 3] : [-2, -1, 0, 1, 2].map(x => x * dx); if(li === 3) xs = (d > 1 ? [-2, -1, 1, 2] : [-3, -2, 1, 2, 5]).map(x => x * d); xs = xs.filter(x => Math.abs(yOf(L, x)) <= 8); const ys = xs.map(x => yOf(L, x)), Y = Math.max(6, ...ys.map(Math.abs)), X = Math.max(li === 0 ? 5 : 4, ...xs.map(Math.abs)) + (li === 0 ? 0 : 0), win = li === 0 ? [0, 6, 0, Math.max(8, ...ys) + 1] : [-Math.max(6, X), Math.max(6, X), -Y, Y].map(v => v % 1 ? Math.round(v) : v), on = (key) => PLP({ win, lines:key ? [{ L, c:PLN.green, sw:2.4 }] : [], pts:key ? xs.map((x, j) => [x, ys[j], "", PLN.green]) : [], aria:"A number plane" }, mmFit(win, 5.2, 74, 72));
+    const T = key => giveEq ? tbl(xs, ys, key) : tabQ(xs, ys).replace('class="tq"', 'class="tq valT"');
+    return { it:{ q:"tab" + JSON.stringify(L), steps:[{}] }, ask:giveEq ? `Fill in the table for ${E_(L)}. Plot the points, then draw the line.` : `Plot the points and draw the line. What is the equation?${li === 3 ? ` Look carefully at the ${X_} row.` : ""}`, fig:() => on(false), figKey:() => on(true),
+      steps:(Lv, key) => `<div class="ind">${T(key)}</div>` + (giveEq ? key ? "" : PLINE(`From one point to the next, ${Y_} goes`) : key ? row(`<b class="gK">${E_(L)}</b>`) : (Lv <= 2 ? row(BL("the start", ratT(L.c), false, ""), BL("the step", "", false, "")) : "") + PLINE(`${Y_} =`)),
+      why:giveEq ? `The start is ${ratT(L.c)}, where ${X_} = 0. Then ${Y_} goes ${L.m.n < 0 ? "down" : "up"} ${vs(Math.abs(r6(ys[1] - ys[0])))} every time${li === 0 || dx === 1 ? "" : ` ${X_} goes up ${vs(xs[1] - xs[0])}`}: the gradient is ${ratH(L.m)}.` : `When ${X_} = 0, ${Y_} = ${ratT(L.c)}: the start. ${Y_} goes ${L.m.n < 0 ? "down" : "up"} ${vs(Math.abs(r6(ys[1] - ys[0])))} when ${X_} goes up ${vs(xs[1] - xs[0])}, so ${NW(`${M_} = ${ratH(L.m)}`)}.` };
+  }
+  /* names for several lines: each one where it is clear of the other lines, the axes and the other names */
+  function labsFor(Ls, win, nm, cols){
+    const g = planeGeo({ win, sq:20, fs:11 }), seg = Ls.map(L => clipLine(L, win).map(p => [g.X(p[0]), g.Y(p[1])])), put = [];
+    const dS = (p, [a, b]) => { const u = [b[0] - a[0], b[1] - a[1]], t = clamp(((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / (u[0] * u[0] + u[1] * u[1]), 0, 1); return Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t); };
+    const axes = [[[g.X(win[0]), g.Y(0)], [g.X(win[1]), g.Y(0)]], [[g.X(0), g.Y(win[2])], [g.X(0), g.Y(win[3])]]];
+    return Ls.map((L, j) => {
+      const [a, b] = seg[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; let best = null;
+      [.95, .9, .84, .78, .06, .11, .17, .7].forEach((t, i) => [1, -1].forEach(sd => {
+        const p = [a[0] + (b[0] - a[0]) * t + nx * 11 * sd, a[1] + (b[1] - a[1]) * t + ny * 11 * sd]; if(p[0] < 9 || p[1] < 11 || p[0] > g.X(win[1]) - 4 || p[1] > g.Y(win[2]) - 5) return;
+        const d = Math.min(26, ...seg.filter((x, k) => k !== j).map(x => dS(p, x) * 1.1), ...axes.map(x => dS(p, x) * .9), ...put.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]) * .8)) - i * .7; if(!best || d > best.d) best = { d, p };
+      }));
+      const p = best ? best.p : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; put.push(p);
+      return `<text x="${p[0].toFixed(1)}" y="${(p[1] + 4.5).toFixed(1)}" font-size="15" class="halo" font-style="italic" text-anchor="middle" fill="${cols[j]}">${nm[j]}</text>`;
+    }).join("");
+  }
+  /* ---------- F: read the lines ---------- */
+  function setOf(level, n, used, key){ /* n lines that can be told apart on one plane */
+    const li = LVI[level], out = []; let t = 0; while(out.length < n && t++ < 500){ let L; if(li >= 1 && out.length === n - 1 && Math.random() < .6) L = pick([UP(pick([-4, -3, 3, 4, 5])), LN(0, pick([-4, -3, 3, 4]))]); else L = lineFor(level, li === 0 ? { c1:3 } : {}, L => Math.abs(L.c.v) <= 4 && Math.abs(L.m.v) <= 3); const P = clipLine(L, W6); if(!P || out.some(M => sameL(M, L) || !M.k && !L.k && Math.abs(M.m.v - L.m.v) < .3 && Math.abs(M.c.v - L.c.v) < 3 || !M.k && !L.k && M.c.v === L.c.v) || t < 350 && used.has(key + JSON.stringify(L))) continue; used.add(key + JSON.stringify(L)); out.push(L); } return out; }
+  function wRead(level, i, o, used){
+    const li = LVI[level], Ls = setOf(level, li === 0 ? 2 : 3, used, "F"), nm = ["p", "q", "r"], order = shuffle(Ls), g = PLP({ win:W6, lines:order.map((L, j) => ({ L, c:c3L[j], sw:2.5, dash:DS[j] })), aria:"Lines on a number plane" }, 5.4, labsFor(order, W6, nm, c3L));
+    const say = L => L.k ? `${E_(L)}` : !L.m.n ? E_(L) : `starts at ${ratT(L.c)}, then ${vs(L.m.d)} across and ${vs(Math.abs(L.m.n))} ${L.m.n < 0 ? "down" : "up"}`;
+    return { it:{ q:"read" + JSON.stringify(Ls), steps:[{}] }, ask:`Write the equation of ${order.length === 2 ? "each line" : "each of the three lines"}.`, fig:() => g,
+      steps:(Lv, key) => order.map((L, j) => Lv === 0 ? row(`<span class="lnN">${nm[j]}</span>`, BL("start", ratT(L.c), key, "xs"), BL("step", vs(L.m.v), key, "xs")) + (key ? row(`<b class="gK">${E_(L)}</b>`) : PLINE(`${Y_} =`)) : row(`<span class="lnN">${nm[j]}</span>`, key ? `<b class="gK">${E_(L)}</b>` : `<span class="ln"></span>`)).join(""),
+      why:order.map((L, j) => `${LV(nm[j])}: ${L.k ? "vertical, so every point is the same distance along" : !L.m.n ? "horizontal, so every point is at the same height" : say(L)}.`).join(" ") };
+  }
+  /* ---------- G: draw the lines ---------- */
+  function wDrawL(level, i, o, used){
+    const li = LVI[level], Ls = setOf(level, li === 0 ? 1 : 2, used, "G"), nm = ["p", "q"], sg = v => v < 0 ? "−" : "+";
+    const std = L => { const a = -L.m.n, b = L.m.d, k = L.c.v * b, s = a < 0 ? -1 : 1, co = (v, t) => (Math.abs(v) === 1 ? "" : vs(Math.abs(v))) + t; return `<span class="nw eqn">${co(a * s, X_)} ${sg(b * s)} ${co(b * s, Y_)} = ${vs(k * s)}</span>`; };
+    const eq = Ls.map((L, j) => L.k || !L.m.n ? E_(L) : li === 3 && isInt(L.c.v * L.m.d) ? std(L) : E_(L, { flip:li >= 1 && L.c.n && j === 1 }));
+    return { it:{ q:"draw" + JSON.stringify(Ls), steps:[{}] }, ask:Ls.length === 1 ? `Draw the line ${eq[0]}.` : `Draw both lines and label them. &ensp;${NW(`${LV("p")}: ${eq[0]}`)} &ensp; ${NW(`${LV("q")}: ${eq[1]}`)}`, fig:() => blank6(null, 5.4), figKey:() => PLP({ win:W6, lines:Ls.map((L, j) => ({ L, c:j ? PLN.purple : PLN.green, sw:2.5, dash:DS[j] })) }, 5.4, Ls.length > 1 ? labsFor(Ls, W6, nm, [PLN.green, PLN.purple]) : ""),
+      steps:(Lv, key) => li === 0 ? row(`<span class="wt">Start at</span>`, `<span class="mpre g">(0,</span>`, BB(ratT(Ls[0].c), key, "n1"), `<span class="mpre g">)</span>`) + row(`<span class="wt">For every 1 across, go up</span>`, BB(vs(Ls[0].m.v), key, "n1")) : "", ans:() => "",
+      why:Ls.map((L, j) => `${Ls.length > 1 ? LV(nm[j]) + ": " : ""}${L.k ? "vertical" : !L.m.n ? "horizontal" : `${li === 3 && isInt(L.c.v * L.m.d) ? `${E_(L)}: ` : ""}start at ${NW(PT([0, L.c.v]))}, then ${vs(L.m.d)} across and ${vs(Math.abs(L.m.n))} ${L.m.n < 0 ? "down" : "up"}`}.`).map(cap).join(" ") };
+  }
+  /* ---------- H: parallel ---------- */
+  function wPar(level, i, o, used){
+    const li = LVI[level], z = uniq(used, () => { const A = lineFor(li === 0 ? "sweet" : level, li === 0 ? { c1:3 } : {}, L => Math.abs(L.m.v) <= 3 && Math.abs(L.c.v) <= 3), P = li === 0 ? [0, pick([-4, -3, -2, 5])] : [pick([-3, -2, -1, 1, 2, 3]), rnd(-4, 4)], c = rat(P[1] * A.m.d - A.m.n * P[0], A.m.d); return Math.abs(yOf(A, P[0]) - P[1]) >= 2 && Math.abs(c.v) <= 8 && (li >= 2 || c.d === 1) ? { A, P, B:{ m:A.m, c } } : null; }, z => "H" + JSON.stringify(z)), { A, P, B } = z, gap = ratT(absR(rat(A.c.n * B.c.d - B.c.n * A.c.d, A.c.d * B.c.d))), pp = [PTL(P, "P", PLN.purple, A.m.v > 0 ? 9 : -9, 15)];
+    return { it:{ q:"par" + JSON.stringify(z), steps:[{}] }, ask:`Draw the line through P that is parallel to ${E_(A)}. What is its equation?`, fig:() => blank6({ lines:[{ L:A, c:PLN.teal, sw:2.5 }], pts:pp }), figKey:() => blank6({ lines:[{ L:A, c:PLN.teal, sw:2.5 }, { L:B, c:PLN.purple, sw:2.5, dash:DS[1] }], pts:pp }),
+      steps:(L, key) => (L <= 1 ? row(BL("gradient of the first line", ratH(A.m), key, "xs"), BL("gradient of the new line", ratH(B.m), key, "xs")) : "") + (key ? row(`<b class="gK">${E_(B)}</b>`) : PLINE(`${Y_} =`)) + (li >= 1 ? key ? row(`<b class="gK wdK">The gap is always ${gap}.</b>`) : PLINE(`How far apart are they, straight up, at ${NW(`${X_} = 100`)}?`) : ""), why:`The same step, ${ratH(A.m)}, so neither line ever catches the other. ${P[0] === 0 ? `P is on the ${Y_}-axis, so its height is the start.` : `Step back from P to the ${Y_}-axis to find the start: ${ratT(B.c)}.`}` };
+  }
+  /* ---------- I: a quarter turn ---------- */
+  function wPerp(level, i, o, used){
+    const li = LVI[level], M0 = [[[2, 1], [1, 2], [3, 1]], [[-2, 1], [3, 1], [-1, 2], [1, 3], [-3, 1]], [[3, 2], [-2, 3], [2, 3], [-3, 2]], [[-3, 2], [4, 3], [-3, 4], [3, 4]]][li], [n, d] = nxt(used, "I" + level, M0), m = rat(n, d), P = pick([[0, 0], [0, 1], [1, 0], [0, -1], [-1, 0]]), big = Math.max(Math.abs(n), d), k = big <= 2 ? 2 : 1, A = LNW2(m, P), mp = perpOf(m), B = LNW2(mp, P), Q = [P[0] + d * k, P[1] + n * k], T = n > 0 ? [P[0] - n * k, P[1] + d * k] : [P[0] - n * k, P[1] + d * k], c1 = [Q[0], P[1]], c2 = [P[0], T[1]];
+    const base = { lines:[{ L:A, c:PLN.teal, sw:2.5 }, SEG(P, c1, PLN.orange, { sw:2 }), SEG(c1, Q, PLN.orange, { sw:2 })], pts:[PTL(P, "P", PLN.ink, -9, n > 0 ? 15 : -7)] };
+    return { it:{ q:"perp" + n + d + P, steps:[{}] }, ask:`The triangle on this line goes ${vs(d * k)} across and ${vs(Math.abs(n) * k)} ${n < 0 ? "down" : "up"}. Turn it a quarter turn about P, then draw the perpendicular line.`, fig:() => blank6(base), figKey:() => blank6({ lines:base.lines.concat([{ L:B, c:PLN.purple, sw:2.5, dash:DS[1] }, SEG(P, c2, PLN.green, { sw:2 }), SEG(c2, T, PLN.green, { sw:2 })]), pts:base.pts }),
+      steps:(L, key) => row(BL(LV("m") + "<sub>1</sub>", ratH(m), key, "xs"), BL(LV("m") + "<sub>2</sub>", ratH(mp), key, "xs"), BL(`${LV("m")}<sub>1</sub> × ${LV("m")}<sub>2</sub>`, "−1", key, "xs")) + (key || li === 0 ? "" : PLINE("What happened to the run and the rise?")), why:`${vs(d * k)} across became ${vs(d * k)} up, and ${vs(Math.abs(n) * k)} ${n < 0 ? "down" : "up"} became ${vs(Math.abs(n) * k)} ${n < 0 ? "to the right" : "to the left"}. The run and the rise swap places, and one of them changes sign.` };
+  }
+  const LNW2 = (m, A) => ({ m, c:rat(A[1] * m.d - m.n * A[0], m.d) });
+  /* ---------- J: parallel, perpendicular or neither? ---------- */
+  function wKind(level, i, o, used){
+    const li = LVI[level], rows = []; let t = 0; const need = shuffle(["par", "perp", "no", pick(["par", "perp", "no"]), "perp"]).slice(0, li === 0 ? 4 : 5);
+    need.forEach(w => { const q = tryQ(() => kindQ(level === "sweet" ? "sweet" : level), q => { const R = SS.derive(q); return R.ok === w && (li >= 2 || q.A.m.d === 1) && Math.abs(q.A.m.v) !== 1 && !used.has("J" + JSON.stringify([q.A, q.B])); }); if(q){ used.add("J" + JSON.stringify([q.A, q.B])); rows.push(q); } });
+    if(li >= 1){ const v = pick([2, 3, 4]), w = pick([-1, 1, 5]); rows.splice(rnd(0, rows.length), 1, { spec:true, a:E_(UP(v)), b:E_(LN(0, w)), ok:"perp" }); }
+    const lab = { par:"Parallel", perp:"Perpendicular", no:"Neither" }, R = rows.map(q => q.spec ? { a:q.a, b:q.b, ok:"perp", g:"vertical, horizontal" } : { a:E_(q.A), b:E_(q.B, { flip:li >= 1 && q.flipB }), ok:SS.derive(q).ok, g:`${ratH(q.A.m)} and ${ratH(q.B.m)}` });
+    return { it:{ q:"kind" + R.map(r => r.a + r.b).join(), steps:[{}] }, full:true, cc:"wsKind", ask:"Compare the gradients. Are the two lines parallel, perpendicular or neither?", fig:"", steps:(L, key) => `<table class="tblP kindT ind"><tr><th>Two lines</th><th>their gradients</th><th>Circle one</th></tr>${R.map(r => `<tr><td class="tq">${r.a} &ensp;and&ensp; ${r.b}</td><td class="tg">${key ? `<b class="gK">${r.g}</b>` : ""}</td><td class="tc">${CW(Object.values(lab), key ? Object.keys(lab).indexOf(r.ok) : -1)}</td></tr>`).join("")}</table>`,
+      why:"The same gradient: parallel. Two gradients that multiply to −1: perpendicular. Changing only the sign, or only turning the fraction upside down, isn’t enough." };
+  }
+  /* ---------- K: a line through a point ---------- */
+  function wThrough(level, i, o, used){
+    const li = LVI[level], rel = li === 0 ? "par" : nxt(used, "K" + level, li === 1 ? ["par", "perp"] : ["perp", "par"]), it = freshIt(used, () => eqnItem(li === 0 ? "mild" : level, rel)); if(!it) return null; const L = it.steps[0].L, q = it.mq;
+    return { it, ask:it.q, fig:li <= 1 ? () => blank6({ lines:[{ L:q.A, c:PLN.teal, sw:2.5 }], pts:[PTL(q.P, "P", PLN.purple, 9, 15)] }, 4.8) : "", figKey:li <= 1 ? () => blank6({ lines:[{ L:q.A, c:PLN.teal, sw:2.5 }, { L, c:PLN.purple, sw:2.5, dash:DS[1] }], pts:[PTL(q.P, "P", PLN.purple, 9, 15)] }, 4.8) : null,
+      steps:(Lv, key) => (Lv <= 2 ? row(BL("gradient of the new line", ratH(L.m), key, "xs")) : "") + (key ? "" : wls(li >= 2 ? 2 : 1)) + (key ? row(`<b class="gK">${E_(L)}</b>`) : PLINE(`${Y_} =`)), why:it.steps[0].why() };
+  }
+  /* ---------- L: two plans ---------- */
+  function wPlans(level, i, o, used){
+    const li = LVI[level], z = uniq(used, () => dealOf(), z => "L" + z.D.id), W = z.D.n, one = n => plur(n, z.D.one, z.D.u), n1 = Math.max(1, Math.floor(z.x) - 2), n2 = Math.ceil(z.x) + 2, cA = n => z.ca + z.ma * n, cB = n => z.cb + z.mb * n, X = Math.max(8, Math.ceil(z.x) + 3), topY = Math.max(cA(X), cB(X)), yg = topY > 100 ? 20 : topY > 45 ? 10 : 5, Y = Math.ceil(topY / yg) * yg, win = [0, X, 0, Y], cut = L => { const x = Math.min(X, (Y - L.c.v) / L.m.v); return [[0, L.c.v], [x, yOf(L, x)]]; };
+    const fig = on => PLP({ win, yg, xt:z.D.xn, yt:"cost ($)", lines:on ? [{ pts:cut(z.A), c:PLN.teal, sw:2.5, h:"A", dx:-13, dy:3 }, { pts:cut(z.B), c:PLN.purple, sw:2.5, dash:DS[1], h:"B", dx:-4, dy:19 }] : [], pts:on === 2 ? [[z.x, z.y, "", PLN.green]] : [], aria:"Cost against " + z.D.xn }, Math.min(5.6, 72 / (X + 2)));
+    const G = (v, key) => key ? `<b class="gK">${v}</b>` : `<span class="ln sh xs"></span>`;
+    return { it:{ q:"plans" + z.D.id, steps:[{}] }, full:true, side:true, cc:"wsPlans", ask:`${dealW(z)}${li === 0 ? "" : " Draw both lines and label them A and B."}`, fig:() => fig(li === 0 ? 1 : 0), figKey:() => fig(2),
+      steps:(L, key) => (li >= 1 ? row(`<span class="wt">A:</span>`, key ? `<b class="gK">${E_(z.A)}</b>` : `<span class="mpre g">${Y_} =</span><span class="ln sh"></span>`, `<span class="wt">B:</span>`, key ? `<b class="gK">${E_(z.B)}</b>` : `<span class="mpre g">${Y_} =</span><span class="ln sh"></span>`) : "") + [n1, n2].map(n => row(`<span class="wt">${one(n)}:</span>`, `<span class="blk"><span class="wt">A costs $</span>${G(vs(cA(n)), key)}</span>`, `<span class="blk"><span class="wt">B costs $</span>${G(vs(cB(n)), key)}</span>`)).join("") + (key ? row(`<span class="wt">They cost the same for</span><b class="gK">${one(z.x)} (${money(z.y)} each)</b>`) + row(`<b class="gK wdK">A for fewer than ${vs(z.x)} ${z.D.u}, B for more.</b>`) : PLINE("They cost the same for") + PLINE("Who should choose A, and who should choose B?") + (li >= 2 ? wls(1) : "")),
+      why:`B costs ${money(z.cb - z.ca)} more to start with, and A costs ${money(z.ma - z.mb)} more for every ${z.D.one}: ${NW(`${z.cb - z.ca} ÷ ${z.ma - z.mb} = ${vs(z.x)}`)}.` };
+  }
+  /* ---------- M: which relationship? ---------- */
+  function wWhich(level, i, o, used){
+    const li = LVI[level], T = shuffle(["zero", "start", "no", "zero", "start", "no"]).slice(0, 6).slice(0, li === 0 ? 4 : 5), seen = {}, rows = T.map(t => { const L = RELS[t].filter(r => !seen[r[0]] && !used.has("M" + r[0])), r = pick(L.length ? L : RELS[t].filter(r => !seen[r[0]])); seen[r[0]] = 1; used.add("M" + r[0]); return [r[0], t, cap(r[1])]; });
+    return { it:{ q:"which" + rows.map(r => r[0]).join(), steps:[{}] }, full:true, cc:"wsWhich", ask:"What would the graph of each one look like? Say how you know.", fig:"", steps:(L, key) => sortT(rows, [["zero", "a line from (0, 0)"], ["start", "a line with a start"], ["no", "not a line"]], key, "The relationship", "How do you know?"), why:"Two questions settle it. Is it 0 when the other one is 0? Does it change by the same amount every time?" };
+  }
+  /* ---------- N: spot the mistake ---------- */
+  function wMis(level, i, o, used){
+    const lv0 = level === "sweet" ? "mild" : level, f = nxt(used, "N" + level, LVI[level] <= 1 ? [sMis, gMis, pMis] : [pMis, sMis, gMis]), it = freshIt(used, () => f(lv0)); if(!it) return null; const s = it.steps[0], ok = s.opts.find(x => x.ok), trip0 = it.eng === "wt" && it.mq && it.mq.tab === 3;
+    const F0 = () => { if(trip0 && it.mq.kind === "one") return tripFig(WT.tripFacts(it.mq), { maxW:70 }); if(it.pic) return mmW(it.pic, .19 * DK()); if(!it.mq || it.after) return ""; return SCN(it, it.eng === "ss" ? it.stop : null, { maxW:80 }); };
+    return { it, ask:it.q.replace(/ What is wrong with that\?$/, ""), cc:"wsFlaw", fig:F0, ans:L => PLINE("What is wrong?") + wls(1) + (f === gMis ? "" : PLINE("It should be")), key:`<span class="kw">${ok.h}</span>`, why:s.why() };
+  }
+  /* ---------- O: fluency ---------- */
+  function wFlu(level, i, o, used){
+    const li = LVI[level], ln = (ok) => lineFor(level, { c:true }, L => Math.abs(L.m.v) !== 1 && (!ok || ok(L))), mk = [
+      () => { const L = ln(); return [`the gradient of ${E_(L, { flip:li > 0 && Math.random() < .5 })}`, ratH(L.m)]; },
+      () => { const L = ln(); return [NB(`where ${E_(L)} crosses the ${Y_}-axis`), NW(PT([0, L.c.v]))]; },
+      () => { const L = ln(L => L.m.d === 1), x = rnd(li ? -3 : 2, 5) || 2; return [`${E_(L)}: ${Y_} when ${X_} = ${vs(x)}`, vs(yOf(L, x))]; },
+      () => { const m = pick(li ? [-2, 3, -3, 4] : [2, 3, 4]), c = pick(li ? [-5, -1, 6] : [1, 4, 5]); return [`starts at ${vs(c)}, ${m < 0 ? "down" : "up"} ${Math.abs(m)} for every 1 across`, E_(LN(m, c))]; },
+      () => { const v = pick([3, 5, -2]); return Math.random() < .5 ? [`horizontal, through ${NW(PT([1, v]))}`, E_(LN(0, v))] : [`vertical, through ${NW(PT([v, 1]))}`, E_(UP(v))]; },
+      () => { const L = ln(); return [`the gradient of a line parallel to ${E_(L)}`, ratH(L.m)]; },
+      () => { const L = li < 2 ? LN(pick([2, 3, 4, -2, -3]), pick([1, 5, -4])) : ln(L => L.m.d > 1); return [`the gradient of a line perpendicular to ${E_(L)}`, ratH(perpOf(L.m))]; },
+      () => { const m = pick([2, 3, 5]), a = pick([4, 6, 7]); return [`${E_(LN(m, 0))}. ${X_} goes from ${a} to ${2 * a}. What happens to ${Y_}?`, "it doubles"]; },
+      () => { const L = ln(L => L.m.d === 1), x = 2, y = yOf(L, x) + pick([0, 0, 1]); return [`Is ${NW(PT([x, y]))} on ${E_(L)}?`, y === yOf(L, x) ? "yes" : "no"]; }
+    ];
+    const parts = shuffle(mk).slice(0, 6).map(f => f()), rw = (p, j, key) => `<div class="fPart"><span class="dL">${"abcdef"[j]})</span><span class="fQ">${p[0]}</span>${key ? `<b class="dA">${p[1]}</b>` : `<span class="ln sh"></span>`}</div>`;
+    return { it:{ q:"flu" + parts.join(), steps:[{}] }, full:true, cc:"drl", ask:"Quick ones: just the answer.", fig:"", steps:(L, key) => `<div class="fGrid ind">${parts.map((p, j) => rw(p, j, key)).join("")}</div>`, why:"" };
+  }
+  const T_ = (k, col, bg, n, title, desc, ex, head, make, x) => Object.assign({ k, col, bg, n, title, desc, ex:() => ex, head:() => head, cols:two, span:span9, make:mk(make), card }, x || {});
+  const TYPES = [
+    T_("A", "#0f766e", "#f0fdfa", 1, "Tell the story", "A distance–time graph in parts: how long, how far, how fast, and what is happening. Includes the average speed at Spicy.", `flat: stopped, 400 m from home`, "Tell the story of the graph.", wTale, { off:true, mix:true, max:4 }),
+    T_("B", "#0369a1", "#f0f9ff", 1, "Draw the graph of a story", "A walk to draw on axes. From Medium, glasses that fill with water: wide, narrow, or changing.", `2 m each second for 3 seconds: up to 6 m`, "Draw the graph.", wPlot, { setN:2, off:true, mix:true }),
+    T_("C", "#7c3aed", "#f5f3ff", 2, "What stays the same?", "Read four points on a line and find the rule that every one fits, with horizontal and vertical lines too. From Medium, a rule that does not give a line.", `(1, 7), (3, 5), (6, 2): x + y = 8`, "What stays the same at every point?", wSame),
+    T_("D", "#c2410c", "#fff7ed", 4, "A start and a step", "A story, its table and its equation: taxis, plants, candles, savings, phone batteries. When does it reach 0, and does the line still make sense after that? Spicy starts from two facts.", `$5 to get in, then $3 a kilometre: y = 3x + 5`, "From a story to an equation.", wStory, { allN:2 }),
+    T_("E", "#1d4ed8", "#eff6ff", 2, "Table, graph and equation", "Fill in a table and draw the line, or go from a table to its graph and equation. From Medium, x goes up in steps bigger than 1.", `x: 0, 1, 2 and y: 1, 3, 5 gives y = 2x + 1`, "A table, a graph and an equation.", wTab, { off:true, mix:true }),
+    T_("F", "#be185d", "#fdf2f8", 2, "Read the lines", "Two or three lines on one plane, with an equation to write for each: up, down, horizontal, vertical, and fractions from Medium.", `starts at 2, 1 across and 3 down: y = −3x + 2`, "Write the equation of each line.", wRead),
+    T_("G", "#a21caf", "#fdf4ff", 4, "Draw the lines", "Draw lines from their equations. From Mild, two on one plane, some written the other way round. Spicy has equations like 2x + 3y = 6 (Path content).", `y = 2x − 3: start at −3, up 2 for every 1`, "Draw the line.", wDrawL, { allN:1 }),
+    T_("H", "#15803d", "#f0fdf4", 1, "Parallel lines", "Draw a parallel line through a point and write its equation. How far apart are the two lines at x = 100?", `the same step, so the same gap for ever`, "The same step, a different start.", wPar, { setN:2, off:true, mix:true }),
+    T_("I", "#6d28d9", "#faf5ff", 1, "A quarter turn", "Turn a line’s triangle a quarter turn and draw the perpendicular line. Multiply the two gradients.", `2 becomes −½: 2 × (−½) = −1`, "Turn the triangle a quarter turn.", wPerp, { setN:2, off:true, mix:true }),
+    T_("J", "#334155", "#f8fafc", 1, "Parallel, perpendicular or neither?", "Pairs of equations to compare by their gradients, some written the other way round.", `y = 2x + 1 and y = 4 − ½x: perpendicular`, "Parallel, perpendicular or neither?", wKind, { off:true, mix:true, max:3, off:true }),
+    T_("K", "#0d9488", "#f0fdfa", 1, "A line through a point", "The equation of a line that is parallel or perpendicular to a given line and goes through a given point.", `parallel to y = 2x, through (1, 5): y = 2x + 3`, "A line through a point.", wThrough, { setN:2, off:true }),
+    T_("L", "#b45309", "#fffbeb", 1, "Two plans", "Two prices with different starts and different steps. Draw both, find where they cost the same, and give advice.", `$10 and $4 an hour, or $6 an hour: the same at 5 hours`, "Two plans: which one, and when?", wPlans, { off:true, mix:true, max:4 }),
+    T_("M", "#0e7490", "#ecfeff", 1, "Which relationship?", "Pay, shadows, circles, interest, speed and time: a line from (0, 0), a line with a start, or not a line?", `simple interest: a line with a start`, "Which relationship is it?", wWhich, { off:true, mix:true, max:3 }),
+    T_("N", "#dc2626", "#fef2f2", 2, "Spot the mistake", "Someone’s answer to put right: the start and the step swapped, a graph seen as a picture, a doubled start, a wrong perpendicular gradient.", `“the line goes down, so she is slowing down”`, "What is wrong?", wMis),
+    T_("O", "#a16207", "#fefce8", 1, "Fluency", "Six quick ones with no picture: gradients, starts, points and parallel lines.", `the gradient of y = 5 − 2x: −2`, "Quick ones.", wFlu, { max:6, off:true, tag:"extra", tagCls:"extra" })
+  ];
+  const onlyT = ks => { const on = TYPES.map(T => T.k).filter(onT); return on.length > 0 && on.every(k => ks.includes(k)); };   // the example and the prompts follow the sections that are ticked
+  const exStrip = (fig, head, rows) => `<div class="exStrip">${fig}<div class="exBody"><div class="exHead">Worked example — <span style="text-transform:none;letter-spacing:0">${head}</span></div>${rows.map(([a, m, w]) => `<div class="exLine"><span class="k wk">${a}</span><span class="nw">${NW(m)}</span><span class="w">&ensp;${w}</span></div>`).join("")}</div></div>`;
+  function example(o){
+    if(onlyT("AB")) return exStrip(PLP({ win:[0, 9, 0, 250], xg:1, yg:50, ye:2, sqy:16, xt:"time (minutes)", yt:"distance from home (m)", lines:[{ pts:[[0, 0], [4, 200], [6, 200], [8, 0]], c:PLN.teal, sw:2.6 }], aria:"A distance-time graph" }, 5.4), "Ben walks 200 m to the shop, waits, then walks home.",
+      [["Going up", "200 ÷ 4 = 50", "200 m in 4 minutes is 50 m each minute"], ["Flat", "200 m", "still 200 m from home for 2 minutes, so he has stopped"], ["Coming down", "200 ÷ 2 = 100", "100 m each minute: faster, so steeper"], ["Check", "4 + 2 + 2 = 8", "the graph ends at 8 minutes"]]);
+    if(onlyT("HIJK")) return exStrip(PLP({ win:[-4, 4, -4, 4], sq:20, lines:[{ L:LN(2, 1), c:PLN.teal, sw:2.6 }, { L:LN(2, -3), c:PLN.violet, sw:2.6, dash:"7 5" }, { L:{ m:rat(-1, 2), c:rat(1, 1) }, c:PLN.orange, sw:2.6 }], pts:[[0, 1, "", PLN.blue], [0, -3, "", PLN.blue]], aria:"y = 2x + 1, a parallel line and a perpendicular line" }, 4.4), `one line parallel to ${E_(LN(2, 1))} and one perpendicular to it.`,
+      [["Parallel", E_(LN(2, -3)), "the same step, 2 up for every 1 across, from a different start"], ["Quarter turn", "1 across, 2 up", "turns into 2 across, 1 down"], ["Perpendicular", E_({ m:rat(-1, 2), c:rat(1, 1) }), "1 down for every 2 across is a gradient of −½"], ["Check", "2 × (−½) = −1", "so the lines meet at a right angle"]]);
+    OPTS = o; const L = LN(3, 5), W = t => `<span class="w">${t}</span>`, win = [0, 5, 0, 20];
+    return `<div class="exStrip">${PLP({ win, yg:5, sqy:16, xt:"kilometres", yt:"cost ($)", lines:[{ L, c:PLN.teal, sw:2.6 }], pts:[[0, 5, "", PLN.blue]], aria:"y = 3x + 5" }, 5.4)}<div class="exBody"><div class="exHead">Worked example — <span style="text-transform:none;letter-spacing:0">a taxi costs $5 to get in, then $3 for every kilometre.</span></div>${[["The start", "$5", "it happens once: the cost before you have gone anywhere"], ["The step", "+ $3", `it happens for every kilometre, so it goes with ${X_}`], ["The equation", E_(L), `${X_} kilometres, ${Y_} dollars`], ["Check", NW("3 × 4 + 5 = 17"), "4 kilometres cost $17"]].map(r => `<div class="exLine"><span class="k wk">${r[0]}</span><span class="nw">${r[1]}</span>${W("&ensp;" + r[2])}</div>`).join("")}</div></div>`;
+  }
+  startPage({ title:"Linear Relationships", paper:"Linear Relationships", code:o => { const up = o.levels.includes("medium") || o.levels.includes("spicy"), c1 = () => "MA5-LIN-C-01", c2 = () => "MA5-LIN-C-02", both = () => ["MA5-LIN-C-01", "MA5-LIN-C-02"],
+      c = codesOf(o, { A:() => "MA4-RAT-C-01", B:() => up ? ["MA4-RAT-C-01", "MA5-RAT-P-02"] : "MA4-RAT-C-01", C:c1, D:c2, E:c1, F:c2, G:c2, H:c1, I:c2, J:both, K:c2, L:c2, M:c2, N:both, O:both }), st = [4, 5].filter(n => c.some(x => x[2] === String(n)));
+      return `Stage${st.length > 1 ? "s" : ""} ${st.join(" and ")} · ${c.join(", ").replace(/-/g, "\u2011")}`; },
+    types:TYPES, levels:LV_(["whole steps that go up, boxes to fill", "lines that go down, starts below zero", "fractions, written another way, less help", "two facts, where a model stops, 2x + 3y = 6"]), example,
+    yourTurn:n => { const P = [
+      ["DELMN", "Write a story for the line y = 4x + 10. What does the 4 mean in your story? What does the 10 mean?"],
+      ["AB", "Draw a distance–time graph for your trip to school. Label each part with what is happening."],
+      ["CFGJKO", "Write the equations of three lines that all go through (0, 3). What is the same about them?"],
+      ["DEL", "Find something that costs a fixed amount and then the same for each one. Write its equation."],
+      ["HIJK", "Draw four lines that make a rectangle. What do you notice about their gradients?"],
+      ["AB", "Draw a distance–time graph that nobody could walk. Why couldn’t they?"],
+      ["CFGN", "Draw a line that goes down from left to right. Write its equation, then check it with two of its points."],
+      ["M", "Think of two things that change together but do not make a straight line. How do you know?"],
+      ["AB", "Draw a graph with two flat parts. Write the story that goes with it."],
+      ["HIJK", "Write the equations of two lines that never meet. How do you know they never meet?"]
+    ], Q = P.filter(p => [...p[0]].some(onT)); return Q.length ? Q[n % Q.length][1] : P[0][1]; },
+    api:{ ePic, SS, WT } });
