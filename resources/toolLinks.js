@@ -4670,6 +4670,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["nets", "net of a prism", "surface area", "prisms", "right prism", "cube", "rectangular prism", "triangular prism", "trapezoidal prism", "faces", "edges", "fold", "unfold", "cross-section", "perimeter times length", "open box", "tent", "cost", "rate", "Pythagoras", "calculator", "stage 5", "core"]
     },
     {
+      title: "Unroll It: Cylinders and Composite Solids",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/unroll-it/",
+      ideas: ["cylinder-formula", "cylinder-composite"],
+      note: "Five tabs. Unroll the label: peel the label off a can, see that it is a rectangle one circumference long, then slide a prism from 3 sides to 20 to a circle to see why. Surface area: closed, open and half cylinders, with the radius or the diameter given; the net, each surface, the formula, and the two circles cut into slices to make one big rectangle; then double the radius or the height. Join them: a cylinder on a box, two cylinders or a half cylinder on a box; pull them apart to see what is hidden, take it away twice, then drag the cylinder about and see that the total never changes. Holes: a pipe, or a box with a hole; is the surface area more or less after drilling? In context: a tank, pool, roller, trough, cake, greenhouse and pipe, choosing which surfaces count first. Answers in terms of π, as decimals, or both.",
+      tags: ["cylinder", "surface area", "curved surface", "net of a cylinder", "label", "circumference", "2πrh", "2πr² + 2πrh", "half cylinder", "open cylinder", "composite solids", "hidden faces", "pipe", "hollow cylinder", "annulus", "hole", "tank", "cost", "in terms of π", "exact", "calculator", "stage 5", "core"]
+    },
+    {
       title: "Area and Surface Area A: Composite Areas, Prisms and Cylinders",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
@@ -5011,6 +5019,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["angle-chord"],
       note: "Five tabs. Which arc: follow the arms of an angle to the arc it stands on, slide the vertex past the end of the arc, and meet the reflex angle at the centre, with five quick questions. At the centre: predict and measure, then prove that the angle at the centre is twice the angle at the circumference with the centre on an arm, inside the angle, outside it, and for the reflex angle. Same arc: why angles standing on the same arc are equal, the second pair in the bow tie, what happens inside and outside the circle, the angle in a semicircle, and finding a centre with the corner of a sheet of paper. Cyclic quadrilaterals: opposite angles, the exterior angle, and one that isn't cyclic. Find the angle: one to four steps, a reason chosen for each, some with x in the angles. Points can be dragged at the end of every proof; your own angles on tabs 2 to 4, always drawn to scale.",
       tags: ["circle geometry", "angles in circles", "angle at the centre", "angle at the circumference", "standing on the same arc", "subtended", "arc", "reflex angle", "angles in the same segment", "angle in a semicircle", "right angle", "diameter", "cyclic quadrilateral", "opposite angles", "supplementary", "exterior angle of a cyclic quadrilateral", "isosceles triangle", "proof", "reasons", "find unknown angles", "stage 5", "path"]
+    },
+    {
+      title: "Chords and the Centre — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-the-centre.html",
+      ideas: ["angle-chord"],
+      note: "Ten questions, Sweet to Spicy, from the Find the Centre teaching tool: name the parts of a circle, half a chord, equal chords (angles at the centre, distances from the centre), a chord with Pythagoras' theorem, isosceles triangles, a regular polygon in a circle, a tangent and its radius, a pipe, an arch, two parallel chords (two answers), find the centre, always, sometimes or never, and spot the mistake. The value and its reason are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "chords", "chord", "centre of a circle", "perpendicular from the centre", "equal chords", "equidistant from the centre", "tangent perpendicular to the radius", "parts of a circle", "Pythagoras", "reasons", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Angles on an Arc — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/angles-on-an-arc.html",
+      ideas: ["angle-chord"],
+      note: "Ten questions, Sweet to Spicy, from the Follow the Arc teaching tool: which arc an angle stands on (clicked on the figure), another angle on the same arc, the angle at the centre and the angle at the circumference, the reflex angle at the centre, angles standing on the same arc, the angle in a semicircle, isosceles triangles on two radii, a radius to draw in, parallel chords, angles written with x, always, sometimes or never, and spot the mistake. The value and its reason are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "angles in circles", "angle at the centre", "angle at the circumference", "standing on the same arc", "subtended", "arc", "reflex angle", "angles in the same segment", "angle in a semicircle", "isosceles triangle", "reasons", "algebra", "stage 5", "path"]
+    },
+    {
+      title: "Cyclic Quadrilaterals — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/cyclic-quadrilaterals.html",
+      ideas: ["angle-chord"],
+      note: "Ten questions, Sweet to Spicy, from the Follow the Arc teaching tool: is it a cyclic quadrilateral, opposite angles, the exterior angle, the angle at the centre as well, a diameter or equal sides in the quadrilateral, are the four points on a circle, angles written with x, always, sometimes or never, and spot the mistake. The value and its reason are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "cyclic quadrilateral", "opposite angles", "supplementary", "exterior angle of a cyclic quadrilateral", "interior opposite angle", "angle at the centre", "diameter", "reasons", "algebra", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Chords and Angles: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html",
+      ideas: ["angle-chord"],
+      note: "Ten questions taken in turn from Chords and the Centre, Angles on an Arc and Cyclic Quadrilaterals at the level chosen. The value and its reason are marked separately. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "circle geometry", "chords", "angles in circles", "angle at the centre", "angle in a semicircle", "cyclic quadrilateral", "reasons", "stage 5", "path"]
+    },
+    {
+      title: "Chords and Angles in Circles — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html",
+      ideas: ["angle-chord"],
+      note: "Printable, Sweet to Spicy, from the Find the Centre and Follow the Arc teaching tools, with an answer key that writes every step and its reason: name the parts, half a chord with Pythagoras' theorem, equal chords, a tangent and its radius, find the centre with a compass, which arc, the angle at the centre and the reflex angle, the same arc and the semicircle, cyclic quadrilaterals, angles with x, eight fill-the-gap proofs, always, sometimes or never, spot the mistake and fluency. A value, then its reason, one step at a time: a bank of reasons at Sweet and Mild, each step named at Medium, ruled lines at Spicy. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "circle geometry", "chords", "angles in circles", "angle at the centre", "angle in a semicircle", "cyclic quadrilateral", "tangent", "find the centre", "compass", "fill the gap proof", "proof", "reasons", "always sometimes never", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",

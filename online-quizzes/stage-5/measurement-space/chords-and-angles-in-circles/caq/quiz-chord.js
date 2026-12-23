@@ -1,0 +1,3164 @@
+/* =====================================================================
+   CHORDS AND ANGLES IN CIRCLES — STUDENT QUIZZES (2026-12-23)
+   built file: do not edit
+   ---------------------------------------------------------------------
+   Source: tools/circle-a-quiz/parts/*.js + the teaching tools' engines
+   (Find the Centre: Chords of a Circle; Follow the Arc: Angles in
+   Circles), each wrapped in a factory of its own by
+   tools/circle-a-quiz/build.py. Fix an engine in its tool, then re-run
+   build.py. Each page loads only the engines it needs.
+
+   Four pages, one engine (window.CAQ.scope): Chords and the Centre ·
+   Angles on an Arc · Cyclic Quadrilaterals · Mixed (all three in turn).
+   Each runs Sweet to Spicy, ten questions, Stage 5 Path, MA5-CIR-P-01.
+
+   The card on the left is ONE question and ONE answer. The panel on the
+   right is THE MODEL: the teaching tool's own board for that question,
+   with Show me ▸ / ◀. Before checking, each step lights up the arc or
+   the triangle to look at, but its angle reads "?" and its reason isn't
+   named; after checking the whole story unlocks. The figure is always on
+   the board, large. Sweet and Mild: the steps are there to press.
+   Medium: on request (recorded). Spicy: only after checking.
+
+   THE ANSWER AND THE REASON ARE MARKED SEPARATELY (Jeff, 23 Dec 2026).
+   Almost every question asks for a value and the reason for it, at every
+   level: two reasons to choose from at Sweet, three at Mild, four from
+   Medium. The score out of ten counts the answers; the reasons have a
+   score of their own, sorted by theorem, on the certificate and in the
+   teacher's results. So a class that knows the angle but not the theorem
+   shows up as just that.
+
+   Only the FIRST check scores; an empty or unreadable check, or a nudge,
+   is free; Next on an unanswered question counts as wrong. Nothing typed
+   is ever saved.
+   ===================================================================== */
+(() => {
+"use strict";
+const CFG = Object.assign({ scope:"mix", tool:"circles-chords-and-angles-mixed-student-quiz", title:"Chords and Angles in Circles: Mixed", short:"Mixed", mastery:"circles-chords-and-angles-mixed" }, window.CAQ || {});
+const QUIZ_N = 10;
+const $ = id => document.getElementById(id);
+const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const empty = v => v == null || String(v).trim() === "";
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const wordN = n => WORDS[n] || String(n);
+
+let MQ = null;                       /* the item whose model is on the board */
+
+/* =====================================================================
+   HIDING THE ANSWER — the tools pass every value on the board (v:key)
+   through HIDE. Until the question is checked, a value the student is
+   asked for reads "?" (or keeps its letter, x), whatever step the model
+   is on. The step words are replaced in loadModel: a question to think
+   about before checking, the tool's own words after.
+   ===================================================================== */
+function hideFor(k, s){
+  const it = MQ; if(!it || it.settled) return s;
+  if(k.startsWith("v:") && it.maskV && it.maskV[k.slice(2)] != null) return it.maskV[k.slice(2)];
+  return s;
+}
+const HOOK = { $:id => document.getElementById(id), hide:hideFor, redraw:() => { if(typeof paintModel === "function") paintModel(); } };
+
+
+/* =====================================================================
+   THE TEACHING TOOLS' ENGINES (copied and wrapped by build.py)
+   ===================================================================== */
+const ENG = {};
+ENG.ftc = (function(HOOK){
+  "use strict";
+  let qKey = 0;
+  const $ = HOOK.$;
+  const draw = () => HOOK.redraw();
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "−";
+
+  /* =====================================================================
+     MATHS (DOM-free): numbers as they are written, points and polygons.
+     Model points are [x, y] with y up.
+     ===================================================================== */
+  const D2R = Math.PI / 180;
+  const sinD = a => Math.sin(a * D2R), cosD = a => Math.cos(a * D2R);
+  const acosD = x => Math.acos(clamp(x, -1, 1)) / D2R;
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places; a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x){
+    const r = Math.round(x * 100) / 100;
+    let t = isInt(r) ? String(Math.round(r)) : (Math.abs(r * 10 - Math.round(r * 10)) < 1e-9 ? r.toFixed(1) : r.toFixed(2));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, dp] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg ? MINUS : "") + g + (dp ? "." + dp : "");
+  }
+  const fx = (x, dp) => {
+    const t = Math.abs(x).toFixed(dp), [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (x < 0 && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  };
+
+  /* ---------------- points ---------------- */
+  const add2 = (p, q) => [p[0] + q[0], p[1] + q[1]], sub2 = (p, q) => [p[0] - q[0], p[1] - q[1]], mul2 = (p, k) => [p[0] * k, p[1] * k];
+  const dot2 = (p, q) => p[0] * q[0] + p[1] * q[1], cross2 = (p, q) => p[0] * q[1] - p[1] * q[0];
+  const norm = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const cenOf = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  const rotP = (p, deg) => { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+
+  /* ---------------- figures ---------------- */
+  function sArea(P){ let s = 0; for(let i = 0; i < P.length; i++){ const p = P[i], q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
+  /* the angle inside the figure at each corner, in degrees */
+  function anglesOf(P){
+    const n = P.length, s = sArea(P) >= 0 ? 1 : -1;
+    return P.map((p, i) => {
+      const v1 = sub2(P[(i + n - 1) % n], p), v2 = sub2(P[(i + 1) % n], p);
+      let a = Math.atan2(cross2(v2, v1), dot2(v2, v1)) / D2R * s;
+      if(a < 0) a += 360;
+      return a;
+    });
+  }
+
+  /* ---------------- maths as HTML ---------------- */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const PT = s => `<span class="pt">${s}</span>`;
+  const ANG = s => `<span class="nw">∠${PT(s)}</span>`;
+  const TRI = s => `<span class="nw">△${PT(s)}</span>`;
+  const DG = v => `${NUM(vs(v))}°`;
+  const SQ = x => `<span class="nw">${x}<span class="sp">2</span></span>`;
+  const RAD = x => `<span class="rad"><svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  /* equations and measurements in a sentence don't break across lines */
+  const NB = s => s.replace(/ ([=≈⊥]) /g, "\u00a0$1\u00a0").replace(/(\d) (cm|m|km)\b/g, "$1\u00a0$2");
+  const SENT = t => ({ sent:NB(t) });
+  const ANSL = h => ({ h, ans:true });
+  const ANSS = t => ({ sent:t, ans:true });
+  /* a name in the working: x, y, r (italic, pink), ∠ABC, or AB */
+  const NAMEH = nm => /^[a-z]$/.test(nm) ? LV(nm, "cUnk") : nm.startsWith("∠") ? ANG(nm.slice(1)) : /^[A-Z]+$/.test(nm) ? PT(nm) : nm;
+
+  /* =====================================================================
+     MATHS FOR THIS TOOL (DOM-free): the circle core (later Circle Geometry tools copy it), the reasons,
+     the figures that ask for a length or an angle with their chains of reasoning, and the questions.
+     The centre O is at [0, 0]. A position on the circle is an angle in degrees, anticlockwise from the right.
+     A quiz or worksheet can cut this section (it uses only the geometry core above).
+     ===================================================================== */
+  /* CIRCLE CORE */
+  const dirV = a => [cosD(a), sinD(a)];
+  const hdg = v => Math.atan2(v[1], v[0]) / D2R;
+  const angN = a => { a %= 360; if(a > 180) a -= 360; if(a <= -180) a += 360; return a; };
+  const O0 = [0, 0];
+  /* the point on the circle (centre O, radius r) at angle a */
+  const onC = (a, r) => mul2(dirV(a), r == null ? 1 : r);
+  /* the foot of the perpendicular from P to the line AB */
+  const footOf = (P, A, B) => { const d = norm(sub2(B, A)); return add2(A, mul2(d, dot2(sub2(P, A), d))); };
+  /* a line through T, a point on a circle centre O, in the direction v: the other point where it meets the circle.
+     The foot of the perpendicular from O is the middle of the chord, so S is as far past it as T is before it.
+     If the line is perpendicular to OT the foot is T itself, and S = T: the line is the tangent. */
+  const otherPt = (T, v) => { const d = norm(v); return sub2(T, mul2(d, 2 * dot2(T, d))); };
+  /* the centre of the circle through three points, or null if they are in a line */
+  function circum(A, B, C){
+    const b = sub2(B, A), c = sub2(C, A), D = 2 * cross2(b, c);
+    if(Math.abs(D) < 1e-9) return null;
+    const b2 = dot2(b, b), c2 = dot2(c, c);
+    return add2(A, [(c[1] * b2 - b[1] * c2) / D, (b[0] * c2 - c[0] * b2) / D]);
+  }
+  /* the largest angle of a triangle, and the corner it is at */
+  function bigAngle(P){ const a = anglesOf(P); const m = Math.max(...a); return { a:m, i:a.indexOf(m) }; }
+
+  /* ---------------- the reasons, in NSW wording ----------------
+     t = the name (on the choice chips), full = the fact itself, w(p) = how it is written beside a line of working.
+     Later Circle Geometry tools add theirs to this bank. */
+  const RS = {
+    rad:{ t:"equal radii", full:"All radii of a circle are equal.", w:() => "equal radii" },
+    perpB:{ t:"perpendicular from the centre to a chord", full:"The perpendicular from the centre of a circle to a chord bisects the chord.", w:() => "perpendicular from the centre bisects the chord" },
+    midB:{ t:"line from the centre to a midpoint", full:"The line from the centre of a circle to the midpoint of a chord is perpendicular to the chord.", w:() => "line from the centre to the midpoint of a chord is perpendicular to it" },
+    bisO:{ t:"perpendicular bisector of a chord", full:"The perpendicular bisector of a chord passes through the centre.", w:() => "perpendicular bisector of a chord passes through the centre" },
+    eqAng:{ t:"equal chords, equal angles at the centre", full:"Equal chords of a circle subtend equal angles at the centre.", w:() => "equal chords subtend equal angles at the centre" },
+    eqDist:{ t:"equal chords, equal distances", full:"Equal chords of a circle are equidistant from the centre.", w:() => "equal chords are equidistant from the centre" },
+    distEq:{ t:"equal distances, equal chords", full:"Chords that are equidistant from the centre are equal.", w:() => "chords equidistant from the centre are equal" },
+    tanR:{ t:"tangent ⊥ radius", full:"A tangent is perpendicular to the radius at the point of contact.", w:() => "tangent ⊥ radius at the point of contact" },
+    pyth:{ t:"Pythagoras’ theorem", full:"The square on the hypotenuse equals the sum of the squares on the other two sides.", w:() => "Pythagoras’ theorem" },
+    iso:{ t:"isosceles triangle", full:"The base angles of an isosceles triangle are equal.", w:p => `base angles of isosceles △${p.tri}, ${p.eq}` },
+    tri:{ t:"angle sum of a triangle", full:"The angles of a triangle add to 180°.", w:p => `angle sum of △${p.tri}` },
+    point:{ t:"angles at a point", full:"Angles at a point add to 360°.", w:() => "angles at a point" }
+  };
+  const CONF = { perpB:["midB", "eqDist", "rad"], pyth:["tri", "perpB", "tanR"], eqAng:["iso", "eqDist", "rad"], eqDist:["perpB", "eqAng", "rad"],
+    distEq:["perpB", "rad", "eqAng"], tanR:["perpB", "rad", "tri"], iso:["tri", "eqAng", "tanR"], tri:["point", "iso", "tanR"], point:["tri", "iso", "tanR"], rad:["perpB", "tanR", "eqDist"], bisO:["perpB", "midB", "rad"] };
+  /* a reason that would be true as well isn't offered as a wrong one: an angle of an isosceles triangle found from the angle
+     between its equal sides (or the other way) needs both the equal base angles and the angle sum */
+  const clashR = (c, R, k) => {
+    if(!((c.r === "tri" && k === "iso") || (c.r === "iso" && k === "tri"))) return false;
+    const A = R.fig && R.fig.ang[c.key], P = R.fig && R.fig.pts, at = n => P[n] || [0, 0];
+    if(!A || A.ref) return false;
+    if(c.r === "iso"){ const u = (c.uses || []).map(x => R.fig.ang[x]).find(Boolean); return !!u && Math.abs(u.val - A.val) > 1e-6; }
+    const s = [[A.v, A.a], [A.v, A.b], [A.a, A.b]].map(([m, n]) => dist(at(m), at(n))), e = 1e-6 * Math.max(...s);
+    return Math.abs(s[0] - s[1]) < e || Math.abs(s[0] - s[2]) < e || Math.abs(s[1] - s[2]) < e;
+  };
+  const wrongRs = (c, R) => [...new Set(CONF[c.r].filter(k => !clashR(c, R, k)).concat(["point", "tanR", "perpB"]))].filter(k => k !== c.r && !clashR(c, R, k));
+  const reasonText = (r, p) => RS[r].w(p || {});
+
+  /* ---------------- the words: the parts of a circle ---------------- */
+  const PARTS = {
+    radius:{ t:"radius", an:"a radius", def:"An interval from the centre to a point on the circle.", c:["diameter", "chord", "tangent"] },
+    diameter:{ t:"diameter", an:"a diameter", def:"A chord through the centre. It is the longest chord: two radii long.", c:["radius", "secant", "tangent"] },
+    chord:{ t:"chord", an:"a chord", def:"An interval joining two points on the circle.", c:["secant", "arc", "radius"] },
+    tangent:{ t:"tangent", an:"a tangent", def:"A line that touches the circle at one point.", c:["secant", "chord", "diameter"] },
+    secant:{ t:"secant", an:"a secant", def:"A line that cuts the circle at two points. The part inside is a chord.", c:["tangent", "chord", "diameter"] },
+    minArc:{ t:"minor arc", an:"a minor arc", def:"Part of the circle between two points: a minor arc is less than half of the circle.", c:["major arc", "chord", "sector"] },
+    majArc:{ t:"major arc", an:"a major arc", def:"Part of the circle between two points: a major arc is more than half of the circle.", c:["minor arc", "segment", "diameter"] },
+    sector:{ t:"sector", an:"a sector", def:"The region between two radii and an arc.", c:["segment", "minor arc", "chord"] },
+    segment:{ t:"segment", an:"a segment", def:"The region between a chord and an arc.", c:["sector", "minor arc", "tangent"] },
+    angC:{ t:"angle at the centre", an:"an angle at the centre", def:"Its arms are two radii. ∠AOB stands on the arc AB.", c:["angle at the circumference", "sector", "segment"] },
+    angP:{ t:"angle at the circumference", an:"an angle at the circumference", def:"Its vertex is on the circle and its arms are chords. ∠APB stands on the arc AB.", c:["angle at the centre", "segment", "sector"] }
+  };
+  /* what a line at distance d from the centre is called (radius r) */
+  const lineName = (d, r) => d > r + 1e-9 ? "outside" : Math.abs(d - r) <= 1e-9 ? "tangent" : d < 1e-9 ? "diameter" : "secant";
+
+  /* ---------------- figures that ask for a length or an angle ----------------
+     Each maker returns
+       fig = { r, pts:{A:[x, y]}, lab:[names shown], segs:[[a, b, {c, at, dash}]], ra:[[v, a, b, at]], tick:[[a, b, n, at]],
+               ang:{ key:{ v, a, b, val, show:"given"|"x"|"find", name, at } }, len:{ key:{ a, b, away, val, u, show, name, dim, at } }, pic }
+       chain = [{ key, name, val, u, r, p, q, opts, ok, full, lines, tip, title, uses, mv }]
+     at = the chain step that brings it in (it isn't there before). Lengths are in the figure's own units, so it is to scale. */
+  const TRIPLES = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+  /* a leg or the hypotenuse, as it is written: 8 cm, or √51 ≈ 7.14 cm */
+  const isSq = n => isInt(Math.sqrt(n));
+  const rootH = (n, u) => isSq(n) ? `${NUM(vs(Math.sqrt(n)))}${UN(u)}` : `${RAD(NUM(vs(n)))} ≈ ${NUM(fx(Math.sqrt(n), 2))}${UN(u)}`;
+  const rootT = (n, u) => isSq(n) ? `${vs(Math.sqrt(n))} ${u}` : `√${vs(n)} ≈ ${fx(Math.sqrt(n), 2)} ${u}`;
+  const EQS = v => isInt(v * 100) ? "=" : "≈";
+  const pythLeg = (nm, hyp, leg, u) => [`${SQ(PT(nm))} = ${SQ(NUM(vs(hyp)))} − ${SQ(NUM(vs(leg)))} = ${NUM(vs(hyp * hyp - leg * leg))}${WHY(reasonText("pyth"))}`, `${PT(nm)} = ${rootH(hyp * hyp - leg * leg, u)}`];
+  const pythHyp = (nm, a, b, u) => [`${SQ(PT(nm))} = ${SQ(NUM(vs(a)))} + ${SQ(NUM(vs(b)))} = ${NUM(vs(a * a + b * b))}${WHY(reasonText("pyth"))}`, `${PT(nm)} = ${rootH(a * a + b * b, u)}`];
+  const DRAWQ = "What should we draw in?";
+  const drawSt = o => Object.assign({ draw:true, q:DRAWQ, title:"Draw in a radius", full:"", uses:[] }, o);
+
+  /* a chord AB at distance d from O, half as long as h: M is its midpoint. rot turns the figure; up puts the chord above O */
+  function chordPts(r, d, h, rot, up){
+    const n = dirV((up ? 90 : -90) + rot), t = dirV(rot), M = mul2(n, d);
+    return { O:O0, M, A:add2(M, mul2(t, -h)), B:add2(M, mul2(t, h)) };
+  }
+  function figHalf(q){
+    const { r, d, h, find } = q, u = q.u || "cm", R2 = r * r;
+    const pts = chordPts(r, d, h, q.rot || 0), W = 2 * h;
+    const fig = { r, pts, lab:["O", "A", "B", "M"], segs:[["A", "B", { c:"ch" }], ["O", "M", { c:"dst" }], ["O", "A", { c:"rad", at:0 }]], ra:[["M", "O", "B"]], tick:[["A", "M", 1, find === "chord" ? 2 : 1], ["M", "B", 1, find === "chord" ? 2 : 1]], ang:{}, len:{}, fill:[["O", "M", "A", 0]] };
+    const draw = drawSt({ sayT:"A radius to the end of the chord makes a right-angled triangle.", opts:[["rad", "the radius OA"], ["tan", "a tangent at A"], ["dia", "a diameter parallel to AB"], ["cho", "another chord"]], ok:"rad",
+      tip:`Draw in the radius OA. With OM and AM it makes a right-angled triangle, OMA, and OA${find === "radius" ? " is what we want" : ` = ${vs(r)} ${u}`}.`, lines:[SENT("Draw in the radius OA: △OMA is right-angled at M")] });
+    const half = { key:"AM", name:"AM", val:h, u, r:"perpB", uses:["AB"], title:"Halve the chord", lines:[`${PT("AM")} = ${NUM(vs(W))} ÷ 2 = ${NUM(vs(h))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`OM is perpendicular to AB, so it cuts AB in half: AM = ${vs(W)} ÷ 2 = ${vs(h)} ${u}.` };
+    const len = fig.len;
+    let chain, words, ask;
+    if(find === "chord"){
+      len.OA = { a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }; len.OM = { a:"O", b:"M", away:"A", val:d, u, show:"given" };
+      len.AM = { a:"A", b:"M", away:"O", val:h, u, show:"find", at:1, hideAt:2 }; len.AB = { a:"A", b:"B", away:"O", val:W, u, show:"x", name:"x", whole:true };
+      const n = R2 - d * d;
+      chain = [draw,
+        { key:"AM", name:"AM", val:h, u, r:"pyth", uses:["OA", "OM"], title:"AM", lines:pythLeg("AM", r, d, u), tip:`In the right-angled triangle OMA, OA is the hypotenuse. AM² = ${vs(r)}² − ${vs(d)}² = ${vs(n)}, so AM = ${rootT(n, u)}.` },
+        { key:"AB", name:"AB", val:W, u, r:"perpB", uses:["AM"], title:"AB", lines:[`${PT("AB")} = 2 × ${isSq(n) ? NUM(vs(h)) : RAD(NUM(vs(n)))} ${EQS(W)} ${NUM(isInt(W) ? vs(W) : fx(W, 2))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`OM cuts AB in half, so AB = 2 × AM ${EQS(W)} ${isInt(W) ? vs(W) : fx(W, 2)} ${u}.` }];
+      words = `O is the centre of a circle of radius ${vs(r)} ${u}. OM ⊥ AB and OM = ${vs(d)} ${u}.`; ask = "Find the length of the chord AB.";
+    } else if(find === "dist"){
+      len.OA = { a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }; len.AB = { a:"A", b:"B", away:"O", val:W, u, show:"given", whole:true };
+      len.AM = { a:"A", b:"M", away:"O", val:h, u, show:"find", at:1 }; len.OM = { a:"O", b:"M", away:"A", val:d, u, show:"x", name:"x" };
+      const n = R2 - h * h;
+      chain = [draw, half, { key:"OM", name:"OM", val:d, u, r:"pyth", uses:["OA", "AM"], title:"OM", lines:pythLeg("OM", r, h, u), tip:`OM² = ${vs(r)}² − ${vs(h)}² = ${vs(n)}, so OM = ${rootT(n, u)}.` }];
+      words = `O is the centre of a circle of radius ${vs(r)} ${u}. OM ⊥ AB and AB = ${vs(W)} ${u}.`; ask = "How far is the chord AB from the centre?";
+    } else {
+      len.AB = { a:"A", b:"B", away:"O", val:W, u, show:"given", whole:true }; len.OM = { a:"O", b:"M", away:"A", val:d, u, show:"given" };
+      len.AM = { a:"A", b:"M", away:"O", val:h, u, show:"find", at:1 }; len.OA = { a:"O", b:"A", away:"M", val:r, u, show:"x", name:"x", at:0 };
+      const n = d * d + h * h;
+      chain = [draw, half, { key:"OA", name:"OA", val:r, u, r:"pyth", uses:["OM", "AM"], title:"OA", lines:pythHyp("OA", h, d, u), tip:`OA² = ${vs(h)}² + ${vs(d)}² = ${vs(n)}, so OA = ${rootT(n, u)}.` }];
+      words = `O is the centre of the circle. OM ⊥ AB, AB = ${vs(W)} ${u} and OM = ${vs(d)} ${u}.`; ask = "Find the radius of the circle.";
+    }
+    return { fig, chain, words, ask, find:[chain[chain.length - 1].key] };
+  }
+  /* water in a pipe */
+  function figPipe(q){
+    const { r, d, h, over } = q, u = "cm", W = 2 * h, dep = over ? r + d : r - d;
+    const pts = Object.assign(chordPts(r, d, h, 0, over), { E:[0, -r] });
+    const fig = { r, pts, lab:["A", "B"], labAt:{ O:0, M:0, E:3 }, segs:[["A", "B", { c:"water" }], ["O", "M", { c:"dst", at:0 }], ["O", "A", { c:"rad", at:0 }]], ra:[["M", "O", "A", 0]], tick:[["A", "M", 1, 1], ["M", "B", 1, 1]], ang:{},
+      len:{ AB:{ a:"A", b:"B", away:over ? "O" : "E", val:W, u, show:"given", whole:true, near:true }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }, AM:{ a:"A", b:"M", away:"O", val:h, u, show:"find", at:1 }, OM:{ a:"O", b:"M", away:"A", val:d, u, show:"find", at:2 },
+        ME:{ a:"M", b:"E", away:"A", val:dep, u, show:"x", name:"x", dims:1.17, beside:true } }, fill:[["O", "M", "A", 0]], pic:{ k:"pipe", over } };
+    const chain = [
+      drawSt({ sayT:"A radius to the end of the chord makes a right-angled triangle.", title:"Draw in a radius", opts:[["rad", "the radius OA, and OM ⊥ AB"], ["tan", "a tangent at A"], ["cho", "another chord"], ["dia", "a diameter through A"]], ok:"rad", tip:"Mark the centre O. Draw in the radius OA, and OM perpendicular to the water’s surface AB: △OMA is right-angled.", lines:[SENT("Draw in OA, and OM ⊥ AB")] }),
+      { key:"AM", name:"AM", val:h, u, r:"perpB", uses:["AB"], title:"Halve the chord", lines:[`${PT("AM")} = ${NUM(vs(W))} ÷ 2 = ${NUM(vs(h))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`The surface AB is a chord, and OM ⊥ AB cuts it in half: AM = ${vs(h)} cm.` },
+      { key:"OM", name:"OM", val:d, u, r:"pyth", uses:["OA", "AM"], title:"OM", lines:pythLeg("OM", r, h, u), tip:`OM² = ${vs(r)}² − ${vs(h)}² = ${vs(d * d)}, so OM = ${vs(d)} cm.` },
+      { key:"ME", name:"the depth", val:dep, u, r:"rad", uses:["OM"], title:"The depth", lines:[`depth = ${PT("OE")} ${over ? "+" : "−"} ${PT("OM")}${WHY("OE is a radius")}`, `depth = ${NUM(vs(r))} ${over ? "+" : "−"} ${NUM(vs(d))} = ${NUM(vs(dep))}${UN(u)}`],
+        tip:`E is the lowest point, so OE is a radius: ${vs(r)} cm. The water ${over ? "is above the centre, so its depth is" : "is below the centre, so its depth is"} ${vs(r)} ${over ? "+" : "−"} ${vs(d)} = ${vs(dep)} cm.` }];
+    return { fig, chain, words:`A round pipe has a radius of ${vs(r)} cm. The water in it is ${vs(W)} cm wide at the surface${over ? ", and the pipe is more than half full" : ""}.`, ask:"How deep is the water?", find:["ME"] };
+  }
+  /* an arch: part of a circle, its width and height known */
+  function figArch(q){
+    const { r, d, h } = q, u = "m", W = 2 * h, H = r - d;
+    const pts = Object.assign(chordPts(r, d, h, 0, true), { E:[0, r] });
+    const fig = { r, pts, lab:["A", "B", "E", "M"], labAt:{ O:0 }, segs:[["A", "B", { c:"ch" }], ["E", "M", { c:"dst" }], ["O", "M", { c:"rad", at:0 }], ["O", "A", { c:"rad", at:0 }]], ra:[["M", "E", "B"]], tick:[["A", "M", 1, 1], ["M", "B", 1, 1]], ang:{},
+      len:{ AB:{ a:"A", b:"B", away:"E", val:W, u, show:"given", whole:true, near:true }, EM:{ a:"E", b:"M", away:"A", val:H, u, show:"given" }, AM:{ a:"A", b:"M", away:"E", val:h, u, show:"find", at:1 },
+        OM:{ a:"O", b:"M", away:"A", val:d, u, show:"find", at:2, txt:`(r − ${vs(H)}) m`, txt2:`${vs(d)} m` }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"x", name:"r", at:0 } }, fill:[["O", "M", "A", 0]], pic:{ k:"arch" } };
+    const n = h * h + H * H, rr = LV("r");
+    const chain = [
+      drawSt({ sayT:"The perpendicular bisector of a chord passes through the centre.", title:"Finish the circle", opts:[["rad", "the centre O below M, and the radius OA"], ["tan", "a tangent at E"], ["cho", "the chord AE"], ["dia", "a square on AB"]], ok:"rad", tip:"The perpendicular bisector of the chord AB goes through the centre, so O is straight below E and M. Draw in the radius OA. Call the radius r.", lines:[SENT("O is on the perpendicular bisector of AB. Let the radius be <i class=\"lv\">r</i> metres.")] }),
+      { key:"AM", name:"AM", val:h, u, r:"perpB", uses:["AB"], title:"Halve the chord", lines:[`${PT("AM")} = ${NUM(vs(W))} ÷ 2 = ${NUM(vs(h))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`AM is half the width of the arch: ${vs(W)} ÷ 2 = ${vs(h)} m.` },
+      { key:"OM", name:"OM", val:d, u, r:"rad", uses:["EM"], title:"OM", lines:[`${PT("OM")} = ${rr} − ${NUM(vs(H))}${WHY(`OE = OA = r, equal radii`)}`], tip:`OE is a radius too, so OE = r. Take away EM = ${vs(H)}: OM = r − ${vs(H)}.` },
+      { key:"OA", name:"r", val:r, u, r:"pyth", uses:["AM", "OM"], title:"The radius", lines:[`${SQ(rr)} = ${SQ(NUM(vs(h)))} + ${SQ(`(${rr} − ${NUM(vs(H))})`)}${WHY(reasonText("pyth"))}`, `${SQ(rr)} = ${NUM(vs(h * h))} + ${SQ(rr)} − ${NUM(vs(2 * H))}${rr} + ${NUM(vs(H * H))}`, `${NUM(vs(2 * H))}${rr} = ${NUM(vs(n))}`, `${rr} = ${NUM(vs(r))}${UN(u)}`],
+        tip:`r² = ${vs(h)}² + (r − ${vs(H)})². Expand: the r² terms cancel, ${vs(2 * H)}r = ${vs(n)}, so r = ${vs(r)} m.` }];
+    return { fig, chain, words:`The arch of a bridge is part of a circle. It is ${vs(W)} m wide and ${vs(H)} m high in the middle.`, ask:"Find the radius of the circle.", find:["OA"] };
+  }
+  /* two parallel chords: two answers */
+  function figPar(q){
+    const { r, h1, d1, h2, d2 } = q, u = "cm";
+    const a = chordPts(r, d1, h1, 0), c = chordPts(r, d2, h2, 0, true);
+    const pts = { O:O0, A:a.A, B:a.B, M:a.M, C:c.A, D:c.B, N:c.M };
+    const fig = { r, pts, lab:["O", "A", "B", "C", "D"], labAt:{ M:0, N:0 }, segs:[["A", "B", { c:"ch" }], ["C", "D", { c:"ch" }], ["O", "M", { c:"dst", at:0 }], ["O", "N", { c:"dst", at:0 }], ["O", "A", { c:"rad", at:0 }], ["O", "C", { c:"rad", at:0 }]], ra:[["M", "O", "B", 0], ["N", "O", "D", 0]], tick:[], ang:{}, par:[["A", "B"], ["C", "D"]],
+      len:{ AB:{ a:"A", b:"B", away:"O", val:2 * h1, u, show:"given", whole:true, hideAt:4 }, CD:{ a:"C", b:"D", away:"O", val:2 * h2, u, show:"given", whole:true, hideAt:4 }, MN:{ a:"M", b:"N", val:d1 + d2, u, show:"find", dims:1.1, beside:true, at:3, hideAt:4 }, MN2:{ a:"M", b:"N", val:d2 - d1, u, show:"find", dims:1.1, beside:true, at:4 }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }, OC:{ a:"O", b:"C", away:"N", val:r, u, show:"given", at:0 },
+        OM:{ a:"O", b:"M", away:"A", val:d1, u, show:"find", at:1 }, ON:{ a:"O", b:"N", away:"C", val:d2, u, show:"find", at:2 } } };
+    const chain = [
+      drawSt({ sayT:"A radius to the end of each chord makes two right-angled triangles.", title:"Draw in the radii", opts:[["rad", "radii OA and OC, and the perpendiculars from O"], ["tan", "tangents at A and C"], ["cho", "the chord AC"], ["dia", "a circle round △OAB"]], ok:"rad", tip:"Draw in OA and OC, and the perpendiculars OM and ON from the centre. The chords are parallel, so M, O and N are in line.", lines:[SENT("Draw in OA, OC, OM ⊥ AB and ON ⊥ CD")] }),
+      { key:"OM", name:"OM", val:d1, u, r:"perpB", uses:["AB", "OA"], title:"AB from O", lines:[`${PT("AM")} = ${NUM(vs(h1))}${UN(u)}${WHY(reasonText("perpB"))}`, `${SQ(PT("OM"))} = ${SQ(NUM(vs(r)))} − ${SQ(NUM(vs(h1)))} = ${NUM(vs(d1 * d1))}, ${PT("OM")} = ${NUM(vs(d1))}${UN(u)}`], tip:`OM halves AB: AM = ${vs(h1)} cm. Then OM² = ${vs(r)}² − ${vs(h1)}² = ${vs(d1 * d1)}, so OM = ${vs(d1)} cm.` },
+      { key:"ON", name:"ON", val:d2, u, r:"perpB", uses:["CD", "OC"], title:"CD from O", lines:[`${PT("CN")} = ${NUM(vs(h2))}${UN(u)}, ${SQ(PT("ON"))} = ${SQ(NUM(vs(r)))} − ${SQ(NUM(vs(h2)))} = ${NUM(vs(d2 * d2))}`, `${PT("ON")} = ${NUM(vs(d2))}${UN(u)}`], tip:`The same way, CN = ${vs(h2)} cm and ON = ${vs(d2)} cm. The shorter chord is further from the centre.` },
+      { key:"MN", name:"MN", val:d1 + d2, u, uses:["OM", "ON"], title:"On opposite sides of O", noAsk:true, sayT:"On opposite sides of the centre: add the distances.", lines:[`opposite sides of ${PT("O")}: ${NUM(vs(d1))} + ${NUM(vs(d2))} = ${NUM(vs(d1 + d2))}${UN(u)}`], tip:`With O between the chords, they are ${vs(d1)} + ${vs(d2)} = ${vs(d1 + d2)} cm apart. Is that the only answer?` },
+      { key:"MN2", name:"MN", val:d2 - d1, u, uses:["OM", "ON"], title:"On the same side of O", noAsk:true, sayT:"On the same side of the centre: subtract the distances.", turn:["C", "D", "N"], lines:[`same side of ${PT("O")}: ${NUM(vs(d2))} − ${NUM(vs(d1))} = ${NUM(vs(d2 - d1))}${UN(u)}`], tip:`Turn CD half a turn about O: it is still parallel to AB, and still ${vs(d2)} cm from O. Now both chords are on the same side, and they are ${vs(d2)} − ${vs(d1)} = ${vs(d2 - d1)} cm apart. The question has two answers.` }];
+    return { fig, chain, words:`AB and CD are parallel chords of a circle of radius ${vs(r)} cm, centre O. AB = ${vs(2 * h1)} cm and CD = ${vs(2 * h2)} cm.`, ask:"How far apart could they be?", find:["MN", "MN2"], ans:`${vs(d1 + d2)} cm or ${vs(d2 - d1)} cm` };
+  }
+  /* equal chords AB and CD: A at angle t1, C at t2, each with v degrees at the centre */
+  function eqPts(r, v, t1, t2){ return { O:O0, A:onC(t1, r), B:onC(t1 + v, r), C:onC(t2, r), D:onC(t2 + v, r) }; }
+  function figEq(q){
+    const { v, t1, t2, fam } = q, pts = eqPts(1, v, t1, t2), b = (180 - v) / 2;
+    const segs = [["A", "B", { c:"ch" }], ["C", "D", { c:"ch" }], ["O", "A", { c:"rad" }], ["O", "B", { c:"rad" }], ["O", "C", { c:"rad" }], ["O", "D", { c:"rad" }]];
+    const tick = [["A", "B", 1], ["C", "D", 1]];
+    const given = "O is the centre of the circle and AB = CD.";
+    if(fam === "ang"){
+      const ang = { AOB:{ v:"O", a:"A", b:"B", val:v, show:"given" }, COD:{ v:"O", a:"C", b:"D", val:v, show:"find", name:"∠COD" }, x:{ v:"C", a:"O", b:"D", val:b, show:"x", name:"x" } };
+      const chain = [
+        { key:"COD", name:"∠COD", val:v, u:"°", r:"eqAng", uses:["AOB"], title:"∠COD", lines:[`${ANG("COD")} = ${ANG("AOB")} = ${DG(v)}${WHY(reasonText("eqAng"))}`], tip:`The chords are equal, so their angles at the centre are equal: ∠COD = ${v}°.` },
+        { key:"x", name:"x", val:b, u:"°", r:"iso", p:{ tri:"OCD", eq:"OC = OD" }, uses:["COD"], title:"x", lines:[`${LV("x", "cUnk")} = (180° − ${DG(v)}) ÷ 2 = ${DG(b)}${WHY(reasonText("iso", { tri:"OCD", eq:"OC = OD" }))}`], tip:`OC and OD are radii, so △OCD is isosceles and its base angles are equal: x = (180° − ${v}°) ÷ 2 = ${vs(b)}°.` }];
+      return { fig:{ r:1, pts, lab:["O", "A", "B", "C", "D"], segs, ra:[], tick, ang, len:{} }, chain, words:`${given} ∠AOB = ${v}°.`, ask:"Find x.", find:["x"] };
+    }
+    if(fam === "base"){
+      const p1 = { tri:"OAB", eq:"OA = OB" };
+      const ang = { OAB:{ v:"A", a:"O", b:"B", val:b, show:"given" }, OBA:{ v:"B", a:"O", b:"A", val:b, show:"find", name:"∠OBA" }, AOB:{ v:"O", a:"A", b:"B", val:v, show:"find", name:"∠AOB" }, x:{ v:"O", a:"C", b:"D", val:v, show:"x", name:"x" } };
+      const chain = [
+        { key:"OBA", name:"∠OBA", val:b, u:"°", r:"iso", p:p1, uses:["OAB"], title:"∠OBA", lines:[`${ANG("OBA")} = ${DG(b)}${WHY(reasonText("iso", p1))}`], tip:`OA and OB are radii, so △OAB is isosceles: ∠OBA = ∠OAB = ${vs(b)}°.` },
+        { key:"AOB", name:"∠AOB", val:v, u:"°", r:"tri", p:p1, uses:["OAB", "OBA"], title:"∠AOB", lines:[`${ANG("AOB")} = 180° − 2 × ${DG(b)} = ${DG(v)}${WHY(reasonText("tri", p1))}`], tip:`∠AOB = 180° − ${vs(b)}° − ${vs(b)}° = ${v}°.` },
+        { key:"x", name:"x", val:v, u:"°", r:"eqAng", uses:["AOB"], title:"x", lines:[`${LV("x", "cUnk")} = ${ANG("AOB")} = ${DG(v)}${WHY(reasonText("eqAng"))}`], tip:`AB = CD, so the angles at the centre are equal: x = ${v}°.` }];
+      return { fig:{ r:1, pts, lab:["O", "A", "B", "C", "D"], segs, ra:[], tick, ang, len:{} }, chain, words:`${given} ∠OAB = ${vs(b)}°.`, ask:"Find x.", find:["x"] };
+    }
+    return null;
+  }
+  function figEqDist(q){
+    const { r, d, h, t1, t2 } = q, v = 2 * Math.atan2(h, d) / D2R, u = "cm", P = eqPts(r, v, t1, t2);
+    const pts = Object.assign(P, { M:mid(P.A, P.B), N:mid(P.C, P.D) });
+    const fig = { r, pts, lab:["O", "A", "B", "C", "D", "M", "N"], segs:[["A", "B", { c:"ch" }], ["C", "D", { c:"ch" }], ["O", "M", { c:"dst" }], ["O", "N", { c:"dst" }], ["O", "A", { c:"rad" }]], ra:[["M", "O", "B"], ["N", "O", "D"]], tick:[["A", "B", 1, 2], ["C", "D", 1, 2]], ang:{},
+      len:{ OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given" }, OM:{ a:"O", b:"M", away:"A", val:d, u, show:"given" }, ON:{ a:"O", b:"N", away:"C", val:d, u, show:"given" }, AM:{ a:"A", b:"M", away:"O", val:h, u, show:"find", at:0, hideAt:1 }, AB:{ a:"A", b:"B", away:"O", val:2 * h, u, show:"find", at:1, whole:true }, x:{ a:"C", b:"D", away:"O", val:2 * h, u, show:"x", name:"x" } }, fill:[["O", "M", "A", 0]] };
+    const chain = [
+      { key:"AM", name:"AM", val:h, u, r:"pyth", uses:["OA", "OM"], title:"AM", lines:pythLeg("AM", r, d, u), tip:`△OMA is right-angled at M: AM² = ${vs(r)}² − ${vs(d)}² = ${vs(h * h)}, so AM = ${vs(h)} cm.` },
+      { key:"AB", name:"AB", val:2 * h, u, r:"perpB", uses:["AM"], title:"AB", lines:[`${PT("AB")} = 2 × ${NUM(vs(h))} = ${NUM(vs(2 * h))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`OM ⊥ AB cuts AB in half, so AB = ${vs(2 * h)} cm.` },
+      { key:"x", name:"x", val:2 * h, u, r:"distEq", uses:["OM", "ON"], title:"x", lines:[`${PT("CD")} = ${PT("AB")} = ${NUM(vs(2 * h))}${UN(u)}${WHY(reasonText("distEq"))}`], tip:`OM = ON: the chords are the same distance from the centre, so they are equal. CD = ${vs(2 * h)} cm.` }];
+    return { fig, chain, words:`O is the centre. OA = ${vs(r)} cm, OM ⊥ AB, ON ⊥ CD and OM = ON = ${vs(d)} cm.`, ask:"Find the length of CD.", find:["x"] };
+  }
+  const PNAME = { 5:"pentagon", 6:"hexagon", 8:"octagon", 9:"nonagon", 10:"decagon", 12:"dodecagon" };
+  function figInscribed(q){
+    const n = q.n, v = 360 / n, b = (180 - v) / 2, LET = "ABCDEFGHIJKL", st = -90 - v / 2, pts = { O:O0 }, segs = [], tick = [];
+    for(let i = 0; i < n; i++) pts[LET[i]] = onC(st + i * v, 1);
+    for(let i = 0; i < n; i++){ segs.push([LET[i], LET[(i + 1) % n], { c:"ch" }]); tick.push([LET[i], LET[(i + 1) % n], 1]); }
+    segs.push(["O", "A", { c:"rad" }], ["O", "B", { c:"rad" }]);
+    const p1 = { tri:"OAB", eq:"OA = OB" };
+    const ang = { x:{ v:"O", a:"A", b:"B", val:v, show:"x", name:"x" }, y:{ v:"A", a:"B", b:"O", val:b, show:"x", name:"y" } };
+    const chain = [
+      { key:"x", name:"x", val:v, u:"°", r:"eqAng", uses:[], title:"x", lines:[`${LV("x", "cUnk")} = 360° ÷ ${n} = ${DG(v)}${WHY(reasonText("eqAng"))}`], tip:`The ${n} sides are equal chords, so they make ${n} equal angles at the centre. Together they make 360°: x = 360° ÷ ${n} = ${vs(v)}°.`, spokes:true },
+      { key:"y", name:"y", val:b, u:"°", r:"iso", p:p1, uses:["x"], title:"y", lines:[`${LV("y", "cUnk")} = (180° − ${DG(v)}) ÷ 2 = ${DG(b)}${WHY(reasonText("iso", p1))}`], tip:`OA and OB are radii, so △OAB is isosceles: y = (180° − ${vs(v)}°) ÷ 2 = ${vs(b)}°.` }];
+    return { fig:{ r:1, pts, lab:n <= 6 ? ["O"].concat(LET.slice(0, n).split("")) : ["O", "A", "B"], segs, ra:[], tick, ang, len:{} }, chain, words:`A regular ${PNAME[n]} is drawn in a circle, centre O, with every corner on the circle.`, ask:"Find x and y.", find:["x", "y"], n };
+  }
+  /* a tangent PT and the radius OT */
+  function figTan(q){
+    const { find, r, t } = q, u = "cm", o = Math.sqrt(r * r + t * t), ta = q.ta;
+    const T = onC(ta, r), P = add2(T, mul2(dirV(ta - 90), t)), pts = { O:O0, T, P };
+    const fig = { r, pts, lab:["O", "T", "P"], segs:[["T", "P", { c:"tan", ext:.18 }], ["O", "T", { c:"rad" }], ["O", "P", { c:"ink" }]], ra:[["T", "O", "P", 0]], tick:[], ang:{ T:{ v:"T", a:"O", b:"P", val:90, show:"find", name:"∠OTP", raOnly:true } }, len:{}, fill:[["O", "T", "P", 0]] };
+    const L = fig.len, set = (k, a, b, away, val) => { L[k] = { a, b, away, val, u, show:find === k ? "x" : "given", name:"x" }; };
+    set("OT", "O", "T", "P", r); set("PT", "T", "P", "O", t); set("OP", "O", "P", "T", o);
+    const nm = find === "OP" ? pythHyp("OP", r, t, u) : find === "PT" ? pythLeg("PT", q.o, r, u) : pythLeg("OT", q.o, t, u);
+    const n = find === "OP" ? r * r + t * t : find === "PT" ? q.o * q.o - r * r : q.o * q.o - t * t;
+    if(find !== "OP") L.OP.val = q.o;
+    const txt = find === "OP" ? `OP² = ${vs(r)}² + ${vs(t)}² = ${vs(n)}` : find === "PT" ? `PT² = ${vs(q.o)}² − ${vs(r)}² = ${vs(n)}` : `OT² = ${vs(q.o)}² − ${vs(t)}² = ${vs(n)}`;
+    const chain = [
+      { key:"T", name:"∠OTP", val:90, u:"°", r:"tanR", uses:[], title:"The right angle", lines:[`${ANG("OTP")} = 90°${WHY(reasonText("tanR"))}`], tip:"PT is a tangent and OT is the radius to the point of contact, so they meet at right angles." },
+      { key:find, name:find, val:Math.sqrt(n), u, r:"pyth", uses:Object.keys(L).filter(k => k !== find), title:find, lines:nm, tip:`△OTP is right-angled at T, so OP is the hypotenuse. ${txt}, so ${find} = ${rootT(n, u)}.` }];
+    const g = { OP:`OT = ${vs(r)} cm and PT = ${vs(t)} cm`, PT:`OT = ${vs(r)} cm and OP = ${vs(q.o)} cm`, OT:`PT = ${vs(t)} cm and OP = ${vs(q.o)} cm` }[find];
+    return { fig, chain, words:`O is the centre. PT is a tangent, touching the circle at T. ${g}.`, ask:find === "OT" ? "Find the radius OT." : `Find the length of ${find}.`, find:[find] };
+  }
+  function figTanAng(q){
+    const v = q.v, ta = q.ta;
+    if(q.fam === "tang"){
+      const T = onC(ta, 1), P = add2(T, mul2(dirV(ta - 90), Math.tan(v * D2R))), p1 = { tri:"OTP" };
+      const fig = { r:1, pts:{ O:O0, T, P }, lab:["O", "T", "P"], segs:[["T", "P", { c:"tan", ext:.18 }], ["O", "T", { c:"rad" }], ["O", "P", { c:"ink" }]], ra:[["T", "O", "P", 0]], tick:[], len:{},
+        ang:{ O:{ v:"O", a:"T", b:"P", val:v, show:"given" }, T:{ v:"T", a:"O", b:"P", val:90, show:"find", name:"∠OTP", raOnly:true }, x:{ v:"P", a:"O", b:"T", val:90 - v, show:"x", name:"x" } } };
+      const chain = [
+        { key:"T", name:"∠OTP", val:90, u:"°", r:"tanR", uses:[], title:"The right angle", lines:[`${ANG("OTP")} = 90°${WHY(reasonText("tanR"))}`], tip:"PT is a tangent and OT is the radius to the point of contact, so ∠OTP = 90°." },
+        { key:"x", name:"x", val:90 - v, u:"°", r:"tri", p:p1, uses:["O", "T"], title:"x", lines:[`${LV("x", "cUnk")} = 180° − 90° − ${DG(v)} = ${DG(90 - v)}${WHY(reasonText("tri", p1))}`], tip:`The angles of △OTP add to 180°: x = 180° − 90° − ${v}° = ${90 - v}°.` }];
+      return { fig, chain, words:`O is the centre. PT is a tangent, touching the circle at T. ∠TOP = ${v}°.`, ask:"Find x.", find:["x"] };
+    }
+    /* a tangent at T and a chord TA: ∠ATP = v */
+    const T = onC(ta, 1), P = add2(T, mul2(dirV(ta - 90), 1.25)), A = onC(ta - 2 * v, 1), p1 = { tri:"OTA", eq:"OT = OA" };
+    const fig = { r:1, pts:{ O:O0, T, P, A }, lab:["O", "T", "P", "A"], segs:[["T", "P", { c:"tan", ext:.35 }], ["O", "T", { c:"rad" }], ["O", "A", { c:"rad" }], ["T", "A", { c:"ch" }]], ra:[], tick:[], len:{},
+      ang:{ g:{ v:"T", a:"A", b:"P", val:v, show:"given" }, OTA:{ v:"T", a:"O", b:"A", val:90 - v, show:"find", name:"∠OTA" }, OAT:{ v:"A", a:"O", b:"T", val:90 - v, show:"find", name:"∠OAT" }, x:{ v:"O", a:"T", b:"A", val:2 * v, show:"x", name:"x" } } };
+    const chain = [
+      { key:"OTA", name:"∠OTA", val:90 - v, u:"°", r:"tanR", uses:["g"], title:"∠OTA", lines:[`${ANG("OTP")} = 90°${WHY(reasonText("tanR"))}`, `${ANG("OTA")} = 90° − ${DG(v)} = ${DG(90 - v)}`], tip:`PT is a tangent, so ∠OTP = 90°. ∠OTA is what is left: 90° − ${v}° = ${90 - v}°.` },
+      { key:"OAT", name:"∠OAT", val:90 - v, u:"°", r:"iso", p:p1, uses:["OTA"], title:"∠OAT", lines:[`${ANG("OAT")} = ${DG(90 - v)}${WHY(reasonText("iso", p1))}`], tip:`OT and OA are radii, so △OTA is isosceles: ∠OAT = ∠OTA = ${90 - v}°.` },
+      { key:"x", name:"x", val:2 * v, u:"°", r:"tri", p:p1, uses:["OTA", "OAT"], title:"x", lines:[`${LV("x", "cUnk")} = 180° − 2 × ${DG(90 - v)} = ${DG(2 * v)}${WHY(reasonText("tri", p1))}`], tip:`x = 180° − ${90 - v}° − ${90 - v}° = ${2 * v}°: twice the angle between the tangent and the chord.` }];
+    return { fig, chain, words:`O is the centre. PT is a tangent, touching the circle at T. ∠ATP = ${v}°.`, ask:"Find x.", find:["x"] };
+  }
+  const USE = { half:figHalf, pipe:figPipe, arch:figArch, par:figPar, ang:figEq, base:figEq, dist:figEqDist, poly:figInscribed, len:figTan, tang:figTanAng, tcho:figTanAng };
+  const FAMS = { 2:["half", "half", "half", "pipe", "arch", "par"], 3:["ang", "base", "dist", "poly"], 4:["len", "len", "tang", "tcho"] };
+  const FAM_NAME = { half:"Chord, radius and distance", pipe:"Water in a pipe", arch:"An arch", par:"Two parallel chords", ang:"Equal chords", base:"Equal chords", dist:"Equal distances", poly:"A polygon in a circle", len:"Tangent and radius", tang:"Tangent and radius", tcho:"Tangent, radius and chord" };
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const trip = max => { let t; do { t = pick(TRIPLES); } while(t[2] > (max || 25)); return Math.random() < .5 ? t : [t[1], t[0], t[2]]; };
+  function makeUse(tab, fam, set){
+    const whole = set.num !== "any" && (set.num === "whole" || Math.random() < .6);
+    if(fam === "half"){
+      const find = pick(["chord", "dist", "radius"]), rot = pick([0, 0, 12, -14, 20, -8]);
+      for(let i = 0; i < 80; i++){
+        let r, d, h;
+        if(whole) [d, h, r] = trip();
+        else if(find === "chord"){ r = rnd(6, 15); d = rnd(2, r - 2); h = Math.sqrt(r * r - d * d); if(isInt(h)) continue; }
+        else if(find === "dist"){ r = rnd(6, 15); h = rnd(3, r - 1); d = Math.sqrt(r * r - h * h); if(isInt(d)) continue; }
+        else { d = rnd(2, 9); h = rnd(3, 11); r = Math.sqrt(d * d + h * h); if(isInt(r)) continue; }
+        if(d / r < .26 || h / r < .4) continue;
+        return { tab, kind:"use", fam, find, r, d, h, rot };
+      }
+      return { tab, kind:"use", fam, find, r:10, d:6, h:8, rot };
+    }
+    if(fam === "pipe"){ let t; do { t = trip(25); } while(t[0] / t[2] < .3 || t[0] / t[2] > .82); return { tab, kind:"use", fam, d:t[0], h:t[1], r:t[2], over:Math.random() < .35 }; }
+    if(fam === "arch"){ let t; do { t = trip(25); } while(t[0] / t[2] < .27 || t[0] / t[2] > .85); return { tab, kind:"use", fam, d:t[0], h:t[1], r:t[2] }; }
+    if(fam === "par"){ const c = pick([[5, 4, 3], [10, 8, 6], [13, 12, 5], [15, 12, 9], [25, 24, 7], [25, 20, 15], [17, 15, 8], [20, 16, 12]]); return { tab, kind:"use", fam, r:c[0], h1:c[1], d1:c[2], h2:c[2], d2:c[1] }; }
+    if(fam === "ang" || fam === "base"){ const v = 2 * rnd(30, 56), t1 = pick([200, 185, 215]), g = 360 - 2 * v; return { tab, kind:"use", fam, v, t1, t2:t1 + v + Math.round(g * (.35 + Math.random() * .3)) }; }
+    if(fam === "dist"){ let t; do { t = trip(17); } while(t[0] / t[2] < .35 || t[1] / t[2] < .45); const v = 2 * Math.atan2(t[1], t[0]) / D2R, t1 = 180 + pick([0, 8, -10]), g = 360 - 2 * v; return { tab, kind:"use", fam, d:t[0], h:t[1], r:t[2], t1, t2:t1 + v + g * .5 }; }
+    if(fam === "poly") return { tab, kind:"use", fam, n:pick([5, 6, 8, 9, 10, 12]) };
+    if(fam === "len"){
+      const find = pick(["OP", "PT", "OT"]), ta = pick([90, 72, 60, 108]);
+      for(let i = 0; i < 80; i++){
+        let r, t, o;
+        if(whole) [r, t, o] = trip();
+        else if(find === "OP"){ r = rnd(3, 9); t = rnd(4, 14); o = Math.sqrt(r * r + t * t); if(isInt(o)) continue; }
+        else if(find === "PT"){ r = rnd(3, 9); o = rnd(r + 3, 17); t = Math.sqrt(o * o - r * r); if(isInt(t)) continue; }
+        else { t = rnd(5, 13); o = rnd(t + 1, 17); r = Math.sqrt(o * o - t * t); if(isInt(r)) continue; }
+        if(t / r > 2.6 || t / r < .7) continue;
+        return { tab, kind:"use", fam, find, r, t, o, ta };
+      }
+      return { tab, kind:"use", fam, find, r:5, t:12, o:13, ta };
+    }
+    if(fam === "tang") return { tab, kind:"use", fam, v:rnd(34, 64), ta:pick([90, 75, 105, 60]) };
+    if(fam === "tcho") return { tab, kind:"use", fam, v:rnd(28, 66), ta:pick([90, 80, 100]) };
+    return null;
+  }
+  /* a broken plate: the piece's edge, from one end of its rim back to the other (angle, distance from the centre) */
+  function shardEdge(a0, a1){
+    const n = 7, out = [[a1, .84]];
+    for(let i = 1; i < n; i++){ const f = i / n; out.push([lerp(a1, a0, f) + rnd(-4, 4), (i % 2 ? .46 : .6) + Math.random() * .09]); }
+    out.push([a0, .84]);
+    return out;
+  }
+  function make5(kind){
+    const c = rnd(78, 102), w = rnd(52, 62), j = () => rnd(-5, 5);
+    const a = [c + w + j(), c + rnd(-10, 10), c - w + j()];
+    if(kind === "place"){ const s = rnd(0, 359); return { tab:5, kind, a:[s + 200 + j(), s + 80 + j(), s + 318 + j()], r:pick([2, 3, 4, 5]) }; }
+    if(kind === "points"){ const s = rnd(-20, 20); return { tab:5, kind, a:[190 + s, 75 + s + j(), 335 + s + j()], r:1 }; }
+    const a0 = c - w - 14, a1 = c + w + 14;
+    return { tab:5, kind:"plate", a, r:rnd(9, 15), a0, a1, edge:shardEdge(a0, a1) };
+  }
+  const NAMEIT = Object.keys(PARTS);
+  function makeQ(tab, set){
+    if(tab === 1){ const k = set.t1k === "tour" ? "tour" : "name"; return k === "tour" ? { tab, kind:"tour", psi:pick([72, 108, 62, 118, 250, 290]) } : { tab, kind:"name", parts:shuffle(NAMEIT.filter(p => !S.st4 || (p !== "angC" && p !== "angP"))).slice(0, 5).map(p => ({ p, rot:rnd(0, 359), o:shuffle(PARTS[p].c.concat([PARTS[p].t])) })) }; }
+    if(tab === 5) return make5(set.t5k === "mix" ? pick(["plate", "points", "place"]) : set.t5k);
+    const k = set["t" + tab + "k"], fams = FAMS[tab];
+    if(k === "prove" || (k === "mix" && Math.random() < .2)) return proveQ(tab);
+    const f = k === "mix" ? pick(fams) : k === "ctx" ? pick(["pipe", "arch", "par"]) : k === "use" ? "half" : fams.includes(k) ? k : pick(fams);
+    return makeUse(tab, f, set);
+  }
+  function proveQ(tab){
+    if(tab === 2) return { tab, kind:"prove", d:pick([.42, .5, .58]), rot:pick([0, 14, -16, 24, -10]) };
+    if(tab === 3){ const v = pick([84, 92, 100, 76]), t1 = pick([188, 200, 178]); return { tab, kind:"prove", v, t1, t2:t1 + v + pick([62, 74, 86]) }; }
+    return { tab:4, kind:"prove", ta:pick([35, 48, 28, 140, 150]), th:pick([56, 60, 52]) };
+  }
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"tour", psi:72 }),
+    2:() => ({ tab:2, kind:"prove", d:.5, rot:0 }),
+    3:() => ({ tab:3, kind:"prove", v:92, t1:188, t2:354 }),
+    4:() => ({ tab:4, kind:"prove", ta:35, th:58 }),
+    5:() => make5("plate")
+  };
+  const qSig = q => !q ? "" : JSON.stringify([q.tab, q.kind, q.fam, q.find, q.r, q.d, q.h, q.t, q.v, q.n, q.over, q.a, q.psi, q.rot, q.ta, q.t2, q.parts && q.parts.map(p => p.p)]);
+  function okQ(q){
+    if(!q) return { ok:false, msg:"No question." };
+    if(q.kind !== "use") return { ok:true };
+    if(q.fam === "half" && !(q.d > 0 && q.h > 0 && q.r > 0 && Math.abs(q.d * q.d + q.h * q.h - q.r * q.r) < 1e-6)) return { ok:false, msg:"Those lengths don’t fit a circle." };
+    if(q.fam === "len" && !(q.r > 0 && q.t > 0)) return { ok:false, msg:"Those lengths don’t fit." };
+    return { ok:!!USE[q.fam] };
+  }
+  /* the numbers a question works with */
+  function derive(q){
+    const R = { tab:q.tab, kind:q.kind };
+    if(q.kind === "use"){
+      Object.assign(R, USE[q.fam](q), { fam:q.fam });
+      R.chain.forEach(c => { if(c.r && !c.opts){ c.ok = c.r; c.opts = shuffle([c.r].concat(wrongRs(c, R)).slice(0, 4)).map(r => [r, RS[r].t]); c.full = RS[c.r].full; } else if(c.opts && !c.sh){ c.opts = shuffle(c.opts); c.sh = true; } });
+      return R;
+    }
+    if(q.tab === 5){
+      R.P = q.a.map(a => onC(a, 1)); R.O = O0;
+      /* in a line */
+      R.L = [[-.95, .1], [-.1, .1], [.95, .1]];
+    }
+    return R;
+  }
+
+  /* =====================================================================
+     STATE AND SETTINGS
+     ===================================================================== */
+  const TABS = [1, 2, 3, 4, 5];
+  const S = { set:{ tab:1, t1k:"name", t2k:"mix", t3k:"mix", t4k:"mix", t5k:"mix", num:"mix", pred:true, why:true, conv:true },
+    q:null, R:null, step:0, pr:1, tw:null, votes:{}, live:null, go:null, drag:null, calc:false, st4:false };
+  const save = () => {};
+  function setTab(t){ S.set.tab = t; }
+  const HIDE = (k, s) => HOOK.hide(k, s);
+
+  /* =====================================================================
+     THE STEPS
+     A step may carry: ask = { q, opts:[[value, words]], ok } (chips on the board; the class chooses), say = a statement
+     beside the picture, side = a card beside the picture, from = the step whose choice the tip should mention.
+     ===================================================================== */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  const WHY = r => ` <span class="why">(${NB(r)})</span>`;
+  const UN = u => u === "°" ? "°" : `<span class="un">${u}</span>`;
+  const TH = "∴ ";
+  function buildSteps(){
+    const q = S.q, R = S.R, st = [], set = S.set;
+    const add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, NB(tip)), w:[] }, o || {}));
+    add("card", "The question", "");
+    if(q.kind === "use") stepsUse(add, R, set);
+    else if(q.tab === 1) q.kind === "tour" ? stepsTour(add, R, set) : stepsName(add, q);
+    else if(q.tab === 2) stepsHalve(add, R, set);
+    else if(q.tab === 3) stepsEqual(add, R, set);
+    else if(q.tab === 4) stepsTangent(add, R, set);
+    else stepsThree(add, q, R, set);
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = []; ST.forEach((s, i) => (s.w || []).forEach(x => { const l = Object.assign({ s:i }, typeof x === "string" ? { h:x } : x); if(l.h) l.h = HIDE("w:" + s.id, l.h); WL.push(l); }));
+  }
+
+  /* ---------------- tab 1: name the parts ---------------- */
+  function stepsTour(add, R, set){
+    const nm = (w, d) => `<b class="nmL">${w}</b> <span class="why">${d}</span>`;
+    add("circle", "The circle", "Every point on the circle is the same distance from the centre, O. An interval from O to the circle is a radius, and so is its length: all radii are equal.", { dur:2600, w:[nm("radius", "from the centre to the circle")] });
+    if(set.pred) add("p1", "Predict", "Slide the line towards the circle. How many points can a straight line share with a circle? Choose all the answers together.", { ask:{ q:"A line and a circle can share", opts:[["12", "1 or 2 points"], ["012", "0, 1 or 2 points"], ["2", "always 2 points"], ["3", "up to 3 points"]], ok:"012" } });
+    add("touch", "It touches: a tangent", "The line touches the circle at one point, T, the point of contact. Now it is a tangent.", { dur:1700, from:"p1", w:[nm("tangent", "a line that touches the circle at one point")] });
+    add("cut", "It cuts: a secant", "Slide it further in. The line cuts the circle at two points, A and B. Now it is a secant.", { dur:1500, w:[nm("secant", "a line that cuts the circle at two points")] });
+    add("chord", "The part inside: a chord", "The interval AB, inside the circle, is a chord: it joins two points on the circle.", { dur:900, w:[nm("chord", "an interval joining two points on the circle")] });
+    add("diam", "Through the centre: a diameter", "When the chord goes through the centre it is a diameter: two radii end to end, and the longest chord there is.", { dur:1700, w:[nm("diameter", "a chord through the centre: 2 × radius")] });
+    add("arcs", "Two arcs", "Slide it back. A and B cut the circle into two arcs. The shorter one is the minor arc AB; the longer one is the major arc AB.", { dur:1700, w:[nm("arc", "part of the circle: minor (shorter) or major (longer)")] });
+    add("segs", "Two segments", "The chord cuts the inside into two segments. A segment is the region between a chord and an arc.", { dur:1100, w:[nm("segment", "the region between a chord and an arc")] });
+    add("sect", "A sector", "Join A and B to the centre. A sector is the region between two radii and an arc, like a slice of pizza.", { dur:1200, w:[nm("sector", "the region between two radii and an arc")] });
+    if(!S.st4){
+      add("angC", "An angle at the centre", "∠AOB is an angle at the centre. It stands on the arc AB: its arms go through the ends of the arc. We also say the arc subtends the angle.", { dur:1000, w:[nm("angle at the centre", "∠AOB stands on the arc AB")] });
+      add("angP", "An angle at the circumference", "Join A and B to P, a point on the circle. ∠APB is an angle at the circumference, and it stands on the same arc AB.", { dur:1200, w:[nm("angle at the circumference", "∠APB stands on the arc AB")] });
+    }
+    add("live", "Your turn: move the line", "Drag the orange point: the line stays at right angles to OM. When is it a tangent? When is the chord longest?", { dur:900, side:sideLine });
+  }
+  function stepsName(add, q){
+    q.parts.forEach((x, i) => {
+      const P = PARTS[x.p];
+      add("n" + i, `Name it (${i + 1} of ${q.parts.length})`, "What is the pink part called? Choose.", { dur:700, ask:{ q:"The pink part is", opts:x.o.map(t => [t, t]), ok:P.t } });
+      add("a" + i, cap(P.t), P.def, { dur:500, from:"n" + i, say:{ t:P.def }, w:[`<b class="nmL">${P.t}</b> <span class="why">${P.def}</span>`] });
+    });
+    add("live", "Your turn: move the line", "Drag the orange point and say what the line is each time: outside the circle, a tangent, a secant, or a diameter.", { dur:900, side:sideLine });
+  }
+
+  /* ---------------- tab 2: halve a chord ---------------- */
+  const TESTS = [["SSS", "SSS"], ["SAS", "SAS"], ["AAS", "AAS"], ["RHS", "RHS"]];
+  const CM = "matching sides of congruent triangles", CA = "matching angles of congruent triangles";
+  function stepsHalve(add, R, set){
+    if(set.pred) add("pred", "Predict", "OM is perpendicular to AB. Does M cut AB in half? Choose.", { ask:{ q:"M is the middle of AB", opts:[["always", "for every chord"], ["some", "only for some chords"], ["never", "never exactly"]], ok:"always" } });
+    add("fold", "Fold it", "Fold the circle along the line OM. A lands exactly on B. So M looks like the middle, but a picture isn’t a proof.", { dur:2600, from:"pred", w:[SENT("Given: O is the centre and OM ⊥ AB")] });
+    add("radii", "Draw in two radii", "Draw in OA and OB. They are radii, so they are equal. Now there are two triangles, △OMA and △OMB.", { dur:1200, w:[SENT("In △OMA and △OMB:"), `${PT("OA")} = ${PT("OB")}${WHY("equal radii")}`] });
+    add("facts", "What else do we know?", "OM is in both triangles, and both angles at M are right angles because OM ⊥ AB.", { dur:1100, w:[`${PT("OM")} = ${PT("OM")}${WHY("common side")}`, `${ANG("OMA")} = ${ANG("OMB")} = 90°${WHY("OM ⊥ AB")}`] });
+    if(set.why) add("test", "Which test?", "A right angle, the hypotenuses equal and one more side equal. Which congruence test is that? Choose.", { ask:{ q:"The triangles are congruent by", opts:TESTS, ok:"RHS" } });
+    add("cong", "Congruent", "Right angle, hypotenuse, side: △OMA ≡ △OMB (RHS).", { dur:1000, from:"test", say:{ big:`${TRI("OMA")} ≡ ${TRI("OMB")} <span class="un">(RHS)</span>` }, w:[`${TH}${TRI("OMA")} ≡ ${TRI("OMB")} <span class="un">(RHS)</span>`] });
+    add("half", "So the chord is halved", "AM and BM are matching sides, so AM = BM. The perpendicular from the centre of a circle to a chord bisects the chord.", { dur:1100, say:rsnTop("perpB"), w:[ANSL(`${TH}${PT("AM")} = ${PT("BM")}${WHY(CM)}`)] });
+    if(set.conv){
+      add("mid", "The other way round", "Now start with M as the midpoint of AB. OA = OB, AM = BM and OM is common, so △OMA ≡ △OMB (SSS). The angles at M are equal and make a straight line, so each is 90°: OM ⊥ AB.", { dur:1100, say:rsnTop("midB"), w:[SENT("If M is the midpoint: △OMA ≡ △OMB (SSS)"), `${TH}${ANG("OMA")} = ${ANG("OMB")} = 90°${WHY(CA + ", straight line")}`] });
+      add("bis", "Every perpendicular bisector meets O", "So the perpendicular bisector of AB is the line OM: it goes through the centre. The same is true for every chord. That will find a centre for us later.", { dur:1500, say:rsnTop("bisO"), w:[ANSS("The perpendicular bisector of a chord passes through the centre.")] });
+    }
+    add("live", "Your turn: move the chord", "Drag A or B round the circle. AM and BM change, but they are always equal, and OM is always perpendicular to AB.", { dur:900, side:sideHalve });
+  }
+
+  /* ---------------- tab 3: equal chords ---------------- */
+  function stepsEqual(add, R, set){
+    if(set.pred) add("pred", "Predict", "Slide the chord CD round the circle without changing its length. What happens to its distance from O? Choose.", { ask:{ q:"Its distance from O", opts:[["same", "stays the same"], ["dep", "depends where it is"], ["cant", "we can’t tell"]], ok:"same" } });
+    add("radii", "Draw in the radii", "Join A, B, C and D to the centre. The radii are all equal, and we are told AB = CD.", { dur:1200, from:"pred", w:[SENT("In △OAB and △OCD:"), `${PT("OA")} = ${PT("OC")}${WHY("equal radii")}`, `${PT("OB")} = ${PT("OD")}${WHY("equal radii")}`, `${PT("AB")} = ${PT("CD")}${WHY("given")}`] });
+    add("turn", "Turn it", "Turn △OAB about the centre. Every point stays on the circle, and AB lands exactly on CD.", { dur:2400 });
+    if(set.why) add("test", "Which test?", "Three pairs of equal sides. Which congruence test is that? Choose.", { ask:{ q:"The triangles are congruent by", opts:TESTS, ok:"SSS" } });
+    add("ang", "Equal angles at the centre", "△OAB ≡ △OCD (SSS), so ∠AOB = ∠COD. Equal chords of a circle subtend equal angles at the centre.", { dur:1200, from:"test", say:rsnTop("eqAng"), w:[`${TH}${TRI("OAB")} ≡ ${TRI("OCD")} <span class="un">(SSS)</span>`, ANSL(`${TH}${ANG("AOB")} = ${ANG("COD")}${WHY(CA)}`)] });
+    add("perp", "How far from the centre?", "The distance from O to a chord is the perpendicular distance. Draw OM ⊥ AB and ON ⊥ CD. Each one halves its chord, so AM = CN.", { dur:1300, w:[SENT("OM ⊥ AB and ON ⊥ CD"), `${PT("AM")} = ${PT("CN")}${WHY("halves of equal chords: perpendicular from the centre bisects the chord")}`] });
+    add("dist", "Equal distances", "OA = OC, AM = CN and there is a right angle, so △OMA ≡ △ONC (RHS). So OM = ON: equal chords are equidistant from the centre.", { dur:1200, say:rsnTop("eqDist"), w:[`${TH}${TRI("OMA")} ≡ ${TRI("ONC")} <span class="un">(RHS)</span>`, ANSL(`${TH}${PT("OM")} = ${PT("ON")}${WHY(CM)}`)] });
+    add("all", "All the way round", "Slide the chord right round. Every midpoint is the same distance from O, so the midpoints make a circle, and every chord just touches it.", { dur:3400 });
+    if(set.conv) add("conv", "The other way round", "It works backwards too. Equal angles at the centre stand on equal chords (SAS). Chords the same distance from the centre are equal (RHS, then double).", { dur:900, say:rsnTop("distEq"), w:[ANSS("Equal angles at the centre stand on equal chords."), ANSS("Chords equidistant from the centre are equal.")] });
+    add("live", "Your turn: move the chords", "Drag C to slide CD round, and B to change both lengths. Then unlock CD: which chord is closer to the centre, the longer or the shorter?", { dur:900, side:sideEqual });
+  }
+
+  /* ---------------- tab 4: one tangent at each point ---------------- */
+  function stepsTangent(add, R, set){
+    const th = S.q.th;
+    if(set.pred) add("pred", "Predict", "Lots of lines go through T. How many of them touch the circle at T without cutting it again? Choose.", { ask:{ q:"Lines through T that only touch", opts:[["0", "none"], ["1", "exactly one"], ["2", "two"], ["n", "as many as you like"]], ok:"1" } });
+    add("tilt", "A line through T", `Take a line through T that makes an angle of ${th}° with the radius OT. It cuts the circle again, at S.`, { dur:1200, from:"pred", w:[`${DG(th)}${WHY("to OT: cuts the circle again at S")}`] });
+    add("sweep", "Tilt it", "Turn the line about T. As its angle with the radius gets closer to 90°, S slides towards T. At exactly 90° they meet, and the line only touches.", { dur:3400, w:[`${DG(90)}${WHY("to OT: S meets T, so it only touches")}`] });
+    add("past", "Keep turning", "Go past 90° and S comes out on the other side: the line cuts the circle again. So 90° is the only angle that works.", { dur:2200, w:[`${DG(180 - th)}${WHY("to OT: cuts the circle again")}`] });
+    add("why", "Why it cuts again", "Go back, and draw OM perpendicular to the line. It halves the chord TS, so S is as far past M as T is before it. If M isn’t at T, there must be a second point.", { dur:2000, w:[`${PT("TM")} = ${PT("MS")}${WHY(reasonText("perpB"))}`] });
+    add("ninety", "Why 90° only touches", "At 90°, M is at T, so there is no second point. Any other point P on the line is further from O than T is, because OP is the hypotenuse of △OTP. So P is outside the circle.", { dur:2000, w:[`${PT("OP")} > ${PT("OT")}${WHY("hypotenuse is the longest side of right-angled △OTP")}`] });
+    add("res", "One tangent, at right angles", "So at any point on a circle there is one tangent, and it is perpendicular to the radius at the point of contact.", { dur:900, say:rsnTop("tanR"), w:[ANSS("There is one tangent at each point, and it is perpendicular to the radius.")] });
+    add("live", "Your turn: tilt the line", "Drag the line to tilt it, or drag T round the circle. Can you make the line touch and not cut?", { dur:900, side:sideTilt });
+  }
+
+  /* ---------------- tab 5: three points, one circle ---------------- */
+  const T5 = {
+    plate:{ mark:["Three points on the rim", "Mark three points on the rim: A, B and C. The centre of the plate is the same distance from all three."], X:"the centre", done:r => ["The whole plate", `Draw the circle with centre O and radius OA. It fits the rim. The radius is ${r} cm, so the plate was ${2 * r} cm across.`], w:r => [`radius ${PT("OA")} = ${NUM(r)}${UN("cm")}`, ANSL(`diameter = ${NUM(2 * r)}${UN("cm")}`)] },
+    points:{ mark:["Three points", "Here are three points, not in a straight line. We want the centre of a circle that goes through all of them: a point the same distance from A, B and C."], X:"the centre", done:() => ["One circle", "Draw the circle with centre O and radius OA. It goes through B and C as well. The two bisectors cross only once, so there is only one circle."], w:() => [ANSS("Exactly one circle goes through three points that aren’t in a straight line.")] },
+    place:{ mark:["Three campsites", "The water tank must be the same distance from the campsites A, B and C."], X:"the tank", done:r => ["Put the tank at O", `O is the same distance from all three campsites: ${r} km. It is the centre of the circle through A, B and C.`], w:r => [ANSL(`${PT("OA")} = ${PT("OB")} = ${PT("OC")} = ${NUM(r)}${UN("km")}`)] }
+  };
+  function stepsThree(add, q, R, set){
+    const T = T5[q.kind], X = T.X;
+    if(set.pred && q.kind === "points") add("pred", "Predict", "How many circles go through all three points? Choose.", { ask:{ q:"Through all three points there", opts:[["0", "is no circle"], ["1", "is one circle"], ["2", "are two circles"], ["n", "are as many as you like"]], ok:"1" } });
+    add("mark", T.mark[0], T.mark[1], { dur:1000, from:set.pred && q.kind === "points" ? "pred" : null });
+    add("two", "Just A and B", `Where could ${X} be if we only had A and B? Anywhere on the perpendicular bisector of AB: every point on it is the same distance from A and B. As it moves, the circle grows and shrinks but always goes through A and B.`, { dur:4200, w:[`${PT("OA")} = ${PT("OB")}${WHY("O is on the perpendicular bisector of AB")}`] });
+    if(set.pred) add("ask", "Now add C", `This circle misses C. What should we draw to find ${X}? Choose.`, { ask:{ q:"Draw", opts:[["bis", "the perpendicular bisector of BC"], ["join", "the interval BC"], ["tan", "a tangent at C"], ["mid", "the midpoint of AC"]], ok:"bis" } });
+    add("three", "Now B and C", `${cap(X)} must also be the same distance from B and C, so it is on the perpendicular bisector of BC too.`, { dur:1500, from:set.pred ? "ask" : null, w:[`${PT("OB")} = ${PT("OC")}${WHY("O is on the perpendicular bisector of BC")}`] });
+    add("meet", "Where they cross", "The two bisectors cross at O. On the first, OA = OB. On the second, OB = OC. So OA = OB = OC.", { dur:1900, w:[`${TH}${PT("OA")} = ${PT("OB")} = ${PT("OC")}`] });
+    const d = T.done(q.r); add("circ", d[0], d[1], { dur:2400, w:T.w(q.r) });
+    add("line", "What if they’re in a line?", "Put the three points in a straight line. Now the bisectors are parallel, so they never cross: no circle goes through three points in a straight line.", { dur:1800, w:[SENT("3 points in a straight line: the bisectors are parallel, so there is no circle")] });
+    add("live", "Your turn: move the points", "Drag A, B and C. When is the centre inside the triangle? Outside it? On one of its sides?", { dur:900, side:sideThree });
+  }
+
+  /* ---------------- find a length or an angle ---------------- */
+  function stepsUse(add, R, set){
+    const m = R.chain.length;
+    add("given", "What we know", `What do we know, and what do we want? ${R.find.length > 1 || R.ans ? "Look for what isn’t on the figure yet." : R.fam === "arch" ? "Is there enough on the figure to find it?" : "The pink letter is what we want."}`, { dur:900, w:[SENT(R.words)] });
+    R.chain.forEach((c, i) => {
+      const asks = c.opts && !c.noAsk && set.why;
+      if(asks) add("r" + i, c.draw ? "What should we draw in?" : `Which reason? (${i + 1} of ${m})`, c.draw ? "What can we add to the figure to make a triangle we can use? Choose." : `Next, find ${c.name}. Which fact gives it? Choose a reason.`,
+        { dur:700, ask:{ q:c.draw ? "Draw in" : `Which fact gives ${NAMEH(c.name)}?`, opts:c.opts, ok:c.ok } });
+      const last = i === m - 1;
+      add("s" + i, c.title, c.tip, { dur:1400, from:asks ? "r" + i : null, say:c.r ? rsnTop(c.r) : c.sayT ? { t:c.sayT } : null, w:c.lines.map((h, j) => typeof h === "string" && last && j === c.lines.length - 1 && !R.ans ? ANSL(h) : h) });
+    });
+    if(R.ans) add("ans", "Two answers", `The chords are ${R.ans} apart.`, { dur:800, say:{ big:R.ans }, w:[ANSL(R.ans)] });
+  }
+  const rsnTop = r => ({ t:RS[r].full });
+
+  /* the tips that depend on what the class chose */
+  function tipOf(s){
+    const f = s.from && IDX[s.from] != null ? ST[IDX[s.from]] : null, v = f ? S.votes[s.from] : null;
+    if(v == null) return s.tip;
+    if(v === f.ask.ok) return s.tip + " We chose that: right!";
+    const o = f.ask.opts.find(x => x[0] === v);
+    return s.tip + (o ? ` We chose “${o[1]}”: not this time.` : "");
+  }
+
+  /* =====================================================================
+     THE BOARD
+     A frame is a list of keyed sprites. A scene is a pure function of (step, progress): its pose (where the line,
+     the chord, the points are) glides from the step before, so everything on the circle stays on the circle while it
+     moves; new sprites fade in, old ones fade out, and Back plays every move in reverse.
+     Colours by role: radius blue, chord purple, distance from the centre teal, arc orange, tangent brown; the unknown
+     pink, the answer green.
+     ===================================================================== */
+  const G = { W:800, H:500, u:16, lv:null, e:1, card:false };
+  const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155",
+    ans:"#15803d", ansF:"rgba(34,197,94,.16)", unk:"#db2777", unkF:"rgba(219,39,119,.20)", red:"#dc2626",
+    rad:"#2563eb", radF:"rgba(37,99,235,.13)", ch:"#7c3aed", chF:"rgba(124,58,237,.14)", dst:"#0d9488", dstD:"#0f766e", dstF:"rgba(13,148,136,.13)",
+    arc:"#ea580c", arcF:"rgba(234,88,12,.13)", tan:"#a16207", water:"#0284c7", waterF:"rgba(14,165,233,.22)", hi:"#fef08a" };
+  const RCOL = { rad:COL.rad, ch:COL.ch, dst:COL.dst, tan:COL.tan, ink:COL.ink, water:COL.water };
+  /* text on the board: ^{…} index, [b] blue, [o] orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red */
+  const CC = { b:COL.rad, o:COL.arc, p:COL.ch, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.dstD, r:COL.red };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(300, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    G.W = W; G.H = H; G.u = clamp(Math.min(W / 46, H / 22), 11, 25) * fz;
+    G.wide = false; G.u = clamp(Math.min(W / 39, H / 18.5), 12.5, 27);
+    G.cw = clamp(W * .3, 214, 330);
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const CODE = /^\[[bopegmktr]\]/;
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "";
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = col ? ` fill="${CC[col]}"` : "";
+      if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}>${esc(txt)}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const plain = s => String(s).replace(/\[[bopegmktr/]\]/g, "");
+  const visLen = s => plain(s).replace(/\^\{([^}]*)\}/g, (m, a) => "x".repeat(Math.ceil(a.length * .66))).length;
+  const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
+  let FONTS = null;
+  function txW(s, fs, cls){
+    cls = cls || "mt";
+    const key = s + "|" + cls;
+    let w1 = TW.get(key);
+    if(w1 == null){
+      if(!FONTS){ const cs = getComputedStyle(document.documentElement); FONTS = { m:cs.getPropertyValue("--mathFont") || "serif", u:cs.getPropertyValue("--uiFont") || "sans-serif" }; }
+      const ui = /ui/.test(cls), lbl = /lbl/.test(cls);
+      let main = plain(s).replace(/\^\{[^}]*\}/g, ""), sup = (String(s).match(/\^\{([^}]*)\}/g) || []).map(x => x.slice(2, -1)).join("");
+      if(lbl) main = main.toUpperCase();
+      main = main.replace(/√/g, "  ");
+      MC.font = `${ui ? (lbl ? 900 : 850) : 700} 100px ${ui ? FONTS.u : FONTS.m}`;
+      w1 = (MC.measureText(main).width + MC.measureText(sup).width * .66) / 100 + (lbl ? main.length * .06 : 0);
+      if(!(w1 > 0)) w1 = visLen(s) * (ui ? .58 : .52);
+      TW.set(key, w1);
+    }
+    return w1 * fs;
+  }
+
+  /* ---------------- fitting model points (y up) into a box on the board ---------------- */
+  function mkF(s, ox, oy, rc){ return { s, ox, oy, rc, P:p => [ox + p[0] * s, oy - p[1] * s], M:q => [(q[0] - ox) / s, (oy - q[1]) / s] }; }
+  function fitTo(pts, box){
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const bw = Math.max(1e-6, x1 - x0), bh = Math.max(1e-6, y1 - y0), s = Math.min(box.w / bw, box.h / bh);
+    return mkF(s, box.x + (box.w - bw * s) / 2 - x0 * s, box.y + (box.h - bh * s) / 2 + y1 * s);
+  }
+  function boxFor(o){
+    const u = G.u, L = u * (o.l == null ? 2.4 : o.l), Rr = u * (o.r == null ? 2.4 : o.r) + (o.right || 0), T = u * (o.t == null ? 1.7 : o.t) + (o.top || 0), B = u * (o.b == null ? 1.8 : o.b) + (o.bot || 0);
+    return { x:L, y:T, w:Math.max(60, G.W - L - Rr), h:Math.max(60, G.H - T - B) };
+  }
+  /* the part of the model a step shows */
+  const boxC = (r, c) => { c = c || O0; return [[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]]; };
+  function worldOf(k){
+    const q = S.q, R = S.R, id = ST[k] ? ST[k].id : "";
+    if(q.kind === "use"){
+      const P = R.fig.pts;
+      if(q.fam === "arch" && !atS(k, "s0")) return [[-q.h * 1.3, q.d - (q.r - q.d) * .35], [q.h * 1.3, q.r + (q.r - q.d) * .28]];
+      /* the depth of the water is measured outside the pipe: room for its number */
+      if(q.fam === "pipe") return boxC(R.fig.r * 1.08).concat([[R.fig.r * 1.5, 0]]);
+      if(q.fam === "par") return boxC(R.fig.r).concat([[R.fig.r * 1.42, 0]]);
+      return boxC(R.fig.r).concat(Object.keys(P).map(n => P[n]));
+    }
+    if(q.tab === 1) return id === "live" ? boxC(1.22) : q.kind === "name" ? boxC(1.08) : boxC(1).concat([mul2(dirV(q.psi), 1.24)]);
+    if(q.tab === 4) return id === "live" ? boxC(1.16) : boxC(1).concat([add2(onC(q.ta), mul2(dirV(q.ta - 90), .95))]);
+    if(q.tab === 5 && G.card && q.kind === "plate") return [[-1, .1], [1, 1]];
+    if(q.tab === 5) return id === "live" ? boxC(1.12) : boxC(1.02);
+    return boxC(1);
+  }
+  function camAt(k){
+    const res = resFor(k), F = fitTo(worldOf(k), boxFor(res));
+    F.rc = { x0:4, x1:G.W - 4 - (G.wide ? res.right || 0 : 0), y0:(res.top || 0) + 4, y1:G.H - 4 - (res.bot || 0) };
+    G.rc = F.rc;
+    return F;
+  }
+  /* the camera glides from the step before */
+  function cam(k){
+    const B = camAt(k), e = G.e; if(e >= 1 || k === 0) return B;
+    const A = camAt(k - 1), m = (a, b) => lerp(a, b, e);
+    return mkF(m(A.s, B.s), m(A.ox, B.ox), m(A.oy, B.oy), { x0:m(A.rc.x0, B.rc.x0), x1:m(A.rc.x1, B.rc.x1), y0:m(A.rc.y0, B.rc.y0), y1:m(A.rc.y1, B.rc.y1) });
+  }
+
+  /* ---------------- sprite makers (screen points, unless they take F) ---------------- */
+  const pgS = (k, pts, o) => Object.assign({ t:"pg", k, pts:pts.map(p => p.slice()), fill:"none", c:"none", sw:2, o:1, z:0 }, o || {});
+  const lnS = (k, p, q, c, o) => Object.assign({ t:"ln", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.6, o:1, z:1 }, o || {});
+  const txS = (key, x, y, h, o) => Object.assign({ t:"tx", k:key, x, y, h, fs:G.u, a:"middle", cls:"mt", c:COL.ink, o:1, z:3, halo:true }, o || {});
+  const hdlS = (k, p, c) => ({ t:"hdl", k, x:p[0], y:p[1], r:G.u * .6, c:c || COL.arc, o:1, z:4 });
+  const dotS = (k, p, c, r) => ({ t:"dot", k, x:p[0], y:p[1], r:r || G.u * .27, c:c || COL.ink, o:1, z:2 });
+  const cirS = (k, F, C, r, c, o) => { const p = F.P(C); return Object.assign({ t:"cir", k, x:p[0], y:p[1], r:r * F.s, c, fill:"none", sw:2.6, o:1, z:1 }, o || {}); };
+  /* an arc of a circle centre O, from a0 anticlockwise to a1 (degrees, model); fillA fills the sector, a "sgm" fills the segment */
+  const arcC = (k, F, r, a0, a1, c, o) => { const p = F.P(O0); return Object.assign({ t:"arc", k, x:p[0], y:p[1], r:r * F.s, a1:-a0 * D2R, a2:-a1 * D2R, c, sw:2.6, o:1, z:1 }, o || {}); };
+  const sgmC = (k, F, r, a0, a1, fill, o) => { const p = F.P(O0); return Object.assign({ t:"sgm", k, x:p[0], y:p[1], r:r * F.s, a1:-a0 * D2R, a2:-a1 * D2R, fill, o:1, z:0 }, o || {}); };
+  function raSp(key, C, A, B, o){
+    o = o || {};
+    const u1 = norm(sub2(A, C)), v1 = norm(sub2(B, C)), s = Math.min(G.u * .78, .3 * Math.min(dist(A, C), dist(B, C)));
+    return { t:"ra", k:key, x:C[0], y:C[1], ux:u1[0], uy:u1[1], vx:v1[0], vy:v1[1], s, o:o.o == null ? 1 : o.o, z:1, c:o.c || COL.line, sw:o.sw || 1.9 };
+  }
+  /* a line (it goes on for ever): drawn to the edge of the picture, with arrowheads. p and v are in the model */
+  function lineS(key, F, p, v, c, o){
+    o = o || {};
+    const P0 = F.P(p), d = norm([v[0], -v[1]]), r = F.rc, lim = (o.lim || 1.62) * F.s * (o.unit || 1);
+    let t0 = -lim, t1 = lim;
+    [[0, r.x0, r.x1], [1, r.y0, r.y1]].forEach(([i, lo, hi]) => { if(Math.abs(d[i]) < 1e-9) return; let a = (lo - P0[i]) / d[i], b = (hi - P0[i]) / d[i]; if(a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); });
+    if(t1 < t0) t0 = t1 = 0;
+    const a = add2(P0, mul2(d, t0)), b = add2(P0, mul2(d, t1));
+    return Object.assign({ t:"lin", k:key, x1:a[0], y1:a[1], x2:b[0], y2:b[1], c, sw:2.6, o:1, z:1 }, o.st || {});
+  }
+  /* the normal to a side, pointing away from a point */
+  function outN(p1, p2, cen){
+    const d = norm(sub2(p2, p1)); let n = [-d[1], d[0]];
+    if(dot2(n, sub2(mid(p1, p2), cen)) < 0) n = [-n[0], -n[1]];
+    return n;
+  }
+  /* a label beside an interval, on the side away from cen; it may slide along, or further out */
+  function sLab(key, p1, p2, cen, h, o){
+    o = o || {};
+    const u = G.u, fs = o.fs || u, n = outN(p1, p2, cen), w = txW(h, fs, o.cls || "mt"), at = (t, f) => {
+      const q = lerp2(p1, p2, t), off = (Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * fs * .42) + u * (o.off == null ? .42 : o.off) + (f || 0) * fs;
+      return { x:q[0] + n[0] * off, y:q[1] + n[1] * off + fs * .34 };
+    };
+    const back = t => { const q = lerp2(p1, p2, t), off = (Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * fs * .42) + u * .42; return { x:q[0] - n[0] * off, y:q[1] - n[1] * off + fs * .34 }; };
+    /* just outside the circle, opposite the chord's middle, or turned a little round the rim */
+    const past = a => { const K = o.whole, m = a ? rotP(n, a) : n, off = K.r + Math.abs(m[0]) * w / 2 + Math.abs(m[1]) * fs * .5 + u * .4; return { x:K.O[0] + m[0] * off, y:K.O[1] + m[1] * off + fs * .34 }; };
+    const c = o.whole === true ? [at(.74, 0), at(.26, 0), at(.5, .95), back(.74), back(.26), at(.5, 1.9)] : o.whole ? [at(.5, .95), past(), past(20), past(-20), at(.5, 1.9), at(.26, 0), at(.74, 0), back(.3), back(.7)] : [at(.36, 0), at(.64, 0), at(.5, .8), at(.24, 0), at(.76, 0), back(.5), back(.36), back(.64)];
+    return Object.assign(txS(key, 0, 0, h, { fs, c:o.c || COL.ink, pri:o.pri || 3, cls:o.cls || "mt", alts:c, bo:o.bo || 0 }), at(.5, 0));
+  }
+  function arcSp(sp, key, V, P, Q, o){
+    o = o || {};
+    const u = G.u, r = o.r || u * 1.5, c = o.c || COL.ink, op = o.o == null ? 1 : o.o;
+    const a1 = Math.atan2(P[1] - V[1], P[0] - V[0]);
+    let d = Math.atan2(Q[1] - V[1], Q[0] - V[0]) - a1;
+    while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI;
+    if(d < 0){ sp.push({ t:"arc", k:key, x:V[0], y:V[1], r, a1:a1 + d, a2:a1, c, o:op, z:1, fillA:o.fill, sw:o.sw }); }
+    else sp.push({ t:"arc", k:key, x:V[0], y:V[1], r, a1, a2:a1 + d, c, o:op, z:1, fillA:o.fill, sw:o.sw });
+    if(o.lab){
+      const fs = o.fs || u * .92, w = txW(o.lab, fs, "mt"), bi = a1 + d / 2, near = Math.min(dist(V, P), dist(V, Q));
+      const dd = Math.max(r + Math.abs(Math.cos(bi)) * w / 2 + Math.abs(Math.sin(bi)) * fs * .42 + fs * .42, (w / 2 + fs * .45) / Math.max(.05, Math.sin(Math.min(Math.PI / 2, Math.abs(d) / 2))));
+      const d1 = norm(sub2(P, V)), d2 = norm(sub2(Q, V)), dt = dot2(d1, d2);
+      const outside = (da, db) => { const n = norm([-(db[0] - dt * da[0]), -(db[1] - dt * da[1])]), along = r + w / 2 + fs * .35; return { x:V[0] + da[0] * along + n[0] * fs * .8, y:V[1] + da[1] * along + n[1] * fs * .8 + fs * .34 }; };
+      const behind = { x:V[0] - Math.cos(bi) * (w / 2 + fs * .7), y:V[1] - Math.sin(bi) * fs * .9 + fs * .34 };
+      const ins = f => ({ x:V[0] + Math.cos(bi) * dd * f, y:V[1] + Math.sin(bi) * dd * f + fs * .34 });
+      const inside = dd <= Math.min(near * .8, o.deep || Infinity) ? ins(1) : null;
+      /* a wide angle has room on both sides of its middle: its label stays inside it, so it can't be read as the angle next door */
+      const lim = Math.min(near * .8, o.deep || Infinity), wide = Math.abs(d) > .9, turned = (f, g) => ({ x:V[0] + Math.cos(bi + g * d) * dd * f, y:V[1] + Math.sin(bi + g * d) * dd * f + fs * .34 });
+      const more = inside && wide ? [turned(1.06, .16), turned(1.06, -.16), dd * 1.7 <= lim ? ins(1.7) : null, turned(1.25, .22), turned(1.25, -.22)] : [];
+      const cands = [inside, inside && dd * 1.35 <= lim ? ins(1.35) : null, ...more, outside(d2, d1), outside(d1, d2), behind].filter(Boolean);
+      if(wide && inside) cands.slice(-3).forEach(q => { q.pen = 90; });
+      sp.push(Object.assign(txS(key + "L", 0, 0, o.lab, { fs, c:o.lc || c, o:op, pri:4, hs:o.short || null, alts:cands.slice(1), cnt:!!o.cnt, bo:o.bo || 0 }), cands[0]));
+    }
+  }
+  /* a measuring line between two points, moved sideways by off (screen vector), its number in the middle */
+  function dimSp(key, p1, p2, off, h, c, o){
+    o = o || {};
+    const d = norm(sub2(p2, p1));
+    return { t:"dim", k:key, x1:p1[0] + off[0], y1:p1[1] + off[1], x2:p2[0] + off[0], y2:p2[1] + off[1], nx:-d[1], ny:d[0], beside:!!o.beside, h, c:c || COL.ink, fs:o.fs || G.u * .95, o:o.o == null ? 1 : o.o, z:2 };
+  }
+  /* little arrowheads on an interval, marking it parallel to another */
+  function chevS(sp, key, P, dir, c){
+    const u = G.u * .42, d = norm(dir), nn = [-d[1], d[0]];
+    sp.push(lnS(key + "a", add2(P, add2(mul2(d, -u), mul2(nn, u * .8))), P, c, { sw:2.2, z:2 }), lnS(key + "b", add2(P, add2(mul2(d, -u), mul2(nn, -u * .8))), P, c, { sw:2.2, z:2 }));
+  }
+  /* n small ticks across the middle of an interval */
+  function tickS(sp, key, p1, p2, n, col, o){
+    const m = mid(p1, p2), d = norm(sub2(p2, p1)), nn = [-d[1], d[0]], L = G.u * .4, gap = G.u * .32;
+    for(let j = 0; j < n; j++){ const c = add2(m, mul2(d, (j - (n - 1) / 2) * gap)); sp.push(lnS(key + j, add2(c, mul2(nn, -L)), add2(c, mul2(nn, L)), col, { sw:2.3, z:2, o:o && o.o != null ? o.o : 1 })); }
+  }
+  /* a point: its dot and its letter. d = the direction (model) the letter goes in; it may turn away if something is there */
+  function ptL(sp, key, F, p, h, d, o){
+    o = o || {};
+    const P = F.P(p), v = norm([d[0], -d[1]]), fs = (o.fs || 1.04) * G.u, off = fs * (o.far || .95), op = o.o == null ? 1 : o.o;
+    if(o.dot !== false) sp.push(Object.assign(dotS("d" + key, P, o.c || COL.ink, o.r), { o:op }));
+    if(!h) return;
+    const at = (a, f) => { const e = rotP(v, a); return { x:P[0] + e[0] * off * f, y:P[1] + e[1] * off * f + fs * .36 }; };
+    sp.push(Object.assign(txS("n" + key, 0, 0, h, { fs, c:o.lc || o.c || COL.ink, pri:o.pri || 5, o:op, alts:[at(38, 1.05), at(-38, 1.05), at(75, 1.1), at(-75, 1.1), at(0, 1.6), at(115, 1.1), at(-115, 1.1), at(180, 1.1)] }), at(0, 1)));
+  }
+  /* the name of a part, written on the picture */
+  function wordS(key, P, h, c, o){
+    o = o || {}; const fs = G.u * (o.fs || .98);
+    return txS(key, P[0], P[1] + fs * .34, h, Object.assign({ fs, c, cls:"ui", pri:6, alts:(o.at || []).map(q => ({ x:q[0], y:q[1] + fs * .34 })) }, o.st || {}));
+  }
+  /* how far from a line (screen normal n) a word must sit to clear it */
+  const clearN = (n, h, fs) => Math.abs(n[0]) * txW(h, fs, "ui") / 2 + Math.abs(n[1]) * fs * .5 + G.u * .5;
+  /* the direction with the most room round a point: dirs = the directions already used (screen), out = the one to lean towards */
+  function roomDir(dirs, out){
+    const A = dirs.map(d => Math.atan2(d[1], d[0])); let best = null, bs = -1e9;
+    for(let i = 0; i < 48; i++){
+      const a = i / 48 * 2 * Math.PI; let m = Math.PI;
+      A.forEach(b => { let d = Math.abs(a - b) % (2 * Math.PI); if(d > Math.PI) d = 2 * Math.PI - d; m = Math.min(m, d); });
+      const s = Math.min(1.1, m) + (out ? .22 * (Math.cos(a) * out[0] + Math.sin(a) * out[1]) : 0);
+      if(s > bs + 1e-9){ bs = s; best = [Math.cos(a), Math.sin(a)]; }
+    }
+    return best;
+  }
+
+  /* =====================================================================
+     THE SCENES
+     ===================================================================== */
+  /* the pose of a step, gliding from the step before while it plays */
+  function mixV(a, b, e){ return typeof a === "number" ? lerp(a, b, e) : Array.isArray(a) ? a.map((x, i) => mixV(x, b[i], e)) : b; }
+  function poseNow(f, k){
+    const B = f(k); if(G.e >= 1 || k === 0) return B;
+    const A = f(k - 1), out = {};
+    Object.keys(B).forEach(p => { out[p] = A[p] == null ? B[p] : mixV(A[p], B[p], G.e); });
+    return out;
+  }
+  const isLive = k => isS(k, "live");
+  function needLive(){
+    if(S.live && S.live.tab === S.q.tab) return S.live;
+    const q = S.q;
+    S.live = q.tab === 1 ? { tab:1, psi:q.kind === "tour" ? q.psi : 72, d:.5 }
+      : q.tab === 2 ? (() => { const w = acosD(q.d), b = -90 + q.rot; return { tab:2, a:b - w, b:b + w }; })()
+      : q.tab === 3 ? { tab:3, t1:q.t1, v1:q.v, t2:q.t2, v2:q.v, lock:true }
+      : q.tab === 4 ? { tab:4, ta:q.ta, th:q.th }
+      : { tab:5, P:S.R.P.map(p => p.slice()) };
+    return S.live;
+  }
+  const TEAL = COL.dst;
+
+  /* ---------------- tab 1: a line and a circle ---------------- */
+  function pose1(k){
+    const q = S.q;
+    if(isLive(k)){ const L = needLive(); return { d:L.d, psi:L.psi }; }
+    if(q.kind === "name") return { d:1.3, psi:72 };
+    return { psi:q.psi, d:!atS(k, "touch") ? 1.2 : isS(k, "touch") ? 1 : isS(k, "diam") ? 0 : .5 };
+  }
+  /* the line, its foot M, and where it meets the circle */
+  function lineGeo(p){
+    const n = dirV(p.psi), t = [-n[1], n[0]], M = mul2(n, p.d), h = p.d < 1 ? Math.sqrt(1 - p.d * p.d) : 0, w = p.d < 1 ? acosD(p.d) : 0;
+    return { n, t, M, h, w, A:add2(M, mul2(t, h)), B:add2(M, mul2(t, -h)), aA:p.psi + w, aB:p.psi - w };
+  }
+  function lineScene(sp, F, p){
+    const u = G.u, L = lineGeo(p), nm = lineName(p.d, 1), c = nm === "tangent" ? COL.tan : COL.line, Os = F.P(O0), Ms = F.P(L.M);
+    sp.push(lineS("ln", F, L.M, L.t, c, { st:{ sw:3 } }));
+    if(nm === "secant" || nm === "diameter"){
+      sp.push(lnS("ch", F.P(L.A), F.P(L.B), COL.ch, { sw:4 }));
+      ptL(sp, "A", F, L.A, "A", add2(L.A, mul2(L.n, .9)), { c:COL.ch }); ptL(sp, "B", F, L.B, "B", add2(L.B, mul2(L.n, .9)), { c:COL.ch });
+    }
+    if(nm !== "diameter"){
+      sp.push(lnS("om", Os, Ms, TEAL, { sw:3 }));
+      sp.push(raSp("raM", Ms, Os, F.P(add2(L.M, L.t)), { c:TEAL }));
+    }
+    ptL(sp, "O", F, O0, "O", mul2(L.n, -1));
+    sp.push(Object.assign(txS("nM", 0, 0, nm === "tangent" ? "T" : nm === "diameter" ? "" : "M", { fs:u * 1.04, c:nm === "tangent" ? COL.tan : COL.dstD, pri:6 }), (() => { const q = add2(Ms, mul2([L.n[0] + L.t[0] * .8, -(L.n[1] + L.t[1] * .8)], u * 1.15)); return { x:q[0], y:q[1] + u * .36 }; })()));
+    sp.push(hdlS("hM", Ms, COL.arc));
+    const sn = [L.n[0], -L.n[1]], wq = f => add2(F.P(add2(L.M, mul2(L.t, f * Math.max(L.h + .46, .8)))), mul2(sn, clearN(sn, nm, u * .98))), q = wq(-1);
+    sp.push(wordS("wL", q, nm === "outside" ? "" : nm, nm === "secant" || nm === "diameter" ? COL.ch : c, { at:[wq(1), wq(-.45), wq(.45)] }));
+    G.lv = { F };
+  }
+  function sc1(k){
+    const q = S.q, sp = [], F = cam(k), u = G.u, is = id => isS(k, id), at = id => atS(k, id), p = poseNow(pose1, k), Os = F.P(O0);
+    if(q.kind === "name" && !isLive(k)) return scName(k, F);
+    if(is("circle") && G.e < 1) sp.push(arcC("cs", F, 1, p.psi - 130, p.psi - 130 + 359.9 * G.e, COL.line, { sw:3, fi:[0, .06] }));
+    else sp.push(cirS("c", F, O0, 1, COL.line, { sw:3, fo:[0, .05] }));
+    if(isLive(k)){ lineScene(sp, F, p); return sp; }
+    const L = lineGeo(p), dn = [L.n[0], -L.n[1]], A = F.P(L.A), B = F.P(L.B);
+    if(is("circle") || (k === 0)){
+      const a = p.psi - 130 + (is("circle") ? 360 * G.e : 0), R1 = F.P(onC(a));
+      if(k){ sp.push(lnS("or", Os, R1, COL.rad, { sw:3.4, fi:[0, .1] })); sp.push(Object.assign(dotS("dr", R1, COL.rad), { fi:[0, .1] })); sp.push(Object.assign(sLab("wr", Os, R1, add2(Os, [0, 60]), "radius", { cls:"ui", c:COL.rad, pri:6, fs:u * .98 }), { cnt:true })); }
+    }
+    ptL(sp, "O", F, O0, "O", at("sect") ? mul2(L.n, -1) : add2(mul2(L.n, -1), mul2(L.t, .6)));
+    const lo = is("p1") || is("touch") || is("cut") ? 1 : is("chord") || is("diam") ? .28 : 0;
+    if(lo) sp.push(lineS("ln", F, L.M, L.t, is("touch") ? COL.tan : COL.line, { st:{ sw:3, o:lo } }));
+    const wEnd = (f, h) => add2(F.P(add2(L.M, mul2(L.t, -f))), mul2(dn, clearN(dn, h, u * .98)));
+    if(is("touch")){ ptL(sp, "T", F, L.M, "T", L.n, { c:COL.tan, pri:7 }); sp.push(wordS("wt", wEnd(.95, "tangent"), "tangent", COL.tan)); }
+    if(at("cut")){
+      const dA = add2(L.A, mul2(L.n, .9)), dB = add2(L.B, mul2(L.n, .9));
+      ptL(sp, "A", F, L.A, "A", dA); ptL(sp, "B", F, L.B, "B", dB);
+      if(is("cut")) sp.push(wordS("wt", wEnd(L.h + .42, "secant"), "secant", COL.line));
+    }
+    if(at("chord") && !at("angC")) sp.push(lnS("ch", A, B, COL.ch, { sw:4, o:is("sect") ? .3 : 1 }));
+    if(is("chord")) sp.push(sLab("wc", lerp2(A, B, .55), B, F.P(mul2(L.n, 5)), "chord", { cls:"ui", c:COL.ch, pri:6, fs:u * .98 }));
+    if(is("diam")){ sp.push(sLab("wc", lerp2(A, B, .5), B, F.P(mul2(L.n, -5)), "diameter", { cls:"ui", c:COL.ch, pri:6, fs:u * .98 })); tickS(sp, "t1", A, Os, 1, COL.rad); tickS(sp, "t2", Os, B, 1, COL.rad); }
+    if(is("arcs")){
+      sp.push(arcC("ma", F, 1, L.aA, L.aB + 360, "#0369a1", { sw:6 })); sp.push(arcC("mi", F, 1, L.aB, L.aA, COL.arc, { sw:6 }));
+      sp.push(wordS("wmi", add2(F.P(L.n), mul2(dn, u * 1.1)), "minor arc AB", COL.arc));
+      sp.push(wordS("wma", F.P(mul2(L.n, -.6)), "major arc AB", "#0369a1"));
+    }
+    if(is("segs")){
+      sp.push(sgmC("s1", F, 1, L.aB, L.aA, "rgba(124,58,237,.22)")); sp.push(sgmC("s2", F, 1, L.aA, L.aB + 360, "rgba(14,165,233,.14)"));
+      sp.push(wordS("ws1", F.P(mul2(L.n, (1 + p.d) / 2)), "minor segment", "#5b21b6")); sp.push(wordS("ws2", F.P(mul2(L.n, -.5)), "major segment", "#0369a1"));
+    }
+    if(at("sect")){
+      const ro = is("angP") ? .3 : 1;
+      if(is("sect")){ sp.push(arcC("sc", F, 1, L.aB, L.aA, "none", { fillA:"rgba(234,88,12,.20)", z:0 })); sp.push(wordS("ws", F.P(mul2(L.n, .74)), "sector", "#9a3412")); }
+      sp.push(lnS("oa", Os, A, COL.rad, { sw:3.2, o:ro })); sp.push(lnS("ob", Os, B, COL.rad, { sw:3.2, o:ro }));
+    }
+    if(at("angC")){
+      sp.push(arcC("mi", F, 1, L.aB, L.aA, COL.arc, { sw:6.5 }));
+      sp.push(wordS("wmi", add2(F.P(L.n), mul2(dn, u * 1.1)), "arc AB", COL.arc));
+      arcSp(sp, "aO", Os, A, B, { r:u * 1.4, c:COL.rad, fill:COL.radF, lab:is("angC") ? "∠AOB" : null, lc:COL.rad, o:is("angP") ? .3 : 1, sw:3 });
+    }
+    if(at("angP")){
+      const Pm = onC(p.psi + 205), P = F.P(Pm);
+      sp.push(lnS("pa", P, A, COL.ch, { sw:3.2 })); sp.push(lnS("pb", P, B, COL.ch, { sw:3.2 }));
+      ptL(sp, "P", F, Pm, "P", Pm);
+      arcSp(sp, "aP", P, A, B, { r:u * 1.8, c:COL.ch, fill:COL.chF, lab:"∠APB", lc:COL.ch, sw:3 });
+    }
+    return sp;
+  }
+  /* one part of the circle, pink while it is asked for, green once it is named */
+  function scName(k, F){
+    const q = S.q, id = ST[k].id, i = k === 0 ? 0 : +id.slice(1), x = q.parts[i], ans = id[0] === "a", sp = [], u = G.u;
+    sp.push(cirS("c", F, O0, 1, COL.line, { sw:3 }));
+    if(!x){ ptL(sp, "O", F, O0, "O", [0, -1]); return sp; }
+    const c = ans ? COL.ans : COL.unk, f = ans ? "rgba(34,197,94,.26)" : COL.unkF, r = x.rot, Os = F.P(O0), K = n => n + i;
+    const n = dirV(r + 90), t = [-n[1], n[0]], aA = r + 145, aB = r + 35, A = onC(aA), B = onC(aB), As = F.P(A), Bs = F.P(B), M = mid(A, B), on = m => F.P(m);
+    const pt = (nm, m, d) => ptL(sp, K(nm), F, m, nm, d || m);
+    let w = null, w2 = [], od = mul2(n, -1);
+    if(x.p === "radius"){ const e = onC(r + 60); sp.push(lnS(K("p"), Os, on(e), c, { sw:5 })); sp.push(dotS(K("dp"), on(e), COL.ink)); w = F.P(mul2(n, -.5)); od = mul2(e, -1); }
+    if(x.p === "diameter"){ const e = onC(r + 12), g = mul2(e, -1); sp.push(lnS(K("p"), on(e), on(g), c, { sw:5 })); sp.push(dotS(K("dp"), on(e), COL.ink), dotS(K("dq"), on(g), COL.ink)); w = F.P(mul2(n, .5)); od = [n[0] * -1, n[1] * -1]; }
+    if(x.p === "chord"){ sp.push(lnS(K("p"), As, Bs, c, { sw:5 })); sp.push(dotS(K("dp"), As, COL.ink), dotS(K("dq"), Bs, COL.ink)); w = F.P(mul2(n, .25)); }
+    if(x.p === "tangent"){ sp.push(lineS(K("p"), F, n, t, c, { st:{ sw:4.6 }, lim:1.05 })); sp.push(dotS(K("dp"), F.P(n), COL.ink)); w = F.P(mul2(n, .6)); }
+    if(x.p === "secant"){ sp.push(lineS(K("p"), F, M, t, c, { st:{ sw:4.6 }, lim:1.3 })); sp.push(dotS(K("dp"), As, COL.ink), dotS(K("dq"), Bs, COL.ink)); w = F.P(mul2(n, .25)); }
+    if(x.p === "minArc" || x.p === "majArc"){
+      const mn = x.p === "minArc"; sp.push(arcC(K("p"), F, 1, mn ? aB : aA, mn ? aA : aB + 360, c, { sw:7 })); sp.push(dotS(K("dp"), As, COL.ink), dotS(K("dq"), Bs, COL.ink)); w = F.P(mul2(n, mn ? .55 : -.5));
+    }
+    if(x.p === "sector"){ sp.push(arcC(K("p"), F, 1, aB, aA, c, { fillA:f, z:0, sw:4 })); sp.push(lnS(K("o"), Os, As, c, { sw:3.6 }), lnS(K("q"), Os, Bs, c, { sw:3.6 })); w = F.P(mul2(n, .66)); }
+    if(x.p === "segment"){ w2 = [F.P(mul2(n, .25))]; sp.push(sgmC(K("p"), F, 1, aB, aA, f)); sp.push(arcC(K("q"), F, 1, aB, aA, c, { sw:4 }), lnS(K("o"), As, Bs, c, { sw:3.6 })); w = F.P(mul2(n, .79)); }
+    if(x.p === "angC"){ sp.push(lnS(K("o"), Os, As, COL.line), lnS(K("q"), Os, Bs, COL.line)); sp.push(arcC(K("m"), F, 1, aB, aA, COL.arc, { sw:5, o:.55 })); arcSp(sp, K("p"), Os, As, Bs, { r:u * 1.9, c, fill:f, sw:4 }); pt("A", A); pt("B", B); w = F.P(mul2(n, -.55)); }
+    if(x.p === "angP"){ const P = mul2(n, -1), Ps = F.P(P); sp.push(lnS(K("o"), Ps, As, COL.line), lnS(K("q"), Ps, Bs, COL.line)); sp.push(arcC(K("m"), F, 1, aB, aA, COL.arc, { sw:5, o:.55 })); arcSp(sp, K("p"), Ps, As, Bs, { r:u * 2.2, c, fill:f, sw:4 }); pt("A", A); pt("B", B); pt("P", P); w = F.P(mul2(n, .45)); }
+    ptL(sp, "O", F, O0, "O", od);
+    if(ans && w) sp.push(wordS(K("w"), w, PARTS[x.p].t, COL.ans, { fs:1.1, at:w2 }));
+    return sp;
+  }
+
+  /* ---------------- tab 2: the perpendicular from the centre ---------------- */
+  function pose2(k){
+    if(isLive(k)){ const L = needLive(); return { a:L.a, b:L.b, f:0 }; }
+    const q = S.q, w = acosD(q.d), b = -90 + q.rot;
+    return { a:b - w, b:b + w, f:isS(k, "fold") ? 1 : 0 };
+  }
+  function sc2(k){
+    const sp = [], F = cam(k), is = id => isS(k, id), at = id => atS(k, id), p = poseNow(pose2, k), live = isLive(k);
+    const A = onC(p.a), B = onC(p.b), M = mid(A, B), thru = dist(M, O0) < 1e-3, t = norm(sub2(B, A)), n = thru ? [t[1], -t[0]] : norm(M), As = F.P(A), Bs = F.P(B), Ms = F.P(M), Os = F.P(O0);
+    const an = hdg(n), f = p.f, mid2 = at("mid") && !live;
+    /* the circle, or (while it is folded) the half that stays and the half that folds over */
+    if(f > .0005){
+      sp.push(arcC("c", F, 1, an, an + 180, COL.line, { sw:3, fi:[0, .04] }));
+      sp.push(arcC("cg", F, 1, an - 180, an, COL.faint, { sw:2, dash:"4 6", fi:[0, .1] }));
+      const cs = Math.cos(f * Math.PI), pts = [];
+      for(let i = 0; i <= 40; i++){ const a = an + 180 + i / 40 * 180, m = onC(a), x = dot2(m, t), y = dot2(m, n); pts.push(F.P(add2(mul2(n, y), mul2(t, x * cs)))); }
+      sp.push(pgS("flap", pts, { fill:cs < 0 ? "rgba(96,165,250,.30)" : "rgba(147,197,253,.24)", c:COL.line, sw:2.4, z:2, fi:[0, .04] }));
+      const Am = add2(M, mul2(t, -dist(A, M) * cs));
+      sp.push(lnS("ch2", Ms, Bs, COL.ch, { sw:3.6 }));
+      sp.push(lnS("ch1", F.P(Am), Ms, COL.ch, { sw:3.6, z:2 }));
+      sp.push(lineS("crease", F, O0, n, COL.dst, { st:{ sw:2, dash:"7 6", o:Math.min(1, f * 2), fi:[0, .2] }, lim:1.2 }));
+      ptL(sp, "A", F, Am, "A", cs > 0 ? add2(A, mul2(n, .3)) : add2(B, mul2(n, -1.6)), { lc:COL.ink });
+    } else {
+      sp.push(cirS("c0", F, O0, 1, COL.line, { sw:3, fo:[0, .05], fi:[.95, 1] }));
+      sp.push(lnS("ch1", As, Ms, COL.ch, { sw:3.6 })); sp.push(lnS("ch2", Ms, Bs, COL.ch, { sw:3.6 }));
+      ptL(sp, "A", F, A, "A", add2(A, mul2(n, .3)), live ? { far:1.5 } : {});
+    }
+    ptL(sp, "B", F, B, "B", add2(B, mul2(n, .3)), live ? { far:1.5 } : {});
+    if(at("radii") || live){
+      const c1 = at("cong") || live ? COL.radF : COL.radF, c2 = at("cong") || live ? COL.radF : COL.dstF;
+      if(!thru){ sp.push(pgS("t1", [Os, Ms, As], { fill:c1 })); sp.push(pgS("t2", [Os, Ms, Bs], { fill:c2 })); }
+      sp.push(lnS("oa", Os, As, COL.rad, { sw:3 })); sp.push(lnS("ob", Os, Bs, COL.rad, { sw:3 }));
+      tickS(sp, "ka", Os, As, 2, COL.rad); tickS(sp, "kb", Os, Bs, 2, COL.rad);
+    }
+    if(is("bis")){
+      sp.push(lineS("pb", F, O0, n, COL.dst, { st:{ sw:3 }, lim:1.2 }));
+      [[an + 118, 34], [an + 236, 44]].forEach(([c, w], i) => {
+        const a = onC(c - w), b = onC(c + w), m = mid(a, b);
+        sp.push(lnS("x" + i, F.P(a), F.P(b), COL.ch, { sw:2.6, o:.55 })); sp.push(lineS("xb" + i, F, O0, m, COL.dst, { st:{ sw:2.2, o:.6, dash:"8 6" }, lim:1.2 })); sp.push(raSp("xr" + i, F.P(m), F.P(b), F.P(add2(m, m)), { c:COL.dst, o:.6 }));
+        tickS(sp, "xk" + i, F.P(a), F.P(m), 1, COL.ch, { o:.55 }); tickS(sp, "xl" + i, F.P(m), F.P(b), 1, COL.ch, { o:.55 });
+      });
+    }
+    if(!thru) sp.push(lnS("om", Os, Ms, COL.dst, { sw:is("facts") || is("test") ? 4.6 : 3.4 }));
+    if(!is("fold") || G.e < 1 || f === 0){
+      const col = mid2 ? COL.ans : COL.dst;
+      if(!thru && f < .02) sp.push(raSp("rb", Ms, Os, Bs, { c:col, sw:mid2 ? 2.8 : 1.9 }));
+      if(!thru && f < .02 && (at("facts") || live)) sp.push(raSp("ra", Ms, Os, As, { c:col, sw:mid2 ? 2.8 : 1.9 }));
+    }
+    if(at("half") || live){ const c = mid2 ? COL.ink : COL.ans; tickS(sp, "m1", As, Ms, 1, c); tickS(sp, "m2", Ms, Bs, 1, c); }
+    ptL(sp, "O", F, O0, "O", add2(mul2(n, -1), mul2(t, .75)));
+    ptL(sp, "M", F, M, "M", thru ? add2(n, mul2(t, 1)) : add2(n, mul2(t, .95)), { c:COL.dstD });
+    if(live){ sp.push(hdlS("hA", As, COL.arc), hdlS("hB", Bs, COL.arc)); G.lv = { F }; }
+    return sp;
+  }
+
+  /* ---------------- tab 3: equal chords ---------------- */
+  function pose3(k){
+    if(isLive(k)){ const L = needLive(); return { t1:L.t1, v1:L.v1, t2:L.t2, v2:L.v2, sl:0, tu:1 }; }
+    const q = S.q; return { t1:q.t1, v1:q.v, t2:q.t2, v2:q.v, sl:atS(k, "all") ? 360 : 0, tu:atS(k, "turn") ? 1 : 0 };
+  }
+  function sc3(k){
+    const sp = [], F = cam(k), u = G.u, is = id => isS(k, id), at = id => atS(k, id), live = isLive(k), p = poseNow(pose3, k), sl = is("all") ? p.sl : 0;
+    const A = onC(p.t1), B = onC(p.t1 + p.v1), C = onC(p.t2 + sl), D = onC(p.t2 + p.v2 + sl), M = mid(A, B), N = mid(C, D), P = m => F.P(m), Os = F.P(O0);
+    const same = Math.abs(p.v1 - p.v2) < .05;
+    sp.push(cirS("c", F, O0, 1, COL.line, { sw:3 }));
+    const tri = at("radii") && !is("all") || live, faint = (at("perp") && !live) ? .45 : live ? .35 : 1;
+    if(tri){
+      sp.push(pgS("f1", [Os, P(A), P(B)], { fill:COL.radF, o:faint })); sp.push(pgS("f2", [Os, P(C), P(D)], { fill:COL.radF, o:faint }));
+      [["oa", A], ["ob", B], ["oc", C], ["od", D]].forEach(([n, X]) => sp.push(lnS(n, Os, P(X), COL.rad, { sw:2.8, o:faint })));
+    }
+    if(is("turn")){
+      const r = (p.t2 - p.t1) * p.tu, a = onC(p.t1 + r), b = onC(p.t1 + p.v1 + r);
+      sp.push(pgS("cp", [Os, P(a), P(b)], { fill:"rgba(234,88,12,.24)", c:COL.arc, sw:3, z:2, fi:[0, .1] }));
+      if(p.tu > .02) sp.push(arcC("tr", F, .36, p.t1 + p.v1 / 2, p.t1 + p.v1 / 2 + r, COL.arc, { sw:2, dash:"5 5", fi:[0, .1] }));
+    }
+    if(is("all")){
+      const d = cosD(p.v2 / 2), n = Math.floor(sl / 18);
+      for(let i = 0; i <= n && i < 20; i++){ const g = p.t2 + i * 18; sp.push(lnS("g" + i, P(onC(g)), P(onC(g + p.v2)), COL.ch, { sw:1.4, o:.28, z:0, fi:[0, .1] })); }
+      if(sl > .5) sp.push(arcC("tr2", F, d, p.t2 + p.v2 / 2, p.t2 + p.v2 / 2 + Math.min(359.9, sl), COL.dst, { sw:3.4, fi:[0, .1] }));
+    }
+    sp.push(lnS("ab", P(A), P(B), COL.ch, { sw:3.8 })); sp.push(lnS("cd", P(C), P(D), COL.ch, { sw:3.8 }));
+    const half = at("perp") || live;
+    if(half){
+      const g = (at("dist") && !live) || (live && same) ? COL.ans : COL.dst;
+      const sm = m => dist(m, O0) < 1e-3;
+      if(!sm(M)){ sp.push(lnS("om", Os, P(M), g, { sw:3.4 })); sp.push(raSp("r1", P(M), Os, P(B), { c:g })); }
+      if(!sm(N)){ sp.push(lnS("on", Os, P(N), g, { sw:3.4 })); sp.push(raSp("r2", P(N), Os, P(D), { c:g })); }
+      ptL(sp, "M", F, M, "M", sm(M) ? [0, 1] : M, { c:COL.dstD, r:u * .2 }); ptL(sp, "N", F, N, "N", sm(N) ? [0, 1] : N, { c:COL.dstD, r:u * .2 });
+      if(at("dist") && !live && !is("all")){ tickS(sp, "e1", Os, P(M), 1, COL.ans); tickS(sp, "e2", Os, P(N), 1, COL.ans); }
+      if(is("perp") || is("dist")) [[A, M], [M, B], [C, N], [N, D]].forEach(([x, y], i) => tickS(sp, "h" + i, P(x), P(y), 1, COL.ch));
+    }
+    if(!(is("perp") || is("dist"))){ if(!live || same){ tickS(sp, "k1", P(A), P(B), half ? 0 : 1, COL.ch); tickS(sp, "k2", P(C), P(D), half ? 0 : 1, COL.ch); } }
+    if((is("ang") || is("conv"))){
+      const lab = HIDE("v:ang", vs(p.v1) + "°");
+      arcSp(sp, "a1", Os, P(A), P(B), { r:u * 1.3, c:COL.ans, fill:COL.ansF, lab:is("ang") ? lab : null, sw:3 }); arcSp(sp, "a2", Os, P(C), P(D), { r:u * 1.3, c:COL.ans, fill:COL.ansF, lab:is("ang") ? lab : null, sw:3 });
+    }
+    [["A", A], ["B", B], ["C", C], ["D", D]].forEach(([n, X]) => ptL(sp, n, F, X, n, X, live && n !== "A" ? { far:1.45 } : {}));
+    const oD = roomDir([A, B, C, D].map(X => [X[0], -X[1]]), null); ptL(sp, "O", F, O0, "O", [oD[0], -oD[1]]);
+    if(live){ sp.push(hdlS("hC", P(C), COL.arc), hdlS("hB", P(B), COL.arc)); if(!S.live.lock) sp.push(hdlS("hD", P(D), COL.arc)); G.lv = { F }; }
+    return sp;
+  }
+
+  /* ---------------- tab 4: the tangent ---------------- */
+  function pose4(k){
+    const q = S.q;
+    if(isLive(k)){ const L = needLive(); return { ta:L.ta, th:L.th }; }
+    const t = q.th; return { ta:q.ta, th:isS(k, "sweep") ? 90 : isS(k, "past") ? 180 - t : atS(k, "ninety") ? 90 : t };
+  }
+  function sc4(k){
+    const sp = [], F = cam(k), u = G.u, is = id => isS(k, id), at = id => atS(k, id), live = isLive(k), p = poseNow(pose4, k);
+    const T = onC(p.ta), v = dirV(p.ta + 180 + p.th), Q = otherPt(T, v), M = mid(T, Q), Os = F.P(O0), Ts = F.P(T), Qs = F.P(Q), Ms = F.P(M), flat = Math.abs(p.th - 90) < .35;
+    sp.push(cirS("c", F, O0, 1, COL.line, { sw:3 }));
+    sp.push(lnS("ot", Os, Ts, COL.rad, { sw:3.4 }));
+    if(is("pred") || (k === 0)) [28, 52, 72, 112, 132, 154].forEach((a, i) => sp.push(lineS("fan" + i, F, T, dirV(p.ta + 180 + a), COL.soft, { st:{ sw:1.8, o:.75 }, lim:1.2 })));
+    const line = at("tilt") || live, c = flat ? COL.tan : COL.line;
+    if(line){
+      sp.push(lineS("ln", F, T, v, c, { st:{ sw:3.2 }, lim:1.75 }));
+      if(!flat){
+        sp.push(lnS("ts", Ts, Qs, COL.ch, { sw:3.8 }));
+        ptL(sp, "S", F, Q, "S", add2(Q, mul2(sub2(Q, T), .5)), { c:COL.ch, o:Math.min(1, dist(T, Q) / .1) });
+        if(!is("why")) arcSp(sp, "th", Ts, Os, F.P(add2(T, v)), { r:u * 1.6, c:COL.arc, fill:COL.arcF, lab:HIDE("v:th", Math.round(p.th) + "°"), lc:"#9a3412", sw:2.6, cnt:true });
+      } else {
+        sp.push(raSp("ra", Ts, Os, F.P(add2(T, v)), { c:at("res") || live ? COL.ans : COL.arc, sw:2.8 }));
+        const e = F.P(add2(T, mul2(v, .62))), o = norm(sub2(Ts, Os)); if(!is("ninety")) sp.push(wordS("wt", add2(e, mul2(o, clearN(o, "tangent", u * .98))), "tangent", COL.tan));
+      }
+    }
+    const showM = is("why") || (is("ninety") && G.e < 1 && !flat) || (live && !flat);
+    if(showM){
+      const oM = dist(M, O0) > .02; if(oM){ sp.push(lnS("om", Os, Ms, COL.dst, { sw:3.4 })); sp.push(raSp("rm", Ms, Os, Ts, { c:COL.dst })); }
+      const dd = Math.min(1, dist(T, M) / .12); tickS(sp, "k1", Ts, Ms, 1, COL.ch, { o:dd }); tickS(sp, "k2", Ms, Qs, 1, COL.ch, { o:dd });
+      ptL(sp, "M", F, M, "M", oM ? M : [0, 1], { c:COL.dstD, o:dd });
+    }
+    if(is("ninety")){
+      const X = add2(T, mul2(v, .95)), Xs = F.P(X), d = dist(X, O0), Y = mul2(X, 1 / d), o = seg(G.e, .55, 1);
+      sp.push(Object.assign(lnS("op", Os, Xs, COL.ink, { sw:2.8 }), { o })); sp.push(Object.assign(lnS("oy", Os, F.P(Y), COL.rad, { sw:3.4 }), { o }));
+      ptL(sp, "P", F, X, "P", add2(X, mul2(dirV(p.ta), .4)), { o }); sp.push(Object.assign(dotS("dy", F.P(Y), COL.rad, u * .22), { o }));
+    }
+    ptL(sp, "T", F, T, "T", T, { c:COL.tan, pri:7, far:live ? 1.5 : .95 });
+    ptL(sp, "O", F, O0, "O", mul2(dirV(p.ta), -1));
+    if(live){ sp.push(hdlS("hL", F.P(add2(T, mul2(v, .8))), COL.arc), hdlS("hT", Ts, COL.rad)); G.lv = { F }; }
+    return sp;
+  }
+
+  /* ---------------- tab 5: three points ---------------- */
+  function pose5(k){
+    const R = S.R; if(isLive(k)) return { P:needLive().P, x:O0 };
+    const m = mid(R.P[0], R.P[1]);
+    return { P:isS(k, "line") ? R.L : R.P, x:atS(k, "meet") ? O0 : lerp2(m, O0, .42) };
+  }
+  const tentSvg = (p, s) => { const f = v => v.toFixed(1); return `<path d="M${f(p[0] - s)} ${f(p[1] + s * .7)} L${f(p[0])} ${f(p[1] - s)} L${f(p[0] + s)} ${f(p[1] + s * .7)}Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8" stroke-linejoin="round"/><path d="M${f(p[0] - s * .32)} ${f(p[1] + s * .7)} L${f(p[0])} ${f(p[1] - s * .15)} L${f(p[0] + s * .32)} ${f(p[1] + s * .7)}Z" fill="#78350f"/>`; };
+  const tankSvg = (p, s) => { const f = v => v.toFixed(1); return `<rect x="${f(p[0] - s)}" y="${f(p[1] - s * .8)}" width="${f(2 * s)}" height="${f(s * 1.7)}" rx="${f(s * .25)}" fill="#38bdf8" stroke="#075985" stroke-width="1.8"/><ellipse cx="${f(p[0])}" cy="${f(p[1] - s * .8)}" rx="${f(s)}" ry="${f(s * .36)}" fill="#e0f2fe" stroke="#075985" stroke-width="1.8"/>`; };
+  function bisS(sp, key, F, a, b, c, o){
+    const m = mid(a, b), d = norm(sub2(b, a)), n = [-d[1], d[0]];
+    sp.push(lineS(key, F, m, n, c, { st:{ sw:3, o:o == null ? 1 : o }, lim:2.6 }));
+    sp.push(raSp(key + "r", F.P(m), F.P(add2(m, n)), F.P(b), { c, o:o == null ? 1 : o }));
+    tickS(sp, key + "s", F.P(a), F.P(m), key === "b1" ? 1 : 2, COL.ch, { o:o == null ? 1 : o }); tickS(sp, key + "t", F.P(m), F.P(b), key === "b1" ? 1 : 2, COL.ch, { o:o == null ? 1 : o });
+  }
+  function sc5(k){
+    const q = S.q, sp = [], F = cam(k), u = G.u, is = id => isS(k, id), at = id => atS(k, id), live = isLive(k), p = poseNow(pose5, k), [A, B, C] = p.P, P = m => F.P(m);
+    const X = live ? circum(A, B, C) : p.x, line = at("line");
+    if(q.kind === "plate" && !line){
+      const rim = []; for(let i = 0; i <= 28; i++) rim.push(onC(lerp(q.a0, q.a1, i / 28))); const edge = q.edge.map(([a, r]) => onC(a, r));
+      const rimIn = []; for(let i = 0; i <= 28; i++) rimIn.push(onC(lerp(q.a0 + 1, q.a1 - 1, i / 28), .86));
+      if(is("circ")) sp.push(cirS("pl", F, O0, 1, "none", { fill:"rgba(191,219,254,.35)", o:G.e, z:0 }), cirS("pl2", F, O0, .84, "#93c5fd", { sw:1.6, o:G.e, z:0 }));
+      sp.push(pgS("sh", rim.concat(edge).map(P), { fill:"#dbeafe", c:"#60a5fa", sw:2.2, z:0 }));
+      sp.push({ t:"raw", k:"shr", svg:`<path d="M${rimIn.map(m => P(m).map(v => v.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="#93c5fd" stroke-width="1.8"/>`, o:1, z:0 });
+    }
+    const o1 = at("circ") && !line && !live ? .45 : live ? .6 : 1;
+    if(at("two") || live) sp.push(lnS("ab", P(A), P(B), COL.ch, { sw:2.8, o:line ? 1 : .75 }));
+    if(at("three") || live) sp.push(lnS("bc", P(B), P(C), COL.ch, { sw:2.8, o:line ? 1 : .75 }));
+    if(live) sp.push(lnS("ca", P(C), P(A), COL.ch, { sw:2.8, o:.75 }));
+    if(at("two") || live){ const i0 = sp.length; bisS(sp, "b1", F, A, B, COL.dst, o1); if(is("two")) sp.slice(i0).forEach(s => { s.fi = [0, .18]; }); }
+    if(at("three") || live) bisS(sp, "b2", F, B, C, "#0369a1", o1);
+    /* the centre being tried: it slides along the bisector of AB, and its circle always goes through A and B */
+    if((is("two") || is("ask") || is("three")) && !live){
+      let x = X; if(is("two") && G.e < 1){ const m = mid(A, B), aw = norm(m); x = lerp2(add2(m, mul2(aw, .4)), X, G.e); }
+      const o = is("three") ? .35 : 1, i0 = sp.length;
+      sp.push(cirS("tr", F, x, dist(x, A), COL.rad, { sw:2.4, dash:"8 6", o })); sp.push(lnS("xa", P(x), P(A), COL.rad, { sw:2.6, o }), lnS("xb", P(x), P(B), COL.rad, { sw:2.6, o }));
+      tickS(sp, "ka", P(x), P(A), 1, COL.rad, { o }); tickS(sp, "kb", P(x), P(B), 1, COL.rad, { o });
+      const xd = roomDir([A, B].map(Y => { const w = sub2(Y, x); return [w[0], -w[1]]; }), null); ptL(sp, "X", F, x, "?", [xd[0], -xd[1]], { c:COL.unk, o, fs:1.3, r:u * .34, pri:7 });
+      sp.slice(i0).forEach(s => { s.fi = [.05, .25]; });
+    }
+    if((at("meet") && !line || live) && X && dist(X, O0) < 40){
+      const mv = is("meet") && G.e < 1, o = mv ? seg(G.e, .7, 1) : 1;
+      if(mv){ sp.push(cirS("tr", F, X, dist(X, A), COL.rad, { sw:2.4, dash:"8 6", o:1 - G.e * .9 })); }
+      [["oa", A], ["ob", B], ["oc", C]].forEach(([n, Y], i) => { const oo = i === 2 ? o : 1; sp.push(lnS(n, P(X), P(Y), COL.rad, { sw:3, o:live ? .8 : oo })); tickS(sp, n + "k", P(X), P(Y), 1, COL.rad, { o:oo }); });
+      if(is("circ")){ const a = hdg(A); if(G.e < 1) sp.push(arcC("cw", F, 1, a, a + 359.9 * G.e, COL.ans, { sw:3.6 })); else sp.push(cirS("cc", F, O0, 1, COL.ans, { sw:3.6 })); }
+      if(live) sp.push(cirS("cc", F, X, dist(X, A), COL.ans, { sw:3.4 }));
+      const od = roomDir([A, B, C].map(Y => { const w = sub2(Y, X); return [w[0], -w[1]]; }), null);
+      if(q.kind === "place" && is("circ")) sp.push({ t:"raw", k:"tank", svg:tankSvg(P(X), u * .8), o:seg(G.e, .5, 1), z:2 });
+      ptL(sp, "O", F, X, "O", [od[0], -od[1]], { c:COL.ink, dot:!(q.kind === "place" && is("circ")), far:q.kind === "place" && is("circ") ? 1.75 : .95, pri:6 });
+    }
+    const cen = cenOf(p.P);
+    [["A", A], ["B", B], ["C", C]].forEach(([n, Y]) => {
+      const show = q.kind !== "plate" || at("mark") || live; if(!show) return;
+      let d = line ? [0, 1] : sub2(Y, live ? cen : O0);
+      if(q.kind === "place" && !line && !live){ sp.push({ t:"raw", k:"tn" + n, svg:tentSvg(P(Y), u * .72), o:1, z:2 }); ptL(sp, n, F, Y, n, d, { dot:false, far:1.6 }); }
+      else ptL(sp, n, F, Y, n, d, live ? { far:1.5 } : {});
+    });
+    if(live){ ["A", "B", "C"].forEach((n, i) => sp.push(hdlS("h" + n, P(p.P[i]), COL.arc))); G.lv = { F }; }
+    return sp;
+  }
+
+  /* ---------------- a figure that asks for a length or an angle ---------------- */
+  function scU(k){
+    const R = S.R, q = S.q, u = G.u, sp = [], fig = R.fig, ch = R.chain, F = cam(k), r = fig.r, P = m => F.P(m), Os = F.P(O0);
+    const found = ch.map((c, i) => atS(k, "s" + i)), on = x => x == null || atS(k, "s" + x);
+    let cur = -1; ch.forEach((c, i) => { if(isS(k, "r" + i) || isS(k, "s" + i)) cur = i; });
+    const ask = cur >= 0 && isS(k, "r" + cur), idx = {}; ch.forEach((c, i) => { idx[c.key] = i; });
+    const uses = new Set(cur >= 0 ? ch[cur].uses || [] : []);
+    /* the points (a chord may turn about O) */
+    const pts = {}; Object.keys(fig.pts).forEach(n => { pts[n] = fig.pts[n]; });
+    ch.forEach((c, i) => { if(c.turn && found[i]){ const a = 180 * (isS(k, "s" + i) ? G.e : 1); c.turn.forEach(n => { pts[n] = rotP(fig.pts[n], a); }); } });
+    const Q = {}; Object.keys(pts).forEach(n => { Q[n] = P(pts[n]); });
+    /* the picture behind it */
+    if(fig.pic && fig.pic.k === "pipe"){
+      const aA = hdg(pts.A), aB = hdg(pts.B);
+      sp.push(sgmC("wa", F, r, aA > 90 ? aA - 360 : aA, aB, COL.waterF)); sp.push(cirS("pipe", F, O0, r * 1.045, "#94a3b8", { sw:r * .09 * F.s, o:.55, z:0 }));
+    }
+    const arch = fig.pic && fig.pic.k === "arch";
+    if(arch){
+      const f = v => v.toFixed(1), W = q.h * 1.22, top = r + (r - q.d) * .2, a = Q.A, b = Q.B, rr = r * F.s, c1 = P([-W, q.d]), c2 = P([-W, top]), c3 = P([W, top]), c4 = P([W, q.d]);
+      sp.push({ t:"raw", k:"arch", svg:`<path d="M${f(c1[0])} ${f(c1[1])} L${f(c2[0])} ${f(c2[1])} L${f(c3[0])} ${f(c3[1])} L${f(c4[0])} ${f(c4[1])} L${f(b[0])} ${f(b[1])} A${f(rr)} ${f(rr)} 0 0 0 ${f(a[0])} ${f(a[1])}Z" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.6"/>`, o:1, z:0 });
+      sp.push(arcC("arcA", F, r, hdg(pts.B), hdg(pts.A), COL.line, { sw:4 }));
+      if(on(0)) sp.push(arcC("c", F, r, hdg(pts.A), hdg(pts.B) + 360, COL.soft, { sw:2.4, dash:"7 6" }));
+    } else sp.push(cirS("c", F, O0, r, COL.line, { sw:3 }));
+    (fig.fill || []).forEach(([a, b, c, at], i) => { if(on(at)) sp.push(pgS("fl" + i, [Q[a], Q[b], Q[c]], { fill:COL.radF })); });
+    /* intervals */
+    fig.segs.forEach(([a, b, o]) => {
+      if(!on(o.at)) return;
+      let x = Q[a], y = Q[b]; const c = RCOL[o.c] || COL.ink;
+      if(o.ext){ const d = norm(sub2(pts[b], pts[a])); sp.push(lineS("sg" + a + b, F, mid(pts[a], pts[b]), d, c, { st:{ sw:3 }, lim:(dist(pts[a], pts[b]) / 2 + o.ext * r) })); return; }
+      sp.push(lnS("sg" + a + b, x, y, c, { sw:o.c === "ch" || o.c === "water" ? 3.4 : 3 }));
+    });
+    if(R.fam === "poly" && found[0]) for(let i = 2; i < R.n; i++) sp.push(lnS("sp" + i, Os, P(onC(-90 - 180 / R.n + i * 360 / R.n, r)), COL.rad, { sw:1.8, o:.4 }));
+    (fig.par || []).forEach(([a, b], i) => { const w = Q[b][0] >= Q[a][0] ? 1 : -1; chevS(sp, "pv" + i, lerp2(Q[a], Q[b], w > 0 ? .2 : .8), mul2(sub2(Q[b], Q[a]), G.e < 1 ? 1 : w), COL.ink); });
+    fig.ra.forEach(([v, a, b, at], i) => { if(on(at)) sp.push(raSp("ra" + i, Q[v], Q[a], Q[b], { c:COL.line })); });
+    fig.tick.forEach(([a, b, n, at]) => { if(on(at)) tickS(sp, "tk" + a + b, Q[a], Q[b], n, COL.ch); });
+    /* letters */
+    const dirs = {}; Object.keys(pts).forEach(n => { dirs[n] = []; });
+    fig.segs.forEach(([a, b, o]) => { dirs[a].push(sub2(Q[b], Q[a])); dirs[b].push(sub2(Q[a], Q[b])); if(o.ext) dirs[a].push(sub2(Q[a], Q[b])), dirs[b].push(sub2(Q[b], Q[a]));
+      Object.keys(pts).forEach(n => { if(n !== a && n !== b && Math.abs(dist(Q[a], Q[n]) + dist(Q[n], Q[b]) - dist(Q[a], Q[b])) < .5) dirs[n].push(sub2(Q[a], Q[n]), sub2(Q[b], Q[n])); }); });
+    Object.keys(pts).forEach(n => {
+      const at = fig.labAt && fig.labAt[n], show = fig.lab.includes(n) || (at != null && on(at)), isO = n === "O";
+      if(!show) return;
+      const onR = Math.abs(dist(pts[n], O0) - r) < 1e-6, out = isO ? null : norm(sub2(Q[n], Os));
+      const d = roomDir(dirs[n].map(norm), onR ? mul2(out, 2.4) : out);
+      ptL(sp, n, F, pts[n], n, [d[0], -d[1]], {});
+    });
+    if(!fig.lab.includes("O") && !(fig.labAt && fig.labAt.O != null && on(fig.labAt.O)) && !arch && !fig.pic) sp.push(dotS("dO", Os));
+    /* angles */
+    Object.keys(fig.ang).forEach(key => {
+      const A = fig.ang[key], ci = idx[key], isF = ci != null && found[ci], isC = ci != null && ci === cur, V = Q[A.v], pa = Q[A.a], pb = Q[A.b];
+      if(!(A.show === "given" || A.show === "x" || isF || (isC && ask))) return;
+      if(A.raOnly && isF){ sp.push(raSp("rq" + key, V, pa, pb, { c:isC ? COL.ans : COL.line, sw:isC ? 2.8 : 1.9 })); return; }
+      let c = COL.line, lab = vs(A.val) + "°", lc = COL.ink, fill = null;
+      if(A.show === "x" && !isF){ c = lc = COL.unk; lab = A.name; fill = "rgba(219,39,119,.10)"; }
+      else if(isC && ask){ c = lc = COL.unk; lab = "?"; fill = "rgba(219,39,119,.10)"; }
+      else if(isF){ const fin = R.find.includes(key); c = lc = fin ? COL.ans : COL.dstD; fill = fin ? COL.ansF : COL.dstF; lab = A.show === "x" ? `${A.name} = ${vs(A.val)}°` : vs(A.val) + "°"; }
+      const near = Math.min(dist(V, pa), dist(V, pb)), fsL = u * .96;
+      /* where "x = 30°" has no room, its value is enough: it is green, and the working says x */
+      if(A.show === "x" && isF && (txW(lab, fsL, "mt") / 2 + fsL * .45) / Math.sin(Math.min(90, A.val / 2) * Math.PI / 180) > near * .62) lab = vs(A.val) + "°";
+      arcSp(sp, "g" + key, V, pa, pb, { r:Math.min(u * 1.6, near * .3), c, fill, lab:HIDE("v:" + key, lab), lc, sw:isC ? 3.2 : 2.4, fs:u * (lab.length === 1 ? 1.1 : .96), bo:uses.has(key) ? 1 : 0 });
+    });
+    /* lengths */
+    Object.keys(fig.len).forEach(key => {
+      const L = fig.len[key], ci = idx[key], isF = ci != null && found[ci], isC = ci != null && ci === cur && ask;
+      if(L.hideAt != null && on(L.hideAt)) return;
+      if(L.show === "find" ? !(isF || isC || (L.dims && on(L.at))) : !on(L.at)) return;
+      const val = (isInt(L.val * 1) ? vs(L.val) : "≈ " + fx(L.val, 2)) + " " + L.u;
+      let h = val, c = COL.ink, full = L.whole ? L.a + L.b + " " : "";
+      if(L.txt){ h = isF ? L.txt : "?"; if(L.txt2 && atS(k, "s" + (ch.length - 1))) h = L.txt2; c = isF ? COL.dstD : COL.unk; }
+      else if(L.show === "x" && !isF){ h = L.name; c = COL.unk; }
+      else if(isC){ h = "?"; c = COL.unk; }
+      else if(L.show !== "given" && (isF || L.dims)){ const fin = R.find.includes(key); c = fin ? COL.ans : COL.dstD; if(L.show === "x" && !L.whole && L.name.length === 1) h = `${L.name} ${isInt(L.val) ? "= " : ""}${val}`; }
+      h = HIDE("v:" + key, L.whole ? full + (h[0] === "≈" ? "" : "= ") + h : h);
+      const it = L.show === "x" && !isF && !L.whole;
+      if(L.dims){ const s = L.dims * r * F.s; sp.push(dimSp("ln" + key, Q[L.a], Q[L.b], [s, 0], h, c, { fs:u * (it ? 1.15 : .96), beside:L.beside }));
+        [Q[L.a], Q[L.b]].forEach((p0, j) => sp.push(lnS("lx" + key + j, p0, add2(p0, [s, 0]), COL.soft, { sw:1.4, dash:"3 5", z:0 }))); if(ch[cur] && ch[cur].turn) sp.slice(-3).forEach(x => { x.fi = [.88, 1]; }); return; }
+      sp.push(sLab("ln" + key, Q[L.a], Q[L.b], L.away === "+" ? add2(mid(Q[L.a], Q[L.b]), [0, -50]) : L.away === "in" ? sub2(mul2(mid(Q[L.a], Q[L.b]), 2), Os) : Q[L.away], h, { fs:u * (it ? 1.15 : .96), pri:L.whole ? 3.5 : 4, c, whole:L.near ? true : L.whole ? { O:Os, r:r * F.s } : null, bo:uses.has(key) ? 1 : 0 }));
+    });
+    return sp;
+  }
+  function sceneRaw(k){
+    const q = S.q; if(!q) return [];
+    G.lv = null;
+    return q.kind === "use" ? scU(k) : [null, sc1, sc2, sc3, sc4, sc5][q.tab](k);
+  }
+
+  /* ---------------- the question card's figure ---------------- */
+  function cardSVG(){
+    const keep = Object.assign({}, G), q = S.q;
+    if(q.tab === 1 && q.kind === "name") return "";
+    const W = 440, H = 236;
+    Object.assign(G, { W, H, u:14.5, wide:false, card:true, e:1 });
+    let out = "";
+    try {
+      const sp = sceneAt(0), L = [[], [], [], [], []];
+      sp.forEach(s => { if(s.t === "hdl") return; const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+      out = L.map(a => a.join("")).join("");
+    } catch(e){ out = ""; }
+    Object.assign(G, keep); G.card = false;
+    return out ? `<svg class="qFig" viewBox="0 0 ${W} ${H}" aria-hidden="true">${out}</svg>` : "";
+  }
+  const sceneAt = k => declutter(sceneRaw(k));
+
+  /* ---------------- room for what sits beside the picture ----------------
+     A circle is as wide as it is tall, so on a wide board everything that is said or asked goes in a column on its right, and
+     the circle has the whole height. The column is there for every step of the question, so the circle never moves or changes
+     size. On a narrow board the questions and statements are a strip along the top, a live card sits underneath, and the picture
+     makes room for them. */
+  let topSig = "", topHs = [];
+  function topRes(k){
+    const sig = [qKey, Math.round(G.W), G.u.toFixed(2), G.wide, ST.length].join("|");
+    if(sig !== topSig){
+      topSig = sig;
+      const el = document.createElement("div"); el.className = "ov"; el.style.cssText = `visibility:hidden;left:0;top:0;width:${(G.W - 16).toFixed(0)}px;`; $("bOv").appendChild(el);
+      topHs = ST.map((s, i) => { const o = ovFor(i).find(x => x.place === "top"); if(!o) return 0; el.innerHTML = o.html; return el.offsetHeight + G.u * .75; });
+      el.remove();
+    }
+    return topHs[k] || 0;
+  }
+  function resFor(k){
+    return { top:0, right:0, bot:0 };
+    if(G.wide){ r.right = G.cw + G.u * .4; return r; }
+    const side = ovFor(k).find(o => o.place === "side");
+    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 8; }
+    else r.top = topRes(k);
+    return r;
+  }
+
+  /* ---------------- labels never collide ----------------
+     Each label has places it may go (alts); the first free one is taken, and remembered (ci). While a step plays, a label
+     glides from the place it had to the place it will have, both worked out for where the point is now. */
+  const HOLD = new Map();
+  const cand = (s, i) => i > 0 && s.alts && s.alts[i - 1] ? s.alts[i - 1] : { x:s.x0 == null ? s.x : s.x0, y:s.y0 == null ? s.y : s.y0 };
+  function boxOf(s){
+    const fs = s.fs || G.u, w = txW(s.h || "", fs, s.cls || "mt"), x = clamp(s.x, w / 2 + 3, Math.max(w / 2 + 3, G.W - w / 2 - 3)), y = clamp(s.y, fs * .9, G.H - fs * .3), p = s.bo ? fs * .22 : 0;
+    return { x, y, x0:x - w / 2 - p, x1:x + w / 2 + p, y0:y - fs * .76 - p * .5, y1:y + fs * .16 + p * .5 };
+  }
+  const hitB = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+  /* does the circle, or an interval, run through a label? */
+  function onRim(c, b){
+    const nx = clamp(c.x, b.x0, b.x1) - c.x, ny = clamp(c.y, b.y0, b.y1) - c.y, fx1 = Math.max(Math.abs(b.x0 - c.x), Math.abs(b.x1 - c.x)), fy1 = Math.max(Math.abs(b.y0 - c.y), Math.abs(b.y1 - c.y));
+    return Math.hypot(nx, ny) < c.r && Math.hypot(fx1, fy1) > c.r;
+  }
+  function onLine(l, b){
+    let t0 = 0, t1 = 1; const dx = l.x2 - l.x1, dy = l.y2 - l.y1, m = 2;
+    for(const [d, p, lo, hi] of [[dx, l.x1, b.x0 + m, b.x1 - m], [dy, l.y1, b.y0 + m, b.y1 - m]]){
+      if(Math.abs(d) < 1e-9){ if(p < lo || p > hi) return false; continue; }
+      let a = (lo - p) / d, c = (hi - p) / d; if(a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c); if(t0 > t1) return false;
+    }
+    return true;
+  }
+  /* where a measuring line's number goes: in a gap in the line, or beside it when the line is short (or it is asked to) */
+  function dimAt(s){
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, fs = s.fs, w = txW(s.h || "", fs, "mt"), gap = Math.abs(ux) * w / 2 + Math.abs(uy) * fs * .55 + fs * .2;
+    const fits = !s.beside && L > gap * 2 + 8, mx = (s.x1 + s.x2) / 2;
+    return { fits, gap, x:fits ? mx : mx + Math.abs(uy) * (w / 2 + fs * .5), y:(s.y1 + s.y2) / 2 + fs * .34 };
+  }
+  function declutter(sp){
+    const placed = [], curves = [], lines = [];
+    sp.forEach(s => {
+      const o = s.o == null ? 1 : s.o; if(o < .3) return;
+      if(s.t === "cir" && s.sw >= 2.6 && !s.dash) curves.push(s);
+      if((s.t === "ln" && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u * 1.5 || s.t === "lin") && o > .5) lines.push(s);
+      if(s.t === "dim") { const d = dimAt(s); placed.push(boxOf({ x:d.x, y:d.y, h:s.h, fs:s.fs })); }
+      if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
+    });
+    const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && isLive(S.step);
+    T.sort((a, b) => (b.pri == null ? 3 : b.pri) - (a.pri == null ? 3 : a.pri));
+    T.forEach(s => {
+      s.x0 = s.x; s.y0 = s.y;
+      const n = 1 + (s.alts ? s.alts.length : 0), order = [...Array(n).keys()], hold = live ? HOLD.get(s.k) : null;
+      if(hold > 0 && hold < n){ order.splice(hold, 1); order.unshift(hold); }
+      let best = order[0], bs = 1e9;
+      for(const i of order){
+        const c = cand(s, i), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bo:s.bo }), off = Math.abs(b.x - c.x) + Math.abs(b.y - c.y);
+        let score = off * .5 + (c.pen || 0); if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 60; placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
+        curves.forEach(q => { if(onRim(q, b)) score += 22; }); lines.forEach(q => { if(onLine(q, b)) score += 14; });
+        if(score < bs - 1e-6){ bs = score; best = i; }
+        if(score < 1) break;
+      }
+      const c = cand(s, best), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bo:s.bo });
+      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b);
+      if(live) HOLD.set(s.k, best);
+    });
+    return sp;
+  }
+
+  /* ---------------- blending ---------------- */
+  const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const isHex = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
+  const mixC = (a, b, e) => { if(a === b || !isHex(a) || !isHex(b)) return b; const p = hex3(a), q = hex3(b); return "#" + p.map((v, i) => Math.round(lerp(v, q[i], e)).toString(16).padStart(2, "0")).join(""); };
+  /* a sprite may say when it fades in (fi) or out (fo): what moves must be seen from the start of the move.
+     A = the step before, at rest; B = this step, at rest (for where its labels go); L = this step as it is now */
+  function blend(A, B, L, e){
+    const out = [], mA = new Map(), mB = new Map(), mL = new Set(L.map(s => s.k));
+    A.forEach(s => mA.set(s.k, s)); B.forEach(s => mB.set(s.k, s));
+    const fin = seg(e, .35, .95), fout = 1 - seg(e, 0, .4), O = s => s.o == null ? 1 : s.o;
+    A.forEach(a => { if(!mL.has(a.k)) out.push(Object.assign({}, a, { o:O(a) * (a.fo ? 1 - seg(e, a.fo[0], a.fo[1]) : fout) })); });
+    L.forEach(l => {
+      const a = mA.get(l.k), b = mB.get(l.k), m = Object.assign({}, l);
+      if(l.t === "tx" && l.h){
+        const ib = b && b.ci != null ? b.ci : a && a.ci != null ? a.ci : 0, ia = a && a.t === "tx" && a.ci != null ? a.ci : ib, p = cand(l, ia), q = cand(l, ib), bx = boxOf({ x:lerp(p.x, q.x, e), y:lerp(p.y, q.y, e), h:l.h, fs:l.fs, cls:l.cls });
+        m.x = bx.x; m.y = bx.y;
+      }
+      if(!a || a.t !== l.t || (a.pts && l.pts && a.pts.length !== l.pts.length)){
+        if(a) out.push(Object.assign({}, a, { o:O(a) * fout }));
+        m.o = O(l) * (l.fi ? seg(e, l.fi[0], l.fi[1]) : fin); out.push(m); return;
+      }
+      m.o = lerp(O(a), O(l), e);
+      if(a.c) m.c = mixC(a.c, l.c, e);
+      if(typeof a.sw === "number" && typeof l.sw === "number") m.sw = lerp(a.sw, l.sw, e);
+      if(a.bo != null || l.bo != null) m.bo = lerp(a.bo || 0, l.bo || 0, e);
+      if(a.fs && l.fs) m.fs = lerp(a.fs, l.fs, e);
+      if(typeof l.h === "string" && a.h !== l.h && !l.cnt){ m.h2 = a.h; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  function frame(){
+    const k = S.step; G.e = 1;
+    if(k === 0 || S.pr >= 1) return sceneAt(k);
+    const e = ease(S.pr), A = sceneAt(k - 1), B = sceneAt(k);
+    G.e = e; const L = sceneRaw(k); G.e = 1;
+    return blend(A, B, L, e);
+  }
+
+  /* ---------------- drawing ---------------- */
+  const f1 = v => v.toFixed(1);
+  /* a label with a square root in it: the root is drawn (a tick and a bar), the rest set around it */
+  function radText(x, y, src, fs, a, c, op, halo){
+    const m0 = String(src).match(CODE), col = m0 ? CC[src[1]] : c, s = plain(src);
+    const parts = [], re = /√([\d\u202F.]+)/g; let m, last = 0;
+    while((m = re.exec(s))){ if(m.index > last) parts.push({ t:s.slice(last, m.index) }); parts.push({ r:m[1] }); last = re.lastIndex; }
+    if(last < s.length) parts.push({ t:s.slice(last) });
+    const tick = fs * .52, wid = parts.map(p => p.r ? tick + txW(p.r, fs, "mt") + fs * .08 : txW(p.t, fs, "mt")), total = wid.reduce((u, v) => u + v, 0);
+    let x0 = a === "start" ? x : a === "end" ? x - total : x - total / 2;
+    x0 = clamp(x0, 3, G.W - total - 3);
+    const yb = y, yt = yb - fs * .86;
+    let h = `<g opacity="${op.toFixed(3)}">`;
+    parts.forEach((p, i) => {
+      if(p.r){
+        const xs = x0, xe = x0 + wid[i];
+        const d = `M${f1(xs)} ${f1(yb - fs * .36)} L${f1(xs + fs * .11)} ${f1(yb - fs * .43)} L${f1(xs + fs * .26)} ${f1(yb + fs * .04)} L${f1(xs + tick - fs * .04)} ${f1(yt)} L${f1(xe)} ${f1(yt)}`;
+        if(halo) h += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${f1(fs * .3)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        h += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f1(Math.max(1.3, fs * .075))}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        h += `<text x="${f1(xs + tick)}" y="${f1(yb)}" font-size="${fs.toFixed(1)}" text-anchor="start" class="mt${halo ? " halo" : ""}" fill="${col}">${esc(p.r)}</text>`;
+      } else if(p.t.trim()) h += `<text x="${f1(x0)}" y="${f1(yb)}" font-size="${fs.toFixed(1)}" text-anchor="start" class="mt${halo ? " halo" : ""}" fill="${col}" xml:space="preserve">${esc(p.t)}</text>`;
+      x0 += wid[i];
+    });
+    return h + `</g>`;
+  }
+  function oneText(x, y, h, fs, a, cls, c, op, halo, rot, rx, ry){
+    if(/√/.test(h) && !rot) return radText(x, y, h, fs, a, c, op, halo);
+    const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(rx)} ${f1(ry)})"` : "";
+    return `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}"${tr}>${tsp(h)}</text>`;
+  }
+  const dashA = s => s.dash ? ` stroke-dasharray="${s.dash}"` : "";
+  /* drawn in pieces of at most 115°: one long arc between two close points would be thrown off centre by the rounding */
+  function arcPath(s, close){
+    const d = s.a2 - s.a1; if(Math.abs(d) < .002) return "";
+    const at = a => f1(s.x + s.r * Math.cos(a)) + " " + f1(s.y + s.r * Math.sin(a)), n = Math.ceil(Math.abs(d) / 2);
+    let A = ""; for(let i = 1; i <= n; i++) A += ` A${f1(s.r)} ${f1(s.r)} 0 0 ${d > 0 ? 1 : 0} ${at(s.a1 + d * i / n)}`;
+    return close === "pie" ? `M${f1(s.x)} ${f1(s.y)} L${at(s.a1)}${A} Z` : `M${at(s.a1)}${A}${close ? " Z" : ""}`;
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u, op = `opacity="${o.toFixed(3)}"`;
+    switch(s.t){
+      case "pg": return !s.pts || s.pts.length < 3 ? "" : `<polygon points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${s.fill}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linejoin="round"${dashA(s)} ${op}/>`;
+      case "cir": return s.r > 0 && s.r < 1e5 ? `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || "none"}" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}"${dashA(s)} ${op}/>` : "";
+      case "ln": return `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="round"${dashA(s)} ${op}/>`;
+      case "lin": {
+        const L = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if(L < 4) return "";
+        const d = [(s.x2 - s.x1) / L, (s.y2 - s.y1) / L], n = [-d[1], d[0]], hl = u * .52, w = hl * .42;
+        const tip = (x, y, g) => `<path d="M${f1(x)} ${f1(y)}L${f1(x - g * d[0] * hl + n[0] * w)} ${f1(y - g * d[1] * hl + n[1] * w)}L${f1(x - g * d[0] * hl - n[0] * w)} ${f1(y - g * d[1] * hl - n[1] * w)}Z" fill="${s.c}"/>`;
+        return `<g ${op}><line x1="${f1(s.x1 + d[0] * hl * .8)}" y1="${f1(s.y1 + d[1] * hl * .8)}" x2="${f1(s.x2 - d[0] * hl * .8)}" y2="${f1(s.y2 - d[1] * hl * .8)}" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}"${dashA(s)}/>${tip(s.x2, s.y2, 1)}${tip(s.x1, s.y1, -1)}</g>`;
+      }
+      case "dot": return `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.c}" stroke="#fff" stroke-width="1.6" ${op}/>`;
+      case "ra": { const p = [s.x + s.ux * s.s, s.y + s.uy * s.s], q = [p[0] + s.vx * s.s, p[1] + s.vy * s.s], w = [s.x + s.vx * s.s, s.y + s.vy * s.s];
+        return `<path d="M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])} L${f1(w[0])} ${f1(w[1])}" fill="none" stroke="${s.c || COL.line}" stroke-width="${(s.sw || 1.9).toFixed(2)}" stroke-linejoin="round" ${op}/>`; }
+      case "arc": {
+        const d = arcPath(s); if(!d) return "";
+        return `<g ${op}>${s.fillA ? `<path d="${arcPath(s, "pie")}" fill="${s.fillA}"/>` : ""}${s.c === "none" ? "" : `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${(s.sw || 2.4).toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)}/>`}</g>`;
+      }
+      case "sgm": { const d = arcPath(s, true); return d ? `<path d="${d}" fill="${s.fill}" ${op}/>` : ""; }
+      case "tx": {
+        const fs = s.fs || u, cls = s.cls || "mt", c = s.c || COL.ink;
+        if(!s.h && !s.h2) return "";
+        let bg = "";
+        if(s.bo > .01 && s.h){ const w = txW(s.h, fs, cls) + fs * .5; bg = `<rect x="${f1(s.x - w / 2)}" y="${f1(s.y - fs * .92)}" width="${f1(w)}" height="${f1(fs * 1.24)}" rx="${f1(fs * .3)}" fill="${COL.hi}" opacity="${(o * s.bo).toFixed(3)}"/>`; }
+        if(s.h2 != null && s.mix < 1 && s.h2 !== s.h)
+          return bg + oneText(s.x, s.y, s.h2, fs, "middle", cls, c, o * (1 - seg(s.mix, 0, .5)), !(s.bo > .5)) + oneText(s.x, s.y, s.h || "", fs, "middle", cls, c, o * seg(s.mix, .5, 1), !(s.bo > .5));
+        { const t = oneText(s.x, s.y, s.h, fs, "middle", cls, c, o, !(s.bo > .5)); return bg + (cls === "mt" ? italP(t) : t); }
+      }
+      case "dim": {
+        const t = u * .32, dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy); if(L < 4) return "";
+        const ux = dx / L, uy = dy / L, mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, fs = s.fs, D = dimAt(s), gap = D.gap, fits = D.fits;
+        let h = `<path d="M${f1(s.x1 - s.nx * t)} ${f1(s.y1 - s.ny * t)} L${f1(s.x1 + s.nx * t)} ${f1(s.y1 + s.ny * t)} M${f1(s.x2 - s.nx * t)} ${f1(s.y2 - s.ny * t)} L${f1(s.x2 + s.nx * t)} ${f1(s.y2 + s.ny * t)}`;
+        h += fits ? ` M${f1(s.x1)} ${f1(s.y1)} L${f1(mx - ux * gap)} ${f1(my - uy * gap)} M${f1(mx + ux * gap)} ${f1(my + uy * gap)} L${f1(s.x2)} ${f1(s.y2)}"/>` : ` M${f1(s.x1)} ${f1(s.y1)} L${f1(s.x2)} ${f1(s.y2)}"/>`;
+        return `<g ${op} stroke="${s.c}" stroke-width="1.8" fill="none">${h}</g>` + italP(oneText(D.x, D.y, s.h, fs, "middle", "mt", s.c, o, true));
+      }
+      case "hdl": return `<g ${op}><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".16"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
+      case "raw": return `<g ${op}>${s.svg}</g>`;
+    }
+    return "";
+  }
+  let lastSvg = "";
+  function renderBoard(){
+    const sp = frame(), L = [[], [], [], [], []];
+    sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    const out = L.map(a => a.join("")).join("");
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.handles = sp.filter(s => s.t === "hdl" && s.o > .5).map(s => ({ k:s.k, x:s.x, y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board ---------------- */
+  /* a pronumeral in a label on the board is italic, as it is in the working */
+  const italP = h => h.replace(/>([^<>]+)</g, (m, t) => ">" + t.replace(/(^|[^A-Za-z&;#])([a-ln-z])(?![A-Za-z;])/g, '$1<tspan font-style="italic">$2</tspan>') + "<");
+  const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
+  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+  /* something to say: in the column on a wide board, or along the top on a narrow one */
+  const sayIt = (key, head, body) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, "sayC") } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
+  function ovFor(k){
+    const st = ST[k], out = [];
+    return out;
+    if(st.ask){
+      const v = S.votes[st.id], ok = st.ask.ok, cls = o => v == null ? "" : o === v ? (o === ok ? " ok" : " no") : o === ok ? " ok" : "";
+      const chips = st.ask.opts.map(([o, t]) => chip("vote", o, t, cls(o))).join("");
+      out.push(sayIt("ask", st.ask.q, G.wide ? `<div class="askL${st.ask.opts.every(o => o[1].length < 7) ? " two" : ""}">${chips}</div>` : chips));
+    }
+    else if(st.id === "given") out.push(sayIt("task", "", `<div class="taskW">${NB(S.R.words)}</div><div class="taskA">${S.R.ask}</div>`));
+    else if(st.side) out.push({ key:"side", place:"side", html:cardWrap(st.side()) });
+    else if(st.say) out.push(sayIt("say", "", `<div class="${st.say.big ? "sayB stmt" : "sayT"}">${st.say.big || st.say.t}</div>`));
+    return out;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv"), u = G.u, want = [], prog = k === 0 ? 0 : S.pr >= 1 ? 1 : ease(S.pr);
+    const now = ovFor(k), was = S.pr < 1 && k > 0 ? ovFor(k - 1) : [];
+    now.forEach(o => { const w = was.find(x => x.key === o.key && x.html === o.html); want.push([o, w ? 1 : seg(prog, .35, 1), o.key]); });
+    /* the one before fades out under its own key, so its words don't change while it goes */
+    was.forEach(o => { if(!now.some(x => x.key === o.key && x.html === o.html)) want.push([o, 1 - seg(prog, 0, .35), o.key + "~"]); });
+    const keep = new Set();
+    want.forEach(([o, op, key]) => {
+      keep.add(key);
+      let el = OVS[key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){ el.innerHTML = o.html; el.dataset.sig = o.html; }
+      const style = o.place === "top" ? `left:8px;right:8px;top:${(u * .35).toFixed(0)}px;`
+        : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
+      el.style.cssText = style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+
+  /* ---------------- the cards beside a picture that moves (a circle of radius 10 cm) ---------------- */
+  const cmv = x => `${NUM(fx(x * 10, 1))}<span class="un">cm</span>`;
+  const rowV = (n, v, c) => `<div class="vRow"${c ? ` style="color:${c}"` : ""}><span>${n}</span><span>${v}</span></div>`;
+  const sayV = (t, good) => `<div class="vSay${good ? " good" : ""}">${t}</div>`;
+  const btns = b => `<div class="ovBtns">${b}</div>`;
+  function sideLine(){
+    const L = needLive(), nm = lineName(L.d, 1), h = L.d < 1 ? Math.sqrt(1 - L.d * L.d) : 0;
+    return `<div class="vHead">${{ outside:"Outside the circle", tangent:"A tangent", secant:"A secant", diameter:"Through the centre" }[nm]}</div>` + rowV("Radius", cmv(1), COL.rad) + rowV(PT("OM"), cmv(L.d), COL.dstD) + (h ? rowV(`Chord ${PT("AB")}`, cmv(2 * h), COL.ch) : "") +
+      sayV({ outside:"OM is longer than the radius, so the line misses the circle.", tangent:"OM is a radius: the line touches the circle at one point.", secant:"OM is shorter than the radius, so the line cuts the circle twice.", diameter:"The chord is a diameter: the longest chord." }[nm], nm === "tangent") +
+      btns(chip("line", "tangent", "Tangent") + chip("line", "secant", "Secant") + chip("line", "diameter", "Diameter"));
+  }
+  function sideHalve(){
+    const L = needLive(), A = onC(L.a), B = onC(L.b), M = mid(A, B), d = dist(M, O0), h = dist(A, B) / 2;
+    return `<div class="vHead">Always halved</div>` + rowV("Radius", cmv(1), COL.rad) + rowV(PT("OM"), cmv(d), COL.dstD) + rowV(PT("AM"), cmv(h), COL.ans) + rowV(PT("MB"), cmv(h), COL.ans) + rowV(`Chord ${PT("AB")}`, cmv(2 * h), COL.ch) +
+      sayV(d < 1e-3 ? "AB goes through O: it is a diameter." : "The closer the chord is to O, the longer it is.") + btns(chip("chord", "dia", "Diameter") + chip("chord", "reset", "Start again"));
+  }
+  function sideEqual(){
+    const L = needLive(), c1 = 2 * sinD(L.v1 / 2), c2 = 2 * sinD(L.v2 / 2), d1 = Math.abs(cosD(L.v1 / 2)), d2 = Math.abs(cosD(L.v2 / 2)), same = Math.abs(L.v1 - L.v2) < .05;
+    const t = `<table class="vTab"><tr><th></th><th>${PT("AB")}</th><th>${PT("CD")}</th></tr><tr><td>Chord</td><td>${fx(c1 * 10, 1)}</td><td>${fx(c2 * 10, 1)}</td></tr><tr><td>Angle at ${PT("O")}</td><td>${fx(L.v1, 0)}°</td><td>${fx(L.v2, 0)}°</td></tr><tr><td>From ${PT("O")}</td><td>${fx(d1 * 10, 1)}</td><td>${fx(d2 * 10, 1)}</td></tr></table>`;
+    return `<div class="vHead">${same ? "Equal chords" : "Different chords"}</div>${t}<div class="ovNote">Lengths in cm. The radius is 10 cm.</div>` + sayV(same ? "Equal chords, equal angles, equal distances." : `The longer chord, ${c1 > c2 ? "AB" : "CD"}, is closer to the centre.`, same) +
+      btns(chip("lock", L.lock ? "off" : "on", L.lock ? "Unlock CD" : "Make them equal", L.lock ? "" : " on") + chip("chord", "reset", "Start again"));
+  }
+  function sideTilt(){
+    const L = needLive(), at = Math.abs(L.th - 90) < .35, s = Math.abs(2 * cosD(L.th));
+    return `<div class="vHead">${at ? "A tangent" : "It cuts the circle again"}</div>` + rowV("Angle with OT", `${NUM(fx(L.th, 0))}°`, "#9a3412") + rowV(PT("TS"), at ? "no second point" : cmv(s), COL.ch) +
+      sayV(at ? "Only at 90° does the line touch and not cut." : `At ${fx(L.th, 0)}° it cuts the circle again at S.`, at) + btns(chip("tilt", "90", "Make it 90°") + chip("tilt", "reset", "Start again"));
+  }
+  function sideThree(){
+    const L = needLive(), g = bigAngle(L.P), X = circum(L.P[0], L.P[1], L.P[2]), flat = !X || g.a > 179.2, nm = "ABC"[g.i], a = Math.round(g.a);
+    const kind = flat ? "In a line" : Math.abs(g.a - 90) < .06 ? "Right-angled" : g.a < 90 ? "Acute-angled" : "Obtuse-angled";
+    return `<div class="vHead">${kind}</div>` + (flat ? "" : rowV("Largest angle", `${ANG(nm)} = ${NUM(Math.abs(g.a - 90) >= .06 && a === 90 ? fx(g.a, 1) : a)}°`)) +
+      sayV(flat ? "The bisectors are parallel. No circle goes through all three points." : Math.abs(g.a - 90) < .06 ? `The centre is on the longest side: that side is a diameter.` : g.a < 90 ? "The centre is inside the triangle." : "The centre is outside the triangle.", Math.abs(g.a - 90) < .06) +
+      btns(chip("tri", "acute", "Acute") + chip("tri", "right", "Right angle") + chip("tri", "obtuse", "Obtuse") + chip("tri", "line", "In a line"));
+  }
+  return {
+      reset(){ lastSvg = ""; HOLD.clear(); },
+      get $(){ return $; },
+      get ANG(){ return ANG; },
+      get ANSL(){ return ANSL; },
+      get ANSS(){ return ANSS; },
+      get CA(){ return CA; },
+      get CC(){ return CC; },
+      get CM(){ return CM; },
+      get CODE(){ return CODE; },
+      get COL(){ return COL; },
+      get CONF(){ return CONF; },
+      get D2R(){ return D2R; },
+      get DEFQ(){ return DEFQ; },
+      get DG(){ return DG; },
+      get DRAWQ(){ return DRAWQ; },
+      get EQS(){ return EQS; },
+      get FAMS(){ return FAMS; },
+      get FAM_NAME(){ return FAM_NAME; },
+      get FONTS(){ return FONTS; },
+      get G(){ return G; },
+      get HIDE(){ return HIDE; },
+      get HOLD(){ return HOLD; },
+      get IDX(){ return IDX; },
+      get LV(){ return LV; },
+      get MC(){ return MC; },
+      get MINUS(){ return MINUS; },
+      get NAMEH(){ return NAMEH; },
+      get NAMEIT(){ return NAMEIT; },
+      get NB(){ return NB; },
+      get NUM(){ return NUM; },
+      get O0(){ return O0; },
+      get OVS(){ return OVS; },
+      get PARTS(){ return PARTS; },
+      get PNAME(){ return PNAME; },
+      get PT(){ return PT; },
+      get RAD(){ return RAD; },
+      get RCOL(){ return RCOL; },
+      get RS(){ return RS; },
+      get S(){ return S; },
+      get SENT(){ return SENT; },
+      get SQ(){ return SQ; },
+      get ST(){ return ST; },
+      get T5(){ return T5; },
+      get TABS(){ return TABS; },
+      get TEAL(){ return TEAL; },
+      get TESTS(){ return TESTS; },
+      get TH(){ return TH; },
+      get TRI(){ return TRI; },
+      get TRIPLES(){ return TRIPLES; },
+      get TW(){ return TW; },
+      get UN(){ return UN; },
+      get USE(){ return USE; },
+      get WHY(){ return WHY; },
+      get WL(){ return WL; },
+      get acosD(){ return acosD; },
+      get add2(){ return add2; },
+      get angN(){ return angN; },
+      get anglesOf(){ return anglesOf; },
+      get arcC(){ return arcC; },
+      get arcPath(){ return arcPath; },
+      get arcSp(){ return arcSp; },
+      get atS(){ return atS; },
+      get bigAngle(){ return bigAngle; },
+      get bisS(){ return bisS; },
+      get blend(){ return blend; },
+      get boxC(){ return boxC; },
+      get boxFor(){ return boxFor; },
+      get boxOf(){ return boxOf; },
+      get btns(){ return btns; },
+      get buildSteps(){ return buildSteps; },
+      get cam(){ return cam; },
+      get camAt(){ return camAt; },
+      get cand(){ return cand; },
+      get cap(){ return cap; },
+      get cardSVG(){ return cardSVG; },
+      get cardWrap(){ return cardWrap; },
+      get cenOf(){ return cenOf; },
+      get chevS(){ return chevS; },
+      get chip(){ return chip; },
+      get chordPts(){ return chordPts; },
+      get cirS(){ return cirS; },
+      get circum(){ return circum; },
+      get clamp(){ return clamp; },
+      get clashR(){ return clashR; },
+      get clearN(){ return clearN; },
+      get cmv(){ return cmv; },
+      get cosD(){ return cosD; },
+      get cross2(){ return cross2; },
+      get dashA(){ return dashA; },
+      get declutter(){ return declutter; },
+      get derive(){ return derive; },
+      get dimAt(){ return dimAt; },
+      get dimSp(){ return dimSp; },
+      get dirV(){ return dirV; },
+      get dist(){ return dist; },
+      get dot2(){ return dot2; },
+      get dotS(){ return dotS; },
+      get drawSt(){ return drawSt; },
+      get ease(){ return ease; },
+      get eqPts(){ return eqPts; },
+      get esc(){ return esc; },
+      get f1(){ return f1; },
+      get figArch(){ return figArch; },
+      get figEq(){ return figEq; },
+      get figEqDist(){ return figEqDist; },
+      get figHalf(){ return figHalf; },
+      get figInscribed(){ return figInscribed; },
+      get figPar(){ return figPar; },
+      get figPipe(){ return figPipe; },
+      get figTan(){ return figTan; },
+      get figTanAng(){ return figTanAng; },
+      get fitTo(){ return fitTo; },
+      get footOf(){ return footOf; },
+      get frame(){ return frame; },
+      get fx(){ return fx; },
+      get hdg(){ return hdg; },
+      get hdlS(){ return hdlS; },
+      get hex3(){ return hex3; },
+      get hitB(){ return hitB; },
+      get isHex(){ return isHex; },
+      get isInt(){ return isInt; },
+      get isLive(){ return isLive; },
+      get isS(){ return isS; },
+      get isSq(){ return isSq; },
+      get italP(){ return italP; },
+      get lastStep(){ return lastStep; },
+      get lastSvg(){ return lastSvg; },
+      get layoutBoard(){ return layoutBoard; },
+      get lerp(){ return lerp; },
+      get lerp2(){ return lerp2; },
+      get lineGeo(){ return lineGeo; },
+      get lineName(){ return lineName; },
+      get lineS(){ return lineS; },
+      get lineScene(){ return lineScene; },
+      get lnS(){ return lnS; },
+      get make5(){ return make5; },
+      get makeQ(){ return makeQ; },
+      get makeUse(){ return makeUse; },
+      get mid(){ return mid; },
+      get mixC(){ return mixC; },
+      get mixV(){ return mixV; },
+      get mkF(){ return mkF; },
+      get mul2(){ return mul2; },
+      get needLive(){ return needLive; },
+      get norm(){ return norm; },
+      get okQ(){ return okQ; },
+      get onC(){ return onC; },
+      get onLine(){ return onLine; },
+      get onRim(){ return onRim; },
+      get oneText(){ return oneText; },
+      get otherPt(){ return otherPt; },
+      get outN(){ return outN; },
+      get ovFor(){ return ovFor; },
+      get pgS(){ return pgS; },
+      get pick(){ return pick; },
+      get plain(){ return plain; },
+      get pose1(){ return pose1; },
+      get pose2(){ return pose2; },
+      get pose3(){ return pose3; },
+      get pose4(){ return pose4; },
+      get pose5(){ return pose5; },
+      get poseNow(){ return poseNow; },
+      get proveQ(){ return proveQ; },
+      get ptL(){ return ptL; },
+      get pythHyp(){ return pythHyp; },
+      get pythLeg(){ return pythLeg; },
+      get qSig(){ return qSig; },
+      get raSp(){ return raSp; },
+      get radText(){ return radText; },
+      get reasonText(){ return reasonText; },
+      get reduceMotion(){ return reduceMotion; },
+      get renderBoard(){ return renderBoard; },
+      get renderOverlay(){ return renderOverlay; },
+      get renderSprite(){ return renderSprite; },
+      get resFor(){ return resFor; },
+      get rnd(){ return rnd; },
+      get roomDir(){ return roomDir; },
+      get rootH(){ return rootH; },
+      get rootT(){ return rootT; },
+      get rotP(){ return rotP; },
+      get rowV(){ return rowV; },
+      get rsnTop(){ return rsnTop; },
+      get sArea(){ return sArea; },
+      get sLab(){ return sLab; },
+      get save(){ return save; },
+      get sayIt(){ return sayIt; },
+      get sayV(){ return sayV; },
+      get sc1(){ return sc1; },
+      get sc2(){ return sc2; },
+      get sc3(){ return sc3; },
+      get sc4(){ return sc4; },
+      get sc5(){ return sc5; },
+      get scName(){ return scName; },
+      get scU(){ return scU; },
+      get sceneAt(){ return sceneAt; },
+      get sceneRaw(){ return sceneRaw; },
+      get seg(){ return seg; },
+      get setTab(){ return setTab; },
+      get sgmC(){ return sgmC; },
+      get shardEdge(){ return shardEdge; },
+      get shuffle(){ return shuffle; },
+      get sideEqual(){ return sideEqual; },
+      get sideHalve(){ return sideHalve; },
+      get sideLine(){ return sideLine; },
+      get sideThree(){ return sideThree; },
+      get sideTilt(){ return sideTilt; },
+      get sinD(){ return sinD; },
+      get stepsEqual(){ return stepsEqual; },
+      get stepsHalve(){ return stepsHalve; },
+      get stepsName(){ return stepsName; },
+      get stepsTangent(){ return stepsTangent; },
+      get stepsThree(){ return stepsThree; },
+      get stepsTour(){ return stepsTour; },
+      get stepsUse(){ return stepsUse; },
+      get sub2(){ return sub2; },
+      get tankSvg(){ return tankSvg; },
+      get tentSvg(){ return tentSvg; },
+      get tickS(){ return tickS; },
+      get tipOf(){ return tipOf; },
+      get topHs(){ return topHs; },
+      get topRes(){ return topRes; },
+      get topSig(){ return topSig; },
+      get trip(){ return trip; },
+      get tsp(){ return tsp; },
+      get txS(){ return txS; },
+      get txW(){ return txW; },
+      get visLen(){ return visLen; },
+      get vs(){ return vs; },
+      get wordS(){ return wordS; },
+      get worldOf(){ return worldOf; },
+      get wrongRs(){ return wrongRs; }
+  };
+})(HOOK);
+
+/* @WS@ (the worksheets' banks start here) */
+const r10 = x => Math.round(x * 1e9) / 1e9;
+const rd = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f; };
+const vsN = x => { const r = Math.round(x * 100) / 100; return String(r).replace("-", "−"); };
+/* a number as written: no trailing zeros, a real minus */
+const V = x => String(r10(x)).replace("-", "−");
+const MINUS = "−";
+const UNIT = u => u ? `<span class="unitS">${u}</span>` : "";
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+const distinct = a => { const seen = new Set(); return a.filter(x => { const k = String(x).replace(/<[^>]+>/g, ""); if(seen.has(k)) return false; seen.add(k); return true; }); };
+const NAMESP = ["Sam", "Mia", "Leo", "Ava", "Kai", "Zara", "Noah", "Isla", "Ravi", "Hana", "Tom", "Lily", "Jack", "Priya"];
+const gcdN = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+/* maths as HTML: letters in italics, a fraction stacked */
+const XV = `<i class="mv cUnk">x</i>`;
+const KV = `<i class="mv cK">k</i>`;
+const LT = (l, cls) => `<i class="mv${cls ? " " + cls : ""}">${l}</i>`;
+const FRH = (n, d) => `<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+const M = s => `<span class="eq">${s}</span>`;
+const PTN = s => `<span class="ptN">${s}</span>`;               /* a point's name: upright capitals, as on the board */
+const TRI = s => `<span class="nw">△${PTN(s)}</span>`;
+const ANGN = s => `<span class="nw">∠${PTN(s)}</span>`;
+const SIDEN = s => `<span class="nw">${PTN(s)}</span>`;
+const DEG = v => `${vsN(v)}°`;
+/* a name in a question: x, y, a, b in italics (pink), ∠ABC upright */
+const NAMEQ = nm => /^[a-z]$/.test(nm) ? LT(nm, "cUnk") : nm.startsWith("∠") ? ANGN(nm.slice(1)) : nm;
+/* a scale factor as written: a whole number, a terminating decimal (1.5), or a fraction (4/3); a reduction as a fraction (½) */
+const terminD = d => { d = Math.round(d); while(d % 2 === 0) d /= 2; while(d % 5 === 0) d /= 5; return d === 1; };
+const kHTML = k => k.d === 1 ? String(k.n) : terminD(k.d) && k.v > 1 ? vsN(k.v) : FRH(k.n, k.d);
+const kPlain = k => k.d === 1 ? String(k.n) : terminD(k.d) && k.v > 1 ? vsN(k.v) : `${k.n}/${k.d}`;
+const KS = k => `<span class="cK">${kHTML(k)}</span>`;
+const andJ = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+/* =====================================================================
+   THE TOOLS' OWN PICTURES, DRAWN SMALL: a tool's board for a question
+   at one step (as its question card does), so the picture on the card
+   is the picture the model starts from. Each engine has one state; every
+   picture is drawn when a paper is made, before any model is loaded, and
+   the state is put back afterwards. ePic.geo = where the circle is in
+   the last picture (for the arcs a student can click).
+   ===================================================================== */
+let picDirty = false;
+const TRANSIENT = ["live", "go", "drag", "tw"];
+function ePic(key, mq, R, stepId, o){
+  o = o || {};
+  const E0 = ENG[key]; if(!E0) return "";
+  const S = E0.S, G = E0.G;
+  const keepG = Object.assign({}, G), keepSet = Object.assign({}, S.set), keep = {};
+  Object.keys(S).forEach(k => { if(k !== "set") keep[k] = S[k]; });
+  Object.assign(S.set, { pred:false, why:false });
+  S.q = mq; S.R = R || E0.derive(mq);
+  TRANSIENT.forEach(k => { if(k in S) S[k] = null; });
+  if("votes" in S) S.votes = {};
+  const W = o.W || 460, H = o.H || 270;
+  /* o.maskV: values this picture hides (a found angle shown as ?), as if it were the model before checking */
+  const keepMQ = MQ; MQ = o.maskV ? { settled:false, maskV:o.maskV } : null;
+  let out = "", geo = null;
+  try{
+    E0.buildSteps();
+    const k = E0.IDX[stepId || "card"] != null ? E0.IDX[stepId || "card"] : 0;
+    Object.assign(G, { W, H, u:o.u || 14, wide:false, card:true, e:1 });
+    S.step = k; S.pr = 1;
+    const sp = E0.sceneAt(k), L = [[], [], [], [], []];
+    ePic.sp = sp;
+    sp.forEach(s => { if(s.t === "cir" && s.k === "c") geo = { x:s.x, y:s.y, r:s.r }; if(s.t === "hdl") return; if(o.skip && o.skip(s)) return; const h = E0.renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    out = L.map(a => a.join("")).join("");
+  } catch(e){ if(window.__CAQ_DEBUG__) console.error(e); out = ""; }
+  MQ = keepMQ;
+  Object.keys(G).forEach(k => { if(!(k in keepG)) delete G[k]; }); Object.assign(G, keepG); G.card = false;
+  Object.keys(S.set).forEach(k => delete S.set[k]); Object.assign(S.set, keepSet);
+  Object.keys(S).forEach(k => { if(k !== "set" && !(k in keep)) delete S[k]; }); Object.assign(S, keep);
+  picDirty = true;
+  if(!out) return "";
+  /* trimmed to its ink */
+  let vb = [0, 0, W, H];
+  if(o.trim !== false && typeof document !== "undefined" && document.body){
+    try{
+      const host = document.createElement("div");
+      host.style.cssText = "position:absolute;left:-9999px;top:0;width:" + W + "px;height:" + H + "px;visibility:hidden;pointer-events:none";
+      host.innerHTML = `<svg class="pcPic ePic" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${out}</svg>`;
+      document.body.appendChild(host);
+      const bb = host.firstChild.getBBox();
+      host.remove();
+      if(bb && bb.width > 20 && bb.height > 20){ const m = o.pad == null ? 8 : o.pad, x0 = Math.max(-20, bb.x - m), y0 = Math.max(-20, bb.y - m); vb = [x0, y0, Math.min(W + 20, bb.x + bb.width + m) - x0, Math.min(H + 20, bb.y + bb.height + m) - y0].map(v => Math.round(v * 10) / 10); }
+    } catch(e){}
+  }
+  ePic.geo = geo ? Object.assign({ vb }, geo) : null;
+  return `<svg class="pcPic ePic e${key}" viewBox="${vb.join(" ")}" data-vw="${vb[2]}" data-vh="${vb[3]}" role="img" aria-label="${esc(o.aria || "The circle for this question")}">${out}${o.over ? o.over(ePic.geo) : ""}</svg>`;
+}
+
+/* =====================================================================
+   READING A TYPED NUMBER — spaces, a comma or a narrow space for
+   thousands, an ≈ or = in front, a unit after and a real minus are all
+   fine; a scale factor can be a fraction (3/2), a mixed number (1 1/2,
+   1½) or a decimal; a scale can be typed as 1 : 200 or just 200.
+   ===================================================================== */
+const CLEAN_MINUS = /[−–—]/g;
+const VULG = { "½":[1, 2], "⅓":[1, 3], "⅔":[2, 3], "¼":[1, 4], "¾":[3, 4], "⅕":[1, 5], "⅖":[2, 5], "⅗":[3, 5], "⅘":[4, 5], "⅙":[1, 6], "⅚":[5, 6], "⅛":[1, 8], "⅜":[3, 8], "⅝":[5, 8], "⅞":[7, 8] };
+const dpOfStr = s => { const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
+const UNIT_RE = /(?:cm²|m²|mm²|km²|cm³|m³|cm2|m2|cm3|m3|km2|cm|mm|km|kL|mL|ml|L|kg|g|m|metres?|meters?|centimetres?|kilometres?|litres?|grams?|units?|sides?|triangles?|°|degrees?|times)$/i;
+function readNum(raw){
+  let s = String(raw == null ? "" : raw).replace(CLEAN_MINUS, "-").trim().replace(/^(?:≈|=|about|[a-z]\s*=|∠?[A-Z]{2,3}\s*=)\s*/i, "").replace(/^\$/, "").replace(/^×\s*/, "");
+  if(!s) return { err:"empty" };
+  /* a scale typed whole: 1 : 200 (or 1:200) */
+  const sc = s.match(/^1\s*:\s*([\d.,\s\u00a0\u2009\u202f]+)$/);
+  if(sc) s = sc[1];
+  /* a unit after it, then thousands separators */
+  let unit = "";
+  const um = s.match(UNIT_RE); if(um){ unit = um[0]; s = s.slice(0, -unit.length).trim(); }
+  s = s.replace(/(\d)[,\u00a0\u2009\u202f ](?=\d{3}(\D|$))/g, "$1");
+  /* a vulgar fraction, alone or after a whole number: 1½ */
+  const vm = s.match(/^(-?\d*)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])$/);
+  if(vm){ const [n, d] = VULG[vm[2]], w = vm[1] === "" || vm[1] === "-" ? 0 : Math.abs(parseInt(vm[1], 10)), sg = vm[1].startsWith("-") ? -1 : 1; return { x:sg * (w + n / d), frac:true, fn:w * d + n, fd:d, dpW:9, str:s, unit }; }
+  /* a mixed number: 1 1/2 */
+  const mm = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(mm){ const w = Math.abs(parseInt(mm[1], 10)), n = +mm[2], d = +mm[3]; if(d){ const sg = mm[1].startsWith("-") ? -1 : 1; return { x:sg * (w + n / d), frac:true, fn:w * d + n, fd:d, dpW:9, str:s, unit }; } }
+  /* a fraction: 3/2 */
+  const fm = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(fm){ const a = parseFloat(fm[1]), b = parseFloat(fm[2]); if(b) return { x:a / b, frac:true, fn:a, fd:b, dpW:9, str:s, unit }; return { err:"num" }; }
+  s = s.replace(/\s+/g, "");
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return { err:"num" };
+  if(s.endsWith(".")) s = s.slice(0, -1);
+  return { x:parseFloat(s.startsWith(".") ? "0" + s : s.replace(/^-\./, "-0.")), dpW:dpOfStr(s), str:s, unit };
+}
+const PARSE_MSG = { empty:"Type your answer first.", num:"Type a number, like 57 or 12.5.", vals:"Fill in every box first.", reasons:"Choose a reason as well." };
+/* =====================================================================
+   QUESTIONS — the figures come from the teaching tools' own makers (or
+   are built in the same format, for a single step), with a chain of
+   reasoning: each link has a value, a reason and the arc it uses. So the
+   question, the answer, the working and the model can't disagree.
+
+   An item: { cat, eng ("ftc", "fta" or null), mq (the tool's question), R
+   (its figure and chain), stop (the last model step before checking),
+   start (the step it opens on), maskV (values hidden until checked), q,
+   pic, steps:[one] }. A step is
+     chain  a value and a reason for every row (the usual question),
+     mc     a choice (words, or small pictures, or arcs to click).
+   ===================================================================== */
+const stepOf = (cat, t, extra) => Object.assign({ t, cat, vals:[], first:null, last:false, marks:null, nudges:0, nudgeText:null, fixText:null, skipped:false, sel:null }, extra);
+function itemOf(o, lines, step){
+  return { cat:o.cat, eng:o.mq ? o.eng : null, mq:o.mq || null, R:o.R || null, stop:o.stop, start:o.start || null, maskV:o.maskV || null, q:o.q, pic:o.pic || "", lines, steps:[step],
+    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null };
+}
+const LVN = { sweet:0, mild:1, medium:2, spicy:3 };
+const lvAt = (level, a) => a[LVN[level]];
+/* a choice: the right one first, shuffled (keep: in the order given) */
+function MC(o){
+  const raw = o.opts.map((h, i) => ({ h, ok:o.right != null ? i === o.right : i === 0, why:(o.whys || [])[i] || null, id:(o.ids || [])[i] }));
+  const opts = o.keep ? raw : shuffle(raw);
+  const it = itemOf(o, [], stepOf(o.cat, "mc", { opts, why:o.why }));
+  const longest = Math.max(...opts.map(x => String(x.h).replace(/<[^>]+>/g, "").length));
+  it.mcPics = !!o.pics; it.sideBy = !!o.sideBy; it.mcRow = !!o.row && longest <= 24; it.mcTwo = !it.mcPics && (!!o.two || (!!o.row && longest > 24));
+  return it;
+}
+
+/* ---------------- the reasons ---------------- */
+const A_RS = {}, QCONF = {};
+["ftc", "fta"].forEach(k => { if(ENG[k]){ Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); } });
+/* wrong reasons for a step both tools leave out; and none that would also be true beside the right one */
+Object.assign(QCONF, { midB:["tanR", "eqAng", "iso"], perpB:["eqDist", "tanR", "pyth"], pyth:["tri", "perpB", "iso"], eqAng:["iso", "eqDist", "tri"], eqDist:["perpB", "eqAng", "tanR"], distEq:["perpB", "eqAng", "tanR"] });
+if(!ENG.ftc) QCONF.pyth = ["tri", "cc", "same"];
+/* short names, for a list to choose from beside several steps (the full wording is on the buttons and in the working) */
+const RSHORT = { cc:"angle at the centre is twice", same:"angles standing on the same arc", semi:"angle in a semicircle", cyc:"opposite angles, cyclic quad", cycE:"exterior angle, cyclic quad",
+  perpB:"perpendicular from the centre", midB:"centre to midpoint of chord", eqAng:"equal chords, equal angles", eqDist:"equal chords, equal distances", distEq:"equal distances, equal chords",
+  tanR:"tangent ⊥ radius", alt:"alternate angles, parallel lines" };
+const RSN = k => A_RS[k] ? A_RS[k].t : k;
+const RSS = k => RSHORT[k] || RSN(k);
+/* what each reason is for: said when it is chosen and doesn't fit */
+const USEIT = {
+  cc:"it is for an angle at the centre and an angle at the circumference standing on the same arc",
+  same:"it is for two angles at the circumference standing on the same arc",
+  semi:"it is for an angle at the circumference standing on a diameter",
+  cyc:"it is for two opposite corners of a quadrilateral with all four corners on the circle",
+  cycE:"it is for a cyclic quadrilateral with one side extended",
+  iso:"it is for the two base angles of a triangle with two equal sides",
+  tri:"it is for the three angles of one triangle",
+  triE:"it is for a triangle with one side extended",
+  point:"it is for all the angles round one point",
+  line:"it is for angles side by side on a straight line",
+  alt:"it needs a pair of parallel lines",
+  pyth:"it is for the three sides of a right-angled triangle",
+  perpB:"it is for a line from the centre at right angles to a chord",
+  midB:"it is for a line from the centre to the midpoint of a chord",
+  bisO:"it is for finding the centre",
+  eqAng:"it compares the angles at the centre that equal chords make",
+  eqDist:"it starts with equal chords and gives equal distances from the centre",
+  distEq:"it starts with equal distances from the centre and gives equal chords",
+  tanR:"it is for a tangent and the radius to the point where it touches",
+  rad:"it is for two radii of the same circle"
+};
+/* the reasons fall into these groups in the results */
+const RCAT = { cc:"cr-cc", same:"cr-same", semi:"cr-semi", cyc:"cr-cyc", cycE:"cr-cyce", perpB:"cr-perp", midB:"cr-perp", bisO:"cr-perp", eqAng:"cr-equal", eqDist:"cr-equal", distEq:"cr-equal", tanR:"cr-tan", draw:"cr-draw" };
+const rcat = k => RCAT[k] || "cr-gen";
+
+/* ---------------- words ---------------- */
+/* a pronumeral in a sentence is italic */
+const itX = s => String(s).replace(/(^|[^A-Za-z&;#<\/])([xyr])(?![A-Za-z;>])/g, '$1<i class="mv">$2</i>').replace(/(\d)([xy])(?![A-Za-z])/g, '$1<i class="mv">$2</i>');
+const nbW = s => String(s).replace(/∠([A-Z]+) = /g, "∠$1\u00a0=\u00a0").replace(/([A-Z]{2}) ([=⊥∥]) /g, "$1\u00a0$2\u00a0").replace(/(\d) (cm|m|km)\b/g, "$1\u00a0$2");
+const wq = s => itX(nbW(s));
+/* the working, one line for each step, as it is written: the reason in brackets */
+function solHTML(R, from){
+  if(!R.chain.length) return "";
+  return `<div class="sol">` + R.chain.slice(from || 0).filter(c => !c.draw).map(c => c.lines.map(h => `<div class="solL">${typeof h === "string" ? h : h.sent != null ? h.sent : h.h}</div>`).join("")).join("") + `</div>`;
+}
+
+/* ---------------- slips: a wrong value that comes from a known mistake ---------------- */
+const given = (R, k) => { const a = R.fig.ang[k], l = R.fig.len[k], c = R.chain.find(x => x.key === k); return a ? a.val : l ? l.val : c ? c.val : null; };
+function slipsFor(c, R){
+  const u = (c.uses || []).map(k => given(R, k)).filter(v => v != null), v = c.val, out = [], add = (x, msg) => { if(x != null && isFinite(x) && x > 0) out.push({ x, msg }); };
+  const len = c.u !== "°" && c.u !== "";
+  if(R.alg && c.key === "alg"){ (R.algSlips || []).forEach(s => add(s.x, s.msg)); return out; }
+  if(c.r === "cc" && u.length){
+    const atO = /^(O|AOB|BOD|BOC|R)$/.test(c.key) && R.fig.ang[c.key] && R.fig.ang[c.key].v === "O";
+    if(u.length === 1){
+      if(atO){ add(u[0] / 2, "You halved it. The angle at the centre is the bigger one: twice the angle at the circumference."); add(u[0], "Those two aren’t equal: one is at the centre, so it is twice the other."); add(360 - 2 * u[0], "That is the other angle at the centre. Follow the arms to see which arc the angle at the circumference stands on."); }
+      else { add(u[0] * 2, "You doubled it. The angle at the circumference is the smaller one: half of the angle at the centre."); add(u[0], "Those two aren’t equal: one is at the centre, so it is twice the other."); add((360 - u[0]) / 2, "That is half of the reflex angle. Follow the arms to see which arc this angle stands on."); }
+      add(180 - u[0], "Those angles don’t add to 180°: one is twice the other.");
+    }
+  }
+  if(c.r === "same" && u.length === 1){ add(u[0] * 2, "Both angles are at the circumference, so neither is twice the other: they are equal."); add(u[0] / 2, "Both angles are at the circumference, so neither is twice the other: they are equal."); add(180 - u[0], "Angles standing on the same arc are equal. They don’t add to 180°."); }
+  if(c.r === "cyc" && u.length === 1){ add(u[0], "Opposite angles of a cyclic quadrilateral add to 180°. They aren’t equal."); add(360 - u[0], "Opposite angles add to 180°, not 360°."); add(90 - u[0], "Opposite angles add to 180°, not 90°."); add(u[0] / 2, "Opposite angles of a cyclic quadrilateral add to 180°."); }
+  if(c.r === "cycE" && u.length === 1){ add(180 - u[0], "That would be the angle beside it. The exterior angle is equal to the interior angle at the opposite corner."); add(2 * u[0], "They are equal: there is no angle at the centre here."); }
+  if(c.r === "iso" && u.length === 1){
+    if(Math.abs(u[0] - v) < 1e-6){ add(180 - 2 * u[0], "That is the angle between the two equal sides. The base angles are equal to each other."); add(180 - u[0], "That is the other two angles of the triangle together. The base angles are equal to each other."); add((180 - u[0]) / 2, "The angle you know is a base angle already. The other base angle is equal to it."); }
+    else { add(180 - u[0], "That is both base angles together: share it equally between them."); add(u[0], "The equal angles are the base angles, opposite the equal sides. The angle you know is the one between those sides."); add(180 - 2 * u[0], "The angle you know is between the equal sides, so it isn’t one of the base angles."); }
+  }
+  if(c.r === "tri"){ u.forEach(x => { add(180 - x, "Take away all of the other angles in the triangle, not just one."); }); add(u.reduce((a, b) => a + b, 0), "That is the other angles added. Take that away from 180°."); if(u.length === 1) add(360 - 90 - u[0], "The angles of a triangle add to 180°, not 360°."); }
+  if(c.r === "point" && u.length === 1){ add(180 - u[0], "Angles at a point add to 360°. (180° is for a straight line.)"); add(u[0] / 2, "Angles at a point add to 360°."); }
+  if(c.r === "eqAng" && u.length === 1 && c.u === "°") add((180 - u[0]) / 2, "That is a base angle of the triangle. The angles at the centre are equal.");
+  if(c.r === "perpB" && u.length === 1){ add(u[0], "Compare the whole chord with half of it: the perpendicular from the centre cuts the chord in half."); add(v > u[0] ? u[0] / 2 : u[0] * 2, v > u[0] ? "That halves it again: the whole chord is twice as long." : "That doubles it: AM is only half of the chord."); }
+  if(c.r === "pyth"){
+    const H = Math.max(v, ...u), legs = u.filter(x => x !== H);
+    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), "You added the squares. The radius is the hypotenuse here, so take one square from the other."); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
+      else { add(u[0] + u[1], "Square the lengths first: Pythagoras’ theorem uses the squares."); add(u[0] * u[0] + u[1] * u[1], "That is the square of the length: take the square root."); add(Math.sqrt(Math.abs(u[0] * u[0] - u[1] * u[1])), "You took one square from the other. This side is the hypotenuse, so add the squares."); } }
+    (R.wholeOf && R.wholeOf[c.key] || []).forEach(x => add(x, "It looks as if you used the whole chord. The right-angled triangle has only half of it."));
+  }
+  if(len && c.key === "ME"){ const o = given(R, "OM"), r = given(R, "OA"); add(o, "That is how far the surface is from the centre. The depth goes right down to the bottom of the pipe."); add(v < r ? r + o : r - o, v < r ? "The water is below the centre here, so take OM away from the radius." : "The water is above the centre here, so add OM to the radius."); add(r, "That is the radius. Is the surface level with the centre?"); }
+  return out;
+}
+
+/* ---------- a question to think about at each step ----------
+   The model says it before checking; it is also the hint for a value that is wrong and isn’t a known slip. */
+const triOf = c => c.p && c.p.tri ? `△${c.p.tri}` : "the triangle";
+const HINTS = {
+  cc:(c, R) => R.alg ? "Follow the arms of both angles. One is at the centre and one is on the circle. How is the size of one related to the other? Write that as an equation." : "Follow the arms of both angles: they stand on the same arc, the one lit up. One is at the centre and one is on the circle. How are their sizes related?",
+  same:(c, R) => R.alg ? "Follow the arms of both angles to the arc. What do you know about two angles like that? Write it as an equation." : "Follow the arms to the arc that is lit up. Which angle that you know stands on that arc too?",
+  semi:() => "AB goes through the centre. Which arc does the angle at C stand on, and how big is the angle at the centre on that arc?",
+  cyc:(c, R) => R.alg ? "All four corners are on the circle, and these two are opposite each other. What do they add to? Write it as an equation." : "All four corners are on the circle. Which corner is opposite this one, and what do the two angles add to?",
+  cycE:() => "One side of the quadrilateral has been extended. Which interior angle is at the opposite corner?",
+  iso:c => { const e = (c.p && c.p.eq || "").split(" = "); return e.length === 2 ? `${c.p.eq}${e.every(x => x.includes("O")) ? ": they are both radii" : ""}. What does that tell you about the angles of △${c.p.tri}?` : "Two sides are equal. What does that tell you about the angles?"; },
+  tri:(c, R) => R.alg ? "The angle at C is known now. What do the three angles of △ABC add to? Write it as an equation." : `Look at the three angles of ${triOf(c)}. Which ones do you know?`,
+  point:() => "This angle and the one beside it make a full turn about O. How many degrees is that?",
+  alt:c => `${c.p && c.p.par || "Two lines are parallel"}, and another line crosses both of them. Look for a Z shape.`,
+  pyth:() => "This triangle has a right angle. Which side is the hypotenuse, and which two lengths do you know?",
+  perpB:() => "The line from the centre is at right angles to the chord. What does it do to the chord?",
+  midB:() => "M is the midpoint of the chord, and O is the centre. What angle does OM make with the chord?",
+  eqAng:(c, R) => R.fam === "poly" ? "The sides of the polygon are equal chords. How many equal angles do they make at the centre, and what do those add to?" : "The two chords are the same length. Compare the angles they make at the centre.",
+  eqDist:() => "The two chords are the same length. Compare how far they are from the centre.",
+  distEq:() => "The two chords are the same distance from the centre. What does that tell you about them?",
+  tanR:() => "PT only touches the circle, at T. What angle does it make with the radius OT?",
+  rad:() => "E is the lowest point of the pipe, so OE is a radius. What do you do with OM to get the depth?"
+};
+const hintFor = (c, R) => c.key === "MN" ? "O is between the two chords. Use OM and ON." : c.key === "MN2" ? "Both chords are on the same side of O now. Use OM and ON again." : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
+/* ---------------- a value and a reason for every step ----------------
+   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html} } */
+/* the wrong reasons for a step: never one that would be right as well (the tool's own check) */
+const wrongFor = (c, R, rk, eng) => { const ok = k => k !== rk && A_RS[k] && !(ENG[eng].clashR && ENG[eng].clashR(Object.assign({}, c, { r:rk }), R, k)); return distinct(QCONF[rk].filter(ok).concat(["point", "tanR", "line", "same", "perpB"].filter(ok))); };
+const NOPT = { sweet:2, mild:3, medium:4, spicy:4 };
+const isWhole = v => Math.abs(v * 10 - Math.round(v * 10)) < 1e-7;
+function FIND(o){
+  const R = o.R, ch = R.chain, level = o.level, spicy = level === "spicy", drawAt = ch.findIndex(c => c.draw), askDraw = drawAt >= 0 && spicy && !o.predraw;
+  const rows = [], maskV = {};
+  ch.forEach((c, i) => {
+    if(c.draw){ if(askDraw) rows.push({ draw:true, key:"draw", name:"Draw in", opts:shuffle(c.opts.slice()), r:c.ok, why:c.sayT }); return; }
+    if(c.noAsk && !(o.askToo || []).includes(c.key)) return;
+    const whole = isWhole(c.val), rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null;
+    rows.push({ key:c.key, name:(o.names || {})[c.key] || c.name, unit:c.u, ans:whole ? r10(c.val) : rd(c.val, 2), dp:whole ? null : 2, tolX:whole ? null : .021, r:rk, p:c.p,
+      opts:rk ? shuffle([rk].concat(wrongFor(c, R, rk, o.eng)).slice(0, NOPT[level])) : null, slips:slipsFor(c, R).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+    const A = R.fig.ang[c.key], L = R.fig.len[c.key];
+    if(A) maskV[c.key] = A.show === "x" ? A.name : "?";
+    if(L) maskV[c.key] = L.whole ? `${L.a}${L.b} = ${L.show === "x" ? L.name : "?"}` : L.show === "x" ? L.name : "?";
+  });
+  const nV = rows.filter(r => !r.draw).length, dec = rows.some(r => r.dp != null);
+  const tail = nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
+  const q = o.q != null ? o.q : `${wq(R.words)} ${wq(R.ask)}${tail}${dec ? " Give lengths to 2 decimal places where you need to." : ""}`;
+  const last = ch.reduce((m, c, i) => c.noAsk && !(o.askToo || []).includes(c.key) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
+  const start = pre ? "s" + drawAt : "given";
+  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, R, start, { maskV, u:o.u, H:o.H }) }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
+  it.chainR = R; it.R0 = safeR(R);
+  return it;
+}
+/* before checking, a right angle the student is asked for isn't drawn as one */
+const safeR = R => {
+  const ang = {}, hid = [];
+  Object.keys(R.fig.ang).forEach(k => { const A = R.fig.ang[k]; ang[k] = Object.assign({}, A, { raOnly:false }); if(A.show !== "given" && Math.abs(A.val - 90) < 1e-6) hid.push(A.v); });
+  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0])) }) });
+};
+/* a picture question, or a claim to judge, with the same figure as a model after checking */
+const picOf = (eng, mq, R, step, o) => ePic(eng, mq, R, step || "given", o);
+/* a figure of our own in the tool's format */
+const ownR = (o, fam) => Object.assign({ tab:o.tab || 2, kind:"use", fam:fam || "own", chain:[], words:"", ask:"", find:[] }, o, { fig:Object.assign({ r:1, segs:[], ra:[], tick:[], ang:{}, len:{} }, o.fig) });
+const ownQ = tab => ({ tab, kind:"use", fam:"own" });
+/* ---------------- always, sometimes or never ---------------- */
+const ASN = ["always true", "sometimes true", "never true"];
+function trueItem(cat, eng, bank, level){
+  const li = LVN[level], F = ENG[eng], x = pick(bank.filter(b => b.l <= li && b.l >= li - 2)), mq = x.tab ? (x.tab === 5 && eng === "ftc" ? F.make5("points") : x.mq ? x.mq(F) : F.proveQ(x.tab)) : null;
+  return MC({ cat, eng, mq, R:mq ? (x.R ? x.R(F, mq) : F.derive(mq)) : null, after:!!mq, q:`Is this always, sometimes or never true?<span class="claim">${x.t}</span>`, opts:ASN, right:x.a, keep:true, key:x.t, view:x.view || "Why?", why:() => `It is <b>${ASN[x.a]}</b>. ${wq(x.y)}` });
+}
+/* ---------------- spot the mistake ---------------- */
+const NOWRONG = "Nothing is wrong: the answer is right";
+/* m: { q, R, eng, lines, right (a key), pool:{key:text}, why, step } */
+function misItem(cat, m, level){
+  const who = pick(NAMESP), keys = Object.keys(m.pool).filter(k => k !== m.right && !(m.not || []).includes(k)), others = shuffle(keys).slice(0, m.right === "ok" ? 3 : 2);
+  const opts = [m.right === "ok" ? NOWRONG : m.pool[m.right]].concat(others.map(k => m.pool[k]), m.right === "ok" ? [] : [NOWRONG]);
+  return MC({ cat, eng:m.eng, mq:m.mq, R:m.R, same:true, stop:"given", start:"given", q:`${wq(m.words)} ${who} writes:<span class="claim work">${m.lines.map(l => `<span class="cl">${wq(l)}</span>`).join("")}</span>Is ${who} right? If not, what went wrong?`,
+    pic:picOf(m.eng, m.mq, m.R, m.step || "given", { skip:m.skip }), opts, key:cat + m.right, view:"The question", why:() => (m.right === "ok" ? "The working is right. " : "") + wq(m.why) + solHTML(m.R) });
+}
+/* =====================================================================
+   CHORDS AND THE CENTRE — the makers (Find the Centre's engine).
+   One step: halve a chord, a midpoint, equal chords (angles, distances),
+   a tangent and its radius. Several steps: Pythagoras' theorem in a
+   circle, isosceles triangles on equal chords, a regular polygon, a
+   tangent and a chord, a pipe, an arch, parallel chords. And: name the
+   part, find the centre, always / sometimes / never, spot the mistake.
+   ===================================================================== */
+const F1 = ENG.ftc;
+const Lg = (a, b, away, val, show, o) => Object.assign({ a, b, away, val, u:"cm", show, name:"x" }, o || {});
+const cmN = v => `${V(v)} cm`;
+/* a chord's half-length h and distance d from the centre, with the radius, all whole and not a sliver */
+function tripC(max){ let t; do { t = F1.trip(max || 20); } while(t[0] / t[2] < .3 || t[1] / t[2] < .45); return { d:t[0], h:t[1], r:t[2] }; }
+const TURNC = { sweet:[0, 0, 0, 10], mild:[0, 22, -30, 90, 160], medium:[35, -40, 90, 180, 130], spicy:[40, -65, 90, 180, 200] };
+const turnC = level => pick(TURNC[level]);
+
+/* one step: OM ⊥ AB (or M is the midpoint) */
+function hHalf(level, k){
+  k = k || pick(level === "sweet" ? ["AM", "AB"] : ["AM", "AB", "mid"]);
+  const { d, h, r } = tripC(), W = 2 * h, pts = F1.chordPts(r, d, h, turnC(level)), PT = F1.PT, NUM = F1.NUM, un = F1.UN("cm");
+  const fig = { r, pts, lab:["O", "A", "B", "M"], segs:[["A", "B", { c:"ch" }], ["O", "M", { c:"dst" }]], ra:k === "mid" ? [] : [["M", "O", "B"]], tick:[], ang:{}, len:{} };
+  let chain, words, ask, find;
+  if(k === "mid"){
+    fig.tick = [["A", "M", 1], ["M", "B", 1]]; fig.ang.x = { v:"M", a:"O", b:"A", val:90, show:"x", name:"x", raOnly:true };
+    chain = [{ key:"x", name:"x", val:90, u:"°", r:"midB", uses:[], title:"x", lines:[`${F1.LV("x", "cUnk")} = 90°${F1.WHY(F1.reasonText("midB"))}`], tip:"M is the midpoint of the chord, so the line from the centre to M is perpendicular to the chord: x = 90°." }];
+    words = "O is the centre of the circle. M is the midpoint of the chord AB."; ask = "Find x, the size of ∠OMA."; find = ["x"];
+  } else if(k === "AM"){
+    fig.len = { AB:Lg("A", "B", "O", W, "given", { whole:true }), AM:Lg("A", "M", "in", h, "x") }; fig.tick = [["A", "M", 1, 0], ["M", "B", 1, 0]];
+    chain = [{ key:"AM", name:"AM", val:h, u:"cm", r:"perpB", uses:["AB"], title:"AM", lines:[`${PT("AM")} = ${NUM(V(W))} ÷ 2 = ${NUM(V(h))}${un}${F1.WHY(F1.reasonText("perpB"))}`], tip:`OM is perpendicular to AB, so it cuts AB in half: AM = ${V(W)} ÷ 2 = ${V(h)} cm.` }];
+    words = `O is the centre of the circle and OM ⊥ AB. AB = ${V(W)} cm.`; ask = "Find x, the length of AM."; find = ["AM"];
+  } else {
+    fig.len = { AM:Lg("A", "M", "in", h, "given"), AB:Lg("A", "B", "O", W, "x", { whole:true }) }; fig.tick = [["A", "M", 1, 0], ["M", "B", 1, 0]];
+    chain = [{ key:"AB", name:"AB", val:W, u:"cm", r:"perpB", uses:["AM"], title:"AB", lines:[`${PT("AB")} = 2 × ${NUM(V(h))} = ${NUM(V(W))}${un}${F1.WHY(F1.reasonText("perpB"))}`], tip:`OM is perpendicular to AB, so it cuts AB in half. AB is twice AM: 2 × ${V(h)} = ${V(W)} cm.` }];
+    words = `O is the centre of the circle and OM ⊥ AB. AM = ${V(h)} cm.`; ask = "Find x, the length of the chord AB."; find = ["AB"];
+  }
+  return FIND({ cat:"ch-half", eng:"ftc", level, mq:ownQ(2), R:ownR({ tab:2, fig, chain, words, ask, find }), key:"half" + k, view:"The chord and the centre" });
+}
+/* one step: equal chords */
+function hEqual(level, k){
+  k = k || pick(["ang", "dist", "ch"]);
+  if(k === "ang"){
+    const q = F1.makeUse(3, "ang", {}), R0 = F1.derive(q), v = q.v, ang = { AOB:R0.fig.ang.AOB, COD:Object.assign({}, R0.fig.ang.COD, { show:"x", name:"x" }) };
+    const c = Object.assign({}, R0.chain[0], { key:"COD", name:"x", title:"x", lines:[`${F1.LV("x", "cUnk")} = ${F1.ANG("AOB")} = ${F1.DG(v)}${F1.WHY(F1.reasonText("eqAng"))}`], tip:`The chords are equal, so the angles they make at the centre are equal: x = ${v}°.` });
+    return FIND({ cat:"ch-equal", eng:"ftc", level, mq:q, R:ownR({ tab:3, fig:Object.assign({}, R0.fig, { ang }), chain:[c], words:`O is the centre of the circle and AB = CD. ∠AOB = ${v}°.`, ask:"Find x.", find:["COD"] }), key:"eqang", view:"Equal chords" });
+  }
+  const q = F1.makeUse(3, "dist", {}), f0 = F1.derive(q).fig, d = q.d, W = 2 * q.h, PT = F1.PT, un = F1.UN("cm");
+  const fig = Object.assign({}, f0, { segs:f0.segs.filter(s => s[1] !== "A" || s[0] !== "O"), fill:[], ang:{} });
+  let chain, words, ask;
+  if(k === "dist"){
+    fig.tick = [["A", "B", 1], ["C", "D", 1]]; fig.len = { OM:Lg("O", "M", "A", d, "given"), ON:Lg("O", "N", "C", d, "x") };
+    chain = [{ key:"ON", name:"ON", val:d, u:"cm", r:"eqDist", uses:["OM"], title:"ON", lines:[`${PT("ON")} = ${PT("OM")} = ${F1.NUM(V(d))}${un}${F1.WHY(F1.reasonText("eqDist"))}`], tip:`AB = CD, so the two chords are the same distance from the centre: ON = ${V(d)} cm.` }];
+    words = `O is the centre of the circle and AB = CD. OM ⊥ AB, ON ⊥ CD and OM = ${V(d)} cm.`; ask = "Find x, the length of ON.";
+  } else {
+    fig.tick = [["O", "M", 1], ["O", "N", 1]]; fig.len = { AB:Lg("A", "B", "O", W, "given", { whole:true }), CD:Lg("C", "D", "O", W, "x", { whole:true }) };
+    chain = [{ key:"CD", name:"CD", val:W, u:"cm", r:"distEq", uses:["AB"], title:"CD", lines:[`${PT("CD")} = ${PT("AB")} = ${F1.NUM(V(W))}${un}${F1.WHY(F1.reasonText("distEq"))}`], tip:`OM = ON, so the chords are the same distance from the centre. That makes them equal: CD = ${V(W)} cm.` }];
+    words = `O is the centre of the circle. OM ⊥ AB, ON ⊥ CD and OM = ON. AB = ${V(W)} cm.`; ask = "Find x, the length of CD.";
+  }
+  return FIND({ cat:"ch-equal", eng:"ftc", level, mq:Object.assign({}, q, { fam:"own" }), R:ownR({ tab:3, fig, chain, words, ask, find:[chain[0].key] }), key:"eq" + k, view:"Equal chords" });
+}
+/* one step: a tangent is perpendicular to the radius */
+function hTan1(level){
+  const q = F1.makeUse(4, "tang", {}); if(level !== "sweet") q.ta = pick([90, 40, 150, 200, 320]);
+  const f0 = F1.derive(q).fig, fig = Object.assign({}, f0, { segs:f0.segs.slice(0, 2), ang:{ T:Object.assign({}, f0.ang.T, { show:"x", name:"x" }) } });
+  const chain = [{ key:"T", name:"x", val:90, u:"°", r:"tanR", uses:[], title:"x", lines:[`${F1.LV("x", "cUnk")} = 90°${F1.WHY(F1.reasonText("tanR"))}`], tip:"PT is a tangent and OT is the radius to the point of contact, so they meet at right angles: x = 90°." }];
+  return FIND({ cat:"ch-tan", eng:"ftc", level, mq:Object.assign({}, q, { fam:"own" }), R:ownR({ tab:4, fig, chain, words:"O is the centre of the circle. PT touches the circle at one point, T.", ask:"Find x, the size of ∠OTP.", find:["T"] }), key:"tan1", view:"A tangent and its radius" });
+}
+/* several steps: chord, radius and distance */
+function hPyth(level, find){
+  let q; for(let i = 0; i < 200; i++){ q = F1.makeUse(2, "half", { num:level === "spicy" ? "any" : "whole" }); if(!find || q.find === find) break; }
+  if(level === "sweet" || level === "mild") q.rot = pick([0, 0, 12, -14]); else q.rot = turnC(level);
+  const R = F1.derive(q), W = 2 * q.h; R.ask = { chord:"Find x, the length of the chord AB.", dist:"Find x, the distance OM from the centre to the chord.", radius:"Find x, the radius OA." }[q.find]; R.wholeOf = q.find === "dist" ? { OM:[Math.sqrt(Math.abs(q.r * q.r - W * W))] } : q.find === "radius" ? { OA:[Math.sqrt(q.d * q.d + W * W)] } : {};
+  return FIND({ cat:"ch-pyth", eng:"ftc", level, mq:q, R, key:"pyth" + q.find, view:"The chord and the centre" });
+}
+/* equal chords, a regular polygon */
+const SLIP_POLY = n => ({ x:[{ x:180 - 360 / n, msg:"That is an interior angle of the polygon. x is at the centre: the equal chords share 360° between them." }, { x:180 / n, msg:"All the way round the centre is 360°, not 180°." }], y:[{ x:180 - 360 / n, msg:"That is the whole interior angle of the polygon. OA cuts it in half." }] });
+function hChain(level, fam){
+  fam = fam || pick(["ang", "base", "dist", "poly"]);
+  const q = F1.makeUse(3, fam, {}), R = F1.derive(q), it = FIND({ cat:"ch-chain", eng:"ftc", level, mq:q, R:fam === "dist" ? Object.assign(R, { ask:"Find x, the length of CD." }) : R, key:"ch" + fam, view:fam === "poly" ? "A polygon in a circle" : "Equal chords" });
+  if(fam === "poly"){ const s = SLIP_POLY(q.n); it.steps[0].rows.forEach(r => { r.slips = (s[r.key] || []).filter(x => Math.abs(x.x - r.ans) > .03); }); }
+  return it;
+}
+/* a tangent, a radius and a third side, or a chord */
+function hTan(level, fam){
+  fam = fam || pick(["len", "tang", "tcho"]);
+  const q = F1.makeUse(4, fam, { num:level === "spicy" ? "any" : "whole" }); if(level !== "mild") q.ta = pick([90, 72, 108, 250, 285, 200, 340]);
+  const R = F1.derive(q); if(fam === "len") R.ask = q.find === "OT" ? "Find x, the radius OT." : `Find x, the length of ${q.find}.`;
+  return FIND({ cat:"ch-tan", eng:"ftc", level, mq:q, R, key:"tan" + fam + (q.find || ""), view:"A tangent and its radius" });
+}
+/* in context: a pipe, an arch, two parallel chords */
+function hCtx(level, fam){
+  fam = fam || pick(["pipe", "arch", "par"]);
+  const q = F1.makeUse(2, fam, {}); if(fam === "pipe" && level === "medium") q.over = false;
+  const R = F1.derive(q);
+  if(fam === "pipe") return FIND({ cat:"ch-ctx", eng:"ftc", level, mq:q, R, names:{ ME:"the depth" }, noReason:["ME"], key:"pipe" + (q.over ? "o" : ""), view:"Water in a pipe" });
+  if(fam === "arch"){
+    R.chain = R.chain.map(c => c.key === "OM" ? Object.assign({}, c, { noAsk:true }) : c);
+    const it = FIND({ cat:"ch-ctx", eng:"ftc", level, mq:q, R, predraw:true, names:{ OA:"the radius" }, pre:{ OA:`Call the radius ${LT("r")}. Then OM = ${LT("r")} − ${V(q.r - q.d)}, and △OMA is right-angled.` }, key:"arch", view:"The arch" });
+    const row = it.steps[0].rows.find(r => r.key === "OA"), H = q.r - q.d; row.slips = [{ x:Math.sqrt(q.h * q.h + H * H), msg:"The arch’s height isn’t a side of the right-angled triangle. The sides are AM and OM, and the radius is the hypotenuse." }, { x:2 * q.r, msg:"That is the diameter." }].filter(s => Math.abs(s.x - q.r) > .03);
+    return it;
+  }
+  const it = FIND({ cat:"ch-ctx", eng:"ftc", level, mq:q, R, askToo:["MN", "MN2"], names:{ MN:"O between the chords: distance apart", MN2:"both chords on one side of O: distance apart" }, key:"par", view:"Two parallel chords",
+    q:`${wq(R.words)} The chords could be on opposite sides of O or on the same side, so there are <b>two answers</b>. Find how far apart the chords are each time.` });
+  return it;
+}
+/* ---------------- name the part ---------------- */
+const PKEY = { sweet:["radius", "diameter", "chord", "tangent", "secant", "minArc", "majArc", "sector", "segment"], mild:["secant", "segment", "sector", "minArc", "majArc", "angC", "angP", "tangent", "chord"] };
+function hPart(level, words){
+  const P = F1.PARTS, k = pick(PKEY[level] || PKEY.mild), p = P[k], opts = [p.t].concat(shuffle(p.c));
+  if(words) return MC({ cat:"ch-part", q:`Which part of a circle is this? “${p.def}”`, opts, two:true, key:"def" + k, why:() => `${cap(p.an)}: ${lc(p.def)}` });
+  const mq = { tab:1, kind:"name", parts:[{ p:k, rot:rnd(0, 359), o:opts }] };
+  return MC({ cat:"ch-part", q:"What is the pink part called?", pic:ePic("ftc", mq, null, "n0", { H:300 }), opts, two:true, key:"part" + k, why:() => `It is ${p.an}. ${p.def}` });
+}
+/* ---------------- find the centre ---------------- */
+function hCen(level){
+  const mk = [
+    () => ({ k:"plate", mq:F1.make5("plate"), q:"You find a piece of a round plate. How can you find where its centre was?", opts:["Draw two chords of the rim, then the perpendicular bisector of each one", "Draw two chords of the rim, then join their midpoints", "Draw a tangent to the rim, then halve the piece", "Draw the longest line across the piece, then halve it"],
+      whys:[null, "The line joining two midpoints doesn’t have to go near the centre.", "A tangent only touches the rim. It is the radius to that point that goes to the centre.", "The longest line across the piece isn’t a diameter: half of the plate is missing."],
+      why:"The perpendicular bisector of any chord passes through the centre. Two of them cross at the centre." }),
+    () => ({ k:"bis", mq:F1.proveQ(2), q:"AB is a chord of a circle. What must be on the perpendicular bisector of AB?", opts:["the centre of the circle", "the point A", "every point of the circle", "the midpoint of every other chord"],
+      whys:[null, "The bisector cuts AB at its midpoint, not at its end.", "The bisector meets the circle at only two points.", "Other chords have midpoints in other places."], why:"The perpendicular bisector of a chord passes through the centre of the circle." }),
+    () => ({ k:"three", mq:F1.make5("points"), q:"A, B and C are three points that aren’t in a straight line. How many circles go through all three?", opts:["exactly one", "none", "two", "as many as you like"],
+      whys:[null, "The perpendicular bisectors of AB and BC cross, and that point is the centre of a circle through all three.", "The perpendicular bisectors of AB and BC cross only once, so there is only one centre.", "That is true for two points. A third point fixes the circle."], why:"The perpendicular bisectors of AB and BC cross at one point, and it is the same distance from A, B and C. So there is exactly one circle." }),
+    () => ({ k:"place", mq:F1.make5("place"), q:"A water tank must be the same distance from three campsites, A, B and C. Where should it go?", opts:["where the perpendicular bisectors of AB and BC cross", "at the midpoint of AC", "where the lines AB and BC cross", "halfway between B and the midpoint of AC"],
+      whys:[null, "That is the same distance from A and C, but not from B.", "AB and BC cross at B, one of the campsites.", "That looks central, but the three distances aren’t equal."], why:"Every point on the perpendicular bisector of AB is the same distance from A and B, and every point on the perpendicular bisector of BC is the same distance from B and C. Where they cross, all three distances are equal." })
+  ];
+  const m = (level === "sweet" ? pick([mk[1], mk[1], mk[2]]) : pick(mk))();
+  return MC({ cat:"ch-cen", eng:"ftc", mq:m.mq, R:F1.derive(m.mq), after:true, q:m.q, opts:m.opts, whys:m.whys, key:"cen" + m.k, view:"Find the centre", why:() => m.why });
+}
+/* ---------------- always, sometimes or never ---------------- */
+const TRUE_CH = [
+  { t:"A diameter is a chord of the circle.", a:0, y:"A chord joins two points on the circle, and a diameter does that. It is the longest chord.", l:0 },
+  { t:"A radius is a chord of the circle.", a:2, y:"A chord joins two points on the circle. One end of a radius is the centre.", l:0 },
+  { t:"Two radii of the same circle are the same length.", a:0, y:"Every point on the circle is the same distance from the centre.", l:0 },
+  { t:"A line from the centre at right angles to a chord cuts the chord in half.", a:0, y:"The perpendicular from the centre of a circle to a chord bisects the chord.", tab:2, l:0 },
+  { t:"A line from the centre to a point on a chord is perpendicular to the chord.", a:1, y:"Only when the point is the midpoint of the chord.", tab:2, l:1 },
+  { t:"A line that cuts a chord in half goes through the centre.", a:1, y:"It does when it is perpendicular to the chord as well. Lots of other lines go through the midpoint and miss the centre.", tab:2, l:1 },
+  { t:"The perpendicular bisector of a chord goes through the centre.", a:0, y:"The perpendicular bisector of a chord passes through the centre. It works for every chord.", tab:2, l:1 },
+  { t:"Two equal chords of a circle are the same distance from the centre.", a:0, y:"Equal chords of a circle are equidistant from the centre.", tab:3, l:0 },
+  { t:"The longer of two chords of a circle is further from the centre.", a:2, y:"It is the other way round: the longer chord is closer to the centre. The longest chord, the diameter, goes through it.", tab:3, l:1 },
+  { t:"Two chords that make equal angles at the centre of a circle are equal.", a:0, y:"The triangles are congruent (SAS), so equal angles at the centre stand on equal chords.", tab:3, l:1 },
+  { t:"A line through a point T on a circle is a tangent.", a:1, y:"Only when it is perpendicular to the radius OT. Every other line through T cuts the circle again.", tab:4, l:1 },
+  { t:"A tangent is perpendicular to the radius at the point where it touches.", a:0, y:"A tangent is perpendicular to the radius at the point of contact.", tab:4, l:1 },
+  { t:"There is a circle that goes through three points A, B and C.", a:1, y:"Only when the points aren’t in a straight line. If they are, the perpendicular bisectors are parallel and never cross.", tab:5, l:2 },
+  { t:"Two chords that cut each other in half are both diameters.", a:0, y:"The line from the centre to the point where they cross would be perpendicular to both chords. That can’t happen, unless the point is the centre.", l:3 }
+];
+const hTrue = level => trueItem("ch-true", "ftc", TRUE_CH, level);
+/* ---------------- spot the mistake ---------------- */
+const POOL_CH = { whole:"The whole chord was used instead of half of it", add:"The squares were added, but the radius is the hypotenuse", dbl:"The last step is missing: that is only half of the chord", perp:"The line isn’t at right angles to the chord, so it doesn’t halve it", sq:"The lengths weren’t squared first" };
+function hMis(level){
+  const kinds = level === "mild" ? ["whole", "add", "dbl", "perp"] : ["whole", "add", "dbl", "perp", "ok"], k = pick(kinds);
+  let q; const want = k === "whole" ? "radius" : k === "perp" ? "chord" : "chord";
+  for(let i = 0; i < 200; i++){ q = F1.makeUse(2, "half", { num:"whole" }); if(q.find === want && q.r <= 20) break; }
+  q.rot = pick([0, 12, -14, 180]);
+  const R = F1.derive(q), { r, d, h } = q, W = 2 * h, sq = v => `${V(v)}²`;
+  const o = { eng:"ftc", mq:q, R, words:R.words + " " + R.ask, right:k, pool:POOL_CH, step:"given" };
+  if(k === "perp"){
+    const pts = Object.assign({}, F1.chordPts(r, d, h, q.rot)), u = F1.norm(F1.sub2(pts.B, pts.A)); delete pts.M; pts.K = F1.add2(pts.A, F1.mul2(u, W * .32));
+    const g = Math.round(F1.anglesOf([pts.K, pts.O, pts.B])[0]);
+    const fig = { r, pts, lab:["O", "A", "B", "K"], segs:[["A", "B", { c:"ch" }], ["O", "K", { c:"dst" }]], ang:{ K:{ v:"K", a:"O", b:"B", val:g, show:"given" } }, len:{ AB:Lg("A", "B", "O", W, "given", { whole:true }) } };
+    const R2 = ownR({ tab:2, fig, words:`O is the centre of the circle. OK meets the chord AB at K, and ∠OKB = ${g}°. AB = ${V(W)} cm.`, find:[] });
+    return misItem("ch-mis", { eng:"ftc", mq:ownQ(2), R:R2, words:R2.words, lines:[`AK = ${V(W)} ÷ 2 = ${V(h)} cm`, "because a line from the centre bisects the chord"], right:"perp", pool:POOL_CH, why:`OK makes an angle of ${g}° with AB, not 90°. Only the perpendicular from the centre bisects a chord, so K isn’t the midpoint.` }, level);
+  }
+  if(k === "whole") Object.assign(o, { lines:[`OA² = ${sq(W)} + ${sq(d)} = ${V(W * W + d * d)}`, `OA ≈ ${V(rd(Math.sqrt(W * W + d * d), 2))} cm`], why:"The right-angled triangle has OM and AM as its short sides, and AM is half of the chord." });
+  if(k === "add") Object.assign(o, { lines:[`AM² = ${sq(r)} + ${sq(d)} = ${V(r * r + d * d)}`, `AM ≈ ${V(rd(Math.sqrt(r * r + d * d), 2))} cm, so AB ≈ ${V(rd(2 * Math.sqrt(r * r + d * d), 2))} cm`], not:["sq"], why:"In △OMA the right angle is at M, so the radius OA is the hypotenuse. Take one square from the other." });
+  if(k === "dbl") Object.assign(o, { lines:[`AM² = ${sq(r)} − ${sq(d)} = ${V(h * h)}`, `so the chord is ${V(h)} cm long`], why:`AM = ${V(h)} cm is right, but OM cuts AB in half, so AB is twice as long.` });
+  if(k === "ok") Object.assign(o, { lines:[`AM² = ${sq(r)} − ${sq(d)} = ${V(h * h)}, so AM = ${V(h)} cm`, `AB = 2 × ${V(h)} = ${V(W)} cm`], why:"" });
+  return misItem("ch-mis", o, level);
+}
+/* =====================================================================
+   THE PAPERS — ten a level, in the order of the lesson. The ladder is
+   the one in the teaching tools: Sweet, the usual diagram and one step;
+   Mild, turned and flipped, two steps; Medium, the diagrams students
+   misread (the reflex angle, crossed chords, the centre outside the
+   angle, extra lines) and several steps; Spicy, algebra in the angles, a
+   line to draw in, lengths that aren't whole, several theorems.
+   Within a paper no two questions in a row are the same kind.
+   ===================================================================== */
+const PLANS_Q = {};
+/* an entry is a maker of the level; L_ gives one its extra arguments */
+const L_ = (f, ...a) => lv0 => f(lv0, ...a);
+if(typeof hHalf === "function") PLANS_Q.chord = {
+  sweet:[hPart, L_(hHalf, "AM"), hPart, L_(hEqual, "ang"), hTan1, L_(hHalf, "AB"), hTrue, L_(hEqual, "dist"), hCen, L_(hHalf, "AM")],
+  mild:[hPart, hHalf, L_(hPyth, "dist"), L_(hChain, "ang"), L_(hHalf, "mid"), L_(hEqual, "ch"), hTan1, hCen, L_(hPyth, "radius"), hMis],
+  medium:[L_(hPyth, "chord"), L_(hChain, "base"), L_(hTan, "len"), hMis, L_(hChain, "poly"), L_(hCtx, "pipe"), hTrue, L_(hPyth, "radius"), hCen, L_(hTan, "tang")],
+  spicy:[L_(hPyth, "chord"), L_(hCtx, "arch"), L_(hTan, "tcho"), hMis, L_(hChain, "dist"), L_(hCtx, "par"), hTrue, L_(hTan, "len"), L_(hCtx, "pipe"), L_(hPyth, "dist")]
+};
+if(typeof aAsk === "function") PLANS_Q.arc = {
+  sweet:[L_(aAsk, "arc"), L_(aAsk, "kind"), L_(aCC, "C"), L_(aAsk, "arc"), aSame, aSemi1, L_(aCC, "O"), L_(aAsk, "twin"), aTrue, L_(aUse, "semi")],
+  mild:[L_(aAsk, "twin"), aCC, L_(aUse, "bow", "two"), L_(aAsk, "thru"), L_(aUse, "semi"), L_(aAsk, "cen"), aCC, L_(aUse, "iso"), aMis, L_(aUse, "bow", "two")],
+  medium:[L_(aAsk, "cen"), L_(aUse, "refl"), L_(aUse, "bow", "one"), aMis, L_(aUse, "semiD"), aCC, L_(aUse, "arrow", "O"), aTrue, L_(aUse, "semiL"), L_(aUse, "iso")],
+  spicy:[L_(aAlg, "cc"), L_(aUse, "refl", "O"), L_(aUse, "arrow", "B"), aMis, L_(aAlg, "same"), L_(aUse, "par"), aTrue, L_(aAlg, "semi"), L_(aUse, "semiL"), L_(aUse, "semiD")]
+};
+if(typeof yIs === "function") PLANS_Q.cyc = {
+  sweet:[yIs, yOpp1, yTrue, yExt1, L_(yUse, "opp"), yIs, yOpp1, yTest, yExt1, L_(yUse, "opp")],
+  mild:[yIs, L_(yUse, "opp"), L_(yUse, "ext", "E"), yTest, L_(yUse, "cenq", "AC"), yMis, L_(yUse, "ext", "B"), yTrue, L_(yUse, "cenq", "AC"), yOpp1],
+  medium:[L_(yUse, "cenq", "O"), yTest, L_(yUse, "isoq"), yMis, L_(yUse, "ext"), L_(yUse, "diaq"), yTrue, L_(yUse, "cenq", "AC"), yAlg, yMis],
+  spicy:[yAlg, L_(yUse, "diaq"), yMis, L_(yUse, "cenq", "O"), yTrue, yAlg, L_(yUse, "isoq"), yTest, L_(yUse, "diaq"), yAlg]
+};
+/* no two of a kind in a row, if it can be helped; the first kind of the plan stays first */
+function spread(items){
+  const out = [], left = items.slice();
+  if(left.length) out.push(left.shift());
+  while(left.length){
+    const prev = out[out.length - 1].cat;
+    let i = left.findIndex(x => x.cat !== prev);
+    /* the kind there is most of, if it would be left over at the end */
+    const cnt = {}; left.forEach(x => { cnt[x.cat] = (cnt[x.cat] || 0) + 1; });
+    const big = Object.keys(cnt).find(k => k !== prev && cnt[k] > Math.ceil(left.length / 2)); if(big) i = left.findIndex(x => x.cat === big);
+    if(i < 0) i = 0;
+    out.push(left.splice(i, 1)[0]);
+  }
+  return out;
+}
+/* the same question never twice on a paper */
+const sigOf = it => String(it.q).replace(/<[^>]+>/g, "").slice(0, 260) + "|" + it.steps[0].t + "|" + (it.steps[0].opts ? it.steps[0].opts.map(o => o.h).join("/").slice(0, 160) : "") + "|" + (it.key || "");
+const MIXPAT = ["chord", "arc", "cyc", "chord", "arc", "cyc", "arc", "chord", "cyc", "arc"];
+function buildPaper(level){
+  const seen = new Set(), keys = {}, items = [];
+  const tryMake = f => { let last = null; for(let t = 0; t < 12; t++){ try{ const it = f(level); if(!it) continue; if(seen.has(sigOf(it))) continue; last = it; if(t < 8 && it.key && keys[it.key]) continue; return it; } catch(e){ if(window.__CAQ_DEBUG__) console.error(e); } } return last; };
+  const take = it => { if(!it) return; seen.add(sigOf(it)); if(it.key) keys[it.key] = 1; items.push(it); };
+  if(CFG.scope === "mix"){
+    /* three or four from each of the three papers: a different kind each time where it can */
+    const left = {}; ["chord", "arc", "cyc"].forEach(k => { left[k] = shuffle(PLANS_Q[k][level]); });
+    MIXPAT.forEach(k => {
+      const used = new Set(items.map(x => x.cat)); let got = null;
+      for(let j = 0; j < left[k].length; j++){ const it = tryMake(left[k][j]); if(!it) continue; if(!got || (used.has(got.cat) && !used.has(it.cat))) got = Object.assign(it, { _j:j }); if(!used.has(it.cat)) break; }
+      if(got){ left[k].splice(got._j, 1); take(got); }
+    });
+  } else {
+    const makers = PLANS_Q[CFG.scope][level];
+    makers.forEach((f, i) => { let it = tryMake(f); for(let j = 1; !it && j < makers.length; j++) it = tryMake(makers[(i + j) % makers.length]); take(it); });
+  }
+  const out = CFG.scope === "mix" ? items : spread(items);
+  return out;
+}
+/* =====================================================================
+   THE MODEL ON THE BOARD: the teaching tool's engine for the question's
+   figure. Before checking, each step shows WHERE to look (the arc lights
+   up, the triangle is there) and asks a question; the value reads "?"
+   and the reason isn't named. After checking, the tool's own words, the
+   values and the reasons are there. The steps that need the class (a
+   vote, points to drag) aren't part of the model.
+   ===================================================================== */
+const MS = { step:1, pr:1, tw:null, speed:1 };
+let E = null;                                        /* the engine on the board */
+const onRequest = () => Q.levelKey === "medium";
+/* a model that explains the answer comes after it: the panel waits */
+const gated = it => !!(it && it.mq && !it.settled && it.after);
+/* the figure is always there, large. At Medium its steps are on request; at Spicy they come only after checking */
+const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen && it.cat !== "ar-arc")));
+const lastStepM = () => E ? E.ST.length - 1 : 0;
+function limitStep(){
+  if(!MQ || !MQ.mq || !E) return 1;
+  if(MQ.settled || MQ.stop === "last") return lastStepM();
+  if(figOnly(MQ)) return startIdx(MQ);
+  const ids = Array.isArray(MQ.stop) ? MQ.stop : [MQ.stop];
+  let best = -1;
+  ids.forEach(id => { const i = E.IDX[id]; if(i != null && i > best) best = i; });
+  return best < 1 ? 1 : best;
+}
+/* what the panel shows for THIS question (the same words in the tag and in "Stuck? You can ask for …") */
+const viewName = it => it && it.mq ? (it.view || "The model") : "The model";
+const DROPS = new Set(["pred", "p1", "p2", "test", "r1", "r2", "r3", "ask", "live"]);
+function dropSteps(){
+  const st = E.ST, keep = st.filter(s => !DROPS.has(s.id));
+  st.length = 0; keep.forEach(s => st.push(s));
+  Object.keys(E.IDX).forEach(k => delete E.IDX[k]);
+  st.forEach((s, i) => { E.IDX[s.id] = i; });
+}
+function patchSteps(it){
+  const locked = !it.settled;
+  E.ST.forEach(s => { s.say = null; s.side = null; s.ask = null; });
+  if(it.R && it.R.kind === "use" && it.R.chain) it.R.chain.forEach((c, i) => {
+    const s = E.ST[E.IDX["s" + i]]; if(!s) return;
+    if(c.draw){ if(locked) s.tip = it.start === "s" + i ? `${c.tip} What does that give us?` : s.tip; return; }
+    if(locked){ s.t = `Find ${c.name === "check" ? "it" : (it.steps[0].rows || []).find(r => r.key === c.key) ? it.steps[0].rows.find(r => r.key === c.key).name.replace(/^O between.*|^both chords.*/, "the distance") : c.name}`; s.tip = c.key === "chk" ? "" : hintFor(c, it.R); }
+    else if(c.r && !(it.steps[0].rows || []).some(r => r.key === c.key && !r.r)) s.tip = `${c.tip} <span class="why">(${E.reasonText(c.r, c.p)})</span>`;
+  });
+  const g = E.ST[E.IDX.given]; if(g){ g.t = "What we know"; g.tip = it.steps[0].t === "chain" ? (it.R.alg ? "The two angles are written with x. How are they related?" : "Look at what is marked. What do we want to find?") : "Look at what is marked on the figure."; }
+  const n0 = E.ST[E.IDX.n0]; if(n0){ n0.t = "The pink angle"; n0.tip = it.hint0 || "Look at the vertex and the two arms."; }
+}
+/* the step the model opens on: its own start (a step id), or the first */
+const startIdx = it => it && it.start && E && E.IDX[it.start] != null ? E.IDX[it.start] : 1;
+function loadModel(it, force){
+  /* a picture drawn on a card borrows the engine's state: then the model loads again */
+  if(MQ === it && !force && !picDirty) return;
+  picDirty = false;
+  MQ = it; MS.tw = null;
+  if(!it || !it.mq){ E = null; return; }
+  E = ENG[it.eng];
+  const S = E.S;
+  Object.assign(S.set, { pred:false, why:false, conv:true });
+  /* before checking, a right angle that is the answer isn't drawn as one (R0) */
+  S.q = it.mq; S.R = !it.settled && it.R0 ? it.R0 : (it.R || E.derive(it.mq));
+  Object.assign(S, { live:null, go:null, drag:null, tw:null, votes:{} });
+  E.buildSteps(); dropSteps(); patchSteps(it); if(E.reset) E.reset();
+  hintKey = ""; revKey = "";
+  MS.step = clamp(it.mStep || startIdx(it), 1, limitStep()); MS.pr = 1;
+  $("viewTag").textContent = viewName(it);
+}
+function renderBoardQ(){
+  const svg = $("board");
+  if(!E || !E.S.q){ svg.textContent = ""; return; }
+  E.S.step = MS.step; E.S.pr = MS.pr;
+  /* the tool keeps its last drawing: a new question, or the answers unlocking, draws afresh */
+  const rk = Q.i + "|" + (MQ && MQ.settled ? 1 : 0) + "|" + (MQ ? MQ.q : "");
+  if(rk !== revKey){ revKey = rk; if(E.reset) E.reset(); }
+  $("boardCard").classList.toggle("locked", !!(MQ && !MQ.settled));
+  E.layoutBoard(); E.renderBoard(); paintTap();
+}
+let hintKey = "", revKey = "";
+const LOCK = `<span class="lock">Check your answer to see the values and the reasons.</span>`;
+const tipText = s => itXt(s.tip);
+/* x and y in the step words are italic */
+const itXt = s => String(s || "").replace(/(^|[^A-Za-z&;#<\/"=-])([xyr])(?![A-Za-z;>"=])/g, '$1<i class="mv">$2</i>').replace(/(\d)([xy])(?![A-Za-z])/g, '$1<i class="mv">$2</i>');
+const stepHTML = (i, lim, measure) => { const s = E.ST[i]; return s ? `<span><b>${i}. ${itXt(s.t)}</b> ${tipText(s) || ""}${i >= lim && MQ && !MQ.settled && (measure || !MS.tw) ? " " + LOCK : ""}</span>` : ""; };
+function fitHint(){
+  const h = $("bHint"), key = MQ && (MQ.eng + "|" + E.ST.length + "|" + (MQ.settled ? 1 : 0)) + "@" + h.clientWidth;
+  if(key === hintKey) return;
+  hintKey = key;
+  const keep = h.innerHTML, was = h.style.minHeight; h.style.minHeight = "";
+  let mx = 0; const lim = limitStep();
+  E.ST.forEach((s, i) => { if(!i || i > lim) return; h.innerHTML = stepHTML(i, lim, true); mx = Math.max(mx, h.scrollHeight); });
+  h.innerHTML = keep; h.dataset.sig = "\u0000";
+  h.style.minHeight = mx + "px";
+  /* a taller hint takes room from the board: size the board again */
+  if(was !== h.style.minHeight) requestAnimationFrame(() => { if(fitBoard()) paintModel(); });
+}
+const HINT_FIG = () => Q.levelKey === "spicy" ? "After you check, the steps are here to look through." : "Stuck? Press <b>Show me</b> for a hint about where to look. Your teacher can see when you use it.";
+function renderHint(){
+  const h = $("bHint");
+  if(!E || gated(MQ)){ if(h.dataset.sig !== ""){ h.innerHTML = ""; h.dataset.sig = ""; h.style.minHeight = ""; } return; }
+  fitHint();
+  const html = figOnly(MQ) ? `<span>${HINT_FIG()}</span>` : stepHTML(MS.step, limitStep());
+  if(h.dataset.sig !== html){ h.innerHTML = html; h.dataset.sig = html; }
+}
+function panelHead(){
+  const has = !!E && !gated(MQ), fig = has && figOnly(MQ);
+  $("stepBox").style.visibility = has && !(fig && Q.levelKey === "spicy") ? "" : "hidden";
+  if(!has) return;
+  $("mBack").style.visibility = fig ? "hidden" : "";
+  if(fig){ $("stepCap").innerHTML = "Stuck?"; $("mNext").disabled = false; $("mNext").innerHTML = "Show me &#9656;"; $("mNext").title = "Ask for the model (recorded)"; return; }
+  const n = MQ.settled ? lastStepM() : Math.max(limitStep(), 1), k = MS.step, st = E.ST[k], lim = limitStep();
+  $("stepCap").innerHTML = `<b>${k}/${n}</b> ${st ? itXt(st.t) : ""}`;
+  $("mBack").disabled = k <= 1 && !MS.tw;
+  const locked = k >= lim && !MQ.settled && !MS.tw;
+  $("mNext").disabled = k >= lim && !MS.tw;
+  $("mNext").innerHTML = locked ? "Check first" : "Show me &#9656;";
+  $("mNext").title = locked ? "Check your answer to see the values and the reasons" : "Next step";
+}
+function paintModel(){
+  const it = MQ, none = !it || !it.mq;
+  $("work").classList.toggle("noModel", none);
+  $("boardCard").hidden = none;
+  if(none){ $("work").classList.remove("picInModel"); $("tapLayer").innerHTML = ""; return; }
+  const g = gated(it);
+  $("work").classList.toggle("picInModel", !g && !!it.pic && !!it.same);
+  $("gate").hidden = !g;
+  $("boardCard").classList.toggle("isGated", g);
+  if(g){ $("board").textContent = ""; if(E && E.reset) E.reset(); $("tapLayer").innerHTML = ""; renderHint(); panelHead(); return; }
+  renderBoardQ(); renderHint(); panelHead();
+  it.mStep = MS.step;
+}
+let raf = 0, lastT = 0;
+function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+function loop(now){
+  raf = 0;
+  const dt = Math.min(64, Math.max(0, now - lastT)) * (MS.speed || 1); lastT = now;
+  let busy = false;
+  if(MS.tw){
+    MS.pr += MS.tw.dir * dt / MS.tw.dur;
+    if(MS.tw.dir > 0 && MS.pr >= 1){ MS.pr = 1; MS.tw = null; }
+    else if(MS.tw.dir < 0 && MS.pr <= 0){ MS.step--; MS.pr = 1; MS.tw = null; }
+    else busy = true;
+  }
+  paintModel();
+  if(busy && !raf) raf = requestAnimationFrame(loop);
+}
+function startTw(dir){
+  const st = E && E.ST[MS.step];
+  if(reduceMotion){ if(dir > 0) MS.pr = 1; else { MS.step--; MS.pr = 1; } MS.tw = null; paintModel(); return; }
+  MS.tw = { dir, dur:st && st.dur || 1300 };
+  wake();
+}
+function modelNext(){
+  if(!MQ || !MQ.mq || gated(MQ)) return;
+  /* at Medium the first press asks for the model, and that is recorded */
+  if(figOnly(MQ)){ if(Q.levelKey !== "medium") return; MQ.modelOpen = true; MQ.modelUsed = true; hintKey = ""; feedback(MQ); }
+  if(MS.tw){ if(MS.tw.dir > 0){ MS.pr = 1; MS.tw = null; paintModel(); } else { MS.tw.dir = 1; wake(); } return; }
+  if(MS.step >= limitStep()) return;
+  MS.step++; MS.pr = 0; startTw(1);
+}
+function modelBack(){
+  if(!MQ || !MQ.mq || gated(MQ)) return;
+  if(MS.tw){ if(MS.tw.dir < 0){ MS.step--; MS.pr = 1; MS.tw = null; paintModel(); } else { MS.tw.dir = -1; wake(); } return; }
+  if(MS.step <= 1) return;
+  MS.pr = 1; startTw(-1);
+}
+$("mNext").addEventListener("click", modelNext);
+$("mBack").addEventListener("click", modelBack);
+
+/* ---------- arcs to click on the board: the same as the ones on the card ---------- */
+function paintTap(){
+  const it = MQ, lay = $("tapLayer"), s = it && it.steps[0];
+  if(!it || !it.tap || it.settled || !E){ if(lay.innerHTML) lay.innerHTML = ""; return; }
+  const c = E.sceneAt(MS.step).find(z => z.t === "cir" && z.k === "c"); if(!c) return;
+  lay.setAttribute("viewBox", `0 0 ${E.G.W} ${E.G.H}`);
+  const h = tapSVG({ x:c.x, y:c.y, r:c.r }, it.tap, s.sel);
+  if(lay.dataset.sig !== h || !lay.innerHTML){ lay.innerHTML = h; lay.dataset.sig = h; }
+}
+/* =====================================================================
+   MARKING — the value and the reason are marked separately. A value is
+   right when it equals the answer (a length that isn't whole: to 2
+   decimal places, and a last digit out because a rounded length was used
+   on the way is fine). A nudge, and an unreadable or unfinished answer,
+   are free. A wrong value that comes from a known mistake says so; a
+   wrong reason says what that reason is for.
+   ===================================================================== */
+const eqv = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+const dpWord = dp => dp === 0 ? "a whole number" : `${wordN(dp)} decimal place${dp === 1 ? "" : "s"}`;
+const endsF = kf => !kf || terminD(kf.d / gcdN(Math.round(kf.n), Math.round(kf.d)));
+function markNum(f, raw, all){
+  if(empty(raw)) return { invalid:PARSE_MSG.empty };
+  const r = readNum(raw);
+  if(r.err) return { invalid:PARSE_MSG[r.err] || PARSE_MSG.num };
+  const x = r.x, dp = f.dp, tol = f.tol;
+  if(f.int && !Number.isInteger(x) && !eqv(x, Math.round(x))) return { invalid:"Type a whole number." };
+  if(f.chk){ const c = f.chk(x, all || []); if(c === true) return { ok:true }; if(c && c.nudge) return { nudge:c.nudge }; }
+  if(tol != null){
+    if(Math.abs(x - f.ans) <= tol + 1e-9) return { ok:true };
+  } else if(dp == null){
+    if(eqv(x, f.ans)) return { ok:true };
+    /* a scale factor that doesn't end as a decimal, typed rounded */
+    if(f.frac && !r.frac && !endsF(f.kf) && (r.dpW || 0) >= 1 && Math.abs(x - f.ans) <= .5 * Math.pow(10, -r.dpW) + 1e-9){
+      if(f.round2 && r.dpW >= 2) return { ok:true };
+      const n = Math.round(f.kf.n), d = Math.round(f.kf.d), g = gcdN(n, d);
+      return { nudge:f.round2 ? `Give it to at least 2 decimal places (or as a fraction, ${n / g}/${d / g}).` : `That's rounded. ${vsN(f.ans)} doesn't end as a decimal: write it as a fraction, ${n / g}/${d / g}, so it's exact.` };
+    }
+  } else {
+    if(eqv(x, f.ans) && (r.frac || r.dpW <= dp)) return { ok:true };
+    if(f.tolX && (r.dpW || 0) >= dp && Math.abs(x - f.ans) <= f.tolX) return { ok:true };
+    if(eqv(rd(x, dp), f.ans) && !eqv(x, f.ans)) return { nudge:`That's it before rounding: now round it to ${dpWord(dp)}.` };
+    if(eqv(x, f.ans)) return { ok:true };
+    if(r.dpW < dp && eqv(rd(f.ans, r.dpW), x)) return { nudge:`Nearly: give it to ${dpWord(dp)}.` };
+    if(r.dpW > dp && Math.abs(x - f.ans) <= .5 * Math.pow(10, -dp) + 1e-9) return { nudge:`That has more decimal places than the question asks for: round it to ${dpWord(dp)}.` };
+  }
+  const near = o => Math.abs(x - o.x) <= .5 * Math.pow(10, -Math.min(r.dpW || 0, 9)) * (r.frac ? 0 : 1) + 1e-6 * Math.max(1, Math.abs(o.x)) || (dp != null && eqv(rd(x, dp), rd(o.x, dp)));
+  const nu = (f.nudges || []).find(near);
+  if(nu) return { nudge:nu.msg };
+  const sl = (f.slips || []).find(o => near(o) || (tol != null && Math.abs(x - o.x) <= tol / 2 + 1e-9));
+  if(sl) return { ok:false, why:sl.msg };
+  return { ok:false };
+}
+const nameQ = r => /^[a-z]$/.test(r.name) ? LT(r.name) : r.name;
+function markStep(it, s){
+  if(s.t === "chain"){
+    const val = s.rows.map((r, i) => r.draw ? null : i), need = val.filter(i => i != null);
+    if(need.some(i => empty(s.vals[i]))) return { invalid:need.length > 1 ? PARSE_MSG.vals : PARSE_MSG.empty };
+    const res = s.rows.map((r, i) => r.draw ? { ok:true } : markNum({ ans:r.ans, dp:r.dp, tolX:r.tolX, tol:null, int:false, slips:r.slips || [], nudges:[] }, s.vals[i]));
+    const inv = res.find(x => x.invalid); if(inv) return { invalid:inv.invalid };
+    if(s.rows.some((r, i) => r.r && !s.rsel[i])) return { invalid:PARSE_MSG.reasons };
+    const nud = res.find(x => x.nudge); if(nud) return { nudge:nud.nudge };
+    const vm = res.map(x => !!x.ok), rm = s.rows.map((r, i) => r.r ? s.rsel[i] === r.r : null);
+    const vOK = vm.every(Boolean), rOK = rm.every(x => x !== false), many = s.rows.length > 1;
+    let msg = "";
+    if(!vOK){
+      const k = vm.indexOf(false), r = s.rows[k]; msg += (many ? `Look at ${nameQ(r)} first. ` : "") + wq(res[k].why || r.hint || "") + " ";
+    }
+    if(!rOK){
+      const k = rm.indexOf(false), r = s.rows[k];
+      if(r.draw) msg += `Draw in ${r.opts.find(o => o[0] === r.r)[1]}: ${lc(wq(r.why || ""))} `;
+      else msg += `${many ? `For ${nameQ(r)}, “${RSN(s.rsel[k])}` : `“${cap(RSN(s.rsel[k]))}`}” doesn’t fit: ${USEIT[s.rsel[k]] || "it is for something else"}. `;
+    }
+    return { ok:vOK && rOK, vOK, rOK, vmarks:vm, rmarks:rm, marks:null, fix:vOK && rOK ? null : msg };
+  }
+  if(s.sel == null) return { invalid:"Choose an answer first." };
+  const o = s.opts[s.sel], ok = !!o.ok;
+  return { ok, marks:s.opts.map((x, i) => i === s.sel ? ok : null), fix:ok ? null : (o.why ? o.why + " " : "") + s.why() };
+}
+/* =====================================================================
+   THE CARD — one question and one answer. Usually that is a value and
+   the reason for it: with one or two steps the reasons are buttons, with
+   more they are a list to choose from beside each value.
+   ===================================================================== */
+const Q = { levelKey:null, items:[], i:0, calcUsed:false };
+const cur = () => Q.items[Q.i];
+const lv = () => LEVELS[Q.levelKey];
+const stacked = () => window.innerWidth <= 980;
+let lastInput = null;
+function setPrompt(msg, kind){ const f = $("fb"); if(!f) return; f.className = "fb" + (kind ? " " + kind : ""); f.innerHTML = msg; }
+/* the verdict on the answer and the verdict on the reason, side by side */
+const verdict = s => {
+  const vs = s.rows.filter(r => !r.draw).length, rs = s.rows.filter(r => r.r).length, ang = s.rows.every(r => r.draw || r.unit === "°") ? "angle" : s.rows.some(r => r.unit === "°") ? "value" : s.rows[0].unit === "" ? "value" : "length";
+  const chip = (ok, a) => `<span class="vd ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${a}</span>`;
+  return `<div class="vds">${chip(s.vfirst, vs > 1 ? cap(ang) + "s" : cap(ang))}${rs ? chip(s.rfirst.every(x => x !== false), rs > 1 ? "Reasons" : "Reason") : ""}</div>`;
+};
+function feedback(it){
+  const s = it.steps[0], arrow = stacked() ? "↓" : "→";
+  if(s.first === null){
+    if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
+    if(it.tap || !it.mq || it.after || figOnly(it)) return setPrompt("", "");
+    if(s.t === "chain") return setPrompt(`<span class="hIco" aria-hidden="true">${arrow}</span><span>Use the model if it helps: <b>Show me</b> points out where to look.</span>`, "hint");
+    return setPrompt("", "");
+  }
+  const work = s.t === "chain" ? s.why() : "";
+  if(s.skipped) return setPrompt(s.t === "chain" ? `<b>Skipped.</b> Here is the working.${work}` : `<b>Skipped.</b> ${s.why()}`, "bad");
+  if(s.t === "chain"){
+    if(s.last && s.vfirst && s.rfirst.every(x => x !== false)) return setPrompt(`<b>Right first time!</b>${verdict(s)}${work}`, "good");
+    if(s.last) return setPrompt(`<b>✓ Fixed. Well done.</b>${work}`, "fixed");
+    if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
+    return setPrompt(`${s.tries === 1 ? verdict(s) : ""}<div>${s.fixText || ""}</div>${work}`, "bad");
+  }
+  if(s.first) return setPrompt(`<b>✓ Right first time!</b> ${s.why()}`, "good");
+  if(s.last) return setPrompt(`<b>✓ Fixed. Well done.</b>`, "fixed");
+  setPrompt(`<b>Not quite.</b> ${s.fixText || s.why()}`, "bad");
+}
+/* ---------- a value and a reason ---------- */
+/* buttons while they are few and short enough to read at a glance; a list when there are several steps */
+const chipReasons = s => { const n = s.rows.filter(r => r.r).length, most = Math.max(0, ...s.rows.map(r => r.opts ? r.opts.length : 0)); return n <= 1 || (n === 2 && most <= 2); };
+const optOf = o => Array.isArray(o) ? o : [o, null];
+function chainHTML(it, s){
+  const locked = s.last || s.skipped, vk = s.vmarks, rk = s.rmarks, chips = chipReasons(s);
+  /* a line to draw in is chosen first: the steps that use it come after */
+  const wait = s.rows[0].draw && !s.rsel[0] && !locked;
+  let h = `<div class="chain${locked ? " locked" : ""}${chips ? " chips" : " lists"}${s.rows.length > 2 ? " many" : ""}">`;
+  s.rows.forEach((r, i) => {
+    if(wait && i) return;
+    const vm = vk && !r.draw ? (vk[i] ? " right" : " wrong") : "", rm = rk && r.r ? (rk[i] ? " right" : " wrong") : "", val = s.vals[i] == null ? "" : esc(s.vals[i]);
+    if(r.pre) h += `<div class="chPre">${r.pre}</div>`;
+    const nm = /^[a-z]$/.test(r.name) || r.name.startsWith("∠") ? NAMEQ(r.name) : /^[A-Z]{2}$/.test(r.name) ? PTN(r.name) : r.name;
+    const why = r.opts ? (chips && !r.draw
+      ? `<div class="rBtns${r.opts.length === 2 ? " two" : ""}" role="radiogroup" aria-label="The reason for ${esc(r.name)}">` + r.opts.map(o => { const k = o, on = s.rsel[i] === k; return `<button type="button" class="rBtn${on ? " on" + rm : ""}${locked && k === r.r ? " right" : ""}${s.first !== null && k === r.r ? " isR" : ""}" role="radio" aria-checked="${on}" data-rb="${i}" data-k="${k}"${locked ? " disabled" : ""}>${RSN(k)}</button>`; }).join("") + `</div>`
+      : `<span class="${r.draw ? "" : "brk"}"><select class="chWhy${rm}" data-r="${i}"${locked ? " disabled" : ""} aria-label="${r.draw ? "What to draw in" : `The reason for ${esc(r.name)}`}"><option value="">${r.draw ? "Choose what to draw in…" : "Choose a reason…"}</option>` + r.opts.map(o => { const [k, l] = optOf(o); return `<option value="${k}"${s.rsel[i] === k ? " selected" : ""}>${l || RSS(k)}</option>`; }).join("") + `</select></span>`
+        + (locked && rk && rk[i] === false ? `<span class="chKey">${r.draw ? optOf(r.opts.find(o => optOf(o)[0] === r.r))[1] : RSS(r.r)}</span>` : "")) : "";
+    if(r.draw){ h += `<div class="chRow drawRow"><span class="chName">Draw in</span>${why}</div>`; return; }
+    h += `<div class="chRow${r.opts ? "" : " noR"}${r.name.length > 8 ? " longN" : ""}"><span class="chName">${cap0(nm, r.name)}</span><span class="chEq">=</span>`
+      + `<span class="chVal"><input class="cell ans dec${vm}" data-v="${i}" data-ty="num" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="${val}"${locked ? " readonly" : ""} aria-label="${esc(r.name)}: your value"><span class="unitS">${r.unit}</span></span>`
+      + (why ? `<span class="chBec">because</span>${why}` : "") + `</div>`;
+  });
+  return h + `</div>`;
+}
+const cap0 = (h, name) => name.length > 8 && !name.startsWith("∠") ? cap(h) : h;
+function answerHTML(it, s){
+  if(s.t === "mc"){
+    const locked = s.last || s.skipped;
+    return `<div class="mcList${it.mcRow ? " row" : ""}${it.mcTwo ? " two" : ""}${it.mcPics ? " pics" : ""}">` + s.opts.map((o, i) => {
+      const st = s.marks && s.marks[i] != null ? (s.marks[i] ? " right" : " wrong") : "", show = locked && o.ok ? " right" : "";
+      return `<button class="mcOpt${s.sel === i ? " on" : ""}${st || show}" type="button" data-opt="${i}"${locked ? " disabled" : ""}><span class="key">${"ABCD"[i]}</span><span class="mo">${o.h}</span></button>`;
+    }).join("") + `</div>`;
+  }
+  const wait = s.rows[0].draw && !s.rsel[0], dec = s.rows.some(r => r.dp != null);
+  return chainHTML(it, s) + (s.last || s.skipped ? "" : `<div class="typeHint">${wait ? "First choose what to draw in." : dec ? "Give a length that isn’t whole to 2 decimal places." : s.rows.length > 1 ? "Type each value, then choose the reason for it." : ""}</div>`);
+}
+function paint(){
+  const it = cur(); if(!it) return;
+  loadModel(it);
+  $("qCounter").textContent = `Question ${Q.i + 1} / ${Q.items.length}`;
+  $("progressFill").style.width = (Q.items.filter(x => x.settled).length / Q.items.length * 100) + "%";
+  const s = it.steps[0];
+  const qLen = String(it.q || "").replace(/<[^>]+>/g, "").length;
+  let h = `<div class="qBody${s.t === "mc" ? " isMC" : ""}${s.t === "chain" ? " isChain" : ""}${it.mcPics ? " isPics" : ""}${qLen > 130 ? " long" : ""}${it.pic ? " withPic" : ""}${it.settled ? " done" : ""}">`;
+  if(it.q) h += `<div class="qText">${it.q}</div>`;
+  if(it.pic) h += `<div class="qPic">${it.pic}</div>`;
+  h += answerHTML(it, s);
+  h += `<div class="checkRow">` + (s.last || s.skipped ? "" : `<button class="checkBtn" type="button" data-check="0">${s.first === null ? "Check" : "Check again"}</button>`)
+    + (s.t === "chain" && !(s.last || s.skipped) && Calc.allowed ? `<button class="calcInline" type="button" data-calc title="Open the calculator">${CALC_ICO}<span>Calculator</span></button>` : "") + `</div>`;
+  h += `<div class="fb" id="fb" aria-live="polite"></div></div>`;
+  $("qCard").innerHTML = h;
+  feedback(it);
+  bindCard();
+  if(it.mq && !it.seen && !gated(it)){ it.seen = true; MS.step = startIdx(it); MS.pr = reduceMotion ? 1 : 0; if(!reduceMotion) startTw(1); }
+  fitEqs();
+  paintModel();
+  if(fitBoard()) paintModel();
+  fitPic();
+  $("prevBtn").disabled = Q.i === 0;
+  $("nextBtn").innerHTML = Q.i === Q.items.length - 1 ? "Finish →" : "Next →";
+  $("nextBtn").classList.toggle("ready", !!it.settled);
+}
+/* on a laptop the whole question fits the screen: if the card runs past the bottom, its picture gives up the room */
+const natBottom = el => Math.max(0, ...[...el.children].filter(c => !c.hidden && getComputedStyle(c).display !== "none").map(c => c.getBoundingClientRect().bottom));
+function fitPic(side){
+  const card = $("qCard"), body0 = card.querySelector(".qBody");
+  if(!side && body0) { body0.classList.remove("side", "tight", "tighter"); if(cur().sideBy && window.innerWidth > 980) body0.classList.add("side"); }
+  document.body.classList.remove("tall");
+  const svg = [...card.querySelectorAll(".qPic > svg")].find(e => e.getClientRects().length);
+  card.style.removeProperty("--fitH"); card.style.removeProperty("--fitMin");
+  if(window.innerWidth <= 980) return;
+  const board = $("boardCard"), body = card.querySelector(".qBody") || card, wrap = $("boardWrap");
+  for(let g = 0; g < 4; g++){
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if(over <= 0) break;
+    const cN = natBottom(body), bN = board.hidden ? 0 : natBottom(board), T = Math.max(cN, bN) - over;
+    let moved = false;
+    if(svg && cN > T){
+      const h = svg.getBoundingClientRect().height, want = Math.max(body0 && body0.classList.contains("isChain") ? 112 : 150, Math.floor(h - (cN - T) - 2));
+      if(want < h - 1){ card.style.setProperty("--fitMin", "0px"); card.style.setProperty("--fitH", want + "px"); moved = true; }
+    }
+    if(!board.hidden && bN > T){
+      const h = wrap.offsetHeight, want = Math.max(236, Math.floor(h - (bN - T) - 2));
+      if(want < h - 1){ wrap.style.height = want + "px"; paintModel(); moved = true; }
+    }
+    if(!moved) break;
+  }
+  /* still too tall: the choices go beside the picture */
+  if(!side && body0 && (body0.classList.contains("isMC") || body0.querySelectorAll(".eqLine").length >= 2) && svg && svg.getClientRects().length
+     && document.documentElement.scrollHeight - window.innerHeight > 0){ body0.classList.add("side"); fitPic(true); return; }
+  if(body0) for(const c of ["tight", "tighter"]){
+    if(document.documentElement.scrollHeight - window.innerHeight <= 2) break;
+    body0.classList.add(c);
+  }
+  document.body.classList.toggle("tall", document.documentElement.scrollHeight - window.innerHeight > 2);
+}
+function fitEqs(){
+  $("qCard").querySelectorAll(".eqLine").forEach(el => {
+    el.style.fontSize = ""; el.classList.add("one");
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let f = base, guard = 0;
+    const over = () => el.scrollWidth > el.clientWidth + 1;
+    while(over() && f > base * .6 && guard++ < 20){ f *= .95; el.style.fontSize = f + "px"; }
+    if(over()) el.classList.remove("one");
+  });
+}
+function bindCard(){
+  const card = $("qCard"), it = cur(), s = it.steps[0];
+  lastInput = card.querySelector("input[data-v]:not([readonly])");
+  /* the arcs of a question that is done: the right one green */
+  if(it.tap) card.querySelectorAll(".qPic [data-tap]").forEach(g => { const i = +g.dataset.tap; g.classList.toggle("on", !it.settled && s.sel === i); g.classList.toggle("right", it.settled && s.opts[i].ok); g.classList.toggle("wrong", it.settled && s.sel === i && !s.opts[i].ok); });
+  card.querySelectorAll("input[data-v]").forEach(inp => {
+    inp.addEventListener("focus", () => { lastInput = inp; Calc.paint(); });
+    inp.addEventListener("input", () => { s.vals[+inp.dataset.v] = inp.value; inp.classList.remove("right", "wrong"); });
+    inp.addEventListener("keydown", e => {
+      if(e.key !== "Enter") return;
+      e.preventDefault();
+      if(s.last || s.skipped){ next(); return; }
+      if(s.t === "chain"){
+        /* a value done: its reason next, then the next value */
+        const sel = card.querySelector(`select[data-r="${inp.dataset.v}"], [data-rb="${inp.dataset.v}"]`);
+        if(sel && !s.rsel[+inp.dataset.v]){ sel.focus(); return; }
+      }
+      const allI = [...card.querySelectorAll("input[data-v]:not([readonly])")], k = allI.indexOf(inp);
+      const nextEmpty = allI.slice(k + 1).find(x => empty(s.vals[+x.dataset.v]));
+      if(nextEmpty){ nextEmpty.focus(); return; }
+      check();
+    });
+  });
+  card.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => pickOpt(+b.dataset.opt)));
+  card.querySelectorAll(".qPic [data-tap]").forEach(g => g.addEventListener("click", () => pickOpt(+g.dataset.tap)));
+  if(it.tap && !it.settled) card.querySelectorAll("[data-opt]").forEach(b => { const hov = on => document.querySelectorAll(`[data-tap="${b.dataset.opt}"]`).forEach(g => g.classList.toggle("hov", on)); b.addEventListener("mouseenter", () => hov(true)); b.addEventListener("mouseleave", () => hov(false)); });
+  card.querySelectorAll("[data-rb]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.rb; s.rsel[i] = b.dataset.k;
+    b.parentNode.querySelectorAll(".rBtn").forEach(x => { x.classList.remove("right", "wrong"); x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+  }));
+  card.querySelectorAll(".rBtns").forEach(g => g.addEventListener("keydown", e => {
+    const a = [...g.querySelectorAll(".rBtn")], k = a.indexOf(document.activeElement), d = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key];
+    if(d && k >= 0){ e.preventDefault(); a[(k + d + a.length) % a.length].focus(); }
+  }));
+  card.querySelectorAll("select[data-r]").forEach(sel => {
+    sel.addEventListener("change", () => { const i = +sel.dataset.r, first = !s.rsel[i]; s.rsel[i] = sel.value || null; sel.classList.remove("right", "wrong"); if(s.rows[i].draw && first && sel.value){ paint(); focusAnswer(); } });
+    sel.addEventListener("keydown", e => {
+      if(e.key !== "Enter") return;
+      e.preventDefault();
+      const nx = [...card.querySelectorAll("input[data-v]:not([readonly])")].find(x => +x.dataset.v > +sel.dataset.r && empty(s.vals[+x.dataset.v]));
+      if(nx){ nx.focus(); return; }
+      check();
+    });
+  });
+  card.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", check));
+  card.querySelectorAll("[data-calc]").forEach(b => b.addEventListener("click", () => Calc.toggle(true)));
+}
+/* a choice: the button, the arc on the card and the arc on the board all choose the same thing */
+function pickOpt(i){
+  const it = cur(), s = it.steps[0]; if(s.t !== "mc" || s.last || s.skipped) return;
+  s.sel = i;
+  $("qCard").querySelectorAll(".mcOpt").forEach(x => { x.classList.toggle("on", +x.dataset.opt === i); x.classList.remove("wrong"); });
+  document.querySelectorAll("[data-tap]").forEach(g => g.classList.toggle("on", +g.dataset.tap === i));
+  $("tapLayer").dataset.sig = "";
+}
+$("tapLayer").addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-tap]"); if(g) pickOpt(+g.dataset.tap); });
+function focusAnswer(){
+  const el = $("qCard").querySelector("input[data-v]:not([readonly]), .drawRow select");
+  if(el && !("ontouchstart" in window)) el.focus({ preventScroll:true });
+}
+function settle(it, ok){
+  it.settled = true; it.correct = ok; it.seen = true;
+  if(window.MMTSubmit && window.MMTSubmit.refresh) window.MMTSubmit.refresh();
+  if(!it.mq) return;
+  const keep = MS.step, all = ok && (it.steps[0].t !== "chain" || it.steps[0].last);
+  loadModel(it, true);
+  if(it.after){ MS.step = 1; MS.pr = 1; }
+  else if(all){ MS.step = clamp(keep, 1, lastStepM()); MS.pr = 1; }
+  else { MS.step = lastStepM(); MS.pr = reduceMotion ? 1 : 0; if(!reduceMotion) startTw(1); }
+}
+function check(){
+  const it = cur(), s = it.steps[0];
+  if(s.last || s.skipped) return;
+  const res = markStep(it, s);
+  if(res.invalid){ setPrompt(res.invalid, "warn"); return; }
+  if(res.nudge){ s.nudges++; setPrompt(res.nudge, "warn"); return; }
+  s.nudgeText = null; s.tries = (s.tries || 0) + 1;
+  s.marks = res.marks; s.last = res.ok; s.fixText = res.fix;
+  if(s.t === "chain"){ s.vmarks = res.vmarks; s.rmarks = res.rmarks; }
+  if(s.first === null){
+    /* the answer and the reasons are scored apart: this question's mark is for the answer */
+    s.first = s.t === "chain" ? res.vOK : res.ok;
+    if(s.t === "chain"){ s.vfirst = res.vOK; s.rfirst = res.rmarks; }
+    settle(it, s.first);
+    if(res.ok) confetti(1);
+  }
+  paint();
+  const fb = $("fb"); if(fb && fb.scrollIntoView) fb.scrollIntoView({ block:"nearest", behavior:reduceMotion ? "auto" : "smooth" });
+  if(res.ok) $("nextBtn").focus({ preventScroll:true }); else if(s.t !== "chain" || !res.vOK) focusAnswer();
+}
+function skipStep(s){ if(s.first === null){ s.first = false; s.last = false; s.skipped = true; if(s.t === "chain"){ s.vfirst = false; s.rfirst = s.rows.map(r => r.r ? false : null); } } }
+function next(){
+  const it = cur();
+  if(!it.settled){ it.steps.forEach(skipStep); settle(it, false); }
+  if(Q.i < Q.items.length - 1){ Q.i++; paint(); focusAnswer(); window.scrollTo({ top:0, behavior:reduceMotion ? "auto" : "smooth" }); }
+  else finish();
+}
+
+/* The panel is sized to the real page: the board gets what is left */
+function fitBoard(){
+  const wrap = $("boardWrap");
+  if(window.innerWidth <= 980 || $("boardCard").hidden){ if(wrap.style.height && window.innerWidth > 700) wrap.style.height = ""; return false; }
+  const work = $("work"), card = $("boardCard");
+  const wr = work.getBoundingClientRect(), nav = document.querySelector(".navRow").getBoundingClientRect();
+  const lay = getComputedStyle(document.querySelector(".layout"));
+  const outside = (wr.top + window.scrollY) + (nav.bottom - wr.bottom) + parseFloat(lay.paddingBottom) + document.querySelector(".brandFoot").offsetHeight;
+  const cs = getComputedStyle(card);
+  let extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+  const kids = [...card.children].filter(c => c !== wrap && !c.hidden && getComputedStyle(c).display !== "none");
+  kids.forEach(c => { const m = getComputedStyle(c); extra += c.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); });
+  extra += (parseFloat(cs.rowGap) || 0) * kids.length;
+  const want = Math.round(clamp(window.innerHeight - outside - extra - 2, 236, 600));
+  const moved = Math.abs(wrap.offsetHeight - want) > 1;
+  if(moved) wrap.style.height = want + "px";
+  return moved;
+}
+let rz = 0;
+const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitEqs(); fitBoard(); hintKey = ""; paintModel(); fitPic(); Calc.keepOnScreen(); }); };
+window.addEventListener("resize", onResize);
+if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($("boardWrap")); }
+/* =====================================================================
+   THE CALCULATOR — the site's MMT-100AU scientific calculator, docked in
+   a panel the student can drag (a switch in the top bar, or C). "Put in
+   answer" copies the result into the box.
+   ===================================================================== */
+const CALC_KEY = "mmt.circlesAQuiz.calc";
+const CALC_URL = "/calculator/?embed=1";
+const CALC_ICO = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor"/><circle cx="8.6" cy="13.2" r="1.25" fill="currentColor"/><circle cx="12" cy="13.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="13.2" r="1.25" fill="currentColor"/><circle cx="8.6" cy="17.2" r="1.25" fill="currentColor"/><circle cx="12" cy="17.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="17.2" r="1.25" fill="currentColor"/></svg>`;
+const Calc = (() => {
+  let open = false, pos = null;
+  const allowed = !/[?&]calc=(0|off|no)\b/i.test(location.search);
+  const frame = () => $("calcFrame");
+  const api = () => { try{ const w = frame().contentWindow; return w && w.MMTCalc ? w.MMTCalc : null; } catch(e){ return null; } };
+  function size(){
+    const el = $("calc"), small = innerWidth <= 700;
+    const h = Math.round(clamp((small ? innerHeight * .62 : innerHeight - 150), 360, 640));
+    el.style.setProperty("--ch", h + "px");
+    el.style.setProperty("--cw", Math.round(h * 10 / 19) + "px");
+  }
+  function place(){
+    const el = $("calc"); if(!pos){ el.style.left = el.style.top = ""; el.style.right = el.style.bottom = ""; return; }
+    const r = el.getBoundingClientRect();
+    pos.x = clamp(pos.x, 6, innerWidth - r.width - 6); pos.y = clamp(pos.y, 6, innerHeight - r.height - 6);
+    el.style.left = pos.x + "px"; el.style.top = pos.y + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+  }
+  function paint(){
+    if(!allowed) return;
+    const b = $("calcPut"); if(b) b.disabled = !lastInput || lastInput.readOnly || !document.contains(lastInput);
+  }
+  function toggle(on, quiet){
+    if(!allowed) return;
+    open = on == null ? !open : !!on;
+    if(open && Q.levelKey) Q.calcUsed = true;
+    $("calc").hidden = !open; $("calcBtn").setAttribute("aria-checked", String(open)); $("calcBtn").classList.toggle("on", open);
+    if(open && !frame().getAttribute("src")) frame().setAttribute("src", CALC_URL);
+    if(!quiet){ try{ localStorage.setItem(CALC_KEY, open ? "1" : "0"); } catch(e){} }
+    if(open){ size(); place(); paint(); }
+  }
+  /* the model's keys, pressed on this calculator */
+  function play(keys){
+    if(!allowed) return;
+    if(!open) toggle(true);
+    let n = 0; const go = () => { const c = api(); if(c){ c.play(keys, { clear:true }); return; } if(++n < 60) setTimeout(go, 100); };
+    go();
+  }
+  function putInAnswer(){
+    const c = api(); if(!c || !lastInput || lastInput.readOnly || !document.contains(lastInput)) return;
+    const v = c.value;
+    if(v == null || !isFinite(v)){ const b = $("calcPut"); b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 500); return; }
+    const it = cur(); if(!it) return; const s = it.steps[0];
+    const set = (inp, val) => { inp.value = val; s.vals[+inp.dataset.v] = val; inp.classList.remove("right", "wrong"); const cell = inp; cell.classList.add("flash"); setTimeout(() => cell.classList.remove("flash"), 700); };
+    set(lastInput, String(+v.toPrecision(10)));
+    lastInput.focus({ preventScroll:true });
+  }
+  function build(){
+    if(!allowed){ $("calcBtn").hidden = true; $("calc").hidden = true; return; }
+    $("calcBtn").addEventListener("click", () => toggle());
+    $("calcClose").addEventListener("click", () => toggle(false));
+    $("calcPut").addEventListener("mousedown", e => e.preventDefault());
+    $("calcPut").addEventListener("click", putInAnswer);
+    const head = $("calcHead"); let dg = null;
+    head.addEventListener("pointerdown", e => { if(e.target.closest("button")) return; const r = $("calc").getBoundingClientRect(); dg = { dx:e.clientX - r.left, dy:e.clientY - r.top }; head.setPointerCapture(e.pointerId); });
+    head.addEventListener("pointermove", e => { if(!dg) return; pos = { x:e.clientX - dg.dx, y:e.clientY - dg.dy }; place(); });
+    head.addEventListener("pointerup", () => { dg = null; });
+    document.addEventListener("keydown", e => {
+      if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+      if((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey && !$("levelModal").classList.contains("open")){ toggle(); e.preventDefault(); }
+      else if(e.key === "Escape" && open) toggle(false);
+    });
+    let saved = null; try{ saved = localStorage.getItem(CALC_KEY); } catch(e){}
+    if(saved === "1") toggle(true, true);
+    paint();
+  }
+  return { build, toggle, paint, play, allowed, keepOnScreen:() => { if(open){ size(); place(); } }, get open(){ return open; }, get api(){ return api(); } };
+})();
+
+/* =====================================================================
+   SCORES, CERTIFICATE, SAVE
+   ===================================================================== */
+/* the answers, by kind of question */
+const CAT_NAMES = {
+  "ch-part":"Name the part of a circle", "ch-half":"Half a chord", "ch-equal":"Equal chords", "ch-pyth":"Chord, radius and distance (Pythagoras’ theorem)", "ch-chain":"Equal chords, several steps",
+  "ch-tan":"A tangent and its radius", "ch-ctx":"Circles in context", "ch-cen":"Find the centre", "ch-true":"Chords: always, sometimes or never?", "ch-mis":"Chords: spot the mistake",
+  "ar-arc":"Which arc does the angle stand on?", "ar-cc":"Angle at the centre and at the circumference", "ar-ref":"The reflex angle at the centre", "ar-same":"Angles on the same arc", "ar-semi":"Angle in a semicircle",
+  "ar-chain":"Angles on an arc, several steps", "ar-alg":"Angles on an arc, written with x", "ar-true":"Angles: always, sometimes or never?", "ar-mis":"Angles: spot the mistake",
+  "cy-is":"Is it a cyclic quadrilateral?", "cy-opp":"Opposite angles of a cyclic quadrilateral", "cy-ext":"Exterior angle of a cyclic quadrilateral", "cy-cen":"A cyclic quadrilateral and the centre", "cy-test":"Are the four points on a circle?",
+  "cy-chain":"Cyclic quadrilaterals, several steps", "cy-alg":"Cyclic quadrilaterals, written with x", "cy-true":"Cyclic: always, sometimes or never?", "cy-mis":"Cyclic: spot the mistake"
+};
+/* the reasons, by theorem */
+const RCAT_NAMES = {
+  "cr-perp":"Reason: perpendicular from the centre to a chord", "cr-equal":"Reason: equal chords", "cr-tan":"Reason: tangent ⊥ radius", "cr-cc":"Reason: angle at the centre is twice", "cr-same":"Reason: angles standing on the same arc",
+  "cr-semi":"Reason: angle in a semicircle", "cr-cyc":"Reason: opposite angles, cyclic quadrilateral", "cr-cyce":"Reason: exterior angle, cyclic quadrilateral", "cr-gen":"Reason: triangles, turns and parallel lines", "cr-draw":"Choose the line to draw in"
+};
+const CATS = Object.keys(CAT_NAMES), RCATS = Object.keys(RCAT_NAMES);
+function isPartial(){ return !!(window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial()); }
+/* the score out of ten is for the answers; every reason (and every line to draw in) is counted apart */
+function scores(){
+  const counted = isPartial() ? Q.items.filter(x => x.settled) : Q.items;
+  const score = counted.filter(x => x.correct).length;
+  const total = isPartial() && window.MMTSubmit.total ? window.MMTSubmit.total() : Q.items.length;
+  const cats = {}, rcats = {}; let rs = 0, rt = 0;
+  counted.forEach(it => it.steps.forEach(s => {
+    const c = s.cat; cats[c] = cats[c] || [0, 0]; cats[c][1]++; if(s.first === true) cats[c][0]++;
+    if(s.t === "chain") s.rows.forEach((r, i) => { if(!r.r) return; const k = r.draw ? "cr-draw" : rcat(r.r), ok = !!(s.rfirst && s.rfirst[i]); rcats[k] = rcats[k] || [0, 0]; rcats[k][1]++; rt++; if(ok){ rcats[k][0]++; rs++; } });
+  }));
+  return { score, total, counted:counted.length, cats, rcats, rs, rt };
+}
+function modelTag(){
+  if(Q.levelKey === "spicy") return "model:none";
+  if(!onRequest()) return "model:beside";
+  const withM = Q.items.filter(it => it.mq && !it.after && it.cat !== "ar-arc");
+  return "model:" + withM.filter(it => it.modelUsed).length + "/" + withM.length;
+}
+function renderCert(){
+  const s = scores(), L0 = lv();
+  const pct = s.total ? Math.round(s.score / s.total * 100) : 0;
+  $("certScore").innerHTML = `<span class="cS"><b>${s.score} / ${s.total}</b><small>answers</small></span>${s.rt ? `<span class="cS rs"><b>${s.rs} / ${s.rt}</b><small>reasons</small></span>` : ""}`;
+  $("certLine").innerHTML = `${CFG.short} &middot; ${L0.name} &middot; ${pct}%`;
+  const rP = s.rt ? s.rs / s.rt : null, aP = s.total ? s.score / s.total : 0;
+  $("certTalk").textContent = rP == null ? "" : aP >= .8 && rP >= .8 ? "Your answers and your reasons are both strong." : aP - rP > .15 ? "Your answers are stronger than your reasons. Next time, say which fact you are using before you calculate." : rP - aP > .15 ? "You know which fact to use. Check the working more carefully next time." : "Look at the lists below to see what to practise next.";
+  const col = (names, src, h) => { const k = Object.keys(names).filter(c => src[c]); return k.length ? `<div><h3>${h}</h3>${k.map(c => `<div class="cbL"><span>${names[c].replace(/^Reason: /, "").replace(/^./, m => m.toUpperCase())}</span><b class="${src[c][0] === src[c][1] ? "full" : ""}">${src[c][0]} / ${src[c][1]}</b></div>`).join("")}</div>` : ""; };
+  $("certBreak").innerHTML = col(CAT_NAMES, s.cats, "Answers") + col(RCAT_NAMES, s.rcats, "Reasons");
+  return { s, pct };
+}
+function finish(){
+  if(!isPartial()) Q.items.forEach(it => { if(!it.settled){ it.settled = true; it.correct = false; it.steps.forEach(skipStep); } });
+  const { s, pct } = renderCert(), L0 = lv();
+  $("progressFill").style.width = "100%";
+  $("certModal").classList.add("open");
+  /* No typed answer is ever in the payload — only marks and counts. Object shape: the dashboard gets the labels.
+     The answers and the reasons are separate skills, and reasons:n/t is the total for the reasons */
+  const obj = (names, src) => Object.keys(names).filter(c => src[c]).map(c => ({ typeId:c, label:names[c], correct:src[c][0], total:src[c][1] }));
+  const types = obj(CAT_NAMES, s.cats).concat(obj(RCAT_NAMES, s.rcats))
+    .concat(["level:" + Q.levelKey, "scope:" + CFG.scope, s.rt ? `reasons:${s.rs}/${s.rt}` : null, modelTag(), "calc:" + (!Calc.allowed ? "off" : Q.calcUsed ? "used" : "unused")].filter(Boolean));
+  if(window.MMTSave) window.MMTSave({
+    tool:CFG.tool, topic:"measurement-space",
+    level:L0.name, levelKey:Q.levelKey,
+    score:s.score, total:s.total, percent:pct,
+    masteryTopic:CFG.mastery,
+    types,
+    certificateText:CFG.short + " — " + L0.name + ": answers " + s.score + "/" + s.total + (s.rt ? ", reasons " + s.rs + "/" + s.rt : ""),
+    ...(window.MMTSubmit && window.MMTSubmit.fields ? window.MMTSubmit.fields() : {})
+  });
+}
+const CONFETTI_COLOURS = ["#2563eb","#22c55e","#f59e0b","#ec4899","#7c3aed","#ef4444","#14b8a6"];
+function confetti(scale){
+  if(reduceMotion) return;
+  const host = document.createElement("div");
+  host.className = "confetti"; host.setAttribute("aria-hidden", "true");
+  document.body.appendChild(host);
+  const W = innerWidth, H = innerHeight, bits = [], n = Math.round(56 * (scale || 1));
+  for(let i = 0; i < n; i++){
+    const e = document.createElement("i"), size = 6 + Math.random() * 7;
+    e.style.cssText = "position:absolute;top:0;left:0;width:" + size + "px;height:" + (size * .6) + "px;background:" + CONFETTI_COLOURS[i % CONFETTI_COLOURS.length] + ";border-radius:" + (Math.random() < .3 ? "50%" : "2px") + ";";
+    host.appendChild(e);
+    bits.push({ e, x:W * (.15 + Math.random() * .7), y:-20 - Math.random() * H * .35, vx:(Math.random() - .5) * 2.2, vy:2.6 + Math.random() * 3.4, rot:Math.random() * 360, vr:(Math.random() - .5) * 18 });
+  }
+  const t0 = performance.now();
+  (function frameC(now){
+    const t = now - t0; let alive = false;
+    for(const b of bits){ b.x += b.vx; b.y += b.vy; b.vy += .06; b.rot += b.vr; if(b.y < H + 40) alive = true;
+      b.e.style.transform = "translate(" + b.x.toFixed(1) + "px," + b.y.toFixed(1) + "px) rotate(" + b.rot.toFixed(0) + "deg)";
+      b.e.style.opacity = t > 1500 ? String(Math.max(0, 1 - (t - 1500) / 700)) : "1"; }
+    if(alive && t < 2300) requestAnimationFrame(frameC); else host.remove();
+  })(t0);
+}
+
+/* =====================================================================
+   LEVELS + WIRING
+   ===================================================================== */
+const LEVELS = { sweet:{ name:"Sweet", ico:"🍬" }, mild:{ name:"Mild", ico:"🍃" }, medium:{ name:"Medium", ico:"🌶️" }, spicy:{ name:"Spicy", ico:"🔥" } };
+const ORDER = ["sweet", "mild", "medium", "spicy"];
+const DESC = {
+  chord:{ sweet:`Name the parts of a circle, halve a chord, equal chords, a tangent and its radius. One step each, and a reason from two choices. The model beside.`,
+    mild:`Turned diagrams, a chord with Pythagoras’ theorem, two steps, find the centre, spot the mistake. A reason from three choices. The model beside.`,
+    medium:`Isosceles triangles on equal chords, a polygon in a circle, water in a pipe, tangents, several steps. A reason from four choices. The model on request.`,
+    spicy:`An arch, two parallel chords (two answers), a tangent and a chord, lengths that aren’t whole. Choose the line to draw in. The steps come only after you check.` },
+  arc:{ sweet:`Which arc does the angle stand on? Click it. Then the angle at the centre, the same arc and the semicircle, one step each, with a reason from two choices. The model beside.`,
+    mild:`Turned diagrams, crossed chords, a diameter, two radii, spot the mistake. One, two or three steps with a reason for each, from three choices. The model beside.`,
+    medium:`The reflex angle, the centre outside the angle, a radius drawn in, several steps with a reason for each, from four choices. The model on request.`,
+    spicy:`Angles written with x, parallel chords, a radius to draw in, working backwards, several theorems. The steps come only after you check.` },
+  cyc:{ sweet:`Is it a cyclic quadrilateral? Opposite angles and the exterior angle, one or two steps, with a reason from two choices. The model beside.`,
+    mild:`The centre as well, the exterior angle both ways, are the four points on a circle?, spot the mistake. A reason from three choices. The model beside.`,
+    medium:`A diameter or equal sides in the quadrilateral, several steps, angles written with x. A reason from four choices. The model on request.`,
+    spicy:`Angles written with x, three steps with different theorems, always, sometimes or never, mistakes that hide. The steps come only after you check.` },
+  mix:{ sweet:`Chords, angles on an arc and cyclic quadrilaterals in turn, one or two steps, with a reason from two choices. The models beside.`, mild:`The same mix, turned and with more steps. A reason from three choices. The models beside.`,
+    medium:`All three, with the diagrams that are easy to misread, and a reason from four choices. The models on request.`, spicy:`The hardest of all three. The steps come only after you check.` }
+};
+const SUB = { chord:"Ten questions on chords, the centre, and the tangent at a point.", arc:"Ten questions on angles at the centre and at the circumference.", cyc:"Ten questions on cyclic quadrilaterals.", mix:"Ten questions: chords, angles on an arc, and cyclic quadrilaterals." };
+function buildLevelList(){
+  $("lvlSub").innerHTML = `${SUB[CFG.scope]} Most questions ask for <b>an answer and the reason for it</b>, and the two are marked separately, so you get two scores.${CFG.scope === "chord" ? "" : " “Angles standing on the same arc” is sometimes called “angles in the same segment”."}`;
+  $("lvlList").innerHTML = ORDER.map(k => { const L0 = LEVELS[k];
+    return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
+  $("lvlList").querySelectorAll(".lvlRow").forEach(b => b.addEventListener("click", () => startLevel(b.dataset.k)));
+}
+function openLevels(){ $("certModal").classList.remove("open"); $("levelModal").classList.add("open"); }
+function startLevel(k){
+  Q.levelKey = k; Q.items = buildPaper(k); Q.i = 0; MQ = null; Q.calcUsed = Calc.open;
+  /* at Spicy a question about a rule has no model to explain it; a figure keeps its steps for after checking */
+  if(k === "spicy") Q.items.forEach(it => { if(it.after) it.mq = null; });
+  $("levelModal").classList.remove("open"); $("certModal").classList.remove("open");
+  const chip = $("levelChip"); chip.hidden = false; chip.className = "lvlChip " + k; chip.textContent = LEVELS[k].name;
+  if(window.MMTSubmit && window.MMTSubmit.reset) window.MMTSubmit.reset();
+  paint(); focusAnswer();
+}
+$("nextBtn").addEventListener("click", next);
+$("prevBtn").addEventListener("click", () => { if(Q.i > 0){ Q.i--; paint(); } });
+$("menuBtn").addEventListener("click", openLevels);
+$("changeLvlBtn").addEventListener("click", openLevels);
+$("againBtn").addEventListener("click", () => startLevel(Q.levelKey));
+$("copyBtn").addEventListener("click", async () => {
+  const s = scores();
+  const line = "\u{1F3C6} Mills Maths Tools — " + CFG.title + "\n" + `${lv().name}: answers ${s.score}/${s.total}${s.rt ? `, reasons ${s.rs}/${s.rt}` : ""}\n` + (window.MMTAuth && window.MMTAuth.shareLine ? window.MMTAuth.shareLine() : "");
+  try{ await navigator.clipboard.writeText(line); $("copyBtn").textContent = "Copied ✓"; } catch(e){ $("copyBtn").textContent = "Couldn’t copy"; }
+  setTimeout(() => { $("copyBtn").textContent = "Copy my result"; }, 1800);
+});
+if($("toolsBtn")){
+  $("toolsBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    const m = $("toolsMenu"), was = m.classList.contains("open");
+    m.classList.toggle("open", !was); $("toolsBtn").setAttribute("aria-expanded", String(!was));
+  });
+  document.addEventListener("click", () => { $("toolsMenu").classList.remove("open"); $("toolsBtn").setAttribute("aria-expanded", "false"); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") $("toolsMenu").classList.remove("open"); });
+}
+
+import("/portal/shared/earlySubmit.js").then(m => {
+  window.MMTSubmit = m.MMTSubmit;
+  m.MMTSubmit.register({
+    progress: () => ({ attempted:Q.items.filter(x => x.settled).length, correct:Q.items.filter(x => x.correct).length, quizLength:QUIZ_N }),
+    finish: () => finish()
+  });
+}).catch(() => {});
+
+Calc.build();
+buildLevelList();
+fitBoard();
+openLevels();
+const lvParam = (location.search.match(/[?&]level=(sweet|mild|medium|spicy)\b/) || [])[1];
+if(lvParam) startLevel(lvParam);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hintKey = ""; if(fitBoard()) paintModel(); fitPic(); });
+
+/* a small surface for the automated checks; nothing in the page reads it */
+window.__CAQ__ = { Q, CFG, MS, ENG, PLANS_Q, LEVELS, ORDER, buildPaper, startLevel, scores, finish, next, check, paint, markStep, markNum, readNum, RSN, RSS, A_RS, QCONF, USEIT, HINTS,
+  modelNext, modelBack, limitStep, paintModel, modelTag, loadModel, Calc, startIdx, ePic, CAT_NAMES, RCAT_NAMES, pickOpt, slipsFor, gated,
+  get MQ(){ return MQ; }, get E(){ return E; } };
+
+})();

@@ -208,7 +208,8 @@ window.MMT_SERIES = {
     "name": "Area, Surface Area and Volume",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/cut-it-up/",
-      "/interactive-tools/stage-5/measurement-space/open-it-out/"
+      "/interactive-tools/stage-5/measurement-space/open-it-out/",
+      "/interactive-tools/stage-5/measurement-space/unroll-it/"
     ]
   },
   "circle-geometry": {
@@ -228,6 +229,14 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/unroll-it/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-5/measurement-space/inside-the-box/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/open-it-out/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
@@ -1023,6 +1032,30 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-the-centre.html": {
+    "label": "Chords and the Centre",
+    "small": "Parts of a circle, half a chord, equal chords, Pythagoras' theorem, a tangent and its radius"
+  },
+  "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/angles-on-an-arc.html": {
+    "label": "Angles on an Arc",
+    "small": "Which arc? The angle at the centre, the same arc, a semicircle, the reflex angle, with x"
+  },
+  "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/cyclic-quadrilaterals.html": {
+    "label": "Cyclic Quadrilaterals",
+    "small": "Is it cyclic? Opposite angles, the exterior angle, the centre as well, with x"
+  },
+  "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html": {
+    "label": "Chords and Angles: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html": {
+    "label": "Chords and Angles in Circles",
+    "small": "Printable worksheets with reasons, fill-the-gap proofs and an answer key, Sweet to Spicy"
+  },
+  "/interactive-tools/stage-5/measurement-space/unroll-it/": {
+    "label": "Unroll It: Cylinders and Composite Solids",
+    "small": "Peel the label off a can, pull joined solids apart, drill a hole: what changes?"
+  },
   "/interactive-tools/stage-5/measurement-space/open-it-out/": {
     "label": "Open It Out: Nets and Surface Area",
     "small": "A prism opens into its net and folds up again; is it a net?, make your own, add the faces"

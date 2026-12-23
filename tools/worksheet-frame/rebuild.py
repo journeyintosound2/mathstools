@@ -63,6 +63,7 @@ MAP = {
   'congruence-similarity-proofs': ('worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html', 'csp'),
   'definitions-properties-tests-ws': ('worksheet-creators/stage-5/measurement-space/definitions-properties-tests.html', 'dpw'),
   'angles-in-polygons': ('worksheet-creators/stage-5/measurement-space/angles-in-polygons.html', 'aip'),
+  'chords-and-angles-in-circles': ('worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html', 'cca'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

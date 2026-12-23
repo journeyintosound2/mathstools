@@ -31,6 +31,7 @@
 window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/measurement-space/cut-it-up/": [],
   "/interactive-tools/stage-5/measurement-space/open-it-out/": [],
+  "/interactive-tools/stage-5/measurement-space/unroll-it/": [],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"
@@ -424,6 +425,17 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/measurement-space/angles-in-polygons.html",
     "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/angles-in-polygons.html",
     "/online-quizzes/stage-5/measurement-space/geometrical-figures-b/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/find-the-centre/": [
+    "/worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html",
+    "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-the-centre.html",
+    "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/follow-the-arc/": [
+    "/worksheet-creators/stage-5/measurement-space/chords-and-angles-in-circles.html",
+    "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/angles-on-an-arc.html",
+    "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/cyclic-quadrilaterals.html",
+    "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/prove-it/": [
     "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",

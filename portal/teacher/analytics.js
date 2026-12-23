@@ -10,7 +10,7 @@
  * marks were lost (per question type), reteach groups + matching teaching
  * tools, levels, and a student × question-type grid.
  */
-import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=044f1570";
+import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=1633de9f";
 
 let C = null;
 const A = { tab: "overview", cls: "", win: 28, view: null, taskFilter: "open", sort: { key: "best", dir: 1 }, attempts: { tool: "", q: "" } };
@@ -470,7 +470,7 @@ function renderReport(body) {
     <div class="ax-grid2">
       <div class="ax-card"><h3>Spread of best scores</h3><p class="hint">Each student's best attempt.</p><div class="ax-spread">${rep.bands.map((b, i) => { const max = Math.max(1, ...rep.bands.map((x) => x.n)); const col = ["#ef4444", "#f59e0b", "#84cc16", "#22c55e"][i]; return `<div class="col"><span class="n">${b.n}</span><span class="b" style="height:${Math.round((b.n / max) * 100)}%;background:${col}"></span><span class="x">${b.label}</span></div>`; }).join("")}</div></div>
       <div class="ax-card"><h3>Levels</h3><p class="hint">Who tried which level, and how they went.</p>${rep.levels.length ? `<table class="ax-t"><thead><tr><th>Level</th><th class="num">Students</th><th class="num">Avg best</th></tr></thead><tbody>${rep.levels.map((l) => `<tr><td><b>${esc(l.label)}</b></td><td class="num">${l.students}</td><td class="num">${l.avgBest == null ? "—" : `<span class="ax-cell ${pc(l.avgBest)}">${l.avgBest}%</span>`}</td></tr>`).join("")}</tbody></table>` : `<div class="ax-empty">No levels recorded.</div>`}
-        ${rep.facets.length ? `<div style="margin-top:12px">${rep.facets.map((f) => `<div class="ax-note" style="margin:6px 0 0"><b>${esc(f.group)}:</b> ${f.items.map((i) => i.sumT ? `${Math.round((i.sumN / i.sumT) * 100)}% of questions` : `${esc(i.label)} ${i.n}`).join(" · ")}</div>`).join("")}</div>` : ""}</div>
+        ${rep.facets.length ? `<div style="margin-top:12px">${rep.facets.map((f) => `<div class="ax-note" style="margin:6px 0 0"><b>${esc(f.group)}:</b> ${f.items.map((i) => i.sumT ? `${Math.round((i.sumN / i.sumT) * 100)}% of ${esc(i.of || "questions")}` : `${esc(i.label)} ${i.n}`).join(" · ")}</div>`).join("")}</div>` : ""}</div>
     </div>
     <div class="ax-card"><h3>Students</h3><p class="hint">Click a column to sort, or a name for the student's page.${rep.hasSkills ? " Coloured cells are each question type." : ""}</p><div class="ax-scroll" id="axGrid"></div></div>`}`;
   $("axBack").addEventListener("click", () => { A.view = null; render(); });

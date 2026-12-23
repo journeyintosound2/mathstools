@@ -687,6 +687,17 @@
   };
   const CONF = { perpB:["midB", "eqDist", "rad"], pyth:["tri", "perpB", "tanR"], eqAng:["iso", "eqDist", "rad"], eqDist:["perpB", "eqAng", "rad"],
     distEq:["perpB", "rad", "eqAng"], tanR:["perpB", "rad", "tri"], iso:["tri", "eqAng", "tanR"], tri:["point", "iso", "tanR"], point:["tri", "iso", "tanR"], rad:["perpB", "tanR", "eqDist"], bisO:["perpB", "midB", "rad"] };
+  /* a reason that would be true as well isn't offered as a wrong one: an angle of an isosceles triangle found from the angle
+     between its equal sides (or the other way) needs both the equal base angles and the angle sum */
+  const clashR = (c, R, k) => {
+    if(!((c.r === "tri" && k === "iso") || (c.r === "iso" && k === "tri"))) return false;
+    const A = R.fig && R.fig.ang[c.key], P = R.fig && R.fig.pts, at = n => P[n] || [0, 0];
+    if(!A || A.ref) return false;
+    if(c.r === "iso"){ const u = (c.uses || []).map(x => R.fig.ang[x]).find(Boolean); return !!u && Math.abs(u.val - A.val) > 1e-6; }
+    const s = [[A.v, A.a], [A.v, A.b], [A.a, A.b]].map(([m, n]) => dist(at(m), at(n))), e = 1e-6 * Math.max(...s);
+    return Math.abs(s[0] - s[1]) < e || Math.abs(s[0] - s[2]) < e || Math.abs(s[1] - s[2]) < e;
+  };
+  const wrongRs = (c, R) => [...new Set(CONF[c.r].filter(k => !clashR(c, R, k)).concat(["point", "tanR", "perpB"]))].filter(k => k !== c.r && !clashR(c, R, k));
   const reasonText = (r, p) => RS[r].w(p || {});
 
   /* ---------------- the words: the parts of a circle ---------------- */
@@ -764,9 +775,9 @@
   function figPipe(q){
     const { r, d, h, over } = q, u = "cm", W = 2 * h, dep = over ? r + d : r - d;
     const pts = Object.assign(chordPts(r, d, h, 0, over), { E:[0, -r] });
-    const fig = { r, pts, lab:["A", "B"], labAt:{ O:0, M:0, E:3 }, segs:[["A", "B", { c:"water" }], ["O", "M", { c:"dst", at:0 }], ["O", "A", { c:"rad", at:0 }]], ra:[["M", "O", "B", 0]], tick:[["A", "M", 1, 1], ["M", "B", 1, 1]], ang:{},
+    const fig = { r, pts, lab:["A", "B"], labAt:{ O:0, M:0, E:3 }, segs:[["A", "B", { c:"water" }], ["O", "M", { c:"dst", at:0 }], ["O", "A", { c:"rad", at:0 }]], ra:[["M", "O", "A", 0]], tick:[["A", "M", 1, 1], ["M", "B", 1, 1]], ang:{},
       len:{ AB:{ a:"A", b:"B", away:over ? "O" : "E", val:W, u, show:"given", whole:true, near:true }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }, AM:{ a:"A", b:"M", away:"O", val:h, u, show:"find", at:1 }, OM:{ a:"O", b:"M", away:"A", val:d, u, show:"find", at:2 },
-        ME:{ a:"M", b:"E", away:"A", val:dep, u, show:"x", name:"x", dims:.5 * h / r } }, fill:[["O", "M", "A", 0]], pic:{ k:"pipe", over } };
+        ME:{ a:"M", b:"E", away:"A", val:dep, u, show:"x", name:"x", dims:1.17, beside:true } }, fill:[["O", "M", "A", 0]], pic:{ k:"pipe", over } };
     const chain = [
       drawSt({ sayT:"A radius to the end of the chord makes a right-angled triangle.", title:"Draw in a radius", opts:[["rad", "the radius OA, and OM ⊥ AB"], ["tan", "a tangent at A"], ["cho", "another chord"], ["dia", "a diameter through A"]], ok:"rad", tip:"Mark the centre O. Draw in the radius OA, and OM perpendicular to the water’s surface AB: △OMA is right-angled.", lines:[SENT("Draw in OA, and OM ⊥ AB")] }),
       { key:"AM", name:"AM", val:h, u, r:"perpB", uses:["AB"], title:"Halve the chord", lines:[`${PT("AM")} = ${NUM(vs(W))} ÷ 2 = ${NUM(vs(h))}${UN(u)}${WHY(reasonText("perpB"))}`], tip:`The surface AB is a chord, and OM ⊥ AB cuts it in half: AM = ${vs(h)} cm.` },
@@ -797,7 +808,7 @@
     const a = chordPts(r, d1, h1, 0), c = chordPts(r, d2, h2, 0, true);
     const pts = { O:O0, A:a.A, B:a.B, M:a.M, C:c.A, D:c.B, N:c.M };
     const fig = { r, pts, lab:["O", "A", "B", "C", "D"], labAt:{ M:0, N:0 }, segs:[["A", "B", { c:"ch" }], ["C", "D", { c:"ch" }], ["O", "M", { c:"dst", at:0 }], ["O", "N", { c:"dst", at:0 }], ["O", "A", { c:"rad", at:0 }], ["O", "C", { c:"rad", at:0 }]], ra:[["M", "O", "B", 0], ["N", "O", "D", 0]], tick:[], ang:{}, par:[["A", "B"], ["C", "D"]],
-      len:{ AB:{ a:"A", b:"B", away:"O", val:2 * h1, u, show:"given", whole:true, hideAt:4 }, CD:{ a:"C", b:"D", away:"O", val:2 * h2, u, show:"given", whole:true, hideAt:4 }, MN:{ a:"M", b:"N", val:d1 + d2, u, show:"find", dims:.34, at:3, hideAt:4 }, MN2:{ a:"M", b:"N", val:d2 - d1, u, show:"find", dims:.34, at:4 }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }, OC:{ a:"O", b:"C", away:"N", val:r, u, show:"given", at:0 },
+      len:{ AB:{ a:"A", b:"B", away:"O", val:2 * h1, u, show:"given", whole:true, hideAt:4 }, CD:{ a:"C", b:"D", away:"O", val:2 * h2, u, show:"given", whole:true, hideAt:4 }, MN:{ a:"M", b:"N", val:d1 + d2, u, show:"find", dims:1.1, beside:true, at:3, hideAt:4 }, MN2:{ a:"M", b:"N", val:d2 - d1, u, show:"find", dims:1.1, beside:true, at:4 }, OA:{ a:"O", b:"A", away:"M", val:r, u, show:"given", at:0 }, OC:{ a:"O", b:"C", away:"N", val:r, u, show:"given", at:0 },
         OM:{ a:"O", b:"M", away:"A", val:d1, u, show:"find", at:1 }, ON:{ a:"O", b:"N", away:"C", val:d2, u, show:"find", at:2 } } };
     const chain = [
       drawSt({ sayT:"A radius to the end of each chord makes two right-angled triangles.", title:"Draw in the radii", opts:[["rad", "radii OA and OC, and the perpendiculars from O"], ["tan", "tangents at A and C"], ["cho", "the chord AC"], ["dia", "a circle round △OAB"]], ok:"rad", tip:"Draw in OA and OC, and the perpendiculars OM and ON from the centre. The chords are parallel, so M, O and N are in line.", lines:[SENT("Draw in OA, OC, OM ⊥ AB and ON ⊥ CD")] }),
@@ -989,7 +1000,7 @@
     const R = { tab:q.tab, kind:q.kind };
     if(q.kind === "use"){
       Object.assign(R, USE[q.fam](q), { fam:q.fam });
-      R.chain.forEach(c => { if(c.r && !c.opts){ c.ok = c.r; c.opts = shuffle([c.r].concat(CONF[c.r]).slice(0, 4)).map(r => [r, RS[r].t]); c.full = RS[c.r].full; } else if(c.opts && !c.sh){ c.opts = shuffle(c.opts); c.sh = true; } });
+      R.chain.forEach(c => { if(c.r && !c.opts){ c.ok = c.r; c.opts = shuffle([c.r].concat(wrongRs(c, R)).slice(0, 4)).map(r => [r, RS[r].t]); c.full = RS[c.r].full; } else if(c.opts && !c.sh){ c.opts = shuffle(c.opts); c.sh = true; } });
       return R;
     }
     if(q.tab === 5){
@@ -1249,7 +1260,10 @@
     if(q.kind === "use"){
       const P = R.fig.pts;
       if(q.fam === "arch" && !atS(k, "s0")) return [[-q.h * 1.3, q.d - (q.r - q.d) * .35], [q.h * 1.3, q.r + (q.r - q.d) * .28]];
-      return boxC(R.fig.r * (q.fam === "pipe" ? 1.08 : 1)).concat(Object.keys(P).map(n => P[n]));
+      /* the depth of the water is measured outside the pipe: room for its number */
+      if(q.fam === "pipe") return boxC(R.fig.r * 1.08).concat([[R.fig.r * 1.5, 0]]);
+      if(q.fam === "par") return boxC(R.fig.r).concat([[R.fig.r * 1.42, 0]]);
+      return boxC(R.fig.r).concat(Object.keys(P).map(n => P[n]));
     }
     if(q.tab === 1) return id === "live" ? boxC(1.22) : q.kind === "name" ? boxC(1.08) : boxC(1).concat([mul2(dirV(q.psi), 1.24)]);
     if(q.tab === 4) return id === "live" ? boxC(1.16) : boxC(1).concat([add2(onC(q.ta), mul2(dirV(q.ta - 90), .95))]);
@@ -1309,8 +1323,9 @@
       return { x:q[0] + n[0] * off, y:q[1] + n[1] * off + fs * .34 };
     };
     const back = t => { const q = lerp2(p1, p2, t), off = (Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * fs * .42) + u * .42; return { x:q[0] - n[0] * off, y:q[1] - n[1] * off + fs * .34 }; };
-    const past = () => { const K = o.whole, off = K.r + Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * fs * .5 + u * .4; return { x:K.O[0] + n[0] * off, y:K.O[1] + n[1] * off + fs * .34 }; };
-    const c = o.whole === true ? [at(.74, 0), at(.26, 0), at(.5, .95), back(.74), back(.26), at(.5, 1.9)] : o.whole ? [at(.5, .95), past(), at(.5, 1.9), at(.26, 0), at(.74, 0), back(.3), back(.7)] : [at(.36, 0), at(.64, 0), at(.5, .8), at(.24, 0), at(.76, 0), back(.5), back(.36), back(.64)];
+    /* just outside the circle, opposite the chord's middle, or turned a little round the rim */
+    const past = a => { const K = o.whole, m = a ? rotP(n, a) : n, off = K.r + Math.abs(m[0]) * w / 2 + Math.abs(m[1]) * fs * .5 + u * .4; return { x:K.O[0] + m[0] * off, y:K.O[1] + m[1] * off + fs * .34 }; };
+    const c = o.whole === true ? [at(.74, 0), at(.26, 0), at(.5, .95), back(.74), back(.26), at(.5, 1.9)] : o.whole ? [at(.5, .95), past(), past(20), past(-20), at(.5, 1.9), at(.26, 0), at(.74, 0), back(.3), back(.7)] : [at(.36, 0), at(.64, 0), at(.5, .8), at(.24, 0), at(.76, 0), back(.5), back(.36), back(.64)];
     return Object.assign(txS(key, 0, 0, h, { fs, c:o.c || COL.ink, pri:o.pri || 3, cls:o.cls || "mt", alts:c, bo:o.bo || 0 }), at(.5, 0));
   }
   function arcSp(sp, key, V, P, Q, o){
@@ -1323,21 +1338,25 @@
     else sp.push({ t:"arc", k:key, x:V[0], y:V[1], r, a1, a2:a1 + d, c, o:op, z:1, fillA:o.fill, sw:o.sw });
     if(o.lab){
       const fs = o.fs || u * .92, w = txW(o.lab, fs, "mt"), bi = a1 + d / 2, near = Math.min(dist(V, P), dist(V, Q));
-      const dd = Math.max(r + fs * .85, (w / 2 + fs * .45) / Math.max(.05, Math.sin(Math.min(Math.PI / 2, Math.abs(d) / 2))));
+      const dd = Math.max(r + Math.abs(Math.cos(bi)) * w / 2 + Math.abs(Math.sin(bi)) * fs * .42 + fs * .42, (w / 2 + fs * .45) / Math.max(.05, Math.sin(Math.min(Math.PI / 2, Math.abs(d) / 2))));
       const d1 = norm(sub2(P, V)), d2 = norm(sub2(Q, V)), dt = dot2(d1, d2);
       const outside = (da, db) => { const n = norm([-(db[0] - dt * da[0]), -(db[1] - dt * da[1])]), along = r + w / 2 + fs * .35; return { x:V[0] + da[0] * along + n[0] * fs * .8, y:V[1] + da[1] * along + n[1] * fs * .8 + fs * .34 }; };
       const behind = { x:V[0] - Math.cos(bi) * (w / 2 + fs * .7), y:V[1] - Math.sin(bi) * fs * .9 + fs * .34 };
       const ins = f => ({ x:V[0] + Math.cos(bi) * dd * f, y:V[1] + Math.sin(bi) * dd * f + fs * .34 });
-      const inside = dd <= near * .8 ? ins(1) : null;
-      const cands = [inside, inside ? ins(1.35) : null, outside(d2, d1), outside(d1, d2), behind].filter(Boolean);
-      sp.push(Object.assign(txS(key + "L", 0, 0, o.lab, { fs, c:o.lc || c, o:op, pri:4, alts:cands.slice(1), cnt:!!o.cnt, bo:o.bo || 0 }), cands[0]));
+      const inside = dd <= Math.min(near * .8, o.deep || Infinity) ? ins(1) : null;
+      /* a wide angle has room on both sides of its middle: its label stays inside it, so it can't be read as the angle next door */
+      const lim = Math.min(near * .8, o.deep || Infinity), wide = Math.abs(d) > .9, turned = (f, g) => ({ x:V[0] + Math.cos(bi + g * d) * dd * f, y:V[1] + Math.sin(bi + g * d) * dd * f + fs * .34 });
+      const more = inside && wide ? [turned(1.06, .16), turned(1.06, -.16), dd * 1.7 <= lim ? ins(1.7) : null, turned(1.25, .22), turned(1.25, -.22)] : [];
+      const cands = [inside, inside && dd * 1.35 <= lim ? ins(1.35) : null, ...more, outside(d2, d1), outside(d1, d2), behind].filter(Boolean);
+      if(wide && inside) cands.slice(-3).forEach(q => { q.pen = 90; });
+      sp.push(Object.assign(txS(key + "L", 0, 0, o.lab, { fs, c:o.lc || c, o:op, pri:4, hs:o.short || null, alts:cands.slice(1), cnt:!!o.cnt, bo:o.bo || 0 }), cands[0]));
     }
   }
   /* a measuring line between two points, moved sideways by off (screen vector), its number in the middle */
   function dimSp(key, p1, p2, off, h, c, o){
     o = o || {};
     const d = norm(sub2(p2, p1));
-    return { t:"dim", k:key, x1:p1[0] + off[0], y1:p1[1] + off[1], x2:p2[0] + off[0], y2:p2[1] + off[1], nx:-d[1], ny:d[0], h, c:c || COL.ink, fs:o.fs || G.u * .95, o:o.o == null ? 1 : o.o, z:2 };
+    return { t:"dim", k:key, x1:p1[0] + off[0], y1:p1[1] + off[1], x2:p2[0] + off[0], y2:p2[1] + off[1], nx:-d[1], ny:d[0], beside:!!o.beside, h, c:c || COL.ink, fs:o.fs || G.u * .95, o:o.o == null ? 1 : o.o, z:2 };
   }
   /* little arrowheads on an interval, marking it parallel to another */
   function chevS(sp, key, P, dir, c){
@@ -1767,7 +1786,9 @@
       if(A.show === "x" && !isF){ c = lc = COL.unk; lab = A.name; fill = "rgba(219,39,119,.10)"; }
       else if(isC && ask){ c = lc = COL.unk; lab = "?"; fill = "rgba(219,39,119,.10)"; }
       else if(isF){ const fin = R.find.includes(key); c = lc = fin ? COL.ans : COL.dstD; fill = fin ? COL.ansF : COL.dstF; lab = A.show === "x" ? `${A.name} = ${vs(A.val)}°` : vs(A.val) + "°"; }
-      const near = Math.min(dist(V, pa), dist(V, pb));
+      const near = Math.min(dist(V, pa), dist(V, pb)), fsL = u * .96;
+      /* where "x = 30°" has no room, its value is enough: it is green, and the working says x */
+      if(A.show === "x" && isF && (txW(lab, fsL, "mt") / 2 + fsL * .45) / Math.sin(Math.min(90, A.val / 2) * Math.PI / 180) > near * .62) lab = vs(A.val) + "°";
       arcSp(sp, "g" + key, V, pa, pb, { r:Math.min(u * 1.6, near * .3), c, fill, lab:HIDE("v:" + key, lab), lc, sw:isC ? 3.2 : 2.4, fs:u * (lab.length === 1 ? 1.1 : .96), bo:uses.has(key) ? 1 : 0 });
     });
     /* lengths */
@@ -1783,9 +1804,9 @@
       else if(L.show !== "given" && (isF || L.dims)){ const fin = R.find.includes(key); c = fin ? COL.ans : COL.dstD; if(L.show === "x" && !L.whole && L.name.length === 1) h = `${L.name} ${isInt(L.val) ? "= " : ""}${val}`; }
       h = HIDE("v:" + key, L.whole ? full + (h[0] === "≈" ? "" : "= ") + h : h);
       const it = L.show === "x" && !isF && !L.whole;
-      if(L.dims){ const s = L.dims * r * F.s; sp.push(dimSp("ln" + key, Q[L.a], Q[L.b], [s, 0], h, c, { fs:u * (it ? 1.15 : .96) }));
+      if(L.dims){ const s = L.dims * r * F.s; sp.push(dimSp("ln" + key, Q[L.a], Q[L.b], [s, 0], h, c, { fs:u * (it ? 1.15 : .96), beside:L.beside }));
         [Q[L.a], Q[L.b]].forEach((p0, j) => sp.push(lnS("lx" + key + j, p0, add2(p0, [s, 0]), COL.soft, { sw:1.4, dash:"3 5", z:0 }))); if(ch[cur] && ch[cur].turn) sp.slice(-3).forEach(x => { x.fi = [.88, 1]; }); return; }
-      sp.push(sLab("ln" + key, Q[L.a], Q[L.b], L.away === "+" ? add2(mid(Q[L.a], Q[L.b]), [0, -50]) : Q[L.away], h, { fs:u * (it ? 1.15 : .96), pri:L.whole ? 3.5 : 4, c, whole:L.near ? true : L.whole ? { O:Os, r:r * F.s } : null, bo:uses.has(key) ? 1 : 0 }));
+      sp.push(sLab("ln" + key, Q[L.a], Q[L.b], L.away === "+" ? add2(mid(Q[L.a], Q[L.b]), [0, -50]) : L.away === "in" ? sub2(mul2(mid(Q[L.a], Q[L.b]), 2), Os) : Q[L.away], h, { fs:u * (it ? 1.15 : .96), pri:L.whole ? 3.5 : 4, c, whole:L.near ? true : L.whole ? { O:Os, r:r * F.s } : null, bo:uses.has(key) ? 1 : 0 }));
     });
     return sp;
   }
@@ -1861,13 +1882,19 @@
     }
     return true;
   }
+  /* where a measuring line's number goes: in a gap in the line, or beside it when the line is short (or it is asked to) */
+  function dimAt(s){
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, fs = s.fs, w = txW(s.h || "", fs, "mt"), gap = Math.abs(ux) * w / 2 + Math.abs(uy) * fs * .55 + fs * .2;
+    const fits = !s.beside && L > gap * 2 + 8, mx = (s.x1 + s.x2) / 2;
+    return { fits, gap, x:fits ? mx : mx + Math.abs(uy) * (w / 2 + fs * .5), y:(s.y1 + s.y2) / 2 + fs * .34 };
+  }
   function declutter(sp){
     const placed = [], curves = [], lines = [];
     sp.forEach(s => {
       const o = s.o == null ? 1 : s.o; if(o < .3) return;
       if(s.t === "cir" && s.sw >= 2.6 && !s.dash) curves.push(s);
       if((s.t === "ln" && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u * 1.5 || s.t === "lin") && o > .5) lines.push(s);
-      if(s.t === "dim") placed.push(boxOf({ x:(s.x1 + s.x2) / 2, y:(s.y1 + s.y2) / 2 + s.fs * .34, h:s.h, fs:s.fs }));
+      if(s.t === "dim") { const d = dimAt(s); placed.push(boxOf({ x:d.x, y:d.y, h:s.h, fs:s.fs })); }
       if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
     });
     const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && isLive(S.step);
@@ -1879,7 +1906,7 @@
       let best = order[0], bs = 1e9;
       for(const i of order){
         const c = cand(s, i), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bo:s.bo }), off = Math.abs(b.x - c.x) + Math.abs(b.y - c.y);
-        let score = off * .5; if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 60; placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
+        let score = off * .5 + (c.pen || 0); if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 60; placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
         curves.forEach(q => { if(onRim(q, b)) score += 22; }); lines.forEach(q => { if(onLine(q, b)) score += 14; });
         if(score < bs - 1e-6){ bs = score; best = i; }
         if(score < 1) break;
@@ -1997,15 +2024,14 @@
         if(s.bo > .01 && s.h){ const w = txW(s.h, fs, cls) + fs * .5; bg = `<rect x="${f1(s.x - w / 2)}" y="${f1(s.y - fs * .92)}" width="${f1(w)}" height="${f1(fs * 1.24)}" rx="${f1(fs * .3)}" fill="${COL.hi}" opacity="${(o * s.bo).toFixed(3)}"/>`; }
         if(s.h2 != null && s.mix < 1 && s.h2 !== s.h)
           return bg + oneText(s.x, s.y, s.h2, fs, "middle", cls, c, o * (1 - seg(s.mix, 0, .5)), !(s.bo > .5)) + oneText(s.x, s.y, s.h || "", fs, "middle", cls, c, o * seg(s.mix, .5, 1), !(s.bo > .5));
-        return bg + oneText(s.x, s.y, s.h, fs, "middle", cls, c, o, !(s.bo > .5));
+        { const t = oneText(s.x, s.y, s.h, fs, "middle", cls, c, o, !(s.bo > .5)); return bg + (cls === "mt" ? italP(t) : t); }
       }
       case "dim": {
         const t = u * .32, dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy); if(L < 4) return "";
-        const ux = dx / L, uy = dy / L, mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, fs = s.fs, w = txW(s.h, fs, "mt"), gap = Math.abs(ux) * w / 2 + Math.abs(uy) * fs * .55 + fs * .2;
+        const ux = dx / L, uy = dy / L, mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, fs = s.fs, D = dimAt(s), gap = D.gap, fits = D.fits;
         let h = `<path d="M${f1(s.x1 - s.nx * t)} ${f1(s.y1 - s.ny * t)} L${f1(s.x1 + s.nx * t)} ${f1(s.y1 + s.ny * t)} M${f1(s.x2 - s.nx * t)} ${f1(s.y2 - s.ny * t)} L${f1(s.x2 + s.nx * t)} ${f1(s.y2 + s.ny * t)}`;
-        const fits = L > gap * 2 + 8;
         h += fits ? ` M${f1(s.x1)} ${f1(s.y1)} L${f1(mx - ux * gap)} ${f1(my - uy * gap)} M${f1(mx + ux * gap)} ${f1(my + uy * gap)} L${f1(s.x2)} ${f1(s.y2)}"/>` : ` M${f1(s.x1)} ${f1(s.y1)} L${f1(s.x2)} ${f1(s.y2)}"/>`;
-        return `<g ${op} stroke="${s.c}" stroke-width="1.8" fill="none">${h}</g>` + oneText(fits ? mx : mx + Math.abs(uy) * (w / 2 + fs * .5), my + fs * .34, s.h, fs, "middle", "mt", s.c, o, true);
+        return `<g ${op} stroke="${s.c}" stroke-width="1.8" fill="none">${h}</g>` + italP(oneText(D.x, D.y, s.h, fs, "middle", "mt", s.c, o, true));
       }
       case "hdl": return `<g ${op}><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".16"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
       case "raw": return `<g ${op}>${s.svg}</g>`;
@@ -2022,6 +2048,8 @@
   }
 
   /* ---------------- on top of the board ---------------- */
+  /* a pronumeral in a label on the board is italic, as it is in the working */
+  const italP = h => h.replace(/>([^<>]+)</g, (m, t) => ">" + t.replace(/(^|[^A-Za-z&;#])([a-ln-z])(?![A-Za-z;])/g, '$1<tspan font-style="italic">$2</tspan>') + "<");
   const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
   const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
   /* something to say: in the column on a wide board, or along the top on a narrow one */
@@ -2624,8 +2652,8 @@
 
   window.__FTC__ = {
     S, get ST(){ return ST; }, get IDX(){ return IDX; }, get G(){ return G; }, get WL(){ return WL; },
-    vs, fx, RS, CONF, PARTS, USE, FAMS, OWN, onC, otherPt, footOf, circum, bigAngle, lineName, dist, anglesOf,
-    derive, makeQ, makeUse, proveQ, make5, DEFQ, okQ, qSig, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, camAt,
+    vs, fx, RS, CONF, clashR, wrongRs, PARTS, USE, FAMS, OWN, onC, otherPt, footOf, circum, bigAngle, lineName, dist, anglesOf,
+    derive, makeQ, makeUse, proveQ, make5, DEFQ, okQ, qSig, sceneAt, sceneRaw, frame, ovFor, resFor, dimAt, boxOf, hitB, txW, camAt,
     setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, parseOwn, setCalc, nudge, goLive, needLive, cardSVG, cardParts,
     get shell(){ return shell; }
   };

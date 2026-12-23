@@ -57,3 +57,6 @@ same place red hatching; a face that doesn't count grey hatching; the answer gre
 ## Not done here (integrator)
 `build-home`, `build-links` (all pages), `build-pwa`, the `?v=` re-stamp (`toolLinks.js` and `toolFamilies.js` changed). The page's own
 menus are built. No quiz or worksheet yet: Phase 4, with Tools 1 and 3.
+
+## Later the same day (with Unroll It)
+Pressing a slider away from its knob moved it once and then lost the drag. `pointerdown` on `#bOv` now gives the slider focus first.

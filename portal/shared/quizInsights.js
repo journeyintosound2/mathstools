@@ -16,7 +16,7 @@
  * A new quiz that saves "key:right/total" strings needs nothing here; add its
  * keys to SKILL_LABELS for nicer names.
  */
-import { summarise } from "./resultUtils.js?v=4a85d7a8";
+import { summarise } from "./resultUtils.js?v=fe95b621";
 
 /* ---------- labels ---------- */
 export const SKILL_LABELS = {
@@ -40,7 +40,12 @@ export const SKILL_LABELS = {
   add: "Addition by compensation", subtract: "Subtraction (constant difference)",
 };
 // keys saved as "n/t" that count a STRATEGY used, not marks
-const STRATEGY_KEYS = { usedten: "Bridged through a ten" };
+// (until 2026-12-23 model:n/total was read as a question type called "Model", so opening the model looked like marks lost)
+const STRATEGY_KEYS = {
+  usedten: { group: "Bridged through a ten" },
+  model: { group: "Opened the model", of: "questions that offer it" },
+  reasons: { group: "Reasons right first time", of: "reasons" },
+};
 const FACET_LABELS = {
   level: "Level", lang: "Language", quadrants: "Quadrants", model: "Model", estimate: "Estimate", op: "Operation", kind: "Question kind",
 };
@@ -116,7 +121,8 @@ export function facetsOf(r) {
       const v = m[2]; out.push({ group: FACET_LABELS[m[1]], value: v, label: m[1] === "lang" ? (LANG_NAMES[v] || v) : humanise(v) }); continue;
     }
     m = /^(\w+):(\d+)\/(\d+)$/.exec(t);
-    if (m && STRATEGY_KEYS[m[1]]) { out.push({ group: STRATEGY_KEYS[m[1]], value: "q", label: `${m[2]} of ${m[3]} questions`, n: N(m[2]), t: N(m[3]) }); continue; }
+    const K = m && STRATEGY_KEYS[m[1]];
+    if (K) { const of = K.of || "questions"; if (N(m[3])) out.push({ group: K.group, value: "q", label: `${m[2]} of ${m[3]} ${of}`, of, n: N(m[2]), t: N(m[3]) }); continue; }
     m = /^used([A-Z]\w*)Reveal$/.exec(t);
     if (m) out.push({ group: "Used a reveal", value: m[1], label: `Used the ${humanise(m[1]).toLowerCase()} reveal` });
   }
@@ -221,8 +227,10 @@ export function quizReport(records, roster = []) {
 
   const facets = new Map();
   records.forEach((r) => facetsOf(r).forEach((f) => {
-    const g = facets.get(f.group) || new Map(); const e = g.get(f.label) || { label: f.label, n: 0, sumN: 0, sumT: 0 };
-    e.n++; if (f.t) { e.sumN += f.n; e.sumT += f.t; } g.set(f.label, e); facets.set(f.group, g);
+    // counts ("7 of 9") from every attempt add up to one figure
+    const k = f.t ? f.group : f.label;
+    const g = facets.get(f.group) || new Map(); const e = g.get(k) || { label: f.label, of: f.of, n: 0, sumN: 0, sumT: 0 };
+    e.n++; if (f.t) { e.sumN += f.n; e.sumT += f.t; } g.set(k, e); facets.set(f.group, g);
   }));
 
   const bands = [{ label: "Under 50%", min: 0, max: 49 }, { label: "50–69%", min: 50, max: 69 }, { label: "70–84%", min: 70, max: 84 }, { label: "85–100%", min: 85, max: 100 }]

@@ -1950,6 +1950,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-GEO-P-02 (Path). masteryTopic geo-c-mixed. Ten questions taken in turn from the Congruence and Similarity Proofs, Properties of Triangles and Quadrilaterals and Tests for Quadrilaterals quizzes at the level chosen, Sweet to Spicy. Proofs are written with the teaching tool's own builder and marked by its checker (line order matters only for SAS). First check scores; free nudges for an unreadable answer or an unfinished proof. Saves types[] in the object shape (cp-*/pt-*/tt-* categories) + level, scope, model and calc facets. No typed answer is saved."
   },
   {
+    toolId: "circles-chords-and-the-centre-quiz", title: "Circle Geometry: Chords and the Centre — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "circles-chords-and-the-centre-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-the-centre.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-CIR-P-01 (Path). masteryTopic circles-chords-and-the-centre. Ten questions, Sweet to Spicy, from the Find the Centre teaching tool: name the parts of a circle, half a chord, equal chords (angles at the centre, distances from the centre), a chord with Pythagoras' theorem, isosceles triangles, a regular polygon in a circle, a tangent and its radius, a pipe, an arch, two parallel chords (two answers), find the centre, always, sometimes or never, and spot the mistake. Most questions ask for a value and the reason for it, and the two are marked separately: score is the values out of ten, and reasons:n/t with the cr-* types is the reasons. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unreadable answer or a missing reason; each known slip gets its own message. Saves types[] in the object shape + level, scope, reasons, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "circles-angles-on-an-arc-quiz", title: "Circle Geometry: Angles on an Arc — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "circles-angles-on-an-arc-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/angles-on-an-arc.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-CIR-P-01 (Path). masteryTopic circles-angles-on-an-arc. Ten questions, Sweet to Spicy, from the Follow the Arc teaching tool: which arc an angle stands on (clicked on the figure), another angle on the same arc, the angle at the centre and the angle at the circumference, the reflex angle at the centre, angles standing on the same arc, the angle in a semicircle, isosceles triangles on two radii, a radius to draw in, parallel chords, angles written with x, always, sometimes or never, and spot the mistake. Most questions ask for a value and the reason for it, and the two are marked separately: score is the values out of ten, and reasons:n/t with the cr-* types is the reasons. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unreadable answer or a missing reason; each known slip gets its own message. Saves types[] in the object shape + level, scope, reasons, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "circles-cyclic-quadrilaterals-quiz", title: "Circle Geometry: Cyclic Quadrilaterals — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "circles-cyclic-quadrilaterals-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/cyclic-quadrilaterals.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-CIR-P-01 (Path). masteryTopic circles-cyclic-quadrilaterals. Ten questions, Sweet to Spicy, from the Follow the Arc teaching tool: is it a cyclic quadrilateral, opposite angles, the exterior angle, the angle at the centre as well, a diameter or equal sides in the quadrilateral, are the four points on a circle, angles written with x, always, sometimes or never, and spot the mistake. Most questions ask for a value and the reason for it, and the two are marked separately: score is the values out of ten, and reasons:n/t with the cr-* types is the reasons. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unreadable answer or a missing reason; each known slip gets its own message. Saves types[] in the object shape + level, scope, reasons, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "circles-chords-and-angles-mixed-quiz", title: "Circle Geometry: Chords and Angles: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "circles-chords-and-angles-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-CIR-P-01 (Path). masteryTopic circles-chords-and-angles-mixed. Ten questions taken in turn from Chords and the Centre, Angles on an Arc and Cyclic Quadrilaterals at the level chosen. Most questions ask for a value and the reason for it, and the two are marked separately: score is the values out of ten, and reasons:n/t with the cr-* types is the reasons. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unreadable answer or a missing reason; each known slip gets its own message. Saves types[] in the object shape + level, scope, reasons, model and calc tags. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",
