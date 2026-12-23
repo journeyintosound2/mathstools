@@ -57,7 +57,12 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/spheres-and-composite-solids.html",
     "/online-quizzes/stage-5/measurement-space/pyramids-cones-and-spheres/mixed.html"
   ],
-  "/interactive-tools/stage-5/measurement-space/one-third/": [],
+  "/interactive-tools/stage-5/measurement-space/one-third/": [
+    "/worksheet-creators/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/pyramids-and-cones.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/spheres-and-composite-solids.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/mixed.html"
+  ],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"

@@ -1099,6 +1099,22 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/pyramids-and-cones.html": {
+    "label": "Pyramids and Cones",
+    "small": "Click the height, then one third of the box or the can"
+  },
+  "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/spheres-and-composite-solids.html": {
+    "label": "Spheres and Composite Solids",
+    "small": "Four thirds π r cubed, joined solids, holes, litres and melting"
+  },
+  "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/mixed.html": {
+    "label": "Mixed: cover or fill?",
+    "small": "An area or a volume, and which height does it need?"
+  },
+  "/worksheet-creators/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres.html": {
+    "label": "Volume of Pyramids, Cones and Spheres",
+    "small": "One third of the can, spheres, composite solids, and a cone and its can to make"
+  },
   "/online-quizzes/stage-5/measurement-space/circle-proofs/which-theorem.html": {
     "label": "Which Theorem?",
     "small": "All the theorems mixed: choose the theorem, then find the angle or the length"

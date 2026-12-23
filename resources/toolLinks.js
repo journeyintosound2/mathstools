@@ -4884,6 +4884,38 @@ window.MMT_TOOL_LINKS = {
       tags: ["volume", "capacity", "pyramid", "square pyramid", "rectangular pyramid", "right pyramid", "cone", "right cone", "sphere", "hemisphere", "half sphere", "one third", "⅓Ah", "⁴⁄₃πr³", "perpendicular height", "slant height", "Pythagoras", "composite solids", "Cavalieri", "pouring", "litres", "millilitres", "silo", "ice-cream cone", "melt and recast", "in terms of π", "exact", "calculator", "stage 5", "path"]
     },
     {
+      title: "Volume of Pyramids and Cones — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/pyramids-and-cones.html",
+      ideas: ["volumes"],
+      note: "Ten questions, Sweet to Spicy, from the One Third teaching tool: three cones fill the can, click the perpendicular height before you calculate, the area of the base given and then found first (squares, rectangles, circles and other shapes), the height from the slant height, a cup filled part of the way up and a pyramid with its top cut off, tents, candles and piles of sand, trips, cups and candles to count, which working, spot the mistake, longer lengths, and back from a volume to a height, a side, a radius or a slant height. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "pyramid", "cone", "perpendicular height", "slant height", "one third", "pythagoras", "millilitres", "in terms of π", "exact", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Volume of Spheres and Composite Solids — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/spheres-and-composite-solids.html",
+      ideas: ["volumes"],
+      note: "Ten questions, Sweet to Spicy, from the One Third teaching tool: a ball in the can that just fits it, the volume of a sphere and of half a sphere, which formula each piece needs, add or take away, solids joined together (a silo, an ice-cream cone, a tank) and solids with a cone, a pyramid or half of a sphere cut out, millilitres and litres, cups of soup, a longer radius, metal melted into cones and balls, from the surface area to the volume, which working, which holds the most, spot the mistake, and back from a volume to a radius or a length. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "sphere", "hemisphere", "half sphere", "composite solids", "cone", "cylinder", "capacity", "litres", "recasting", "in terms of π", "exact", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Volume of Pyramids, Cones and Spheres: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres/mixed.html",
+      ideas: ["volumes"],
+      note: "Ten questions, Sweet to Spicy: the volumes of pyramids, cones, spheres and composite solids, with surface areas of the same solids, so decide first whether a job covers or fills, which formula it needs, and whether it needs the slant height or the perpendicular height.  Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "volume", "surface area", "pyramid", "cone", "sphere", "half sphere", "composite solids", "slant height", "perpendicular height", "in terms of π", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Volume of Pyramids, Cones and Spheres — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/volume-of-pyramids-cones-and-spheres.html",
+      ideas: ["volumes"],
+      note: "Printable, Sweet to Spicy, from the One Third teaching tool, with an answer key and the working: draw how far the water comes up the can, the area of the base given, pyramids, cones, only the slant height given (not at Sweet), part of the way up, spheres and half spheres, solids joined together, a piece cut out, in context (tents, candles, sand, ice-cream, silos and tanks, with a box to sketch in), melt it and make it again, cover or fill, spot the mistake, backwards, and fluency. Make it: a cone and the open can with the same radius and height, on one page at true size with glue tabs, to fill with rice: three cones fill the can. A frame for every step at Sweet, named steps at Mild, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "volume", "pyramid", "cone", "sphere", "half sphere", "composite solids", "slant height", "capacity", "litres", "recasting", "make it", "cut out", "in terms of π", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Volume B: Pyramids, Cones and Spheres",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/volume-b.html",
