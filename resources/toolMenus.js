@@ -216,7 +216,8 @@ window.MMT_SERIES = {
     "name": "Circle Geometry",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/find-the-centre/",
-      "/interactive-tools/stage-5/measurement-space/follow-the-arc/"
+      "/interactive-tools/stage-5/measurement-space/follow-the-arc/",
+      "/interactive-tools/stage-5/measurement-space/just-touching/"
     ]
   },
   "multistage": {
@@ -229,6 +230,20 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/measurement-space/just-touching/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-5/measurement-space/prove-it/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: x² and √ for the length of a tangent or a common chord"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/measurement-space/unroll-it/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
@@ -1032,6 +1047,34 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/measurement-space/just-touching/": {
+    "label": "Just Touching: Tangents to a Circle",
+    "small": "Two tangents from a point, the alternate segment, circles that cross and circles that touch"
+  },
+  "/online-quizzes/stage-5/measurement-space/area-and-surface-area/composite-areas.html": {
+    "label": "Composite Areas",
+    "small": "Cut it your own way, add the parts, take a part away, curves, shaded areas, costs"
+  },
+  "/online-quizzes/stage-5/measurement-space/area-and-surface-area/nets-and-prisms.html": {
+    "label": "Nets and Prisms",
+    "small": "Drag a face and fold it up, lengths on a net, surface areas of prisms, tents and tanks"
+  },
+  "/online-quizzes/stage-5/measurement-space/area-and-surface-area/cylinders-and-composite-solids.html": {
+    "label": "Cylinders and Composite Solids",
+    "small": "The label of a can, closed, open and half cylinders, joined solids, pipes and holes"
+  },
+  "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html": {
+    "label": "Area and Surface Area: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/composite-areas.html": {
+    "label": "Composite Areas",
+    "small": "Printable, a frame for every step then lines, with a design-it grid and an answer key"
+  },
+  "/worksheet-creators/stage-5/measurement-space/nets-and-surface-area.html": {
+    "label": "Nets and Surface Area",
+    "small": "Prisms, cylinders and joined solids, with four true-size nets to cut out and fold"
+  },
   "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-the-centre.html": {
     "label": "Chords and the Centre",
     "small": "Parts of a circle, half a chord, equal chords, Pythagoras' theorem, a tangent and its radius"

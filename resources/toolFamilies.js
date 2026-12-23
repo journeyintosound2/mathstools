@@ -29,9 +29,21 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
-  "/interactive-tools/stage-5/measurement-space/cut-it-up/": [],
-  "/interactive-tools/stage-5/measurement-space/open-it-out/": [],
-  "/interactive-tools/stage-5/measurement-space/unroll-it/": [],
+  "/interactive-tools/stage-5/measurement-space/cut-it-up/": [
+    "/worksheet-creators/stage-5/measurement-space/composite-areas.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/composite-areas.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/open-it-out/": [
+    "/worksheet-creators/stage-5/measurement-space/nets-and-surface-area.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/nets-and-prisms.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/unroll-it/": [
+    "/worksheet-creators/stage-5/measurement-space/nets-and-surface-area.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/cylinders-and-composite-solids.html",
+    "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html"
+  ],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"

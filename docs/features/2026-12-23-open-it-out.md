@@ -60,3 +60,7 @@ menus are built. No quiz or worksheet yet: Phase 4, with Tools 1 and 3.
 
 ## Later the same day (with Unroll It)
 Pressing a slider away from its knob moved it once and then lost the drag. `pointerdown` on `#bOv` now gives the slider focus first.
+
+## Later again (with the Area A family)
+A face that carries others could be offered several times in the same place, turned different ways, and a drag took the first. `docksFor` now
+gives one choice for each place (the way that turns it least). "Is it a net?" also gives its lengths room at the edge of the board.

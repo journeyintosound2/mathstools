@@ -4678,6 +4678,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["cylinder", "surface area", "curved surface", "net of a cylinder", "label", "circumference", "2πrh", "2πr² + 2πrh", "half cylinder", "open cylinder", "composite solids", "hidden faces", "pipe", "hollow cylinder", "annulus", "hole", "tank", "cost", "in terms of π", "exact", "calculator", "stage 5", "core"]
     },
     {
+      title: "Composite Areas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area/composite-areas.html",
+      ideas: ["areas-surface-areas"],
+      note: "Ten questions, Sweet to Spicy, from the Cut It Up teaching tool: missing lengths, which working, cut a shape your own way on the board and find its area, add the parts, semicircles, quarter circles and sectors, shapes with curves, shaded areas, paths and borders, plans and costs, spot the mistake, and back from an area to a length. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "composite shapes", "composite area", "area", "shaded area", "annulus", "sector", "semicircle", "quadrant", "circle", "in terms of π", "exact area", "missing lengths", "path", "cost", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Nets and Prisms — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area/nets-and-prisms.html",
+      ideas: ["areas-surface-areas"],
+      note: "Ten questions, Sweet to Spicy, from the Open It Out teaching tool: how many faces, lengths on a net, is it a net, choose the net, drag a face to another edge and fold it up, which edges meet, the surface area of a prism, one strip and two ends, click the faces that aren't needed, tanks, tents, ramps and sheds, spot the mistake, and back from a surface area to a length. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "nets", "net of a cube", "net of a prism", "surface area", "prisms", "rectangular prism", "triangular prism", "trapezoidal prism", "faces", "edges", "fold", "Pythagoras", "open box", "tent", "cost", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Cylinders and Composite Solids — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area/cylinders-and-composite-solids.html",
+      ideas: ["cylinder-formula", "cylinder-composite"],
+      note: "Ten questions, Sweet to Spicy, from the Unroll It teaching tool: how long is the label, the curved surface, which working, closed, open and half cylinders, what is hidden where two solids touch, joined solids, pipes and boxes with a hole, click the surfaces that aren't needed, tanks, pools, rollers and cakes, double the radius or the height, spot the mistake, and back from an area to a height or a radius. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "cylinder", "surface area", "curved surface", "net of a cylinder", "label", "circumference", "half cylinder", "open cylinder", "composite solids", "hidden faces", "pipe", "hole", "in terms of π", "cost", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Area and Surface Area: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html",
+      ideas: ["areas-surface-areas", "cylinder-formula", "cylinder-composite"],
+      note: "Ten questions taken in turn from Composite Areas, Nets and Prisms, and Cylinders and Composite Solids at the level chosen. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "composite area", "nets", "surface area", "prisms", "cylinder", "composite solids", "in terms of π", "revision", "stage 5", "core"]
+    },
+    {
+      title: "Composite Areas — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/composite-areas.html",
+      ideas: ["areas-surface-areas"],
+      note: "Printable, Sweet to Spicy, from the Cut It Up teaching tool, with an answer key and the working: missing lengths, cut it up and add (the cuts drawn at Sweet, your own from Mild), parts of circles, shapes with curves, shaded areas, paths and borders, plans and costs with a box to sketch in, which working gives the area, spot the mistake, back to a length, design a shape with a given area on a centimetre grid, and fluency. A frame for every step at Sweet, named steps at Mild, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "composite shapes", "composite area", "area", "shaded area", "sector", "semicircle", "annulus", "path", "in terms of π", "cost", "open question", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Nets and Surface Area — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/nets-and-surface-area.html",
+      ideas: ["areas-surface-areas", "cylinder-formula", "cylinder-composite"],
+      note: "Printable, Sweet to Spicy, from the Open It Out and Unroll It teaching tools, with an answer key and the working: lengths on a net, is it a net, finish the net on a grid, surface area face by face, one strip and two ends, the label of a can, closed, open and half cylinders, joined solids, pipes and holes, in context (tick the surfaces that count), spot the mistake, backwards and fluency. Make it: a cube, a box, a triangular prism and a cylinder as true-size nets with glue tabs, a page each. A frame for every step at Sweet, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "nets", "true-size net", "cut out and fold", "make a cube", "surface area", "prisms", "cylinder", "composite solids", "pipe", "in terms of π", "in context", "spot the mistake", "stage 5", "core"]
+    },
+    {
       title: "Area and Surface Area A: Composite Areas, Prisms and Cylinders",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/area-and-surface-area-a.html",
@@ -5059,6 +5107,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["angle-chord"],
       note: "Printable, Sweet to Spicy, from the Find the Centre and Follow the Arc teaching tools, with an answer key that writes every step and its reason: name the parts, half a chord with Pythagoras' theorem, equal chords, a tangent and its radius, find the centre with a compass, which arc, the angle at the centre and the reflex angle, the same arc and the semicircle, cyclic quadrilaterals, angles with x, eight fill-the-gap proofs, always, sometimes or never, spot the mistake and fluency. A value, then its reason, one step at a time: a bank of reasons at Sweet and Mild, each step named at Medium, ruled lines at Spicy. Buttons choose the sections for one lesson.",
       tags: ["worksheet generator", "printable", "circle geometry", "chords", "angles in circles", "angle at the centre", "angle in a semicircle", "cyclic quadrilateral", "tangent", "find the centre", "compass", "fill the gap proof", "proof", "reasons", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Just Touching: Tangents to a Circle",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/just-touching/",
+      ideas: ["tangent-secant", "angle-chord"],
+      note: "Five tabs. Two tangents: predict, then prove that the tangents from a point are equal, see that OP bisects both angles, and pull P in until there is one tangent, then none. Alternate segment: which segment is it, follow the arms of the angle, slide C round to A and watch a chord become the tangent, then prove it with the diameter, for an obtuse angle too, with five quick questions. Crossing circles: the line joining the centres bisects the common chord at right angles; pull the circles apart until they touch. Touching circles: the centres and the point of contact are in a straight line, so add the radii or subtract them, then roll one circle round the other. Find it: one step, three or more, or with x in the angles or lengths, a reason chosen for each. Points and circles can be dragged at the end of every proof; your own measurements on tabs 1 to 4, always drawn to scale.",
+      tags: ["circle geometry", "tangent", "tangents to a circle", "two tangents from an external point", "point of contact", "tangent perpendicular to radius", "alternate segment", "angle between a tangent and a chord", "intersecting circles", "common chord", "line of centres", "touching circles", "common tangent", "congruent triangles", "Pythagoras", "proof", "reasons", "find unknown angles", "find unknown lengths", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",
