@@ -867,10 +867,15 @@
 
   const tile = (t, v, c) => `<div><small>${t}</small><b class="${c || ""}">${v}</b></div>`, tiles = a => `<div class="tiles${a.length === 3 ? " three" : ""}">${a.join("")}</div>`, vsay = (t, c) => `<div class="vSay${c ? " " + c : ""}">${NB(t)}</div>`, tog = (act, on, t) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
   /* the same two points, another question; and the same thing in a graphing app */
-  const nextQ = t => `<div class="tryL">The same two points</div><div class="ovBtns">${[[1, "How steep?"], [2, "Halfway"], [3, "How far?"]].filter(x => x[0] !== t).map(([n, w]) => chip("tab", n, w + " ▸")).join("")}${chip("app", 1, "In Desmos")}</div>`;
+  const nextQ = t => `<div class="tryL">The same two points</div><div class="ovBtns">${[[1, "How steep?"], [2, "Halfway"], [3, "How far?"]].filter(x => x[0] !== t).map(([n, w]) => chip("tab", n, w + " ▸")).join("")}${chip("app", 1, "On a grapher")}</div>`;
   function appCard(I, t){
     const p = a => `(${a[0]},${a[1]})`, n = v => v < 0 ? `(${v})` : v, row = (c, r) => `<div class="cd"><code>${c}</code><span>${r}</span></div>`, G1 = row(`(${I.B[1]}-${n(I.A[1])})/(${I.B[0]}-${n(I.A[0])})`, I.up ? "undefined" : decE(I.m.v)), M1 = row("midpoint(A,B)", PT(I.M)), D1 = row("distance(A,B)", decE(I.d));
-    return `<div class="vHead">Check it in Desmos</div>${row(`A=${p(I.A)}`, "")}${row(`B=${p(I.B)}`, "")}${t === 1 ? G1 + M1 + D1 : t === 2 ? M1 + G1 + D1 : D1 + M1 + G1}${vsay("Type each line. Then change A or B and watch the answers follow.")}<div class="ovBtns"><a class="ovChip" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>${chip("app", 0, "Back")}</div>`;
+    return `<div class="vHead">Check it on a grapher</div><div class="ovBtns"><button type="button" class="ovChip go" data-act="ours" data-v="${t}">Our grapher ▸</button></div><div class="tryL">Or type these into Desmos</div>${row(`A=${p(I.A)}`, "")}${row(`B=${p(I.B)}`, "")}${t === 1 || t === 4 ? G1 + M1 + D1 : t === 2 ? M1 + G1 + D1 : D1 + M1 + G1}<div class="ovBtns"><a class="ovChip" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos ↗</a>${chip("app", 0, "Back")}</div>`;
+  }
+  /* the same two points in our own grapher, opened beside the tool, with the part this tab is about switched on */
+  function toGrapher(I, t){
+    const m = Math.max(10, ...[...I.A, ...I.B].map(v => Math.abs(v) * 1.15)), pt = (n, a) => ["e", `${n}(${a[0]}, ${a[1]})`, 0, 0], rows = [pt("A", I.A), pt("B", I.B), ["e", "AB", 1, 0, t === 4 ? { rr:1, md:1, le:1 } : t === 1 ? { rr:1 } : t === 2 ? { md:1 } : { rr:1, le:1 }]];
+    if(window.MMTBeside) MMTBeside.open("grapher", rows, { a:m, b:m });
   }
   function spotCard(){ const g = S.votes.spot, b = S.q.kind === "back" ? "B" : "halfway"; return `<div class="vHead">${b === "B" ? "Where is B?" : "Where is halfway?"}</div>${vsay(g ? `Your guess: <b class="cUnk">${PT(g)}</b>` : "Click on the board.", "ask")}`; }
   function anyCard(){
@@ -916,8 +921,8 @@
   }
   function whichCard(){ const L = needLive(), p = L.P[0] ** 2 + L.P[1] ** 2, r = L.Q[0] ** 2 + L.Q[1] ** 2, s = z => `${SQ(vs(Math.abs(z[0])))} + ${SQ(vs(Math.abs(z[1])))}`; return `<div class="lines"><div><b class="cStart">P</b>: ${s(L.P)} = ${vs(p)}</div><div><b class="cTimes">Q</b>: ${s(L.Q)} = ${vs(r)}</div></div>${vsay(p === r ? (eqP(L.P, L.Q) ? "They are the same point." : "The same distance from O ✓") : `${p < r ? "P" : "Q"} is closer to O.`, p === r && !eqP(L.P, L.Q) ? "good" : "")}`; }
   function liveForm(){
-    const L = needLive(), I = liveI(), A = I.A, B = I.B; if(L.app) return appCard(I, 1); const run = r6(B[0] - A[0]), rise = r6(B[1] - A[1]), a = i => C1(neg(A[i])), b = i => C2(vs(B[i])), m = rat(rise, run);
-    return `<div class="lines fm"><div>${LV("m")} = ${FR(`${b(1)} ${MINUS} ${a(1)}`, `${b(0)} ${MINUS} ${a(0)}`)} = <span class="cG">${run === 0 ? `<span class="cUnk">undefined</span>` : ratH(m)}</span></div><div>M = <span class="nw">(${FR(`${C1(vs(A[0]))} + ${C2(neg(B[0]))}`, 2)}, ${FR(`${C1(vs(A[1]))} + ${C2(neg(B[1]))}`, 2)})</span><br><span class="eq2">= <span class="cG">${PT(I.M)}</span></span></div><div>${LV("d")} = ${RAD(`${SQ(neg(run))} + ${SQ(neg(rise))}`)} = <span class="cG">${dH(I.d2)}</span></div></div><div class="ovBtns">${chip("swap", 1, "Swap A and B")}${chip("app", 1, "In Desmos")}</div>`;
+    const L = needLive(), I = liveI(), A = I.A, B = I.B; if(L.app) return appCard(I, 4); const run = r6(B[0] - A[0]), rise = r6(B[1] - A[1]), a = i => C1(neg(A[i])), b = i => C2(vs(B[i])), m = rat(rise, run);
+    return `<div class="lines fm"><div>${LV("m")} = ${FR(`${b(1)} ${MINUS} ${a(1)}`, `${b(0)} ${MINUS} ${a(0)}`)} = <span class="cG">${run === 0 ? `<span class="cUnk">undefined</span>` : ratH(m)}</span></div><div>M = <span class="nw">(${FR(`${C1(vs(A[0]))} + ${C2(neg(B[0]))}`, 2)}, ${FR(`${C1(vs(A[1]))} + ${C2(neg(B[1]))}`, 2)})</span><br><span class="eq2">= <span class="cG">${PT(I.M)}</span></span></div><div>${LV("d")} = ${RAD(`${SQ(neg(run))} + ${SQ(neg(rise))}`)} = <span class="cG">${dH(I.d2)}</span></div></div><div class="ovBtns">${chip("swap", 1, "Swap A and B")}${chip("app", 1, "On a grapher")}</div>`;
   }
 
   /* ---------------- hands on the board ---------------- */
@@ -949,7 +954,7 @@
   function handOver(p){ return spotOn() ? "cross" : liveOn() && hitHandle(p) ? "grab" : ""; }
   function onAct(act, v){
     if(act === "tab"){ setMode(+v); return; } if(!liveOn()) return; const L = needLive(), q = S.q;
-    if(act === "ref") L.ref = L.ref === v ? null : v; else if(act === "app") L.app = v === "1"; else if(act === "circ"){ L.circ = !L.circ; zoomTo(); } else if(act === "all") L.all = !L.all;
+    if(act === "ref") L.ref = L.ref === v ? null : v; else if(act === "app") L.app = v === "1"; else if(act === "ours"){ toGrapher(liveI(), +v); return; } else if(act === "circ"){ L.circ = !L.circ; zoomTo(); } else if(act === "all") L.all = !L.all;
     else if(act === "dial"){ goLive({ th:+v }, 600); return; } else if(act === "rise") L.rise = r6(clamp(L.rise + +v, .2, .7)); else if(act === "swap"){ const a = L.A; L.A = L.B; L.B = a; }
     else if(act === "hill"){ const H = hillOf(q); let a = q.x0, b = r6(q.x0 + q.run); if(v === "0"){ let best = -1; for(let x = .3; x + 1 <= H.W - .3; x += .05){ const m = Math.abs(H.g(x + 1) - H.g(x)); if(m > best + 1e-9){ best = m; a = r6(Math.round(x * 20) / 20); } } b = r6(a + 1); } goLive({ a, b }, 800); return; }
     draw();

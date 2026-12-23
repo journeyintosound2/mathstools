@@ -280,6 +280,15 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/angle-chase/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
+      "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
+      "/interactive-tools/stage-5/measurement-space/which-way-bearings/"
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/stack-and-fill/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
@@ -1200,6 +1209,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": {
     "label": "What does steep mean?",
     "small": "Opens on that tab: MA5-LIN-C-02"
+  },
+  "/interactive-tools/stage-4/measurement-space/angle-chase/": {
+    "label": "Angle Chase: Points, Parallel Lines and Reasons",
+    "small": "Name it, at a point, crossing and parallel lines, a reason for every step"
+  },
+  "/interactive-tools/stage-4/measurement-space/angle-chase/?tab=2&stage=3": {
+    "label": "Angle Chase: Angles at a Point",
+    "small": "Right angle, straight line, full turn, and lines that cross"
   },
   "/interactive-tools/stage-4/measurement-space/stack-and-fill/": {
     "label": "Stack and Fill: Volume and Capacity",

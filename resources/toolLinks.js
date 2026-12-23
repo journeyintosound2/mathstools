@@ -1541,6 +1541,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "angles", "protractor", "angles on a straight line", "angles at a point"]
     },
     {
+      title: "Angle Chase: Angles at a Point",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/angle-chase/?tab=2&stage=3",
+      ideas: ["straight-line-point", "intersecting-lines"],
+      note: "Tabs 2 and 3 for Stage 3. At a point: turn through angles that make a right angle, a straight line or a full turn, find the one that's missing, then drag an arm and see the total stay the same. Lines that cross: give an angle half a turn and it lands on the one opposite; one angle gives all four.",
+      tags: ["angles", "straight line", "angles at a point", "right angle", "full turn", "revolution", "intersecting lines", "vertically opposite", "stage 3"]
+    },
+    {
       title: "Protractor Angle Explorer",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
@@ -2330,6 +2338,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA4-ANG-C-01": [
+    {
+      title: "Angle Chase: Points, Parallel Lines and Reasons",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/angle-chase/",
+      ideas: ["language-notation", "angles-at-a-point", "transversals", "reasoning"],
+      note: "Six tabs. Name it: find or name an angle with three letters, trace it arm, corner, arm, and see when one letter is enough. At a point: turn through the angles in a right angle, on a straight line or in a full turn, then find x; complementary and supplementary. Lines that cross: give an angle half a turn and it lands on the one opposite, and why; one angle gives all four; four arms where one line bends. Parallel lines: name the pair (corresponding, alternate, co-interior), then slide it or give it half a turn; tilt a line to see what stops being true; sometimes there are no parallel marks. Are they parallel?: test two lines with their angles, then step back to see whether they meet. Reason it out: chains of reasoning with a reason chosen for every step, a line drawn through a bend, parallelograms and trapeziums, and equations to solve.",
+      tags: ["angles", "naming angles", "three letters", "vertex", "complementary", "supplementary", "right angle", "straight line", "angles at a point", "full turn", "revolution", "vertically opposite", "parallel lines", "transversal", "corresponding", "alternate", "co-interior", "are the lines parallel", "perpendicular", "reasons", "reasoning", "angle chase", "equations", "stage 4"]
+    },
     {
       title: "Angle Relationships on Parallel Lines",
       kind: "Teacher tool",

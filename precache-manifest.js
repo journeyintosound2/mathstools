@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "60c0ee16f1",
+ "version": "2e6cdce820",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -768,6 +768,8 @@ self.MMT_PRECACHE = {
   "games/taxed-by-the-king.html",
   "games/total-trail.html",
   "games/ultimate-tic-tac-toe.html",
+  "grapher/beside.js",
+  "grapher/index.html",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -808,6 +810,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/algebra/substitution/logo.png",
   "interactive-tools/stage-4/algebra/visual-patterns/index.html",
   "interactive-tools/stage-4/algebra/visual-patterns/patterns.js",
+  "interactive-tools/stage-4/measurement-space/angle-chase/index.html",
   "interactive-tools/stage-4/measurement-space/angles-parallel-lines/index.html",
   "interactive-tools/stage-4/measurement-space/area-of-a-circle/index.html",
   "interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/index.html",

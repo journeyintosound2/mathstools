@@ -326,6 +326,7 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/angle-chase/": [],
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": [
     "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
   ],

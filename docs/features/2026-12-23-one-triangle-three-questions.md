@@ -1,7 +1,7 @@
 # One Triangle, Three Questions: Gradient, Midpoint and Distance — Stage 5 teaching tool (2026-12-23)
 
 Phase 2 of the **Linear and Non-linear Relationships** series, on the series' shared kit (`tools/relate/`) and the first tool on its new **number plane**
-(`plane.js`), which the grapher will use next. Tool only: its quizzes and worksheets come with Phase 4. With it: a lesson plan for Walk the Graph.
+(`plane.js`), for the tools of this series. (The grapher, built next, has its own board: see `2026-12-24-grapher.md`.) Tool only: its quizzes and worksheets come with Phase 4. With it: a lesson plan for Walk the Graph.
 Project docs: `claude/one-triangle-three-questions-design.md`, `claude/linear-nonlinear-series-plan.md`.
 
 Filed under **MA5-LIN-C-01** `midpoint-gradient` (the tool) and `distance` (`?tab=3`), and **MA5-LIN-P-01** `midpoint-gradient-formulas`, `distance-formula`
@@ -39,7 +39,7 @@ left-hand point: blue A, teal B, orange run and rise, purple what is dragged, gr
 4. **With formulas** (Path). The points become (x₁, y₁) and (x₂, y₂): name the numbers, then each formula from its side of the triangle, and swap which point is number 1.
    Or one at a time: which formula is it?
 
-**Your own** (the pencil): two points, whole numbers or halves from −40 to 40. **In Desmos**: the lines to type for the same two points.
+**Your own** (the pencil): two points, whole numbers or halves from −40 to 40. **On a grapher**: the same two points opened in our own grapher beside the tool (24 Dec), or the lines to type into Desmos.
 
 **Settings**: the questions for each tab, all four quadrants or the first only, intervals that go up or down, midpoints with halves, Predict first, What if…?, squares on the
 sides, gradients as fractions or decimals.

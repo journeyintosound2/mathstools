@@ -12,6 +12,7 @@
      interactive tools   <!-- mmt-links --> … <!-- /mmt-links -->   (in the topbar, where "Tools" was)
                          Practise ▾  this tool's student quizzes, student practice and worksheets;
                                      Set as task / Add to lesson for a signed-in teacher (plan.js)
+                         Calculator and grapher  opens either one beside the tool (grapher/beside.js)
                          Explore more ▾  Teach it · Other versions · In this series · Related tools ·
                                      Whole topic · Useful links · All resources for the outcome
      student quizzes     <!-- mmt-links:quiz --> … <!-- /mmt-links:quiz -->
@@ -160,6 +161,8 @@ const ICON = {
   practise:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 12.5l2 2 4-4.5"/></svg>',
   explore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>'
 };
+ICON.beside = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17"/><path d="M7.5 16.5c3.2 0 3.6-9.5 7-9.5 2.2 0 2.6 3 5 3"/></svg>';
+const BESIDE = ICON.beside.replace("<svg ", '<svg class="mmtlPic" '), CALC = '<svg class="mmtlPic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
 const head = (t, extra) => `<div class="mmtlHead">${esc(t)}${extra ? ` <span>${esc(extra)}</span>` : ""}</div>`;
 const RULE = '<div class="menuRule" role="separator"></div>';
 const link = (u, label, small) => `<a class="toolLink" href="${esc(u)}"${isExt(u) ? ' target="_blank" rel="noopener"' : ""}><span class="mmtlT">${esc(label)}${isExt(u) ? " &#8599;" : ""}${small ? `<small>${esc(small)}</small>` : ""}</span></a>`;
@@ -308,7 +311,7 @@ function goesLine(pageUrl){
 /* ------------------------------------------------------------ the blocks */
 const md5 = f => crypto.createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const stamp = f => fs.existsSync(path.join(ROOT, f)) ? md5(f) : "";
-const V_ACCOUNT = stamp("portal/shared/mmtAccount.js"), V_PLAN = stamp("day-book/plan.js");
+const V_ACCOUNT = stamp("portal/shared/mmtAccount.js"), V_PLAN = stamp("day-book/plan.js"), V_BESIDE = stamp("grapher/beside.js");
 
 const MENU_CSS = `.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);right:0;width:min(410px,calc(100vw - 24px));max-height:min(78vh,680px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#0f172a;border:1px solid rgba(226,232,240,.95);border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.22);padding:7px;display:none;z-index:130;text-align:left;font-family:inherit}
 .dropMenu.mmtlMenu.open{display:grid;gap:3px}
@@ -336,9 +339,14 @@ html.mmtl-c3 .mmtlBtn svg{display:none}
 html.mmtl-c4 .mmtBrandText{display:none}
 html.mmtl-c5 .mmtlBtn>span{display:none}html.mmtl-c5 .mmtlBtn svg{display:block;width:19px;height:19px}html.mmtl-c5 .mmtlBtn{padding-left:9px;padding-right:9px;gap:3px}`;
 const TOOL_CSS = `<style id="mmtlCss">.mmtlWrap{position:relative;display:inline-flex}
+/* a top-bar button never animates its size, or FIT_JS measures it half way */
+.mmtTopbar .btn{transition-property:background,background-color,border-color,color,box-shadow,transform!important}
 .mmtlBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mmtlBtn svg{width:17px;height:17px;flex:0 0 auto}
+.btn.mmtlIco{padding-left:11px;padding-right:11px}.btn.mmtlIco svg{width:20px;height:20px}
 ${MENU_CSS}
+.mmtlMenu button.toolLink{appearance:none;border:0;background:none;width:100%;font:inherit;font-weight:900;font-size:.9rem;cursor:pointer;justify-content:flex-start;text-align:left}.mmtlMenu button.toolLink::after{margin-left:auto}.mmtlPic{width:22px;height:22px;color:#2563eb;flex:0 0 auto}
+.dropMenu.mmtlMenu.mmtlSmall{width:min(270px,calc(100vw - 24px))}
 .mmtlRow{display:flex;align-items:center;gap:4px}
 .mmtlRow>.toolLink{flex:1 1 auto;min-width:0}
 .mmtlActs{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;padding-right:6px}
@@ -350,6 +358,7 @@ html:not(.mmt-teacher) .mmtlActs{display:none}
 html.mmt-teacher .mmtlSignIn{display:none}
 .mmtlNote{margin:6px 12px 4px;font-size:.8rem;font-weight:750;color:#64748b;line-height:1.4}
 ${FIT_CSS}
+html.mmtl-c3 .mmtlIco svg{display:block}
 @media print{.mmtlWrap,.dropMenu.mmtlMenu{display:none!important}}</style>`;
 /* keeps the topbar on one row: steps through html.mmtl-c1 … c5 (see the CSS) until nothing wraps */
 const FIT_JS = `<script>(function(){var PB=document.getElementById("practiseBtn")||document.getElementById("toolsBtn");if(!PB)return;
@@ -360,7 +369,7 @@ function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);})();</script>`;
-const toolJs = self => `<script>(function(){var pairs=[["practiseBtn","practiseMenu"]${self ? ',["toolsBtn","toolsMenu"]' : ""}];
+const toolJs = self => `<script>(function(){var pairs=[["practiseBtn","practiseMenu"],["besideBtn","besideMenu"]${self ? ',["toolsBtn","toolsMenu"]' : ""}];
 var P=document.getElementById("practiseMenu"),PB=document.getElementById("practiseBtn");
 function closeOne(b,m){m.classList.remove("open");b.setAttribute("aria-expanded","false");}
 window.MMTCloseFamMenu=function(){if(P&&PB)closeOne(PB,P);};
@@ -374,7 +383,8 @@ function toolBlock(base, self){
   const M = toolMenus(base);
   if(!M) return null;
   const scripts = (V_ACCOUNT ? `<script src="/portal/shared/mmtAccount.js?v=${V_ACCOUNT}" defer></script>` : "") +
-                  (V_PLAN ? `<script src="/day-book/plan.js?v=${V_PLAN}" defer data-quiet></script>` : "");
+                  (V_PLAN ? `<script src="/day-book/plan.js?v=${V_PLAN}" defer data-quiet></script>` : "") +
+                  (V_BESIDE ? `<script src="/grapher/beside.js?v=${V_BESIDE}" defer></script>` : "");
   return `<!-- mmt-links${self ? ":self" : ""} --><!-- written by tools/build-links.mjs from resources/toolLinks.js, toolFamilies.js and toolMenus.js: do not edit by hand -->
         <div class="mmtlWrap">
           <button class="btn mmtlBtn fam-btn" id="practiseBtn" type="button" aria-label="Practise" aria-haspopup="true" aria-expanded="false" title="Student quizzes and worksheets for this tool">${ICON.practise}<span>Practise</span> &#9662;</button>
@@ -383,6 +393,10 @@ function toolBlock(base, self){
         <div class="${self ? "mmtlWrap" : "menuWrap"}">
           <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic">${ICON.explore}<span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
           <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more">${M.explore}</nav>
+        </div>
+        <div class="mmtlWrap">
+          <button class="btn mmtlBtn mmtlIco" id="besideBtn" type="button" aria-label="Calculator and grapher" aria-haspopup="true" aria-expanded="false" title="Calculator and grapher">${ICON.beside}</button>
+          <nav class="dropMenu mmtlMenu mmtlSmall" id="besideMenu" aria-label="Open beside this tool">${head("Open beside this tool")}<button class="toolLink" type="button" data-beside="calculator">${CALC}<span class="mmtlT">Calculator</span></button><button class="toolLink" type="button" data-beside="grapher">${BESIDE}<span class="mmtlT">Grapher</span></button></nav>
         </div>
         ${TOOL_CSS}${toolJs(self)}${FIT_JS}${scripts}
         <!-- /mmt-links -->`;
