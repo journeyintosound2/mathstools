@@ -14,7 +14,7 @@
 const stepOf = (cat, t, extra) => Object.assign({ t, cat, vals:[], first:null, last:false, marks:null, nudges:0, nudgeText:null, fixText:null, skipped:false, sel:null }, extra);
 function itemOf(o, lines, step){
   return { cat:o.cat, eng:o.mq ? o.eng : null, mq:o.mq || null, R:o.R || null, stop:o.stop, start:o.start || null, maskV:o.maskV || null, q:o.q, pic:o.pic || "", lines, steps:[step],
-    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null };
+    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null, n0T:o.n0T || "", givenT:o.givenT || "", stepT:o.stepT || null };
 }
 const LVN = { sweet:0, mild:1, medium:2, spicy:3 };
 const lvAt = (level, a) => a[LVN[level]];
@@ -30,7 +30,7 @@ function MC(o){
 
 /* ---------------- the reasons ---------------- */
 const A_RS = {}, QCONF = {};
-["ftc", "fta"].forEach(k => { if(ENG[k]){ Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); } });
+Object.keys(ENG).forEach(k => { Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); });
 /* wrong reasons for a step both tools leave out; and none that would also be true beside the right one */
 Object.assign(QCONF, { midB:["tanR", "eqAng", "iso"], perpB:["eqDist", "tanR", "pyth"], pyth:["tri", "perpB", "iso"], eqAng:["iso", "eqDist", "tri"], eqDist:["perpB", "eqAng", "tanR"], distEq:["perpB", "eqAng", "tanR"] });
 if(!ENG.ftc) QCONF.pyth = ["tri", "cc", "same"];
@@ -79,11 +79,14 @@ function solHTML(R, from){
 }
 
 /* ---------------- slips: a wrong value that comes from a known mistake ---------------- */
+/* a family of quizzes can add its own: f(c, R, u, v, add), u = the values the step uses. They come first */
+const SLIPX = [];
 const given = (R, k) => { const a = R.fig.ang[k], l = R.fig.len[k], c = R.chain.find(x => x.key === k); return a ? a.val : l ? l.val : c ? c.val : null; };
 function slipsFor(c, R){
   const u = (c.uses || []).map(k => given(R, k)).filter(v => v != null), v = c.val, out = [], add = (x, msg) => { if(x != null && isFinite(x) && x > 0) out.push({ x, msg }); };
   const len = c.u !== "°" && c.u !== "";
   if(R.alg && c.key === "alg"){ (R.algSlips || []).forEach(s => add(s.x, s.msg)); return out; }
+  SLIPX.forEach(f => f(c, R, u, v, add));
   if(c.r === "cc" && u.length){
     const atO = /^(O|AOB|BOD|BOC|R)$/.test(c.key) && R.fig.ang[c.key] && R.fig.ang[c.key].v === "O";
     if(u.length === 1){
@@ -104,8 +107,9 @@ function slipsFor(c, R){
   if(c.r === "eqAng" && u.length === 1 && c.u === "°") add((180 - u[0]) / 2, "That is a base angle of the triangle. The angles at the centre are equal.");
   if(c.r === "perpB" && u.length === 1){ add(u[0], "Compare the whole chord with half of it: the perpendicular from the centre cuts the chord in half."); add(v > u[0] ? u[0] / 2 : u[0] * 2, v > u[0] ? "That halves it again: the whole chord is twice as long." : "That doubles it: AM is only half of the chord."); }
   if(c.r === "pyth"){
+    const HYP = R.hypN && R.hypN[c.key] || "The radius";
     const H = Math.max(v, ...u), legs = u.filter(x => x !== H);
-    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), "You added the squares. The radius is the hypotenuse here, so take one square from the other."); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
+    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), `You added the squares. ${HYP} is the hypotenuse here, so take one square from the other.`); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
       else { add(u[0] + u[1], "Square the lengths first: Pythagoras’ theorem uses the squares."); add(u[0] * u[0] + u[1] * u[1], "That is the square of the length: take the square root."); add(Math.sqrt(Math.abs(u[0] * u[0] - u[1] * u[1])), "You took one square from the other. This side is the hypotenuse, so add the squares."); } }
     (R.wholeOf && R.wholeOf[c.key] || []).forEach(x => add(x, "It looks as if you used the whole chord. The right-angled triangle has only half of it."));
   }
@@ -135,9 +139,20 @@ const HINTS = {
   tanR:() => "PT only touches the circle, at T. What angle does it make with the radius OT?",
   rad:() => "E is the lowest point of the pipe, so OE is a radius. What do you do with OM to get the depth?"
 };
-const hintFor = (c, R) => c.key === "MN" ? "O is between the two chords. Use OM and ON." : c.key === "MN2" ? "Both chords are on the same side of O now. Use OM and ON again." : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
+/* a step without a reason of its own has its hint by its name */
+const HINTK = { MN:() => "O is between the two chords. Use OM and ON.", MN2:() => "Both chords are on the same side of O now. Use OM and ON again." };
+/* questions whose model steps are there at Medium without asking for them */
+const FREE_CATS = new Set();
+/* the tools' settings while their model is in the panel */
+const MODELSET = { pred:false, why:false, conv:true };
+const hintFor = (c, R) => HINTK[c.key] && !(c.r && HINTS[c.r]) ? HINTK[c.key](c, R) : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
 /* ---------------- a value and a reason for every step ----------------
-   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html} } */
+   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html},
+        only:[keys] = the steps that are asked (the others only show in the working),
+        eq:{ key, opts:[[id, html, x, why]], ok, ask } = choose the equation first: it goes with the reason of the step "key", and
+          the value (its own mark) comes after. x = the value that equation would give,
+        slips:{key:[{x, msg}]}, all:true = nothing the figure finds is shown before checking, tail:words after the question }
+   A step with no value (PA = PB) asks only for its reason. */
 /* the wrong reasons for a step: never one that would be right as well (the tool's own check) */
 const wrongFor = (c, R, rk, eng) => { const ok = k => k !== rk && A_RS[k] && !(ENG[eng].clashR && ENG[eng].clashR(Object.assign({}, c, { r:rk }), R, k)); return distinct(QCONF[rk].filter(ok).concat(["point", "tanR", "line", "same", "perpB"].filter(ok))); };
 const NOPT = { sweet:2, mild:3, medium:4, spicy:4 };
@@ -147,28 +162,36 @@ function FIND(o){
   const rows = [], maskV = {};
   ch.forEach((c, i) => {
     if(c.draw){ if(askDraw) rows.push({ draw:true, key:"draw", name:"Draw in", opts:shuffle(c.opts.slice()), r:c.ok, why:c.sayT }); return; }
-    if(c.noAsk && !(o.askToo || []).includes(c.key)) return;
-    const whole = isWhole(c.val), rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null;
+    if(o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) return;
+    const rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null, optsR = r0 => shuffle([r0].concat(wrongFor(c, R, r0, o.eng)).slice(0, NOPT[level]));
+    if(o.eq && !rows.some(r => r.eq)){
+      const e = ch.find(x => x.key === o.eq.key), er = e.r;
+      rows.push({ eq:true, key:"eq", name:"the equation", ask:o.eq.ask || "Which equation is right?", eopts:shuffle(o.eq.opts.slice()), eok:o.eq.ok, r:er, opts:shuffle([er].concat(wrongFor(e, R, er, o.eng)).slice(0, NOPT[level])) });
+    }
+    if(c.val == null){ rows.push({ st:true, key:c.key, name:(o.names || {})[c.key] || c.name, r:rk, opts:optsR(rk), why:c.tip, pre:(o.pre || {})[c.key] || "" }); return; }
+    const whole = isWhole(c.val);
     rows.push({ key:c.key, name:(o.names || {})[c.key] || c.name, unit:c.u, ans:whole ? r10(c.val) : rd(c.val, 2), dp:whole ? null : 2, tolX:whole ? null : .021, r:rk, p:c.p,
-      opts:rk ? shuffle([rk].concat(wrongFor(c, R, rk, o.eng)).slice(0, NOPT[level])) : null, slips:slipsFor(c, R).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+      opts:rk && !o.eq ? optsR(rk) : null, slips:((o.slips || {})[c.key] || []).concat(slipsFor(c, R)).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+    if(o.eq) rows[rows.length - 1].r = null;
     const A = R.fig.ang[c.key], L = R.fig.len[c.key];
     if(A) maskV[c.key] = A.show === "x" ? A.name : "?";
     if(L) maskV[c.key] = L.whole ? `${L.a}${L.b} = ${L.show === "x" ? L.name : "?"}` : L.show === "x" ? L.name : "?";
   });
+  if(o.all){ [R.fig.ang, R.fig.len].forEach(G0 => Object.keys(G0).forEach(k => { const A = G0[k]; if(maskV[k] == null && A.show !== "given") maskV[k] = A.show === "x" ? A.name : "?"; })); }
   const nV = rows.filter(r => !r.draw).length, dec = rows.some(r => r.dp != null);
-  const tail = nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
+  const tail = o.tail != null ? o.tail : nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
   const q = o.q != null ? o.q : `${wq(R.words)} ${wq(R.ask)}${tail}${dec ? " Give lengths to 2 decimal places where you need to." : ""}`;
-  const last = ch.reduce((m, c, i) => c.noAsk && !(o.askToo || []).includes(c.key) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
+  const last = ch.reduce((m, c, i) => (o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
   const start = pre ? "s" + drawAt : "given";
-  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, R, start, { maskV, u:o.u, H:o.H }) }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
-  it.chainR = R; it.R0 = safeR(R);
+  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, o.all ? safeR(R, true) : R, start, { maskV, u:o.u, H:o.H }), givenT:o.givenT, stepT:o.stepT }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), esel:rows.map(() => null), emarks:null, efirst:null, vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
+  it.chainR = R; it.R0 = safeR(R, o.all);
   return it;
 }
-/* before checking, a right angle the student is asked for isn't drawn as one */
-const safeR = R => {
+/* before checking, a right angle the student is asked for isn't drawn as one. all: nor is any mark that a step brings in */
+const safeR = (R, all) => {
   const ang = {}, hid = [];
   Object.keys(R.fig.ang).forEach(k => { const A = R.fig.ang[k]; ang[k] = Object.assign({}, A, { raOnly:false }); if(A.show !== "given" && Math.abs(A.val - 90) < 1e-6) hid.push(A.v); });
-  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0])) }) });
+  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0]) && !(all && x[3] != null)), tick:(R.fig.tick || []).filter(x => !(all && x[3] != null)) }) });
 };
 /* a picture question, or a claim to judge, with the same figure as a model after checking */
 const picOf = (eng, mq, R, step, o) => ePic(eng, mq, R, step || "given", o);

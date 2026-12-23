@@ -44,7 +44,12 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/cylinders-and-composite-solids.html",
     "/online-quizzes/stage-5/measurement-space/area-and-surface-area/mixed.html"
   ],
-  "/interactive-tools/stage-5/measurement-space/layer-by-layer/": [],
+  "/interactive-tools/stage-5/measurement-space/layer-by-layer/": [
+    "/worksheet-creators/stage-5/measurement-space/volume-of-composite-solids.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/prisms-cylinders-and-sectors.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/composite-solids-and-capacity.html",
+    "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/mixed.html"
+  ],
   /* ---- Stage 3 ---- */
   "/interactive-tools/stage-3/number/timestable-chart/": [
     "/worksheet-creators/stage-3/number/times-table-chart-printable.html"
@@ -449,6 +454,17 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/angles-on-an-arc.html",
     "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/cyclic-quadrilaterals.html",
     "/online-quizzes/stage-5/measurement-space/chords-and-angles-in-circles/chords-and-angles-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/just-touching/": [
+    "/worksheet-creators/stage-5/measurement-space/tangents-and-secants.html",
+    "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents.html",
+    "/online-quizzes/stage-5/measurement-space/tangents-and-secants/the-alternate-segment.html",
+    "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents-and-secants-mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/same-product/": [
+    "/worksheet-creators/stage-5/measurement-space/tangents-and-secants.html",
+    "/online-quizzes/stage-5/measurement-space/tangents-and-secants/products-of-lengths.html",
+    "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents-and-secants-mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/prove-it/": [
     "/worksheet-creators/stage-5/measurement-space/congruence-similarity-proofs.html",

@@ -2,7 +2,7 @@
      CHORDS AND ANGLES IN CIRCLES — THE WORKSHEET'S BANK (built file: do not edit)
      Written by tools/circle-a-quiz/build.py: the teaching tools' engines, cut from their tool-shell
      sources and wrapped (ENG.ftc Find the Centre, ENG.fta Follow the Arc); the quizzes' question
-     makers; then ws/common.js and ws/circles.js. Change a tool's maths or these files, then re-run
+     makers; then ws/common.js, draw.js and circles.js. Change a tool's maths or these files, then re-run
      build.py and tools/worksheet-frame/rebuild.py . chords-and-angles-in-circles
      ===================================================================== */
 function hideFor(k, s){
@@ -1525,6 +1525,11 @@ ENG.ftc = (function(HOOK){
         : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
       el.style.cssText = style + `opacity:${op.toFixed(3)};`;
       el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card that is taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
     });
     Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
   }
@@ -3272,6 +3277,11 @@ ENG.fta = (function(HOOK){
         : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
       el.style.cssText = style + `opacity:${op.toFixed(3)};`;
       el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card that is taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
     });
     Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
   }
@@ -3716,7 +3726,7 @@ const PARSE_MSG = { empty:"Type your answer first.", num:"Type a number, like 57
 const stepOf = (cat, t, extra) => Object.assign({ t, cat, vals:[], first:null, last:false, marks:null, nudges:0, nudgeText:null, fixText:null, skipped:false, sel:null }, extra);
 function itemOf(o, lines, step){
   return { cat:o.cat, eng:o.mq ? o.eng : null, mq:o.mq || null, R:o.R || null, stop:o.stop, start:o.start || null, maskV:o.maskV || null, q:o.q, pic:o.pic || "", lines, steps:[step],
-    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null };
+    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null, n0T:o.n0T || "", givenT:o.givenT || "", stepT:o.stepT || null };
 }
 const LVN = { sweet:0, mild:1, medium:2, spicy:3 };
 const lvAt = (level, a) => a[LVN[level]];
@@ -3732,7 +3742,7 @@ function MC(o){
 
 /* ---------------- the reasons ---------------- */
 const A_RS = {}, QCONF = {};
-["ftc", "fta"].forEach(k => { if(ENG[k]){ Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); } });
+Object.keys(ENG).forEach(k => { Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); });
 /* wrong reasons for a step both tools leave out; and none that would also be true beside the right one */
 Object.assign(QCONF, { midB:["tanR", "eqAng", "iso"], perpB:["eqDist", "tanR", "pyth"], pyth:["tri", "perpB", "iso"], eqAng:["iso", "eqDist", "tri"], eqDist:["perpB", "eqAng", "tanR"], distEq:["perpB", "eqAng", "tanR"] });
 if(!ENG.ftc) QCONF.pyth = ["tri", "cc", "same"];
@@ -3781,11 +3791,14 @@ function solHTML(R, from){
 }
 
 /* ---------------- slips: a wrong value that comes from a known mistake ---------------- */
+/* a family of quizzes can add its own: f(c, R, u, v, add), u = the values the step uses. They come first */
+const SLIPX = [];
 const given = (R, k) => { const a = R.fig.ang[k], l = R.fig.len[k], c = R.chain.find(x => x.key === k); return a ? a.val : l ? l.val : c ? c.val : null; };
 function slipsFor(c, R){
   const u = (c.uses || []).map(k => given(R, k)).filter(v => v != null), v = c.val, out = [], add = (x, msg) => { if(x != null && isFinite(x) && x > 0) out.push({ x, msg }); };
   const len = c.u !== "°" && c.u !== "";
   if(R.alg && c.key === "alg"){ (R.algSlips || []).forEach(s => add(s.x, s.msg)); return out; }
+  SLIPX.forEach(f => f(c, R, u, v, add));
   if(c.r === "cc" && u.length){
     const atO = /^(O|AOB|BOD|BOC|R)$/.test(c.key) && R.fig.ang[c.key] && R.fig.ang[c.key].v === "O";
     if(u.length === 1){
@@ -3806,8 +3819,9 @@ function slipsFor(c, R){
   if(c.r === "eqAng" && u.length === 1 && c.u === "°") add((180 - u[0]) / 2, "That is a base angle of the triangle. The angles at the centre are equal.");
   if(c.r === "perpB" && u.length === 1){ add(u[0], "Compare the whole chord with half of it: the perpendicular from the centre cuts the chord in half."); add(v > u[0] ? u[0] / 2 : u[0] * 2, v > u[0] ? "That halves it again: the whole chord is twice as long." : "That doubles it: AM is only half of the chord."); }
   if(c.r === "pyth"){
+    const HYP = R.hypN && R.hypN[c.key] || "The radius";
     const H = Math.max(v, ...u), legs = u.filter(x => x !== H);
-    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), "You added the squares. The radius is the hypotenuse here, so take one square from the other."); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
+    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), `You added the squares. ${HYP} is the hypotenuse here, so take one square from the other.`); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
       else { add(u[0] + u[1], "Square the lengths first: Pythagoras’ theorem uses the squares."); add(u[0] * u[0] + u[1] * u[1], "That is the square of the length: take the square root."); add(Math.sqrt(Math.abs(u[0] * u[0] - u[1] * u[1])), "You took one square from the other. This side is the hypotenuse, so add the squares."); } }
     (R.wholeOf && R.wholeOf[c.key] || []).forEach(x => add(x, "It looks as if you used the whole chord. The right-angled triangle has only half of it."));
   }
@@ -3837,9 +3851,20 @@ const HINTS = {
   tanR:() => "PT only touches the circle, at T. What angle does it make with the radius OT?",
   rad:() => "E is the lowest point of the pipe, so OE is a radius. What do you do with OM to get the depth?"
 };
-const hintFor = (c, R) => c.key === "MN" ? "O is between the two chords. Use OM and ON." : c.key === "MN2" ? "Both chords are on the same side of O now. Use OM and ON again." : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
+/* a step without a reason of its own has its hint by its name */
+const HINTK = { MN:() => "O is between the two chords. Use OM and ON.", MN2:() => "Both chords are on the same side of O now. Use OM and ON again." };
+/* questions whose model steps are there at Medium without asking for them */
+const FREE_CATS = new Set();
+/* the tools' settings while their model is in the panel */
+const MODELSET = { pred:false, why:false, conv:true };
+const hintFor = (c, R) => HINTK[c.key] && !(c.r && HINTS[c.r]) ? HINTK[c.key](c, R) : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
 /* ---------------- a value and a reason for every step ----------------
-   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html} } */
+   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html},
+        only:[keys] = the steps that are asked (the others only show in the working),
+        eq:{ key, opts:[[id, html, x, why]], ok, ask } = choose the equation first: it goes with the reason of the step "key", and
+          the value (its own mark) comes after. x = the value that equation would give,
+        slips:{key:[{x, msg}]}, all:true = nothing the figure finds is shown before checking, tail:words after the question }
+   A step with no value (PA = PB) asks only for its reason. */
 /* the wrong reasons for a step: never one that would be right as well (the tool's own check) */
 const wrongFor = (c, R, rk, eng) => { const ok = k => k !== rk && A_RS[k] && !(ENG[eng].clashR && ENG[eng].clashR(Object.assign({}, c, { r:rk }), R, k)); return distinct(QCONF[rk].filter(ok).concat(["point", "tanR", "line", "same", "perpB"].filter(ok))); };
 const NOPT = { sweet:2, mild:3, medium:4, spicy:4 };
@@ -3849,28 +3874,36 @@ function FIND(o){
   const rows = [], maskV = {};
   ch.forEach((c, i) => {
     if(c.draw){ if(askDraw) rows.push({ draw:true, key:"draw", name:"Draw in", opts:shuffle(c.opts.slice()), r:c.ok, why:c.sayT }); return; }
-    if(c.noAsk && !(o.askToo || []).includes(c.key)) return;
-    const whole = isWhole(c.val), rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null;
+    if(o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) return;
+    const rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null, optsR = r0 => shuffle([r0].concat(wrongFor(c, R, r0, o.eng)).slice(0, NOPT[level]));
+    if(o.eq && !rows.some(r => r.eq)){
+      const e = ch.find(x => x.key === o.eq.key), er = e.r;
+      rows.push({ eq:true, key:"eq", name:"the equation", ask:o.eq.ask || "Which equation is right?", eopts:shuffle(o.eq.opts.slice()), eok:o.eq.ok, r:er, opts:shuffle([er].concat(wrongFor(e, R, er, o.eng)).slice(0, NOPT[level])) });
+    }
+    if(c.val == null){ rows.push({ st:true, key:c.key, name:(o.names || {})[c.key] || c.name, r:rk, opts:optsR(rk), why:c.tip, pre:(o.pre || {})[c.key] || "" }); return; }
+    const whole = isWhole(c.val);
     rows.push({ key:c.key, name:(o.names || {})[c.key] || c.name, unit:c.u, ans:whole ? r10(c.val) : rd(c.val, 2), dp:whole ? null : 2, tolX:whole ? null : .021, r:rk, p:c.p,
-      opts:rk ? shuffle([rk].concat(wrongFor(c, R, rk, o.eng)).slice(0, NOPT[level])) : null, slips:slipsFor(c, R).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+      opts:rk && !o.eq ? optsR(rk) : null, slips:((o.slips || {})[c.key] || []).concat(slipsFor(c, R)).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+    if(o.eq) rows[rows.length - 1].r = null;
     const A = R.fig.ang[c.key], L = R.fig.len[c.key];
     if(A) maskV[c.key] = A.show === "x" ? A.name : "?";
     if(L) maskV[c.key] = L.whole ? `${L.a}${L.b} = ${L.show === "x" ? L.name : "?"}` : L.show === "x" ? L.name : "?";
   });
+  if(o.all){ [R.fig.ang, R.fig.len].forEach(G0 => Object.keys(G0).forEach(k => { const A = G0[k]; if(maskV[k] == null && A.show !== "given") maskV[k] = A.show === "x" ? A.name : "?"; })); }
   const nV = rows.filter(r => !r.draw).length, dec = rows.some(r => r.dp != null);
-  const tail = nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
+  const tail = o.tail != null ? o.tail : nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
   const q = o.q != null ? o.q : `${wq(R.words)} ${wq(R.ask)}${tail}${dec ? " Give lengths to 2 decimal places where you need to." : ""}`;
-  const last = ch.reduce((m, c, i) => c.noAsk && !(o.askToo || []).includes(c.key) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
+  const last = ch.reduce((m, c, i) => (o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
   const start = pre ? "s" + drawAt : "given";
-  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, R, start, { maskV, u:o.u, H:o.H }) }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
-  it.chainR = R; it.R0 = safeR(R);
+  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, o.all ? safeR(R, true) : R, start, { maskV, u:o.u, H:o.H }), givenT:o.givenT, stepT:o.stepT }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), esel:rows.map(() => null), emarks:null, efirst:null, vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
+  it.chainR = R; it.R0 = safeR(R, o.all);
   return it;
 }
-/* before checking, a right angle the student is asked for isn't drawn as one */
-const safeR = R => {
+/* before checking, a right angle the student is asked for isn't drawn as one. all: nor is any mark that a step brings in */
+const safeR = (R, all) => {
   const ang = {}, hid = [];
   Object.keys(R.fig.ang).forEach(k => { const A = R.fig.ang[k]; ang[k] = Object.assign({}, A, { raOnly:false }); if(A.show !== "given" && Math.abs(A.val - 90) < 1e-6) hid.push(A.v); });
-  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0])) }) });
+  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0]) && !(all && x[3] != null)), tick:(R.fig.tick || []).filter(x => !(all && x[3] != null)) }) });
 };
 /* a picture question, or a claim to judge, with the same figure as a model after checking */
 const picOf = (eng, mq, R, step, o) => ePic(eng, mq, R, step || "given", o);
@@ -4309,7 +4342,7 @@ function yMis(level){
     return null;
   }
   /* the screen's words, for paper */
-  const paperText = s => String(s || "").replace(/ Work one step at a time, with a reason for each\./, " Give a reason for every step.").replace(/ Give the reason too\./, " Give the reason.").replace(/Give lengths to 2 decimal places where you need to\./, "Round to 2 decimal places where you need to.").replace(/^Is this always, sometimes or never true\?/, "");
+  const paperText = s => String(s || "").replace(/ Work one step at a time, with a reason for each\./, " Give a reason for every step.").replace(/ Choose what to draw in, then work one step at a time(, with a reason for each)?\./, " Draw in what you need, then give a reason for every step.").replace(/ Choose what to draw in\. Then give two reasons, and find the radius\./, " Draw in what you need, and give the reasons you use.").replace(/ Give the reason too\./, " Give the reason.").replace(/Give lengths to 2 decimal places where you need to\./, "Round to 2 decimal places where you need to.").replace(/^Is this always, sometimes or never true\?/, "");
   const stripT = s => String(s || "").replace(/<[^>]+>/g, "");
   /* every figure at one scale, so its labels print the same size: mm for each unit of the picture */
   const SCALE = () => OPTS.density === "roomy" ? .21 : OPTS.density === "tight" ? .158 : .18;
@@ -4359,12 +4392,16 @@ function yMis(level){
       const right = [...new Set(vr.map(r => r.r).filter(Boolean))], others = shuffle([...new Set(vr.flatMap(r => r.opts || []))].filter(x => !right.includes(x))), bank = shuffle(right.concat(others.slice(0, Math.max(right.length + 2, 5) - right.length))); if(bank.length) h += bankHTML(bank.map(RSN), bank.length === 2 && vr.length === 1 ? "The reason is one of these:" : null); }
     if(dr) h += L <= 1 ? `<div class="hintP ind">First draw in ${optT(dr)}.</div>` : PLINE("First draw in");
     if(L >= 3){
-      vr.forEach(r => { if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`; });
-      const lastR = vr[vr.length - 1], many = vr.filter(r => !r.r && r.name.length > 8).length > 1;
+      /* a hint about the finished figure would give away what to draw in */
+      if(!dr) vr.forEach(r => { if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`; });
+      const vals = vr.filter(r => !r.st && !r.eq), lastR = vals[vals.length - 1], many = vr.filter(r => !r.r && r.name.length > 8).length > 1;
       return h + wls(vr.length + 1) + (many ? "" : PLINE(`${rowName(lastR)} =`, lastR.unit));
     }
     vr.forEach(r => {
       if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`;
+      /* choose the equation first (Products of Lengths), and a fact that needs only its reason */
+      if(r.eq){ h += `<div class="eqP ind"><span class="wt">Circle the right equation:</span>${r.eopts.map(e => `<span class="eqO">${e[1]}</span>`).join("")}</div>${r.r ? `<div class="chP ind"><span class="chW">Reason</span>${RSL()}</div>` : ""}`; return; }
+      if(r.st){ h += `<div class="chP ind"><span class="chN">${r.name}</span>${r.r ? RSL() : ""}</div>`; return; }
       h += `<div class="chP ind"><span class="chN">${rowName(r)}</span><span>=</span>${L <= 1 ? BX("w") : `<span class="ln sh"></span>`}<span class="wd">${r.unit}</span>${r.r ? RSL() : ""}</div>`;
     });
     return h;
@@ -4443,15 +4480,11 @@ function yMis(level){
   const two = o => o.density === "roomy" ? 1 : 2;
   const at = (L, i, list) => list[i % list.length];
   /* =====================================================================
-     CHORDS AND ANGLES IN CIRCLES — the paper's sections
-     (tools/circle-a-quiz/ws/circles.js). The order is the two teaching
-     tools' tabs. Find the Centre: the parts of a circle (A), half a chord
-     (B), equal chords (C), a tangent and its radius (D), find the centre
-     by construction (E). Follow the Arc: which arc? (F), the angle at the
-     centre (G), the same arc and the semicircle (H), cyclic
-     quadrilaterals (I), angles with x (J). Then across both: fill-the-gap
-     proofs (K), always, sometimes or never (L), spot the mistake (M) and
-     fluency (N).
+     DRAWING AND SECTION KINDS that the circle worksheets share
+     (tools/circle-a-quiz/ws/draw.js): shapes in mm, a section that finds
+     a value step by step, fill-the-gap proofs, always / sometimes /
+     never, spot the mistake, and fluency. Used by Chords and Angles in
+     Circles (ws/circles.js) and Tangents and Secants (circle-b-quiz).
      ===================================================================== */
   const Mv = s => `<i class="mv">${s}</i>`;
   /* ---------- drawing in mm: (0, 0) is the centre, y up ---------- */
@@ -4469,6 +4502,78 @@ function yMis(level){
   const numS = (p, n) => `<circle cx="${f1(p[0])}" cy="${f1(-p[1])}" r="2.5" fill="#fff" stroke="#111827" stroke-width=".35"/><text x="${f1(p[0])}" y="${f1(-p[1] + 1.15)}" font-size="3.3" text-anchor="middle" fill="#111827">${n}</text>`;
   const raS = (v, a, b, s) => { const u = unit2(add2(a, v, -1)), w = unit2(add2(b, v, -1)); s = s || 2.4; const p = add2(v, u, s), q = add2(p, w, s), t = add2(v, w, s); return `<path d="M${f1(p[0])} ${f1(-p[1])} L${f1(q[0])} ${f1(-q[1])} L${f1(t[0])} ${f1(-t[1])}" fill="none" stroke="#111827" stroke-width=".35"/>`; };
 
+  /* an angle written with x needs room for its label: a bigger circle */
+  const JFIG = { W:480, H:370 };
+  /* which of a section's kinds comes next at this level (each section keeps count) */
+  const nth = (used, k) => { const id = "n:" + k; let c = 0; while(used.has(id + c)) c++; used.add(id + c); return c; };
+  function finder(PLAN, sec, big){
+    return (level, i, o, used) => {
+      const lv = PLAN[sec][level] ? level : "medium", P = PLAN[sec][lv], c = nth(used, sec + lv);
+      const it = freshIt(used, () => P[c % P.length](lv));
+      if(!it) return null;
+      const q = fromFind(it, big ? { full:true, fig:() => figOf(it, JFIG), figKey:() => figDone(it, JFIG),
+        ans:L => PLINE("Equation:") + PLINE("Reason:") + wls(L >= 3 ? 3 : 2) + PLINE(`${NAMEQ("x")} =`) } : null); if(lv !== level) q.level = lv; return q;
+    };
+  }
+  /* ---------- fill-the-gap proofs ---------- */
+  const ringR = (deg, o) => { const pts = { O:[0, 0] }; Object.keys(deg).forEach(k => { pts[k] = PC(1, deg[k]); }); return ownR({ tab:o.tab || 2, fig:Object.assign({ r:1, pts, lab:Object.keys(pts) }, o) }); };
+  const CHs = (...a) => a.map(s => [s[0], s[1], { c:"ch" }]), RAs = (...a) => a.map(s => [s[0], s[1], { c:"rad" }]);
+  const angK = (v, a, b, o) => Object.assign({ v, a, b, val:1, show:"given" }, o || {});
+  /* the letters x and y in italics, points upright */
+  const prT = s => String(s).replace(/(^|[^A-Za-z&;<\/])(2?)([xy])(?![A-Za-z])/g, (m, a, n, l) => `${a}${n}${Mv(l)}`);
+  const gapsOf = (s, L) => [...s.matchAll(/\[\[(\d):([^\]]+)\]\]/g)].filter(m => +m[1] <= L).map(m => m[2]);
+  const lineP = (s, L, key) => prT(s.replace(/^!/, "").replace(/\[\[(\d):([^\]]+)\]\]/g, (m, n, w) => +n > L ? w : key ? `{{${w}}}` : `{{_${w.length}}}`)).replace(/\{\{_(\d+)\}\}/g, (m, n) => +n <= 5 ? `<span class="gp s"></span>` : +n <= 16 ? `<span class="gp m"></span>` : `<span class="gp l"></span>`).replace(/\{\{(.+?)\}\}/g, '<b class="gK">$1</b>');
+  function prover(PROOF, PRLV){ return (level, i, o, used) => {
+    const c = nth(used, "proofs" + level), list = PRLV[level], k = list.slice(c % list.length).concat(list, Object.keys(PROOF)).find(x => !used.has("P:" + x)) || list[c % list.length]; used.add("P:" + k);
+    const P = PROOF[k], R = P.R(), V0 = P.mask || {};
+    const body = (L, key) => {
+      const g = [...new Set(P.L.concat(P.end).flatMap(s => gapsOf(s, Math.min(L, 2))))];
+      let h = !key && L <= 1 ? bankHTML(shuffle(g.concat(L === 0 ? P.more.slice(0, 1) : P.more).filter((x, j, a) => a.indexOf(x) === j)).map(prT), "Words and values for the gaps:") : "";
+      if(P.first) h += `<div class="pfL in ind">${prT(P.first)}</div>`;
+      const own = !key && L >= 3;
+      h += P.L.map(s => own && s[0] === "!" ? `<div class="pfL ind"><span class="ln"></span></div>` : `<div class="pfL ind">${lineP(s, Math.min(L, 2), key)}</div>`).join("");
+      return h + `<div class="pfL end ind">${lineP(P.end, Math.min(L, 2), key)}</div>`;
+    };
+    return { it:{ q:"proof" + k }, full:true, side:true, cc:"wsProof", ask:`${prT(P.given)}`, fig:() => picP(P.eng, ownQ(R.tab), R, "given", { maskV:V0, W:360, H:300 }),
+      ans:L => (L >= 3 ? `<div class="hintP ind">Some lines are missing. Write each one, with its reason in brackets.</div>` : "") + body(L, false), key:`<div class="pfK">${body(2, true)}</div>`, why:"" };
+  }; }
+  /* ---------- always, sometimes or never ---------- */
+  function claims(BANKS){ return (level, i, o, used) => {
+    const li = LVI[level], all = BANKS.flat(), ok = b => b.l <= li && b.l >= li - 1 && !used.has("T:" + b.t);
+    const pk = bank => shuffle(bank.filter(ok)), sets = BANKS.map(pk), rows = [];
+    for(let j = 0; rows.length < 5 && j < 30; j++){ const s = sets[j % sets.length]; if(s.length) rows.push(s.shift()); }
+    shuffle(all.filter(ok)).forEach(b => { if(rows.length < 5 && !rows.includes(b)) rows.push(b); });
+    if(rows.length < 3) return null;
+    rows.forEach(b => used.add("T:" + b.t));
+    const tbl = key => `<table class="tblP asnT ind"><tr><th class="tq">Claim</th><th class="ta">Circle one</th><th class="tw">${li === 0 ? "How do you know?" : "Why? For S, say when."}</th></tr>` + rows.map(b => `<tr><td class="tq">${wq(b.t)}</td><td class="ta"><span class="asn">${["A", "S", "N"].map((x, j) => key && j === b.a ? `<b class="hitA">${x}</b>` : `<span>${x}</span>`).join("")}</span></td><td class="tw">${key ? wq(b.y) : ""}</td></tr>`).join("") + `</table>`;
+    return { it:{ q:"asn" + rows.map(b => b.t).join() }, full:true, cc:"wsTbl", ask:"Is each claim <b>A</b>lways, <b>S</b>ometimes or <b>N</b>ever true?", fig:"", body:() => tbl(false), bodyKey:tbl(true), ans:() => "", key:"", why:"" };
+  }; }
+  /* ---------- spot the mistake ---------- */
+  function mistakes(K){ return (level, i, o, used) => {
+    const lv = level === "sweet" ? "mild" : level, c = nth(used, "mistakes");
+    const it = freshIt(used, () => K[c % K.length](lv)), s = it.steps[0], ok = s.opts.find(x => x.ok).h, fine = /^Nothing is wrong/.test(ok);
+    const ask = it.q.replace(/Is (\w+) right\? If not, what went wrong\?$/, (m, w) => LVI[level] >= 2 ? `Is ${w} right? If not, say what went wrong and fix it.` : `What went wrong?`);
+    const q = fromMC(it, { ask:L => L <= 1 ? it.q.replace(/Is (\w+) right\? If not, what went wrong\?$/, "Is $1 right? If not, what went wrong?") : ask, fix:true, writeAt:2, writeW:"What went wrong?", writeN:1 });
+    const ans0 = q.ans; q.ans = L => ans0(L) + (L >= 2 ? PLINE("Fix it:") : "");
+    q.key = `<b>${ok}</b>`; q.why = s.why();
+    return q;
+  }; }
+  /* six quick ones, in words */
+  const fluCard = parts => {
+    const row = (p, j, key) => `<div class="fPart"><span class="dL">${"abcdef"[j]})</span><span class="fQ">${wq(p[0])}</span>${key ? `<b class="dA">${p[1]}</b>` : `<span class="ln sh"></span>`}</div>`;
+    return { it:{ q:"flu" + parts.join() }, full:true, cc:"drl", ask:"Quick ones: no reasons needed.", fig:"", body:() => `<div class="fGrid ind">${parts.map((p, j) => row(p, j)).join("")}</div>`, bodyKey:`<div class="fGrid ind">${parts.map((p, j) => row(p, j, true)).join("")}</div>`, ans:() => "", key:"", why:"" };
+  };
+  /* =====================================================================
+     CHORDS AND ANGLES IN CIRCLES — the paper's sections
+     (tools/circle-a-quiz/ws/circles.js). The order is the two teaching
+     tools' tabs. Find the Centre: the parts of a circle (A), half a chord
+     (B), equal chords (C), a tangent and its radius (D), find the centre
+     by construction (E). Follow the Arc: which arc? (F), the angle at the
+     centre (G), the same arc and the semicircle (H), cyclic
+     quadrilaterals (I), angles with x (J). Then across both: fill-the-gap
+     proofs (K), always, sometimes or never (L), spot the mistake (M) and
+     fluency (N).
+     ===================================================================== */
   /* ---------- A: the parts of a circle ---------- */
   const PNM = { radius:"radius", diameter:"diameter", chord:"chord", tangent:"tangent", secant:"secant", sector:"sector", segment:"segment", arc:"arc" };
   function partsFigs(turn, no){
@@ -4521,19 +4626,7 @@ function yMis(level){
     I:{ sweet:[l => yOpp1(l), l => yExt1(l), l => yUse(l, "opp")], mild:[l => yUse(l, "opp"), l => yUse(l, "ext"), l => yUse(l, "cenq", "AC")], medium:[l => yUse(l, "cenq", "O"), l => yUse(l, "isoq"), l => yUse(l, "ext")], spicy:[l => yUse(l, "diaq"), l => yUse(l, "cenq", "O"), l => yUse(l, "isoq")] },
     J:{ medium:[l => aAlg(l, "cc"), l => yAlg(l), l => aAlg(l, "same")], spicy:[l => yAlg(l), l => aAlg(l, "semi"), l => aAlg(l, "cc")] }
   };
-  /* an angle written with x needs room for its label: a bigger circle */
-  const JFIG = { W:480, H:370 };
-  /* which of a section's kinds comes next at this level (each section keeps count) */
-  const nth = (used, k) => { const id = "n:" + k; let c = 0; while(used.has(id + c)) c++; used.add(id + c); return c; };
-  function wFind(sec){
-    return (level, i, o, used) => {
-      const lv = PLAN_W[sec][level] ? level : "medium", P = PLAN_W[sec][lv], c = nth(used, sec + lv);
-      const it = freshIt(used, () => P[c % P.length](lv));
-      if(!it) return null;
-      const q = fromFind(it, sec === "J" ? { full:true, fig:() => figOf(it, JFIG), figKey:() => figDone(it, JFIG),
-        ans:L => PLINE("Equation:") + PLINE("Reason:") + wls(L >= 3 ? 3 : 2) + PLINE(`${NAMEQ("x")} =`) } : null); if(lv !== level) q.level = lv; return q;
-    };
-  }
+  const wFind = sec => finder(PLAN_W, sec, sec === "J");
   /* ---------- E: find the centre ---------- */
   function centreFig(k, g, key){
     const { r, A, B, C, D, a } = g, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -4574,9 +4667,6 @@ function yMis(level){
   }
   /* ---------- K: fill-the-gap proofs ---------- */
   /* [[n:words]] is a gap from level n on (0 Sweet … 2 Medium). At Spicy the lines marked ! are the student's to write. */
-  const ringR = (deg, o) => { const pts = { O:[0, 0] }; Object.keys(deg).forEach(k => { pts[k] = PC(1, deg[k]); }); return ownR({ tab:o.tab || 2, fig:Object.assign({ r:1, pts, lab:Object.keys(pts) }, o) }); };
-  const CHs = (...a) => a.map(s => [s[0], s[1], { c:"ch" }]), RAs = (...a) => a.map(s => [s[0], s[1], { c:"rad" }]);
-  const angK = (v, a, b, o) => Object.assign({ v, a, b, val:1, show:"given" }, o || {});
   const PROOF = {
     perp:{ eng:"ftc", t:"The perpendicular from the centre to a chord bisects the chord.", given:"O is the centre of the circle and OM ⊥ AB. Prove that AM = MB.",
       R:() => { const p = F1.chordPts(1, .52, Math.sqrt(1 - .52 * .52), pick([0, 180, 12])); return ownR({ tab:2, fig:{ r:1, pts:p, lab:["O", "A", "B", "M"], segs:[["A", "B", { c:"ch" }], ["O", "M", { c:"dst" }]].concat(RAs("OA", "OB")), ra:[["M", "O", "B"]] } }); },
@@ -4604,45 +4694,11 @@ function yMis(level){
       first:"", L:["∠ABC + ∠ADC = [[0:180°]] ([[0:opposite angles of a cyclic quadrilateral]])", "!∠ADE + ∠ADC = [[0:180°]] ([[1:angles on a straight line]])", "!∴ ∠ADE = ∠[[0:ABC]]"], end:"The exterior angle is equal to the [[1:interior]] angle at the [[2:opposite]] corner.", more:["360°", "BCD"] }
   };
   const PRLV = { sweet:["perp", "semi", "same", "equal"], mild:["equal", "centre", "ext", "mid"], medium:["centre", "cyc", "mid", "same"], spicy:["cyc", "centre", "perp", "ext"] };
-  /* the letters x and y in italics, points upright */
-  const prT = s => String(s).replace(/(^|[^A-Za-z&;<\/])(2?)([xy])(?![A-Za-z])/g, (m, a, n, l) => `${a}${n}${Mv(l)}`);
-  const gapsOf = (s, L) => [...s.matchAll(/\[\[(\d):([^\]]+)\]\]/g)].filter(m => +m[1] <= L).map(m => m[2]);
-  const lineP = (s, L, key) => prT(s.replace(/^!/, "").replace(/\[\[(\d):([^\]]+)\]\]/g, (m, n, w) => +n > L ? w : key ? `{{${w}}}` : `{{_${w.length}}}`)).replace(/\{\{_(\d+)\}\}/g, (m, n) => +n <= 5 ? `<span class="gp s"></span>` : +n <= 16 ? `<span class="gp m"></span>` : `<span class="gp l"></span>`).replace(/\{\{(.+?)\}\}/g, '<b class="gK">$1</b>');
-  function wProof(level, i, o, used){
-    const c = nth(used, "K" + level), list = PRLV[level], k = list.slice(c % list.length).concat(list).find(x => !used.has("P:" + x)) || list[c % list.length]; used.add("P:" + k);
-    const P = PROOF[k], R = P.R(), V0 = P.mask || {};
-    const body = (L, key) => {
-      const g = [...new Set(P.L.concat(P.end).flatMap(s => gapsOf(s, Math.min(L, 2))))];
-      let h = !key && L <= 1 ? bankHTML(shuffle(g.concat(L === 0 ? P.more.slice(0, 1) : P.more).filter((x, j, a) => a.indexOf(x) === j)).map(prT), "Words and values for the gaps:") : "";
-      if(P.first) h += `<div class="pfL in ind">${prT(P.first)}</div>`;
-      const own = !key && L >= 3;
-      h += P.L.map(s => own && s[0] === "!" ? `<div class="pfL ind"><span class="ln"></span></div>` : `<div class="pfL ind">${lineP(s, Math.min(L, 2), key)}</div>`).join("");
-      return h + `<div class="pfL end ind">${lineP(P.end, Math.min(L, 2), key)}</div>`;
-    };
-    return { it:{ q:"proof" + k }, full:true, side:true, cc:"wsProof", ask:`${prT(P.given)}`, fig:() => picP(P.eng, ownQ(R.tab), R, "given", { maskV:V0, W:360, H:300 }),
-      ans:L => (L >= 3 ? `<div class="hintP ind">Some lines are missing. Write each one, with its reason in brackets.</div>` : "") + body(L, false), key:`<div class="pfK">${body(2, true)}</div>`, why:"" };
-  }
+  const wProof = prover(PROOF, PRLV);
   /* ---------- L: always, sometimes or never ---------- */
-  function wASN(level, i, o, used){
-    const li = LVI[level], all = [...TRUE_CH, ...TRUE_AR, ...TRUE_CY], ok = b => b.l <= li && b.l >= li - 1 && !used.has("T:" + b.t);
-    const pk = bank => shuffle(bank.filter(ok)), sets = [pk(TRUE_CH), pk(TRUE_AR), pk(TRUE_CY)], rows = [];
-    for(let j = 0; rows.length < 5 && j < 30; j++){ const s = sets[j % 3]; if(s.length) rows.push(s.shift()); }
-    shuffle(all.filter(ok)).forEach(b => { if(rows.length < 5 && !rows.includes(b)) rows.push(b); });
-    if(rows.length < 3) return null;
-    rows.forEach(b => used.add("T:" + b.t));
-    const tbl = key => `<table class="tblP asnT ind"><tr><th class="tq">Claim</th><th class="ta">Circle one</th><th class="tw">${li === 0 ? "How do you know?" : "Why? For S, say when."}</th></tr>` + rows.map(b => `<tr><td class="tq">${wq(b.t)}</td><td class="ta"><span class="asn">${["A", "S", "N"].map((x, j) => key && j === b.a ? `<b class="hitA">${x}</b>` : `<span>${x}</span>`).join("")}</span></td><td class="tw">${key ? wq(b.y) : ""}</td></tr>`).join("") + `</table>`;
-    return { it:{ q:"asn" + rows.map(b => b.t).join() }, full:true, cc:"wsTbl", ask:"Is each claim <b>A</b>lways, <b>S</b>ometimes or <b>N</b>ever true?", fig:"", body:() => tbl(false), bodyKey:tbl(true), ans:() => "", key:"", why:"" };
-  }
+  const wASN = claims([TRUE_CH, TRUE_AR, TRUE_CY]);
   /* ---------- M: spot the mistake ---------- */
-  function wMist(level, i, o, used){
-    const lv = level === "sweet" ? "mild" : level, K = [aMis, yMis, hMis], c = nth(used, "M");
-    const it = freshIt(used, () => K[c % 3](lv)), s = it.steps[0], ok = s.opts.find(x => x.ok).h, fine = /^Nothing is wrong/.test(ok);
-    const ask = it.q.replace(/Is (\w+) right\? If not, what went wrong\?$/, (m, w) => LVI[level] >= 2 ? `Is ${w} right? If not, say what went wrong and fix it.` : `What went wrong?`);
-    const q = fromMC(it, { ask:L => L <= 1 ? it.q.replace(/Is (\w+) right\? If not, what went wrong\?$/, "Is $1 right? If not, what went wrong?") : ask, fix:true, writeAt:2, writeW:"What went wrong?", writeN:1 });
-    const ans0 = q.ans; q.ans = L => ans0(L) + (L >= 2 ? PLINE("Fix it:") : "");
-    q.key = `<b>${ok}</b>`; q.why = s.why();
-    return q;
-  }
+  const wMist = mistakes([aMis, yMis, hMis]);
   /* ---------- N: fluency ---------- */
   function wFlu(level, i, o, used){
     const L = LVI[level], e = () => 2 * rnd(20, 80), mk = [
@@ -4657,9 +4713,7 @@ function yMis(level){
       () => { const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); return [`radius ${t[2]} cm, a chord ${t[0]} cm from the centre: the length of the chord`, 2 * t[1] + " cm"]; },
       () => { const v = 2 * rnd(95, 140); return [`reflex angle at the centre ${v}°: angle at the circumference, same arc`, v / 2 + "°"]; }
     ];
-    const parts = shuffle(mk.slice(0, L >= 2 ? 10 : L === 1 ? 8 : 7)).slice(0, 6).map(f => f());
-    const row = (p, j, key) => `<div class="fPart"><span class="dL">${"abcdef"[j]})</span><span class="fQ">${wq(p[0])}</span>${key ? `<b class="dA">${p[1]}</b>` : `<span class="ln sh"></span>`}</div>`;
-    return { it:{ q:"flu" + parts.join() }, full:true, cc:"drl", ask:"Quick ones: no reasons needed.", fig:"", body:() => `<div class="fGrid ind">${parts.map((p, j) => row(p, j)).join("")}</div>`, bodyKey:`<div class="fGrid ind">${parts.map((p, j) => row(p, j, true)).join("")}</div>`, ans:() => "", key:"", why:"" };
+    return fluCard(shuffle(mk.slice(0, L >= 2 ? 10 : L === 1 ? 8 : 7)).slice(0, 6).map(f => f()));
   }
   const span9 = q => isFull(q) ? 9 : 1;
   const TYPES = [

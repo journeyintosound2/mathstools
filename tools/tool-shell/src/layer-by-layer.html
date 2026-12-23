@@ -1171,7 +1171,7 @@
     G.forEach(g => { const P = g.on.map(i => W.parts[i]), n = P.length; g.nm = P.map(p => p.nm).join(" = "); g.head = P.map(p => p.nm).join(" and ") + (n > 1 ? `: ${shName(P[0])}s` : `: a ${shName(P[0])}`); g.each = n > 1; });
     return G;
   }
-  const sumOf = (W, html) => groupsOf(W).map(g => (g.on.length > 1 ? `${g.on.length} × ` : "") + (html ? exH(g.p.area) : exTxt(g.p.area))).join(" + ");
+  const sumOf = (W, html) => groupsOf(W).map((g, i) => (g.on.length > 1 ? `${g.on.length} × ` : "") + HIDE("v:p" + i, html ? exH(g.p.area) : exTxt(g.p.area))).join(" + ");
 
   /* =====================================================================
      THE STEPS
@@ -1306,7 +1306,7 @@
         add("ans", "Add the volumes", `Volumes just add: ${V()} ${U}.`, { dur:1500, v:{ st:"home", tot:true }, w:[`V = ${VH()}${un3()}`] });
       } else {
         add("area", "The uniform face", `${cap(an(C.shape))}: ${toT(R.aT)} = ${A()} ${U_2}.`, { dur:1700, v:{ st:"flat", found:true, aT:true }, w:[`A = ${toH(R.aT)} = ${AH()}${un2()}`] });
-        add("ans", `Area × ${m.Ln}`, `The ${m.Ln} is ${L} ${u}: ${par(exTxt(R.A))} × ${L} = ${V()} ${U}${R.pi ? " exactly" : ""}.`, { dur:1700, v:{ st:C.cap ? "water" : "home", tot:true, aT:false }, w:[`V = ${par(exH(R.A))} × ${L} = ${VH()}${un3()}`] });
+        add("ans", `Area × ${m.Ln}`, `The ${m.Ln} is ${L} ${u}: ${par(A())} × ${L} = ${V()} ${U}${R.pi ? " exactly" : ""}.`, { dur:1700, v:{ st:C.cap ? "water" : "home", tot:true, aT:false }, w:[`V = ${par(AH())} × ${L} = ${VH()}${un3()}`] });
       }
       if(C.cap){
         if(set.pred) add("cubeq", cm ? "How much is a litre?" : "How much is a cubic metre?", cm ? "1 cubic centimetre holds 1 millilitre. How many cubic centimetres hold 1 litre? Choose one." : "A cube 1 m long, 1 m wide and 1 m high is 1 cubic metre. How many litres does it hold? Choose one.", { live:true, dur:900, v:{ st:"cube1", tot:false } });
@@ -1597,6 +1597,8 @@
     const R = S.R, q = S.q, p = onB(b, F), k = o.k || 1, L = o.L == null ? b.L : o.L;
     if(R.r != null){ const D = q.giv === "d" && !v.rad, r = R.r * k, X = t => p(HX[0] * t, HX[1] * t, L); if(D) radSp(sp, "Lr", X(-r), X(r), wU(2 * r), COL.ink, { dia:true }); else radSp(sp, "Lr", X(0), X(r), wU(HIDE("v:r", r)), q.giv === "d" && !o.k ? COL.unk : COL.ink); }
     R.labs.forEach((l, i) => { const z = l.top ? L : 0, A = p(l.p[0] * k, l.p[1] * k, z), B = p(l.q[0] * k, l.q[1] * k, z), al = Math.abs(l.p[1] - l.q[1]) < EPS; both1(sp, "Lb" + i, A, B, l.top ? [0, -1] : al ? [-.25, 1] : [.6, .8], wU(l.v * k), l.top ? { off:G.u * .72 } : null); });
+    /* a triangle or a trapezium: the two lengths meet at a right angle */
+    if(R.ra){ const [x, y] = R.ra.map(z => z * k), m = Math.min(...R.labs.slice(0, 2).map(l => l.v)) * k * .17; sp.push(pathS("ra", [[x - m, y], [x - m, y + m], [x, y + m]].map(z => p(z[0], z[1], L)), COL.line)); }
   }
   const SC = {
     /* the whole solid, with its lengths */
@@ -1802,7 +1804,7 @@
   /* ---------------- tab 5: the object in the question ---------------- */
   /* d: how deep the water is (as a real length); null for a solid thing */
   function ctxPic(sp, box, v, d, live){
-    const R = S.R, m = R.m, q = S.q, u = G.u, b = m.P[0], F = fitWorld(worldOf(m.P), box), P = onB(b, F), up = b.fr === "up", y = d == null ? null : d * m.k + (m.off || 0);
+    const R = S.R, m = R.m, q = S.q, u = G.u, b = m.P[0], F = fitWorld(worldOf(m.P), box), P = onB(b, F), up = b.fr === "up", y = d == null ? null : d * m.k + (m.off || 0); G.HF = F;
     if(m.glass){ const w = Object.assign({}, b, { ci:1 }); sp.push(hidS("hd", b, F)); if(d > 1e-6) sp.push(prS("wa", w, F, up ? { L:d, kk:.5, sw:1.6, ink:"#1d4ed8" } : { lv:y, kk:.5, sw:1.6, ink:"#1d4ed8" })); sp.push(prS("so", b, F, { gl:.985 })); }
     else sp.push(prS("so", b, F), hidS("hd", b, F));
     if(v.labs === "none") return; const lenId = { pool:"w", tank:"h", fish:"h", trough:"h", feed:"d", skip:"d", steps:"d", pipe:"h", shed:"d", cheese:"h" }[q.c], only = v.labs === "L";
@@ -2086,7 +2088,7 @@ if(b.t === "pr" && a.lv != null && b.lv != null) m.lv = lerp(a.lv, b.lv, e);
       if(q.b === "circ"){ add("c", EX(0, 2 * p.r)); add("d", EX(0, 4 * p.r * p.r)); add("v", exMul(A, q.h)); } else { if(q.b === "tri" || q.b === "trap") add("w", EX(p.w * p.d)); add("s", EX(p.w + p.d)); add("v", exMul(A, q.h)); add("e", EX(p.w * p.d + p.w)); }
       top("layq", ask("In one layer:", mixUp(L).map(([k1, e]) => [k1, `${exH(e)}&nbsp;${U}`]))); }
     else if(id === "lay") top("lay", big(`${toH(R.aT)} = ${G1(HIDE("v:A", exH(R.A)))} <span class="ovNote">in one layer</span>`));
-    else if(id === "stack") top("stack", big(isInt(R.L) ? `${vs(R.L)} <span class="ovNote">layers of</span> ${exH(R.A)}${un3()}` : `${exH(R.A)}${un3()} <span class="ovNote">in every 1 ${u}, and it is</span> ${vs(R.L)} <span class="ovNote">${u} high</span>`));
+    else if(id === "stack") top("stack", big(isInt(R.L) ? `${vs(R.L)} <span class="ovNote">layers of</span> ${HIDE("v:A", exH(R.A))}${un3()}` : `${HIDE("v:A", exH(R.A))}${un3()} <span class="ovNote">in every 1 ${u}, and it is</span> ${vs(R.L)} <span class="ovNote">${u} high</span>`));
     else if(id === "sameq") top("sameq", ask("The one that holds the most is…", [["0", "A"], ["1", "B"], ["2", "C"], ["same", "they all hold the same"]]));
     else if(id === "same") top("same", big(`${/ /.test(exTxt(R.A)) ? `(${exH(R.A)})` : exH(R.A)} × ${vs(R.L)} = ${G1(tot())} <span class="ovNote good">every time ✓</span>`));
     else if(id === "dblq") top("dblq", ask("Which makes it bigger?", [["h", "double the height"], ["b", R.r != null ? "double the radius" : "double the sides of the base"], ["same", "both the same"]]));
@@ -2111,7 +2113,7 @@ if(b.t === "pr" && a.lv != null && b.lv != null) m.lv = lerp(a.lv, b.lv, e);
     else if(id === "halfq" && q.tab === 4) top("halfq", ask("Taken out:", [["2", `${FR(1, 2)} of it`], ["3", `${FR(1, 3)} of it`], ["4", `${FR(1, 4)} of it`]]));
     else if(id === "halfq") top("halfq", ask(`Half as deep is…`, [["less", "less than half full"], ["same", "exactly half full"], ["more", "more than half full"]]));
     else if(id === "ans"){
-      const two = R.lV && !(q.tab === 4 && false) ? `${exH(R.lV)} + ${exH(R.uV)}` : R.wV ? `${exH(R.wV)} ${MINUS} ${exH(R.hV)}` : `${/ [+−] /.test(exTxt(R.A)) ? `(${exH(R.A)})` : exH(R.A)} × ${vs(R.L)}`, same = two === exH(R.V); top("ans", big(same ? G1(tot()) : `${two} = ${G1(tot())}`));
+      const two = R.lV && !(q.tab === 4 && false) ? `${exH(R.lV)} + ${exH(R.uV)}` : R.wV ? `${exH(R.wV)} ${MINUS} ${exH(R.hV)}` : `${HIDE("v:A", / [+−] /.test(exTxt(R.A)) ? `(${exH(R.A)})` : exH(R.A))} × ${vs(R.L)}`, same = two === exH(R.V); top("ans", big(same ? G1(tot()) : `${two} = ${G1(tot())}`));
     }
     else if(id === "alt" && st.v.st !== "level"){ const t = q.tab === 2 ? R.W.parts.map(p => vs(rx(p.area.a * R.L))).join(" + ") : q.tab === 3 ? `${FR(...R.fr)} × ${exH(R.whole)}` : `${/ [+−] /.test(exTxt(R.A)) ? `(${exH(R.A)})` : exH(R.A)} × ${vs(R.L)}`; top("alt", big(`${t} = ${G1(tot())} <span class="ovNote good">the same ✓</span>`)); }
     else if(id === "dec") side("dec", calcCard(st.keys, HIDE("v:cres", calcShow(R.val))), G.u * 8);

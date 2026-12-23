@@ -44,24 +44,32 @@ function markNum(f, raw, all){
 const nameQ = r => /^[a-z]$/.test(r.name) ? LT(r.name) : r.name;
 function markStep(it, s){
   if(s.t === "chain"){
-    const val = s.rows.map((r, i) => r.draw ? null : i), need = val.filter(i => i != null);
+    const isV = r => !r.draw && !r.st && !r.eq, need = s.rows.map((r, i) => isV(r) ? i : null).filter(i => i != null);
+    if(s.rows.some((r, i) => r.eq && !s.esel[i])) return { invalid:"Choose an equation first." };
     if(need.some(i => empty(s.vals[i]))) return { invalid:need.length > 1 ? PARSE_MSG.vals : PARSE_MSG.empty };
-    const res = s.rows.map((r, i) => r.draw ? { ok:true } : markNum({ ans:r.ans, dp:r.dp, tolX:r.tolX, tol:null, int:false, slips:r.slips || [], nudges:[] }, s.vals[i]));
+    const res = s.rows.map((r, i) => !isV(r) ? { ok:true } : markNum({ ans:r.ans, dp:r.dp, tolX:r.tolX, tol:null, int:false, slips:r.slips || [], nudges:[] }, s.vals[i]));
     const inv = res.find(x => x.invalid); if(inv) return { invalid:inv.invalid };
     if(s.rows.some((r, i) => r.r && !s.rsel[i])) return { invalid:PARSE_MSG.reasons };
     const nud = res.find(x => x.nudge); if(nud) return { nudge:nud.nudge };
     const vm = res.map(x => !!x.ok), rm = s.rows.map((r, i) => r.r ? s.rsel[i] === r.r : null);
-    const vOK = vm.every(Boolean), rOK = rm.every(x => x !== false), many = s.rows.length > 1;
+    const em = s.rows.map((r, i) => r.eq ? s.esel[i] === r.eok : null), eOK = em.every(x => x !== false);
+    const vOK = vm.every(Boolean), rOK = rm.every(x => x !== false), many = s.rows.length > 1 && !s.rows.some(r => r.eq);
     let msg = "";
-    if(!vOK){
+    /* the equation first: a length that follows from a wrong one was worked out correctly */
+    if(!eOK){
+      const k = em.indexOf(false), r = s.rows[k], o = r.eopts.find(x => x[0] === s.esel[k]), v = s.vals[need[need.length - 1]], y = readNum(v);
+      msg += `The equation isn’t right. ${o[3]} ${!vOK && o[2] != null && !y.err && Math.abs(y.x - o[2]) < .06 ? "You solved it correctly, so start again from the equation." : ""} `;
+    }
+    if(!vOK && eOK){
       const k = vm.indexOf(false), r = s.rows[k]; msg += (many ? `Look at ${nameQ(r)} first. ` : "") + wq(res[k].why || r.hint || "") + " ";
     }
     if(!rOK){
       const k = rm.indexOf(false), r = s.rows[k];
       if(r.draw) msg += `Draw in ${r.opts.find(o => o[0] === r.r)[1]}: ${lc(wq(r.why || ""))} `;
+      else if(r.st) msg += `For ${r.name}, “${RSN(s.rsel[k])}” doesn’t fit: ${USEIT[s.rsel[k]] || "it is for something else"}. `;
       else msg += `${many ? `For ${nameQ(r)}, “${RSN(s.rsel[k])}` : `“${cap(RSN(s.rsel[k]))}`}” doesn’t fit: ${USEIT[s.rsel[k]] || "it is for something else"}. `;
     }
-    return { ok:vOK && rOK, vOK, rOK, vmarks:vm, rmarks:rm, marks:null, fix:vOK && rOK ? null : msg };
+    return { ok:vOK && rOK && eOK, vOK, rOK, eOK, vmarks:vm, rmarks:rm, emarks:em, marks:null, fix:vOK && rOK && eOK ? null : msg };
   }
   if(s.sel == null) return { invalid:"Choose an answer first." };
   const o = s.opts[s.sel], ok = !!o.ok;

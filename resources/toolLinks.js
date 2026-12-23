@@ -4778,6 +4778,38 @@ window.MMT_TOOL_LINKS = {
       tags: ["volume", "prism", "cylinder", "V = Ah", "uniform cross-section", "cross-section", "slice", "layers", "cubes", "composite solids", "sector", "half cylinder", "quadrant", "pipe", "hole", "capacity", "litres", "kilolitres", "cubic metres", "swimming pool", "rainwater tank", "concrete", "cost", "cover or fill", "surface area or volume", "in terms of π", "exact", "calculator", "stage 5", "core"]
     },
     {
+      title: "Prisms, Cylinders and Sectors — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/prisms-cylinders-and-sectors.html",
+      ideas: ["composite-solids"],
+      note: "Ten questions, Sweet to Spicy, from the Layer by Layer teaching tool: cubes in a layer, click the uniform face and slice the solid to check, the area of the face times the length, prisms standing up and lying on their side, cut the face your own way on the board, cylinders, half and quarter cylinders and sectors, which working, same base and same height, doubling a length, spot the mistake, and back from a volume to a length, a radius or an angle. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "prism", "cylinder", "sector", "half cylinder", "uniform cross-section", "V = Ah", "layers", "in terms of π", "exact", "work backwards", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Composite Solids and Capacity — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/composite-solids-and-capacity.html",
+      ideas: ["composite-solids"],
+      note: "Ten questions, Sweet to Spicy, from the Layer by Layer teaching tool: cover or fill, two solids joined, a hole taken away, which working, millilitres, litres and kilolitres, fish tanks, rainwater tanks, troughs and a pool with a sloping floor, soil, concrete and what it costs, the depth of the water, half as deep, how long it takes to fill, spot the mistake, and back from a volume to a height or a radius. Decimals, and answers in terms of π from Medium. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "volume", "composite solids", "capacity", "litres", "millilitres", "kilolitres", "cubic metres", "pipe", "hole", "swimming pool", "rainwater tank", "concrete", "cost", "depth of water", "cover or fill", "in terms of π", "work backwards", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Volume: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/mixed.html",
+      ideas: ["composite-solids"],
+      note: "Ten questions, Sweet to Spicy: decide first whether a job covers a surface or fills a space, then find the area or the volume; prisms, cylinders and sectors; composite solids and capacity; and some surface areas of prisms, cylinders and joined solids. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "volume", "surface area", "cover or fill", "prism", "cylinder", "sector", "composite solids", "capacity", "litres", "in terms of π", "revision", "stage 5", "core"]
+    },
+    {
+      title: "Volume of Composite Solids — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/volume-of-composite-solids.html",
+      ideas: ["composite-solids"],
+      note: "Printable, Sweet to Spicy, from the Layer by Layer teaching tool, with an answer key and the working: shade the uniform face of four solids, the area is given, prisms, cylinders, parts of a cylinder, two solids joined, a hole taken away, mL, L and kL, how many litres, in context (cover or fill first, with a box to sketch in and costs), the depth of the water, spot the mistake, backwards, design a container that holds exactly 1 litre, and fluency. The uniform face is shaded at Sweet and for the student to shade from Mild. A frame for every step at Sweet, named steps at Mild, ruled lines from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "volume", "prism", "cylinder", "composite solids", "sector", "uniform cross-section", "capacity", "litres", "swimming pool", "concrete", "cost", "depth of water", "open question", "design", "in terms of π", "spot the mistake", "stage 5", "core"]
+    },
+    {
       title: "Volume A: Prisms, Cylinders and Composite Solids",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/volume-a.html",
@@ -5139,6 +5171,46 @@ window.MMT_TOOL_LINKS = {
       ideas: ["tangent-secant", "angle-chord"],
       note: "Five tabs. Crossing chords: turn a chord about P, record the two parts, and find what stays the same: PA times PB is a rectangle that changes shape while its area doesn’t; then prove it with similar triangles. Two secants: test outside part times inside part, which changes, against outside part times whole length, which doesn’t; slide P out of the circle and see the same proof still work. Tangent and secant: turn a secant until it only touches, so the rectangle becomes a square, and prove that the tangent squared is equal to PA times PB. Set it up: five quick questions, which equation is true? Find the length: one step, three or more, or with x and a linear or quadratic equation, a reason chosen for each. At the end of every proof P can be dragged anywhere, inside, on or outside the circle. Whole-number answers, or square roots as a setting; your own lengths on tabs 1 to 3, always drawn to scale.",
       tags: ["circle geometry", "intersecting chords", "product of intercepts", "secants", "secants from an external point", "tangent and secant", "tangent squared", "power of a point", "similar triangles", "AAA", "alternate segment", "concyclic points", "radius of an arch", "proof", "reasons", "set up an equation", "find unknown lengths", "surds", "quadratic equations", "stage 5", "path"]
+    },
+    {
+      title: "Tangents — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents.html",
+      ideas: ["tangent-secant"],
+      note: "Ten questions, Sweet to Spicy, from the Just Touching teaching tool: how many tangents through a point, a tangent and its radius, the two tangents from an external point, the triangle and the quadrilateral they make, a triangle round a circle, circles that cross and circles that touch, a tangent to two circles, lengths with Pythagoras' theorem and with x, always, sometimes or never, and spot the mistake. The value and its reason are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "tangent", "tangents from an external point", "tangent perpendicular to the radius", "point of contact", "equal tangents", "triangle round a circle", "incircle", "circles that touch", "common chord", "common tangent", "Pythagoras", "reasons", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "The Alternate Segment — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/tangents-and-secants/the-alternate-segment.html",
+      ideas: ["tangent-secant"],
+      note: "Ten questions, Sweet to Spicy, from the Just Touching teaching tool, on the angle between a tangent and a chord: click the alternate segment, which angle is equal, can we use the fact here, one and two steps, the obtuse angle, the angle at the centre, a diameter, a parallel chord, a cyclic quadrilateral, a chord to draw in, angles written with x, always, sometimes or never, and spot the mistake. The value and its reason are marked separately, so the results show which one went wrong. The teaching tool's model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "alternate segment", "alternate segment theorem", "angle between a tangent and a chord", "tangent", "chord", "segment", "obtuse angle", "angle at the centre", "cyclic quadrilateral", "parallel chord", "reasons", "algebra", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Products of Lengths — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/tangents-and-secants/products-of-lengths.html",
+      ideas: ["tangent-secant", "angle-chord"],
+      note: "Ten questions, Sweet to Spicy, from the Same Product teaching tool: chords that cross, two secants, a tangent and a secant. Which equation is true, can we use it here, find a length, the part inside the circle, a chord cut in half, the radius, two products in one question, lengths written with x (linear equations at Medium, quadratic equations at Spicy), always, sometimes or never, and spot the mistake. The equation, the length and the reason are marked separately, so the results show which one went wrong. At Sweet and Mild students choose the equation before they type the length. Saves to the student dashboard.",
+      tags: ["quiz", "circle geometry", "intersecting chords", "product of intercepts", "secants from an external point", "tangent and secant", "tangent squared", "choose the equation", "radius of an arch", "similar triangles", "linear equations", "quadratic equations", "surds", "reasons", "always sometimes never", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Tangents and Secants: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents-and-secants-mixed.html",
+      ideas: ["tangent-secant", "angle-chord"],
+      note: "Ten questions taken in turn from Tangents, The Alternate Segment and Products of Lengths at the level chosen. The value and its reason are marked separately, and so is the equation for a length at Sweet and Mild. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "circle geometry", "tangents", "alternate segment", "intersecting chords", "secants", "tangent and secant", "reasons", "stage 5", "path"]
+    },
+    {
+      title: "Tangents and Secants — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/tangents-and-secants.html",
+      ideas: ["tangent-secant", "angle-chord"],
+      note: "Printable, Sweet to Spicy, from the Just Touching and Same Product teaching tools, with an answer key that writes every step and its reason: angles with two tangents, tangent lengths and a triangle round a circle, which segment, the angle in the alternate segment, circles that cross, circles that touch, measure it with a ruler, which equation, chords that cross, two secants, a tangent and a secant, angles and lengths with x, seven fill-the-gap proofs, always, sometimes or never, spot the mistake, construct the tangents with a compass, and fluency. A value, then its reason, one step at a time: a bank of reasons at Sweet and Mild, each step named at Medium, ruled lines at Spicy. For lengths, students circle the right equation at Sweet and Mild and write it from Medium. Buttons choose the sections for one lesson.",
+      tags: ["worksheet generator", "printable", "circle geometry", "tangents", "alternate segment", "intersecting chords", "secants", "tangent and secant", "circles that touch", "common chord", "construct a tangent", "compass", "fill the gap proof", "proof", "reasons", "linear equations", "quadratic equations", "always sometimes never", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Circle Geometry",

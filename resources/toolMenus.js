@@ -1071,6 +1071,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents.html": {
+    "label": "Tangents",
+    "small": "A tangent and its radius, two tangents from a point, circles that cross or touch"
+  },
+  "/online-quizzes/stage-5/measurement-space/tangents-and-secants/the-alternate-segment.html": {
+    "label": "The Alternate Segment",
+    "small": "Which segment? Which angle? One step, then several, with x"
+  },
+  "/online-quizzes/stage-5/measurement-space/tangents-and-secants/products-of-lengths.html": {
+    "label": "Products of Lengths",
+    "small": "Choose the equation, then find the length: chords, secants and tangents"
+  },
+  "/online-quizzes/stage-5/measurement-space/tangents-and-secants/tangents-and-secants-mixed.html": {
+    "label": "Tangents and Secants: Mixed",
+    "small": "All three together, Sweet to Spicy"
+  },
+  "/worksheet-creators/stage-5/measurement-space/tangents-and-secants.html": {
+    "label": "Tangents and Secants",
+    "small": "Printable worksheets with reasons, equations, fill-the-gap proofs and an answer key, Sweet to Spicy"
+  },
+  "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/prisms-cylinders-and-sectors.html": {
+    "label": "Prisms, Cylinders and Sectors",
+    "small": "Click the uniform face and slice it, prisms, cylinders, half cylinders and sectors"
+  },
+  "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/composite-solids-and-capacity.html": {
+    "label": "Composite Solids and Capacity",
+    "small": "Join solids, drill holes, litres, pools and tanks, the depth of the water"
+  },
+  "/online-quizzes/stage-5/measurement-space/volume-of-composite-solids/mixed.html": {
+    "label": "Volume: Mixed",
+    "small": "Volume, litres and some surface area: cover or fill?"
+  },
+  "/worksheet-creators/stage-5/measurement-space/volume-of-composite-solids.html": {
+    "label": "Volume of Composite Solids",
+    "small": "Shade the uniform face first, then litres, pools and concrete, with a 1 litre design task and an answer key"
+  },
   "/interactive-tools/stage-5/measurement-space/same-product/": {
     "label": "Same Product: Chords, Secants and Tangents",
     "small": "Turn a line about a point: PA × PB stays the same inside the circle, outside it, and at the tangent"

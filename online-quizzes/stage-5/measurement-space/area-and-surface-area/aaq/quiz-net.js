@@ -1986,7 +1986,7 @@ const PIH = `<b class="piS">π</b>`;
    picture is drawn when a paper is made, before any model is loaded, and
    the state is put back afterwards.
    ===================================================================== */
-let picDirty = false;
+let picDirty = false, picNo = 0;
 /* an engine with nothing done yet: no votes, no cuts, no face moved, no surface chosen */
 const FRESH = { vote:null, live:null, drag:null, tw:null, cuts:() => [], sel:-1, hov:-1, mv:null, fvs:() => ({}), fvT:null, fu:null, f0:null, off:() => [], chk:false, cur:null, all:false, az:-1, azT:-1, azK:"", play:false };
 function freshen(S){ Object.keys(FRESH).forEach(k => { if(k in S || k === "azK") S[k] = typeof FRESH[k] === "function" ? FRESH[k]() : FRESH[k]; }); }
@@ -2021,6 +2021,8 @@ function ePic(key, mq, setO, stepId, o){
   picDirty = true;
   if(out && o.sub) out = o.sub(out);
   if(!out) return "";
+  /* a clipping shape belongs to its own picture: two pictures on a page never share one */
+  if(out.includes("<clipPath")){ const n = "e" + (++picNo); [...new Set([...out.matchAll(/<clipPath id="([^"]+)"/g)].map(m => m[1]))].forEach(id => { out = out.split(`id="${id}"`).join(`id="${id}${n}"`).split(`url(#${id})`).join(`url(#${id}${n})`); }); }
   /* trimmed to its ink: the tool lays a figure out for every step of its story, and a card shows one step */
   let vb = [0, 0, W, H];
   if(o.trim !== false && typeof document !== "undefined" && document.body){

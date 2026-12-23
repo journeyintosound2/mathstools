@@ -25,7 +25,7 @@
     return null;
   }
   /* the screen's words, for paper */
-  const paperText = s => String(s || "").replace(/ Work one step at a time, with a reason for each\./, " Give a reason for every step.").replace(/ Give the reason too\./, " Give the reason.").replace(/Give lengths to 2 decimal places where you need to\./, "Round to 2 decimal places where you need to.").replace(/^Is this always, sometimes or never true\?/, "");
+  const paperText = s => String(s || "").replace(/ Work one step at a time, with a reason for each\./, " Give a reason for every step.").replace(/ Choose what to draw in, then work one step at a time(, with a reason for each)?\./, " Draw in what you need, then give a reason for every step.").replace(/ Choose what to draw in\. Then give two reasons, and find the radius\./, " Draw in what you need, and give the reasons you use.").replace(/ Give the reason too\./, " Give the reason.").replace(/Give lengths to 2 decimal places where you need to\./, "Round to 2 decimal places where you need to.").replace(/^Is this always, sometimes or never true\?/, "");
   const stripT = s => String(s || "").replace(/<[^>]+>/g, "");
   /* every figure at one scale, so its labels print the same size: mm for each unit of the picture */
   const SCALE = () => OPTS.density === "roomy" ? .21 : OPTS.density === "tight" ? .158 : .18;
@@ -75,12 +75,16 @@
       const right = [...new Set(vr.map(r => r.r).filter(Boolean))], others = shuffle([...new Set(vr.flatMap(r => r.opts || []))].filter(x => !right.includes(x))), bank = shuffle(right.concat(others.slice(0, Math.max(right.length + 2, 5) - right.length))); if(bank.length) h += bankHTML(bank.map(RSN), bank.length === 2 && vr.length === 1 ? "The reason is one of these:" : null); }
     if(dr) h += L <= 1 ? `<div class="hintP ind">First draw in ${optT(dr)}.</div>` : PLINE("First draw in");
     if(L >= 3){
-      vr.forEach(r => { if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`; });
-      const lastR = vr[vr.length - 1], many = vr.filter(r => !r.r && r.name.length > 8).length > 1;
+      /* a hint about the finished figure would give away what to draw in */
+      if(!dr) vr.forEach(r => { if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`; });
+      const vals = vr.filter(r => !r.st && !r.eq), lastR = vals[vals.length - 1], many = vr.filter(r => !r.r && r.name.length > 8).length > 1;
       return h + wls(vr.length + 1) + (many ? "" : PLINE(`${rowName(lastR)} =`, lastR.unit));
     }
     vr.forEach(r => {
       if(r.pre) h += `<div class="hintP ind">${r.pre}</div>`;
+      /* choose the equation first (Products of Lengths), and a fact that needs only its reason */
+      if(r.eq){ h += `<div class="eqP ind"><span class="wt">Circle the right equation:</span>${r.eopts.map(e => `<span class="eqO">${e[1]}</span>`).join("")}</div>${r.r ? `<div class="chP ind"><span class="chW">Reason</span>${RSL()}</div>` : ""}`; return; }
+      if(r.st){ h += `<div class="chP ind"><span class="chN">${r.name}</span>${r.r ? RSL() : ""}</div>`; return; }
       h += `<div class="chP ind"><span class="chN">${rowName(r)}</span><span>=</span>${L <= 1 ? BX("w") : `<span class="ln sh"></span>`}<span class="wd">${r.unit}</span>${r.r ? RSL() : ""}</div>`;
     });
     return h;

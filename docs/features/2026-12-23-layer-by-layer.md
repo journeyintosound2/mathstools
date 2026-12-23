@@ -49,12 +49,12 @@ Keys: ↑ ↓ the slider, the next face or the next cut · Shift ↑ ↓ the sec
 Filling is blue; a second piece is orange, a third purple; the inside of a hole and the piece taken out are purple; a slice is orange. A length
 to work out is pink, the answer green.
 
-## Two faults found on the way (fixed here only)
+## Two faults found on the way
 - **The docked calculator lost its right-hand keys (=, AC, ON) on a tall board**, such as 1920×1080 in full screen: the dock stops at 330 px
-  wide but the calculator keeps its 10 : 19 shape. Fixed here in `sizeDock`. The other 16 tools with the docked calculator still have it; one
-  line in `calculator/index.html` (`html.embed .calc{ height:min(100%,190vw); }`) fixes them all (tried on Unroll It and Any Triangle). Not done: it is a shared page.
+  wide but the calculator keeps its 10 : 19 shape. Fixed here in `sizeDock`. **Fixed for every tool in Phase 6** (23 Dec) in
+  `calculator/index.html`: see `2026-12-23-volume-a-family.md`.
 - With the calculator open at 1024×768, a slider card pushed the board over the step text. `growForCard` now runs only on a stacked (phone)
-  page. Unroll It still has this.
+  page. Unroll It had the same fault, fixed in Phase 6.
 
 ## Checked
 - Volumes against the school formulas written out again, the drawn solid's volume, every equation in the steps and the working, costs, litres
@@ -67,4 +67,4 @@ to work out is pink, the answer green.
 
 ## Not done here (integrator)
 `build-home`, `build-links` (all pages), `build-pwa`, the `?v=` re-stamp (`toolLinks.js` and `toolFamilies.js` changed). The page's own
-menus are built. No quiz or worksheet yet: Phase 6, the Volume A family.
+menus are built. Its three quizzes and worksheet came in Phase 6 (`2026-12-23-volume-a-family.md`).

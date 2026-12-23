@@ -1544,6 +1544,11 @@ ENG.fta = (function(HOOK){
         : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:8px;right:8px;bottom:${(u * .3).toFixed(0)}px;`;
       el.style.cssText = style + `opacity:${op.toFixed(3)};`;
       el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card that is taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
     });
     Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
   }
@@ -1978,7 +1983,7 @@ const PARSE_MSG = { empty:"Type your answer first.", num:"Type a number, like 57
 const stepOf = (cat, t, extra) => Object.assign({ t, cat, vals:[], first:null, last:false, marks:null, nudges:0, nudgeText:null, fixText:null, skipped:false, sel:null }, extra);
 function itemOf(o, lines, step){
   return { cat:o.cat, eng:o.mq ? o.eng : null, mq:o.mq || null, R:o.R || null, stop:o.stop, start:o.start || null, maskV:o.maskV || null, q:o.q, pic:o.pic || "", lines, steps:[step],
-    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null };
+    view:o.view || "", key:o.key || "", same:!!o.same, after:!!o.after, tap:o.tap || null, hint0:o.hint0 || "", chainR:o.chainR || null, figW:o.figW || null, n0T:o.n0T || "", givenT:o.givenT || "", stepT:o.stepT || null };
 }
 const LVN = { sweet:0, mild:1, medium:2, spicy:3 };
 const lvAt = (level, a) => a[LVN[level]];
@@ -1994,7 +1999,7 @@ function MC(o){
 
 /* ---------------- the reasons ---------------- */
 const A_RS = {}, QCONF = {};
-["ftc", "fta"].forEach(k => { if(ENG[k]){ Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); } });
+Object.keys(ENG).forEach(k => { Object.assign(A_RS, ENG[k].RS); Object.assign(QCONF, ENG[k].CONF); });
 /* wrong reasons for a step both tools leave out; and none that would also be true beside the right one */
 Object.assign(QCONF, { midB:["tanR", "eqAng", "iso"], perpB:["eqDist", "tanR", "pyth"], pyth:["tri", "perpB", "iso"], eqAng:["iso", "eqDist", "tri"], eqDist:["perpB", "eqAng", "tanR"], distEq:["perpB", "eqAng", "tanR"] });
 if(!ENG.ftc) QCONF.pyth = ["tri", "cc", "same"];
@@ -2043,11 +2048,14 @@ function solHTML(R, from){
 }
 
 /* ---------------- slips: a wrong value that comes from a known mistake ---------------- */
+/* a family of quizzes can add its own: f(c, R, u, v, add), u = the values the step uses. They come first */
+const SLIPX = [];
 const given = (R, k) => { const a = R.fig.ang[k], l = R.fig.len[k], c = R.chain.find(x => x.key === k); return a ? a.val : l ? l.val : c ? c.val : null; };
 function slipsFor(c, R){
   const u = (c.uses || []).map(k => given(R, k)).filter(v => v != null), v = c.val, out = [], add = (x, msg) => { if(x != null && isFinite(x) && x > 0) out.push({ x, msg }); };
   const len = c.u !== "°" && c.u !== "";
   if(R.alg && c.key === "alg"){ (R.algSlips || []).forEach(s => add(s.x, s.msg)); return out; }
+  SLIPX.forEach(f => f(c, R, u, v, add));
   if(c.r === "cc" && u.length){
     const atO = /^(O|AOB|BOD|BOC|R)$/.test(c.key) && R.fig.ang[c.key] && R.fig.ang[c.key].v === "O";
     if(u.length === 1){
@@ -2068,8 +2076,9 @@ function slipsFor(c, R){
   if(c.r === "eqAng" && u.length === 1 && c.u === "°") add((180 - u[0]) / 2, "That is a base angle of the triangle. The angles at the centre are equal.");
   if(c.r === "perpB" && u.length === 1){ add(u[0], "Compare the whole chord with half of it: the perpendicular from the centre cuts the chord in half."); add(v > u[0] ? u[0] / 2 : u[0] * 2, v > u[0] ? "That halves it again: the whole chord is twice as long." : "That doubles it: AM is only half of the chord."); }
   if(c.r === "pyth"){
+    const HYP = R.hypN && R.hypN[c.key] || "The radius";
     const H = Math.max(v, ...u), legs = u.filter(x => x !== H);
-    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), "You added the squares. The radius is the hypotenuse here, so take one square from the other."); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
+    if(u.length === 2){ if(v < H){ add(Math.sqrt(u[0] * u[0] + u[1] * u[1]), `You added the squares. ${HYP} is the hypotenuse here, so take one square from the other.`); add(Math.abs(u[0] - u[1]), "Square the lengths first: Pythagoras’ theorem uses the squares."); add(Math.abs(u[0] * u[0] - u[1] * u[1]), "That is the square of the length: take the square root."); }
       else { add(u[0] + u[1], "Square the lengths first: Pythagoras’ theorem uses the squares."); add(u[0] * u[0] + u[1] * u[1], "That is the square of the length: take the square root."); add(Math.sqrt(Math.abs(u[0] * u[0] - u[1] * u[1])), "You took one square from the other. This side is the hypotenuse, so add the squares."); } }
     (R.wholeOf && R.wholeOf[c.key] || []).forEach(x => add(x, "It looks as if you used the whole chord. The right-angled triangle has only half of it."));
   }
@@ -2099,9 +2108,20 @@ const HINTS = {
   tanR:() => "PT only touches the circle, at T. What angle does it make with the radius OT?",
   rad:() => "E is the lowest point of the pipe, so OE is a radius. What do you do with OM to get the depth?"
 };
-const hintFor = (c, R) => c.key === "MN" ? "O is between the two chords. Use OM and ON." : c.key === "MN2" ? "Both chords are on the same side of O now. Use OM and ON again." : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
+/* a step without a reason of its own has its hint by its name */
+const HINTK = { MN:() => "O is between the two chords. Use OM and ON.", MN2:() => "Both chords are on the same side of O now. Use OM and ON again." };
+/* questions whose model steps are there at Medium without asking for them */
+const FREE_CATS = new Set();
+/* the tools' settings while their model is in the panel */
+const MODELSET = { pred:false, why:false, conv:true };
+const hintFor = (c, R) => HINTK[c.key] && !(c.r && HINTS[c.r]) ? HINTK[c.key](c, R) : (HINTS[c.r] ? HINTS[c.r](c, R) : "What do you know now?");
 /* ---------------- a value and a reason for every step ----------------
-   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html} } */
+   o: { cat, eng, mq, R, level, q (or words + ask from R), names:{key:[lead words]}, pre:{key:html},
+        only:[keys] = the steps that are asked (the others only show in the working),
+        eq:{ key, opts:[[id, html, x, why]], ok, ask } = choose the equation first: it goes with the reason of the step "key", and
+          the value (its own mark) comes after. x = the value that equation would give,
+        slips:{key:[{x, msg}]}, all:true = nothing the figure finds is shown before checking, tail:words after the question }
+   A step with no value (PA = PB) asks only for its reason. */
 /* the wrong reasons for a step: never one that would be right as well (the tool's own check) */
 const wrongFor = (c, R, rk, eng) => { const ok = k => k !== rk && A_RS[k] && !(ENG[eng].clashR && ENG[eng].clashR(Object.assign({}, c, { r:rk }), R, k)); return distinct(QCONF[rk].filter(ok).concat(["point", "tanR", "line", "same", "perpB"].filter(ok))); };
 const NOPT = { sweet:2, mild:3, medium:4, spicy:4 };
@@ -2111,28 +2131,36 @@ function FIND(o){
   const rows = [], maskV = {};
   ch.forEach((c, i) => {
     if(c.draw){ if(askDraw) rows.push({ draw:true, key:"draw", name:"Draw in", opts:shuffle(c.opts.slice()), r:c.ok, why:c.sayT }); return; }
-    if(c.noAsk && !(o.askToo || []).includes(c.key)) return;
-    const whole = isWhole(c.val), rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null;
+    if(o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) return;
+    const rk = c.r && !(o.noReason || []).includes(c.key) ? c.r : null, optsR = r0 => shuffle([r0].concat(wrongFor(c, R, r0, o.eng)).slice(0, NOPT[level]));
+    if(o.eq && !rows.some(r => r.eq)){
+      const e = ch.find(x => x.key === o.eq.key), er = e.r;
+      rows.push({ eq:true, key:"eq", name:"the equation", ask:o.eq.ask || "Which equation is right?", eopts:shuffle(o.eq.opts.slice()), eok:o.eq.ok, r:er, opts:shuffle([er].concat(wrongFor(e, R, er, o.eng)).slice(0, NOPT[level])) });
+    }
+    if(c.val == null){ rows.push({ st:true, key:c.key, name:(o.names || {})[c.key] || c.name, r:rk, opts:optsR(rk), why:c.tip, pre:(o.pre || {})[c.key] || "" }); return; }
+    const whole = isWhole(c.val);
     rows.push({ key:c.key, name:(o.names || {})[c.key] || c.name, unit:c.u, ans:whole ? r10(c.val) : rd(c.val, 2), dp:whole ? null : 2, tolX:whole ? null : .021, r:rk, p:c.p,
-      opts:rk ? shuffle([rk].concat(wrongFor(c, R, rk, o.eng)).slice(0, NOPT[level])) : null, slips:slipsFor(c, R).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+      opts:rk && !o.eq ? optsR(rk) : null, slips:((o.slips || {})[c.key] || []).concat(slipsFor(c, R)).filter(s => Math.abs(s.x - c.val) > .03), hint:hintFor(c, R), pre:(o.pre || {})[c.key] || "" });
+    if(o.eq) rows[rows.length - 1].r = null;
     const A = R.fig.ang[c.key], L = R.fig.len[c.key];
     if(A) maskV[c.key] = A.show === "x" ? A.name : "?";
     if(L) maskV[c.key] = L.whole ? `${L.a}${L.b} = ${L.show === "x" ? L.name : "?"}` : L.show === "x" ? L.name : "?";
   });
+  if(o.all){ [R.fig.ang, R.fig.len].forEach(G0 => Object.keys(G0).forEach(k => { const A = G0[k]; if(maskV[k] == null && A.show !== "given") maskV[k] = A.show === "x" ? A.name : "?"; })); }
   const nV = rows.filter(r => !r.draw).length, dec = rows.some(r => r.dp != null);
-  const tail = nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
+  const tail = o.tail != null ? o.tail : nV > 1 ? " Work one step at a time, with a reason for each." : askDraw ? "" : " Give the reason too.";
   const q = o.q != null ? o.q : `${wq(R.words)} ${wq(R.ask)}${tail}${dec ? " Give lengths to 2 decimal places where you need to." : ""}`;
-  const last = ch.reduce((m, c, i) => c.noAsk && !(o.askToo || []).includes(c.key) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
+  const last = ch.reduce((m, c, i) => (o.only ? !o.only.includes(c.key) : c.noAsk && !(o.askToo || []).includes(c.key)) ? m : i, 0), pre = drawAt >= 0 && !askDraw;
   const start = pre ? "s" + drawAt : "given";
-  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, R, start, { maskV, u:o.u, H:o.H }) }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
-  it.chainR = R; it.R0 = safeR(R);
+  const it = itemOf({ cat:o.cat, eng:o.eng, mq:o.mq, R, q, stop:"s" + last, start, same:true, maskV, view:o.view || "", key:o.key || "", pic:ePic(o.eng, o.mq, o.all ? safeR(R, true) : R, start, { maskV, u:o.u, H:o.H }), givenT:o.givenT, stepT:o.stepT }, [], stepOf(o.cat, "chain", { rows, vals:rows.map(() => ""), rsel:rows.map(() => null), esel:rows.map(() => null), emarks:null, efirst:null, vmarks:null, rmarks:null, rfirst:null, level, why:() => solHTML(R) }));
+  it.chainR = R; it.R0 = safeR(R, o.all);
   return it;
 }
-/* before checking, a right angle the student is asked for isn't drawn as one */
-const safeR = R => {
+/* before checking, a right angle the student is asked for isn't drawn as one. all: nor is any mark that a step brings in */
+const safeR = (R, all) => {
   const ang = {}, hid = [];
   Object.keys(R.fig.ang).forEach(k => { const A = R.fig.ang[k]; ang[k] = Object.assign({}, A, { raOnly:false }); if(A.show !== "given" && Math.abs(A.val - 90) < 1e-6) hid.push(A.v); });
-  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0])) }) });
+  return Object.assign({}, R, { fig:Object.assign({}, R.fig, { ang, ra:(R.fig.ra || []).filter(x => !hid.includes(x[0]) && !(all && x[3] != null)), tick:(R.fig.tick || []).filter(x => !(all && x[3] != null)) }) });
 };
 /* a picture question, or a claim to judge, with the same figure as a model after checking */
 const picOf = (eng, mq, R, step, o) => ePic(eng, mq, R, step || "given", o);
@@ -2281,6 +2309,7 @@ function yMis(level){
    Within a paper no two questions in a row are the same kind.
    ===================================================================== */
 const PLANS_Q = {};
+FREE_CATS.add("ar-arc");
 /* an entry is a maker of the level; L_ gives one its extra arguments */
 const L_ = (f, ...a) => lv0 => f(lv0, ...a);
 if(typeof hHalf === "function") PLANS_Q.chord = {
@@ -2301,6 +2330,11 @@ if(typeof yIs === "function") PLANS_Q.cyc = {
   medium:[L_(yUse, "cenq", "O"), yTest, L_(yUse, "isoq"), yMis, L_(yUse, "ext"), L_(yUse, "diaq"), yTrue, L_(yUse, "cenq", "AC"), yAlg, yMis],
   spicy:[yAlg, L_(yUse, "diaq"), yMis, L_(yUse, "cenq", "O"), yTrue, yAlg, L_(yUse, "isoq"), yTest, L_(yUse, "diaq"), yAlg]
 };
+/* the mixed quiz: which of the three each question comes from */
+const MIXPAT = ["chord", "arc", "cyc", "chord", "arc", "cyc", "arc", "chord", "cyc", "arc"];
+/* =====================================================================
+   PUTTING A PAPER TOGETHER (every circle quiz uses this)
+   ===================================================================== */
 /* no two of a kind in a row, if it can be helped; the first kind of the plan stays first */
 function spread(items){
   const out = [], left = items.slice();
@@ -2318,14 +2352,13 @@ function spread(items){
 }
 /* the same question never twice on a paper */
 const sigOf = it => String(it.q).replace(/<[^>]+>/g, "").slice(0, 260) + "|" + it.steps[0].t + "|" + (it.steps[0].opts ? it.steps[0].opts.map(o => o.h).join("/").slice(0, 160) : "") + "|" + (it.key || "");
-const MIXPAT = ["chord", "arc", "cyc", "chord", "arc", "cyc", "arc", "chord", "cyc", "arc"];
 function buildPaper(level){
   const seen = new Set(), keys = {}, items = [];
   const tryMake = f => { let last = null; for(let t = 0; t < 12; t++){ try{ const it = f(level); if(!it) continue; if(seen.has(sigOf(it))) continue; last = it; if(t < 8 && it.key && keys[it.key]) continue; return it; } catch(e){ if(window.__CAQ_DEBUG__) console.error(e); } } return last; };
   const take = it => { if(!it) return; seen.add(sigOf(it)); if(it.key) keys[it.key] = 1; items.push(it); };
   if(CFG.scope === "mix"){
     /* three or four from each of the three papers: a different kind each time where it can */
-    const left = {}; ["chord", "arc", "cyc"].forEach(k => { left[k] = shuffle(PLANS_Q[k][level]); });
+    const left = {}; [...new Set(MIXPAT)].forEach(k => { left[k] = shuffle(PLANS_Q[k][level]); });
     MIXPAT.forEach(k => {
       const used = new Set(items.map(x => x.cat)); let got = null;
       for(let j = 0; j < left[k].length; j++){ const it = tryMake(left[k][j]); if(!it) continue; if(!got || (used.has(got.cat) && !used.has(it.cat))) got = Object.assign(it, { _j:j }); if(!used.has(it.cat)) break; }
@@ -2352,7 +2385,7 @@ const onRequest = () => Q.levelKey === "medium";
 /* a model that explains the answer comes after it: the panel waits */
 const gated = it => !!(it && it.mq && !it.settled && it.after);
 /* the figure is always there, large. At Medium its steps are on request; at Spicy they come only after checking */
-const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen && it.cat !== "ar-arc")));
+const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen && !FREE_CATS.has(it.cat))));
 const lastStepM = () => E ? E.ST.length - 1 : 0;
 function limitStep(){
   if(!MQ || !MQ.mq || !E) return 1;
@@ -2378,11 +2411,13 @@ function patchSteps(it){
   if(it.R && it.R.kind === "use" && it.R.chain) it.R.chain.forEach((c, i) => {
     const s = E.ST[E.IDX["s" + i]]; if(!s) return;
     if(c.draw){ if(locked) s.tip = it.start === "s" + i ? `${c.tip} What does that give us?` : s.tip; return; }
-    if(locked){ s.t = `Find ${c.name === "check" ? "it" : (it.steps[0].rows || []).find(r => r.key === c.key) ? it.steps[0].rows.find(r => r.key === c.key).name.replace(/^O between.*|^both chords.*/, "the distance") : c.name}`; s.tip = c.key === "chk" ? "" : hintFor(c, it.R); }
+    if(locked && it.stepT && it.stepT[c.key]){ s.t = it.stepT[c.key]; s.tip = hintFor(c, it.R); }
+    else if(locked && c.val == null){ s.t = "Which fact?"; s.tip = hintFor(c, it.R); }
+    else if(locked){ s.t = `Find ${c.name === "check" ? "it" : (it.steps[0].rows || []).find(r => r.key === c.key) ? it.steps[0].rows.find(r => r.key === c.key).name.replace(/^O between.*|^both chords.*/, "the distance") : c.name}`; s.tip = c.key === "chk" ? "" : hintFor(c, it.R); }
     else if(c.r && !(it.steps[0].rows || []).some(r => r.key === c.key && !r.r)) s.tip = `${c.tip} <span class="why">(${E.reasonText(c.r, c.p)})</span>`;
   });
-  const g = E.ST[E.IDX.given]; if(g){ g.t = "What we know"; g.tip = it.steps[0].t === "chain" ? (it.R.alg ? "The two angles are written with x. How are they related?" : "Look at what is marked. What do we want to find?") : "Look at what is marked on the figure."; }
-  const n0 = E.ST[E.IDX.n0]; if(n0){ n0.t = "The pink angle"; n0.tip = it.hint0 || "Look at the vertex and the two arms."; }
+  const g = E.ST[E.IDX.given]; if(g){ g.t = "What we know"; g.tip = it.givenT ? it.givenT : it.steps[0].t === "chain" ? (it.R.alg ? "The two angles are written with x. How are they related?" : "Look at what is marked. What do we want to find?") : "Look at what is marked on the figure."; }
+  const n0 = E.ST[E.IDX.n0]; if(n0){ n0.t = it.n0T || "The pink angle"; n0.tip = it.hint0 || "Look at the vertex and the two arms."; }
 }
 /* the step the model opens on: its own start (a step id), or the first */
 const startIdx = it => it && it.start && E && E.IDX[it.start] != null ? E.IDX[it.start] : 1;
@@ -2394,7 +2429,7 @@ function loadModel(it, force){
   if(!it || !it.mq){ E = null; return; }
   E = ENG[it.eng];
   const S = E.S;
-  Object.assign(S.set, { pred:false, why:false, conv:true });
+  Object.assign(S.set, MODELSET);
   /* before checking, a right angle that is the answer isn't drawn as one (R0) */
   S.q = it.mq; S.R = !it.settled && it.R0 ? it.R0 : (it.R || E.derive(it.mq));
   Object.assign(S, { live:null, go:null, drag:null, tw:null, votes:{} });
@@ -2559,24 +2594,32 @@ function markNum(f, raw, all){
 const nameQ = r => /^[a-z]$/.test(r.name) ? LT(r.name) : r.name;
 function markStep(it, s){
   if(s.t === "chain"){
-    const val = s.rows.map((r, i) => r.draw ? null : i), need = val.filter(i => i != null);
+    const isV = r => !r.draw && !r.st && !r.eq, need = s.rows.map((r, i) => isV(r) ? i : null).filter(i => i != null);
+    if(s.rows.some((r, i) => r.eq && !s.esel[i])) return { invalid:"Choose an equation first." };
     if(need.some(i => empty(s.vals[i]))) return { invalid:need.length > 1 ? PARSE_MSG.vals : PARSE_MSG.empty };
-    const res = s.rows.map((r, i) => r.draw ? { ok:true } : markNum({ ans:r.ans, dp:r.dp, tolX:r.tolX, tol:null, int:false, slips:r.slips || [], nudges:[] }, s.vals[i]));
+    const res = s.rows.map((r, i) => !isV(r) ? { ok:true } : markNum({ ans:r.ans, dp:r.dp, tolX:r.tolX, tol:null, int:false, slips:r.slips || [], nudges:[] }, s.vals[i]));
     const inv = res.find(x => x.invalid); if(inv) return { invalid:inv.invalid };
     if(s.rows.some((r, i) => r.r && !s.rsel[i])) return { invalid:PARSE_MSG.reasons };
     const nud = res.find(x => x.nudge); if(nud) return { nudge:nud.nudge };
     const vm = res.map(x => !!x.ok), rm = s.rows.map((r, i) => r.r ? s.rsel[i] === r.r : null);
-    const vOK = vm.every(Boolean), rOK = rm.every(x => x !== false), many = s.rows.length > 1;
+    const em = s.rows.map((r, i) => r.eq ? s.esel[i] === r.eok : null), eOK = em.every(x => x !== false);
+    const vOK = vm.every(Boolean), rOK = rm.every(x => x !== false), many = s.rows.length > 1 && !s.rows.some(r => r.eq);
     let msg = "";
-    if(!vOK){
+    /* the equation first: a length that follows from a wrong one was worked out correctly */
+    if(!eOK){
+      const k = em.indexOf(false), r = s.rows[k], o = r.eopts.find(x => x[0] === s.esel[k]), v = s.vals[need[need.length - 1]], y = readNum(v);
+      msg += `The equation isn’t right. ${o[3]} ${!vOK && o[2] != null && !y.err && Math.abs(y.x - o[2]) < .06 ? "You solved it correctly, so start again from the equation." : ""} `;
+    }
+    if(!vOK && eOK){
       const k = vm.indexOf(false), r = s.rows[k]; msg += (many ? `Look at ${nameQ(r)} first. ` : "") + wq(res[k].why || r.hint || "") + " ";
     }
     if(!rOK){
       const k = rm.indexOf(false), r = s.rows[k];
       if(r.draw) msg += `Draw in ${r.opts.find(o => o[0] === r.r)[1]}: ${lc(wq(r.why || ""))} `;
+      else if(r.st) msg += `For ${r.name}, “${RSN(s.rsel[k])}” doesn’t fit: ${USEIT[s.rsel[k]] || "it is for something else"}. `;
       else msg += `${many ? `For ${nameQ(r)}, “${RSN(s.rsel[k])}` : `“${cap(RSN(s.rsel[k]))}`}” doesn’t fit: ${USEIT[s.rsel[k]] || "it is for something else"}. `;
     }
-    return { ok:vOK && rOK, vOK, rOK, vmarks:vm, rmarks:rm, marks:null, fix:vOK && rOK ? null : msg };
+    return { ok:vOK && rOK && eOK, vOK, rOK, eOK, vmarks:vm, rmarks:rm, emarks:em, marks:null, fix:vOK && rOK && eOK ? null : msg };
   }
   if(s.sel == null) return { invalid:"Choose an answer first." };
   const o = s.opts[s.sel], ok = !!o.ok;
@@ -2595,9 +2638,9 @@ let lastInput = null;
 function setPrompt(msg, kind){ const f = $("fb"); if(!f) return; f.className = "fb" + (kind ? " " + kind : ""); f.innerHTML = msg; }
 /* the verdict on the answer and the verdict on the reason, side by side */
 const verdict = s => {
-  const vs = s.rows.filter(r => !r.draw).length, rs = s.rows.filter(r => r.r).length, ang = s.rows.every(r => r.draw || r.unit === "°") ? "angle" : s.rows.some(r => r.unit === "°") ? "value" : s.rows[0].unit === "" ? "value" : "length";
+  const vr = s.rows.filter(r => !r.draw && !r.st && !r.eq), vs = vr.length, rs = s.rows.filter(r => r.r).length, ang = vr.every(r => r.unit === "°") ? "angle" : vr.some(r => r.unit === "°") ? "value" : vr[0].unit === "" ? "value" : "length";
   const chip = (ok, a) => `<span class="vd ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${a}</span>`;
-  return `<div class="vds">${chip(s.vfirst, vs > 1 ? cap(ang) + "s" : cap(ang))}${rs ? chip(s.rfirst.every(x => x !== false), rs > 1 ? "Reasons" : "Reason") : ""}</div>`;
+  return `<div class="vds">${s.efirst != null ? chip(s.efirst, "Equation") : ""}${chip(s.vfirst, vs > 1 ? cap(ang) + "s" : cap(ang))}${rs ? chip(s.rfirst.every(x => x !== false), rs > 1 ? "Reasons" : "Reason") : ""}</div>`;
 };
 function feedback(it){
   const s = it.steps[0], arrow = stacked() ? "↓" : "→";
@@ -2610,7 +2653,7 @@ function feedback(it){
   const work = s.t === "chain" ? s.why() : "";
   if(s.skipped) return setPrompt(s.t === "chain" ? `<b>Skipped.</b> Here is the working.${work}` : `<b>Skipped.</b> ${s.why()}`, "bad");
   if(s.t === "chain"){
-    if(s.last && s.vfirst && s.rfirst.every(x => x !== false)) return setPrompt(`<b>Right first time!</b>${verdict(s)}${work}`, "good");
+    if(s.last && s.vfirst && s.efirst !== false && s.rfirst.every(x => x !== false)) return setPrompt(`<b>Right first time!</b>${verdict(s)}${work}`, "good");
     if(s.last) return setPrompt(`<b>✓ Fixed. Well done.</b>${work}`, "fixed");
     if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
     return setPrompt(`${s.tries === 1 ? verdict(s) : ""}<div>${s.fixText || ""}</div>${work}`, "bad");
@@ -2623,20 +2666,33 @@ function feedback(it){
 /* buttons while they are few and short enough to read at a glance; a list when there are several steps */
 const chipReasons = s => { const n = s.rows.filter(r => r.r).length, most = Math.max(0, ...s.rows.map(r => r.opts ? r.opts.length : 0)); return n <= 1 || (n === 2 && most <= 2); };
 const optOf = o => Array.isArray(o) ? o : [o, null];
+const plainT = h => String(h).replace(/<[^>]+>/g, "");
+const reasonBtns = (s, r, i, rm, locked, nm) => `<div class="rBtns${r.opts.length === 2 ? " two" : ""}" role="radiogroup" aria-label="The reason for ${esc(plainT(nm))}">` + r.opts.map(o => { const k = o, on = s.rsel[i] === k; return `<button type="button" class="rBtn${on ? " on" + rm : ""}${locked && k === r.r ? " right" : ""}${s.first !== null && k === r.r ? " isR" : ""}" role="radio" aria-checked="${on}" data-rb="${i}" data-k="${k}"${locked ? " disabled" : ""}>${RSN(k)}</button>`; }).join("") + `</div>`;
+const reasonList = (s, r, i, rm, rk, locked) => `<span class="${r.draw ? "" : "brk"}"><select class="chWhy${rm}" data-r="${i}"${locked ? " disabled" : ""} aria-label="${r.draw ? "What to draw in" : `The reason for ${esc(plainT(r.name))}`}"><option value="">${r.draw ? "Choose what to draw in…" : "Choose a reason…"}</option>` + r.opts.map(o => { const [k, l] = optOf(o); return `<option value="${k}"${s.rsel[i] === k ? " selected" : ""}>${l || RSS(k)}</option>`; }).join("") + `</select></span>`
+  + (locked && rk && rk[i] === false ? `<span class="chKey">${r.draw ? optOf(r.opts.find(o => optOf(o)[0] === r.r))[1] : RSS(r.r)}</span>` : "");
+/* what has to be chosen before the values are asked for */
+const waitFor = s => s.rows[0].draw && !s.rsel[0] ? "draw" : s.rows[0].eq && !s.esel[0] ? "eq" : null;
 function chainHTML(it, s){
   const locked = s.last || s.skipped, vk = s.vmarks, rk = s.rmarks, chips = chipReasons(s);
-  /* a line to draw in is chosen first: the steps that use it come after */
-  const wait = s.rows[0].draw && !s.rsel[0] && !locked;
+  /* a line to draw in, or an equation, is chosen first: the steps that use it come after */
+  const wait = waitFor(s) && !locked;
   let h = `<div class="chain${locked ? " locked" : ""}${chips ? " chips" : " lists"}${s.rows.length > 2 ? " many" : ""}">`;
   s.rows.forEach((r, i) => {
     if(wait && i) return;
     const vm = vk && !r.draw ? (vk[i] ? " right" : " wrong") : "", rm = rk && r.r ? (rk[i] ? " right" : " wrong") : "", val = s.vals[i] == null ? "" : esc(s.vals[i]);
     if(r.pre) h += `<div class="chPre">${r.pre}</div>`;
+    /* the equation, and the reason for it: then the length has a line of its own */
+    if(r.eq){
+      const em = s.emarks ? (s.emarks[i] ? " right" : " wrong") : "";
+      h += `<div class="chRow eqRow"><div class="eqH">${r.ask}</div><div class="eqBtns n${r.eopts.length}" role="radiogroup" aria-label="${esc(r.ask)}">` + r.eopts.map(o => { const on = s.esel[i] === o[0];
+        return `<button type="button" class="eqBtn${on ? " on" + em : ""}${locked && o[0] === r.eok ? " right" : ""}" role="radio" aria-checked="${on}" data-eb="${i}" data-k="${o[0]}"${locked ? " disabled" : ""}>${o[1]}</button>`; }).join("") + `</div>`
+        + (s.esel[i] || locked ? `<span class="chBec">because</span>${reasonBtns(s, r, i, rm, locked, "the equation")}` : "") + `</div>`;
+      return;
+    }
+    if(r.st){ h += `<div class="chRow stRow"><span class="chName">${r.name}</span><span class="chBec">because</span>${chips ? reasonBtns(s, r, i, rm, locked, r.name) : reasonList(s, r, i, rm, rk, locked)}</div>`; return; }
     const nm = /^[a-z]$/.test(r.name) || r.name.startsWith("∠") ? NAMEQ(r.name) : /^[A-Z]{2}$/.test(r.name) ? PTN(r.name) : r.name;
     const why = r.opts ? (chips && !r.draw
-      ? `<div class="rBtns${r.opts.length === 2 ? " two" : ""}" role="radiogroup" aria-label="The reason for ${esc(r.name)}">` + r.opts.map(o => { const k = o, on = s.rsel[i] === k; return `<button type="button" class="rBtn${on ? " on" + rm : ""}${locked && k === r.r ? " right" : ""}${s.first !== null && k === r.r ? " isR" : ""}" role="radio" aria-checked="${on}" data-rb="${i}" data-k="${k}"${locked ? " disabled" : ""}>${RSN(k)}</button>`; }).join("") + `</div>`
-      : `<span class="${r.draw ? "" : "brk"}"><select class="chWhy${rm}" data-r="${i}"${locked ? " disabled" : ""} aria-label="${r.draw ? "What to draw in" : `The reason for ${esc(r.name)}`}"><option value="">${r.draw ? "Choose what to draw in…" : "Choose a reason…"}</option>` + r.opts.map(o => { const [k, l] = optOf(o); return `<option value="${k}"${s.rsel[i] === k ? " selected" : ""}>${l || RSS(k)}</option>`; }).join("") + `</select></span>`
-        + (locked && rk && rk[i] === false ? `<span class="chKey">${r.draw ? optOf(r.opts.find(o => optOf(o)[0] === r.r))[1] : RSS(r.r)}</span>` : "")) : "";
+      ? reasonBtns(s, r, i, rm, locked, r.name) : reasonList(s, r, i, rm, rk, locked)) : "";
     if(r.draw){ h += `<div class="chRow drawRow"><span class="chName">Draw in</span>${why}</div>`; return; }
     h += `<div class="chRow${r.opts ? "" : " noR"}${r.name.length > 8 ? " longN" : ""}"><span class="chName">${cap0(nm, r.name)}</span><span class="chEq">=</span>`
       + `<span class="chVal"><input class="cell ans dec${vm}" data-v="${i}" data-ty="num" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="${val}"${locked ? " readonly" : ""} aria-label="${esc(r.name)}: your value"><span class="unitS">${r.unit}</span></span>`
@@ -2653,8 +2709,8 @@ function answerHTML(it, s){
       return `<button class="mcOpt${s.sel === i ? " on" : ""}${st || show}" type="button" data-opt="${i}"${locked ? " disabled" : ""}><span class="key">${"ABCD"[i]}</span><span class="mo">${o.h}</span></button>`;
     }).join("") + `</div>`;
   }
-  const wait = s.rows[0].draw && !s.rsel[0], dec = s.rows.some(r => r.dp != null);
-  return chainHTML(it, s) + (s.last || s.skipped ? "" : `<div class="typeHint">${wait ? "First choose what to draw in." : dec ? "Give a length that isn’t whole to 2 decimal places." : s.rows.length > 1 ? "Type each value, then choose the reason for it." : ""}</div>`);
+  const wait = waitFor(s), dec = s.rows.some(r => r.dp != null);
+  return chainHTML(it, s) + (s.last || s.skipped ? "" : `<div class="typeHint">${wait === "draw" ? "First choose what to draw in." : wait === "eq" ? "First choose the equation. Then solve it." : dec ? "Give a length that isn’t whole to 2 decimal places." : s.rows[0].eq ? "Now solve it." : s.rows.length > 1 ? "Type each value, then choose the reason for it." : ""}</div>`);
 }
 function paint(){
   const it = cur(); if(!it) return;
@@ -2756,8 +2812,13 @@ function bindCard(){
     const i = +b.dataset.rb; s.rsel[i] = b.dataset.k;
     b.parentNode.querySelectorAll(".rBtn").forEach(x => { x.classList.remove("right", "wrong"); x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
   }));
-  card.querySelectorAll(".rBtns").forEach(g => g.addEventListener("keydown", e => {
-    const a = [...g.querySelectorAll(".rBtn")], k = a.indexOf(document.activeElement), d = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key];
+  card.querySelectorAll("[data-eb]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.eb, first = !s.esel[i]; s.esel[i] = b.dataset.k; if(s.emarks) s.emarks = null;
+    if(first){ paint(); const f = $("qCard").querySelector(".rBtn"); if(f) f.focus({ preventScroll:true }); return; }
+    b.parentNode.querySelectorAll(".eqBtn").forEach(x => { x.classList.remove("right", "wrong"); x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+  }));
+  card.querySelectorAll(".rBtns, .eqBtns").forEach(g => g.addEventListener("keydown", e => {
+    const a = [...g.querySelectorAll(".rBtn, .eqBtn")], k = a.indexOf(document.activeElement), d = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key];
     if(d && k >= 0){ e.preventDefault(); a[(k + d + a.length) % a.length].focus(); }
   }));
   card.querySelectorAll("select[data-r]").forEach(sel => {
@@ -2804,11 +2865,11 @@ function check(){
   if(res.nudge){ s.nudges++; setPrompt(res.nudge, "warn"); return; }
   s.nudgeText = null; s.tries = (s.tries || 0) + 1;
   s.marks = res.marks; s.last = res.ok; s.fixText = res.fix;
-  if(s.t === "chain"){ s.vmarks = res.vmarks; s.rmarks = res.rmarks; }
+  if(s.t === "chain"){ s.vmarks = res.vmarks; s.rmarks = res.rmarks; s.emarks = res.emarks; }
   if(s.first === null){
     /* the answer and the reasons are scored apart: this question's mark is for the answer */
     s.first = s.t === "chain" ? res.vOK : res.ok;
-    if(s.t === "chain"){ s.vfirst = res.vOK; s.rfirst = res.rmarks; }
+    if(s.t === "chain"){ s.vfirst = res.vOK; s.rfirst = res.rmarks; s.efirst = s.rows.some(r => r.eq) ? res.eOK : null; }
     settle(it, s.first);
     if(res.ok) confetti(1);
   }
@@ -2816,7 +2877,7 @@ function check(){
   const fb = $("fb"); if(fb && fb.scrollIntoView) fb.scrollIntoView({ block:"nearest", behavior:reduceMotion ? "auto" : "smooth" });
   if(res.ok) $("nextBtn").focus({ preventScroll:true }); else if(s.t !== "chain" || !res.vOK) focusAnswer();
 }
-function skipStep(s){ if(s.first === null){ s.first = false; s.last = false; s.skipped = true; if(s.t === "chain"){ s.vfirst = false; s.rfirst = s.rows.map(r => r.r ? false : null); } } }
+function skipStep(s){ if(s.first === null){ s.first = false; s.last = false; s.skipped = true; if(s.t === "chain"){ s.vfirst = false; s.rfirst = s.rows.map(r => r.r ? false : null); s.efirst = s.rows.some(r => r.eq) ? false : null; } } }
 function next(){
   const it = cur();
   if(!it.settled){ it.steps.forEach(skipStep); settle(it, false); }
@@ -2846,6 +2907,43 @@ let rz = 0;
 const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitEqs(); fitBoard(); hintKey = ""; paintModel(); fitPic(); Calc.keepOnScreen(); }); };
 window.addEventListener("resize", onResize);
 if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($("boardWrap")); }
+/* =====================================================================
+   THIS FAMILY'S WORDS: the kinds of question, the reasons, and what each
+   level says in the level chooser
+   ===================================================================== */
+/* the answers, by kind of question */
+const CAT_NAMES = {
+  "ch-part":"Name the part of a circle", "ch-half":"Half a chord", "ch-equal":"Equal chords", "ch-pyth":"Chord, radius and distance (Pythagoras’ theorem)", "ch-chain":"Equal chords, several steps",
+  "ch-tan":"A tangent and its radius", "ch-ctx":"Circles in context", "ch-cen":"Find the centre", "ch-true":"Chords: always, sometimes or never?", "ch-mis":"Chords: spot the mistake",
+  "ar-arc":"Which arc does the angle stand on?", "ar-cc":"Angle at the centre and at the circumference", "ar-ref":"The reflex angle at the centre", "ar-same":"Angles on the same arc", "ar-semi":"Angle in a semicircle",
+  "ar-chain":"Angles on an arc, several steps", "ar-alg":"Angles on an arc, written with x", "ar-true":"Angles: always, sometimes or never?", "ar-mis":"Angles: spot the mistake",
+  "cy-is":"Is it a cyclic quadrilateral?", "cy-opp":"Opposite angles of a cyclic quadrilateral", "cy-ext":"Exterior angle of a cyclic quadrilateral", "cy-cen":"A cyclic quadrilateral and the centre", "cy-test":"Are the four points on a circle?",
+  "cy-chain":"Cyclic quadrilaterals, several steps", "cy-alg":"Cyclic quadrilaterals, written with x", "cy-true":"Cyclic: always, sometimes or never?", "cy-mis":"Cyclic: spot the mistake"
+};
+/* the reasons, by theorem */
+const RCAT_NAMES = {
+  "cr-perp":"Reason: perpendicular from the centre to a chord", "cr-equal":"Reason: equal chords", "cr-tan":"Reason: tangent ⊥ radius", "cr-cc":"Reason: angle at the centre is twice", "cr-same":"Reason: angles standing on the same arc",
+  "cr-semi":"Reason: angle in a semicircle", "cr-cyc":"Reason: opposite angles, cyclic quadrilateral", "cr-cyce":"Reason: exterior angle, cyclic quadrilateral", "cr-gen":"Reason: triangles, turns and parallel lines", "cr-draw":"Choose the line to draw in"
+};
+const DESC = {
+  chord:{ sweet:`Name the parts of a circle, halve a chord, equal chords, a tangent and its radius. One step each, and a reason from two choices. The model beside.`,
+    mild:`Turned diagrams, a chord with Pythagoras’ theorem, two steps, find the centre, spot the mistake. A reason from three choices. The model beside.`,
+    medium:`Isosceles triangles on equal chords, a polygon in a circle, water in a pipe, tangents, several steps. A reason from four choices. The model on request.`,
+    spicy:`An arch, two parallel chords (two answers), a tangent and a chord, lengths that aren’t whole. Choose the line to draw in. The steps come only after you check.` },
+  arc:{ sweet:`Which arc does the angle stand on? Click it. Then the angle at the centre, the same arc and the semicircle, one step each, with a reason from two choices. The model beside.`,
+    mild:`Turned diagrams, crossed chords, a diameter, two radii, spot the mistake. One, two or three steps with a reason for each, from three choices. The model beside.`,
+    medium:`The reflex angle, the centre outside the angle, a radius drawn in, several steps with a reason for each, from four choices. The model on request.`,
+    spicy:`Angles written with x, parallel chords, a radius to draw in, working backwards, several theorems. The steps come only after you check.` },
+  cyc:{ sweet:`Is it a cyclic quadrilateral? Opposite angles and the exterior angle, one or two steps, with a reason from two choices. The model beside.`,
+    mild:`The centre as well, the exterior angle both ways, are the four points on a circle?, spot the mistake. A reason from three choices. The model beside.`,
+    medium:`A diameter or equal sides in the quadrilateral, several steps, angles written with x. A reason from four choices. The model on request.`,
+    spicy:`Angles written with x, three steps with different theorems, always, sometimes or never, mistakes that hide. The steps come only after you check.` },
+  mix:{ sweet:`Chords, angles on an arc and cyclic quadrilaterals in turn, one or two steps, with a reason from two choices. The models beside.`, mild:`The same mix, turned and with more steps. A reason from three choices. The models beside.`,
+    medium:`All three, with the diagrams that are easy to misread, and a reason from four choices. The models on request.`, spicy:`The hardest of all three. The steps come only after you check.` }
+};
+const SUB = { chord:"Ten questions on chords, the centre, and the tangent at a point.", arc:"Ten questions on angles at the centre and at the circumference.", cyc:"Ten questions on cyclic quadrilaterals.", mix:"Ten questions: chords, angles on an arc, and cyclic quadrilaterals." };
+/* a note under the level chooser’s first line */
+const SUBX = scope => scope === "chord" ? "" : " “Angles standing on the same arc” is sometimes called “angles in the same segment”.";
 /* =====================================================================
    THE CALCULATOR — the site's MMT-100AU scientific calculator, docked in
    a panel the student can drag (a switch in the top bar, or C). "Put in
@@ -2925,20 +3023,6 @@ const Calc = (() => {
 /* =====================================================================
    SCORES, CERTIFICATE, SAVE
    ===================================================================== */
-/* the answers, by kind of question */
-const CAT_NAMES = {
-  "ch-part":"Name the part of a circle", "ch-half":"Half a chord", "ch-equal":"Equal chords", "ch-pyth":"Chord, radius and distance (Pythagoras’ theorem)", "ch-chain":"Equal chords, several steps",
-  "ch-tan":"A tangent and its radius", "ch-ctx":"Circles in context", "ch-cen":"Find the centre", "ch-true":"Chords: always, sometimes or never?", "ch-mis":"Chords: spot the mistake",
-  "ar-arc":"Which arc does the angle stand on?", "ar-cc":"Angle at the centre and at the circumference", "ar-ref":"The reflex angle at the centre", "ar-same":"Angles on the same arc", "ar-semi":"Angle in a semicircle",
-  "ar-chain":"Angles on an arc, several steps", "ar-alg":"Angles on an arc, written with x", "ar-true":"Angles: always, sometimes or never?", "ar-mis":"Angles: spot the mistake",
-  "cy-is":"Is it a cyclic quadrilateral?", "cy-opp":"Opposite angles of a cyclic quadrilateral", "cy-ext":"Exterior angle of a cyclic quadrilateral", "cy-cen":"A cyclic quadrilateral and the centre", "cy-test":"Are the four points on a circle?",
-  "cy-chain":"Cyclic quadrilaterals, several steps", "cy-alg":"Cyclic quadrilaterals, written with x", "cy-true":"Cyclic: always, sometimes or never?", "cy-mis":"Cyclic: spot the mistake"
-};
-/* the reasons, by theorem */
-const RCAT_NAMES = {
-  "cr-perp":"Reason: perpendicular from the centre to a chord", "cr-equal":"Reason: equal chords", "cr-tan":"Reason: tangent ⊥ radius", "cr-cc":"Reason: angle at the centre is twice", "cr-same":"Reason: angles standing on the same arc",
-  "cr-semi":"Reason: angle in a semicircle", "cr-cyc":"Reason: opposite angles, cyclic quadrilateral", "cr-cyce":"Reason: exterior angle, cyclic quadrilateral", "cr-gen":"Reason: triangles, turns and parallel lines", "cr-draw":"Choose the line to draw in"
-};
 const CATS = Object.keys(CAT_NAMES), RCATS = Object.keys(RCAT_NAMES);
 function isPartial(){ return !!(window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial()); }
 /* the score out of ten is for the answers; every reason (and every line to draw in) is counted apart */
@@ -2946,28 +3030,29 @@ function scores(){
   const counted = isPartial() ? Q.items.filter(x => x.settled) : Q.items;
   const score = counted.filter(x => x.correct).length;
   const total = isPartial() && window.MMTSubmit.total ? window.MMTSubmit.total() : Q.items.length;
-  const cats = {}, rcats = {}; let rs = 0, rt = 0;
+  const cats = {}, rcats = {}; let rs = 0, rt = 0, es = 0, et = 0;
   counted.forEach(it => it.steps.forEach(s => {
     const c = s.cat; cats[c] = cats[c] || [0, 0]; cats[c][1]++; if(s.first === true) cats[c][0]++;
+    if(s.t === "chain" && s.efirst != null){ et++; rcats["cr-eq"] = rcats["cr-eq"] || [0, 0]; rcats["cr-eq"][1]++; if(s.efirst){ es++; rcats["cr-eq"][0]++; } }
     if(s.t === "chain") s.rows.forEach((r, i) => { if(!r.r) return; const k = r.draw ? "cr-draw" : rcat(r.r), ok = !!(s.rfirst && s.rfirst[i]); rcats[k] = rcats[k] || [0, 0]; rcats[k][1]++; rt++; if(ok){ rcats[k][0]++; rs++; } });
   }));
-  return { score, total, counted:counted.length, cats, rcats, rs, rt };
+  return { score, total, counted:counted.length, cats, rcats, rs, rt, es, et };
 }
 function modelTag(){
   if(Q.levelKey === "spicy") return "model:none";
   if(!onRequest()) return "model:beside";
-  const withM = Q.items.filter(it => it.mq && !it.after && it.cat !== "ar-arc");
+  const withM = Q.items.filter(it => it.mq && !it.after && !FREE_CATS.has(it.cat));
   return "model:" + withM.filter(it => it.modelUsed).length + "/" + withM.length;
 }
 function renderCert(){
   const s = scores(), L0 = lv();
   const pct = s.total ? Math.round(s.score / s.total * 100) : 0;
-  $("certScore").innerHTML = `<span class="cS"><b>${s.score} / ${s.total}</b><small>answers</small></span>${s.rt ? `<span class="cS rs"><b>${s.rs} / ${s.rt}</b><small>reasons</small></span>` : ""}`;
+  $("certScore").innerHTML = `<span class="cS"><b>${s.score} / ${s.total}</b><small>answers</small></span>${s.et ? `<span class="cS es"><b>${s.es} / ${s.et}</b><small>equations</small></span>` : ""}${s.rt ? `<span class="cS rs"><b>${s.rs} / ${s.rt}</b><small>reasons</small></span>` : ""}`;
   $("certLine").innerHTML = `${CFG.short} &middot; ${L0.name} &middot; ${pct}%`;
   const rP = s.rt ? s.rs / s.rt : null, aP = s.total ? s.score / s.total : 0;
-  $("certTalk").textContent = rP == null ? "" : aP >= .8 && rP >= .8 ? "Your answers and your reasons are both strong." : aP - rP > .15 ? "Your answers are stronger than your reasons. Next time, say which fact you are using before you calculate." : rP - aP > .15 ? "You know which fact to use. Check the working more carefully next time." : "Look at the lists below to see what to practise next.";
+  $("certTalk").textContent = rP == null ? "" : s.et && s.es / s.et < .7 && aP < .8 ? "Next time, take more care with the equation: every length in it starts at the point where the lines meet." : aP >= .8 && rP >= .8 ? "Your answers and your reasons are both strong." : aP - rP > .15 ? "Your answers are stronger than your reasons. Next time, say which fact you are using before you calculate." : rP - aP > .15 ? "You know which fact to use. Check the working more carefully next time." : "Look at the lists below to see what to practise next.";
   const col = (names, src, h) => { const k = Object.keys(names).filter(c => src[c]); return k.length ? `<div><h3>${h}</h3>${k.map(c => `<div class="cbL"><span>${names[c].replace(/^Reason: /, "").replace(/^./, m => m.toUpperCase())}</span><b class="${src[c][0] === src[c][1] ? "full" : ""}">${src[c][0]} / ${src[c][1]}</b></div>`).join("")}</div>` : ""; };
-  $("certBreak").innerHTML = col(CAT_NAMES, s.cats, "Answers") + col(RCAT_NAMES, s.rcats, "Reasons");
+  $("certBreak").innerHTML = col(CAT_NAMES, s.cats, "Answers") + col(RCAT_NAMES, s.rcats, s.et ? "Equations and reasons" : "Reasons");
   return { s, pct };
 }
 function finish(){
@@ -2979,14 +3064,14 @@ function finish(){
      The answers and the reasons are separate skills, and reasons:n/t is the total for the reasons */
   const obj = (names, src) => Object.keys(names).filter(c => src[c]).map(c => ({ typeId:c, label:names[c], correct:src[c][0], total:src[c][1] }));
   const types = obj(CAT_NAMES, s.cats).concat(obj(RCAT_NAMES, s.rcats))
-    .concat(["level:" + Q.levelKey, "scope:" + CFG.scope, s.rt ? `reasons:${s.rs}/${s.rt}` : null, modelTag(), "calc:" + (!Calc.allowed ? "off" : Q.calcUsed ? "used" : "unused")].filter(Boolean));
+    .concat(["level:" + Q.levelKey, "scope:" + CFG.scope, s.et ? `equations:${s.es}/${s.et}` : null, s.rt ? `reasons:${s.rs}/${s.rt}` : null, modelTag(), "calc:" + (!Calc.allowed ? "off" : Q.calcUsed ? "used" : "unused")].filter(Boolean));
   if(window.MMTSave) window.MMTSave({
     tool:CFG.tool, topic:"measurement-space",
     level:L0.name, levelKey:Q.levelKey,
     score:s.score, total:s.total, percent:pct,
     masteryTopic:CFG.mastery,
     types,
-    certificateText:CFG.short + " — " + L0.name + ": answers " + s.score + "/" + s.total + (s.rt ? ", reasons " + s.rs + "/" + s.rt : ""),
+    certificateText:CFG.short + " — " + L0.name + ": answers " + s.score + "/" + s.total + (s.et ? ", equations " + s.es + "/" + s.et : "") + (s.rt ? ", reasons " + s.rs + "/" + s.rt : ""),
     ...(window.MMTSubmit && window.MMTSubmit.fields ? window.MMTSubmit.fields() : {})
   });
 }
@@ -3018,25 +3103,8 @@ function confetti(scale){
    ===================================================================== */
 const LEVELS = { sweet:{ name:"Sweet", ico:"🍬" }, mild:{ name:"Mild", ico:"🍃" }, medium:{ name:"Medium", ico:"🌶️" }, spicy:{ name:"Spicy", ico:"🔥" } };
 const ORDER = ["sweet", "mild", "medium", "spicy"];
-const DESC = {
-  chord:{ sweet:`Name the parts of a circle, halve a chord, equal chords, a tangent and its radius. One step each, and a reason from two choices. The model beside.`,
-    mild:`Turned diagrams, a chord with Pythagoras’ theorem, two steps, find the centre, spot the mistake. A reason from three choices. The model beside.`,
-    medium:`Isosceles triangles on equal chords, a polygon in a circle, water in a pipe, tangents, several steps. A reason from four choices. The model on request.`,
-    spicy:`An arch, two parallel chords (two answers), a tangent and a chord, lengths that aren’t whole. Choose the line to draw in. The steps come only after you check.` },
-  arc:{ sweet:`Which arc does the angle stand on? Click it. Then the angle at the centre, the same arc and the semicircle, one step each, with a reason from two choices. The model beside.`,
-    mild:`Turned diagrams, crossed chords, a diameter, two radii, spot the mistake. One, two or three steps with a reason for each, from three choices. The model beside.`,
-    medium:`The reflex angle, the centre outside the angle, a radius drawn in, several steps with a reason for each, from four choices. The model on request.`,
-    spicy:`Angles written with x, parallel chords, a radius to draw in, working backwards, several theorems. The steps come only after you check.` },
-  cyc:{ sweet:`Is it a cyclic quadrilateral? Opposite angles and the exterior angle, one or two steps, with a reason from two choices. The model beside.`,
-    mild:`The centre as well, the exterior angle both ways, are the four points on a circle?, spot the mistake. A reason from three choices. The model beside.`,
-    medium:`A diameter or equal sides in the quadrilateral, several steps, angles written with x. A reason from four choices. The model on request.`,
-    spicy:`Angles written with x, three steps with different theorems, always, sometimes or never, mistakes that hide. The steps come only after you check.` },
-  mix:{ sweet:`Chords, angles on an arc and cyclic quadrilaterals in turn, one or two steps, with a reason from two choices. The models beside.`, mild:`The same mix, turned and with more steps. A reason from three choices. The models beside.`,
-    medium:`All three, with the diagrams that are easy to misread, and a reason from four choices. The models on request.`, spicy:`The hardest of all three. The steps come only after you check.` }
-};
-const SUB = { chord:"Ten questions on chords, the centre, and the tangent at a point.", arc:"Ten questions on angles at the centre and at the circumference.", cyc:"Ten questions on cyclic quadrilaterals.", mix:"Ten questions: chords, angles on an arc, and cyclic quadrilaterals." };
 function buildLevelList(){
-  $("lvlSub").innerHTML = `${SUB[CFG.scope]} Most questions ask for <b>an answer and the reason for it</b>, and the two are marked separately, so you get two scores.${CFG.scope === "chord" ? "" : " “Angles standing on the same arc” is sometimes called “angles in the same segment”."}`;
+  $("lvlSub").innerHTML = `${SUB[CFG.scope]} Most questions ask for <b>an answer and the reason for it</b>, and the two are marked separately, so you get two scores.${SUBX(CFG.scope)}`;
   $("lvlList").innerHTML = ORDER.map(k => { const L0 = LEVELS[k];
     return `<button class="lvlRow ${k}" type="button" data-k="${k}"><span class="lvlIco">${L0.ico}</span><strong>${L0.name}</strong><span class="d">${DESC[CFG.scope][k]}</span><span class="go">&rsaquo;</span></button>`; }).join("");
   $("lvlList").querySelectorAll(".lvlRow").forEach(b => b.addEventListener("click", () => startLevel(b.dataset.k)));
@@ -3058,7 +3126,7 @@ $("changeLvlBtn").addEventListener("click", openLevels);
 $("againBtn").addEventListener("click", () => startLevel(Q.levelKey));
 $("copyBtn").addEventListener("click", async () => {
   const s = scores();
-  const line = "\u{1F3C6} Mills Maths Tools — " + CFG.title + "\n" + `${lv().name}: answers ${s.score}/${s.total}${s.rt ? `, reasons ${s.rs}/${s.rt}` : ""}\n` + (window.MMTAuth && window.MMTAuth.shareLine ? window.MMTAuth.shareLine() : "");
+  const line = "\u{1F3C6} Mills Maths Tools — " + CFG.title + "\n" + `${lv().name}: answers ${s.score}/${s.total}${s.et ? `, equations ${s.es}/${s.et}` : ""}${s.rt ? `, reasons ${s.rs}/${s.rt}` : ""}\n` + (window.MMTAuth && window.MMTAuth.shareLine ? window.MMTAuth.shareLine() : "");
   try{ await navigator.clipboard.writeText(line); $("copyBtn").textContent = "Copied ✓"; } catch(e){ $("copyBtn").textContent = "Couldn’t copy"; }
   setTimeout(() => { $("copyBtn").textContent = "Copy my result"; }, 1800);
 });

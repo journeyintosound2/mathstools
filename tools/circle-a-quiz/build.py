@@ -17,19 +17,20 @@ quizzes and the worksheet the next time this runs.
 
 Each page loads ONLY the engines it needs: caq/quiz-<scope>.js is the common parts with that scope's engines and
 question makers (chord: ftc; arc and cyc: fta; mix: both). The CSS is shared: caq/quiz.css.
-The worksheet bank: tools/worksheet-frame/src/_cca_core.js = both engines, all the makers, ws/common.js, ws/circles.js.
+The worksheet bank: tools/worksheet-frame/src/_cca_core.js = both engines, all the makers, ws/common.js, ws/draw.js, ws/circles.js.
 The page source (tools/worksheet-frame/src/chords-and-angles-in-circles.html) comes from the Data page template.
 """
 import hashlib, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+from lib import engine, tool_css, BAR, SRC
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DQA = os.path.join(ROOT, "tools", "data-quiz")
 PYQ = os.path.join(ROOT, "tools", "pythagoras-quiz")
-SRC = os.path.join(ROOT, "tools", "tool-shell", "src")
 OUT = os.environ.get("CAQ_OUT") or os.path.join(ROOT, "online-quizzes", "stage-5", "measurement-space", "chords-and-angles-in-circles")
 ENGD = os.path.join(OUT, "caq")
-BAR = "  /* =====================================================================\n"
 BOARD = ["buildSteps", "sceneAt", "renderBoard", "renderSprite", "layoutBoard", "tipOf", "declutter", "derive", "makeQ", "makeUse", "proveQ", "RS", "CONF", "clashR", "reasonText", "USE", "FAMS",
          "anglesOf", "onC", "dirV", "add2", "sub2", "mul2", "norm", "vs", "isInt", "PT", "ANG", "NUM", "LV", "DG", "WHY", "UN"]
 TOOLS = {
@@ -37,72 +38,13 @@ TOOLS = {
   "fta": ("follow-the-arc.html", ["makeAsk", "ANGN", "KIND", "ring", "fourAt", "arcs4", "quadA", "makeAlg", "arcNot"] + BOARD, ['HIDE("tip:" + id, NB(tip))', 'HIDE("v:" + key, lab)', 'HIDE("v:" + key, h)'])
 }
 
-def engine(key, fname, need, hooks, upto="THE WORKING, THE QUESTION CARD, THE STEP TEXT"):
-    t = open(os.path.join(SRC, fname), encoding="utf-8").read()
-    a = t.index('  "use strict";\n', t.index("<script>\n(function(){"))
-    a = t.index("\n", a) + 1
-    end = BAR + "     " + upto
-    if t.count(end) != 1: sys.exit(f"build.py: {fname} should have one {upto} section")
-    e = t[a:t.index(end)]
-    if not e.startswith("  const $ = id => document.getElementById(id);\n"): sys.exit(f"build.py: {fname}: the first helper should be $")
-    e = e.replace("  const $ = id => document.getElementById(id);\n", "  const $ = HOOK.$;\n  const draw = () => HOOK.redraw();\n", 1)
-    i = e.index("  const STORE = ")
-    j = e.index("  const HIDE = (k, s) => s;\n")
-    m = re.search(r"  const S = \{.*?\n(?=  try \{)", e[i:j], re.S)
-    tabs = re.search(r"  const TABS = \[[^\]]*\];\n", e[i:j])
-    if not m or not tabs: sys.exit(f"build.py: {fname}: the state section changed shape")
-    stand = tabs.group(0) + m.group(0) + "  const save = () => {};\n  function setTab(t){ S.set.tab = t; }\n"
-    e = e[:i] + stand + "  const HIDE = (k, s) => HOOK.hide(k, s);\n" + e[j + len("  const HIDE = (k, s) => s;\n"):]
-    if "localStorage" in e or "location." in e: sys.exit(f"build.py: {fname}: the engine still reads the address or saved settings")
-    for n in need:
-        if not re.search(r"^  (?:function|const|let)\s+" + n + r"\b", e, re.M) and not re.search(r"^  (?:const|let) .*\b" + n + r"\s*=", e, re.M):
-            sys.exit(f"build.py: {fname} has lost {n!r}")
-    for bad in ["function setQuestion", "function renderWork", "MMTShell("]:
-        if bad in e: sys.exit(f"build.py: {fname}: the cut went past the engine ({bad})")
-    for hk in hooks:
-        if hk not in e: sys.exit(f"build.py: {fname} has lost the hook {hk}")
-    # nothing is said on top of the board in the quiz (the words are under it), so the circle has the whole board
-    for a0, b0 in [("    G.wide = W >= 600;\n", "    G.wide = false; G.u = clamp(Math.min(W / 39, H / 18.5), 12.5, 27);\n"), ("    if(!S.q || !st || G.card) return out;\n", "    return out;\n"),
-                   ("    const r = { top:0, right:0, bot:0 }; if(G.card) return r;\n", "    return { top:0, right:0, bot:0 };\n")]:
-        if e.count(a0) != 1: sys.exit(f"build.py: {fname}: expected one {a0.strip()!r}")
-        e = e.replace(a0, b0)
-    names = set(re.findall(r"^  (?:function|const|let)\s+([A-Za-z_$][\w$]*)", e, re.M))
-    for m in re.finditer(r"^  (?:const|let) (.*);$", e, re.M):
-        s, depth, start, parts, q = m.group(1), 0, 0, [], None
-        for k, ch in enumerate(s):
-            if q:
-                if ch == q and s[k - 1] != "\\": q = None
-                continue
-            if ch in "\"'`": q = ch
-            elif ch in "([{": depth += 1
-            elif ch in ")]}": depth -= 1
-            elif ch == "," and depth == 0: parts.append(s[start:k]); start = k + 1
-        parts.append(s[start:])
-        for part in parts[1:]:
-            mm = re.match(r"\s*([A-Za-z_$][\w$]*)\s*=", part)
-            if mm: names.add(mm.group(1))
-    # the tool counts its questions after the cut
-    e = "  let qKey = 0;\n" + e
-    names = sorted(names - {"draw"})
-    api = ",\n".join(f"      get {n}(){{ return {n}; }}" for n in names)
-    extra = "      reset(){ lastSvg = \"\"; HOLD.clear(); },\n"
-    return (f"ENG.{key} = (function(HOOK){{\n  \"use strict\";\n" + e.rstrip() +
-            f"\n  return {{\n{extra}{api}\n  }};\n}})(HOOK);\n")
-
 ENGS = {k: engine(k, f, need, hooks) for k, (f, need, hooks) in TOOLS.items()}
 rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
 
-# the tools' own CSS: the maths in HTML and the text on the board
-def tool_css(fname):
-    t = open(os.path.join(SRC, fname), encoding="utf-8").read()
-    a = t.index("/* ================= Squares on the Sides")
-    out = t[a:t.index("/* the calculator, docked beside the board */", a)]
-    a = t.index("/* ================= Same Shape, Any Size")
-    return out + t[a:t.index("</style>", a)]
 TOOLCSS = tool_css("follow-the-arc.html")
 
 COMMON = ["c1_head.js", "c2_engine.js", "c3_inputs.js", "c4_items.js"]
-TAIL = ["c6_plans.js", "c7_model.js", "c8_marking.js", "c9_card.js", "c10_end.js"]
+TAIL = ["c6_plans.js", "c6_paper.js", "c7_model.js", "c8_marking.js", "c9_card.js", "c10_names.js", "c10_end.js"]
 MAKERS = {"chord": ["m_ch.js"], "arc": ["m_fta.js", "m_ar.js"], "cyc": ["m_fta.js", "m_cy.js"]}
 NEEDS = {"chord": ["ftc"], "arc": ["fta"], "cyc": ["fta"], "mix": ["ftc", "fta"]}
 
@@ -136,11 +78,11 @@ body = ("  /* ==================================================================
         "     CHORDS AND ANGLES IN CIRCLES — THE WORKSHEET'S BANK (built file: do not edit)\n"
         "     Written by tools/circle-a-quiz/build.py: the teaching tools' engines, cut from their tool-shell\n"
         "     sources and wrapped (ENG.ftc Find the Centre, ENG.fta Follow the Arc); the quizzes' question\n"
-        "     makers; then ws/common.js and ws/circles.js. Change a tool's maths or these files, then re-run\n"
+        "     makers; then ws/common.js, draw.js and circles.js. Change a tool's maths or these files, then re-run\n"
         "     build.py and tools/worksheet-frame/rebuild.py . chords-and-angles-in-circles\n"
         "     ===================================================================== */\n"
         + HIDEBLK + "  const HOOK = { $:() => null, hide:hideFor, redraw:() => {} };\n" + "const ENG = {};\n" + "".join(ENGS.values()) + WSPRE + C2 + rd("parts", "c3_inputs.js") + rd("parts", "c4_items.js")
-        + "".join(rd("parts", p) for p in ["m_ch.js", "m_fta.js", "m_ar.js", "m_cy.js"]) + rd("ws", "common.js") + rd("ws", "circles.js"))
+        + "".join(rd("parts", p) for p in ["m_ch.js", "m_fta.js", "m_ar.js", "m_cy.js"]) + rd("ws", "common.js") + rd("ws", "draw.js") + rd("ws", "circles.js"))
 WSRC = os.path.join(ROOT, "tools", "worksheet-frame", "src")
 open(os.path.join(WSRC, "_cca_core.js"), "w", encoding="utf-8").write(body)
 TPL = open(os.path.join(DQA, "ws", "page.html"), encoding="utf-8").read()

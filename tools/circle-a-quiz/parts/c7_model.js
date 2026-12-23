@@ -12,7 +12,7 @@ const onRequest = () => Q.levelKey === "medium";
 /* a model that explains the answer comes after it: the panel waits */
 const gated = it => !!(it && it.mq && !it.settled && it.after);
 /* the figure is always there, large. At Medium its steps are on request; at Spicy they come only after checking */
-const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen && it.cat !== "ar-arc")));
+const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen && !FREE_CATS.has(it.cat))));
 const lastStepM = () => E ? E.ST.length - 1 : 0;
 function limitStep(){
   if(!MQ || !MQ.mq || !E) return 1;
@@ -38,11 +38,13 @@ function patchSteps(it){
   if(it.R && it.R.kind === "use" && it.R.chain) it.R.chain.forEach((c, i) => {
     const s = E.ST[E.IDX["s" + i]]; if(!s) return;
     if(c.draw){ if(locked) s.tip = it.start === "s" + i ? `${c.tip} What does that give us?` : s.tip; return; }
-    if(locked){ s.t = `Find ${c.name === "check" ? "it" : (it.steps[0].rows || []).find(r => r.key === c.key) ? it.steps[0].rows.find(r => r.key === c.key).name.replace(/^O between.*|^both chords.*/, "the distance") : c.name}`; s.tip = c.key === "chk" ? "" : hintFor(c, it.R); }
+    if(locked && it.stepT && it.stepT[c.key]){ s.t = it.stepT[c.key]; s.tip = hintFor(c, it.R); }
+    else if(locked && c.val == null){ s.t = "Which fact?"; s.tip = hintFor(c, it.R); }
+    else if(locked){ s.t = `Find ${c.name === "check" ? "it" : (it.steps[0].rows || []).find(r => r.key === c.key) ? it.steps[0].rows.find(r => r.key === c.key).name.replace(/^O between.*|^both chords.*/, "the distance") : c.name}`; s.tip = c.key === "chk" ? "" : hintFor(c, it.R); }
     else if(c.r && !(it.steps[0].rows || []).some(r => r.key === c.key && !r.r)) s.tip = `${c.tip} <span class="why">(${E.reasonText(c.r, c.p)})</span>`;
   });
-  const g = E.ST[E.IDX.given]; if(g){ g.t = "What we know"; g.tip = it.steps[0].t === "chain" ? (it.R.alg ? "The two angles are written with x. How are they related?" : "Look at what is marked. What do we want to find?") : "Look at what is marked on the figure."; }
-  const n0 = E.ST[E.IDX.n0]; if(n0){ n0.t = "The pink angle"; n0.tip = it.hint0 || "Look at the vertex and the two arms."; }
+  const g = E.ST[E.IDX.given]; if(g){ g.t = "What we know"; g.tip = it.givenT ? it.givenT : it.steps[0].t === "chain" ? (it.R.alg ? "The two angles are written with x. How are they related?" : "Look at what is marked. What do we want to find?") : "Look at what is marked on the figure."; }
+  const n0 = E.ST[E.IDX.n0]; if(n0){ n0.t = it.n0T || "The pink angle"; n0.tip = it.hint0 || "Look at the vertex and the two arms."; }
 }
 /* the step the model opens on: its own start (a step id), or the first */
 const startIdx = it => it && it.start && E && E.IDX[it.start] != null ? E.IDX[it.start] : 1;
@@ -54,7 +56,7 @@ function loadModel(it, force){
   if(!it || !it.mq){ E = null; return; }
   E = ENG[it.eng];
   const S = E.S;
-  Object.assign(S.set, { pred:false, why:false, conv:true });
+  Object.assign(S.set, MODELSET);
   /* before checking, a right angle that is the answer isn't drawn as one (R0) */
   S.q = it.mq; S.R = !it.settled && it.R0 ? it.R0 : (it.R || E.derive(it.mq));
   Object.assign(S, { live:null, go:null, drag:null, tw:null, votes:{} });
