@@ -102,6 +102,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/which-side/"
     ]
   },
+  "polynomials": {
+    "name": "Polynomials",
+    "tools": [
+      "/interactive-tools/stage-5/algebra/any-number-for-ten/",
+      "/interactive-tools/stage-5/algebra/whats-left-over/"
+    ]
+  },
   "linear": {
     "name": "Linear and non-linear relationships",
     "tools": [
@@ -116,7 +123,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/same-graph-different-story/",
       "/interactive-tools/stage-5/algebra/any-point-any-form/",
       "/interactive-tools/stage-5/algebra/is-it-really/",
-      "/interactive-tools/stage-5/algebra/slide-flip-turn/"
+      "/interactive-tools/stage-5/algebra/slide-flip-turn/",
+      "/interactive-tools/stage-5/algebra/read-it-sketch-it/"
     ]
   },
   "area": {
@@ -260,6 +268,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/read-it-sketch-it/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/zero-product/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/move-the-graph/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/slide-flip-turn/": {
     "related": [
       "/interactive-tools/stage-5/algebra/move-the-graph/",
@@ -295,6 +312,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-5/number/powers-ladder/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/whats-left-over/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/zero-product/",
+      "/interactive-tools/stage-3/number/division-grouping-bubbles/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/"
     ]
   },
   "/interactive-tools/stage-5/algebra/any-number-for-ten/": {
@@ -1116,7 +1141,8 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
-      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
+      "/interactive-tools/stage-5/algebra/read-it-sketch-it/"
     ]
   },
   "/interactive-tools/stage-5/algebra/expanding-brackets/": {
@@ -1322,6 +1348,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/read-it-sketch-it/": {
+    "label": "Read It, Sketch It: Parabolas",
+    "small": "Two lines multiplied, the axis, the vertex, and a sketch from any form (Path)"
+  },
   "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html": {
     "label": "Formulas on the Plane",
     "small": "Gradient, midpoint and distance with x₁, y₁, x₂ and y₂, and where each formula comes from"
@@ -1509,6 +1539,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/whats-left-over/": {
+    "label": "What’s Left Over? Division, Remainders and Factors",
+    "small": "Fill the grid to divide, make a side 0 to find the remainder, test for factors, find every zero"
   },
   "/interactive-tools/stage-5/algebra/any-number-for-ten/": {
     "label": "Any Number for Ten: Polynomials",

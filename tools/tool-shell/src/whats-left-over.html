@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What’s Left Over? Division, Remainders and Factors | Mills Maths Tools</title>
+  <meta name="description" content="159 squares in columns of 12: 13 columns and 3 left over. Put x in place of ten and it is a polynomial division. Divide on a grid with long division beside it, see why the remainder is P(a), test for factors, and find every zero of a polynomial." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+/*@INC relate/poly.css@*/
+
+    /* ================= What's Left Over? (2026-12-25) ================= */
+    .vHead .eqn{ white-space:normal; } .vHead .eqn.sn{ display:inline-block; max-width:100%; }
+    .ldT{ border-collapse:collapse; font-family:var(--mathFont); font-weight:700; } .ldT td{ padding:.1em .06em .1em .24em; text-align:right; white-space:nowrap; line-height:1.3; }
+    .ldT td.dv{ padding-right:.34em; } .ldT tr.p td.c{ border-top:2px solid var(--ink); } .ldT tr.p td.f{ border-left:2px solid var(--ink); padding-left:.4em; } .ldT tr.u td.ul{ border-bottom:1.6px solid var(--line); }
+    .ldT tr.hot td.c{ background:#fef9c3; } .ldT tr.hot td.g{ background:none; } .ldT .rm{ color:var(--ans); } .ldT td.nt{ font-family:var(--uiFont); font-weight:750; font-size:.56em; color:var(--muted); text-align:left; padding-left:.9em; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">What’s Left Over?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: numbers, then x²</option><option value="mild">Mild: cubics, whole numbers</option><option value="med">Medium: negatives, choose what to test</option><option value="spicy">Spicy: 2x − 1, x⁴, work backwards</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="chkRow"><input type="checkbox" id="chkToggle"><span class="track"></span><span>Check with x = 10</span></label>
+            <label class="sw" id="ldRow"><input type="checkbox" id="ldToggle"><span class="track"></span><span>Long division beside the grid</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="A number first (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="13" height="13" rx="1"/><path d="M4 11h13M11 4v13"/><rect x="19" y="14" width="3" height="3"/></svg></span>
+              <span class="txt">A number first<small>quotient, remainder</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Divide (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V6h13"/><path d="M8 21c-3 0-5-1-5-4"/><path d="M12 11h6M12 16h4"/></svg></span>
+              <span class="txt">Divide<small>and long division</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Make a side 0 (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="14" width="9" height="6"/><path d="M10.500 3v7M7.500 7.500l3 3 3-3"/></svg></span>
+              <span class="txt">Make a side 0<small>remainder theorem</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Is it a factor? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/><path d="M7.500 10l2 2 3.500-4"/></svg></span>
+              <span class="txt">Is it a factor?<small>factor theorem</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Every zero (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="7" cy="12" r="2.200"/><circle cx="13" cy="12" r="2.200"/><circle cx="19" cy="12" r="1.500"/></svg></span>
+              <span class="txt">Every zero<small>solve P(x) = 0</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+/* the grapher's maths: it reads what is typed */
+/*@INC grapher/src/1-maths.js@*/
+window.GRM = GR;
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/rule.js@*/
+
+/*@INC relate/poly.js@*/
+
+  /* =====================================================================
+     WHAT'S LEFT OVER?: settings and questions
+     A polynomial is a list of its coefficients, the ones first (relate/poly.js): x² + 5x + 9 is [9, 5, 1], and x + 2 is [2, 1]
+     ===================================================================== */
+  const STORE = "mmt.whatsLeftOver.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"A number first", 2:"Divide", 3:"Make a side 0", 4:"Is it a factor?", 5:"Every zero" };
+  const SET0 = { tab:1, lev:"mix", what:true, chk:true, ld:true };
+
+  /* ---------------- maths the tabs share ---------------- */
+  /* the x that makes a linear side 0: x + 2 → −2, 2x − 1 → ½ */
+  const zeroOf = D => z0(r6(-cfAt(D, 0) / D[1]));
+  /* the side that is 0 at x = a: −2 → x + 2 */
+  const sideAt = a => { if(isInt(a)) return [z0(-a), 1]; for(const d of [2, 3, 4]) if(isInt(r6(a * d))) return [z0(-Math.round(a * d)), d]; return [z0(-a), 1]; };
+  const gcdN = (a, b) => b ? gcdN(b, a % b) : Math.abs(a), prodP = L => L.reduce((p, q) => mulP(p, q), [1]);
+  /* the whole numbers worth testing: everything that divides the constant term, smallest first */
+  function candOf(P){ const c = Math.abs(Math.round(cfAt(P, 0))), L = []; for(let i = 1; i <= c; i++) if(c % i === 0) L.push(i, -i); return L; }
+  const wholeZ = P => candOf(P).filter(a => valP(P, a) === 0);
+  /* a quadratic (or what is left of one): kind "two" two linear factors · "same" one, twice · "surd" zeroes with a root · "none" no zeroes */
+  function quadZ(c){
+    const [C, B, A] = c, k = B * B - 4 * A * C, s = Math.sqrt(Math.max(0, k)); if(k < -1e-9) return { kind:"none", z:[], F:[c], k };
+    if(!isInt(s)){ let m = Math.round(k), o = 1; for(let i = 20; i > 1; i--) if(m % (i * i) === 0){ o = i; m /= i * i; break; } const g = gcdN(gcdN(B, o), 2 * A); return { kind:"surd", z:[(-B - s) / (2 * A), (-B + s) / (2 * A)], F:[c], k, p:-B / g, o:o / g, m, d:2 * A / g }; }
+    /* each zero is a fraction in its lowest terms, p over q, and its factor is qx − p */
+    const F = [-B - Math.round(s), -B + Math.round(s)].map(p => { const q = 2 * A, g = gcdN(p, q) * (q < 0 ? -1 : 1); return [z0(-p / g), q / g]; }).sort((a, b) => b[0] / b[1] - a[0] / a[1]), r = F.map(f => z0(-f[0] / f[1])), lead = Math.round(A / (F[0][1] * F[1][1])); if(lead !== 1) F[0] = F[0].map(v => v * lead); return { kind:Math.abs(r[0] - r[1]) < 1e-9 ? "same" : "two", z:r, F, k };
+  }
+  const surdH = (q, s) => { const t = `${q.p ? nu(q.p) : ""}${s < 0 ? (q.p ? ` ${MINUS} ` : MINUS) : q.p ? " + " : ""}${q.o === 1 ? "" : q.o}${RAD(q.m)}`; return q.d === 1 ? EQ0(t) : EQ0(FR(t, q.d)); }, surdB = q => EQ0(q.d === 1 ? `${q.p ? nu(q.p) + " " : ""}± ${q.o === 1 ? "" : q.o}${RAD(q.m)}` : FR(`${q.p ? nu(q.p) + " " : ""}± ${q.o === 1 ? "" : q.o}${RAD(q.m)}`, q.d)), surdT = (q, s) => `${q.p ? nu(q.p) : ""}${s < 0 ? MINUS : q.p ? "+" : ""}${q.o === 1 ? "" : q.o}√${q.m}${q.d === 1 ? "" : ` over ${q.d}`}`;
+
+  /* ---------------- the questions, by level ---------------- */
+  const QN = {   // tab 1.  N, d: a number divided · D, Q, r: P(x) = D(x)Q(x) + r, name its parts · find: "P" or "D" is missing
+    sweet:[{ N:159, d:12 }, { N:148, d:11 }, { N:169, d:12 }],
+    mild:[{ N:287, d:13 }, { N:372, d:12 }, { N:254, d:11 }],
+    med:[{ D:[-2, 1], Q:[3, 4, 1], r:7 }, { D:[1, 1], Q:[3, -3, 2], r:1 }, { D:[3, 1], Q:[-1, 0, 1], r:-4 }],
+    spicy:[{ find:"P", D:[3, 1], Q:[-2, 0, 1], r:-5 }, { find:"D", D:[3, 1], Q:[-1, 1], r:2 }, { find:"P", D:[-1, 2], Q:[4, 1, 1], r:6 }]
+  };
+  const QD = {   // tab 2: P ÷ D
+    sweet:[{ P:[9, 5, 1], D:[2, 1] }, { P:[7, 4, 1], D:[1, 1] }, { P:[12, 7, 1], D:[3, 1] }, { P:[11, 7, 2], D:[2, 1] }],
+    mild:[{ P:[7, 6, 4, 1], D:[1, 1] }, { P:[8, 8, 5, 1], D:[2, 1] }, { P:[-1, 3, 1], D:[-2, 1] }, { P:[10, 7, 5, 2], D:[2, 1] }],
+    med:[{ P:[4, -3, 0, 1], D:[-2, 1] }, { P:[-5, 0, -1, 2], D:[-1, 1] }, { P:[8, 0, 0, 1], D:[2, 1] }, { P:[-2, 5, -4, 1], D:[-3, 1] }],
+    spicy:[{ P:[5, -4, 3, 2], D:[-1, 2] }, { P:[2, 0, -5, 1, 1], D:[-2, 1] }, { P:[2, -3, 0, 4], D:[1, 2] }]
+  };
+  const QZ = {   // tab 3.  x: where it starts · E: another divisor to use · k: an unknown coefficient · two: two unknowns [powers], with two divisors
+    sweet:[{ P:[9, 5, 1], D:[2, 1], x:4, E:[-1, 1] }, { P:[1, 2, 1], D:[-1, 1], x:5, E:[2, 1] }, { P:[7, 6, 1], D:[1, 1], x:3, E:[-2, 1] }],
+    mild:[{ P:[1, 3, -2, 1], D:[-2, 1], x:4, E:[1, 1] }, { P:[8, 6, 4, 1], D:[3, 1], x:1, E:[-1, 1] }, { P:[-3, 1, 2, 1], D:[-1, 1], x:3, E:[2, 1] }],
+    med:[{ P:[-5, 0, -3, 2], D:[1, 1], x:2, E:[-2, 1] }, { k:2, P:[5, -4, 1, 1], D:[-2, 1] }, { k:1, P:[-4, 3, 0, 1], D:[1, 1] }, { P:[3, -7, 0, 2], D:[-2, 1], x:3, E:[1, 1] }],
+    spicy:[{ P:[1, 6, -2, 4], D:[-1, 2], x:2, E:[1, 2] }, { k:2, P:[1, -3, 5, 2], D:[-1, 2] }, { two:[2, 1], P:[6, -5, 2, 1], D:[-1, 1], E:[2, 1] }, { P:[3, -4, 1, 2], D:[1, 2], x:1, E:[-1, 2] }]
+  };
+  const QF = {   // tab 4.  t: the numbers to test, the last one works · pick: the class chooses them · k: an unknown coefficient, and D is a factor
+    sweet:[{ P:[6, 5, 1], t:[-1, -2] }, { P:[-8, 2, 1], t:[1, 2] }, { P:[12, 7, 1], t:[-2, -3] }],
+    mild:[{ P:[-6, -5, 2, 1], t:[1, 2] }, { P:[6, 11, 6, 1], t:[1, -1] }, { P:[6, -5, -2, 1], t:[-1, 1] }],
+    med:[{ P:[6, 1, -4, 1], pick:1 }, { P:[12, -4, -3, 1], pick:1 }, { P:[6, -7, 0, 1], pick:1 }],
+    spicy:[{ P:[3, -8, 3, 2], pick:1 }, { k:2, P:[-2, -1, 2, 1], D:[2, 1] }, { P:[-2, -7, -2, 3], pick:1 }, { k:1, P:[6, -7, 0, 1], D:[-2, 1] }]
+  };
+  const QE = {   // tab 5.  F: its zeroes, already factorised · t: a table of values to choose from · pick: the class tests
+    sweet:[{ F:[2, -1, -3] }, { F:[1, -4] }, { F:[1, 1, -2] }],
+    mild:[{ P:[6, 1, -4, 1], tab5:1 }, { P:[4, -4, -1, 1], tab5:1 }, { P:[-6, -5, 2, 1], tab5:1 }],
+    med:[{ P:[2, -3, 0, 1], pick:1 }, { P:[-1, 1, -1, 1], pick:1 }, { P:[-6, -7, 0, 1], pick:1 }, { P:[4, 4, 1, 1], pick:1 }],
+    spicy:[{ P:[4, 0, -5, 0, 1], pick:1 }, { P:[1, 1, -3, 1], pick:1 }, { P:[2, -3, -3, 2], pick:1 }, { P:[6, 1, -7, -1, 1], pick:1 }, { P:[4, 2, -4, 1], pick:1 }]
+  };
+  const BANK = { 1:QN, 2:QD, 3:QZ, 4:QF, 5:QE }, LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LEVS = ["sweet", "mild", "med", "spicy"];
+  /* which steps a question gets */
+  const kindOf = q => q.tab === 1 ? q.N ? "num" : q.find ? "back" : "id" : q.tab === 2 ? "div" : q.two ? "two" : q.k != null ? "unk" : q.tab === 3 ? "zero" : q.F ? "fact" : "fac";
+  let lastL = "";
+  function atLev(t, l, i){ const z = i == null ? pick(BANK[t][l]) : BANK[t][l][i], q = Object.assign({ tab:t, l }, JSON.parse(JSON.stringify(z))); q.kind = kindOf(q); return q; }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; return atLev(t, l); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.N, q.d, q.P, q.D, q.Q, q.r, q.E, q.F, q.k, q.two, q.t, q.pick]);
+  const outcomeOf = () => ["MA5-POL-P-01", "Path: divide polynomials, and apply the factor and remainder theorems", true];
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/polypic.js@*/
+
+  /* ---------------- everything the steps and the pictures need ---------------- */
+  /* all of a polynomial's factors, starting from the zeroes that were found: a, and a2 if one more has to be found first */
+  function splitP(P, a, a2){
+    const D = sideAt(a), v = divP(P, D), Q = v.q, o = { a, D, v, Q, deg:degP(P) }; let last = Q;
+    if(degP(Q) === 3){ const W = wholeZ(Q); o.a2 = a2 != null && valP(Q, a2) === 0 ? a2 : W.length ? W[0] : null; if(o.a2 != null){ o.D2 = sideAt(o.a2); o.v2 = divP(Q, o.D2); o.Q2 = o.v2.q; last = o.Q2; } }
+    o.last = last; const got = [D].concat(o.D2 ? [o.D2] : []); if(degP(last) === 2){ o.rest = quadZ(last); o.F = got.concat(o.rest.F); o.z = [a].concat(o.a2 != null ? [o.a2] : [], o.rest.z); } else { o.F = got.concat([last]); o.z = [a].concat(o.a2 != null ? [o.a2] : [], degP(last) === 1 ? [zeroOf(last)] : []); }
+    o.zs = o.z.slice().sort((p, q) => p - q).filter((v, i, L) => !i || Math.abs(v - L[i - 1]) > 1e-9); return o;
+  }
+  function derive(q){
+    const K = q.kind;
+    if(K === "num"){ const n = Math.floor(q.N / q.d), r = q.N - n * q.d, T = Math.floor(n / 10) * 10, o = n % 10, b = q.d % 10, t = Math.floor(q.d / 10), dg = String(q.N).split("").reverse().map(Number), Dx = [b, t], Qx = trimP([o, T / 10]), xok = t === 1 && b > 0 && T > 0 && sameP(linP(1, mulP(Dx, Qx), 1, [r]), dg); return { n, r, T, o, b, t10:t * 10, left:q.N - T * q.d, dg, Dx, Qx, Px:dg, xok }; }
+    if(K === "id" || K === "back"){ const M = mulP(q.D, q.Q); return { P:linP(1, M, 1, [q.r]), M, r:q.r, Q:q.Q, D:q.D }; }
+    if(K === "div"){ const v = divP(q.P, q.D), r = cfAt(v.r, 0), d = degP(q.P), gap = powsOf(d).find(n => n < d && !cfAt(q.P, n)); return { v, Q:v.q, r, d, gap, D:q.D, P:q.P }; }
+    if(K === "zero"){ const v = divP(q.P, q.D), a = zeroOf(q.D), b = zeroOf(q.E), w = divP(q.P, q.E); return { P:q.P, D:q.D, v, Q:v.q, r:cfAt(v.r, 0), a, b, E:q.E, W:w.q, s:cfAt(w.r, 0), x0:q.x }; }
+    if(K === "unk" && q.tab === 4) return Object.assign({ P:q.P, cand:candOf(q.P), W:wholeZ(q.P), r:0 }, splitP(q.P, zeroOf(q.D)));
+    if(K === "unk"){ const a = zeroOf(q.D), v = divP(q.P, q.D); return { P:q.P, D:q.D, a, v, Q:v.q, r:cfAt(v.r, 0) }; }
+    if(K === "two"){ const a = zeroOf(q.D), b = zeroOf(q.E), v = divP(q.P, q.D); return { P:q.P, D:q.D, E:q.E, a, b, v, Q:v.q, r:valP(q.P, a), s:valP(q.P, b) }; }
+    if(K === "fact"){ const D = q.F.map(sideAt), P = prodP(D), zs = q.F.slice().sort((a, b) => a - b).filter((v, i, L) => !i || v !== L[i - 1]); return { P, F:D, z:q.F, zs, deg:q.F.length }; }
+    const W = wholeZ(q.P), a = q.a != null ? q.a : q.t ? q.t[q.t.length - 1] : q.D ? zeroOf(q.D) : W[0]; return Object.assign({ P:q.P, cand:candOf(q.P), W }, splitP(q.P, a, q.a2));
+  }
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const REVEAL = ["tens", "ones", "left", "name", "write", "less", "x", "quo", "rem", "dvd", "why", "swap", "miss", "q3", "s3", "q2", "s2", "q1", "s1", "q0", "s0", "at", "side", "remz", "ver", "gen", "use1", "use2", "val", "val2", "eq", "eq2", "sol", "need", "which", "t0", "t1", "div", "find", "find2", "div2", "rest", "one", "all", "deg", "max", "few", "mul", "off"];
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+  function stepsFor(add0, q, R, set){
+    ({ num:stepsNum, id:stepsId, back:stepsBack, div:stepsDiv, zero:stepsZero, unk:stepsUnk, two:stepsTwo, fac:q.tab === 5 ? stepsSolve : stepsFac, fact:stepsFact }[q.kind])(polyAdd(add0, q), q, R, set);
+  }
+  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
+  const P_ = f => EQ0(PX(f || "P")), xE = a => EQ0(`${X_} = ${nu(a)}`), PA = a => EQ0(PX("P", nu(a))), terN = (v, n) => v < 0 ? `(${terH(v, n)})` : terH(v, n), nN = v => v < 0 ? `(${nu(v)})` : nu(v);
+  const numCols = (n, d) => `${n} column${n === 1 ? "" : "s"} of ${d}`, plusR = r => r ? ` ${r < 0 ? MINUS : "+"} ${nu(Math.abs(r))}` : "";
+  /* D(x) Q(x) + R on the page */
+  const brQ = c => `(${stay(polH(c))})`, prodQ = (D, Q) => `${brS(D)}<wbr><span class="nw eqn sn">${brQ(Q)}</span>`;   // the second factor always has brackets: x(−x), (x + 2)(2x)
+  const dqr = (D, Q, r) => EQ0(`${brH(D)}${brQ(Q)}${plusR(r)}`), isDQ = (P, D, Q, r) => EQ0(`${polH(P)} = ${brH(D)}${brQ(Q)}${plusR(r)}`), dqB = (D, Q, r) => `${prodQ(D, Q)}${r ? ` <span class="nw eqn sn">${EQ0(`${r < 0 ? MINUS : "+"}&nbsp;${nu(Math.abs(r))}`)}</span>` : ""}`;
+  const chkTen = (P, D, Q, r) => `${big(valP(P, 10))} = ${nb(valP(D, 10))} × ${nb(valP(Q, 10))}${plusR(r)}`;
+  const addChk = (add, P, D, Q, r) => add("chk", "Check with x = 10", "Any number will do. With 10, the columns are place values.", { dur:1600, say:`${EQ0(chkTen(P, D, Q, r))}&nbsp;✓`, w:[{ h:EQ0(`${X_} = 10: ${chkTen(P, D, Q, r)}`) }] });
+  const recL = (n, v, g, o) => Object.assign({ h:`<span class="nmL">${n}</span> ${v}`, gate:g }, o || {});
+
+  /* ---------------- long division, line by line: one line of the record that grows ----------------
+     on(n, "q" | "s"): has that part of the round for xⁿ been done? hot: the part being worked on */
+  function ldH(P, D, v, on, hot){
+    const d = degP(P), C = powsOf(d), sp = c => `<td class="${c || ""}"></td>`;
+    const cells = (c, from, to, cls, o) => C.map(n => { if(n > from || n < to) return sp("c g " + (cls || "")); const z = cfAt(c, n), t = (n === from ? (z < 0 ? MINUS : "") : z < 0 ? `${MINUS}&#8202;` : "+&#8202;") + (z ? terB(z, n, 1) : n ? `0${powH(n)}` : "0"); return `<td class="c ${cls || ""}${n === d ? " f" : ""}">${n === from && o && o.a ? `${MINUS}(` : ""}<span class="pc${Math.min(n, 5)}">${t}</span>${n === to && o && o.a ? ")" : ""}</td>`; }).join("");
+    const Q = v.q, top = v.rounds.length - 1; let h = `<tr class="q">${sp("dv")}${C.map(n => { const i = v.rounds.find(z => z.n === n); if(!i || !on(n, "q")) return sp("c g"); const z = i.t; return `<td class="c"><span class="pc${Math.min(n, 5)}">${n === top ? z < 0 ? MINUS : "" : z < 0 ? `${MINUS}&#8202;` : "+&#8202;"}${z ? terB(z, n, 1) : n ? `0${powH(n)}` : "0"}</span></td>`; }).join("")}</tr>`;
+    h += `<tr class="p"><td class="dv">${polH(D)}</td>${cells(P, d, 0)}</tr>`;
+    v.rounds.forEach(z => { if(!z.t) return; if(on(z.n, "q")) h += `<tr class="u${hot === "q" + z.n ? " hot" : ""}">${sp("dv")}${cells(z.prod, z.n + 1, z.n, "ul", { a:1 })}</tr>`; if(on(z.n, "s")){ const e = degP(z.left), last = z.n === 0; h += `<tr class="${hot === "s" + z.n ? "hot" : ""}">${sp("dv")}${last ? cells([cfAt(z.left, 0)], 0, 0, "rm") : cells(z.left, z.n, 0, "")}</tr>`; } });
+    return `<table class="ldT" aria-label="Long division">${h}</table>`;
+  }
+  const ldNow = (P, D, v) => () => ldH(P, D, v, (n, w) => told(w + n), S.votes[curId()] != null ? curId() : ""), ldAll = (P, D, v) => ldH(P, D, v, () => true, "");
+
+  /* ---------------- tab 1: a number ---------------- */
+  function stepsNum(add, q, R, set){
+    const { N, d } = q, { n, r, T, o, left } = R, sq = c => c === 1 ? "square" : "squares", W = [];
+    if(T) add("tens", T === 10 ? "Ten columns first" : `${T} columns first`, `Each column has ${d} squares.`, { ask:askD(`How many squares do ${T} columns of ${d} use?`, [[big(T * d), Yes(`${EQ0(`${T} × ${d} = ${big(T * d)}`)}. ${EQ0(`${N} ${MINUS} ${big(T * d)} = ${left}`)} are left.`)], [String(T + d), `That is ${T} + ${d}. It is ${T} lots of ${d}.`], [big(T * d - 10), `Count in tens: ${T / 10 === 1 ? "" : `${T / 10} × `}10 × ${d}.`], [big(T * R.t10), `Each column has ${d} squares, not ${R.t10}.`]]), w:[{ h:EQ0(`${T} × ${d} = ${big(T * d)}`), gate:"tens" }, { h:EQ0(`${N} ${MINUS} ${big(T * d)} = ${left}`), gate:"tens" }] });
+    if(o) add("ones", T ? "Then single columns" : "One column at a time", `${left} ${sq(left)} ${left === 1 ? "is" : "are"} left to place.`, { ask:askD(`How many ${T ? "more " : ""}columns of ${d} can we make?`, [[String(o), Yes(`${EQ0(`${o} × ${d} = ${o * d}`)}. ${r ? `One more would need ${(o + 1) * d}.` : `That uses them all.`}`)], [String(o + 1), `${EQ0(`${o + 1} × ${d} = ${(o + 1) * d}`)}, and there are only ${left}.`], o > 1 ? [String(o - 1), `${EQ0(`${o - 1} × ${d} = ${(o - 1) * d}`)}. Another column still fits.`] : ["0", `${left} is enough for one column.`], [String(left), `That is how many squares there are, not columns.`]]), w:[{ h:EQ0(`${o} × ${d} = ${o * d}`), gate:"ones" }] });
+    add("left", "What won’t fit?", o ? `Take away the ${o * d} squares that were used.` : `A column needs ${d} squares.`, { ask:askD("How many squares are left over?", r ? [[String(r), Yes(`${o ? EQ0(`${left} ${MINUS} ${o * d} = ${r}`) + ". " : ""}${r === 1 ? "It isn’t" : "They aren’t"} enough for another column of ${d}.`)], [String(d - r), `That is how many more you would need for another column.`], ["0", `${EQ0(`${n} × ${d} = ${big(n * d)}`)}, and there are ${N}.`], [String(r + 1), "Take away again."]] : [["0", Yes(`${EQ0(`${n} × ${d} = ${big(N)}`)}. ${d} divides ${N} exactly.`)], [String(d), "That would be another whole column."], ["1", `${EQ0(`${n} × ${d}`)} is ${big(n * d)}.`]]), w:o ? [{ h:EQ0(`${left} ${MINUS} ${o * d} = ${r}`), gate:"left" }] : [] });
+    if(set.what) add("name", "Four names", "Every division has the same four parts.", { ask:askD(`${n} is how many columns we made. What is it called?`, [["The quotient", Yes("the quotient is how many times the divisor goes in.")], ["The divisor", `The divisor is what we divide by: ${d}.`], ["The dividend", `The dividend is what we started with: ${N}.`], ["The remainder", `The remainder is what is left over: ${r}.`]], { n:4 }), w:[recL("dividend", String(N), "name"), recL("divisor", String(d), "name"), recL("quotient", String(n), "name"), recL("remainder", String(r), "name")] });
+    add("write", "Put it back together", "The rectangle, and what is left over.", { ask:askD(`Which one makes ${N}?`, [[EQ0(`${d} × ${n}${plusR(r)}`), Yes(`${EQ0(r ? `${big(d * n)} + ${r} = ${N}` : `${d} × ${n} = ${N}`)}.`)], r ? [EQ0(`${d} × ${n}`), `That is ${big(d * n)}. The ${r} left over ${r === 1 ? "is" : "are"} missing.`] : [EQ0(`${d} + ${n}`), `That is ${d + n}. The columns make a rectangle: multiply its sides.`], r ? [EQ0(`${d} × ${r} + ${n}`), `That is ${d * r + n}. The sides of the rectangle are ${d} and ${n}.`] : [EQ0(`${d} × ${n} + 1`), "Nothing is left over."], [EQ0(`${d} × ${n + r}`), `That is ${big(d * (n + r))}.`]]), w:[{ h:EQ0(`${N} = ${d} × ${n}${plusR(r)}`), ans:!R.xok, gate:"write" }] });
+    if(set.what) add("less", "How big can the remainder be?", "Think about one more column.", { ask:askD(`We divide by ${d}. Which remainder can’t happen?`, [[String(d + 3), Yes(`${d + 3} squares would make another column of ${d}, with 3 left over.`)], ["0", `It can: then ${d} divides exactly.`], [String(d - 1), `It can: that is one short of another column.`]]), w:[SENT("The remainder is always less than the divisor.", { gate:"less" })] });
+    if(R.xok){
+      const D = R.Dx, Q = R.Qx, P = R.Px;
+      add("x", "Any number for ten", "The same picture, with x in place of ten.", { ask:askD(`${N} is ${polH(P)} when x is 10. What is ${d}?`, [[polH(D), Yes(`${d} is ten and ${R.b}. Every ten is now x.`)], [EQ0(`${R.b === 1 ? "" : R.b}${X_}`), `At ${xE(10)} that is ${R.b * 10}.`], [EQ0(`${X_} + ${d}`), `At ${xE(10)} that is ${10 + d}.`], [EQ0(`${d}${X_}`), `At ${xE(10)} that is ${d * 10}.`]], { ms:1700 }) });
+      add("same", "The same division", `Put 10 in for x and it says ${EQ0(`${N} = ${d} × ${n}${plusR(r)}`)}.`, { dur:1500, say:`${EQ0(polH(P))}<br>${EQ0("= ")}${dqB(D, Q, r)}`, w:[{ h:EQ0(`${polH(P)}`) }, { h:EQ0(`= ${brH(D)}${brQ(Q)}${plusR(r)}`), ans:true }] });
+    }
+    add("live", "Explore", "Change the number, or what you divide it by.", liveD());
+  }
+
+  /* ---------------- tab 1: the four names in a polynomial ---------------- */
+  function stepsId(add, q, R, set){
+    const { P, D, Q, r } = R, Ph = polH(P), Dh = polH(D), Qh = polH(Q);
+    add("quo", "Quotient", `We divide ${P_()} by ${Dh}. It is one side of the rectangle.`, { ask:askD("What is the quotient?", [[Qh, Yes(`it is the other side: how many times ${Dh} goes in.`)], [nu(r), "That is outside the rectangle. It is what is left over."], [Dh, "That is what we divide by: the divisor."], [Ph, "That is what we started with: the dividend."]]), w:[recL("divisor", Dh, "quo"), recL("quotient", Qh, "quo")] });
+    add("rem", "Remainder", "Look for the part that is not in the rectangle.", { ask:askD("What is the remainder?", [[nu(r), Yes(`${r < 0 ? "a remainder of a polynomial can be negative" : "it is added on after the rectangle"}.`)], [r < 0 ? nu(-r) : "0", r < 0 ? "Its sign goes with it." : `Then ${dqr(D, Q, 0)} would be the whole of ${P_()}.`], [nu(cfAt(Q, 0)), `That is inside the bracket. It is part of the quotient.`], [nu(cfAt(D, 0)), "That is part of the divisor."]]), w:[recL("remainder", nu(r), "rem")] });
+    add("dvd", "Dividend", "The dividend is what is being divided.", { ask:askD("What is the dividend?", [[Ph, Yes(`it is the rectangle and what is left over, together.`)], [polH(R.M), `That is only the rectangle. The ${nu(r)} is missing.`], [Qh, "That is the quotient."], [Dh, "That is the divisor."]]), w:[recL("dividend", Ph, "dvd")] });
+    add("gen", "In general", "D for divisor, Q for quotient, R for remainder.", { dur:1300, say:`${EQ0(PX("P"))}<br>${EQ0(`= ${PX("D")}${PX("Q")} + ${PX("R")}`)}`, w:[{ h:EQ0(`${PX("P")} = ${PX("D")}${PX("Q")} + ${PX("R")}`), ans:true }] });
+    if(set.what){
+      add("why", "Why does it stop there?", "With numbers, the remainder is less than the divisor.", { ask:askD(`Why can’t ${Dh} go into ${nu(r)}?`, [[`${nu(r)} has no x in it`, Yes(`${terH(D[1], 1)} times anything here would have an x. So we stop when what is left has a lower degree than the divisor.`)], [`${nu(r)} is a small number`, `Even 1000 would be left over. It has no x in it.`], ["The answer has to stop somewhere", `We stop when what is left has a lower degree than ${Dh}.`]]), w:[SENT("The remainder has a lower degree than the divisor.", { gate:"why" })] });
+      add("swap", "Turn the rectangle on its side", `${EQ0("159 = 12 × 13 + 3")} also says that ${EQ0("159 ÷ 13")} is 12, remainder 3.`, { ask:askD(`Divide ${P_()} by ${Qh}. What is the quotient?`, [[Dh, Yes(`the sides have changed places. The remainder is still ${nu(r)}.`)], [Qh, "That is what we divide by now."], [nu(r), "That is still the remainder."]]) });
+    }
+    if(set.chk) addChk(add, P, D, Q, r);
+    add("live", "Explore", "Click a number to change it.", liveD());
+  }
+  /* Spicy: the dividend or the divisor is missing */
+  function stepsBack(add, q, R, set){
+    const { P, D, Q, r, M } = R, Dh = polH(D), Qh = polH(Q), fp = q.find === "P";
+    if(fp){
+      const s = linP(1, M, -1, linP(2, [cfAt(M, 0)], 0, [0]));
+      add("mul", "The rectangle first", "Multiply the divisor and the quotient.", { ask:askD(`What is ${dqr(D, Q, 0)}?`, [[polH(M), Yes(`each part of one side times each part of the other.`)], [polH(s), "Check the sign of the last term."], [polH(trimP([...Array(degP(M)).fill(0), M[degP(M)]].map((v, i) => i ? v : M[0]))), "The middle terms are missing."], [polH(linP(1, M, 1, [0, 1])), "Look along each diagonal again."]]), w:[{ h:EQ0(`${brH(D)}${brQ(Q)}`), gate:"mul" }, { h:EQ0(`= ${polH(M)}`), gate:"mul" }] });
+      add("off", "Then what was left over", `${EQ0(`${PX("P")} = ${PX("D")}${PX("Q")} + ${PX("R")}`)}, and the remainder is ${nu(r)}.`, { ask:askD(`What is ${P_()}?`, [[polH(P), Yes(`${EQ0(`${nu(cfAt(M, 0))} ${r < 0 ? MINUS : "+"} ${nu(Math.abs(r))} = ${nu(cfAt(P, 0))}`)}. Only the constant term changes.`)], [polH(linP(1, M, -1, [r])), r < 0 ? `The remainder is ${nu(r)}, so it is taken away.` : "Add what was left over."], [polH(M), "That is only the rectangle."]]), w:[{ h:defH("P", polH(P)), ans:true, gate:"off" }] });
+    } else {
+      add("off", "Take off what was left over", `The rectangle is ${P_()} without the ${nu(r)}.`, { ask:askD("What is the area of the rectangle?", [[polH(M), Yes(`${EQ0(`${nu(cfAt(P, 0))} ${r < 0 ? "+" : MINUS} ${nu(Math.abs(r))} = ${nu(cfAt(M, 0))}`)}. The remainder isn’t part of it.`)], [polH(P), `That still has the ${nu(r)} that was left over.`], [polH(linP(1, P, 1, [r])), "Take it away, don’t add it."]]), w:[{ h:EQ0(`${PX("P")} ${r < 0 ? "+" : MINUS} ${nu(Math.abs(r))} = ${polH(M)}`), gate:"off" }] });
+      add("mul", "Now one side is missing", `${EQ0(`${PX("D")} × ${brQ(Q)} = ${polH(M)}`)}`, { ask:askD(`What is ${P_("D")}?`, [[Dh, Yes(`${EQ0(`${brH(D)}${brQ(Q)} = ${polH(M)}`)}.`)], [polH([-cfAt(D, 0), D[1]]), `Then the constant term would be ${nu(-cfAt(D, 0) * cfAt(Q, 0))}.`], [polH([cfAt(D, 0) + 1, D[1]]), "Multiply it out to check."]]), w:[{ h:defH("D", Dh), ans:true, gate:"mul" }] });
+    }
+    if(set.chk) addChk(add, P, D, Q, r);
+    add("live", "Explore", "Click a number to change it.", liveD());
+  }
+
+  /* ---------------- tab 2: divide a polynomial ---------------- */
+  function stepsDiv(add, q, R, set){
+    const { P, D } = q, { v, r, d, gap } = R, Q = v.q, L = D[1], b = cfAt(D, 0), Dh = polH(D), N = v.rounds.length, xD = terH(L, 1); let w = set.ld ? [{ h:ldNow(P, D, v) }] : [];
+    const W = L2 => { const z = w.concat(L2 || []); w = []; return z; };
+    if(gap != null) add("miss", "A column for every power", `One side of the rectangle is ${Dh}, and its area is ${P_()}.`, { ask:askD(`${P_()} has no ${gap ? powH(gap) : "constant"} term. What goes in its column?`, [["0", Yes("it keeps the place, as the 0 in 305 does.")], ["Nothing: leave it out", `Then the ${gap ? EQ0(powH(gap)) : "ones"} that we make would have nowhere to go.`], ["1", `Then ${P_()} would have ${gap ? `an ${EQ0(powH(gap))}` : "a 1"} in it.`]]), w:W() });
+    v.rounds.forEach((z, i) => {
+      const n = z.n, t = z.t, lc = cfAt(z.was, n + 1), LT = terH(lc, n + 1), T = terH(t, n), under = b * t, orig = cfAt(P, n + 1) / L;
+      add("q" + n, i === 0 ? "Start with the highest power" : n === 0 ? "And once more" : "Do the same again", lc ? `The ${i ? "next" : "first"} piece has to be ${LT}.` : `There is no ${EQ0(powH(n + 1))} left to make.`, { ask:askD(lc ? `${xD} times what is ${LT}?` : "What goes on top?", lc ? [[T, Yes(`${EQ0(`${xD} × ${terN(t, n)} = ${LT}`)}.${b ? ` Under it, ${EQ0(`${nu(b)} × ${terN(t, n)} = ${terH(under, n)}`)}.` : ""}`)], i && Math.abs(orig - t) > 1e-9 ? [terH(r6(orig), n), cfAt(P, n + 1) ? `That goes with ${terH(cfAt(P, n + 1), n + 1)}. What is still to make is ${LT}.` : `Then no ${EQ0(powH(n + 1))} would be made. There is ${LT} still to make.`] : null, L !== 1 ? [terH(lc, n), `${EQ0(`${xD} × ${terN(lc, n)} = ${terH(r6(L * lc), n + 1)}`)}.`] : null, [LT, `${EQ0(`${xD} × ${terN(lc, n + 1)}`)} is ${terH(r6(L * lc), n + 2)}. The power is too high.`], [terH(-t, n), `${EQ0(`${xD} × ${terN(-t, n)} = ${terH(r6(-lc), n + 1)}`)}. Check the sign.`]] : [["0", Yes("there are none to make, so there are none on top.")], [terH(1, n), `${EQ0(`${xD} × ${terH(1, n)}`)} would make ${terH(L, n + 1)}.`], [terH(b || 2, n), `${EQ0(`${xD} × ${terN(b || 2, n)}`)} would make ${terH(r6(L * (b || 2)), n + 1)}.`]], { ms:1500 }), w:W() });
+      const need = cfAt(z.was, n), left = r6(need - under), nt = n ? EQ0(powH(n)) : "";
+      if(z.t || !n) add("s" + n, n ? "What is still to make?" : "What is left over?", !z.t ? `We need ${terH(need, n)}, and the grid has none of it.` : need ? `We need ${terH(need, n)}. The grid has ${terH(under, n)} already.` : `We need no ${n ? nt : "ones"}. The grid has ${terH(under, n)}.`, { ask:askD(n ? `How much ${nt} is still to make?` : "How much is left over?", [[terH(left, n), Yes(`${EQ0(`${terH(need, n)} ${MINUS} ${terN(under, n)} = ${terH(left, n)}`)}.${n ? "" : left ? ` It has no x in it, so ${Dh} can’t go into it.` : ` ${Dh} goes in exactly.`}`)], [terH(r6(need + under), n), `That is ${EQ0(`${terH(need, n)} + ${terN(under, n)}`)}. Take away what is made already.`], [terH(need, n), `The grid has ${terH(under, n)} already.`], [terH(-left, n), `It is ${EQ0(`${terH(need, n)} ${MINUS} ${terN(under, n)}`)}, in that order.`], [terH(under, n), "That is what the grid has already."], [terH(left + 1, n), "Take away again."]]), w:W() });
+    });
+    const dq = dqr(D, Q, r); add("write", "Put it back together", `${EQ0(`${PX("P")} = ${PX("D")}${PX("Q")} + ${PX("R")}`)}: the rectangle, and what is left over.`, { ask:askD(`Which one is ${P_()}?`, r ? [[dq, Yes(`the divisor times the quotient, and the ${nu(r)} that was left over.`)], [dqr(D, Q, 0), `That is only the rectangle. The ${nu(r)} is missing.`], [dqr(D, Q, -r), `The remainder is ${nu(r)}.`]] : [[dq, Yes(`nothing was left over, so ${P_()} is the whole rectangle.`)], [dqr([-b, L], Q, 0), `The side we were given is ${Dh}.`], [dqr(D, linP(1, Q, 1, [1]), 0), "Look at the top of the grid."]]), w:[{ h:EQ0(polH(P)), gate:"write" }, { h:EQ0(`= ${brH(D)}${brQ(Q)}${plusR(r)}`), ans:true, gate:"write" }] });
+    if(set.chk) addChk(add, P, D, Q, r);
+    add("live", "Explore", "Click a number to change it.", liveD());
+  }
+  /* ---------------- a number put in, and its usual slips ---------------- */
+  /* choices for P(x): the right value, (−2)² taken as −4 (or 3² as 3 × 2), no constant term, a miscount */
+  function valL(c, x, more){
+    const r = valP(c, x), c0 = cfAt(c, 0), sl = r6(c.reduce((s, v, n) => s + v * (n < 2 ? Math.pow(x, n) : x < 0 && n % 2 === 0 ? -Math.pow(x, n) : x < 0 || !isInt(x) ? Math.pow(x, n) : n * x), 0)), e = [2, 3, 4].find(n => cfAt(c, n) && Math.abs(Math.pow(x, n) - n * x) > 1e-9) || 2, W = EQ0(terms(c).length > 1 ? `${wortH(c, x)} = ${nu(r)}` : `${putParts(c, x, true)} = ${nu(r)}`);
+    return [[nu(r), Yes(W + (more || "."))], Math.abs(sl - r) > 1e-9 ? [nu(sl), x < 0 ? `${EQ0(`(${nu(x)})<sup>2</sup> = ${nu(x * x)}`)}: two negatives make a positive.` : `${EQ0(`${nbp(x)}<sup>${e}</sup>`)} is ${EQ0(Array(e).fill(nu(x)).join(" × "))}, not ${EQ0(`${e} × ${nu(x)}`)}.`] : null, c0 ? [nu(r6(r - c0)), `Don’t forget the constant term, ${nu(c0)}.`] : null, r ? [nu(-r), "Check the signs."] : null, [nu(r6(r + 1)), "Add them up again."], [nu(r6(r - 2)), "Add them up again."]];
+  }
+  const valW = (c, x, g, o) => Object.assign({ h:EQ0(`${PX("P", nu(x))} = ${terms(c).length > 1 ? wortH(c, x) : putParts(c, x, true)} = ${nu(valP(c, x))}`), gate:g }, o || {});
+
+  /* ---------------- tab 3: make a side 0 ---------------- */
+  function stepsZero(add, q, R, set){
+    const { P, D, E, Q, r, a, b, x0 } = R, Dh = polH(D), Eh = polH(E), dv = valP(D, x0), qv = valP(Q, x0), p0 = valP(P, x0), Qa = valP(Q, a), one = D[1] === 1, sR = r < 0 ? MINUS : "+", rA = nu(Math.abs(r));
+    add("at", "Put a number in", `The rectangle and what is left over make ${P_()}, whatever x is.`, { ask:askD(`${xE(x0)}. What is ${PA(x0)}?`, [[nu(p0), Yes(`${EQ0(`${nN(dv)} × ${nN(qv)} ${sR} ${rA} = ${nu(p0)}`)}.`)], [nu(dv * qv), `That is only the rectangle. The ${nu(r)} is ${r < 0 ? "taken away" : "added on"} too.`], [nu(r6(dv * qv - r)), r < 0 ? `The remainder is ${nu(r)}, so it is taken away.` : `The ${nu(r)} is added on, not taken away.`], [nu(dv + qv + r), `The sides of a rectangle are multiplied.`]]), w:[{ h:isDQ(P, D, Q, r) }, { h:EQ0(`${PX("P", nu(x0))} = ${nN(dv)} × ${nN(qv)} ${sR} ${rA} = ${nu(p0)}`), gate:"at" }] });
+    add("side", "Make a side 0", "Slide x until the rectangle has gone.", { ask:askD(`Which x makes the side ${Dh} equal to 0?`, [[nu(a), Yes(`${EQ0(`${one ? wortH(D, a) : putParts(D, a, true)} = 0`)}. A rectangle with a side of 0 has no area.`)], [nu(-a), `Then ${Dh} is ${nu(valP(D, -a))}.`], one ? null : [nu(-cfAt(D, 0)), `Then ${Dh} is ${nu(valP(D, -cfAt(D, 0)))}.`], ["0", `Then ${Dh} is ${nu(cfAt(D, 0))}.`], ["1", `Then ${Dh} is ${nu(valP(D, 1))}.`], ["−1", `Then ${Dh} is ${nu(valP(D, -1))}.`]], { ms:2600 }) });
+    add("remz", "What is left?", "The rectangle has gone.", { ask:askD(`So what is ${PA(a)}?`, [[nu(r), Yes(`${EQ0(`0 × ${nN(Qa)} ${sR} ${rA} = ${nu(r)}`)}. Only what was left over is still there.`)], ["0", `The rectangle is 0, but the ${nu(r)} is still there.`], [nu(r6(Qa + r)), `${EQ0(`0 × ${nN(Qa)}`)} is 0, not ${nu(Qa)}.`], [nu(a), "That is the number that went in."]]), w:[{ h:EQ0(`${PX("P", nu(a))} = 0 × ${nN(Qa)} ${sR} ${rA} = ${nu(r)}`), gate:"remz" }] });
+    if(set.what) add("ver", "Check it the long way", `Put ${nu(a)} into ${EQ0(polH(P))} itself.`, { ask:askD(`What is ${EQ0(putParts(P, a, true))}?`, valL(P, a, `. It is the remainder again.`)), w:[valW(P, a, "ver")] });
+    const A = LV("a"), B = LV("b");
+    if(set.what) add("gen", "Does it always work?", `${EQ0(`${PX("P")} = ${one ? `(${X_} ${MINUS} ${A})` : `(${A}${X_} ${MINUS} ${B})`}${PX("Q")} + ${LV("R")}`)}, whatever ${P_("Q")} is.`, { ask:one ? askD(`Divide ${P_()} by ${EQ0(`${X_} ${MINUS} ${A}`)}. What is the remainder?`, [[EQ0(PX("P", A)), Yes(`when x is ${A}, the side ${EQ0(`${X_} ${MINUS} ${A}`)} is 0, so only the remainder is left.`)], [EQ0(PX("P", `${MINUS}${A}`)), `${EQ0(`${X_} ${MINUS} ${A}`)} is 0 when x is ${A}, not ${EQ0(`${MINUS}${A}`)}.`], [EQ0(PX("P", 0)), "That is only the constant term."]]) : askD(`Divide ${P_()} by ${EQ0(`${A}${X_} ${MINUS} ${B}`)}. What is the remainder?`, [[EQ0(PX("P", FR(B, A))), Yes(`${EQ0(`${A}${X_} ${MINUS} ${B}`)} is 0 when x is ${EQ0(FR(B, A))}. Then only the remainder is left.`)], [EQ0(PX("P", B)), `Then ${EQ0(`${A}${X_} ${MINUS} ${B}`)} is ${EQ0(`${A}${B} ${MINUS} ${B}`)}, not 0.`], [EQ0(PX("P", FR(A, B))), `Solve ${EQ0(`${A}${X_} ${MINUS} ${B} = 0`)}.`]]), w:[SENT(`<b>Remainder theorem.</b> Divide ${P_()} by ${EQ0(one ? `${X_} ${MINUS} ${A}` : `${A}${X_} ${MINUS} ${B}`)} and the remainder is ${EQ0(PX("P", one ? A : FR(B, A)))}.`, { gate:"gen" })] });
+    add("use1", "A new divisor", `Divide the same ${P_()} by ${Eh}. There is no need to divide.`, { ask:askD(`Which value is the remainder?`, [[PA(b), Yes(`${Eh} is 0 when x is ${nu(b)}.`)], [PA(-b), `At ${xE(-b)}, ${Eh} is ${nu(valP(E, -b))}, not 0.`], [PA(isInt(b) ? 0 : z0(-cfAt(E, 0))), `At ${xE(isInt(b) ? 0 : z0(-cfAt(E, 0)))}, ${Eh} is ${nu(valP(E, isInt(b) ? 0 : z0(-cfAt(E, 0))))}, not 0.`]], { ms:1800 }) });
+    add("use2", "Work it out", `Put ${nu(b)} in for every x.`, { ask:askD(`What is ${PA(b)}?`, valL(P, b, `. That is the remainder when ${P_()} is divided by ${Eh}.`)), w:[valW(P, b, "use2", { ans:true })] });
+    add("live", "Explore", "Slide x. Change what you divide by.", liveD());
+  }
+
+  /* ---------------- a coefficient is missing: k ---------------- */
+  const K_ = LV("k"), unkH = q => powsOf(q.P.length - 1).filter(n => n === q.k || cfAt(q.P, n)).map((n, i) => n === q.k ? (i ? " + " : "") + K_ + (n ? powH(n) : "") : signHO(q.P[n], !i) + terB(q.P[n], n, 1)).join("");
+  function eqK(c, k, x, r, o){ o = o || {}; return EQ0(powsOf(c.length - 1).filter(n => n === k || cfAt(c, n)).map((n, i) => { const w = r6(Math.pow(x, n)); if(n === k){ const z = o.lone ? 1 : w; return signHO(z, !i) + (Math.abs(z) === 1 ? "" : nu(Math.abs(z))) + K_; } const z = r6(c[n] * w); return signHO(z, !i) + nu(Math.abs(z)); }).join("") + ` = ${nu(r)}`); }
+  function stepsUnk(add, q, R, set){
+    const c = q.P, k = q.k, { a, r, D } = R, x = a, Dh = polH(D), w = r6(Math.pow(x, k)), rest = r6(r - c[k] * w), v = c[k], f = q.tab === 4, xs = `${EQ0(PX("P", nu(x)))}`;
+    add("val", f ? "What does a factor tell us?" : "What does the remainder tell us?", `${Dh} is 0 when x is ${nu(x)}.`, { ask:askD(f ? `${Dh} is a factor of ${P_()}. What does that say?` : `Divided by ${Dh}, the remainder is ${nu(r)}. What does that say?`, [[EQ0(`${PX("P", nu(x))} = ${nu(r)}`), Yes(f ? `a factor leaves no remainder, and the remainder is ${xs}.` : `the remainder is ${xs}.`)], [EQ0(`${PX("P", nu(-x))} = ${nu(r)}`), `At ${xE(-x)}, ${Dh} is ${nu(valP(D, -x))}, not 0.`], f ? [EQ0(`${PX("P", 0)} = ${nu(x)}`), `${P_()} is 0 when x is ${nu(x)}, not the other way round.`] : [EQ0(`${PX("P", nu(r))} = ${nu(x)}`), `${nu(x)} goes in, and ${nu(r)} comes out.`]]), w:[{ h:EQ0(`${PX("P", nu(x))} = ${nu(r)}`), gate:"val" }] });
+    add("eq", `Put ${nu(x)} in`, "Write what each column is worth.", { ask:askD("Which equation is it?", [[eqK(c, k, x, r), Yes(`${K_} is multiplied by ${EQ0(`${k > 1 ? `${nbp(x)}<sup>${k}</sup> = ` : ""}${nu(w)}`)}.`)], [Math.abs(w) !== 1 ? eqK(c, k, x, r, { lone:true }) : eqK(c.map((z, i) => i === k ? z : i % 2 ? -z : z), k, x, r), Math.abs(w) !== 1 ? `${K_} is multiplied by ${EQ0(k > 1 ? `${nbp(x)}<sup>${k}</sup>` : nu(x))}.` : `Check the signs: ${EQ0(`(${nu(x)})<sup>3</sup> = ${nu(Math.pow(x, 3))}`)}.`], [eqK(c, k, x, r === x ? r6(x + 1) : x), `${nu(x)} is what goes in. ${nu(r)} is what comes out.`]]), w:[{ h:eqK(c, k, x, r), gate:"eq" }] });
+    const cw = Math.abs(w) === 1 ? (w < 0 ? MINUS : "") : nu(w), kv = r6(r - rest);
+    add("sol", `Find ${K_}`, "Solve it as you solve any equation.", { ask:askD(`What is ${K_}?`, [[cfT(v), Yes(rest ? `${EQ0(`${cw}${K_} = ${nu(r)} ${rest < 0 ? "+" : MINUS} ${nu(Math.abs(rest))} = ${nu(kv)}`)}.` : `${EQ0(`${cw}${K_} = ${nu(kv)}`)}.`)], [cfT(-v || 1), "Check the sign."], [cfT(kv) === cfT(v) ? cfT(r6(r + rest)) : cfT(kv), Math.abs(w) === 1 ? "Take the other numbers to the right-hand side with care." : isInt(w) ? `That is ${EQ0(`${cw}${K_}`)}. Divide by ${nu(w)}.` : `That is ${EQ0(`${cw}${K_}`)}. Multiply by ${nu(r6(1 / w))}.`], [cfT(v + 1), "Put it back in and check."]]), w:[{ h:EQ0(`${K_} = ${cfT(v)}`), ans:!f, gate:"sol" }] });
+    if(f){ add("div", "Divide by it", `Now ${EQ0(`${PX("P")} = ${polH(c)}`)}.`, divAsk(q, R, set)); facTail(add, q, R, set); }
+    else add("chkk", "Put it back in", "Check that it gives the right remainder.", { dur:1500, say:`${EQ0(`${PX("P", nu(x))} = ${wortH(c, x)} = ${nu(r)}`)}&nbsp;✓`, w:[{ h:defH("P", polH(c)) }] });
+    add("live", "Explore", f ? "Click a number to test it." : "Slide x. Change what you divide by.", liveD());
+  }
+  /* two coefficients are missing: a and b, from two remainders */
+  const A_ = LV("a"), B_ = LV("b"), twoH = q => powsOf(q.P.length - 1).filter(n => q.two.includes(n) || cfAt(q.P, n)).map((n, i) => { const j = q.two.indexOf(n); return j >= 0 ? (i ? " + " : "") + [A_, B_][j] + (n ? powH(n) : "") : signHO(q.P[n], !i) + terB(q.P[n], n, 1); }).join("");
+  const linAB = (p, s, r) => EQ0(`${Math.abs(p) === 1 ? (p < 0 ? MINUS : "") : nu(p)}${A_} ${s < 0 ? MINUS : "+"} ${Math.abs(s) === 1 ? "" : nu(Math.abs(s))}${B_} = ${nu(r)}`);
+  function stepsTwo(add, q, R, set){
+    const c = q.P, [i, j] = q.two, { a, b, r, s, D, E } = R, eq = (x, v) => { const p = r6(Math.pow(x, i)), t = r6(Math.pow(x, j)), k = r6(c.reduce((z, u, n) => z + (n === i || n === j ? 0 : u * Math.pow(x, n)), 0)); return { p, t, k, r:r6(v - k), v }; }, e1 = eq(a, r), e2 = eq(b, s);
+    const long = (x, v) => EQ0(powsOf(c.length - 1).filter(n => n === i || n === j || cfAt(c, n)).map((n, m) => { const w = r6(Math.pow(x, n)), L = n === i ? A_ : n === j ? B_ : ""; if(L) return signHO(w, !m) + (Math.abs(w) === 1 ? "" : nu(Math.abs(w))) + L; const z = r6(c[n] * w); return signHO(z, !m) + nu(Math.abs(z)); }).join("") + ` = ${nu(v)}`);
+    const say2 = (x, r, y, s) => EQ0(`${PX("P", nu(x))} = ${nu(r)}`) + " and " + EQ0(`${PX("P", nu(y))} = ${nu(s)}`);
+    add("val", "What do the remainders tell us?", `${polH(D)} is 0 when x is ${nu(a)}, and ${polH(E)} is 0 when x is ${nu(b)}.`, { ask:askD("What do the two remainders say?", [[say2(a, r, b, s), Yes("each remainder is the value at the x that makes the side 0.")], [say2(-a, r, -b, s), `${polH(D)} is 0 when x is ${nu(a)}.`], [say2(r, a, s, b), `${nu(a)} goes in, and ${nu(r)} comes out.`]]), w:[{ h:EQ0(`${PX("P", nu(a))} = ${nu(r)}`), gate:"val" }, { h:EQ0(`${PX("P", nu(b))} = ${nu(s)}`), gate:"val" }] });
+    const ask1 = (x, e) => { const O = [[linAB(e.p, e.t, e.r), Yes(`${long(x, e.v)}, and ${EQ0(`${nu(e.v)} ${e.k < 0 ? "+" : MINUS} ${nu(Math.abs(e.k))} = ${nu(e.r)}`)}.`)], [linAB(e.p, e.t, e.v), `The other terms are worth ${nu(e.k)}. Take that from both sides.`]]; if(x < 0) O.push([linAB(-e.p, e.t, e.r), `${EQ0(`(${nu(x)})<sup>${i}</sup>`)} is ${nu(e.p)}.`]); O.push([linAB(e.p, e.t, r6(e.v + e.k)), `The other terms are worth ${nu(e.k)}. Take it away, don’t add it.`]); return askD(`Put ${nu(x)} in. Which equation is it?`, O); };
+    add("eq", "The first equation", `${EQ0(PX("P", nu(a)))} is ${nu(r)}.`, { ask:ask1(a, e1), w:[{ h:linAB(e1.p, e1.t, e1.r), gate:"eq" }] });
+    add("eq2", "The second equation", `${EQ0(PX("P", nu(b)))} is ${nu(s)}.`, { ask:ask1(b, e2), w:[{ h:linAB(e2.p, e2.t, e2.r), gate:"eq2" }] });
+    const va = c[i], vb = c[j], AB = (p, t) => `${EQ0(`${A_} = ${nu(p)}`)}, ${EQ0(`${B_} = ${nu(t)}`)}`, test = (p, t) => `Then ${EQ0(PX("P", nu(e1.p * p + e1.t * t === e1.r ? b : a)))} would be ${nu(e1.p * p + e1.t * t === e1.r ? e2.p * p + e2.t * t + e2.k : e1.p * p + e1.t * t + e1.k)}.`;
+    add("sol", "Solve them together", "Two unknowns, two equations.", { ask:askD(`What are ${A_} and ${B_}?`, [[AB(va, vb), Yes(`they fit both equations.`)], [AB(vb, va), test(vb, va)], [AB(va + 1, vb - 1), test(va + 1, vb - 1)]]), w:[{ h:EQ0(`${A_} = ${nu(va)}`), gate:"sol" }, { h:EQ0(`${B_} = ${nu(vb)}`), ans:true, gate:"sol" }] });
+    add("chkk", "Put them back in", "Check both remainders.", { dur:1500, say:`${EQ0(`${PX("P", nu(a))} = ${wortH(c, a)} = ${nu(r)}`)}&nbsp;✓<br>${EQ0(`${PX("P", nu(b))} = ${wortH(c, b)} = ${nu(s)}`)}&nbsp;✓`, w:[{ h:defH("P", polH(c)) }] });
+    add("live", "Explore", "Slide x. Change what you divide by.", liveD());
+  }
+
+  /* ---------------- tab 4: is it a factor? ---------------- */
+  const listC = L => { const m = [...new Set(L.map(Math.abs))]; return m.map(v => `±${v}`).join(", "); };
+  function whichAsk(P){
+    const c = cfAt(P, 0), C = candOf(P), n = Math.abs(c), all = listC(C), non = [2, 3, 4, 5, 7, 8].find(i => n % i), lead = P[degP(P)];
+    return askD("Which whole numbers are worth testing?", [[all, Yes(`the constant terms of the factors multiply to make ${nu(c)}, so each one divides ${n}.`)], [listC(C.filter(v => Math.abs(v) === n || Math.abs(v) === 1)), n > 1 && C.length > 4 ? `${n} has more factors than that.` : `${non} doesn’t divide ${n}.`], [listC(C.concat([non, -non]).sort((a, b) => Math.abs(a) - Math.abs(b))), `${non} doesn’t divide ${n}, so ${EQ0(`${X_} ${MINUS} ${non}`)} can’t be a factor.`], [C.filter(v => v > 0).join(", "), "A zero can be negative too."]]);
+  }
+  /* what the class has tested on this question: SEEN.find, SEEN.find2 */
+  let SEEN = { q:-1 };
+  const seenAt = id => { if(SEEN.q !== qKey) SEEN = { q:qKey }; return SEEN[id] || (SEEN[id] = { L:[], last:null }); };
+  const huntD = (id, f) => ({ hands:true, sideKey:id, side:() => huntCard(id), dur:900, w:[{ h:() => { const s = seenAt(id); return s.L.filter(a => valP(f().P, a) !== 0).slice(-3).concat([f().a]).map(a => EQ0(`${PX(id === "find" ? "P" : "Q", nu(a))} = ${nu(valP(f().P, a))}`)).join("<br>"); }, gate:id }] });
+  function divAsk(q, R, set, two){
+    const P = two ? R.Q : R.P, D = two ? R.D2 : R.D, v = two ? R.v2 : R.v, Q = v.q, a = two ? R.a2 : R.a, id = two ? "div2" : "div", f = two ? "Q" : "P", copy = trimP(P.slice(1)), opp = divP(P, sideAt(-a)).q, off = Q.map((z, i) => i === 0 ? -z : z);
+    return { ask:askD(`${EQ0(`${PX(f)} = ${brH(D)} × ?`)}<br>What is the other factor?`, [[polH(Q), Yes(`nothing is left over: ${EQ0(`${nu(cfAt(D, 0))} × ${nN(cfAt(Q, 0))} = ${nu(cfAt(P, 0))}`)} gives the constant term.`)], [polH(copy), `That copies the numbers of ${P_(f)}. Divide.`], [polH(opp), `That divides by ${polH(sideAt(-a))}.`], [polH(off), `Then the constant term would be ${nu(-cfAt(P, 0))}.`], [polH(linP(1, Q, 1, [0, 1])), "Multiply it out to check."]]), w:(set.ld ? [Object.assign({ h:ldAll(P, D, v), gate:id }, q.tab === 5 ? { until:two || R.a2 == null ? "all" : "find2" } : {})] : []).concat([{ h:EQ0(`${PX(f)} = ${brH(D)}${brQ(Q)}`), gate:id }]) };
+  }
+  /* the same in a card: it breaks only between two brackets */
+  const facS = R => R.F.length < 2 ? polH(R.F[0]) : R.F.map((f, i, L) => L.findIndex(z => sameP(z, f)) < i ? "" : `<span class="nw eqn sn">(${stay(polH(f))})${L.filter(z => sameP(z, f)).length > 1 ? `<sup>${L.filter(z => sameP(z, f)).length}</sup>` : ""}</span>`).join("<wbr>");
+  const fAll = R => { const m = []; R.F.forEach(f => { const i = m.find(z => sameP(z.f, f)); if(i) i.n++; else m.push({ f, n:1 }); }); return m.map(z => z.n > 1 ? `${brH(z.f).charAt(0) === "(" ? brH(z.f) : `(${polH(z.f)})`}<sup>${z.n}</sup>` : brH(z.f)).join(""); };
+  /* factorise what is left (a quadratic), and write the whole thing */
+  function restAsk(R){
+    const c = R.last, z = R.rest, [C, B, A] = c, h = polH(c);
+    if(z.kind === "two" || z.kind === "same"){
+      const f = z.F, mid = (p, q) => `Then the middle term would be ${terH(cfAt(mulP(p, q), 1), 1)}.`, neg = p => [-cfAt(p, 0), ...p.slice(1)], W = [[neg(f[0]), neg(f[1])]];
+      if(A === 1) [[1, C], [-1, -C], [2, C / 2], [-2, -C / 2]].filter(m => isInt(m[1])).forEach(m => W.push([[m[0], 1], [m[1], 1]])); else W.push([[f[0][0], f[1][1]], [f[1][0], f[0][1]]]);
+      W.push([neg(f[0]), f[1]], [f[0], neg(f[1])], [[1, 1], [C - 1, 1]]);
+      return askD(`Factorise ${h}.`, [[EQ0(f.map(brH).join("")), Yes(A === 1 ? `${EQ0(`${nN(cfAt(f[0], 0))} × ${nN(cfAt(f[1], 0))} = ${nu(C)}`)} and ${EQ0(`${nu(cfAt(f[0], 0))} ${cfAt(f[1], 0) < 0 ? MINUS : "+"} ${nu(Math.abs(cfAt(f[1], 0)))} = ${nu(B)}`)}.` : `multiply it out to check: the middle term is ${terH(B, 1)}.`)]].concat(W.filter(m => !sameP(mulP(m[0], m[1]), c)).map(m => [EQ0(m.map(brH).join("")), cfAt(mulP(m[0], m[1]), 0) !== C ? `Then the constant term would be ${nu(cfAt(mulP(m[0], m[1]), 0))}.` : mid(m[0], m[1])])));
+    }
+    return askD(`Can ${h} be factorised with whole numbers?`, [["No", Yes(`no two whole numbers multiply to make ${nu(A * C)} and add to make ${nu(B)}.`)], ["Yes", `Look for two whole numbers that multiply to make ${nu(A * C)} and add to make ${nu(B)}. There aren’t any.`]]);
+  }
+  function facTail(add, q, R, set){
+    if(R.rest) add("rest", "Factorise what is left", `Two numbers that multiply to make ${nu(R.last[0] * R.last[2])} and add to make ${nu(R.last[1])}.`, { ask:restAsk(R) });
+    add("full", "The whole factorisation", "Every factor, multiplied together.", { dur:1500, say:`${EQ0(PX("P") + " =")}<br>${facS(R)}`, w:[{ h:EQ0(`${PX("P")} = ${fAll(R)}`), ans:true }] });
+    if(set.chk){ const t = `${big(valP(R.P, 10))} = ${R.F.map(f => nb(valP(f, 10))).join(" × ")}`; add("chk", "Check with x = 10", "Any number will do.", { dur:1300, say:`${EQ0(t)}&nbsp;✓`, w:[{ h:EQ0(`${X_} = 10: ${t}`) }] }); }
+  }
+  function stepsFac(add, q, R, set){
+    const { P, a, D, cand } = R, z = q.t ? q.t[q.t.length - 1] : a, S0 = sideAt(q.t ? z : 2), s0 = zeroOf(S0);
+    if(set.what) add("need", "What makes a factor?", `${EQ0("12 = 3 × 4")}, with nothing left over. So 3 is a factor of 12.`, { ask:askD(`When is ${polH(S0)} a factor of ${P_()}?`, [[`When ${EQ0(`${PX("P", nu(s0))} = 0`)}`, Yes(`the remainder is ${EQ0(PX("P", nu(s0)))}, and a factor leaves no remainder.`)], [`When ${EQ0(`${PX("P", nu(-s0))} = 0`)}`, `${polH(S0)} is 0 when x is ${nu(s0)}, not ${nu(-s0)}.`], [`When ${EQ0(`${PX("P", 0)} = ${nu(s0)}`)}`, `${EQ0(PX("P", 0))} is only the constant term.`]]), w:[SENT(`<b>Factor theorem.</b> If ${EQ0(`${PX("P", LV("a"))} = 0`)}, then ${EQ0(`${X_} ${MINUS} ${LV("a")}`)} is a factor of ${P_()}.`, { gate:"need" })] });
+    if(q.t) q.t.forEach((t, i) => { const s = sideAt(t), v = valP(P, t); add("t" + i, `Test ${polH(s)}`, `At ${xE(t)}, the side ${polH(s)} is 0.`, { ask:askD(`What is ${PA(t)}?`, valL(P, t, v ? `. Not 0, so ${polH(s)} isn’t a factor.` : `. So ${polH(s)} is a factor.`)), w:[valW(P, t, "t" + i)] }); });
+    else { add("which", "Which numbers are worth testing?", `Look at the constant term, ${nu(cfAt(P, 0))}.`, { ask:whichAsk(P) }); add("find", "Test them", "Click a number. Stop when you get 0.", huntD("find", () => R_())); }
+    add("div", "Divide by it", `${P_()} ÷ ${brH(D)}. The remainder is 0.`, divAsk(q, R, set)); facTail(add, q, R, set);
+    add("live", "Explore", "Click a number to test it. Change the polynomial.", liveD());
+  }
+  const R_ = () => ({ P:S.R.P, a:S.R.a }), R2_ = () => ({ P:S.R.Q, a:S.R.a2 });
+
+  /* ---------------- tab 5: every zero ---------------- */
+  const zL = (L, w) => listAnd(L.map(v => nu(v))), numW = n => ["no", "one", "two", "three", "four"][n] || String(n);
+  /* the zeroes as words: −1, 2 and 3, or 1 and 1 ± √2 */
+  const zeroH = R => { const s = R.rest && R.rest.kind === "surd", L = (s ? [R.a].concat(R.a2 != null ? [R.a2] : []).filter((v, i, M) => M.indexOf(v) === i).sort((p, q) => p - q) : R.zs).map(v => nu(v)); if(s) L.push(surdB(R.rest)); return listAnd(L); };
+  function endSteps(add, q, R, set){
+    if(!set.what) return; const n = R.deg != null ? R.deg : degP(R.P), m = R.zs.length, W = ["", "", "two", "three", "four", "five"];
+    add("max", "Could there be more?", "Each zero gives one factor.", { ask:askD(`${P_()} has degree ${n}. Could it have ${W[n + 1]} zeroes?`, [[`No: ${W[n + 1]} factors would make ${EQ0(powH(n + 1))}`, Yes(`each zero uses up one factor, and degrees add. Degree ${n} has room for ${W[n]}.`)], ["Yes, if we test more numbers", `Each new zero would need a factor of its own, and the degree is only ${n}.`], ["Yes, if the numbers are big enough", `The size doesn’t matter. ${cap(W[n + 1])} factors would give degree ${n + 1}.`]]), w:[SENT(`A polynomial of degree ${LV("n")} has at most ${LV("n")} zeroes.`, { gate:"max" })] });
+    if(m < n){ const none = R.rest && R.rest.kind === "none", dbl = !none; add("few", "Why fewer?", `Degree ${n}, but only ${numW(m)} zero${m === 1 ? "" : "es"}.`, { ask:askD(`Why does it have only ${numW(m)}?`, dbl ? [["Two of the factors are the same", Yes(`${EQ0(fAll(R))}. One number makes both of them 0. It is a <b>double</b> zero.`)], ["We stopped too soon", "Every factor has been used."], ["One factor is never 0", `Every ${EQ0(`${X_} ${MINUS} ${LV("a")}`)} is 0 at one number.`]] : [[`${polH(R.last)} is never 0`, Yes(noneWhy(R.last))], ["We stopped too soon", "Every factor has been used."], ["Two of the factors are the same", `${EQ0(fAll(R))}: they are all different.`]]) }); }
+  }
+  const noneWhy = c => cfAt(c, 1) === 0 ? `${terH(c[2], 2)} is never less than 0, so ${polH(c)} is never less than ${nu(c[0])}.` : `${EQ0(`${LV("b")}<sup>2</sup> ${MINUS} 4${LV("a")}${LV("c")} = ${nu(c[1] * c[1] - 4 * c[0] * c[2])}`)}, and a square is never negative.`;
+  function stepsFact(add, q, R, set){
+    const F = R.F, a = q.F[0], D = F[0], neg = R.zs.map(v => -v).sort((x, y) => x - y), un = q.F.filter((v, i) => q.F.indexOf(v) !== i).length, lst = L => listAnd(L.map(nu));
+    add("one", "Make one factor 0", `A product is 0 when one of its factors is 0.`, { ask:askD(`Which x makes ${polH(D)} equal to 0?`, [[nu(a), Yes(`${EQ0(`${nu(a)} ${cfAt(D, 0) < 0 ? MINUS : "+"} ${nu(Math.abs(cfAt(D, 0)))} = 0`)}. Then the whole product is 0.`)], [nu(-a), `Then ${polH(D)} is ${nu(-2 * a)}.`], ["0", `Then ${polH(D)} is ${nu(-a)}.`]]), w:[{ h:EQ0(`${X_} = ${nu(a)}`), gate:"one" }] });
+    add("all", "Every solution", "Make each factor 0 in turn.", { ask:askD(`What are all the solutions of ${EQ0(`${fAll({ F })} = 0`)}?`, [[lst(R.zs), Yes(`each factor is 0 at one number.${un ? " Two of the factors are the same, so they share one." : ""}`)], [lst(neg), `Look again: ${polH(D)} is 0 when x is ${nu(a)}.`], [nu(a), "The other factors can be 0 too."], [lst([0, ...R.zs]), "At x = 0, no factor is 0."]]), w:[{ h:EQ0(`${X_} = `) + lst(R.zs), ans:true, gate:"all" }] });
+    if(set.what) add("deg", "What is its degree?", "Think of the leading term when it is multiplied out.", { ask:askD(`What is the degree of ${EQ0(fAll({ F }))}?`, [[String(F.length), Yes(`the leading term is ${EQ0(F.map(() => X_).join(" × ") + ` = ${powH(F.length)}`)}.`)], ["1", "Each factor has degree 1. When you multiply, the degrees add."], [String(F.length + 1), "Count the factors that have an x."], [String(F.length - 1), "Count every factor, even one that is there twice."]]) });
+    endSteps(add, q, Object.assign({ rest:null }, R), set);
+    add("live", "Explore", "Click a number to make it a zero. Click again to use it twice.", liveD());
+  }
+  function stepsSolve(add, q, R, set){
+    const { P, a, D, rest:z } = R, sh = firstShown(R.cand, a), n = R.deg;
+    if(q.tab5) add("find", "Find one zero", "A zero is a number that makes P(x) equal to 0.", { ask:askD(`Which of these is a zero of ${P_()}?`, [[nu(a), Yes(`${EQ0(`${PX("P", nu(a))} = 0`)}, so ${polH(D)} is a factor.`)]].concat(sh.filter(v => v !== a).slice(-2).map(v => [nu(v), `${EQ0(`${PX("P", nu(v))} = ${nu(valP(P, v))}`)}, not 0.`]), [[nu(cfAt(P, 0)), `That is ${EQ0(PX("P", 0))}: what comes out, not what goes in.`], [nu(-a), "Look for a value of 0."]])), w:[{ h:EQ0(`${PX("P", nu(a))} = 0`), gate:"find" }] });
+    else { if(degP(P) < 4 || set.what) add("which", "Which numbers are worth testing?", `Look at the constant term, ${nu(cfAt(P, 0))}.`, { ask:whichAsk(P) }); add("find", "Find one zero", "Click a number to test it. Stop when you get 0.", huntD("find", R_)); }
+    add("div", "Divide by it", `${polH(D)} is a factor. Divide, and what is left has a lower degree.`, divAsk(q, R, set));
+    if(R.a2 != null){ add("find2", "Find another zero", `Now test ${EQ0(`${PX("Q")} = ${polH(R.Q)}`)}.`, huntD("find2", R2_)); add("div2", "Divide again", `${polH(R.D2)} is a factor of ${P_("Q")}.`, divAsk(q, R, set, true)); }
+    if(z){
+      const h = polH(R.last), [C, B, A] = R.last, pr = L => listAnd(L.map(nu)), fz = () => `${EQ0(stay(h))} ${EQ0(`=&nbsp;${fAll({ F:z.F })}`)}`, disc = EQ0(`${LV("b")}<sup>2</sup> ${MINUS} 4${LV("a")}${LV("c")} = ${nu(z.k)}`), t = B === 0 ? -(Math.round(Math.sqrt(C / A)) || 1) : -C;
+      const O = {
+        two:() => [[pr(z.z), Yes(`${fz()}.`)], [pr(z.z.map(v => -v).sort((x, y) => x - y)), `${fz()}. Make each factor 0.`], [pr([B, C].sort((x, y) => x - y)), "Those are its coefficients."], ["Nowhere", "Try to factorise it."]],
+        same:() => [[`At ${nu(z.z[0])} only`, Yes(`${fz()}.`)], [`At ${nu(-z.z[0])} only`, `${fz()}. Make the factor 0.`], ["Nowhere", "Try to factorise it."]],
+        none:() => [["Nowhere", Yes(noneWhy(R.last))], [`At ${nu(t)}`, `At ${xE(t)} it is ${nu(valP(R.last, t))}.`], ["At 0", `At ${xE(0)} it is ${nu(C)}.`]],
+        surd:() => [[surdB(z), Yes(`the quadratic formula gives it: ${disc}, which is positive.`)], [surdB(Object.assign({}, z, { p:-z.p, o:z.p ? z.o : z.o + 1 })), z.p ? `The formula starts with ${EQ0(`${MINUS}${LV("b")}`)}, and ${EQ0(`${LV("b")} = ${nu(B)}`)}.` : "Check the root."], ["Nowhere", `${disc}. That is positive, so there are two.`]]
+      };
+      add("rest", "Finish with a quadratic", z.kind === "two" || z.kind === "same" ? "Factorise it." : "It won’t factorise with whole numbers. Can it still be 0?", { ask:askD(`Where is ${h} equal to 0?`, O[z.kind]()) });
+    }
+    const ok = zeroH(R), ot = R.rest ? (z.kind === "none" ? null : z.kind === "surd" ? surdB(z) : listAnd(z.z.filter((v, i, L) => L.indexOf(v) === i).map(nu))) : null, flip = !z || z.kind !== "surd" ? listAnd(R.zs.map(v => -v).sort((x, y) => x - y).map(nu)) : listAnd([nu(-a), surdB(z)]);
+    add("all", "Every solution", `${EQ0(`${fAll(R)} = 0`)}`, { ask:askD(`Solve ${EQ0(`${PX("P")} = 0`)}.`, [[EQ0(`${X_} = `) + ok, Yes(z && z.kind === "none" ? `the other factor is never 0.` : z && z.kind === "surd" ? `the first factor gives ${nu(a)}, and the quadratic gives the other two.` : `each factor gives one solution${R.zs.length < n ? ", and two of the factors are the same" : ""}.`)], ot && ot !== ok ? [EQ0(`${X_} = `) + ot, `Don’t forget ${R.a2 != null ? "the ones" : "the one"} we found first.`] : null, flip !== ok ? [EQ0(`${X_} = `) + flip, `Look at the signs: ${polH(D)} is 0 when x is ${nu(a)}.`] : null, z && z.kind === "none" ? [EQ0(`${X_} = `) + listAnd(R.zs.concat([[cfAt(R.last, 0), -cfAt(R.last, 0), 0].find(v => !R.zs.includes(v))]).sort((x, y) => x - y).map(nu)), `${polH(R.last)} is never 0.`] : null, R.zs.length > 1 ? [EQ0(`${X_} = `) + nu(a) + " only", "The other factors can be 0 too."] : [EQ0(`${X_} = `) + listAnd([-Math.abs(a), Math.abs(a)].map(nu)), `At ${xE(-a)}, ${P_()} is ${nu(valP(P, -a))}.`], [EQ0(`${X_} = `) + nu(cfAt(P, 0)), `That is ${EQ0(PX("P", 0))}: what comes out, not what goes in.`]]), w:(z && (z.kind === "none" || z.kind === "surd") ? [] : [{ h:EQ0(`${PX("P")} = ${fAll(R)}`), gate:"all" }]).concat([{ h:EQ0(`${X_} = `) + ok, ans:true, gate:"all" }]) });
+    endSteps(add, q, R, set);
+    add("live", "Explore", "Click a number to make it a zero. Click again to use it twice.", liveD());
+  }
+  /* the numbers that have been tested by the time a zero turns up */
+  const firstShown = (C, a) => C.slice(0, C.indexOf(a) + 1);
+
+  /* =====================================================================
+     THE PICTURES (colours by power: relate/polypic.js). Pink is what is not known yet
+     ===================================================================== */
+  const isEnd = k => isLive(k) && ST[k].sideKey === "live";   // Explore, and not a step where the class tests numbers
+  const uiT = (sp, k, x, yc, h, fs, o) => txc(sp, k, x, yc, h, fs, Object.assign({ cls:"ui", c:COL.muted }, o || {}));
+  const hatch = (id, c) => `<defs><pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fdf2f8"/><path d="M0 0v9" stroke="${c}" stroke-width="2.4" stroke-opacity=".45"/></pattern></defs>`;
+  /* the piece that is left over, on its own */
+  function overS(sp, x, y, w, h, t, o){ o = o || {}; const nil = t === "0"; sp.push(rawS("ov" + (o.k || ""), rect(x, y, w, h, 6, o.q ? "#fdf2f8" : nil ? "#fff" : PF[0], o.q ? CB : nil ? COL.faint : PC[0], 2.4, o.q || nil ? ` stroke-dasharray="7 5"` : ""), { z:2, o:o.o })); txc(sp, "ovT" + (o.k || ""), x + w / 2, y + h / 2, t, fitF(t, w * .84, Math.min(h * .56, G.u * 1.6)), { c:o.q ? CB : nil ? COL.muted : PC[0], o:o.o }); if(o.n) uiT(sp, "ovN" + (o.k || ""), x + w / 2, y + h + G.u * .85, o.n, fitF(o.n, w * 1.5, G.u * .82, "ui"), { o:o.no == null ? o.o : o.no }); }
+
+  /* ---------------- tab 1: a number, in columns ---------------- */
+  function scNum(sp, k){
+    const u = G.u, live = isEnd(k), L = live ? needLive() : null, q = live ? { N:L.N, d:L.d } : S.q, R = live ? derive({ kind:"num", N:L.N, d:L.d }) : S.R, { n, r, T, o, b, t10 } = R, d = q.d, B = boxNow(k), card = G.card;
+    const tT = live || card || !T ? 1 : rv(k, "tens"), tO = live ? 1 : card ? 0 : IDX.ones == null ? tT : rv(k, "ones"), tL = live ? 1 : card ? 0 : rv(k, "left"), tN = live || card ? 0 : rv(k, "name"), tX = live || card ? 0 : rv(k, "x");
+    const lab = u * (card ? 2.4 : 5), top = u * (card ? 2 : 3.6), right = r || !live ? Math.min(u * 6, B.w * .2) : u * 1.5, foot = card ? 0 : u * 3.4, s = Math.min((B.w - lab - right) / Math.max(n, 1), (B.h - top - foot) / d, u * 2.6), W = n * s, H = d * s, x0 = B.x + (B.w - W - lab - right) / 2 + lab, y0 = B.y + top + Math.max(0, (B.h - top - foot - H) / 2), hT = t10 * s, wT = T * s;
+    const grid = (X, Y, w, h, c) => { if(s < 4.5) return ""; let p = ""; for(let i = s; i < w - .5; i += s) p += `M${f1(X + i)} ${f1(Y)}v${f1(h)}`; for(let i = s; i < h - .5; i += s) p += `M${f1(X)} ${f1(Y + i)}h${f1(w)}`; return p ? `<path d="${p}" stroke="${c}" stroke-width=".8" stroke-opacity=".4" fill="none"/>` : ""; };
+    const block = (key, X, Y, w, h, pw, t) => { if(w < .5 || h < .5 || t <= 0) return; sp.push(rawS(key, rect(X, Y, w, h, 2, PF[pw], PC[pw], 1.8) + grid(X, Y, w, h, PC[pw]), { z:1, o:t })); };
+    /* the tens columns arrive from the left; the single columns one at a time */
+    sp.push(rawS("fr", rect(x0, y0, W, H, 3, "none", COL.faint, 1.6, ` stroke-dasharray="6 5"`), { z:0, o:tO >= 1 || !T && !o ? 0 : 1 }));
+    if(T && tT > 0){ const w = Math.max(s, Math.round(T * tT) * s); block("b2", x0, y0, w, hT, 2, 1); block("b1", x0, y0 + hT, w, H - hT, 1, 1); }
+    if(o && tO > 0){ const w = Math.max(1, Math.round(o * tO)) * s; block("c1", x0 + wT, y0, w, hT, 1, 1); block("c0", x0 + wT, y0 + hT, w, H - hT, 0, 1); }
+    /* what each part is worth */
+    const cell = (key, cx, cy, w, h, v, xt, pw, t) => { if(t <= 0 || !v) return; const f = tt => Math.min(fitF(tt, w * .8, u * 1.3), h * .62); [[big(v), t * (1 - tX), ""], [xt, t * tX, "x"]].forEach(([tt, oo, z]) => { const fs = f(tt); if(oo > 0 && fs > 8) txc(sp, key + z, cx, cy, tt, fs, { c:PC[pw], o:oo, halo:true }); }); };
+    if(!card){ const xt = (c, p) => terT(c, p); cell("v2", x0 + wT / 2, y0 + hT / 2, wT, hT, T * t10, xt(T / 10, 2), 2, tT); cell("v1", x0 + wT / 2, y0 + (H + hT) / 2, wT, H - hT, T * b, xt(T / 10 * b, 1), 1, tT); cell("w1", x0 + wT + o * s / 2, y0 + hT / 2, o * s, hT, o * t10, xt(o, 1), 1, tO); cell("w0", x0 + wT + o * s / 2, y0 + (H + hT) / 2, o * s, H - hT, o * b, String(o * b), 0, tO); }
+    /* the sides: whole, and split into tens and ones */
+    const two = (key, x, y, a, c, fs, op) => { if(tX < 1) txc(sp, key, x, y, a, fs, { c, o:op * (1 - tX) }); if(tX > 0) txc(sp, key + "x", x, y, c === PC[1] ? c && (key === "lt" ? "~x~" : terT(T / 10, 1)) : a, fs, { c, o:op * tX }); };
+    if(card){ txc(sp, "lW", x0 - lab / 2, y0 + H / 2, String(d), u * 1.4, { c:COL.ink }); txc(sp, "tW", x0 + W / 2, y0 - top * .45, "?", u * 1.4, { c:CB }); return; }
+    const fs1 = Math.min(u * 1.15, 24), wd = live || tX <= 0 ? String(d) : null, big1 = u * 1.45;
+    if(b && t10) { two("lt", x0 - u * .95, y0 + hT / 2, String(t10), PC[1], fs1, 1); two("lo", x0 - u * .95, y0 + (H + hT) / 2, String(b), PC[0], Math.min(fs1, Math.max(9, (H - hT) * .9)), 1); }
+    txc(sp, "lW", x0 - lab * .66, y0 + H / 2, tX > .5 ? polT(R.Dx) : String(d), fitF(tX > .5 ? polT(R.Dx) : String(d), lab * .6, big1), { c:COL.ink });
+    if(T && tT > 0) two("tt", x0 + wT / 2, y0 - u * .85, String(T), PC[1], fs1, tT); if(o && tO > 0) two("to", x0 + wT + o * s / 2, y0 - u * .85, String(o), PC[0], fs1, tO);
+    const tq = tL > 0 || tO > 0 && IDX.left == null, qt = tX > .5 && R.xok ? polT(R.Qx) : String(n); if(live || tO > 0) txc(sp, "tW", x0 + W / 2, y0 - top * .72, qt, big1, { c:COL.ink, o:live ? 1 : tO });
+    /* what won't fit: the start of a column that can't be finished */
+    const X1 = x0 + W + u * 1.4; if(tL > 0 && r){ sp.push(rawS("lo2", rect(X1, y0, s, H, 2, "none", CB, 1.8, ` stroke-dasharray="6 5"`) + Array.from({ length:r }, (_, i) => rect(X1, y0 + H - (i + 1) * s, s, s, Math.min(3, s * .1), PF[0], PC[0], 1.6)).join(""), { z:1, o:tL })); }
+    if(tL > 0) txc(sp, "rT", r ? X1 + s + u * 1.15 : x0 + W + u * 1.7, r ? y0 + H - r * s / 2 : y0 + H / 2, String(r), big1, { c:r ? PC[0] : COL.muted, o:tL });
+    /* how many are still to be placed */
+    const yF = y0 + H + foot * .67, left = tL >= 1 || live ? "" : IDX.ones != null && atS(k, "ones") && tO > .5 ? `${r}` : T && tT > .5 && k > 0 ? String(R.left) : String(q.N), ftx = live || (k > 0 && atS(k, "write") && (k > IDX.write || rv(k, "write") > .5)) ? (tX > .5 && R.xok ? `${polT(R.Px)} = ${brT(R.Dx)}${brT(R.Qx)}${r ? ` + ${r}` : ""}` : `${q.N} = ${d} × ${n}${r ? ` + ${r}` : ""}`) : "";
+    if(ftx) txc(sp, "eq" + (tX > .5 ? "x" : ""), B.x + B.w / 2, yF, ftx, fitF(ftx, B.w * .96, u * 1.45), { c:COL.ink }); else if(!tN){ const h = tL > 0 ? "" : `${left} squares ${T && tT <= .5 || !T && tO <= .5 ? "to place" : "still to place"}`; if(h) uiT(sp, "fT", B.x + B.w / 2, yF, h, fitF(h, B.w * .9, u * 1.02, "ui"), { c:COL.line }); }
+    if(tN > 0 && k <= (IDX.write == null ? 99 : IDX.write) && !ftx){ txc(sp, "dd", B.x + B.w / 2 - u * 2.6, yF, String(q.N), u * 1.45, { o:tN }); uiT(sp, "ddN", B.x + B.w / 2 + u * 2.2, yF, "dividend", u * .95, { o:tN }); }
+    if(tN > 0 && tX <= 0 && !live){ uiT(sp, "nD", x0 - lab * .66, y0 + H / 2 + u * 1.5, "divisor", fitF("divisor", lab * .62, u * .84, "ui"), { o:tN }); uiT(sp, "nQ", x0 + W / 2 + txW(String(n), big1) / 2 + u * 2.6, y0 - top * .72, "quotient", u * .84, { o:tN }); if(r) uiT(sp, "nR", clamp(X1 + s / 2, 0, G.W - u * 2.6), y0 + H + u * .8, "remainder", fitF("remainder", right * 1.02, u * .84, "ui"), { o:tN }); }
+  }
+
+  /* ---------------- tab 1: a rectangle and a piece left over, with their names ---------------- */
+  function scBox(sp, k){
+    const q = S.q, R = S.R, u = G.u, B = boxNow(k), { P, D, Q, r, M } = R, card = G.card, lab = u * 5.4, top = u * 3, right = u * 5.6, foot = card ? 0 : u * 3.4, W = Math.min(B.w - lab - right - u, u * 21), H = Math.min(B.h - top - foot, u * 8.4), x0 = B.x + (B.w - W - lab - right) / 2 + lab, y0 = B.y + top + Math.max(0, (B.h - top - foot - H) / 2), fp = q.find === "P", fd = q.find === "D";
+    const tM = card ? 0 : rv(k, "mul"), tO = card ? 0 : rv(k, "off"), id = q.kind === "id", nm = (n, x) => card ? 0 : id ? rv(k, n) : 0, dt = fd && tM <= .5 ? "?" : polT(D), inT = id ? card ? "" : `${brT(D)}(${polT(Q)})` : fp ? tM > .5 ? polT(M) : "?" : tO > .5 ? polT(M) : "?", fs = u * 1.5;
+    sp.push(rawS("bx", rect(x0, y0, W, H, 3, inT === "?" ? "#fdf2f8" : "#f1f5f9", inT === "?" ? CB : "#475569", 2.4), { z:1 }));
+    if(inT) txc(sp, "in" + (inT === "?" ? "q" : ""), x0 + W / 2, y0 + H / 2, inT, fitF(inT, W * .9, fs), { c:inT === "?" ? CB : COL.line });
+    txc(sp, "lD" + (dt === "?" ? "q" : ""), x0 - lab / 2, y0 + H / 2, dt, fitF(dt, lab * .84, fs), { c:dt === "?" ? CB : COL.ink }); const qt = polT(Q); txc(sp, "tQ", x0 + W / 2, y0 - top * .36, qt, fitF(qt, W, fs), { c:COL.ink });
+    overS(sp, x0 + W + u * 1.2, y0 + H - u * 3.4, u * 3.8, u * 3.4, nu(r), {});
+    if(id){ const a = (n, x, y, t) => { const o = nm(n); if(o > 0) uiT(sp, "n" + t, x, y, t, fitF(t, lab * .84, u * .95, "ui"), { o, c:COL.start }); }; a("quo", x0 - lab / 2, y0 + H / 2 + u * 1.5, "divisor"); a("quo", x0 + W / 2, y0 - top * .36 - u * 1.4, "quotient"); a("rem", x0 + W + u * 3.1, y0 + H + u * .85, "remainder"); }
+    if(card) return;
+    const known = id || fd || tO > .5, ft = `~P~(~x~) = ${known ? polT(P) : "?"}`; txc(sp, "ft" + (known ? "" : "q"), B.x + B.w / 2, y0 + H + foot * (id ? .62 : .55), ft, fitF(ft, B.w * .95, u * 1.5), { c:known ? COL.ink : CB }); if(id && nm("dvd") > 0) uiT(sp, "ndvd", B.x + B.w / 2, y0 + H + foot * .62 + u * 1.45, "dividend", u * .95, { o:nm("dvd"), c:COL.start });
+  }
+
+  /* ---------------- tab 2: the grid, run backwards ---------------- */
+  /* one side, D, and the area, P, are known. on(n, "q" | "s") from 0 to 1: how far that round has got */
+  function gridDiv(sp, B, P, D, v, on, o){
+    o = o || {}; const u = G.u, live = !!o.live, card = G.card, d = degP(P), Q = v.q, b = cfAt(D, 0), r = cfAt(v.r, 0), qd = Math.max(0, d - 1), cols = powsOf(qd), lab = u * 3.5, top = u * 2.3, right = u * (o.noR ? 1 : 5.2), strip = o.noStrip || card ? 0 : u * 4.7;
+    const real = !live && d === 2 && D[1] === 1 && b > 0 && P.every(z => z > 0) && Q.every(z => z > 0) && r >= 0, wt = n => n ? 1 + .14 * n : .84, uw = real ? n => n ? 7 * cfAt(Q, 1) : Math.max(2.4, cfAt(Q, 0)) : wt, uh = real ? n => n ? 7 : Math.max(2, b) : wt, sw = cols.reduce((s, n) => s + uw(n), 0), sh = uh(1) + uh(0), rw = B.w - lab - right, rh = B.h - top - strip;
+    let ux, uy; if(real) ux = uy = Math.min(rw / sw, rh / sh, u * 1.75); else { ux = Math.min(rw / sw, u * 7.6); uy = Math.min(rh / sh, u * 5.2); }
+    const W = ux * sw, H = uy * sh, x0 = B.x + (B.w - W - lab - right) / 2 + lab, y0 = B.y + top + Math.max(0, (B.h - top - strip - H) / 2), cx = {}; let z = x0; cols.forEach(n => { cx[n] = [z, uw(n) * ux]; z += uw(n) * ux; }); const cy = { 1:[y0, uh(1) * uy], 0:[y0 + uh(1) * uy, uh(0) * uy] };
+    const lines = (x, y, w, h, c, a, e) => { if(!real) return ""; let p = ""; if(a) for(let i = 1; i < a; i++) p += `M${f1(x + w * i / a)} ${f1(y)}v${f1(h)}`; if(e) for(let i = 1; i < e; i++) p += `M${f1(x)} ${f1(y + h * i / e)}h${f1(w)}`; return p ? `<path d="${p}" stroke="${c}" stroke-width="1" stroke-opacity=".5" fill="none"/>` : ""; };
+    /* the side that is known */
+    [1, 0].forEach(p => { const c = cfAt(D, p), t = terT(c, p), sel = live && o.sel === "d" + p; if(!c && !live) return; txc(sp, "ld" + p, x0 - lab * .48, cy[p][0] + cy[p][1] / 2, t, fitF(t, lab * .84, u * 1.45), { c:c ? COL.ink : COL.soft }); if(live && p === 0){ cellAt("d0", x0 - lab, cy[0][0], x0 - 2, cy[0][0] + cy[0][1]); if(sel) ringS(sp, "sel", x0 - lab + 3, cy[0][0] + 3, lab - 8, cy[0][1] - 6, COL.live); } });
+    cols.forEach(n => {
+      const [x, w] = cx[n], rd = v.rounds.find(i => i.n === n), q = live ? 1 : rd ? on(n, "q") : 0, act = !live && !!o.act && o.act === "q" + n, t = rd ? rd.t : 0, lc = rd ? cfAt(rd.was, n + 1) : 0;
+      [1, 0].forEach(p => { const pw = n + p, c = p ? lc : b * t, [y, h] = cy[p], show = p ? Math.max(q, act && lc ? 1 : 0) : q, pk = act && p === 1 && q < 1; sp.push(rawS("g" + p + n, rect(x, y, w, h, 0, show > 0 && c ? mixC("#ffffff", PF[pw], show) : "#fff", pk ? CB : show > 0 ? PC[pw] : COL.faint, pk ? 3 : show > 0 ? 1.8 : 1.4, show > 0 ? "" : ` stroke-dasharray="6 5"`) + (show > .5 && c ? lines(x, y, w, h, PC[pw], n ? cfAt(Q, 1) : cfAt(Q, 0), p ? 0 : b) : ""), { z:pk ? 2 : show > 0 ? 1 : 0 })); if(show > 0){ const tt = terT(c, pw); txc(sp, "v" + p + n, x + w / 2, y + h / 2, tt, fitF(tt, w * .84, Math.min(u * 1.5, h * .5)), { c:c ? PC[pw] : COL.soft, o:show, halo:real }); } });
+      const tt = terT(t, n); if(q > 0) txc(sp, "tq" + n, x + w / 2, y0 - top * .42, tt, fitF(tt, w * .94, u * 1.5), { c:t ? COL.ink : COL.soft, o:q }); if(act && q < 1) txc(sp, "tQ" + n, x + w / 2, y0 - top * .42, "?", u * 1.5, { c:CB, o:1 - q });
+    });
+    if(card) { txc(sp, "tQc", x0 + W / 2, y0 - top * .42, "?", u * 1.5, { c:CB }); return; }
+    /* what is left over */
+    const tr = live ? 1 : on(0, "s"); if(!o.noR && tr > 0) overS(sp, x0 + W + u * 1.1, y0 + H - u * 3, u * 3.7, u * 3, nu(r), { o:tr, n:"left over" });
+    if(o.noStrip) return;
+    /* what still has to be made */
+    const PW = powsOf(d), yS = y0 + H + u * 1.9, hs = u * 2.3, lw0 = live ? u * 3.6 : Math.min(u * 6.4, B.w * .24), gp = u * .4, tw = Math.min(u * 4.8, (B.w - lw0) / PW.length - gp), X0 = B.x + (B.w - lw0 - (tw + gp) * PW.length) / 2 + lw0;
+    if(live) txc(sp, "sL", X0 - lw0 * .52, yS + hs / 2, "~P~(~x~)", u * 1.2, {}); else { uiT(sp, "sL", X0 - lw0 * .52, yS + hs / 2 - u * .5, "still", fitF("to make", lw0 * .86, u * .94, "ui"), { c:COL.line }); uiT(sp, "sL2", X0 - lw0 * .52, yS + hs / 2 + u * .55, "to make", fitF("to make", lw0 * .86, u * .94, "ui"), { c:COL.line }); }
+    PW.forEach((p, i) => {
+      const x = X0 + i * (tw + gp), made = live ? 0 : p > 0 ? on(p - 1, "q") : 0, rd = v.rounds.find(z => z.n === p), ts = live ? 0 : rd ? on(p, "s") : 0, ask = !live && o.act === "s" + p && ts <= .5, val = live ? cfAt(P, p) : ts > .5 ? cfAt(rd.left, p) : cfAt(P, p), done = made > .5, h = done ? "✓" : ask ? "?" : terT(val, p), lead = !live && o.act === "q" + (p - 1), sel = live && o.sel === "p" + p, fin = !live && p === 0 && ts >= 1;
+      sp.push(rawS("st" + p, rect(x, yS, tw, hs, u * .4, ask ? "#fdf2f8" : done ? "#f0fdf4" : PF[p], ask || lead && !done ? CB : done ? "#86efac" : PC[p], ask || lead && !done ? 3 : 1.7), { z:1 }));
+      txc(sp, "sv" + p + (done ? "d" : ask ? "q" : ts > .5 ? "l" : ""), x + tw / 2, yS + hs / 2, h, fitF(h, tw * .86, u * 1.35), { c:done ? COL.ans : ask ? CB : val ? PC[p] : COL.soft, cls:done ? "ui" : "mt" });
+      if(ask && rd){ const hv = `${terT(cfAt(P, p), p)} ${MINUS} ${b * rd.t < 0 ? `(${terT(b * rd.t, p)})` : terT(b * rd.t, p)}`; txc(sp, "sw" + p, clamp(x + tw / 2, txW(hv, u * .95) / 2 + 4, G.W - txW(hv, u * .95) / 2 - 4), yS - u * .75, hv, u * .95, { c:CB, o:1 - ts, halo:true }); }
+      if(live){ cellAt("p" + p, x, yS, x + tw, yS + hs); if(sel) ringS(sp, "sel", x - 3, yS - 3, tw + 6, hs + 6, COL.live); }
+    });
+  }
+  function scDiv(sp, k){
+    const live = isEnd(k), L = live ? needLive() : null, P = live ? L.P : S.R.P, D = live ? L.D : S.R.D, v = live ? divP(P, D) : S.R.v, id = idAt(k);
+    gridDiv(sp, boxNow(k), P, D, v, (n, w) => rv(k, w + n), { live, sel:L && L.sel, act:/^[qs]\d$/.test(id) ? id : "" });
+    if(!live && id === "miss"){ }
+  }
+
+  /* ---------------- tab 3: slide x until a side is 0 ---------------- */
+  const tenths = (a, b, t) => t <= 0 ? a : t >= 1 ? b : Math.round(lerp(a, b, t) * 10) / 10;   // while x slides, its value is always one that can be written
+  function scZero(sp, k){
+    const R = S.R, u = G.u, live = isEnd(k), L = live ? needLive() : null, B = boxNow(k), id = idAt(k), card = G.card, use = !live && !card && atS(k, "use1") && IDX.use1 != null, gen = !live && id === "gen", P = live ? L.P : R.P, D = live ? L.D : use ? R.E : R.D, v = divP(P, D), Q = v.q, r = cfAt(v.r, 0), a = zeroOf(D), x0 = R.x0 != null ? R.x0 : a + 3;
+    const x = live ? L.x : card || id === "card" || id === "at" ? x0 : id === "side" ? tenths(x0, a, rv(k, "side")) : gen ? tenths(Math.min(5, a + 4), a, rv(k, "gen")) : id === "use1" ? tenths(Math.min(5, a + 4), a, rv(k, "use1")) : a, lo = -5, hi = 5;
+    const lab = u * 5.4, top = u * 2.4, right = u * 5.4, foot = card ? u * .3 : u * 7.2, dv = valP(D, x), qv = valP(Q, x), lin = degP(Q) === 1 && !use && !gen, xs = live ? [lo, hi] : [x0, a, Math.min(5, a + 4)].concat(x), dm = Math.max(...xs.map(t => valP(D, t)), .5), dn = live ? Math.max(0, -valP(D, lo)) : 0, qm = lin ? Math.max(...xs.map(t => Math.abs(valP(Q, t))), 1) : 1, rw = Math.min(B.w - lab - right, u * 22), rh = B.h - top - foot, s = lin ? Math.min(rh / (dm + dn), rw / qm) : rh / (dm + dn), sy = lin ? s : Math.min(s, u * 3.4), W = lin ? Math.max(2, Math.abs(qv) * s) : Math.min(rw, u * 15), Hh = Math.abs(dv) * sy, WT = lin ? qm * s : W, x1 = B.x + (B.w - WT - lab - right) / 2 + lab, base = B.y + top + (rh - (dm + dn) * sy) / 2 + dm * sy, y0 = dv >= 0 ? base - Hh : base, neg = dv * qv < 0 && lin || dv < 0 && !lin && qv > 0 || dv > 0 && !lin && qv < 0;
+    sp.push(rawS("base", `<path d="M${f1(x1 - u * .6)} ${f1(base)}h${f1(WT + u * 1.2)}" stroke="${COL.soft}" stroke-width="2"/>`, { z:0 }));
+    const area = r6(dv * qv), one = D[1] === 1, dT = gen ? one ? "~x~ − ~a~" : "~ax~ − ~b~" : polT(D), qT = gen || use ? (use ? "?" : "~Q~(~x~)") : polT(Q), rT = gen ? "~R~" : use && !(rv(k, "use2") > .5 || id !== "use1" && id !== "use2") ? "?" : nu(r);
+    sp.push(rawS("rc", neg ? hatch("hx", CB) + rect(x1, y0, W, Hh, 0, "url(#hx)", CB, 2.4) : rect(x1, y0, W, Hh, 0, "#dbeafe", COL.start, 2.4), { z:1 })); if(Hh < 1) sp.push(rawS("rc0", `<path d="M${f1(x1)} ${f1(base)}h${f1(W)}" stroke="${COL.ans}" stroke-width="4" stroke-linecap="round"/>`, { z:2 }));
+    const ex = !gen && !use, fmt = z => isInt(z * 8) ? nu(r6(z)) : vs(Math.round(z * 10) / 10), at0 = Math.abs(dv) < 1e-6, ys = clamp(dv >= 0 ? base - Math.max(Hh, u * 2.6) / 2 : base + Math.max(Hh, u * 2.6) / 2, 0, G.H);
+    txc(sp, "lD", x1 - lab / 2, ys - u * .72, dT, fitF(dT, lab * .82, u * 1.4), { c:COL.ink }); if(ex || use || gen) txc(sp, "lv", x1 - lab / 2, ys + u * .85, gen && !at0 ? "" : `= ${fmt(dv)}`, fitF(`= ${fmt(dv)}`, lab * .82, u * 1.3), { c:at0 ? COL.ans : COL.live });
+    const tq = ex ? `${qT} = ${fmt(qv)}` : qT; txc(sp, "tQ", clamp(x1 + (lin ? WT : W) / 2, txW(tq, u * 1.3) / 2 + 4, G.W), (dv >= 0 ? y0 : base) - u * 1.15, tq, fitF(tq, B.w - lab, u * 1.3), { c:qT === "?" ? CB : COL.ink });
+    if(ex && Hh > u * 1.7 && W > u * 2) txc(sp, "ar", x1 + W / 2, y0 + Hh / 2, fmt(area), fitF(fmt(area), W * .8, u * 1.5), { c:neg ? "#be185d" : COL.start });
+    overS(sp, x1 + WT + u * 1.2, base - u * 3, u * 3.7, u * 3, rT, { q:rT === "?", n:"left over" });
+    if(card) return;
+    /* the total under it, then the slider */
+    const pv = r6(dv * qv + r), hid = !live && (id === "at" && rv(k, "at") < .5 || id === "remz" && rv(k, "remz") < .5 || id === "side" || id === "use1" || id === "use2" && rv(k, "use2") < .5), mv = !live && (id === "side" && rv(k, "side") > 0 && rv(k, "side") < 1), nQ = z => { const t = fmt(z); return z < 0 ? `(${t})` : t; }, eq = gen ? one ? `~P~(~a~) = 0 × ~Q~(~a~) + ~R~ = [g]~R~[/]` : `0 × ~Q~ + ~R~ = [g]~R~[/]` : use ? `~P~(${fmt(x)}) = ${hid ? "[e]?[/]" : `[g]${fmt(s0of(P, x))}[/]`}` : `~P~(${fmt(x)}) = ${nQ(dv)} × ${nQ(qv)} ${r < 0 ? MINUS : "+"} ${nu(Math.abs(r))}${mv ? "" : ` = ${hid ? "[e]?[/]" : `[g]${fmt(pv)}[/]`}`}`, oE = gen ? rv(k, "gen") : use && id === "use1" ? rv(k, "use1") : 1;
+    const yE = base + dn * sy + u * 2.6; if(oE > 0) txc(sp, "eq" + (gen ? "g" : use ? "u" : ""), B.x + B.w / 2, Math.min(yE, B.y + B.h - u * 5), eq, fitF(eq, B.w * .97, u * 1.45), { o:oE, c:COL.ink });
+    if(!gen) sliderS(sp, { L:Math.max(B.x, B.x + B.w / 2 - u * 14), R:Math.min(B.x + B.w, B.x + B.w / 2 + u * 14) }, B.y + B.h - u * 1.7, { x:r6(x) }, lo, hi, { st:isInt(a) ? 1 : .5 });
+  }
+  const s0of = (P, x) => valP(P, x);
+
+  /* ---------------- a missing coefficient: what each column is worth ---------------- */
+  function scUnk(sp, k){
+    const q = S.q, R = S.R, u = G.u, B = boxNow(k), c = q.P, two = !!q.two, P = powsOf(degP(c)), sec = two && (atS(k, "eq2")), x = two ? sec ? R.b : R.a : R.a, val = two ? sec ? R.s : R.r : R.r, sol = rv(k, "sol"), e = two ? sec ? rv(k, "eq2") : rv(k, "eq") : rv(k, "eq"), vv = rv(k, "val"), card = G.card, lt = n => two ? n === q.two[0] ? "a" : n === q.two[1] ? "b" : "" : n === q.k ? "k" : "", lab = card ? u * 3.4 : u * 4.4, hh = u * 3.6, rh = u * 3.1, ex = 0, F = chartF(B, P, { y:B.y + (card ? 0 : Math.max(0, (B.h - hh - rh * 2 - u * 5) / 2.4)), hh, lab, max:7.4 }), y1 = F.y + hh + rh / 2, y2 = y1 + rh, late = two && sec && !isS(k, "eq2") || isS(k, "sol") && two;
+    headS(sp, F, { main:n => powT(n), sub:n => vv > .5 && !card ? nu(r6(Math.pow(x, n))) : "", subWas:true, subC:COL.live, yb:F.y + hh + rh * (card ? 1 : 2) });
+    txc(sp, "lP", F.L - lab * .5, y1, "~P~(~x~)", fitF("~P~(~x~)", lab * .8, u * 1.2), {}); if(vv > .5 && !card){ const t = `~x~ = ${nu(x)}`; txc(sp, "lx", F.L - lab * .5, F.y + hh * .75, t, fitF(t, lab * .92, u * 1.05), { c:COL.live }); const t2 = `~P~(${nu(x)})`; txc(sp, "l2", F.L - lab * .5, y2, t2, fitF(t2, lab * .88, u * 1.2), { o:e }); }
+    P.forEach(n => { const L = lt(n), v = cfAt(c, n), t = L && sol < .5 ? `~${L}~` : cfT(v); txc(sp, "c" + n + (L && sol < .5 ? "u" : ""), F.cx(n), y1, t, fitF(t, F.cw * .84, u * 1.75), { c:L ? sol < .5 ? CB : COL.ans : v ? PC[n] : COL.soft }); if(e > 0 && !card){ const w = r6(Math.pow(x, n)), t2 = L && sol < .5 ? `${Math.abs(w) === 1 ? (w < 0 ? MINUS : "") : nu(w)}~${L}~` : nu(z0(r6(v * w))); txc(sp, "w" + n + (sec ? "s" : "") + (L && sol < .5 ? "u" : ""), F.cx(n), y2, t2, fitF(t2, F.cw * .84, u * 1.4), { c:L && sol < .5 ? CB : COL.ink, o:e }); } });
+    if(card) return; const h = vv > .5 ? `~P~(${nu(x)}) = ${nu(val)}` : ""; if(h) txc(sp, "tt" + (sec ? "2" : ""), B.x + B.w / 2, F.y + hh + rh * 2 + u * 1.6, h, u * 1.5, { c:COL.ans, o:vv });
+  }
+
+  /* ---------------- tabs 4 and 5: test a number, then split off a factor ---------------- */
+  /* a table of x and P(x): L the numbers, show(a) from 0 to 1, hot the number just tested */
+  function stripS(sp, key, B, y, P, L, show, o){
+    o = o || {}; const u = G.u, lab = Math.min(u * 4.2, B.w * .16), n = L.length, cw = Math.min((B.w - lab) / n, u * (n < 4 ? 6 : 4.6)), W = lab + cw * n, x0 = B.x + (B.w - W) / 2, h1 = u * 2.1, h2 = u * 2.3; txc(sp, key + "lx", x0 + lab / 2, y + h1 / 2, "~x~", u * 1.2, { c:COL.live }); const nm = `~${o.f || "P"}~(~x~)`; txc(sp, key + "lp", x0 + lab / 2, y + h1 + h2 / 2, nm, fitF(nm, lab * .9, u * 1.2), {});
+    L.forEach((a, i) => { const x = x0 + lab + i * cw, t = show(a), v = valP(P, a), z = v === 0, s = t > .5; sp.push(rawS(key + "c" + i, rect(x + 1.5, y, cw - 3, h1 + h2, u * .35, s ? z ? "#dcfce7" : "#f8fafc" : "#fff", s && z ? COL.ans : o.hot === a ? COL.live : "#cbd5e1", s && z || o.hot === a ? 3 : 1.6), { z:s && z || o.hot === a ? 2 : 1 })); txc(sp, key + "x" + i, x + cw / 2, y + h1 / 2 + 2, nu(a), fitF(nu(a), cw * .78, u * 1.25), { c:COL.live }); if(t > 0) txc(sp, key + "v" + i, x + cw / 2, y + h1 + h2 / 2 - 2, nu(v), fitF(nu(v), cw * .82, u * 1.25), { c:z ? COL.ans : COL.line, o:t }); if(o.click) cellAt(o.click + a, x, y, x + cw, y + h1 + h2); });
+    return y + h1 + h2;
+  }
+  /* x = 1 ± √2 on the board, with the root drawn */
+  function surdS(sp, k, x, yc, z, fs){
+    const pre = `~x~ = ${z.d === 1 ? "" : "("}${z.p ? nu(z.p) + " " : ""}± ${z.o === 1 ? "" : z.o}`, post = z.d === 1 ? "" : `) ÷ ${z.d}`, m = String(z.m), g = fs * .12, wp = txW(pre, fs), ws = fs * .52, wm = txW(m, fs), wq = txW(post, fs), T = wp + ws + wm + g + wq, x0 = x - T / 2, y = yc + fs * .34, o = { a:"start", c:COL.ans };
+    txc(sp, k, x0, yc, pre, fs, o); const xr = x0 + wp; sp.push(rawS(k + "r", `<path d="M${f1(xr + fs * .06)} ${f1(y - fs * .3)}l${f1(fs * .1)} ${f1(-fs * .06)}l${f1(fs * .13)} ${f1(fs * .38)}l${f1(fs * .2)} ${f1(-fs * .9)}h${f1(wm + g + fs * .04)}" fill="none" stroke="${COL.ans}" stroke-width="${f1(Math.max(1.4, fs * .075))}" stroke-linejoin="round" stroke-linecap="round"/>`, { z:3 })); txc(sp, k + "m", xr + ws, yc, m, fs, o); if(post) txc(sp, k + "p", xr + ws + wm + g, yc, post, fs, o);
+  }
+  /* the factors side by side. F = [{ p polynomial, q "?" , z its zero }] */
+  function trainS(sp, B, y, F, o){
+    o = o || {}; const u = G.u, h = u * 3, gp = u * .5; let fs = u * 1.45, w = F.map(f => Math.max(u * 3, txW(f.q ? "?" : f.t || polT(f.p), fs) + u * 1.5)), T = w.reduce((s, v) => s + v, 0) + gp * (F.length - 1); const m = Math.min(1, B.w * .98 / T); fs *= m; w = w.map(v => v * m); T *= m; let x = B.x + (B.w - T) / 2;
+    F.forEach((f, i) => { const g = f.q ? null : f.d != null ? f.d : degP(f.p), t = f.q ? "?" : f.t || polT(f.p), zz = f.z; sp.push(rawS("tr" + (f.k || i), rect(x, y, w[i], h, u * .4, f.q ? "#fdf2f8" : PF[Math.min(g, 4)], f.q ? CB : PC[Math.min(g, 4)], 2.2), { z:1, o:f.o })); txc(sp, "tt" + (f.k || i), x + w[i] / 2, y + h / 2, t, fs, { c:f.q ? CB : COL.ink, o:f.o }); if(zz && zz.kind) surdS(sp, "tz" + (f.k || i), x + w[i] / 2, y + h + u * 1.15, zz, u * 1.15); else if(zz != null && zz !== ""){ const s = typeof zz === "string" ? zz : `~x~ = ${nu(zz)}`; txc(sp, "tz" + (f.k || i), x + w[i] / 2, y + h + u * 1.15, s, fitF(s, w[i] + gp * .8, u * 1.15), { c:typeof zz === "string" ? COL.muted : COL.ans, o:f.zo == null ? 1 : f.zo, cls:typeof zz === "string" && !/x/.test(zz) ? "ui" : "mt" }); } x += w[i] + gp * m; });
+    return y + h;
+  }
+  /* the zeroes on a number line. Z = [[value, how many times]] */
+  function zeroLine(sp, B, y, Z, lo, hi, o){
+    const u = G.u, a = Math.max(B.x + u, B.x + B.w / 2 - u * 15), b = Math.min(B.x + B.w - u, B.x + B.w / 2 + u * 15), X = v => lerp(a, b, (v - lo) / (hi - lo)); let h = `<path d="M${f1(a - u * .5)} ${f1(y)}H${f1(b + u * .5)}" stroke="${COL.line}" stroke-width="2.4" stroke-linecap="round"/>`; for(let v = lo; v <= hi; v++) h += `<path d="M${f1(X(v))} ${f1(y - 5)}v10" stroke="${COL.line}" stroke-width="2"/>`; sp.push(rawS("zl", h, { z:0 })); for(let v = lo; v <= hi; v++) txc(sp, "zn" + v, X(v), y + u * 1.2, nu(v), Math.min(u * .95, 18), { c:Z.some(z => z[0] === v) ? COL.ans : COL.muted });
+    Z.forEach(([v, n, t], i) => { for(let j = 0; j < n; j++) sp.push(dotS("zd" + i + "_" + j, [X(v), y - j * u * .95], COL.ans, u * .42, { o:t == null ? 1 : t })); });
+  }
+  function scFac(sp, k){
+    const q = S.q, R = S.R, u = G.u, B = boxNow(k), id = idAt(k), card = G.card, t5 = q.tab === 5, fact = q.kind === "fact", P = R.P;
+    if(fact){ const F = R.F.map((p, i) => ({ p, k:"f" + i, z:card ? null : i === 0 ? rv(k, "one") > .5 ? q.F[0] : null : rv(k, "all") > .5 ? q.F[i] : null })), yT = B.y + (card ? B.h * .2 : B.h * .3); trainS(sp, B, yT, F); if(!card){ const c = new Map(); q.F.forEach((a, i) => { if(i === 0 ? rv(k, "one") > .5 : rv(k, "all") > .5) c.set(a, (c.get(a) || 0) + 1); }); zeroLine(sp, B, B.y + B.h * .74, [...c.entries()], -5, 5); } return; }
+    const h0 = u * 2.6, ph = `~P~(~x~) = ${polT(P, { col:1 })}`; if(!card) txc(sp, "P", B.x + B.w / 2, B.y + h0 / 2, ph, fitF(ph, B.w * .98, u * 1.6), {});
+    const ys = B.y + (card ? 0 : h0 + u * .5), two = R.a2 != null, second = two && atS(k, "find2") && !card, tr = [], done1 = card ? 0 : q.t ? rv(k, "t" + (q.t.length - 1)) : IDX.find != null ? (k > IDX.find ? 1 : k === IDX.find ? (S.votes.find != null ? rv(k, "find") : 0) : 0) : 1;
+    let y = ys;
+    /* the numbers tested */
+    if(second){ const s = seenAt("find2"), C = candOf(R.Q); y = stripS(sp, "s2", B, ys, R.Q, C, a => s.L.includes(a) || k > IDX.find2 && a === R.a2 ? 1 : 0, { f:"Q", hot:isS(k, "find2") ? s.last : null, click:isS(k, "find2") ? "h" : "" }); }
+    else if(q.t) y = stripS(sp, "s", B, ys, P, q.t, a => card ? 0 : rv(k, "t" + q.t.indexOf(a)), { hot:q.t.find((a, i) => isS(k, "t" + i)) });
+    else if(q.tab5){ const C = firstShown(R.cand, R.a); y = stripS(sp, "s", B, ys, P, C.concat(R.cand[C.length] != null ? [] : []), () => card || k < IDX.find ? 0 : 1, {}); }
+    else if(q.kind === "unk") y = stripS(sp, "s", B, ys, P, [R.a], () => 1, {});
+    else if(!card && IDX.which != null && rv(k, "which") <= 0) y = ys + u * 4.4; else { const s = seenAt("find"); y = stripS(sp, "s", B, ys, P, R.cand, a => card ? 0 : s.L.includes(a) || IDX.find != null && k > IDX.find && a === R.a ? 1 : 0, { hot:isS(k, "find") ? s.last : null, click:isS(k, "find") ? "h" : "" }); }
+    if(card) return;
+    /* the factors so far */
+    const zz = (a, t) => t5 ? a : null, tD = rv(k, "div"), tR = R.rest ? Math.max(rv(k, "rest"), IDX.rest == null ? tD : 0) : 0, full = atS(k, "full") || atS(k, "all"), f2 = second && (k > IDX.find2 || S.votes.find2 != null), tE = rv(k, "div2");
+    if(done1 > .5){ tr.push({ p:R.D, k:"a", z:zz(R.a) }); const split = R.rest && (tR > .5 || full), Qn = two ? R.Q2 : R.Q; if(f2){ tr.push({ p:R.D2, k:"b", z:zz(R.a2) }); } if(split){ if(R.rest.kind === "two" || R.rest.kind === "same") R.rest.F.forEach((p, i) => tr.push({ p, k:"r" + i, z:zz(R.rest.z[i]) })); else tr.push({ p:R.last, k:"q", z:t5 ? R.rest.kind === "none" ? "never 0" : R.rest : null }); } else if(two && f2) tr.push(tE > .5 ? { p:R.Q2, k:"q" } : { q:1, k:"qq" }); else tr.push(tD > .5 ? { p:R.Q, k:"Q", z:degP(R.Q) === 1 && t5 ? zeroOf(R.Q) : null } : { q:1, k:"qq" }); }
+    else tr.push({ p:P, t:"~P~(~x~)", d:R.deg, k:"P" });
+    const left = B.y + B.h - y, grid = !t5 && left > u * 14.5 && (isS(k, "div") || isS(k, "rest")) && !two; if(grid){ const yT = y + u * 1.1; trainS(sp, B, yT, tr); gridDiv(sp, { x:B.x, y:yT + u * 3.8, w:B.w, h:B.y + B.h - yT - u * 4 }, P, R.D, R.v, () => tD, { noStrip:true, noR:true }); return; }
+    const yT = y + Math.min(u * 3, Math.max(u * 1.2, (left - u * (t5 ? 9.4 : 3)) * .4)); trainS(sp, B, yT, tr);
+    if(t5){ const c = new Map(), ad = a => c.set(a, (c.get(a) || 0) + 1); if(done1 > .5) ad(R.a); if(f2) ad(R.a2); if(R.rest && (tR > .5 || full)) R.rest.z.forEach(ad); else if(!R.rest && tD > .5 && degP(R.Q) === 1) ad(zeroOf(R.Q)); const m = Math.max(5, ...R.zs.map(v => Math.ceil(Math.abs(v)))); if(B.y + B.h - (yT + u * 5) > u * 2.8) zeroLine(sp, B, B.y + B.h - u * 2.2, [...c.entries()], -m, m); }
+  }
+  /* Explore, tab 4: change the polynomial, test any number */
+  function scTest(sp, k){
+    const u = G.u, L = needLive(), B = boxNow(k), P = L.P, D = sideAt(L.a), v = divP(P, D), r = cfAt(v.r, 0), n = powsOf(P.length - 1), hh = u * 2.3, rh = u * 2.6, F = chartF(B, n, { y:B.y, hh, lab:u * 4, max:6.4 }); headS(sp, F, { main:powT, yb:B.y + hh + rh }); txc(sp, "lP", F.L - u * 2, B.y + hh + rh / 2, "~P~(~x~)", u * 1.2, {});
+    n.forEach(i => { const t = cfT(cfAt(P, i)); txc(sp, "c" + i, F.cx(i), B.y + hh + rh / 2, t, fitF(t, F.cw * .84, u * 1.6), { c:cfAt(P, i) ? PC[i] : COL.soft }); cellAt("c" + i, F.cx(i) - F.cw / 2, B.y + hh, F.cx(i) + F.cw / 2, B.y + hh + rh); if(L.sel === i) ringS(sp, "sel", F.cx(i) - F.cw / 2 + 3, B.y + hh + 3, F.cw - 6, rh - 6, COL.live); });
+    const m = B.w < u * 34 ? 4 : 6, C = []; for(let a = -m; a <= m; a++) C.push(a); const y = stripS(sp, "s", B, B.y + hh + rh + u * 1.4, P, C, () => 1, { hot:L.a, click:"h" }); const left = B.y + B.h - y; trainS(sp, B, y + Math.min(u * 2.4, Math.max(u * .9, (left - u * 3) / 2)), [{ p:D, k:"a" }, { p:v.q, k:"Q" }]); if(r){ const t = `${r < 0 ? MINUS : "+"} ${nu(Math.abs(r))} left over`; uiT(sp, "lo", B.x + B.w / 2, Math.min(B.y + B.h - u * .4, y + Math.min(u * 2.4, Math.max(u * .9, (left - u * 3) / 2)) + u * 4), t, u * 1.05, { c:PC[0] }); }
+  }
+  /* Explore, tab 5: build a polynomial from its zeroes */
+  function scBuild(sp, k){
+    const u = G.u, L = needLive(), B = boxNow(k), F = builtF(L), m = 5, C = []; for(let a = -m; a <= m; a++) C.push(a); const h0 = u * 2.6, P = builtP(L), t = `~P~(~x~) = ${polT(P, { col:1 })}`; if(F.length) txc(sp, "P", B.x + B.w / 2, B.y + h0 / 2, t, fitF(t, B.w * .98, u * 1.5), {});
+    const y = B.y + h0 + u * .6; if(F.length) trainS(sp, B, y, F.map((p, i) => ({ p, k:"f" + i, z:degP(p) === 1 ? zeroOf(p) : "never 0" }))); else uiT(sp, "no", B.x + B.w / 2, y + u * 1.6, "Click a number to make it a zero", fitF("Click a number to make it a zero", B.w * .9, u * 1.05, "ui"), {});
+    const Z = C.filter(a => L.z[a]).map(a => [a, L.z[a]]), yL = B.y + B.h - u * 2.4; const a0 = Math.max(B.x + u, B.x + B.w / 2 - u * 15), b0 = Math.min(B.x + B.w - u, B.x + B.w / 2 + u * 15), w = (b0 - a0) / (2 * m); C.forEach(a => { const x = a0 + (a + m) * w; cellAt("z" + a, x - w / 2, yL - u * 4.4, x + w / 2, yL + u * 2.2); }); sp.push(rawS("zb", C.map(a => { const x = a0 + (a + m) * w; return rect(x - w * .42, yL - u * 4, w * .84, u * 5.9, u * .35, L.z[a] ? "#f0fdf4" : "#f8fafc", L.z[a] ? "#86efac" : "#e2e8f0", 1.4); }).join(""), { z:0 })); zeroLine(sp, B, yL, Z, -m, m);
+  }
+  function sceneRaw(k){
+    const sp = []; G.rc = null; G.hits = []; G.cells = []; G.sl = null; const q = S.q, K = q.kind, live = isEnd(k);
+    if(K === "num") scNum(sp, k); else if(live && q.tab <= 2) scDiv(sp, k); else if(K === "id" || K === "back") scBox(sp, k); else if(K === "div") scDiv(sp, k);
+    else if(live && q.tab === 4) scTest(sp, k); else if(live && q.tab === 5) scBuild(sp, k); else if(K === "zero" || live) scZero(sp, k); else if(K === "two" || K === "unk" && (q.tab === 3 || k <= IDX.sol || k === 0)) scUnk(sp, k); else scFac(sp, k); return sp;
+  }
+
+  /* =====================================================================
+     EXPLORE, and the steps where the class tests numbers
+     ===================================================================== */
+  const pad = (c, d) => { const a = c.slice(); while(a.length <= d) a.push(0); return a; };
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey, sel:null, T:null }, firstLive()); return S.live; }
+  function firstLive(){
+    const q = S.q, R = S.R, K = q.kind; if(K === "num") return { N:q.N, d:q.d };
+    if(q.tab <= 2) return { P:R.P.slice(), D:Math.abs(R.D[1]) <= 2 ? R.D.slice() : [1, 1], sel:"p0" };   // thirds and quarters turn into long decimals as soon as a number changes
+    if(q.tab === 3) return { P:R.P.slice(), D:R.D.slice(), x:clamp(R.x0 != null ? R.x0 : R.a + 2, -5, 5), half:!isInt(R.a) };
+    if(q.tab === 4) return { P:pad(R.P, 2), a:clamp(Math.round(R.a), -4, 4), sel:0 };
+    const z = {}; let irr = 0; if(K === "fact") q.F.forEach(a => { z[a] = (z[a] || 0) + 1; }); else R.z.forEach(a => { if(isInt(a) && Math.abs(a) <= 5) z[a] = (z[a] || 0) + 1; }); if(R.rest && R.rest.kind === "none") irr = 1; return sameP(builtP({ z, irr }), R.P) ? { z, irr } : { z:{}, irr:0 };
+  }
+  const IRR = [1, 0, 1], builtF = L => Object.keys(L.z).map(Number).sort((a, b) => a - b).flatMap(a => Array(L.z[a]).fill(sideAt(a))).concat(L.irr ? [IRR] : []), builtP = L => prodP(builtF(L)), degB = L => builtF(L).reduce((s, f) => s + degP(f), 0), zerB = L => Object.keys(L.z).filter(a => L.z[a]).length;
+  /* the number that is chosen: where it is, and how far it can go */
+  function selC(L){ const s = L.sel; if(s == null) return null; const far = v => ({ lo:Math.min(-12, v), hi:Math.max(12, v) }); if(S.q.tab === 4) return { a:L.P, i:s, ...far(L.P[s]), w:cap(colN(s)) }; if(s === "d0") return { a:L.D, i:0, lo:-9, hi:9, w:"Divisor, constant" }; const i = +s.slice(1); return { a:L.P, i, ...far(L.P[i]), w:`${P_()}, ${i ? EQ0(powH(i)) + " term" : "constant"}` }; }
+  const selH = L => { const z = selC(L); if(!z) return vsay("Click a number to change it.", "ask"); const v = z.a[z.i]; return stepr("num", z.w, cfT(v), v <= z.lo, v >= z.hi); };
+  const chalH = L => L.T ? `<div class="chal${hitT(L) ? " done" : ""}">${hitT(L) ? "Done ✓" : L.T.h}</div>` : "";
+  const chalB = L => L.T ? chip("chal", 1, hitT(L) ? "Another one" : "Skip this one", hitT(L) ? " go" : "") + chip("chal", 0, "Stop") : chip("chal", 1, "Give me a challenge");
+  function hitT(L){
+    const T = L.T, t = S.q.tab; if(!T) return false; if(S.q.kind === "num") return Math.floor(L.N / L.d) === T.n && L.N % L.d === T.r;
+    if(t <= 2) return cfAt(divP(L.P, L.D).r, 0) === T.r; if(t === 3) return T.w === "x" ? Math.abs(valP(L.P, L.x) - T.v) < 1e-9 : Math.abs(valP(L.P, zeroOf(L.D)) - T.v) < 1e-9;
+    if(t === 4) return valP(L.P, T.a) === 0 && degP(L.P) > 1; return degB(L) === T.d && zerB(L) === T.n;
+  }
+  function newT(L){
+    const t = S.q.tab, was = L.T ? L.T.h : ""; for(let i = 0; i < 80; i++){ let T = null;
+      if(S.q.kind === "num"){ const n = rnd(11, 24), r = pick([0, 0, 1, L.d - 1, rnd(2, L.d - 1)]); T = { n, r, h:r ? `Make the quotient ${n} and the remainder ${r}.` : `Make the quotient ${n}, with nothing left over.` }; }
+      else if(t <= 2){ const r = pick([0, 0, 0, rnd(1, 8), -rnd(1, 6)]); T = { r, h:r ? `Change one number so that ${nu(r)} is left over.` : "Change one number so that nothing is left over." }; }
+      else if(t === 3){ const a = rnd(-4, 4), v = valP(L.P, a); T = Math.random() < .5 ? { w:"x", v, h:`Find an ${X_} that makes ${EQ0(`${PX("P")} = ${nu(v)}`)}.` } : { w:"d", v, h:`Choose a divisor that leaves ${nu(v)} over.` }; }
+      else if(t === 4){ const a = pick([-4, -3, -2, -1, 1, 2, 3, 4]); T = { a, h:`Change one number so that ${polH(sideAt(a))} is a factor.` }; }
+      else { const [d, n] = pick([[2, 1], [3, 1], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3], [4, 4], [2, 0]]); T = { d, n, h:`Make a polynomial of degree ${d} with ${n === 0 ? "no zeroes" : n === 1 ? "only one zero" : `exactly ${numW(n)} zeroes`}.` }; }
+      if(!T || T.h === was) continue; const o = L.T; L.T = T; const h = hitT(L); L.T = o; if(!h) return T; } return null;
+  }
+  /* the polynomial at the top of a card: long brackets are written smaller, so that they never break in the middle */
+  function topN(h){ const d = document.createElement("div"); d.innerHTML = h; const m = Math.max(1, ...[...d.querySelectorAll(".eqn.sn")].map(e => e.textContent.length)); return `<div class="bigN sm"${m > 17 ? ` style="font-size:${(1.3 * 17 / m).toFixed(2)}em"` : ""}>${h}</div>`; }
+  function liveCard(){
+    const L = needLive(), t = S.q.tab;
+    if(S.q.kind === "num"){ const n = Math.floor(L.N / L.d), r = L.N % L.d; return `<div class="bigN sm">${EQ0(`${L.N} = ${L.d} × ${n}${r ? ` + ${r}` : ""}`)}</div>${stepr("N", "Number", String(L.N), L.N <= L.d, L.N >= 399)}${stepr("d", "Divide by", String(L.d), L.d <= 2, L.d >= 40)}${r ? "" : vsay(`Nothing is left over: ${L.d} is a factor of ${L.N}.`, "good")}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    if(t <= 2){ const v = divP(L.P, L.D), r = cfAt(v.r, 0), one = degP(L.P) < 1; return `${topN(`${EQ0(polH(L.P))}<br>${EQ0("= ")}${dqB(L.D, v.q, r)}`)}${selH(L)}${!r && !one ? vsay(`Nothing is left over: ${polH(L.D)} is a factor.`, "good") : ""}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    if(t === 3){ const a = zeroOf(L.D), v = divP(L.P, L.D), r = cfAt(v.r, 0), p = valP(L.P, L.x), st = L.half ? .5 : 1; return `${topN(`${EQ0(polH(L.P))}<br>${EQ0("= ")}${dqB(L.D, v.q, r)}`)}${stepr("x", X_, nu(L.x), L.x <= -5, L.x >= 5)}${stepr("a", "Divide by", polH(L.D), a <= -5, a >= 5)}<div class="eqLine">${EQ0(`${PX("P", nu(L.x))} = ${nu(p)}`)}</div>${Math.abs(L.x - a) < 1e-9 ? vsay(`The rectangle has gone. ${r ? `Only the ${nu(r)} is left.` : `Nothing is left, so ${polH(L.D)} is a factor.`}`, "good") : ""}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    if(t === 4){ const v = valP(L.P, L.a), D = sideAt(L.a), z = degP(L.P) < 1; return `<div class="bigN sm">${EQ0(`${PX("P", nu(L.a))} = ${nu(v)}`)}</div>${z ? "" : vsay(v ? `Not 0, so ${polH(D)} isn’t a factor. It leaves ${nu(v)} over.` : `So ${polH(D)} is a factor.`, v ? "ask" : "good")}${selH(L)}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    const F = builtF(L), d = degB(L), n = zerB(L), P = builtP(L); return `<div class="bigN sm">${F.length ? EQ0(`${PX("P")} = `) + (F.length > 1 ? "<br>" : "") + facS({ F }) : "Choose a zero"}</div>${tiles([tile("degree", F.length ? d : "–"), tile("zeroes", F.length ? n : "–")])}${F.length && n < d ? vsay(L.irr && n === d - 2 ? `${EQ0(`${powH(2)} + 1`)} is never 0.` : L.irr ? `${EQ0(`${powH(2)} + 1`)} is never 0, and a zero is used more than once.` : "A zero that is used twice counts as one zero.", "ask") : ""}${d >= 4 ? vsay("Degree 4 is as far as this goes.", "ask") : ""}${chalH(L)}<div class="ovBtns">${tog("irr", !!L.irr, `<span>${EQ0(`${powH(2)} + 1`)}</span>`)}${chip("clear", 1, "Clear")}${chalB(L)}</div>`;
+  }
+
+  /* ---------------- the class tests numbers ---------------- */
+  function huntCard(id){
+    const s = seenAt(id), two = id === "find2", P = two ? S.R.Q : S.R.P, f = two ? "Q" : "P", a = s.last, v = a == null ? null : valP(P, a), got = S.votes[id] != null;
+    return `<div class="vHead">${got ? "Found one." : `Click a number to put into ${P_(f)}.`}</div>${a == null ? "" : `<div class="eqLine">${EQ0(`${PX(f, nu(a))} = ${wortH(P, a)} = ${nu(v)}`)}</div>${vsay(v === 0 ? `It is 0, so ${polH(sideAt(a))} is a factor.` : `Not 0, so ${polH(sideAt(a))} isn’t a factor.`, v === 0 ? "good" : "ask")}`}${got ? "" : `<div class="ovBtns">${chip("showz", id, "Show me one")}</div>`}`;
+  }
+  function testNum(id, a){
+    const s = seenAt(id), two = id === "find2", P = two ? S.R.Q : S.R.P, q = S.q; if(!s.L.includes(a)) s.L.push(a); s.last = a;
+    if(valP(P, a) === 0 && S.votes[id] == null){
+      /* the class's own zero is the one we go on with */
+      if(!two && a !== S.R.a){ q.a = a; delete q.a2; } else if(two && a !== S.R.a2){ q.a = S.R.a; q.a2 = a; }
+      S.R = derive(q); buildSteps(); buildWork(); S.votes[id] = "a"; hintKey = ""; topSig = "";
+    }
+    REST.clear(); workFit = ""; draw();
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const cellHit = p => (G.cells || []).filter(c => p[0] >= c.x0 && p[0] <= c.x1 && p[1] >= c.y0 && p[1] <= c.y1)[0];
+  function slideTo(p){ const s = G.sl, L = needLive(); if(!s) return; const v = lerp(s.lo, s.hi, clamp((p[0] - s.a) / (s.b - s.a), 0, 1)); L.x = z0(clamp(Math.round(v / s.st) * s.st, s.lo, s.hi)); }
+  const endOn = () => liveOn() && ST[S.step].sideKey === "live", onSl = p => { const s = G.sl; return s && endOn() && (hitHandle(p) || Math.abs(p[1] - s.y) < 18 && p[0] > s.a - 20 && p[0] < s.b + 20); };
+  function handDown(p){
+    if(!liveOn()) return false; if(onSl(p)){ S.drag = { k:"x" }; slideTo(p); return true; }
+    const c = cellHit(p); if(!c) return false; if(!endOn()){ testNum(curId(), +String(c.v).slice(1)); return false; }
+    const L = needLive(), v = String(c.v); if(S.q.tab === 4){ if(v[0] === "h") L.a = +v.slice(1); else L.sel = +v.slice(1); } else if(S.q.tab === 5){ const a = +v.slice(1), n = L.z[a] || 0; if(degB(L) < 4) L.z[a] = n + 1; else if(n) L.z[a] = 0; else return false; if(!L.z[a]) delete L.z[a]; } else L.sel = v;
+    draw(); return false;
+  }
+  function handMove(p){ if(S.drag && S.drag.k === "x") slideTo(p); }
+  function handUp(){}
+  function handOver(p){ if(!liveOn()) return ""; if(onSl(p)) return "grab"; return cellHit(p) ? "pointer" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; if(act === "showz"){ testNum(v, v === "find2" ? S.R.a2 : S.R.a); return; } if(!endOn()) return; const L = needLive(), d = +v;
+    if(act === "x") L.x = z0(clamp(L.x + d * (L.half ? .5 : 1), -5, 5));
+    else if(act === "a"){ const a = clamp(zeroOf(L.D) + -d * -1 * (L.half ? .5 : 1), -5, 5); L.D = sideAt(z0(r6(a))); }
+    else if(act === "num"){ const z = selC(L); if(z) z.a[z.i] = z0(clamp(isInt(z.a[z.i]) ? z.a[z.i] + d : d > 0 ? Math.ceil(z.a[z.i]) : Math.floor(z.a[z.i]), z.lo, z.hi)); }
+    else if(act === "N") L.N = clamp(L.N + d, L.d, 399); else if(act === "d") { L.d = clamp(L.d + d, 2, 40); L.N = Math.max(L.N, L.d); }
+    else if(act === "irr"){ if(L.irr) L.irr = 0; else if(degB(L) <= 2) L.irr = 1; } else if(act === "clear"){ L.z = {}; L.irr = 0; }
+    else if(act === "chal") L.T = d ? newT(L) : null;
+    draw();
+  }
+  function dynText(){ return null; }
+  /* up and down change the chosen number; < and > move x */
+  function liveKey(e){ if(!endOn()) return false; const t = S.q.tab, u = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(u && S.q.kind === "num"){ onAct("N", u); return true; } if(u && (t <= 2 || t === 4)){ onAct("num", u); return true; } const s = e.key === "." || e.key === ">" ? 1 : e.key === "," || e.key === "<" ? -1 : 0; if(s && t === 3){ onAct("x", s); return true; } return false; }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, t = q.tab, fig = (w, h, u) => cardFig(w, h, u), Pp = q.k != null ? unkH(q) : q.two ? twoH(q) : R.P ? polH(R.P) : "", PE = EQ0(`${PX("P")} = ${Pp}`);
+    if(K === "num") return { t:"Divide a number", s:"Then any number for ten", slot:EQ0(`${q.N} ÷ ${q.d}`), fig:fig(470, 170, 11.5), note:`${q.N} squares, in columns of ${q.d}. How many columns? How many squares are left over?` };
+    if(K === "id") return { t:"Four names", s:"Dividend, divisor, quotient, remainder", slot:`${EQ0(polH(R.P))}<br>${EQ0("= ")}${dqB(R.D, R.Q, R.r)}`, note:`We divide by ${polH(R.D)}. Which part is the quotient? Which part is the remainder?` };
+    if(K === "back") return { t:"Work backwards", s:q.find === "P" ? "What was divided?" : "What did we divide by?", slot:q.find === "P" ? `Divisor ${polH(R.D)}<br>Quotient ${polH(R.Q)}` : PE, fig:fig(470, 150, 11), note:q.find === "P" ? `The remainder is ${nu(R.r)}. What is ${P_()}?` : `The quotient is ${polH(R.Q)} and the remainder is ${nu(R.r)}. What is the divisor?` };
+    if(K === "div") return { t:"Divide", s:"One side and the area are known", slot:`${EQ0(`(${polH(q.P)}) ÷ ${brH(q.D)}`)}`, fig:fig(470, 150, 11), note:`What is the other side? What is left over?` };
+    if(K === "zero") return { t:"What will be left over?", s:"Without dividing", slot:PE, fig:fig(470, 150, 10.5), note:`Divided by ${polH(R.D)}, it gives ${polH(R.Q)}, and ${nu(R.r)} is left over. What is ${PA(R.a)}?` };
+    if(K === "unk") return { t:"Find the missing number", s:"Work backwards", slot:PE, note:t === 4 ? `${polH(R.D)} is a factor. What is ${K_}? What are the other factors?` : `Divided by ${polH(R.D)}, the remainder is ${nu(R.r)}. What is ${K_}?` };
+    if(K === "two") return { t:"Find two missing numbers", s:"Two remainders, two equations", slot:PE, note:`Divided by ${polH(R.D)}, the remainder is ${nu(R.r)}. Divided by ${polH(R.E)}, it is ${nu(R.s)}. What are ${A_} and ${B_}?` };
+    if(K === "fact") return { t:"Every zero", s:"It is factorised already", slot:EQ0(`${fAll(R)} = 0`), note:`Which numbers can ${X_} be?` };
+    if(t === 4) return { t:"Is it a factor?", s:q.t ? "Test it" : "Which numbers will you test?", slot:PE, note:q.t ? `Is ${polH(sideAt(q.t[0]))} a factor? Is ${polH(sideAt(q.t[q.t.length - 1]))}? Then factorise it.` : `Find a factor. Then write ${P_()} as a product.` };
+    return { t:"Every zero", s:`Degree ${R.deg}`, slot:EQ0(`${Pp} = 0`), note:"How many solutions can there be? How will you find the first one?" };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["200", "14"], 2:["x³ − 2x² + 5", "x + 1"], 3:["x³ − 2x² + 5", "x + 1"], 4:["x³ − 2x² − 9x + 18"], 5:["x³ − 6x² + 11x − 6"] }, canOwn = () => true;
+  function ownForm(t){
+    const lab = s => `<span class="lab">${s}</span>`, inp = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`, O = OWN[t], P = EQ0(`${PX("P")} =`), pw = "Type x^3 for x³.";
+    if(t === 1) return { title:"Your own division", html:lab("Number") + inp("oA", O[0], "The number to divide") + lab("Divide by") + inp("oB", O[1], "The number to divide by"), note:"A number up to 399, divided by a number from 2 to 40." };
+    if(t === 2 || t === 3) return { title:t === 2 ? "Your own division" : "Your own polynomial and divisor", html:lab(P) + inp("oA", O[0], "The polynomial to divide") + lab("Divide by") + inp("oB", O[1], "The divisor"), note:`Such as x³ − 2x² + 5 and x + 1. The divisor is linear: x − 2 or 2x + 1. ${pw}` };
+    return { title:t === 4 ? "Your own polynomial to factorise" : "Your own equation", html:lab(t === 4 ? P : "Solve") + inp("oA", O[0], "A polynomial") + (t === 5 ? lab("= 0") + "<span></span>" : ""), note:`${t === 4 ? "Degree 2 or 3" : "Degree 2, 3 or 4"}, with a whole number that makes it 0. ${pw}` };
+  }
+  function ownWire(){}
+  const niceV = v => isInt(r6(v * 8)) || isInt(r6(v * 6)) || isInt(v * 100);
+  const NOT_P = "That isn’t a polynomial. The powers of x have to be 0, 1, 2, 3 and so on.";
+  function ownParse(t){
+    const v = OWN[t].map((z, i) => { const e = $(["oA", "oB"][i]); return e ? e.value : z; }); OWN[t] = v;
+    if(t === 1){ const [N, d] = v.map(s => /^\s*\d+\s*$/.test(s) ? +s : NaN); if(!(N > 0) || !(d > 0)) return { err:"Type two whole numbers." }; if(N > 399) return { err:"Use a number up to 399." }; if(d < 2 || d > 40) return { err:"Divide by a number from 2 to 40." }; if(N < d) return { err:`${N} is less than ${d}, so there isn’t one whole column.` }; if(N / d > 60) return { err:"That makes more than 60 columns. Divide by a bigger number." }; return { q:{ tab:1, kind:"num", l:"own", N, d } }; }
+    if(t <= 3){
+      const p = readP("oA"), d = p.err ? p : readP("oB", { max:4 }); if(p.err || d.err) return { err:p.err ? `P(x): ${p.err}` : `Divisor: ${d.err}` }; if(d.d !== 1) return { err:"Divide by a linear polynomial, such as x − 2 or 2x + 1." }; if(p.d < 2) return { err:"Use a polynomial of degree 2, 3 or 4 to divide." }; const w = divP(p.c, d.c);
+      if(!w.q.concat(w.r).every(niceV)) return { err:"That gives awkward fractions. Try a divisor such as x − 2." }; if(w.q.concat(w.r).some(z => Math.abs(z) > 2000)) return { err:"The numbers get too big. Try a smaller divisor." };
+      if(t === 2) return { q:{ tab:2, kind:"div", l:"own", P:p.c, D:d.c } };
+      const a = zeroOf(d.c); if(Math.abs(a) > 5) return { err:"Use a divisor that is 0 somewhere from −5 to 5." }; if(!isInt(a * 2)) return { err:"Use a divisor that is 0 at a whole number or a half." }; const e = a === 1 ? -2 : 1, x = a <= 2 ? Math.ceil(a) + 3 : 5; return { q:{ tab:3, kind:"zero", l:"own", P:p.c, D:d.c, x, E:[-e, 1] } };
+    }
+    const p = readP("oA", { max:t === 4 ? 3 : 4 }); if(p.err) return p; if(p.d < 2) return { err:"Use degree 2 or more." }; if(!p.c.every(z => isInt(z))) return { err:"Use whole numbers in front." }; if(!cfAt(p.c, 0)) return { err:`Its constant term is 0, so x is a factor. Take it out first.` }; if(Math.abs(cfAt(p.c, 0)) > 60) return { err:"Use a constant term up to 60." };
+    const W = wholeZ(p.c); if(!W.length) return { err:"No whole number makes that 0. Try another one." }; if(candOf(p.c).length > 16) return { err:`${Math.abs(p.c[0])} has too many factors to test. Use a smaller constant term.` }; if(W.some(a => Math.abs(a) > 12)) return { err:"Use one with zeroes from −12 to 12." };
+    if(p.d === 4 && !splitP(p.c, W[0]).D2) return { err:"After one zero, no other whole number works. Try another one." }; return { q:{ tab:t, kind:"fac", l:"own", P:p.c, pick:1 } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("chkRow").hidden = !(t === 1 || t === 2 || t === 4); $("ldRow").hidden = !(t === 2 || t >= 4); $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("chkToggle", "chk"); wireSet("ldToggle", "ld");
+  startStage({ key:liveKey });
+
+  window.__WLO__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, BANK, LEVS, EX, polyOf, valP, linP, mulP, divP, degP, terms, polH, polT, cfT, nu, zeroOf, sideAt, quadZ, candOf, hitT, newT, selC, testNum, seenAt, builtF, builtP, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

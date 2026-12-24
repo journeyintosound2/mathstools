@@ -29,6 +29,7 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/read-it-sketch-it/": [],
   "/interactive-tools/stage-5/algebra/is-it-really/": [
     "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html",
     "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html",
@@ -86,6 +87,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/functions/mixed.html"
   ],
   "/interactive-tools/stage-5/algebra/any-number-for-ten/": [],
+  "/interactive-tools/stage-5/algebra/whats-left-over/": [],
   "/interactive-tools/stage-5/algebra/which-side/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
     "/online-quizzes/stage-5/algebra/functions/regions.html",

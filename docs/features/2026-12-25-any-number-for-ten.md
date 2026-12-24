@@ -21,13 +21,14 @@ Each column keeps its colour everywhere: ones amber, x blue, x² purple, x³ tea
 | File | What it is |
 |---|---|
 | `tools/tool-shell/src/any-number-for-ten.html` | The source, with include marks. Edit it, then from `tools/tool-shell/`: `python3 build.py src/any-number-for-ten.html ../../interactive-tools/stage-5/algebra/any-number-for-ten/index.html`, then `node tools/build-links.mjs --page` on the built page for its menus |
-| `tools/relate/` | `util`, `bits`, `rule`, `stage`, `steps`: used as they are. Nothing in the kit changed |
+| `tools/relate/poly.js`, `polypic.js`, `poly.css` | Polynomials, their pictures and their styles, shared with What's Left Over? since the same day (they began here). After a change to one of them, build both tools again |
+| `tools/relate/` | `util`, `bits`, `rule`, `stage`, `steps`: used as they are |
 | `tools/grapher/src/1-maths.js` | Also included, as `GRM`: it reads what is typed. If it changes, build this tool again too |
 | `interactive-tools/stage-5/algebra/any-number-for-ten/index.html` | The built page (never edit it) |
 
 localStorage `mmt.anyNumberForTen.v1` (settings only). `?tab=1..5` opens a tab and `?level=sweet|mild|med|spicy` a level, for one visit. Test hook `window.__ANF__`. No Firebase.
 
-**For Phases 2 to 4**, in the source: a polynomial is a list of its coefficients, the ones first (3x² + 2x + 5 is `[5, 2, 3]`). `polT` / `polH` write one on the board or on the page, `terms`, `degP`, `valP`, `linP` (aP + bQ) and `mulP` work with them; `EX(text)` reads any expression and says whether it is a polynomial and, if not, which part has no column and why; `nu` writes a value exactly (⅞, 0.0625), never rounded after an equals sign; `chartF` / `headS` draw the columns and `scMul` the grid.
+**For Phases 3 and 4**, in `poly.js`: a polynomial is a list of its coefficients, the ones first (3x² + 2x + 5 is `[5, 2, 3]`). `polT` / `polH` write one on the board or on the page, `terms`, `degP`, `valP`, `linP` (aP + bQ) and `mulP` work with them; `EX(text)` reads any expression and says whether it is a polynomial and, if not, which part has no column and why; `nu` writes a value exactly (⅞, 0.0625), never rounded after an equals sign; `chartF` / `headS` (in `polypic.js`) draw the columns. The grid is `scMul` in this source, and `gridDiv` in What's Left Over? runs it backwards.
 
 ## The tabs (keys 1 to 5)
 

@@ -256,8 +256,9 @@
     return "";
   }
   let lastSvg = "", chips = [];
-  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one */
-  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : 2; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
+  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one.
+     A tool can set G.numGap below 0, so that a number gives way before a label touches it (it is 2 when nothing is said) */
+  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : G.numGap == null ? 2 : G.numGap; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
   function renderBoard(){
     const sp = frame(), L = [[], [], [], [], []];
     chips = chipsOf(sp);

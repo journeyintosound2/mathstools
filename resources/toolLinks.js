@@ -5103,6 +5103,22 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/non-linear-relationships-c/",
       note: "Path outcome. Covers graph parabolas and describe their features and transformations; graph exponentials and describe their features and transformations; graph hyperbolas and describe their features and transformations; graph circles and describe their features and transformations; distinguish between different types of graphs by examining their algebraic and graphical representations and solve problems; graph and compare polynomial curves and describe their features and transformations. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "parabolas", "hyperbolas", "circles", "cubics", "transformations"]
+    },
+    {
+      title: "Read It, Sketch It: Parabolas from Their Equations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/read-it-sketch-it/",
+      ideas: ["parabolas"],
+      note: "You have 20 m of fence for a garden: how wide should it be for the most room? Before any formula, students drag a corner, watch the area turn, and see that y = x(10 − x) is two lines multiplied: where either line is 0, so is the product, and the turn is halfway between. Then the axis of symmetry from two points at the same height, from the x-intercepts, and from x = −b/2a, which works even when there are no x-intercepts. The vertex by three routes, and what each form of the equation shows without any working. Sketch a parabola by clicking its points, decide how many x-intercepts it has, and use one: a ball, a water jet, a T-shirt stall, a seabird, an arch. Four levels, from Sweet to Spicy. Drag the zeros, the vertex or the whole story. Type your own.",
+      tags: ["parabola", "quadratic", "axis of symmetry", "x = -b/2a", "vertex", "turning point", "x-intercepts", "y-intercept", "roots", "zeros", "factorised form", "expanded form", "general form", "vertex form", "completing the square", "y = a(x - h)^2 + k", "y = ax^2 + bx + c", "y = a(x - p)(x - q)", "sketch a parabola", "graph a quadratic", "concave up", "concave down", "minimum", "maximum", "discriminant", "how many x-intercepts", "product of two lines", "maximum area", "projectile", "profit", "quadratic modelling", "predict first", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Move the Graph: Transformations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/move-the-graph/?level=med",
+      ideas: ["parabolas", "exponentials", "hyperbolas"],
+      note: "The same tool as in Functions and Other Graphs, for the transformations of parabolas, exponentials and hyperbolas. This link opens it on y = x²; y = 2ˣ and y = 6/x come up too (and |x| and √x). y = f(x) + c moves a graph up, y = f(x − b) moves it across, y = kf(x) makes it taller, and −f(x) turns it over. Outside the brackets changes the height; inside changes the input, so it goes the other way. What stays still? What happens to the vertex and the asymptotes? Then match four graphs to four rules, find the missing number and work backwards.",
+      tags: ["transformations", "translation", "dilation", "reflection", "parabola", "exponential", "hyperbola", "asymptote", "vertex", "y = (x - b)^2", "y = x^2 + c", "y = -x^2", "y = 2^x + c", "y = 2^(x - b)", "y = k/x", "y = 1/(x - b)", "horizontal shift", "vertical shift", "stretch", "match graphs", "predict first", "type your own", "stage 5", "path"]
     }
   ],
 
@@ -5182,6 +5198,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["define-operate"],
       note: "Path outcome. 325 is 3 hundreds, 2 tens and 5 ones. Make every ten an 8, then a 100, then any number at all, and it is 3x² + 2x + 5: a polynomial. Five tabs. What counts: polynomial or not, with look-alikes side by side (x/2 and 2/x, √3x and √(3x)). Name the parts: leading term, degree, coefficients, constant term, monic and non-monic. P of 3: what each column is worth when x is 3, −1 or ½; P(0) and P(1); find k. Add, take away: one column at a time, a missing term is 0, nothing is carried. Multiply: a grid whose like terms are on the diagonals. Every answer is checked with x = 10. Four levels, Sweet to Spicy. Explore: slide x, change any number, or take a challenge. Type your own.",
       tags: ["polynomial", "polynomials", "place value", "base ten", "base ten blocks", "coefficient", "leading coefficient", "leading term", "degree", "constant term", "monic", "non-monic", "function notation", "P(x)", "P(3)", "substitution", "evaluate a polynomial", "add polynomials", "subtract polynomials", "multiply polynomials", "area model", "grid method", "like terms", "expand", "unknown coefficient", "is it a polynomial", "challenge", "predict first", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "What’s Left Over? Division, Remainders and Factors",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/whats-left-over/",
+      ideas: ["divide", "factor-remainder"],
+      note: "Path outcome. 159 squares in columns of 12: 13 columns, and 3 left over. Put x in place of ten and it is a polynomial division. Five tabs. A number first: dividend, divisor, quotient, remainder. Divide: one side and the area are known, so fill the grid, with long division written beside it line by line. Make a side 0: slide x to −2 and only the remainder is left, so P(−2) is the remainder; find k. Is it a factor: choose which numbers to test, then factorise. Every zero: solve P(x) = 0 up to degree 4, with double zeroes, exact surds, and why degree n has at most n. Four levels, Sweet to Spicy (2x − 1, two unknowns). Explore: slide x, make nothing left over, build a polynomial from its zeroes. Type your own.",
+      tags: ["polynomial division", "divide polynomials", "long division", "dividend", "divisor", "quotient", "remainder", "remainder theorem", "factor theorem", "factorise a cubic", "solve a cubic", "cubic equation", "quartic", "zeroes", "zeros", "double zero", "unknown coefficient", "find k", "area model", "grid method", "P(x) = D(x)Q(x) + R(x)", "surds", "quadratic formula", "test a factor", "challenge", "predict first", "type your own", "path", "stage 5"]
     },
     {
       title: "Polynomials",

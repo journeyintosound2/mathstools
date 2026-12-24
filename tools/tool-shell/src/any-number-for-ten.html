@@ -11,19 +11,7 @@
 /*@INC relate/bits.css@*/
 /*@INC relate/steps.css@*/
 
-    /* ================= Any Number for Ten (2026-12-25) ================= */
-    .pc0{ color:var(--step); } .pc1{ color:var(--start); } .pc2{ color:#6d28d9; } .pc3{ color:#0f766e; } .pc4{ color:#0369a1; } .pc5{ color:var(--ink); }
-    .nb{ white-space:nowrap; } .tkY{ color:#15803d; } .tkN{ color:#be185d; } .ind{ display:inline-block; min-width:2.6em; text-align:right; } .nmL{ font-family:var(--uiFont); font-weight:800; font-size:.66em; color:var(--muted); margin-right:.35em; } .nmL .eqn{ font-size:1.3em; color:var(--ink); }
-    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.45em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
-    .bigV{ font-weight:900; font-size:1.2em; line-height:1.2; color:var(--line); } .bigV.y{ color:var(--ans); } .bigV.n{ color:#be185d; }
-    .eqLine{ font-family:var(--mathFont); font-weight:700; text-align:center; margin:.35em 0 .1em; font-size:1.06em; line-height:1.35; }
-    .eqLine .nw{ white-space:normal; } .vSay .eqn{ white-space:normal; } .vSay .eqn.sn, .sayT .eqn.sn{ display:inline-block; max-width:100%; } .ovChip .eqn.sn{ white-space:nowrap; } .ovChip .eqn{ display:inline-block; max-width:100%; white-space:normal; } .ovCard .ovBtns .ovChip{ white-space:normal; }
-    .ovCard .bigN.sm, .ovCard .bigN.sm .nw{ white-space:normal; line-height:1.35; } .ovRow .ovChip{ white-space:normal; } .askL .ovChip .nw{ white-space:normal; } .stepr .nw{ white-space:nowrap; }
-    .bitsG{ display:grid; grid-template-columns:repeat(3,1fr); gap:.35em; margin-top:.55em; } .bitsG .ovChip{ justify-content:center; padding:.36em .2em; min-height:2.5em; font-size:1.02em; }
-    .bHint .eqn b, .bHint b .eqn, .bHint .nw b{ margin-right:0; } .askL.two .ovChip{ padding-left:.4em; padding-right:.4em; } .bHint .eqn{ color:var(--ink); }
-    .sayT .eqn{ white-space:normal; } .qSlot .eqn{ white-space:nowrap; } .qSlot{ line-height:1.5; } .qNote .eqn{ white-space:normal; }
-    @media (max-width:700px){ .qSlot .eqn{ white-space:normal; } .bitsG{ grid-template-columns:repeat(5,1fr); } .bitsG .ovChip{ font-size:.92em; } }
-    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
+/*@INC relate/poly.css@*/
 </style>
 <!--@HEAD@-->
 </head>
@@ -107,6 +95,8 @@ window.GRM = GR;
 
 /*@INC relate/rule.js@*/
 
+/*@INC relate/poly.js@*/
+
   /* =====================================================================
      ANY NUMBER FOR TEN: settings, polynomials and questions
      A polynomial is a list of its coefficients, the ones first: 3x² + 2x + 5 is [5, 2, 3]
@@ -115,77 +105,6 @@ window.GRM = GR;
   const TABS = [1, 2, 3, 4, 5];
   const TAG = { 1:"What counts?", 2:"Name the parts", 3:"P of 3", 4:"Add, take away", 5:"Multiply" };
   const SET0 = { tab:1, lev:"mix", what:true, chk:true };
-  const z0 = v => Math.abs(v) < 1e-9 ? 0 : v;
-  const trimP = c => { const a = c.map(v => z0(r6(v))); while(a.length > 1 && a[a.length - 1] === 0) a.pop(); return a; };
-  const degP = c => trimP(c).length - 1, cfAt = (c, n) => c[n] || 0, valP = (c, x) => z0(r6(c.reduceRight((s, a) => s * x + a, 0)));
-  const linP = (a, p, b, q) => trimP([...Array(Math.max(p.length, q.length)).keys()].map(i => a * cfAt(p, i) + b * cfAt(q, i)));
-  const mulP = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] += a * b; })); return trimP(r); };
-  const sameP = (a, b) => { const p = trimP(a), q = trimP(b); return p.length === q.length && p.every((v, i) => Math.abs(v - q[i]) < 1e-6); };
-  const powsOf = d => [...Array(d + 1).keys()].reverse();   // [3, 2, 1, 0]
-  /* a value, exactly: ⅞, 1⅝, or every decimal place it needs (never rounded after an equals sign) */
-  function nu(v){ const b = Math.abs(v); if(isInt(b)) return nv(v); for(const d of [2, 3, 4, 6, 8]) if(isInt(r6(b * d))){ const w = Math.floor(b + 1e-9), f = VF[`${Math.round((b - w) * d)}/${d}`]; if(f) return (v < 0 ? MINUS : "") + (w ? vs(w) : "") + f; } const [i, f] = String(r6(b)).split("."); return (v < 0 ? MINUS : "") + vs(+i) + (f ? "." + f : ""); }
-  /* a coefficient as it is written: 3, −4, ½, 1.5, √2, 2√3, π */
-  function cfT(v){
-    const a = Math.abs(v), s = v < -1e-9 ? MINUS : ""; if(!isInt(a)) for(const d of [2, 3, 4, 5, 6, 8]) if(isInt(r6(a * d))){ const w = Math.floor(a + 1e-9), f = VF[`${Math.round((a - w) * d)}/${d}`]; if(f) return s + (w || "") + f; }
-    if(isInt(a * 100) || FRX.some(f => Math.abs(a - Math.floor(a + 1e-9) - f[0]) < 1e-6)) return nu(v);
-    const q = a * a; if(Math.abs(q - Math.round(q)) < 2e-5 * Math.max(1, a) && q < 400){ let n = Math.round(q), k = 1; for(let i = 19; i > 1; i--) if(n % (i * i) === 0){ k = i; n /= i * i; break; } return s + (k > 1 ? k : "") + "√" + n; }
-    const p = a / Math.PI; if(isInt(r6(p * 4))) return s + (Math.abs(p - 1) < 1e-6 ? "" : nu(p)) + "π"; return nu(v);
-  }
-  /* the same on the page, with the root drawn */
-  const cfH = v => cfT(v).replace(/√(\d+)/, (m, n) => RAD(n)), nbp = v => v < 0 || !isInt(v) ? `(${nu(v)})` : nu(v);
-  /* one term, on the board (~x~, ^{2}) or on the page. lead: it comes first, so a plus is not written */
-  const PCC = ["o", "b", "p", "t", "w", "k"], pcc = n => n < 0 ? "e" : PCC[Math.min(n, 5)];
-  const X_ = LV("x"), supT = n => n < 0 ? `^{${MINUS}${-n}}` : `^{${n}}`, powT = n => n === 0 ? "1" : n === 1 ? "~x~" : `~x~${supT(n)}`, powH = n => n === 0 ? "1" : n === 1 ? X_ : `${X_}<sup>${n < 0 ? MINUS + -n : n}</sup>`;
-  const magT = (v, n) => { const a = Math.abs(v); return n && Math.abs(a - 1) < 1e-9 ? "" : cfT(a); };
-  const terB = (v, n, H) => (H ? magT(v, n).replace(/√(\d+)/, (m, z) => RAD(z)) : magT(v, n)) + (n ? (H ? powH(n) : powT(n)) : ""), signO = (v, lead) => v < 0 ? lead ? MINUS : `\u2009${MINUS}\u2009` : lead ? "" : "\u2009+\u2009", signHO = (v, lead) => v < 0 ? lead ? MINUS : ` ${MINUS} ` : lead ? "" : " + ";
-  /* the terms that are there, highest power first (or in the order given) */
-  const terms = (c, ord) => (ord || powsOf(c.length - 1)).filter(n => Math.abs(cfAt(c, n)) > 1e-9).map(n => [c[n], n]);
-  const polT = (c, o) => { o = o || {}; const T = terms(c, o.ord); return !T.length ? "0" : T.map(([v, n], i) => signO(v, !i) + (o.col ? `[${pcc(n)}]${terB(v, n)}[/]` : terB(v, n))).join(""); };
-  const polH = (c, o) => { o = o || {}; const T = terms(c, o.ord); return EQ0(!T.length ? "0" : T.map(([v, n], i) => signHO(v, !i) + (o.col ? `<b class="pc${Math.max(0, Math.min(n, 5))}">${terB(v, n, 1)}</b>` : terB(v, n, 1))).join("")); };
-  const terH = (v, n) => EQ0((v < 0 ? MINUS : "") + (v ? terB(v, n, 1) : "0")), terT = (v, n) => (v < 0 ? MINUS : "") + (v ? terB(v, n) : "0");
-  const brH = c => terms(c).length > 1 ? `(${polH(c)})` : polH(c), brT = c => terms(c).length > 1 ? `(${polT(c)})` : polT(c);
-  /* the same, and it never breaks in the middle: two brackets can break only between them */
-  const brS = c => `<span class="nw eqn sn">${brH(c)}</span>`, prodS = (a, b) => `${brS(a)}<wbr>${brS(b)}`;
-  const PX = (f, v) => `${LV(f || "P")}(${v == null ? X_ : v})`, defH = (f, h) => EQ0(`${PX(f)} = ${h}`), COLN = ["ones", X_, powH(2), powH(3), powH(4), powH(5), powH(6)], colN = n => n ? `${powH(n)} column` : "ones column";
-  /* 3 × 64 + 2 × 8 + 5: a value put in, a column at a time.  sq: the powers still written, 3 × 8² */
-  const putParts = (c, x, sq) => terms(c).map(([v, n], i) => { const a = Math.abs(v), w = sq && n ? `${n > 1 ? nbp(x) : nb(x)}${n > 1 ? `<sup>${n}</sup>` : ""}` : n ? nb(valP([...Array(n).fill(0), 1], x)) : ""; return signHO(v, !i) + (n === 0 ? cfT(a) : Math.abs(a - 1) < 1e-9 ? w : `${cfT(a)} × ${w}`); }).join("");
-  const wortH = (c, x) => terms(c).map(([v, n], i) => { const z = z0(r6(v * Math.pow(x, n))); return signHO(z, !i) + nu(Math.abs(z)); }).join("");
-  const big = n => vs(n);
-
-  /* ---------------- is it a polynomial? The grapher's reader takes it apart; this says what each part is ----------------
-     polyOf(a) → its coefficients, or null · partsX(a) → the terms that have a column, and the ones that don't (each with its reason) */
-  const hasX = a => a[0] === "v" || a.some((b, i) => i && Array.isArray(b) && hasX(b));
-  const fixPi = a => a[0] === "pi" ? ["n", null, "π"] : a.map((b, i) => i && Array.isArray(b) ? fixPi(b) : b);
-  const numOf = a => { if(hasX(a)) return null; const v = GRM.fnOf(a, {})(0); return isFinite(v) ? v : null; };
-  function polyOf(a){
-    if(!hasX(a)){ const v = numOf(a); return v == null ? null : [v]; }
-    switch(a[0]){
-      case "v": return [0, 1]; case "()": return polyOf(a[1]); case "neg": { const p = polyOf(a[1]); return p && p.map(v => -v); }
-      case "+": case "-": { const p = polyOf(a[1]), q = p && polyOf(a[2]); return q && linP(1, p, a[0] === "-" ? -1 : 1, q); }
-      case "*": { const p = polyOf(a[1]), q = p && polyOf(a[2]); return q && mulP(p, q); }
-      case "/": { const p = polyOf(a[1]), d = numOf(a[2]); return p && d ? p.map(v => v / d) : null; }
-      case "^": { const p = polyOf(a[1]), n = numOf(a[2]); if(!p || n == null || !isInt(n) || n < 0 || n > 8) return null; let r = [1]; for(let i = 0; i < Math.round(n); i++) r = mulP(r, p); return r; }
-    }
-    return null;
-  }
-  const bare = a => a[0] === "()" ? bare(a[1]) : a, sumOf = (a, s, L) => { const b = a[0] === "()" && (bare(a)[0] === "+" || bare(a)[0] === "-") ? a : a; if(b[0] === "+" || b[0] === "-"){ sumOf(b[1], s, L); sumOf(b[2], b[0] === "-" ? -s : s, L); } else if(b[0] === "neg") sumOf(b[1], -s, L); else L.push([s, b]); return L; };
-  /* why a part has no column: { t on the board, h a sentence } */
-  function whyNot(a){
-    a = bare(a);
-    if(a[0] === "/" && hasX(a[2])){ const n = polyOf(a[1]), d = polyOf(a[2]); if(n && d && degP(n) === 0 && terms(d).length === 1){ const m = degP(d), k = r6(n[0] / d[m]); return { t:`${Math.abs(k) === 1 ? "" : cfT(Math.abs(k))}~x~${supT(-m)}`, h:`${EQ0(exH(fixPi(a)))} is ${EQ0(`${Math.abs(k) === 1 ? "" : cfT(Math.abs(k))}${powH(-m)}`)}: the power is ${MINUS}${m}.` }; } return { t:"~x~ on the bottom", h:`${EQ0(exH(fixPi(a)))} divides by something with an x in it.` }; }
-    if(a[0] === "^" && hasX(a[2])) return { t:"the power is ~x~", h:`In ${EQ0(exH(fixPi(a)))} the x is up in the power.` };
-    if(a[0] === "^"){ const n = numOf(a[2]); return bare(a[1])[0] === "v" ? { t:`the power is ${cfT(n)}`, h:`In ${EQ0(exH(fixPi(a)))} the power is ${cfT(n)}, not a whole number like 0, 1, 2 or 3.`.replace(/(power is −\d+), not a whole number like 0, 1, 2 or 3/, "$1, and powers here start at 0") } : { t:`the power is ${cfT(n)}`, h:`In ${EQ0(exH(fixPi(a)))} the power is ${cfT(n)}.` }; }
-    if(a[0] === "sqrt"){ const p = polyOf(a[1]); return p && terms(p).length === 1 && degP(p) === 1 ? { t:"the power is ½", h:`${EQ0(exH(fixPi(a)))} has x to the power of ½.` } : { t:"~x~ inside a root", h:`${EQ0(exH(fixPi(a)))} has its x inside a root.` }; }
-    if(a[0] === "abs") return { t:"~x~ inside | |", h:`${EQ0(exH(a))} is not a power of x.` };
-    const L = a.slice(1).filter(b => Array.isArray(b) && hasX(b) && !polyOf(b)); return L.length ? whyNot(L[0]) : { t:"no column", h:"It is not a sum of powers of x." };
-  }
-  function partsX(a){ const c = polyOf(a); if(c) return { ok:true, c:trimP(c), bad:[] }; const S0 = sumOf(a, 1, []); let g = [0]; const bad = []; S0.forEach(([s, b]) => { const p = polyOf(b); if(p) g = linP(1, g, s, p); else bad.push(whyNot(b)); }); return { ok:false, c:g, bad }; }
-  /* one expression to sort, ready to use */
-  const XS = new Map();
-  function EX(s){ let r = XS.get(s); if(r) return r; const a = GRM.parseExpr(GRM.lex(GRM.norm(s))), p = partsX(a); r = { s, a:fixPi(a), ok:p.ok, c:p.c, bad:p.bad }; r.h = EQ0(exH(r.a)); XS.set(s, r); return r; }
-  /* a sentence about one that is a polynomial */
-  function whyYes(z){ const c = z.c, T = terms(c), P = T.map(t => t[1]), odd = T.find(([v, n]) => n && !isInt(v)); if(!P.length || P[0] === 0) return `${z.h} is just a number: it goes in the ones column.`; const form = /[()]|\/2/.test(z.s) && z.a[0] !== "+" && z.a[0] !== "-" || /\)\^|\)\(|\)\//.test(z.s); const pw = P.length > 1 ? `The powers are ${listAnd(P.map(String))}` : `The power is ${P[0]}`; if(form && z.s.indexOf("√") < 0) return `${z.h} is the same as ${polH(c)}. ${pw}.`; return odd ? `The ${EQ0(cfH(Math.abs(odd[0])))} is only a number in front. ${pw}.` : `${z.h}: ${pw.charAt(0).toLowerCase() + pw.slice(1)}.`; }
-
   /* ---------------- the questions, by level ---------------- */
   const TEN = [[5, 2, 3], [1, 4, 2], [6, 3, 1], [4, 0, 3], [3, 1, 2, 1], [3, 4, 0, 2]];
   const QS = {   // three pairs each: which is a polynomial?
@@ -231,6 +150,8 @@ window.GRM = GR;
 
 /*@INC relate/steps.js@*/
 
+/*@INC relate/polypic.js@*/
+
   /* ---------------- everything the steps and the pictures need ---------------- */
   function derive(q){
     const K = q.kind;
@@ -247,25 +168,11 @@ window.GRM = GR;
      ===================================================================== */
   const REVEAL = ["parts", "eight", "hund", "any", "digits", "powers", "p0", "p1", "p2", "is", "rule", "lead", "deg", "lc", "cf", "con", "mon", "what", "heads", "sum", "heads2", "sum2", "zero", "uno", "eq", "sol", "like", "miss", "flip", "cols", "carry", "drop", "swap", "find", "cell", "add", "ends"];
   const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
-  /* choices from [words, reason] pairs: the first is right, and no two may say the same */
-  function optsL(L, n){ const O2 = [], W = {}, seen = new Set(); L.forEach(z => { if(!z) return; const [h, why] = z, key = String(h).replace(/<[^>]+>/g, "").replace(/\s/g, ""); if(seen.has(key) || O2.length >= (n || 3)) return; seen.add(key); const id = "abcd"[O2.length]; O2.push([id, String(h)]); W[id] = why; }); return { ok:"a", opts:O2, why:W }; }
-  /* x, P, Q and R in a sentence are in italics (but not when they are part of a word) */
-  const itP = t => { let d = 0; return t.split(/(<[^>]+>)/).map(s => { if(s[0] === "<"){ if(/^<i class="lv/.test(s)) d++; else if(s === "</i>" && d) d--; return s; } return d ? s : s.replace(/(^|[^A-Za-z’'&])([xPQR])(?![A-Za-z-])/g, (m, a, c) => a + LV(c)); }).join(""); };
-  /* a short equation stays on one line */
-  const shortE = t => {
-    if(t.indexOf("eqn") < 0) return t; const d = document.createElement("div"); d.innerHTML = t;
-    [...d.querySelectorAll(".eqn")].filter(e => !e.parentElement.closest(".eqn") && e.textContent.length <= 21).forEach(e => {
-      e.classList.add("sn"); const n = e.nextSibling; if(n && n.nodeType === 3 && /^[.,]/.test(n.data)){ e.append(n.data[0]); n.data = n.data.slice(1); }   // the full stop stays with it
-      if(e.textContent.length > 12) e.innerHTML = e.innerHTML.replace(/(?: |&nbsp;)=(?: |&nbsp;)/g, "&nbsp;<wbr>=&nbsp;"); }); return d.innerHTML;                                // too wide even on its own line: it breaks at the equals sign
-  };
   function stepsFor(add0, q, R, set){
-    const hy = t => typeof t === "string" ? shortE(itP(t)) : t;
-    const add = (id, t, tip, o) => { t = hy(t); tip = hy(tip); if(o && typeof o.say === "string") o.say = hy(o.say); if(o && o.ask){ o.ask.q = NB(hy(o.ask.q)); o.ask.opts = o.ask.opts.map(z => [z[0], hy(z[1])]); Object.keys(o.ask.why || {}).forEach(w => { o.ask.why[w] = hy(o.ask.why[w]); }); if(!o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); } if(o && o.w) o.w = o.w.map(z => z.sent && typeof z.sent === "string" ? Object.assign({}, z, { sent:hy(z.sent) }) : z); add0(id, t, tip, o); };
+    const add = polyAdd(add0, q);
     (q.kind === "names" && q.A ? stepsProd : q.kind === "put" && q.k != null ? stepsUnk : q.kind === "sum" && q.back ? stepsBack : q.kind === "mul" && q.t != null ? stepsMissA : { ten:stepsTen, sort:stepsSort, one:stepsOne, names:stepsNames, put:stepsPut, sum:stepsSum, mul:stepsMul }[q.kind])(add, q, R, set);
   }
   const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
-  const askD = (q, L, o) => Object.assign({ q, ms:1300 }, optsL(L, o && o.n), o || {});
-  const Yes = t => `Yes: ${t}`;
 
   /* ---------------- tab 1, Sweet: a number, and then any number for ten ---------------- */
   const TNW = ["one", "ten", "hundred", "thousand"], cntW = (v, n) => `${v} ${TNW[n]}${v === 1 ? "" : "s"}`;
@@ -436,36 +343,6 @@ window.GRM = GR;
      THE PICTURES
      Colours by power, as the algebra tiles have them: ones amber, x blue, x² purple, x³ teal. Pink: no column, or not known yet
      ===================================================================== */
-  const PC = [COL.step, COL.start, COL.times, COL.tealD, COL.waterD, COL.ink, COL.ink, COL.ink, COL.ink], PF = ["#fef3c7", "#dbeafe", "#ede9fe", "#ccfbf1", "#e0f2fe", "#f1f5f9", "#f1f5f9", "#f1f5f9", "#f1f5f9"], BF = ["#fde68a", "#bfdbfe", "#ddd6fe", "#99f6e4"], BS = ["#d97706", "#2563eb", "#7c3aed", "#0d9488"], CB = COL.unk;
-  /* a box as it moves from the step before to this one; while something is dragged it stays as it was */
-  const bxMix = (a, b, t) => ({ x:lerp(a.x, b.x, t), y:lerp(a.y, b.y, t), w:lerp(a.w, b.w, t), h:lerp(a.h, b.h, t) });
-  let LASTB = null;
-  const boxNow = k => { if(k === 0 && G.card) return { x:G.u * .6, y:G.u * .4, w:G.W - 1.2 * G.u, h:G.H - .8 * G.u }; if(G.e >= 1 || k === 0){ const id = qKey + "/" + k, my = k === S.step; if(my && S.drag && LASTB && LASTB.id === id) return LASTB.b; const b = boxAt(k); if(my) LASTB = { id, b }; return b; } return bxMix(boxAt(k - 1), boxAt(k), ease(seg(G.e, 0, .7))); };
-  const rect = (x, y, w, h, r, fill, st, sw, ex) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}" rx="${f1(r)}" fill="${fill}"${st ? ` stroke="${st}" stroke-width="${sw || 1.5}"` : ""}${ex || ""}/>`;
-  const txc = (sp, k, x, yc, h, fs, o) => sp.push(txS(k, x, yc + fs * .34, h, Object.assign({ fs, fix:true, halo:false, z:3 }, o || {})));
-  const fitF = (h, w, fs, cls) => { const z = txW(h, fs, cls); return z > w ? fs * w / z : fs; };
-  const isLive = k => k === S.step && !G.card && liveOn();
-  const cellAt = (v, x0, y0, x1, y1) => G.cells.push({ v, x0, y0, x1, y1 });
-
-  /* ---------------- the columns ---------------- */
-  function chartF(b, P, o){ const u = G.u, lab = o.lab || 0, ex = o.ex || 0, cw = Math.min((b.w - lab - ex) / P.length, u * (o.max || 8)), W = lab + ex + cw * P.length, x0 = b.x + (b.w - W) / 2; return { P, cw, lab, x0, W, y:o.y, hh:o.hh, cx:n => x0 + lab + cw * (P.indexOf(n) + .5), L:x0 + lab, R:x0 + lab + cw * P.length }; }
-  /* main(n), sub(n): the words in each head · yb the foot of the coloured bands */
-  function headS(sp, F, o){
-    const u = G.u; F.P.forEach(n => {
-      const x = F.cx(n) - F.cw / 2 + 1.5, w = F.cw - 3, m = o.main ? o.main(n) : powT(n), s = o.sub ? o.sub(n) : null, two = s != null, fs = fitF(m, w * .9, Math.min(u * 1.5, F.hh * (two ? .44 : .62)));
-      sp.push(rawS("bd" + n, rect(x, F.y, w, o.yb - F.y, u * .5, PF[n], null) , { z:0, o:.42 }), rawS("hd" + n, rect(x, F.y, w, F.hh, u * .5, PF[n], PC[n], 1.6), { z:1 }));
-      txc(sp, "hm" + n, F.cx(n), F.y + F.hh * (two ? .34 : .5), m, fs, { c:PC[n] }); if(two && (s || o.subWas)) txc(sp, "hs" + n, F.cx(n), F.y + F.hh * .75, s, fitF(s || "0", w * .92, Math.min(u * 1.5, F.hh * .4)), { c:o.subC || COL.line, o:o.subO == null ? 1 : o.subO });
-    });
-  }
-  const ringS = (sp, k, x, y, w, h, c, o) => sp.push(rawS(k, rect(x, y, w, h, G.u * .5, "none", c || CB, 3), Object.assign({ z:3 }, o || {})));
-  /* a slider under the picture: x from lo to hi */
-  function sliderS(sp, F, y, L, lo, hi, o){
-    const u = G.u, a = F.L + u * .8, b = F.R - u * .8, X = v => lerp(a, b, (v - lo) / (hi - lo)); G.sl = { a, b, lo, hi, y, st:o.st || 1 };
-    let h = `<path d="M${f1(a)} ${f1(y)}H${f1(b)}" stroke="${COL.soft}" stroke-width="4" stroke-linecap="round"/>`; const step = (b - a) / (hi - lo) < u * 1.5 ? 2 : 1; for(let v = lo; v <= hi + 1e-9; v++) h += `<path d="M${f1(X(v))} ${f1(y - 5)}v10" stroke="${COL.soft}" stroke-width="2"/>`; sp.push(rawS("sl", h, { z:1, o:o.o }));
-    const fs = Math.min(u * .86, 16); for(let v = lo; v <= hi + 1e-9; v++) if((v - lo) % step === 0 && Math.abs(v - L.x) > .4) txc(sp, "sn" + v, X(v), y + u * 1.25, vs(v), fs, { c:COL.muted, z:2, o:o.o });
-    txc(sp, "sx", clamp(X(L.x), u * 2.1, G.W - u * 2.1), y - u * 1.35, `~x~ = ${nu(L.x)}`, u * 1.08, { c:COL.live, o:o.o }); sp.push(Object.assign(hdlS("x", [X(L.x), y], COL.live, u * .56), { o:o.o == null ? 1 : o.o }));
-  }
-
   /* ---------------- blocks: cubes, squares, long ones, ones ---------------- */
   function blocksS(sp, F, y0, h, c, x, any){
     const u = G.u, D = c.length - 1, big = Math.max(...c.slice(2).concat(1)), cwS = F.cw * .9 / (1 + .15 * Math.min(4, big - 1) + (D > 2 ? .3 : 0)), S1 = Math.max(18, Math.min(h * .74, cwS)), w = S1 / Math.max(any ? 9 : x, 10), s = w * (any ? x : x), grid = !any && w >= 3.2, yb = y0 + h - u * .3, sw = Math.max(1, Math.min(1.8, w * .3 + .6));
@@ -713,22 +590,7 @@ window.GRM = GR;
     return { title:"Your own two polynomials to multiply", html:lab("First") + inp("oA", O[0], "The first polynomial") + lab("Second") + inp("oB", O[1], "The second polynomial"), note:"Such as x − 3 and x² + 2x + 4. The first can have 3 terms, and the second can go up to x³." };
   }
   function ownWire(){}
-  /* a polynomial that was typed: its coefficients, and the order its terms were in */
-  function readP(id, o){
-    o = o || {}; const s0 = $(id).value.trim(), s = s0.replace(/^\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*=\s*/, ""); if(!s) return { err:"Type a polynomial, such as x² + 3x − 2." }; if(/=/.test(s)) return { err:"Type only the polynomial, with no equals sign." };
-    let a; try { a = GRM.parseExpr(GRM.lex(GRM.norm(s))); } catch(x){ return { err:x && x.message ? x.message : "That can’t be read." }; }
-    if([...GRM.letters(a)].some(l => l !== "x")) return { err:"Use only x and numbers." }; const c = polyOf(a); if(!c) return o.any ? { a, s } : { err:"That isn’t a polynomial. Try it on the first tab to see why." };
-    const t = trimP(c), d = degP(t); if(o.any) return { a, s, c:t }; if(d > (o.max || 4)) return { err:`Use powers up to ${powT(o.max || 4).replace(/~|\^\{|\}/g, "").replace(/x(\d)/, (m, n) => "x" + "⁰¹²³⁴⁵⁶"[n])}.` };
-    if(t.some(v => Math.abs(v) > 99)) return { err:"Use numbers up to 99." }; if(t.some(v => !isInt(v * 4) && !isInt(v * 100) && !FRX.some(f => Math.abs(Math.abs(v) - Math.floor(Math.abs(v)) - f[0]) < 1e-6))) return { err:"Use whole numbers, simple fractions or decimals in front." };
-    /* the order the terms were typed in, if each power is there once */
-    const L = sumOf(a, 1, []).map(([k, b]) => polyOf(b)).filter(Boolean), pw = L.map(p => terms(p)).filter(z => z.length === 1).map(z => z[0][1]), ord = pw.length === L.length && new Set(pw).size === pw.length ? pw : null; return { a, s, c:t, d, ord };
-  }
-  /* too big to draw, or divided by 0: say so, and never call it "not a polynomial" */
-  function tooFar(a){
-    if(a[0] === "/"){ const d = numOf(a[2]), z = polyOf(a[2]); if(d === 0 || (!hasX(a[2]) && d == null) || z && sameP(z, [0])) return "You can’t divide by 0."; }
-    if(a[0] === "^" && hasX(a[1])){ const n = numOf(a[2]); if(n != null && Math.abs(n) > 6) return "Use powers up to x⁶."; }
-    for(const b of a.slice(1)) if(Array.isArray(b)){ const w = tooFar(b); if(w) return w; } return "";
-  }
+  const NOT_P = "That isn’t a polynomial. Try it on the first tab to see why.";
   function ownParse(t){
     const v = OWN[t].map((z, i) => { const e = $(["oA", "oB", "oS"][i]); return e ? e.value : z; }); OWN[t] = v;
     if(t === 1){ const r = readP("oA", { any:true }); if(r.err) return r; const w = tooFar(r.a); if(w) return { err:w }; if(!hasX(r.a) && !r.c) return { err:"That can’t be worked out." }; if(r.c && (degP(r.c) > 6)) return { err:"Use powers up to x⁶." }; try { EX(r.s); } catch(x){ return { err:"That can’t be read." }; } return { q:{ tab:1, kind:"one", x:r.s } }; }

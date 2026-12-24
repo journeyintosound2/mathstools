@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "eb8f605719",
+ "version": "e9e336d05d",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -926,6 +926,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/one-triangle-three-questions/index.html",
   "interactive-tools/stage-5/algebra/outbreak/index.html",
   "interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
+  "interactive-tools/stage-5/algebra/read-it-sketch-it/index.html",
   "interactive-tools/stage-5/algebra/same-graph-different-story/index.html",
   "interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html",
   "interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/index.html",
@@ -936,6 +937,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/two-lines-one-point/index.html",
   "interactive-tools/stage-5/algebra/walk-the-graph/index.html",
   "interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
+  "interactive-tools/stage-5/algebra/whats-left-over/index.html",
   "interactive-tools/stage-5/algebra/where-the-two-sides-meet/index.html",
   "interactive-tools/stage-5/algebra/which-side/index.html",
   "interactive-tools/stage-5/algebra/zero-product/index.html",
