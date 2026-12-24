@@ -1,0 +1,53 @@
+/* =====================================================================
+   MIXED — the questions that are only here: an earlier topic, seen again
+   as one of the three relationships.
+   ===================================================================== */
+/* ---------- simple and compound interest ---------- */
+function xInt(level){
+  const P = pick([1000, 2000, 500]), p = pick([10, 20, 5]), n = level === "mild" || p === 5 ? 2 : 3, a = r6(1 + p / 100), S1 = P * (1 + n * p / 100), C1 = r6(P * Math.pow(a, n)), sw = Math.random() < .5;
+  return FORMQ(AQ({ tab:5, kind:"save", c:1000, p:10 }, { cat:"mx-int", key:"int", calc:true, after:true, mq:P === 1000 && p === 10 ? { tab:5, kind:"save", c:1000, p:10 } : null, only:["y1", "y2", "five", "run", "rule"], view:"Two bank accounts", q:`${money(P)} is put in the bank for ${wordN(n)} years at ${p}% a year. How much is there in the end, with simple interest and with compound interest?`, why:() => `Simple: ${NW(`${money(P * p / 100)}`)} every year, ${NW(`${vs(P)} + ${n} × ${vs(P * p / 100)} = ${vs(S1)}`)}. Compound: ${NW(`× ${vs(a)}`)} every year, ${NW(`${vs(P)} × ${vs(a)}<sup>${n}</sup> = ${vs(C1)}`)}.` }), [
+    rowNum("Simple", S1, { slips:slipL(S1, [[P * p / 100 * n, "That is only the interest. Add it to what was put in."], [C1, "That is compound interest. Simple interest is the same amount every year."]]) }, { pre:() => "$" }), rowNum("Compound", C1, { slips:slipL(C1, [[S1, "That is simple interest. With compound interest the interest earns interest."], [r6(C1 - P), "That is only the interest. How much is there in all?"], [r6(P * Math.pow(a, n - 1)), `That is after ${n - 1} ${n === 2 ? "year" : "years"}.`]]) }, { pre:() => "$" }),
+    rowPick("Compound interest is", [["Exponential"], ["Linear", "That is simple interest: the same amount every year."], ["Quadratic", "Check what stays the same: is it the multiplier?"]], ["b", "c", "a"]), BEC([[`it is ${NW("× " + vs(a))} every year`], [`it goes up by ${money(P * p / 100)} every year`, "Only in the first year."], ["the interest is squared", "Nothing is squared. The number of years is the index."]], "because")]);
+}
+/* ---------- the biggest rectangle ---------- */
+function xArea(level){
+  const p = pick([20, 24, 28]), h = p / 2, ask = level === "sweet" ? 2 : pick([2, 3]), xs = [1, 2, 3, 4, 5], A = x => x * (h - x);
+  return FORMQ({ cat:"mx-area", key:"rect", q:`${p} m of fence goes round a rectangle that is ${X_} m wide.${tabQ([1, 2, 3, 4], [1, 2, 3, 4].map(x => x === ask ? "?" : A(x)), { hx:"Width", hy:"Area" })}`, why:() => `Width and length add to ${h}. At ${ask} wide it is ${h - ask} long: ${NW(`${ask} × ${h - ask} = ${A(ask)}`)}. The steps in the area are ${listS(stepsL([1, 2, 3, 4, 5].map(A)))}: each one is 2 less. It is biggest as a square, ${h / 2} by ${h / 2}.` }, [
+    rowNum(`The area when it is ${ask} m wide is`, A(ask), { unit:`m${"<sup>2</sup>"}`, slips:slipL(A(ask), [[ask * p, `All four sides add to ${p}. How long is it?`], [ask * (p - ask), `All four sides add to ${p}: two widths and two lengths.`], [ask * ask, "It isn’t a square yet. How long is it?"], [ask * (p - 2 * ask), "That is both lengths together. How long is one?"]]) }),
+    rowNum(`The area is biggest when it is this wide:`, h / 2, { unit:"m", slips:slipL(h / 2, [[h, "Then there is nothing left for the other two sides."], [p / 2 - 1, `Try it: the area is ${A(h - 1)}.`], [4, h / 2 === 4 ? "" : "The areas go on growing after the table ends."]].filter(z => z[1])) }),
+    rowPick("The area is", [["quadratic: the step changes by the same amount"], ["linear: the fence is the same length", "The perimeter stays the same. The steps in the area don’t."], ["exponential: the multiplier is the same", `${A(2)} ÷ ${A(1)} isn’t the same as ${A(3)} ÷ ${A(2)}.`]])]);
+}
+/* ---------- where a line meets a curve ---------- */
+function xMeet(level){
+  const Z = level === "medium" ? [[QUA(1, 0), LIN(1, 2), -1, 2], [QUA(1, 0), LIN(2, 3), -1, 3], [QUA(1, -4), LIN(1, 2), -2, 3], [EXP(2, 1), LIN(1, 1), 0, 1]] : [[QUA(1, -4), LIN(-1, -2), -2, 1], [QUA(-1, 6), LIN(1, 0), -3, 2], [QUA(.5, 0), LIN(1, 4), -2, 4], [EXP(2, 1), LIN(2, 0), 1, 2], [QUA(-1, 4), LIN(-2, 1), -1, 3]], [A, B, u, v] = pick(Z), ys = [val(A, u), val(A, v)], lo = Math.floor(Math.min(-1, A.t === "quad" && A.k > 0 ? A.c : 0, ...ys) - 1), hi = Math.ceil(Math.max(...ys, A.t === "quad" && A.k < 0 ? A.c : 0) + 1.4);
+  const o = { win:[-5, 5, lo, hi], sq:31, sqy:Math.min(28, 290 / (hi - lo)), fs:12 }, show = level === "medium";
+  return NUMQ({ cat:"mx-meet", key:"mt" + A.t, pic:show ? gridR(o, [{ R:A, c:PLN.teal }, { R:B, c:"#c2410c" }]) : "", calc:false, unord:true, q:show ? `These are ${eqR(A)} and ${eqR(B)}. For which two values of ${X_} are they at the same height?` : `For which two values of ${X_} do ${eqR(A)} and ${eqR(B)} give the same ${Y_}? Try whole numbers from −4 to 4.`, why:() => `At ${NW(`${X_} = ${vs(u)}`)}: ${NW(`${putIn(A, u)} = ${nmH(val(A, u))}`)} and ${NW(`${putIn(B, u)} = ${nmH(val(B, u))}`)}. At ${NW(`${X_} = ${v}`)}: ${NW(`${putIn(A, v)} = ${nmH(val(A, v))}`)} and ${NW(`${putIn(B, v)} = ${nmH(val(B, v))}`)}.` }, [u, v].map((x, i) => F(x, { neg:true, w:"co", slips:slipL(x, [[ys[i], "That is the height. Read the value on the x-axis."], [-x, "Put it into both equations: do you get the same height?"], [A.c, "Put it into both equations: do you get the same height?"]].filter(z => z[0] !== [v, u][i])) })), `${X_} = @0@ and ${X_} = @1@`);
+}
+/* ---------- chance, again and again ---------- */
+function xCoin(level){
+  const [w, d, n] = pick(level === "sweet" ? [["heads in a row with a fair coin", 2, 2], ["heads in a row with a fair coin", 2, 3], ["sixes in a row with a fair die", 6, 2]] : [["heads in a row with a fair coin", 2, 4], ["heads in a row with a fair coin", 2, 5], ["sixes in a row with a fair die", 6, 3]]), y = 1 / Math.pow(d, n);
+  return NUMQ({ cat:"mx-coin", key:"coin" + d, calc:false, q:`What is the probability of ${wordN(n)} ${w}?`, why:() => `Multiply by ${NW(FR(1, d))} once for each one: ${NW(`${pr(FR(1, d))}<sup>${n}</sup> = ${FR(1, vs(Math.pow(d, n)))}`)}. It is exponential: each one more makes it ${d} times as unlikely.` }, [F(y, { frac:true, slips:slipL(y, [[1 / d / n, `Multiply the chances: ${Array.from({ length:n }, () => `1/${d}`).join(" × ")}.`], [n / d, "That adds the chances. For one after another, multiply."], [1 / d, "That is for the first one only."]]) })], "@0@");
+}
+/* ---------- twice, three times as long ---------- */
+function xCube(level){
+  const t = level === "spicy" ? pick([2, 3]) : 2, W = t === 2 ? "twice" : "3 times";
+  return FORMQ({ cat:"mx-cube", key:"cube", q:`One cube is ${W} as wide as another. How many times as big is each of these?`, why:() => `The edges are ${NW(`12${X_}`)}: ${t} times. The surface area is ${NW(`6${X2}`)}: ${NW(`${t}<sup>2</sup> = ${t * t}`)} times. The volume is ${NW(`${X_}<sup>3</sup>`)}: ${NW(`${t}<sup>3</sup> = ${t * t * t}`)} times.` }, [
+    rowNum("All its edges together", t, { unit:"times", slips:slipL(t, [[12 * t, `There are 12 edges on both cubes. How many times as long is each one?`], [t * t, "That is for the surface area."]]) }), rowNum("Its surface area", t * t, { unit:"times", slips:slipL(t * t, [[t, `Each face is ${t} times as wide and ${t} times as high.`], [6 * t * t, "Both cubes have 6 faces. How many times as big is each one?"], [t * t * t, "That is for the volume."]]) }), rowNum("Its volume", t * t * t, { unit:"times", slips:slipL(t * t * t, [[t, `It is ${t} times as wide, as deep and as high.`], [t * t, `It is ${t} times as wide, as deep and as high.`], [3 * t, `Multiply: ${t} × ${t} × ${t}.`]]) }),
+    rowPick("The one that is quadratic is", [["the surface area"], ["the edges", "They go up by the same amount for every 1 cm: linear."], ["the volume", `That has ${X_}<sup>3</sup>. Quadratic has ${X2}.`]], ["b", "a", "c"])]);
+}
+/* ---------- an index law, on the graph ---------- */
+function xIndex(level){
+  const a = level === "sweet" ? 2 : pick([2, 3]), n = a === 3 ? 2 : pick([2, 3, 4]), m = Math.pow(a, n), bk = level !== "sweet" && Math.random() < .5;
+  return NUMQ({ cat:"mx-index", key:"idx" + a, calc:false, q:`Start anywhere on ${eqR(EXP(a, 1))} and go ${n} to the ${bk ? "left" : "right"}. What is the height ${bk ? "divided" : "multiplied"} by?`, why:() => `Each 1 to the ${bk ? "left divides" : "right multiplies"} by ${a}, so ${n} of them is ${NW(`${a}<sup>${n}</sup> = ${m}`)}. That is the index law ${NW(`${a}<sup>${X_}</sup> ${bk ? "÷" : "×"} ${a}<sup>${n}</sup> = ${a}<sup>${X_} ${bk ? MINUS : "+"} ${n}</sup>`)}.` }, [F(m, { slips:slipL(m, [[a * n, `Multiply by ${a}, and by ${a} again: not ${a} × ${n}.`], [n, `That is how far across. Each 1 across is × ${a}.`], [a, `That is for 1 across.`], [m / a, "One more."], [m * a, "One too many."]]) })], `${bk ? "÷" : "×"} @0@`);
+}
+/* ---------- which pizza? ---------- */
+function xPizza(level){
+  const [a, b, pa, pb] = pick([[20, 30, 10, 18], [20, 40, 9, 24], [15, 30, 6, 18]]), k = r6(b * b / (a * a)), t = r6(b / a);
+  return FORMQ({ cat:"mx-pizza", key:"pizza", calc:true, q:`A round pizza ${a} cm across costs ${money(pa)}. The same pizza ${b} cm across costs ${money(pb)}.`, why:() => `It is ${vs(t)} times as wide, so it has ${NW(`${vs(t)}<sup>2</sup> = ${vs(k)}`)} times as much pizza. It costs only ${vs(r6(pb / pa))} times as much.` }, [
+    rowNum("The big one has this many times as much pizza:", k, { slips:slipL(k, [[t, `That is how many times as wide. The area grows with the square of the width.`], [b - a, "Compare by dividing, not by taking away."], [r6(pb / pa), "That is how many times as much it costs."]]) }), rowPick("The better value is", [["the big one"], ["the small one", `The big one has ${vs(k)} times as much for ${vs(r6(pb / pa))} times the price.`]], ["b", "a"])]);
+}
+/* ---------- a car that loses value ---------- */
+function xCar(level){
+  const c = pick([20000, 30000, 40000]), p = pick([10, 20]), n = pick([2, 3]), a = r6(1 - p / 100), y = r6(c * Math.pow(a, n));
+  return NUMQ({ cat:"mx-car", key:"car", calc:true, q:`A car costs ${money(c)}. Every year it loses ${p}% of what it is worth then. What is it worth after ${wordN(n)} years?`, why:() => `Losing ${p}% leaves ${vs(100 * a)}%: ${NW(`× ${vs(a)}`)} every year. ${NW(`${vs(c)} × ${vs(a)}<sup>${n}</sup> = ${vs(y)}`)}.` }, [F(y, { slips:slipL(y, [[c * (1 - n * p / 100), `Only the first year takes ${p}% of ${money(c)}. After that it is ${p}% of less.`], [r6(c * Math.pow(p / 100, n)), "That keeps only the part that is lost. How much is left each year?"], [r6(c * a), "That is after 1 year."], [r6(c - y), "That is how much it has lost."]]) })], "$ @0@");
+}

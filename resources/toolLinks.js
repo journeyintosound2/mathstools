@@ -2721,6 +2721,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["data analysis", "shape", "symmetrical", "skewed", "positively skewed", "negatively skewed", "tail", "compare datasets", "back-to-back stem-and-leaf plot", "dot plot", "column graph", "stem-and-leaf plot", "mean", "median", "mode", "range", "centre", "spread", "census", "sample", "population", "random sample", "estimate", "conclusions", "decisions", "true false can't tell", "stage 4"]
     },
     {
+      title: "Data: What's Typical? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/analysing-data/whats-typical.html",
+      ideas: ["measures-of-centre"],
+      note: "Ten questions, Sweet to Spicy, from the What's Typical? teaching tool: find the mean (level the towers at Sweet, tables from Medium), the median (odd and even), the mode or modes and the words for them, the range, and all four together; drag the triangle to where the data balance; drag dots to BUILD DATA THAT FIT CLUES, such as a median of 6 and a range of 7; find a missing value from the mean; say what a measure tells us; find the mistake; and read a calculator's or a spreadsheet's results. Where a question asks for a reason or for evidence, the mark needs both parts. Small numbers and no calculator at Sweet and Mild. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data analysis", "mean", "median", "mode", "range", "average", "balance point", "bimodal", "uniform", "build data", "clues", "missing value", "spreadsheet", "calculator", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Data: What Moves? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/analysing-data/what-moves.html",
+      ideas: ["effect-of-points"],
+      note: "Ten questions, Sweet to Spicy, from the What Moves? teaching tool: tap an outlier, a cluster or the biggest gap (some data have none), decide whether there is an outlier, choose a reason for one and what to do with it (keep it, fix it or take it out), choose UP, DOWN OR THE SAME for the mean, median, mode and range when values join or leave, drag the triangle to the new balance point, find a new mean, median or range, say which measure one far value pulls most, choose the value to add that changes one measure and not another, choose the measure to use with the reason that goes with it, and work back to what was added. Where a question asks for a reason or for evidence, the mark needs both parts. Small numbers and no calculator at Sweet and Mild. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data analysis", "outlier", "cluster", "gap", "effect of an outlier", "up down or the same", "mean", "median", "mode", "range", "which measure", "best measure of centre", "reasons", "stage 4"]
+    },
+    {
+      title: "Data: What Can We Conclude? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/analysing-data/what-can-we-conclude.html",
+      ideas: ["analyse", "measures-of-centre"],
+      note: "Ten questions, Sweet to Spicy, from the What Can We Conclude? teaching tool: name a shape (symmetrical, positively or negatively skewed) from a dot plot, column graph or stem-and-leaf plot with how you know, and a reason for it; compare the centre and the spread of two datasets, then choose one with the reason that goes with it; census or sample and why; what the population is; estimate for a whole school from a sample; which sample is fair; what to expect from different samples; true, false or can't tell with the evidence; and the decision the data support. Where a question asks for a reason or for evidence, the mark needs both parts. Small numbers and no calculator at Sweet and Mild. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data analysis", "shape", "symmetrical", "skewed", "positively skewed", "negatively skewed", "compare datasets", "back-to-back stem-and-leaf plot", "census", "sample", "population", "estimate", "bias", "true false can't tell", "evidence", "conclusions", "decisions", "stage 4"]
+    },
+    {
+      title: "Analysing Data: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html",
+      ideas: ["measures-of-centre", "effect-of-points", "analyse"],
+      note: "Ten questions, Sweet to Spicy, from the other three Analysing Data quizzes: the mean, median, mode and range, what moves them, and what a dataset or a sample lets us conclude. Where a question asks for a reason or for evidence, the mark needs both parts. Small numbers and no calculator at Sweet and Mild. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "data analysis", "mean", "median", "mode", "range", "outlier", "shape", "compare datasets", "census", "sample", "conclusions", "revision", "stage 4"]
+    },
+    {
+      title: "Mean, Median, Mode and Range — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/mean-median-mode-and-range.html",
+      ideas: ["measures-of-centre"],
+      note: "Printable, Sweet to Spicy, from the What's Typical? teaching tool, with an answer key: share cubes out to find the mean, put values in order for the median, the mode (none, one, two or more) and the word for it, the range, all four from a list, a dot plot, a table or a stem-and-leaf plot, draw the triangle where the data balance and then check, draw dots for marks that fit the clues (the key says how many sets fit), draw the missing tower, say what a measure tells us, find the mistake and put it right, and read a calculator's or a spreadsheet's results. Boxes to fill at Sweet and Mild, lines from Medium.",
+      tags: ["worksheet generator", "printable", "data analysis", "mean", "median", "mode", "range", "average", "balance point", "bimodal", "uniform", "missing value", "clues", "find the mistake", "spreadsheet", "calculator", "stem-and-leaf plot", "dot plot", "stage 4"]
+    },
+    {
+      title: "Outliers, Shape and Conclusions — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/outliers-shape-and-conclusions.html",
+      ideas: ["effect-of-points", "analyse"],
+      note: "Printable, Sweet to Spicy, from the What Moves? and What Can We Conclude? teaching tools, with an answer key: mark clusters, gaps and outliers, why a value is there and whether to keep it, fix it or take it out, up, down or the same for each measure, the measures before and after, which measure to use and why, draw the outline and name the shape, compare two datasets, census or sample, estimate for a whole school, true, false or can't tell with the evidence, then a decision. The last two pages are a class activity: a made-up school of 120 printed as a grid and thirty rows of random numbers. Each student finds the mean of their own ten, and the class puts every mean on one dot plot. The key has all thirty means and the mean of the whole school.",
+      tags: ["worksheet generator", "printable", "data analysis", "outlier", "cluster", "gap", "effect of an outlier", "which measure", "shape", "symmetrical", "skewed", "compare datasets", "back-to-back stem-and-leaf plot", "census", "sample", "random sample", "sampling activity", "class activity", "estimate", "true false can't tell", "conclusions", "stage 4"]
+    },
+    {
       title: "Data Analysis — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/data-analysis/",
@@ -3885,6 +3933,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["simple interest", "compound interest", "linear and exponential", "depreciation", "percentage increase", "percentage decrease", "interest on interest", "value of a car", "multiplier", "y = 1000 × 1.1^x", "predict first", "stage 5"]
     },
     {
+      title: "Which Relationship? — Worksheet Creator (Two deals, A percentage every year)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/which-relationship.html?types=H,I",
+      ideas: ["compound-depreciation"],
+      note: "The two money sections of the Which Relationship? worksheet creator. Two deals: one adds the same amount, the other multiplies, and students find when it goes past. A percentage every year: simple next to compound interest, and a car that loses the same amount next to one that loses the same percentage. Spicy works back to the percentage. Answer key with reasons.",
+      tags: ["worksheet generator", "printable", "simple and compound interest", "depreciation", "percentage as a multiplier", "linear or exponential", "compare two deals", "answer key", "stage 5"]
+    },
+    {
       title: "Compound Interest and Depreciation — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/compound-interest.html",
@@ -4645,6 +4701,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["quadratic", "quadratics", "parabola", "y = x^2", "square numbers", "odd numbers", "growing patterns", "second differences", "first differences", "table of values", "graph a parabola", "vertex", "turning point", "axis of symmetry", "concave up", "concave down", "square tiles", "predict first", "type your own", "stage 5"]
     },
     {
+      title: "Parabolas and Exponentials — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
+      ideas: ["connections"],
+      note: "Printable, Sweet to Spicy, from the Growing Steps and Add or Multiply? teaching tools, with an answer key that draws every graph and gives the reason: grow a square, plot a parabola, stretch and flip, lift it, read the parabolas, what an equation tells you without drawing it, parabolas at work (brakes, a ball, a fountain, a tunnel, a fence), plot an exponential, mirror images, read the exponentials, doubling and halving (iodine-131, carbon-14), where a line meets a curve, spot the mistake, and quick ones. Fold a parabola is a hands-on page: 17 folds and no equation. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "parabola", "quadratic graphs", "y = x^2", "y = kx^2 + c", "vertex", "axis of symmetry", "x-intercepts", "exponential graphs", "y = 2^x", "asymptote", "half-life", "doubling", "carbon dating", "graphs that meet", "paper folding", "hands-on", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Parabolas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",
+      ideas: ["connections"],
+      note: "Ten questions, Sweet to Spicy, on y = kx² and y = kx² + c: squares that grow by a border, both sides the same, lift it, stretch it, flip it. The vertex, the axis of symmetry, concave up or down, and how often it crosses the x-axis. From Medium students make the parabola themselves, by dragging its vertex and the point 1 across, or plot it. Braking distances, a dropped ball, a throw over a fence. At Spicy: the equation from two facts, a bridge, and adding up the odd numbers. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "parabola", "quadratic graphs", "y = x^2", "y = kx^2", "y = kx^2 + c", "vertex", "axis of symmetry", "concave up", "concave down", "x-intercepts", "draw the graph", "drag", "plot points", "equation from a graph", "braking distance", "projectile", "spot the mistake", "stage 5"]
+    },
+    {
       title: "Outbreak (Find the rule)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/outbreak/?tab=2",
@@ -4653,12 +4725,52 @@ window.MMT_TOOL_LINKS = {
       tags: ["quadratic", "exponential", "linear", "table of values", "first differences", "second differences", "common ratio", "equation from a table", "equation from a story", "y = 2^x", "y = 3^x", "y = (2x + 1)^2", "square numbers", "muskrats", "mystery", "predict first", "type your own", "stage 5"]
     },
     {
+      title: "Outbreak Missions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html",
+      ideas: ["connections"],
+      note: "Ten missions, Sweet to Spicy, in made-up towns with zombies or a viral video: what happens the next day, which town is ahead in the end, when is half the town reached, find the multiplier, work backwards, does the supply keep up, what a smaller multiplier does, and why the curve always has to bend. One mission has many right answers: make a plan that works. The illness story only appears when the teacher adds ?story=ill to the link. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "exponential growth", "linear quadratic exponential", "zombies", "viral video", "outbreak", "epidemic", "doubling", "multiplier", "y = 2^x", "work backwards", "line meets a curve", "slow it down", "limits of a model", "modelling", "many right answers", "science", "stage 5"]
+    },
+    {
       title: "Add or Multiply? (y = aˣ tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4",
       ideas: ["connections"],
       note: "The y = aˣ tab of Add or Multiply? Each step across multiplies by a, and the same rule taken backwards gives a⁰ = 1 and a⁻¹ = 1/a, so the table, the index laws and the graph say one thing. Fill in the gaps to make a curve, zoom in on the end that never reaches the x-axis, then go to x = 20 where 2ˣ passes a million. A base less than 1 is a reflection in the y-axis. Two bases compared, and 2x, x² and 2ˣ on the same axes.",
       tags: ["exponential", "y = 2^x", "y = a^x", "graph of an exponential", "table of values", "asymptote", "zero index", "negative index", "index laws", "reflection in the y-axis", "linear quadratic exponential", "predict first", "stage 5"]
+    },
+    {
+      title: "Which Relationship? — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/which-relationship.html",
+      ideas: ["connections"],
+      note: "Printable, Sweet to Spicy, from the Add or Multiply?, Growing Steps and Outbreak teaching tools, with an answer key that gives the reason: take away then divide, the same start three ways, growing patterns of tiles, stories, read the graph, three graphs on one grid, which kind is the equation, two deals, a percentage every year, formulas from earlier topics sorted again, a town to colour in day by day, does the supply keep up, spot the mistake, and quick ones. Roll an outbreak is a hands-on page for pairs with two dice. The outbreak's story can be zombies, a viral video or an illness. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "linear quadratic exponential", "distinguish", "first differences", "second differences", "common ratio", "growing patterns", "tile patterns", "table of values", "compound interest", "two deals", "zombies", "dice", "simulation", "hands-on", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Exponential Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html",
+      ideas: ["connections"],
+      note: "Ten questions, Sweet to Spicy, on y = aˣ: go up by multiplying, the point every graph shares, the axis none of them reaches, zero and negative indices, bases less than 1 as mirror images, doubling times and half-lives (bacteria, iodine-131, caffeine, a pond of lilies). From Medium students make the graph themselves, by dragging its start and its next point, or plot it. At Spicy: the equation from two points two steps apart, find the index, and where a model stops. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "exponential graphs", "exponential growth", "exponential decay", "y = a^x", "y = 2^x", "asymptote", "y-intercept", "negative indices", "half-life", "doubling time", "draw the graph", "drag", "plot points", "equation from a graph", "modelling", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Which Relationship? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html",
+      ideas: ["connections"],
+      note: "Ten questions, Sweet to Spicy: linear, quadratic or exponential? Every answer needs its reason as well: the same step, the same change in the step, or the same multiplier. Lists, tables, graphs and stories (folded paper, piano notes, a candle, a falling stone, handshakes, a knock-out competition), two deals, a percentage of what is there now. At Spicy: lists that are none of the three, and why two or three numbers are never enough. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear quadratic exponential", "distinguish", "which kind of relationship", "first differences", "second differences", "common ratio", "table of values", "reading graphs", "real-life contexts", "two deals", "percentage change", "none of the three", "give a reason", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Non-Linear Relationships Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html",
+      ideas: ["connections"],
+      note: "Ten questions, Sweet to Spicy, that mix which relationship, exponential graphs, parabolas and outbreak missions, and add earlier topics seen again: compound interest, the area of a square and a circle, the chance of heads again and again, a cube, an index law, a pizza twice as wide, a car that loses value, and two graphs that meet. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "non-linear relationships", "mixed revision", "quadratic", "exponential", "parabola", "linear quadratic exponential", "compound interest", "depreciation", "area of a circle", "probability", "index laws", "graphs that meet", "modelling", "stage 5"]
     },
     {
       title: "Where the Two Sides Meet (How many? tab)",
@@ -4703,12 +4815,52 @@ window.MMT_TOOL_LINKS = {
       tags: ["exponential", "exponential growth", "exponential decay", "linear or exponential", "linear quadratic exponential", "doubling", "halving", "half-life", "doubling time", "percentage growth", "asymptote", "y = 2^x", "graph of a power", "table of values", "first differences", "common ratio", "compound interest", "depreciation", "bacteria", "spreading news", "lily pond", "paper folding", "iodine-131", "caffeine", "notice and wonder", "class vote", "predict first", "type your own", "other subjects", "science", "commerce", "geography", "music", "PDHPE", "media", "stage 5"]
     },
     {
+      title: "Which Relationship? — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/which-relationship.html",
+      ideas: ["distinguish"],
+      note: "Printable, Sweet to Spicy, from the Add or Multiply?, Growing Steps and Outbreak teaching tools, with an answer key that gives the reason: take away then divide, the same start three ways, growing patterns of tiles, stories, read the graph, three graphs on one grid, which kind is the equation, two deals, a percentage every year, formulas from earlier topics sorted again, a town to colour in day by day, does the supply keep up, spot the mistake, and quick ones. Roll an outbreak is a hands-on page for pairs with two dice. The outbreak's story can be zombies, a viral video or an illness. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "linear quadratic exponential", "distinguish", "first differences", "second differences", "common ratio", "growing patterns", "tile patterns", "table of values", "compound interest", "two deals", "zombies", "dice", "simulation", "hands-on", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Which Relationship? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html",
+      ideas: ["distinguish"],
+      note: "Ten questions, Sweet to Spicy: linear, quadratic or exponential? Every answer needs its reason as well: the same step, the same change in the step, or the same multiplier. Lists, tables, graphs and stories (folded paper, piano notes, a candle, a falling stone, handshakes, a knock-out competition), two deals, a percentage of what is there now. At Spicy: lists that are none of the three, and why two or three numbers are never enough. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "linear quadratic exponential", "distinguish", "which kind of relationship", "first differences", "second differences", "common ratio", "table of values", "reading graphs", "real-life contexts", "two deals", "percentage change", "none of the three", "give a reason", "spot the mistake", "stage 5"]
+    },
+    {
+      title: "Exponential Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html",
+      ideas: ["exponential"],
+      note: "Ten questions, Sweet to Spicy, on y = aˣ: go up by multiplying, the point every graph shares, the axis none of them reaches, zero and negative indices, bases less than 1 as mirror images, doubling times and half-lives (bacteria, iodine-131, caffeine, a pond of lilies). From Medium students make the graph themselves, by dragging its start and its next point, or plot it. At Spicy: the equation from two points two steps apart, find the index, and where a model stops. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "exponential graphs", "exponential growth", "exponential decay", "y = a^x", "y = 2^x", "asymptote", "y-intercept", "negative indices", "half-life", "doubling time", "draw the graph", "drag", "plot points", "equation from a graph", "modelling", "spot the mistake", "stage 5"]
+    },
+    {
       title: "Growing Steps (Stretch and flip, Lift it)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/growing-steps/?tab=3",
       ideas: ["quadratic"],
       note: "Two tabs of Growing Steps. Stretch and flip: y = kx² multiplies every height of y = x² by k, so k is read 1 across from the vertex. A minus sign turns it over. Which is the widest? And a surprise: every parabola is the same shape, only bigger or smaller. Lift it: y = kx² + c moves every point the same amount. Are the two curves getting closer? Measure straight up. Then the vertex, the axis of symmetry, concavity and the intercepts, including why x² = −4 has no solution. Find an equation from a graph, match a curve, six challenges.",
       tags: ["quadratic", "parabola", "y = kx^2", "y = kx^2 + c", "graph and compare parabolas", "vertex", "turning point", "axis of symmetry", "concavity", "concave up", "concave down", "x-intercepts", "y-intercept", "features of a parabola", "wider", "narrower", "upside down", "reflection", "translation", "find the equation", "graphing application", "predict first", "type your own", "stage 5"]
+    },
+    {
+      title: "Parabolas and Exponentials — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
+      ideas: ["quadratic", "exponential"],
+      note: "Printable, Sweet to Spicy, from the Growing Steps and Add or Multiply? teaching tools, with an answer key that draws every graph and gives the reason: grow a square, plot a parabola, stretch and flip, lift it, read the parabolas, what an equation tells you without drawing it, parabolas at work (brakes, a ball, a fountain, a tunnel, a fence), plot an exponential, mirror images, read the exponentials, doubling and halving (iodine-131, carbon-14), where a line meets a curve, spot the mistake, and quick ones. Fold a parabola is a hands-on page: 17 folds and no equation. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "parabola", "quadratic graphs", "y = x^2", "y = kx^2 + c", "vertex", "axis of symmetry", "x-intercepts", "exponential graphs", "y = 2^x", "asymptote", "half-life", "doubling", "carbon dating", "graphs that meet", "paper folding", "hands-on", "spot the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Parabolas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",
+      ideas: ["quadratic"],
+      note: "Ten questions, Sweet to Spicy, on y = kx² and y = kx² + c: squares that grow by a border, both sides the same, lift it, stretch it, flip it. The vertex, the axis of symmetry, concave up or down, and how often it crosses the x-axis. From Medium students make the parabola themselves, by dragging its vertex and the point 1 across, or plot it. Braking distances, a dropped ball, a throw over a fence. At Spicy: the equation from two facts, a bridge, and adding up the odd numbers. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "parabola", "quadratic graphs", "y = x^2", "y = kx^2", "y = kx^2 + c", "vertex", "axis of symmetry", "concave up", "concave down", "x-intercepts", "draw the graph", "drag", "plot points", "equation from a graph", "braking distance", "projectile", "spot the mistake", "stage 5"]
     },
     {
       title: "Growing Steps (Balls, bridges and brakes)",
@@ -4741,6 +4893,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["exponential"],
       note: "55 minutes, to share with Science (Disease, SC5-DIS-01). One person stands. Every round, everyone standing picks one more at random: 1, 2, 4, 7, 13 … Students graph the numbers, draw y = 2ˣ over them, and type them into the tool to see why it has to bend. Then again with a coin: half as many picks, but not half as many people. One-page plan, a student sheet, and pick cards made for your class size, with the answers on the teacher’s card.",
       tags: ["lesson plan", "printable", "exponential growth", "practical", "whole class", "no devices", "stand up", "random", "simulation", "pick cards", "student sheet", "science", "disease", "epidemic", "limits of a model", "y = 2^x", "coin", "predict first", "stage 5"]
+    },
+    {
+      title: "Which Relationship? — Worksheet Creator (An outbreak)",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/which-relationship.html?types=K,L,M",
+      ideas: ["exponential", "distinguish"],
+      note: "The three outbreak sections of the Which Relationship? worksheet creator: colour a town in day by day by one of three rules, roll an outbreak in pairs with two dice (hands-on), and find the day the doses run out by drawing a line on a doubling curve. Zombies, a viral video or an illness: the story is a setting. Sweet to Spicy, with an answer key.",
+      tags: ["worksheet generator", "printable", "exponential growth", "zombies", "viral video", "epidemic", "dice", "simulation", "hands-on", "line meets a curve", "answer key", "science", "stage 5"]
+    },
+    {
+      title: "Outbreak Missions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html",
+      ideas: ["exponential", "distinguish"],
+      note: "Ten missions, Sweet to Spicy, in made-up towns with zombies or a viral video: what happens the next day, which town is ahead in the end, when is half the town reached, find the multiplier, work backwards, does the supply keep up, what a smaller multiplier does, and why the curve always has to bend. One mission has many right answers: make a plan that works. The illness story only appears when the teacher adds ?story=ill to the link. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "exponential growth", "linear quadratic exponential", "zombies", "viral video", "outbreak", "epidemic", "doubling", "multiplier", "y = 2^x", "work backwards", "line meets a curve", "slow it down", "limits of a model", "modelling", "many right answers", "science", "stage 5"]
+    },
+    {
+      title: "Non-Linear Relationships Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html",
+      ideas: ["quadratic", "exponential", "distinguish"],
+      note: "Ten questions, Sweet to Spicy, that mix which relationship, exponential graphs, parabolas and outbreak missions, and add earlier topics seen again: compound interest, the area of a square and a circle, the chance of heads again and again, a cube, an index law, a pizza twice as wide, a car that loses value, and two graphs that meet. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "non-linear relationships", "mixed revision", "quadratic", "exponential", "parabola", "linear quadratic exponential", "compound interest", "depreciation", "area of a circle", "probability", "index laws", "graphs that meet", "modelling", "stage 5"]
     },
     {
       title: "Grapher",

@@ -590,6 +590,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Whole-topic quiz (Basic + Expected), shared engine online-quizzes/stage-4/topic-quiz/. masteryTopic 'data-classification-visualisation'.",
   },
   {
+    toolId: "analysing-data-whats-typical-quiz", title: "Data: What's Typical? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "analysing-data-whats-typical-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/analysing-data/whats-typical.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-02. masteryTopic analysing-data-whats-typical. Ten questions, Sweet to Spicy, from the What's Typical? teaching tool: find the mean (level the towers at Sweet, tables from Medium), the median (odd and even), the mode or modes and the words for them, the range, and all four together; drag the triangle to where the data balance; drag dots to BUILD DATA THAT FIT CLUES, such as a median of 6 and a range of 7; find a missing value from the mean; say what a measure tells us; find the mistake; and read a calculator's or a spreadsheet's results. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own data or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. No calculator at Sweet and Mild, where the numbers are small; from Medium the MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "analysing-data-what-moves-quiz", title: "Data: What Moves? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "analysing-data-what-moves-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/analysing-data/what-moves.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-02. masteryTopic analysing-data-what-moves. Ten questions, Sweet to Spicy, from the What Moves? teaching tool: tap an outlier, a cluster or the biggest gap (some data have none), decide whether there is an outlier, choose a reason for one and what to do with it (keep it, fix it or take it out), choose UP, DOWN OR THE SAME for the mean, median, mode and range when values join or leave, drag the triangle to the new balance point, find a new mean, median or range, say which measure one far value pulls most, choose the value to add that changes one measure and not another, choose the measure to use with the reason that goes with it, and work back to what was added. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own data or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. No calculator at Sweet and Mild, where the numbers are small; from Medium the MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "analysing-data-what-can-we-conclude-quiz", title: "Data: What Can We Conclude? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "analysing-data-what-can-we-conclude-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/analysing-data/what-can-we-conclude.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-02. masteryTopic analysing-data-what-can-we-conclude. Ten questions, Sweet to Spicy, from the What Can We Conclude? teaching tool: name a shape (symmetrical, positively or negatively skewed) from a dot plot, column graph or stem-and-leaf plot with how you know, and a reason for it; compare the centre and the spread of two datasets, then choose one with the reason that goes with it; census or sample and why; what the population is; estimate for a whole school from a sample; which sample is fair; what to expect from different samples; true, false or can't tell with the evidence; and the decision the data support. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own data or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. No calculator at Sweet and Mild, where the numbers are small; from Medium the MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "analysing-data-mixed-quiz", title: "Analysing Data: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "analysing-data-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-02. masteryTopic analysing-data-mixed. Ten questions, Sweet to Spicy, from the other three Analysing Data quizzes: the mean, median, mode and range, what moves them, and what a dataset or a sample lets us conclude. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own data or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. No calculator at Sweet and Mild, where the numbers are small; from Medium the MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
     toolId: "data-analysis-quiz", title: "Data Analysis — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "data-analysis-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
@@ -2292,6 +2324,46 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-5/algebra/linear-relationships/mixed.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "MA5-LIN-C-01 and MA5-LIN-C-02. masteryTopic linear-mixed. Ten questions, Sweet to Spicy, that mix reading graphs, intervals, start and step, and parallel and perpendicular lines, and add the ones that need more than one idea: two deals and when they cost the same, simple interest, shadows and scale factors as lines from (0, 0), working back to the start, and sorting relationships from other topics into a line from (0, 0), a line with a start, or not a line. The teaching tool's own board for THIS question beside it at Sweet and Mild; at Medium the figure with its steps on request (recorded as model:n/total); at Spicy the figure alone, its steps only after checking. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar; calc:used/unused/off). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-which-relationship-quiz", title: "Non-Linear Relationships: Which Relationship? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-which-relationship-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-C-02 (distinguish) and MA5-NLI-C-01. masteryTopic nonlinear-which-relationship. Ten questions, Sweet to Spicy: linear, quadratic or exponential? Every answer needs its reason as well: the same step, the same change in the step, or the same multiplier. Lists, tables, graphs and stories (folded paper, piano notes, a candle, a falling stone, handshakes, a knock-out competition), two deals, a percentage of what is there now. At Spicy: lists that are none of the three, and why two or three numbers are never enough. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-exponential-graphs-quiz", title: "Non-Linear Relationships: Exponential Graphs — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-exponential-graphs-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-C-02 (exponential) and MA5-NLI-C-01. masteryTopic nonlinear-exponential-graphs. Ten questions, Sweet to Spicy, on y = aˣ: go up by multiplying, the point every graph shares, the axis none of them reaches, zero and negative indices, bases less than 1 as mirror images, doubling times and half-lives (bacteria, iodine-131, caffeine, a pond of lilies). From Medium students make the graph themselves, by dragging its start and its next point, or plot it. At Spicy: the equation from two points two steps apart, find the index, and where a model stops. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-parabolas-quiz", title: "Non-Linear Relationships: Parabolas — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-parabolas-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-C-02 (quadratic) and MA5-NLI-C-01. masteryTopic nonlinear-parabolas. Ten questions, Sweet to Spicy, on y = kx² and y = kx² + c: squares that grow by a border, both sides the same, lift it, stretch it, flip it. The vertex, the axis of symmetry, concave up or down, and how often it crosses the x-axis. From Medium students make the parabola themselves, by dragging its vertex and the point 1 across, or plot it. Braking distances, a dropped ball, a throw over a fence. At Spicy: the equation from two facts, a bridge, and adding up the odd numbers. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-outbreak-missions-quiz", title: "Non-Linear Relationships: Outbreak Missions — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-outbreak-missions-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-C-02 (distinguish, exponential) and MA5-NLI-C-01. masteryTopic nonlinear-outbreak-missions. Ten missions, Sweet to Spicy, in made-up towns with zombies or a viral video: what happens the next day, which town is ahead in the end, when is half the town reached, find the multiplier, work backwards, does the supply keep up, what a smaller multiplier does, and why the curve always has to bend. One mission has many right answers: make a plan that works. The illness story only appears when the teacher adds ?story=ill to the link. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-mixed-quiz", title: "Non-Linear Relationships: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-C-01 and MA5-NLI-C-02. masteryTopic nonlinear-mixed. Ten questions, Sweet to Spicy, that mix which relationship, exponential graphs, parabolas and outbreak missions, and add earlier topics seen again: compound interest, the area of a square and a circle, the chance of heads again and again, a cube, an index law, a pizza twice as wide, a car that loses value, and two graphs that meet. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
   },
   {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",

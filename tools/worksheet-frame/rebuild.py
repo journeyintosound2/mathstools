@@ -75,8 +75,12 @@ MAP = {
   'angles-and-parallel-lines': ('worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html', 'apl'),
   'classifying-and-drawing-data': ('worksheet-creators/stage-4/statistics-probability/classifying-and-drawing-data.html', 'dgc'),
   'reading-and-questioning-graphs': ('worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html', 'dgr'),
+  'mean-median-mode-and-range': ('worksheet-creators/stage-4/statistics-probability/mean-median-mode-and-range.html', 'mmr'),
+  'outliers-shape-and-conclusions': ('worksheet-creators/stage-4/statistics-probability/outliers-shape-and-conclusions.html', 'osc'),
   'intervals-on-the-plane': ('worksheet-creators/stage-5/algebra/intervals-on-the-plane.html', 'iop'),
   'linear-relationships': ('worksheet-creators/stage-5/algebra/linear-relationships.html', 'lrs'),
+  'which-relationship': ('worksheet-creators/stage-5/algebra/which-relationship.html', 'wrs'),
+  'parabolas-and-exponentials': ('worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html', 'pae'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

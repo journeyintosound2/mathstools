@@ -30,10 +30,45 @@
 
 window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/algebra/outbreak/": [
-    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html"
+    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
+    "/worksheet-creators/stage-5/algebra/which-relationship.html?types=K,L,M",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html"
   ],
   "/interactive-tools/stage-5/algebra/outbreak/?tab=4": [
-    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html"
+    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
+    "/worksheet-creators/stage-5/algebra/which-relationship.html?types=K,L,M",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html"
+  ],
+  "/interactive-tools/stage-5/algebra/outbreak/?tab=2": [
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html"
+  ],
+  "/interactive-tools/stage-5/algebra/growing-steps/": [
+    "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/growing-steps/?tab=3": [
+    "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html"
+  ],
+  "/interactive-tools/stage-5/algebra/growing-steps/?tab=5": [
+    "/worksheet-creators/stage-5/algebra/which-relationship.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html"
+  ],
+  "/interactive-tools/stage-5/algebra/add-or-multiply/": [
+    "/worksheet-creators/stage-5/algebra/which-relationship.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/which-relationship.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html"
+  ],
+  "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=5": [
+    "/worksheet-creators/stage-5/algebra/which-relationship.html?types=H,I"
   ],
   "/interactive-tools/stage-5/algebra/walk-the-graph/": [
     "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
@@ -632,9 +667,21 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-kind-of-data.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
   ],
-  "/interactive-tools/stage-4/statistics-probability/whats-typical/": [],
-  "/interactive-tools/stage-4/statistics-probability/what-moves/": [],
-  "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/": [],
+  "/interactive-tools/stage-4/statistics-probability/whats-typical/": [
+    "/worksheet-creators/stage-4/statistics-probability/mean-median-mode-and-range.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/whats-typical.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/what-moves/": [
+    "/worksheet-creators/stage-4/statistics-probability/outliers-shape-and-conclusions.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/what-moves.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/": [
+    "/worksheet-creators/stage-4/statistics-probability/outliers-shape-and-conclusions.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/what-can-we-conclude.html",
+    "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html"
+  ],
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [
     "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",

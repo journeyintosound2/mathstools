@@ -1247,6 +1247,66 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-4/statistics-probability/analysing-data/whats-typical.html": {
+    "label": "What's Typical?",
+    "small": "Mean, median, mode and range; build data that fit the clues"
+  },
+  "/online-quizzes/stage-4/statistics-probability/analysing-data/what-moves.html": {
+    "label": "What Moves?",
+    "small": "Outliers, clusters and gaps; up, down or the same?"
+  },
+  "/online-quizzes/stage-4/statistics-probability/analysing-data/what-can-we-conclude.html": {
+    "label": "What Can We Conclude?",
+    "small": "Shape, comparing two, census or sample, and a decision"
+  },
+  "/online-quizzes/stage-4/statistics-probability/analysing-data/mixed.html": {
+    "label": "Mixed",
+    "small": "The four measures, what moves them, and what we can conclude"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/mean-median-mode-and-range.html": {
+    "label": "Mean, Median, Mode and Range",
+    "small": "Find them, draw data that fit clues, find the mistake"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/outliers-shape-and-conclusions.html": {
+    "label": "Outliers, Shape and Conclusions",
+    "small": "What moves, which measure, what shape, and a class sampling activity"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html": {
+    "label": "Which Relationship?",
+    "small": "Linear, quadratic or exponential, and the reason for it"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-relationships/exponential-graphs.html": {
+    "label": "Exponential Graphs",
+    "small": "y = aˣ: read it, make it by dragging, plot it, doubling times and half-lives"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html": {
+    "label": "Parabolas",
+    "small": "Lift it, stretch it, flip it, make it by dragging, and use it"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html": {
+    "label": "Outbreak Missions",
+    "small": "Zombies and a viral video: who is ahead, work backwards, make a plan that works"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-relationships/mixed.html": {
+    "label": "Non-Linear Relationships Mixed",
+    "small": "All of it mixed, with compound interest, areas and chance seen again"
+  },
+  "/worksheet-creators/stage-5/algebra/which-relationship.html": {
+    "label": "Which Relationship?",
+    "small": "Printable: what stays the same? Lists, patterns, stories, graphs, equations and an outbreak, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html": {
+    "label": "Parabolas and Exponentials",
+    "small": "Printable: plot them, move them, read them, use them, and fold one from paper, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/which-relationship.html?types=K,L,M": {
+    "label": "Which Relationship?: an outbreak",
+    "small": "Printable: colour the town, roll an outbreak with two dice, does it keep up? With an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/which-relationship.html?types=H,I": {
+    "label": "Which Relationship?: money",
+    "small": "Printable: two deals, and a percentage every year, with an answer key"
+  },
   "/interactive-tools/stage-5/algebra/outbreak/": {
     "label": "Outbreak: Three Ways to Spread",
     "small": "Three towns, one zombie each: linear, quadratic and exponential on one graph, and why it has to bend"
