@@ -104,7 +104,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/start-and-step/",
       "/interactive-tools/stage-5/algebra/add-or-multiply/",
       "/interactive-tools/stage-5/algebra/growing-steps/",
-      "/interactive-tools/stage-5/algebra/outbreak/"
+      "/interactive-tools/stage-5/algebra/outbreak/",
+      "/interactive-tools/stage-5/algebra/same-graph-different-story/"
     ]
   },
   "area": {
@@ -248,6 +249,14 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/": {
+    "related": [
+      "/interactive-tools/stage-5/number/earning-money/",
+      "/interactive-tools/stage-5/number/compound-interest/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/measurement-space/same-product/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/outbreak/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
@@ -1247,6 +1256,26 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/": {
+    "label": "Same Graph, Different Story",
+    "small": "Five relationships that turn up in every subject: what stays the same?"
+  },
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=1&kind=start": {
+    "label": "A start and a step",
+    "small": "Opens on a line with three stories: MA5-LIN-C-02"
+  },
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=2": {
+    "label": "One story, two graphs",
+    "small": "Opens on that tab: MA5-NLI-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4": {
+    "label": "Share: y = k ÷ x",
+    "small": "Direct and inverse variation: MA5-RAT-P-01"
+  },
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html": {
+    "label": "Cards for Science and Geography",
+    "small": "One A4 page for each faculty, and a blank one for any other"
+  },
   "/online-quizzes/stage-4/statistics-probability/analysing-data/whats-typical.html": {
     "label": "What's Typical?",
     "small": "Mean, median, mode and range; build data that fit the clues"

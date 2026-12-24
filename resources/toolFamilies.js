@@ -29,6 +29,15 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/": [
+    "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html",
+    "/worksheet-creators/stage-5/algebra/which-relationship.html",
+    "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html"
+  ],
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=1&kind=start": [
+    "/worksheet-creators/stage-5/algebra/linear-relationships.html",
+    "/online-quizzes/stage-5/algebra/linear-relationships/start-and-step.html"
+  ],
   "/interactive-tools/stage-5/algebra/outbreak/": [
     "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
     "/worksheet-creators/stage-5/algebra/which-relationship.html?types=K,L,M",

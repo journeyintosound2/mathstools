@@ -4570,6 +4570,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["y = mx + c", "gradient-intercept form", "slope-intercept form", "gradient", "y-intercept", "x-intercept", "start and step", "linear modelling", "real-life contexts", "other subjects", "science", "geography", "commerce", "English", "PDHPE", "celsius and fahrenheit", "discrete or continuous", "join the dots", "proportional", "predict first", "stage 5"]
     },
     {
+      title: "Same Graph, Different Story (A start and a step)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=1&kind=start",
+      ideas: ["gradient-intercept"],
+      note: "Opens on a line with no labels, such as one that starts at 5 and goes up by 2. The class says what it could be about. Then it is a taxi, a seedling and a novel: what do the gradient and the start mean in each one, with their units? Should the dots be joined? Which of three new stories does not have this graph? On the last step, change the start or the gradient and all three stories change together.",
+      tags: ["y = mx + c", "gradient", "y-intercept", "meaning of the gradient", "meaning of the intercept", "units", "interpret a graph", "linear model", "taxi", "candle", "discrete and continuous", "join the dots", "predict first", "type your own", "stage 5"]
+    },
+    {
       title: "Start and Step (Two lines tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/start-and-step/?tab=5",
@@ -4723,6 +4731,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["connections"],
       note: "The Find the rule tab of Outbreak. Watch the first 3 days person by person, build the bars, and ask what stays the same: the step, the change in the step, or the multiplier? That picks the equation: y = 1 + 2x, y = (2x + 1)² or y = 2ˣ. Put a day in, find when everyone has been reached, and match the graph. Did anything ever spread like the square? Muskrats in Europe did. Ends with mystery towns: is it adding, growing its steps, or multiplying?",
       tags: ["quadratic", "exponential", "linear", "table of values", "first differences", "second differences", "common ratio", "equation from a table", "equation from a story", "y = 2^x", "y = 3^x", "y = (2x + 1)^2", "square numbers", "muskrats", "mystery", "predict first", "type your own", "stage 5"]
+    },
+    {
+      title: "Same Graph, Different Story (Same story tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=2",
+      ideas: ["connections"],
+      note: "One story, more than one graph. A candle, a falling ball, a garden bed with a fixed fence, or a cube that grows. The class chooses the shape of each graph before it is drawn. With a fence of 24 m, the length goes down in a line while the area makes a parabola. The ball’s height, the distance it has fallen and its speed are three different graphs of the same few seconds.",
+      tags: ["parabola", "quadratic", "linear", "area", "fixed perimeter", "maximum area", "falling ball", "volume of a cube", "distance and speed", "sketch", "choose the graph", "predict first", "type your own", "stage 5"]
     },
     {
       title: "Outbreak Missions — Student Quiz",
@@ -4879,6 +4895,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["linear quadratic exponential", "compare graphs", "exponential growth", "exponential curve", "doubling", "y = 2^x", "zombies", "pandemic", "epidemic", "disease", "viral video", "outbreak", "spread", "vote", "predict first", "log scale", "multiplier", "logistic", "S-shaped curve", "real-life contexts", "other subjects", "science", "PDHPE", "geography", "type your own", "stage 5"]
     },
     {
+      title: "Same Graph, Different Story",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/same-graph-different-story/",
+      ideas: ["distinguish"],
+      note: "One graph, no labels. What could it be about? The class suggests stories first. Then the same graph is a taxi, a seedling and a novel. Five relationships turn up in every subject: for every, a start and a step, growing steps, multiply, and share. Sort story cards from 7 subjects by what stays the same, then see all 35 on one wall, with the other tools on this site beside them. Add your own story. Three levels, from Getting started to Going further. With a page to print for Science, one for Geography, and a blank one for any faculty.",
+      tags: ["linear quadratic exponential", "compare relationships", "classify", "card sort", "sorting", "what stays the same", "first differences", "common ratio", "constant product", "real-life contexts", "other subjects", "KLA", "across the curriculum", "science", "geography", "PDHPE", "commerce", "technology", "music", "english", "history", "gradient", "type your own", "stage 5"]
+    },
+    {
+      title: "Five Relationships: Cards for Science and Geography",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html",
+      ideas: ["distinguish"],
+      note: "One A4 page for Science teachers and one for Geography teachers. The five relationships students meet in Stage 5 Maths, each with an example from that subject, its graph, what stays the same, and the words each subject uses. Science: voltage and current, speeding up, how far it goes, half-life, wavelength and frequency. Geography: map scale, temperature up a mountain, land on a map, a growing town, population density. The third page is blank, for any other faculty to fill in.",
+      tags: ["printable", "one page", "other faculties", "KLA", "across the curriculum", "science", "geography", "ohm's law", "half-life", "acceleration", "wave equation", "map scale", "population density", "gradient", "proportional", "stage 5"]
+    },
+    {
       title: "Outbreak (Keep up, Slow it down, It has to bend)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/outbreak/?tab=4",
@@ -4954,6 +4986,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["variation-problems", "variation-graphs", "solve-variation"],
       note: "Whole-topic quiz (Path outcome): Direct and inverse variation: tables, graphs, contexts and finding k. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "variation and rates of change a"]
+    },
+    {
+      title: "Same Graph, Different Story (Share tab)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4",
+      ideas: ["variation-problems", "variation-graphs", "solve-variation"],
+      note: "Inverse and direct variation, on a tab of its own. Rectangles with the same area slide along the curve y = k ÷ x, so x × y is something you can see. A garden bed, a trip, sharing a house, ripples on a pond. Double one, and what happens to the other? Does the curve ever touch the axis? Then: is it direct or inverse? Find k from one fact, and use it.",
+      tags: ["direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "y = kx", "y = k/x", "hyperbola", "asymptote", "constant product", "speed and time", "wavelength and frequency", "sharing costs", "rectangles with the same area", "predict first", "type your own", "path", "stage 5"]
     },
     {
       title: "Variation and Rates of Change A: Direct and Inverse Variation — Whole Topic Worksheet",

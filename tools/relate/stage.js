@@ -16,6 +16,7 @@
        dynText(key) → html        text inside a card that changes while something runs (data-dyn="key")
        canOwn(tab), ownForm(tab) → { title, html, note }, ownWire(tab), ownParse(tab) → { q } or { err }
        paintRows(tab)             which settings show
+       onDraw()                   if the tool has one: called each time the board has been drawn (a table laid over the board, as in Same Graph, Different Story)
      ================= */
   const S = { set:Object.assign({ tab:TABS[0] }, SET0), q:null, R:null, step:0, pr:1, tw:null, votes:{}, live:null, go:null, run:null, drag:null, calc:false };
   try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
@@ -434,6 +435,7 @@
   function draw(){
     if(!S.q) return;
     layoutBoard(); renderIntro(); renderOverlay(); renderBoard(); renderWork(); renderText();
+    if(typeof onDraw === "function") onDraw();   // a tool that lays something of its own over the board
     if(!S.drag) $("boardWrap").classList.remove("grabbing");
     $("boardWrap").classList.toggle("liveB", liveOn());
     const sig = S.step + "|" + ST.length + "|" + qKey;
