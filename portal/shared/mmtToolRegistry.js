@@ -550,6 +550,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Whole-topic quiz (Basic + Expected), shared engine online-quizzes/stage-4/topic-quiz/. masteryTopic 'properties-of-geometrical-figures'.",
   },
   {
+    toolId: "data-graphs-what-kind-of-data-quiz", title: "Data: What Kind of Data? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-graphs-what-kind-of-data-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-kind-of-data.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-01. masteryTopic data-graphs-what-kind-of-data. Ten questions, Sweet to Spicy, from the What Kind of Data? teaching tool: choose the kind of data and the reason, sort variables (numerical or categorical at Sweet, all four kinds from Medium, tricky ones such as postcodes, shoe sizes, places in a race and ages), name the variable, what makes sense with a set of answers (count, put in order, average, a value in between), choose the survey question that gives a kind of data, decide which student is right, find the variable that is different, and choose a graph for a purpose with the reason that goes with it. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own graph, the path that sorts data, or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. The MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "data-graphs-build-the-graph-quiz", title: "Data: Build the Graph — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-graphs-build-the-graph-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-01. masteryTopic data-graphs-build-the-graph. Ten questions, Sweet to Spicy, from the Build the Graph teaching tool: students DRAW ON THE SCREEN: drag columns to their heights, fill a pictogram with whole and half symbols, place the dots of a dot plot, write the leaves of a stem-and-leaf plot, draw a histogram (from raw values at Spicy) and its frequency polygon, plot a line graph with a missing reading, share out a divided bar with a ruler and a sector graph with a ring of degrees; also angles and lengths of shares, which scale or key works, a value on the edge of a class, what is missing from a graph, find the mistake, and an infographic's headline and graph. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own graph, the path that sorts data, or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. The MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "data-graphs-what-does-the-graph-say-quiz", title: "Data: What Does the Graph Say? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-graphs-what-does-the-graph-say-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-01. masteryTopic data-graphs-what-does-the-graph-say. Ten questions, Sweet to Spicy, from the What Does the Graph Say? teaching tool: read eight kinds of graph (choices at Sweet and Mild, values typed from Medium), tap the part of the graph that answers, true, false or can't tell with the evidence tapped on the graph (or what we would need to know), name a pattern, drag a sensible range for the next reading, how far to trust a pattern, is the graph fair and why, what makes it misleading, a headline the numbers support, and how big it looks against how big it is. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own graph, the path that sorts data, or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. The MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
+    toolId: "data-graphs-mixed-quiz", title: "Data and Graphs: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "data-graphs-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-DAT-C-01. masteryTopic data-graphs-mixed. Ten questions, Sweet to Spicy, from the other three Data and Graphs quizzes: kinds of data, graphs to draw on the screen, and graphs to read and question. One mark a question. When a question asks for a choice and a reason, or for true, false or can't tell and the evidence, the mark needs BOTH parts; the two parts are also counted on their own (evidence:n/m is how many two-part questions had the right choice and the right reason or evidence). Before checking the board shows the question's own graph, the path that sorts data, or a worked example with OTHER data: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. After checking it is the teaching tool's explanation of this question. The MMT-100AU scientific calculator docks beside the question (calc:used/unused/off). First check scores; nothing typed or drawn is saved."
+  },
+  {
     toolId: "data-visualisation-quiz", title: "Data Classification and Visualisation — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "data-visualisation-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",

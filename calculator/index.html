@@ -259,6 +259,12 @@ html.embed .calc{ height:min(100%,190vw); box-shadow:0 6px 18px rgba(2,6,23,.35)
 .resTable td:first-child{ font-family:var(--mathFont); font-style:italic; width:34%; }
 .resTable td:last-child{ font-family:var(--mathFont); text-align:right; font-weight:600; }
 .resTable tr.gap td{ border-top:2px solid #e2e8f0; }
+/* docked beside a tool the calculator is small, so its list of statistics fills it */
+html.embed #statOvl .sheet{ width:94%; max-height:95%; box-sizing:border-box; padding:3cqw 4cqw; }
+html.embed #statOvl .sheet h2{ font-size:6cqw; }
+html.embed #statOvl .resTable{ font-size:6.6cqw; }
+html.embed #statOvl .resTable td{ padding:1.2cqw .8cqw; }
+html.embed #statOvl .resTable td:first-child{ width:auto; white-space:nowrap; }
 
 /* ---------- table mode ---------- */
 .tblWrap{ flex:1; display:flex; flex-direction:column; min-height:0; padding:0 1.6cqw 1cqw; }
@@ -1331,6 +1337,14 @@ window.MMTCalc = {
   play:playKeys,
   stop(){ playTok++; document.querySelectorAll('.demo').forEach(b=>b.classList.remove('demo','pressed')); },
   press(k){ press(k); },
+  /* the Statistics mode, filled with a list of numbers (a teaching tool's data), with its results showing */
+  stats(list){
+    playTok++; document.querySelectorAll('.demo').forEach(b=>b.classList.remove('demo','pressed'));
+    if(S.asleep){ S.asleep=false; el.calc.classList.remove('asleep'); }
+    el.setupOvl.hidden=true; el.statOvl.hidden=true; S.shift=false;
+    const st=S.stat; st.freqOn=false; st.rows=list.slice(0,200).map(v=>({ tok:[...String(v)].map(c=>ch(c)), f:1 })); st.sel=st.rows.length; st.editing.length=0; st.ecur={list:st.editing,i:0};
+    setMode('stat'); statResults();
+  },
   get deg(){ return S.deg; },
   get display(){ return (el.res.textContent||'').trim(); },
   /* the result as a number (null until = is pressed), and how it is shown ('dms' for degrees-minutes-seconds) */

@@ -102,7 +102,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/walk-the-graph/",
       "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
       "/interactive-tools/stage-5/algebra/start-and-step/",
-      "/interactive-tools/stage-5/algebra/add-or-multiply/"
+      "/interactive-tools/stage-5/algebra/add-or-multiply/",
+      "/interactive-tools/stage-5/algebra/growing-steps/"
     ]
   },
   "area": {
@@ -182,6 +183,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/",
       "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
       "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/",
+      "/interactive-tools/stage-4/statistics-probability/whats-typical/",
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
@@ -243,6 +245,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/growing-steps/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/zero-product/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/add-or-multiply/": {
     "related": [
       "/interactive-tools/stage-5/number/compound-interest/",
@@ -584,6 +595,12 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/number/rounding-decimals/",
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/whats-typical/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
     ]
   },
@@ -1207,6 +1224,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/growing-steps/": {
+    "label": "Growing Steps: Quadratics and Parabolas",
+    "small": "The steps grow by the same amount: square tiles, both sides of the vertex, y = kx² + c, brakes and bridges"
+  },
+  "/interactive-tools/stage-5/algebra/growing-steps/?tab=3": {
+    "label": "Stretch and flip, Lift it",
+    "small": "Opens on y = kx²: what k and c do to the curve, MA5-NLI-C-02"
+  },
+  "/interactive-tools/stage-5/algebra/growing-steps/?tab=5": {
+    "label": "Balls, bridges and brakes",
+    "small": "Opens on that tab: braking distances, a falling ball, a bridge, MA5-NLI-C-02"
+  },
+  "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-kind-of-data.html": {
+    "label": "What Kind of Data?",
+    "small": "Discrete, continuous, ordinal or nominal, and why; choose a graph"
+  },
+  "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html": {
+    "label": "Build the Graph",
+    "small": "Draw nine kinds of graph on the screen, Sweet to Spicy"
+  },
+  "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html": {
+    "label": "What Does the Graph Say?",
+    "small": "Read, question and predict from graphs; spot the unfair ones"
+  },
+  "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html": {
+    "label": "Mixed",
+    "small": "Kinds of data, graphs to draw and graphs to question"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/classifying-and-drawing-data.html": {
+    "label": "Classifying and Drawing Data",
+    "small": "Kinds of data, axes to draw on, and a page to plan an infographic"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html": {
+    "label": "Reading and Questioning Graphs",
+    "small": "Read, true/false/can’t tell, predict, and draw unfair graphs again"
+  },
   "/interactive-tools/stage-5/algebra/add-or-multiply/": {
     "label": "Add or Multiply? Linear and Exponential",
     "small": "The same step makes a line, the same multiplier makes a curve: two offers, doubling and halving, y = aˣ, interest"
@@ -1818,6 +1871,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": {
     "label": "What Kind of Data? Classify It, Then Choose a Graph",
     "small": "A path to sort along, one topic four ways, then which graph"
+  },
+  "/interactive-tools/stage-4/statistics-probability/whats-typical/": {
+    "label": "What's Typical? Mean, Median, Mode and Range",
+    "small": "Share it out, line them up, stack them, all four, build it"
   },
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
     "label": "What Does the Graph Say? Reading and Questioning Graphs",

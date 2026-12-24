@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Growing Steps: Quadratics and Parabolas | Mills Maths Tools</title>
+  <meta name="description" content="Add a border of tiles to a square and the steps grow: 3, 5, 7, 9. See why, turn the tiles into a graph, fold the parabola along its axis of symmetry, stretch it and flip it with k, lift it with c and find its intercepts. Then use it: NSW braking distances, a falling ball, a kick over a tree and the cable of a bridge." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/quad.css@*/
+
+    /* ================= Growing Steps (2026-12-24) ================= */
+    .cT{ color:var(--tealD, #0f766e); } .lt{ color:var(--muted); } .cUnk{ color:var(--unk); }
+    .qSay{ display:block; } .qEq{ display:inline-block; font-size:1.25em; }
+    .ft{ border-collapse:collapse; margin:0 auto; font-size:.8em; line-height:1.25; } .ft td{ border-top:1px solid #e2e8f0; padding:.3em .4em; } .ft tr:first-child td{ border-top:none; } .ft td:first-child{ font:850 .84em/1.25 var(--uiFont); color:var(--muted); text-align:left; } .ft td:last-child{ font-family:var(--mathFont); font-weight:700; text-align:right; white-space:nowrap; }
+    .ovCard .ft{ width:100%; font-size:.98em; } .ovCard .ft td{ padding:.22em .1em; } .ft tr.hit td{ background:#dcfce7; }
+    .gphs.three{ grid-template-columns:1fr 1fr; }
+    .eqLine{ font-family:var(--mathFont); font-weight:700; text-align:center; margin:.4em 0 .1em; font-size:.98em; }
+    .chal{ border:1.5px solid #c4b5fd; background:#f5f3ff; color:#4c1d95; border-radius:.8em; padding:.42em .65em; font-weight:850; font-size:.94em; line-height:1.3; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Growing Steps</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="k1Row"><span>Questions</span>
+              <select id="k1Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="sq">One square</option><option value="pair">Two or three squares</option><option value="tail">A square and a path</option></select></label>
+            <label class="selRow" id="k2Row"><span>Questions</span>
+              <select id="k2Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="up">y = x²</option><option value="down">y = −x²</option><option value="coef">y = 2x², y = ½x² and more</option></select></label>
+            <label class="selRow" id="k3Row"><span>Questions</span>
+              <select id="k3Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="tall">k is more than 1</option><option value="wide">k is between 0 and 1</option><option value="flip">k is less than 0</option><option value="find">Find k from the graph</option></select></label>
+            <label class="selRow" id="k4Row"><span>Questions</span>
+              <select id="k4Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="up">Up</option><option value="down">Down</option><option value="over">Up, and opening down</option><option value="read">Find the equation</option></select></label>
+            <label class="selRow" id="k5Row"><span>Questions</span>
+              <select id="k5Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="brakes">Braking distance</option><option value="drop">A falling ball</option><option value="throw">Over the fence</option><option value="bridge">The cable of a bridge</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Grow a square (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="9" height="9" opacity=".5"/><path d="M3 12V8h13v13h-4M8 8V3h13v13h-5" /><path d="M3 8V3h5" opacity=".0"/></svg></span>
+              <span class="txt">Grow a square<small>one border at a time</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Both ways (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.500 2.500" opacity=".6"/><path d="M4 4c2 9 5 14 8 14s6-5 8-14"/></svg></span>
+              <span class="txt">Both ways<small>fold the parabola</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Stretch and flip (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c1.500 9 3 13 5 13s3.500-4 5-13"/><path d="M3 5c3 7 6 11 9 11s6-4 9-11" opacity=".5"/><path d="M12 19v3"/></svg></span>
+              <span class="txt">Stretch and flip<small>what k does</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Lift it (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c2 6 5 9 8 9s6-3 8-9" opacity=".45"/><path d="M4 3c2 6 5 8 8 8s6-2 8-8"/><path d="M12 18v-4M10.200 15.500L12 13.700l1.800 1.800"/></svg></span>
+              <span class="txt">Lift it<small>what c does</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Balls, bridges and brakes (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20"/><path d="M3 19C6 5 14 5 19 19" stroke-dasharray="2.800 2.600"/><circle cx="11" cy="8.500" r="2.300" fill="currentColor"/></svg></span>
+              <span class="txt">Use it<small>balls, bridges, brakes</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/grow.js@*/
+
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.growingSteps.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Grow a square", 2:"Both ways", 3:"Stretch and flip", 4:"Lift it", 5:"Balls, bridges and brakes" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", pred:true, what:true };
+  const TL = p => "../../../../interactive-tools/" + p + "/";
+  const BL = x => `<b class="cStart">${x}</b>`, x_ = LV("x"), y_ = LV("y"), k_ = LV("k"), c_ = LV("c"), X2 = `${x_}<sup>2</sup>`;
+
+  /* ---------------- tab 1: a square and its borders. k squares, and c more tiles that never change ---------------- */
+  const SQN = ["", "A square courtyard", "Two square courtyards", "Three square courtyards"];
+
+  /* ---------------- tab 5: numbers from real life, and made-up ones ----------------
+     Braking: Transport for NSW, the diagram on "Safe stopping distance" (nsw.gov.au, read 24 Dec 2026). It gives braking distances on a dry road and stopping distances on a dry and a wet
+     road; the rest are differences. 50 km/h: Transport for NSW, Speed fact sheet. The curves 0.0064x² and 0.0085x² are ours: each is within 1 m of every published number. */
+  const BRK = { v:[40, 60, 80, 100], dry:[10, 23, 41, 64], stop:[27, 56, 97, 133], wetStop:[31, 64, 111, 154], re:[17, 33, 56, 69], s50:{ re:21, dry:16, stop:37 }, k:.0064, kw:.0085 };
+  BRK.wet = BRK.wetStop.map((s, i) => s - BRK.re[i]);
+  /* a ball let go from h metres up: about 5t² metres in t seconds (a little less, 4.9t², and less again with a lot of air in the way) */
+  const DROPS = [20, 45, 80, 125];
+  /* a kick or a throw: c the highest point, R how far each way it lands; w what it has to get over: x from the middle, h its height */
+  const ARCS = {
+    ball:{ t:"Over the fence?", sub:"PDHPE", c:5, R:5, thing:"fence", say:"Someone throws a ball towards a fence.", w:[[4, 2], [3, 2]] },
+    kick:{ t:"Over the tree?", sub:"PDHPE", c:10, R:10, thing:"tree", say:"Someone kicks a football towards a tree.", w:[[8, 5], [6, 5]] },
+    punt:{ t:"A long kick", sub:"PDHPE", c:20, R:20, thing:"tree", say:"A player kicks a football high and long, towards a tree.", w:[[15, 10], [12, 10]] }
+  };
+  /* a footbridge hanging from a cable: L from the middle to a tower, T the height of the cable there, c its height in the middle (made up) */
+  const CABLES = [[10, 6, 1], [10, 7, 2], [15, 10, 1], [20, 13, 1]];
+
+  /* ---------------- a question for each tab ---------------- */
+  const FINDS = [[2, 0], [3, 0], [.5, 0], [.25, 0], [-1, 0], [-2, 0], [-.5, 0]];
+  const UPS = [[1, 3], [1, 1], [1, 4], [1, 2], [.5, 2], [.5, 3], [2, 1]], DOWNS = [[1, -4], [1, -4], [1, -9], [1, -1], [.5, -2], [.5, -8], [2, -8], [2, -2], [.25, -4]], OVERS = [[-1, 4], [-1, 9], [-.5, 2], [-.5, 8], [-2, 8], [-.25, 4]], READS = UPS.concat(DOWNS, OVERS, [[-1, -2], [-.5, -1], [3, -3]]);
+  function makeQ(t, set){
+    const w = set["k" + t], mix = a => w === "mix" ? pick(a) : w;
+    if(t === 1){ const K = mix(["sq", "sq", "pair", "tail"]); return { tab:1, kind:K, k:K === "pair" ? pick([2, 2, 3]) : 1, c:K === "tail" ? pick([2, 3, 4, 5]) : 0, m:pick([3, 3, 4]), N:K === "pair" ? 10 : pick([10, 10, 20]) }; }
+    if(t === 2){ const K = mix(["up", "up", "down", "coef"]); return { tab:2, kind:K, k:K === "up" ? 1 : K === "down" ? -1 : pick([2, .5, 2, .5, -2, -.5]), c:0 }; }
+    if(t === 3){ const K = mix(["tall", "tall", "wide", "flip", "find", "find"]); return { tab:3, kind:K, k:K === "tall" ? pick([2, 2, 3]) : K === "wide" ? pick([.5, .5, .25]) : K === "flip" ? pick([-1, -2, -.5]) : pick(FINDS)[0], c:0 }; }
+    if(t === 4){ const K = mix(["up", "down", "down", "over", "read", "read"]), [k, c] = pick({ up:UPS, down:DOWNS, over:OVERS, read:READS }[K]); return { tab:4, kind:K, k, c }; }
+    const K = mix(["brakes", "drop", "throw", "bridge"]);
+    if(K === "brakes") return { tab:5, kind:K };
+    if(K === "drop") return { tab:5, kind:K, h:pick(DROPS) };
+    if(K === "throw"){ const id = pick(Object.keys(ARCS)); return { tab:5, kind:K, id, w:pick([0, 1]) }; }
+    const [L, T, c] = pick(CABLES); return { tab:5, kind:K, L, T, c };
+  }
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"sq", k:1, c:0, m:3, N:10 }), 2:() => ({ tab:2, kind:"up", k:1, c:0 }), 3:() => ({ tab:3, kind:"tall", k:2, c:0 }), 4:() => ({ tab:4, kind:"down", k:1, c:-4 }), 5:() => ({ tab:5, kind:"brakes" })
+  };
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.id, q.k, q.c, q.m, q.N, q.h, q.w, q.L, q.T]);
+  function outcomeOf(q){
+    return q.tab <= 2 ? ["MA5-NLI-C-01", "Core: examine the connection between algebraic and graphical representations of quadratics and exponentials"]
+      : q.tab === 5 ? ["MA5-NLI-C-02", "Core: recognise non-linear relationships in real-life contexts and solve related problems"] : ["MA5-NLI-C-02", "Core: graph and examine quadratic relationships"];
+  }
+  function derive(q){
+    if(q.tab === 1) return { p:QD(q.k, q.c) };
+    if(q.tab === 2){ const X = Math.abs(q.k) === 1 ? 3 : Math.abs(q.k) > 1 ? 2 : 4; return { p:QD(q.k, 0), X }; }
+    if(q.tab <= 4) return { p:QD(q.k, q.c), f:feat(QD(q.k, q.c)) };
+    if(q.kind === "brakes") return { p:QD(BRK.k, 0, { dec:true }), pw:QD(BRK.kw, 0, { dec:true }) };
+    if(q.kind === "drop") return { p:QD(-5, q.h), T:Math.sqrt(q.h / 5) };
+    if(q.kind === "throw"){ const a = ARCS[q.id], [wx, wh] = a.w[q.w]; return { a, p:QD(-a.c / (a.R * a.R), a.c, { dec:true }), R:a.R, wx, wh }; }
+    return { p:QD(r6((q.T - q.c) / (q.L * q.L)), q.c, { dec:true }) };
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/bars.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/quad.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  /* questions whose answer moves in on the board */
+  const REVEAL = ["next", "kind", "far", "gaps", "dbl", "rule", "ord", "neg", "axis", "edge", "pt", "which", "gap", "vert", "xint", "zero", "one", "cis", "kis", "fit", "fifty", "wet", "stops", "ground", "axes", "clear", "hang", "two"];
+  const plusN = v => plusT(v).replace(" ", ""), OF = v => v === .5 ? "half of" : v === .25 ? "a quarter of" : v === 2 ? "twice" : `${vs(v)} times`, timesT = k => `× ${mxT(k)}`, plusT = v => `${v < 0 ? MINUS : "+"} ${mxT(Math.abs(v))}`;
+  function stepsFor(add0, q, R, set){
+    const hy = t => typeof t === "string" ? t.replace(/([xy])-(axis|intercepts?)/g, '<span class="nw">$1-$2</span>').replace(/\((−?[\d.½¼¾]+), (−?[\d.½¼¾]+)\)/g, '<span class="nw">($1, $2)</span>') : t, add = (id, t, tip, o) => { tip = hy(tip); if(o && o.ask){ o.ask.q = hy(o.ask.q); Object.keys(o.ask.why || {}).forEach(w => { o.ask.why[w] = hy(o.ask.why[w]); }); } if(o && o.ask && o.ask.opts.length > 2 && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); add0(id, t, tip, o); };
+    [null, stepsGrow, stepsBoth, q.kind === "find" ? stepsFind : stepsStretch, q.kind === "read" ? stepsRead : stepsLift, { brakes:stepsBrakes, drop:stepsDrop, throw:stepsThrow, bridge:stepsBridge }[q.kind]][q.tab](add, q, R, set);
+  }
+
+  /* ---------------- tab 1: grow a square ---------------- */
+  function stepsGrow(add, q, R, set){
+    const { k, c, m, N } = q, p = R.p, V = n => valQ(p, n), D = n => k * (2 * n + 1), by = n => `${n} by ${n}`, one = k === 1, B = m + 2, all = one && !c ? "tiles" : "tiles in all", each = one ? "" : k === 2 ? "both squares" : "all three squares", odd = Array.from({ length:4 }, (_, i) => "+\u00a0" + D(i)).join(", ");
+    const rec = () => { const up = doneS("bars") || S.step > IDX.bars, hi = up ? B : doneS("why") ? m + 2 : told("next") ? m + 1 : doneS("grow") ? m : 1, lo = up || c ? 0 : 1; return recQ(Array.from({ length:hi - lo + 1 }, (_, i) => [lo + i, V(lo + i)]), { hx:"Tiles wide", hy:one && !c ? "Tiles" : "Tiles in all", ch:told("kind"), start:c > 0 }); };
+    add("grow", "Make it bigger", `Each new border goes up one side, round the corner and along the top.${c ? " The path stays the same." : ""}`, { dur:1300 * m, lin:.05, w:[{ h:rec, tab:true }] });
+    add("next", "The next border", `Look at the ${by(m)} square. Where do the new tiles go?`, { dur:900, ask:{ q:`How many more tiles make ${one ? "it" : k === 2 ? "both of them" : "all three of them"} ${by(m + 1)}?`, ok:"a", opts:[["a", vs(D(m))], ["b", vs(D(m - 1))], ["c", vs(one ? 2 * m : D(m) / k)]],
+      why:{ a:`Yes: ${m} up the side, ${m} along the top and 1 in the corner.${one ? "" : ` That is ${2 * m + 1} for each square.`}`, b:`That is how many the last border${one ? "" : "s"} needed. ${one ? "The square is" : "The squares are"} wider now.`, c:one ? `${m} up the side and ${m} along the top. The corner still needs 1.` : `That is for one square. There are ${k}.` } } });
+    add("why", `Why ${2 * k} more each time?`, `Slide a copy of the last border out by one tile. It fits, except for one new tile at each end.${one ? "" : ` That happens on ${each}.`}`, { dur:3400, say:`The last border${one ? "" : "s"},<br>and ${GR(vs(2 * k))} more` });
+    add("bars", "Stand them up", `Put the tiles for each size into a column. The orange part is the new border${one ? "" : "s"}.`, { dur:2600, lin:.1 });
+    const mu = [V(2) / V(1), V(3) / V(2)].map(v => `× ${vs(v)}`);
+    add("kind", "What stays the same?", `Check the steps. Then check the multipliers.`, { ask:{ q:"What stays the same?", ok:"d", keep:true, opts:[["s", "The step"], ["m", "The multiplier"], ["d", "The change in the step"]],
+      why:{ d:`Yes: the steps are ${odd}. Each one is ${2 * k} more than the last.`, s:`The steps are ${odd}. They grow.`, m:`From ${V(1)} to ${V(2)} is ${mu[0]}, but from ${V(2)} to ${V(3)} is ${mu[1]}.` } }, w:[SENT(`The <b>change in the step</b> is always ${2 * k}. That makes it a <b>quadratic</b> relationship.`, { gate:"kind" })] });
+    add("far", "Skip ahead", `Think about the border, not the whole square.`, { dur:1100, ask:{ q:`How many more tiles from ${by(N)} to ${by(N + 1)}?`, ok:"a", opts:[["a", vs(D(N))], ["b", vs(2 * N * k)], ["c", vs(V(N + 1))]],
+      why:{ a:`Yes: ${N} + ${N} + 1${one ? "" : ` for each square, so ${k} × ${2 * N + 1}`}.`, b:`${N} up the side and ${N} along the top. ${one ? "The corner needs" : "Each corner needs"} 1 more.`, c:`That is how many there are in all. The question is how many <b>more</b>.` } }, w:[SENT(`From ${x_} wide to ${x_} + 1 wide: ${one ? "" : `${k} × (`}${x_} + ${x_} + 1${one ? "" : ")"} more tiles.`, { gate:"far" })] });
+    const half = [V(2.5), k * 6.5 + c, k * 5 + c];
+    add("gaps", "Fill in the gaps", `The graph can have a height for a width between 2 and 3 as well.`, { dur:1100, ask:{ q:`${one ? "A square is" : k === 2 ? "Two squares are each" : "Three squares are each"} 2½ units wide${c ? `, and the path is ${vs(c)} square units` : ""}. What is the area${one && !c ? "" : " in all"}?`, ok:"a", opts:[["a", mxT(half[0])], ["b", mxT(half[1])], ["c", mxT(half[2])]],
+      why:{ a:`Yes: 2½ × 2½ = 6¼${one ? "" : `, and ${k} of those is ${mxT(k * 6.25)}`}${c ? `, and ${vs(c)} more` : ""}.`, b:`That is halfway between ${V(2)} and ${V(3)}. It would be right if the tops were on a straight line.`, c:`That uses 2½ × 2. For the area of the square, find 2½ × 2½.` } }, w:[SENT(`The tops of the columns are on a curve. It is part of a <b>parabola</b>.`, { gate:"gaps" })] });
+    if(set.what) add("dbl", "Twice as wide", `Go from 3 wide to 6 wide${c ? ", and look at the square only" : ""}.`, { dur:1100, ask:{ q:`Make the square${one ? "" : "s"} twice as wide. How many times as many tiles?`, ok:"a", keep:true, opts:[["b", "Twice as many"], ["a", "4 times as many"], ["c", "8 times as many"]], why:{ a:`Yes: it is twice as wide and twice as high, and 2 × 2 = 4.${c ? " The path doesn’t change." : ""}`, b:`Twice as wide is only half of it. The square is twice as high as well.`, c:`8 is 2 × 2 × 2: that is for a cube.` } }, w:[SENT(`Double ${x_}, and ${one ? "" : `${k}`}${X2} is <b>4 times</b> as big.`, { gate:"dbl" })] });
+    const E1 = eqQH(p), E = (t, w) => [t, w], W = one && !c ? [E(EQ(`${y_} = 2${x_}`), `Try ${x_} = 3. This gives 6, but a 3 by 3 square has 9 tiles.`), E(EQ(`${y_} = 2<sup>${x_}</sup>`), `Try ${x_} = 3. This gives 2 × 2 × 2 = 8, but a 3 by 3 square has 9 tiles.`)]
+      : c ? [E(EQ(`${y_} = (${x_} + ${c})<sup>2</sup>`), `This makes the square ${c} wider. The path is ${c} more tiles, not ${c} more in the width.`), E(EQ(`${y_} = ${c}${X2}`), `This is ${c} squares. There is one square and ${c} more tiles.`)]
+      : [E(EQ(`${y_} = (${k}${x_})<sup>2</sup>`), `This makes one square ${k} times as wide. Try ${x_} = 3: it gives ${9 * k * k}, not ${9 * k}.`), E(EQ(`${y_} = ${X2} + ${k}`), `This is one square and ${k} more tiles. There are ${k} squares.`)];
+    add("rule", "The equation", `Let ${x_} be how many tiles wide, and ${y_} the number of ${all}.`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", E1], ["b", W[0][0]], ["c", W[1][0]]], why:{ a:`Yes: ${one ? "" : `${k} squares, each `}${x_} by ${x_}${c ? `, and ${c} more tiles` : ""}.`, b:W[0][1], c:W[1][1] } }, w:[{ h:eqQH(p, { col:true }), ans:true, gate:"rule" }] });
+    add("live", "Explore", `Drag the marker along. The borders are the odd numbers: can you add up 1 + 3 + 5 + … + 19 without a calculator?`, { dur:900, side:growCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: both ways ---------------- */
+  /* square first: three answers to "what is y when x = x0?" for y = kx², and why two of them are wrong */
+  function subAsk(p, x0){
+    const k = p.k, a = Math.abs(k), sq = x0 * x0, neg = k === -1, V = [k * sq, neg ? sq : (k * x0) * (k * x0), neg ? -2 * x0 : sq], K = mxT(k);
+    return { q:`When ${x_} = ${x0}, what is ${y_}?`, ok:"a", opts:[["a", mxT(V[0])], ["b", mxT(V[1])], ["c", mxT(V[2])]], why:{ a:`Yes: square first, ${x0}<sup>2</sup> = ${sq}. ${neg ? "Then take the opposite" : a < 1 ? `Then find ${a === .5 ? "half" : "a quarter"} of it${k < 0 ? " and take the opposite" : ""}` : `Then multiply by ${K}`}.`, b:neg ? `That is (${MINUS}${x0})<sup>2</sup>. Here the minus sign is outside the square: square ${x0} first, then take the opposite.` : `That multiplies by ${K} first. The index belongs to ${x_} only, so square first.`, c:neg ? `That uses ${x0} × 2. ${x0}<sup>2</sup> is ${x0} × ${x0}.` : `That is ${x0}<sup>2</sup>. Now multiply by ${K}.` } };
+  }
+  const eqK = p => eqQH(p, { col:true });
+  function stepsBoth(add, q, R, set){
+    const p = R.p, k = q.k, X = R.X, up = k > 0, V = x => valQ(p, x), a = Math.abs(k), rows = (lo, hi, ch) => recQ(Array.from({ length:hi - lo + 1 }, (_, i) => [lo + i, V(lo + i)]), { hx:"<i class='lv'>x</i>", hy:"<i class='lv'>y</i>", ch, on:lo === 0 ? null : -lo }), T = () => S.step >= IDX.steps ? rows(-X, X, doneS("steps")) : doneS("left") ? rows(-X, X) : rows(0, X);
+    if(k !== 1) add("ord", "Square first", `${eqQH(p)}. The little 2 belongs to ${x_}.`, { ask:subAsk(p, X) });
+    add("right", "Start with the side you know", k === 1 ? `These are the square numbers: 0, 1, 4 and 9. Join them with a curve.` : `Work out ${y_} for ${listAnd(Array.from({ length:X + 1 }, (_, i) => vs(i)))}. Then join the points with a curve.`, { dur:2200, w:[{ h:T, tab:true }] });
+    add("neg", `Now try ${MINUS}2`, `Put brackets round a negative number: ${subQ(p, -2)}.`, { dur:1100, ask:{ q:`When ${x_} = ${MINUS}2, what is ${y_}?`, ok:"a", keep:true, opts:[["b", mxT(-4 * k)], ["a", mxT(4 * k)], ["c", "It has no answer"]], why:{ a:`Yes: (${MINUS}2) × (${MINUS}2) = 4${k === 1 ? ", because a negative times a negative is positive" : k === -1 ? ". Then take the opposite" : `. Then ${timesT(k)}`}.`, b:k > 0 ? `(${MINUS}2)<sup>2</sup> is (${MINUS}2) × (${MINUS}2), and a negative times a negative is positive: 4.` : `(${MINUS}2)<sup>2</sup> is 4. Then ${k === -1 ? "take the opposite" : `multiply by ${mxT(k)}`}: that makes it negative.`, c:`You can square any number. (${MINUS}2) × (${MINUS}2) = 4.` } }, w:[{ h:`${subQ(p, -2)} = <b class="cG">${mxT(4 * k)}</b>`, gate:"neg", until:"steps" }] });
+    add("left", "Fold it over", `${x_} and ${MINUS}${x_} have the same square. So the left side is the right side, folded along the y-axis.`, { dur:3200, lin:.05, say:`${EQ(`(${MINUS}${x_})<sup>2</sup> = ${X2}`)}<br>so the sides match` });
+    add("axis", "The fold line", `Look at a few points on the fold line. What is the same for all of them?`, { dur:800, ask:{ q:"What is the equation of the fold line?", ok:"a", opts:[["a", EQ(`${x_} = 0`)], ["b", EQ(`${y_} = 0`)], ["c", EQ(`${y_} = ${x_}`)]], why:{ a:`Yes: ${x_} is 0 all the way along it. It is the parabola’s <b>axis of symmetry</b>.`, b:`That is the x-axis. On the fold line it is ${x_} that is always 0.`, c:`That line slopes. The fold line goes straight up and down.` } } });
+    const P = { a:"a sharp corner", b:"a flat piece", c:"a curve" }, z = k * .01;
+    if(set.pred) add("shape", "The turning point", `The point where it turns is called the <b>vertex</b>.`, { ask:{ q:`Zoom in on the ${up ? "bottom" : "top"}. What will you see?`, hold:true, keep:true, ok:"c", opts:[["a", "A sharp corner", miniTurn("v", up)], ["b", "A flat piece", miniTurn("f", up)], ["c", "A curve", miniTurn("c", up)]] } });
+    add("zoom", "Zoom in 10 times", "", { dur:4200, lin:.04, tipNow:() => `It is always a curve. At ${x_} = 0.1, ${y_} is only ${vs(z, 4)}, so it looks nearly flat. But only one point is at the very ${up ? "bottom" : "top"}.${verdict("shape", P, "c")}`, say:`One ${up ? "lowest" : "highest"} point:<br>the vertex (0, 0)` });
+    const st = Array.from({ length:2 * X }, (_, i) => V(i - X + 1) - V(i - X));
+    add("steps", "The steps, all the way across", `From left to right the steps are ${st.map(v => plusN(v)).join(", ")}. Each one is ${mxT(Math.abs(2 * k))} ${up ? "more" : "less"} than the one before, on both sides of the vertex.`, { dur:2600, lin:.06, say:`Change in the step:<br>always <b class="chg">${plusT(2 * k)}</b>` });
+    if(set.what) add("edge", "How far across does it go?", `It gets steeper and steeper. Zoom out and look.`, { dur:900, ask:{ ms:2600, q:`Is there a point on the curve where ${x_} = 10?`, keep:true, ok:"y", opts:[["y", `Yes: (10, ${vs(100 * k)})`], ["n", `No: it is going straight ${up ? "up" : "down"} by then`]], why:{ y:`Yes. You can square any number, so there is a point for every ${x_}. It is steep, and it still goes further across.`, n:`It is steep, but it never goes straight ${up ? "up" : "down"}. You can square 10, so there is a point: (10, ${vs(100 * k)}).` } } });
+    add("feat", "Its features", `${up ? "It opens upwards, like a cup" : "It opens downwards, like an arch"}: we say it is <b>${conW(p)}</b>.`, { dur:1200, say:eqK(p), w:[{ h:() => featT(p, { yi:false }), tab:true }] });
+    add("live", "Explore", `Drag the point. Where is its partner? Can you find two values of ${x_} for the same height?`, { dur:900, side:bothCard, sideKey:"live" });
+  }
+  /* what there is to say about y = kx² + c, as a table */
+  function featT(p, o){
+    o = o || {}; const f = feat(p), rx = v => { const e = isInt(v * 4); return e ? mxT(v) : vs(v); }, ap = f.xi.some(v => !isInt(v * 4)), row = (a, b, h) => `<tr class="${h ? "hit" : ""}"><td>${a}</td><td>${b}</td></tr>`;
+    if(!p.k) return `<table class="ft">${row("a level line", EQ(`${y_} = ${vs(p.c)}`))}</table>`;
+    return `<table class="ft">${row("concavity", conW(p))}${o.short ? "" : row("vertex", `(0, ${mxT(p.c)})`) + row("axis of symmetry", `${x_} = 0`) + (o.yi === false ? "" : row("y-intercept", mxT(p.c)))}${row(`x-intercept${f.n === 1 ? "" : "s"}`, f.n === 0 ? "none" : f.n === 1 ? "0" : `${ap ? "≈ " : ""}${rx(f.xi[0])} and ${rx(f.xi[1])}`)}</table>`;
+  }
+
+  /* ---------------- tab 3: stretch and flip ---------------- */
+  const BASE = () => EQ(`${y_} = ${X2}`);
+  function stepsStretch(add, q, R, set){
+    const p = R.p, k = q.k, a = Math.abs(k), up = k > 0, x0 = a > 1 ? 2 : a === 1 ? 3 : 4, E = eqQH(p), kd = q.kind, P = { a:"narrower", b:"wider", c:k < 0 ? "moved down" : "moved up", d:"upside down" };
+    add("base", "Start with y = x²", `Look at the heights at ${x_} = 1 and ${x_} = 2: they are 1 and 4.`, { dur:1500, w:[{ h:() => ratioT(p, doneS("stretch")), tab:true }] });
+    if(set.pred) add("pred", `What will ${E} look like?`, `The dashed curve is ${BASE()}. Think about the heights.`, { ask:{ q:"Which one is it?", hold:true, keep:true, ok:kd === "tall" ? "a" : kd === "wide" ? "b" : "d", opts:kd === "flip" ? [["c", "moved down", miniPar([[1, -4]])], ["d", "upside down", miniPar([[-1, 0]])], ["b", "wider", miniPar([[.3, 0]])]] : [["a", "narrower", miniPar([[2.6, 0]])], ["b", "wider", miniPar([[.32, 0]])], ["c", "moved up", miniPar([[1, 3]])]] } });
+    add("stretch", k === -1 ? "Every height turns over" : `Every height ${timesT(k)}`, "", { dur:3000, tipNow:() => `${k === -1 ? "Every height becomes its opposite" : `Every height is ${a === 1 ? "" : OF(a) + " what it was"}${k < 0 ? ", and below the axis" : ""}`}. ${a > 1 ? `It gets to the same height sooner, so it looks narrower.` : a < 1 ? `It has to go further across to reach the same height, so it looks wider.` : `The curve is upside down, and just as wide.`}${verdict("pred", P, kd === "tall" ? "a" : kd === "wide" ? "b" : "d")}`, say:`${E}<br>every height ${PU(timesT(k))}` });
+    add("pt", "A point on the new curve", `Go to ${BASE()} first. Then change the height.`, { dur:800, ask:subAsk(p, x0), w:[SENT(`${y_} ÷ ${X2} is always ${PU(mxT(k))}: ${y_} is proportional to ${X2}.`, { gate:"pt" })] });
+    if(set.what){
+      add("same", "A different shape?", `Is it a new shape, or have we only changed its size${up ? "" : " and turned it over"}?`, { ask:{ q:`Is ${E} a different shape from ${BASE()}?`, hold:true, keep:true, ok:"n", opts:[["y", a === 1 ? "Yes" : `Yes: it is ${a > 1 ? "narrower" : "wider"}`], ["n", a === 1 ? "No: only upside down" : "No: only a different size"]] } });
+      add("zoom", a === 1 ? "Turn it over" : cap(`${k < 0 ? "turn it over, and " : ""}${a > 1 ? `enlarge it by ${mxT(a)}` : `make it ${sizeW(a)}`}`), "", { dur:3600, tipNow:() => `${a === 1 ? "Turn it over and it fits exactly" : `${k < 0 ? "Turn it over. Then make" : "Make"} everything ${sizeW(a)}, across and up. It fits ${BASE()} exactly`}. All parabolas are the same shape.${verdict("same", { y:"it is a different shape", n:a === 1 ? "it is only upside down" : "it is only a different size" }, "n")}`, say:`Every parabola<br>is the same shape` });
+    }
+    whichStep(add, q);
+    add("live", "Explore", `Drag the purple point up and down to change ${k_}. Which point never moves? What happens at ${k_} = 0?`, { dur:900, side:kCard, sideKey:"live" });
+  }
+  const whichA = q => [[.25, -3, 2], [.5, -4, 3], [-.25, 1, 4], [-.5, 2, -3]][Math.abs(Math.round(q.k * 4) + (q.kind === "find" ? 1 : 0)) % 4];
+  function whichStep(add, q){
+    const A = whichA(q), h = A.map(v => eqQH(QD(v, 0))), big = v => Math.abs(v) === 1 ? `Its heights are the same size as on ${BASE()}. One of these has smaller heights.` : `Its heights are ${mxT(Math.abs(v))} times as big as on ${BASE()}, so it is narrow.${v < 0 ? " The minus sign only turns it over." : ""}`;
+    add("which", "Which is the widest?", `Leave the minus sign out of it: it only turns the curve over.`, { ask:{ q:"Which of these is the widest?", ok:"a", opts:[["a", h[0]], ["b", h[1]], ["c", h[2]]], why:{ a:`Yes: ${mxT(Math.abs(A[0]))} is the closest to 0, so its heights are the smallest.`, b:big(A[1]), c:big(A[2]) } }, w:[SENT(`${k_} close to 0: wide. ${k_} far from 0: narrow. ${k_} less than 0: upside down.`, { gate:"which" })] });
+  }
+  /* heights on y = x² and on y = kx², and how many times as high */
+  function ratioT(p, on){ const xs = Math.abs(p.k) < 1 ? [1, 2, 4] : [1, 2, 3]; return cmpT([["<i class='lv'>x</i>"], ["<i class='lv'>x</i><sup>2</sup>"], ...(on ? [[`${kH(p)}<i class='lv'>x</i><sup>2</sup>`, "cTimes"]] : [])], xs.map(x => [vs(x), vs(x * x), ...(on ? [mxT(valQ(p, x))] : [])])); }
+  /* the point to read k from */
+  const readX = k => ({ 2:2, 3:1, .5:2, .25:4, "-1":3, "-2":2, "-0.5":4 })[k] || (Math.abs(k) >= 1 ? 1 : 2);
+  function stepsFind(add, q, R){
+    const p = R.p, k = q.k, up = k > 0, xa = readX(k), y = valQ(p, xa), sq = xa * xa, w = [...new Set([mxT(k), xa === 1 ? mxT(1 / k) : mxT(y / xa), mxT(y), mxT(-k), mxT(k * 2)])].slice(0, 3), xb = xa === 1 || xa === 4 || xa === 3 ? 2 : k === .5 ? 4 : 1, yb = valQ(p, xb);
+    add("sign", "Up or down?", `Its vertex is at (0, 0), so the equation is ${EQ(`${y_} = ${k_}${X2}`)}. Find ${k_}.`, { ask:{ q:`What can you say about ${k_} straight away?`, keep:true, ok:up ? "p" : "n", opts:[["p", "It is more than 0"], ["n", "It is less than 0"]], why:{ p:up ? "Yes: the curve opens upwards." : `If ${k_} is more than 0, all the heights are above the axis. These are below it.`, n:up ? `If ${k_} is less than 0, all the heights are below the axis. These are above it.` : "Yes: the curve opens downwards." } } });
+    add("one", "Use a point", `The curve goes through (${xa}, ${mxT(y)}).`, { dur:800, ask:{ q:`Use (${xa}, ${mxT(y)}). What is ${k_}?`, ok:"a", opts:w.map((v, i) => ["abc"[i], v]), why:{ a:`Yes: ${y_} is ${k_} times ${X2}, and ${xa}<sup>2</sup> = ${sq}. ${mxT(y)} ÷ ${sq} = ${mxT(k)}.`, b:`Then ${y_} would be ${w[1]} × ${sq} when ${x_} = ${xa}. It is ${mxT(y)}.`, c:`Then ${y_} would be ${w[2]} × ${sq} when ${x_} = ${xa}. It is ${mxT(y)}.` } }, w:[{ h:`${LV("k")} = ${mxT(y)} ÷ ${xa}<sup>2</sup>`, gate:"one" }, { h:`&nbsp;&nbsp;&nbsp;= ${PU(mxT(k))}`, gate:"one" }] });
+    add("chk", "Check with another point", `At ${x_} = ${xb} the equation says ${subQ(p, xb)} = ${mxT(yb)}. The curve goes through (${xb}, ${mxT(yb)}) as well.`, { dur:1000, say:eqK(p), w:[{ h:eqK(p), ans:true }] });
+    whichStep(add, q);
+    add("live", "Make this graph", `Drag the purple point until your curve is on top of the pink one.`, { dur:900, side:kCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: lift it ---------------- */
+  function rootsAsk(p){
+    const f = feat(p), r = f.xi[1], z = r * r, b = Math.abs(z - r) > 1e-9 ? z : r + 1, m = v => mxT(v);
+    return { q:"Where does it cross the x-axis?", ok:"a", opts:[["a", `At ${m(-r)} and ${m(r)}`], ["b", `At ${m(-b)} and ${m(b)}`], ["c", `Only at ${m(r)}`]], why:{ a:`Yes: ${X2} = ${m(z)}, and both ${m(r)} and ${m(-r)} have a square of ${m(z)}.`, b:b === z ? `${X2} = ${m(z)}. Now ask: which numbers have a square of ${m(z)}?` : `Put ${x_} = ${m(b)} into the equation: ${y_} is ${mxT(valQ(p, b))}, not 0.`, c:`${m(r)} is one of them. (${m(-r)})<sup>2</sup> is ${m(z)} as well.` } };
+  }
+  /* 0 = kx² + c, one line at a time */
+  const rootsW = p => { const r = feat(p).xi[1], a = Math.abs(p.k); return [{ h:`0 = ${exQH(p)}`, gate:"zero" }, ...(p.k === 1 ? [] : [{ h:EQ(`${kH(p)}${X2} = ${mxT(-p.c)}`), gate:"zero" }]), { h:EQ(`${X2} = ${mxT(r * r)}`), gate:"zero" }, { h:EQ(`${x_} = ${GR(mxT(-r))} or ${GR(mxT(r))}`), gate:"zero" }]; };
+  const crossAsk = p => { const f = feat(p), up = p.k > 0; return { q:"How many times does it cross the x-axis?", keep:true, ok:String(f.n), opts:[["0", "Never"], ["1", "Once"], ["2", "Twice"]], why:{ 0:f.n === 0 ? `Yes: the vertex is ${up ? "above" : "below"} the axis and the curve goes ${up ? "up" : "down"} from there. It never gets back to 0.` : `The vertex is ${up ? "below" : "above"} the axis, and the curve goes ${up ? "up" : "down"} on both sides. It has to cross.`, 1:`It would only touch once if the vertex was on the axis. The vertex is at (0, ${mxT(p.c)}).`, 2:f.n === 2 ? `Yes: the vertex is ${up ? "below" : "above"} the axis, and the curve goes ${up ? "up" : "down"} on both sides.` : `The vertex is ${up ? "above" : "below"} the axis, and the curve goes ${up ? "up" : "down"} from there.` } }; };
+  function stepsLift(add, q, R, set){
+    const p = R.p, { k, c } = q, b = QD(k, 0), E = eqQH(p), a = Math.abs(c), up = c > 0, dir = up ? "up" : "down", P = { a:`moved ${dir}`, b:"moved sideways", c:k < 0 ? "wider" : "narrower" }, f = R.f, s = k < 0 ? -1 : 1;
+    add("base", "Start without the number", `This is ${eqQH(b)}. Its vertex is at (0, 0).`, { dur:1500 });
+    if(set.pred) add("pred", `What does ${plusT(c)} do?`, `The dashed curve is ${eqQH(b)}. Now draw ${E}.`, { ask:{ q:`Which one is ${E}?`, hold:true, keep:true, ok:"a", opts:[["a", `moved ${dir}`, miniPar([[s, up ? 3.4 : -3.4]], s)], ["b", "moved sideways", miniPar([[s, 0, up ? -2 : 2]], s)], ["c", k < 0 ? "wider" : "narrower", miniPar([[k < 0 ? -.3 : 2.6, 0]], s)]] } });
+    add("lift", `Every point moves ${dir} ${mxT(a)}`, "", { dur:2600, tipNow:() => `The same ${mxT(a)} is ${up ? "added to" : "taken from"} every height, so the whole curve moves ${dir} and keeps its shape.${verdict("pred", P, "a")}`, say:`${E}<br>every height ${BL(plusT(c))}`, w:[{ h:cmpT([["<i class='lv'>x</i>"], [`${kH(b)}<i class='lv'>x</i><sup>2</sup>`], [exQH(p), "cStart"]], [0, 1, 2].map(x => [vs(x), mxT(valQ(b, x)), mxT(valQ(p, x))])), tab:true, until:"feat" }] });
+    if(set.what) add("gap", "Are they getting closer?", `The curves look closer together at the sides. Measure straight up.`, { dur:900, ask:{ q:`At ${x_} = 2, how far apart are the curves, measured straight up?`, ok:"a", keep:true, opts:[["b", `Less than ${mxT(a)}`], ["a", mxT(a)], ["c", `More than ${mxT(a)}`]], why:{ a:`Yes: ${mxT(valQ(b, 2))} and ${mxT(valQ(p, 2))}. It is ${mxT(a)} everywhere.`, b:`It looks like that because the curves are steep there. The heights are ${mxT(valQ(b, 2))} and ${mxT(valQ(p, 2))}.`, c:`The heights are ${mxT(valQ(b, 2))} and ${mxT(valQ(p, 2))}. Find the difference.` } } });
+    add("vert", "The new vertex", `It was at (0, 0).`, { dur:800, ask:{ q:"Where is the vertex now?", ok:"a", opts:[["a", `(0, ${mxT(c)})`], ["b", `(${mxT(c)}, 0)`], ["c", `(0, ${mxT(-c)})`]], why:{ a:`Yes: it moved ${dir} ${mxT(a)}. ${c_} is the y-intercept too: ${y_} = ${mxT(c)} when ${x_} = 0.`, b:`That is on the x-axis. The curve moved ${dir}, not across.`, c:`That is ${mxT(a)} ${up ? "down" : "up"}. ${plusT(c)} moves it ${dir}.` } } });
+    add("xint", "The x-axis", `Look at where the vertex is, and which way the curve opens.`, { dur:800, ask:crossAsk(p) });
+    if(f.n === 2) add("zero", "The x-intercepts", `On the x-axis the height is 0, so put ${y_} = 0.`, { dur:900, ask:rootsAsk(p), w:rootsW(p) });
+    else add("none", "Why it never gets there", `For a height of 0, ${X2} would have to be ${mxT(-c / k)}. But no number has a square less than 0.`, { dur:900, say:`${EQ(`${X2} = ${mxT(-c / k)}`)}<br>has no solution` });
+    add("feat", "All its features", `${k < 0 ? "It opens downwards" : "It opens upwards"}: <b>${conW(p)}</b>. The axis of symmetry is still the y-axis.`, { dur:1200, say:eqK(p), w:[{ h:() => featT(p), tab:true }] });
+    add("live", "Explore", `Drag the blue vertex to change ${c_}, and the purple point to change ${k_}. Try the challenges.`, { dur:900, side:liftCard, sideKey:"live" });
+  }
+  const sizeW = a => a === .5 ? "half the size" : a === .25 ? "a quarter of the size" : a < 1 ? `${mxT(a)} of the size` : `${mxT(a)} times as big`;
+  /* the point to check with: not where it crosses the x-axis, that comes later */
+  const chkX = p => feat(p).xi[1] === 2 ? 3 : 2;
+  function stepsRead(add, q, R, set){
+    const p = R.p, { k, c } = q, a = Math.abs(k), up = k > 0, f = R.f, xc = chkX(p), U = l => [...new Set(l)].slice(0, 3), C = U([mxT(c), mxT(-c), f.n === 2 && isInt(f.xi[1]) ? mxT(f.xi[1]) : mxT(valQ(p, 1)), mxT(k), mxT(c + 1)]), K = U([mxT(a), mxT(Math.abs(valQ(p, 1))), mxT(2 * a), mxT(a + 2)]);
+    add("cis", `Read ${c_}`, `The equation is ${EQ(`${y_} = ${k_}${X2} + ${c_}`)}. When ${x_} = 0 the ${X2} part is 0, so ${c_} is all that is left.`, { dur:900, ask:{ q:`What is ${c_}?`, ok:"a", opts:C.map((v, i) => ["abc"[i], v]), why:{ a:`Yes: the vertex is at (0, ${mxT(c)}).`, b:C[1] === mxT(-c) ? `Check the sign: the vertex is ${c > 0 ? "above" : "below"} the x-axis.` : `Read the height where the curve crosses the y-axis.`, c:`Read the height where the curve crosses the y-axis.` } }, w:[{ h:EQ(`${c_} = ${BL(mxT(c))}`), gate:"cis" }] });
+    add("kis", `Find ${k_}`, `Start at the vertex. Go 1 across.`, { dur:900, ask:{ q:`How far ${up ? "up" : "down"} from the vertex is the curve now?`, ok:"a", opts:K.map((v, i) => ["abc"[i], v]), why:{ a:`Yes: 1 across, ${up ? "up" : "down"} ${mxT(a)}. That is ${k_} × 1<sup>2</sup>, so ${k_} = ${mxT(k)}.`, b:K[1] === mxT(Math.abs(valQ(p, 1))) ? `That is how far the point is from the x-axis. Measure from the vertex.` : `Count from the vertex: 1 across, then ${up ? "up" : "down"}.`, c:`Count from the vertex: 1 across, then ${up ? "up" : "down"} to the curve.` } }, w:[{ h:EQ(`${k_} = ${PU(mxT(k))}`), gate:"kis" }] });
+    add("chk", "Write it and check it", `At ${x_} = ${xc}: ${subQ(p, xc)} = ${mxT(valQ(p, xc))}. The curve goes through (${xc}, ${mxT(valQ(p, xc))}).`, { dur:1000, say:eqK(p), w:[{ h:eqK(p), ans:true }] });
+    add("xint", "The x-axis", `Look at where the vertex is, and which way the curve opens.`, { dur:800, ask:crossAsk(p) });
+    if(f.n === 2) add("zero", "The x-intercepts", `On the x-axis the height is 0, so put ${y_} = 0.`, { dur:900, ask:rootsAsk(p), w:rootsW(p) });
+    add("feat", "All its features", `${k < 0 ? "It opens downwards" : "It opens upwards"}: <b>${conW(p)}</b>.`, { dur:1200, say:eqK(p), w:[{ h:() => featT(p), tab:true }] });
+    add("live", "Explore", `Drag the blue vertex to change ${c_}, and the purple point to change ${k_}. Try the challenges.`, { dur:900, side:liftCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: brakes ---------------- */
+  function stepsBrakes(add, q, R, set){
+    const p = R.p, B = BRK, P = { a:"about 20 m", b:"about 30 m", c:"about 40 m" }, rows = n => cmpT([["Speed"], ["Braking", "cStep"]], B.v.slice(0, n).map((v, i) => [`${v} km/h`, `${B.dry[i]} m`]));
+    add("first", "At 40 km/h", `The brakes go on at the line. The car stops 10 m later. That is the braking distance.`, { dur:2400, lin:.05, w:[{ h:() => rows(doneS("show") ? 4 : 1), tab:true, until:"stops" }] });
+    if(set.pred) add("pred", "Twice as fast", `The same car, the same dry road, at 80 km/h.`, { ask:{ q:"About how long is the braking distance at 80 km/h?", hold:true, keep:true, ok:"c", opts:[["a", "20 m"], ["b", "30 m"], ["c", "40 m"]] } });
+    add("show", "Four speeds", "", { dur:4600, lin:.03, tipNow:() => `At 80 km/h it is 41 m. Twice the speed is about 4 times the distance, not twice.${verdict("pred", P, "c")}`, say:`Twice as fast:<br>${PU("4 times")} as far` });
+    add("fit", "Fit a curve", `The steps grow: + 13, + 18, + 23. So try ${EQ(`${y_} = ${k_}${X2}`)}, with ${x_} the speed and ${y_} the distance.`, { dur:1600, ask:{ q:`At 100 km/h, ${y_} is 64. What is ${k_}?`, ok:"a", opts:[["a", "0.0064"], ["b", "0.64"], ["c", "0.0128"]], why:{ a:`Yes: 64 ÷ 100<sup>2</sup> = 64 ÷ ${vs(10000)}.`, b:`That is 64 ÷ 100. ${X2} is 100<sup>2</sup> = ${vs(10000)}.`, c:`That uses half of 100<sup>2</sup>. 100<sup>2</sup> = ${vs(10000)}.` } }, w:[{ h:eqQH(p, { col:true }), ans:true, gate:"fit" }, SENT(`Only half of a parabola: there is no speed less than 0.`, { gate:"fit" })] });
+    add("fifty", "Use it", `Half the speed is ¼ of the distance.`, { dur:800, ask:{ q:"What is the braking distance at 50 km/h?", ok:"a", opts:[["a", "16 m"], ["b", "32 m"], ["c", "14 m"]], why:{ a:`Yes: 0.0064 × 50<sup>2</sup> = 16. It is ¼ of the 64 m at 100 km/h.`, b:`That is half of 64 m. Half the speed is ½ × ½ = ¼ of the distance.`, c:`Put ${x_} = 50 into the equation: 0.0064 × 2500.` } } });
+    add("wet", "A wet road", `The tyres don’t grip as well, so it takes longer to stop.`, { dur:1400, ask:{ q:`What does a wet road do to ${k_}?`, keep:true, ok:"a", opts:[["a", "It gets bigger"], ["b", "It stays the same"], ["c", "It gets smaller"]], why:{ a:`Yes: every distance is longer, so the curve is steeper. On a wet road ${k_} is about 0.0085, and at 100 km/h the braking distance is 85 m.`, b:`The distances are longer, so something in the equation has to change.`, c:`A smaller ${k_} would make every distance shorter.` } }, w:[SENT(`Dry: ${k_} is about 0.0064.<br>Wet: ${k_} is about 0.0085.`, { gate:"wet" })] });
+    add("stops", "Before the brakes", `You travel while you react, too. A branch is on the road, 40 m ahead. At 50 km/h you stop after 21 + 16 = 37 m.`, { dur:1600, ask:{ q:"At 60 km/h, do you stop before the branch?", keep:true, ok:"n", opts:[["y", "Yes, just"], ["n", "No"]], why:{ n:`Right: 33 m to react and 23 m to brake is 56 m. Going 10 km/h faster takes 19 m more.`, y:`At 60 km/h it takes 33 m to react and 23 m to brake: 56 m in all.` } }, w:[{ h:cmpT([["Speed"], ["React", "cStart"], ["Brake", "cStep"], ["Stop"]], [[50, 21, 16, 37], [60, 33, 23, 56], [80, 56, 41, 97], [100, 69, 64, 133]].map(r => [vs(r[0]), ...r.slice(1).map(v => vs(v))])), tab:true, gate:"stops" }] });
+    add("live", "Explore", `Drag the speed. Change the road. What do 10 more km/h cost at 40 km/h? At 100 km/h?`, { dur:900, side:brakeCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: a falling ball ---------------- */
+  function stepsDrop(add, q, R, set){
+    const p = R.p, h = q.h, T = R.T, P = { a:"5 m", b:"10 m", c:"15 m" }, f = i => 5 * (2 * i + 1), n = Math.min(T, 4), V = t => valQ(p, t), st = Array.from({ length:T }, (_, i) => f(i));
+    add("one", "The first second", `It falls about 5 m in the first second.`, { dur:1500, lin:.05, w:[{ h:() => recQ(Array.from({ length:(doneS("fall") ? T : 1) + 1 }, (_, i) => [i, V(i)]), { hx:"Seconds", hy:"Height (m)", ch:doneS("fall") && T > 1 }), tab:true }] });
+    if(set.pred) add("pred", "The next second", `It is moving when this second starts.`, { ask:{ q:"How far does it fall in the next second?", hold:true, keep:true, ok:"c", opts:[["a", "5 m"], ["b", "10 m"], ["c", "15 m"]] } });
+    add("fall", "All the way down", "", { dur:1100 * T + 900, lin:.03, tipNow:() => `The drops are ${listAnd(st.map(v => vs(v)))} m: 10 m more each second.${verdict("pred", P, "c")}`, say:`Each second it falls<br>10 m more` });
+    add("graph", "The graph", `The dots are as high as the ball. Join them.`, { dur:1800, ask:{ q:"The ball falls straight down. So why does the graph curve?", ok:"a", opts:[["a", "Across is time, and the ball is speeding up"], ["b", "The ball curves as it falls"], ["c", "The ball is slowing down"]], why:{ a:`Yes: the graph is not a picture of the path. It drops further every second, so it gets steeper.`, b:`Look at the ball: it goes straight down. Across on the graph is <b>time</b>.`, c:`Each drop is bigger than the last, so it is speeding up.` } } });
+    add("rule", "The equation", `Let ${x_} be the seconds and ${y_} the height.`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", eqQH(p, { cf:true })], ["b", eqGH(ADD(h, -5))], ["c", EQ(`${y_} = 5${X2}`)]], why:{ a:`Yes: start ${h} m up, then take away 5 × ${X2}.`, b:`This takes away 5 m every second. That is a straight line.`, c:`This is how far it has <b>fallen</b>. The height starts at ${h} m and gets less.` } }, w:[{ h:eqQH(p, { col:true, cf:true }), ans:true, gate:"rule" }] });
+    add("ground", "When does it land?", `On the ground the height is 0, so put ${y_} = 0.`, { dur:1300, ask:{ q:"When does it hit the ground?", ok:"a", opts:[["a", `After ${vs(T)} seconds`], ["b", `After ${vs(T * T)} seconds`], ["c", `At ${vs(T)} and at ${MINUS}${vs(T)} seconds`]], why:{ a:`Yes: 5${X2} = ${h}, so ${X2} = ${vs(T * T)}. ${MINUS}${vs(T)} works in the equation too, but nothing had been let go ${vs(T)} seconds before the start.`, b:`That is ${X2}. Which number has a square of ${vs(T * T)}?`, c:`Both work in the equation. But ${MINUS}${vs(T)} seconds is before the ball was let go.` } }, w:[{ h:EQ(`0 = ${h} ${MINUS} 5${X2}`), gate:"ground" }, { h:EQ(`${X2} = ${vs(T * T)}`), gate:"ground" }, { h:EQ(`${x_} = ${GR(vs(T))}`), gate:"ground" }] });
+    if(set.what) add("dbl", "Twice as long", `It takes ${vs(T)} seconds from ${h} m.`, { ask:{ q:`From how high would it take ${vs(2 * T)} seconds?`, ok:"a", opts:[["a", `${vs(4 * h)} m`], ["b", `${vs(2 * h)} m`], ["c", `${vs(h + 5 * T)} m`]], why:{ a:`Yes: twice the time is 2 × 2 = 4 times the distance. (In real life the air slows it down.)`, b:`Twice as high only takes about 1.4 times as long. Try 5 × ${vs(2 * T)}<sup>2</sup>.`, c:`Put ${x_} = ${vs(2 * T)} into 5${X2}.` } } });
+    add("live", "Explore", `Drag the time. Change the height it starts from. How much higher for one more second?`, { dur:900, side:dropCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: over the fence ---------------- */
+  const kAsk = (p, X, Y, dec) => { const c = p.c, d = r6(Y - c), k = r6(d / (X * X)), W = [vs(k, 5), vs(d / X, 4), vs(-k, 5)]; return { q:`Put in (${X}, ${vs(Y)}). What is ${k_}?`, ok:"a", opts:[["a", W[0]], ["b", W[1]], ["c", W[2]]], why:{ a:`Yes: ${k_} × ${X}<sup>2</sup> has to be ${vs(d)}, and ${vs(d)} ÷ ${vs(X * X)} = ${vs(k, 5)}.`, b:`That is ${vs(d)} ÷ ${X}. Divide by ${X}<sup>2</sup>, which is ${vs(X * X)}.`, c:`Check the sign: the curve goes ${k < 0 ? "down" : "up"} from the vertex.` } }; };
+  const kWork = (p, X, Y) => [{ h:EQ(`${vs(Y)} = ${k_} × ${X}<sup>2</sup> + ${vs(p.c)}`), gate:"one" }, { h:EQ(`${vs(X * X)}${k_} = ${vs(r6(Y - p.c))}`), gate:"one" }, { h:EQ(`${k_} = ${PU(vs(p.k, 5))}`), gate:"one" }, { h:eqQH(p, { col:true }), ans:true, gate:"one" }];
+  function stepsThrow(add, q, R, set){
+    const p = R.p, a = R.a, { R:r, wx, wh } = R, hy = valQ(p, wx), over = hy > wh;
+    add("path", "The path", `With nothing in the way, it lands ${vs(2 * r)} m away. The path is a parabola (if we leave out the wind and the air).`, { dur:3600, lin:.04 });
+    add("axes", "Choose where to put the axes", `Any place would work. One of them makes the equation simple.`, { dur:900, ask:{ q:"Where should the y-axis go?", ok:"a", opts:[["a", "Through the highest point"], ["b", "Where the ball starts"], ["c", "Where the ball lands"]], why:{ a:`Yes: then the vertex is at (0, ${vs(p.c)}) and the equation is ${EQ(`${y_} = ${k_}${X2} + ${vs(p.c)}`)}.`, b:`You could. But then the two sides don’t match, and the equation is harder.`, c:`You could. But then the two sides don’t match, and the equation is harder.` } }, w:[{ h:EQ(`${y_} = ${k_}${X2} + ${BL(vs(p.c))}`), gate:"axes", until:"one" }] });
+    add("one", `Find ${k_}`, `It lands at (${r}, 0), so that point is on the curve.`, { dur:900, ask:kAsk(p, r, 0), w:kWork(p, r, 0) });
+    add("clear", `The ${a.thing}`, `The ${a.thing} is ${vs(wh)} m high, and ${vs(wx)} m from the middle.`, { dur:1000, ask:{ q:`Does the ball go over the ${a.thing}?`, keep:true, ok:over ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:over ? `Yes: at ${x_} = ${wx} it is ${vs(hy)} m up, which is ${vs(hy - wh)} m over the top.` : `Put ${x_} = ${wx} into the equation: ${vs(hy)} m. The ${a.thing} is ${vs(wh)} m high.`, n:over ? `Put ${x_} = ${wx} into the equation: ${vs(hy)} m. The ${a.thing} is only ${vs(wh)} m high.` : `Right: at ${x_} = ${wx} it is only ${vs(hy)} m up, ${vs(wh - hy)} m too low.` } }, w:[{ h:`${subQ(p, wx)} = ${GR(vs(hy))}`, gate:"clear" }] });
+    add("live", "Explore", `Drag the ${a.thing}. Where does the ball only just go over it?`, { dur:900, side:throwCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: a bridge ---------------- */
+  const hangX = q => q.L / 2;
+  function stepsBridge(add, q, R, set){
+    const p = R.p, { L, T, c } = q, x0 = hangX(q), y0 = valQ(p, x0), mid = r6((T + c) / 2);
+    add("path", "The cable", `The deck hangs from the cable. When the weight of a level deck is spread evenly, the cable makes a parabola.`, { dur:3000, lin:.05 });
+    add("axes", "Choose where to put the axes", `Any place would work. One of them makes the equation simple.`, { dur:900, ask:{ q:"Where should the y-axis go?", ok:"a", opts:[["a", "Through the lowest point of the cable"], ["b", "Up the left tower"], ["c", "Up the right tower"]], why:{ a:`Yes: then the vertex is at (0, ${vs(c)}) and the equation is ${EQ(`${y_} = ${k_}${X2} + ${vs(c)}`)}.`, b:`You could. But then the two sides don’t match, and the equation is harder.`, c:`You could. But then the two sides don’t match, and the equation is harder.` } }, w:[{ h:EQ(`${y_} = ${k_}${X2} + ${BL(vs(c))}`), gate:"axes", until:"one" }] });
+    add("one", `Find ${k_}`, `At the tower the cable is ${vs(T)} m above the deck, so (${L}, ${vs(T)}) is on the curve.`, { dur:900, ask:kAsk(p, L, T), w:kWork(p, L, T) });
+    add("hang", "How long is this one?", `The hanger halfway from the middle to the tower is at ${x_} = ${vs(x0)}.`, { dur:900, ask:{ q:`How long is the hanger at ${x_} = ${vs(x0)}?`, ok:"a", opts:[["a", `${vs(y0)} m`], ["b", `${vs(mid)} m`], ["c", `${vs(r6(y0 - c))} m`]], why:{ a:`Yes: ${vs(p.k, 5)} × ${vs(x0)}<sup>2</sup> + ${vs(c)} = ${vs(y0)}.`, b:`That is halfway between ${vs(c)} and ${vs(T)}. It would be right if the cable was straight.`, c:`That is how far it is above the lowest point. Add the ${vs(c)} m.` } }, w:[{ h:`${subQ(p, x0)} = ${GR(vs(y0))}`, gate:"hang" }] });
+    if(set.what) add("two", "Which other one is the same?", `Look at the other side of the axis of symmetry.`, { ask:{ q:`Which other hanger is ${vs(y0)} m long?`, ok:"a", opts:[["a", `The one at ${MINUS}${vs(x0)}`], ["b", "None of them"], ["c", `The one at ${vs(L)}`]], why:{ a:`Yes: (${MINUS}${vs(x0)})<sup>2</sup> = ${vs(x0 * x0)}, the same as ${vs(x0)}<sup>2</sup>.`, b:`The bridge is the same on both sides of the middle.`, c:`That is at the tower, where the cable is ${vs(T)} m up.` } } });
+    add("live", "Explore", `Drag along the bridge to measure a hanger. Make the towers taller. What happens to ${k_}?`, { dur:900, side:bridgeCard, sideKey:"live" });
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const CT = COL.tealD, CK = COL.times, CC2 = COL.start, CS = COL.step, YEL = "#fef08a", YELD = "#713f12";
+  const bxMix = (a, b, t) => ({ x:lerp(a.x, b.x, t), y:lerp(a.y, b.y, t), w:lerp(a.w, b.w, t), h:lerp(a.h, b.h, t) });
+  const chg = (sp, key, x, y, t, o) => sp.push(txS(key, x, y, t, Object.assign({ fs:G.u * .95, c:YELD, bg:YEL, own:true, fix:true, z:4 }, o || {})));
+
+  /* ---------------- small graphs to choose from ---------------- */
+  /* C = [[k, up, across] …] in units of a little plane; s = which way y = ±x² (dashed) opens */
+  function miniPar(C, s){
+    const W = 134, H = 92, X = x => W / 2 + x * 15, Y = y => H / 2 - y * 7.4, P = (k, c, h) => { let d = "", on = false; for(let i = 0; i <= 80; i++){ const x = lerp(-4.3, 4.3, i / 80), y = k * (x - h) * (x - h) + c, z = Math.abs(y) < 5.9; if(z) d += `${on ? "L" : "M"}${f1(X(x))} ${f1(Y(y))}`; on = z; } return d; };
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M4 ${H / 2}H${W - 4}M${W / 2} 4V${H - 4}" stroke="#94a3b8" stroke-width="1.500"/><path d="${P(s || 1, 0, 0)}" fill="none" stroke="#94a3b8" stroke-width="2.200" stroke-dasharray="4 4"/>${C.map(c => `<path d="${P(c[0], c[1], c[2] || 0)}" fill="none" stroke="${CT}" stroke-width="3.400" stroke-linecap="round"/>`).join("")}</svg>`;
+  }
+  /* the turning point through a magnifying glass: a corner, a flat piece, a curve */
+  function miniTurn(t, up){
+    const W = 134, H = 92, g = up ? 1 : -1, Y = y => H / 2 + g * (18 - y), d = t === "v" ? `M32 ${Y(38)}L67 ${Y(0)}L102 ${Y(38)}` : t === "f" ? `M30 ${Y(36)}Q36 ${Y(2)} 48 ${Y(0)}H86Q98 ${Y(2)} 104 ${Y(36)}` : `M30 ${Y(32)}Q67 ${Y(-32)} 104 ${Y(32)}`;
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><circle cx="67" cy="${H / 2}" r="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="${d}" fill="none" stroke="${CT}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  /* =====================================================================
+     TAB 1: squares made of tiles, then columns, then a curve
+     ===================================================================== */
+  /* where k squares stand side by side, up to n tiles wide, with a path of c tiles leading to the first */
+  function sqAt(b, k, c, n, top, bot){
+    const u = G.u, gp = u * 2.4, W = k * n + (c ? c + .22 : 0), T = top * u, D = bot * u, s = Math.min((b.w - u * 1.2 - k * gp) / W, (b.h - T - D) / n, u * 5), x0 = b.x + (b.w - W * s - (k - 1) * gp) / 2 + (c ? (c + .22) * s : 0) - (b.w - W * s > u * 9 + k * gp ? 0 : u * .8), y = b.y + T + (b.h - T - D + n * s) / 2;
+    return { s, y, xs:Array.from({ length:k }, (_, i) => x0 + i * (n * s + gp)), px:x0 - (c + .22) * s };
+  }
+  const pathS = (sp, A, c) => { if(!c) return; let h = ""; for(let i = 0; i < c; i++) h += `<rect x="${f1(A.px + i * A.s)}" y="${f1(A.y - A.s)}" width="${f1(A.s)}" height="${f1(A.s)}" fill="${TILE.start}" stroke="#fff" stroke-width="${Math.max(1, A.s * .055).toFixed(2)}"/>`; sp.push(rawS("path", h, { z:1 })); };
+  /* how many altogether, in words, along the top */
+  function headS(sp, b, w, o){
+    const u = G.u, q = S.q, { k, c } = q, sq = r6(w * w), V = valQ(S.R.p, w), t = `${vs(w)} wide: ` + (k === 1 && !c ? `${vs(sq)} tile${sq === 1 ? "" : "s"}` : `${k > 1 ? `${k} × ${vs(sq)}` : vs(sq)}${c ? ` + ${c}` : ""} = ${vs(V)} tiles`), fs = Math.min(u * 1.24, b.w * .96 / txW(t, 1, "ui"));
+    sp.push(txS("head", b.x + b.w / 2, b.y + u * 1.35, t, Object.assign({ cls:"ui", fs, c:COL.ink, fix:true, cnt:true, own:true, z:3, halo:false }, o || {})));
+  }
+  /* the outline of the border that comes next */
+  const outL = (x, y, s, j) => `M${f1(x)} ${f1(y - (j - 1) * s)}v${f1(-s)}h${f1(j * s)}v${f1(j * s)}h${f1(-s)}v${f1(-(j - 1) * s)}z`;
+  function scSq(sp, k){
+    const q = S.q, u = G.u, id = idAt(k), e = G.e, b = boxAt(k), K = q.k, m = q.m, B = m + 2, big = id === "far", n0 = big ? q.N : m; G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h };
+    if(id === "dbl"){ scDbl(sp, k, b); return; }
+    const A = sqAt(b, K, q.c, big ? q.N + 1 : B, 3.4, big ? 2.6 : 2.2), s = A.s; let n = k === 0 ? 1 : id === "grow" ? 1 + (m - 1) * e : n0, r = 0; pathS(sp, A, q.c);
+    if(id === "next" || big){ r = rv(k, id); n = n0 + r; }
+    if(id === "why") n = m + 1;
+    const last = Math.ceil(n - 1e-6), whole = Math.floor(n + 1e-6), hi = id === "why" ? (e < .12 ? m + 1 : 0) : last > 1 || big ? last : 0;
+    A.xs.forEach((x, i) => {
+      let h = tilesS({ x, y:A.y, s, n, hi:big && r <= 0 ? 0 : hi });
+      if((id === "next" || big) && r < .5) h += `<path d="${outL(x, A.y, s, n0 + 1)}" fill="#fff7ed" fill-opacity=".7" stroke="${CS}" stroke-width="2.400" stroke-dasharray="6 5" opacity="${(1 - r * 2).toFixed(2)}"/>`;
+      if(id === "why"){
+        const d = ease(seg(e, .12, .55)), z = ease(seg(e, .62, .86)), pt = `<path d="${lay(x, A.y, s, m + 1, d, d)}" fill="${TILE.hi}" stroke="#fff" stroke-width="${Math.max(1, s * .055).toFixed(2)}" opacity="${e < .12 ? 0 : .96}"/>`; h += pt;
+        if(z > 0) [[m + 1, 0], [0, m + 1]].forEach(([cx, cy]) => { const w = s * (.4 + .6 * z), px = x + (cx + .5) * s, py = A.y - (cy + .5) * s; h += `<rect x="${f1(px - w / 2)}" y="${f1(py - w / 2)}" width="${f1(w)}" height="${f1(w)}" fill="${TILE.new}" stroke="#a16207" stroke-width="2" opacity="${z.toFixed(2)}"/>`; });
+      }
+      sp.push(rawS("sq" + i, h, { z:1 }));
+      const lb = (key, X, Y, t, c, op, o) => sp.push(txS(key + i, X, Y, t, Object.assign({ fs:Math.min(u * 1.2, s * 1.3 + 4), c, fix:true, o:op, z:4 }, o || {})));
+      if(id === "next" || big){
+        if(r < .5) lb("qm", x + (n0 + .5) * s, A.y - (n0 + .5) * s + u * .55, "?", COL.unk, 1 - 2 * r, { fs:Math.min(u * 1.7, s * 1.5 + 6) });
+        const op = seg(r, .7, 1), nW = vs(n0); if(op > 0){ lb("up", x + (n0 + 1) * s + u * .35, A.y - n0 * s / 2 + u * .4, nW, CS, op, { a:"start" }); lb("al", x + n0 * s / 2, A.y - (n0 + 1) * s - u * .3, nW, CS, op); if(s > u * .8) lb("co", x + (n0 + .5) * s, A.y - (n0 + .5) * s + Math.min(u * .4, s * .3), "1", "#7c2d12", op, { fs:Math.min(u * 1.1, s * .8), halo:false }); }
+        if(big) lb("wd", x + n0 * s / 2, A.y + u * 1.25, vs(n0), COL.line, 1);
+      } else if(id === "grow" && whole > 1){ const op = n - whole > .02 ? 1 - seg(n - whole, 0, .2) : seg(e, .001, .02); lb("st", x + whole * s + u * .35, A.y - whole * s / 2 + u * .4, `+ ${2 * whole - 1}`, CS, op, { a:"start", own:true }); }
+      else if(id === "why"){ const z = seg(e, .8, 1); lb("n1", x + (m + 2) * s + u * .3, A.y - s / 2 + u * .35, "1", "#a16207", z, { a:"start", fs:u * 1.05 }); lb("n2", x + s / 2, A.y - (m + 2) * s - u * .3, "1", "#a16207", z, { fs:u * 1.05 }); }
+    });
+    const w = id === "why" ? (e > .85 ? m + 2 : m + 1) : (id === "next" || big) && r > .9 ? n0 + 1 : id === "next" || big ? n0 : whole; headS(sp, b, w);
+  }
+  /* twice as wide: four of the first square fit into the second */
+  function scDbl(sp, k, b){
+    const q = S.q, u = G.u, r = rv(k, "dbl"), K = q.k, gap = 1.6, W = 9 + gap, H = 6 * K + (K - 1) * .7, s = Math.min((b.w - u * 3) / W, (b.h - u * 4) / H, u * 3), x0 = b.x + (b.w - W * s) / 2, y0 = b.y + (b.h + H * s) / 2 - u * .3, sw = Math.max(1, s * .055).toFixed(2), sq = (x, y, n, f) => { let h = ""; for(let i = 0; i < n; i++) for(let j = 0; j < n; j++) h += `<rect x="${f1(x + i * s)}" y="${f1(y - (j + 1) * s)}" width="${f1(s)}" height="${f1(s)}" fill="${f}" stroke="#fff" stroke-width="${sw}"/>`; return h; };
+    for(let i = 0; i < K; i++){
+      const y = y0 - i * 6.7 * s, X = x0 + (3 + gap) * s; let h = sq(x0, y, 3, TILE.hi), g = sq(X, y, 6, TILE.b);
+      const C = [[0, 0, TILE.hi], [3, 0, "#fdba74"], [0, 3, "#fdba74"], [3, 3, TILE.hi]]; C.forEach(([cx, cy, f], j) => { const o = seg(r, j * .2, j * .2 + .35); if(o > 0) g += `<g opacity="${o.toFixed(2)}">${sq(X + cx * s, y - cy * s, 3, f)}</g>`; });
+      if(r > .9) g += `<path d="M${f1(X + 3 * s)} ${f1(y)}v${f1(-6 * s)}M${f1(X)} ${f1(y - 3 * s)}h${f1(6 * s)}" stroke="#7c2d12" stroke-width="2.400"/>`;
+      sp.push(rawS("dA" + i, h, { z:1 }), rawS("dB" + i, g, { z:1 }));
+    }
+    const lab = (key, x, y, t, c, o) => sp.push(txS(key, x, y, t, Object.assign({ cls:"ui", fs:u * 1.05, c, fix:true, z:3 }, o || {})));
+    lab("dw1", x0 + 1.5 * s, y0 + u * 1.3, "3 wide", COL.line); lab("dw2", x0 + (6 + gap) * s, y0 + u * 1.3, "6 wide", COL.line);
+    if(r > .7) lab("dt", x0 + (6 + gap) * s, y0 - H * s - u * .6, K === 1 ? "4 of them: 4 × 9 = 36" : `${K} × 36 = ${36 * K}`, CS, { o:seg(r, .7, 1) });
+  }
+  /* the columns: x tiles wide across, how many tiles up */
+  const colWin = (p, n) => ({ x0:-.62, x1:n + .62, y0:0, y1:1.13 * valQ(p, n) });
+  function scCols(sp, k){
+    const q = S.q, p = S.R.p, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, B = live || id === "live" ? 10 : q.m + 2, pp = live ? QD(L.k, L.c) : p, W = colWin(pp, B), tops = live ? [W.y1, colWin(QD(3, 9), 10).y1] : [W.y1];
+    const l = leftM(tops, v => vs(v), live ? "live" : ""), F = plotAt(k, W, { l, top:2.3, bot:live ? 4.7 : 3 }), fly = id === "bars" && e < 1, ax = fly ? seg(e, .3, .55) : 1, one = pp.k === 1 && !pp.c;
+    axB(sp, F, { xt:"Tiles wide", yt:one ? "Tiles" : "Tiles in all", ytx:F.x - l + u * .4, xs:[1, 2, 5], o:ax, xty:live ? u * 1.75 : 0 });
+    if(fly){ flyS(sp, k, F, e); G.F = F; return; }
+    const rk = id === "kind" ? rv(k, "kind") : 0, w = clamp(F.sx * .62, 3, 78), C = [TILE.b, TILE.hi], v = j => valQ(pp, j), D = j => v(j) - v(j - 1);
+    barsS(sp, "bT", F, B, { v, w:.62, wm:78, C, start:pp.c > 0, o:rk > 0 ? 1 - .72 * rk : live ? .75 : 1 });
+    if(rk > 0){   /* the orange parts come down and stand side by side: each is 2k more than the one before */
+      let h = "", y = ""; for(let j = 1; j <= B; j++){ const base = lerp(v(j - 1), 0, ease(rk)), x = F.X(j) - w / 2, d = D(j), y1 = F.Y(base + d), y0 = F.Y(base), cp = j > 1 ? 2 * q.k : 0; h += rcB(x, y1, w, y0 - y1, TILE.hi); if(cp && rk > .8) y += rcB(x, y1, w, F.Y(base + d - cp) - y1, "#facc15", ` stroke="#a16207" stroke-width="1.400" opacity="${seg(rk, .8, 1).toFixed(2)}"`); }
+      sp.push(rawS("stp", h + y, { z:2 }));
+      for(let j = 1; j <= B; j++) sp.push(txS("sl" + j, F.X(j), F.Y(lerp(v(j), D(j), ease(rk))) - u * .4, `+ ${vs(D(j))}`, { fs:Math.min(u * 1.05, F.sx * .8 / txW(`+ ${vs(D(j))}`, 1)), c:"#9a3412", fix:true, z:4 }));
+      if(rk > .9) for(let j = 2; j <= B; j++) chg(sp, "sc" + j, F.X(j - .5), F.Y(D(j)) - u * 2.2, `+ ${2 * q.k}`, { fs:Math.min(u * .9, F.sx * .62 / txW(`+ ${2 * q.k}`, 1)), o:seg(rk, .9, 1) });
+      G.F = F; return;
+    }
+    if(!live) for(let j = pp.c ? 0 : 1; j <= B; j++) sp.push(txS("vl" + j, F.X(j) - (atS(k, "gaps") ? u * .1 : 0), F.Y(v(j)) - u * .42, vs(v(j)), { fs:Math.min(u * 1.05, F.sx * .9 / txW(vs(v(j)), 1)), c:COL.ink, fix:true, z:3, o:atS(k, "gaps") ? 0 : 1 }));
+    if((id === "bars" || id === "kind") && F.sx > u * 1.6) for(let j = 2; j <= B; j++){ const y0 = F.Y(v(j - 1)), y1 = F.Y(v(j)), t = `+ ${vs(D(j))}`; if(y0 - y1 > u * 1.15) sp.push(txS("st" + j, F.X(j), (y0 + y1) / 2 + u * .36, t, { fs:Math.min(u * 1.02, w * .86 / txW(t, 1)), c:"#7c2d12", fix:true, halo:false, z:4 })); }
+    /* between two columns */
+    const g = atS(k, "gaps") ? rv(k, "gaps") : 0, cv = live ? 1 : g;
+    if(cv > 0) curveS(sp, "cv", F, x => valQ(pp, x), 0, B * ease(cv), CT, { o:1, sw:lw() * 1.1 });
+    if(id === "gaps"){
+      const x = 2.5, y = v(2.5), px = F.X(x); if(g < 1) sp.push(lnS("gL", [px, F.B], [px, F.Y(v(3)) - u * 1.5], COL.unk, { sw:2.4, dash:"6 5", z:3, o:1 - .5 * g }), txS("gQ", px, F.Y(v(3)) - u * 1.8, "?", { fs:u * 1.6, c:COL.unk, fix:true, o:1 - g, z:4 }));
+      if(g > .5) sp.push(dotS("gD", [px, F.Y(y)], COL.ans, u * .42, { o:seg(g, .5, .9), z:4 }), txS("gT", px - u * .6, F.Y(y) - u * .5, `(2½, ${mxT(y)})`, { a:"end", fs:u * 1.05, c:COL.ans, fix:true, o:seg(g, .6, 1), z:4 }));
+      halfSq(sp, F, g);
+    } else if(id === "rule") algSq(sp, F, B);
+    if(live){
+      const x = L.x, y = v(x), sz = Math.min((F.X(5.6) - F.x) - u * 1.6, F.h * .52), s = sz / Math.max(10, x), X0 = F.x + u * 1.1, Y0 = F.y + u * 1.9 + sz; if(sz > u * 3){ sp.push(rawS("lsq", `<rect x="${f1(X0 - u * .5)}" y="${f1(Y0 - sz - u * 1.6)}" width="${f1(sz + u * 1)}" height="${f1(sz + u * 2.1)}" rx="${f1(u * .7)}" fill="#fff" fill-opacity=".9" stroke="${COL.grid}" stroke-width="1.500"/>` + tilesS({ x:X0, y:Y0, s, n:x, hi:x > 1 ? x : 0 }), { z:2 }), txS("lst", X0 + sz / 2, Y0 - sz - u * .45, x ? `${vs(x)} by ${vs(x)}` : "no tiles", { cls:"ui", fs:u * .95, c:COL.line, fix:true, halo:false, z:3, own:true, cnt:true })); }
+      sp.push(dotS("lm", [F.X(x), F.Y(y)], CT, u * .45, { z:4 }), txS("lmt", F.X(x), F.Y(y) - u * .8, vs(y), { fs:u * 1.15, c:CT, z:4, fix:true, cnt:true })); pillS(sp, "tm", F.X(x), F.B + u * 1.2, `${vs(x)} wide`, "#0f766e");
+    }
+    G.F = F;
+  }
+  /* the squares stand above their numbers, and their tiles go up into columns: the first border at the bottom, the last one on top */
+  function flyS(sp, k, F, e){
+    const q = S.q, p = S.R.p, { k:K, c, m } = q, B = m + 2, b = boxAt(k), A = sqAt(b, K, c, B, 3.4, 2.2), w = clamp(F.sx * .62, 3, 78), s2 = Math.min(F.sx * .92 / Math.max(B, c), (F.h - G.u) / (K * B + (K - 1) * .4 + (c ? 1.25 : 0))), t1 = ease(seg(e, 0, .3)); let h = "";
+    for(let n = c ? 0 : 1; n <= B; n++){
+      const op = n === B ? 1 : seg(e, .12, .3), t2 = ease(seg(e, .34 + .05 * n, .62 + .05 * n)), X = F.X(n), pb = c ? 1.25 * s2 : 0; if(op <= 0) continue; let a = "", l = "", st = ""; let idx = 0;
+      const put = (x0, y0, s0) => { const y1 = F.Y(idx + 1), H1 = F.sy, x = lerp(x0, X - w / 2, t2), y = lerp(y0, y1, t2), W = lerp(s0, w, t2), H = lerp(s0, H1, t2); idx++; return `M${f1(x)} ${y.toFixed(2)}h${f1(W)}v${H.toFixed(2)}h${f1(-W)}z`; };
+      for(let i = 0; i < c; i++){ const xs = X - c * s2 / 2 + i * s2, ys = F.B - s2, xb = A.px + i * A.s, yb = A.y - A.s, z = n === B ? t1 : 1; st += put(lerp(xb, xs, z), lerp(yb, ys, z), lerp(A.s, s2, z)); }
+      for(let j = 1; j <= n; j++) for(let i = 0; i < K; i++) for(let z = 0; z < 2 * j - 1; z++){ const cx = z < j ? j - 1 : z - j, cy = z < j ? z : j - 1, xs = X - n * s2 / 2 + cx * s2, ys = F.B - pb - (i * (n + .4) + cy + 1) * s2, g = n === B ? t1 : 1, d = put(lerp(A.xs[i] + cx * A.s, xs, g), lerp(A.y - (cy + 1) * A.s, ys, g), lerp(A.s, s2, g)); if(j === n && n > 1) l += d; else a += d; }
+      h += `<g opacity="${op.toFixed(2)}" stroke="#fff" stroke-width="${lerp(1.2, .5, t2).toFixed(2)}"><path d="${st}" fill="${TILE.start}"/><path d="${a}" fill="${TILE.b}"/><path d="${l}" fill="${TILE.hi}"/></g>`;
+    }
+    sp.push(rawS("fly", h, { z:1, fi:[0, .01] }));
+  }
+  /* 2½ by 2½, cut up: 4 whole tiles, 4 halves and a quarter */
+  function insAt(F){ const u = G.u, x = F.x + u * 2.3, y = F.y + u * .6, w = F.X(2.02) - x, h = F.Y(valQ(S.R.p, 3)) - y - u * 1.4; return { x, y, z:Math.max(0, Math.min(w, h)) }; }
+  function halfSq(sp, F, g){
+    const u = G.u, A = insAt(F), z = A.z - u * 1.2; if(z < u * 2.2) return; const s = z / 2.5, x = A.x, y = A.y + z, T = (i, j, w, h, f) => `<rect x="${f1(x + i * s)}" y="${f1(y - (j + h) * s)}" width="${f1(w * s)}" height="${f1(h * s)}" fill="${f}" stroke="#fff" stroke-width="1.600"/>`; let h = "";
+    for(let i = 0; i < 2; i++) for(let j = 0; j < 2; j++) h += T(i, j, 1, 1, TILE.b); for(let i = 0; i < 2; i++) h += T(2, i, .5, 1, TILE.hi) + T(i, 2, 1, .5, TILE.hi); h += T(2, 2, .5, .5, TILE.new);
+    sp.push(rawS("hs", h + `<rect x="${f1(x)}" y="${f1(y - z)}" width="${f1(z)}" height="${f1(z)}" fill="none" stroke="${COL.tealD}" stroke-width="2"/>`, { z:2 }), txS("hsb", x + z / 2, y + u * 1.2, S.q.k > 1 ? `${S.q.k} of these` : "2½", { fs:u, c:COL.line, fix:true, z:3 })); if(S.q.k === 1) sp.push(txS("hsl", x - u * .3, y - z / 2 + u * .35, "2½", { a:"end", fs:u, c:COL.line, fix:true, z:3 }));
+    if(g > .4 && s > u * 1.1){ const o = seg(g, .4, .8), t = (key, a, b, v, c) => sp.push(txS(key, x + a * s, y - b * s + u * .35, v, { fs:Math.min(u, s * .5), c, fix:true, halo:false, o, z:4 })); t("h4", 1, 1, "4", "#134e4a"); t("h1", 2.25, 1, "1", "#7c2d12"); t("h2", 1, 2.25, "1", "#7c2d12"); t("h3", 2.25, 2.25, "¼", "#713f12"); }
+  }
+  /* any width: x by x */
+  function algSq(sp, F){
+    const u = G.u, q = S.q, A = insAt(F), K = q.k, gp = .16, s0 = (A.z - u * .9) / (K === 1 ? 1 : K === 2 ? 1.55 : 1.7), s = Math.min(s0, u * 5), x = A.x, y0 = A.y + u * 1.1; if(s < u * 1.3) return; let h = "";
+    for(let i = K - 1; i >= 0; i--){ const X = x + i * s * (K === 2 ? .5 : .35), Y = y0 + i * s * (K === 2 ? .5 : .35); h += `<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(s)}" height="${f1(s)}" fill="${i ? TILE.b : TILE.a}" stroke="#fff" stroke-width="2.400"/>`; }
+    if(q.c){ const w = Math.min(s / q.c, u * 1.1); for(let i = 0; i < q.c; i++) h += `<rect x="${f1(x + i * w)}" y="${f1(y0 + s + u * .35)}" width="${f1(w)}" height="${f1(w)}" fill="${TILE.start}" stroke="#fff" stroke-width="1.500"/>`; }
+    sp.push(rawS("alg", h, { z:2 }), txS("ax1", x + s / 2, y0 - u * .35, "x", { cls:"mt it", fs:u * 1.2, c:COL.line, fix:true, z:3 }), txS("ax2", x - u * .3, y0 + s / 2 + u * .3, "x", { a:"end", cls:"mt it", fs:u * 1.2, c:COL.line, fix:true, z:3 }), txS("ax3", x + s * (K > 1 ? .3 : .5), y0 + s * (K > 1 ? .3 : .5) + u * .4, "~x~^{2}", { fs:Math.min(u * 1.3, s * .4), c:"#134e4a", fix:true, halo:false, z:4 }));
+  }
+
+  /* =====================================================================
+     TABS 2, 3 AND 4: a parabola on the number plane, 1 unit the same both ways
+     ===================================================================== */
+  const flipW = w => ({ x0:w.x0, x1:w.x1, y0:-w.y1, y1:-w.y0, z:w.z, ax:w.ax, ay:w.ay == null ? null : 1 - w.ay });
+  function winQ(k){
+    const q = S.q, p = S.R.p, id = idAt(k), a = Math.abs(q.k), up = q.k > 0, t = q.tab;
+    if(id === "live") return liveW(q);
+    if(t === 2){ const X = S.R.X, H = Math.max(5.6, a * X * X) + 1.3, w = { x0:-X - 1.3, x1:X + 1.3, y0:id === "steps" ? -3.3 : -1.1, y1:H }; if(id === "zoom") w.z = 10; return up ? w : flipW(w); }
+    if(id === "which") return { x0:-5, x1:5, y0:-5, y1:5 };
+    if(t === 3 && q.kind === "find"){ const X = Math.max(readX(q.k), xbOf(q.k)), H = Math.max(6, a * X * X) + 1.2, w = { x0:-X - 1.6, x1:X + 1.6, y0:-1.2, y1:H }; return up ? w : flipW(w); }
+    if(t === 3){ const x0 = a > 1 ? 2 : a === 1 ? 3 : 4, H = a * x0 * x0; if(id === "zoom") return { x0:-5.2, x1:5.2, y0:up ? -1 : -9.6, y1:up ? 10 : 9.6 }; return up ? { x0:-x0 - 1.4, x1:x0 + 1.4, y0:-1, y1:Math.max(9.6, H + 1) } : { x0:-x0 - 1, x1:x0 + 1, y0:-H - .9, y1:5.6 }; }
+    /* tab 4: the axis, both vertices, and the points at 2 */
+    const c = q.c, v2 = valQ(p, q.kind === "read" ? chkX(p) : 2), b2 = q.kind === "read" ? v2 : 4 * q.k, r = feat(p).xi[1] || 2, lo = Math.min(0, c, v2, up ? 0 : Math.max(b2, -9)), hi = Math.max(0, c, v2, up ? b2 : 0); return { x0:-Math.max(3, r) - 1.3, x1:Math.max(3, r) + 1.3, y0:lo - (up ? 1.2 : 2), y1:hi + (up ? 2 : q.kind === "read" ? 2.8 : 1.2) };
+  }
+  const cLim = q => q.c > 5 ? [-6, Math.max(9, Math.ceil(q.c))] : [Math.min(-9, Math.floor(q.c)), 6], liveW = q => q.tab === 2 ? { x0:-4.6, x1:4.6, y0:lerp(-5, -9.8, needLive().f), y1:lerp(9.8, 5, needLive().f) } : q.tab === 3 ? { x0:-5, x1:5, y0:-6, y1:7.5 } : { x0:-6, x1:6, y0:cLim(q)[0] - (q.c < -5 && q.k < 0 ? 4.2 : .7), y1:cLim(q)[1] + (q.c > 5 && q.k > 0 ? 4.2 : 1) };
+  const xbOf = k => ({ 2:1, 3:2, .5:4, .25:2, "-1":2, "-2":1, "-0.5":2, 1:2 })[k] || 2;
+  function planeNow(k){
+    const e = G.e, B = boxAt(k), W = winQ(k), wz = (w, z) => ({ x0:w.x0 / z, x1:w.x1 / z, y0:w.y0 / z, y1:w.y1 / z, ax:w.ax, ay:w.ay }), zB = W.z || 1; if(e >= 1 || k === 0) return Object.assign(planeF(B, wz(W, zB)), { z:zB });
+    const A = boxAt(k - 1), V = winQ(k - 1), zA = V.z || 1, lin = ST[k].lin, t = ease(lin && zA === zB ? seg(e, 0, .22) : seg(e, 0, zA === zB ? .7 : .96)), z = Math.exp(lerp(Math.log(zA), Math.log(zB), t)), wt = zA === zB ? t : zB > 1 ? t : t, M = { x0:lerp(V.x0, W.x0, wt), x1:lerp(V.x1, W.x1, wt), y0:lerp(V.y0, W.y0, wt), y1:lerp(V.y1, W.y1, wt) }; return Object.assign(planeF(bxMix(A, B, t), wz(M, z)), { z });
+  }
+  const pln = (sp, F, o) => { const s = F.z > 1.5; planeS(sp, F, Object.assign({ min:s ? .1 : 1, grid:"#e6ebf2" }, o || {})); };
+  /* a point and its name, on the outside of the curve when there is room */
+  const pt = (sp, key, F, x, y, words, c, o) => { if(y > F.y1 || y < F.y0 || x < F.x0 || x > F.x1) return; ptS(sp, key, F, [x, y], Object.assign({ h:words, c, off:[x < 0 ? -1 : 1, 0], r:G.u * .36 }, o || {})); };
+  const vl = (sp, key, F, x, y0, y1, c, o) => sp.push(lnS(key, [F.X(x), F.Y(clamp(y0, F.y0, F.y1))], [F.X(x), F.Y(clamp(y1, F.y0, F.y1))], c, Object.assign({ sw:2.4, z:2 }, o || {})));
+  const hl = (sp, key, F, y, x0, x1, c, o) => sp.push(lnS(key, [F.X(x0), F.Y(y)], [F.X(x1), F.Y(y)], c, Object.assign({ sw:2.2, z:2 }, o || {})));
+  const arV = (sp, key, F, x, y0, y1, c, o) => { if(Math.abs(F.Y(y0) - F.Y(y1)) < 5) return; sp.push(linS(key, [F.X(x), F.Y(clamp(y0, F.y0, F.y1))], [F.X(x), F.Y(clamp(y1, F.y0, F.y1))], c, Object.assign({ sw:2.6, z:3 }, o || {}))); };
+  const boxRc = k => { const b = boxAt(k); G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; };
+
+  /* ---------------- tab 2: both ways ---------------- */
+  function scBoth(sp, k){
+    const q = S.q, p = S.R.p, X = S.R.X, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), up = q.k > 0, V = x => valQ(p, x); boxRc(k);
+    if(id === "edge" && !live && rv(k, "edge") > 0){ scEdge(sp, k, rv(k, "edge")); return; }
+    const F = planeNow(k); G.F = F; pln(sp, F);
+    if(live){
+      const L = needLive(), P = QD(L.k, 0), y = valQ(P, L.x), a = Math.abs(L.x); parS(sp, "cv", F, P, CT, { sw:lw() * 1.1 }); eqAtS(sp, "eq", F, P, eqQT(P, { col:true }), CT, { side:1 });
+      sp.push(lnS("ax", [F.X(0), F.y], [F.X(0), F.B], COL.unk, { sw:2.4, dash:"8 6", z:1 })); if(a > 1e-9){ hl(sp, "hh", F, y, -a, a, CS, { dash:"6 5" }); const w = `(${mxT(-L.x)}, ${mxT(y)})`; pt(sp, "pp", F, -L.x, y, w, CS, { pri:8 }); }
+      sp.push(hdlS("hx", F.P([L.x, y]), CT)); const t = `(${mxT(L.x)}, ${mxT(y)})`, wd = txW(t, u * 1.02); sp.push(txS("hxt", F.X(L.x) + (L.x < 0 ? -1 : 1) * (wd / 2 + u * .9), F.Y(y) + u * .35, t, { fs:u * 1.02, c:CT, pri:9, z:4, alts:[{ x:F.X(L.x), y:F.Y(y) - u * 1.3 }, { x:F.X(L.x), y:F.Y(y) + u * 1.9 }, { x:F.X(L.x) - (L.x < 0 ? -1 : 1) * (wd / 2 + u * .9), y:F.Y(y) + u * .35 }] })); return;
+    }
+    const iR = IDX.right, eR = k > iR ? 1 : k === iR ? e : 0, iL = IDX.left, eL = k > iL ? 1 : k === iL ? e : 0, z = F.z > 2, names = k <= iL && k !== IDX.axis;
+    if(id === "ord"){ const r = rv(k, "ord"), y = V(X); vl(sp, "ov", F, X, 0, y * (r || 0) || 0, CK, {}); if(r <= 0) sp.push(over(txS("oq", F.X(X), F.Y(0) - (up ? 1 : -1.9) * u * .9, "?", { fs:u * 1.7, c:COL.unk, fix:true, z:4 }))); else sp.push(dotS("od", [F.X(X), F.Y(y * r)], CT, u * .4, { z:4 })); if(r > .8) sp.push(txS("ot", F.X(X) - u * .7, F.Y(y) + u * .35, ptQT(p, X), { a:"end", fs:u * 1.1, c:CT, fix:true, o:seg(r, .8, 1), z:4 })); sp.push(dotS("ob", [F.X(X), F.Y(0)], COL.ink, u * .28, { z:3 })); return; }
+    /* the right side: points first, then the curve */
+    if(eR > 0){ const cj = ease(seg(eR, .62, 1)); if(cj > 0) parS(sp, "cv", F, p, CT, { a:0, b:lerp(0, F.x1, cj), sw:lw() * 1.1 }); if(!z && !atS(k, "steps")) for(let x = 0; x <= X; x++){ const o = seg(eR, x * .15, x * .15 + .1); if(o > 0) pt(sp, "r" + x, F, x, V(x), names && (x || k < iL) ? ptQT(p, x) : "", CT, { o, off:[1, 0], r:u * .34 }); } }
+    if(id === "neg"){ const r = rv(k, "neg"), y = V(-2), x = -2; if(r < 1){ sp.push(lnS("nl", [F.X(x), F.y + u], [F.X(x), F.B - u], COL.unk, { sw:2.4, dash:"7 6", o:1 - r, z:2 }), txS("nq", F.X(x) - u * .7, F.Y(up ? 2.2 : -2.2), "?", { fs:u * 1.8, c:COL.unk, fix:true, o:1 - r, z:4 })); } if(r > 0){ hl(sp, "nh", F, y, 2, lerp(2, -2, r), CS, { dash:"6 5" }); if(r > .7) pt(sp, "l2", F, x, y, ptQT(p, x), CT, { o:seg(r, .7, 1), off:[-1, 0], r:u * .34 }); } }
+    /* the left side: the right one folded over */
+    if(eL > 0 && eL < 1){ const th = ease(seg(eL, .06, .94)) * Math.PI, c = Math.cos(th), xe = F.x1; const P = []; for(let i = 0; i <= 60; i++){ const x = Math.min(xe, Math.sqrt(Math.max(0, (up ? F.y1 : F.y0) / q.k))) * i / 60; P.push([F.X(x * c), F.Y(V(x))]); } sp.push(pgS("fo", [[F.X(0), F.y + 2], [F.X(xe * c * .96), F.y + 2], [F.X(xe * c * .96), F.B - 2], [F.X(0), F.B - 2]], { fill:c > 0 ? "rgba(45,212,191,.20)" : "rgba(45,212,191,.13)", c:CT, sw:1.4, z:1, o:.9 }), plS("fc", P, CT, { sw:lw() * 1.1, z:3, soft:true })); for(let x = 1; x <= X; x++) sp.push(dotS("fd" + x, [F.X(x * c), F.Y(V(x))], CT, u * .34, { z:4 })); }
+    if(eL >= 1){ parS(sp, "cl", F, p, CT, { a:-1e9, b:0, sw:lw() * 1.1 }); if(!z && !atS(k, "steps")) for(let x = 1; x <= X; x++) pt(sp, "l" + x, F, -x, V(-x), names ? ptQT(p, -x) : "", CT, { off:[-1, 0], r:u * .34 }); }
+    if(eL >= 1 && !z && id !== "steps" && id !== "axis") eqAtS(sp, "eq", F, p, eqQT(p, { col:true }), CT, { side:1 });
+    if(id === "axis" || k > IDX.axis && !z && id !== "steps"){ const r = id === "axis" ? rv(k, "axis") : 1; sp.push(lnS("ax", [F.X(0), F.y + 2], [F.X(0), F.B - 2], COL.unk, { sw:3, dash:"9 6", z:2, o:id === "axis" ? 1 : .75 })); if(id === "axis") [up ? 2 : -2, up ? 4 : -4, up ? -1 : 1].filter(y => y > F.y0 + .4 && y < F.y1 - .4 && Math.abs(y) <= Math.max(Math.abs(F.y0), Math.abs(F.y1))).forEach((y, i) => pt(sp, "ap" + i, F, 0, y, `(0, ${vs(y)})`, COL.unk, { off:[1, 0] })); if(r > .3 && id === "axis") sp.push(txS("axt", F.X(0) + u * .7, up ? F.y + u * 2.7 : F.B - u * 1.6, "~x~ = 0", { a:"start", fs:u * 1.02, c:"#9d174d", bg:"#fdf2f8", own:true, fix:true, o:seg(r, .3, 1), z:4 })); }
+    if(id === "shape" || id === "zoom"){ const o = id === "zoom" ? 1 - seg(e, .05, .5) : 1; if(o > 0) sp.push(rawS("lens", `<circle cx="${f1(F.X(0))}" cy="${f1(F.Y(0))}" r="${f1(Math.max(u * 1.4, .55 * F.sx))}" fill="#fef9c3" fill-opacity=".35" stroke="#ca8a04" stroke-width="3"/>`, { o, z:1 })); if(id === "zoom" && e > .85) pt(sp, "vz", F, 0, 0, `(0, 0)`, COL.ink, { off:[1, up ? 1 : -1], o:seg(e, .85, 1) }); }
+    if(id === "steps"){ if(!up){ const i = sp.findIndex(s => /^axy/.test(s.k)); if(i >= 0) sp.splice(i, 1); } stepRow(sp, k, F, e); }
+    if(id === "feat"){ pt(sp, "vx", F, 0, 0, "vertex (0, 0)", COL.ink, { off:[1, up ? 1 : -1], pri:9 }); sp.push(txS("axt", F.X(0) + u * .6, up ? F.y + u * 2.7 : F.B - u * 1.6, "~x~ = 0", { a:"start", fs:u * 1.05, c:"#9d174d", bg:"#fdf2f8", own:true, fix:true, z:4 })); }
+  }
+  /* a label that an axis number gives way to */
+  const over = s => { s.hide = boxOf(s); return s; };
+  /* the steps from one whole number to the next, all the way across, and the change from each one to the next */
+  function stepRow(sp, k, F, e){
+    const p = S.R.p, X = S.R.X, u = G.u, up = p.k > 0, V = x => valQ(p, x), N = 2 * X, st = Array.from({ length:N }, (_, i) => r6(V(i - X + 1) - V(i - X))), A = axAt(F), y1 = up ? A.ay + A.fs * 2.75 : A.ay - A.fs * 1.75, y2 = up ? y1 + u * 1.75 : y1 - u * 1.75, fs = Math.min(u * 1.02, F.sx * .82 / Math.max(...st.map(d => txW(plusN(d), 1)))), hid = d => plusN(d);
+    st.forEach((d, i) => {
+      const x = i - X, o = seg(e, .04 + i / N * .62, .1 + i / N * .62), a = V(x), b = V(x + 1); if(o <= 0) return;
+      hl(sp, "sx" + i, F, a, x, x + 1, CS, { o, sw:2, dash:"4 4" }); vl(sp, "sy" + i, F, x + 1, a, b, CS, { o, sw:3.4 });
+      sp.push(over(txS("sn" + i, F.X(x + .5), y1, hid(d), { fs, c:CS, fix:true, o, z:4 })));
+      if(i){ const o2 = seg(e, .72 + i / N * .2, .8 + i / N * .2); if(o2 > 0) chg(sp, "sg" + i, F.X(x), y2, plusN(2 * p.k), { fs:Math.min(u * .92, F.sx * .66 / txW(plusN(2 * p.k), 1)), o:o2 }); }
+    });
+    for(let x = -X; x <= X; x++) sp.push(dotS("sd" + x, F.P([x, V(x)]), CT, u * .3, { z:4 }));
+  }
+  /* far away, the two axes with their own scales: there is a point for every x */
+  function scEdge(sp, k, r){
+    const p = S.R.p, u = G.u, up = p.k > 0, B = boxAt(k), A = planeF(B, winQ(k)), H = 100 * Math.abs(p.k) * 1.16, w0 = { x0:A.x0, x1:A.x1, y0:A.y0, y1:A.y1 }, w1 = up ? { x0:-12.5, x1:12.5, y0:-H * .1, y1:H } : { x0:-12.5, x1:12.5, y0:-H, y1:H * .1 }, t = ease(seg(r, 0, .82)), g = (a, b) => Math.sign(b) * Math.exp(lerp(Math.log(Math.abs(a)), Math.log(Math.abs(b)), t)), F = plotF(B, { x0:g(w0.x0, w1.x0), x1:g(w0.x1, w1.x1), y0:g(w0.y0, w1.y0), y1:g(w0.y1, w1.y1) }); F.s = F.sx; F.z = 1; G.F = F;
+    pln(sp, F, { uneq:true }); parS(sp, "cv", F, p, CT, { a:0, sw:lw() * 1.1 }); parS(sp, "cl", F, p, CT, { b:0, sw:lw() * 1.1 });
+    const o = seg(r, .8, 1); if(o > 0){ const y = 100 * p.k; sp.push(lnS("e1", F.P([10, 0]), F.P([10, y]), COL.ans, { sw:2.4, dash:"6 5", o, z:2 })); pt(sp, "ep", F, 10, y, "", COL.ans, { o }); sp.push(txS("ept", F.X(10) - u * .7, F.Y(y) + (up ? u * .1 : u * .6), `(10, ${vs(y)})`, { a:"end", fs:u * 1.12, c:COL.ans, fix:true, o, z:4 })); }
+  }
+
+  /* ---------------- tab 3: stretch and flip ---------------- */
+  function scStretch(sp, k){
+    const q = S.q, p = S.R.p, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), K = q.k, a = Math.abs(K), up = K > 0, base = QD(1, 0), x0 = a > 1 ? 2 : a === 1 ? 3 : 4; boxRc(k);
+    const F = planeNow(k); G.F = F; pln(sp, F);
+    if(live){ scKLive(sp, F); return; }
+    if(id === "which"){ scWhich(sp, k, F); return; }
+    if(q.kind === "find"){ scFind(sp, k, F); return; }
+    if(id === "zoom"){ scSim(sp, k, F, e); return; }
+    const iS = IDX.stretch, t = k > iS ? 1 : k === iS ? ease(seg(e, .12, .94)) : 0, ib = IDX.base, d = k === 0 ? 1 : k === ib ? ease(seg(e, 0, .7)) : 1, xs = a < 1 ? [1, 2, 3] : [1, 2];
+    parS(sp, "bs", F, base, t > 0 ? COL.soft : CT, { t:d, sw:t > 0 ? lw() * .8 : lw() * 1.05, dash:k >= (IDX.pred || iS) ? "8 6" : null });
+    if(t > 0) parS(sp, "cv", F, QD(lerp(1, K, t), 0), CT, { sw:lw() * 1.1 });
+    if(k <= iS && id !== "pred") xs.forEach(x => [x, -x].forEach(z => { const y = x * x, yn = lerp(1, K, t) * y, o = k === ib ? seg(e, .5, .9) : 1; if(y > F.y1) return; vl(sp, "hb" + z, F, z, 0, y, "#5eead4", { sw:u * .36, o:o * (t > 0 ? .55 : .9), z:1 }); if(t > 0){ arV(sp, "ar" + z, F, z, y, yn, CK); if(Math.abs(yn) <= Math.max(F.y1, -F.y0)) pt(sp, "np" + z, F, z, yn, t > .93 && z > 0 ? ptQT(p, z) : "", CT, { off:[1, 0], r:u * .33 }); } sp.push(dotS("bp" + z, F.P([z, y]), t > 0 ? COL.muted : CT, u * .3, { o, z:4 })); if(z > 0 && t < .05) pt(sp, "bl" + z, F, z, y, `(${z}, ${y})`, CT, { off:[1, 0], o, r:u * .3 }); }));
+    if(id === "pt"){ const r = rv(k, "pt"), y = x0 * x0, yn = valQ(p, x0), iny = y <= F.y1; sp.push(lnS("pv", [F.X(x0), F.y + u * .4], [F.X(x0), F.B - u * .4], COL.soft, { sw:2, dash:"5 5", z:1 })); if(iny) pt(sp, "pb", F, x0, y, `(${x0}, ${y})`, COL.muted, { off:a > 1 ? [1, 1] : [-1, 0] }); if(r <= 0) sp.push(txS("pq", F.X(x0) + u * .75, F.Y(yn) + u * .55, "?", { fs:u * 1.8, c:COL.unk, fix:true, z:4 })); else { arV(sp, "pa", F, x0, iny ? y : F.y1, lerp(iny ? y : F.y1, yn, ease(r)), CK); if(r > .85) pt(sp, "pn", F, x0, yn, ptQT(p, x0), CT, { off:[1, 0], o:seg(r, .85, 1) }); const ym = iny ? (y + yn) / 2 : (F.y1 + yn) / 2; if(Math.abs(F.Y(y) - F.Y(yn)) > u * 2) sp.push(txS("pm", F.X(x0) - u * .55, F.Y(ym) + u * .35, timesT(K), { a:"end", fs:u * 1.12, c:"#5b21b6", bg:"#ede9fe", own:true, fix:true, o:seg(r, .5, 1), z:4 })); } }
+    if(t >= 1){ eqAtS(sp, "eq", F, p, eqQT(p, { col:true }), CT, { side:-1 }); if(id !== "pt") eqAtS(sp, "eb", F, base, "~y~ = ~x~^{2}", COL.muted, { side:a < 1 ? 1 : 1 }); } else if(id === "base" || id === "pred") eqAtS(sp, "eb", F, base, "~y~ = ~x~^{2}", id === "pred" ? COL.muted : CT, { side:-1 });
+  }
+  /* a photo of the new curve, made bigger or smaller (and turned over): it fits y = x² exactly */
+  function scSim(sp, k, F, e){
+    const q = S.q, K = q.k, a = Math.abs(K), up = K > 0, u = G.u, base = QD(1, 0), fl = up ? 1 : a === 1 ? ease(seg(e, .1, .85)) : ease(seg(e, .06, .4)), z = a === 1 ? 1 : Math.exp(Math.log(a) * ease(seg(e, up ? .1 : .48, .94))), v = up ? 1 : -Math.cos(Math.PI * fl), top = 8.4;
+    /* the size of the photo when it is at its biggest */
+    const H = a > 1 ? top / a : top, r = Math.sqrt(H / a) + .28 / Math.max(1, a), w = r * z, h = H * z, X = x => F.X(x * z), Y = y => F.Y(y * z * v), ln = []; for(let i = -Math.floor(r); i <= r; i++) ln.push(`M${f1(X(i))} ${f1(Y(0))}V${f1(Y(H))}`); for(let j = 0; j <= H; j++) ln.push(`M${f1(X(-r))} ${f1(Y(j))}H${f1(X(r))}`);
+    parS(sp, "bs", F, base, "#f59e0b", { sw:lw() * 2.1, o:.42, keepOff:false }); const P = []; for(let i = 0; i <= 80; i++){ const x = lerp(-1, 1, i / 80) * Math.sqrt(H / a); P.push([X(x), Y(a * x * x)]); }
+    const y0 = Math.min(Y(0), Y(H)), hh = Math.abs(Y(H) - Y(0)); sp.push(rawS("ph", `<rect x="${f1(X(-r))}" y="${f1(y0)}" width="${f1(X(r) - X(-r))}" height="${f1(hh)}" fill="#ccfbf1" fill-opacity=".45" stroke="${CT}" stroke-width="2"/><path d="${ln.join("")}" stroke="#5eead4" stroke-width="1" opacity=".8" fill="none"/>`, { z:1 }), plS("pc", P, CT, { sw:lw() * 1.05, z:3, soft:true }));
+    eqAtS(sp, "eb", F, base, "~y~ = ~x~^{2}", "#b45309", { side:1 }); if(e < .5 && (up || fl < .3)) sp.push(txS("pe", X(-r) - u * .4, Y(H * .55), eqQT(S.R.p, { col:true }), { a:"end", fs:u * 1.1, c:CT, fix:true, o:1 - seg(e, .35, .5), z:4 }));
+    if(e > .9 && a !== 1 && X(-r) - F.x > u * 6) sp.push(txS("pz", X(-r) - u * .4, F.Y(h * .5 * v), sizeW(a), { cls:"ui", a:"end", fs:Math.min(u, (X(-r) - F.x - u * .8) / txW(sizeW(a), 1, "ui")), c:CT, fix:true, o:seg(e, .9, 1), z:4 }));
+  }
+  function scWhich(sp, k, F){
+    const r = rv(k, "which"), A = whichA(S.q), C = [COL.ans, "#0369a1", "#a21caf"]; parS(sp, "bs", F, QD(1, 0), COL.soft, { sw:lw() * .8, dash:"8 6", o:.9 });
+    if(r <= 0){ sp.push(txS("wq", F.X(2.9), F.Y(-2.4), "?", { fs:G.u * 2.2, c:COL.unk, fix:true, z:4 })); eqAtS(sp, "eb", F, QD(1, 0), "~y~ = ~x~^{2}", COL.muted, { side:1 }); return; }
+    A.forEach((v, i) => { const t = seg(r, i ? .3 : 0, i ? 1 : .6); if(t <= 0) return; const P = QD(v, 0); parS(sp, "w" + i, F, P, C[i], { t:ease(t), sw:lw() * (i ? .9 : 1.35) }); if(t > .9) eqAtS(sp, "we" + i, F, P, eqQT(P), C[i], { side:[1, -1, 1][i], fs:G.u * (i ? 1 : 1.2) }); });
+  }
+  function scFind(sp, k, F){
+    const p = S.R.p, K = p.k, u = G.u, id = idAt(k), xa = readX(K), y = valQ(p, xa), xb = xbOf(K), yb = valQ(p, xb), one = atS(k, "one"), r = rv(k, "one"); parS(sp, "cv", F, p, CT, { sw:lw() * 1.1 });
+    if(k === 0 || id === "sign"){ eqAtS(sp, "eq", F, p, "~y~ = [p]~k~[/]~x~^{2}", CT, { side:-1 }); return; }
+    if(one){ vl(sp, "ov", F, xa, 0, y, CK, { dash:"6 5", o:id === "one" ? 1 : .5 }); pt(sp, "op", F, xa, y, ptQT(p, xa), COL.ink, { off:[1, 0], pri:9 }); }
+    if(atS(k, "chk")){ vl(sp, "cc", F, xb, 0, yb, COL.ans, { dash:"6 5" }); pt(sp, "cp", F, xb, yb, `${ptQT(p, xb)} ✓`, COL.ans, { off:[1, 0], pri:9 }); }
+    eqAtS(sp, "eq", F, p, r > .5 ? eqQT(p, { col:true }) : "~y~ = [p]~k~[/]~x~^{2}", CT, { side:-1 });
+  }
+  function scKLive(sp, F){
+    const L = needLive(), P = QD(L.k, 0), u = G.u, y = L.k; if(L.g != null){ parS(sp, "tg", F, QD(L.g, 0), COL.unk, { sw:lw() * (Math.abs(L.g - L.k) < 1e-9 ? 2.4 : 1), dash:Math.abs(L.g - L.k) < 1e-9 ? null : "9 7", o:Math.abs(L.g - L.k) < 1e-9 ? .3 : .9 }); }
+    else if(Math.abs(L.k - 1) > 1e-9) parS(sp, "bs", F, QD(1, 0), COL.soft, { sw:lw() * .8, dash:"8 6" });
+    if(Math.abs(L.k) > 1e-9){ parS(sp, "cv", F, P, CT, { sw:lw() * 1.1 }); eqAtS(sp, "eq", F, P, eqQT(P, { col:true }), CT, { side:-1 }); } else { sp.push(lnS("cv0", [F.x, F.Y(0)], [F.R, F.Y(0)], CT, { sw:lw() * 1.1, z:2 }), txS("eq", F.X(-3), F.Y(0) - u * .8, "~y~ = 0", { fs:u * 1.15, c:CT, fix:true, z:4 })); }
+    vl(sp, "kv", F, 1, 0, y, CK, { dash:"5 4" }); sp.push(hdlS("hk", F.P([1, y]), CK)); const t = `(1, ${mxT(y)})`; sp.push(txS("hkt", F.X(1) + u * 1.1, F.Y(y) + u * .35 + (Math.abs(y) < .8 ? (y < 0 ? 1.1 : -.9) * u : 0), t, { a:"start", fs:u * 1.05, c:CK, pri:9, z:4, fix:true }));
+  }
+
+  /* ---------------- tab 4: lift it ---------------- */
+  function scLift(sp, k){
+    const q = S.q, p = S.R.p, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), { k:K, c } = q, b = QD(K, 0), up = K > 0, f = S.R.f, read = q.kind === "read", g = c > 0 ? 1 : -1; boxRc(k); const F = planeNow(k); G.F = F; pln(sp, F);
+    if(live){
+      const L = needLive(), P = QD(L.k, L.c), z = feat(P); if(Math.abs(L.k) > 1e-9){ parS(sp, "cv", F, P, CT, { sw:lw() * 1.1 }); eqAtS(sp, "eq", F, P, eqQT(P, { col:true }), CT, { side:-1 }); } else sp.push(lnS("cv0", [F.x, F.Y(L.c)], [F.R, F.Y(L.c)], CT, { sw:lw() * 1.1, z:2 }));
+      if(L.k) z.xi.forEach((x, i) => { if(Math.abs(x) <= F.x1) pt(sp, "xi" + i, F, x, 0, z.n === 1 && !L.c ? "" : isInt(x * 4) ? mxT(x) : `≈ ${vs(x)}`, COL.ans, { off:[x < 0 ? -1 : 1, L.k > 0 ? 1 : -1] }); });
+      sp.push(hdlS("hk", F.P([1, L.k + L.c]), CK), hdlS("hc", F.P([0, L.c]), CC2)); sp.push(txS("hct", F.X(0) - u * 1.05, F.Y(L.c) + (L.k >= 0 ? 1.35 : -.75) * u, `(0, ${mxT(L.c)})`, { a:"end", fs:u * 1.02, c:CC2, fix:true, z:4 })); return;
+    }
+    const iL = IDX.lift, t = read ? 1 : k > iL ? 1 : k === iL ? ease(seg(e, .1, .92)) : 0, d = k === 0 || k !== IDX.base ? 1 : ease(seg(e, 0, .7)), dim = !read && t > 0;
+    if(!read && !(atS(k, "xint") || atS(k, "feat"))) parS(sp, "bs", F, b, dim ? COL.soft : CT, { t:d, sw:dim ? lw() * .85 : lw() * 1.05, dash:k >= (IDX.pred || iL) ? "8 6" : null });
+    if(t > 0) parS(sp, "cv", F, QD(K, c * t), CT, { sw:lw() * 1.1 });
+    if(id === "lift") [-2, -1, 0, 1, 2].forEach(x => { const y = valQ(b, x); if(Math.abs(y) > 11 || y > F.y1 || y < F.y0) return; arV(sp, "la" + x, F, x, y, y + c * t, CC2); sp.push(dotS("ld" + x, F.P([x, y]), COL.muted, u * .26, { z:4 })); if(t > .9) pt(sp, "lp" + x, F, x, y + c * t, "", CT, { r:u * .32 }); });
+    if(id === "lift" && t > .8) sp.push(txS("lt", F.X(0) + u * .5, F.Y(c * .55) + u * .35, plusT(c), { a:"start", fs:u * 1.15, c:"#1e40af", bg:"#dbeafe", own:true, fix:true, o:seg(t, .8, 1), z:4 }));
+    if(id === "gap"){ const r = rv(k, "gap"), M = (x, key, o, w) => { const y0 = valQ(b, x), y1 = valQ(p, x); sp.push(linS(key, F.P([x, y0]), F.P([x, y1]), w ? CS : CC2, { h0:true, sw:2.8, o, z:3 })); if(w || o) sp.push(txS(key + "t", F.X(x) + (x < 0 ? -1 : 1) * u * .55, F.Y(lerp(y0, y1, x === -1 ? (q.k * c > 0 ? .26 : .74) : .5)) + u * .4, w === "?" ? "?" : mxT(Math.abs(c)), { a:x < 0 ? "end" : "start", fs:u * 1.15, c:w === "?" ? COL.unk : w ? "#9a3412" : "#1e40af", bg:w === "?" ? "#fdf2f8" : w ? "#ffedd5" : "#dbeafe", own:true, fix:true, z:4, o })); }; M(0, "g0", 1); M(2, "g2", 1, r > .5 ? "y" : "?"); if(r > .3) [-1, -2].forEach(x => M(x, "g" + x, seg(r, .3, 1), "y")); }
+    if(id === "vert" || id === "cis"){ const r = rv(k, id); if(r > 0) pt(sp, "vx", F, 0, c, `(0, ${mxT(c)})`, CC2, { o:r, off:[1, up ? 1 : -1], pri:9 }); else sp.push(txS("vq", F.X(0) + u * 1.2, F.Y(c) + (up ? 1.6 : -.7) * u, "?", { fs:u * 1.7, c:COL.unk, fix:true, z:4 })); if(id === "vert") arV(sp, "va", F, 0, 0, c, CC2, { sw:2.4, o:.7 }); }
+    const after = atS(k, "xint") || (read && atS(k, "kis")); if(after && id !== "feat") pt(sp, "vx", F, 0, c, `(0, ${mxT(c)})`, CC2, { off:[1, up ? 1 : -1] });
+    if(id === "kis"){ const r = rv(k, "kis"), y1 = c + K; sp.push(linS("ka", F.P([0, c]), F.P([1, c]), CK, { sw:2.8, z:3 })); sp.push(txS("kat", F.X(.5), F.Y(c) + (up ? 1.15 : -.4) * u, "1", { fs:u * 1.05, c:CK, fix:true, z:4 })); if(r > 0){ arV(sp, "ku", F, 1, c, lerp(c, y1, r), CK); sp.push(txS("kut", F.X(1) + u * .5, F.Y((c + y1) / 2) + u * .4, mxT(Math.abs(K)), { a:"start", fs:u * 1.15, c:"#5b21b6", bg:"#ede9fe", own:true, fix:true, o:seg(r, .6, 1), z:4 })); } else sp.push(lnS("kud", F.P([1, c]), F.P([1, y1]), COL.unk, { sw:2.4, dash:"5 4", z:2 }), txS("kuq", F.X(1) + u * .7, F.Y((c + y1) / 2) + u * .5, "?", { fs:u * 1.5, c:COL.unk, fix:true, z:4 })); pt(sp, "kp", F, 1, y1, "", CT, { r:u * .33 }); }
+    if(id === "chk"){ const x = chkX(p), y = valQ(p, x); vl(sp, "cc", F, x, 0, y, COL.ans, { dash:"6 5" }); pt(sp, "cp", F, x, y, `${ptQT(p, x)} ✓`, COL.ans, { off:[1, up ? 0 : 0], pri:9 }); }
+    if(atS(k, "xint")){
+      sp.push(lnS("xax", [F.x + u * .7, F.Y(0)], [F.R - u * .7, F.Y(0)], "#22c55e", { sw:u * .42, o:id === "feat" ? 0 : .32, z:1 })); const r = id === "xint" ? rv(k, "xint") : 1, rz = id === "zero" ? rv(k, "zero") : k > (IDX.zero || 1e9) ? 1 : 0;
+      if(r > 0) f.xi.forEach((x, i) => pt(sp, "xi" + i, F, x, 0, rz > .4 ? `(${mxT(x)}, 0)` : "", COL.ans, { o:r, off:[x < 0 ? -1 : 1, up ? 1 : -1], r:u * .4, pri:9 }));
+      if(id === "none" || id === "xint" && !f.n && r > .3){ const o = id === "none" ? 1 : seg(r, .3, 1); sp.push(linS("ng", F.P([0, 0]), F.P([0, c]), COL.red, { h0:true, sw:2.8, o, z:3 }), txS("ngt", F.X(0) - u * .55, F.Y(c / 2) + u * .4, mxT(Math.abs(c)), { a:"end", fs:u * 1.15, c:"#991b1b", bg:"#fee2e2", own:true, fix:true, o, z:4 })); }
+    }
+    if(id === "feat"){ sp.push(lnS("ax", [F.X(0), F.y + 2], [F.X(0), F.B - 2], COL.unk, { sw:2.6, dash:"9 6", z:2, o:.8 })); pt(sp, "vx", F, 0, c, `vertex (0, ${mxT(c)})`, CC2, { off:[1, up ? 1 : -1], pri:9 }); sp.push(txS("axt", F.X(0) + u * .6, up ? F.y + u * 2.7 : F.B - u * 1.6, "~x~ = 0", { a:"start", fs:u * 1.05, c:"#9d174d", bg:"#fdf2f8", own:true, fix:true, z:4 })); }
+    if(!read && t >= 1) eqAtS(sp, "eq", F, p, eqQT(p, { col:true }), CT, { side:-1 }); else if(!read && (id === "base" || id === "pred")) eqAtS(sp, "eb", F, b, eqQT(b), id === "pred" ? COL.muted : CT, { side:-1 });
+    if(!read && t >= 1 && !atS(k, "vert")) eqAtS(sp, "eb", F, b, eqQT(b), COL.muted, { side:1 });
+    if(read) eqAtS(sp, "eq", F, p, atS(k, "chk") || id === "kis" && rv(k, "kis") > .6 ? eqQT(p, { col:true }) : k > (IDX.cis || 0) || id === "cis" && rv(k, "cis") > .5 ? `~y~ = [p]~k~[/]~x~^{2} [b]${c < 0 ? MINUS : "+"} ${mxT(Math.abs(c))}[/]` : "~y~ = [p]~k~[/]~x~^{2} + [b]~c~[/]", CT, { side:-1 });
+  }
+
+  /* =====================================================================
+     TAB 5: brakes, a falling ball, over the fence, a bridge
+     ===================================================================== */
+  /* a car from above, its front at (x, y) and pointing up; L long */
+  function carT(x, y, L, c){ const w = L * .46, X = x - w / 2, r = v => v.toFixed(1); return `<g><rect x="${r(X - w * .07)}" y="${r(y + L * .14)}" width="${r(w * 1.14)}" height="${r(L * .16)}" rx="${r(w * .08)}" fill="#0f172a"/><rect x="${r(X - w * .07)}" y="${r(y + L * .69)}" width="${r(w * 1.14)}" height="${r(L * .16)}" rx="${r(w * .08)}" fill="#0f172a"/><rect x="${r(X)}" y="${r(y)}" width="${r(w)}" height="${r(L)}" rx="${r(w * .3)}" fill="${c}"/><path d="M${r(X + w * .14)} ${r(y + L * .36)}Q${r(x)} ${r(y + L * .24)} ${r(X + w * .86)} ${r(y + L * .36)}L${r(X + w * .78)} ${r(y + L * .47)}H${r(X + w * .22)}zM${r(X + w * .22)} ${r(y + L * .8)}H${r(X + w * .78)}L${r(X + w * .84)} ${r(y + L * .88)}Q${r(x)} ${r(y + L * .93)} ${r(X + w * .16)} ${r(y + L * .88)}z" fill="#e0f2fe"/><rect x="${r(X + w * .1)}" y="${r(y + L * .02)}" width="${r(w * .22)}" height="${r(L * .05)}" rx="${r(w * .06)}" fill="#fef08a"/><rect x="${r(X + w * .68)}" y="${r(y + L * .02)}" width="${r(w * .22)}" height="${r(L * .05)}" rx="${r(w * .06)}" fill="#fef08a"/></g>`; }
+  const CARC = { 40:"#0ea5e9", 50:"#8b5cf6", 60:"#22c55e", 80:"#f59e0b", 100:"#ef4444" };
+  /* one lane of road at speed v: d how far it has gone since the line, rd of that before the brakes, D where it will stop */
+  function laneS(F, v, d, o){
+    o = o || {}; const u = G.u, w = o.w, x = F.X(v), Y = y => F.Y(y), L = clamp(4.6 * F.sy, u * 1.7, u * 3.4), rd = o.rd || 0, tw = L * .46 * .36, sk = d - rd; let h = `<rect x="${f1(x - w / 2)}" y="${f1(F.y)}" width="${f1(w)}" height="${f1(F.h + (o.dn || 0))}" fill="#e2e8f0" opacity=".85"/><path d="M${f1(x - w / 2)} ${f1(F.y)}V${f1(F.B + (o.dn || 0))}M${f1(x + w / 2)} ${f1(F.y)}V${f1(F.B + (o.dn || 0))}" stroke="#fff" stroke-width="2"/>`;
+    if(rd > 0) h += `<rect x="${f1(x - w * .32)}" y="${f1(Y(Math.min(d, rd)))}" width="${f1(w * .64)}" height="${f1(Y(0) - Y(Math.min(d, rd)))}" fill="#93c5fd" opacity=".75"/>`;
+    if(sk > 0) h += `<path d="M${f1(x - tw)} ${f1(Y(rd))}V${f1(Y(d))}M${f1(x + tw)} ${f1(Y(rd))}V${f1(Y(d))}" stroke="#334155" stroke-width="${f1(Math.max(2, L * .46 * .17))}" opacity=".8"/>`;
+    return h + carT(x, Y(d), L, o.c || CARC[v] || "#0ea5e9");
+  }
+  /* braking evenly from speed v: how far after time t (parts of the time the fastest car takes) */
+  const brakeD = (v, D, t) => { const T = v / 100, z = clamp(t / T, 0, 1); return D * (1 - (1 - z) * (1 - z)); };
+  function brWin(k){ const id = idAt(k); return id === "stops" ? { x0:44, x1:66, y0:0, y1:62 } : id === "wet" ? { x0:0, x1:114, y0:0, y1:94 } : { x0:0, x1:114, y0:0, y1:74 }; }
+  function scBrakes(sp, k){
+    const u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, B = BRK, b = live || id === "live" ? { x0:0, x1:114, y0:0, y1:112 } : brWin(k), a = k > 0 && e < 1 ? brWin(k - 1) : b, st = id === "stops", W = a === b ? b : st ? b : mixW(a, b, ease(seg(e, 0, .5))), l = leftM([74, 94, 112], v => vs(v), ""), F = plotAt(k, W, { l, top:2.3, bot:live ? 4.7 : 3 }), wl = clamp(F.sx * (st ? 6 : 11), u * 1.4, u * (st ? 4.4 : 3)), p = S.R.p, pw = S.R.pw;
+    axB(sp, F, { id:st ? "s" : "", xt:"Speed (km/h)", yt:st ? "Distance (m)" : "Braking distance (m)", ytx:F.x - l + u * .4, xs:st ? [10] : [20, 50], xty:live ? u * 1.75 : 0 }); G.F = F;
+    if(st){
+      const r = rv(k, "stops"), t = seg(e, .25, .95), d50 = t < .57 ? 21 * t / .57 : 21 + 16 * (1 - Math.pow(1 - (t - .57) / .43, 2)), T6 = r, d60 = T6 < .55 ? 33 * T6 / .55 : 33 + 23 * (1 - Math.pow(1 - (T6 - .55) / .45, 2));
+      sp.push(rawS("st50", laneS(F, 50, d50, { w:wl, rd:21 }), { z:1 }), rawS("st60", laneS(F, 60, d60, { w:wl, rd:33 }), { z:1 }));
+      const by = F.Y(40), x0 = F.X(50) - wl * .8, x1 = F.X(60) + wl * .8; sp.push(rawS("br", `<path d="M${f1(x0)} ${f1(by + u * .1)}Q${f1((x0 + x1) / 2)} ${f1(by - u * .5)} ${f1(x1)} ${f1(by)}" fill="none" stroke="#78350f" stroke-width="${f1(u * .5)}" stroke-linecap="round"/><path d="M${f1(lerp(x0, x1, .3))} ${f1(by - u * .1)}l${f1(u * .8)} ${f1(-u * 1.1)}M${f1(lerp(x0, x1, .62))} ${f1(by - u * .1)}l${f1(u * .9)} ${f1(u * .9)}" stroke="#78350f" stroke-width="${f1(u * .22)}" stroke-linecap="round"/><circle cx="${f1(lerp(x0, x1, .3) + u * .9)}" cy="${f1(by - u * 1.3)}" r="${f1(u * .42)}" fill="#65a30d"/><circle cx="${f1(lerp(x0, x1, .62) + u * 1)}" cy="${f1(by + u * 1)}" r="${f1(u * .42)}" fill="#65a30d"/>`, { z:2 }), txS("brt", (x0 + x1) / 2, by + u * 1.75, "branch: 40 m ahead", { cls:"ui", fs:u * .95, c:"#78350f", bg:"#fef3c7", own:true, fix:true, z:4 }));
+      const sf = Math.min(u * .98, (F.X(50) - wl / 2 - F.x - u * .7) / txW("react 21 m", 1, "ui")), sd = (key, v, rd, D, o) => { const x = F.X(v) - wl / 2 - u * .4; sp.push(txS(key + "a", x, F.Y(rd / 2) + u * .35, `react ${rd} m`, { a:"end", cls:"ui", fs:sf, c:"#1e40af", fix:true, o, z:3 }), txS(key + "b", x, F.Y(rd + (D - rd) / 2) + u * .35, `brake ${D - rd} m`, { a:"end", cls:"ui", fs:sf, c:COL.line, fix:true, o, z:3 })); }; sd("s5", 50, 21, 37, seg(e, .9, 1)); if(r > .9) sd("s6", 60, 33, 56, seg(r, .9, 1)); if(r <= 0) sp.push(txS("s6q", F.X(60), F.Y(20), "?", { fs:u * 2, c:COL.unk, fix:true, z:4 }));
+      return;
+    }
+    const sp4 = B.v, lane = (v, d, lab, o) => { sp.push(rawS("ln" + v, laneS(F, v, d, { w:wl, dn:0 }), { z:1, o:o == null ? 1 : o })); if(lab) sp.push(txS("lb" + v, F.X(v), Math.max(F.Y(d) - u * .45, F.y + u * .4), lab, { fs:Math.min(u * 1.08, 20 * F.sx * .92 / txW(lab, 1)), c:"#9a3412", fix:true, z:4, o:o == null ? 1 : o })); };
+    if(live){
+      const P = L.wet ? pw : p, y = valQ(P, L.v), y2 = valQ(P, L.v + 10); parS(sp, "cv", F, P, L.wet ? COL.waterD : CT, { a:0, sw:lw() * 1.1 }); parS(sp, "cg", F, L.wet ? p : pw, COL.soft, { a:0, sw:lw() * .7, dash:"7 6" });
+      sp.push(rawS("lnL", laneS(F, L.v, y, { w:wl, c:"#0ea5e9" }), { z:1 })); if(L.v <= 100){ sp.push(lnS("d0", F.P([L.v, y]), F.P([L.v + 10, y]), CS, { sw:2.2, dash:"5 4", z:3 }), lnS("d1", F.P([L.v + 10, y]), F.P([L.v + 10, y2]), CS, { sw:3.2, z:3 }), dotS("d2", F.P([L.v + 10, y2]), CS, u * .3, { z:4 }), txS("d3", F.X(L.v + 10) + u * .4, F.Y((y + y2) / 2) + u * .35, `+ ${vs(y2 - y, 0)} m`, { a:"start", fs:u * 1.05, c:"#9a3412", z:4, pri:5, alts:[{ x:F.X(L.v + 10) + u * .4, y:F.Y(y) + u * 1.1 }] })); }
+      sp.push(dotS("dm", F.P([L.v, y]), L.wet ? COL.waterD : CT, u * .4, { z:4 })); pillS(sp, "tm", F.X(L.v), F.B + u * 1.2, `${vs(L.v)} km/h`, "#0369a1"); return;
+    }
+    if(id === "card" || id === "first"){ const d = k === 0 ? 10 : brakeD(40, 10, seg(e, .1, .9) * .4); lane(40, d, e > .92 || k === 0 ? "10 m" : ""); }
+    else if(id === "pred"){ lane(40, 10, "10 m"); sp.push(rawS("ln80", laneS(F, 80, 0, { w:wl }), { z:1 }), txS("q80", F.X(80), F.Y(24), "?", { fs:u * 2.2, c:COL.unk, fix:true, z:4 })); }
+    else { const t = id === "show" ? seg(e, .06, .94) : 1; sp4.forEach((v, i) => { const D = B.dry[i], d = id === "show" ? brakeD(v, D, t) : D; lane(v, d, id === "wet" ? "" : t >= v / 100 - .001 ? `${D} m` : ""); }); }
+    if(atS(k, "fit")){ const r = id === "fit" ? rv(k, "fit") : 1; if(r > 0) parS(sp, "cv", F, p, CT, { a:0, b:lerp(0, 114, ease(r)), sw:lw() * 1.1, z:3 }); }
+    if(id === "fifty"){ const r = rv(k, "fifty"); sp.push(rawS("ln50", laneS(F, 50, 16 * r, { w:wl }), { z:1 })); if(r > 0) sp.push(dotS("p50", F.P([50, 16]), COL.ans, u * .4, { o:seg(r, .8, 1), z:4 }), txS("t50", F.X(50) - u * .55, F.Y(16) - u * .55, "16 m", { a:"end", fs:u * 1.08, c:COL.ans, fix:true, o:seg(r, .8, 1), z:4 })); else sp.push(txS("q50", F.X(50), F.Y(16), "?", { fs:u * 1.9, c:COL.unk, fix:true, z:4 })); }
+    if(id === "wet"){ const r = rv(k, "wet"); B.v.forEach((v, i) => sp.push(dotS("wd" + v, F.P([v, B.wet[i]]), COL.water, u * .38, { o:seg(e, .3 + i * .12, .45 + i * .12), z:4 }))); if(e > .9) sp.push(txS("wt", F.X(100) - u * .5, F.Y(85) - u * .5, "wet: 85 m", { a:"end", cls:"ui", fs:u, c:COL.waterD, fix:true, z:4, o:seg(e, .9, 1) })); ["dry:", "64 m"].forEach((t, i) => sp.push(txS("wd" + t, F.X(100) + wl / 2 + u * .35, F.Y(64) + u * (1.9 + i * 1.2), t, { a:"start", cls:"ui", fs:u, c:CT, fix:true, z:4 }))); if(r > 0) parS(sp, "cw", F, pw, COL.waterD, { a:0, b:lerp(0, 114, ease(r)), sw:lw() * 1.1, z:3 }); }
+  }
+
+  /* ---------------- a falling ball ---------------- */
+  function scDrop(sp, k){
+    const q = S.q, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, h = live ? L.h : q.h, T = Math.sqrt(h / 5), P = QD(-5, h), V = t => Math.max(0, valQ(P, t)), b = boxAt(k), sw = clamp(b.w * .3, u * 7, u * 13), l0 = leftM([140], v => vs(v), "d"), F = plotAt(k, { x0:0, x1:(live ? Math.max(T, 5) : T) + .55, y0:0, y1:h * 1.1 }, { l:sw + l0, top:2.3, bot:live ? 4.7 : 3 }); G.F = F;
+    const bx = b.x + sw * .52, t = k === 0 ? 0 : live ? L.t : id === "one" ? seg(e, .1, .95) : id === "pred" ? 1 : id === "fall" ? 1 + (T - 1) * seg(e, .05, .97) : T, r = u * .55, gr = F.B;
+    axB(sp, F, { xt:"Time (seconds)", yt:"Height (m)", ytx:F.x - l0 + u * .4, vg:false, xs:[1], xty:live ? u * 1.75 : 0 });
+    /* the tower, its ledge, and the ground */
+    const x0 = b.x + u * .2, x1 = bx - u * 1.1, y1 = F.Y(h); let w = ""; for(let y = y1 + u * 1.4; y < gr - u * .8; y += u * 1.7) for(let x = x0 + u * .5; x < x1 - u * .7; x += u * 1.15) w += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(u * .55)}" height="${f1(u * .8)}" rx="1.500" fill="#cbd5e1"/>`;
+    sp.push(rawS("tw", `<rect x="${f1(x0)}" y="${f1(y1)}" width="${f1(x1 - x0)}" height="${f1(gr - y1)}" fill="#e2e8f0"/>${w}<path d="M${f1(x0 - u * .1)} ${f1(y1)}H${f1(bx - r - 1)}" stroke="#475569" stroke-width="${f1(u * .28)}" stroke-linecap="round"/><path d="M${f1(b.x)} ${f1(gr)}H${f1(b.x + sw)}" stroke="#65a30d" stroke-width="${f1(u * .32)}" stroke-linecap="round"/>`, { z:1 }));
+    const ball = (y, o, c) => `<circle cx="${f1(bx)}" cy="${f1(F.Y(y) - (y <= .001 ? r : 0))}" r="${f1(r)}" fill="${c || "#f97316"}" stroke="#fff" stroke-width="1.500" opacity="${o}"/>`; let g = ""; const n = Math.floor(t + 1e-6); for(let i = 0; i <= n; i++) if(Math.abs(i - t) > 1e-6) g += ball(V(i), .38); g += ball(V(t), 1);
+    sp.push(rawS("bl", g, { z:3 })); const y = V(t); sp.push(lnS("hz", [bx + r, F.Y(y)], [F.X(t), F.Y(y)], "#f97316", { sw:1.8, dash:"4 5", o:.75, z:2 }));
+    if(!live){ for(let i = 1; i <= n; i++){ const ya = F.Y(V(i - 1)), yb = F.Y(V(i)), xx = bx + r + u * .8; if(yb - ya > u * .9) sp.push(linS("dr" + i, [xx, ya], [xx, yb], CS, { sw:2.2, z:3 }), txS("dt" + i, xx + u * .4, (ya + yb) / 2 + u * .36, `${vs(5 * (2 * i - 1))} m`, { a:"start", fs:Math.min(u * 1.02, (b.x + sw - xx - u * .3) / txW("35 m", 1)), c:"#9a3412", fix:true, z:4 })); } if(id === "pred") sp.push(txS("dq", bx + r + u * 1.2, F.Y((V(1) + V(2)) / 2) + u * .5, "?", { fs:u * 1.8, c:COL.unk, fix:true, z:4 })); }
+    for(let i = 0; i <= n; i++) sp.push(dotS("gd" + i, F.P([i, V(i)]), "#f97316", u * .36, { z:4 })); if(t > n) sp.push(dotS("gm", F.P([t, y]), "#f97316", u * .36, { z:4 }));
+    const iG = IDX.graph, eG = live ? 1 : k > iG ? 1 : k === iG ? ease(seg(e, .05, .95)) : 0; if(eG > 0) parS(sp, "cv", F, P, CT, { a:0, b:lerp(0, T, eG), sw:lw() * 1.1 });
+    if(!live && (k <= (IDX.fall || 0) || id === "graph")) for(let i = 0; i <= n; i++) if(F.B - F.Y(V(i)) > u * 1.4) sp.push(txS("gv" + i, F.X(i) + u * .55, F.Y(V(i)) - u * .35, vs(V(i)), { a:"start", fs:u * 1.02, c:COL.line, fix:true, z:4 }));
+    if(id === "ground"){ const o = rv(k, "ground"); sp.push(txS("gq", F.X(T) - u * 1.15, F.B - u * .55, o > 0 ? `(${vs(T)}, 0)` : "?", { a:"end", fs:u * (o > 0 ? 1.1 : 1.8), c:o > 0 ? COL.ans : COL.unk, fix:true, z:4 })); if(o > 0) sp.push(dotS("gg", F.P([T, 0]), COL.ans, u * (.36 + .12 * o), { z:4 })); }
+    if(live){ sp.push(lnS("lv", [F.X(t), F.B], [F.X(t), F.Y(y)], COL.soft, { sw:2, dash:"5 5", z:1 })); pillS(sp, "tm", F.X(t), F.B + u * 1.2, `${vs(t, 1)} s`, "#c2410c"); }
+  }
+
+  /* ---------------- over the fence, and the bridge: the picture is the graph ---------------- */
+  function picF(k, W, ay){ return planeF(boxAt(k), Object.assign({ ay }, W)); }
+  /* the axes, once they have been chosen; before that, the places they could go */
+  function axesIn(sp, k, F, C, o){
+    const u = G.u, r = isS(k, "axes") ? rv(k, "axes") : atS(k, "axes") ? 1 : 0;
+    if(isS(k, "axes") && r < 1) C.forEach((x, i) => sp.push(lnS("cx" + i, [F.X(x), F.y + u * .6], [F.X(x), F.B - u * .4], COL.unk, { sw:2.6, dash:"8 7", o:(1 - r) * .85, z:2 })));
+    if(r > 0) planeS(sp, F, { o:r, paper:"rgba(255,255,255,0)", grid:"rgba(148,163,184,.28)", min:o && o.min || 1 }); return r;
+  }
+  const dimS = (sp, key, p, q, t, o) => { const u = G.u; o = o || {}; sp.push(linS(key, p, q, COL.line, { h0:true, sw:2.2, z:3, o:o.o })); sp.push(txS(key + "t", (p[0] + q[0]) / 2 + (o.dx || 0), (p[1] + q[1]) / 2 + (o.dy || 0), t, { a:o.a || "middle", fs:u * 1.05, c:COL.ink, bg:"#fff", own:true, fix:true, z:4, o:o.o })); };
+  function scThrow(sp, k){
+    const q = S.q, R = S.R, a = R.a, p = R.p, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, Rr = R.R, F = picF(k, { x0:-Rr * 1.24, x1:Rr * 1.24, y0:-p.c * .3, y1:p.c * 1.3 }, .34); boxRc(k); G.F = F;
+    sp.push(rawS("sky", `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w)}" height="${f1(F.h)}" rx="${f1(u * .5)}" fill="#f0f9ff"/><path d="M${f1(F.x)} ${f1(F.Y(0))}H${f1(F.R)}V${f1(F.B - u * .5)}q0 ${f1(u * .5)} ${f1(-u * .5)} ${f1(u * .5)}H${f1(F.x + u * .5)}q${f1(-u * .5)} 0 ${f1(-u * .5)} ${f1(-u * .5)}z" fill="#dcfce7"/><path d="M${f1(F.x)} ${f1(F.Y(0))}H${f1(F.R)}" stroke="#65a30d" stroke-width="3"/>`, { z:0 }));
+    const wx = live ? L.x : R.wx, wh = live ? L.h : R.wh, r = axesIn(sp, k, F, [0, R.wx, Rr]), X = F.X(wx), Y0 = F.Y(0), Y1 = F.Y(wh), on = k > 0;
+    /* the fence comes up when it is needed: until then there is nothing in the way */
+    if(live || id === "clear") sp.push(((Y1, wh) => rawS("ob", a.thing === "tree" ? `<rect x="${f1(X - F.s * wh * .035)}" y="${f1(lerp(Y0, Y1, .42))}" width="${f1(F.s * wh * .07)}" height="${f1((Y0 - Y1) * .42)}" fill="#92400e"/><path d="M${f1(X)} ${f1(Y1)}q${f1(F.s * wh * .3)} ${f1(F.s * wh * .1)} ${f1(F.s * wh * .27)} ${f1(F.s * wh * .4)}q0 ${f1(F.s * wh * .28)} ${f1(-F.s * wh * .27)} ${f1(F.s * wh * .28)}q${f1(-F.s * wh * .27)} 0 ${f1(-F.s * wh * .27)} ${f1(-F.s * wh * .28)}q${f1(-F.s * wh * .03)} ${f1(-F.s * wh * .3)} ${f1(F.s * wh * .27)} ${f1(-F.s * wh * .4)}z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>` : `<path d="M${f1(X)} ${f1(Y0)}V${f1(Y1)}" stroke="#92400e" stroke-width="${f1(Math.max(5, u * .5))}"/><path d="M${f1(X)} ${f1(Y0)}V${f1(Y1)}" stroke="#d97706" stroke-width="${f1(Math.max(2, u * .2))}" stroke-dasharray="${f1(u * .5)} ${f1(u * .16)}"/>`, { z:1, fi:[0, .12] }))(...(g => [lerp(Y0, Y1, g), wh * g])(live ? 1 : Math.max(.02, ease(seg(e, .02, .62))))));
+    const t = k === 0 ? 1 : id === "path" ? seg(e, .06, .96) : 1, xe = lerp(-Rr, Rr, t); parS(sp, "cv", F, p, CT, { a:-Rr, b:xe, sw:lw() * 1.1, dash:id === "path" || k === 0 ? "2 9" : null }); if(id === "path" || k === 0) sp.push(dotS("bal", F.P([xe, valQ(p, xe)]), "#f97316", u * .55, { z:4 }));
+    if(on && !atS(k, "axes") || isS(k, "axes") && r < 1){ const o = id === "path" ? seg(e, .9, 1) : 1 - r; dimS(sp, "d1", F.P([0, 0]), F.P([0, p.c]), `${vs(p.c)} m`, { o, dx:u * 1.5 }); dimS(sp, "d2", [F.X(-Rr), Y0 + u * 1.1], [F.X(Rr), Y0 + u * 1.1], `${vs(2 * Rr)} m`, { o, dy:u * .35 }); }
+    if(r > .5 && !live){ pt(sp, "vx", F, 0, p.c, `(0, ${vs(p.c)})`, CC2, { off:[1, -1], o:r }); if(atS(k, "one")) pt(sp, "lx", F, Rr, 0, `(${Rr}, 0)`, CK, { off:[1, -1] }); }
+    if(isS(k, "one") && rv(k, "one") > .5 || k > (IDX.one || 1e9)) sp.push(txS("eq", F.x + u * .8, F.y + u * 1.7, eqQT(p, { col:true }), { a:"start", fs:u * 1.25, c:CT, fix:true, z:4 }));
+    if(id === "clear" || live){
+      const y = valQ(p, wx), o = live ? 1 : rv(k, "clear"), over = y > wh + 1e-9; if(o <= 0) sp.push(lnS("fl", [X, Y1], [X, F.y + u * .5], COL.unk, { sw:2.4, dash:"7 6", z:2 }), txS("fq", X + u * .8, F.Y(Math.max(y, wh)) - u * .8, "?", { fs:u * 1.8, c:COL.unk, fix:true, z:4 }));
+      else { sp.push(lnS("fl", [X, Y0], [X, F.Y(y)], over ? COL.ans : COL.red, { sw:2.6, dash:"6 5", o, z:3 })); pt(sp, "fp", F, wx, y, `(${vs(wx)}, ${vs(y)})`, over ? COL.ans : COL.red, { o, off:[wx < 0 ? -1 : 1, -1], pri:9, gap:live ? u * .75 : 0 }); if(live) sp.push(hdlS("hf", [X, Y1], CS)); }
+    }
+  }
+  function scBridge(sp, k){
+    const q = S.q, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, T = live ? L.T : q.T, { L:N, c } = q, p = live ? QD((T - c) / (N * N), c, { dec:true }) : S.R.p, top = live ? N * .8 : q.T, F = picF(k, { x0:-N * 1.2, x1:N * 1.2, y0:-Math.max(q.T * .3, N * .2), y1:top * 1.22 + 1 }, .5), x0 = N / 2, Y = y => F.Y(y); boxRc(k); G.F = F;
+    sp.push(rawS("sky", `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w)}" height="${f1(F.h)}" rx="${f1(u * .5)}" fill="#f0f9ff"/><path d="M${f1(F.x)} ${f1(Y(-q.T * .2))}q${f1(F.w / 8)} ${f1(-u * .5)} ${f1(F.w / 4)} 0t${f1(F.w / 4)} 0t${f1(F.w / 4)} 0t${f1(F.w / 4)} 0V${f1(F.B - u * .5)}q0 ${f1(u * .5)} ${f1(-u * .5)} ${f1(u * .5)}H${f1(F.x + u * .5)}q${f1(-u * .5)} 0 ${f1(-u * .5)} ${f1(-u * .5)}z" fill="#bae6fd"/>`, { z:0 }));
+    const r = axesIn(sp, k, F, [0, -N, N]), t = id === "path" && k > 0 ? seg(e, .05, .5) : 1, tw = Math.max(5, F.s * .55); let h = ""; [-N, N].forEach(x => { sp.push(rawS("hd" + x, "", { hide:{ x0:F.X(x) - tw, x1:F.X(x) + tw, y0:Y(0), y1:Y(0) + u * 2 } })); h += `<rect x="${f1(F.X(x) - tw / 2)}" y="${f1(Y(T) - u * .3)}" width="${f1(tw)}" height="${f1(Y(-q.T * .24) - Y(T) + u * .3)}" fill="#94a3b8" stroke="#64748b" stroke-width="1.500"/>`; });
+    h += `<rect x="${f1(F.x + 2)}" y="${f1(Y(0) - u * .14)}" width="${f1(F.w - 4)}" height="${f1(u * .42)}" fill="#475569"/>`; sp.push(rawS("tws", h, { z:1 }));
+    parS(sp, "cv", F, p, CT, { a:-N, b:N, sw:lw() * 1.15 }); const st = N / 10; let g = ""; for(let i = -9; i <= 9; i++){ const x = i * st, o = id === "path" && k > 0 ? seg(e, .45 + Math.abs(i) * .04, .55 + Math.abs(i) * .04) : 1; if(o > 0) g += `<path d="M${f1(F.X(x))} ${f1(Y(0))}V${f1(lerp(Y(0), Y(valQ(p, x)), o))}" stroke="#64748b" stroke-width="1.700"/>`; } sp.push(rawS("hg", g, { z:1 }));
+    if(k > 0 && !live && r < 1){ const o = id === "path" ? seg(e, .9, 1) : 1 - r; dimS(sp, "d1", [F.X(N) - u * 1.3, Y(0)], [F.X(N) - u * 1.3, Y(T)], `${vs(T)} m`, { o }); dimS(sp, "d2", [F.X(-N), Y(0) + u * 1.5], [F.X(N), Y(0) + u * 1.5], `${vs(2 * N)} m`, { o, dy:u * .35 }); sp.push(txS("d3", F.X(0), Y(c) - u * .9, `${vs(c)} m`, { fs:u * 1.05, c:COL.ink, bg:"#fff", own:true, fix:true, o, z:4 })); }
+    if(r > .5 && !live){ pt(sp, "vx", F, 0, c, `(0, ${vs(c)})`, CC2, { off:[0, -1], o:r }); if(atS(k, "one")) pt(sp, "lx", F, N, T, `(${N}, ${vs(T)})`, CK, { off:[1, -1] }); }
+    if(isS(k, "one") && rv(k, "one") > .5 || k > (IDX.one || 1e9)) sp.push(txS("eq", F.x + u * .8, F.y + u * 1.7, eqQT(p, { col:true }), { a:"start", fs:u * 1.25, c:CT, fix:true, z:4 }));
+    const mk = (key, x, c1, words, o) => { const y = valQ(p, x); sp.push(lnS(key, F.P([x, 0]), F.P([x, y]), c1, { sw:Math.max(4, u * .3), o, z:3 })); if(words) sp.push(txS(key + "t", F.X(x) + (x > 0 ? u * .3 : x < 0 ? -u * .3 : 0), Y(y) - u * .95, words, { a:x > 0 ? "end" : x < 0 ? "start" : "middle", fs:u * 1.1, c:c1, fix:true, o, z:4 })); };
+    if(id === "hang"){ const o = rv(k, "hang"); mk("h1", x0, o > 0 ? COL.ans : COL.unk, o > 0 ? `${vs(valQ(p, x0))} m` : "?", 1); }
+    if(id === "two"){ const o = rv(k, "two"); mk("h1", x0, COL.ans, `${vs(valQ(p, x0))} m`, 1); if(o > 0) mk("h2", -x0, COL.ans, `${vs(valQ(p, x0))} m`, o); }
+    if(live){ mk("h1", L.x, COL.ans, `${vs(valQ(p, L.x))} m`, 1); if(Math.abs(L.x) > 1e-9) mk("h2", -L.x, "#86efac", "", 1); sp.push(hdlS("hb", F.P([L.x, 0]), CS)); }
+  }
+
+  /* ---------------- which picture ---------------- */
+  function sceneRaw(k){
+    const sp = [], q = S.q, id = idAt(k); G.hits = [];
+    if(q.tab === 1){ if(id === "bars" || id === "kind" || id === "gaps" || id === "rule" || id === "live") scCols(sp, k); else scSq(sp, k); }
+    else if(q.tab === 2) scBoth(sp, k); else if(q.tab === 3) scStretch(sp, k); else if(q.tab === 4) scLift(sp, k);
+    else ({ brakes:scBrakes, drop:scDrop, throw:scThrow, bridge:scBridge })[q.kind](sp, k);
+    return sp;
+  }
+
+  /* =====================================================================
+     WHAT CAN BE DRAGGED, AND THE CARDS BESIDE IT
+     ===================================================================== */
+  const COMES = {
+    tbl:["Times Table Chart", TL("stage-3/number/timestable-chart"), "the diagonal"], vis:["Visual Patterns", TL("stage-4/algebra/visual-patterns"), ""], zero:["Zero Product", TL("stage-5/algebra/zero-product"), ""], comp:["Complete the Square", TL("stage-5/algebra/complete-the-square"), ""], meet:["Where the Two Sides Meet", TL("stage-5/algebra/where-the-two-sides-meet"), ""],
+    same:["Same Shape, Any Size", TL("stage-5/measurement-space/same-shape-any-size"), ""], start:["Start and Step", TL("stage-5/algebra/start-and-step"), ""], add:["Add or Multiply?", TL("stage-5/algebra/add-or-multiply"), ""], walk:["Walk the Graph", TL("stage-5/algebra/walk-the-graph"), ""], two:["Two Variables", TL("stage-5/statistics-probability/two-variables"), "stopping distances"]
+  };
+  const rnd1 = (v, s) => r6(Math.round(v / s) * s);
+
+  /* ---------------- what is on the live step ---------------- */
+  const x2 = k => Math.min(2, Math.floor(Math.sqrt(9 / Math.abs(k)) * 2) / 2);
+  function needLive(){
+    if(S.live) return S.live; const q = S.q;
+    return S.live = q.tab === 1 ? { x:5, k:q.k, c:q.c } : q.tab === 2 ? { x:x2(q.k), k:q.k, f:q.k < 0 ? 1 : 0 } : q.tab === 3 ? (q.kind === "find" ? { k:1, g:newT(1, q.k), n:0 } : { k:q.k, g:null, n:0 }) : q.tab === 4 ? { k:q.k, c:q.c, ch:0, won:0 }
+      : { brakes:() => ({ v:50, wet:false }), drop:() => ({ t:1.5, h:q.h }), throw:() => ({ x:S.R.wx, h:S.R.wh }), bridge:() => ({ x:q.L / 2, T:q.T }) }[q.kind]();
+  }
+  const newT = (k, was) => { const A = [3, 2, 1.5, .5, .25, -.25, -.5, -1, -1.5, -2, -3].filter(v => v !== k && v !== was); return pick(A); };
+  /* the challenges on tab 4 */
+  const at0 = (P, v) => P.k !== 0 && feat(P).n === 2 && Math.abs(feat(P).xi[1] - v) < 1e-6;
+  const CHAL = [
+    ["Make it cross the x-axis at 3 and −3.", P => at0(P, 3)], ["Make it miss the x-axis, with its vertex below it.", P => P.k < 0 && P.c < 0], ["Make it touch the x-axis exactly once.", P => P.k !== 0 && P.c === 0],
+    ["Give it a y-intercept of 4, and make it open downwards.", P => P.k < 0 && P.c === 4], ["Make it cross at 2 and −2, with its vertex above the axis.", P => at0(P, 2) && P.c > 0], ["Put its vertex at (0, 3) and make it go through (1, 5).", P => P.k === 2 && P.c === 3]
+  ];
+
+  /* ---------------- the cards ---------------- */
+  function growCard(){
+    const L = needLive(), P = QD(L.k, L.c), x = Math.round(L.x), y = valQ(P, x), odd = Array.from({ length:x }, (_, i) => 2 * i + 1), t = x > 5 ? `1 + 3 + 5 + … + ${2 * x - 1}` : odd.join(" + "), d = valQ(P, x + 1) - y;
+    return `${tiles([tile("tiles wide", vs(x)), tile(L.k === 1 && !L.c ? "tiles" : "tiles in all", vs(y), "cT")])}${x > 1 ? `<div class="eqLine nw">${t} = ${x * x} = ${GR(`${x}<sup>2</sup>`)}</div>` : ""}${vsay(`One tile wider: ${O(`+ ${vs(d)}`)}.${L.k > 1 ? ` That is ${L.k} × ${2 * x + 1}.` : ""}${L.c ? ` The path is still ${L.c}.` : ""}`)}${stepr("k", "squares", vs(Math.round(L.k)), L.k <= 1, L.k >= 3)}${stepr("c", "tiles in the path", vs(Math.round(L.c)), L.c <= 0, L.c >= 9)}<div class="ovBtns">${gBtn}</div>${met(COMES.tbl, COMES.vis)}`;
+  }
+  function bothCard(){
+    const L = needLive(), P = QD(L.k, 0), a = Math.abs(L.x), y = valQ(P, a);
+    return `<div class="bigN sm">${eqQH(P, { col:true })}</div>${tiles([tile("your point", `(${mxT(L.x)}, ${mxT(y)})`, "cT"), tile("its partner", a ? `(${mxT(-L.x)}, ${mxT(y)})` : "none", "cStep")])}${vsay(a ? `The height is ${mxT(y)} at two places: ${x_} = ${mxT(a)} and ${x_} = ${mxT(-a)}.` : `This is the vertex. It is on the axis of symmetry, so it has no partner.`, a ? "" : "good")}<div class="ovBtns">${[1, 2, .5, -1, -2].map(v => chip("base", v, `${k_} = ${gT(v < 0 ? -v : v)}`.replace("= ", v < 0 ? `= ${MINUS}` : "= "), Math.abs(L.k - v) < 1e-9 ? " on" : "")).join("")}${gBtn}</div>${met(COMES.zero, COMES.start)}`;
+  }
+  function kCard(){
+    const L = needLive(), k = L.k, a = Math.abs(k), P = QD(k, 0), hit = L.g != null && Math.abs(L.g - k) < 1e-9, say = k === 0 ? `Every height is 0. That is a level line, not a parabola.` : `${a === 1 ? `Just as wide as ${BASE()}` : a > 1 ? `Narrower than ${BASE()}: every height is ${mxT(a)} times as big` : `Wider than ${BASE()}: every height is ${mxT(a)} of what it was`}${k < 0 ? ", and upside down" : ""}.`;
+    return `<div class="bigN sm">${k === 0 ? EQ(`${y_} = 0`) : eqQH(P, { col:true })}</div>${tiles([tile("1 across from the vertex", `${k < 0 ? "down" : "up"} ${mxT(a)}`, "cTimes"), tile("2 across", `${k < 0 ? "down" : "up"} ${mxT(4 * a)}`, "cTimes")])}${L.g != null ? vsay(hit ? `That’s it ✓ The pink curve is ${eqQH(QD(L.g, 0))}.` : "Look at the height of the pink curve 1 across from the vertex.", hit ? "good" : "ask") : vsay(say)}<div class="ovBtns">${L.g != null ? chip("tgt", 1, hit ? "Another one" : "Skip this one", hit ? " go" : "") + chip("tgt", 0, "Stop") : chip("tgt", 1, "Match a curve") + chip("flip", 1, "Turn it over", "", k === 0)}${gBtn}</div>${met(COMES.same, COMES.meet)}`;
+  }
+  function liftCard(){
+    const L = needLive(), P = QD(L.k, L.c), C = CHAL[L.ch], ok = C && C[1](P);
+    return `<div class="bigN sm">${L.k ? eqQH(P, { col:true }) : EQ(`${y_} = ${mxT(L.c)}`)}</div>${featT(P, { short:!G.wide })}${C ? `<div class="chal${ok ? " done" : ""}">${C[0].replace(/x-axis/g, "<i class='lv'>x</i>-axis").replace(/y-intercept/g, "<i class='lv'>y</i>-intercept")}${ok ? " ✓" : ""}</div>` : ""}<div class="ovBtns">${chip("chal", 1, ok ? "Next challenge" : "Another challenge", ok ? " go" : "")}${gBtn}</div>${met(COMES.comp, COMES.zero)}`;
+  }
+  function brakeCard(){
+    const L = needLive(), P = L.wet ? S.R.pw : S.R.p, a = valQ(P, L.v), b = valQ(P, L.v + 10), w = L.wet ? S.R.p : S.R.pw;
+    return `${tiles([tile(`at ${vs(L.v)} km/h`, `${vs(a, 0)} m`, "cT"), tile(`at ${vs(L.v + 10)} km/h`, L.v > 100 ? "–" : `${vs(b, 0)} m`, "cStep")])}${vsay(L.v > 100 ? `110 km/h is the highest speed limit in NSW.` : `10 km/h faster: about ${O(`${vs(b - a, 0)} m`)} more.`)}<div class="ovBtns">${chip("wet", 0, "Dry road", L.wet ? "" : " on")}${chip("wet", 1, "Wet road", L.wet ? " on" : "")}${gBtn}</div><div class="met">${L.wet ? "Dry" : "Wet"} road at ${vs(L.v)} km/h: ${vs(valQ(w, L.v), 0)} m. Distances from the curve, fitted to figures from Transport for NSW.</div>${met(COMES.two, COMES.walk)}`;
+  }
+  function dropCard(){
+    const L = needLive(), T = Math.round(Math.sqrt(L.h / 5)), y = Math.max(0, L.h - 5 * L.t * L.t), nx = 5 * (T + 1) * (T + 1);
+    return `${tiles([tile(`after ${vs(L.t, 1)} s`, `${vs(y, 1)} m up`, "cStep"), tile("lands after", `${vs(T)} s`, "cT")])}${stepr("h", "starts from", `${vs(L.h)} m`, T <= 1, T >= 5)}${vsay(T < 5 ? `To stay up 1 second longer, start from ${vs(nx)} m: ${O(`${vs(nx - L.h)} m`)} higher.` : `5 seconds is 25 times as high as 1 second: 5<sup>2</sup> = 25.`)}<div class="ovBtns">${gBtn}</div><div class="met">In real life the air slows it down a little.</div>${met(COMES.walk)}`;
+  }
+  function throwCard(){
+    const L = needLive(), a = S.R.a, y = valQ(S.R.p, L.x), g = r6(y - L.h), T = cap(a.thing);
+    return `${tiles([tile(`ball at ${vs(L.x)} m`, `${vs(y)} m up`, g >= 0 ? "cG" : "cM"), tile(a.thing, `${vs(L.h)} m high`, "cStep")])}${vsay(g < -1e-9 ? `${T === "Tree" ? "It hits the tree" : "It hits the fence"}: ${vs(-g)} m too low.` : g <= .15 ? `It only just goes over: ${vs(g)} m to spare.` : `It goes over with ${vs(g)} m to spare.`, g >= 0 && g <= .15 ? "good" : g < 0 ? "ask" : "")}<div class="ovBtns">${chip("mir", 1, "The other side", "", L.x === 0)}${gBtn}</div><div class="met">Made-up distances. The wind and the air are left out.</div>${met(COMES.meet)}`;
+  }
+  function bridgeCard(){
+    const L = needLive(), q = S.q, P = QD((L.T - q.c) / (q.L * q.L), q.c, { dec:true }), y = valQ(P, L.x);
+    return `${tiles([tile(`at ${vs(L.x)} m`, `${vs(y)} m`, "cG"), tile(`${k_}`, vs(P.k, 4), "cTimes")])}${stepr("T", "towers", `${vs(L.T)} m`, L.T <= q.c + 2, L.T >= Math.floor(q.L * .8))}${vsay(L.x ? `The one at ${vs(-L.x)} m is the same length.` : `The shortest hanger is in the middle.`)}<div class="ovBtns">${gBtn}</div><div class="met">A made-up bridge.</div>${met(COMES.same)}`;
+  }
+
+  /* ---------------- on the grapher ---------------- */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, L = needLive(), n4 = v => +(+v).toPrecision(8), E = (P, i, o) => ["e", `y = ${P.k === 1 ? "" : P.k === -1 ? "-" : n4(P.k)}x^2${P.c ? ` ${P.c < 0 ? "-" : "+"} ${n4(Math.abs(P.c))}` : ""}`, i, 0, o || {}], tb = (f, n) => ({ tb:{ f:String(f), s:"1", n, m:"++" } }), vx = { vx:1 }; let rows, w; const q1 = (X, Y) => ({ x:X * .46, y:Y * .46, a:X * .62, b:Y * .62, q:0 });
+    if(q.tab === 1){ rows = [E(QD(L.k, L.c), 3, tb(0, 7))]; w = q1(7, valQ(QD(L.k, L.c), 6) * 1.1); }
+    else if(q.tab === 2){ rows = [E(QD(L.k, 0), 3, Object.assign(tb(-3, 7), vx))]; w = { x:0, y:L.k > 0 ? 4 : -4, a:7, b:7 }; }
+    else if(q.tab === 3){ rows = [E(QD(1, 0), 1), E(QD(L.k || 1, 0), 3)]; w = { x:0, y:1, a:7, b:7 }; }
+    else if(q.tab === 4){ rows = L.k ? [E(QD(L.k, L.c), 3, { vx:1, in:1 })] : [["e", `y = ${n4(L.c)}`, 3, 0, {}]]; w = { x:0, y:0, a:10, b:10 }; }
+    else if(q.kind === "brakes"){ rows = [E(S.R.p, 3), E(S.R.pw, 1)]; w = q1(120, 110); }
+    else if(q.kind === "drop"){ rows = [E(QD(-5, L.h), 3, tb(0, Math.round(Math.sqrt(L.h / 5)) + 1))]; w = q1(6, L.h * 1.1); }
+    else if(q.kind === "throw"){ rows = [E(S.R.p, 3, vx)]; w = { x:0, y:S.R.p.c * .4, a:S.R.R * 1.3, b:S.R.R * 1.3 }; }
+    else { const P = QD(r6((L.T - q.c) / (q.L * q.L)), q.c); rows = [E(P, 3, vx)]; w = { x:0, y:L.T * .4, a:q.L * 1.3, b:q.L * 1.3 }; }
+    window.MMTBeside.open("grapher", rows, w);
+  }
+
+  /* ---------------- hands on the board, and the buttons ---------------- */
+  const strip = () => S.q.tab === 1 || S.q.kind === "brakes" || S.q.kind === "drop";
+  const onStrip = p => { const F = G.F; return F && p[0] > F.x - G.u && p[0] < F.R + G.u * 1.5 && p[1] > F.y - G.u && p[1] < F.B + G.u * 3.6; };
+  const MK = () => S.q.tab === 1 ? { key:"x", lo:0, hi:10, st:1 } : S.q.kind === "brakes" ? { key:"v", lo:10, hi:110, st:5 } : { key:"t", lo:0, hi:Math.sqrt(needLive().h / 5), st:.1 };
+  const setK = (L, v, lim) => { L.k = r6(clamp(rnd1(v, .25), -(lim || 4), lim || 4)); };
+  function handDown(p){
+    if(!liveOn()) return false;
+    if(!strip()){ const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k, dx:p[0] - h.x, dy:p[1] - h.y }; return true; }
+    if(!onStrip(p)) return false; const L = needLive(), F = G.F, M = MK(), at = F.X(L[M.key]), near = Math.abs(p[0] - at) < 46; S.drag = { k:"m", d:near ? p[0] - at : 0 }; if(!near) handMove(p); return true;
+  }
+  function handMove(p){
+    const D = S.drag, L = needLive(), F = G.F, q = S.q; if(!D || !F) return; const x = F.ix(p[0] - (D.dx || 0)), y = F.iy(p[1] - (D.dy || 0));
+    if(D.k === "m"){ const M = MK(); L[M.key] = r6(clamp(rnd1(F.ix(p[0] - D.d), M.st), M.lo, M.hi)); return; }
+    if(D.k === "hx"){ const lim = Math.min(4, Math.sqrt(9.8 / Math.abs(L.k))); L.x = r6(clamp(rnd1(x, .5), -Math.floor(lim * 2) / 2, Math.floor(lim * 2) / 2)); }
+    else if(D.k === "hk") setK(L, y - (q.tab === 4 ? L.c : 0)); else if(D.k === "hc") L.c = r6(clamp(rnd1(y, .5), ...cLim(q)));
+    else if(D.k === "hf"){ const R = S.R; L.x = r6(clamp(rnd1(x, R.R > 9 ? 1 : .5), -R.R, R.R)); L.h = r6(clamp(rnd1(y, R.R > 9 ? .5 : .1), .5, R.p.c * 1.15)); }
+    else if(D.k === "hb") L.x = r6(clamp(rnd1(x, q.L / 10), -q.L * .9, q.L * .9));
+  }
+  function handUp(){}
+  const handOver = p => !liveOn() ? "" : strip() ? (onStrip(p) ? "grab" : "") : hitHandle(p) ? "grab" : "";
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), q = S.q, d = +v;
+    if(act === "k"){ goLive({ k:clamp(Math.round(L.k) + d, 1, 3) }, 420); return; } if(act === "c"){ goLive({ c:clamp(Math.round(L.c) + d, 0, 9) }, 420); return; }
+    if(act === "base"){ const x = Math.sign(L.x) * Math.min(Math.abs(L.x), Math.floor(Math.sqrt(9.8 / Math.abs(d)) * 2) / 2); goLive({ k:d, x, f:d < 0 ? 1 : 0 }, 800); return; }
+    if(act === "flip"){ goLive({ k:-L.k }, 900); return; }
+    if(act === "tgt"){ L.g = d ? newT(L.k, L.g) : null; }
+    else if(act === "chal"){ L.ch = (L.ch + 1) % CHAL.length; }
+    else if(act === "wet") L.wet = !!d;
+    else if(act === "h"){ const T = clamp(Math.round(Math.sqrt(L.h / 5)) + d, 1, 5); goLive({ h:5 * T * T, t:Math.min(L.t, T) }, 500); return; }
+    else if(act === "T"){ goLive({ T:clamp(L.T + d, q.c + 2, Math.floor(q.L * .8)) }, 420); return; }
+    else if(act === "mir"){ goLive({ x:-L.x }, 800); return; }
+    else if(act === "grapher"){ toGrapher(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d) return false; const L = needLive(), q = S.q;
+    if(strip()){ const M = MK(); L[M.key] = r6(clamp(L[M.key] + d * M.st, M.lo, M.hi)); } else if(q.tab === 2){ S.drag = { k:"hx" }; const F = G.F; handMove([F.X(L.x + d * .5), F.Y(0)]); S.drag = null; } else if(q.tab === 3) setK(L, L.k + d * .25); else if(q.tab === 4) L.c = r6(clamp(L.c + d * .5, ...cLim(q))); else if(q.kind === "throw") L.x = r6(clamp(L.x + d * (S.R.R > 9 ? 1 : .5), -S.R.R, S.R.R)); else L.x = r6(clamp(L.x + d * q.L / 10, -q.L * .9, q.L * .9)); draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  /* 1, 2 and 3 tiles wide, side by side; the last border of each is orange */
+  function figSq(k, c){ const s = 20, g = 26; let x = 8, h = ""; [1, 2, 3].forEach(n => { if(c){ h += Array.from({ length:c }, (_, i) => `<rect x="${x + i * 11}" y="${84 - 11}" width="11" height="11" fill="${TILE.start}" stroke="#fff"/>`).join(""); x += c * 11 + 3; } for(let i = 0; i < k; i++){ h += tilesS({ x, y:84, s, n, hi:n > 1 ? n : 0 }); x += n * s + (i < k - 1 ? 6 : 0); } x += g; }); return `<svg class="qFig" viewBox="0 0 ${x - g + 8} 94" role="img" aria-label="Squares 1, 2 and 3 tiles wide" style="max-height:150px">${h}</svg>`; }
+  /* each story has its own picture in the corner of its card */
+  const ICS = { brakes:'<path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16M7 16v2.500M17 16v2.500"/><circle cx="7.500" cy="14" r=".6" fill="currentColor"/><circle cx="16.500" cy="14" r=".6" fill="currentColor"/>', drop:'<path d="M3 3h8"/><circle cx="14" cy="6" r="1.300" opacity=".5"/><circle cx="14" cy="10.500" r="1.300" opacity=".7"/><circle cx="14" cy="18" r="2.600" fill="currentColor"/><path d="M3 21.500h18"/>', throw:'<path d="M2 20C6 4 15 4 19 20" stroke-dasharray="2.800 2.600"/><circle cx="10.500" cy="8" r="2.300" fill="currentColor"/><path d="M16 21v-7"/>', bridge:'<path d="M2 17h20M5 4v16M19 4v16"/><path d="M5 5c3 9 11 9 14 0"/><path d="M9 10.500V17M12 11.800V17M15 10.500V17"/>' };
+  function cardParts(){ const P = cardOf(); if(S.q.tab === 5) P.ic = ICS[S.q.kind]; return P; }
+  function cardOf(){
+    const q = S.q, p = S.R.p, E = eqQH(p);
+    if(q.tab === 1) return { t:SQN[q.k] + (q.c ? " and a path" : ""), s:"Design and technology", slot:q.k === 1 ? `You pave a square courtyard${q.c ? `, with a path of ${q.c} tiles leading to it` : ""}. Then you make it bigger, one border at a time.` : `You pave ${q.k === 2 ? "two" : "three"} square courtyards, always the same size as each other. Then you make them bigger, one border at a time.`, fig:figSq(q.k, q.c), note:"How many more tiles does each new border need?" };
+    if(q.tab === 2) return { t:"Both ways", s:"The graph of a square", slot:`What does the graph of ${E} look like?`, note:`Think about values of ${x_} that are less than 0 as well.` };
+    if(q.tab === 3) return q.kind === "find" ? { t:"Find the number", s:"Read the graph", slot:`This is the graph of ${EQ(`${y_} = ${PU(k_)}${X2}`)}. What is ${k_}?`, fig:cardFig(460, 270, 13), note:"" } : { t:"Stretch and flip", s:`What does ${k_} do?`, slot:`How is ${E} different from ${BASE()}?`, note:"Is it a different size, a different shape, or both?" };
+    if(q.tab === 4) return q.kind === "read" ? { t:"Find the equation", s:"Read the graph", slot:`What are ${k_} and ${c_} in ${EQ(`${y_} = ${PU(k_)}${X2} + ${BL(c_)}`)}?`, fig:cardFig(460, 290, 13), note:"" } : { t:"Lift it", s:`What does ${c_} do?`, slot:`How is ${E} different from ${eqQH(QD(q.k, 0))}?`, note:"Where will it cross the axes?" };
+    if(q.kind === "brakes") return { t:"Hit the brakes", s:"PDHPE: road safety", slot:"A car is on a dry road. The driver brakes as hard as possible.", note:"Going twice as fast, how much further does the car go before it stops? The distances are from Transport for NSW." };
+    if(q.kind === "drop") return { t:"A falling ball", s:"Science", slot:`A ball is let go from ${q.h} m up.`, note:"Does it fall the same distance every second?" };
+    if(q.kind === "throw"){ const a = S.R.a; return { t:a.t, s:a.sub, slot:`${a.say} It goes up to ${a.c} m, and it would land ${2 * a.R} m away.`, note:`The ${a.thing} is ${vs(S.R.wh)} m high. Does the ball go over it? (The distances are made up.)` }; }
+    return { t:"The cable of a bridge", s:"Technology: engineering", slot:`A footbridge hangs from a cable. Its towers are ${2 * q.L} m apart and ${vs(q.T)} m high. In the middle, the cable is ${vs(q.c)} m above the deck.`, note:"How long does each hanger have to be? (This bridge is made up.)" };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { k:"1", c:"5", e2:"y = 3x²", e3:"y = 3x²", e4:"y = x² − 9" }, KS = [1, 2, 3, .5, .25];
+  const canOwn = t => t !== 5;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own courtyard", note:"1 to 3 squares, and 0 to 9 tiles in the path.", html:`<span class="lab">Squares</span>${inp("oK", OWN.k, "How many squares")}<span class="lab">Tiles in the path</span>${inp("oC", OWN.c, "Tiles in the path")}` };
+    return { title:"Your own parabola", note:t === 4 ? "Such as y = 2x² − 8. You can type x^2 for x²." : "Such as y = −3x². You can type x^2 for x².", html:`<span class="lab">Equation</span>${inp("oE", OWN["e" + t], "The equation")}` };
+  }
+  function ownWire(){}
+  function ownParse(t){
+    if(t === 1){ OWN.k = $("oK").value.trim(); OWN.c = $("oC").value.trim(); const k = numV("oK"), c = numV("oC"); if(k == null || c == null) return { err:"Type a number in both boxes." }; if(![1, 2, 3].includes(k)) return { err:"Use 1, 2 or 3 squares." }; if(!isInt(c) || c < 0 || c > 9) return { err:"Use 0 to 9 tiles in the path." }; return { q:{ tab:1, kind:c ? "tail" : k > 1 ? "pair" : "sq", k, c, m:3, N:10 } }; }
+    const s = $("oE").value.trim(); OWN["e" + t] = s; const r = readQ(s); if(r.err) return r; const { k, c } = r, a = Math.abs(k); if(k === 0) return { err:"Then there is no x². Use a number that isn’t 0." }; if(!KS.some(v => Math.abs(v - a) < 1e-9)) return { err:"In front of x², use 1, 2, 3, ½ or ¼, with or without a minus sign. In Explore you can drag to others." };
+    if(t < 4 && c) return { err:"On this tab, leave off the number at the end. Try it on Lift it." };
+    if(t === 2) return { q:{ tab:2, kind:k === 1 ? "up" : k === -1 ? "down" : "coef", k, c:0 } };
+    if(t === 3) return k === 1 ? { err:"That is the one we start with. Try y = 2x²." } : { q:{ tab:3, kind:k < 0 ? "flip" : k > 1 ? "tall" : "wide", k, c:0 } };
+    if(!c) return { err:"On this tab, add or take away a number, such as y = x² − 9." }; if(!isInt(c * 2) || Math.abs(c) > 12) return { err:"For the number at the end, use −12 to 12 (halves are fine)." };
+    const f = feat(QD(k, c)); if(f.n === 2 && !isInt(f.xi[1] * 4)) return { err:`That one crosses the x-axis at about ${vs(f.xi[1])} and ${vs(-f.xi[1])}. For exact answers, try a square number such as 4 or 9.` };
+    return { q:{ tab:4, kind:k < 0 ? "over" : c > 0 ? "up" : "down", k, c } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ TABS.forEach(i => { $("k" + i + "Row").hidden = i !== t; }); const q = S.q && S.q.tab === t ? S.q : null; $("predRow").hidden = t === 1; $("whatRow").hidden = !!q && t === 5 && !(q.kind === "drop" || q.kind === "bridge") || !!q && t === 3 && q.kind === "find" || !!q && t === 4 && q.kind === "read"; $("workTitle").textContent = t === 1 || t === 5 ? "The record" : "The working"; }
+  /* ?tab=5&kind=brakes opens on that kind of question: for this visit only */
+  { const U = new URLSearchParams(location.search), k = U.get("kind"), el = urlTab && $("k" + urlTab + "Sel"), t = urlTab; if(el && k && k !== "mix" && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); const D = DEFQ[t](); if(D.kind !== k) DEFQ[t] = () => makeQ(t, S.set); } }
+  TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("predToggle", "pred"); wireSet("whatToggle", "what");
+  startStage({ key:liveKey });
+
+  window.__GST__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, vs, mxT, valQ, feat, readQ, QD, eqQH, eqQT, BRK, DROPS, ARCS, CABLES, CHAL, REVEAL, whichA, readX, xbOf, get RV(){ return RV; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, liveOn,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

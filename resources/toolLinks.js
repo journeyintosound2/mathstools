@@ -2632,6 +2632,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["data", "graphs", "displaying data", "column graph", "pictogram", "picture graph", "divided bar graph", "sector graph", "pie chart", "dot plot", "stem-and-leaf plot", "frequency histogram", "frequency polygon", "grouped data", "class interval", "line graph", "infographic", "scale", "axis", "title", "source", "key", "frequency table", "tally", "own data", "stage 4"]
     },
     {
+      title: "Data: What Kind of Data? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-kind-of-data.html",
+      ideas: ["classify", "display"],
+      note: "Ten questions, Sweet to Spicy, from the What Kind of Data? teaching tool: choose the kind of data and the reason, sort variables (numerical or categorical at Sweet, all four kinds from Medium, tricky ones such as postcodes, shoe sizes, places in a race and ages), name the variable, what makes sense with a set of answers (count, put in order, average, a value in between), choose the survey question that gives a kind of data, decide which student is right, find the variable that is different, and choose a graph for a purpose with the reason that goes with it. Where a question asks for a reason or for evidence, the mark needs both parts. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data", "classify", "categorical", "numerical", "discrete", "continuous", "nominal", "ordinal", "variable", "survey questions", "choose a graph", "reasons", "stage 4"]
+    },
+    {
+      title: "Data: Build the Graph — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html",
+      ideas: ["display"],
+      note: "Ten questions, Sweet to Spicy, from the Build the Graph teaching tool: students DRAW ON THE SCREEN: drag columns to their heights, fill a pictogram with whole and half symbols, place the dots of a dot plot, write the leaves of a stem-and-leaf plot, draw a histogram (from raw values at Spicy) and its frequency polygon, plot a line graph with a missing reading, share out a divided bar with a ruler and a sector graph with a ring of degrees; also angles and lengths of shares, which scale or key works, a value on the edge of a class, what is missing from a graph, find the mistake, and an infographic's headline and graph. Where a question asks for a reason or for evidence, the mark needs both parts. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data", "graphs", "draw on screen", "column graph", "pictogram", "dot plot", "stem-and-leaf plot", "histogram", "frequency polygon", "line graph", "divided bar graph", "sector graph", "tally marks", "scale", "key", "infographic", "stage 4"]
+    },
+    {
+      title: "Data: What Does the Graph Say? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",
+      ideas: ["interpret"],
+      note: "Ten questions, Sweet to Spicy, from the What Does the Graph Say? teaching tool: read eight kinds of graph (choices at Sweet and Mild, values typed from Medium), tap the part of the graph that answers, true, false or can't tell with the evidence tapped on the graph (or what we would need to know), name a pattern, drag a sensible range for the next reading, how far to trust a pattern, is the graph fair and why, what makes it misleading, a headline the numbers support, and how big it looks against how big it is. Where a question asks for a reason or for evidence, the mark needs both parts. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "data", "graphs", "interpret", "read a graph", "true false can't tell", "evidence", "predict", "trend", "pattern", "misleading graphs", "unfair graph", "headline", "stage 4"]
+    },
+    {
+      title: "Data and Graphs: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html",
+      ideas: ["classify", "display", "interpret"],
+      note: "Ten questions, Sweet to Spicy, from the other three Data and Graphs quizzes: kinds of data, graphs to draw on the screen, and graphs to read and question. Where a question asks for a reason or for evidence, the mark needs both parts. The teaching tool beside every question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "data", "graphs", "classify", "draw on screen", "interpret", "evidence", "misleading graphs", "revision", "stage 4"]
+    },
+    {
+      title: "Classifying and Drawing Data — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/classifying-and-drawing-data.html",
+      ideas: ["classify", "display"],
+      note: "Printable, Sweet to Spicy, from the What Kind of Data? and Build the Graph teaching tools, with an answer key and the graphs drawn: name the variable and tick its kind, what kind and why, one topic asked four ways, ask for the data you want (write your own questions from Medium), which graph and why, column graphs and pictograms, dot plots and stem-and-leaf plots, histograms (tally first, then a frequency polygon, from Medium), line graphs with a missing reading, divided bars and sector graphs printed at their true size for a ruler and a protractor, and a graph to check. The axes fade: ready at Sweet, a scale to finish at Mild, your own scale, labels and title at Medium, a blank grid at Spicy. An optional last page plans an infographic: who it is for, the headline, one big number, the graph and why, a sketch, the source and six checks.",
+      tags: ["worksheet generator", "printable", "data", "classify", "discrete", "continuous", "nominal", "ordinal", "choose a graph", "draw graphs", "column graph", "pictogram", "dot plot", "stem-and-leaf plot", "histogram", "frequency polygon", "line graph", "divided bar graph", "sector graph", "blank axes", "infographic", "planner", "stage 4"]
+    },
+    {
+      title: "Reading and Questioning Graphs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html",
+      ideas: ["interpret"],
+      note: "Printable, Sweet to Spicy, from the What Does the Graph Say? teaching tool, with an answer key: read eight kinds of graph, true, false or can't tell with the evidence written, what comes next (name the pattern and give a sensible range), how far to trust a pattern, fair or misleading and why, how big it looks against what the numbers say, a headline the numbers support (write your own from Medium), a misleading graph beside axes to draw it again fairly, and questions of your own to swap. A bank of reasons at Sweet and Mild, lines from Medium. Every graph is made up, the unfair ones as well.",
+      tags: ["worksheet generator", "printable", "data", "graphs", "interpret", "read a graph", "true false can't tell", "evidence", "predict", "pattern", "misleading graphs", "unfair graph", "headline", "redraw", "stage 4"]
+    },
+    {
       title: "Data Classification and Visualisation — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/data-classification-visualisation/",
@@ -2648,6 +2696,14 @@ window.MMT_TOOL_LINKS = {
     }
   ],
   "MA4-DAT-C-02": [
+    {
+      title: "What's Typical? Mean, Median, Mode and Range",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/whats-typical/",
+      ideas: ["measures-of-centre"],
+      note: "Five tabs. Share it out: towers of cubes give to each other until they are level, and that level is the mean (some left over, a value of 0), then what is above the line fills the gaps below it, and the mean is the balance point of a number line. Line them up: bars go into order, one comes off each end until the median is left (odd and even), and the range is how far it is from the shortest to the tallest. Stack them: the same ones make a tower; no mode (uniform), one, two or more modes, and categories, where only the mode works. All four: from a list, a dot plot, a column graph or a stem-and-leaf plot, then with a spreadsheet or the calculator's Statistics mode, then which are measures of centre and which is a measure of spread. Build it: find a missing value from the mean, or drag five dots until they fit every clue, and see how many answers there are. Type your own class data once and use it in the first four tabs (it stays on this computer).",
+      tags: ["data analysis", "mean", "average", "median", "mode", "range", "measures of centre", "measure of spread", "typical value", "fair share", "balance point", "unimodal", "bimodal", "multimodal", "uniform", "no mode", "dot plot", "column graph", "stem-and-leaf plot", "frequency table", "spreadsheet", "calculator", "missing value", "digital tools", "stage 4"]
+    },
     {
       title: "Standard Deviation: How Spread Out? (Balance point tab)",
       kind: "Teacher tool",
@@ -4581,6 +4637,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "quadratics", "exponentials", "tables of values"]
     },
     {
+      title: "Growing Steps: Quadratics and Parabolas",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/growing-steps/",
+      ideas: ["connections"],
+      note: "Make a square one tile wider: how many more tiles does it take? 1, 3, 5, 7: the steps grow, but the change in the step is always 2. Students predict each border before it lands, the tiles stand up in columns, and the tops make a curve. Then the other side: why −2 has the same square as 2, folding the curve over, the vertex zoomed in on (it is not a point like a V), and the steps from one end to the other. Twice as wide is 4 times as many tiles. Two or three squares, or a square and a path, give y = 2x² and y = x² + 5. Type your own.",
+      tags: ["quadratic", "quadratics", "parabola", "y = x^2", "square numbers", "odd numbers", "growing patterns", "second differences", "first differences", "table of values", "graph a parabola", "vertex", "turning point", "axis of symmetry", "concave up", "concave down", "square tiles", "predict first", "type your own", "stage 5"]
+    },
+    {
       title: "Add or Multiply? (y = aˣ tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4",
@@ -4629,6 +4693,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["exponential", "distinguish"],
       note: "One jar gets $100 every week. The other starts with 1 cent and doubles. The class votes before there are any numbers, sees the first ten weeks, and votes again. Every relationship is a row of bars whose tops become its graph, so adding the same step makes a line and multiplying by the same number makes a curve. Which is it? takes twelve lists from other subjects (bacteria, the note A, a taxi, a candle, a falling stone) and checks the steps and the multipliers. Doubling and halving: any 20 minutes doubles it, 10 doublings are about 1,000 times, half-life, folding paper, and the pond that is half full the day before. y = aˣ: from a table to a curve, why a⁰ = 1, the asymptote, a base less than 1. $1,000, two ways: simple and compound interest, and what a car is worth. Type your own.",
       tags: ["exponential", "exponential growth", "exponential decay", "linear or exponential", "linear quadratic exponential", "doubling", "halving", "half-life", "doubling time", "percentage growth", "asymptote", "y = 2^x", "graph of a power", "table of values", "first differences", "common ratio", "compound interest", "depreciation", "bacteria", "spreading news", "lily pond", "paper folding", "iodine-131", "caffeine", "notice and wonder", "class vote", "predict first", "type your own", "other subjects", "science", "commerce", "geography", "music", "PDHPE", "media", "stage 5"]
+    },
+    {
+      title: "Growing Steps (Stretch and flip, Lift it)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/growing-steps/?tab=3",
+      ideas: ["quadratic"],
+      note: "Two tabs of Growing Steps. Stretch and flip: y = kx² multiplies every height of y = x² by k, so k is read 1 across from the vertex. A minus sign turns it over. Which is the widest? And a surprise: every parabola is the same shape, only bigger or smaller. Lift it: y = kx² + c moves every point the same amount. Are the two curves getting closer? Measure straight up. Then the vertex, the axis of symmetry, concavity and the intercepts, including why x² = −4 has no solution. Find an equation from a graph, match a curve, six challenges.",
+      tags: ["quadratic", "parabola", "y = kx^2", "y = kx^2 + c", "graph and compare parabolas", "vertex", "turning point", "axis of symmetry", "concavity", "concave up", "concave down", "x-intercepts", "y-intercept", "features of a parabola", "wider", "narrower", "upside down", "reflection", "translation", "find the equation", "graphing application", "predict first", "type your own", "stage 5"]
+    },
+    {
+      title: "Growing Steps (Balls, bridges and brakes)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/growing-steps/?tab=5",
+      ideas: ["distinguish"],
+      note: "The Use it tab of Growing Steps. Braking distances from Transport for NSW: twice as fast takes 4 times as far to brake, a wet road makes k bigger, and 10 km/h decides whether you stop before the branch. A falling ball: 5 m, 15 m, 25 m, and why the graph curves when the ball falls straight down. Over the fence: choose where the axes go, find the equation from the landing point, and check the fence. The cable of a bridge: how long is each hanger? Every question starts with the story and ends with the equation answering it.",
+      tags: ["quadratic", "parabola", "real-life contexts", "braking distance", "stopping distance", "road safety", "speed", "falling ball", "free fall", "projectile", "throwing a ball", "suspension bridge", "cable", "modelling", "linear quadratic exponential", "non-linear relationships", "other subjects", "science", "PDHPE", "technology", "driving", "predict first", "stage 5"]
     },
     {
       title: "Grapher",

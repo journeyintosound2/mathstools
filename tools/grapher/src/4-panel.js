@@ -40,11 +40,12 @@ function subH(r, z, on, h){
   if(z.k === "pt" && me) s += `<div class="chips">${chip("nc", "Coordinates", !r.o.nc)}</div>`;
   if(z.k === "seg"){ if(me) s += `<div class="chips">${chip("rr", "Rise and run", r.o.rr)}${chip("md", "Midpoint", r.o.md)}${chip("le", "Length", r.o.le)}${chip("ln", "Line through them", r.o.ln)}</div>`; s += segSays(r, z); }
   if(z.k === "graph"){ const g = z.g, up = g.up, ln = g.t === "line";
-    if(me) s += `<div class="chips">${up ? "" : chip("tb", "Table", r.o.tb)}${up ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${ln ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+    if(me) s += `<div class="chips">${up ? "" : chip("tb", "Table", r.o.tb)}${up ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${ln ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
     if(!r.h && !sees(g)) s += `<div class="msg soft">It’s off the screen. <button type="button" data-a="fit">Show me</button></div>`;
     if(r.o.lo || r.o.hi || me && r.o.rg) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
     if(r.o.tr && !up){ const t = triOf(r, g); if(t){ const m = t.rise ? GR.div(t.rise, t.run) : null, br = q => q.n < 0n ? `(${num(q)})` : num(q); s += `<div class="says">${g.t === "line" ? "" : "On average, "}<span class="cS">rise ÷ run</span> <span class="m">= ${numV(t.rise, t.rv)} ÷ ${br(t.run)} = ${m ? GR.qH(m, true) : numV(null, t.rv / val(t.run))}</span></div>`; } }
     if(r.o.mv && ln) s += `<div class="says" style="font-size:.86rem;color:#475569">${up ? "Drag the circle on the graph sideways." : `Drag the <b style="color:#2563eb">blue</b> circle to move it up and down, the <b class="cS">orange</b> one to change how steep it is.`}</div>`;
+    if(r.o.vx){ const p = GR.vertex(g); if(p) s += `<div class="says">vertex <span class="m">${pair(p)}</span>, the ${g.q[2].n > 0n ? "lowest" : "highest"} point<br>axis of symmetry <span class="m">${GR.it("x")} = ${numV(p.qx, p.x)}</span></div>`; }
     if(r.o.tb && !up) s += eqTable(r, z); }
   return s;
 }
@@ -56,17 +57,20 @@ function segSays(r, z){ const [a, b] = z.a.x <= z.b.x ? [z.a, z.b] : [z.b, z.a],
   if(r.o.ln){ const g = through(z.a, z.b); if(g) L.push(`line <span class="m">${GR.lineH(g, true)}</span>`); }
   return L.length ? `<div class="says">${L.join("<br>")}</div>` : ""; }
 /* a graph's own table, with the step from each row to the next */
-const stepCell = (a, b, m) => { if(!m || !a || !b) return ""; const A = a.qy && !a.qy.about ? a.qy : null, B = b.qy && !b.qy.about ? b.qy : null; if(m === "+"){ const d = A && B ? GR.sub(B, A) : null, v = b.y - a.y; if(!isFinite(v)) return ""; const n = d ? GR.qH(d.n < 0n ? GR.neg(d) : d, S.a.f) : GR.round(Math.abs(v)); return `${(d ? d.n < 0n : v < 0) ? MINUS : "+"} ${n}`; } if(!a.y || !isFinite(b.y / a.y)) return ""; const q = A && B ? GR.div(B, A) : null; return "× " + (q ? GR.qH(q, S.a.f) : GR.round(b.y / a.y).replace("-", MINUS)); };
-const gridH = (H0, rows, m, cell) => `<table><thead><tr><th>${H0[0]}</th><th>${H0[1]}</th></tr></thead><tbody>${rows.map((p, i) => `<tr>${cell(p, i)}<td class="st${i && m && stepCell(rows[i - 1], p, m) ? "" : " none"}"><span>${i ? stepCell(rows[i - 1], p, m) : ""}</span></td></tr>`).join("")}</tbody></table>`;
+const stepCell = (a, b, m) => { if(!m || !a || !b) return ""; if(m === "++") m = "+"; const A = a.qy && !a.qy.about ? a.qy : null, B = b.qy && !b.qy.about ? b.qy : null; if(m === "+"){ const d = A && B ? GR.sub(B, A) : null, v = b.y - a.y; if(!isFinite(v)) return ""; const n = d ? GR.qH(d.n < 0n ? GR.neg(d) : d, S.a.f) : GR.round(Math.abs(v)); return `${(d ? d.n < 0n : v < 0) ? MINUS : "+"} ${n}`; } if(!a.y || !isFinite(b.y / a.y)) return ""; const q = A && B ? GR.div(B, A) : null; return "× " + (q ? GR.qH(q, S.a.f) : GR.round(b.y / a.y).replace("-", MINUS)); };
+/* the change from one step to the next, beside the row they meet at */
+const stepOf = (a, b) => { if(!a || !b || !isFinite(a.y) || !isFinite(b.y)) return null; const ok = [a, b].every(p => p.qy && !p.qy.about); return { q:ok ? GR.sub(b.qy, a.qy) : null, v:b.y - a.y }; };
+const chCell = (a, b, c) => { const s = stepOf(a, b), t = stepOf(b, c); if(!s || !t) return ""; const d = s.q && t.q ? GR.sub(t.q, s.q) : null, v = t.v - s.v, n = d ? GR.qH(d.n < 0n ? GR.neg(d) : d, S.a.f) : GR.round(Math.abs(v)); return `${(d ? d.n < 0n : v < 0) ? MINUS : "+"} ${n}`; };
+const gridH = (H0, rows, m, cell) => `<table><thead><tr><th>${H0[0]}</th><th>${H0[1]}</th></tr></thead><tbody>${rows.map((p, i) => `<tr>${cell(p, i)}<td class="st${i && m && stepCell(rows[i - 1], p, m) ? "" : " none"}"><span>${i ? stepCell(rows[i - 1], p, m) : ""}</span></td>${m === "++" ? `<td class="ch"><span>${i ? chCell(rows[i - 1], p, rows[i + 1]) : ""}</span></td>` : ""}</tr>`).join("")}</tbody></table>`;
 const heads = () => ["xn", "yn"].map(k => { const n = S.a[k] || k[0]; return n.length === 1 ? GR.it(n) : `<span style="font-family:var(--uiFont);font-size:.8rem;font-weight:800">${esc(n)}</span>`; });
-const modeB = m => `${chip("stp", "+ step", m === "+")}${chip("stt", "× step", m === "×")}`;
+const modeB = m => `${chip("stp", "+ step", m === "+" || m === "++")}${chip("stt", "× step", m === "×")}${chip("stc", "Change in the step", m === "++")}`;
 const eqT = (r, z) => gridH(heads(), tableOf(r, z.g), r.o.tb.m, p => `<td class="n">${GR.qH(p.qx, S.a.f)}</td><td class="n">${!p.qy ? "–" : p.qy.about ? "≈ " + GR.round(p.y).replace("-", MINUS) : (GR.isAbout(p.qy) ? "" : "") + GR.qH(p.qy, S.a.f)}</td>`);
 function eqTable(r, z){ const t = r.o.tb; return `<div class="tbl"><div class="ctl">start at <input class="num" data-t="f" value="${mn(t.f)}" aria-label="First x">go up by <input class="num" data-t="s" value="${mn(t.s)}" aria-label="Step in x"></div><div class="chips" style="padding:0 0 7px">${modeB(t.m)}${chip("less", MINUS + " row", null, 'aria-label="One row fewer"')}${chip("more", "+ row", null, 'aria-label="One row more"')}</div><div class="tb">${eqT(r, z)}</div></div>`; }
 const fillT = (r, z, sub) => { const b = sub.querySelector(".tb"); if(b) b.innerHTML = eqT(r, z); };
 /* a table the student fills */
 function ownTable(r){ const d = r.o.d, P = R[r.i].p, m = r.o.m, me = r.i === sel; const L = [...d.map((x, i) => P[i]), null];
   return `<div class="tbl">${gridH(heads(), L, m, (p, i) => [0, 1].map(k => `<td class="n"><input data-y="${k}" data-n="${i}" value="${mn(d[i] ? d[i][k] : "")}" aria-label="${k ? "y" : "x"}, row ${i + 1}" autocomplete="off" ${keysOn ? 'inputmode="none"' : ""}></td>`).join(""))}</div>${me ? `<div class="chips">${chip("j", "Join the points", r.o.j)}${modeB(m)}</div>` : ""}`; }
-function paintSteps(r, sub){ const P = [...R[r.i].p, null], c = sub.querySelectorAll("td.st"); if(c.length !== P.length){ const a = document.activeElement, n = a.dataset.n, y = a.dataset.y, p = a.selectionStart; sub.innerHTML = ownTable(r); const q = sub.querySelector(`input[data-n="${n}"][data-y="${y}"]`); if(q){ q.focus(); q.setSelectionRange(p, p); } return; } c.forEach((td, i) => { const t = i ? stepCell(P[i - 1], P[i], r.o.m) : ""; td.classList.toggle("none", !t); td.firstChild.innerHTML = t; }); }
+function paintSteps(r, sub){ const P = [...R[r.i].p, null], c = sub.querySelectorAll("td.st"); if(c.length !== P.length){ const a = document.activeElement, n = a.dataset.n, y = a.dataset.y, p = a.selectionStart; sub.innerHTML = ownTable(r); const q = sub.querySelector(`input[data-n="${n}"][data-y="${y}"]`); if(q){ q.focus(); q.setSelectionRange(p, p); } return; } c.forEach((td, i) => { const t = i ? stepCell(P[i - 1], P[i], r.o.m) : ""; td.classList.toggle("none", !t); td.firstChild.innerHTML = t; }); sub.querySelectorAll("td.ch").forEach((td, i) => { td.firstChild.innerHTML = i ? chCell(P[i - 1], P[i], P[i + 1]) : ""; }); }
 
 /* ---------- keeping everything in step ---------- */
 let typing = false;
@@ -137,7 +141,7 @@ function act(a, r, b){
   if(a === "hide"){ if(!["graph", "pt", "seg", "tab"].includes(z.k)) return; r.h = r.h ? 0 : 1; if(probe && probe.i === r.i) probe = null; }
   else if(a === "menu"){ rowMenu(r, b); return; } else if(a === "sliders"){ makeSliders(r); return; } else if(a === "play"){ play(r); return; } else if(a === "fit"){ fit(); return; }
   else if(a === "tb") tog(o, "tb", { f:"0", s:"1", n:6, m:"+" }); else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
-  else if(a === "stp" || a === "stt"){ const m = a === "stp" ? "+" : "×", t = o.tb || o; t.m = t.m === m ? "" : m; if(t === o && !t.m) delete o.m; }
+  else if(a === "stp" || a === "stt" || a === "stc"){ const m = { stp:"+", stt:"×", stc:"++" }[a], t = o.tb || o; t.m = a === "stc" ? (t.m === "++" ? "+" : "++") : a === "stp" && t.m === "++" || t.m === m ? "" : m; if(t === o && !t.m) delete o.m; }
   else if(a === "more") o.tb.n = Math.min(30, o.tb.n + 1); else if(a === "less") o.tb.n = Math.max(2, o.tb.n - 1); else tog(o, a);
   changed(r); const e = rEl(r.i); if(e) e.scrollIntoView({ block:"nearest" });
 }

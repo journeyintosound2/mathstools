@@ -623,9 +623,22 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-unit-circle-graphs.html",
     "/online-quizzes/stage-5/measurement-space/trigonometry/trig-d-mixed.html"
   ],
-  "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": [],
-  "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [],
-  "/interactive-tools/stage-4/statistics-probability/build-the-graph/": [],
+  "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/": [
+    "/worksheet-creators/stage-4/statistics-probability/classifying-and-drawing-data.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-kind-of-data.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/whats-typical/": [],
+  "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [
+    "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/build-the-graph/": [
+    "/worksheet-creators/stage-4/statistics-probability/classifying-and-drawing-data.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html",
+    "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
+  ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]
