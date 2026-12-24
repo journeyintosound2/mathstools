@@ -4660,6 +4660,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["gradient formula", "midpoint formula", "distance formula", "coordinate geometry formulas", "x1 y1 x2 y2", "subscripts", "which formula", "swap the points", "number plane", "stage 5", "path"]
     },
     {
+      title: "Any Point, Any Form: Equations of Lines",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/any-point-any-form/",
+      ideas: ["forms-of-a-line"],
+      note: "A photo of a candle taken part of the way through, and nobody says how tall it was at the start. What is the equation? The equation of a line from any point on it, from two points, and in general form: every way to spend exactly $24 on pies and drinks is a line, 3x + 2y = 24. Cover up a term to find an intercept. One line written three ways: which form is the quickest for the job? Then parallel, perpendicular or neither, from equations in any form, with the reason. Draw a line by clicking two easy points. Four levels, from Sweet to Spicy. Drag the points and every form changes with them. Type your own.",
+      tags: ["point-gradient form", "gradient-intercept form", "general form", "ax + by + c = 0", "y - y1 = m(x - x1)", "y = mx + c", "equation of a line", "equation from two points", "intercepts", "cover-up method", "change the form", "rearrange", "parallel lines", "perpendicular lines", "m1m2 = -1", "graph a line", "sketch", "find k", "coordinate geometry", "type your own", "stage 5", "path"]
+    },
+    {
       title: "Intervals on the Plane — Worksheet Creator (Spicy, with the formulas)",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K",
@@ -5083,6 +5091,30 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-FNC-P-01": [
+    {
+      title: "One In, One Out: Functions, Domain and Range",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-in-one-out/",
+      ideas: ["relations-functions"],
+      note: "Path outcome. Press the same button twice on two vending machines: one always gives the same snack and the other doesn't. That is the difference between a function and a relation that is not one. Five tabs. Two sets: arrows between people and things, words and numbers, or numbers from ordered pairs; two inputs can share an output; rub out an arrow, turn the arrows round, then draw your own. One line up: the vertical line test on lines, curves, circles, steps with open and filled ends, and points; a level line that meets the graph twice doesn't matter; keep part of a graph; then draw a graph by hand (is your initial a function?). f(x): a machine called f, from a rule, a table or a graph, with negative inputs and working backwards; f(x + 1) as an option. Shadows: domain and range as the shadows of a graph on the axes. In context: tickets, a garden fence, a ball, a battery and hiring a bike, where the story decides what can go in. Type your own pairs, points, rule or piece of a graph.",
+      tags: ["function", "functions", "relation", "relations", "ordered pairs", "mapping diagram", "arrow diagram", "one to one", "many to one", "one to many", "vertical line test", "function notation", "f(x)", "f of x", "substitution", "input", "output", "function machine", "domain", "range", "graph of a function", "discrete", "continuous", "circle", "predict first", "type your own", "draw your own", "functions and other graphs", "path", "stage 5"]
+    },
+    {
+      title: "Move the Graph: Transformations",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/move-the-graph/",
+      ideas: ["domain-range"],
+      note: "Path outcome. Two drones fly in a hall and draw their height-time graphs. One takes off from a stage 2 m high, y = f(x) + 2; one takes off 3 seconds later, y = f(x − 3); one is always twice as high, y = 2f(x); and one is in a video at double speed, y = f(2x). Outside the brackets changes the height; inside the brackets changes the input, so it goes the other way: each new point looks back to an old one. Five tabs: Higher, Later, Taller, Faster, and Which move? (match four graphs to four rules, one point and four moves, from words to a rule). Four levels: Sweet (drones), Mild (a shape with corners and no rule), Medium (x², |x|, 2ˣ, √x and 6/x), Spicy (find the missing number, then work backwards). What stays still, −f(x), and what happens to the domain and the range. Explore: drag any graph, draw one by hand and move it, match a pink graph, or send it to the grapher with a slider. f(−x) and two moves at once are a setting. Type your own rule or corners.",
+      tags: ["transformations", "transformation", "translation", "dilation", "reflection", "shift", "stretch", "squash", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "y = f(ax)", "y = -f(x)", "y = f(-x)", "function notation", "move a graph", "horizontal shift", "vertical shift", "horizontal stretch", "vertical stretch", "scale factor", "domain", "range", "parabola", "absolute value", "exponential", "square root", "hyperbola", "height time graph", "drone", "match graphs", "predict first", "type your own", "draw your own", "functions and other graphs", "path", "stage 5"]
+    },
+    {
+      title: "Shadows: Domain and Range",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4",
+      ideas: ["domain-range"],
+      note: "Path outcome. Opens on Shadows: light goes straight up and down onto the x-axis for the domain, and straight across onto the y-axis for the range. Pieces of graphs with open and filled ends, separate points, graphs that go on for ever (parabolas, lines, absolute value, exponentials, constants) and graphs where some numbers don't work (square roots, hyperbolas, half a circle). Predict from choices built round real mistakes: the heights of the two ends, what you can see on the screen, ≤ and < swapped, domain and range swapped. Explore: drag the ends along the graph, open or fill them, let the graph go on for ever, or match a range.",
+      tags: ["domain", "range", "allowable values", "possible values", "inequalities", "open circle", "closed circle", "all real x", "square root", "hyperbola", "parabola", "exponential", "absolute value", "semicircle", "shadow", "predict first", "type your own", "functions and other graphs", "path", "stage 5"]
+    },
     {
       title: "Functions and Other Graphs",
       kind: "Student quiz",

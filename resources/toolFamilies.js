@@ -52,6 +52,9 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/algebra/outbreak/?tab=2": [
     "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html"
   ],
+  "/interactive-tools/stage-5/algebra/one-in-one-out/": [],
+  "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4": [],
+  "/interactive-tools/stage-5/algebra/move-the-graph/": [],
   "/interactive-tools/stage-5/algebra/growing-steps/": [
     "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
     "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",

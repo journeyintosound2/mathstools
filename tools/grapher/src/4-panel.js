@@ -7,7 +7,7 @@ const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "y = x^2", "y = 2^x", "y = 12/x",
 
 function rebuild(){
   list.innerHTML = ""; S.r.forEach(r => list.appendChild(build(r)));
-  if(!S.r.length && !S.k){ const d = document.createElement("div"); d.className = "start"; d.innerHTML = `<h2>Type an equation, or start with one of these</h2><div class="chips">${STARTERS.map(s => `<button class="chip" type="button" data-s="${s}"><span>${GR.rowH(GR.read(s))}</span></button>`).join("")}<button class="chip u" type="button" data-s="table">A table</button></div>`; list.prepend(d); }
+  if(!S.r.length && !S.k){ const d = document.createElement("div"); d.className = "start"; d.innerHTML = `<h2>Type an equation, or start with one of these</h2><div class="chips">${STARTERS.map(s => `<button class="chip" type="button" data-s="${s}"><span>${GR.rowH(GR.read(s))}</span></button>`).join("")}<button class="chip u" type="button" data-s="table">A table</button><button class="chip u" type="button" data-s="moves">Move a graph</button></div>`; list.prepend(d); }
   if(!S.r.length || S.r[S.r.length - 1].s || S.r[S.r.length - 1].t !== "e"){ const n = document.createElement("div"); n.className = "row new"; n.innerHTML = `<span class="dot none"><i></i></span><div class="eq"><input type="text" data-new="1" placeholder="${S.r.length ? "" : "y = "}" aria-label="New equation, point or slider" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${keysOn ? 'inputmode="none"' : ""}></div>`; list.appendChild(n); }
 }
 function build(r){
@@ -40,11 +40,11 @@ function subH(r, z, on, h){
   if(z.k === "pt" && me) s += `<div class="chips">${chip("nc", "Coordinates", !r.o.nc)}</div>`;
   if(z.k === "seg"){ if(me) s += `<div class="chips">${chip("rr", "Rise and run", r.o.rr)}${chip("md", "Midpoint", r.o.md)}${chip("le", "Length", r.o.le)}${chip("ln", "Line through them", r.o.ln)}</div>`; s += segSays(r, z); }
   if(z.k === "graph"){ const g = z.g, up = g.up, ln = g.t === "line";
-    if(me) s += `<div class="chips">${up ? "" : chip("tb", "Table", r.o.tb)}${up ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${ln ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+    if(me) s += `<div class="chips">${up ? "" : chip("tb", "Table", r.o.tb)}${up ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
     if(!r.h && !sees(g)) s += `<div class="msg soft">It’s off the screen. <button type="button" data-a="fit">Show me</button></div>`;
     if(r.o.lo || r.o.hi || me && r.o.rg) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
     if(r.o.tr && !up){ const t = triOf(r, g); if(t){ const m = t.rise ? GR.div(t.rise, t.run) : null, br = q => q.n < 0n ? `(${num(q)})` : num(q); s += `<div class="says">${g.t === "line" ? "" : "On average, "}<span class="cS">rise ÷ run</span> <span class="m">= ${numV(t.rise, t.rv)} ÷ ${br(t.run)} = ${m ? GR.qH(m, true) : numV(null, t.rv / val(t.run))}</span></div>`; } }
-    if(r.o.mv && ln) s += `<div class="says" style="font-size:.86rem;color:#475569">${up ? "Drag the circle on the graph sideways." : `Drag the <b style="color:#2563eb">blue</b> circle to move it up and down, the <b class="cS">orange</b> one to change how steep it is.`}</div>`;
+    if(r.o.mv && ln && !z.X) s += `<div class="says" style="font-size:.86rem;color:#475569">${up ? "Drag the circle on the graph sideways." : `Drag the <b style="color:#2563eb">blue</b> circle to move it up and down, the <b class="cS">orange</b> one to change how steep it is.`}</div>`;
     if(r.o.vx){ const p = GR.vertex(g); if(p) s += `<div class="says">vertex <span class="m">${pair(p)}</span>, the ${g.q[2].n > 0n ? "lowest" : "highest"} point<br>axis of symmetry <span class="m">${GR.it("x")} = ${numV(p.qx, p.x)}</span></div>`; }
     if(r.o.tb && !up) s += eqTable(r, z); }
   return s;
@@ -128,7 +128,7 @@ let press = null;
 list.addEventListener("pointerdown", e => { const x = e.target.closest(".tex"); if(x){ e.preventDefault(); focusRow(+x.closest(".row").dataset.i); press = { none:1 }; return; } const b = e.target.closest("[data-a]"), d = e.target.closest(".row"), s = e.target.closest("[data-s]"); press = { s:s && s.dataset.s, a:b && b.dataset.a, b, i:d && +d.dataset.i, x:e.clientX, y:e.clientY, inp:!!e.target.closest("input,textarea") }; });
 addEventListener("pointerup", e => { const p = press; press = null; if(!p || p.none || p.inp || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 14 || !list.contains(e.target) && !(p.a || p.s)) return; if(p.s) starter(p.s); else if(p.a){ const r = get(p.i), d = r && rEl(p.i); if(r) act(p.a, r, p.b.isConnected ? p.b : d.querySelector(`[data-a="${p.a}"]`)); } else if(p.i){ if(sel !== p.i && get(p.i)) select(p.i); } else if(p.i === 0 || e.target.closest(".new")) setTimeout(focusNew, 0); });
 addEventListener("pointercancel", () => { press = null; });
-const starter = s => { if(s === "table") newTable(); else { const r = addRow("e", s.replace("^2", "²")); sel = r.i; all(); saved(); } };
+const starter = s => { if(s === "table") newTable(); else if(s === "moves"){ const a = addRow("e", "f(x) = x²"); addRow("e", `y = f(x ${MINUS} b) + c`); [["b", 3], ["c", 1]].forEach(([n, v]) => { S.r.push(row("e", `${n} = ${v}`, { sl:slider(Q(v)) }, 0)); }); sel = a.i; all(); saved(); } else { const r = addRow("e", s.replace("^2", "²")); sel = r.i; all(); saved(); } };
 list.addEventListener("click", e => { if(e.detail) return;      // from the keyboard
   const s = e.target.closest("[data-s]"); if(s){ starter(s.dataset.s); return; }
   const b = e.target.closest("[data-a]"), d = e.target.closest(".row"); if(!d) return; const r = d.dataset.i && get(+d.dataset.i); if(!r){ if(!e.target.closest("input")) focusNew(); return; }

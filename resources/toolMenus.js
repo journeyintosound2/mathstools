@@ -94,6 +94,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
+  "functions": {
+    "name": "Functions and other graphs",
+    "tools": [
+      "/interactive-tools/stage-5/algebra/one-in-one-out/",
+      "/interactive-tools/stage-5/algebra/move-the-graph/"
+    ]
+  },
   "linear": {
     "name": "Linear and non-linear relationships",
     "tools": [
@@ -105,7 +112,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/add-or-multiply/",
       "/interactive-tools/stage-5/algebra/growing-steps/",
       "/interactive-tools/stage-5/algebra/outbreak/",
-      "/interactive-tools/stage-5/algebra/same-graph-different-story/"
+      "/interactive-tools/stage-5/algebra/same-graph-different-story/",
+      "/interactive-tools/stage-5/algebra/any-point-any-form/"
     ]
   },
   "area": {
@@ -249,6 +257,13 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/any-point-any-form/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      "/interactive-tools/stage-5/algebra/keep-it-true/",
+      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/same-graph-different-story/": {
     "related": [
       "/interactive-tools/stage-5/number/earning-money/",
@@ -263,6 +278,23 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-5/number/powers-ladder/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/move-the-graph/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/growing-steps/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/add-or-multiply/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/one-in-one-out/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-5/algebra/growing-steps/",
+      "/interactive-tools/stage-5/algebra/add-or-multiply/",
+      "/interactive-tools/stage-5/algebra/same-graph-different-story/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/"
     ]
   },
   "/interactive-tools/stage-5/algebra/growing-steps/": {
@@ -1256,6 +1288,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/any-point-any-form/": {
+    "label": "Any Point, Any Form: Equations of Lines",
+    "small": "From any point, from two points, general form, and parallel or perpendicular (Path)"
+  },
   "/interactive-tools/stage-5/algebra/same-graph-different-story/": {
     "label": "Same Graph, Different Story",
     "small": "Five relationships that turn up in every subject: what stays the same?"
@@ -1351,6 +1387,18 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/move-the-graph/": {
+    "label": "Move the Graph: Transformations",
+    "small": "y = f(x) + c, f(x − b), kf(x) and f(ax), from two drones to any graph"
+  },
+  "/interactive-tools/stage-5/algebra/one-in-one-out/": {
+    "label": "One In, One Out: Functions, Domain and Range",
+    "small": "Two sets, the vertical line test, f(x), domain and range as shadows, and in context"
+  },
+  "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4": {
+    "label": "Shadows: Domain and Range",
+    "small": "Opens on that tab: the shadows of a graph on the two axes, MA5-FNC-P-01"
   },
   "/interactive-tools/stage-5/algebra/growing-steps/": {
     "label": "Growing Steps: Quadratics and Parabolas",

@@ -32,7 +32,7 @@ let tT = 0; function toast(t){ document.querySelectorAll(".toast").forEach(x => 
 const page = () => (location.protocol === "file:" ? "https://millsmathstools.au/grapher/" : location.origin + location.pathname.replace(/index\.html$/, ""));
 const usable = () => S.r.filter(r => r.t === "e" && !r.h && R[r.i].k === "graph").map(r => solid(r));
 /* the equation with its sliders' numbers put in */
-function solid(r){ const z = R[r.i]; return z.g.t === "line" ? GR.lineT(z.g, true) : z.use.length ? sub1(r.s, z.use) : r.s; }
+function solid(r){ const z = R[r.i], t = z.X ? "y = " + GR.plain(z.X) : r.s; return z.g.t === "line" ? GR.lineT(z.g, true) : z.use.length ? sub1(t, z.use) : t; }
 const sub1 = (s, L) => s.replace(/sqrt|abs|pi|[a-zA-Z]/g, m => L.includes(m) ? `(${qtx(env[m])})` : m);
 const linkOf = kind => page() + "#g=" + toLink(kind === "task" ? { r:S.r.filter(r => r.t === "n"), w:S.w, a:S.a, k:{ t:usable(), n:tName } } : kind === "k" ? { r:S.r, w:S.w, a:S.a, k:S.k } : { r:S.r, w:S.w, a:S.a, k:null });
 let tName = "";

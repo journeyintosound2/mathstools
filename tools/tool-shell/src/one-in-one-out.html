@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>One In, One Out: Functions, Domain and Range | Mills Maths Tools</title>
+  <meta name="description" content="What makes a relation a function? Press a button on two vending machines, draw arrows between two sets, slide a vertical line across a graph or draw your own, put numbers into a machine called f, and see the domain and range as shadows on the axes. Then decide what makes sense in a real situation." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+    /* ================= One In, One Out (2026-12-24) ================= */
+    .cT{ color:var(--tealD, #0f766e); } .cUnk{ color:var(--unk); } .nb{ white-space:nowrap; } .cOut{ color:var(--step); } .tiles b.cStart{ color:var(--start); }
+    .chal{ border:1.5px solid #c4b5fd; background:#f5f3ff; color:#4c1d95; border-radius:.8em; padding:.42em .65em; font-weight:850; font-size:.94em; line-height:1.35; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .bigV{ font-weight:900; font-size:1.24em; line-height:1.2; color:var(--line); } .bigV.y{ color:var(--ans); } .bigV.n{ color:var(--unk); }
+    .eqLine{ font-family:var(--mathFont); font-weight:700; text-align:center; margin:.4em 0 .1em; font-size:1.02em; }
+    .ftab{ border-collapse:collapse; margin:.1em auto .3em; font-family:var(--mathFont); font-weight:700; font-size:.86em; } .ftab th, .ftab td{ border:1.5px solid #cbd5e1; padding:.26em .5em; text-align:center; min-width:1.5em; } .ftab th{ background:#f1f5f9; white-space:nowrap; } .ftab tr:first-child td{ color:var(--start); } .ftab tr:last-child td{ color:var(--step); } .ftab td.on{ background:#dcfce7; } .ftab td.off{ color:transparent; } .ftab tr td.bad{ color:var(--unk); font-family:var(--uiFont); font-size:.84em; }
+    .ovCard .ftab{ font-size:.96em; } .ftab.tr3 td{ min-width:2.6em; } .qTab .ftab{ font-size:1.12em; } .qTab .ftab th, .qTab .ftab td{ padding:.4em .75em; }
+    .dr{ display:grid; grid-template-columns:auto 1fr; gap:.3em .65em; align-items:baseline; margin:.45em 0 .1em; } .dr small{ font-weight:900; font-size:.8em; color:var(--muted); } .dr b{ font-size:1.02em; line-height:1.25; min-width:0; } .dr .nw{ white-space:normal; }
+    .ovBtns.rl{ gap:.35em; } .ovBtns.rl .ovChip{ padding:.34em .6em; font-size:.92em; }
+    .askL.two .ovChip{ padding-left:.4em; padding-right:.4em; } .vSay .eqn, .eqLine .nw, .ovCard .bigN.sm, .ovCard .bigN.sm .nw{ white-space:normal; }
+    .prs{ display:flex; flex-wrap:wrap; gap:.3em .8em; justify-content:center; }
+    .askL .ovChip .eqn, .ovRow .ovChip .eqn, .ovRow .ovChip{ white-space:normal; }
+    @media (max-width:700px){ .ovBtns.rl .ovChip{ padding:.3em .5em; font-size:.86em; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">One In, One Out</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="k1Row"><span>Questions</span>
+              <select id="k1Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="mach">Vending machines</option><option value="story">People and things</option><option value="num">Numbers</option></select></label>
+            <label class="selRow" id="k2Row"><span>Questions</span>
+              <select id="k2Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="yes">Functions</option><option value="no">Not functions</option><option value="bits">Points and steps</option></select></label>
+            <label class="selRow" id="k3Row"><span>Questions</span>
+              <select id="k3Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="rule">From a rule</option><option value="table">From a table</option><option value="graph">From a graph</option></select></label>
+            <label class="selRow" id="k4Row"><span>Questions</span>
+              <select id="k4Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="piece">A graph with two ends</option><option value="dots">Points</option><option value="whole">Graphs that go on</option><option value="gap">Some numbers don’t work</option></select></label>
+            <label class="selRow" id="k5Row"><span>Questions</span>
+              <select id="k5Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="tick">Tickets</option><option value="fence">A garden fence</option><option value="ball">A ball in the air</option><option value="batt">A battery</option><option value="hire">Hiring a bike</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="hardRow"><input type="checkbox" id="hardToggle"><span class="track"></span><span>Going further: f(x + 1)</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Two sets (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="5.500" cy="12" rx="3.500" ry="9" opacity=".55"/><ellipse cx="18.500" cy="12" rx="3.500" ry="9" opacity=".55"/><path d="M6 8l11 3M6 15l11-3.500"/><path d="M14.500 8.700l2.700 2.400-3 2"/></svg></span>
+              <span class="txt">Two sets<small>arrows and pairs</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="One line up (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2v20" stroke-dasharray="3 2.500"/><path d="M3 17c4 0 5-10 9-10s4 6 9 6"/><circle cx="13" cy="7.200" r="1.900" fill="currentColor"/></svg></span>
+              <span class="txt">One line up<small>vertical line test</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="f(x) (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.500"/><path d="M1.500 12H6M17.500 12H22M20 9.800l2.200 2.200L20 14.200"/><path d="M13.500 9.800c-2-.6-2 1-2.200 5.400M10 12h3" stroke-width="1.500"/></svg></span>
+              <span class="txt"><i class="lv">f</i>&hairsp;(<i class="lv">x</i>)<small>function notation</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Shadows (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15c2-9 7-11 12-10"/><path d="M4 21h18M3 20V2" opacity=".45"/><path d="M7 21h12" stroke-width="4"/><path d="M3 15V5" stroke-width="4"/></svg></span>
+              <span class="txt">Shadows<small>domain and range</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="In context (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><circle cx="8" cy="16" r="1.500" fill="currentColor"/><circle cx="12.500" cy="11.500" r="1.500" fill="currentColor"/><circle cx="17" cy="7" r="1.500" fill="currentColor"/></svg></span>
+              <span class="txt">In context<small>what makes sense?</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+/* the grapher's maths: it reads the rules */
+/*@INC grapher/src/1-maths.js@*/
+window.GRM = GR;
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/rule.js@*/
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.oneInOneOut.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Two sets", 2:"One line up", 3:"Function notation", 4:"Shadows", 5:"In context" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", pred:true, what:true, hard:false };
+  const TL = p => "../../../../interactive-tools/" + p + "/";
+  /* ---------------- tab 1: two sets and the arrows between them ----------------
+     w: "ok" a function, "two" an input with two arrows, "none" an input with no arrow */
+  const STORY = {
+    month:{ t:"Birthday months", s:"Four students", la:"Student", lb:"Month", A:["Ava", "Ben", "Kiri", "Sam"], B:["March", "May", "June", "October"], ar:[[0, 1], [1, 0], [2, 1], [3, 3]], w:"ok", say:"This relation joins each student to the month they were born in.", one:"student", out:"month" },
+    sport:{ t:"Who plays what?", s:"Four students", la:"Student", lb:"Sport", A:["Ava", "Ben", "Kiri", "Sam"], B:["netball", "soccer", "cricket"], ar:[[0, 0], [1, 1], [1, 2], [2, 0], [3, 1]], w:"two", say:"This relation joins each student to the sports they play.", one:"student", out:"sport" },
+    pets:{ t:"Pets", s:"Four students", la:"Student", lb:"Pet", A:["Ava", "Ben", "Kiri", "Sam"], B:["dog", "cat", "fish"], ar:[[0, 0], [1, 1], [2, 0]], w:"none", say:"This relation joins each student to the pet they have.", one:"student", out:"pet" },
+    letters:{ t:"How many letters?", s:"English", la:"Word", lb:"Letters", A:["sun", "cat", "moon", "tiger"], B:["3", "4", "5"], ar:[[0, 0], [1, 0], [2, 1], [3, 2]], w:"ok", say:"This relation joins each word to how many letters it has.", one:"word", out:"number" },
+    words:{ t:"Find me a word", s:"English", la:"Letters", lb:"Word", A:["3", "4", "5"], B:["sun", "cat", "moon", "tiger"], ar:[[0, 0], [0, 1], [1, 2], [2, 3]], w:"two", say:"This relation joins each number to the words with that many letters.", one:"number", out:"word" },
+    price:{ t:"At the canteen", s:"Made-up prices", la:"Item", lb:"Price", A:["pie", "juice", "apple", "milk"], B:["$1", "$3", "$5"], ar:[[0, 2], [1, 1], [2, 0], [3, 1]], w:"ok", say:"This relation joins each item to its price.", one:"item", out:"price" },
+    item:{ t:"What costs that?", s:"Made-up prices", la:"Price", lb:"Item", A:["$1", "$3", "$5"], B:["pie", "juice", "apple", "milk"], ar:[[0, 2], [1, 1], [1, 3], [2, 0]], w:"two", say:"This relation joins each price to the items you can buy for it.", one:"price", out:"item" }
+  };
+  /* machines: P always gives the same thing; Q doesn't */
+  const VEND = { btn:["A1", "A2", "A3", "A4"], it:["chips", "juice", "muesli bar"], P:[[0, 0], [1, 1], [2, 2], [3, 0]], Q:[[0, 0], [1, 1], [1, 0], [2, 2], [3, 1]] };
+  /* numbers: pairs (x, y), and what joins them */
+  const NUMR = [
+    { p:[[-2, 4], [-1, 1], [1, 1], [2, 4]], rule:"Square it" }, { p:[[0, 0], [1, -1], [1, 1], [4, -2], [4, 2]], rule:"Which numbers have this square?" }, { p:[[-1, -1], [0, 1], [1, 3], [2, 5]], rule:"Double it and add 1" },
+    { p:[[-3, 3], [0, 0], [2, 2], [3, 3]], rule:"How far is it from 0?" }, { p:[[-2, 3], [0, 3], [1, 3], [4, 3]], rule:"Always 3" }, { p:[[-2, 1], [0, 2], [2, -1], [2, 4], [3, 0]], rule:"" }, { p:[[-3, 2], [-1, 4], [1, 2], [3, -1]], rule:"" }, { p:[[-1, 3], [1, -2], [1, 3], [4, 1]], rule:"" }
+  ];
+  const wOf = R => { const n = R.A.map((_, i) => R.ar.filter(a => a[0] === i).length); return n.some(z => z > 1) ? "two" : n.some(z => z === 0) ? "none" : "ok"; };
+  /* pairs of numbers as two sets and arrows */
+  function relOf(p){ const A = [...new Set(p.map(q => q[0]))].sort((a, b) => a - b), B = [...new Set(p.map(q => q[1]))].sort((a, b) => a - b); return { A:A.map(nv), B:B.map(nv), Av:A, Bv:B, ar:p.map(q => [A.indexOf(q[0]), B.indexOf(q[1])]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), num:true, la:"x", lb:"y" }; }
+  const turnR = R => ({ A:R.B, B:R.A, Av:R.Bv, Bv:R.Av, ar:R.ar.map(a => [a[1], a[0]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), num:R.num, la:R.lb, lb:R.la });
+
+  const sg2 = (x, f) => { const v = f(x); return isFinite(v) ? [v] : []; };
+  const GB = {
+    par:{ fn:1, s:"x² − 4", x1:2, lv:[-3, [-1, 1]], win:[-5.4, 5.4, -5.2, 5.6], lab:[2.9, 3.4, "start"] },
+    line:{ fn:1, s:"2x − 1", x1:2, win:[-5, 5, -5, 5.4], lab:[2.2, 2, "start"] },
+    cub:{ fn:1, s:"(x³ − 7x)/3", x1:1, lv:[2, [-2, -1, 3]], win:[-5, 5, -5, 5], lab:null, nm:"a curve" },
+    vee:{ fn:1, s:"|x| − 2", x1:-3, lv:[1, [-3, 3]], win:[-6, 6, -3.4, 5.4], lab:[4, 1.4, "start"] },
+    flat:{ fn:1, s:"3", x1:2, win:[-5, 5, -2.4, 6], lab:[-4.5, 3.7, "start"], lvAll:true },
+    top:{ fn:1, s:"√(25 − x²)", a:-5, b:5, ea:"c", eb:"c", x1:3, lv:[4, [-3, 3]], win:[-6.6, 6.6, -2, 6.6], lab:null, nm:"the top half of a circle" },
+    hyp:{ fn:1, s:"6/x", br:0, x1:2, win:[-6.4, 6.4, -6, 6], lab:[3, 2.7, "start"], none:0 },
+    root:{ fn:1, s:"√x", a:0, ea:"c", x1:4, win:[-3, 10, -2.6, 5], lab:[6.4, 3.3, "end"], none:-2 },
+    dotF:{ fn:1, dots:[[-3, 1], [-1, 2], [1, 2], [2, -1], [4, 3]], x1:1, lv:[2, [-1, 1]], win:[-5, 5.6, -2.6, 4.8] },
+    step:{ fn:1, seg:[[-4, -1, -2, "c", "o"], [-1, 2, 1, "c", "o"], [2, 4, 3, "c", "c"]], x1:0, edge:2, win:[-5.4, 5.6, -3.4, 4.8] },
+    circ:{ eq:["x² + y²", "25"], pcs:[{ p:t => [5 * Math.cos(t), 5 * Math.sin(t)], a:0, b:2 * Math.PI, ring:true }], ysf:x => Math.abs(x) > 5 ? [] : [Math.sqrt(25 - x * x), -Math.sqrt(25 - x * x)], x1:3, bad:3, win:[-6.6, 6.6, -6.2, 6.2], lab:[4.1, 4.1, "start"], keep:["The top half", "The right half", "Now each x-value has only one y-value.", "In the right half, one is still at the top and one at the bottom."] },
+    side:{ eq:["x", "y²"], pcs:[YP(y => y * y, -WIDE / 10, WIDE / 10)], ysf:x => x < 0 ? [] : [Math.sqrt(x), -Math.sqrt(x)], x1:4, bad:4, win:[-1.8, 10, -3.8, 3.8], lab:[5.4, 2.9, "end"], keep:["The top half", "The part from x = 1 on", "Now each x-value has only one y-value.", "Every x-value there still has one at the top and one at the bottom."] },
+    sidv:{ eq:["x", "|y|"], pcs:[YP(y => Math.abs(y), -WIDE, 0), YP(y => Math.abs(y), 0, WIDE)], ysf:x => x < 0 ? [] : [x, -x], x1:3, bad:3, win:[-2, 7, -4.6, 4.6], lab:[2.4, 3.4, "end"], keep:["The top half", "The part from x = 1 on", "Now each x-value has only one y-value.", "Every x-value there still has one at the top and one at the bottom."] },
+    ess:{ nm:"a curve", pcs:[YP(y => (y * y * y - 4 * y) / 1.5, -3, 3)], x1:0, bad:0, ysf:x => { const R = []; let a = -3; for(let i = 1; i <= 1200; i++){ const b = -3 + i / 200, F = z => (z * z * z - 4 * z) / 1.5 - x, u = F(a), v = F(b); if(Math.abs(v) < 1e-9) R.push(r6(b)); else if(Math.abs(u) > 1e-9 && u * v < 0){ let l = a, h = b; for(let j = 0; j < 50; j++){ const m = (l + h) / 2; if(F(l) * F(m) <= 0) h = m; else l = m; } R.push(r6((l + h) / 2)); } a = b; } return R.sort((p, q) => q - p); }, win:[-6, 6, -4, 4], keep:["The piece from y = 2 up", "The bottom half", "Now each x-value has only one y-value.", "The bottom half still turns back on itself."] },
+    up:{ eq:["x", "2"], pcs:[YP(() => 2, -WIDE, WIDE)], ysf:x => Math.abs(x - 2) < 1e-9 ? "all" : [], x1:2, bad:2, win:[-4, 6, -4.4, 4.4], lab:[2.4, 3.3, "start"] },
+    dotN:{ dots:[[-3, 2], [-1, -1], [1, 1], [1, 3], [3, 2]], x1:1, bad:1, win:[-5, 5, -2.6, 4.8] },
+    stepB:{ seg:[[-4, -1, -2, "c", "c"], [-1, 2, 1, "c", "o"], [2, 4, 3, "c", "c"]], x1:0, bad:-1, edge:-1, win:[-5.4, 5.6, -3.4, 4.8] }
+  };
+  /* one graph, ready to draw and to test */
+  const GCH = new Map();
+  function gOf(id){
+    let g = GCH.get(id); if(g) return g; const b = GB[id]; g = Object.assign({ id, dots:null }, b);
+    if(b.s){ const r = RU(b.s); g.r = r; g.pcs = b.br != null ? [FP(b.s, -WIDE, b.br - 1e-6), FP(b.s, b.br + 1e-6, WIDE)] : [FP(b.s, b.a == null ? -WIDE : b.a, b.b == null ? WIDE : b.b, b.ea, b.eb)]; g.ys = x => (b.a != null && x < b.a - 1e-9 || b.b != null && x > b.b + 1e-9) ? [] : sg2(x, r.f); }
+    else if(b.seg){ g.pcs = b.seg.map(([a, c, y, ea, eb]) => ({ p:t => [t, y], a, b:c, ea, eb })); g.ys = x => b.seg.filter(([a, c, y, ea, eb]) => (x > a + 1e-9 || ea === "c" && Math.abs(x - a) < 1e-9) && (x < c - 1e-9 || eb === "c" && Math.abs(x - c) < 1e-9)).map(z => z[2]).sort((p, q) => q - p); }
+    else if(b.dots){ g.pcs = []; g.ys = x => b.dots.filter(d => Math.abs(d[0] - x) < 1e-9).map(d => d[1]).sort((p, q) => q - p); }
+    else g.ys = x => { const v = b.ysf(x); return v === "all" ? v : [...new Set(v.map(z => r6(z)))].map(z => z === 0 ? 0 : z); };
+    g.fn = !!b.fn; GCH.set(id, g); return g;
+  }
+  const K2 = { yes:["par", "line", "cub", "vee", "flat", "top", "hyp", "root"], no:["circ", "side", "sidv", "ess", "up"], bits:["dotF", "dotN", "step", "stepB"] };
+
+  /* ---------------- tab 3: rules, tables and graphs ----------------
+     c the first input, d the one to try: w two wrong answers and what each one did · b: f(x) = b[0], b[1] what x is, b[2] wrong answers · e: f(x + 1), and two wrong answers */
+  const B3 = [
+    { s:"2x + 1", c:3, d:-2, w:[[5, `That is ${EQ0("2 × 2 + 1")}. The input is ${MINUS}2, not 2.`], [-2, `That adds 1 first. Multiply first: ${EQ0(`2 × (${MINUS}2) = ${MINUS}4`)}.`]], b:[9, "4", [["19", "That is f(9). Here 9 is what came <b>out</b>."], ["5", "Undo it in the right order: take away 1, then halve."]]], e:["2x + 3", [["2x + 2", "That adds 1 to the output. The 1 has to go in with x."], ["3x + 1", "The input is x + 1, and all of it is multiplied by 2."]]] },
+    { s:"3x − 2", c:3, d:-1, w:[[1, `That is ${EQ0(`3 × 1 ${MINUS} 2`)}. The input is ${MINUS}1, not 1.`], [-9, `That takes away 2 first. Multiply first: ${EQ0(`3 × (${MINUS}1) = ${MINUS}3`)}.`]], b:[10, "4", [["28", "That is f(10). Here 10 is what came <b>out</b>."], ["36", "Undo it: add 2, then divide by 3."]]], e:["3x + 1", [["3x − 1", "That adds 1 to the output. The 1 has to go in with x."], ["4x − 2", "The input is x + 1, and all of it is multiplied by 3."]]] },
+    { s:"10 − x", c:3, d:-2, w:[[8, `That is ${EQ0(`10 ${MINUS} 2`)}. Taking away ${MINUS}2 is the same as adding 2.`], [-12, `Start at 10. Taking away ${MINUS}2 makes it bigger.`]], b:[4, "6", [["14", "Try it: 10 − 14 is −4, not 4."], ["−6", "Try it: 10 − (−6) is 16, not 4."]]], e:["9 − x", [["11 − x", "That adds 1 to the output. Take away all of x + 1."], ["10 − 2x", "The input is x + 1. Take away all of it: 10 − x − 1."]]] },
+    { s:"5 − 2x", c:1, d:-2, w:[[1, `That is ${EQ0(`5 ${MINUS} 4`)}. ${EQ0(`2 × (${MINUS}2) = ${MINUS}4`)}, and taking away ${MINUS}4 adds 4.`], [-6, `That works out ${EQ0(`5 ${MINUS} 2`)} first. Multiply first.`]], b:[1, "2", [["3", "That is f(1). Here 1 is what came <b>out</b>."], ["−2", "Try it: 5 − 2 × (−2) is 9, not 1."]]], e:["3 − 2x", [["6 − 2x", "That adds 1 to the output. The 1 has to go in with x."], ["5 − 3x", "The input is x + 1, and all of it is multiplied by 2."]]] },
+    { s:"x² − 3", c:3, d:-2, w:[[-7, `${EQ0(`(${MINUS}2)<sup>2</sup>`)} is ${EQ0(`(${MINUS}2) × (${MINUS}2) = 4`)}, not ${MINUS}4.`], [25, "That takes away 3 first. The square is on x only."]], b:[6, "3 and −3", [["Only 3", "3 works. Another number has a square of 9 as well."], ["33", "That is f(6). Here 6 is what came <b>out</b>."]]], e:["x² + 2x − 2", [["x² − 2", "That adds 1 to the output, or squares x and 1 on their own."], ["x² + x − 2", "(x + 1)<sup>2</sup> is (x + 1)(x + 1): it has 2x in the middle."]]] },
+    { s:"x² + 1", c:2, d:-3, w:[[-8, `${EQ0(`(${MINUS}3)<sup>2</sup>`)} is ${EQ0(`(${MINUS}3) × (${MINUS}3) = 9`)}, not ${MINUS}9.`], [4, "That adds 1 first. The square is on x only."]], b:[17, "4 and −4", [["Only 4", "4 works. Another number has a square of 16 as well."], ["290", "That is f(17). Here 17 is what came <b>out</b>."]]], e:["x² + 2x + 2", [["x² + 2", "That adds 1 to the output, or squares x and 1 on their own."], ["x² + x + 2", "(x + 1)<sup>2</sup> is (x + 1)(x + 1): it has 2x in the middle."]]] },
+    { s:"10 − x²", c:1, d:-2, w:[[14, `${EQ0(`(${MINUS}2)<sup>2</sup>`)} is 4, not ${MINUS}4. Take 4 away from 10.`], [12, `That is ${EQ0(`10 ${MINUS} (${MINUS}2)`)}. Square first.`]], b:[1, "3 and −3", [["Only 3", "3 works. Another number has a square of 9 as well."], ["9", "That is f(1). Here 1 is what came <b>out</b>."]]], e:["9 − 2x − x²", [["11 − x²", "That adds 1 to the output. The 1 has to go in with x."], ["9 − x²", "(x + 1)<sup>2</sup> is (x + 1)(x + 1): it has 2x in the middle."]]] },
+    { s:"x² + 2x", c:3, d:-2, w:[[8, `${EQ0(`2 × (${MINUS}2)`)} is ${MINUS}4, not 4.`], [-8, `${EQ0(`(${MINUS}2)<sup>2</sup>`)} is 4, not ${MINUS}4.`]], b:[8, "2 and −4", [["Only 2", "2 works. Try −4 as well: 16 − 8 = 8."], ["80", "That is f(8). Here 8 is what came <b>out</b>."]]], e:["x² + 4x + 3", [["x² + 2x + 1", "That adds 1 to the output. The 1 has to go in for both x’s."], ["x² + 2x + 3", "(x + 1)<sup>2</sup> has 2x in the middle, and 2(x + 1) has another 2x."]]] },
+    { s:"2^x", c:3, d:-1, w:[[-2, `That is ${EQ0(`2 × (${MINUS}1)`)}. Here ${MINUS}1 is the index.`], [-.5, `A negative index doesn’t make the answer negative: ${EQ0(`2<sup>${MINUS}1</sup> = 1 ÷ 2`)}.`]], b:[16, "4", [["8", "That is half of 16. Ask: 2 to what power is 16?"], ["32", "That is double 16. Ask: 2 to what power is 16?"]]], e:["2 × 2^x", [["2^x + 1", "That adds 1 to the output. Here the 1 goes into the index."], ["2^x + 2", "One more 2 is <b>multiplied</b>, not added."]]] },
+    { s:"12/x", c:3, d:-2, w:[[6, `Positive ÷ negative is negative.`], [-24, `That is ${EQ0(`12 × (${MINUS}2)`)}. The rule divides.`]], b:[2, "6", [["24", "Try it: 12 ÷ 24 is a half, not 2."], ["10", "Try it: 12 ÷ 10 is 1.2, not 2."]]], e:["12/(x + 1)", [["12/x + 1", "That adds 1 to the output. The 1 has to go in with x."], ["13/x", "The 1 is added to the input, under the line."]]] }
+  ];
+  const T3 = [ { ys:[6, 3, 2, 3, 6], x0:-1, rd:2, wr:[1, "That is the input that gives 2. Here 2 is what goes <b>in</b>."], w2:[2, "That is f(1). Find 2 in the top row."], bk:[2, "1"], bw:[["3", "That is f(2). Here 2 is what came <b>out</b>: look along the bottom row."], ["2", "2 is the output. Which input is above it?"]], sum:[0, 1] },
+    { ys:[4, 1, 0, 2, 5], x0:0, rd:2, wr:[3, "That is the input that gives 2. Here 2 is what goes <b>in</b>."], w2:[1, "That is f(1). Find 2 in the top row."], bk:[4, "0"], bw:[["5", "That is f(4). Here 4 is what came <b>out</b>: look along the bottom row."], ["4", "4 is the output. Which input is above it?"]], sum:[1, 3] },
+    { ys:[5, 2, 4, 1, 3], x0:0, rd:3, wr:[4, "That is the input that gives 3. Here 3 is what goes <b>in</b>."], w2:[2, "That is f(1). Find 3 in the top row."], bk:[2, "1"], bw:[["4", "That is f(2). Here 2 is what came <b>out</b>: look along the bottom row."], ["2", "2 is the output. Which input is above it?"]], sum:[1, 2] } ];
+  const G3 = [
+    { s:"x² − 2x − 3", rd:2, w:[[3, "Check which side of the axis it is on."], [-4, "That is the lowest point. Start at 2 on the x-axis."]], bk:[0, "−1 and 3", [["Only 3", "3 works. The graph crosses the axis somewhere else too."], ["−3", "That is f(0): where it crosses the y-axis."]]], win:[-3.4, 5.4, -5.2, 6.4] },
+    { s:"4 − x²", rd:1, w:[[1, "That is the input. How high is the graph there?"], [4, "That is the highest point. Start at 1 on the x-axis."]], bk:[0, "−2 and 2", [["Only 2", "2 works. The graph crosses the axis somewhere else too."], ["4", "That is f(0): where it crosses the y-axis."]]], win:[-4, 4, -5.4, 5.6] },
+    { s:"|x − 1| − 2", rd:4, w:[[-1, "Check which side of the axis it is on."], [4, "That is the input. How high is the graph there?"]], bk:[0, "−1 and 3", [["Only 3", "3 works. The graph crosses the axis somewhere else too."], ["−1", "−1 works. The graph crosses the axis somewhere else too."]]], win:[-4, 6, -3.4, 5] },
+    { s:"2^x", rd:2, w:[[1, "That is where 2 is the height. Start at 2 on the x-axis."], [2, "That is the input. How high is the graph there?"]], bk:[8, "3", [["256", "That is f(8). Here 8 is how <b>high</b> it is: start on the y-axis."], ["8", "8 is the output. Which input gives it?"]]], win:[-3.4, 5, -1.4, 9.4] }
+  ];
+
+  /* ---------------- tab 4: domain and range ----------------
+     a piece of a graph (its ends open or closed), dots, graphs that go on, and graphs with something missing */
+  const B4 = {
+    piece:[ { s:"x² − 4", a:-2, b:3, ea:"c", eb:"c", lo:0 }, { s:"x² − 4", a:-3, b:1, ea:"o", eb:"c", lo:0 }, { s:"5 − x²", a:-1, b:3, ea:"c", eb:"o", hi:0 }, { s:"2x − 1", a:-1, b:3, ea:"c", eb:"o" }, { s:"4 − x", a:-1, b:5, ea:"o", eb:"c" }, { s:"|x| − 2", a:-4, b:3, ea:"c", eb:"o", lo:0 }, { zig:[[-4, 1], [-1, 5], [2, -2], [5, 3]], ea:"c", eb:"c" }, { zig:[[-3, -1], [0, 4], [3, 1], [5, 2]], ea:"o", eb:"c" } ],
+    dots:[ { d:[[-2, 4], [0, 1], [1, 4], [3, -1]] }, { d:[[-3, 2], [-1, 2], [2, 2], [4, 5]] }, { d:[[-2, -1], [-1, 3], [1, 0], [2, 3], [4, 1]] } ],
+    whole:[
+      { s:"x² − 4", D:ALL, R:IV(-4, INF, 1), tr:[3, -3, 10], dw:[["see", "That is only the part you can see. The graph goes on for ever."], [IV(0, INF, 1), "You can square a negative number, so x can be less than 0 too."]], rw:[[ALL, `A square is never less than 0, so nothing is below ${MINUS}4.`], [IV(0, INF, 1), `Some of the graph is below the x-axis. How low does it go?`]], q:[-6, 0, `No: ${MINUS}4 is as low as it goes.`] },
+      { s:"5 − x²", D:ALL, R:IV(-INF, 5, 0, 1), tr:[2, -2, 10], dw:[["see", "That is only the part you can see. The graph goes on for ever."], [IV(-INF, 5, 0, 1), "That is about the heights. How far across does it go?"]], rw:[[ALL, "A square is never less than 0, so nothing is above 5."], [IV(5, INF, 1), "5 is the highest point. Everything else is below it."]], q:[-20, 1, `Yes: ${MINUS}20 is less than 5. The graph gets there at ${EQ0(`${LV("x")} = 5`)}.`] },
+      { s:"2x − 1", D:ALL, R:ALL, tr:[3, -3, 50], dw:[["see", "That is only the part you can see. The line goes on for ever."], [IV(0, INF, 1), "The line goes to the left of 0 as well."]], rw:[["see", "That is only the part you can see. The line goes on for ever."], [IV(-1, INF, 1), `${MINUS}1 is where it crosses the y-axis. The line goes lower than that.`]], q:[99, 1, `Yes: put in 50. ${EQ0(`2 × 50 ${MINUS} 1 = 99`)}.`] },
+      { s:"|x| − 2", D:ALL, R:IV(-2, INF, 1), tr:[3, -3, 40], dw:[["see", "That is only the part you can see. The graph goes on for ever."], [IV(0, INF, 1), "You can put in negative numbers too: |−3| = 3."]], rw:[[ALL, `|${LV("x")}| is never less than 0, so nothing is below ${MINUS}2.`], [IV(0, INF, 1), "Some of the graph is below the x-axis. How low does it go?"]], q:[-3, 0, `No: ${MINUS}2 is as low as it goes.`] },
+      { s:"2^x", D:ALL, R:IV(0, INF), tr:[3, 0, -3], dw:[[IV(0, INF), "The graph is above the axis, but it goes to the left of 0 as well."], ["see", "That is only the part you can see. The graph goes on for ever."]], rw:[[IV(0, INF, 1), "It gets as close to 0 as you like. It never gets there."], [ALL, "2 to any power is more than 0."]], q:[0, 0, "No: it gets closer and closer to 0, but never there."] },
+      { s:"3", D:ALL, R:SETV([3]), tr:[5, 0, -8], dw:[[SETV([3]), "3 is the output. Which inputs can you use?"], ["see", "That is only the part you can see. The line goes on for ever."]], rw:[[ALL, "Whatever goes in, what comes out?"], [IV(3, INF, 1), "It is never more than 3."]], q:[4, 0, "No: it gives 3 every time."] }
+    ],
+    gap:[
+      { s:"√x", a:0, ea:"c", D:IV(0, INF, 1), R:IV(0, INF, 1), tr:[4, 0, -4], dw:[[ALL, `Try ${MINUS}4. No real number has a square of ${MINUS}4.`], [IV(0, INF), "√0 is 0, so 0 is allowed."]], rw:[[ALL, "√ means the root that isn’t negative."], [IV(0, INF), "√0 is 0, so 0 does come out."]], q:[-2, 0, `No: √4 is 2, never ${MINUS}2.`], why:`No real number has a square of ${MINUS}4.` },
+      { s:"6/x", br:0, D:NOT(0), R:NOT(0), tr:[2, -2, 0], dw:[[ALL, "Try 0. You can’t divide by 0."], [IV(0, INF), `Negative numbers are fine: ${EQ0(`6 ÷ (${MINUS}2) = ${MINUS}3`)}.`]], rw:[[ALL, "6 divided by something is never 0."], [IV(0, INF), "Put in a negative number. What comes out?"]], q:[100, 1, `Yes: put in 0.06. ${EQ0("6 ÷ 0.06 = 100")}.`], why:"You can’t divide by 0." },
+      { s:"√(x − 2)", a:2, ea:"c", D:IV(2, INF, 1), R:IV(0, INF, 1), tr:[6, 2, 1], dw:[[IV(0, INF, 1), `Try 1: ${EQ0(`1 ${MINUS} 2 = ${MINUS}1`)}, and it has no real square root.`], [IV(-2, INF, 1), `Try 0: ${EQ0(`0 ${MINUS} 2 = ${MINUS}2`)}, and it has no real square root.`]], rw:[[IV(2, INF, 1), "At x = 2 the height is √0 = 0."], [ALL, "√ means the root that isn’t negative."]], q:[10, 1, `Yes: put in 102. ${EQ0("√100 = 10")}.`], why:`${EQ0(`1 ${MINUS} 2 = ${MINUS}1`)}, and no real number has a square of ${MINUS}1.` },
+      { s:"√(9 − x²)", a:-3, b:3, ea:"c", eb:"c", D:IV(-3, 3, 1, 1), R:IV(0, 3, 1, 1), tr:[0, -3, 4], dw:[[IV(-INF, 3, 0, 1), `Try ${MINUS}4: ${EQ0(`9 ${MINUS} 16 = ${MINUS}7`)}, and it has no real square root.`], [IV(0, 3, 1, 1), `Try ${MINUS}3: ${EQ0(`9 ${MINUS} 9 = 0`)}, and √0 is 0. Negative numbers are fine.`]], rw:[[IV(-3, 3, 1, 1), "√ means the root that isn’t negative, so nothing is below 0."], [IV(0, INF, 1), "The highest point is at x = 0. How high is it?"]], q:[4, 0, "No: 3 is as high as it goes."], why:`${EQ0(`9 ${MINUS} 16 = ${MINUS}7`)}, and no real number has a square of ${MINUS}7.` }
+    ]
+  };
+  /* the domain and the range of a piece, worked out from its ends and its turning point */
+  function pieceDR(q){
+    if(q.d) return { D:SETV(q.d.map(p => p[0])), R:SETV(q.d.map(p => p[1])) };
+    const P = q.zig ? q.zig.map((p, i) => [p[0], p[1], i === 0 ? q.ea === "c" : i === q.zig.length - 1 ? q.eb === "c" : true]) : (() => { const f = RU(q.s).f, L = [[q.a, f(q.a), q.ea === "c"], [q.b, f(q.b), q.eb === "c"]], T = q.tp || (tpOf(q.s) == null ? [] : [tpOf(q.s)]); T.forEach(t => { if(t > q.a + 1e-9 && t < q.b - 1e-9) L.push([t, r6(f(t)), true]); }); return L; })();
+    const ys = P.map(p => p[1]), hi = Math.max(...ys), lo = Math.min(...ys), has = v => P.some(p => Math.abs(p[1] - v) < 1e-9 && p[2]), a = q.zig ? q.zig[0][0] : q.a, b = q.zig ? q.zig[q.zig.length - 1][0] : q.b;
+    return { D:IV(a, b, q.ea === "c", q.eb === "c"), R:lo === hi ? SETV([lo]) : IV(lo, hi, has(lo), has(hi)) };
+  }
+  /* where a graph turns (null: it doesn't) */
+  const TPS = { "x² − 4":0, "5 − x²":0, "|x| − 2":0 }, tpOf = s => TPS[s] == null ? null : TPS[s];
+
+  /* ---------------- tab 5: a story decides what is allowed ---------------- */
+  const HIRE = t => t <= 0 ? NaN : 5 * Math.ceil(r6(t));
+  const B5 = {
+    tick:{ t:"Tickets for the school play", s:"Made-up prices", f:"C", x:"n", r:"12n", rule:"12x", say:"Tickets cost $12 each. You can buy up to 6.", note:`${LV("C")} is the cost, and ${LV("n")} is the number of tickets.`, D:SETV([1, 2, 3, 4, 5, 6]), R:SETV([12, 24, 36, 48, 60, 72]), dots:[1, 2, 3, 4, 5, 6], ux:"tickets", uy:"$", at:4, mean:["4 tickets cost $48.", "48 tickets cost $4.", "Each ticket costs $48."], mw:["The number in the brackets goes <b>in</b>: it is the number of tickets.", "4 tickets cost $48 altogether. Each one is $12."], win:[0, 7.4, 0, 84], xl:1, yl:12, xt:"Tickets", yt:"Cost ($)", out:[2.5, 30, "You can’t buy 2½ tickets.", "2½ tickets cost $30.", "The rule is wrong."],
+      dq:`Which numbers can ${LV("n")} be?`, dw:[[IV(0, 6, 1, 1), "That includes 2½. You can’t buy half a ticket."], [ALL, "You can’t buy −3 tickets, or 1000."]], rw:[[IV(12, 72, 1, 1), "That includes $20. No number of tickets costs $20."], [SETV([1, 2, 3, 4, 5, 6]), "Those are the numbers of tickets. What are the costs?"]], bk:[60, "5", [["720", "That is 12 × 60. Here $60 is the <b>cost</b>."], ["48", "Which number of tickets costs $60?"]]] },
+    fence:{ t:"A garden with 20 m of fence", s:"Design and technology", f:"A", x:"w", rule:"x(10 − x)", say:`A rectangular garden has 20 m of fence round it. One side is ${LV("w")} metres, so the side next to it is ${EQ0(`10 ${MINUS} ${LV("w")}`)} metres.`, note:`${LV("A")} is the area in square metres.`, D:IV(0, 10), R:IV(0, 25, 0, 1), ux:"m", uy:"m²", at:3, mean:["A garden 3 m wide has an area of 21 m².", "A garden 21 m wide has an area of 3 m².", "3 gardens have an area of 21 m²."], mw:["The number in the brackets goes <b>in</b>: it is the width.", "There is one garden. 3 is its width in metres."], win:[0, 12.9, 0, 29], xl:1, yl:5, xt:"Width (m)", yt:"Area (m²)", out:[12, -24, "There isn’t enough fence for 12 m.", "The garden has an area of −24 m².", "The rule is wrong."],
+      dq:"Which widths are allowed?", dw:[[IV(0, 10, 1, 1), "With a width of 0 or 10 there is no garden."], [IV(0, 20), "Two sides of 12 m would already use 24 m of fence."]], rw:[[IV(0, 10), "Those are the widths. How big can the area be?"], [IV(0, 25), `At ${EQ0(`${LV("w")} = 5`)} the area is 5 × 5 = 25, so 25 does come out.`]], bk:[16, "2 and 8", [["Only 2", "2 works: 2 × 8 = 16. Turn that garden round."], ["−96", "That is A(16). Here 16 is the <b>area</b>."]]] },
+    ball:{ t:"Straight up", s:"Science", f:"h", x:"t", rule:"20x − 5x²", say:"A ball is thrown straight up. It lands after 4 seconds.", note:`${LV("h")} is about how high it is, in metres, after ${LV("t")} seconds.`, D:IV(0, 4, 1, 1), R:IV(0, 20, 1, 1), ux:"s", uy:"m", at:1, mean:["After 1 second it is 15 m up.", "After 15 seconds it is 1 m up.", "It goes up 15 m every second."], mw:["The number in the brackets goes <b>in</b>: it is the time.", "In the next second it goes up only 5 m: h(2) = 20."], win:[0, 5.6, 0, 23], xl:1, yl:5, xt:"Time (s)", yt:"Height (m)", out:[5, -25, "The ball has already landed.", "The ball is 25 m under the ground.", "The rule is wrong."],
+      dq:"Which times are allowed?", dw:[[IV(0, INF, 1), "It lands after 4 seconds. After that the rule doesn’t fit."], [IV(0, 20, 1, 1), "20 is a height. How long is the ball in the air?"]], rw:[[IV(0, 4, 1, 1), "Those are the times. How high does it go?"], [IV(0, 15, 1, 1), "It is higher than 15 m at 2 seconds."]], bk:[15, "1 and 3", [["Only 1", "1 works, on the way up. It comes down again."], ["−825", "That is h(15). Here 15 is the <b>height</b>."]]] },
+    batt:{ t:"How long will it last?", s:"Technology: made-up numbers", f:"B", x:"t", rule:"80 − 8x", say:"A tablet is at 80%. It uses 8% every hour.", note:`${LV("B")} is how much battery is left, and ${LV("t")} is the time in hours.`, D:IV(0, 10, 1, 1), R:IV(0, 80, 1, 1), ux:"h", uy:"%", at:5, mean:["After 5 hours it is at 40%.", "After 40 hours it is at 5%.", "It uses 40% every hour."], mw:["The number in the brackets goes <b>in</b>: it is the time.", "It uses 8% every hour. After 5 hours it has 40% left."], win:[0, 12.9, 0, 109], xl:1, yl:20, xt:"Time (hours)", yt:"Battery (%)", out:[12, -16, "The battery is already empty.", "The battery is at −16%.", "The rule is wrong."],
+      dq:"Which times are allowed?", dw:[[IV(0, INF, 1), "What does the rule say after 11 hours?"], [IV(0, 80, 1, 1), "80 is a percentage. How many hours does it last?"]], rw:[[IV(0, 10, 1, 1), "Those are the times. How full can it be?"], [IV(0, 100, 1, 1), "It starts at 80%, and it only goes down."]], bk:[16, "8", [["−48", "That is B(16). Here 16 is the <b>battery</b> left."], ["12", `Take 8${LV("t")} away from 80 to leave 16. How much is taken away?`]]] },
+    hire:{ t:"Hire a bike", s:"Made-up prices", f:"C", x:"t", rule:"", say:"Hiring a bike costs $5 for each hour or part of an hour. You can have it for up to 4 hours.", note:`${LV("C")} is the cost, and ${LV("t")} is the time in hours.`, D:IV(0, 4, 0, 1), R:SETV([5, 10, 15, 20]), seg:[[0, 1, 5, "o", "c"], [1, 2, 10, "o", "c"], [2, 3, 15, "o", "c"], [3, 4, 20, "o", "c"]], ux:"h", uy:"$", at:2.5, mean:["2½ hours cost $15.", "15 hours cost $2.50.", "Each hour costs $15."], mw:["The number in the brackets goes <b>in</b>: it is the time.", "Each hour, or part of one, costs $5."], win:[0, 4.8, 0, 24], xl:1, yl:5, xt:"Time (hours)", yt:"Cost ($)", out:[1, 0, "$5: the filled end is at 5.", "$10: the open end is at 10.", "Both, so it isn’t a function."],
+      dq:"Which times are allowed?", dw:[[SETV([1, 2, 3, 4]), "You can have it for 2½ hours. You pay for 3."], [IV(0, INF), "4 hours is the longest."]], rw:[[IV(5, 20, 1, 1), "That includes $12. The cost goes up $5 at a time."], [IV(0, 4, 0, 1), "Those are the times. What can it cost?"]], bk:[10, "More than 1 hour, up to 2", [["Only 2 hours", "2 hours cost $10. So does 1½ hours."], ["50 hours", "That is 5 × 10. Here $10 is the <b>cost</b>."]]] }
+  };
+  Object.keys(B5).forEach(k => { const b = B5[k]; b.id = k; if(b.rule){ const r = RU(b.rule); b.ru = r; b.F = r.f; } else b.F = t => t > 0 && t <= 4 ? HIRE(t) : NaN; });
+
+  /* ---------------- a question for each tab ---------------- */
+  const E4 = { "x² − 4":[3, 4], "5 − x²":[3, 4], "2x − 1":[3, 4], "4 − x":[4, 5], "|x| − 2":[4, 5] };
+  function makeQ(t, set){
+    const w = set["k" + t], mix = a => w === "mix" ? pick(a) : w;
+    if(t === 1){ const K = mix(["mach", "story", "story", "num", "num"]); return K === "mach" ? { tab:1, kind:K } : K === "story" ? { tab:1, kind:K, id:pick(Object.keys(STORY)) } : { tab:1, kind:K, p:Math.random() < .6 ? pick(NUMR).p : randP() }; }
+    if(t === 2){ const K = mix(["yes", "no", "no", "bits"]); return { tab:2, kind:K, id:pick(K2[K]) }; }
+    if(t === 3){ const K = mix(["rule", "rule", "rule", "table", "graph"]); return { tab:3, kind:K, i:Math.floor(Math.random() * ({ rule:B3, table:T3, graph:G3 })[K].length) }; }
+    if(t === 4){ const K = mix(["piece", "piece", "dots", "whole", "gap"]); return { tab:4, kind:K, i:Math.floor(Math.random() * B4[K].length) }; }
+    return { tab:5, kind:mix(Object.keys(B5)) };
+  }
+  /* four or five made-up pairs, sometimes with one input used twice */
+  function randP(){ const n = pick([4, 4, 5]), X = shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, n).sort((a, b) => a - b), p = X.map(x => [x, rnd(-3, 5)]); if(Math.random() < .5){ const i = rnd(1, n - 1); p[i] = [p[i - 1][0], p[i - 1][1] + (p[i - 1][1] > 2 ? -1 : 1) * rnd(1, 3)]; } return p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); }
+  const DEFQ = { 1:() => ({ tab:1, kind:"mach" }), 2:() => ({ tab:2, kind:"no", id:"circ" }), 3:() => ({ tab:3, kind:"rule", i:0 }), 4:() => ({ tab:4, kind:"piece", i:0 }), 5:() => ({ tab:5, kind:"tick" }) };
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.id, q.i, q.p, q.s, q.a, q.b, q.ea, q.eb, q.c, q.d]);
+  function outcomeOf(q){
+    return q.tab <= 3 ? ["MA5-FNC-P-01", "Path (Advanced): define relations and functions, and use function notation", true] : ["MA5-FNC-P-01", "Path (Advanced): find the domain and range of a function and graph functions", true];
+  }
+  function derive(q){
+    if(q.tab === 1){ if(q.kind === "mach"){ const mk = ar => ({ A:VEND.btn, B:VEND.it, ar, la:"Button", lb:"Snack" }); return { P:mk(VEND.P), Q:mk(VEND.Q) }; } const M = q.kind === "story" ? STORY[q.id] : relOf(q.p); return { M, w:wOf(M), T:turnR(M) }; }
+    if(q.tab === 2) return { g:q.own ? ownG(q) : gOf(q.id) };
+    if(q.tab === 3){
+      if(q.kind === "table"){ const b = T3[q.i]; return { b, xs:b.ys.map((_, i) => b.x0 + i), ys:b.ys }; }
+      if(q.kind === "graph") return { b:G3[q.i], r:RU(G3[q.i].s) };
+      const b = q.own ? ownB3(q) : B3[q.i]; return { b, r:RU(b.s) };
+    }
+    if(q.tab === 4){ const b = q.own ? q : B4[q.kind][q.i], dr = b.D ? { D:b.D, R:b.R } : pieceDR(b); return Object.assign({ b, r:b.s ? RU(b.s) : null }, dr); }
+    return { b:B5[q.kind] };
+  }
+  /* a rule of your own: two wrong answers that a slip would give */
+  function ownB3(q){ const f = RU(q.s).f, v = f(q.d), w = [], put = (x, why) => { if(isFinite(x) && Math.abs(x) < 1e6 && nv(x) !== nv(v) && !w.some(z => nv(z[0]) === nv(x))) w.push([x, why]); }; put(f(-q.d), `That is what you get from ${nv(-q.d)}. The input is ${nv(q.d)}.`); put(-v, "Check the sign."); put(f(q.d + 1), `That is what you get from ${nv(q.d + 1)}. The input is ${nv(q.d)}.`); put(v + 1, "Work it out again, one part at a time."); put(v - 1, "Work it out again, one part at a time."); return { s:q.s, c:q.c, d:q.d, w:w.slice(0, 2), own:true }; }
+  /* a graph of your own on tab 2: points, or a rule */
+  function ownG(q){
+    if(q.p){ const X = q.p.map(p => p[0]), Y = q.p.map(p => p[1]), two = X.find((x, i) => X.indexOf(x) !== i), g = { id:"own", dots:q.p, pcs:[], fn:two == null, x1:two == null ? X[Math.floor(X.length / 2)] : X.find(x => x !== two) == null ? two : X.find(x => x !== two), bad:two, win:[Math.min(...X, 0) - 1.6, Math.max(...X, 0) + 1.6, Math.min(...Y, 0) - 1.6, Math.max(...Y, 0) + 1.6], ys:x => q.p.filter(d => Math.abs(d[0] - x) < 1e-9).map(d => d[1]).sort((a, b) => b - a) }; const lv = Y.find((y, i) => Y.indexOf(y) !== i); if(g.fn && lv != null){ const L = X.filter((_, i) => Y[i] === lv).sort((a, b) => a - b); if(L.length < 4) g.lv = [lv, L]; } return g; }
+    const r = RU(q.s), ok = x => { const y = r.f(x); return isFinite(y) && Math.abs(y) < 40; }, V = [-4, -3, -2, -1, 0, 1, 2, 3, 4].filter(ok), x1 = [1, 2, 3, -1, -2, 0].find(ok), Y = V.map(r.f).filter(y => Math.abs(y) <= 9).concat([0, r.f(x1)]), lo = Math.min(...Y), hi = Math.max(...Y); return { id:"own", fn:true, s:q.s, r, dots:null, pcs:[FP(q.s, -WIDE, WIDE)], x1, win:[-5, 5, Math.min(lo - 1, -2), Math.max(hi + 1, 3)], ys:x => sg2(x, r.f) };
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/bars.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/curve.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  /* questions whose answer moves in on the board */
+  const REVEAL = ["use", "same", "look", "fix", "turn", "plot", "one", "level", "none", "keep", "ends", "mean", "neg", "where", "back", "read", "zero", "add", "dom", "ran", "ex", "rng", "dm", "mn", "bk", "out"];
+  const O_ = x => `<b class="cOut">${x}</b>`, an = w => (/^[aeiou]/i.test(w) || /^x-/.test(w) ? "an " : "a ") + w, NW = n => ["no", "one", "two", "three", "four", "five", "six"][n] || vs(n);
+  function stepsFor(add0, q, R, set){
+    const hy = t => typeof t === "string" ? itx(t).replace(/\b([xy])-(axis|values?)/g, '<span class="nb">$1-$2</span>') : t;
+    const add = (id, t, tip, o) => { tip = hy(tip); if(o && typeof o.say === "string") o.say = hy(o.say); if(o && o.ask){ o.ask.q = hy(o.ask.q); o.ask.opts = o.ask.opts.map(z => [z[0], hy(z[1])].concat(z.slice(2))); Object.keys(o.ask.why || {}).forEach(w => { o.ask.why[w] = hy(o.ask.why[w]); }); if(o.ask.opts.length > 2 && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); } add0(id, t, tip, o); };
+    [null, { mach:stepsMach, story:stepsRel, num:stepsRel }[q.kind], stepsLine, { rule:stepsRule, table:stepsTable, graph:stepsRead }[q.kind], { piece:stepsShad, dots:stepsShad, whole:stepsAll, gap:stepsAll }[q.kind], stepsReal][q.tab](add, q, R, set);
+  }
+  /* the pair to read first: one where the order matters */
+  const p0I = P => Math.max(0, P.findIndex(p => p[0] !== p[1])), vdt = (id, words, ok) => { const v = S.votes[id]; return v == null ? "" : ` You said ${words[v]}${v === ok ? ", and that is right." : ". Look again."}`; };
+  const yn = (ok, y, n, Y, N) => ({ ok:ok ? "y" : "n", keep:true, opts:[["y", Y || "Yes"], ["n", N || "No"]], why:{ y, n } });
+  const DEFN = `A <b>function</b> is a relation that gives each input <b>exactly one</b> output.`;
+
+  /* ---------------- tab 1: two sets, and arrows between them ---------------- */
+  /* what is there to say about a relation: an input with two or more arrows, one with none, an output that is shared, one that isn’t used */
+  function relInfo(M){ const from = M.A.map((_, i) => M.ar.filter(a => a[0] === i)), to = M.B.map((_, j) => M.ar.filter(a => a[1] === j)); return { from, to, two:from.findIndex(c => c.length > 1), none:from.findIndex(c => !c.length), sh:to.findIndex(c => c.length > 1), un:to.findIndex(c => !c.length) }; }
+  const outs = (M, I, i) => listAnd(I.from[i].map(a => M.B[a[1]])), ins = (M, I, j) => listAnd(I.to[j].map(a => M.A[a[0]]));
+  function lookAsk(M, w, N){
+    const I = relInfo(M), { one, out } = N, share = I.sh >= 0 && [`No: ${ins(M, I, I.sh)} ${I.to[I.sh].length > 2 ? "all" : "both"} go to ${M.B[I.sh]}`, `That is fine: inputs can share an output. ${w === "ok" ? `Each ${one} still has exactly one ${out}.` : w === "two" ? `Count the arrows that start at ${M.A[I.two]}.` : `Look at ${M.A[I.none]}.`}`]; let a, W = [];
+    if(w === "ok"){ a = [`Yes: each ${one} has exactly one ${out}`, `Yes. Exactly one arrow starts at each ${one}.${I.sh >= 0 ? ` ${ins(M, I, I.sh)} share an output, and that is allowed.` : ""}`]; if(share) W.push(share); if(I.un >= 0) W.push([`No: nothing goes to ${M.B[I.un]}`, `That is fine: not every output has to be used. Each ${one} still has exactly one ${out}.`]); W.push([`No: ${an(one)} has two ${out}s`, `Count the arrows that start at each ${one}. There is only one each time.`], [`No: the arrows cross`, `Arrows can cross. Count how many start at each ${one}.`]); }
+    else if(w === "two"){ const n = I.from[I.two].length; a = [`No: ${N.num ? `${x_} = ${M.A[I.two]}` : M.A[I.two]} has ${NW(n)} ${out}s`, `Right: ${NW(n)} arrows start at ${M.A[I.two]}. It goes to ${outs(M, I, I.two)}.`]; W.push([`Yes: every ${one} has ${an(out)}`, `A function needs <b>exactly</b> one. ${M.A[I.two]} has ${NW(n)}: ${outs(M, I, I.two)}.`]); W.push(share || [`Yes: only one arrow goes to each ${out}`, `Count where the arrows <b>start</b>. ${cap(NW(n))} of them start at ${M.A[I.two]}.`]); }
+    else { a = [`No: ${M.A[I.none]} has no ${out}`, `Right: no arrow starts at ${M.A[I.none]}. Put ${M.A[I.none]} in, and nothing comes out.`]; W.push([`Yes: no ${one} has two ${out}s`, `A function needs <b>exactly</b> one. ${M.A[I.none]} has none.`]); W.push(share || [`Yes: every ${out} is used`, `Look at where the arrows <b>start</b>. None of them starts at ${M.A[I.none]}.`]); }
+    return { q:"Is this relation a function?", ok:"a", opts:[["a", a[0]], ["b", W[0][0]], ["c", W[1][0]]], why:{ a:a[1], b:W[0][1], c:W[1][1] }, ms:1300 };
+  }
+  function turnAsk(T, N){
+    const w = wOf(T), I = relInfo(T), y = w === "ok" ? `Yes: exactly one arrow starts at each ${N.out} now.` : w === "two" ? `${cap(T.A[I.two])} goes to ${outs(T, I, I.two)} now. That is more than one.` : `${cap(T.A[I.none])} has no arrow now, so nothing comes out.`;
+    return Object.assign({ q:`Now ${an(N.out)} goes in and ${an(N.one)} comes out. Is this a function?`, ms:1500 }, yn(w === "ok", y, w === "ok" ? `Count the arrows that start at each ${N.out}. There is exactly one.` : `Right. ${y}`));
+  }
+  function stepsMach(add, q, R, set){
+    add("press", "Press A2 twice", "Press the same button on both machines. Then press it again.", { dur:5200, lin:.05 });
+    add("use", "Which one would you use?", "Look at what you got each time you pressed A2.", { ask:{ q:"Which machine would you use?", ok:"p", keep:true, opts:[["p", "Machine P"], ["q", "Machine Q"]], why:{ p:"With P you know what you will get. The same button always gives the same snack.", q:"You might like a surprise! But you can’t say what A2 will give you." } } });
+    add("arrows", "Draw it with arrows", "Each arrow joins a button to a snack it can give.", { dur:3400, lin:.06, say:`The button goes ${I_("in")}.<br>The snack comes ${O_("out")}.`, w:[SENT("A <b>relation</b> joins the things in one set to the things in another set.")] });
+    add("def", "What is a function?", "Machine P is a function. On machine Q, two arrows start at A2, so machine Q is not a function.", { dur:1200, say:`A function gives each input exactly one output.`, w:[SENT(DEFN)] });
+    add("same", "Two buttons, one snack", "Look at A1 and A4 on machine P.", { dur:900, ask:Object.assign({ q:"A1 and A4 both give chips. Is machine P still a function?" }, yn(true, "Yes: press A4 and you always get chips. Two inputs can share an output.", "Start at the button. Press A4 and you always get chips: exactly one output.")), w:[SENT("Two inputs <b>can</b> share an output.", { gate:"same" })] });
+    if(set.what) add("turn", "Turn the arrows round", "Someone shows you their snack from machine P. Which button did they press?", { ask:turnAsk(turnR(R.P), { one:"button", out:"snack" }), w:[SENT("Turn a function round, and it may not be a function any more.", { gate:"turn" })] });
+    add("live", "Explore", "Drag from a button to a snack to draw an arrow. Click an arrow to rub it out.", { dur:900, side:setsCard, sideKey:"live" });
+  }
+  function stepsRel(add, q, R, set){
+    const M = R.M, w = R.w, num = q.kind === "num", N = num ? { one:"x-value", out:"y-value", num } : STORY[q.id], I = relInfo(M), p0 = num ? q.p[p0I(q.p)] : null;
+    const rec = () => recTable(M.ar.map(a => [0, 0, M.A[a[0]], M.B[a[1]]]), { hx:num ? `${x_} (in)` : M.la, hy:num ? `${y_} (out)` : M.lb, upto:doneS("arrows") || S.step > IDX.arrows ? null : Math.floor(M.ar.length * S.pr + .02) });
+    if(num) add("pair", "Read an ordered pair", `The order matters: ${PTn(p0)} and ${PTn([p0[1], p0[0]])} are different.`, { ask:{ q:`What does ${PTn(p0)} say?`, ok:"a", opts:[["a", `${nv(p0[0])} goes in, ${nv(p0[1])} comes out`], ["b", `${nv(p0[1])} goes in, ${nv(p0[0])} comes out`], ["c", `${nv(p0[0])} and ${nv(p0[1])} both go in`]], why:{ a:`Yes. The first number is ${x_}, the input. The second is ${y_}, the output.`, b:"The first number is the input. Read it from left to right.", c:"It is a pair: one input and its output." } } });
+    add("arrows", "Draw the arrows", num ? "Each pair is one arrow, from the first number to the second." : `${N.say}`, { dur:700 * M.ar.length + 700, lin:.05, say:num ? `${I_("in")} on the left,<br>${O_("out")} on the right` : "", w:[{ h:rec, tab:true, live:true }, SENT(num ? "A <b>relation</b> is a set of ordered pairs." : "A <b>relation</b> joins the things in one set to the things in another set.")] });
+    add("look", "Is it a function?", `Count the arrows that start at each ${N.one}.`, { ask:lookAsk(M, w, N), w:[SENT(DEFN, { gate:"look" })] });
+    if(set.what && w !== "ok") add("fix", "Make it a function", w === "two" ? "Rub out one arrow." : "Change one thing.", { ask:fixAsk(M, w, N, I) });
+    if(num) add("plot", "The pairs as points", `Each arrow is a point: the input goes across, and the output goes up.`, { dur:2200, ask:{ q:"One input has two outputs. What would you see on the graph?", ok:"a", opts:[["a", "One point above the other"], ["b", "Two points side by side"], ["c", "A point on an axis"]], why:{ a:`Yes: the same ${x_}, but two heights.${w === "two" ? ` Look at ${x_} = ${M.A[I.two]}.` : ""}`, b:`Side by side is the same <b>height</b>. That is two inputs with the same output, which is allowed.`, c:`A point on an axis has a 0 in it. That is fine.` } }, w:[SENT(`Two points one above the other: ${y_} is <b>not</b> a function of ${x_}.`, { gate:"plot" })] });
+    if(set.what) add("turn", "Turn the arrows round", num ? `Swap the numbers in each pair: ${PTn(p0)} becomes ${PTn([p0[1], p0[0]])}.` : `Go from the ${N.out} back to the ${N.one}.`, { ask:turnAsk(R.T, N) });
+    add("live", "Explore", num ? "Drag from one number to another to draw an arrow. Click an arrow to rub it out." : "Drag from one set to the other to draw an arrow. Click an arrow to rub it out.", { dur:900, side:setsCard, sideKey:"live" });
+  }
+  const arT = (M, a) => `<span class="nb">${M.A[a[0]]} → ${M.B[a[1]]}</span>`;
+  function fixAsk(M, w, N, I){
+    if(w === "two"){ const all = I.from.filter(c => c.length > 1).length > 1, T = I.from[I.two], O1 = M.ar.filter(a => I.from[a[0]].length === 1); 
+      if(all) return { q:"How can you make it a function?", ok:"a", opts:[["a", "Keep only one arrow from each input"], ["b", "Draw more arrows"], ["c", "Turn one arrow round"]], why:{ a:"Yes. Then each input has exactly one output. (You can choose which arrow to keep.)", b:"Then even more inputs have two outputs.", c:"Then it doesn’t go from the first set to the second." }, ms:900 };
+      const b = O1[0], c = O1.length > 1 ? O1[O1.length - 1] : null; return { q:"Which arrow could you rub out?", ok:"a", opts:[["a", arT(M, T[T.length - 1])], ["b", arT(M, b)]].concat(c ? [["c", arT(M, c)]] : []), why:{ a:T.length > 2 ? "Yes, and one more. Then each input has exactly one output." : `Yes. Now each ${N.one} has exactly one ${N.out}. (Or you could rub out ${arT(M, T[0])}.)`, b:`Then ${M.A[b[0]]} has none, and ${M.A[I.two]} still has ${NW(T.length)}.`, c:c ? `Then ${M.A[c[0]]} has none, and ${M.A[I.two]} still has ${NW(T.length)}.` : "" }, ms:900 }; }
+    const s = I.sh >= 0 ? I.to[I.sh][I.to[I.sh].length - 1] : M.ar[0]; return { q:"How could you make it a function?", ok:"a", opts:[["a", `Take ${M.A[I.none]} out of the first set`], ["b", `Rub out ${arT(M, s)}`], ["c", I.un >= 0 ? `Take ${M.B[I.un]} out of the second set` : "Turn the arrows round"]], why:{ a:`Yes. Now everything in the first set has exactly one arrow. (Or you could give ${M.A[I.none]} ${an(N.out)}.)`, b:`Then ${M.A[s[0]]} has none as well.`, c:I.un >= 0 ? `An output that isn’t used is fine. ${M.A[I.none]} still has no arrow.` : `${M.A[I.none]} still has no arrow.` }, ms:900 };
+  }
+
+  /* ---------------- tab 2: the vertical line test ---------------- */
+  const eqG = g => g.eq ? EQ0(g.eq.map(s => s === "x² + y²" ? `${SQ(x_)} + ${SQ(y_)}` : s === "y²" ? SQ(y_) : s === "|y|" ? `|${y_}|` : s === "x" ? x_ : s).join(" = ")) : g.s ? EQ0(`${y_} = ${exH(g.r.a)}`) : "";
+  const ysW = ys => ys === "all" ? "every number" : ys.length ? ys.map(v => nv(v)).join(ys.length > 2 ? ", " : " or ") : "none";
+  function stepsLine(add, q, R, set){
+    const g = R.g, x1 = g.x1, Y = g.ys(x1), n = Y === "all" ? 9 : Y.length, P = { y:"yes", n:"no" }, v = g.fn ? "y" : "n", W = ["None", "One", "Two", "Three", "Too many to count"], w = i => i === 9 ? W[4] : W[i], dots = !!g.dots, tw = Y === "all" ? "" : Y.map(z => PTn([x1, z])).join(" and ");
+    if(set.pred) add("pred", "What do you think?", `Each ${x_} is an input. Each ${y_} is an output.`, { ask:{ q:`Is ${y_} a function of ${x_}?`, hold:true, keep:true, ok:v, opts:[["y", "Yes"], ["n", "No"]] } });
+    const cand = n === 9 ? [9, 1, 0] : n === 1 ? [1, 2, 0] : n === 2 ? [2, 1, 3] : n === 3 ? [3, 1, 2] : [n, 1, 2];
+    add("one", "Try one input", `A vertical line joins all the places where ${x_} = ${nv(x1)}.`, { dur:900, ask:{ q:`How many points on the graph have ${x_} = ${nv(x1)}?`, ok:"a", opts:cand.map((c, i) => ["abc"[i], w(c)]).sort((p, z) => W.indexOf(p[1]) - W.indexOf(z[1])), keep:true, why:Object.fromEntries(cand.map((c, i) => ["abc"[i], i === 0 ? (n === 9 ? `Yes: every point on the line has ${x_} = 2, and ${y_} can be any number.` : `Yes: ${tw}.`) : n === 9 ? "The whole line is there. Every point on it counts." : c > n ? `Go straight up and down from ${nv(x1)}. Only count where the line meets the graph.` : `Go <b>up</b> from the axis and <b>down</b> as well.`])) }, w:[{ h:`${x_} = ${nv(x1)}: ${y_} ${Y === "all" ? "can be any number" : `= ${ysW(Y)}`}`, gate:"one" }] });
+    if(g.edge != null){ const E = g.ys(g.edge), two = E.length > 1; add("ends", "Look at the ends", "A filled circle is on the graph. An open circle is not.", { dur:900, ask:{ q:`How many points have ${x_} = ${nv(g.edge)}?`, ok:two ? "b" : "a", keep:true, opts:[["a", "One"], ["b", "Two"]], why:{ a:two ? `Both circles are filled, so both points are on the graph.` : `Yes: only the filled circle, at ${PTn([g.edge, E[0]])}.`, b:two ? `Yes: both circles are filled, at ${E.map(z => PTn([g.edge, z])).join(" and ")}.` : `One circle is open. That point is not on the graph.` } }, w:[{ h:`${x_} = ${nv(g.edge)}: ${y_} = ${ysW(E)}`, gate:"ends" }] }); }
+    const bad = g.fn ? 0 : g.ys(g.bad), fin = g.fn ? `One input,<br>never two outputs` : `One input,<br>${bad === "all" ? "too many outputs to count" : `${NW(bad.length)} outputs`}`;
+    add("sweep", "Slide the line across", `Everywhere the line goes is one input. Count the points it meets.`, { dur:g.fn ? 5200 : 3400, lin:.04, say:() => S.step > IDX.sweep || doneS("sweep") ? fin + (G.wide && S.votes.pred != null ? `<br><small>${vdt("pred", P, v).trim()}</small>` : "") : `Does the line ever<br>meet the graph twice?`, w:[{ h:g.fn ? `${y_} <b class="cG">is</b> a function of ${x_}` : `${y_} is <b class="cM">not</b> a function of ${x_}`, ans:true, end:true }] });
+    add("test", "The vertical line test", `One vertical line is one input. If it meets the graph twice, that input has two outputs.`, { say:`If <b>any</b> vertical line meets the graph more than once, it is not a function.`, w:[SENT("<b>Vertical line test:</b> no vertical line can meet the graph of a function more than once.")] });
+    if(set.what){
+      if(g.lv) add("level", "What about a level line?", `This line is ${EQ0(`${y_} = ${nv(g.lv[0])}`)}.`, { dur:900, ask:Object.assign({ q:`A level line meets the graph ${g.lv[1].length === 2 ? "twice" : "three times"}. Is it still a function?` }, yn(true, `Yes: ${listAnd(g.lv[1].map(nv))} ${g.lv[1].length > 2 ? "all" : "both"} give ${nv(g.lv[0])}. Inputs can share an output.`, `A level line is one <b>output</b>. Inputs can share an output: ${listAnd(g.lv[1].map(nv))} ${g.lv[1].length > 2 ? "all" : "both"} give ${nv(g.lv[0])}.`)) });
+      if(g.lvAll) add("level", "Always 3", "Put in 1, or 2, or −4.", { dur:900, ask:Object.assign({ q:"Every input gives 3. Is it still a function?" }, yn(true, "Yes: each input has exactly one output. It just happens to be 3 every time.", "Put in any number. Exactly one number comes out: 3.")) });
+      if(g.none != null) add("none", "No output?", `The line at ${x_} = ${nv(g.none)} doesn’t meet the graph.`, { dur:900, ask:{ q:"Is it still a function?", ok:"a", opts:[["a", `Yes: ${nv(g.none)} is not one of its inputs`], ["b", `No: ${nv(g.none)} has no output`]], keep:true, why:{ a:g.br != null ? "Yes: you can’t divide by 0, so 0 can’t go in. Every number that <b>can</b> go in has exactly one output." : `Yes: ${nv(g.none)} has no square root here, so it can’t go in. Every number that <b>can</b> go in has exactly one output.`, b:`Then ${nv(g.none)} is not an input at all. Every number that <b>can</b> go in has exactly one output.` } }, w:[SENT("The numbers that can go in are the <b>domain</b>. See Shadows.", { gate:"none" })] });
+      if(g.keep) add("keep", "Keep part of it", "Rub out some of the graph, so that no vertical line meets it twice.", { dur:900, ask:{ q:"Which part is the graph of a function?", ok:"a", opts:[["a", g.keep[0]], ["b", g.keep[1]]], why:{ a:`Yes. ${g.keep[2]}`, b:g.keep[3] } } });
+    }
+    add("live", "Explore", "Drag the line. Then draw a graph of your own: is your first initial a function?", { dur:900, side:lineCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: f of x ---------------- */
+  const evH = (r, v) => { const s = exH(r.a, { v }), n = nv(r.f(v)); return s.replace(/<[^>]+>/g, "") === n ? n : `${s}`; };
+  const bkH = (r, v, xs) => [{ h:EQ0(`${exH(r.a)} = ${nv(v)}, so ${x_} = ${GR(xs)}`), gate:"back" }];
+  function stepsRule(add, q, R, set){
+    const { b, r } = R, c = b.c, d = b.d, F = v => nv(r.f(v)), rl = ruH(r), rows = () => { const L = [[c, r.f(c)]]; if(told("neg")) L.push([d, r.f(d)]); return L; };
+    add("mean", `What is ${fx("f", c)}?`, `${rl}. We say “f of x”.`, { ask:{ q:`What does ${fx("f", nv(c))} mean?`, ok:"a", opts:[["a", `What comes out when ${nv(c)} goes in`], ["b", `${f_} × ${nv(c)}`], ["c", `What goes in when ${nv(c)} comes out`]], why:{ a:`Yes. ${f_} is the name of the function, and ${nv(c)} is the input.`, b:`These brackets don’t mean times. ${f_} is a name, not a number.`, c:`The number in the brackets goes <b>in</b>.` } }, w:[{ h:rl }, SENT(`${fx("f", x_)} is the output when ${x_} goes in.`, { gate:"mean" })] });
+    add("sub", `Put in ${nv(c)}`, `Write ${nv(c)} in place of ${x_}${(exH(r.a).match(/class="lv"/g) || []).length > 1 ? ", every time" : ""}.`, { dur:3600, lin:.05, say:`${I_(nv(c))} goes in<br>place of ${x_}`, w:[{ h:subH(r, c) }, { h:fv("f", c, `<b class="cG">${F(c)}</b>`), end:true }] });
+    const near = b.w || [];
+    add("neg", "A negative input", `Put brackets round the negative number.`, { dur:900, ask:{ q:`What is ${fx("f", nv(d))}?`, ok:"a", opts:[["a", F(d)], ["b", nv(near[0][0])], ["c", nv(near[1][0])]], why:{ a:`Yes: ${evH(r, d)} = ${F(d)}.`.replace(/^Yes: (.*)\.$/, (m, t) => `Yes: ${EQ0(t)}.`), b:near[0][1], c:near[1][1] }, ms:2200 }, w:[{ h:EQ0(`${fx("f", nv(d))} = ${exH(r.a, { v:d })} = <b class="cG">${F(d)}</b>`), gate:"neg" }] });
+    add("graph", "Every input, every output", `Put each input across and its output up. Then ${EQ0(`${y_} = ${fx("f", x_)}`)} is the graph.`, { dur:4200, lin:.05, say:`${EQ0(`${y_} = ${fx("f", x_)}`)}<br>The output is the height.` });
+    add("where", `Find ${fx("f", c)} on the graph`, "Look at the point you marked.", { ask:{ q:`Where can you see ${fx("f", nv(c))}?`, ok:"a", opts:[["a", `It is the height at ${x_} = ${nv(c)}`], ["b", `It is where the height is ${nv(c)}`], ["c", `It is how far across the point is`]], why:{ a:`Yes: go across to ${nv(c)}, then ${r.f(c) < 0 ? "down" : "up"} to the graph. The height is ${F(c)}.`, b:`${nv(c)} is the input, so start on the x-axis.`, c:`Across is the <b>input</b>. The output is the height.` }, ms:1700 } });
+    if(set.what && b.b) add("back", "Work backwards", `Now you know what came out.`, { ask:{ q:`${EQ0(`${fx("f", x_)} = ${nv(b.b[0])}`)}. What is ${x_}?`, ok:"a", opts:[["a", b.b[1]], ["b", b.b[2][0][0]], ["c", b.b[2][1][0]]], why:{ a:`Yes: ${b.b[1].split(" and ").map(t => fv("f", +t.replace(MINUS, "-"), nv(b.b[0]))).join(" and ")}.${/ and /.test(b.b[1]) ? " Two inputs can share an output." : ""}`, b:b.b[2][0][1], c:b.b[2][1][1] }, ms:1700 }, w:bkH(r, b.b[0], b.b[1]) });
+    if(set.hard && b.e) add("plus", `What is ${fx("f", `${x_} + 1`)}?`, `Put ${x_} + 1 in place of ${x_}, with brackets round it.`, { ask:{ q:`What is ${fx("f", `${x_} + 1`)}?`, ok:"a", opts:[["a", EQ0(exH(RU(b.e[0]).a))], ["b", EQ0(exH(RU(b.e[1][0][0]).a))], ["c", EQ0(exH(RU(b.e[1][1][0]).a))]], why:{ a:"Yes: all of x + 1 goes in.".replace("x + 1", `${x_} + 1`), b:b.e[1][0][1], c:b.e[1][1][1] } }, w:[{ h:EQ0(`${fx("f", `${x_} + 1`)} = ${exH(r.a, { x:"§" }).replace(/<i class="lv">§<\/i>/g, r.s === "12/x" ? `${x_} + 1` : r.s === "2^x" ? `${x_} + 1` : `(${x_} + 1)`)}`), gate:"plus" }, { h:EQ0(`= ${GR(exH(RU(b.e[0]).a))}`), gate:"plus" }] });
+    add("live", "Explore", "Drag the input. Watch what goes in and what comes out.", { dur:900, side:fCard, sideKey:"live" });
+  }
+  function stepsTable(add, q, R, set){
+    const { b, xs, ys } = R, f = x => ys[xs.indexOf(x)], T = () => tabF(xs, ys, S.step >= IDX.read && told("read") ? xs.indexOf(b.rd) : -1), [i, j] = b.sum, sv = f(i) + f(j), tr = f(i + j);
+    add("read", "Read the table", `The top row goes in. The bottom row comes out.`, { ask:{ q:`What is ${fx("f", nv(b.rd))}?`, ok:"a", opts:[["a", nv(f(b.rd))], ["b", nv(b.wr[0])], ["c", nv(b.w2[0])]], why:{ a:`Yes: find ${nv(b.rd)} in the top row. The number below it is ${nv(f(b.rd))}.`, b:b.wr[1], c:b.w2[1] } }, w:[{ h:() => T(), tab:true }, { h:fv("f", b.rd, GR(nv(f(b.rd)))), gate:"read" }] });
+    add("add", "Two outputs", "Find each output first. Then add.", { ask:{ q:`What is ${EQ0(`${fx("f", i)} + ${fx("f", j)}`)}?`, ok:"a", opts:[["a", nv(sv)], ["b", nv(tr)]].concat([["c", nv(i + j)]].filter(o => ![nv(sv), nv(tr)].includes(o[1]))), why:{ a:`Yes: ${EQ0(`${f(i)} + ${f(j)} = ${sv}`)}.`, b:`That is ${fx("f", i + j)}. Find ${fx("f", i)} and ${fx("f", j)} first, then add the <b>outputs</b>.`, c:"That adds the inputs. Find the outputs first." } }, w:[{ h:EQ0(`${fx("f", i)} + ${fx("f", j)} = ${f(i)} + ${f(j)} = ${GR(sv)}`), gate:"add" }] });
+    add("back", "Work backwards", "Now you know what came out.", { ask:{ q:`${EQ0(`${fx("f", x_)} = ${nv(b.bk[0])}`)}. What is ${x_}?`, ok:"a", opts:[["a", b.bk[1]], ["b", b.bw[0][0]], ["c", b.bw[1][0]]], why:{ a:`Yes: ${nv(b.bk[0])} is in the bottom row, under ${b.bk[1]}.`, b:b.bw[0][1], c:b.bw[1][1] } }, w:[{ h:EQ0(`${fx("f", x_)} = ${nv(b.bk[0])}, so ${x_} = ${GR(b.bk[1])}`), gate:"back" }] });
+    add("graph", "Plot it", `Each column is a point: the input goes across, and the output goes up.`, { dur:2600, lin:.05, say:`${EQ0(`${y_} = ${fx("f", x_)}`)}<br>The output is the height.` });
+    if(set.what){ const h = b.x0 === -1 ? .5 : 1.5, lo = f(Math.floor(h)), hi = f(Math.ceil(h)); add("half", "In between", "The table only has whole numbers.", { ask:{ q:`What is ${fx("f", nv(h))}?`, ok:"a", opts:[["a", "The table doesn’t say"], ["b", nv((lo + hi) / 2)], ["c", nv(lo)]], why:{ a:`Yes: the table gives five pairs, and that is all we know about ${f_}.`, b:`That is halfway between ${lo} and ${hi}. It could be right, but nothing here says the graph is straight.`, c:`That is ${fx("f", Math.floor(h))}.` } } }); }
+    add("live", "Explore", "Drag any point up or down. Is it always a function?", { dur:900, side:tabCard, sideKey:"live" });
+  }
+  const tabF = (xs, ys, on) => `<table class="ftab"><tr><th>${x_}</th>${xs.map((x, i) => `<td class="${i === on ? "on" : ""}">${nv(x)}</td>`).join("")}</tr><tr><th>${fx("f", x_)}</th>${ys.map((y, i) => `<td class="${i === on ? "on" : ""}">${nv(y)}</td>`).join("")}</tr></table>`;
+  function stepsRead(add, q, R, set){
+    const { b, r } = R, F = v => nv(r.f(v)), z = F(0);
+    add("read", "Read the graph", `The input goes across. The output is the height.`, { ask:{ q:`What is ${fx("f", nv(b.rd))}?`, ok:"a", opts:[["a", F(b.rd)], ["b", nv(b.w[0][0])], ["c", nv(b.w[1][0])]], why:{ a:`Yes: go across to ${nv(b.rd)}, then ${r.f(b.rd) < 0 ? "down" : "up"} to the graph.`, b:b.w[0][1], c:b.w[1][1] }, ms:1700 }, w:[{ h:fv("f", b.rd, GR(F(b.rd))), gate:"read" }] });
+    add("back", "Work backwards", `Now you know what came out. Start on the y-axis.`, { ask:{ q:`${EQ0(`${fx("f", x_)} = ${nv(b.bk[0])}`)}. What is ${x_}?`, ok:"a", opts:[["a", b.bk[1]], ["b", b.bk[2][0][0]], ["c", b.bk[2][1][0]]], why:{ a:`Yes: the height is ${nv(b.bk[0])} there.${/ and /.test(b.bk[1]) ? " Two inputs share that output." : ""}`, b:b.bk[2][0][1], c:b.bk[2][1][1] }, ms:1700 }, w:[{ h:EQ0(`${fx("f", x_)} = ${nv(b.bk[0])}`), gate:"back" }, { h:EQ0(`${x_} = ${GR(b.bk[1])}`), gate:"back" }] });
+    if(set.what) add("zero", `What is ${fx("f", 0)}?`, "The input is 0. Where is that on the x-axis?", { ask:{ q:`Where can you see ${fx("f", 0)}?`, ok:"a", opts:[["a", "Where the graph crosses the y-axis"], ["b", "Where the graph crosses the x-axis"], ["c", "At the lowest point"]].slice(0, r.s === "2^x" ? 2 : 3), why:{ a:`Yes: across 0, and the height is ${z}. So ${fv("f", 0, z)}.`, b:`There the <b>output</b> is 0. Here the input is 0.`, c:`The lowest point can be anywhere. Go across 0.` }, ms:1400 }, w:[{ h:fv("f", 0, GR(z)), gate:"zero" }] });
+    add("rule", "Check with the rule", `The rule for this graph is ${ruH(r)}.`, { dur:900, say:fv("f", b.rd, F(b.rd)) + " ✓", w:[{ h:ruH(r) }, { h:subH(r, b.rd) }, { h:fv("f", b.rd, `<b class="cG">${F(b.rd)}</b>`) }] });
+    add("live", "Explore", "Drag the input. Watch what goes in and what comes out.", { dur:900, side:fCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: domain and range, as shadows ---------------- */
+  const flipC = v => v.set || v.not != null ? v : IV(v.lo, v.hi, v.lo > -INF && !v.lc, v.hi < INF && !v.hc);
+  const okEnd = v => (v.lc ? `${nv(v.lo)} is in` : `${nv(v.lo)} is not in`) + ", and " + (v.hc ? `${nv(v.hi)} is in` : `${nv(v.hi)} is not`);
+  const endY = b => b.zig ? [b.zig[0][1], b.zig[b.zig.length - 1][1]] : [RU(b.s).f(b.a), RU(b.s).f(b.b)];
+  function stepsShad(add, q, R, set){
+    const b = R.b, D = R.D, V = R.R, dots = !!b.d, uniq = L => { const s = new Set(); return L.filter(o => !s.has(o[1]) && s.add(o[1])); }, mk = (ok, okW, W, x) => { const L = uniq([["a", ivH(ok, x), okW]].concat(W.filter(Boolean).map(z => ["", ivH(z[0], x), z[1]]))).slice(0, 3).map((o, i) => ["abc"[i], o[1], o[2]]); return { ok:"a", opts:L.map(o => [o[0], o[1]]), why:Object.fromEntries(L.map(o => [o[0], o[2]])) }; };
+    add("light", "Shine a light", dots ? "The light goes straight up and down. Each point makes a shadow on the x-axis." : "The light goes straight up and down. The shadow on the x-axis shows every input the graph uses.", { dur:3200, lin:.05, say:`The shadow is<br>the ${I_("domain")}`, w:[SENT(`The <b>domain</b> is all the inputs: every ${x_} you can use.`)] });
+    add("dom", "The domain", dots ? "Read the shadow." : "A filled circle is on the graph. An open circle is not.", { ask:Object.assign({ q:"What is the domain?" }, dots ? mk(D, "Yes: these are the only inputs.", [[IV(D.set[0], D.set[D.set.length - 1], 1, 1), `That includes every number in between. There is no point at ${x_} = ${nv(gapIn(D.set))}.`], [V, "Those are the heights. The domain is how far <b>across</b>."]], "x") : mk(D, `Yes: ${okEnd(D)}.`, [[flipC(D), `Look at the circles again. A filled circle means ≤, and an open circle means &lt;.`], [V, `That is how far <b>up and down</b> it goes. The domain is across.`]], "x")), w:[{ h:`Domain: ${ivH(D, "x")}`, gate:"dom" }] });
+    const [y0, y1] = dots ? [0, 0] : endY(b), lo = Math.min(y0, y1), hi = Math.max(y0, y1), eR = IV(lo, hi, y0 < y1 ? b.ea === "c" : b.eb === "c", y0 < y1 ? b.eb === "c" : b.ea === "c");
+    add("ran", "The range", dots ? "Now the light goes straight across, onto the y-axis." : "Now the light goes straight across. How low does the graph go? How high?", { ask:Object.assign({ q:"What is the range?", ms:3000 }, dots ? mk(V, "Yes: these are the only heights. Write each one once.", [[IV(V.set[0], V.set[V.set.length - 1], 1, 1), `That includes every number in between. No point has a height of ${nv(gapIn(V.set))}.`], [D, "Those are the inputs. The range is how far <b>up and down</b>."]], "y") : mk(V, V.set ? `Yes: ${nv(V.set[0])} is the only height.` : `Yes: ${okEnd(V)}.`, [ivKey(eR) !== ivKey(V) && lo !== hi ? [eR, `Those are the heights of the two ends. In between, the graph goes ${V.lo < lo ? "lower" : "higher"}${V.lo < lo && V.hi > hi ? " and higher" : ""}.`] : null, [flipC(V), "Look at the circles again. Which heights does the graph really have?"], [D, `Those are the inputs. The range is how far <b>up and down</b> it goes.`]], "y")), w:[SENT(`The <b>range</b> is all the outputs: every ${y_} you can get.`), { h:`Range: ${ivH(V, "y")}`, gate:"ran" }] });
+    if(set.what){
+      if(dots){ const rep = b.d.map(p => p[1]).find((y, i, a) => a.indexOf(y) !== i), n = b.d.filter(p => p[1] === rep).length; add("ex", "The same height", `${cap(NW(n))} of the points have a height of ${nv(rep)}.`, { ask:{ q:`How many times do you write ${nv(rep)} in the range?`, ok:"a", keep:true, opts:[["a", "Once"], ["b", n === 2 ? "Twice" : "Three times"]], why:{ a:`Yes: the range is a list of the outputs you can get. ${nv(rep)} is one of them.`, b:`The range says which outputs you can get, not how often.` } } }); }
+      else { const T = endFlip(b), A = pieceDR(T.b), cD = ivKey(A.D) !== ivKey(D), cR = ivKey(A.R) !== ivKey(V), y = T.y; add("ex", T.open ? "Open it up" : "Fill it in", `Look at the end at ${PTn([T.x, r6(y)])}.`, { ask:{ q:`Make that circle ${T.open ? "open" : "filled"}. What changes?`, ok:cR ? "a" : "b", keep:true, opts:[["b", "Only the domain"], ["c", "Only the range"], ["a", "The domain and the range"]], why:{ a:cR ? `Yes: ${T.open ? "now" : "now"} ${nv(T.x)} is ${T.open ? "not " : ""}in the domain, and ${nv(y)} is ${T.open ? "not " : ""}in the range.` : `The domain changes. But another part of the graph has a height of ${nv(y)}, so the range stays the same.`, b:cR ? `The domain changes. The range does too: no other point has a height of ${nv(y)}.` : `Yes: ${nv(T.x)} is ${T.open ? "not " : ""}in the domain now. Another part of the graph has a height of ${nv(y)}, so the range stays the same.`, c:`The circle is at ${x_} = ${nv(T.x)}. ${T.open ? `Now ${nv(T.x)} can’t go in` : `Now ${nv(T.x)} can go in`}, so the domain changes.` } } }); }
+    }
+    add("live", "Explore", dots ? "Drag the points. Watch both shadows." : "Drag the ends along the graph. Click an end to open it or fill it in.", { dur:900, side:shCard, sideKey:"live" });
+  }
+  const gapIn = s => { for(let i = 1; i < s.length; i++) if(s[i] - s[i - 1] > 1.5) return Math.round((s[i] + s[i - 1]) / 2) === s[i] ? s[i] - 1 : Math.round((s[i] + s[i - 1]) / 2); return (s[0] + s[1]) / 2; };
+  /* change one end: an open one is filled in, or else the right-hand one is opened */
+  function endFlip(b){ const w = b.ea === "o" ? "ea" : "eb", open = b[w] === "c", e = b.zig ? (w === "ea" ? b.zig[0] : b.zig[b.zig.length - 1]) : [w === "ea" ? b.a : b.b, endY(b)[w === "ea" ? 0 : 1]]; return { b:Object.assign({}, b, { [w]:open ? "o" : "c" }), w, open, x:e[0], y:e[1] }; }
+  function stepsAll(add, q, R, set){
+    const b = R.b, r = R.r, D = R.D, V = R.R, gap = q.kind === "gap", W = WIN4(b), see = i => i ? IV(Math.round(W.y0 + .6), Math.round(W.y1 - .6), 1, 1) : IV(Math.round(W.x0 + .6), Math.round(W.x1 - .6), 1, 1), op = (L, x, i) => L.map(([v, why]) => [ivH(v === "see" ? see(i) : v, x), why]), dw = op(b.dw, "x", 0), rw = op(b.rw, "y", 1);
+    const okD = gap ? { "√x":"Yes: 0 and every positive number.", "6/x":"Yes: every number except 0.", "√(x − 2)":`Yes: ${x_} ${MINUS} 2 can’t be less than 0.`, "√(9 − x²)":`Yes: ${EQ0(`9 ${MINUS} ${SQ(x_)}`)} can’t be less than 0.` }[b.s] : "Yes: every number works.", okR = V.set ? "Yes: 3 is the only output." : V.not != null ? "Yes: every number except 0." : V.lo === -INF && V.hi === INF ? "Yes: it goes up for ever and down for ever." : V.hi === INF ? `Yes: ${V.lc ? `${nv(V.lo)} is the lowest it goes` : `it gets close to ${nv(V.lo)} but never there`}, and it goes up for ever.` : V.lo === -INF ? `Yes: ${nv(V.hi)} is the highest it goes, and it goes down for ever.` : `Yes: the lowest is ${nv(V.lo)} and the highest is ${nv(V.hi)}.`;
+    const eq = EQ0(`${y_} = ${exH(r.a)}`);
+    add("try", gap ? "Try some inputs" : "What can go in?", gap ? `One of these doesn’t work. ${b.why}` : "Try a big number and a negative number. Can you find a number that doesn’t work?", { dur:3000, lin:.05, w:[{ h:() => tryT(b, r, doneS("try") || S.step > IDX.try ? 3 : Math.floor(S.pr * 3.4)), tab:true, live:true }] });
+    add("dom", "The domain", gap ? "Which numbers can go in?" : "The light goes straight up and down. The shadow on the x-axis shows every input." , { dur:900, ask:{ q:`What is the domain of ${eq}?`, ok:"a", ms:2400, opts:[["a", ivH(D, "x")], ["b", dw[0][0]], ["c", dw[1][0]]], why:{ a:okD, b:dw[0][1], c:dw[1][1] } }, w:[SENT(`The <b>domain</b> is all the inputs: every ${x_} you can use.`), { h:`Domain: ${ivH(D, "x")}`, gate:"dom" }] });
+    add("ran", "The range", "Now the light goes straight across. How low does the graph go? How high?", { ask:{ q:"What is the range?", ok:"a", ms:2800, opts:[["a", ivH(V, "y")], ["b", rw[0][0]], ["c", rw[1][0]]], why:{ a:okR, b:rw[0][1], c:rw[1][1] } }, w:[SENT(`The <b>range</b> is all the outputs: every ${y_} you can get.`), { h:`Range: ${ivH(V, "y")}`, gate:"ran" }] });
+    if(set.what){ const [v, yes, why] = b.q; add("ex", `Can it be ${nv(v)}?`, `Can ${y_} ever be ${nv(v)}?`, { ask:Object.assign({ q:`Is ${nv(v)} in the range?` }, yn(!!yes, yes ? why : why.replace(/^No: /, "").replace(/^./, c => c.toUpperCase()), yes ? why.replace(/^Yes: /, "").replace(/^./, c => c.toUpperCase()) : why.replace(/^No: /, "Right: "))) }); }
+    add("live", "Explore", "Drag the ends to cut out a piece. Drag an end off the side to let the graph go on for ever.", { dur:900, side:shCard, sideKey:"live" });
+  }
+  const tryT = (b, r, n) => `<table class="ftab tr3"><tr><th>${x_}</th>${b.tr.map((v, i) => `<td class="${i >= n ? "off" : ""}">${nv(v)}</td>`).join("")}</tr><tr><th>${y_}</th>${b.tr.map((v, i) => `<td class="${i >= n ? "off" : isFinite(r.f(v)) ? "" : "bad"}">${isFinite(r.f(v)) ? nv(r.f(v)) : "none"}</td>`).join("")}</tr></table>`;
+
+  /* ---------------- tab 5: a story decides what is allowed ---------------- */
+  const inU = (b, v) => ({ tick:`${nv(v)} ticket${v === 1 ? "" : "s"}`, fence:`${nv(v)} m wide`, ball:`${nv(v)} s`, batt:`${nv(v)} h`, hire:`${nv(v)} h` })[b.id], outU = (b, v) => b.uy === "$" ? money(v).replace("-", MINUS) : b.uy === "%" ? `${nv(v)}%` : `${nv(v)} ${b.uy}`;
+  function stepsReal(add, q, R, set){
+    const b = R.b, N = b.f, X = b.x, v = b.at, rl = b.ru ? ruH(b.ru, N, X) : "", D = v => fv(N, v, nv(b.F(v))), hire = b.id === "hire", bk = b.bk, Rx = set => ivH(set, N), hh = b.D.set ? "the numbers" : "";
+    add("mn", `What does ${fx(N, nv(v))} mean?`, `${b.note}`, { ask:{ q:`What does ${D(v)} mean?`, ok:"a", ms:1700, opts:[["a", b.mean[0]], ["b", b.mean[1]], ["c", b.mean[2]]], why:{ a:`Yes: ${nv(v)} goes in, and ${nv(b.F(v))} comes out.`, b:b.mw[0], c:b.mw[1] } }, w:(rl ? [{ h:rl }] : []).concat([{ h:rl ? EQ0(`${fx(N, nv(v))} = ${exH(b.ru.a, { v })} = ${GR(nv(b.F(v)))}`) : D(v), gate:"mn" }]) });
+    add("dm", "What can go in?", b.D.set ? "Think about the story, not only the rule." : "Think about the story, not only the rule. What is the smallest it can be? The biggest?", { ask:{ q:b.dq, ok:"a", ms:1500, opts:[["a", ivH(b.D, X)], ["b", ivH(b.dw[0][0], X)], ["c", ivH(b.dw[1][0], X)]], why:{ a:{ tick:"Yes: whole tickets, and up to 6.", fence:`Yes: both sides have to be more than 0.`, ball:"Yes: from when it is thrown to when it lands.", batt:`Yes: after 10 hours it is empty, because ${EQ0("8 × 10 = 80")}.`, hire:"Yes: any time up to 4 hours, but not 0." }[b.id], b:b.dw[0][1], c:b.dw[1][1] } }, w:[SENT("The story decides the <b>domain</b>."), { h:`Domain: ${ivH(b.D, X)}`, gate:"dm" }] });
+    add("graph", "The graph", { tick:"There is a point for each number of tickets. The points aren’t joined: you can’t buy 2½ tickets.", fence:"Only draw it where the story makes sense. At 0 and 10 there is no garden, so those ends are open.", ball:"Only draw it from when it is thrown to when it lands.", batt:"Only draw it until the battery is empty.", hire:"Just after 1 hour, you start to pay for 2. The filled end shows which price you pay." }[b.id], { dur:3000, lin:.05, say:`The graph stops<br>where the story stops` });
+    add("rng", "What can come out?", "Look at the heights.", { ask:{ q:`What is the range?`, ok:"a", ms:2400, opts:[["a", Rx(b.R)], ["b", Rx(b.rw[0][0])], ["c", Rx(b.rw[1][0])]], why:{ a:{ tick:"Yes: only these six costs.", fence:`Yes: the biggest is ${EQ0("5 × 5 = 25")}, when the garden is a square.`, ball:"Yes: it goes up to 20 m, then comes down to the ground.", batt:"Yes: it goes down from 80% to 0%.", hire:"Yes: only these four costs." }[b.id], b:b.rw[0][1], c:b.rw[1][1] } }, w:[{ h:`Range: ${Rx(b.R)}`, gate:"rng" }] });
+    add("bk", "Work backwards", "Now you know what came out.", { ask:{ q:hire ? `${EQ0(`${fx(N, LV(X))} = ${nv(bk[0])}`)}. What could ${LV(X)} be?` : `${EQ0(`${fx(N, LV(X))} = ${nv(bk[0])}`)}. What is ${LV(X)}?`, ok:"a", ms:1700, opts:[["a", bk[1]], ["b", bk[2][0][0]], ["c", bk[2][1][0]]], why:{ a:hire ? "Yes: all of those times cost $10. Inputs can share an output." : / and /.test(bk[1]) ? `Yes: both of them give ${nv(bk[0])}. Inputs can share an output.` : `Yes: ${fv(N, +bk[1], nv(bk[0]))}.`, b:bk[2][0][1], c:bk[2][1][1] } }, w:[{ h:EQ0(`${fx(N, LV(X))} = ${nv(bk[0])}`), gate:"bk" }, { h:hire ? ivH(IV(1, 2, 0, 1), X) : EQ0(`${LV(X)} = ${GR(bk[1])}`), gate:"bk" }] });
+    if(set.what) add("out", hire ? "On the edge" : "Outside the domain", hire ? "Look at the open end and the filled end." : `The rule still gives an answer for ${nv(b.out[0])}.`, { ask:{ q:hire ? "You have the bike for exactly 1 hour. What does it cost?" : `The rule gives ${fv(N, b.out[0], nv(b.out[1]))}. What does that tell you?`, ok:"a", opts:[["a", b.out[2]], ["b", b.out[3]], ["c", b.out[4]]], why:hire ? { a:"Yes: a filled end is on the graph.", b:"The open end is not on the graph.", c:"An open end is not on the graph, so there is only one cost." } : { a:`Yes: ${nv(b.out[0])} is outside the domain, so the answer doesn’t mean anything here.`, b:`That can’t happen. ${nv(b.out[0])} is outside the domain.`, c:`The rule is fine inside the domain. ${nv(b.out[0])} is outside it.` } } });
+    add("live", "Explore", { tick:"Drag along. Which costs can you get?", fence:"Drag the width. When is the area the biggest?", ball:"Drag the time. When is it at the same height twice?", batt:"Drag the time. When is it at 20%?", hire:"Drag the time. Find the places where the cost jumps." }[b.id], { dur:900, side:realCard, sideKey:"live" });
+  }
+
+
+  /* ---------------- tab 1: two sets ----------------
+     where everything goes: two rounded sets, the things in them one under another */
+  function setAt(b, M, o){
+    o = o || {}; const u = G.u, n = Math.max(M.A.length, M.B.length), hd = o.head === false ? .5 : 2, H = Math.min(b.h - u * (hd + .4), n * u * 3.3 + u * 1.2), gap = (H - u * .9) / n, fs = Math.min(u * 1.22, gap * .52), wOfL = L => Math.max(...L.map(s => txW(s, fs, M.num ? "mt" : "ui"))) + fs * 2.2;
+    let wa = Math.max(wOfL(M.A), u * 3.6), wb = Math.max(wOfL(M.B), u * 3.6); const mg = Math.min(u * 11, Math.max(u * 4.2, b.w - wa - wb - u)), W = wa + wb + mg, z = Math.min(1, (b.w - 4) / W), g = mg * z; wa *= z; wb *= z;
+    const x0 = b.x + (b.w - W * z) / 2, top = b.y + u * hd + Math.max(0, (b.h - u * (hd + .4) - H) / 2), at = (N, j) => top + H / 2 + (j - (N - 1) / 2) * gap, fz = fs * Math.min(1, z * 1.04);
+    return { fs:fz, xa:x0 + wa / 2, xb:x0 + wa + g + wb / 2, wa, wb, top, H, gap, ya:i => at(M.A.length, i), yb:j => at(M.B.length, j), ax:x0 + wa - fz * .55, bx:x0 + wa + g + fz * .55, r:Math.max(3, fz * .22) };
+  }
+  /* o = { n how many arrows so far (a part of one is on its way), hot:[arrow numbers] pink, rb: {i, t} an arrow being rubbed out, turn 0 to 1, dim, count: how many arrows start at each input, out:{i, t} an input taken out, sel, o } */
+  function setsS(sp, key, b, M, o){
+    o = o || {}; const u = G.u, A = setAt(b, M, o), op = o.o == null ? 1 : o.o, n = o.n == null ? 99 : o.n, tr = o.turn || 0, cls = M.num ? "mt" : "ui", I = M.A, J = M.B, hot = o.hot || [];
+    const ov = (x, w, c, f) => `<rect x="${f1(x - w / 2)}" y="${f1(A.top)}" width="${f1(w)}" height="${f1(A.H)}" rx="${f1(Math.min(w / 2, u * 2.2))}" fill="${f}" stroke="${c}" stroke-width="2.4"/>`;
+    sp.push(rawS(key + "sA", ov(A.xa, A.wa, tr > .5 ? CO : CI, tr > .5 ? "#fff7ed" : "#eff6ff"), { z:0, o:op }), rawS(key + "sB", ov(A.xb, A.wb, tr > .5 ? CI : CO, tr > .5 ? "#eff6ff" : "#fff7ed"), { z:0, o:op }));
+    if(o.head !== false){ const hs = { fs:Math.min(u * .98, A.fs * 1.05), o:op }; lblS(sp, key + "hA", A.xa, A.top - u * .55, M.la, Object.assign({ c:tr > .5 ? CO : CI, cls:M.num ? "mt it" : "ui" }, hs)); lblS(sp, key + "hB", A.xb, A.top - u * .55, M.lb, Object.assign({ c:tr > .5 ? CI : CO, cls:M.num ? "mt it" : "ui" }, hs)); }
+    const cnt = i => M.ar.filter(a => a[tr > .5 ? 1 : 0] === i).length, tag = (i, side) => { if(!o.count) return; const c = cnt(i), y = side ? A.yb(i) : A.ya(i), x = side ? A.xb + A.wb / 2 + u * .5 : A.xa - A.wa / 2 - u * .5, f = Math.min(u * .92, A.fs); if(x > b.x + u && x < b.x + b.w - u * 1) sp.push(txS(key + (side ? "cB" : "cA") + i, x, y + f * .35, c === 1 ? "1 ✓" : String(c), { a:side ? "start" : "end", cls:"ui", fs:f, c:c === 1 ? COL.ans : CB, fix:true, o:op * o.count, z:3 })); };
+    I.forEach((t, i) => { const g = o.out && o.out.i === i ? 1 - o.out.t : 1; if(o.sel === i) sp.push(rawS(key + "sel", `<rect x="${f1(A.xa - A.wa / 2 + u * .3)}" y="${f1(A.ya(i) - A.gap * .42)}" width="${f1(A.wa - u * .6)}" height="${f1(A.gap * .84)}" rx="${f1(u * .5)}" fill="#dbeafe" stroke="${CI}" stroke-width="2"/>`, { z:0 })); sp.push(txS(key + "a" + i, A.xa - (M.num ? 0 : A.fs * .3), A.ya(i) + A.fs * .35, t, { cls, fs:A.fs, c:COL.ink, fix:true, o:op * g, z:3, halo:false }), dotS(key + "da" + i, [A.ax, A.ya(i)], tr > .5 ? CO : CI, A.r, { o:op * g, z:3 })); if(tr <= .5) tag(i, 0); });
+    J.forEach((t, j) => { sp.push(txS(key + "b" + j, A.xb + (M.num ? 0 : A.fs * .3), A.yb(j) + A.fs * .35, t, { cls, fs:A.fs, c:COL.ink, fix:true, o:op, z:3, halo:false }), dotS(key + "db" + j, [A.bx, A.yb(j)], tr > .5 ? CI : CO, A.r, { o:op, z:3 })); if(tr > .5) tag(j, 1); });
+    M.ar.forEach((a, m) => {
+      const t = clamp(n - m, 0, 1), rb = o.rb && o.rb.i.includes(m) ? 1 - o.rb.t : 1, gone = o.out && o.out.i === a[0] ? 1 - o.out.t : 1; if(t <= .02 || rb <= .02 || gone <= .02) return;
+      const P = [A.ax + A.r * 1.6, A.ya(a[0])], Q = [A.bx - A.r * 1.6, A.yb(a[1])], p2 = lerp2(P, Q, ease(t)), c = hot.includes(m) ? o.hotc || CB : CP, sw = Math.max(2.4, u * (hot.includes(m) ? .2 : .15)), ko = `${key}w${o.id ? o.id(a) : m}`;
+      if(tr <= .001) sp.push(linS(ko, P, p2, c, { sw, o:op * rb, z:2, fi:[0, .01] })); else { sp.push(linS(ko, P, Q, c, { sw, o:op * rb * (1 - seg(tr, .35, .6)), z:2 }), linS(ko + "t", Q, P, c, { sw, o:op * rb * seg(tr, .4, .65), z:2 })); }
+    });
+    return A;
+  }
+  const arId = a => a[0] + "_" + a[1];
+  /* ---------------- the machines ---------------- */
+  const SNK = { chips:["#f59e0b", "#b45309"], juice:["#22c55e", "#15803d"], "muesli bar":["#a16207", "#713f12"] };
+  function snackH(id, x, y, s){   /* centred at (x, y), about s high */
+    const [f, d] = SNK[id], p = (a, b) => `${f1(x + a * s)} ${f1(y + b * s)}`;
+    if(id === "chips") return `<path d="M${p(-.34, -.42)}l${f1(.085 * s)} ${f1(.07 * s)}l${f1(.085 * s)} ${f1(-.07 * s)}l${f1(.085 * s)} ${f1(.07 * s)}l${f1(.085 * s)} ${f1(-.07 * s)}l${f1(.085 * s)} ${f1(.07 * s)}l${f1(.085 * s)} ${f1(-.07 * s)}l${f1(.085 * s)} ${f1(.07 * s)}l${f1(.085 * s)} ${f1(-.07 * s)}L${p(.3, .45)}H${f1(x - .3 * s)}z" fill="${f}" stroke="${d}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${f1(x)}" cy="${f1(y + .06 * s)}" r="${f1(.17 * s)}" fill="#fef3c7"/>`;
+    if(id === "juice") return `<path d="M${p(.06, -.44)}l${f1(.1 * s)} ${f1(-.13 * s)}h${f1(.12 * s)}" fill="none" stroke="${d}" stroke-width="${f1(.06 * s)}"/><rect x="${f1(x - .26 * s)}" y="${f1(y - .44 * s)}" width="${f1(.52 * s)}" height="${f1(.89 * s)}" rx="${f1(.05 * s)}" fill="${f}" stroke="${d}" stroke-width="1.6"/><circle cx="${f1(x)}" cy="${f1(y + .06 * s)}" r="${f1(.14 * s)}" fill="#fb923c" stroke="#fff" stroke-width="1.4"/>`;
+    return `<rect x="${f1(x - .52 * s)}" y="${f1(y - .2 * s)}" width="${f1(1.04 * s)}" height="${f1(.42 * s)}" rx="${f1(.07 * s)}" fill="${f}" stroke="${d}" stroke-width="1.6"/><path d="M${p(-.36, -.2)}v${f1(.42 * s)}M${p(.36, -.2)}v${f1(.42 * s)}" stroke="#fde68a" stroke-width="${f1(.07 * s)}"/>`;
+  }
+  /* one machine: its window, its buttons, its tray. t: how far through the two presses; got: what the two presses give */
+  function vendS(sp, key, b, name, got, t, o){
+    const u = G.u, rs = G.card ? 1.4 : 5.2, h = Math.min(b.h - u * rs, u * 16, b.w * 1.25), w = h * .72, x = b.x + (b.w - w) / 2, y = b.y + u * 1.6 + Math.max(0, (b.h - u * (rs + .2) - h) / 2), op = o == null ? 1 : o, col = name === "P" ? ["#dbeafe", "#1e40af"] : ["#fce7f3", "#9d174d"], s = h * .13, press = t > .06 && t < .2 || t > .54 && t < .68;
+    let H = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(w * .07)}" fill="${col[0]}" stroke="${col[1]}" stroke-width="2.6"/><rect x="${f1(x + w * .08)}" y="${f1(y + h * .06)}" width="${f1(w * .5)}" height="${f1(h * .6)}" rx="${f1(w * .03)}" fill="#fff" stroke="${col[1]}" stroke-width="1.8"/><rect x="${f1(x + w * .08)}" y="${f1(y + h * .74)}" width="${f1(w * .84)}" height="${f1(h * .18)}" rx="${f1(w * .03)}" fill="#334155"/>`;
+    ["chips", "juice", "muesli bar"].forEach((z, i) => { H += snackH(z, x + w * .33, y + h * (.155 + i * .195), s) + `<path d="M${f1(x + w * .1)} ${f1(y + h * (.235 + i * .195))}h${f1(w * .46)}" stroke="#cbd5e1" stroke-width="2"/>`; });
+    VEND.btn.forEach((z, i) => { const bx = x + w * .64, by = y + h * (.1 + i * .14), on = i === 1 && press; H += `<rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w * .28)}" height="${f1(h * .105)}" rx="${f1(w * .03)}" fill="${on ? "#fde047" : "#fff"}" stroke="${on ? "#a16207" : col[1]}" stroke-width="${on ? 3 : 1.8}"/><text x="${f1(bx + w * .14)}" y="${f1(by + h * .074)}" font-size="${f1(h * .062)}" text-anchor="middle" class="ui" fill="${COL.ink}">${z}</text>`; });
+    /* the one that is falling, and what came out each time */
+    const drop = (t0, i) => { const z = seg(t, t0 + .1, t0 + .26); if(z > 0 && t < t0 + .4){ const yy = lerp(y + h * .6, y + h * .83, z * z); H += snackH(got[i], x + w * .5, yy, s * .95); } }; drop(.1, 0); drop(.58, 1);
+    sp.push(rawS(key, H, { z:1, o:op })); lblS(sp, key + "n", x + w / 2, y - u * .5, `Machine ${name}`, { c:col[1], fs:u * 1.06, o:op });
+    const fs = Math.min(u * .98, b.w / 13), ry = y + h + u * 1.5, xs = [b.x + b.w / 2 - Math.min(b.w * .25, u * 4.8), b.x + b.w / 2 + Math.min(b.w * .25, u * 4.8)];
+    [0, 1].forEach(i => { const z = seg(t, i ? .86 : .4, i ? .95 : .5); if(z <= 0) return; const bad = i && got[1] !== got[0]; sp.push(rawS(key + "r" + i, snackH(got[i], xs[i] - fs * 2.5, ry + fs * .75, fs * 1.9), { o:op * z, z:2 })); lblS(sp, key + "p" + i, xs[i] - fs * 1.1, ry + fs * .35, i ? "2nd time" : "1st time", { a:"start", fs:fs * .84, c:COL.muted, o:op * z }); lblS(sp, key + "q" + i, xs[i] - fs * 1.1, ry + fs * 1.5, got[i], { a:"start", fs, c:bad ? CB : COL.ink, o:op * z }); });
+  }
+  const half2 = (b, i) => G.wide || b.w > b.h * 1.25 ? { x:b.x + i * (b.w + G.u * .6) / 2, y:b.y, w:(b.w - G.u * .6) / 2, h:b.h } : { x:b.x, y:b.y + i * (b.h + G.u * .2) / 2, w:b.w, h:(b.h - G.u * .2) / 2 };
+  function scMach(sp, k){
+    const u = G.u, id = idAt(k), e = G.e, b = boxNow(k), R = S.R; rcOf(b);
+    if(k === 0 || id === "press" || id === "use"){ const t = k === 0 ? 0 : id === "press" ? e : 1; vendS(sp, "vP", half2(b, 0), "P", ["juice", "juice"], t); vendS(sp, "vQ", half2(b, 1), "Q", ["juice", "chips"], t); return; }
+    if(id === "live"){ scSets(sp, k, b); return; }
+    const one = id === "same" || id === "turn", z = one ? (id === "same" ? ease(seg(e, 0, .8)) : 1) : 0, n = id === "arrows" ? 1 + 5.02 * seg(e, .16, .98) : 9, B0 = bxMix(half2(b, 0), b, z), B1 = half2(b, 1), hot = id === "def" ? e : 0, sm = id === "same" ? rv(k, "same") : 0;
+    const hd = (B, t, c, key, o) => lblS(sp, key, B.x + B.w / 2, B.y + u * 1, t, { c, fs:Math.min(u * 1.05, B.w * .94 / txW("Machine Q: not a function", 1, "ui")), o }), dn = B => ({ x:B.x, y:B.y + u * 1.15, w:B.w, h:B.h - u * 1.15 });
+    hd(B0, id === "def" || one ? "Machine P: a function" : "Machine P", id === "def" || one ? COL.ans : "#1e40af", "tP", 1);
+    setsS(sp, "P", dn(B0), R.P, { n:id === "arrows" ? n - 1 : 9, id:arId, hot:sm > .3 ? [0, 3] : [], hotc:COL.ans, turn:id === "turn" ? rv(k, "turn") : 0, count:id === "turn" ? seg(rv(k, "turn"), .7, 1) : id === "def" ? seg(e, .4, .9) : 0 });
+    if(z < 1){ hd(B1, id === "def" ? "Machine Q: not a function" : "Machine Q", id === "def" ? CB : "#9d174d", "tQ", 1 - z); setsS(sp, "Q", dn(B1), R.Q, { n:id === "arrows" ? n - 1 : 9, id:arId, hot:hot > .4 ? [1, 2] : [], count:id === "def" ? seg(e, .4, .9) : 0, o:1 - z }); }
+  }
+  /* the pairs as points beside the arrows */
+  function winPts(P, M){ const w = winOf(P.length ? P : [[0, 0]], { pad:1.3, min:[7, 7] }); if(M && M.Av && M.Av.length){ const v = winOf([[Math.min(...M.Av), Math.min(...M.Bv)], [Math.max(...M.Av), Math.max(...M.Bv)]], { pad:1.3, min:[7, 7] }); return uni(w, v); } return w; }
+  function scSets(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, mach = q.kind === "mach", M0 = mach ? R.P : R.M, M = live || id === "live" ? Object.assign({}, M0, { ar:L ? L.ar : M0.ar }) : M0, num = !!M0.num; b = b || boxNow(k); rcOf(b);
+    if(id === "live"){ if(num){ const [p, z] = splitB(b, 1); setsS(sp, "M", p, M, { id:arId, count:1, sel:L ? L.sel : null, hot:hotOf(M) }); ptsS(sp, z, M, M0, 1); } else setsS(sp, mach ? "P" : "M", b, M, { id:arId, count:1, sel:L ? L.sel : null, hot:hotOf(M) }); if(L && L.pull){ const A = setAt(num ? splitB(b, 1)[0] : b, M); sp.push(linS("pull", [A.ax, A.ya(L.pull.i)], L.pull.p, "#94a3b8", { sw:3, dash:"7 6", z:4 })); } return; }
+    const s = num && (atS(k, "plot")) ? id === "plot" ? ease(seg(e, 0, .55)) : 1 : 0, [p, z] = splitB(b, s), lk = atS(k, "look") ? rv(k, "look") : 0, fx = id === "fix" ? rv(k, "fix") : 0, I = relInfo(M), w = S.R.w, tr = id === "turn" ? rv(k, "turn") : 0;
+    const n = k === 0 || id === "pair" ? 0 : id === "arrows" ? (M.ar.length + .02) * seg(e, .05, .97) : 99, hot = lk > .4 && w === "two" && id !== "turn" ? hotOf(M) : [], T = I.two >= 0 ? I.from[I.two] : [], multi = I.from.filter(c => c.length > 1), rub = w === "two" ? (multi.length > 1 ? multi : [T]).flatMap(c => c.slice(1)) : [];
+    if(id === "pair" || k === 0){ if(num){ pairsS(sp, p, q.p, id === "pair" ? rv(k, "pair") : 0); return; } }
+    setsS(sp, "M", p, M, { n, id:arId, hot:fx > 0 ? [] : hot, rb:fx > 0 && w === "two" ? { i:rub.map(a => M.ar.indexOf(a)), t:fx } : null, out:fx > 0 && w === "none" ? { i:I.none, t:fx } : null, turn:tr, count:id === "turn" ? seg(tr, .7, 1) : id === "fix" ? 1 - fx : lk });
+    if(s > 0) ptsS(sp, z, M, M0, s, id === "turn" ? tr : 0, id === "plot" ? seg(e, .45, 1) : 1, id === "plot" ? rv(k, "plot") : id === "turn" ? 0 : 1);
+  }
+  const hotOf = M => { const I = relInfo(M); return M.ar.map((a, m) => I.from[a[0]].length > 1 ? m : -1).filter(m => m >= 0); };
+  /* the arrows on the left and the points on the right (or one above the other on a narrow board) */
+  function splitB(b, s){ const u = G.u; if(s <= 0) return [b, null]; if(sideBy(b)){ const w = b.w * .46; return [bxMix(b, { x:b.x, y:b.y, w:w - u * .4, h:b.h }, s), { x:b.x + w + u * .2, y:b.y + u * .2, w:b.w - w - u * .2, h:b.h - u * .4 }]; } const h = b.h * .46; return [bxMix(b, { x:b.x, y:b.y, w:b.w, h }, s), { x:b.x, y:b.y + h + u * .4, w:b.w, h:b.h - h - u * .4 }]; }
+  function ptsS(sp, z, M, M0, o, tr, t, hot){
+    const u = G.u, P = M.ar.map(a => [M.Av[a[0]], M.Bv[a[1]]]), P0 = M0.ar.map(a => [M0.Av[a[0]], M0.Bv[a[1]]]), W = winPts(P0.concat(P0.map(p => [p[1], p[0]])), null), F = planeF(z, uni(W, winPts([], M0))); planeS(sp, F, { o }); t = t == null ? 1 : t;
+    const I = relInfo(M), two = M.ar.map(a => I.from[a[0]].length > 1);
+    P.forEach((p, i) => { const q = tr ? lerp2(p, [p[1], p[0]], tr) : p, op = o * seg(t, i / P.length * .7, i / P.length * .7 + .3), bad = two[i] && hot !== 0 && !tr; if(op > 0) ptS(sp, "pt" + arId(M.ar[i]), F, q, { h:tr > 0 && tr < 1 ? "" : PTn(tr ? [p[1], p[0]] : p), c:bad && hot > .5 ? CB : CT, o:op, fs:u * .92, off:[q[0] >= 0 ? 1 : -1, -1] }); });
+    if(!tr && hot > 0) M.Av.forEach((x, i) => { if(I.from[i].length > 1){ const Y = I.from[i].map(a => M.Bv[a[1]]); sp.push(lnS("vb" + i, F.P([x, Math.min(...Y) - .7]), F.P([x, Math.max(...Y) + .7]), CB, { sw:2.4, dash:"6 5", o:o * hot, z:2 })); } });
+  }
+  /* the list of pairs, large */
+  function pairsS(sp, b, P, r){
+    const u = G.u, n = P.length, i0 = p0I(P), fs = Math.min(u * 1.9, b.h / (n + 3), b.w / 9), y0 = b.y + b.h / 2 - (n - 1) * fs * .85 - (r > 0 ? fs * .4 : 0);
+    P.forEach((p, i) => { const on = i === i0 && r > 0; sp.push(txS("pr" + i, b.x + b.w / 2, y0 + i * fs * 1.7, on ? `([b]${nv(p[0])}[/], [o]${nv(p[1])}[/])` : PTn(p), { fs:on ? fs * 1.12 : fs, c:COL.ink, fix:true, o:!on && r > 0 ? 1 - .65 * r : 1, own:true, z:3 })); });
+    if(r > 0){ const w = txW(PTn(P[i0]), fs * 1.12) / 2 + u, y = y0 + i0 * fs * 1.7 - fs * .35; lblS(sp, "pin", b.x + b.w / 2 - w - u * .3, y + u * .3, "in", { a:"end", c:CI, o:r, fs:u * 1.1 }); lblS(sp, "pout", b.x + b.w / 2 + w + u * .3, y + u * .3, "out", { a:"start", c:CO, o:r, fs:u * 1.1 }); }
+  }
+
+
+  /* the part to keep, when half of a graph is enough */
+  const KEEPP = { circ:{ p:t => [5 * Math.cos(t), 5 * Math.sin(t)], a:0, b:Math.PI, ring:true, ea:"c", eb:"c" }, side:Object.assign(YP(y => y * y, 0, WIDE / 10), { ea:"c" }), sidv:Object.assign(YP(y => y, 0, WIDE), { ea:"c" }), ess:Object.assign(YP(y => (y * y * y - 4 * y) / 1.5, 2, 3), { ea:"c" }) };
+  function scLine(sp, k){
+    const q = S.q, g = S.R.g, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, F = planeNow(k, WO(g.win)); G.F = F; planeS(sp, F, {});
+    const own = live && L.mode === "draw", kp = id === "keep" ? rv(k, "keep") : 0;
+    if(own){ L.st.forEach((s, i) => { if(s.length > 1) sp.push(plS("dr" + i, s.map(p => F.P(p)), CT, { sw:lw() * 1.15, z:2 })); }); if(!L.st.length && !S.drag){ const t = "Draw here", fs = u * 1.5; sp.push(txS("drq", (F.x + F.R) / 2, F.y + F.h * .26, t, { cls:"ui", fs, c:COL.soft, fix:true, z:3 })); } if(L.st.length && !S.drag){ const ys = crossD(L.st, L.x); vertS(sp, F, L.x, ys, { count:1, chip:false }); } return; }
+    if(g.dots) dotsS(sp, "gd", F, g.dots, CT); else gpS(sp, "g", F, g.pcs, { o:1 - .82 * kp }); if(kp > 0) gpS(sp, "kp", F, [KEEPP[g.id]], { o:kp, c:COL.ans });
+    if(g.lab && !live) sp.push(rawS("eq", eqLab(g, F), { z:3, o:1 - kp }));
+    const Y = g.ys(g.x1);
+    if(id === "one"){ const r = rv(k, "one"); chipS(sp, "cx", F, 0, g.x1, nv(g.x1), COL.start); if(r > 0) vertS(sp, F, g.x1, Y, { t:r, names:true, chip:false }); else sp.push(lnS("vl", [F.X(g.x1), axAt(F).ay - 2], [F.X(g.x1), axAt(F).ay + 2], CP, { sw:3, o:.6 })); }
+    else if(id === "ends"){ const r = rv(k, "ends"); chipS(sp, "cx", F, 0, g.edge, nv(g.edge), COL.start); vertS(sp, F, g.edge, r > .5 ? g.ys(g.edge) : [g.ys(g.edge)[0]].slice(0, 0), { t:r > 0 ? r : 1, names:true, chip:false, o:r > 0 ? 1 : .6 }); }
+    else if(id === "sweep" || id === "test"){ const m = u * .8 / F.sx, a = F.x0 + m, z = g.fn ? lerp(F.x0, F.x1, .8) : g.bad, t = id === "test" ? 1 : clamp((e - .04) / .92, 0, 1), x = g.fn ? (t < .82 ? lerp(a, F.x1 - m, t / .82) : lerp(F.x1 - m, z, ease((t - .82) / .18))) : lerp(a, z, 1 - Math.pow(1 - t, 1.6)), ys = t >= 1 && !g.fn ? g.ys(g.bad) : g.ys(sweepX(g, x)); vertS(sp, F, x, ys, { count:1, chip:t >= 1 && !g.fn ? undefined : false, names:t >= 1 && !g.fn }); }
+    else if(id === "level"){ const y = g.lv ? g.lv[0] : 3, X = g.lv ? g.lv[1] : [-3, 1, 4]; sp.push(lnS("hl", [F.x + 3, F.Y(y)], [F.R - 3, F.Y(y)], CO, { sw:Math.max(2.6, u * .16), z:g.lvAll ? 1 : 2, dash:g.lvAll ? "8 7" : null })); X.forEach((x, i) => { const r = rv(k, "level"); sp.push(dotS("h" + i, F.P([x, y]), COL.ans, u * .4, { z:4 })); if(r > 0 && axAt(F).ay - F.Y(y) > u) sp.push(lnS("hd" + i, F.P([x, y]), F.P([x, lerp(y, 0, r)]), CI, { sw:2, dash:"5 5", o:r })); if(r > 0) chipS(sp, "hc" + i, F, 0, x, nv(x), CI, { s:{ o:r } }); }); }
+    else if(id === "none"){ vertS(sp, F, g.none, [], { count:1 }); }
+    if(live){ const LY = g.ys(sweepX(g, L.x)); vertS(sp, F, L.x, LY, { count:1, names:Array.isArray(LY) && tidyV(LY), chip:false }); pillS(sp, "lx", F.X(L.x), F.B - u * 2.1, `${"x = "}${nv(L.x)}`, CP); }
+  }
+  /* with dots or steps, the sweeping line is on a dot or an end only for a moment: near enough counts */
+  const sweepX = (g, x) => { const C = g.dots ? g.dots.map(d => d[0]) : g.seg ? g.seg.flatMap(s => [s[0], s[1]]) : g.id === "up" ? [2] : [], n = C.find(c => Math.abs(c - x) < (g.dots || g.id === "up" ? .16 : .02)); return n == null ? r6(x) : n; };
+  const eqA = g => g.s ? ["row", [["txt", "~y~ = "], g.r.a]] : null;
+  function eqLab(g, F){ const fs = G.u * 1.1, x = F.X(g.lab[0]), y = F.Y(g.lab[1]); let B; if(g.eq) B = exB(["txt", { circ:"~x~^{2} + ~y~^{2} = 25", side:"~x~ = ~y~^{2}", sidv:"~x~ = |~y~|", up:"~x~ = 2" }[g.id]], fs, { c:CT }); else B = exB(eqA(g), fs, { c:CT }); const X = clamp(g.lab[2] === "end" ? x - B.w : x, F.x + 4, F.R - B.w - 6); return `<rect x="${f1(X - fs * .3)}" y="${f1(y - B.u - fs * .16)}" width="${f1(B.w + fs * .6)}" height="${f1(B.u + B.d + fs * .32)}" rx="${f1(fs * .3)}" fill="#fff" fill-opacity=".86"/>` + B.dr(X, y); }
+
+  /* =====================================================================
+     TAB 3: the machine called f, and its graph
+     ===================================================================== */
+  /* o = { r the rule, v the number going in (null: none), t from 0 (waiting) to 1 (out), in, out words, o } */
+  function machS(sp, b, o){
+    const u = G.u, op = o.o == null ? 1 : o.o, r = o.r, bw = clamp(b.w * .5, u * 5.5, u * 15), bh = clamp(b.h * .44, u * 3.6, Math.min(u * 7.5, bw * .8)), cx = b.x + b.w / 2, cy = b.y + b.h * .47, x0 = cx - bw / 2, y0 = cy - bh / 2, t = o.t == null ? 1 : o.t, side = (b.w - bw) / 2;
+    const arr = (x, d) => `<path d="M${f1(x)} ${f1(cy - bh * .16)}h${f1(bw * .09)}v${f1(bh * .32)}h${f1(-bw * .09)}z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2"/>`;
+    sp.push(rawS("mb", `${arr(x0 - bw * .09)}${arr(x0 + bw)}<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(bw)}" height="${f1(bh)}" rx="${f1(u * .9)}" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3"/><circle cx="${f1(cx)}" cy="${f1(y0)}" r="${f1(u * 1.12)}" fill="#6d28d9" stroke="#fff" stroke-width="2.4"/>`, { z:1, o:op }));
+    sp.push(txS("mf", cx, y0 + u * .42, "f", { cls:"mt it", fs:u * 1.5, c:"#fff", fix:true, halo:false, z:3, o:op }));
+    /* the rule, with x and then with the number in its place */
+    const fit = (a, z) => { let fs = Math.min(u * 1.5, bh * .3), B = exB(a, fs, z); const m = bw * .88; if(B.w > m){ fs *= m / B.w; B = exB(a, fs, z); } return B; }, z = o.v == null || typeof o.v !== "number" && !o.sub ? 0 : seg(t, .34, .5), put = (B, key, oo) => { if(oo > .01) sp.push(rawS(key, B.dr(cx - B.w / 2, cy + (B.u - B.d) / 2 + u * .2), { z:2, o:op * oo })); };
+    if(r){ put(fit(r.a, {}), "mr", 1 - z); if(z > 0) put(fit(r.a, { v:o.sub || o.v, vc:CI }), "ms", z); }
+    const pill = (key, x, w, c, oo, max) => { let fs = Math.min(u * 1.35, max / Math.max(1, txW(w, 1) + 1.1)); const W = txW(w, fs) + fs * 1.1, H = fs * 1.75; if(oo > .01) sp.push(rawS(key + "b", `<rect x="${f1(x - W / 2)}" y="${f1(cy - H / 2)}" width="${f1(W)}" height="${f1(H)}" rx="${f1(H / 2)}" fill="${c}"/>`, { z:3, o:op * oo }), txS(key, x, cy + fs * .35, w, { fs, c:"#fff", fix:true, halo:false, own:true, cnt:true, z:4, o:op * oo })); };
+    const xi = b.x + (side - bw * .09) / 2, xo = b.x + b.w - (side - bw * .09) / 2, mx = (side - bw * .09) * .92, vi = o.in != null ? o.in : o.v == null ? "~x~" : nv(o.v), vo = o.out != null ? o.out : typeof o.v === "number" && r ? nv(r.f(o.v)) : "?", i = seg(t, .04, .32), q = seg(t, .62, .92);
+    pill("mi", xi, vi, CI, 1, mx); if(i > 0 && i < 1) pill("mg", lerp(xi, cx, ease(i)), vi, CI, 1 - seg(i, .7, 1), mx); if(q > 0 && q < 1) pill("mj", lerp(cx, xo, ease(q)), vo, CO, seg(q, .15, .5), mx); if(q >= 1 || o.hold) pill("mo", xo, q >= 1 ? vo : "?", q >= 1 ? CO : COL.soft, 1, mx); else if(q <= 0) pill("mo", xo, "?", COL.soft, 1 - seg(t, .5, .6) * 0, mx);
+    const ls = Math.min(u * .9, mx * .34); lblS(sp, "mli", xi, cy + bh * .5 + u * .2, "in", { c:CI, fs:ls, o:op }); lblS(sp, "mlo", xo, cy + bh * .5 + u * .2, "out", { c:CO, fs:ls, o:op });
+    if(o.eq){ const fs = Math.min(u * 1.5, b.w / 9); sp.push(txS("me", cx, y0 + bh + fs * 1.55, o.eq, { fs, c:COL.ink, fix:true, own:true, cnt:true, o:op * (o.eo == null ? 1 : o.eo), z:3 })); }
+  }
+  const fEq = (r, v) => `~f~([b]${nv(v)}[/]) = [o]${nv(r.f(v))}[/]`;
+  const bXs = s => s.split(/, | and /).map(t => +t.replace(/Only |MINUS/g, "").replace(MINUS, "-")).filter(isFinite);
+  function win3(){
+    const q = S.q, R = S.R; if(q.kind === "table"){ const w = { x0:Math.min(...R.xs, 0) - 1.4, x1:Math.max(...R.xs) + 1.4, y0:-1.2, y1:7.4 }; return w; } const b = R.b, f = R.r.f; if(b.win) return WO(b.win);
+    const X = [0, b.c, b.d].concat(b.b ? bXs(b.b[1]) : []), Y = [0].concat(X.map(f).filter(isFinite)); if(b.own){ for(let i = -3; i <= 3; i++){ const y = f(i); if(isFinite(y) && Math.abs(y) < 30) Y.push(y); } X.push(-2, 3); } const w = { x0:Math.min(...X), x1:Math.max(...X), y0:Math.min(...Y), y1:Math.max(...Y) }, py = Math.max(1.4, (w.y1 - w.y0) * .13); return { x0:w.x0 - 1.4, x1:w.x1 + 1.4, y0:w.y0 - py, y1:w.y1 + py };
+  }
+  const split3 = (k, b, s) => { const u = G.u; if(s <= 0) return [b, null]; if(sideBy(b)){ const w = b.w * .42; return [bxMix(b, { x:b.x, y:b.y, w:w - u * .3, h:b.h }, s), { x:b.x + w + u * .1, y:b.y, w:b.w - w - u * .1, h:b.h }]; } const h = Math.min(b.h * .38, u * 11); return [bxMix(b, { x:b.x, y:b.y, w:b.w, h }, s), { x:b.x, y:b.y + h + u * .3, w:b.w, h:b.h - h - u * .3 }]; };
+  function scF(sp, k){
+    const q = S.q, R = S.R, b = R.b, r = R.r, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, gph = q.kind === "graph", B = k === 0 ? { x:u, y:u, w:G.W - 2 * u, h:G.H - 2 * u } : boxNow(k), c = gph ? b.rd : b.c; rcOf(B);
+    let s = gph ? (id === "live" ? ease(seg(e, 0, .7)) : 0) : atS(k, "graph") ? (id === "graph" ? ease(seg(e, 0, .16)) : id === "plus" ? 1 - ease(seg(e, 0, .8)) : 1) : 0, M, Z; if(gph && s <= 0){ M = null; Z = B; } else { [M, Z] = split3(k, B, gph ? 1 : s); if(gph) Z = bxMix(B, Z, s); }
+    const rr = live ? RU(L.s) : r, F = Z ? plane3(Z, live ? win3L(L.s) : win3()) : null; G.F = F;
+    let v = c, t = k === 0 ? 0 : 1, o = {};
+    if(id === "mean"){ const z = rv(k, "mean"); t = z > 0 ? z : 0; o = { out:`~f~(${nv(c)})`, eq:null }; if(z > 0 && z < 1) t = z; }
+    else if(id === "sub") t = e; else if(id === "neg"){ const z = rv(k, "neg"); v = b.d; t = z; if(z >= 1) o.eq = fEq(r, v); }
+    if(id === "sub") Object.assign(o, { eq:fEq(r, c), eo:seg(e, .9, 1) });
+    const IN = F && !gph ? Array.from({ length:Math.ceil(F.x1) - Math.ceil(F.x0) }, (_, i) => Math.ceil(F.x0) + i).filter(x => { const y = rr.f(x); return x < F.x1 - .3 && isFinite(y) && y > F.y0 && y < F.y1; }) : [];
+    if(F && IN.length && id !== "graph" && !live) F.pts = IN.map(x => [x, rr.f(x)]); let np = 0; if(id === "graph"){ const z = seg(e, .16, .72) * IN.length; np = z; const i = Math.min(IN.length - 1, Math.floor(z)); v = e >= .99 ? c : IN[Math.max(0, i)]; o.eq = fEq(r, v); }
+    if(!gph && (id === "where" || id === "back")) o.eq = id === "back" ? (rv(k, "back") >= 1 ? fEq(r, bXs(b.b[1])[0]) : `~f~([b]~x~[/]) = [o]${nv(b.b[0])}[/]`) : fEq(r, c);
+    if(!gph && id === "back"){ v = rv(k, "back") >= 1 ? bXs(b.b[1])[0] : null; if(v == null) Object.assign(o, { in:"?", out:nv(b.b[0]), t:1 }); }
+    if(id === "plus"){ const z = rv(k, "plus"); v = null; o = { in:"x + 1", out:z > 0 ? "f(x + 1)" : "?", eq:z > .6 ? null : null }; t = z > 0 ? z : 0; }
+    if(live){ v = L.x; o.eq = isFinite(rr.f(v)) ? fEq(rr, v) : `~f~([b]${nv(v)}[/]) has no answer`; if(!isFinite(rr.f(v))) o.out = "✗"; }
+    if(M){ if(id === "back" && v == null){ machS(sp, M, { r, v:"x", t:1, in:"?", out:nv(b.b[0]), eq:o.eq }); } else if(id === "plus") machS(sp, M, { r, v:"x", sub:"~x~ + 1", t, in:"~x~ + 1", out:"~f~(~x~ + 1)" }); else machS(sp, M, Object.assign({ r:rr, v, t, o:gph ? s : 1 }, o)); }
+    if(!F) return; const fo = gph ? 1 : id === "graph" ? seg(e, .06, .18) : id === "plus" ? s * s : 1; planeS(sp, F, { o:fo, uneq:F.uq, xname:"x" }); G.rc = { x0:F.x, x1:F.R, y0:F.y, y1:F.B };
+    const pcs = rr.s === "12/x" || rr.s === "6/x" ? [FP(rr.s, -WIDE, -1e-6), FP(rr.s, 1e-6, WIDE)] : [FP(rr.s, -WIDE, WIDE)], d = id === "graph" ? seg(e, .74, .98) : 1; if(d > 0) gpS(sp, "g", F, pcs, { d, o:id === "plus" ? s * s : 1 });
+    if(id === "graph" || !gph && atS(k, "graph") && !live) IN.forEach((x, i) => { const z = id === "graph" ? seg(np, i, i + .5) : 1; if(z > 0) sp.push(dotS("ip" + i, F.P([x, rr.f(x)]), x === c ? COL.ans : CT, u * (x === c ? .42 : .32), { o:z * (id === "graph" ? 1 : id === "plus" ? s * s : x === c ? 1 : .55), z:3 })); });
+    const goS = (x, z, key) => upS(sp, F, x, rr.f(x), z, key);
+    if(id === "where"){ const z = rv(k, "where"); if(z > 0) goS(c, z, "w"); }
+    if(id === "read"){ const z = rv(k, "read"); if(z > 0) goS(b.rd, z, "w"); else chipS(sp, "wx", F, 0, b.rd, nv(b.rd), CI); }
+    if(id === "rule"){ goS(b.rd, 1, "w"); sp.push(txS("rl", F.x + F.w / 2, F.y + u * 1.6, "", {})); }
+    if(id === "zero"){ const z = rv(k, "zero"); if(z > 0) goS(0, z, "w"); }
+    if(id === "back"){ const z = rv(k, "back"), y = gph ? b.bk[0] : b.b[0], X = bXs(gph ? b.bk[1] : b.b[1]); backS(sp, F, y, X, z); }
+    if(live){ const y = rr.f(L.x); if(isFinite(y) && y >= F.y0 && y <= F.y1) upS(sp, F, L.x, y, 1, "w", { live:true }); else chipS(sp, "wx", F, 0, L.x, nv(L.x), CI); pillS(sp, "lx", F.X(L.x), F.B - u * 2.1, `x = ${nv(L.x)}`, CI); if(L.g != null){ sp.push(lnS("tg", [F.x + 3, F.Y(L.g)], [F.R - 3, F.Y(L.g)], CO, { sw:2.4, dash:"8 7", z:1 })); } }
+  }
+  const LR = ["2x + 1", "x² − 3", "2^x", "12/x", "|x| − 2", "10 − x²"], win3L = s => ({ "2x + 1":[-6, 6, -6, 7], "x² − 3":[-5, 5, -4.4, 9], "2^x":[-5, 5, -1.6, 10], "12/x":[-8, 8, -8, 8], "|x| − 2":[-7, 7, -4, 6], "10 − x²":[-5, 5, -7, 11] })[s] ? WO(({ "2x + 1":[-6, 6, -6, 7], "x² − 3":[-5, 5, -4.4, 9], "2^x":[-5, 5, -1.6, 10], "12/x":[-8, 8, -8, 8], "|x| − 2":[-7, 7, -4, 6], "10 − x²":[-5, 5, -7, 11] })[s]) : win3();
+  /* a table with its inputs along the top */
+  function scTab(sp, k){
+    const q = S.q, R = S.R, b0 = R.b, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, ys = live ? L.ys : R.ys, xs = R.xs, B = boxNow(k), s = atS(k, "graph") ? (id === "graph" ? ease(seg(e, 0, .2)) : 1) : 0; rcOf(B);
+    const wide = B.w > B.h * 1.02, tb = s > 0 ? bxMix(B, { x:B.x, y:B.y, w:B.w, h:u * 5.4 }, s) : B, n = xs.length + 1, cw = Math.min(tb.w / (n + .3), u * 5.4), ch = Math.min(u * 2.9, tb.h * .3, cw * .9), x0 = tb.x + (tb.w - cw * (n + .15)) / 2, y0 = tb.y + (tb.h - 2 * ch) / 2, hx = x0 + cw * 1.15; let h = "";
+    const on = id === "read" && rv(k, "read") > .4 ? [xs.indexOf(b0.rd)] : id === "add" && rv(k, "add") > .4 ? b0.sum.map(z => xs.indexOf(z)) : id === "back" && rv(k, "back") > .4 ? [xs.indexOf(+b0.bk[1])] : [];
+    h += `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(cw * (n + .15))}" height="${f1(2 * ch)}" rx="${f1(u * .5)}" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(cw * 1.15)}" height="${f1(2 * ch)}" rx="${f1(u * .5)}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>`; on.forEach(i => { h += `<rect x="${f1(hx + i * cw + 2)}" y="${f1(y0 + 2)}" width="${f1(cw - 4)}" height="${f1(2 * ch - 4)}" rx="${f1(u * .4)}" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>`; });
+    h += `<path d="M${f1(x0)} ${f1(y0 + ch)}h${f1(cw * (n + .15))}${xs.map((_, i) => i ? `M${f1(hx + i * cw)} ${f1(y0)}v${f1(2 * ch)}` : "").join("")}" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>`; sp.push(rawS("tbl", h, { z:1 }));
+    const fs = Math.min(u * 1.5, ch * .55), t = (key, x, y, w, c, o) => sp.push(txS(key, x, y + fs * .35, w, Object.assign({ fs, c, fix:true, halo:false, own:true, cnt:true, z:3 }, o || {}))); t("thx", x0 + cw * .575, y0 + ch / 2, "~x~", CI); t("thy", x0 + cw * .575, y0 + ch * 1.5, "~f~(~x~)", CO); xs.forEach((x, i) => { t("tx" + i, hx + (i + .5) * cw, y0 + ch / 2, nv(x), CI); t("ty" + i, hx + (i + .5) * cw, y0 + ch * 1.5, nv(ys[i]), CO); });
+    if(s <= 0) return; const z = { x:B.x, y:B.y + u * 5.6, w:B.w, h:B.h - u * 5.6 }, F = plane3(z, win3()); G.F = F; G.rc = { x0:F.x, x1:F.R, y0:F.y, y1:F.B }; planeS(sp, F, { o:id === "graph" ? seg(e, .1, .24) : 1, uneq:F.uq });
+    xs.forEach((x, i) => { const g = id === "graph" ? ease(seg(e, .26 + i * .12, .46 + i * .12)) : 1; if(g <= 0) return; const P = lerp2([hx + (i + .5) * cw, y0 + ch * 1.5], F.P([x, ys[i]]), g); sp.push(live ? hdlS("tp" + i, F.P([x, ys[i]]), CT, u * .5) : dotS("tp" + i, P, CT, u * .42, { z:4 })); if(live) sp.push(lnS("tv" + i, [F.X(x), F.y + 4], [F.X(x), F.B - 4], CT, { sw:2, o:.22, dash:"4 6", z:1 })); });
+    if(id === "half"){ const x = b0.x0 === -1 ? .5 : 1.5; sp.push(lnS("hf", [F.X(x), F.y + u], [F.X(x), F.B - u], CB, { sw:2.4, dash:"7 6", z:2 }), txS("hq", F.X(x), F.y + u * 2.9, "?", { fs:u * 1.6, c:CB, fix:true, bg:"#fdf2f8", z:4 })); }
+  }
+
+  /* the pieces of a graph on this tab */
+  function pc4(b){ if(b.d) return []; if(b.zig){ const f = zigF(b.zig), a = b.a == null ? b.zig[0][0] : b.a, z = b.b == null || b.b === true ? b.zig[b.zig.length - 1][0] : b.b; return [{ p:t => [t, f(t)], a, b:z, ea:b.ea, eb:b.eb, fx:f }]; } if(b.br != null) return cutP(b); return [FP(b.s, b.a == null ? -WIDE : b.a, b.b == null ? WIDE : b.b, b.ea, b.eb)]; }
+  const cutP = b => { const a = b.a == null ? -WIDE : b.a, z = b.b == null ? WIDE : b.b, R = []; if(a < b.br) R.push(FP(b.s, a, Math.min(z, b.br - 1e-6), b.ea, z < b.br ? b.eb : null)); if(z > b.br) R.push(FP(b.s, Math.max(a, b.br + 1e-6), z, a > b.br ? b.ea : null, b.eb)); return R; };
+  const WINB = { "x² − 4":[-5.6, 5.6, -5.6, 6.6], "5 − x²":[-5.6, 5.6, -6.6, 6.6], "2x − 1":[-5.6, 5.6, -5.6, 5.6], "|x| − 2":[-5.6, 5.6, -3.6, 5.6], "2^x":[-5.6, 5.6, -1.6, 9.6], "3":[-5.6, 5.6, -2.6, 5.6], "√x":[-3.6, 10.6, -2.6, 5.6], "6/x":[-6.6, 6.6, -6.6, 6.6], "√(x − 2)":[-1.6, 11.6, -2.6, 5.6], "√(9 − x²)":[-5.6, 5.6, -1.6, 5.6] };
+  function WIN4(b){ if(b.win) return WO(b.win); if(WINB[b.s] && b.D) return WO(WINB[b.s]); if(b.d) return winOf(b.d, { pad:1.6, min:[8, 7] }); const { D, R } = pieceDR(b); return winOf([[D.lo, R.set ? R.set[0] : R.lo], [D.hi, R.set ? R.set[0] : R.hi]], { pad:1.7, min:[8, 7] }); }
+  /* the plane shows just this window, so "the part you can see" is the same on every screen */
+  function fitBox(b, W){ const s = Math.min(b.w / (W.x1 - W.x0), b.h / (W.y1 - W.y0)), w = s * (W.x1 - W.x0), h = s * (W.y1 - W.y0); return { x:b.x + (b.w - w) / 2, y:b.y + (b.h - h) / 2, w, h }; }
+  /* points of the graph for the light: spread evenly across (i = 0) or up (i = 1) */
+  function litP(F, b, i){ if(b.d) return b.d; const R = pc4(b).flatMap(pc => runsOf(F, pc)).flatMap(r => r.P); if(!R.length) return []; const v = R.map(p => p[i]), lo = Math.min(...v), hi = Math.max(...v), n = 26, out = []; for(let j = 0; j <= n; j++){ const t = lerp(lo, hi, j / n); let best = null, bd = 1e9; R.forEach(p => { const d = Math.abs(p[i] - t) * 40 + Math.abs(p[1 - i]) * .02; if(d < bd){ bd = d; best = p; } }); if(best) out.push(best); } return out; }
+  function scShad(sp, k){
+    const q = S.q, R = S.R, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, all = q.kind === "whole" || q.kind === "gap";
+    let b = R.b, D = R.D, V = R.R; const W = WIN4(b), F = planeAt(all ? fitBox(boxNow(k), W) : boxNow(k), W); G.F = F; G.rc = { x0:F.x, x1:F.R, y0:F.y, y1:F.B }; planeS(sp, F, {});
+    if(live){ if(b.d){ b = { d:L.d }; D = SETV(L.d.map(p => p[0])); V = SETV(L.d.map(p => p[1])); } else { b = cutB(R.b, L); const dr = drCut(R.b, L); D = dr.D; V = dr.R; } }
+    const ex = id === "ex" ? rv(k, "ex") : 0; if(ex > .5 && q.kind === "piece"){ const T = endFlip(b).b, dr = pieceDR(T); b = T; D = dr.D; V = dr.R; }
+    /* the graph */
+    const d = id === "try" ? seg(e, .62, .98) : 1;
+    if(b.d){ b.d.forEach((p, i) => { if(live) sp.push(hdlS("gd" + i, F.P(p), CT, u * .5)); else sp.push(dotS("gd" + i, F.P(p), CT, u * .44, { z:4 })); }); }
+    else { if(live){ gpS(sp, "g0", F, pc4(all ? R.b : Object.assign({}, R.b, natOf(R.b))), { o:.2, ends:false, go:false }); } gpS(sp, "g", F, pc4(b), { d, ends:!live }); }
+    if(id === "try") b.tr.forEach((x, i) => { const z = seg(e, .04 + i * .18, .2 + i * .18), y = R.r.f(x); if(z <= 0 || x < F.x0 || x > F.x1) return; if(!isFinite(y)){ sp.push(txS("tx" + i, F.X(x), axAt(F).ay - u * .8, "✗", { cls:"ui", fs:u * 1.5, c:COL.red, fix:true, o:z, z:4 })); chipS(sp, "tc" + i, F, 0, x, nv(x), COL.red, { s:{ o:z } }); return; } chipS(sp, "tc" + i, F, 0, x, nv(x), CI, { s:{ o:z } }); if(y >= F.y0 && y <= F.y1){ sp.push(lnS("tu" + i, [F.X(x), axAt(F).ay], [F.X(x), lerp(axAt(F).ay, F.Y(y), z)], CI, { sw:2.2, dash:"6 5" })); if(z >= 1) sp.push(dotS("td" + i, F.P([x, y]), COL.ans, u * .4, { z:4 })); } });
+    const tD = id === "light" ? e : id === "dom" ? (all ? rv(k, "dom") : 1) : live || atS(k, "dom") && !isS(k, "dom") ? 1 : 0, tR = id === "ran" ? rv(k, "ran") : live || atS(k, "ran") && !isS(k, "ran") ? 1 : 0, lb = id === "dom" ? seg(rv(k, "dom"), all ? .85 : .2, 1) : 1, soft = id === "ran" && tR > 0 && tR < 1 ? .45 : 1; if(b.d) endNear(F, b.d); else endNear(F, pc4(b).flatMap(pc => [pc.ea ? pc.p(pc.a) : null, pc.eb ? pc.p(pc.b) : null]));
+    if(tD > 0) shadS(sp, "sx", F, 0, D, litP(F, b, 0), tD, { lab:id === "light" ? 0 : lb, pts:!!b.d, o:soft }); if(tR > 0) shadS(sp, "sy", F, 1, V, litP(F, b, 1), tR, { lab:id === "ran" ? seg(tR, .85, 1) : 1, pts:!!b.d });
+    if(id === "ex"){ if(all){ const y = b.q[0]; if(y > F.y0 && y < F.y1){ sp.push(lnS("xl", [F.x + 3, F.Y(y)], [F.R - 3, F.Y(y)], CB, { sw:2.6, dash:"8 7", z:3 })); chipS(sp, "xc", F, 1, y, nv(y), CB, { opp:true }); } } else if(!b.d){ const T = endFlip(R.b); sp.push(rawS("xr", `<circle cx="${f1(F.X(T.x))}" cy="${f1(F.Y(T.y))}" r="${f1(u * .95)}" fill="none" stroke="${CB}" stroke-width="2.6" stroke-dasharray="5 4"/>`, { z:4 })); } }
+    if(live && !b.d) [["ha", L.a, L.ea], ["hb", L.b, L.eb]].forEach(([key, x, m]) => { const P = pc4(b), f = R.b.zig ? zigF(R.b.zig) : R.r.f, y = f(x), inf = all && (key === "ha" ? x <= F.x0 + .61 && natOf(R.b).a === -WIDE : x >= F.x1 - .61 && natOf(R.b).b === WIDE); const rn = inf ? P.flatMap(pc => runsOf(F, pc)) : null, pt = inf && rn.length ? (key === "ha" ? rn[0].P[0] : rn[rn.length - 1].P[rn[rn.length - 1].P.length - 1]) : [x, y]; if(isFinite(y)){ const h = F.P(pt); sp.push(hdlS(key, [clamp(h[0], F.x + u * .7, F.R - u * .7), clamp(h[1], F.y + u * .7, F.B - u * .7)], CP, u * .52)); if(!inf && y >= F.y0 && y <= F.y1) sp.push(dotS(key + "o", F.P(pt), CP, u * .34, { fill:m === "o" ? "#fff" : CP, z:4 })); } });
+  }
+  /* as far as a graph on this tab can go */
+  const natOf = b => b.tp ? { a:b.a, b:b.b } : b.zig ? { a:b.zig[0][0], b:b.zig[b.zig.length - 1][0] } : b.D ? { a:b.a == null ? -WIDE : b.a, b:b.b == null ? WIDE : b.b } : { a:-WIDE, b:WIDE };
+  /* the piece between the two handles; a handle at the side of the plane means it goes on */
+  function cutB(b, L){ const N = natOf(b), W = WIN4(b), gA = !b.zig && b.D && N.a === -WIDE && L.a <= W.x0 + .61, gB = !b.zig && b.D && N.b === WIDE && L.b >= W.x1 - .61; return Object.assign({}, b, { a:gA ? null : L.a, b:gB ? null : L.b, ea:gA ? null : L.ea, eb:gB ? null : L.eb }); }
+  /* domain and range of that piece: worked out from where it turns, its ends, and what happens far away */
+  function drCut(b, L){
+    const c = cutB(b, L), f = b.zig ? zigF(b.zig) : RU(b.s).f, a = c.a == null ? -INF : c.a, z = c.b == null ? INF : c.b, ea = c.ea === "c", eb = c.eb === "c", far = s => ({ "x² − 4":INF, "5 − x²":-INF, "|x| − 2":INF, "2x − 1":s * INF, "4 − x":-s * INF, "2^x":s > 0 ? INF : 0, "3":3, "√x":INF, "√(x − 2)":INF, "6/x":0 })[b.s];
+    const mono = (p, q, pc, qc, tp) => { const E = [[p === -INF ? far(-1) : f(p), pc && p > -INF], [q === INF ? far(1) : f(q), qc && q < INF]].concat(tp.filter(t => t > p + 1e-9 && t < q - 1e-9).map(t => [f(t), true])), lo = Math.min(...E.map(x => x[0])), hi = Math.max(...E.map(x => x[0])); return lo === hi ? SETV([r6(lo)]) : IV(r6(lo), r6(hi), E.some(x => Math.abs(x[0] - lo) < 1e-9 && x[1]), E.some(x => Math.abs(x[0] - hi) < 1e-9 && x[1])); };
+    const TP = b.tp ? b.tp : b.zig ? b.zig.map(p => p[0]) : b.s === "√(9 − x²)" ? [0] : tpOf(b.s) != null ? [tpOf(b.s)] : [];
+    if(a === z) return { D:SETV([a]), R:SETV([r6(f(a))]) };
+    if(b.br != null && a < b.br && z > b.br){ const p = a === -INF ? 0 : r6(f(a)), q = z === INF ? 0 : r6(f(z)); return { D:a === -INF && z === INF ? NOT(b.br) : Object.assign(IV(a, z, ea, eb), { cut:b.br, parts:[IV(a, b.br, ea, 0), IV(b.br, z, 0, eb)] }), R:a === -INF && z === INF ? NOT(0) : Object.assign(IV(-INF, INF), { parts:[IV(-INF, p, 0, a > -INF && ea), IV(q, INF, z < INF && eb, 0)] }) }; }
+    if(b.br != null){ const R = mono(a === b.br ? b.br + 1e-9 : a, z === b.br ? b.br - 1e-9 : z, ea, eb, []); return { D:IV(a, z, ea, eb), R }; }
+    return { D:IV(a, z, ea, eb), R:mono(a, z, ea, eb, TP) };
+  }
+  const ivHx = (v, x) => v.cut != null ? `${ivH(IV(v.lo, v.hi, v.lc, v.hc), x)}, ${EQ0(`${LV(x)} ≠ ${nv(v.cut)}`)}` : v.parts ? `${ivH(v.parts[0], x)} or ${ivH(v.parts[1], x)}` : ivH(v, x);
+
+  /* =====================================================================
+     TAB 5: a story and its graph
+     ===================================================================== */
+  const pc5 = b => b.seg ? b.seg.map(([a, c, y, ea, eb]) => ({ p:t => [t, y], a, b:c, ea, eb, fx:() => y })) : b.D.set ? [] : [Object.assign(FP(b.rule, b.D.lo, b.D.hi, b.D.lc ? "c" : "o", b.D.hc ? "c" : "o"))];
+  function scReal(sp, k){
+    const q = S.q, b = S.R.b, u = G.u, id = idAt(k), e = G.e, live = k === S.step && liveOn(), L = live ? needLive() : null, B = boxNow(k), [x0, x1, y0, y1] = b.win, yf = v => nv(v), sW = Math.max(...ticks(y0, y1, b.yl).map(v => txW(yf(v), u * .82))) + u * 1.1, st = B.w > u * 24 ? u * 6.6 : 0, F = plotF({ x:B.x + st + sW, y:B.y + u * 2.1, w:B.w - st - sW - u * 1.3, h:B.h - u * 5.2 }, { x0, x1, y0, y1 }); rcOf(B); G.F = F;
+    axesS(sp, F, { xg:b.xl, yg:b.yl, xl:b.xl, yl:b.yl, xt:b.xt, yt:b.yt, ytx:F.x - sW + u * .3 });
+    const v = live ? L.x : id === "bk" && rv(k, "bk") > .9 ? (b.id === "hire" ? 1.5 : bXs(b.bk[1])[0]) : b.at, y = b.F(v);
+    if(st) thingS(sp, b, F, { x:B.x, w:st }, v, y);
+    const d = id === "graph" ? seg(e, .06, .94) : live || atS(k, "graph") ? 1 : 0;
+    if(d > 0){ if(b.dots) dotsS(sp, "gd", F, b.dots.map(n => [n, b.F(n)]), CT, { d:d < 1 ? d : null }); else gpS(sp, "g", F, pc5(b), { d, go:false }); }
+    const tD = id === "dm" ? rv(k, "dm") : atS(k, "dm") && !isS(k, "dm") ? 1 : 0, tR = id === "rng" ? rv(k, "rng") : live || atS(k, "rng") && !isS(k, "rng") ? 1 : 0, P = id === "dm" || !atS(k, "graph") ? [] : b.dots ? b.dots.map(n => [n, b.F(n)]) : [];
+    if(tD > 0) shadS(sp, "sx", F, 0, b.D, [], tD, {}); if(tR > 0) shadS(sp, "sy", F, 1, b.R, b.dots ? P : pc5(b).flatMap(pc => runsOf(F, pc)).flatMap(r => r.P.filter((_, i) => i % 6 === 0)), tR, { pts:!!b.dots, o:1 });
+    if(id === "mn"){ const z = rv(k, "mn"); if(z > 0) upS(sp, F, v, y, z, "w"); else axC(sp, "wx", F, 0, v, nv(v), CI); }
+    if(id === "bk"){ const z = rv(k, "bk"); if(b.id === "hire"){ axC(sp, "by", F, 1, 10, "10", CO); if(z > 0){ sp.push(lnS("bl", [F.x, F.Y(10)], [F.X(lerp(0, 2, z)), F.Y(10)], CO, { sw:3, dash:"7 5", z:3 }), rawS("bs", `<path d="M${f1(F.X(1))} ${f1(F.B)}H${f1(F.X(lerp(1, 2, z)))}" stroke="${COL.ans}" stroke-width="${f1(u * .7)}" stroke-opacity=".75"/>`, { z:2 })); } } else backS(sp, F, b.bk[0], bXs(b.bk[1]), z); }
+    if(id === "out" && b.id !== "hire"){ const x = b.out[0]; if(x < x1){ axC(sp, "ox", F, 0, x, nv(x), COL.red); sp.push(txS("oq", F.X(x), F.B - u * .8, "✗", { cls:"ui", fs:u * 1.6, c:COL.red, fix:true, z:4 })); } }
+    if(id === "out" && b.id === "hire"){ const r = rv(k, "out"); [5, 10].forEach((yy, i) => sp.push(rawS("oc" + i, `<circle cx="${f1(F.X(1))}" cy="${f1(F.Y(yy))}" r="${f1(u * .9)}" fill="none" stroke="${r > .5 && !i ? COL.ans : CB}" stroke-width="2.6" stroke-dasharray="5 4"/>`, { z:4, o:i ? 1 - .7 * r : 1 }))); }
+    if(live){ if(isFinite(y)) upS(sp, F, v, y, 1, "w", { nox:true }); pillS(sp, "lx", F.X(v), F.B + u * .1, inU(b, v), CI); }
+  }
+  /* the thing itself, level with the graph */
+  function thingS(sp, b, F, s, v, y){
+    const u = G.u, cx = s.x + s.w * .45, w = s.w * .62, x = cx - w / 2; let h = ""; if(!isFinite(y)) return;
+    if(b.id === "tick" || b.id === "hire"){ const st = b.yl, n = Math.round(y / st), H = F.sy * st, tk = b.id === "tick"; for(let i = 0; i < n; i++){ const Y = F.Y((i + 1) * st) + 1.5, hh = H - 3; h += `<rect x="${f1(x)}" y="${f1(Y)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(u * .28)}" fill="${tk ? "#fde68a" : "#bbf7d0"}" stroke="${tk ? "#b45309" : "#15803d"}" stroke-width="1.8"/>${tk ? `<path d="M${f1(x + w * .26)} ${f1(Y + 2)}v${f1(hh - 4)}" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3 3"/>` : ""}<text x="${f1(cx + (tk ? w * .12 : 0))}" y="${f1(Y + hh / 2 + Math.min(hh * .5, u * .95) * .35)}" font-size="${f1(Math.min(hh * .55, u * .95))}" text-anchor="middle" class="ui" fill="${tk ? "#78350f" : "#14532d"}">$${st}</text>`; } }
+    else if(b.id === "fence"){ const z = Math.min(s.w * .86 / 10, F.h * .5 / 10), a = v * z, c = (10 - v) * z, X = s.x + (s.w * .9 - a) / 2, Y = F.B - F.h * .32 - c / 2; h = `<rect x="${f1(X)}" y="${f1(Y)}" width="${f1(a)}" height="${f1(c)}" fill="#bbf7d0" stroke="#a16207" stroke-width="3" stroke-dasharray="6 2.5"/>`; const fs = u * .86; lblS(sp, "fw", X + a / 2, Y - u * .35, `${nv(v)} m`, { fs, c:CI, own:true, cnt:true }); lblS(sp, "fh", s.x + s.w * .45, Y + c + u * 1.05, `by ${nv(10 - v)} m`, { fs, own:true, cnt:true }); }
+    else if(b.id === "ball"){ h = `<path d="M${f1(s.x + u * .4)} ${f1(F.B)}h${f1(s.w * .82)}" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/><path d="M${f1(cx)} ${f1(F.B - 3)}V${f1(F.Y(20))}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 5"/><circle cx="${f1(cx)}" cy="${f1(F.Y(y) - (y < .4 ? u * .5 : 0))}" r="${f1(u * .72)}" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>`; }
+    else { const Y0 = F.Y(0), Y1 = F.Y(100), W = w * .74, X = cx - W / 2, c = y <= 20 ? "#f87171" : "#4ade80"; h = `<rect x="${f1(cx - W * .2)}" y="${f1(Y1 - u * .5)}" width="${f1(W * .4)}" height="${f1(u * .55)}" rx="2" fill="#475569"/><rect x="${f1(X)}" y="${f1(Y1)}" width="${f1(W)}" height="${f1(Y0 - Y1)}" rx="${f1(u * .4)}" fill="#fff" stroke="#475569" stroke-width="2.8"/><rect x="${f1(X + 3)}" y="${f1(F.Y(y))}" width="${f1(W - 6)}" height="${f1(Math.max(0, Y0 - F.Y(y) - 3))}" rx="${f1(u * .22)}" fill="${c}"/>`; }
+    sp.push(rawS("thing", h, { z:1 }));
+  }
+
+  function sceneRaw(k){
+    const sp = [], q = S.q; G.rc = null; G.F = null; G.hits = [];
+    if(q.tab === 1){ if(q.kind === "mach") scMach(sp, k); else scSets(sp, k); } else if(q.tab === 2) scLine(sp, k); else if(q.tab === 3){ if(q.kind === "table") scTab(sp, k); else scF(sp, k); } else if(q.tab === 4) scShad(sp, k); else scReal(sp, k);
+    return sp;
+  }
+
+  /* =====================================================================
+     EXPLORE: what can be moved, and the card beside it
+     ===================================================================== */
+  function needLive(){ if(S.live && S.live.q === qKey) return S.live; S.live = Object.assign({ q:qKey }, firstLive()); return S.live; }
+  function firstLive(){
+    const q = S.q, R = S.R; if(q.tab === 1){ const M = q.kind === "mach" ? R.P : R.M, L = { ar:M.ar.map(a => a.slice()), sel:null, ch:0 }; L.ch = nextCh(L, -1); return L; }
+    if(q.tab === 2) return { x:R.g.x1, mode:"line", st:[] };
+    if(q.tab === 3) return q.kind === "table" ? { ys:R.ys.slice() } : { s:R.b.s, x:q.kind === "graph" ? R.b.rd : R.b.c, g:null };
+    if(q.tab === 4){ const b = R.b; if(b.d) return { d:b.d.map(p => p.slice()), ch:0 }; const W = WIN4(b), N = natOf(b), all = !!b.D; return { a:b.zig ? N.a : all && N.a === -WIDE ? r6(W.x0 + .6) : b.a, b:b.zig ? N.b : all && N.b === WIDE ? r6(W.x1 - .6) : b.b, ea:b.ea || "c", eb:b.eb || "c", g:null }; }
+    return { x:R.b.at };
+  }
+  const COMES = { start:["Start and Step", TL("stage-5/algebra/start-and-step"), "lines"], grow:["Growing Steps", TL("stage-5/algebra/growing-steps"), "parabolas"], add:["Add or Multiply?", TL("stage-5/algebra/add-or-multiply"), "exponentials"], same:["Same Product", TL("stage-5/algebra/same-product"), "hyperbolas"], meet:["Where the Two Sides Meet", TL("stage-5/algebra/where-the-two-sides-meet"), "f(x) = g(x)"], story:["Same Graph, Different Story", TL("stage-5/algebra/same-graph-different-story"), ""], just:["Just Touching", TL("stage-5/measurement-space/just-touching"), ""] };
+  /* ---------------- tab 1 ---------------- */
+  const liveM = L => { const R = S.R; return Object.assign({}, S.q.kind === "mach" ? R.P : R.M, { ar:L.ar }); };
+  const CH1 = [["Make a function.", M => wOf(M) === "ok"], ["Make a function where every input has the same output.", M => wOf(M) === "ok" && new Set(M.ar.map(a => a[1])).size === 1], ["Make a relation where an input has two outputs.", M => wOf(M) === "two"], ["Make a function where no two inputs share an output.", M => wOf(M) === "ok" && new Set(M.ar.map(a => a[1])).size === M.A.length, M => M.B.length >= M.A.length]];
+  function nextCh(L, c){ const q = S.q, M = Object.assign({}, q.kind === "mach" ? S.R.P : S.R.M, { ar:L.ar }); for(let i = 1; i <= CH1.length; i++){ const j = (c + i + CH1.length) % CH1.length, C = CH1[j]; if((!C[2] || C[2](M)) && !C[1](M)) return j; } return 0; }
+  function setsCard(){
+    const L = needLive(), M = liveM(L), w = wOf(M), I = relInfo(M), C = CH1[L.ch], ok = C[1](M), n = I.none >= 0 ? I.from.filter(c => !c.length).length : 0;
+    return `<div class="bigV ${w === "ok" ? "y" : "n"}">${w === "ok" ? "A function ✓" : "Not a function"}</div>${vsay(w === "ok" ? "Exactly one arrow starts at each input." : w === "two" ? `${M.A[I.two]} has ${NW(I.from[I.two].length)} outputs: ${outs(M, I, I.two)}.` : n === M.A.length ? "There are no arrows yet." : `${listAnd(I.from.map((c, i) => c.length ? "" : M.A[i]).filter(Boolean))} ${n > 1 ? "have" : "has"} no output.`, w === "ok" ? "good" : "ask")}<div class="chal${ok ? " done" : ""}">${C[0]}${ok ? " ✓" : ""}</div><div class="ovBtns">${chip("ch1", 1, ok ? "Next challenge" : "Another challenge", ok ? " go" : "")}${chip("clr", 1, "Rub them all out", "", !L.ar.length)}${chip("rst", 1, "Start again")}</div>`;
+  }
+  /* ---------------- tab 2 ---------------- */
+  function lineCard(){
+    const L = needLive(), g = S.R.g;
+    if(L.mode === "draw"){
+      if(!L.st.length) return `<div class="bigV">Draw a graph</div>${vsay("Use your finger, a pen or the mouse. Try the first letter of your name. Which capital letters are functions?", "ask")}<div class="ovBtns">${chip("mode", "line", "Back to the graph")}</div>`;
+      const bad = firstBad(L.st), ys = crossD(L.st, L.x);
+      return `<div class="bigV ${bad == null ? "y" : "n"}">${bad == null ? "A function ✓" : "Not a function"}</div>${vsay(bad == null ? "No vertical line meets it more than once." : ys === "all" ? "Look at the line: part of your graph goes straight up. One input, too many outputs to count." : ys.length > 1 ? `Look at the line: it meets your graph ${ys.length === 2 ? "twice" : `${NW(ys.length)} times`}. One input, ${NW(ys.length)} outputs.` : "Drag the line to find where it meets your graph twice.", bad == null ? "good" : "ask")}${vsay("Lift and draw again to add to it.")}<div class="ovBtns">${chip("rub", 1, "Rub it out", " go")}${chip("undo", 1, "Undo")}${chip("mode", "line", "Back to the graph")}</div>`;
+    }
+    const Y = g.ys(sweepX(g, L.x)), n = Y === "all" ? 9 : Y.length, ok = n < 9 && tidyV(Y), L1 = n < 9 && n ? (ok ? "" : "≈ ") + Y.map(v => ok ? nv(v) : vs(v, 1)).join(" or ") : "";
+    return `${tiles([tile("input", `${x_} = ${nv(L.x)}`, "cStart"), tile(n === 1 ? "output" : "outputs", n === 9 ? "any" : n > 2 || n > 1 && !ok ? NW(n) : n ? L1 : "none", n > 1 ? "cUnk" : "cStep")])}${(n > 2 || n > 1 && !ok) && n < 9 ? `<div class="eqLine">${y_} ${ok ? "=" : "≈"} ${Y.map(v => ok ? nv(v) : vs(v, 1)).join(", ")}</div>` : ""}${vsay(n === 9 ? "One input, and every number is an output." : n > 1 ? `One input, ${NW(n)} outputs. That is why it is not a function.` : n === 1 ? (g.fn ? "One output here. It is the same wherever you put the line." : "One output here. Keep looking: can you find two?") : `${nv(L.x)} is not one of its inputs.`, n > 1 ? "ask" : "")}<div class="ovBtns">${chip("mode", "draw", "Draw your own", " go")}${g.s ? gBtn : ""}</div>${g.id === "circ" || g.id === "top" ? met(COMES.just) : met(COMES.story)}`;
+  }
+  /* ---------------- tab 3 ---------------- */
+  function fCard(){
+    const L = needLive(), r = RU(L.s), y = r.f(L.x), ok = isFinite(y), hit = L.g != null && ok && Math.abs(y - L.g) < 1e-9, C = { "2x + 1":COMES.start, "x² − 3":COMES.grow, "2^x":COMES.add, "12/x":COMES.same }[L.s] || COMES.meet;
+    return `<div class="bigN sm">${ruH(r)}</div>${tiles([tile("in", nv(L.x), "cStart"), tile("out", ok ? nv(y) : "none", ok ? "cStep" : "cUnk")])}${L.g != null ? `<div class="chal${hit ? " done" : ""}">Find ${x_} so that ${EQ0(`${fx("f", x_)} = ${nv(L.g)}`)}.${hit ? ` ✓${backN(r, L.g).length > 1 ? " There is another one too." : ""}` : ""}</div>` : ok ? `<div class="eqLine">${subH(r, L.x)}</div>` : vsay(`You can’t divide by 0, so 0 can’t go in.`, "ask")}<div class="ovBtns rl">${LR.map(s => chip("rule", s, EQ0(exH(RU(s).a)), s === L.s ? " on" : "")).join("")}</div><div class="ovBtns">${L.g != null ? chip("tgt", 1, hit ? "Another one" : "Skip this one", hit ? " go" : "") + chip("tgt", 0, "Stop") : chip("tgt", 1, "Give me an output")}${gBtn}</div>${G.H > 430 ? met(C) : ""}`;
+  }
+  const inX3 = s => { const w = win3L(s); return [Math.ceil(w.x0 + .3), Math.floor(w.x1 - .3), w]; };
+  const backN = (r, y) => { const [a, b] = inX3(r.s), R = []; for(let x = a; x <= b + 1e-9; x += .5) if(Math.abs(r.f(x) - y) < 1e-9) R.push(x); return R; };
+  function newTgt(L){ const r = RU(L.s), [a, b, w] = inX3(L.s), C = []; for(let x = a; x <= b; x++){ const y = r.f(x); if(isFinite(y) && isInt(y) && y > w.y0 && y < w.y1 && y !== L.g && Math.abs(y - r.f(L.x)) > 1e-9) C.push(y); } return C.length ? pick(C) : null; }
+  function tabCard(){ const L = needLive(); return `<div class="bigV y">A function ✓</div>${vsay(`Up and down only changes the <b>outputs</b>. Each input still has exactly one, so it is always a function.`, "good")}${vsay(L.ys.every(y => y === L.ys[0]) ? "Every output is the same now. That is still a function." : "Can you give every input the same output?", "ask")}<div class="ovBtns">${chip("shuf", 1, "Mix them up")}${chip("rst", 1, "Start again")}</div>`; }
+  /* ---------------- tab 4 ---------------- */
+  const CH4 = [["Make a range with only two numbers in it.", d => new Set(d.map(p => p[1])).size === 2], ["Make the range just one number.", d => new Set(d.map(p => p[1])).size === 1], ["Make it <b>not</b> a function.", d => new Set(d.map(p => p[0])).size < d.length], ["Make the domain and the range the same set.", d => { const k = i => [...new Set(d.map(p => p[i]))].sort().join(); return k(0) === k(1); }]];
+  function shCard(){
+    const L = needLive(), b = S.R.b;
+    if(b.d){ const D = SETV(L.d.map(p => p[0])), V = SETV(L.d.map(p => p[1])), C = CH4[L.ch], ok = C[1](L.d), two = new Set(L.d.map(p => p[0])).size < L.d.length; return `<div class="dr"><small>Domain</small>${I_(ivH(D, "x"))}<small>Range</small>${O(ivH(V, "y"))}</div>${two ? vsay("One point is above another: one input, two outputs. It is not a function now.", "ask") : vsay(`${NW(D.set.length).replace(/^./, c => c.toUpperCase())} inputs, ${NW(V.set.length)} output${V.set.length === 1 ? "" : "s"}.`)}<div class="chal${ok ? " done" : ""}">${C[0]}${ok ? " ✓" : ""}</div><div class="ovBtns">${chip("ch4", 1, ok ? "Next challenge" : "Another challenge", ok ? " go" : "")}${chip("rst", 1, "Start again")}</div>`; }
+    const dr = drCut(b, L), Rk = ivHx(dr.R, "y"), hit = L.g && L.g.h === Rk, c = cutB(b, L);
+    return `${b.s ? `<div class="bigN sm">${EQ0(`${y_} = ${exH(RU(b.s).a)}`)}</div>` : ""}<div class="dr"><small>Domain</small>${I_(ivHx(dr.D, "x"))}<small>Range</small>${O(Rk)}</div>${L.g ? `<div class="chal${hit ? " done" : ""}">Make the range ${L.g.h}.${hit ? " ✓" : ""}</div>` : vsay(c.a == null || c.b == null ? "Drag a handle in from the side to cut the graph." : "Click an end to open it or fill it in.")}${rough(dr.R) ? `<div class="met">Heights to 2 decimal places.</div>` : ""}<div class="ovBtns">${L.g ? chip("tg4", 1, hit ? "Another one" : "Skip this one", hit ? " go" : "") + chip("tg4", 0, "Stop") : b.s === "3" ? "" : chip("tg4", 1, "Give me a range")}${chip("rst", 1, "Start again")}${b.s ? gBtn : ""}</div>`;
+  }
+  const rough = v => (v.parts || [v]).some(I => I.set ? !tidyV(I.set) : I.not == null && !tidyV([I.lo, I.hi].filter(isFinite)));
+  /* where a handle may stop: in halves, inside what can be seen */
+  function spots(b){ const N = natOf(b), W = WIN4(b), f = b.zig ? zigF(b.zig) : RU(b.s).f, R = []; for(let x = Math.ceil((W.x0 + .3) * 2) / 2; x <= W.x1 - .3; x += .5){ if(x < N.a - 1e-9 || x > N.b + 1e-9 || b.br != null && Math.abs(x - b.br) < .9) continue; const y = f(x); if(isFinite(y) && y > W.y0 + .2 && y < W.y1 - .2) R.push(r6(x)); } [N.a, N.b].forEach(x => { if(Math.abs(x) < WIDE && !R.includes(x) && isFinite(f(x))) R.push(x); }); return R.sort((p, q) => p - q); }
+  function newT4(L){ const b = S.R.b, f = b.zig ? zigF(b.zig) : RU(b.s).f, X = spots(b).filter(x => isInt(x) && tidyV([f(x)])), now = ivHx(drCut(b, L).R, "y"); for(let i = 0; i < 60; i++){ const p = rnd(0, X.length - 2), q = rnd(p + 1, X.length - 1), a = X[p], z = X[q]; if(b.br != null && a < b.br && z > b.br) continue; const T = { a, b:z, ea:pick(["c", "c", "o"]), eb:pick(["c", "c", "o"]) }, h = ivHx(drCut(b, T).R, "y"); if(h !== now && !(L.g && L.g.h === h)) return { h, T }; } return null; }
+  /* ---------------- tab 5 ---------------- */
+  function realCard(){
+    const L = needLive(), b = S.R.b, y = b.F(L.x), v = L.x, X = LV(b.x), say = { tick:`You can’t get a cost between two of the points.`, fence:Math.abs(v - 5) < 1e-9 ? "A square! This is the biggest area you can get." : `Turn it round: ${nv(10 - v)} m wide has the same area.`, ball:Math.abs(v - 2) < 1e-9 ? "This is the top. It is only this high once." : `It is ${nv(y)} m up at ${nv(4 - v)} s as well.`, batt:y <= 20 ? (y === 0 ? "Empty. The graph stops here." : "Time to find the charger.") : `Each hour takes 8% more.`, hire:isInt(v) ? (v < 4 ? "A moment later, it costs $5 more." : "Time to bring it back!") : `You pay for ${Math.ceil(v)} hours.` }[b.id];
+    return `${b.ru ? `<div class="bigN sm">${ruH(b.ru, b.f, b.x)}</div>` : ""}${tiles([tile(b.id === "tick" ? "tickets" : b.id === "fence" ? "width" : "time", b.id === "tick" ? nv(v) : inU(b, v).replace(" wide", ""), "cStart"), tile(b.id === "ball" ? "height" : b.id === "fence" ? "area" : b.id === "batt" ? "battery" : "cost", outU(b, y), "cStep")])}<div class="eqLine">${fv(b.f, v, nv(y))}</div>${vsay(say, b.id === "fence" && v === 5 || b.id === "ball" && v === 2 ? "good" : "")}<div class="dr"><small>Domain</small>${I_(ivH(b.D, b.x))}<small>Range</small>${O(ivH(b.R, b.f))}</div>${G.H > 430 ? met(COMES.story) : ""}`;
+  }
+
+  /* ---------------- on the grapher ---------------- */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, L = needLive(); let s = null, w = { x:0, y:0, a:8, b:8 };
+    if(q.tab === 2) s = S.R.g.s; else if(q.tab === 3) s = L.s; else if(q.tab === 4) s = S.R.b.s; if(!s) return;
+    window.MMTBeside.open("grapher", [["e", `y = ${s}`, 3, 0, {}]], w);
+  }
+
+  /* ---------------- hands on the board, and the buttons ---------------- */
+  const inPl = p => { const F = G.F; return F && p[0] > F.x - G.u && p[0] < F.R + G.u && p[1] > F.y - G.u && p[1] < F.B + G.u * 3.4; };
+  const setB1 = () => { const b = boxAt(S.step), M = liveM(needLive()); return [setAt(M.num ? splitB(b, 1)[0] : b, M), M]; };
+  const nearA = (p, A, M) => { const x0 = A.xa - A.wa / 2 - 6, x1 = A.xa + A.wa / 2 + 10; if(p[0] < x0 || p[0] > x1) return -1; return M.A.findIndex((_, i) => Math.abs(p[1] - A.ya(i)) < A.gap * .5); }, nearB = (p, A, M) => { const x0 = A.xb - A.wb / 2 - 14, x1 = A.xb + A.wb / 2 + 6; if(p[0] < x0 || p[0] > x1) return -1; return M.B.findIndex((_, i) => Math.abs(p[1] - A.yb(i)) < A.gap * .5); };
+  const nearAr = (p, A, M) => { let b = -1, d = 13; M.ar.forEach((a, m) => { const z = dSeg(p, [A.ax, A.ya(a[0])], [A.bx, A.yb(a[1])]); if(z < d && p[0] > A.ax + 6 && p[0] < A.bx - 6){ d = z; b = m; } }); return b; };
+  function flipAr(L, i, j){ const m = L.ar.findIndex(a => a[0] === i && a[1] === j); if(m >= 0) L.ar.splice(m, 1); else { L.ar.push([i, j]); L.ar.sort((a, b) => a[0] - b[0] || a[1] - b[1]); } }
+  function handDown(p){
+    if(!liveOn()) return false; const L = needLive(), q = S.q;
+    if(q.tab === 1){ const [A, M] = setB1(), i = nearA(p, A, M); if(i >= 0){ S.drag = { k:"pull", i, p0:p }; L.pull = { i, p }; return true; } const j = nearB(p, A, M); if(j >= 0 && L.sel != null){ flipAr(L, L.sel, j); draw(); return false; } const m = nearAr(p, A, M); if(m >= 0){ L.ar.splice(m, 1); draw(); } else if(L.sel != null){ L.sel = null; draw(); } return false; }
+    if(q.tab === 2 && L.mode === "draw"){ const F = G.F; if(!F || p[0] < F.x || p[0] > F.R || p[1] < F.y || p[1] > F.B) return false; L.st.push([[r6(F.ix(p[0])), r6(F.iy(p[1]))]]); S.drag = { k:"draw", l:p }; return true; }
+    if(q.tab === 3 && q.kind === "table" || q.tab === 4){ const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k, dx:p[0] - h.x, dy:p[1] - h.y, p0:p }; return true; }
+    if(!inPl(p)) return false; const F = G.F, at = F.X(L.x), near = Math.abs(p[0] - at) < 46; S.drag = { k:"x", d:near ? p[0] - at : 0 }; if(!near) handMove(p); return true;
+  }
+  const stX = () => { const q = S.q, b = S.R.b; return q.tab === 5 ? { tick:[1, 6, 1], fence:[.5, 9.5, .5], ball:[0, 4, .5], batt:[0, 10, .5], hire:[.25, 4, .25] }[b.id] : q.tab === 3 ? (() => { const [a, z] = inX3(needLive().s); return [a, z, needLive().s === "2^x" ? 1 : .5]; })() : [Math.ceil(WO(S.R.g.win).x0 + .2), Math.floor(WO(S.R.g.win).x1 - .2), .5]; };
+  const snap = (v, [lo, hi, st]) => r6(clamp(Math.round((v - lo) / st) * st + lo, lo, hi));
+  function handMove(p){
+    const D = S.drag, L = needLive(), F = G.F, q = S.q; if(!D) return;
+    if(D.k === "pull"){ L.pull = { i:D.i, p }; return; }
+    if(!F) return;
+    if(D.k === "draw"){ if(dist(p, D.l) < 3) return; D.l = p; L.st[L.st.length - 1].push([r6(clamp(F.ix(p[0]), F.x0, F.x1)), r6(clamp(F.iy(p[1]), F.y0, F.y1))]); return; }
+    if(D.k === "x"){ const x = snap(F.ix(p[0] - D.d), stX()); if(x !== L.x){ L.x = x; } return; }
+    const x = F.ix(p[0] - D.dx), y = F.iy(p[1] - D.dy); if(dist(p, D.p0) > 5) D.mv = true;
+    if(D.k.startsWith("tp")){ L.ys[+D.k.slice(2)] = clamp(Math.round(y), -1, 7); return; }
+    if(D.k.startsWith("gd")){ L.d[+D.k.slice(2)] = [clamp(Math.round(x), Math.ceil(F.x0 + .3), Math.floor(F.x1 - .3)), clamp(Math.round(y), Math.ceil(F.y0 + .3), Math.floor(F.y1 - .3))]; return; }
+    if((D.k === "ha" || D.k === "hb") && D.mv) moveEnd(L, D.k === "ha" ? "a" : "b", x, F);
+  }
+  /* an end goes to the nearest place it can be, or off the side: then the graph goes on */
+  function moveEnd(L, w, x, F){
+    const b = S.R.b, X = spots(b), W = WIN4(b), N = natOf(b), all = !!b.D && !b.zig, lo = X[0], hi = X[X.length - 1]; let v = X.reduce((m, s) => Math.abs(s - x) < Math.abs(m - x) ? s : m, X[0]);
+    if(all && w === "a" && N.a === -WIDE && x < lo - .35) v = r6(W.x0 + .6); if(all && w === "b" && N.b === WIDE && x > hi + .35) v = r6(W.x1 - .6);
+    if(w === "a" ? v < L.b - 1e-9 : v > L.a + 1e-9) L[w] = v;
+  }
+  function handUp(){
+    const D = S.drag, L = needLive(); if(!D) return;
+    if(D.k === "pull"){ const [A, M] = setB1(), p = L.pull.p, j = nearB(p, A, M); L.pull = null; if(j >= 0){ flipAr(L, D.i, j); L.sel = null; } else if(dist(p, D.p0) < 8) L.sel = L.sel === D.i ? null : D.i; }
+    else if(D.k === "draw"){ const s = L.st[L.st.length - 1]; if(s.length < 3) L.st.pop(); if(L.st.length){ const X = L.st.flat().map(p => p[0]), bad = firstBad(L.st); L.x = bad == null ? r6((Math.min(...X) + Math.max(...X)) / 2) : bad; } }
+    else if((D.k === "ha" || D.k === "hb") && !D.mv){ const w = D.k === "ha" ? "ea" : "eb", c = cutB(S.R.b, L); if(c[w] != null) L[w] = L[w] === "c" ? "o" : "c"; }
+  }
+  function handOver(p){
+    if(!liveOn()) return ""; const q = S.q, L = needLive(); if(q.tab === 1){ const [A, M] = setB1(); return nearA(p, A, M) >= 0 ? "grab" : nearAr(p, A, M) >= 0 || L.sel != null && nearB(p, A, M) >= 0 ? "pointer" : ""; }
+    if(q.tab === 2 && L.mode === "draw") return inPl(p) ? "cross" : ""; if(q.tab === 3 && q.kind === "table" || q.tab === 4) return hitHandle(p) ? "grab" : ""; return inPl(p) ? "grab" : "";
+  }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), d = +v;
+    if(act === "ch1") L.ch = nextCh(L, L.ch); else if(act === "clr"){ L.ar = []; L.sel = null; } else if(act === "rst"){ const t = firstLive(); if(S.q.tab === 1) t.ch = L.ch; Object.assign(L, t); }
+    else if(act === "mode"){ L.mode = v; if(v === "line") L.x = S.R.g.x1; else { L.st = []; L.x = 0; } } else if(act === "rub") L.st = []; else if(act === "undo"){ L.st.pop(); if(L.st.length){ const b = firstBad(L.st), X = L.st.flat().map(p => p[0]); L.x = b == null ? r6((Math.min(...X) + Math.max(...X)) / 2) : b; } }
+    else if(act === "rule"){ L.s = v; L.g = null; const r = stX(); L.x = clamp(L.x, r[0], r[1]); if(v === "2^x") L.x = Math.round(L.x); if(!isFinite(RU(v).f(L.x))) L.x = 3; const y = RU(v).f(L.x), w = win3L(v); if(!(y > w.y0 && y < w.y1)) L.x = 2; }
+    else if(act === "tgt") L.g = d ? newTgt(L) : null; else if(act === "tg4") L.g = d ? newT4(L) : null; else if(act === "ch4") L.ch = (L.ch + 1) % CH4.length;
+    else if(act === "shuf"){ goLive({ ys:L.ys.map(() => rnd(0, 6)) }, 500); return; }
+    else if(act === "grapher"){ toGrapher(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d) return false; const L = needLive(); if(L.x == null || S.q.tab === 2 && L.mode === "draw") return false;
+    L.x = snap(L.x + d * stX()[2], stX()); draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const ICS = { tick:'<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V6H3z"/><path d="M14 6.500v9" stroke-dasharray="2 2"/>', fence:'<path d="M4 21V8l2-2.500L8 8v13M10 21V8l2-2.500L14 8v13M16 21V8l2-2.500L20 8v13"/><path d="M2 12h20M2 17h20"/>', ball:'<path d="M3 21h18"/><circle cx="12" cy="7" r="3.200" fill="currentColor"/><path d="M12 18v-5M9.800 15l2.200-2.200L14.200 15"/>', batt:'<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M10 2.500h4"/><path d="M9 17.500h6M9 14.500h6"/>', hire:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8H6M8.500 5.500H11M15 8l1-3h2.500"/>' };
+  function cardParts(){ const P = cardOf(); if(S.q.tab === 5) P.ic = ICS[S.q.kind]; return P; }
+  function cardOf(){
+    const q = S.q, R = S.R;
+    if(q.tab === 1){
+      if(q.kind === "mach") return { t:"Two vending machines", s:"Made-up machines", slot:"You press A2 on each machine. Then you press A2 again.", fig:cardFig(460, 250, 12), note:"Which machine would you use?" };
+      if(q.kind === "story"){ const s = STORY[q.id]; return { t:s.t, s:s.s, slot:s.say, fig:cardFig(420, 220, 13), note:"Does each one on the left go to exactly one on the right?" }; }
+      const r = NUMR.find(z => z.p === q.p || JSON.stringify(z.p) === JSON.stringify(q.p)); return { t:"Numbers in, numbers out", s:"Ordered pairs", slot:`<span class="prs">${q.p.map(p => `<span class="nw">${PTn(p)}</span>`).join(" ")}</span>`, note:`Is ${y_} a function of ${x_}?${r && r.rule ? ` (The rule: ${r.rule.charAt(0).toLowerCase() + r.rule.slice(1)}${/[?]$/.test(r.rule) ? "" : "."})` : ""}` };
+    }
+    if(q.tab === 2){ const g = R.g, E = eqG(g); return { t:"One line up", s:"The vertical line test", slot:`${E ? `This is the graph of ${E}.` : g.dots ? `This graph is ${NW(g.dots.length)} points.` : g.seg ? "This graph has three steps." : "Here is a graph."}`, fig:cardFig(470, 232, 11.5), note:`Is ${y_} a function of ${x_}?` }; }
+    if(q.tab === 3){
+      if(q.kind === "table") return { t:"A function in a table", s:"Function notation", slot:`This table shows all we know about a function called ${f_}.`, fig:`<div class="qTab">${tabF(R.xs, R.ys, -1)}</div>`, note:`What is ${fx("f", nv(R.b.rd))}?` };
+      if(q.kind === "graph") return { t:"A function on a graph", s:"Function notation", slot:`This is the graph of ${EQ0(`${y_} = ${fx("f", x_)}`)}.`, fig:cardFig(470, 236, 11.5), note:`What is ${fx("f", nv(R.b.rd))}?` };
+      return { t:"A function called f", s:"Function notation", slot:ruH(R.r), fig:cardFig(460, 190, 14), note:`What does ${fx("f", nv(R.b.c))} mean?` };
+    }
+    if(q.tab === 4){ const b = R.b; return { t:q.kind === "dots" ? `${cap(NW(b.d.length))} points` : q.kind === "piece" ? "A graph with two ends" : q.kind === "gap" ? "Does every number work?" : "On and on", s:"Domain and range", slot:q.kind === "dots" ? `This function is only ${NW(b.d.length)} points.` : b.zig ? "This graph has two ends." : q.kind === "piece" ? `This is a piece of ${EQ0(`${y_} = ${exH(R.r.a)}`)}.` : `This is the graph of ${EQ0(`${y_} = ${exH(R.r.a)}`)}.`, fig:cardFig(460, 232, 11.5), note:"What can go in? What can come out?" }; }
+    const b = R.b; return { t:b.t, s:b.s, slot:b.say, note:`${b.ru ? `${ruH(b.ru, b.f, b.x)}. ` : ""}What can go in, and what can come out?` };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { p1:"(1, 2), (2, 5), (3, 5)", p2:"(−2, 1), (0, 3), (3, 1)", s3:"f(x) = 4x − 3", c3:"3", s4:"y = x² − 2x", a4:"−1", b4:"3", ea:"c", eb:"o" };
+  const canOwn = t => t !== 5;
+  const selH = (id, v) => `<select id="${id}" aria-label="${id === "oEa" ? "Left end" : "Right end"}"><option value="c"${v === "c" ? " selected" : ""}>filled in</option><option value="o"${v === "o" ? " selected" : ""}>open</option></select>`;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own pairs", note:"2 to 8 pairs of numbers from −12 to 12.", html:`<span class="lab">Pairs</span>${inp("oP", OWN.p1, "The pairs")}` };
+    if(t === 2) return { title:"Your own points", note:"Or a rule such as y = x³ − 4x. To draw a graph by hand, go to Explore.", html:`<span class="lab">Points</span>${inp("oP", OWN.p2, "The points, or a rule")}` };
+    if(t === 3) return { title:"Your own function", note:"Such as f(x) = 2x² + 1. You can type x^2 for x².", html:`<span class="lab">Rule</span>${inp("oS", OWN.s3, "The rule")}<span class="lab">Put in</span>${inp("oC", OWN.c3, "The number to put in")}` };
+    return { title:"Your own piece of a graph", note:"Such as y = x² − 2x from −1 to 3.", html:`<span class="lab">Rule</span>${inp("oS", OWN.s4, "The rule")}<span class="lab">From</span><div class="two">${inp("oA", OWN.a4, "From")}${selH("oEa", OWN.ea)}</div><span class="lab">To</span><div class="two">${inp("oB", OWN.b4, "To")}${selH("oEb", OWN.eb)}</div>` };
+  }
+  function ownWire(){}
+  function ownParse(t){
+    if(t === 1){ OWN.p1 = $("oP").value.trim(); const r = readPairs(OWN.p1); if(r.err) return r; const R = relOf(r.P); if(R.A.length > 6 || R.B.length > 6) return { err:"Use at most 6 different inputs and 6 different outputs." }; return { q:{ tab:1, kind:"num", p:r.P.sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }; }
+    if(t === 2){ const s = OWN.p2 = $("oP").value.trim(); if(/\(\s*[-−–]?\d[\d.]*\s*[,;]/.test(s)){ const r = readPairs(s); if(r.err) return r; return { q:{ tab:2, kind:"own", p:r.P } }; } const r = readRule(s); if(r.err) return r; if([-3, -2, -1, 0, 1, 2, 3].filter(x => { const y = r.r.f(x); return isFinite(y) && Math.abs(y) < 40; }).length < 2) return { err:"Not much of that graph can be seen near 0. Try another rule." }; return { q:{ tab:2, kind:"own", s:r.s } }; }
+    if(t === 3){ OWN.s3 = $("oS").value.trim(); OWN.c3 = $("oC").value.trim(); const r = readRule(OWN.s3); if(r.err) return r; const c = numV("oC"); if(c == null) return { err:"Type a number to put in." }; if(Math.abs(c) > 10 || !isInt(c * 2)) return { err:"Put in a number from −10 to 10 (halves are fine)." }; const d = [-2, -1, -3, 1, 2].find(z => z !== c && isFinite(r.r.f(z)) && Math.abs(r.r.f(z)) <= 200); if(!isFinite(r.r.f(c))) return { err:`${nv(c)} can’t go into that rule. Try another number.` }; if(Math.abs(r.r.f(c)) > 200 || d == null) return { err:"The outputs are too big for the graph. Try smaller numbers." }; return { q:{ tab:3, kind:"rule", s:r.s, c, d } }; }
+    OWN.s4 = $("oS").value.trim(); OWN.a4 = $("oA").value.trim(); OWN.b4 = $("oB").value.trim(); OWN.ea = $("oEa").value; OWN.eb = $("oEb").value; const r = readRule(OWN.s4), a = numV("oA"), b = numV("oB"); if(r.err) return r; if(a == null || b == null) return { err:"Type a number in both boxes." }; if(a >= b) return { err:"Start from the smaller number." }; if(Math.abs(a) > 12 || Math.abs(b) > 12) return { err:"Use numbers from −12 to 12." };
+    const T = turnsOf(r.r.f, a, b); if(T.err) return T; return { q:{ tab:4, kind:"piece", s:r.s, a, b, ea:OWN.ea, eb:OWN.eb, tp:T.t } };
+  }
+  /* where a typed graph turns between a and b; and does it break, or go too high to draw? */
+  function turnsOf(f, a, b){
+    const n = 3000, st = (b - a) / n, Y = []; for(let i = 0; i <= n; i++){ const y = f(a + i * st); if(!isFinite(y)) return { err:"The rule has no answer for some of those numbers. Try a different start or end." }; Y.push(y); } if(Math.max(...Y.map(Math.abs)) > 60) return { err:"That graph goes too high or too low to draw. Try numbers closer together." };
+    for(let i = 1; i <= n; i++) if(Math.abs(Y[i] - Y[i - 1]) > 2) return { err:"That graph jumps. Try a different start or end." }; const t = []; let dir = 0;
+    for(let i = 1; i <= n; i++){ const d = Math.sign(r6(Y[i] - Y[i - 1])); if(d && dir && d !== dir){ let lo = a + Math.max(0, i - 2) * st, hi = a + i * st; for(let j = 0; j < 60; j++){ const p = lo + (hi - lo) / 3, q = hi - (hi - lo) / 3; if((f(p) - f(q)) * dir < 0) lo = p; else hi = q; } let x = (lo + hi) / 2; const nx = Math.round(x * 12) / 12; if(Math.abs(nx - x) < 1e-3 && Math.abs(f(nx) - f(x)) < 1e-6) x = nx; t.push(r6(x)); } if(d) dir = d; }
+    if(t.length > 6) return { err:"That graph turns too many times. Try a simpler rule." }; return { t };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ TABS.forEach(i => { $("k" + i + "Row").hidden = i !== t; }); $("predRow").hidden = t !== 2; $("hardRow").hidden = !(t === 3 && (!S.q || S.q.tab !== 3 || S.q.kind === "rule" && !S.q.own)); $("workTitle").textContent = t === 1 || t === 5 ? "The record" : "The working"; }
+  /* ?tab=4&kind=gap opens on that kind of question: for this visit only */
+  { const U = new URLSearchParams(location.search), k = U.get("kind"), el = urlTab && $("k" + urlTab + "Sel"), t = urlTab; if(el && k && k !== "mix" && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); const D = DEFQ[t](); if(D.kind !== k) DEFQ[t] = () => makeQ(t, S.set); } }
+  TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("predToggle", "pred"); wireSet("whatToggle", "what"); wireSet("hardToggle", "hard");
+  startStage({ key:liveKey });
+
+  window.__OIOO__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, vs, nv, RU, exH, exB, ivW, ivKey, inIv, IV, ALL, NOT, SETV, STORY, VEND, NUMR, GB, gOf, K2, B3, T3, G3, B4, B5, pieceDR, drCut, cutB, spots, natOf, WIN4, endFlip, relOf, wOf, turnR, relInfo, crossD, firstBad, turnsOf, zigF, setB1, LR, win3L, randP, CH1, CH4, get RV(){ return RV; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, liveOn, boxAt, rowHTML, tipOf, readRule, readPairs,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -8,17 +8,19 @@
 const $ = id => document.getElementById(id), HTML = document.documentElement, EMBED = new URLSearchParams(location.search).has("embed"), KEY = "mmt.grapher.v1" + (EMBED ? ".dock" : ""), { Q, val, esc } = GR, MINUS = GR.MIN;
 const COL = ["#2563eb", "#dc2626", "#0f766e", "#7c3aed", "#db2777", "#0f172a"], CNAME = ["Blue", "Red", "Teal", "Purple", "Pink", "Black"], STEPC = "#c2410c", GREEN = "#15803d", TCOL = "#475569";
 const HOME = () => ({ x:0, y:0, a:10, b:10, q:1 }), AXES = () => ({ xn:"x", yn:"y", xs:0, ys:0, f:0, z:1, g:1 });
-let uid = 1, S = null, sel = 0, env = {}, PT = {}, R = {}, probe = null;
+let uid = 1, S = null, sel = 0, env = {}, PT = {}, FN = {}, R = {}, probe = null;
 const row = (t, s, o, c) => ({ i:uid++, t, s:s || "", c:c == null ? nextCol() : c, h:0, o:o || {} });
 function nextCol(){ const u = S ? S.r.filter(r => r.t !== "n" && !(R[r.i] && R[r.i].k === "num")).map(r => r.c) : []; for(let k = 0; k < 5; k++) if(!u.includes(k)) return k; return u.length % 5; }
-const blank = () => ({ r:[], w:HOME(), a:AXES(), k:null }), get = i => S.r.find(r => r.i === i), qtx = q => GR.txt(q), qOf = s => { const r = GR.read(String(s == null ? "" : s), env); return r.k === "val" && r.q ? r.q : r.k === "val" ? GR.near(r.v, 1e6) : null; };
+const blank = () => ({ r:[], w:HOME(), a:AXES(), k:null }), get = i => S.r.find(r => r.i === i), qtx = q => GR.txt(q), qOf = s => { const r = GR.read(String(s == null ? "" : s), env, null, FN); return r.k === "val" && r.q ? r.q : r.k === "val" ? GR.near(r.v, 1e6) : null; };
 
 /* everything the rows say, worked out again */
 function ev(){
-  geo(); env = {}; PT = {}; R = {}; const E = S.r.filter(r => r.t === "e");
-  E.forEach(r => { const z = GR.read(r.s); if(z.k === "num"){ if(env[z.n]) R[r.i] = { k:"bad", err:`${z.n} is already set in another row.` }; else { env[z.n] = z.q; R[r.i] = z; } } });
-  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env); if(z.k === "pt" && z.name){ if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
-  E.forEach(r => { if(!R[r.i]) R[r.i] = GR.read(r.s, env, PT); });
+  geo(); env = {}; PT = {}; FN = {}; R = {}; const E = S.r.filter(r => r.t === "e");
+  /* f(x) = … on one row can be used on any other: y = f(x) + 2, y = f(x − 3), (2, f(2)) */
+  E.forEach(r => { const d = GR.defOf(r.s); if(d){ if(FN[d.n]) R[r.i] = { k:"bad", err:`${d.n}(x) is already used in another row.` }; else FN[d.n] = d.a; } });
+  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, null, null, FN); if(z.k === "num"){ if(FN[z.n]){ R[r.i] = { k:"bad", err:`${z.n} is already a function in another row.` }; return; } if(env[z.n]) R[r.i] = { k:"bad", err:`${z.n} is already set in another row.` }; else { env[z.n] = z.q; R[r.i] = z; } } });
+  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env, null, FN); if(z.k === "pt" && z.name){ if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
+  E.forEach(r => { if(!R[r.i]) R[r.i] = GR.read(r.s, env, PT, FN); });
   S.r.forEach(r => { if(r.t === "t") R[r.i] = { k:"tab", p:(r.o.d || []).map(d => { const x = qOf(d[0]), y = qOf(d[1]); return x && y ? { x:val(x), y:val(y), qx:x, qy:y } : null; }) }; if(r.t === "n") R[r.i] = { k:"note" }; });
 }
 /* the exact line through two points, if both are exact */

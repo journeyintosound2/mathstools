@@ -219,7 +219,9 @@
   const dashA = s => s.dash ? ` stroke-dasharray="${s.dash}"` : "";
   function oneText(x, y, h, fs, a, cls, c, op, halo, rot){
     const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(x)} ${f1(y)})"` : "";
-    return `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${halo ? " halo" : ""}" fill="${c}" opacity="${op.toFixed(3)}"${tr}>${tsp(h)}</text>`;
+    const t = tsp(h), T = (k, col) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${k ? " halo" : ""}" fill="${col || c}" opacity="${op.toFixed(3)}"${tr}>${t}</text>`;
+    /* in several parts, such as f(x): the white edge of one part would cover the end of the one before, so all the edges go down first */
+    return halo && t.indexOf("<tspan", 1) > 0 ? T(1, "#fff") + T(0) : T(halo);
   }
   function renderSprite(s){
     const o = s.o == null ? 1 : s.o;
